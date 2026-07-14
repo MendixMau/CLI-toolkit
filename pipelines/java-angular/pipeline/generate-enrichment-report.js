@@ -13,38 +13,53 @@ const KB = CONFIG.knowledgeBaseDir || path.join(__dirname, 'knowledge-base');
 const BRD_DIR = path.join(KB, 'brd');
 const OUT = path.join(KB, 'enrichment-summary.html');
 
+// Hero block is config-driven, never hardcoded (the original hardcoded pilot-app text kept
+// showing up on unrelated projects). Set config.json → "project": { "title", "description", "techTags": [] }.
+const PROJECT = CONFIG.project || {};
+const HERO_TITLE = PROJECT.title || path.basename(path.dirname(KB));
+const HERO_DESC = PROJECT.description ||
+  'Business-facing summary of the enriched BRDs: modules, entities, use cases, hidden rules and open questions. Set config.json → "project" to replace this placeholder description.';
+const TECH_TAGS = Array.isArray(PROJECT.techTags) ? PROJECT.techTags : [];
+
 function esc(s) {
   if (s == null) return '';
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
+
+// Real enriched BRDs may omit any of these arrays — default them so one sparse module
+// doesn't kill the whole report.
+const ents = b => b.domainEntities || [];
+const mfs  = b => b.microflows || [];
+const pgs  = b => b.pages || [];
+const ucs  = b => b.useCases || [];
 
 const brds = fs.readdirSync(BRD_DIR)
   .filter(f => f.endsWith('.brd.json'))
   .map(f => JSON.parse(fs.readFileSync(path.join(BRD_DIR, f), 'utf8')))
   .sort((a, b) => a.module.localeCompare(b.module));
 
-const totalEntities   = brds.reduce((s, b) => s + b.domainEntities.length, 0);
-const totalMicroflows = brds.reduce((s, b) => s + b.microflows.length, 0);
-const totalPages      = brds.reduce((s, b) => s + b.pages.length, 0);
-const totalUseCases   = brds.reduce((s, b) => s + b.useCases.length, 0);
-const reviewedUseCases = brds.reduce((s, b) => s + b.useCases.filter(u => u.reviewStatus === 'reviewed').length, 0);
+const totalEntities   = brds.reduce((s, b) => s + ents(b).length, 0);
+const totalMicroflows = brds.reduce((s, b) => s + mfs(b).length, 0);
+const totalPages      = brds.reduce((s, b) => s + pgs(b).length, 0);
+const totalUseCases   = brds.reduce((s, b) => s + ucs(b).length, 0);
+const reviewedUseCases = brds.reduce((s, b) => s + ucs(b).filter(u => u.reviewStatus === 'reviewed').length, 0);
 const totalOpenQuestions = brds.reduce((s, b) => s + (b.openQuestions || []).length, 0);
-const totalHiddenRules = brds.reduce((s, b) => s + b.microflows.reduce((n, m) => n + (m.hiddenRules || []).length, 0), 0);
+const totalHiddenRules = brds.reduce((s, b) => s + mfs(b).reduce((n, m) => n + (m.hiddenRules || []).length, 0), 0);
 
 function confColor(c) { return c === 'high' ? '#22c55e' : c === 'medium' ? '#f59e0b' : '#ef4444'; }
 function confBadge(c) { return `<span style="background:${confColor(c)};color:#fff;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:600">${esc(c)}</span>`; }
 
 const moduleSections = brds.map(b => {
-  const entityRows = b.domainEntities.map(e => `
+  const entityRows = ents(b).map(e => `
     <tr>
       <td class="mono">${esc(e.name)}</td>
       <td>${esc(e.mendixType)}</td>
       <td>${e.attributeCount}</td>
-      <td>${e.associations.map(a => esc(a.to)).join(', ') || '—'}</td>
+      <td>${(e.associations || []).map(a => esc(a.to)).join(', ') || '—'}</td>
       <td>${(e.businessRules || []).length}</td>
     </tr>`).join('');
 
-  const hiddenRules = b.microflows.flatMap(m => (m.hiddenRules || []).map(hr => ({ ...hr, microflow: m.name })));
+  const hiddenRules = mfs(b).flatMap(m => (m.hiddenRules || []).map(hr => ({ ...hr, microflow: m.name })));
   const hiddenRulesRows = hiddenRules.map(hr => `
     <tr>
       <td class="mono">${esc(hr.microflow)}</td>
@@ -52,18 +67,18 @@ const moduleSections = brds.map(b => {
       <td><span class="risk-${hr.risk}">${esc(hr.risk)}</span></td>
     </tr>`).join('');
 
-  const pageByName = new Map(b.pages.map(p => [p.name, p]));
-  const useCaseCards = b.useCases.map(u => `
+  const pageByName = new Map(pgs(b).map(p => [p.name, p]));
+  const useCaseCards = ucs(b).map(u => `
     <div class="usecase-card">
       <div class="usecase-header">
         <span class="mono">${esc(u.id)}</span> ${esc(u.title)}
         ${u.reviewStatus === 'reviewed' ? '<span class="tag-green">reviewed</span>' : '<span class="tag-yellow">pending review</span>'}
         ${pageByName.get(u.screen)?.hasConditionalStyling ? '<span class="tag-yellow">conditional styling — check for hidden rule</span>' : ''}
       </div>
-      ${u.actors.length ? `<div class="usecase-field"><strong>Actors:</strong> ${u.actors.map(esc).join(', ')}</div>` : ''}
-      ${u.preconditions.length ? `<div class="usecase-field"><strong>Preconditions:</strong> ${u.preconditions.map(esc).join('; ')}</div>` : ''}
-      ${u.mainFlow.length ? `<div class="usecase-field"><strong>Main flow:</strong><ul>${u.mainFlow.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>` : ''}
-      ${u.postconditions.length ? `<div class="usecase-field"><strong>Postconditions:</strong> ${u.postconditions.map(esc).join('; ')}</div>` : ''}
+      ${(u.actors || []).length ? `<div class="usecase-field"><strong>Actors:</strong> ${(u.actors || []).map(esc).join(', ')}</div>` : ''}
+      ${(u.preconditions || []).length ? `<div class="usecase-field"><strong>Preconditions:</strong> ${(u.preconditions || []).map(esc).join('; ')}</div>` : ''}
+      ${(u.mainFlow || []).length ? `<div class="usecase-field"><strong>Main flow:</strong><ul>${(u.mainFlow || []).map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>` : ''}
+      ${(u.postconditions || []).length ? `<div class="usecase-field"><strong>Postconditions:</strong> ${(u.postconditions || []).map(esc).join('; ')}</div>` : ''}
     </div>`).join('');
 
   const openQuestions = (b.openQuestions || []).map(q => `<li>${esc(q.question)}</li>`).join('');
@@ -72,10 +87,10 @@ const moduleSections = brds.map(b => {
   <section class="module-section">
     <h2>Module: ${esc(b.module)} ${confBadge(b.confidence)}</h2>
     <div class="stat-row">
-      <div class="stat"><div class="val">${b.domainEntities.length}</div><div class="lbl">Entities</div></div>
-      <div class="stat"><div class="val">${b.microflows.length}</div><div class="lbl">Functions</div></div>
-      <div class="stat"><div class="val">${b.pages.length}</div><div class="lbl">Pages</div></div>
-      <div class="stat"><div class="val">${b.useCases.length}</div><div class="lbl">Use cases</div></div>
+      <div class="stat"><div class="val">${ents(b).length}</div><div class="lbl">Entities</div></div>
+      <div class="stat"><div class="val">${mfs(b).length}</div><div class="lbl">Functions</div></div>
+      <div class="stat"><div class="val">${pgs(b).length}</div><div class="lbl">Pages</div></div>
+      <div class="stat"><div class="val">${ucs(b).length}</div><div class="lbl">Use cases</div></div>
     </div>
 
     <h3>Domain entities</h3>
@@ -100,7 +115,7 @@ const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Phase 4 Enrichment Summary</title>
+<title>${esc(HERO_TITLE)} — Enrichment Summary</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f8fafc; color: #1e293b; margin: 0; padding: 0 0 60px; }
@@ -143,15 +158,9 @@ const html = `<!DOCTYPE html>
 <body>
 
 <div class="hero">
-  <h1>Inventory Management System — Phase 4 Enrichment Summary</h1>
-  <p>An inventory management system used to track item transactions: adding new items,
-  selling items, inserting (restocking) items, editing/deleting items, and viewing a daily
-  profit/sold/inserted summary. Sourced from README.md + screenshots (no external business
-  docs were available for this pilot).</p>
-  <div class="tech-tags">
-    <span>Angular 11</span><span>Angular Material</span><span>TypeScript</span>
-    <span>Spring Boot 2.4.5</span><span>Spring Data JPA</span><span>HATEOAS</span><span>MySQL 8.0</span>
-  </div>
+  <h1>${esc(HERO_TITLE)} — Enrichment Summary</h1>
+  <p>${esc(HERO_DESC)}</p>
+  ${TECH_TAGS.length ? `<div class="tech-tags">${TECH_TAGS.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
 </div>
 
 <div class="container">
