@@ -211,7 +211,8 @@ else:
     s.setdefault("env", {}).setdefault("CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS", "0")
     deny = s.setdefault("permissions", {}).setdefault("deny", [])
     for d in ["Bash(git push:*)", "Bash(pkill:*)", "Bash(killall:*)", "Bash(git commit --no-verify:*)",
-              "Read(~/.mxtk-secrets/**)", "Read(~/.mendix-mcp/**)", f"Edit({tk}/**)", f"Write({tk}/**)",
+              "Read(~/.mxtk-secrets/**)", "Read(~/.mendix-mcp/**)",
+              *[f"{v}({tk}/{d}/**)" for v in ("Edit", "Write") for d in ("skills", "agents", "bin", "project-bin", "ham")],
               "Edit(~/Mendix/mxcli-project-toolkit/**)", "Write(~/Mendix/mxcli-project-toolkit/**)"]:
         if d not in deny: deny.append(d)
     json.dump(s, open(p, "w"), indent=2); print("init: .claude/settings.json (env + denies merged)")
