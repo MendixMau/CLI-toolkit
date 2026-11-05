@@ -376,7 +376,7 @@ harness. This is the *moment*; the shape is Step 1's column and the detail is th
 >
 > | Row | Kind | Step | Pass = |
 > |---|---|---|---|
-> | after each module's last phase | `HARNESS` | `bin/verify-module.sh <Module>`, then LOOK + CONFIRM per `module-review.md` | the module's summary has no FAULT, and the review states `N of N pages reviewed` |
+> | after each module's last phase | `HARNESS` | `bin/mendix-gate.sh build <Module>` (Mendix CLI fork; was verify-module.sh), then LOOK + CONFIRM per `module-review.md` | the module's summary has no FAULT, and the review states `N of N pages reviewed` |
 > | after every 2–3 closed modules | `HARNESS` | `process-coherence-pass.md` on that cluster | the cluster's cross-module journey chains |
 > | the plan's **last** row | `RUN` | `gate-check.sh <project> 5` | every Stage 5 obligation is discharged or waived with a reason: 0 PENDING |
 >
@@ -384,7 +384,7 @@ harness. This is the *moment*; the shape is Step 1's column and the detail is th
 >
 > `gate-check.sh <project> 4` counts them. N is the modules under `architecture/modules/<Module>/`
 > plus any `## Module brief — <Module>` section; a close row is a step row naming
-> `verify-module.sh <Module>`; coherence rows are owed from two modules up; the last step row
+> `bin/mendix-gate.sh build <Module>`; coherence rows are owed from two modules up; the last step row
 > must be `gate-check.sh … 5`. A plan approved before this rule FAILs Stage 4 until the rows are
 > added — re-run the gate after any change to this skill, because an approved plan is not
 > reopened by anything else.

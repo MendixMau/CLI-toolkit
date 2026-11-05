@@ -21,7 +21,7 @@ if [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ]; then
     [ -d "$d" ] && { MENDIX_STUDIO_PRO_ROOT=$d; export MENDIX_STUDIO_PRO_ROOT; break; }
   done
 fi
-mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr 2>/dev/null | head -1)}
+mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr "$root"/app/*.mpr 2>/dev/null | head -1)}
 what=${1:-}; shift 2>/dev/null
 row="-"; keep=0
 for a in "$@"; do case "$a" in --keep) keep=1 ;; *) row=$a ;; esac; done
@@ -44,7 +44,7 @@ do_build() {
   case "$out_dir/" in "$root"/*|"$(dirname "$root")/") echo "mendix-gate: refusing an output dir in or next to the project" >&2; return 2 ;; esac
   t0=$(date +%s); "$MENDIX" app build --project "$mpr" --output "$out_dir/app.zip" > "$out_dir/build.log" 2>&1; rc=$?
   t=$(( $(date +%s) - t0 ))
-  [ -d "$root/mprcontents" ] && [ -f "$mpr" ] || { echo "mendix-gate: PROJECT FILES GONE after the build. Restore from git: git checkout -- ." >&2; note build PROJECT-LOST "$t"; return 2; }
+  [ -d "$(dirname "$mpr")/mprcontents" ] && [ -f "$mpr" ] || { echo "mendix-gate: PROJECT FILES GONE after the build. Restore from git: git checkout -- ." >&2; note build PROJECT-LOST "$t"; return 2; }
   if [ $rc -eq 0 ] && [ -s "$out_dir/app.zip" ]; then
     echo "GATE build PASS (${t}s)"; note build PASS "$t"
     if [ $keep = 1 ]; then echo "package: $out_dir/app.zip"; else rm -rf "$out_dir"; fi

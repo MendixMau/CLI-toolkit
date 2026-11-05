@@ -15,14 +15,15 @@ mxcli command, `ROUTING-MENDIXCLI.md` gives the translation; a command it does n
 | Piece | What | Where |
 |---|---|---|
 | CLI | `~/Mendix/pilot-runs/engine/mendix-cli-11.16/mendix` (full path, always) | `mendix help <cmd>` |
-| MCP server | `bin/mendix-serve.sh start|stop|status|env`; tools `mcp__mendix__read` (dry run, dropped branch), `mcp__mendix__apply` (one transaction) | one per project, one client |
+| MCP server | `bin/mendix-serve.sh start|stop|status|env` (defers to a server already on the port, e.g. the harness's for arm H on 7363); tools `mcp__mendix__read` (dry run, dropped branch), `mcp__mendix__apply` (one transaction) | one per project, one client |
 | Server skills | `(skill 'mendix)` first, then the domain skill a row needs (`mendix-domain-model`, `-microflows`, `-pages`, `-ui-design`, `-security`, `-workflows`, `-integrations`, `-app-run`, `-app-testing`, `-review`, `-project`). Load each once per conversation. Do not copy their text into files. | the server |
 | Kit skills | `skills/mendixcli-gotchas.md` (traps, verified status per line), `skills/mendixcli-idioms.md` (forms agents guess wrong) | this toolkit |
 | Row script | `scripts/<row>.scm`, line 1 `(import (scheme base) (mendix))`, no `(save!)`, committed with the row | the project |
 | Context pack | `bin/mendixcli-pack.sh <Module> <row> --out docs/packs/<Module>-<row>.md` | the project |
 | Gates | `bin/mendix-gate.sh check <row>` (every row, ~2 s), `bin/mendix-gate.sh build <row>` (MxBuild, ~90 s+) | log `docs/progress/GATE-LOG.tsv` |
 | Shell route | `bin/row.sh lint|dry|apply|body <row>` | when no server runs |
-| App | `(start-app! 'keep-data)` through apply (lead only); fallback `bin/app-run.sh` | port from the Default configuration |
+| App | `(start-app! 'keep-data)` through apply (lead only, MCP only); shell fallback `bin/app-run.sh` = `mendix app run --project <mpr>` | port from the Default configuration |
+| Constants | `bin/mendix-constants.sh body` through apply, then `(save!)`, after every constant change or import | uses `tools/mfconst-sync.scm` when the harness put it there |
 | Tests | Playwright in `tests/` with `tests/lib.js` | foreground |
 
 ## Who does what (the measured lesson of the HAM runs)
@@ -64,8 +65,9 @@ write it in `docs/progress/ASSUMPTIONS.md`.
 
 ## The walking skeleton (Stage 5 start, before the first module)
 
-`walking-skeleton.md`'s method with these commands: the project is already startable (init-project ran
-`run-settings.scm` and set Production security; if not: gotchas §Running the app). One entity + access, one
+`walking-skeleton.md`'s method with these commands: the project is already startable (in a harness arm the harness
+blank-fix did it, B-1..B-4; with `init-project.sh --blank` init did it; do not redo it; if a start still exits 111/104/101:
+gotchas §Running the app). One entity + access, one
 microflow, one page with a URL, one nav item, one demo user role → `bin/mendix-gate.sh all skeleton` →
 `(start-app! 'keep-data)` → curl the page bundle `dist/pages/<Module.Page>.js` for 200 → one journey with
 `tests/lib.js` → one screenshot opened and looked at → register line `Skeleton proven <date>: …` in PROJECT.md.
@@ -82,7 +84,7 @@ at Stage 6 and 7 close. Never `mendix app build` by hand into the project folder
 After a page row: save, `(start-app! 'keep-data)`, curl one `dist/pages/<Module.Page>.js` (200, else the
 page-bundle cycle in the gotchas), one `shot()`, open the PNG, the four questions of `ui-loop.md`. Summarise a
 `start-app!` result (URL, `applied`); it carries sign-in passwords. `(app-log 'error)` before guessing at a failure.
-A constant added or a module imported: re-run `project-bin/run-settings.scm` (body through apply), save, start.
+A constant added or a module imported: `bin/mendix-constants.sh body` through apply, `(save!)` alone, start (B-2).
 
 ## Stage 6 (test) and Stage 7 (close)
 

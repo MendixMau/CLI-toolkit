@@ -45,7 +45,7 @@ done
 HAM="${MENDIX_BIN:-$HOME/Mendix/pilot-runs/engine/mendix-cli-11.16/mendix}"
 BRIEF="architecture/modules/$MODULE/module-brief.md"
 [ -f "$BRIEF" ] || { echo "mendixcli-pack: no brief at $BRIEF" >&2; exit 2; }
-MPR="${MENDIX_PROJECT:-$(/bin/ls ./*.mpr 2>/dev/null | /usr/bin/head -1)}"
+MPR="${MENDIX_PROJECT:-$(/bin/ls ./*.mpr ./app/*.mpr 2>/dev/null | /usr/bin/head -1)}"
 if [ "$MODEL" = 1 ]; then
   [ -x "$HAM" ] || { echo "mendixcli-pack: no mendix at $HAM" >&2; exit 2; }
   [ -n "$MPR" ] && [ -f "$MPR" ] || { echo "mendixcli-pack: no .mpr in $(pwd)" >&2; exit 2; }

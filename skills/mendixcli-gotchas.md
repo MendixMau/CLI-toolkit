@@ -7,7 +7,8 @@ description: Mendix CLI 11.16 (formerly HAM) traps met in practice, each with it
 
 Status per line: **V 11.16** = reproduced on Mendix CLI 11.16.0 + Studio Pro 11.16.0 Beta on 2026-11-05 (blank app);
 **rc.10** = seen on HAM rc.10 (Oct 2026), not yet re-checked on 11.16: treat as likely, verify when it bites.
-A trap that a release fixes is deleted here, with a line in CHANGELOG-HAM.md. Ported from
+**B-n** = entry n of `~/Mendix/pilot-runs/HAM-BUGS.md` (the night log, with proof). A trap that a release
+fixes is deleted here, with a line in CHANGELOG-HAM.md. Ported from
 the author's private ham-gotchas notes and the example-app HAM run findings.
 
 ## The binary and the toolchain
@@ -17,10 +18,11 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
   (`bin/mendix-*.sh`) take `MENDIX_BIN` to override. (V 11.16)
 - **MxBuild comes from Studio Pro**: `MENDIX_STUDIO_PRO_ROOT=/Applications/Mendix Studio Pro 11.16.0 Beta.app`; the
   project scripts find it. A staged rc.10 toolchain (`MENDIX_TOOLCHAIN=…/toolchain-11.16-rc10`) builds but its
-  `app run` fails "Specified 'target' is invalid": don't use it. Java 25:
+  `app run` fails "Specified 'target' is invalid": don't use it (B-9). Java 25:
   `/Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home`. (V 11.16)
 - `mendix help <command>` documents every command; read it instead of guessing a flag. `mendix lisp run -e '<forms>'
-  --project App.mpr` (not `-p`). (V 11.16)
+  --project App.mpr` (not `-p`); `mendix skills write <dir>` (not `mendix skills <dir>`). (V 11.16, B-7)
+- A Mac cannot use `~/.mxcli/mxbuild/11.16.0` (Linux ELF). Linux CLI zips exist (x64, arm64) for a cloud container. (B-10)
 
 ## Server and sessions
 
@@ -35,6 +37,10 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
   server; a change must be saved before a gate sees it. (V 11.16)
 - **The server log prints the token** ("Token: …", and a ready-made `claude mcp add` line). `bin/mendix-serve.sh`
   keeps it in `.mendix-serve/server.log` (0600, gitignored) and redacts it when it prints; never `cat` that log. (V 11.16)
+- **Defer to a running server.** In a harness arm the MCP server belongs to the harness (arm H: its `serve.sh`,
+  port 7363, server name `mendix`, token from the harness). `bin/mendix-serve.sh` sees that the port answers and
+  does nothing: start is a no-op, status exits 0, stop leaves it alone. Never start a second server on the project
+  and never kill one this kit did not start. (kit rule)
 - **Subagents share the lead's MCP connection.** All definitions live for the connection and are shared: prefix your
   helper names, check `(definitions)` first. Pass `project` and `branch` on every call (server skill
   `mendix-project`). (from the 11.16 server skills)
@@ -46,7 +52,8 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
   ever the LAST form of an apply, or alone; one `merge!` per apply, then read back. (V 11.16)
 - **The security level** is the project security's `securityLevel`:
   `(transform! (car (documents 'ProjectSecurity)) (lambda (root) (with root 'securityLevel 'CheckEverything)))`,
-  then `(save!)` in its own apply. `(security (level …))` is view output, not a command. (V 11.16)
+  then `(save!)` in its own apply. `(security (level …))` is the view output of `(security-view)`, not a command;
+  the `mendix-security` skill example reads like one. (V 11.16, B-1, B-5)
 - **`with` + `append` on a ref list drops the existing parts** (lost 4 of 5 custom settings): read the list, build the
   full new list, write it whole, read back the count. `bin/run-settings.scm` does it this way. (rc.10)
 - **`(element …)` prints `(association (broken))` for a valid association index**: check with `(exists? 'M.Assoc)`
@@ -64,15 +71,20 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
 
 ## Running the app
 
-- **A blank app does not start until two things are set** (both V 11.16, `start-app!` and `mendix app run` alike):
-  1. exit 111 "Security level should be set to CHECKEVERYTHING": set Production (above).
-  2. exit 104 "Missing microflow constant definitions", then exit 101 "No database type defined": the launcher's
-     dotted `Application.Constants` / `Database.*` keys are not read by the 11.16 runtime. Fix: send
-     `project-bin/run-settings.scm` (without its import line, `bin/row.sh`-style) through `apply`, then `(save!)`.
-     It writes the Default configuration's custom settings `MicroflowConstants` (JSON of every constant),
-     `DatabaseType` HSQLDB, `DatabaseName`, `DTAPMode`. **Re-run it after every constant change and every
-     Marketplace import**, or the next start exits 104 again.
-  `bin/init-project.sh` does both on a new project.
+- **A blank app from `create-project` cannot run** (V 11.16, `start-app!` and `mendix app run` alike):
+  1. exit 111 "Security level should be set to CHECKEVERYTHING" (B-1): set it (above).
+  2. exit 104 "Missing microflow constant definitions" (B-2): the runtime reads constants only from the Default
+     configuration's custom setting `MicroflowConstants`, not the `Application.Constants` key the CLI writes.
+  3. exit 101 "No database type defined" (B-3): once custom settings exist, the dotted DB keys are ignored; set
+     custom settings `DTAPMode` D, `DatabaseType` HSQLDB, `DatabaseName`, `ApplicationRootUrl`.
+  4. Port in use shows only as a CRITICAL at runtime start, after the full build (B-4): give each project its own
+     `runtimePortNumber`/`adminPortNumber` in the Default configuration.
+  **Who fixes it:** in a harness arm (arm H) the harness `blank-fix.sh` already did 1-4: do NOT redo it. A project
+  made by `bin/init-project.sh --blank` gets 1-3 from init. **What you do:** after every constant change and every
+  Marketplace import, send `bin/mendix-constants.sh body` through `apply` (it uses the harness
+  `tools/mfconst-sync.scm` when present), then `(save!)` alone, or the next start exits 104 again.
+- **`start-app!` exists only in MCP server mode**, not in `mendix lisp run` (B-6). The shell route is
+  `mendix app run --project app/App.mpr` (prints the URL, runs until Ctrl-C) = `bin/app-run.sh`.
 - **`(start-app! 'keep-data)` is the normal start** (lead only): the first start builds (~10-20 s on a blank app),
   later ones reload or restart with the data kept. It needs the saved project: `(save!)` first. It returns the
   sign-in accounts WITH PASSWORDS: summarise the result (URL, applied), never paste it into a file, report or commit.
@@ -95,7 +107,7 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
 
 ## Building
 
-- **`mendix app build --output` next to the project can delete the project folder** (seen with the output in the
-  project's parent). Always `bin/mendix-gate.sh build`: output in a fresh `mktemp -d` outside the project, zip
+- **`mendix app build --output` next to the project can delete the project folder** (B-8: SharpZipLib exception,
+  project folder gone, output in the project's parent). Always `bin/mendix-gate.sh build`: output in a fresh `mktemp -d` outside the project, zip
   (~370 MB) deleted after a pass, project presence checked after every build. (rc.10 incident; V 11.16 build ok in
   a separate dir, 86 s blank app)

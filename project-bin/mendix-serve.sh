@@ -6,7 +6,10 @@
 # `mendix check`, `mendix lisp run --check`, `mendix app build` and `mendix app run` still work (they read the
 # SAVED files). Unsaved changes live only in the server: stopping it drops them, so (save!) after every merge.
 #
-# Port: MENDIX_MCP_PORT, else .mendix-port (written by init-project.sh). Token: MENDIX_MCP_TOKEN if set, else the
+# Port: MENDIX_MCP_PORT, else the port in MENDIX_MCP_URL, else .mendix-port (written by init-project.sh).
+# DEFERS to a server it did not start: when something already answers HTTP on the port (a harness serve.sh, e.g.
+# arm H on 7363), start is a no-op, status says running (exit 0), stop leaves it alone. Only a server this script
+# started (its pid file) is ever stopped. Token: MENDIX_MCP_TOKEN if set, else the
 # file ~/.mendix-mcp/<project dir name>.token (0600, made on first start). The token never goes to stdout.
 # .mcp.json reads ${MENDIX_MCP_URL} and ${MENDIX_MCP_TOKEN} from the environment, so start Claude Code with:
 #   eval "$(bin/mendix-serve.sh env)" && claude
@@ -24,10 +27,11 @@ if [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ]; then
     [ -d "$d" ] && { MENDIX_STUDIO_PRO_ROOT=$d; break; }
   done
 fi
-port=${MENDIX_MCP_PORT:-$(cat "$root/.mendix-port" 2>/dev/null)}
+url_port=$(printf %s "${MENDIX_MCP_URL:-}" | sed -nE 's#^https?://[^/:]+:([0-9]+).*#\1#p')
+port=${MENDIX_MCP_PORT:-${url_port:-$(cat "$root/.mendix-port" 2>/dev/null)}}
 tokf="$HOME/.mendix-mcp/$name.token"
 state="$root/.mendix-serve"; log="$state/server.log"; pidf="$state/server.pid"
-mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr 2>/dev/null | head -1)}
+mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr "$root"/app/*.mpr 2>/dev/null | head -1)}
 [ -n "$port" ] || { echo "mendix-serve: no port (MENDIX_MCP_PORT or .mendix-port)" >&2; exit 2; }
 
 alive() {
@@ -35,11 +39,17 @@ alive() {
   [ -n "$p" ] && ps -p "$p" -o command= 2>/dev/null | grep -q "mcp --http --port $port" && return 0
   return 1
 }
+external() {  # something answers on the port and it is not ours
+  alive && return 1
+  c=$(curl -s -m 3 -o /dev/null -w '%{http_code}' -X POST "http://127.0.0.1:$port/mcp" -H 'Content-Type: application/json' -d '{}' 2>/dev/null)
+  [ -n "$c" ] && [ "$c" != 000 ]
+}
 token() { if [ -n "${MENDIX_MCP_TOKEN:-}" ]; then printf %s "$MENDIX_MCP_TOKEN"; else cat "$tokf"; fi; }
 
 case "${1:-}" in
   start)
     alive && { echo "mendix-serve: already running on $port (pid $(cat "$pidf"))"; exit 0; }
+    external && { echo "mendix-serve: a server not started by this script already answers on $port; deferring to it"; exit 0; }
     [ -x "$MENDIX" ] || { echo "mendix-serve: no mendix at $MENDIX" >&2; exit 1; }
     [ -n "$mpr" ] && [ -f "$mpr" ] || { echo "mendix-serve: no .mpr in $root" >&2; exit 1; }
     if [ -z "${MENDIX_MCP_TOKEN:-}" ] && [ ! -s "$tokf" ]; then
@@ -61,10 +71,13 @@ case "${1:-}" in
     exit 1 ;;
   stop)
     if alive; then p=$(cat "$pidf"); kill "$p"; i=0; while [ $i -lt 10 ] && alive; do sleep 1; i=$((i+1)); done
-      echo "mendix-serve: stopped $p (unsaved model changes are gone)"; else echo "mendix-serve: not running"; fi
+      echo "mendix-serve: stopped $p (unsaved model changes are gone)"
+    elif external; then echo "mendix-serve: the server on $port was not started here; left running (stop it with its own script)"
+    else echo "mendix-serve: not running"; fi
     rm -f "$pidf"; exit 0 ;;
   status)
     if alive; then echo "mendix-serve: running on $port (pid $(cat "$pidf"))"; exit 0; fi
+    if external; then echo "mendix-serve: running on $port (external server, not started here)"; exit 0; fi
     echo "mendix-serve: not running"; exit 3 ;;
   env)
     # Prints export lines for .mcp.json; the token is read from the file at eval time, not printed literally.

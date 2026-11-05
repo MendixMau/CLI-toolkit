@@ -22,7 +22,7 @@ if [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ]; then
     [ -d "$d" ] && { MENDIX_STUDIO_PRO_ROOT=$d; break; }
   done
 fi
-mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr 2>/dev/null | head -1)}
+mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr "$root"/app/*.mpr 2>/dev/null | head -1)}
 state="$root/.mendix-serve"; log="$state/app-run.log"; pidf="$state/app-run.pid"
 alive() { p=$(cat "$pidf" 2>/dev/null) && [ -n "$p" ] && ps -p "$p" -o command= 2>/dev/null | grep -q "app run --project"; }
 redact() { sed -E 's/((assword|PASSWORD|Token|token)[^A-Za-z0-9]{1,4})[^ ,)"]+/\1<redacted>/g'; }
