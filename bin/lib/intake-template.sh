@@ -139,7 +139,7 @@ still prompt. Record it as `Permission profile:` in PROJECT.md, then run
 `bin/install-harness-permissions.sh <project> --profile <answer>`; `bin/doctor.sh <project>`
 shows what is in effect.
 
-## 13. Unit tests (`.test.mdl`): project default `no` (default) or `yes`?
+## 13. Unit tests: project default `no` (default; this Mendix CLI fork has no unit-test lane, journeys prove behaviour) or `yes`?
 
 _Not yet asked._ How to verify: ask the user; default is `no`. Every module already gets UI
 journeys and data assertions. Unit tests cost a closed Studio Pro and a snapshot per run, and
