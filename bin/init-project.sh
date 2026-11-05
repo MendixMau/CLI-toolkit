@@ -187,8 +187,9 @@ fill() {
       -e "s#{{STYLEGALLERY}}#StyleGallery module (or not built yet)#g" \
       -e "s#{{APP_URL}}#the URL in the (start-app!) result (Default configuration port)#g" \
       -e "s#{{TEST_SETUP_SKILL_REFS}}#$TOOLKIT_ROOT/skills/mendixcli-build-loop.md (Stage 6)#g" \
-      -e 's#{{\(APP_PURPOSE\|BRD_PATH\|BUSINESS_RULES_SOURCE\|CUSTOMER_INDUSTRY\|DEMO_USER\|GLOSSARY\|KB_PATH\|SOURCE_PATH\|STAGE_HTML_PATH\)}}#(see PROJECT.md and the CLAUDE.local.md Wiring block)#g' \
-      -e "s#mxcli-project-toolkit/agents/#$TOOLKIT_ROOT/agents/#g"
+      -E -e 's#\{\{(APP_PURPOSE|BRD_PATH|BUSINESS_RULES_SOURCE|CUSTOMER_INDUSTRY|DEMO_USER|GLOSSARY|KB_PATH|SOURCE_PATH|STAGE_HTML_PATH)\}\}#(see PROJECT.md and the CLAUDE.local.md Wiring block)#g' \
+      -e "s#mxcli-project-toolkit/agents/#$TOOLKIT_ROOT/agents/#g" \
+  | sed -e 's#{{DOUBLE_BRACE}}#@@DB@@#g' | sed -E 's#\{\{[A-Z_]+[^}]*\}\}#(not set at init: see PROJECT.md)#g' | sed 's#@@DB@@#{{DOUBLE_BRACE}}#g'
 }
 mkdir -p "$PROJECT_DIR/.claude/agents"
 for a in ba-agent architect-agent build-agent gate-agent test-agent review-agent; do
