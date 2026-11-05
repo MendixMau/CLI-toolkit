@@ -1,0 +1,112 @@
+// Shared helpers for the CP-2 acceptance journeys. Password comes from $DEMO_PW only.
+const path = require('path');
+const fs = require('fs');
+const { chromium } = require('/Users/maurits.visser/Mendix/cookoff-opus/node_modules/playwright');
+const BASE = process.env.BASE || 'http://localhost:8090';
+const ROOT = path.resolve(__dirname, '..');
+const SHOTS = path.join(ROOT, 'docs/progress/snapshots/scenarios');
+const STATE = path.join(__dirname, 'state-CP-2.json');
+const RESULTS = path.join(__dirname, 'results-CP-2.jsonl');
+const U = {
+  admin: 'admin@procureflow.test', employee: 'employee@procureflow.test', manager: 'manager@procureflow.test',
+  procurement: 'procurement@procureflow.test', finance: 'finance@procureflow.test',
+};
+let browser;
+const sessions = { open: 0 };
+async function start() { browser = await chromium.launch(); return browser; }
+async function stop() { if (browser) await browser.close(); }
+async function settle(page, ms = 800) {
+  await page.waitForLoadState('networkidle').catch(() => {});
+  await page.waitForFunction(() => !document.querySelector('.mx-progress'), null, { timeout: 15000 }).catch(() => {});
+  await page.waitForTimeout(ms);
+}
+async function login(user, pw) {   // pw: only for a user created at runtime; never written anywhere
+  if (sessions.open > 0) throw new Error('harness rule: one session at a time; sign out first');
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  page.setDefaultTimeout(12000);
+  page.on('dialog', d => d.accept().catch(() => {}));
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await page.goto(BASE + '/login.html', { waitUntil: 'networkidle' });
+    await page.fill('#usernameInput', U[user] || user);
+    await page.fill('#passwordInput', pw || process.env.DEMO_PW || '');
+    await page.click('#loginButton');
+    try {
+      await page.waitForURL(u => !String(u).includes('login.html'), { timeout: 20000 });
+      sessions.open++;
+      await settle(page, 1500);
+      return { context, page };
+    } catch (e) {
+      const body = await page.textContent('body').catch(() => '');
+      if (/maximum number of sessions|sign in failed/i.test(body) && attempt === 0) {
+        record({ note: 'Login refused ("Sign in failed" on page; runtime log shows LicenseUtil.onNewSession = session limit); waited 60 s, retry once', user });
+        await page.waitForTimeout(60000); continue;
+      }
+      throw new Error('login failed for ' + user + ': ' + (body || '').replace(/\s+/g, ' ').slice(0, 200));
+    }
+  }
+}
+// Sign out and PROVE the server accepted the logout before the context closes; a context closed without that
+// strands a server session (trial licence: 6 seats). Throws if the logout cannot be confirmed.
+async function logout(s) {
+  if (!s) return;
+  const { page, context } = s;
+  try {
+    if (/login\.html/.test(page.url())) {             // a 403 or similar dropped us on login.html: go back in first
+      await page.goto(BASE + '/p/dashboard', { waitUntil: 'networkidle' }).catch(() => {});
+      await settle(page, 1000);
+    }
+    // mx.logout() POSTs {"action":"logout"} and then the client loads index.html, which opens a NEW anonymous session
+    // (anonymous home = User_Register) that also takes a licence seat. So: confirm the logout POST answered 200,
+    // then block every further request and close, so no anonymous session is created.
+    const done = page.waitForResponse(r => r.url().includes('/xas/') && (r.request().postData() || '').includes('"action":"logout"'), { timeout: 10000 });
+    await page.evaluate(() => { window.mx.logout(); });
+    const res = await done;
+    await context.route('**/*', route => route.abort()).catch(() => {});
+    if (res.status() !== 200) throw new Error('logout POST answered ' + res.status());
+    sessions.open--;
+  } catch (e) {
+    record({ note: 'LOGOUT NOT CONFIRMED (session may be stranded): ' + String(e.message).split('\n')[0] });
+    throw e;
+  } finally {
+    await context.close().catch(() => {});
+  }
+}
+async function shot(page, name) {
+  const file = path.join(SHOTS, name + '-CP-2.png');
+  await page.screenshot({ path: file, fullPage: true });
+  return path.relative(ROOT, file);
+}
+function record(r) { fs.appendFileSync(RESULTS, JSON.stringify({ t: new Date().toISOString(), ...r }) + '\n'); console.log(JSON.stringify(r)); }
+function loadState() { try { return JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch { return {}; } }
+function saveState(s) { fs.writeFileSync(STATE, JSON.stringify(s, null, 2)); }
+async function goto(page, route) { await page.goto(BASE + '/p/' + route, { waitUntil: 'networkidle' }); await settle(page, 1200); }
+// Visible Mendix error/validation text on the page, if any.
+async function errors(page) {
+  return page.evaluate(() => [...document.querySelectorAll('.alert-danger, .mx-validation-message, .modal-dialog .mx-dialog-body, .mx-dialog-body, .alert')]
+    .filter(e => e.offsetParent !== null).map(e => e.innerText.trim()).filter(Boolean).join(' | ')).catch(() => '');
+}
+async function closeDialogs(page) {
+  const btn = page.locator('.modal-dialog button:has-text("OK"), .mx-dialog button:has-text("OK")');
+  if (await btn.count()) { await btn.first().click().catch(() => {}); await page.waitForTimeout(400); }
+}
+// Pick an option in a Mendix Combo box widget by visible text.
+async function pickCombo(page, widgetName, text) {
+  const w = page.locator('.mx-name-' + widgetName).first();
+  await w.locator('input, .widget-combobox-input-container, [role="combobox"]').first().click();
+  await page.waitForTimeout(600);
+  const opt = page.locator('.widget-combobox-menu-list li, [role="option"]').filter({ hasText: text }).first();
+  await opt.click({ timeout: 8000 });
+  await page.waitForTimeout(500);
+}
+// A step wrapper: runs fn, screenshots pass/fail, records the result.
+async function step(row, scenario, name, page, fn) {
+  let ok = false, defect = '', ev = '';
+  try { const r = await fn(); ok = r !== false && typeof r !== 'string'; if (typeof r === 'string') defect = r; }   // a returned string is a defect: FAIL
+  catch (e) { defect = String(e.message).split('\n')[0].slice(0, 300); }
+  if (!ok || !defect) { const er = page ? await errors(page) : ''; if (!ok && er) defect = (defect ? defect + ' | UI: ' : 'UI: ') + er.slice(0, 300); }
+  if (page) ev = await shot(page, `${row}-${scenario}-${name}-${ok ? 'pass' : 'fail'}`).catch(() => '');
+  record({ row, scenario, step: name, result: ok ? 'PASS' : 'FAIL', evidence: ev, defect });
+  return ok;
+}
+module.exports = { BASE, U, start, stop, login, logout, shot, record, loadState, saveState, goto, settle, errors, pickCombo, step, closeDialogs, SHOTS };

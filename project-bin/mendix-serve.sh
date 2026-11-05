@@ -1,0 +1,75 @@
+#!/bin/sh
+# bin/mendix-serve.sh start|stop|status|env — this project's Mendix CLI MCP server over HTTP.
+#
+# One server per project, ONE client per server (the server answers a second client with HTTP 409).
+# The server holds the .mpr open for writing: `mendix lisp run` (writable) on this .mpr is refused while it runs;
+# `mendix check`, `mendix lisp run --check`, `mendix app build` and `mendix app run` still work (they read the
+# SAVED files). Unsaved changes live only in the server: stopping it drops them, so (save!) after every merge.
+#
+# Port: MENDIX_MCP_PORT, else .mendix-port (written by init-project.sh). Token: MENDIX_MCP_TOKEN if set, else the
+# file ~/.mendix-mcp/<project dir name>.token (0600, made on first start). The token never goes to stdout.
+# .mcp.json reads ${MENDIX_MCP_URL} and ${MENDIX_MCP_TOKEN} from the environment, so start Claude Code with:
+#   eval "$(bin/mendix-serve.sh env)" && claude
+#
+# Exit codes: start 0 listening (or already), 1 did not start · stop 0 · status 0 running, 3 not running · 2 usage.
+# Fixes for earlier runs: status is an exit code, never a word to grep (a grep for "running" matched "not running");
+# the server is started as ONE backgrounded simple command with every fd redirected, so no subshell keeps the
+# caller's pipe open (a `( cd && nohup … & )` start hung `| tail` for 5 minutes).
+root=$(cd "$(dirname "$0")/.." && pwd)
+name=$(basename "$root")
+MENDIX=${MENDIX_BIN:-$HOME/Mendix/roostercommissie-runs/engine/mendix-cli-11.16/mendix}
+JAVA_HOME=${MENDIX_JAVA_HOME:-/Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home}
+if [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ]; then
+  for d in "/Applications/Studio Pro 11.16.0.app" /Applications/*"Studio Pro 11.16"*.app; do
+    [ -d "$d" ] && { MENDIX_STUDIO_PRO_ROOT=$d; break; }
+  done
+fi
+port=${MENDIX_MCP_PORT:-$(cat "$root/.mendix-port" 2>/dev/null)}
+tokf="$HOME/.mendix-mcp/$name.token"
+state="$root/.mendix-serve"; log="$state/server.log"; pidf="$state/server.pid"
+mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr 2>/dev/null | head -1)}
+[ -n "$port" ] || { echo "mendix-serve: no port (MENDIX_MCP_PORT or .mendix-port)" >&2; exit 2; }
+
+alive() {
+  p=$(cat "$pidf" 2>/dev/null) || return 1
+  [ -n "$p" ] && ps -p "$p" -o command= 2>/dev/null | grep -q "mcp --http --port $port" && return 0
+  return 1
+}
+token() { if [ -n "${MENDIX_MCP_TOKEN:-}" ]; then printf %s "$MENDIX_MCP_TOKEN"; else cat "$tokf"; fi; }
+
+case "${1:-}" in
+  start)
+    alive && { echo "mendix-serve: already running on $port (pid $(cat "$pidf"))"; exit 0; }
+    [ -x "$MENDIX" ] || { echo "mendix-serve: no mendix at $MENDIX" >&2; exit 1; }
+    [ -n "$mpr" ] && [ -f "$mpr" ] || { echo "mendix-serve: no .mpr in $root" >&2; exit 1; }
+    if [ -z "${MENDIX_MCP_TOKEN:-}" ] && [ ! -s "$tokf" ]; then
+      (umask 077; mkdir -p "$HOME/.mendix-mcp"; openssl rand -hex 16 > "$tokf")
+    fi
+    mkdir -p "$state"; : > "$log"; chmod 600 "$log"
+    cd "$root" || exit 1
+    MENDIX_MCP_TOKEN=$(token) JAVA_HOME=$JAVA_HOME PATH="$JAVA_HOME/bin:$PATH" \
+      MENDIX_STUDIO_PRO_ROOT=${MENDIX_STUDIO_PRO_ROOT:-} \
+      nohup "$MENDIX" mcp --http --port "$port" --project "$mpr" </dev/null >>"$log" 2>&1 &
+    echo $! > "$pidf"
+    i=0; while [ $i -lt 30 ]; do grep -q "is listening" "$log" && break; alive || break; sleep 1; i=$((i+1)); done
+    if grep -q "is listening" "$log"; then
+      echo "mendix-serve: listening on http://127.0.0.1:$port/mcp (pid $(cat "$pidf")), toolchain ${MENDIX_STUDIO_PRO_ROOT:-auto}"
+      exit 0
+    fi
+    echo "mendix-serve: did not start; log (token redacted):" >&2
+    sed -E 's/[0-9a-f]{32}/<token>/g; s/(Token: ).*/\1<token>/; s/(Bearer )[^"]*/\1<token>/' "$log" >&2
+    exit 1 ;;
+  stop)
+    if alive; then p=$(cat "$pidf"); kill "$p"; i=0; while [ $i -lt 10 ] && alive; do sleep 1; i=$((i+1)); done
+      echo "mendix-serve: stopped $p (unsaved model changes are gone)"; else echo "mendix-serve: not running"; fi
+    rm -f "$pidf"; exit 0 ;;
+  status)
+    if alive; then echo "mendix-serve: running on $port (pid $(cat "$pidf"))"; exit 0; fi
+    echo "mendix-serve: not running"; exit 3 ;;
+  env)
+    # Prints export lines for .mcp.json; the token is read from the file at eval time, not printed literally.
+    echo "export MENDIX_MCP_URL=http://127.0.0.1:$port/mcp"
+    if [ -n "${MENDIX_MCP_TOKEN:-}" ]; then echo "# MENDIX_MCP_TOKEN is already set in this shell"
+    else echo "export MENDIX_MCP_TOKEN=\$(cat '$tokf')"; fi ;;
+  *) echo "usage: $0 start|stop|status|env" >&2; exit 2 ;;
+esac

@@ -1,0 +1,185 @@
+#!/usr/bin/env bash
+# mendixcli-pack.sh — one file with everything a Mendix CLI build helper needs for ONE build step.
+# (Ported from personal-toolkit/ham/bin/ham-pack.sh for Mendix CLI 11.16, 2026-11-05.)
+#
+# WHY. In the first HAM cook-off arm a helper assembled its own context: read the brief, grep,
+# read the model one element at a time. Each read is a round trip that re-sends the whole
+# conversation. This script does that assembly once, from two sources that each own one fact:
+#
+#   the module brief's "### Build steps" row   WHAT this step builds and reads (the plan)
+#   HAM views, run now on the saved .mpr        WHAT IS: the model as it stands, never a copy
+#
+# Plus the folder for each document (brief "Document folder plan"), the wireframe for each page,
+# the HAM skills to load for the kinds in the step, and the Lisp read script itself, so the helper
+# can re-run it through mcp__mendix__read on its own branch.
+#
+# Read-only. Runs `mendix lisp run --check` on the saved project. On 11.16 a --check run opens the project
+# read-only, so it works while bin/mendix-serve.sh holds it (verified 2026-11-05); never writes the project.
+# Model state is the SAVED .mpr: the lead saves after each merge, so this is main as of that save.
+#
+# Usage:
+#   mendixcli-pack.sh <Module> <step>                  # run in the project root; pack to stdout
+#   mendixcli-pack.sh <Module> <step> --out FILE
+#   mendixcli-pack.sh <Module> <step> --no-model       # skip the HAM run (script still printed)
+#
+# Env: MENDIX_BIN (default ~/Mendix/roostercommissie-runs/engine/mendix-cli-11.16/mendix), MENDIX_PROJECT (default ./*.mpr)
+#
+# Exit: 0 pack complete · 1 pack written, but a Reads element is not in the model
+#       · 2 instrument fault (no brief, no row for <step>, no ham, no .mpr, mendix run failed)
+#
+# Bash 3.2 compatible.
+
+set -u
+MODULE="" STEP="" OUT="" MODEL=1
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --out) OUT="$2"; shift 2 ;;
+    --no-model) MODEL=0; shift ;;
+    -h|--help) sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -*) echo "mendixcli-pack: unknown flag $1" >&2; exit 2 ;;
+    *) if [ -z "$MODULE" ]; then MODULE="$1"; elif [ -z "$STEP" ]; then STEP="$1"; else echo "mendixcli-pack: extra argument $1" >&2; exit 2; fi; shift ;;
+  esac
+done
+[ -n "$MODULE" ] && [ -n "$STEP" ] || { echo "usage: mendixcli-pack.sh <Module> <step> [--out FILE] [--no-model]" >&2; exit 2; }
+
+HAM="${MENDIX_BIN:-$HOME/Mendix/roostercommissie-runs/engine/mendix-cli-11.16/mendix}"
+BRIEF="architecture/modules/$MODULE/module-brief.md"
+[ -f "$BRIEF" ] || { echo "mendixcli-pack: no brief at $BRIEF" >&2; exit 2; }
+MPR="${MENDIX_PROJECT:-$(/bin/ls ./*.mpr 2>/dev/null | /usr/bin/head -1)}"
+if [ "$MODEL" = 1 ]; then
+  [ -x "$HAM" ] || { echo "mendixcli-pack: no mendix at $HAM" >&2; exit 2; }
+  [ -n "$MPR" ] && [ -f "$MPR" ] || { echo "mendixcli-pack: no .mpr in $(pwd)" >&2; exit 2; }
+fi
+
+# --- the row -------------------------------------------------------------------------------
+ROW=$(awk -v s="$STEP" '
+  /^### Build steps/ {t=1; next}
+  t && /^#/ {exit}
+  t && /^\|/ { n=split($0,c,"|"); g=c[2]; gsub(/ /,"",g); if (g==s) {print; exit} }' "$BRIEF")
+[ -n "$ROW" ] || { echo "mendixcli-pack: no row $STEP in $BRIEF Build steps" >&2; exit 2; }
+col() { echo "$ROW" | awk -F'|' -v i="$1" '{x=$i; gsub(/^ +| +$/,"",x); print x}'; }
+names() { echo "$1" | tr ',' '\n' | sed 's/^ *//;s/ *$//' | grep -v '^—$' | grep -v '^$'; }
+BUILDS=$(names "$(col 3)"); READS=$(names "$(col 4)"); EXAMPLE=$(col 5); SLICE=$(col 6)
+
+folder_of() { awk -v n="$1" '/^### Document folder plan/{t=1;next} t&&/^#/{exit}
+  t && /^\|/ { split($0,c,"|"); d=c[2]; gsub(/ /,"",d); if (d==n) { f=c[3]; gsub(/^ +| +$|`/,"",f); print f; exit } }' "$BRIEF"; }
+
+# --- kinds -> HAM skills (folder decides; no folder = domain/security/resources) -------------
+PAGES=0 FLOWS=0 OTHER=0
+for n in $BUILDS; do
+  f=$(folder_of "$n")
+  case "$f" in
+    */Pages*|*/Snippets*|*/Layouts*) PAGES=1 ;;
+    */Microflows*|*/Services*|*/Nanoflows*) FLOWS=1 ;;
+    *) OTHER=1 ;;
+  esac
+done
+
+emit() {
+  echo "# Context pack — $MODULE step $STEP"
+  echo
+  echo "Generated $(date '+%Y-%m-%d %H:%M') from $BRIEF and the saved model. Do not edit; regenerate."
+  echo
+  echo "## Builds"
+  for n in $BUILDS; do f=$(folder_of "$n"); echo "- $n${f:+  →  folder \`$f\`}"; done
+  echo
+  echo "## Reads (must exist before you start)"
+  if [ -n "$READS" ]; then for n in $READS; do echo "- $n"; done; else echo "- none"; fi
+  [ -n "$EXAMPLE" ] && [ "$EXAMPLE" != "—" ] && { echo; echo "## Copy the shape of"; echo "- $EXAMPLE (view it in the model state below)"; }
+  [ -n "$SLICE" ] && [ "$SLICE" != "—" ] && { echo; echo "## Slice"; echo "- $SLICE"; }
+
+  # Spec rows: table rows whose first column names a built element (definition.md, then the brief
+  # minus its plan tables). This is the "why"; the plan tables are already above.
+  local shorts="" spec=""
+  for n in $BUILDS; do shorts="$shorts ${n#*.}"; done
+  for f in "architecture/modules/$MODULE/definition.md" "$BRIEF"; do
+    [ -f "$f" ] || continue
+    spec="$spec$(awk -v s="$shorts" '
+      BEGIN { k=split(s,a," "); for(i=1;i<=k;i++) want[a[i]]=1 }
+      /^### (Build steps|Document folder plan)/ {skip=1; next}
+      /^#/ {skip=0}
+      skip || !/^\|/ {next}
+      { split($0,c,"|"); h=c[2]; gsub(/\*|`/,"",h); m=split(h,t,/[ ,\/()+]+/);
+        for(i=1;i<=m;i++) if (t[i] in want) { print; break } }' "$f" | sed "s|^|$(basename "$f"): |")
+"
+  done
+  spec=$(echo "$spec" | grep -v '^$')
+  if [ -n "$spec" ]; then echo; echo "## Spec rows"; echo "$spec" | sed 's/^/- /'; fi
+
+  local wf=""
+  for n in $BUILDS; do s=${n#*.}; [ -f "design/wireframes/$s.html" ] && wf="$wf design/wireframes/$s.html"; done
+  if [ -n "$wf" ]; then echo; echo "## Wireframes"; for w in $wf; do echo "- $w"; done; fi
+
+  echo
+  echo "## Server skills to load (through mcp__mendix__read: (skill 'name)); once per conversation"
+  echo "- mendix (always first)"
+  [ "$OTHER" = 1 ] && echo "- mendix-domain-model, mendix-security, mendix-resources"
+  [ "$FLOWS" = 1 ] && echo "- mendix-microflows, mendix-expressions"
+  [ "$PAGES" = 1 ] && echo "- mendix-pages, mendix-ui-design"
+  echo "- mendix-project (branch rules: pass project and branch on every call)"
+
+  idioms="${MXTK_ROOT:-$(dirname "$0")/..}/skills/mendixcli-idioms.md"     # forms agents guess wrong; inlined so every helper has them
+  [ -f "$idioms" ] && { echo; echo "## Mendix CLI idioms (from mendixcli-idioms.md)"; sed -e '1,/^# Mendix CLI idioms/d' "$idioms"; }
+
+  echo
+  echo "## Model state script"
+  echo "Run as is through the MCP \`read\` tool on your branch to refresh. Output below is from the saved .mpr."
+  echo
+  echo '```scheme'
+  cat "$SCM"
+  echo '```'
+  if [ "$MODEL" = 1 ]; then
+    echo
+    echo "## Model state (saved .mpr)"
+    echo
+    echo '```scheme'
+    echo "$STATE"
+    echo '```'
+  fi
+  if [ -n "$MISSING" ]; then
+    echo
+    echo "## Not found"
+    echo "Reads elements not in the saved model. A typo in the brief, or a step that has not been merged yet. Stop and tell the lead."
+    for n in $MISSING; do echo "- $n"; done
+  fi
+}
+
+# --- the Lisp read script ------------------------------------------------------------------
+TMPD=$(mktemp -d); SCM="$TMPD/pack.scm"
+quoted() { for n in $1; do printf "%s " "$n"; done; }
+cat > "$SCM" <<EOF
+(import (scheme base) (mendix))
+(define (pack-view n)
+  (if (not (exists? n))
+      (list 'not-found n)
+      (let ((t (element-type n)))
+        (cond ((eq? t 'Entity) (entity-view n))
+              ((eq? t 'Page) (page-view n))
+              ((memq t '(Microflow Nanoflow Rule)) (microflow-view n))
+              ((eq? t 'Enumeration) (enumeration-view n))
+              ((eq? t 'Constant) (constant-view n))
+              ((eq? t 'Workflow) (workflow-view n))
+              (else (list t n (element n 1)))))))
+(list (cons 'builds-already-there
+            (let loop ((ns '($(quoted "$BUILDS"))) (acc '()))
+              (cond ((null? ns) (reverse acc))
+                    ((exists? (car ns)) (loop (cdr ns) (cons (car ns) acc)))
+                    (else (loop (cdr ns) acc)))))
+      (list 'reads (map pack-view '($(quoted "$READS"))))
+      $( [ -n "$EXAMPLE" ] && [ "$EXAMPLE" != "—" ] && echo "(cons 'example (map pack-view '($(quoted "$(names "$EXAMPLE")"))))" ))
+EOF
+
+STATE="" MISSING=""
+if [ "$MODEL" = 1 ]; then
+  STATE=$("$HAM" lisp run "$SCM" --check --value --output-limit 72000 --time 120 --project "$MPR" </dev/null 2>&1) || {
+    echo "mendixcli-pack: mendix run failed:" >&2; echo "$STATE" >&2; rm -rf "$TMPD"; exit 2; }
+  for n in $READS; do
+    echo "$STATE" | grep -q "(not-found $n)" && MISSING="$MISSING $n"
+  done
+fi
+
+if [ -n "$OUT" ]; then emit > "$OUT"; SZ=$(wc -c < "$OUT"); else emit; SZ="?"; fi
+rm -rf "$TMPD"
+echo "mendixcli-pack: $MODULE step $STEP — $(echo $BUILDS | wc -w | tr -d ' ') builds, $(echo $READS | wc -w | tr -d ' ') reads, ${SZ} bytes${MISSING:+, NOT FOUND:$MISSING}" >&2
+[ -n "$MISSING" ] && exit 1
+exit 0
