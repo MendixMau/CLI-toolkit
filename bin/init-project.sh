@@ -1,188 +1,88 @@
 #!/usr/bin/env bash
-# Stage P scaffold — creates intake.md / PROJECT.md skeletons for a new conversion project
-# and renders the initial index.html dashboard via gate-check.sh.
+# bin/init-project.sh <project-root> [--blank <AppName>] [--ignore-sources|--track-sources]
 #
-# Idempotent: never overwrites a file that already exists. Safe to re-run.
+# Wires a project to THIS toolkit (the Mendix CLI fork, branch `ham`). Replaces the mxcli init: no `mxcli init`,
+# no wire-agents.sh, no .mxcli/. Writes:
+#   intake.md, triage.md, PROJECT.md, docs/progress/RESUME.md   Stage P-0 scaffolds (same templates as upstream)
+#   CLAUDE.local.md            Wiring block + routing: runbook for P-4, Mendix CLI build loop for 5-7, baseline table
+#   .claude/agents/*.md        ba, architect (Stages P-4), build, gate, test (Sonnet), review (Opus); placeholders filled
+#   .claude/settings.json      denies (push, pkill, secrets reads, toolkit edits, --no-verify) + BG wait ceiling 0
+#   .mcp.json                  server `mendix`: http, ${MENDIX_MCP_URL}, Authorization: Bearer ${MENDIX_MCP_TOKEN}
+#   .mendix-port               a free local port for bin/mendix-serve.sh (only when no server/URL is given)
+#   bin/                       mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh mendixcli-pack.sh
+#                              mcp-call.py run-settings.scm
+#   tests/lib.js, scripts/, .gitignore lines
+# --blank <AppName>: when the project has no .mpr, `mendix create-project` into app/, then make it runnable
+#   (security CheckEverything + run-settings.scm, HAM-BUGS B-1..B-3) with `mendix lisp run` BEFORE any server
+#   holds it. Without --blank an existing app is left exactly as it is (a harness arm already ran its blank-fix).
 #
-# Usage: bin/init-project.sh <project-dir> [--ignore-sources|--track-sources]
-
+# Idempotent: never overwrites a file that exists (bin/ scripts are refreshed only when they still equal a
+# toolkit copy, i.e. were not edited in the project). Existing .mcp.json / settings.json are merged, not replaced.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+TOOLKIT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+MENDIX=${MENDIX_BIN:-$HOME/Mendix/roostercommissie-runs/engine/mendix-cli-11.16/mendix}
+JAVA_HOME=${MENDIX_JAVA_HOME:-/Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home}
 
-# What a project gets installed — agents and project-bin scripts — comes from ONE manifest
-# that sync-project.sh and init-agents.sh read too. This script used to carry its own copy
-# and fell two scripts behind sync's (conformance-check.sh, graph-sweep.sh), which are the
-# instruments review-agent.md needs. A fresh project got neither the agent nor its tools.
-. "$SCRIPT_DIR/lib/install-manifest.sh"
-. "$SCRIPT_DIR/lib/install-lint-rules.sh"
-
-# The baseline routing block this script writes into CLAUDE.local.md is NOT a heredoc copy of
-# the README's table any more. It is rendered from bin/lib/skill-routing.tsv — the same table
-# gate-check.sh's stage map, the agent templates and sync-project.sh read. A hand-kept copy
-# here is how facts-lock.sh ended up routed in 1 of 6 projects.
 . "$SCRIPT_DIR/lib/skill-routing.sh"
-
-# The intake.md template. ONE copy, in bin/lib/intake-template.sh, because sync-project.sh
-# repairs the same file and needs the same text — see that file's header for what the two
-# hand-kept copies cost.
 . "$SCRIPT_DIR/lib/intake-template.sh"
-
-# The triage.md template — Stage 0's one required artifact. Same one-copy arrangement as the
-# intake template above, for the same reason: sync-project.sh refreshes untouched scaffolds and
-# needs the identical text. Until this existed, gate-check.sh REQUIRED triage.md and nothing
-# wrote it; the one project that hand-typed it drifted on the reuse-vs-build-new question the
-# skill bolds twice. See bin/lib/triage-template.sh's header.
 . "$SCRIPT_DIR/lib/triage-template.sh"
-
-# The docs/progress/RESUME.md starter. Same one-copy arrangement as the two templates above.
-# wire-agents.sh stamps "Read docs/progress/RESUME.md first, and nothing else yet" into all six
-# generated entry points, and until this existed nothing in the init path created docs/ at all —
-# so a project's very first instruction, in every tool, pointed at a missing file. See the header
-# of bin/lib/resume-template.sh.
 . "$SCRIPT_DIR/lib/resume-template.sh"
-
-# The CLAUDE.local.md "Session-start ritual" section. Same one-copy arrangement: sync-project.sh
-# heals the older, longer section and needs both texts. Why it is short: its header (#288).
 . "$SCRIPT_DIR/lib/ritual-template.sh"
-# The PROJECT.md "## Change log" section (skills/change-intake.md) — one copy, shared with
-# sync-project.sh, which appends it to projects scaffolded before it existed.
 . "$SCRIPT_DIR/lib/change-log.sh"
 
-# SOURCES_MODE: ask | ignore | track. "ask" prompts only when stdin is a TTY; with no TTY it
-# ignores and says so. Ignoring is the default because a source drop is routinely hundreds of
-# MB of someone else's code, and the first time you find out it was committed is when you try
-# to push. --track-sources is for the case where the source genuinely belongs in this repo.
-SOURCES_MODE="ask"
-PROJECT_DIR=""
-COMPANY_BRAIN=""   # --company <dir>: wire a company brain (skills/company-brain.md) after scaffolding
-
+usage() { sed -n '2,3p' "$0" | sed 's/^# //'; }
+PROJECT_DIR=""; BLANK=""; SOURCES_MODE="ignore"
 while [ $# -gt 0 ]; do
   case "$1" in
+    --blank) BLANK="${2:?--blank needs an app name}"; shift ;;
     --ignore-sources) SOURCES_MODE="ignore" ;;
-    --track-sources)  SOURCES_MODE="track" ;;
-    --company)        COMPANY_BRAIN="${2:-}"; shift ;;
-    -h|--help)
-      echo "Usage: $0 <project-dir> [--ignore-sources|--track-sources] [--company <company-brain-dir>]"
-      exit 0
-      ;;
-    -*)
-      echo "Unknown option: $1" >&2
-      echo "Usage: $0 <project-dir> [--ignore-sources|--track-sources] [--company <company-brain-dir>]" >&2
-      exit 1
-      ;;
-    *)
-      if [ -n "$PROJECT_DIR" ]; then
-        echo "Unexpected extra argument: $1" >&2
-        exit 1
-      fi
-      PROJECT_DIR="$1"
-      ;;
-  esac
-  shift
+    --track-sources) SOURCES_MODE="track" ;;
+    -h|--help) usage; exit 0 ;;
+    -*) echo "Unknown option: $1" >&2; usage >&2; exit 1 ;;
+    *) [ -z "$PROJECT_DIR" ] || { echo "Unexpected extra argument: $1" >&2; exit 1; }; PROJECT_DIR="$1" ;;
+  esac; shift
 done
-
-if [ -z "$PROJECT_DIR" ]; then
-  echo "Usage: $0 <project-dir> [--ignore-sources|--track-sources] [--company <company-brain-dir>]" >&2
-  exit 1
-fi
-
-if [ ! -d "$PROJECT_DIR" ]; then
-  mkdir -p "$PROJECT_DIR"
-  echo "Created: $PROJECT_DIR"
-fi
-
-INTAKE="$PROJECT_DIR/intake.md"
-PROJECT_MD="$PROJECT_DIR/PROJECT.md"
-
-if [ -f "$INTAKE" ]; then
-  echo "Skip: intake.md already exists — not overwritten."
-else
-  # The pre-filled bodies must carry NO answer marker.
-  #
-  # They used to read "Unverified — how to verify: ...", which is one of the two forms
-  # check_stage_P() accepts — so `gate-check.sh <dir> P` reported
-  #   "PASS — all 9 intake questions carry an answer marker"
-  # on a project that was two seconds old, before a single question had been asked. The
-  # generator was manufacturing the gate's own pass condition. Reported from a Copilot/Windows
-  # dry run, 2026-08-19, and reproduced here.
-  #
-  # "Unverified — how to verify: ..." stays a legitimate ANSWER: it means the question was
-  # asked and the answer is pending. It is not a legitimate PLACEHOLDER. So the scaffold says
-  # "_Not yet asked._" instead, which normalises (check_stage_P strips leading [ \t>*_-]) to
-  # "not yet asked._ how to verify: ..." — matching neither marker branch, failing the gate,
-  # and naming the section. Same shape as the "- Status: Not Answered" case pinned by
-  # tests/wave2/test-stage-p.sh T3.
-  #
-  # sync-project.sh's q9_current_text() mirrors Q9 below verbatim. Change both together, or
-  # --repair-intake writes the false-green back into a project.
-  #
-  # WHY THESE NINE, and why the interview-mode question is pinned at "## 9."
-  #
-  # The nine used to be almost entirely logistical — which source folder, which stray
-  # documents, fresh-or-continuation, which Mendix version. Four of those broke the runbook's
-  # own first rule (§1 step 1: "never ask what it can derive"), and the Copilot dry run of
-  # 2026-08-19 showed it in the agent's own words: its recommendation for "fresh or
-  # continuation?" was "(a) — this project was just reset to a clean slate", and for the
-  # Mendix version, "let me inspect the .mpr and confirm rather than guessing". Those are not
-  # questions, they are the agent asking the human to rubber-stamp its own homework. A fifth
-  # (single-app vs multi-app split) could not be answered at all at Stage P — its own hint
-  # said "assess during Stage 0 triage".
-  #
-  # Meanwhile the questions that decide how the whole pipeline should run were not asked
-  # anywhere gate-check can see:
-  #   - the ENTRY MODE, which conversion-runbook.md §"Entry Modes" calls "a Stage-P interview
-  #     decision, not a silent inference" — and which has already caused one real misrouting
-  #     (2026-07-14, a specs+source project classified greenfield, proposing to skip 0-4);
-  #   - what the project IS (POC / hard-date replacement / open-ended) and what drives it,
-  #     which lived only in the Stage 0 scope brainstorm (runbook §1, "What is this project
-  #     actually for (POC, replacement, demo)?") — ungated, so nothing checked it happened;
-  #   - the standing open-floor question the runbook mandates at every checkpoint.
-  # The logistical questions were gated; the strategic ones were not. That is backwards.
-  #
-  # So: Q1-Q8 are the things only a human can answer, at a stage where they can answer them.
-  # The derivable four become agent homework, presented as "I found X — confirm?" per the
-  # six-step protocol's step 2. The multi-app split moves to Stage 0 and DTAP to Stage 3,
-  # where each is actually answerable.
-  #
-  # Q9 STAYS AT NUMBER 9, with this exact heading. "## 9." is hardcoded as the locator for the
-  # interview-mode question in gate-check.sh (q9_section, the stale-scaffold hint),
-  # sync-project.sh (q9_current_text, q9_stale_scaffold_text, the append-if-missing guard) and
-  # four places across tests/wave2/. Renumber it and sync stops finding it, concludes it is
-  # missing, and appends a SECOND copy. Add new questions at 1-8; never renumber 9.
-  mxtk_intake_template > "$INTAKE"
-  echo "Created: intake.md"
-fi
-
-# Hoisted out of the PROJECT.md branch below. It used to be assigned only when
-# PROJECT.md did NOT already exist, which is fine while the only reader is that
-# same branch — but this scaffold is idempotent and re-run routinely, so on the
-# second run the variable was simply unset. The leak-guard registration further
-# down reads it, and an unset name there writes a bare `\b\b` to the denylist:
-# a pattern that matches every file. Assign it once, unconditionally.
+[ -n "$PROJECT_DIR" ] || { usage >&2; exit 1; }
+mkdir -p "$PROJECT_DIR"; PROJECT_DIR="$(cd "$PROJECT_DIR" && pwd)"
 PROJECT_NAME="$(basename "$PROJECT_DIR")"
+say() { echo "init: $*"; }
+write_new() { # write_new <file> <label>  (content on stdin; skipped when the file exists)
+  if [ -e "$1" ]; then say "skip $2 (exists)"; cat >/dev/null; else mkdir -p "$(dirname "$1")"; cat > "$1"; say "created $2"; fi
+}
+find_mpr() { ls "$PROJECT_DIR"/*.mpr "$PROJECT_DIR"/app/*.mpr 2>/dev/null | head -1 || true; }
 
-if [ -f "$PROJECT_MD" ]; then
-  echo "Skip: PROJECT.md already exists — not overwritten."
-else
-  # Stamp the toolkit sha this scaffold was built from.
-  #
-  # This line used to read "(set at session start — see CLAUDE.local.md)", which no sha pattern
-  # matches, so gate-check.sh's freshness check FAILed on a project that was seconds old and
-  # every stage request exited 1. A brand-new project could not pass its own freshness gate
-  # until a human performed the four-step ritual — the gate blocking the very state it exists
-  # to certify. Stamping it here is correct rather than a workaround: at this instant the
-  # project provably IS current, because these files were just generated from this commit.
-  TOOLKIT_SHA="$(git -C "$SCRIPT_DIR" rev-parse --short HEAD 2>/dev/null || echo "")"
-  if [ -n "$TOOLKIT_SHA" ]; then
-    TOOLKIT_COMMIT_LINE="Toolkit commit: $TOOLKIT_SHA"
-  else
-    # Not a git clone (a tarball install, say). Leave the prose, which still FAILs the freshness
-    # check — correct here, because freshness genuinely cannot be established without a repo.
-    TOOLKIT_COMMIT_LINE="Toolkit commit: (set at session start — see CLAUDE.local.md's session-start ritual)"
+# ---------- 1. the model: optional blank app, made runnable before any server holds it ----------
+MPR="$(find_mpr)"
+if [ -z "$MPR" ] && [ -n "$BLANK" ]; then
+  [ -x "$MENDIX" ] || { echo "init: no mendix at $MENDIX" >&2; exit 2; }
+  "$MENDIX" create-project --app-name "$BLANK" --output-dir "$PROJECT_DIR/app" >/dev/null
+  MPR="$(find_mpr)"; [ -n "$MPR" ] || { echo "init: create-project made no .mpr" >&2; exit 2; }
+  say "created blank app ${MPR#"$PROJECT_DIR"/}"
+  if [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ]; then
+    for d in /Applications/*"Studio Pro 11.16"*.app; do [ -d "$d" ] && MENDIX_STUDIO_PRO_ROOT=$d; done
   fi
-  {
-  cat <<EOF
+  forms="(transform! (car (documents 'ProjectSecurity)) (lambda (root) (with root 'securityLevel 'CheckEverything)))
+$(grep -v '^(import' "$TOOLKIT_ROOT/project-bin/run-settings.scm")
+(save!)"
+  JAVA_HOME=$JAVA_HOME PATH="$JAVA_HOME/bin:$PATH" MENDIX_STUDIO_PRO_ROOT=${MENDIX_STUDIO_PRO_ROOT:-} \
+    "$MENDIX" lisp run -e "$forms" --project "$MPR" > "$PROJECT_DIR/.init-blank.log" 2>&1 \
+    || { echo "init: blank-app fix failed; see .init-blank.log" >&2; exit 2; }
+  rm -f "$PROJECT_DIR/.init-blank.log"
+  say "blank app made runnable (security CheckEverything, MicroflowConstants + DB custom settings; HAM-BUGS B-1..B-3)"
+elif [ -n "$MPR" ] && [ -n "$BLANK" ]; then
+  say "skip --blank: ${MPR#"$PROJECT_DIR"/} exists (left untouched)"
+fi
+MPR_REL="${MPR#"$PROJECT_DIR"/}"; [ -n "$MPR_REL" ] || MPR_REL="<app>/<App>.mpr (none yet: run with --blank <AppName> or let the harness create it)"
+APP_NAME="$(basename "${MPR:-App.mpr}" .mpr)"
+
+# ---------- 2. Stage P-0 scaffolds (upstream templates) ----------
+mxtk_intake_template | write_new "$PROJECT_DIR/intake.md" intake.md
+mxtk_triage_template | write_new "$PROJECT_DIR/triage.md" triage.md
+mxtk_resume_template "$TOOLKIT_ROOT" | write_new "$PROJECT_DIR/docs/progress/RESUME.md" docs/progress/RESUME.md
+TOOLKIT_SHA="$(git -C "$TOOLKIT_ROOT" rev-parse --short HEAD 2>/dev/null || echo "(not a git clone)")"
+{ cat <<EOF
 # PROJECT.md — ${PROJECT_NAME} Decision Register
 
 Every gate decision lands here as \`CONFIRMED\` or \`ASSUMED\`, never silently decided. See
@@ -192,26 +92,18 @@ Every gate decision lands here as \`CONFIRMED\` or \`ASSUMED\`, never silently d
 
 **Stage P — Kickoff**, in progress.
 
-${TOOLKIT_COMMIT_LINE}
-Exec approval: auto
+Toolkit commit: ${TOOLKIT_SHA}
+Toolkit: ${TOOLKIT_ROOT} (Mendix CLI fork, branch ham)
+Model engine: Mendix CLI 11.16 (${MENDIX})
+Interview mode: ask
 Permission profile: project
 Unit tests default: no
 Gate mode: check
 
-<!-- Gate mode: check (the default, also without this line) = bin/exec.sh runs \`mx check\` per
-     script and the full mxbuild before every push, at module close and when Java/theme files
-     change (mxcli's own advice). \`Gate mode: full\` = a full mxbuild on every exec. -->
-
-<!-- The bold line above is a READOUT: bin/gate-check.sh rewrites it on every full run from the
-     verdicts it just produced (first stage neither PASS nor WAIVED). Do not edit it by hand.
-     Where this project joins the pipeline: nothing recorded, so it starts at Stage P — the
-     usual case. If work was already done outside the toolkit, record it once and the earlier
-     stages report WAIVED instead of a red row nobody can clear:
-       bin/gate-check.sh <project> --adopt 5 --reason "..."     every stage before 5
-       bin/gate-check.sh <project> --waive 2 --reason "..."     just that one (one line per stage)
-     Intake Q10 asks this. Never infer it from what happens to be on disk. (No example line is
-     written out here on purpose: gate-check reads these labels back out of this file, and a
-     sample value would waive stages in every project that never deleted it.) -->
+<!-- Gate mode: check = bin/mendix-gate.sh check (mendix check, 0 errors) after every row and
+     bin/mendix-gate.sh build (MxBuild, output outside the project) at module close, before a test start and at
+     Stage 6/7 close (skills/mendixcli-build-loop.md). Interview mode: ask (questions in chat, turn ends) or
+     unattended (nobody answers: least risky default, written as ASSUMED below and in docs/progress/ASSUMPTIONS.md). -->
 
 ## Decisions
 
@@ -219,10 +111,8 @@ Gate mode: check
 |---|---|---|---|
 
 EOF
-  # The change log — feedback captured BEFORE any edit (skills/change-intake.md). One copy of the
-  # section lives in bin/lib/change-log.sh; sync-project.sh appends the same text to older projects.
   mxtk_change_log_section
-  cat <<EOF
+  cat <<'EOF'
 
 ## Open questions
 
@@ -233,598 +123,126 @@ EOF
 
 None yet.
 EOF
-  } > "$PROJECT_MD"
-  echo "Created: PROJECT.md"
-fi
+} | write_new "$PROJECT_DIR/PROJECT.md" PROJECT.md
 
-TRIAGE="$PROJECT_DIR/triage.md"
-# ENTRY MODE IS NOT KNOWN HERE, and no prompt is added to find out.
-#
-# triage.md is migration-scoped (conversion-runbook.md, Stage 0: a documents-rather-than-codebase
-# source skips it). But entry mode is intake QUESTION 1 — it is decided in the Stage P interview,
-# which happens after this script runs, and the runbook is explicit that it is "a Stage-P
-# interview decision, not a silent inference". Asking here would either duplicate Q1 or, on a
-# TTY-less agent shell, answer it by default — which is the silent inference the runbook forbids.
-#
-# So the file is written unconditionally and says so in its own header: which entry modes it
-# applies to, when to delete it, and — for the documents-only case — why deleting it is the wrong
-# move (gate-check then reports "triage.md not found", an unanswered gate rather than a settled
-# one; the runbook's documents-only path marks the extraction rows N/A instead).
-#
-# It cannot self-sign: the "Confirmed by:" line ships bracketed placeholders and check_stage_0
-# refuses those explicitly. A fresh scaffold FAILS Stage 0, deliberately.
-if [ -f "$TRIAGE" ]; then
-  echo "Skip: triage.md already exists — not overwritten."
-else
-  mxtk_triage_template > "$TRIAGE"
-  echo "Created: triage.md (Stage 0 scaffold — migration entry mode; see its header)"
-fi
+# ---------- 3. CLAUDE.local.md ----------
+{ cat <<EOF
+# CLAUDE.local.md — toolkit wiring (generated by the Mendix CLI fork's init-project.sh)
 
-TOOLKIT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-
-# docs/progress/RESUME.md — the file every generated entry point tells an agent to read FIRST.
-# Written here so that instruction is true on a project that is two seconds old. Never
-# overwritten: after the first close-the-loop this file is the project's own, and clobbering it
-# on a re-run of init would destroy exactly the state it exists to carry.
-RESUME="$PROJECT_DIR/docs/progress/RESUME.md"
-if [ -f "$RESUME" ]; then
-  echo "Skip: docs/progress/RESUME.md already exists — not overwritten."
-else
-  mkdir -p "$PROJECT_DIR/docs/progress"
-  mxtk_resume_template "$TOOLKIT_ROOT" > "$RESUME"
-  echo "Created: docs/progress/RESUME.md (starter — the first close-the-loop overwrites it)"
-fi
-
-CLAUDE_LOCAL="$PROJECT_DIR/CLAUDE.local.md"
-if [ -f "$CLAUDE_LOCAL" ]; then
-  echo "Skip: CLAUDE.local.md already exists — not overwritten."
-else
-  cat > "$CLAUDE_LOCAL" <<EOF
-# CLAUDE.local.md — toolkit wiring (generated by init-project.sh)
-
-## Wiring — single source of truth for all paths (agents read THIS block, not per-agent copies)
-
-Every subagent resolves project paths from here. Keep it correct; refresh after a toolkit pull with
-\`$TOOLKIT_ROOT/bin/sync-project.sh\`. Paths below are the toolkit conventions — **confirm each exists
-at build time and correct any that differ**; a path that doesn't resolve is a wiring failure the
-\`build-ready\` gate will catch.
+## Wiring — single source of truth for all paths (agents read THIS block)
 
 | Key | Path | Notes |
 |---|---|---|
-| Toolkit root | \`$TOOLKIT_ROOT\` | The process authority |
-| Toolkit commit | see \`PROJECT.md\` \`Toolkit commit:\` | Authoritative there; ritual keeps it fresh |
-| Project MPR | \`$(ls "$PROJECT_DIR"/*.mpr 2>/dev/null | head -1 | xargs -r basename || echo "<name>.mpr")\` | The model file |
-| MDL source dir | \`mdlsource/\` | Numbered build scripts |
+| Toolkit root | \`$TOOLKIT_ROOT\` | Mendix CLI fork (branch \`ham\`); the process authority |
+| Toolkit commit | see \`PROJECT.md\` \`Toolkit commit:\` | |
+| Project MPR | \`$MPR_REL\` | MCP \`project\` argument = \`$APP_NAME\` |
+| Mendix CLI | \`$MENDIX\` | full path, always; \`mendix help <cmd>\` |
+| MCP server | \`.mcp.json\` server \`mendix\` → tools \`mcp__mendix__read\` (dry run), \`mcp__mendix__apply\` (one transaction) | \`bin/mendix-serve.sh start|stop|status|env\`; defers to a server already on the port |
+| Row scripts | \`scripts/<row>.scm\` | line 1 \`(import (scheme base) (mendix))\`, no \`(save!)\` |
+| Gates | \`bin/mendix-gate.sh check|build|all <row>\` | log \`docs/progress/GATE-LOG.tsv\` |
+| Context packs | \`bin/mendixcli-pack.sh <Module> <row> --out docs/packs/<Module>-<row>.md\` | |
+| Tests | \`tests/\` with \`tests/lib.js\` (Playwright) | foreground |
 | Module briefs | \`architecture/modules/<Module>/\` | one \`module-brief.md\` per module |
-| Wireframes | \`design/wireframes/\` | one annotated HTML per screen |
-| Design system | \`design/ds.css\` + \`design/design-system.html\` | tokens + component showcase |
-| StyleGallery MDL | \`mdlsource/gallery/\` | or "not built yet" |
-| Architecture | \`architecture/blueprint.md\` | blueprint + fit-gap |
-| Build plan | \`architecture/build-plan.md\` | numbered, dependency-ordered |
-| Business rules | \`analysis/<source>/knowledge-base/\` | BRDs (\`F<NNN>.brd.json\`) |
-| UI review reports | \`design/ui-reviews/\` | \`ui-review-<date>.html\` (\`module-review.md\`) |
+| Wireframes | \`design/wireframes/\` | |
+| Design system | \`design/ds.css\` + \`design/design-system.html\` | |
+| Architecture | \`architecture/blueprint.md\` | |
+| Build plan | \`architecture/build-plan.md\` | module close row = \`bin/mendix-gate.sh build <Module>\` |
+| UI review reports | \`design/ui-reviews/\` | |
 
 $(mxtk_ritual_new "$TOOLKIT_ROOT")
 
 ## The toolkit is the process authority
 
-This project uses the shared toolkit at \`$TOOLKIT_ROOT\`. For ANY pipeline work
-(analysis, BRDs, architecture, design, build plan, build, test, cutover):
-
-1. **Read \`$TOOLKIT_ROOT/skills/conversion-runbook.md\` §1b plus your own stage's section FIRST —
-   every session; not the whole file** (\`bin/gate-check.sh <project-root> <stage>\` prints the line
-   spans). It is the executable spec. The toolkit README and toolkit-guide.html are orientation only; stage
-   summaries anywhere are routing, not deliverable lists. A helper agent (mdl, gate, test, review)
-   runs \`$TOOLKIT_ROOT/bin/runbook-slice.sh <stage>\` instead, which prints exactly those lines.
-2. **Before producing any stage artifact, open that stage's owning skill** and follow its
-   full output list (e.g. Stage 3 design work = \`design-artifacts.md\`, incl. one wireframe
-   per screen — not just a design system).
-3. **Every gate question is asked in chat, then the turn ends and waits** (runbook §1).
-   \`ASSUMED\` is earned by asking — the user said "you decide" — never by skipping.
-4. **Before calling a stage done:** \`$TOOLKIT_ROOT/bin/gate-check.sh <project-root> <stage>\`.
-5. **Before any page MDL:** read \`$TOOLKIT_ROOT/skills/ui-preflight-pages.md\` in full — its
-   *text*; a delegated page draft carries the text or reads the file first. **After it:** the
-   \`check-page-shell\`, \`page-fidelity\` and \`ui-loop\` rows below, then look at the page at
-   1280px and 390px and write what you saw to \`design/ui-reviews/\` — a 100% fidelity score
-   once matched under half its wireframe (2026-09-19).
+1. **Stages P to 4**: read \`$TOOLKIT_ROOT/skills/conversion-runbook.md\` §1b plus your stage's section first
+   (\`$TOOLKIT_ROOT/bin/runbook-slice.sh <stage>\`), open the stage's owning skill, gate with
+   \`$TOOLKIT_ROOT/bin/gate-check.sh <project-root> <stage>\`.
+2. **Stages 5 to 7 run on Mendix CLI, not mxcli.** Read, in this order, before the first row:
+   \`$TOOLKIT_ROOT/skills/mendixcli-build-loop.md\` (the loop, roles, gates),
+   \`$TOOLKIT_ROOT/skills/mendixcli-gotchas.md\` (traps, HAM-BUGS B-numbers),
+   \`$TOOLKIT_ROOT/skills/mendixcli-idioms.md\` (forms agents guess wrong), and route every other skill with
+   \`$TOOLKIT_ROOT/ROUTING-MENDIXCLI.md\`. A skill that still names mxcli/MDL/exec.sh/Studio Pro: keep its method,
+   use the translation there.
+3. **Server skills**: \`(skill 'mendix)\` first through \`mcp__mendix__read\`, then the domain skill the row needs
+   (\`mendix-domain-model\`, \`mendix-microflows\`, \`mendix-pages\`, \`mendix-security\`, ...). Never copy them into files.
+4. **Roles**: the lead (Opus, this session) keeps the critical path, merges, saves (\`(save!)\` alone or last),
+   gates, starts the app (\`(start-app! 'keep-data)\`, MCP only) and commits. Sonnet helpers
+   (\`.claude/agents/build-agent\`, \`test-agent\`, \`gate-agent\`) take side work; \`review-agent\` (Opus) does the LOOK.
+5. **Never**: \`git push\`; kill a process this session did not start; print the MCP token or a \`start-app!\`
+   result (it holds sign-in passwords); \`mendix app build\` into the project or its parent; edit the toolkit.
+   A Mendix CLI trap found here goes into \`docs/progress/FINDINGS.md\`; the toolkit's \`CHANGELOG-HAM.md\` gets one
+   line when the night run self-heals the kit.
 
 EOF
-  echo "Created: CLAUDE.local.md (runbook-first wiring + baseline routing)"
-  # Baseline routing is appended here, not carried in the heredoc above: one table
-  # (bin/lib/skill-routing.tsv), rendered by one function, so a skill added to the table
-  # reaches a brand-new project and every existing one (via sync-project.sh) alike.
-  routing_sync_claude_local "$CLAUDE_LOCAL" "$TOOLKIT_ROOT" || true
-fi
+  routing_claude_local_block "$TOOLKIT_ROOT"
+} | write_new "$PROJECT_DIR/CLAUDE.local.md" CLAUDE.local.md
 
-# Company brain (--company <dir>): one marked pointer block in CLAUDE.local.md, nothing copied.
-# Idempotent in its own right, so running it on a project that already has the block is a
-# rewrite in place, not a second block. See skills/company-brain.md.
-if [ -n "$COMPANY_BRAIN" ]; then
-  "$SCRIPT_DIR/wire-company-brain.sh" "$PROJECT_DIR" "$COMPANY_BRAIN" || echo "WARN: company brain not wired — see message above" >&2
-fi
-
-# One-command install: agents are scaffolded here too, not as a separate step.
-"$SCRIPT_DIR/init-agents.sh" "$PROJECT_DIR" all
-
-# ── Crash net ────────────────────────────────────────────────────────────────
-# The guard-chain scripts are PROJECT-LOCAL: they are invoked as ./bin/exec.sh
-# from the project root, resolve that project's .mpr, and call its ./mxcli. So
-# they are installed into the project rather than run from the toolkit, the same
-# way the agent stubs are.
-#
-# They were cited by README, the runbook and toolkit-guide.html for months while
-# shipping nowhere — every project either hand-rolled them or went without a
-# snapshot/restore net entirely. Installing them here is what makes those
-# citations true.
-#
-# Existing files are NOT overwritten: a project may have locally hardened its
-# copy, and clobbering that on a re-run of init/sync would be its own incident.
-CRASHNET_SRC="$SCRIPT_DIR/../project-bin"
-if [ -d "$CRASHNET_SRC" ]; then
-  mkdir -p "$PROJECT_DIR/bin"
-  # List from bin/lib/install-manifest.sh — the same one sync-project.sh installs from.
-  for s in $MXTK_PROJECT_BIN; do
-    if [ -f "$PROJECT_DIR/bin/$s" ]; then
-      echo "Kept (already present): bin/$s"
-    elif [ -f "$CRASHNET_SRC/$s" ]; then
-      cp "$CRASHNET_SRC/$s" "$PROJECT_DIR/bin/$s"
-      chmod +x "$PROJECT_DIR/bin/$s"
-      echo "Created: bin/$s"
-    fi
-  done
-  # Commit-time backstop for the mxbuild gate (bin/install-project-hooks.sh, 2026-09-17): a
-  # pre-commit hook that refuses model files with no verification stamp. Only in a git repo;
-  # non-fatal — the scaffold is fine either way, and sync-project.sh installs it later too.
-  if [ -x "$PROJECT_DIR/bin/install-project-hooks.sh" ] && git -C "$PROJECT_DIR" rev-parse --show-toplevel >/dev/null 2>&1; then
-    "$PROJECT_DIR/bin/install-project-hooks.sh" || echo "  (pre-commit hook not installed — re-run $PROJECT_DIR/bin/install-project-hooks.sh once this is a git repository)"
-  fi
-fi
-
-# ── Verification engine (tests/e2e/) ─────────────────────────────────────────
-# The other half of the crash net above, and it never travelled: project-bin/verify-module.sh
-# HAS been installed for weeks and it DRIVES project-tests/e2e/journey-runner.js, which existed
-# in exactly one project. A conductor and no orchestra — on a fresh project verify-module.sh's
-# first runtime rung exits 2 and the whole gate reads as fault, i.e. the harness reporting
-# itself broken. Four skills cite tests/e2e/* paths and skill-routing.tsv routes verify-module.sh
-# as a BASELINE skill for stages 5-6, so every one of those citations was false here.
-#
-# Separate script rather than another loop, because these are .js into a nested directory while
-# the loop above copies flat shell scripts into bin/. install-tests.sh is idempotent by the same
-# contract as the crash net: a file the project has already changed is KEPT and reported, and
-# project.config.js — the one file a project is expected to edit — is written only when absent,
-# even under --force. tests/e2e/artifacts/ is run output and is never named by the manifest, so
-# it is never touched.
-if [ -x "$SCRIPT_DIR/install-tests.sh" ]; then
-  "$SCRIPT_DIR/install-tests.sh" "$PROJECT_DIR" || {
-    echo "Verification engine did not install. The scaffold is otherwise fine; re-run:"
-    echo "  $SCRIPT_DIR/install-tests.sh $PROJECT_DIR"
-  }
-fi
-
-# ── Agent wiring ─────────────────────────────────────────────────────────────
-# Every AI coding agent gets the same entry point, not just Claude. Until this
-# call existed, init-project.sh wrote CLAUDE.local.md and stopped, so a project
-# opened in Copilot/Cursor/Windsurf had no routing at all: it found PROJECT.md,
-# read a 60k decision register as an orientation doc, and guessed at next steps.
-#
-# wire-agents.sh is idempotent and preserves any file that already exists, so a
-# re-run of init on a live project cannot clobber a hand-tuned CLAUDE.md.
-# opencode and vibe are NOT included by default — they cannot use a pointer file
-# and cost ~54k lines of duplicated skills each. Opt in with --with-skill-copies.
-"$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR" || {
-  echo "Agent wiring did not complete. The scaffold is otherwise fine; re-run:"
-  echo "  $SCRIPT_DIR/wire-agents.sh $PROJECT_DIR"
+# ---------- 4. agents ----------
+fill() {
+  sed -e "s#{{PROJECT}}#$PROJECT_NAME#g" -e "s#{{MPR}}#$MPR_REL#g" -e "s#{{MXCLI}}#$MENDIX#g" \
+      -e "s#{{MODEL_CHECK_COMMAND}}#bin/mendix-gate.sh check <row>#g" \
+      -e "s#{{COMPILE_GATE_COMMAND}}#bin/mendix-gate.sh build <row>#g" \
+      -e "s#{{LINT_COMMAND}}#(no lint on Mendix CLI: server skill mendix-review views)#g" \
+      -e "s#{{PROJECT_MD_PATH}}#PROJECT.md#g" -e "s#{{ARCHITECTURE_DIR}}#architecture/#g" \
+      -e "s#{{WIREFRAME_DIR}}#design/wireframes/#g" -e "s#{{DESIGN_SYSTEM}}#design/ds.css#g" \
+      -e "s#{{STYLEGALLERY}}#StyleGallery module (or not built yet)#g" \
+      -e "s#{{APP_URL}}#the URL in the (start-app!) result (Default configuration port)#g" \
+      -e "s#{{TEST_SETUP_SKILL_REFS}}#$TOOLKIT_ROOT/skills/mendixcli-build-loop.md (Stage 6)#g" \
+      -e 's#{{\(APP_PURPOSE\|BRD_PATH\|BUSINESS_RULES_SOURCE\|CUSTOMER_INDUSTRY\|DEMO_USER\|GLOSSARY\|KB_PATH\|SOURCE_PATH\|STAGE_HTML_PATH\)}}#(see PROJECT.md and the CLAUDE.local.md Wiring block)#g' \
+      -e "s#mxcli-project-toolkit/agents/#$TOOLKIT_ROOT/agents/#g"
 }
-
-# A CLAUDE.md that wire-agents.sh preserved from an mxcli init older than v0.22 carries ~30k
-# characters of command tables into every call; move them out (bin/lib/slim-claude-md.sh).
-. "$SCRIPT_DIR/lib/slim-claude-md.sh"
-slim_claude_md "$PROJECT_DIR" || true
-
-# ── Per-harness auto-run allow-list ──────────────────────────────────────────────────────
-# `mxcli init` (just run above, inside wire-agents.sh) writes .claude/settings.json allowing
-# `Bash(./mxcli:*)` but none of the safe wrappers this toolkit tells every agent to use
-# instead (bin/exec.sh, the other installed bin/*.sh scripts, mx under ~/.mxcli/mxbuild/) —
-# and every OTHER harness wire-agents.sh wires (Copilot, Aider) has its own, differently-shaped
-# version of the same gap. Without this, the HARNESS itself prompts on every exec through the
-# safe wrapper — which defeats bin/exec-approval.sh --set auto, a knob that only decides
-# whether the AGENT asks. One entry point, bin/install-harness-permissions.sh, covers all of
-# them; see its header for what it does per harness. Non-fatal, same style as the wiring call
-# above: the scaffold is fine either way, and re-running it is always safe.
-if [ -x "$SCRIPT_DIR/install-harness-permissions.sh" ]; then
-  "$SCRIPT_DIR/install-harness-permissions.sh" "$PROJECT_DIR" || {
-    echo "Harness permission allow-lists did not fully install. The scaffold is otherwise fine; re-run:"
-    echo "  $SCRIPT_DIR/install-harness-permissions.sh $PROJECT_DIR"
-  }
-fi
-
-# ── Starlark lint rules ──────────────────────────────────────────────────────────────────
-# mxcli seeds .claude/lint-rules/ with its own copies; three of them are broken as shipped
-# (two match no entity at all and report a clean pass forever). Install the toolkit's fixed
-# versions over the stock ones, and mxtk_ux003 (MXTK-UX003) — which mxcli does not ship — alongside them.
-# Nothing a human edited is overwritten: see bin/lib/install-lint-rules.sh.
-#
-# THIS MUST RUN AFTER wire-agents.sh. That script runs `mxcli init`, and `mxcli init` re-seeds
-# .claude/lint-rules/ from stock without asking — wire-agents.sh's PRESERVE list covers
-# AGENTS.md and CLAUDE.md but not the rules directory. This call used to sit ABOVE the wiring,
-# so every freshly scaffolded project ended up with all three repaired rules reverted to stock,
-# and two of those report a clean pass forever in that state (lint-rules/README.md). Silent, and
-# a fresh project's very first lint run was already lying. Measured on a scaffold produced by
-# this script, 2026-08-19: all three differed from the toolkit copies.
-#
-# Running last is a real fix, not a race: install-lint-rules.sh classifies a stock-reverted rule
-# explicitly ("REVERTED TO STOCK — `mxcli init` overwrote the toolkit version") and restores it,
-# while still refusing to clobber anything a human edited.
-mxtk_install_lint_rules "$(cd "$SCRIPT_DIR/.." && pwd)" "$PROJECT_DIR" 0 ""
-
-# --- sources/ drop folder ----------------------------------------------------------------
-#
-# Intake Q1 and Q2 ask what is being migrated and where the source lives, and until now the
-# scaffold gave it nowhere to go — so a Copilot dry run (2026-08-19) invented `source/`,
-# singular, which nothing in the toolkit matches. `sources/` is the name the toolkit's own
-# .gitignore already uses; picking it here is what stops the two spellings from both existing.
-#
-# Idempotent in the way that matters: an existing sources/ is never touched, and the README is
-# only written when it is absent, so a user who replaced it with their own notes keeps them.
-SOURCES_DIR="$PROJECT_DIR/sources"
-if [ -d "$SOURCES_DIR" ]; then
-  echo "Skip: sources/ already exists — not touched."
-else
-  mkdir -p "$SOURCES_DIR"
-  echo "Created: sources/"
-fi
-
-# analysis/ — THE OUTPUT SIDE, and it was never scaffolded (fixed 2026-08-20).
-#
-# Every rendered surface in the pipeline lands here: triage.html (bin/triage-report.sh),
-# source-sufficiency.html, brd-report.html (bin/brd-report.sh; the open questions live in it). gate-check.sh
-# resolves $ANALYSIS_BASE against it. sources/ was created here from day one; analysis/ was not,
-# on the unstated assumption that an extraction pipeline would `mkdir -p` it on its way past.
-#
-# That assumption holds for exactly one entry mode. A requirements-driven or greenfield project
-# runs no pipeline, so nothing ever created the folder, so every surface the runbook promises had
-# nowhere to be written — reported from a customer round on 2026-08-20, where the absence of
-# analysis/ was the first visible symptom of a much larger hole (Stage 0 being skipped entirely).
-# The folder is cheap and mode-independent; the pipeline it was waiting on is not.
-ANALYSIS_DIR="$PROJECT_DIR/analysis"
-if [ -d "$ANALYSIS_DIR" ]; then
-  echo "Skip: analysis/ already exists — not touched."
-else
-  mkdir -p "$ANALYSIS_DIR"
-  echo "Created: analysis/"
-fi
-
-if [ -f "$ANALYSIS_DIR/README.md" ]; then
-  echo "Skip: analysis/README.md already exists — not overwritten."
-else
-  cat > "$ANALYSIS_DIR/README.md" <<'EOF'
-# analysis/
-
-Generated analysis output and every customer-showable surface the pipeline renders. Unlike
-`../sources/`, nothing here is hand-authored — each file has a script or skill that produces it,
-and the honest way to change one is to re-run its producer.
-
-| File | Produced by | Stage |
-|---|---|---|
-| `source-sufficiency.html` | `bin/source-sufficiency.sh report` | 0 |
-| `triage.html` | `bin/triage-report.sh <project>` | 0 |
-| `extraction-report.html` | the extraction pipeline, or `kb-generation.md` for a document corpus | 1 |
-| `brd-report.html` | `bin/brd-report.sh <project> [--stage N]`: process map, requirements and open questions | 2, any gate |
-
-**This folder exists in every entry mode.** A requirements-driven or greenfield project runs no
-extraction pipeline, but it still produces a sufficiency grade, a scope decision and a BRD report
-— `bin/brd-report.sh` reads BRDs, not source, so the Stage 2 surface is the same page whatever
-wrote the BRDs.
-
-**Where the knowledge base goes:** under `analysis/<source-name>/knowledge-base/`, not at the top
-level, so a project with two source systems keeps them apart. `bin/lib/discover-brds.sh` is the
-one thing that resolves that path — never hardcode it.
-EOF
-  echo "Created: analysis/README.md"
-fi
-
-if [ -f "$SOURCES_DIR/README.md" ]; then
-  echo "Skip: sources/README.md already exists — not overwritten."
-else
-  cat > "$SOURCES_DIR/README.md" <<'EOF'
-# sources/
-
-Drop the legacy application source here — one subfolder per source system.
-
-```
-sources/
-  outsystems-export/     # .oml / .osp exports, or an unpacked OS 11 XML tree
-  legacy-api/            # a clone or copy of the backing service
-  docs/                  # specs, BRDs, screenshots, anything the SME hands over
-```
-
-**What this folder is for:** it is the input to Stage 0 triage. Nothing here is read
-automatically — `skills/source-triage.md` decides what is in scope, and only then does an
-extraction pipeline run against it.
-
-**Where it is declared:** intake questions 1 and 2 (`../intake.md`) record *what* is being
-migrated and *where* it came from. Keep those answers and this folder in agreement; if the
-source lives outside this workspace (a network share, a client VPN clone), say so in Q2
-rather than symlinking it in.
-
-**Version control:** whether this folder is committed was decided at scaffold time — check
-`../.gitignore`. Source drops are routinely large and frequently belong to the client, so the
-default is to ignore them.
-EOF
-  echo "Created: sources/README.md"
-fi
-
-# Gitignore decision. Only relevant if the project is (or becomes) a git repo, but writing the
-# entry unconditionally is harmless and survives a later `git init`.
-GITIGNORE="$PROJECT_DIR/.gitignore"
-if [ -f "$GITIGNORE" ] && grep -qE '^/?sources/?$' "$GITIGNORE"; then
-  echo "Skip: sources/ already listed in .gitignore."
-else
-  case "$SOURCES_MODE" in
-    ask)
-      if [ -t 0 ]; then
-        printf 'Add sources/ to .gitignore? Source drops are often large and client-owned. [Y/n] '
-        read -r _reply || _reply=""
-        case "$_reply" in
-          [Nn]*) SOURCES_MODE="track" ;;
-          *)     SOURCES_MODE="ignore" ;;
-        esac
-      else
-        # No TTY (CI, a piped run, an agent shell). Ignoring silently would be a decision made
-        # on the user's behalf without telling them, so it is made loudly instead.
-        SOURCES_MODE="ignore"
-        echo "No TTY — defaulting to gitignoring sources/. Re-run with --track-sources, or"
-        echo "  remove the 'sources/' line from .gitignore, to commit the source drop instead."
-      fi
-      ;;
-  esac
-
-  if [ "$SOURCES_MODE" = "ignore" ]; then
-    if [ -f "$GITIGNORE" ] && [ -s "$GITIGNORE" ] && [ -n "$(tail -c 1 "$GITIGNORE")" ]; then
-      printf '\n' >> "$GITIGNORE"
-    fi
-    printf '# Legacy source drop — see sources/README.md\nsources/\n' >> "$GITIGNORE"
-    echo "Created/updated: .gitignore (sources/ ignored)"
-  else
-    echo "sources/ will be tracked by git — not added to .gitignore."
-  fi
-fi
-
-# .mxtk/ holds per-machine session state (exec-approval.sh's mode file and friends) — same
-# per-machine, never-shared shape as the old .claude/.exec-approval sentinel it replaces, so it
-# is always ignored, unconditionally, with no ask/track choice (there is nothing here a
-# teammate should ever pull down from another machine's git history).
-if [ -f "$GITIGNORE" ] && grep -qE '^/?\.mxtk/?$' "$GITIGNORE"; then
-  echo "Skip: .mxtk/ already listed in .gitignore."
-else
-  if [ -f "$GITIGNORE" ] && [ -s "$GITIGNORE" ] && [ -n "$(tail -c 1 "$GITIGNORE")" ]; then
-    printf '\n' >> "$GITIGNORE"
-  fi
-  printf '# Per-machine session state (exec-approval.sh and friends) — never shared\n.mxtk/\n' >> "$GITIGNORE"
-  echo "Created/updated: .gitignore (.mxtk/ ignored)"
-fi
-
-# .claude/settings.local.json (Claude Code's own "project local" precedence tier — see
-# https://code.claude.com/docs/en/settings) holds the two install-claude-permissions.sh allow
-# entries that embed $TOOLKIT_ROOT, an absolute path under this machine's home directory.
-# Same reasoning as .mxtk/ above: never shared, so never tracked.
-if [ -f "$GITIGNORE" ] && grep -qE '^/?\.claude/settings\.local\.json$' "$GITIGNORE"; then
-  echo "Skip: .claude/settings.local.json already listed in .gitignore."
-else
-  if [ -f "$GITIGNORE" ] && [ -s "$GITIGNORE" ] && [ -n "$(tail -c 1 "$GITIGNORE")" ]; then
-    printf '\n' >> "$GITIGNORE"
-  fi
-  printf '# Per-machine Claude Code permissions (absolute toolkit-root paths) — never shared\n.claude/settings.local.json\n' >> "$GITIGNORE"
-  echo "Created/updated: .gitignore (.claude/settings.local.json ignored)"
-fi
-
-# The progress report caches which session logs belong to this project: absolute paths with a
-# user name and session ids. Machine-local, never tracked.
-if [ -f "$GITIGNORE" ] && grep -qE '^/?\.claude/progress-report-sessions\.txt$' "$GITIGNORE"; then
-  echo "Skip: .claude/progress-report-sessions.txt already listed in .gitignore."
-else
-  if [ -f "$GITIGNORE" ] && [ -s "$GITIGNORE" ] && [ -n "$(tail -c 1 "$GITIGNORE")" ]; then
-    printf '\n' >> "$GITIGNORE"
-  fi
-  printf '# Machine-local progress report session cache (absolute session-log paths) — never shared\n/.claude/progress-report-sessions.txt\n' >> "$GITIGNORE"
-  echo "Created/updated: .gitignore (.claude/progress-report-sessions.txt ignored)"
-fi
-
-# ---------------------------------------------------------------------------
-# Register this project's name with the toolkit's leak guard.
-#
-# Scaffold time is the ONE moment the toolkit knows a project's name for
-# certain. bin/check-no-client-data.sh hard-fails when .leakguard-deny is
-# ABSENT, but has no way to notice one that is merely STALE — and a stale
-# denylist reports "✅ no client data detected" just as confidently as a
-# correct one.
-#
-# Real incident, 2026-08-20: .leakguard-deny was last edited on 5 Aug and held
-# 19 patterns. Five projects started after that date. None of their names were
-# in it, so ~200 occurrences across ~41 tracked files passed every pre-commit
-# run in a PUBLIC repo. The guard was working perfectly; it was looking at the
-# wrong list. Capturing the name here is the fix — a "is the denylist stale?"
-# heuristic inside the guard would only be guessing.
-#
-# .leakguard-deny is gitignored by design (a tracked denylist publishes exactly
-# the names it exists to suppress — the 2026-08-03 finding), so this writes to
-# the toolkit CLONE, never to the project, and never to anything committed.
-# MXTK_LEAKGUARD_DENYFILE overrides the target. Test fixtures set it to a scratch path: the
-# wave2 fixtures scaffold throwaway projects named t0..t10 through this very script, and each
-# run appended \bt0\b … \bt10\b to the developer's REAL denylist (and created one in CI),
-# after which the leak guard flagged every file containing "t1" — found 2026-09-08 when the
-# suites were first wired into CI and the guard went red on 200 files.
-DENYFILE="${MXTK_LEAKGUARD_DENYFILE:-$TOOLKIT_ROOT/.leakguard-deny}"
-if [ -w "$TOOLKIT_ROOT" ]; then
-  # Dedupe with a FIXED-STRING search, not a regex one. The obvious version —
-  # matching the name with `[^A-Za-z0-9]` boundaries — never fires, because the
-  # stored form is `\bName\b` and the character immediately before the name is
-  # the `b` of `\b`, which is alphanumeric. Every re-run appended a duplicate.
-  # -F also removes any need to escape names containing `.`, `+` or `-`.
-  if [ ! -f "$DENYFILE" ] || ! grep -qiF -- "$PROJECT_NAME" "$DENYFILE" 2>/dev/null; then
-    {
-      [ -f "$DENYFILE" ] || printf '# Leak-guard denylist — gitignored. See bin/check-no-client-data.sh header.\n'
-      printf '\\b%s\\b\n' "$PROJECT_NAME"
-    } >> "$DENYFILE" 2>/dev/null && {
-      echo ""
-      echo "Registered \"$PROJECT_NAME\" with the toolkit leak guard ($DENYFILE)."
-      echo "  The guard will now refuse any toolkit commit that mentions it by name."
-      echo "  If you also need variants (a client name, a codename, an internal host),"
-      echo "  add them there — one extended-regex pattern per line."
-    }
-  fi
-else
-  # Not fatal — a read-only toolkit clone is a legitimate setup — but say so,
-  # because the alternative is a name silently outside the guard's view.
-  echo ""
-  echo "NOTE: could not register \"$PROJECT_NAME\" with the toolkit leak guard"
-  echo "  ($TOOLKIT_ROOT is not writable). Add \\b$PROJECT_NAME\\b to"
-  echo "  $DENYFILE by hand, or this project's name is invisible to the guard."
-fi
-
-# --- no Dev Container ----------------------------------------------------------------
-# `mxcli new` / `mxcli init` always writes `.devcontainer/`, and VS Code then offers (and later
-# remembers) "Reopen in Container". That container is a second machine: no `claude` login, no
-# dotfiles, and its install step is fragile. The toolkit's path is plain local use, so the
-# folder is moved aside here. Real incident, 2026-10-08: a first-time user landed in the
-# container with "claude: command not found" and a fresh login prompt, and asked how to get
-# rid of it. Keep it with MXTK_KEEP_DEVCONTAINER=1. Nothing is deleted: the folder is parked
-# under .mxtk-backup/ so it can be restored by hand.
-if [ -d "$PROJECT_DIR/.devcontainer" ] && [ -z "${MXTK_KEEP_DEVCONTAINER:-}" ]; then
-  mkdir -p "$PROJECT_DIR/.mxtk-backup"
-  mv "$PROJECT_DIR/.devcontainer" "$PROJECT_DIR/.mxtk-backup/devcontainer-$(date +%Y%m%d-%H%M%S)"
-  echo "Moved .devcontainer/ to .mxtk-backup/ — work locally; VS Code will not ask to reopen in a container."
-  echo "  (MXTK_KEEP_DEVCONTAINER=1 keeps it.)"
-fi
-
-GUIDE="$SCRIPT_DIR/../toolkit-guide.html"
-# First-touch sentinel. This is the same file every agent must test before opening the guide
-# (see CLAUDE.md "First-touch rule"); writing it here is what stops the next session — and the
-# one after that — from opening a browser tab the user has already seen.
-GUIDE_SENTINEL="$PROJECT_DIR/.claude/.guide-shown"
-if [ -f "$GUIDE" ] && [ -z "${MXTK_NO_GUIDE:-}" ] && [ ! -e "$GUIDE_SENTINEL" ]; then
-  # Best-effort auto-open of the visual guide; never fail the scaffold over it.
-  # Suppress with MXTK_NO_GUIDE=1 (e.g. headless/CI runs).
-  if command -v open >/dev/null 2>&1; then open "$GUIDE" || true
-  elif command -v xdg-open >/dev/null 2>&1; then xdg-open "$GUIDE" >/dev/null 2>&1 || true
-  fi
-  # Record it even if the open failed: a browser we could not launch is not a reason to
-  # re-prompt forever, and the user can always ask for the guide by name.
-  mkdir -p "$(dirname "$GUIDE_SENTINEL")" 2>/dev/null || true
-  : > "$GUIDE_SENTINEL" 2>/dev/null || true
-  echo ""
-  echo "Opened the visual guide in your browser (toolkit-guide.html) — it explains the stages,"
-  echo "the gates, and what happens when something looks broken. Set MXTK_NO_GUIDE=1 to suppress."
-  echo "Recorded .claude/.guide-shown, so later sessions will not reopen it. Delete it to see it again."
-fi
-echo ""
-echo "Next steps (not done by this script):"
-echo "  - Machine preflight runs below (bin/doctor.sh). Re-run it on every OTHER machine that"
-echo "    will touch this project, BEFORE its first model write. bin/exec.sh downloads a missing"
-echo "    mxbuild itself and REFUSES to write when the gate still cannot run; the pre-commit hook"
-echo "    refuses model commits that no gate has passed. doctor tells you up front rather than then."
-echo "  - Complete each agent stub's {{PLACEHOLDER}}s per skills/agent-roles.md when its stage"
-echo "    starts (ba/architect at Stage P kickoff, mdl/gate/test/review at Stage 5). Stubs refuse"
-echo "    to run until completed, so a half-setup fails loudly instead of silently."
-# Name them (#211): one generic line let a field project reach Stage 5 with 30 unfilled slots
-# and an mdl-agent refusing work for a reason nobody could see. bin/status.sh repeats the count.
-. "$SCRIPT_DIR/lib/placeholders.sh"
-_ph="$(mxtk_placeholders "$PROJECT_DIR"/.claude/agents/*.md "$PROJECT_DIR/CLAUDE.local.md")"
-if [ -n "$_ph" ]; then
-  echo "    Unfilled right now ($(mxtk_placeholder_total "$PROJECT_DIR"/.claude/agents/*.md "$PROJECT_DIR/CLAUDE.local.md") slot(s)):"
-  printf '%s\n' "$_ph" | while IFS="$(printf '\t')" read -r _f _n _names; do
-    echo "      ${_f#"$PROJECT_DIR"/}: $_n — $_names"
-  done
-fi
-echo "  - Stage 0 triage: choose/reuse an extraction pipeline (needs triage first, see source-triage.md)."
-echo "  - Optional, NOT installed by this script: the context-cost hooks. They are user-global —"
-echo "    they fire in every repo on this machine — so installing them is your explicit choice."
-echo "    Read README.md \"Context cost\" first (the numbers are the point), then:"
-echo "      bin/install-claude-hooks.sh          # prints the tier table, installs nothing"
-
-# Auto-compact window advisory (#167). A WARNING, never a written setting: the value is user-global
-# or per-model, and an override the person did not choose is worse than one line of text. Field
-# evidence (contrib-promoted, 2026-09-29): a lead session left at a 1M auto-compact window averaged
-# 363-466k context per call against ~128k for a comparable build — the cost gap was context re-read
-# per call, not call count; re-estimated at a 250k window the build cost fell by about a fifth.
-# Reads what Claude Code reads — CLAUDE_CODE_AUTO_COMPACT_WINDOW, and every "autoCompactWindow"
-# value (number or string) in the project's settings.local.json / settings.json AND the user's
-# settings.json; names checked against the 2.1.x CLI — and warns if ANY of them is above 250k.
-# A value it cannot read is printed as "unparseable", never as "none set". Never fails the scaffold.
-mxtk_compact_tokens() {   # "250k" | "1M" | "250000" -> integer tokens; "auto"/garbage -> empty
-  local v n mult=1
-  v="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]"')"
-  case "$v" in
-    *k) n="${v%k}"; mult=1000 ;;
-    *m) n="${v%m}"; mult=1000000 ;;
-    *)  n="$v" ;;
-  esac
-  case "$n" in ''|*[!0-9]*) return 0 ;; esac
-  n="$(printf '%s' "$n" | sed 's/^0*//')"; [ -n "$n" ] || n=0
-  # Beyond 12 digits shell arithmetic can overflow; anything that long is far above 250k anyway.
-  if [ "${#n}" -gt 12 ]; then printf '999999999999'; return 0; fi
-  printf '%s' "$(( n * mult ))"
-}
-_ac_limit=250000; _ac_over=""; _ac_ok=""; _ac_bad=""; _ac_auto=""
-mxtk_compact_note() {     # $1 raw value, $2 where it came from
-  local t
-  case "$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]"')" in
-    auto) _ac_auto="$_ac_auto; $2"; return 0 ;;
-  esac
-  t="$(mxtk_compact_tokens "$1")"
-  if [ -z "$t" ]; then _ac_bad="$_ac_bad; unparseable: $1 ($2)"
-  elif [ "$t" -gt "$_ac_limit" ]; then _ac_over="$_ac_over; $1 ($2)"
-  else _ac_ok="$_ac_ok; $1 ($2)"; fi
-}
-[ -z "${CLAUDE_CODE_AUTO_COMPACT_WINDOW:-}" ] || \
-  mxtk_compact_note "$CLAUDE_CODE_AUTO_COMPACT_WINDOW" "CLAUDE_CODE_AUTO_COMPACT_WINDOW"
-for _ac_f in "$PROJECT_DIR/.claude/settings.local.json" "$PROJECT_DIR/.claude/settings.json" \
-             "${CLAUDE_CONFIG_DIR:-${HOME:-}/.claude}/settings.json"; do
-  [ -f "$_ac_f" ] || continue
-  while IFS= read -r _ac_v; do
-    [ -n "$_ac_v" ] && mxtk_compact_note "$_ac_v" "autoCompactWindow in $_ac_f"
-  done <<< "$( (grep -oE '"autoCompactWindow"[[:space:]]*:[[:space:]]*("[^"]*"|[^,}[:space:]]+)' "$_ac_f" 2>/dev/null || true) \
-              | sed -E 's/^"autoCompactWindow"[[:space:]]*:[[:space:]]*//')"
+mkdir -p "$PROJECT_DIR/.claude/agents"
+for a in ba-agent architect-agent build-agent gate-agent test-agent review-agent; do
+  fill < "$TOOLKIT_ROOT/agents/$a.md" | write_new "$PROJECT_DIR/.claude/agents/$a.md" ".claude/agents/$a.md"
 done
-if [ -n "$_ac_over" ]; then
-  echo "  - WARNING: auto-compact window is above 250k: ${_ac_over#; }."
-  echo "    A field build at a 1M window averaged 363-466k context per call — every token re-read on"
-  echo "    every call. Lower it with /autocompact 250k (or CLAUDE_CODE_AUTO_COMPACT_WINDOW=250k). Nothing was changed."
-fi
-[ -z "$_ac_bad" ] || echo "  - Auto-compact window ${_ac_bad#; } — could not read it; check it is 250k or lower."
-if [ -z "$_ac_over" ] && [ -z "$_ac_bad" ]; then
-  if [ -n "$_ac_ok" ]; then
-    echo "  - Auto-compact window: ${_ac_ok#; } (at or below 250k — ok)."
-  else
-    echo "  - Auto-compact window: none set, or \"auto\" — which on a 1M-context model compacts near 1M."
-    echo "    Recommended: /autocompact 250k — a field lead at 1M averaged 363-466k per call. Not set by this script."
-  fi
-fi
-echo ""
+left=$(grep -ho '{{[A-Z_]*}}' "$PROJECT_DIR"/.claude/agents/*.md 2>/dev/null | grep -v DOUBLE_BRACE | sort -u | tr '\n' ' ' || true)
+[ -z "$left" ] || say "WARNING: unfilled agent placeholders: $left"
 
-"$SCRIPT_DIR/gate-check.sh" "$PROJECT_DIR" || true
-
-# Machine preflight, at the one moment everyone passes through. Setup is where "this script
-# does not run on this machine" must surface — mid-stage it reads as "the toolkit is broken"
-# (the F-042 / CRLF lesson). Never fails the scaffold: doctor's verdict is advice, and it
-# leaves .claude/.doctor-receipt either way.
-echo ""
-echo "Machine preflight (bin/doctor.sh):"
-"$SCRIPT_DIR/doctor.sh" "$PROJECT_DIR" || true
-
-# Leak-guard nudge, at the one moment a new client name enters the world. Advisory only —
-# three lines, never a prompt, never a failure: the denylist protects the TOOLKIT repo, and
-# a project scaffold must not block on it (kickoff is just the cheapest moment to remember).
-echo ""
-if [ -f "$TOOLKIT_ROOT/.leakguard-deny" ]; then
-  echo "Leak guard: if this project is for a new client, add their name (and codename) to"
-  echo "  $TOOLKIT_ROOT/.leakguard-deny — one regex per line — and update the toolkit repo's"
-  echo "  LEAKGUARD_DENY GitHub Actions secret to match. 30 seconds now beats a scrub later."
-else
-  echo "Leak guard: no $TOOLKIT_ROOT/.leakguard-deny found on this machine. Create it (one"
-  echo "  client-name regex per line, gitignored) so check-no-client-data.sh can catch client"
-  echo "  names before they reach the public toolkit repo — see that script's header."
+# ---------- 5. settings.json and .mcp.json (merge, never clobber) ----------
+python3 - "$PROJECT_DIR" "$TOOLKIT_ROOT" <<'PY'
+import json, os, sys
+root, tk = sys.argv[1], sys.argv[2]
+def load(p):
+    try: return json.load(open(p))
+    except Exception: return None
+p = os.path.join(root, ".claude", "settings.json"); s = load(p) if os.path.exists(p) else {}
+if s is None: print("init: skip .claude/settings.json (not valid JSON, left as is)")
+else:
+    s.setdefault("env", {}).setdefault("CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS", "0")
+    deny = s.setdefault("permissions", {}).setdefault("deny", [])
+    for d in ["Bash(git push:*)", "Bash(pkill:*)", "Bash(killall:*)", "Bash(git commit --no-verify:*)",
+              "Read(~/.cookoff-secrets/**)", "Read(~/.mendix-mcp/**)", f"Edit({tk}/**)", f"Write({tk}/**)",
+              "Edit(~/Mendix/mxcli-project-toolkit/**)", "Write(~/Mendix/mxcli-project-toolkit/**)"]:
+        if d not in deny: deny.append(d)
+    json.dump(s, open(p, "w"), indent=2); print("init: .claude/settings.json (env + denies merged)")
+p = os.path.join(root, ".mcp.json"); m = load(p) if os.path.exists(p) else {}
+if m is None: print("init: skip .mcp.json (not valid JSON, left as is)")
+elif "mendix" in m.get("mcpServers", {}): print("init: skip .mcp.json (server mendix already defined)")
+else:
+    m.setdefault("mcpServers", {})["mendix"] = {"type": "http", "url": "${MENDIX_MCP_URL}",
+        "headers": {"Authorization": "Bearer ${MENDIX_MCP_TOKEN}"}}
+    json.dump(m, open(p, "w"), indent=2); print("init: .mcp.json (server mendix)")
+PY
+if [ ! -e "$PROJECT_DIR/.mendix-port" ] && [ -z "${MENDIX_MCP_URL:-}" ] && [ -z "${MENDIX_MCP_PORT:-}" ]; then
+  python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])' > "$PROJECT_DIR/.mendix-port"
+  say "created .mendix-port ($(cat "$PROJECT_DIR/.mendix-port"))"
 fi
 
-echo ""
-echo "Done. index.html dashboard rendered at $PROJECT_DIR/index.html"
+# ---------- 6. project scripts, tests lib, scripts/, .gitignore ----------
+mkdir -p "$PROJECT_DIR/bin" "$PROJECT_DIR/scripts" "$PROJECT_DIR/tests"
+for f in mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh mendixcli-pack.sh mcp-call.py run-settings.scm; do
+  src="$TOOLKIT_ROOT/project-bin/$f"; dst="$PROJECT_DIR/bin/$f"; tmp="$(mktemp)"
+  if [ "$f" = mendixcli-pack.sh ]; then sed "s#\${MXTK_ROOT:-\$(dirname \"\$0\")/..}#\${MXTK_ROOT:-$TOOLKIT_ROOT}#" "$src" > "$tmp"; else cp "$src" "$tmp"; fi
+  if [ ! -e "$dst" ]; then cp "$tmp" "$dst"; chmod +x "$dst"; say "created bin/$f"
+  elif cmp -s "$tmp" "$dst"; then :
+  elif git -C "$PROJECT_DIR" diff --quiet -- "bin/$f" 2>/dev/null && git -C "$PROJECT_DIR" ls-files --error-unmatch "bin/$f" >/dev/null 2>&1; then
+    cp "$tmp" "$dst"; chmod +x "$dst"; say "refreshed bin/$f"
+  else say "skip bin/$f (differs from the toolkit and is not a clean tracked copy)"; fi
+  rm -f "$tmp"
+done
+write_new "$PROJECT_DIR/tests/lib.js" tests/lib.js < "$TOOLKIT_ROOT/project-bin/journeys-lib.js"
+gi="$PROJECT_DIR/.gitignore"; touch "$gi"
+for l in .mendix-serve/ .mendix-cache/ deployment/ app/.mendix-cache/ app/deployment/ .mendix-port docs/packs/ node_modules/ test-results/; do
+  grep -qxF "$l" "$gi" || echo "$l" >> "$gi"
+done
+[ "$SOURCES_MODE" = ignore ] && { grep -qxF "sources/" "$gi" || echo "sources/" >> "$gi"; }
+say "done. Next: eval \"\$(bin/mendix-serve.sh env)\" && bin/mendix-serve.sh start, then start Claude Code in $PROJECT_DIR"

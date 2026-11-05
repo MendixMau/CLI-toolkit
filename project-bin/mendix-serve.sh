@@ -44,12 +44,22 @@ external() {  # something answers on the port and it is not ours
   c=$(curl -s -m 3 -o /dev/null -w '%{http_code}' -X POST "http://127.0.0.1:$port/mcp" -H 'Content-Type: application/json' -d '{}' 2>/dev/null)
   [ -n "$c" ] && [ "$c" != 000 ]
 }
+holder() {  # pid:port of another `mendix mcp --http` process that serves THIS .mpr (any port), else nothing
+  for hp in $(pgrep -f 'mcp --http --port' 2>/dev/null); do
+    [ "$hp" = "$(cat "$pidf" 2>/dev/null)" ] && continue
+    cmd=$(ps -p "$hp" -o command= 2>/dev/null); arg=$(printf %s "$cmd" | sed -nE 's/.*--project ([^ ]+).*/\1/p')
+    hport=$(printf %s "$cmd" | sed -nE 's/.*--port ([0-9]+).*/\1/p')
+    case "$arg" in /*) abs=$arg ;; *) cwd=$(lsof -a -p "$hp" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p'); abs="$cwd/$arg" ;; esac
+    [ -f "$abs" ] && [ "$(cd "$(dirname "$abs")" && pwd)/$(basename "$abs")" = "$mpr" ] && { echo "$hp:$hport"; return 0; }
+  done; return 1
+}
 token() { if [ -n "${MENDIX_MCP_TOKEN:-}" ]; then printf %s "$MENDIX_MCP_TOKEN"; else cat "$tokf"; fi; }
 
 case "${1:-}" in
   start)
     alive && { echo "mendix-serve: already running on $port (pid $(cat "$pidf"))"; exit 0; }
     external && { echo "mendix-serve: a server not started by this script already answers on $port; deferring to it"; exit 0; }
+    h=$(holder) && { echo "mendix-serve: another server (pid ${h%%:*}) already serves this project on port ${h#*:}; deferring to it. Set MENDIX_MCP_URL=http://127.0.0.1:${h#*:}/mcp"; exit 0; }
     [ -x "$MENDIX" ] || { echo "mendix-serve: no mendix at $MENDIX" >&2; exit 1; }
     [ -n "$mpr" ] && [ -f "$mpr" ] || { echo "mendix-serve: no .mpr in $root" >&2; exit 1; }
     if [ -z "${MENDIX_MCP_TOKEN:-}" ] && [ ! -s "$tokf" ]; then
@@ -78,6 +88,7 @@ case "${1:-}" in
   status)
     if alive; then echo "mendix-serve: running on $port (pid $(cat "$pidf"))"; exit 0; fi
     if external; then echo "mendix-serve: running on $port (external server, not started here)"; exit 0; fi
+    if h=$(holder); then echo "mendix-serve: running elsewhere: pid ${h%%:*} serves this project on port ${h#*:} (not started here)"; exit 0; fi
     echo "mendix-serve: not running"; exit 3 ;;
   env)
     # Prints export lines for .mcp.json; the token is read from the file at eval time, not printed literally.
