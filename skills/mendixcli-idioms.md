@@ -83,7 +83,6 @@ Unsure of a name: `(apropos "part")`, then `(describe 'name)`, in one `read`, be
 | an entity or attribute name | not a reserved word: `Type`, `ChangedBy`, `Owner`, `CreatedDate`… become `ShiftKind`, `EditedBy` | the reserved name (MML5002 at create, after the whole script ran) |
 | a scheduled event | `(create-scheduled-event! 'Mod 'SE_Name 'Mod.MF (minutes-schedule 5) opts…)`: place, name, microflow, schedule | two arguments; `minute-schedule` |
 | a different action on a button | remove the action and add a new one: `transform!` keeps the element type | `transform!` from `PageClientAction` to `MicroflowClientAction` (MML5002) |
-| a text box label | `(add-text-box! … '(label "Naam"))` at create; the label lives on the widget's caption, not `label` | `(set-widget! w 'label …)` on a `Pages$TextBox` |
 | entities in `add-domain!` | inside the quoted `'(domain Mod (entities …))` literal | `(entities …)` as a call outside the quote (MML1011 unbound) |
 
 A `read` is a dry run: build the whole script, run it once, read the errors, fix all of them, run again. One
