@@ -17,7 +17,7 @@ Unsure of a name: `(apropos "part")`, then `(describe 'name)`, in one `read`, be
 | Topic (11.16) | Write | Not |
 |---|---|---|
 | the security level (Production) | `(transform! (car (documents 'ProjectSecurity)) (lambda (root) (with root 'securityLevel 'CheckEverything)))`, then `(save!)` as the last form | `(security (level ...))`: that is VIEW OUTPUT, not a command; `set-security-level!` does not exist |
-| a new entity | `(add-entity! (unit 'DomainModel 'Mod) 'Name)`, then `(add-attributes! 'Mod.Name '((Title String)))` | `create-entity!` (does not exist) |
+| a new entity | `(add-entity! (unit 'DomainModel 'Mod) 'Name)`, then `(add-attributes! 'Mod.Name '((Title String)))` | `create-entity!` (does not exist); a string name `"Name"` (MML5009: a checked name is a symbol; V 11.16 smoke 2026-11-06) |
 | saving | an `apply` whose LAST form is `(save!)`, or `(save!)` alone | `(save!)` before other forms: it stays done when a later form fails |
 | a file script for `mendix lisp run` | line 1 `(import (scheme base) (mendix))` | no import (MML1005). MCP scripts: no import |
 | the shell run | `mendix lisp run -e '<forms>' --project App.mpr` | `-p App.mpr` |
