@@ -1541,7 +1541,7 @@ check_build_ready() {
   # the mdl helper reaches it through the mdl-rules row (bin/mdl-rules.sh page prints it whole),
   # which is baseline. Either name satisfies this item, so a project synced after that change
   # does not flip to FAIL, and one synced before it still passes on its old table.
-  if grep -qE "ui-preflight-pages|bin/mdl-rules\.sh" "$PROJECT_DIR/CLAUDE.local.md" 2>/dev/null; then
+  if grep -qE "ui-preflight-pages|bin/mdl-rules\.sh|ROUTING-MENDIXCLI" "$PROJECT_DIR/CLAUDE.local.md" 2>/dev/null; then
     echo "  ✓ baseline routing references the UI-quality skills"
   else
     echo "  ✗ baseline routing missing UI-quality rows (ui-preflight-pages.md or bin/mdl-rules.sh, module-review.md) — run bin/sync-project.sh"
@@ -1557,7 +1557,7 @@ check_build_ready() {
   # defects. Measured: an end-to-end run that executed journeys, DB/OQL assertions and a
   # monkey pass, reported all three, and never looked at a page. The count is six.
   local agents_dir="$PROJECT_DIR/.claude/agents" missing_agents="" a
-  for a in ba-agent architect-agent mdl-agent gate-agent test-agent review-agent; do
+  for a in ba-agent architect-agent build-agent gate-agent test-agent review-agent; do  # Mendix CLI fork: build-agent replaces mdl-agent
     [ -f "$agents_dir/$a.md" ] || missing_agents="$missing_agents $a"
   done
   # {{DOUBLE_BRACE}} is EXCLUDED, and the exclusion is load-bearing. Every agent
@@ -1606,14 +1606,14 @@ check_build_ready() {
   # These are installed by init-project.sh — a project missing them predates that,
   # or someone deleted them.
   local missing_net="" s
-  for s in _common.sh snapshot-mpr.sh restore-mpr.sh exec.sh; do
+  for s in mendix-serve.sh mendix-gate.sh mendixcli-pack.sh row.sh; do  # Mendix CLI fork: git + one-transaction apply replace the mxcli snapshot/exec net
     [ -f "$PROJECT_DIR/bin/$s" ] || missing_net="$missing_net $s"
   done
   if [ -n "$missing_net" ]; then
     echo "  ✗ crash net incomplete, missing:$missing_net — run bin/init-project.sh (or bin/sync-project.sh)"
     fails=$((fails+1))
   else
-    echo "  ✓ crash net present (snapshot / restore / guarded exec)"
+    echo "  ✓ Mendix CLI net present (mendix-serve / mendix-gate / mendixcli-pack / row)"
   fi
 
   # 4. At least one module brief exists (JIT — the first module's brief must be ready)

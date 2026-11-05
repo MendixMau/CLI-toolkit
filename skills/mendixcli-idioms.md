@@ -1,0 +1,78 @@
+---
+name: mendixcli-idioms
+description: Correct forms for the Mendix CLI (11.16) Lisp calls build agents guess wrong most often. Inlined in every mendixcli-pack context pack; read before your first mcp__mendix__read / mcp__mendix__apply.
+---
+
+# Mendix CLI idioms (11.16)
+
+Ported from the private ham-idioms notes (HAM rc.10). Each line replaces a guess that failed in a run
+(example-app HAM runs b2/b3, 2026-10-26/27: 270 of 1,707 reads and 40 of 636 applies failed, mostly guessed syntax).
+On 2026-11-05 every procedure name in the "Write" column was checked to exist in Mendix CLI 11.16.0 with
+`(apropos ...)` (all 70 present); the argument shapes are from rc.10 and were not all re-run. A form that fails here:
+`(describe 'name)` in one `read`, fix this table in the PROJECT's docs/progress/FINDINGS.md, and append one line to
+the toolkit's CHANGELOG-HAM.md.
+
+Unsure of a name: `(apropos "part")`, then `(describe 'name)`, in one `read`, before you use it.
+
+| Topic (11.16) | Write | Not |
+|---|---|---|
+| the security level (Production) | `(transform! (car (documents 'ProjectSecurity)) (lambda (root) (with root 'securityLevel 'CheckEverything)))`, then `(save!)` as the last form | `(security (level ...))`: that is VIEW OUTPUT, not a command; `set-security-level!` does not exist |
+| a new entity | `(add-entity! (unit 'DomainModel 'Mod) 'Name)`, then `(add-attributes! 'Mod.Name '((Title String)))` | `create-entity!` (does not exist) |
+| saving | an `apply` whose LAST form is `(save!)`, or `(save!)` alone | `(save!)` before other forms: it stays done when a later form fails |
+| a file script for `mendix lisp run` | line 1 `(import (scheme base) (mendix))` | no import (MML1005). MCP scripts: no import |
+| the shell run | `mendix lisp run -e '<forms>' --project App.mpr` | `-p App.mpr` |
+| the `project` argument of an MCP call | the name `(projects)` shows (the .mpr base name, e.g. `"App"`) | `"App.mpr"` |
+| the skill entry point | `(skill 'mendix)` | `(skill 'mendix-model)` (the rc.10 name) |
+
+| You want | Write | Not |
+|---|---|---|
+| a name / qualified name | `(property (element ref) 'name)`, `(qualified-name ref)`, `(names list)` | `name-of` |
+| the document / module above | `(document-of ref)`, `(owner-of ref 'Module)` | `container-of`, `(owner-of ref)` |
+| documents of a kind | `(documents 'Page 'Module)`: type, then a **module name** | a folder ref as 2nd argument, `documents-in` |
+| a folder | `(folder-named 'Module "Name")`; every `create-…!` (`create-folder!`, `create-page!`, …) returns **one ref** | `(car (create-folder! …))`, `(car (create-page! …))` |
+| an element by name below X | `(element-named X 'Page "Name")` | `find-element` (low level, 5 args) |
+| one unit (domain model, …) | `(unit 'DomainModel 'Module)` | `units` |
+| a skill's reference file | `(skill 'mendix-pages "references/x.md")` | `skill-reference` |
+| a module's pages / flows | `(page-view 'Module.Page)` per page; `(documents 'Page 'Module)` for the list | `(page-view 'Module)`, `(forms 'Module …)` |
+| every `!` procedure (incl. `merge!`), check-build, start-app! | `apply` (they have effects) | `read` (dry run refuses: MML1012) |
+| a type that two namespaces share | the qualified type: `'Pages$GridSortItem` | `'GridSortItem` |
+| a part only some subtypes have | narrow first: `(is Pages$MicroflowClientAction)` in the selector | the base type's selector |
+| text search / split / join / replace | `string-contains` (index or #f), `string-index`, `string-split`, `string-join`, `string-replace-all` | `string-search-forward`, `format` |
+| text out of a script | return data; build text with `string-append` + `number->string` | ports, `call-with-output-string`, `with-output-string`, `open-output-string`, `display` (MML0007); there is no `format` family at all (`format`, `format-short`) |
+| first n items | `(take list n)` | `list-head` |
+| an element's type | `(element-type ref)` | `type-of` |
+| all entities of a module | `(descendants (unit 'DomainModel 'Module) 'Entity)` | `entities`, `(documents 'Entity …)` |
+| a selector | `(select root (selector StartType (descendant Type) (where (= prop v))))`: start type first; steps are singular | `select-all`, `(descendant …)` without the start type, `descendants` as a step |
+| a helper you defined | define it in the same script; each `read`/`apply` starts empty, and a failed run keeps no definitions | reusing a `define` from an earlier call (MML1011 "a run that failed defined it") |
+| a `start-app!` result | read it as a list: `(car r)` is `'app`; the rest is not all pairs | `(assq 'url (cdr r))` |
+| a procedure you have not used | `(apropos "url")` first; `describe` only a name it returned | `(describe 'guessed-name!)`: "no type is named X" says nothing |
+| a page's URL | `(transform! 'M.Page (lambda (p) (with p 'url "task-inbox")))` | `set-url!` |
+| page access | `(allow-page! 'M.Page 'M.Role)` | `set-page-roles!` |
+| to delete an element | `(remove-element! ref)` | `delete!`, `(delete x)` |
+| a new snippet | `(create-document! folder '(Pages$Snippet (name "S") (widgets …)))` | `create-snippet!` |
+| a constant's value in the Default configuration | `(set-configuration-value! c 'Mod.Const "1")`, with `c` = `(locate (ref (settings-part 'ConfigurationSettings)) (selector ConfigurationSettings (part configurations) (where (= name 'Default))))` | `set-constant-value!`, `(locate sel)` |
+| whether the app runs | `(application-status)` | `app-status`, parsing a `start-app!` result |
+| a module as a ref | `(ref 'Module)`, e.g. `(folder-named (ref 'M) "Workflow")` | `module`, `module-named` |
+| the folder a document sits in | `(parent 'M.Doc)` | `(container 'M.Doc)`: that is the page-widget constructor and returns junk without an error |
+| a folder by path | `(folder-at 'M "Identity/Microflows")`; `(folders 'M)` returns **path strings**, not refs | `car`/`element` on a `folders` result |
+| what is in a folder | `(descendants (folder-at 'M "path") 'Microflow)` | `(documents 'Microflow folder)` |
+| a list-valued property (`allowedRoles`, …) | `(assq 'allowedRoles (cdr (element p 1)))` | `(property p 'allowedRoles)`: one symbol for one item, `#f` for none |
+| a part's contents | `(element (car (part x 'passwordPolicySettings)) 'all)` | `(element x 'prop)`, `(describe 'prop)`: "no type is named prop" |
+| several elements at depth n | `(elements (list r1 r2) n)` | `element` on view data |
+| match on a name | `(string-contains (symbol->string (qualified-name x)) "Audit")`; `(property x 'name)` is a string: compare with `equal?` | `string-contains` on the symbol |
+| a name test in a selector | `(where (= name 'confirmButton))`, a symbol; or the step `(named "conf*")` after `(descendant T)` | `(where (= name "confirmButton"))` |
+| any widget in a selector | `(descendant Pages$Widget)` | `Widget` (= abstract `DocumentTemplates$Widget`) |
+| user roles | `(descendants (car (documents 'ProjectSecurity)) 'UserRole)` | `(documents 'UserRole)`; Entity and ModuleRole are not documents either |
+| role overviews | `(role-matrix 'Module)`, `(user-roles-with 'Mod.Role)` | calling either with no argument |
+| a name you did not create in this script | `(find-name "AuditLogEntry" 'Entity)` first | guessing the module prefix |
+| a name on another branch | `(view-branch 'main (list …))` | reading it on the helper's branch |
+| the view for a kind | `(element-type ref)`, then `java-action-view`, `enumeration-view`, `page-view` (snippets too), `(access-view 'Module)` | `microflow-view` on a Java action, `snippet-view`, `security-view` on a microflow |
+| a build check | `(save!) (check-build)` in one `apply` | `check-build` on unsaved changes (MML2005) |
+| a log step | `(6 log Warning "Node" "'msg'")`: enum literals are capitalised | `warning`, `info` |
+| a text with a translation | `(list 'Texts$Text (list 'translations (list 'Texts$Translation (list 'languageCode "en_US") (list 'text s))))` | a list of lists for `translations` |
+| a page name in `create-page!` | a symbol: `(create-page! folder 'Vendor_Overview 'Atlas_Core.Atlas_Default …)` | a string |
+| a data source in a widget literal | call `(database-source 'Entity …)` and splice the result in | `'database-source` quoted inside the literal |
+| a whole-number type | `'(DataTypes$IntegerType)` (rc.10 has no `DataTypes$LongType`, although the error lists `Long`) | `DataTypes$LongType` |
+
+A `read` is a dry run: build the whole script, run it once, read the errors, fix all of them, run again. One
+probe per guess costs a model turn each.
