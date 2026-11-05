@@ -73,6 +73,18 @@ Unsure of a name: `(apropos "part")`, then `(describe 'name)`, in one `read`, be
 | a page name in `create-page!` | a symbol: `(create-page! folder 'Vendor_Overview 'Atlas_Core.Atlas_Default …)` | a string |
 | a data source in a widget literal | call `(database-source 'Entity …)` and splice the result in | `'database-source` quoted inside the literal |
 | a whole-number type | `'(DataTypes$IntegerType)` (rc.10 has no `DataTypes$LongType`, although the error lists `Long`) | `DataTypes$LongType` |
+| a settings part in `transform!` | `(transform! (ref (settings-part 'LanguageSettings)) f)` | the data of `(settings-part …)` itself (MML5009 "pass (ref data)") |
+| a name in `dynamic-text` and other widget helpers | a symbol: `(dynamic-text 'kaartTitel …)` | a string (MML5009 "a checked name is a symbol") |
+| `outputVariableName` and other plain-string properties | a string: `"Gevonden"` | a bare symbol |
+| a widget caption or `text` property | a string; the helper builds the ClientTemplate | a `Pages$ClientTemplate` literal (MML5002 "text takes a string") |
+| a menu item | `add-menu-item!` on the profile: `(car (descendants (car (documents 'NavigationDocument)) 'NavigationProfile))` | the NavigationDocument ref (MML5009 "not a NavigationProfileBase") |
+| output from a script | return a value as the last form | `display`/ports (MML0007: removed) |
+| a binding reused across scripts in one `apply` | define it once per script, or use a different name | a second `(define c …)` (MML1007 "defined twice") |
+| an entity or attribute name | not a reserved word: `Type`, `ChangedBy`, `Owner`, `CreatedDate`… become `ShiftKind`, `EditedBy` | the reserved name (MML5002 at create, after the whole script ran) |
+| a scheduled event | `(create-scheduled-event! 'Mod 'SE_Name 'Mod.MF (minutes-schedule 5) opts…)`: place, name, microflow, schedule | two arguments; `minute-schedule` |
+| a different action on a button | remove the action and add a new one: `transform!` keeps the element type | `transform!` from `PageClientAction` to `MicroflowClientAction` (MML5002) |
+| a text box label | `(add-text-box! … '(label "Naam"))` at create; the label lives on the widget's caption, not `label` | `(set-widget! w 'label …)` on a `Pages$TextBox` |
+| entities in `add-domain!` | inside the quoted `'(domain Mod (entities …))` literal | `(entities …)` as a call outside the quote (MML1011 unbound) |
 
 A `read` is a dry run: build the whole script, run it once, read the errors, fix all of them, run again. One
 probe per guess costs a model turn each.
