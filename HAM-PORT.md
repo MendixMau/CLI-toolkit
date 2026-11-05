@@ -1,0 +1,104 @@
+# HAM port: the Mendix CLI fork of mxcli-project-toolkit
+
+Branch `ham` of a local clone of mxcli-project-toolkit, forked at `7d7594b0` (2026-11-05). It has no `origin` and
+is never pushed. The engine for Stages 5 to 7 is **Mendix CLI 11.16** (formerly HAM, command `mendix`):
+`~/Mendix/roostercommissie-runs/engine/mendix-cli-11.16/mendix`, MxBuild from Studio Pro 11.16.0 Beta, Java 25.
+First user: arm H of the roostercommissie build experiment (night of 2026-11-05).
+
+## What stayed
+
+- Stages P to 4 are unchanged: runbook, interview protocol, checkpoints, templates, gate-check stages 0-4, the
+  ba and architect agents. Only references that assumed mxcli were fixed: the fork banner, intake Q13 (no
+  `.test.mdl`), and the build plan's module close row (see below).
+- Method skills used in Stages 5 to 7 (iterative-build-loop, walking-skeleton, ui-loop, module-review,
+  testing-shape, journey-proof, wiring-sweep and the rest) stay. Their mxcli commands are translated row by row in
+  `ROUTING-MENDIXCLI.md`. The skill text itself was not rewritten.
+
+## What changed, and why
+
+| Change | Why |
+|---|---|
+| `skills/mendixcli-build-loop.md` (new) | One page for the Stage 5-7 loop: pack, `scripts/<row>.scm`, MCP `read` then `apply`, lead merge, `(save!)` alone or last, `mendix check` gate, MxBuild at module close, `start-app!`, tests, close |
+| `skills/mendixcli-gotchas.md` (new, from personal-toolkit/ham ham-gotchas) | Every trap marked V 11.16 (reproduced tonight) or rc.10 (older). HAM-BUGS B-1..B-10 folded in with their numbers |
+| `skills/mendixcli-idioms.md` (new, from ham idioms) | The forms agents guess wrong. 11.16 table on top: security level, `add-entity!` with a symbol name, save last, import line, `-e --project` |
+| `ROUTING-MENDIXCLI.md` (new, from procureflow-ham-b3 docs/toolkit-for-ham.md) | The file router for Stages 5 to 7, with a Mendix CLI translation per file. `mendix-model` became `mendix`, `ham-*` became `mendixcli-*`, the gate became `bin/mendix-gate.sh check` |
+| `project-bin/mendix-serve.sh` | One MCP server per project. Status is an exit code. A single nohup start (no hanging subshell). The token is never printed. **Defers** to a server it did not start: one on the port (the harness serve.sh for arm H on 7363), or any `mendix mcp` process that holds this .mpr |
+| `project-bin/mendix-gate.sh` | `check` runs `mendix check --fail-on error`. `build` runs `mendix app build` into a fresh mktemp dir outside the project (B-8 deleted a project once), checks the project still exists, then deletes the zip |
+| `project-bin/row.sh` | The per-row script file: lint, dry run, `body` for MCP. `apply` works only when no server holds the project. The `(save!)` is appended last |
+| `project-bin/mendix-constants.sh`, `run-settings.scm` | Write the MicroflowConstants custom setting again after a constant change (B-2). They use the harness `tools/mfconst-sync.scm` when it is present. `run-settings.scm` also adds the DB settings (B-3) for `--blank` projects |
+| `project-bin/app-run.sh` | `mendix app run` in the background as the shell route (B-6: `start-app!` is MCP-only). Ready line checked: "Application ready: running at" |
+| `project-bin/mcp-call.py` | Scripted MCP calls that always send DELETE for their session (otherwise the server answers every later client with 409) |
+| `project-bin/mendixcli-pack.sh` (from ham-pack.sh) | Per-row context pack: brief, the server views and the inlined idioms |
+| `project-bin/journeys-lib.js` (from ham journeys/lib.js) | Playwright helpers. Installed as `tests/lib.js` |
+| agents: `build-agent` replaces `mdl-agent`; new `gate-agent`, `test-agent` (Sonnet) and `review-agent` (Opus) | Measured lesson: the lead lost 287 of about 500 minutes waiting on helpers. So the lead keeps the critical path, and Sonnet helpers do side work on their own branch and never merge, save or start the app |
+| `bin/init-project.sh` rewritten | No `mxcli init` and no wire-agents. Writes the scaffolds, CLAUDE.local.md, the 6 agents (placeholders filled), settings.json (merged denies + BG wait 0), .mcp.json (`mendix`, `${MENDIX_MCP_URL}`, Bearer `${MENDIX_MCP_TOKEN}`, merged), .mendix-port, bin/, tests/lib.js, scripts/, .gitignore. `--blank <App>` creates and fixes a blank app. Idempotent |
+| `bin/gate-check.sh` | build-ready checks for build-agent (not mdl-agent) and for the Mendix CLI script net (not snapshot/exec). The Stage 4 close row accepts `bin/mendix-gate.sh build <Module>`. The stage map is re-rendered |
+| `bin/lib/skill-routing.tsv`, `bin/render-routing.sh` | Rows for cut files removed, agent token `mdl` became `build`, 3 new skills routed. README and ROUTING.md re-rendered |
+| `ham/DB-PERSISTENCE.md`, `ham/BACKLOG.md` | Folded in from personal-toolkit/ham as reference (rc.10 era, re-check before use) |
+| Project layout | Every script finds `<root>/*.mpr` or `<root>/app/*.mpr` (the harness arms use `app/App.mpr`) |
+
+## What was cut (72 files)
+
+The rule was: cut anything that runs or teaches mxcli, MDL, catalog.db, `.mxcli/`, Docker or Studio Pro live edit, so
+that no route is left dead.
+- **MDL skills:** learned-mdl-preflight, mdl-cookbook-microflows, learned-microflow/page/workflow/dg2 patterns,
+  learned-datagrid-customcontent-binding, oneshot-page-structure-patterns, learned-mdl-cannot-express,
+  learned-detection-gaps.
+- **mxcli test and lint:** unit-test, lint-that-actually-runs, harness-architecture, learned-db-assertions.
+- **Studio Pro and local DB:** mpr-corruption-and-sp-load-errors, restart-sp-reopen-and-hang-detection,
+  scriptable-sp-verification, learned-local-db-confusion, preview-over-hub-tunnel.
+- **project-bin (mxcli runners and their users):** exec.sh, context-pack, verify-module/model, app-facts,
+  conformance-check, graph-sweep, test-stack-up, lint-gate/trend, describe-baseline, test-scratch, app-restart,
+  restart/save-sp, check-sp-health, page-scope, page-fidelity, check-page-shell, constants-audit, snapshot/restore-mpr,
+  reload, coherence-cadence, build-plan-status, affected-tests, metrics-ledger/trend, script-owners, model-scope,
+  model-stamp, install-project-hooks, module-close, review-module, session-check, close-task, fixture-manifest, and
+  the mxpatch/mxunit/wf-*/mf-canvas python helpers.
+- **bin:** exec-approval, mdl-rules, mdl-scan, bug-lookup, file-bugs, run-hub, wire-agents, init-agents, and the
+  bug-logs/mxcli-bugs.md ledger.
+- Kept although it names mxcli: `conversion-runbook.md`, with banners on Stage 5, 6, 7 and §4.
+
+## Assumptions (ASSUMED, nobody to ask)
+
+- The normal app start is MCP `(start-app! 'keep-data)` by the lead only, and `bin/app-run.sh` is the fallback. Reason:
+  it keeps the data, reloads fast and returns the URL. `mendix app run` does a full build on every start and starts
+  with an empty database.
+- The gates run on the saved files beside the running server (verified for `mendix check`, `lisp run --check`,
+  `app build` and `app run`). So a change must be saved before a gate sees it.
+- In a harness arm, the harness owns the server, the blank-fix (B-1..B-4) and the ports. The kit defers and does
+  not redo them. `init-project.sh` without `--blank` never touches the model.
+- Sonnet for row, test and gate helpers, and Opus for the lead and the review-agent (user rule for subagents).
+- The deny list in settings.json covers `~/.cookoff-secrets/**` and `~/.mendix-mcp/**` reads. If an arm needs the
+  token, the harness exports `MENDIX_MCP_TOKEN` before Claude starts.
+
+## Smoke test (2026-11-06, ~/Mendix/roostercommissie-runs/smoke/kit-test)
+
+All of these passed:
+- `init-project.sh --blank KitApp`. A second run skipped everything (idempotent).
+- `mendix-serve.sh start`, then status 0.
+- curl: 401 without the token, 200 with it, then the session DELETE.
+- Row script `scripts/smoke-01.scm`: MCP read, apply, `(save!)`, `mendix-gate.sh check` PASS. The entity was still
+  there after the server stopped.
+- `row.sh apply` was refused while the server ran.
+- Defer worked by URL port and by a holder on another port.
+- `app-run.sh` reached ready in 20 s with HTTP 200, then stopped.
+- `mendix-gate.sh build` PASS in 35 s, project intact.
+- gate-check build-ready: the wiring rows passed. The content rows failed, which is expected on a blank project.
+
+The smoke caught one trap: `add-entity!` needs a symbol name (MML5009). It is now in the idioms.
+
+## Not tested, open risks
+
+- **Claude Code itself was never connected** through `.mcp.json`. Only curl and mcp-call.py were. The env
+  expansion of `${MENDIX_MCP_URL}` and of the Bearer header is per the brief and matches the harness's .mcp.json.
+- **`(start-app! 'keep-data)` through the kit:** verified on the earlier probe, not re-run in kit-test. The page
+  bundle loss after a warm rebuild (rc.10) is not re-checked on 11.16.
+- **Helper branches** (`branch!`, `merge! 'check`, `merge!`): taken from the server skills, not exercised tonight.
+- **mendixcli-pack.sh with a real module brief:** only its no-brief exit was run.
+- The rc.10 lines in the gotchas: Marketplace import checks, CE0108 false positives, the scheduled-event HOCON
+  issue, the licence seats. All unverified on 11.16.
+- Many method skills still name mxcli commands in their text. ROUTING-MENDIXCLI.md translates them, but an agent
+  can still follow the text literally. The banners and CLAUDE.local.md say to keep the method and drop the command.
+- The init denies edits to the toolkit's skills/, agents/, bin/, project-bin/ and ham/, not its root files. So the
+  night run can append its self-heal lines to CHANGELOG-HAM.md, and a skill fix shows up there as a request.
+- Remaining gate-check text and parts of README/CLAUDE.md still describe mxcli features (dashboards, stage 5 obligation
+  ledgers that read exec.sh output). Those checks report MANUAL or PENDING, not a false PASS.
