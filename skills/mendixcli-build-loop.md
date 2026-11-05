@@ -1,0 +1,102 @@
+---
+name: mendixcli-build-loop
+description: The Stage 5-7 execution loop of this fork on Mendix CLI 11.16 - per-row Lisp scripts, MCP read/apply, merge and save by the lead, the mendix check and MxBuild gates, app start, tests and close. Replaces the mxcli exec.sh/MDL flow. Read at Stage 5 start and keep it open; the lead's whole Stage 5-7 path.
+---
+
+# The build loop on Mendix CLI (Stages 5 to 7)
+
+This replaces, for this fork, every mxcli step of `iterative-build-loop.md`, `walking-skeleton.md`, `module-review.md`
+stages 1-2 and the runbook's §4 decision flow. The method of those skills (one row at a time, gates before the next
+row, coverage checklist, the LOOK, the denominator) holds; their mxcli/MDL commands do not. Where a skill names an
+mxcli command, `ROUTING-MENDIXCLI.md` gives the translation; a command it does not translate is not used.
+
+## The pieces
+
+| Piece | What | Where |
+|---|---|---|
+| CLI | `~/Mendix/pilot-runs/engine/mendix-cli-11.16/mendix` (full path, always) | `mendix help <cmd>` |
+| MCP server | `bin/mendix-serve.sh start|stop|status|env`; tools `mcp__mendix__read` (dry run, dropped branch), `mcp__mendix__apply` (one transaction) | one per project, one client |
+| Server skills | `(skill 'mendix)` first, then the domain skill a row needs (`mendix-domain-model`, `-microflows`, `-pages`, `-ui-design`, `-security`, `-workflows`, `-integrations`, `-app-run`, `-app-testing`, `-review`, `-project`). Load each once per conversation. Do not copy their text into files. | the server |
+| Kit skills | `skills/mendixcli-gotchas.md` (traps, verified status per line), `skills/mendixcli-idioms.md` (forms agents guess wrong) | this toolkit |
+| Row script | `scripts/<row>.scm`, line 1 `(import (scheme base) (mendix))`, no `(save!)`, committed with the row | the project |
+| Context pack | `bin/mendixcli-pack.sh <Module> <row> --out docs/packs/<Module>-<row>.md` | the project |
+| Gates | `bin/mendix-gate.sh check <row>` (every row, ~2 s), `bin/mendix-gate.sh build <row>` (MxBuild, ~90 s+) | log `docs/progress/GATE-LOG.tsv` |
+| Shell route | `bin/row.sh lint|dry|apply|body <row>` | when no server runs |
+| App | `(start-app! 'keep-data)` through apply (lead only); fallback `bin/app-run.sh` | port from the Default configuration |
+| Tests | Playwright in `tests/` with `tests/lib.js` | foreground |
+
+## Who does what (the measured lesson of the HAM runs)
+
+The lead (Opus, the main session) keeps the **critical path**: it writes the rows that the next row depends on itself,
+merges, saves, gates, starts the app and commits. In run B3 the lead spent 287 of ~500 minutes waiting on helpers;
+a lead that only dispatches is the bottleneck. So:
+
+- Rows on the critical path (domain model, security, the flow the next page calls): the lead writes them on its own
+  branch `lead-<row>` or straight on main in one apply.
+- Side work only goes to `build-agent` (Sonnet): a page whose Reads exist, a seed flow, a set of independent pages.
+  Each helper gets a branch made by the lead (`(branch! 'h-<row>)` in an apply from main), its pack, and the
+  gotchas lines that bear on it. Two helpers at most at once; never on the same module document.
+- `test-agent` (Sonnet) writes and runs journeys against the app the lead started; `review-agent` (Opus) does the
+  LOOK at module close; `gate-agent` (Sonnet) only for a module-close gate batch while the lead builds on.
+- The lead never ends a turn to wait: while a helper runs, it builds the next critical-path row. Background helpers
+  need `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` in `.claude/settings.json` (init-project sets it) or headless runs
+  kill them 10 minutes after the lead's last turn.
+
+## One row
+
+```
+PACK   bin/mendixcli-pack.sh <Module> <row> --out docs/packs/<Module>-<row>.md   (exit 1: a Reads element is missing -> merge that row first)
+WRITE  scripts/<row>.scm                                   (lead, or build-agent on its branch)
+DRY    mcp__mendix__read  script=$(bin/row.sh body <row>)  project=<Name> branch=<b>   until 0 errors and no new error diagnostics
+APPLY  mcp__mendix__apply same body, same branch           ends with its own verification views
+MERGE  apply: (merge! 'h-<row> 'check)  then apply: (merge! 'h-<row>)          (lead; skip when written on main)
+SAVE   apply: (save!)                                      ALONE, or as the LAST form: a save before a failing form stays done
+GATE   bin/mendix-gate.sh check <row>                      0 errors, else fix before the next row
+LOG    one line in docs/progress/METRICS.md (row, start, end, gate, loops); commit at the checkpoint the plan names
+```
+
+Batching (the server skill rule): gather what a row needs in ONE read that returns a list, and do the row in ONE apply.
+Row groups: rows that touch one module and depend only on each other may go in one script, one gate.
+
+Two different fixes for one diagnostic failed: stop, write it in `docs/progress/FINDINGS.md`, route around it
+(ASSUMED in PROJECT.md), and go on. Nobody answers questions in an unattended run: take the least risky default,
+write it in `docs/progress/ASSUMPTIONS.md`.
+
+## The walking skeleton (Stage 5 start, before the first module)
+
+`walking-skeleton.md`'s method with these commands: the project is already startable (init-project ran
+`run-settings.scm` and set Production security; if not: gotchas §Running the app). One entity + access, one
+microflow, one page with a URL, one nav item, one demo user role → `bin/mendix-gate.sh all skeleton` →
+`(start-app! 'keep-data)` → curl the page bundle `dist/pages/<Module.Page>.js` for 200 → one journey with
+`tests/lib.js` → one screenshot opened and looked at → register line `Skeleton proven <date>: …` in PROJECT.md.
+
+## When MxBuild runs
+
+`mendix check` is a subset of MxBuild. Run `bin/mendix-gate.sh build`:
+after every Marketplace import (then `update-widgets!` per module, then the build), after a module's last row,
+before the app start a test run depends on (`start-app!` builds too, but its errors arrive as an app failure), and
+at Stage 6 and 7 close. Never `mendix app build` by hand into the project folder or its parent.
+
+## Running the app and the UI loop
+
+After a page row: save, `(start-app! 'keep-data)`, curl one `dist/pages/<Module.Page>.js` (200, else the
+page-bundle cycle in the gotchas), one `shot()`, open the PNG, the four questions of `ui-loop.md`. Summarise a
+`start-app!` result (URL, `applied`); it carries sign-in passwords. `(app-log 'error)` before guessing at a failure.
+A constant added or a module imported: re-run `project-bin/run-settings.scm` (body through apply), save, start.
+
+## Stage 6 (test) and Stage 7 (close)
+
+- Stage 6: `testing-shape.md`, `journey-proof.md`, `wiring-sweep.md`, `monkey-test.md` (rules ported to a lib.js
+  script), `module-review.md` app-wide, with the test-agent and review-agent above. Gate: `bin/gate-check.sh <root> 6`.
+  There is no DB assertion instrument on the built-in database: the data rung reads back in the UI as a second role.
+- Stage 7 (greenfield = close, migration = cutover decision): `bin/mendix-gate.sh build release --keep` produces the
+  portable package outside the project (path printed); record it in PROJECT.md. `(export-package! "dir")` writes an
+  .mpk for a hand-off. Then `close-the-loop.md`: a Mendix CLI trap → `docs/progress/FINDINGS.md` and one line in
+  the toolkit's CHANGELOG-HAM.md (night run self-heal); a decision → PROJECT.md.
+
+## Not on this path (cut from the fork, do not look for them)
+
+mxcli, MDL, `bin/exec.sh`, `mdlsource/`, `mxcli check/lint/describe/docker/run/oql/test`, `.mxcli/`, catalog.db,
+Studio Pro live edit or reopen, `snapshot-mpr.sh`/`restore-mpr.sh` (git is the history; an apply is one transaction),
+`learned-mdl-preflight.md`, `bin/mdl-rules.sh`, the MDL cookbooks, `bug-logs/mxcli-bugs.md`. A skill that still
+mentions one of them: follow its method, ignore that command, use the translation in `ROUTING-MENDIXCLI.md`.
