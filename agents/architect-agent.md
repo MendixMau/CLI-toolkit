@@ -5,6 +5,8 @@ model: opus
 tools: Read, Grep, Glob, Bash
 ---
 
+> **Mendix CLI fork:** this role is unchanged (Stages 3-4 do not touch the model engine). Where it names mxcli, MDL or `mdl-agent`, read Mendix CLI, Lisp scripts in `scripts/<row>.scm` and `build-agent`; the build is described in `skills/mendixcli-build-loop.md`.
+
 <!-- STUB GENERATED FROM mxcli-project-toolkit/agents/ — complete it per skills/agent-roles.md
      Step 1 (read the target project first) before first use. -->
 
