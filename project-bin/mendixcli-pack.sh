@@ -178,7 +178,7 @@ if [ "$MODEL" = 1 ]; then
   done
 fi
 
-if [ -n "$OUT" ]; then emit > "$OUT"; SZ=$(wc -c < "$OUT"); else emit; SZ="?"; fi
+if [ -n "$OUT" ]; then mkdir -p "$(dirname "$OUT")" && emit > "$OUT" || { echo "mendixcli-pack: cannot write $OUT" >&2; rm -rf "$TMPD"; exit 2; }; SZ=$(wc -c < "$OUT"); else emit; SZ="?"; fi
 rm -rf "$TMPD"
 echo "mendixcli-pack: $MODULE step $STEP — $(echo $BUILDS | wc -w | tr -d ' ') builds, $(echo $READS | wc -w | tr -d ' ') reads, ${SZ} bytes${MISSING:+, NOT FOUND:$MISSING}" >&2
 [ -n "$MISSING" ] && exit 1
