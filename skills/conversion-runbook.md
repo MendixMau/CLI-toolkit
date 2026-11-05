@@ -1,5 +1,7 @@
 # Conversion Runbook — The Interview-Driven Stage Pipeline
 
+> **Mendix CLI fork (branch `ham`, from 7d7594b0).** Stages P-4 run as written. Stages 5-7 run on Mendix CLI 11.16 (MCP `read`/`apply`, `mendix check`, `mendix app build`): follow `skills/mendixcli-build-loop.md` and route with `ROUTING-MENDIXCLI.md`. Every mxcli/MDL/Studio Pro step below Stage 4 is replaced; what was cut and why is in `HAM-PORT.md`.
+
 **Applies to:** any mxcli project — see Entry Modes below for where your project type enters the pipeline.
 **Requires:** bash and Python 3 — this skill runs toolkit shell scripts. Run `bin/doctor.sh` once on a new machine; it names anything missing and how to get it. Windows: use Git Bash, and see the Prerequisites section of `conversion-runbook.md`.
 
@@ -602,6 +604,8 @@ The biggest gap before this runbook existed. Module boundaries, wiring diagrams 
 
 ### Stage 5 — Build
 
+> **Mendix CLI fork:** the commands of this stage are replaced by `skills/mendixcli-build-loop.md` (its §One row, The walking skeleton, When MxBuild runs). The method, gates and checkpoints here hold; skip every `mxcli`, `exec.sh`, MDL and Studio Pro step and use the translation in `ROUTING-MENDIXCLI.md`.
+
 **Stage 5 opens with the walking skeleton — every entry mode, before the first module** (`walking-skeleton.md`): one entity, one microflow, one page, one nav item, one demo user, one journey, one screenshot, proven in the running app. It is the proof that exec, mxbuild, run, look and test all work on this machine and this app; the register line `Skeleton proven <date>: …` is what `gate-check.sh` reads. A build that skipped it once ran 27 scripts against a build gate that could not execute and never ran a test.
 
 **Not migration-specific.** This is the standard Mendix build discipline — greenfield builds start here. Already well codified: layer1 (entities/associations/enums, `security-setup.mdl` last) → layer2 (microflows) → layer3 (pages); the guard chain (uncommitted → SP-open → concurrent-writer → snapshot → exec → mxbuild gate → auto-restore → manual SP reopen); the stale-build protocol; the STOP conditions in `learned-mdl-preflight.md`.
@@ -646,6 +650,8 @@ early survives every later module-review pass, each of which only looks at its o
 
 ### Stage 6 — Test
 
+> **Mendix CLI fork:** the commands of this stage are replaced by `skills/mendixcli-build-loop.md` (its §Stage 6). The method, gates and checkpoints here hold; skip every `mxcli`, `exec.sh`, MDL and Studio Pro step and use the translation in `ROUTING-MENDIXCLI.md`.
+
 Also not migration-specific — the shared E2E discipline (`e2e-harness-base.md`, plus the
 mxcli-bundled `.ai-context/skills/test-app.md` inside the project) run across the whole app, not
 per-module. Stage 5 closed each module with its own `module-review.md` pass; Stage 6 is where the
@@ -672,6 +678,8 @@ cited as evidence.*
 > silently). Whether a result *means* anything is decided by the skills above, not by the scripts.
 
 ### Stage 7 — Cutover
+
+> **Mendix CLI fork:** the commands of this stage are replaced by `skills/mendixcli-build-loop.md` (its §Stage 7). The method, gates and checkpoints here hold; skip every `mxcli`, `exec.sh`, MDL and Studio Pro step and use the translation in `ROUTING-MENDIXCLI.md`.
 
 Migration-specific — greenfield builds have no legacy system to cut over from and skip this stage. Runs **after** Stage 6, deliberately: don't migrate real production data and flip users onto an app that hasn't passed its E2E gate yet.
 
@@ -754,6 +762,8 @@ logic-only changes invisible in the UI.
 ---
 
 ## 4. Decision Flow: mxcli vs MCP vs Studio Pro GUI
+
+> **Mendix CLI fork: this section does not apply.** Every model change goes through the Mendix CLI MCP server (`read` dry run, `apply`, the lead's `(save!)`); there is no mxcli, MDL or Studio Pro live edit on this path. See `skills/mendixcli-build-loop.md`.
 
 Before writing any MDL, check the STOP table in `learned-mdl-preflight.md`:
 
