@@ -1,6 +1,6 @@
 # Empty Widget Triage — UI, Data, or Security?
 
-**Applies to:** any Mendix page/grid/combobox that renders "empty" — blank cells, zero rows, zero
+**Applies to:** Mendix CLI 11.16; any Mendix page/grid/combobox that renders "empty" — blank cells, zero rows, zero
 dropdown options — found during a UI review or e2e run.
 
 Written 2026-08-19 after a UI-review-loop pass and an e2e journey run flagged the same symptom
@@ -31,9 +31,8 @@ first — and report which one(s) actually reproduced the emptiness, not which o
 
 ### 1. Data check — is there anything to show?
 
-```bash
-./mxcli oql -p <app>.mpr "SELECT count(x.ID) FROM <Module>.<Entity> AS x"
-```
+No Mendix CLI equivalent for an OQL row count: count the rows in the running app (an unfiltered list page of the
+entity, as Administrator), or load server skill `mendix-project` and ask it for the data route. Do not guess one.
 
 Zero rows → data problem, stop here. This is the cheapest check and rules out the other two
 instantly. Don't skip it because "the grid looked structurally fine" — a well-built grid with an
@@ -41,15 +40,16 @@ empty table looks identical to a broken grid with data behind it.
 
 ### 2. Security check — does *this* persona have access to *these* attributes/rows?
 
-```bash
-./mxcli -p <app>.mpr -c "SHOW SECURITY MATRIX IN <Module>"
-./mxcli -p <app>.mpr -c "DESCRIBE ENTITY <Module>.<Entity>"
+```
+(role-matrix 'Module)          ; through MCP read
+(access-view 'Module)
+(entity-view 'Module.Entity)
 ```
 
 Check the grant for the **exact role the failing user holds**, not Administrator. A page that
 works for admin and is blank for anyone else is almost always this. Then check whether the model's
 answer matches the **running app's** answer — see check 3. A grant that looks complete in
-`SHOW SECURITY MATRIX` can still be denied at runtime if the last build didn't actually ship it.
+`(role-matrix 'Module)` can still be denied at runtime if the last build didn't actually ship it.
 
 Console-log or DOM-probe the live page for the runtime's own access-denial text (Mendix prints
 `No access to attribute "X"` or `insufficient permissions to "X"` directly into the browser
@@ -60,31 +60,28 @@ it tells you the runtime's opinion, not the model's.
 
 Only reach here once 1 and 2 are both clean: real data exists, and the model's own security matrix
 grants the field. If the page is still empty, suspect:
-- A stale compiled runtime — the `.mpr`'s security/model changed but the running container is still
-  serving an older build (`docker inspect <container> --format '{{.Created}}'` vs. the model's last
-  edit; `./mxcli docker build --skip-check` + `./mxcli docker reload`, or a full `docker down`/`up
-  --fresh` if reload doesn't clear it)
+- A stale compiled runtime: the model's security changed but the running app is still
+  serving an older build (compare the time of the last `(save!)` with the app start; run `(save!)` then
+  `(start-app! 'keep-data)` again; no Docker route on Mendix CLI)
 - A missing/misconfigured enumeration binding on the widget itself (combobox with a valid
   attribute but no populated option list)
 - A DataGrid2 whole-grid datasource binding pointed at the wrong entity/association
 
 ## When all three checks come back clean and it's STILL empty
 
-Example: one grid survived a full `docker build` + `docker down`/`up` recreate (not just
-`reload`) with data intact, the model's grants correct, and the failing user's role mapped
+Example: one grid survived a full rebuild and app restart (not just a reload) with data intact, the model's grants correct, and the failing user's role mapped
 correctly to a module role that included read access — and the runtime still denied every
 attribute, identically, before and after the rebuild.
 
 This is a 4th, rarer tier: a **genuine compiled-security defect** — the compiled runtime's access
-check disagreeing with what the declared MDL grants say, for reasons a rebuild doesn't fix. Once
-data, security-in-the-model, role-mapping, and a full container recreate are *all* individually
+check disagreeing with what the declared grants say, for reasons a rebuild doesn't fix. Once
+data, security-in-the-model, role-mapping, and a full restart are *all* individually
 confirmed clean and the symptom persists, stop assuming "one more rebuild will clear it" — that
 hypothesis has been falsified. At that point:
 
-- Check `bug-logs/mxcli-bugs.md` for a matching pattern (a logged bug class of "MDL round-trips
-  clean, native compiled structure doesn't" is one example).
-- Try forcing a real regeneration by re-applying the identical grant statements via a fresh
-  `ALTER ENTITY`/`grant` MDL script and re-executing — sometimes the compiled security XML only
+- Check `mendixcli-gotchas.md` and `docs/progress/FINDINGS.md` for a matching pattern.
+- Try forcing a real regeneration by re-applying the identical grants with `apply` (the access forms as in
+  `security-is-not-a-later-script.md`, then `(save!)`) — sometimes the compiled security XML only
   regenerates on an actual write to the entity, not a rebuild of an unchanged model.
 - If that doesn't clear it either, this is now a tool defect worth proving with
   `sandbox-ab-tool-defect-probe.md`, not a fixable app-config problem — don't keep spending rebuild

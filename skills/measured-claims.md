@@ -1,5 +1,7 @@
 # Skill: Measured claims — the register, and the rule that gives it force
 
+**Applies to:** Mendix CLI 11.16. The entries measure Playwright and the Mendix runtime, which the engine does not change.
+
 **When to use:** before you cite any behavioural claim about the harness, the Mendix runtime, or a
 test tool as *evidence*. Also whenever you are about to write a new claim down.
 
@@ -48,15 +50,14 @@ stronger: *nothing* exits non-zero. A returned `false` — the ordinary shape of
 assertion — is indistinguishable by exit code from a passing one.
 
 **Cost:** under `set -e`, every `playwright-cli eval` assertion passes unconditionally. The
-mxcli-bundled `test-app.md` skill documents **35** such invocations and presents them as
+bundled `test-app.md` skill of the old engine documented **35** such invocations and presented them as
 assertions. A suite built from that skill reports green having verified nothing.
 
 **The only failure signal is stdout text** — `### Error`, or `### Result` followed by `false`. Any
 wrapper must parse stdout; exit codes carry no information here.
 
-**Blast radius:** `test-app.md` is mxcli-bundled and regenerated on upgrade, so editing your copy
-is a no-op. Eight copies were found on one machine. The fix is an upstream mxcli issue plus a
-shared-toolkit override, not a local edit. **A journey harness built on the Playwright Node API
+**Blast radius:** that skill was bundled with the old engine and regenerated on upgrade, so editing a copy
+was a no-op. On Mendix CLI there is no such bundled file; just never call `playwright-cli eval` as an assertion. **A journey harness built on the Playwright Node API
 directly is unaffected** — this defect belongs to the CLI wrapper, not to Playwright.
 
 ### Two incidental findings from the same session
@@ -84,7 +85,7 @@ it tested a different binary that has no `eval` subcommand at all.
 **Verdict: FALSE as stated. The rule survives; the rationale does not.** Measured:
 `networkidle` fired in **1 ms**.
 
-Several skills — including the mxcli-bundled one — justify avoiding `networkidle` on the grounds
+Several skills — including the old engine's bundled one — justify avoiding `networkidle` on the grounds
 that Mendix's polling keeps the connection busy so it never fires. **That reason is wrong and must
 not be repeated.**
 
@@ -172,7 +173,8 @@ Invoking it once per journey burns one session per journey and reproduces the ca
 journeys in a single invocation.
 
 **Recovery when the cap is hit mid-run** (field recipe, #567 — reported from one project's
-resume notes on `mxcli run --local` with Postgres, not re-measured here). A restart does not help:
+resume notes on a local run with Postgres, not re-measured here; on Mendix CLI the app runs through
+`(start-app! 'keep-data)` and the built-in DB, see `ham/DB-PERSISTENCE.md`). A restart does not help:
 the sessions are rows. On the **local test database only**, with no user you care about signed in:
 
 ```sql
@@ -181,7 +183,7 @@ DELETE FROM "system$session";
 ```
 
 Then fix the cause before re-running: a hand-written script that signs in without the harness
-(`bin/harness-scan.sh` lists them; `verify-module.sh` runs it as an info rung) should call
+(`bin/harness-scan.sh` lists them) should call
 `tests/e2e/helpers.js` `login()`/`logout()`, or go through `journey-runner.js`.
 
 ---
@@ -196,9 +198,9 @@ INVALID — *"the DB has no row to drive this journey"* — which is the **hones
 worthless: it measures the empty fixture, not the app.
 
 The project's `deployment/data/database/` directory already held the data the app was built
-against, and `mxcli docker build` copies it into the build tree that is bind-mounted into the
+against, and the old engine's Docker build copied it into the build tree that is bind-mounted into the
 container. Switching the runtime's database type to match that on-disk database made it live at
-zero cost. The runtime then confirmed *"No database sync needed"* — the schema matched the model.
+zero cost. On Mendix CLI, `(start-app! 'keep-data)` keeps the built-in database between runs; no Docker route. The runtime then confirmed *"No database sync needed"* — the schema matched the model.
 
 Row counts from the recovered fixture, **from a single project, not replicated** — cited only as
 the order of magnitude a demo-scale fixture has:
@@ -218,7 +220,7 @@ exactly +1, both associations set on every row, and the `mustPointAt` claim reso
 seeded target.
 
 **Two things to preserve when you do this:** only the *build copy* of the database is mounted, so
-runs mutate the copy and the pristine `deployment/` tree is untouched; and `mxcli docker build`
+runs mutate the copy and the pristine `deployment/` tree is untouched; and rebuilding
 resets it, which is your reset button between runs.
 
 ---

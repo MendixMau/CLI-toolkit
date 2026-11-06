@@ -1,6 +1,6 @@
 # Process-coherence pass — does the whole journey hang together, not just each piece
 
-**Applies to:** any mxcli project with BRDs/requirements docs and a runnable app.
+**Applies to:** Mendix CLI 11.16; any project with BRDs/requirements docs and a runnable app.
 
 > `testing-shape.md` is **promoted — it lives in the shared toolkit**, not here. There is no local
 > copy and there must not be one: the shared file is canonical, and a personal duplicate drifts
@@ -40,29 +40,20 @@ open-ended search without a specific term in mind.
    as the requirements describe it. At every hop, confirm the *next* step is actually reachable
    from the current one — not just that both individually exist.
 
-   **Start with mxcli's own static instruments — do not hand-roll `SHOW REFERENCES` sweeps first.**
-   mxcli already ships the graph this pass needs:
-   - `mxcli lint` rule **QUAL004 "Orphaned Elements"** flags any microflow or page with zero
-     qualifying inbound references (entry points — `ACT_`/`SCH_`/`WS_`/`REST_`/`OData_` prefixes,
-     `Home`/`Login`/`Index`/`Dashboard`-pattern pages — excluded). Run it before anything else; it
-     is the exact shape of the 2026-08-13 originating defect (a correctly built, correctly granted
-     microflow with zero references anywhere).
-     Two kinds of finding are not orphans: a `TEST_` helper called only from `tests/*.test.mdl`
-     (lint cannot see test files) and a `DS_` flow used only as a Data grid 2 datasource (seen on
-     v0.26.0). Check `describe page` or grep `tests/` before removing either
-     (`lint-that-actually-runs.md` → "Stock rules against the toolkit's own conventions").
-   - `mxcli` graph tables (`REFRESH CATALOG FULL` then `REFRESH CATALOG COMMUNITIES`, once):
-     `GRAPH_DEAD_ASSETS` for unreachable elements project-wide, `GRAPH_INTEGRATION_SURFACE` for
-     what actually crosses module boundaries, `GRAPH_MODULE_COUPLING`/`GRAPH_CENTRALITY` for the
-     module-level wiring shape a single element's orphan status doesn't show. See
-     `.ai-context/skills/graph-analysis.md` (bundled with mxcli in the consuming project) for the
-     full table reference and query patterns.
+   **Start with the Mendix CLI static views, in one `read`, before hand-rolling reference sweeps:**
+   - `(unused-documents 'M)` lists microflows and pages with no inbound reference. This is the exact shape of the
+     2026-08-13 originating defect (a correctly built, correctly granted microflow with zero references
+     anywhere). Entry points (`ACT_`/`SCH_`/`WS_`/`REST_`/`OData_` prefixes, home and login pages) are expected
+     to show up; ignore them. Two kinds of finding are not orphans: a `TEST_` helper called only from tests
+     and a `DS_` flow used only as a Data grid 2 datasource. Check `(usages 'M.Doc)` and `(page-view)` before removing either.
+   - `(module-edges '(M1 M2 ...))` shows what actually crosses module boundaries; `(review-view 'M)` is the
+     module-level shape a single element's orphan status doesn't show.
+   - No Mendix CLI equivalent for the old graph tables (dead assets, centrality, communities): use the two views above.
 
-   Only fall back to manual `SHOW CALLERS OF` / `SHOW CALLEES OF` / `SHOW REFERENCES OF` *and*
-   `SHOW REFERENCES TO` for the specific hops the lint/graph pass didn't resolve — e.g. confirming
-   a *particular* button's action targets the *current* page, which is a one-element check, not a
-   whole-graph sweep. Remember the `OF` direction alone misses page-button/grid-action bindings,
-   which only show up as references *to* the microflow, not calls *from* one.
+   Only fall back to `(usages 'M.E.A)` and `(pages-showing 'M.E)` for the specific hops the views didn't
+   resolve, e.g. confirming a *particular* button's action targets the *current* page (`(page-view 'M.P)`), which
+   is a one-element check, not a whole-graph sweep. Remember that `usages` of the microflow is what finds
+   page-button and grid-action bindings, which are references *to* the microflow, not calls *from* one.
 
    A step nothing before it can reach is the same defect as a step that dead-ends going forward.
 
@@ -107,7 +98,7 @@ open-ended search without a specific term in mind.
    because the table is append-only.
 
    **The pass:** for each register row, find every place that displays the raw attribute
-   (`SHOW REFERENCES OF <Entity>.<Attr>`, or a grep of `mdlsource/` for the attribute in a page
+   (`(usages 'M.Entity.Attr)` and `(pages-showing 'M.Entity)`, then `(page-view)` for the attribute in a page
    or snippet). Any page reference that is not the source itself is a finding. Any stale
    threshold written as a literal instead of the named constant is a finding. Completion line:
    "N of N registered facts checked, M page references to raw attributes". A project with no
@@ -143,20 +134,17 @@ This is not a per-module rung (that debate — depth 1–4, tiers — is `testin
 explicitly settled the other way there: no tiers, no numbers). This pass runs at coarser, named
 checkpoints instead:
 
-**The cluster trigger is mechanical, not remembered.** `project-bin/coherence-cadence.sh` (no
-args) counts how many modules have been proven by `verify-module.sh` since the last cluster/full
-pass and exits 1 — "DUE" — once that count reaches the threshold (default N=2,
-`COHERENCE_CLUSTER_N` to override). Run it after every module's CONFIRM stage, per
-`iterative-build-loop.md`. This exists because the cadence below was prose-only for weeks and nothing
-forced the moment — the same shape that took `gate-agent` to 0/21 invocations. The script counts;
-it never judges — that stays here. **When a pass finishes, run
-`coherence-cadence.sh --record`** so the modules just covered stop counting toward the next due date.
+**The cluster trigger is counted by hand.** No Mendix CLI equivalent for `coherence-cadence.sh`: keep a count in
+`PROJECT.md` of modules proven by `module-review.md` CONFIRM since the last pass, and run this pass when it reaches
+2 (3 at most). The count is prose-only, so write the line "modules since last coherence pass: N" at every CONFIRM;
+that is what stops the moment being forgotten (the shape that took `gate-agent` to 0/21 invocations).
+The count never judges; that stays here. When a pass finishes, reset the line to 0.
 
 - **Every N=2–3 modules** (a cluster), not only once at Stage 6. Waiting for the whole app means
   a composition defect planted in module 2 is only found after modules 3–10 have already built on
   top of the same wrong assumption — the exact shape of the 2026-08-19 incident, where the escaped
-  defects had been buildable-and-findable for sessions before anyone ran this pass. `mxcli lint`
-  QUAL004 is cheap enough (seconds, no browser) to run at every module-review CONFIRM; this fuller
+  defects had been buildable-and-findable for sessions before anyone ran this pass. `(unused-documents 'M)`
+  is cheap enough (seconds, no browser) to run at every module-review CONFIRM; this fuller
   5-pass sweep is the one that waits for a cluster, not the lint check that feeds it.
 - Once requirements-conformance and UI/Data testing are both clean for that module or cluster —
   this pass assumes the pieces already checked out individually and is specifically hunting for
@@ -180,6 +168,5 @@ that a false "found something" pressure to justify the cost is a real risk; resi
 
 ## Related
 
-- `project-bin/coherence-cadence.sh` — the mechanical cluster-cadence trip-wire, above
 - `skills/module-review.md` — CONFIRM stage is what makes a module "proven" and countable
-- `project-bin/build-plan-status.sh` — the build-wide view this pass's findings feed into
+- `PROJECT.md` and `docs/progress/`: the build-wide view this pass's findings feed into

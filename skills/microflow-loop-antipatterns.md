@@ -3,46 +3,42 @@
 **Use when:** writing section 4 of an app dossier (`skills/app-analysis.md`), reviewing a
 microflow that iterates, or diagnosing a runtime that is slow or dies under load.
 
-**Inputs:** `analysis/app-facts/loops.json` and the described microflows under
-`analysis/app-facts/mdl/`, from `bin/app-facts.sh`. The MDL files are the evidence; every
-finding cites one by line number.
+**Applies to:** Mendix CLI 11.16.
+**Inputs:** per microflow, `(loop-pitfalls 'M.MF)` and `(microflow-view 'M.MF)` through MCP `read`;
+`(complex-microflows 'M 25 10)` to pick the microflows worth opening first. The view output is the evidence;
+every finding cites the microflow and the activity. No Mendix CLI equivalent for `bin/app-facts.sh` and its
+`loops.json`: keep the list of microflows you checked in the section itself.
 
 **Origin.** The pattern names come from a production support case on a large Mendix runtime
-(2025, customer material stripped). The catalog side was measured on four projects on
+(2025, customer material stripped). The loop census was measured on four projects on
 2026-09-15; one had 161 loop-containing microflows nothing had ever looked inside.
 
 ---
 
-## Why the catalog cannot do this
+## How a loop body is read
 
-`activities_data` lists a microflow's activities flat, with a `Sequence` counter and no
-parent. A `CommitObjectsAction` row cannot tell you whether it sits inside the
-`LoopedActivity` row next to it. `mxcli describe microflow` renders the real structure as
-`loop $x in $list begin ... end loop;`, so the instrument describes each loop-containing
-microflow and parses those blocks. What the parser records per microflow:
+A flat activity list cannot tell you whether a commit sits inside the loop next to it, so read the structure:
+`(microflow-view 'M.MF)` renders the real nesting, and `(loop-pitfalls 'M.MF)` flags the pitfalls it knows.
+Per microflow, note which of these kinds of action sit inside a loop body:
 
-| key in `in_loop` | MDL statement it matched, inside a loop body |
+| kind | what it is, inside a loop body |
 |---|---|
-| `RETRIEVE_DB` | `retrieve $x from Module.Entity ...` (database) |
-| `RETRIEVE_ASSOC` | `retrieve $x from $obj/Module.Assoc` (association, usually in memory) |
-| `COMMIT` | `commit $x ...`, or `change`/`create ... commit` |
-| `DELETE` | `delete $x` |
-| `ROLLBACK` | `rollback $x` |
-| `REST_CALL` | `$r = rest call ...` |
-| `MICROFLOW_CALL` | `call microflow Module.Name(...)` |
-| `JAVA_CALL` | `call java action Module.Name(...)` |
-| `JS_CALL` | `call javascript action ...` |
-| `nested_loop_lines` | a `loop` opened while another is open |
-| `transaction_action_lines` | any statement naming `StartTransaction` or `EndTransaction`, in or out of a loop |
-| `loops_parsed` | loop blocks found: both `loop $x in $list ... end loop;` and the while loop `while <cond> ... end while;` count |
-| `reachable_from_scheduled_events` | scheduled events reaching this microflow over call edges; also split into `_enabled` and `_disabled` |
+| `RETRIEVE_DB` | a retrieve from the database by entity |
+| `RETRIEVE_ASSOC` | a retrieve over an association (usually in memory) |
+| `COMMIT` | a commit, or a change or create with commit |
+| `DELETE` | a delete |
+| `ROLLBACK` | a rollback |
+| `REST_CALL` | a REST call |
+| `MICROFLOW_CALL` | a call to another microflow |
+| `JAVA_CALL` | a call to a Java action |
+| `JS_CALL` | a call to a JavaScript action |
+| nested loop | a loop opened while another is open |
+| transaction actions | a start or end transaction action, in or out of a loop |
 
-`_meta.parse_mismatch` lists only the microflows where the parser found FEWER loops than
-`loops_catalog`. Those are unread and must be opened by hand. Parser found MORE is normal and
-is counted in `_meta.catalog_undercount` (also in the manifest under `sections.loops`): the
-catalog holds top-level activities only, so a nested loop, or a loop inside another block, is
-invisible to it and to every Starlark lint rule. Record the undercount under Method; it is
-evidence of that blind spot, not a parser fault.
+Whether a scheduled event reaches the microflow is a severity input: find the callers with `(usages 'M.MF)`
+and look for the scheduled event among them. No Mendix CLI equivalent for the parser counters
+(parse mismatch and undercount counters): if `loop-pitfalls` and `microflow-view` disagree on a microflow, open it by hand
+and say so under Method.
 
 ## The patterns
 
@@ -59,13 +55,13 @@ list); say so in the disposition.
 ### LOOP_COMMIT_DEFERRED: commit per iteration where one commit after the loop would do
 Every `COMMIT` in a loop is this pattern and never also LOOP_TQ: one commit, one id. It is
 separate from LOOP_TQ because it multiplies event handlers
-(before/after commit) and validation rules per object. Read the entity's `HasEventHandlers`
-in `entities_data` before judging severity: with handlers, this is where the runtime spends
+(before/after commit) and validation rules per object. Read the entity's event handlers
+with `(entity-view 'M.E)` before judging severity: with handlers, this is where the runtime spends
 its minutes.
 
 ### LOOP_NESTED: loop in a loop. An amplifier, not a finding
-`nested_loop_lines` non-empty. Quadratic by construction **when the bodies do something**, and
-free when they do not, which is why `bin/app-report.sh` no longer scores it as a row of its
+A nested loop was found. Quadratic by construction **when the bodies do something**, and
+free when they do not, which is why it is not scored as a row of its
 own: it adds +1 to the query or the save in the same microflow instead. Scoring it alone was
 one of the three reasons the first version of the page put 187 of 229 findings in one band.
 
@@ -83,7 +79,7 @@ item.
 ### LOOP_CALL: a call whose body you have not read
 `MICROFLOW_CALL` or `JAVA_CALL` inside the loop. The parser stops at the call. A LOOP_CALL
 row is not a finding; it is an unread pointer with an id (`LOOP-CALL-nn`) so the reading can
-be tracked. **Read it** (`mxcli describe Orders.Called`) before deciding. The in-loop call is
+be tracked. **Read it** (`(microflow-view 'Orders.Called)`) before deciding. The in-loop call is
 depth 1, its callees depth 2; past that, write `unread beyond depth 2` in the evidence
 column. What you find one level down becomes its own finding on the outer microflow
 (`LOOP-TQ-nn` with evidence in the called file); a pure callee closes the row as `accept:
@@ -124,24 +120,18 @@ asked what a loop body was. Open the section with the sentence and then use the 
 > inside it, so anything there runs once per item: with 10,000 items it runs 10,000 times.
 
 Then never print a code without its plain name beside it. `LOOP_TQ` is "a database query inside
-a loop". `LOOP_COMMIT_DEFERRED` is "a save inside a loop". `catalog_undercount` is "loops the
-catalog cannot see, which is expected". The renderer holds all of them in its `TERMS` table and
-its test fails if a code can reach the page without a sentence; a hand-written section owes the
-reader the same.
+a loop". `LOOP_COMMIT_DEFERRED` is "a save inside a loop". A hand-written section owes the reader a plain name beside every code.
 
 ## How to write the section
 
 One table, sorted worst first by the severity score in `skills/app-analysis.md` (pattern class
 + scheduled reach + amplifiers, under the amplifier ceiling), which puts an enabled-scheduled
 row above the same pattern in a quiet module. Columns: severity, finding id, microflow, module, pattern, evidence
-(`mdl/<qn>.mdl:<line>`), scheduled events, disposition ref. `bin/app-report.sh` scores the same
-findings independently from the facts and prints its own list above yours; where the two
-disagree, one of you read something the other did not, so reconcile before publishing. Below the table, one paragraph on the shape: how many loop microflows, how many with
-findings, `with_microflow_call_only` (the renderer's count: `in_loop` holds `MICROFLOW_CALL`
-and no other key, and no nested loop), the parse mismatches and the `catalog_undercount`.
+(`M.MF`, activity), scheduled events, disposition ref. No Mendix CLI equivalent for `bin/app-report.sh`'s independent scoring: have a second reader check the highest rows. Below the table, one paragraph on the shape: how many loop microflows, how many with
+findings, how many with only a microflow call in the loop and no other kind, and the microflows you had to open by hand.
 
 State every pattern that scored zero as a checked fact with its method, never by leaving the
-row out: "parser found REST calls in 9 microflows, none inside a loop body: REST_IN_LOOP = 0".
+row out: "REST calls found in 9 microflows, none inside a loop body: REST_IN_LOOP = 0".
 
 **And say what the absence means.** REST_IN_LOOP and END_TRANSACTION are the two patterns that
 take a Mendix runtime down. On the R&D app both were zero, and the section still read as an
@@ -151,7 +141,7 @@ findings an enabled timer actually reaches, and that the two worst patterns were
 not found. A count without a denominator overstates every time.
 
 Loops inside marketplace modules are accepted, not dispositioned as own work. Give the count
-one line under Method; the third column of `loops-candidates.tsv` is the module kind.
+one line under Method.
 
 Keep the reading honest:
 
@@ -160,7 +150,7 @@ Keep the reading honest:
   finding when the source object was itself retrieved in the same loop.
 - `MICROFLOW_CALL` alone is not a finding. It is a pointer to a microflow you must read.
 - Zero loop microflows on an app with hundreds of microflows: the section is `fault`, not
-  `pass`. Check `activities_data` has `LoopedActivity` rows at all.
+  `pass`. Check that `loop-pitfalls` actually ran on them.
 
 ## Verdict for the section
 
@@ -169,9 +159,8 @@ Keep the reading honest:
 - `manual`: no open finding, but LOOP_CALL rows remain unread. Say how many under Method.
   `fail` wins over `manual` when both hold.
 - `pass`: none, or all decided, and every LOOP_CALL row read or closed.
-- `fault`: manifest `sections.loops.status` is not `pass`, or `failed` is above 0, or parse
-  mismatches exceed `MAX_PARSE_MISMATCH_PCT` of loop microflows. `rules_not_describable`
-  does not fault the section: name the documents under Method and open them in Studio Pro.
+- `fault`: a `read` of the loop views failed, or more than a few percent of the loop microflows had to be
+  opened by hand because the views disagreed. Name those documents under Method.
 - Marketplace-module loops never get rows. Ids issued to them by an earlier run stay in
   Dispositions as `closed <date>: marketplace module`; ids are never deleted or reused.
 
@@ -179,7 +168,4 @@ Keep the reading honest:
 
 `skills/app-analysis.md` (owner), `skills/module-dependency-review.md`,
 `skills/existing-app-change.md` (a slice that touches a listed microflow inherits its
-finding), `skills/lint-that-actually-runs.md` (a commit inside a loop is already caught by the
-Go built-in rule CONV011 NoCommitInLoop; retrieve, delete, REST and call inside a loop still have
-no lint rule, since the Starlark API does not expose loop containment — `skills/microflow-preflight.md`
-is the pre-write check for those).
+finding), `skills/microflow-preflight.md` (the pre-write check for loop bodies).

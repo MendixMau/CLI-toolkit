@@ -1,6 +1,6 @@
 # Improvement Register — findings accumulate; a check-run does not
 
-**Applies to:** any project running `module-review.md`, `process-coherence-pass.md`,
+**Applies to:** Mendix CLI 11.16; any project running `module-review.md`, `process-coherence-pass.md`,
 `monkey-test.md`, or `wiring-sweep.md` more than once.
 **Companion:** `close-the-loop.md` (the same append-and-drain shape, applied to findings instead
 of session state); `coverage-ledger.md` (the same shape again, applied to requirement scope).
@@ -58,15 +58,13 @@ the vocabulary needs a new class, not that nothing recurs)
 A fixed, shared vocabulary is what makes the trend read possible — free-text descriptions of "what
 went wrong" do not group into a count.
 
-## Ingesting `mxcli report` / `mxcli lint`
+## Ingesting Mendix CLI review output
 
-mxcli's own lint rules (QUAL/SEC/ARCH/MDL/design/CONV series, `mxcli report --format markdown` or
-`mxcli lint --format json`) already carry a category and severity. Do not re-derive a class for
-these by hand — map mxcli's category onto the register's `Source pass` column (e.g. `mxcli lint
-QUAL004`) and keep mxcli's own severity, rather than forcing every mxcli finding through the
-defect-class list above, which is scoped to what the toolkit's own passes catch. A row from `mxcli
-report` is still one row; the register does not care whether the fact came from a toolkit skill or
-a native mxcli instrument, only that it is dated, classed, and dispositioned.
+`(review-view 'M)`, `(naming-review 'M)`, `(unused-documents 'M)` and `(diagnostics-of 'M 'error)` already carry a
+category and severity. Do not re-derive a class for them by hand: put the view name in the `Source pass` column
+(for example `review-view M`) and keep the tool's own severity. A row from such a view is still one row; the register
+only cares that it is dated, classed, and dispositioned. No Mendix CLI equivalent for a markdown or JSON lint report:
+copy the findings you want tracked.
 
 ## Trigger — when a row gets appended
 
@@ -77,7 +75,7 @@ a native mxcli instrument, only that it is dated, classed, and dispositioned.
 - `monkey-test.md`: every `crash`-class finding (not `info` — those are triage noise by the
   skill's own reading and would flood the register with non-signal).
 - `wiring-sweep.md`: every FAIL/FAULT row.
-- Ad hoc, whenever `mxcli report`/`mxcli lint` surfaces something the user wants tracked across
+- Ad hoc, whenever a Mendix CLI review view surfaces something the user wants tracked across
   time rather than fixed once and forgotten.
 
 ## The trend read — the actual point of keeping this

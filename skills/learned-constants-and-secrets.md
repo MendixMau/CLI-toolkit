@@ -1,13 +1,14 @@
 # Constants and secrets — decide the channel before you write the value
 
-**Applies to:** any mxcli project
+**Applies to:** Mendix CLI 11.16.
 **Purpose:** for any value that differs between environments — an encryption key, an API base
 URL, an integration username and password, a batch size, a feature toggle — decide **which
 channel supplies it** before it is written anywhere, and make a value that is missing in a
 deployed environment fail loudly instead of surfacing as a bug in an unrelated subsystem.
 
-Companion instrument: `project-bin/constants-audit.sh` (installed as `bin/constants-audit.sh`).
-It fetches the facts; this file is the judgement.
+Instruments: `bin/mendix-constants.sh body` writes the Default configuration values into the runtime (below).
+No Mendix CLI equivalent for the old `constants-audit.sh` verdict table: list the module's constants by hand
+(load server skill `mendix-project`), and keep the verdicts of Step 5 in `docs/constants-register.md`.
 
 ---
 
@@ -27,8 +28,8 @@ constant blocked **every** route at once — Import key, Create key, and the sta
 that registers the keys. The error names *Encryption*; the symptom is in *GenAI*; half a day
 went into "the Cloud GenAI resource pack must be missing".
 
-Locally it had always worked, because the value came from `app/.mxcli/constants.json` —
-gitignored, machine-local, invisible to a deployed environment and to every other clone.
+Locally it had always worked, because the value came from a machine-local constant store —
+gitignored, invisible to a deployed environment and to every other clone.
 
 **The whole defect is one sentence: nobody decided where that value comes from in a deployed
 environment, so the answer was "nowhere", and the app said so in the wrong language.**
@@ -58,8 +59,8 @@ What varies by environment, in practice (this is the list to sweep for, not a ta
 | # | Channel | Where it lives | Reaches a deployed cloud environment? |
 |---|---|---|---|
 | 1 | **Model default** | the constant itself, in the `.mpr`, in git and Team Server | **yes — and it is the only channel a free node has** |
-| 2 | Per-configuration override | the `.mpr`'s configurations (`ALTER SETTINGS CONSTANT … IN CONFIGURATION …`) | no — Studio Pro / local runs only |
-| 3 | Local constant store | `app/.mxcli/constants.json`, gitignored | no — the machine it is on, only |
+| 2 | Default configuration value | the `.mpr`'s Default configuration: `(set-configuration-value! c 'Mod.Const "1")` (idioms table), then `bin/mendix-constants.sh body` through `apply` writes it into the `MicroflowConstants` custom setting (mendixcli-gotchas.md B-2) | no, local runs only |
+| 3 | Local constant store | No Mendix CLI equivalent: there is no `.mxcli/constants.json`. Skip this channel | n/a |
 | 4 | Runtime environment variable | `CONSTANTS_<MODULE>_<NAME>` | yes, wherever you control the container |
 | 5 | Developer Portal constant | Environments → *env* → Constants | yes — **licensed nodes only** |
 
@@ -85,8 +86,8 @@ discover it later.
 
 ## The Mendix PAT — resolve it before you report it missing
 
-The Personal Access Token is the one secret the *agent* needs rather than the app: marketplace
-installs (`mxcli auth login`), the Deploy API, and Team Server push all take it. It is not a
+The Personal Access Token is the one secret the *agent* needs rather than the app: the Deploy API
+and Team Server push take it. No Mendix CLI equivalent for the old marketplace login: load server skill `mendix-project` for module import. It is not a
 constant and it has no channel table — it has a resolution ladder, and the ladder starts one rung
 lower than most sessions start it.
 
@@ -105,7 +106,7 @@ Only if rung 0 comes back empty, ask — one batch, per `interview-protocol.md`,
 | Rung | Ask the user to | Then |
 |---|---|---|
 | 1 | export it into the session environment (`MX_PAT=…`, the name `platform-link.md` prescribes) | nothing further — scripts that read `$MX_PAT` now work |
-| 2 | configure it in Studio Pro / `mxcli auth login --token <PAT>` | it lands in `~/.mxcli/auth.json` (mode 0600); marketplace commands find it, platform scripts still need rung 1 or 3 |
+| 2 | configure it in Studio Pro | Studio Pro keeps it for itself; platform scripts still need rung 1 or 3 |
 | 3 | point at the file that already holds it | **wire it in** — see below |
 
 **Rung 3 is only half done when they point.** A path named in chat is gone by the next session, so
@@ -179,7 +180,7 @@ runtime inside the same misleading error family.
 
 ## Secret-bearing files and commands — never print them, never stage them
 
-Six leak events in one five-app lab run (mxcli v0.26.0, Mendix 11.15) reached agent transcripts, and a
+Six leak events in one five-app lab run reached agent transcripts, and a
 rendered login page with the demo password reached git. Every one started with a reasonable
 request: "check how the app was started", "see the constant", "list the run state". A transcript is
 a place a secret cannot be taken back from, so the rule is about what an agent **prints**, not what
@@ -187,18 +188,20 @@ it stores.
 
 | Never print or paste | Why it holds a secret | Read this instead |
 |---|---|---|
-| `.mxcli/run-local.json` | `bootConfig` holds the database password and every constant passed at start, in clear. A key filter that looks at top-level keys still prints them | One named field (`app port`, `admin port`, `pid`), or print only a length or an equality result |
-| The `mxcli run --local` command line: `ps -o args=`, `start.cmd`, a start script | `--db-password` and `--constant Module.Name=<value>` carry the values | `./bin/app-restart.sh --dry-run` (masks flag values; a `--constant` value is a separate fix, see the toolkit issue list) |
-| `.mxcli/run-state.json` and other run records | Same bootConfig copy | Fields by name |
-| `describe constant`, `show constants` on a secret constant | They print the default value, which is the secret on a demo | `bin/constants-audit.sh` (verdicts, not values) |
+| Any run record or boot configuration file the shell run writes | It holds the database password and every constant passed at start, in clear | One named field (port, pid), or print only a length or an equality result |
+| The command line of the app run: `ps -o args=`, a start script | Flags such as `--constant Module.Name=<value>` carry the values | `bin/app-run.sh` output; never `ps` |
+| A view or dump of a secret constant | It prints the stored default, which is the secret on a demo | The register verdict and `[ -n "$VAR" ]`, not the value |
 | `.env`, `.env.*` | The values themselves | `grep -c KEY .env`, or test presence with `[ -n "$VAR" ]` |
 | Rendered files that interpolate a secret (a login page with the demo password filled in) | Tracked by accident, it puts the value in HEAD | Track only the `*.template.*` file; git-ignore the rendered one |
+
+A real secret never travels through an MCP `apply` either (routing: values reach the model only through the
+project secrets route, PROJECT.md). The script text lands in the transcript.
 
 Three habits that make it hold:
 
 1. **Read a secret by testing it, not showing it.** `[ "${#VAR}" -ge 12 ]`, `[ "$A" = "$B" ] && echo same`, an HTTP status from `curl -u "$USER:$PASS"` with output discarded. Never `echo`, never `set -x`.
 2. **Put the ban in the lane rules** of any multi-agent build: one line naming these files. An agent that was not told will `cat` them to be helpful.
-3. **Scan what git will store.** `bin/check-staged-secrets.sh` (staged blobs) and `--tree` (everything tracked at HEAD) compare your real `.env`, `.docker/.env` and `bootConfig` values against the blobs and print only the file and the key name. It skips values under 8 characters, well-known defaults such as `mendix`, a value equal to the same key in `.env.example`, and a `bootConfig.MicroflowConstants` value that is already in the committed model (`run --local` writes every constant's model default there; a credential in a model default is `bin/constants-audit.sh`'s job), so a weak demo password like `mendix` is NOT protected by it (the default sits in thousands of tracked files, and a check that fails every commit gets turned off). It is not wired into the generated pre-commit hook; add it yourself. `git commit -- <path>` re-adds an ignored tracked file at commit time, so a `.gitignore` entry is not a guard.
+3. **Scan what git will store.** `bin/check-staged-secrets.sh` (staged blobs) and `--tree` (everything tracked at HEAD) compare your real `.env`, `.docker/.env` and `bootConfig` values against the blobs and print only the file and the key name. It skips values under 8 characters, well-known defaults such as `mendix`, a value equal to the same key in `.env.example`, and a `bootConfig.MicroflowConstants` value that is already in the committed model (`run --local` writes every constant's model default there; a credential in a model default is the register's job), so a weak demo password like `mendix` is NOT protected by it (the default sits in thousands of tracked files, and a check that fails every commit gets turned off). It is not wired into the generated pre-commit hook; add it yourself. `git commit -- <path>` re-adds an ignored tracked file at commit time, so a `.gitignore` entry is not a guard.
 
 A value that reached a transcript or a remote is spent: **rotate it.** Deleting the commit or the
 transcript does not un-leak it. The demo password on a free-node sandbox is the lowest stakes; a
@@ -206,7 +209,7 @@ shared database or API credential is not.
 
 ---
 
-**`describe constant` and `show constants` print the stored default verbatim (mxcli v0.26.0 and v0.27.0, no masking).** Never run them on a project whose constants may hold a credential: the value lands in the transcript. Keep secret constants empty in the model and pass them with `--constant Module.Name=value`.
+**A view of a constant prints the stored default verbatim, with no masking.** Never read one on a project whose constants may hold a credential: the value lands in the transcript. Keep secret constants empty or at a sentinel in the model and let the person who owns the secret set the value in the Default configuration or the Portal.
 
 ## Step 4 — Write the decision down where the next session will read it
 
@@ -221,37 +224,33 @@ One file per project: `docs/constants-register.md`. It carries two things.
    Waived constant <Module.Name>: <reason>
    ```
 
-   The audit reads those lines and reports `WAIVED` with the reason attached. A waiver is a
+   A line in the register gives the constant the verdict `WAIVED`, with the reason attached. A waiver is a
    decision on the record, not a mute button — if you cannot write the reason, you have not
    made the decision.
 
-Record it on the constant too: `mxcli` keeps a constant's documentation, and that is the copy a
-developer sees in Studio Pro without leaving the model.
+Record it on the constant's documentation too (load server skill `mendix-project` for the form), so a
+developer sees it in Studio Pro without leaving the model.
 
 ---
 
-## Step 5 — Run the audit, and read all five verdicts
+## Step 5 — Assign the verdicts, and read all five
 
-```bash
-bin/constants-audit.sh            # table + summary
-bin/constants-audit.sh --json     # same data, machine-readable
-```
-
-It never prints a value — only `EMPTY` vs `SET`, the type, and the flags.
+The verdicts are assigned by hand now, one line per constant in the register. A verdict never prints a value, only
+`EMPTY` vs `SET`, the type, and the flags.
 
 | Verdict | What it means | What to do |
 |---|---|---|
-| `CLIENT-SECRET` | a secret-named constant marked *exposed to client* — the value is served to every browser session | **fix; never waive.** No environment setting can hide it |
+| `CLIENT-SECRET` | a secret-named constant marked *exposed to client*: the value is served to every browser session | **fix; never waive.** No environment setting can hide it |
 | `EMPTY` | no model default | fine on a licensed node whose Portal sets it; on a free node, in a Docker run, or in a fresh clone it is blank at runtime. Give it a value or a sentinel |
 | `MODEL-SECRET` | a secret-named constant that does carry a model default | deliberate on a demo (the value is in git, Team Server and every clone — say "burned"); never right for anything holding real data |
 | `WAIVED` | a finding with a register line | nothing — but re-read the reason at each stage gate |
 | `SENTINEL` | the default is a `__NAME__` placeholder (`__SET_ME__`, Step 3) — not a finding, and no value of that shape is a secret | make sure every environment you run in overrides it; the app fails fast where one does not |
 
-**Completion criterion, with the denominator:** the run states the total (`N constants`) and
+**Completion criterion, with the denominator:** the register states the total (`N constants`) and
 ends at **0 unwaived findings**. `WAIVED` is legal; silence is not — an audit nobody ran is not
 a clean audit, and `EMPTY` is never green-by-absence.
 
-**The secret test is a name heuristic, and it is a floor.** It matches `…Key`, `Secret`,
+**The secret test is a name heuristic, and it is a floor.** (Grep the constant names yourself.) It matches `…Key`, `Secret`,
 `Password`, `Pwd`, `Token`, `Credential`, `ApiKey`, `Passphrase`, `PrivateKey`. It therefore
 over-reports (that project's `FeedbackModule.LocalStorageKey` is a browser bucket name, waived with
 that reason) and it will miss a secret named `Foo`. The register, not the regex, is what makes
@@ -264,14 +263,13 @@ a classification real.
 | Moment | Why |
 |---|---|
 | When adding any constant | the channel decision belongs at creation time, not at deploy time |
-| After installing or updating any marketplace module | modules ship their own constants, usually as `default ''` — that is where the free-node defect came from |
+| After importing or updating any marketplace module | modules ship their own constants, usually as `default ''` — that is where the free-node defect came from |
 | **Before any first deploy to a new environment**, and always before a free-node deploy | the one moment the free-node rule bites |
 | At the build gate / module review | cheap, mechanical, and the register line is the artifact |
 
 ## Editing a marketplace module's constant
 
 Setting a default on a constant owned by a marketplace module (as that project did to
-`Encryption.EncryptionKey`, content 1011) is a **local modification**. `mxcli marketplace
-update <id>` will report it and discard it. That is the desired behaviour, not a problem: it is
-the prompt to re-decide the trade rather than carry it forward silently. Run `mxcli marketplace
-diff <id> -p <app>.mpr` before any such update, and note the modification in the register.
+`Encryption.EncryptionKey`, content 1011) is a **local modification**. A module update will discard it,
+which is the prompt to re-decide the trade rather than carry it forward silently. No Mendix CLI
+equivalent for a marketplace diff: note the modification in the register and re-check the constant after every module update.

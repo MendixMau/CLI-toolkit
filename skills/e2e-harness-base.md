@@ -1,5 +1,5 @@
 # E2E Test Harness — Base Methodology
-**Applies to:** any mxcli project.
+**Applies to:** any project built with Mendix CLI 11.16.
 **Purpose:** How to build a Playwright E2E test suite for a Mendix app after completing
 a major build phase. Covers harness setup, widget discovery, suite structure, DB
 assertions, and bug reporting.
@@ -13,13 +13,10 @@ assertions, and bug reporting.
 Build after completing a module build phase:
 - Domain model + all microflows done
 - Pages implemented and reachable via navigation
-- Seed data loaded — either via an `ACT_SeedData_Run` after-startup microflow, or (the more
-  common shape once a project has several modules' worth of hand-written demo data) an ordered
-  set of idempotent seed SQL scripts run directly against Postgres. See "Seed-data bootstrap"
-  below — the DB smoke check is now expected to self-heal a missing/fresh case rather than just
-  fault the harness on it.
-- App running locally (`mxcli docker run -p App.mpr --wait`, or `mxcli run --local` for a
-  Docker-free warm loop — see `testing-shape.md` for the flag table)
+- Seed data loaded via an `ACT_SeedData_Run` after-startup microflow (idempotent, see "Seed-data
+  bootstrap" below).
+- App running locally: `(start-app! 'keep-data)` through MCP `apply` (the lead's client), or `bin/app-run.sh`;
+  `(application-status)` confirms it. No Docker route on Mendix CLI.
 
 ---
 
@@ -29,13 +26,13 @@ Build after completing a module build phase:
 - Playwright installed: `npm init -y && npm i -D playwright`
 - `npx playwright install chromium`
 - App running at `http://localhost:8080` — or, when this session cannot reach that host (a
-  cloud container, a devcontainer, a phone), at the public URL from `mxcli run --local --hub`.
+  cloud container, a devcontainer, a phone), at the public URL the project's run route prints (`bin/app-run.sh`).
   Point the harness `BASE_URL` at whichever one actually answers; never assume `localhost:8080`.
-- A working data-assertion instrument. **Prefer the M2EE admin API** (`mxcli oql --direct`,
-  `adminPort = runtime port + 10`, token from the project's own m2ee config) — see
-  `learned-db-assertions.md`. The `psql.exe` config further down is the Windows-only
-  **fallback**; there is no `psql.exe` on macOS, and a harness with neither instrument has no
-  data rung at all while still reporting "e2e".
+- A working data-assertion instrument. No Mendix CLI equivalent for the old M2EE admin API route or an OQL/psql
+  count: on the built-in database, assert on what the UI shows before and after the action (row count of an
+  unfiltered list page as Administrator, a detail page of the created object). Say so in the run report: a harness
+  with only a UI assertion has a weaker data rung, and must not call it more. Load server skill `mendix-project`
+  for any data route it offers.
 - Test user credentials known (e.g. `demo.user / Demo12345`)
 
 ---
@@ -97,8 +94,8 @@ const BASE_URL  = process.env.APP_URL  || 'http://localhost:8080';
 const TEST_USER = process.env.TEST_USER || 'demo.user';
 const TEST_PASS = process.env.TEST_PASS || 'Demo12345';
 
-// DB assertion config: see `learned-db-assertions.md` for the full instrument (M2EE admin API
-// first, psql fallback, and why). Do not hand-roll dbQuery() from this file alone.
+// DB assertion config: see Prerequisites (UI before and after, no OQL or psql route).
+// Do not hand-roll dbQuery() from this file alone.
 
 // ── Login ─────────────────────────────────────────────────────────────────────
 async function login(page) {
@@ -131,11 +128,9 @@ async function navigateToOverview(page) {
 }
 
 // ── DB assertions ─────────────────────────────────────────────────────────────
-// dbQuery() is NOT defined here. Build it per `learned-db-assertions.md`: M2EE admin API
-// first (mxcli oql --direct, adminPort = runtime port + 10, token from the project's own
-// m2ee config), psql only as a fallback and only where PostgreSQL is actually reachable.
-// A harness with neither instrument wired has no data rung at all — say so in the run report,
-// don't silently ship UI-only and call it "e2e".
+// dbQuery() is NOT defined here. On Mendix CLI there is no OQL or psql route in this kit: assert
+// through the UI before and after the action (see Prerequisites). A harness with no data
+// instrument has no data rung at all: say so in the run report, don't silently ship UI-only and call it "e2e".
 
 // ── Reporting ─────────────────────────────────────────────────────────────────
 function makeReporter(suiteName) {
@@ -157,7 +152,7 @@ function makeReporter(suiteName) {
   return { pass, fail, summary };
 }
 
-module.exports = { chromium, login, dismissModal, navigateToOverview, /* dbQuery, see learned-db-assertions.md */ makeReporter, BASE_URL };
+module.exports = { chromium, login, dismissModal, navigateToOverview, /* dbQuery, see Prerequisites */ makeReporter, BASE_URL };
 ```
 
 ---
@@ -187,36 +182,21 @@ Add `sleep 5` between scripts in any batch runner.
 whole harness on it — there was no path from "fresh clone / fresh CI runner, empty DB" back to
 a runnable suite short of a human re-seeding by hand.
 
-The fix has two parts, and both are project-repo artifacts (this skill only documents the
-pattern — implement it per-project, next to that project's own seed SQL):
+The fix, a project-repo artifact (this skill only documents the pattern):
 
-1. **Every per-module seed script must be idempotent.** Guard each `INSERT` with
-   `WHERE NOT EXISTS (...)`, keyed on the natural/business key the journey specs
-   (`journeys/*.journey.json` `seeds` blocks, or equivalent) actually resolve by — not on the
-   Mendix-generated `id`, which is random per environment. See
-   `.ai-context/skills/demo-data.md` (or the project's own copy of that skill) for the
-   underlying ID-generation/`object_sequence`-advancement technique; the idempotency guard is
-   an addition on top of that, not a replacement for it. A script guarded this way is safe to
-   run against an empty DB (normal insert) or an already-seeded one (no-op) without ever
-   double-inserting or throwing a unique-constraint error.
-2. **One canonical, ordered runner** (e.g. `mdlsource/seed/run-all-seeds.sh`) that calls every
-   per-module seed script via `psql`, in dependency order (a seed that looks up another
-   module's rows by natural key — e.g. a workflow run resolving a product number — must run
-   after the script that seeds those rows). Standard libpq env vars
-   (`PGHOST`/`PGPORT`/`PGDATABASE`/`PGUSER`/`PGPASSWORD`) resolve the connection, with a
-   `docker exec`-based fallback for the (common) case where the host's own Postgres port is
-   shadowed by an unrelated local instance — see individual seed scripts' headers for that
-   caveat and `demo-data.md`'s "Step 2: Connect to the Database" for the general pattern. **Do
-   not trust the `.mpr`'s configured `DatabaseName` blindly** — the live dev database's actual
-   name can differ from what `describe settings` reports; confirm with `psql -l` first.
+1. **Every seed step must be idempotent.** Guard each created object with a retrieve on the natural/business key
+   the journey specs (`journeys/*.journey.json` `seeds` blocks, or equivalent) actually resolve by, not on the
+   Mendix-generated id, which is random per environment. A seed guarded this way is safe to run against an empty
+   DB (creates) or an already-seeded one (no-op).
+2. **One canonical, ordered seed microflow** (`ACT_SeedData_Run`, set as the after-startup microflow, built with
+   `apply` and checked with `(microflow-view)`), calling per-module seed microflows in dependency order (a seed
+   that looks up another module's rows by natural key must run after the one that seeds those rows).
+   No Mendix CLI equivalent for the SQL runner (`psql`, `run-all-seeds.sh`, `docker exec` fallback): skip it.
 
-`e2e-db-smoke.js` then wraps that runner as its self-heal path: check every seed-bearing table
-against its expected minimum row count (the count the seed script itself inserts on a clean
-run, not the live count — that grows as journeys exercise the app); if any table is missing or
-short, invoke the runner once and re-check; only fail the gate (exit 1, a genuine finding) if
-seed data is still missing after the bootstrap ran without error. A `psql`/DB-connectivity
-failure is an instrument fault (exit 2), never a finding — same convention as the rest of this
-harness (`learned-db-assertions.md`).
+The smoke check then asks the UI for the expected minimum row counts of the seed-bearing lists (the count the seed
+inserts on a clean run, not the live count, which grows as journeys exercise the app); if short, restart the app
+with `(start-app!)` once so the after-startup seed runs, and re-check; only fail the gate (exit 1, a genuine
+finding) if seed data is still missing after that. A connectivity failure is an instrument fault (exit 2), never a finding.
 
 This turns "empty DB" from a hard fault into a one-time, automatic, idempotent catch-up step —
 the harness bootstraps itself on a fresh clone or CI runner instead of requiring a human to
@@ -386,9 +366,9 @@ Write a gap report in `tests/results/YYYY-MM-DD-gap-report.md`:
 
 - **`.mx-name-*` selectors are stable** — always use these, never rely on position or text
 - **Stable is not unique in the DOM** — a tabbed page renders hidden panes at zero height, so `.mx-name-x` can match two nodes with the hidden one first. Use `:visible`, plain click before `force`, and poll text — `e2e-locators-that-lie.md` has the four measured defects
-- **Widget names come from MDL** — the name you gave a widget in `CREATE PAGE` is the class
+- **Widget names come from the page model** — the name you gave a widget in `create-page!` is the class
 - **Post-login modal** — Mendix shows a "Welcome" or consent modal after login; always dismiss it
 - **3.5s wait after login** — less and the modal check may race; more is safe
 - **Never use `/p/` deep-links after login** — Mendix invalidates the context; navigate via clicks
-- **Session limit** — one browser session at a time; Studio Pro counts as a session too
-- **DB assertions** — instrument choice, token handling, table/FK naming: see `learned-db-assertions.md` (M2EE admin API first, psql fallback only where PostgreSQL is actually reachable — do not assume the M2EE token is always randomised, read the project's own config)
+- **Session limit** — one browser session at a time; a Studio Pro session would count too, if one is open
+- **DB assertions** — see Prerequisites: UI before and after, since there is no OQL or psql route here
