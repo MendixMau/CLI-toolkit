@@ -159,6 +159,7 @@ $(mxtk_ritual_new "$TOOLKIT_ROOT")
 2. **Stages 5 to 7 run on Mendix CLI, not mxcli.** Read, in this order, before the first row:
    \`$TOOLKIT_ROOT/skills/mendixcli-build-loop.md\` (the loop, roles, gates),
    \`$TOOLKIT_ROOT/skills/mendixcli-gotchas.md\` (traps, HAM-BUGS B-numbers),
+   \`$TOOLKIT_ROOT/skills/mendixcli-app-rules.md\` (build rules + Stage 6 proofs),
    \`$TOOLKIT_ROOT/skills/mendixcli-idioms.md\` (forms agents guess wrong), and route every other skill with
    \`$TOOLKIT_ROOT/ROUTING-MENDIXCLI.md\`. A skill that still names mxcli/MDL/exec.sh/Studio Pro: keep its method,
    use the translation there.
