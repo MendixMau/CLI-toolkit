@@ -1,6 +1,6 @@
-# Linking an mxcli project to the Mendix platform — Team Server and deploy
+# Linking a Mendix CLI project to the Mendix platform: Team Server and deploy
 
-**Applies to:** any mxcli project built outside Studio Pro that now needs a Mendix platform
+**Applies to:** Mendix CLI 11.16. Any project built outside Studio Pro that now needs a Mendix platform
 identity — a Team Server repository, a cloud environment, a URL other people can open.
 
 **Purpose:** create the app, put an existing model into it without rewriting history, and deploy —
@@ -92,7 +92,7 @@ An app created through the Projects API has a repository and **no deployment tar
 `GET /api/v4/apps/<id>/environments` returns `404 Application not found`, and `POST /api/v4/apps`
 → `405`. The v1 Deploy API does create one: with a PAT, `POST /api/1/apps` with body
 `{"ProjectId": "<project id>"}` created the **Free App sandbox** (environment listed, URL assigned;
-mxcli v0.26.0, Mendix 11.12.5). This is the "Create Free App environment" call quoted under
+Mendix 11.12.5). This is the "Create Free App environment" call quoted under
 [Free App](#on-a-free-app--none-of-it-is-automatable-and-the-limits-go-further-than-deploy).
 Deploying to it stays manual: `POST /api/1/apps/<app>/packages` returned `500 BUILD_FAILED` for every
 revision on a Free App, so publish from Studio Pro.
@@ -198,41 +198,20 @@ ref — which on a fresh app is the template's. On the field run an 11.13.0 mode
 note and 11.13 refused it, insisting the project was "on 11.14", because 11.14.0 was what the
 template's note said.
 
-The same note is also where Studio Pro's **History → Model changes** pane gets its list of changed
+The same note is where Studio Pro's **History → Model changes** pane gets its list of changed
 documents: a `ModelChanges` array, one entry per changed document
 (`{"Status":"Added|Modified|Deleted","UnitID":…,"UnitType":"Forms$Page","UnitName":…,"Module":…}`).
-Studio Pro fills it when it commits; a note hand-written with `"ModelChanges":[]` shows
-**Model changes 0** for every CLI commit. That was this skill's own template until 2026-10-12. The
-field project then had 270 of 270 notes empty, and the "which microflow, which page" history was
-gone. Do not hand-write the note. `bin/install-project-hooks.sh` installs post-commit and post-rewrite
-hooks that write the note after every commit, amend and rebase. With mxcli v0.26 or later in the
-project root they call `./mxcli git note -p App.mpr --write <commit>` (mendixlabs/mxcli#1337, the
-better engine: it also notes the root commit and `Moved` units). An older pin falls back to
-`bin/mx-metadata-note.py write <commit>`; on 160 field commits both produced the same 3,594 entries.
-The fallback keeps every key an existing note has, reads `ModelerVersion` from the commit's own `.mpr`,
-and computes `ModelChanges` from the commit's changed `.mxunit` files. A note that already lists
-changes (Studio Pro's) is left alone unless you pass `--force`.
+Studio Pro fills it when it commits; a note written by hand with `"ModelChanges":[]` shows
+**Model changes 0** for every commit made outside Studio Pro. Do not hand-write the note.
 
-`git push` never carries the notes; the toolkit leaves push config alone. **After you push your
-branch, publish the notes with `sync`.** It fetches, merges (a colleague's non-empty note wins) and
-pushes, with no force. A Studio Pro push does not carry CLI notes either, until someone runs sync. Never
-`git notes remove` a note by hand: sync merges the removal and pushes it, so the note is gone
-for everyone. To correct a note, rewrite it with `write <commit> --force`; to drop one, ask the team
-first.
+No Mendix CLI equivalent: Mendix CLI 11.16 has no `git note` command and this lean kit ships no hook
+that writes the note. Check a few of your commits with `git notes --ref=mx_metadata show <commit>`. If the
+notes are missing or empty and the History pane matters to the team, say so in the project's FINDINGS and
+let the person at the keyboard commit the final revision from Studio Pro.
 
-```bash
-./bin/install-project-hooks.sh                 # once; init-project.sh / sync-project.sh run it too
-PY="$(PROJECT_ROOT=. bash -c '. bin/_common.sh >/dev/null 2>&1 && resolve_py')"   # never the shebang (Windows)
-"$PY" bin/mx-metadata-note.py backfill --dry-run   # history from before the hook: what it would write
-"$PY" bin/mx-metadata-note.py backfill             # fill it; skips notes that already list changes
-                                               # mxcli v0.26+: ./mxcli git note -p App.mpr --write <commits>
-git push teamserver                            # the branch, exactly as before
-"$PY" bin/mx-metadata-note.py sync teamserver  # then publish the History notes
-```
-
-Field proof (2026-10-12, Mendix 11.15.0): 158 notes backfilled and pushed on a 357-commit app, and
-Studio Pro History lists the documents per revision. Against Studio Pro's own notes on 51 Studio Pro
-commits in 5 apps, 3387 of 3389 entries reproduce exactly.
+`git push` never carries the notes. After you push your branch, push the notes ref too
+(`git push teamserver refs/notes/mx_metadata`, no force) and never `git notes remove` by hand: the
+removal is pushed and the note is gone for everyone.
 
 Read the version out of the model rather than trusting the dialog that just lied to you:
 
@@ -241,7 +220,7 @@ python3 -c "import sqlite3;print(list(sqlite3.connect('App.mpr').execute('select
 # (2, '11.13.0', '11.13.0', '{SHA256}...')   -> storage format 2, ModelerVersion 11.13.0
 ```
 
-**The check:** before any push, assert (a) and (b) from the tree; (c) is the hook's job — `./bin/install-project-hooks.sh --check` says whether it is installed.
+**The check:** before any push, assert (a) and (b) from the tree; for (c) list the notes of the commits you are about to push.
 
 ```bash
 [ -f App.mpr ] || exit 1
@@ -296,7 +275,7 @@ git -c credential.helper='!f(){ echo "username=pat"; echo "password=$MX_PAT"; };
 
 **Rule for a NEW project — one repository, model at the root, from the first commit.** Team
 Server expects the Mendix project at the repository root, and Studio Pro ignores any extra
-directory beside it. So put `docs/`, `mdlsource/`, `project-tests/`, `architecture/` and the rest
+directory beside it. So put `docs/`, `scripts/`, `project-tests/`, `architecture/` and the rest
 *next to* the `.mpr`, make Team Server the origin the day the app is created, and mirror to
 GitHub if you want a second remote. There is then nothing to sync, no subtree, no
 "which repo is authoritative" question, and the person who clones the Team Server repo finds
@@ -315,7 +294,7 @@ If your repo is two-tree (model under `app/`, engineering artefacts at root) you
 and the earlier advice here — "do not flatten" — was too strong. Measure before choosing.
 
 **Flatten** when Team Server should carry the whole engineering repo, so that `docs/`,
-`architecture/`, `design/`, `analysis/`, `mdlsource/` and the tests sit beside the model. Studio
+`architecture/`, `design/`, `analysis/`, `scripts/` and the tests sit beside the model. Studio
 Pro ignores folders it does not recognise, so they cost it nothing, and there is then one tree with
 two remotes and nothing that can drift.
 
@@ -351,7 +330,7 @@ Three things that bite during a flatten, none of them obvious:
 - **The `.mpr` basename changes** if you also rename to `App.mpr` — see trap 6, and check whatever
   your tooling derives from it.
 
-Prove the flatten before committing it: `mxcli -p App.mpr -c "SHOW MODULES"` and `mxcli lint`. On
+Prove the flatten before committing it: MCP `read` `(review-modules)` on the flattened `App.mpr`, then `bin/mendix-gate.sh check`. On
 the measured run the project's own scripts needed no path changes at all, because they discover the
 `.mpr` by walking up rather than assuming a location — worth checking in yours.
 
@@ -451,9 +430,8 @@ calls are supported for Free Apps."* So on a Free App there is **no pipeline to 
    the thing it needs: runtime settings and env-var constants. The blocker is the plan, not the
    tooling.
 3. **Logging demos are thin.** Live logs only, no history, no log-level control, no API. A local
-   run is a far stronger logging demo: full log stream, `mxcli log list` / `mxcli log set` to change
-   levels on a running app, Prometheus at `:8090/prometheus`, and real OTel traces via
-   `mxcli run --local --trace-otlp <collector>`.
+   run is a far stronger logging demo: the full log stream through `(app-log 'error)` over MCP `apply`.
+   No Mendix CLI equivalent for changing log levels on a running app or for local OTel traces: skip them in the demo.
 
 **A caution about tracing that costs a demo if you learn it live:** unfiltered per-activity tracing
 is roughly **10× slower** and produces ~110k spans for one busy transaction, which is why default
@@ -485,37 +463,17 @@ cause, in the same output. A smoke test that quietly omits them reads as full co
 
 ---
 
-## Before a Team Server merge — three mxcli v0.25/v0.26 checks
+## Before a Team Server merge: let Mendix compare the revisions
 
-A model can be valid everywhere the toolkit looks and still break the first time Studio Pro
-compares two revisions. Three mxcli commands see what `mx check` and exec.sh's gate cannot.
-Each has a read-only form; run that first and read it before anything writes.
+A model can pass the gate and still break the first time Studio Pro compares two revisions
+(*"Objects with ID … do not have the same properties"*, the Version Control panel fails). The gate does
+not see that. The proof is Mendix's own diff of the base branch against yours: `mx diff <base>.mpr <mine>.mpr out.json`;
+exit 0 is clean. Run it before any merge or Studio Pro pull of history written outside Studio Pro, and
+after any `git checkout`, `git restore` or merge that touched `mprcontents/`.
 
-| When | Read-only check | Repair |
-|---|---|---|
-| After every mxcli upgrade, and before any merge or Studio Pro pull of CLI-written history | `bin/doctor.sh --property-sets <project>` — wraps `mxcli fix property-sets -p <app>.mpr --dry-run` (v0.26.0+) | `bin/doctor.sh --fix-property-sets <project>` — runs `mxcli fix property-sets` through `exec.sh --patch` (snapshot, mxbuild gate, restore) |
-| After a `git checkout`, `git restore` or merge touched `mprcontents/` | `./mxcli fix hashes -p <app>.mpr` (v0.25.0+; exits 1 on any mismatch) | `./mxcli fix hashes -p <app>.mpr --repair` — rewrites the `.mpr` hash index from the files, never the files |
-| After committing model changes with git | `./mxcli git note -p <app>.mpr` (v0.26.0+) prints the `mx_metadata` note per unpushed commit | `--write` attaches it; after the branch push, publish it with `mx-metadata-note.py sync <remote>` (trap 6c) |
-
-**Property sets, the one no gate sees.** mxcli up to v0.25 wrote units without part of the
-property set Studio Pro writes for the project's Mendix version. `mx check`, the build and the
-runtime all pass. Studio Pro's merge and diff then throw — *"Objects with ID … do not have the
-same properties"* — once Studio Pro has saved such a document, and the Version Control panel
-fails. Field case: 78 changed units written with v0.24 on a production app, with no gate able to
-see them. mxcli v0.26.0 completes the set on every unit it writes, but only on units it rewrites,
-so a project upgraded mid-flight still carries the old ones until the repair runs. **Not on
-Mendix 10.24 below 10.24.24, through mxcli v0.28.0:** (v0.29.0 measured the table from 10.24.0, ako/mxcli#1505, and lists `MIXED` names, exiting 1.) its property table starts at 10.24.24, so on
-10.24.18 a unit it writes can still lack keys, and `fix property-sets --dry-run` (hence
-`doctor --property-sets`) calls every unit complete (mendixlabs/mxcli#1595). There, the proof is
-Mendix's own `mx diff <base>.mpr <mine>.mpr out.json` against the base branch: exit 0 is clean.
-`sync-project.sh` runs the read-only check after every toolkit pull until it comes back clean
-for the installed mxcli. After that it runs again only when mxcli changes. Errors and timeouts
-are never recorded, so the next run re-checks. `doctor --quick`, which exec.sh runs when the mxcli
-version changes, warns while the check is owed. The check reads every unit, so it is bounded by
-`MXTK_PROPSETS_TIMEOUT` (default 300 s, 120 s under sync), and a timeout reports NOT RUN. A unit the
-check reports `FAILED` has a value in a key the project's Mendix version does not declare. mxcli
-leaves such units alone, and its exit 1 makes `exec.sh --patch` roll the whole repair back, so
-resolve those units first. An mxcli older than v0.26.0 cannot run this check: upgrade it first.
+No Mendix CLI equivalent: the old property-set repair (`fix property-sets`) and hash repair (`fix hashes`)
+were mxcli commands. If `mx diff` fails, do not repair by hand: record the failing unit ids in the
+project's FINDINGS and ask the person to open and save the project in Studio Pro.
 
 ---
 

@@ -1,11 +1,11 @@
 # Skill: wiring-sweep — does every clickable thing actually do something
 
-**Applies to:** every module before it is called done, whether it was just built (runs as part of
+**Applies to:** Mendix CLI 11.16; every module before it is called done, whether it was just built (runs as part of
 `module-review.md` stage 3 PROVE, a rung alongside UI/Data/monkey) or already exists and is being
 audited (runs as part of `existing-app-assurance.md` Track B, step 5).
-**Instrument:** `mxcli playwright snapshot` + `click`, driven by hand or by an agent — no new
-harness file. This is a driving procedure over mxcli's existing Playwright wrapper
-(`.ai-context/skills/test-app.md` in the consuming project), not a bespoke script. Per
+**Instrument:** `playwright-cli snapshot` + `click`, driven by hand or by an agent — no new
+harness file. This is a driving procedure over the Playwright CLI (or `tests/e2e/helpers.js`), not a
+bespoke script. No Mendix CLI equivalent for the old `mxcli playwright` wrapper: call `playwright-cli` directly. Per
 `skills-over-scripts.md`: run this by hand at least twice before any part of it becomes code, and
 even then only the fact-fetching part (snapshot + click + observe) ever could — the verdict on an
 ambiguous case stays a judgement call, made here, not automated.
@@ -41,14 +41,14 @@ visits it.
 
 1. Land on the page under review by real navigation (nav menu or a button click), not a direct
    URL — an overlay or stray toggle that swallows clicks silently is exactly the kind of bug a
-   direct-URL load skips past. `mxcli playwright open` / `status` to confirm the session is live.
+   direct-URL load skips past. `playwright-cli` session list to confirm the session is live, and `(application-status)` through MCP `read` to confirm the app runs.
 2. `playwright-cli snapshot` — every interactive element on the page comes back with a ref (`e12`,
    `e15`, ...), role, and accessible name. This is the enumeration of what the DOM shows *now*.
    **It is not exhaustive on its own:** a widget behind a `Visible:` expression is absent from the
    DOM unless its condition holds at sweep time, so a DOM-only list shrinks the denominator
    silently — "N of N" over a smaller N.
-   **So also enumerate from the page script.** `./mxcli -p <app>.mpr -c "describe page <Module>.<Page>"`
-   (or the page's `.mdl`) and list every clickable widget that carries a `Visible:` or `Editable:`
+   **So also enumerate from the page script.** `(page-view 'Module.Page)` through MCP `read`
+   and list every clickable widget that carries a `Visible:` or `Editable:`
    condition. Each one is either swept under a state that satisfies the condition (put a row in
    that state, then sweep), or carried as **UNREACHED** with its condition shown. The denominator is the
    DOM's count plus every conditional widget the DOM did not show — never the DOM's count alone.
@@ -122,7 +122,6 @@ wiring · <module> · <S> of <N> interactive elements swept, <P> pages   (N = DO
   it) at the per-element grain.
 - `skills/module-review.md` — stage 3 (PROVE) is where this rung runs; stage 4 (LOOK) §4c is
   where judgement on an ambiguous PASS (right target vs. merely *a* target) gets made.
-- `.ai-context/skills/test-app.md` (bundled with mxcli in the consuming project) — the
-  `playwright-cli` / `mxcli playwright` command reference, session management, and selector rules
-  this pass is built on. Read it first; this skill adds no new tooling on top of it.
+- `tests/e2e/helpers.js` and the `playwright-cli` help: the command reference, session management, and selector rules
+  this pass is built on. This skill adds no new tooling on top of them.
 - `skills/skills-over-scripts.md` — why the verdict table lives in prose and not in a script

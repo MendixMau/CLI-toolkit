@@ -1,8 +1,8 @@
 # Design Artifacts — Design System & Wireframes Before Pages
-**Applies to:** migration or requirements-driven build (works from documents/SME input — no legacy source needed).
+**Applies to:** Mendix CLI 11.16; migration or requirements-driven build (works from documents/SME input — no legacy source needed).
 **Purpose:** Produce the UI/brand layer of the architecture phase — a versioned design system, then wireframes for every screen — so page-building has a visual spec to hit and the eventual Atlas theme is generated, not hand-tweaked screen by screen.
 **Upstream:** `migration-pipeline.md` Phase 6 (`.mx-brd.json`), source screenshots, BRD `pages`/`useCases`
-**Downstream:** `iterative-build-loop.md` (its Step 11 screenshot-coverage check verifies built pages against the wireframes produced here); `learned-stylegallery.md` (turns the design system into a live Mendix StyleGallery module); `ui-preflight-pages.md` (mdl-agent cross-references these artifacts before every page build)
+**Downstream:** `iterative-build-loop.md` (its Step 11 screenshot-coverage check verifies built pages against the wireframes produced here); `learned-stylegallery.md` (turns the design system into a live Mendix StyleGallery module); `ui-preflight-pages.md` (the build helper cross-references these artifacts before every page build)
 **Companion:** `architecture-blueprint.md` (the structural half of the same phase — run in parallel); `dataviz` skill (for any chart/KPI colors)
 
 ---
@@ -40,16 +40,7 @@ that will drive the design system. These are versioned project artifacts, not sc
   inversions confuse every future maintainer.
 - Atlas variable mapping table: `--primary → $brand-primary`, `--surface → $background-color`, etc.
   This is the bridge from your token decisions to `theme/web/custom-variables.scss`.
-- **On mxcli ≥ v0.20.0, also emit the tokens as an `--mxt-*` block** (in the design-system CSS or a
-  dedicated `design/mxt-tokens.css`): `mxcli theme create <name> --from <that-file> -p app.mpr`
-  scaffolds a project-owned theme directly from `--mxt-*` declarations — light palette from bare
-  declarations, dark palette from ones inside a `prefers-color-scheme: dark` / `.theme-dark` /
-  `[data-theme="dark"]` block — replacing the hand-edit of `custom-variables.scss` entirely.
-  The contract is strict and helpful: a `--mxt-*` name the base theme does not declare is
-  **refused, not silently written** (nothing would read it), and `mxcli theme show <base>` prints
-  the exact vocabulary to target. Tokens the design does not name keep the base theme's value, so
-  a three-colour brand still yields a complete theme. Keep the Atlas mapping table for pre-v0.20
-  projects and for tokens outside the `--mxt-*` vocabulary.
+- No Mendix CLI equivalent for generating a theme from an `--mxt-*` token block (the old `theme create`): keep the Atlas mapping table above and hand-edit `theme/web/custom-variables.scss`.
 
 **`design/target-ui.md`** — UX pattern inventory from the client mockup or source app. For each
 pattern found in the source (filter bar, detail form, barcode scan flow, status badge, etc.),
@@ -393,7 +384,7 @@ with failures here does not pass to the build loop.
 
 Once `ds.css` is stable and the SCSS port is complete, build the in-app StyleGallery module
 that is the Mendix-rendered twin of `design-system.html`. See `learned-stylegallery.md` for the
-full process: module setup, SCSS porting rules, MDL file numbering and exec order, static vs.
+full process: module setup, SCSS porting rules, row-script numbering and apply order, static vs.
 NPE-backed component decision, and the snippet-as-production-component pattern.
 
 This step makes the design system testable inside the real Atlas cascade (catches issues the
@@ -415,9 +406,8 @@ The gate is all four, and 3 and 4 are the ones projects skip:
 1. every token in `ds.css` has a matching class in the ported SCSS;
 2. the gallery module builds with 0 CE errors;
 3. the gallery home page is **in a navigation profile and granted to a role a demo user actually
-   holds** — check with `SHOW MODULE ROLES IN <GalleryModule>`, because a security script that was
-   drafted and never executed leaves every grant on the auto-created `.User` role (mxcli < v0.27) or,
-   on v0.27+, on no role at all (mendixlabs/mxcli#1474), and then the
+   holds** — check with `(role-matrix 'GalleryModule)` and `(access-view 'GalleryModule)`, because a security script that was
+   drafted and never applied leaves the pages with no grant, and then the
    first attempt to screenshot the gallery silently measures whatever the demo user lands on
    instead;
 4. **someone opened it and wrote down what they saw.**
@@ -427,8 +417,7 @@ The gate is all four, and 3 and 4 are the ones projects skip:
 Tokens port; rules may not. Run `bin/check-design-portability.sh` (installed by
 `sync-project.sh`) over `ds.css` before the SCSS port, not after. It checks three measured Mendix
 DOM facts — rem against the app's real root font size, selectors naming HTML elements Mendix never
-emits, and positional row selectors — and it exists because none of `mx check`, `mxcli check` or
-`mxcli lint` can see a stylesheet at all. See `learned-stylegallery.md` → "The Mendix DOM contract"
+emits, and positional row selectors — and it exists because neither `mx check` nor any of the review views (`review-view`, `naming-review`) can see a stylesheet at all. See `learned-stylegallery.md` → "The Mendix DOM contract"
 for the facts behind each check.
 
 **The property that makes this worth gating: a design-system defect is dormant until some widget
@@ -456,8 +445,8 @@ design/
 themesource/<gallery>/web/
   main.scss                    ← ds.css ported to SCSS (resets stripped, .row renamed) — the ONLY file the app compiles; a fix landed in ds.css alone ships nothing (learned-stylegallery.md)
 
-mdlsource/gallery/
-  00-module.mdl … 90-home.mdl ← StyleGallery in-app component module
+scripts/gallery/
+  00-module.scm … 90-home.scm ← StyleGallery in-app component module (Mendix CLI row scripts)
 ```
 
 ---

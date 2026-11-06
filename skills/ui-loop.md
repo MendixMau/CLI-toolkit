@@ -1,6 +1,6 @@
 # Skill: ui-loop — look at the page you just built, before you build the next one
 
-**Applies to:** any project building pages or snippets.
+**Applies to:** Mendix CLI 11.16; any project building pages or snippets.
 **Runs:** after every page-building script, and any time someone says the UI looks wrong.
 **Cost:** minutes. That is the point — it is cheap enough to run ten times per module.
 
@@ -51,11 +51,11 @@ After a script that creates or changes a page:
    e.g. 1440×900), not the whole page: a tall full-page shot reaches you shrunk to ~1024 px high
    with unreadable text. Below the fold, scroll and take a second viewport shot.
    Name the file after the page —
-   `order-overview.png` or `Order_Overview_1280.png` for `Orders.Order_Overview`. `bin/exec.sh`
-   recorded the page as owed a look when the script landed; opening a screenshot whose name
+   `order-overview.png` or `Order_Overview_1280.png` for `Orders.Order_Overview`. The
+   build gate (`bin/mendix-gate.sh check`) records the page as owed a look when the row lands; opening a screenshot whose name
    contains the page name, taken after that build, is what clears it. Until every built page is
-   cleared, `gate-check.sh <project> 5` FAILs and names the pages still owed (`page-fidelity.js`
-   does not clear it: a text score is not a look). Two unattended builds shipped every page
+   cleared, `gate-check.sh <project> 5` FAILs and names the pages still owed (a text score
+   does not clear it: a score is not a look). Two unattended builds shipped every page
    unseen before this existed. A page that genuinely needs no look: `--waive look/<Module>
    --reason "..."`.
    Opening a journey run's own screenshot of the page clears it too: `bin/look-ledger.sh shots`
@@ -156,102 +156,33 @@ things and they find those two and stop, and whatever else is wrong with *this* 
 
 ---
 
-## What the loop costs — measured
+## What the loop costs, and keeping the app current
 
-Greenfield pilot, cloud container, mxcli v0.20.0 `run --local --watch` kept warm, 2026-09-04,
-one page script (`create or replace page`, one class changed):
+Measured on the old engine (greenfield pilot, 2026-09-04): edit to screenshot in hand took about 47 s per page script,
+of which the gate was 44 s, the journey to the page plus screenshot 3 s. A warm browser and a kept-running app are
+what make it cheap. The look then showed that a class set on the page changed nothing on screen, because the theme,
+not the page, decides the form orientation: the first row of the table below, met on the first attempt.
 
-| Step | Time |
-|---|---|
-| `bin/exec.sh` (doctor-quick + check + snapshot + exec + mxbuild gate) | 44 s |
-| watch rebuild + hot-apply (runs *inside* the 44 s — it reacts to the write, not the gate) | 18 s, overlapped |
-| journey to the page + screenshot, warm browser | 3 s |
-| **edit → screenshot in hand** | **~47 s** |
+On Mendix CLI the loop per page is: `read` dry run, `apply`, `(save!)`, `bin/mendix-gate.sh check`, then
+`(start-app! 'keep-data)` through `apply` (the lead's MCP client only, see `dispatching.md`), journey to the page,
+screenshot, four questions. No Mendix CLI equivalent for the old watch loop (`run --local --watch`, hot reload,
+`--watch-compat`) and no Docker reload route: **assume every model change needs the restart** until you have seen a
+specific kind of change reach the screen without one. `(application-status)` says whether the app runs.
 
-So the look costs under a minute per page script, and the watch surfaced a real error
-(CE6083, a design property the theme does not support) in its own log **before** exec.sh's
-gate reported it — two independent readings of the same build. What the look then showed:
-the "fix" (`Class: 'form-vertical'`) landed in the model, passed the gate, and changed
-nothing on screen, because the theme, not the page, decides the form orientation — the
-first row of the table below, met on the first attempt.
-
-**Keep the app current without rebuilding it.** Same measure on an existing app (field run
-2026-10-07, cloud container, one page change), from exec to the change on screen:
-
-| How the app picks up the change | Time |
-|---|---|
-| `mxcli run --local --watch` kept running (page change) | ~18 s |
-| same, security or navigation change (it restarts itself) | ~60 s |
-| `bin/test-stack-up.sh` → `docker reload --skip-check` | 93 s |
-| restart (`docker run --wait`) | 179 s |
-
-So keep `run --local --watch` running beside the session; `test-stack-up.sh` notices a stale
-Docker app and reloads it, but that path is five times slower. `docker reload --css` does not
-compile SCSS: a `main.scss` edit needs the build.
-
-`test-stack-up.sh` recognises the watch loop as this project's app: `mxcli run --local` (v0.24+)
-writes `.mxcli/run-local.json` beside the `.mpr` while it serves, and a live pid there plus a
-Mendix answer on its port publishes `APP_OWNERSHIP=verified`, `APP_SOURCE=run-local`, so the e2e
-config tests it without `ALLOW_UNVERIFIED_APP=1`. It never reloads or restarts that loop. Started
-without `--watch`, a model edited since boot is reported stale with the restart to run.
-
-## What watch picks up — and what it does not
-
-**Trigger:** `bin/exec.sh` printed `→ Watch: restart needed`, or the running app shows something
-that looks like a defect right after an exec. The timings above make watch look like a complete
-live loop. It is not. In a 20-task UX-fix run over three apps (mxcli v0.26.0, Mendix 11.15,
-2026-10-12) watch silently missed the right-hand column below: about 26 restarts, and several
-diagnosis rounds spent on "defects" that were a stale runtime (#284, #275, #285).
-
-| Watch applies it (~4 s reload) | Watch does NOT apply it — restart the app |
-|---|---|
-| `ALTER PAGE` / `ALTER SNIPPET` edits to an existing page: widgets, captions, classes, visibility | a microflow created, dropped, or dropped and recreated — the old body keeps serving |
-| a new or changed snippet | a new attribute (stored or calculated), a new entity |
-| `create or replace page` of a page that already exists | a GRANT / REVOKE, a new module role or user role |
-| | a new page (`create page`), or a page that gets a `Url` — the route table predates it and the deep link lands on Home |
-| | theme SCSS or theme JS (`themesource/`, `theme/`) — one edit dropped the page bundles (404), another left a 24 px column the model says is 120 |
-
-`bin/exec.sh` runs this table after every applied script (`--watch-compat <script>` alone
-writes nothing): it reads statement heads, checks theme SCSS/JS against the app's boot time, and
-prints `restart needed: <reasons>`, `watch can apply this`, or, for a statement in neither
-column, `unknown — restart if behaviour looks stale`. Advisory only — it never blocks. A `create or replace page` is reported reloadable
-with a note: restart if that page is new, because a script cannot tell new from replaced.
-
-**A stale runtime looks like a defect.** Before diagnosing any of these right after an exec,
-restart the app and re-run once:
+**A stale runtime looks like a defect.** Before diagnosing any of these right after a save, restart the app
+and re-run once:
 - a security error opening a page you just granted;
 - `NoClassDefFoundError` for a widget or Java class;
 - a picker or data-source error on a widget that was just rebound;
-- a deep link that lands on Home (the route table predates the new `Url`);
+- a deep link that lands on Home (the route table predates the new page URL);
 - 404s on `dist/...` or `deployment/web/pages/...` after an SCSS or page edit;
-- a microflow that still behaves as before your change;
-- the watch log shows `build failed: ... IO_PathNotFound ... deployment/web/pages/<Module>.<Page>.js`
-  (#285): an SCSS or page edit landed while the previous incremental web build was still running,
-  and the bundler read page bundles that build had just removed. 74 of these in one night, in two
-  of three apps; one took the runtime down mid-suite, the rest left stale or 404ing pages. The
-  failed build does not recover by itself: **restart** (about 40 s). If it happened during a
-  journey sweep, rerun only the journeys that failed after it — they are infrastructure faults,
-  not product failures. Pacing edits so one watch build finishes before the next write lands
-  makes it rarer.
+- a microflow that still behaves as before your change.
 
-**Restart only your own app: `./bin/app-restart.sh`.** It stops only the process that
-`mxcli run --local` recorded for this project (`.mxcli/run-local.json` beside the `.mpr`), with
-that process's own children, never anything found by name or pattern. It starts the app again
-with the same command line, and returns once the port answers a Mendix page and the JS bundle
-that `index.html` loads answers 2xx (exit 0). It refuses, and stops nothing (exit 3), when there
-is no record, when the record belongs to another project (a copied project carries the
-original's), or when it cannot recover the start command. On Windows, pass `--cmd '<how you
-started it>'` once; it is remembered after that. `--dry-run` says what it would do. A Docker-hosted
-app uses `bin/test-stack-up.sh --restart` instead. This is the one restart an implementer may run
-without the lead (`dispatching.md`).
-
-**Under `mxcli run --local`, restarts matched every "it signs me out" report** in one field app,
-and the trial licence's own 2–4 h stop is a restart too. If a human may be using the app, say so
-in chat **before** restarting. When a human reports "it keeps signing me out", compare the runtime
-log's `successfully started` lines with the times first: 7 starts in ~90 min of theme work lined up
-with the reports (#337). That is a **timing match**; no session table was inspected, and sessions
-do persist in `System.Session` across a container restart (`measured-claims.md`), so the
-mechanism is open.
+**Restart only your own app.** `bin/app-run.sh` and `(start-app! 'keep-data)` act on this project's app only; never
+stop a process found by name or pattern. If a human may be using the app, say so in chat **before** restarting; the
+trial licence's own 2 to 4 h stop is a restart too. When a human reports "it keeps signing me out", compare the
+runtime log (`(app-log 'error)` and the start lines) with the restart times first. That is a **timing match**; sessions
+do persist in `System.Session` across a restart (`measured-claims.md`), so the mechanism is open.
 
 ## When it finds something — which side is actually wrong
 
@@ -260,7 +191,7 @@ The symptom is easy to see. **Where the fix goes is not, and the instinct is usu
 | Symptom | Check first | Where the fix goes |
 |---|---|---|
 | Page renders unstyled / stacked / ignoring its layout | Does the class the page references actually exist in `themesource/<module>/web/main.scss`? | Usually the **theme**, not the page. A wireframe's own inline `<style>` can hold real page-specific layout CSS that `ds.css` does not — if nobody ported the rule, the page is correct and the theme is missing it. Add the rule. See `learned-stylegallery.md` § "Don't Stop at ds.css". |
-| A popup shows its title twice | Does the body restate the popup's own `Title:` as an H1? | The **page**. The popup chrome already renders a title bar; delete the in-body heading. See `learned-page-patterns.md` § "Popup Pages — Never Duplicate the Chrome Title". |
+| A popup shows its title twice | Does the body restate the popup's own `Title:` as an H1? | The **page**. The popup chrome already renders a title bar; delete the in-body heading. Server skill `mendix-pages` covers popup pages. |
 | Sections flush together, no page title, off-scale gaps | The spacing scale and page scaffold | The **page**. `design-spacing.md` §2–3. |
 | Referenced class exists nowhere at all | — | Either: invent the rule, or the class name is a typo. Decide which; do not delete a class that the wireframe genuinely specifies. |
 
@@ -287,15 +218,8 @@ you have before acting on it.
   - `project-bin/check-design-portability.sh` — greps `ds.css`/theme for units and selectors
     that cannot match what Mendix emits (`rem` against the real root, `table`/`th`/`td`
     selectors, positional `nth-child` rows). Run before porting, and at the Stage-3 gate.
-  - `project-bin/check-page-shell.sh` — a binary gate on the page shell (column, layout/nav,
-    one H1) against the wireframe, before `exec`.
-  - `project-bin/page-fidelity.js` — the scored companion: headings/actions/content/classes
-    against the wireframe, weighted. Run it after drafting and again after `exec`. Every run
-    is appended to the project's `docs/PAGE-FIDELITY.tsv` — the first **non-stub** row per
-    page is the first-build score of record against the ≥80% target; later rows are the
-    rework curve. Forward-reference stubs are scored with `--stub` (row marked `stub`,
-    exempt from the target — declared at scoring time, never claimed afterwards).
-    A page with no row was never scored, and that absence is itself a finding.
+  - No Mendix CLI equivalent for `check-page-shell.sh` and `page-fidelity.js` (they read the old page text). Compare
+    `(page-view 'M.P)` with the wireframe by eye: column, layout and nav, one H1, headings, actions.
   - `learned-stylegallery.md` § "The Mendix DOM contract" and § "Every class states its
     carrier" — the same class can render correctly on one widget and half-apply on another
     (Atlas's compound selectors on `ACTIONBUTTON` beat a single design-system class); state

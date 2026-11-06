@@ -1,6 +1,6 @@
 # Pattern: every microflow that completes a unit of work must tell the user it did
 
-**Applies to:** any mxcli project.
+**Applies to:** Mendix CLI 11.16.
 
 **File name says "popup" for routing-stability reasons only — the rule is not popup-scoped.**
 It was learned on a popup, written down as a popup rule, and therefore never reached the
@@ -16,53 +16,28 @@ state change** — that reads as "did nothing" even when the backend fully succe
 
 Three legs, and a flow needs all of the ones that apply to it:
 
-| Leg | What it answers | MDL |
+| Leg | What it answers | Mendix CLI form |
 |---|---|---|
-| **Say it** | "Did that work?" | `show message 'text' type Information;` |
-| **Move on** | "What now?" | `close page;` (or the page behind it visibly changes) |
-| **Stop offering** | "Can I click it again?" | the button/container's `Visible` keys on the state the action just changed |
+| **Say it** | "Did that work?" | the show-message activity with type Information, Warning or Error (load server skill `mendix-microflows`) |
+| **Move on** | "What now?" | the close-page activity (`mendix-microflows`), or the page behind it visibly changes |
+| **Stop offering** | "Can I click it again?" | the button or container's visibility expression keys on the state the action just changed (`mendix-pages`; read the result back with `(page-view 'M.P)`) |
 
 This is a standard Mendix UX convention — native Studio Pro has a dedicated "Show message"
 microflow activity (a growl/toast) for exactly this case.
 
-## RETIRED 2026-09-04 — MDL *does* have `show message`
+## Say it is a real activity
 
-**This file previously stated: "Confirmed (mxcli as of 2026-08-14): there is no MDL syntax for a
-'show message'/toast microflow activity anywhere."** That is wrong, and it was wrong by method:
-it was concluded from reading two *skill files*' supported-statement lists, not from probing the
-binary. `mxcli syntax` documents the activity nowhere, so a documentation sweep will always
-return "absent" — the grammar has to be probed.
+The toast is the show-message microflow activity. Use it with an explicit type (Information, Warning
+or Error) and write the activity from the server skill `mendix-microflows`, not from memory. Two
+older mxcli-era findings are void on Mendix CLI and need no action: the MDL syntax probe and the
+level-before-text trap. What remains true is the method: probe the real tool, do not conclude "the
+activity does not exist" from a documentation sweep. The rest of this file (when a popup must close,
+when it should stay open and show detail) still governs; a toast alone is not a substitute for the
+popup doing the right thing.
 
-**Retested 2026-09-04 on mxcli `4b58b89` (2026-08-26) / Mendix 11.13.0**, on a live workflow
-project, by `mxcli check` plus an executed probe microflow gated by a real mxbuild:
+## The working options (A and B proven live, C is the activity above)
 
-| Form | Verdict |
-|---|---|
-| `show message 'literal text';` | parses, execs, **mxbuild 0 errors** |
-| `show message 'a ' + $Obj/Attr + ' b';` | parses, execs, mxbuild 0 errors |
-| `show message 'text' type Information \| Warning \| Error;` | all three parse and exec |
-| `show message 'text' type Success;` | parses — but see [[learned-microflow-patterns]] §"show message": silently stored as `Information` |
-| `SHOW MESSAGE WARNING 'text';` (level BEFORE the text) | **does not parse**, in microflows *or* nanoflows |
-| `show message 'text' type Warning blocking;` | **does not parse** — no blocking form |
-
-Two traps worth carrying, because both actively mislead:
-
-1. **The binary embeds examples of a grammar it rejects.** `strings ./mxcli` yields
-   `SHOW MESSAGE ERROR 'Incorrect username or password.'` and friends, and mxcli's own bundled
-   `.ai-context/skills/write-nanoflows.md` uses that level-first form **seven times**. Every one
-   of them fails `mxcli check` on the shipped binary. An agent that finds the skill and follows
-   it gets a parse error and concludes the activity does not exist — which is very nearly how
-   this file came to say what it said.
-2. **The severity keyword goes AFTER the text**, as `type <Level>`, matching how mxcli
-   round-trips it: `show message '{1}' type Warning objects ['...'];`.
-
-The toast is therefore **Option C** below, not a gap. The rest of this file — when a popup must
-close, when it should stay open and show detail — is unchanged and still governs; a toast alone
-is not a substitute for the popup doing the right thing.
-
-## The two working substitutes (both proven live)
-
-**Option A — Close + let the result speak via the page behind it.** Add `close page;` to the
+**Option A — Close + let the result speak via the page behind it.** Add the close-page activity to the
 create/commit microflow (immediately after the object is created/committed, not at the very end,
 so the popup closes promptly even if downstream steps take longer). The user lands back on the
 overview page and sees the new/changed row appear in its grid. Good when:
@@ -71,13 +46,13 @@ overview page and sees the new/changed row appear in its grid. Good when:
   visible at a glance in the grid).
 - There's no meaningful intermediate state worth showing before the user moves on.
 
-**Option B — Stay open, surface the result inline.** Keep the popup open; add a `dataview`
-(sourced from a summary microflow) with a result banner using `DynamicClasses` to switch
+**Option B — Stay open, surface the result inline.** Keep the popup open; add a data view
+(sourced from a summary microflow) with a result banner using dynamic classes to switch
 success/warning/danger styling, directly in the same popup. Good when:
 - The result has detail worth showing immediately (counts, a status breakdown, a raw call log)
   before the user decides what to do next.
 - Proven pattern: `CheckStatus_Trigger` — stays open after "Run check", shows a
-  `ctnResultBanner` (info/success/warning via `DynamicClasses` off a summary DTO) plus a
+  `ctnResultBanner` (info/success/warning via dynamic classes off a summary DTO) plus a
   live grid and raw call log, all in the same dialog.
 
 **Do not silently do neither** — that was this exact defect, found live in `SomeAction_Trigger`:
@@ -90,12 +65,12 @@ gap under language implying it was a deliberate final decision.
 pattern found, deferred" is an open item, not a decision — don't let a later test-script comment
 or checkpoint restate it as intentional without re-confirming that with the user first.
 
-**Option C — a toast, now that MDL has one.** `show message 'text' type Warning;` inside the
-microflow the button calls. Use it for the case Options A and B do not cover: a flow that
-**refuses** and returns without navigating anywhere. Proven live 2026-09-04 on a task-ownership
-guard — the guard logged a warning and returned, so the button appeared to do nothing; the toast
-is what turns "broken button" into "refused, and here is why". A toast is *not* a substitute for
-closing the popup (A) or showing the result inline (B) when the flow actually succeeded.
+**Option C: a toast.** The show-message activity with type Warning inside the microflow the button
+calls. Use it for the case Options A and B do not cover: a flow that **refuses** and returns without
+navigating anywhere. Proven live on a task-ownership guard: the guard logged a warning and returned, so
+the button appeared to do nothing; the toast turns "broken button" into "refused, and here is why". A
+toast is *not* a substitute for closing the popup (A) or showing the result inline (B) when the flow
+actually succeeded.
 
 ## The scope defect — how a correct rule missed four buttons (2026-09-08)
 
@@ -104,7 +79,7 @@ was right. It was also written entirely in the vocabulary of popups — title, a
 worked example — so on a workflow project it never reached the **full-page** workflow user-task
 screens, which are not popups and were never searched for under that word.
 
-Measured on a live Mendix Workflow app by `DESCRIBE MICROFLOW` on all five task-decision buttons:
+Measured on a live Mendix Workflow app by reading the microflow behind all five task-decision buttons (today `(microflow-view 'M.MF)`):
 
 | Task button | show message | close page | hides after |
 |---|---|---|---|
@@ -132,39 +107,37 @@ the failure this file exists to prevent.
    decision that can no longer be taken. Key the control's visibility on the state the action
    changed. For a Mendix workflow task that is the task's own state, not a domain attribute:
 
-   ```
-   alter page Mod."WF_Task_Whatever" {
-     SET Visible = [$WorkflowUserTask/State = System.WorkflowUserTaskState.InProgress] ON ctnDecisionRow
-   }
-   ```
+   The page-widget visibility expression compares the task's state with InProgress, on the container
+   that holds the decision buttons (form: load server skill `mendix-pages`; do not guess it). Read it
+   back with `(page-view 'M.P)`.
 
    Keying it on a domain attribute instead is a trap where the domain object has no attribute for
    the outcome — on the project above, `ProjectStub` records the NPD and Vendor decisions but not the
    Die Go one, so two of the three pages had nothing to key on. The task's state always exists.
 
 3. **On the failure branch, do not complete the task.** Where the button calls a validating
-   sub-microflow, `set task outcome` and `close page` belong inside the success branch only; the
-   else branch shows `type Error` and leaves the task `InProgress` so the user can correct and
+   sub-microflow, the set-task-outcome and close-page activities belong inside the success branch only; the
+   else branch shows a message of type Error and leaves the task `InProgress` so the user can correct and
    retry. A flow that refuses silently is the same defect wearing different clothes.
 
 ## The e2e assertion this owes
 
 The e2e side of this rule is the harder half, because the standard workflow assertion —
-*the state moved in the database* — passes over the whole defect. It passed over all four
+*the state moved in the data* — passes over the whole defect. It passed over all four
 buttons above for weeks. After clicking any completing control, a journey must assert:
 
 - a message/toast is present in the DOM (`.mx-message, .alert, [role=alert]`), **or** the page
   navigated away; and
 - the control that was clicked is no longer offered.
 
-Assert on the DOM after the click, not on the database — the database was never the thing that
-was broken.
+Assert on the DOM after the click, not on the stored data. The data was never the thing that
+was broken. Use lib.js `step()` and `shot`.
 
 ## Applying this rule to a new project
 
 Before calling a create-from-popup flow done, check: does the button's target microflow either
-(a) `close page;` promptly after the commit, or (b) leave the popup open with a visible
-success/failure indicator wired via `DynamicClasses`? If neither, it's not done — flag it
+(a) closes the page promptly after the commit, or (b) leave the popup open with a visible
+success/failure indicator wired via dynamic classes? If neither, it's not done — flag it
 explicitly rather than letting a happy-path e2e test (which only checks the DB row was created,
 not what the user actually saw) pass silently over the gap. This is the same underlying
 principle as a bug-submission checklist's evidence gate: a passing backend check is not evidence
