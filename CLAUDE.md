@@ -39,28 +39,20 @@ Load skill files **on demand when the task calls for it** — not all upfront. F
 | Task | Read this file |
 |------|---------------|
 | Any conversion/build — what stage, what gate, who owns it | `skills/conversion-runbook.md` |
-| Audit / lint / regression-test an existing app (no pipeline) | `skills/existing-app-assurance.md` |
 | Deciding what source answers a question, before asking the user | `skills/query-the-model.md` |
 | Running a stage-transition checkpoint (2+1 questions) | `skills/checkpoints/checkpoint-*.md` |
 | Extract-vs-not, extractor coverage, scoping a large source | `skills/source-triage.md` |
-| Building/validating a new extractor for an uncovered stack | `skills/extractor-quality-loop.md` |
-| Running or explaining the extraction pipeline | `skills/migration-pipeline.md` |
-| Mendix module boundaries (Stage 3, before `create module`) | `skills/modularize-domain.md` |
 | Architecture blueprint: diagrams, fit-gap, marketplace, security, NFRs, integrations | `skills/architecture-blueprint.md` |
 | UI/brand layer: design system, wireframes, branding interview | `skills/design-artifacts.md` |
 | BRDs + architecture → ordered build plan | `skills/brd-to-build-plan.md` |
 | Per-module build discipline (gates, coverage checklist) | `skills/iterative-build-loop.md` |
 | Writing/validating/enriching BRD JSON | `skills/brd-generation.md`, `skills/brd-validation.md` |
-| Document folder scan / Excel-Word-PDF extraction | `skills/document-discovery.md`, `skills/kb-generation.md` |
-| OS XML structure | `skills/source-os11.md` + `skills/os-xml-schema.md` |
 | MDL microflow scripting patterns | `skills/mdl-cookbook-microflows.md` |
 | Page/snippet pre-flight (wireframe → tokens → StyleGallery) | `skills/ui-preflight-pages.md`, `skills/learned-stylegallery.md` |
 | Diagnosing a mxcli CLI error | `bug-logs/mxcli-bugs.md` |
-| Generating a new project's CLAUDE.md | `skills/bootstrap-project.md` (run `mxcli init` FIRST — init overwrites, bootstrap merges) |
 | Setting up dev-process subagents (ba/architect/mdl/gate/test/review) | `skills/agent-roles.md` |
 | Past process decisions | `process/process-learnings.md` |
 
-Migration assessment (`assess-migration`) is **bundled with mxcli** (`.ai-context/skills/`); `skills/assess-migration.md` here is a pointer plus toolkit-specific deltas only — the toolkit never duplicates bundled skills.
 
 ## Pipelines (extraction tooling — code lives in this repo)
 

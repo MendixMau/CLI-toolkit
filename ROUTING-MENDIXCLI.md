@@ -59,7 +59,6 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 | Applying or proving a CR | skills/change-intake-detail.md | N |
 | Starting a helper or a fix round | skills/dispatching.md | N: Sonnet for row/test/gate helpers, Opus lead and review-agent (agents/); fresh agent, not fork |
 | Stage 5 or 6 discipline | bin/runbook-slice.sh | T: no mxcli call. Run `runbook-slice.sh 5` / `6` for the gate rules only. BUILD = helper's Scheme on its branch; GATE = `read` dry run, `apply`, merge, `(save!)`, `bin/mendix-gate.sh check` |
-| A STOP or workaround costs a detour (also a mendixcli-gotchas.md line) | skills/retesting-learned-rules.md | T: probe on 11.16: `read` dry run, `apply` on a throwaway branch, `bin/mendix-gate.sh check`; write the verdict back into mendixcli-gotchas.md |
 
 ### Before the first module
 
@@ -89,12 +88,7 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 | Workflow task page or inbox | ~/Mendix/personal-toolkit/skills/task-page-pattern.md | T: `list snippets in WorkflowCommons` = `(documents 'Snippet 'WorkflowCommons)` |
 | Designing or reviewing a workflow's shape | skills/workflow-structure-rules.md | T: the shape rules hold for any writer. The MDL "proven / hand-add in SP" table does not apply. `mxcli check` = `(diagnostics-of 'M 'error)` + `bin/mendix-gate.sh check` |
 | Collapsible sidebar nav | skills/learned-sidebar-collapse-icons.md | T: an icon per menu item, written with the forms `(navigation-view)` prints; CSS part as written |
-| File upload on a page | skills/learned-file-upload-widget.md | T: FileDocument specialisation, create/delete flows, grants, upload proof by Playwright `setInputFiles` hold. The MDL section and CE0463 round-trip are mxcli |
 | A constant, a key, a PAT | skills/learned-constants-and-secrets.md | T: values live in the Default configuration; `bin/mendix-constants.sh body` (through apply) writes them into the MicroflowConstants custom setting (mendixcli-gotchas.md B-2), re-run after every constant change. No `.mxcli/constants.json`. Values reach the model only through the project secrets route (PROJECT.md), never an MCP call |
-| GenAI agents | skills/mendix-agents.md | T: JSON schema, tool microflows, KB loading hold. Create documents with Mendix CLI (`mendix-integrations`), not MDL `create agent` |
-| Copilot chat panel | skills/mendix-agent-ui.md | T: four-layer route holds; placement through Mendix CLI page writes |
-| Standing up agents (key import, model binding) | skills/mendix-agent-setup.md | T: mostly runtime UI. The GenAI key reaches the model only through the project secrets route, never in an MCP call |
-| "Is there a best practice for this" | skills/mendix-best-practices-index.md | T: the lint column = server skill `mendix-review` queries |
 
 ### After each merge
 
@@ -130,16 +124,13 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 |---|---|---|
 | Is the module done | skills/module-review.md | T: 1–2 = helper `apply` + `bin/mendix-gate.sh check`; 3 PROVE = lib.js journeys + wiring sweep; 4 LOOK over every page of `(documents 'Page 'M)`; design-audit.js absent, so 4c–4e unaided and say so; 5 confirm with the denominator |
 | Model side of the review | server skill `mendix-review` (load with `(skill 'mendix-review)`) | Mendix CLI: `(review-view 'M)`, `(unused-documents 'M)`, `(naming-review 'M)` |
-| UX audit, screenshot discipline | skills/learned-skill-ux-audit.md | T: DESCRIBE PAGE dumps = `(page-view)`; "SP restarted after exec" = a `start-app!` after the last save |
 | Every 2–3 modules | skills/process-coherence-pass.md | T: QUAL004 / catalog graph = `(unused-documents 'M)`, `(module-edges '(M ...))`, `(usages)`, `(pages-showing 'M.E)`. Count modules by hand (no coherence-cadence input) |
-| Module tangles | skills/module-dependency-review.md | T: dependencies.json = `(module-edges '(...))` |
 | Loop bodies in a module | skills/microflow-loop-antipatterns.md | T: `(loop-pitfalls 'M.MF)` + `(microflow-view 'M.MF)` in place of app-facts MDL |
 | A review pass runs more than once | skills/improvement-register.md | N: skip the "Ingesting mxcli lint" section |
 | A gate goes green | ~/Mendix/personal-toolkit/skills/sense-gates-not-just-green.md | N |
 | Findings from several passes → one list | ~/Mendix/personal-toolkit/skills/findings-to-triage-plan.md | N |
 | A report is about to be published | skills/finding-disposition.md | N |
 | Whole-app UI pass | ~/Mendix/personal-toolkit/skills/full-ui-loop.md | T: SHOW MODULES = `(review-modules)`; drop the Docker/DB section; `start-app! 'keep-data` |
-| Full e2e asked; unsure which test skill | skills/full-harness-audit.md | T: its routing holds; its mxcli stage lines map to the rows above |
 
 ### End of the run
 
@@ -149,10 +140,7 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 | End of a build+test cycle | skills/test-result-audit.md | T: audit lib.js results, screenshots and REPORT.md in place of docs/report.json; DESCRIBE USER ROLE = `(security-view)` |
 | Narrated proof for a stakeholder | skills/e2e-evidence-report.md | T: DB evidence = before/after in the UI; logs = `(app-log)` |
 | Every number in REPORT.md | ~/Mendix/personal-toolkit/skills/honest-figures-no-zero-for-missing-file.md | N |
-| A Mendix CLI defect to write up | skills/bug-submission-checklist.md | T: pin 11.16, repro as a `read`/`apply` script, a negative control; into REPORT.md (no file-bugs.sh) |
 | Retrospective | skills/close-the-loop.md | T: Mendix CLI trap → mendixcli-gotchas.md; Mendix CLI defect → REPORT.md; decision → PROJECT.md. Skip close-task.sh, `mxcli brain`, BUILD-LOG |
-| Demo package outside the repo | skills/share-demo-package.md | N |
-| Demo film | skills/record-demo-video.md, skills/demo-recording-polish.md | N |
 
 ## 2. Cut from this fork (not on any route)
 
@@ -173,6 +161,9 @@ a skill that still names one: follow its method, use the translation above.
 - Studio Pro and Docker: mpr-corruption-and-sp-load-errors, restart-sp-reopen-and-hang-detection,
   scriptable-sp-verification, learned-local-db-confusion, snapshot/restore-mpr.
 - The mxcli wiring: bin/wire-agents.sh, bin/init-agents.sh (agents are installed by bin/init-project.sh).
+
+- Lean kit (branch kit-lean): migration and existing-app skills, company brain, demo video, multi-app, GenAI agent skills,
+  tests/ except the HAM-relevant fixtures, bug-logs, pipelines, evals, contrib. See LEAN.md. Rows for them are gone from the tables above.
 
 The full list with reasons is in HAM-PORT.md.
 
