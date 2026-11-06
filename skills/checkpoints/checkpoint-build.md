@@ -59,7 +59,7 @@ predefined questions below to record it, and quote any Stage-3/4 decisions being
 **Hard rule regardless of the answer:** this question decides the *drafting unit within a phase*,
 never the gate cadence. MDL for phase N is drafted only after phase N−1 has passed its full gate
 (exec.sh mxbuild gate + SP reopen + happy-path verification) — no option below authorizes writing
-all scripts upfront. See `brd-to-build-plan.md` ("The build plan contains no MDL").
+all scripts upfront. See `brd-to-build-plan.md` ("The build plan contains no scripts").
 
 > "We have [N] entities, [M] microflows, [P] pages to generate. Within each phase, how should we approach MDL drafting?"
 > - A) Phase-by-phase in dependency order — draft + exec + verify each phase before drafting the next *(recommended — default)*
