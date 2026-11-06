@@ -46,6 +46,9 @@ a lead that only dispatches is the bottleneck. So:
   need `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` in `.claude/settings.json` (init-project sets it) or headless runs
   kill them 10 minutes after the lead's last turn.
 
+Read `mendixcli-app-rules.md` with this file at Stage 5 start: its BUILD lines go into the row scripts of every
+flow that changes shared state, uses REST, works offline or shows a calendar.
+
 ## One row
 
 ```
@@ -91,8 +94,9 @@ A constant added or a module imported: `bin/mendix-constants.sh body` through ap
 
 ## Stage 6 (test) and Stage 7 (close)
 
-- Stage 6: `testing-shape.md`, `journey-proof.md`, `wiring-sweep.md`, `monkey-test.md` (rules ported to a lib.js
-  script), `module-review.md` app-wide, with the test-agent and review-agent above. Gate: `bin/gate-check.sh <root> 6`.
+- Stage 6: `testing-shape.md`, `journey-proof.md`, `unhappy-path-testing.md`, the PROOF rows of `mendixcli-app-rules.md`
+  (race script, both parties, offline reload, calendar months, backend down), `wiring-sweep.md`, `monkey-test.md` (rules
+  ported to a lib.js script), `module-review.md` app-wide, with the test-agent and review-agent above. Gate: `bin/gate-check.sh <root> 6`.
   There is no DB assertion instrument on the built-in database: the data rung reads back in the UI as a second role.
 - Stage 7 (greenfield = close, migration = cutover decision): `bin/mendix-gate.sh build release --keep` produces the
   portable package outside the project (path printed); record it in PROJECT.md. `(export-package! "dir")` writes an
