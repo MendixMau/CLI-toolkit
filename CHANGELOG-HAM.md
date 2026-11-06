@@ -23,4 +23,4 @@ self-heal changes at the bottom: `YYYY-MM-DD HH:MM | file | what changed | why (
 2026-11-06 | skills/mendixcli-idioms.md | add-entity! name is a symbol (MML5009) | smoke test
 2026-11-06 | ham/DB-PERSISTENCE.md, ham/BACKLOG.md | folded in from personal-toolkit/ham | reference
 2026-11-06 | HAM-PORT.md, CHANGELOG-HAM.md | new | port record
-2026-11-06 00:58 | skills/mendixcli-idioms.md | 11 rows from the Roostercommissie night run (7 from H, 4 from A0/AM: reserved names, scheduled event arity, transform! keeps type, add-domain entities) | HAM-BUGS B-11..B-22; A0/AM rows kept out of the frozen kit-H for fairness
+2026-11-06 00:58 | skills/mendixcli-idioms.md | 11 rows from the Roostercommissie night run (7 from H, 4 from A0/AM: reserved names, scheduled event arity, transform! keeps type, add-domain entities) | HAM-BUGS B-13..B-36; A0/AM rows kept out of the frozen kit-H for fairness
