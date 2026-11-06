@@ -70,7 +70,7 @@ O="$(bash "$SUT" 9 2>/dev/null)"; RC=$?
 
 echo "== T5: the per-role count reads the slice's output for helpers, the runbook for lead =="
 PACK() { MXTK_ROUTING_TSV="$TK/bin/lib/skill-routing.tsv" bash -c '. "$1/bin/lib/skill-routing.sh"; routing_baseline_pack 5 "$1" "$2"' _ "$TK" "$1"; }
-for role in mdl gate test review; do
+for role in build gate test review; do
   OUT="$(PACK "$role")"
   W="$(printf '%s' "$OUT" | cut -f1)"; PATHS="$(printf '%s' "$OUT" | cut -f3)"
   case " $PATHS " in *" bin/runbook-slice.sh "*) : ;; *) bad "$role: slice not in its stage-5 pack ($PATHS)"; continue ;; esac
