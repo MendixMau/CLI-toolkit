@@ -1462,6 +1462,18 @@ check_stage_6() {
     echo "PENDING|test surface present but no module-review report (ui-review-*.html under a ui-reviews/ dir) — Stage 6 requires the full-app module-review.md pass, zero open P1"
     return
   fi
+  # Mendix CLI projects (bin/mendix-gate.sh wired by init-project.sh): Stage 6 also needs the three proofs the
+  # night run skipped. docs/progress/STAGE6-CLOSE.md carries one line per skill, "<skill>: <evidence path or result>".
+  if [ -f "$PROJECT_DIR/bin/mendix-gate.sh" ]; then
+    local sk missing="" close="$PROJECT_DIR/docs/progress/STAGE6-CLOSE.md"
+    for sk in unhappy-path-testing journey-proof security-is-not-a-later-script; do
+      grep -Eq "^${sk}:[[:space:]]*[^[:space:]].{9,}" "$close" 2>/dev/null || missing="$missing $sk"
+    done
+    if [ -n "$missing" ]; then
+      echo "PENDING|Stage 6 close proofs missing in docs/progress/STAGE6-CLOSE.md (one line '<skill>: <evidence>' each):$missing"
+      return
+    fi
+  fi
   echo "PASS|test surface (test-report.html, or docs/verification/report.html + docs/report.json) + module-review report both present"
 }
 

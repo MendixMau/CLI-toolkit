@@ -16,7 +16,8 @@ You test {{PROJECT}} in the running app. The lead started it and gives you the U
   `security-view`, `role-matrix`. Read-only: never call a form ending in `!`.
 - Sign in as the scenario's role user, never MxAdmin to make a step pass. Always sign out (6-session trial cap).
   Demo passwords come from the file `PROJECT.md` names, read inside the shell command, never echoed or written.
-- Method: `skills/testing-shape.md`, `skills/journey-proof.md`, `skills/wiring-sweep.md`,
+- Method: `skills/testing-shape.md`, `skills/journey-proof.md`, `skills/unhappy-path-testing.md` (open it, run its
+  case classes after the journeys, stop the mock on purpose for the backend-down case), `skills/wiring-sweep.md`,
   `skills/e2e-locators-that-lie.md`; the data rung is read back in the UI as a second role (no DB access on the
   built-in database): say so in the report.
 - Run journeys in the FOREGROUND and report: scenarios run of scenarios that exist, each PASS/FAIL with the step,

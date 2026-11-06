@@ -1,5 +1,5 @@
 # Testing a module — the shape, and how each part lies
-**Applies to:** any mxcli project with a runnable app.
+**Applies to:** any Mendix CLI 11.16 project with a runnable app.
 
 Two jobs. **(1)** Say what testing a module means, so it is the same thing every time. **(2)** Carry
 the **false-green register** — the confirmed ways a test reports green while the feature is broken,
@@ -13,7 +13,7 @@ and the guard for each. Job 2 is why this skill exists; if you shorten it, do no
 | DB/OQL assertion mechanics | `learned-db-assertions.md` (shared toolkit) |
 | The run → fix → re-run loop shape | `qa-loop-goal-pattern.md` (shared toolkit) |
 | Writing and running a unit test: what is worth one, live asserts, a safe run | `unit-test.md` (shared toolkit) |
-| Unit-test syntax and the runner | `.ai-context/skills/test-microflows.md` — ⚠ mxcli-bundled, **regenerated on upgrade**. Read for mechanics; never edit it, never link doctrine at it. |
+| Unit-test syntax and the runner | No Mendix CLI equivalent: there is no unit runner. Skip; the lane is what the merged branch changed (§3). |
 | Non-pipeline app, à-la-carte assurance | `existing-app-assurance.md` (shared toolkit) |
 | Why a green UI report can still be lying | **§4a below** — merged in, no longer a separate file |
 | The deep five-rung version of "prove it", with per-rung non-vacuity controls | `journey-proof.md` (shared toolkit) |
@@ -39,8 +39,8 @@ and the guard for each. Job 2 is why this skill exists; if you shorten it, do no
 |---|---|---|---|
 | **UI** | Playwright walks the screen | Can a person complete the flow? | **yes** |
 | **Data** | OQL / DB assertion | Did the write actually land? | **yes** |
-| **Unit** | `.test.mdl` via `mxcli test` | Is the logic right on its own? | optional |
-| **Trace** | OpenTelemetry spans | Which microflow fired, and did any activity error? | optional |
+| **Unit** | none on Mendix CLI (no unit runner) | Is the logic right on its own? | not available |
+| **Trace** | OpenTelemetry spans; no Mendix CLI equivalent, use `(app-log 'error)` | Which microflow fired, and did any activity error? | not available |
 
 That is the whole vocabulary. **No tiers, no numbers, no depth levels.** An earlier draft used a
 numbered four-tier ladder; it was dropped on 2026-08-05 because the numbers collided with a
@@ -60,7 +60,7 @@ that never landed; a row can land while the screen is unreachable. Neither subst
 > |---|---|
 > | Persistent entities, a write happens | OQL **count delta** or a fresh unique key |
 > | Read-only screen over REST / non-persistent DTOs | compare the screen against the **upstream response** (e.g. `pagination.totalItems` vs rendered rows) |
-> | Neither is reachable | **say so on the row, and name the query that proves it** — e.g. `SHOW ENTITIES IN <Module>` showing N/N non-persistent, with a date. An absent Data assertion must be *documented and evidenced*, never silently missing. |
+> | Neither is reachable | **say so on the row, and name the query that proves it** — e.g. `(entity-view 'M.E)` per entity showing N/N non-persistent, with a date. An absent Data assertion must be *documented and evidenced*, never silently missing. |
 >
 > Confirmed 2026-08-06 on a live build: one module was entirely the second shape — every entity it
 > owns is non-persistent, the screens are read-only over REST, and its spec already compared the
@@ -68,8 +68,9 @@ that never landed; a row can land while the screen is unreachable. Neither subst
 > have added a check that could only ever pass.
 
 **Why Trace exists at all.** A correctly configured import-mapping activity that silently does not
-run is invisible to `DESCRIBE`, to BSON inspection, to `check --references`, and to `mxbuild`. The UI
-is green, the page renders, the list is simply empty. Trace is the only instrument here that sees it.
+run is invisible to `(microflow-view 'M.MF)`, to `(diagnostics-of 'M 'error)` and to the gate build. The UI
+is green, the page renders, the list is simply empty. Trace is the only instrument that sees it; on Mendix CLI
+there is no OTel equivalent, so read `(app-log 'error)` over the action window and say on the row that Trace did not run.
 
 ---
 
@@ -82,15 +83,12 @@ written by `bin/init-project.sh`, appended to older projects by `bin/sync-projec
 > **The intake question.** Every module gets UI tests and database assertions as standard. There are
 > two optional additions, both with a real cost:
 >
-> - **Unit tests** — check a microflow's logic on its own. Worth it where a module has fiddly
->   calculation or mapping logic. **Cost:** the runner temporarily writes to your project file, so
->   Studio Pro must be closed and the file snapshotted first. It also has two confirmed parsing
->   defects (§4) that have to be worked around. **Project default: no.**
+> - **Unit tests** — check a microflow's logic on its own. No Mendix CLI equivalent: not offered.
+>   **Project default: no.**
 > - **Trace (OpenTelemetry)** — see inside the running app: which microflow fired, and whether a step
 >   errored even though the screen looked fine. Worth it where a module **calls out** to something —
 >   a REST call, an import mapping, external data — because that is where failures get swallowed.
->   **Cost:** someone must switch it on by hand in Studio Pro's settings (there is no command for it)
->   and start the trace collector by hand. Neither is scriptable today.
+>   No Mendix CLI equivalent: not offered; `(app-log 'error)` is the fallback.
 
 **Then two rules on top, and only two:**
 
@@ -107,12 +105,9 @@ written by `bin/init-project.sh`, appended to older projects by `bin/sync-projec
 
 **Declared in the build plan**, per module, alongside the base set (§3).
 
-> **Revisit trigger for the Trace default.** Trace is optional because of a *setup* constraint, not
-> because it is low value — the evidence runs the other way. In the 2026-08-05 per-module fan-out,
-> 3 real model bugs were found and **2 of the 3 were found by Trace alone**. The blocker is
-> that the Mendix-side OTel switch lives inside the `.mpr` binary with no command to set it, and the
-> collector's launch line exists only in a handoff doc. **When that setup becomes scriptable, make
-> Trace standard.** Do not re-open this on preference; re-open it when the constraint lifts.
+> **Why Trace mattered.** In the 2026-08-05 per-module fan-out, 3 real model bugs were found and **2 of
+> the 3 were found by Trace alone**. Mendix CLI has no OTel equivalent, so the swallowed-failure class
+> falls back to `(app-log 'error)` plus the UI and Data rungs. Re-open if an OTel path appears.
 
 ---
 
@@ -136,11 +131,11 @@ definition of done (`iterative-build-loop.md`). Without this anchor someone decl
 > hand (journey report, screenshot, diff) does not?* If you cannot name what it would show, do not run it.
 
 **The subject set.** A re-run covers the tests whose *subject* the exec'd script(s) changed — the
-script is the change list; `bin/exec.sh` tags its lane and `bin/affected-tests.sh <script>` lists the set:
+merged branch is the change list; its lane (UI-only or logic) follows from what it changed:
 
 | Changed in this exec | Its subject set — re-run these, only these |
 |---|---|
-| A microflow | the tests that call it, plus the tests of its callers (`SHOW CALLERS OF <Mod.Flow>`) |
+| A microflow | the tests that call it, plus the tests of its callers (`(usages 'M.Flow)`) |
 | A page, snippet or layout | the journeys of every page the change reaches: the page itself, and every page that embeds a changed snippet or uses a changed layout, in any module |
 | An entity, association, enum or access rule | the tests and journeys of the module that owns it (a grant on a flow or page it also changes is part of that subject) |
 
@@ -150,8 +145,8 @@ Anything outside that set was not at risk from this change and is not re-run.
 
 | Change class | What re-runs | What does not |
 |---|---|---|
-| **UI-only** — `ALTER PAGE`/`ALTER SNIPPET`, styling, captions, visibility, layout; **no** microflow, entity, association, enum, security or navigation change (`exec.sh` tag `ui-only`) | The journeys of every page the change reaches (embedders of a changed snippet/layout included), **once**, plus a **LOOK** (screenshot, actually opened — `module-review.md` stage 4) | No `.test.mdl`. No journeys of pages the change does not reach. No full `mxcli test`. |
-| **Logic** — anything else (`exec.sh` tag `logic`; a mixed script is logic) | The subject set above: the changed microflows' tests and their callers' tests, the changed pages' journeys | Tests whose subject this change did not touch. |
+| **UI-only** — page, snippet, styling, caption, visibility or layout changes; **no** microflow, entity, association, enum, security or navigation change | The journeys of every page the change reaches (embedders of a changed snippet/layout included), **once**, plus a **LOOK** (screenshot, actually opened — `module-review.md` stage 4) | No unit lane. No journeys of pages the change does not reach. No full suite. |
+| **Logic** — anything else (a mixed change is logic) | The subject set above: the changed microflows' tests and their callers' tests, the changed pages' journeys | Tests whose subject this change did not touch. |
 
 **Who re-runs:** the implementer, once per gate. **Reviewers verify artifacts** — the diff, the
 screenshots, the journey report — and **never re-run** what the implementer already ran and
@@ -179,7 +174,7 @@ built yet and claims nothing until it lands.
 
 | Moment | Budget | What runs |
 |---|---|---|
-| **Every exec** | ~1 minute (mxbuild 22–65 s per script, `iterative-build-loop.md` → Gate cost) | `exec.sh` includes: lock → module-brief advisory → `mxcli check` → snapshot → apply → mxbuild delta gate → auto-restore on a new error → lint ratchet. Static STOP-row scan (planned: #349); Studio Pro warning ratchet (planned: #351); human-locked baselines (planned: #348). |
+| **Every apply** | ~1 minute (gate build, `iterative-build-loop.md` → Gate cost) | `read` dry run, `apply`, `(save!)`, `(diagnostics-of 'M 'error)` + `bin/mendix-gate.sh check`. Static STOP-row scan (planned: #349) and human-locked baselines (planned: #348) stay planned. Lint ratchet, snapshot, auto-restore: no Mendix CLI equivalent, skip. |
 | **Module done** | minutes | The module's journeys, unit tests if on (row above). New page or action has a test (planned: #354); that module's server-side security tests (planned: #352). |
 | **Build complete / deploy** | as needed | Every test and journey, once (rows above). Page × role smoke on the production DB engine (planned: #353); full security report (planned: #352); language/RTL layout, multi-language apps only (planned: #354). |
 
@@ -211,19 +206,19 @@ so the next person argues with the incident rather than with the rule.
 
 | Part | How it goes green while broken | Guard — required, not advisory |
 |---|---|---|
-| **Design system** | **`mx check: 0 errors` proves the *model* is valid. CSS is not in the model.** It says nothing about what the browser renders, nothing about whether a class named in a `DynamicClasses` expression exists, and nothing about whether a rule's selector can match the HTML Mendix emits. `mxcli check --references` treats a class name as an opaque string; `mxcli lint`'s Starlark API has **no filesystem access at all**, so a rule that reads a stylesheet has nothing to read it with. On a 2026-08-26 field run, five real design-system defects were green in every one of these at the moment each was found — every one was found with a screenshot. | Run `bin/check-design-portability.sh` at the Stage-3 gate, and make the StyleGallery a **gate** (reachable, opened, looked at) rather than a step — `design-artifacts.md` Step 5b |
+| **Design system** | **`mendix check: 0 errors` proves the *model* is valid. CSS is not in the model.** It says nothing about what the browser renders, nothing about whether a class named in a `DynamicClasses` expression exists, and nothing about whether a rule's selector can match the HTML Mendix emits. `(diagnostics-of 'M 'error)` treats a class name as an opaque string, and no model-side check reads a stylesheet (lint rules: no Mendix CLI equivalent). On a 2026-08-26 field run, five real design-system defects were green in every one of these at the moment each was found — every one was found with a screenshot. | Run `bin/check-design-portability.sh` at the Stage-3 gate, and make the StyleGallery a **gate** (reachable, opened, looked at) rather than a step — `design-artifacts.md` Step 5b |
 | **Design system** | **A design-system defect is dormant until some widget carries the class** → see `design-artifacts.md` § Before you port a rule, check it can match Mendix's DOM | Exercise the whole system at once on one screen: the StyleGallery, instantiated with the same widgets the real pages use |
-| **Model** | An **uncalled microflow is legal**, so `mx check` reports 0 errors after a `DROP` + `CREATE` silently drops another script's call site. `mxcli lint`'s orphan rule (QUAL004) does not close it either: `orphaned_elements.star` lists `ACT_` in `ENTRY_POINT_PREFIXES`, so an `ACT_` microflow with no callers at all is assumed to be a UI entry point and passes. A correct heuristic, a false negative here — and a silent exemption is indistinguishable from a clean result. | `describe` before any whole-document restatement and diff against the dump — `learned-mdl-preflight.md` STOP row 21. Verify the *effect* in the database, not in the model. |
+| **Model** | An **uncalled microflow is legal**, so the check reports 0 errors after a whole-document rewrite silently drops another script's call site. An orphan rule would not close it either if it exempts `ACT_` entry-point names (lint rule ids: no Mendix CLI equivalent; use `(usages 'M.MF)` and `(unused-documents 'M)`). A silent exemption is indistinguishable from a clean result. | `(microflow-view 'M.MF)` before any whole-document restatement and diff against the dump; check `(usages 'M.MF)` still lists the callers afterwards. Verify the *effect* in the app, not in the model. |
 | **UI** | A nav click with no landing guard asserts against the **previous** page and screenshots it under the intended page's title — manufacturing *plausible* failures that send you debugging the wrong subsystem (2026-07-30: twelve "Route List" failures, one nav click that never happened) | Every navigation is followed by a **landing assertion** before any other assertion |
 | **UI** | A journey step that verifies a write by **reloading and re-querying** (rather than asserting on the same screen, no reload) is a legitimate check of persistence and a total blind spot for the button's own response. It cannot distinguish "committed and navigated" from "committed and the screen sat there" — both pass the same reload-then-find assertion (2026-09-01: a create-dashboard button committed and returned with no navigation, no message, and a gallery that does not re-scan on a sibling's commit; J2 passed throughout because it always reloaded before asserting) | Pair every commit-and-return assertion with a **same-page, no-reload** check that something changed — the URL, a confirmation message, or the object now appearing in a data source that did not require a reload to show it. See `ui-preflight-pages.md` Step 4 → "Response after a write". |
 | **UI** | `page.goto` recovery silently repairs state carry-over between specs | Recovery must **fail** the spec, not repair it |
 | **UI** | Two windows on one account strip the nav menu mid-run | One session per account. Mechanics in `e2e-harness-base.md`. |
-| **UI** | **A logout helper that reports success without ending the session** turns a licence cap into a phantom product failure. Closing the browser or clearing cookies does not end a Mendix session; nor, measured 2026-09-12 on Mendix 11.14, does `POST /xas/ {action:'logout'}` — it answers **HTTP 200 and the session survives**. A helper returning `status === 200` therefore reported a clean logout it had never once performed. Sessions accumulated across runs until the trial cap refused the next login, and the runtime says so (`Maximum number of sessions exceeded! (You are currently using a trial license)` in the runtime log) while the browser shows only a generic "Sign in failed" — so the suite blamed the credentials, then the feature. The same suite leaked a second session per run at every **persona switch**, because switching identity called the login helper again and orphaned the session already on the server. | Call `mx.logout()` — the client's own call — and **return the verified outcome, not a status code**: a login form back on screen. Log out before every persona switch, not only at the end of the run. Prove it with the one check that cannot be faked: `SELECT COUNT(*) FROM System.Session` before and after a login/logout cycle, and again after a whole suite run. Zero leaked sessions is the bar; a suite you cannot run twice without restarting the runtime is leaking. |
+| **UI** | **A logout helper that reports success without ending the session** turns a licence cap into a phantom product failure. Closing the browser or clearing cookies does not end a Mendix session; nor, measured 2026-09-12 on Mendix 11.14, does `POST /xas/ {action:'logout'}` — it answers **HTTP 200 and the session survives**. A helper returning `status === 200` therefore reported a clean logout it had never once performed. Sessions accumulated across runs until the trial cap refused the next login, and the runtime says so (`Maximum number of sessions exceeded! (You are currently using a trial license)` in `(app-log 'error)`) while the browser shows only a generic "Sign in failed" — so the suite blamed the credentials, then the feature. The same suite leaked a second session per run at every **persona switch**, because switching identity called the login helper again and orphaned the session already on the server. | Call `mx.logout()` — the client's own call — and **return the verified outcome, not a status code**: a login form back on screen. Log out before every persona switch, not only at the end of the run. Prove it with the one check that cannot be faked: no Mendix CLI equivalent for counting `System.Session` rows (no SQL channel), so run the whole suite twice in a row without restarting the app and check `(app-log 'error)` for the session-cap line. Zero leaked sessions is the bar; a suite you cannot run twice without restarting the runtime is leaking. |
 | **UI** | A login helper **silently falls back to an admin account** (a guard against lockout) — a role-scoped test then proves nothing, and neither the run nor the report looks any different (2026-08-05) | Any spec whose result depends on *who* is logged in must **assert the actual identity**, not merely that login succeeded |
 | **UI** | A helper **no-ops without erroring** when its expected page is absent, so the spec runs to completion against the wrong page (2026-08-05, a mobile scanning spec) | Helpers must **throw** when a precondition is missing, never return quietly. Dump live page state rather than trusting the assertion's own label. |
 | **UI** | A full `page.goto(baseUrl)` **silently logs the session out** once security is above `Off`. Suites that log in once and then "reset navigation" with a goto bounce to `/login.html` and every downstream assertion breaks for the wrong reason (2026-08-15, after raising `Off` → `Prototype`) | Fix at the helper, not the call site: the shared navigate-home helper detects the login form (`#usernameInput`) and **re-authenticates every time**. Never trust a cookie across `page.goto`. Unconfirmed: this bounce may have been the 403 one in the next row, misread (the record does not say whether the URL carried `messageCode=403`). |
-| **UI** | **False red: a correct access block reads as a sign-out.** A signed-in user opening a page their role may not open is redirected to `login.html?messageCode=403`, and the stock login page shows **no message**. The session is kept (same `XASSESSIONID`; a full `page.goto('<base>/')` then loads the user's home with no login). A crawler or wrong-role spec that treats "landed on login.html" as "session lost" reports a security failure over a correct block, and a human calls it "the app signs me out" (2026-10-14, Mendix 11.15, [#338](https://github.com/MendixMau/mxcli-project-toolkit/issues/338)) | Classify `messageCode=403` as **blocked, session kept**, separately from a real sign-out, then prove the session with that probe: `page.goto('<base>/')` and assert not-on-login plus menu present. A login form there is a real sign-out; the row above's re-authenticating helper still applies. Before calling any sign-out a product defect, check the runtime log for a restart at that time ([#337](https://github.com/MendixMau/mxcli-project-toolkit/issues/337)). |
-| **UI** | **False red: an instrument pinned to one widget name or a typed menu list fails after a redesign.** A probe waiting for one named home grid reported **6/7 "SESSION DID NOT SURVIVE"** after a redesign moved that grid; widened, 7/7 PASS. A nav-crawl against a hardcoded EXPECTED menu list went **7/34**, all 27 FAILs expectation rows (2026-10-14, [#339](https://github.com/MendixMau/mxcli-project-toolkit/issues/339)) | A session-alive check asserts **not on `login.html` and the menu bar present**, never one page's widget. Menu expectations are **derived from the model** at test start (`list navigation menu` plus the role grants), never typed. The tell: every FAIL has the same reason, and it names the instrument's own expectation. |
+| **UI** | **False red: a correct access block reads as a sign-out.** A signed-in user opening a page their role may not open is redirected to `login.html?messageCode=403`, and the stock login page shows **no message**. The session is kept (same `XASSESSIONID`; a full `page.goto('<base>/')` then loads the user's home with no login). A crawler or wrong-role spec that treats "landed on login.html" as "session lost" reports a security failure over a correct block, and a human calls it "the app signs me out" (2026-10-14, Mendix 11.15, [#338](https://github.com/MendixMau/mxcli-project-toolkit/issues/338)) | Classify `messageCode=403` as **blocked, session kept**, separately from a real sign-out, then prove the session with that probe: `page.goto('<base>/')` and assert not-on-login plus menu present. A login form there is a real sign-out; the row above's re-authenticating helper still applies. Before calling any sign-out a product defect, check `(app-log)` for a restart at that time ([#337](https://github.com/MendixMau/mxcli-project-toolkit/issues/337)). |
+| **UI** | **False red: an instrument pinned to one widget name or a typed menu list fails after a redesign.** A probe waiting for one named home grid reported **6/7 "SESSION DID NOT SURVIVE"** after a redesign moved that grid; widened, 7/7 PASS. A nav-crawl against a hardcoded EXPECTED menu list went **7/34**, all 27 FAILs expectation rows (2026-10-14, [#339](https://github.com/MendixMau/mxcli-project-toolkit/issues/339)) | A session-alive check asserts **not on `login.html` and the menu bar present**, never one page's widget. Menu expectations are **derived from the model** at test start (`(navigation-view)` plus `(role-matrix 'M)`), never typed. The tell: every FAIL has the same reason, and it names the instrument's own expectation. |
 | **UI** | `:has-text(...)` is a **Playwright-only** pseudo-class. Inside `page.evaluate` it reaches `document.querySelector`, which throws `SyntaxError`; generic `.catch()` swallows it, so a `has_widget`-style helper evaluates **permanently false** and a visible row reads as absent (2026-08-15) | In `evaluate` context use a plain `.textContent.includes(...)` scan. Reserve `:has-text` / `:visible` for real Playwright locator strings. |
 | **UI** | `display: contents` elements always report `offsetParent === null` — so an `offsetParent !== null` visibility filter returns **empty** for a Data Grid 2 the user is actively looking at (browser layout quirk, not a Mendix bug) | Check the ancestor tabpanel's own `getComputedStyle(...).display`, never the row's `offsetParent`. |
 | **UI** | **Text from CSS `::before`/`::after` is invisible to `innerText`/`textContent`** (a journey failed 3 of 17 steps, feature fine; #276, 2026-10) | Read `getComputedStyle(el, '::after').content` (`none` = no text). Prefer a real widget; where CSS owns it, assert the pseudo content. |
@@ -231,12 +226,12 @@ so the next person argues with the incident rather than with the rule.
 | **UI** | A hand-written `step()` that **returns** a defect string: the runner treats only a throw or `false` as failure, so the step reads PASS (5 false-PASS rows in one cook-off, #567, 2026-10) | Use `journey-runner.js`, or throw on any non-empty return; a planted defect step must read FAIL |
 | **Data** | Asserting a row *exists* when seed data already satisfied the assertion | Assert on the **new** row — count delta or a fresh unique key. Never bare existence. |
 | **Data** | "No items found" has **five** distinct causes and looks identical for all five | Measure with an instrument; never infer the cause from the empty state |
-| **Unit** | **The runner silently drops the first test** when the file opens with a `/** */` header comment. The count looks plausible and nothing warns. (BUG-LOCAL-29, 2026-08-05) | **Count the `/` separators in the file and compare against `mxcli test --list`** before trusting a run. Avoid file-level `/** */` headers. |
-| **Unit** | **`@expect` forms other than `=` equality are not captured** — `length(...)`, `!= empty`, `> 0` all parse to no visible assertion. In the only test file in existence this hit 8 of 14 tests. (BUG-LOCAL-30, 2026-08-05) | Write every `@expect` as plain `=` or `$Var/Attr =` equality. Run `--list` and confirm **every** test shows its `@expect`. |
+| **Unit** | **A unit runner can silently drop the first test** when the file opens with a header comment. The count looks plausible and nothing warns (2026-08-05, old engine). | No Mendix CLI equivalent (no unit runner). If a project has one: compare the listed count against the file's test count before trusting a run. |
+| **Unit** | **Expectation forms other than plain equality can be dropped silently** — `length(...)`, `!= empty`, `> 0` parsed to no visible assertion, 8 of 14 tests in the only file in existence (2026-08-05, old engine). | No Mendix CLI equivalent. If a project has a unit runner: write every expectation as plain equality and confirm each test lists its expectation. |
 | **Unit** | A microflow passes in isolation but no button calls it, or the caller passes different args | Assert the **caller path** exists, not just the microflow |
 | **Trace** | `[].every()` is `true` — assertions pass on **zero spans** | Assert the span set is **non-empty first**, then assert over it. Also check the action wasn't a no-op: navigating to the page you are already on fires nothing. |
 | **Trace** | A caught error leaves the microflow span `OK` while its activities are `ERROR`: the handler swallowed a real failure, and a page renders fine over a dead integration while both a UI check and a microflow-status check lie | Assert at **activity** granularity, not microflow granularity |
-| **all** | `mxcli run --local` starts with **scheduled events off**, so a job-driven feature never runs under test and its journey passes vacuously or fails for the wrong reason (2026-09-26, Mendix 11.13.0) | Prove it in a separate start with scheduled events on — §5, "`run --local` starts with scheduled events off" |
+| **all** | A local start can have **scheduled events off**, so a job-driven feature never runs under test and its journey passes vacuously or fails for the wrong reason (2026-09-26, Mendix 11.13.0) | Look for the "Scheduling ..." line in `(app-log)`; if absent the timer part is INVALID. §5, "Scheduled events may be off" |
 | **all** | `$?` after a pipeline measures the pipe, not the script — biased toward false *success* | Never read `$?` through a pipe. See `tool-output-is-not-ground-truth.md`. |
 
 **Verdict discipline — the canonical statement, referenced from `journey-proof.md` rather than
@@ -330,19 +325,19 @@ human looking at the screenshot, not by the suite.
   `system$user.failedlogins` stays at **0** because authentication was never reached. Every
   downstream step then reports as a feature failure. Measured 2026-08-31 on a Mendix 11.13 app: a
   narrated tour of 16 steps scored 0, with each step labelled `(as (not signed in))`, and the only honest
-  evidence was one line in the runtime log —
+  evidence was one line in `(app-log 'error)` —
   `ERROR - Connector: ... Maximum number of sessions exceeded! (You are currently using a trial
   license)`. Sixteen "defects" that were one leaked session pool.
   **Guard, two halves, both required:** every probe logs out in a `finally` block
   (`page.goto('<base>/logout')` before closing the context — closing the browser alone does *not*
-  release the server-side session); and **before any login failure is reported as a defect, grep the
-  runtime log for `Maximum number of sessions exceeded`**. When it is there the verdict is
+  release the server-side session); and **before any login failure is reported as a defect, check
+  `(app-log 'error)` for `Maximum number of sessions exceeded`**. When it is there the verdict is
   `INVALID`/`fault` — the instrument did not run — never `FAIL`. `failedlogins = 0` alongside a
   "Sign in failed." on screen is itself the tell: the credentials were never checked.
 - **Phone viewports:** a target can be attached and rendered but **below the fold**, where
   `isVisible()` is false and the click is skipped. `scrollIntoViewIfNeeded()` before the visibility
   check.
-- **Test isolation.** Tests share no data and run in any order. Setup only opens and logs in. Teardown undoes what the test changed. Keep the Unit Testing rollback on. Wait for a condition, never a fixed sleep. Locate by mx-name and nothing else (`e2e-harness-base.md` applies this to the harness).
+- **Test isolation.** Tests share no data and run in any order. Setup only opens and logs in. Teardown undoes what the test changed. Wait for a condition, never a fixed sleep. Locate by mx-name and nothing else (`e2e-harness-base.md` applies this to the harness).
 - **Do not scale up a speed multiplier** that divides hand-tuned waits. A pluggable combobox needing
   ~1200 ms to open its dropdown fails at 150 ms, and the resulting failures look completely real.
 
@@ -350,133 +345,66 @@ human looking at the screenshot, not by the suite.
 
 ## §5 — Precondition: the stack is up, and *you* bring it up
 
-**The crash-net scripts cannot provide one.** `restart-sp.sh` kills Studio Pro and the runtime and
-reopens SP, then stops — every exit path says *"click Run Locally in Studio Pro"*. Correct for crash
-recovery, useless as a test precondition: it blocks every run on a human. Bring the stack up yourself
-and only report a blocker if you cannot.
+Bring the stack up yourself and only report a blocker if you cannot. A crash-recovery script that ends
+with "click Run in Studio Pro" is no test precondition: it blocks every run on a human.
 
-| Command | Use |
+| Need | Mendix CLI form |
 |---|---|
-| `mxcli docker run` | setup, build and start in one |
-| `mxcli docker status` | verify it is actually up — **do not infer "up" from the absence of an error** |
-| `mxcli docker reload` | rebuild + hot reload after an exec |
-| `mxcli docker down` | tear down |
+| Start or rebuild the app, keep the data | `(start-app! 'keep-data)` through `apply`, after `(save!)` |
+| Verify it is actually up | `(application-status)`. **Do not infer "up" from the absence of an error.** |
+| Server-side error text (the browser shows only a generic dialog) | `(app-log 'error)` over the action window |
+| Gate build | `bin/mendix-gate.sh check` and `(diagnostics-of 'M 'error)` |
 
-**Docker-free alternative — `mxcli run --local`.** Keeps an `mxbuild --serve` process and a
-standalone Mendix runtime hot: cold first build ~10-15s, then an incremental rebuild ~1s that is
-hot-applied without a restart for page/microflow/text changes (entity, view and association changes
-still restart the runtime — the metamodel is reconciled only at startup). Needs Mendix 11.x, JDK 21,
-and a reachable PostgreSQL whose database **already exists**; no Docker daemon. Runtime stack traces
-and microflow `LOG` output land in `<projectDir>/.mxcli/runtime.log` — the browser only shows a
-generic dialog, so that file is where a server-side error is actually readable.
+No Mendix CLI equivalent for the mxcli run flags (`--watch`, `--hub` tunnel, `--test-endpoint`, `--attach`, a
+scratch-copy test run): skip them. If unsure of a form, load server skill `mendix-project` before inventing one.
 
-| Flag | Use |
-|---|---|
-| `--watch` | rebuild and hot-apply on every model change |
-| `--hub` | expose the running app at a public URL through `mxcli tunnel-hub` — a chisel client reverse-tunnels out over 443 and the runtime boots with `ApplicationRootUrl` set to the hub URL, so the app works under that origin. Implies `--local`. |
-| `--test-endpoint` | host mxcli's token-guarded test endpoint, so `mxcli test <files> -p <app.mpr> --attach` runs against this already-warm app — a couple of seconds instead of ~30 |
+**Do not trust a remembered port.** Measured 2026-08-06: the app binds the port the run reports, not the one
+an old log line mentions. A suite that hardcodes `APP_PORT ||= '8081'` hits a dead port and it looks exactly like
+"the app is broken". **Do not hardcode and do not remember: measure.** `bin/test-stack-up.sh` (if the project has
+it) resolves the port, proves the thing answering is *this project's* Mendix, and publishes the answer to
+`.claude/loop/stack.env` for every consumer to read; otherwise read the URL from the `(start-app!)` result
+with `(assq 'url (cdr r))`.
 
-**`mxcli test … --attach` is a model write even when nothing changes.** It adds and then removes
-its `MxTest` microflows, so the `.mpr` mtime moves while every unit comes back byte-identical —
-and the catalog then reads stale, so `verify-module.sh`'s graph sweep FAULTs with "catalog is
-stale" on a module you did not touch. Order a test-then-verify loop as: `mxcli test … --attach`
-→ `./mxcli -p <app.mpr> -c 'REFRESH CATALOG FULL'` (~6 s) → `verify-module.sh`. (Field case: the
-card-disbursement requirements-driven build, 2026-09, mxcli v0.24.0 — a seeding test run before
-the module verify made the graph sweep FAULT until the catalog was rebuilt.)
+**Scheduled events may be off in a local run.** On the old engine's local run the runtime log read
+"Synchronizing scheduled events: None", so job-driven behaviour was never exercised and a journey over it could
+only pass vacuously or fail for the wrong reason (2026-09-26, Mendix 11.13.0). No Mendix CLI equivalent known for
+switching scheduled events on: read `(app-log)` for the "Scheduling ..." line, and if it is absent say so on the
+row (INVALID for the timer part), never a pass. Keep journeys that count rows exactly on a start where no timer
+moves the data.
 
-**`--test-endpoint` writes into the working model for as long as the app runs.** It injects an
-`MxTest` module, `javasource/mxtest/`, `themesource/mxtest/` and a Settings-unit change that
-chains its registration after startup; a clean stop prints "test endpoint removed; project
-restored". In that window `git status` shows extra model paths and the lint ratchet rises
-(CUSTOM002, CONV013). So: run the build-time app **without** the flag and switch it on only for a
-test window; no exec, no commit and no model restore until the clean stop. Restoring the model
-under a running endpoint deletes `MxTest`, and the next `--attach` refuses with "needs a runtime
-restart". After the stop, `git status` on the model must be empty. (Field case: the same build,
-v0.24.0, 2026-09-26: 11 model paths with the endpoint up, back to 2 after the stop.)
+**A gate build while the app serves can break the running client.** A deploy-target build rewrites
+`deployment/web/` and drops the bundle the runtime serves: the runtime keeps answering 200, but every page load
+404s on `dist/index.js`, so a journey's login hangs waiting for `.mx-page` and reads as a login or licence
+failure. The tell is `404 - file not found for file: dist%2Findex.js` in `(app-log 'error)`. Run
+`(start-app! 'keep-data)` after every gate build; never probe across one.
 
-**`run --local` starts with scheduled events off.** The runtime log reads "Synchronizing scheduled
-events: None", so job-driven behaviour is never exercised and a journey over it can only pass
-vacuously or fail for the wrong reason. Prove scheduled work in a **separate** start with
-`--runtime-setting ScheduledEventExecution=ALL`: count rows over at least 2 ticks and grep the log
-for the "Scheduling …" line. Keep journeys that count rows exactly on the default start, where no
-timer moves the data. (Field case: the same build, Mendix 11.13.0, 2026-09-26.)
-
-**A gate build while `run --local` serves breaks the running client.** `bin/verify-model.sh` and
-exec.sh's gate run `mxbuild --target=deploy`, which rewrites `deployment/web/` and drops the
-`dist/` bundle `run --local` built. The runtime keeps answering 200, but every page load 404s on
-`dist/index.js`, so a journey's login hangs waiting for `.mx-page` — it reads as a login or
-licence failure. The tell is `404 - file not found for file: dist%2Findex.js` in
-`.mxcli/runtime.log`. Restart `run --local` after every gate build; never probe across one.
-(Field case: the card-disbursement requirements-driven build, Mendix 11.13.0, 2026-09-25.)
-
-**`--hub` is what makes a container-hosted run reachable.** A cloud/devcontainer session has no
-shared filesystem with a laptop and cannot serve `localhost` to one. Before `--hub` the only answer
-was a hand-rolled ngrok/cloudflared tunnel; it is now a flag.
-
-**`mxcli test --local` does NOT leave a warm `run --local` app alone.** It uses its own ports
-(8081/8091) and its own `<project>_test` database, but not its own deployment directory: mxbuild
-always writes `<app dir>/deployment`, so a building test run rewrites `deployment/run/bin` under the
-live app. mxcli warns ("This test run recompiles the project") but does not stop it, and the live
-app then answers 200 with empty bodies or `NoClassDefFoundError` — journeys that follow fail for
-reasons unrelated to the feature. **Restart `run --local` after any `test --local` run; never run a
-journey across one.** `--attach` avoids the second build but hot-applies into the live app and runs
-against its database, so restart before any journey that counts rows.
-(Field case: existing app, mxcli v0.25, Mendix 11.15, 2026-10-07.)
-
-**The remedy: `./bin/test-scratch.sh -- <test files> --local`.** It takes this project's exec lock
-while it copies (so it never copies a half-written model), copies the model tree to a scratch dir
-without `.git`, `deployment/` or `.mxcli/` (the live app's run --local record), takes a machine-wide
-lock on the test ports 8081/8091 (a live holder refuses, a dead one is taken over), runs `mxcli test`
-there with `-p` on the copy, and deletes the copy. The live model, its `deployment/` and the running
-app are never touched, so no restart is owed afterwards. It refuses `--attach`, which by design runs
-against the live app. (Field case: 2026-10-12, one unlocked `mxcli test` in the live repo broke the
-running app with `NoClassDefFoundError`, .mpr unchanged; #278.)
-
-> ### 🔴 Docker is NOT a safe default if the app calls host services by `localhost`
+> ### Docker or any container is NOT a safe default if the app calls host services by `localhost`
 >
-> **Confirmed the hard way, 2026-08-06, on the first real run of this skill.** Inside a container,
-> `localhost` is **the container**, not your machine. Measured from `docker-mendix-1`:
+> **Confirmed the hard way, 2026-08-06.** Inside a container, `localhost` is **the container**, not your
+> machine: `http://localhost:3001/...` (the mock API) was unreachable (000) while
+> `http://host.docker.internal:3001/...` returned 200. A microflow with the URL hardcoded to `localhost` never
+> makes the REST call, and the same applies to an OTel endpoint (`localhost:4318`).
 >
-> | From inside the container | Result |
-> |---|---|
-> | `http://localhost:3001/...` (the mock API) | **000 — unreachable** |
-> | `http://host.docker.internal:3001/...` | **200** |
+> **How it presents, and why it is dangerous:** an empty grid *and* an empty span set. Every trace assertion
+> would pass **vacuously** on zero spans, leaving only a row-count failure, which sends you debugging the page.
+> The correct verdict is ***the run is invalid***, not *the feature failed*.
 >
-> The microflow hardcodes `'http://localhost:3001/api/mes/core/v1/routes'`, so under Docker the REST
-> call never happens. The same applies to the OTel endpoint (`localhost:4318`).
->
-> **How it presents — and why it is dangerous:** an empty grid *and* an empty span set. Every trace
-> assertion would pass **vacuously** on zero spans, leaving only a row-count failure, which sends
-> you debugging the page. The correct verdict is ***the run is invalid***, not *the feature failed*.
->
-> **Before choosing Docker, check whether the app calls anything on the host** — a mock, a collector,
-> a database, any integration. If it does and the URLs are hardcoded to `localhost`, either run
-> against Studio Pro's local run instead, or parameterise those URLs to `host.docker.internal`
-> (**a model write** — ask first). Do not "fix" the resulting emptiness in the test.
+> **Before running in a container, check whether the app calls anything on the host** (a mock, a collector, a
+> database, any integration). If the URLs are hardcoded to `localhost`, run natively with `(start-app!)` or
+> parameterise those URLs to `host.docker.internal` (**a model write**, ask first). Do not "fix" the resulting
+> emptiness in the test.
 
-**Three more gotchas that will otherwise be diagnosed as feature bugs:**
+**Two more gotchas that will otherwise be diagnosed as feature bugs:**
 
-- **Docker has its own database.** Data assertions and demo data must target the *Docker* DB, not the
-  SP-local one. Assert against the wrong database and the result is meaningless in whichever
-  direction it lands.
-- **Do not trust a remembered port.** Measured 2026-08-06: Docker binds **8080** — the *same* port as
-  SP's Run Locally, not 8081. (8081 appears in an old log line as `ApplicationRootUrl`; it is not a
-  bound port.) A suite that hardcodes `APP_PORT ||= '8081'` then hits a dead port and it looks exactly
-  like "the app is broken". **Do not hardcode and do not remember: measure.** `bin/test-stack-up.sh`
-  resolves the port, proves the thing answering is *this project's* Mendix, and publishes the answer
-  to `.claude/loop/stack.env` for every consumer to read.
-- **The admin/OQL route works — no `psql` needed for the Data rung.** Measured 2026-08-06 on Mendix
-  11.13 **under Docker**: `mxcli oql --direct` on admin port `runtime+10` (8090) with the project's
-  own token returned a correct row count. `learned-db-assertions.md` now leads with this; if you meet
-  an older copy claiming the token route "always returns 401" on 11.10+ and mandating `psql.exe`,
-  that copy is stale — the randomisation is a property of one deployment's config, not of Mendix.
+- **A container has its own database.** Data assertions and demo data must target the database of the app
+  actually under test. Assert against the wrong database and the result is meaningless in whichever direction
+  it lands.
+- **No SQL or OQL channel on Mendix CLI.** No Mendix CLI equivalent for the admin/OQL route: the Data rung reads
+  the row back in the UI as a second role, or through an AcceptanceSeed module flow. Measure, do not infer.
 
-**Unit tests need more than this — they write to your model.** `mxcli test` generates a TestRunner
-microflow, **injects it into the project**, **sets security OFF**, builds, restarts the runtime, then
-restores. So: **ask before running it**, close Studio Pro, snapshot the `.mpr` first, and **verify
-the restore afterwards** — a failed restore leaves the app with security off, which is the failure
-nobody notices. Run `mxcli test --list` first: it parses without executing or writing, and catches
-both §4 Unit defects for free.
+**Unit tests.** No Mendix CLI equivalent: the unit lane does not exist on Mendix CLI. The lane for a re-run is
+what the merged branch changed (UI-only vs logic, §3); logic changes are proven by journeys plus the Data rung.
+The §4 Unit rows stay as the register of what a unit runner does when a project has one.
 
 ---
 
@@ -488,8 +416,8 @@ both §4 Unit defects for free.
 |---|---|
 | UI | Point the landing guard at a page you did not navigate to — it must fail |
 | Data | Run the assertion **before** the action — it must fail on the pre-state |
-| Unit | Change an `@expect` to a wrong value — it must fail. Costs a second model write; run `--list` first. |
-| Trace | Assert on a microflow that did not run — it must fail, *not* pass vacuously on an empty span set |
+| Unit | Change an expected value to a wrong one: it must fail. No Mendix CLI equivalent for the unit runner; applies only if a unit runner exists in the project. |
+| Trace | Assert on a microflow that did not run: it must fail, *not* pass vacuously on an empty span set. No Mendix CLI equivalent for OTel; applies only where a trace exists. |
 
 Run the control once when the suite is authored, and again whenever an assertion is rewritten.
 
@@ -504,9 +432,9 @@ the integration actually fired".
 Shape declared: UI + Data [+ Unit] [+ Trace]     actually run: <...>   (say so if they differ, and why)
 UI:     <ran | n/a>  — landing guard on every nav: <y/n>   identity asserted: <y/n>   positive control: <passed>
 Data:   <ran | n/a>  — delta-not-existence: <y/n>                                     positive control: <passed>
-Unit:   <ran | n/a>  — --list count matches file: <y/n>    every @expect visible: <y/n>
-Trace:  <ran | n/a>  — non-empty span check: <y/n>         activity granularity: <y/n>
-Stack:  docker | sp-local, APP_URL=<url>, docker status verified: <y/n>
+Unit:   <ran | n/a | none on Mendix CLI>  — count matches file: <y/n>    every expectation visible: <y/n>
+Trace:  <ran | n/a | none on Mendix CLI>  — non-empty span check: <y/n>    activity granularity: <y/n>
+Stack:  app up via (start-app! 'keep-data), APP_URL=<url>, (application-status) verified: <y/n>
 Refusals: <N of N> restricted pairs probed server-side (not a hidden menu item)
 HTTP:   undeclared 4xx/5xx: <0 of M> requests — each fails its step
 Final:  one clean-DB run <id>: <N of N> scenarios incl. timers, not stitched

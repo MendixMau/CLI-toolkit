@@ -1,12 +1,12 @@
 # StyleGallery — In-App Design System Module
-**Applies to:** any mxcli project.
+**Applies to:** any Mendix project built with Mendix CLI 11.16.
 
 **Purpose:** How to turn a project's `ds.css` design system into a live Mendix StyleGallery module
 that is the in-app twin of `design/design-system.html`. The gallery doubles as both a visual
 reference for developers and a reusable component kit (snippets callable from production pages).
 
 **Upstream:** `design-artifacts.md` (produces `ds.css` and `design-system.html` first)
-**Downstream:** `ui-preflight-pages.md` (Step 3 reads the gallery MDL as the canonical pattern
+**Downstream:** `ui-preflight-pages.md` (Step 3 reads the gallery pages, `(page-view 'StyleGallery.Gallery_Home)` and its snippets, as the canonical pattern
 to copy from when building real pages), `iterative-build-loop.md`
 
 ---
@@ -53,13 +53,14 @@ pass; a second pass was needed to move it to `main.scss`. `design-audit.js`'s ne
 check will not save you here — it diffs class *names*, so a property edit to an
 already-promoted class is invisible to it.
 
-**⛔ `mxcli theme create/apply` does NOT perform the port.** It writes the *palette tokens*
-(`--mxt-*` custom properties) into the theme — nothing else. No component class rule
+**⛔ A palette or theme-token step does NOT perform the port.** Whatever writes the *palette tokens*
+(`--mxt-*` custom properties) into the theme writes nothing else. No Mendix CLI equivalent of
+`mxcli theme create/apply`: the theme is SCSS on disk, written by you. No component class rule
 (`.tab`, `.status`, `.metric`, `.kpi`, …) ever travels with it. The trap is that its result
 is *visibly convincing*: the brand colors land, the app stops looking like bare Atlas, and
 the session concludes the design system is installed. Measured (MarkUseCase field run,
-2026-08-28): every page across four screens referenced `ds.css` component classes, `theme
-apply` had run, and **zero** of those classes existed in `main.scss` — the whole app rendered
+2026-08-28): every page across four screens referenced `ds.css` component classes, the
+palette step had run, and **zero** of those classes existed in `main.scss` — the whole app rendered
 unstyled for the entire build, confirmed as 5 pages FAIL on `design-audit.js`'s
 never-promoted check. A visible palette change is evidence of exactly one thing: the palette.
 The port is a separate, manual pass (§ "ds.css → SCSS Porting Rules" below), and it is done
@@ -75,7 +76,7 @@ diff <(grep -oE '^\.[a-zA-Z0-9_-]+' design/ds.css | sort -u) \
      <(grep -oE '^\.[a-zA-Z0-9_-]+' themesource/*/web/main.scss | sort -u) | grep '^<'
 ```
 
-Run it at three moments: right after `mxcli theme apply` (expect it to list every component
+Run it at three moments: right after the palette tokens land (expect it to list every component
 class — that is the port's to-do list, not a pass), at the end of the porting pass (expect
 zero undocumented lines), and in every page script's report-back (`ui-preflight-pages.md`,
 the class-promotion row) — because a page script may add classes to `ds.css` after the port
@@ -137,10 +138,10 @@ This porting pass, and the self-audit diff command above it, both compare `ds.cs
 `main.scss` — deliberately, since `ds.css` is the shared token/component contract. But a wireframe
 file (`design/wireframes/<Page>.html`) is also free to declare its own **page-specific** inline
 `<style>` rules that are never meant to go in `ds.css` at all, because they only apply to one
-screen's layout — e.g. a two-column detail-view grid. If the built page's own MDL then reuses that
+screen's layout — e.g. a two-column detail-view grid. If the built page then reuses that
 same class name (correctly, matching the wireframe's intended structure), but nobody ported the
 *rule* anywhere real, the page ships wired to a class that resolves to nothing. It builds clean,
-`mxcli check` and `mxbuild` pass, every journey and wiring-sweep passes (the widget tree is
+`bin/mendix-gate.sh check` and the build pass, every journey and wiring-sweep passes (the widget tree is
 correct) — and the page silently renders as an unstyled fallback (stacked full-width instead of a
 grid, in the case that surfaced this).
 
@@ -175,14 +176,13 @@ flagged inline in the source but not yet made — see the `// TODO` comment at `
 — not `theme/web/main.scss` (app-level, affects everything)
 — not `theme/web/custom-variables.scss` (Atlas brand variables only)
 
-Creating the module via MDL (`create module StyleGallery`) automatically creates the
-`themesource/stylegallery/` directory tree. Write the SCSS file there after the module MDL has
-been exec'd.
+Creating the module through Mendix CLI (server skill `mendix-project`) creates the
+`themesource/stylegallery/` directory tree. Write the SCSS file there after the module exists and
+has been saved with `(save!)`.
 
-**Layout:** Use the app's real layout as the page layout for the Gallery home page — on a
-project scaffolded by mxcli ≥ v0.20.0 that is the project-owned `<Module>.App_Default`
-(`mxcli new` no longer binds pages to Atlas's); on older scaffolds, `Atlas_Core.Atlas_Default`
-or whatever the app's pages actually use. The point is unchanged: the gallery renders inside
+**Layout:** Use the app's real layout as the page layout for the Gallery home page: the
+project-owned `<Module>.App_Default` where the project has one, otherwise `Atlas_Core.Atlas_Default`
+or whatever the app's pages actually use (read it from `(page-view 'M.P)` of an existing page). The point is unchanged: the gallery renders inside
 the real app shell, so components are tested in their actual rendering context, not an
 isolated iframe.
 
@@ -242,9 +242,9 @@ clean visual pass over a component that is broken everywhere it actually ships.
 
 ### Enumerate every `DynamicClasses` output
 
-A computed class name is outside every contract the toolkit has: the expression is valid MDL, the
+A computed class name is outside every contract the toolkit has: the expression is valid, the
 class it names may not exist, and the element silently falls back — a `width: 0` bar sitting beside
-a caption reading "63% of answers correct". `mxcli check`, `mxcli lint` and `mx check` are all green.
+a caption reading "63% of answers correct". `bin/mendix-gate.sh check` and the review queries are all green.
 
 **A `DynamicClasses` expression whose output set is not enumerated in the stylesheet is an
 unreviewed contract.** Generate the full range:
@@ -256,49 +256,48 @@ unreviewed contract.** Generate the full range:
 
 ---
 
-## MDL File Structure and Exec Order
+## Row Script Structure and Build Order
 
-Number files to express the required exec order:
+One row script per gallery component, `scripts/<row>.scm`, written with the server skill
+`mendix-pages` (do not invent forms). The order below is the build order: the home page references
+every snippet, so it is its own last row.
 
-| File | Contents | Notes |
+| Row script | Contents | Notes |
 |------|----------|-------|
-| `00-module.mdl` | `create module`, module roles, security stub | First — creates the module namespace |
-| `05-demo-data.mdl` | NPE entity for gallery widgets that need a context object | Before any component that needs an object |
-| `11-buttons.mdl` | Button snippet | |
-| `12-form-controls.mdl` | Form controls snippet | |
-| `13-badges-chips.mdl` | Badge / chip snippet | |
-| `14-kpi-tiles.mdl` | KPI / stat tile snippet | |
-| `15-data-grid.mdl` | Data grid snippet | |
-| `16-process-stepper.mdl` | Process stepper snippet | |
-| `17-dialog-toast.mdl` | Dialog / toast snippet | |
-| `19-ai-copilot.mdl` | AI copilot / chat snippet (if applicable) | Frame only — `skills/mendix-agent-ui.md` for the live surface |
-| `90-gallery-home.mdl` | Home page assembling all snippets via `snippetcall` | **Last** — snippet references must exist |
+| `scripts/gallery-00-module.scm` | the module, module roles, security stub | First: creates the module namespace |
+| `scripts/gallery-05-demo-data.scm` | NPE entity for gallery widgets that need a context object | Before any component that needs an object |
+| `scripts/gallery-11-buttons.scm` | Button snippet | |
+| `scripts/gallery-12-form-controls.scm` | Form controls snippet | |
+| `scripts/gallery-13-badges-chips.scm` | Badge / chip snippet | |
+| `scripts/gallery-14-kpi-tiles.scm` | KPI / stat tile snippet | |
+| `scripts/gallery-15-data-grid.scm` | Data grid snippet | |
+| `scripts/gallery-16-process-stepper.scm` | Process stepper snippet | |
+| `scripts/gallery-17-dialog-toast.scm` | Dialog / toast snippet | |
+| `scripts/gallery-19-ai-copilot.scm` | AI copilot / chat snippet (if applicable) | Frame only: `skills/mendix-agent-ui.md` for the live surface |
+| `scripts/gallery-90-home.scm` | Home page assembling all snippets as snippet calls | **Last**: snippet references must exist |
 
-**Hard constraint:** exec `90-gallery-home.mdl` last. Its `snippetcall` references depend on
-every snippet from 11–19 existing in the MPR. Exec out of order → forward reference failure,
-script aborts mid-way, MPR left in partial state.
+**Hard constraint:** build `gallery-90-home` last, after every snippet row 11 to 19 has passed its
+gate (`read` dry run clean, `apply`, merge, `(save!)`, `bin/mendix-gate.sh check`). Out of order, the
+snippet references do not resolve and the dry run fails. Each row is its own gate, so a failure
+leaves the model at the last good row. No snapshot or restore step on Mendix CLI.
 
 **The gallery home page owes the same shell every page owes (`design-spacing.md` §2–3) — this
 is mandatory, not styling taste.** Measured consequence (2026-08-23, sibling project): a gallery
 home scaffolded as bare sibling `snippetcall`s at page root shipped with no side gutters and no
 gap between its five sections — and because this page is generated fresh into every project by
 this skill, the bug reproduces identically everywhere until the scaffold below is used.
-`90-gallery-home.mdl` follows this shape:
+`gallery-90-home.scm` builds this shape (outline, not syntax; write it with `mendix-pages`):
 
 ```
-create page StyleGallery.Gallery_Home (Title: 'Style Gallery', Layout: Atlas_Core.Atlas_Default) {
-  container "galleryShell" (Class: 'spacing-inner-horizontal-large spacing-inner-vertical-large') {
-    container "pageHead" (Class: 'page-head spacing-outer-bottom-large') {
-      dynamictext "heading" (Content: 'Style Gallery', RenderMode: H1)
-      dynamictext "sub" (Content: 'Every sanctioned component, live')
-    }
-    container "secButtons" (Class: 'card card-pad spacing-outer-bottom-large') {
-      dynamictext "titleButtons" (Content: 'Buttons', RenderMode: H2)
-      snippetcall "scButtons" (Snippet: StyleGallery.SNIPPET_Buttons)
-    }
-    /* ...one card container per section, each carrying spacing-outer-bottom-large... */
-  }
-}
+page StyleGallery.Gallery_Home  (title 'Style Gallery', layout Atlas_Core.Atlas_Default)
+  container galleryShell  (class 'spacing-inner-horizontal-large spacing-inner-vertical-large')
+    container pageHead  (class 'page-head spacing-outer-bottom-large')
+      dynamic-text heading  ('Style Gallery', render mode H1)
+      dynamic-text sub      ('Every sanctioned component, live')
+    container secButtons  (class 'card card-pad spacing-outer-bottom-large')
+      dynamic-text titleButtons  ('Buttons', render mode H2)
+      snippet-call scButtons  (StyleGallery.SNIPPET_Buttons)
+    ... one card container per section, each carrying spacing-outer-bottom-large ...
 ```
 
 Three rules the scaffold encodes: (1) one top-level wrapper container with horizontal + vertical
@@ -308,8 +307,8 @@ inner padding (Atlas `spacing-inner-*-large`, or the project design system's she
 `Style: 'margin-top: NNpx'`, which is off-scale and forbidden by `design-spacing.md`;
 (3) exactly one `RenderMode: H1`, on the page head.
 
-**`mxcli check` anytime; `mxcli exec` only with Studio Pro closed.** The `.mpr` is a single
-file; concurrent writers corrupt it silently.
+**`(diagnostics-of 'M 'error)` anytime; `apply` only through the lead's one MCP client.** One server
+per project, one writer: helpers dry-run with `read` on their own branch and never `apply` onto main.
 
 ---
 
@@ -321,19 +320,19 @@ For each gallery component, choose the rendering strategy based on what you are 
 |----------|-------------|---------|
 | **Static container** (hardcoded HTML structure) | Purely decorative layout: typography specimens, color chips, spacing rulers, icon sets — anything where no Mendix widget is involved | A row of color swatches using `div` containers |
 | **Real widget + NPE entity** | Widget that needs an object context to render but has no meaningful domain data to show (e.g. a button in a DataView to test its enabled/disabled state styling) | A DataView over a non-persistent `GalleryItem` entity with one or two string attributes |
-| **Real widget + persistent entity + seeded records** | Any data-rendering widget (DataGrid2, ListView, form fields in a DataView) — these **must** have real rows to show; NPE objects are ephemeral and vanish on page reload, leaving the widget empty at runtime | DataGrid2 displaying a `GalleryProduct` entity with 5 seeded rows via a `seed-data.mdl` |
+| **Real widget + persistent entity + seeded records** | Any data-rendering widget (DataGrid2, ListView, form fields in a DataView) — these **must** have real rows to show; NPE objects are ephemeral and vanish on page reload, leaving the widget empty at runtime | DataGrid2 displaying a `GalleryProduct` entity with 5 seeded rows via a seed row script |
 
 **⛔ Do not use hardcoded containers as a substitute for real widgets.** A `div` with class `btn-primary` renders the CSS but does not verify that the button widget itself receives and applies that class through Atlas. Use the actual Mendix widget.
 
 **⛔ Do not use NPE entities for data-rendering widgets.** NPE objects are not persisted — a DataGrid2 or ListView backed by an NPE microflow datasource will appear empty on every page load after the initial context object is gone. Use a persistent entity with seeded demo records.
 
-**Seeding rule:** any gallery component that renders rows or a list must have a `seed-data.mdl` (idempotent: retrieve-before-create) that inserts enough demo records to make the component visually meaningful (minimum 3–5 rows). Seed scripts run in Phase 2 after the gallery module MDL is exec'd.
+**Seeding rule:** any gallery component that renders rows or a list must have a seed row script (`scripts/gallery-seed.scm` or an AcceptanceSeed flow; idempotent: retrieve-before-create) that inserts enough demo records to make the component visually meaningful (minimum 3–5 rows). Seed scripts run after the gallery rows have passed their gates; `(start-app! 'keep-data)` keeps the rows.
 
 ---
 
 ## Snippets as Production Components
 
-Gallery snippets are reusable in production pages via `snippetcall`. This means:
+Gallery snippets are reusable in production pages via a snippet call. This means:
 
 - Build the gallery snippet with exact class names and container nesting
 - When building a production page that needs the same component, call the snippet rather than
@@ -355,12 +354,12 @@ like `display:grid; grid-template-columns:repeat(3,1fr)` on the gallery's **oute
 three scaffolding elements become the grid columns — so the empty top-bar takes column 1, the
 actual cards get stranded in column 2, and the empty footer takes column 3. The single card floats
 off-center with large empty gutters, and it gets *worse* with more data, not better (all cards
-squeeze into the one middle track). This passed mxbuild and shipped — a real P1 from the WMS audit.
+squeeze into the one middle track). This passed the build and shipped — a real P1 from the WMS audit.
 
 **Two correct options:**
 1. Target the grid at the content child: `.my-gallery .widget-gallery-content { display:grid; ... }`.
 2. Drop the custom class entirely and use the widget's own native `DesktopColumns` / `TabletColumns`
-   / `PhoneColumns` properties (set in the MDL) — Mendix lays the cards out correctly by itself.
+   / `PhoneColumns` properties (set in the page write) — Mendix lays the cards out correctly by itself.
 
 The same "custom layout class on the wrong DOM level" trap applies to datagrid and any native
 widget with its own structural wrapper — inspect the live computed layout (`getBoundingClientRect`
@@ -385,11 +384,12 @@ rendered gallery home page** (via `module-review.md`'s LOOK stage) and confirm:
 gallery build ends with (a) a navigation entry in a profile, (b) a role grant, and (c) the skill
 stating **which demo user can see it**. A gallery with no menu entry and no URL is unreachable in
 the running app, and unreachable is indistinguishable from absent to everyone downstream. Check the
-grant landed on a real role a demo user holds. mxcli < v0.27 auto-created `<Module>.User`; v0.27+ creates
-no role at all (mendixlabs/mxcli#1474), so an ungranted document is reachable by nobody:
+grant landed on a real role a demo user holds. A new module has no role unless you create one, so an
+ungranted document is reachable by nobody:
 
 ```
-SHOW MODULE ROLES IN <GalleryModule>
+(role-matrix 'GalleryModule)
+(allow-page! 'GalleryModule.Gallery_Home 'GalleryModule.User)
 ```
 
 Measured failure, 2026-08-26: the module was granted to an admin role, there *was* a demo user in
@@ -412,11 +412,11 @@ themesource/<module>/web/
   main.scss                       ← ds.css ported to SCSS (resets stripped, .row renamed)
   design-properties.json          ← Mendix design properties stub
 
-mdlsource/gallery/
-  00-module.mdl
-  05-demo-data.mdl
-  11-19-*.mdl                     ← one snippet per component
-  90-gallery-home.mdl             ← assembles everything; exec last
+scripts/
+  gallery-00-module.scm
+  gallery-05-demo-data.scm
+  gallery-11..19-*.scm   ← one snippet per component
+  gallery-90-home.scm    ← assembles everything; build last
 ```
 
 A client-free reference set lives in `examples/stylegallery/`.
@@ -431,7 +431,7 @@ A client-free reference set lives in `examples/stylegallery/`.
 | Porting global resets (`*`, `body`, `h1–h4`) to SCSS | Leaks to entire app, overrides Atlas |
 | Using `.row` as a class name in SCSS | Collides with Atlas's layout utility → broken page layouts |
 | Putting SCSS under `theme/web/` instead of `themesource/<module>/web/` | Module not self-contained; breaks if extracted to another project |
-| Exec-ing `90-gallery-home.mdl` before its snippets | Forward reference failure, partial MPR state |
+| Building `gallery-90-home` before its snippets | Snippet references do not resolve; the dry run fails |
 | Gallery home assembling snippets flush at page root — no wrapper, no gutters, no section gaps | Reproduces into every project this skill scaffolds; the shell scaffold above is mandatory (2026-08-23, sibling project) |
 | Landing a CSS fix only in `design/ds.css` | ds.css is never compiled — the fix is a no-op in-app; theme source first, mirror to ds.css in the same commit |
 | Using brand hue vars directly as chart series colors | Bypasses CVD validator; ships colorblind-unsafe data |

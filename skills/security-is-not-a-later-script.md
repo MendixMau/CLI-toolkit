@@ -1,11 +1,11 @@
 # Security Is Not a Later Script
 
-**Applies to:** any Mendix module built through mxcli/MDL where security is scripted
+**Applies to:** any Mendix module built with Mendix CLI 11.16 where security is written
 separately from the domain model.
 **Purpose:** stop the "perfect page nobody can read" failure: entity access, role mapping, ready-checks.
 
 Written after a module build shipped a structurally perfect page that no user could read; a user
-found it in a Studio Pro error list, not the pipeline.
+found it in an error list, not the pipeline.
 
 **Companion:** `tool-output-is-not-ground-truth.md`.
 
@@ -17,7 +17,7 @@ Three security omissions, all found at the end:
 
 | # | Omission | Surfaced as |
 |---|---|---|
-| 1 | No entity access rules on any module entity | 12 × `CE2729 No read access to attribute 'X'` |
+| 1 | No entity access rules on any module entity | 12 × `CE2729 No read access to attribute 'X'` (`(diagnostics-of 'M 'error)`) |
 | 2 | Module role never mapped into a *user* role | silent — page invisible to non-admins |
 | 3 | The source system's own roles never modelled | not surfaced at all; still open at handoff |
 
@@ -43,22 +43,23 @@ review; a confident one closes the question.
 Omission 2 produced no error at all. `grant view on page X to Module.User` succeeds, and the
 security matrix looks populated. But if no *user role* contains `Module.User`, nobody holds it.
 
-It was masked because **mxcli auto-adds the new module role to `Administrator`**: testing as
+It was masked because **the new module role was auto-added to `Administrator`**: testing as
 admin worked, a demo user saw an empty menu.
 
-```bash
-# the check that catches it
-./mxcli -p app.mpr -c "DESCRIBE USER ROLE 'User'" | grep -o "YourModule\.[A-Za-z]*"
+```scheme
+;; the check that catches it (MCP read)
+(role-matrix 'YourModule)
+(user-roles-with 'YourModule.User)
 ```
 
-If every sibling module appears in that role and yours doesn't, that is the bug.
+If every sibling module's role sits in the demo user role and yours does not, that is the bug.
 
 ---
 
 ## THE RULE: entities and their access rules are one unit
 
-Write `grant ... on Entity` in the **same script** as `create entity`. Not a later "security
-script", not a "grants pass".
+Write the entity's access rules in the **same `apply`** as the entity. Not a later "security
+script", not a "grants pass". (Form names: load server skill `mendix` and its security domain skill.)
 
 Splitting them leaves a model that is complete and unusable, and nothing compares the two.
 
@@ -69,29 +70,30 @@ It was confirmed as *designed*, not *built*; no gate compared brief and model.
 
 Any ready-check item about the model must be verified against the model:
 
-```bash
-./mxcli -p app.mpr -c "SHOW SECURITY MATRIX IN <Module>"
+```scheme
+(role-matrix 'M)
+(access-view 'M)
 ```
 
-An empty `## Entity Access` section on a module that has pages means security is **not
+An empty entity access section on a module that has pages means security is **not
 done**, whatever the brief says.
 
 ---
 
 ## CE2729 also fires from navigation and page microflows
 
-Field run (mxcli v0.26.0): eight failed gates, grants written for the page's own role only.
+Field run (earlier engine): eight failed gates, grants written for the page's own role only.
 
 | Cause | Write it so |
 |---|---|
-| `home page Module.Page` on the **default** profile, for a role with no access to that page | Keep the default home page one **every role can view**; add `home page Module.Page for <UserRole>;` per role that needs its own |
-| A page data-source microflow granted `execute` only to the designing role | `grant execute on microflow M.DS_X to` **every module role that can reach the page**, in the microflow's script |
-| Re-running a partial `create or modify navigation` resets the menu | Give the **final** profile its own last script; never re-run an earlier one |
+| The **default** profile home page points at a page a role cannot view | Keep the default home page one **every role can view**; set a role home page per role that needs its own (`(set-home-page! 'Responsive 'M.Page 'UserRoleName)`, see `mendixcli-idioms.md`) |
+| A page data-source microflow allows execute only for the designing role | Allow execute on the microflow for **every module role that can reach the page**, in the microflow's own `apply` |
+| Re-running a partial navigation write resets the menu | Give the **final** profile its own last `apply`; never re-run an earlier one. Check with `(navigation-view)` |
 
 ## Pre-flight checklist — before calling any module complete
 
-1. `SHOW SECURITY MATRIX IN <Module>` — is `Entity Access` populated?
-2. `DESCRIBE USER ROLE '<role>'` — does a real user role contain the module role?
+1. `(role-matrix 'M)` and `(access-view 'M)`: is entity access populated?
+2. `(user-roles-with 'M.Role)`: does a real user role contain the module role?
 3. Do the entity grants cover **create** where a microflow or import mapping constructs
    objects (non-persistent DTOs: everything a mapping populates)?
 4. Do editable widgets have **write** on their bound attributes, not just read?
@@ -99,11 +101,12 @@ Field run (mxcli v0.26.0): eight failed gates, grants written for the page's own
 6. Does the built model match the module brief's security table — and if not deliberately,
    is the deviation written down?
 
-## On `create`/`delete` and lint rule CONV006
+## On `create`/`delete` rights
 
-CONV006 discourages granting create/delete in access rules. It targets **persistent**
-entities holding real data. Non-persistent DTOs populated by an import mapping require
+A review rule may discourage granting create/delete in access rules. It targets **persistent**
+entities holding real data. No Mendix CLI equivalent for the old rule id: read the finding text from
+`(review-view 'M)` if one appears. Non-persistent DTOs populated by an import mapping require
 `create` on every entity the mapping instantiates; restricting it breaks the mapping and
 protects nothing, as the upstream system revalidates every call.
 
-Note the deviation explicitly rather than tripping the rule silently.
+Note the deviation explicitly rather than tripping the review silently.

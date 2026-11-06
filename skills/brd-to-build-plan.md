@@ -1,6 +1,6 @@
 # BRD to Build Plan — Plan Definition Before Scripting
-**Applies to:** migration or requirements-driven build (works from documents/SME input — no legacy source needed).
-**Purpose:** Turn validated BRDs + Mendix architecture into a concrete, dependency-ordered build plan — the step between architecture and the first line of MDL.
+**Applies to:** Mendix CLI 11.16. Migration or requirements-driven build (works from documents/SME input — no legacy source needed).
+**Purpose:** Turn validated BRDs + Mendix architecture into a concrete, dependency-ordered build plan — the step between architecture and the first script.
 **Upstream:** `migration-pipeline.md` (phases 1–6: extraction → BRD → Mendix rearchitecture)
 **Downstream:** `iterative-build-loop.md` (per-module execution against the plan produced here)
 
@@ -9,7 +9,7 @@
 ## When to Use This Skill
 
 - You have `.mx-brd.json` files (Mendix-rearchitected BRDs) from `migration-pipeline.md` Phase 6
-- You are about to start MDL scripting and need the build order, not just the module list
+- You are about to start writing build scripts and need the build order, not just the module list
 - You keep discovering architecture questions *mid-build* that should have been settled up front
 
 If you're still deciding module boundaries or naming conventions, that's `migration-pipeline.md` Phase 6 — use `modularize-domain.md` for the boundary decision (criteria, over-split signals, one-module-plus-folders default, user sign-off). This skill assumes those are already decided and turns them into an executable plan.
@@ -44,15 +44,15 @@ A single **build plan document** per project (or per phase, for large projects),
 8. Navigation wire point for every page (Step 8), and the prototype route it is built against when a prototype exists
 9. **A CONFIRMED-decision reconciliation** — every decision marked `CONFIRMED` in `PROJECT.md` from Stages 0–3 mapped to a specific build-plan script, or an explicit `descoped` note with the reason. A confirmed decision with no build disposition is how scoped work silently vanishes (e.g. a CONFIRMED extra navigation profile, wireframe and all, that never got built). The Stage-6 `ba-agent` conformance cross-check re-verifies this against the actual build — but it belongs in the plan first.
 
-10. **A rendered `progress-report.html`** (`architecture/`) — self-contained progress report derived from the markdown: phases, rows, `done-` versus written scripts, built versus proven, stages P to 6, a Project pages folder tree linking every HTML page found on disk (scanned folders: `PAGE_DIRS` in `progress-report.py`), and, when a session log exists, time, tokens and tips. A row whose State disagrees with its scripts is flagged. The markdown stays the source of truth; never edit the page. Write it with `project-bin/build-plan-status.sh --html`; it refreshes after every `exec.sh` run and full `gate-check.sh` run. PROJECT.md `Progress report: off | ask | auto` (default `ask`): at a stage gate or module close, `ask` offers once to open it (`--open`), `auto` opens it, `off` writes nothing. Its Tips column shows only actionable patterns, collapsed, calm severity; costs inherent to the toolkit or mxcli (builds, required gates, waiting) are never shown. An older `build-plan.html` is left alone.
+10. **A rendered `progress-report.html`** (`architecture/`) — self-contained progress report derived from the markdown: phases, rows, `done-` versus written scripts, built versus proven, stages P to 6, a Project pages folder tree linking every HTML page found on disk (scanned folders: `PAGE_DIRS` in `progress-report.py`), and, when a session log exists, time, tokens and tips. A row whose State disagrees with its scripts is flagged. The markdown stays the source of truth; never edit the page. Write it with `project-bin/build-plan-status.sh --html`; it refreshes after every row run (`bin/row.sh`) and full `gate-check.sh` run. PROJECT.md `Progress report: off | ask | auto` (default `ask`): at a stage gate or module close, `ask` offers once to open it (`--open`), `auto` opens it, `off` writes nothing. Its Tips column shows only actionable patterns, collapsed, calm severity; costs inherent to the toolkit or Mendix CLI (builds, required gates, waiting) are never shown. An older `build-plan.html` is left alone.
 
-Per-module detail (domain summary, UI pointers, validation rules, the access-table slice for that module) is synthesized into a **module brief** — one per module, produced just-in-time — see `module-brief.md`. The build plan is the project-wide order and scope; the brief is the module-level input the `mdl-agent` reads. This becomes the checklist `iterative-build-loop.md` executes against.
+Per-module detail (domain summary, UI pointers, validation rules, the access-table slice for that module) is synthesized into a **module brief** — one per module, produced just-in-time — see `module-brief.md`. The build plan is the project-wide order and scope; the brief is the module-level input the `build-agent` reads. This becomes the checklist `iterative-build-loop.md` executes against.
 
-> **⛔ The build plan contains no MDL.** It names every script, its scope, and its order — it never
-> contains the scripts themselves. MDL for phase N is drafted only after phase N−1 has passed its
-> full gate (exec.sh mxbuild gate + SP reopen + happy-path verification). MDL written upfront is
-> written against a model state that may never exist: one exec failure, MCP fallback, or widget
-> redesign in an earlier phase invalidates every downstream script silently. **Plan fully, generate
+> **⛔ The build plan contains no scripts.** It names every script (`scripts/<row>.scm`), its scope, and
+> its order, it never contains the scripts themselves. The scripts for phase N are drafted only after
+> phase N−1 has passed its full gate (`bin/mendix-gate.sh check` at 0 errors, the app started, happy-path
+> verification). Scripts written upfront are written against a model state that may never exist: one
+> failed `apply`, or a widget redesign in an earlier phase invalidates every downstream script silently. **Plan fully, generate
 > incrementally.**
 
 ---
@@ -63,19 +63,13 @@ Per-module detail (domain summary, UI pointers, validation rules, the access-tab
 
 If `architecture/fit-gap.md` has any confirmed **Buy** verdicts, resolve them now — before Step 1, before any domain-model script, before the skeleton build begins:
 
-```bash
-mxcli auth login                              # once per machine, see download-marketplace-content.md
-mxcli marketplace search "<capability>"       # find the content id
-mxcli marketplace install <content-id> -p app.mpr
-```
+No Mendix CLI equivalent for the `marketplace search` / `install` commands as a single step: find and import the module the way the server skill describes (load server skill `mendix-project`), then `(save!)`. Do not guess a form. If the server skill has no import path, the module import is a step for the person at the keyboard, written as its own `RUN` row.
 
-Full search/download/install mechanics (auth, version pinning, the "module already present → not auto-updated" caveat) are in the project's own `.ai-context/skills/download-marketplace-content.md` — that's an mxcli built-in skill, not something this toolkit re-documents.
-
-**Verify each install by what it is.** A module package shows up in `SHOW MODULES`. A **widget-only package** (Charts, for example) installs as `widgets/<Name>.mpk` and **never** appears in `SHOW MODULES`, so a plan row verified that way never passes. Verify it by the file instead: `ls widgets/Charts.mpk` (or the widget's own `.mpk` name), and say which check applies in the row's acceptance line.
+**Verify each install by what it is.** A module package resolves with `(ref 'Module)` through `read`. A **widget-only package** (Charts, for example) installs as `widgets/<Name>.mpk` and **never** appears as a module, so a plan row verified that way never passes. Verify it by the file instead: `ls widgets/Charts.mpk` (or the widget's own `.mpk` name), and say which check applies in the row's acceptance line.
 
 **Why this has to happen before scripting, not during it:**
-- `mxcli check <script> --references` validates that referenced entities/microflows/associations actually exist — it can't validate a reference into a marketplace module that isn't imported yet.
-- Whoever (or whichever `mdl-agent`) drafts MDL against the marketplace module needs to read its real entity/microflow/association names first (`mxcli check`, `SHOW ENTITIES IN <MarketplaceModule>`, etc.) — guessing them produces scripts that look right and fail reference validation.
+- The dry run of a script through MCP `read` and `bin/mendix-gate.sh check` validate that referenced entities, microflows and associations exist, and they cannot validate a reference into a marketplace module that isn't imported yet.
+- Whoever (or whichever `build-agent`) drafts a script against the marketplace module needs to read its real entity, microflow and association names first (`(entity-view 'Module.Entity)`, `(documents 'Microflow 'Module)`) — guessing them produces scripts that look right and fail at the dry run.
 - A module imported mid-build, after other modules already reference stubs for what it should have provided, means re-wiring those stubs — the exact rework this whole skill exists to prevent (see "Why This Step Exists" above).
 
 If fit-gap.md has no confirmed "Buy" verdicts yet — only "maybe, decide if needed" — resolve that decision first (back in `architecture-blueprint.md` Step 4) rather than deferring it into the build.
@@ -132,7 +126,7 @@ Every project has open questions that block scripting until answered. The projec
 | # | Question | Why it blocks scripting |
 |---|----------|------------------------|
 | 1 | **Iteration granularity** — row size (default: one use case per `BUILD` row, Step 3) and script split inside a row (per layer or per page cluster)? | Row size sets the plan's per-row overhead; the script split sets the numbering scheme and rollback unit |
-| 2 | **Cross-module association ownership** — which module's domain model holds each cross-module association? | Determines which module's script creates it — `CREATE ASSOCIATION` via mxcli works (BUG-02 fixed in v0.13.0), but ownership must be clear before scripting |
+| 2 | **Cross-module association ownership** — which module's domain model holds each cross-module association? | Determines which module's script creates it — an association is created from one side by the owning module's script, so ownership must be clear before scripting |
 | 3 | **Stub vs. real scope for this phase** — which integrations are stubbed, which are live? | Determines whether `STUB_` microflows or real `IVK_` microflows get scripted first |
 | 4 | **Demo user / role mapping** — which target roles map to which source system roles? | Needed before any `GRANT` script; changing role mapping after grants means rewriting security scripts |
 | 5 | **Acceptance criteria per module** — what does "done" mean beyond CE-error-free? | This is the business-rule coverage checklist `iterative-build-loop.md`'s Gate 3 verifies against — without it agreed up front, "done" silently degenerates to "compiles" |
@@ -149,7 +143,7 @@ Document both the question and the resolution — future sessions (and future yo
 ### A row is a use case; a script is a rollback unit
 
 Two sizes, decided separately. **The row** is what the build loop walks, briefs, gates, logs and
-commits. **The script** is what `exec.sh` applies and rolls back. One row holds as many scripts as
+commits. **The script** is what one `apply` runs and what one rollback undoes. One row holds as many scripts as
 its use case needs.
 
 **Default row: one BRD use case** (a vertical slice: its entities, microflows, pages and grants,
@@ -175,16 +169,16 @@ rows (174 `BUILD`) — 2.5 per use case**; its build took **25 calls per origina
 build and UI alone, and ~40 h against ~11 h. Wrong:
 
 ```
-| 60 | BUILD | 060-crm-page-customer_overview.mdl  | Customer_Overview page   | 59 |
-| 61 | BUILD | 061-crm-page-customer_newedit.mdl   | Customer_NewEdit page    | 60 |
-| 62 | BUILD | 062-crm-mf-customer-save.mdl        | ACT_Customer_Save        | 61 |
+| 60 | BUILD | 060-crm-page-customer_overview.scm  | Customer_Overview page   | 59 |
+| 61 | BUILD | 061-crm-page-customer_newedit.scm   | Customer_NewEdit page    | 60 |
+| 62 | BUILD | 062-crm-mf-customer-save.scm        | ACT_Customer_Save        | 61 |
 ```
 
 Right — rows follow the use cases; use cases that share one page and its save logic are one row:
 
 ```
-| 21 | BUILD | UC-F002-01 Browse customers, activate or deactivate: 060-…-customer_overview.mdl, 063-…-mf-customer-status.mdl | Customer list + status actions, grants | 20 |
-| 22 | BUILD | UC-F002-02 + 03 Add / edit a customer: 061-…-customer_newedit.mdl, 062-…-mf-customer-save.mdl | Customer form + save, grants | 21 |
+| 21 | BUILD | UC-F002-01 Browse customers, activate or deactivate: 060-…-customer_overview.scm, 063-…-mf-customer-status.scm | Customer list + status actions, grants | 20 |
+| 22 | BUILD | UC-F002-02 + 03 Add / edit a customer: 061-…-customer_newedit.scm, 062-…-mf-customer-save.scm | Customer form + save, grants | 21 |
 ```
 
 Script order inside a row is the order listed. A script that fails rolls back alone; the row stays
@@ -196,9 +190,9 @@ Pick one script split for the whole project (or per-module, if complexity varies
 
 | Granularity | Script unit | Best for |
 |------------|------------|----------|
-| **Per layer** | `01-{module}-domain.mdl`, `02-{module}-microflows.mdl`, `03-{module}-pages.mdl` | Most modules — clean rollback, manageable file count |
+| **Per layer** | `01-{module}-domain.scm`, `02-{module}-microflows.scm`, `03-{module}-pages.scm` | Most modules — clean rollback, manageable file count |
 | **Per page cluster** | One script per page + its supporting microflows | Complex multi-section pages where partial recovery during a build session is likely |
-| **Per domain (whole module in one script)** | `01-{module}-full.mdl` | Small modules only (<5 entities, <3 pages) — avoid for anything bigger |
+| **Per domain (whole module in one script)** | `01-{module}-full.scm` | Small modules only (<5 entities, <3 pages) — avoid for anything bigger |
 
 **Default recommendation:** per-layer. Drop to per-page-cluster only for modules you already know are complex (many sections, many validation rules, heavy conditional visibility).
 
@@ -208,14 +202,14 @@ Per-layer says what a script is *called*. It does not say a layer is one script,
 that way produces scripts that are too big to diagnose. Observed on PROJECT-F: a per-layer plan
 put **13 microflows in one exec** — the toolkit working exactly as documented, and still wrong.
 
-Why big MDL execs fail badly, specifically:
+Why big `apply` runs fail badly, specifically:
 
-- `exec` writes to the `.mpr`. A failure at unit 9 leaves partial state, and nothing reports
-  which units landed.
+- An `apply` changes the open project in memory. A failure at unit 9 leaves earlier forms done unless
+  `(save!)` is the last form, and nothing reports which units landed.
 - CE errors cascade. Thirteen microflows produce a wall in which causes and consequences are
   indistinguishable, so you re-read the whole script to find one bad activity.
-- Retry cost is the whole script, and re-running is not free when it is `CREATE` not `ALTER`.
-- If `exec.sh` restores on failure, the units that were fine are discarded with the one that
+- Retry cost is the whole script, and re-running is not free when the forms create rather than change.
+- If the failed run is rolled back, the units that were fine are discarded with the one that
   was not.
 - RULE 1 is hollowed out: one approval covering thirteen units of risk is not something the
   user can inspect at the moment they are asked.
@@ -280,7 +274,7 @@ Phase 2 — UI Scaffold  (only if StyleGallery decision = Yes)
   brand.md + target-ui.md research
   ds.css + design-system.html
   themesource/<StyleGallery>/web/main.scss (SCSS port)
-  mdlsource/gallery/  (StyleGallery MDL module — 00 → 05 → 11-19 → 90)
+  scripts/gallery/  (StyleGallery module scripts, 00 → 05 → 11-19 → 90)
   Gets you a reusable component kit before any feature page is built.
   Every subsequent module cross-references this gallery via ui-preflight-pages.md Step 3.
 ```
@@ -293,31 +287,28 @@ See `design-artifacts.md` and `learned-stylegallery.md` for full process.
 
 ## Step 5: Produce the Numbered Script Sequence
 
-### Script 00 — the project scaffold row (mxcli ≥ v0.20.0)
+### Script 00 — the project scaffold row
 
 The sequence opens with one `BUILD` row that sets the project frame **before any module
-script runs**, because everything in it became scriptable in v0.19/v0.20 and every item was
-previously either an end-of-build Studio Pro chore or silently deferred until it bit:
+script runs**, because each item below was previously either an end-of-build manual chore or
+silently deferred until it bit:
 
-- **Layout** — `mxcli new` (≥ v0.20) already scaffolds a project-owned `<Module>.App_Default`;
-  on an app that predates it, `create layout` + `alter pages set layout = X [map (Old as New)]`
-  moves every page off Atlas in one statement. Deciding the shell here is what makes the
-  wireframes' top-bar/sidebar choice binding instead of a script-20 repair
-  (`ui-preflight-pages.md`).
-- **Theme** — `mxcli theme apply <name>` or `theme create --from <design-file>` once
-  `design-artifacts.md` has produced the `--mxt-*` token block.
-- **Project security** — `alter project security level production;`, `demo users on|off`,
-  `guest access on|off [on role <UserRole>]` (guest access is new v0.19 surface). Setting
-  PRODUCTION on day one means every module build runs against real access-rule pressure —
-  a grant the plan forgot fails a PROVE row now, not user acceptance later. On mxcli
-  < v0.20.0 this whole bullet is preflight STOP rule 2 (Settings-unit corruption): leave it
-  to Studio Pro there.
-- **Navigation profiles** — `create or replace navigation Phone|Tablet…` where the wireframes
-  demand device-specific pages (v0.20 can create profiles, not only replace them; creating an
-  *offline* profile names the pages it just invalidated — read that output).
+- **Layout.** Decide the shell here (project-owned layout, top-bar or sidebar). Deciding it here is
+  what makes the wireframes' choice binding instead of a script-20 repair (`ui-preflight-pages.md`).
+  The form that moves pages onto a layout: load server skill `mendix-pages`; do not guess it.
+- **Theme.** No Mendix CLI equivalent for `theme apply` / `theme create --from`: once
+  `design-artifacts.md` has produced the `--mxt-*` token block, load server skill `mendix-pages` for
+  how theme files are written, or write the token block into the theme files directly.
+- **Project security.** Set the security level to production on day one with the form in
+  `skills/mendixcli-idioms.md` (`transform!` on `ProjectSecurity`, then `(save!)` last). Demo users on
+  or off and guest access: load server skill `mendix` and follow its security section. Setting
+  production on day one means every module build runs against real access-rule pressure, so a grant
+  the plan forgot fails a PROVE row now, not user acceptance later.
+- **Navigation profiles.** Where the wireframes demand device-specific pages: read the current state
+  with `(navigation-view)`, and for creating a profile load server skill `mendix-pages`.
 
-One script, exec'd once, read back with `show project security` / `describe settings` —
-then the module sequence starts from row 01 against a frame that no longer moves.
+One script, applied once, read back with `(security-view)` and `(navigation-view)`, then the module
+sequence starts from row 01 against a frame that no longer moves.
 
 ### Row schema — five kinds, one number sequence
 
@@ -328,7 +319,7 @@ Every row is one of five kinds, sharing one numbering and one dependency graph. 
 |---|---|
 | # | step number, dependency-ordered, never reused |
 | Kind | `BRIEF` / `BUILD` / `PROVE` / `RUN` / `HARNESS` |
-| Step | the `.mdl` script, the command, or the harness to invoke |
+| Step | the `scripts/<row>.scm` script, the command, or the harness to invoke |
 | Produces / Proves | the model artifact, or what a pass demonstrates |
 | Depends on | prior row number(s) |
 | **Skills** | required reading before authoring this row, from `bin/lib/skill-routing.tsv`. **`none` is a valid value but must be written** — blank is not. The module brief's "Build skills to read first" is the union of this column across the module's rows. |
@@ -341,16 +332,13 @@ Every row is one of five kinds, sharing one numbering and one dependency graph. 
   microflow group (≤6), or one page section.
   Produces names every document the row writes, shared ones included (pages, navigation,
   after-startup, shared microflows): the parallel ready set excludes overlapping writers.
-- **`PROVE`** — headless and mechanical, mid-phase. `mxcli test`, a `curl`, a `DESCRIBE` read-back.
-  On mxcli ≥ v0.19.0, `.test.mdl` suites are a unit-gated PROVE instrument: `@setup` really
-  runs its microflow, `@verify` really evaluates its OQL (holds / fails-with-the-value /
-  cannot-evaluate = ERROR), and `@cleanup rollback` really rolls back — **before v0.19 all
-  three were parsed and ignored, so no `@verify` could ever fail**. Two consequences: prefer a
-  `.test.mdl` PROVE row over a journey when the assertion is data-shaped (far cheaper, and
-  `--watch` gives a ~2s edit-to-verdict loop); and a pre-v0.19 suite re-run on a new binary
-  that suddenly fails is surfacing real findings its vacuous `@verify`s never asserted — treat
-  those as bugs found, not regressions introduced.
-- **`RUN`** — deploy, reopen Studio Pro, walk the happy path as a demo user.
+- **`PROVE`** — headless and mechanical, mid-phase. A unit-test run, a `curl`, a view read-back (`(entity-view 'M.E)`, `(page-view 'M.P)`).
+  A unit-test suite is the cheapest PROVE instrument when the assertion is data-shaped, and it beats a
+  journey for that reason. How a suite is written and run on 11.16: load the server skill for tests; see
+  `testing-shape.md` §2. No Mendix CLI equivalent for the old `--watch` loop: re-run the suite after each
+  `apply`. A suite that suddenly fails after a tool change is surfacing findings its assertions never
+  made before: treat those as bugs found, not regressions introduced.
+- **`RUN`** — start the app (`(start-app! 'keep-data)`), walk the happy path as a demo user.
 - **`HARNESS`** — invoke a named harness or skill (`journey-runner.js`, `design-audit.js`, …).
 
 **There is no `LOOK` kind, on purpose.** A look at a page is a `HARNESS` row whose Step names the
@@ -404,29 +392,29 @@ depended on and run.
 rows and one coverage ledger at the end — zero verification rows. Nobody omitted them: the row
 schema in use was `# / script / produces / depends on / write mode / state`, every column of which
 describes a build. There was nowhere to write "prove the mapping returns 202" or "run the journey",
-so no one did, and a day's work went unverified on machines where the mxbuild gate was also
+so no one did, and a day's work went unverified on machines where the build gate was also
 silently skipping. Give verification a row and it can be numbered, depended on, counted, and
 rendered in `progress-report.html` like anything else.
 
 ### A module carrying a workflow gets a construct row
 
 **Read `workflow-structure-rules.md` §11 and §12 before writing the phase.** Any module whose
-build includes a `CREATE WORKFLOW` gets one extra `BRIEF`-adjacent line listing **every construct
+build includes a workflow gets one extra `BRIEF`-adjacent line listing **every construct
 the Stage-3 workflow diagram asks for**, each marked from §11:
 
 | Construct (from the diagram) | §11 status | Where it gets built |
 |---|---|---|
 | single user task + outcomes + role XPath targeting | proven | script NN |
 | parallel split, 7 paths | proven | script NN |
-| non-interrupting timer event sub-process | **hand-add in Studio Pro** | checklist row NN-h |
+| non-interrupting timer event sub-process | **hand-add (not writable by a form)** | checklist row NN-h |
 
-A construct marked *hand-add in Studio Pro* becomes its **own numbered row** — `Kind: RUN`, Step
-"open in Studio Pro, add <construct> on <activity>, save", with the same `Depends on` and `State`
+A construct marked *hand-add* becomes its **own numbered row** — `Kind: RUN`, Step
+"add <construct> on <activity> by hand, save", with the same `Depends on` and `State`
 cells as any other row. It is never a footnote, never a sentence in the brief, and never left out
-because MDL cannot express it.
+because no form expressed it. No Mendix CLI equivalent to list which constructs a form can write: ask `(apropos "workflow")` and load server skill `mendix-workflows` before marking one hand-add.
 
-The failure this prevents, in full: MDL cannot write the construct → the build script omits it →
-`mxcli check` passes, `mx check` passes, the module reports **done** → and the escalation the
+The failure this prevents, in full: No form writes the construct → the build script omits it →
+`mendix check` passes, the module reports **done** → and the escalation the
 requirements asked for does not exist in the product. Every gate in the chain is green, because
 every gate checks what was written, and nothing checks what was *supposed* to be written. The
 construct row is the only place that comparison happens.
@@ -451,8 +439,7 @@ entry mode — *the plan is what the agent is being steered by.* The row also ca
 so `build-plan-status.sh` shows it unwritten and the phase cannot report complete around it.
 
 **And it is a step, not a gate.** The distinction matters: a gate is something you fail, and the
-project stops; a step is something you do, and the project continues. `project-bin/exec.sh` warns
-when a script writes to a module with no brief but never refuses (see its guard 5 comment), because
+project stops; a step is something you do, and the project continues. No Mendix CLI equivalent for the old `exec.sh` advisory that warned when a script wrote to a module with no brief; nothing refuses a write here either, because
 the toolkit is usable à la carte and a project that never opted into the pipeline should not have
 its writes blocked by a pipeline artifact. Ordering belongs to the document that orders things.
 
@@ -479,7 +466,7 @@ sentence because writing it felt like overhead: if the phase builds pages with n
 and no access rows, the phase is underspecified and the brief is telling you so.
 
 **Single-module projects: merge it.** The brief's sections become sections of the build plan under
-a `## Module brief — <Module>` heading (the form `exec.sh`'s advisory also recognises). A project-wide
+a `## Module brief — <Module>` heading. A project-wide
 ordering over one module is that module's ordering; two documents at ~70% overlap is how one of
 them ends up unwritten — which is exactly what happened to the workshop project above.
 
@@ -488,43 +475,43 @@ them ends up unwritten — which is exactly what happened to the workshop projec
 Combine Steps 1–4 into a concrete, ordered list. If Phase 2 UI Scaffold is confirmed, it appears
 as a block between Phase 1 and the first feature module:
 
-**Folder layout — one subfolder per build-plan phase: `mdlsource/<phase>/`** (e.g. `mdlsource/1-domain/`, `mdlsource/1.5-stylegallery/`, `mdlsource/3b-core-microflows/`). Within a folder, numeric prefix = exec order; a `done-` filename prefix = passed its gate (see `iterative-build-loop.md` Gate step 5). The plain-named scripts in each phase folder are always "what's left in this phase."
+**Folder layout — one subfolder per build-plan phase: `scripts/<phase>/`** (e.g. `scripts/1-domain/`, `scripts/1.5-stylegallery/`, `scripts/3b-core-microflows/`). Within a folder, numeric prefix = apply order; a `done-` filename prefix = passed its gate (see `iterative-build-loop.md` Gate step 5). The plain-named scripts in each phase folder are always "what's left in this phase."
 
 ```
 ### Phase 1 — App Scaffold
-  01-app-scaffold.mdl            ← module structure, navigation shell, demo users
+  01-app-scaffold.scm            ← module structure, navigation shell, demo users
 
 ### Phase 2 — UI Scaffold  (if StyleGallery = Yes)
-  design/brand.md                ← brand research (not an MDL — written before any CSS)
+  design/brand.md                ← brand research (not a script, written before any CSS)
   design/target-ui.md            ← UX pattern inventory
   design/ds.css                  ← token + component CSS
   design/design-system.html      ← annotated showcase
   themesource/stylegallery/web/main.scss   ← SCSS port
-  mdlsource/gallery/00-module.mdl
-  mdlsource/gallery/05-demo-data.mdl
-  mdlsource/gallery/11-19-*.mdl  ← one snippet per component
-  mdlsource/gallery/90-home.mdl  ← exec last
+  scripts/gallery/00-module.scm
+  scripts/gallery/05-demo-data.scm
+  scripts/gallery/11-19-*.scm  ← one snippet per component
+  scripts/gallery/90-home.scm  ← apply last
 
 ### Phase 3 — Feature Modules  (granularity: per-layer | per-page-cluster | per-domain)
   Module: <CommonModuleA>          (dependency order: 1 — no dependencies)
-    0N-<module>-roles.mdl          ← module role + user role CREATION only (no grants yet)
-    0N-<module>-domain.mdl         ← entities/enums/assocs + entity access grants at the end
-    0N-<module>-demo-users.mdl     ← demo users (after user roles exist)
+    0N-<module>-roles.scm          ← module role + user role CREATION only (no grants yet)
+    0N-<module>-domain.scm         ← entities/enums/assocs + entity access grants at the end
+    0N-<module>-demo-users.scm     ← demo users (after user roles exist)
 
   Module: <FeatureModule>          (dependency order: 2+ — depends on Common)
-    0N-<module>-roles.mdl          ← module role creation for this module
-    0N-<module>-domain.mdl         ← entities + entity access grants at the end
-    0N-<module>-stub-pages.mdl     ← forward-reference stubs, always before...
-    0N-<module>-microflows.mdl     ← microflows + grant execute at the end
-    0N-<module>-pages.mdl          ← pages + grant view at the end
-    0N-<module>-seed-data.mdl      ← idempotent (retrieve-before-create)
+    0N-<module>-roles.scm          ← module role creation for this module
+    0N-<module>-domain.scm         ← entities + entity access grants at the end
+    0N-<module>-stub-pages.scm     ← forward-reference stubs, always before...
+    0N-<module>-microflows.scm     ← microflows + grant execute at the end
+    0N-<module>-pages.scm          ← pages + grant view at the end
+    0N-<module>-seed-data.scm      ← idempotent (retrieve-before-create)
 
   Module: <IntegrationModule>      (dependency order: last — stubbed first)
-    0N-<module>-stub-microflows.mdl
+    0N-<module>-stub-microflows.scm
 
-  ⛔ Anti-pattern: a single 0N-<module>-security.mdl at the end containing ALL grants.
+  ⛔ Anti-pattern: a single 0N-<module>-security.scm at the end containing ALL grants.
      This is how access rights get missed — elements built without grants are silently
-     inaccessible and mxbuild produces no CE error. Grants belong in the same script as
+     inaccessible and `mendix check` reports no error. Grants belong in the same script as
      the element they protect.
 ```
 
@@ -542,12 +529,12 @@ already made and did not write down.
 **The incident (2026-07-29, Order_List / F001).** The row read:
 
 ```
-4 · f001-04-page-orderlist.mdl | page skeleton | filter bar · grid · footer | CLI, SP closed
+4 · f001-04-page-orderlist.scm | page skeleton | filter bar · grid · footer | CLI, SP closed
 ```
 
 Six BRD requirements vanished behind it — the action bar, row-click navigation, footer
 pagination, a mandatory AI panel (BR-07), `ACT_Order_OpenDetail`, and two alternate flows.
-`mxbuild` was clean, the page existed, and nobody noticed for days. `coverage-ledger.md` names the
+`mendix check` was clean, the page existed, and nobody noticed for days. `coverage-ledger.md` names the
 root cause: *"No traceability back to source — no row said which BRD fields it discharged. Loss was
 undetectable because there was nothing to check against."*
 
@@ -563,7 +550,7 @@ the ledger skill.
 Directly under each row, a `claims:` block, one pointer per line:
 
 ```
-5 · 05-orders-pages.mdl | Order_List page + supporting microflows
+5 · 05-orders-pages.scm | Order_List page + supporting microflows
 claims:
   /pages/0/buildComposition/gridColumns/* (7)
   /pages/0/buildComposition/filterBar/* (3)
@@ -646,13 +633,13 @@ surprising new blocker in a shared toolkit gets switched off, and then the guida
 ## Step 6: Role-to-Access Coverage (authored per-module in the brief; rolled up here)
 
 The role-to-access table for each module is authored **in that module's brief** (`module-brief.md`,
-business layer, by `ba-agent`) — that is where the `mdl-agent` reads it. This build-plan step is the
+business layer, by `ba-agent`) — that is where the `build-agent` reads it. This build-plan step is the
 **cross-module completeness roll-up**: it verifies that, across all briefs, every user role's
 composed module roles have grants on every element that role needs to reach. Cross-module
 composition is only visible at the project level, which is why the roll-up lives here and the
 per-module detail lives in the brief.
 
-**Why this matters:** mxbuild and `mxcli check` do not catch missing grants — no CE error fires for
+**Why this matters:** `mendix check` does not catch missing grants — no error fires for
 an ungranted page or microflow. The only runtime signal is a blank screen or an unreachable menu
 item. Discovering this at happy-path time means rewriting security scripts. Deciding it here costs
 minutes.
@@ -667,22 +654,22 @@ minutes.
 | `ModuleB.Widget` | entity | `ModuleB.Admin` | create, delete, read `*`, write `*` |
 
 **Roll-up check (here in the build plan):** for each user role, trace its composed module roles
-(`show user roles`) and confirm every element that role must reach has a grant in some module's
+(`(role-matrix 'Module)`, `(security-view)`) and confirm every element that role must reach has a grant in some module's
 brief. A gap in the roll-up = a silently inaccessible element.
 
 **Source:** BRDs → business roles → which screens/actions each role can reach. If the BRD doesn't
 specify, `ba-agent` asks now — not at script time.
 
 **Script placement rule:** grants travel with the element they protect, not to a deferred
-end-of-module security script. The `0N-<module>-microflows.mdl` script ends with `grant execute` for
-every microflow it creates. The `0N-<module>-pages.mdl` script ends with `grant view` for every page
-it creates. The `0N-<module>-domain.mdl` script ends with entity access grants. A `roles.mdl` is used
+end-of-module security script. The `0N-<module>-microflows.scm` script ends with the execute grants for
+every microflow it creates. The `0N-<module>-pages.scm` script ends with the view grants (`(allow-page! 'M.Page 'M.Role)`) for every page
+it creates. The `0N-<module>-domain.scm` script ends with entity access grants. A `roles.scm` is used
 only for module role and user role *creation* (which must precede all grants) — never for the grants
 themselves.
 
 ## Step 7: Demo User and Role Mapping
 
-Before any `GRANT` script, decide and document:
+Before any grant script, decide and document:
 
 | Target role | Maps to source role(s) | Notes |
 |-------------|------------------------|-------|
@@ -691,11 +678,11 @@ Before any `GRANT` script, decide and document:
 
 **Rule:** happy-path testing in `iterative-build-loop.md` step 10 always uses the non-admin demo user — decide who that is now, not when you hit the first login screen.
 
-**⛔ Demo user password rules — read before writing any security MDL:**
+**⛔ Demo user password rules — read before writing any security script:**
 
 - **Never touch MxAdmin.** Every project ships with MxAdmin and password `1` as a standard. Do not wipe it, reset it, or re-create it. Any script that modifies MxAdmin is wrong.
-- **A demo user's password is mandatory in the grammar, so give it one throwaway value.** On mxcli v0.24.0 `CREATE DEMO USER '<name>' (<UserRole>)` with no password is a parse error (`mismatched input '(' expecting PASSWORD`, `mxcli syntax security demo-user`). Pick one value per project that meets the project's password policy (a demo user also needs security above Off, and a 12-character minimum is common — `walking-skeleton.md`). Record it in the build plan, reuse it for every demo user, and never use a real credential. Signing in as MxAdmin and switching demo user from inside the app still needs no password.
-- **Pattern:** `create demo user 'firstname.lastname' password '<project demo password>' (<UserRole>);` — a single-quoted name and a project **user** role, not a qualified module role. The older form `create demo user "firstname.lastname" with roles "Module"."Role";` (no password) no longer parses (a card-disbursement requirements-driven build, 2026-09-25).
+- **Give every demo user one throwaway password.** Pick one value per project that meets the project's password policy (a demo user also needs security above Off, and a 12-character minimum is common — `walking-skeleton.md`). Record it in the build plan, reuse it for every demo user, and never use a real credential. Signing in as MxAdmin and switching demo user from inside the app still needs no password.
+- **The form that creates a demo user:** load server skill `mendix` (security section). No Mendix CLI form is quoted here on purpose; do not guess it.
 
 ## Step 7: Navigation Wiring
 
@@ -710,7 +697,7 @@ Every page generated in the build plan must be wired to a navigation item before
 | StyleGallery home page | `Config` toolbar item (or a dedicated `Style` item if the gallery is a primary dev tool) |
 | Utility/support pages | `Config` toolbar item |
 
-**Rule:** `01-app-scaffold.mdl` must include the full navigation shell with all expected top-level items and at least a placeholder `Config` item. Later phase scripts add their pages under the correct item — they never leave a page unwired.
+**Rule:** `01-app-scaffold.scm` must include the full navigation shell with all expected top-level items and at least a placeholder `Config` item. Later phase scripts add their pages under the correct item — they never leave a page unwired.
 
 **Anti-pattern:** generating pages and deferring navigation wiring to "a later cleanup pass." That pass never happens consistently. Wire at creation time.
 
@@ -744,7 +731,7 @@ Once Steps 0–8 are done, the plan is ready for `iterative-build-loop.md` to ex
 - The granularity for this module's scripts is already chosen (Step 3)
 - Whether each integration is stub or real is already decided (Step 4)
 - Script numbers are pre-allocated per the sequence (Step 5), and every newly authored row names the BRD leaves it claims (Step 5b) — pre-existing rows without `claims` are accepted as-is and block nothing
-- The role-to-access table is produced for every element in the plan (Step 6) — mdl-agent reads this table when writing grants; never invents access rights from training data
+- The role-to-access table is produced for every element in the plan (Step 6) — build-agent reads this table when writing grants; never invents access rights from training data
 - The demo user for happy-path testing is already named (Step 7)
 - Every page in the plan has a designated navigation wire point (Step 8)
 
@@ -758,16 +745,16 @@ that row shows PENDING means reporting DONE on Stage 4.
 
 ## Anti-Patterns This Skill Prevents
 
-- **Bulk MDL generation from BRDs with no build plan.** Produces a mountain of scripts with no dependency order, no granularity decision, and no way to tell "was this stubbed on purpose or missed."
-- **Generating all MDL upfront, even WITH a build plan.** The plan is the checklist; the scripts are drafted per phase, after the previous phase's gate is paste-proven. A phase-3 script written before phase 1 has executed assumes entity names, associations, and widget choices that a single mid-build constraint (STOP-condition, MCP fallback, redesign) can invalidate — and every stale script then has to be re-audited, which costs more than writing it fresh.
-- **Writing MDL that references a marketplace module before it's imported.** `mxcli check --references` can't validate against something that isn't in the `.mpr` yet, and whoever drafts the script ends up guessing entity/microflow names instead of reading them.
-- **Discovering cross-module association ownership mid-script.** Decide which module's script creates each cross-module association upfront — it can now be done via `CREATE ASSOCIATION` (BUG-02 fixed in v0.13.0), but if ownership is unclear mid-script it still causes a surprise rewrite.
+- **Bulk script generation from BRDs with no build plan.** Produces a mountain of scripts with no dependency order, no granularity decision, and no way to tell "was this stubbed on purpose or missed."
+- **Generating all scripts upfront, even WITH a build plan.** The plan is the checklist; the scripts are drafted per phase, after the previous phase's gate is paste-proven. A phase-3 script written before phase 1 has executed assumes entity names, associations, and widget choices that a single mid-build constraint (a failed form, a redesign) can invalidate — and every stale script then has to be re-audited, which costs more than writing it fresh.
+- **Writing a script that references a marketplace module before it's imported.** The dry run can't validate against something that isn't in the project yet, and whoever drafts the script ends up guessing entity/microflow names instead of reading them.
+- **Discovering cross-module association ownership mid-script.** Decide which module's script creates each cross-module association upfront — if ownership is unclear mid-script it causes a surprise rewrite.
 - **Writing a row now and its `claims` later.** "Later" is a gate, a ledger pass, or a review — by then the BRD has to be re-read to reconstruct what the author already knew. Measured: a 12-BRD plan with zero claims (Step 5b). This applies to rows being written now; an older plan without claims is accepted, not a defect.
-- **Deciding role mapping after security scripts are already applied.** Forces a rewrite of every `GRANT` statement.
+- **Deciding role mapping after security scripts are already applied.** Forces a rewrite of every grant.
 - **A plan whose only verification rows are mid-phase PROVE checks.** Every row goes green, and
   no module is ever closed: `verify-module.sh`, the LOOK, the coherence pass and the Stage 5 gate
   run only when a row names them. Measured: 137 rows DONE and e2e at 62 pass, 0 fail, with the Stage 5 gate
   at 0 of 7 modules (Step 5, closing rows).
 - **Treating every CE error as equally investigatable.** Without a scope boundary, "is this stubbed on purpose" and "is this a design gap" look identical.
 - **Skipping the StyleGallery decision and building pages bare-Atlas.** First modules look fine; by module 3 the design is inconsistent and a retrofit is needed. The `✋` gate in Step 4b is cheap — the retrofit is not.
-- **Building feature pages before Phase 2 UI scaffold.** `ui-preflight-pages.md` Step 3 has nothing to cross-reference; mdl-agent invents class names or falls back to bare Atlas. Phase 2 must exist before the first real page is built.
+- **Building feature pages before Phase 2 UI scaffold.** `ui-preflight-pages.md` Step 3 has nothing to cross-reference; build-agent invents class names or falls back to bare Atlas. Phase 2 must exist before the first real page is built.
