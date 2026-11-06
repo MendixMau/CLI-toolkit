@@ -1,0 +1,40 @@
+# LEAN.md: the lean HAM kit (branch kit-lean, from kit-round-1)
+
+Goal: a short route and method text in Mendix CLI 11.16 forms. Input: pilot-runs/toolkit-audit.
+Tracked files 1423 to 284 (markdown 422 to 121). Skills 151 to 81 files. mxcli/MDL mentions in skills/*.md 1656 to 167.
+## Cut, by folder (before to after)
+- tests 715 to 26 (kept run-tests.sh, wave2 runner, fixtures for gate, routing, status, journeys, interview gate)
+- Removed whole: bug-logs 84, pipelines 100, contrib 44, evals 43, examples 23, fixtures 16, lint-rules 19,
+  process 23, docs 8, commands 3, AGENTS/CHANGELOG/CONTRIBUTING, toolkit-guide.html
+- skills 151 to 81 (migration, existing-app, brain, demo video, multi-app, GenAI agents, generated rules, examples);
+  58 rows left skill-routing.tsv, routing re-rendered. bin 80 to 69, project-bin 31 to 29, claude-hooks 9 to 8
+- Audit corrections: most of bin/, bin/lib, project-tests/e2e are CUT in files.tsv but gate-check, status, init and the
+  harness load them, so they stay. Also kept: source-triage, query-the-model, measured-claims, load-test,
+  tool-output-is-not-ground-truth, mendix-service-seam, platform-link.
+
+## Adapted to Mendix CLI (method kept; a "No Mendix CLI equivalent" line where none exists)
+- First: unhappy-path-testing, journey-proof, testing-shape, security-is-not-a-later-script, module-review,
+  iterative-build-loop (849 to 257 lines), learned-stylegallery.
+- Then 24: brd-to-build-plan, module-brief, module-folder-convention, workflow-structure-rules, ui-preflight-pages,
+  microflow-preflight, constants-and-secrets, popup-feedback, multilingual-app, rest-integration, platform-link,
+  agent-roles, tool-output-is-not-ground-truth, measured-claims, query-the-model, wiring-sweep, empty-widget-triage,
+  process-coherence-pass, improvement-register, microflow-loop-antipatterns, walking-skeleton, ui-loop,
+  e2e-harness-base, design-artifacts.
+
+## Routing: the night run never opened the proofs
+- skill-routing.tsv: security-is-not-a-later-script, journey-proof, unhappy-path-testing are baseline, lead at Stage 5.
+- mendixcli-build-loop.md, ROUTING-MENDIXCLI.md: TEST-PLAN at Stage 5 start, security on every entity row.
+- gate-check.sh 6 stays PENDING in a Mendix CLI project until docs/progress/STAGE6-CLOSE.md has one
+  `<skill>: <evidence>` line per proof. test, build and review agents name the skills.
+## Not done
+- Still mxcli text: conversion-runbook (35), checkpoint-build, brd-generation, change-intake-detail,
+  architecture-blueprint, report-schema, sidebar-collapse-icons, agent-permission-friction, README, agents/README,
+  HAM-PORT, CLAUDE.md prose. Dead existing-app branches stay in status.sh and gate-check; mentions of cut skills
+  remain in CLAUDE.md, README and artifact-manifest.tsv.
+- Lisp forms in adapted text come from ROUTING-MENDIXCLI.md and idioms, not run on a live 11.16 server.
+- Dropped tests that already failed on base or need cut scripts. Still failing as on base: test-routing-tier, portability.
+## Verify
+    for f in $(git ls-files '*.sh'); do bash -n $f; done
+    bin/render-routing.sh --check          # about 2 min
+    bash tests/run-tests.sh; bash tests/wave2/run-all.sh
+    mkdir /tmp/p && git -C /tmp/p init -q && bin/init-project.sh /tmp/p && bin/gate-check.sh /tmp/p 6
