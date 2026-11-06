@@ -82,6 +82,16 @@ if [ -d "$MDL_DIR" ]; then
   N_SCRIPTS="$(find "$MDL_DIR" -name '*.mdl' -not -path '*/gallery/*' | wc -l | tr -d ' ')"
   N_DONE="$(find "$MDL_DIR" -name 'done-*.mdl' | wc -l | tr -d ' ')"
 fi
+# Mendix CLI route (stages 5-7 of this fork): row scripts are scripts/<row>.scm, gates log to docs/progress/GATE-LOG.tsv,
+# and DONE lives in the build plan's State column; mdlsource/ does not exist there.
+CLI_ROUTE=0
+if [ "$N_SCRIPTS" = 0 ] && [ -d "$PROJECT_DIR/scripts" ]; then
+  N_SCRIPTS="$(find "$PROJECT_DIR/scripts" -name '*.scm' | wc -l | tr -d ' ')"
+  [ "$N_SCRIPTS" -gt 0 ] && CLI_ROUTE=1
+  if [ -f "$PROJECT_DIR/architecture/build-plan.md" ]; then
+    N_DONE="$(grep -E '^\| [0-9]+ \| (BUILD|BRIEF|RUN|PROVE|HARNESS) \|' "$PROJECT_DIR/architecture/build-plan.md" | grep -cE '\| DONE[^|]*\|[[:space:]]*$')"
+  fi
+fi
 BUILD_LOG="$PROJECT_DIR/docs/BUILD-LOG.md"
 LAST_FAIL=""; N_PASS=0
 if [ -f "$BUILD_LOG" ]; then
@@ -89,6 +99,9 @@ if [ -f "$BUILD_LOG" ]; then
   LATEST="$(grep -E '^\| *[0-9]{4}-' "$BUILD_LOG" | awk -F'|' '{gsub(/[` ]/,"",$3); gsub(/ /,"",$4); last[$3]=$4} END{for (s in last) print s, last[s]}')"
   N_PASS="$(printf '%s\n' "$LATEST" | grep -c ' pass$')"; N_PASS="${N_PASS:-0}"
   LAST_FAIL="$(printf '%s\n' "$LATEST" | grep -vE ' pass$' | awk '{print $1}' | head -3 | tr '\n' ' ')"
+fi
+if [ "$CLI_ROUTE" = 1 ] && [ -f "$PROJECT_DIR/docs/progress/GATE-LOG.tsv" ]; then
+  N_PASS="$(awk -F'\t' 'NR>1 && $3=="check" && $4=="PASS" {r[$2]=1} END{print length(r)}' "$PROJECT_DIR/docs/progress/GATE-LOG.tsv")"
 fi
 # Gate-passed scripts still on disk WITHOUT done- (#210). Joined against the files, not read off
 # the log alone: a script renamed to done- keeps its old name in the log, and counting those made
