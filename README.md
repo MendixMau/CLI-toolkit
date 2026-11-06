@@ -801,6 +801,7 @@ Then filter by Role(s). A helper dispatched with a role stub (ba, architect, mdl
 | Stage 5 start for every flow that changes shared state, uses REST, works offline or shows a calendar; its PROOF rows at Stage 6 close | `skills/mendixcli-app-rules.md` | 5,6 | lead, build, test, review |
 | Before writing any Lisp form for the Mendix CLI server | `skills/mendixcli-idioms.md` | 5,6 | lead, build |
 | Any question before asking the user or writing anything — query the model, then read the source, then ask the human, in that order | `skills/query-the-model.md` | P,0,1,2,3,4,5,6,7 | every role |
+| Deciding whether to extract at all, before any BRD gets generated | `skills/source-triage.md` | 0 | ba |
 <!-- ROUTING:END -->
 
 **Why this has to be explicit instead of implicit:** a project's own skill files are usually written before a given toolkit learning exists, or before a new one is added later — they never grow a cross-reference to it on their own. When you `git pull` this toolkit and it brings in a new baseline-worthy skill (most often a new `learned-*.md`), update every consuming project's routing to match — don't assume the next session will find it by chance.

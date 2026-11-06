@@ -61,7 +61,7 @@ resume doc is worse than none. Step 1 below is how to find out.
    \`CONFIRMED\` or \`ASSUMED\`.
    **If it reports anything later:** the stage's owning skill lists what that stage owes — find it
    in \`CLAUDE.local.md\`'s baseline routing, or in the runbook's stage matrix.
-3. Overwrite this file before the session ends (\`bin/close-task.sh\` prints the checklist), so
+3. Overwrite this file before the session ends (write what is done, what is next, what is blocked), so
    the next one does not have to repeat step 1.
 
 ## Waiting changes
