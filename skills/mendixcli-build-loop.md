@@ -37,6 +37,9 @@ a lead that only dispatches is the bottleneck. So:
 - Side work only goes to `build-agent` (Sonnet): a page whose Reads exist, a seed flow, a set of independent pages.
   Each helper gets a branch made by the lead (`(branch! 'h-<row>)` in an apply from main), its pack, and the
   gotchas lines that bear on it. Two helpers at most at once; never on the same module document.
+- A helper that changes an EXISTING flow is told to edit its current view, never to rewrite it from memory or an old
+  script; before the merge the lead compares old and new step counts of each replaced flow (mendixcli-gotchas,
+  "replace-microflow! drops every step").
 - `test-agent` (Sonnet) writes and runs journeys against the app the lead started; `review-agent` (Opus) does the
   LOOK at module close; `gate-agent` (Sonnet) only for a module-close gate batch while the lead builds on.
 - The lead never ends a turn to wait: while a helper runs, it builds the next critical-path row. Background helpers
