@@ -111,3 +111,67 @@ personal-toolkit/ham/skills/ham-gotchas.md and the procureflow-ham-runs findings
   project folder gone, output in the project's parent). Always `bin/mendix-gate.sh build`: output in a fresh `mktemp -d` outside the project, zip
   (~370 MB) deleted after a pass, project presence checked after every build. (rc.10 incident; V 11.16 build ok in
   a separate dir, 86 s blank app)
+
+## Found in arm H (rooster-ham-H, 2026-11-06)
+
+- **No JSON structure, import mapping or Send REST request form**: the server skill says so; a working route is a Java
+  action pair written on disk (`javasource/<module>/actions/X.java`, class `extends UserAction<T>`, constructor
+  `(IContext context, java.lang.String _param)`) declared with `create-java-action!`: one does the HTTP GET, one flattens
+  JSON into a non-persistent row entity. MxBuild compiles them (gate build PASS). (V 11.16)
+- **Login widgets are refused on web pages**: LoginIdTextBox, PasswordTextBox, ValidationMessage, LoginButton give
+  CE0572 (React client) and CE6086. The sign-in screen is `theme/web/login.html`; keep its element ids
+  (usernameInput, passwordInput, loginButton, loginMessage); the runtime's login_i18n.js re-labels it ("Aanmelden"). (V 11.16)
+- **`mx.data.get` is disabled in Strict Mode**: a Playwright data probe through the client API fails; prove entity
+  access on a page that lists the data, as the role. (V 11.16)
+- **`bin/row.sh dry` reads the SAVED model**: after a merge or apply that is not saved yet, a dry run of the next row
+  fails on documents only the unsaved state has (MML5009 "#f is not an element selector" for a missing folder). Save
+  first, or dry-run through `mcp__mendix__read`. (V 11.16)
+- **Shared-connection definitions**: `define` of a name twice in one script is MML1007; a helper's definitions stay
+  on the connection, so prefix them per row. (V 11.16)
+- **An enabled scheduled event does not run locally** (B-11): "Synchronizing scheduled events: None" in the start log.
+  Custom settings `ScheduledEventExecution` SPECIFIED + `MyScheduledEvents` make the runtime run them, BUT then every
+  MxBuild package build fails "Argument_AddingDuplicateWithKey, ScheduledEventExecution" (or MyScheduledEvents) (B-12).
+  Working route: no such custom settings; a Java action timer (`java.util.concurrent.ScheduledExecutorService`,
+  `Core.microflowCall(name).execute(Core.createSystemContext())`) started from the after-startup, one per microflow
+  (rooster-ham-H `Toegang.JA_Planner_Starten`); keep the scheduled-event documents disabled for the portal. (V 11.16)
+- **Unquoted `[%CurrentDateTime%]` inside an XPath passes `mendix check` but fails MxBuild** (CE0161 "Error(s) in XPath
+  constraint"): write `[TerugdraaibaarTot > '[%CurrentDateTime%]']`. Run `bin/mendix-gate.sh build` after any XPath with a
+  token. (V 11.16, rooster-ham-H rows 52, 62, 64)
+- **MxBuild regenerates the Java action skeleton** (keeps imports and the USER/EXTRA CODE blocks): an `(Object E)` or
+  `(List E)` parameter becomes a proxy field (`voortoets.proxies.Toetsing`), so user code uses `Param.getMendixObject()`;
+  a hand-written `IMendixObject` field breaks the compile. (V 11.16, row 38)
+- **A Java action that writes for a microflow must use the caller's transaction**: `Core.createSystemContext()` is a new
+  transaction and cannot see what the calling microflow committed (FK violation "foreign key no parent"); use
+  `getContext().createSudoClone()` for all-rights reads/writes in the same transaction. (V 11.16, row 48)
+- **`SetTaskOutcomeAction` refuses a task not assigned to the current user** ("de taak is niet aan jou toegewezen"):
+  set `System.WorkflowUserTask_Assignees` to a list holding `$currentUser` (change + commit) first. (V 11.16, row 50)
+- **A one-to-one association with owner Both to another module's entity makes that entity's access rules stale**
+  (CE0066 in the other module after the merge): `(for-each update-access-rules! (map (lambda (r) (owner-of r 'Entity))
+  (stale-access-rules (unit 'DomainModel 'M))))`. (V 11.16, row 47)
+- The "first build after new microflows reports a false CE0108" line above is reproduced on 11.16 (row 40: 20 CE0108,
+  clean on the rebuild with no change).
+
+## Found in arm H fix round 1 (2026-11-06)
+
+- **The MCP server leaks LMDB reader slots (B-37).** After ~100 read/apply calls (lead + 2 helpers) all 126 slots of
+  `app/.mendix-cache/cli/cache/*/lock.mdb` belong to the live server PID and `(save!)` fails "MDB_READERS_FULL". Count
+  them before a long session and before each save: read lock.mdb as 64-byte slots from offset 128, `<QI` = txnid, pid.
+  `unload-project!` and moving the cache dir aside do NOT free them (the server keeps its env object); only a server
+  restart does, and in a harness arm the server is not yours. **Route that worked:** the failed `(save!)` had already
+  written main (check with `mendix lisp run --check` + `mendix check`); for the rest, copy the model files to
+  `build/work-app/` (rsync without deployment, .mendix-cache, theme-cache, App.mpr.lock), run the row script there with
+  `mendix lisp run <file> --project build/work-app/App.mpr` + `(save!)` last, gate the copy, rsync `mprcontents/` and
+  `App.mpr` back (`--delete`), gate the project. Run the app with `bin/app-run.sh` (empty database). Keep every change in a
+  script file so a lost in-memory branch can be replayed. (V 11.16, B-37)
+- **`bin/mendix-gate.sh build` rewrites the project's `deployment/web`.** A runtime that is still running the previous
+  model then answers new page bundles with "Executing runtime operation failed for security reasons". Restart the app
+  right after a build gate before any browser test. (V 11.16)
+- **A Marketplace module refuses writes** ("updating it replaces this change"): wrap one deliberate change in
+  `(allow-marketplace-writes ...)` and record that a module update drops it. (V 11.16)
+- **`replace-microflow!` drops every step the notation leaves out, silently.** A build helper "gated" the after-startup flow
+  on a demo constant by writing a new body from an older script and lost the roster start-up, the rule-value seed and all
+  four planner timers; check, build and five journeys stayed green, only a backend-down test exposed it (no `Planner:` line
+  in the start log). Rule: a change to an existing flow starts from its CURRENT `microflow-view` and edits that; the lead
+  compares step counts of every replaced flow against the last commit before merging (a git worktree of that commit +
+  `mendix lisp run --check --value -e "(microflow-view 'M.F)"`), and reads the start log for the after-startup's own log
+  lines after every start. (V 11.16, rooster-ham-H fix round 1)
