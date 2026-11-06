@@ -1,5 +1,7 @@
 # Skill: Journey-Proof — end-to-end verification that can be shown to fail
 
+**Applies to:** Mendix CLI 11.16. Runner: the project's `tests/lib.js` `step()` (login, xas-checked logout, `shot`). The old `journey-runner.js` and OQL/OTel rungs are not available; the method and verdict rules below still hold.
+
 **When to use:** at the end of a module, when you need to answer *"is this built and correct?"*
 for a human who will not read your logs. Also whenever an instrument reports green and you cannot
 say what it would have taken for it to report red.
@@ -9,7 +11,7 @@ non-vacuous by a deliberately-broken control, and rendered as a narrated walk th
 screenshots, data deltas and requirement pointers.
 
 **What it is not:** unit tests. Nothing here mocks anything. Every claim is measured against a
-running app and a live database.
+running app and its real data.
 
 **Scope:** this is the deep implementation of **step 3 (PROVE)** of the module-completion loop, not a
 replacement for that loop. It says nothing about build, gate, monkey testing, what counts as
@@ -43,10 +45,9 @@ Every instrument in the Mendix stack has been observed reporting success while m
 
 | Instrument | Observed failure |
 |---|---|
-| `mxcli check --references`, native `mx check`, mxbuild | All three cleared a miswire that made 13,078 calls in 22s, and a pair of integration flows that had **likely never persisted real parsed data since inception** |
+| Model checks (`(diagnostics-of 'M 'error)`, `bin/mendix-gate.sh check`, build) | All three cleared a miswire that made 13,078 calls in 22s, and a pair of integration flows that had **likely never persisted real parsed data since inception** |
 | Playwright UI spec | Asserted `li.ok` and only *printed* `li.user`; every spec silently ran as `MxAdmin`, bypassing the role grants the specs existed to test |
-| OTel trace assertion | `[].every()` is `true` — the assertion passed on **zero spans** |
-| Microflow span | Stays `OK` while its activity spans are `ERROR`; a caught error reads as success |
+| Trace assertion (older harness) | `[].every()` is `true` — the assertion passed on **zero spans**. Same shape applies to any empty-list check |
 | A screenshot | Looked perfect on a step that committed the wrong row (below) |
 
 The common shape: **the instrument could not have failed, and nobody had checked.** Journey-proof's
@@ -76,33 +77,30 @@ The failure this prevents (field run 2026-10-12, 14 journeys, #286):
   PASS 305   FAIL 28   INVALID 6        2 of 14 journeys green — first pass discarded
 ```
 
-Every data rung had gone `INVALID — OQL returned nothing` because the runner's default admin
+Every data rung had gone `INVALID, data read returned nothing` because the runner's default admin
 credential was not the app's (HTTP 403), and the suite walked all 14 journeys anyway. Two unset
 mock env vars made 3 journeys INVALID one at a time. One journey moved a record on, so the next
 journey's seed refused, and that made 6 of 14 INVALID. Each of these looks like a test fault, and
 each one was knowable before the first click.
 
-`journey-runner.js` now runs a **preflight** before it opens the browser. Read its `SETUP` lines first:
+Before the first click, check the setup yourself and stop on any fault:
 
-| Line | Meaning | Do |
-|---|---|---|
-| `SETUP  credentials: TEST_PASS is unset … placeholder password` | aborted, exit 2, **no login attempted** | the run would submit the **template placeholder** (nobody set `TEST_PASS` and `project.config.js`'s `DEFAULT_PASS` is still the template value), then the admin fallback. That locked two demo accounts for ~5 min each (#278). Put the real demo password in `DEFAULT_PASS`, or export `TEST_PASS`. A password the project set in `project.config.js` is accepted. `ALLOW_CONFIG_CREDENTIALS=1` only when the placeholder really is the demo password |
-| `SETUP  admin: … refused the credential (HTTP 403); credential from <source>` | suite **aborted**, exit 2, nothing walked | fix the credential at the named source. Resolution order: `M2EE_ADMIN_PASS` env → this app's `.mxcli/run-local.json` (`mxcli run --local`) → `.docker/.env` → a labelled guess. The value is never printed |
-| `SETUP  admin: admin API unreachable at host:port` | aborted, exit 2 | app down, or set `M2EE_ADMIN_PORT`. `ALLOW_NO_DATA_RUNG=1` runs anyway with every data rung INVALID |
-| `SETUP  env: missing MOCK_X (needed by J1, J3)` | **one** line, those journeys not walked | export the vars a journey names in `requiresEnv` |
-| `SETUP  sessions: N live` / `… cap C … refuses` | live `System.Session` count | leaked sessions fill a trial licence's cap and the next login reads as a wrong password (#287). Set `JOURNEY_SESSION_CAP` to refuse at the cap. Restart the runtime to clear the leak. Do not loop retries |
+- **Credentials:** the run signs in with the real demo password (project secrets route), never the template placeholder; a placeholder locked two demo accounts for ~5 min each (#278). A refused login aborts the suite, it does not fall back to admin.
+- **App up:** probe `baseUrl` (HTTP below 500 = up). If down, restart with `(start-app! 'keep-data)` and read `(app-log 'error)` for why.
+- **Env:** every variable a journey names in `requiresEnv` is set, reported as one line, those journeys not walked.
+- **Sessions:** leaked sessions fill a trial licence's cap and the next login reads as a wrong password (#287). Restart the runtime to clear the leak; do not loop retries.
+- **Data rung:** no OQL/SQL channel on Mendix CLI. Read the row back in the UI as a second role; if you cannot, the data rung is INVALID, never green.
 
 **Declare order, do not rely on file order.** Add optional `requires` / `leaves` / `consumes`
-state tokens to a journey (field reference in `journey-examples.md`). The runner then puts every
+state tokens to a journey (field reference in `journey-examples.md`). The suite order then puts every
 journey that leaves X before every journey that requires X, and every journey that requires X
 before every journey that consumes X. A journey whose precondition did not hold is reported as
 `precondition not met: X (left by journey Y, which did not complete: 1 FAIL / 0 INVALID)`
 and is not walked. Without the headers it would show up as a seed INVALID. Journeys without
 headers run in file order, as before.
 
-**APP-DOWN is not FAIL (#285).** The preflight probes the app only once. In one field run a
-watch rebuild took the runtime down mid-suite, and every later journey FAILed as if its feature
-were broken. The runner now probes `baseUrl` before each journey: 3 tries, 5 s apart. Any HTTP
+**APP-DOWN is not FAIL (#285).** In one field run a rebuild took the runtime down mid-suite, and every later journey FAILed as if its feature
+were broken. Probe `baseUrl` before each journey: 3 tries, 5 s apart. Any HTTP
 answer below 500 counts as up.
 
 - **Down before a journey:** an `APP-DOWN` line. The journey is recorded `INVALID` with
@@ -110,8 +108,7 @@ answer below 500 counts as up.
 - **Down after a journey:** that journey's FAIL rows are flagged `[APP-DOWN after this journey …]`
   and keep FAIL, because the app may have died of what the journey found.
 
-The summary names both lists. Restart the app and rerun only those journeys. `APP_PROBE=0` turns
-the probe off.
+The summary names both lists. Restart the app and rerun only those journeys.
 
 Logout runs on every exit path: normal end, a crash, and SIGINT/SIGTERM. A run whose logout is
 not confirmed says so. Declared state does not make a rerun idempotent. A journey that consumes
@@ -122,8 +119,7 @@ its own fixture still needs a reset/seed journey that `leaves` that state again.
 1. **When a journey proves a focus or "selected" style: assert the landing state before any
    pointer action.** Mendix focuses the first nav item from script on page load, and Chrome treats
    that as `:focus-visible`. A step that clicks first clears the ring. A check that counts only
-   inset box-shadows misses an outline. Set `"assertLanding": true` on the journey (or pass
-   `--assert-landing`). Right after login, before any click, the runner then records
+   inset box-shadows misses an outline. Right after login, before any click, record
    `landing as <user>: no focus ring before any click`. It FAILs on any element with a visible
    outline, and on a focused element (`document.activeElement`, `:focus`, `:focus-visible`)
    with a box-shadow. One run is one role, so report **"N of N roles: no ring on landing"**
@@ -131,8 +127,7 @@ its own fixture still needs a reset/seed journey that `leaves` that state again.
    3 of 3 roles on one app while its 3 UX asserts stayed green. They clicked the page body
    first and counted only inset box-shadows.
 2. **When a journey resets or reloads demo data: tag it `"resetsData": true`.** The runner prints
-   the tagged journeys at start. With `--protect-state` it refuses them (one `SETUP
-   protect-state` line). Use the flag for any run between a rehearsal and a recording, and
+   the tagged journeys at start. Refuse them in any run between a rehearsal and a recording, and
    record or snapshot the state first. *Field case 2026-10-12 (#279):* one suite run between
    rehearsal and recording wiped one app's seeded state, and that app never appeared in the film.
 3. **When a fix changes a displayed fact (a status, a count, a label): assert the old text is
@@ -152,7 +147,7 @@ One journey = a persona walking a path with carried state. Not a list of page st
 this order — the ordering matters, because each rung is only meaningful if the one above held.
 
 **The persona is the signed-in user.** A journey's `persona` must equal the `TEST_USER` the run
-signs in as; the runner records a mismatched journey `INVALID` and does not walk it. A cross-role
+signs in as; a mismatched journey is recorded `INVALID` and does not walk it. A cross-role
 claim ("Reviewer may approve, Requester may not") is one journey file per role, each run under
 its own `TEST_USER` — never one run as admin, which bypasses the grants the journey exists to
 prove. (#149: a journey declaring a non-admin persona walked green under the admin user.)
@@ -161,44 +156,33 @@ prove. (#149: a journey declaring a non-admin persona walked green under the adm
 |---|---|---|---|
 | 1 | **Landing guard** | the step's `ready` widget is visible | Without it, every later assertion runs against the *previous* page and screenshots it under the new page's title |
 | 2 | **What the screen says** | `textPresent` / `textAbsent` | The machine can do the work correctly and the screen still lie about it. This is the rung that found the one real product defect in the pilot |
-| 3 | **Ordered spans** | microflows fired, **in order**, plus `mustNotFire` | `assertFired` is existence-only: it cannot tell a skipped step from a reordered one. A `mustNotFire`-only claim needs a liveness reference — see below |
-| 4 | **Data effects** | row-count delta, `assocMustBeSet`, `mustPointAt` | See below — three distinct claims that look like one |
-| 5 | **Outcome** | one OQL query over the end state | Per-step deltas can each be right while the journey's net result is wrong |
+| 3 | **Ordered effects** | microflows fired, **in order**, plus must-not-fire | Existence-only cannot tell a skipped step from a reordered one. No Mendix CLI equivalent for span capture (no OTel): prove order by visible effects in sequence (status after step A, then after step B), and read `(app-log 'error)` over the action window for hidden errors. A must-not-fire claim needs a liveness reference, see below |
+| 4 | **Data effects** | row-count delta, association set, association points at the seeded value | See below — three distinct claims that look like one. No OQL channel: read rows back in the UI as a second role |
+| 5 | **Outcome** | the end state, read back in the UI | Per-step deltas can each be right while the journey's net result is wrong |
 
 ### Rung 4 is three claims, not one
 
 ```
-delta          the row was created            →  "something was saved"
-assocMustBeSet the FK is non-null             →  "it was saved WITH its association"
-mustPointAt    the FK points at the SEEDED value → "…at the RIGHT one"
+delta          the row was created                    →  "something was saved"
+assoc set      the association is non-null            →  "it was saved WITH its association"
+points at      it points at the SEEDED value          →  "…at the RIGHT one"
 ```
 
-`assocGap` is the measurement for the middle claim: `INNER JOIN` silently drops null-FK rows, so
-`total − linked` is exactly the count of rows saved without their association. An order created
+The middle claim is measured as `total − linked`: a join silently drops null-association rows, so the difference is exactly the count of rows saved without their association. An order created
 with no link to the unit it is for is a broken golden path even though it saved.
 
-`mustPointAt` is the third claim and the expensive one to skip. **Set-ness is not correctness.**
+"Points at" is the third claim and the expensive one to skip. **Set-ness is not correctness.**
 
-### A negative-only span claim needs a liveness reference
+### A negative-only claim needs a liveness reference
 
-A step whose whole proof is "X did not run" declares `spans: { "mustNotFire": ["ACT_X_Reset"] }`
-with no `ordered`. Cancel on a "Reset all state?" confirmation is an example. Such a step can
-correctly capture **zero spans**. Jaeger down or OTel off also gives zero spans.
-
-- **Before #150:** both cases read `INVALID — zero spans captured`, so the claim could never pass.
-- **Wrong fix:** reading zero spans as PASS passes the claim with tracing dead.
-
-The runner waits the full capture window, then asks for evidence that tracing was live:
+A step whose whole proof is "X did not run" (Cancel on a "Reset all state?" confirmation) leaves nothing to observe. Nothing observed also happens when the instrument is dead. Never read "nothing seen" as PASS.
 
 | Evidence | Verdict |
 |---|---|
-| the step declares `"liveness": "<span>"` (a span the step is known to produce, such as the page's data-source retrieve) and it was captured | judged: `tracing live` PASS, then each `did not run` |
-| no declared span; the service emitted ≥1 span since this journey started (2 s clock-skew margin, so the previous journey's spans do not count; `otel.liveness`) | judged, same rows |
-| declared span missing, service silent, or Jaeger unreachable | `INVALID`: the claim is not judged |
+| a reference effect the step is known to produce (the page's data retrieve, a visible element) was observed | judged: liveness PASS, then each "did not happen" |
+| no reference, or the reference is missing | `INVALID`: the claim is not judged |
 
-The `trace-negative` control mutant covers this shape too. It injects the forbidden name into the
-step's capture **after** the liveness check, so `did not run` must go red. With tracing dead the
-mutant reads INVALID and the rung stays unproven.
+No Mendix CLI equivalent for span capture. The negative claim is judged by the state after the step (row count unchanged, status unchanged) plus a liveness reference.
 
 ---
 
@@ -222,11 +206,11 @@ the same vacuity bug one level up.
 |---|---|---|
 | `ui-landing` | first step's `ready` selector | the guard that stops the walk |
 | `ui-text` | expect text the page never renders | the screen-says rung |
-| `trace-order` | expect a microflow that never fires | span ORDER, not existence |
-| `trace-negative` | assert a microflow that *did* run must not have | the negative trace claim |
+| `trace-order` | expect an effect that never happens, or the wrong order | effect ORDER, not existence |
+| `trace-negative` | assert an effect that *did* happen must not have | the negative claim |
 | `data-delta` | expect +2 from a +1 action | the row-count delta |
-| `data-target` | `mustPointAt` a value never picked (numeric for a numeric key) | the association *target* |
-| `outcome` | unreachable `atLeast` or `expect` on the outcome query | the end-to-end claim |
+| `data-target` | expect a seeded value that was never picked | the association *target* |
+| `outcome` | an unreachable expectation on the end state | the end-to-end claim |
 
 **A rung with no mutant is UNPROVEN, which is `fault` — never `pass`.** Same discipline as INVALID.
 
@@ -248,28 +232,25 @@ the same vacuity bug one level up.
 **Trigger:** you write or change a journey. Declare `"claim"` (the one business sentence the journey
 exists to prove), then copy the journey to `<id>.control.json` beside it, or in `controls/` beside
 it, with one claim the app must not satisfy and `"control": { "of": "<journey id>", "mustFail":
-"<check-name text>" }`. Run `tests/e2e/named-controls.js <control files>`. A control is PROVEN only
-when the runner exits 1, every check whose name contains `mustFail` is FAIL (at least one), and
+"<check-name text>" }`. Run it with the project's lib.js runner. A control is PROVEN only
+when every check whose name contains `mustFail` is FAIL (at least one), and
 nothing else is FAIL or INVALID. Its `persona` must equal `TEST_USER`, or it is a FAULT and does not
-run. `mustFail` matches check names: a `data.oql[]` check is `<step name>: <label>`, the outcome
-check `<journey id> end state`, plus `: <outcome.label>` when the outcome has a label. Never name a control `*.journey.json`: real walks, `report-normalize.js` and
-`fixture-manifest.sh` discover journeys by that suffix, and would walk the control as a journey.
+run. `mustFail` matches check names. Never name a control `*.journey.json`: tooling discovers journeys by that suffix and would walk the control as a journey.
 The seven mutants above prove the harness. Only a named control proves the claim.
 
 *Failure it prevents (2026-09-26, #159):* a journey claimed "a case waits while an upstream system is
 offline". It passed every rung, and its positive control proved 7 of 7. Its named control read
-`NOT PROVEN`, because the case was waiting for a different reason. `journey-runner.js` prints
-`WARN   named control:` for a journey with no `claim` or no control file (warn-only, no field run yet).
+`NOT PROVEN`, because the case was waiting for a different reason. Warn on a journey with no `claim` or no control file.
 
 ### Control output goes in its own file
 
-`journey-findings.json` is a single slot. A control run used to overwrite the real walk in it —
+A single findings file is one slot. A control run once overwrote the real walk in it —
 silently, 24 real results replaced by 146 mutant ones. The raw evidence for that day's real walk is
-gone; only its normalized copy survived.
+gone.
 
 Two guards, both required, because files outlive the code that wrote them:
-- the runner writes control runs to `journey-findings-control.json`;
-- the normalizer **faults** on a file with `positiveControl: true` sitting in the real slot.
+- control runs write to their own file (`journey-findings-control.json`);
+- the report step **faults** on a control-flagged file sitting in the real slot.
 
 These two files answer different questions — *"does the app work"* and *"can this harness tell when
 it doesn't"* — and must never share storage.
@@ -282,10 +263,10 @@ The rungs answer *did it work*. The walk answers *what did it do* — which page
 was typed, and what the screen looked like **at the moment each assertion was taken**.
 
 **A screenshot is not an assertion.** The step's status comes from its checks; the image is
-attached to them. This is load-bearing, and here is the receipt: a Downshift combobox off-by-one
+attached to them. This is load-bearing, and here is the receipt: a combobox off-by-one
 committed *"Harbour Depot North"* where the journey asked for *"Harbour Depot Northeast"* — a
 real, valid, neighbouring row. Every downstream signal was green: the row saved, both FKs non-null,
-the span OK. **The screenshot of that step looked perfect.** Only the committed-value assertion
+the flow ended OK. **The screenshot of that step looked perfect.** Only the committed-value assertion
 caught it.
 
 Therefore:
@@ -316,11 +297,10 @@ A module with a ledger and no journey is a `fault`, not a silent pass.
 ## Pipeline
 
 ```
-journeys/<Module>.journey.json          the contract (persona, steps, spans, data, requirement)
-  → tests/e2e/journey-runner.js         the walk        → artifacts/journey-findings.json
-  → tests/e2e/journey-runner.js --positive-control      → artifacts/journey-findings-control.json
-  → tests/e2e/report-normalize.js       5 instruments   → docs/report.json
-  → tests/e2e/report-render.js          → docs/verification/report.html
+journeys/<Module>.journey.json          the contract (persona, steps, effects, data read-back, requirement)
+  → the project's lib.js runner         the walk        → artifacts/journey-findings.json
+  → positive-control run                                → artifacts/journey-findings-control.json
+  → report normalize + render           → docs/report.json, docs/verification/report.html
 ```
 
 The normalizer names every input in one table and emits an `instruments[]` row **whether or not the
@@ -343,9 +323,8 @@ across runs, so a diff in the report means a diff in the project.
 | Two windows, one account | menu entries disappear mid-run, read as "role restriction" | One account per window; a menu that *loses* entries mid-run is never a role restriction |
 | `DEMO_SPEED` raised | four real-looking failures | It divides hand-tuned pauses too |
 | Seeds return nothing | whole journey INVALID | Usually a race: runner fired while the runtime was still warming. **INVALID, not FAIL** |
-| Seed with `HAVING` and no `GROUP BY` | "mismatched input 'HAVING'", journey INVALID | Put the precondition in the WHERE as a scalar subquery (`… AND (SELECT COUNT(x.ID) FROM M.E AS x) = 2`): no row when it fails, so INVALID, never a feature FAIL (BUG-153) |
-| "Newer than baseline" watermark on a date | `MAX(date)` comes back as a Java `Date.toString()` string that OQL "could not be parsed" | Put the watermark on `ID` — numeric, monotonic, round-trips (BUG-153) |
-| Raw `curl` to M2EE | "Authentication failed" | The scheme is not plain base64-in-a-header. Use the tool that works, and do not conclude an outage from your own broken client |
+| A seed precondition that can silently match nothing | journey INVALID | A failed precondition must give INVALID, never a feature FAIL. No OQL channel on Mendix CLI: check the precondition in the UI first |
+| Raw `curl` to the admin API | "Authentication failed" | Do not conclude an outage from your own broken client. No Mendix CLI equivalent for the admin API; use `(app-log 'error)` and a UI probe |
 
 ---
 
@@ -353,9 +332,9 @@ across runs, so a diff in the report means a diff in the project.
 
 - [ ] One journey per golden path, each carrying BRD pointers.
 - [ ] All five rungs asserted; none quietly absent.
-- [ ] `--positive-control` run, **all seven mutants proven** (every one of rungs 1–5 covered),
+- [ ] Positive-control run, **all seven mutants proven** (every one of rungs 1–5 covered),
       results in their own file.
-- [ ] Every journey has a `claim` and a named control, and `named-controls.js` reads PROVEN for each.
+- [ ] Every journey has a `claim` and a named control, and the named-control run reads PROVEN for each.
 - [ ] Zero `INVALID` in the real run — or each one explained as an instrument fault, not a feature.
 - [ ] Walk renders: every step has actions, a shot (or an honest placeholder), and its checks.
 - [ ] Ledger rows the journey exercises are marked, and modules with a ledger and no journey are

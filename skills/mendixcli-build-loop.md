@@ -94,6 +94,16 @@ A constant added or a module imported: `bin/mendix-constants.sh body` through ap
 
 ## Stage 6 (test) and Stage 7 (close)
 
+- Stage 5 start (lead, once, before the first row): write `docs/progress/TEST-PLAN.md` from the BRD with
+  `journey-proof.md` (one journey per requirement, a named positive control each, run as every actor) and
+  `unhappy-path-testing.md` (the case classes per form, role-gated action and REST backend, including backend
+  stopped on purpose and two sessions on one record). Plan them now, not after the last module.
+- Every entity row (lead or build-agent): open `security-is-not-a-later-script.md` first. The entity and its
+  access rules go in the same apply; ready means `(role-matrix 'M)` and `(access-view 'M)` show the grants.
+- Stage 6 close: the three proofs below are gate rows. `bin/gate-check.sh <root> 6` stays PENDING until
+  `docs/progress/STAGE6-CLOSE.md` has one line each, `unhappy-path-testing: <result and evidence path>`,
+  `journey-proof: ...`, `security-is-not-a-later-script: ...` (the review-agent's S-check counts). A line that
+  only cites the file name is not a read: open the file in this session and report counts with the denominator.
 - Stage 6: `testing-shape.md`, `journey-proof.md`, `unhappy-path-testing.md`, the PROOF rows of `mendixcli-app-rules.md`
   (race script, both parties, offline reload, calendar months, backend down), `wiring-sweep.md`, `monkey-test.md` (rules
   ported to a lib.js script), `module-review.md` app-wide, with the test-agent and review-agent above. Gate: `bin/gate-check.sh <root> 6`.

@@ -1,6 +1,6 @@
 # Skill: module-review — one pass per module: does it build, does it work, does it make sense
 
-**Applies to:** every module, before it is called done.
+**Applies to:** every module, before it is called done. Mendix CLI 11.16.
 **Replaces** `module-completion-loop.md` and `ui-review-loop.md`, which were two skills for one
 job. Two files meant one of them got skipped — and the one that got skipped was always the
 looking. That is how a module ships with 31/31 green checks and a broken grid on screen.
@@ -12,25 +12,30 @@ looking. That is how a module ships with 31/31 green checks and a broken grid on
 ## The five stages
 
 ```
-1. BUILD    mdl-agent drafts + validates MDL (mxcli check --references, 0 errors)
-2. GATE     bin/exec.sh (snapshot -> exec -> mxbuild -> auto-restore on failure)
-            gate-agent confirms 0 mxbuild errors, lint clean
-3. PROVE    one command runs the mechanical rungs: `project-bin/verify-module.sh <Module>`
-            — conformance-check + graph-sweep + coverage-check (model-side, parallel) +
-            journeys (UI/Playwright + Data/OQL + Trace/OTel, one ordered walk via
-            journey-runner.js) + journeys-control (positive control — proves the journey
-            could have failed) + monkey (crash net). This IS the UI, Data and monkey rungs
-            named above, run as one instrument. wiring-sweep.md (every clickable element on the page, not just
-            what a journey visits) runs alongside it but by hand, deliberately outside
-            verify-module.sh (a judgement call, skills-over-scripts.md). It is NOT optional and it leaves a file:
+1. BUILD    build-agent writes the row's Lisp (`scripts/<row>.scm`) on its own branch and
+            runs it as a `read` dry run until clean
+2. GATE     lead runs `apply`, merges, `(save!)`, then `bin/mendix-gate.sh check`
+            (`mendix check`, 0 errors) and `(diagnostics-of 'M 'error)`;
+            gate-agent confirms 0 build errors, review queries clean
+3. PROVE    the mechanical rungs, run from the app: lib.js journeys (`step()`, UI rung, plus
+            a Data rung that reads the row back in the UI as a second role), a positive
+            control (proves the journey could have failed), and the monkey net
+            (`monkey-test.md`, ported to a lib.js script). The model-side checks are
+            `(role-matrix 'M)`, `(access-view 'M)`, `(loop-pitfalls 'M.MF)`,
+            `(complex-microflows 'M 25 10)` and the coverage ledger (`coverage-check.sh`).
+            There is no single verify-module command and no Trace/OTel rung on Mendix CLI:
+            run the rungs one by one and name each in the report.
+            wiring-sweep.md (every clickable element on the page, not just
+            what a journey visits) runs alongside them by hand (a judgement call,
+            skills-over-scripts.md). It is NOT optional and it leaves a file:
             test-agent writes .claude/loop/sweep/<Module>/sweep.md, first line the
             denominator "N of N interactive elements swept across P of P pages". No file
             means the sweep did not happen, and the gate says so. Deep form when an
             instrument is green and you cannot say what would have made it red:
             journey-proof.md
-            Module close also runs the strategy row: `./bin/affected-tests.sh --moment module
-            --module <M>`, then its `run` rows (unit only if on). Source `default`: ask the
-            developer once, record `## Test strategy`.
+            Module close also reads the test strategy recorded in PROJECT.md `## Test strategy`
+            (ask the developer once if it is empty). No affected-tests.sh on Mendix CLI:
+            choose the lane by what the merged branch changed (UI-only vs logic), per testing-shape.md.
 4. LOOK     THE INTELLIGENCE CHECK — a human-equivalent pass over every screen in
             the module. Is it logical? Does it look right? Does it match our design?
             Stages 1-3 cannot answer those. It gets skipped, and the
@@ -57,7 +62,7 @@ order, a badge rendering at 7.5px instead of 12px (a stylesheet-wide unit error)
 rendering as a full-width bar with its text underneath (a class on the wrong widget carrier),
 white-on-pale-green text (a rule that set `background` and inherited `color`), and a table reading
 "0 to 0 of 0" that led back to a seed microflow silently regressed three scripts earlier. Three of
-the four were invisible to `mx check`, `mxcli lint` and the wireframe comparison, and all four had
+the four were invisible to `mendix check`, the review queries and the wireframe comparison, and all four had
 already survived a full module review.
 
 **If the gallery has no navigation entry, that is finding number one** — record it, wire it, then
@@ -68,9 +73,10 @@ suggestion; see `design-artifacts.md` Step 5b and `learned-stylegallery.md`.
 
 Derive it from the model, not from the journeys:
 
-```bash
-./mxcli -p <project>.mpr -c "SHOW PAGES IN <Module>"
 ```
+(documents 'Page 'Module)
+```
+(MCP `read`.)
 
 Every page in that list gets looked at. **A page no journey touches is not out of scope — it is
 the highest-risk page you have**, because nothing has ever exercised it. In the 2026-08-19
@@ -88,19 +94,23 @@ lists **all N pages**, its header says so, and the denominator does not change. 
 bottom with zero findings still gets its look: the rules cannot see layout, and "the audit was
 clean" is exactly the "looked fine" this stage exists to refuse.
 
-**A journey run's screenshots are the LOOK's screenshots.** `bin/look-ledger.sh shots` (journey-runner
-runs it after every run) maps each reached step's PNG to the one page whose widgets it landed on and
-lists every owed page as `OPEN` (open that PNG; cite it in `PROOF-OF-LOOK`) or `UNREACHED`. The line
-`owed N = A OPEN + B UNREACHED` is the denominator: no owed page is in neither list. An `UNREACHED`
+**A journey run's screenshots are the LOOK's screenshots.** Map each reached step's PNG to the one page
+whose widgets it landed on, and list every owed page as `OPEN` (open that PNG; cite it in `PROOF-OF-LOOK`) or
+`UNREACHED`. No Mendix CLI equivalent of `bin/look-ledger.sh`: keep the list by hand next to the page set from
+4a. The line `owed N = A OPEN + B UNREACHED` is the denominator: no owed page is in neither list. An `UNREACHED`
 page gets a short gap-fill journey (the first steps of a journey that gets there, ending on a step whose
-`ui.ready` is a widget of the page) or a `page-audit.js` pass; do not re-shoot the `OPEN` ones.
+`ui.ready` is a widget of the page); do not re-shoot the `OPEN` ones.
 
 ### 4b. Run the mechanical sweep first, then look at what it cannot see
 
 ```bash
 node tests/e2e/design-audit.js               # live app
-node tests/e2e/design-audit.js --static-only # app down — model+CSS only
+node tests/e2e/design-audit.js --static-only # app down: model+CSS only
 ```
+
+On Mendix CLI `design-audit.js` is absent. See the degrade table: 4c to 4e run unaided and the
+four dimensions below are reported UNMEASURED. The model-side part of the sweep is
+`(review-view 'M)`, `(unused-documents 'M)` and `(naming-review 'M)` (server skill `mendix-review`).
 
 Where the program and your eye overlap, **the program wins**: it reads every page in one sweep,
 it is deterministic, it carries a positive control, and it does not get bored on page 40.
@@ -113,9 +123,10 @@ it is deterministic, it carries a positive control, and it does not get bored on
 | Horizontal overflow at three widths | `design-audit.js` |
 | **Everything below in 4c/4d/4e** | **you** |
 
-**Guard — mxcli #891:** an object-list item's content-slot children are never read, so a
-DataGrid2 inside an Accordion describes as an empty group and the sweep reports clean *without
-having looked*. Any page marked `partially-read` must be reviewed by hand and must never be
+**Guard, partial reads:** a content-slot child of an object-list item can be missing from a page
+view, so a DataGrid2 inside an Accordion can read as an empty group and a sweep reports clean
+*without having looked*. Check `(page-view 'M.P)` against the screenshot for such pages. Any page
+whose view does not show what the screenshot shows must be reviewed by hand and must never be
 reported as a clean mechanical pass.
 
 **If `design-audit.js` is not installed**, say so as its own finding and run 4c–4e unaided — but
@@ -140,7 +151,7 @@ For each page, ask and answer in writing:
   because it is a lie the user will believe.
 - **Does every displayed field actually show its value?** Especially DateTime, enum, and
   calculated fields. A blank where data must exist (a system `createdDate` can never be null) is
-  a render bug, not missing data. Confirm the binding in MDL, then treat a persistent blank as P1.
+  a render bug, not missing data. Confirm the binding in `(page-view 'M.P)`, then treat a persistent blank as P1.
 - **`N of N` filters show their preset on first load** — lazy loading hides it.
 - **`N of N` widgets inserted into an existing container fully visible** — theme-pinned row
   heights cover them (`learned-detection-gaps.md`).
@@ -150,7 +161,7 @@ For each page, ask and answer in writing:
 - **Does every tile go somewhere?** `wiring-sweep.md` proves each click does something; judge
   where it lands: a "Tasks" menu entry opens a list of tasks, not one record's page.
 - **Does every View/Edit/action button point at the *current* page?** Confirm with
-  `DESCRIBE PAGE Module.Page` — superseded pages from an earlier build script survive as live
+  `(page-view 'Module.Page)` and `(usages 'Module.Page)` — superseded pages from an earlier build script survive as live
   targets and nothing mechanical notices.
 
 ### 4d. Does it look right, and does it match our design?
@@ -193,7 +204,7 @@ questions — nothing here needs a spec to answer:
 | 5 | **Does the page use the width it has?** | a 300px form stranded in a 1600px viewport; a grid squeezed into a third of the page |
 | 6 | **Is anything unfinished on show?** | placeholder text, `New Page`, `Untitled`, a lorem string, a default Atlas icon standing in |
 | 7 | **Would you put this in front of the customer tomorrow?** If no, say the reason in one sentence. | "the header and the grid look like they came from two different apps" |
-| 8 | **Is the page shell right — nav chrome, breadcrumb, page title/H1, top padding — not just the content region?** Against the wireframe's shell when one exists; unaided otherwise. The scaffold every full page owes is `design-spacing.md` §3 — a page without it is a finding regardless of yardstick. | no page title where the wireframe has an H1; an un-skinned default nav bar; content starting flush under the breadcrumb; a sidebar design shipped as a top-bar app with nobody deciding that; **the navigation profile's own items — bare text labels where the design calls for icons, wrong order, no grouping.** The menu is chrome on every screen and belongs to no page, so a page-by-page review never reaches it: judge it once, explicitly, on the first screen you open. Menu-item icons are scriptable in MDL (`ICON Module.Collection.Name`) — see `learned-sidebar-collapse-icons.md` before concluding otherwise |
+| 8 | **Is the page shell right — nav chrome, breadcrumb, page title/H1, top padding — not just the content region?** Against the wireframe's shell when one exists; unaided otherwise. The scaffold every full page owes is `design-spacing.md` §3 — a page without it is a finding regardless of yardstick. | no page title where the wireframe has an H1; an un-skinned default nav bar; content starting flush under the breadcrumb; a sidebar design shipped as a top-bar app with nobody deciding that; **the navigation profile's own items — bare text labels where the design calls for icons, wrong order, no grouping.** The menu is chrome on every screen and belongs to no page, so a page-by-page review never reaches it: judge it once, explicitly, on the first screen you open. Menu-item icons are writable with the forms `(navigation-view)` prints, through Mendix CLI page writes (server skill `mendix-pages`) — see `learned-sidebar-collapse-icons.md` before concluding otherwise |
 | 9 | **Is every field the design names actually present and populated?** Count fields against the wireframe/spec — a missing field is not a spacing quirk. | "Product number" in the wireframe, absent on the page; a grid cell blank where data must exist |
 
 Rows 1–6 are specific enough to be arguable, which is the point. **Row 7 is the one that must not
@@ -272,8 +283,8 @@ second copy of it; when the two disagree, that skill wins.
 | No StyleGallery | 4e's question survives without it: is any component on this page a hand-rolled version of something the app already builds elsewhere? Compare against sibling pages | `⚠ No StyleGallery — reuse checked against sibling pages, not a gallery` |
 | No module brief | 4c and 4d run unchanged. For 4f, fall back to the BRD, then to the requirements the module was built from, then to the build-plan row | `⚠ No brief for <Module> — intent taken from <BRD \| build plan>; scope may be wider than reviewed` |
 | Wireframe older than the page's last build script | compare anyway, flag as possibly stale | `⚠ <Page>.html older than build — divergence may be intentional` |
-| No `design-audit.js` | 4c–4e unaided. Class promotion, axe-level a11y, structure and overflow are genuinely UNMEASURED — say so per page; do **not** claim them from eyeballing. **Exception: the one-h1 check degrades to hand, never to UNMEASURED** — count headings per page while taking the row-8 screenshot (one DOM query); that judgement was available the whole time | `⚠ No design-audit.js — class promotion, a11y, structure, overflow UNMEASURED on every page (h1 count checked by hand)` |
-| Page marked `partially-read` (#891) | review that page fully by hand | `⚠ <Page> partially read — its clean sweep did not look at the whole page` |
+| No `design-audit.js` (always, on Mendix CLI) | 4c–4e unaided. Class promotion, axe-level a11y, structure and overflow are genuinely UNMEASURED — say so per page; do **not** claim them from eyeballing. **Exception: the one-h1 check degrades to hand, never to UNMEASURED** — count headings per page while taking the row-8 screenshot (one DOM query); that judgement was available the whole time | `⚠ No design-audit.js — class promotion, a11y, structure, overflow UNMEASURED on every page (h1 count checked by hand)` |
+| Page whose `(page-view)` does not show what the screenshot shows (partial read) | review that page fully by hand | `⚠ <Page> partially read: its clean sweep did not look at the whole page` |
 | Project not wired to the toolkit | run this skill ad hoc, from the running app + whatever requirements exist | `⚠ Project not wired — run bin/sync-project.sh; finding #0` |
 | An instrument faulted (exit 2) rather than being absent | the fault is a **handoff to judgement**, not an exemption: assess that dimension by hand and report both — the fault, and your verdict | `⚠ <instrument> FAULTED — <dimension> assessed by hand instead; see finding <n>` |
 | Something is missing that this table does not list | the same three rules: name it, substitute the best remaining yardstick, still deliver a verdict | `⚠ <what> missing — assessed against <what instead>` |
@@ -341,7 +352,7 @@ Reports dated before 2026-08-23 predate the rule and are left alone.
 **A LOOK report expires when the module changes.** Any BUILD/GATE commit that touches the module
 after `VALID AT` invalidates stage 4 for that module — the module is no longer "reviewed", it is
 "reviewed as of a model that no longer exists". The check is one command:
-`git log --oneline <valid-at-hash>..HEAD -- <module's mdlsource dirs> <the .mpr>` — any output
+`git log --oneline <valid-at-hash>..HEAD -- <the .mpr> scripts/` — any output
 means re-run stage 4 before citing the report. Measured consequence, 2026-08-22: a month-old
 green report was cited for a page that several later build sessions had changed underneath it,
 and the page in front of the user matched nothing in the report.
@@ -382,7 +393,7 @@ an H1") and root-cause it to the build default that should have prevented it (`d
 `<h1>` app-wide — every heading shipped H2/H3 — read page-by-page as unremarkable notes; nobody
 summed them until a systematic sweep.
 
-**A fix found faster in Studio Pro than the root cause was found is not a closed bug.** Record it
+**A fix found by trial and error faster than the root cause was found is not a closed bug.** Record it
 as unexplained or it will return.
 
 **Before closing the pass, append every P1/P2 to `docs/improvement-register.md`**
@@ -395,7 +406,7 @@ gets tracked.
 the actual order. Stage 3 green is necessary, not sufficient, and the gap is widest on the
 surfaces built last, which are the ones being demoed.
 
-Then: reopen Studio Pro, propose Run Locally, and get an **independent** human look — not the
+Then: `(start-app! 'keep-data)` on the merged, saved model, and get an **independent** human look — not the
 agent that built it, not the agent that reviewed it. That is the one point every source on review
 practice converges on without exception.
 
@@ -432,8 +443,8 @@ subject set is re-run, once, by the implementer (`testing-shape.md` §3).
 
 | Gate | Acceptable | Not acceptable |
 |---|---|---|
-| Build (2) | 0 mxbuild errors, 0 unaddressed lint findings above the project's bar. A **newly authored** lint rule runs advisory-only for its first pass | any error; "warnings are fine" on a rule the project enabled; a day-one rule blocking with no false-positive check |
-| Prove (3) | every declared scenario passes with a landing-guard-verified pass; every write has a Data assertion or a documented reason it does not apply; after any change the implementer re-runs its subject set once and the reviewer verifies that artifact (`testing-shape.md` §3) | green UI with no landing guard; trusting a stale pass on since-changed code; a reviewer re-running what the implementer already ran and recorded |
+| Build (2) | 0 build errors (`bin/mendix-gate.sh check`), 0 unaddressed review findings above the project's bar. A **newly authored** review rule runs advisory-only for its first pass | any error; "warnings are fine" on a rule the project enabled; a day-one rule blocking with no false-positive check |
+| Prove (3) | every declared scenario passes with a landing-guard-verified pass; every write has a Data assertion (read back in the UI) or a documented reason it does not apply; after any change the implementer re-runs its subject set once and the reviewer verifies that artifact (`testing-shape.md` §3) | green UI with no landing guard; trusting a stale pass on since-changed code; a reviewer re-running what the implementer already ran and recorded |
 | Monkey (3) | zero unhandled crashes — a legitimate flat bar, crash-on-input being unambiguous. Track findings-per-module as a trend | skipped because happy-path was green; a crash dismissed as "edge case"; a rising trend read as N unrelated one-offs |
 | **Look (4)** | **every page in 4a's set reviewed, each with a written answer to 4c's questions and a 4d visual verdict naming its yardstick (wireframe / design system / unaided rubric); every degradation named, substituted and still carrying a verdict; every verdict's evidence a screenshot, not a CSS declaration; the report stamped `VALID AT` a commit and carrying a `PROOF-OF-LOOK:` citation per page, each pointing at a real capture file on disk** | **sampling the pages a journey happened to visit; "looked fine"; a clean `design-audit.js` reported as "the UI is reviewed"; a missing wireframe or uninstalled instrument treated as a reason to skip a page rather than to change yardstick; a layout claim proven by `getComputedStyle` instead of pixels; citing a report the module has been built past** |
 | Confirm (5) | an independent human looked at the running app; the denominator is in the headline | the agent self-certifying; citing an earlier control run as if it still applies |
@@ -472,7 +483,7 @@ Not yet run. The first team to run it records recall/precision here as the first
 | **Reporting stage 3 green as "demo-ready"** | proves specific flows only; says nothing about the pages it never opened or how any of it looks. This is the 2026-08-19 incident |
 | **Reviewing only the pages a journey visited** | the page with no coverage is the one that breaks live |
 | **Skipping a dimension because its artifact is missing** | a skipped check and a passed check look identical in the report. Degrade to judgement, name the substitution |
-| Treating mxbuild-clean + "record created" as done | blank fields, unclickable nav, empty grids all pass |
+| Treating build-clean + "record created" as done | blank fields, unclickable nav, empty grids all pass |
 | Navigating by direct URL instead of clicking | overlay/toggle bugs that swallow clicks are never exercised |
 | Describing a visual symptom without the computed-CSS root cause | "looks weird" produces no fix; the wrong-DOM-level bug survives |
 | Skipping the visual pass when no wireframe exists | degrade loudly against the design system instead |
@@ -480,7 +491,7 @@ Not yet run. The first team to run it records recall/precision here as the first
 | Never checking the StyleGallery | built components rot while pages reimplement them as plain text |
 | Eyeballing classes, a11y or overflow page by page | 4b does it deterministically with a positive control; by hand it degrades after page 20 |
 | Treating a clean `design-audit.js` as "the UI is reviewed" | it cannot see a silent 4xx save, a missing empty-state, or a wireframe region never built |
-| **Closing a CSS finding from the edited file, not the rendered page** | `design/ds.css` is a reference file; only the compiled theme (`themesource/<module>/web/main.scss`) ships. A fix landed in ds.css alone did nothing for a full pass (2026-08-23, sibling project) — and `design-audit.js`'s never-promoted check diffs class *names*, so a property edit to an already-promoted class is invisible to it. The pixel rule applies to fixes, not just verdicts: close only after the changed value is observed rendered live, post-rebuild |
+| **Closing a CSS finding from the edited file, not the rendered page** | `design/ds.css` is a reference file; only the SCSS on disk that the build compiles into the theme ships. A fix landed in ds.css alone did nothing for a full pass (2026-08-23, sibling project) — and `design-audit.js`'s never-promoted check diffs class *names*, so a property edit to an already-promoted class is invisible to it. The pixel rule applies to fixes, not just verdicts: close only after the changed value is observed rendered live, post-rebuild |
 | **Answering "did we already catch this?" by grepping an old report** | a prior report is a lead, never a verdict: it can only mention defects someone thought to write down, and it may be stale. The answer to "check our reports" is re-running the wireframe-vs-live comparison now, then citing the report as history. 2026-08-22: a text-search for "top bar" found nothing; the actual side-by-side found six findings in one look |
 | **Verdicting the content region and never the shell** | nav chrome, breadcrumb, page title and top spacing are on every screen the user sees; a rubric that stops at the card border ships a page with no H1 and calls it reviewed (rubric rows 8–9 exist because of this) |
 

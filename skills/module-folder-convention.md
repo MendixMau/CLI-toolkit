@@ -1,25 +1,22 @@
 # Module Folder Convention — where a document goes, decided before it is created
-**Applies to:** any mxcli project.
+**Applies to:** Mendix CLI 11.16.
 **Purpose:** One layout for documents inside a module, decided in the module brief and applied by
-the mdl-agent at `create` time — not discovered as a cleanup job months later.
+the build helper at create time, not discovered as a cleanup job months later.
 
 ## Why This Exists
 
-Folder placement had a convention and no owner. `organize-project.md` (mxcli-shipped) described
-functional grouping; `assess-quality.md` §B described a *different*, type-first `[objects]`/`[UI]`
-layout and marked itself "Not automatically enforced". Neither was routed from `ROUTING.md`,
-neither was asked for by `module-brief.md`, and `agents/mdl-agent.md` never mentioned folders. So
-every `create` statement omitted the `folder` property, which is legal MDL and puts the document
-at module root.
+Folder placement had a convention and no owner. Two older guides described different layouts, neither
+was routed from `ROUTING.md`, neither was asked for by `module-brief.md`, and the build helper never
+mentioned folders. So documents were created without a folder, which puts them at module root.
 
 Measured on a live WMS conversion (2026-08-19, 12 project-owned modules): one module with **26
 documents loose at module root**, another with 14, two with no folders at all, and three mutually
-incompatible schemes among the modules that did have folders — while every *marketplace* module in
-the same app was rigorously foldered. The tooling was never the obstacle: `folder '<path>'` is one
-property on the statement that creates the document.
+incompatible schemes among the modules that did have folders, while every *marketplace* module in
+the same app was rigorously foldered. The tooling was never the obstacle: the folder is one argument
+of the call that creates the document.
 
 The failure mode is not untidiness. `modularize-domain.md` Step 3 answers "should this be a
-separate module?" with **"no — one module, sub-areas as folders"**, and that answer is only sound
+separate module?" with **"no, one module, sub-areas as folders"**, and that answer is only sound
 if the folders actually get made. A flat 26-document module is the outcome that skill exists to
 prevent, reached by following its advice.
 
@@ -67,64 +64,41 @@ co-location is the point, per `modularize-domain.md`: the relationships are visi
 
 ### This supersedes both earlier conventions
 
-| Source | What it says | Status |
-|---|---|---|
-| `organize-project.md` | Feature-first, **flat inside** the feature (no type layer) | Superseded — use it for **MDL syntax only** |
-| `assess-quality.md` §B | Type-first `[objects]` / `[UI]`, entity subfolders below | Superseded — do not build to it |
-| **this skill** | Feature group → `Pages`/`Microflows`/`Services`/`Resources`, `Common/` at module level | **Authoritative** |
-
-Both superseded files ship with mxcli and are regenerated on upgrade, so neither can be edited to
-say so. That is exactly why the resolution is recorded here instead: a reader who lands on either
-of them and follows it will produce a layout this skill rejects, and the only defence is that
-`ROUTING.md` points here first. Do not resolve a conflict by picking whichever file you read most
-recently.
+Two older guides (`organize-project.md`, feature-first and flat inside the feature; `assess-quality.md`
+§B, type-first `[objects]` / `[UI]`) are superseded by this skill: feature group, then
+`Pages`/`Microflows`/`Services`/`Resources`, with `Common/` at module level. A reader who lands on
+either and follows it produces a layout this skill rejects. Do not resolve a conflict by picking
+whichever file you read most recently.
 
 ---
 
-## Every document type: where it goes, and whether mxcli can put it there
+## Every document type: where it goes
 
-The convention covers every document type. **The tooling does not.** These are two different
-questions and conflating them is how a "fully foldered" module still ends up with documents at
-root — the script placed what it could and said nothing about the rest.
+The convention covers every document type. Create the document in its folder in the same `apply`
+as the create call: take the folder ref with `(folder-named 'Module "Name")` or
+`(folder-at 'Module "Feature/Pages")` and pass it to the create form. Every `create-...!` returns
+one ref. For the exact create form per document type, load server skill `mendix-project`; do not
+guess it. Whether a given document type can be placed at creation or only moved afterwards on 11.16
+is not recorded here: check with `(apropos "move")` and the create form's `(describe ...)`, then
+record the answer in the project's FINDINGS.md.
 
-| Document type | Folder | Create-time `folder`? | `MOVE` support |
-|---|---|---|---|
-| Page | `<Feature>/Pages` | ✅ `folder: 'path'` property | ✅ `move page` |
-| Snippet | `<Feature>/Pages`, or `Common/Snippets` | ✅ `folder: 'path'` property | ✅ `move snippet` |
-| Microflow | `<Feature>/Microflows` | ✅ `folder 'path'` keyword | ✅ `move microflow` |
-| Nanoflow | `<Feature>/Microflows` | ✅ `folder 'path'` keyword | ✅ `move nanoflow` |
-| Enumeration | `<Feature>/Resources`, or `Common/Resources` | ❌ **none** | ✅ `move enumeration` |
-| Constant | `<Feature>/Resources`, or `Common/Resources` | ❌ **none** | ✅ `move constant` |
-| Java action | `<Feature>/Services` | ❌ undocumented | ❌ undocumented — Studio Pro |
-| Scheduled event | `<Feature>/Services` | ❌ undocumented | ❌ undocumented — Studio Pro |
-| Mapping · JSON structure · published/consumed service · message definition | `<Feature>/Services` | ❌ not supported | ❌ not supported — Studio Pro |
-| Workflow | `<Feature>/Microflows` | ✅ `folder 'path'` keyword on `create [or modify] workflow` — **mxcli v0.24.0+**; ❌ on older binaries | see the v0.24.0 note below |
-| Document template · image collection · regex · dataset | `<Feature>/Resources` | ❌ not supported | ❌ not supported — Studio Pro |
+| Document type | Folder |
+|---|---|
+| Page | `<Feature>/Pages` |
+| Snippet | `<Feature>/Pages`, or `Common/Snippets` |
+| Microflow | `<Feature>/Microflows` |
+| Nanoflow | `<Feature>/Microflows` |
+| Enumeration | `<Feature>/Resources`, or `Common/Resources` |
+| Constant | `<Feature>/Resources`, or `Common/Resources` |
+| Java action | `<Feature>/Services` |
+| Scheduled event | `<Feature>/Services` |
+| Mapping, JSON structure, published/consumed service, message definition | `<Feature>/Services` |
+| Workflow | `<Feature>/Microflows` |
+| Document template, image collection, regex, dataset | `<Feature>/Resources` |
 
-**mxcli v0.24.0 moved the line (2026-09-26, a card-disbursement requirements-driven build).**
-`create or modify workflow … folder 'Workflow/Microflows'` stored the workflow in that folder —
-`DESCRIBE WORKFLOW` reads the `folder` clause back — so a workflow is no longer a Studio Pro
-placement. On the same binary `mxcli syntax move` lists `MOVE` for `WORKFLOW`, `JAVA ACTION`,
-`SCHEDULED EVENT`, `JSON STRUCTURE`, `IMPORT`/`EXPORT MAPPING`, `REST CLIENT`,
-`PUBLISHED REST SERVICE`, `IMAGE COLLECTION` and `REGULAR EXPRESSION`; those moves are documented
-there, not probed here. Run `mxcli syntax move` on your binary and treat the ❌ cells above as
-"before v0.24.0" until a `describe` read-back shows the document where you put it.
-
-**Two consequences you have to act on, not just know:**
-
-- **Enumerations and constants cannot be placed at creation.** mxcli's placement table lists them
-  as `N/A` — they land at module root and stay there until a `MOVE` moves them. A script that
-  creates either one is not finished without the matching `move enumeration` / `move constant`
-  statement in the same script. This is the single easiest way to comply with this skill and still
-  leave documents at root.
-- **Everything below the line is a Studio Pro action.** Not a reason to leave it unfiled — the
-  convention still says where it belongs; it means the placement is a manual step, and the
-  mdl-agent reports it as one rather than silently skipping it.
-
-Verified against mxcli's own `organize-project.md` placement table, 2026-08-19. That table is the
-syntax reference — nested paths use `/` (`folder 'Order/Processing'`). This skill governs *which
-path goes in the quotes*. If a future mxcli version adds create-time placement for more types,
-this table is what needs updating.
+No Mendix CLI equivalent for the old "create-time versus MOVE" support matrix: a type the create form
+cannot place is moved after creation in the same `apply` if a move procedure exists (`(apropos "move")`),
+otherwise reported as an open placement in the helper's report, never silently left at root.
 
 ### A type no rule covers
 
@@ -144,7 +118,7 @@ amendment rule exists so the fallback doesn't quietly become the convention.
 
 **Normal case: read it from the brief.** `module-brief.md`'s Technical layer carries a
 `### Document folder plan` — the module's feature groups, then one row per document. The
-architect names the groups because that is an architecture decision; the mdl-agent looks the
+architect names the groups because that is an architecture decision; the build helper looks the
 document up and copies the path. There is nothing to derive.
 
 **When the brief has no row for a document** (a stub, a late addition, a helper discovered while
@@ -152,7 +126,7 @@ writing), derive it:
 
 1. **Type half — mechanical.** Read it off the table above: page or feature-local snippet →
    `Pages/`, microflow or nanoflow → `Microflows/`, `SUB_`/integration/scheduled → `Services/`,
-   enum or constant → `Resources/` (plus the `MOVE`, since neither can be placed at creation).
+   enum or constant → `Resources/`.
 2. **Feature half — from the name.** Strip the known prefix
    (`ACT_ DS_ VAL_ SUB_ OCH_ NAV_ IVK_ ASU_ SCH_ TOOL_ BCO_`), take the leading token, and match it
    against the module's entity names and the brief's declared feature groups.
@@ -163,30 +137,32 @@ feature in the module, never for documents nobody classified. Sweeping the unmat
 fail-open default: it produces a folder that looks organised, hides the open question, and grows
 without bound. Surface the document by name and let the brief answer.
 
-**Never fall through to module root.** Omitting the `folder` property is legal MDL and silently
+**Never fall through to module root.** Creating a document without a folder is legal and silently
 produces the exact defect this skill exists to prevent.
 
 ---
 
 ## What this skill does NOT do
 
-There is **no runtime check**. Nothing inspects `SHOW FOLDERS`, no gate fails on placement, and
-no instrument emits corrective `MOVE` statements. Placement is enforced by being decided in the
-brief and required by the agent that writes the MDL — a documentation control, deliberately
-chosen (2026-08-19) over building an instrument.
+There is no runtime gate for placement: `bin/mendix-gate.sh check` does not fail on it. Placement is
+enforced by being decided in the brief and required of the helper that builds, a documentation
+control, deliberately chosen (2026-08-19) over building an instrument. After the write, confirm the
+folder in the view output: `(parent 'Module.Doc)` for one document, `(folders 'Module)` for the paths,
+`(descendants (folder-at 'Module "path") 'Microflow)` for the content of one folder.
 
 Two consequences, stated so nobody mistakes silence for a pass:
 
-- **A regression will not be detected.** A document created outside the brief-and-agent path, or
-  by Studio Pro directly, lands wherever it lands and nothing says so.
+- **A regression will not be detected.** A document created outside the brief-and-helper path lands
+  wherever it lands and nothing says so.
 - **Existing projects are not repaired.** Modules that are already flat stay flat until somebody
-  writes the `MOVE` script by hand. `./mxcli -p <mpr> -c "SHOW FOLDERS"` lists every document under
-  `(module root)` per module and is the starting point for that.
+  writes the move script by hand. No Mendix CLI equivalent for a ready-made "list everything at module
+  root" report: compare `(documents 'Page 'Module)` and the other kinds against `(descendants (folder-at ...) ...)`
+  per folder, or load server skill `mendix-project`.
 
 ---
 
 ## Companion skills
 
-`module-brief.md` (where the folder plan is decided) · `learned-mdl-preflight.md` Step 0 (chosen
-alongside the write mode) · `modularize-domain.md` Step 3 (folders as the alternative to splitting
-a module) · `organize-project.md` (MDL syntax) · `agents/mdl-agent.md` (applies it at `create` time)
+`module-brief.md` (where the folder plan is decided) · `modularize-domain.md` Step 3 (folders as the
+alternative to splitting a module) · `agents/build-agent.md` (applies it at create time) ·
+`skills/mendixcli-idioms.md` (folder forms)

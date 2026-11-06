@@ -1,20 +1,20 @@
 # UI Pre-flight — Design Cross-Reference Before Building Pages
-**Applies to:** any mxcli project.
+**Applies to:** Mendix CLI 11.16 (MCP `read` / `apply`). Server skill for the forms: `mendix-pages`.
 
-**Purpose:** Before writing any `create page`, `alter page`, or `create snippet` MDL, cross-reference
+**Purpose:** Before writing any page or snippet (the `mendix-pages` forms), cross-reference
 the wireframe, design-system token file, and in-app StyleGallery examples. This prevents pages that
 are structurally correct but visually wrong (bare-Atlas styling, wrong class names, binding
 mismatches vs. the wireframe spec).
 
-**Companion skills:** `learned-page-patterns.md` (MDL gotchas), `design-artifacts.md` (how
+**Companion skills:** `learned-page-patterns.md` (page gotchas; its old-engine spellings do not apply), `design-artifacts.md` (how
 wireframes and the design system are produced), `iterative-build-loop.md` (Step 3 reads binding
 tables; Step 11 verifies against wireframe), `learned-skill-ux-audit.md` (post-build visual audit),
 `design-spacing.md` (**mandatory, not situational** — the spacing scale, rhythm hierarchy, and
 the page-header scaffold every page starts with), `oneshot-page-structure-patterns.md`
 (container/spacing/card repair mechanics once you've decided what the wireframe wants).
 
-**When to use:** Every time the mdl-agent (or main session) is about to draft a page or snippet.
-Not needed for pure microflow/domain/security scripts.
+**When to use:** Every time the build helper (or main session) is about to draft a page or snippet.
+Not needed for pure microflow/domain/security writes.
 
 **This file works only when its full text is in the drafting context.** Measured (A/B, 5 reps
 per arm on the same page, 2026-08-31, `process/preflight-skill-baseline-2026-08-31.md`): with
@@ -34,23 +34,25 @@ Before you build a page, or add a navigation item or button to open one, list th
 that already exist. Reach for the reference tools, not text search:
 
 ```
-mxcli impact  <Module.Microflow-or-Page> -p App.mpr   # what breaks if this changes
-mxcli callers <microflow>         -p App.mpr     # who calls it
-mxcli -p App.mpr -c "DESCRIBE PAGE <HomePage>"   # buttons and snippet calls already on it
+(usages 'Module.Microflow-or-Page)        ; MCP read: who references it, what breaks if it changes
+(find-name "HomePage" 'Page)              ; resolve the qualified name first
+(page-view 'Module.HomePage)              ; buttons and snippet calls already on it
+(pages-showing 'Module.Entity)            ; pages that show this entity
 ```
 
-`SEARCH '<Name>'` is a text grep, not a reference check: it will not surface a `show_page`
-action inside a page's widget tree, and an icon-only floating button has no caption for a
-browser scrape to match either. Two silent instruments agreeing is not confirmation.
+A text search is not a reference check: it will not surface a show-page action inside a page's
+widget tree, and an icon-only floating button has no caption for a browser scrape to match
+either. Two silent instruments agreeing is not confirmation. `(usages ...)` is the reference
+check.
 
-Then read the target page's own `Layout:`. A page on a popup layout
+Then read the target page's own layout in `(page-view 'M.P)`. A page on a popup layout
 (`ConversationalUI.Layout_FloatingPopup` and its kin) is a **popup, not a destination** — it is
 opened by a button passing a context object, and a navigation menu item cannot pass a page
 parameter. Route it through navigation only where the requirement asks for a dedicated page.
 
-Done when every caller, impact hit and page reference the commands above actually returned is
+Done when every usage and page reference the views above actually returned is
 named in your list — not summarized, not "(and others)" — and the new entry point states, in
-one line, which of those named results don't already cover the requirement.
+one line, which of those named results do not already cover the requirement.
 
 ## The Five Steps (all mandatory, in order)
 
@@ -119,7 +121,7 @@ while `mx check`, lint and e2e stayed green. Full story: `process/baseline-incid
 If there is no build yet, say so in the report block — "binding UNPROVEN, no build" is a legal
 answer and silence is not.
 
-**Hard rule (B1):** every `class:` value on a page widget must match a token in the project's
+**Hard rule (B1):** every class value on a page widget must match a token in the project's
 design-system file. Do not invent class names, do not use bare-Atlas class names as the only
 class on a design-system-styled widget, do not write inline styles.
 
@@ -136,16 +138,16 @@ shipped full-bleed against a 900px wireframe and only 1 rep even noticed the cla
 
 ### Step 3 — Find the closest StyleGallery example
 
-List `mdlsource/gallery/` (or wherever the project's in-app design gallery lives) — actually
+List the project's StyleGallery module: `(documents 'Page 'StyleGallery)` and `(documents 'Snippet 'StyleGallery)` (use the real gallery module name; `(find-name "X" 'Page)` if unsure). Actually
 list it; do not trust a remembered file inventory, because each project's gallery holds the
 components *its* design system has, under its own numbering. From the real listing, pick the
-file(s) whose component matches what you are building (a KPI-tile file for stat tiles, a grid
+document(s) whose component matches what you are building (a KPI-tile file for stat tiles, a grid
 file for list overviews, the home/scaffold page for page structure) and note in your report
-which files you read and which you rejected. (If the gallery has an AI copilot / chat frame
+which pages and snippets you read and which you rejected. (If the gallery has an AI copilot / chat frame
 snippet, it is the *frame* only; for the working chat surface read `skills/mendix-agent-ui.md`.)
 
-Read the **full file** and use it as the canonical MDL pattern to copy container nesting, widget
-naming conventions, and `class:` values from. If no gallery file matches, note this and fall back to
+Read the **full page** with `(page-view 'StyleGallery.X)` and use it as the canonical pattern to copy container nesting, widget
+naming conventions, and `class:` values from. If no gallery document matches, note this and fall back to
 the design-system HTML directly.
 
 **⛔ Reuse is mandatory, not optional.** If a gallery component exists for a pattern your page needs
@@ -161,12 +163,12 @@ component; a single aggregate metric → the KPI tile (not a record list).
 
 ### Step 4 — Cross-check before writing a single widget
 
-For each widget group in your planned MDL, verify every row:
+For each widget group in your planned page, verify every row:
 
 | Check | Verify |
 |-------|--------|
 | **Binding** | Attribute/datasource in your script matches the wireframe binding table |
-| **Class names** | Every `class:` value is present in `ds.css` / `main.scss` |
+| **Class names** | Every class value is present in `ds.css` / `main.scss` |
 | **Widget nesting** | Container depth mirrors the StyleGallery example |
 | **Component reuse** | Every pattern with an existing gallery component (badge, stepper, empty-state, KPI, card) uses that component — not plain text or a bare container |
 | **Block separation** | Every distinct content block the wireframe draws as its own section gets a `card` wrapper (project's design-system card component if one exists, else Atlas stock `card` design property) — not just a spaced, borderless container (`oneshot-page-structure-patterns.md` §6) |
@@ -178,86 +180,42 @@ For each widget group in your planned MDL, verify every row:
 | **Validation feedback** | Every form with a required/unique field surfaces a visible validation message on failed save (validation-message widget, or the form's own error display) — a save that fails silently (server rejects, UI shows nothing) is a P1, not a pass |
 | **Response after a write** | Every button whose action commits, deletes, or otherwise mutates data resolves, on success, to at least one of: a navigation (`show page`/`close page`), a validation/confirmation message on the object, or a data source provably re-scanned after the commit (the mutated object is the target widget's own selection, or the same microflow refreshes the list). A commit that returns to the same screen with no navigation, no message and no refreshing data source is a P1, not a pass — the object was saved and the screen looks untouched, which reads to a user as the button doing nothing. Symmetric to the row above: that one is "does failure say so," this one is "does success say so" — an unchanged screen is silent regardless of which one happened. (Real incident, 2026-09-01: a create-dashboard button committed and returned `true` with no navigation; the create form kept the same object's data, and the gallery below it was a separate microflow data source that does not re-run because a sibling committed. The user's own words: "after clicking new dashboard I don't see anything happening.") |
 | **Displayed facts** | Every status, count or freshness value the page shows is read from the source its `Displayed fact:` row in `PROJECT.md` names, never from the raw stored attribute behind it (`process-coherence-pass.md` pass 5). The field case: a badge added in a later task read the stored status and brought back "Notified" on four pages that an earlier fix had made read "Stopped" |
-| **Conditional visibility** | Any `visible:` expression on the widget is legal under the STOP table (safe on regular widgets; MCP-only inside `datagrid customContent` columns — BUG-18) |
-| **Class carrier** | Every `class:` value is on the widget its design-system entry names as the carrier. A class alone does not win the cascade: CONTAINER → a bare `<div>` with no competing rule, but ACTIONBUTTON carries Atlas's compound `.mx-button.btn` (0-2-0) which **beats a single class (0-1-0) and overrides it only partially** — background applies, `display`/`padding`/`font-size` do not. See `learned-stylegallery.md` → "The Mendix DOM contract" |
+| **Conditional visibility** | Any visibility expression on the widget is accepted by the dry run (`read`) and by `bin/mendix-gate.sh check`; load server skill `mendix-pages` for where it is allowed |
+| **Class carrier** | Every class value is on the widget its design-system entry names as the carrier. A class alone does not win the cascade: CONTAINER → a bare `<div>` with no competing rule, but ACTIONBUTTON carries Atlas's compound `.mx-button.btn` (0-2-0) which **beats a single class (0-1-0) and overrides it only partially** — background applies, `display`/`padding`/`font-size` do not. See `learned-stylegallery.md` → "The Mendix DOM contract" |
 | **Atlas carriers** | Rules for list view items, the page body or a timeline strip use the selectors in `learned-css-that-never-applied.md` § "Atlas carriers" |
 | **Computed class names** | Every `DynamicClasses` expression's **complete output set** exists in the stylesheet. Work out every string the expression can emit and confirm each has a rule — one that does not fails silently, as an empty or unstyled element beside a caption asserting otherwise. Note: **Mendix `div` is float division** (`63 div 10 = 6.3`), so `(x div 10) * 10` does not bucket |
 
-If a wireframe element cannot be expressed in MDL at all (e.g. association-mode COMBOBOX, cross-module
-widget datasource, `DatagridDropdownFilter` in ref mode), flag it before drafting — note which STOP
-rule applies and that MCP will handle it as a follow-up.
+If a wireframe element has no Mendix CLI form you can find (load server skill `mendix-pages` first), flag it before drafting and name the fallback.
 
 ---
 
 **Accessibility floor.** Every page has a meaningful title, every input a visible label, every informative image alt text, and every decorative image `alt=''`. Text contrast is >=4.5:1, buttons and inputs >=3:1, focus is always visible and never colour-only (but a keyboard-only ring: Mendix focuses the first nav item from script on every landing, so a plain `:focus-visible` ring shows to mouse users too. Recipe and the two-read check are in `learned-css-that-never-applied.md`), there is no positive tabindex, and link text names its destination.
 
-### Step 5 — Run the shell check before you exec (mechanical, seconds)
+### Step 5 — Run the checks before you apply (mechanical, seconds)
 
-Steps 1–4 are judgement and they are the substance. This step is the part a script can
-settle, and it exists because **judgement performed correctly still shipped the wrong
-shell on ten pages out of ten**:
+Steps 1–4 are judgement and they are the substance. Step 5 is what a check can settle, and it
+exists because **judgement performed correctly still shipped the wrong shell on ten pages out
+of ten**.
 
-```
-bin/check-page-shell.sh mdlsource/<your-page-script>.mdl
-```
+1. Dry run: send the page forms through MCP `read` first; fix every error, run again.
+2. `apply`, then `(save!)`, then `bin/mendix-gate.sh check` (0 errors).
+3. Read the page back with `(page-view 'M.P)` and compare the page column, the layout and
+   one H1 title against the wireframe by hand.
 
-It compares the drafted MDL against the wireframe on the three things the wireframe
-states unambiguously — the page column, the layout/nav shell, one `RenderMode: H1` —
-and exits non-zero on a mismatch. Run it **before** `bin/exec.sh`, alongside
-`mxcli check`; it reads files only, so it needs no app, no Studio Pro, and no
-screenshot, and it runs in a cloud/mobile session where the rest of Gate: UI cannot.
+No Mendix CLI equivalent: `bin/check-page-shell.sh` and `project-bin/page-fidelity.js` read
+old-engine page scripts, which Mendix CLI projects do not have. Skip them, say `NOT RUN, no page script`
+in the report block, and do the comparison in point 3. A shell mismatch (layout or page column
+wrong) is repaired by re-pointing the page's layout with the `mendix-pages` forms; load the
+server skill for the form, do not guess one.
 
-A **shell mismatch is scriptable to fix on mxcli ≥ v0.20.0** — layouts are authorable
-(`CREATE [OR REPLACE] LAYOUT`, `ALTER LAYOUT` with the full ALTER PAGE vocabulary), and
-`ALTER PAGES [IN <mod>] SET LAYOUT = X [WHERE LAYOUT = Y] [MAP (Old AS New)]` migrates
-every page in one statement, refusing a repoint that would strand a placeholder binding
-(the CE1613 the build would otherwise report page-by-page). `mxcli new` (≥ v0.20) also
-scaffolds a **project-owned** `<Module>.App_Default` layout rather than binding pages to
-Atlas's — so "the wireframe draws a top bar but the app renders a sidebar" is a one-script
-repair now, not the 20-script incident this file records. Editing `Atlas_Core` layouts is
-refused by mxcli (marketplace-owned); copy via `describe layout` → rename → exec instead,
-knowing the copy loses widgets MDL cannot spell (`Forms$SidebarToggleButton`, images).
+**A page-view comparison is not a LOOK pass, and must never be accepted as one.** It cannot
+show where an element sits. The `look` obligation is discharged by a person or an agent opening
+the rendered page (`(start-app! 'keep-data)` through `apply`, then a Playwright screenshot), at
+1280px and at 390px, and writing down what it saw.
 
-Then run the scored companion on the same draft:
-
-```
-node <toolkit>/project-bin/page-fidelity.js design/wireframes/<Page>.html <Page> mdlsource/<script>.mdl
-node <toolkit>/project-bin/page-fidelity.js 'design/prototype.html#/<route>' <Page> mdlsource/<script>.mdl
-```
-
-Both lines score the same screen identically; quote the route form, since `#` starts a comment in
-some shells. An unknown route exits 2 and names the routes the prototype has.
-
-**Every run is stored.** The scorer appends its result to the project's
-`docs/PAGE-FIDELITY.tsv` — the first row for a page is that page's **first-build score
-of record**, the number the ≥80% target judges; later rows for the same page show the
-rework curve. This is not optional bookkeeping the session may skip: the log is written
-by the instrument itself, so a page with no row in the TSV is a page that was never
-scored — visible at gate time, not reconstructed afterwards (the MarkUseCase field run,
-2026-08-27, built its first pages with no fidelity trace at all, and "what went wrong"
-had to be reconstructed from a session status line). Run it again after `exec` against
-`DESCRIBE` output (`-` for stdin) to record what actually landed in the model.
-
-**Stub pages are exempt — by flag, never by inference.** A forward-reference stub
-(`iterative-build-loop.md` § "Forward references": a page created only so a later
-script's references resolve, replaced by its real script) is deliberately not the
-build, so it must not become the first-build score of record. Score it with
-`--stub`: the row lands marked `stub` and the target skips it — the **first
-non-stub row** is the score of record. The flag is a declaration, exactly like a
-gate waiver: if you didn't declare it a stub at scoring time, it scores as what
-it is. "It was meant as a stub" after a bad score is not a category — it is the
-bad score.
-
-**A fidelity score is not a LOOK pass, and must never be accepted as one.**
-`page-fidelity.js` matches identifiers in the page MDL against the wireframe's text. It
-cannot see where an element sits, only that the name occurs (2026-09-19: two screens scored
-100% fidelity with 58% and 40% of their wireframe elements in place). So a high fidelity score
-closes nothing — the `look` obligation is discharged by a person or an agent opening the
-rendered page, at 1280px and at 390px, and writing down what it saw. Use the fidelity score
-for the rework curve between LOOK passes, never in place of one.
-
-The measurements behind this step — first-build fidelity, fidelity vs. element checklist, the
-2026-08-31 A/B — are in `process/baseline-incident-history.md` § UI2–UI4.
+If the project still keeps `docs/PAGE-FIDELITY.tsv`, keep appending the by-hand result per page
+(first row = first-build score of record, later rows = rework curve); a page with no row was
+never scored. Forward-reference stubs are marked `stub`, never inferred.
 
 ---
 
@@ -269,22 +227,20 @@ When you report the completed script back to the main session, include a **UI cr
 UI cross-reference:
   Wireframe:       design/wireframes/<filename>.html [read — binding table extracted]
   Design system:   design/ds.css — classes used: <list the class names>
-  Gallery example:  mdlsource/gallery/<filename>.mdl
+  Gallery example:  StyleGallery.<page or snippet name> [read via page-view]
   Components reused: <badge / stepper / empty-state / KPI used — or "none needed">
   Reuse skipped:    <any existing gallery component deliberately NOT used, with reason — or "none">
   Empty states:     <every grid/gallery on the page has a zero-result message: yes/no>
-  Gaps / MCP fallbacks: <any element flagged as STOP, or "none">
-  Shell check:      bin/check-page-shell.sh — <N page(s), N violation(s)> [or: NOT RUN, and why]
-  Fidelity score:   page-fidelity.js — <NN% (headings a/b, actions c/d, …)>, logged to docs/PAGE-FIDELITY.tsv [or: NOT RUN, and why]
-  Class promotion:  self-audit diff (learned-stylegallery.md § "Keep the two files self-auditing") — <N never-promoted class(es), expect 0> [or: NOT RUN, and why]
+  Gaps:             <any element with no Mendix CLI form found, or "none">
+  Shell check:      by hand from page-view — <column, layout, one H1: yes/no each> [or: NOT RUN, and why]
+  Page gate:        dry run clean, apply, (save!), bin/mendix-gate.sh check 0 errors [or: NOT RUN, and why]
+  Class promotion:  self-audit diff (learned-stylegallery.md, "Keep the two files self-auditing") — <N never-promoted class(es), expect 0> [or: NOT RUN, and why]
 ```
 
 The class-promotion row exists because a page can be perfect and still render unstyled: every
-class it uses lives in `ds.css`, and `ds.css` never ships — only the `main.scss` port does.
-`mxcli theme apply` does **not** do that port (it moves palette tokens only — the trap that
-cost the MarkUseCase build every styled element on every page, 2026-08-28). One `diff`
-command answers it.
+class it uses lives in `ds.css`, and `ds.css` never ships, only the `main.scss` port does. A
+palette-only theme step does not do that port. One `diff` command answers it.
 
-**The shell-check, fidelity-score and class-promotion lines are the rows in this block with a denominator, and they are not optional.** Every other line is a claim the author grades themselves; that is what made this block unfalsifiable, and a block nobody can fail is not a check. `NOT RUN` is a legal value — silence is not. A fidelity score below 80% on a first build is not a failure to hide — it is the number that tells the next step (fix before the next page, per `ui-loop.md`), and the TSV row is already written either way.
+**The shell-check, page-gate and class-promotion lines are the rows in this block with a denominator, and they are not optional.** Every other line is a claim the author grades themselves; that is what made this block unfalsifiable, and a block nobody can fail is not a check. `NOT RUN` is a legal value — silence is not. A shell mismatch on a first build is not a failure to hide; it tells the next step (fix before the next page, per `ui-loop.md`).
 
 If no wireframe existed, say so explicitly here. Never silently skip this block.

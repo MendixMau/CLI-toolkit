@@ -1,12 +1,12 @@
 # Skill: unhappy-path-testing — every case cites a requirement, or a house rule, before it runs
 
-**Applies to:** any built module with a form, a role-gated action, or a REST backend; any mxcli project.
+**Applies to:** any built module with a form, a role-gated action, or a REST backend; any project built with Mendix CLI 11.16.
 **Purpose:** e2e beyond the happy journeys — missing fields, invalid values, wrong state, wrong role,
 a down or slow backend, stale data, double clicks — with every case tied to a cite so its result can
 be *judged*, not just recorded. Also for the moment an agent must decide whether odd behaviour is a defect.
 **Source:** a warehouse-management demo project, 2026-09-24/25 — 45 cases, 5 modules, 5 overnight runs,
 then one fix loop. Promoted 2026-10-08.
-**Companion skills:** `journey-proof.md` (runs first), `monkey-test.md` (runs after), `learned-db-assertions.md`,
+**Companion skills:** `journey-proof.md` (runs first), `monkey-test.md` (runs after),
 `e2e-harness-base.md`, `testing-shape.md`.
 
 ---
@@ -22,12 +22,12 @@ defect hides in plain sight.
 
 Write `docs/handoffs/unhappy-path-matrix.md` before any spec. One row per case:
 
-| ID | Requirement cite | Scenario | Expected per requirement | Assertion (UI **and** DB) | Status |
+| ID | Requirement cite | Scenario | Expected per requirement | Assertion (UI **and** data read back) | Status |
 
 - **Cite** is a quote with its source, e.g. a BRD business rule, the entity's own doc comment, a
-  `not null error '…'` in the domain model, a page's `Visible:` expression, or a grant line read
-  with `DESCRIBE`. Read the **live model**, not `mdlsource/`: a committed script is not an
-  executed one (`tool-output-is-not-ground-truth.md`).
+  a required-field rule in the domain model, a page's visibility expression, or a grant line read
+  with `(entity-view 'M.E)`, `(page-view 'M.P)` or `(access-view 'M)`. Read the **live model**, not a
+  committed script: a script in the repo is not an executed one (`tool-output-is-not-ground-truth.md`).
 - **Status** is filled by the run, never by hand:
   - **PASS**: the app does what the cite says.
   - **GAP**: the app does what the cite forbids, or does not do what it demands. A real finding.
@@ -42,7 +42,7 @@ Write `docs/handoffs/unhappy-path-matrix.md` before any spec. One row per case:
 
 For each entity or screen, write at least one case per applicable row:
 
-1. **Required fields**: blank, and a single space (does `not null` stop whitespace?).
+1. **Required fields**: blank, and a single space (does the required rule stop whitespace?).
 2. **Length and format**: one past the column width, a bad format against a stated pattern.
 3. **Duplicates**: a second record with the same business key.
 4. **Cancel**: fill the form, cancel, check that no row exists.
@@ -54,7 +54,7 @@ For each entity or screen, write at least one case per applicable row:
    5xx, empty body, slow. Assert the user sees a sentence, not a stack trace or a blank list.
 9. **Concurrency**: two sessions, one stale write; the app should say so, not overwrite.
 10. **Empty results**: a search that matches nothing; is there an empty-state message?
-11. **Security posture**: grants read from the model (anonymous CRUD, over-broad module roles).
+11. **Security posture**: grants read from the model with `(access-view 'M)` (anonymous CRUD, over-broad module roles).
     Report as findings; do not drive them through Playwright.
 
 ## The house-rules fallback: UNSPECIFIED must not be a hiding place
@@ -83,9 +83,9 @@ Decisions ("fix, or accept as designed?"); do not fix them unasked.
 
 ## Assertions that cannot pass vacuously
 
-- **UI and DB, both.** "Error text visible" alone passes when the form never saved anyway. Count
-  rows in the DB before and after, with the same filter the case is about
-  (`learned-db-assertions.md` for the mechanics).
+- **UI and data, both.** "Error text visible" alone passes when the form never saved anyway. Count
+  rows before and after, with the same filter the case is about. No Mendix CLI equivalent for the
+  OQL/SQL channel: read the count back in the UI (a grid with its total, or an overview page), as a second role if needed.
 - **Guard the precondition.** Assert that the record under test exists and is in the state the
   case needs, before acting. A case on a released route passes trivially if the seed has none.
 - **Log in as a real non-admin role, and assert the username on screen.** A harness that falls

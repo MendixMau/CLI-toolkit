@@ -1,849 +1,257 @@
-# Iterative Build Loop — BRD to Running Mendix App
-**Applies to:** any mxcli project (migration and greenfield alike).
-**Requires:** bash and Python 3 — this skill runs toolkit shell scripts. Run `bin/doctor.sh` once on a new machine; it names anything missing and how to get it. Windows: use Git Bash, and see the Prerequisites section of `conversion-runbook.md`.
-**Purpose:** Per-module build discipline for mxcli-assisted Mendix development. Replaces bulk MDL generation with a verified, iterative gate per module.
-**Companion skills:** `brd-to-build-plan.md` (upstream — produces the plan this loop executes), `migration-pipeline.md`, `conversion-runbook.md` (Stage 5 — where the coverage checklist below gets confirmed with the user, not just self-extracted), `mdl-cookbook-microflows.md`, `bug-logs/mxcli-bugs.md`
+# Iterative Build Loop: BRD to Running Mendix App
+**Applies to:** any project built with Mendix CLI 11.16 (migration and greenfield alike). The mechanics are in `mendixcli-build-loop.md`; this file keeps the method.
+**Requires:** the Mendix CLI MCP server (`bin/mendix-serve.sh`), `bin/mendix-gate.sh`, `bin/row.sh`. Run `bin/doctor.sh` once on a new machine.
+**Purpose:** Per-module build discipline: one verified gate per row, drafted just in time, with "done" meaning the feature works for a real role. Replaces bulk generation of a module in one go.
+**Companion skills:** `brd-to-build-plan.md` (upstream, produces the plan this loop executes), `conversion-runbook.md` (Stage 5, where the coverage checklist below is confirmed with the user, not just self-extracted), `mendixcli-build-loop.md` (the commands), `mendixcli-idioms.md` and `mendixcli-gotchas.md` (forms and traps), `ROUTING-MENDIXCLI.md` (translation table).
 
 ---
 
 ## When to Use This Skill
 
-- You have a build plan from `brd-to-build-plan.md` (module dependency order, resolved architecture questions, script sequence) and are ready to execute it in Mendix
-- You want to avoid the pattern of "pages built but wrong" — where CE-error-free ≠ functionally correct
-- You are working with mxcli + MDL scripting and need to know when to fall back to Studio Pro
+- You have a build plan from `brd-to-build-plan.md` (module order, resolved architecture questions, row sequence) and are ready to execute it.
+- You want to avoid "pages built but wrong", where a clean check is not the same as functionally correct.
+- Read it at Stage 5 start together with `mendixcli-build-loop.md`. Where the two differ on a command, the build loop wins.
 
 ---
 
 ## Core Principle
 
-The build gate is **not** "0 CE errors." It is:
+A row is done only when all four hold:
 
-1. 0 CE errors **+**
-2. Happy path verified as a demo user **+**
-3. Every visible source field has a real widget binding **+**
-4. The module's **business-rule coverage checklist** passes — not just extracted, but confirmed with the user at Stage 5 kickoff (`conversion-runbook.md`) as the actual definition of "done," and verified by `gate-agent` alongside Gate: BUILD, not left as a step someone might skip under time pressure.
+1. The check and the build are clean (`bin/mendix-gate.sh check <row>` = 0 errors; `build` at the points the build loop names).
+2. The happy path works as a non-admin demo user.
+3. Every visible source field has a real widget binding.
+4. The module's **business-rule coverage checklist** passes. It is not just extracted: the user confirmed it at Stage 5 kickoff (`conversion-runbook.md`) as the definition of "done", and `gate-agent` verifies it next to the build gate. It is not a step someone may skip under time pressure.
 
-A page with a stub banner and no data below it is a missing feature, not a stub. **CE-error-free ≠ done — the coverage checklist is what "done" means.**
+A page with a stub banner and no data below it is a missing feature, not a stub. **A clean check is not done; the coverage checklist is what done means.**
 
-**Corollary — MDL is drafted just-in-time, never stockpiled.** Scripts for phase N are written only
-after phase N−1 has passed this gate. A backlog of pre-written, never-executed scripts is a defect,
-not a head start: each one encodes assumptions about a model state that the intervening gates may
-have changed (see `brd-to-build-plan.md`, "The build plan contains no MDL").
+**Corollary: scripts are drafted just in time, never stockpiled.** The script for row N is written after row N-1 passed its gate. A backlog of pre-written, never-applied scripts is a defect: each one encodes assumptions about a model state that the intervening rows may have changed (`brd-to-build-plan.md`, "The build plan contains no script").
 
-### Marking a script DONE (completed-implemented-tested)
+### Marking a row DONE
 
-Once — and only once — a script has passed the **full** gate above (0 CE / mxbuild-clean **+** happy-path verified **+** coverage checklist), rename it with a `done-` filename prefix so the working set always shows *what's left to build*:
+The `done-` signal is a TIMELOG row plus a `Step <n>` commit, written once the row has passed the **full** gate above. It is not a file rename.
 
-```
-git mv mdlsource/<NN-name>.mdl mdlsource/done-<NN-name>.mdl
-```
+- Commit the row's `scripts/<row>.scm`, the `Step <n>` message and the TIMELOG row together, so "done" and "committed" are atomic.
+- A script that only passed the dry run, or was only applied, without the happy-path and coverage check, is not done. `done` means the *feature* works, not that the write ran.
+- If a later row invalidates a done row, reopen it: new TIMELOG row, fix by a new script, same gate again.
+- The phase status in the progress tracker and the TIMELOG rows must agree; when every row of a phase is logged, that phase flips to done.
 
-- **A script named `<NN-name>.mdl` = still pending or in-flight. A script named `done-<NN-name>.mdl` = executed, mxbuild-clean, and verified.** The filename itself is the "which MDL is finished" signal (no separate folder); git commits per phase remain the authoritative history.
-- Rename in the **same commit** as the phase gate pass (so "done" and "committed" are atomic).
-- The file stays in place and re-runnable — if a later phase invalidates it, rename back (drop the `done-` prefix), fix, re-exec, re-done.
-- Do **not** rename a script that only passed `mxcli check` or only exec'd without the happy-path/coverage check — `done-` means the *feature* works, not just that the MDL ran (mirrors the Core Principle: CE-error-free ≠ done).
-
-`progress-report.html` phase status and the `done-` prefixes should agree — when every script for a phase is `done-`, that phase flips to ✓ in the tracker.
-
-`project-bin/exec.sh` prints this rename reminder at the moment a script's gate passes clean.
-`project-bin/done-drift-check.sh` (surfaced automatically by `close-task.sh`) is the backstop for
-anything missed at that moment — it flags gate-clean scripts still missing their `done-` prefix,
-and flags `architecture/build-plan.md` as stale once several BUILD-LOG rows have landed since it
-was last touched. Neither auto-renames or blocks anything; both are informational only.
-
-### Reopening Studio Pro and proposing to run the app
-
-**An `mxcli` write never reaches a *running* Studio Pro.** SP holds the model in memory, so until it reopens, the change exists on disk and nowhere the user can see. That makes the reopen part of the gate, not an afterthought — and it is the step that turns "the MDL ran" into "the feature works," which the DONE rule above already insists on.
-
-`project-bin/exec.sh` closes this automatically on gate pass:
-
-| `SP_RESTART` | Behaviour |
-|---|---|
-| `1` | reopen without asking — agent turns, CI, chained scripts |
-| `0` | print the hint only (pre-2026-08-11 behaviour) |
-| unset | prompt when interactive; print the hint when there is no TTY |
-
-It delegates to `restart-sp.sh`, which targets **only** the SP holding this project's `.mpr` (via `lsof`) — two projects open at once is normal, and killing the wrong one loses unsaved work. Defaults are conservative: no TTY means nothing is touched.
-
-**Never end a build turn with "Studio Pro needs a restart" as a note for the user to action** — offer it, and on a yes, do it.
-
-Two mechanics worth knowing before automating this yourself:
-
-- **A synthesized `Cmd+Q` does not register on Studio Pro.** Use `osascript -e 'tell application "Mendix Studio Pro <version>" to quit'`; SP then releases its own lock file cleanly. Verify with `pgrep -f studiopro` and confirm `*.mpr.lock` is gone **before** any mxcli write — the standing rule that mxcli must never touch a `.mpr` while SP has it open applies to reads too.
-- `restart-sp.sh` prompts for confirmation by default; pass `AUTO_SP=1` when calling it from a script or an agent turn, which cannot answer it.
-
-The loop, end to end: **close SP → exec → gate → `done-` rename → reopen SP → propose Run Locally.**
+The reopen-the-editor step of the original loop (an external write never reaching a running editor) has no Mendix CLI equivalent: the apply works on the model the server holds and `(save!)` writes it, so there is nothing to reopen. Never end a turn with "restart the editor" as a note for the user.
 
 ---
 
-## Requirements Drift-Sync Rule — BRDs stay live, not just historical
+## Requirements Drift-Sync Rule: BRDs stay live, not just historical
 
-BRDs (`analysis/knowledge-base/brd/*.brd.json` or the project's equivalent) are the source of truth
-every downstream stage reads from — `mdl-agent` synthesizes scripts from them, `gate-agent` checks
-coverage against them, a future `ba-agent` module-brief pass inherits whatever they say. `PROJECT.md`'s
-Decisions table is an **append-only log** of what was decided and why — it is not itself the current
-definition of behavior. If a later-stage decision (an architecture refinement, a build-time judgment
-call, a bug found mid-scripting) changes what a BRD asserts and the BRD is never updated, the two
-diverge silently. Nobody notices until a future agent reads the stale BRD and inherits a wrong
-assumption.
+BRDs (`analysis/knowledge-base/brd/*.brd.json` or the project's equivalent) are the source of truth every downstream stage reads: `build-agent` builds from them, `gate-agent` checks coverage against them, a later `ba-agent` module-brief pass inherits whatever they say. The `PROJECT.md` Decisions table is an append-only log of what was decided, not the current definition of behaviour. If a later decision changes what a BRD asserts and the BRD is not updated, the two diverge silently and a future agent inherits the stale claim.
 
-**Trigger — sync immediately, same session, when a confirmed decision does any of:**
-- Resolves or contradicts an `openQuestions` entry already recorded in a BRD
-- Changes the documented `purpose`, `returns`, `notes`, or `validations` of a microflow/page a BRD
-  already specs
-- Adds or changes a business rule a BRD's behavior section already encodes
+**Trigger, sync immediately in the same session, when a confirmed decision does any of:**
+- Resolves or contradicts an `openQuestions` entry in a BRD.
+- Changes the `purpose`, `returns`, `notes` or `validations` of a microflow or page a BRD already specs.
+- Adds or changes a business rule a BRD behaviour section already encodes.
 
-**Do not trigger** for decisions a BRD never made a claim about (internal naming, layout choice, an
-enum's internal value set) — there's nothing to drift, and syncing anyway is noise.
+**Do not trigger** for decisions a BRD never made a claim about (internal naming, layout choice, an enumeration's internal values).
 
-**Wireframes** → see `conversion-runbook.md` § 3b "Wireframes" (same trigger, visually observable changes only).
-
-**User feedback mid-build** ("also add X", a remark on a screenshot) starts one step earlier, in
-`change-intake.md`. It gets a `## Change log` row before any edit, the BRD or wireframe is edited
-before the MDL, and the script runs as `./bin/exec.sh --cr CR-NN`. This rule is that loop's
-BRD-sync step.
-
-**Mechanism:** the lead names which BRD/wireframe file(s) the decision touches at the moment it
-logs the decision to `PROJECT.md`. A helper that reaches the decision (`mdl-agent`, `gate-agent`)
-reports it to the lead rather than writing `PROJECT.md` itself (owners: `change-intake.md`). If none, say so explicitly ("no BRD touched — internal/architectural only")
-— a conscious skip, not a silent one.
-
-**Marker convention + enforcement** (ownership and cadence live in `conversion-runbook.md` §3b):
-tag the decision's `PROJECT.md` Notes cell `[sync: <files> UNSYNCED]` when it's pending, and `ba-agent`
-flips it to `[sync: <files> synced <YYYY-MM-DD>]` after re-syncing. `bin/gate-check.sh` greps for the
-`UNSYNCED` marker and **blocks every stage gate** until it's flushed — this is the mechanical backstop
-that makes the rule stick, not just this prose. `[sync: none]` records a conscious "nothing to sync".
-
-**Don't batch by a fixed count** ("sync every N decisions"). The cost that matters is the drift
-*window*, not the sync *frequency* — a stale BRD sitting for "N more decisions" is exactly how drift
-becomes invisible. The actual sync is usually a small, targeted diff (one purpose string, one
-validations entry, one openQuestions status flip) — cheap enough to do the moment the decision lands.
-
-This rule closes a real gap: nothing in the stage-forward pipeline (BRD → architecture → build)
-naturally flows *backward* when a later stage changes something an earlier BRD claimed. It was
-written after live drift was found on a real project (a PLM parts-flow project, 2026-07-21): a Stage-3
-workflow refinement changed a microflow's query behavior and added a new validation, but the BRD
-still had the old (wrong) description and two already-resolved open questions still marked "Open."
+- Wireframes: `conversion-runbook.md` §3b "Wireframes" (same trigger, visible changes only).
+- User feedback mid-build ("also add X", a remark on a screenshot) starts one step earlier, in `change-intake.md`: a `## Change log` row before any edit, the BRD or wireframe is edited before the script, and the row script carries the CR id in its header comment and in the `Step <n>` commit message. This rule is that loop's BRD-sync step. The original `exec.sh --cr CR-NN` flag has no Mendix CLI equivalent: the header comment and commit message are the trace.
+- Mechanism: the lead names which BRD or wireframe files the decision touches when it logs the decision to `PROJECT.md`; if none, it says so ("no BRD touched, internal only"). A helper that reaches a decision reports it to the lead and never writes `PROJECT.md` itself.
+- Marker: tag the decision's Notes cell `[sync: <files> UNSYNCED]` while pending; `ba-agent` flips it to `[sync: <files> synced <YYYY-MM-DD>]`. `bin/gate-check.sh` blocks every stage gate while an `UNSYNCED` marker exists. `[sync: none]` records a conscious "nothing to sync".
+- Do not batch by a fixed count. The cost is the drift window, not the frequency; the sync is usually one purpose string or one status flip.
 
 ---
 
-## Pre-Module Checklist (before writing any MDL)
+## Pre-Module Checklist (before writing any script)
 
-> **Live visibility rule:** the moment this checklist is confirmed, post it — plus the build
-> sequence below — in the chat with status marks, and keep it updated as each item lands. See
-> `conversion-runbook.md` §1b (Live Checklist Protocol). The user must never have to ask
-> "what are we doing right now?" mid-module.
+> **Live visibility rule:** the moment this checklist is confirmed, post it with the build sequence in the chat with status marks and keep it current (`conversion-runbook.md` §1b, Live Checklist Protocol). The user never has to ask what is happening right now.
 
-Run this before scripting each module:
-
-- [ ] **Module brief exists and passes its ready-check.** `architecture/modules/<Module>/module-brief.md` must exist (authored by `ba-agent` translation mode, per `module-brief.md`) with every ready-check box ticked: every screen has a wireframe, the access table covers every element, no open business question blocks this phase, write mode chosen for every STOP-row element. **No brief, or an unchecked ready-check item touching this phase → STOP.** Produce/complete the brief first — do not let the `mdl-agent` synthesize the module from raw BRDs. This is the just-in-time gate. `gate-check.sh` cannot require all briefs at Stage 4 (they don't all exist yet), so the ordering guarantee lives where the build actually gets its orders: every phase opens with a **`BRIEF` row** (`brd-to-build-plan.md` Step 5) — a check-then-create carrying its own `State` cell: does the brief exist and cover this phase's rows, and if not, write or extend it. `project-bin/exec.sh` **warns** if a script writes to a module with no brief — satisfied by either `architecture/modules/<M>/module-brief.md` or a `## Module brief — <M>` heading in the build plan (the single-module merged form) — but it does not refuse, and says nothing at all in a project with no build plan. À-la-carte use of this toolkit is a supported choice; the warning is a signal that a planned row was skipped, not a gate.
-- [ ] **The project brain is on — or deliberately off.** Skip this item when PROJECT.md says `Context packs: no-brain` or `off` (a CLI release changed `mxcli brain`, or the app does not use it). Otherwise: `docs/brain/` exists beside the `.mpr` (`mxcli brain init`, once per app). The module's requirements are captured into their slice with FORWARD anchors at what will be built (`mxcli brain capture "<requirement>" --slice <slice> -a @Module.Element`, then `promote`), so `mxcli brain plan` reports BUILT/PLANNED from the model — progress nobody self-reports. A *why* learned while building (pattern chosen, trap hit) is captured with a BACKWARD anchor; a person promotes it (`close-the-loop.md`).
-- [ ] **Each dispatch gets a pack.** Before handing a step to `mdl-agent`: `bin/context-pack.sh <Module> <Step> --out .mxcli/packs/<Module>-<Step>.md`, and give the helper that path instead of a reading list. Exit 1 means a name in the brief's Build steps row is not in the model — fix the brief before dispatching. Exit 3 means packs are switched off (`Context packs: off` in PROJECT.md) or the brief has no Build steps table (written before packs existed — don't retrofit it mid-build): dispatch with the reading list instead (the brief, the BRD rows, the skills the step needs). A *Build step* is one dispatch, one script; a build-plan `BUILD` row is one use case and usually lists several steps (`brd-to-build-plan.md` Step 3).
-- [ ] Read source screenshots for this module top-to-bottom
-- [ ] Read the feature doc (F-doc or BRD) for this module
+- [ ] **Module brief exists and passes its ready-check.** `architecture/modules/<Module>/module-brief.md` (authored by `ba-agent`, per `module-brief.md`) with every ready-check box ticked: every screen has a wireframe, the access table covers every element, no open business question blocks this phase, a write mode is chosen for every STOP-row element. **No brief, or an unchecked item touching this phase: STOP.** Produce the brief first; do not let `build-agent` build a module from raw BRDs. Every phase opens with a `BRIEF` row (`brd-to-build-plan.md` Step 5), a check-then-create. Satisfied by the module-brief file or a `## Module brief: <M>` heading in the build plan (single-module form). Nothing refuses the apply; a missing brief is a signal that a planned row was skipped.
+- [ ] **Each dispatch gets a pack.** Before handing a row to `build-agent`: `bin/mendixcli-pack.sh <Module> <row> --out docs/packs/<Module>-<row>.md`, and give the helper that path instead of a reading list. Exit 1 means a name the row reads is not in the model yet: merge that row first. A *build step* is one dispatch, one script; a build-plan `BUILD` row is one use case and may list several steps (`brd-to-build-plan.md` Step 3).
+- [ ] Read the source screenshots for this module top to bottom.
+- [ ] Read the feature doc (F-doc or BRD) for this module.
 - [ ] Extract the build checklist from the feature doc:
-  - **Mandatory fields** → widget `Required` settings
-  - **System-derived / read-only fields** → `Editable: Never`
-  - **Conditional visibility** → container `Visible` expressions
-  - **Validation rules** → `VAL_` microflows to implement **and a visible validation message on the page** — the rule firing server-side is not enough; the user must see why a save failed (a silent 4xx/5xx is a P1 in the UI review loop)
-  - **Enumerations / lookups** → correct widget type (combobox, radiobuttons) — set from the start, not patched later
-- [ ] **Confirm this checklist with the user before scripting, not after.** This is the per-module business-rule coverage checklist `conversion-runbook.md` Stage 5 asks the user to confirm — the item that decides whether the module is actually done. `ba-agent` owns getting the confirmation; `gate-agent` owns verifying it was met, alongside Gate: BUILD (below), before the module is marked done. A checklist nobody signed off on is just a private To-Do — it doesn't count as the definition of done.
-- [ ] **If this module contains a `CREATE WORKFLOW`: read `workflow-structure-rules.md` before writing it** — the whole file, in this session, not a citation of it. Then carry its §12 counts and the build plan's construct row into the module checklist: every construct the Stage-3 diagram asks for is either written in MDL here, or is a numbered **hand-add in Studio Pro** row that must be ticked before the module is marked done. A hand-add row silently dropped is invisible to `mxcli check`, to `mx check`, and to the module's own tests — the model is green and the construct is absent. Copy the hand-add rows verbatim from `brd-to-build-plan.md` → "A module carrying a workflow gets a construct row"; do not re-derive them.
-- [ ] Identify all pages/microflows this module will reference that don't exist yet → create stubs first (separate script, apply before the main script)
-- [ ] MPR snapshot rotation is in place (see below) — do **not** make ad-hoc copies like `Project.mpr.backup`
-
-### MPR snapshot rotation (the crash net)
-
-Ad-hoc backup copies (`.mpr.backup`, `.mpr.pre-something`) accumulate, rot, and nobody remembers what they were. Use a **bounded, automated rotation** instead.
-
-**Critical:** an MPR project is two parts — `Project.mpr` (SQLite index) and `mprcontents/` (BSON unit files holding the actual model data). Snapshotting only the `.mpr` is incomplete. A corrupted `mprcontents/` file cannot be restored from the `.mpr` alone, and Studio Pro will refuse to open the project with a `KeyNotFoundException` referencing a missing GUID. **Always snapshot both.**
-
-- Project has `bin/snapshot-mpr.sh` and `bin/restore-mpr.sh`.
-- **`bin/exec.sh` calls `snapshot-mpr.sh` automatically** — use exec.sh as the standard build command. Only run `bash bin/snapshot-mpr.sh` manually if calling `mxcli exec` directly (bypassing exec.sh).
-- Keeps 5 newest snapshots, prunes older ones automatically.
-- Git commits per phase gate are the real history (`mprcontents/` tracked). Snapshots only cover mid-session corruption between commits.
-
-#### `bin/snapshot-mpr.sh`
-
-```bash
-#!/usr/bin/env bash
-# Snapshot MPR + mprcontents before a script batch. Prunes to 5 newest.
-set -euo pipefail
-cd "$(dirname "$0")/.."
-
-MPR="$(ls *.mpr | head -1)"
-CONTENTS_DIR="mprcontents"
-SNAP_DIR=".mpr-snapshots"
-TIMESTAMP=$(date +%Y%m%d-%H%M%S)
-DEST="$SNAP_DIR/$TIMESTAMP"
-
-mkdir -p "$DEST"
-cp "$MPR" "$DEST/$MPR"
-[ -d "$CONTENTS_DIR" ] && cp -r "$CONTENTS_DIR" "$DEST/$CONTENTS_DIR"
-
-echo "Snapshot saved: $DEST"
-ls -dt "$SNAP_DIR"/20* 2>/dev/null | tail -n +6 | while read -r old; do rm -rf "$old"; echo "Pruned: $old"; done
-echo "$(ls -d "$SNAP_DIR"/20* 2>/dev/null | wc -l | tr -d ' ') snapshot(s) kept"
-```
-
-#### `bin/restore-mpr.sh`
-
-```bash
-#!/usr/bin/env bash
-# Restore MPR + mprcontents from a snapshot.
-# Usage: bash bin/restore-mpr.sh [snapshot-dir]   (defaults to newest)
-set -euo pipefail
-cd "$(dirname "$0")/.."
-
-MPR="$(ls *.mpr | head -1)"
-CONTENTS_DIR="mprcontents"
-SNAP_DIR=".mpr-snapshots"
-
-SNAP="${1:-$(ls -dt "$SNAP_DIR"/20* 2>/dev/null | head -1)}"
-[ -z "$SNAP" ] && { echo "ERROR: no snapshots in $SNAP_DIR"; exit 1; }
-[ ! -f "$SNAP/$MPR" ] && { echo "ERROR: snapshot missing $MPR"; exit 1; }
-
-echo "Restoring from: $SNAP"
-cp "$SNAP/$MPR" "$MPR" && echo "  Restored: $MPR"
-if [ -d "$SNAP/$CONTENTS_DIR" ]; then
-  rm -rf "$CONTENTS_DIR"
-  cp -r "$SNAP/$CONTENTS_DIR" "$CONTENTS_DIR"
-  echo "  Restored: $CONTENTS_DIR"
-else
-  echo "  WARNING: snapshot has no $CONTENTS_DIR — MPR index only (may be incomplete)"
-fi
-echo "Restore complete."
-```
-
-Add `.mpr-snapshots/` to the project `.gitignore`.
-
-The two scripts above are printed to show what they do. **`project-bin/snapshot-mpr.sh` and
-`project-bin/restore-mpr.sh` are the authoritative copies** — install them with
-`bin/init-project.sh` rather than pasting from here.
-
-#### When Studio Pro crashes on open (KeyNotFoundException / AggregateException)
-
-This means a BSON unit file references a GUID that no longer exists in the model — typically caused by dropping an entity that pages or cross-module associations still point to. `mxcli` can still read/write the MPR; only `mx check` and Studio Pro fail.
-
-**Recovery procedure:**
-1. `bash bin/restore-mpr.sh` — restore both `.mpr` and `mprcontents/` from the newest snapshot
-2. If no clean snapshot is available: use `mxcli` to surgically drop the documents that reference the missing GUID, then recreate them clean
-3. After recovery, re-run `./bin/exec.sh` on a no-op/next script (its mxbuild gate re-validates the model), or open the project in Studio Pro to confirm it loads cleanly, before proceeding
+  - **Mandatory fields** to widget `Required` settings.
+  - **System-derived or read-only fields** to not editable.
+  - **Conditional visibility** to container `Visible` expressions.
+  - **Validation rules** to validation microflows **and a visible validation message on the page**. The rule firing server-side is not enough; the user must see why a save failed (a silent 4xx/5xx is a P1 in the UI review loop).
+  - **Enumerations and lookups** to the right widget type (combobox, radio buttons), set from the start, not patched later.
+- [ ] **Confirm this checklist with the user before scripting, not after.** It is the per-module business-rule coverage checklist that `conversion-runbook.md` Stage 5 asks the user to confirm. `ba-agent` owns getting the confirmation; `gate-agent` owns verifying it was met, next to the build gate, before the module is marked done. A checklist nobody signed off on is a private To-Do and does not count as the definition of done.
+- [ ] **If this module contains a workflow: read `workflow-structure-rules.md` before writing it.** The whole file, in this session, not a citation of it. Carry its §12 counts and the build plan's construct row into the module checklist: every construct the Stage 3 diagram asks for is either written in the row script, or is a numbered **manual-step row** (see "Planned manual steps" below) that must be ticked before the module is marked done. A dropped manual-step row is invisible to the check, the build and the module's own tests: the model is green and the construct is absent. Copy those rows verbatim from `brd-to-build-plan.md` ("A module carrying a workflow gets a construct row"); do not re-derive them.
+- [ ] Identify every page and microflow this module references that does not exist yet and create stubs first (see "Forward references").
+- [ ] Project brain/context-pack is covered by `bin/mendixcli-pack.sh` (above). There is no separate brain step on Mendix CLI.
 
 ---
 
-## Standard Build Command — `bin/exec.sh`
+## Safety nets (all replaced by the transaction model)
 
-Every project should have a `bin/exec.sh` wrapper that runs the full build cycle in one command:
-
-```
-uncommitted-guard → SP-open-guard → concurrent-writer-guard → snapshot → mxcli exec → mxbuild gate → (auto-restore on failure) → tell user to reopen SP manually
-```
-
-**Never auto-kill or auto-reopen Studio Pro from exec.sh.** See SP Lifecycle Rule below.
-
-### Why this script exists — four hard-learned problems
-
-1. **Port 8081 stays occupied.** The Mendix Java runtime keeps its socket open after Studio Pro closes. The next Run Locally fails with "port already in use." Fix: `lsof -ti :8081 | xargs kill -9` in `restart-sp.sh` only, not in exec.sh automatically.
-2. **`$(pwd)` path breaks when invoked from a different cwd.** Fix: anchor with `${BASH_SOURCE[0]}` so the path is always relative to the script file.
-3. **`mxcli check` does not catch BSON corruption.** It validates MDL grammar only. The only reliable gate is running the real mxbuild binary after exec — see gate below.
-4. **MCP writes lost on snapshot restore.** If mxbuild fails and exec.sh auto-restores from snapshot, any MCP work done since the last `git commit` is silently lost. The uncommitted-MPR guard prevents this by refusing to exec while uncommitted changes exist.
-
-### SP Lifecycle Rule — never auto-restart SP
-
-**Never** `pkill` Studio Pro or `open -a` it automatically from exec.sh. This was learned after auto-restart caused stale lock files, version-selector dialogs, and "cannot open files in the data format" errors on macOS in certain environments. Instead: exec.sh prints a message and waits for the user to close and reopen SP manually. Only `restart-sp.sh` kills/reopens SP, and only when the user explicitly asks for it.
-
-### There is no template to copy — `bin/init-project.sh` installs the real one
-
-**The script lives at `project-bin/exec.sh` in this toolkit, and that copy is the only one.**
-`bin/init-project.sh` installs it (with `_common.sh`, `snapshot-mpr.sh`, `restore-mpr.sh`,
-`restart-sp.sh`, `save-sp.sh`) into the project's `bin/`. Do not hand-write one, and do not paste
-one out of a document.
-
-This section used to carry a 130-line copy of that script, and the copy is what broke:
-
-- Its gate branched on `[[ -f "$ERRORS_FILE" && -s "$ERRORS_FILE" ]]`. But `--write-errors` writes
-  the file **always** — `{"problems":[]}` on success, which is non-empty — so a *clean* build took
-  the restore branch, printed `✗ mxbuild: 0 error(s) found — restoring snapshot`, exited 1, and
-  rolled back good work. The `else` branch commented "Exit 0, no errors file → model is clean" was
-  unreachable in the normal case.
-- `project-bin/exec.sh` had the correct `CE_COUNT = 0` test from 2026-07-29. The fix reached the
-  shipped script and never reached the document people paste from, and the broken copy was the
-  authoritative-looking one.
-- The same drift hit the SP-reopen logic: `fcf5ad0` taught `project-bin/exec.sh` to reopen Studio
-  Pro, while the copy here still ended with "Please close the project in Studio Pro" — the exact
-  line that commit was written to delete.
-
-Two copies of a 140-line script is the numbering bug with a bigger blast radius. Read
-`project-bin/exec.sh` when you need the detail; what follows is what the script guarantees, which
-is the part worth stating twice.
-
-**Gate invariants — true of `project-bin/exec.sh`, and the acceptance criteria for any change to it:**
-
-| Invariant | Why |
-|---|---|
-| Branch on the **parsed error count**, never on the errors file's existence or size | `--write-errors` writes `{"problems":[]}` on success; "file is non-empty" reports every clean build as broken |
-| `mxbuild` exit ≠ 0 **with no errors file** is a distinct failure — bad args, JVM crash, missing Java home | Treating it as "no file ⇒ clean" lets an unverified model through |
-| `mxcli exec`'s status is **captured**, never allowed to trip `set -e` | Aborting skips the gate, the restore and the log. Before mxcli v0.27 exec was not transactional, so partial changes were already live; v0.27+ rolls the run back, and the gate still owes its log row |
-| The pre-exec `mxcli check … --references` runs **before** the snapshot | The only gate that can reject a script before it mutates the `.mpr` |
-| On mxcli ≥ v0.19.0, `exec` **also** runs its own pre-flight and refuses a script whose checks report an error — "Refusing to execute … Nothing was written." — including **MDL-ORDER01** (a statement referencing a document a *later* statement creates) | Read that refusal as the gate working, not a regression; the fix for ORDER01 is reordering the create above its first reference — pre-v0.19 the same script half-applied before dying (v0.27+ rolls back any write-time failure) |
-| Every outcome writes exactly one build-log row, carrying an ISO-8601 stamp and an explicit gate verdict | A clean build that logs nothing makes "no row" mean nothing at all — see the build log section below |
-| `last-mxbuild-errors.json` is cleared at the **start** of a run, not on success | An interrupted run must not leave a previous failure's file looking like its own report |
-| Studio Pro is never auto-killed; the reopen is offered, then done on a yes | See the SP Lifecycle Rule above |
-
-### Standalone SP restart — `bin/restart-sp.sh`
-
-Only run this when the user explicitly asks to restart SP. Invoke the binary directly — `open -a` can trigger macOS's file-association picker in some environments:
-
-```bash
-#!/usr/bin/env bash
-# restart-sp.sh — kill runtime + SP, then reopen. Use only when explicitly asked.
-set -e
-
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
-MPR="$PROJECT_ROOT/MyProject.mpr"
-SP_APP="Mendix Studio Pro X.Y.Z"           # ← exact name as in /Applications/
-
-lsof -ti :8081 | xargs kill -9 2>/dev/null || true
-pkill -9 -f "Contents/MacOS/studiopro" 2>/dev/null || true
-sleep 2
-rm -f "$MPR.lock"
-# Invoke binary directly — avoids macOS file-association picker (BUG-LOCAL-03)
-"/Applications/$SP_APP.app/Contents/MacOS/studiopro" "$MPR" &
-echo "✓ SP restarting — click Run Locally when it finishes loading."
-```
-
-### Every model write goes through `bin/exec.sh` — and what to do when a guard refuses
-
-Every MDL script, and every one-off model patch (`--patch`), is applied with `./bin/exec.sh`.
-A raw `./mxcli exec` writes no BUILD-LOG row, takes no snapshot and runs no gate, so the change
-shows as "not recorded" to everything that reads the build log (status, done-drift, proof views).
-
-When a guard refuses, the script's change is not in the model, unless exec.sh says the write is kept (exit 4 or 5, exit 1 under `Lint gate: hard`, ⚠️ PARTIAL) — then do not re-apply it.
-Exit codes (defined in the `exec.sh` header): `0` applied, gate passed · `1` not applied or rolled back, or ⚠️ PARTIAL (kept: a LINT ROSE under `Lint gate: hard`) · `2` usage ·
-`4` applied, gate passed, lint only (LINT ROSE/BLIND) · `5` applied, UNVERIFIED: run `./bin/verify-model.sh` before the next exec. Most refusals also write a
-BUILD-LOG row (uncommitted model, `--commit-first`, a failed pre-exec check, a gate that could
-not run, PRE-EXISTING errors, a NEW gate error); the plain Studio Pro refusal, the lock refusal and argument errors only print.
-Your move is one of three — **commit, wait, or stop and report** — never an override:
-
-| Refusal | Do this |
-|---|---|
-| Uncommitted model changes | Re-run with `--commit-first` (commits the `.mpr` + `mprcontents/` only), or commit them yourself, then re-run |
-| Studio Pro holds the model (also refuses `--commit-first`) | Stop. Ask the person to save (Cmd+S) and close the project; never kill Studio Pro |
-| Another session holds this project's exec lock | The lock refuses at once; it does not queue. Re-run after the other apply finishes. A dead holder is taken over automatically — never `rm` the lock |
-| The mxbuild gate cannot run, even after its own download | Stop and report; run `bin/doctor.sh`. `ALLOW_UNVERIFIED=1` only when the person says so |
-| Pre-exec check or a NEW mxbuild error | Fix the script. That is the gate working |
-| `PRE-EXISTING <codes>` — errors already in the model before this script | Not the script's cause. Stop and report: it needs Studio Pro (e.g. "Update security") or a separate fix script, not a retry |
-| `lint could not run` with "no baseline yet" (the first exec, usually the scaffold) | Take the first baseline now, with the person: `bin/lint-gate.sh --update-baseline`. Later rises then measure the build, not the template |
-| `LINT ROSE` after a clean mxbuild (exit 4, or 1 under `Lint gate: hard`; write kept) | Expected often in a growing app, and not a broken script: do not re-apply it. Fix the new lint findings, or stop and report; only the person accepts a rise, with `bin/lint-gate.sh --update-baseline --reason "<why>"` |
-| Any other refusal | Read the remedy exec.sh prints and do that; the table above is not the full list of guards |
-
-**Never set `FORCE_EXEC=1` on your own initiative** — only when the person tells you to, naming
-the risk. The failure it causes: an agent hits the uncommitted-model guard mid-loop, sets
-`FORCE_EXEC=1` to keep going, the next script's gate fails, and the auto-restore silently drops
-every MCP change made since the last commit (problem 4 above). The guard is the only thing
-between those two events.
-
-**The MCP write path stays allowed** where `learned-mdl-preflight.md` prescribes it (its
-Step 0 write-mode choice), and it is **accepted as unrecorded**: no exec row, no exec gate. Its record
-is the commit you make before the next exec (the pre-exec sequence below, step 2), with a
-message that starts `MCP:` and names what changed.
-
-**Check before closing a phase:** every model-changing commit since the phase began is covered
-by one of three things — an `✅`/`⚠️ applied`/`⚠️ PARTIAL` BUILD-LOG row for the script it commits, a
-`--commit-first` commit (message `model: commit pending model changes before exec.sh …`), or an
-`MCP:` commit. Blocked and failed rows have no commit, so this is a coverage check, not an
-equality between counts. Done when all N model commits are covered, N of N. A commit covered by
-none of the three is a raw `mxcli exec` — re-run that script through exec.sh, or record why it
-cannot be. After a `⚠️ PARTIAL` row, finish the script's remaining statements; never re-run the whole script.
-
-### The gate checks the saved file — save, then check
-
-`exec.sh`'s mxbuild gate reads the `.mpr` on disk, never an editor's in-memory model, so after
-any Studio Pro or MCP edit, **save first, then check**. The failure this prevents (field
-comparison, 2026-09-29): an MCP build ran `mx check` against a stale disk copy and 229 errors
-stayed hidden until a real save. Step 1 of the sequence below is that save; exec.sh's
-Studio-Pro-holds-the-model refusal exists for the same reason.
-
-### Gate cost as the model grows — what to batch, and what not to
-
-The per-script apply grows with the model (field run, 2026-09-29: 22–30 s per script in the
-first slice, 55–65 s in the second, almost all of it mxbuild). What the gate already saves:
-the pre-flight baseline mxbuild is skipped when the verification stamp says the model is
-unchanged since its last clean build, so a run of clean applies costs **one** mxbuild each, not
-two. A second apply while one is running is refused by the exec lock instead of colliding (two
-of eleven failed applies in that run were concurrent mxbuild collisions, from before the lock);
-re-run it after the other apply finishes.
-
-`exec.sh` has **no** batched-gate mode. Do not imitate one with `SKIP_CHECK`, `SKIP_BASELINE`,
-`FORCE_EXEC` or raw `mxcli exec` runs between gates — each of those is an unrecorded or
-unverified write. If gate time dominates, reduce the number of applies at the granularity level
-(see "Iterative Granularity": layer scripts rather than per-page ones where partial recovery is
-unlikely, fewer stub-then-fill passes) — never by drafting less in parallel.
-
-Why there is no check-only gate yet (#444, probe 2026-10-26, Mendix 11.13.0 / mxcli v0.28.0, a
-blank `mxcli new` app plus one entity and microflow, 4 cores, 3 runs each): `mx check` took
-11–14 s where `mxbuild --target=deploy` took 24–33 s, and both reported the same model error
-(CE0117 after a dropped attribute). But with the model clean and one broken file under
-`javasource/`, `mx check` said **0 errors, exit 0**, while the deploy build failed in
-"compiling Java actions" with an **empty** `problems[]` list. A check-only gate would have
-passed a Java compile error. So a check-only gate needs a full deploy whenever `javasource/` or
-`theme/` changed and at module close — a gate redesign, parked on #444.
-
-**Draft the ready set in parallel, apply serially.** The unit is the build-plan row, and a script may
-carry several rows: low-risk rows of one module that are ready together (enumerations, entities and
-associations, CRUD pages over them, simple sub-microflows) go in **one script**, so the per-apply loop
-(check, apply, mxbuild gate, commit) is paid once for the group. Rows that touch security (roles, access
-rules), workflows, AI agents, REST, Java actions or a STOP rule 21 target stay **one row per script**:
-those are where a failed apply must roll back the least. `bin/row-groups.sh` prints the groups
-from the build plan; a script names its rows in a `-- rows: 16,17` header (its file name, `16-19-….mdl`,
-counts only with `Row groups: on` in PROJECT.md: `brd-to-build-plan.md` numbers scripts on their own
-sequence), and exec.sh refuses such a script when it splits a low-risk group or mixes a high-risk row in
-(override: `MXTK_ROWS_OVERRIDE="<why>"`, logged) (run 2, 2026-10-26: arm C wrote 0.93 scripts per row against the cloud's 0.34,
-and paid a 22-128 s loop per script). The same gate refuses the first such script past a module's last row
-until `docs/progress/module-close/<Module>.md` exists: run `bin/module-close.sh <Module>` and act on it
-(run 2, arm D skipped the Procurement close when it was only a prompt rule). The ready
-set is every `BUILD` row whose "Depends on" rows are all applied, minus overlapping writers: two
-rows whose scripts `create or replace`, `alter` or drop+create the same document (the row's
-written documents are listed in Produces, `brd-to-build-plan.md`) are never in one ready set,
-whatever "Depends on" says, and no row is drafted while its Produces overlaps a drafted but
-unapplied row. Rows in the ready set run at once; within a row, its scripts go in
-order, one `mdl-agent` per script. Applies go one at a time through `exec.sh` (the exec lock
-refuses a second); after each apply, recompute the ready set. The failure this prevents: a run
-that drafted one script at a time and sat idle while each draft finished. The risk it adds: a
-queued draft can restate a document as it was before a sibling apply — STOP rule 21's incident,
-where the second of two drop+creates of a shared seed aggregator silently dropped a seed call
-with `mx check` at 0 errors. So before applying a draft, if an apply that landed since it was
-drafted **wrote a document this draft also writes** (compare the `create or replace` / `alter` / `drop`
-targets of both scripts; a `grep` of the qualified names is enough), or the draft touches a STOP rule 21
-target, run `mxcli diff -p <mpr> <script> --format struct`. Drafts with no shared target skip the diff:
-it is the slowest read verb (14-21 s on a 21-module model; 53.5 s lead median late in run 2) and found
-0 stale restatements in 98 runs there (`learned-mdl-preflight.md` STOP
-rule 23; check each `-` line against `describe` per its BUG-146 note before re-drafting): any
-confirmed `-` line, or any target STOP rule 21 covers (aggregator, after-startup chain, navigation), means
-re-draft from a fresh `describe` — never patch. `exec.sh`'s own
-`check --references` cannot see this: a stale restatement still resolves. Report
-`ready set N, drafted N, applied k`.
-
-### Pre-exec sequence when MCP work was done
-
-Before running exec.sh after any MCP session:
-
-```
-1. Cmd+S in Studio Pro (or run save-sp.sh)
-2. git add MyProject.mpr mprcontents/ javasource/ javascriptsource/ && git commit -m "MCP: <what changed>"
-3. Close the project in Studio Pro
-4. ./bin/exec.sh mdlsource/my-script.mdl
-```
-
-Step 3 is required — exec.sh refuses if SP has the project open.
-
-### Committing after an exec — enumerate, then name
-
-`mxcli exec` rewrites the `.mpr` **and** every `mprcontents/*.mxunit` it touched. You did not
-name those units, so you do not know their paths. That collides with the rule that keeps a
-shared working tree safe:
-
-- A blind `git add -A` sweeps in whatever a concurrent session has staged, and in a gutted-tree
-  state commits a ~108 MB blob (`mpr-corruption-and-sp-load-errors.md`).
-- So commits pass explicit pathspecs — but **an explicit pathspec cannot name a file you did
-  not know changed.**
-
-Resolve it by enumerating first, then naming:
-
-```
-mxcli exec mdlsource/my-script.mdl -p App.mpr
-git status --short                      # <- the list of what exec actually wrote
-git add App.mpr mprcontents/ javasource/ javascriptsource/ mdlsource/my-script.mdl
-git commit -m "..."
-```
-
-`mprcontents/` as a directory pathspec is the right grain: it catches every unit the exec
-rewrote. `javasource/` and `javascriptsource/` catch the action bodies exec writes beside the
-model (`create java action ... as $$`): left out, the app builds here and not in a clone.
-Drop one the app does not have: git refuses the whole add on a missing pathspec.
-This is still not `add -A` — every path is named.
-
-**Why this is written down (2026-09-16, a MOC/PSSR app replacement).** A commit named
-`App.mpr` and the script, and left the exploded navigation unit behind. Git reported
-`2 files changed` and the working tree looked finished; the `.mpr` and its own contents
-disagreed in the commit, which is an internally inconsistent Team Server checkout. Nothing in
-the exec, the check or the commit said a word — it surfaced only because a stop hook noticed
-the tree was dirty. **Read `git status --short` after every exec, before writing the
-pathspecs.**
-
-### Per-project setup checklist
-
-- [ ] Run `bin/init-project.sh <project-root>` — it installs `exec.sh`, `_common.sh`,
-      `snapshot-mpr.sh`, `restore-mpr.sh`, `restart-sp.sh` and `save-sp.sh` from `project-bin/`,
-      already executable and with nothing to edit: the `.mpr`, the Studio Pro version and the
-      mxbuild path are all discovered at runtime by `_common.sh`
-- [ ] Confirm `bin/exec.sh` really came from `project-bin/` (`diff` them). `init-project.sh`
-      deliberately never overwrites an existing `bin/exec.sh`, so a project initialised months ago
-      is frozen at whatever the template was that day — every hand-edited copy found so far was
-      strictly older and missing a fix
-- [ ] Add `.mpr-snapshots/` to `.gitignore` (snapshot scripts use this directory — do not also create `build/snapshots/`)
-- [ ] Add rule to `CLAUDE.md`: the uncommitted-MPR guard — required sequence before any exec
-- [ ] Add rule to `CLAUDE.md`: never auto-restart SP; always tell the user to close and reopen manually
+- Snapshot and restore of the project files, and recovery from model-file corruption: No Mendix CLI equivalent. An `apply` is one transaction (all or nothing) and git is the history. Commit at the checkpoint the plan names; a failed row is fixed by a new script, never by restoring a copy. Do not make ad-hoc `.mpr` backup copies.
+- Pre-write guards (uncommitted-model, editor-lock, concurrent-writer): No Mendix CLI equivalent. One MCP server per project serves one client; `mendixcli-gotchas.md` ("Server and sessions") says what to do when two sessions meet.
+- A gate that cannot run (missing JDK, MxBuild failure to start): stop and report, run `bin/doctor.sh`. Never mark a row done on an unverified gate.
+- Committing after a row: name the paths, never `git add -A`. Read `git status --short` first, then add the project files the row wrote (`scripts/<row>.scm`, the project directory the save wrote, `javasource/`, `javascriptsource/`, `theme/` when they exist). A commit that carries the script but not everything the save wrote is an inconsistent checkout.
 
 ---
 
 ## The Build Loop
 
-**Before the first module, once per app: the walking skeleton** (`walking-skeleton.md`) — one thin slice through every layer below, proven in the running app with a journey that can fail and a screenshot that was looked at. Do not start step 1 of the first module until its register line exists; a loop whose gate cannot execute (a wrong-arch mxbuild, a test runner nobody wired) passes every step below and proves nothing.
+**Before the first module, once per app: the walking skeleton** (`walking-skeleton.md`). One thin slice through every layer below, proven in the running app with a journey that can fail and a screenshot that was looked at. Do not start step 1 of the first module until its register line exists. A loop whose gate cannot execute passes every step and proves nothing.
 
-Repeat for each module. **This is a list, not a code block** — it was fenced for most of its life,
-which is why nobody saw that its steps and its gates had drifted out of order. Gates are named, not
-numbered: a gate inserted in the middle used to leave every ordinal behind it wrong, silently.
+Repeat for each module. This is a list, not a code block. Gates are named, not numbered, so a gate inserted in the middle cannot leave wrong ordinals behind it.
 
-1.  Read source screenshots top-to-bottom (not the data model outward)
-2.  Read feature doc section for this module
-3.  Extract build checklist (mandatory, read-only, conditional, validation)
-4.  Sketch page data-view nesting → derive microflow signatures
-5.  Create stub pages/microflows for any forward references (separate script, apply first)
-6.  **Gate: SYNTAX — `mxcli check --references` (mandatory, never skip):**
-    Runs **inside `bin/exec.sh`**, before the snapshot and before `mxcli exec`, on every apply in
-    the steps below. You do not run it as a separate command; `SKIP_CHECK=1` disables it and needs
-    a reason written down.
+1.  Read source screenshots top to bottom (not the data model outward).
+2.  Read the feature doc section for this module.
+3.  Extract the build checklist (mandatory, read-only, conditional, validation).
+4.  Sketch the page data-view nesting and derive the microflow signatures.
+5.  Create stub pages and microflows for forward references (own row, merged first).
+6.  **Gate: SYNTAX/MODEL, dry run (mandatory, never skip):** write `scripts/<row>.scm` and run it through MCP `read` (`bin/row.sh body <row>`) on the row's branch until it reports 0 errors and no new error diagnostics. It is the only gate that rejects a script before it changes anything, so a reference error costs seconds instead of a repair row. It does not prove the saved model builds; Gate: BUILD does.
+7.  Write and apply the microflows (MCP `apply`, same body, same branch).
+8.  Write and apply the pages (following the screenshots top to bottom).
+9.  **Gate: BUILD (mandatory, never skip):** merge the branch (`(merge! 'h-<row> 'check)`, then `(merge! 'h-<row>)`), `(save!)` alone or as the last form, then `bin/mendix-gate.sh check <row>` = `(build ok)` with 0 errors. Run `bin/mendix-gate.sh build <row>` (MxBuild) at the points `mendixcli-build-loop.md` "When MxBuild runs" names. The gate checks the saved model: **save, then check**, never the in-memory state. Read the verdict in `docs/progress/GATE-LOG.tsv`, not just an exit code.
+    - A stale access-rule diagnostic after a merge (the analogue of the old security-hash error): fix it with `update-access-rules!` per `mendixcli-gotchas.md`, then gate again. It is not a conditional pass.
+10. **Access completeness check (mandatory before the happy path):** for every page and microflow built in this phase, verify that the module roles composed by each user role that needs it have access. Read `(security-view)`, `(role-matrix 'Module)` and `(access-view 'Module)`; grant with `(allow-page! 'M.Page 'M.Role)` and the microflow equivalent (`mendixcli-idioms.md`). An element with no grants is a gap to fix before proceeding. The demo user is only the login vehicle; the check is on module roles. The build will not catch a missing grant; only the running app reveals it otherwise.
+11. Update the project progress tracker (TIMELOG row, build-plan status) right after Gate: BUILD passes, before the testing steps. A build that passed its gate is progress worth recording even if testing has not run; do not let tracker updates wait on a separate testing pass. The `done-` signal (above) waits for step 15.
+12. Walk the happy path as a non-admin demo user:
+    - `(start-app! 'keep-data)` through apply (lead only), then `curl` one `dist/pages/<Module.Page>.js` for 200. The browser shows the old bundle until the app is rebuilt; a screenshot taken before this check shows stale state.
+    - Log in as the demo user, not the administrator.
+    - **Navigate by clicking the nav item or button, not a direct URL** (`module-review.md` §4c).
+    - Fill the minimum required fields, click save or next.
+    - Confirm the record was created or navigation succeeded **and that the demo user actually reached the page**. A blank screen or an unclickable nav is a failure, not a pass.
+13. **Gate: UI, one `module-review.md` pass scoped to this module (mandatory, per module).** Not "take a screenshot": the functional and visual verification that a clean build and "record created" cannot do. `module-review.md` is the one pass for closing a module; five stages, one report:
 
-    It is the **only** gate that can reject a script *before* it mutates the `.mpr`. Everything
-    after it recovers by snapshot-restore, which is a rollback, not a prevention. For most of this
-    loop's life the discipline was mandated in prose and enforced nowhere — `exec.sh` went
-    snapshot → exec → mxbuild — so a reference error `mxcli check` catches in two seconds instead
-    reached `exec`, mutated the model, and cost a full restore cycle.
-
-    It validates MDL grammar and references only. It does **not** catch BSON corruption; that is
-    Gate: BUILD's job, and neither substitutes for the other.
-7.  Write + apply microflows
-8.  Write + apply pages (following screenshot top-to-bottom)
-9.  **Gate: BUILD — mxbuild / BSON validation (mandatory, never skip):**
-    This runs **automatically inside `bin/exec.sh`** — the local `mxbuild` binary compiles the MPR
-    with `--target=deploy --write-errors` right after `mxcli exec`, and auto-restores the pre-exec
-    snapshot on any *new* error. You do not run a separate command; a clean exec.sh run *is*
-    Gate: BUILD passing. `mxbuild` (Studio Pro's own compiler) is the reliable gate because
-    `mxcli check` validates MDL grammar only and does **not** catch BSON corruption.
-
-      - **Why the binary, not `mxcli docker check`:** the direct-binary path proved more reliable in
-        practice — no per-machine `mxcli setup mxbuild` step, no Linux CDN binary that silently can't
-        load `mprcontents/`, no `--no-update-widgets` crash. `docker check` remains a valid
-        alternative for CI / non-macOS runners where the local Studio Pro binary isn't installed.
-      - CE0066 alone = **conditional pass**: only Studio Pro can recompute the security hash.
-        Open Studio Pro, open the affected domain model, click "Update security", Cmd+S. (mxbuild may
-        keep reporting CE0066 until SP recomputes it — do not block the build on CE0066 alone.)
-      - **Fallback if the mxbuild binary can't run** (not found, JVM error): exec.sh preserves the
-        snapshot and exits non-zero rather than passing. Verify manually — open Studio Pro and check
-        the project loads cleanly:
-
-        ```bash
-        open -a "Mendix Studio Pro X.Y.Z" app.mpr   # macOS
-        ```
-
-        If SP opens without an error dialog → gate passes. If it shows `AggregateException`,
-        `KeyNotFoundException`, or `AttributeIdentifier` errors → restore snapshot immediately.
-        **This fallback is mandatory — never mark a script DONE without Gate: BUILD passing.**
-      - **Read the verdict, not the exit code.** Every run appends one row to `docs/BUILD-LOG.md`
-        with an ISO-8601 stamp and a `gate` cell: `pass` · `fail` · `skipped` · `unverified` ·
-        `not-run`. Only `pass` means anything looked at the model. Full error detail for the most
-        recent *failing* run is at `.mpr-snapshots/last-mxbuild-errors.json`, which is cleared at
-        the start of every run — if it is absent, this run did not fail, and if it is present it
-        belongs to this run and no other.
-10. **Grant completeness check (mandatory before happy-path):** for every page and microflow built in this phase, verify grants exist for the module roles that compose each user role. Run:
+    > **Do not wait until here to look at a page for the first time.** This gate fires per module, so on a single-module app it is once, at the end. Run `skills/ui-loop.md` (one page, one screenshot, four questions) after **each page row**, throughout steps 8 to 12. It does not discharge this gate and produces no report; it stops a visual defect from living four rows deep. Measured: a detail page shipped stacked instead of two-column because its layout class was never in the real theme, introduced early, build clean and every journey green.
 
     ```
-    show user roles;
-    show security matrix in Module;
-    show access on page Module.PageName;
-    show access on microflow Module.MFName;
+    1. BUILD    already done (steps 1-9)
+    2. GATE     already done (Gate: BUILD, 0 errors)
+    3. PROVE    the mechanical rungs: journeys (UI, and the data rung read back as a second role),
+                positive control, monkey pass (monkey-test.md, a diagnostic net, never proof alone).
+                wiring-sweep.md (every clickable element clicked and checked for an effect) runs
+                alongside, by hand. Deep form when an instrument is green and you cannot say what
+                would have made it red: journey-proof.md
+    4. LOOK     THE INTELLIGENCE CHECK: every page this module added, not just the ones the
+                happy-path walk visited. Is it logical? Does it look right? Does it match our
+                design? Stages 1-3 cannot answer those. This stage gets skipped, and the
+                escaped defects come from it.
+    5. CONFIRM  one report, explicit denominator (N of N pages reviewed), a human look, next module
     ```
 
-    For each user role, trace which module roles it composes (`show user roles`), then confirm those module roles appear in the access list of every element that user role needs to reach. A page or microflow with no grants shows a blank result — fix before proceeding. The demo user is only the login vehicle; the access check is on module roles, not the demo user account. mxbuild will not catch missing grants; only the running app reveals them otherwise.
-11. If GRANT scripts were applied → Studio Pro "Update security" → Cmd+S
-12. **Update the project's progress tracker** (e.g. `MIGRATION-PROGRESS.md` or equivalent) —
-    mark this script/module as built and gate-verified, right after Gate: BUILD passes and Studio Pro
-    is confirmed to open/run without errors. Do this BEFORE the testing steps below — a build that
-    passed its gate is progress worth recording even if testing hasn't run yet; don't let the two
-    get conflated or let tracker updates wait on a separate testing pass.
-13. Walk the happy path as a non-admin demo user:
-      - After exec.sh completes, tell the user to close and reopen the project in SP, then Run Locally
-      - Wait for the user to confirm SP is running — never assume
-      - Confirm the app is actually serving the new build: `curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/login.html` → `200`. The browser shows the old JS bundle until SP recompiles; screenshots taken before this check show stale state.
-      - Log in as demo user (not Administrator)
-      - **Navigate by clicking the nav item / button — not a direct URL** (→ see `module-review.md` § 4c)
-      - Fill minimum required fields
-      - Click save / next
-      - Confirm record created or navigation succeeded — **and confirm the demo user actually reached the page** (a blank screen or unclickable nav is a failure, not a pass)
-14. **Gate: UI — one `module-review.md` pass, scoped to this module (mandatory, per module):** this
-    is not "take a screenshot" — it is the functional + visual verification that mxbuild and "record
-    created" cannot do. `module-review.md` is the ONE pass for closing a module; it replaces the
-    tombstoned `module-completion-loop.md` and `ui-review-loop.md`. Five stages, one report:
+    At minimum, stages 3 and 4 confirm for each page this module added:
+    - **Every displayed field shows its value** (`module-review.md` §4c; a persistent blank is P1).
+    - **Every grid or gallery** shows rows or a proper empty-state message, never nothing.
+    - **Every action or View button** points at the *current* page, not a superseded one (`(page-view 'M.P)`, `(usages ...)`).
+    - **Every nav item, breadcrumb and button reaches working logic.** A wired affordance with no microflow behind it, or one that dead-ends, is P1, not cosmetic.
+    - **Required-field validation surfaces a visible message.** A silent 4xx/5xx save is P1.
+    - **Built StyleGallery components are used** on the page (badges, steppers, empty states), not reimplemented as plain text.
+    - **Wireframe versus live** where a wireframe exists; degrade loudly (log it) where none does (`module-review.md` degradation table). A wireframe may be a per-screen file or a route into the clickable prototype (`design/prototype.html#/<route>`, `design-artifacts.md` Step 3).
 
-    > **Do not wait until here to look at a page for the first time.** This gate fires per
-    > *module*, so on a single-module app it is once, at the very end, after every page already
-    > exists. Run `skills/ui-loop.md` — one page, one screenshot, four questions, minutes — after
-    > **each page-building script**, all through steps 8–13 above. It does not discharge this gate
-    > and produces no report; it just stops a visual defect from living four scripts deep before
-    > anyone sees it. Measured (2026-08-24): a detail page shipped stacked instead of two-column
-    > because its layout class was never in the real theme — introduced at script 09, mxbuild clean
-    > and every journey green, found only here.
+    Findings go to the punch-list; fixes are a separate approved pass.
+14. **Gate: COVERAGE, business-rule coverage checklist (mandatory, never skip):** `gate-agent` walks the confirmed checklist from the Pre-Module Checklist, every mandatory, read-only, conditional and validation item, against the built module, item by item. A module with 0 errors and a working happy path but an unchecked validation rule is **not done**. Document any gap as an explicit sub-task; do not mark the module done with open items.
+15. Mark the module done only if Gate: UI produced no open P1: write the `done-` signal (TIMELOG row plus `Step <n>` commit) and flip the module's rows in `build-plan.md` to `built`. `architecture/progress-report.html` refreshes after a full `gate-check.sh` run (mechanical, decides nothing). Per PROJECT.md `Progress report:` (`brd-to-build-plan.md` Step 10), `ask` offers it once here.
+16. **Every 2 to 3 modules, run `process-coherence-pass.md`** on the cluster just closed: a cross-module seam check (does the persona journey chain across these modules, not just within each). It is not per module and does not gate a single module, but do not defer it to Stage 6: a wiring defect planted in module 2 survives every later per-module review, since each only looks at its own module. Do not rely on memory for the "every N": count proven modules since the last pass yourself and record the pass in the TIMELOG. The pass leads with the model views (`(module-edges '(M ...))`, `(unused-documents 'M)`, `(review-view 'M)`), not hand-rolled reference queries. (The original cadence script and lint rule QUAL004 have no Mendix CLI equivalent.)
 
-    ```
-    1. BUILD    already done — steps 1-9 above
-    2. GATE     already done — Gate: BUILD (bin/exec.sh, 0 mxbuild errors, lint clean)
-    3. PROVE    one command runs the mechanical rungs: `project-bin/verify-module.sh <Module>`
-                — conformance-check + graph-sweep + coverage-check (model-side, parallel) +
-                journeys (UI/Playwright + Data/OQL + Trace/OTel, one ordered walk via
-                journey-runner.js) + journeys-control (positive control) + monkey.js pass
-                (`monkey-test.md` — diagnostic crash/fuzz net, never proof on its own). This
-                IS the UI/Data/monkey rungs, run as one instrument — not a second pass
-                alongside them. `wiring-sweep.md` (every clickable element on the page gets
-                clicked and checked for an effect, not just what a journey visits) runs
-                alongside it but by hand, deliberately outside verify-module.sh. Deep form
-                when an instrument is green and you cannot say what would have made it red:
-                journey-proof.md
-    4. LOOK     THE INTELLIGENCE CHECK — every page this module added, not just the
-                ones the happy-path walk (step 13) visited. Is it logical? Does it
-                look right? Does it match our design? Stages 1-3 cannot answer any
-                of those. This is the stage that gets skipped, and the stage the
-                escaped defects come from.
-    5. CONFIRM  one report, explicit denominator (`N of N pages reviewed`), a human
-                look, then next module
-    ```
+Everything from Gate: SYNTAX/MODEL onward is the phase gate; the writing steps without it mean a page may be built and still wrong. **The access check (step 10) and Gate: UI are the two checks the build is blind to**: a missing grant and a blank-rendering field both pass the build silently. Gate: COVERAGE runs in the same pass as Gate: BUILD, owned by `gate-agent`, not as a separate optional step.
 
-    At minimum, stage 3/4 must confirm for each page this module added:
-      - **Every displayed field shows its value** → see `module-review.md` § 4c (a persistent blank is P1).
-      - **Every grid/gallery** shows rows or a proper empty-state message — never nothing.
-      - **Every action/View button** points at the *current* page, not a superseded one (`DESCRIBE PAGE`).
-      - **Every nav item, breadcrumb, and button actually reaches working logic** — a wired affordance with no microflow behind it, or one that dead-ends, is a P1, not a cosmetic finding.
-      - **Required-field validation surfaces a visible message** — a silent 4xx/5xx save is a P1.
-      - **Built StyleGallery components are actually used** on this page (badges/steppers/empty-states), not reimplemented as plain text.
-      - **Wireframe-vs-live** compare where a wireframe exists; degrade loudly (log it) where one doesn't — see `module-review.md`'s degradation table. The wireframe may be a per-screen file or a route into the clickable prototype (`design/prototype.html#/<route>`, `design-artifacts.md` Step 3); `page-fidelity.js`, `check-page-shell.sh` and a `PAGE-MAP.tsv` row all accept either form and give the same verdict for the same screen.
+**Verification is scoped: once per gate, not once per script.** Gate: SYNTAX/MODEL and the per-row `check` are the only per-row checks. The test passes (happy path, journeys, LOOK) run **once per gate round** over what that round changed, and `bin/gate-check.sh` runs once per gate round, not after every apply. What re-runs after a change, by whom, and when the full suite runs (per PROJECT.md `## Test strategy`, never batch close) is `testing-shape.md` §3. Repeating a pass the artifacts already prove is the over-testing the toolkit measured: UI-only changes re-proven 5 to 10 times.
 
-      Diagnostic only: findings go to the punch-list, fixes are a separate approved pass.
-15. **Gate: COVERAGE — business-rule coverage checklist (mandatory, never skip):** `gate-agent` walks the confirmed checklist from the Pre-Module Checklist step — every mandatory/read-only/conditional/validation item — against the built module, item by item. A module with 0 CE errors and a working happy path but an unchecked validation rule is **not done**. Document any gap as an explicit sub-task; don't mark the module done with open items on this list.
-16. Mark module done ✅ — only if Gate: UI's per-module review produced no open P1. Then flip the
-    module's rows in `build-plan.md` to `built`. `architecture/progress-report.html` refreshes after
-    every `exec.sh` and full `gate-check.sh` run (mechanical, decides nothing). Per PROJECT.md
-    `Progress report:` (`brd-to-build-plan.md` Step 10), `ask` offers it once here: `build-plan-status.sh --open`.
-17. **Every N=2–3 modules, run `process-coherence-pass.md`** on the cluster just closed — a
-    cross-module seam check (does the persona journey actually chain across these modules, not
-    just within each). This is not a per-module step and does not gate an individual module, but
-    do not defer it to Stage 6: a wiring defect planted in module 2 and never caught survives
-    every later per-module review, since each of those only looks at its own module. Leads with
-    `mxcli lint` QUAL004 and the graph-analysis tables, not hand-rolled reference queries.
+### Trivial-change fast path (do not run the full loop on a mechanical row)
 
-    **Don't rely on memory for the "every N" part.** Run
-    `project-bin/coherence-cadence.sh` right after step 16 — it counts proven modules since the
-    last cluster/full pass and exits 1 (DUE) once the threshold is reached. When it says DUE, run
-    the pass before starting the next module's step 1; when the pass finishes, run
-    `coherence-cadence.sh --record` so those modules stop counting toward the next one.
-
-Everything from Gate: SYNTAX onward is the phase gate; the writing steps without it mean the page
-may be built and still wrong. **Grant completeness (step 10) and Gate: UI are the two checks mxbuild
-is blind to** — a missing grant and a blank-rendering field both pass mxbuild silently. Gate:
-COVERAGE closes the gap `process-learnings.md` §C flagged and left open ("who owns the coverage
-checklist review?") — `gate-agent` does, in the same pass as Gate: BUILD, not as a separate optional
-step.
-
-**Verification is scoped — once per gate, not once per script.** Gate: SYNTAX and Gate: BUILD run
-inside every `exec.sh`, and they are the only per-script checks. The test passes (happy path, journeys, LOOK) run **once
-per gate round** over what that round changed, and `bin/gate-check.sh` runs **once per gate round**,
-not after every exec. What re-runs after a change, by whom, and when the full suite runs (per
-PROJECT.md `## Test strategy`; never batch close) is `testing-shape.md` §3; `exec.sh` prints
-the run's lane (`ui-only` / `logic`). Repeating a pass the artifacts already prove is the over-testing
-toolkit issue #274 measured: UI-only changes re-proven 5–10×.
-
-> **Older ordinals, for anyone arriving from a document that still cites them:** Gate 2 = Gate:
-> BUILD, Gate 3 = Gate: COVERAGE, Gate 4 = Gate: UI. There was never a Gate 1 — the pre-exec
-> `mxcli check` was the unwritten first gate, which is why the numbering started at 2, and it is
-> now Gate: SYNTAX and actually enforced. The ordinals are retired: they ran 2 → 4 → 3 in document
-> order for months because a gate was inserted in the middle and nothing renumbered.
-
-### Trivial-change fast path (don't run the full loop on a mechanical script)
-
-The full loop is for a build unit that adds/alters a **rendered or user-facing surface** — a
-page, widget, or a microflow a user triggers. A genuinely mechanical script has no such surface and
-does not need the UI passes:
+The full loop is for a row that adds or alters a **rendered or user-facing surface**: a page, a widget, or a microflow a user triggers. A mechanical row has no such surface and skips the UI passes:
 
 | Change | Skip | Still required |
-|--------|------|----------------|
-| Forward-reference stub, added enum value, rename, constant, a pure domain-attribute add with no page | The happy-path walk and Gate: UI — nothing renders to verify | `learned-mdl-preflight.md` STOP check · **Gate: SYNTAX** and **Gate: BUILD** (never skip either) · grant completeness if it added a grantable element |
+|---|---|---|
+| Forward-reference stub, added enumeration value, rename, constant, a pure domain-attribute add with no page | The happy-path walk and Gate: UI, since nothing renders to verify | `mendixcli-gotchas.md` check for the form used, **Gate: SYNTAX/MODEL** and **Gate: BUILD** (never skip either), access completeness if it added a grantable element |
 
-**The line:** anything that adds or changes a page, a widget, or a microflow a user can invoke is
-**not** trivial — run the full loop. When unsure, treat it as full-discipline. This fast path exists
-to stop the review machinery from taxing genuinely invisible changes, not to let UI work skip
-verification. The mdl-agent applies the same rule (see its "Trivial-change fast path").
+**The line:** anything that adds or changes a page, a widget or a microflow a user can invoke is **not** trivial; run the full loop. When unsure, treat it as full discipline. The fast path stops the review machinery from taxing invisible changes; it does not let UI work skip verification. `build-agent` applies the same rule.
 
 ---
 
-## Script Conventions
+## Granularity and ordering of row scripts
+
+### One verified gate per row
+
+Row scripts are `scripts/<row>.scm`, line 1 `(import (scheme base) (mendix))`, no `(save!)`, committed with the row. The next row starts only after this row's gate passed.
+
+| Granularity | Pros | Cons |
+|---|---|---|
+| One script per domain (entities, associations, microflows, pages) | Fewer files | Hard to recover partly; large error surface |
+| One script per layer (domain, microflows, pages) | Cleaner rollback | 3x the scripts |
+| One script per page or page cluster | Smallest blast radius | More forward-reference stubs |
+
+**Recommended:** layer granularity (domain, then microflows, then pages) for most modules; per page for complex multi-section pages where partial recovery is likely.
+
+**Row groups.** Low-risk rows of one module that depend only on each other (enumerations, entities and associations, CRUD pages over them, simple sub-microflows) may go in one script with one gate. Rows that touch security (roles, access rules), workflows, AI agents, REST, or a flow the next row depends on stay one row per script: that is where a failed apply must roll back the least. `bin/row-groups.sh` and the `Row groups: on` setting have no Mendix CLI equivalent; the lead groups by this rule and names the grouped rows in the script header comment.
+
+**Draft the ready set in parallel, apply serially.** The ready set is every `BUILD` row whose "Depends on" rows are all merged, minus overlapping writers. Two rows that replace, alter or drop the same document (listed in the row's Produces, `brd-to-build-plan.md`) are never in one ready set, whatever "Depends on" says. Independent side rows go to `build-agent` helpers on their own branches (at most two at once, never on the same module document); critical-path rows the lead writes itself (`mendixcli-build-loop.md`, "Who does what"). Merges and saves are serial. After each merge, recompute the ready set. The risk this adds: a queued draft can restate a document as it was before a sibling merge. Before merging a branch whose draft shares a target with a row merged since it was drafted, or that replaces an existing flow, compare old and new step counts of each replaced flow and re-draft from a fresh `microflow-view` if anything dropped; never patch from memory (`mendixcli-gotchas.md`, "replace-microflow! drops every step"). Report `ready set N, drafted N, merged k`.
 
 ### Numbering and versioning
 
-- Scripts are numbered sequentially: `01-module-domain.mdl`, `02-stubs.mdl`, `03-microflows.mdl`, ...
-- Once a script has been executed against the MPR it is **frozen** — never edit it
-- For fixes: write a new numbered script (`create or replace` / `create or modify`)
-- The MPR is the source of truth; scripts are the historical audit trail
+- Scripts are numbered or named by row id. Once a script has been applied and merged it is **frozen**: never edit it.
+- A fix is a new script that edits the current view of the element (`mendixcli-idioms.md`), never a rewrite from an old script or from memory.
+- The model is the source of truth; the scripts are the historical audit trail.
 
-### Superseding a page (repoint every caller, then retire the old one)
+### Ordering of dependent writes
 
-When a new, wireframe-aligned page replaces an earlier one (common when an early build script made a
-rough page before the wireframe existed), the replacement is not done until **every caller is
-repointed and the old page is retired.** A page is reached from many places — overview-grid row
-buttons, other pages' action buttons, microflow `Show page` activities, navigation items. Repointing
-only the one you were looking at leaves the rest opening the dead page (a real WMS P1: the Orders
-grid's "View" still opened the superseded detail page while the home dashboard's button opened the
-new one).
-
-Procedure:
-1. Find every caller: `grep` the MDL for the old page name; check `DESCRIBE PAGE` on caller pages and
-   `DESCRIBE MICROFLOW` for `Show page` activities; check navigation.
-2. Repoint each to the new page.
-3. Delete the old page (or, if kept temporarily, mark it dead and confirm nothing references it).
-4. The Stage-6 `ba-agent` cross-check flags any page with no callers as a suspected dead page —
-   don't ship those.
-
-### Stub architecture
-
-External integrations that aren't built yet get a boolean constant gate:
-
-```
-CONST_STUB_<Integration> = true
-```
-
-The stub branch contains hardcoded or DTO-bound values that make the UI look complete.
-A stub banner with nothing below it is invisible in demos — always render at least one data field beneath it.
-Mark each stub with the script number that will replace it: `[STUB: Script 44 will replace this section]`.
+A script must not reference an element that a later statement or later row creates. The dry run reports it; fix it by moving the creation above its first reference (or into an earlier row), never by suppressing the check. Order inside a module: enumerations and domain model, then security elements the pages need, then microflows, then pages, then navigation and seed data.
 
 ### Forward references
 
-`mxcli exec` hard-fails if a referenced page or microflow doesn't exist in the MPR. Pattern:
+A referenced page or microflow that does not exist makes the dry run fail. Pattern: row `<N>a` creates the stub targets and is merged and saved first; row `<N>` carries the real script with the forward references. Confirm a target exists before referencing it with `(find-name "X" 'Page)` or `(documents 'Page 'M)`.
 
-```
-15b-stub-pages.mdl   ← create stub targets (apply first)
-15-page-overview.mdl ← the real script with forward references (apply second)
-```
+**Stub pages and the fidelity log.** If a stub page has a wireframe, score it with `page-fidelity.js --stub` in the stub row's own round: the row lands in `docs/PAGE-FIDELITY.tsv` marked `stub` and is exempt from the 80 percent first-build target; the real row's score becomes the first non-stub row, the score of record. Retro-declaring a page "just a stub" after a bad first-build score does not reclassify it. A stub row is a promise: at module close, any page whose only rows are `stub` rows is an unfinished page wearing a stub label, the same finding as no row (`ui-preflight-pages.md` Step 5, `module-review.md` rubric row 6).
 
-Use `SHOW PAGES IN Module` / `SHOW MICROFLOWS IN Module` to confirm a target exists before referencing it.
+**Mark the stub in the model, not only in the script name.** Give the stub page one text widget whose caption starts `Stub:` (for example `Stub: built in row 20`). `page-fidelity.js` reports a page carrying it, scored without `--stub`, as `STUB IN MODEL`, logged at 0 percent, so a stub that was never replaced cannot pass as the build. The real page row drops the caption with the rest of the stub.
 
-**Stub pages and the fidelity log.** If a stub page has a wireframe, score it with
-`page-fidelity.js --stub` — the row lands in `docs/PAGE-FIDELITY.tsv` marked `stub` and
-is exempt from the ≥80% first-build target; the real script's score becomes the first
-non-stub row, which is the score of record. The flag must be passed **when the stub is
-scored**, in the stub script's round — retro-declaring a page "it was just a stub" after
-a bad first-build score does not reclassify the row. And a stub row is a promise: at
-module close, any page whose *only* rows are `stub` rows is an unfinished page wearing a
-stub label — the same finding as no row at all (`ui-preflight-pages.md` Step 5,
-`module-review.md` rubric row 6).
+### Stub architecture
 
-**Mark the stub in the model, not only in the script name.** Give the stub page one text widget
-whose caption starts `Stub:` (e.g. `Stub: built in 20-order-inbox.mdl`). `page-fidelity.js`
-reads that marker: scored **without** `--stub`, a page carrying it is reported as
-`STUB IN MODEL`, logged at 0% and exits 4 — so a stub that was never replaced cannot pass as
-the build (field case, 2026-10-02: a stub answer page printed 100% off its one binding). The
-real page script drops the caption with the rest of the stub.
+External integrations that are not built yet get a boolean constant gate, `CONST_STUB_<Integration> = true`. The stub branch holds hardcoded or DTO-bound values that make the UI look complete. A stub banner with nothing below it is invisible in demos: always render at least one data field beneath it. Mark each stub with the row that replaces it (`[STUB: row 44 replaces this section]`). After a constant change, `bin/mendix-constants.sh body` through apply, then `(save!)` alone.
+
+### Superseding a page (repoint every caller, then retire the old one)
+
+When a new, wireframe-aligned page replaces an earlier rough one, it is not done until **every caller is repointed and the old page is retired.** A page is reached from overview-grid row buttons, other pages' action buttons, microflow show-page activities and navigation items. Repointing only the one you looked at leaves the rest opening the dead page (a real P1: a grid's "View" still opened the superseded detail page while the dashboard button opened the new one).
+
+1. Find every caller: `(usages 'M.OldPage)`, `(page-view ...)` on caller pages, `(microflow-view ...)` for show-page activities, `(navigation-view)`.
+2. Repoint each to the new page.
+3. Delete the old page, or if kept temporarily mark it dead and confirm nothing references it.
+4. The Stage 6 `ba-agent` cross-check flags any page with no callers as a suspected dead page; do not ship those.
 
 ---
 
-## CE Error Triage
+## Error Triage
 
-When a CE error appears, triage in this order — **never add model elements to silence errors without tracing to requirements first**:
+When a check or build error appears, triage in this order. **Never add model elements to silence an error without tracing it to requirements first.**
 
-1. **Is it CE0066?** → Conditional pass. This is a security hash that only Studio Pro can recompute —
-   mxcli GRANT/REVOKE cycling does not clear it. Open the affected module's domain model in Studio Pro,
-   click the "Update security" banner, Cmd+S, then re-run the exec.sh mxbuild gate. Do not block
-   the build on CE0066 alone if all other errors are 0.
-2. **Is the referenced element missing?** → Create the missing stub, don't patch the error around it
-3. **Is it a binding mismatch?** → Check whether the *page is wrong* (bound to wrong attribute/entity) rather than the *model being incomplete*. The page may be the bug.
-4. **Requirements justification:** Before adding any attribute, entity, or association to resolve a CE error, trace it to the feature doc. If it's not in the spec, the page binding is wrong — fix the page.
-5. **Annotate the fix.** Once the CE error is resolved, add an `@annotation` on the fixed activity recording what was tried and why it changed (e.g. "Was trying to retrieve via association — failed CE0056; now passed as parameter instead"). See `learned-microflow-patterns.md`'s annotation rule — this is the one case annotations are always worth adding, even in an otherwise unannotated microflow, because the next reviewer (human or agent) has no other way to see that this shape was already tried and rejected.
+1. **Stale access rules** (after a merge, a cross-module association with a shared owner): fix with `update-access-rules!` per `mendixcli-gotchas.md`, then gate again. No manual editor step.
+2. **Is the referenced element missing?** Create the missing stub; do not patch the error around it.
+3. **Is it a binding mismatch?** Check whether the *page is wrong* (bound to the wrong attribute or entity) rather than the model being incomplete. The page may be the bug.
+4. **Requirements justification:** before adding any attribute, entity or association to resolve an error, trace it to the feature doc. If it is not in the spec, the page binding is wrong: fix the page.
+5. **Annotate the fix.** Once resolved, add an annotation on the fixed activity recording what was tried and why it changed (for example "was retrieving via association, failed; now passed as parameter"). This is the one case annotations are always worth adding, even in an otherwise unannotated microflow, because the next reviewer has no other way to see that this shape was tried and rejected.
 
-**mxcli itself does not write anything back into the model on a CE error or exec failure** — `mxcli check`/`mxcli exec` only report to stdout/JSON/SARIF. Step 5 is a manual/agent discipline, not a CLI feature — there's no `--annotate-on-error` flag to reach for.
+The Mendix CLI does not write anything back into the model on an error; step 5 is an agent discipline.
 
----
-
-## Studio Pro Handoff Points
-
-Some operations cannot be done via mxcli. Plan for these explicitly in each module's schedule:
-
-| When | Action | Estimated time |
-|------|--------|---------------|
-| After any `GRANT` script | Open Studio Pro → click "Update security" banner → Ctrl+S | 2 min |
-| Drop attribute with access rules | Delete in Studio Pro (BUG-01 — mxcli corrupts MPR) | 2 min |
-| After XPath retrieves written by mxcli | Run binary patch script + reload Studio Pro (BUG-15b) | 3 min |
-
-Cross-module associations: `CREATE ASSOCIATION` via mxcli. No Studio Pro handoff needed (`bin/bug-lookup.sh BUG-02`).
+Two different fixes for one diagnostic failed: stop, write it in `docs/progress/FINDINGS.md`, route around it (ASSUMED in PROJECT.md) and go on (`mendixcli-build-loop.md`).
 
 ---
 
-## MDL Syntax Quick Reference
+## Planned manual steps (what the CLI cannot do)
 
-### Patterns that tripped projects
+Some constructs cannot be written through the Mendix CLI. Plan them as numbered rows in the module's schedule, tick them before the module is marked done, and never drop them silently:
 
-```sql
--- EXTENDS goes BEFORE the opening parenthesis
-CREATE PERSISTENT ENTITY Module.Entity EXTENDS System.Image (
-  Caption: String(200)
-);
-
--- Fully-qualify Module in RETURNS clause
-CREATE MICROFLOW Module.GET_Foo ($Param: Module.Entity)
-RETURNS Module.Entity AS $Result
-BEGIN ...
-
--- retrieve from association traversal is NOT supported for persistent entities
--- WRONG: retrieve $X from $obj/Assoc
--- RIGHT: RETRIEVE $X FROM Module.Entity WHERE $X/Module.AssocName = $obj
-
--- Quote identifiers to avoid reserved keyword conflicts (quotes are stripped automatically)
-CREATE PERSISTENT ENTITY Module."Customer" (
-  "Name": String(200),
-  "Create": DateTime
-);
-
--- Action syntax in pages uses colon, not equals
-Action: MICROFLOW Module.ACT_Save(Param: $value)
-
--- SHOW PAGE params use $ prefix
-SHOW PAGE Module.PageName ($Param = $value);
-
--- CASE/WHEN is not supported — use nested IF
-IF condition THEN
-  ...
-ELSE
-  IF condition2 THEN ... END IF;
-END IF;
-```
-
-### Unsupported — use alternatives
-
-| Unsupported | Alternative |
-|-------------|-------------|
-| `CASE ... WHEN ... END CASE` | Nested `IF ... ELSE ... END IF` |
-| `TRY ... CATCH` | `ON ERROR { ... }` blocks |
-| `retrieve $X from $obj/Assoc` (persistent entities) | `RETRIEVE $X FROM Module.Entity WHERE $X/Assoc = $obj` |
+| When | Action |
+|---|---|
+| A workflow construct the Stage 3 diagram asks for that the script forms cannot express | A numbered manual-step row copied from the build plan's construct row; ticked before done |
+| Anything `mendixcli-gotchas.md` lists as "not possible through apply" | A manual-step row naming the gotchas line; the user (or a later release of the CLI) does it |
+| An editor-only action the original loop listed (update-security banner, dropping an attribute that has access rules, a binary patch after XPath retrieves) | No Mendix CLI equivalent: these were workarounds for the old engine. Use the access views and `update-access-rules!` above; if a drop fails, write the diagnostic in `FINDINGS.md` and stop on that row |
 
 ---
 
-## Iterative Granularity — Choosing Your Iteration Unit
+## Language reference
 
-The build loop runs *per module*, but within a module you need to decide the granularity of each MDL script. Tradeoffs:
-
-| Granularity | Pros | Cons |
-|------------|------|------|
-| One script per domain (entity + assocs + microflows + pages) | Fewer files | Hard to partially recover; large CE error surface |
-| One script per layer (domain / microflows / pages) | Cleaner rollback | 3× the scripts |
-| One script per page or page cluster | Smallest blast radius | More forward-reference stubs needed |
-
-**Recommended:** Layer granularity (domain → microflows → pages) for most modules. Drop to per-page granularity for complex multi-section pages where partial recovery is likely.
+The MDL Syntax Quick Reference of the original is deleted. For the forms, load the server skills on the MCP server with `(skill 'mendix)` first, then the domain skill the row needs (`mendix-domain-model`, `mendix-microflows`, `mendix-pages`, `mendix-security`, `mendix-workflows`; full list in `mendixcli-build-loop.md`). Forms agents guess wrong are in `mendixcli-idioms.md`. Do not copy their text into project files.
 
 ---
 
 ## Architecture Decisions to Resolve Before Scripting
 
-These must be answered at the *architecture* phase, not discovered mid-build:
+Answer these at the *architecture* phase, not mid-build:
 
-1. **Iteration granularity** — one script per layer or per page cluster?
-2. **Cross-module association ownership** — which module's domain model holds the association? (Always Studio Pro, but which session?)
-3. **Stub vs. real for each integration** — what's in scope for this sprint vs. stubbed?
-4. **Demo user / role mapping** — which Mendix user roles map to source system roles? Needed before any security script.
+1. **Iteration granularity:** one script per layer or per page cluster?
+2. **Cross-module association ownership:** which module's domain model holds the association, and which row writes it?
+3. **Stub versus real for each integration:** what is in scope for this sprint and what is stubbed?
+4. **Demo user and role mapping:** which user roles map to the source system's roles? Needed before any security row.
