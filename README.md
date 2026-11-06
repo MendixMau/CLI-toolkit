@@ -860,6 +860,7 @@ Then filter by Role(s). A helper dispatched with a role stub (ba, architect, mdl
 | Any session that will push a model to Mendix Team Server, and BEFORE telling the user a Team Server push is blocked — which remote is authoritative, settle-then-push order, and the four checks that have to fail first | `skills/teamserver-alignment.md` | 5,6,7 | gate (build, review: on demand) |
 | Stage 5 start and every build row: the Mendix CLI loop (row script, read/apply, merge, save, gates, app start) | `skills/mendixcli-build-loop.md` | 5,6,7 | lead, build, gate, test, review |
 | Before the first row, before a helper, when a Mendix CLI call or app start fails oddly | `skills/mendixcli-gotchas.md` | 5,6,7 | lead, build, gate, test, review |
+| Stage 5 start for every flow that changes shared state, uses REST, works offline or shows a calendar; its PROOF rows at Stage 6 close | `skills/mendixcli-app-rules.md` | 5,6 | lead, build, test, review |
 | Before writing any Lisp form for the Mendix CLI server | `skills/mendixcli-idioms.md` | 5,6 | lead, build |
 <!-- ROUTING:END -->
 

@@ -284,4 +284,5 @@ learned-constants-and-secrets	skills/learned-constants-and-secrets.md	Adding a c
 speed-setup	skills/speed-setup.md	The user says the toolkit, an exec or the gate is slow, or asks to update the toolkit, run doctor and check whether it can be faster on their machine (werk de toolkit bij, draai doctor, controleer of het sneller kan)	lead	-	ondemand	diagnose
 mendixcli-build-loop	skills/mendixcli-build-loop.md	Stage 5 start and every build row: the Mendix CLI loop (row script, read/apply, merge, save, gates, app start)	lead,build,gate,test,review	5,6,7	baseline	build
 mendixcli-gotchas	skills/mendixcli-gotchas.md	Before the first row, before a helper, when a Mendix CLI call or app start fails oddly	lead,build,gate,test,review	5,6,7	baseline	build
+mendixcli-app-rules	skills/mendixcli-app-rules.md	Stage 5 start for every flow that changes shared state, uses REST, works offline or shows a calendar; its PROOF rows at Stage 6 close	lead,build,test,review	5,6	baseline	build
 mendixcli-idioms	skills/mendixcli-idioms.md	Before writing any Lisp form for the Mendix CLI server	lead,build	5,6	baseline	build
