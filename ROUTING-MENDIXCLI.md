@@ -26,6 +26,7 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 | When | File |
 |---|---|
 | Stage 5 start, keep open | skills/mendixcli-build-loop.md |
+| Stage 5 start, keep open; Stage 6 proofs | skills/mendixcli-app-rules.md |
 | Before the first row, before a helper, a call fails oddly | skills/mendixcli-gotchas.md |
 | Before writing any Lisp form | skills/mendixcli-idioms.md, then server skill `mendix` and the domain skill |
 | Per row | project `bin/mendixcli-pack.sh`, `bin/row.sh`, `bin/mendix-gate.sh`; script in `scripts/<row>.scm` |
