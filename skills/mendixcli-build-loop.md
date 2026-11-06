@@ -92,6 +92,13 @@ page-bundle cycle in the gotchas), one `shot()`, open the PNG, the four question
 `start-app!` result (URL, `applied`); it carries sign-in passwords. `(app-log 'error)` before guessing at a failure.
 A constant added or a module imported: `bin/mendix-constants.sh body` through apply, `(save!)` alone, start (B-2).
 
+**Restarts are the slow part, not builds.** Mendix CLI 11.16 has no hot reload: every `start-app!` packages and
+restarts the runtime, and browser test passes cost far more than builds (Roostercommissie fix round: builds 3 to 6 s,
+browser tests 31 to 56 min per arm). So:
+- `mendix check` after every apply; it catches model errors without a restart.
+- Batch fixes: apply and check all rows of one flow, then one restart and one test pass, never restart per fix.
+- Run only the tests for the flows you touched between restarts; the full browser suite at module close and Stage 6.
+
 ## Stage 6 (test) and Stage 7 (close)
 
 - Stage 5 start (lead, once, before the first row): write `docs/progress/TEST-PLAN.md` from the BRD with
