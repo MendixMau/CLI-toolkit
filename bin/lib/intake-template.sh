@@ -124,10 +124,7 @@ identical, and guessing wrong either nags forever or waives a stage that genuine
 
 ## 11. Exec approval: `auto` (default) or `ask`?
 
-_Not yet asked._ How to verify: ask the user; default is `auto`. Full rule text (what it
-gates, the resolution order, the STOP-table carve-out): `bin/lib/wiring-item3.sh` — the same
-text every agent's Start-here stamp carries. See `bin/exec-approval.sh --explain` for what is
-currently resolved and why; the user switches it, never the agent on its own judgement.
+_Not yet asked._ How to verify: ask the user; default is `auto`. The user switches it, never the agent on its own judgement. (The Mendix CLI form has no exec.sh wrapper; this answer only sets how often the agent asks before a model write.)
 
 ## 12. Claude Code permissions: `project` (default), `wrappers`, or `full`?
 
