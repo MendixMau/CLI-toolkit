@@ -1,8 +1,0 @@
-{
-  "_comment": "Set these paths after cloning — they point at YOUR local source workspace (never commit real paths).",
-  "blueprintDir":    "<path-to-extracted-OS-XML>",
-  "shareDir":        "<path-to-share-docs>",
-  "dbDir":           "",
-  "docsDir":         "",
-  "knowledgeBaseDir": "<project-root>/analysis/<source-name>/knowledge-base"
-}
