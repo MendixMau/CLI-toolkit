@@ -98,7 +98,10 @@ Field run (earlier engine): eight failed gates, grants written for the page's ow
    objects (non-persistent DTOs: everything a mapping populates)?
 4. Do editable widgets have **write** on their bound attributes, not just read?
 5. Does every role that can reach a page have page access **and** execute on each microflow it calls? (CE2729 above)
-6. Does the built model match the module brief's security table — and if not deliberately,
+6. Does every flow take the acting user from `$currentUser`, never from an association on an input or non-persistent
+   object the client can write? List each microflow with an input/non-persistent parameter that carries a user or
+   employee association and say where its value is used (`mendixcli-app-rules.md` rule 10, review row S2).
+7. Does the built model match the module brief's security table — and if not deliberately,
    is the deviation written down?
 
 ## On `create`/`delete` rights
