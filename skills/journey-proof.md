@@ -39,6 +39,28 @@ run on real work and watched going red. That is the whole of the claim.
 
 ---
 
+## Journeys start where the user starts (kit round 2)
+
+**Rule.** Every journey opens from the tab, card or list row a user taps: the day card in the roster, the row in
+the list, the menu item. Never `page.goto` to a form URL, and never open the form directly from a test helper.
+Context the user carries into a form (date, shift, selected object, preselected person) comes from the tap and is
+**asserted inside the journey**: after the tap, the form shows the date of the card tapped, not a default.
+
+**Why.** Round 2 T-09 opened "Dienst aanbieden" directly and passed. From the day card the same form showed another
+date, so the offer flow was broken for every real user while the journey was green. A direct open skips exactly the
+step that carries the context.
+
+**In a journey:**
+1. Sign in as the persona, land on the start page the persona gets.
+2. Tap through: tab, then card or row, then the action button. One step per tap.
+3. Assert the carried context at the form: `expect(form date).toBe(date of the tapped card)`, same for shift, object
+   and the other party. Name the assertion in the journey so the report lists it.
+4. Positive control: tap a card for a different date and the assertion must go red.
+5. A journey that has to reach a page no user taps to (an admin deep link) says so in its header and is not counted
+   toward the requirement it names.
+
+---
+
 ## The problem it exists to solve
 
 Every instrument in the Mendix stack has been observed reporting success while measuring nothing.
