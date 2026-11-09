@@ -111,8 +111,13 @@ browser tests 31 to 56 min per arm). So:
   `docs/progress/STAGE6-CLOSE.md` has one line each, `unhappy-path-testing: <result and evidence path>`,
   `journey-proof: ...`, `security-is-not-a-later-script: ...` (the review-agent's S-check counts). A line that
   only cites the file name is not a read: open the file in this session and report counts with the denominator.
+  Kit round 2: the proof must be a run of the final build. Name each test by TEST-PLAN id (`T-01, T-02`, no ranges);
+  `gate-check 6` fails when a named test's newest run in `tests/results.jsonl` is not all PASS or is older than the last
+  row of `docs/progress/GATE-LOG.tsv`. Order: last `mendix-gate.sh build`, restart, run the tests, then the gate.
+  Rows `app-rule 1`, `app-rule 8`, `app-rule 9` (lock, committed config, indexes) are gate rows in the same file;
+  `partial` fails unless DECISIONS.md has a dated `ACCEPTED-RISK:` line. Journeys open from the tap a user makes.
 - Stage 6: `testing-shape.md`, `journey-proof.md`, `unhappy-path-testing.md`, the PROOF rows of `mendixcli-app-rules.md`
-  (race script, both parties, offline reload, calendar months, backend down), `wiring-sweep.md`, `monkey-test.md` (rules
+  (race script, both parties, offline reload, calendar months and feeds, backend down, acting user from the session), `wiring-sweep.md`, `monkey-test.md` (rules
   ported to a lib.js script), `module-review.md` app-wide, with the test-agent and review-agent above. Gate: `bin/gate-check.sh <root> 6`.
   There is no DB assertion instrument on the built-in database: the data rung reads back in the UI as a second role.
 - Stage 7 (greenfield = close, migration = cutover decision): `bin/mendix-gate.sh build release --keep` produces the
