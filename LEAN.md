@@ -33,8 +33,17 @@ Tracked files 1423 to 284 (markdown 422 to 121). Skills 151 to 81 files. mxcli/M
   remain in CLAUDE.md, README and artifact-manifest.tsv.
 - Lisp forms in adapted text come from ROUTING-MENDIXCLI.md and idioms, not run on a live 11.16 server.
 - Dropped tests that already failed on base or need cut scripts. Still failing as on base: test-routing-tier, portability.
+## Kit round 2 (branch kit-round-2, from kit-lean f49599ed): the Stage 6 gate becomes strict
+Evidence: pilot project round 2 (KIT-ROUND-2-PROPOSAL.md). H2 scored below H after its fix round: a close that counted fix-run results, journeys that opened the form directly, one date in one month, actor taken from client-writable objects, rules 1/8/9 "partial" and the gate green.
+1. gate-check.sh 6: every `T-<n>` named in STAGE6-CLOSE.md needs an all-PASS newest run in tests/results.jsonl newer than the last row of GATE-LOG.tsv; `app-rule N: partial` fails without a dated `ACCEPTED-RISK:` line in DECISIONS.md. tests/lib.js `record()` writes results.jsonl.
+2. journey-proof: journeys open from the tap a user makes, carried context is asserted.
+3. App rule 5: every time-based feed fires changes this month, next month, across a year boundary.
+4. App rule 10 (new): acting user from `$currentUser`; review row S2 in the security checklist and review-agent.
+5. App rules 1, 8, 9 are gate rows (`app-rule N: PASS|N/A`) at Stage 6 close.
+Tests: tests/wave2/test-stage6-proof.sh (14 cases). Routing re-rendered.
+
 ## Verify
     for f in $(git ls-files '*.sh'); do bash -n $f; done
     bin/render-routing.sh --check          # about 2 min
-    bash tests/run-tests.sh; bash tests/wave2/run-all.sh
+    bash tests/run-tests.sh; bash tests/wave2/run-all.sh   # includes test-stage6-proof.sh
     mkdir /tmp/p && git -C /tmp/p init -q && bin/init-project.sh /tmp/p && bin/gate-check.sh /tmp/p 6
