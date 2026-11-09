@@ -1447,6 +1447,133 @@ test_surface_hit() {
   [ -s "$PROJECT_DIR/docs/verification/report.html" ] && [ -s "$PROJECT_DIR/docs/report.json" ]
 }
 
+# Kit round 2 (pilot project round 2: Stage 6 close counted fix-run results; rules 1/8/9 passed as "partial").
+# Prints nothing when the Stage 6 proof is a run of the final build, else "FAIL|<what to do>" or "PENDING|<what to do>".
+#  1. Every test id (T-<n>) named in STAGE6-CLOSE.md has records in tests/results.jsonl, its newest run is all PASS,
+#     and that run is newer than the last row of docs/progress/GATE-LOG.tsv (the last model change or gate run).
+#  2. App rules 1, 8, 9 each have a line "app-rule <n>: PASS <evidence>" or "app-rule <n>: N/A <reason>" in STAGE6-CLOSE.md.
+#  3. A line "app-rule <n>: partial ..." (any rule, STAGE6-CLOSE.md or TEST-PLAN.md) fails unless DECISIONS.md has a
+#     dated line "YYYY-MM-DD ... ACCEPTED-RISK: ... rule <n> ...".
+stage6_proof_check() {
+  local close="$1"
+  python3 - "$close" "$PROJECT_DIR/docs/progress" "$PROJECT_DIR/tests/results.jsonl" <<'PYEOF'
+import sys, re, json, os
+from datetime import datetime
+close, prog, results = sys.argv[1:4]
+def out(kind, msg):
+    print(kind + "|" + msg)
+    sys.exit(0)
+def rd(path):
+    return open(path, encoding="utf-8", errors="replace").read() if os.path.isfile(path) else ""
+text = rd(close)
+
+# --- rules 1, 8, 9 and partial rows
+row_re = re.compile(r"^\s*(?:[-*]\s*)?app-rule[ -]?(\d+)\s*:\s*(.*)$", re.I)
+rows = {}
+for ln in text.splitlines():
+    m = row_re.match(ln)
+    if m:
+        rows[int(m.group(1))] = m.group(2).strip()
+partial = {n for n, v in rows.items() if re.match(r"partial", v, re.I)}
+for ln in rd(os.path.join(prog, "TEST-PLAN.md")).splitlines():
+    m = row_re.match(ln)
+    if m and re.match(r"partial", m.group(2).strip(), re.I):
+        partial.add(int(m.group(1)))
+decisions = rd(os.path.join(prog, "DECISIONS.md")).splitlines()
+def accepted(n):
+    for ln in decisions:
+        if (re.search(r"\d{4}-\d{2}-\d{2}", ln) and "ACCEPTED-RISK:" in ln
+                and re.search(r"\b(?:app-)?rule[ -]?%d\b" % n, ln, re.I)):
+            return True
+    return False
+bad = sorted(n for n in partial if not accepted(n))
+if bad:
+    out("FAIL", "app rule(s) %s marked 'partial' in STAGE6-CLOSE.md or TEST-PLAN.md without an accepted risk. "
+        "Either finish the rule and change the line to 'app-rule N: PASS <test id and result>', or add a line to "
+        "docs/progress/DECISIONS.md like '2026-11-09 ACCEPTED-RISK: app rule N <what is missing and why it is acceptable>'"
+        % ", ".join(map(str, bad)))
+missing, badstatus = [], []
+for n in (1, 8, 9):
+    v = rows.get(n)
+    if v is None:
+        missing.append(n)
+    elif re.match(r"PASS\b.{4,}", v, re.I) or re.match(r"N/A\b.{9,}", v, re.I) or (re.match(r"partial", v, re.I) and accepted(n)):
+        continue
+    else:
+        badstatus.append(n)
+if badstatus:
+    out("FAIL", "app-rule line(s) %s in STAGE6-CLOSE.md are not 'PASS <evidence>' or 'N/A <reason, 10+ characters>'. "
+        "Run the PROOF row of that rule in skills/mendixcli-app-rules.md against the final build, then write 'app-rule N: PASS <test id and result>'"
+        % ", ".join(map(str, badstatus)))
+if missing:
+    out("PENDING", "Stage 6 close rows missing in docs/progress/STAGE6-CLOSE.md: %s. Rules 1 (lock on the shared thing), "
+        "8 (committed config: demo mode off, no keys) and 9 (index per XPath filter attribute) are gate rows. "
+        "Add 'app-rule N: PASS <test id and evidence>' or 'app-rule N: N/A <reason>' for each"
+        % ", ".join("app-rule %d" % n for n in missing))
+
+# --- test ids named in STAGE6-CLOSE.md are fresh PASS runs of the final build
+ids = sorted(set(re.findall(r"\bT-\d+\b", text)), key=lambda x: int(x[2:]))
+if not ids:
+    out("FAIL", "STAGE6-CLOSE.md names no test id. Name the tests behind each proof line by TEST-PLAN id, written out one by one "
+        "(T-01, T-02, ... not a range), so the gate can check each against tests/results.jsonl")
+if not os.path.isfile(results):
+    out("FAIL", "tests/results.jsonl does not exist. Run the Stage 6 tests against the final build through tests/lib.js "
+        "(record() appends {t, run, id, status} per step), then re-run this gate")
+recs = []
+for ln in rd(results).splitlines():
+    try:
+        recs.append(json.loads(ln))
+    except ValueError:
+        continue
+def ts(v):
+    v = str(v).replace("Z", "+00:00")
+    try:
+        d = datetime.fromisoformat(v)
+    except ValueError:
+        d = datetime.strptime(v[:19].replace("T", " "), "%Y-%m-%d %H:%M:%S")
+    if d.tzinfo is None:
+        d = d.astimezone()
+    return d.timestamp()
+last_change = None
+for ln in rd(os.path.join(prog, "GATE-LOG.tsv")).splitlines()[1:]:
+    c = ln.split("\t")
+    if c and c[0].strip():
+        try:
+            t = ts(c[0].strip())
+        except ValueError:
+            continue
+        if last_change is None or t > last_change:
+            last_change = t
+problems = []
+for i in ids:
+    mine = []
+    for r in recs:
+        if str(r.get("id", r.get("row", ""))) == i and (r.get("t") or r.get("time")):
+            try:
+                r["_ts"] = ts(r.get("t") or r.get("time"))
+            except ValueError:
+                continue
+            mine.append(r)
+    if not mine:
+        problems.append("%s has no record in tests/results.jsonl: run it" % i)
+        continue
+    runs = {}
+    for r in mine:
+        runs.setdefault(str(r.get("run", "")), []).append(r)
+    newest = max(runs.values(), key=lambda g: max(x["_ts"] for x in g))
+    st = sorted(set(str(x.get("status", x.get("result", ""))).upper() for x in newest))
+    if st != ["PASS"]:
+        problems.append("%s: last run is %s, not PASS: fix it and re-run" % (i, "/".join(st)))
+        continue
+    if last_change is not None and max(x["_ts"] for x in newest) < last_change:
+        problems.append("%s: last PASS is older than the last model change or gate run in GATE-LOG.tsv (%s): re-run it against the final build"
+                        % (i, datetime.fromtimestamp(last_change).strftime("%Y-%m-%d %H:%M:%S")))
+if problems:
+    out("FAIL", "Stage 6 proof is not a run of the final build. " + "; ".join(problems)
+        + ". Order: last bin/mendix-gate.sh build, restart the app, run the named tests, then this gate")
+PYEOF
+}
+
 check_stage_6() {
   local test_ok="" review_ok=""
   test_surface_hit && test_ok=1
@@ -1471,6 +1598,13 @@ check_stage_6() {
     done
     if [ -n "$missing" ]; then
       echo "PENDING|Stage 6 close proofs missing in docs/progress/STAGE6-CLOSE.md (one line '<skill>: <evidence>' each):$missing"
+      return
+    fi
+    # Kit round 2: the proof must be a run of the FINAL build, and app rules 1, 8, 9 are gate rows.
+    local fresh
+    fresh="$(stage6_proof_check "$close")"
+    if [ -n "$fresh" ]; then
+      echo "$fresh"
       return
     fi
   fi

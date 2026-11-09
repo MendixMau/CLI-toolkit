@@ -7,6 +7,11 @@ const ROOT = path.resolve(__dirname, '..');
 const SHOTS = path.join(ROOT, 'docs/progress/snapshots/scenarios');
 const STATE = path.join(__dirname, 'state-CP-2.json');
 const RESULTS = path.join(__dirname, 'results-CP-2.jsonl');
+// Stage 6 proof (kit round 2): bin/gate-check.sh <root> 6 reads tests/results.jsonl. One line per step:
+// {t, run, id, status, ...}. id = the TEST-PLAN id (T-<n>), which is the `row` of step(); status = PASS or FAIL;
+// run = one value per process start, so the gate reads only the newest run of each test.
+const RESULTS_JSONL = path.join(ROOT, 'tests', 'results.jsonl');
+const RUN_ID = new Date().toISOString();
 const U = {
   admin: 'admin@example.com', employee: 'employee@example.com', manager: 'manager@example.com',
   procurement: 'procurement@example.com', finance: 'finance@example.com',
@@ -77,7 +82,15 @@ async function shot(page, name) {
   await page.screenshot({ path: file, fullPage: true });
   return path.relative(ROOT, file);
 }
-function record(r) { fs.appendFileSync(RESULTS, JSON.stringify({ t: new Date().toISOString(), ...r }) + '\n'); console.log(JSON.stringify(r)); }
+function record(r) {
+  const t = new Date().toISOString();
+  fs.appendFileSync(RESULTS, JSON.stringify({ t, ...r }) + '\n');
+  if (r.row !== undefined && r.result !== undefined) {   // a step result: feeds the Stage 6 gate
+    fs.mkdirSync(path.dirname(RESULTS_JSONL), { recursive: true });
+    fs.appendFileSync(RESULTS_JSONL, JSON.stringify({ t, run: RUN_ID, id: String(r.row), status: r.result, scenario: r.scenario, step: r.step }) + '\n');
+  }
+  console.log(JSON.stringify(r));
+}
 function loadState() { try { return JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch { return {}; } }
 function saveState(s) { fs.writeFileSync(STATE, JSON.stringify(s, null, 2)); }
 async function goto(page, route) { await page.goto(BASE + '/p/' + route, { waitUntil: 'networkidle' }); await settle(page, 1200); }
