@@ -1,7 +1,9 @@
 // Shared helpers for the CP-2 acceptance journeys. Password comes from $DEMO_PW only.
 const path = require('path');
 const fs = require('fs');
-const { chromium } = require('/Users/maurits.visser/Mendix/cookoff-opus/node_modules/playwright');
+// Playwright from the project (npm i -D playwright) or PLAYWRIGHT_PATH; loaded on first start(), so the helpers
+// below (step, record) also run without a browser.
+const pw = () => require(process.env.PLAYWRIGHT_PATH || 'playwright');
 const BASE = process.env.BASE || 'http://localhost:8090';
 const ROOT = path.resolve(__dirname, '..');
 const SHOTS = path.join(ROOT, 'docs/progress/snapshots/scenarios');
@@ -18,7 +20,7 @@ const U = {
 };
 let browser;
 const sessions = { open: 0 };
-async function start() { browser = await chromium.launch(); return browser; }
+async function start() { browser = await pw().chromium.launch({ args: ['--use-mock-keychain', '--password-store=basic'] }); return browser; }
 async function stop() { if (browser) await browser.close(); }
 async function settle(page, ms = 800) {
   await page.waitForLoadState('networkidle').catch(() => {});
@@ -113,9 +115,17 @@ async function pickCombo(page, widgetName, text) {
   await page.waitForTimeout(500);
 }
 // A step wrapper: runs fn, screenshots pass/fail, records the result.
+// A step that hangs is a named FAIL, not a stuck run (journey-proof.md): STEP_TIMEOUT_MS, default 120 s;
+// raise it in the environment for a step that waits out a timed window (unhappy-path-testing.md).
+const STEP_TIMEOUT_MS = Number(process.env.STEP_TIMEOUT_MS || 120000);
+function withTimeout(p, ms, name) {
+  let t;
+  return Promise.race([p, new Promise((_, rej) => { t = setTimeout(() => rej(new Error(`timeout: step "${name}" ran over ${ms} ms`)), ms); })])
+    .finally(() => clearTimeout(t));
+}
 async function step(row, scenario, name, page, fn) {
   let ok = false, defect = '', ev = '';
-  try { const r = await fn(); ok = r !== false && typeof r !== 'string'; if (typeof r === 'string') defect = r; }   // a returned string is a defect: FAIL
+  try { const r = await withTimeout(fn(), STEP_TIMEOUT_MS, name); ok = r !== false && typeof r !== 'string'; if (typeof r === 'string') defect = r; }   // a returned string is a defect: FAIL
   catch (e) { defect = String(e.message).split('\n')[0].slice(0, 300); }
   if (!ok || !defect) { const er = page ? await errors(page) : ''; if (!ok && er) defect = (defect ? defect + ' | UI: ' : 'UI: ') + er.slice(0, 300); }
   if (page) ev = await shot(page, `${row}-${scenario}-${name}-${ok ? 'pass' : 'fail'}`).catch(() => '');
