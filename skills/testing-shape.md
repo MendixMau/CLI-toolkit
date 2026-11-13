@@ -141,12 +141,14 @@ merged branch is the change list; its lane (UI-only or logic) follows from what 
 
 Anything outside that set was not at risk from this change and is not re-run.
 
-**Two lanes, by change class:**
+**Two lanes, by change class.** The subject set runs **once at module close**, not per row.
+Per-row columns below are `Pipeline mode: balanced`, the default (other modes:
+`iterative-build-loop.md`, Pipeline mode):
 
-| Change class | What re-runs | What does not |
-|---|---|---|
-| **UI-only** — page, snippet, styling, caption, visibility or layout changes; **no** microflow, entity, association, enum, security or navigation change | The journeys of every page the change reaches (embedders of a changed snippet/layout included), **once**, plus a **LOOK** (screenshot, actually opened — `module-review.md` stage 4) | No unit lane. No journeys of pages the change does not reach. No full suite. |
-| **Logic** — anything else (a mixed change is logic) | The subject set above: the changed microflows' tests and their callers' tests, the changed pages' journeys | Tests whose subject this change did not touch. |
+| Change class | Per row | At module close | Never |
+|---|---|---|---|
+| **UI-only** — page, snippet, styling, caption, visibility or layout changes; **no** microflow, entity, association, enum, security or navigation change | One **LOOK** at 1280 of the changed page (screenshot, actually opened; 390 too on a module's first page row) + one run of the journeys that reach it | The full journey set (embedders of a changed snippet/layout included), plus the 390 + 1280 LOOK (`module-review.md` stage 4) | Unit lane. Journeys of pages the change does not reach. Full suite. |
+| **Logic** — anything else (a mixed change is logic) | The check gate only; journeys only if `## Test strategy` row `Every change` names a scope for that column | The subject set above: the changed microflows' callers' journeys, the changed pages' journeys | Tests whose subject no change touched |
 
 **Who re-runs:** the implementer, once per gate. **Reviewers verify artifacts** — the diff, the
 screenshots, the journey report — and **never re-run** what the implementer already ran and
@@ -154,13 +156,13 @@ recorded. A reviewer who doubts an artifact says which claim it fails to prove; 
 not a second run.
 
 **Each project picks what runs when** at CAC-5: PROJECT.md `## Test strategy` (`checkpoint-build.md`;
-defaults `affected`, `module`, `full`). Unit is off unless named (`Unit modules:`/`Unit flows:`).
+defaults `none` per change, `module`, `full`). Unit is off unless named (`Unit modules:`/`Unit flows:`).
 Never at batch close, after a fix, or because a change "felt wide".
 
 | Event | What happens |
 |---|---|
-| A fix to an existing script | **Re-run its subject set**, in its lane. No questions, no re-authoring. |
-| A new script within agreed scope | Re-run its subject set. Extend the suite only for a *behaviour* the coverage checklist doesn't already cover. |
+| A fix to an existing script | Its lane's per-row step; its subject set joins module close. No questions, no re-authoring. |
+| A new script within agreed scope | Same. Extend the suite only for a *behaviour* the coverage checklist doesn't already cover. |
 | A new behaviour / scope change | The coverage checklist changes — the existing drift-sync path. The suite extends with it. |
 | Module done | That module's own journeys, once; its unit tests only if on (`module-review.md` PROVE). |
 | Build complete (developer-declared) | Everything once: all journeys, all unit tests. |
@@ -175,7 +177,7 @@ built yet and claims nothing until it lands.
 | Moment | Budget | What runs |
 |---|---|---|
 | **Every apply** | ~1 minute (gate build, `iterative-build-loop.md` → Gate cost) | `read` dry run, `apply`, `(save!)`, `(diagnostics-of 'M 'error)` + `bin/mendix-gate.sh check`. Static STOP-row scan (planned: #349) and human-locked baselines (planned: #348) stay planned. Lint ratchet, snapshot, auto-restore: no Mendix CLI equivalent, skip. |
-| **Module done** | minutes | The module's journeys, unit tests if on (row above). New page or action has a test (planned: #354); that module's server-side security tests (planned: #352). |
+| **Module done** | minutes | The module's journeys, unit tests if on (row above), the 390 + 1280 LOOK, the polish loop (`module-review.md`). New page or action has a test (planned: #354); that module's server-side security tests (planned: #352). |
 | **Build complete / deploy** | as needed | Every test and journey, once (rows above). Page × role smoke on the production DB engine (planned: #353); full security report (planned: #352); language/RTL layout, multi-language apps only (planned: #354). |
 
 > **Why scoped (#274):** unscoped regression re-proved each UI-only change 5-10x, and **143
@@ -196,6 +198,43 @@ That is what makes this affordable on a module under active development.
 
 Scenarios come from the coverage checklist, which already owns them. Do not keep a second copy here
 or in an agent file — hardcoded scenario lists rot as modules change.
+
+## §3a: choose the inputs, one baseline then one change per decision
+
+§3 says which tests re-run. This says **which inputs** a flow's cases try. An author who picks the
+happy value plus whatever the last case used misses the bug that lives in a decision: in a seeded-bug
+field test a condition weakened from `!= empty and trim(x) != ''` to `!= empty` and a `commit`
+removed from a flow were both missed by both runs, because nobody tried a whitespace-only value and
+nobody read the row back. Applies to journey cases and the unhappy-path matrix
+(`unhappy-path-testing.md`); a project that has a unit runner uses the same list there.
+
+1. Read the flow (`(microflow-view 'M.Flow)`). Write down its parameters and **every decision**: an
+   if or split, an XPath, a validation, a comparison, a rounding.
+2. Write ONE baseline case with every input valid.
+3. Add one case per row below that the flow **actually contains**. Change one input per case; never
+   cross the dimensions.
+
+| The flow contains | Add | Field case |
+|---|---|---|
+| a string read in a condition: `!= empty`, `trim`, `length`, a validation | blank `''` and whitespace-only `'   '` (two cases: they fail differently) | a whitespace-only IBAN passed `!= empty` |
+| a comparison `>` `>=` `<` `<=` against a parameter, attribute or constant | the exact boundary, and one step to each side | `>=` written for `>` |
+| a rounding or decimal expression | a value that rounds differently at 0 and at 2 places | `round(x, 0)` for `round(x, 2)` |
+| an enum compared to a literal or filtered in an XPath | one case per value the flow **names**, plus one value it does not name | REJECTED handled like DISPUTED |
+| a read through an association | the object with the association empty | null association |
+| a date or datetime compared or formatted | empty, and the exact day boundary | |
+| a commit, a create, or a change of a persistent object (even without a `commit`) | the fresh-load read-back (register row in §4) | a `commit` deleted from the flow |
+
+**Cap: 8 cases per flow** (baseline plus at most 7). If the table yields more, keep in this order:
+boundary, blank and whitespace, enum, read-back, association, date. Every case you drop goes under
+`skipped:` in the report (§7), so the cap is visible and not silent. A flow with no decision (a
+getter) gets the baseline only. No cross product.
+
+**The expected value comes from a requirement, never from running the flow.** Cite a BRD rule, a doc
+comment on the flow, or house rule H1 in `unhappy-path-testing.md` ("required means non-blank").
+Do not run the flow and paste what it returned: that encodes the bug as the spec. No requirement and no
+house rule: still write the case, mark it `UNSPECIFIED` in the report, and do not count it as a pass.
+Only the cap may drop a case; "the documents do not say" is not a reason to skip a blank or
+whitespace-only input.
 
 ---
 
@@ -228,6 +267,8 @@ so the next person argues with the incident rather than with the rule.
 | **Data** | "No items found" has **five** distinct causes and looks identical for all five | Measure with an instrument; never infer the cause from the empty state |
 | **Unit** | **A unit runner can silently drop the first test** when the file opens with a header comment. The count looks plausible and nothing warns (2026-08-05, old engine). | No Mendix CLI equivalent (no unit runner). If a project has one: compare the listed count against the file's test count before trusting a run. |
 | **Unit** | **Expectation forms other than plain equality can be dropped silently** — `length(...)`, `!= empty`, `> 0` parsed to no visible assertion, 8 of 14 tests in the only file in existence (2026-08-05, old engine). | No Mendix CLI equivalent. If a project has a unit runner: write every expectation as plain equality and confirm each test lists its expectation. |
+| **Data** | **A flow that commits, tested only through what the screen shows right after the action**: the page reads the in-memory object, so it passes with the `commit` deleted (a seeded `commit` removal went undetected by the existing test and by two agent runs, 2026-11) | Read the row back from a **fresh load**: reload the overview, or open it as a second role, and assert the new value there. Do not read back inside the same page session. A requirement that says "stored" owes this check even if the flow as written has no `commit` |
+| **Data/Unit** | **Only the happy value and the last case's values were tried**: a condition weakened to accept a whitespace-only string passed every test (2026-11) | §3a: one baseline plus one change per decision, cap 8 per flow, the dropped cases listed under `skipped:` |
 | **Unit** | A microflow passes in isolation but no button calls it, or the caller passes different args | Assert the **caller path** exists, not just the microflow |
 | **Trace** | `[].every()` is `true` — assertions pass on **zero spans** | Assert the span set is **non-empty first**, then assert over it. Also check the action wasn't a no-op: navigating to the page you are already on fires nothing. |
 | **Trace** | A caught error leaves the microflow span `OK` while its activities are `ERROR`: the handler swallowed a real failure, and a page renders fine over a dead integration while both a UI check and a microflow-status check lie | Assert at **activity** granularity, not microflow granularity |
@@ -438,6 +479,7 @@ Stack:  app up via (start-app! 'keep-data), APP_URL=<url>, (application-status) 
 Refusals: <N of N> restricted pairs probed server-side (not a hidden menu item)
 HTTP:   undeclared 4xx/5xx: <0 of M> requests — each fails its step
 Final:  one clean-DB run <id>: <N of N> scenarios incl. timers, not stitched
+Inputs:  <n> cases for <flows> flow(s), decisions covered <k> of <K>, skipped: <list or none>   read-back: <m> of <committing flows> checked from a fresh load   UNSPECIFIED expected values: <list or none>
 Invalid tests: <any §4 shape found — reported separately from feature failures, or "none">
 ```
 

@@ -96,6 +96,40 @@ Decisions ("fix, or accept as designed?"); do not fix them unasked.
 - For REST modules, **stop or break the backend on purpose** in the down cases, and check that it
   really was down (a health probe fails) before asserting the message.
 
+## Timed windows: prove absence without paying real time
+
+An "it did NOT happen" case needs an observation window. A field project (offline PWA, an edge hub per
+site, a central app, an ERP stand-in) paid a 31 s retry backoff, a 120 s "no retry loop" window, a
+60 s "no delivery" window and a 15 min status schedule: about 6 min for one case, 20 to 40 min for
+eight. The waits are the behaviour, so cut them at the source, not with shorter sleeps.
+
+| Lever | How | Cuts | Limit |
+|---|---|---|---|
+| Timing constants | Put every backoff, window and interval in a Mendix constant. For the test run set the short value in the Default configuration (`mendixcli-idioms.md`: `set-configuration-value!`), re-sync with `bin/mendix-constants.sh body`, restart with `(start-app! 'keep-data)`. Window = N x the knob, not a number. | 31 s to 2 s, 120 s to 8 s | Only timers the model reads from a constant. A hard-coded schedule interval stays. No per-run override flag is known on Mendix CLI, so the test value is a saved change: put the production value back and re-sync before close. |
+| Fast tick, due check | A scheduled event cannot read a constant for its interval. Run it on a short fixed tick and let the microflow decide "due" from a constant (`DueAfterMinutes`). Test sets 0 or 1, production keeps 15. | 15 min to one tick | One more constant and a small flow change; review it like any production path. Scheduled events do not run locally by default (`mendixcli-gotchas.md` B-11). |
+| Event-driven wait | Poll a count shown in the UI, a log line or a counter and stop at the first hit. For presence ("retry happened") this ends at the event, not at the deadline. | Presence waits to the real latency | Absence still needs the full window. |
+| Window as a multiple | Absence ("no loop") = observe K ticks of the knob, K at least 3, and assert the count at start, middle and end. | Bounded by knob x K | K x knob must exceed the longest legitimate gap, or the case passes vacuously. |
+| Parallel cases | Run cases in parallel only when each owns its own rows (its own idempotency id or site key) and no case restarts a shared app. | Up to cases / workers | Shared runtimes and restarts force serial. Partition first, or do not parallelise. |
+| One real-timings run | Keep one case per timer on production values, run at module close, never per row. | Keeps honesty | Costs the full wait once. |
+
+Rules that keep the fast mode honest:
+
+- **Same code path.** The knob changes a number, never a branch. An `if testMode` that skips the wait
+  proves nothing.
+- **Guard the knob.** Assert in the test setup that the constant has the test value, and that the
+  production export carries the production value. Read constants by name only; never print the
+  Configuration node of a project that holds a secret.
+- **Prove the window can see a failure.** Run each absence case once against a deliberately broken
+  build or stub (a retry loop on purpose); it must go red inside the shortened window.
+- **Count ticks from the start log**, do not assume them. Whether scheduled events are synchronised
+  has to be read from the "Synchronizing scheduled events" line.
+- **No on-demand trigger is assumed.** Do not rely on an admin call to fire a scheduled event. If one
+  is available, call the event's microflow directly in the case and still keep the real schedule in
+  the real-timings run.
+
+A window longer than the journey timeout (`journey-proof.md`, default 120 s) is killed by it, so a run that
+waits out a real 120 s absence window must raise the timeout for that run.
+
 ## Running and reporting
 
 - One spec per module (`tests/e2e/unhappy/unhappy-<module>.js`), one runner that writes

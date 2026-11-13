@@ -99,6 +99,12 @@ Interview mode: ask
 Permission profile: project
 Unit tests default: no
 Gate mode: check
+Pipeline mode: balanced
+
+<!-- Pipeline mode (intake Q14; no line = balanced): high-speed = per row the gate only;
+     balanced = plus one LOOK at 1280 of a changed page and one run of the journeys that reach it;
+     high-quality = journeys + LOOK at 390 and 1280 on every page row. All three run the full journeys and the
+     polish loop at module close (skills/iterative-build-loop.md, Pipeline mode). -->
 
 <!-- Gate mode: check = bin/mendix-gate.sh check (mendix check, 0 errors) after every row and
      bin/mendix-gate.sh build (MxBuild, output outside the project) at module close, before a test start and at
@@ -168,7 +174,12 @@ $(mxtk_ritual_new "$TOOLKIT_ROOT")
 4. **Roles**: the lead (Opus, this session) keeps the critical path, merges, saves (\`(save!)\` alone or last),
    gates, starts the app (\`(start-app! 'keep-data)\`, MCP only) and commits. Sonnet helpers
    (\`.claude/agents/build-agent\`, \`test-agent\`, \`gate-agent\`) take side work; \`review-agent\` (Opus) does the LOOK.
-5. **Never**: \`git push\`; kill a process this session did not start; print the MCP token or a \`start-app!\`
+5. **After a page row**: run \`ui-loop.md\` at one viewport (1280px; 390px too on a module's first page row), run the
+   journeys that reach the page once, write what you saw to \`design/ui-reviews/\`. Both 1280px and 390px on every
+   page, the full journey set and the polish loop run once at module review. That is \`Pipeline mode: balanced\`
+   (PROJECT.md; \`high-speed\` skips the per-page look and journeys, \`high-quality\` adds 390px and all reached
+   journeys per page row).
+6. **Never**: \`git push\`; kill a process this session did not start; print the MCP token or a \`start-app!\`
    result (it holds sign-in passwords); \`mendix app build\` into the project or its parent; edit the toolkit.
    A Mendix CLI trap found here goes into \`docs/progress/FINDINGS.md\`; the toolkit's \`CHANGELOG-HAM.md\` gets one
    line when the night run self-heals the kit.

@@ -109,6 +109,7 @@ Before the first click, check the setup yourself and stop on any fault:
 
 - **Credentials:** the run signs in with the real demo password (project secrets route), never the template placeholder; a placeholder locked two demo accounts for ~5 min each (#278). A refused login aborts the suite, it does not fall back to admin.
 - **App up:** probe `baseUrl` (HTTP below 500 = up). If down, restart with `(start-app! 'keep-data)` and read `(app-log 'error)` for why.
+- **Personas:** every demo user a journey logs in as exists with the role the journey expects (read the demo users and their roles from the model, `(access-view 'M)` and the demo-user rows). One line per missing persona, and the batch does not start. Why: 11 per-row runs each waited about 104 s for a login that could never succeed (19 min, nothing flagged it).
 - **Env:** every variable a journey names in `requiresEnv` is set, reported as one line, those journeys not walked.
 - **Sessions:** leaked sessions fill a trial licence's cap and the next login reads as a wrong password (#287). Restart the runtime to clear the leak; do not loop retries.
 - **Data rung:** no OQL/SQL channel on Mendix CLI. Read the row back in the UI as a second role; if you cannot, the data rung is INVALID, never green.
@@ -131,6 +132,17 @@ answer below 500 counts as up.
   and keep FAIL, because the app may have died of what the journey found.
 
 The summary names both lists. Restart the app and rerun only those journeys.
+
+**A hung journey is a named FAIL, never a wait.** Race each journey against a timeout (default 120 s,
+set per run; 0 turns it off and the run header says so). `project-bin/journeys-lib.js` has no timeout
+built in, so a runner you write wraps each journey (for example `Promise.race` with a timer, reading
+`JOURNEY_TIMEOUT_S`). On expiry the row `<id>: TIMEOUT` is FAIL with "runtime not serving / journey
+TIMEOUT" (and whether `baseUrl` still answers), the journeys after it are INVALID `<id>: precondition`
+"NOT RUN", the findings are written, and the run exits non-zero. Rerun only those. Why: one hung journey held a
+run about 10 min; a healthy batch of 3 or 4 journeys took 244 s at most. **Keep journeys narrow:** one
+journey per user goal and per reached page. A long journey that walks five screens turns one defect into
+a timeout and hides which screen failed; split it, and let `requires`/`leaves` order the pieces.
+A deliberate long wait (an absence window, `unhappy-path-testing.md`) raises the timeout for that run.
 
 Logout runs on every exit path: normal end, a crash, and SIGINT/SIGTERM. A run whose logout is
 not confirmed says so. Declared state does not make a rerun idempotent. A journey that consumes

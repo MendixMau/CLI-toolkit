@@ -143,6 +143,17 @@ journeys and data assertions. Unit tests cost a closed Studio Pro and a snapshot
 agents ran them everywhere when no default was set (toolkit issue #274). With `no`, a module
 still flips to `yes` in its brief when it has calculation, mapping or date/money logic, calls Java or REST, or had a bug fixed in that flow (`testing-shape.md` §2). Record it as
 `Unit tests default:` in PROJECT.md.
+
+## 14. Pipeline mode: `high-speed`, `balanced` (default) or `high-quality`?
+
+_Not yet asked._ How to verify: ask the user; default is `balanced`. The trade-off, in plain words:
+- **high-speed**: fastest; pages are only polished at module close, so mid-module pages are roughest.
+- **balanced**: each changed page gets one quick look and one run of the journeys that reach it;
+  less time per build row than checking every page after every change; pages are polished at
+  module close.
+- **high-quality**: checks every page after every change; slowest, maximum polish while building.
+Record it as `Pipeline mode:` in PROJECT.md (no line = balanced). The table is
+`skills/iterative-build-loop.md` section "Pipeline mode".
 MXTK_INTAKE_EOF
 }
 

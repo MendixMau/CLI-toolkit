@@ -46,6 +46,20 @@ looking. That is how a module ships with 31/31 green checks and a broken grid on
 Stages 1–3 are cheap and mechanical. **Stage 4 is the one with the yield** and the one that
 costs attention. Budget for it; do not let a green stage 3 buy an exemption from it.
 
+**Stage 4 cadence and the polish loop.** Every page gets a LOOK at 390 **and** 1280. Then, per
+page, up to R rounds of fix, then LOOK. Stop when the written LOOK finds no blocking issue (and the
+fidelity score, if the project keeps one, is at or above T%); a score alone never passes a page, and
+where fidelity is unmeasured the LOOK alone decides. After R rounds, log the gap in
+`design/ui-reviews/` and move on: reported at the gate, not blocking. T and R come from PROJECT.md
+`Pipeline mode:` (balanced, the default: 85% / 3; `iterative-build-loop.md`, Pipeline mode).
+**Re-shoot only what a polish round changed.** The first LOOK covers every page. From round 2 on,
+`bin/look-ledger.sh reshoot <Module>` lists the pages built after their last seen LOOK (plus every
+page when a layout, snippet or stylesheet changed after it) and prints `K of N page(s) to re-shoot`;
+the other N-K are SEEN at their last build and are not re-shot. `NOT MEASURED` means no owed row
+exists: run the full LOOK. The report keeps its headline `N of N pages reviewed` and adds an
+addendum for the K re-shot pages; the obligation still closes against N. Failure it prevents: 7
+polish rounds each re-shooting all pages while each round touched 1 or 2.
+
 ---
 
 ## Stage 4 — the intelligence check
