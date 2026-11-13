@@ -307,6 +307,5 @@ results. No Mendix CLI equivalent for diffing the raw stored unit bytes; skip it
 One line of output, one minute, after a day of syntax hypotheses. A known-good twin beats any
 amount of reasoning about what *should* be equivalent.
 
-See [[sandbox-ab-tool-defect-probe]]
-for varying one cause at a time once you have a candidate. Once a defect is verified, see
-[[bug-submission-checklist]] for what has to be true before it goes upstream as a filed issue.
+Once you have a candidate, vary one cause at a time. A verified Mendix CLI defect goes into
+`skills/mendixcli-gotchas.md` with its verified status.
