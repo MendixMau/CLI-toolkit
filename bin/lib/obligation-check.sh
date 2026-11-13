@@ -269,6 +269,22 @@ _ob_journeys_ran() {
     END { exit ok ? 0 : 1 }' "$1" 2>/dev/null
 }
 
+# _ob_journeys_results_ran <project-root> → 0 if tests/results.jsonl holds a real journeys run.
+#
+# HAM KIT (Mendix CLI route): there is no verify-module.sh and no summary.tsv. journeys-lib.js record() appends
+# one line per STEP to tests/results.jsonl: {t, run, id, status, scenario, step}. Same #709 rule as above: a file
+# that only proves the runner started does not count. Note-only lines (login retry, harness notes) carry no id and
+# no status, and a bare file or an empty line is nothing. Evidence = at least one step line with a non-empty id
+# and status PASS or FAIL (the run executed a step and recorded the verdict; whether it went green is Stage 6's
+# question). Project level: the results file is not per module, so it discharges every module unit.
+_ob_journeys_results_ran() {
+  local f="$1/tests/results.jsonl"
+  [ -s "$f" ] || return 1
+  awk '
+    /"id" *: *"[^"]+"/ && /"status" *: *"(PASS|FAIL)"/ { ok = 1 }
+    END { exit ok ? 0 : 1 }' "$f" 2>/dev/null
+}
+
 # A denominator is a first line that counts something out of something: "12 of 12 pages reviewed".
 # Deliberately loose — the wording belongs to the skill, only the shape is mechanical.
 _ob_has_denominator() {
@@ -607,6 +623,10 @@ mxtk_obligations_report() {
         hit="$c"; break
       done <<< "$candidates"
 
+      # HAM KIT: a recorded journeys run in tests/results.jsonl discharges the journeys obligation.
+      if [ -z "$hit" ] && [ "$ob" = "journeys" ] && _ob_journeys_results_ran "$root"; then
+        hit="$root/tests/results.jsonl"
+      fi
       if [ -n "$hit" ]; then
         done_n=$((done_n+1))
       elif [ -z "$newest" ]; then
@@ -668,7 +688,7 @@ mxtk_obligations_report() {
       printf 'Obligation %-10s   STALE:%s — the model was built past the report; re-run the pass (module-review.md stage 5, VALID AT)\n' \
         "$ob" "$stale"
     fi
-    [ -n "$norun" ] && printf 'Obligation %-10s   NOT RUN:%s — summary.tsv has no journeys PASS/FINDING row (runtime down, skipped, or the runner faulted); run bin/verify-module.sh with the app up\n' \
+    [ -n "$norun" ] && printf 'Obligation %-10s   NOT RUN:%s — summary.tsv has no journeys PASS/FINDING row and tests/results.jsonl has no recorded step (runtime down, skipped, or the runner faulted); run the journeys through tests/lib.js with the app up\n' \
       "$ob" "$norun"
     [ -n "$noproof" ] && printf 'Obligation %-10s   NO PROOF-OF-LOOK:%s — the pixel rule, made mechanical (module-review.md stage 5, PROOF-OF-LOOK)\n' \
       "$ob" "$noproof"
