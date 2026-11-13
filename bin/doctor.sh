@@ -45,6 +45,8 @@
 #   bin/doctor.sh --cleanup                 # list leftover mxbuild helper processes (deno from modeler/tools/deno,
 #                                           # older than 10 min, no live mxbuild parent) and stop exactly those after
 #                                           # you type y. With no terminal it prints the command and stops nothing.
+#                                           # Also offers to remove <project>/.mxtk/build/ (the copy the toolkit's
+#                                           # full builds run in, #686; rebuilt on the next full build).
 #                                           # Every normal run also has a "Machine health" section (same leftovers
 #                                           # plus free memory): mxbuild is killed with exit 137 when memory runs out.
 #   bin/doctor.sh --gate-selftest [<dir>]   # force the gate self-test section to run even
@@ -162,11 +164,40 @@ probe_capture() {
   _pc_var="$1"; shift
   _pc_file=$(mktemp "${TMPDIR:-/tmp}/doctor-probe.XXXXXX")
   _pc_exit=0
-  "$@" > "$_pc_file" 2>&1 < /dev/null || _pc_exit=$?
+  # Through mxtk_reaped (project-bin/_common.sh, loaded before the toolchain probes) when it is
+  # there: each mxbuild probe left one ~290 MB deno helper running for good (#708).
+  if declare -F mxtk_reaped >/dev/null 2>&1; then
+    mxtk_reaped "$@" > "$_pc_file" 2>&1 < /dev/null || _pc_exit=$?
+  else
+    "$@" > "$_pc_file" 2>&1 < /dev/null || _pc_exit=$?
+  fi
   eval "$_pc_var=\$(cat \"\$_pc_file\")"
   rm -f "$_pc_file"
   return "$_pc_exit"
 }
+# mxcli_wrong_format_say <file> <elf|macho> <project-dir> — the project's ./mxcli was built for another
+# OS (#728: on macOS `mxcli new` leaves a Linux ELF). A FAIL that names the cause and the remedy in
+# plain words. It never blocks the remedy: nothing here moves or deletes the file, and --install
+# below sets the foreign file aside itself, then fetches the right build.
+mxcli_wrong_format_say() {
+  local kind="Linux" host="macOS"; [ "$2" = macho ] && { kind="macOS"; host="Linux"; }
+  bad "the project's mxcli is a $kind program, but this computer runs $host, so it cannot start: $1"
+  note "Not a permissions problem; chmod cannot fix it. The file is built for another operating system"
+  note "(typical after 'mxcli new' on a Mac). Fix, keeping the old file for a Dev Container:"
+  note "  mv mxcli mxcli.$(echo "$kind" | tr 'A-Z' 'a-z') && cp \"\$(command -v mxcli)\" mxcli && echo mxcli.$(echo "$kind" | tr 'A-Z' 'a-z') >> .gitignore"
+  note "  (run in $3; needs an mxcli for $host on PATH), or let doctor do it: bin/doctor.sh --install $3"
+}
+
+# true_bin — path of the real `true` executable, or nothing. `command -v true` prints the builtin's
+# NAME (never a path), so the old "absolute path else /bin/true" fallback always ran, and macOS has
+# only /usr/bin/true (#711). `type -P` skips builtins and exists in bash 3.2.
+true_bin() {
+  local p
+  p="$(type -P true 2>/dev/null)"; case "$p" in /*) echo "$p"; return 0 ;; esac
+  for p in /usr/bin/true /bin/true; do [ -x "$p" ] && { echo "$p"; return 0; }; done
+  return 0
+}
+
 probe_runs() {
   PROBE_OUT=""; PROBE_HOW=""
   _pr_exit=0
@@ -498,7 +529,7 @@ mxcli_latest_advice() {
 #   0. MH_STALE (machine_health): the project runs older local copies of the speed scripts -> upgrade them
 #      first; every other measurement is of the old path. Then MH_SYNC (project in a sync folder) -> move it.
 #   a. PROJECT.md says `Gate mode: full` -> remove that line: `mx check` per exec is the default, with the
-#      full build before every push (offered even when nothing is slow: it helps every machine).
+#      full build at module close (offered even when nothing is slow: it helps every machine).
 #   b. process starts are slow AND this is Git Bash AND `wsl.exe --status` succeeds -> run the toolkit in WSL.
 #   c. slow AND a docker/podman CLI is present and runs (`--version`, no daemon call) -> a dev container.
 #   d. slow, none of the above -> let Claude work in the cloud (Claude Code on the web), pull with git pull.
@@ -524,7 +555,7 @@ recommended_fix() {
     _rf_pm="$(sed -n 's/^[*_ ]*Gate mode:[*_ ]*\([A-Za-z]*\).*/\1/p' "$PROJECT_DIR/PROJECT.md" 2>/dev/null | head -1 | tr 'A-Z' 'a-z')"
     if [ "$_rf_pm" = full ]; then
       echo "  Remove \"Gate mode: full\" from PROJECT.md (one line). Each model write is then checked with the quick"
-      echo "  mx check instead of a full build, and the full build runs before you push and at module close."
+      echo "  mx check instead of a full build, and the full build runs at module close (and before the next push after it)."
       return 0
     fi
   fi
@@ -671,6 +702,7 @@ mh_fmt_mb() {
 # callers (#591 review). session-check still shows the line, because it greps for WARN.
 advise() { printf '  WARN  %s\n' "$*"; }
 MH_BAD=0
+MH_N=0; MH_KB=0; MH_CAN=0
 machine_health() {
   head_ "Machine health"
   _mh_free="$(mh_free_mb)"
@@ -682,6 +714,7 @@ machine_health() {
     _mh_sum="$(printf '%s\n' "$_mh_left" | awk '{ n++; kb += $3; if ($2 > old) old = $2 } END { print n, kb, old }')"
     set -- $_mh_sum; _mh_n=$1; _mh_kb=$2; _mh_old=$3
   fi
+  MH_N="$_mh_n"; MH_KB="$_mh_kb"; MH_CAN="$_mh_can"   # repeated in the Verdict (#708)
   _mh_bad=0
   if [ -z "$_mh_free" ]; then
     note "free memory: not measured on this platform"
@@ -735,6 +768,20 @@ machine_health() {
 
 # --cleanup: list the leftovers machine_health counts, stop them ONLY after a typed y at a terminal.
 if [ "$CLEANUP" = 1 ]; then
+  # The full-build copy (#686: mxtk_build_tree in project-bin/_common.sh) is a cache: one copy of
+  # the model directory plus its deployment/ output. Removing it costs one cold build next time.
+  _bt="${PROJECT_DIR:-.}/.mxtk/build"
+  if [ -d "$_bt" ]; then
+    head_ "Cleanup: the full-build copy ($_bt)"
+    note "$(du -sh "$_bt" 2>/dev/null | awk '{print $1}') on disk; the next full build recreates it (one cold build)."
+    if [ -t 0 ] && [ -t 1 ]; then
+      printf '  Remove it? Type y to confirm, anything else keeps it: '
+      _bt_ans=""; read -r _bt_ans || true
+      if [ "$_bt_ans" = y ] || [ "$_bt_ans" = Y ]; then rm -rf "$_bt" && ok "removed $_bt"; else note "Kept."; fi
+    else
+      note "No terminal to ask on, so it was kept. To remove it yourself:  rm -rf $_bt"
+    fi
+  fi
   head_ "Cleanup: leftover mxbuild helpers (deno)"
   if [ "$MH_OS" = gitbash ]; then command -v wmic >/dev/null 2>&1 || { bad "cannot list processes: wmic is missing. Use Task Manager (deno.exe under modeler\\tools\\deno)."; exit 1; }
   else command -v ps >/dev/null 2>&1 || { bad "cannot list processes: no ps on this machine."; exit 1; }; fi
@@ -862,11 +909,12 @@ if [ "$BENCH" = 1 ]; then
   printf '  %-30s %13s %11s %8s\n' "step" "this machine" "reference" "factor"
 
   # 1. process starts
-  _bt="$(command -v true 2>/dev/null)"; case "$_bt" in /*) ;; *) _bt=/bin/true ;; esac
+  _bt="$(true_bin)"
   b_clock; _t0="$B_MS"; _i=0
-  while [ $_i -lt 50 ]; do "$_bt"; _i=$((_i + 1)); done
+  if [ -n "$_bt" ]; then while [ $_i -lt 50 ]; do "$_bt"; _i=$((_i + 1)); done; else _t0=""; fi
   b_clock; _t1="$B_MS"
-  if [ -n "$_t0" ] && [ -n "$_t1" ]; then b_row spawn50 "50 process starts" "$((_t1 - _t0))" "$BENCH_REF_SPAWN50_MS" ""
+  if [ -z "$_bt" ]; then b_row spawn50 "50 process starts" "" "$BENCH_REF_SPAWN50_MS" "no true binary found"
+  elif [ -n "$_t0" ] && [ -n "$_t1" ]; then b_row spawn50 "50 process starts" "$((_t1 - _t0))" "$BENCH_REF_SPAWN50_MS" ""
   else b_row spawn50 "50 process starts" "" "$BENCH_REF_SPAWN50_MS" "no sub-second clock"; fi
 
   # 2. git status. One untimed warm-up first: a copied or freshly cloned project has a stale index, and the
@@ -1014,15 +1062,18 @@ esac
 # Process-start cost (#584/#585). Every toolkit script is many small process starts; exec.sh
 # alone makes hundreds. On a Windows machine whose antivirus scans each start, one start cost
 # 58-94 ms (vs ~1-3 ms on Linux/macOS), about 69 s of bookkeeping per exec before any build.
-# 20 starts of /bin/true (or `true` on PATH) measured with one clock read each side.
+# 20 starts of the real `true` binary (true_bin: not the builtin, not a hardcoded /bin/true, which
+# macOS lacks — #711) measured with one clock read each side. No binary found: not measured.
 _spawn_ms=""
-if command -v date >/dev/null 2>&1 && _t0=$(date +%s%N 2>/dev/null) && [ "${_t0%N}" = "$_t0" ]; then
-  _i=0; _tbin="$(command -v true 2>/dev/null)"; case "$_tbin" in /*) ;; *) _tbin=/bin/true ;; esac
+_tbin="$(true_bin)"
+if [ -z "$_tbin" ]; then :
+elif command -v date >/dev/null 2>&1 && _t0=$(date +%s%N 2>/dev/null) && [ "${_t0%N}" = "$_t0" ]; then
+  _i=0
   while [ $_i -lt 20 ]; do "$_tbin"; _i=$((_i + 1)); done
   _t1=$(date +%s%N); _spawn_ms=$(( (_t1 - _t0) / 20000000 ))
 elif [ -n "${EPOCHREALTIME:-}" ]; then
   _t0=${EPOCHREALTIME/[.,]/}; _i=0
-  while [ $_i -lt 20 ]; do /bin/true 2>/dev/null || true; _i=$((_i + 1)); done
+  while [ $_i -lt 20 ]; do "$_tbin" 2>/dev/null || true; _i=$((_i + 1)); done
   _t1=${EPOCHREALTIME/[.,]/}; _spawn_ms=$(( (_t1 - _t0) / 20000 ))
 fi
 if [ -z "$_spawn_ms" ]; then
@@ -1375,10 +1426,14 @@ if [ "$INSTALL" -eq 1 ]; then
   # MDL session needs anyway) and the mxbuild toolchain (which the gate needs).
   NEED_TOOLCHAIN=1
   if [ -n "$MXBUILD" ] && [ -x "$MXBUILD" ] && probe_runs "$MXBUILD"; then NEED_TOOLCHAIN=0; fi
-  NEED_MXCLI=0
+  NEED_MXCLI=0; WRONG_MXCLI=""
   PMXCLI="$(find_project_mxcli 2>/dev/null || true)"
   if [ -n "$PROJECT_DIR" ] && [ -z "$PMXCLI" ]; then
     NEED_MXCLI=1
+  elif [ -n "$PMXCLI" ] && _wf="$(mxtk_mxcli_wrong_format "$PMXCLI" 2>/dev/null)"; then
+    # #728: a foreign-OS ./mxcli is as good as none. The fetch below sets it aside first, never overwrites.
+    NEED_MXCLI=1; WRONG_MXCLI="$PMXCLI"; PMXCLI=""
+    note "--install: $WRONG_MXCLI is a $_wf-format program built for another OS; it will be kept as $(basename "$WRONG_MXCLI").$_wf and the right build fetched."
   fi
 
   if [ "$NEED_TOOLCHAIN" -eq 0 ] && [ "$NEED_MXCLI" -eq 0 ]; then
@@ -1499,6 +1554,13 @@ if [ "$INSTALL" -eq 1 ]; then
       else
         MXCLI_READY=1
         if [ "$NEED_MXCLI" -eq 1 ]; then
+          ASIDE_MXCLI=""
+          if [ -n "$WRONG_MXCLI" ] && [ -f "$WRONG_MXCLI" ]; then
+            # never overwrite an earlier set-aside file: take the first free name (mxcli.elf, mxcli.elf.1, ...)
+            ASIDE_MXCLI="$WRONG_MXCLI.$_wf"; _n=0
+            while [ -e "$ASIDE_MXCLI" ]; do _n=$((_n + 1)); ASIDE_MXCLI="$WRONG_MXCLI.$_wf.$_n"; done
+            mv "$WRONG_MXCLI" "$ASIDE_MXCLI"
+          fi
           note "fetching $MXCLI_ASSET from the mxcli releases..."
           if ! $MXCLI_FETCH "$PROJECT_DIR/$MXCLI_DEST" "$MXCLI_URL" && [ -n "$MXCLI_FALLBACK_ASSET" ]; then
             warn "$MXCLI_ASSET is not published for this mxcli version; trying $MXCLI_FALLBACK_ASSET (runs emulated)."
@@ -1511,6 +1573,7 @@ if [ "$INSTALL" -eq 1 ]; then
             PMXCLI="$PROJECT_DIR/$MXCLI_DEST"
           else
             rm -f "$PROJECT_DIR/$MXCLI_DEST" 2>/dev/null
+            [ -n "$ASIDE_MXCLI" ] && [ -f "$ASIDE_MXCLI" ] && mv "$ASIDE_MXCLI" "$WRONG_MXCLI"
             MXCLI_READY=0
             bad "--install: fetching mxcli failed (network/proxy, or the binary would not run here)."
             note "Download it yourself into the project root, then re-run:  $MXCLI_URL"
@@ -1916,7 +1979,11 @@ if [ -n "$PROJECT_DIR" ]; then
       note "If the model lives elsewhere, point doctor at the folder that contains it;"
       note "a brand-new project gets its .mpr from 'mxcli init' or a Studio Pro export."; }
     PMXCLI_PROBE="$(find_project_mxcli 2>/dev/null || true)"
-    if [ -n "$PMXCLI_PROBE" ]; then
+    _wf=""; [ -n "$PMXCLI_PROBE" ] && _wf="$(mxtk_mxcli_wrong_format "$PMXCLI_PROBE" 2>/dev/null)"
+    if [ -n "$_wf" ]; then
+      # #728: `mxcli new` on macOS leaves a Linux ./mxcli. Say so in words, before any probe.
+      mxcli_wrong_format_say "$PMXCLI_PROBE" "$_wf" "$PROJECT_DIR"
+    elif [ -n "$PMXCLI_PROBE" ]; then
       # Present is not enough — a wrong-platform binary is present, executable, and exits 126.
       MXCLI_EXIT=0
       probe_runs "$PMXCLI_PROBE" || MXCLI_EXIT=$?
@@ -2028,6 +2095,29 @@ if [ -n "$PROJECT_DIR" ]; then
     else
       note "property sets: NOT RUN — no .mpr or no runnable project mxcli (see above)"
     fi
+
+    # Marketplace login (intake Q14). Only when architecture/fit-gap.md has a confirmed Buy
+    # (bin/lib/marketplace-check.sh mxtk_mkt_buys: awk only, no mxcli, no network). Detecting
+    # "logged in" would need `mxcli auth status`; the toolkit holds no captured output of that
+    # command to parse, so this does not guess — it says it did not check, and names the guide.
+    # Whether each Buy is INSTALLED is gate-check's Marketplace line / build-ready (SHOW MODULES).
+    if [ "$QUICK" != 1 ] && [ -r "$TOOLKIT_ROOT/bin/lib/marketplace-check.sh" ]; then
+      _fg=""
+      for _f in "$PROJECT_DIR/architecture/fit-gap.md" "$PROJECT_DIR"/analysis/*/architecture/fit-gap.md; do
+        [ -s "$_f" ] && { _fg="$_f"; break; }
+      done
+      if [ -n "$_fg" ]; then
+        . "$TOOLKIT_ROOT/bin/lib/marketplace-check.sh"
+        _buys="$(mxtk_mkt_buys "$_fg" | awk -F'\t' '$1=="confirmed"{printf "%s%s", s, $2; s=", "}')"
+        if [ -n "$_buys" ]; then
+          head_ "Marketplace: $PROJECT_DIR"
+          note "Marketplace login: not checked (the toolkit has no captured 'mxcli auth status' output to read a login from, so it does not guess)"
+          note "confirmed Buy in ${_fg#$PROJECT_DIR/}: $_buys — 'mxcli marketplace install' needs a Mendix PAT"
+          note "set one up: skills/learned-constants-and-secrets.md § \"Creating a PAT for Marketplace installs\""
+          note "installed or not: bin/gate-check.sh $PROJECT_DIR build-ready (reads SHOW MODULES)"
+        fi
+      fi
+    fi
   fi
 fi
 
@@ -2138,7 +2228,7 @@ gate_selftest() {
   # this self-test would then report as "gate cannot read mxbuild's error file", a false FAIL
   # on a healthy gate (reported 2026-09-22 by Yvann).
   model_dir="$(dirname "$MPR")"
-  copy_excl=".git deployment node_modules .mpr-snapshots"
+  copy_excl=".git deployment node_modules .mpr-snapshots .mxtk"
   copy_ok=1
   for entry in "$model_dir"/* "$model_dir"/.[!.]*; do
     [ -e "$entry" ] || continue
@@ -2291,6 +2381,12 @@ if [ -n "$PROJECT_DIR" ] && [ -f "$_lb" ] && [ -n "$_lb_now" ]; then
 fi
 
 head_ "Verdict"
+# Leftover mxbuild helpers in the summary too (#708): they are what turns a later build into exit 137.
+if [ "$MH_CAN" = 1 ]; then
+  mh_fmt_mb "$((MH_KB / 1024))"
+  if [ "$MH_N" -gt 0 ]; then note "orphaned deno (mxbuild helper) processes over $((MH_MIN_AGE / 60)) min old: $MH_N, holding $MH_FMT; stop them with bin/doctor.sh --cleanup"
+  else note "orphaned deno (mxbuild helper) processes over $((MH_MIN_AGE / 60)) min old: 0"; fi
+fi
 
 # Leave a dated receipt in the project so gate-check can tell "doctor ran and passed" from
 # "nobody ever ran doctor here". Informational only — nothing gates on it, because a machine
