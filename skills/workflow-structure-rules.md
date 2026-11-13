@@ -72,6 +72,30 @@ The alternative, one copied tail per step, multiplied a 7-call parent to 21 call
 decisions in that project's count. Count the child design and the copied-tail design (§12)
 before you choose.
 
+**Moving steps into a child workflow is a migration, not a refactor.** A field spike (2026-11, Mendix 11.15)
+took a 54-activity parent and extracted its credit-check-and-contract loop into a child workflow: parent 54 to 36
+activities, child 21, every task name, caption, outcome and timer unchanged, build with 0 errors. Then, on the
+first start with the new definition:
+
+- **Every instance paused inside the moved steps went `Incompatible`.** 5 of 7 waiting instances (all 5 inside
+  the loop; the 2 waiting before it stayed `InProgress`). Nothing in the app's own UI showed they were stuck: the
+  case page still showed the step as current. Decide *drain or migrate* before you deploy. Never let a demo or
+  production environment find out.
+- **Code that assumes one workflow per case breaks quietly.** A hand-off API that found "the open task of this
+  case's workflow" stopped finding it once the task lived in the child: a simulated hand-off test went 9/9 to 2/9.
+  Fixed by looking tasks up by case across parent and child. Tests that count instances ("got 2, expected 1") fail
+  too, though parent plus child is correct. Search every app and report for that assumption first.
+- **The workflow admin page has to know about children.** Every case inside the loop was listed twice (parent and
+  child, unlabelled) and the headline counters double-counted. Show one row per case, with the child nested.
+- **A per-step error pattern does not move into a child.** `call workflow` has no outcomes, so a "Close case"
+  inside the child cannot end the parent: you need a decision after every call, which keeps the repetition. A
+  per-step "Retry step" jump cannot cross the workflow boundary. Extract a *business* loop with one entry and one
+  exit; leave the per-step technical-error tasks in the parent.
+
+Journey numbers from that spike (pass/fail/invalid): 68/0/4 baseline, 27/2/3 of 32 after the extraction, 67/1/4 after
+the task-lookup fix, 60/8/4 after the admin fix. The 8 failures sit on one tab, are **unexplained** and were not
+rerun. Treat the spike as proof of the risks, not of a finished migration.
+
 ## 2. Boundary events — type decides the terminator
 
 A boundary event hangs on one parent activity. Only these can carry one: *wait for
@@ -180,6 +204,18 @@ cancellation as an interrupting event sub-process (§3). Before flagging a missi
   licence to omit the outcome. Declare every value, leave the bodies you do not act on empty.
 - A *call microflow* branches on what the microflow returns: void → no outcomes; boolean → two;
   enumeration → per the rule above.
+- **A microflow a workflow calls returns nothing by default, and its `call microflow` step has no outcomes**
+  (shared toolkit preflight STOP row 34). Return Boolean or an enumeration only when at least two outcomes lead
+  to *different* activities. Every decision and outcome-bearing step gets a readable caption
+  (*'Waiting for the back office?'*), never the default `Decision`. Why: it is what an agent writes when
+  nothing stops it. Microflow habit says "return a success flag", so the callee is declared `Boolean` and ends in
+  `return true`, and the call draws a true/false split whose branches both do nothing. Reviewers read that as
+  an unhandled failure path, and the next agent "fixes" the empty `false` branch with error handling that can never
+  run. Field count (2026-11): 91 such splits in 5 workflows across 3 apps, check at 0 errors, journeys all
+  passing; after the callees returned nothing the same audit counted 0 and the happy and unhappy runs still
+  passed. Before the row is applied, read each `call microflow` step you wrote and its callee's return type:
+  a Boolean or enum return whose outcomes are all empty is a defect. Count only splits where *every* outcome is
+  empty: a one-sided split whose other branch does real work is correct (13 of 13 such splits were kept).
 - An **AI agent task** may only carry `BooleanConditionOutcome`, `EnumerationValueConditionOutcome`
   or `VoidConditionOutcome`, its outcomes must mirror the companion microflow's return values
   exactly, and it may have outcomes at all only once that microflow is assigned. Re-generate the

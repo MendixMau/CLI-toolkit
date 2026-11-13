@@ -1,7 +1,7 @@
 # Skill: ui-loop — look at the page you just built, before you build the next one
 
 **Applies to:** Mendix CLI 11.16; any project building pages or snippets.
-**Runs:** after every page-building script, and any time someone says the UI looks wrong.
+**Runs:** after every page-building script (`Pipeline mode: balanced`: one viewport, 1280, plus 390 on a module's first page row; 390 + 1280 at module close, `module-review.md`; table in `iterative-build-loop.md`), and any time someone says the UI looks wrong.
 **Cost:** minutes. That is the point — it is cheap enough to run ten times per module.
 
 ---
@@ -48,7 +48,7 @@ After a script that creates or changes a page:
 
 1. **Run it and open the page** — through real navigation, as a real user role, not a direct URL.
 2. **Screenshot it, then open the PNG** (the Read tool). Take the viewport (`fullPage: false`,
-   e.g. 1440×900), not the whole page: a tall full-page shot reaches you shrunk to ~1024 px high
+   1280×800), not the whole page: a tall full-page shot reaches you shrunk to ~1024 px high
    with unreadable text. Below the fold, scroll and take a second viewport shot.
    Name the file after the page —
    `order-overview.png` or `Order_Overview_1280.png` for `Orders.Order_Overview`. The
