@@ -440,7 +440,7 @@ The gate is all four, and 3 and 4 are the ones projects skip:
 Tokens port; rules may not. Run `bin/check-design-portability.sh` (installed by
 `sync-project.sh`) over `ds.css` before the SCSS port, not after. It checks three measured Mendix
 DOM facts — rem against the app's real root font size, selectors naming HTML elements Mendix never
-emits, and positional row selectors — and it exists because neither `mx check` nor any of the review views (`review-view`, `naming-review`) can see a stylesheet at all. See `learned-stylegallery.md` → "The Mendix DOM contract"
+emits, and positional row selectors — and it exists because neither `mx check` nor any of the review views (`review-view`, `naming-view`) can see a stylesheet at all. See `learned-stylegallery.md` → "The Mendix DOM contract"
 for the facts behind each check.
 
 **The property that makes this worth gating: a design-system defect is dormant until some widget

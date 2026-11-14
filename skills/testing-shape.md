@@ -392,7 +392,7 @@ with "click Run in Studio Pro" is no test precondition: it blocks every run on a
 | Need | Mendix CLI form |
 |---|---|
 | Start or rebuild the app, keep the data | `(start-app! 'keep-data)` through `apply`, after `(save!)` |
-| Verify it is actually up | `(application-status)`. **Do not infer "up" from the absence of an error.** |
+| Verify it is actually up | `(app-status)`. **Do not infer "up" from the absence of an error.** |
 | Server-side error text (the browser shows only a generic dialog) | `(app-log 'error)` over the action window |
 | Gate build | `bin/mendix-gate.sh check` and `(diagnostics-of 'M 'error)` |
 
@@ -475,7 +475,7 @@ UI:     <ran | n/a>  — landing guard on every nav: <y/n>   identity asserted: 
 Data:   <ran | n/a>  — delta-not-existence: <y/n>                                     positive control: <passed>
 Unit:   <ran | n/a | none on Mendix CLI>  — count matches file: <y/n>    every expectation visible: <y/n>
 Trace:  <ran | n/a | none on Mendix CLI>  — non-empty span check: <y/n>    activity granularity: <y/n>
-Stack:  app up via (start-app! 'keep-data), APP_URL=<url>, (application-status) verified: <y/n>
+Stack:  app up via (start-app! 'keep-data), APP_URL=<url>, (app-status) verified: <y/n>
 Refusals: <N of N> restricted pairs probed server-side (not a hidden menu item)
 HTTP:   undeclared 4xx/5xx: <0 of M> requests — each fails its step
 Final:  one clean-DB run <id>: <N of N> scenarios incl. timers, not stitched

@@ -16,7 +16,7 @@ Build after completing a module build phase:
 - Seed data loaded via an `ACT_SeedData_Run` after-startup microflow (idempotent, see "Seed-data
   bootstrap" below).
 - App running locally: `(start-app! 'keep-data)` through MCP `apply` (the lead's client), or `bin/app-run.sh`;
-  `(application-status)` confirms it. No Docker route on Mendix CLI.
+  `(app-status)` confirms it. No Docker route on Mendix CLI.
 
 ---
 

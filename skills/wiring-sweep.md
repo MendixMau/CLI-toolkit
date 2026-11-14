@@ -41,7 +41,7 @@ visits it.
 
 1. Land on the page under review by real navigation (nav menu or a button click), not a direct
    URL — an overlay or stray toggle that swallows clicks silently is exactly the kind of bug a
-   direct-URL load skips past. `playwright-cli` session list to confirm the session is live, and `(application-status)` through MCP `read` to confirm the app runs.
+   direct-URL load skips past. `playwright-cli` session list to confirm the session is live, and `(app-status)` through MCP `read` to confirm the app runs.
 2. `playwright-cli snapshot` — every interactive element on the page comes back with a ref (`e12`,
    `e15`, ...), role, and accessible name. This is the enumeration of what the DOM shows *now*.
    **It is not exhaustive on its own:** a widget behind a `Visible:` expression is absent from the

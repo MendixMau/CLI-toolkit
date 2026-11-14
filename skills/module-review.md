@@ -124,7 +124,7 @@ node tests/e2e/design-audit.js --static-only # app down: model+CSS only
 
 On Mendix CLI `design-audit.js` is absent. See the degrade table: 4c to 4e run unaided and the
 four dimensions below are reported UNMEASURED. The model-side part of the sweep is
-`(review-view 'M)`, `(unused-documents 'M)` and `(naming-review 'M)` (server skill `mendix-review`).
+`(review-view 'M)`, `(unused-documents 'M)` and `(naming-view 'M)` (server skill `mendix-review`).
 
 Where the program and your eye overlap, **the program wins**: it reads every page in one sweep,
 it is deterministic, it carries a positive control, and it does not get bored on page 40.

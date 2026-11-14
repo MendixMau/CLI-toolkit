@@ -44,7 +44,7 @@ The skeleton is done when the following are pasted in chat, each with its artifa
 1. `read` dry run clean, `apply`, `(save!)`, and `bin/mendix-gate.sh check` at 0 errors for `00-skeleton.scm`
    (not skipped or unverified). On a cloud container this is also the moment the MCP server and `mendix` CLI are
    proven to start.
-2. The app is up: `(start-app!)` returned, `(application-status)` says running, or `curl … /login.html → 200`.
+2. The app is up: `(start-app!)` returned, `(app-status)` says running, or `curl … /login.html → 200`.
 3. The journey **passes**, and a deliberately broken copy of it **fails** (rename the nav
    item in the journey file and re-run). A journey that cannot fail is not evidence
    (`testing-shape.md` §4).

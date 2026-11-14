@@ -22,7 +22,7 @@
 #   mendixcli-pack.sh <Module> <step> --out FILE
 #   mendixcli-pack.sh <Module> <step> --no-model       # skip the HAM run (script still printed)
 #
-# Env: MENDIX_BIN (default ~/Mendix/roostercommissie-runs/engine/mendix-cli-11.16/mendix), MENDIX_PROJECT (default ./*.mpr)
+# Env: MENDIX_BIN (default ~/Mendix/roostercommissie-runs/engine/mendix-cli-11.16-1113/mendix), MENDIX_PROJECT (default ./*.mpr)
 #
 # Exit: 0 pack complete · 1 pack written, but a Reads element is not in the model
 #       · 2 instrument fault (no brief, no row for <step>, no ham, no .mpr, mendix run failed)

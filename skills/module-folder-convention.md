@@ -75,8 +75,8 @@ whichever file you read most recently.
 ## Every document type: where it goes
 
 The convention covers every document type. Create the document in its folder in the same `apply`
-as the create call: take the folder ref with `(folder-named 'Module "Name")` or
-`(folder-at 'Module "Feature/Pages")` and pass it to the create form. Every `create-...!` returns
+as the create call: take the folder ref with `(folder 'Module "Name")` or
+`(folder 'Module "Feature/Pages")` and pass it to the create form. Every `create-...!` returns
 one ref. For the exact create form per document type, load server skill `mendix-project`; do not
 guess it. Whether a given document type can be placed at creation or only moved afterwards on 11.16
 is not recorded here: check with `(apropos "move")` and the create form's `(describe ...)`, then
@@ -148,7 +148,7 @@ There is no runtime gate for placement: `bin/mendix-gate.sh check` does not fail
 enforced by being decided in the brief and required of the helper that builds, a documentation
 control, deliberately chosen (2026-08-19) over building an instrument. After the write, confirm the
 folder in the view output: `(parent 'Module.Doc)` for one document, `(folders 'Module)` for the paths,
-`(descendants (folder-at 'Module "path") 'Microflow)` for the content of one folder.
+`(descendants (folder 'Module "path") 'Microflow)` for the content of one folder.
 
 Two consequences, stated so nobody mistakes silence for a pass:
 
@@ -156,7 +156,7 @@ Two consequences, stated so nobody mistakes silence for a pass:
   wherever it lands and nothing says so.
 - **Existing projects are not repaired.** Modules that are already flat stay flat until somebody
   writes the move script by hand. No Mendix CLI equivalent for a ready-made "list everything at module
-  root" report: compare `(documents 'Page 'Module)` and the other kinds against `(descendants (folder-at ...) ...)`
+  root" report: compare `(documents 'Page 'Module)` and the other kinds against `(descendants (folder ...) ...)`
   per folder, or load server skill `mendix-project`.
 
 ---

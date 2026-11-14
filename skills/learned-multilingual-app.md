@@ -125,7 +125,7 @@ Two buttons in the layout's top bar replace the picker (place them with server s
 NanoflowCommons for `Reload`. Label the buttons in their own words (`ES`, `PT`), not with
 `System.Language.Description`, which is whatever the runtime stored and is usually English.
 The old lint convention complained about a JavaScript call in an `ACT_` document. Run
-`(naming-review 'MyModule)` and, if it flags the name, accept it with that reason or drop the prefix.
+`(naming-view 'MyModule)` and, if it flags the name, accept it with that reason or drop the prefix.
 
 Highlight the active language from **`<html lang>`**, which Mendix writes from the user's language.
 There is no data read, so no access question at all:

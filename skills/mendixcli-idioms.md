@@ -19,8 +19,8 @@ Unsure of a name: `(apropos "part")`, then `(describe 'name)`, in one `read`, be
 | the security level (Production) | `(transform! (car (documents 'ProjectSecurity)) (lambda (root) (with root 'securityLevel 'CheckEverything)))`, then `(save!)` as the last form | `(security (level ...))`: that is VIEW OUTPUT, not a command; `set-security-level!` does not exist |
 | a new entity | `(add-entity! (unit 'DomainModel 'Mod) 'Name)`, then `(add-attributes! 'Mod.Name '((Title String)))` | `create-entity!` (does not exist); a string name `"Name"` (MML5009: a checked name is a symbol; V 11.16 smoke 2026-11-06) |
 | saving | an `apply` whose LAST form is `(save!)`, or `(save!)` alone | `(save!)` before other forms: it stays done when a later form fails |
-| a file script for `mendix lisp run` | line 1 `(import (scheme base) (mendix))` | no import (MML1005). MCP scripts: no import |
-| the shell run | `mendix lisp run -e '<forms>' --project App.mpr` | `-p App.mpr` |
+| a file script for `mendix run-lisp` | line 1 `(import (scheme base) (mendix))` | no import (MML1005). MCP scripts: no import |
+| the shell run | `mendix run-lisp App.mpr -e '<forms>'` (the project is the FIRST positional argument) | `--project App.mpr`, `-p App.mpr` (11.16.0 syntax, gone) |
 | the `project` argument of an MCP call | the name `(projects)` shows (the .mpr base name, e.g. `"App"`) | `"App.mpr"` |
 | the skill entry point | `(skill 'mendix)` | `(skill 'mendix-model)` (the rc.10 name) |
 
@@ -29,8 +29,8 @@ Unsure of a name: `(apropos "part")`, then `(describe 'name)`, in one `read`, be
 | a name / qualified name | `(property (element ref) 'name)`, `(qualified-name ref)`, `(names list)` | `name-of` |
 | the document / module above | `(document-of ref)`, `(owner-of ref 'Module)` | `container-of`, `(owner-of ref)` |
 | documents of a kind | `(documents 'Page 'Module)`: type, then a **module name** | a folder ref as 2nd argument, `documents-in` |
-| a folder | `(folder-named 'Module "Name")`; every `create-…!` (`create-folder!`, `create-page!`, …) returns **one ref** | `(car (create-folder! …))`, `(car (create-page! …))` |
-| an element by name below X | `(element-named X 'Page "Name")` | `find-element` (low level, 5 args) |
+| a folder | `(folder 'Module "Name")`; every `create-…!` (`create-folder!`, `create-page!`, …) returns **one ref** | `(car (create-folder! …))`, `(car (create-page! …))` |
+| an element by name below X | `(locate (descendants X) (selector Page (named "Name")))` or `(descendants X (quote Page))` then filter | `element-named` (removed in 11.16.1), `find-element` (low level, 5 args) |
 | one unit (domain model, …) | `(unit 'DomainModel 'Module)` | `units` |
 | a skill's reference file | `(skill 'mendix-pages "references/x.md")` | `skill-reference` |
 | a module's pages / flows | `(page-view 'Module.Page)` per page; `(documents 'Page 'Module)` for the list | `(page-view 'Module)`, `(forms 'Module …)` |
@@ -51,11 +51,11 @@ Unsure of a name: `(apropos "part")`, then `(describe 'name)`, in one `read`, be
 | to delete an element | `(remove-element! ref)` | `delete!`, `(delete x)` |
 | a new snippet | `(create-document! folder '(Pages$Snippet (name "S") (widgets …)))` | `create-snippet!` |
 | a constant's value in the Default configuration | `(set-configuration-value! c 'Mod.Const "1")`, with `c` = `(locate (ref (settings-part 'ConfigurationSettings)) (selector ConfigurationSettings (part configurations) (where (= name 'Default))))` | `set-constant-value!`, `(locate sel)` |
-| whether the app runs | `(application-status)` | `app-status`, parsing a `start-app!` result |
-| a module as a ref | `(ref 'Module)`, e.g. `(folder-named (ref 'M) "Workflow")` | `module`, `module-named` |
+| whether the app runs | `(app-status)` | parsing a `start-app!` result (older kit text said `application-status`; not in the 11.16.1 API) |
+| a module as a ref | `(ref 'Module)`, e.g. `(folder 'M "Workflow")` | `module`, `module-named` |
 | the folder a document sits in | `(parent 'M.Doc)` | `(container 'M.Doc)`: that is the page-widget constructor and returns junk without an error |
-| a folder by path | `(folder-at 'M "Identity/Microflows")`; `(folders 'M)` returns **path strings**, not refs | `car`/`element` on a `folders` result |
-| what is in a folder | `(descendants (folder-at 'M "path") 'Microflow)` | `(documents 'Microflow folder)` |
+| a folder by path | `(folder 'M "Identity/Microflows")`; `(folders 'M)` returns **path strings**, not refs | `car`/`element` on a `folders` result |
+| what is in a folder | `(descendants (folder 'M "path") 'Microflow)` | `(documents 'Microflow folder)` |
 | a list-valued property (`allowedRoles`, …) | `(assq 'allowedRoles (cdr (element p 1)))` | `(property p 'allowedRoles)`: one symbol for one item, `#f` for none |
 | a part's contents | `(element (car (part x 'passwordPolicySettings)) 'all)` | `(element x 'prop)`, `(describe 'prop)`: "no type is named prop" |
 | several elements at depth n | `(elements (list r1 r2) n)` | `element` on view data |

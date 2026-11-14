@@ -16,7 +16,7 @@ this toolkit; `~/Mendix/personal-toolkit/skills/...` are personal skills. Classe
 
 Mendix CLI views used below (MCP `read` unless marked): `(find-name "X" 'Page)`, `(usages 'M.E.A)`, `(entity-view 'M.E)`,
 `(page-view 'M.P)`, `(microflow-view 'M.MF)`, `(navigation-view)`, `(security-view)`, `(role-matrix 'M)`, `(access-view 'M)`,
-`(documents 'Page 'M)`, `(review-modules)`, `(review-view 'M)`, `(unused-documents 'M)`, `(naming-review 'M)`, `(module-edges '(M ...))`,
+`(documents 'Page 'M)`, `(review-modules)`, `(review-view 'M)`, `(unused-documents 'M)`, `(naming-view 'M)`, `(module-edges '(M ...))`,
 `(pages-showing 'M.E)`, `(loop-pitfalls 'M.MF)`, `(complex-microflows 'M 25 10)`, `(diagnostics-of 'M 'error)`; through `apply`:
 `(save!)`, `(start-app! 'keep-data)`, `(app-log 'error)`. These names were checked on rc.10; on 11.16 load the server
 skill (`mendix-review`, `mendix-project`) before the first use and trust it over this list.
@@ -34,7 +34,7 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 | Before writing any Lisp form | skills/mendixcli-idioms.md, then server skill `mendix` and the domain skill |
 | Per row | project `bin/mendixcli-pack.sh`, `bin/row.sh`, `bin/mendix-gate.sh`; script in `scripts/<row>.scm` |
 | Server | project `bin/mendix-serve.sh start|stop|status|env` |
-| App (shell route, `mendix app run`) | project `bin/app-run.sh` |
+| App (shell route, `mendix run-app`) | project `bin/app-run.sh` |
 | Constant changed, module imported | project `bin/mendix-constants.sh body` through apply, then `(save!)` |
 | Helpers | agents/build-agent.md, test-agent.md, gate-agent.md (Sonnet), review-agent.md (Opus) |
 | Built-in DB keeps or loses data | ham/DB-PERSISTENCE.md |
@@ -123,7 +123,7 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 | Trigger | File | Class: note / Mendix CLI translation |
 |---|---|---|
 | Is the module done | skills/module-review.md | T: 1–2 = helper `apply` + `bin/mendix-gate.sh check`; 3 PROVE = lib.js journeys + wiring sweep; 4 LOOK over every page of `(documents 'Page 'M)`; design-audit.js absent, so 4c–4e unaided and say so; 5 confirm with the denominator |
-| Model side of the review | server skill `mendix-review` (load with `(skill 'mendix-review)`) | Mendix CLI: `(review-view 'M)`, `(unused-documents 'M)`, `(naming-review 'M)` |
+| Model side of the review | server skill `mendix-review` (load with `(skill 'mendix-review)`) | Mendix CLI: `(review-view 'M)`, `(unused-documents 'M)`, `(naming-view 'M)` |
 | Every 2–3 modules | skills/process-coherence-pass.md | T: QUAL004 / catalog graph = `(unused-documents 'M)`, `(module-edges '(M ...))`, `(usages)`, `(pages-showing 'M.E)`. Count modules by hand (no coherence-cadence input) |
 | Loop bodies in a module | skills/microflow-loop-antipatterns.md | T: `(loop-pitfalls 'M.MF)` + `(microflow-view 'M.MF)` in place of app-facts MDL |
 | A review pass runs more than once | skills/improvement-register.md | N: skip the "Ingesting mxcli lint" section |

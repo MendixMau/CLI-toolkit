@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""mcp-call.py — one scripted call to a running `mendix mcp --http` server, then close the session.
+"""mcp-call.py — one scripted call to a running `mendix run-mcp-server --http` server, then close the session.
 
 WHY. The server serves ONE client at a time, and a client that leaves without an HTTP DELETE blocks it:
 every later client (Claude Code included) gets 409 "already has an agent connected" until the server is
