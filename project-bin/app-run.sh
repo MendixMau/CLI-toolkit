@@ -1,5 +1,5 @@
 #!/bin/sh
-# bin/app-run.sh start|stop|status|log — `mendix app run` in the background, for when the MCP route is not there.
+# bin/app-run.sh start|stop|status|log — `mendix run-app` in the background, for when the MCP route is not there.
 #
 # The normal way to run the app in a session is the MCP server: (start-app! 'keep-data) through mcp__mendix__apply
 # after a save (MxBuild stays warm, a later call reloads in seconds and keeps the data). Use THIS script only when
@@ -15,16 +15,19 @@
 # Before the first start of a new project: run project-bin/run-settings.scm once (see the gotchas skill), or the
 # runtime exits 104 / 101.
 root=$(cd "$(dirname "$0")/.." && pwd)
-MENDIX=${MENDIX_BIN:-$HOME/Mendix/pilot-runs/engine/mendix-cli-11.16/mendix}
+MENDIX=${MENDIX_BIN:-$HOME/Mendix/pilot-runs/engine/mendix-cli-11.16-1113/mendix}
 JAVA_HOME=${MENDIX_JAVA_HOME:-/Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home}
 if [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ]; then
-  for d in "/Applications/Studio Pro 11.16.0.app" /Applications/*"Studio Pro 11.16"*.app; do
-    [ -d "$d" ] && { MENDIX_STUDIO_PRO_ROOT=$d; break; }
-  done
+  # newest installed Studio Pro 11.16.x (the glob sorts 11.16.0 before 11.16.1); the CLI 11.16.1 refuses 11.16.0 and says so.
+  # MENDIX_TOOLCHAIN (a toolchain folder) wins over this and is never overridden here.
+  if [ -z "${MENDIX_TOOLCHAIN:-}" ]; then
+    for d in /Applications/*"Studio Pro 11.16"*.app; do [ -d "$d" ] && MENDIX_STUDIO_PRO_ROOT=$d; done
+  fi
 fi
+[ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ] || export MENDIX_STUDIO_PRO_ROOT
 mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr "$root"/app/*.mpr 2>/dev/null | head -1)}
 state="$root/.mendix-serve"; log="$state/app-run.log"; pidf="$state/app-run.pid"
-alive() { p=$(cat "$pidf" 2>/dev/null) && [ -n "$p" ] && ps -p "$p" -o command= 2>/dev/null | grep -q "app run --project"; }
+alive() { p=$(cat "$pidf" 2>/dev/null) && [ -n "$p" ] && ps -p "$p" -o command= 2>/dev/null | grep -q "run-app "; }
 redact() { sed -E 's/((assword|PASSWORD|Token|token)[^A-Za-z0-9]{1,4})[^ ,)"]+/\1<redacted>/g'; }
 url() { grep -oE 'https?://(localhost|127\.0\.0\.1):[0-9]+/?' "$log" 2>/dev/null | grep -v ':543[0-9][0-9]' | tail -1; }
 
@@ -32,8 +35,8 @@ case "${1:-}" in
   start)
     alive && { echo "app-run: already running: $(url)"; exit 0; }
     mkdir -p "$state"; : > "$log"; chmod 600 "$log"; cd "$root" || exit 2
-    JAVA_HOME=$JAVA_HOME PATH="$JAVA_HOME/bin:$PATH" MENDIX_STUDIO_PRO_ROOT=${MENDIX_STUDIO_PRO_ROOT:-} \
-      nohup "$MENDIX" app run --project "$mpr" </dev/null >>"$log" 2>&1 &
+    JAVA_HOME=$JAVA_HOME PATH="$JAVA_HOME/bin:$PATH" \
+      nohup "$MENDIX" run-app "$mpr" </dev/null >>"$log" 2>&1 &
     echo $! > "$pidf"
     i=0; while [ $i -lt 600 ]; do
       alive || { echo "app-run: the run ended before it was ready:" >&2; grep -E 'ERROR|CRITICAL|mendix:' "$log" | head -12 | redact >&2; exit 1; }

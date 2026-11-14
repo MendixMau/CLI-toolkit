@@ -10,11 +10,11 @@
 #       mcp__mendix__read (dry run, on the helper's branch) until clean, then mcp__mendix__apply. The lead merges,
 #       then saves with an apply whose LAST form is (save!), then runs bin/mendix-gate.sh check <row>.
 #   no server (a script-only fix, a replay on a fresh copy): `bin/row.sh apply <row>` = lint, dry run, then one
-#       `mendix lisp run` with (save!) appended as the last form, then the check gate. Refused while a server
+#       `mendix run-lisp` with (save!) appended as the last form, then the check gate. Refused while a server
 #       holds the project (the run cannot open it for writing).
 #
-#   lint   mendix lisp check scripts/<row>.scm --project <mpr>: syntax and metamodel problems, nothing runs
-#   dry    mendix lisp run --check: runs on a dropped branch against the SAVED model; exit 1 = would add errors
+#   lint   mendix check-lisp scripts/<row>.scm --mpr-file <mpr>: syntax and metamodel problems, nothing runs
+#   dry    mendix run-lisp --dry-run: runs on a dropped branch against the SAVED model; exit 300 = would add errors
 #   apply  lint + dry + run with (save!) last + bin/mendix-gate.sh check <row>   (no server only)
 #   body   print the script without its import line, for the MCP tools
 #
@@ -22,7 +22,7 @@
 # fails (verified on 11.16, 2026-11-05: an apply of add-entity!, save!, then a failing form left the entity saved).
 # Exit: 0 ok · 1 the script or the gate failed · 2 could not run.
 root=$(cd "$(dirname "$0")/.." && pwd)
-MENDIX=${MENDIX_BIN:-$HOME/Mendix/pilot-runs/engine/mendix-cli-11.16/mendix}
+MENDIX=${MENDIX_BIN:-$HOME/Mendix/pilot-runs/engine/mendix-cli-11.16-1113/mendix}
 mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr "$root"/app/*.mpr 2>/dev/null | head -1)}
 what=${1:-}; r=${2:-}
 [ -n "$what" ] && [ -n "$r" ] || { sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
@@ -33,17 +33,17 @@ grep -q '(save!)' "$f" && { echo "row: $f holds (save!); remove it, saving is th
 
 case "$what" in
   body) sed '1d' "$f" ;;
-  lint) "$MENDIX" lisp check "$f" --project "$mpr" ;;
-  dry)  "$MENDIX" lisp run "$f" --check --project "$mpr" --output-limit 72000 ;;
+  lint) "$MENDIX" check-lisp "$f" --mpr-file "$mpr" ;;
+  dry)  "$MENDIX" run-lisp "$mpr" "$f" --dry-run --output-limit 72000 ;;
   apply)
     if "$root/bin/mendix-serve.sh" status >/dev/null 2>&1; then
       echo "row: the MCP server holds the project; run 'bin/row.sh body $r' through mcp__mendix__apply instead" >&2; exit 2
     fi
-    "$MENDIX" lisp check "$f" --project "$mpr" || exit 1
-    "$MENDIX" lisp run "$f" --check --project "$mpr" --output-limit 72000 || { echo "row: dry run failed; nothing applied" >&2; exit 1; }
+    "$MENDIX" check-lisp "$f" --mpr-file "$mpr" || exit 1
+    "$MENDIX" run-lisp "$mpr" "$f" --dry-run --output-limit 72000 || { echo "row: dry run failed; nothing applied" >&2; exit 1; }
     tmp=$(mktemp "${TMPDIR:-/tmp}/row.XXXXXX") || exit 2
     { cat "$f"; echo; echo "(save!)"; } > "$tmp"
-    "$MENDIX" lisp run "$tmp" --project "$mpr" --output-limit 72000; rc=$?; rm -f "$tmp"
+    "$MENDIX" run-lisp "$mpr" "$tmp" --output-limit 72000; rc=$?; rm -f "$tmp"
     [ $rc -eq 0 ] || { echo "row: run failed (exit $rc); nothing saved" >&2; exit 1; }
     "$root/bin/mendix-gate.sh" check "$r" ;;
   *) echo "usage: $0 lint|dry|apply|body <row>" >&2; exit 2 ;;

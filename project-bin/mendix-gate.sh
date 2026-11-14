@@ -1,8 +1,8 @@
 #!/bin/sh
 # bin/mendix-gate.sh check|build|all [<row>] [--keep] — the mechanical gates of a build row, on the SAVED project.
 #
-#   check  `mendix check <mpr> --fail-on error`: must report 0 errors. ~2 s. After EVERY row.
-#   build  `mendix app build --project <mpr> --output <fresh dir>/app.zip`: MxBuild, the final check (Mendix CLI's
+#   check  `mendix check <mpr> --gnu --fail-on error`: must report 0 errors. ~2 s. After EVERY row.
+#   build  `mendix create-portable-package <mpr> -o <fresh dir>/app.zip`: MxBuild, the final check (Mendix CLI's
 #          own checks do not cover every platform rule: CE0117, CE2729, CE0495 were seen only by MxBuild).
 #          ~90 s on a blank app. After each module's last row, before every app start for a test, and at
 #          Stage 6/7 close. The output dir is a NEW mktemp dir outside the project: a build whose output sat next to
@@ -13,14 +13,17 @@
 # change is not gated. Every run appends one line to docs/progress/GATE-LOG.tsv (time, row, gate, result, seconds).
 # Exit: 0 pass · 1 gate failed (errors listed) · 2 could not run.
 root=$(cd "$(dirname "$0")/.." && pwd)
-MENDIX=${MENDIX_BIN:-$HOME/Mendix/pilot-runs/engine/mendix-cli-11.16/mendix}
+MENDIX=${MENDIX_BIN:-$HOME/Mendix/pilot-runs/engine/mendix-cli-11.16-1113/mendix}
 JAVA_HOME=${MENDIX_JAVA_HOME:-/Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home}; export JAVA_HOME
 PATH="$JAVA_HOME/bin:$PATH"; export PATH
 if [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ]; then
-  for d in "/Applications/Studio Pro 11.16.0.app" /Applications/*"Studio Pro 11.16"*.app; do
-    [ -d "$d" ] && { MENDIX_STUDIO_PRO_ROOT=$d; export MENDIX_STUDIO_PRO_ROOT; break; }
-  done
+  # newest installed Studio Pro 11.16.x (the glob sorts 11.16.0 before 11.16.1); the CLI 11.16.1 refuses 11.16.0 and says so.
+  # MENDIX_TOOLCHAIN (a toolchain folder) wins over this and is never overridden here.
+  if [ -z "${MENDIX_TOOLCHAIN:-}" ]; then
+    for d in /Applications/*"Studio Pro 11.16"*.app; do [ -d "$d" ] && MENDIX_STUDIO_PRO_ROOT=$d; done
+  fi
 fi
+[ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ] || export MENDIX_STUDIO_PRO_ROOT
 mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr "$root"/app/*.mpr 2>/dev/null | head -1)}
 what=${1:-}; shift 2>/dev/null
 row="-"; keep=0
@@ -32,17 +35,17 @@ mkdir -p "$root/docs/progress"; glog="$root/docs/progress/GATE-LOG.tsv"
 note() { printf '%s\t%s\t%s\t%s\t%s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$row" "$1" "$2" "$3" >> "$glog"; }
 
 do_check() {
-  t0=$(date +%s); out=$("$MENDIX" check "$mpr" --severity error --fail-on error 2>&1); rc=$?; t=$(( $(date +%s) - t0 ))
-  sum=$(echo "$out" | grep 'mendix check: diagnostics' | tail -1)
+  t0=$(date +%s); out=$("$MENDIX" check "$mpr" --gnu --fail-on error 2>&1); rc=$?; t=$(( $(date +%s) - t0 ))
+  sum=$(echo "$out" | grep -E 'mendix check: diagnostics|The app contains' | tail -1)
   if [ $rc -eq 0 ]; then echo "GATE check PASS: $sum"; note check PASS "$t"; return 0; fi
-  if [ $rc -eq 1 ]; then echo "GATE check FAIL: $sum"; echo "$out" | grep -v 'mendix check: diagnostics' | head -40; note check FAIL "$t"; return 1; fi
+  if [ $rc -eq 1 ]; then echo "GATE check FAIL: $sum"; echo "$out" | grep -E ': error: ' | head -40; note check FAIL "$t"; return 1; fi
   echo "GATE check COULD NOT RUN (exit $rc):"; echo "$out" | tail -20; note check FAULT "$t"; return 2
 }
 
 do_build() {
   out_dir=$(mktemp -d "${TMPDIR:-/tmp}/mendix-gate.XXXXXX") || return 2
   case "$out_dir/" in "$root"/*|"$(dirname "$root")/") echo "mendix-gate: refusing an output dir in or next to the project" >&2; return 2 ;; esac
-  t0=$(date +%s); "$MENDIX" app build --project "$mpr" --output "$out_dir/app.zip" > "$out_dir/build.log" 2>&1; rc=$?
+  t0=$(date +%s); "$MENDIX" create-portable-package "$mpr" -o "$out_dir/app.zip" > "$out_dir/build.log" 2>&1; rc=$?
   t=$(( $(date +%s) - t0 ))
   [ -d "$(dirname "$mpr")/mprcontents" ] && [ -f "$mpr" ] || { echo "mendix-gate: PROJECT FILES GONE after the build. Restore from git: git checkout -- ." >&2; note build PROJECT-LOST "$t"; return 2; }
   if [ $rc -eq 0 ] && [ -s "$out_dir/app.zip" ]; then

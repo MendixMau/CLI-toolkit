@@ -13,7 +13,7 @@
 # the HAM skills to load for the kinds in the step, and the Lisp read script itself, so the helper
 # can re-run it through mcp__mendix__read on its own branch.
 #
-# Read-only. Runs `mendix lisp run --check` on the saved project. On 11.16 a --check run opens the project
+# Read-only. Runs `mendix run-lisp --dry-run` on the saved project. On 11.16 a --check run opens the project
 # read-only, so it works while bin/mendix-serve.sh holds it (verified 2026-11-05); never writes the project.
 # Model state is the SAVED .mpr: the lead saves after each merge, so this is main as of that save.
 #
@@ -42,7 +42,7 @@ while [ $# -gt 0 ]; do
 done
 [ -n "$MODULE" ] && [ -n "$STEP" ] || { echo "usage: mendixcli-pack.sh <Module> <step> [--out FILE] [--no-model]" >&2; exit 2; }
 
-HAM="${MENDIX_BIN:-$HOME/Mendix/pilot-runs/engine/mendix-cli-11.16/mendix}"
+HAM="${MENDIX_BIN:-$HOME/Mendix/pilot-runs/engine/mendix-cli-11.16-1113/mendix}"
 BRIEF="architecture/modules/$MODULE/module-brief.md"
 [ -f "$BRIEF" ] || { echo "mendixcli-pack: no brief at $BRIEF" >&2; exit 2; }
 MPR="${MENDIX_PROJECT:-$(/bin/ls ./*.mpr ./app/*.mpr 2>/dev/null | /usr/bin/head -1)}"
@@ -171,7 +171,7 @@ EOF
 
 STATE="" MISSING=""
 if [ "$MODEL" = 1 ]; then
-  STATE=$("$HAM" lisp run "$SCM" --check --value --output-limit 72000 --time 120 --project "$MPR" </dev/null 2>&1) || {
+  STATE=$("$HAM" run-lisp "$MPR" "$SCM" --dry-run --value --output-limit 72000 --time 120 </dev/null 2>&1) || {
     echo "mendixcli-pack: mendix run failed:" >&2; echo "$STATE" >&2; rm -rf "$TMPD"; exit 2; }
   for n in $READS; do
     echo "$STATE" | grep -q "(not-found $n)" && MISSING="$MISSING $n"
