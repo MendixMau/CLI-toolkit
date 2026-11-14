@@ -1,8 +1,10 @@
 # HAM port: the Mendix CLI fork of mxcli-project-toolkit
 
 Branch `ham` of a local clone of mxcli-project-toolkit, forked at `7d7594b0` (2026-11-05). It has no `origin` and
-is never pushed. The engine for Stages 5 to 7 is **Mendix CLI 11.16** (formerly HAM, command `mendix`):
-`~/Mendix/pilot-runs/engine/mendix-cli-11.16/mendix`, MxBuild from Studio Pro 11.16.0 Beta, Java 25.
+is never pushed. The engine for Stages 5 to 7 is **Mendix CLI 11.16.1** (formerly HAM, command `mendix`):
+`~/Mendix/pilot-runs/engine/mendix-cli-11.16-1113/mendix` (override with `MENDIX_BIN`), Java 25. Build and run need
+MxBuild 11.16.1 or a later 11.16 patch: Studio Pro 11.16.0 Beta is refused, and on macOS arm64 `download-toolchain` has no
+package (see CLI-11.16.1-DIFF.md). Kit round 4 is the port to these names; round 3 targets 11.16.0.
 First user: arm H of the first build experiment (night of 2026-11-05).
 
 ## What stayed
@@ -22,11 +24,11 @@ First user: arm H of the first build experiment (night of 2026-11-05).
 | `skills/mendixcli-gotchas.md` (new, from the private ham-gotchas notes) | Every trap marked V 11.16 (reproduced tonight) or rc.10 (older). HAM-BUGS B-1..B-10 folded in with their numbers |
 | `skills/mendixcli-idioms.md` (new, from ham idioms) | The forms agents guess wrong. 11.16 table on top: security level, `add-entity!` with a symbol name, save last, import line, `-e --project` |
 | `ROUTING-MENDIXCLI.md` (new, from an earlier HAM run, docs/toolkit-for-ham.md) | The file router for Stages 5 to 7, with a Mendix CLI translation per file. `mendix-model` became `mendix`, `ham-*` became `mendixcli-*`, the gate became `bin/mendix-gate.sh check` |
-| `project-bin/mendix-serve.sh` | One MCP server per project. Status is an exit code. A single nohup start (no hanging subshell). The token is never printed. **Defers** to a server it did not start: one on the port (the harness serve.sh for arm H on 7363), or any `mendix mcp` process that holds this .mpr |
-| `project-bin/mendix-gate.sh` | `check` runs `mendix check --fail-on error`. `build` runs `mendix app build` into a fresh mktemp dir outside the project (B-8 deleted a project once), checks the project still exists, then deletes the zip |
+| `project-bin/mendix-serve.sh` | One MCP server per project. Status is an exit code. A single nohup start (no hanging subshell). The token is never printed. **Defers** to a server it did not start: one on the port (the harness serve.sh for arm H on 7363), or any `mendix run-mcp-server` process that holds this .mpr |
+| `project-bin/mendix-gate.sh` | `check` runs `mendix check --gnu --fail-on error`. `build` runs `mendix create-portable-package -o` into a fresh mktemp dir outside the project (B-8 deleted a project once), checks the project still exists, then deletes the zip |
 | `project-bin/row.sh` | The per-row script file: lint, dry run, `body` for MCP. `apply` works only when no server holds the project. The `(save!)` is appended last |
 | `project-bin/mendix-constants.sh`, `run-settings.scm` | Write the MicroflowConstants custom setting again after a constant change (B-2). They use the harness `tools/mfconst-sync.scm` when it is present. `run-settings.scm` also adds the DB settings (B-3) for `--blank` projects |
-| `project-bin/app-run.sh` | `mendix app run` in the background as the shell route (B-6: `start-app!` is MCP-only). Ready line checked: "Application ready: running at" |
+| `project-bin/app-run.sh` | `mendix run-app` in the background as the shell route (B-6: `start-app!` was MCP-only on 11.16.0; 11.16.1 lists it in `run-lisp` too). Ready line checked: "Application ready: running at" |
 | `project-bin/mcp-call.py` | Scripted MCP calls that always send DELETE for their session (otherwise the server answers every later client with 409) |
 | `project-bin/mendixcli-pack.sh` (from ham-pack.sh) | Per-row context pack: brief, the server views and the inlined idioms |
 | `project-bin/journeys-lib.js` (from ham journeys/lib.js) | Playwright helpers. Installed as `tests/lib.js` |
@@ -60,10 +62,10 @@ that no route is left dead.
 ## Assumptions (ASSUMED, nobody to ask)
 
 - The normal app start is MCP `(start-app! 'keep-data)` by the lead only, and `bin/app-run.sh` is the fallback. Reason:
-  it keeps the data, reloads fast and returns the URL. `mendix app run` does a full build on every start and starts
+  it keeps the data, reloads fast and returns the URL. `mendix run-app` does a full build on every start and starts
   with an empty database.
-- The gates run on the saved files beside the running server (verified for `mendix check`, `lisp run --check`,
-  `app build` and `app run`). So a change must be saved before a gate sees it.
+- The gates run on the saved files beside the running server (verified on 11.16.0 for `mendix check`, `lisp run --check`,
+  `app build` and `app run`; not re-verified on 11.16.1, which cannot build here). So a change must be saved before a gate sees it.
 - In a harness arm, the harness owns the server, the blank-fix (B-1..B-4) and the ports. The kit defers and does
   not redo them. `init-project.sh` without `--blank` never touches the model.
 - Sonnet for row, test and gate helpers, and Opus for the lead and the review-agent (user rule for subagents).

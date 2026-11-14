@@ -167,7 +167,7 @@ On Mendix CLI the loop per page is: `read` dry run, `apply`, `(save!)`, `bin/men
 `(start-app! 'keep-data)` through `apply` (the lead's MCP client only, see `dispatching.md`), journey to the page,
 screenshot, four questions. No Mendix CLI equivalent for the old watch loop (`run --local --watch`, hot reload,
 `--watch-compat`) and no Docker reload route: **assume every model change needs the restart** until you have seen a
-specific kind of change reach the screen without one. `(application-status)` says whether the app runs.
+specific kind of change reach the screen without one. `(app-status)` says whether the app runs.
 
 **A stale runtime looks like a defect.** Before diagnosing any of these right after a save, restart the app
 and re-run once:

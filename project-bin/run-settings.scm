@@ -1,6 +1,6 @@
-;; run-settings.scm — makes a Mendix CLI 11.16 project startable by `mendix app run` and (start-app!).
+;; run-settings.scm — makes a Mendix CLI 11.16 project startable by `mendix run-app` and (start-app!).
 ;;
-;; WHY (verified 2026-11-05 on Mendix CLI 11.16.0 + Studio Pro 11.16.0 Beta, blank app):
+;; WHY (verified 2026-11-05 on Mendix CLI 11.16.0 + Studio Pro 11.16.0 Beta, blank app; NOT yet re-verified on 11.16.1: no MxBuild 11.16.1 on this Mac, see CLI-11.16.1-DIFF.md; keep running it):
 ;;   - the runtime exits 104 "Missing microflow constant definitions" for any app with a constant (the blank app
 ;;     has two, from FeedbackModule): the launcher's dotted Application.Constants block is not read.
 ;;   - with constants fixed, it exits 101 "No database type defined": the dotted Database.* keys are not read either.
@@ -13,7 +13,7 @@
 ;; after a Marketplace import (modules bring constants). Returns the constant NAMES, never values.
 ;;
 ;; Through MCP: send the whole file as the apply script. Through the shell (no server holding the project):
-;;   mendix lisp run project-bin/run-settings.scm --project App.mpr   (the file starts with its import, as a
+;;   mendix run-lisp App.mpr project-bin/run-settings.scm   (the file starts with its import, as a
 ;;   file script must; the MCP server ignores nothing here, so the import line is stripped by bin/row.sh for MCP)
 (import (scheme base) (mendix))
 (define rs-c (locate (ref (settings-part 'ConfigurationSettings))

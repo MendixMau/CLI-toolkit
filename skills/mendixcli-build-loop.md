@@ -14,7 +14,7 @@ mxcli command, `ROUTING-MENDIXCLI.md` gives the translation; a command it does n
 
 | Piece | What | Where |
 |---|---|---|
-| CLI | `~/Mendix/pilot-runs/engine/mendix-cli-11.16/mendix` (full path, always) | `mendix help <cmd>` |
+| CLI | `~/Mendix/pilot-runs/engine/mendix-cli-11.16-1113/mendix` (11.16.1, full path, always; `MENDIX_BIN` overrides) | `mendix help <cmd>` |
 | MCP server | `bin/mendix-serve.sh start|stop|status|env` (defers to a server already on the port, e.g. the harness's for arm H on 7363); tools `mcp__mendix__read` (dry run, dropped branch), `mcp__mendix__apply` (one transaction) | one per project, one client |
 | Server skills | `(skill 'mendix)` first, then the domain skill a row needs (`mendix-domain-model`, `-microflows`, `-pages`, `-ui-design`, `-security`, `-workflows`, `-integrations`, `-app-run`, `-app-testing`, `-review`, `-project`). Load each once per conversation. Do not copy their text into files. | the server |
 | Kit skills | `skills/mendixcli-gotchas.md` (traps, verified status per line), `skills/mendixcli-idioms.md` (forms agents guess wrong) | this toolkit |
@@ -22,7 +22,7 @@ mxcli command, `ROUTING-MENDIXCLI.md` gives the translation; a command it does n
 | Context pack | `bin/mendixcli-pack.sh <Module> <row> --out docs/packs/<Module>-<row>.md` | the project |
 | Gates | `bin/mendix-gate.sh check <row>` (every row, ~2 s), `bin/mendix-gate.sh build <row>` (MxBuild, ~90 s+) | log `docs/progress/GATE-LOG.tsv` |
 | Shell route | `bin/row.sh lint|dry|apply|body <row>` | when no server runs |
-| App | `(start-app! 'keep-data)` through apply (lead only, MCP only); shell fallback `bin/app-run.sh` = `mendix app run --project <mpr>` | port from the Default configuration |
+| App | `(start-app! 'keep-data)` through apply (lead only, MCP only); shell fallback `bin/app-run.sh` = `mendix run-app <mpr>` | port from the Default configuration |
 | Constants | `bin/mendix-constants.sh body` through apply, then `(save!)`, after every constant change or import | uses `tools/mfconst-sync.scm` when the harness put it there |
 | Tests | Playwright in `tests/` with `tests/lib.js` | foreground |
 
@@ -83,7 +83,7 @@ microflow, one page with a URL, one nav item, one demo user role → `bin/mendix
 `mendix check` is a subset of MxBuild. Run `bin/mendix-gate.sh build`:
 after every Marketplace import (then `update-widgets!` per module, then the build), after a module's last row,
 before the app start a test run depends on (`start-app!` builds too, but its errors arrive as an app failure), and
-at Stage 6 and 7 close. Never `mendix app build` by hand into the project folder or its parent.
+at Stage 6 and 7 close. Never `mendix create-portable-package` by hand into the project folder or its parent.
 
 ## Running the app and the UI loop
 

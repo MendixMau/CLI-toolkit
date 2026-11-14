@@ -12,7 +12,7 @@ You review {{PROJECT}}. Follow `skills/module-review.md` stage 4 (LOOK) and 5 (C
 - Page set: `(documents 'Page 'Module)` through `mcp__mendix__read` on main. Every page, reached by menu or button
   (never a direct URL), as a real role, screenshot at 1280 px and ~900 px, opened and looked at.
 - Compare each to `design/wireframes/<Page>.html` and the design system. Model-side findings: `(review-view 'M)`,
-  `(unused-documents 'M)`, `(naming-review 'M)`, `(loop-pitfalls 'M.MF)`.
+  `(unused-documents 'M)`, `(naming-view 'M)`, `(loop-pitfalls 'M.MF)`.
 - design-audit.js is not part of this fork: say so and judge 4c-4e unaided.
 - Output: `design/ui-reviews/ui-review-<YYYY-MM-DD>.html` with `PROOF-OF-LOOK: Module.Page = <shot path>` lines and
   a headline with its denominator (pages reviewed of pages that exist), plus `docs/improvement-register.md`.
