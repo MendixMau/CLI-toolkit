@@ -13,7 +13,7 @@
 #                              mcp-call.py run-settings.scm
 #   tests/lib.js, scripts/, .gitignore lines
 # --blank <AppName>: when the project has no .mpr, `mendix create-project` into app/, then make it runnable
-#   (security CheckEverything + run-settings.scm, HAM-BUGS B-1..B-3) with `mendix lisp run` BEFORE any server
+#   (security CheckEverything + run-settings.scm, HAM-BUGS B-1..B-3) with `mendix run-lisp` BEFORE any server
 #   holds it. Without --blank an existing app is left exactly as it is (a harness arm already ran its blank-fix).
 #
 # Idempotent: never overwrites a file that exists (bin/ scripts are refreshed only when they still equal a
@@ -22,7 +22,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TOOLKIT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-MENDIX=${MENDIX_BIN:-$HOME/Mendix/roostercommissie-runs/engine/mendix-cli-11.16/mendix}
+MENDIX=${MENDIX_BIN:-$HOME/Mendix/roostercommissie-runs/engine/mendix-cli-11.16-1113/mendix}
 JAVA_HOME=${MENDIX_JAVA_HOME:-/Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home}
 
 . "$SCRIPT_DIR/lib/skill-routing.sh"
@@ -61,13 +61,14 @@ if [ -z "$MPR" ] && [ -n "$BLANK" ]; then
   MPR="$(find_mpr)"; [ -n "$MPR" ] || { echo "init: create-project made no .mpr" >&2; exit 2; }
   say "created blank app ${MPR#"$PROJECT_DIR"/}"
   if [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ]; then
-    for d in /Applications/*"Studio Pro 11.16"*.app; do [ -d "$d" ] && MENDIX_STUDIO_PRO_ROOT=$d; done
+    [ -n "${MENDIX_TOOLCHAIN:-}" ] || for d in /Applications/*"Studio Pro 11.16"*.app; do [ -d "$d" ] && MENDIX_STUDIO_PRO_ROOT=$d; done
   fi
+  [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ] || export MENDIX_STUDIO_PRO_ROOT
   forms="(transform! (car (documents 'ProjectSecurity)) (lambda (root) (with root 'securityLevel 'CheckEverything)))
 $(grep -v '^(import' "$TOOLKIT_ROOT/project-bin/run-settings.scm")
 (save!)"
-  JAVA_HOME=$JAVA_HOME PATH="$JAVA_HOME/bin:$PATH" MENDIX_STUDIO_PRO_ROOT=${MENDIX_STUDIO_PRO_ROOT:-} \
-    "$MENDIX" lisp run -e "$forms" --project "$MPR" > "$PROJECT_DIR/.init-blank.log" 2>&1 \
+  JAVA_HOME=$JAVA_HOME PATH="$JAVA_HOME/bin:$PATH" \
+    "$MENDIX" run-lisp "$MPR" -e "$forms" > "$PROJECT_DIR/.init-blank.log" 2>&1 \
     || { echo "init: blank-app fix failed; see .init-blank.log" >&2; exit 2; }
   rm -f "$PROJECT_DIR/.init-blank.log"
   say "blank app made runnable (security CheckEverything, MicroflowConstants + DB custom settings; HAM-BUGS B-1..B-3)"
@@ -94,7 +95,7 @@ Every gate decision lands here as \`CONFIRMED\` or \`ASSUMED\`, never silently d
 
 Toolkit commit: ${TOOLKIT_SHA}
 Toolkit: ${TOOLKIT_ROOT} (Mendix CLI fork, branch ham)
-Model engine: Mendix CLI 11.16 (${MENDIX})
+Model engine: Mendix CLI 11.16.1 (${MENDIX})
 Interview mode: ask
 Permission profile: project
 Unit tests default: no
@@ -180,7 +181,7 @@ $(mxtk_ritual_new "$TOOLKIT_ROOT")
    (PROJECT.md; \`high-speed\` skips the per-page look and journeys, \`high-quality\` adds 390px and all reached
    journeys per page row).
 6. **Never**: \`git push\`; kill a process this session did not start; print the MCP token or a \`start-app!\`
-   result (it holds sign-in passwords); \`mendix app build\` into the project or its parent; edit the toolkit.
+   result (it holds sign-in passwords); \`mendix create-portable-package\` into the project or its parent; edit the toolkit.
    A Mendix CLI trap found here goes into \`docs/progress/FINDINGS.md\`; the toolkit's \`CHANGELOG-HAM.md\` gets one
    line when the night run self-heals the kit.
 

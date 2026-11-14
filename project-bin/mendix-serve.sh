@@ -2,8 +2,8 @@
 # bin/mendix-serve.sh start|stop|status|env — this project's Mendix CLI MCP server over HTTP.
 #
 # One server per project, ONE client per server (the server answers a second client with HTTP 409).
-# The server holds the .mpr open for writing: `mendix lisp run` (writable) on this .mpr is refused while it runs;
-# `mendix check`, `mendix lisp run --check`, `mendix app build` and `mendix app run` still work (they read the
+# The server holds the .mpr open for writing: `mendix run-lisp` (writable) on this .mpr is refused while it runs;
+# `mendix check`, `mendix run-lisp --dry-run`, `mendix create-portable-package` and `mendix run-app` still work (they read the
 # SAVED files). Unsaved changes live only in the server: stopping it drops them, so (save!) after every merge.
 #
 # Port: MENDIX_MCP_PORT, else the port in MENDIX_MCP_URL, else .mendix-port (written by init-project.sh).
@@ -20,13 +20,16 @@
 # caller's pipe open (a `( cd && nohup … & )` start hung `| tail` for 5 minutes).
 root=$(cd "$(dirname "$0")/.." && pwd)
 name=$(basename "$root")
-MENDIX=${MENDIX_BIN:-$HOME/Mendix/roostercommissie-runs/engine/mendix-cli-11.16/mendix}
+MENDIX=${MENDIX_BIN:-$HOME/Mendix/roostercommissie-runs/engine/mendix-cli-11.16-1113/mendix}
 JAVA_HOME=${MENDIX_JAVA_HOME:-/Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home}
 if [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ]; then
-  for d in "/Applications/Studio Pro 11.16.0.app" /Applications/*"Studio Pro 11.16"*.app; do
-    [ -d "$d" ] && { MENDIX_STUDIO_PRO_ROOT=$d; break; }
-  done
+  # newest installed Studio Pro 11.16.x (the glob sorts 11.16.0 before 11.16.1); the CLI 11.16.1 refuses 11.16.0 and says so.
+  # MENDIX_TOOLCHAIN (a toolchain folder) wins over this and is never overridden here.
+  if [ -z "${MENDIX_TOOLCHAIN:-}" ]; then
+    for d in /Applications/*"Studio Pro 11.16"*.app; do [ -d "$d" ] && MENDIX_STUDIO_PRO_ROOT=$d; done
+  fi
 fi
+[ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ] || export MENDIX_STUDIO_PRO_ROOT
 url_port=$(printf %s "${MENDIX_MCP_URL:-}" | sed -nE 's#^https?://[^/:]+:([0-9]+).*#\1#p')
 port=${MENDIX_MCP_PORT:-${url_port:-$(cat "$root/.mendix-port" 2>/dev/null)}}
 tokf="$HOME/.mendix-mcp/$name.token"
@@ -36,7 +39,7 @@ mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr "$root"/app/*.mpr 2>/dev/null | head -1
 
 alive() {
   p=$(cat "$pidf" 2>/dev/null) || return 1
-  [ -n "$p" ] && ps -p "$p" -o command= 2>/dev/null | grep -q "mcp --http --port $port" && return 0
+  [ -n "$p" ] && ps -p "$p" -o command= 2>/dev/null | grep -q "run-mcp-server .*--http --port $port" && return 0
   return 1
 }
 external() {  # something answers on the port and it is not ours
@@ -44,10 +47,10 @@ external() {  # something answers on the port and it is not ours
   c=$(curl -s -m 3 -o /dev/null -w '%{http_code}' -X POST "http://127.0.0.1:$port/mcp" -H 'Content-Type: application/json' -d '{}' 2>/dev/null)
   [ -n "$c" ] && [ "$c" != 000 ]
 }
-holder() {  # pid:port of another `mendix mcp --http` process that serves THIS .mpr (any port), else nothing
-  for hp in $(pgrep -f 'mcp --http --port' 2>/dev/null); do
+holder() {  # pid:port of another `mendix run-mcp-server --http` process that serves THIS .mpr (any port), else nothing
+  for hp in $(pgrep -f 'run-mcp-server .*--http --port' 2>/dev/null); do
     [ "$hp" = "$(cat "$pidf" 2>/dev/null)" ] && continue
-    cmd=$(ps -p "$hp" -o command= 2>/dev/null); arg=$(printf %s "$cmd" | sed -nE 's/.*--project ([^ ]+).*/\1/p')
+    cmd=$(ps -p "$hp" -o command= 2>/dev/null); arg=$(printf %s "$cmd" | sed -nE 's/.*run-mcp-server ([^ -][^ ]*).*/\1/p')
     hport=$(printf %s "$cmd" | sed -nE 's/.*--port ([0-9]+).*/\1/p')
     case "$arg" in /*) abs=$arg ;; *) cwd=$(lsof -a -p "$hp" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p'); abs="$cwd/$arg" ;; esac
     [ -f "$abs" ] && [ "$(cd "$(dirname "$abs")" && pwd)/$(basename "$abs")" = "$mpr" ] && { echo "$hp:$hport"; return 0; }
@@ -68,8 +71,7 @@ case "${1:-}" in
     mkdir -p "$state"; : > "$log"; chmod 600 "$log"
     cd "$root" || exit 1
     MENDIX_MCP_TOKEN=$(token) JAVA_HOME=$JAVA_HOME PATH="$JAVA_HOME/bin:$PATH" \
-      MENDIX_STUDIO_PRO_ROOT=${MENDIX_STUDIO_PRO_ROOT:-} \
-      nohup "$MENDIX" mcp --http --port "$port" --project "$mpr" </dev/null >>"$log" 2>&1 &
+      nohup "$MENDIX" run-mcp-server "$mpr" --http --port "$port" </dev/null >>"$log" 2>&1 &
     echo $! > "$pidf"
     i=0; while [ $i -lt 30 ]; do grep -q "is listening" "$log" && break; alive || break; sleep 1; i=$((i+1)); done
     if grep -q "is listening" "$log"; then
