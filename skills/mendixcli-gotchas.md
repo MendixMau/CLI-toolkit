@@ -3,9 +3,10 @@ name: mendixcli-gotchas
 description: Mendix CLI 11.16 (formerly HAM) traps met in practice, each with its fix. Read before the first row of Stage 5, before dispatching a build helper, and when a Mendix CLI call or an app start fails in a way the server skills do not explain.
 ---
 
-# Mendix CLI gotchas (11.16.0, CLI at ~/Mendix/roostercommissie-runs/engine/mendix-cli-11.16/mendix)
+# Mendix CLI gotchas (11.16.1, CLI at ~/Mendix/roostercommissie-runs/engine/mendix-cli-11.16-1113/mendix)
 
 Status per line: **V 11.16** = reproduced on Mendix CLI 11.16.0 + Studio Pro 11.16.0 Beta on 2026-11-05 (blank app);
+**V 11.16.1 model** = checked on 11.16.1 through `run-lisp`, `check` and MCP only; **UNVERIFIED 11.16.1** = needs a build or run, which this Mac cannot do yet (no MxBuild 11.16.1 for macOS arm64, see the toolchain section); an entry tagged only V 11.16 was seen on 11.16.0 and is not re-checked;
 **rc.10** = seen on HAM rc.10 (Oct 2026), not yet re-checked on 11.16: treat as likely, verify when it bites.
 **B-n** = entry n of `~/Mendix/roostercommissie-runs/HAM-BUGS.md` (the night log, with proof). A trap that a release
 fixes is deleted here, with a line in CHANGELOG-HAM.md. Ported from
@@ -13,16 +14,26 @@ personal-toolkit/ham/skills/ham-gotchas.md and the procureflow-ham-runs findings
 
 ## The binary and the toolchain
 
-- **Use the frozen CLI by full path**: `~/Mendix/roostercommissie-runs/engine/mendix-cli-11.16/mendix`. Never
+- **Use the CLI by full path**: `~/Mendix/roostercommissie-runs/engine/mendix-cli-11.16-1113/mendix` (11.16.1; the 11.16.0 build is `…/mendix-cli-11.16/mendix`). Never
   `~/.local/share/mendix-ham` (old rc.10, command `ham`) or `~/.local/share/mendix-cli`. The project scripts
-  (`bin/mendix-*.sh`) take `MENDIX_BIN` to override. (V 11.16)
+  (`bin/mendix-*.sh`) take `MENDIX_BIN` to override. (V 11.16.1)
 - **MxBuild comes from Studio Pro**: `MENDIX_STUDIO_PRO_ROOT=/Applications/Mendix Studio Pro 11.16.0 Beta.app`; the
   project scripts find it. A staged rc.10 toolchain (`MENDIX_TOOLCHAIN=…/toolchain-11.16-rc10`) builds but its
   `app run` fails "Specified 'target' is invalid": don't use it (B-9). Java 25:
   `/Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home`. (V 11.16)
-- `mendix help <command>` documents every command; read it instead of guessing a flag. `mendix lisp run -e '<forms>'
-  --project App.mpr` (not `-p`); `mendix skills write <dir>` (not `mendix skills <dir>`). (V 11.16, B-7)
-- A Mac cannot use `~/.mxcli/mxbuild/11.16.0` (Linux ELF). Linux CLI zips exist (x64, arm64) for a cloud container. (B-10)
+- `mendix <command> --help` documents every command. 11.16.1 names: `run-lisp MPR [SCRIPT] [-e forms]` (project is
+  positional; `--project`/`-p` are gone), `check-lisp SCRIPT --mpr-file MPR`, `run-mcp-server MPR --http --port N`,
+  `run-app MPR`, `create-portable-package MPR -o x.zip`, `export-skills <dir>`, `show-toolchain|find-toolchain|set-toolchain`,
+  `download-toolchain`. `--check` is now `-n/--dry-run`. Exit codes: 0 ok, 100 bad arguments, 111 project not found,
+  200 output not writable, 300 failed, 400 unsupported version; `check` returns a bitmask (1 errors, 2 warnings,
+  4 deprecations, 8 best practice) unless `--fail-on <level>` (then 0/1). The gate uses `--gnu --fail-on error`. (V 11.16.1)
+- **Toolchain on 11.16.1**: MxBuild must be 11.16.1 or a later 11.16 patch. Studio Pro 11.16.0 Beta is refused (MML2005,
+  `create-portable-package`, `run-app`, `(start-app!)`, `(check-build)`); a project saved by the 11.16.1 CLI is refused
+  by the 11.16.0 CLI. `MENDIX_TOOLCHAIN` wins over `MENDIX_STUDIO_PRO_ROOT`. `mendix download-toolchain` FAILS on macOS
+  arm64 (exit 44, the CDN has Linux and Windows only); the dev build's own archive goes in via `install.sh --toolchain <dir>`.
+  **`~/.local/share/mendix-cli/toolchains.txt` is shared by both CLI builds**: set `MENDIX_HOME` to a separate folder
+  when you test, or you change what the live build uses. (V 11.16.1)
+- A Mac cannot use `~/.mxcli/mxbuild/11.16.0` (Linux ELF), and 11.16.1 has no macOS arm64 MxBuild download. Linux CLI zips exist (x64, arm64) for a cloud container. (B-10)
 
 ## Server and sessions
 
@@ -31,12 +42,13 @@ personal-toolkit/ham/skills/ham-gotchas.md and the procureflow-ham-runs findings
   probe does not. Script probes only through `bin/mcp-call.py` (always DELETEs), and only when no Claude session is
   connected. Fix for a stuck server: `bin/mendix-serve.sh stop && bin/mendix-serve.sh start` (unsaved changes lost,
   so save after every merge). (V 11.16)
-- **The server holds the project open for writing.** While it runs, a writable `mendix lisp run` on the .mpr fails
-  "already open in another process". These still work, on the SAVED files: `mendix check`, `mendix lisp run --check`,
-  `mendix app build`, `mendix app run`. So the gates (`bin/mendix-gate.sh`) and the context pack run beside the
+- **The server holds the project open for writing.** While it runs, a writable `mendix run-lisp` on the .mpr fails
+  "already open in another process (PID)". These still work, on the SAVED files: `mendix check`, `run-lisp --dry-run`,
+  `create-portable-package`, `run-app` (11.16.0 verified; `check` and the dry run beside a server on 11.16.1 are UNVERIFIED). So the gates (`bin/mendix-gate.sh`) and the context pack run beside the
   server; a change must be saved before a gate sees it. (V 11.16)
-- **The server log prints the token** ("Token: …", and a ready-made `claude mcp add` line). `bin/mendix-serve.sh`
-  keeps it in `.mendix-serve/server.log` (0600, gitignored) and redacts it when it prints; never `cat` that log. (V 11.16)
+- **11.16.0: the server log printed the token. 11.16.1 does not** ("Token: the one MENDIX_MCP_TOKEN gives."): the token
+  comes from `--token`, `MENDIX_MCP_TOKEN` or the `mcp-token` file in `MENDIX_HOME`. `bin/mendix-serve.sh` still keeps the
+  log 0600 and redacts. (V 11.16.1)
 - **Defer to a running server.** In a harness arm the MCP server belongs to the harness (arm H: its `serve.sh`,
   port 7363, server name `mendix`, token from the harness). `bin/mendix-serve.sh` sees that the port answers and
   does nothing: start is a no-op, status exits 0, stop leaves it alone. Never start a second server on the project
@@ -60,10 +72,14 @@ personal-toolkit/ham/skills/ham-gotchas.md and the procureflow-ham-runs findings
   or `entity-view`. (rc.10)
 - **Nanoflow decisions made by `create-microflow!` can get Rollback error handling** → CE6035: set
   `errorHandlingType` explicitly, then build. (rc.10)
-- **A Marketplace import is not checked by the CLI diagnostics**: 0 errors while MxBuild had 61 CE0463. After an
-  import run `(update-widgets! 'Module)` per imported module (named; the bare call skips Marketplace modules), then
-  `bin/mendix-gate.sh build`. A widget-only .mpk cannot be imported (exit 117): copy it to `widgets/`. There is no
-  Marketplace download: modules come as local .mpk files. (rc.10)
+- **Marketplace import** (model side verified on 11.16.1 with UserCommons.mpk): download with
+  `~/.local/bin/mxcli marketplace download <id>` (needs a PAT), import with `mendix module-import <file.mpk> <App.mpr>`
+  (mpk first, project second; own exit codes 111, 112, 114, 117, 119, 121, 125, 126, 129, 208, 303, 308, 313, 314),
+  or `mxcli marketplace install --file <mpk>`. Import dependencies first (UserCommons alone leaves 18 errors, it needs
+  CommunityCommons). Then `(update-widgets! 'Module)` per module (named) and `(update-design-properties! 'Module)`
+  (clears CE6087), then `(save!)`: 0 errors. On 11.16.1 `check` DOES report CE0463 and CE6087 (11.16.0 showed 0 errors
+  while MxBuild had 61 CE0463), so the diagnostic gap is closed, but keep `bin/mendix-gate.sh build`. A widget-only .mpk
+  cannot be imported (exit 117): copy it to `widgets/`. (V 11.16.1 model; build side UNVERIFIED)
 - **The CLI's checks are not MxBuild's.** CE0117, CE2729, CE0495 were caught only by an MxBuild build. That is why
   `bin/mendix-gate.sh build` runs at module close and before every test start. (rc.10)
 - First `check-build` after new microflows can report a false CE0108/CE0115; a second build with no change is clean.
@@ -71,7 +87,7 @@ personal-toolkit/ham/skills/ham-gotchas.md and the procureflow-ham-runs findings
 
 ## Running the app
 
-- **A blank app from `create-project` cannot run** (V 11.16, `start-app!` and `mendix app run` alike):
+- **A blank app from `create-project` cannot run** (V 11.16.0, `start-app!` and `app run` alike; on 11.16.1 UNVERIFIED because no run is possible here: keep init's fixes and re-test first):
   1. exit 111 "Security level should be set to CHECKEVERYTHING" (B-1): set it (above).
   2. exit 104 "Missing microflow constant definitions" (B-2): the runtime reads constants only from the Default
      configuration's custom setting `MicroflowConstants`, not the `Application.Constants` key the CLI writes.
@@ -83,13 +99,14 @@ personal-toolkit/ham/skills/ham-gotchas.md and the procureflow-ham-runs findings
   made by `bin/init-project.sh --blank` gets 1-3 from init. **What you do:** after every constant change and every
   Marketplace import, send `bin/mendix-constants.sh body` through `apply` (it uses the harness
   `tools/mfconst-sync.scm` when present), then `(save!)` alone, or the next start exits 104 again.
-- **`start-app!` exists only in MCP server mode**, not in `mendix lisp run` (B-6). The shell route is
-  `mendix app run --project app/App.mpr` (prints the URL, runs until Ctrl-C) = `bin/app-run.sh`.
+- **`start-app!` is also listed by `run-lisp` on 11.16.1** (MCP-only on 11.16.0, B-6); both refuse without MxBuild 11.16.1
+  (MML2005). Use MCP for the normal start. The shell route is `mendix run-app app/App.mpr` (prints the URL, runs until
+  Ctrl-C) = `bin/app-run.sh`. (V 11.16.1 for the refusal)
 - **`(start-app! 'keep-data)` is the normal start** (lead only): the first start builds (~10-20 s on a blank app),
-  later ones reload or restart with the data kept. It needs the saved project: `(save!)` first. It returns the
-  sign-in accounts WITH PASSWORDS: summarise the result (URL, applied), never paste it into a file, report or commit.
-  `(application-status)`, `(app-log 'error)`, `(stop-app!)`. Run dir and log: `.mendix-cache/cli/run/`. (V 11.16)
-- `bin/app-run.sh` (= `mendix app run`) is the fallback when the MCP route is down: full build each start, empty
+  later ones reload or restart with the data kept. It needs the saved project: `(save!)` first. It returned the
+  sign-in accounts WITH PASSWORDS on 11.16.0 (the 11.16.1 skill text says it no longer does; UNVERIFIED): summarise the result (URL, applied), never paste it into a file, report or commit.
+  `(app-status)`, `(app-log 'error)`, `(stop-app!)`. Run dir and log: `.mendix-cache/cli/run/`. (V 11.16)
+- `bin/app-run.sh` (= `mendix run-app`) is the fallback when the MCP route is down: full build each start, empty
   database each start, same port as `start-app!`, so never both. (V 11.16 for the build; ready line see script)
 - **Constants leak in logs**: the runtime may log constant values as "Unknown configuration setting" warnings, and
   `MicroflowConstants` holds values in plain text. Read custom settings by name only; filter the Configuration node
@@ -98,7 +115,7 @@ personal-toolkit/ham/skills/ham-gotchas.md and the procureflow-ham-runs findings
   `deployment/web` with only `dist/index.js`, so every page failed "An error occurred" (404 `dist/pages/M.P.js`).
   After every start curl one `dist/pages/<Module.Page>.js` for 200; if 404: `(stop-app!)`, move `deployment/web`
   aside (not all of `deployment/`), `(start-app! 'keep-data)`. (rc.10, 18 losses in one run)
-- **Two enabled scheduled events stop the runtime** (HOCON "Key … may not be followed by token" in StudioPro.conf):
+- **Two enabled scheduled events stop the runtime** (11.16.1: `set-scheduled-event!` accepts them with only info CI8436; whether the HOCON bug is fixed is UNVERIFIED, no run possible; keep one enabled until tested) (HOCON "Key … may not be followed by token" in StudioPro.conf):
   keep at most one enabled for local runs. (rc.2)
 - **Trial runtime licence**: 6 concurrent sessions; Playwright runs that skip sign-out leak them → HTTP 560 at
   sign-in. The journey lib signs out; a jam is cleared by a restart (`keep-data`). (rc.10)
@@ -107,14 +124,17 @@ personal-toolkit/ham/skills/ham-gotchas.md and the procureflow-ham-runs findings
 
 ## Building
 
-- **`mendix app build --output` next to the project can delete the project folder** (B-8: SharpZipLib exception,
+- **`mendix create-portable-package` (was `app build --output`) next to the project can delete the project folder** (B-8: SharpZipLib exception,
   project folder gone, output in the project's parent). Always `bin/mendix-gate.sh build`: output in a fresh `mktemp -d` outside the project, zip
   (~370 MB) deleted after a pass, project presence checked after every build. (rc.10 incident; V 11.16 build ok in
   a separate dir, 86 s blank app)
 
 ## Found in arm H (rooster-ham-H, 2026-11-06)
 
-- **No JSON structure, import mapping or Send REST request form**: the server skill says so; a working route is a Java
+- **FIXED on 11.16.1 (model side): JSON structure, import/export mapping, Send REST request.** `create-json-structure!`,
+  `create-import-mapping!`, `create-export-mapping!`, `create-consumed-rest-service!` with `send-rest`, and
+  `create-published-rest-service!` exist and ran clean in `run-lisp`; prefer them to the Java route below, which was the
+  11.16.0 workaround (runtime behaviour UNVERIFIED 11.16.1). Old text: a working route is a Java
   action pair written on disk (`javasource/<module>/actions/X.java`, class `extends UserAction<T>`, constructor
   `(IContext context, java.lang.String _param)`) declared with `create-java-action!`: one does the HTTP GET, one flattens
   JSON into a non-persistent row entity. MxBuild compiles them (gate build PASS). (V 11.16)
@@ -158,9 +178,9 @@ personal-toolkit/ham/skills/ham-gotchas.md and the procureflow-ham-runs findings
   them before a long session and before each save: read lock.mdb as 64-byte slots from offset 128, `<QI` = txnid, pid.
   `unload-project!` and moving the cache dir aside do NOT free them (the server keeps its env object); only a server
   restart does, and in a harness arm the server is not yours. **Route that worked:** the failed `(save!)` had already
-  written main (check with `mendix lisp run --check` + `mendix check`); for the rest, copy the model files to
+  written main (check with `mendix run-lisp --dry-run` + `mendix check`); for the rest, copy the model files to
   `build/work-app/` (rsync without deployment, .mendix-cache, theme-cache, App.mpr.lock), run the row script there with
-  `mendix lisp run <file> --project build/work-app/App.mpr` + `(save!)` last, gate the copy, rsync `mprcontents/` and
+  `mendix run-lisp build/work-app/App.mpr <file>` + `(save!)` last, gate the copy, rsync `mprcontents/` and
   `App.mpr` back (`--delete`), gate the project. Run the app with `bin/app-run.sh` (empty database). Keep every change in a
   script file so a lost in-memory branch can be replayed. (V 11.16, B-37)
 - **`bin/mendix-gate.sh build` rewrites the project's `deployment/web`.** A runtime that is still running the previous
@@ -173,5 +193,5 @@ personal-toolkit/ham/skills/ham-gotchas.md and the procureflow-ham-runs findings
   four planner timers; check, build and five journeys stayed green, only a backend-down test exposed it (no `Planner:` line
   in the start log). Rule: a change to an existing flow starts from its CURRENT `microflow-view` and edits that; the lead
   compares step counts of every replaced flow against the last commit before merging (a git worktree of that commit +
-  `mendix lisp run --check --value -e "(microflow-view 'M.F)"`), and reads the start log for the after-startup's own log
+  `mendix run-lisp --dry-run --value -e "(microflow-view 'M.F)"`), and reads the start log for the after-startup's own log
   lines after every start. (V 11.16, rooster-ham-H fix round 1)
