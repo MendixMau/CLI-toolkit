@@ -1,3 +1,4 @@
+#!/bin/sh
 # project-bin/mendix-bin.sh (POSIX sh) — sourced (". bin/mendix-bin.sh") by mendix-gate/-serve/app-run/row/mendixcli-pack and init-project;
 # run directly (`bin/mendix-bin.sh`) it prints the resolved binary and its version (doctor line), exit 0 found / 2 not found.
 # resolve_mendix_bin sets MENDIX. Order: 1. MENDIX_BIN (explicit, wins even when wrong, so a typo is reported not skipped),
@@ -12,10 +13,13 @@ resolve_mendix_bin() {
   if command -v mendix >/dev/null 2>&1; then MENDIX=$(command -v mendix); MENDIX_SRC=PATH; return 0; fi
   MENDIX_SRC=none; return 1
 }
-resolve_mendix_bin_report() {  # one line: where from, which file, which version
+resolve_mendix_bin_report() {  # one line: where from, which file, which version; rc 2 when it is missing or cannot run
   resolve_mendix_bin || true
   if [ -x "$MENDIX" ]; then
-    v=$("$MENDIX" --version 2>&1 | grep -v '^Picked up' | head -1)
+    if command -v timeout >/dev/null 2>&1; then out=$(timeout 10 "$MENDIX" --version 2>&1); else out=$("$MENDIX" --version 2>&1); fi
+    rc=$?
+    v=$(printf '%s\n' "$out" | grep -v '^Picked up' | head -1)
+    if [ "$rc" -ne 0 ]; then echo "mendix CLI: $MENDIX ($MENDIX_SRC) — cannot run (exit $rc): ${v:-no output}"; return 2; fi
     echo "mendix CLI: $MENDIX ($MENDIX_SRC) — ${v:-version unreadable}"; return 0
   fi
   echo "mendix CLI: NOT FOUND (MENDIX_BIN=${MENDIX_BIN:-unset}; looked at $MENDIX and PATH; put the CLI at \${MENDIX_ENGINE_DIR:-~/Mendix/engine}/mendix-cli/mendix or set MENDIX_BIN)"; return 2
