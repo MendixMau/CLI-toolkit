@@ -15,8 +15,8 @@ const RESULTS = path.join(__dirname, 'results-CP-2.jsonl');
 const RESULTS_JSONL = path.join(ROOT, 'tests', 'results.jsonl');
 const RUN_ID = new Date().toISOString();
 const U = {
-  admin: 'admin@procureflow.test', employee: 'employee@procureflow.test', manager: 'manager@procureflow.test',
-  procurement: 'procurement@procureflow.test', finance: 'finance@procureflow.test',
+  admin: 'admin@example.com', employee: 'employee@example.com', manager: 'manager@example.com',
+  procurement: 'procurement@example.com', finance: 'finance@example.com',
 };
 let browser;
 const sessions = { open: 0 };

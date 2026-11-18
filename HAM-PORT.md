@@ -21,9 +21,9 @@ First user: arm H of the first build experiment (night of 2026-11-05).
 | Change | Why |
 |---|---|
 | `skills/mendixcli-build-loop.md` (new) | One page for the Stage 5-7 loop: pack, `scripts/<row>.scm`, MCP `read` then `apply`, lead merge, `(save!)` alone or last, `mendix check` gate, MxBuild at module close, `start-app!`, tests, close |
-| `skills/mendixcli-gotchas.md` (new, from personal-toolkit/ham ham-gotchas) | Every trap marked V 11.16 (reproduced tonight) or rc.10 (older). HAM-BUGS B-1..B-10 folded in with their numbers |
+| `skills/mendixcli-gotchas.md` (new, from the private ham-gotchas notes) | Every trap marked V 11.16 (reproduced tonight) or rc.10 (older). HAM-BUGS B-1..B-10 folded in with their numbers |
 | `skills/mendixcli-idioms.md` (new, from ham idioms) | The forms agents guess wrong. 11.16 table on top: security level, `add-entity!` with a symbol name, save last, import line, `-e --project` |
-| `ROUTING-MENDIXCLI.md` (new, from procureflow-ham-b3 docs/toolkit-for-ham.md) | The file router for Stages 5 to 7, with a Mendix CLI translation per file. `mendix-model` became `mendix`, `ham-*` became `mendixcli-*`, the gate became `bin/mendix-gate.sh check` |
+| `ROUTING-MENDIXCLI.md` (new, from an earlier HAM run, docs/toolkit-for-ham.md) | The file router for Stages 5 to 7, with a Mendix CLI translation per file. `mendix-model` became `mendix`, `ham-*` became `mendixcli-*`, the gate became `bin/mendix-gate.sh check` |
 | `project-bin/mendix-serve.sh` | One MCP server per project. Status is an exit code. A single nohup start (no hanging subshell). The token is never printed. **Defers** to a server it did not start: one on the port (the harness serve.sh for arm H on 7363), or any `mendix run-mcp-server` process that holds this .mpr |
 | `project-bin/mendix-gate.sh` | `check` runs `mendix check --gnu --fail-on error`. `build` runs `mendix create-portable-package -o` into a fresh mktemp dir outside the project (B-8 deleted a project once), checks the project still exists, then deletes the zip |
 | `project-bin/row.sh` | The per-row script file: lint, dry run, `body` for MCP. `apply` works only when no server holds the project. The `(save!)` is appended last |
@@ -36,7 +36,7 @@ First user: arm H of the first build experiment (night of 2026-11-05).
 | `bin/init-project.sh` rewritten | No `mxcli init` and no wire-agents. Writes the scaffolds, CLAUDE.local.md, the 6 agents (placeholders filled), settings.json (merged denies + BG wait 0), .mcp.json (`mendix`, `${MENDIX_MCP_URL}`, Bearer `${MENDIX_MCP_TOKEN}`, merged), .mendix-port, bin/, tests/lib.js, scripts/, .gitignore. `--blank <App>` creates and fixes a blank app. Idempotent |
 | `bin/gate-check.sh` | build-ready checks for build-agent (not mdl-agent) and for the Mendix CLI script net (not snapshot/exec). The Stage 4 close row accepts `bin/mendix-gate.sh build <Module>`. The stage map is re-rendered |
 | `bin/lib/skill-routing.tsv`, `bin/render-routing.sh` | Rows for cut files removed, agent token `mdl` became `build`, 3 new skills routed. README and ROUTING.md re-rendered |
-| `ham/DB-PERSISTENCE.md`, `ham/BACKLOG.md` | Folded in from personal-toolkit/ham as reference (rc.10 era, re-check before use) |
+| `ham/DB-PERSISTENCE.md`, `ham/BACKLOG.md` | Folded in from the private ham notes as reference (rc.10 era, re-check before use) |
 | Project layout | Every script finds `<root>/*.mpr` or `<root>/app/*.mpr` (the harness arms use `app/App.mpr`) |
 
 ## What was cut (72 files)

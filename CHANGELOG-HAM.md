@@ -6,11 +6,11 @@ self-heal changes at the bottom: `YYYY-MM-DD HH:MM | file | what changed | why (
 2026-11-05 | project-bin/mcp-call.py | new: scripted MCP read/apply that always closes its session | 409 on a leaked session
 2026-11-05 | project-bin/run-settings.scm | new: MicroflowConstants + DB custom settings | blank 11.16 app exits 104/101 (B-2, B-3)
 2026-11-05 | project-bin/mendix-serve.sh, mendix-gate.sh, row.sh, app-run.sh, mendixcli-pack.sh, journeys-lib.js | new Stage 5-7 script net | replaces exec.sh/context-pack/snapshot net
-2026-11-05 | skills/mendixcli-gotchas.md, mendixcli-idioms.md | new, ported from personal-toolkit/ham, statuses per line | traps and guessed forms
+2026-11-05 | skills/mendixcli-gotchas.md, mendixcli-idioms.md | new, ported from the private ham notes, statuses per line | traps and guessed forms
 2026-11-05 | bin/gate-check.sh | build-ready: build-agent, Mendix CLI net | mdl-agent and snapshot net are gone
 2026-11-05 | agents/ | build-agent replaces mdl-agent; gate/test (Sonnet), review (Opus) | lead keeps the critical path
 2026-11-05 | skills/mendixcli-build-loop.md | new: the Stage 5-7 loop | one page instead of exec.sh flow
-2026-11-05 | ROUTING-MENDIXCLI.md | new Stage 5-7 router from procureflow-ham-b3 | per-file Mendix CLI translation
+2026-11-05 | ROUTING-MENDIXCLI.md | new Stage 5-7 router from an earlier HAM run | per-file Mendix CLI translation
 2026-11-05 | 72 files | cut mxcli/MDL/Studio Pro-only skills and scripts | no dead routes
 2026-11-05 | bin/lib/skill-routing.tsv, render-routing.sh, README, ROUTING.md | re-rendered without cut files, mdl token -> build | routing check green
 2026-11-05 | bin/gate-check.sh, skills/brd-to-build-plan.md | module close row = bin/mendix-gate.sh build <Module> | verify-module.sh was mxcli
@@ -21,7 +21,7 @@ self-heal changes at the bottom: `YYYY-MM-DD HH:MM | file | what changed | why (
 2026-11-05 | CLAUDE.md, README, runbook, ba/architect agents, intake Q13 | fork banners, no .test.mdl | Stages P-4 unchanged
 2026-11-06 | bin/init-project.sh | rewritten without mxcli init; --blank; merges .mcp.json/settings.json | brief
 2026-11-06 | skills/mendixcli-idioms.md | add-entity! name is a symbol (MML5009) | smoke test
-2026-11-06 | ham/DB-PERSISTENCE.md, ham/BACKLOG.md | folded in from personal-toolkit/ham | reference
+2026-11-06 | ham/DB-PERSISTENCE.md, ham/BACKLOG.md | folded in from the private ham notes | reference
 2026-11-06 | HAM-PORT.md, CHANGELOG-HAM.md | new | port record
 2026-11-06 00:58 | skills/mendixcli-idioms.md | 11 rows from the pilot project night run (7 from H, 4 from A0/AM: reserved names, scheduled event arity, transform! keeps type, add-domain entities) | HAM-BUGS B-13..B-36; A0/AM rows kept out of the frozen kit-H for fairness
 2026-11-06 00:45 | project-bin/mendixcli-pack.sh | --out now creates its directory and exits 2 when the pack cannot be written | first pack of the run (row 10): docs/packs/ did not exist, the script printed 'No such file' twice and still exited 0 with no pack
@@ -37,11 +37,11 @@ self-heal changes at the bottom: `YYYY-MM-DD HH:MM | file | what changed | why (
 2026-11-09 | bin/gate-check.sh, tests/wave2/test-stage6-proof.sh | kit round 2: Stage 6 proof = fresh all-PASS run of each named T-id in tests/results.jsonl vs GATE-LOG.tsv; app-rule rows 1/8/9 required; partial needs dated ACCEPTED-RISK | round 2: close counted fix-run results, rules 1/8/9 partial and green
 2026-11-09 | project-bin/journeys-lib.js | record() appends {t, run, id, status} to tests/results.jsonl | the gate had no per-run result file to read
 2026-11-09 | skills/journey-proof.md | journeys open from the tab/card/row a user taps; carried context asserted | H2 T-09 opened the form directly, wrong date from the day card
-2026-11-09 | skills/mendixcli-app-rules.md | rule 5 across months for every time-based feed; new rule 10 acting user from $currentUser; rules 1/8/9 gate rows | H2 T-04 one date, review S2 RuilVoorstel/AanbodInvoer, partial rules passed
+2026-11-09 | skills/mendixcli-app-rules.md | rule 5 across months for every time-based feed; new rule 10 acting user from $currentUser; rules 1/8/9 gate rows | H2 T-04 one date, review S2 SwapProposal/OfferInput, partial rules passed
 2026-11-09 | skills/security-is-not-a-later-script.md, agents/review-agent.md, skills/mendixcli-build-loop.md | rule 10 review row S2; Stage 6 text; routing re-rendered | kit round 2
 2026-11-18 | project-bin/mendix-java.sh, mendix-gate.sh, mendix-serve.sh, app-run.sh, bin/init-project.sh | JDK 25 resolved (env, JAVA_HOME, java_home, /usr/lib/jvm, PATH) instead of the macOS Temurin path; one-line install hint when none | Linux smoke L-18
 2026-11-18 | project-bin/mendix-postgres-run.sh | new: write Default.conf (inline HOCON block) from MX_DB_*/DATABASE_URL, set admin user and password, run bin/start; refuses a second instance | run-app is HSQLDB only, L-19/L-20, issue #11
 2026-11-18 | project-bin/mendix-container.sh, ham-linux.Dockerfile | arch detected (amd64/arm64), host via host.docker.internal on Linux (192.168.5.2 on macOS), native MENDIX_BIN bypasses the container on Linux, one engine folder for every script: MENDIX_ENGINE_DIR (default ~/Mendix/engine; native CLI at mendix-cli/mendix, container CLI at mendix-cli-linux-<arch>), clear message when the CLI is not there | assumed macOS arm64 + colima, L-25, issue #6
 2026-11-18 | skills/mendixcli-gotchas.md | Linux rows: JDK 25, native CLI, 'off, 12-char passwords, 402, package output, single opener, HSQLDB only | Linux smoke L-18..L-25
 2026-11-18 | project-bin/*.sh, bin/init-project.sh, skills/mendixcli-gotchas.md, mendixcli-build-loop.md, HAM-PORT.md | MOVED: the default CLI path is now ~/Mendix/engine/mendix-cli/mendix (was a personal run folder); a CLI left in the old folder is not found, and container mode now keeps its toolchain state in $MENDIX_ENGINE_DIR/mx-home-linux (an old mx-home-linux is not picked up: move it too); move the CLI or set MENDIX_BIN / MENDIX_ENGINE_DIR | one engine-dir default, no personal folder name in the tree
-2026-11-18 | 8 files (skills, LEAN.md, bin/gate-check.sh, tests/wave2/test-stage6-proof.sh, CHANGELOG-HAM.md) | scrubbed the pilot project's name and one client microflow name from comments and prose, no behaviour change | public repo: no project or client names (older commits still carry them)
+2026-11-18 | ~20 files (skills, ham/, ROUTING-MENDIXCLI.md, HAM-PORT.md, LEAN.md, bin/, project-bin/journeys-lib.js, tests/wave2/) | scrubbed private names, no behaviour change: the pilot project name, 'rooster-ham-H' relabelled 'arm H', a client microflow, the pilot app's Dutch model names (now neutral English examples), the owner's personal name (now 'the project owner' / 'Alex Example' in a sign-off fixture), 'procureflow' (now example-app / @example.com test emails), 'personal-toolkit' (now an optional private company brain, MXTK_COMPANY_BRAIN) | public repo: no project, client or personal names (older commits still carry them)

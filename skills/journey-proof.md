@@ -46,7 +46,7 @@ the list, the menu item. Never `page.goto` to a form URL, and never open the for
 Context the user carries into a form (date, shift, selected object, preselected person) comes from the tap and is
 **asserted inside the journey**: after the tap, the form shows the date of the card tapped, not a default.
 
-**Why.** Round 2 T-09 opened "Dienst aanbieden" directly and passed. From the day card the same form showed another
+**Why.** Round 2 T-09 opened "Offer shift" directly and passed. From the day card the same form showed another
 date, so the offer flow was broken for every real user while the journey was green. A direct open skips exactly the
 step that carries the context.
 

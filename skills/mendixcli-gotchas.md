@@ -10,7 +10,7 @@ Status per line: **V 11.16** = reproduced on Mendix CLI 11.16.0 + Studio Pro 11.
 **rc.10** = seen on HAM rc.10 (Oct 2026), not yet re-checked on 11.16: treat as likely, verify when it bites.
 **B-n** = entry n of `HAM-BUGS.md` (the night log kept outside this repo, with proof). A trap that a release
 fixes is deleted here, with a line in CHANGELOG-HAM.md. Ported from
-personal-toolkit/ham/skills/ham-gotchas.md and the procureflow-ham-runs findings.
+the author's private ham-gotchas notes and the example-app HAM run findings.
 
 ## The binary and the toolchain
 
@@ -160,7 +160,7 @@ personal-toolkit/ham/skills/ham-gotchas.md and the procureflow-ham-runs findings
   `Core.microflowCall(name).execute(Core.createSystemContext())`) started from the after-startup, one per microflow
   (arm H, a planner-start microflow); keep the scheduled-event documents disabled for the portal. (V 11.16)
 - **Unquoted `[%CurrentDateTime%]` inside an XPath passes `mendix check` but fails MxBuild** (CE0161 "Error(s) in XPath
-  constraint"): write `[TerugdraaibaarTot > '[%CurrentDateTime%]']`. Run `bin/mendix-gate.sh build` after any XPath with a
+  constraint"): write `[RevertibleUntil > '[%CurrentDateTime%]']`. Run `bin/mendix-gate.sh build` after any XPath with a
   token. (V 11.16, arm H rows 52, 62, 64)
 - **MxBuild regenerates the Java action skeleton** (keeps imports and the USER/EXTRA CODE blocks): an `(Object E)` or
   `(List E)` parameter becomes a proxy field (`voortoets.proxies.Toetsing`), so user code uses `Param.getMendixObject()`;
@@ -195,7 +195,7 @@ personal-toolkit/ham/skills/ham-gotchas.md and the procureflow-ham-runs findings
   `(allow-marketplace-writes ...)` and record that a module update drops it. (V 11.16)
 - **`replace-microflow!` drops every step the notation leaves out, silently.** A build helper "gated" the after-startup flow
   on a demo constant by writing a new body from an older script and lost the roster start-up, the rule-value seed and all
-  four planner timers; check, build and five journeys stayed green, only a backend-down test exposed it (no `Planner:` line
+  four planner timers; check, build and five journeys stayed green, only a backend-down test exposed it (no `Scheduler:` line
   in the start log). Rule: a change to an existing flow starts from its CURRENT `microflow-view` and edits that; the lead
   compares step counts of every replaced flow against the last commit before merging (a git worktree of that commit +
   `mendix run-lisp --dry-run --value -e "(microflow-view 'M.F)"`), and reads the start log for the after-startup's own log
