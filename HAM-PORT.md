@@ -2,14 +2,14 @@
 
 Branch `ham` of a local clone of mxcli-project-toolkit, forked at `7d7594b0` (2026-11-05). It has no `origin` and
 is never pushed. The engine for Stages 5 to 7 is **Mendix CLI 11.16.1** (formerly HAM, command `mendix`):
-`~/Mendix/engine/mendix-cli/mendix` (`MENDIX_ENGINE_DIR` moves the folder, `MENDIX_BIN` overrides the file), Java 25. Build and run need
+`~/Mendix/engine/mendix-cli/mendix` (resolved by `project-bin/mendix-bin.sh`: `MENDIX_BIN`, then `MENDIX_ENGINE_DIR` default, then PATH), Java 25. Build and run need
 MxBuild 11.16.1 or a later 11.16 patch: Studio Pro 11.16.0 Beta is refused, and on macOS arm64 `download-toolchain` has no
 package (see CLI-11.16.1-DIFF.md). Kit round 4 is the port to these names; round 3 targets 11.16.0.
 First user: arm H of the first build experiment (night of 2026-11-05).
 
 ## What stayed
 
-- Stages P to 4 are unchanged: runbook, interview protocol, checkpoints, templates, gate-check stages 0-4, the
+- Stages P to 4 are unchanged, except that the lean cut (`LEAN.md`) removed skills those stages named; the requirements-driven Stage 0-1 set (`document-discovery`, `kb-generation`, `image-transcription`, `bootstrap-project`) is restored verbatim from the fork point. `bootstrap-project.md` still describes the mxcli-init ordering; on this fork `bin/init-project.sh` replaces `mxcli init`, so skip that step. Runbook, interview protocol, checkpoints, templates, gate-check stages 0-4, the
   ba and architect agents. Only references that assumed mxcli were fixed: the fork banner, intake Q13 (no
   `.test.mdl`), and the build plan's module close row (see below).
 - Method skills used in Stages 5 to 7 (iterative-build-loop, walking-skeleton, ui-loop, module-review,
@@ -56,7 +56,7 @@ that no route is left dead.
   model-stamp, install-project-hooks, module-close, review-module, session-check, close-task, fixture-manifest, and
   the mxpatch/mxunit/wf-*/mf-canvas python helpers.
 - **bin:** exec-approval, mdl-rules, mdl-scan, bug-lookup, file-bugs, run-hub, wire-agents, init-agents, and the
-  bug-logs/mxcli-bugs.md ledger.
+  bug-logs/mxcli-bugs.md ledger (cut in this fork).
 - Kept although it names mxcli: `conversion-runbook.md`, with banners on Stage 5, 6, 7 and §4.
 
 ## Assumptions (ASSUMED, nobody to ask)
