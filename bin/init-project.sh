@@ -183,8 +183,8 @@ $(mxtk_ritual_new "$TOOLKIT_ROOT")
    journeys per page row).
 6. **Never**: \`git push\`; kill a process this session did not start; print the MCP token or a \`start-app!\`
    result (it holds sign-in passwords); \`mendix create-portable-package\` into the project or its parent; edit the toolkit.
-   A Mendix CLI trap found here goes into \`docs/progress/FINDINGS.md\`; the toolkit's \`CHANGELOG-HAM.md\` gets one
-   line when the night run self-heals the kit.
+   A Mendix CLI trap found here goes into \`docs/progress/FINDINGS.md\`; the project's \`CHANGELOG-HAM.md\` (create it if absent) gets one
+   line when the night run self-heals the kit; never edit the toolkit's.
 
 EOF
   routing_claude_local_block "$TOOLKIT_ROOT"

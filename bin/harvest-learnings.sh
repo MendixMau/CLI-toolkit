@@ -15,14 +15,18 @@
 #                                  toolkit defects, or toolkit feedback (TD-table pattern)
 #   3. bin/*.sh, bin/*.js        — installed toolkit scripts that differ from the toolkit's
 #                                  shipped copy (a local patch that never traveled)
-#   6. docs/progress/FINDINGS.md, CHANGELOG-HAM.md — the Mendix CLI build loop's traps and self-heal lines
-#                                  (skills/mendixcli-build-loop.md Stage 7), drafted as gotcha-ledger lines
+#   4. .claude/loop/metrics-ledger.tsv — build metrics, anonymised (<project>-metrics.md)
 #   5. docs/bugs.jsonl           — bugs logged with bin/file-bugs.sh --add and not filed yet: counted
 #                                  and pointed at file-bugs.sh, never drafted here (that lane redacts;
 #                                  this one would copy raw client text into the public inbox). #647:
 #                                  13 such rows were reported as "Nothing to harvest".
 #
-# WHAT IT WRITES. contrib/inbox/<date>-<project>-{bugs,promotions,patches}.md in the TOOLKIT
+#   6. docs/progress/FINDINGS.md, CHANGELOG-HAM.md — the Mendix CLI build loop's traps and self-heal lines
+#                                  (skills/mendixcli-build-loop.md Stage 7), drafted as gotcha-ledger lines. UNLIKE 5, this section
+#                                  copies raw entry text (<= 600 chars each), so the draft opens with a SCRUB
+#                                  BEFORE COMMIT banner and carries no project name.
+#
+# WHAT IT WRITES. contrib/inbox/<date>-<project>-{bugs,promotions,patches,metrics,gotchas}.md in the TOOLKIT
 # clone this script runs from. It never commits — REVIEW EVERY GENERATED FILE FOR CLIENT DATA
 # before committing (the inbox is tracked, so check-no-client-data.sh scans it, but the
 # denylist cannot know your client's name).
@@ -286,13 +290,13 @@ if [ -f "$FIND" ]; then
       }
       if (buf != "") printf "%s\001", buf
     }' "$FIND" | while IFS= read -r -d $'\001' entry; do
-    first="$(printf '%s' "$entry" | head -1 | sed -E 's/^(#{2,4}|[-*]) *//; s/[~*`]//g')"
-    slice="$(printf '%s' "$first" | sed -E 's/^(F|B)-[0-9]+[: ]*//' | cut -c1-40)"
+    first="$(printf '%s' "$entry" | head -1 | sed -E 's/^(#{2,4}|[-*]) *//; s/[~*`]//g; s/^[0-9]{4}-[0-9]{2}-[0-9]{2}[^:]*: *//')"
+    slice="$(printf '%s' "$first" | sed -E 's/^(F|B)-[0-9]+[: ]*//; s/^[0-9]{4}-[0-9]{2}-[0-9]{2}[^:]*: *//' | cut -c1-40)"
     [ -n "$slice" ] || continue
     if ! grep -qiF -e "$slice" "$KNOWN" 2>/dev/null; then
       body="$(printf '%s' "$entry" | tail -n +2 | sed '/^[[:space:]]*$/d' | tr '\n' ' ' | cut -c1-600)"
-      printf -- '- **%s**: %s (UNVERIFIED 11.16.1 — from %s %s; reproduce, then set V or delete)\n' \
-        "$first" "${body:-see FINDINGS.md}" "$PROJECT_NAME" "${FIND#$PROJECT_DIR/}" >> "$TMP"
+      printf -- '- **%s**: %s (UNVERIFIED 11.16.1 — from %s; reproduce, then set V or delete)\n' \
+        "$first" "${body:-see FINDINGS.md}" "${FIND#$PROJECT_DIR/}" >> "$TMP"
     fi
   done
 fi
@@ -305,6 +309,7 @@ if [ -f "$PROJECT_DIR/CHANGELOG-HAM.md" ]; then
 fi
 if [ -s "$TMP" ] || [ -s "$TMPC" ]; then
   { front_matter "learning" "FINDINGS.md / CHANGELOG-HAM.md entries in $PROJECT_NAME not found in skills/mendixcli-gotchas.md or the toolkit CHANGELOG-HAM.md; first 40 characters matched, so verify each"
+    printf '> SCRUB BEFORE COMMIT: raw project text below — remove client names, module names, paths\n\n'
     if [ -s "$TMP" ]; then printf '## Draft gotcha lines — target skills/mendixcli-gotchas.md (pick the section; keep V / UNVERIFIED)\n\n'; cat "$TMP"; printf '\n'; fi
     if [ -s "$TMPC" ]; then printf '## Self-heal lines — target CHANGELOG-HAM.md (append)\n\n'; cat "$TMPC"; printf '\n'; fi
   } > "$GOTCHA_OUT"
