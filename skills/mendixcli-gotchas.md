@@ -38,7 +38,7 @@ personal-toolkit/ham/skills/ham-gotchas.md and the procureflow-ham-runs findings
 - **Linux host with the native CLI: skip the container.** `MENDIX_BIN=<cli>/mendix`; `mendix-container.sh up` then does nothing. The container route was written for macOS + colima; it is proven on Linux x86_64 only (macOS/colima and arm64 unproven). (V 11.16.1, L-25)
 - A Mac cannot use `~/.mxcli/mxbuild/11.16.0` (Linux ELF), and 11.16.1 has no macOS arm64 MxBuild download. Linux CLI zips exist (x64, arm64) for a cloud container. (B-10)
 
-- **CLI folder moved (Wave 0):** the scripts look for the CLI at `$MENDIX_ENGINE_DIR/mendix-cli/mendix` (default `~/Mendix/engine/mendix-cli/mendix`) and container mode mounts `$MENDIX_ENGINE_DIR/mendix-cli-linux-<amd64|arm64>`. A CLI still in an older folder is not found: move it or set `MENDIX_BIN` / `MENDIX_ENGINE_DIR` / `MENDIX_LINUX_CLI`. (kit rule)
+- **CLI folder moved (Wave 0):** the scripts look for the CLI at `$MENDIX_ENGINE_DIR/mendix-cli/mendix` (default `~/Mendix/engine/mendix-cli/mendix`) and container mode mounts `$MENDIX_ENGINE_DIR/mendix-cli-linux-<amd64|arm64>` with its toolchain state in `$MENDIX_ENGINE_DIR/mx-home-linux` (an existing `mx-home-linux` in the old folder is NOT picked up: `mkdir -p` makes an empty one, so the toolchain downloads again; move it too). A CLI still in an older folder is not found: move it or set `MENDIX_BIN` / `MENDIX_ENGINE_DIR` / `MENDIX_LINUX_CLI`. (kit rule)
 
 ## Server and sessions
 

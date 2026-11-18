@@ -31,6 +31,7 @@ f="$root/scripts/$r.scm"
 head -1 "$f" | grep -q '^(import' || { echo "row: $f must start with (import (scheme base) (mendix))" >&2; exit 2; }
 grep -q '(save!)' "$f" && { echo "row: $f holds (save!); remove it, saving is the lead's last-form step" >&2; exit 2; }
 
+[ "$what" = body ] || [ -x "$MENDIX" ] || { echo "row: no mendix at $MENDIX (the CLI is expected at \${MENDIX_ENGINE_DIR:-~/Mendix/engine}/mendix-cli/mendix; move it there or set MENDIX_BIN)" >&2; exit 2; }
 case "$what" in
   body) sed '1d' "$f" ;;
   lint) "$MENDIX" check-lisp "$f" --mpr-file "$mpr" ;;
