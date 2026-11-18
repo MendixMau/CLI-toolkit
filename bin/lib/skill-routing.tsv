@@ -235,3 +235,7 @@ measured-claims	skills/measured-claims.md	Before citing ANY behavioural claim ab
 tool-output-is-not-ground-truth	skills/tool-output-is-not-ground-truth.md	Any time an exit code, a tool's output or a subagent's report is about to become a stated finding — verify before you conclude	all	-	baseline	diagnose
 platform-link	skills/platform-link.md	At project birth (before the first build script) and any time a model needs a platform home: creating the Team Server app, adopting an existing GitHub-born model into it without rewriting history, or deploying; also when the Platform SDK returns 403, git rejects the PAT, a deploy cannot be triggered from a PAT, or the app turns out to be a Free App	all	P,5,6,7	ondemand	build
 source-triage	skills/source-triage.md	Deciding whether to extract at all, before any BRD gets generated	ba	0	baseline	source
+image-transcription	skills/image-transcription.md	Images to read listed by images-to-md or the documents index — describe each unique picture once, into its own file, before Stage 2 closes	all	0,1,2	ondemand	source
+bootstrap-project	skills/bootstrap-project.md	Generating a new project's CLAUDE.md — baseline routing plus project-specific facts	ba	P	ondemand	spine
+document-discovery	skills/document-discovery.md	Scanning or classifying an unstructured document folder	ba	0,1	ondemand	source
+kb-generation	skills/kb-generation.md	Extracting Excel/Word/PDF specs into a knowledge base	ba	1,2	ondemand	source
