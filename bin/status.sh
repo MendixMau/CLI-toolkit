@@ -55,6 +55,16 @@ esac
 # --- register facts -------------------------------------------------------------------------
 STAGE_LINE="$(awk '/^## Current stage/{f=1;next} f && /^\*\*Stage/{print;exit}' "$REG" | sed -E 's/\*\*//g; s/,? *(in progress)?\.?$//')"
 [ -n "$STAGE_LINE" ] || STAGE_LINE="(no Current stage line in PROJECT.md)"
+
+# --- pipeline mode (#4) ---------------------------------------------------------------------
+# PROJECT.md `Pipeline mode: high-speed | balanced | high-quality`; env MXTK_PIPELINE_MODE wins;
+# no line or an unknown value = balanced (same rule as project-bin/_common.sh mxtk_pipeline_mode).
+# Printed so the session sees which restart/LOOK cadence applies: table in skills/mendixcli-build-loop.md.
+PMODE="${MXTK_PIPELINE_MODE:-}"
+[ -n "$PMODE" ] || PMODE="$(sed -nE 's/^[*_ >-]*[Pp]ipeline mode:[*_ `]*([A-Za-z-]*).*/\1/p' "$REG" | head -1)"
+case "$(printf '%s' "$PMODE" | tr 'A-Z' 'a-z')" in
+  high-speed) PMODE=high-speed ;; high-quality) PMODE=high-quality ;; *) PMODE=balanced ;;
+esac
 ENTRY_RAW="$(awk '
   { line = $0
     gsub(/^[ \t>*_-]+/, "", line)
@@ -326,7 +336,7 @@ for _w in "${APPROVED_OVER:+APPROVED OVER A FAILING GATE: $APPROVED_OVER}" "$DON
 done
 if [ "$BRIEF" = 1 ]; then
   [ -n "$CWD_NOTE" ] && echo "CWD     $CWD_NOTE"
-  echo "WHERE   $NAME · $STAGE_LINE${ENTRY:+ · $ENTRY}${ADOPTED:+ · joined at $ADOPTED}"
+  echo "WHERE   $NAME · $STAGE_LINE${ENTRY:+ · $ENTRY}${ADOPTED:+ · joined at $ADOPTED} · mode $PMODE"
   [ -n "$ROUND_LINE" ] && echo "ROUND   $ROUND_LINE"
   echo "STATE   scripts $N_SCRIPTS written / $N_PASS gate-pass / $N_DONE done- · modules opened $MOD_OPENED${SKELETON:+ · skeleton $SKELETON} · UNSYNCED $UNSYNCED · open questions $OPEN_Q${MANUAL:+ · $MANUAL}${APPMAP:+ · $APPMAP}"
   [ -n "$WATCH" ] && echo "WATCH   $WATCH"
@@ -334,7 +344,7 @@ if [ "$BRIEF" = 1 ]; then
   "$TOOLKIT_ROOT/bin/token-burn.sh" "$PROJECT_DIR" --brief 2>/dev/null
   exit 0
 fi
-printf '\n%s — %s%s%s\n' "$NAME" "$STAGE_LINE" "${ENTRY:+ · $ENTRY}" "${ADOPTED:+ · joined at stage $ADOPTED}"
+printf '\n%s — %s%s%s · mode %s\n' "$NAME" "$STAGE_LINE" "${ENTRY:+ · $ENTRY}" "${ADOPTED:+ · joined at stage $ADOPTED}" "$PMODE"
 printf '%s\n\n' "$TK"
 [ -n "$CWD_NOTE" ] && printf 'CWD       %s\n' "$CWD_NOTE"
 [ -n "$ROUND_LINE" ] && printf 'ROUND     %s\n' "$ROUND_LINE"
