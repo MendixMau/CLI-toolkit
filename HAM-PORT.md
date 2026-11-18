@@ -9,7 +9,7 @@ First user: arm H of the first build experiment (night of 2026-11-05).
 
 ## What stayed
 
-- Stages P to 4 are unchanged, except that the lean cut (`LEAN.md`) removed skills those stages named; the requirements-driven Stage 0-1 set (`document-discovery`, `kb-generation`, `image-transcription`, `bootstrap-project`) is restored verbatim from the fork point. Runbook, interview protocol, checkpoints, templates, gate-check stages 0-4, the
+- Stages P to 4 are unchanged, except that the lean cut (`LEAN.md`) removed skills those stages named; the requirements-driven Stage 0-1 set (`document-discovery`, `kb-generation`, `image-transcription`, `bootstrap-project`) is restored verbatim from the fork point. `bootstrap-project.md` still describes the mxcli-init ordering; on this fork `bin/init-project.sh` replaces `mxcli init`, so skip that step. Runbook, interview protocol, checkpoints, templates, gate-check stages 0-4, the
   ba and architect agents. Only references that assumed mxcli were fixed: the fork banner, intake Q13 (no
   `.test.mdl`), and the build plan's module close row (see below).
 - Method skills used in Stages 5 to 7 (iterative-build-loop, walking-skeleton, ui-loop, module-review,
@@ -69,7 +69,7 @@ that no route is left dead.
 - In a harness arm, the harness owns the server, the blank-fix (B-1..B-4) and the ports. The kit defers and does
   not redo them. `init-project.sh` without `--blank` never touches the model.
 - Sonnet for row, test and gate helpers, and Opus for the lead and the review-agent (user rule for subagents).
-- The deny list in settings.json covers `~/.mxtk-secrets/**` and `~/.mendix-mcp/**` reads. If an arm needs the
+- The deny list in settings.json covers `~/.mxtk-secrets/**`, `~/.*-secrets/**` and `~/.mendix-mcp/**` reads. If an arm needs the
   token, the harness exports `MENDIX_MCP_TOKEN` before Claude starts.
 
 ## Smoke test (2026-11-06, a local smoke project)
