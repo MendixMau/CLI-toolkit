@@ -87,7 +87,7 @@ at Stage 6 and 7 close. Never `mendix create-portable-package` by hand into the 
 
 ## Running the app and the UI loop
 
-After a page row: save, `(start-app! 'keep-data)`, curl one `dist/pages/<Module.Page>.js` (200, else the
+When a page row's LOOK is due (Pipeline mode, below): save, `(start-app! 'keep-data)`, curl one `dist/pages/<Module.Page>.js` (200, else the
 page-bundle cycle in the gotchas), one `shot()`, open the PNG, the four questions of `ui-loop.md`. Summarise a
 `start-app!` result (URL, `applied`); it carries sign-in passwords. `(app-log 'error)` before guessing at a failure.
 A constant added or a module imported: `bin/mendix-constants.sh body` through apply, `(save!)` alone, start (B-2).
@@ -98,6 +98,20 @@ browser tests 31 to 56 min per arm). So:
 - `mendix check` after every apply; it catches model errors without a restart.
 - Batch fixes: apply and check all rows of one flow, then one restart and one test pass, never restart per fix.
 - Run only the tests for the flows you touched between restarts; the full browser suite at module close and Stage 6.
+
+**Pipeline mode** (PROJECT.md `Pipeline mode:`, intake Q14; no line or an unknown value = `balanced`; env
+`MXTK_PIPELINE_MODE` wins; `bin/status.sh` prints the active mode). It sets how much runs between restarts:
+
+| | high-speed | balanced (default) | high-quality |
+|---|---|---|---|
+| Restart (`start-app!`) | none between rows; one per polish round at module close | once per flow, before that flow's LOOK and journeys | same as balanced |
+| Journeys between restarts | none | only those reaching the pages the flow changed | the journeys of every reached page |
+| LOOK, per page row (a module's first page also at 390) | none | 1280 | 390 and 1280 |
+| Module close | all journeys + a written LOOK, polish max 3 rounds | same, max 3 rounds | same, max 5 rounds; full build before every push to a shared remote |
+
+`UI polish: <N>% / <R> rounds` in PROJECT.md still overrides the rounds. There is no fidelity score on this route:
+the LOOK is written (`module-review.md`), never a number alone. The full table with its measurements is
+`iterative-build-loop.md` § "Pipeline mode".
 
 ## Stage 6 (test) and Stage 7 (close)
 
