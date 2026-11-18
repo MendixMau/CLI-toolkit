@@ -1059,6 +1059,13 @@ case "${BASH_VERSION:-0}" in
   3.*) note "bash 3.2 (the macOS system bash). Scripts here are written for it; nothing to do." ;;
 esac
 
+# Mendix CLI (HAM fork): the binary every project-bin script will use, and its version. Resolution is
+# project-bin/mendix-bin.sh (MENDIX_BIN, then ${MENDIX_ENGINE_DIR:-~/Mendix/engine}/mendix-cli/mendix, then PATH).
+_mb="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../project-bin/mendix-bin.sh"
+if [ -f "$_mb" ]; then
+  if _mbl="$(bash "$_mb" 2>&1)"; then ok "$_mbl"; else warn "$_mbl"; fi
+fi
+
 # Process-start cost (#584/#585). Every toolkit script is many small process starts; exec.sh
 # alone makes hundreds. On a Windows machine whose antivirus scans each start, one start cost
 # 58-94 ms (vs ~1-3 ms on Linux/macOS), about 69 s of bookkeeping per exec before any build.
