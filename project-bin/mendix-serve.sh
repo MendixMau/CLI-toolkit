@@ -21,7 +21,6 @@
 root=$(cd "$(dirname "$0")/.." && pwd)
 name=$(basename "$root")
 MENDIX=${MENDIX_BIN:-$HOME/Mendix/pilot-runs/engine/mendix-cli-11.16-1113/mendix}
-JAVA_HOME=${MENDIX_JAVA_HOME:-/Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home}
 case "$MENDIX" in *mendix-linux) MENDIX_STUDIO_PRO_ROOT=container ;; esac  # container mode: MxBuild lives in the container
 if [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ]; then
   # newest installed Studio Pro 11.16.x (the glob sorts 11.16.0 before 11.16.1); the CLI 11.16.1 refuses 11.16.0 and says so.
@@ -70,6 +69,7 @@ case "${1:-}" in
       (umask 077; mkdir -p "$HOME/.mendix-mcp"; openssl rand -hex 16 > "$tokf")
     fi
     mkdir -p "$state"; : > "$log"; chmod 600 "$log"
+    . "$(dirname "$0")/mendix-java.sh"; resolve_java25 || exit 1
     cd "$root" || exit 1
     MENDIX_MCP_TOKEN=$(token) JAVA_HOME=$JAVA_HOME PATH="$JAVA_HOME/bin:$PATH" \
       nohup "$MENDIX" run-mcp-server "$mpr" --http --port "$port" </dev/null >>"$log" 2>&1 &

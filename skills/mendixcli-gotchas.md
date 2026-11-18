@@ -33,6 +33,9 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
   arm64 (exit 44, the CDN has Linux and Windows only); the dev build's own archive goes in via `install.sh --toolchain <dir>`.
   **`~/.local/share/mendix-cli/toolchains.txt` is shared by both CLI builds**: set `MENDIX_HOME` to a separate folder
   when you test, or you change what the live build uses. (V 11.16.1)
+- **Linux host (x64 or arm64): JDK 25 is mandatory.** Without it `check` fails `CE6208 ... Java 25` and packaging fails `System Java 25 is required`.
+  Fix: `apt-get install openjdk-25-jdk-headless`; the scripts find it through `bin/mendix-java.sh` (order: `MENDIX_JAVA_HOME`, `JAVA_HOME` if 25, macOS java_home, `/usr/lib/jvm/*25*`, `java` on PATH). (V 11.16.1 Linux x64, L-18)
+- **Linux host with the native CLI: skip the container.** `MENDIX_BIN=<cli>/mendix`; `mendix-container.sh up` then does nothing. The container route assumes macOS + colima. (V 11.16.1, L-25)
 - A Mac cannot use `~/.mxcli/mxbuild/11.16.0` (Linux ELF), and 11.16.1 has no macOS arm64 MxBuild download. Linux CLI zips exist (x64, arm64) for a cloud container. (B-10)
 
 ## Server and sessions
@@ -195,3 +198,12 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
   compares step counts of every replaced flow against the last commit before merging (a git worktree of that commit +
   `mendix run-lisp --dry-run --value -e "(microflow-view 'M.F)"`), and reads the start log for the after-startup's own log
   lines after every start. (V 11.16, arm H fix round 1)
+
+## Found on Linux x64 (smoke run 2026-11-18, 11.16.1; learnings L-19..L-23)
+
+- `(set-security-level! 'Off)` fails `MML2002`; it wants the lowercase symbol `'off`. (V 11.16.1, L-22)
+- A demo-user password under 12 characters fails `CW8465`: use 12+. `bin/mendix-postgres-run.sh` refuses a short `MX_ADMIN_PASSWORD` for the same reason. (V 11.16.1, L-22)
+- The trial licence caps concurrent sessions; the app answers HTTP `402` once the cap is hit: restart the runtime, do not retry in a loop. (V 11.16.1, L-22)
+- `create-portable-package` refuses an output file that exists: `bin/mendix-gate.sh build` uses a fresh `mktemp` dir; delete or rename the file when calling it by hand. (V 11.16.1, L-21)
+- Stop the MCP server before `check`, `run-app` or packaging when the same `.mpr` is involved: the single-opener rule holds on 11.16.1 (`bin/mendix-serve.sh stop`; save first). (V 11.16.1, L-23)
+- `run-app` is HSQLDB only; it ignores `MX_*` / `MXRUNTIME_*` database settings. For PostgreSQL package with `create-portable-package`, then `bin/mendix-postgres-run.sh <app.zip>`. Never `include file("etc/Default")` in `Default.conf`: silently ignored (no logs, no admin user, errors `560` / "Security level should be set to CHECKEVERYTHING"). (V 11.16.1, L-19/L-20; the helper itself is field-unproven)
