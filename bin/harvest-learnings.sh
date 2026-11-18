@@ -92,7 +92,7 @@ if [ -d "$PROJECT_DIR/bug-logs" ]; then
     ' "$f" | while IFS= read -r -d $'\x01' section; do
       heading="$(printf '%s' "$section" | head -1 | sed 's/^## *//; s/[~*`]//g')"
       # Distinctive slice: strip a leading BUG-nnn tag (numbering diverges across repos —
-      # measured: personal-toolkit and the toolkit disagree from 82 up), then take 30 chars.
+      # measured: the private toolkit and this toolkit disagree from 82 up), then take 30 chars.
       slice="$(printf '%s' "$heading" | sed -E 's/^BUG-[0-9]+[: ]*//' | cut -c1-30)"
       [ -n "$slice" ] || continue
       # -e: stripping can leave a slice that starts with "-", which grep would read as an option.

@@ -1,11 +1,11 @@
 ---
 name: mendixcli-app-rules
-description: Build rules plus proofs for the defects agents ship on Mendix CLI apps, from the Roostercommissie runs (6 Nov 2026) - state changes without a re-check, actions shown to the wrong party, offline that never worked, calendars tested in one month, a backend outage shown as glyphs, Java where the platform has a form, an actor taken from a client-writable object. Read at Stage 5 start next to mendixcli-build-loop; each rule has a Stage 6 proof row.
+description: Build rules plus proofs for the defects agents ship on Mendix CLI apps, from the pilot project runs (6 Nov 2026) - state changes without a re-check, actions shown to the wrong party, offline that never worked, calendars tested in one month, a backend outage shown as glyphs, Java where the platform has a form, an actor taken from a client-writable object. Read at Stage 5 start next to mendixcli-build-loop; each rule has a Stage 6 proof row.
 ---
 
 # App rules on Mendix CLI: build it right, then prove it
 
-**Source:** Roostercommissie, 3 arms on Mendix CLI 11.16, 6 Nov 2026. Hidden grader, UX sweep, a 4-scenario race
+**Source:** the pilot project, 3 arms on Mendix CLI 11.16, 6 Nov 2026. Hidden grader, UX sweep, a 4-scenario race
 script and a code review found the same defects in all arms. The kit-built arm had the most of them: it gave one
 shift to two people, let a receiver withdraw a proposal, broke offline on reload, and showed no day numbers in December.
 Each defect traced to a rule the kit did not have (toolkit-audit/AUDIT.md §3). They are below.
@@ -96,7 +96,7 @@ the other party, take that from the persistent object it retrieves fresh (rule 1
 `security-is-not-a-later-script.md`): grep every microflow with an input/non-persistent parameter for an actor
 association and list each hit; none may feed a decision about who acts. (b) A test as user A that sets the actor
 on the input object to user B (through the page or a crafted request) and shows the result is recorded as A, or
-refused. Round 2 review finding S2 (high): `RuilVoorstel` and `AanbodInvoer` carried `Medewerker`.
+refused. Round 2 review finding S2 (high): `SwapProposal` and `OfferInput` carried `Employee`.
 
 ## Where the proofs live
 Rules 1-6 are rows in `docs/progress/TEST-PLAN.md` and gate rows at Stage 6 close next to `unhappy-path-testing.md`
@@ -108,7 +108,7 @@ adapter per flow; keep it in `tests/race/`.
   A missing row holds the gate (PENDING). A row that is not PASS or N/A fails it.
 - A row `app-rule N: partial ...` (any rule, here or in TEST-PLAN.md) fails the gate unless
   `docs/progress/DECISIONS.md` has a dated line `YYYY-MM-DD ACCEPTED-RISK: app rule N <gap and why acceptable>`.
-  Maurits accepts the risk; an agent does not write that line on its own.
+  The project owner accepts the risk; an agent does not write that line on its own.
 - Every test id (`T-<n>`, written out one by one) named in STAGE6-CLOSE.md must have a newest run in
   `tests/results.jsonl` that is all PASS and newer than the last row of `docs/progress/GATE-LOG.tsv`. The proof is a
   run of the final build: build, restart, run the tests, then the gate. `tests/lib.js` `record()` writes the file.

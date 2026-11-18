@@ -2284,7 +2284,7 @@ test_surface_hit() {
   [ -s "$PROJECT_DIR/docs/verification/report.html" ] && [ -s "$PROJECT_DIR/docs/report.json" ]
 }
 
-# Kit round 2 (Roostercommissie round 2: Stage 6 close counted fix-run results; rules 1/8/9 passed as "partial").
+# Kit round 2 (pilot project round 2: Stage 6 close counted fix-run results; rules 1/8/9 passed as "partial").
 # Prints nothing when the Stage 6 proof is a run of the final build, else "FAIL|<what to do>" or "PENDING|<what to do>".
 #  1. Every test id (T-<n>) named in STAGE6-CLOSE.md has records in tests/results.jsonl, its newest run is all PASS,
 #     and that run is newer than the last row of docs/progress/GATE-LOG.tsv (the last model change or gate run).
