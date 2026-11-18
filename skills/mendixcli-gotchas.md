@@ -158,7 +158,7 @@ personal-toolkit/ham/skills/ham-gotchas.md and the procureflow-ham-runs findings
   MxBuild package build fails "Argument_AddingDuplicateWithKey, ScheduledEventExecution" (or MyScheduledEvents) (B-12).
   Working route: no such custom settings; a Java action timer (`java.util.concurrent.ScheduledExecutorService`,
   `Core.microflowCall(name).execute(Core.createSystemContext())`) started from the after-startup, one per microflow
-  (arm H `Toegang.JA_Planner_Starten`); keep the scheduled-event documents disabled for the portal. (V 11.16)
+  (arm H, a planner-start microflow); keep the scheduled-event documents disabled for the portal. (V 11.16)
 - **Unquoted `[%CurrentDateTime%]` inside an XPath passes `mendix check` but fails MxBuild** (CE0161 "Error(s) in XPath
   constraint"): write `[TerugdraaibaarTot > '[%CurrentDateTime%]']`. Run `bin/mendix-gate.sh build` after any XPath with a
   token. (V 11.16, arm H rows 52, 62, 64)

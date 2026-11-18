@@ -80,7 +80,7 @@ Unsure of a name: `(apropos "part")`, then `(describe 'name)`, in one `read`, be
 | a menu item | `add-menu-item!` on the profile: `(car (descendants (car (documents 'NavigationDocument)) 'NavigationProfile))` | the NavigationDocument ref (MML5009 "not a NavigationProfileBase") |
 | output from a script | return a value as the last form | `display`/ports (MML0007: removed) |
 | a binding reused across scripts in one `apply` | define it once per script, or use a different name | a second `(define c …)` (MML1007 "defined twice") |
-| a jump in a microflow notation | the option inside the step: `(10 change-list L add "$X" (goto 12))` | `(10 change-list ...) (goto 12)`: a separate list item, which builds a stray flow (CE8425/CE8426/CE0108, row 13 of rooster-ham-H) |
+| a jump in a microflow notation | the option inside the step: `(10 change-list L add "$X" (goto 12))` | `(10 change-list ...) (goto 12)`: a separate list item, which builds a stray flow (CE8425/CE8426/CE0108, row 13 of arm H) |
 | a list Find (no step kind) | `(action (Microflows$ListOperationAction (operation (Microflows$Find (listVariableName "L") (attribute M.E.Attr) (expression "$x"))) (outputVariableName "Found")))`: names as strings | `(outputVariableName Found)`: MML5002 "takes a string" |
 | a string attribute without a length | `(V1 String unlimited)` | — |
 | a role home page | `(set-home-page! 'Responsive 'M.Page 'UserRoleName)`; replace the template menu: `(for-each remove-element! (select 'Responsive (selector Navigation$NavigationProfile (part menuItemCollection) (part items))))` then `add-menu-item!` | `set-menu-item-target!` on the template's item: its caption is `#f`, refused (MML2002) |

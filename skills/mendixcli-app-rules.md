@@ -1,11 +1,11 @@
 ---
 name: mendixcli-app-rules
-description: Build rules plus proofs for the defects agents ship on Mendix CLI apps, from the Roostercommissie runs (6 Nov 2026) - state changes without a re-check, actions shown to the wrong party, offline that never worked, calendars tested in one month, a backend outage shown as glyphs, Java where the platform has a form, an actor taken from a client-writable object. Read at Stage 5 start next to mendixcli-build-loop; each rule has a Stage 6 proof row.
+description: Build rules plus proofs for the defects agents ship on Mendix CLI apps, from the pilot project runs (6 Nov 2026) - state changes without a re-check, actions shown to the wrong party, offline that never worked, calendars tested in one month, a backend outage shown as glyphs, Java where the platform has a form, an actor taken from a client-writable object. Read at Stage 5 start next to mendixcli-build-loop; each rule has a Stage 6 proof row.
 ---
 
 # App rules on Mendix CLI: build it right, then prove it
 
-**Source:** Roostercommissie, 3 arms on Mendix CLI 11.16, 6 Nov 2026. Hidden grader, UX sweep, a 4-scenario race
+**Source:** the pilot project, 3 arms on Mendix CLI 11.16, 6 Nov 2026. Hidden grader, UX sweep, a 4-scenario race
 script and a code review found the same defects in all arms. The kit-built arm had the most of them: it gave one
 shift to two people, let a receiver withdraw a proposal, broke offline on reload, and showed no day numbers in December.
 Each defect traced to a rule the kit did not have (toolkit-audit/AUDIT.md §3). They are below.
