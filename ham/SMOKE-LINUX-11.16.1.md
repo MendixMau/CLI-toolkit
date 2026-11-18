@@ -13,7 +13,7 @@ sign-in passwords never printed).
 | 4 | `(branch! 'h-two)`, write on the branch, `(merge! 'h-two 'check)`, `(merge! 'h-two)`, `(save!)` | PASS | `(branched h-two (from main))`, `(mergeable h-two)`, `(merged h-two ...)`, `(saved saved)`; entity present on `main` afterwards (`entity-view`). My first try had a wrong `add-entity!` form (MML1003), an empty merge still worked mechanically |
 | 5 | `(start-app! 'keep-data)` | PASS | `(app running (url "http://localhost:8080/") (applied start) (security CheckEverything) (sign-in (administrator "MxAdmin") (demo ...)))`, 32 s first start; no passwords in the result |
 | 6 | `start-app! 'keep-data` keeps data across stop/start | PASS (with control) | Assert flow `finished` after restart with `'keep-data`; `failed ... found` after `(start-app!)` without it |
-| 7 | One journey (Playwright, `tests/lib.js`, demo user) | PASS (result line is in the raw log under "journey"; screenshot opened by hand, not kept) | `T-01 smoke signed-in-not-on-login PASS` |
+| 7 | One journey (Playwright, `tests/lib.js`, demo user) | PASS (result line is in the raw log under the "journey (Playwright T-01)" header; screenshot opened by hand, not kept) | `T-01 smoke signed-in-not-on-login PASS` |
 | 8 | `mendix-gate.sh check` (server stopped) | PASS | `0 errors, 31 warnings, 0 deprecations, 4 notes`, 1.6 s |
 | 9 | `mendix-gate.sh build --keep` (server stopped) | PASS | `GATE build PASS (37s)`, package printed |
 | 10 | `mendix-gate.sh check` and `build` beside a running server and app | PASS | `0 errors, 32 warnings`; `build PASS (36s)`; model saved (`unsaved 0`) |
@@ -24,9 +24,10 @@ Not run: interactive Claude Code approval of the project server; `merge!` with a
 
 ## Raw log
 
-Several separate server starts are concatenated below; the `revisions` counters restart with each start, and `===` lines name the runs.
+The log joins several runs, named by the `===` lines. The `revisions` counters restart whenever the MCP server restarts (runs A/C share one server; later runs started a new one). Sections are in the order they were run.
 
 ```
+=== run A: server start 1 (Claude Code session before this; branch/merge first attempt) ===
 ### apply (branch! 'h-one)
 (apply (revisions 2 2) (value (branched h-one (from main))))
 rc=0
@@ -48,7 +49,7 @@ rc=0
 ### read (list (entity-attributes 'MyFirstModule.Extra))
 (read (dry-run) (revisions 3 3) (errors (error MML1011 #f "'entity-attributes' isn't bound; did you mean entity-view or entity-access-view or entity?; (skill 'mendix-domain-model) and (skill 'mendix-security) teach them" (line 1) (column 8))))
 rc=1
-=== run C: branch/merge, second attempt (revisions counters restart per server start) ===
+=== run C: branch/merge, second attempt (same server, counters continue) ===
 ### apply (branch! 'h-two)
 (apply (revisions 3 3) (value (branched h-two (from main))))
 rc=0
@@ -94,6 +95,7 @@ rc=0
 ### apply (run-microflow! 'MyFirstModule.SeedItem)
 (apply (revisions 5 5) (value (finished (ms 18.65))))
 rc=0
+=== run B: server stopped; PostgreSQL up, gate runs, packaged BOOT 1 / BOOT 2 ===
 16  main    5432 online postgres /var/lib/postgresql/16/main /var/log/postgresql/postgresql-16-main.log
 ### mendix-gate.sh check smoke-01
 GATE check PASS: mendix check: diagnostics: 0 errors, 31 warnings, 0 deprecations, 4 notes (warnings and notes not shown; -w and --info show them).
@@ -156,6 +158,7 @@ rc=0
 (apply (revisions 1 2) (difference (#<ref Security$ProjectSecurity> (changed (document ((demoUsers 3) created))))) (saved saved))
 rc=0
 (apply (revisions 2 2) (value (app running (url "http://localhost:8080/") (applied restart) (security CheckEverything) (sign-in (administrator "MxAdmin") (demo "demo_administrator") (demo "demo_user") ...[truncated for this record]
+=== journey (Playwright T-01) ===
 {"row":"T-01","scenario":"smoke","step":"signed-in-not-on-login","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-01-smoke-signed-in-not-on-login-pass-CP-2.png","defect":""}
 ### gate check WHILE server+app run
 GATE check PASS: mendix check: diagnostics: 0 errors, 32 warnings, 0 deprecations, 5 notes (warnings and notes not shown; -w and --info show them).
