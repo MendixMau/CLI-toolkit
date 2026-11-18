@@ -19,7 +19,7 @@ Also proved, on the dev route: `(start-app! 'keep-data)` keeps the built-in data
 Conditions: password 12+ characters (`MX_ADMIN_PASSWORD`, CW8465); values inline in `Default.conf`, never `include file(...)` (silently ignored); the app must not run twice on the same package dir.
 Not measured: that the rows were written by the after-startup microflow and not by a user through the UI; freeing licence seats with `delete from "system$session"` (old step 4); restart time of the packaged route after a model change (it needs a new package; there is no hot reload there); a Postgres major other than 16; macOS.
 
-Older status (rc.10 era): **probe done 2026-10-23: the mixed route works, with conditions.** Proposal items 2–4 still open (item 1, the probe, is superseded by the verdict above; item 4, freeing licence seats, is still open). Written 2026-10-23 from the HAM cook-off arm (example-app slice 1).
+Older status (rc.10 era): **probe done 2026-10-23: the mixed route works, with conditions.** Proposal items 2–4 still open (item 1, the probe, is superseded by the verdict above; items 2–4 stay open; probe step 4, freeing licence seats, was not measured). Written 2026-10-23 from the HAM cook-off arm (example-app slice 1).
 Tracked in BUGS.md (row DB) and compare.html.
 
 ## The problem in one line
