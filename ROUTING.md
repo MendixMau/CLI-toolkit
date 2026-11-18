@@ -57,6 +57,7 @@ picks the row up. That is the whole procedure — there is no second list to rem
 | The first command of every session, and any time someone asks "where are we" or "what next" — one screen: stage, done/overdue, the ONE next action, from the instruments, never from memory | `bin/status.sh` | all | P,0,1,2,3,4,5,6,7 | baseline |
 | Any question before asking the user or writing anything — query the model, then read the source, then ask the human, in that order | `skills/query-the-model.md` | all | P,0,1,2,3,4,5,6,7 | baseline |
 | Before citing ANY behavioural claim about the harness, the Mendix runtime or a test tool as evidence, or counting tokens from transcripts — a claim not in the register may not be cited | `skills/measured-claims.md` | all | - | ondemand |
+| Generating a new project's CLAUDE.md — baseline routing plus project-specific facts | `skills/bootstrap-project.md` | ba | P | ondemand |
 
 #### Source — reading a legacy system (migration entry mode)
 
@@ -69,6 +70,9 @@ picks the row up. That is the whole procedure — there is no second list to rem
 | Rendering a filled triage.md for review — the triage.html surface Stage 0 names. Renders only; the Stage 0 verdict stays with gate-check and the judgement with source-triage.md | `bin/triage-report.sh` | ba | 0 | ondemand |
 | Reviewing what the extraction actually produced — the Stage 1 surface, and the file the Stage 1 gate looks for. Renders a code-extracted and a document knowledge base alike, so a requirements-driven project gets the surface too; prints no zero that a second record does not agree with | `bin/extraction-report.sh` | ba | 1 | ondemand |
 | Deciding whether to extract at all, before any BRD gets generated | `skills/source-triage.md` | ba | 0 | baseline |
+| Images to read listed by images-to-md or the documents index — describe each unique picture once, into its own file, before Stage 2 closes | `skills/image-transcription.md` | all | 0,1,2 | ondemand |
+| Scanning or classifying an unstructured document folder | `skills/document-discovery.md` | ba | 0,1 | ondemand |
+| Extracting Excel/Word/PDF specs into a knowledge base | `skills/kb-generation.md` | ba | 1,2 | ondemand |
 
 #### Requirements — what must be built
 
@@ -165,7 +169,7 @@ picks the row up. That is the whole procedure — there is no second list to rem
 |---|---|---|---|---|
 | Before calling any module tested, or before re-running tests after a change — what testing a module means, which re-runs a change owes (UI-only vs logic lane), and the false-green register of confirmed ways a test reports green over a broken feature | `skills/testing-shape.md` | test,gate,review | 5,6 | baseline |
 | Standing up or extending the Playwright e2e harness | `skills/e2e-harness-base.md` | test | 6 | ondemand |
-| Seed data, test data, demo data or fixtures are needed, or pages come up empty — BEFORE a journey run. Explore the data structure, choose rows by use case, scan for reset/delete actions, derive and measure with project-bin/fixture-manifest.sh, interview only the residue, never seed from inside the harness | `skills/fixture-seeding.md` | test,review | 5,6 | ondemand |
+| Seed data, test data, demo data or fixtures are needed, or pages come up empty — BEFORE a journey run. Explore the data structure, choose rows by use case, scan for reset/delete actions, derive and measure, interview only the residue, never seed from inside the harness | `skills/fixture-seeding.md` | test,review | 5,6 | ondemand |
 | Stage 5 when writing TEST-PLAN rows (one journey per requirement, each with a named positive control), and Stage 6 for every module: prove the journey end to end as each actor; use whenever an instrument is green and you cannot say what would have made it red. Its result is a line in docs/progress/STAGE6-CLOSE.md (gate-check 6 needs it) | `skills/journey-proof.md` | lead,test,review | 5,6 | baseline |
 | Stage 6 for every module with a form, a role-gated action or a REST backend, after journey-proof: blank/over-length/duplicate/cancel/double submit/wrong state/wrong role/backend stopped on purpose/two sessions one stale write/empty search. Every case cites a requirement; GAP counts carry the denominator. Its result is a line in docs/progress/STAGE6-CLOSE.md (gate-check 6 needs it) | `skills/unhappy-path-testing.md` | lead,test,review | 5,6 | baseline |
 | Running the fuzz/crash net on a module whose journeys are already green — and reading the result, which is NOT evidence the module works | `skills/monkey-test.md` | test,review | 5,6 | ondemand |

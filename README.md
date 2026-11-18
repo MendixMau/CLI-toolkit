@@ -55,7 +55,7 @@ the model.
 | 📝 `PROJECT.md` | One register: every answer as `CONFIRMED` or `ASSUMED` |
 | 📚 `skills/` | The method, loaded only when its trigger happens |
 | 🚦 `bin/gate-check.sh` | Per stage: `PASS` / `PENDING` / `FAIL` / `WAIVED` |
-| 🛡️ `bin/exec.sh` | Every model write: snapshot, mxbuild, lint, rollback on failure |
+| 🛡️ `bin/exec.sh` | Every model write: snapshot, mxbuild, lint, rollback on failure (cut in this fork) |
 | 🧪 Tests at key moments | Per change only what it touched; everything at build end and before deploy |
 
 <details>
@@ -96,7 +96,7 @@ commands that run at every step: `docs/pipeline-walks.html`.
 | **Process map + BRD report** (`bin/brd-report.sh`) | Stages 2 and 3 | Swimlanes per process, questions pinned to each step |
 | **Progress report** (`architecture/progress-report.html`) | Stage 5 onward | Stages P to 6, phases built and proven, time and cost |
 | **Project dashboard** (`index.html`) | Every gate run | Gate status per stage and module |
-| **Bug log** (`docs/bugs.jsonl`, `bin/file-bugs.sh`) | Any time | Bugs, redacted before filing |
+| **Bug log** (`docs/bugs.jsonl`, `bin/file-bugs.sh`) | Any time | Bugs, redacted before filing (cut in this fork) |
 
 ## Ways to use it
 
@@ -167,15 +167,15 @@ drift a fork gets.
 
 | What you want | How | Where it lives |
 |---|---|---|
-| **House conventions, naming, lint rules, MDL snippets, approved components** for every project in your company | A private *company brain* repo: `bin/init-company-brain.sh <dir>` creates it from the template; `bin/init-project.sh <project> --company <dir>` (or `bin/wire-company-brain.sh`) wires a project to it. The public toolkit never cites it | `templates/company-brain/`, `skills/company-brain.md` |
+| **House conventions, naming, lint rules, MDL snippets, approved components** for every project in your company | A private *company brain* repo: `bin/init-company-brain.sh <dir>` creates it from the template; `bin/init-project.sh <project> --company <dir>` (or `bin/wire-company-brain.sh`) wires a project to it. The public toolkit never cites it | `templates/company-brain/`, `skills/company-brain.md` (cut in this fork) |
 | **Project-specific instructions** | Add your own sections to the project's `CLAUDE.local.md`. Sync rewrites only its generated blocks (baseline routing, session ritual) and keeps the rest | `<project>/CLAUDE.local.md` |
 | **A lint rule tuned or off** | Rule options and `enabled: false` under `rules:` in the project's lint config; for a toolkit rule you never want installed, a line in `.claude/lint-rules-disabled.txt` with a `# reason:`. Either is your decision, recorded in `PROJECT.md`; never delete the `.star` file (sync reinstalls it) | `<project>/.claude/lint-config.yaml`, `lint-rules/README.md` |
 | **Skip a stage or pass on purpose** | Record it instead of leaving it red: `bin/gate-check.sh <project> --adopt <stage> --reason "..."` for a project that joined mid-flight, `--waive <stage>` or `--waive look/<Module>` for one deliberate skip. Each lands as a register line | `PROJECT.md`; `skills/conversion-runbook.md` §2 |
 | **Fewer questions, or more** | Interview mode `steering` (default: every consequential question is asked), `assist` (batched at gates, low-stakes ones assumed and reported) or `auto` (nothing blocks, every position recorded). Set an `Interview mode:` line in `PROJECT.md`, or `bin/interview-mode.sh <project> --set <mode>` (kept in `.claude/.interview-mode` until `--clear`); `$CLAUDE_INTERVIEW_MODE` overrides for one session | `skills/interview-protocol.md` |
-| **No prompt before every model write** | `bin/exec-approval.sh` decides whether the agent asks before an exec; `bin/permission-profile.sh` (`wrappers` / `project` / `full`, picked at intake) decides what the harness allows without prompting | intake Q12; `bin/doctor.sh` shows the current profile |
+| **No prompt before every model write** | `bin/exec-approval.sh` decides whether the agent asks before an exec; `bin/permission-profile.sh` (`wrappers` / `project` / `full`, picked at intake) decides what the harness allows without prompting | intake Q12; `bin/doctor.sh` shows the current profile (cut in this fork) |
 | **Your own team roles** | The six agent stubs (ba, architect, mdl, gate, test, review) are yours to complete and edit; sync refreshes only stubs you never touched | `<project>/.claude/agents/`, `skills/agent-roles.md` |
-| **A different agent** | Claude Code is the primary harness. `bin/wire-agents.sh` writes pointer files for Copilot, Cursor, Continue, Windsurf and Aider (and Kiro with `--with-kiro`) so every agent starts from the same wiring; `bin/install-harness-permissions.sh` sets each one's command allow-list where it has one | `toolkit-guide.html` → section 9 |
-| **A source stack with no extractor** | Build one with the scored quality loop and copy a worked pipeline | `skills/extractor-quality-loop.md`, `pipelines/` |
+| **A different agent** | Claude Code is the primary harness. `bin/wire-agents.sh` writes pointer files for Copilot, Cursor, Continue, Windsurf and Aider (and Kiro with `--with-kiro`) so every agent starts from the same wiring; `bin/install-harness-permissions.sh` sets each one's command allow-list where it has one | `toolkit-guide.html` → section 9 (cut in this fork) |
+| **A source stack with no extractor** | Build one with the scored quality loop and copy a worked pipeline | `skills/extractor-quality-loop.md`, `pipelines/` (cut in this fork) |
 
 If an opinion is wrong for everyone, not just you, change it upstream: see
 [We need your input](#we-need-your-input).
@@ -206,14 +206,14 @@ CI on every PR, every instrument proven to fail where it must, every merge indep
 **What it tests in your app.**
 
 - **Gates:** `bin/gate-check.sh` per stage, plus the obligation, artifact and source-ledger checks.
-- **Every model write:** `bin/exec.sh` snapshots, runs the mxbuild gate and the lint gate, and
+- **Every model write:** `bin/exec.sh` (cut in this fork) snapshots, runs the mxbuild gate and the lint gate, and
   restores on failure.
 - **Lint:** mxcli's built-in rules plus the toolkit's Starlark rules (`lint-rules/`), against a
   baseline so a rise is blamed on the script that caused it.
-- **Pages:** `bin/check-page-shell.sh` and `bin/page-fidelity.js` score built pages against their
+- **Pages:** `bin/check-page-shell.sh` and `bin/page-fidelity.js` (cut in this fork) score built pages against their
   wireframes; the LOOK pass opens every page.
 - **Behaviour:** Playwright journeys plus OQL database assertions (`skills/testing-shape.md`,
-  `skills/journey-proof.md`), and `bin/verify-module.sh` to run every instrument at module close.
+  `skills/journey-proof.md`), and `bin/verify-module.sh` (cut in this fork) to run every instrument at module close.
 
 </details>
 
@@ -284,7 +284,7 @@ supported for those who want it (`MXTK_KEEP_DEVCONTAINER=1`), it is just not the
 **The lanes mix freely on one project.** Do the headless stages in the Dev Container, then open
 the same `.mpr` in Studio Pro from Git Bash for the steps MDL cannot express and UI polish, and go back.
 The only rule is one writer at a time: do not have the container building or writing the `.mpr`
-while Studio Pro holds it open (`skills/handoff-to-studio-pro.md`).
+while Studio Pro holds it open (`skills/handoff-to-studio-pro.md`). (cut in this fork)
 
 ![Where you run this: cloud, Dev Container and local + Studio Pro all work on one project folder, one git repo, one .mpr; Windows: Docker Desktop's WSL2 backend is fine, a WSL prompt as your shell next to Studio Pro is not; build headless, polish in Studio Pro, one writer at a time](docs/where-you-run-this.svg)
 
@@ -307,7 +307,7 @@ App execution aliases.
 platform, say so, and exit — they will not half-run. Drive Studio Pro by hand at the points where
 they would have saved, restarted or reopened it. Everything either side of that still works.
 
-> **Known hazard on Windows and Linux — `bin/exec.sh` writes with its safety gate off.**
+> **Known hazard on Windows and Linux — `bin/exec.sh` writes with its safety gate off.** (cut in this fork)
 >
 > `exec.sh` validates every model write by running `mxbuild`, which lives *inside a macOS Studio
 > Pro application bundle*. When it cannot find it, it prints `mxbuild or java not found — GATE
@@ -365,7 +365,7 @@ P. KICKOFF              source folder, constraints, SME availability → workspa
         │
         ▼
 5. BUILD                plan + brief → running Mendix app, one module at a time, gated
-   (iterative-build-loop.md, mdl-cookbook-microflows.md, bug-logs/mxcli-bugs.md)
+   (iterative-build-loop.md; mdl-cookbook-microflows.md and bug-logs/mxcli-bugs.md (cut in this fork))
                                                               [mdl-agent → gate-agent]
         │
         ▼
@@ -416,13 +416,13 @@ stages 1–6 proceed
 
 #### Stage 5+: write modes
 
-Once you have a reviewed build plan, the default way to write the `.mpr` is the **CLI** (`./bin/exec.sh script.mdl`, Studio Pro closed). On mxcli v0.24 it writes everything MDL can express — domain model, microflows (inline association sets included), pages (association-mode comboboxes and dropdown filters, cross-module datasources), access rules, security level and project settings, navigation, workflows. It is also the only mode that exists in a cloud container or devcontainer (no Studio Pro there — `CONVERSION-RUNBOOK.md` → *Where you run this*). You write a readable, version-controlled MDL script; `exec.sh` snapshots the model first, runs the mxbuild gate after, and restores on failure.
+Once you have a reviewed build plan, the default way to write the `.mpr` is the **CLI** (`./bin/exec.sh script.mdl` (cut in this fork), Studio Pro closed). On mxcli v0.24 it writes everything MDL can express — domain model, microflows (inline association sets included), pages (association-mode comboboxes and dropdown filters, cross-module datasources), access rules, security level and project settings, navigation, workflows. It is also the only mode that exists in a cloud container or devcontainer (no Studio Pro there — `CONVERSION-RUNBOOK.md` → *Where you run this*). You write a readable, version-controlled MDL script; `exec.sh` snapshots the model first, runs the mxbuild gate after, and restores on failure.
 
-**Studio Pro by hand** covers only what MDL cannot express (`skills/learned-mdl-cannot-express.md`, and the STOP rows in `skills/learned-mdl-preflight.md`) — a human step, sequenced by the main session: save and close Studio Pro before the next CLI write.
+**Studio Pro by hand** covers only what MDL cannot express (`skills/learned-mdl-cannot-express.md`, and the STOP rows in `skills/learned-mdl-preflight.md`) — a human step, sequenced by the main session: save and close Studio Pro before the next CLI write. (cut in this fork)
 
 #### Per-operation reference table
 
-Use this before every write. Full per-rule detail (root causes, bug IDs, retest stamps) is in `skills/learned-mdl-preflight.md`.
+Use this before every write. Full per-rule detail (root causes, bug IDs, retest stamps) is in `skills/learned-mdl-preflight.md`. (cut in this fork)
 
 | Operation | Mode | SP state |
 |---|---|---|
@@ -431,9 +431,9 @@ Use this before every write. Full per-rule detail (root causes, bug IDs, retest 
 | Microflows (inline association sets included), pages, workflows | CLI | Closed |
 | Access rules, module roles, demo users, navigation | CLI | Closed |
 | `visible:`/`editable:` inside `datagrid customContent` columns (`learned-mdl-preflight.md` row 1) | Studio Pro by hand | **Open** |
-| After any MPR corruption or load error | `bin/restore-mpr.sh` | Closed |
+| After any MPR corruption or load error | `bin/restore-mpr.sh` | Closed (cut in this fork) |
 
-**The crash net.** An MPR is two parts: `Project.mpr` (SQLite index) and `mprcontents/` (BSON units). `bin/exec.sh` snapshots both before every batch; 5 rotate; `bin/restore-mpr.sh` rolls back both together (either alone is useless). Git commits at phase gates are the real history. Ad-hoc `.mpr.backup` copies are banned. By design, `exec.sh` refuses to run at all while the model has uncommitted changes — its snapshot would not cover them, so a later auto-restore could silently lose that work; commit the model first (`FORCE_EXEC=1` overrides, at your own risk).
+**The crash net.** An MPR is two parts: `Project.mpr` (SQLite index) and `mprcontents/` (BSON units). `bin/exec.sh` snapshots both before every batch; 5 rotate; `bin/restore-mpr.sh` rolls back both together (either alone is useless). Git commits at phase gates are the real history. Ad-hoc `.mpr.backup` copies are banned. By design, `exec.sh` refuses to run at all while the model has uncommitted changes — its snapshot would not cover them, so a later auto-restore could silently lose that work; commit the model first (`FORCE_EXEC=1` overrides, at your own risk). (cut in this fork)
 
 #### Something went wrong? Don't panic.
 
@@ -443,14 +443,14 @@ Two things go wrong regularly on active projects. Both are recoverable.
 
 **"Studio Pro won't open / the project fails to load"**
 
-This almost always means the MPR got a bad write — an exec that produced malformed BSON, an interrupted write, or a serializer bug that slipped through the preflight check. It sounds catastrophic but it isn't, because `bin/exec.sh` snapshots automatically before every batch.
+This almost always means the MPR got a bad write — an exec that produced malformed BSON, an interrupted write, or a serializer bug that slipped through the preflight check. It sounds catastrophic but it isn't, because `bin/exec.sh` snapshots automatically before every batch. (cut in this fork)
 
 What to do:
 1. Tell Claude: *"The project won't load — restore the last snapshot."*
-2. Claude runs `bin/restore-mpr.sh` — this restores **both** `Project.mpr` and `mprcontents/` together. Restoring only one of the two will not work; the SQLite index and the BSON units must be in sync.
+2. Claude runs `bin/restore-mpr.sh` — this restores **both** `Project.mpr` and `mprcontents/` together. Restoring only one of the two will not work; the SQLite index and the BSON units must be in sync. (cut in this fork)
 3. SP opens cleanly from the restored snapshot. You've lost at most one exec batch.
 
-Why it happens: the CLI writes model units as BSON directly to disk, bypassing SP's own engine. Most operations are clean, but a handful of edge cases (see the STOP table) produce BSON that SP's loader rejects. The `bin/exec.sh` snapshot-before-exec pattern exists precisely because this is a known failure mode, not an exceptional one.
+Why it happens: the CLI writes model units as BSON directly to disk, bypassing SP's own engine. Most operations are clean, but a handful of edge cases (see the STOP table) produce BSON that SP's loader rejects. The `bin/exec.sh` snapshot-before-exec pattern exists precisely because this is a known failure mode, not an exceptional one. (cut in this fork)
 
 ---
 
@@ -557,7 +557,7 @@ mxcli-project-toolkit/
   templates/              ← templates/company-brain/ (private-tier template), manual-steps.md
   claude-hooks/           ← sources for the tiered context-cost hooks (see "Context cost")
   commands/               ← /toolkit-init slash command
-  bug-logs/mxcli-bugs.md  ← known mxcli bugs and workarounds (look up with bin/bug-lookup.sh)
+  bug-logs/mxcli-bugs.md  ← known mxcli bugs and workarounds (look up with bin/bug-lookup.sh) (cut in this fork)
   contrib/inbox/          ← contribution drop (unreviewed, nothing loads it)
   process/                ← process learnings, roadmap, incident history
   docs/                   ← release process, release notes, pipeline walks
@@ -578,7 +578,7 @@ Every mxcli project has a `.ai-context/skills/` directory (bundled by `mxcli ini
 | `.ai-context/skills/` | mxcli (bundled) | MDL syntax, widget patterns, CRUD/data-processing templates, integration guides | `mxcli` release |
 | `mxcli-project-toolkit/skills/` | This repo | Conversion runbook, migration pipeline, build discipline, agent roles, STOP rules from real corruption incidents | You (via `git pull`) |
 
-**When the two disagree, this toolkit's STOP rules take precedence** — until explicitly retested and the result stamped in `bug-logs/mxcli-bugs.md`. The bundled skills may teach patterns that were unsafe on older mxcli versions; the bug log's `Retested on vX.Y.Z` field is the authoritative reconciliation record. References to bundled skills in this toolkit's docs are marked with "(bundled)".
+**When the two disagree, this toolkit's STOP rules take precedence** — until explicitly retested and the result stamped in `bug-logs/mxcli-bugs.md`. The bundled skills may teach patterns that were unsafe on older mxcli versions; the bug log's `Retested on vX.Y.Z` field is the authoritative reconciliation record. References to bundled skills in this toolkit's docs are marked with "(bundled)". (cut in this fork)
 
 ---
 
@@ -605,6 +605,7 @@ Every mxcli project has a `.ai-context/skills/` directory (bundled by `mxcli ini
 | Cutover and retrospective — promoting proven patterns back into the toolkit | `skills/close-the-loop.md` |
 | Any review pass that runs more than once — module-review, coherence, monkey, wiring-sweep: findings accumulate across runs, a per-run report cannot show a trend | `skills/improvement-register.md` |
 | Before citing ANY behavioural claim about the harness, the Mendix runtime or a test tool as evidence, or counting tokens from transcripts — a claim not in the register may not be cited | `skills/measured-claims.md` |
+| Generating a new project's CLAUDE.md — baseline routing plus project-specific facts | `skills/bootstrap-project.md` |
 
 **Source — reading a legacy system (migration entry mode)**
 
@@ -612,6 +613,9 @@ Every mxcli project has a `.ai-context/skills/` directory (bundled by `mxcli ini
 |---|---|
 | Rendering a filled triage.md for review — the triage.html surface Stage 0 names. Renders only; the Stage 0 verdict stays with gate-check and the judgement with source-triage.md | `bin/triage-report.sh` |
 | Reviewing what the extraction actually produced — the Stage 1 surface, and the file the Stage 1 gate looks for. Renders a code-extracted and a document knowledge base alike, so a requirements-driven project gets the surface too; prints no zero that a second record does not agree with | `bin/extraction-report.sh` |
+| Images to read listed by images-to-md or the documents index — describe each unique picture once, into its own file, before Stage 2 closes | `skills/image-transcription.md` |
+| Scanning or classifying an unstructured document folder | `skills/document-discovery.md` |
+| Extracting Excel/Word/PDF specs into a knowledge base | `skills/kb-generation.md` |
 
 **Requirements — what must be built**
 
@@ -688,7 +692,7 @@ Every mxcli project has a `.ai-context/skills/` directory (bundled by `mxcli ini
 | Task | Skill to load |
 |---|---|
 | Standing up or extending the Playwright e2e harness | `skills/e2e-harness-base.md` |
-| Seed data, test data, demo data or fixtures are needed, or pages come up empty — BEFORE a journey run. Explore the data structure, choose rows by use case, scan for reset/delete actions, derive and measure with project-bin/fixture-manifest.sh, interview only the residue, never seed from inside the harness | `skills/fixture-seeding.md` |
+| Seed data, test data, demo data or fixtures are needed, or pages come up empty — BEFORE a journey run. Explore the data structure, choose rows by use case, scan for reset/delete actions, derive and measure, interview only the residue, never seed from inside the harness | `skills/fixture-seeding.md` |
 | Running the fuzz/crash net on a module whose journeys are already green — and reading the result, which is NOT evidence the module works | `skills/monkey-test.md` |
 | Writing or reading docs/report.json — the append-only contract every instrument writes to and every renderer reads; open BEFORE building a new instrument or a second renderer | `skills/report-schema.md` |
 | Checking whether the whole journey hangs together rather than each piece — finds correctly-built components nothing reaches, which per-element conformance and UI tests both miss | `skills/process-coherence-pass.md` |
@@ -733,7 +737,7 @@ This clone stays clean — project output never lands inside it. **Everything el
 ```
 <project-root>/                          ← ONE folder per project; open your agent here
   PROJECT.md · intake.md · index.html    ← decision register + dashboard (bin/init-project.sh)
-  .claude/agents/                        ← agent stubs (bin/init-agents.sh)
+  .claude/agents/                        ← agent stubs (bin/init-agents.sh) (cut in this fork)
   source/                                ← legacy source or requirements docs, read-only
   analysis/<source-name>/
     knowledge-base/                      ← extraction JSON + BRDs (config.json knowledgeBaseDir)

@@ -48,7 +48,7 @@ look	review	module	names	design/ui-reviews/ui-review-*.html	yes	yes	5	skills/mod
 sweep	test	module	path	.claude/loop/sweep/<Module>/sweep.md	yes	yes	5	skills/wiring-sweep.md
 journeys	test	module	path	.claude/loop/verify/<Module>/summary.tsv	no	no	5	skills/journey-proof.md
 coherence	architect	cluster	path	.claude/loop/coherence/last-cluster-pass.tsv	no	yes	5	skills/process-coherence-pass.md
-skeleton	mdl	project	path	docs/skeleton-proof.md	yes	no	5	skills/walking-skeleton.md
+skeleton	build	project	path	docs/skeleton-proof.md	yes	no	5	skills/walking-skeleton.md
 
 # workflow-count is the FIRST obligation below stage 5, and that gap is why it exists. Every row
 # above is from-stage 5: look, sweep, journeys, coherence, skeleton. So this table — the only
@@ -104,7 +104,7 @@ workflow-count	architect	project	path	architecture/workflow-count.md	yes	yes	3	s
 #
 # It is owed by mdl rather than review deliberately: the agent that performed the port is the
 # one that must show it landed. A producer for every consumer, in the same hands.
-design-reaches-app	mdl	project	path	docs/design-reaches-app.md	yes	yes	5	project-bin/check-design-reaches-app.sh
+design-reaches-app	build	project	path	docs/design-reaches-app.md	yes	yes	5	project-bin/check-design-reaches-app.sh
 
 # fidelity — the third row here, and the second time the same gap was found in the field (#109).
 # On a requirements-driven app replacement, project-bin/page-fidelity.js existed and was cited by
@@ -124,7 +124,8 @@ design-reaches-app	mdl	project	path	docs/design-reaches-app.md	yes	yes	5	project
 # wireframe is waived explicitly: `--waive fidelity/<Module> --reason "no wireframe"`. Owed by mdl
 # for the same reason as design-reaches-app: the hands that built the page are the hands that must
 # show it matches.
-fidelity	mdl	module	names	docs/PAGE-FIDELITY.tsv	no	yes	5	skills/ui-loop.md
+# N/A on the Mendix CLI route (issue #2): fidelity — its instrument (page-fidelity.js) is cut; the LOOK and the gate log cover it.
+#fidelity	mdl	module	names	docs/PAGE-FIDELITY.tsv	no	yes	5	skills/ui-loop.md
 # dispatch is the THIRD obligation below stage 5, and it is here because it is the only mark
 # that answers a different question from the others: not "was the pass any good" but "did the
 # work go through the agent that owns it at all".
@@ -148,7 +149,8 @@ fidelity	mdl	module	names	docs/PAGE-FIDELITY.tsv	no	yes	5	skills/ui-loop.md
 # ("owes no denominator, just the line") — that is the governing text this column exists to
 # point at. The agent stub is the performer named in column 2 (mdl); it is not itself a skill
 # and holds no verdict of its own to point to (review of PR #99, 2026-09).
-dispatch	mdl	module	path	.claude/loop/dispatch/<Module>/scripts.tsv	no	yes	5	skills/agent-roles.md
+# N/A on the Mendix CLI route (issue #2): dispatch — its instrument (bin/exec.sh dispatch) is cut; the LOOK and the gate log cover it.
+#dispatch	mdl	module	path	.claude/loop/dispatch/<Module>/scripts.tsv	no	yes	5	skills/agent-roles.md
 
 # final-look is the whole-app LOOK, run last. The per-module `look` row above judges each
 # module as it was when that module was reviewed. It cannot see a later task undoing an earlier
