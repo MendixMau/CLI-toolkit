@@ -69,7 +69,7 @@ that no route is left dead.
 - In a harness arm, the harness owns the server, the blank-fix (B-1..B-4) and the ports. The kit defers and does
   not redo them. `init-project.sh` without `--blank` never touches the model.
 - Sonnet for row, test and gate helpers, and Opus for the lead and the review-agent (user rule for subagents).
-- The deny list in settings.json covers `~/.cookoff-secrets/**` and `~/.mendix-mcp/**` reads. If an arm needs the
+- The deny list in settings.json covers `~/.mxtk-secrets/**`, `~/.*-secrets/**` and `~/.mendix-mcp/**` reads. If an arm needs the
   token, the harness exports `MENDIX_MCP_TOKEN` before Claude starts.
 
 ## Smoke test (2026-11-06, a local smoke project)
