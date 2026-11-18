@@ -256,6 +256,8 @@ for f in mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh me
   rm -f "$tmp"
 done
 write_new "$PROJECT_DIR/tests/lib.js" tests/lib.js < "$TOOLKIT_ROOT/project-bin/journeys-lib.js"
+# e2e engine (journey rungs, design audits) into tests/e2e/: same delivery sync-project.sh uses; non-fatal here.
+bash "$TOOLKIT_ROOT/bin/install-tests.sh" "$PROJECT_DIR" >/dev/null 2>&1 && say "installed tests/e2e/" || say "skip tests/e2e/ (bin/install-tests.sh failed; run it by hand)"
 gi="$PROJECT_DIR/.gitignore"; touch "$gi"
 for l in .mendix-serve/ .mendix-cache/ deployment/ app/.mendix-cache/ app/deployment/ .mendix-port docs/packs/ node_modules/ test-results/; do
   grep -qxF "$l" "$gi" || echo "$l" >> "$gi"
