@@ -16,7 +16,8 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
 
 - **Use the CLI by full path**: `~/Mendix/engine/mendix-cli/mendix` (11.16.1; `MENDIX_ENGINE_DIR` moves the folder). Never
   `~/.local/share/mendix-ham` (old rc.10, command `ham`) or `~/.local/share/mendix-cli`. The project scripts
-  (`bin/mendix-*.sh`) take `MENDIX_BIN` to override. (V 11.16.1)
+  resolve it through `bin/mendix-bin.sh`: `MENDIX_BIN`, then that engine-dir path, then `mendix` on PATH; `bin/mendix-bin.sh` alone
+  (or `bin/doctor.sh`) prints the resolved binary and its version. (V 11.16.1)
 - **MxBuild comes from Studio Pro**: `MENDIX_STUDIO_PRO_ROOT=/Applications/Mendix Studio Pro 11.16.0 Beta.app`; the
   project scripts find it. A staged rc.10 toolchain (`MENDIX_TOOLCHAIN=…/toolchain-11.16-rc10`) builds but its
   `app run` fails "Specified 'target' is invalid": don't use it (B-9). Java 25:

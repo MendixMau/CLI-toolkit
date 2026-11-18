@@ -14,7 +14,7 @@ mxcli command, `ROUTING-MENDIXCLI.md` gives the translation; a command it does n
 
 | Piece | What | Where |
 |---|---|---|
-| CLI | `$MENDIX_ENGINE_DIR/mendix-cli/mendix`, default `~/Mendix/engine/mendix-cli/mendix` (11.16.1, full path, always; `MENDIX_BIN` overrides) | `mendix help <cmd>` |
+| CLI | `$MENDIX_ENGINE_DIR/mendix-cli/mendix`, default `~/Mendix/engine/mendix-cli/mendix` (11.16.1; resolved by `bin/mendix-bin.sh`: `MENDIX_BIN`, engine dir, PATH) | `mendix help <cmd>` |
 | MCP server | `bin/mendix-serve.sh start|stop|status|env` (defers to a server already on the port, e.g. the harness's for arm H on 7363); tools `mcp__mendix__read` (dry run, dropped branch), `mcp__mendix__apply` (one transaction) | one per project, one client |
 | Server skills | `(skill 'mendix)` first, then the domain skill a row needs (`mendix-domain-model`, `-microflows`, `-pages`, `-ui-design`, `-security`, `-workflows`, `-integrations`, `-app-run`, `-app-testing`, `-review`, `-project`). Load each once per conversation. Do not copy their text into files. | the server |
 | Kit skills | `skills/mendixcli-gotchas.md` (traps, verified status per line), `skills/mendixcli-idioms.md` (forms agents guess wrong) | this toolkit |
@@ -76,7 +76,7 @@ blank-fix did it, B-1..B-4; with `init-project.sh --blank` init did it; do not r
 gotchas §Running the app). One entity + access, one
 microflow, one page with a URL, one nav item, one demo user role → `bin/mendix-gate.sh all skeleton` →
 `(start-app! 'keep-data)` → curl the page bundle `dist/pages/<Module.Page>.js` for 200 → one journey with
-`tests/lib.js` → one screenshot opened and looked at → register line `Skeleton proven <date>: …` in PROJECT.md.
+`tests/lib.js` → one screenshot opened and looked at → register line `Skeleton proven <date>: …` in PROJECT.md. The `skeleton` obligation (owner: build) reads `docs/skeleton-proof.md`, whose first line states the denominator (`N of N skeleton steps proven`) followed by one line per step with its evidence.
 
 ## When MxBuild runs
 
@@ -138,7 +138,7 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   portable package outside the project (path printed); record it in PROJECT.md. `(export-package! "dir")` writes an
   .mpk for a hand-off. Then `close-the-loop.md`: a Mendix CLI trap → `docs/progress/FINDINGS.md` and one line in
   the PROJECT's CHANGELOG-HAM.md (night run self-heal; never the toolkit's, harvest carries it back); a decision → PROJECT.md. **Last step of Stage 7:** run
-  `bin/harvest-learnings.sh <project-root>` from the toolkit clone; it drafts `contrib/inbox/<date>-<project>-gotchas.md`
+  `bin/harvest-learnings.sh <project-root>` from the toolkit clone; it drafts `contrib/inbox/<date>-project-gotchas.md`
   from `docs/progress/FINDINGS.md` and the project's `CHANGELOG-HAM.md` (entries the toolkit does not carry yet).
   Strip client names and local paths from the draft, then hand it to triage; without this step the traps stay in the project.
 
