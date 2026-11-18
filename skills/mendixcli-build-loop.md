@@ -76,7 +76,7 @@ blank-fix did it, B-1..B-4; with `init-project.sh --blank` init did it; do not r
 gotchas §Running the app). One entity + access, one
 microflow, one page with a URL, one nav item, one demo user role → `bin/mendix-gate.sh all skeleton` →
 `(start-app! 'keep-data)` → curl the page bundle `dist/pages/<Module.Page>.js` for 200 → one journey with
-`tests/lib.js` → one screenshot opened and looked at → register line `Skeleton proven <date>: …` in PROJECT.md.
+`tests/lib.js` → one screenshot opened and looked at → register line `Skeleton proven <date>: …` in PROJECT.md. The `skeleton` obligation (owner: build) reads `docs/skeleton-proof.md`, whose first line states the denominator (`N of N skeleton steps proven`) followed by one line per step with its evidence.
 
 ## When MxBuild runs
 
@@ -87,7 +87,7 @@ at Stage 6 and 7 close. Never `mendix create-portable-package` by hand into the 
 
 ## Running the app and the UI loop
 
-After a page row: save, `(start-app! 'keep-data)`, curl one `dist/pages/<Module.Page>.js` (200, else the
+When a page row's LOOK is due (Pipeline mode, below): save, `(start-app! 'keep-data)`, curl one `dist/pages/<Module.Page>.js` (200, else the
 page-bundle cycle in the gotchas), one `shot()`, open the PNG, the four questions of `ui-loop.md`. Summarise a
 `start-app!` result (URL, `applied`); it carries sign-in passwords. `(app-log 'error)` before guessing at a failure.
 A constant added or a module imported: `bin/mendix-constants.sh body` through apply, `(save!)` alone, start (B-2).
@@ -98,6 +98,20 @@ browser tests 31 to 56 min per arm). So:
 - `mendix check` after every apply; it catches model errors without a restart.
 - Batch fixes: apply and check all rows of one flow, then one restart and one test pass, never restart per fix.
 - Run only the tests for the flows you touched between restarts; the full browser suite at module close and Stage 6.
+
+**Pipeline mode** (PROJECT.md `Pipeline mode:`, intake Q14; no line or an unknown value = `balanced`; env
+`MXTK_PIPELINE_MODE` wins; `bin/status.sh` prints the active mode). It sets how much runs between restarts:
+
+| | high-speed | balanced (default) | high-quality |
+|---|---|---|---|
+| Restart (`start-app!`) | none between rows; one per polish round at module close | once per flow, before that flow's LOOK and journeys | same as balanced |
+| Journeys between restarts | none | only those reaching the pages the flow changed | the journeys of every reached page |
+| LOOK, per page row (a module's first page also at 390) | none | 1280 | 390 and 1280 |
+| Module close | all journeys + a written LOOK, polish max 3 rounds | same, max 3 rounds | same, max 5 rounds; full build before every push to a shared remote |
+
+`UI polish: <N>% / <R> rounds` in PROJECT.md still overrides the rounds. There is no fidelity score on this route:
+the LOOK is written (`module-review.md`), never a number alone. The full table with its measurements is
+`iterative-build-loop.md` § "Pipeline mode".
 
 ## Stage 6 (test) and Stage 7 (close)
 
@@ -123,7 +137,10 @@ browser tests 31 to 56 min per arm). So:
 - Stage 7 (greenfield = close, migration = cutover decision): `bin/mendix-gate.sh build release --keep` produces the
   portable package outside the project (path printed); record it in PROJECT.md. `(export-package! "dir")` writes an
   .mpk for a hand-off. Then `close-the-loop.md`: a Mendix CLI trap → `docs/progress/FINDINGS.md` and one line in
-  the toolkit's CHANGELOG-HAM.md (night run self-heal); a decision → PROJECT.md.
+  the PROJECT's CHANGELOG-HAM.md (night run self-heal; never the toolkit's, harvest carries it back); a decision → PROJECT.md. **Last step of Stage 7:** run
+  `bin/harvest-learnings.sh <project-root>` from the toolkit clone; it drafts `contrib/inbox/<date>-project-gotchas.md`
+  from `docs/progress/FINDINGS.md` and the project's `CHANGELOG-HAM.md` (entries the toolkit does not carry yet).
+  Strip client names and local paths from the draft, then hand it to triage; without this step the traps stay in the project.
 
 ## Not on this path (cut from the fork, do not look for them)
 
