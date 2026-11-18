@@ -14,7 +14,7 @@
 # Exit: 0 pass · 1 gate failed (errors listed) · 2 could not run.
 root=$(cd "$(dirname "$0")/.." && pwd)
 MENDIX=${MENDIX_BIN:-$HOME/Mendix/roostercommissie-runs/engine/mendix-cli-11.16-1113/mendix}
-. "$(dirname "$0")/mendix-java.sh"; resolve_java25 || exit 2
+case "$MENDIX" in *mendix-linux) ;; *) . "$(dirname "$0")/mendix-java.sh"; resolve_java25 || exit 2 ;; esac  # container mode never uses the host JDK
 if [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ]; then
   # newest installed Studio Pro 11.16.x (the glob sorts 11.16.0 before 11.16.1); the CLI 11.16.1 refuses 11.16.0 and says so.
   # MENDIX_TOOLCHAIN (a toolchain folder) wins over this and is never overridden here.

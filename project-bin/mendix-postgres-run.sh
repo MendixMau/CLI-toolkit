@@ -24,25 +24,34 @@ die() { echo "mendix-postgres-run: $*" >&2; exit 2; }
 pkg=${1:-}; start=1; [ "${2:-}" = "--no-start" ] && start=0
 [ -n "$pkg" ] || die "usage: $0 <package.zip|unzipped-dir> [--no-start]"
 if [ -n "${DATABASE_URL:-}" ]; then
-  eval "$(python3 -I - <<'PY'
-import os, shlex
+  parsed=$(python3 -I - 2>/dev/null <<'PY'
+import os, shlex, sys
 from urllib.parse import urlparse, unquote
-u = urlparse(os.environ["DATABASE_URL"])
-for k, v in (("H", u.hostname or "localhost"), ("P", str(u.port or 5432)), ("N", unquote(u.path.lstrip("/"))),
+try:
+    u = urlparse(os.environ["DATABASE_URL"]); port = u.port
+except Exception:
+    sys.exit(1)
+if u.scheme not in ("postgres", "postgresql"):
+    sys.exit(1)
+for k, v in (("H", u.hostname or "localhost"), ("P", str(port or 5432)), ("N", unquote(u.path.lstrip("/"))),
              ("U", unquote(u.username or "")), ("W", unquote(u.password or ""))):
     print("_%s=%s" % (k, shlex.quote(v)))
 PY
-)" || die "cannot parse DATABASE_URL"
+  ) || die "cannot parse DATABASE_URL (need postgres://user:pass@host:port/db and python3)"
+  eval "$parsed"
   MX_DB_HOST=$_H; MX_DB_PORT=$_P; MX_DB_NAME=$_N; MX_DB_USER=$_U; MX_DB_PASSWORD=$_W
 fi
 db_host=${MX_DB_HOST:-localhost}; db_port=${MX_DB_PORT:-5432}
 [ -n "${MX_DB_NAME:-}" ] && [ -n "${MX_DB_USER:-}" ] || die "set DATABASE_URL, or MX_DB_NAME and MX_DB_USER (and MX_DB_PASSWORD)"
 [ -n "${MX_ADMIN_PASSWORD:-}" ] || die "set MX_ADMIN_PASSWORD (12+ characters; shorter fails CW8465)"
 [ ${#MX_ADMIN_PASSWORD} -ge 12 ] || die "MX_ADMIN_PASSWORD must be 12+ characters (CW8465)"
+case "$pkg" in *.zip) dir="${pkg%.zip}.run" ;; *) dir=$pkg ;; esac
+# before anything is rewritten or deleted: never touch the files of a running instance
+op=$(cat "$dir/log/start.pid" 2>/dev/null)
+if [ -n "$op" ] && kill -0 "$op" 2>/dev/null; then die "an instance of this package is already running (pid $op); stop it first (kill $op)"; fi
 case "$pkg" in
   *.zip) [ -f "$pkg" ] || die "no such file: $pkg"
-    dir="${pkg%.zip}.run"; rm -rf "$dir"; mkdir -p "$dir" && unzip -q "$pkg" -d "$dir" || die "unzip failed" ;;
-  *) dir=$pkg ;;
+    rm -rf "$dir"; mkdir -p "$dir" && unzip -q "$pkg" -d "$dir" || die "unzip failed" ;;
 esac
 [ -d "$dir/etc/configurations" ] || die "$dir has no etc/configurations (is this an unzipped portable package?)"
 conf="$dir/etc/configurations/Default.conf"; touch "$conf"; chmod 600 "$conf"
@@ -53,17 +62,20 @@ esc() { printf %s "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
 tmp=$(mktemp "$conf.XXXXXX")
 sed '/^# >>> mendix-postgres-run/,/^# <<< mendix-postgres-run/d' "$conf" > "$tmp"
 {
-  echo "# >>> mendix-postgres-run (written inline; no include file())"
-  echo "runtime.params.DatabaseType = POSTGRESQL"
-  echo "runtime.params.DatabaseHost = \"$(esc "$db_host:$db_port")\""
-  echo "runtime.params.DatabaseName = \"$(esc "$MX_DB_NAME")\""
-  echo "runtime.params.DatabaseUserName = \"$(esc "$MX_DB_USER")\""
-  echo "runtime.params.DatabasePassword = \"$(esc "${MX_DB_PASSWORD:-}")\""
-  echo "runtime.adminUser.name = \"$(esc "${MX_ADMIN_USER:-MxAdmin}")\""
-  echo "runtime.adminUser.password = \"$(esc "$MX_ADMIN_PASSWORD")\""
-  echo "runtime.http.port = ${MX_APP_PORT:-8080}"
-  echo "admin.adminPassword = \"$(esc "${MX_M2EE_PASSWORD:-$MX_ADMIN_PASSWORD}")\""
-    echo "# <<< mendix-postgres-run"
+  # printf '%s\n', never echo: dash's echo expands backslash sequences inside the (already escaped) password
+  q() { printf '%s = "%s"\n' "$1" "$(esc "$2")"; }
+  printf '%s\n' "# >>> mendix-postgres-run (written inline; no include file())"
+  printf '%s\n' "runtime.params.DatabaseType = POSTGRESQL"
+  q runtime.params.DatabaseHost "$db_host:$db_port"
+  q runtime.params.DatabaseName "$MX_DB_NAME"
+  q runtime.params.DatabaseUserName "$MX_DB_USER"
+  q runtime.params.DatabasePassword "${MX_DB_PASSWORD:-}"
+  q runtime.adminUser.name "${MX_ADMIN_USER:-MxAdmin}"
+  q runtime.adminUser.password "$MX_ADMIN_PASSWORD"
+  printf '%s\n' "runtime.http.port = ${MX_APP_PORT:-8080}"
+  q admin.adminPassword "${MX_M2EE_PASSWORD:-$MX_ADMIN_PASSWORD}"
+  [ -z "${MX_CONF_EXTRA:-}" ] || printf '%s\n' "$MX_CONF_EXTRA"
+  printf '%s\n' "# <<< mendix-postgres-run"
 } >> "$tmp"
 cat "$tmp" > "$conf"; rm -f "$tmp"
 echo "mendix-postgres-run: wrote $conf (db $db_host:$db_port/$MX_DB_NAME as $MX_DB_USER, admin ${MX_ADMIN_USER:-MxAdmin}, no include file())"

@@ -69,9 +69,9 @@ case "${1:-}" in
       (umask 077; mkdir -p "$HOME/.mendix-mcp"; openssl rand -hex 16 > "$tokf")
     fi
     mkdir -p "$state"; : > "$log"; chmod 600 "$log"
-    . "$(dirname "$0")/mendix-java.sh"; resolve_java25 || exit 1
+    case "$MENDIX" in *mendix-linux) ;; *) . "$(dirname "$0")/mendix-java.sh"; resolve_java25 || exit 1 ;; esac  # container mode never uses the host JDK
     cd "$root" || exit 1
-    MENDIX_MCP_TOKEN=$(token) JAVA_HOME=$JAVA_HOME PATH="$JAVA_HOME/bin:$PATH" \
+    MENDIX_MCP_TOKEN=$(token) \
       nohup "$MENDIX" run-mcp-server "$mpr" --http --port "$port" </dev/null >>"$log" 2>&1 &
     echo $! > "$pidf"
     i=0; while [ $i -lt 30 ]; do grep -q "is listening" "$log" && break; alive || break; sleep 1; i=$((i+1)); done

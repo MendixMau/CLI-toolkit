@@ -33,10 +33,9 @@ url() { grep -oE 'https?://(localhost|127\.0\.0\.1):[0-9]+/?' "$log" 2>/dev/null
 case "${1:-}" in
   start)
     alive && { echo "app-run: already running: $(url)"; exit 0; }
-    . "$(dirname "$0")/mendix-java.sh"; resolve_java25 || exit 2
+    case "$MENDIX" in *mendix-linux) ;; *) . "$(dirname "$0")/mendix-java.sh"; resolve_java25 || exit 2 ;; esac  # container mode never uses the host JDK
     mkdir -p "$state"; : > "$log"; chmod 600 "$log"; cd "$root" || exit 2
-    JAVA_HOME=$JAVA_HOME PATH="$JAVA_HOME/bin:$PATH" \
-      nohup "$MENDIX" run-app "$mpr" </dev/null >>"$log" 2>&1 &
+    nohup "$MENDIX" run-app "$mpr" </dev/null >>"$log" 2>&1 &
     echo $! > "$pidf"
     i=0; while [ $i -lt 600 ]; do
       alive || { echo "app-run: the run ended before it was ready:" >&2; grep -E 'ERROR|CRITICAL|mendix:' "$log" | head -12 | redact >&2; exit 1; }
