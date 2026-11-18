@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # mendixcli-pack.sh — one file with everything a Mendix CLI build helper needs for ONE build step.
-# (Ported from personal-toolkit/ham/bin/ham-pack.sh for Mendix CLI 11.16, 2026-11-05.)
+# (Ported from the private ham-pack.sh for Mendix CLI 11.16, 2026-11-05.)
 #
 # WHY. In the first HAM cook-off arm a helper assembled its own context: read the brief, grep,
 # read the model one element at a time. Each read is a round trip that re-sends the whole

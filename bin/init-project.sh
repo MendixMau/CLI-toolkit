@@ -225,7 +225,7 @@ else:
     s.setdefault("env", {}).setdefault("CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS", "0")
     deny = s.setdefault("permissions", {}).setdefault("deny", [])
     for d in ["Bash(git push:*)", "Bash(pkill:*)", "Bash(killall:*)", "Bash(git commit --no-verify:*)",
-              "Read(~/.cookoff-secrets/**)", "Read(~/.mendix-mcp/**)",
+              "Read(~/.mxtk-secrets/**)", "Read(~/.*-secrets/**)", "Read(~/.mendix-mcp/**)",
               *[f"{v}({tk}/{d}/**)" for v in ("Edit", "Write") for d in ("skills", "agents", "bin", "project-bin", "ham")],
               "Edit(~/Mendix/mxcli-project-toolkit/**)", "Write(~/Mendix/mxcli-project-toolkit/**)"]:
         if d not in deny: deny.append(d)
