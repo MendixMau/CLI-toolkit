@@ -14,18 +14,27 @@
 #   - it is written bin/<x> and project-bin/<x> exists (project-bin/ is installed into a project's bin/); or
 #   - it is in PROJECT_SIDE below (created by init-project.sh in a project, never in the toolkit); or
 #   - the line carries the marker "(cut in this fork)" — prose that names a removed file ON PURPOSE.
+# The marker blinds its WHOLE line: put it on a line whose every path is cut, never one that also cites a live file.
+# A leading ./ on a token is ignored. Relative file arguments resolve against the directory you ran from.
 # Tokens with * < $ or { are patterns, not paths, and are skipped. Out of scope on purpose:
 # ROUTING-MENDIXCLI.md and LEAN.md (they are the cut/translation tables and name removed files by design).
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck disable=SC1091
+. "$ROOT/bin/lib/portable.sh"
+require_py
+FILES=()
+if [ $# -gt 0 ]; then
+  for a in "$@"; do case "$a" in /*) FILES+=("$a") ;; *) FILES+=("$PWD/$a") ;; esac; done
+fi
 cd "$ROOT" || exit 2
-if [ $# -gt 0 ]; then FILES=("$@"); else FILES=(CLAUDE.md README.md CONVERSION-RUNBOOK.md ROUTING.md HAM-PORT.md); fi
+if [ ${#FILES[@]} -eq 0 ]; then FILES=(CLAUDE.md README.md CONVERSION-RUNBOOK.md ROUTING.md HAM-PORT.md); fi
 for f in "${FILES[@]}"; do [ -f "$f" ] || { echo "check-dead-links: no such file: $f" >&2; exit 2; }; done
-python3 -I - "${FILES[@]}" <<'PY'
+"$PY" -I - "${FILES[@]}" <<'PY'
 import os, re, sys
 PROJECT_SIDE = {"tests/lib.js", "tests/results.jsonl"}
 MARK = "(cut in this fork)"
-TOK = re.compile(r'(?<![\w/.<$*{-])((?:bin|project-bin|project-tests|skills|tests|templates|pipelines|process|agents|ham|bug-logs)/[A-Za-z0-9_./-]*[A-Za-z0-9_]\.(?:sh|js|py|md|tsv|json|html))(?![\w*<{])')
+TOK = re.compile(r'(?<![\w/.<$*{-])(?:\./)?((?:bin|project-bin|project-tests|skills|tests|templates|pipelines|process|agents|ham|bug-logs)/[A-Za-z0-9_./-]*[A-Za-z0-9_]\.(?:sh|js|py|md|tsv|json|html))(?![\w*<{])')
 bad = 0; n = 0
 for f in sys.argv[1:]:
     for i, line in enumerate(open(f, encoding="utf-8"), 1):
