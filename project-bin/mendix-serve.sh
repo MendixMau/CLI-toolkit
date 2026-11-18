@@ -20,7 +20,7 @@
 # caller's pipe open (a `( cd && nohup … & )` start hung `| tail` for 5 minutes).
 root=$(cd "$(dirname "$0")/.." && pwd)
 name=$(basename "$root")
-MENDIX=${MENDIX_BIN:-${MENDIX_ENGINE_DIR:-$HOME/Mendix/engine}/mendix-cli/mendix}
+. "$(dirname "$0")/mendix-bin.sh"; resolve_mendix_bin || true
 case "$MENDIX" in *mendix-linux) MENDIX_STUDIO_PRO_ROOT=container ;; esac  # container mode: MxBuild lives in the container
 if [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ]; then
   # newest installed Studio Pro 11.16.x (the glob sorts 11.16.0 before 11.16.1); the CLI 11.16.1 refuses 11.16.0 and says so.
