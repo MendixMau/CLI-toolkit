@@ -226,7 +226,7 @@ else:
     deny = s.setdefault("permissions", {}).setdefault("deny", [])
     for d in ["Bash(git push:*)", "Bash(pkill:*)", "Bash(killall:*)", "Bash(git commit --no-verify:*)",
               "Read(~/.mxtk-secrets/**)", "Read(~/.*-secrets/**)", "Read(~/.mendix-mcp/**)",
-              *[f"Edit({tk}/{d}/**)" for d in ("skills", "agents", "bin", "project-bin", "ham")],  # Edit() covers every file-editing tool; Write() rules are warned about and never matched (Claude Code 2.1.327)
+              *[f"Edit(/{tk}/{d}/**)" for d in ("skills", "agents", "bin", "project-bin", "ham")],  # //abs = absolute path in Claude Code permission rules; Edit() covers every file-editing tool; Write() rules are warned about and never matched (Claude Code 2.1.327)
               "Edit(~/Mendix/mxcli-project-toolkit/**)"]:
         if d not in deny: deny.append(d)
     json.dump(s, open(p, "w"), indent=2); print("init: .claude/settings.json (env + denies merged)")
