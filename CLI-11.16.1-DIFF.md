@@ -9,7 +9,7 @@ Build and run need MxBuild 11.16.1 or a later 11.16 patch. This Mac has Studio P
 `mendix download-toolchain` ends with exit 44 on macOS arm64 ("The Mendix CDN has no MxBuild for osx-arm64, only for
 Linux and Windows"). The README says a dev build ships its own toolchain archive, installed with
 `install.sh --toolchain <folder>`; we do not have that archive. So `create-portable-package`, `run-app`,
-`(check-build)` and `(start-app!)` are all refused (MML2005) and every runtime claim below is UNVERIFIED.
+`(check-build)` and `(start-app!)` are all refused (MML2005) and every runtime claim below was UNVERIFIED on that Mac. On Linux x64 `mendix download-toolchain` provides MxBuild 11.16.1 and the build and start rows pass (see `ham/SMOKE-LINUX-11.16.1.md`, 2026-11-18).
 A project created or saved by the 11.16.1 CLI is also refused by the 11.16.0 CLI. Projects in the system temp folder
 are treated as temporary by MxBuild and removed after a build (README), so build outside /tmp.
 

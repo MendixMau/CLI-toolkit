@@ -2,7 +2,7 @@
 
 Branch `ham` of a local clone of mxcli-project-toolkit, forked at `7d7594b0` (2026-11-05). It has no `origin` and
 is never pushed. The engine for Stages 5 to 7 is **Mendix CLI 11.16.1** (formerly HAM, command `mendix`):
-`~/Mendix/engine/mendix-cli/mendix` (`MENDIX_ENGINE_DIR` moves the folder, `MENDIX_BIN` overrides the file), Java 25. Build and run need
+`~/Mendix/engine/mendix-cli/mendix` (resolved by `project-bin/mendix-bin.sh`: `MENDIX_BIN`, then `MENDIX_ENGINE_DIR` default, then PATH), Java 25. Build and run need
 MxBuild 11.16.1 or a later 11.16 patch: Studio Pro 11.16.0 Beta is refused, and on macOS arm64 `download-toolchain` has no
 package (see CLI-11.16.1-DIFF.md). Kit round 4 is the port to these names; round 3 targets 11.16.0.
 First user: arm H of the first build experiment (night of 2026-11-05).
@@ -88,13 +88,14 @@ All of these passed:
 
 The smoke caught one trap: `add-entity!` needs a symbol name (MML5009). It is now in the idioms.
 
-## Not tested, open risks
+## Not tested, open risks (updated 2026-11-18)
 
-- **Claude Code itself was never connected** through `.mcp.json`. Only curl and mcp-call.py were. The env
-  expansion of `${MENDIX_MCP_URL}` and of the Bearer header is per the brief and matches the harness's .mcp.json.
-- **`(start-app! 'keep-data)` through the kit:** verified on the earlier probe, not re-run in kit-test. The page
-  bundle loss after a warm rebuild (rc.10) is not re-checked on 11.16.
-- **Helper branches** (`branch!`, `merge! 'check`, `merge!`): taken from the server skills, not exercised tonight.
+- **Proved on Linux x64, 2026-11-18** (issue #12; table and exact output in `ham/SMOKE-LINUX-11.16.1.md`): Claude Code 2.1.327
+  over `.mcp.json` (read, apply, `(save!)`), `branch!` / `merge! 'check` / `merge!`, `start-app! 'keep-data` (data kept across a
+  restart, with a control), `run-microflow!`, one Playwright journey with `tests/lib.js`, `mendix-gate.sh check` and `build`.
+- **Still not tested:** macOS (the 2026-11-06 smoke above was the last run there); the page bundle loss after a warm rebuild
+  (rc.10) on 11.16; Claude Code **interactive** approval flow of the project server (only `-p` was run); a helper branch with a
+  conflicting change (`merge!` with `'ours` / `'theirs` / `'keep-both`); `app-run.sh` on Linux. Git Bash / Windows. The claim that `Write()` deny rules are never matched comes from a Claude Code warning text seen once; it was not evidenced further, and the new `//abs` form of the `Edit()` rules was not tested against an edit attempt.
 - **mendixcli-pack.sh with a real module brief:** only its no-brief exit was run.
 - The rc.10 lines in the gotchas: Marketplace import checks, CE0108 false positives, the scheduled-event HOCON
   issue, the licence seats. All unverified on 11.16.

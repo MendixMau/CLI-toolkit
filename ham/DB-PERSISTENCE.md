@@ -2,7 +2,24 @@
 
 > Folded into the Mendix CLI fork 2026-11-06 from the private ham notes (HAM rc.10 era). Mendix CLI = HAM; `ham-*` files are now `mendixcli-*`. Re-check each claim on 11.16 before relying on it.
 
-Status: **probe done 2026-10-23: the mixed route works, with conditions.** Proposal items 2–4 still open. Written 2026-10-23 from the HAM cook-off arm (example-app slice 1).
+## Verdict on 11.16.1 (2026-11-18, Linux x64, issue #11): PASS on one Linux x64 run, both routes keep the data
+
+Probe: local PostgreSQL 16, empty database `persist`, a scratch app (blank app + `Item` entity + an after-startup microflow that creates one `Item` named `boot` on every start).
+`bin/mendix-gate.sh build --keep` made the package, `bin/mendix-postgres-run.sh` wrote the Postgres block into `etc/configurations/Default.conf` and ran `bin/start`.
+
+| Step | Item rows (`select id,name,qty from "myfirstmodule$item" order by id`) | `System.User` |
+|---|---|---|
+| boot 1 (empty DB, 12 s to HTTP 200) | `7036874417766549\|boot\|1` | 3 rows, ids 7881299347898592 .. 13510798882111617 |
+| stop (process gone, `http after stop: 000`) | | |
+| boot 2 (same package dir, same DB) | `7036874417766549\|boot\|1` (kept) and `7036874417779368\|boot\|1` (new) | same 3 rows, same ids |
+
+The row of boot 1 survived with its id; boot 2 added its own. Neither checked table (`Item`, `System.User`) was reset by the restart. So `mendix run-app`'s empty-database behaviour (F-17) is avoidable on 11.16.1 with the packaged route.
+Also proved, on the dev route: `(start-app! 'keep-data)` keeps the built-in database across stop/start (assert microflow `finished` after restart; `failed` without `'keep-data`; see `ham/SMOKE-LINUX-11.16.1.md`). So the "adopt the mxcli run lane" fallback in the issue is not needed: the CLI's own `start-app! 'keep-data` is the keep-the-data lane for development, and Postgres is for a packaged run that must outlive a CLI restart.
+
+Conditions: password 12+ characters (`MX_ADMIN_PASSWORD`, CW8465); values inline in `Default.conf`, never `include file(...)` (silently ignored); the app must not run twice on the same package dir.
+Not measured: that the rows were written by the after-startup microflow and not by a user through the UI; freeing licence seats with `delete from "system$session"` (old step 4); restart time of the packaged route after a model change (it needs a new package; there is no hot reload there); a Postgres major other than 16; macOS.
+
+Older status (rc.10 era): **probe done 2026-10-23: the mixed route works, with conditions.** Proposal items 2–4 still open (item 1, the probe, is superseded by the verdict above; items 2–4 stay open; probe step 4, freeing licence seats, was not measured). Written 2026-10-23 from the HAM cook-off arm (example-app slice 1).
 Tracked in BUGS.md (row DB) and compare.html.
 
 ## The problem in one line
