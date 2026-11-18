@@ -33,6 +33,9 @@ jobs:
       - name: Routing tables in sync with skill-routing.tsv (render-routing.sh --check)
         run: bin/render-routing.sh --check
 
+      - name: Front-door docs name no missing file (check-dead-links.sh)
+        run: bin/check-dead-links.sh
+
       - name: MDL rules by kind cover every rule and match skills/generated (mdl-rules.sh --check)
         run: bin/mdl-rules.sh --check
 
