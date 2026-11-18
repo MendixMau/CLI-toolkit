@@ -26,7 +26,7 @@
 #                                  copies raw entry text (<= 600 chars each), so the draft opens with a SCRUB
 #                                  BEFORE COMMIT banner and carries no project name.
 #
-# WHAT IT WRITES. contrib/inbox/<date>-project-<hash>-{bugs,promotions,patches,metrics,gotchas}.md in the TOOLKIT
+# WHAT IT WRITES. contrib/inbox/<date>-project-{bugs,promotions,patches,metrics,gotchas}.md in the TOOLKIT
 # clone this script runs from. It never commits — REVIEW EVERY GENERATED FILE FOR CLIENT DATA
 # before committing (the inbox is tracked, so check-no-client-data.sh scans it, but the
 # denylist cannot know your client's name).
@@ -60,9 +60,9 @@ done
 [ -n "$PROJECT_DIR" ] && [ -d "$PROJECT_DIR" ] || {
   echo "usage: bin/harvest-learnings.sh <project-root> [--to <inbox-dir>]" >&2; exit 2; }
 PROJECT_DIR="$(cd "$PROJECT_DIR" && pwd)"
-# The drafts land in a PUBLIC inbox: the folder name is never written into a file name or a draft.
-# PROJECT_NAME is a stable label (same folder -> same label) instead.
-PROJECT_NAME="project-$(printf '%s' "$(basename "$PROJECT_DIR")" | cksum | cut -d' ' -f1)"
+# The drafts land in a PUBLIC inbox: the folder name (or a hash of it, which a short name makes guessable) is
+# never written into a file name or a draft. PROJECT_NAME is the fixed label "project".
+PROJECT_NAME="project"
 STAMP="$(date +%Y-%m-%d)"
 # --to <dir>: drafts land in a COMPANY BRAIN's inbox (templates/company-brain/) instead of the
 # toolkit's contrib/inbox/ — the lower-bar destination for learnings that name a client or a
@@ -282,18 +282,18 @@ if [ -f "$FIND" ]; then
   # Entry = a '#'-heading and its body; a file with no headings: each top-level bullet is an entry.
   awk '
     BEGIN { h = 0 }
-    { lines[NR] = $0; if ($0 ~ /^#{2,4} /) h = 1 }
+    { lines[NR] = $0; if ($0 ~ /^###?#? /) h = 1 }
     END {
       for (i = 1; i <= NR; i++) {
         l = lines[i]
-        start = h ? (l ~ /^#{2,4} /) : (l ~ /^[-*] /)
+        start = h ? (l ~ /^###?#? /) : (l ~ /^[-*] /)
         if (start) { if (buf != "") printf "%s\001", buf; buf = l "\n" }
         else if (buf != "") buf = buf l "\n"
       }
       if (buf != "") printf "%s\001", buf
     }' "$FIND" | while IFS= read -r -d $'\001' entry; do
-    first="$(printf '%s' "$entry" | head -1 | sed -E 's/^(#{2,4}|[-*]) *//; s/[~*`]//g; s/^[0-9]{4}-[0-9]{2}-[0-9]{2}[^:]*: *//')"
-    slice="$(printf '%s' "$first" | sed -E 's/^(F|B)-[0-9]+[: ]*//; s/^[0-9]{4}-[0-9]{2}-[0-9]{2}[^:]*: *//' | cut -c1-40)"
+    first="$(printf '%s' "$entry" | head -1 | sed -E 's/^(#{2,4}|[-*]) *//; s/[~*`]//g; s/^[0-9]{4}-[0-9]{2}-[0-9]{2}( *(—|-) *row [0-9]+)?:? *//')"
+    slice="$(printf '%s' "$first" | sed -E 's/^(F|B)-[0-9]+[: ]*//; s/^[0-9]{4}-[0-9]{2}-[0-9]{2}( *(—|-) *row [0-9]+)?:? *//' | cut -c1-40)"
     [ -n "$slice" ] || continue
     if ! grep -qiF -e "$slice" "$KNOWN" 2>/dev/null; then
       body="$(printf '%s' "$entry" | tail -n +2 | sed '/^[[:space:]]*$/d' | tr '\n' ' ' | cut -c1-600)"
