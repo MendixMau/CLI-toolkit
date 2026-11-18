@@ -15,8 +15,7 @@
 # Before the first start of a new project: run project-bin/run-settings.scm once (see the gotchas skill), or the
 # runtime exits 104 / 101.
 root=$(cd "$(dirname "$0")/.." && pwd)
-MENDIX=${MENDIX_BIN:-$HOME/Mendix/pilot-runs/engine/mendix-cli-11.16-1113/mendix}
-JAVA_HOME=${MENDIX_JAVA_HOME:-/Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home}
+MENDIX=${MENDIX_BIN:-${MENDIX_ENGINE_DIR:-$HOME/Mendix/engine}/mendix-cli/mendix}
 if [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ]; then
   # newest installed Studio Pro 11.16.x (the glob sorts 11.16.0 before 11.16.1); the CLI 11.16.1 refuses 11.16.0 and says so.
   # MENDIX_TOOLCHAIN (a toolchain folder) wins over this and is never overridden here.
@@ -34,9 +33,10 @@ url() { grep -oE 'https?://(localhost|127\.0\.0\.1):[0-9]+/?' "$log" 2>/dev/null
 case "${1:-}" in
   start)
     alive && { echo "app-run: already running: $(url)"; exit 0; }
+    case "$MENDIX" in *mendix-linux) ;; *) . "$(dirname "$0")/mendix-java.sh"; resolve_java25 || exit 2 ;; esac  # container mode never uses the host JDK
+    [ -x "$MENDIX" ] || { echo "app-run: no mendix at $MENDIX (the CLI is expected at \${MENDIX_ENGINE_DIR:-~/Mendix/engine}/mendix-cli/mendix; move it there or set MENDIX_BIN)" >&2; exit 2; }
     mkdir -p "$state"; : > "$log"; chmod 600 "$log"; cd "$root" || exit 2
-    JAVA_HOME=$JAVA_HOME PATH="$JAVA_HOME/bin:$PATH" \
-      nohup "$MENDIX" run-app "$mpr" </dev/null >>"$log" 2>&1 &
+    nohup "$MENDIX" run-app "$mpr" </dev/null >>"$log" 2>&1 &
     echo $! > "$pidf"
     i=0; while [ $i -lt 600 ]; do
       alive || { echo "app-run: the run ended before it was ready:" >&2; grep -E 'ERROR|CRITICAL|mendix:' "$log" | head -12 | redact >&2; exit 1; }

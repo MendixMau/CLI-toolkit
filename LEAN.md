@@ -1,6 +1,6 @@
 # LEAN.md: the lean HAM kit (branch kit-lean, from kit-round-1)
 
-Goal: a short route and method text in Mendix CLI 11.16 forms. Input: pilot-runs/toolkit-audit.
+Goal: a short route and method text in Mendix CLI 11.16 forms. Input: the toolkit audit.
 Tracked files 1423 to 284 (markdown 422 to 121). Skills 151 to 81 files. mxcli/MDL mentions in skills/*.md 1656 to 167.
 ## Cut, by folder (before to after)
 - tests 715 to 26 (kept run-tests.sh, wave2 runner, fixtures for gate, routing, status, journeys, interview gate)

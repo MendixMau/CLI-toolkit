@@ -14,7 +14,7 @@ mxcli command, `ROUTING-MENDIXCLI.md` gives the translation; a command it does n
 
 | Piece | What | Where |
 |---|---|---|
-| CLI | `~/Mendix/pilot-runs/engine/mendix-cli-11.16-1113/mendix` (11.16.1, full path, always; `MENDIX_BIN` overrides) | `mendix help <cmd>` |
+| CLI | `$MENDIX_ENGINE_DIR/mendix-cli/mendix`, default `~/Mendix/engine/mendix-cli/mendix` (11.16.1, full path, always; `MENDIX_BIN` overrides) | `mendix help <cmd>` |
 | MCP server | `bin/mendix-serve.sh start|stop|status|env` (defers to a server already on the port, e.g. the harness's for arm H on 7363); tools `mcp__mendix__read` (dry run, dropped branch), `mcp__mendix__apply` (one transaction) | one per project, one client |
 | Server skills | `(skill 'mendix)` first, then the domain skill a row needs (`mendix-domain-model`, `-microflows`, `-pages`, `-ui-design`, `-security`, `-workflows`, `-integrations`, `-app-run`, `-app-testing`, `-review`, `-project`). Load each once per conversation. Do not copy their text into files. | the server |
 | Kit skills | `skills/mendixcli-gotchas.md` (traps, verified status per line), `skills/mendixcli-idioms.md` (forms agents guess wrong) | this toolkit |
