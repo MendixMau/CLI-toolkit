@@ -87,7 +87,7 @@ at Stage 6 and 7 close. Never `mendix create-portable-package` by hand into the 
 
 ## Running the app and the UI loop
 
-After a page row: save, `(start-app! 'keep-data)`, curl one `dist/pages/<Module.Page>.js` (200, else the
+When a page row's LOOK is due (Pipeline mode, below): save, `(start-app! 'keep-data)`, curl one `dist/pages/<Module.Page>.js` (200, else the
 page-bundle cycle in the gotchas), one `shot()`, open the PNG, the four questions of `ui-loop.md`. Summarise a
 `start-app!` result (URL, `applied`); it carries sign-in passwords. `(app-log 'error)` before guessing at a failure.
 A constant added or a module imported: `bin/mendix-constants.sh body` through apply, `(save!)` alone, start (B-2).
@@ -104,11 +104,9 @@ browser tests 31 to 56 min per arm). So:
 
 | | high-speed | balanced (default) | high-quality |
 |---|---|---|---|
-| `mendix check` per row | always | always | always |
-| Restart (`start-app!`) | once per module, at close | once per flow (batch the fixes of one flow) | once per flow, and before every LOOK |
+| Restart (`start-app!`) | none between rows; one per polish round at module close | once per flow, before that flow's LOOK and journeys | same as balanced |
 | Journeys between restarts | none | only those reaching the pages the flow changed | the journeys of every reached page |
-| LOOK, per page row | none | one at 1280 | 390 and 1280 |
-| LOOK, module's first page row | none | + 390 | 390 and 1280 |
+| LOOK, per page row (a module's first page also at 390) | none | 1280 | 390 and 1280 |
 | Module close | all journeys + a written LOOK, polish max 3 rounds | same, max 3 rounds | same, max 5 rounds; full build before every push to a shared remote |
 
 `UI polish: <N>% / <R> rounds` in PROJECT.md still overrides the rounds. There is no fidelity score on this route:
