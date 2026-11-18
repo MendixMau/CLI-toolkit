@@ -72,7 +72,15 @@ li{margin:3px 0}
 <li><b>No unit-test runner, no trace, no database assertions.</b> Marketplace download still needs mxcli. <span class="note">testing-shape.md:42, gotchas:76</span></li>
 <li><b>Gates see only saved work.</b> Running them beside the server is verified on 11.16.0 only. <span class="note">gotchas:45</span></li>
 </ul>
-<p class="note">Smoke-test results for MCP and the Linux CLI were not available when this was written. They are to be folded in here when they arrive.</p>
+<h3>Linux x64 smoke test, 11.16.1 (verdict: GO-WITH-FIXES)</h3>
+<p>A Linux agent built, checked, packaged and ran a small app headless. MCP works.</p>
+<ul>
+<li><b>Pass:</b> download and checksum; toolchain (33 s); MCP over HTTP with a bearer token, <code>read</code>/<code>apply</code> under 0.1 s per call, every element applied first time; <code>mendix check</code> 0 errors (1.4 s); portable package 372 MB (41–43 s); REST GET over Postgres 16.</li>
+<li><b>Fix first:</b> JDK 25 must be installed (<code>CE6208</code>); scripts hardcode the macOS JDK path and assume colima/arm64.</li>
+<li><b>Database:</b> <code>run-app</code> ignores DB settings and always uses HSQLDB. Postgres works only via the package's <code>Default.conf</code> plus <code>bin/start</code>. This is the route for the bench.</li>
+<li><b>Not yet proven:</b> <code>start-app!</code> / <code>run-microflow!</code> via MCP (no headless way to seed data), stdio MCP, a Claude Code <code>.mcp.json</code> client, grid rows with real data.</li>
+</ul>
+<p class="note">Details: learnings.md L-16 to L-25.</p>
 
 <h2>3. Catch-up: what HAM should take over from upstream (section A)</h2>
 <p>Classification: <b>as-is</b> = copy and route. <b>adapt</b> = keep the method, swap the evidence source to HAM's (GATE-LOG.tsv, tests/results.jsonl, scripts/*.scm).</p>

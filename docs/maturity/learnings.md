@@ -3,6 +3,21 @@
 One line per learning. Status: **V** = verified on a real run (source cited), **D** = desk finding from repo text,
 **U** = claimed but unverified on 11.16.1. Newest first. Add, never rewrite; supersede with a new line.
 
+## 2026-11-18 — Linux x64 smoke test (11.16.1, cloud container, verdict GO-WITH-FIXES)
+
+| # | Learning | Status | Evidence |
+|---|---|---|---|
+| L-16 | Linux CLI release zip verifies (sha256 matches SHA256SUMS); `download-toolchain 11.16.1` = 820 MB download, 1.6 GB on disk, 33 s. | V | smoke run 2026-11-18 |
+| L-17 | MCP works on Linux: `run-mcp-server <mpr> --http --port <p>` with `MENDIX_MCP_TOKEN`; tools `read`/`apply`; entity, microflows, published REST, page, security all applied first time, <0.1 s per call. stdio transport and a Claude Code `.mcp.json` client not tested. | V / U | smoke run 2026-11-18 |
+| L-18 | JDK 25 is a hard prerequisite: check fails `CE6208 ... Java 25`, package fails `System Java 25 is required`. Linux fix: `apt-get install openjdk-25-jdk-headless`. Scripts hardcode the macOS Temurin path. | V | smoke run 2026-11-18 |
+| L-19 | `run-app` ignores `MX_*` / `MXRUNTIME_*` DB settings and always uses HSQLDB. Postgres worked only by editing `etc/configurations/Default.conf` in the unzipped portable package and running `bin/start`. | V | smoke run 2026-11-18 (narrows P-2) |
+| L-20 | `include file("etc/Default")` in the package config is silently ignored (no logs, no admin user; errors `560`, `Security level should be set to CHECKEVERYTHING`). | V | smoke run 2026-11-18 |
+| L-21 | `create-portable-package` refuses an existing output file; package 372 MB, 41–43 s. `mendix check` 1.4 s on a small app. | V | smoke run 2026-11-18 |
+| L-22 | `set-security-level!` wants lowercase `'off` (else `MML2002`); demo passwords need 12+ chars (`CW8465`); trial license caps sessions (`402`). | V | smoke run 2026-11-18 |
+| L-23 | Single-opener rule holds on 11.16.1: stop the MCP server before `check`, `run-app` and packaging. | V | smoke run 2026-11-18 |
+| L-24 | `start-app!` / `run-microflow!` via MCP not exercised; there is no proven headless way to run a microflow to seed data. | U | smoke run 2026-11-18 |
+| L-25 | `mendix-container.sh` / `mendix-linux` assume macOS + arm64 (colima, fixed IP); on Linux bypass with `MENDIX_BIN` pointing at the CLI. | V | smoke run 2026-11-18 |
+
 ## 2026-11-18 — maturity review (desk, no CLI available in the review container)
 
 | # | Learning | Status | Evidence |
@@ -26,7 +41,7 @@ One line per learning. Status: **V** = verified on a real run (source cited), **
 ## Open probes (owner's machine, both CLIs installed)
 
 - P-1 Re-run the hybrid probe on HAM 11.16.1 + current mxcli (protocol in the maturity report, § Hybrid).
-- P-2 External-DB route for `run-app` / `start-app!` (`ham/DB-PERSISTENCE.md` steps 1–4).
+- P-2 External-DB route: `run-app` ignores DB env vars (L-19); the package `Default.conf` + `bin/start` route works. Still open: `start-app!` and a scripted config writer.
 - P-3 B-37 slot leak and gates-beside-server on 11.16.1.
-- P-4 Claude Code connected through `.mcp.json` end to end (`HAM-PORT.md` "Not tested").
+- P-4 Claude Code connected through `.mcp.json` end to end (HTTP MCP verified with a custom client, L-17) (`HAM-PORT.md` "Not tested").
 - P-5 UnitTesting Marketplace module driven from the CLI as a unit rung.
