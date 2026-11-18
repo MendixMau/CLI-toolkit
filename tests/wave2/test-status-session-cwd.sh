@@ -56,5 +56,8 @@ b="$(run "$O" --brief)"
 printf '%s\n' "$b" | grep -qF "CWD     session cwd $O is not the project root (it belongs to $O):" \
   && ok "E another project's folder: the line names it" || bad "E another project's folder: the line names it" "$(printf '%s\n' "$b" | head -1)"
 
+printf '%s\n' "$(run "$O" --brief)" | grep -qF " · mode balanced" && ok "F no mode line: mode balanced" || bad "F no mode line: mode balanced"
+printf '%s\n' "$(MXTK_PIPELINE_MODE=High-Quality run "$O" --brief)" | grep -qF " · mode high-quality" && ok "F High-Quality env: mode high-quality" || bad "F High-Quality env: mode high-quality"
+
 echo "-- $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]
