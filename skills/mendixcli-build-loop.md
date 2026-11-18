@@ -76,7 +76,7 @@ blank-fix did it, B-1..B-4; with `init-project.sh --blank` init did it; do not r
 gotchas §Running the app). One entity + access, one
 microflow, one page with a URL, one nav item, one demo user role → `bin/mendix-gate.sh all skeleton` →
 `(start-app! 'keep-data)` → curl the page bundle `dist/pages/<Module.Page>.js` for 200 → one journey with
-`tests/lib.js` → one screenshot opened and looked at → register line `Skeleton proven <date>: …` in PROJECT.md.
+`tests/lib.js` → one screenshot opened and looked at → register line `Skeleton proven <date>: …` in PROJECT.md. The `skeleton` obligation (owner: build) reads `docs/skeleton-proof.md`, whose first line states the denominator (`N of N skeleton steps proven`) followed by one line per step with its evidence.
 
 ## When MxBuild runs
 
