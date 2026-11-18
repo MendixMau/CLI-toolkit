@@ -7,7 +7,7 @@ model engine. From Stage 5 on, this file is the router; the loop itself is `skil
 Adapted from the arm-B routing of an earlier HAM run (example-app, 2026-10-26, every file opened), with
 HAM rc.10 names moved to 11.16: the entry skill is `mendix` (was `mendix-model`), the kit files are `mendixcli-*`
 (were `ham-*`), and the per-row gate is `bin/mendix-gate.sh check` (`mendix check`, 0 errors). Paths are relative to
-this toolkit; `$MXTK_COMPANY_BRAIN/skills/...` are skills of an optional private company brain (`MXTK_COMPANY_BRAIN`=its checkout; unset or missing = skip those rows, no script reads them). Classes:
+this toolkit; `<company-brain>/skills/...` are skills of an optional private company brain: `bin/wire-company-brain.sh <project-root> <company-brain-dir>` points a project at it (agents read `<company-brain-dir>/ROUTING.md`); with no brain wired, skip those rows. No script reads them. Classes:
 
 - **N**: use as written (judgement, test method, Playwright, screenshots).
 - **T**: the method holds but the file names mxcli/MDL; the note gives the Mendix CLI translation. When a T file
@@ -83,9 +83,9 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 | Popup microflow with a retry branch | skills/learned-popup-navigation.md | N: close before you show |
 | Page or snippet, before the first widget | skills/ui-preflight-pages.md | T: wireframe, tokens, gallery reuse, cross-check. `mxcli impact/callers` = `(usages 'X)`; DESCRIBE PAGE = `(page-view 'M.P)` |
 | Writing or reviewing a page | skills/design-spacing.md | N: Atlas spacing classes are the same in Mendix CLI |
-| Designing or reviewing a page | $MXTK_COMPANY_BRAIN/skills/calm-ui.md | N |
-| A page with more than one grid | $MXTK_COMPANY_BRAIN/skills/one-main-grid-tabs.md | N |
-| Workflow task page or inbox | $MXTK_COMPANY_BRAIN/skills/task-page-pattern.md | T: `list snippets in WorkflowCommons` = `(documents 'Snippet 'WorkflowCommons)` |
+| Designing or reviewing a page | <company-brain>/skills/calm-ui.md | N |
+| A page with more than one grid | <company-brain>/skills/one-main-grid-tabs.md | N |
+| Workflow task page or inbox | <company-brain>/skills/task-page-pattern.md | T: `list snippets in WorkflowCommons` = `(documents 'Snippet 'WorkflowCommons)` |
 | Designing or reviewing a workflow's shape | skills/workflow-structure-rules.md | T: the shape rules hold for any writer. The MDL "proven / hand-add in SP" table does not apply. `mxcli check` = `(diagnostics-of 'M 'error)` + `bin/mendix-gate.sh check` |
 | Collapsible sidebar nav | skills/learned-sidebar-collapse-icons.md | T: an icon per menu item, written with the forms `(navigation-view)` prints; CSS part as written |
 | A constant, a key, a PAT | skills/learned-constants-and-secrets.md | T: values live in the Default configuration; `bin/mendix-constants.sh body` (through apply) writes them into the MicroflowConstants custom setting (mendixcli-gotchas.md B-2), re-run after every constant change. No `.mxcli/constants.json`. Values reach the model only through the project secrets route (PROJECT.md), never an MCP call |
@@ -96,7 +96,7 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 |---|---|---|
 | Gate per row, before the next row | skills/iterative-build-loop.md | T: next row only after this one passes: dry run clean, `apply`, merge, `(save!)`, `bin/mendix-gate.sh check` = `(build ok)`, row's coverage items checked. The `done-` rename = TIMELOG row + `Step <n>` commit. Skip exec.sh, SP reopen. Loop: skills/mendixcli-build-loop.md |
 | After every page row | skills/ui-loop.md | T: `(save!)`, `(start-app! 'keep-data)`, one lib.js `shot()`, four questions. Ignore exec.sh, `--watch`, app-restart.sh |
-| Any claim that a UI works | $MXTK_COMPANY_BRAIN/skills/verify-rendered-ui-by-looking.md | N |
+| Any claim that a UI works | <company-brain>/skills/verify-rendered-ui-by-looking.md | N |
 
 ### PROVE and RUN rows (testing)
 
@@ -108,14 +108,14 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 | Writing a scenario run | project-bin/journeys-lib.js (project: tests/lib.js) | Mendix CLI: login, xas-checked logout, `step()`, `pickCombo`, `shot` |
 | Proving a module's journey | skills/journey-proof.md | T: claims, named positive controls and verdict rules hold. Runner = lib.js `step()`, not journey-runner.js (spawns `mxcli oql`). Data rung = read the row back in the UI as a second role. No OTel |
 | Writing a journey contract | skills/journey-examples.md | T: use its fields (persona, claim, requirement pointer, control) per scenario; executed by lib.js |
-| Any UI test run | $MXTK_COMPANY_BRAIN/skills/ui-safety-net.md | T: guards a–c (sign-out, error dialog, console/HTTP) hold. Guard d reads `.mxcli/runtime.log`: use `(app-log 'error)` over the action window. Skip OTel |
+| Any UI test run | <company-brain>/skills/ui-safety-net.md | T: guards a–c (sign-out, error dialog, console/HTTP) hold. Guard d reads `.mxcli/runtime.log`: use `(app-log 'error)` over the action window. Skip OTel |
 | An e2e step reports a UI defect | skills/e2e-locators-that-lie.md | N: the shared copy is the newer one; PT copy also N |
 | Beyond the happy path | skills/unhappy-path-testing.md | T: DESCRIBE = `(page-view)` / `(entity-view)` for required fields and lengths |
 | Every module before done; a click does nothing | skills/wiring-sweep.md | T: `mxcli playwright snapshot/click` = `playwright-cli` or lib.js. Element list from `(page-view 'M.P)`, page set from `(documents 'Page 'M)` |
 | Fuzz net after journeys pass | skills/monkey-test.md | T: rules hold. monkey.js has no mxcli call but needs the toolkit harness's helpers.js/config.js: port the rules to a lib.js script |
 | A grid or list shows empty | skills/empty-widget-triage.md | T: UI / data / security split holds. SHOW SECURITY MATRIX = `(role-matrix 'M)`; DESCRIBE ENTITY = `(entity-view 'M.E)`; rebuild = `(start-app! 'keep-data)`; no OQL count |
-| Validation messages vanish; date input odd | $MXTK_COMPANY_BRAIN/skills/mendix-runtime-validation-race-and-native-date.md | N |
-| Parallel runs; a batch over 20 min | $MXTK_COMPANY_BRAIN/skills/trial-licence-budget.md | T: 6-seat and 2–4 h limits hold. licence-budget.py reads `.mxcli/runtime.log`: count seats by hand, look for licence lines in `(app-log)`. Seat jam fix = restart (keep-data) |
+| Validation messages vanish; date input odd | <company-brain>/skills/mendix-runtime-validation-race-and-native-date.md | N |
+| Parallel runs; a batch over 20 min | <company-brain>/skills/trial-licence-budget.md | T: 6-seat and 2–4 h limits hold. licence-budget.py reads `.mxcli/runtime.log`: count seats by hand, look for licence lines in `(app-log)`. Seat jam fix = restart (keep-data) |
 | Load test, on request only | skills/load-test.md | N |
 
 ### Module close
@@ -127,10 +127,10 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 | Every 2–3 modules | skills/process-coherence-pass.md | T: QUAL004 / catalog graph = `(unused-documents 'M)`, `(module-edges '(M ...))`, `(usages)`, `(pages-showing 'M.E)`. Count modules by hand (no coherence-cadence input) |
 | Loop bodies in a module | skills/microflow-loop-antipatterns.md | T: `(loop-pitfalls 'M.MF)` + `(microflow-view 'M.MF)` in place of app-facts MDL |
 | A review pass runs more than once | skills/improvement-register.md | N: skip the "Ingesting mxcli lint" section |
-| A gate goes green | $MXTK_COMPANY_BRAIN/skills/sense-gates-not-just-green.md | N |
-| Findings from several passes → one list | $MXTK_COMPANY_BRAIN/skills/findings-to-triage-plan.md | N |
+| A gate goes green | <company-brain>/skills/sense-gates-not-just-green.md | N |
+| Findings from several passes → one list | <company-brain>/skills/findings-to-triage-plan.md | N |
 | A report is about to be published | skills/finding-disposition.md | N |
-| Whole-app UI pass | $MXTK_COMPANY_BRAIN/skills/full-ui-loop.md | T: SHOW MODULES = `(review-modules)`; drop the Docker/DB section; `start-app! 'keep-data` |
+| Whole-app UI pass | <company-brain>/skills/full-ui-loop.md | T: SHOW MODULES = `(review-modules)`; drop the Docker/DB section; `start-app! 'keep-data` |
 
 ### End of the run
 
@@ -139,7 +139,7 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 | Every requirement claimed by a built row | skills/coverage-ledger.md | T: ledgers are in architecture/modules/. coverage-check.sh has no mxcli call. Acceptance cells written as SHOW/DESCRIBE: re-run them by hand as Mendix CLI views |
 | End of a build+test cycle | skills/test-result-audit.md | T: audit lib.js results, screenshots and REPORT.md in place of docs/report.json; DESCRIBE USER ROLE = `(security-view)` |
 | Narrated proof for a stakeholder | skills/e2e-evidence-report.md | T: DB evidence = before/after in the UI; logs = `(app-log)` |
-| Every number in REPORT.md | $MXTK_COMPANY_BRAIN/skills/honest-figures-no-zero-for-missing-file.md | N |
+| Every number in REPORT.md | <company-brain>/skills/honest-figures-no-zero-for-missing-file.md | N |
 | Retrospective | skills/close-the-loop.md | T: Mendix CLI trap → mendixcli-gotchas.md; Mendix CLI defect → REPORT.md; decision → PROJECT.md. Skip close-task.sh, `mxcli brain`, BUILD-LOG |
 
 ## 2. Cut from this fork (not on any route)
