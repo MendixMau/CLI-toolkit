@@ -56,7 +56,7 @@ that no route is left dead.
   model-stamp, install-project-hooks, module-close, review-module, session-check, close-task, fixture-manifest, and
   the mxpatch/mxunit/wf-*/mf-canvas python helpers.
 - **bin:** exec-approval, mdl-rules, mdl-scan, bug-lookup, file-bugs, run-hub, wire-agents, init-agents, and the
-  bug-logs/mxcli-bugs.md ledger.
+  bug-logs/mxcli-bugs.md ledger (cut in this fork).
 - Kept although it names mxcli: `conversion-runbook.md`, with banners on Stage 5, 6, 7 and §4.
 
 ## Assumptions (ASSUMED, nobody to ask)
