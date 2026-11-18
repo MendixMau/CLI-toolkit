@@ -21,13 +21,13 @@
 # Agents installed into <project>/.claude/agents/. Explicit, NOT a glob over agents/*.md —
 # a glob installs any doc that happens to sit in agents/ as an extra agent, and one without
 # YAML frontmatter is silently broken in the target project.
-MXTK_AGENTS="ba-agent.md architect-agent.md mdl-agent.md gate-agent.md test-agent.md review-agent.md"
+MXTK_AGENTS="ba-agent.md architect-agent.md build-agent.md gate-agent.md test-agent.md review-agent.md"
 
 # Stage subsets for init-agents.sh. Their union MUST equal MXTK_AGENTS — asserted below,
 # so a new agent added to MXTK_AGENTS and forgotten here fails loudly at source time
 # instead of quietly never being scaffolded (the exact failure this file was written for).
 MXTK_AGENTS_STAGE_P="ba-agent.md architect-agent.md"
-MXTK_AGENTS_STAGE_BUILD="mdl-agent.md gate-agent.md test-agent.md review-agent.md"
+MXTK_AGENTS_STAGE_BUILD="build-agent.md gate-agent.md test-agent.md review-agent.md"
 
 # Scripts copied from toolkit project-bin/ into <project>/bin/, in three groups:
 #   1-7  the crash net            snapshot / restore / guarded exec / SP handling
@@ -129,7 +129,7 @@ MXTK_AGENTS_STAGE_BUILD="mdl-agent.md gate-agent.md test-agent.md review-agent.m
 # runs it per module (informational; see project-bin/mf-canvas-facts.py header).
 # model-scope.py joined on 2026-10-21: it imports mxpatch.py (and through it mxunit_bson.py) from
 # its own directory. It puts back units a write changed only in XPath whitespace (mxcli#1596).
-MXTK_PROJECT_BIN="reload.sh module-close.sh build-tree.py row-groups.sh process-map.js process-map.template.html app-restart.sh test-scratch.sh script-owners.sh describe-baseline.sh assemble-prototype.js prototype-route.js check-prototype-links.js wf-add-path-terminators.py wf-set-call-captions.py model-scope.py mf-canvas-facts.py mxunit_bson.py mxpatch.py _common.sh app-facts.sh _claims.sh snapshot-mpr.sh restore-mpr.sh exec.sh idempotence-check.sh persona-preflight.sh affected-tests.sh rollback-scan.sh rollback-scan.py rollback-effects.tsv look-ledger.sh look-shots.js save-sp.sh restart-sp.sh check-sp-health.sh verify-module.sh harness-scan.sh test-stack-up.sh fixture-manifest.sh check-root-clean.sh lint-gate.sh lint-trend.sh metrics-ledger.sh metrics-trend.sh close-task.sh conformance-check.sh coverage-preflight.sh graph-sweep.sh review-module.sh coherence-cadence.sh build-plan-status.sh progress-report.py done-drift-check.sh page-scope.sh render-improvement-register.sh check-design-portability.sh check-design-reaches-app.sh check-page-shell.sh page-fidelity.js model-stamp.sh verify-model.sh install-project-hooks.sh mx-metadata-note.py session-check.sh constants-audit.sh context-pack.sh check-staged-secrets.sh project-facts.sh security-check.sh demo-login-tiles.sh"
+MXTK_PROJECT_BIN="process-map.js process-map.template.html assemble-prototype.js prototype-route.js check-prototype-links.js _common.sh _claims.sh look-ledger.sh look-shots.js harness-scan.sh check-root-clean.sh coverage-preflight.sh progress-report.py done-drift-check.sh render-improvement-register.sh check-design-portability.sh check-design-reaches-app.sh check-staged-secrets.sh mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh mcp-call.py run-settings.scm mendix-linux mendix-container.sh mendix-java.sh mendix-postgres-run.sh"
 
 # Files in project-bin/ that are deliberately NOT installed into projects. The reverse check
 # below flags anything named by NEITHER list, so a new file in project-bin/ has to be either
@@ -140,7 +140,7 @@ MXTK_PROJECT_BIN="reload.sh module-close.sh build-tree.py row-groups.sh process-
 # installed because a PROJECT runs it. report-disposition-check.sh is run by gate-check.sh out of
 # the toolkit clone, so a project copy would be a second copy nothing calls — which is how the
 # per-script lists drifted in the first place.
-MXTK_PROJECT_BIN_NOINSTALL="report-disposition-check.sh coverage-check-all.sh ts-sync.sh"  # gate-check.sh runs it from the TOOLKIT clone ($TOOLKIT_DIR/project-bin/, gate-check.sh:2149), never from a project copy — installing it would create a second copy nothing calls; coverage-check-all.sh is run by review-module.sh through its _tool lookup (beside it, then the toolkit clone), so a project copy is optional and nothing calls it from bin/; ts-sync.sh is a toolkit-side transplant helper marked UNPROVEN and SUPERSEDED in its header (#381)
+MXTK_PROJECT_BIN_NOINSTALL="report-disposition-check.sh coverage-check-all.sh ts-sync.sh journeys-lib.js ham-linux.Dockerfile mendixcli-pack.sh"  # mendixcli-pack.sh: installed by init-project.sh with an MXTK_ROOT substitution; sync must not drift-check or overwrite it. journeys-lib.js: init installs it as tests/lib.js. ham-linux.Dockerfile: the image source, built from the toolkit clone. gate-check.sh runs it from the TOOLKIT clone ($TOOLKIT_DIR/project-bin/, gate-check.sh:2149), never from a project copy — installing it would create a second copy nothing calls; coverage-check-all.sh is run by review-module.sh through its _tool lookup (beside it, then the toolkit clone), so a project copy is optional and nothing calls it from bin/; ts-sync.sh is a toolkit-side transplant helper marked UNPROVEN and SUPERSEDED in its header (#381)
 
 # --- Starlark lint rules -----------------------------------------------------------------
 # Copied from toolkit lint-rules/ into <project>/.claude/lint-rules/. Two lists, because the
@@ -171,15 +171,15 @@ MXTK_PROJECT_BIN_NOINSTALL="report-disposition-check.sh coverage-check-all.sh ts
 # project that re-runs init loses these fixes and its lint gate goes quietly blind. Re-running
 # sync-project.sh restores them; lint-rules/STOCK-HASHES.txt is what lets it tell a
 # reverted-to-stock file (safe to restore) from one a project deliberately tuned (hands off).
-MXTK_LINT_RULES="conv010_act_microflow_content.star data_change_microflows.star entity_business_key.star conv009_max_microflow_objects.star ux001_confirm_before_destructive.star ux002_decisions_captioned.star err001_error_swallowed.star loop001_expensive_action_in_loop.star perf001_generalization_depth.star perf002_nested_data_widgets.star perf004_npe_system_user_assoc.star txt001_build_words_in_user_text.star txt002_non_iso_date_in_user_text.star ui001_widget_layout_traps.star sec014_external_role_write.star"
+MXTK_LINT_RULES=""
 # MXTK_LINT_RULES_STOCK — the subset of MXTK_LINT_RULES that `mxcli init` ALSO seeds, i.e. the
 # only files lint-rules/STOCK-HASHES.txt can ever hold a hash for. The ux001/ux002 rules are
 # toolkit-authored: init never writes them, so no stock hash can exist and a coverage check
 # that demanded one (tests/wave2/test-stock-hashes.sh, until 2026-10-08) went red on every
 # version the day a non-stock rule joined MXTK_LINT_RULES. Every name here must also be in
 # MXTK_LINT_RULES; the fixture asserts it.
-MXTK_LINT_RULES_STOCK="conv010_act_microflow_content.star data_change_microflows.star entity_business_key.star conv009_max_microflow_objects.star"
-MXTK_LINT_RULES_CONFIGURABLE="mxtk_ux003_action_user_feedback.star"
+MXTK_LINT_RULES_STOCK=""
+MXTK_LINT_RULES_CONFIGURABLE=""
 
 # MXTK_LINT_RENAMES — rules this toolkit has renamed, one per line:
 #   <old file> <old RULE_ID> <new file> <new RULE_ID> <md5s of every shipped old version, comma-separated> <finding regex>
@@ -217,7 +217,7 @@ MXTK_LINT_RULES_NOINSTALL="README.md STOCK-HASHES.txt STOCK-HASHES-BUNDLED.txt"
 #
 # project.config.template.js is listed separately because it is the one file a project is
 # EXPECTED to edit — installing it over an edited copy would silently revert the port.
-MXTK_PROJECT_TESTS="config.js helpers.js settle.js scope-ensure.js otel.js journey-runner.js named-controls.js journey-runner.selftest.js journey-rung4-scope.test.js monkey.js monkey.selftest.js page-audit.js page-audit-rules.js design-audit.js full-app-walkthrough.js report-normalize.js report-render.js review-report.js demo-polish.js demo-polish.selftest.js example.journey.json link-proxy.js exactly-once.js link-proxy.selftest.js"
+MXTK_PROJECT_TESTS="config.js helpers.js settle.js scope-ensure.js otel.js journey-runner.js named-controls.js journey-runner.selftest.js journey-rung4-scope.test.js monkey.js monkey.selftest.js page-audit.js page-audit-rules.js design-audit.js full-app-walkthrough.js report-normalize.js report-render.js review-report.js demo-polish.js demo-polish.selftest.js example.journey.json"
 MXTK_PROJECT_TESTS_TEMPLATE="project.config.template.js"
 
 # Deliberately not installed. Same contract as the lists above.
@@ -395,6 +395,7 @@ _mxtk_manifest_check_lint
 _mxtk_manifest_check_lint_wiring() {
   _here="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd)"
   [ -f "$_here/install-lint-rules.sh" ] || return 0
+  [ -d "$_here/../../lint-rules" ] || return 0   # lint-rules/ is cut in this fork (LEAN.md): nothing shipped, nothing to wire
   _unwired=""
   for _c in init-project.sh sync-project.sh; do
     [ -f "$_here/../$_c" ] || continue
