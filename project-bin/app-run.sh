@@ -34,6 +34,7 @@ case "${1:-}" in
   start)
     alive && { echo "app-run: already running: $(url)"; exit 0; }
     case "$MENDIX" in *mendix-linux) ;; *) . "$(dirname "$0")/mendix-java.sh"; resolve_java25 || exit 2 ;; esac  # container mode never uses the host JDK
+    [ -x "$MENDIX" ] || { echo "app-run: no mendix at $MENDIX (the CLI is expected at \${MENDIX_ENGINE_DIR:-~/Mendix/engine}/mendix-cli/mendix; move it there or set MENDIX_BIN)" >&2; exit 2; }
     mkdir -p "$state"; : > "$log"; chmod 600 "$log"; cd "$root" || exit 2
     nohup "$MENDIX" run-app "$mpr" </dev/null >>"$log" 2>&1 &
     echo $! > "$pidf"
