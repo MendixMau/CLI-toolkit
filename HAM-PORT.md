@@ -88,13 +88,14 @@ All of these passed:
 
 The smoke caught one trap: `add-entity!` needs a symbol name (MML5009). It is now in the idioms.
 
-## Not tested, open risks
+## Not tested, open risks (updated 2026-11-18)
 
-- **Claude Code itself was never connected** through `.mcp.json`. Only curl and mcp-call.py were. The env
-  expansion of `${MENDIX_MCP_URL}` and of the Bearer header is per the brief and matches the harness's .mcp.json.
-- **`(start-app! 'keep-data)` through the kit:** verified on the earlier probe, not re-run in kit-test. The page
-  bundle loss after a warm rebuild (rc.10) is not re-checked on 11.16.
-- **Helper branches** (`branch!`, `merge! 'check`, `merge!`): taken from the server skills, not exercised tonight.
+- **Proved on Linux x64, 2026-11-18** (issue #12; table and exact output in `ham/SMOKE-LINUX-11.16.1.md`): Claude Code 2.1.327
+  over `.mcp.json` (read, apply, `(save!)`), `branch!` / `merge! 'check` / `merge!`, `start-app! 'keep-data` (data kept across a
+  restart, with a control), `run-microflow!`, one Playwright journey with `tests/lib.js`, `mendix-gate.sh check` and `build`.
+- **Still not tested:** macOS (the 2026-11-06 smoke above was the last run there); the page bundle loss after a warm rebuild
+  (rc.10) on 11.16; Claude Code **interactive** approval flow of the project server (only `-p` was run); a helper branch with a
+  conflicting change (`merge!` with `'ours` / `'theirs` / `'keep-both`); `app-run.sh` on Linux.
 - **mendixcli-pack.sh with a real module brief:** only its no-brief exit was run.
 - The rc.10 lines in the gotchas: Marketplace import checks, CE0108 false positives, the scheduled-event HOCON
   issue, the licence seats. All unverified on 11.16.
