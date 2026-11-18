@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Usage: bash test-stage6-proof.sh [path-to-gate-check.sh]
 #
-# Fixture for the Stage 6 proof rules of gate-check.sh (kit round 2). Roostercommissie round 2: the
+# Fixture for the Stage 6 proof rules of gate-check.sh (kit round 2). Pilot project round 2: the
 # Stage 6 close counted results from a fix run, not from a run of the final build, and three app
 # rules (1, 8, 9) were marked "partial" while the gate passed. The gate now reads tests/results.jsonl
 # and docs/progress/GATE-LOG.tsv and must FAIL on: a stale result, a non-PASS result, a missing
