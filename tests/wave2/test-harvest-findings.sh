@@ -7,7 +7,8 @@
 #   1. every entry is seen: 16 drafted + 1 suppressed = 17;
 #   2. a dated heading is matched on its text, not its date: the one entry that repeats a known gotcha is suppressed;
 #   3. the draft lines carry no project name (only the relative FINDINGS path);
-#   4. the draft opens with the SCRUB BEFORE COMMIT banner.
+#   4. neither the inbox file name nor the From: line carries the folder name;
+#   5. the draft opens with the SCRUB BEFORE COMMIT banner.
 # The input is hand-written (no captured real file is available) and uses neutral names only.
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -37,5 +38,16 @@ grep -q 'Use the CLI by full path' "$D" && bad "dated duplicate of a known gotch
 grep -q 'sample trap number 1\*\*' "$D" && ok "date prefix stripped from the drafted heading" || bad "date prefix not stripped"
 grep '^- \*\*' "$D" | grep -q 'fixture-proj-7q' && bad "project name in a draft line" || ok "no project name in draft lines"
 grep '^- \*\*' "$D" | grep -q 'docs/progress/FINDINGS.md' && ok "relative file kept in draft lines" || bad "relative file missing"
+ls "$INBOX" | grep -q 'fixture-proj-7q' && bad "folder name in an inbox file name" || ok "no folder name in inbox file names"
+grep -m1 '^\*\*From:\*\*' "$D" | grep -q 'fixture-proj-7q' && bad "folder name in the From: line" || ok "no folder name in the From: line"
 grep -q '^> SCRUB BEFORE COMMIT' "$D" && ok "SCRUB banner present" || bad "SCRUB banner missing"
+# --- two projects harvested into the same inbox on the same day: nothing is overwritten, and a heading with a
+# date but no "row N" keeps its text up to the colon ("Widget cache: survives restart", not "survives restart").
+PROJ2="$W/fixture-proj-9z"; mkdir -p "$PROJ2/docs/progress"
+printf '# Findings\n\n## 2026-11-02 Widget cache: survives restart\n- second project detail\n' > "$PROJ2/docs/progress/FINDINGS.md"
+bash "$H" "$PROJ2" --to "$INBOX" >/dev/null 2>&1
+ng="$(ls "$INBOX"/*-gotchas*.md 2>/dev/null | wc -l | tr -d ' ')"
+[ "$ng" = 2 ] && ok "2 projects, same day: 2 gotchas drafts" || bad "expected 2 gotchas drafts, found $ng"
+grep -q 'sample trap number 1\*\*' "$D" && ok "first project's entries survive the second harvest" || bad "first project's draft was overwritten"
+grep -lq '^- \*\*Widget cache: survives restart\*\*' "$INBOX"/*-gotchas*.md && ok "date-only heading keeps its text up to the colon" || bad "date strip over-matched or entry missing"
 echo "pass=$((checks-fail)) fail=$fail"; [ "$fail" = 0 ]

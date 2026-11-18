@@ -22,7 +22,7 @@
 #   mendixcli-pack.sh <Module> <step> --out FILE
 #   mendixcli-pack.sh <Module> <step> --no-model       # skip the HAM run (script still printed)
 #
-# Env: MENDIX_BIN (default ${MENDIX_ENGINE_DIR:-~/Mendix/engine}/mendix-cli/mendix), MENDIX_PROJECT (default ./*.mpr)
+# Env: MENDIX_BIN (else ${MENDIX_ENGINE_DIR:-~/Mendix/engine}/mendix-cli/mendix, else PATH), MENDIX_PROJECT (default ./*.mpr)
 #
 # Exit: 0 pack complete · 1 pack written, but a Reads element is not in the model
 #       · 2 instrument fault (no brief, no row for <step>, no ham, no .mpr, mendix run failed)
@@ -42,7 +42,7 @@ while [ $# -gt 0 ]; do
 done
 [ -n "$MODULE" ] && [ -n "$STEP" ] || { echo "usage: mendixcli-pack.sh <Module> <step> [--out FILE] [--no-model]" >&2; exit 2; }
 
-HAM="${MENDIX_BIN:-${MENDIX_ENGINE_DIR:-$HOME/Mendix/engine}/mendix-cli/mendix}"
+. "$(dirname "$0")/mendix-bin.sh"; resolve_mendix_bin || true; HAM=$MENDIX
 BRIEF="architecture/modules/$MODULE/module-brief.md"
 [ -f "$BRIEF" ] || { echo "mendixcli-pack: no brief at $BRIEF" >&2; exit 2; }
 MPR="${MENDIX_PROJECT:-$(/bin/ls ./*.mpr ./app/*.mpr 2>/dev/null | /usr/bin/head -1)}"
