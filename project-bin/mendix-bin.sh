@@ -1,4 +1,4 @@
-# project-bin/mendix-bin.sh — sourced (". bin/mendix-bin.sh") by mendix-gate/-serve/app-run/row/mendixcli-pack and init-project;
+# project-bin/mendix-bin.sh (POSIX sh) — sourced (". bin/mendix-bin.sh") by mendix-gate/-serve/app-run/row/mendixcli-pack and init-project;
 # run directly (`bin/mendix-bin.sh`) it prints the resolved binary and its version (doctor line), exit 0 found / 2 not found.
 # resolve_mendix_bin sets MENDIX. Order: 1. MENDIX_BIN (explicit, wins even when wrong, so a typo is reported not skipped),
 # 2. ${MENDIX_ENGINE_DIR:-~/Mendix/engine}/mendix-cli/mendix, 3. `mendix` on PATH. Found none: MENDIX stays the step-2 path,
@@ -20,4 +20,4 @@ resolve_mendix_bin_report() {  # one line: where from, which file, which version
   fi
   echo "mendix CLI: NOT FOUND (MENDIX_BIN=${MENDIX_BIN:-unset}; looked at $MENDIX and PATH; put the CLI at \${MENDIX_ENGINE_DIR:-~/Mendix/engine}/mendix-cli/mendix or set MENDIX_BIN)"; return 2
 }
-case "${BASH_SOURCE[0]:-$0}" in "$0") resolve_mendix_bin_report; exit $? ;; esac
+case "${0##*/}" in mendix-bin.sh) resolve_mendix_bin_report; exit $? ;; esac  # POSIX: sourced by sh scripts too
