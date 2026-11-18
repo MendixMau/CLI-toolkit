@@ -5,8 +5,8 @@ description: Correct forms for the Mendix CLI (11.16) Lisp calls build agents gu
 
 # Mendix CLI idioms (11.16)
 
-Ported from personal-toolkit/ham/skills/ham-idioms.md (HAM rc.10). Each line replaces a guess that failed in a run
-(procureflow-ham-b2/b3, 2026-10-26/27: 270 of 1,707 reads and 40 of 636 applies failed, mostly guessed syntax).
+Ported from the private ham-idioms notes (HAM rc.10). Each line replaces a guess that failed in a run
+(example-app HAM runs b2/b3, 2026-10-26/27: 270 of 1,707 reads and 40 of 636 applies failed, mostly guessed syntax).
 On 2026-11-05 every procedure name in the "Write" column was checked to exist in Mendix CLI 11.16.0 with
 `(apropos ...)` (all 70 present); the argument shapes are from rc.10 and were not all re-run. A form that fails here:
 `(describe 'name)` in one `read`, fix this table in the PROJECT's docs/progress/FINDINGS.md, and append one line to
@@ -80,11 +80,11 @@ Unsure of a name: `(apropos "part")`, then `(describe 'name)`, in one `read`, be
 | a menu item | `add-menu-item!` on the profile: `(car (descendants (car (documents 'NavigationDocument)) 'NavigationProfile))` | the NavigationDocument ref (MML5009 "not a NavigationProfileBase") |
 | output from a script | return a value as the last form | `display`/ports (MML0007: removed) |
 | a binding reused across scripts in one `apply` | define it once per script, or use a different name | a second `(define c …)` (MML1007 "defined twice") |
-| a jump in a microflow notation | the option inside the step: `(10 change-list L add "$X" (goto 12))` | `(10 change-list ...) (goto 12)`: a separate list item, which builds a stray flow (CE8425/CE8426/CE0108, row 13 of rooster-ham-H) |
+| a jump in a microflow notation | the option inside the step: `(10 change-list L add "$X" (goto 12))` | `(10 change-list ...) (goto 12)`: a separate list item, which builds a stray flow (CE8425/CE8426/CE0108, row 13 of arm H) |
 | a list Find (no step kind) | `(action (Microflows$ListOperationAction (operation (Microflows$Find (listVariableName "L") (attribute M.E.Attr) (expression "$x"))) (outputVariableName "Found")))`: names as strings | `(outputVariableName Found)`: MML5002 "takes a string" |
 | a string attribute without a length | `(V1 String unlimited)` | — |
 | a role home page | `(set-home-page! 'Responsive 'M.Page 'UserRoleName)`; replace the template menu: `(for-each remove-element! (select 'Responsive (selector Navigation$NavigationProfile (part menuItemCollection) (part items))))` then `add-menu-item!` | `set-menu-item-target!` on the template's item: its caption is `#f`, refused (MML2002) |
-| complete a workflow user task from a microflow (OI-3) | `(action (Microflows$SetTaskOutcomeAction (workflowTaskVariable "Taak") (outcomeValue "Akkoord")))`; the tasks of a context: `(action (Microflows$GetWorkflowsAction (workflowContextVariableName "Ruiling") (outputVariableName "Workflows")))` then `(retrieve Taken (over Workflow System.WorkflowUserTask_Workflow))` | a complete-task step kind (there is none) |
+| complete a workflow user task from a microflow (OI-3) | `(action (Microflows$SetTaskOutcomeAction (workflowTaskVariable "Task") (outcomeValue "Approved")))`; the tasks of a context: `(action (Microflows$GetWorkflowsAction (workflowContextVariableName "Swap") (outputVariableName "Workflows")))` then `(retrieve Tasks (over Workflow System.WorkflowUserTask_Workflow))` | a complete-task step kind (there is none) |
 | abort a workflow from a microflow (OI-3) | `(action (Microflows$WorkflowOperationAction (operation (Microflows$AbortOperation (workflowVariable "Workflow") (reason (Microflows$StringTemplate (text "...")))))))` | `change-workflow-state` |
 | start a workflow from a microflow | `(action (Microflows$WorkflowCallAction (workflow M.WF) (workflowContextVariable "Obj") (useReturnVariable #f)))` | — |
 | a workflow call-microflow parameter | `(call-microflow "X" (microflow M.WF_X) (parameterMappings (Workflows$MicroflowCallParameterMapping (parameter M.WF_X.Param) (expression "$WorkflowContext"))))` | leaving it out (CE6685) |
@@ -96,7 +96,7 @@ Unsure of a name: `(apropos "part")`, then `(describe 'name)`, in one `read`, be
 | a list lookup by expression (no retrieve in a loop, CW8448) | `(action (ListOperationAction (operation (FindByExpression (listVariableName "L") (expression "$currentObject/DatumTekst = $Vp/DatumTekst"))) (outputVariableName "Hit")))`; `FilterByExpression` for a list | a database retrieve inside the loop |
 | two loops in one flow | a different loop variable per loop (`VpC`, `Vp`) | the same name twice (CE0111 "Duplicate variable name") |
 | a decision's two ends | every `end` reachable: a decision's false branch points at the LAST end, no spare `end` behind another `end` | `(26 end) (27 end) (28 end)` with 27 unreachable (CE0104) |
-| an entity or attribute name | not a reserved word: `Type`, `ChangedBy`, `Owner`, `CreatedDate`… become `SoortDienst`, `GewijzigdDoor` | the reserved name (MML5002 at create, after the whole script ran) |
+| an entity or attribute name | not a reserved word: `Type`, `ChangedBy`, `Owner`, `CreatedDate`… become `ShiftKind`, `EditedBy` | the reserved name (MML5002 at create, after the whole script ran) |
 | a scheduled event | `(create-scheduled-event! 'Mod 'SE_Name 'Mod.MF (minutes-schedule 5) opts…)`: place, name, microflow, schedule | two arguments; `minute-schedule` |
 | a different action on a button | remove the action and add a new one: `transform!` keeps the element type | `transform!` from `PageClientAction` to `MicroflowClientAction` (MML5002) |
 | entities in `add-domain!` | inside the quoted `'(domain Mod (entities …))` literal | `(entities …)` as a call outside the quote (MML1011 unbound) |
