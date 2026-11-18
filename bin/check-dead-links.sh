@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# check-dead-links.sh — fail when a front-door doc names a repo file that does not exist.
+#
+# WHY (issue #8). The lean cut removed 70 skills and the scripts they called, and the docs a session
+# reads first (CLAUDE.md, README.md, CONVERSION-RUNBOOK.md, ROUTING.md, HAM-PORT.md) kept sending it to
+# them: bug-logs/mxcli-bugs.md, bin/exec.sh, bin/bug-lookup.sh, skills/existing-app-change.md.
+#
+# Usage: bin/check-dead-links.sh [file.md ...]     default: the five front-door docs above
+# Exit:  0 every cited path exists · 1 at least one is missing (each printed as file:line path) · 2 bad invocation
+#
+# A token is a path under bin/ project-bin/ project-tests/ skills/ tests/ templates/ pipelines/ process/
+# agents/ ham/ bug-logs/ ending .sh .js .py .md .tsv .json .html. It resolves when:
+#   - the file exists at that path in the toolkit; or
+#   - it is written bin/<x> and project-bin/<x> exists (project-bin/ is installed into a project's bin/); or
+#   - it is in PROJECT_SIDE below (created by init-project.sh in a project, never in the toolkit); or
+#   - the line carries the marker "(cut in this fork)" — prose that names a removed file ON PURPOSE.
+# Tokens with * < $ or { are patterns, not paths, and are skipped. Out of scope on purpose:
+# ROUTING-MENDIXCLI.md and LEAN.md (they are the cut/translation tables and name removed files by design).
+set -uo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT" || exit 2
+if [ $# -gt 0 ]; then FILES=("$@"); else FILES=(CLAUDE.md README.md CONVERSION-RUNBOOK.md ROUTING.md HAM-PORT.md); fi
+for f in "${FILES[@]}"; do [ -f "$f" ] || { echo "check-dead-links: no such file: $f" >&2; exit 2; }; done
+python3 -I - "${FILES[@]}" <<'PY'
+import os, re, sys
+PROJECT_SIDE = {"tests/lib.js", "tests/results.jsonl"}
+MARK = "(cut in this fork)"
+TOK = re.compile(r'(?<![\w/.<$*{-])((?:bin|project-bin|project-tests|skills|tests|templates|pipelines|process|agents|ham|bug-logs)/[A-Za-z0-9_./-]*[A-Za-z0-9_]\.(?:sh|js|py|md|tsv|json|html))(?![\w*<{])')
+bad = 0; n = 0
+for f in sys.argv[1:]:
+    for i, line in enumerate(open(f, encoding="utf-8"), 1):
+        if MARK in line: continue
+        for t in sorted(set(TOK.findall(line))):
+            n += 1
+            ok = os.path.exists(t) or t in PROJECT_SIDE or (t.startswith("bin/") and os.path.exists("project-" + t))
+            if not ok:
+                print("%s:%d %s" % (f, i, t)); bad += 1
+print("check-dead-links: %d path(s) checked in %d file(s), %d missing" % (n, len(sys.argv) - 1, bad))
+sys.exit(1 if bad else 0)
+PY

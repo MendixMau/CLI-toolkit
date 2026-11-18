@@ -4,7 +4,7 @@
 
 ## What this repo is
 Shared skills, stage-gate tooling, and learnings for **Mendix migration and development projects**.
-Serves four entry modes (see `skills/conversion-runbook.md` → "Entry Modes"): **migration** (legacy source, all stages), **requirements-driven** (specs/SME input, no legacy code, stages 1–6), **greenfield** (stage 5 onward), and **change an existing app** (a live `.mpr`, a slice being added or altered — stages P, 0–6 per slice, `skills/existing-app-change.md`). Plus **à-la-carte use with no pipeline at all** — auditing or regression/e2e-testing an existing app routes straight to `skills/existing-app-assurance.md`, skipping intake/stages/gates entirely.
+Serves four entry modes (see `skills/conversion-runbook.md` → "Entry Modes"): **migration** (legacy source, all stages), **requirements-driven** (specs/SME input, no legacy code, stages 1–6), **greenfield** (stage 5 onward), (the upstream **change an existing app** mode and the à-la-carte assurance route were cut from this fork: `LEAN.md`).
 
 ## The front door
 - `CONVERSION-RUNBOOK.md` (root) — thin "how to start" pointer.
@@ -34,7 +34,7 @@ All gate decisions land in the consuming project's `PROJECT.md`, marked `CONFIRM
 
 ## Key skills and when to load them
 
-Load skill files **on demand when the task calls for it** — not all upfront. Full routing table: `README.md` → "When to use which skill". The always-on set (`README.md` → "Baseline routing"): `query-the-model.md`, `learned-mdl-preflight.md` (the mdl helper instead runs `bin/mdl-rules.sh` for the statement kinds it writes; `learned-microflow-patterns.md` is on demand), and `bin/bug-lookup.sh` (a CE code, BUG-n, keyword or the whole pasted error message → the matching ledger entries; `bug-logs/mxcli-bugs.md` itself is read on demand — it outgrew the always-on budget).
+Load skill files **on demand when the task calls for it** — not all upfront. Full routing table: `README.md` → "When to use which skill". The always-on set (`README.md` → "Baseline routing"; routed by `bin/lib/skill-routing.tsv`) is `query-the-model.md` plus, on the Mendix CLI route, `mendixcli-gotchas.md`: the gotcha ledger replaces `bug-logs/mxcli-bugs.md`, `bin/bug-lookup.sh`, `bin/mdl-rules.sh` and the MDL preflight skills (cut, `LEAN.md`). (cut in this fork)
 
 | Task | Read this file |
 |------|---------------|
@@ -47,21 +47,22 @@ Load skill files **on demand when the task calls for it** — not all upfront. F
 | BRDs + architecture → ordered build plan | `skills/brd-to-build-plan.md` |
 | Per-module build discipline (gates, coverage checklist) | `skills/iterative-build-loop.md` |
 | Writing/validating/enriching BRD JSON | `skills/brd-generation.md`, `skills/brd-validation.md` |
-| MDL microflow scripting patterns | `skills/mdl-cookbook-microflows.md` |
+| Mendix CLI row-script forms agents guess wrong | `skills/mendixcli-idioms.md` |
 | Page/snippet pre-flight (wireframe → tokens → StyleGallery) | `skills/ui-preflight-pages.md`, `skills/learned-stylegallery.md` |
-| Diagnosing a mxcli CLI error | `bug-logs/mxcli-bugs.md` |
+| Diagnosing a Mendix CLI error | `skills/mendixcli-gotchas.md` |
 | Setting up dev-process subagents (ba/architect/mdl/gate/test/review) | `skills/agent-roles.md` |
-| Past process decisions | `process/process-learnings.md` |
 
 
-## Pipelines (extraction tooling — code lives in this repo)
+## Pipelines (extraction tooling) — cut from this fork
+
+> `pipelines/` is not in this fork (`LEAN.md`). The table below is the upstream list, kept so a requirements-driven session knows where legacy-source extraction lived; fetch it from upstream if a migration needs it.
 
 | Source platform | Pipeline | Run |
 |-----------------|----------|-----|
 | OutSystems | `pipelines/outsystems/` | `cd pipelines/outsystems/pipeline && npm install` — see its `README.md` / `pipeline-guide.html` |
 | Java + Angular / Spring Boot | `pipelines/java-angular/` | `cd pipelines/java-angular/pipeline && npm install` — see its `README.md` |
 | Node/Express + React | `pipelines/node-express-react/` — **regex-based, proven on one source shape only; read its README's "Known gap" sections first** | `cd pipelines/node-express-react/pipeline && npm install` |
-| Mendix (an existing `.mpr`, rehost or move a module) | `pipelines/mendix-mpr/` — **build-green on a small app only; read its README's "Field runs" first** | `MXCLI=/path/to/mxcli pipelines/mendix-mpr/rehost-extract.sh <source.mpr> <target.mpr> <out-dir>` — Python 3 stdlib, no `npm install`; see its `README.md` |
+| Mendix (an existing `.mpr`, rehost or move a module) | `pipelines/mendix-mpr/` — **build-green on a small app only; read its README's "Field runs" first** | `MXCLI=/path/to/mxcli pipelines/mendix-mpr/rehost-extract.sh <source.mpr> <target.mpr> <out-dir>` — Python 3 stdlib, no `npm install`; see its `README.md` | (cut in this fork)
 
 `node_modules/` is gitignored — `npm install` locally per pipeline. Set local paths in `pipelines/<x>/pipeline/config.json`; **never commit real local paths**. Curated sample outputs live under each pipeline.
 
@@ -72,7 +73,7 @@ git clone https://github.com/MendixMau/mxcli-project-toolkit.git ~/Mendix/mxcli-
 ```
 Each project scaffolded with `bin/init-project.sh` gets the **Baseline routing** table rendered into its `CLAUDE.local.md` (kept current by `bin/sync-project.sh`); its `CLAUDE.md` carries only a short pointer to that file, never a copy of the table (`skills/bootstrap-project.md` Step 2). Only a project with no `CLAUDE.local.md` convention copies the table from `README.md` into `CLAUDE.md` directly. For a self-contained handoff, use a git submodule.
 
-**Company-specific material never lives here either** — own conventions, client-named learnings, house lint rules, approved MPKs go to a *company brain*, a private repo instantiated from `templates/company-brain/` (`skills/company-brain.md`). The public toolkit never cites one: `bin/check-no-private-citations.sh` runs in CI.
+**Company-specific material never lives here either** — own conventions, client-named learnings, house lint rules, approved MPKs go to a *company brain*, a private repo instantiated from `templates/company-brain/` (`$MXTK_COMPANY_BRAIN`, see `ROUTING-MENDIXCLI.md`). The public toolkit never cites one; its skill and CI check were cut (`LEAN.md`).
 
 **Project output never lives here** — `analysis/`, `sources/`, `knowledge-base/`, `*.mpr` are gitignored. A project's build plan, `PROJECT.md`, and session notes live in that project's own repo; promote reusable patterns into `skills/learned-*.md` instead of accumulating project docs here.
 
@@ -224,11 +225,11 @@ landed at 79,997. That one was harmless, but nothing stopped the next one from c
 ## Changelog and contributions
 
 **Every user-visible change appends its `CHANGELOG.md` line in the same commit.** That is the
-entire discipline: a changelog updated as a separate chore is `process/toolkit-worklog.md`,
+entire discipline: a changelog updated as a separate chore is a worklog,
 which rotted within weeks while 25 commits landed. Format is at the top of `CHANGELOG.md`;
 credit the source project or person on the line — the credit line is what makes contributing
 visible, and the file doubles as the record of which projects feed the toolkit.
-New lines go under `## Unreleased`; `bin/cut-release.sh` turns that section into a dated release
+New lines go under `## Unreleased`; the maintainer turns that section into a dated release
 and tag every few days — the release cycle is defined at the top of `CHANGELOG.md`, nowhere else.
 
 Contributions arrive through three lanes (`CONTRIBUTING.md`): the `contrib/inbox/` drop
@@ -244,7 +245,7 @@ suites (`tests/run-tests.sh`, `tests/wave2/run-all.sh`) on every PR.
 Create `skills/{topic}.md` with `# Title`, `**Applies to:** migration | any mxcli project | requirements-driven`, `**Purpose:**`, and a step-by-step guide. Add it to `README.md`'s "When to use which skill" table. **If it applies on every MDL-writing session regardless of task**, also add it to `README.md`'s "Baseline routing" table — skills that only live in the situational table go unnoticed by projects that aren't hunting for them.
 
 **Authoring rules for behaviour-shaping skills** (adopted 2026-08-31 after the
-`ui-preflight-pages.md` A/B baseline, `process/preflight-skill-baseline-2026-08-31.md`):
+`ui-preflight-pages.md` A/B baseline):
 
 1. **Routing rows are trigger conditions, not summaries.** The routing-table line answers
    "when do I reach for this file", front-loaded on the triggering word — identity and content
@@ -280,7 +281,7 @@ Create `skills/{topic}.md` with `# Title`, `**Applies to:** migration | any mxcl
    produce (rule 1 makes the row a trigger condition; this rule is the check that the trigger
    works). The coverage audit in `render-routing.sh --check` catches the unrouted case
    mechanically; wrong-trigger routing it cannot see.
-   `tests/advisory/authoring-audit.py routing` is that check (BM25 over trigger text vs the
+   The routing audit (cut from this fork) was that check (BM25 over trigger text vs the
    labelled `routing-phrasings.tsv`); its `dupes` lists rules stated twice. Advisory, never a gate.
 
 (Rules 6–8 adapted 2026-08-31 from public skill-authoring guidance in obra/superpowers
@@ -323,7 +324,7 @@ fixtures with no external argument). Each `tests/wave2/test-*.sh` fixture instea
 subject-under-test as `$1` — read its own `usage:` comment rather than assuming a fixed target;
 several take something other than `gate-check.sh` (`exec.sh`, `sync-project.sh`,
 `check-docs-numbering.sh`, a skill file). Once you have permission for a single fixture (see
-below), run it as e.g. `bash tests/wave2/test-bug02-register.sh bin/gate-check.sh`.
+below), run it as e.g. `bash tests/wave2/test-obligation-due-and-noise.sh bin/gate-check.sh`.
 
 **Why:** this repo is routinely edited by more than one agent session at once (real incident,
 2026-08-19 — a peer session mid-edit reported known, unrelated failures already present in the
