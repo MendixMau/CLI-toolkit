@@ -23,8 +23,8 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TOOLKIT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-MENDIX=${MENDIX_BIN:-$HOME/Mendix/roostercommissie-runs/engine/mendix-cli-11.16-1113/mendix}
-JAVA_HOME=${MENDIX_JAVA_HOME:-/Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home}
+MENDIX=${MENDIX_BIN:-${MENDIX_ENGINE_DIR:-$HOME/Mendix/engine}/mendix-cli/mendix}
+. "$TOOLKIT_ROOT/project-bin/mendix-java.sh"
 
 . "$SCRIPT_DIR/lib/skill-routing.sh"
 . "$SCRIPT_DIR/lib/intake-template.sh"
@@ -57,7 +57,7 @@ find_mpr() { ls "$PROJECT_DIR"/*.mpr "$PROJECT_DIR"/app/*.mpr 2>/dev/null | head
 # ---------- 1. the model: optional blank app, made runnable before any server holds it ----------
 MPR="$(find_mpr)"
 if [ -z "$MPR" ] && [ -n "$BLANK" ]; then
-  [ -x "$MENDIX" ] || { echo "init: no mendix at $MENDIX" >&2; exit 2; }
+  [ -x "$MENDIX" ] || { echo "init: no mendix at $MENDIX (the CLI is expected at \${MENDIX_ENGINE_DIR:-~/Mendix/engine}/mendix-cli/mendix; move it there or set MENDIX_BIN)" >&2; exit 2; }
   "$MENDIX" create-project --app-name "$BLANK" --output-dir "$PROJECT_DIR/app" >/dev/null
   MPR="$(find_mpr)"; [ -n "$MPR" ] || { echo "init: create-project made no .mpr" >&2; exit 2; }
   say "created blank app ${MPR#"$PROJECT_DIR"/}"
@@ -68,8 +68,8 @@ if [ -z "$MPR" ] && [ -n "$BLANK" ]; then
   forms="(transform! (car (documents 'ProjectSecurity)) (lambda (root) (with root 'securityLevel 'CheckEverything)))
 $(grep -v '^(import' "$TOOLKIT_ROOT/project-bin/run-settings.scm")
 (save!)"
-  JAVA_HOME=$JAVA_HOME PATH="$JAVA_HOME/bin:$PATH" \
-    "$MENDIX" run-lisp "$MPR" -e "$forms" > "$PROJECT_DIR/.init-blank.log" 2>&1 \
+  case "$MENDIX" in *mendix-linux) ;; *) resolve_java25 || exit 2 ;; esac  # container mode never uses the host JDK
+  "$MENDIX" run-lisp "$MPR" -e "$forms" > "$PROJECT_DIR/.init-blank.log" 2>&1 \
     || { echo "init: blank-app fix failed; see .init-blank.log" >&2; exit 2; }
   rm -f "$PROJECT_DIR/.init-blank.log"
   say "blank app made runnable (security CheckEverything, MicroflowConstants + DB custom settings; HAM-BUGS B-1..B-3)"
@@ -245,7 +245,7 @@ fi
 
 # ---------- 6. project scripts, tests lib, scripts/, .gitignore ----------
 mkdir -p "$PROJECT_DIR/bin" "$PROJECT_DIR/scripts" "$PROJECT_DIR/tests"
-for f in mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh mendixcli-pack.sh mcp-call.py run-settings.scm mendix-linux mendix-container.sh; do
+for f in mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh mendixcli-pack.sh mcp-call.py run-settings.scm mendix-linux mendix-container.sh mendix-java.sh mendix-postgres-run.sh; do
   src="$TOOLKIT_ROOT/project-bin/$f"; dst="$PROJECT_DIR/bin/$f"; tmp="$(mktemp)"
   if [ "$f" = mendixcli-pack.sh ]; then sed "s#\${MXTK_ROOT:-\$(dirname \"\$0\")/..}#\${MXTK_ROOT:-$TOOLKIT_ROOT}#" "$src" > "$tmp"; else cp "$src" "$tmp"; fi
   if [ ! -e "$dst" ]; then cp "$tmp" "$dst"; chmod +x "$dst"; say "created bin/$f"

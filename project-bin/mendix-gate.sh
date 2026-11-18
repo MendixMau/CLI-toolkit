@@ -13,9 +13,8 @@
 # change is not gated. Every run appends one line to docs/progress/GATE-LOG.tsv (time, row, gate, result, seconds).
 # Exit: 0 pass · 1 gate failed (errors listed) · 2 could not run.
 root=$(cd "$(dirname "$0")/.." && pwd)
-MENDIX=${MENDIX_BIN:-$HOME/Mendix/roostercommissie-runs/engine/mendix-cli-11.16-1113/mendix}
-JAVA_HOME=${MENDIX_JAVA_HOME:-/Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home}; export JAVA_HOME
-PATH="$JAVA_HOME/bin:$PATH"; export PATH
+MENDIX=${MENDIX_BIN:-${MENDIX_ENGINE_DIR:-$HOME/Mendix/engine}/mendix-cli/mendix}
+case "$MENDIX" in *mendix-linux) ;; *) . "$(dirname "$0")/mendix-java.sh"; resolve_java25 || exit 2 ;; esac  # container mode never uses the host JDK
 if [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ]; then
   # newest installed Studio Pro 11.16.x (the glob sorts 11.16.0 before 11.16.1); the CLI 11.16.1 refuses 11.16.0 and says so.
   # MENDIX_TOOLCHAIN (a toolchain folder) wins over this and is never overridden here.
@@ -28,7 +27,7 @@ mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr "$root"/app/*.mpr 2>/dev/null | head -1
 what=${1:-}; shift 2>/dev/null
 row="-"; keep=0
 for a in "$@"; do case "$a" in --keep) keep=1 ;; *) row=$a ;; esac; done
-[ -x "$MENDIX" ] || { echo "mendix-gate: no mendix at $MENDIX" >&2; exit 2; }
+[ -x "$MENDIX" ] || { echo "mendix-gate: no mendix at $MENDIX (the CLI is expected at \${MENDIX_ENGINE_DIR:-~/Mendix/engine}/mendix-cli/mendix; move it there or set MENDIX_BIN)" >&2; exit 2; }
 [ -n "$mpr" ] && [ -f "$mpr" ] || { echo "mendix-gate: no .mpr in $root" >&2; exit 2; }
 mkdir -p "$root/docs/progress"; glog="$root/docs/progress/GATE-LOG.tsv"
 [ -s "$glog" ] || printf 'time\trow\tgate\tresult\tseconds\n' > "$glog"

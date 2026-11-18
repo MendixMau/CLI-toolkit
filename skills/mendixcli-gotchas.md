@@ -3,18 +3,18 @@ name: mendixcli-gotchas
 description: Mendix CLI 11.16 (formerly HAM) traps met in practice, each with its fix. Read before the first row of Stage 5, before dispatching a build helper, and when a Mendix CLI call or an app start fails in a way the server skills do not explain.
 ---
 
-# Mendix CLI gotchas (11.16.1, CLI at ~/Mendix/roostercommissie-runs/engine/mendix-cli-11.16-1113/mendix)
+# Mendix CLI gotchas (11.16.1, CLI at ~/Mendix/engine/mendix-cli/mendix)
 
 Status per line: **V 11.16** = reproduced on Mendix CLI 11.16.0 + Studio Pro 11.16.0 Beta on 2026-11-05 (blank app);
 **V 11.16.1 model** = checked on 11.16.1 through `run-lisp`, `check` and MCP only; **UNVERIFIED 11.16.1** = needs a build or run, which this Mac cannot do yet (no MxBuild 11.16.1 for macOS arm64, see the toolchain section); an entry tagged only V 11.16 was seen on 11.16.0 and is not re-checked;
 **rc.10** = seen on HAM rc.10 (Oct 2026), not yet re-checked on 11.16: treat as likely, verify when it bites.
-**B-n** = entry n of `~/Mendix/roostercommissie-runs/HAM-BUGS.md` (the night log, with proof). A trap that a release
+**B-n** = entry n of `HAM-BUGS.md` (the night log kept outside this repo, with proof). A trap that a release
 fixes is deleted here, with a line in CHANGELOG-HAM.md. Ported from
 personal-toolkit/ham/skills/ham-gotchas.md and the procureflow-ham-runs findings.
 
 ## The binary and the toolchain
 
-- **Use the CLI by full path**: `~/Mendix/roostercommissie-runs/engine/mendix-cli-11.16-1113/mendix` (11.16.1; the 11.16.0 build is `…/mendix-cli-11.16/mendix`). Never
+- **Use the CLI by full path**: `~/Mendix/engine/mendix-cli/mendix` (11.16.1; `MENDIX_ENGINE_DIR` moves the folder). Never
   `~/.local/share/mendix-ham` (old rc.10, command `ham`) or `~/.local/share/mendix-cli`. The project scripts
   (`bin/mendix-*.sh`) take `MENDIX_BIN` to override. (V 11.16.1)
 - **MxBuild comes from Studio Pro**: `MENDIX_STUDIO_PRO_ROOT=/Applications/Mendix Studio Pro 11.16.0 Beta.app`; the
@@ -33,7 +33,12 @@ personal-toolkit/ham/skills/ham-gotchas.md and the procureflow-ham-runs findings
   arm64 (exit 44, the CDN has Linux and Windows only); the dev build's own archive goes in via `install.sh --toolchain <dir>`.
   **`~/.local/share/mendix-cli/toolchains.txt` is shared by both CLI builds**: set `MENDIX_HOME` to a separate folder
   when you test, or you change what the live build uses. (V 11.16.1)
+- **Linux host (x64 or arm64): JDK 25 is mandatory.** Without it `check` fails `CE6208 ... Java 25` and packaging fails `System Java 25 is required`.
+  Fix: `apt-get install openjdk-25-jdk-headless`; the scripts find it through `bin/mendix-java.sh` (order: `MENDIX_JAVA_HOME`, `JAVA_HOME` if 25, macOS java_home, `/usr/lib/jvm/*25*`, `java` on PATH). (V 11.16.1 Linux x64, L-18)
+- **Linux host with the native CLI: skip the container.** `MENDIX_BIN=<cli>/mendix`; `mendix-container.sh up` then does nothing. The container route was written for macOS + colima; it is proven on Linux x86_64 only (macOS/colima and arm64 unproven). (V 11.16.1, L-25)
 - A Mac cannot use `~/.mxcli/mxbuild/11.16.0` (Linux ELF), and 11.16.1 has no macOS arm64 MxBuild download. Linux CLI zips exist (x64, arm64) for a cloud container. (B-10)
+
+- **CLI folder moved (Wave 0):** the scripts look for the CLI at `$MENDIX_ENGINE_DIR/mendix-cli/mendix` (default `~/Mendix/engine/mendix-cli/mendix`) and container mode mounts `$MENDIX_ENGINE_DIR/mendix-cli-linux-<amd64|arm64>` with its toolchain state in `$MENDIX_ENGINE_DIR/mx-home-linux` (an existing `mx-home-linux` in the old folder is NOT picked up: `mkdir -p` makes an empty one, so the toolchain downloads again; move it too). A CLI still in an older folder is not found: move it or set `MENDIX_BIN` / `MENDIX_ENGINE_DIR` / `MENDIX_LINUX_CLI`. (kit rule)
 
 ## Server and sessions
 
@@ -129,7 +134,7 @@ personal-toolkit/ham/skills/ham-gotchas.md and the procureflow-ham-runs findings
   (~370 MB) deleted after a pass, project presence checked after every build. (rc.10 incident; V 11.16 build ok in
   a separate dir, 86 s blank app)
 
-## Found in arm H (rooster-ham-H, 2026-11-06)
+## Found in arm H (2026-11-06)
 
 - **FIXED on 11.16.1 (model side): JSON structure, import/export mapping, Send REST request.** `create-json-structure!`,
   `create-import-mapping!`, `create-export-mapping!`, `create-consumed-rest-service!` with `send-rest`, and
@@ -153,10 +158,10 @@ personal-toolkit/ham/skills/ham-gotchas.md and the procureflow-ham-runs findings
   MxBuild package build fails "Argument_AddingDuplicateWithKey, ScheduledEventExecution" (or MyScheduledEvents) (B-12).
   Working route: no such custom settings; a Java action timer (`java.util.concurrent.ScheduledExecutorService`,
   `Core.microflowCall(name).execute(Core.createSystemContext())`) started from the after-startup, one per microflow
-  (rooster-ham-H `Toegang.JA_Planner_Starten`); keep the scheduled-event documents disabled for the portal. (V 11.16)
+  (arm H `Toegang.JA_Planner_Starten`); keep the scheduled-event documents disabled for the portal. (V 11.16)
 - **Unquoted `[%CurrentDateTime%]` inside an XPath passes `mendix check` but fails MxBuild** (CE0161 "Error(s) in XPath
   constraint"): write `[TerugdraaibaarTot > '[%CurrentDateTime%]']`. Run `bin/mendix-gate.sh build` after any XPath with a
-  token. (V 11.16, rooster-ham-H rows 52, 62, 64)
+  token. (V 11.16, arm H rows 52, 62, 64)
 - **MxBuild regenerates the Java action skeleton** (keeps imports and the USER/EXTRA CODE blocks): an `(Object E)` or
   `(List E)` parameter becomes a proxy field (`voortoets.proxies.Toetsing`), so user code uses `Param.getMendixObject()`;
   a hand-written `IMendixObject` field breaks the compile. (V 11.16, row 38)
@@ -194,4 +199,13 @@ personal-toolkit/ham/skills/ham-gotchas.md and the procureflow-ham-runs findings
   in the start log). Rule: a change to an existing flow starts from its CURRENT `microflow-view` and edits that; the lead
   compares step counts of every replaced flow against the last commit before merging (a git worktree of that commit +
   `mendix run-lisp --dry-run --value -e "(microflow-view 'M.F)"`), and reads the start log for the after-startup's own log
-  lines after every start. (V 11.16, rooster-ham-H fix round 1)
+  lines after every start. (V 11.16, arm H fix round 1)
+
+## Found on Linux x64 (smoke run 2026-11-18, 11.16.1; learnings L-19..L-23)
+
+- `(set-security-level! 'Off)` fails `MML2002`; it wants the lowercase symbol `'off`. (V 11.16.1, L-22)
+- A demo-user password under 12 characters fails `CW8465`: use 12+. `bin/mendix-postgres-run.sh` refuses a short `MX_ADMIN_PASSWORD` for the same reason. (V 11.16.1, L-22)
+- The trial licence caps concurrent sessions; the app answers HTTP `402` once the cap is hit: restart the runtime, do not retry in a loop. (V 11.16.1, L-22)
+- `create-portable-package` refuses an output file that exists: `bin/mendix-gate.sh build` uses a fresh `mktemp` dir; delete or rename the file when calling it by hand. (V 11.16.1, L-21)
+- Stop the MCP server before `check`, `run-app` or packaging when the same `.mpr` is involved: the single-opener rule holds on 11.16.1 (`bin/mendix-serve.sh stop`; save first). (V 11.16.1, L-23)
+- `run-app` is HSQLDB only; it ignores `MX_*` / `MXRUNTIME_*` database settings. For PostgreSQL package with `create-portable-package`, then `bin/mendix-postgres-run.sh <app.zip>`. Never `include file("etc/Default")` in `Default.conf`: silently ignored (no logs, no admin user, errors `560` / "Security level should be set to CHECKEVERYTHING"). (V 11.16.1, L-19/L-20; the helper ran a blank app on PostgreSQL 16 on Linux x64: login page and admin login worked; persistence across a restart not measured)

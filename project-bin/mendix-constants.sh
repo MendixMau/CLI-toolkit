@@ -7,7 +7,7 @@
 # mcp__mendix__apply, then (save!) in its own apply, then start the app. Returns the constant NAMES, never values.
 #
 # Source of the forms, first found:
-#   tools/mfconst-sync.scm      the harness copy (roostercommissie arms): constants only. The harness blank-fix
+#   tools/mfconst-sync.scm      the harness copy (harness arms): constants only. The harness blank-fix
 #                               already set security, DB settings, ports and ApplicationRootUrl; do not redo them.
 #   bin/run-settings.scm        this kit's version (projects made by init-project.sh --blank): constants plus
 #                               DatabaseType/DatabaseName/DTAPMode when they are missing.
