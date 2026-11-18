@@ -206,14 +206,14 @@ CI on every PR, every instrument proven to fail where it must, every merge indep
 **What it tests in your app.**
 
 - **Gates:** `bin/gate-check.sh` per stage, plus the obligation, artifact and source-ledger checks.
-- **Every model write:** `bin/exec.sh` snapshots, runs the mxbuild gate and the lint gate, and (cut in this fork)
+- **Every model write:** `bin/exec.sh` (cut in this fork) snapshots, runs the mxbuild gate and the lint gate, and
   restores on failure.
 - **Lint:** mxcli's built-in rules plus the toolkit's Starlark rules (`lint-rules/`), against a
   baseline so a rise is blamed on the script that caused it.
-- **Pages:** `bin/check-page-shell.sh` and `bin/page-fidelity.js` score built pages against their (cut in this fork)
+- **Pages:** `bin/check-page-shell.sh` and `bin/page-fidelity.js` (cut in this fork) score built pages against their
   wireframes; the LOOK pass opens every page.
 - **Behaviour:** Playwright journeys plus OQL database assertions (`skills/testing-shape.md`,
-  `skills/journey-proof.md`), and `bin/verify-module.sh` to run every instrument at module close. (cut in this fork)
+  `skills/journey-proof.md`), and `bin/verify-module.sh` (cut in this fork) to run every instrument at module close.
 
 </details>
 
@@ -365,7 +365,7 @@ P. KICKOFF              source folder, constraints, SME availability → workspa
         │
         ▼
 5. BUILD                plan + brief → running Mendix app, one module at a time, gated
-   (iterative-build-loop.md, mdl-cookbook-microflows.md, bug-logs/mxcli-bugs.md) (cut in this fork)
+   (iterative-build-loop.md; mdl-cookbook-microflows.md and bug-logs/mxcli-bugs.md (cut in this fork))
                                                               [mdl-agent → gate-agent]
         │
         ▼
@@ -416,7 +416,7 @@ stages 1–6 proceed
 
 #### Stage 5+: write modes
 
-Once you have a reviewed build plan, the default way to write the `.mpr` is the **CLI** (`./bin/exec.sh script.mdl`, Studio Pro closed). On mxcli v0.24 it writes everything MDL can express — domain model, microflows (inline association sets included), pages (association-mode comboboxes and dropdown filters, cross-module datasources), access rules, security level and project settings, navigation, workflows. It is also the only mode that exists in a cloud container or devcontainer (no Studio Pro there — `CONVERSION-RUNBOOK.md` → *Where you run this*). You write a readable, version-controlled MDL script; `exec.sh` snapshots the model first, runs the mxbuild gate after, and restores on failure.
+Once you have a reviewed build plan, the default way to write the `.mpr` is the **CLI** (`./bin/exec.sh script.mdl` (cut in this fork), Studio Pro closed). On mxcli v0.24 it writes everything MDL can express — domain model, microflows (inline association sets included), pages (association-mode comboboxes and dropdown filters, cross-module datasources), access rules, security level and project settings, navigation, workflows. It is also the only mode that exists in a cloud container or devcontainer (no Studio Pro there — `CONVERSION-RUNBOOK.md` → *Where you run this*). You write a readable, version-controlled MDL script; `exec.sh` snapshots the model first, runs the mxbuild gate after, and restores on failure.
 
 **Studio Pro by hand** covers only what MDL cannot express (`skills/learned-mdl-cannot-express.md`, and the STOP rows in `skills/learned-mdl-preflight.md`) — a human step, sequenced by the main session: save and close Studio Pro before the next CLI write. (cut in this fork)
 
