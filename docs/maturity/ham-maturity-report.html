@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HAM Toolkit Maturity</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#5d5b55;--line:#dedad2;--card:#ffffff;--ok:#1f7a4d;--warn:#a5650a;--bad:#b3261e;--accent:#2b5fab;--chip:#efece5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ecebe6;--muted:#a8a69f;--line:#33322f;--card:#1f1f1d;--ok:#5cc28f;--warn:#e0a54a;--bad:#ef7b72;--accent:#7fa8ec;--chip:#2a2927}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#ecebe6;--muted:#a8a69f;--line:#33322f;--card:#1f1f1d;--ok:#5cc28f;--warn:#e0a54a;--bad:#ef7b72;--accent:#7fa8ec;--chip:#2a2927}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:920px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.9rem;margin:0 0 4px}h2{font-size:1.3rem;margin:40px 0 10px;border-bottom:1px solid var(--line);padding-bottom:6px}h3{font-size:1.05rem;margin:22px 0 6px}
+.sub{color:var(--muted);margin:0 0 24px}
+.verdict{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--warn);border-radius:8px;padding:16px 18px}
+.verdict b.v{color:var(--warn);font-size:1.15rem}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem;background:var(--card)}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--chip)}
+code{font:.86em ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--chip);padding:1px 4px;border-radius:4px;word-break:break-word}
+.ok{color:var(--ok);font-weight:600}.warn{color:var(--warn);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.note{color:var(--muted);font-size:.9rem}
+li{margin:3px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>HAM toolkit maturity</h1>
+<p class="sub">Review of <code>ham-toolkit</code> (main) against upstream <code>mxcli-project-toolkit</code> (master), 2026-11-18. Desk review: the review container had neither CLI installed, so nothing here was executed against a live Mendix CLI. Evidence is file paths in either repo.</p>
+
+<div class="verdict">
+<p><b class="v">Verdict: READY-WITH-FIXES</b> for a 4-app requirements-driven comparison build.</p>
+<p>The HAM build loop itself (write a script, apply over MCP, check, package) has been proven on one real app and is fast per change. What is not ready is everything around it. Cutting the toolkit down for the port also removed method parts that have nothing to do with the CLI, starting with the requirements-driven front end. Several gates still point at tools that no longer exist. Learnings captured during a build have no route back into the toolkit.</p>
+<p><b>Before a build starts:</b> Wave 0 below, about 16–22 agent-hours. Without it, a comparison measures how much toolkit each side got, not which CLI is better.</p>
+</div>
+
+<h2>1. Mature / not mature at a glance</h2>
+<div class="wrap"><table>
+<tr><th>Area</th><th>State</th><th>Why (evidence)</th></tr>
+<tr><td>Per-change model gate</td><td class="ok">Mature</td><td>Apply plus check runs in about 2 s. Exit codes are clear and every run is logged (<code>project-bin/mendix-gate.sh</code>, <code>CLI-11.16.1-DIFF.md</code> benchmark).</td></tr>
+<tr><td>Build loop method on HAM</td><td class="ok">Mature</td><td>One row = one script and one transaction. The lead/helper split comes from a measured run (<code>skills/mendixcli-build-loop.md</code>).</td></tr>
+<tr><td>Stage 6 proof gate</td><td class="ok">Mature</td><td>A fresh all-PASS run per test id, plus the app-rule rows. Stricter than upstream (<code>bin/gate-check.sh</code>, <code>tests/wave2/test-stage6-proof.sh</code>).</td></tr>
+<tr><td>Apply-format know-how</td><td class="warn">Partial</td><td>85 idiom rows and about 48 gotchas, prose only, with no lookup by error code. Upstream's mxcli equivalent: 207 ledger entries plus <code>bin/bug-lookup.sh</code>.</td></tr>
+<tr><td>Run and test speed</td><td class="warn">Weak</td><td>No hot reload, and every run starts on an empty database. Browser tests take 31–56 minutes per fix round (<code>ham/DB-PERSISTENCE.md</code>, <code>mendixcli-build-loop.md:93</code>).</td></tr>
+<tr><td>Unit and trace tests</td><td class="bad">Missing</td><td>The skills say "not available" (<code>skills/testing-shape.md:16,42</code>).</td></tr>
+<tr><td>Requirements-driven Stages 0–1</td><td class="bad">Broken</td><td>The runbook routes to <code>document-discovery.md</code> and <code>kb-generation.md</code>. Both were cut (<code>skills/conversion-runbook.md:83</code>, <code>LEAN.md</code>).</td></tr>
+<tr><td>Obligation and artifact gates</td><td class="bad">Broken</td><td>They still name the old <code>mdl</code> agent. 9 of the artifacts they point at come from deleted scripts (<code>bin/lib/obligations.tsv</code>, <code>bin/lib/artifact-manifest.tsv</code>).</td></tr>
+<tr><td>Learning capture</td><td class="warn">Partial</td><td>FINDINGS.md and CHANGELOG-HAM.md exist. <code>bin/harvest-learnings.sh</code> reads only the removed <code>bug-logs/</code> and is never called.</td></tr>
+<tr><td>Multi-app systems</td><td class="bad">Missing</td><td>The multi-app skills and <code>bin/contract-check.sh</code> were cut.</td></tr>
+<tr><td>Upstream catch-up</td><td class="warn">Behind</td><td>The fork is based on upstream v2026.11.13. It lacks 31 later upstream commits and the 11 skills and scripts added after the fork.</td></tr>
+</table></div>
+
+<h2>2. HAM CLI maturity (section D)</h2>
+<h3>Solid</h3>
+<ul>
+<li><b>Fast model writes and checks.</b> Apply takes 0.1–2 s and <code>mendix check</code> 0.2 s. A failing apply leaves nothing behind (one transaction). <span class="note">CLI-11.16.1-DIFF.md</span></li>
+<li><b>Dry-run reads, branches and merges</b> (<code>branch!</code>, <code>merge! 'check</code>). The branch-and-merge flow itself was never exercised. <span class="note">HAM-PORT.md "Not tested"</span></li>
+<li><b>Machine-readable diagnostics.</b> MML and CE codes, GNU output format, and a bitmask exit code. <span class="note">gotchas:28</span></li>
+<li><b>Server-side skills per domain</b> (domain model, microflows, pages, security, testing). <span class="note">mendixcli-build-loop.md "The pieces"</span></li>
+<li><b>MCP auth is correct:</b> 401 without the token, and from 11.16.1 the token is no longer printed in the server log. <span class="note">HAM-PORT smoke test, gotchas:50</span></li>
+</ul>
+<h3>Weak or missing</h3>
+<ul>
+<li><b>One MCP client only.</b> A client that does not close its session properly blocks everyone with HTTP 409. <span class="note">gotchas:40</span></li>
+<li><b>Reader-slot leak (B-37).</b> After about 100 calls, saving fails. <span class="note">gotchas:176</span> Unverified on 11.16.1.</li>
+<li><b>Silent data loss in one command:</b> <code>replace-microflow!</code> drops any step the script omits. <span class="note">gotchas:191</span></li>
+<li><b>No hot reload, and an empty database on every <code>run-app</code>.</b> About 31 build-minutes lost in one measured run. <span class="note">ham/DB-PERSISTENCE.md</span></li>
+<li><b>No MxBuild 11.16.1 for macOS.</b> Building on a Mac needs the Linux container. <span class="note">gotchas:36, commit 19da937</span></li>
+<li><b>Scheduled events don't work locally (B-11, B-12).</b> A Java timer is the workaround. <span class="note">gotchas:151</span></li>
+<li><b>No unit-test runner, no trace, no database assertions.</b> Marketplace download still needs mxcli. <span class="note">testing-shape.md:42, gotchas:76</span></li>
+<li><b>Gates see only saved work.</b> Running them beside the server is verified on 11.16.0 only. <span class="note">gotchas:45</span></li>
+</ul>
+<p class="note">Smoke-test results for MCP and the Linux CLI were not available when this was written. They are to be folded in here when they arrive.</p>
+
+<h2>3. Catch-up: what HAM should take over from upstream (section A)</h2>
+<p>Classification: <b>as-is</b> = copy and route. <b>adapt</b> = keep the method, swap the evidence source to HAM's (GATE-LOG.tsv, tests/results.jsonl, scripts/*.scm).</p>
+<div class="wrap"><table>
+<tr><th>Feature</th><th>HAM today</th><th>Port</th><th>Wave</th></tr>
+<tr><td>Requirements-driven front end: <code>document-discovery</code>, <code>kb-generation</code>, <code>image-transcription</code>, <code>bootstrap-project</code></td><td class="bad">cut</td><td>as-is</td><td>0</td></tr>
+<tr><td>Obligation and artifact manifests</td><td class="bad">broken</td><td>adapt (fix producers, rename agent)</td><td>0</td></tr>
+<tr><td>Pipeline mode (high-speed / balanced / high-quality)</td><td class="warn">asked at intake, nothing reads it</td><td>adapt (into mendixcli-build-loop)</td><td>0</td></tr>
+<tr><td>Harvest learnings</td><td class="warn">reads cut files</td><td>adapt (read FINDINGS.md, CHANGELOG-HAM.md)</td><td>0</td></tr>
+<tr><td>Upstream gate, obligation and interview fixes after v2026.11.13 (#787 quality floor; #790–#795 entry modes and unattended plan rule)</td><td class="warn">stale</td><td>as-is where they don't touch exec.sh</td><td>1</td></tr>
+<tr><td><code>poc-build.md</code>, <code>must-haves.md</code></td><td class="bad">missing</td><td>as-is, plus small command edits</td><td>1</td></tr>
+<tr><td><code>parallel-builds.md</code> (one writer per model)</td><td class="bad">missing</td><td>adapt to <code>branch!</code>/<code>merge!</code></td><td>1</td></tr>
+<tr><td>Multi-app: <code>multi-app-system</code>, <code>multi-app-release</code>, <code>rest-between-mendix-apps</code>, <code>contract-check.sh</code></td><td class="bad">cut</td><td>as-is (contract-check reads the model, so it may need the hybrid route)</td><td>1, or 0 if the 4 apps call each other</td></tr>
+<tr><td><code>field-run</code>, <code>retesting-learned-rules</code>, <code>layering-review</code>, <code>module-dependency-review</code></td><td class="bad">cut</td><td>as-is</td><td>1</td></tr>
+<tr><td><code>ready.sh</code> and the CI gate</td><td class="bad">missing</td><td>adapt (claims from HAM evidence files)</td><td>2</td></tr>
+<tr><td>Exec approval / plan rule</td><td class="bad">cut</td><td>adapt to a pre-apply rule on <code>row.sh</code></td><td>2</td></tr>
+<tr><td><code>security-check.sh</code> snapshot</td><td class="bad">missing</td><td>adapt to <code>(role-matrix)</code> and <code>(access-view)</code></td><td>2</td></tr>
+<tr><td>Already present: testing-shape, journeys, UI loop and LOOK, design-reaches-app, security-is-not-a-later-script, degrade-to-judgement, tool-output-is-not-ground-truth, fix-round rule in dispatching</td><td class="ok">present</td><td>refresh the UI loop and look-ledger (#697)</td><td>1</td></tr>
+</table></div>
+
+<h3>Wave plan with effort (agent-hours)</h3>
+<div class="wrap"><table>
+<tr><th>Wave</th><th>Content</th><th>Effort</th><th>When</th></tr>
+<tr><td>0: Unblock</td><td>Requirements-driven front end; obligation and artifact repair; pipeline mode wired in; harvest repaired and called at Stage 7; remove the hardcoded engine path; fix dead references in CLAUDE.md, README and HAM-PORT; one end-to-end smoke test with Claude Code over <code>.mcp.json</code></td><td>16–22 h</td><td><b>Before the build</b></td></tr>
+<tr><td>1: Catch up as-is</td><td>Upstream fixes after v2026.11.13; POC and must-haves; parallel builds; field-run and retesting; multi-app (moves to Wave 0 if the apps call each other)</td><td>10–14 h</td><td>Before the build, recommended</td></tr>
+<tr><td>2: Adapt</td><td>ready.sh and the CI gate; apply plan rule; security snapshot</td><td>10–13 h</td><td>During the build is acceptable</td></tr>
+<tr><td>3: HAM depth</td><td>Gotcha ledger and lookup; pre-apply lint rules; unit rung; persistent database route; hybrid run lane (section C)</td><td>14–20 h</td><td>In parallel, as evidence comes in</td></tr>
+</table></div>
+
+<h2>4. How the toolkit should work on HAM (section B)</h2>
+<ul>
+<li><b>Building:</b> keep the current loop: pack, <code>scripts/&lt;row&gt;.scm</code>, MCP <code>read</code> dry run, <code>apply</code>, lead merge, <code>(save!)</code> alone or last, <code>mendix check</code>. Add two things:
+ <ol>
+ <li>A pre-apply lint, <code>bin/row.sh lint</code>, that runs the idioms rows as grep rules, mirroring <code>mdl-rules.sh</code>.</li>
+ <li>A step-count guard before any <code>replace-*!</code> call.</li>
+ </ol></li>
+<li><b>Check and package:</b> <code>mendix check</code> after every apply. <code>create-portable-package</code> (MxBuild) at module close, after Marketplace imports, and at Stage 6/7, always to a temporary folder outside the project (B-8). This already works. Keep it.</li>
+<li><b>Running the app:</b> <code>(start-app! 'keep-data)</code> by the lead, with batched fixes and one restart per flow. Add a persistent-database lane: either HAM against an external Postgres (untested) or mxcli's run lane (section C).</li>
+<li><b>E2E tests:</b> Playwright through <code>tests/lib.js</code>, with <code>record()</code> writing to <code>tests/results.jsonl</code>, which gate 6 reads. Mature.</li>
+<li><b>Unit tests:</b> none today. Proposal: install the UnitTesting Marketplace module (download via mxcli), then call its run endpoint from a script after <code>start-app!</code>. Mark it untested until one run passes.</li>
+<li><b>Learned patterns:</b> split <code>mendixcli-gotchas.md</code> into numbered entries (<code>HB-n</code>: code, symptom, cause, fix, status V/U, version). Keep <code>mendixcli-idioms.md</code> as the short always-loaded preflight. Mirror upstream's split between always-loaded preflight text and an on-demand ledger.</li>
+<li><b>Bug lookup:</b> a small <code>bin/ham-bug-lookup.sh</code> that takes an MML/CE code or a pasted error and returns the matching HB entries. <code>mendix-gate.sh</code> prints the lookup hit under each failing diagnostic.</li>
+<li><b>Learning during a build:</b> the build may append to <code>docs/progress/FINDINGS.md</code> only, because toolkit edits are denied. <code>harvest-learnings.sh</code> turns those entries into HB-entry drafts at Stage 7, and a human promotes them.</li>
+</ul>
+
+<h2>5. Hybrid: mxcli and HAM on the same .mpr (section C)</h2>
+<p><b>Status: not tested in this review</b> (no CLIs in the container, and the downloads were blocked). One earlier probe exists, on older versions (<code>ham/DB-PERSISTENCE.md:28-42</code>): mxcli v0.26.0 ran a model written by HAM 11.16.0-rc.2. It kept Postgres data across restarts, restarted in 14–18 s against about 2.5 min for HAM, and left the .mpr and all 509 model-content file hashes unchanged. There is no mechanical lock between the two tools: one writer by agreement. Hot reload failed for both tools.</p>
+<h3>Recommended task split (provisional until the probe below passes on 11.16.1)</h3>
+<div class="wrap"><table>
+<tr><th>Task</th><th>Tool</th><th>Condition</th></tr>
+<tr><td>Every model write</td><td><b>HAM only</b></td><td>mxcli never writes a model that HAM serves</td></tr>
+<tr><td>Model gate</td><td>HAM <code>mendix check</code></td><td></td></tr>
+<tr><td>Run the app with a persistent database and fast restart</td><td>mxcli <code>run --local</code></td><td>HAM's MxBuild via <code>--mxbuild-path</code>; after <code>(save!)</code></td></tr>
+<tr><td>Marketplace download</td><td>mxcli</td><td>Already the documented route</td></tr>
+<tr><td>Lint, DESCRIBE, reports</td><td>mxcli, read-only</td><td>On saved files. Treat unknown 11.16.1 element types as "not checked", not "clean"</td></tr>
+<tr><td>Unit tests</td><td>mxcli <code>test</code> (candidate)</td><td>Only if the probe shows it runs on a model written by HAM</td></tr>
+</table></div>
+<h3>Probe to run on a machine with both CLIs (about 1 h)</h3>
+<ol>
+<li>Copy a HAM 11.16.1 app. Record md5 values for the .mpr and every file under <code>mprcontents/</code>.</li>
+<li>With the HAM server running, run mxcli read-only commands (lint, DESCRIBE, report). Re-hash: all files must be unchanged, and HAM <code>(save!)</code> must still succeed.</li>
+<li>Stop the server, then run <code>mxcli run --local</code> with HAM's MxBuild. Seed, restart twice, and count the rows.</li>
+<li>Apply a HAM change, save, and restart mxcli. Record the time, and whether the change and the data are both there.</li>
+<li>Try an mxcli write on a copy, then <code>mendix check</code>. This tells us whether a mixed write is ever safe. Expected answer: no.</li>
+<li>Check whether mxcli leaves files in the project (<code>.mxcli/</code>, catalog). Add them to <code>.gitignore</code> or move them out.</li>
+</ol>
+
+<h2>6. Issues filed (one per gap)</h2>
+<p class="note">Filed as GitHub issues labelled <code>maturity</code> on this repo; titles below.</p>
+<div class="wrap"><table>
+<tr><th>#</th><th>Title</th><th>Evidence</th><th>Suggested fix</th></tr>
+<tr><td>1</td><td>Requirements-driven Stage 0–1 routes to cut skills</td><td><code>skills/conversion-runbook.md:83</code>; <code>LEAN.md</code></td><td>Restore document-discovery, kb-generation, image-transcription and bootstrap-project; re-render the routing</td></tr>
+<tr><td>2</td><td>obligations.tsv names the <code>mdl</code> agent and producers that were cut</td><td><code>bin/lib/obligations.tsv</code>: 9 producers missing (exec.sh, verify-module.sh, page-fidelity.js, …)</td><td>Rename to <code>build</code>; repoint rows to GATE-LOG.tsv, results.jsonl and look-ledger, or N/A with a reason</td></tr>
+<tr><td>3</td><td>artifact-manifest.tsv cites cut files</td><td><code>bin/lib/artifact-manifest.tsv</code>; LEAN.md "Not done"</td><td>Prune or repoint the rows</td></tr>
+<tr><td>4</td><td>Pipeline mode is asked at intake but nothing reads it on HAM</td><td><code>bin/lib/intake-template.sh:147</code>; its only reader is <code>_common.sh:1484</code>, used by exec.sh (cut)</td><td>Add a mode table to <code>mendixcli-build-loop.md</code> (restart and test cadence per mode)</td></tr>
+<tr><td>5</td><td>harvest-learnings.sh reads the removed bug-logs and ignores FINDINGS.md</td><td><code>bin/harvest-learnings.sh:12,64</code></td><td>Read FINDINGS.md and CHANGELOG-HAM.md; call it at Stage 7</td></tr>
+<tr><td>6</td><td>Hardcoded engine path includes a project folder</td><td><code>skills/mendixcli-build-loop.md</code> "The pieces"; 17 occurrences</td><td>Use <code>MENDIX_BIN</code> only, with a doctor check</td></tr>
+<tr><td>7</td><td>No error-code lookup for apply-format traps</td><td>Gotchas and idioms are prose only; no lookup script</td><td>An HB ledger and <code>bin/ham-bug-lookup.sh</code>; gate output prints the hits</td></tr>
+<tr><td>8</td><td>Docs reference removed skills and tools</td><td><code>CLAUDE.md:52</code>, <code>README.md:368,560</code>; HAM-PORT says "Stages P to 4 are unchanged"</td><td>Remove the references or point them at the HAM equivalents; correct HAM-PORT</td></tr>
+<tr><td>9</td><td>Multi-app skills and contract-check missing</td><td>Upstream <code>skills/multi-app-*.md</code>, <code>bin/contract-check.sh</code></td><td>Port as-is (Wave 1)</td></tr>
+<tr><td>10</td><td>No unit-test rung</td><td><code>skills/testing-shape.md:16,42</code></td><td>Prototype a UnitTesting module run from the CLI</td></tr>
+<tr><td>11</td><td>Persistent database route unproven on 11.16.1</td><td><code>ham/DB-PERSISTENCE.md</code> probe step 1 still open</td><td>Run the 10-minute probe; record the verdict</td></tr>
+<tr><td>12</td><td>Claude Code over <code>.mcp.json</code>, <code>start-app!</code> through the toolkit, and branch/merge never tested end to end</td><td><code>HAM-PORT.md</code> "Not tested"</td><td>One smoke run, cited in the commit that records it</td></tr>
+</table></div>
+
+<p class="note">Running record of what we learn about HAM: <code>docs/maturity/learnings.md</code>.</p>
+</main>
+</body>
+</html>
