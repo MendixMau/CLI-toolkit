@@ -15,12 +15,18 @@
 #                                  toolkit defects, or toolkit feedback (TD-table pattern)
 #   3. bin/*.sh, bin/*.js        — installed toolkit scripts that differ from the toolkit's
 #                                  shipped copy (a local patch that never traveled)
+#   4. .claude/loop/metrics-ledger.tsv — build metrics, anonymised (<project>-metrics.md)
 #   5. docs/bugs.jsonl           — bugs logged with bin/file-bugs.sh --add and not filed yet: counted
 #                                  and pointed at file-bugs.sh, never drafted here (that lane redacts;
 #                                  this one would copy raw client text into the public inbox). #647:
 #                                  13 such rows were reported as "Nothing to harvest".
 #
-# WHAT IT WRITES. contrib/inbox/<date>-<project>-{bugs,promotions,patches}.md in the TOOLKIT
+#   6. docs/progress/FINDINGS.md, CHANGELOG-HAM.md — the Mendix CLI build loop's traps and self-heal lines
+#                                  (skills/mendixcli-build-loop.md Stage 7), drafted as gotcha-ledger lines. UNLIKE 5, this section
+#                                  copies raw entry text (<= 600 chars each), so the draft opens with a SCRUB
+#                                  BEFORE COMMIT banner and carries no project name.
+#
+# WHAT IT WRITES. contrib/inbox/<date>-project-<hash>-{bugs,promotions,patches,metrics,gotchas}.md in the TOOLKIT
 # clone this script runs from. It never commits — REVIEW EVERY GENERATED FILE FOR CLIENT DATA
 # before committing (the inbox is tracked, so check-no-client-data.sh scans it, but the
 # denylist cannot know your client's name).
@@ -54,7 +60,9 @@ done
 [ -n "$PROJECT_DIR" ] && [ -d "$PROJECT_DIR" ] || {
   echo "usage: bin/harvest-learnings.sh <project-root> [--to <inbox-dir>]" >&2; exit 2; }
 PROJECT_DIR="$(cd "$PROJECT_DIR" && pwd)"
-PROJECT_NAME="$(basename "$PROJECT_DIR")"
+# The drafts land in a PUBLIC inbox: the folder name is never written into a file name or a draft.
+# PROJECT_NAME is a stable label (same folder -> same label) instead.
+PROJECT_NAME="project-$(printf '%s' "$(basename "$PROJECT_DIR")" | cksum | cut -d' ' -f1)"
 STAMP="$(date +%Y-%m-%d)"
 # --to <dir>: drafts land in a COMPANY BRAIN's inbox (templates/company-brain/) instead of the
 # toolkit's contrib/inbox/ — the lower-bar destination for learnings that name a client or a
@@ -257,6 +265,62 @@ if [ -s "$METRICS_LEDGER" ]; then
 else
   echo "  metrics: no .claude/loop/metrics-ledger.tsv (project predates the metrics ledger, or exec.sh never ran)"
 fi
+
+# ---- 6. Mendix CLI route: FINDINGS.md and CHANGELOG-HAM.md (#5) ----------------------------
+# The HAM build loop (skills/mendixcli-build-loop.md, Stage 7) writes a trap it met to
+# docs/progress/FINDINGS.md and a one-line self-heal to the project's CHANGELOG-HAM.md. The sections
+# above read bug-logs/ (cut from this fork) and never saw either file, so nothing a build learned
+# travelled back. Entries are matched by their first 40 characters against skills/mendixcli-gotchas.md
+# and the toolkit's CHANGELOG-HAM.md (same heuristic as section 1: errs toward flagging). Output is a
+# DRAFT of gotcha-ledger lines in that file's own shape: "- **<trap>**: <text>. (UNVERIFIED 11.16.1 ...)".
+GOTCHA_OUT="$INBOX/$STAMP-$PROJECT_NAME-gotchas.md"
+GOTCHAS="$TOOLKIT_ROOT/skills/mendixcli-gotchas.md"; TKCHANGE="$TOOLKIT_ROOT/CHANGELOG-HAM.md"
+KNOWN="$(mktemp)"; TMP="$(mktemp)"; TMPC="$(mktemp)"
+cat "$GOTCHAS" "$TKCHANGE" 2>/dev/null | tr -d '~*`' > "$KNOWN"
+FIND="$PROJECT_DIR/docs/progress/FINDINGS.md"; [ -f "$FIND" ] || FIND="$PROJECT_DIR/FINDINGS.md"
+if [ -f "$FIND" ]; then
+  # Entry = a '#'-heading and its body; a file with no headings: each top-level bullet is an entry.
+  awk '
+    BEGIN { h = 0 }
+    { lines[NR] = $0; if ($0 ~ /^#{2,4} /) h = 1 }
+    END {
+      for (i = 1; i <= NR; i++) {
+        l = lines[i]
+        start = h ? (l ~ /^#{2,4} /) : (l ~ /^[-*] /)
+        if (start) { if (buf != "") printf "%s\001", buf; buf = l "\n" }
+        else if (buf != "") buf = buf l "\n"
+      }
+      if (buf != "") printf "%s\001", buf
+    }' "$FIND" | while IFS= read -r -d $'\001' entry; do
+    first="$(printf '%s' "$entry" | head -1 | sed -E 's/^(#{2,4}|[-*]) *//; s/[~*`]//g; s/^[0-9]{4}-[0-9]{2}-[0-9]{2}[^:]*: *//')"
+    slice="$(printf '%s' "$first" | sed -E 's/^(F|B)-[0-9]+[: ]*//; s/^[0-9]{4}-[0-9]{2}-[0-9]{2}[^:]*: *//' | cut -c1-40)"
+    [ -n "$slice" ] || continue
+    if ! grep -qiF -e "$slice" "$KNOWN" 2>/dev/null; then
+      body="$(printf '%s' "$entry" | tail -n +2 | sed '/^[[:space:]]*$/d' | tr '\n' ' ' | cut -c1-600)"
+      printf -- '- **%s**: %s (UNVERIFIED 11.16.1 — from %s; reproduce, then set V or delete)\n' \
+        "$first" "${body:-see FINDINGS.md}" "${FIND#$PROJECT_DIR/}" >> "$TMP"
+    fi
+  done
+fi
+if [ -f "$PROJECT_DIR/CHANGELOG-HAM.md" ]; then
+  # Self-heal lines "YYYY-MM-DD ... | file | what | why" the toolkit's CHANGELOG-HAM.md does not carry.
+  grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}[^|]*\|' "$PROJECT_DIR/CHANGELOG-HAM.md" | while IFS= read -r l; do
+    key="$(printf '%s' "$l" | cut -d'|' -f2- | tr -d '~*`' | cut -c1-60)"
+    grep -qF -e "$key" "$KNOWN" 2>/dev/null || printf '%s\n' "$l" >> "$TMPC"
+  done
+fi
+if [ -s "$TMP" ] || [ -s "$TMPC" ]; then
+  { front_matter "learning" "FINDINGS.md / CHANGELOG-HAM.md entries in $PROJECT_NAME not found in skills/mendixcli-gotchas.md or the toolkit CHANGELOG-HAM.md; first 40 characters matched, so verify each"
+    printf '> SCRUB BEFORE COMMIT: raw project text below — remove client names, module names, paths\n\n'
+    if [ -s "$TMP" ]; then printf '## Draft gotcha lines — target skills/mendixcli-gotchas.md (pick the section; keep V / UNVERIFIED)\n\n'; cat "$TMP"; printf '\n'; fi
+    if [ -s "$TMPC" ]; then printf '## Self-heal lines — target CHANGELOG-HAM.md (append)\n\n'; cat "$TMPC"; printf '\n'; fi
+  } > "$GOTCHA_OUT"
+  WROTE=$((WROTE + 1))
+  echo "  wrote ${GOTCHA_OUT#$TOOLKIT_ROOT/}"
+else
+  echo "  findings: nothing in docs/progress/FINDINGS.md or CHANGELOG-HAM.md the toolkit doesn't already carry (or neither file exists)"
+fi
+rm -f "$KNOWN" "$TMP" "$TMPC"
 
 # ---- 5. Bugs logged in docs/bugs.jsonl and not filed ---------------------------------------
 # Counted the way gate-check.sh's bugs_unfiled_line does: a row is open when its status is "open"
