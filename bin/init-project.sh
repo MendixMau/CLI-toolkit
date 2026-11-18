@@ -23,7 +23,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TOOLKIT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-MENDIX=${MENDIX_BIN:-${MENDIX_ENGINE_DIR:-$HOME/Mendix/engine}/mendix-cli/mendix}
+. "$TOOLKIT_ROOT/project-bin/mendix-bin.sh"; resolve_mendix_bin || true
 . "$TOOLKIT_ROOT/project-bin/mendix-java.sh"
 
 . "$SCRIPT_DIR/lib/skill-routing.sh"
@@ -226,8 +226,8 @@ else:
     deny = s.setdefault("permissions", {}).setdefault("deny", [])
     for d in ["Bash(git push:*)", "Bash(pkill:*)", "Bash(killall:*)", "Bash(git commit --no-verify:*)",
               "Read(~/.mxtk-secrets/**)", "Read(~/.*-secrets/**)", "Read(~/.mendix-mcp/**)",
-              *[f"{v}({tk}/{d}/**)" for v in ("Edit", "Write") for d in ("skills", "agents", "bin", "project-bin", "ham")],
-              "Edit(~/Mendix/mxcli-project-toolkit/**)", "Write(~/Mendix/mxcli-project-toolkit/**)"]:
+              *[f"Edit(/{tk}/{d}/**)" for d in ("skills", "agents", "bin", "project-bin", "ham")],  # //abs = absolute path in Claude Code permission rules; Edit() covers every file-editing tool; Write() rules are warned about and never matched (Claude Code 2.1.327)
+              "Edit(~/Mendix/mxcli-project-toolkit/**)"]:
         if d not in deny: deny.append(d)
     json.dump(s, open(p, "w"), indent=2); print("init: .claude/settings.json (env + denies merged)")
 p = os.path.join(root, ".mcp.json"); m = load(p) if os.path.exists(p) else {}
@@ -245,7 +245,7 @@ fi
 
 # ---------- 6. project scripts, tests lib, scripts/, .gitignore ----------
 mkdir -p "$PROJECT_DIR/bin" "$PROJECT_DIR/scripts" "$PROJECT_DIR/tests"
-for f in mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh mendixcli-pack.sh mcp-call.py run-settings.scm mendix-linux mendix-container.sh mendix-java.sh mendix-postgres-run.sh; do
+for f in mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh mendixcli-pack.sh mcp-call.py run-settings.scm mendix-linux mendix-container.sh mendix-java.sh mendix-bin.sh mendix-postgres-run.sh; do
   src="$TOOLKIT_ROOT/project-bin/$f"; dst="$PROJECT_DIR/bin/$f"; tmp="$(mktemp)"
   if [ "$f" = mendixcli-pack.sh ]; then sed "s#\${MXTK_ROOT:-\$(dirname \"\$0\")/..}#\${MXTK_ROOT:-$TOOLKIT_ROOT}#" "$src" > "$tmp"; else cp "$src" "$tmp"; fi
   if [ ! -e "$dst" ]; then cp "$tmp" "$dst"; chmod +x "$dst"; say "created bin/$f"
