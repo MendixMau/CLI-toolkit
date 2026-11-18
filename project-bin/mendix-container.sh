@@ -44,6 +44,7 @@ case "${1:-}" in
   up)
     running && { echo "mendix-container: $c already running"; exit 0; }
     [ -n "$mcp" ] || { echo "mendix-container: no MCP port (MENDIX_MCP_PORT or .mendix-port)" >&2; exit 2; }
+    [ -x "$cli/mendix" ] || { echo "mendix-container: no Linux CLI at $cli/mendix. Put the mendix-cli-linux-$arch folder under MENDIX_ENGINE_DIR (now $E), or set MENDIX_LINUX_CLI=<folder holding mendix>" >&2; exit 2; }
     docker rm -f "$c" >/dev/null 2>&1
     relays="socat TCP-LISTEN:40001,fork,reuseaddr TCP:127.0.0.1:$mcp & socat TCP-LISTEN:40002,fork,reuseaddr TCP:127.0.0.1:$app &"
     for p in $out; do relays="$relays socat TCP-LISTEN:$p,bind=127.0.0.1,fork,reuseaddr TCP:$hostaddr:$p &"; done

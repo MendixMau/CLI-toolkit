@@ -20,7 +20,7 @@
 # caller's pipe open (a `( cd && nohup … & )` start hung `| tail` for 5 minutes).
 root=$(cd "$(dirname "$0")/.." && pwd)
 name=$(basename "$root")
-MENDIX=${MENDIX_BIN:-$HOME/Mendix/pilot-runs/engine/mendix-cli-11.16-1113/mendix}
+MENDIX=${MENDIX_BIN:-${MENDIX_ENGINE_DIR:-$HOME/Mendix/engine}/mendix-cli/mendix}
 case "$MENDIX" in *mendix-linux) MENDIX_STUDIO_PRO_ROOT=container ;; esac  # container mode: MxBuild lives in the container
 if [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ]; then
   # newest installed Studio Pro 11.16.x (the glob sorts 11.16.0 before 11.16.1); the CLI 11.16.1 refuses 11.16.0 and says so.
@@ -63,7 +63,7 @@ case "${1:-}" in
     alive && { echo "mendix-serve: already running on $port (pid $(cat "$pidf"))"; exit 0; }
     external && { echo "mendix-serve: a server not started by this script already answers on $port; deferring to it"; exit 0; }
     h=$(holder) && { echo "mendix-serve: another server (pid ${h%%:*}) already serves this project on port ${h#*:}; deferring to it. Set MENDIX_MCP_URL=http://127.0.0.1:${h#*:}/mcp"; exit 0; }
-    [ -x "$MENDIX" ] || { echo "mendix-serve: no mendix at $MENDIX" >&2; exit 1; }
+    [ -x "$MENDIX" ] || { echo "mendix-serve: no mendix at $MENDIX (the CLI is expected at \${MENDIX_ENGINE_DIR:-~/Mendix/engine}/mendix-cli/mendix; move it there or set MENDIX_BIN)" >&2; exit 1; }
     [ -n "$mpr" ] && [ -f "$mpr" ] || { echo "mendix-serve: no .mpr in $root" >&2; exit 1; }
     if [ -z "${MENDIX_MCP_TOKEN:-}" ] && [ ! -s "$tokf" ]; then
       (umask 077; mkdir -p "$HOME/.mendix-mcp"; openssl rand -hex 16 > "$tokf")
