@@ -15,7 +15,7 @@
 # Before the first start of a new project: run project-bin/run-settings.scm once (see the gotchas skill), or the
 # runtime exits 104 / 101.
 root=$(cd "$(dirname "$0")/.." && pwd)
-MENDIX=${MENDIX_BIN:-${MENDIX_ENGINE_DIR:-$HOME/Mendix/engine}/mendix-cli/mendix}
+. "$(dirname "$0")/mendix-bin.sh"; resolve_mendix_bin || true
 if [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ]; then
   # newest installed Studio Pro 11.16.x (the glob sorts 11.16.0 before 11.16.1); the CLI 11.16.1 refuses 11.16.0 and says so.
   # MENDIX_TOOLCHAIN (a toolchain folder) wins over this and is never overridden here.
