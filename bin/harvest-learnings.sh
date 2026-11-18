@@ -26,7 +26,7 @@
 #                                  copies raw entry text (<= 600 chars each), so the draft opens with a SCRUB
 #                                  BEFORE COMMIT banner and carries no project name.
 #
-# WHAT IT WRITES. contrib/inbox/<date>-<project>-{bugs,promotions,patches,metrics,gotchas}.md in the TOOLKIT
+# WHAT IT WRITES. contrib/inbox/<date>-project-<hash>-{bugs,promotions,patches,metrics,gotchas}.md in the TOOLKIT
 # clone this script runs from. It never commits — REVIEW EVERY GENERATED FILE FOR CLIENT DATA
 # before committing (the inbox is tracked, so check-no-client-data.sh scans it, but the
 # denylist cannot know your client's name).
@@ -60,7 +60,9 @@ done
 [ -n "$PROJECT_DIR" ] && [ -d "$PROJECT_DIR" ] || {
   echo "usage: bin/harvest-learnings.sh <project-root> [--to <inbox-dir>]" >&2; exit 2; }
 PROJECT_DIR="$(cd "$PROJECT_DIR" && pwd)"
-PROJECT_NAME="$(basename "$PROJECT_DIR")"
+# The drafts land in a PUBLIC inbox: the folder name is never written into a file name or a draft.
+# PROJECT_NAME is a stable label (same folder -> same label) instead.
+PROJECT_NAME="project-$(printf '%s' "$(basename "$PROJECT_DIR")" | cksum | cut -d' ' -f1)"
 STAMP="$(date +%Y-%m-%d)"
 # --to <dir>: drafts land in a COMPANY BRAIN's inbox (templates/company-brain/) instead of the
 # toolkit's contrib/inbox/ — the lower-bar destination for learnings that name a client or a
