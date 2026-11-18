@@ -1,6 +1,6 @@
 # TOMBSTONED — falsification trial failed
 
-This skill was self-declared **UNPROVEN**, personal-toolkit-only, and was never reachable from
+This skill was self-declared **UNPROVEN**, private-toolkit-only, and was never reachable from
 README.md's routing tables or `conversion-runbook.md` — it was, however, routed in ROUTING.md
 and three agent files (ba, architect, test) until 2026-08-22, when its row was removed from
 `bin/lib/skill-routing.tsv`. Its own closing section specified a

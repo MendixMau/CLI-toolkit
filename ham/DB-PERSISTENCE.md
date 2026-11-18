@@ -1,8 +1,8 @@
 # Keeping the database between runs: what HAM lacks, and what to build
 
-> Folded into the Mendix CLI fork 2026-11-06 from personal-toolkit/ham/ (HAM rc.10 era). Mendix CLI = HAM; `ham-*` files are now `mendixcli-*`. Re-check each claim on 11.16 before relying on it.
+> Folded into the Mendix CLI fork 2026-11-06 from the private ham notes (HAM rc.10 era). Mendix CLI = HAM; `ham-*` files are now `mendixcli-*`. Re-check each claim on 11.16 before relying on it.
 
-Status: **probe done 2026-10-23: the mixed route works, with conditions.** Proposal items 2–4 still open. Written 2026-10-23 from the HAM cook-off arm (ProcureFlow slice 1).
+Status: **probe done 2026-10-23: the mixed route works, with conditions.** Proposal items 2–4 still open. Written 2026-10-23 from the HAM cook-off arm (example-app slice 1).
 Tracked in BUGS.md (row DB) and compare.html.
 
 ## The problem in one line
@@ -38,7 +38,7 @@ Source: `scratchpad/mixprobe/MIX-PROBE-REPORT.md` + `probe-logs/` (session fca7f
 | Did mxcli touch the model? | no: `.mpr` md5 `9ddfa2d4` and all 509 mprcontents hashes unchanged | probe step 3e, re-checked by the lead |
 
 What it removes from the 31 min: the re-seed (19) and most of the restart cost (12 → ~1.5 for 5 cycles).
-Next: it runs as its own project, `~/Mendix/cookoff-mix` (from commit 37f20b6), so both arms can be measured.
+Next: it runs as its own project, a second project folder (from commit 37f20b6), so both arms can be measured.
 The hot-reload failure is an mxcli problem → goes to the CLI toolkit as a GitHub issue.
 
 ## What HAM offers today (from `ham app run --help`, not yet tested)
@@ -46,8 +46,8 @@ The hot-reload failure is an mxcli problem → goes to the CLI toolkit as a GitH
 
 So HAM **does run against an external database** if the project's Default configuration names one (for example a local
 Postgres). That would keep the data between runs. **Untested.** The next step is a 10-minute probe:
-1. Run a local Postgres (Docker, or the one mxcli uses) and create database `procureflow_ham`.
-2. Set the Default configuration's database to PostgreSQL / localhost / procureflow_ham, with a HAM script or by hand.
+1. Run a local Postgres (Docker, or the one mxcli uses) and create database `example_app_ham`.
+2. Set the Default configuration's database to PostgreSQL / localhost / example_app_ham, with a HAM script or by hand.
 3. Run `ham app run` twice and check that the seed users and a requisition survive the second start.
 4. Check that `delete from "system$session"` frees licence seats on the running app.
 

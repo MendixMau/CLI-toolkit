@@ -93,7 +93,7 @@ page-bundle cycle in the gotchas), one `shot()`, open the PNG, the four question
 A constant added or a module imported: `bin/mendix-constants.sh body` through apply, `(save!)` alone, start (B-2).
 
 **Restarts are the slow part, not builds.** Mendix CLI 11.16 has no hot reload: every `start-app!` packages and
-restarts the runtime, and browser test passes cost far more than builds (Roostercommissie fix round: builds 3 to 6 s,
+restarts the runtime, and browser test passes cost far more than builds (pilot project fix round: builds 3 to 6 s,
 browser tests 31 to 56 min per arm). So:
 - `mendix check` after every apply; it catches model errors without a restart.
 - Batch fixes: apply and check all rows of one flow, then one restart and one test pass, never restart per fix.
