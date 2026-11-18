@@ -8,12 +8,12 @@ sign-in passwords never printed).
 | # | Step | Verdict | Evidence |
 |---|---|---|---|
 | 1 | `mendix-serve.sh start`, status 0 | PASS | `listening on http://127.0.0.1:<port>/mcp ... toolchain auto`. (First try FAILED: `mendix-bin.sh` used a bash-only expansion under `/bin/sh`: "Bad substitution". Fixed in PR #17 before this run.) |
-| 2 | Claude Code `claude -p` over `.mcp.json`, env expansion of URL and Bearer | PASS | `read` answered; plain `claude -p` needs no `--mcp-config` |
-| 3 | Claude Code: `read` dry run, then `apply` entity + access, microflow, `(save!)` | PASS | `(apply (revisions 0 1) ... (created MyFirstModule.Item))`, `(apply (revisions 1 2) ... (saved saved))`; one apply of Claude's own was refused `MML0007` (`display` not allowed), nothing applied, it fixed it itself |
+| 2 | Claude Code `claude -p` over `.mcp.json`, env expansion of URL and Bearer | PASS (summarised; raw output not kept) | `read` answered `(project KitApp (current) ... (unsaved 0))`; plain `claude -p` needs no `--mcp-config` |
+| 3 | Claude Code: `read` dry run, then `apply` entity + access, microflow, `(save!)` | PASS (summarised from Claude's own report of each call; raw transcript not kept) | `(apply (revisions 0 1) ... (created MyFirstModule.Item))`, `(apply (revisions 1 2) ... (saved saved))`; one apply of Claude's own was refused `MML0007` (`display` not allowed), nothing applied, it fixed it itself |
 | 4 | `(branch! 'h-two)`, write on the branch, `(merge! 'h-two 'check)`, `(merge! 'h-two)`, `(save!)` | PASS | `(branched h-two (from main))`, `(mergeable h-two)`, `(merged h-two ...)`, `(saved saved)`; entity present on `main` afterwards (`entity-view`). My first try had a wrong `add-entity!` form (MML1003), an empty merge still worked mechanically |
 | 5 | `(start-app! 'keep-data)` | PASS | `(app running (url "http://localhost:8080/") (applied start) (security CheckEverything) (sign-in (administrator "MxAdmin") (demo ...)))`, 32 s first start; no passwords in the result |
 | 6 | `start-app! 'keep-data` keeps data across stop/start | PASS (with control) | Assert flow `finished` after restart with `'keep-data`; `failed ... found` after `(start-app!)` without it |
-| 7 | One journey (Playwright, `tests/lib.js`, demo user) | PASS | `T-01 smoke signed-in-not-on-login PASS`; the screenshot is the real home page |
+| 7 | One journey (Playwright, `tests/lib.js`, demo user) | PASS (result line is in the raw log under "journey"; screenshot opened by hand, not kept) | `T-01 smoke signed-in-not-on-login PASS` |
 | 8 | `mendix-gate.sh check` (server stopped) | PASS | `0 errors, 31 warnings, 0 deprecations, 4 notes`, 1.6 s |
 | 9 | `mendix-gate.sh build --keep` (server stopped) | PASS | `GATE build PASS (37s)`, package printed |
 | 10 | `mendix-gate.sh check` and `build` beside a running server and app | PASS | `0 errors, 32 warnings`; `build PASS (36s)`; model saved (`unsaved 0`) |
@@ -23,6 +23,8 @@ sign-in passwords never printed).
 Not run: interactive Claude Code approval of the project server; `merge!` with a conflict; `app-run.sh`; macOS.
 
 ## Raw log
+
+Several separate server starts are concatenated below; the `revisions` counters restart with each start, and `===` lines name the runs.
 
 ```
 ### apply (branch! 'h-one)
@@ -46,7 +48,7 @@ rc=0
 ### read (list (entity-attributes 'MyFirstModule.Extra))
 (read (dry-run) (revisions 3 3) (errors (error MML1011 #f "'entity-attributes' isn't bound; did you mean entity-view or entity-access-view or entity?; (skill 'mendix-domain-model) and (skill 'mendix-security) teach them" (line 1) (column 8))))
 rc=1
-=== retry with a real change ===
+=== run C: branch/merge, second attempt (revisions counters restart per server start) ===
 ### apply (branch! 'h-two)
 (apply (revisions 3 3) (value (branched h-two (from main))))
 rc=0
@@ -141,7 +143,7 @@ rc=0
 ### apply (stop-app!)
 (apply (revisions 1 1))
 rc=0
-### apply (add-demo-user! 'journey_user "Journey-Pass-123" 'Administration.Account 'Administration.Administrator) (save!)
+### apply (add-demo-user! 'journey_user "<password>" 'Administration.Account 'Administration.Administrator) (save!)
 (apply (revisions 1 1) (errors (error MML5009 add-demo-user! "The project security has no user role Administration.Administrator." (line 1) (column 1))))
 rc=1
 ### apply (start-app! 'keep-data)
@@ -150,10 +152,10 @@ rc=0
 ### read (user-roles-with 'Administration.Administrator)
 (read (dry-run) (revisions 1 1) (value (Administrator)))
 rc=0
-### apply (add-demo-user! 'journey_user "Journey-Pass-123" 'Administration.Account 'Administrator) (save!)
+### apply (add-demo-user! 'journey_user "<password>" 'Administration.Account 'Administrator) (save!)
 (apply (revisions 1 2) (difference (#<ref Security$ProjectSecurity> (changed (document ((demoUsers 3) created))))) (saved saved))
 rc=0
-(apply (revisions 2 2) (value (app running (url "http://localhost:8080/") (applied restart) (security CheckEverything) (sign-in (administrator "MxAdmin") (demo "demo_administrator") (demo "demo_user")
+(apply (revisions 2 2) (value (app running (url "http://localhost:8080/") (applied restart) (security CheckEverything) (sign-in (administrator "MxAdmin") (demo "demo_administrator") (demo "demo_user") ...[truncated for this record]
 {"row":"T-01","scenario":"smoke","step":"signed-in-not-on-login","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-01-smoke-signed-in-not-on-login-pass-CP-2.png","defect":""}
 ### gate check WHILE server+app run
 GATE check PASS: mendix check: diagnostics: 0 errors, 32 warnings, 0 deprecations, 5 notes (warnings and notes not shown; -w and --info show them).

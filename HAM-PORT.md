@@ -95,7 +95,7 @@ The smoke caught one trap: `add-entity!` needs a symbol name (MML5009). It is no
   restart, with a control), `run-microflow!`, one Playwright journey with `tests/lib.js`, `mendix-gate.sh check` and `build`.
 - **Still not tested:** macOS (the 2026-11-06 smoke above was the last run there); the page bundle loss after a warm rebuild
   (rc.10) on 11.16; Claude Code **interactive** approval flow of the project server (only `-p` was run); a helper branch with a
-  conflicting change (`merge!` with `'ours` / `'theirs` / `'keep-both`); `app-run.sh` on Linux.
+  conflicting change (`merge!` with `'ours` / `'theirs` / `'keep-both`); `app-run.sh` on Linux. Git Bash / Windows. The claim that `Write()` deny rules are never matched comes from a Claude Code warning text seen once; it was not evidenced further, and the new `//abs` form of the `Edit()` rules was not tested against an edit attempt.
 - **mendixcli-pack.sh with a real module brief:** only its no-brief exit was run.
 - The rc.10 lines in the gotchas: Marketplace import checks, CE0108 false positives, the scheduled-event HOCON
   issue, the licence seats. All unverified on 11.16.
