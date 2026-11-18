@@ -5,7 +5,7 @@ name: toolkit checks
 
 on:
   push:
-    branches: [master]
+    branches: [main]
   pull_request:
 
 jobs:
@@ -62,9 +62,9 @@ jobs:
         env:
           LEAKGUARD_DENY: ${{ secrets.LEAKGUARD_DENY }}
           LEAKGUARD_ALLOW_NO_DENYLIST: "1"
-          LEAKGUARD_BASE: origin/${{ github.base_ref || 'master' }}
+          LEAKGUARD_BASE: origin/${{ github.base_ref || 'main' }}
         run: |
-          git fetch --no-tags origin "${{ github.base_ref || 'master' }}"
+          git fetch --no-tags origin "${{ github.base_ref || 'main' }}"
           bin/check-no-client-data.sh
 
       # The two fixture suites. Added 2026-09-08 after a bisect found both red since 2026-08-20:
