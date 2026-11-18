@@ -3,22 +3,22 @@
 #
 # WHY. `mendix run-app` is HSQLDB only: it ignores MX_* / MXRUNTIME_* database settings (L-19). The route that works is
 # the package from `create-portable-package`: write its etc/configurations/Default.conf, then run bin/start.
-# The values are written INLINE into Default.conf. `include file("etc/Default")` is silently ignored (no logs, no
-# admin user, errors 560 / "Security level should be set to CHECKEVERYTHING", L-20): never use it.
+# The values are written INLINE into Default.conf. An `include file(...)` of YOUR OWN file added to the package config
+# was silently ignored in the smoke run (no logs, no admin user, errors 560 / "Security level should be set to
+# CHECKEVERYTHING", L-20): never do that. (The package's own etc/Default includes work: it runs from the package root.)
 #
 # Env (database): DATABASE_URL=postgres://user:pass@host:port/db  — or MX_DB_HOST (localhost) MX_DB_PORT (5432)
 #   MX_DB_NAME MX_DB_USER MX_DB_PASSWORD. DATABASE_URL wins. A password with / @ : ? # is not parsed from a URL: use MX_DB_*.
-# Env (app): MX_ADMIN_USER (MxAdmin), MX_ADMIN_PASSWORD (required, 12+ chars, CW8465), MX_SECURITY_LEVEL (CHECKEVERYTHING),
-#   MX_APP_PORT (8080, only waited on, not written), MX_CONF_EXTRA (extra `Key = value` lines, newline separated).
+# Env (app): MX_ADMIN_USER (MxAdmin), MX_ADMIN_PASSWORD (required, 12+ chars, CW8465),
+#   MX_M2EE_PASSWORD (admin API, default = MX_ADMIN_PASSWORD), MX_APP_PORT (8080, written as runtime.http.port),
+#   MX_CONF_EXTRA (extra HOCON lines, newline separated). The security level is the MODEL's (init-project --blank sets CheckEverything).
 # A directory is used in place; a zip is unzipped to <zip dir>/<zip name>.run (replaced if present).
 # Start: bin/start in the background, log <package>/log/start.out (0600), waits up to 180 s for HTTP on MX_APP_PORT.
 # Exit: 0 started (or --no-start: configured) · 1 started but nothing answered · 2 usage / missing input.
 #
-# Keys written (Default.conf, `Key = "value"`; an existing line for the key is replaced, else appended):
-#   DatabaseType DatabaseJdbcUrl DatabaseName DatabaseUserName DatabasePassword AdminUserName AdminPassword SecurityLevel
-# STATUS: field-unproven. The key names follow the runtime's settings reference; they were NOT run against a 11.16.1
-# package (no CLI available to the author). On the first real run read Default.conf as the package wrote it and correct
-# this list (one line each) before relying on it.
+# Format (read from a real 11.16.1 package, etc/example.conf): HOCON. bin/start loads etc/Default, which includes
+# etc/configurations/Default.conf; this script appends a marked block of runtime.params.* / runtime.adminUser.* /
+# admin.adminPassword assignments (later wins over the package's HSQLDB lines) and replaces that block on a re-run.
 # Producer of the input: bin/mendix-gate.sh build --keep (prints `package: <dir>/app.zip`), or create-portable-package.
 die() { echo "mendix-postgres-run: $*" >&2; exit 2; }
 pkg=${1:-}; start=1; [ "${2:-}" = "--no-start" ] && start=0
@@ -47,24 +47,29 @@ esac
 [ -d "$dir/etc/configurations" ] || die "$dir has no etc/configurations (is this an unzipped portable package?)"
 conf="$dir/etc/configurations/Default.conf"; touch "$conf"; chmod 600 "$conf"
 esc() { printf %s "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
-setkey() {  # setkey Key value — replace the key's line, else append; the value is a quoted string
-  k=$1; v=$(esc "$2"); tmp=$(mktemp "$conf.XXXXXX")
-  grep -vE "^[[:space:]]*$k[[:space:]]*[=:]" "$conf" > "$tmp"; printf '%s = "%s"\n' "$k" "$v" >> "$tmp"
-  cat "$tmp" > "$conf"; rm -f "$tmp"
-}
-setkey DatabaseType PostgreSQL
-setkey DatabaseJdbcUrl "jdbc:postgresql://$db_host:$db_port/$MX_DB_NAME"
-setkey DatabaseName "$MX_DB_NAME"
-setkey DatabaseUserName "$MX_DB_USER"
-setkey DatabasePassword "${MX_DB_PASSWORD:-}"
-setkey AdminUserName "${MX_ADMIN_USER:-MxAdmin}"
-setkey AdminPassword "$MX_ADMIN_PASSWORD"
-setkey SecurityLevel "${MX_SECURITY_LEVEL:-CHECKEVERYTHING}"
-[ -z "${MX_CONF_EXTRA:-}" ] || printf '%s\n' "$MX_CONF_EXTRA" >> "$conf"
+# Default.conf is HOCON; a later assignment overrides an earlier one, so the block is APPENDED (after the package's own
+# HSQLDB lines) and replaced on a re-run. etc/Default (what bin/start loads) already includes this file, then
+# etc/variables.conf, so env-variable overrides of the package still win.
+tmp=$(mktemp "$conf.XXXXXX")
+sed '/^# >>> mendix-postgres-run/,/^# <<< mendix-postgres-run/d' "$conf" > "$tmp"
+{
+  echo "# >>> mendix-postgres-run (written inline; no include file())"
+  echo "runtime.params.DatabaseType = POSTGRESQL"
+  echo "runtime.params.DatabaseHost = \"$(esc "$db_host:$db_port")\""
+  echo "runtime.params.DatabaseName = \"$(esc "$MX_DB_NAME")\""
+  echo "runtime.params.DatabaseUserName = \"$(esc "$MX_DB_USER")\""
+  echo "runtime.params.DatabasePassword = \"$(esc "${MX_DB_PASSWORD:-}")\""
+  echo "runtime.adminUser.name = \"$(esc "${MX_ADMIN_USER:-MxAdmin}")\""
+  echo "runtime.adminUser.password = \"$(esc "$MX_ADMIN_PASSWORD")\""
+  echo "runtime.http.port = ${MX_APP_PORT:-8080}"
+  echo "admin.adminPassword = \"$(esc "${MX_M2EE_PASSWORD:-$MX_ADMIN_PASSWORD}")\""
+    echo "# <<< mendix-postgres-run"
+} >> "$tmp"
+cat "$tmp" > "$conf"; rm -f "$tmp"
 echo "mendix-postgres-run: wrote $conf (db $db_host:$db_port/$MX_DB_NAME as $MX_DB_USER, admin ${MX_ADMIN_USER:-MxAdmin}, no include file())"
 [ $start = 1 ] || exit 0
 [ -x "$dir/bin/start" ] || die "$dir/bin/start missing or not executable"
-command -v java >/dev/null 2>&1 || { . "$(dirname "$0")/mendix-java.sh"; resolve_java25 || exit 2; }
+. "$(dirname "$0")/mendix-java.sh"; resolve_java25 || exit 2  # bin/start uses $JAVA_HOME; the PATH java may be 21
 mkdir -p "$dir/log"; : > "$dir/log/start.out"; chmod 600 "$dir/log/start.out"
 ( cd "$dir" && nohup bin/start </dev/null >>log/start.out 2>&1 & echo $! > "$dir/log/start.pid" )
 port=${MX_APP_PORT:-8080}; i=0
@@ -73,4 +78,4 @@ while [ $i -lt 180 ]; do
   case "$c" in 2??|3??|401|403) echo "mendix-postgres-run: answering on http://127.0.0.1:$port/ (HTTP $c, pid $(cat "$dir/log/start.pid"))"; exit 0 ;; esac
   sleep 2; i=$((i+2)); done
 echo "mendix-postgres-run: nothing answered on $port after 180 s; last log lines:" >&2
-tail -15 "$dir/log/start.out" | sed -E 's/((assword|PASSWORD)[^A-Za-z0-9]{1,4})[^ ,)"]+/\1<redacted>/g' >&2; exit 1
+tail -15 "$dir/log/start.out" | sed -E 's/((assword|PASSWORD)[ ]*[=:][ ]*)[^ ,)"]+/\1<redacted>/g' >&2; exit 1
