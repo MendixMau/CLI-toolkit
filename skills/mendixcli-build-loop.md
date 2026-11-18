@@ -137,7 +137,10 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
 - Stage 7 (greenfield = close, migration = cutover decision): `bin/mendix-gate.sh build release --keep` produces the
   portable package outside the project (path printed); record it in PROJECT.md. `(export-package! "dir")` writes an
   .mpk for a hand-off. Then `close-the-loop.md`: a Mendix CLI trap → `docs/progress/FINDINGS.md` and one line in
-  the toolkit's CHANGELOG-HAM.md (night run self-heal); a decision → PROJECT.md.
+  the PROJECT's CHANGELOG-HAM.md (night run self-heal; never the toolkit's, harvest carries it back); a decision → PROJECT.md. **Last step of Stage 7:** run
+  `bin/harvest-learnings.sh <project-root>` from the toolkit clone; it drafts `contrib/inbox/<date>-<project>-gotchas.md`
+  from `docs/progress/FINDINGS.md` and the project's `CHANGELOG-HAM.md` (entries the toolkit does not carry yet).
+  Strip client names and local paths from the draft, then hand it to triage; without this step the traps stay in the project.
 
 ## Not on this path (cut from the fork, do not look for them)
 
