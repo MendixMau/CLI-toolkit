@@ -7,7 +7,8 @@
 #   1. every entry is seen: 16 drafted + 1 suppressed = 17;
 #   2. a dated heading is matched on its text, not its date: the one entry that repeats a known gotcha is suppressed;
 #   3. the draft lines carry no project name (only the relative FINDINGS path);
-#   4. the draft opens with the SCRUB BEFORE COMMIT banner.
+#   4. neither the inbox file name nor the From: line carries the folder name;
+#   5. the draft opens with the SCRUB BEFORE COMMIT banner.
 # The input is hand-written (no captured real file is available) and uses neutral names only.
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -37,5 +38,7 @@ grep -q 'Use the CLI by full path' "$D" && bad "dated duplicate of a known gotch
 grep -q 'sample trap number 1\*\*' "$D" && ok "date prefix stripped from the drafted heading" || bad "date prefix not stripped"
 grep '^- \*\*' "$D" | grep -q 'fixture-proj-7q' && bad "project name in a draft line" || ok "no project name in draft lines"
 grep '^- \*\*' "$D" | grep -q 'docs/progress/FINDINGS.md' && ok "relative file kept in draft lines" || bad "relative file missing"
+ls "$INBOX" | grep -q 'fixture-proj-7q' && bad "folder name in an inbox file name" || ok "no folder name in inbox file names"
+grep -m1 '^\*\*From:\*\*' "$D" | grep -q 'fixture-proj-7q' && bad "folder name in the From: line" || ok "no folder name in the From: line"
 grep -q '^> SCRUB BEFORE COMMIT' "$D" && ok "SCRUB banner present" || bad "SCRUB banner missing"
 echo "pass=$((checks-fail)) fail=$fail"; [ "$fail" = 0 ]
