@@ -26,8 +26,8 @@
 #                                  copies raw entry text (<= 600 chars each), so the draft opens with a SCRUB
 #                                  BEFORE COMMIT banner and carries no project name.
 #
-# WHAT IT WRITES. contrib/inbox/<date>-project-{bugs,promotions,patches,metrics,gotchas}.md in the TOOLKIT
-# clone this script runs from. It never commits — REVIEW EVERY GENERATED FILE FOR CLIENT DATA
+# WHAT IT WRITES. contrib/inbox/<date>-project-{bugs,promotions,patches,metrics,gotchas}[-N].md in the TOOLKIT
+# clone this script runs from; an existing file is never overwritten (the next free -N is used). It never commits — REVIEW EVERY GENERATED FILE FOR CLIENT DATA
 # before committing (the inbox is tracked, so check-no-client-data.sh scans it, but the
 # denylist cannot know your client's name).
 #
@@ -77,8 +77,17 @@ front_matter() { # front_matter KIND EVIDENCE
     "$PROJECT_NAME" "$STAMP" "$1" "$2"
 }
 
+# free_out <kind> — the first unused <inbox>/<date>-project-<kind>[-N].md. The label is fixed, so two projects
+# harvested on one day would otherwise write the same name and the second would silently replace the first.
+free_out() {
+  local base="$INBOX/$STAMP-$PROJECT_NAME-$1" f n=1
+  f="$base.md"
+  while [ -e "$f" ]; do n=$((n + 1)); f="$base-$n.md"; done
+  printf '%s' "$f"
+}
+
 # ---- 1. Bug-log entries the toolkit does not carry -----------------------------------------
-BUGS_OUT="$INBOX/$STAMP-$PROJECT_NAME-bugs.md"
+BUGS_OUT="$(free_out bugs)"
 FOUND_BUGS=0
 if [ -d "$PROJECT_DIR/bug-logs" ]; then
   TMP="$(mktemp)"
@@ -122,7 +131,7 @@ fi
 [ "$FOUND_BUGS" -eq 1 ] || echo "  bug-logs: nothing the toolkit log doesn't already carry (or no bug-logs/)"
 
 # ---- 2. Promotion / toolkit-defect sections in the registers -------------------------------
-PROMO_OUT="$INBOX/$STAMP-$PROJECT_NAME-promotions.md"
+PROMO_OUT="$(free_out promotions)"
 TMP="$(mktemp)"
 for reg in "$PROJECT_DIR/PROJECT.md" "$PROJECT_DIR/CLAUDE.local.md"; do
   [ -f "$reg" ] || continue
@@ -149,7 +158,7 @@ fi
 rm -f "$TMP"
 
 # ---- 3. Local patches to installed toolkit scripts -----------------------------------------
-PATCH_OUT="$INBOX/$STAMP-$PROJECT_NAME-patches.md"
+PATCH_OUT="$(free_out patches)"
 TMP="$(mktemp)"
 STALE_N=0
 DIFF_N=0
@@ -252,7 +261,7 @@ rm -f "$TMP"
 # elapsed, lint total, `mxcli report` score). Only the `metrics-trend.sh` summary travels —
 # it names no script, module or entity — so the numbers can sit in a public inbox.
 METRICS_LEDGER="$PROJECT_DIR/.claude/loop/metrics-ledger.tsv"
-METRICS_OUT="$INBOX/$STAMP-$PROJECT_NAME-metrics.md"
+METRICS_OUT="$(free_out metrics)"
 if [ -s "$METRICS_LEDGER" ]; then
   TREND="$PROJECT_DIR/bin/metrics-trend.sh"
   [ -x "$TREND" ] || TREND="$TOOLKIT_ROOT/project-bin/metrics-trend.sh"
@@ -273,7 +282,7 @@ fi
 # travelled back. Entries are matched by their first 40 characters against skills/mendixcli-gotchas.md
 # and the toolkit's CHANGELOG-HAM.md (same heuristic as section 1: errs toward flagging). Output is a
 # DRAFT of gotcha-ledger lines in that file's own shape: "- **<trap>**: <text>. (UNVERIFIED 11.16.1 ...)".
-GOTCHA_OUT="$INBOX/$STAMP-$PROJECT_NAME-gotchas.md"
+GOTCHA_OUT="$(free_out gotchas)"
 GOTCHAS="$TOOLKIT_ROOT/skills/mendixcli-gotchas.md"; TKCHANGE="$TOOLKIT_ROOT/CHANGELOG-HAM.md"
 KNOWN="$(mktemp)"; TMP="$(mktemp)"; TMPC="$(mktemp)"
 cat "$GOTCHAS" "$TKCHANGE" 2>/dev/null | tr -d '~*`' > "$KNOWN"

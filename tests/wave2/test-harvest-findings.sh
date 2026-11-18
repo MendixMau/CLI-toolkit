@@ -41,4 +41,13 @@ grep '^- \*\*' "$D" | grep -q 'docs/progress/FINDINGS.md' && ok "relative file k
 ls "$INBOX" | grep -q 'fixture-proj-7q' && bad "folder name in an inbox file name" || ok "no folder name in inbox file names"
 grep -m1 '^\*\*From:\*\*' "$D" | grep -q 'fixture-proj-7q' && bad "folder name in the From: line" || ok "no folder name in the From: line"
 grep -q '^> SCRUB BEFORE COMMIT' "$D" && ok "SCRUB banner present" || bad "SCRUB banner missing"
+# --- two projects harvested into the same inbox on the same day: nothing is overwritten, and a heading with a
+# date but no "row N" keeps its text up to the colon ("Widget cache: survives restart", not "survives restart").
+PROJ2="$W/fixture-proj-9z"; mkdir -p "$PROJ2/docs/progress"
+printf '# Findings\n\n## 2026-11-02 Widget cache: survives restart\n- second project detail\n' > "$PROJ2/docs/progress/FINDINGS.md"
+bash "$H" "$PROJ2" --to "$INBOX" >/dev/null 2>&1
+ng="$(ls "$INBOX"/*-gotchas*.md 2>/dev/null | wc -l | tr -d ' ')"
+[ "$ng" = 2 ] && ok "2 projects, same day: 2 gotchas drafts" || bad "expected 2 gotchas drafts, found $ng"
+grep -q 'sample trap number 1\*\*' "$D" && ok "first project's entries survive the second harvest" || bad "first project's draft was overwritten"
+grep -lq '^- \*\*Widget cache: survives restart\*\*' "$INBOX"/*-gotchas*.md && ok "date-only heading keeps its text up to the colon" || bad "date strip over-matched or entry missing"
 echo "pass=$((checks-fail)) fail=$fail"; [ "$fail" = 0 ]
