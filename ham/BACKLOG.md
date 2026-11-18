@@ -9,7 +9,7 @@ Order = minutes saved per slice, measured.
 
 | # | Item | Saves | Source | State |
 |---|---|---|---|---|
-| 1 | **Persistent database for `ham app run`**: probe the external-database route (Default configuration → local Postgres), then a skill `ham-persistent-db.md` | ~31 min (seed 19 + restarts 12) | DB-PERSISTENCE.md, F-17, F-23 | probe done (mix works, data kept); skill next |
+| 1 | **Persistent database for `ham app run`**: probe the external-database route (Default configuration → local Postgres), then a skill `ham-persistent-db.md` | ~31 min (seed 19 + restarts 12) | DB-PERSISTENCE.md, F-17, F-23 | probe done 2026-11-18 (PASS on one Linux run, `ham/DB-PERSISTENCE.md`); skill not written |
 | 2 | `bin/ham-run.sh`: start/stop the app, wait for the real "Mendix Runtime successfully started" line (HAM's "Application ready" is a false green, F-10), write a status file | part of the 11 app starts (~15–20 min) | F-10, F-23 | open |
 | 3 | `licence-budget.py` support for HAM-run apps: it reads mxcli's `run-local.json` and reports "app down" for a running HAM app | avoids a blind batch | cook-off, row 41 | open |
 | 4 | Skill `ham-gotchas.md` (rc.10 part written; add these once re-checked on rc.10): `transform!` refuses a `(part …)` ref (MML5009); nanoflow decisions need `errorHandlingType Abort` (CE6035); `list-view` leaves `editable` off; HAM passes page expressions MxBuild refuses (F-14, F-15, F-21); no open-link action (use a JS action); copies carry `.mpr.lock` | the D1 hunt alone was 17 min | F-14..F-28 | open |
