@@ -16,7 +16,8 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
 
 - **Use the CLI by full path**: `~/Mendix/engine/mendix-cli/mendix` (11.16.1; `MENDIX_ENGINE_DIR` moves the folder). Never
   `~/.local/share/mendix-ham` (old rc.10, command `ham`) or `~/.local/share/mendix-cli`. The project scripts
-  (`bin/mendix-*.sh`) take `MENDIX_BIN` to override. (V 11.16.1)
+  resolve it through `bin/mendix-bin.sh`: `MENDIX_BIN`, then that engine-dir path, then `mendix` on PATH; `bin/mendix-bin.sh` alone
+  (or `bin/doctor.sh`) prints the resolved binary and its version. (V 11.16.1)
 - **MxBuild comes from Studio Pro**: `MENDIX_STUDIO_PRO_ROOT=/Applications/Mendix Studio Pro 11.16.0 Beta.app`; the
   project scripts find it. A staged rc.10 toolchain (`MENDIX_TOOLCHAIN=…/toolchain-11.16-rc10`) builds but its
   `app run` fails "Specified 'target' is invalid": don't use it (B-9). Java 25:
@@ -49,7 +50,7 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
   so save after every merge). (V 11.16)
 - **The server holds the project open for writing.** While it runs, a writable `mendix run-lisp` on the .mpr fails
   "already open in another process (PID)". These still work, on the SAVED files: `mendix check`, `run-lisp --dry-run`,
-  `create-portable-package`, `run-app` (11.16.0 verified; `check` and the dry run beside a server on 11.16.1 are UNVERIFIED). So the gates (`bin/mendix-gate.sh`) and the context pack run beside the
+  `create-portable-package`, `run-app` (11.16.0 verified; on 11.16.1 `mendix-gate.sh check` and `build` both PASSED beside a live server and a running app, saved model, Linux 2026-11-18, but L-23 below says stop the server: when in doubt stop it). So the gates (`bin/mendix-gate.sh`) and the context pack run beside the
   server; a change must be saved before a gate sees it. (V 11.16)
 - **11.16.0: the server log printed the token. 11.16.1 does not** ("Token: the one MENDIX_MCP_TOKEN gives."): the token
   comes from `--token`, `MENDIX_MCP_TOKEN` or the `mcp-token` file in `MENDIX_HOME`. `bin/mendix-serve.sh` still keeps the
@@ -92,7 +93,7 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
 
 ## Running the app
 
-- **A blank app from `create-project` cannot run** (V 11.16.0, `start-app!` and `app run` alike; on 11.16.1 UNVERIFIED because no run is possible here: keep init's fixes and re-test first):
+- **A blank app from `create-project` cannot run** (V 11.16.0, `start-app!` and `app run` alike; on 11.16.1 a blank app made by `init-project.sh --blank` started with `(start-app! 'keep-data)` in 32 s on Linux, 2026-11-18, V 11.16.1; keep init's fixes):
   1. exit 111 "Security level should be set to CHECKEVERYTHING" (B-1): set it (above).
   2. exit 104 "Missing microflow constant definitions" (B-2): the runtime reads constants only from the Default
      configuration's custom setting `MicroflowConstants`, not the `Application.Constants` key the CLI writes.
@@ -105,11 +106,11 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
   Marketplace import, send `bin/mendix-constants.sh body` through `apply` (it uses the harness
   `tools/mfconst-sync.scm` when present), then `(save!)` alone, or the next start exits 104 again.
 - **`start-app!` is also listed by `run-lisp` on 11.16.1** (MCP-only on 11.16.0, B-6); both refuse without MxBuild 11.16.1
-  (MML2005). Use MCP for the normal start. The shell route is `mendix run-app app/App.mpr` (prints the URL, runs until
+  (MML2005); with it (`mendix download-toolchain`) `start-app!` works (V 11.16.1, Linux). Use MCP for the normal start. The shell route is `mendix run-app app/App.mpr` (prints the URL, runs until
   Ctrl-C) = `bin/app-run.sh`. (V 11.16.1 for the refusal)
 - **`(start-app! 'keep-data)` is the normal start** (lead only): the first start builds (~10-20 s on a blank app),
   later ones reload or restart with the data kept. It needs the saved project: `(save!)` first. It returned the
-  sign-in accounts WITH PASSWORDS on 11.16.0 (the 11.16.1 skill text says it no longer does; UNVERIFIED): summarise the result (URL, applied), never paste it into a file, report or commit.
+  sign-in accounts WITH PASSWORDS on 11.16.0 (on 11.16.1 the result lists only the user names, no passwords: V 11.16.1): summarise the result (URL, applied), never paste it into a file, report or commit.
   `(app-status)`, `(app-log 'error)`, `(stop-app!)`. Run dir and log: `.mendix-cache/cli/run/`. (V 11.16)
 - `bin/app-run.sh` (= `mendix run-app`) is the fallback when the MCP route is down: full build each start, empty
   database each start, same port as `start-app!`, so never both. (V 11.16 for the build; ready line see script)
@@ -208,4 +209,9 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
 - The trial licence caps concurrent sessions; the app answers HTTP `402` once the cap is hit: restart the runtime, do not retry in a loop. (V 11.16.1, L-22)
 - `create-portable-package` refuses an output file that exists: `bin/mendix-gate.sh build` uses a fresh `mktemp` dir; delete or rename the file when calling it by hand. (V 11.16.1, L-21)
 - Stop the MCP server before `check`, `run-app` or packaging when the same `.mpr` is involved: the single-opener rule holds on 11.16.1 (`bin/mendix-serve.sh stop`; save first). (V 11.16.1, L-23)
-- `run-app` is HSQLDB only; it ignores `MX_*` / `MXRUNTIME_*` database settings. For PostgreSQL package with `create-portable-package`, then `bin/mendix-postgres-run.sh <app.zip>`. Never `include file("etc/Default")` in `Default.conf`: silently ignored (no logs, no admin user, errors `560` / "Security level should be set to CHECKEVERYTHING"). (V 11.16.1, L-19/L-20; the helper ran a blank app on PostgreSQL 16 on Linux x64: login page and admin login worked; persistence across a restart not measured)
+- `run-app` is HSQLDB only; it ignores `MX_*` / `MXRUNTIME_*` database settings. For PostgreSQL package with `create-portable-package`, then `bin/mendix-postgres-run.sh <app.zip>`. Never `include file("etc/Default")` in `Default.conf`: silently ignored (no logs, no admin user, errors `560` / "Security level should be set to CHECKEVERYTHING"). (V 11.16.1, L-19/L-20; the helper ran a blank app on PostgreSQL 16 on Linux x64: login page and admin login worked; persistence across a restart: see the next row)
+- **Seed data and run a microflow on a running app (V 11.16.1, Linux 2026-11-18).** `(run-microflow! 'Mod.Flow)` through `apply`, microflow with no parameters, runs as the system user and answers `(finished (ms 18.65))` or `(failed "message" (ms n))`. Seed with a seed microflow plus that call. It returns no data: to read data back, write an assert microflow that fails (`parseInteger('...found ' + toString($n))` in a branch; an error end event straight after a decision is CE0710, it must sit in an error-handling branch) and read `finished` vs `failed`. Only on an app started by `start-app!` (tracing agent); the packaged app from `bin/start` has none: seed that one with an after-startup microflow (RuntimeSettings `afterStartupMicroflow`) or psql. Evidence: `ham/SMOKE-LINUX-11.16.1.md`.
+- **`.mcp.json` from `init-project.sh` works with Claude Code** (2.1.327, V 11.16.1): `${MENDIX_MCP_URL}` and the Bearer header expand from the environment (`eval "$(bin/mendix-serve.sh env)"; export MENDIX_MCP_URL MENDIX_MCP_TOKEN`), and plain `claude -p` in the project reads `read`/`apply` with no `--mcp-config`. In interactive `claude`, `claude mcp list` shows the project server as "Pending approval" until it is approved once. The server's own skill makes the agent ask before the first write: an unattended prompt must state the decisions (module, access, names). `KitApp` (the project name) is not a module: the blank app's modules are Administration, MyFirstModule and the Marketplace ones.
+- **Helper branch flow works** (V 11.16.1): `(branch! 'h-x)`, `apply --branch h-x` with `(add-entity! (unit 'DomainModel 'Mod) 'E)` `(add-attributes! 'Mod.E '((Label String)))`, `(merge! 'h-x 'check)` answers `(mergeable h-x)`, `(merge! 'h-x)` `(merged h-x ...)`, then `(save!)` alone. `add-entity!` with a bare symbol is MML1003.
+- **`mendix download-toolchain`** (no argument = 11.16.1) is the Linux route to MxBuild: ~820 MB into `~/.local/share/mendix-cli/toolchain/`. After a build a Gradle daemon (java, from that folder) stays running: `pkill -f gradle-daemon-main` when done. (V 11.16.1)
+- **Data survives a restart on 11.16.1, on both routes (issue #11, V 11.16.1, Linux 2026-11-18).** PostgreSQL package route: row id and `System.User` ids identical after stop/start (`bin/mendix-postgres-run.sh` twice on the same package dir and database). Dev route: `(start-app! 'keep-data)` keeps the built-in database, plain `(start-app!)` starts empty. Evidence and limits: `ham/DB-PERSISTENCE.md`. (Observed once, Linux x64, PostgreSQL 16; macOS and other Postgres majors not tested.)
