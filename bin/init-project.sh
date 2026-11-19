@@ -167,7 +167,8 @@ $(mxtk_ritual_new "$TOOLKIT_ROOT")
 4. **Roles**: the lead (Opus, this session) keeps the critical path, merges, saves (\`(save!)\` alone or last),
    gates, starts the app (\`(start-app! 'keep-data)\`, MCP only) and commits. Sonnet helpers
    (\`.claude/agents/build-agent\`, \`test-agent\`, \`gate-agent\`) take side work; \`review-agent\` (Opus) does the LOOK.
-5. **Never**: \`git push\`; kill a process this session did not start; print the MCP token or a \`start-app!\`
+5. **Never**: force-push (\`git push --force\` / \`-f\`) or push to the default branch (push your own working
+   branch, e.g. the session's outcome branch); kill a process this session did not start; print the MCP token or a \`start-app!\`
    result (it holds sign-in passwords); \`mendix app build\` into the project or its parent; edit the toolkit.
    A Mendix CLI trap found here goes into \`docs/progress/FINDINGS.md\`; the toolkit's \`CHANGELOG-HAM.md\` gets one
    line when the night run self-heals the kit.
@@ -210,7 +211,10 @@ if s is None: print("init: skip .claude/settings.json (not valid JSON, left as i
 else:
     s.setdefault("env", {}).setdefault("CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS", "0")
     deny = s.setdefault("permissions", {}).setdefault("deny", [])
-    for d in ["Bash(git push:*)", "Bash(pkill:*)", "Bash(killall:*)", "Bash(git commit --no-verify:*)",
+    # A plain-push deny blocked every cloud session from delivering its outcome branch (#28): deny force-push only,
+    # and drop the plain-push deny an earlier init wrote.
+    if "Bash(git push:*)" in deny: deny.remove("Bash(git push:*)")
+    for d in ["Bash(git push*--force*)", "Bash(git push* -f*)", "Bash(pkill:*)", "Bash(killall:*)", "Bash(git commit --no-verify:*)",
               "Read(~/.mxtk-secrets/**)", "Read(~/.mendix-mcp/**)",
               *[f"{v}({tk}/{d}/**)" for v in ("Edit", "Write") for d in ("skills", "agents", "bin", "project-bin", "ham")],
               "Edit(~/Mendix/mxcli-project-toolkit/**)", "Write(~/Mendix/mxcli-project-toolkit/**)"]:
