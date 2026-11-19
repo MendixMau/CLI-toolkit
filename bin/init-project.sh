@@ -181,7 +181,8 @@ $(mxtk_ritual_new "$TOOLKIT_ROOT")
    page, the full journey set and the polish loop run once at module review. That is \`Pipeline mode: balanced\`
    (PROJECT.md; \`high-speed\` skips the per-page look and journeys, \`high-quality\` adds 390px and all reached
    journeys per page row).
-6. **Never**: \`git push\`; kill a process this session did not start; print the MCP token or a \`start-app!\`
+6. **Never**: force-push (\`git push --force\` / \`-f\`) or push to the default branch (push your own working
+   branch, e.g. the session's outcome branch); kill a process this session did not start; print the MCP token or a \`start-app!\`
    result (it holds sign-in passwords); \`mendix create-portable-package\` into the project or its parent; edit the toolkit.
    A Mendix CLI trap found here goes into \`docs/progress/FINDINGS.md\`; the project's \`CHANGELOG-HAM.md\` (create it if absent) gets one
    line when the night run self-heals the kit; never edit the toolkit's.
@@ -224,7 +225,10 @@ if s is None: print("init: skip .claude/settings.json (not valid JSON, left as i
 else:
     s.setdefault("env", {}).setdefault("CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS", "0")
     deny = s.setdefault("permissions", {}).setdefault("deny", [])
-    for d in ["Bash(git push:*)", "Bash(pkill:*)", "Bash(killall:*)", "Bash(git commit --no-verify:*)",
+    # A plain-push deny blocked every cloud session from delivering its outcome branch (#28): deny force-push only,
+    # and drop the plain-push deny an earlier init wrote.
+    if "Bash(git push:*)" in deny: deny.remove("Bash(git push:*)")
+    for d in ["Bash(git push*--force*)", "Bash(git push* -f*)", "Bash(pkill:*)", "Bash(killall:*)", "Bash(git commit --no-verify:*)",
               "Read(~/.mxtk-secrets/**)", "Read(~/.*-secrets/**)", "Read(~/.mendix-mcp/**)",
               *[f"Edit(/{tk}/{d}/**)" for d in ("skills", "agents", "bin", "project-bin", "ham")],  # //abs = absolute path in Claude Code permission rules; Edit() covers every file-editing tool; Write() rules are warned about and never matched (Claude Code 2.1.327)
               "Edit(~/Mendix/mxcli-project-toolkit/**)"]:
