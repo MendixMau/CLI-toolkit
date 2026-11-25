@@ -1,8 +1,8 @@
 # Conversion Runbook — The Interview-Driven Stage Pipeline
 
-> **Mendix CLI fork (branch `ham`, from 7d7594b0).** Stages P-4 run as written. Stages 5-7 run on Mendix CLI 11.16.1 (MCP `read`/`apply`, `mendix check`, `mendix create-portable-package`): follow `skills/mendixcli-build-loop.md` and route with `ROUTING-MENDIXCLI.md`. Every mxcli/MDL/Studio Pro step below Stage 4 is replaced; what was cut and why is in `HAM-PORT.md`.
+> **Mendix CLI fork (branch `ham`, from 7d7594b0).** Stages 5-7 are built with Mendix CLI 11.16.1 (MCP `read`/`apply`, `mendix check`, `mendix create-portable-package`): the loop is `skills/mendixcli-build-loop.md`, the router `ROUTING-MENDIXCLI.md`. What was cut from the upstream toolkit, and why, is in `HAM-PORT.md`.
 
-**Applies to:** any mxcli project — see Entry Modes below for where your project type enters the pipeline.
+**Applies to:** any Mendix CLI project — see Entry Modes below for where your project type enters the pipeline.
 **Requires:** bash and Python 3 — this skill runs toolkit shell scripts. Run `bin/doctor.sh` once on a new machine; it names anything missing and how to get it. Windows: use Git Bash, and see the Prerequisites section of `conversion-runbook.md`.
 
 **Which `bin/`:** a bare `bin/<script>` in this runbook is the **toolkit's** copy — run it as `<Toolkit root>/bin/<script>`, the root being the first row of your project's `CLAUDE.local.md` wiring table. Only the `project-bin/*` scripts are installed into a project's own `bin/`, and for those `./bin/<script>` is right. (A Stage 0 session ran `bin/source-sufficiency.sh` from the project root and found no such file — 2026-09-25.)
@@ -26,10 +26,8 @@ The baseline set is the toolkit's one routing table (`bin/lib/skill-routing.tsv`
 
 ## Prerequisites — run this once on a new machine
 
-`bin/doctor.sh` also detects *which kind* of machine — cloud container, devcontainer, or local
-with Studio Pro — and prints what that lane changes (`CONVERSION-RUNBOOK.md` → *Where you run
-this*). Record it in `PROJECT.md` as `Environment: <lane>`; a cloud container then follows
-`cloud-dev-environment.md` for its setup order. Nobody is asked to choose.
+`bin/doctor.sh` also detects *which kind* of machine — cloud container, devcontainer or local —
+and prints the lane. Record it in `PROJECT.md` as `Environment: <lane>`. Nobody is asked to choose.
 
 This runbook drives shell scripts. They need **bash** and a **Python 3**, and on Windows neither
 is guaranteed. Do not discover that partway into a stage; find out now:
@@ -52,16 +50,10 @@ something will break a stage. Everything below assumes it came back clean.
 it is the *Store alias stub*, not an interpreter. The toolkit detects and skips it, but you
 should still turn it off: Settings → Apps → Advanced app settings → App execution aliases.
 
-**Git Bash, not WSL.** WSL is a separate Linux machine: it cannot see Studio Pro or reach a
-Mendix app running on the Windows side without extra network and path plumbing, and the toolkit
-does none of that plumbing for you. Git Bash runs in the Windows filesystem and process space,
-which is where Studio Pro, mxcli and your model all live. `bin/doctor.sh` detects WSL and warns.
-
-**What does not work on Windows yet, and is not a mistake on your part.** The Studio Pro
-automation scripts — `project-bin/save-sp.sh`, `project-bin/restart-sp.sh`, and the Studio Pro
-handling inside `project-bin/exec.sh` — are macOS-only: they are built on `osascript`, `lsof` and
-`open -a`. On Windows, drive Studio Pro by hand at the points where those scripts would run.
-Everything else in the pipeline works.
+**Stages 5–7 also need the model engine** — Mendix CLI 11.16.1 (command `mendix`), JDK 25 and a
+matching MxBuild. `bin/doctor.sh` prints the binary it resolved; what each piece is and where it
+comes from is `mendixcli-gotchas.md` → "The binary and the toolchain". Those stages have run on
+macOS and Linux x64 only; Windows is untested (`HAM-PORT.md` → "Not tested, open risks").
 
 
 ## Entry Modes — Where Your Project Enters the Pipeline
@@ -144,7 +136,7 @@ Declared, never inferred from a thin sources folder.
 
 ## When to Use This Skill
 
-- Starting any conversion (legacy source → Mendix), requirements-driven build, or greenfield mxcli build.
+- Starting any conversion (legacy source → Mendix), requirements-driven build, or greenfield build.
 - You're not sure whether a stage is "done" — check its gate row in §2, not your own sense of completion.
 - A decision got made without the user's sign-off and it's now biting — that's this skill's gate being skipped, not a one-off mistake. Fix the gate, don't just redo the decision.
 
@@ -256,7 +248,7 @@ Rules — these apply to every stage and every per-module build loop:
    milestones (roughly every 3–4 items, and always right before a gate) so the user never has
    to scroll back to reconstruct state.
 4. **No silent stretches.** Never complete more than two checklist items without a chat line.
-   Long single items (an extractor run, a big exec) get a line when they start, not only when
+   Long single items (an extractor run, a build) get a line when they start, not only when
    they finish.
 5. **Subagent work counts.** When work is delegated, the main session posts which item the
    subagent owns before dispatch, and updates the checklist from its verdict when it returns.
@@ -308,7 +300,7 @@ the runtime rule. It is the single source; `agent-roles.md` (setup) defers here.
 model named on every call, fresh agent not fork, fix rounds, notices — is `dispatching.md`.
 
 **The main session keeps, always:** every question to the user (§1); every gate verdict and
-its `--closeout` block; every `mxcli exec` / MCP write (`agent-roles.md`'s one rule); the
+its `--closeout` block; every merge of a row branch, every `(save!)` and every app start (`agent-roles.md`'s one rule); the
 merge of returned files into `PROJECT.md` and the chat checklist (§1b rule 5). Everything in
 the table leaves. A dispatched unit returns **the file it wrote**, never a summary of it.
 
@@ -320,9 +312,9 @@ the table leaves. A dispatched unit returns **the file it wrote**, never a summa
 | 2 Requirements | one module → its BRD (`brd-generation.md`) | 1 module per agent, all in parallel | mid | `bin/facts-lock.sh build` + `resolve` → `check`, `brd-validation.md` |
 | 3 Architecture & Design | brief, then each stage-3 `artifact-check.sh` line (`design-artifacts.md` → Running Stage 3 in parallel) | 1–2 screens per agent | strong (lead) / mid | → `bin/gate-check.sh <p> 3` |
 | 4 Build Plan | one module → its brief (`module-brief.md`) | 1 module per agent | mid | build plan first (sequential, strong) → `gate-check.sh <p> build-ready` |
-| 5 Build | one script → `mdl-agent` draft; each exec → `gate-agent`; module close → `review-agent` | draft the ready set in parallel, apply serially (wireframe-built pages one at a time, one writer per `.mpr`, `iterative-build-loop.md` → One writer per model) → `iterative-build-loop.md` → Gate cost | mid | main session runs the exec between draft and gate |
-| 5 Build | `SHOW`/`DESCRIBE` dumps → the tables a brief or review needs (page lists, entity lists, security matrix) | 1 module per agent | cheap | the gate re-reads the model, not the table (`gate-check.sh` counts real files) |
-| 6 Test | one module → `test-agent` spec + run | 1 module per agent | mid | → `gate-check.sh <p> 6` |
+| 5 Build | a side row (a page whose Reads exist, a seed flow, independent pages) → `build-agent` on a branch the lead made; critical-path rows stay with the lead (`mendixcli-build-loop.md` → "Who does what") | 2 helpers at most, never on the same module document; the lead merges serially | mid | `bin/mendixcli-pack.sh` → lead merges, `(save!)`, `bin/mendix-gate.sh check <row>` |
+| 5 Build | module close: the gate batch → `gate-agent` (only while the lead builds on); the LOOK → `review-agent` | 1 module per agent | mid (gate) / strong (review) | → the module's obligation lines in `bin/gate-check.sh <p> 5` |
+| 6 Test | one module → `test-agent` journeys, run in the foreground against the app the lead started | 1 module per agent | mid | → `gate-check.sh <p> 6` |
 | P, 0, 7 | nothing — intake, triage sign-off and cutover are interviews and decisions | — | main session | — |
 
 Batch sizes are context bounds, not throughput targets: 5–8 images and one BRD per agent are
@@ -338,8 +330,8 @@ defined by the check that follows the unit, and the harness table below maps the
 
 | Tier | What goes there | The test before you pick it |
 |---|---|---|
-| **cheap** | reads and transcriptions: inventory lines, image and table transcription, `SHOW` dumps, first-pass "spec / minutes / duplicate" sorting of a document folder | **a mechanical check or a second read follows** (`--check`, a ledger, a gate that re-reads the model). The unit never ends in a verdict, a rule, or a question to the user — the 2026-09-14 image run scored 78 % key recall with about one string in fifteen misread on small text, which a cross-check catches and a reader of the BRD does not |
-| **mid** | the working tier: KB extracts, BRDs, briefs, wireframes, MDL drafts, test specs | the output is a file another step validates (`facts-lock.sh`, `brd-validation.md`, mxbuild, `gate-check.sh`) |
+| **cheap** | reads and transcriptions: inventory lines, image and table transcription, first-pass "spec / minutes / duplicate" sorting of a document folder | **a mechanical check or a second read follows** (`--check`, a ledger, a gate that re-reads the model). The unit never ends in a verdict, a rule, or a question to the user — the 2026-09-14 image run scored 78 % key recall with about one string in fifteen misread on small text, which a cross-check catches and a reader of the BRD does not |
+| **mid** | the working tier: KB extracts, BRDs, briefs, wireframes, row scripts, test specs | the output is a file another step validates (`facts-lock.sh`, `brd-validation.md`, `bin/mendix-gate.sh`, `gate-check.sh`) |
 | **strong** | judgement the rest of the build inherits: modularisation, blueprint, fit-gap, build-plan ordering; anything Stage 5 will not revisit | a wrong call here costs a stage, not a re-run |
 
 | Harness | cheap | mid | strong | Where the tier is set |
@@ -444,7 +436,7 @@ is the expensive one. Acking never obliges anyone to produce anything; it record
 | | |
 |---|---|
 | **User defines** | Which source folder. Licence/security constraints on storing the client source. Is an SME available, and who? **Pipeline mode** (intake Q14: `high-speed`, `balanced` default, `high-quality`), recorded as `Pipeline mode:` in PROJECT.md; `bin/init-project.sh` writes `balanced`, and `iterative-build-loop.md` (Pipeline mode) is the table. |
-| **Agent produces** | Workspace scaffold (`bin/init-project.sh`), `CLAUDE.local.md` (paths, tools, routing), `PROJECT.md` (empty register), **all six agent stubs** (`bin/init-agents.sh <session-root>` — stubs are inert until completed, so all six exist from day one), `intake.md` (8 questions, no guesses). Complete ba/architect placeholders + domain context now (per `agent-roles.md`); complete mdl/gate/test/**review** at Stage 5 kickoff — review-agent owns `module-review.md` stage 4, the LOOK, and a project that leaves it a stub reviews no pages. |
+| **Agent produces** | Workspace scaffold (`bin/init-project.sh`), `CLAUDE.local.md` (paths, tools, routing), `PROJECT.md` (empty register), **all six agent stubs** (written into `.claude/agents/` by `bin/init-project.sh`; a stub refuses to run until completed, so all six exist from day one), `intake.md` (8 questions, no guesses). Complete ba/architect placeholders + domain context now (per `agent-roles.md`); complete build/gate/test/**review** at Stage 5 kickoff — review-agent owns `module-review.md` stage 4, the LOOK, and a project that leaves it a stub reviews no pages. |
 | **Surface** | `index.html` — the project dashboard, created here, grows every stage. |
 | **Gate** | Every intake question has an answer or an explicit "Unverified — how to verify". No blanks. |
 | **Owner** | `ba-agent` |
@@ -604,59 +596,42 @@ The biggest gap before this runbook existed. Module boundaries, wiring diagrams 
 
 ### Stage 5 — Build
 
-> **Mendix CLI fork:** the commands of this stage are replaced by `skills/mendixcli-build-loop.md` (its §One row, The walking skeleton, When MxBuild runs). The method, gates and checkpoints here hold; skip every `mxcli`, `exec.sh`, MDL and Studio Pro step and use the translation in `ROUTING-MENDIXCLI.md`.
+**The loop itself is `mendixcli-build-loop.md`** — read it at Stage 5 start and keep it open;
+`ROUTING-MENDIXCLI.md` names the skill each trigger fires. This section is only the stage's
+contract: owner, product, gate. Every model change is a row script sent through the Mendix CLI
+MCP server; only the lead merges, saves and starts the app (§4).
 
-**Stage 5 opens with the walking skeleton — every entry mode, before the first module** (`walking-skeleton.md`): one entity, one microflow, one page, one nav item, one demo user, one journey, one screenshot, proven in the running app. It is the proof that exec, mxbuild, run, look and test all work on this machine and this app; the register line `Skeleton proven <date>: …` is what `gate-check.sh` reads. A build that skipped it once ran 27 scripts against a build gate that could not execute and never ran a test.
+**Stage 5 opens with the walking skeleton — every entry mode, before the first module** (`walking-skeleton.md`): one entity, one microflow, one page, one nav item, one demo user, one journey, one screenshot, proven in the running app. It proves that apply, gate, run, look and test all work on this machine and this app; `bin/status.sh` reads the register line `Skeleton proven <date>: …`, the `skeleton` obligation reads `docs/skeleton-proof.md`. A build that skipped it once ran 27 scripts against a build gate that could not execute and never ran a test.
 
-**Not migration-specific.** This is the standard Mendix build discipline — greenfield builds start here. Already well codified: layer1 (entities/associations/enums, `security-setup.mdl` last) → layer2 (microflows) → layer3 (pages); the guard chain (uncommitted → SP-open → concurrent-writer → snapshot → exec → mxbuild gate → auto-restore → manual SP reopen); the stale-build protocol; the STOP conditions in `learned-mdl-preflight.md`.
+**Not migration-specific** — greenfield builds start here. The lead writes `docs/progress/TEST-PLAN.md` before the first row (tests are planned now, not after the last module). Per module: domain model with its access rules in the same row (`security-is-not-a-later-script.md`), then microflows, then pages; the next row starts only after this row's gate passes (`iterative-build-loop.md`).
 
 | | |
 |---|---|
-| **User defines** | Confirms the per-module **business-rule coverage checklist** — the definition of "done" for the module, not CE-error-free. The coverage *checklist* (per-module business rules, out of `module-brief.md`) is a different artifact from Stage 4's coverage *ledger* (`coverage-ledger.md`, BRD-leaf traceability across the whole plan) — same word, different producer and denominator. |
-| **Agent produces** | Working modules, one at a time, each closed out by **one `module-review.md` pass** (below). Fixtures — the data and identities the module's checks need — are established here too, per `fixture-seeding.md`, which owns *what this app actually needs and which channel should supply it*; the project-bundled `.ai-context/skills/demo-data.md` is one channel (direct SQL insert), not the decision. You cannot validate a coverage checklist against an empty database, so seeding is part of Build. **Never seed from inside the harness** — a harness that repairs its own fixture can no longer report that the fixture was missing. |
+| **User defines** | Confirms the per-module **business-rule coverage checklist** — the definition of "done" for the module, not error-free. The coverage *checklist* (per-module business rules, out of `module-brief.md`) is a different artifact from Stage 4's coverage *ledger* (`coverage-ledger.md`, BRD-leaf traceability across the whole plan) — same word, different producer and denominator. |
+| **Agent produces** | Working modules, one at a time, each closed out by **one `module-review.md` pass** (below). Fixtures — the data and identities the module's checks need — are established here too, per `fixture-seeding.md`, which owns *what this app needs and which channel supplies it*: a coverage checklist cannot be validated against an empty database. **Never seed from inside the harness** — a harness that repairs its own fixture can no longer report that the fixture was missing. |
 | **Surface** | `design/ui-reviews/ui-review-<YYYY-MM-DD>.html` — the module-review report, one per pass |
-| **Gate** | Every build-plan script passes its gates **and** its coverage checklist. CE-error-free ≠ done. **And the module-review report's headline states its denominator** — pages reviewed of pages that exist, journeys executed of journeys that exist. "All green" is a banned phrase whenever the denominator is not stated. |
-| **Owner** | `mdl-agent` → `gate-agent`, with `review-agent`/`test-agent` on stages 3–4 of the review |
+| **Gate** | Every build-plan row passes `bin/mendix-gate.sh check <row>` (0 errors), every module's last row passes `bin/mendix-gate.sh build <row>`, **and** every module passes its coverage checklist. Error-free ≠ done. **And the module-review report's headline states its denominator** — pages reviewed of pages that exist, journeys executed of journeys that exist. "All green" is a banned phrase whenever the denominator is not stated. Then run `bin/gate-check.sh <project-root> 5` and paste its output (§1b rule 8): it reports the stage verdict and each module's obligation lines. |
+| **Owner** | The lead (main session): the critical-path rows, and every merge, save, gate and app start. `build-agent`: side rows on its own branch. `gate-agent`, `test-agent`, `review-agent`: module close. (The loop's "Who does what".) |
 
-**Closing a module: there is ONE pass, `module-review.md`.** It replaces `module-completion-loop.md`
-and `ui-review-loop.md`, which were two skills for one job — and the one that got skipped was always
-the looking. Both files are now tombstones pointing here. Five stages, one report:
-
-```
-1. BUILD    mdl-agent drafts + validates MDL (mxcli check --references, 0 errors)
-2. GATE     bin/exec.sh (snapshot -> exec -> mxbuild -> auto-restore on failure); 0 errors, lint clean
-3. PROVE    the mechanical rungs: UI (Playwright) + Data (OQL/DB) + wiring-sweep
-            (every clickable element, not just what a journey visits) + monkey
-            pass. Deep form, when an instrument is green and you cannot say what
-            would have made it red: journey-proof.md
-4. LOOK     THE INTELLIGENCE CHECK — every screen in the module, not the ones a test
-            visited. Is it logical? Does it look right? Does it match our design?
-            Stages 1-3 cannot answer any of those. This is the stage that gets skipped,
-            and the stage the escaped defects come from.
-5. CONFIRM  one report, explicit denominator, a human look, then next module
-```
-
-`bin/verify-module.sh` runs the mechanical instruments of stage 3 in one shot and keeps
-**"instrument faulted"** apart from **"feature failed"**. It does not perform stage 4, and a green
-run buys no exemption from it — per `skills-over-scripts.md`, judgement lives in the skill and code
-only fetches facts a reader cannot.
+**Closing a module: there is ONE pass, `module-review.md`** — five stages, one report: BUILD,
+GATE, PROVE, LOOK, CONFIRM. Stages 1–3 are mechanical; each rung is named in the report,
+**"instrument faulted"** kept apart from **"feature failed"**.
+**Stage 4, the LOOK, is the intelligence check — every screen in the module, not the ones a test
+visited: is it logical, does it look right, does it match our design?** Stages 1–3 cannot answer
+those. It is the stage that gets skipped and the stage the escaped defects come from, and a green
+stage 3 buys no exemption from it (`skills-over-scripts.md`: judgement lives in the skill).
 
 **Every N=2–3 modules, also run `process-coherence-pass.md`** — the cross-module seam check (does
 the whole persona journey actually chain across the modules just closed, not just within each
 one). Do not wait for Stage 6 to run it for the first time; that is how a wiring defect planted
 early survives every later module-review pass, each of which only looks at its own module.
-`process-coherence-pass.md` leads with `mxcli lint` QUAL004 and the `GRAPH_DEAD_ASSETS`/
-`GRAPH_INTEGRATION_SURFACE` tables, not hand-rolled `SHOW REFERENCES` queries.
 
 ### Stage 6 — Test
 
-> **Mendix CLI fork:** the commands of this stage are replaced by `skills/mendixcli-build-loop.md` (its §Stage 6). The method, gates and checkpoints here hold; skip every `mxcli`, `exec.sh`, MDL and Studio Pro step and use the translation in `ROUTING-MENDIXCLI.md`.
-
-Also not migration-specific — the shared E2E discipline (`e2e-harness-base.md`, plus the
-mxcli-bundled `.ai-context/skills/test-app.md` inside the project) run across the whole app, not
-per-module. Stage 5 closed each module with its own `module-review.md` pass; Stage 6 is where the
-**app-wide** passes run and where the seams *between* modules are exercised — all-green modules say
-nothing about the seams.
+Also not migration-specific — the shared E2E discipline (`e2e-harness-base.md`), run across the
+whole app, not per-module. Stage 5 closed each module with its own `module-review.md` pass; Stage 6
+runs the **app-wide** passes and exercises the seams *between* modules — all-green modules say
+nothing about the seams. Commands: `mendixcli-build-loop.md` → "Stage 6 (test) and Stage 7 (close)".
 
 **Read `testing-shape.md` before writing or judging any test here.** It defines what testing a
 module means, so it is the same thing every time, and it carries the **false-green register**: the
@@ -668,31 +643,32 @@ cited as evidence.*
 | | |
 |---|---|
 | **User defines** | Test scope beyond the golden path; which edge cases matter. |
-| **Agent produces** | Playwright golden-path + edge-case tests, DB assertions, results reported verbatim. A full-app **`module-review.md`** pass: the diagnostic punch-list (`design/ui-reviews/ui-review-<YYYY-MM-DD>.html`) covering render/interaction/reuse/wireframe-divergence across **every** page, with the `ba-agent` conformance cross-check. `journey-proof.md` for any journey whose green you cannot explain — five rungs, each proven non-vacuous by a deliberately-broken control. `monkey-test.md` **after** the journeys pass, never before: a monkey run against a broken module reports the breakage as a crash and buries the real finding. `process-coherence-pass.md`, which asks what none of the above can — is the piece being tested even the right piece, and do the individually-passing pieces chain into the process the requirements describe. Optionally `e2e-evidence-report.md`, to repackage an already-rigorous run for a stakeholder who will not run anything. |
-| **Surface** | `test-report.html` · `design/ui-reviews/ui-review-<YYYY-MM-DD>.html` · `docs/report.json` — the append-only contract instruments write and renderers only read (`report-schema.md`), so a renderer can be swapped without touching a harness |
-| **Gate** | Golden path + edge cases + DB assertions pass. **`module-review` app-wide: zero open P1** (blank required fields, unclickable nav, empty grids, wrong-page wiring, silent save failures). **The headline states the denominator** — pages reviewed of pages that exist, journeys executed of journeys that exist, and any dimension left UNMEASURED named explicitly. A pass over 2 of 6 journeys reported as "all green" has already cost one demo. Failures fixed and re-run. |
-| **Owner** | `test-agent` (E2E) + `review-agent` (the review pass is diagnostic; fixes route back through the build loop, and are never applied from inside the harness) |
+| **Agent produces** | The `docs/progress/TEST-PLAN.md` journeys (Playwright, golden path + edge cases), run on the final build and reported verbatim; `unhappy-path-testing.md`'s case classes; the PROOF rows of `mendixcli-app-rules.md`; `wiring-sweep.md`. The data rung is read back in the UI as a second role (no database-assertion instrument on this route: say so in the report). A full-app **`module-review.md`** pass: the punch-list (`design/ui-reviews/ui-review-<YYYY-MM-DD>.html`) over **every** page, with the `ba-agent` conformance cross-check. `journey-proof.md` for any journey whose green you cannot explain — each rung proven non-vacuous by a deliberately-broken control. `monkey-test.md` **after** the journeys pass, never before: against a broken module it reports the breakage as a crash and buries the real finding. `process-coherence-pass.md` — is the piece being tested the right piece, and do the passing pieces chain into the process the requirements describe. Optionally `e2e-evidence-report.md` for a stakeholder who will not run anything. |
+| **Surface** | `test-report.html` · `design/ui-reviews/ui-review-<YYYY-MM-DD>.html` |
+| **Gate** | Golden path + edge cases pass on the final build. **`module-review` app-wide: zero open P1** (blank required fields, unclickable nav, empty grids, wrong-page wiring, silent save failures). **The headline states the denominator** — pages reviewed of pages that exist, journeys executed of journeys that exist, and any dimension left UNMEASURED named explicitly. A pass over 2 of 6 journeys reported as "all green" has already cost one demo. Failures fixed and re-run. **Then `bin/gate-check.sh <project-root> 6`. It reads:** the test surface and a module-review report; in `docs/progress/STAGE6-CLOSE.md`, one line each `unhappy-path-testing:`, `journey-proof:`, `security-is-not-a-later-script:` with result and evidence (counts and denominator, not a file name); each test named there by TEST-PLAN id (`T-01, T-02`, no ranges), whose newest run in `tests/results.jsonl` must be all PASS and newer than the last row of `docs/progress/GATE-LOG.tsv`; and rows `app-rule 1`, `app-rule 8`, `app-rule 9` as `PASS <evidence>` or `N/A <reason>` (`partial` fails without a dated `ACCEPTED-RISK:` line in `docs/progress/DECISIONS.md`). So the order is: last `bin/mendix-gate.sh build`, restart, run the named tests, then the gate. Closes with CAC-6 (`checkpoints/checkpoint-cutover.md`). |
+| **Owner** | `test-agent` (journeys, against the app the lead started) + `review-agent` (the review pass is diagnostic; fixes route back through the build loop, and are never applied from inside the harness) |
 
-> **Instruments vs. judgement.** `harness-architecture.md` is the map of the machine — which part
-> owns what, which parts run standalone, and what a missing part must report (degrade loudly, never
-> silently). Whether a result *means* anything is decided by the skills above, not by the scripts.
+> **Instruments vs. judgement.** A missing or faulted instrument is reported as a fault, never as
+> a pass and never as nothing (`degrade-to-judgement.md`). Whether a result *means* anything is
+> decided by the skills above, not by the scripts.
 
 ### Stage 7 — Cutover
 
-> **Mendix CLI fork:** the commands of this stage are replaced by `skills/mendixcli-build-loop.md` (its §Stage 7). The method, gates and checkpoints here hold; skip every `mxcli`, `exec.sh`, MDL and Studio Pro step and use the translation in `ROUTING-MENDIXCLI.md`.
-
-Migration-specific — greenfield builds have no legacy system to cut over from and skip this stage. Runs **after** Stage 6, deliberately: don't migrate real production data and flip users onto an app that hasn't passed its E2E gate yet.
+The cutover decision is migration-specific: a build with no legacy system records "no legacy
+system, no cutover" as a one-line decision instead of leaving it implicit. Runs **after** Stage 6,
+deliberately: don't migrate real production data and flip users onto an app that hasn't passed its
+E2E gate yet.
 
 | | |
 |---|---|
 | **User defines** | Is legacy data migrated, or is the app going live empty/with only the Stage 5 seed data? Who cuts over, and when? Rollback plan? |
-| **Agent produces** | Legacy-data migration scripts (if any), cutover checklist. |
-| **Gate ✋** | Stage 6 passed. Decision recorded in `PROJECT.md` — even if the decision is "throw the legacy data away". |
-| **Owner** | `ba-agent` → `mdl-agent` |
+| **Agent produces** | Legacy-data migration scripts (if any), cutover checklist. The release package and the close steps: `mendixcli-build-loop.md` → "Stage 6 (test) and Stage 7 (close)". |
+| **Gate ✋** | Stage 6 passed. Decision recorded in `PROJECT.md` — even if the decision is "throw the legacy data away". `bin/gate-check.sh <project-root> 7` reads it: a Decisions row whose Stage is 7, or that names the cutover, with Status `CONFIRMED`. |
+| **Owner** | `ba-agent` (decision, checklist) → the lead (anything that touches the model, through the build loop) |
 
 ### Wrap-up
 
-Promote proven patterns into `skills/learned-*.md`. **Every point where the pipeline's silence forced an improvised decision is a runbook defect** — fix it in this file or the relevant stage skill, not by working around it locally on the next project. Log new mxcli bugs in `bug-logs/mxcli-bugs.md`. Archive the project workspace.
+Promote proven patterns into `skills/learned-*.md`. **Every point where the pipeline's silence forced an improvised decision is a runbook defect** — fix it in this file or the relevant stage skill, not by working around it locally on the next project. A Mendix CLI trap goes to `docs/progress/FINDINGS.md`; last, run `bin/harvest-learnings.sh <project-root>` from the toolkit clone to carry it back. Archive the project workspace.
 
 ---
 
@@ -711,7 +687,7 @@ Promote proven patterns into `skills/learned-*.md`. **Every point where the pipe
 ## 3b. Requirements drift-sync — BRDs stay the source of truth after Stage 2
 
 The BRDs (`analysis/knowledge-base/brd/*.brd.json`) are what every downstream stage reads:
-`architect-agent` builds the blueprint from them, `mdl-agent` synthesizes scripts from them,
+`architect-agent` builds the blueprint from them, `build-agent` writes row scripts from them,
 `gate-agent` checks coverage against them, a module brief inherits whatever they say. `PROJECT.md`'s
 Decisions table is an **append-only log of what was decided** — it is not itself the current
 definition of behavior. So when a Stage-3+ decision (an architecture refinement, a build-time
@@ -723,8 +699,8 @@ BRD fields count as "asserted" — live).
 
 **Ownership is split, on purpose** (`change-intake.md` → Owners is the single source; `change-intake-detail.md` expands it):
 - **The lead** (the session talking to the user) **marks**: it writes the decision row and its
-  marker. A helper that hits a BRD-touching decision reports it to the lead, because `mdl-agent`
-  writes only `.mdl` and `gate-agent` is read-only (`agent-roles.md`).
+  marker. A helper that hits a BRD-touching decision reports it to the lead, because `build-agent`
+  writes only row scripts and `gate-agent` is read-only (`agent-roles.md`).
 - **`ba-agent`** flushes **BRDs and module briefs**. **`architect-agent`** flushes **wireframes and
   `architecture/`**, since it owns `design/`. When the lead makes a small edit inline in the same
   session, nothing is left unsynced and no marker is needed.
@@ -738,7 +714,7 @@ count; the cost that matters is the drift *window*, not the sync *frequency*):
 1. **Mark** every BRD-touching decision immediately, inline in its `PROJECT.md` Notes cell, using the
    marker convention below. This is ~free — one tag on a row you're already writing.
 2. **Flush** (ba-agent re-syncs the named BRD/wireframe) before the next agent *reads* that artifact —
-   batched, just-in-time, the same "never stockpiled" discipline the build loop uses for MDL. This
+   batched, just-in-time, the same "never stockpiled" discipline the build loop uses for row scripts. This
    avoids re-syncing a decision that gets revised again in the same session.
 3. **Gate**: a BRD-touching decision must be flushed before any stage gate it precedes. `gate-check.sh`
    enforces this mechanically (see below) — nothing crosses a stage boundary with a pending marker.
@@ -761,23 +737,24 @@ logic-only changes invisible in the UI.
 
 ---
 
-## 4. Decision Flow: mxcli vs MCP vs Studio Pro GUI
+## 4. One write path — how a model change is made
 
-> **Mendix CLI fork: this section does not apply.** Every model change goes through the Mendix CLI MCP server (`read` dry run, `apply`, the lead's `(save!)`); there is no mxcli, MDL or Studio Pro live edit on this path. See `skills/mendixcli-build-loop.md`.
-
-Before writing any MDL, check the STOP table in `learned-mdl-preflight.md`:
+There is no write mode to choose. Before writing a form, read `mendixcli-idioms.md` and load the
+server skill the row needs; when a call fails oddly, `mendixcli-gotchas.md`.
 
 ```
-Write MDL  →  check the STOP table
-                ├─ clean            → mxcli exec (SP closed)
-                ├─ STOP → MCP       → mxcli --mcp exec (SP open) — bypasses the BSON serializer
-                ├─ STOP → GUI       → Studio Pro by hand (security-bearing drops; settings too on mxcli < v0.20)
-                └─ no MDL syntax    → hand-rolled MCP (pg_patch_page)
-Crashed anyway? → bin/restore-mpr.sh  (restores .mpr AND mprcontents/ — either alone is useless)
-                → log it in bug-logs/mxcli-bugs.md
+row script (scripts/<row>.scm)
+  → MCP read (dry run)        until 0 errors and no new error diagnostics
+  → MCP apply                 one transaction, on the row's branch
+  → lead: merge, then (save!) alone or as the last form
+  → bin/mendix-gate.sh check  0 errors, else fix before the next row
+STOP: two different fixes for one diagnostic failed
+  → docs/progress/FINDINGS.md, route around it (ASSUMED in PROJECT.md), go on
 ```
 
-An MPR is two parts: `Project.mpr` (SQLite index) and `mprcontents/` (BSON units with the actual model). `bin/exec.sh` snapshots **both** automatically before every batch; 5 rotate; `bin/restore-mpr.sh` rolls back; git commits at phase gates are the real history. Ad-hoc `.mpr.backup` copies are banned.
+`mendixcli-build-loop.md` → "One row" is the single source for these steps. Git is the history:
+an `apply` is one transaction, commits land at the checkpoints the plan names, and ad-hoc
+`.mpr.backup` copies are banned.
 
 ---
 
