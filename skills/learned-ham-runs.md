@@ -8,9 +8,10 @@ The CLI traps of the same runs are in `mendixcli-gotchas.md`. This file covers o
 
 ## 1. "PASS: nothing owed" means "not checked"
 
-`bin/gate-check.sh` prints `Obligation look|sweep|journeys|fidelity|dispatch PASS: no module has been opened for
-work yet; nothing owed` when no `architecture/modules/*/` folder exists, even when the app already has pages.
-It always exits 0.
+`bin/gate-check.sh` prints `Obligation <ob> PASS — no module has been opened for work yet; nothing owed (<skill>)`
+for each module-scoped obligation (`look`, `sweep`, `journeys`; see `bin/lib/obligations.tsv`) when no
+`architecture/modules/*/` folder exists, even when the app already has pages. It always exits 0.
+Find these lines with `grep 'nothing owed'`.
 
 - **Failure.** In a four-app build, 65 page scripts existed while the gate showed PASS on every per-page duty.
   Nobody did a LOOK or compared any screen with a prototype. The audit then found whole prototype sections missing
@@ -68,8 +69,8 @@ compiled and that its journeys passed.
 
 - **Failure.** The bench reported "expected allow, got deny" on one screen, for a different set of users on each
   run. The fix round wrote its own concurrency check, which passed 20 of 20, and marked the item fixed. The bench
-  failed it again, including on the first screen read after a fresh start. The same fix round also broke a
-  journey step that had passed before.
+  failed it again, including on the first screen read after a fresh start. In the same round a journey step
+  regressed; it had passed earlier only through timing, and only the full-suite rerun caught it.
 - **Rule.** Before you mark a fix done, reproduce the failure in the shape the failing check reported it: same
   users, same order, and a fresh start when it says so. Show it failing, then passing. After every fix round,
   rerun the full suite, not only the fixed item.
@@ -96,9 +97,6 @@ compiled and that its journeys passed.
 
 ## 9. Runtime and route traps from the same runs (not yet in the gotchas)
 
-- **Shell and MCP hold separate copies of the project (V 11.16.0).** A save after a shell `mendix` write is
-  refused with MML5007 "The project changed on disk since Mendix CLI read it … Nothing was written": whichever
-  writes second loses all its changes. Use one writer: everything through MCP, or reload before you save.
 - **An HTTP call to another app inside the writing transaction (V 11.16.0).** The call goes out before the
   write commits, so the other app (and any GET it makes back) sees nothing. Send from a separate job, with one
   microflow per message in its own transaction.
