@@ -9,7 +9,7 @@ First user: arm H of the first build experiment (night of 2026-11-05).
 
 ## What stayed
 
-- Stages P to 4 are unchanged, except that the lean cut (`LEAN.md`) removed skills those stages named; the requirements-driven Stage 0-1 set (`document-discovery`, `kb-generation`, `image-transcription`, `bootstrap-project`) is restored verbatim from the fork point. `bootstrap-project.md` still describes the mxcli-init ordering; on this fork `bin/init-project.sh` replaces `mxcli init`, so skip that step. Runbook, interview protocol, checkpoints, templates, gate-check stages 0-4, the
+- Stages P to 4 are unchanged, except that the lean cut (`LEAN.md`) removed skills those stages named; the requirements-driven Stage 0-1 set (`document-discovery`, `kb-generation`, `image-transcription`, `bootstrap-project`) is restored verbatim from the fork point. `bootstrap-project.md` is rewritten around `bin/init-project.sh` (init first, the skill second; there is no `mxcli init`). Runbook, interview protocol, checkpoints, templates, gate-check stages 0-4, the
   ba and architect agents. Only references that assumed mxcli were fixed: the fork banner, intake Q13 (no
   `.test.mdl`), and the build plan's module close row (see below).
 - Method skills used in Stages 5 to 7 (iterative-build-loop, walking-skeleton, ui-loop, module-review,
@@ -62,7 +62,8 @@ that no route is left dead.
 ## Assumptions (ASSUMED, nobody to ask)
 
 - The normal app start is MCP `(start-app! 'keep-data)` by the lead only, and `bin/app-run.sh` is the fallback. Reason:
-  it keeps the data, reloads fast and returns the URL. `mendix run-app` does a full build on every start and starts
+  it keeps the data and returns the URL. There is no hot reload of a model change: on a running app it rebuilds and
+  restarts the runtime (`mendixcli-build-loop.md`). `mendix run-app` does a full build on every start and starts
   with an empty database.
 - The gates run on the saved files beside the running server (verified on 11.16.0 for `mendix check`, `lisp run --check`,
   `app build` and `app run`; not re-verified on 11.16.1, which cannot build here). So a change must be saved before a gate sees it.
