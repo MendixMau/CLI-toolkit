@@ -48,10 +48,10 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
   probe does not. Script probes only through `bin/mcp-call.py` (always DELETEs), and only when no Claude session is
   connected. Fix for a stuck server: `bin/mendix-serve.sh stop && bin/mendix-serve.sh start` (unsaved changes lost,
   so save after every merge). (V 11.16)
-- **The server holds the project open for writing.** While it runs, a writable `mendix run-lisp` on the .mpr fails
-  "already open in another process (PID)". These still work, on the SAVED files: `mendix check`, `run-lisp --dry-run`,
-  `create-portable-package`, `run-app` (11.16.0 verified; on 11.16.1 `mendix-gate.sh check` and `build` both PASSED beside a live server and a running app, saved model, Linux 2026-11-18, but L-23 below says stop the server: when in doubt stop it). So the gates (`bin/mendix-gate.sh`) and the context pack run beside the
-  server; a change must be saved before a gate sees it. (V 11.16)
+- **The server holds the project open for writing.** While it runs, a writable `mendix run-lisp` on the .mpr is REFUSED:
+  "already open in another process (PID)" (V 11.16.1, CLI-11.16.1-DIFF.md). These WORK beside it, on the SAVED files:
+  `mendix check`, `create-portable-package` (V 11.16.1: gate `check` and `build` PASSED beside a live server and app, `ham/SMOKE-LINUX-11.16.1.md` step 10); `run-lisp --dry-run` (the context pack), `run-app` (V 11.16 only). So the gates run beside the
+  server; a change must be saved before a gate sees it.
 - **11.16.0: the server log printed the token. 11.16.1 does not** ("Token: the one MENDIX_MCP_TOKEN gives."): the token
   comes from `--token`, `MENDIX_MCP_TOKEN` or the `mcp-token` file in `MENDIX_HOME`. `bin/mendix-serve.sh` still keeps the
   log 0600 and redacts. (V 11.16.1)
@@ -152,8 +152,8 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
 - **`bin/row.sh dry` reads the SAVED model**: after a merge or apply that is not saved yet, a dry run of the next row
   fails on documents only the unsaved state has (MML5009 "#f is not an element selector" for a missing folder). Save
   first, or dry-run through `mcp__mendix__read`. (V 11.16)
-- **Shared-connection definitions**: `define` of a name twice in one script is MML1007; a helper's definitions stay
-  on the connection, so prefix them per row. (V 11.16)
+- **Shared-connection definitions**: `define` of a name twice in one script is MML1007; definitions stay on the
+  connection (see "Subagents share" above), so prefix them per row. (V 11.16)
 - **An enabled scheduled event does not run locally** (B-11): "Synchronizing scheduled events: None" in the start log.
   Custom settings `ScheduledEventExecution` SPECIFIED + `MyScheduledEvents` make the runtime run them, BUT then every
   MxBuild package build fails "Argument_AddingDuplicateWithKey, ScheduledEventExecution" (or MyScheduledEvents) (B-12).
@@ -208,7 +208,7 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
 - A demo-user password under 12 characters fails `CW8465`: use 12+. `bin/mendix-postgres-run.sh` refuses a short `MX_ADMIN_PASSWORD` for the same reason. (V 11.16.1, L-22)
 - The trial licence caps concurrent sessions; the app answers HTTP `402` once the cap is hit: restart the runtime, do not retry in a loop. (V 11.16.1, L-22)
 - `create-portable-package` refuses an output file that exists: `bin/mendix-gate.sh build` uses a fresh `mktemp` dir; delete or rename the file when calling it by hand. (V 11.16.1, L-21)
-- Stop the MCP server before `check`, `run-app` or packaging when the same `.mpr` is involved: the single-opener rule holds on 11.16.1 (`bin/mendix-serve.sh stop`; save first). (V 11.16.1, L-23)
+- The single-opener rule holds on 11.16.1 for WRITERS only (L-23, narrowed by smoke step 10, see "The server holds the project"): stop the server (`bin/mendix-serve.sh stop`; save first) for a writable `run-lisp`, and for `run-app` (beside a server UNVERIFIED 11.16.1).
 - `run-app` is HSQLDB only; it ignores `MX_*` / `MXRUNTIME_*` database settings. For PostgreSQL package with `create-portable-package`, then `bin/mendix-postgres-run.sh <app.zip>`. Never `include file("etc/Default")` in `Default.conf`: silently ignored (no logs, no admin user, errors `560` / "Security level should be set to CHECKEVERYTHING"). (V 11.16.1, L-19/L-20; the helper ran a blank app on PostgreSQL 16 on Linux x64: login page and admin login worked; persistence across a restart: see the next row)
 - **Seed data and run a microflow on a running app (V 11.16.1, Linux 2026-11-18).** `(run-microflow! 'Mod.Flow)` through `apply`, microflow with no parameters, runs as the system user and answers `(finished (ms 18.65))` or `(failed "message" (ms n))`. Seed with a seed microflow plus that call. It returns no data: to read data back, write an assert microflow that fails (`parseInteger('...found ' + toString($n))` in a branch; an error end event straight after a decision is CE0710, it must sit in an error-handling branch) and read `finished` vs `failed`. Only on an app started by `start-app!` (tracing agent); the packaged app from `bin/start` has none: seed that one with an after-startup microflow (RuntimeSettings `afterStartupMicroflow`) or psql. Evidence: `ham/SMOKE-LINUX-11.16.1.md`.
 - **`.mcp.json` from `init-project.sh` works with Claude Code** (2.1.327, V 11.16.1): `${MENDIX_MCP_URL}` and the Bearer header expand from the environment (`eval "$(bin/mendix-serve.sh env)"; export MENDIX_MCP_URL MENDIX_MCP_TOKEN`), and plain `claude -p` in the project reads `read`/`apply` with no `--mcp-config`. In interactive `claude`, `claude mcp list` shows the project server as "Pending approval" until it is approved once. The server's own skill makes the agent ask before the first write: an unattended prompt must state the decisions (module, access, names). `KitApp` (the project name) is not a module: the blank app's modules are Administration, MyFirstModule and the Marketplace ones.

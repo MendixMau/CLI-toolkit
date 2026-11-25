@@ -16,7 +16,7 @@ Unsure of a name: `(apropos "part")`, then `(describe 'name)`, in one `read`, be
 
 | Topic (11.16) | Write | Not |
 |---|---|---|
-| the security level (Production) | `(transform! (car (documents 'ProjectSecurity)) (lambda (root) (with root 'securityLevel 'CheckEverything)))`, then `(save!)` as the last form | `(security (level ...))`: that is VIEW OUTPUT, not a command; `set-security-level!` does not exist |
+| the security level (Production) | `(transform! (car (documents 'ProjectSecurity)) (lambda (root) (with root 'securityLevel 'CheckEverything)))`, then `(save!)` as the last form | `(security (level ...))`: that is VIEW OUTPUT, not a command. `set-security-level!` exists on 11.16.1 (added, CLI-11.16.1-DIFF.md); the only recorded call is `(set-security-level! 'off)`, lowercase (`'Off` is MML2002). Its Production argument is UNVERIFIED: `(describe 'set-security-level!)` first |
 | a new entity | `(add-entity! (unit 'DomainModel 'Mod) 'Name)`, then `(add-attributes! 'Mod.Name '((Title String)))` | `create-entity!` (does not exist); a string name `"Name"` (MML5009: a checked name is a symbol; V 11.16 smoke 2026-11-06) |
 | saving | an `apply` whose LAST form is `(save!)`, or `(save!)` alone | `(save!)` before other forms: it stays done when a later form fails |
 | a file script for `mendix run-lisp` | line 1 `(import (scheme base) (mendix))` | no import (MML1005). MCP scripts: no import |
@@ -49,7 +49,7 @@ Unsure of a name: `(apropos "part")`, then `(describe 'name)`, in one `read`, be
 | a page's URL | `(transform! 'M.Page (lambda (p) (with p 'url "task-inbox")))` | `set-url!` |
 | page access | `(allow-page! 'M.Page 'M.Role)` | `set-page-roles!` |
 | to delete an element | `(remove-element! ref)` | `delete!`, `(delete x)` |
-| a new snippet | `(create-document! folder '(Pages$Snippet (name "S") (widgets …)))` | `create-snippet!` |
+| a new snippet | `(create-document! folder '(Pages$Snippet (name "S") (widgets …)))` (the route that worked, rc.10). `create-snippet!` exists on 11.16.1, name only (CLI-11.16.1-DIFF.md), arguments UNVERIFIED: `(describe 'create-snippet!)` before you use it | a guessed `create-snippet!` argument list |
 | a constant's value in the Default configuration | `(set-configuration-value! c 'Mod.Const "1")`, with `c` = `(locate (ref (settings-part 'ConfigurationSettings)) (selector ConfigurationSettings (part configurations) (where (= name 'Default))))` | `set-constant-value!`, `(locate sel)` |
 | whether the app runs | `(app-status)` | parsing a `start-app!` result (older kit text said `application-status`; not in the 11.16.1 API) |
 | a module as a ref | `(ref 'Module)`, e.g. `(folder 'M "Workflow")` | `module`, `module-named` |
@@ -102,4 +102,4 @@ Unsure of a name: `(apropos "part")`, then `(describe 'name)`, in one `read`, be
 | entities in `add-domain!` | inside the quoted `'(domain Mod (entities …))` literal | `(entities …)` as a call outside the quote (MML1011 unbound) |
 
 A `read` is a dry run: build the whole script, run it once, read the errors, fix all of them, run again. One
-probe per guess costs a model turn each.
+probe per guess costs a model turn each. The working rules on one page: `skills/mendixcli-lisp-rules.md`.

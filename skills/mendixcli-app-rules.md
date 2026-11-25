@@ -63,8 +63,10 @@ maps them.
 
 ## 7. Platform first, Java last
 **BUILD** Logic in microflows, rules in microflows or a decision table, approvals in a workflow, polling in a
-scheduled event. Java only where Mendix CLI has no form (today: JSON structures, import mappings, Send REST;
-see mendixcli-gotchas B-11/B-12 for scheduled events), each Java action with a one-line reason in
+scheduled event. Java only where Mendix CLI has no form. JSON structures, import/export mappings and Send REST have
+model forms on 11.16.1 (ran clean in `run-lisp`; runtime UNVERIFIED, mendixcli-gotchas "FIXED on 11.16.1"): build
+them with those forms and prove the call at Stage 6; the Java pair is the fallback when the runtime fails. Local
+scheduled-event timers still need Java (mendixcli-gotchas B-11/B-12). Each Java action has a one-line reason in
 `docs/progress/DECISIONS.md`. Two schedulers for one job is a defect: pick the event or the timer.
 **PROOF** `module-review` lists every Java action with its reason; one without a reason fails the review.
 
