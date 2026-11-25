@@ -16,8 +16,8 @@ mxcli command, `ROUTING-MENDIXCLI.md` gives the translation; a command it does n
 |---|---|---|
 | CLI | `$MENDIX_ENGINE_DIR/mendix-cli/mendix`, default `~/Mendix/engine/mendix-cli/mendix` (11.16.1; resolved by `bin/mendix-bin.sh`: `MENDIX_BIN`, engine dir, PATH) | `mendix help <cmd>` |
 | MCP server | `bin/mendix-serve.sh start|stop|status|env` (defers to a server already on the port, e.g. the harness's for arm H on 7363); tools `mcp__mendix__read` (dry run, dropped branch), `mcp__mendix__apply` (one transaction) | one per project, one client |
-| Server skills | `(skill 'mendix)` first, then the domain skill a row needs (`mendix-domain-model`, `-microflows`, `-pages`, `-ui-design`, `-security`, `-workflows`, `-integrations`, `-app-run`, `-app-testing`, `-review`, `-project`). Load each once per conversation. Do not copy their text into files. | the server |
-| Kit skills | `skills/mendixcli-gotchas.md` (traps, verified status per line), `skills/mendixcli-idioms.md` (forms agents guess wrong) | this toolkit |
+| Server skills | `(skill 'mendix)` first, then the domain skill a row needs (`mendix-domain-model`, `-microflows`, `-pages`, `-ui-design`, `-security`, `-workflows`, `-integrations`, `-app-run`, `-review`, `-project`; testing is `(skill 'mendix-app-run "references/testing.md")` on 11.16.1). Load each once per conversation. Do not copy their text into files. | the server |
+| Kit skills | `skills/mendixcli-lisp-rules.md` (16 working rules: read it before your first row), `skills/mendixcli-gotchas.md` (traps, verified status per line), `skills/mendixcli-idioms.md` (forms agents guess wrong) | this toolkit |
 | Row script | `scripts/<row>.scm`, line 1 `(import (scheme base) (mendix))`, no `(save!)`, committed with the row | the project |
 | Context pack | `bin/mendixcli-pack.sh <Module> <row> --out docs/packs/<Module>-<row>.md` | the project |
 | Gates | `bin/mendix-gate.sh check <row>` (every row, ~2 s), `bin/mendix-gate.sh build <row>` (MxBuild, ~90 s+) | log `docs/progress/GATE-LOG.tsv` |
@@ -89,11 +89,11 @@ at Stage 6 and 7 close. Never `mendix create-portable-package` by hand into the 
 
 When a page row's LOOK is due (Pipeline mode, below): save, `(start-app! 'keep-data)`, curl one `dist/pages/<Module.Page>.js` (200, else the
 page-bundle cycle in the gotchas), one `shot()`, open the PNG, the four questions of `ui-loop.md`. Summarise a
-`start-app!` result (URL, `applied`); it carries sign-in passwords. `(app-log 'error)` before guessing at a failure.
+`start-app!` result (URL, `applied`), never paste it: it lists the sign-in user names (11.16.0 also the passwords; none on 11.16.1, Linux smoke step 5). `(app-log 'error)` before guessing at a failure.
 A constant added or a module imported: `bin/mendix-constants.sh body` through apply, `(save!)` alone, start (B-2).
 
-**Restarts are the slow part, not builds.** Mendix CLI 11.16 has no hot reload: every `start-app!` packages and
-restarts the runtime, and browser test passes cost far more than builds (pilot project fix round: builds 3 to 6 s,
+**Restarts are the slow part, not builds.** Mendix CLI 11.16 has no hot reload of a model change: `(start-app! 'keep-data)`
+on a running app rebuilds and restarts the runtime (`(applied restart)`) and keeps the data; plain `(start-app!)` starts empty. Browser test passes cost far more than builds (pilot project fix round: builds 3 to 6 s,
 browser tests 31 to 56 min per arm). So:
 - `mendix check` after every apply; it catches model errors without a restart.
 - Batch fixes: apply and check all rows of one flow, then one restart and one test pass, never restart per fix.

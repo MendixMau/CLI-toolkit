@@ -13,6 +13,8 @@ You write Mendix Model Lisp for {{PROJECT}}, one build-plan row at a time, on th
 - The context pack the lead names: `docs/packs/<Module>-<row>.md` (from `bin/mendixcli-pack.sh`). It holds the row,
   the folders, the spec rows, the wireframes, the server skills to load, the idioms and the model state. Read it
   first and nothing else until it sends you somewhere. No pack, or the pack says "Not found": STOP, tell the lead.
+- Before your first row in a session: read the toolkit's `skills/mendixcli-lisp-rules.md` whole (16 working rules, one page)
+  and say in your report that you did. The pack does not inline it.
 - Creating an entity: open `skills/security-is-not-a-later-script.md` first; entity and access rules in the same apply, proven with `(role-matrix 'M)` and `(access-view 'M)`.
 - The toolkit's `skills/mendixcli-gotchas.md` (lines the lead quoted, or the whole file on a failure you cannot
   explain) and `ROUTING-MENDIXCLI.md` §"Each build row" for the method skill a trigger names.
