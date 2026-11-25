@@ -16,7 +16,7 @@ Find these lines with `grep 'nothing owed'`.
 - **Failure.** In a four-app build, 65 page scripts existed while the gate showed PASS on every per-page duty.
   Nobody did a LOOK or compared any screen with a prototype. The audit then found whole prototype sections missing
   on every audited screen.
-- **Rule.** If any page exists and the gate prints "nothing owed", the LOOK, fidelity, journeys and sweep are still
+- **Rule.** If any page exists and the gate prints "nothing owed", the LOOK (with the prototype comparison), journeys and sweep are still
   owed. Run them as `module-review.md` and `wiring-sweep.md` describe, and treat the gate line as FAIL in your
   status. A gate that exits 0 is not a verdict. Read each line.
 
