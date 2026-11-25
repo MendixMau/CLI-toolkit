@@ -881,6 +881,32 @@ if [ -f "$CL" ] && _rb_has_old "$CL"; then
   CHANGES=$((CHANGES + 1))
 fi
 
+# --- 2b3. CLAUDE.local.md: retire the plain "Never: `git push`" line ---------------------
+# WHY (review of the #28 fix). init-project.sh stopped forbidding every push (a cloud session must push its
+# outcome branch) but never overwrites CLAUDE.local.md, so a project scaffolded earlier kept
+# "Never: `git push`" and sessions there still refused to deliver. Only a line that still STARTS with the exact
+# old wording (optional "N. " number prefix kept) is rewritten, and only the `git push`; part; a line edited
+# by hand no longer matches and is left alone. Re-running is a no-op. BSD awk / bash 3.2 safe.
+_GP_OLD='**Never**: `git push`;'
+_GP_NEW='**Never**: force-push (`git push --force` / `-f`) or push to the default branch (push your own working branch, e.g. the session'"'"'s outcome branch);'
+_gp_has_old() { awk -v a="$_GP_OLD" '
+  { match($0, /^([0-9]+\. )?/); if (substr($0, RLENGTH + 1, length(a)) == a) f = 1 }
+  END { exit f ? 0 : 1 }' "$1"; }
+if [ -f "$CL" ] && _gp_has_old "$CL"; then
+  if [ "$DRY_RUN" -eq 1 ]; then
+    echo "Would rewrite: CLAUDE.local.md — 'Never: git push' → force-push / default-branch push only."
+  else
+    _tmp="$(mktemp "${TMPDIR:-/tmp}/gprw.XXXXXX")" || exit 2
+    awk -v a="$_GP_OLD" -v r="$_GP_NEW" '
+      { match($0, /^([0-9]+\. )?/); k = RLENGTH
+        if (substr($0, k + 1, length(a)) == a) { print substr($0, 1, k) r substr($0, k + length(a) + 1); next }
+        print }' "$CL" > "$_tmp" && cat "$_tmp" > "$CL"
+    rm -f "$_tmp"
+    echo "Updated: CLAUDE.local.md — Never line now forbids force-push and default-branch pushes, not every push."
+  fi
+  CHANGES=$((CHANGES + 1))
+fi
+
 # --- 2c. CLAUDE.local.md: append the Wiring block if this project predates it -----------
 # Agents resolve all paths from this block; a project scaffolded before it has none.
 if [ -f "$CL" ] && ! grep -q "## Wiring" "$CL"; then
