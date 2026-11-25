@@ -23,7 +23,7 @@
 # Exit: 0 ok · 1 the script or the gate failed · 2 could not run.
 root=$(cd "$(dirname "$0")/.." && pwd)
 . "$(dirname "$0")/mendix-bin.sh"; resolve_mendix_bin || true
-mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr "$root"/app/*.mpr 2>/dev/null | head -1)}
+mpr=$(find_project_mpr "$root")
 what=${1:-}; r=${2:-}
 [ -n "$what" ] && [ -n "$r" ] || { sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 f="$root/scripts/$r.scm"
