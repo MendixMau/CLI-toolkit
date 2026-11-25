@@ -2208,9 +2208,145 @@ stage4_closing_rows() {
 # own "Marketplace installs:" line and never changes this verdict, so a project whose Stage 5
 # exit is already recorded cannot flip to "approved over a failing gate". It blocks earlier, in
 # build-ready and in exec.sh before a domain-model script, where the install belongs.
+# The one test for "is this project on the Mendix CLI route?": init-project.sh installs bin/mendix-gate.sh, the
+# script that writes docs/progress/GATE-LOG.tsv. Stage 5, Stage 6 and the test surface all ask it here.
+on_mendixcli_route() { [ -f "$PROJECT_DIR/bin/mendix-gate.sh" ]; }
+
+# stage5_cli_check: the Stage 5 verdict of a Mendix CLI project, "STATUS|note" (nothing when python3 is missing).
+# Joins two recorded facts, no judgement:
+#   architecture/build-plan.md   numbered step rows (the Stage 4 row filter: a Kind cell of BRIEF/BUILD/PROVE/RUN/
+#                                HARNESS); the last cell is State, done = it starts with DONE or built (status.sh
+#                                counts the same cell); a module close row names `bin/mendix-gate.sh build <Module>`
+#   docs/progress/GATE-LOG.tsv   one line per gate run, written by project-bin/mendix-gate.sh note():
+#                                time, row, gate (check|build), result (PASS|FAIL|FAULT|PROJECT-LOST), seconds
+# A plan row finds its gate rows by the label given to `mendix-gate.sh check <row>`: the row number (07, 7, R7,
+# row-7, 7-orders) or the name of a scripts/<name>.scm its Step cell lists. A close row finds its by <Module>.
+#   PENDING  nothing built yet (no done BUILD row, no gate run), or the build is not finished
+#   FAIL     the newest check or build run is FAIL, or the newest check of a done BUILD row is FAIL, or the newest
+#            build of a module close row is FAIL
+#   PASS     every BUILD row is done with a newest check PASS, and every module close row has a newest build PASS
+#   MANUAL   the plan cannot be joined (no numbered rows with a Kind cell): the verdict stays with a person
+# NOT field-run: the GATE-LOG shape is read from mendix-gate.sh's code, no Mendix CLI on the authoring machine.
+stage5_cli_check() {
+  command -v python3 >/dev/null 2>&1 || return 0
+  python3 - "$(resolve_artifact "architecture/build-plan.md")" "$PROJECT_DIR/docs/progress/GATE-LOG.tsv" <<'PYEOF'
+import sys, re, os
+plan, glog = sys.argv[1:3]
+def out(kind, msg):
+    print(kind + "|" + msg)
+    sys.exit(0)
+def rd(path):
+    return open(path, encoding="utf-8", errors="replace").read().replace("\r", "") if path and os.path.isfile(path) else ""
+def few(xs, n=8):
+    xs = list(xs)
+    return ", ".join(xs[:n]) + (", +%d more" % (len(xs) - n) if len(xs) > n else "")
+
+# --- the gate log: newest result per (label, gate), and newest per gate overall. File order is time order
+#     (mendix-gate.sh only appends), so the time cell is not parsed here.
+runs = []
+for ln in rd(glog).splitlines()[1:]:
+    c = [x.strip() for x in ln.split("\t")]
+    if len(c) >= 4 and c[2] in ("check", "build") and c[3]:
+        runs.append((c[1], c[2], c[3].upper()))
+newest = {}
+overall = {}
+for label, gate, res in runs:
+    newest[(label, gate)] = res
+    overall[gate] = (label, res)
+
+# --- the plan
+kind_re = re.compile(r"^`?(BRIEF|BUILD|PROVE|RUN|HARNESS)`?$")
+rows = []
+for ln in rd(plan).splitlines():
+    if not re.match(r"^\|\s*[0-9]+[A-Za-z.]*\s*\|", ln):
+        continue
+    cells = [x.strip() for x in ln.strip().strip("|").split("|")]
+    kind = next((kind_re.match(x).group(1) for x in cells[1:] if kind_re.match(x)), "")
+    if kind:
+        rows.append((cells[0], kind, ln, cells[-1]))
+def is_done(state):
+    return re.match(r"^(?:\W\s*)?`?(DONE|built)\b", state, re.I) is not None
+build_rows = [r for r in rows if r[1] == "BUILD"]
+done = [r for r in build_rows if is_done(r[3])]
+close_mods = []
+for r in rows:
+    for m in re.findall(r"mendix-gate\.sh build[`\s]+([A-Za-z0-9_]+)", r[2]):
+        if m not in close_mods:
+            close_mods.append(m)
+
+def bad(res):
+    return res in ("FAIL", "PROJECT-LOST")
+if not runs and not done:
+    out("PENDING", "nothing built yet: no BUILD row of architecture/build-plan.md is done and docs/progress/GATE-LOG.tsv has no gate run "
+        "(bin/mendix-gate.sh check <row> writes one line per run)")
+red = ["newest %s run (%s) is %s" % (g, overall[g][0], overall[g][1]) for g in ("check", "build") if g in overall and bad(overall[g][1])]
+if not rows:
+    if red:
+        out("FAIL", "the model is red: " + "; ".join(red) + ". Fix the errors bin/mendix-gate.sh printed, (save!), and run it again")
+    out("MANUAL", "docs/progress/GATE-LOG.tsv has %d gate run(s), but architecture/build-plan.md has no numbered rows with a Kind cell "
+        "to join them to; the Stage 5 verdict stays manual" % len(runs))
+
+def check_of(r):
+    num = r[0]
+    keys = {num}
+    m = re.match(r"^0*([0-9]+)(.*)$", num)
+    n, rest = (m.group(1), m.group(2)) if m else (num, "")
+    keys.update(re.findall(r"([A-Za-z0-9_.\-]+)\.scm\b", r[2]))
+    loose = re.compile(r"^(?:row[-_ ]?|r)?0*%s%s(?:[-_. ].*)?$" % (re.escape(n), re.escape(rest)), re.I)
+    res = None
+    for (label, gate), v in newest.items():
+        if gate == "check" and (label in keys or loose.match(label)):
+            if res is None or bad(v) or (v != "PASS" and not bad(res)):
+                res = v                           # the worst newest result among this row's labels
+    return res
+row_fail, row_none = [], []
+for r in done:
+    v = check_of(r)
+    if v == "PASS":
+        continue
+    (row_fail if v is not None and bad(v) else row_none).append(r[0] if v is None else "%s (%s)" % (r[0], v))
+mod_fail, mod_none = [], []
+for mname in close_mods:
+    v = newest.get((mname, "build"))
+    if v == "PASS":
+        continue
+    (mod_fail if v is not None and bad(v) else mod_none).append(mname if v is None else "%s (%s)" % (mname, v))
+if row_fail:
+    red.append("newest check of done BUILD row(s) %s is not PASS" % few(row_fail))
+if mod_fail:
+    red.append("newest build of module close row(s) %s is not PASS" % few(mod_fail))
+if red:
+    out("FAIL", "the build is red: " + "; ".join(red) + ". Fix the errors, (save!), then run bin/mendix-gate.sh check <row> "
+        "(or build <Module>) again under the same label: the newest run per label decides")
+todo = []
+undone = [r[0] for r in build_rows if not is_done(r[3])]
+if undone:
+    todo.append("%d of %d BUILD row(s) not done in the plan's State cell (%s)" % (len(undone), len(build_rows), few(undone)))
+if row_none:
+    todo.append("done BUILD row(s) with no passing `bin/mendix-gate.sh check <row>` line in GATE-LOG.tsv: %s "
+                "(the label is the row number or its scripts/<name>.scm name)" % few(row_none))
+if mod_none:
+    todo.append("module close row(s) with no passing `bin/mendix-gate.sh build <Module>` line: %s" % few(mod_none))
+if not build_rows:
+    todo.append("the plan has no BUILD row")
+if todo:
+    out("PENDING", "build in progress: " + "; ".join(todo))
+out("PASS", "%d of %d BUILD row(s) done, each with a newest check PASS; %d of %d module close build(s) PASS "
+    "(docs/progress/GATE-LOG.tsv). Obligations (look, sweep, journeys) are reported on their own lines above"
+    % (len(done), len(build_rows), len(close_mods), len(close_mods)))
+PYEOF
+}
+
 check_stage_5() {
   local owed="$PROJECT_DIR/.claude/loop/look/owed.tsv" rows proofs="" n=0 n_seen=0 n_proof=0 n_waived=0
   local unseen="" n_unseen=0 st page epoch mod rep line shot f sz mt
+  # Mendix CLI route: owed.tsv was written by exec.sh (cut), so the look ledger below can never run there and
+  # Stage 5 was MANUAL for good. The build plan and the gate log are the evidence that route does write.
+  if on_mendixcli_route && [ ! -s "$owed" ]; then
+    rows="$(stage5_cli_check)"
+    if [ -n "$rows" ]; then echo "$rows"; else check_stage_manual; fi
+    return
+  fi
   if [ ! -s "$owed" ] || [ ! -f "$TOOLKIT_DIR/project-bin/look-ledger.sh" ]; then
     check_stage_manual; return
   fi
@@ -2277,6 +2413,13 @@ EOF
 # improvement-plan Finding 14 / P9.)
 test_surface_hit() {
   local f
+  # Mendix CLI route: nothing there writes test-report.html or docs/report.json (verify-module.sh is cut), so a
+  # one-byte file with that name opened the gate. The surface is the pair that route does produce: the results
+  # record() in tests/lib.js appends, and the close file that names them.
+  if on_mendixcli_route; then
+    [ -s "$PROJECT_DIR/tests/results.jsonl" ] && [ -s "$PROJECT_DIR/docs/progress/STAGE6-CLOSE.md" ]
+    return
+  fi
   for f in "$PROJECT_DIR/test-report.html" "$PROJECT_DIR"/reports/test-report.html \
            "$ANALYSIS_BASE/test-report.html" "$ANALYSIS_BASE"/reports/test-report.html; do
     [ -s "$f" ] && return 0
@@ -2291,6 +2434,9 @@ test_surface_hit() {
 #  2. App rules 1, 8, 9 each have a line "app-rule <n>: PASS <evidence>" or "app-rule <n>: N/A <reason>" in STAGE6-CLOSE.md.
 #  3. A line "app-rule <n>: partial ..." (any rule, STAGE6-CLOSE.md or TEST-PLAN.md) fails unless DECISIONS.md has a
 #     dated line "YYYY-MM-DD ... ACCEPTED-RISK: ... rule <n> ...".
+#  0. (checked first) docs/progress/GATE-LOG.tsv exists and its newest `check` run and newest `build` run are both
+#     PASS. Columns as project-bin/mendix-gate.sh note() writes them: time, row, gate, result, seconds. Before this
+#     the log was read for its newest timestamp only, so Stage 6 passed with every row FAIL and with no log at all.
 stage6_proof_check() {
   local close="$1"
   python3 - "$close" "$PROJECT_DIR/docs/progress" "$PROJECT_DIR/tests/results.jsonl" <<'PYEOF'
@@ -2303,6 +2449,26 @@ def out(kind, msg):
 def rd(path):
     return open(path, encoding="utf-8", errors="replace").read() if os.path.isfile(path) else ""
 text = rd(close)
+
+# --- the gates of the final build: newest check and newest build must be PASS
+gate_runs = []
+for ln in rd(os.path.join(prog, "GATE-LOG.tsv")).replace("\r", "").splitlines()[1:]:
+    c = [x.strip() for x in ln.split("\t")]
+    if len(c) >= 4 and c[2] in ("check", "build") and c[3]:
+        gate_runs.append(c)
+last_gate = {}
+for c in gate_runs:                       # file order is time order: mendix-gate.sh only appends
+    last_gate[c[2]] = c
+not_run = [g for g in ("check", "build") if g not in last_gate]
+red = ["newest %s run is %s (%s, row %s)" % (g, last_gate[g][3], last_gate[g][0], last_gate[g][1])
+       for g in ("check", "build") if g in last_gate and last_gate[g][3].upper() != "PASS"]
+if red:
+    out("FAIL", "the final build is not green in docs/progress/GATE-LOG.tsv: " + "; ".join(red)
+        + ". Fix the errors, (save!), run bin/mendix-gate.sh all final, restart the app, re-run the named tests, then this gate")
+if not_run:
+    out("PENDING", "docs/progress/GATE-LOG.tsv has no %s run%s. Stage 6 closes on a recorded PASS of both gates: "
+        "run bin/mendix-gate.sh all final (it appends the lines itself; never write them by hand), then the tests, then this gate"
+        % (" or ".join(not_run), "" if os.path.isfile(os.path.join(prog, "GATE-LOG.tsv")) else " (the file does not exist)"))
 
 # --- rules 1, 8, 9 and partial rows
 row_re = re.compile(r"^\s*(?:[-*]\s*)?app-rule[ -]?(\d+)\s*:\s*(.*)$", re.I)
@@ -2418,6 +2584,17 @@ check_stage_6() {
   if [ -n "$(find_artifact -path '*/ui-reviews/ui-review-*.html' -size +0c)" ]; then
     review_ok=1
   fi
+  local cli="" pass_note="test surface (test-report.html, or docs/verification/report.html + docs/report.json) + module-review report both present"
+  if on_mendixcli_route; then
+    cli=1
+    pass_note="test surface (tests/results.jsonl + docs/progress/STAGE6-CLOSE.md) + module-review report present; newest check and build PASS in GATE-LOG.tsv; every named test a PASS run of the final build"
+    # A close file with no results still goes on to stage6_proof_check, which FAILs it by name (as before).
+    [ -s "$PROJECT_DIR/docs/progress/STAGE6-CLOSE.md" ] && test_ok=1
+  fi
+  if [ -z "$test_ok" ] && [ -n "$cli" ]; then
+    echo "PENDING|no test surface yet — a Mendix CLI project needs tests/results.jsonl (record() in tests/lib.js appends it when the journeys run) and docs/progress/STAGE6-CLOSE.md (one '<skill>: <evidence>' line per proof, skills/mendixcli-build-loop.md). test-report.html and docs/report.json are not read on this route"
+    return
+  fi
   if [ -z "$test_ok" ]; then
     echo "PENDING|no test surface yet — need test-report.html (project root or reports/), or docs/verification/report.html + docs/report.json (verify-module.sh's render rung)"
     return
@@ -2430,7 +2607,7 @@ check_stage_6() {
   fi
   # Mendix CLI projects (bin/mendix-gate.sh wired by init-project.sh): Stage 6 also needs the three proofs the
   # night run skipped. docs/progress/STAGE6-CLOSE.md carries one line per skill, "<skill>: <evidence path or result>".
-  if [ -f "$PROJECT_DIR/bin/mendix-gate.sh" ]; then
+  if [ -n "$cli" ]; then
     local sk missing="" close="$PROJECT_DIR/docs/progress/STAGE6-CLOSE.md"
     for sk in unhappy-path-testing journey-proof security-is-not-a-later-script; do
       grep -Eq "^${sk}:[[:space:]]*[^[:space:]].{9,}" "$close" 2>/dev/null || missing="$missing $sk"
@@ -2446,8 +2623,18 @@ check_stage_6() {
       echo "$fresh"
       return
     fi
+    # An obligation that reports FAULT is a mark that exists and cannot be read as evidence (a review with no
+    # denominator, a LOOK with no screenshot on disk). Stage 6 is the release gate, and it passed over one: the
+    # field case had `look` FAULT and Stage 6 PASS in the same run. FAULT only: a PENDING obligation stays
+    # informational, as everywhere else (the block above mxtk_obligations_report says why). The obligation check
+    # has already applied `Waived obligation ...` lines and the --adopt point, so both still clear it; rows owed
+    # from a later stage than the one asked about are not evaluated and cannot hold this.
+    if [ "${MXTK_OB_STATUS:-}" = "FAULT" ]; then
+      echo "FAIL|${MXTK_OB_N_FAULT:-0} obligation(s) report FAULT:${MXTK_OB_FAULTED:- (see the Obligations line above)} — a mark is there and cannot be read as evidence, so Stage 6 does not pass over it. Fix the artifact its 'Obligation ... FAULT' line above names, or record why the pass is not performed: $0 $PROJECT_DIR --waive <obligation>[/<Module>] --reason \"...\""
+      return
+    fi
   fi
-  echo "PASS|test surface (test-report.html, or docs/verification/report.html + docs/report.json) + module-review report both present"
+  echo "PASS|$pass_note"
 }
 
 check_stage_7() {
@@ -2854,6 +3041,8 @@ stage_surface_status() {
     # test-report.html is answered by the same function check_stage_6 uses (#233), so the
     # harness report pair also discharges it.
     if [ "$pat" = "test-report.html" ] && test_surface_hit; then continue; fi
+    # Mendix CLI route: docs/report.json has no producer there; the same pair answers for it.
+    if [ "$pat" = "docs/report.json" ] && on_mendixcli_route && test_surface_hit; then continue; fi
     # progress-report.html replaced build-plan.html; a project that still has the old page keeps
     # its Surface green (the file is never deleted, so it must not read as missing).
     if [ "$pat" = "progress-report.html" ] && [ -e "$PROJECT_DIR/architecture/build-plan.html" ]; then continue; fi
@@ -4163,6 +4352,10 @@ printf "         %s\n" "$_roll"
 if [ "$_owed" -gt 0 ]; then
   echo "         These do not affect the exit code and never have. They are passes and files"
   echo "         the project still owes — scroll up to the Obligation/Artifact lines for which."
+  # One exception since 2026-11-25, Mendix CLI route only: check_stage_6 does not PASS over an obligation FAULT.
+  if on_mendixcli_route && [ "${MXTK_OB_N_FAULT:-0}" -gt 0 ]; then
+    echo "         One exception: on a Mendix CLI project Stage 6 does not pass while an obligation reports FAULT."
+  fi
 fi
 if [ "$N_FAIL" -gt 0 ]; then
   echo "Needs attention — something is there and it is wrong:$ATTENTION"

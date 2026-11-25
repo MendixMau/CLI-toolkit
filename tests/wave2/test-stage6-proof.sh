@@ -6,6 +6,15 @@
 # rules (1, 8, 9) were marked "partial" while the gate passed. The gate now reads tests/results.jsonl
 # and docs/progress/GATE-LOG.tsv and must FAIL on: a stale result, a non-PASS result, a missing
 # result, a "partial" rule without a dated ACCEPTED-RISK line. A clean project must still PASS.
+#
+# 2026-11-25, three holes an audit found by running the gate on a scaffolded project (cases 7 to 10):
+#   7.  GATE-LOG.tsv was read for its newest timestamp only: Stage 6 passed with every row FAIL.
+#   8.  ...and with no GATE-LOG.tsv at all.
+#   9.  A one-byte test-report.html was the "test surface", a file nothing on the Mendix CLI route writes. The
+#       surface there is tests/results.jsonl + docs/progress/STAGE6-CLOSE.md; mk() no longer writes test-report.html.
+#   10. Stage 6 passed while an obligation reported FAULT. It now FAILs on that route; a waiver clears it.
+# GATE-LOG lines are hand-written in the shape project-bin/mendix-gate.sh note() appends (time, row, gate, result,
+# seconds): no Mendix CLI on the authoring machine, so this is not a capture from a real run.
 set -uo pipefail
 SUT="${1:-}"
 [ -z "$SUT" ] && SUT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/bin/gate-check.sh"
@@ -23,7 +32,7 @@ mk() {
   local d="$WORK/$1"
   mkdir -p "$d/bin" "$d/docs/progress" "$d/tests" "$d/ui-reviews"
   : > "$d/bin/mendix-gate.sh"
-  echo x > "$d/test-report.html"; echo x > "$d/ui-reviews/ui-review-2026-11-09.html"
+  echo x > "$d/ui-reviews/ui-review-2026-11-09.html"
   printf '# Project\n' > "$d/PROJECT.md"
   mkdir -p "$d/analysis"
   printf '# SME questions\n\n| ID | Question | Status |\n|---|---|---|\n' > "$d/analysis/sme-questions.md"
@@ -107,6 +116,58 @@ d="$(mk todo)"; sed -i.bak 's/^app-rule 1: .*/app-rule 1: TODO/' "$d/docs/progre
 [ "$RC" -eq 1 ] && ok "app-rule 1 without PASS evidence fails" || bad "TODO row should fail" "rc=$RC $OUT"
 d="$(mk na)"; sed -i.bak 's/^app-rule 9: .*/app-rule 9: N\/A no list pages with XPath filters in this app/' "$d/docs/progress/STAGE6-CLOSE.md"; rm -f "$d/docs/progress/STAGE6-CLOSE.md.bak"; verdict "$d"
 [ "$RC" -eq 0 ] && ok "N/A with a reason passes" || bad "N/A with reason should pass" "rc=$RC $OUT"
+
+# 7. the gate RESULTS are read: the newest check run and the newest build run must both be PASS
+tsv() { printf '%s\t%s\t%s\t%s\t%s\n' "$@"; }
+d="$(mk checkfail)"; tsv '2026-11-09 10:30:00' fix check FAIL 2 >> "$d/docs/progress/GATE-LOG.tsv"; verdict "$d"
+if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'newest check run is FAIL'; then ok "newest check FAIL fails Stage 6"
+else bad "a FAIL newest check should fail" "rc=$RC $OUT"; fi
+d="$(mk buildfail)"; tsv '2026-11-09 10:30:00' final build FAIL 90 >> "$d/docs/progress/GATE-LOG.tsv"; verdict "$d"
+if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'newest build run is FAIL'; then ok "newest build FAIL fails Stage 6"
+else bad "a FAIL newest build should fail" "rc=$RC $OUT"; fi
+d="$(mk allfail)"
+{ tsv time row gate result seconds; tsv '2026-11-09 09:00:00' R1 check FAIL 2; tsv '2026-11-09 10:00:00' final build FAIL 90; } > "$d/docs/progress/GATE-LOG.tsv"; verdict "$d"
+if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'newest check run is FAIL' && printf '%s' "$FULL" | grep -q 'newest build run is FAIL'; then
+  ok "a log with every row FAIL fails and names both gates"
+else bad "an all-FAIL log should fail" "rc=$RC $OUT"; fi
+d="$(mk checkfault)"; tsv '2026-11-09 10:30:00' fix check FAULT 2 >> "$d/docs/progress/GATE-LOG.tsv"; verdict "$d"
+[ "$RC" -eq 1 ] && ok "a newest check that could not run (FAULT) is not a PASS" || bad "FAULT newest check should fail" "rc=$RC $OUT"
+d="$(mk regreen)"
+{ tsv '2026-11-09 10:10:00' fix check FAIL 2; tsv '2026-11-09 10:20:00' fix check PASS 2; tsv '2026-11-09 10:25:00' final build PASS 90; } >> "$d/docs/progress/GATE-LOG.tsv"; verdict "$d"
+[ "$RC" -eq 0 ] && ok "an older FAIL with a newer PASS of the same gate passes" || bad "the newest run should decide" "rc=$RC $OUT"
+
+# 8. no gate log, or one gate never run: held (pending), never passed
+d="$(mk nolog)"; rm "$d/docs/progress/GATE-LOG.tsv"; verdict "$d"
+if [ "$RC" -eq 3 ] && printf '%s' "$FULL" | grep -q 'GATE-LOG.tsv has no check or build run'; then ok "missing GATE-LOG.tsv holds the gate (pending)"
+else bad "a missing GATE-LOG.tsv should pend" "rc=$RC $OUT"; fi
+d="$(mk nobuild)"
+{ tsv time row gate result seconds; tsv '2026-11-09 09:00:00' R1 check PASS 2; } > "$d/docs/progress/GATE-LOG.tsv"; verdict "$d"
+if [ "$RC" -eq 3 ] && printf '%s' "$FULL" | grep -q 'GATE-LOG.tsv has no build run'; then ok "a log with no build run holds the gate (pending)"
+else bad "a log without a build run should pend" "rc=$RC $OUT"; fi
+
+# 9. the test surface on the Mendix CLI route is results.jsonl + STAGE6-CLOSE.md, never test-report.html
+#    (case 1 already passes with no test-report.html)
+d="$(mk onebyte)"; rm "$d/tests/results.jsonl" "$d/docs/progress/STAGE6-CLOSE.md"; echo x > "$d/test-report.html"; verdict "$d"
+if [ "$RC" -eq 3 ] && printf '%s' "$FULL" | grep -q 'no test surface yet' && printf '%s' "$FULL" | grep -q 'tests/results.jsonl'; then
+  ok "a one-byte test-report.html is not a test surface on the Mendix CLI route"
+else bad "test-report.html alone should not open the gate" "rc=$RC $OUT"; fi
+#    off the route (no bin/mendix-gate.sh) the old surface still passes, GATE-LOG or not
+d="$(mk offroute)"; rm "$d/bin/mendix-gate.sh" "$d/tests/results.jsonl" "$d/docs/progress/STAGE6-CLOSE.md" "$d/docs/progress/GATE-LOG.tsv"; echo x > "$d/test-report.html"; verdict "$d"
+[ "$RC" -eq 0 ] && ok "a project not on the Mendix CLI route keeps the test-report.html surface" || bad "off-route behaviour changed" "rc=$RC $OUT"
+
+# 10. an obligation FAULT (a mark that cannot be read as evidence) stops a Stage 6 PASS; a waiver clears it
+fault() {  # an opened module whose review states no denominator: `look` reports FAULT (dated before the PROOF-OF-LOOK rule)
+  mkdir -p "$1/architecture/modules/Orders" "$1/design/ui-reviews"
+  echo '<p>Orders review: looks fine</p>' > "$1/design/ui-reviews/ui-review-2026-08-01.html"
+}
+d="$(mk obfault)"; fault "$d"; verdict "$d"
+if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'obligation(s) report FAULT: look' && printf '%s' "$FULL" | grep -q -- '--waive'; then
+  ok "obligation look FAULT fails Stage 6 and names the waiver"
+else bad "an obligation FAULT should fail Stage 6" "rc=$RC $OUT"; fi
+printf 'Waived obligation look/Orders: integration module, no pages\n' >> "$d/PROJECT.md"; verdict "$d"
+[ "$RC" -eq 0 ] && ok "a 'Waived obligation look/Orders' line clears it" || bad "the waiver should clear the FAULT" "rc=$RC $OUT"
+d="$(mk obfaultoff)"; fault "$d"; rm "$d/bin/mendix-gate.sh"; echo x > "$d/test-report.html"; verdict "$d"
+[ "$RC" -eq 0 ] && ok "off the Mendix CLI route an obligation FAULT stays informational" || bad "off-route FAULT should not block" "rc=$RC $OUT"
 
 echo ""
 echo "SCORE: $PASS/$((PASS+FAIL))"
