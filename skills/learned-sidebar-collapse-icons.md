@@ -21,31 +21,23 @@ neither without noticing:
 
 1. **Each top-level menu item needs an assigned icon** (glyph or custom SVG) *before* you rely
    on a collapsed state — otherwise collapsing just removes the only identifying content.
-2. **Menu-item icons ARE scriptable — probe your binary, do not trust this paragraph's history.**
-   The grammar token is `ICON`, and it takes a qualified name into an icon collection, not a
-   string:
+2. **Whether a menu-item icon can be written through the Mendix CLI is UNVERIFIED: probe your
+   server, do not trust a prior.** The navigation forms this kit records are `add-menu-item!` on
+   the navigation profile and `set-home-page!` (`mendixcli-idioms.md`); neither row records an
+   icon argument. Look up with `(apropos "menu")` and `(apropos "icon")`, then `(describe 'name)`
+   on what they return, in one `read`; `(navigation-view)` shows what an item stores.
 
-   ```
-   MENU ITEM 'Approval queue' PAGE ProcurementCore.Approval_Queue ICON Atlas_Core.Atlas."check-circle";
-   MENU 'Reports' ICON Atlas_Core.Atlas_Filled.chart ( ... );
-   ```
-
-   Hyphenated Atlas names must be double-quoted. List what you actually have with
-   `SHOW ICON COLLECTION` and `DESCRIBE ICON COLLECTION Atlas_Core.Atlas` — a stock Atlas Core
-   4.1.3 ships three collections, two of them with 366 icons each.
-
-   > **Correction, 2026-09-21.** This bullet previously said the grammar had *no* icon token and
-   > that per-item icons "have to be assigned by hand in Studio Pro". That was wrong for mxcli
-   > **v0.22.0** (`mxcli syntax navigation.create` lists `ICON` and documents the quoting rule),
-   > and it cost a real project: a field build shipped five text-only menu items
-   > through an entire build and two UI sweeps, because the skill said icons were not scriptable
-   > so nobody re-probed. The user's verdict on the result was "lots of text ugly stuff".
+   > **Past incident, 2026-09-21 (old tool).** This bullet once said the old tool's grammar had
+   > *no* icon token and that per-item icons had to be assigned by hand in the editor. That was
+   > wrong for the binary then in use, and it cost a real project: a field build shipped five
+   > text-only menu items through an entire build and two UI sweeps, because the skill said icons
+   > were not scriptable so nobody re-probed. The user's verdict on the result was "lots of text
+   > ugly stuff".
    >
-   > This is the toolkit's own **capability-probe rule** (`CLAUDE.local.md`, added 2026-07-21)
-   > failing in the place it was meant to protect: *"a general prior is NOT evidence about this
-   > binary"* — and a prior written into a skill file is the most convincing general prior there
-   > is. **Before acting on any capability claim in this file, run
-   > `mxcli syntax navigation.create` against the binary in front of you.**
+   > This is the toolkit's own **capability-probe rule** failing in the place it was meant to
+   > protect: *"a general prior is NOT evidence about this binary"* — and a prior written into a
+   > skill file is the most convincing general prior there is. **Before acting on any capability
+   > claim in this file, run the `apropos` probe above against the server in front of you.**
 
 ## How to apply
 
@@ -55,16 +47,16 @@ Before building any navigation profile with a collapsible/responsive sidebar:
   will be legible.
 - Don't assume Atlas's default responsive behavior gives you a real collapse/expand — verify
   the toggle actually changes rendered width and content in a real browser check, not just
-  that the MDL/theme compiled.
-- Assign the icons in MDL with the `ICON` clause above, in the same
-  `CREATE OR REPLACE NAVIGATION` that defines the menu — the block replaces the stored list
-  wholesale, so round-trip it: `DESCRIBE NAVIGATION` → add icons → re-apply. There is no
-  Studio Pro step.
-- **Icon-only-when-collapsed is CSS, not MDL.** The `ICON` clause puts the glyph there; nothing
-  in the navigation grammar controls what a collapse hides. Inspect the Atlas Core version in
-  *your* `themesource/atlas_core/` for the real sidebar class names before writing the rules —
-  do not copy class names from another project's theme, and never edit inside the
-  `mxcli:theme:begin signal v1` generated block (a `mxcli theme apply` will overwrite it).
+  that the gate passed and the theme compiled.
+- Assign the icons in the same row script that writes the menu, with the form the probe found.
+  If the probe finds none: No Mendix CLI equivalent; plan a numbered manual-step row
+  (`iterative-build-loop.md`, "Planned manual steps") and record it in `docs/progress/FINDINGS.md`.
+  Read `(navigation-view)` back after the write: N of N top-level items carry an icon.
+- **Icon-only-when-collapsed is CSS, not a model write.** The icon on the item puts the glyph
+  there; nothing in the navigation model controls what a collapse hides. Inspect the Atlas Core
+  version in *your* `themesource/atlas_core/` for the real sidebar class names before writing the
+  rules — do not copy class names from another project's theme. The theme is SCSS on disk,
+  written by you (`learned-stylegallery.md`).
 
 ## How to catch this in review
 

@@ -1,7 +1,7 @@
 # CAC-3 — Architecture Checkpoint
 
 **Fires after:** Phase 5 BRD Enrichment + Validation
-**Feeds into:** Phase 6 Rearchitect to Mendix (.mx-brd.json via `modularize-domain.md`)
+**Feeds into:** Phase 6 Rearchitect to Mendix (.mx-brd.json, module boundaries)
 **Template:** See `checkpoint-template.md` for format rules.
 
 ---
@@ -27,7 +27,7 @@ Pull from validated `F{NNN}.brd.json` files:
 
 ## What's Next
 
-`modularize-domain.md` maps feature BRDs to Mendix module boundaries — this is NOT a 1:1 mapping.
+The next step maps feature BRDs to Mendix module boundaries — this is NOT a 1:1 mapping.
 These decisions set module names, cross-module associations and the Common module strategy before `.mx-brd.json` files are written.
 
 ---
@@ -92,14 +92,14 @@ detected") so a later reviewer sees it was checked, not missed.
 > "Found [N] workflow-shaped requirements (approval/escalation/SLA language) in [BRDs]. How should
 > these map to Mendix?"
 > - A) Native Mendix Workflow for the human-approval parts, microflows for automated transitions
->   *(recommended)* — flags the module's build brief to read `learned-workflow-patterns.md` first
+>   *(recommended)* — flags the module's build brief to read `workflow-structure-rules.md` first
 > - B) Microflows only — simpler, no Workflow module dependency; the lifecycle lives in a status
 >   enum plus transition microflows
 > - C) Flag for manual review — decide per process
 
 **Both A and B produce the state diagram in the blueprint (`architecture-blueprint.md` Step 3b).**
 The answer decides the *implementation*, never whether the process gets drawn — a native Workflow
-at least renders itself in Studio Pro, while an enum-driven lifecycle is drawn nowhere by anything
+at least draws itself, while an enum-driven lifecycle is drawn nowhere by anything
 else, so B needs the diagram more, not less. (Measured cost of bundling them: a six-state,
 role-gated lifecycle built under option B with no picture of it anywhere in the project.)
 
@@ -109,8 +109,8 @@ role-gated lifecycle built under option B with no picture of it anywhere in the 
 > scoped integration point?"
 > - A) Yes — document which module/microflow calls the agent, sync/async, timeout/fallback, and
 >   produce an agent-wiring diagram (`architecture-blueprint.md` Step 3c), and flag the module's
->   build brief to read `skills/mendix-agents.md` first — an agent is runtime data, not a model
->   document, so none of it is declarable in MDL and mxbuild stays green when it is wrong
+>   build brief (agent skills: cut, `LEAN.md`) — an agent is runtime data, not a model
+>   document, so no row script declares it and `bin/mendix-gate.sh` stays green when it is wrong
 > - B) No — just terminology in a user story, not a real integration
 > - C) Not yet — flag as an open question, decide once the integration is scoped
 

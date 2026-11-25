@@ -74,14 +74,15 @@ After the questions above are recorded, run:
 <toolkit>/bin/harvest-learnings.sh <project-root>
 ```
 
-It drafts `contrib/inbox/` entries from the project's bug logs, register promotion tables, and
-locally patched toolkit scripts. Review the drafts for client data, then commit and PR them per
-`CONTRIBUTING.md`. If it finds nothing but the project *did* learn things, they are stored
+It drafts `contrib/inbox/` entries from `docs/progress/FINDINGS.md`, the project's
+`CHANGELOG-HAM.md`, register promotion tables, and locally patched toolkit scripts. Strip client
+data from the drafts, then hand them to triage (`mendixcli-build-loop.md`, Stage 7). If it finds
+nothing but the project *did* learn things, they are stored
 somewhere the script does not look — write an inbox entry by hand. Record the outcome in
 `PROJECT.md` → `## Decisions` → `Cutover — learnings harvested:` (the PR link, or "nothing to
 harvest" with a sentence on why).
 
-If a full `bin/gate-check.sh` run or `--closeout` prints "N toolkit/mxcli bug(s) logged but not filed", run `bin/file-bugs.sh --auto` (or `--links`): `--auto` only posts when `PROJECT.md` has `Bug filing: auto`, otherwise it shows what it would file. `--file` is human-only.
+If a full `bin/gate-check.sh` run or `--closeout` prints "N toolkit/mxcli bug(s) logged but not filed": the filing script it names is cut (No Mendix CLI equivalent). Write each as a `docs/progress/FINDINGS.md` line; the harvest above carries it.
 
 ## Skip Rule
 

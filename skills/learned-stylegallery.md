@@ -54,8 +54,8 @@ check will not save you here — it diffs class *names*, so a property edit to a
 already-promoted class is invisible to it.
 
 **⛔ A palette or theme-token step does NOT perform the port.** Whatever writes the *palette tokens*
-(`--mxt-*` custom properties) into the theme writes nothing else. No Mendix CLI equivalent of
-`mxcli theme create/apply`: the theme is SCSS on disk, written by you. No component class rule
+(`--mxt-*` custom properties) into the theme writes nothing else. No Mendix CLI theme
+command exists: the theme is SCSS on disk, written by you. No component class rule
 (`.tab`, `.status`, `.metric`, `.kpi`, …) ever travels with it. The trap is that its result
 is *visibly convincing*: the brand colors land, the app stops looking like bare Atlas, and
 the session concludes the design system is installed. Measured (MarkUseCase field run,
@@ -273,7 +273,7 @@ every snippet, so it is its own last row.
 | `scripts/gallery-15-data-grid.scm` | Data grid snippet | |
 | `scripts/gallery-16-process-stepper.scm` | Process stepper snippet | |
 | `scripts/gallery-17-dialog-toast.scm` | Dialog / toast snippet | |
-| `scripts/gallery-19-ai-copilot.scm` | AI copilot / chat snippet (if applicable) | Frame only: `skills/mendix-agent-ui.md` for the live surface |
+| `scripts/gallery-19-ai-copilot.scm` | AI copilot / chat snippet (if applicable) | Frame only; the live surface is not part of this kit |
 | `scripts/gallery-90-home.scm` | Home page assembling all snippets as snippet calls | **Last**: snippet references must exist |
 
 **Hard constraint:** build `gallery-90-home` last, after every snippet row 11 to 19 has passed its
@@ -418,8 +418,6 @@ scripts/
   gallery-11..19-*.scm   ← one snippet per component
   gallery-90-home.scm    ← assembles everything; build last
 ```
-
-A client-free reference set lives in `examples/stylegallery/`.
 
 ---
 

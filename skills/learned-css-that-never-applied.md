@@ -1,6 +1,6 @@
 # A style change that did nothing — read the computed style before rewriting the rule
 
-**Applies to:** any mxcli project with a ported design system.
+**Applies to:** any Mendix CLI project with a ported design system.
 **Runs:** the moment a CSS change appears to have had no effect on screen, or the app still looks
 unstyled/grey after a design port that every instrument called green.
 **Cost:** ninety seconds per read. It is meant to be run before you touch the rule, every time.
@@ -180,8 +180,8 @@ see this, because nothing is wrong with the CSS.
 
 > **Measure it as a ratio, not a list: of the M component classes defined in `ds.css`, how many
 > have at least one carrier in the model?** Get the M from the stylesheet and the carriers from
-> the model (`mxcli` catalog/`DESCRIBE`, or a grep of the executed MDL for `Class:` and
-> `DynamicClasses:`). Report "N of M classes have a carrier". A zero-carrier class is a finding,
+> the model (`(page-view 'M.P)` for every page of `(documents 'Page 'M)`: read each widget's
+> `class` and `dynamicClasses`). Report "N of M classes have a carrier". A zero-carrier class is a finding,
 > and the fix is never to rewrite it — **it is to bind it.**
 
 ---
@@ -225,7 +225,7 @@ Lab observations; confirm with a computed-style read on your Atlas version.
 | You write | What happens | Write it as |
 |---|---|---|
 | `.my-cards li` for a list view with `Class` `my-cards` | `Class` lands on the root `div.mx-listview`; Atlas's `.mx-listview > ul > li` outranks you | `.mx-listview.my-cards > ul > li` |
-| `.my-content { display: flex }` in the page body; a top-level button | Body is a flex column (`mx-placeholder`); the button stretches full width | `.region-content .mx-placeholder > .btn { align-self: flex-start; }`; region classes cannot be set by `alter layout`, so put padding on `.<shell> .region-content` |
+| `.my-content { display: flex }` in the page body; a top-level button | Body is a flex column (`mx-placeholder`); the button stretches full width | `.region-content .mx-placeholder > .btn { align-self: flex-start; }`; region classes are not set from a page write, so put padding on `.<shell> .region-content` |
 | `.my-timeline { display: flex }` | Items sit in a child `ul`: strip renders vertical | `.my-timeline > ul { display: flex; }` |
 | `.my-step:first-child` | Every step is its own `li`'s first child | `.my-timeline > ul > li:first-child .my-step` |
 
@@ -242,7 +242,3 @@ Fix these in the shared stylesheet. A theme-only change needs an app restart.
 - `learned-stylegallery.md` § "The Mendix DOM contract" / § "Every class states its carrier" —
   the authoring-time counterpart: state a class's intended carrier when you write it, and this
   whole diagnostic is needed less often.
-- `learned-mdl-cannot-express.md` § "When MDL cannot set a class, CSS often can" — the positive
-  pattern that came out of the same run.
-- `learned-detection-gaps.md` — the register this belongs to: constructs that pass every early
-  rung and fail at the last one.

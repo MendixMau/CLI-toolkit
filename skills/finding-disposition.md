@@ -1,8 +1,7 @@
 # Skill: finding-disposition — no report ends without a disposition
 
 **Applies to:** every skill that produces a report from a test/review run — currently
-`module-review.md` (end of Stage 4/5), `existing-app-assurance.md` Track B (end of the run), and
-`e2e-evidence-report.md` (after publishing). Any future report-producing skill should link here
+`module-review.md` (end of Stage 4/5) and `e2e-evidence-report.md` (after publishing). Any future report-producing skill should link here
 too, rather than re-deriving this step.
 
 **Status:** governing rule for what happens *after* a report is written, the same way
@@ -10,8 +9,7 @@ too, rather than re-deriving this step.
 step is silent about disposition, this fills it in.
 
 **Companion, not a duplicate:** `close-the-loop.md` already has the routing table — *where*
-a P1/P2 finding goes (`docs/improvement-register.md`) and the three filing rules (verified only,
-execs not commits, nothing in two places). This skill does not restate that table. It answers the
+a P1/P2 finding goes (`docs/improvement-register.md`) and the three filing rules. This skill does not restate that table. It answers the
 two questions that table doesn't: **when** filing is mandatory rather than optional, and **what to
 do with a gap in what ran**, which is not a "finding" in that table's sense at all.
 
@@ -23,8 +21,8 @@ do with a gap in what ran**, which is not a "finding" in that table's sense at a
 > `close-the-loop.md`, and every gap in what ran gets a named disposition, before the run is
 > called done — not because a session happened to remember, but because the owning skill requires it.**
 
-The failure this replaces already happened once and was caught only by luck: a session ran
-`graph-sweep.sh`, found it FAULTed on Linux for a real reason (a BSD-only `stat` flag silently
+The failure this replaces already happened once (old route) and was caught only by luck: a session
+ran a sweep script, found it FAULTed on Linux for a real reason (a BSD-only `stat` flag silently
 producing garbage instead of erroring), fixed the script inline, and separately noticed six
 modules had no `coverage-ledger.md` and logged that to `docs/improvement-register.md` — but did
 both **because that session happened to think of it**, not because any skill's closing step
@@ -36,13 +34,13 @@ only in an HTML report nobody reopens is a finding that stops existing the momen
 | What you found | Disposition |
 |---|---|
 | **The harness itself is broken or blind** — a script faults for a reason that isn't the app's fault (wrong `stat` flags, a hardcoded persona, a selector that no longer matches, a check that can't tell partial-read from clean) | Fix it now, in the same cycle, per `skills-over-scripts.md` § "The harness updates itself, in the same cycle, not after" — **if** the fix is small and low-risk (the toolkit script itself, not the app). Then file what was wrong and what changed via `close-the-loop.md`'s routing table (usually `docs/improvement-register.md` as a `(harness)`/`other` row, or the toolkit skill itself if the fix generalizes), so the fix has a record. |
-| **The app has a real defect** — blank render, crash, wrong data, bad layout, missing validation, a reuse gap | **Never fix inline during a review/audit pass** — `module-review.md`'s "Diagnostic only" rule and `existing-app-assurance.md`'s "read-only by default" rule both still apply; this skill does not override either. Route it through `close-the-loop.md` to `docs/improvement-register.md`, detailed enough for a cold `mdl-agent` pickup (see below), and ask the user which P1/P2s to send into the build loop now versus leave logged. |
+| **The app has a real defect** — blank render, crash, wrong data, bad layout, missing validation, a reuse gap | **Never fix inline during a review/audit pass** — `module-review.md`'s "Diagnostic only" rule still applies; this skill does not override it. Route it through `close-the-loop.md` to `docs/improvement-register.md`, detailed enough for a cold `build-agent` pickup (see below), and ask the user which P1/P2s to send into the build loop now versus leave logged. |
 
 Do not blur these. A harness fix is tooling hygiene you're trusted to do without asking (it changes
 no app behavior). A product fix is app behavior and needs the user's go-ahead —
 `iterative-build-loop.md` + the STOP table, same as always.
 
-## What "detailed enough for a cold mdl-agent pickup" means
+## What "detailed enough for a cold build-agent pickup" means
 
 `close-the-loop.md` says a P1/P2 goes in the register; it doesn't say what makes a row *usable* by
 someone with no memory of this session. The bar:
@@ -53,10 +51,10 @@ someone with no memory of this session. The bar:
   instead of what should happen. "Grid renders blank" is not enough; "`ProductNumber_Overview`'s
   DataGrid2 columns render blank for every row but the first, confirmed via `/xas/` capture
   showing empty `attributes:{}`" is.
-- **A suspected fix class**, even pre-root-cause: MDL-fixable (name the likely statement — a
-  missing `sort by`, a grant, an `Editability` clause) vs. needs Studio Pro GUI/MCP page-patch vs.
-  needs a data/seed repair vs. not yet known. This is what lets an mdl-agent triage the queue
-  without opening every page cold.
+- **A suspected fix class**, even pre-root-cause: row-script fixable (name the likely change — a
+  missing sort, a grant, an editability setting) vs. a planned manual step
+  (`iterative-build-loop.md`) vs. needs a data/seed repair vs. not yet known. This is what lets a
+  build-agent triage the queue without opening every page cold.
 - **Disposition**, using the register's existing vocabulary (`open`, `open (process)`,
   `fixed and verified`, `fixed, gate-clean, not live-UI-confirmed`, `n/a` + reason) — never leave a
   row without one.
@@ -71,7 +69,7 @@ have zero findings and still owe this section, because zero findings from a rung
 not zero findings — it's an unmeasured dimension wearing a clean result.
 
 For every rung the owning skill's own denominator table names (module-review's 4a page set,
-existing-app-assurance's per-module/per-persona coverage, e2e-evidence-report's journey list):
+e2e-evidence-report's journey list):
 
 1. **State what ran and what didn't**, by name — this is `degrade-to-judgement.md`'s naming rule,
    applied specifically to "didn't run" rather than "input missing."
@@ -100,8 +98,9 @@ Everything above is judgement, read only when a session remembers to read it —
 `close-the-loop.md` already names about itself. Two mechanisms now back it up, so a skipped
 disposition is caught even when nobody thought to open this file:
 
-- **`claude-hooks/hooks/work-boundary.sh`** appends a ledger line the moment a report-producing
-  command runs (`verify-module.sh`, `review-module.sh`, `journey-runner.js`, `design-audit.js`),
+- **`claude-hooks/hooks/work-boundary.sh`** appends a ledger line the moment a command it
+  matches runs (`journey-runner.js`, `design-audit.js`; a `tests/lib.js` journey run matches
+  none, so there this hook is silent and the check below is the backstop),
   reading `"<command class> ran → owes a finding-disposition.md pass (route findings via
   close-the-loop.md to docs/improvement-register.md, name what didn't run)"`. That obligation then
   sits on disk in `.claude/.pending-writes`, and `claude-hooks/hooks/precompact-guard.sh`
@@ -129,6 +128,5 @@ Neither script decides whether a finding matters or how to fix it — that stays
 - `skills/skills-over-scripts.md` § "The harness updates itself, in the same cycle, not after" —
   governs the harness-fix half of the table above
 - `skills/module-review.md` § "Diagnostic only" — governs the product-fix half
-- `skills/existing-app-assurance.md` — Track B's "read-only by default" ground rule, unchanged
 - `claude-hooks/hooks/work-boundary.sh` + `project-bin/report-disposition-check.sh` — the
   mechanical backstop described above
