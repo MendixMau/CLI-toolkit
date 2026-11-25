@@ -85,7 +85,7 @@ Rules that hold on any engine:
   as literal `$Var` text passes check and build. Read the call back and test it.
 - Pass the response body to the import through a declared String variable, not by member expression.
 - **Custom error handlers never go inside a loop.** A retry loop calls a sub-microflow that holds the
-  attempt (`learned-microflow-patterns.md`, per-row isolation).
+  attempt (per-row isolation).
 - A handler you did not write may be filled in for you (rollback swallows the exception). Write the handler,
   read it back with `(microflow-view 'Mod.ACT_Route_Search)`.
 

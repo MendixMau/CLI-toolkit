@@ -1,6 +1,6 @@
 # Wizard Walkthrough — generated interactive scripts for human-only steps
 
-**Applies to:** any mxcli project
+**Applies to:** any Mendix CLI 11.16 project
 **Purpose:** when a task ends in steps only the human can perform, generate a small paced
 bash walkthrough instead of dumping a prose checklist — so each step is confirmed (and
 verified where the shell can verify it), leaving a machine-readable record.

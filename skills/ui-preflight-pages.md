@@ -6,12 +6,11 @@ the wireframe, design-system token file, and in-app StyleGallery examples. This 
 are structurally correct but visually wrong (bare-Atlas styling, wrong class names, binding
 mismatches vs. the wireframe spec).
 
-**Companion skills:** `learned-page-patterns.md` (page gotchas; its old-engine spellings do not apply), `design-artifacts.md` (how
+**Companion skills:** `design-artifacts.md` (how
 wireframes and the design system are produced), `iterative-build-loop.md` (Step 3 reads binding
-tables; Step 11 verifies against wireframe), `learned-skill-ux-audit.md` (post-build visual audit),
+tables; Step 11 verifies against wireframe), `ui-loop.md` (the look after the build),
 `design-spacing.md` (**mandatory, not situational** — the spacing scale, rhythm hierarchy, and
-the page-header scaffold every page starts with), `oneshot-page-structure-patterns.md`
-(container/spacing/card repair mechanics once you've decided what the wireframe wants).
+the page-header scaffold every page starts with).
 
 **When to use:** Every time the build helper (or main session) is about to draft a page or snippet.
 Not needed for pure microflow/domain/security writes.
@@ -144,7 +143,7 @@ components *its* design system has, under its own numbering. From the real listi
 document(s) whose component matches what you are building (a KPI-tile file for stat tiles, a grid
 file for list overviews, the home/scaffold page for page structure) and note in your report
 which pages and snippets you read and which you rejected. (If the gallery has an AI copilot / chat frame
-snippet, it is the *frame* only; for the working chat surface read `skills/mendix-agent-ui.md`.)
+snippet, it is the *frame* only; the chat-surface skill is upstream only, not in this fork.)
 
 Read the **full page** with `(page-view 'StyleGallery.X)` and use it as the canonical pattern to copy container nesting, widget
 naming conventions, and `class:` values from. If no gallery document matches, note this and fall back to
@@ -171,7 +170,7 @@ For each widget group in your planned page, verify every row:
 | **Class names** | Every class value is present in `ds.css` / `main.scss` |
 | **Widget nesting** | Container depth mirrors the StyleGallery example |
 | **Component reuse** | Every pattern with an existing gallery component (badge, stepper, empty-state, KPI, card) uses that component — not plain text or a bare container |
-| **Block separation** | Every distinct content block the wireframe draws as its own section gets a `card` wrapper (project's design-system card component if one exists, else Atlas stock `card` design property) — not just a spaced, borderless container (`oneshot-page-structure-patterns.md` §6) |
+| **Block separation** | Every distinct content block the wireframe draws as its own section gets a `card` wrapper (project's design-system card component if one exists, else Atlas stock `card` design property) — not just a spaced, borderless container |
 | **Page column** | If the wireframe caps its `main` width, the page body carries the project's page-column class (promoted per Step 2 if it didn't exist) — an uncapped page renders full-bleed at 1360px against a 900px design |
 | **Page scaffold** | The page starts with the header block — crumb + one `RenderMode: H1` title (+ subtitle/actions where the wireframe has them) — per `design-spacing.md` §3. A full page with no H1 is a defect, not a layout choice |
 | **Spacing rhythm** | Every top-level section container carries `spacing-outer-bottom-large`; sibling groups use `-medium`; no gap between sections is 0; no spacing via inline pixel styles (`design-spacing.md` §2 — all gaps on the 8/16/24/32/48 scale) |

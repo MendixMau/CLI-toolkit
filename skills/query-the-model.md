@@ -12,7 +12,7 @@
 ## When to Use This Skill
 
 - Before asking the user any question in an interview gate.
-- Before writing any `CREATE ASSOCIATION`, or any reference into a marketplace or otherwise-not-yet-imported module.
+- Before writing any association, or any reference into a marketplace or otherwise-not-yet-imported module.
 - Before proposing a recommendation that depends on "what the model currently contains" or "what depends on this."
 - Any time you're about to write "I assume..." — stop and check whether a query would turn that assumption into a fact.
 

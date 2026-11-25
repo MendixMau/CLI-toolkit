@@ -16,7 +16,7 @@ and count quoted below was observed on one of those runs.
 
 **Once the app exists, this file is done.** The recurring per-session operation — which remote is
 authoritative, settle-then-push order, and the four checks to run before calling a push blocked —
-is `skills/teamserver-alignment.md`, which is routed baseline for exactly that reason.
+was `teamserver-alignment.md`: upstream only, not in this fork.
 
 ---
 

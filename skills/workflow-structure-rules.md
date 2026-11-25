@@ -433,7 +433,7 @@ prevent.
 | 11 | **If the source is a BPMN/swimlane diagram:** pools counted, lanes carried into row 5's targeting, and every element screened against §13 | N pools = N workflows; N of N source elements screened; every NOT-SUPPORTED element has a `fit-gap.md` row. *"Source is not a process diagram"* is a legal entry |
 
 A workflow going into a build plan with row 10 unfilled is the omission this file exists to stop:
-the model builds, `mx check` is green, and a construct the requirements asked for is simply not
+the model builds, `mendix check` is green, and a construct the requirements asked for is simply not
 there.
 
 ---

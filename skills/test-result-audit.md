@@ -1,12 +1,16 @@
 # Skill: test-result-audit — did the testing itself hold up, not just get filed
 
-**Applies to:** the end of any build+test cycle that produces `docs/report.json` —
-`module-review.md` Stage 4/5, `existing-app-assurance.md` Track B, a `verify-module.sh` run, or
-any future instrument that writes into the same structured report.
+**Applies to:** the end of any build+test cycle on Mendix CLI 11.16 that wrote test results:
+`module-review.md` stage 3/5 and Stage 6 close.
 
-**Status:** a judgement pass, run automatically at the end of each build+test cycle, one level up
-from `finding-disposition.md`. Read `report-schema.md` first — this skill reads the same
-`docs/report.json` that skill's mechanical backstop reads, but asks a different question of it.
+**Status:** a judgement pass, run at the end of each build+test cycle, one level up from
+`finding-disposition.md`. **The evidence it reads** (there is no `docs/report.json` on this route):
+- `tests/results.jsonl`: one line per step, `{t, run, id, status, scenario, step}`; `id` is the
+  TEST-PLAN id (`T-<n>`), `status` PASS or FAIL, `run` one value per process start. The step log
+  lib.js `record()` writes beside it adds `evidence` (screenshot path) and `defect`.
+- `docs/progress/TEST-PLAN.md` (what was planned), `docs/progress/STAGE6-CLOSE.md` (what is claimed).
+- `docs/progress/GATE-LOG.tsv`: `time, row, gate, result, seconds`, one line per gate run.
+- The step screenshots, and the model views of step 1.
 
 ---
 
@@ -16,7 +20,7 @@ from `finding-disposition.md`. Read `report-schema.md` first — this skill read
 answers exactly one question: **did the findings a report already surfaced get filed to
 `docs/improvement-register.md`?** It is a paper-trail check. It cannot tell you whether the report
 was worth trusting in the first place — a run that tested three of nine pages and reported "0
-findings" passes `report-disposition-check.sh` cleanly (`nextSteps` is empty, nothing owed filing),
+findings" passes `report-disposition-check.sh` cleanly (nothing owed filing),
 and that clean exit is exactly where the false confidence lives.
 
 **This skill answers a different question: was the testing itself logically complete and internally
@@ -43,12 +47,12 @@ Two failure modes this catches that `finding-disposition.md` structurally cannot
 Filed here rather than under this project's own `.ai-context/`, for the same reason
 `finding-disposition.md` and `module-review.md` are toolkit skills and not project-local ones:
 **the judgement transfers.** Nothing about "does the report's own arithmetic hold together" is
-specific to the originating project's domain, its modules, or its Track-B-vs-pipeline entry mode — every project
-that runs `report-normalize.js` produces the same `checks[]`/`instruments[]`/`nextSteps[]` shape
+specific to the originating project's domain or its modules — every project
+that runs its journeys through `tests/lib.js` produces the same `tests/results.jsonl` lines
 this skill reads, and the same four suspicious-pattern checks below apply unchanged. Per
 `close-the-loop.md`'s own routing test ("is this still true in a repo that isn't this one?" — yes),
 it belongs alongside its sibling `finding-disposition.md`, not duplicated per-project. A
-project-local copy would also drift the moment `report-schema.md` gains a field, exactly the
+project-local copy would also drift the moment lib.js `record()` gains a field, exactly the
 failure `close-the-loop.md`'s "nothing in two places" rule exists to prevent.
 
 ## When to run it
@@ -71,8 +75,10 @@ report's own claims, not a live instrument run.
 ### 1. Gather the three inputs — read them, don't guess
 
 ```bash
-# The structured contract — ground truth for what ran, what passed, what the run itself flagged
-cat docs/report.json | python3 -m json.tool | head -100   # orient; then read checks[]/instruments[]/nextSteps[] in full
+# What ran and what passed: read every line of the newest run per id, not a tally
+cat tests/results.jsonl
+cat docs/progress/STAGE6-CLOSE.md docs/progress/TEST-PLAN.md
+tail -5 docs/progress/GATE-LOG.tsv          # is the newest run newer than the last gate row?
 
 # Every finding already on record, so this pass builds on it instead of re-discovering it
 cat docs/improvement-register.md
@@ -82,17 +88,14 @@ ls architecture/modules/*/module-brief.md 2>/dev/null
 ls analysis/*/knowledge-base/brd/*.brd.json 2>/dev/null
 ```
 
-**Name what you have before judging anything.** This project (the worked example here) is Track B
-(`existing-app-assurance.md`) — no BRD, no module-brief pipeline was ever run against it, so both
-`ls` calls above legitimately return nothing. **That is not a reason to skip this skill; it changes
-what "coverage" means to judge against.** With no BRD/module-brief to check test scope against,
-judge coverage against the model itself instead: `SHOW PAGES IN <Module>` / `SHOW MICROFLOWS IN
-<Module>` (the same per-action inventory `existing-app-assurance.md` Track B step 2 already
-requires) is the closest thing to a requirements artifact this entry mode has, and the audit should
-say exactly that — "no BRD/module-brief exists (Track B); coverage judged against
-`SHOW PAGES`/`SHOW MICROFLOWS` output instead" — rather than silently treating "no requirements
+**Name what you have before judging anything.** A project with no BRD and no module brief makes
+both `ls` calls return nothing. **That is not a reason to skip this skill; it changes
+what "coverage" means to judge against.** Judge coverage against the model itself instead:
+`(documents 'Page 'M)` per module (MCP `read`) and, for the actions, the buttons each
+`(page-view 'M.P)` prints. Say exactly that — "no BRD/module-brief exists; coverage judged against
+`(documents 'Page 'M)` and the page views instead" — rather than silently treating "no requirements
 artifact" as "nothing to check against." A project that *does* have BRDs/module-briefs judges
-coverage against those directly: does the report's page/action list actually match what the BRD's
+coverage against those directly: does the tested page/action list actually match what the BRD's
 acceptance criteria describe, not just what the harness happened to walk.
 
 ### 2. Five checks against the report's own numbers — this is the judgement, not a script
@@ -104,18 +107,16 @@ available" next to 8 visible rows is a pagination artifact or a wrong count, or 
 Product-number column is real data or a rendering bug — those need a reader who can hold the report
 next to the model and to each other.
 
-**a. Missing coverage.** Cross-reference the report's own page/module list (`checks[].page`,
-`instruments[]`) against the fuller inventory from step 1 — `SHOW PAGES IN <Module>` /
-`SHOW MICROFLOWS IN <Module>`, or the BRD's acceptance criteria where one exists. Every page or
-action present in the inventory but absent from every check row is a coverage gap — name it, don't
-just note the aggregate count. `report.json`'s own `nextSteps[]` often already contains
-`page-never-walked-*` entries for exactly this; read them as data, but don't stop there — a
-`nextSteps` entry only exists for pages the harness *knows* it has a journey file for and didn't
-reach. A page with **no journey file at all** for its module may not generate a `nextSteps` row
-the same way; the inventory cross-reference catches that class too.
+**a. Missing coverage.** Cross-reference the pages the run reached (each step's `scenario`/`step`
+and its screenshot) against the fuller inventory from step 1 — `(documents 'Page 'M)` and the page
+views, or the BRD's acceptance criteria where one exists. Every page or
+action present in the inventory but absent from every step is a coverage gap — name it, don't
+just note the aggregate count. Also compare the ids: a `T-<n>` in TEST-PLAN.md with no line in
+`tests/results.jsonl` was planned and never run. Don't stop there: a page with **no TEST-PLAN row
+at all** shows up in neither file; only the inventory cross-reference catches that class.
 
-**b. Logically suspicious passing results.** Read every `checks[]` row with `verdict: "pass"`
-(not just the fails/faults — a suspicious pass is the entire point) and ask, for each:
+**b. Logically suspicious passing results.** Open the screenshot of every step with `status: "PASS"`
+(not just the fails — a suspicious pass is the entire point) and ask, for each:
 - **Identical values across rows** — every row of a grid carrying the same status/date/name where
   variety would be expected (a strong tell for seed data that was never varied, or a binding that
   resolved to a constant instead of the row's own attribute).
@@ -128,15 +129,14 @@ the same way; the inventory cross-reference catches that class too.
   count without a stated pagination reason; a persona's journey landing on fewer stations/pages
   than a sibling persona's equivalent journey with no `descoped`/access-control reason given.
 - **A page reached only via a fallback identity, with no explanation of why the primary identity
-  couldn't reach it** — read the `detail` string; if a check says "reached only via fallback
+  couldn't reach it** — read the step's note; if it says "reached only via fallback
   identity X" without naming *why* (role gate vs. harness bug), that is itself worth flagging as
   underspecified, not just accepted at face value.
 
 **c. Unreached personas.** Cross-reference every user role the model defines
-(`DESCRIBE USER ROLE <Role>`, or `SHOW USER ROLES`) against which personas the report's `run.target`
-/ `checks[].detail` actually exercised. A role with a materially different module-role bundle from
-every persona a journey covers is untested surface, not a redundant duplicate — the same rule
-`existing-app-assurance.md` Track B step 2 already states for actions, applied here to personas.
+(`(security-view)`, and `(role-matrix 'M)` per module) against which personas the run's steps
+actually signed in as. A role with a materially different module-role bundle from
+every persona a journey covers is untested surface, not a redundant duplicate.
 
 **d. Unreached modules/pages, restated with their own denominator.** Don't just cite the report's
 top-line pass/fail/fault tally — state, in the audit's own words, "N of M pages reviewed, N of M
@@ -157,13 +157,14 @@ exactly these three:
   the request was wrong or refused, so a step that carries on past it measures a page that never
   saved. A step that expects a refusal (the probe above) declares it; any other 4xx/5xx the report
   lists as "info" next to a passing step is a finding against that step.
-- **One clean-database final run?** `final run <id>: N of N scenarios, timers included`. "20/20"
+- **One clean-database final run?** `final run <id>: N of N scenarios, timers included` (`<id>` = one
+  `run` value in `tests/results.jsonl`, newer than the last GATE-LOG row). "20/20"
   stitched from three runs never showed the scenarios together on one database: a later scenario
   may lean on data an earlier run left, and a timer scenario may have passed only where its data
   happened to exist. A stitched total is reported as stitched, with the run ids, never as the
   verdict.
 A report that does not give one of these numbers fails that question; say which.
-An INVALID run has two causes outside the app (#278, field run 2026-10-12): a demo account locked out by failed logins from a runner started with its password variable unset, and the trial licence's session cap filled by hung runner shells from earlier retries (`bin/test-stack-up.sh` lists the ones this project tracked; `--reap` stops them). Name which, re-run after the lockout window or the reap, and never count either as FAIL.
+An INVALID run has two causes outside the app (#278, field run 2026-10-12): a demo account locked out by failed logins from a runner started with its password variable unset, and the trial licence's session cap filled by sessions never signed out (lib.js records `LOGOUT NOT CONFIRMED`; a restart with `(start-app! 'keep-data)` frees the seats). Name which, re-run after the lockout window or the restart, and never count either as FAIL.
 
 ### 3. Produce a written critique — not a rubber stamp
 
@@ -174,8 +175,8 @@ The deliverable is prose, not a checklist of ✅s. State plainly:
 - Every suspicious-but-passing result found under 2b, with the evidence line from the report that
   triggered the suspicion and what would need to be checked live to confirm or dismiss it (do not
   claim it as a confirmed defect from report-reading alone — that is this skill's own limit; if the
-  suspicion is confirmable in a few minutes via `mxcli oql`/`DESCRIBE PAGE`, confirm it before
-  filing, same as this session did for the `ArticleDiscontinuation_Overview` blank-render finding).
+  suspicion is confirmable in a few minutes via `(page-view 'M.P)` or a look at the running page,
+  confirm it before filing, as was done for a blank-rendering overview page in the source run).
 - If nothing suspicious was found: say so, and say what you checked to reach that conclusion — an
   empty critique with no stated method reads exactly like the rubber stamp this skill exists to
   prevent.
@@ -187,9 +188,8 @@ Every real finding from step 2 — confirmed or still-suspected — is filed to
 `finding-disposition.md`'s "detailed enough for a cold pickup" bar (module/source pass, reproducible
 description, suspected fix class, disposition). **This skill produces zero new report artifacts.**
 Its output is: register rows for what it found, plus the written critique from step 3 posted in
-chat (or appended to whatever HTML surface the triggering skill already produces — `test-report.html`
-for `existing-app-assurance.md` Track B, the module-review report for Stage 4/5) — never a second
-JSON/HTML file that competes with `docs/report.json` as a second source of truth.
+chat (or appended to the HTML surface the triggering skill already produces, the module-review
+report) — never a second JSON/HTML file that competes with `tests/results.jsonl` as a second source of truth.
 
 A suspected-but-unconfirmed finding (2b's "would need to be checked live") still gets a register row
 — mark its Disposition `open (unconfirmed by this audit pass — needs live check)` rather than
@@ -210,8 +210,8 @@ other "should I keep going" moment this toolkit gates.
 
 ## What this skill is not
 
-- **Not a re-run of the tests.** It reads the finished report; it does not re-execute journeys,
-  `design-audit.js`, or `verify-module.sh`. If the report itself looks stale (older than the code
+- **Not a re-run of the tests.** It reads the finished results; it does not re-execute journeys
+  or gates. If the report itself looks stale (older than the code
   it claims to describe), that staleness is itself a finding under 2b/2d, not a reason to silently
   re-run anything.
 - **Not a replacement for `finding-disposition.md`.** That skill's job (did the report's *own*
@@ -223,11 +223,9 @@ other "should I keep going" moment this toolkit gates.
 
 - `skills/finding-disposition.md` — the sibling this skill runs after, and whose filing bar (module/
   source-pass/reproducible/fix-class/disposition) this skill reuses rather than inventing its own
-- `skills/report-schema.md` — the `docs/report.json` contract this skill reads (`checks[]`,
-  `instruments[]`, `nextSteps[]`) — read it first if the shape of any field above is unclear
+- `project-bin/journeys-lib.js` (project: `tests/lib.js`) — `record()` and `step()` define the
+  `tests/results.jsonl` fields this skill reads; `project-bin/mendix-gate.sh` writes GATE-LOG.tsv
 - `skills/close-the-loop.md` — the routing table every finding from this pass goes through
-- `skills/existing-app-assurance.md` — Track B, where "no BRD/module-brief exists" is the normal
-  case this skill's step 1 has to handle explicitly rather than skip
 - `skills/module-review.md` — the denominator discipline (2d) this skill borrows rather than
   reinventing
 - `project-bin/report-disposition-check.sh` — the mechanical backstop for the *sibling* skill

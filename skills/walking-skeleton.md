@@ -50,8 +50,8 @@ The skeleton is done when the following are pasted in chat, each with its artifa
    (`testing-shape.md` §4).
 4. The data assertion names the row: `1 Request where Title = '<value the journey typed>'`.
 5. The screenshot exists and the four `ui-loop.md` answers are written under it.
-6. The register line in `PROJECT.md`: `Skeleton proven <date>: exec pass, journey pass/fail-control,
-   look done` (the word "exec" stays: `status.sh` reads this line; here it means the gate check) — `status.sh` reads it. **And the same line, with its denominator (`5 of 5 rows`,
+6. The register line in `PROJECT.md`: `Skeleton proven <date>: gate pass, journey pass/fail-control,
+   look done` — `bin/status.sh` reads the `Skeleton proven <date>` part. **And the same line, with its denominator (`5 of 5 rows`,
    or `4 of 5 — <row> NOT RUN`), written to `docs/skeleton-proof.md`** — that file is what the
    `skeleton` obligation row in `bin/lib/obligations.tsv` reads, so `gate-check.sh <project> 5`
    reports `PENDING` on the obligation until it exists. Two lines, two readers; the file is the
@@ -79,6 +79,5 @@ module close. The causes were the old engine's; the lesson (find the machinery f
 ## Related
 
 `iterative-build-loop.md` (the loop this precedes) · `ui-loop.md` (the look) · `testing-shape.md`
-(what the journey must be able to do) · `cloud-dev-environment.md` (the container setup the
-skeleton proves).
+(what the journey must be able to do).
 `mendixcli-gotchas.md` and `mendixcli-idioms.md` apply to the skeleton script too.

@@ -51,17 +51,17 @@ After a script that creates or changes a page:
    1280×800), not the whole page: a tall full-page shot reaches you shrunk to ~1024 px high
    with unreadable text. Below the fold, scroll and take a second viewport shot.
    Name the file after the page —
-   `order-overview.png` or `Order_Overview_1280.png` for `Orders.Order_Overview`. The
-   build gate (`bin/mendix-gate.sh check`) records the page as owed a look when the row lands; opening a screenshot whose name
-   contains the page name, taken after that build, is what clears it. Until every built page is
-   cleared, `gate-check.sh <project> 5` FAILs and names the pages still owed (a text score
-   does not clear it: a score is not a look). Two unattended builds shipped every page
-   unseen before this existed. A page that genuinely needs no look: `--waive look/<Module>
+   `order-overview.png` or `Order_Overview_1280.png` for `Orders.Order_Overview`.
+   No Mendix CLI equivalent of the automatic owed-look record: nothing notes a page as owed when
+   a row lands, and `gate-check.sh <project> 5` reports MANUAL. Keep the list by hand: every page
+   of `(documents 'Page 'M)` is owed until a screenshot named after it, taken after its last row,
+   was opened (a text score does not clear it: a score is not a look). Two unattended builds
+   shipped every page unseen. A page that genuinely needs no look: `--waive look/<Module>
    --reason "..."`.
-   Opening a journey run's own screenshot of the page clears it too: `bin/look-ledger.sh shots`
-   lists every owed page as OPEN (that journey step's PNG, open it) or UNREACHED (no journey got
-   there: a short gap-fill journey, or `page-audit.js`), so OPEN pages need no separate pass.
-   **A hand-written screenshot script that logs in must end with `helpers.logout(page)`**: a
+   A journey run's own screenshot of the page counts too: mark every owed page OPEN (that
+   journey step's PNG, open it) or UNREACHED (no journey got there: a short gap-fill journey),
+   as in `module-review.md` 4a, so OPEN pages need no separate pass.
+   **A hand-written screenshot script that logs in must end with lib.js `logout(s)`**: a
    closed browser keeps its session, and six leaked ones hit a trial licence's cap, so every
    later journey fails login as "Sign in failed" (speed experiment E2).
 3. **Ask four questions** against the page's wireframe (or the design system if there is no
@@ -72,16 +72,12 @@ After a script that creates or changes a page:
    - **Would you put this in front of the customer tomorrow?** If not, one sentence why.
    - **Reachable?** Click to the page through the built navigation as that role. A `/p/` deep
      link that works while the menu does not is a defect the screenshot cannot show.
-4. **Score it when a wireframe exists** — `node project-bin/page-fidelity.js` for the page. The
-   row it appends to `docs/PAGE-FIDELITY.tsv` is the score of record (target ≥80%) and the
-   `fidelity` obligation reads it; a page nobody scored is a page nobody checked, however the
-   screenshot looked. The number prints as `text-match`: identifier overlap, blind to placement,
-   nesting, size and colour. **It never replaces step 3** — a field build that ran it 38 times
-   and never opened a screenshot shipped pages whose text matched and whose layout did not.
-   `UNMEASURED` (exit 3) means there was nothing to compare — fix the input, it is not a score;
-   `STUB IN MODEL` (exit 4) means a `Stub:` page is being scored as the build. No wireframe: waive it explicitly (`--waive fidelity/<Module> --reason
-   "no wireframe"`) — there is no automatic discharge, and a module the obligation never hears
-   about stays PENDING forever.
+4. **No fidelity score on this route.** No Mendix CLI equivalent of `page-fidelity.js`,
+   `docs/PAGE-FIDELITY.tsv` and the `fidelity` obligation. When a wireframe exists, compare
+   `(page-view 'M.P)` and the screenshot with it by eye (column, layout and nav, one H1,
+   headings, actions) and write what differs. A score **never replaced step 3** anyway: a field
+   build that ran the old scorer 38 times and never opened a screenshot shipped pages whose text
+   matched and whose layout did not.
 5. **Fix it now, or write it down now.** A defect that survives into the next script costs more to
    find and more to place.
 
@@ -195,7 +191,7 @@ The symptom is easy to see. **Where the fix goes is not, and the instinct is usu
 | Sections flush together, no page title, off-scale gaps | The spacing scale and page scaffold | The **page**. `design-spacing.md` §2–3. |
 | Referenced class exists nowhere at all | — | Either: invent the rule, or the class name is a typo. Decide which; do not delete a class that the wireframe genuinely specifies. |
 
-**Warning on `design-audit.js`:** its `rung6/wireframe-chrome` finding cannot yet tell genuinely
+**Warning on `design-audit.js` (old route, not runnable on Mendix CLI):** its `rung6/wireframe-chrome` finding cannot yet tell genuinely
 wireframe-only annotation markup apart from real page layout CSS that was never ported. Its wording
 reads as *"delete this class"*; for row 1 above the correct fix is the opposite. Check which case
 you have before acting on it.
@@ -218,8 +214,7 @@ you have before acting on it.
   - `project-bin/check-design-portability.sh` — greps `ds.css`/theme for units and selectors
     that cannot match what Mendix emits (`rem` against the real root, `table`/`th`/`td`
     selectors, positional `nth-child` rows). Run before porting, and at the Stage-3 gate.
-  - No Mendix CLI equivalent for `check-page-shell.sh` and `page-fidelity.js` (they read the old page text). Compare
-    `(page-view 'M.P)` with the wireframe by eye: column, layout and nav, one H1, headings, actions.
+  - No Mendix CLI equivalent for `check-page-shell.sh` and `page-fidelity.js` (they read the old page text): step 4.
   - `learned-stylegallery.md` § "The Mendix DOM contract" and § "Every class states its
     carrier" — the same class can render correctly on one widget and half-apply on another
     (Atlas's compound selectors on `ACTIONBUTTON` beat a single design-system class); state
