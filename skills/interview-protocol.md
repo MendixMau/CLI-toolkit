@@ -70,13 +70,12 @@ them; a row still stamped `auto-mode` counts whatever its status says.
 Failure this replaces: an unattended run produced every Stage 3–4 artifact, then FAILed both
 gates by design with nothing saying so (#624).
 
-### Exec approval is a separate knob
+### Write approval is a separate knob
 
-`bin/exec-approval.sh <project-dir>` resolves `ask` or `auto` for exec-style writes — a
-different knob from interview mode, and no longer derived from it. **Single source of the
-rule (text, resolution order, STOP-table carve-out): `bin/lib/wiring-item3.sh`** — every
-agent's Start-here stamp is rendered from it; read it there, do not restate it here.
-**Never set the knob yourself to dodge a block** — only the user flips it.
+Whether a model write (MCP `apply`) prompts is the harness's permission setting — a
+different knob from interview mode, and not derived from it (`agent-permission-friction.md`).
+No Mendix CLI equivalent of the old exec-approval script: there is nothing to resolve.
+**Never change a permission setting yourself to dodge a block** — only the user flips it.
 
 ---
 
@@ -233,8 +232,8 @@ it survives in the transcript.
 points here rather than restating it.**
 
 `AskUserQuestion` is a Claude Code **built-in harness tool**. It is not a package, not an MCP
-server, not a skill, and there is nothing to install. Of the other harnesses `bin/wire-agents.sh`
-wires — all first-class consumers of this toolkit — Codex CLI and Cursor have a picker only in a
+server, not a skill, and there is nothing to install. Of the other harnesses this toolkit
+serves — all first-class consumers — Codex CLI and Cursor have a picker only in a
 planning mode; Copilot, Windsurf, Continue, Aider and Kiro have none and no way to add one.
 
 So separate the *invariant* from its *rendering*. Three things hold on every agent:

@@ -1,5 +1,5 @@
 # E2E evidence report — turning a passing suite into a readable proof
-**Applies to:** any mxcli project where a stakeholder wants to see the app work, not run it
+**Applies to:** any Mendix CLI project where a stakeholder wants to see the app work, not run it
 themselves.
 
 **Read first:** `testing-shape.md` — **promoted, so read it in the shared toolkit; there is no local
@@ -15,33 +15,32 @@ equipped to spot them.
 | Existing artifact | Answers | Audience |
 |---|---|---|
 | `module-review.md` (toolkit) | What's broken/off-design? | Builder, diagnostic only |
-| `tests/e2e/*.sh` + `results/*.json` | Did the regression pass? | CI, pass/fail |
+| the `tests/lib.js` journeys + `tests/results.jsonl` | Did the regression pass? | Gate, pass/fail |
 | **This skill's output** | **Did the feature actually work, and how do I know?** | **Stakeholder, narrative** |
 
 Producing this report is not a substitute for either of the other two. Run them first; this skill
 turns their output into something a reader can trust on sight.
 
-## The no-OpenTelemetry decision (record once, don't re-litigate)
+## No trace and no database evidence (record once, don't re-litigate)
 
-Most mxcli projects have no APM/tracing module installed — `testing-shape.md` §2 calls Trace
-optional for exactly this reason (Mendix-side OTel has no scriptable switch; someone must flip it
-in Studio Pro and hand-start the collector). Unless a project has explicitly done that setup and
-recorded it as a CONFIRMED decision, **do not promise trace evidence** in this report. The accepted
+No Mendix CLI equivalent of trace spans or a database query (`testing-shape.md` §1).
+**Do not promise trace or DB-query evidence** in this report. The accepted
 substitute, in order of strength:
 
-1. **DB delta** (the Data rung, done right — count delta or a fresh unique key, never bare
-   existence, per §4's Data row).
-2. **Runtime log line**, if the called microflow has a `LOG INFO`/`LOG ERROR` statement —
-   `mxcli docker logs -p app.mpr --tail N` around the action's timestamp. This is corroborating,
-   not proof on its own: a log line proves the microflow *logged*, not that every activity inside
-   it succeeded (the same gap §4's Trace row calls out for real spans — a caught error can leave a
+1. **UI before/after** (the Data rung, done right — the row read back in the UI as a second
+   role; a count delta of an unfiltered list or a fresh unique key, never bare existence, per
+   §4's Data row).
+2. **An assert microflow**, where the UI cannot show the value: `(run-microflow! 'Mod.Flow)`
+   through `apply` answers `finished` or `failed` (`mendixcli-gotchas.md`, "Seed data and run a
+   microflow": no parameters, lead only, only on an app started by `start-app!`).
+3. **Runtime log line**, if the called microflow has a log activity — `(app-log 'error)` around
+   the action's timestamp, Configuration lines filtered out before quoting (they can carry
+   constant values). This is corroborating, not proof on its own: a log line proves the
+   microflow *logged*, not that every activity inside it succeeded (a caught error can leave a
    microflow "looks fine" while an activity inside failed). Say so if a step relies on log-only
    evidence.
-3. If neither is available for a step (a pure UI-state change, nothing persisted), say so —
-   `"⚠ No DB/log evidence for this step — UI-observed only"` — never silently omit the row.
-
-If a project later wires real OTel, prefer span evidence over log-grepping and update this
-skill's report template accordingly — that is a stronger, not just different, evidence source.
+4. If none is available for a step (a pure UI-state change, nothing persisted), say so —
+   `"⚠ No data/log evidence for this step — UI-observed only"` — never silently omit the row.
 
 ## Report structure
 
@@ -56,7 +55,7 @@ Per journey, per step:
 |---|---|
 | Action taken | Plain language ("clicked 'Confirm signed'"), plus the exact selector/command used underneath (for the builder audience reading the same report) |
 | Screenshot | Captured **immediately after** the action, once the landing/result guard confirms the UI actually changed (§4's landing-assertion guard — never screenshot before confirming the nav/action landed) |
-| DB evidence | Before/after row or field value, from the same `oql()` helper the suite already uses — reuse it, don't hand-roll a second query path |
+| Data evidence | Before/after row or field value, read in the UI with the same `tests/lib.js` helpers the suite already uses (or the assert microflow's `finished`/`failed`) — reuse them, don't hand-roll a second read path |
 | Log evidence (if applicable) | The matching runtime log line, or the "no log evidence" note |
 | Verdict | Pass/fail for this step, plus which §4 guard would have caught a false-green here (write it even when the step passes — it's what makes the "pass" mean something to a skeptical reader) |
 
@@ -79,8 +78,8 @@ something that reads like completeness.
 ## Reuse rule
 
 Never re-derive selectors, login helpers, or navigation clicks for the walkthrough. Pull them from
-the project's own already-proven e2e harness (e.g. this project's `tests/e2e/common.sh`:
-`login_as`, `nav_click`, `click_widget`, `oql`). A hand-rolled selector in the "pretty report"
+the project's own already-proven harness (`tests/lib.js`: `login`, `logout`, `step`,
+`pickCombo`, `shot`). A hand-rolled selector in the "pretty report"
 script is a second, unaudited path to the same UI — exactly the kind of drift `testing-shape.md`
 warns against elsewhere in the harness.
 
@@ -103,4 +102,4 @@ Publishing the HTML is not the last step. Apply `finding-disposition.md`: every 
 denominator names but this run didn't execute gets a named reason, every finding surfaced while
 producing the report (not just in the source suite) is routed through `close-the-loop.md`, and any
 harness gap hit while building the report (a helper that no longer matches a selector, a missing
-`oql()` case) is fixed now or logged — never silently patched around just to get the report out.
+read-back) is fixed now or logged — never silently patched around just to get the report out.

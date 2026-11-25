@@ -1,7 +1,7 @@
 # CAC-5 — Build Plan Checkpoint
 
 **Fires after:** Design sign-off (design-artifacts.md complete)
-**Feeds into:** `brd-to-build-plan.md` + Phase 7 MDL generation
+**Feeds into:** `brd-to-build-plan.md` + the Stage 5 row scripts (`mendixcli-build-loop.md`)
 **Template:** See `checkpoint-template.md` for format rules.
 
 ---
@@ -13,7 +13,7 @@ This checkpoint fires at the close of Stage 4. Open the message with the generat
 → "Stage close-out and stage open"). It carries the plan, brief and ledger as produced (or
 PENDING), every Stage-4 decision, everything still open going into the build, the Stage-4
 gate line in plain words, and the Stage-5 open: what the build does and how it is worked
-and tested (snapshot → exec → mxbuild gate → happy path per script; build, gate, prove, LOOK
+and tested (dry run → apply → `(save!)` → check gate → happy path per row; build, gate, prove, LOOK
 per module with the denominator stated; live checklist in chat throughout), the governing
 skills and instruments, and the optional artifacts on offer. The brainstorm below then
 starts from a reader who knows where the project stands.
@@ -22,15 +22,15 @@ starts from a reader who knows where the project stands.
 
 Pull from all `.mx-brd.json` files and design decisions:
 - Full POC scope: modules, entity count, microflow count, page count
-- Dependency order already determined by `modularize-domain.md`
+- Dependency order already determined at Stage 3 (module boundaries)
 - Any deferred items (marked in BRDs as post-POC, flagged in validation)
 - Known tech-debt items from enrichment (`mendixNotes` entries)
 
 ## What's Next
 
 `brd-to-build-plan.md` turns `.mx-brd.json` + design decisions into a dependency-ordered,
-numbered build plan (which layer1 scripts first, which microflows before which pages).
-Phase 7 MDL generation follows the build plan strictly — no ad-hoc ordering.
+numbered build plan (which domain rows first, which microflows before which pages).
+The Stage 5 row scripts follow the build plan strictly — no ad-hoc ordering.
 
 ---
 
@@ -49,24 +49,25 @@ predefined questions below to record it, and quote any Stage-3/4 decisions being
 
 ## Predefined Questions
 
-### Q1 — MDL layer strategy
+### Q1 — Row script order by layer
 
 **When to ask:** Always.
 
-**How to generate options:** Count entities + enumerations (layer1), microflows (layer2), pages
-(layer3). If page count > 5, suggest generating pages in batches.
+**How to generate options:** Count entities + enumerations (domain rows), microflows, pages.
+If page count > 5, suggest writing pages in batches.
 
 **Hard rule regardless of the answer:** this question decides the *drafting unit within a phase*,
-never the gate cadence. MDL for phase N is drafted only after phase N−1 has passed its full gate
-(exec.sh mxbuild gate + SP reopen + happy-path verification) — no option below authorizes writing
-all scripts upfront. See `brd-to-build-plan.md` ("The build plan contains no scripts").
+never the gate cadence. The script for row N (`scripts/<row>.scm`) is drafted only after row N−1
+has passed its full gate (`bin/mendix-gate.sh check <row>` on the saved model + happy-path
+verification; `bin/mendix-gate.sh build` at module close) — no option below authorizes writing
+all scripts upfront. See `brd-to-build-plan.md` ("The build plan contains no script").
 
-> "We have [N] entities, [M] microflows, [P] pages to generate. Within each phase, how should we approach MDL drafting?"
-> - A) Phase-by-phase in dependency order — draft + exec + verify each phase before drafting the next *(recommended — default)*
-> - B) Layer by layer with review between — generate layer1, validate, then layer2, then layer3
+> "We have [N] entities, [M] microflows, [P] pages to build. Within each phase, in what order do we write the row scripts?"
+> - A) Phase-by-phase in dependency order — draft + apply + gate each row before drafting the next *(recommended — default)*
+> - B) Layer by layer with review between — domain rows, gate, then microflows, then pages
 > - C) Feature-by-feature — complete one BRD end-to-end before moving to the next
 
-**Record as:** `PROJECT.md` → `## Decisions` → `MDL generation strategy:`
+**Record as:** `PROJECT.md` → `## Decisions` → `Row script order:`
 
 ---
 
@@ -79,9 +80,9 @@ all scripts upfront. See `brd-to-build-plan.md` ("The build plan contains no scr
 **How to generate options:** Check which module roles and user roles were defined in BRDs.
 
 > "Security roles are defined for [N] modules. When should we wire up security?"
-> - A) Layer 1 — create roles and grants immediately after domain model *(recommended — catch issues early)*
+> - A) With the domain rows — roles and access rules in the same apply as each entity *(recommended — catch issues early; `security-is-not-a-later-script.md`)*
 > - B) Last — build everything first, add security as a final step
-> - C) Per-feature — add security immediately after each feature's MDL is complete
+> - C) Per-feature — add security immediately after each feature's rows are merged
 
 **Record as:** `PROJECT.md` → `## Decisions` → `Security setup timing:`
 
@@ -94,9 +95,9 @@ all scripts upfront. See `brd-to-build-plan.md` ("The build plan contains no scr
 >   screen, what the audience must see happen *(recommended whenever the open question below
 >   names a demo — the build then front-loads what the demo needs)*
 > - Test plan (if not taken at the Stage-4 open) — per module: journeys to prove, fixtures,
->   DB assertions, edge cases
+>   data read-backs in the UI, edge cases
 > - Acceptance criteria per module (if not taken at the Stage-4 open) — what "done" means
->   beyond CE-error-free
+>   beyond a clean check gate
 > - Something else — name it
 
 **Record as:** `Opt-in artifact <id>: <why>` lines in `PROJECT.md` (`demo-script`,
@@ -110,27 +111,24 @@ developer may change any cell in the same answer:
 >
 > | Moment | Unit tests | Journeys |
 > |---|---|---|
-> | Every change (build and feedback) | none (check gate only) | none |
-> | Module done | module, modules on only | module |
-> | Build complete, and before every later deploy | full | full |
+> | Every change (build and feedback) | none | none |
+> | Module done | none | module |
+> | Build complete, and before every later deploy | none | full |
 >
-> Per change (`Pipeline mode: balanced`, intake Q14): no unit tests; a changed page gets one LOOK
+> Unit tests: No Mendix CLI equivalent (no unit runner, `testing-shape.md`); the column stays `none`.
+> Per change (`Pipeline mode: balanced`, intake Q14): a changed page gets one LOOK
 > at 1280 and one run of the journeys that reach it. The full journey set and the 390 + 1280 LOOK run
-> at module close. Write `affected` in the first row to run touched tests per change;
+> at module close. Write `affected` in the first row to run touched journeys per change;
 > `Pipeline mode: high-quality` runs them per change too.
-> `affected` = what the change touched and its callers (`bin/affected-tests.sh`); `module` = the
-> module's own (`--moment module --module <M>`); `full` = everything once; `none` = skip.
+> `affected` = the journeys of what the change touched and its callers (`testing-shape.md` §3,
+> chosen by hand: no script); `module` = the module's own; `full` = everything once; `none` = skip.
 > Build complete = you say the app is ready for UAT or production; I do not declare it alone.
 > Say 'run everything' any time.
-> Unit tests: only flows you name, written while the logic is fresh (writing is not running), a
-> reason each (calculation, money/date, mapping, REST/Java logic, a fixed bug). Default: off.
-> Change a cell, name flows, or say 'defaults'."
+> Change a cell or say 'defaults'."
 
 **Record as:** `PROJECT.md` → `## Test strategy`, the table plus a `Status` column (`CONFIRMED`, or
-`ASSUMED` in auto mode); each named flow goes in its module brief as `Unit flows:` (`- ACT_X: reason`). Unit cells are scopes.
-`bin/affected-tests.sh --moment change|module|deploy|all` reads it; no section: these defaults.
-Unit is **off** unless `Unit tests default: yes` (absent = no) or a brief lists `Unit flows:`
-(`Unit modules:` / `Unit tests: yes` still flip a whole module); the Unit cell is a scope only.
+`ASSUMED` in auto mode). No script reads it (No Mendix CLI equivalent of the affected-tests
+selector): the lead reads the table at each moment; no section: these defaults.
 At build end ask "full run now?", a confirmation, not a decision.
 
 ## Open Question
@@ -151,8 +149,8 @@ At build end ask "full run now?", a confirmation, not a decision.
 
 ```
 PROJECT.md → ## Decisions:
-  MDL generation strategy: [phase-by-phase / layer-by-layer / feature-by-feature]
-  Security setup timing: [layer1 / last / per-feature]
+  Row script order: [phase-by-phase / layer-by-layer / feature-by-feature]
+  Security setup timing: [with domain rows / last / per-feature]
   Deadline: [date or 'none']
   Priority feature: [name or 'none']
   Optional artifacts: [none for Stage 5 | one "Opt-in artifact <id>: <why>" line per artifact taken]
