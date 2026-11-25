@@ -20,14 +20,15 @@ Version tag: **V 11.16.0** or **V 11.16.1** = seen in a build on that CLI versio
 |---|---|---|---|
 | `(set-after-startup! 'M.MF)` | MML6022 (no such procedure) | `(set-setting! 'afterStartupMicroflow 'M.MF)` | V 11.16.0 |
 | `(set-widget! w '(text "…"))` on a dynamic text | MML5002 (DynamicText has no `text`) | `'(content "…")` replaces the template and KEEPS the old parameters. To change both, splice a new one: `(set-widget! w (list 'content (cadr (assq 'content (cdr (dynamic-text 'x "…" 'E.A 'E.B))))))` | V 11.16.0, 11.16.1 |
-| a dynamic text with a DateTime parameter and no format | no error: the page shows en_US dates whatever the locale | 11.16.0 has no date-format property in the page forms: build the text with `formatDateTime`. 11.16.1 has one (`FormattingInfo`; date-format line in `mendixcli-gotchas.md`) | V 11.16.0 |
+| a dynamic text with a DateTime parameter and no format | no error: the page shows en_US dates whatever the locale | 11.16.0 has no date-format property in the page forms: build the text with `formatDateTime`. 11.16.1 has one: select the text's `FormattingInfo` (`(select w (selector DynamicText (descendant FormattingInfo)))`), set `dateFormat 'Custom` + `customDateFormat "yyyy-MM-dd HH:mm:ss"` | V 11.16.0 |
 | a page parameter named `Case` (a Java keyword) | MML5002 | any non-keyword name | V 11.16.1 |
 | a page named like an entity, then `(transform! 'M.Item …)` | MML5009 ("names 2 elements") | `(transform! (ref (element 'M.Item 'Page)) …)`, or name the page `ItemOverview` | V 11.16.1 |
 | `CodeActions$LongType` as a Java action parameter type | does not exist | check the type list with `apropos` first; there is no Long type for Java action parameters | V 11.16.0 |
 | `tagName 'nav` on the HTML Element widget; content key `html` | `nav` is not in the list; `html` is not a key | `div` with `<nav aria-label="…">` inside the HTML; content key is `innerHTML` | V 11.16.1 |
 | an aria-label on a container or action button | no such property | name landmarks from a theme script; a link-style button is `action-button` with `renderType Link` + `ariaRole Link` | V 11.16.1 |
 | `drop-down` on a page | CE0582 (not supported in the React client) | `radio-buttons` | V 11.16.1 |
-| a URL on a page with an object parameter or a non-persistable parameter | CE5601 / CE5605 | leave the URL unset. For a deep link: a page with NO parameter whose data view is fed by a microflow that creates the context object | V 11.16.1 |
+| a URL without a parameter segment on a page with an object parameter | CE5601 ("missing a parameter segment") | leave the URL unset | V 11.16.1 |
+| any URL on a page with a non-persistable parameter | CE5601, CE5605 | no URL on that page. For a deep link: a second page with NO parameter whose data view is fed by a microflow that creates the context object | V 11.16.1 |
 | a menu item with sub-items that also opens a page | CE0548 | flat menu, or a landing item without a page above the sub-items | V 11.16.0 |
 | a list view left at the default page size | no error: shows 10 rows, the 11th is missing | `(set-widget! w '(pageSize 50))` | V 11.16.1 |
 | a list view expected to re-read after a microflow commits | no error: the list stays stale | `(create X … (commit) (refresh))` / `(change X (…) (commit) (refresh))`, or re-open the page with `show-page` | V 11.16.1 |
@@ -56,7 +57,7 @@ The CLI `check` does not raise CE2729; only an MxBuild build does (`mendixcli-go
 | `}}` in a `call-rest` body template | no error: the body ends in `}}` | only `{{` is an escape: write a single `}` | V 11.16.1 |
 | an auth option on `call-rest` | none exists | `transform!` the step's `httpConfiguration`: `(with h 'useAuthentication #t)`, `'httpAuthenticationUserName "@M.User"`, `'authenticationPassword "@M.Password"` (constants, no secret in the model) | V 11.16.1 |
 | `insert-step!` / `change-step!` with the numbers written in the notation, or numbers read before an earlier edit | no error: the WRONG step is overwritten | positions are the numbers `microflow-view` prints, renumbered 1..n after every edit: re-read `microflow-view` before each positional edit | V 11.16.1 |
-| `change-step!` on a decision, a `goto`, or a step whose result is used later | refused (MML5002 "references use the element") | a decision: `(transform! (list-ref (descendants 'M.F 'ExclusiveSplit) n) (lambda (x) (with x 'splitCondition (list 'ExpressionSplitCondition (list 'expression "…")))))`; otherwise `replace-microflow!` | V 11.16.1 |
+| `change-step!` on a decision, a `goto`, or a step whose result is used later | refused; for a step whose result is used later: MML5002 "references use the element" | a decision: `(transform! (list-ref (descendants 'M.F 'ExclusiveSplit) n) (lambda (x) (with x 'splitCondition (list 'ExpressionSplitCondition (list 'expression "…")))))`; otherwise `replace-microflow!` | V 11.16.1 |
 | `replace-microflow!` fed straight from `microflow-view` | unsafe while the view's `(more …)` tail is in; step number 0 is refused | drop the `(more …)` item, map over the steps; start with a label such as 100 | V 11.16.0, 11.16.1 |
 | a `Password` (HashedString) attribute in an expression | CE6707 | not readable in any expression: never compare or copy it in a microflow | V 11.16.1 |
 
