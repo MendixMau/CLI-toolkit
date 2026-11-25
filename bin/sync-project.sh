@@ -714,7 +714,7 @@ if [ -d "$AGENT_DIR" ]; then
     fi
   done
 else
-  echo "Note: no .claude/agents/ here — run bin/init-agents.sh $PROJECT_DIR if sessions run from this directory."
+  echo "Note: no .claude/agents/ here — run $SCRIPT_DIR/init-project.sh $PROJECT_DIR if sessions run from this directory (idempotent: it writes only what is missing)."
 fi
 # Name the slots still unfilled (#211). Informational, not a warning: a stub is MEANT to stay
 # unfilled until its stage starts (agent-roles.md), so --strict must not fail an early-stage
@@ -757,42 +757,14 @@ else
   fi
 fi
 
-# --- 2a3. mxcli-init prose: swap the ask-every-time exec example for the auto default ---
-# WHY (2026-09-16). `mxcli init` stamps a Communication Style section into every project's
-# CLAUDE.md with an instruction to execute "silently" only "after the user approves", and an
-# example ending "> Shall I go ahead?" — both captured verbatim from a real `mxcli init`
-# CLAUDE.md, 2026-09-16 (no project name attached, prose only). That predates this toolkit's
-# exec-approval knob and describes exactly the ask-every-time ritual the knob now defaults
-# away from. Exact full-line match only, via awk (never sed — these lines carry backticks and
-# a leading `>`, exactly the characters sed delimiters collide with), so a project that has
-# already edited either line by hand is left alone rather than half-patched.
-_ci_rewrite_line() {   # $1=file  $2=old-line  $3=new-line
-  f="$1"; old="$2"; new="$3"
-  grep -qF -- "$old" "$f" 2>/dev/null || return 1
-  [ "$DRY_RUN" -eq 1 ] && return 0
-  _tmp="$(mktemp "${TMPDIR:-/tmp}/cirw.XXXXXX")" || return 1
-  awk -v old="$old" -v new="$new" '{ if ($0 == old) { print new } else { print } }' "$f" > "$_tmp" && cat "$_tmp" > "$f"
-  rm -f "$_tmp"
-  return 0
-}
-f="$PROJECT_DIR/CLAUDE.md"
-if [ -f "$f" ]; then
-  _CI_OLD1='- After the user approves, write the MDL to a script file, validate it, and execute it silently.'
-  _CI_NEW1='- Unless exec approval resolves to `ask` (`bin/exec-approval.sh <project-root>`), write the MDL to a script file, validate it, execute it through `bin/exec.sh`, and report what ran — no approval round-trip.'
-  _CI_OLD2='> Shall I go ahead?'
-  _CI_NEW2='> Running it now through bin/exec.sh (exec approval: auto — say "ask before exec" to switch).'
-  _ci_hit=0
-  _ci_rewrite_line "$f" "$_CI_OLD1" "$_CI_NEW1" && _ci_hit=1
-  _ci_rewrite_line "$f" "$_CI_OLD2" "$_CI_NEW2" && _ci_hit=1
-  if [ "$_ci_hit" -eq 1 ]; then
-    if [ "$DRY_RUN" -eq 1 ]; then
-      echo "Would rewrite: CLAUDE.md Communication Style — ask-every-time exec example replaced with the exec-approval auto default"
-    else
-      echo "Rewrote: CLAUDE.md Communication Style — ask-every-time exec example replaced with the exec-approval auto default."
-    fi
-    CHANGES=$((CHANGES + 1))
-  fi
-fi
+# --- 2a3. (retired in the Mendix CLI fork) ------------------------------------------------
+# Upstream rewrote two lines of an `mxcli init` CLAUDE.md's Communication Style section into an
+# instruction to run MDL through `bin/exec.sh` under `bin/exec-approval.sh`. Neither exists on
+# this route, so the rewrite would have written a dead instruction into CLAUDE.md. Those two
+# lines are now only DETECTED, with the old-init report after section 2e (skills/bootstrap-project.md:
+# sync reports a CLAUDE.md left by the old tool's init, it never edits it).
+_CI_OLD1='- After the user approves, write the MDL to a script file, validate it, and execute it silently.'
+_CI_OLD2='> Shall I go ahead?'
 
 # --- 2a4. CLAUDE.md: move a pre-v0.22 mxcli init file's reference sections out of context ---
 # The one structural edit sync makes to CLAUDE.md, and only to a file carrying mxcli's own
@@ -884,7 +856,9 @@ fi
 # --- 2c. CLAUDE.local.md: append the Wiring block if this project predates it -----------
 # Agents resolve all paths from this block; a project scaffolded before it has none.
 if [ -f "$CL" ] && ! grep -q "## Wiring" "$CL"; then
-  MPR_NAME="$(ls "$PROJECT_DIR"/*.mpr 2>/dev/null | head -1 | xargs -r basename || echo "<name>.mpr")"
+  # Same rows as bin/init-project.sh's block (Mendix CLI route); the .mpr may sit under app/.
+  MPR_NAME="$(ls "$PROJECT_DIR"/*.mpr "$PROJECT_DIR"/app/*.mpr 2>/dev/null | head -1 || true)"
+  MPR_NAME="${MPR_NAME#"$PROJECT_DIR"/}"; [ -n "$MPR_NAME" ] || MPR_NAME="<app>/<App>.mpr (none yet)"
   w_app "$CL" <<EOF
 
 ## Wiring — single source of truth for all paths (agents read THIS block, not per-agent copies)
@@ -897,11 +871,13 @@ that doesn't resolve is a wiring failure the \`build-ready\` gate catches. Refre
 | Toolkit root | \`$TOOLKIT_ROOT\` | The process authority |
 | Toolkit commit | see \`PROJECT.md\` \`Toolkit commit:\` | Authoritative there; ritual keeps it fresh |
 | Project MPR | \`$MPR_NAME\` | The model file |
-| MDL source dir | \`mdlsource/\` | Numbered build scripts |
+| Mendix CLI | \`bin/mendix-bin.sh\` prints the resolved CLI and version | full path, always; \`mendix help <cmd>\` |
+| MCP server | \`.mcp.json\` server \`mendix\` → tools \`mcp__mendix__read\` (dry run), \`mcp__mendix__apply\` | \`bin/mendix-serve.sh start|stop|status|env\` |
+| Row scripts | \`scripts/<row>.scm\` | line 1 \`(import (scheme base) (mendix))\`, no \`(save!)\` |
+| Gates | \`bin/mendix-gate.sh check|build|all <row>\` | log \`docs/progress/GATE-LOG.tsv\` |
 | Module briefs | \`architecture/modules/<Module>/\` | one \`module-brief.md\` per module |
 | Wireframes | \`design/wireframes/\` | one annotated HTML per screen |
 | Design system | \`design/ds.css\` + \`design/design-system.html\` | tokens + component showcase |
-| StyleGallery MDL | \`mdlsource/gallery/\` | or "not built yet" |
 | Architecture | \`architecture/blueprint.md\` | blueprint + fit-gap |
 | Build plan | \`architecture/build-plan.md\` | numbered, dependency-ordered |
 | Business rules | \`analysis/<source>/knowledge-base/\` | BRDs (\`F<NNN>.brd.json\`) |
@@ -970,7 +946,11 @@ if [ -f "$CL" ]; then
   fi
 fi
 
-# --- 2e. Retire the always-on ledger row: bug-logs/mxcli-bugs.md -> bin/bug-lookup.sh ----------
+# --- 2e. Retire the always-on ledger row: bug-logs/mxcli-bugs.md -> skills/mendixcli-gotchas.md --
+#
+# Mendix CLI fork: the replacement row is `mendixcli-gotchas` (the gotcha ledger, baseline on this
+# route). Upstream's bin/bug-lookup.sh is cut (LEAN.md), so its row no longer renders; the old
+# rewrite warned "no 'bug-lookup' row" on every sync of a project that still carried the ledger row.
 #
 # WHY (2026-09-09, a Markdown+HTML requirements project). Master replaced the baseline routing
 # row for bug-logs/mxcli-bugs.md — 47,500 words, a third of everything a session read before
@@ -993,16 +973,16 @@ if [ -f "$CL" ]; then
   LEDGER_ROWS_NOW="$(grep -c "^|.*$LEDGER_ROW_RE" "$CL" 2>/dev/null || true)"; LEDGER_ROWS_NOW="${LEDGER_ROWS_NOW:-0}"
   if [ "$LEDGER_ROWS_BEFORE" -gt 0 ] && [ "$LEDGER_ROWS_NOW" -eq 0 ]; then
     # 2d's block rewrite already carried the new row in.
-    echo "${DRY:-}Retired: CLAUDE.local.md's always-on row for bug-logs/mxcli-bugs.md — retired the 47k-word ledger row → bin/bug-lookup.sh (rendered from the routing table)."
+    echo "${DRY:-}Retired: CLAUDE.local.md's always-on row for bug-logs/mxcli-bugs.md — retired the 47k-word ledger row → skills/mendixcli-gotchas.md (rendered from the routing table)."
   elif [ "$LEDGER_ROWS_NOW" -gt 0 ]; then
     # The old row's path cell may carry a prefix (a hand-written table names the toolkit root
     # on every path). Keep it, so the replacement resolves the way its neighbours do.
     LEDGER_PREFIX="$(ledger_row_prefix "$CL")"
-    NEW_ROW="$(routing_row bug-lookup "$LEDGER_PREFIX")"
+    NEW_ROW="$(routing_row mendixcli-gotchas "$LEDGER_PREFIX")"
     if [ -z "$NEW_ROW" ]; then
-      warn "bin/lib/skill-routing.tsv has no 'bug-lookup' row, so the retired ledger row in CLAUDE.local.md could not be rewritten."
+      warn "bin/lib/skill-routing.tsv has no 'mendixcli-gotchas' row, so the retired ledger row in CLAUDE.local.md could not be rewritten."
     elif [ "$DRY_RUN" -eq 1 ]; then
-      echo "${DRY:-}Retired: CLAUDE.local.md row(s) pointing at bug-logs/mxcli-bugs.md ($LEDGER_ROWS_NOW) — retired the 47k-word ledger row → bin/bug-lookup.sh"
+      echo "${DRY:-}Retired: CLAUDE.local.md row(s) pointing at bug-logs/mxcli-bugs.md ($LEDGER_ROWS_NOW) — retired the 47k-word ledger row → skills/mendixcli-gotchas.md"
       CHANGES=$((CHANGES + 1))
     else
       _tmp="$(mktemp "${TMPDIR:-/tmp}/clrow.XXXXXX")"
@@ -1011,7 +991,7 @@ if [ -f "$CL" ]; then
       # replaced with copies of the row (CI-only failure, 2026-09-12). Bracket expressions instead.
       awk -v re="^[|].*bug-logs/mxcli-bugs[.]md" -v repl="$NEW_ROW" '$0 ~ re { print repl; next } { print }' "$CL" > "$_tmp" \
         && cat "$_tmp" > "$CL"; rm -f "$_tmp"
-      echo "Retired: CLAUDE.local.md row(s) pointing at bug-logs/mxcli-bugs.md ($LEDGER_ROWS_NOW) — retired the 47k-word ledger row → ${LEDGER_PREFIX}bin/bug-lookup.sh (the rest of the table untouched)."
+      echo "Retired: CLAUDE.local.md row(s) pointing at bug-logs/mxcli-bugs.md ($LEDGER_ROWS_NOW) — retired the 47k-word ledger row → ${LEDGER_PREFIX}skills/mendixcli-gotchas.md (the rest of the table untouched)."
       CHANGES=$((CHANGES + 1))
     fi
   fi
@@ -1020,23 +1000,21 @@ if [ -f "$PROJECT_DIR/CLAUDE.md" ] && grep -q "^|.*$LEDGER_ROW_RE" "$PROJECT_DIR
   warn "CLAUDE.md still routes bug-logs/mxcli-bugs.md (47k words) as always-on. That block is" \
        "bootstrap-project.md's (an LLM merge), not init-project.sh's, so sync does not edit" \
        "CLAUDE.md — replace the row by hand with:" \
-       "  $(routing_row bug-lookup "$(ledger_row_prefix "$PROJECT_DIR/CLAUDE.md")")"
+       "  $(routing_row mendixcli-gotchas "$(ledger_row_prefix "$PROJECT_DIR/CLAUDE.md")")"
 fi
 
-# A CLAUDE.md written by an mxcli init older than v0.22 can still teach
-# `DECLARE $Var Module.Entity;` (an "entity declaration" row in the "Microflows - Supported
-# Statements" table). v0.22 `check` rejects that form (MDL043/CE0053) — see
-# BUG-DRAFT-stale-init-claude-md-declare-object in bug-logs/mxcli-bugs.md for the golden
-# capture. The generated file carries no version stamp, so nothing else flags the drift.
-# Report-only for the same reason as the ledger-row warning above: CLAUDE.md is init's file
-# and bootstrap-project.md's merge, never sync's to edit.
+# A CLAUDE.md left by the old tool's init: MDL statement rows (the `DECLARE $Var Module.Entity;`
+# row an mxcli init before v0.22 wrote) or its Communication Style lines (see 2a3 above). None of
+# it applies on the Mendix CLI route and an agent following it is at a dead end. Report-only:
+# skills/bootstrap-project.md says sync reports it and the replacement is a person-approved
+# CLAUDE.md (Step 2 pointer plus Step 1 facts, Step 4 sign-off). There is no init to re-run.
 DECLARE_OBJECT_RE='DECLARE \$[A-Za-z0-9_]+ [A-Za-z0-9_]+\.[A-Za-z0-9_]+;'
-if [ -f "$PROJECT_DIR/CLAUDE.md" ] && grep -Eq "$DECLARE_OBJECT_RE" "$PROJECT_DIR/CLAUDE.md"; then
-  warn "CLAUDE.md teaches \`DECLARE \$Var Module.Entity;\` — that row came from an mxcli init" \
-       "older than v0.22; v0.22 \`check\` rejects it (MDL043/CE0053, an object variable" \
-       "declaration). Fix: commit first, re-run \`mxcli init\` with the current binary, then" \
-       "re-run the bootstrap-project.md merge. sync does not edit this row — see" \
-       "BUG-DRAFT-stale-init-claude-md-declare-object in bug-logs/mxcli-bugs.md."
+if [ -f "$PROJECT_DIR/CLAUDE.md" ] && { grep -Eq "$DECLARE_OBJECT_RE" "$PROJECT_DIR/CLAUDE.md" \
+     || grep -qxF -- "$_CI_OLD1" "$PROJECT_DIR/CLAUDE.md" || grep -qxF -- "$_CI_OLD2" "$PROJECT_DIR/CLAUDE.md"; }; then
+  warn "CLAUDE.md still carries text from the old tool's init (MDL statement rows or its" \
+       "'execute it silently' / 'Shall I go ahead?' lines); none of it applies on the Mendix CLI" \
+       "route. sync does not edit CLAUDE.md. Replace it per $TOOLKIT_ROOT/skills/bootstrap-project.md:" \
+       "the Step 2 pointer plus the Step 1 facts, shown to the user first (Step 4)."
 fi
 
 # --- 3. Baseline routing / runbook-first wiring -----------------------------------------
@@ -1568,12 +1546,20 @@ _ea_try_item3() {   # $1=file $2=label $3=md/hash text $4=prefix of "3. **"  —
   _p="$4"; _rc=0
   _ea_rewrite_item3 "$1" "${_p}3. **Never run" "${_p}4. **" "$3" || _rc=$?
   if [ "$_rc" -ne 1 ]; then
-    _ea_report_item3 "$_rc" "$2" "carries the old \"without asking the user first — every time\" wording" "the old \"without asking the user first — every time\" wording is now the exec-approval knob (bin/exec-approval.sh)."
+    _ea_report_item3 "$_rc" "$2" "carries the old \"without asking the user first — every time\" wording" "the old \"without asking the user first — every time\" wording is now the Mendix CLI row loop (bin/lib/wiring-item3.sh)."
     return
   fi
   _rc=0
   _ea_rewrite_item3 "$1" "${_p}3. **Before any" "${_p}4. **" "$3" '`ask` (the default)' || _rc=$?
-  _ea_report_item3 "$_rc" "$2" "still says \`ask\` is the default; exec approval now defaults to \`auto\`" "flipped from \"\`ask\` (the default)\" wording to auto-default (bin/exec-approval.sh)."
+  if [ "$_rc" -ne 1 ]; then
+    _ea_report_item3 "$_rc" "$2" "still names the mxcli exec approval, which this route does not have" "the mxcli exec-approval wording is now the Mendix CLI row loop (bin/lib/wiring-item3.sh)."
+    return
+  fi
+  # The 2026-09-16 wording ("3. **Exec approval defaults to `auto`", bin/exec.sh). The Mendix CLI
+  # text starts "3. **Model changes", so a second run finds no old prefix and is a no-op.
+  _rc=0
+  _ea_rewrite_item3 "$1" "${_p}3. **Exec approval defaults" "${_p}4. **" "$3" || _rc=$?
+  _ea_report_item3 "$_rc" "$2" "still runs model changes through bin/exec.sh, which this route does not have" "bin/exec.sh wording is now the Mendix CLI row loop (bin/lib/wiring-item3.sh)."
 }
 if [ "$WIRED" -eq 1 ]; then
   _EA_NEW3_MD="$(wiring_item3_md "$TOOLKIT_ROOT")"
@@ -1599,11 +1585,12 @@ fi
 # below: the two Claude Code hook lines, repaired only in a project that installed the profile.
 if [ "$WIRED" -eq 1 ] && [ -x "$SCRIPT_DIR/install-harness-permissions.sh" ]; then
   if ! _PERM_OUT="$("$SCRIPT_DIR/install-harness-permissions.sh" "$PROJECT_DIR" --check 2>&1)"; then
-    warn "$PROJECT_DIR is missing per-harness auto-run allow-list entries for the toolkit's safe wrappers (bin/exec.sh and friends) — those harnesses will prompt on every one of those calls, which defeats bin/exec-approval.sh --set auto. Re-run:" \
+    warn "$PROJECT_DIR is missing per-harness auto-run allow-list entries for the Mendix CLI route's everyday commands (bin/mendix-gate.sh, bin/row.sh, the read-only mendix subcommands, mcp__mendix__read) — those harnesses will prompt on every one of those calls. Re-run:" \
          "$SCRIPT_DIR/install-harness-permissions.sh $PROJECT_DIR"
     echo "$_PERM_OUT" | sed 's/^/   /'
   fi
-  # The two hooks (SessionStart session-check, PostToolUse look-ledger seen). Without the
+  # The look-ledger hook (PostToolUse Read; the SessionStart session-check hook is retired in the
+  # Mendix CLI fork, and a --hooks-only install removes it where this installer added it). Without the
   # look-ledger hook seen.tsv stays empty and the owed-LOOK count reads "0 seen" for pages that
   # were looked at (field: a lab project, 22 of 31 pages had screenshots, ledger said 0 seen).
   #
@@ -1617,17 +1604,17 @@ if [ "$WIRED" -eq 1 ] && [ -x "$SCRIPT_DIR/install-harness-permissions.sh" ]; th
   if [ -x "$SCRIPT_DIR/install-claude-permissions.sh" ] && [ ! -f "$PROJECT_DIR/.mxtk/no-hook-repair" ] \
      && ! "$SCRIPT_DIR/install-claude-permissions.sh" "$PROJECT_DIR" --hooks-only --check >/dev/null 2>&1; then
     if ! "$SCRIPT_DIR/install-claude-permissions.sh" "$PROJECT_DIR" --consent-check >/dev/null 2>&1; then
-      warn "the project's .claude/settings.json has no look-ledger / session-check hook, and this project has not installed the permission profile, so sync did not add them. The look ledger reads 0 seen without the look hook. To add just the two hooks:" \
+      warn "the project's .claude/settings.json has no look-ledger hook, and this project has not installed the permission profile, so sync did not add it. The look ledger reads 0 seen without the look hook. To add just the hook:" \
            "$_HOOKS_CMD" \
            "(to stop this warning: touch $PROJECT_DIR/.mxtk/no-hook-repair)"
     elif [ "$DRY_RUN" -eq 1 ]; then
-      echo "Would add: Claude Code hooks (session-check, look-ledger seen) to .claude/settings.json"
+      echo "Would add: Claude Code hook (look-ledger seen) to .claude/settings.json"
       CHANGES=$((CHANGES + 1))
     elif "$SCRIPT_DIR/install-claude-permissions.sh" "$PROJECT_DIR" --hooks-only >/dev/null 2>&1; then
-      echo "Added: Claude Code hooks (session-check, look-ledger seen) to .claude/settings.json (it was missing them; the look ledger read 0 seen without it). Opt out: touch $PROJECT_DIR/.mxtk/no-hook-repair"
+      echo "Added: Claude Code hook (look-ledger seen) to .claude/settings.json (it was missing; the look ledger read 0 seen without it). Opt out: touch $PROJECT_DIR/.mxtk/no-hook-repair"
       CHANGES=$((CHANGES + 1))
     else
-      warn "could not add the Claude Code hooks to $PROJECT_DIR/.claude/settings.json (hand-formatted or invalid JSON; it was not touched). Add the two hook lines yourself, or run:" \
+      warn "could not add the Claude Code look-ledger hook to $PROJECT_DIR/.claude/settings.json (hand-formatted or invalid JSON; it was not touched). Add the hook line yourself, or run:" \
            "$_HOOKS_CMD"
     fi
   fi

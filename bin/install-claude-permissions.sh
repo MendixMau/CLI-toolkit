@@ -3,6 +3,17 @@
 # .claude/settings.json, so Claude Code's default (Manual) permission mode stops prompting
 # for them one call at a time.
 #
+# MENDIX CLI FORK (2026-11-25). The allow-list below is the Mendix CLI route's: the project's
+# bin/*.sh (mendix-gate.sh, row.sh, mendixcli-pack.sh, mendix-serve.sh status|env, ...), the
+# read-only `mendix` subcommands (--version, check, check-lisp, show-toolchain, help) by bare name
+# and by the resolved full path (project-bin/mendix-bin.sh; per-machine, so settings.local.json),
+# and the MCP dry run `mcp__mendix__read`. Not allowed, so they prompt: `mcp__mendix__apply`,
+# `mendix run-lisp`, `mendix create-portable-package` (outside bin/mendix-gate.sh build), `git push`.
+# `bin/mendix-serve.sh stop` is an ask rule in every profile: it drops unsaved model changes.
+# The mxcli entries (./mxcli, bin/exec.sh, the mxcli exec / file-bugs / security-check denies) and
+# the SessionStart bin/session-check.sh hook are retired: an install prunes the ones it added
+# (sidecar). The history below is the upstream rationale, kept for the rule syntax and the merge.
+#
 # WHY THIS EXISTS. `mxcli init` writes <project>/.claude/settings.json with
 # `Bash(./mxcli:*)` allowed — but every skill and CLAUDE.md in this toolkit tells an agent to
 # run the model through the SAFE WRAPPER instead (`bin/exec.sh` snapshots first and
@@ -96,7 +107,8 @@
 #   bin/install-claude-permissions.sh <project-root> --uninstall   # remove only entries this
 #                                                                   # script added; back up first
 #   bin/install-claude-permissions.sh <project-root> --hooks-only [--check]
-#                                                                   # only the two hooks: no allow,
+#                                                                   # only the look-ledger hook (and
+#                                                                   # drop a retired one): no allow,
 #                                                                   # deny or ask key created, nothing
 #                                                                   # pruned, no .bak, a hand-formatted
 #                                                                   # file is not rewritten (exit 3,
@@ -175,44 +187,41 @@ echo "permission profile: $PROFILE"
 # SHARED: relative invocations only, safe to commit — everyone on the project gets the same
 # allow-list regardless of where they cloned the toolkit.
 ENTRIES_SHARED=(
-  "Bash(./bin/exec.sh:*)"
-  "Bash(bin/exec.sh:*)"
-  "Bash(bash bin/exec.sh:*)"
   "Bash(./bin/*.sh:*)"
   "Bash(bin/*.sh:*)"
   "Bash(bash bin/*.sh:*)"
-  "Bash(~/.mxcli/mxbuild/*/modeler/mx:*)"
-  "Bash(./mxcli:*)"
-  "Bash(mxcli:*)"
+  "Bash(sh bin/*.sh:*)"
+  "Bash(mendix --version:*)"
+  "Bash(mendix check:*)"
+  "Bash(mendix check-lisp:*)"
+  "Bash(mendix show-toolchain:*)"
+  "Bash(mendix help:*)"
+  "mcp__mendix__read"
 )
-# LOCAL: embeds $TOOLKIT_ROOT, an absolute path under this machine's home directory — per-machine
-# only, never committed. See the header note above.
+# LOCAL: embeds $TOOLKIT_ROOT and the resolved Mendix CLI path, absolute paths under this machine's
+# home directory — per-machine only, never committed. See the header note above. When no CLI is
+# found, mendix-bin.sh leaves MENDIX at the expected path, so the entries hold once it is put there.
+. "$TOOLKIT_ROOT/project-bin/mendix-bin.sh"; resolve_mendix_bin || true
 ENTRIES_LOCAL=(
   "Bash($TOOLKIT_ROOT/bin/*.sh:*)"
   "Bash(bash $TOOLKIT_ROOT/bin/*.sh:*)"
+  "Bash($MENDIX --version:*)"
+  "Bash($MENDIX check:*)"
+  "Bash($MENDIX check-lisp:*)"
+  "Bash($MENDIX show-toolchain:*)"
+  "Bash($MENDIX help:*)"
 )
 
 # THE ONE DENY and THE ONE HOOK (2026-09-17, see header notes above) are global, not
 # per-machine — they carry no $TOOLKIT_ROOT path — so they are only ever merged into the
 # SHARED settings.json, never into settings.local.json (the local call below passes "" / no
 # deny entries and the python side treats an empty hook list as "nothing to check/add").
-DENY=(
-  "Bash(./mxcli exec:*)"
-  "Bash(mxcli exec:*)"
-  "Bash(./mxcli.exe exec:*)"
-  "Bash(*file-bugs.sh*--file*)"
-  "Bash(*file-bugs.sh*--all*)"
-  "Bash(*file-bugs.py*--file*)"
-  "Bash(*file-bugs.py*--all*)"
-  "Bash(*file-bugs.sh*--import*)"
-  "Bash(*file-bugs.py*--import*)"
-  "Bash(*security-check.sh*--approve*)"
-  "Bash(*security-check.sh*--accept*)"
-  "Bash(*security-check.sh*--accept-file*)"
-  "Edit(/docs/security/access-approved.txt)"
-  "Edit(/docs/security/approvals.tsv)"
-  "Edit(/.claude/loop/security-accepted.tsv)"
-)
+# Mendix CLI fork: empty. The mxcli-era denies (bare `mxcli exec`, `file-bugs.sh --file/--all/
+# --import`, `security-check.sh --approve/--accept`, Edit of the security approval files) guarded
+# scripts this fork does not ship; an install prunes the ones this script added. init-project.sh
+# writes this route's denies itself (git push, pkill, killall, --no-verify, secrets reads, toolkit
+# edits). The upstream rationale for the old entries follows, for history.
+DENY=()
 # `security-check.sh --approve` / `--accept` / `--accept-file` record that a role may see or do
 # something: a person's decision, like `file-bugs.sh --file`. An agent runs the plain check; it never
 # approves its own change. The three `Edit(...)` entries stop the Edit/Write tools from changing the
@@ -227,7 +236,11 @@ DENY=(
 # that line, not a y/N an agent could type into a pty, is the gate. --file/--all stay denied.
 # `--import` (the maintainer filing a mailed bundle with their own gh, no opt-in line) is denied
 # too, --dry-run included: a deny rule is a glob with no negation, so it cannot spare the dry run.
-ASK=()
+# Every profile: `bin/*.sh:*` above allows the project scripts, and stopping the MCP server this
+# project started drops every unsaved model change (bin/mendix-serve.sh header), so it prompts.
+ASK=(
+  "Bash(*mendix-serve.sh stop*)"
+)
 
 # `project` profile: relative, committable, shared. mkdir/cp/mv/rm are not here — a Bash rule
 # cannot be scoped to a folder; in Manual mode they prompt, in acceptEdits/auto mode Claude Code
@@ -249,7 +262,7 @@ if [ "$PROFILE" = project ] || [ "$PROFILE" = full ]; then
     "Bash(python3 tests/*)"  # portability-ok: a permission-rule string, not an interpreter call
   )
   # Prompt even in auto/bypass mode and even under `full`: hard to undo, or outside the project.
-  ASK=(
+  ASK+=(
     "Bash(git push*--force*)"
     "Bash(git push* -f*)"
     "Bash(git reset --hard*)"
@@ -262,7 +275,11 @@ if [ "$PROFILE" = full ]; then
   ENTRIES_LOCAL+=( "Bash" "Edit" "Read" "WebFetch" "WebSearch" )
 fi
 
+# Retired (Mendix CLI fork): bin/session-check.sh is not shipped, so the SessionStart hook that ran
+# it printed "No such file" at every session start. An install removes it where the sidecar says
+# this script added it; a copy someone wrote by hand is left alone. event <TAB> command per line.
 SESSION_HOOK="bash bin/session-check.sh || true"
+RETIRED_HOOKS="SessionStart	$SESSION_HOOK"
 # The look hook runs from the project root, not from the cwd of whoever did the Read (#446). The
 # old form, `bash bin/look-ledger.sh seen || true`, exited 127 from any other cwd (a subagent in
 # a private copy, a shell in app/javasource) and `|| true` hid it: 30 pages owed, 1 seen.
@@ -272,8 +289,7 @@ SESSION_HOOK="bash bin/session-check.sh || true"
 LOOK_HOOK='d="${CLAUDE_PROJECT_DIR:-$PWD}"; l="$d/.claude/loop/look/hook.log"; w() { grep -qsF "$1" "$l" && return 0; if [ -d "$d/.claude" ] && mkdir -p "${l%/*}" && printf "%s\t%s\n" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" >> "$l"; then echo "look hook: $1 (logged once to $l)" >&2; else echo "look hook: $1" >&2; fi; }; if [ -f "$d/bin/look-ledger.sh" ]; then (cd "$d" && PROJECT_ROOT="$PWD" bash bin/look-ledger.sh seen) || w "bin/look-ledger.sh seen failed (exit $?)"; else w "no bin/look-ledger.sh under $d"; fi; exit 0'
 LOOK_HOOK_OLD="bash bin/look-ledger.sh seen || true"
 # event <TAB> matcher ("" = none) <TAB> command [<TAB> older form this replaces in place], one per line.
-HOOKS="SessionStart		$SESSION_HOOK
-PostToolUse	Read	$LOOK_HOOK	$LOOK_HOOK_OLD"
+HOOKS="PostToolUse	Read	$LOOK_HOOK	$LOOK_HOOK_OLD"
 
 require_py
 
@@ -282,7 +298,7 @@ require_py
 # for the local call (no hook, no deny entries belong in settings.local.json).
 _merge_group() {
   local settings_path="$1" sidecar_path="$2" mode="$3" hooks="$4" n_allow="$5" n_deny="$6"; shift 6
-  "$PY" - "$settings_path" "$sidecar_path" "$mode" "$hooks" "$n_allow" "$n_deny" "$@" <<'PY'
+  MXTK_RETIRED_HOOKS="${hooks:+$RETIRED_HOOKS}" "$PY" - "$settings_path" "$sidecar_path" "$mode" "$hooks" "$n_allow" "$n_deny" "$@" <<'PY'
 import json, os, shutil, sys
 
 settings_path, sidecar_path, mode, hooks_arg, n_allow, n_deny, *rest = sys.argv[1:]
@@ -355,8 +371,30 @@ added = set(_side.get("allow", []))
 added_deny = set(_side.get("deny", []))
 added_ask = set(_side.get("ask", []))
 added_hooks = set(_side.get("hooks", []))
-if _side.get("hook") and hook_specs:
-    added_hooks.add(hook_specs[0][2])  # the SessionStart hook, the only one before 2026-10-02
+# Retired hooks (event, command): removed on install/uninstall only where the sidecar says this
+# script added them. Shared call only; the local call passes none.
+retired = [tuple(l.split("\t", 1)) for l in os.environ.get("MXTK_RETIRED_HOOKS", "").splitlines() if "\t" in l]
+if _side.get("hook") and hook_specs and retired:
+    added_hooks.add(retired[0][1])  # "hook": true meant the SessionStart session-check hook (pre-2026-10-02)
+
+
+def drop_retired(d):
+    """Remove each retired hook this script added; return the labels removed."""
+    gone = []
+    for ev, cmd in retired:
+        if cmd not in added_hooks or ev not in d.get("hooks", {}):
+            continue
+        groups = d["hooks"][ev] or []
+        hit = any(h.get("command") == cmd for g in groups for h in g.get("hooks", []) or [])
+        for g in groups:
+            g["hooks"] = [h for h in g.get("hooks", []) or [] if h.get("command") != cmd]
+        d["hooks"][ev] = [g for g in groups if g.get("hooks")]
+        if not d["hooks"][ev]:
+            del d["hooks"][ev]
+        added_hooks.discard(cmd)
+        if hit:
+            gone.append("hooks.%s: %s" % (ev, cmd))
+    return gone
 
 if mode == "check":
     d = load_json(settings_path, {})
@@ -421,6 +459,7 @@ if mode == "uninstall":
         if not d["hooks"][ev]:
             del d["hooks"][ev]
         removed.append(hook_label(spec))
+    removed += drop_retired(d)
     write_json(settings_path, d)
     if os.path.exists(sidecar_path):
         os.remove(sidecar_path)
@@ -469,6 +508,10 @@ for key, want, mine in (("allow", entries, added), ("deny", deny_entries, added_
         perms[key] = [e for e in perms[key] if e not in gone]
         pruned += ["%s %s" % (key, e) for e in gone]
     mine.difference_update(set(mine) - set(want))
+# The prune above rebinds perms["allow"] to a new list; append to that one, not the stale
+# reference taken before it (otherwise a run that both prunes and adds loses every addition).
+if "allow" in perms:
+    allow = perms["allow"]
 
 newly_added = [e for e in entries if e not in allow]
 for e in newly_added:
@@ -529,8 +572,9 @@ for spec in hook_specs:
         grp["hooks"] = [{"type": "command", "command": cmd}]
         d.setdefault("hooks", {}).setdefault(ev, []).append(grp)
     new_hooks.append(spec)
+retired_gone = drop_retired(d)
 
-if HOOKS_ONLY and not new_hooks:
+if HOOKS_ONLY and not new_hooks and not retired_gone:
     pass  # nothing to insert: leave the file byte for byte as it is
 elif HOOKS_ONLY and orig_text is not None:
     # Do not reformat a hand-edited file beyond the inserted entries. Rewrite only when the
@@ -543,14 +587,16 @@ elif HOOKS_ONLY and orig_text is not None:
         with open(settings_path, "w", encoding="utf-8") as f:
             f.write(json.dumps(d, indent=ind, ensure_ascii=False) + tail)
     else:
-        print("%s has hand-edited formatting; not rewriting it. Add these hook(s) yourself:" % settings_path)
+        print("%s has hand-edited formatting; not rewriting it. Change these hook(s) yourself:" % settings_path)
         for h in new_hooks:
-            print("  " + hook_label(h))
+            print("  + " + hook_label(h))
+        for r in retired_gone:
+            print("  - " + r + "   (retired: the script it runs is not shipped)")
         sys.exit(3)
 else:
     write_json(settings_path, d)
 
-if newly_added or newly_denied or newly_asked or new_hooks or pruned:
+if newly_added or newly_denied or newly_asked or new_hooks or pruned or retired_gone:
     added.update(newly_added)
     added_deny.update(newly_denied)
     added_ask.update(newly_asked)
@@ -560,10 +606,9 @@ if newly_added or newly_denied or newly_asked or new_hooks or pruned:
     if added_ask:
         side["ask"] = sorted(added_ask)
     if hook_specs:
-        side["hook"] = hook_specs[0][2] in added_hooks
-        side["hooks"] = sorted(added_hooks)
+        side["hooks"] = sorted(added_hooks)  # no "hook" key any more: it meant the retired SessionStart hook
     write_json(sidecar_path, side)
-    print("Added %d, removed %d entry(ies) in %s" % (len(newly_added) + len(newly_denied) + len(newly_asked) + len(new_hooks), len(pruned), settings_path))
+    print("Added %d, removed %d entry(ies) in %s" % (len(newly_added) + len(newly_denied) + len(newly_asked) + len(new_hooks), len(pruned) + len(retired_gone), settings_path))
     for e in newly_added:
         print("  + allow " + e)
     for e in newly_denied:
@@ -576,6 +621,8 @@ if newly_added or newly_denied or newly_asked or new_hooks or pruned:
         print("  + " + hook_label(h))
     for c in replaced:
         print("  - hook (older form, replaced or removed): " + c)
+    for r in retired_gone:
+        print("  - " + r + "   (retired: the script it runs is not shipped)")
 else:
     print("All permission entries already present in %s -- nothing to do" % settings_path)
 PY
@@ -606,7 +653,7 @@ if [ "$HOOKS_ONLY" -eq 1 ]; then
   _merge_group "$SETTINGS" "$SIDECAR" "$MODE" "$HOOKS" 0 0
   exit $?
 fi
-_merge_group "$SETTINGS" "$SIDECAR" "$MODE" "$HOOKS" "${#ENTRIES_SHARED[@]}" "${#DENY[@]}" "${ENTRIES_SHARED[@]}" "${DENY[@]}" ${ASK[@]+"${ASK[@]}"} || RC=$?
+_merge_group "$SETTINGS" "$SIDECAR" "$MODE" "$HOOKS" "${#ENTRIES_SHARED[@]}" "${#DENY[@]}" "${ENTRIES_SHARED[@]}" ${DENY[@]+"${DENY[@]}"} ${ASK[@]+"${ASK[@]}"} || RC=$?
 _merge_group "$SETTINGS_LOCAL" "$SIDECAR_LOCAL" "$MODE" "" "${#ENTRIES_LOCAL[@]}" 0 "${ENTRIES_LOCAL[@]}" || {
   RC2=$?
   [ "$RC2" -gt "$RC" ] && RC=$RC2

@@ -10,8 +10,10 @@
 # duplication costs: the fix does not travel") — so it is sourced from here instead of typed
 # twice.
 #
-# Sourced by bin/wire-agents.sh (fresh stamps) and bin/sync-project.sh (in-place repair of stale
-# ones). Not executable on its own. Bash 3.2 compatible: no arrays, no ${var,,}.
+# Sourced by bin/sync-project.sh (in-place repair of stale ones). Upstream's bin/wire-agents.sh
+# (fresh stamps) and bin/exec-approval.sh are cut from the Mendix CLI fork, so the text is now the
+# fork's row loop; a project wired upstream gets it on its next sync. Not executable on its own.
+# Bash 3.2 compatible: no arrays, no ${var,,}.
 #
 # wiring_item3_md <toolkit-root>    item 3, markdown numbered-list form (AGENTS.md, CLAUDE.md,
 #                                   .github/copilot-instructions.md, .cursorrules, .windsurfrules)
@@ -26,17 +28,14 @@
 wiring_item3_md() {
   local tk="$1"
   cat <<EOF
-3. **Exec approval defaults to \`auto\` (2026-09-16).** State the resolved mode once, at session
-   start: "Exec approval: auto — I run scripts through bin/exec.sh and log them; say 'ask before
-   exec' to switch." Before any \`./mxcli exec\`, \`./bin/exec.sh\`, \`mxcli test\`, \`mxcli docker
-   check\`, or any \`--mcp\` write against the real \`.mpr\` — all of those mutate the model, the
-   last two despite sounding read-only — check \`$tk/bin/exec-approval.sh <project-root>\`. Under
-   \`auto\`, run it without asking and say in chat what ran; under \`ask\`, ask first, every time.
-   The user switches either way by saying so — only then run
-   \`bin/exec-approval.sh <project-root> --set auto\` / \`--set ask\`, never on your own judgement.
-   Even on \`auto\`, SAY in chat (don't ask) before a STOP-table operation — drops on entities
-   with data, \`ALTER SETTINGS\`, security level changes, cross-module moves — see
-   \`skills/learned-mdl-preflight.md\`'s STOP table.
+3. **Model changes run the Mendix CLI row loop (\`$tk/skills/mendixcli-build-loop.md\`).** A row's
+   change is \`scripts/<row>.scm\`: dry-run it with \`mcp__mendix__read\` until clean, then one
+   \`mcp__mendix__apply\`; the lead merges, saves (\`(save!)\` alone or last) and runs
+   \`bin/mendix-gate.sh check <row>\`. With no server running, \`bin/row.sh apply <row>\` does the
+   same. Run them without asking and say in chat what ran. SAY in chat (don't ask) before a change
+   that loses data or access — dropping an entity with data, a security level change, a
+   cross-module move — and never \`mendix create-portable-package\` into the project or its
+   parent: the build gate is \`bin/mendix-gate.sh build\`.
 EOF
 }
 

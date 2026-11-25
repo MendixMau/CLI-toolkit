@@ -170,10 +170,10 @@ bugs_unfiled_line() {
        | awk '/"status"[[:space:]]*:[[:space:]]*"open"/ || !/"status"[[:space:]]*:/ { c++ } END { print c + 0 }')"
   b="$(grep -E '^[[:space:]]*\{' "$f" 2>/dev/null | grep -cE '"status"[[:space:]]*:[[:space:]]*"bundled"')"
   if [ "${n:-0}" -gt 0 ] 2>/dev/null; then
-    echo "note: $n toolkit/mxcli bug(s) logged but not filed — run bin/file-bugs.sh --auto (or --links)"
+    echo "note: $n toolkit/tool bug(s) logged in docs/bugs.jsonl but not filed — no filing script on this route: move each to docs/progress/FINDINGS.md (close-the-loop.md); bin/harvest-learnings.sh carries it back"
   fi
   if [ "${b:-0}" -gt 0 ] 2>/dev/null; then
-    echo "note: $b toolkit/mxcli bug(s) bundled, not yet filed — mail the toolkit-bugs-*.md file, or file one with bin/file-bugs.sh --file PBUG-NN (or --links)"
+    echo "note: $b toolkit/tool bug(s) bundled, not yet filed — mail the toolkit-bugs-*.md file, or move each to docs/progress/FINDINGS.md (close-the-loop.md)"
   fi
   return 0
 }
@@ -2755,7 +2755,7 @@ check_build_ready() {
                    | awk '{ if (length($0) > 80) { n=$0; sub(/^\{\{/, "", n); sub(/[^A-Za-z0-9_].*$/, "", n); print "{{" n "…}}" } else print }' \
                    | tr '\n' ' ')
   if [ -n "$missing_agents" ]; then
-    echo "  ✗ missing agent(s):$missing_agents — run bin/init-agents.sh"
+    echo "  ✗ missing agent(s):$missing_agents — run bin/init-project.sh <project-root> (idempotent: writes only the missing ones)"
     fails=$((fails+1))
   elif [ -n "$remaining" ]; then
     # Name them. "still have placeholders" sends you grepping five files by hand.

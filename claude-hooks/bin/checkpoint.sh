@@ -95,14 +95,17 @@ printf '\n'
 
 # ---- model / gate state ------------------------------------------------
 printf '### Model & gates\n\n'
-mpr=$(ls -1 *.mpr 2>/dev/null | head -1)
+mpr=$(ls -1 *.mpr app/*.mpr 2>/dev/null | head -1)
 [ -n "$mpr" ] && printf -- '- MPR: `%s` (mtime %s)\n' "$mpr" "$(date -r "$mpr" '+%Y-%m-%d %H:%M' 2>/dev/null)"
-mdl=$(git status --porcelain mdlsource 2>/dev/null | awk '{print $NF}' | head -8)
+# Mendix CLI route: row scripts are scripts/<row>.scm, gate runs are lines in docs/progress/GATE-LOG.tsv.
+mdl=$(git status --porcelain -- 'scripts/*.scm' 2>/dev/null | awk '{print $NF}' | head -8)
 if [ -n "$mdl" ]; then
-  printf -- '- Uncommitted MDL scripts (a committed script is NOT an executed script):\n'
+  printf -- '- Uncommitted row scripts (a committed script is NOT an applied one):\n'
   printf '%s\n' "$mdl" | sed 's/^/    - `/;s/$/`/'
 fi
-if [ -f .claude/.last-gate ]; then
+if [ -s docs/progress/GATE-LOG.tsv ] && [ "$(wc -l < docs/progress/GATE-LOG.tsv | tr -d ' ')" -gt 1 ]; then
+  printf -- '- Last recorded gate: %s\n' "$(tail -1 docs/progress/GATE-LOG.tsv | tr -d '\r' | awk -F'\t' '{printf "%s %s row %s at %s", $3, $4, $2, $1}')"
+elif [ -f .claude/.last-gate ]; then
   printf -- '- Last recorded gate: %s\n' "$(cat .claude/.last-gate 2>/dev/null | head -1)"
 else
   printf -- '- Last recorded gate: (none recorded)\n'

@@ -16,8 +16,8 @@
 #   3. bin/*.sh, bin/*.js        — installed toolkit scripts that differ from the toolkit's
 #                                  shipped copy (a local patch that never traveled)
 #   4. .claude/loop/metrics-ledger.tsv — build metrics, anonymised (<project>-metrics.md)
-#   5. docs/bugs.jsonl           — bugs logged with bin/file-bugs.sh --add and not filed yet: counted
-#                                  and pointed at file-bugs.sh, never drafted here (that lane redacts;
+#   5. docs/bugs.jsonl           — bugs logged by upstream's file-bugs.sh (cut in this fork) and not filed:
+#                                  counted and pointed at FINDINGS.md, never drafted here (raw rows are not redacted;
 #                                  this one would copy raw client text into the public inbox). #647:
 #                                  13 such rows were reported as "Nothing to harvest".
 #
@@ -70,6 +70,9 @@ STAMP="$(date +%Y-%m-%d)"
 INBOX="${INBOX_OVERRIDE:-$TOOLKIT_ROOT/contrib/inbox}"
 mkdir -p "$INBOX"
 TOOLKIT_BUGLOG="$TOOLKIT_ROOT/bug-logs/mxcli-bugs.md"
+# Mendix CLI fork: bug-logs/ is cut (LEAN.md); the gotcha ledger replaces it, so a project's
+# bug-log headings are matched against that instead of against nothing (which drafted every one).
+[ -f "$TOOLKIT_BUGLOG" ] || TOOLKIT_BUGLOG="$TOOLKIT_ROOT/skills/mendixcli-gotchas.md"
 WROTE=0
 
 front_matter() { # front_matter KIND EVIDENCE
@@ -121,7 +124,7 @@ if [ -d "$PROJECT_DIR/bug-logs" ]; then
     done
   done
   if [ -s "$TMP" ]; then
-    { front_matter "bug" "bug-log entries in $PROJECT_NAME not found (by heading) in bug-logs/mxcli-bugs.md — verify each against the toolkit log before filing; heading match is a heuristic"
+    { front_matter "bug" "bug-log entries in $PROJECT_NAME not found (by heading) in ${TOOLKIT_BUGLOG#"$TOOLKIT_ROOT"/} — verify each against the toolkit log before filing; heading match is a heuristic"
       cat "$TMP"; } > "$BUGS_OUT"
     FOUND_BUGS=1; WROTE=$((WROTE + 1))
     echo "  wrote ${BUGS_OUT#$TOOLKIT_ROOT/}"
@@ -262,9 +265,12 @@ rm -f "$TMP"
 # it names no script, module or entity — so the numbers can sit in a public inbox.
 METRICS_LEDGER="$PROJECT_DIR/.claude/loop/metrics-ledger.tsv"
 METRICS_OUT="$(free_out metrics)"
-if [ -s "$METRICS_LEDGER" ]; then
-  TREND="$PROJECT_DIR/bin/metrics-trend.sh"
-  [ -x "$TREND" ] || TREND="$TOOLKIT_ROOT/project-bin/metrics-trend.sh"
+TREND="$PROJECT_DIR/bin/metrics-trend.sh"
+[ -x "$TREND" ] || TREND="$TOOLKIT_ROOT/project-bin/metrics-trend.sh"
+if [ -s "$METRICS_LEDGER" ] && [ ! -f "$TREND" ]; then
+  # Mendix CLI fork: metrics-trend.sh is cut, so an upstream-era ledger has no summariser here.
+  echo "  metrics: .claude/loop/metrics-ledger.tsv found, but metrics-trend.sh is not shipped on this route; not drafted"
+elif [ -s "$METRICS_LEDGER" ]; then
   { front_matter "metrics" "metrics-ledger.tsv from $PROJECT_NAME: $(($(wc -l < "$METRICS_LEDGER") - 1)) exec rows; summary only, no script names"
     echo '```'
     MXTK_METRICS_LEDGER="$METRICS_LEDGER" bash "$TREND" 2>&1
@@ -272,7 +278,7 @@ if [ -s "$METRICS_LEDGER" ]; then
   WROTE=$((WROTE + 1))
   echo "  wrote ${METRICS_OUT#$TOOLKIT_ROOT/}"
 else
-  echo "  metrics: no .claude/loop/metrics-ledger.tsv (project predates the metrics ledger, or exec.sh never ran)"
+  echo "  metrics: no .claude/loop/metrics-ledger.tsv (nothing writes it on the Mendix CLI route; per-row metrics are docs/progress/METRICS.md)"
 fi
 
 # ---- 6. Mendix CLI route: FINDINGS.md and CHANGELOG-HAM.md (#5) ----------------------------
@@ -340,12 +346,12 @@ if [ -f "$PROJECT_DIR/docs/bugs.jsonl" ]; then
     | awk '/"status"[[:space:]]*:[[:space:]]*"open"/ || !/"status"[[:space:]]*:/ { c++ } END { print c + 0 }')"
   BUGS_BUNDLED="$(grep -E '^[[:space:]]*\{' "$PROJECT_DIR/docs/bugs.jsonl" 2>/dev/null | grep -cE '"status"[[:space:]]*:[[:space:]]*"bundled"')"
   if [ "${BUGS_BUNDLED:-0}" -gt 0 ] 2>/dev/null; then
-    echo "  bugs.jsonl: $BUGS_BUNDLED bug(s) bundled, not yet filed (file-bugs.sh --bundle: mail the toolkit-bugs-*.md file, or --file PBUG-NN)."
+    echo "  bugs.jsonl: $BUGS_BUNDLED bug(s) bundled, not yet filed (mail the toolkit-bugs-*.md file, or move each to docs/progress/FINDINGS.md)."
   fi
 fi
 if [ "${BUGS_OPEN:-0}" -gt 0 ] 2>/dev/null; then
   echo "  bugs.jsonl: $BUGS_OPEN logged bug(s) not filed yet — not drafted here (raw rows are not redacted)."
-  echo "    Review and file them: bin/file-bugs.sh --project \"$PROJECT_DIR\" (dry run), then --links or --auto."
+  echo "    No filing script on this route: move each, scrubbed, to docs/progress/FINDINGS.md (close-the-loop.md) and re-run; section 6 drafts it."
 else
   BUGS_OPEN=0
   [ "${BUGS_BUNDLED:-0}" -gt 0 ] 2>/dev/null || echo "  bugs.jsonl: no unfiled bugs (or no docs/bugs.jsonl)"
@@ -353,8 +359,8 @@ fi
 
 echo ""
 if [ "$WROTE" -eq 0 ] && [ "$BUGS_OPEN" -gt 0 ]; then
-  echo "No inbox files drafted, but $BUGS_OPEN logged bug(s) wait in docs/bugs.jsonl — file them with"
-  echo "bin/file-bugs.sh (above); that is their lane, not contrib/inbox."
+  echo "No inbox files drafted, but $BUGS_OPEN logged bug(s) wait in docs/bugs.jsonl — move them to"
+  echo "docs/progress/FINDINGS.md (above), then re-run this script."
 elif [ "$WROTE" -gt 0 ]; then
   echo "$WROTE inbox file(s) drafted in $INBOX."
   echo "REVIEW EACH FOR CLIENT DATA (names, codenames, real paths — genericize), then:"
