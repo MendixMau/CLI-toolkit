@@ -700,6 +700,7 @@ Every mxcli project has a `.ai-context/skills/` directory (bundled by `mxcli ini
 | Every module before it is called done; buttons, links or actions that do nothing when clicked — does every clickable thing actually do something; run AFTER the happy-path journey is green, never before | `skills/wiring-sweep.md` |
 | End of any build+test cycle that wrote docs/report.json — did the testing itself hold up, not just get filed; one level up from finding-disposition | `skills/test-result-audit.md` |
 | Any report from a test/review run is about to be published — no report ends without a disposition for every finding | `skills/finding-disposition.md` |
+| Starting Stage 5 from a supplied spec and prototypes, writing a brief for helpers, a gate line reading "nothing owed", or about to write READY / start a fix round — the process traps of the HAM build runs: unchecked prototypes, a brief that contradicts the spec, own gates narrower than the acceptance, stubs hiding cross-app defects, fix checks that do not reproduce the failure, cloud-session preflight | `skills/learned-ham-runs.md` |
 | Load, performance or stress testing a page ("will it hold 1000 users", concurrent users, k6, JMeter) — record the real /xas/ calls with Playwright and replay them instead of correlating tokens by hand, and report what the number does NOT prove (requests vs users, empty data, whose limit was hit) | `skills/load-test.md` |
 
 **Diagnose — something is broken and it may be the tooling**
