@@ -1,7 +1,7 @@
 # Design Artifacts — Design System & Wireframes Before Pages
 **Applies to:** Mendix CLI 11.16; migration or requirements-driven build (works from documents/SME input — no legacy source needed).
 **Purpose:** Produce the UI/brand layer of the architecture phase — a versioned design system, then wireframes for every screen — so page-building has a visual spec to hit and the eventual Atlas theme is generated, not hand-tweaked screen by screen.
-**Upstream:** `migration-pipeline.md` Phase 6 (`.mx-brd.json`), source screenshots, BRD `pages`/`useCases`
+**Upstream:** `conversion-runbook.md` Stage 3 (`.mx-brd.json`), source screenshots, BRD `pages`/`useCases`
 **Downstream:** `iterative-build-loop.md` (its Step 11 screenshot-coverage check verifies built pages against the wireframes produced here); `learned-stylegallery.md` (turns the design system into a live Mendix StyleGallery module); `ui-preflight-pages.md` (the build helper cross-references these artifacts before every page build)
 **Companion:** `architecture-blueprint.md` (the structural half of the same phase — run in parallel); `dataviz` skill (for any chart/KPI colors)
 
@@ -179,7 +179,7 @@ architecture, three-tier token naming, and SCSS porting rules.
 **`design/design-system.html`** — annotated showcase that `<link>`s `ds.css` and renders:
 
 Contents of `ds.css` + what `design-system.html` renders:
-- **Tokens as CSS custom properties:** brand ramp, accent, status (reserved), spacing, radius, type scale, shadow, motion — plus a full **light + dark** set. Dark mode is *selected* (its own steps), never an automatic flip. The selector depends on the theme machinery: on a project using **mxcli's theme system (≥ v0.20.0)**, the dark palette lives at `:root.theme-dark` (Atlas ships that class slot on `<html>`; mxcli's `--variant auto` follows `prefers-color-scheme` before first paint AND honours the class, and `theme switcher install` provides the user toggle) — declare dark *after* Mendix's own `_theme-dark.scss` or the app reverts to stock blue when the class lands. On a hand-themed Atlas project, use `[data-theme="dark"]` and avoid bare `prefers-color-scheme` — Atlas's own toggle conflicts with media-query-only dark mode. Either way the design system's *steps* stay selected, not auto-flipped.
+- **Tokens as CSS custom properties:** brand ramp, accent, status (reserved), spacing, radius, type scale, shadow, motion — plus a full **light + dark** set. Dark mode is *selected* (its own steps), never an automatic flip. Use `[data-theme="dark"]` and avoid bare `prefers-color-scheme` — Atlas's own toggle conflicts with media-query-only dark mode. No Mendix CLI equivalent of the old tool's theme system (its `:root.theme-dark` variant and switcher install). The design system's *steps* stay selected, not auto-flipped.
 - **Data colors** come from the `dataviz` skill's validated palette — do not hand-pick chart/KPI colors; run its validator if you swap any.
 - **Components the app actually needs** (derive from the source screens, not a generic kit): buttons, inputs + validation, table/data grid with row actions, KPI/stat tiles, badges/status pills, dialog, toast, nav shell, plus any product-specific pieces.
 - **An Atlas mapping table:** each token → its Atlas SCSS variable (`$brand-primary`, `$background-color`, `$font-color`, `$border-radius-*`, `$spacing-*`, `$font-family-base`, success/warning/danger). This table is what the build phase turns into `theme/web/custom-variables.scss` + design properties. **The SASS-variable table is Atlas 3 only.** On Atlas 4 (Atlas Core >=4), map tokens to CSS custom properties in `:root` with `$use-css-variables: true` first in `custom-variables.scss`; use `var(--x)`, not `$x`, and `color-mix()`, not `darken()`/`lighten()`; declare only the values you override.
@@ -241,8 +241,8 @@ Each wireframe is assembled from Step 1's components — never restyled from scr
 
 The value is the qualified entity (`Module.Entity`, a trailing `(note)` allowed) or `none — <reason>`,
 in exactly that form (a later gate parses the line). `none` is a statement, not a blank: it says the page is a list, a
-home or a singleton. The `wf-` prefix makes the block annotation, so `page-fidelity.js` does not score it as
-page content and `assemble-prototype.js` hides it behind **Show bindings**. Draw the screen as the
+home or a singleton. The `wf-` prefix makes the block annotation, not
+page content, and `assemble-prototype.js` hides it behind **Show bindings**. Draw the screen as the
 role named there, with that role's menu.
 
 Every wireframe also carries a **binding annotation** the build loop will check:
@@ -250,12 +250,12 @@ Every wireframe also carries a **binding annotation** the build loop will check:
 | Source field / element | Mendix widget | Datasource | Required | Read-only | Conditional |
 |---|---|---|---|---|---|
 
-This table *is* the build checklist `iterative-build-loop.md` Step 3 extracts. Getting widget type right here (combobox vs textbox, enum vs string) saves an `ALTER PAGE REPLACE` later.
+This table *is* the build checklist `iterative-build-loop.md` Step 3 extracts. Getting widget type right here (combobox vs textbox, enum vs string) saves a page rewrite later.
 
 ### Screens link to each other, and assemble into one clickable prototype
 
 The per-screen files stay the **source**: two agents can draw two screens in parallel without a
-merge conflict, and every check (`check-page-shell.sh`, `page-fidelity.js`) reads one screen at a
+merge conflict, and every check reads one screen at a
 time. What a stakeholder reviews is the **assembled output**, `design/prototype.html`: every
 screen in one page, switched by hash route, so a flow can be clicked instead of read. A project
 that hand-built such a page found the review markedly better than twenty separate files, and
@@ -440,7 +440,7 @@ The gate is all four, and 3 and 4 are the ones projects skip:
 Tokens port; rules may not. Run `bin/check-design-portability.sh` (installed by
 `sync-project.sh`) over `ds.css` before the SCSS port, not after. It checks three measured Mendix
 DOM facts — rem against the app's real root font size, selectors naming HTML elements Mendix never
-emits, and positional row selectors — and it exists because neither `mx check` nor any of the review views (`review-view`, `naming-view`) can see a stylesheet at all. See `learned-stylegallery.md` → "The Mendix DOM contract"
+emits, and positional row selectors — and it exists because neither `mendix check` nor any of the review views (`review-view`, `naming-view`) can see a stylesheet at all. See `learned-stylegallery.md` → "The Mendix DOM contract"
 for the facts behind each check.
 
 **The property that makes this worth gating: a design-system defect is dormant until some widget

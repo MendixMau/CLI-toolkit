@@ -1,6 +1,6 @@
 # Skill: design-spacing — the spacing rhythm and page scaffold every page gets
 
-**Applies to:** any mxcli project. Read before building any page or snippet (routed from
+**Applies to:** any Mendix CLI project. Read before building any page or snippet (routed from
 `ui-preflight-pages.md` step 4), and during `module-review.md` stage 4d when judging rhythm
 (rubric rows 2 and 8) — the reviewer judges against the *named scale below*, not against taste.
 
@@ -29,17 +29,17 @@ project — re-verify there if the project's Atlas is newer):
 
 The utilities (from `core/base/_spacing.scss`): `spacing-outer-{top,right,bottom,left,
 horizontal,vertical}[-medium|-large|-layout|-none]` for **margin**, `spacing-inner-…` same
-suffixes for **padding**. **Nothing else exists:** `spacing-outer-left-small` and the like pass `check` and mxbuild and style nothing; use the bare class (`spacing-outer-left`). These are not a styling hack: Studio Pro's own **Spacing** design
+suffixes for **padding**. **Nothing else exists:** `spacing-outer-left-small` and the like pass `mendix check` and MxBuild and style nothing; use the bare class (`spacing-outer-left`). These are not a styling hack: the Mendix editor's own **Spacing** design
 property (Appearance tab) maps to exactly these classes
 (`themesource/atlas_core/web/design-properties.json` — None/S/M/L → `spacing-outer-*-none` /
-bare / `-medium` / `-large`), so a `Class:` value in MDL produces the identical model a
-designer clicking the Appearance tab would.
+bare / `-medium` / `-large`), so a class in a widget's `appearance` part produces the identical model a designer clicking the
+Appearance tab would.
 
 **Every vertical gap on a page is one of: 0 (inside a component), 8, 16, 24, 32, 48.**
 A gap that is none of these came from an inline style or an invented class — replace it.
 Projects with their own design system typically alias the same scale
 (e.g. `--space-1:4 … --space-6:24 --space-8:48` in `design/ds.css`); when the project defines
-one, its token names win for `class:` values, but the *values* must sit on this scale.
+one, its token names win for class values, but the *values* must sit on this scale.
 
 ## 2. The rhythm hierarchy — larger gap = less related
 
@@ -55,15 +55,15 @@ must follow the content hierarchy, strictly increasing outward:
 | Page padding (content vs viewport/layout edges) | 24px | the layout's `-layout` spacing; do not double it with an extra wrapper |
 
 These three `spacing-outer-bottom*` classes are the only raw spacing classes this skill
-prescribes, and `design-audit.js` rung 7 exempts exactly them (#152) — any other hand-written
-`spacing-*` class still fails there as a duplicate of the **Spacing** design property. Adding a
-class to this table means adding it to `SKILL_PRESCRIBED` in that file, in the same commit.
+prescribes; any other hand-written `spacing-*` class is a finding, as a duplicate of the
+**Spacing** design property. No Mendix CLI equivalent of the audit script that checked this:
+at the LOOK, read the classes in `(page-view 'M.P)` for every page.
 
 Three rules that follow from it:
 
 - **A new section never starts at 0px from the previous one.** Every top-level section
-  container carries `spacing-outer-bottom-large` (plus `card` where the design draws a block —
-  `oneshot-page-structure-patterns.md` §6 owns the card-vs-spacing decision). Putting the gap
+  container carries `spacing-outer-bottom-large` (plus `card` where the design draws a block).
+  Putting the gap
   on each section's *bottom* (not the next one's top) keeps the rule one-directional and
   mechanical — no page ends up with both, doubling the gap.
 - **A heading belongs to what follows it.** Space above a heading ≥ 2× the space below it
@@ -73,7 +73,7 @@ Three rules that follow from it:
   0px apart is the exact "wall then hole" pattern users report. Consistency beats the specific
   number chosen.
 
-**No inline pixel styles for spacing.** `Style: 'margin-top: 12px'` or `gap: 12px` is
+**No inline pixel styles for spacing.** A widget style of `margin-top: 12px` or `gap: 12px` is
 unreviewable (off-scale, invisible to a class sweep) and unthemable. Use the utility class; if
 a real grid needs a gap, use the project's spacing token (`gap: var(--space-3)`) via a
 design-system class, not a literal.
@@ -90,37 +90,37 @@ A page without a header block is a defect, not a style choice (`module-review.md
 row 8). Before any content section, every non-popup page gets:
 
 ```
-container ctnPageHead (Class: 'page-head spacing-outer-bottom-large') {
-  container ctnCrumb (Class: 'crumbs') {
-    linkbutton lnkCrumbHome (Caption: 'Home', Action: SHOW_PAGE <Module>.<HomePage>, Class: 'btn-link')
-    dynamictext txtCrumbSep1 (Content: '›', Class: 'crumb-sep')
-    linkbutton lnkCrumbArea (Caption: '<Area>', Action: SHOW_PAGE <Module>.<AreaOverview>, Class: 'btn-link')
-    dynamictext txtCrumbSep2 (Content: '›', Class: 'crumb-sep')
-    dynamictext txtCrumbHere (Content: '<Page>')   // the current page: text, not a link
-  }
-  dynamictext txtTitle (Content: '<What this screen is>', RenderMode: H1)
-  // optional, when the wireframe has one:
-  dynamictext txtSub (Content: '<one-line purpose>', Class: 'page-sub')
-  // page-level actions (a "+ New …" primary button) live here, right-aligned,
-  // NOT floating in the first content section
-}
+container ctnPageHead      class "page-head spacing-outer-bottom-large"
+  container ctnCrumb       class "crumbs"
+    link button lnkCrumbHome   caption "Home", shows page <Module>.<HomePage>, class "btn-link"
+    text txtCrumbSep1          "›", class "crumb-sep"
+    link button lnkCrumbArea   caption "<Area>", shows page <Module>.<AreaOverview>, class "btn-link"
+    text txtCrumbSep2          "›", class "crumb-sep"
+    text txtCrumbHere          "<Page>"          the current page: text, not a link
+  text txtTitle            "<What this screen is>", render mode H1
+  text txtSub              "<one-line purpose>", class "page-sub"   (optional, when the wireframe has one)
+  page-level actions (a "+ New …" primary button) live here, right-aligned,
+  NOT floating in the first content section
 ```
+
+An outline of widgets and properties, not a script: write it with the forms of server skill
+`mendix-pages` and `mendixcli-idioms.md`; never guess a property name, read it from
+`(page-view 'M.P)` of a page that has the widget.
 
 - **A crumb is a link**, its target named in the wireframe's binding table. Only the current page
   and a section that is not a page are text. An ancestor still open underneath is reached with
-  close page, not `SHOW_PAGE`: `examples/stylegallery/mdlsource/gallery/18-breadcrumbs.mdl`.
+  a close-page action, not a show-page action.
   A stepper says per step whether it is navigable.
-- Exactly one `RenderMode: H1` per page — it is also the a11y "one h1" check in
-  `design-audit.js`. Section titles are H2/H3, never a bare `dynamictext` at body size.
+- Exactly one text with render mode H1 per page — it is also the a11y "one h1" check.
+  Section titles are H2/H3, never a bare text widget at body size.
 - Use the project design system's header component/class (`.page-head` or equivalent) when one
   exists; the Atlas fallback is the scaffold above with only stock classes.
 - Popups/dialogs are exempt from the crumb, not from **needing a title somewhere** — but that
-  title is usually already the popup's own `Title:` property, rendered as the modal chrome bar.
+  title is usually already the popup's own title property, rendered as the modal chrome bar.
   **Do not also add this `ctnPageHead`/H1 scaffold inside a popup's body** unless the body needs
   to show something the static chrome text can't (a per-object value) — and even then keep it
-  visually subordinate, not a second `RenderMode: H1`. Two real popups shipped with exactly this
-  duplicate-heading defect before it was caught at LOOK, not before — see
-  `learned-page-patterns.md` § "Popup Pages — Never Duplicate the Chrome Title Inside the Body".
+  visually subordinate, not a second H1. Two real popups shipped with exactly this
+  duplicate-heading defect before it was caught at LOOK, not before.
 - The wireframe's header (title text, subtitle, actions) is part of Step 1 extraction in
   `ui-preflight-pages.md` — building the body without the header is the escape that motivated
   this file.
@@ -137,8 +137,6 @@ this file, from the screenshot (the pixel rule — never from declared CSS):
 
 ## Related
 
-- `oneshot-page-structure-patterns.md` — the deep mechanics: why bare siblings collapse,
-  card-vs-spacing, layoutgrid behavior. This file owns the *defaults*; that one owns *repair*.
 - `ui-preflight-pages.md` — routes here before the first widget (step 4 cross-checks).
 - `module-review.md` — stage 4d judges against §2's table and §3's scaffold.
 - `design-artifacts.md` — the design system that may alias the scale with project tokens.

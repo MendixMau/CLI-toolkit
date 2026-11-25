@@ -1,8 +1,8 @@
 # Architecture Blueprint — Diagrams, Module Definitions, Wiring & Fit-Gap
 **Applies to:** migration or requirements-driven build (works from documents/SME input — no legacy source needed).
-**Requires:** bash and Python 3 — this skill runs toolkit shell scripts. Run `bin/doctor.sh` once on a new machine; it names anything missing and how to get it. Windows: use Git Bash, and see the Prerequisites section of `conversion-runbook.md`.
+**Requires:** bash and Python 3 — this skill runs toolkit shell scripts. Run `bin/doctor.sh` once on a new machine; it names anything missing and how to get it. Windows: Git Bash (`conversion-runbook.md` Prerequisites).
 **Purpose:** Turn Mendix-rearchitected BRDs into a readable target-architecture blueprint — module definition docs, an architecture diagram, a wiring/dependency graph, and a fit-gap analysis — so dependencies and open gaps are visible *before* the build plan, not discovered mid-build.
-**Upstream:** `migration-pipeline.md` Phase 6 (produces `.mx-brd.json` — the module boundaries this skill documents)
+**Upstream:** `conversion-runbook.md` Stage 3 (produces `.mx-brd.json` — the module boundaries this skill documents)
 **Downstream:** `brd-to-build-plan.md` (consumes the dependency graph as build order, the fit-gap as scope boundary, and Step 5's dependency/open-issue rows in `PROJECT.md` as the questions the plan must answer before script 01)
 **Companion:** `design-artifacts.md` (the UI/brand half of the same architecture phase — run in parallel)
 
@@ -14,7 +14,7 @@
 - Someone asked for "the architecture diagram," "module design docs," a "wiring diagram," or a "fit-gap analysis."
 - You keep hitting dependency surprises or "is this a gap or a deferral?" confusion mid-build.
 
-If module boundaries aren't decided yet, that's `migration-pipeline.md` Phase 6 — specifically `modularize-domain.md`, which decides boundaries on their own merits (never 1:1 from source structure) and gets user sign-off. This skill assumes they are decided, and makes them legible + verifiable.
+If module boundaries aren't decided yet, that's `conversion-runbook.md` Stage 3 (own merits, never 1:1 from source structure; user sign-off). This skill assumes they are decided, and makes them legible + verifiable.
 
 ---
 
@@ -81,7 +81,7 @@ Module roles + which user role(s) map to them.
 ## Dependencies
 - **Imports (calls into):** <other modules + what it uses>
 - **Exposes (called by):** <the microflows/entities other modules consume>
-- **Cross-module associations:** <assoc + which side owns it> (created via `CREATE ASSOCIATION` in mxcli — BUG-02 fixed in v0.13.0)
+- **Cross-module associations:** <assoc + which side owns it> (owning module's row script)
 ```
 
 The **Dependencies** block is the raw material for Step 3 — fill it precisely; "imports X" must name the actual microflow/entity, not just the module.
@@ -90,7 +90,7 @@ The **Dependencies** block is the raw material for Step 3 — fill it precisely;
 
 ## Step 2: Draw the Architecture Diagram (layer view)
 
-The tiers from `migration-pipeline.md` Phase 6, instantiated for this app. Shows *legal dependency direction* — Common never imports feature modules.
+The module tiers, instantiated for this app. Shows *legal dependency direction* — Common never imports feature modules.
 
 ````markdown
 ```mermaid
@@ -129,7 +129,7 @@ flowchart LR
   Common --> FeatureB
   FeatureA -->|calls ACT_X| FeatureB
   FeatureA -. assoc: A_has_B .-> FeatureB
-  %% dotted = cross-module association (mxcli CREATE ASSOCIATION — BUG-02 fixed v0.13.0)
+  %% dotted = cross-module association (owning module's row script)
 ```
 ````
 
@@ -142,7 +142,7 @@ From this graph, the build order falls out: a module with no incoming arrows bui
 **Produced whenever `checkpoint-architecture.md` CAC-3 Q3 detected workflow-shaped requirements at
 all** — answer A *or* B: any lifecycle where a native Workflow or a status enum drives role-gated
 transitions. The Q3 answer decides the *implementation* (native Workflow vs. enum plus microflows),
-never whether the process gets drawn — a native Workflow at least renders itself in Studio Pro,
+never whether the process gets drawn — a native Workflow at least renders itself in the Mendix editor,
 while an enum-driven lifecycle is drawn nowhere by anything, so option B needs this diagram *more*,
 not less. Never draw it before that answer is `CONFIRMED` — same rule as every other
 architecture/design artifact (`conversion-runbook.md` §"Stages are sequential").
@@ -312,13 +312,13 @@ The build-vs-buy-vs-workaround decision, one row per source capability. **This i
 
 Cost the **inclusive gateway (OR)** explicitly rather than letting it pass as one row: Mendix models it as a parallel split with a decision on every path, which is the two most defect-prone constructs at once (BUG-76 and BUG-121). And count the **pools** before anything else — one pool is one workflow, so a three-pool source is three workflows plus the messages between them. §13 has the rule; `workflow-structure-rules.md` §12 row 11 is the denominator that proves it was run.
 
-Verdict vocabulary: **Native** (ships with Mendix/Atlas) · **Config** (native, needs setup) · **Buy** (marketplace) · **Build** (we script it) · **Workaround** (mxcli limitation → Studio Pro or manual) · **Gap** (unresolved — goes to Step 5's register rows in `PROJECT.md`).
+Verdict vocabulary: **Native** (ships with Mendix/Atlas) · **Config** (native, needs setup) · **Buy** (marketplace) · **Build** (we script it) · **Workaround** (Mendix CLI limitation → manual, logged in `docs/progress/FINDINGS.md`) · **Gap** (unresolved — goes to Step 5's register rows in `PROJECT.md`).
 
 **Marketplace rule of thumb:** for a small CRUD app, import almost nothing — the Administration module and Atlas/Data Grid ship by default. Only "Buy" when a capability is real, reusable, and cheaper than building. Over-importing adds upgrade surface; note every "Buy" as a dependency in Step 5.
 
-**A confirmed Buy names its package in backticks** in the Mendix approach cell — the module name as `SHOW MODULES` will list it, or the widget's `.mpk` basename — and its Verdict cell reads exactly **Buy** — anything else that mentions Buy ("Buy (unverified)", "Buy + Build", "decide if needed") stays open, and a non-Buy verdict is Build, Config, Native or Gap. `gate-check.sh` build-ready and `exec.sh` (before a domain-model script) read exactly that: each confirmed Buy must show Source `Marketplace v…` in `SHOW MODULES`, or exist as `widgets/<Name>.mpk`, or carry `--waive marketplace/<Name> --reason "..."`.
+**A confirmed Buy names its package in backticks** in the Mendix approach cell — the module name as `(review-modules)` will list it, or the widget's `.mpk` basename — and its Verdict cell reads exactly **Buy** — anything else that mentions Buy ("Buy (unverified)", "Buy + Build", "decide if needed") stays open, and a non-Buy verdict is Build, Config, Native or Gap. Each confirmed Buy must be listed by `(review-modules)`, or exist as `widgets/<Name>.mpk`, or carry `--waive marketplace/<Name> --reason "..."`. No Mendix CLI equivalent of the mechanical check (`gate-check.sh` prints `Marketplace installs: NOT CHECKED`): check by hand before the first domain-model row; state `N of N Buys present or waived`.
 
-**Deciding "Buy" here is not the same as installing it.** The actual `mxcli marketplace search/install` step happens later, as `brd-to-build-plan.md` Step 0 — before any domain-model script, so the module's real entities/microflows exist for MDL scripts to reference and validate against. This step only produces the decision; don't stop partway and leave a confirmed "Buy" un-imported going into the build.
+**Deciding "Buy" here is not the same as installing it.** The actual import happens later, as `brd-to-build-plan.md` Step 0 — before any domain-model script, so the module's real entities/microflows exist for row scripts to reference. The Mendix CLI imports but does not download: download with the old tool (`mxcli marketplace download <id>`), then `mendix module-import <file.mpk> <App.mpr>` (`mendixcli-gotchas.md`, "Marketplace import"). This step only produces the decision; don't stop partway and leave a confirmed "Buy" un-imported going into the build.
 
 ---
 
@@ -333,9 +333,9 @@ how the same question ends up with two answers:
 | ID | Item | Type | Resolution / owner |
 |---|---|---|---|
 | OI-1 | Unresolved BRD `openQuestions` | Decision needed | who decides, by when |
-| OI-2 | Cross-module associations | Scripted via mxcli (BUG-02 fixed v0.13.0) | which module's script creates each, scheduled in which build step |
+| OI-2 | Cross-module associations | Scripted | which module's script creates each, scheduled in which build step |
 | OI-3 | Marketplace "Buy" decisions | Dependency | confirmed / deferred |
-| OI-4 | mxcli known bugs on this app's shape | Handoff | see `bug-logs/mxcli-bugs.md` |
+| OI-4 | Mendix CLI traps on this app's shape | Handoff | see `mendixcli-gotchas.md` |
 | OI-5 | Behavior changes vs. source | Faithful-rebuild risk | documented + signed off |
 
 **Number these rows `OI-n`, never a bare `1`, `2`, `3`.** `bin/gate-check.sh` reads the first
@@ -345,7 +345,7 @@ row `| 7 | Behaviour change … |` made Stage 7 report FAIL before Stage 4 had b
 the rows `OI-n` cleared it. The same misreading can make a `CONFIRMED` row `| 3 | … |` pass the
 Stage 3 ✋ gate.
 
-**Every unresolved BRD `openQuestion` must appear here.** Do not resolve them silently to make the diagram tidy — an open question in a diagram is honest; a wrong assumption baked into MDL is expensive.
+**Every unresolved BRD `openQuestion` must appear here.** Do not resolve them silently to make the diagram tidy — an open question in a diagram is honest; a wrong assumption baked into a row script is expensive.
 
 ---
 
@@ -358,7 +358,7 @@ These are genuine decisions, not derivable from the BRD or the source — run th
 The source's auth model (if any) tells you what existed, not what the target should be. Ask explicitly:
 - Does the source's role list map cleanly onto Mendix user roles, or does it need collapsing/splitting (same over/under-split judgment as module boundaries)?
 - Anonymous/guest access: needed at all, and if so, for which entities/pages?
-- Any regulatory or PII segregation requirement that should become a security-driven module boundary (feeds back into `modularize-domain.md` Step 2, criterion 4, if this wasn't already decided there)?
+- Any regulatory or PII segregation requirement that should become a security-driven module boundary (feeds back into the module-boundary decision)?
 
 ### 6b. Data Volumes, Concurrency, NFRs
 
@@ -384,7 +384,7 @@ An integration between two Mendix apps (one publishes, the other consumes) also 
 
 The Stage-3 `✋` gate is reviewed by a person, and raw Mermaid in markdown is a poor review surface. Generate `architecture/blueprint.html` from the markdown so the architecture track arrives at the checkpoint the same way the design track does (`design-system.html`, `wireframes/*.html`) — one system, one look.
 
-- **Style:** copy the `:root` token block + base styles from the shared CSS shell (`toolkit-guide.html`; once `design/ds.css` exists, its tokens supersede — same rule as every stage surface).
+- **Style:** copy the `:root` token block + base styles from the project's `index.html` dashboard (once `design/ds.css` exists, its tokens supersede — same rule as every stage surface).
 - **Banner at the top:** `Generated from blueprint.md — do not edit; regenerate after changing the markdown.` Include the generation date.
 - **Content:** the layer + wiring diagrams, **the workflow diagram (Step 3b), agent-wiring diagram (Step 3c), and/or cross-persona journey diagrams + journey list (Step 3d) when each was produced** — omit a section entirely when its step didn't call for it, never render an empty placeholder (Step 3d's single-persona note, if that's what the markdown records, renders as that one line) — a module summary table (linking `modules/<Name>/definition.md`), the fit-gap table, and Step 5's dependency/open-issue rows from `PROJECT.md`. It renders what the markdown says; it introduces nothing new.
 - **Mermaid:** embed each diagram's source in `<pre class="mermaid">` with mermaid.js; if the review must work fully offline, pre-render to inline SVG (`npx @mermaid-js/mermaid-cli`) instead. Either way the markdown's Mermaid stays canonical.
@@ -407,7 +407,7 @@ The Stage-3 `✋` gate is reviewed by a person, and raw Mermaid in markdown is a
 - Is the scope right for one Mendix app, or should any module become a separate app connected via OData/REST?
 - Flag if any module boundary crossed the threshold: different release cadence, different team, significantly different NFRs, or a natural API surface.
 - Record the decision in `PROJECT.md` as `CONFIRMED` — this cannot be an `ASSUMED` past this gate.
-- Multi-app `CONFIRMED` → open the system register, session ownership and cross-app identity decision per `multi-app-system.md` before the second app's first script.
+- Multi-app `CONFIRMED` → open the system register, session ownership and cross-app identity decision in `PROJECT.md` before the second app's first script.
 
 #### B. Module structure
 For each module in the layer diagram:
@@ -537,5 +537,5 @@ If the build plan can't answer one of its Step 2 questions, the gap is in *this*
 - **Drawing an up-the-tiers dependency.** Common importing a feature module is a boundary bug; the diagram should make it impossible to miss.
 - **Diagrams as throwaway images.** Keep them as Mermaid in git so they diff and stay true; `blueprint.html` (Step 7) is the presentation render, regenerated from the markdown.
 - **Hand-editing `blueprint.html`.** The render silently forks from the markdown and the checkpoint reviews a fiction. Fix the markdown, regenerate. (Same failure mode as editing generated BRDs.)
-- **Skipping the entity diagram review.** Missing associations are the leading cause of MDL rework. A module doc with an entities table but no association lines reviewed is not architecture — it's a list. The diagram makes gaps visible; skipping it hides them until a script fails.
+- **Skipping the entity diagram review.** Missing associations are the leading cause of script rework. A module doc with an entities table but no association lines reviewed is not architecture — it's a list. The diagram makes gaps visible; skipping it hides them until a script fails.
 - **Treating the first blueprint.html as the sign-off surface.** The loop exists because the first render always has gaps. One round is not a review; it's a draft. Sign-off requires an explicit confirmed checklist, not "looks good."

@@ -14,8 +14,8 @@
 
 ## Where the ledger lives
 
-Four path shapes exist in real projects. All four are read by `project-bin/conformance-check.sh`
-and `project-bin/coverage-preflight.sh`; the per-module file is canonical.
+Four path shapes exist in real projects. All four are read by
+`project-bin/coverage-preflight.sh`; the per-module file is canonical.
 
 | Path | When | Status |
 |---|---|---|
@@ -24,26 +24,23 @@ and `project-bin/coverage-preflight.sh`; the per-module file is canonical.
 | `architecture/modules/<Module>-coverage-ledger.md` | project whose `architecture/modules/` is flat | accepted |
 | `architecture/coverage-ledger.md` | single-BRD project | accepted |
 
-The per-module directory is canonical because it is the shape both instruments already name, it
+The per-module directory is canonical because it is the shape the instrument already names, it
 scales (the directory holds the module's Stage-3 definition doc, brief, ledger and notes
 together), and changing canon would invalidate every ledger already written to it.
 
 The flat shape is read because it is what projects actually have: PROJECT-A's `architecture/modules/`
 contains `Approval-brief.md`, `ProductNumbers.md`, `Common-brief.md` and no subdirectories at all.
 An instrument that globs only the canonical shape tells such a project it has no ledger even when
-it has one. **When no ledger is found, the instruments print all the paths they tried** — a
+it has one. **When no ledger is found, the instrument prints all the paths it tried** — a
 "not found" that does not name what it looked for is not actionable.
 
 The per-BRD directory is read because a module with several BRDs splits its ledger that way and
-keeps `coverage-ledger.md` as an index. Conformance measures every `<BRDID>.md` in it and writes
-one `docs/conformance/report-<date>-<BRDID>.tsv` per BRD; baseline pointers carry the BRD
-(`<BRDID>:<pointer>`), because the same JSON pointer recurs across BRDs. An index read on its own
-(`LEDGER_FILE=…/coverage-ledger.md`, or a module whose index links to another module's per-BRD
-file) is reported as an index, naming the files its rows are in.
+keeps `coverage-ledger.md` as an index: each `<BRDID>.md` is measured against its own BRD, never
+the index (measuring BRDs against an index is a false red).
 
 Bad, before the per-BRD read (field report, 2026-10-11) — every module with an index printed
 `FAULT: 0 measurable rows extracted from 1 ledger(s).` while its rows sat one directory down.
-`LEDGER_FILE=<file or directory>` overrides discovery in both instruments.
+`LEDGER_FILE=<file or directory>` overrides discovery.
 
 ---
 
@@ -82,26 +79,24 @@ NON-BUILDABLE table, so a leaf that was deliberately deferred or descoped shows 
 reviewing the derived file and committing it to the canonical path with reasons filled in is what
 upgrades the project to level 1.
 
-Note for `conformance-check.sh` specifically: a derived ledger carries no `acceptance` cells, and
-conformance measures precisely those. So at level 2 conformance still reports NOT MEASURED (rc 3)
-rather than inventing acceptance commands.
+Note for the acceptance re-check (convention 2 below): a derived ledger carries no `acceptance`
+cells, so at level 2 that re-check is NOT MEASURED. Never invent acceptance cells to fill it.
 
 ### The boundary that is never crossed
 
 **Derive from the BRD and the build plan only. Never reverse-derive a requirement from the live
 model or from shipped code.** A ledger records what was *decided*; a ledger reconstructed from what
-happens to exist inverts that meaning and turns every bug into a requirement. This is
-`process/improvement-plan-e2e-reporting.md` Finding 3 option 2, considered and rejected, and
-`skills/report-schema.md` says the same thing from the other end: a requirement pointer must never
+happens to exist inverts that meaning and turns every bug into a requirement. This option was
+considered and rejected, and `skills/report-schema.md` says the same thing from the other end: a requirement pointer must never
 be synthesized.
 
 ### Reading this on an existing-app audit
 
-If you arrived here from `existing-app-assurance.md` — a Mendix app you already have, no pipeline,
-no BRD, no stages — level 4 is your normal, permanent state, and it is not a defect. There is no
+If you arrived here with a Mendix app you already have — no pipeline, no BRD, no stages (that
+entry mode's skill is cut from this fork) — level 4 is your normal, permanent state, and it is not a defect. There is no
 spec to trace the app back to because the app was never produced from one; it is audited against
 itself. The instruments that carry real signal for that entry mode are the journeys, the wiring
-sweep, and the LOOK stage, not coverage or conformance.
+sweep, and the LOOK stage, not coverage.
 
 ---
 
@@ -120,7 +115,7 @@ And in `pages[0].actions`:
 
 The build plan at node S4 said:
 ```
-4 · f001-04-page-orderlist.mdl | page skeleton | filter bar · grid · footer | CLI, SP closed
+4 · f001-04-page-orderlist.scm | page skeleton | filter bar · grid · footer
 ```
 
 **Six requirements silently disappeared:**
@@ -256,7 +251,7 @@ The ledger exists for the **life of the build plan**, not just at Stage 4:
 - **After any BRD flush** (from a Stage-3 architecture decision that landed in the BRD): Re-run the check. A stale claim becomes PHANTOM and fails the gate — this is the primary defence against drift.
 - **Before each slice build starts** (Stage 5): Re-run the check. New deferred entries may have been added to the ledger as a slice boundary moved.
 
-No `mxcli` involvement at any point. The check reads two plain files (BRD JSON, build plan Markdown) and does text/JSON processing.
+No model engine involvement at any point. The check reads two plain files (BRD JSON, build plan Markdown) and does text/JSON processing.
 
 ---
 
@@ -316,16 +311,17 @@ this form — they are lines under a row, which a table cell cannot hold.
 checkable rather than merely claimed:
 
 > **`acceptance`** — one line stating the observable fact that makes the row done. Where the fact
-> is machine-checkable, write it as a backticked, runnable `SHOW …` / `DESCRIBE …` command against
-> the model, e.g. `` `DESCRIBE PAGE Orders.Order_List` ``. Where it is not, write the prose test a
-> human applies. Never a restatement of the row's title.
+> is checkable in the model, write it as a backticked Mendix CLI view (MCP `read`) with the full
+> name, e.g. `` `(page-view 'Orders.Order_List)` `` or `` `(entity-view 'Orders.Order)` ``, plus what
+> its output must show. Where it is not, write the prose test a human applies. Never a restatement
+> of the row's title.
 
-`project-bin/conformance-check.sh` reads exactly this: it re-runs the backticked command from the
-ledger's `acceptance` column against the live `.mpr` and compares the result with the stored
-`status` (OK / STALE / UNDERSTATED). Rows whose acceptance cell is prose are counted, not run —
-that is the `prose-only` number in its output. An ellipsis or an operand-less fragment
-(`` `DESCRIBE PAGE …Route_List` ``) is classified UNRUNNABLE rather than executed. So: a runnable
-acceptance cell is the difference between a ledger that is measured and one that is merely stored.
+**Nothing re-runs these cells mechanically** (no Mendix CLI equivalent of the cut
+`conformance-check.sh`). At module close, run each backticked view by hand in one `read`, compare
+its output with the row's stored `status`, and state the denominator: `N of N view cells re-run,
+P prose-only, S stale`. A view with an ellipsis or no full name (`` `(page-view …Route_List)` ``)
+cannot be run: fix the cell, never count it. An acceptance cell nobody re-ran is stored, not
+measured: say NOT RE-RUN rather than OK.
 
 ---
 

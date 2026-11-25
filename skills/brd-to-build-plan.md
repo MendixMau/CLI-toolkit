@@ -1,18 +1,18 @@
 # BRD to Build Plan — Plan Definition Before Scripting
 **Applies to:** Mendix CLI 11.16. Migration or requirements-driven build (works from documents/SME input — no legacy source needed).
 **Purpose:** Turn validated BRDs + Mendix architecture into a concrete, dependency-ordered build plan — the step between architecture and the first script.
-**Upstream:** `migration-pipeline.md` (phases 1–6: extraction → BRD → Mendix rearchitecture)
+**Upstream:** `conversion-runbook.md` Stages 1–3 (BRD → Mendix rearchitecture)
 **Downstream:** `iterative-build-loop.md` (per-module execution against the plan produced here)
 
 ---
 
 ## When to Use This Skill
 
-- You have `.mx-brd.json` files (Mendix-rearchitected BRDs) from `migration-pipeline.md` Phase 6
+- You have `.mx-brd.json` files (Mendix-rearchitected BRDs) from Stage 3
 - You are about to start writing build scripts and need the build order, not just the module list
 - You keep discovering architecture questions *mid-build* that should have been settled up front
 
-If you're still deciding module boundaries or naming conventions, that's `migration-pipeline.md` Phase 6 — use `modularize-domain.md` for the boundary decision (criteria, over-split signals, one-module-plus-folders default, user sign-off). This skill assumes those are already decided and turns them into an executable plan.
+If you're still deciding module boundaries or naming conventions, that's `conversion-runbook.md` Stage 3 (the boundary decision: one module plus folders by default, user sign-off; `modularize-domain.md` is cut from this fork). This skill assumes those are already decided and turns them into an executable plan.
 
 ---
 
@@ -44,7 +44,7 @@ A single **build plan document** per project (or per phase, for large projects),
 8. Navigation wire point for every page (Step 8), and the prototype route it is built against when a prototype exists
 9. **A CONFIRMED-decision reconciliation** — every decision marked `CONFIRMED` in `PROJECT.md` from Stages 0–3 mapped to a specific build-plan script, or an explicit `descoped` note with the reason. A confirmed decision with no build disposition is how scoped work silently vanishes (e.g. a CONFIRMED extra navigation profile, wireframe and all, that never got built). The Stage-6 `ba-agent` conformance cross-check re-verifies this against the actual build — but it belongs in the plan first.
 
-10. **A rendered `progress-report.html`** (`architecture/`) — self-contained progress report derived from the markdown: phases, rows, `done-` versus written scripts, built versus proven, stages P to 6, a Project pages folder tree linking every HTML page found on disk (scanned folders: `PAGE_DIRS` in `progress-report.py`), and, when a session log exists, time, tokens and tips. A row whose State disagrees with its scripts is flagged. The markdown stays the source of truth; never edit the page. Write it with `project-bin/build-plan-status.sh --html`; it refreshes after every row run (`bin/row.sh`) and full `gate-check.sh` run. PROJECT.md `Progress report: off | ask | auto` (default `ask`): at a stage gate or module close, `ask` offers once to open it (`--open`), `auto` opens it, `off` writes nothing. Its Tips column shows only actionable patterns, collapsed, calm severity; costs inherent to the toolkit or Mendix CLI (builds, required gates, waiting) are never shown. An older `build-plan.html` is left alone.
+10. **A rendered `progress-report.html`** (`architecture/`) — self-contained progress report derived from the markdown: phases, rows, `done-` versus written scripts, built versus proven, stages P to 6, a Project pages folder tree linking every HTML page found on disk (scanned folders: `PAGE_DIRS` in `progress-report.py`), and, when a session log exists, time, tokens and tips. A row whose State disagrees with its scripts is flagged. The markdown stays the source of truth; never edit the page. Write it with `python3 bin/progress-report.py <project-root> --out architecture/progress-report.html`. No Mendix CLI equivalent of the automatic refresh: re-run it at each stage gate and module close. PROJECT.md `Progress report: off | ask | auto` (default `ask`): at a stage gate or module close, `ask` offers once to open it (`--open`), `auto` opens it, `off` writes nothing. Its Tips column shows only actionable patterns, collapsed, calm severity; costs inherent to the toolkit or Mendix CLI (builds, required gates, waiting) are never shown. An older `build-plan.html` is left alone.
 
 Per-module detail (domain summary, UI pointers, validation rules, the access-table slice for that module) is synthesized into a **module brief** — one per module, produced just-in-time — see `module-brief.md`. The build plan is the project-wide order and scope; the brief is the module-level input the `build-agent` reads. This becomes the checklist `iterative-build-loop.md` executes against.
 
@@ -63,7 +63,7 @@ Per-module detail (domain summary, UI pointers, validation rules, the access-tab
 
 If `architecture/fit-gap.md` has any confirmed **Buy** verdicts, resolve them now — before Step 1, before any domain-model script, before the skeleton build begins:
 
-No Mendix CLI equivalent for the `marketplace search` / `install` commands as a single step: find and import the module the way the server skill describes (load server skill `mendix-project`), then `(save!)`. Do not guess a form. If the server skill has no import path, the module import is a step for the person at the keyboard, written as its own `RUN` row.
+The Mendix CLI imports a package but does not download one. Follow `mendixcli-gotchas.md` → "Marketplace import": download the `.mpk` (still needs the old tool, `mxcli marketplace download <id>`, and a PAT; without it the download is a step for the person at the keyboard, written as its own `RUN` row), `mendix module-import <file.mpk> <App.mpr>` with dependencies first, `(update-widgets! 'Module)` and `(update-design-properties! 'Module)`, `(save!)`, then `bin/mendix-gate.sh build`. Do not guess a form.
 
 **Verify each install by what it is.** A module package resolves with `(ref 'Module)` through `read`. A **widget-only package** (Charts, for example) installs as `widgets/<Name>.mpk` and **never** appears as a module, so a plan row verified that way never passes. Verify it by the file instead: `ls widgets/Charts.mpk` (or the widget's own `.mpk` name), and say which check applies in the row's acceptance line.
 
@@ -98,7 +98,7 @@ Common modules (no dependencies)
 3. Business feature modules (depend on Common + master data)
 4. Integration modules (stubbed first, real implementation can slot in later without reordering)
 
-This mirrors the BRD generation order in `migration-pipeline.md` Phase 5 — if you generated BRDs in dependency order, the build plan inherits that order for free.
+This mirrors the BRD generation order — if you generated BRDs in dependency order, the build plan inherits that order for free.
 
 **Every module row carries its test shape.** One column, filled in when the row is written — not
 deferred to the brief, because by brief time the module is being built and "what does testing mean
@@ -332,21 +332,19 @@ Every row is one of five kinds, sharing one numbering and one dependency graph. 
   microflow group (≤6), or one page section.
   Produces names every document the row writes, shared ones included (pages, navigation,
   after-startup, shared microflows): the parallel ready set excludes overlapping writers.
-- **`PROVE`** — headless and mechanical, mid-phase. A unit-test run, a `curl`, a view read-back (`(entity-view 'M.E)`, `(page-view 'M.P)`).
-  A unit-test suite is the cheapest PROVE instrument when the assertion is data-shaped, and it beats a
-  journey for that reason. How a suite is written and run on 11.16: load the server skill for tests; see
-  `testing-shape.md` §2. No Mendix CLI equivalent for the old `--watch` loop: re-run the suite after each
-  `apply`. A suite that suddenly fails after a tool change is surfacing findings its assertions never
+- **`PROVE`** — headless and mechanical, mid-phase. A `curl`, a view read-back (`(entity-view 'M.E)`, `(page-view 'M.P)`).
+  No Mendix CLI equivalent for a unit-test PROVE row: there is no unit runner (`testing-shape.md` §2),
+  so a data-shaped assertion is a view read-back, or the Data rung read back in the UI as a second
+  role. A check that suddenly fails after a tool change is surfacing findings it never
   made before: treat those as bugs found, not regressions introduced.
 - **`RUN`** — start the app (`(start-app! 'keep-data)`), walk the happy path as a demo user.
-- **`HARNESS`** — invoke a named harness or skill (`journey-runner.js`, `design-audit.js`, …).
+- **`HARNESS`** — invoke a named harness or skill (a `tests/lib.js` journey run, `wiring-sweep.md`, …).
 
 **There is no `LOOK` kind, on purpose.** A look at a page is a `HARNESS` row whose Step names the
 LOOK pass (`module-review.md` stage 4, as in the module-close row below). Whether the look
 happened is never read from this plan: it is recorded by the files a look leaves behind, and
 `gate-check.sh` counts those — the `look` obligation (a `ui-review-*.html` naming the module, with
-a denominator, `VALID AT` and a `PROOF-OF-LOOK` screenshot per page), the `fidelity` obligation (a
-`docs/PAGE-FIDELITY.tsv` row per page) and the look-ledger (each page a script built is owed until
+a denominator, `VALID AT` and a `PROOF-OF-LOOK` screenshot per page) and the look-ledger (each page a script built is owed until
 a screenshot newer than the build is seen). A `LOOK` row with its own State cell would be a second
 record of the same fact that a person can set by hand, so the plan could say "looked at" while the
 gate says nobody did. Write the row; read the answer from `gate-check.sh <project> 5`. (Decided
@@ -380,7 +378,7 @@ harness. This is the *moment*; the shape is Step 1's column and the detail is th
 **Why the closing rows are rows, not a step in the build loop (an unattended field build,
 2026-09-27).** A 137-row plan was built unattended to DONE. The full e2e suite showed 62 pass and
 0 fail, and a time-and-outage run proved the escalation and ERP paths. The project looked finished.
-Asked for a "% done", the Stage 5 gate ran for the first time and showed `verify-module.sh` 0 of 7
+Asked for a "% done", the Stage 5 gate ran for the first time and showed the module-close script of the time at 0 of 7
 modules, look / sweep / journeys each 0 of 7, the coherence pass, walking skeleton and
 design-reaches-app checks never run, 8 owed artifacts missing, and `PROJECT.md` still at Stage 4.
 `iterative-build-loop.md` requires all of it (steps 3–5 and 17). But the build prompt walked the
@@ -436,7 +434,7 @@ briefed. Nothing else in the phase may depend on anything earlier than it.
 **Make it a row, not a rule.** A rule stated in a skill file is followed by whoever loaded the skill;
 a numbered row is followed by whoever works the plan, which is everyone, on every build, in every
 entry mode — *the plan is what the agent is being steered by.* The row also carries a `State` cell,
-so `build-plan-status.sh` shows it unwritten and the phase cannot report complete around it.
+so the progress report shows it unwritten and the phase cannot report complete around it.
 
 **And it is a step, not a gate.** The distinction matters: a gate is something you fail, and the
 project stops; a step is something you do, and the project continues. No Mendix CLI equivalent for the old `exec.sh` advisory that warned when a script wrote to a module with no brief; nothing refuses a write here either, because
@@ -529,7 +527,7 @@ already made and did not write down.
 **The incident (2026-07-29, Order_List / F001).** The row read:
 
 ```
-4 · f001-04-page-orderlist.scm | page skeleton | filter bar · grid · footer | CLI, SP closed
+4 · f001-04-page-orderlist.scm | page skeleton | filter bar · grid · footer
 ```
 
 Six BRD requirements vanished behind it — the action bar, row-click navigation, footer
@@ -712,7 +710,7 @@ When the project has a clickable prototype (`design-artifacts.md` Step 3), the p
 | `Order_Overview` | OrderRegistration | Main nav > Orders | `#/order-list` |
 | `Order_NewEdit` | OrderRegistration | opened from `Order_Overview` | `#/order-edit` |
 
-WHY. The build checks find a page's wireframe by name, and page names and wireframe names drift apart as soon as the target model is renamed (`check-page-shell.sh` explains the project where every page missed). `PAGE-MAP.tsv` is the fix, and this column is its content: each row becomes one map line, written once here instead of reconstructed page by page during the build.
+WHY. The build checks find a page's wireframe by name, and page names and wireframe names drift apart as soon as the target model is renamed (on one project every page missed). `PAGE-MAP.tsv` is the fix, and this column is its content: each row becomes one map line, written once here instead of reconstructed page by page during the build.
 
 ```
 # design/wireframes/PAGE-MAP.tsv, generated from the table above
@@ -754,7 +752,7 @@ that row shows PENDING means reporting DONE on Stage 4.
 - **Writing a row now and its `claims` later.** "Later" is a gate, a ledger pass, or a review — by then the BRD has to be re-read to reconstruct what the author already knew. Measured: a 12-BRD plan with zero claims (Step 5b). This applies to rows being written now; an older plan without claims is accepted, not a defect.
 - **Deciding role mapping after security scripts are already applied.** Forces a rewrite of every grant.
 - **A plan whose only verification rows are mid-phase PROVE checks.** Every row goes green, and
-  no module is ever closed: `verify-module.sh`, the LOOK, the coherence pass and the Stage 5 gate
+  no module is ever closed: `bin/mendix-gate.sh build <Module>`, the LOOK, the coherence pass and the Stage 5 gate
   run only when a row names them. Measured: 137 rows DONE and e2e at 62 pass, 0 fail, with the Stage 5 gate
   at 0 of 7 modules (Step 5, closing rows).
 - **Treating every CE error as equally investigatable.** Without a scope boundary, "is this stubbed on purpose" and "is this a design gap" look identical.
