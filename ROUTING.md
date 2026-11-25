@@ -126,6 +126,7 @@ picks the row up. That is the whole procedure — there is no second list to rem
 | Before the first row, before a helper, when a Mendix CLI call or app start fails oddly | `skills/mendixcli-gotchas.md` | lead,build,gate,test,review | 5,6,7 | baseline |
 | Stage 5 start for every flow that changes shared state, records who acts, uses REST, works offline or shows a calendar or time-based feed; its PROOF rows at Stage 6 close, rules 1, 8 and 9 are gate rows | `skills/mendixcli-app-rules.md` | lead,build,test,review | 5,6 | baseline |
 | Before writing any Lisp form for the Mendix CLI server | `skills/mendixcli-idioms.md` | lead,build | 5,6 | baseline |
+| A Mendix CLI form, check or build returns MML5002/MML5009/MML6022, CE0148, CE0548, CE0582, CE1884, CE2729, CE5601/CE5605, CE6686, CE6707, CE78xx or CE8426, or a write passes and the page, list, expression or workflow then behaves wrong; before step-position edits, page URLs, role grants or workflow rebuilds | `skills/mendixcli-writer-traps.md` | lead,build | 5,6 | ondemand |
 | At project birth (before the first build script) and any time a model needs a platform home: creating the Team Server app, adopting an existing GitHub-born model into it without rewriting history, or deploying; also when the Platform SDK returns 403, git rejects the PAT, a deploy cannot be triggered from a PAT, or the app turns out to be a Free App | `skills/platform-link.md` | all | P,5,6,7 | ondemand |
 
 #### Build · MDL — the language and tool reference

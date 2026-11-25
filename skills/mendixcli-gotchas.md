@@ -65,6 +65,7 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
 
 ## Writing the model
 
+- Writer traps by error code (pages, roles, step edits, expressions, workflows, packages): `skills/mendixcli-writer-traps.md`.
 - **`(save!)` and `(merge! …)` are not rolled back when a later form in the same apply fails.** Verified: an apply
   `(add-entity! …) (save!) (car '())` returned the error AND left the entity saved on disk. Rule: `(save!)` is only
   ever the LAST form of an apply, or alone; one `merge!` per apply, then read back. (V 11.16)
