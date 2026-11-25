@@ -18,7 +18,7 @@ resolve_java25() {
       for d in "${MXTK_JVM_DIR:-/usr/lib/jvm}"/*25*; do _mxj_is25 "$d" && { JAVA_HOME=$d; break; }; done
     fi
     if [ -z "$JAVA_HOME" ] && command -v java >/dev/null 2>&1; then
-      jb=$(command -v java); jb=$(readlink -f "$jb" 2>/dev/null || echo "$jb"); jh=$(dirname "$(dirname "$jb")")
+      jb=$(command -v java); jb=$(readlink -f "$jb" 2>/dev/null || echo "$jb"); jh=$(dirname "$(dirname "$jb")")  # portability-ok: falls back to the unresolved path on the same line when readlink -f is absent
       _mxj_is25 "$jh" && JAVA_HOME=$jh
     fi
   fi

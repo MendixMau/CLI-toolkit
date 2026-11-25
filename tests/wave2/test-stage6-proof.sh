@@ -10,7 +10,8 @@ set -uo pipefail
 SUT="${1:-}"
 [ -z "$SUT" ] && SUT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/bin/gate-check.sh"
 [ -f "$SUT" ] || { echo "SKIP: subject not found at $SUT"; echo "SCORE: 0/0 nothing to test"; exit 0; }
-command -v python3 >/dev/null 2>&1 || { echo "SKIP: python3 not installed"; exit 0; }
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/bin/lib/portable.sh"
+PY="$(resolve_py)" || { echo "SKIP: no Python 3 interpreter found"; exit 0; }
 PASS=0; FAIL=0
 ok()  { PASS=$((PASS+1)); echo "  ok   - $1"; }
 bad() { FAIL=$((FAIL+1)); echo "  FAIL - $1"; [ -n "${2:-}" ] && echo "         got: $2"; }
@@ -28,7 +29,7 @@ mk() {
   mkdir -p "$d/analysis"
   printf '# SME questions\n\n| ID | Question | Status |\n|---|---|---|\n' > "$d/analysis/sme-questions.md"
   printf 'time\trow\tgate\tresult\tseconds\n2026-11-09 09:00:00\tR1\tcheck\tPASS\t2\n2026-11-09 10:00:00\tfinal\tbuild\tPASS\t90\n' > "$d/docs/progress/GATE-LOG.tsv"
-  local ts; ts="$(python3 -c 'from datetime import datetime;print(datetime(2026,11,9,11,0,0).astimezone().isoformat())')"
+  local ts; ts="$("$PY" -c 'from datetime import datetime;print(datetime(2026,11,9,11,0,0).astimezone().isoformat())')"
   : > "$d/tests/results.jsonl"
   local id
   for id in T-01 T-02; do
@@ -63,14 +64,14 @@ else bad "stale result should fail with a re-run instruction" "rc=$RC $OUT"; fi
 
 # 3. non-PASS result (newest run of T-02 failed)
 d="$(mk nonpass)"
-ts2="$(python3 -c 'from datetime import datetime;print(datetime(2026,11,9,11,30,0).astimezone().isoformat())')"
+ts2="$("$PY" -c 'from datetime import datetime;print(datetime(2026,11,9,11,30,0).astimezone().isoformat())')"
 printf '{"t":"%s","run":"r2","id":"T-02","status":"FAIL"}\n' "$ts2" >> "$d/tests/results.jsonl"; verdict "$d"
 if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'T-02: last run is FAIL, not PASS'; then ok "non-PASS last result fails"
 else bad "non-PASS result should fail" "rc=$RC $OUT"; fi
 
 # 3b. an older FAIL followed by a newer all-PASS run is fine (only the newest run counts)
 d="$(mk recovered)"
-tsold="$(python3 -c 'from datetime import datetime;print(datetime(2026,11,9,10,30,0).astimezone().isoformat())')"
+tsold="$("$PY" -c 'from datetime import datetime;print(datetime(2026,11,9,10,30,0).astimezone().isoformat())')"
 printf '{"t":"%s","run":"r0","id":"T-02","status":"FAIL"}\n' "$tsold" >> "$d/tests/results.jsonl"; verdict "$d"
 [ "$RC" -eq 0 ] && ok "older FAIL with a newer PASS run passes" || bad "newest run should decide" "rc=$RC $OUT"
 

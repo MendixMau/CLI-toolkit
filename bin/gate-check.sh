@@ -2292,8 +2292,10 @@ test_surface_hit() {
 #  3. A line "app-rule <n>: partial ..." (any rule, STAGE6-CLOSE.md or TEST-PLAN.md) fails unless DECISIONS.md has a
 #     dated line "YYYY-MM-DD ... ACCEPTED-RISK: ... rule <n> ...".
 stage6_proof_check() {
-  local close="$1"
-  python3 - "$close" "$PROJECT_DIR/docs/progress" "$PROJECT_DIR/tests/results.jsonl" <<'PYEOF'
+  local close="$1" py
+  . "$TOOLKIT_DIR/bin/lib/portable.sh"
+  py="$(resolve_py)" || { echo "NOTE|Stage 6 proof not read (no Python 3 - cannot evaluate, which is not a pass)"; return; }
+  "$py" - "$close" "$PROJECT_DIR/docs/progress" "$PROJECT_DIR/tests/results.jsonl" <<'PYEOF'
 import sys, re, json, os
 from datetime import datetime
 close, prog, results = sys.argv[1:4]

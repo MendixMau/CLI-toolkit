@@ -62,7 +62,7 @@ if [ -z "$MPR" ] && [ -n "$BLANK" ]; then
   MPR="$(find_mpr)"; [ -n "$MPR" ] || { echo "init: create-project made no .mpr" >&2; exit 2; }
   say "created blank app ${MPR#"$PROJECT_DIR"/}"
   if [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ]; then
-    [ -n "${MENDIX_TOOLCHAIN:-}" ] || for d in /Applications/*"Studio Pro 11.16"*.app; do [ -d "$d" ] && MENDIX_STUDIO_PRO_ROOT=$d; done
+    [ -n "${MENDIX_TOOLCHAIN:-}" ] || for d in /Applications/*"Studio Pro 11.16"*.app; do [ -d "$d" ] && MENDIX_STUDIO_PRO_ROOT=$d; done  # portability-ok: Studio Pro .app path; the glob is empty off macOS and the [ -d ] guard skips it
   fi
   [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ] || export MENDIX_STUDIO_PRO_ROOT
   forms="(transform! (car (documents 'ProjectSecurity)) (lambda (root) (with root 'securityLevel 'CheckEverything)))
@@ -214,7 +214,9 @@ left=$(grep -ho '{{[A-Z_]*}}' "$PROJECT_DIR"/.claude/agents/*.md 2>/dev/null | g
 [ -z "$left" ] || say "WARNING: unfilled agent placeholders: $left"
 
 # ---------- 5. settings.json and .mcp.json (merge, never clobber) ----------
-python3 - "$PROJECT_DIR" "$TOOLKIT_ROOT" <<'PY'
+. "$TOOLKIT_ROOT/bin/lib/portable.sh"
+require_py
+"$PY" - "$PROJECT_DIR" "$TOOLKIT_ROOT" <<'PY'
 import json, os, sys
 root, tk = sys.argv[1], sys.argv[2]
 def load(p):
@@ -243,7 +245,7 @@ else:
     json.dump(m, open(p, "w"), indent=2); print("init: .mcp.json (server mendix)")
 PY
 if [ ! -e "$PROJECT_DIR/.mendix-port" ] && [ -z "${MENDIX_MCP_URL:-}" ] && [ -z "${MENDIX_MCP_PORT:-}" ]; then
-  python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])' > "$PROJECT_DIR/.mendix-port"
+  "$PY" -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])' > "$PROJECT_DIR/.mendix-port"
   say "created .mendix-port ($(cat "$PROJECT_DIR/.mendix-port"))"
 fi
 
