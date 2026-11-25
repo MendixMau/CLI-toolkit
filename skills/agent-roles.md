@@ -1,9 +1,9 @@
 # Agent Roles: Discover / Design / Build / Gate / Test / Review Split for Mendix CLI Projects
 **Applies to:** Mendix CLI 11.16.
-**Requires:** bash and Python 3 — this skill runs toolkit shell scripts. Run `bin/doctor.sh` once on a new machine; it names anything missing and how to get it. Windows: use Git Bash, and see the Prerequisites section of `conversion-runbook.md`.
+**Requires:** bash and Python 3 — this skill runs toolkit shell scripts. Run `bin/doctor.sh` once on a new machine; it names anything missing and how to get it. Windows: Git Bash (`conversion-runbook.md` Prerequisites).
 **Purpose:** How to generate a project's `.claude/agents/*.md` subagent definitions so discovery, architecture, Lisp drafting through MCP, post-apply verification, and UI testing are separate agents with separate tool rights — instead of one agent doing everything, including unreviewed writes to the model or unowned interview gates.
 **Upstream:** `bootstrap-project.md` — run that first if the project's `CLAUDE.md` doesn't exist yet or hasn't been checked against Baseline routing; this skill's Step 1 ("read the target project first") depends on that being reliable.
-**Companion skills:** `conversion-runbook.md` (the stage/gate discipline `ba-agent` and `architect-agent` exist to run), `iterative-build-loop.md` (the gate/build/test discipline the build-phase trio makes executable), `query-the-model.md` (the lookup-before-ask rule every agent below follows), `mendixcli-idioms.md`, `mendixcli-gotchas.md`, `test-app.md`, `ui-preflight-pages.md` (mandatory design cross-reference before building any page or snippet)
+**Companion skills:** `conversion-runbook.md` (the stage/gate discipline `ba-agent` and `architect-agent` exist to run), `iterative-build-loop.md` (the gate/build/test discipline the build-phase trio makes executable), `query-the-model.md` (the lookup-before-ask rule every agent below follows), `mendixcli-idioms.md`, `mendixcli-gotchas.md`, `ui-preflight-pages.md` (mandatory design cross-reference before building any page or snippet)
 **Source:** The build-phase trio (build/gate/test) generalized from three project-specific agents built for a live Mendix project (a Java/Angular analysis project). `ba-agent` and `architect-agent` were added because Stages 0–4 had no owner, which was the mechanical reason interview gates never happened. `review-agent` was added because `module-review.md` stage 4 had no owner either, which was the mechanical reason the LOOK never happened.
 
 ---
@@ -22,7 +22,7 @@
 
 > **The count is load-bearing. It is six.** Failure when this file said "five": sessions left
 > `review-agent` an inert stub, and a module review ran journeys, DB assertions and the monkey pass
-> but never looked at a single page (2026-08-20, `process/baseline-incident-history.md` §AR1).
+> but never looked at a single page (2026-08-20).
 
 ---
 
@@ -44,8 +44,8 @@ A single do-everything agent has no natural place to stop before mutating the re
 | **architect-agent** | Owns Stages 3–4: modularize → blueprint → fit-gap → build plan. Hard rule: never touches the model through MCP. | No, never | Yes — `architecture/`, `design/`, `.mx-brd.json`, via `Bash` |
 | **build-agent** | Draft one build-plan row as `scripts/<row>.scm`, dry run it with MCP `read`, then `apply` on its own branch. Never merges, never `(save!)` | `apply` on its own branch only; never `(save!)` | Yes, but only script files under `scripts/`, via `Bash` |
 | **gate-agent** | Run the project's gates (`bin/mendix-gate.sh check`, diagnostics, review views) *after* the lead has merged and saved a row | No | No — read-only/verification-only |
-| **test-agent** | Walk UI test scenarios against the running app, cross-check against the database | No | No — read-only/verification-only |
-| **review-agent** | Owns `module-review.md` — the one pass that closes a module. Stage 3's model-side instruments (`bin/review-module.sh`: conformance + graph sweep) **and stage 4, the LOOK**: every page in the module assessed against wireframe, design system and plain design judgement. Diagnostic only — never fixes what it finds | No — never | Yes, but only its own report under `design/ui-reviews/`, via `Bash` |
+| **test-agent** | Walk UI test scenarios against the running app; cross-check by reading rows back in the UI as a second role (no database channel) | No | No — read-only/verification-only |
+| **review-agent** | Owns `module-review.md` — the one pass that closes a module. Stage 3's model-side views (server skill `mendix-review`) **and stage 4, the LOOK**: every page in the module assessed against wireframe, design system and plain design judgement. Diagnostic only — never fixes what it finds | No — never | Yes, but only its own report under `design/ui-reviews/`, via `Bash` |
 
 **Who records a change, who flushes it.** A mid-build change or decision is *marked* by the lead: the `PROJECT.md` `## Change log` row, the decision row, any `[sync:]` marker. `build-agent` and `gate-agent` report it and never write `PROJECT.md`. `ba-agent` flushes BRDs and module briefs, and `architect-agent` flushes wireframes and `architecture/`. The single source is the Owners section in `change-intake.md`.
 
@@ -74,7 +74,7 @@ This mirrors `iterative-build-loop.md`'s gate discipline (0 errors + happy path 
    as it binds the others. Nothing fills `{{TEST_DIR}}` for you: set it to the directory the
    project's specs actually live in (`tests/e2e/` where `install-tests.sh` installed the engine;
    check, don't assume). Journeys go to `journeys/` at the project root, never under
-   `{{TEST_DIR}}` and never relocated (`fixture-manifest.sh` reads only `journeys/`): a
+   `{{TEST_DIR}}` and never relocated (the gate reads only `journeys/`): a
    test-agent that wrote them to `tests/e2e/journeys/` left the Stage-6 journey row owed until
    the project symlinked `journeys/` (#359).
    Do not widen any other agent's tools by analogy — this one is scoped by what it produces.

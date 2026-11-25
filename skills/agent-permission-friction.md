@@ -1,6 +1,6 @@
 # Agent permission friction — before you tell the user a tool is blocked
 
-**Applies to:** any mxcli project | any agent harness
+**Applies to:** any Mendix CLI project | any agent harness
 **Purpose:** Two different things refuse an agent's command, they look identical in the
 transcript, and only one of them can be fixed by editing a config file. Telling them apart is
 the whole skill. A session that guesses wrong spends its turns rewriting rules that could
@@ -38,8 +38,8 @@ turns.
    line**. So an allowlisted tool invocation stops matching the moment anything precedes it:
 
    ```
-   ./mxcli exec build.mdl -p App.mpr                  → matches an allowlisted ./mxcli rule
-   cd /path/to/project && ./mxcli exec build.mdl ...  → matches NOTHING. The rule is irrelevant
+   bin/mendix-gate.sh check 12                        → matches an allowlisted bin/mendix-gate.sh rule
+   cd /path/to/project && bin/mendix-gate.sh check 12 → matches NOTHING. The rule is irrelevant
    ```
 
    This is the single highest-yield check and it is invisible from the refusal text, because
@@ -59,11 +59,11 @@ turns.
      Reshape or ask the user to do it.
 
    **A model patch refused as destruction** is the toolkit's own case of this check. On
-   2026-09-27 on a field project, Claude Code's auto-mode classifier refused
-   `python3 patch.py Marketplace.mpr` as "Irreversible Local Destruction". The `.mpr` was
-   git-tracked and snapshotted. Reshape it to `./bin/exec.sh --patch patch.py`: the same
-   write, now with snapshot, mxbuild gate, restore and a BUILD-LOG row. It also matches an
-   allow rule the project already has, so the classifier no longer reviews it. The chain
+   2026-09-27 on a field project (old toolchain), Claude Code's auto-mode classifier refused
+   `python3 patch.py Marketplace.mpr` as "Irreversible Local Destruction"; the `.mpr` was
+   git-tracked. On Mendix CLI nothing patches the `.mpr` directly: the change goes in
+   `scripts/<row>.scm`, through MCP `read` then `apply` (one transaction), or with no server
+   running `bin/row.sh apply <row>`. That
    protects the model file and nothing else, so read what the script does outside the model
    before you run it. A project cannot widen the classifier any other way: Claude Code reads the classifier's trusted context (`autoMode`) only from the user's own
    and managed settings. It ignores both project settings files by design
@@ -101,8 +101,8 @@ checks, one named outcome — "I tried a few things" is not a result.
 Learned 2026-09-16 the same way: the rule was written into a project's `CLAUDE.md`, which is
 the wrong home twice over.
 
-- **`CLAUDE.md` is regenerated.** `mxcli init` overwrites it; only `bootstrap-project.md`
-  merges. A rule written there survives until the next init and then silently does not.
+- **`CLAUDE.md` is regenerated.** A scaffold run can overwrite it (the old tool's init did).
+  A rule written there survives until then and silently does not after.
 - **`CLAUDE.md` is Claude-specific.** Copilot, Cursor, Windsurf and the rest read their own
   files, and this toolkit's standing rule is that those per-tool files are **pointers, never
   copies**.

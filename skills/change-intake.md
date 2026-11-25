@@ -1,15 +1,15 @@
 # Change Intake — Log Feedback Before You Build It
 
 **Applies to:** `PROJECT.md` projects, Stage 2 onward.
-**Purpose:** log a change before any edit, then edit the highest artifact it alters; MDL last. `change-intake-detail.md`.
+**Purpose:** log a change before any edit, then edit the highest artifact it alters; script last. `change-intake-detail.md`.
 **Trigger:** the user or a relayed stakeholder wants anything to differ (not a gate answer or finding).
 
-Wrong: "Sure, adding it now" → MDL, no row.
+Wrong: "Sure, adding it now" → script, no row.
 ## Row first, in `PROJECT.md` `## Change log`
 
 Columns: CR-NN (never reused), Date, Source, Verbatim ask (`\|` for a pipe), Class, Size, Entry artifact, Status, Closed-by. One ask, one row; status: open → refined → agreed → applied → proven, or `rejected — reason`.
 
-## Class → entry artifact (never the MDL)
+## Class → entry artifact (never the script)
 
 - **requirement** → BRD.
 - **decision** → new `CONFIRMED` row `supersedes D-NN`; old row `SUPERSEDED by CR-NN`, text untouched.
@@ -35,5 +35,5 @@ Lead: CR/decision rows, S edits; helpers never write `PROJECT.md`. ba-agent: BRD
 ## Done when
 
 - N asks → N rows; decisions superseded, not edited.
-- Every CR script ran via `./bin/exec.sh --cr CR-NN`.
+- Each CR script's header and commit name `CR-NN`.
 - At a module gate, `Change log:` reads `PASS` or each listed row is named; none lack Closed-by evidence.

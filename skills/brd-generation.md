@@ -1,8 +1,8 @@
 # BRD JSON Generation — Prompt Template
 **Applies to:** migration or requirements-driven build (works from documents/SME input — no legacy source needed).
-**Requires:** bash and Python 3 — this skill runs toolkit shell scripts. Run `bin/doctor.sh` once on a new machine; it names anything missing and how to get it. Windows: use Git Bash, and see the Prerequisites section of `conversion-runbook.md`.
+**Requires:** bash and Python 3 — this skill runs toolkit shell scripts. Run `bin/doctor.sh` once on a new machine; it names anything missing and how to get it. Windows: Git Bash (`conversion-runbook.md` Prerequisites).
 **Purpose:** How to synthesise KB files + extracted JSON into BRD (Business Requirements
-Document) JSON files — the structured handoff from analysis to MDL scripting.
+Document) JSON files — the structured handoff from analysis to row scripting.
 **Source:** reference sample — F001–F012 BRDs produced in conversation, 2026-05.
 
 ---
@@ -11,7 +11,7 @@ Document) JSON files — the structured handoff from analysis to MDL scripting.
 
 A BRD JSON file is a structured, machine-readable summary of ONE feature area. It combines
 information from multiple KB files and extracted JSON (screens, entities, logics) into a format
-that Claude uses when writing MDL domain model and microflow scripts. It contains use cases,
+that the build reads when writing domain model and microflow row scripts. It contains use cases,
 domain entities, microflows to build, pages to build, and integration stubs needed.
 
 **A BRD's scope is whatever is listed in its `modules[]`, and that is an array of 1..n.**
@@ -212,7 +212,7 @@ need no build-plan row of their own.
 
 ### Keys the scaffolders add that the block above does not show
 
-Verified against `pipelines/*/pipeline/generators/brd-mappers/`. These are real, they are on
+Verified against upstream `pipelines/*/pipeline/generators/brd-mappers/`. These are real, they are on
 every scaffolded BRD, and they were missing from this document — which is part of why readers
 of BRDs kept guessing at the shape.
 
@@ -234,7 +234,7 @@ tolerate all of them.
 
 ## Automated BRD Scaffolding (run before Step 1)
 
-Before writing BRDs manually, run the automated BRD mapper layer if a code extraction pipeline is available.
+Before writing BRDs manually, run the automated BRD mapper layer if a code extraction pipeline is available. Pipelines are cut from this fork: the two `node` lines run only where one was fetched from upstream.
 This produces a `{ModuleName}.brd.json` scaffold per module in `knowledge-base/brd/`.
 
 ```bash
@@ -421,29 +421,29 @@ run poisons one file instead of a capability.
 
 ---
 
-## From BRD to MDL
+## From BRD to row scripts
 
-Once a BRD is complete, the MDL scripting phase reads it directly:
+Once a BRD is complete, each build-plan row (`brd-to-build-plan.md`) reads it and
+becomes one `scripts/<row>.scm`:
 
-1. **Domain model script** — read `domainEntities` array → write `CREATE PERSISTENT ENTITY` MDL
-2. **Microflow scripts** — read `microflows` array → write `CREATE MICROFLOW` MDL
-3. **Page scripts** — read `pages` array → write `CREATE PAGE` MDL
-4. **Stub scripts** — read `integrations` array → write `CREATE MICROFLOW STUB_...` MDL
+1. **Domain rows** — read `domainEntities` → `add-entity!`, `add-attributes!`, access rules in the same `apply`
+2. **Microflow rows** — read `microflows` → server skill `mendix-microflows`
+3. **Page rows** — read `pages` → server skill `mendix-pages`
+4. **Stub rows** — read `integrations` → one `STUB_...` microflow each
 
-Each BRD becomes 3-5 layered MDL scripts (layer1: domain, layer2: microflows, layer3: pages).
-Execute domain model first — microflows and pages reference entities that must already exist.
+Domain rows first — microflows and pages reference entities that must already exist.
 
 ---
 
 ## Tips from ACME01
 
 - **One BRD session at a time.** Don't try to write all 12 BRDs in one session.
-  Write F001, validate it, use it to generate MDL, learn what's missing, then write F002.
+  Write F001, validate it, use it to write its rows, learn what's missing, then write F002.
 - **BRDs are living documents.** Add `openQuestions` entries when you discover ambiguity
-  during MDL scripting. Resolve them with client, update the BRD.
+  during row scripting. Resolve them with client, update the BRD.
 - **Cross-BRD dependencies.** F001 may use entities from F003 (master data) and F006
   (common components). Write dependency BRDs first. Track in `cross-reference-map.json`.
 - **Language note.** BRDs may need to be written in the client's working language rather
   than English — ask at Stage 0, it is not a late-stage detail. The structure is identical
   in any language; only the prose changes. If you do write non-English BRDs, keep entity,
-  microflow and page *identifiers* in English so the generated MDL stays readable.
+  microflow and page *identifiers* in English so the row scripts stay readable.

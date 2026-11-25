@@ -1,6 +1,6 @@
 # Change Intake — Detail: Why, Worked Example, Apply, Prove, Gate Check
 
-**Applies to:** any mxcli project with a `PROJECT.md` (migration, requirements-driven, greenfield, change an existing app), from Stage 2 onward.
+**Applies to:** any Mendix CLI project with a `PROJECT.md`, from Stage 2 onward.
 **Purpose:** the on-demand half of `change-intake.md`. That file is the baseline core every lead and ba-agent session reads. Read this one to apply or prove a change request, when a class, size or status is unclear, or to explain the `Change log:` gate line.
 **Owns:** nothing: `change-intake.md` owns the `## Change log` table and the classes, sizes and statuses. `conversion-runbook.md` §3b (drift-sync) is this loop's BRD-flush step.
 
@@ -8,13 +8,13 @@
 
 ---
 
-## Why this exists: the change went into MDL, every time
+## Why this exists: the change went into the script, every time
 
-Across 12 mid-build changes on real projects:
+Across 12 mid-build changes on real projects (old toolchain):
 
 | What happened | Count |
 |---|---|
-| Change applied straight in an MDL script | 12 of 12 |
+| Change applied straight in a build script | 12 of 12 |
 | BRD, build plan or wireframe updated for it | 0 of 12 |
 | `[sync: … UNSYNCED]` drift markers ever written | 0 |
 | One screenshot-driven fix: rounds before it stuck | 4 (it regressed twice, and every gate was green both times) |
@@ -29,18 +29,18 @@ The user, looking at the running app: *"The customer form also needs a VAT numbe
 **Wrong (what happened 12 times):**
 ```
 Sure — adding it now.
-  → mdlsource/0412-customer-vat.mdl   ALTER ENTITY + ALTER PAGE, exec, green
+  → scripts/0412-customer-vat.scm   entity + page changed, applied, check green
 PROJECT.md: no row.  F003.brd.json: no VAT.  wireframe: no field.  build plan: no step.
 Two sessions later a BRD-driven rebuild of the Customer page drops the field. Every gate is green.
 ```
 
 **Right:**
 ```
-Logged CR-07: requirement, small → F003.brd.json + Customer_Edit, then MDL.
+Logged CR-07: requirement, small → F003.brd.json + Customer_Edit, then the script.
   1. PROJECT.md ## Change log: CR-07 row, status agreed (user typed it, small)
   2. F003.brd.json: VATNumber attribute + its validation, a one-leaf edit by the lead
   3. Customer_Edit page built → before/after screenshot pair in design/ui-reviews/
-  4. ./bin/exec.sh --cr CR-07 mdlsource/0412-customer-vat.mdl
+  4. scripts/0412-customer-vat.scm, CR-07 in its header comment; commit "Step 0412 (CR-07)"
   5. Journey customer-edit asserts the field; CR-07 → proven, Closed-by: <commit>, journey customer-edit
 ```
 The extra cost is two lines of text and one BRD leaf. The next agent that reads F003 gets VAT.
@@ -64,7 +64,7 @@ Append a row to `PROJECT.md` → `## Change log` (the one decision register; no 
 
 ## Step 2 — Classify and size
 
-**Class → entry artifact.** The entry artifact is the highest layer the change alters. It is never the MDL.
+**Class → entry artifact.** The entry artifact is the highest layer the change alters. It is never the script.
 
 | Class | What changed | Entry artifact |
 |---|---|---|
@@ -100,11 +100,11 @@ A row the user rejects is kept, with Status `rejected — <reason>`. A rejected 
 ## Step 4 — Apply: top down, as far down as needed
 
 1. Edit the entry artifact (Step 2).
-2. The BRD stays the source of truth. The module brief's `### Build steps` table is updated, with a CR-tagged row such as `CR-07-1`, for every CR that touches that module's build steps, screens, access or rules, so `context-pack.sh <Module> CR-07-1` finds it. Every CR that adds work also gets a build-plan row tagged `CR-NN`: **S** one row in the module's own phase, **M** and **L** wait for a change round (a follow-up adds the full "unplanned changes" view and change rounds). An agreed CR that is not built yet is *waiting*. Surface it at session start and at module close; never let it drop out of sight.
-3. Then write the MDL and run it with `./bin/exec.sh --cr CR-NN <script>`. The tag lands in the BUILD-LOG detail cell, and that BUILD-LOG row is the evidence for Step 5.
+2. The BRD stays the source of truth. The module brief's `### Build steps` table is updated, with a CR-tagged row such as `CR-07-1`, for every CR that touches that module's build steps, screens, access or rules, so `bin/mendixcli-pack.sh <Module> CR-07-1` finds it. Every CR that adds work also gets a build-plan row tagged `CR-NN`: **S** one row in the module's own phase, **M** and **L** wait for a change round. An agreed CR that is not built yet is *waiting*. Surface it at session start and at module close; never let it drop out of sight.
+3. Then write `scripts/<row>.scm`, CR id in its header comment, run the row, and name `CR-NN` in the `Step <n>` commit: that commit is Step 5's evidence. No Mendix CLI equivalent of `--cr`: nothing writes the tag for you.
 4. Set the status to `applied` and fill Closed-by with the commit that holds the artifact edit.
 
-**Owners**, expanded. The source is `change-intake.md` → Owners; this table only spells it out (it replaces the split that `agent-roles.md` lanes contradicted):
+**Owners**, expanded. The source is `change-intake.md` → Owners; this table only spells it out:
 
 | Duty | Owner |
 |---|---|
@@ -144,7 +144,7 @@ The first is not evidence that nothing changed (see above). The second is what `
 ## Checking each Done-when line
 
 - **Asks → rows:** every change the user asked for in this session has a CR row. N asks give N rows. Count them in the transcript before you claim the module gate.
-- **No MDL before the row:** every `mdlsource/` script written for a CR was executed with `--cr CR-NN`. Its BUILD-LOG row shows `cr: CR-NN`.
+- **No script before the row:** every script written for a CR carries `CR-NN` in its header comment and its `Step <n>` commit message: N CR scripts, N such commits.
 - **Gate line:** before a module gate, `Change log:` reads `PASS` (`N change request(s); every one applied with evidence, proven, or rejected`, or `0 change requests logged`), or every row it still lists under a `WARN` is named in your gate message with a reason.
 - **Evidence:** every `applied`/`proven` row has a Closed-by. Zero rows reported "no Closed-by evidence".
 - **Superseded, not edited:** every `decision` row has a new Decisions row. The old row's Status reads `SUPERSEDED by CR-NN`.
