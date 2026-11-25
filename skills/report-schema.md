@@ -1,20 +1,107 @@
-# `report.json` — the contract between measuring and rendering
+# Test evidence contract — `tests/results.jsonl` and `STAGE6-CLOSE.md`; `report.json` on the old route
 
-**Applies to:** any mxcli project running the journey-proof pipeline (`journey-proof.md`), or any
-project that wants a second instrument to appear in the same report as the first.
+**Applies to:** Mendix CLI 11.16.1 projects closing Stage 6 (Part 1). Part 2 applies only where the
+old instruments that write `docs/report.json` run.
 
-**Purpose:** one file that instruments **append to** and renderers **read only**. Neither imports
-the other, so the renderer can be swapped — static HTML, fleet dashboard, markdown — without
-touching a single harness, and a new instrument can be written against a written contract instead
-of against whatever the current renderer happens to parse.
+**Purpose:** the exact fields the test run writes and the exact lines the Stage 6 gate reads, so a
+close is written against the code and not against memory.
 
-**Upstream:** `journey-proof.md` (the verdict discipline this file encodes), `e2e-harness-base.md`
-(the harness the instruments live in).
-**Downstream:** anything that emits or reads `docs/report.json`.
+**Which part.** `docs/report.json` is never produced on the Mendix CLI route
+(`bin/gate-check.sh:2425-2426`). Part 2 stays because three consumers still read that file:
+`project-bin/report-disposition-check.sh:97` (run by `bin/gate-check.sh:3973`; file absent = it falls
+back to report prose), `project-tests/e2e/report-render.js`, and `bin/gate-check.sh:2284`.
 
-**Why it exists:** on the project where this was first measured, five instruments emitted **four
-incompatible verdict enums in three formats**. That, and not the absence of a dashboard, was the
-problem. Expect the same on any project that grew its instruments one at a time.
+---
+
+# Part 1 — Mendix CLI route
+
+## The producer: one line per step
+
+`record()` in `tests/lib.js` (`project-bin/journeys-lib.js:87-95`) appends to `tests/results.jsonl`
+only when it is given both `row` and `result` (line 90), which `step()` always does (line 132):
+
+```json
+{"t":"2026-11-09T10:00:00.000Z","run":"2026-11-09T09:58:12.345Z","id":"T-01","status":"PASS","scenario":"smoke","step":"signed-in-not-on-login"}
+```
+
+| Field | Value | Read by the gate |
+|---|---|---|
+| `t` | ISO time of the `record()` call (88) | yes — falls back to `time` |
+| `run` | ISO time the process started (16): one value per process | yes — groups a test's lines |
+| `id` | `String(row)`: the TEST-PLAN id, `T-<n>` | yes — falls back to `row` |
+| `status` | `PASS` or `FAIL` | yes — falls back to `result`; upper-cased |
+| `scenario`, `step` | the 2nd and 3rd argument of `step()` | no |
+
+Screenshot path and defect text are **not** in this file, only in `record()`'s second file
+(`journeys-lib.js:11`, `:89`). Append-only: never edit or delete a line
+to make a run pass; a newer run supersedes an older one.
+
+## The close file: `docs/progress/STAGE6-CLOSE.md`
+
+Six lines are gate rows. Each starts at the beginning of its line:
+
+```
+unhappy-path-testing: 14/14 cases PASS of 14 planned (T-02) evidence tests/results.jsonl
+journey-proof: 2/2 journeys PASS of 2 planned (T-01, T-02) evidence docs/progress/snapshots
+security-is-not-a-later-script: S-check 0 open of 31 entities, review report 2026-11-09
+app-rule 1: PASS two-session accept race, 3 runs (T-02)
+app-rule 8: PASS Default config demo mode off, no keys (grep, 0 hits)
+app-rule 9: N/A no list page filters by XPath
+```
+
+(the passing fixture of `tests/wave2/test-stage6-proof.sh`, rule 9 changed to show `N/A`).
+
+## What the gate reads — `bin/gate-check.sh <root> 6`
+
+Rows 1–7 in this order, the first miss is the verdict; rows 8–10 are reported together.
+
+| # | Check | Lines | Miss |
+|---|---|---|---|
+| 1 | A test surface: non-empty `test-report.html` (project root or `reports/`), or `docs/verification/report.html` + `docs/report.json` | 2278-2285, 2421 | PENDING |
+| 2 | A non-empty `ui-review-*.html` under a `ui-reviews/` folder | 2418, 2427 | PENDING |
+| 3 | Three proof lines `<skill>: <evidence>`, skill at line start, evidence 10+ characters, for `unhappy-path-testing`, `journey-proof`, `security-is-not-a-later-script` | 2435-2437 | PENDING |
+| 4 | No `app-rule N: partial` (any N, here or in `TEST-PLAN.md`) without a `DECISIONS.md` line holding a date `YYYY-MM-DD`, the text `ACCEPTED-RISK:` and `rule N` | 2308-2332 | FAIL |
+| 5 | `app-rule 1`, `app-rule 8`, `app-rule 9` each present as `PASS` + 4 or more characters, `N/A` + 9 or more, or `partial` with its accepted risk | 2333-2350 | wrong form FAIL; absent PENDING |
+| 6 | At least one `T-<n>` (digits) named anywhere in the file | 2352-2355 | FAIL |
+| 7 | `tests/results.jsonl` exists | 2356-2358 | FAIL |
+| 8 | Per named id: at least one line whose `id` equals it exactly and has a `t` | 2386-2396 | FAIL |
+| 9 | Per named id: the newest `run` (the one holding the latest `t`) is all `PASS` | 2397-2404 | FAIL |
+| 10 | Per named id: that run's latest `t` is not older than the latest time in column 1 of `docs/progress/GATE-LOG.tsv` | 2374-2383, 2405 | FAIL |
+
+`GATE-LOG.tsv` gets one line per `bin/mendix-gate.sh` run (`project-bin/mendix-gate.sh:34`), so every
+`check` or `build` after the tests makes them stale. **Order: last `bin/mendix-gate.sh build`, restart
+the app, run the named tests, then this gate.**
+
+Rules that follow from the code, each with the failure it prevents:
+
+- **Write ids out one by one.** `T-01..T-05` names two tests to the gate; three go unchecked.
+- **Every `T-<n>` in the file is a named test**, prose included. "T-09 not run" makes T-09 required.
+- **`app-rule` accepts `app-rule 1`, `app-rule-1`, a leading `- ` or `* `, any case** (2308). A later
+  line for the same rule replaces an earlier one (2313).
+- **`partial` is a FAIL until the risk is accepted in writing, dated** — the round-2 pilot passed
+  the gate with rules 1, 8 and 9 "partial".
+- **Rows 9 and 10 judge only the newest run.** A process that reran one step of T-01 after a fix
+  is T-01's newest run, and all-PASS: rerun the whole id (`journey-examples.md`).
+- **A proof line that only cites a file name is not a read** (`mendixcli-build-loop.md`): counts
+  with the denominator, `14/14 cases PASS of 14 planned`.
+- **The gate does not check** that an id exists in `TEST-PLAN.md`, how many steps a test has, the
+  screenshot, or what wrote the surface of row 1. Nothing on this route writes `test-report.html`
+  (none found by grep): say in the close what produced the file you put there.
+
+Verdict words on this route are `PASS` and `FAIL` per step: lib.js cannot say "did not run". A test that did not run has **no line**, and row 8 reports it. Never write a PASS line by
+hand for a step that was not executed.
+
+---
+
+# Part 2 — old route only: `docs/report.json`
+
+> **Not produced on the Mendix CLI route.** Its producers (`project-tests/e2e/journey-runner.js` data
+> and trace rungs, the model catalog file, the old tool's query command) need the old tool. Read
+> this part only to understand the three consumers above. Commands quoted below are the old tool's.
+
+One file that instruments **append to** and renderers **read only**; neither imports the other.
+It exists because five instruments on the first measured project emitted **four incompatible
+verdict enums in three formats**.
 
 > **Scope note, and it is load-bearing.** The journey ships **five rungs and seven mutants**
 > (`journey-proof.md`; rungs 3 and 4 each carry two mutants). Rungs 6 and 7 in this schema are
@@ -51,8 +138,7 @@ Two corollaries that are not negotiable:
 ## Shape
 
 Every literal below is a **placeholder in an invented domain** — a purchase-request app with a
-`Procurement` module, the same domain as `examples/journeys/*.json`. Nothing in it corresponds to
-any real project. The **Deriving the values** section says where each one actually comes from.
+`Procurement` module. Nothing in it corresponds to any real project. The **Deriving the values** section says where each one actually comes from.
 
 ```jsonc
 {
@@ -206,8 +292,8 @@ literal copied from another project's report is a fabricated measurement.
 | `run.env.baseUrl` | Host + `APP_PORT` from `.claude/loop/stack.env`, **with the ownership check below**. Never a literal port. There is no default port you may assume. |
 | `run.env.user` | The identity the harness actually authenticated as (`TEST_USER`, resolved by `tests/e2e/config.js`) — **not** the journey's `persona` field, which is a label the runner never authenticates with. When they differ, that difference is itself a finding. |
 | `run.env.userFallbackUsed` | `true` whenever the harness fell back from the intended user to an admin identity. A silent admin degrade bypasses exactly the role grants the run exists to test. |
-| `checks[].module` | A module name from `SHOW MODULES`. An **empty Source column = first-party** (so is one reading only "Protected AddOn/Solution", mxcli v0.28+: an export level, not an origin); any other value is a marketplace/imported module and is not yours to report on. |
-| `checks[].detail` selectors | `.mx-name-<widgetName>`, where `<widgetName>` is read from `DESCRIBE PAGE <Module>.<Page>` — or from a widget dump of the live page (`e2e-harness-base.md` step 1). **Never invented, never carried between projects.** |
+| `checks[].module` | A first-party module name read from the model's module list; a marketplace/imported module is not yours to report on. |
+| `checks[].detail` selectors | `.mx-name-<widgetName>`, with `<widgetName>` read from the page in the model or from a widget dump of the live page (`e2e-harness-base.md` step 1). **Never invented, never carried between projects.** |
 | `walks[].steps[].page.qualifiedName` | Resolved by intersection against the model catalog — see *Page resolution is an intersection*. Never typed by hand. |
 | `checks[].requirement`, `coverage[].brd` | BRD ids and pointers that resolve in **this** project's `analysis/**/F<NNN>.brd.json`. A pointer that does not resolve is worse than `null`. |
 | `coverage[].source` | `architecture/coverage-ledger.md` for a single-BRD project, or `architecture/modules/<Module>/coverage-ledger.md` per module. |
@@ -219,9 +305,8 @@ literal copied from another project's report is a fabricated measurement.
 
 ## Corrections from first contact with real data
 
-The shape above was written before any instrument had emitted against it. Building the normalizer
-over five live artifacts bent it in ten places. These are part of the contract, not deviations
-from it — expect a new project to rediscover them if it skips this table.
+The shape above was written before any instrument had emitted against it; building the normalizer
+over five live artifacts bent it in ten places. These are part of the contract.
 
 | # | Correction | Why the original was wrong |
 |---|---|---|
@@ -238,10 +323,8 @@ from it — expect a new project to rediscover them if it skips this table.
 
 Instruments also carry `canExpressFault` / `expressibleVerdicts[]` / `evidenceStrength`, which make
 rule 5 machine-readable: an instrument whose dialect has no "did not run" state cannot be trusted
-to report one, and the renderer must weight its greens accordingly rather than treating all greens
-alike. **Calibration from the measured project: 98 of 163 checks came from such an instrument** —
-expect the majority of a mature harness's checks to be structurally incapable of saying `fault`
-until they are migrated.
+to report one, and the renderer must weight its greens down. **Calibration: 98 of 163 checks came
+from such an instrument.**
 
 ---
 
@@ -270,17 +353,16 @@ numbered. Do not build tooling on rung numbers.
 
 ### The data effect — three claims, not one
 
-Earlier drafts of this contract wrote the data effect as
-`"writes": {"entity", "delta", "associations"}`. **That shape is wrong and describes only the
-first of rung 4's three claims.** A runner emitting it cannot express "saved *with* its
-association" or "…pointing at the *right* one", so a second project building to that shape would
-silently ship one third of the rung and still report `pass`. Set-ness is not correctness.
+Earlier drafts wrote the data effect as `"writes": {"entity", "delta", "associations"}`. **That shape
+describes only the first of rung 4's three claims**: a runner emitting it cannot express "saved *with*
+its association" or "…pointing at the *right* one", ships one third of the rung and still reports
+`pass`. Set-ness is not correctness.
 
 The real shape:
 
 ```jsonc
 "data": {
-  "creates": "<Module>.<Entity>",        // qualified name from SHOW ENTITIES IN <Module>
+  "creates": "<Module>.<Entity>",        // qualified name, read from the model
   "delta":   1,                          // claim 1 — something was saved
 
   "scope":   { "newRowsBy": "id" },      // MANDATORY when either claim below is present
@@ -299,10 +381,8 @@ The real shape:
 }
 ```
 
-Every name in it is derived, never typed from memory: `creates` and `assocMustBeSet[].entity` /
-`.target` from `SHOW ENTITIES IN <Module>`, `.assoc` from `DESCRIBE ENTITY <Module>.<Entity>`,
-`mustPointAt.attr` from that same describe, and `{{seedKey}}` from the journey's own `seeds`
-block.
+Every name in it is derived from the model (entity, association and attribute names as the model
+lists them; `{{seedKey}}` from the journey's own `seeds` block), never typed from memory.
 
 **`scope` is not optional decoration.** Without it, claims 2 and 3 are evaluated over the whole
 table and give false verdicts in *both* directions: `mustPointAt` passes on a row a previous run
@@ -332,12 +412,11 @@ absent or the page's size budget would be exceeded.
 
 # Schema 1.1 — the report is a per-persona journey, not a test log
 
-Minor bump: every field is additive, so a 1.0 renderer warns and draws what it knows. One thing
-that is *not* additive in spirit is called out below — the journey rows of `checks[]` become
-derived rather than independently read.
+Minor bump, additive: a 1.0 renderer warns and draws what it knows. One change is not additive in
+spirit — the journey rows of `checks[]` become derived (below).
 
-The requirement 1.1 exists to serve: for **every page in the end-to-end process**, the report must
-answer six questions, in this order, per persona.
+For **every page in the end-to-end process**, the report answers six questions, in this order, per
+persona.
 
 | # | Question | Where 1.1 answers it |
 |---|---|---|
@@ -348,26 +427,23 @@ answer six questions, in this order, per persona.
 | 5 | Does the page reflect its **wireframe**? | `page.rung6` — *separate instrument, see the scope note* |
 | 6 | Does it reflect general **design practice**? | `page.rung7[]` — *separate instrument, see the scope note* |
 
-"UI test" in questions 5 and 6 means *does the screen look the way we said it would*. It is not a
-unit test, and a green unit suite says nothing about either. **Questions 5 and 6 are answered only
-when `design-audit.js` is installed, and its answers are not gate-citable** (scope note, top).
-When it is absent, say so as its own finding rather than silently absorbing its scope.
+"UI test" in questions 5 and 6 means *does the screen look the way we said it would*; a green unit
+suite says nothing about either. **They are answered only when `design-audit.js` is installed, and
+its answers are not gate-citable** (scope note). When it is absent, say so as its own finding.
 
 ## `checks[]` is DERIVED from `walks[]`
 
 Until 1.1 the journey rows of `checks[]` and the rows inside `walks[]` were read out of the same
 artifact by two independent code paths, and nothing compared them. **Two structures that can
-disagree will.** On the live artifact they happened to agree — 22 walk checks, 24 result rows, zero
-verdict disagreements — which is precisely the state in which the first divergence ships unnoticed.
+disagree will.**
 
 From 1.1:
 
 1. Where a walk exists, **the walk is the checks**. `deriveWalkChecks()` emits one `checks[]` entry
    per walk-step check, with the same id the old path produced (`journey/<id>/step<n>/<slug>`), so
    `blocks[]` expansion and every existing dedupe still land.
-2. Attribution improves as a side effect: the walk carries its journey id and step ordinal
-   directly. The old path recovered both by matching a step-name prefix against the contracts,
-   first match wins.
+2. The walk carries its journey id and step ordinal directly; the old path recovered both by
+   matching a step-name prefix against the contracts, first match wins.
 3. The raw results array is read for exactly two things — rows no walk step owns (login, the
    end-state query) — and reconciliation.
 4. Reconciliation is a **check**, not a comment: `derivation/<journey>/walk-is-the-source` is
@@ -416,28 +492,22 @@ Two consequences, both load-bearing:
 - **No wireframe drawn ⇒ `rung6: "skipped"`, and rung 7 still runs.** Skipped is not a pass: the
   page was built without a drawing to build it against. Rung 7 needs no wireframe, which is the
   entire point of rung 7.
-- **`partially-read` degrades rung 6 to `fault`.** Under **mxcli issue #891**, an object-list
-  item's content-slot children are never read: a DataGrid2 inside an Accordion describes as an
-  empty group and a class sweep reports clean **without having looked**. When
+- **`partially-read` degrades rung 6 to `fault`.** The old tool never read an object-list item's
+  content-slot children (its issue #891): a DataGrid2 inside an Accordion describes as an empty group
+  and a class sweep reports clean **without having looked**. When
   `design-audit/read/<page>/complete` is `fault`, every class finding under that page is a *lower
-  bound*, and a `pass` computed from a page only half seen is not a pass — it is rewritten to
-  `fault`, and the page must be reviewed by hand (`module-review.md` §4b). Calibration: **6 of 19
-  in-scope pages** were in this state on the measured project. Expect a meaningful minority, not a
-  rarity.
+  bound*; a `pass` from a page only half seen is rewritten to `fault`, and the page is reviewed by
+  hand (`module-review.md` §4b). Calibration: **6 of 19 in-scope pages**.
 
 ### Page resolution is an intersection, never a pick
 
 A walk step says `.mx-name-dvRequestForm`; only the model knows that several pages declare a widget
-by that name. The normalizer reads the model catalog **read-only** (a `sqlite3 SELECT` against
-`.mxcli/catalog.db` — no mxcli invocation, nothing that touches the `.mpr`) and intersects:
-
-1. Widgets the step asserts about the page it is *on* — `expects.landsOn` and every `widget X`
-   check. Action selectors are excluded here: a navigation click is issued from the *previous* page.
-2. Still ambiguous → narrow to the in-scope set. An out-of-scope orphan is not where a walked
-   persona is standing.
-3. Still ambiguous → intersect with actions performed anywhere in the contiguous run of steps
-   sharing one landing selector, greedily, skipping any that would empty the set. This tie-break is
-   **labelled WEAK** in `resolvedBy` and its `page-join` check is `manual`, not `pass`.
+by that name. The normalizer reads the old tool's model catalog file **read-only** (no producer in
+this fork) and intersects: (1) widgets the step asserts about the page it is *on* — never action
+selectors, a navigation click is issued from the *previous* page; (2) still ambiguous → narrow to the
+in-scope set; (3) still ambiguous → intersect with actions in the contiguous run of steps sharing one
+landing selector. Tie-break 3 is **labelled WEAK** in `resolvedBy` and its `page-join` check is
+`manual`, not `pass`.
 
 **Unresolved ⇒ `qualifiedName: null` and both design rungs are `fault`.** Attaching a wireframe
 verdict to a page we could not identify is worse than admitting the hole. Every step also gets a
@@ -453,17 +523,13 @@ verdict to a page we could not identify is worse than admitting the hole. Every 
 ]
 ```
 
-Calibration from the measured project: **9 roles resolved to 4 distinct in-scope page sets, and six
-of those roles saw the byte-identical five pages.** Six identical persona reports would present as
-thoroughness the very fact being reported, so the renderer emits **one section per SET**, named for
-every role that shares it, and the normalizer raises
-`scope/security-does-not-differentiate-personas` as a **`fail`**.
-
-On that project the upstream `page-scope.json` and the normalizer's own count **disagreed**: the
-artifact declared 3 distinct sets, its own role list contained 4. The difference was the empty one
-— a role that reaches nothing in scope. **A role with no reachable surface is still a distinct set
-and still a finding**, so the normalizer counts it, keeps the empty set visible, and raises
-`scope/distinct-role-set-count-agrees` as a `fail` rather than silently preferring either number.
+Calibration: **9 roles resolved to 4 distinct in-scope page sets, and six of those roles saw the
+byte-identical five pages.** Six identical persona reports would present as thoroughness the very
+fact being reported, so the renderer emits **one section per SET**, named for every role that shares
+it, and the normalizer raises `scope/security-does-not-differentiate-personas` as a **`fail`**.
+**A role with no reachable surface is still a distinct set and still a finding**: the normalizer
+counts it, keeps the empty set visible, and raises `scope/distinct-role-set-count-agrees` as a `fail`
+when the upstream scope file's count disagrees, rather than silently preferring either number.
 
 ## `pageCoverage` — the denominator, and the honest headline
 
@@ -485,33 +551,19 @@ The renderer promotes `uncovered` to the **verdict headline**, above the pass/fa
 every other number on the page is a statement about the walked minority. A pass count next to a
 denominator nobody printed is the false green this contract exists to retire.
 
-Calibration: the measured project had **19 in-scope pages and 2 of them walked**. Expect single
-digits to low tens walked on a first pass, against an in-scope denominator in the tens — and expect
-the raw project page count (all modules, all imported) to be an order of magnitude larger, which is
-exactly why `inScope` and not the raw count is the denominator.
+Calibration: **19 in-scope pages, 2 walked**. `inScope`, not the raw project page count (an order
+of magnitude larger with imported modules), is the denominator.
 
 ## `run.env.ownership` — which application did you actually measure?
 
 `ownership` and `ownershipBasis` sat in this schema from the first draft and **nothing wrote them**,
-so every report to date was silent about which application it measured. That went from theoretical
-to measured the day a harness was pointed at a port another project's app was serving on, and
-reported normally.
-
-`tests/e2e/config.js` resolves them:
-
-| Value | Means | Basis |
-|---|---|---|
-| `verified` | a container published this port **and** its compose `working_dir` label is this project — the one identity claim that cannot be true of two projects at once; or a live `mxcli run --local` whose `.mxcli/run-local.json`, beside this project's `.mpr`, names the port (`APP_SOURCE=run-local`) | `APP_OWNERSHIP=verified` in `.claude/loop/stack.env`, written by `bin/test-stack-up.sh` |
-| `asserted` | an operator said so and nothing checked | an `APP_PORT` env var, or the project's deployment config |
-| `unknown` | a Mendix answered and nothing more | a guess, or a `stack.env` predating the marker |
-
+until a harness was pointed at a port another project's app was serving on, and reported normally.
+`tests/e2e/config.js` resolves them: `verified` (the stack file carries an ownership marker written
+by the script that started this project's app — a script cut from this fork), `asserted` (an
+operator set `APP_PORT`; nothing checked), `unknown` (a Mendix answered and nothing more).
 `config.js` **refuses to run** (`exit 2` = instrument fault, never `1` = finding) on anything below
-`asserted` unless an explicit override env var is set.
-
-The normalizer prefers an **instrument-recorded** ownership over its own after-the-fact detection:
-the instrument knows which app it actually talked to; the normalizer can only inspect the
-environment afterwards. `ownershipBasis` is then prefixed with the artifact that carried it.
-Missing on every artifact ⇒ fall back to detection; missing there too ⇒ `unknown`, never a guess
+`asserted` unless an explicit override env var is set. The normalizer prefers an
+instrument-recorded ownership over its own detection; missing everywhere ⇒ `unknown`, never a guess
 dressed as a fact.
 
 ## Verdict discipline in 1.1 — unchanged, and not weakened
@@ -520,17 +572,15 @@ dressed as a fact.
 
 - `fault` is **never amber** and never renders green. Amber reads "ran, degraded"; the truth is
   "nothing here". It is the only achromatic + dashed + hatched state in the renderer.
-- `partially-read` (mxcli #891 / lost content slots) → `fault`.
+- `partially-read` (lost content slots) → `fault`.
 - `skipped` on rung 6 means *no wireframe was drawn*, not *the page is fine*.
 - **Measured** and **judged** stay unblended, and `declared` (never ran) is a third value that is
   neither.
 - A report with zero checks says **`NOT MEASURED`**, not pass.
 - Every behavioural check green with the design rungs red renders **`FAILED ON DESIGN`**, tested
-  *before* the generic incomplete branch. "INCOMPLETE — N were never measured" is technically true
-  and reads as an instrument problem, which invites the reader to assume the pages are fine. They
-  are not known to be. A page that works and looks wrong is a page that ships wrong.
-  (Because rungs 6–7 are not gate-citable, a `FAILED ON DESIGN` headline is a signal to a human,
-  not a gate verdict.)
+  *before* the generic incomplete branch: "INCOMPLETE — N were never measured" invites the reader
+  to assume the pages are fine. A page that works and looks wrong is a page that ships wrong.
+  (Rungs 6–7 are not gate-citable, so this headline is a signal to a human, not a gate verdict.)
 
 ## Versioning
 
@@ -538,34 +588,17 @@ dressed as a fact.
 **warns on a newer minor**, rendering the fields it knows. Instruments emitting an older minor are
 read as-is with missing fields treated as `null` — never as `false`, and never as `pass`.
 
-Measured, unpiped so the exit code is the renderer's and not a downstream tool's:
-
-| `schemaVersion` | Behaviour | rc |
-|---|---|---|
-| `2.0` | REFUSED, major mismatch | **2** |
-| absent | REFUSED, undeclared contract | **2** |
-| `1.1` | rendered | 0 |
-| `1.2` | rendered (current) | 0 |
-| `1.3` | WARNING on stderr, page rendered | 0 |
-| `1.4` | WARNING on stderr, page rendered | 0 |
-
 ---
 
 # Schema 1.2 — every hole says what would close it
 
-Additive minor. A 1.1 renderer warns and renders every field it already knew; nothing was removed
-and no field changed meaning.
+Additive minor.
 
 ## The measured problem
 
-The 1.1 render of the measured project's report contained the string **"DID NOT RUN" 135 times**
-and the strings *"next step"*, *"remediation"* and *"how to fix"* **zero times**. Every one of
-those 135 rows correctly refused to be green — the verdict discipline held — but a reader could not
-act on any of them. Two further gaps in the same render:
-
-- the findings table had **no column naming the page**, so dozens of design findings rendered as
-  `no invented classes` with nothing saying *which page*;
-- the report had **no next-steps section at all**, per page, per process or overall.
+The 1.1 render of the measured project's report said **"DID NOT RUN" 135 times** and *"next step"*
+**zero times**; the findings table had no column naming the page. Every row correctly refused to be
+green, and a reader could act on none of them.
 
 **A `fault` that does not say what would close it is a shrug wearing a verdict's clothes.**
 
@@ -593,7 +626,7 @@ Present on **every** check whose verdict is not `pass`. Absent on a pass (there 
 | `class: "unclassified"` with `action: null` is the ONLY honest fallthrough | The classifier must never invent plausible advice for a row it does not recognise. An unclassified row is a gap in the normalizer's remediation table, and the renderer says exactly that. |
 | The renderer emits `NO REMEDIATION DERIVED` for a non-pass with no `remediation` | Silence would read as "nothing to do". |
 | `measures` on a **group** is synthesised, never the first member's | A 32-check group first rendered one member's expectation sentence, presented as the loss of all 32. |
-| `needsApproval` is set wherever the fix is a model write | No `mxcli exec` without approval. The report must not hand a reader an action that quietly breaks that. |
+| `needsApproval` is set wherever the fix is a model write | No model write without approval. The report must not hand a reader an action that quietly breaks that. |
 | A remediation must not repeat the instrument's own guess | The runner writes e.g. *"collector down or tracing off"*. That is a guess, not a measurement; the remediation says so and supplies the two commands that decide it. |
 
 ## `nextSteps[]` — the same remediations, grouped and ranked
@@ -627,8 +660,7 @@ Ordering is **`tier`, then count descending, then id** — blast radius first, n
 | 99 | Unclassified — a gap in the remediation table |
 
 Tier 1 sits **above** tier 2 deliberately: the severed rows' own action is *"fix the blocking check
-first"*, so listing them above the guard told the reader to do nothing before telling them what to
-do.
+first"*.
 
 ## `walks[].steps[].checks[].checkId`
 
@@ -642,7 +674,7 @@ collection.
 | Section | Rule |
 |---|---|
 | **What to do next** | Second section on the page, above the persona tables. An empty `nextSteps[]` with findings present renders *"produced by a normalizer older than schema 1.2"* — never *"nothing to do"*. |
-| **Per-page next steps** | Rendered inside the walk under each page block. **Derived from that page's own checks, not from the project-wide group** — the first cut reused the group's action, and the panel under one page told the reader to go fix a different page in a different module. The group is used only for its rank, so the two orderings cannot disagree. |
+| **Per-page next steps** | Rendered inside the walk under each page block. **Derived from that page's own checks, not from the project-wide group** — the first cut reused the group's action and told the reader under one page to go fix a different page. The group is used only for its rank. |
 | **Per-process next steps** | Rendered at the end of each journey walk, deduped by class, ranked globally. |
 | **Findings table `Where` column** | `page` → `module` → `journey`, and `NOT ATTRIBUTED TO A PAGE` when none exists. Never a blank cell. |
 | Verdict vocabulary | **Unchanged.** `fault` is still achromatic, hatched, `DID NOT RUN`, never amber. An action is not a verdict and is not colour-coded. |
@@ -651,25 +683,15 @@ collection.
 
 # Rendering rules added 2026-08-20 — coverage is the headline
 
-**No schema change. No field added, none removed, nothing renamed, `schemaVersion` stays
-`1.2`.** Everything below is derived by the renderer from fields the contract already
-defines, so a 1.1 or 1.2 report renders under the new rules with no re-normalisation, and an
-older renderer reading the same file still works. It is written here because it changes what
-the report *says*, and this file is the contract for that.
+**No schema change; `schemaVersion` stays `1.2`.** Everything below is derived by the renderer from
+fields the contract already defines. It is written here because it changes what the report *says*.
 
 ## The measured problem, again, one layer up
 
-PROJECT-A, `docs/report.json` at 1.2: **611 checks — 205 pass, 23 fail, 353 fault, 30
-skipped.** A human read the rendered page as "roughly 90% healthy". It is 205 of 611 — **34%
-executed and agreed, and 58% never ran at all.** Four instruments were at verdict `fault` for
-the entire run (coverage-ledger, conformance, deferrals, full-app-walkthrough). A hand
-walkthrough minutes later found a runtime crash, a broken widget, an unstyled page and a live
-data-integrity bug, every one of them on a surface inside those 353.
-
-Every one of those 353 rows already rendered as `DID NOT RUN`. **The verdict discipline held
-perfectly and the report was still misread**, because the arithmetic a reader does in their
-head is done on whichever number is largest and highest on the page. Verdict-per-row is
-necessary and it is not sufficient; the *summary* has to carry the same discipline.
+PROJECT-A, `docs/report.json` at 1.2: **611 checks — 205 pass, 23 fail, 353 fault, 30 skipped.** A
+human read the page as "roughly 90% healthy". It is 34% executed-and-agreed and 58% never ran; a hand
+walkthrough minutes later found a runtime crash and a data-integrity bug inside those 353. The
+verdict per row held and the report was still misread: the *summary* has to carry the same discipline.
 
 ## The four rules
 
@@ -680,23 +702,15 @@ necessary and it is not sufficient; the *summary* has to carry the same discipli
 | 3 | **Counts are ordered not-run first.** The old counts row led with the pass cell, so the largest and greenest number was also the first one read. |
 | 4 | **"Did it produce anything" is its own axis**, beside the existing `evidenceStrength` / `canExpressFault` badges and distinct from the liveness verdict. An instrument with **no** `checks[]` entry is badged `NOTHING EXAMINED — NO CHECKS EMITTED`; one whose every check is `fault` is badged `EVERY CHECK DID NOT RUN (n of n)`. Both get the hatched hole treatment even when their own `verdict` is `pass`, and both are named in one alert rather than left to be counted off the tiles. |
 
-Nothing here blocks. No gate, no exit code, no refusal to render — other projects run this
-renderer on their own reports and a change that stops their work gets switched off rather
-than obeyed. The number is made impossible to misread instead.
-
-**Vocabulary is reused, not invented.** `NOTHING EXAMINED` is `bin/open-questions.sh`'s rc-3
-state, and `bin/brd-report.sh` (exit 3) refuses outright to render a clean-looking zero over
-it — the closest existing precedent for this whole change. "cannot evaluate, which is not a
-pass" is `bin/gate-check.sh`'s wording, verbatim.
+Nothing here blocks: no gate, no exit code, no refusal to render. The number is made impossible
+to misread instead. 
 
 ## Instrument rows join to checks on the name before the first slash
 
 Rule 4 needs to know which checks an instrument appended. `instruments[].name` is sometimes
-per-module (`coverage-ledger/Sales`) while the checks it emits carry the base name
-(`coverage-ledger`), so **both sides are keyed on the segment before the first `/`**. A name
-that fails to join counts as *we could not tell*, never as *it produced nothing* — the flag
-is deliberately conservative, because a false "produced nothing" would be its own false
-signal. **If you add an instrument, make its `instruments[].name` and its
+per-module (`coverage-ledger/Sales`) while its checks carry the base name, so **both sides are keyed
+on the segment before the first `/`**. A name that fails to join counts as *we could not tell*,
+never as *it produced nothing*. **If you add an instrument, make its `instruments[].name` and its
 `checks[].instrument` share that first segment**, or its tile will under-report.
 
 ## Every absent artifact names what would write it
@@ -708,11 +722,9 @@ it, and the `missing` fault reason appends it:
 > without writing. `node tests/e2e/full-app-walkthrough.js` writes it; until it does, nothing
 > in this report is evidence about what it would have measured.
 
-Same house style as `bin/gate-check.sh:577`: name where it looked **and** what produces it.
-The walkthrough entries come from `project.config.js` → `walkthroughs[]`, not from literals.
-**Verified producers only** — a path with no entry says it has no entry and names the table
-as the gap, exactly as `class: "unclassified"` with `action: null` is the only honest
-fallthrough for a remediation. An invented command is worse than an admitted hole.
+Name where it looked **and** what produces it. **Verified producers only** — a path with no entry
+says it has no entry and names the table as the gap. An invented command is worse than an admitted
+hole.
 
 ---
 
