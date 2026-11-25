@@ -124,7 +124,9 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
 - **Two enabled scheduled events stop the runtime** (11.16.1: `set-scheduled-event!` accepts them with only info CI8436; whether the HOCON bug is fixed is UNVERIFIED, no run possible; keep one enabled until tested) (HOCON "Key … may not be followed by token" in StudioPro.conf):
   keep at most one enabled for local runs. (rc.2)
 - **Trial runtime licence**: 6 concurrent sessions; Playwright runs that skip sign-out leak them → HTTP 560 at
-  sign-in. The journey lib signs out; a jam is cleared by a restart (`keep-data`). (rc.10)
+  sign-in. The journey lib signs out. Sessions live in the database (`system$session`), so a restart with
+  `keep-data` does NOT clear a jam: run `delete from "system$session"` on the app's own database, or start with a
+  fresh database. (rc.10; corrected V 11.16.0 + 11.16.1, sessions survived restarts in both cook-off rounds)
 - A project-root `package.json` with `"type": "commonjs"` breaks MxBuild's web bundle: keep Playwright in `tests/`
   with its own package.json. (rc.10)
 
@@ -138,12 +140,26 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
 ## Found in arm H (2026-11-06)
 
 - **FIXED on 11.16.1 (model side): JSON structure, import/export mapping, Send REST request.** `create-json-structure!`,
-  `create-import-mapping!`, `create-export-mapping!`, `create-consumed-rest-service!` with `send-rest`, and
-  `create-published-rest-service!` exist and ran clean in `run-lisp`; prefer them to the Java route below, which was the
+  `create-import-mapping!`, `create-export-mapping!` and `create-consumed-rest-service!` with `send-rest` exist and
+  ran clean in `run-lisp` (`create-published-rest-service!` does not: next row); prefer them to the Java route below, which was the
   11.16.0 workaround (runtime behaviour UNVERIFIED 11.16.1). Old text: a working route is a Java
   action pair written on disk (`javasource/<module>/actions/X.java`, class `extends UserAction<T>`, constructor
   `(IContext context, java.lang.String _param)`) declared with `create-java-action!`: one does the HTTP GET, one flattens
   JSON into a non-persistent row entity. MxBuild compiles them (gate build PASS). (V 11.16)
+- **`create-published-rest-service!` is NOT clean on 11.16.1.** It empties the `variableType` of the operation
+  microflow's parameters, object, path and query String ones too (CE7701), makes object and `System.HttpRequest`
+  parameters Query parameters (CE0847), and fails with `(authentication Custom)`. There is no add-resource step.
+  Repair in the same script, then `mendix check`:
+  retype each parameter: `(transform! 'M.PUB_X.Param (lambda (p) (with p 'variableType '(DataTypes$StringType))))`
+  (or `'(DataTypes$ObjectType (entity M.Root))`); set each body `Rest$RestOperationParameter` `'parameterType 'Body`
+  and the operation's `'importMapping`; for custom auth create with Basic, then `transform!` `authenticationTypes`
+  to `'(Microflow)` with an `authenticationMicroflow`. To add a resource, `remove-element!` the service and create it
+  again with all resources, repeating the repairs. The raw request body is not reachable from a published
+  operation. (V 11.16.1, Linux x64 and arm64)
+- **Date format on a dynamic text or date picker** (11.16.1; missing on 11.16.0): select its `FormattingInfo`
+  `(select w (selector DynamicText (descendant FormattingInfo)))` and set `'dateFormat 'Custom` plus
+  `'customDateFormat "yyyy-MM-dd HH:mm:ss"`; default shows the day only. A date picker needs the same before it
+  accepts a typed ISO date (default: "Invalid date"). (V 11.16.1)
 - **Login widgets are refused on web pages**: LoginIdTextBox, PasswordTextBox, ValidationMessage, LoginButton give
   CE0572 (React client) and CE6086. The sign-in screen is `theme/web/login.html`; keep its element ids
   (usernameInput, passwordInput, loginButton, loginMessage); the runtime's login_i18n.js re-labels it ("Aanmelden"). (V 11.16)
@@ -206,7 +222,7 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
 
 - `(set-security-level! 'Off)` fails `MML2002`; it wants the lowercase symbol `'off`. (V 11.16.1, L-22)
 - A demo-user password under 12 characters fails `CW8465`: use 12+. `bin/mendix-postgres-run.sh` refuses a short `MX_ADMIN_PASSWORD` for the same reason. (V 11.16.1, L-22)
-- The trial licence caps concurrent sessions; the app answers HTTP `402` once the cap is hit: restart the runtime, do not retry in a loop. (V 11.16.1, L-22)
+- The trial licence caps concurrent sessions; the app answers HTTP `402` once the cap is hit. A restart does not clear it (sessions are in `system$session`, see "Trial runtime licence"): `delete from "system$session"` on the app's database; do not retry in a loop. (V 11.16.1, L-22)
 - `create-portable-package` refuses an output file that exists: `bin/mendix-gate.sh build` uses a fresh `mktemp` dir; delete or rename the file when calling it by hand. (V 11.16.1, L-21)
 - Stop the MCP server before `check`, `run-app` or packaging when the same `.mpr` is involved: the single-opener rule holds on 11.16.1 (`bin/mendix-serve.sh stop`; save first). (V 11.16.1, L-23)
 - `run-app` is HSQLDB only; it ignores `MX_*` / `MXRUNTIME_*` database settings. For PostgreSQL package with `create-portable-package`, then `bin/mendix-postgres-run.sh <app.zip>`. Never `include file("etc/Default")` in `Default.conf`: silently ignored (no logs, no admin user, errors `560` / "Security level should be set to CHECKEVERYTHING"). (V 11.16.1, L-19/L-20; the helper ran a blank app on PostgreSQL 16 on Linux x64: login page and admin login worked; persistence across a restart: see the next row)
