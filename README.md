@@ -710,6 +710,7 @@ Every mxcli project has a `.ai-context/skills/` directory (bundled by `mxcli ini
 | Any refused, denied or blocked command — BEFORE rewriting a permission rule and before telling the user a tool is blocked. A rule matches the START of the command line, so an allowlisted tool prefixed with cd matches nothing | `skills/agent-permission-friction.md` |
 | A page/grid/list/combobox renders or shows empty ('0 to 0 of 0', blank cells, zero rows, zero options) during UI review or an e2e run — before assuming a single cause (seed, access rule, datasource, binding) | `skills/empty-widget-triage.md` |
 | gate-check.sh reports a Stage 0 file not found that plainly exists — ANALYSIS_BASE falls back to project root until Stage 1; move the file, do not debug the script | `skills/gate-check-file-locations.md` |
+| A running app, package run or custom Java handler misbehaves: handler 404, session cap or zombie session, trial shutdown, constant not found in a package run, Basic-auth 401/403, stale runtime on the port, MCP tools missing | `skills/mendixcli-runtime-traps.md` |
 <!-- ROUTING:END -->
 
 ---

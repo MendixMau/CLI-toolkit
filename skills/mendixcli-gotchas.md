@@ -93,6 +93,7 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
 
 ## Running the app
 
+Runtime, package-run and session traps after the first start (handlers, trial licence, Basic auth, stale runtimes): `skills/mendixcli-runtime-traps.md`.
 - **A blank app from `create-project` cannot run** (V 11.16.0, `start-app!` and `app run` alike; on 11.16.1 a blank app made by `init-project.sh --blank` started with `(start-app! 'keep-data)` in 32 s on Linux, 2026-11-18, V 11.16.1; keep init's fixes):
   1. exit 111 "Security level should be set to CHECKEVERYTHING" (B-1): set it (above).
   2. exit 104 "Missing microflow constant definitions" (B-2): the runtime reads constants only from the Default
