@@ -7,7 +7,8 @@
 #   CLAUDE.local.md            Wiring block + routing: runbook for P-4, Mendix CLI build loop for 5-7, baseline table
 #   .claude/agents/*.md        ba, architect (Stages P-4), build, gate, test (Sonnet), review (Opus); placeholders filled
 #   .claude/settings.json      denies (push, pkill, secrets reads, toolkit edits, --no-verify) + BG wait ceiling 0
-#   .mcp.json                  server `mendix`: http, ${MENDIX_MCP_URL}, Authorization: Bearer ${MENDIX_MCP_TOKEN}
+#   .mcp.json                  server `mendix`: stdio, `sh bin/mendix-mcp.sh` (starts or reuses the HTTP server and relays to it;
+#                              no MENDIX_MCP_URL / MENDIX_MCP_TOKEN needed before Claude Code starts, issue #30)
 #   .mendix-port               a free local port for bin/mendix-serve.sh (only when no server/URL is given)
 #   bin/                       mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh mendixcli-pack.sh
 #                              mendix-linux mendix-container.sh (container mode, image from project-bin/ham-linux.Dockerfile)
@@ -232,11 +233,17 @@ else:
     json.dump(s, open(p, "w"), indent=2); print("init: .claude/settings.json (env + denies merged)")
 p = os.path.join(root, ".mcp.json"); m = load(p) if os.path.exists(p) else {}
 if m is None: print("init: skip .mcp.json (not valid JSON, left as is)")
-elif "mendix" in m.get("mcpServers", {}): print("init: skip .mcp.json (server mendix already defined)")
 else:
-    m.setdefault("mcpServers", {})["mendix"] = {"type": "http", "url": "${MENDIX_MCP_URL}",
-        "headers": {"Authorization": "Bearer ${MENDIX_MCP_TOKEN}"}}
-    json.dump(m, open(p, "w"), indent=2); print("init: .mcp.json (server mendix)")
+    # Issue #30: the env-var http entry never connected when nothing set the variables before Claude Code started.
+    # Only an entry that still equals what an earlier init wrote is replaced; an edited one is left alone.
+    OLD = {"type": "http", "url": "${MENDIX_MCP_URL}", "headers": {"Authorization": "Bearer ${MENDIX_MCP_TOKEN}"}}
+    NEW = {"type": "stdio", "command": "sh", "args": ["bin/mendix-mcp.sh"]}
+    cur = m.get("mcpServers", {}).get("mendix")
+    if cur is None or cur == OLD:
+        m.setdefault("mcpServers", {})["mendix"] = NEW
+        json.dump(m, open(p, "w"), indent=2)
+        print("init: .mcp.json (server mendix: stdio launcher bin/mendix-mcp.sh%s)" % (", replaced the env-var http entry" if cur == OLD else ""))
+    else: print("init: skip .mcp.json (server mendix already defined)")
 PY
 if [ ! -e "$PROJECT_DIR/.mendix-port" ] && [ -z "${MENDIX_MCP_URL:-}" ] && [ -z "${MENDIX_MCP_PORT:-}" ]; then
   python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])' > "$PROJECT_DIR/.mendix-port"
@@ -245,7 +252,7 @@ fi
 
 # ---------- 6. project scripts, tests lib, scripts/, .gitignore ----------
 mkdir -p "$PROJECT_DIR/bin" "$PROJECT_DIR/scripts" "$PROJECT_DIR/tests"
-for f in mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh mendixcli-pack.sh mcp-call.py run-settings.scm mendix-linux mendix-container.sh mendix-java.sh mendix-bin.sh mendix-postgres-run.sh; do
+for f in mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh mendixcli-pack.sh mcp-call.py mendix-mcp.sh mendix-mcp-bridge.py run-settings.scm mendix-linux mendix-container.sh mendix-java.sh mendix-bin.sh mendix-postgres-run.sh; do
   src="$TOOLKIT_ROOT/project-bin/$f"; dst="$PROJECT_DIR/bin/$f"; tmp="$(mktemp)"
   if [ "$f" = mendixcli-pack.sh ]; then sed "s#\${MXTK_ROOT:-\$(dirname \"\$0\")/..}#\${MXTK_ROOT:-$TOOLKIT_ROOT}#" "$src" > "$tmp"; else cp "$src" "$tmp"; fi
   if [ ! -e "$dst" ]; then cp "$tmp" "$dst"; chmod +x "$dst"; say "created bin/$f"
@@ -263,4 +270,4 @@ for l in .mendix-serve/ .mendix-cache/ deployment/ app/.mendix-cache/ app/deploy
   grep -qxF "$l" "$gi" || echo "$l" >> "$gi"
 done
 [ "$SOURCES_MODE" = ignore ] && { grep -qxF "sources/" "$gi" || echo "sources/" >> "$gi"; }
-say "done. Next: eval \"\$(bin/mendix-serve.sh env)\" && bin/mendix-serve.sh start, then start Claude Code in $PROJECT_DIR"
+say "done. Next: start Claude Code in $PROJECT_DIR (.mcp.json starts the Mendix MCP server through bin/mendix-mcp.sh; no eval step). Shell-only probes: eval \"\$(bin/mendix-serve.sh env)\" for bin/mcp-call.py"

@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""mendix-mcp-bridge.py <project-root> — relay MCP between stdio (Claude Code) and this project's
+`mendix run-mcp-server --http` server. Started by bin/mendix-mcp.sh, which `.mcp.json` names (issue #30).
+
+It starts the server through bin/mendix-serve.sh when none answers, takes the URL and the token from the same
+places that script uses (MENDIX_MCP_URL / MENDIX_MCP_PORT / .mendix-port; MENDIX_MCP_TOKEN, else the token file
+~/.mendix-mcp/<project dir name>.token), and forwards every JSON-RPC line. The token is never written to stdout
+or stderr.
+
+The server serves ONE client and blocks every later one (HTTP 409) when a client leaves without an HTTP DELETE
+(see mcp-call.py), so this bridge sends the DELETE when stdin closes and on SIGTERM / SIGINT / SIGHUP.
+
+Wire format: newline-delimited JSON-RPC on stdin and stdout (the MCP stdio transport). The HTTP side is the
+same request shape mcp-call.py uses against the real server (POST, Accept JSON and SSE, Mcp-Session-Id).
+Not relayed: messages the server starts on its own (no GET stream is opened); read and apply do not need them.
+
+Exit: 0 stdin closed · 1 the server could not be started or reached at start-up.
+Not field-run against a real Mendix CLI yet: see the commit message and CHANGELOG-HAM.md.
+"""
+import json, os, re, signal, subprocess, sys, urllib.request, urllib.error
+
+ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), ".."))
+NAME = os.path.basename(ROOT)
+state = {"sid": None, "url": None, "token": ""}
+
+
+def log(msg):
+    sys.stderr.write("mendix-mcp: %s\n" % msg)
+    sys.stderr.flush()
+
+
+def port_url():
+    url = os.environ.get("MENDIX_MCP_URL", "")
+    if url:
+        return url
+    port = os.environ.get("MENDIX_MCP_PORT", "")
+    if not port:
+        try:
+            port = open(os.path.join(ROOT, ".mendix-port")).read().strip()
+        except OSError:
+            port = ""
+    return "http://127.0.0.1:%s/mcp" % port if port else ""
+
+
+def read_token():
+    t = os.environ.get("MENDIX_MCP_TOKEN", "")
+    if t:
+        return t
+    try:
+        return open(os.path.join(os.path.expanduser("~"), ".mendix-mcp", NAME + ".token")).read().strip()
+    except OSError:
+        return ""
+
+
+def start_server():
+    """Run bin/mendix-serve.sh start. Returns the URL to use, or None when the server is not up."""
+    serve = os.path.join(ROOT, "bin", "mendix-serve.sh")
+    if not os.path.exists(serve):
+        log("no bin/mendix-serve.sh in %s (run the toolkit's bin/init-project.sh)" % ROOT)
+        return None
+    try:
+        p = subprocess.run(["sh", serve, "start"], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT, universal_newlines=True, timeout=120)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        log("bin/mendix-serve.sh start failed: %s" % e)
+        return None
+    for line in p.stdout.splitlines():
+        log(line)
+    if p.returncode != 0:
+        return None
+    # mendix-serve defers to a server that holds this .mpr on another port and names its URL.
+    m = re.search(r"MENDIX_MCP_URL=(\S+)", p.stdout)
+    return m.group(1) if m else port_url()
+
+
+def http(payload, method="POST", timeout=3600):
+    data = None if payload is None else json.dumps(payload).encode()
+    req = urllib.request.Request(state["url"], data=data, method=method)
+    req.add_header("Authorization", "Bearer " + state["token"])
+    req.add_header("Content-Type", "application/json")
+    req.add_header("Accept", "application/json, text/event-stream")
+    if state["sid"]:
+        req.add_header("Mcp-Session-Id", state["sid"])
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        sid = r.headers.get("Mcp-Session-Id")
+        if sid:
+            state["sid"] = sid
+        return r.read().decode("utf-8", "replace")
+
+
+def messages(body):
+    """Every JSON-RPC message in a JSON or SSE body, in order."""
+    out = []
+    for line in body.splitlines():
+        line = line.strip()
+        if line.startswith("data:"):
+            line = line[5:].strip()
+        if line.startswith("{") or line.startswith("["):
+            try:
+                v = json.loads(line)
+            except ValueError:
+                continue
+            out.extend(v if isinstance(v, list) else [v])
+    return out
+
+
+def emit(msg):
+    sys.stdout.write(json.dumps(msg, separators=(",", ":")) + "\n")
+    sys.stdout.flush()
+
+
+def close_session():
+    if state["sid"]:
+        try:
+            http(None, method="DELETE", timeout=10)
+        except Exception:
+            pass
+        state["sid"] = None
+
+
+def on_signal(signum, frame):
+    close_session()
+    sys.exit(0)
+
+
+def error_for(req, text):
+    if isinstance(req, dict) and "id" in req:
+        emit({"jsonrpc": "2.0", "id": req["id"], "error": {"code": -32000, "message": text}})
+    else:
+        log(text)
+
+
+def main():
+    for s in ("SIGTERM", "SIGINT", "SIGHUP"):
+        if hasattr(signal, s):
+            signal.signal(getattr(signal, s), on_signal)
+    url = start_server()
+    if not url:
+        log("the Mendix MCP server is not running; see the lines above (bin/mendix-serve.sh status)")
+        return 1
+    state["url"], state["token"] = url, read_token()
+    if not state["token"]:
+        log("no token: MENDIX_MCP_TOKEN is unset and ~/.mendix-mcp/%s.token is missing" % NAME)
+        return 1
+    try:
+        for raw in sys.stdin:
+            raw = raw.strip()
+            if not raw:
+                continue
+            try:
+                req = json.loads(raw)
+            except ValueError:
+                log("dropped a line that is not JSON")
+                continue
+            try:
+                for m in messages(http(req)):
+                    emit(m)
+            except urllib.error.HTTPError as e:
+                detail = e.read().decode("utf-8", "replace")[:300]
+                hint = ""
+                if e.code == 409:
+                    hint = (" Another client holds the server (a session that left without closing). Restart it: "
+                            "bin/mendix-serve.sh stop && bin/mendix-serve.sh start (unsaved model changes are lost).")
+                elif e.code == 401:
+                    hint = " The token does not match the one the server was started with."
+                error_for(req, "Mendix MCP server answered HTTP %s: %s%s" % (e.code, detail, hint))
+            except (urllib.error.URLError, OSError) as e:
+                error_for(req, "cannot reach the Mendix MCP server at %s: %s (bin/mendix-serve.sh status)"
+                          % (state["url"], getattr(e, "reason", e)))
+    finally:
+        close_session()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

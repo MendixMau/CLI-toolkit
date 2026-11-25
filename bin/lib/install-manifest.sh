@@ -129,7 +129,7 @@ MXTK_AGENTS_STAGE_BUILD="build-agent.md gate-agent.md test-agent.md review-agent
 # runs it per module (informational; see project-bin/mf-canvas-facts.py header).
 # model-scope.py joined on 2026-10-21: it imports mxpatch.py (and through it mxunit_bson.py) from
 # its own directory. It puts back units a write changed only in XPath whitespace (mxcli#1596).
-MXTK_PROJECT_BIN="process-map.js process-map.template.html assemble-prototype.js prototype-route.js check-prototype-links.js _common.sh _claims.sh look-ledger.sh look-shots.js harness-scan.sh check-root-clean.sh coverage-preflight.sh progress-report.py done-drift-check.sh render-improvement-register.sh check-design-portability.sh check-design-reaches-app.sh check-staged-secrets.sh mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh mcp-call.py run-settings.scm mendix-linux mendix-container.sh mendix-java.sh mendix-postgres-run.sh"
+MXTK_PROJECT_BIN="process-map.js process-map.template.html assemble-prototype.js prototype-route.js check-prototype-links.js _common.sh _claims.sh look-ledger.sh look-shots.js harness-scan.sh check-root-clean.sh coverage-preflight.sh progress-report.py done-drift-check.sh render-improvement-register.sh check-design-portability.sh check-design-reaches-app.sh check-staged-secrets.sh mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh mcp-call.py mendix-mcp.sh mendix-mcp-bridge.py run-settings.scm mendix-linux mendix-container.sh mendix-java.sh mendix-postgres-run.sh"
 
 # Files in project-bin/ that are deliberately NOT installed into projects. The reverse check
 # below flags anything named by NEITHER list, so a new file in project-bin/ has to be either
