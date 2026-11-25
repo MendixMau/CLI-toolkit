@@ -53,7 +53,7 @@ lint-gate              lands in the build gate, not in a per-module review artif
 lint-that-actually-runs  same gate as lint-gate
 test-stack-up          project-level setup, done once
 coherence-cadence      the trigger for the coherence obligation, not a second obligation
-process-coherence-pass the coherence obligation is its mark
+process-coherence-pass its coherence obligation row is N/A on the Mendix CLI route (obligations.tsv); the build plan's coherence rows carry it
 monkey-test            runs inside verify-module.sh and lands in its summary
 existing-app-assurance the a-la-carte entry; by definition owes the pipeline nothing
 learned-skill-ux-audit  a technique applied during the LOOK, which already owes a mark
@@ -337,7 +337,10 @@ _ob_stale() {
   hash="$(_ob_newest_stamp "$root" "$hit")"
   [ -n "$hash" ] || return 1
   git -C "$root" cat-file -e "${hash}^{commit}" 2>/dev/null || return 1
-  n="$(git -C "$root" log --oneline "${hash}..HEAD" -- '*.mpr' mdlsource 2>/dev/null | wc -l | tr -d ' ')"
+  # What a model commit is: the .mpr and mdlsource/ (mxcli), and on the Mendix CLI route the files that route
+  # commits instead: mprcontents/ beside the .mpr (root or app/; the .mpr itself is a small index there and a model
+  # change often leaves it untouched) and the row scripts scripts/*.scm. init-project.sh gitignores none of them.
+  n="$(git -C "$root" log --oneline "${hash}..HEAD" -- '*.mpr' mdlsource '*mprcontents/*' 'scripts/*.scm' 2>/dev/null | wc -l | tr -d ' ')"
   [ "${n:-0}" -gt 0 ] || return 1
   printf '%s+%s' "$hash" "$n"
   return 0
@@ -499,6 +502,7 @@ mxtk_obligations_report() {
   # summary a reader actually quotes; without these the summary said "0 need
   # attention" over three passes nobody had performed.
   MXTK_OB_N_PENDING=0; MXTK_OB_N_FAULT=0
+  MXTK_OB_FAULTED=""   # " look final-look": which rows reported FAULT; gate-check's Stage 6 names them (Mendix CLI route)
 
   if [ ! -f "$OBLIGATIONS_TSV" ]; then
     # The table is the thing this check IS. Missing table is a fault in the check, and it says so
@@ -670,7 +674,7 @@ mxtk_obligations_report() {
       [ -n "$noproof" ] && why_bits="${why_bits:+$why_bits; }NO PROOF-OF-LOOK — a visual verdict with no verifiable screenshot is a CSS review, treated as no report"
       printf 'Obligation %-10s FAULT — %d of %d discharged%s; %s (%s)\n' \
         "$ob" "$done_n" "$scoped" "$tail" "$why_bits" "$skill"
-      MXTK_OB_STATUS="FAULT"; MXTK_OB_N_FAULT=$((MXTK_OB_N_FAULT+1))
+      MXTK_OB_STATUS="FAULT"; MXTK_OB_N_FAULT=$((MXTK_OB_N_FAULT+1)); MXTK_OB_FAULTED="$MXTK_OB_FAULTED $ob"
     elif [ -n "$pending" ]; then
       printf 'Obligation %-10s PENDING — %d of %d discharged%s; NOT DONE:%s — owner: %s-agent, governed by %s\n' \
         "$ob" "$done_n" "$scoped" "$tail" "$pending" "$performer" "$skill"

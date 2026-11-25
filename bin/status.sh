@@ -113,6 +113,16 @@ fi
 if [ "$CLI_ROUTE" = 1 ] && [ -f "$PROJECT_DIR/docs/progress/GATE-LOG.tsv" ]; then
   N_PASS="$(awk -F'\t' 'NR>1 && $3=="check" && $4=="PASS" {r[$2]=1} END{print length(r)}' "$PROJECT_DIR/docs/progress/GATE-LOG.tsv")"
 fi
+# The Mendix CLI route as gate-check.sh tests it (bin/mendix-gate.sh installed), or row scripts already on disk.
+# There the gate results are GATE-LOG.tsv lines (time, row, gate, result, seconds: project-bin/mendix-gate.sh),
+# never BUILD-LOG.md rows, so a red newest gate used to show nowhere on this screen. File order is time order.
+GATE_ROUTE="$CLI_ROUTE"; [ -f "$PROJECT_DIR/bin/mendix-gate.sh" ] && GATE_ROUTE=1
+if [ "$GATE_ROUTE" = 1 ] && [ -f "$PROJECT_DIR/docs/progress/GATE-LOG.tsv" ]; then
+  LAST_FAIL="$(tr -d '\r' < "$PROJECT_DIR/docs/progress/GATE-LOG.tsv" | awk -F'\t' '
+    NR>1 && ($3=="check" || $3=="build") && $4!="" {row[$3]=$2; res[$3]=$4; at[$3]=$1}
+    END { n=split("check build", g, " ")
+          for (i=1; i<=n; i++) if ((g[i] in res) && res[g[i]]!="PASS") printf "%s %s (row %s, %s) ", g[i], res[g[i]], row[g[i]], at[g[i]] }')"
+fi
 # Gate-passed scripts still on disk WITHOUT done- (#210). Joined against the files, not read off
 # the log alone: a script renamed to done- keeps its old name in the log, and counting those made
 # the list point at files that no longer exist.
@@ -216,6 +226,8 @@ if [ -f "$LINT_LAST" ]; then
   LINT_VERDICT="$(grep -m1 '"verdict"' "$LINT_LAST" | sed -E 's/.*"verdict": *"([^"]+)".*/\1/')"
   LINT_TS="$(grep -m1 '"timestamp"' "$LINT_LAST" | sed -E 's/.*"timestamp": *"([^"]+)".*/\1/')"
   LINT="lint ${LINT_VERDICT:-?} (${LINT_TS:-unknown time})"
+elif [ "$GATE_ROUTE" = 1 ]; then
+  LINT=""   # project-bin/lint-gate.sh is cut on the Mendix CLI route: nothing can ever record one, so no notice
 else
   LINT="lint gate never recorded here"
 fi
@@ -256,6 +268,8 @@ COH=""
 if [ -x "$PROJECT_DIR/bin/coherence-cadence.sh" ]; then
   COH_OUT="$(cd "$PROJECT_DIR" && bash bin/coherence-cadence.sh 2>/dev/null | tail -1 | sed -E 's/^ +//')"
   COH="coherence $COH_OUT"
+elif [ "$GATE_ROUTE" != 1 ]; then
+  COH="coherence: cadence script not installed"   # cut on the Mendix CLI route, so not a notice there
 fi
 
 # existing-app-change: a change stream delivered in rounds does not fill the pipeline agent stubs,
@@ -277,6 +291,7 @@ next_action() {
   esac
   if [ "$UNSYNCED" -gt 0 ]; then echo "ba-agent flushes $UNSYNCED UNSYNCED marker(s) in PROJECT.md — every gate is blocked until then (conversion-runbook.md §3b)"; return; fi
   case "$COH" in *"DUE"*) echo "run process-coherence-pass.md — the cross-module seam check is due"; return ;; esac   # process-coherence-pass.md
+  if [ -n "$LAST_FAIL" ] && [ "$GATE_ROUTE" = 1 ]; then echo "newest gate run is not PASS: ${LAST_FAIL}— fix the errors it printed, (save!), then bin/mendix-gate.sh check <row> again (docs/progress/GATE-LOG.tsv)"; return; fi   # mendixcli-build-loop.md GATE
   if [ -n "$LAST_FAIL" ]; then echo "last gate FAILED for: ${LAST_FAIL}— fix and re-exec (docs/BUILD-LOG.md, .mpr-snapshots/last-mxbuild-errors.json)"; return; fi   # iterative-build-loop.md Gate: BUILD
   if [ -n "$DONE_STALL" ]; then echo "$DONE_STALL — done- needs the coverage checklist; run bin/coverage-preflight.sh to see what blocks it (iterative-build-loop.md)"; return; fi
   if [ -n "$NOT_DONE_PASS" ]; then echo "gate-passed but not done-: ${NOT_DONE_PASS}— walk the happy path + coverage checklist, then git mv to done- (iterative-build-loop.md step 13-15)"; return; fi
@@ -349,7 +364,7 @@ printf '%s\n\n' "$TK"
 [ -n "$CWD_NOTE" ] && printf 'CWD       %s\n' "$CWD_NOTE"
 [ -n "$ROUND_LINE" ] && printf 'ROUND     %s\n' "$ROUND_LINE"
 printf 'DONE      scripts: %s written, %s gate-pass, %s done-  ·  modules opened: %s%s\n' "$N_SCRIPTS" "$N_PASS" "$N_DONE" "$MOD_OPENED" "${SKELETON:+  ·  skeleton proven $SKELETON}"
-printf 'OVERDUE   %s  ·  %s  ·  %s  ·  UNSYNCED markers: %s  ·  open questions: %s\n' "$DOCTOR" "$LINT" "${COH:-coherence: cadence script not installed}" "$UNSYNCED" "$OPEN_Q"
+printf 'OVERDUE   %s%s%s  ·  UNSYNCED markers: %s  ·  open questions: %s\n' "$DOCTOR" "${LINT:+  ·  $LINT}" "${COH:+  ·  $COH}" "$UNSYNCED" "$OPEN_Q"
 [ -n "$MANUAL" ] && printf '          %s (docs/manual-steps.md)\n' "$MANUAL"
 [ -n "$APPMAP" ] && printf '          %s (refresh: bin/app-facts.sh)\n' "$APPMAP"
 [ -n "$OB_PENDING" ] && printf '          obligations pending: %s\n' "$OB_PENDING"

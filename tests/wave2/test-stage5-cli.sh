@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# Usage: bash test-stage5-cli.sh [path-to-gate-check.sh]
+#
+# Fixture for the Stage 5 verdict of a Mendix CLI project (gate-check.sh stage5_cli_check, 2026-11-25).
+# Stage 5 was MANUAL for good on that route: its one mechanical piece read .claude/loop/look/owed.tsv, a file
+# exec.sh wrote, and exec.sh is cut. The verdict now joins architecture/build-plan.md (BUILD rows, State cell,
+# module close rows) with docs/progress/GATE-LOG.tsv (one line per bin/mendix-gate.sh run).
+#
+# GATE-LOG lines here are hand-written in the shape project-bin/mendix-gate.sh note() appends
+# (time, row, gate, result, seconds): no Mendix CLI on the authoring machine, so not a capture from a real run.
+set -uo pipefail
+SUT="${1:-}"
+[ -z "$SUT" ] && SUT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/bin/gate-check.sh"
+[ -f "$SUT" ] || { echo "SKIP: subject not found at $SUT"; echo "SCORE: 0/0 nothing to test"; exit 0; }
+command -v python3 >/dev/null 2>&1 || { echo "SKIP: python3 not installed"; exit 0; }
+PASS=0; FAIL=0
+ok()  { PASS=$((PASS+1)); echo "  ok   - $1"; }
+bad() { FAIL=$((FAIL+1)); echo "  FAIL - $1"; [ -n "${2:-}" ] && echo "         got: $2"; }
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/stage5-cli.XXXXXX")"
+trap 'rm -rf "$WORK"' EXIT
+
+# mk <name>: a Mendix CLI project whose plan has two BUILD rows, both DONE, and one module close row; no gate log.
+mk() {
+  local d="$WORK/$1"
+  mkdir -p "$d/bin" "$d/docs/progress" "$d/architecture" "$d/analysis"
+  : > "$d/bin/mendix-gate.sh"
+  printf '# Project\n' > "$d/PROJECT.md"
+  printf '# SME questions\n\n| ID | Question | Status |\n|---|---|---|\n' > "$d/analysis/sme-questions.md"
+  cat > "$d/architecture/build-plan.md" <<'EOF'
+# Build plan
+
+| # | Kind | Step | Produces / Proves | Depends on | Skills | State |
+|---|---|---|---|---|---|---|
+| 01 | BRIEF | check the Orders brief | brief | | none | DONE |
+| 02 | BUILD | `scripts/02-orders-domain.scm` | Orders.Order | 01 | none | DONE |
+| 03 | BUILD | `scripts/03-orders-pages.scm` | Orders.Order_Overview | 02 | none | built |
+| 04 | HARNESS | `bin/mendix-gate.sh build Orders`, then LOOK + CONFIRM | module close | 03 | none | not built |
+| 05 | RUN | `gate-check.sh . 5` | Stage 5 gate | 04 | none | not built |
+EOF
+  echo "$d"
+}
+tsv() { printf '%s\t%s\t%s\t%s\t%s\n' "$@"; }
+log() { local g="$1/docs/progress/GATE-LOG.tsv"; [ -s "$g" ] || tsv time row gate result seconds > "$g"; shift; tsv "$@" >> "$g"; }
+# verdict <dir>: the "Stage 5 (Build): ..." line in $LINE and the gate's exit code in $RC.
+verdict() {
+  local out; out="$(bash "$SUT" --no-html "$1" 5 2>&1)"; RC=$?
+  LINE="$(printf '%s\n' "$out" | grep -m1 -E '^Stage 5 \(')"
+}
+expect() {  # expect <label> <rc> <status> <grep pattern in the line>
+  if [ "$RC" -eq "$2" ] && printf '%s' "$LINE" | grep -q "^Stage 5 ([^)]*): $3" && printf '%s' "$LINE" | grep -q -- "$4"; then ok "$1"
+  else bad "$1" "rc=$RC $LINE"; fi
+}
+
+# 1. nothing built: no done BUILD row, no gate run
+d="$(mk empty)"; sed -i.bak -E 's/\| (DONE|built) \|$/| not built |/' "$d/architecture/build-plan.md"; rm -f "$d/architecture/build-plan.md.bak"; verdict "$d"
+expect "nothing built yet is PENDING (exit 3), not MANUAL" 3 PENDING 'nothing built yet'
+d="$(mk noplan)"; rm "$d/architecture/build-plan.md"; verdict "$d"
+expect "no plan and no gate log is PENDING" 3 PENDING 'nothing built yet'
+
+# 2. rows marked done with no gate line are owed, by number
+d="$(mk nogates)"; verdict "$d"
+expect "done BUILD rows with no check line are PENDING and named" 3 PENDING 'no passing .bin/mendix-gate.sh check <row>. line in GATE-LOG.tsv: 02, 03'
+
+# 3. the newest check of a done row is FAIL (matched by row number and by script name)
+d="$(mk rowfail)"; log "$d" '2026-11-25 09:00:00' 02-orders-domain check PASS 2; log "$d" '2026-11-25 09:10:00' 03 check FAIL 2; verdict "$d"
+expect "newest check FAIL for a done row is FAIL (exit 1)" 1 FAIL 'done BUILD row(s) 03 (FAIL)'
+log "$d" '2026-11-25 09:12:00' 03 check PASS 2; verdict "$d"
+expect "re-run PASS under the same label clears it; the close build is still owed" 3 PENDING 'module close row(s) with no passing .bin/mendix-gate.sh build <Module>. line: Orders'
+
+# 4. the module close build
+log "$d" '2026-11-25 09:20:00' Orders build FAIL 91; verdict "$d"
+expect "module close build FAIL is FAIL" 1 FAIL 'module close row(s) Orders (FAIL)'
+log "$d" '2026-11-25 09:40:00' Orders build PASS 88; verdict "$d"
+expect "every done row check PASS and the close build PASS is PASS (exit 0)" 0 PASS '2 of 2 BUILD row(s) done'
+
+# 5. a BUILD row that is not done holds the stage, whatever the log says
+sed -i.bak 's/^| 03 | BUILD \(.*\)| built |$/| 03 | BUILD \1| partial |/' "$d/architecture/build-plan.md"; rm -f "$d/architecture/build-plan.md.bak"; verdict "$d"
+expect "a BUILD row not done is PENDING" 3 PENDING '1 of 2 BUILD row(s) not done'
+
+# 6. a red newest check under a label the plan does not know still fails: `mendix check` reads the whole model
+d="$(mk strayfail)"
+log "$d" '2026-11-25 09:00:00' 02 check PASS 2; log "$d" '2026-11-25 09:05:00' 03 check PASS 2
+log "$d" '2026-11-25 09:30:00' Orders build PASS 88; log "$d" '2026-11-25 09:50:00' hotfix check FAIL 2; verdict "$d"
+expect "newest check run FAIL under an unknown label is FAIL" 1 FAIL 'newest check run (hotfix) is FAIL'
+
+# 7. a plan with no Kind cells cannot be joined: MANUAL, as before
+d="$(mk nokind)"; printf '# Plan\n\n| # | Step | State |\n|---|---|---|\n| 1 | scripts/01-a.scm | DONE |\n' > "$d/architecture/build-plan.md"
+log "$d" '2026-11-25 09:00:00' 01-a check PASS 2; verdict "$d"
+expect "a plan with no Kind column stays MANUAL (exit 2)" 2 MANUAL 'no numbered rows with a Kind cell'
+
+# 8. not on the Mendix CLI route (no bin/mendix-gate.sh): unchanged, MANUAL
+d="$(mk offroute)"; rm "$d/bin/mendix-gate.sh"; log "$d" '2026-11-25 09:00:00' 02 check FAIL 2; verdict "$d"
+expect "a project not on the Mendix CLI route keeps Stage 5 MANUAL" 2 MANUAL 'not file-existence-checkable'
+
+echo ""
+echo "SCORE: $PASS/$((PASS+FAIL))"
+[ "$FAIL" -eq 0 ]

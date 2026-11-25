@@ -47,7 +47,8 @@ obligation	performer	scope	match	artifact	denominator	degradable	from-stage	skil
 look	review	module	names	design/ui-reviews/ui-review-*.html	yes	yes	5	skills/module-review.md
 sweep	test	module	path	.claude/loop/sweep/<Module>/sweep.md	yes	yes	5	skills/wiring-sweep.md
 journeys	test	module	path	.claude/loop/verify/<Module>/summary.tsv	no	no	5	skills/journey-proof.md
-coherence	architect	cluster	path	.claude/loop/coherence/last-cluster-pass.tsv	no	yes	5	skills/process-coherence-pass.md
+# N/A on the Mendix CLI route: coherence — its producer (project-bin/coherence-cadence.sh) is cut and nothing else names its artifact, so the row was PENDING for good; the pass itself (process-coherence-pass.md) is still owed by the build plan's coherence rows, which gate-check Stage 4 counts.
+#coherence	architect	cluster	path	.claude/loop/coherence/last-cluster-pass.tsv	no	yes	5	skills/process-coherence-pass.md
 skeleton	build	project	path	docs/skeleton-proof.md	yes	no	5	skills/walking-skeleton.md
 
 # workflow-count is the FIRST obligation below stage 5, and that gap is why it exists. Every row
