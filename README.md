@@ -605,7 +605,7 @@ Every mxcli project has a `.ai-context/skills/` directory (bundled by `mxcli ini
 | Cutover and retrospective — promoting proven patterns back into the toolkit | `skills/close-the-loop.md` |
 | Any review pass that runs more than once — module-review, coherence, monkey, wiring-sweep: findings accumulate across runs, a per-run report cannot show a trend | `skills/improvement-register.md` |
 | Before citing ANY behavioural claim about the harness, the Mendix runtime or a test tool as evidence, or counting tokens from transcripts — a claim not in the register may not be cited | `skills/measured-claims.md` |
-| Generating a new project's CLAUDE.md — baseline routing plus project-specific facts | `skills/bootstrap-project.md` |
+| Setting up a new project's instructions after init-project.sh — what init already wrote, the CLAUDE.md pointer, project-specific facts | `skills/bootstrap-project.md` |
 
 **Source — reading a legacy system (migration entry mode)**
 
@@ -628,7 +628,7 @@ Every mxcli project has a `.ai-context/skills/` directory (bundled by `mxcli ini
 | Turning BRDs plus architecture into a numbered, dependency-ordered build plan | `skills/brd-to-build-plan.md` |
 | Building the Stage 4 coverage ledger — every requirement either claimed by a build-plan row or catalogued with a reason, never invisible | `skills/coverage-ledger.md` |
 | Checking a coverage ledger against its BRD — every scalar leaf CLAIMED, LEDGERED, UNCLAIMED, PHANTOM or DOUBLE-CLAIMED, so coverage is measured rather than remembered | `bin/coverage-check.sh` |
-| Writing an actual .journey.json — the worked field-by-field reference for the contract journey-proof.md argues for | `skills/journey-examples.md` |
+| Writing a journey script over tests/lib.js — which helpers exist, what step() counts as PASS, what record() writes | `skills/journey-examples.md` |
 
 **Architecture — how it is shaped**
 
@@ -694,7 +694,7 @@ Every mxcli project has a `.ai-context/skills/` directory (bundled by `mxcli ini
 | Standing up or extending the Playwright e2e harness | `skills/e2e-harness-base.md` |
 | Seed data, test data, demo data or fixtures are needed, or pages come up empty — BEFORE a journey run. Explore the data structure, choose rows by use case, scan for reset/delete actions, derive and measure, interview only the residue, never seed from inside the harness | `skills/fixture-seeding.md` |
 | Running the fuzz/crash net on a module whose journeys are already green — and reading the result, which is NOT evidence the module works | `skills/monkey-test.md` |
-| Writing or reading docs/report.json — the append-only contract every instrument writes to and every renderer reads; open BEFORE building a new instrument or a second renderer | `skills/report-schema.md` |
+| Writing docs/progress/STAGE6-CLOSE.md or reading tests/results.jsonl — the exact lines and fields gate-check 6 reads; open BEFORE the Stage 6 close (docs/report.json: old route only, Part 2) | `skills/report-schema.md` |
 | Checking whether the whole journey hangs together rather than each piece — finds correctly-built components nothing reaches, which per-element conformance and UI tests both miss | `skills/process-coherence-pass.md` |
 | Turning an already-rigorous run into a narrated proof a stakeholder can trust without running anything | `skills/e2e-evidence-report.md` |
 | Every module before it is called done; buttons, links or actions that do nothing when clicked — does every clickable thing actually do something; run AFTER the happy-path journey is green, never before | `skills/wiring-sweep.md` |
@@ -803,6 +803,7 @@ Then filter by Role(s). A helper dispatched with a role stub (ba, architect, mdl
 | Before the first row, before a helper, when a Mendix CLI call or app start fails oddly | `skills/mendixcli-gotchas.md` | 5,6,7 | lead, build, gate, test, review |
 | Stage 5 start for every flow that changes shared state, records who acts, uses REST, works offline or shows a calendar or time-based feed; its PROOF rows at Stage 6 close, rules 1, 8 and 9 are gate rows | `skills/mendixcli-app-rules.md` | 5,6 | lead, build, test, review |
 | Before writing any Lisp form for the Mendix CLI server | `skills/mendixcli-idioms.md` | 5,6 | lead, build |
+| Before the first row script of a session, and before any read or apply of Lisp you wrote: the 16 working rules (dry run, save last, one apply, check after) | `skills/mendixcli-lisp-rules.md` | 5,6 | lead, build |
 | Any question before asking the user or writing anything — query the model, then read the source, then ask the human, in that order | `skills/query-the-model.md` | P,0,1,2,3,4,5,6,7 | every role |
 | Deciding whether to extract at all, before any BRD gets generated | `skills/source-triage.md` | 0 | ba |
 <!-- ROUTING:END -->

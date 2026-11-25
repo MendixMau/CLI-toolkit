@@ -57,7 +57,7 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 | A command refused or blocked | skills/agent-permission-friction.md | T: allow-list and reshaping rules hold. `./mxcli exec`, `bin/exec.sh --patch` = MCP `apply` (shell: `bin/row.sh apply <row>`) + `bin/mendix-gate.sh check`; no snapshot, no BUILD-LOG |
 | User asks for a change mid-run | skills/change-intake.md | T: CR row in PROJECT.md `## Change log` before touching the model. MDL + `exec.sh --cr CR-NN` = the row script, CR id in its header comment and the `Step <n>` commit message |
 | Applying or proving a CR | skills/change-intake-detail.md | T: as the row above; proof a CR ran = script header + `Step <n>` commit, not a BUILD-LOG row |
-| Starting a helper or a fix round | skills/dispatching.md | T: Sonnet for row/test/gate helpers, Opus lead and review-agent (agents/); fresh agent, not fork. `exec.sh` = the lead merges and saves; `.mxcli/project-facts.md` = the row's pack; `app-restart.sh` = `(start-app! 'keep-data)` by the lead; no `.test.mdl` lane |
+| Starting a helper or a fix round | skills/dispatching.md | T: Sonnet for row/test/gate helpers, Opus lead and review-agent (agents/); fresh agent, not fork. The lead merges, saves and starts the app; helpers draft `scripts/<row>.scm` (default) or apply on their own branch |
 | Stage 5 or 6 discipline | bin/runbook-slice.sh | T: no mxcli call. Run `runbook-slice.sh 5` / `6` for the gate rules only. BUILD = helper's Scheme on its branch; GATE = `read` dry run, `apply`, merge, `(save!)`, `bin/mendix-gate.sh check` |
 
 ### Before the first module
@@ -95,24 +95,24 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 | Trigger | File | Class: note / Mendix CLI translation |
 |---|---|---|
 | Gate per row, before the next row | skills/iterative-build-loop.md | T: next row only after this one passes: dry run clean, `apply`, merge, `(save!)`, `bin/mendix-gate.sh check` prints `GATE check PASS`, row's coverage items checked. The `done-` rename = TIMELOG row + `Step <n>` commit. Skip exec.sh, SP reopen. Loop: skills/mendixcli-build-loop.md |
-| After every page row | skills/ui-loop.md | T: `(save!)`, `(start-app! 'keep-data)`, one lib.js `shot()`, four questions. Ignore exec.sh, `--watch`, app-restart.sh |
+| After every page row | skills/ui-loop.md | T: `(save!)`, `(start-app! 'keep-data)`, one lib.js `shot()`, four questions. No fidelity score; the owed-look list is kept by hand |
 | Any claim that a UI works | <company-brain>/skills/verify-rendered-ui-by-looking.md | N |
 
 ### PROVE and RUN rows (testing)
 
 | Trigger | File | Class: note / Mendix CLI translation |
 |---|---|---|
-| Before calling a module tested; re-run after a change | skills/testing-shape.md | T: UI + Data rungs and the false-green register hold. Lane = what the merged branch changed (UI-only vs logic). `mxcli docker/run` = `(start-app!)`. Unit lane: none on Mendix CLI |
-| Seed data needed; pages empty | skills/fixture-seeding.md | T: choose rows by use. Channel = AcceptanceSeed module flow or the UI. `(start-app! 'keep-data)` keeps them. No SQL channel |
+| Before calling a module tested; re-run after a change | skills/testing-shape.md | T: UI + Data rungs and the false-green register hold. Data rung = UI read-back or an assert microflow run with `(run-microflow! 'Mod.Flow)`. Lane = what the merged branch changed (UI-only vs logic). Unit and trace lanes: none on Mendix CLI |
+| Seed data needed; pages empty | skills/fixture-seeding.md | T: choose rows by use. Seed flow + `(run-microflow!)`, assert flow `failed` then `finished`, accounts by `add-demo-user!`. `(start-app! 'keep-data)` keeps them. No SQL channel |
 | Setting up the e2e harness | skills/e2e-harness-base.md | T: suite shape and widget discovery hold. Helpers = lib.js. No DB-assertion instrument on Mendix CLI: say so |
 | Writing a scenario run | project-bin/journeys-lib.js (project: tests/lib.js) | Mendix CLI: login, xas-checked logout, `step()`, `pickCombo`, `shot` |
 | Proving a module's journey | skills/journey-proof.md | T: claims, named positive controls and verdict rules hold. Runner = lib.js `step()`, not journey-runner.js (spawns `mxcli oql`). Data rung = read the row back in the UI as a second role. No OTel |
-| Writing a journey contract | skills/journey-examples.md | T: use its fields (persona, claim, requirement pointer, control) per scenario; executed by lib.js |
+| Writing a journey contract | skills/journey-examples.md | Mendix CLI: the lib.js helper table, what `step()` counts as PASS, the `record()` fields |
 | Any UI test run | <company-brain>/skills/ui-safety-net.md | T: guards a–c (sign-out, error dialog, console/HTTP) hold. Guard d reads `.mxcli/runtime.log`: use `(app-log 'error)` over the action window. Skip OTel |
 | An e2e step reports a UI defect | skills/e2e-locators-that-lie.md | N: the shared copy is the newer one; PT copy also N |
 | Beyond the happy path | skills/unhappy-path-testing.md | T: DESCRIBE = `(page-view)` / `(entity-view)` for required fields and lengths |
-| Every module before done; a click does nothing | skills/wiring-sweep.md | T: `mxcli playwright snapshot/click` = `playwright-cli` or lib.js. Element list from `(page-view 'M.P)`, page set from `(documents 'Page 'M)` |
-| Fuzz net after journeys pass | skills/monkey-test.md | T: rules hold. monkey.js has no mxcli call but needs the toolkit harness's helpers.js/config.js: port the rules to a lib.js script |
+| Every module before done; a click does nothing | skills/wiring-sweep.md | T: `playwright-cli` (must be on PATH; the kit does not install it) or lib.js. Element list from `(page-view 'M.P)`, page set from `(documents 'Page 'M)` |
+| Fuzz net after journeys pass | skills/monkey-test.md | T: rules hold. No trace instrument on Mendix CLI: NOT RUN with the reason, or a lib.js script with `(app-log 'error)` as the server arm |
 | A grid or list shows empty | skills/empty-widget-triage.md | T: UI / data / security split holds. SHOW SECURITY MATRIX = `(role-matrix 'M)`; DESCRIBE ENTITY = `(entity-view 'M.E)`; rebuild = `(start-app! 'keep-data)`; no OQL count |
 | Validation messages vanish; date input odd | <company-brain>/skills/mendix-runtime-validation-race-and-native-date.md | N |
 | Parallel runs; a batch over 20 min | <company-brain>/skills/trial-licence-budget.md | T: 6-seat and 2–4 h limits hold. licence-budget.py reads `.mxcli/runtime.log`: count seats by hand, look for licence lines in `(app-log)`. Seat jam fix = restart (keep-data) |
@@ -122,7 +122,7 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 
 | Trigger | File | Class: note / Mendix CLI translation |
 |---|---|---|
-| Is the module done | skills/module-review.md | T: 1–2 = helper `apply` + `bin/mendix-gate.sh check`; 3 PROVE = lib.js journeys + wiring sweep; 4 LOOK over every page of `(documents 'Page 'M)`; design-audit.js absent, so 4c–4e unaided and say so; 5 confirm with the denominator |
+| Is the module done | skills/module-review.md | T: 1–2 = helper `apply` + `bin/mendix-gate.sh check`; 3 PROVE = lib.js journeys + wiring sweep; 4 LOOK over every page of `(documents 'Page 'M)`; design-audit.js, page-audit.js and look-ledger reshoot are not runnable here (they need mxcli), so 4c–4e unaided and say so; 5 confirm with the denominator |
 | Model side of the review | server skill `mendix-review` (load with `(skill 'mendix-review)`) | Mendix CLI: `(review-view 'M)`, `(unused-documents 'M)`, `(naming-view 'M)` |
 | Every 2–3 modules | skills/process-coherence-pass.md | T: QUAL004 / catalog graph = `(unused-documents 'M)`, `(module-edges '(M ...))`, `(usages)`, `(pages-showing 'M.E)`. Count modules by hand (no coherence-cadence input) |
 | Loop bodies in a module | skills/microflow-loop-antipatterns.md | T: `(loop-pitfalls 'M.MF)` + `(microflow-view 'M.MF)` in place of app-facts MDL |
@@ -136,11 +136,11 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 
 | Trigger | File | Class: note / Mendix CLI translation |
 |---|---|---|
-| Every requirement claimed by a built row | skills/coverage-ledger.md | T: ledgers are in architecture/modules/. coverage-check.sh has no mxcli call. Acceptance cells written as SHOW/DESCRIBE: re-run them by hand as Mendix CLI views |
-| End of a build+test cycle | skills/test-result-audit.md | T: audit lib.js results, screenshots and REPORT.md in place of docs/report.json; DESCRIBE USER ROLE = `(security-view)` |
+| Every requirement claimed by a built row | skills/coverage-ledger.md | T: ledgers are in architecture/modules/. coverage-check.sh has no mxcli call. Acceptance cells are Mendix CLI views; re-run by hand, nothing re-runs them |
+| End of a build+test cycle | skills/test-result-audit.md | N: reads tests/results.jsonl, STAGE6-CLOSE.md and GATE-LOG.tsv |
 | Narrated proof for a stakeholder | skills/e2e-evidence-report.md | T: DB evidence = before/after in the UI or an assert microflow (`run-microflow!`); logs = `(app-log 'error)` |
 | Every number in REPORT.md | <company-brain>/skills/honest-figures-no-zero-for-missing-file.md | N |
-| Retrospective | skills/close-the-loop.md | T: Mendix CLI trap → mendixcli-gotchas.md; Mendix CLI defect → REPORT.md; decision → PROJECT.md. Skip close-task.sh, `mxcli brain`, BUILD-LOG |
+| Retrospective | skills/close-the-loop.md | T: Mendix CLI trap or defect → the project's docs/progress/FINDINGS.md + CHANGELOG-HAM.md, then `bin/harvest-learnings.sh`; decision → PROJECT.md |
 
 ## 2. Cut from this fork (not on any route)
 

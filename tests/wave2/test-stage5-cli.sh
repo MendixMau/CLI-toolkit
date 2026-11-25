@@ -12,7 +12,8 @@ set -uo pipefail
 SUT="${1:-}"
 [ -z "$SUT" ] && SUT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/bin/gate-check.sh"
 [ -f "$SUT" ] || { echo "SKIP: subject not found at $SUT"; echo "SCORE: 0/0 nothing to test"; exit 0; }
-command -v python3 >/dev/null 2>&1 || { echo "SKIP: python3 not installed"; exit 0; }
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/bin/lib/portable.sh"
+resolve_py >/dev/null 2>&1 || { echo "SKIP: Python 3 not installed"; exit 0; }
 PASS=0; FAIL=0
 ok()  { PASS=$((PASS+1)); echo "  ok   - $1"; }
 bad() { FAIL=$((FAIL+1)); echo "  FAIL - $1"; [ -n "${2:-}" ] && echo "         got: $2"; }

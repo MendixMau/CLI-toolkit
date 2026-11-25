@@ -57,7 +57,7 @@ picks the row up. That is the whole procedure — there is no second list to rem
 | The first command of every session, and any time someone asks "where are we" or "what next" — one screen: stage, done/overdue, the ONE next action, from the instruments, never from memory | `bin/status.sh` | all | P,0,1,2,3,4,5,6,7 | baseline |
 | Any question before asking the user or writing anything — query the model, then read the source, then ask the human, in that order | `skills/query-the-model.md` | all | P,0,1,2,3,4,5,6,7 | baseline |
 | Before citing ANY behavioural claim about the harness, the Mendix runtime or a test tool as evidence, or counting tokens from transcripts — a claim not in the register may not be cited | `skills/measured-claims.md` | all | - | ondemand |
-| Generating a new project's CLAUDE.md — baseline routing plus project-specific facts | `skills/bootstrap-project.md` | ba | P | ondemand |
+| Setting up a new project's instructions after init-project.sh — what init already wrote, the CLAUDE.md pointer, project-specific facts | `skills/bootstrap-project.md` | ba | P | ondemand |
 
 #### Source — reading a legacy system (migration entry mode)
 
@@ -87,7 +87,7 @@ picks the row up. That is the whole procedure — there is no second list to rem
 | Turning BRDs plus architecture into a numbered, dependency-ordered build plan | `skills/brd-to-build-plan.md` | architect | 3,4 | ondemand |
 | Building the Stage 4 coverage ledger — every requirement either claimed by a build-plan row or catalogued with a reason, never invisible | `skills/coverage-ledger.md` | architect,gate | 4 | ondemand |
 | Checking a coverage ledger against its BRD — every scalar leaf CLAIMED, LEDGERED, UNCLAIMED, PHANTOM or DOUBLE-CLAIMED, so coverage is measured rather than remembered | `bin/coverage-check.sh` | architect,gate | 4 | ondemand |
-| Writing an actual .journey.json — the worked field-by-field reference for the contract journey-proof.md argues for | `skills/journey-examples.md` | test,review | 5,6 | ondemand |
+| Writing a journey script over tests/lib.js — which helpers exist, what step() counts as PASS, what record() writes | `skills/journey-examples.md` | test,review | 5,6 | ondemand |
 
 #### Architecture — how it is shaped
 
@@ -126,6 +126,7 @@ picks the row up. That is the whole procedure — there is no second list to rem
 | Before the first row, before a helper, when a Mendix CLI call or app start fails oddly | `skills/mendixcli-gotchas.md` | lead,build,gate,test,review | 5,6,7 | baseline |
 | Stage 5 start for every flow that changes shared state, records who acts, uses REST, works offline or shows a calendar or time-based feed; its PROOF rows at Stage 6 close, rules 1, 8 and 9 are gate rows | `skills/mendixcli-app-rules.md` | lead,build,test,review | 5,6 | baseline |
 | Before writing any Lisp form for the Mendix CLI server | `skills/mendixcli-idioms.md` | lead,build | 5,6 | baseline |
+| Before the first row script of a session, and before any read or apply of Lisp you wrote: the 16 working rules (dry run, save last, one apply, check after) | `skills/mendixcli-lisp-rules.md` | lead,build | 5,6 | baseline |
 | At project birth (before the first build script) and any time a model needs a platform home: creating the Team Server app, adopting an existing GitHub-born model into it without rewriting history, or deploying; also when the Platform SDK returns 403, git rejects the PAT, a deploy cannot be triggered from a PAT, or the app turns out to be a Free App | `skills/platform-link.md` | all | P,5,6,7 | ondemand |
 
 #### Build · MDL — the language and tool reference
@@ -173,7 +174,7 @@ picks the row up. That is the whole procedure — there is no second list to rem
 | Stage 5 when writing TEST-PLAN rows (one journey per requirement, each with a named positive control), and Stage 6 for every module: prove the journey end to end as each actor; use whenever an instrument is green and you cannot say what would have made it red. Its result is a line in docs/progress/STAGE6-CLOSE.md (gate-check 6 needs it) | `skills/journey-proof.md` | lead,test,review | 5,6 | baseline |
 | Stage 6 for every module with a form, a role-gated action or a REST backend, after journey-proof: blank/over-length/duplicate/cancel/double submit/wrong state/wrong role/backend stopped on purpose/two sessions one stale write/empty search. Every case cites a requirement; GAP counts carry the denominator. Its result is a line in docs/progress/STAGE6-CLOSE.md (gate-check 6 needs it) | `skills/unhappy-path-testing.md` | lead,test,review | 5,6 | baseline |
 | Running the fuzz/crash net on a module whose journeys are already green — and reading the result, which is NOT evidence the module works | `skills/monkey-test.md` | test,review | 5,6 | ondemand |
-| Writing or reading docs/report.json — the append-only contract every instrument writes to and every renderer reads; open BEFORE building a new instrument or a second renderer | `skills/report-schema.md` | test,review,gate | 5,6 | ondemand |
+| Writing docs/progress/STAGE6-CLOSE.md or reading tests/results.jsonl — the exact lines and fields gate-check 6 reads; open BEFORE the Stage 6 close (docs/report.json: old route only, Part 2) | `skills/report-schema.md` | test,review,gate | 5,6 | ondemand |
 | Checking whether the whole journey hangs together rather than each piece — finds correctly-built components nothing reaches, which per-element conformance and UI tests both miss | `skills/process-coherence-pass.md` | review | 5,6 | ondemand |
 | Turning an already-rigorous run into a narrated proof a stakeholder can trust without running anything | `skills/e2e-evidence-report.md` | test,review | 6 | ondemand |
 | Every module before it is called done; buttons, links or actions that do nothing when clicked — does every clickable thing actually do something; run AFTER the happy-path journey is green, never before | `skills/wiring-sweep.md` | build,test,review | 5,6 | ondemand |
