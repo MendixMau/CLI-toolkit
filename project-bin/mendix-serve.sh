@@ -34,7 +34,7 @@ url_port=$(printf %s "${MENDIX_MCP_URL:-}" | sed -nE 's#^https?://[^/:]+:([0-9]+
 port=${MENDIX_MCP_PORT:-${url_port:-$(cat "$root/.mendix-port" 2>/dev/null)}}
 tokf="$HOME/.mendix-mcp/$name.token"
 state="$root/.mendix-serve"; log="$state/server.log"; pidf="$state/server.pid"
-mpr=$(find_project_mpr "$root")
+if command -v find_project_mpr >/dev/null 2>&1; then mpr=$(find_project_mpr "$root"); else mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr "$root"/app/*.mpr 2>/dev/null | head -1)}; fi  # an older, project-edited mendix-bin.sh lacks find_project_mpr
 [ -n "$port" ] || { echo "mendix-serve: no port (MENDIX_MCP_PORT or .mendix-port)" >&2; exit 2; }
 
 alive() {

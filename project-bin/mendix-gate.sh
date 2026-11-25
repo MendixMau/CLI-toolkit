@@ -23,7 +23,7 @@ if [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ]; then
   fi
 fi
 [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ] || export MENDIX_STUDIO_PRO_ROOT
-mpr=$(find_project_mpr "$root")
+if command -v find_project_mpr >/dev/null 2>&1; then mpr=$(find_project_mpr "$root"); else mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr "$root"/app/*.mpr 2>/dev/null | head -1)}; fi  # an older, project-edited mendix-bin.sh lacks find_project_mpr
 what=${1:-}; shift 2>/dev/null
 row="-"; keep=0
 for a in "$@"; do case "$a" in --keep) keep=1 ;; *) row=$a ;; esac; done

@@ -52,7 +52,7 @@ say() { echo "init: $*"; }
 write_new() { # write_new <file> <label>  (content on stdin; skipped when the file exists)
   if [ -e "$1" ]; then say "skip $2 (exists)"; cat >/dev/null; else mkdir -p "$(dirname "$1")"; cat > "$1"; say "created $2"; fi
 }
-find_mpr() { ls "$PROJECT_DIR"/*.mpr "$PROJECT_DIR"/app/*.mpr 2>/dev/null | head -1 || true; }
+find_mpr() { MENDIX_PROJECT= find_project_mpr "$PROJECT_DIR" 2>/dev/null || true; }  # <root>, app/, then the one apps/<App>/ (project-bin/mendix-bin.sh); MENDIX_PROJECT is ignored here
 
 # ---------- 1. the model: optional blank app, made runnable before any server holds it ----------
 MPR="$(find_mpr)"
