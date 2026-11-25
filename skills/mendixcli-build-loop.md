@@ -34,11 +34,11 @@ a lead that only dispatches is the bottleneck. So:
 
 - Rows on the critical path (domain model, security, the flow the next page calls): the lead writes them on its own
   branch `lead-<row>` or straight on main in one apply.
-- Side work only goes to `build-agent` (Sonnet): a page whose Reads exist, a seed flow, a set of independent pages.
-  Each helper gets a branch made by the lead (`(branch! 'h-<row>)` in an apply from main), its pack, and the
-  gotchas lines that bear on it. Two helpers at most at once; never on the same module document.
+- Side work only goes to `build-agent` (Sonnet) with its pack and gotchas lines: a page whose Reads exist, a seed flow.
+  Default (route A): it drafts `scripts/<row>.scm`, the lead applies, one apply per row. Route B (it applies on a
+  lead-made `h-<row>`) only after one clean helper merge here: `dispatching.md`. At most two; never the same document.
 - A helper that changes an EXISTING flow is told to edit its current view, never to rewrite it from memory or an old
-  script; before the merge the lead compares old and new step counts of each replaced flow (mendixcli-gotchas,
+  script; before applying or merging the lead compares old and new step counts of each replaced flow (mendixcli-gotchas,
   "replace-microflow! drops every step").
 - `test-agent` (Sonnet) writes and runs journeys against the app the lead started; `review-agent` (Opus) does the
   LOOK at module close; `gate-agent` (Sonnet) only for a module-close gate batch while the lead builds on.
@@ -53,10 +53,10 @@ flow that changes shared state, uses REST, works offline or shows a calendar.
 
 ```
 PACK   bin/mendixcli-pack.sh <Module> <row> --out docs/packs/<Module>-<row>.md   (exit 1: a Reads element is missing -> merge that row first)
-WRITE  scripts/<row>.scm                                   (lead, or build-agent on its branch)
+WRITE  scripts/<row>.scm                                   (lead, or build-agent)
 DRY    mcp__mendix__read  script=$(bin/row.sh body <row>)  project=<Name> branch=<b>   until 0 errors and no new error diagnostics
-APPLY  mcp__mendix__apply same body, same branch           ends with its own verification views
-MERGE  apply: (merge! 'h-<row> 'check)  then apply: (merge! 'h-<row>)          (lead; skip when written on main)
+APPLY  mcp__mendix__apply same body, same branch           (lead; route B: helper) ends with its verification views
+MERGE  apply: (merge! 'h-<row> 'check)  then apply: (merge! 'h-<row>)          (lead; skip when applied on main)
 SAVE   apply: (save!)                                      ALONE, or as the LAST form: a save before a failing form stays done
 GATE   bin/mendix-gate.sh check <row>                      0 errors, else fix before the next row
 LOG    one line in docs/progress/METRICS.md (row, start, end, gate, loops); commit at the checkpoint the plan names
