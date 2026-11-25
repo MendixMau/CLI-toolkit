@@ -29,14 +29,15 @@ table (`architecture-blueprint.md` Step 3d) seeds it.
 ## The shape
 
 One recorded run exists (`ham/SMOKE-LINUX-11.16.1.md` step 7): test `T-01`, scenario `smoke`, step
-`signed-in-not-on-login`, PASS. A script of that shape, using only what line 135 exports:
+`signed-in-not-on-login`, PASS. A script of that shape, using only what line 223 exports:
 
 ```js
-const { start, stop, login, logout, step } = require('./lib.js');
+const { start, stop, login, logout, step, plan } = require('./lib.js');
 (async () => {
   await start();
   let s;
-  const ok = await step('T-01', 'smoke', 'sign-in', null, async () => { s = await login('journey_user'); });
+  plan('T-01', 2);                       // every step of T-01 in this run; the gate counts them
+  const ok = await step('T-01', 'smoke', 'sign-in', null, async () => { s = await login('journey_user'); return true; });
   if (ok) {
     await step('T-01', 'smoke', 'signed-in-not-on-login', s.page,
       async () => !/login\.html/.test(s.page.url()) || 'still on login.html');
@@ -46,75 +47,88 @@ const { start, stop, login, logout, step } = require('./lib.js');
 })();
 ```
 
-This sketch was written from the code and **has not been executed**; the smoke run's own script was
-not kept.
+This sketch was written from the code and **has not been executed** against an app; the smoke run's
+own script was not kept, and that run predates `plan()`.
 
-## Helpers `tests/lib.js` exports (line 135)
+## Helpers `tests/lib.js` exports (line 223)
 
 | Helper | Lines | What it does | What it does not do |
 |---|---|---|---|
-| `start()` / `stop()` | 23–24 | launch / close one Chromium | — |
-| `login(user, pw)` | 30–55 | new context at 1440x900, sign in on `/login.html` with `U[user] \|\| user` and `pw \|\| $DEMO_PW`; returns `{ context, page }`; on "sign in failed" or the session-limit text waits 60 s and retries once; then **throws** | no fallback identity; no device or phone profile; refuses a second open session (31) |
-| `logout(s)` | 58–81 | calls `mx.logout()`, requires the logout POST to answer 200, then blocks further requests so no anonymous session takes a seat; throws and records a note when not confirmed | — |
-| `goto(page, route)` | 98 | opens `BASE + '/p/' + route`, then `settle` | not a user tap: see the rule below |
-| `settle(page, ms)` | 25–29 | network idle, no `.mx-progress`, then a fixed wait (800 ms default) | — |
-| `errors(page)` | 100–103 | visible Mendix error/validation/dialog text, joined with ` \| ` | — |
-| `closeDialogs(page)` | 104–107 | clicks the first visible `OK` in a dialog | — |
-| `pickCombo(page, widgetName, text)` | 109–116 | opens the combo box `.mx-name-<widgetName>`, clicks the **first** option whose text *contains* `text` | does not read back what was committed |
-| `shot(page, name)` | 82–86 | full-page PNG in `SHOTS`, returns the repo-relative path | does not create the folder |
-| `step(row, scenario, name, page, fn)` | 126–134 | runs `fn` under a timeout, screenshots, calls `record()`, returns `true`/`false` | — |
-| `record(r)` | 87–95 | appends the result lines (below) and prints `r` | — |
-| `loadState()` / `saveState(s)` | 96–97 | a JSON scratch file in `tests/` for values carried between scripts | — |
-| `BASE`, `U`, `SHOTS` | 7, 17–20, 9 | base URL, persona map, screenshot folder | — |
+| `start()` / `stop()` | 54–55 | launch / close one Chromium | — |
+| `login(user, pw)` | 87–90 (body 61–86) | new context at 1440x900, sign in on `/login.html` with the `JOURNEY_USERS` entry for `user` or `user` itself, and `pw \|\| $DEMO_PW`; returns `{ context, page }`; on "sign in failed" or the session-limit text waits 60 s and retries once; then closes the context and **throws** | no device or phone profile; refuses while any session is open (88) |
+| `loginSecond(user, pw)` | 93–96 | the same sign-in in a second, separate context while exactly one `login()` session is open: two roles on one record | refuses a third session |
+| `logout(s)` | 99–122 | calls `mx.logout()`, requires the logout POST to answer 200, then blocks further requests so no anonymous session takes a seat; from `login.html` it first opens `BASE + HOME_PATH`; throws and records a note when not confirmed | — |
+| `goto(page, route)` | 156 | opens `BASE + '/p/' + route`, then `settle` | not a user tap: see the rule below |
+| `settle(page, ms)` | 56–60 | network idle, no `.mx-progress`, then a fixed wait (800 ms default) | — |
+| `errors(page)` | 158–161 | visible Mendix error/validation/dialog text, joined with ` \| ` | — |
+| `closeDialogs(page)` | 162–165 | clicks the first visible `OK` in a dialog | — |
+| `pickCombo(page, widgetName, text)` | 170–191 | opens the combo box `.mx-name-<widgetName>`; picks the option whose text **equals** `text`, else the **one** option containing it; throws on none or several; reads the input/widget back and throws unless it shows the pick; returns the picked text | — |
+| `shot(page, name)` | 124–130 | creates `SHOTS`, full-page PNG, returns the repo-relative path; **throws** when it fails | — |
+| `step(row, scenario, name, page, fn)` | 201–222 | runs `fn(check)` under a timeout, screenshots, calls `record()`, returns `true`/`false` | — |
+| `plan(id, steps)` | 146–153 | declares how many steps test `id` runs in this process; writes the plan line (below); throws when called twice, after the id's first step, or with a count below 1 | — |
+| `record(r)` | 131–143 | appends the result lines (below) and prints `r` | — |
+| `loadState()` / `saveState(s)` | 154–155 | a JSON scratch file in `tests/` for values carried between scripts | — |
+| `BASE`, `U`, `SHOTS`, `RESULTS_JSONL`, `RUN_ID` | 30, 51, 34, 41, 42 | base URL, persona map, screenshot folder, gate file, this run's id | — |
 
-Environment: `BASE` (7, default `http://localhost:8090`), `DEMO_PW` (39), `PLAYWRIGHT_PATH` (6),
-`STEP_TIMEOUT_MS` (120, default 120000). Everything else is plain Playwright on the `context` and
-`page` that `login()` returns. There is no helper for nav, fill, click, back, offline or geolocation.
+Environment (header, lines 15–24): `BASE` (default `http://localhost:8090`), `DEMO_PW`,
+`JOURNEY_USERS` (persona map: JSON object or the path of a JSON file; default none, names pass
+through; a broken map throws at load), `HOME_PATH` (default `/`), `JOURNEY_TAG` (optional suffix for
+the log, state and screenshot names), `SHOTS_DIR` (default `docs/progress/snapshots/scenarios`),
+`STEP_TIMEOUT_MS` (default 120000), `PLAYWRIGHT_PATH`. Everything else is plain Playwright on the
+`context` and `page` that `login()` returns. There is no helper for nav, fill, click, back, offline
+or geolocation.
 
-## What `step()` counts as PASS (128–132)
+## What `step()` counts as PASS (207–214)
 
 | `fn` ... | Result | `defect` |
 |---|---|---|
+| returns `true` | PASS | — |
+| returns nothing after one or more `check(cond, msg)` calls, none false | PASS | — |
+| returns nothing and called no `check()` (an empty `fn`) | FAIL | `no assertion: ...` |
 | returns `false` | FAIL | visible UI error text, if any |
 | returns a string | FAIL | that string |
-| throws, or runs past `STEP_TIMEOUT_MS` | FAIL | first line of the message (`timeout: step "<name>" ran over <ms> ms`) |
-| returns anything else, **`undefined` included** | PASS | — |
+| returns anything else (an object, a number, `null`) | FAIL | `fn returned <type>, not true` |
+| throws, a `check()` is false, or runs past `STEP_TIMEOUT_MS` | FAIL | first line of the message (`timeout: step "<name>" ran over <ms> ms`) |
+| any of the above, then the screenshot fails | FAIL | `... screenshot failed: <message>` |
 
 Rules that follow from the code, each with the false green it prevents:
 
-1. **Every step returns its assertion.** A `fn` that clicks and returns nothing is PASS with zero
-   checks. `journey-proof.md` classes a step with zero checks as `fault`; lib.js does not enforce it.
-2. **Everything a test does happens inside a `step()`, sign-in included.** A script that dies
-   outside a step (a thrown `login()`) leaves the earlier PASS lines as that test's whole newest run,
-   and the gate reads all-PASS. State the step count in the evidence line (S of S steps).
-3. **Rerun a whole test id, never one step.** One process start is one `run` (16). A process that
-   reruns one step writes a new run holding only that step, and the gate judges only the newest run.
-4. **After `pickCombo`, assert the committed value.** It takes the first option containing the text
-   (`Order 1` also matches `Order 10`) and does not re-read the input. Measured on the old engine: a
-   wrong pick committed a real, valid, *neighbouring* row, and every later check agreed with it — the
-   row saved, both associations were set, the screenshot looked perfect.
-5. **A screenshot is evidence, never the verdict.** A failed `shot()` is swallowed (131) and
-   `evidence` is `""`: an empty `evidence` on a PASS line means nobody can look. Create
-   `docs/progress/snapshots/scenarios` before the first run.
+1. **Every step returns its assertion** (`true`, a defect string) or calls `check()`. A `fn` that
+   clicks and returns nothing is FAIL, not a PASS with zero checks; `return page.goto(...)` (a
+   Response object) is FAIL too.
+2. **Declare the step count, then keep everything inside a `step()`, sign-in included.** Call
+   `plan('T-01', N)` before T-01's first step. The gate accepts the newest run only with its plan
+   line and exactly N step lines: a script that dies outside a step leaves fewer, and the gate FAILs
+   it as incomplete. A step whose id has no `plan()` in this run prints a warning.
+3. **Rerun a whole test id, never one step.** One process start is one `run` (42). A process that
+   reruns one step writes a run with 1 of N steps (FAIL, incomplete) or with no plan line (FAIL).
+4. **`pickCombo` returns what it committed.** It no longer takes the first option containing the
+   text (`Order 1` also matched `Order 10`). Measured on the old engine: a wrong pick committed a real,
+   valid, *neighbouring* row, and every later check agreed with it. Assert the returned text if the
+   test depends on it.
+5. **A screenshot is evidence, never the verdict.** `shot()` creates its folder; a screenshot that
+   fails makes the step FAIL with `screenshot failed`, never a PASS with empty `evidence`.
 6. **`goto()` is a reset between journeys, not a step in one.** Journeys open from the tap a user
    makes (`journey-proof.md`); nav groups toggle (`testing-shape.md` §4a rule 4 is the canonical
    statement). Screenshot timing: `testing-shape.md` §4a rule 7.
-7. **One session at a time** (31): sign out before the next `login()`. A test that needs two
-   sessions on one record (`unhappy-path-testing.md`) cannot use `login()` as it stands; say so in
-   the plan rather than faking it with one session.
+7. **Two sessions: `login()` then `loginSecond()`** (88, 93). A test that needs two sessions on one
+   record (`unhappy-path-testing.md`), or a second role reading the first role's change, holds both,
+   then signs both out. A third session is refused.
 
-## What `record()` writes (87–95)
+## What `record()` writes (131–143)
 
 Two files, both append-only:
 
 | File | When | Fields |
 |---|---|---|
-| `tests/results-CP-2.jsonl` (11) | every call | `t` + whatever was passed. From `step()`: `row`, `scenario`, `step`, `result`, `evidence`, `defect`. From a note: `note`, `user` |
-| `tests/results.jsonl` (15) | only when both `row` and `result` are present (90) | `t`, `run`, `id`, `status`, `scenario`, `step` |
+| `tests/journey-log[-<JOURNEY_TAG>].jsonl` (36) | every call | `t`, `run` + whatever was passed. From `step()`: `row`, `scenario`, `step`, `result`, `evidence`, `defect`. From a note: `note`, `user`. From `plan()`: `event`, `id`, `steps` |
+| `tests/results.jsonl` (41) | a step (both `row` and `result` present, 135) or a `plan()` (`event: "plan"`, 138) | step: `t`, `run`, `id`, `status`, `scenario`, `step`. plan: `t`, `run`, `id`, `event`, `steps` |
 
 `t` is the ISO time of the call, `run` the ISO time the process started, `id` is `String(row)`,
 `status` is `result` (`PASS` or `FAIL`). `evidence` and `defect` are **not** in `tests/results.jsonl`.
-How the Stage 6 gate reads that file: `report-schema.md`.
+How the Stage 6 gate reads that file: `report-schema.md`; it requires the newest run of each named id
+to carry one plan line and exactly that many step lines, all PASS (`bin/gate-check.sh`
+`stage6_proof_check`).
 
 So `row` must be the TEST-PLAN id exactly (`T-01`): the gate compares ids as whole strings. A named
 control (`journey-proof.md`, "Every journey names its claim and ships a control") is expected to
@@ -146,23 +160,19 @@ checked.
 
 | Mistake | How it presents | Fix |
 |---|---|---|
-| `fn` returns nothing | PASS on a step that checked nothing | return the assertion; a string names the defect |
-| Login outside `step()` | the test is green with steps missing | rule 2 |
-| One step rerun alone after a fix | gate green on a partial run | rule 3 |
+| `fn` returns nothing | FAIL `no assertion` | return the assertion; a string names the defect |
+| Login outside `step()`, or no `plan()` | gate FAIL: incomplete run, or no plan line | rule 2 |
+| One step rerun alone after a fix | gate FAIL: incomplete run | rule 3 |
 | `row` is `T-1` in the script, `T-01` in the plan | `T-01 has no record in tests/results.jsonl: run it` | one spelling |
 | Wrong `DEMO_PW`, retried | a locked account; the next run fails for a different reason | stop after the first refusal (`fixture-seeding.md`) |
 | A context closed without `logout()` | a stranded session; later logins read "sign in failed" | always `logout(s)`; on HTTP `402` restart with `(start-app! 'keep-data)` |
 | Treating an empty list as a feature failure | someone debugs the app for a fixture gap | INVALID, not FAIL; `fixture-seeding.md`'s cause table |
 | Control run against a demo baseline | the control writes real rows | re-seed after it (`fixture-seeding.md`) |
 
-## lib.js carries one pilot's conventions — defects, not conventions to copy
+## Open gaps in lib.js
 
-`project-bin/journeys-lib.js` was lifted from one pilot and still says so. These are open defects
-for the toolkit lead; this file documents the behaviour, it does not endorse it:
-
-1. The pilot's checkpoint tag `CP-2` is in the header comment (1), the state file (10), the full
-   results file (11) and every screenshot name (83).
-2. The persona map `U` (17–20) is that pilot's five roles; other names pass through unchanged (38).
-3. `logout()` recovers through the pilot's route `/p/dashboard` (63).
-4. `journey-proof.md` names `journey-findings.json` and a control findings file; lib.js writes neither.
-5. Rules 1, 3, 4, 5 and 7 above are gaps in lib.js that a script has to cover by hand.
+1. `journey-proof.md` names `journey-findings.json` and a control findings file; lib.js writes neither.
+2. The step count in `plan()` is what the script declares: a script that declares 1 for a 3-step
+   test and reruns one step passes the gate. Write N as the TEST-PLAN row's step count.
+3. Tested only with stub page objects (`tests/wave2/test-journeys-lib.sh`), not against a browser:
+   the combo box read-back assumes the picked caption shows in the widget's `input` or text.

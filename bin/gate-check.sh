@@ -2433,6 +2433,10 @@ test_surface_hit() {
 # Prints nothing when the Stage 6 proof is a run of the final build, else "FAIL|<what to do>" or "PENDING|<what to do>".
 #  1. Every test id (T-<n>) named in STAGE6-CLOSE.md has records in tests/results.jsonl, its newest run is all PASS,
 #     and that run is newer than the last row of docs/progress/GATE-LOG.tsv (the last model change or gate run).
+#     The newest run must also be COMPLETE: it carries the plan line tests/lib.js plan() writes
+#     ({id, event:"plan", steps:N}) and exactly N step lines. Without that, a single step rerun alone or a script
+#     that died between steps was an all-PASS "newest run". A run with no plan line (written by a lib.js older than
+#     2026-11-25, or a script that never called plan()) FAILs by name: completeness cannot be read from it.
 #  2. App rules 1, 8, 9 each have a line "app-rule <n>: PASS <evidence>" or "app-rule <n>: N/A <reason>" in STAGE6-CLOSE.md.
 #  3. A line "app-rule <n>: partial ..." (any rule, STAGE6-CLOSE.md or TEST-PLAN.md) fails unless DECISIONS.md has a
 #     dated line "YYYY-MM-DD ... ACCEPTED-RISK: ... rule <n> ...".
@@ -2440,8 +2444,10 @@ test_surface_hit() {
 #     PASS. Columns as project-bin/mendix-gate.sh note() writes them: time, row, gate, result, seconds. Before this
 #     the log was read for its newest timestamp only, so Stage 6 passed with every row FAIL and with no log at all.
 stage6_proof_check() {
-  local close="$1"
-  python3 - "$close" "$PROJECT_DIR/docs/progress" "$PROJECT_DIR/tests/results.jsonl" <<'PYEOF'
+  local close="$1" py
+  . "$TOOLKIT_DIR/bin/lib/portable.sh"
+  py="$(resolve_py)" || { echo "PENDING|Stage 6 proof not read: no Python 3 interpreter found, cannot evaluate, which is not a pass. Install Python 3 (bin/doctor.sh), then re-run this gate"; return; }
+  "$py" - "$close" "$PROJECT_DIR/docs/progress" "$PROJECT_DIR/tests/results.jsonl" <<'PYEOF'
 import sys, re, json, os
 from datetime import datetime
 close, prog, results = sys.argv[1:4]
@@ -2566,9 +2572,28 @@ for i in ids:
     for r in mine:
         runs.setdefault(str(r.get("run", "")), []).append(r)
     newest = max(runs.values(), key=lambda g: max(x["_ts"] for x in g))
-    st = sorted(set(str(x.get("status", x.get("result", ""))).upper() for x in newest))
+    plans = [x for x in newest if x.get("event") == "plan"]
+    steps = [x for x in newest if x.get("event") != "plan"]
+    if not steps:
+        problems.append("%s: last run recorded a plan but no step (the script stopped before its first step): fix it and re-run" % i)
+        continue
+    st = sorted(set(str(x.get("status", x.get("result", ""))).upper() for x in steps))
     if st != ["PASS"]:
         problems.append("%s: last run is %s, not PASS: fix it and re-run" % (i, "/".join(st)))
+        continue
+    if not plans:
+        problems.append("%s: last run has no plan line, so the gate cannot tell whether every step ran (a tests/lib.js "
+                        "older than 2026-11-25, or no plan() call): copy the toolkit's project-bin/journeys-lib.js to "
+                        "tests/lib.js, call plan('%s', <steps>) before its first step, and re-run the whole test" % (i, i))
+        continue
+    try:
+        want = int(plans[0].get("steps")) if len(plans) == 1 else None
+    except (TypeError, ValueError):
+        want = None
+    if want is None or want != len(steps):
+        problems.append("%s: last run is incomplete: %d step(s) recorded, %s planned (a single step rerun, or a script "
+                        "that stopped between steps): re-run the whole test"
+                        % (i, len(steps), want if want is not None else "no single readable count"))
         continue
     if last_change is not None and max(x["_ts"] for x in newest) < last_change:
         problems.append("%s: last PASS is older than the last model change or gate run in GATE-LOG.tsv (%s): re-run it against the final build"

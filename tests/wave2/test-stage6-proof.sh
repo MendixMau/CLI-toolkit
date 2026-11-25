@@ -19,7 +19,17 @@ set -uo pipefail
 SUT="${1:-}"
 [ -z "$SUT" ] && SUT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/bin/gate-check.sh"
 [ -f "$SUT" ] || { echo "SKIP: subject not found at $SUT"; echo "SCORE: 0/0 nothing to test"; exit 0; }
-command -v python3 >/dev/null 2>&1 || { echo "SKIP: python3 not installed"; exit 0; }
+TK="$(cd "$(dirname "$SUT")/.." && pwd)"
+. "$TK/bin/lib/portable.sh"
+resolve_py >/dev/null || { echo "SKIP: no Python 3 (the gate needs it)"; echo "SCORE: 0/0 nothing to test"; exit 0; }
+command -v node >/dev/null 2>&1 || { echo "SKIP: node not installed (results lines come from the real tests/lib.js)"; echo "SCORE: 0/0 nothing to test"; exit 0; }
+# 2026-11-25: results.jsonl lines are no longer typed by hand. REC runs the REAL project-bin/journeys-lib.js
+# (plan()/step()/record()) in one process = one run, at a clock the case picks (local time):
+#   REC <dir> <local time> plan:<id>:<n> | pass:<id> | fail:<id> ...
+# Cases 11-14: run completeness (single step rerun, partial run, old-format file without plan lines).
+LIB="$TK/project-bin/journeys-lib.js"
+HARNESS="$TK/tests/wave2/fixtures/journeys-lib-harness.js"
+REC() { node "$HARNESS" record "$LIB" "$@" >/dev/null 2>&1 || echo "  harness failed: $*" >&2; }
 PASS=0; FAIL=0
 ok()  { PASS=$((PASS+1)); echo "  ok   - $1"; }
 bad() { FAIL=$((FAIL+1)); echo "  FAIL - $1"; [ -n "${2:-}" ] && echo "         got: $2"; }
@@ -37,12 +47,7 @@ mk() {
   mkdir -p "$d/analysis"
   printf '# SME questions\n\n| ID | Question | Status |\n|---|---|---|\n' > "$d/analysis/sme-questions.md"
   printf 'time\trow\tgate\tresult\tseconds\n2026-11-09 09:00:00\tR1\tcheck\tPASS\t2\n2026-11-09 10:00:00\tfinal\tbuild\tPASS\t90\n' > "$d/docs/progress/GATE-LOG.tsv"
-  local ts; ts="$(python3 -c 'from datetime import datetime;print(datetime(2026,11,9,11,0,0).astimezone().isoformat())')"
-  : > "$d/tests/results.jsonl"
-  local id
-  for id in T-01 T-02; do
-    printf '{"t":"%s","run":"r1","id":"%s","status":"PASS"}\n' "$ts" "$id" >> "$d/tests/results.jsonl"
-  done
+  REC "$d" 2026-11-09T11:00:00 plan:T-01:1 pass:T-01 plan:T-02:1 pass:T-02
   cat > "$d/docs/progress/STAGE6-CLOSE.md" <<'EOF'
 unhappy-path-testing: 14/14 cases PASS of 14 planned (T-02) evidence tests/results.jsonl
 journey-proof: 2/2 journeys PASS of 2 planned (T-01, T-02) evidence docs/progress/snapshots
@@ -72,20 +77,18 @@ else bad "stale result should fail with a re-run instruction" "rc=$RC $OUT"; fi
 
 # 3. non-PASS result (newest run of T-02 failed)
 d="$(mk nonpass)"
-ts2="$(python3 -c 'from datetime import datetime;print(datetime(2026,11,9,11,30,0).astimezone().isoformat())')"
-printf '{"t":"%s","run":"r2","id":"T-02","status":"FAIL"}\n' "$ts2" >> "$d/tests/results.jsonl"; verdict "$d"
+REC "$d" 2026-11-09T11:30:00 plan:T-02:1 fail:T-02; verdict "$d"
 if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'T-02: last run is FAIL, not PASS'; then ok "non-PASS last result fails"
 else bad "non-PASS result should fail" "rc=$RC $OUT"; fi
 
 # 3b. an older FAIL followed by a newer all-PASS run is fine (only the newest run counts)
 d="$(mk recovered)"
-tsold="$(python3 -c 'from datetime import datetime;print(datetime(2026,11,9,10,30,0).astimezone().isoformat())')"
-printf '{"t":"%s","run":"r0","id":"T-02","status":"FAIL"}\n' "$tsold" >> "$d/tests/results.jsonl"; verdict "$d"
+REC "$d" 2026-11-09T10:30:00 plan:T-02:1 fail:T-02; verdict "$d"
 [ "$RC" -eq 0 ] && ok "older FAIL with a newer PASS run passes" || bad "newest run should decide" "rc=$RC $OUT"
 
 # 3c. one failing step inside the newest run fails the test
 d="$(mk stepfail)"
-printf '{"t":"%s","run":"r1","id":"T-01","status":"FAIL"}\n' "$ts2" >> "$d/tests/results.jsonl"; verdict "$d"
+: > "$d/tests/results.jsonl"; REC "$d" 2026-11-09T11:00:00 plan:T-01:2 pass:T-01 fail:T-01 plan:T-02:1 pass:T-02; verdict "$d"
 [ "$RC" -eq 1 ] && ok "a failing step in the newest run fails the test" || bad "step FAIL should fail" "rc=$RC $OUT"
 
 # 4. named test with no record, and no results file at all
@@ -168,6 +171,54 @@ printf 'Waived obligation look/Orders: integration module, no pages\n' >> "$d/PR
 [ "$RC" -eq 0 ] && ok "a 'Waived obligation look/Orders' line clears it" || bad "the waiver should clear the FAULT" "rc=$RC $OUT"
 d="$(mk obfaultoff)"; fault "$d"; rm "$d/bin/mendix-gate.sh"; echo x > "$d/test-report.html"; verdict "$d"
 [ "$RC" -eq 0 ] && ok "off the Mendix CLI route an obligation FAULT stays informational" || bad "off-route FAULT should not block" "rc=$RC $OUT"
+
+# 11. false green A: one step rerun alone after a fix is the newest run, all PASS, but not the whole test
+fullT01() { : > "$1/tests/results.jsonl"; REC "$1" 2026-11-09T11:00:00 plan:T-01:3 pass:T-01 pass:T-01 pass:T-01 plan:T-02:1 pass:T-02; }
+d="$(mk full3)"; fullT01 "$d"; verdict "$d"
+[ "$RC" -eq 0 ] && ok "a complete 3-step run passes" || bad "a complete run should pass" "rc=$RC $OUT"
+d="$(mk rerun1)"; fullT01 "$d"; REC "$d" 2026-11-09T11:30:00 plan:T-01:3 pass:T-01; verdict "$d"
+if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'T-01: last run is incomplete: 1 step(s) recorded, 3 planned'; then
+  ok "a single step rerun (plan 3, 1 step) fails as incomplete"
+else bad "a single step rerun should fail" "rc=$RC $OUT"; fi
+d="$(mk rerun0)"; fullT01 "$d"; REC "$d" 2026-11-09T11:30:00 pass:T-01; verdict "$d"
+if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'T-01: last run has no plan line'; then
+  ok "a single step rerun with no plan() fails by name"
+else bad "an unplanned rerun should fail" "rc=$RC $OUT"; fi
+d="$(mk overrun)"; : > "$d/tests/results.jsonl"; REC "$d" 2026-11-09T11:00:00 plan:T-01:1 pass:T-01 pass:T-01 plan:T-02:1 pass:T-02; verdict "$d"
+if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'T-01: last run is incomplete: 2 step(s) recorded, 1 planned'; then
+  ok "more steps than planned fails (the count is a declaration, not a floor)"
+else bad "an overrun should fail" "rc=$RC $OUT"; fi
+
+# 12. false green B: the script died outside step() after two of three steps; the partial run is all PASS
+d="$(mk partialrun)"; fullT01 "$d"; REC "$d" 2026-11-09T11:30:00 plan:T-01:3 pass:T-01 pass:T-01; verdict "$d"
+if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'T-01: last run is incomplete: 2 step(s) recorded, 3 planned'; then
+  ok "a partial run (2 of 3 steps, all PASS) fails"
+else bad "a partial run should fail" "rc=$RC $OUT"; fi
+d="$(mk planonly)"; fullT01 "$d"; REC "$d" 2026-11-09T11:30:00 plan:T-01:3; verdict "$d"
+if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'T-01: last run recorded a plan but no step'; then
+  ok "a run that died before its first step fails"
+else bad "a plan-only run should fail" "rc=$RC $OUT"; fi
+
+# 13. old-format results.jsonl (a tests/lib.js from before plan(): step lines only). REC with no plan op writes
+#     exactly the old lib's step line {t, run, id, status, scenario, step}; the second file is the old fixture's
+#     hand-typed shape {t, run, id, status}. Verdict now: FAIL by name (was PASS), no crash.
+d="$(mk oldformat)"; : > "$d/tests/results.jsonl"; REC "$d" 2026-11-09T11:00:00 pass:T-01 pass:T-02; verdict "$d"
+if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'T-01: last run has no plan line' && printf '%s' "$FULL" | grep -q 'T-02: last run has no plan line' \
+   && printf '%s' "$FULL" | grep -q 'copy the toolkit.s project-bin/journeys-lib.js to tests/lib.js'; then
+  ok "an old-format all-PASS file fails and says how to fix it"
+else bad "old-format all-PASS should fail by name" "rc=$RC $OUT"; fi
+d="$(mk oldtyped)"
+printf '{"t":"2026-11-09T11:00:00+00:00","run":"r1","id":"T-01","status":"PASS"}\n{"t":"2026-11-09T11:00:00+00:00","run":"r1","id":"T-02","status":"PASS"}\nnot json\n' > "$d/tests/results.jsonl"
+verdict "$d"
+if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'last run has no plan line' && ! printf '%s' "$FULL" | grep -q 'Traceback'; then
+  ok "the old hand-typed shape is read without a crash and fails by name"
+else bad "old typed shape should fail without a crash" "rc=$RC $OUT"; fi
+
+# 14. an old-format newest run with a FAIL keeps its old verdict and message
+d="$(mk oldfail)"; : > "$d/tests/results.jsonl"; REC "$d" 2026-11-09T11:00:00 pass:T-01 fail:T-02 ; REC "$d" 2026-11-09T11:00:01 pass:T-01; verdict "$d"
+if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'T-02: last run is FAIL, not PASS'; then
+  ok "an old-format FAIL still reads 'last run is FAIL'"
+else bad "old-format FAIL message changed" "rc=$RC $OUT"; fi
 
 echo ""
 echo "SCORE: $PASS/$((PASS+FAIL))"
