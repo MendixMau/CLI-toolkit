@@ -10,11 +10,9 @@ and the guard for each. Job 2 is why this skill exists; if you shorten it, do no
 | Need | Read |
 |---|---|
 | Playwright harness setup, widget discovery, suite structure | `e2e-harness-base.md` (shared toolkit) |
-| DB/OQL assertion mechanics | `learned-db-assertions.md` (shared toolkit) |
+| Data assertion mechanics | No Mendix CLI equivalent for the DB route: UI read-back, or an assert microflow run with `(run-microflow! 'Mod.Flow)` (`mendixcli-gotchas.md`) |
 | The run → fix → re-run loop shape | `qa-loop-goal-pattern.md` (shared toolkit) |
-| Writing and running a unit test: what is worth one, live asserts, a safe run | `unit-test.md` (shared toolkit) |
 | Unit-test syntax and the runner | No Mendix CLI equivalent: there is no unit runner. Skip; the lane is what the merged branch changed (§3). |
-| Non-pipeline app, à-la-carte assurance | `existing-app-assurance.md` (shared toolkit) |
 | Why a green UI report can still be lying | **§4a below** — merged in, no longer a separate file |
 | The deep five-rung version of "prove it", with per-rung non-vacuity controls | `journey-proof.md` (shared toolkit) |
 | Unhappy paths after the journeys are green — requirement-cited cases, house-rules fallback for UNSPECIFIED, GAP counts with a denominator | `unhappy-path-testing.md` (shared toolkit) |
@@ -38,7 +36,7 @@ and the guard for each. Job 2 is why this skill exists; if you shorten it, do no
 | | Part | Answers | Always? |
 |---|---|---|---|
 | **UI** | Playwright walks the screen | Can a person complete the flow? | **yes** |
-| **Data** | OQL / DB assertion | Did the write actually land? | **yes** |
+| **Data** | Read the row back in the UI as a second role, or an assert microflow (`(run-microflow! 'Mod.Flow)`) | Did the write actually land? | **yes** |
 | **Unit** | none on Mendix CLI (no unit runner) | Is the logic right on its own? | not available |
 | **Trace** | OpenTelemetry spans; no Mendix CLI equivalent, use `(app-log 'error)` | Which microflow fired, and did any activity error? | not available |
 
@@ -53,18 +51,18 @@ that never landed; a row can land while the screen is unreachable. Neither subst
 
 > **"Data" means *check the source of truth*, not *always query a database.*** Plenty of modules have
 > no database rows to assert on — read-only screens over REST, non-persistent DTOs, modules whose
-> entities are all non-persistent. **Do not force an OQL query onto them; it will pass vacuously,
+> entities are all non-persistent. **Do not force a count onto them; it will pass vacuously,
 > which is the exact failure §4 exists to prevent.** Assert against whatever the real source is:
 >
 > | Module shape | The Data assertion is |
 > |---|---|
-> | Persistent entities, a write happens | OQL **count delta** or a fresh unique key |
+> | Persistent entities, a write happens | **count delta** or a fresh unique key (assert microflow: `finished` vs `failed`) |
 > | Read-only screen over REST / non-persistent DTOs | compare the screen against the **upstream response** (e.g. `pagination.totalItems` vs rendered rows) |
 > | Neither is reachable | **say so on the row, and name the query that proves it** — e.g. `(entity-view 'M.E)` per entity showing N/N non-persistent, with a date. An absent Data assertion must be *documented and evidenced*, never silently missing. |
 >
 > Confirmed 2026-08-06 on a live build: one module was entirely the second shape — every entity it
 > owns is non-persistent, the screens are read-only over REST, and its spec already compared the
-> rendered row count against the upstream `pagination.totalItems`. Forcing an OQL count onto it would
+> rendered row count against the upstream `pagination.totalItems`. Forcing a count onto it would
 > have added a check that could only ever pass.
 
 **Why Trace exists at all.** A correctly configured import-mapping activity that silently does not
@@ -80,7 +78,7 @@ there is no OTel equivalent, so read `(app-log 'error)` over the action window a
 written by `bin/init-project.sh`, appended to older projects by `bin/sync-project.sh
 --repair-intake`). Record the answer in `PROJECT.md` as a CONFIRMED decision like any other.
 
-> **The intake question.** Every module gets UI tests and database assertions as standard. There are
+> **The intake question.** Every module gets UI tests and data assertions as standard. There are
 > two optional additions, both with a real cost:
 >
 > - **Unit tests** — check a microflow's logic on its own. No Mendix CLI equivalent: not offered.
@@ -262,7 +260,7 @@ so the next person argues with the incident rather than with the rule.
 | **UI** | `display: contents` elements always report `offsetParent === null` — so an `offsetParent !== null` visibility filter returns **empty** for a Data Grid 2 the user is actively looking at (browser layout quirk, not a Mendix bug) | Check the ancestor tabpanel's own `getComputedStyle(...).display`, never the row's `offsetParent`. |
 | **UI** | **Text from CSS `::before`/`::after` is invisible to `innerText`/`textContent`** (a journey failed 3 of 17 steps, feature fine; #276, 2026-10) | Read `getComputedStyle(el, '::after').content` (`none` = no text). Prefer a real widget; where CSS owns it, assert the pseudo content. |
 | **UI** | **A chat/transcript panel whose message pane is clipped to zero height reads as a full, correct answer to every DOM-level check.** The marketplace `ConversationalUI` snippet is a flex column that expects the *host* to supply a height; with none, the composer takes every pixel and the message pane resolves to `0px`, scrolled out of view: `textContent` returns the answer in full, `count()` is non-zero, and a human sees an empty box (2026-08-31: an e2e walk read 776 characters off such a panel, graded PASS). | Answer checks must assert **legibility, not presence**: after the answer lands, measure the pane's `getBoundingClientRect().height` against its content's, and fail when the pane is near-zero around a taller conversation. Take an element-scoped screenshot of the panel itself — a page-level shot at this size cannot distinguish an empty panel from a full one. A host that embeds a flex-column chat snippet owes it a definite height. |
-| **UI** | A hand-written `step()` that **returns** a defect string: the runner treats only a throw or `false` as failure, so the step reads PASS (5 false-PASS rows in one cook-off, #567, 2026-10) | Use `journey-runner.js`, or throw on any non-empty return; a planted defect step must read FAIL |
+| **UI** | A hand-written `step()` that **returns** a defect string: the runner treats only a throw or `false` as failure, so the step reads PASS (5 false-PASS rows in one cook-off, #567, 2026-10) | Use lib.js `step()` (a returned string is FAIL), or throw on any non-empty return; a planted defect step must read FAIL |
 | **Data** | Asserting a row *exists* when seed data already satisfied the assertion | Assert on the **new** row — count delta or a fresh unique key. Never bare existence. |
 | **Data** | "No items found" has **five** distinct causes and looks identical for all five | Measure with an instrument; never infer the cause from the empty state |
 | **Unit** | **A unit runner can silently drop the first test** when the file opens with a header comment. The count looks plausible and nothing warns (2026-08-05, old engine). | No Mendix CLI equivalent (no unit runner). If a project has one: compare the listed count against the file's test count before trusting a run. |
@@ -401,9 +399,7 @@ scratch-copy test run): skip them. If unsure of a form, load server skill `mendi
 
 **Do not trust a remembered port.** Measured 2026-08-06: the app binds the port the run reports, not the one
 an old log line mentions. A suite that hardcodes `APP_PORT ||= '8081'` hits a dead port and it looks exactly like
-"the app is broken". **Do not hardcode and do not remember: measure.** `bin/test-stack-up.sh` (if the project has
-it) resolves the port, proves the thing answering is *this project's* Mendix, and publishes the answer to
-`.claude/loop/stack.env` for every consumer to read; otherwise read the URL from the `(start-app!)` result
+"the app is broken". **Do not hardcode and do not remember: measure.** Read the URL from the `(start-app!)` result
 with `(assq 'url (cdr r))`.
 
 **Scheduled events may be off in a local run.** On the old engine's local run the runtime log read
@@ -419,7 +415,7 @@ moves the data.
 failure. The tell is `404 - file not found for file: dist%2Findex.js` in `(app-log 'error)`. Run
 `(start-app! 'keep-data)` after every gate build; never probe across one.
 
-> ### Docker or any container is NOT a safe default if the app calls host services by `localhost`
+> ### Old route: Docker or any container is NOT a safe default if the app calls host services by `localhost`
 >
 > **Confirmed the hard way, 2026-08-06.** Inside a container, `localhost` is **the container**, not your
 > machine: `http://localhost:3001/...` (the mock API) was unreachable (000) while
@@ -441,7 +437,7 @@ failure. The tell is `404 - file not found for file: dist%2Findex.js` in `(app-l
   actually under test. Assert against the wrong database and the result is meaningless in whichever direction
   it lands.
 - **No SQL or OQL channel on Mendix CLI.** No Mendix CLI equivalent for the admin/OQL route: the Data rung reads
-  the row back in the UI as a second role, or through an AcceptanceSeed module flow. Measure, do not infer.
+  the row back in the UI as a second role, or runs an assert microflow with `(run-microflow! 'Mod.Flow)`. Measure, do not infer.
 
 **Unit tests.** No Mendix CLI equivalent: the unit lane does not exist on Mendix CLI. The lane for a re-run is
 what the merged branch changed (UI-only vs logic, §3); logic changes are proven by journeys plus the Data rung.

@@ -53,10 +53,10 @@ where fidelity is unmeasured the LOOK alone decides. After R rounds, log the gap
 `design/ui-reviews/` and move on: reported at the gate, not blocking. T and R come from PROJECT.md
 `Pipeline mode:` (balanced, the default: 85% / 3; `iterative-build-loop.md`, Pipeline mode).
 **Re-shoot only what a polish round changed.** The first LOOK covers every page. From round 2 on,
-`bin/look-ledger.sh reshoot <Module>` lists the pages built after their last seen LOOK (plus every
-page when a layout, snippet or stylesheet changed after it) and prints `K of N page(s) to re-shoot`;
-the other N-K are SEEN at their last build and are not re-shot. `NOT MEASURED` means no owed row
-exists: run the full LOOK. The report keeps its headline `N of N pages reviewed` and adds an
+re-shoot the pages a row changed after their last LOOK (plus every page when a layout, snippet or
+stylesheet changed after it) and write `K of N page(s) to re-shoot`; the other N-K are not re-shot.
+No Mendix CLI equivalent of `bin/look-ledger.sh reshoot` (nothing records owed pages): list them by
+hand from the row scripts, or run the full LOOK. The report keeps its headline `N of N pages reviewed` and adds an
 addendum for the K re-shot pages; the obligation still closes against N. Failure it prevents: 7
 polish rounds each re-shooting all pages while each round touched 1 or 2.
 
@@ -101,10 +101,10 @@ Both were invisible to a report that enumerated only what ran.
 Record the page set and its size in the report. `12 of 12 pages reviewed` is a claim.
 `reviewed the module` is not.
 
-**Order, not selection.** When `tests/e2e/page-audit.js` has run, open the screenshots in the
-order of `tests/e2e/artifacts/page-audit-look-order.txt`: worst first (fault, then fail, then by
-P1/P2/P3 finding count), so attention is freshest where the rules already found trouble. The file
-lists **all N pages**, its header says so, and the denominator does not change. A page at the
+**Order, not selection.** Open the screenshots worst first (pages with a failed journey step or a
+`(review-view 'M)` finding, then the rest), so attention is freshest where trouble already showed.
+No Mendix CLI equivalent of `page-audit.js` and its look-order file. The order holds **all N
+pages** and the denominator does not change. A page at the
 bottom with zero findings still gets its look: the rules cannot see layout, and "the audit was
 clean" is exactly the "looked fine" this stage exists to refuse.
 
@@ -117,24 +117,20 @@ page gets a short gap-fill journey (the first steps of a journey that gets there
 
 ### 4b. Run the mechanical sweep first, then look at what it cannot see
 
-```bash
-node tests/e2e/design-audit.js               # live app
-node tests/e2e/design-audit.js --static-only # app down: model+CSS only
-```
+No Mendix CLI equivalent of `tests/e2e/design-audit.js` (it reads pages through the old tool): do
+not run it. The sweep on this route is the model side, `(review-view 'M)`, `(unused-documents 'M)`
+and `(naming-view 'M)` (server skill `mendix-review`). 4c to 4e run unaided and the four
+dimensions below are reported UNMEASURED (degrade table).
 
-On Mendix CLI `design-audit.js` is absent. See the degrade table: 4c to 4e run unaided and the
-four dimensions below are reported UNMEASURED. The model-side part of the sweep is
-`(review-view 'M)`, `(unused-documents 'M)` and `(naming-view 'M)` (server skill `mendix-review`).
-
-Where the program and your eye overlap, **the program wins**: it reads every page in one sweep,
+Where a program and your eye overlap, **the program wins**: it reads every page in one sweep,
 it is deterministic, it carries a positive control, and it does not get bored on page 40.
 
 | Dimension | Owner |
 |---|---|
-| Invented classes; classes in `design/ds.css` never promoted to the deployed theme | `design-audit.js` |
-| Raw `class` where a sanctioned `designProperty` exists | `design-audit.js` |
-| Accessibility — axe serious/critical, one `h1`, landmarks | `design-audit.js` |
-| Horizontal overflow at three widths | `design-audit.js` |
+| Invented classes; classes in `design/ds.css` never promoted to the deployed theme | UNMEASURED |
+| Raw `class` where a sanctioned `designProperty` exists | UNMEASURED |
+| Accessibility — axe serious/critical, one `h1`, landmarks | UNMEASURED; `h1` count by hand |
+| Horizontal overflow at three widths | UNMEASURED |
 | **Everything below in 4c/4d/4e** | **you** |
 
 **Guard, partial reads:** a content-slot child of an object-list item can be missing from a page
@@ -143,8 +139,8 @@ view, so a DataGrid2 inside an Accordion can read as an empty group and a sweep 
 whose view does not show what the screenshot shows must be reviewed by hand and must never be
 reported as a clean mechanical pass.
 
-**If `design-audit.js` is not installed**, say so as its own finding and run 4c–4e unaided — but
-do not silently absorb its scope. Four dimensions are then UNMEASURED for every page, and a
+**Say so as its own finding** and do not silently absorb the sweep's scope. Four dimensions are
+UNMEASURED for every page, and a
 report that does not say so is the false green this stage exists to prevent.
 
 ### 4c. Is it logical? — the question nothing else asks
@@ -168,7 +164,7 @@ For each page, ask and answer in writing:
   a render bug, not missing data. Confirm the binding in `(page-view 'M.P)`, then treat a persistent blank as P1.
 - **`N of N` filters show their preset on first load** — lazy loading hides it.
 - **`N of N` widgets inserted into an existing container fully visible** — theme-pinned row
-  heights cover them (`learned-detection-gaps.md`).
+  heights cover them.
 - **Submit every New/Edit form with required fields empty.** A visible validation message must
   appear. A 4xx/5xx with no user-facing feedback is high-severity silent failure, not a pass.
 - **Can I get back?** Without the browser's Back button, per `design-spacing.md` §3 crumbs.
@@ -460,7 +456,7 @@ subject set is re-run, once, by the implementer (`testing-shape.md` §3).
 | Build (2) | 0 build errors (`bin/mendix-gate.sh check`), 0 unaddressed review findings above the project's bar. A **newly authored** review rule runs advisory-only for its first pass | any error; "warnings are fine" on a rule the project enabled; a day-one rule blocking with no false-positive check |
 | Prove (3) | every declared scenario passes with a landing-guard-verified pass; every write has a Data assertion (read back in the UI) or a documented reason it does not apply; after any change the implementer re-runs its subject set once and the reviewer verifies that artifact (`testing-shape.md` §3) | green UI with no landing guard; trusting a stale pass on since-changed code; a reviewer re-running what the implementer already ran and recorded |
 | Monkey (3) | zero unhandled crashes — a legitimate flat bar, crash-on-input being unambiguous. Track findings-per-module as a trend | skipped because happy-path was green; a crash dismissed as "edge case"; a rising trend read as N unrelated one-offs |
-| **Look (4)** | **every page in 4a's set reviewed, each with a written answer to 4c's questions and a 4d visual verdict naming its yardstick (wireframe / design system / unaided rubric); every degradation named, substituted and still carrying a verdict; every verdict's evidence a screenshot, not a CSS declaration; the report stamped `VALID AT` a commit and carrying a `PROOF-OF-LOOK:` citation per page, each pointing at a real capture file on disk** | **sampling the pages a journey happened to visit; "looked fine"; a clean `design-audit.js` reported as "the UI is reviewed"; a missing wireframe or uninstalled instrument treated as a reason to skip a page rather than to change yardstick; a layout claim proven by `getComputedStyle` instead of pixels; citing a report the module has been built past** |
+| **Look (4)** | **every page in 4a's set reviewed, each with a written answer to 4c's questions and a 4d visual verdict naming its yardstick (wireframe / design system / unaided rubric); every degradation named, substituted and still carrying a verdict; every verdict's evidence a screenshot, not a CSS declaration; the report stamped `VALID AT` a commit and carrying a `PROOF-OF-LOOK:` citation per page, each pointing at a real capture file on disk** | **sampling the pages a journey happened to visit; "looked fine"; a clean mechanical sweep reported as "the UI is reviewed"; a missing wireframe or uninstalled instrument treated as a reason to skip a page rather than to change yardstick; a layout claim proven by `getComputedStyle` instead of pixels; citing a report the module has been built past** |
 | Confirm (5) | an independent human looked at the running app; the denominator is in the headline | the agent self-certifying; citing an earlier control run as if it still applies |
 | Loop bound | a declared max retry count per module; escalate to a human on hitting it regardless of pass/fail | indefinite silent retries; declaring victory without surfacing how many attempts it took |
 
@@ -504,7 +500,7 @@ Not yet run. The first team to run it records recall/precision here as the first
 | Fixing during the review | half-fixed unverified state |
 | Never checking the StyleGallery | built components rot while pages reimplement them as plain text |
 | Eyeballing classes, a11y or overflow page by page | 4b does it deterministically with a positive control; by hand it degrades after page 20 |
-| Treating a clean `design-audit.js` as "the UI is reviewed" | it cannot see a silent 4xx save, a missing empty-state, or a wireframe region never built |
+| Treating a clean mechanical sweep as "the UI is reviewed" | it cannot see a silent 4xx save, a missing empty-state, or a wireframe region never built |
 | **Closing a CSS finding from the edited file, not the rendered page** | `design/ds.css` is a reference file; only the SCSS on disk that the build compiles into the theme ships. A fix landed in ds.css alone did nothing for a full pass (2026-08-23, sibling project) — and `design-audit.js`'s never-promoted check diffs class *names*, so a property edit to an already-promoted class is invisible to it. The pixel rule applies to fixes, not just verdicts: close only after the changed value is observed rendered live, post-rebuild |
 | **Answering "did we already catch this?" by grepping an old report** | a prior report is a lead, never a verdict: it can only mention defects someone thought to write down, and it may be stale. The answer to "check our reports" is re-running the wireframe-vs-live comparison now, then citing the report as history. 2026-08-22: a text-search for "top bar" found nothing; the actual side-by-side found six findings in one look |
 | **Verdicting the content region and never the shell** | nav chrome, breadcrumb, page title and top spacing are on every screen the user sees; a rubric that stops at the card border ships a page with no H1 and calls it reviewed (rubric rows 8–9 exist because of this) |

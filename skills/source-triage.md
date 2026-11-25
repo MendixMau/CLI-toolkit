@@ -2,8 +2,9 @@
 **Applies to:** migration, and requirements-driven whenever the corpus holds extractable structure — a DB schema or table dump, an ORM model, an OpenAPI/GraphQL contract, or entity/field table definitions inside a spec. Greenfield has no source to triage; Stage 0 there is scope only.
 **Purpose:** Before generating any BRD, decide whether this toolkit's pipelines already cover the source stack or a new extractor needs building, and — if the source is large — recommend a bounded scope subset (an ordering, not an exclusion) instead of processing everything at once.
 **Upstream:** `migration-pipeline.md` Phase 1 (Source Analysis) — run this immediately after identifying the platform (1.1) and before scoping the extraction (1.3).
-**Downstream:** `migration-pipeline.md` Phase 2/3 (extraction + BRD scaffolding) — **gated** on this skill's output. `modularize-domain.md` (module boundaries within *one* app — assumes the "how many apps" question this skill raises is already answered).
-**Companion:** `assess-migration.md` (the manual technical/functional inventory this skill's coverage matrix checks against), `qa-loop-goal-pattern.md` (how to validate a newly-built extractor once this triage says one is needed).
+**Downstream:** `migration-pipeline.md` Phase 2/3 (extraction + BRD scaffolding) — **gated** on this skill's output.
+**Fork note:** `pipelines/` and `migration-pipeline.md` are upstream only, not in this fork; the triage and scope gate still run.
+**Companion:** `qa-loop-goal-pattern.md` (how to validate a newly-built extractor once this triage says one is needed).
 
 ---
 

@@ -148,9 +148,9 @@ all, and never looks at a page.
 | Part | This module | Why |
 |------|-------------|-----|
 | UI (Playwright) | **always** | — |
-| Data (source of truth) | **always** — say which: OQL count delta \| upstream REST response \| documented n/a + the query proving it | `testing-shape.md` §1: "Data" means check the source of truth, not always query a database |
+| Data (source of truth) | **always** — say which: count delta (UI read-back or assert microflow) \| upstream REST response \| documented n/a + the query proving it | `testing-shape.md` §1: "Data" means check the source of truth, not always query a database |
 | Unit (unit test, see `testing-shape.md` §2) | **no** / flows listed | **no** unless a flow has calculation, mapping, date/money logic, a Java action or REST call, or a fixed bug: list those below (`testing-shape.md` §2). |
-| Trace (OTel) | yes / no | **yes if this module calls out** to REST, an import mapping, or external data — that is where failures get swallowed, and it overrides the project default |
+| Trace | not available | No Mendix CLI equivalent. A module that **calls out** (REST, import mapping, external data) reads `(app-log 'error)` over the action window |
 
 One line and a reason per flow; only these get tests.
 ```
@@ -227,7 +227,7 @@ rather than wondering whether they missed a file.
      This is a ROLL-UP, not a second authoring pass: it is the union of the Skills field on this
      module's build-plan rows (brd-to-build-plan.md "Row schema"). Author at row level, collect
      here. 77 of 101 skills are ondemand — a project only ever meets the ones something names. -->
-- <e.g. "This module builds a native Workflow → read skills/learned-workflow-patterns.md and
+- <e.g. "This module builds a native Workflow → read skills/workflow-structure-rules.md and
   load server skill `mendix-workflows` before writing the row's script.">
 - <e.g. "This module calls an AI agent (see architecture/blueprint.md Step 3c) — no toolkit skill
   exists yet for this pattern. Escalate to ba-agent/architect-agent before scripting; the first

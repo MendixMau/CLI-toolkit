@@ -1,7 +1,13 @@
 # Skill: monkey-test — the crash net, and what a clean run is not allowed to mean
 
 **Applies to:** any built module with a page a user can type into.
-**Instrument:** `tests/e2e/monkey.js` (fetches facts only — this file holds every judgement).
+**Instrument:** none that runs whole on Mendix CLI 11.16. `tests/e2e/monkey.js` (old route) needs
+traces for half its oracle; with no trace instrument its run is FAULT every time (verdict table).
+Two legal outcomes:
+1. `NOT RUN: no trace instrument on Mendix CLI`, next to the journey result. Not a pass.
+2. A `tests/lib.js` script that keeps the three rules, with the oracle's browser signals and
+   `(app-log 'error)` read over each round's window in place of the ERROR span. Log not read:
+   FAULT. A caught error that logs nothing stays unseen: say so.
 **Runs after** the module's journeys pass. Never before: a monkey run against a broken
 module reports the breakage as a crash and buries the real finding.
 
@@ -34,7 +40,7 @@ does not know the base rate, and that misreading is worse than not running it.
 
 **1. Every run is seeded, and the seed goes in the finding.**
 An unreproducible fuzz finding is worse than none — it burns a debugging session on noise.
-The instrument prints `MONKEY_SEED=…` and every finding carries it. A finding reported
+The script prints `MONKEY_SEED=…` and every finding carries it. A finding reported
 without its seed is not triageable; send it back.
 
 **2. Payloads are never shell-interpolated.**
@@ -54,18 +60,18 @@ Same rule as `e2e-harness-base.md` and `module-review.md`: no unapproved fix fro
 | `slow` | **finding, not a failure** | A spinner still up after 8 s. Not a crash signal (below): check whether the action finished (runtime log, the page after a longer wait) before calling it a hang. |
 | `info` | **finding, not a failure** | Odd but handled. Triage; most are noise. |
 | `ok` | **PASS, narrowly** | No crash on this input at this seed. Nothing more. |
-| **no spans captured in any round** | **FAULT, not a pass** | The OTel arm of the oracle never ran, so swallowed-error crashes *could not* have been detected. Half the instrument was blind. Do not report the run as clean. |
+| **no spans captured in any round** (Mendix CLI: app log not read) | **FAULT, not a pass** | The server arm of the oracle never ran, so swallowed-error crashes *could not* have been detected. Half the instrument was blind. Do not report the run as clean. |
 | instrument absent / did not start | **FAULT** | Absence is never a pass. |
 
 That fourth row is the one that gets mis-called. A Mendix microflow can catch its own error,
-leave the UI cheerful, and produce an ERROR span and nothing else. With no spans, the run only
+leave the UI cheerful, and produce an ERROR span (or log line) and nothing else. Without it, the run only
 tested "did the browser blow up" — the weaker half.
 
 ## The crash oracle must stay concrete
 
 "Did it crash?" is otherwise a judgement call that drifts run to run. It is defined as, and
 only as: an uncaught page exception, a Mendix error page or error dialog, a 5xx on an
-in-flight request, or an ERROR-status span. Widening it to "looked wrong" turns the net into
+in-flight request, or an ERROR-status span (Mendix CLI: an error line in `(app-log 'error)`). Widening it to "looked wrong" turns the net into
 an opinion generator. Narrowing it to "page exception only" makes it blind to caught errors.
 
 ## Reporting
@@ -80,6 +86,6 @@ monkey · <module> · seed <N> · <R> rounds
 
 ## Related
 
-- `skills/skills-over-scripts.md` — why this file holds the rules and `monkey.js` holds none
+- `skills/skills-over-scripts.md` — why this file holds the rules and the script holds none
 - `skills/journey-proof.md` — the instrument that actually finds the defects
 - `skills/e2e-harness-base.md` — the no-unapproved-fix rule

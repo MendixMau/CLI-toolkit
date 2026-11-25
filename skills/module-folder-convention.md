@@ -15,9 +15,9 @@ incompatible schemes among the modules that did have folders, while every *marke
 the same app was rigorously foldered. The tooling was never the obstacle: the folder is one argument
 of the call that creates the document.
 
-The failure mode is not untidiness. `modularize-domain.md` Step 3 answers "should this be a
+The failure mode is not untidiness. The module-boundary rule answers "should this be a
 separate module?" with **"no, one module, sub-areas as folders"**, and that answer is only sound
-if the folders actually get made. A flat 26-document module is the outcome that skill exists to
+if the folders actually get made. A flat 26-document module is the outcome that rule exists to
 prevent, reached by following its advice.
 
 ---
@@ -60,7 +60,7 @@ path" below.
 type or a single screen, the grouping is wrong, not the name.
 
 **Entities are not foldered.** They all live in the module's single domain model — that
-co-location is the point, per `modularize-domain.md`: the relationships are visible in one diagram.
+co-location is the point: the relationships are visible in one diagram.
 
 ### This supersedes both earlier conventions
 
@@ -163,6 +163,5 @@ Two consequences, stated so nobody mistakes silence for a pass:
 
 ## Companion skills
 
-`module-brief.md` (where the folder plan is decided) · `modularize-domain.md` Step 3 (folders as the
-alternative to splitting a module) · `agents/build-agent.md` (applies it at create time) ·
+`module-brief.md` (where the folder plan is decided) · `agents/build-agent.md` (applies it at create time) ·
 `skills/mendixcli-idioms.md` (folder forms)

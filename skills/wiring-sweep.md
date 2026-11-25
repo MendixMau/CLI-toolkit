@@ -2,10 +2,12 @@
 
 **Applies to:** Mendix CLI 11.16; every module before it is called done, whether it was just built (runs as part of
 `module-review.md` stage 3 PROVE, a rung alongside UI/Data/monkey) or already exists and is being
-audited (runs as part of `existing-app-assurance.md` Track B, step 5).
+audited.
 **Instrument:** `playwright-cli snapshot` + `click`, driven by hand or by an agent — no new
-harness file. This is a driving procedure over the Playwright CLI (or `tests/e2e/helpers.js`), not a
-bespoke script. No Mendix CLI equivalent for the old `mxcli playwright` wrapper: call `playwright-cli` directly. Per
+harness file. This is a driving procedure over the Playwright CLI, not a
+bespoke script. **Needs:** `playwright-cli` on PATH; nothing in this kit installs it (init sets up only the
+`playwright` package `tests/lib.js` loads). Without it, drive the same snapshot, click and observe steps
+from a `tests/lib.js` script, or report the sweep FAULT (instrument absent). Per
 `skills-over-scripts.md`: run this by hand at least twice before any part of it becomes code, and
 even then only the fact-fetching part (snapshot + click + observe) ever could — the verdict on an
 ambiguous case stays a judgement call, made here, not automated.
@@ -87,7 +89,7 @@ visits it.
 
 **A PASS on "network request fired" is narrower than it looks.** It proves a wire exists, not
 that what's on the other end of it is correct — that a request fired is not proof it *succeeded*
-or *did the right thing*; that's Data (OQL) or a Trace span's job, the same gap `journey-proof.md`
+or *did the right thing*; that's the Data rung's job (UI read-back or assert microflow), the same gap `journey-proof.md`
 rung 4 calls out for its own Data claim. This pass answers exactly one question — **is there a
 wire at all** — and a PASS here must never be cited as proving more than that.
 
@@ -122,6 +124,6 @@ wiring · <module> · <S> of <N> interactive elements swept, <P> pages   (N = DO
   it) at the per-element grain.
 - `skills/module-review.md` — stage 3 (PROVE) is where this rung runs; stage 4 (LOOK) §4c is
   where judgement on an ambiguous PASS (right target vs. merely *a* target) gets made.
-- `tests/e2e/helpers.js` and the `playwright-cli` help: the command reference, session management, and selector rules
+- The `playwright-cli` help: the command reference, session management, and selector rules
   this pass is built on. This skill adds no new tooling on top of them.
 - `skills/skills-over-scripts.md` — why the verdict table lives in prose and not in a script

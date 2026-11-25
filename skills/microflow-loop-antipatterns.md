@@ -1,6 +1,6 @@
 # Skill: microflow-loop-antipatterns — what a loop body may and may not do
 
-**Use when:** writing section 4 of an app dossier (`skills/app-analysis.md`), reviewing a
+**Use when:** writing the loop section of an app dossier (`app-analysis.md`: upstream only, not in this fork), reviewing a
 microflow that iterates, or diagnosing a runtime that is slow or dies under load.
 
 **Applies to:** Mendix CLI 11.16.
@@ -124,7 +124,7 @@ a loop". `LOOP_COMMIT_DEFERRED` is "a save inside a loop". A hand-written sectio
 
 ## How to write the section
 
-One table, sorted worst first by the severity score in `skills/app-analysis.md` (pattern class
+One table, sorted worst first by the severity score (pattern class
 + scheduled reach + amplifiers, under the amplifier ceiling), which puts an enabled-scheduled
 row above the same pattern in a quiet module. Columns: severity, finding id, microflow, module, pattern, evidence
 (`M.MF`, activity), scheduled events, disposition ref. No Mendix CLI equivalent for `bin/app-report.sh`'s independent scoring: have a second reader check the highest rows. Below the table, one paragraph on the shape: how many loop microflows, how many with
@@ -166,6 +166,5 @@ Keep the reading honest:
 
 ## Related
 
-`skills/app-analysis.md` (owner), `skills/module-dependency-review.md`,
-`skills/existing-app-change.md` (a slice that touches a listed microflow inherits its
-finding), `skills/microflow-preflight.md` (the pre-write check for loop bodies).
+`skills/microflow-preflight.md` (the pre-write check for loop bodies). Upstream only, not in this
+fork: `app-analysis.md` (owner), `module-dependency-review.md`, `existing-app-change.md`.

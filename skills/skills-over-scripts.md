@@ -37,7 +37,7 @@ perfectly, and as three hundred lines of parser that states it worse.
 Two categories. Keep them physically separate and name them so.
 
 **Instrument** — a thin thing that *fetches a fact* and prints it. It has no opinion.
-`journey-runner.js` drives Playwright. `otel.js` fetches spans. `mxcli` queries the model.
+`tests/lib.js` drives Playwright. `(app-log 'error)` fetches the log. MCP `read` queries the model.
 An instrument may report **fault** (I could not measure) but never **fail** (this is wrong).
 
 **Instruction** — a skill that says what the facts must look like, and what verdict follows.
@@ -110,6 +110,5 @@ A capability that has never been exercised by hand does not yet know what it nee
 ## Related
 
 - `skills/measured-claims.md` — a claim about the harness is itself a claim; measure it
-- `skills/harness-architecture.md` — instrument boundaries and the verdict vocabulary
 - `skills/journey-proof.md`, `skills/module-review.md`,
   `skills/monkey-test.md` — the judgement skills; the harness serves these, not the reverse

@@ -184,11 +184,11 @@ DELETE FROM "system$session";
 
 Then fix the cause before re-running: a hand-written script that signs in without the harness
 (`bin/harness-scan.sh` lists them) should call
-`tests/e2e/helpers.js` `login()`/`logout()`, or go through `journey-runner.js`.
+`tests/lib.js` `login()`/`logout()`.
 
 ---
 
-## 5. The Docker stack tests the app; an empty database tests the fixture
+## 5. Old route: the Docker stack tests the app; an empty database tests the fixture
 
 **Verdict: CONFIRMED — the default stack had no data at all.**
 
@@ -225,7 +225,7 @@ resets it, which is your reset button between runs.
 
 ---
 
-## 6. A host-side mock API silently detaches when the app container is recreated
+## 6. Old route: a host-side mock API silently detaches when the app container is recreated
 
 **Verdict: CONFIRMED, and it looks exactly like a feature defect.**
 
