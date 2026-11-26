@@ -8,6 +8,15 @@
 # script, the script starts (or reuses) the project's HTTP server and relays to it.
 #
 # What it does: bin/mendix-serve.sh start (a no-op when a server already answers), then bin/mendix-mcp-bridge.py.
+#
+# Launcher or the CLI's own stdio? The CLI's README shows `mendix run-mcp-server <App.mpr>` speaking MCP over
+# stdio directly, and that works (probe 10-stdio.txt, 11.16.1). But that process holds the .mpr open for writing
+# and only Claude Code can talk to it. Keep THIS launcher when shell tools must reach the same model while the
+# agent works: bin/mcp-call.py, a second session, `start-app!` driven from a script, a server that outlives a
+# Claude Code restart (unsaved changes survive it). A second writable open of the same .mpr is refused ("already
+# open in another process", probe 09b-writer-beside-server.txt), so the direct command locks those out. The direct command is enough for an interactive
+# session where nothing else touches the model; still (save!) before the session ends, since its unsaved
+# changes die with it. Both read the saved files for `mendix check` / `bin/mendix-gate.sh` either way.
 # Producer: bin/init-project.sh writes the .mcp.json entry and installs both files into <project>/bin/.
 # Python: python3, then python (a name on PATH is not an interpreter on Windows: each candidate must run).
 root=$(cd "$(dirname "$0")/.." && pwd)

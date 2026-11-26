@@ -22,6 +22,12 @@ printf '%s\n' "$out" | grep -v '^SCORE:'
 s="$(printf '%s\n' "$out" | sed -n 's/^SCORE: \([0-9]*\)\/\([0-9]*\)$/\1 \2/p')"
 if [ -n "$s" ]; then set -- $s; P=$((P+$1)); F=$((F+$2-$1)); else F=$((F+1)); echo "  FAIL - harness did not finish (rc=$rc)"; fi
 [ "$rc" -ne 0 ] && [ -n "$s" ] && [ "$1" = "$2" ] && { F=$((F+1)); echo "  FAIL - harness exit $rc with no failed assertion"; }
+# Field run build1 helpers (F-13 CONTROL mode, F-15 loginRefused, F-16 rowByText / messageDialog).
+out="$(node "$HERE/fixtures/journeys-lib-r2-harness.js" "$SUT" 2>&1)"; rc=$?
+printf '%s\n' "$out" | grep -v '^SCORE:'
+s="$(printf '%s\n' "$out" | sed -n 's/^SCORE: \([0-9]*\)\/\([0-9]*\)$/\1 \2/p')"
+if [ -n "$s" ]; then set -- $s; P=$((P+$1)); F=$((F+$2-$1)); else F=$((F+1)); echo "  FAIL - r2 harness did not finish (rc=$rc)"; fi
+[ "$rc" -ne 0 ] && [ -n "$s" ] && [ "$1" = "$2" ] && { F=$((F+1)); echo "  FAIL - r2 harness exit $rc with no failed assertion"; }
 echo ""
 echo "SCORE: $P/$((P+F))"
 [ "$F" -eq 0 ]

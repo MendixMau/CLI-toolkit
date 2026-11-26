@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # bin/init-project.sh <project-root> [--blank <AppName>] [--ignore-sources|--track-sources]
+#   --blank <AppName> names the APP (app/<AppName>.mpr), not a module: the first module is still MyFirstModule.
 #
 # Wires a project to THIS toolkit (the Mendix CLI fork, branch `ham`). Replaces the mxcli init: no `mxcli init`,
 # no wire-agents.sh, no .mxcli/. Writes:
@@ -34,7 +35,7 @@ TOOLKIT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 . "$SCRIPT_DIR/lib/ritual-template.sh"
 . "$SCRIPT_DIR/lib/change-log.sh"
 
-usage() { sed -n '2,3p' "$0" | sed 's/^# //'; }
+usage() { sed -n '2,3p' "$0" | sed 's/^# //'; }  # lines 2-3: the synopsis and what --blank names (F-1)
 PROJECT_DIR=""; BLANK=""; SOURCES_MODE="ignore"
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -74,6 +75,7 @@ $(grep -v '^(import' "$TOOLKIT_ROOT/project-bin/run-settings.scm")
     || { echo "init: blank-app fix failed; see .init-blank.log" >&2; exit 2; }
   rm -f "$PROJECT_DIR/.init-blank.log"
   say "blank app made runnable (security CheckEverything, MicroflowConstants + DB custom settings; HAM-BUGS B-1..B-3)"
+  say "app is named $BLANK; its first module is still MyFirstModule: rename it (server skill mendix-new-app) before the first row"
 elif [ -n "$MPR" ] && [ -n "$BLANK" ]; then
   say "skip --blank: ${MPR#"$PROJECT_DIR"/} exists (left untouched)"
 fi
@@ -148,7 +150,7 @@ EOF
 | Mendix CLI | \`$MENDIX\` | full path, always; \`mendix help <cmd>\` |
 | MCP server | \`.mcp.json\` server \`mendix\` → tools \`mcp__mendix__read\` (dry run), \`mcp__mendix__apply\` (one transaction) | \`bin/mendix-serve.sh start|stop|status|env\`; defers to a server already on the port |
 | Row scripts | \`scripts/<row>.scm\` | line 1 \`(import (scheme base) (mendix))\`, no \`(save!)\` |
-| Gates | \`bin/mendix-gate.sh check|build|all <row>\` | log \`docs/progress/GATE-LOG.tsv\` |
+| Gates | \`bin/mendix-gate.sh check|lint|build|all <row>\` | log \`docs/progress/GATE-LOG.tsv\`; lint baseline \`docs/progress/LINT-ACCEPTED.tsv\` (\`lint --accept <code> <location-or-*> --reason "..."\`) |
 | Context packs | \`bin/mendixcli-pack.sh <Module> <row> --out docs/packs/<Module>-<row>.md\` | |
 | Tests | \`tests/\` with \`tests/lib.js\` (Playwright) | foreground |
 | Module briefs | \`architecture/modules/<Module>/\` | one \`module-brief.md\` per module |
@@ -196,7 +198,7 @@ fill() {
   sed -e "s#{{PROJECT}}#$PROJECT_NAME#g" -e "s#{{MPR}}#$MPR_REL#g" -e "s#{{MXCLI}}#$MENDIX#g" \
       -e "s#{{MODEL_CHECK_COMMAND}}#bin/mendix-gate.sh check <row>#g" \
       -e "s#{{COMPILE_GATE_COMMAND}}#bin/mendix-gate.sh build <row>#g" \
-      -e "s#{{LINT_COMMAND}}#(no lint on Mendix CLI: server skill mendix-review views)#g" \
+      -e "s#{{LINT_COMMAND}}#bin/mendix-gate.sh lint <row>#g" \
       -e "s#{{PROJECT_MD_PATH}}#PROJECT.md#g" -e "s#{{ARCHITECTURE_DIR}}#architecture/#g" \
       -e "s#{{WIREFRAME_DIR}}#design/wireframes/#g" -e "s#{{DESIGN_SYSTEM}}#design/ds.css#g" \
       -e "s#{{STYLEGALLERY}}#StyleGallery module (or not built yet)#g" \
@@ -266,7 +268,11 @@ write_new "$PROJECT_DIR/tests/lib.js" tests/lib.js < "$TOOLKIT_ROOT/project-bin/
 # e2e engine (journey rungs, design audits) into tests/e2e/: same delivery sync-project.sh uses; non-fatal here.
 bash "$TOOLKIT_ROOT/bin/install-tests.sh" "$PROJECT_DIR" >/dev/null 2>&1 && say "installed tests/e2e/" || say "skip tests/e2e/ (bin/install-tests.sh failed; run it by hand)"
 gi="$PROJECT_DIR/.gitignore"; touch "$gi"
-for l in .mendix-serve/ .mendix-cache/ deployment/ app/.mendix-cache/ app/deployment/ .mendix-port docs/packs/ node_modules/ test-results/; do
+# theme-cache/ and *.mpr.lock: every app start rewrites theme-cache/web/theme.compiled.css(.map) and a server leaves
+# <App>.mpr.lock behind (field run build1 F-18: both landed in model commits and made the LOOK stale). A build does
+# not need either: create-portable-package PASSES with theme-cache/ deleted (scratch r2s, 11.16.1). Not ignored on
+# purpose: javasource/ and javascriptsource/ (the build rewrites them, and they hold the app's Java and JS actions).
+for l in .mendix-serve/ .mendix-cache/ deployment/ app/.mendix-cache/ app/deployment/ theme-cache/ '*.mpr.lock' .mendix-port docs/packs/ node_modules/ test-results/; do
   grep -qxF "$l" "$gi" || echo "$l" >> "$gi"
 done
 [ "$SOURCES_MODE" = ignore ] && { grep -qxF "sources/" "$gi" || echo "sources/" >> "$gi"; }

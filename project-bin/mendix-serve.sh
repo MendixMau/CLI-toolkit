@@ -1,8 +1,11 @@
 #!/bin/sh
 # bin/mendix-serve.sh start|stop|status|env — this project's Mendix CLI MCP server over HTTP.
 #
-# One server per project, ONE client per server (the server answers a second client with HTTP 409).
-# The server holds the .mpr open for writing: `mendix run-lisp` (writable) on this .mpr is refused while it runs;
+# One server per project. Clients: on Mendix CLI 11.16.1 several HTTP sessions work at once (a second session
+# opened and read while the first was open; probe 09-concurrency-*.txt, 2026-11-26), and each session keeps its own
+# definitions: a (define ...) in one is unbound in another. The "ONE client, the second gets HTTP 409" behaviour
+# was seen on 11.16.0 and not reproduced on 11.16.1; mcp-call.py and the bridge still close their session and
+# still explain a 409. The server holds the .mpr open for writing: `mendix run-lisp` (writable) on this .mpr is refused while it runs;
 # `mendix check`, `mendix run-lisp --dry-run`, `mendix create-portable-package` and `mendix run-app` still work (they read the
 # SAVED files). Unsaved changes live only in the server: stopping it drops them, so (save!) after every merge.
 #
@@ -11,8 +14,8 @@
 # arm H on 7363), start is a no-op, status says running (exit 0), stop leaves it alone. Only a server this script
 # started (its pid file) is ever stopped. Token: MENDIX_MCP_TOKEN if set, else the
 # file ~/.mendix-mcp/<project dir name>.token (0600, made on first start). The token never goes to stdout.
-# .mcp.json reads ${MENDIX_MCP_URL} and ${MENDIX_MCP_TOKEN} from the environment, so start Claude Code with:
-#   eval "$(bin/mendix-serve.sh env)" && claude
+# .mcp.json names bin/mendix-mcp.sh (stdio), which runs `start` and relays to this server, so Claude Code needs no
+# variables (issue #30). `env` is for shell tools: eval "$(bin/mendix-serve.sh env)" before bin/mcp-call.py.
 #
 # Exit codes: start 0 listening (or already), 1 did not start · stop 0 · status 0 running, 3 not running · 2 usage.
 # Fixes for earlier runs: status is an exit code, never a word to grep (a grep for "running" matched "not running");

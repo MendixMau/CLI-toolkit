@@ -1,0 +1,6 @@
+ProbeApp.mpr: note: Mendix 11.16.1, MPR v2, read as 11.16.0.
+ProbeApp.mpr: note: Read the project's files from the project directory.
+ProbeApp.mpr: note: Storage issues:
+mendix check: storage issues: 0 errors, 2 warnings, 0 deprecations, 3 notes (warnings and notes not shown; -w and --info show them).
+ProbeApp.mpr: note: Diagnostics:
+mendix check: diagnostics: 0 errors, 30 warnings, 0 deprecations, 2 notes (warnings and notes not shown; -w and --info show them).

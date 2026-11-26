@@ -7,15 +7,19 @@ places that script uses (MENDIX_MCP_URL / MENDIX_MCP_PORT / .mendix-port; MENDIX
 ~/.mendix-mcp/<project dir name>.token), and forwards every JSON-RPC line. The token is never written to stdout
 or stderr.
 
-The server serves ONE client and blocks every later one (HTTP 409) when a client leaves without an HTTP DELETE
-(see mcp-call.py), so this bridge sends the DELETE when stdin closes and on SIGTERM / SIGINT / SIGHUP.
+This bridge sends an HTTP DELETE (closes its session) when stdin closes and on SIGTERM / SIGINT / SIGHUP. On Mendix
+CLI 11.16.0 a client that left without it blocked every later client with HTTP 409; seen on 11.16.0, not reproduced
+on 11.16.1, where a second session worked while the first was open (probe 09-concurrency-*.txt, 2026-11-26).
+Definitions are per HTTP session: what the agent defines through this bridge is not seen by bin/mcp-call.py, and
+the other way round.
 
 Wire format: newline-delimited JSON-RPC on stdin and stdout (the MCP stdio transport). The HTTP side is the
 same request shape mcp-call.py uses against the real server (POST, Accept JSON and SSE, Mcp-Session-Id).
 Not relayed: messages the server starts on its own (no GET stream is opened); read and apply do not need them.
 
 Exit: 0 stdin closed · 1 the server could not be started or reached at start-up.
-Not field-run against a real Mendix CLI yet: see the commit message and CHANGELOG-HAM.md.
+Field run: Mendix CLI 11.16.1, Linux x64, 2026-11-26 (probe 10-stdio-launcher.txt: initialize, tools/list -> read
+and apply, one read, through bin/mendix-mcp.sh). Not run on macOS or Windows.
 """
 import json, os, re, signal, subprocess, sys, urllib.request, urllib.error
 
@@ -159,7 +163,8 @@ def main():
                 detail = e.read().decode("utf-8", "replace")[:300]
                 hint = ""
                 if e.code == 409:
-                    hint = (" Another client holds the server (a session that left without closing). Restart it: "
+                    hint = (" The server refused another client (seen on Mendix CLI 11.16.0, not reproduced on 11.16.1:"
+                            " a session that left without closing). Restart it: "
                             "bin/mendix-serve.sh stop && bin/mendix-serve.sh start (unsaved model changes are lost).")
                 elif e.code == 401:
                     hint = " The token does not match the one the server was started with."
