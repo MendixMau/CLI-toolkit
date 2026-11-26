@@ -1,0 +1,22 @@
+time	row	gate	result	seconds
+2026-11-26 08:35:10	02-scaffold	check	PASS	1
+2026-11-26 08:35:28	03-roles	check	PASS	1
+2026-11-26 08:35:58	04-domain	check	PASS	1
+2026-11-26 08:36:50	05-mf-submit	check	PASS	1
+2026-11-26 08:37:02	06-mf-decide	check	PASS	2
+2026-11-26 08:37:25	07-mf-seed	check	PASS	1
+2026-11-26 08:37:33	08-mf-new	check	PASS	2
+2026-11-26 08:37:58	09-page-edit	check	PASS	2
+2026-11-26 08:38:29	10-page-requester	check	PASS	2
+2026-11-26 08:38:40	11-page-approver	check	PASS	2
+2026-11-26 08:38:54	12-navigation	check	PASS	2
+2026-11-26 08:46:52	12a-demomode	check	PASS	2
+2026-11-26 08:47:10	12b-security	check	PASS	2
+2026-11-26 08:55:53	10a-requester-list	check	PASS	1
+2026-11-26 08:56:33	Requisitions	build	PASS	29
+2026-11-26 08:57:13	10b-indexes	check	PASS	1
+2026-11-26 08:58:01	Requisitions	build	PASS	29
+2026-11-26 09:02:30	10c-index-created	check	PASS	1
+2026-11-26 09:03:14	Requisitions	build	PASS	29
+2026-11-26 09:07:39	break-demo-after-tests	check	PASS	1
+2026-11-26 09:08:19	Requisitions	build	PASS	33

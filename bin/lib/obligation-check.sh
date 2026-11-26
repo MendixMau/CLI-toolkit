@@ -249,9 +249,11 @@ _ob_find() {
   return 0
 }
 
-# _ob_journeys_ran <summary.tsv> → 0 if verify-module.sh recorded that the journeys actually ran.
+# _ob_journeys_ran <artifact> → 0 if the journeys actually ran. The artifact is tests/results.jsonl on the Mendix
+# CLI route (obligations.tsv, F-17), judged by _ob_journeys_results_ran. The summary.tsv rule below is the
+# upstream form, kept for a table that still names that file.
 #
-# The journeys obligation's artifact is .claude/loop/verify/<Module>/summary.tsv, and
+# Upstream, the journeys obligation's artifact was .claude/loop/verify/<Module>/summary.tsv, and
 # verify-module.sh writes that file's header on EVERY run — runtime down, journeys skipped by
 # flag, runner faulted. So "the file exists" proved only that verify-module.sh was started, and a
 # module whose journeys never ran read as discharged (#709). Evidence is the journeys row itself:
@@ -261,6 +263,8 @@ _ob_find() {
 # control row ("journeys (positive control …)") proves the runner can fail, not that the module's
 # journeys passed, so it never counts.
 _ob_journeys_ran() {
+  # tests/results.jsonl (the obligation's artifact on the Mendix CLI route, F-17): its own rule below.
+  case "$1" in */tests/results.jsonl) _ob_journeys_results_ran "${1%/tests/results.jsonl}"; return ;; esac
   awk -F'\t' '
     $1 ~ /^journeys( |$)/ && $1 !~ /positive control/ {
       if ($2 == "PASS" || $2 == "FINDING") { ok = 1 }
@@ -332,6 +336,44 @@ _ob_newest_stamp() {
   [ "$unresolved" = 1 ] && best=""
   printf '%s' "${best:-$last}"
 }
+# _ob_model_commits <project-root> <hash> → prints how many commits in <hash>..HEAD change the model's content
+# (the rule is in _ob_stale). Returns 1, printing nothing, when it cannot measure (no Python 3).
+_OB_PY=""
+_ob_model_commits() {
+  if [ -z "$_OB_PY" ]; then
+    command -v resolve_py >/dev/null 2>&1 || . "$_OB_LIB_DIR/portable.sh"
+    _OB_PY="$(resolve_py 2>/dev/null)" || _OB_PY="none"
+  fi
+  [ "$_OB_PY" != "none" ] || return 1
+  "$_OB_PY" - "$1" "$2" <<'PYEOF'
+import os, re, subprocess, sys
+root, base = sys.argv[1], sys.argv[2]
+def git(*a):
+    return subprocess.run(["git", "-C", root] + list(a), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL).stdout
+WATCH = ["*.mpr", "mdlsource", "*mprcontents/*", "scripts/*.scm"]
+# BSON binary field "$ID": type 0x05, name, int32 length 16, subtype byte, 16 bytes. Pointers to other elements
+# have other field names and are not masked.
+ID = re.compile(rb"\x05\$ID\x00\x10\x00\x00\x00[\x00-\xff]{17}", re.S)
+def masked(b):
+    return ID.sub(b"\x05$ID\x00", b)
+n = 0
+for c in git("log", "--format=%H", base + "..HEAD", "--", *WATCH).decode().split():
+    rows = [l.split("\t") for l in git("diff-tree", "-r", "--no-commit-id", "--no-renames", "--name-status", c,
+                                       "--", *WATCH).decode().splitlines() if l]
+    model = not rows                      # nothing listable (a merge): count it
+    for r in rows:
+        st, p = r[0], r[-1]
+        if p.endswith(".mpr") and os.path.isdir(os.path.join(root, os.path.dirname(p), "mprcontents")):
+            continue                      # the index of an mprcontents layout: its units say what changed
+        if "mprcontents/" in p and st == "M" and masked(git("show", c + "^:" + p)) == masked(git("show", c + ":" + p)):
+            continue                      # the same unit with new object ids only
+        model = True
+        break
+    n += model
+print(n)
+PYEOF
+}
+
 _ob_stale() {
   local root="$1" hit="$2" hash n
   hash="$(_ob_newest_stamp "$root" "$hit")"
@@ -341,6 +383,16 @@ _ob_stale() {
   # commits instead: mprcontents/ beside the .mpr (root or app/; the .mpr itself is a small index there and a model
   # change often leaves it untouched) and the row scripts scripts/*.scm. init-project.sh gitignores none of them.
   n="$(git -C "$root" log --oneline "${hash}..HEAD" -- '*.mpr' mdlsource '*mprcontents/*' 'scripts/*.scm' 2>/dev/null | wc -l | tr -d ' ')"
+  [ "${n:-0}" -gt 0 ] || return 1
+  # ...but a commit there is a MODEL change only when the model's content changed (F-18, field run build1). An app
+  # start and a configuration toggle rewrote app/<App>.mpr (the index) and the project-settings unit with fresh
+  # object ids and nothing else (build1 2178dbb: 16 bytes, one $ID, in the DemoMode constant value), so a commit
+  # after a start made the LOOK STALE with no model change. Not counted, on the mprcontents layout only: the .mpr
+  # index itself, and a unit whose old and new bytes are equal once each element's own 16-byte $ID is masked. A
+  # row script, mdlsource/, an added or deleted unit, and any other byte still count. No Python 3, or a commit git
+  # cannot list (a merge): counted, as before; unmeasured is never "not changed".
+  local m
+  m="$(_ob_model_commits "$root" "$hash")" && [ -n "$m" ] && n="$m"
   [ "${n:-0}" -gt 0 ] || return 1
   printf '%s+%s' "$hash" "$n"
   return 0
@@ -497,12 +549,18 @@ _ob_look_proof_broken() {
 # Prints one line per obligation. Sets MXTK_OB_STATUS to the worst verdict seen.
 mxtk_obligations_report() {
   local root="$1" reg="${2:-$1/PROJECT.md}"
+  # MXTK_OB_ONLY=<obligation>: evaluate that one row and ADD its verdict to the counters of the run already
+  # reported (gate-check re-reads final-look this way, F-19). Unset: a full report, counters reset.
+  local only="${MXTK_OB_ONLY:-}"
+  if [ -z "$only" ]; then
   MXTK_OB_STATUS="PASS"; MXTK_OB_LINES=""
   # Counts for the run summary. The verdict lines are printed here, far above the
   # summary a reader actually quotes; without these the summary said "0 need
   # attention" over three passes nobody had performed.
   MXTK_OB_N_PENDING=0; MXTK_OB_N_FAULT=0
   MXTK_OB_FAULTED=""   # " look final-look": which rows reported FAULT; gate-check's Stage 6 names them (Mendix CLI route)
+  MXTK_OB_FL_DEFERRED=0  # 1 = final-look printed NOT YET DUE on the register's readout; gate-check may re-read it
+  fi
 
   if [ ! -f "$OBLIGATIONS_TSV" ]; then
     # The table is the thing this check IS. Missing table is a fault in the check, and it says so
@@ -523,7 +581,14 @@ mxtk_obligations_report() {
   local adopted_rank=0
   [ -n "$adopted" ] && adopted_rank="$(_ob_rank "$adopted")"
 
-  local current; current="$(_ob_current_stage "$reg")"
+  # MXTK_OB_CURRENT_STAGE: the position gate-check derived from THIS run's verdicts (F-19). It wins over the
+  # register's readout, which is only as fresh as the last run allowed to rewrite it.
+  local current cur_src="the register's Current stage"
+  if [ -n "${MXTK_OB_CURRENT_STAGE:-}" ]; then
+    current="$MXTK_OB_CURRENT_STAGE"; cur_src="this run's derived stage"
+  else
+    current="$(_ob_current_stage "$reg")"
+  fi
   local current_rank=99
   [ -n "$current" ] && current_rank="$(_ob_rank "$current")"
 
@@ -538,6 +603,7 @@ mxtk_obligations_report() {
 
   while IFS=$'\t' read -r ob performer scope match artifact denom degradable from_stage skill; do
     case "$ob" in ''|'#'*|obligation) continue ;; esac
+    [ -n "$only" ] && [ "$ob" != "$only" ] && continue
 
     # _ob_rank inline: it was a command substitution (a fork) three times per row.
     case "$from_stage" in P|p) from_rank=0 ;; [0-7]) from_rank=$(( from_stage + 1 )) ;; *) from_rank=99 ;; esac
@@ -554,8 +620,9 @@ mxtk_obligations_report() {
     # readout back while the build goes on, and a general rule would hide owed passes behind it
     # (review of #321).
     if [ "$ob" = "final-look" ] && [ "$from_rank" -gt "$current_rank" ]; then
-      printf 'Obligation %-10s NOT YET DUE — owed from stage %s; the register'"'"'s Current stage is %s (%s)\n' \
-        "$ob" "$from_stage" "$current" "$skill"
+      printf 'Obligation %-10s NOT YET DUE — owed from stage %s; %s is %s (%s)\n' \
+        "$ob" "$from_stage" "$cur_src" "$current" "$skill"
+      [ -z "${MXTK_OB_CURRENT_STAGE:-}" ] && MXTK_OB_FL_DEFERRED=1
       continue
     fi
 
@@ -613,6 +680,12 @@ mxtk_obligations_report() {
       # it, which means the model has not been built past it — in which case it is current
       # evidence whatever its filename says. Nothing is gamed by keeping old reports around.
       candidates="$hit"
+      # journeys: tests/results.jsonl first (the table's artifact on this route, F-17); a verify-module.sh
+      # summary.tsv an upstream project still has is read after it, so nothing that discharged before stops now.
+      if [ "$ob" = "journeys" ] && [ "$scope" = "module" ] && [ -s "$root/.claude/loop/verify/$u/summary.tsv" ]; then
+        candidates="${candidates:+$candidates
+}$root/.claude/loop/verify/$u/summary.tsv"
+      fi
       hit=""; newest=""
       while IFS= read -r c; do
         [ -n "$c" ] || continue
@@ -627,10 +700,6 @@ mxtk_obligations_report() {
         hit="$c"; break
       done <<< "$candidates"
 
-      # HAM KIT: a recorded journeys run in tests/results.jsonl discharges the journeys obligation.
-      if [ -z "$hit" ] && [ "$ob" = "journeys" ] && _ob_journeys_results_ran "$root"; then
-        hit="$root/tests/results.jsonl"
-      fi
       if [ -n "$hit" ]; then
         done_n=$((done_n+1))
       elif [ -z "$newest" ]; then
@@ -680,6 +749,12 @@ mxtk_obligations_report() {
         "$ob" "$done_n" "$scoped" "$tail" "$pending" "$performer" "$skill"
       MXTK_OB_N_PENDING=$((MXTK_OB_N_PENDING+1))
       [ "$MXTK_OB_STATUS" = "PASS" ] && MXTK_OB_STATUS="PENDING"
+    elif [ "$scoped" -eq 0 ] && [ "$waived_n" -gt 0 ]; then
+      # F-20 (field run build1): every unit waived printed "PASS — 0 of 0 discharged (1 waived)", though --waive
+      # itself promises "It does NOT report PASS — a waived pass is one nobody performed".
+      reason="$(_ob_waiver "$reg" "$ob" "$(printf '%s\n' "$units" | sed -n '1p')" || true)"
+      printf 'Obligation %-10s WAIVED — %d of %d unit(s) waived in the register, 0 performed%s (%s)\n' \
+        "$ob" "$waived_n" "$total" "${reason:+: $reason}" "$skill"
     else
       printf 'Obligation %-10s PASS — %d of %d discharged%s (%s)\n' "$ob" "$done_n" "$scoped" "$tail" "$skill"
     fi
@@ -692,13 +767,13 @@ mxtk_obligations_report() {
       printf 'Obligation %-10s   STALE:%s — the model was built past the report; re-run the pass (module-review.md stage 5, VALID AT)\n' \
         "$ob" "$stale"
     fi
-    [ -n "$norun" ] && printf 'Obligation %-10s   NOT RUN:%s — summary.tsv has no journeys PASS/FINDING row and tests/results.jsonl has no recorded step (runtime down, skipped, or the runner faulted); run the journeys through tests/lib.js with the app up\n' \
+    [ -n "$norun" ] && printf 'Obligation %-10s   NOT RUN:%s — tests/results.jsonl has no recorded step (a line with an id and status PASS or FAIL), and an upstream summary.tsv, if any, no journeys PASS/FINDING row: runtime down, skipped, or the runner faulted; run the journeys through tests/lib.js with the app up\n' \
       "$ob" "$norun"
     [ -n "$noproof" ] && printf 'Obligation %-10s   NO PROOF-OF-LOOK:%s — the pixel rule, made mechanical (module-review.md stage 5, PROOF-OF-LOOK)\n' \
       "$ob" "$noproof"
   done < "$OBLIGATIONS_TSV"
 
-  if [ "$skipped_n" -gt 0 ]; then
+  if [ "$skipped_n" -gt 0 ] && [ -z "$only" ]; then
     printf 'Obligations: %s row(s) owed from stages after %s not evaluated — a stage query reads its own stage and earlier; run without a stage for every row\n' \
       "$skipped_n" "$MXTK_ROWS_UPTO"
   fi

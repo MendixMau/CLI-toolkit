@@ -8,7 +8,7 @@
 # exception is `--closeout <dir> <stage>` on a stage that PASSes: a passed gate moves the board.
 #
 # Usage: bin/gate-check.sh [--html|--no-html] [--ack-protocol [--approved-in-chat]|--force-stale] [--verbose]
-#                          [--adopt <stage> --reason "..."]
+#                          [--adopt <stage> --reason "..."]   (covers stages 0..<stage-1>, never Stage P)
 #                          [--waive <stage|obligation[/module]|source/<file>|marketplace/<Name>> --reason "..."]
 #                          <project-dir> [stage]
 #   - With a stage-number, additionally exits non-zero if that specific stage's check fails.
@@ -23,6 +23,7 @@
 #     is the point: with nothing blocking there is nothing to force.
 #   - --adopt <stage> --reason "..." records that this project JOINED the toolkit at <stage>.
 #     Every earlier stage then reports WAIVED instead of red, and never affects an exit code.
+#     Stage P is NOT covered: intake.md still needs every answer (or `--waive P --reason "..."`).
 #   - --waive <stage> --reason "..." does the same for one stage — for work a project already
 #     did its own way. Both write a line into the decision register and docs/BUILD-LOG.md;
 #     --reason is required, because an unexplained skip is the thing gates exist to prevent.
@@ -92,6 +93,8 @@ set -- ${GC_ARGS[@]+"${GC_ARGS[@]}"}
 
 if [ $# -lt 1 ]; then
   echo "Usage: $0 [--html|--no-html] <project-dir> [stage-number]" >&2
+  echo "       $0 --adopt <stage> --reason \"...\" <project-dir>   stages before <stage> → WAIVED; Stage P is NOT covered (answer intake.md, or --waive P)" >&2
+  echo "       $0 --waive <stage|obligation[/Module]|source/<file>|marketplace/<Name>> --reason \"...\" <project-dir>" >&2
   exit 1
 fi
 
@@ -2437,6 +2440,9 @@ test_surface_hit() {
 #     ({id, event:"plan", steps:N}) and exactly N step lines. Without that, a single step rerun alone or a script
 #     that died between steps was an all-PASS "newest run". A run with no plan line (written by a lib.js older than
 #     2026-11-25, or a script that never called plan()) FAILs by name: completeness cannot be read from it.
+#     N is only a declaration, so (F-14, field run build1: plan('T-02', 1) + one PASS step passed) the newest run
+#     may not plan fewer steps than the largest complete all-PASS run of that id already recorded, unless
+#     STAGE6-CLOSE.md states the count on its own line ("T-02: 1 steps <why>"), which the plan must then equal.
 #  2. App rules 1, 8, 9 each have a line "app-rule <n>: PASS <evidence>" or "app-rule <n>: N/A <reason>" in STAGE6-CLOSE.md.
 #  3. A line "app-rule <n>: partial ..." (any rule, STAGE6-CLOSE.md or TEST-PLAN.md) fails unless DECISIONS.md has a
 #     dated line "YYYY-MM-DD ... ACCEPTED-RISK: ... rule <n> ...".
@@ -2595,6 +2601,46 @@ for i in ids:
                         "that stopped between steps): re-run the whole test"
                         % (i, len(steps), want if want is not None else "no single readable count"))
         continue
+    # F-14 (field run build1): the planned count is whatever the script declares, so plan('T-02', 1) plus one
+    # PASS step was "complete". RULE: the newest run of a T-id may not declare fewer steps than the largest
+    # COMPLETE all-PASS run of the same id already in tests/results.jsonl (exactly one plan line, that many step
+    # lines, every one PASS), unless STAGE6-CLOSE.md states the count for that id on a line of its own,
+    # "T-02: 1 steps <why>"; a stated count must then equal the newest run's plan. Failed and incomplete runs
+    # set no floor: only a run that proved N steps can pass says the test has N steps.
+    stated = None
+    for ln in text.splitlines():
+        m = re.match(r"^\s*(?:[-*]\s*)?%s\s*:\s*(\d+)\s+steps?\b" % re.escape(i), ln, re.I)
+        if m:
+            stated = int(m.group(1))
+    if stated is not None:
+        if want != stated:
+            problems.append("%s: last run plans %d step(s), but STAGE6-CLOSE.md states '%s: %d steps': run the whole "
+                            "test as stated, or correct that line" % (i, want, i, stated))
+            continue
+    else:
+        floor, floor_at = 0, None
+        for key, g in runs.items():
+            if g is newest:
+                continue
+            gp = [x for x in g if x.get("event") == "plan"]
+            gs = [x for x in g if x.get("event") != "plan"]
+            try:
+                n = int(gp[0].get("steps")) if len(gp) == 1 else None
+            except (TypeError, ValueError):
+                n = None
+            if (n is None or n != len(gs) or not gs
+                    or sorted(set(str(x.get("status", x.get("result", ""))).upper() for x in gs)) != ["PASS"]):
+                continue
+            g_at = max(x["_ts"] for x in g)
+            if n > floor or (n == floor and g_at > floor_at):
+                floor, floor_at = n, g_at   # cite the newest run that proved the largest count
+        if want < floor:
+            problems.append("%s: last run plans %d step(s), fewer than the %d of a complete all-PASS run of %s at %s "
+                            "(the plan count is what the script declares, so a shortened plan() is not a complete "
+                            "test): re-run the whole test, or, if it was cut down on purpose, add a line "
+                            "'%s: %d steps <why>' to docs/progress/STAGE6-CLOSE.md"
+                            % (i, want, floor, i, datetime.fromtimestamp(floor_at).strftime("%Y-%m-%d %H:%M:%S"), i, want))
+            continue
     if last_change is not None and max(x["_ts"] for x in newest) < last_change:
         problems.append("%s: last PASS is older than the last model change or gate run in GATE-LOG.tsv (%s): re-run it against the final build"
                         % (i, datetime.fromtimestamp(last_change).strftime("%Y-%m-%d %H:%M:%S")))
@@ -3897,6 +3943,16 @@ else
   if [ -z "$OQ_JSON" ]; then
     OQ_STATUS="MANUAL"
     OQ_NOTE="open-questions collector produced no output — cannot evaluate, which is not a pass"
+  elif [ "$(printf '%s' "$OQ_JSON" | jq -r '.examined.nothingExamined')" = "true" ] \
+       && [ "$ENTRY_MODE" != "migration" ] && [ "$ENTRY_MODE" != "requirements-driven" ] \
+       && _oqw="$(stage_waiver 2)" && { [ "${_oqw%%|*}" = "declared" ] || [ "${_oqw%%|*}" = "mode" ]; }; then
+    # F-3 (field run build1): a greenfield or brief-driven project has no BRD by its entry mode, so "nothing
+    # examined" made every Stage 2+ query exit 2 after a PASS line and "0 need attention" — such a project could
+    # never exit 0. N/A only when the register itself says Stage 2 does not run here (greenfield entry mode, or
+    # Stage 2 adopted past / waived with a reason) AND the entry mode is not one that produces BRDs: a migration
+    # or requirements-driven project with no BRD stays NOT EVALUATED below, exactly as before.
+    OQ_STATUS="N/A"
+    OQ_NOTE="no *.brd.json and no analysis/sme-questions.md, and none are owed: Stage 2 does not run in this project (${_oqw#*|}) — there are no generated questions to have raised; gate decisions are still asked and recorded in the register"
   elif [ "$(printf '%s' "$OQ_JSON" | jq -r '.examined.nothingExamined')" = "true" ]; then
     # Zero questions because zero sources. Never render as clean.
     OQ_STATUS="MANUAL"
@@ -4201,6 +4257,16 @@ else
     *) DISP_STATUS="MANUAL"
        DISP_NOTE="report-disposition-check.sh exited $DISP_RC (unexpected) — cannot evaluate, which is not a pass" ;;
   esac
+  # F-17 (field run build1): on the Mendix CLI route nothing writes .claude/loop/verify/<M>/summary.tsv (verify-module.sh
+  # and journey-runner.js are cut; the journeys evidence is tests/results.jsonl, whose failures Stage 6 judges per run).
+  # A summary.tsv there was derived by hand, and its column header "fail" read as a finding and blocked Stages 5 and 6.
+  # When that file is the report the instrument chose as newest, its verdict is about a file this route does not
+  # produce: not a block, and not a pass either (the real newest report was not read).
+  if on_mendixcli_route && [ "$DISP_STATUS" != "PASS" ] \
+     && printf '%s' "$DISP_OUT" | grep -Eq '(newest report|FINDING —)[[:space:]]+\.claude/loop/verify/[^ ]*/summary\.tsv'; then
+    DISP_STATUS="MANUAL"
+    DISP_NOTE="cannot evaluate, which is not a pass — the newest report it read is $(printf '%s' "$DISP_OUT" | grep -oE '\.claude/loop/verify/[^ ]*/summary\.tsv' | head -1), a verify-module.sh log the Mendix CLI route never writes (journeys evidence: tests/results.jsonl, judged by Stage 6). Delete it (do not derive one) and re-run, so the newest real report is read"
+  fi
 fi
 printf "Report disposition (findings filed?): %s — %s\n" "$DISP_STATUS" "$DISP_NOTE"
 
@@ -4271,6 +4337,23 @@ if ! reg_unavailable; then
 fi
 AUTO_HAND_IDS="$(printf '%s' "$AUTO_HAND" | tr '\n' ',' | sed 's/,/, /g')"
 for stage in "${STAGE_NAMES[@]}"; do
+  # F-19 (field run build1): the obligation check ran before any stage verdict, so final-look read the register's
+  # readout, which was "Stage P" from a run before intake was answered and which stage queries never refreshed:
+  # NOT YET DUE while P, 4 and 5 printed PASS, and Stage 6 then judged without it. Stage 6 is the first verdict
+  # that reads obligations, so here, with P..5 decided by THIS run, a deferred final-look is read again when
+  # every one of them is PASS or WAIVED (the derived position is then 6 or later; a MANUAL stage holds it).
+  if [ "$stage" = "6" ] && [ "${MXTK_OB_FL_DEFERRED:-0}" = "1" ] && declare -f mxtk_obligations_report >/dev/null; then
+    _fl_due=1
+    case "${P_STATUS:-}" in PASS|WAIVED) ;; *) _fl_due=0 ;; esac
+    for _s in 0 1 2 3 4 5; do
+      tbl_get "$_s" "$RESULTS_TBL" || TBL_VALUE=""
+      case "$TBL_VALUE" in PASS|WAIVED) ;; *) _fl_due=0 ;; esac
+    done
+    if [ "$_fl_due" = "1" ]; then
+      echo "Obligation final-look re-read: this run passes Stages P to 5, so the register's Current stage line is stale and does not defer it"
+      MXTK_OB_ONLY=final-look MXTK_OB_CURRENT_STAGE=6 mxtk_obligations_report "$PROJECT_DIR" "$REGISTER"
+    fi
+  fi
   case "$stage" in
     0) result="$(check_stage_0)" ;;
     1) result="$(check_stage_1)" ;;
@@ -4409,7 +4492,7 @@ if [ "$N_WAIVED" = "0" ] && { [ "$N_PENDING" -ge 4 ] || [ "$N_FAIL" -ge 3 ]; }; 
   echo ""
   echo "Already past some of these — build underway, analysis done your own way, artifacts you"
   echo "do not intend to produce? Say so once and they stop being counted against you:"
-  echo "  $0 --adopt <stage> --reason \"...\" $PROJECT_DIR    (every earlier stage → WAIVED)"
+  echo "  $0 --adopt <stage> --reason \"...\" $PROJECT_DIR    (every earlier stage except P → WAIVED)"
   echo "  $0 --waive <stage> --reason \"...\" $PROJECT_DIR    (one stage → WAIVED)"
   echo "  $0 --waive look/<Module> --reason \"...\" $PROJECT_DIR (one PASS on one module → WAIVED)"
 fi
@@ -4522,7 +4605,7 @@ HTML_HEAD
   printf '<tr><td>Δ</td><td>Change log (warn-only)</td><td><span class="status %s">%s</span></td><td>%s</td></tr>\n' \
     "$CR_STATUS" "$CR_STATUS" "$(printf '%s' "$CR_NOTE" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')"
   printf '<tr><td>?</td><td>Open questions raised</td><td><span class="status %s">%s</span></td><td>%s</td></tr>\n' \
-    "$OQ_STATUS" "$OQ_STATUS" "$(printf '%s' "$OQ_NOTE" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')"
+    "${OQ_STATUS//\//}" "$OQ_STATUS" "$(printf '%s' "$OQ_NOTE" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')"
   printf '<tr><td>~</td><td>Source sufficiency assessed</td><td><span class="status %s">%s</span></td><td>%s</td></tr>\n' \
     "$SUFF_STATUS" "$SUFF_STATUS" "$(printf '%s' "$SUFF_NOTE" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')"
   printf '<tr><td>≡</td><td>Source ledger (every file consumed?)</td><td><span class="status %s">%s</span></td><td>%s</td></tr>\n' \
@@ -4659,6 +4742,15 @@ if { [ "$WRITE_HTML" = "1" ] || [ "$_single_query" = "1" ]; } && [ -n "$REGISTER
     esac
     _named_stage="$(printf '%s' "$_have" | sed -n 's/^\*\*Stage \([^ ]*\) —.*/\1/p')"
     [ "$_named_stage" = "$_req_norm" ] || _single_query=0
+    # F-19 (field run build1): a derived readout naming a stage that THIS run resolved PASS or WAIVED is stale
+    # whatever stage was asked about. The readout read "Stage P, needs attention" (written before intake was
+    # answered) through a whole build of `gate-check . 4/5/6` queries, all printing Stage P PASS, and status.sh
+    # and the final-look obligation repeated it. Only gate-check's own derived line is moved (_ours below).
+    if [ "$_single_query" = "0" ] && [ "$_ours" = "1" ] && [ -n "$_named_stage" ]; then
+      if [ "$_named_stage" = "P" ]; then _named_status="${P_STATUS:-}"
+      else tbl_get "$_named_stage" "$RESULTS_TBL" || TBL_VALUE=""; _named_status="$TBL_VALUE"; fi
+      case "$_named_status" in PASS|WAIVED) _single_query=1 ;; esac
+    fi
   fi
   if [ "$WRITE_HTML" = "1" ] || [ "$_single_query" = "1" ]; then
   if [ "$_ours" = "0" ]; then
@@ -4794,6 +4886,8 @@ if [ -n "$REQUESTED_STAGE" ]; then
   enforce_open_questions() { # enforce_open_questions <stage-id>
     local st="$1" arg="" j blk counts QR_SCRIPT QR_OUT
     case "$st" in P|p) return 0 ;; esac
+    # N/A: the register says this project has no BRD stage (F-3). Stated on the Open questions line above.
+    [ "$OQ_STATUS" = "N/A" ] && return 0
     case "$st" in [0-7]) arg="--stage $st" ;; esac
     # Nothing examined: only meaningful from Stage 2, when BRDs are supposed to exist.
     # Before that there is genuinely nothing to have raised, and Stage 2's own check already
