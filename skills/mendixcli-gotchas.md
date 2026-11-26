@@ -1,218 +1,194 @@
 ---
 name: mendixcli-gotchas
-description: Mendix CLI 11.16 (formerly HAM) traps met in practice, each with its fix. Read before the first row of Stage 5, before dispatching a build helper, and when a Mendix CLI call or an app start fails in a way the server skills do not explain.
+description: Mendix CLI 11.16 (formerly HAM) traps met in practice, each with its fix: toolchain, server, app start, build, and the field traps HAM's own skills do not state. Read before the first row of Stage 5, before dispatching a build helper, and when a Mendix CLI call or an app start fails in a way the server skills do not explain.
 ---
 
 # Mendix CLI gotchas (11.16.1, CLI at ~/Mendix/engine/mendix-cli/mendix)
 
-Status per line: **V 11.16** = reproduced on Mendix CLI 11.16.0 + Studio Pro 11.16.0 Beta on 2026-11-05 (blank app);
-**V 11.16.1 model** = checked on 11.16.1 through `run-lisp`, `check` and MCP only; **UNVERIFIED 11.16.1** = needs a build or run, which this Mac cannot do yet (no MxBuild 11.16.1 for macOS arm64, see the toolchain section); an entry tagged only V 11.16 was seen on 11.16.0 and is not re-checked;
-**rc.10** = seen on HAM rc.10 (Oct 2026), not yet re-checked on 11.16: treat as likely, verify when it bites.
-**B-n** = entry n of `HAM-BUGS.md` (the night log kept outside this repo, with proof). A trap that a release
-fixes is deleted here, with a line in CHANGELOG-HAM.md. Ported from
-the author's private ham-gotchas notes and the example-app HAM run findings.
+HAM's own skills (`(skill 'mendix)` and those it names) are the manual for forms and platform rules; an entry they now
+state is removed here. Status per line: **V 11.16.1** = seen on 11.16.1 (*probe* = the CLI probe of 2026-11-26, its
+output file named; *build1* = the field build of 2026-11-26, its FINDINGS F-n); **V 11.16** = seen on 11.16.0 +
+Studio Pro 11.16.0 Beta, not re-checked; **rc.10** = HAM rc.10 (Oct 2026), not re-checked; **UNVERIFIED** = recorded,
+never run. **B-n** = entry n of `HAM-BUGS.md` (the night log kept outside this repo). A trap a release fixes is deleted,
+with a line in CHANGELOG-HAM.md.
 
 ## The binary and the toolchain
 
-- **Use the CLI by full path**: `~/Mendix/engine/mendix-cli/mendix` (11.16.1; `MENDIX_ENGINE_DIR` moves the folder). Never
-  `~/.local/share/mendix-ham` (old rc.10, command `ham`) or `~/.local/share/mendix-cli`. The project scripts
-  resolve it through `bin/mendix-bin.sh`: `MENDIX_BIN`, then that engine-dir path, then `mendix` on PATH; `bin/mendix-bin.sh` alone
-  (or `bin/doctor.sh`) prints the resolved binary and its version. (V 11.16.1)
-- **MxBuild comes from Studio Pro**: `MENDIX_STUDIO_PRO_ROOT=/Applications/Mendix Studio Pro 11.16.0 Beta.app`; the
-  project scripts find it. A staged rc.10 toolchain (`MENDIX_TOOLCHAIN=…/toolchain-11.16-rc10`) builds but its
-  `app run` fails "Specified 'target' is invalid": don't use it (B-9). Java 25:
-  `/Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home`. (V 11.16)
-- `mendix <command> --help` documents every command. 11.16.1 names: `run-lisp MPR [SCRIPT] [-e forms]` (project is
-  positional; `--project`/`-p` are gone), `check-lisp SCRIPT --mpr-file MPR`, `run-mcp-server MPR --http --port N`,
-  `run-app MPR`, `create-portable-package MPR -o x.zip`, `export-skills <dir>`, `show-toolchain|find-toolchain|set-toolchain`,
-  `download-toolchain`. `--check` is now `-n/--dry-run`. Exit codes: 0 ok, 100 bad arguments, 111 project not found,
-  200 output not writable, 300 failed, 400 unsupported version; `check` returns a bitmask (1 errors, 2 warnings,
-  4 deprecations, 8 best practice) unless `--fail-on <level>` (then 0/1). The gate uses `--gnu --fail-on error`. (V 11.16.1)
-- **Toolchain on 11.16.1**: MxBuild must be 11.16.1 or a later 11.16 patch. Studio Pro 11.16.0 Beta is refused (MML2005,
-  `create-portable-package`, `run-app`, `(start-app!)`, `(check-build)`); a project saved by the 11.16.1 CLI is refused
-  by the 11.16.0 CLI. `MENDIX_TOOLCHAIN` wins over `MENDIX_STUDIO_PRO_ROOT`. `mendix download-toolchain` FAILS on macOS
-  arm64 (exit 44, the CDN has Linux and Windows only); the dev build's own archive goes in via `install.sh --toolchain <dir>`.
-  **`~/.local/share/mendix-cli/toolchains.txt` is shared by both CLI builds**: set `MENDIX_HOME` to a separate folder
-  when you test, or you change what the live build uses. (V 11.16.1)
-- **Linux host (x64 or arm64): JDK 25 is mandatory.** Without it `check` fails `CE6208 ... Java 25` and packaging fails `System Java 25 is required`.
-  Fix: `apt-get install openjdk-25-jdk-headless`; the scripts find it through `bin/mendix-java.sh` (order: `MENDIX_JAVA_HOME`, `JAVA_HOME` if 25, macOS java_home, `/usr/lib/jvm/*25*`, `java` on PATH). (V 11.16.1 Linux x64, L-18)
-- **Linux host with the native CLI: skip the container.** `MENDIX_BIN=<cli>/mendix`; `mendix-container.sh up` then does nothing. The container route was written for macOS + colima; it is proven on Linux x86_64 only (macOS/colima and arm64 unproven). (V 11.16.1, L-25)
-- A Mac cannot use `~/.mxcli/mxbuild/11.16.0` (Linux ELF), and 11.16.1 has no macOS arm64 MxBuild download. Linux CLI zips exist (x64, arm64) for a cloud container. (B-10)
-
-- **CLI folder moved (Wave 0):** the scripts look for the CLI at `$MENDIX_ENGINE_DIR/mendix-cli/mendix` (default `~/Mendix/engine/mendix-cli/mendix`) and container mode mounts `$MENDIX_ENGINE_DIR/mendix-cli-linux-<amd64|arm64>` with its toolchain state in `$MENDIX_ENGINE_DIR/mx-home-linux` (an existing `mx-home-linux` in the old folder is NOT picked up: `mkdir -p` makes an empty one, so the toolchain downloads again; move it too). A CLI still in an older folder is not found: move it or set `MENDIX_BIN` / `MENDIX_ENGINE_DIR` / `MENDIX_LINUX_CLI`. (kit rule)
+- **Use the CLI by full path**: `~/Mendix/engine/mendix-cli/mendix` (`MENDIX_ENGINE_DIR` moves the folder). Never
+  `~/.local/share/mendix-ham` (rc.10, command `ham`) or `~/.local/share/mendix-cli`. The scripts resolve it through
+  `bin/mendix-bin.sh` (`MENDIX_BIN`, then the engine-dir path, then PATH); `bin/doctor.sh` prints it. (V 11.16.1)
+- **CLI folder moved (Wave 0):** container mode mounts `$MENDIX_ENGINE_DIR/mendix-cli-linux-<amd64|arm64>` with its
+  toolchain state in `$MENDIX_ENGINE_DIR/mx-home-linux`; an `mx-home-linux` in the old folder is NOT picked up (an empty
+  one is made, the toolchain downloads again): move it too, or set `MENDIX_BIN` / `MENDIX_ENGINE_DIR` / `MENDIX_LINUX_CLI`. (kit rule)
+- `mendix <command> --help` documents every command; `mendix show-skill <name>` prints one HAM skill (probe
+  03-show-skill). 11.16.1 names: `run-lisp MPR [SCRIPT] [-e forms]` (project positional; `--project`/`-p` gone; `-n` =
+  `--dry-run`), `check-lisp SCRIPT --mpr-file MPR`, `format-lisp`, `run-mcp-server MPR [--http --port N]`, `run-app MPR`,
+  `create-portable-package MPR -o x.zip`, `export-skills <dir>`, `show-toolchain|find-toolchain|set-toolchain`,
+  `download-toolchain`. Documented exits 0, 100, 111, 200, 300, 400, but `run-lisp` exits **44** on every script error
+  (probe 03-run-lisp-exit); `check` returns a bitmask (1 errors, 2 warnings, 4 deprecations, 8 best practice) of the
+  severities it SHOWS, so a warning counts only with `-w` (probe 02-positive-control); the gate uses `--gnu --fail-on error`. (V 11.16.1)
+- **Toolchain:** MxBuild must be 11.16.1 or a later 11.16 patch; Studio Pro 11.16.0 Beta is refused (MML2005,
+  `create-portable-package`, `run-app`, `(start-app!)`, `(check-build)`), and a project saved by the 11.16.1 CLI is
+  refused by the 11.16.0 CLI. `MENDIX_TOOLCHAIN` wins over `MENDIX_STUDIO_PRO_ROOT`. A staged rc.10 toolchain builds
+  but `app run` fails "Specified 'target' is invalid" (B-9). `~/.local/share/mendix-cli/toolchains.txt` is shared by
+  every CLI build: set `MENDIX_HOME` to a separate folder when you test. (V 11.16.1)
+- **`mendix download-toolchain`** (no argument = 11.16.1) is the Linux route to MxBuild: ~820 MB into
+  `~/.local/share/mendix-cli/toolchain/`; a Gradle daemon stays after a build (`pkill -f gradle-daemon-main`). It FAILS
+  on macOS arm64 (exit 44, the CDN has Linux and Windows only); there `install.sh --toolchain <dir>` takes a dev
+  archive. A Mac cannot use `~/.mxcli/mxbuild/11.16.0` (Linux ELF). (V 11.16.1; B-10)
+- **Linux host: JDK 25 is mandatory.** Without it `check` fails `CE6208 ... Java 25` and packaging `System Java 25 is
+  required`. `apt-get install openjdk-25-jdk-headless`; `bin/mendix-java.sh` finds it (`MENDIX_JAVA_HOME`, `JAVA_HOME`
+  if 25, macOS java_home, `/usr/lib/jvm/*25*`, PATH). (V 11.16.1 Linux x64, L-18)
+- **Linux host with the native CLI: skip the container** (`MENDIX_BIN=<cli>/mendix`; `mendix-container.sh up` then does
+  nothing). The container route is proven on Linux x86_64 only. (V 11.16.1, L-25)
 
 ## Server and sessions
 
-- **The MCP server serves ONE client.** A client that leaves without an HTTP DELETE of its session blocks the
-  server: every later client gets HTTP 409 "already has an agent connected". Claude Code closes its session; a curl
-  probe does not. Script probes only through `bin/mcp-call.py` (always DELETEs), and only when no Claude session is
-  connected. Fix for a stuck server: `bin/mendix-serve.sh stop && bin/mendix-serve.sh start` (unsaved changes lost,
-  so save after every merge). (V 11.16)
-- **The server holds the project open for writing.** While it runs, a writable `mendix run-lisp` on the .mpr is REFUSED:
-  "already open in another process (PID)" (V 11.16.1, CLI-11.16.1-DIFF.md). These WORK beside it, on the SAVED files:
-  `mendix check`, `create-portable-package` (V 11.16.1: gate `check` and `build` PASSED beside a live server and app, `ham/SMOKE-LINUX-11.16.1.md` step 10); `run-lisp --dry-run` (the context pack), `run-app` (V 11.16 only). So the gates run beside the
-  server; a change must be saved before a gate sees it.
-- **11.16.0: the server log printed the token. 11.16.1 does not** ("Token: the one MENDIX_MCP_TOKEN gives."): the token
-  comes from `--token`, `MENDIX_MCP_TOKEN` or the `mcp-token` file in `MENDIX_HOME`. `bin/mendix-serve.sh` still keeps the
-  log 0600 and redacts. (V 11.16.1)
-- **Defer to a running server.** In a harness arm the MCP server belongs to the harness (arm H: its `serve.sh`,
-  port 7363, server name `mendix`, token from the harness). `bin/mendix-serve.sh` sees that the port answers and
-  does nothing: start is a no-op, status exits 0, stop leaves it alone. Never start a second server on the project
-  and never kill one this kit did not start. (kit rule)
-- **Subagents share the lead's MCP connection.** All definitions live for the connection and are shared: prefix your
-  helper names, check `(definitions)` first. Pass `project` and `branch` on every call (server skill
-  `mendix-project`). (from the 11.16 server skills)
+- **One client at a time: NOT reproduced on 11.16.1.** A second HTTP session initialised, read and applied while the
+  first stayed open without a DELETE; both writes landed (revisions 9, 10, 11) (probe 09-concurrency-409,
+  09-concurrency-two-sessions). History: on 11.16.0 a client that left without a DELETE made every later one get HTTP
+  409 "already has an agent connected". `bin/mcp-call.py` still DELETEs its session.
+- **Definitions are per HTTP session** (probe 09-concurrency-definitions): a helper on its own session does not see the
+  lead's `define`; subagents on the lead's connection share every name. Pass `project`, `branch` and `agent` on every
+  call (HAM mendix-project SKILL.md:13-20). Rule: `mendixcli-lisp-rules.md` rule 6.
+- **The server holds the project open for writing.** Beside it a writable `mendix run-lisp` is refused, exit 44,
+  "already open in another process (PID)"; `run-lisp -n` and `mendix check` work, exit 0, on the SAVED files (V 11.16.1,
+  probe 09b-writer-beside-server); so do the gate's `check` and `build` (`ham/SMOKE-LINUX-11.16.1.md` step 10). So save
+  before a gate, and stop the server (`bin/mendix-serve.sh stop`, save first) for a writable `run-lisp`. `run-app`
+  beside a server: UNVERIFIED 11.16.1.
+- **The token** comes from `--token`, `MENDIX_MCP_TOKEN` or `mcp-token` in `MENDIX_HOME`, and is never printed on
+  11.16.1 (11.16.0 printed it in the log). `bin/mendix-serve.sh` keeps its log 0600 and redacts. (V 11.16.1)
+- **Defer to a running server.** In a harness arm the server belongs to the harness; `bin/mendix-serve.sh` sees the
+  port answer and does nothing. Never start a second server on the project, never kill one this kit did not start. (kit rule)
+- **`.mcp.json` is a stdio launcher** (`{"type":"stdio","command":"sh","args":["bin/mendix-mcp.sh"]}`, issue #30): it
+  runs `bin/mendix-serve.sh start` and relays; initialise, `tools/list` (read, apply) and a `read` answered through it
+  against the real 11.16.1 server (V 11.16.1, probe 10-stdio-launcher); plain `run-mcp-server` on stdio exits on EOF
+  (probe 10-stdio). Tools missing: `bin/mendix-serve.sh status`, then the launcher's stderr in `/mcp`. In interactive
+  `claude` the project server shows "Pending approval" until approved once. `bin/mcp-call.py` needs
+  `eval "$(bin/mendix-serve.sh env)"`. HAM asks before the first write: an unattended prompt must state the decisions.
 
 ## Writing the model
 
-- **`(save!)` and `(merge! …)` are not rolled back when a later form in the same apply fails.** Verified: an apply
-  `(add-entity! …) (save!) (car '())` returned the error AND left the entity saved on disk. Rule: `(save!)` is only
-  ever the LAST form of an apply, or alone; one `merge!` per apply, then read back. (V 11.16)
-- **The security level** is the project security's `securityLevel`:
-  `(transform! (car (documents 'ProjectSecurity)) (lambda (root) (with root 'securityLevel 'CheckEverything)))`,
-  then `(save!)` in its own apply. `(security (level …))` is the view output of `(security-view)`, not a command;
-  the `mendix-security` skill example reads like one. (V 11.16, B-1, B-5)
-- **`with` + `append` on a ref list drops the existing parts** (lost 4 of 5 custom settings): read the list, build the
-  full new list, write it whole, read back the count. `bin/run-settings.scm` does it this way. (rc.10)
-- **`(element …)` prints `(association (broken))` for a valid association index**: check with `(exists? 'M.Assoc)`
+- **`(save!)` and `(merge! …)` are not rolled back when a later form fails** (V 11.16.1, probe 07-save-mid-apply;
+  `mendixcli-lisp-rules.md` rule 10).
+- **`(element …)` printed `(association (broken))` for a valid association index**: check with `(exists? 'M.Assoc)`
   or `entity-view`. (rc.10)
-- **Nanoflow decisions made by `create-microflow!` can get Rollback error handling** → CE6035: set
-  `errorHandlingType` explicitly, then build. (rc.10)
-- **Marketplace import** (model side verified on 11.16.1 with UserCommons.mpk): download with
-  `~/.local/bin/mxcli marketplace download <id>` (needs a PAT), import with `mendix module-import <file.mpk> <App.mpr>`
-  (mpk first, project second; own exit codes 111, 112, 114, 117, 119, 121, 125, 126, 129, 208, 303, 308, 313, 314),
-  or `mxcli marketplace install --file <mpk>`. Import dependencies first (UserCommons alone leaves 18 errors, it needs
-  CommunityCommons). Then `(update-widgets! 'Module)` per module (named) and `(update-design-properties! 'Module)`
-  (clears CE6087), then `(save!)`: 0 errors. On 11.16.1 `check` DOES report CE0463 and CE6087 (11.16.0 showed 0 errors
-  while MxBuild had 61 CE0463), so the diagnostic gap is closed, but keep `bin/mendix-gate.sh build`. A widget-only .mpk
-  cannot be imported (exit 117): copy it to `widgets/`. (V 11.16.1 model; build side UNVERIFIED)
-- **The CLI's checks are not MxBuild's.** CE0117, CE2729, CE0495 were caught only by an MxBuild build. That is why
+- **Marketplace import**: download with `~/.local/bin/mxcli marketplace download <id>` (needs a PAT); import with
+  `mendix module-import <file.mpk> <App.mpr>` (mpk first; own exit codes 111, 112, 114, 117, 119, 121, 125, 126, 129, 208,
+  303, 308, 313, 314) or HAM's `(import-module! "path/M.mpk")` in its own apply (HAM mendix-integrations
+  marketplace-modules.md:3-10). Dependencies first (UserCommons alone leaves 18 errors: it needs CommunityCommons). Then
+  `(update-widgets! 'Module)` and `(update-design-properties! 'Module)` (clears CE6087), `(save!)`. 11.16.1 `check`
+  reports CE0463/CE6087 (11.16.0 did not); keep `bin/mendix-gate.sh build`. (V 11.16.1 model; build UNVERIFIED)
+- **The CLI's checks are not MxBuild's** (HAM says so too): CE0117, CE2729, CE0495 were caught only by MxBuild, so
   `bin/mendix-gate.sh build` runs at module close and before every test start. (rc.10)
-- First `check-build` after new microflows can report a false CE0108/CE0115; a second build with no change is clean.
-  Rerun once before you fix. (rc.10)
+- **The first build after new microflows can report a false CE0108/CE0115**; a second build with no change is clean.
+  Rerun once before you fix. (rc.10; V 11.16 arm H row 40: 20 CE0108, clean on the rebuild)
+- **Unquoted `[%CurrentDateTime%]` inside an XPath passes `mendix check` but fails MxBuild** (CE0161): write
+  `[RevertibleUntil > '[%CurrentDateTime%]']`, and build after any XPath with a token. (V 11.16, arm H rows 52, 62, 64)
+- **A one-to-one association with owner Both to another module's entity makes that entity's access rules stale**
+  (CE0066 there after the merge): `(for-each update-access-rules! (map (lambda (r) (owner-of r 'Entity))
+  (stale-access-rules (unit 'DomainModel 'M))))`. (V 11.16, arm H row 47)
+- **`replace-microflow!` drops every step the notation leaves out, silently** (V 11.16.1, probe 07-replace-microflow).
+  Field case: a helper rewrote an after-startup flow from an older script and lost the roster start-up, a seed and four
+  timers; check, build and five journeys stayed green, only a backend-down test showed it. Rule: start from the CURRENT
+  `microflow-view`; the lead compares step counts of each replaced flow with the last commit (`mendix run-lisp --dry-run
+  --value -e "(microflow-view 'M.F)"` in a worktree of it) and reads the after-startup's log lines after every start. (V 11.16)
+- **`bin/row.sh dry` reads the SAVED model**: a dry run of the next row fails on what only the unsaved state has
+  (MML5009 "#f is not an element selector" for a missing folder). Save first, or dry-run through `read`. (V 11.16)
+- **List views show 10 rows, unsorted, unless told** (build1 F-11): "the 11th requisition was invisible to its owner;
+  caught only because T-03/T-04 grew the data past 10". Every list view states `pageSize` and a sort
+  (`mendixcli-idioms.md`). HAM mendix-pages SKILL.md:130 says the same. (V 11.16.1)
 
 ## Running the app
 
-- **A blank app from `create-project` cannot run** (V 11.16.0, `start-app!` and `app run` alike; on 11.16.1 a blank app made by `init-project.sh --blank` started with `(start-app! 'keep-data)` in 32 s on Linux, 2026-11-18, V 11.16.1; keep init's fixes):
-  1. exit 111 "Security level should be set to CHECKEVERYTHING" (B-1): set it (above).
+- **A blank app from `create-project` cannot run on 11.16.0** (`start-app!` and `app run` alike); on 11.16.1 a blank
+  app made by `init-project.sh --blank` started with `(start-app! 'keep-data)` in 32 s (Linux, 2026-11-18). Keep init's fixes:
+  1. exit 111 "Security level should be set to CHECKEVERYTHING" (B-1).
   2. exit 104 "Missing microflow constant definitions" (B-2): the runtime reads constants only from the Default
      configuration's custom setting `MicroflowConstants`, not the `Application.Constants` key the CLI writes.
-  3. exit 101 "No database type defined" (B-3): once custom settings exist, the dotted DB keys are ignored; set
-     custom settings `DTAPMode` D, `DatabaseType` HSQLDB, `DatabaseName`, `ApplicationRootUrl`.
-  4. Port in use shows only as a CRITICAL at runtime start, after the full build (B-4): give each project its own
-     `runtimePortNumber`/`adminPortNumber` in the Default configuration.
-  **Who fixes it:** in a harness arm (arm H) the harness `blank-fix.sh` already did 1-4: do NOT redo it. A project
-  made by `bin/init-project.sh --blank` gets 1-3 from init. **What you do:** after every constant change and every
-  Marketplace import, send `bin/mendix-constants.sh body` through `apply` (it uses the harness
-  `tools/mfconst-sync.scm` when present), then `(save!)` alone, or the next start exits 104 again.
-- **`start-app!` is also listed by `run-lisp` on 11.16.1** (MCP-only on 11.16.0, B-6); both refuse without MxBuild 11.16.1
-  (MML2005); with it (`mendix download-toolchain`) `start-app!` works (V 11.16.1, Linux). Use MCP for the normal start. The shell route is `mendix run-app app/App.mpr` (prints the URL, runs until
-  Ctrl-C) = `bin/app-run.sh`. (V 11.16.1 for the refusal)
-- **`(start-app! 'keep-data)` is the normal start** (lead only): the first start builds (~10-20 s on a blank app),
-  later ones reload or restart with the data kept. It needs the saved project: `(save!)` first. It returned the
-  sign-in accounts WITH PASSWORDS on 11.16.0 (on 11.16.1 the result lists only the user names, no passwords: V 11.16.1): summarise the result (URL, applied), never paste it into a file, report or commit.
-  `(app-status)`, `(app-log 'error)`, `(stop-app!)`. Run dir and log: `.mendix-cache/cli/run/`. (V 11.16)
-- `bin/app-run.sh` (= `mendix run-app`) is the fallback when the MCP route is down: full build each start, empty
-  database each start, same port as `start-app!`, so never both. (V 11.16 for the build; ready line see script)
+  3. exit 101 "No database type defined" (B-3): once custom settings exist, the dotted DB keys are ignored; set custom
+     settings `DTAPMode` D, `DatabaseType` HSQLDB, `DatabaseName`, `ApplicationRootUrl`.
+  4. A port in use shows only as a CRITICAL at runtime start, after the full build (B-4): give each project its own
+     `runtimePortNumber`/`adminPortNumber`.
+  **Who fixes it:** in a harness arm the harness `blank-fix.sh` did 1-4: do NOT redo it; `bin/init-project.sh --blank`
+  does 1-3. **What you do:** after every constant change and every Marketplace import, send `bin/mendix-constants.sh
+  body` through `apply`, then `(save!)` alone, or the next start exits 104 again. A configuration constant with an empty
+  value breaks that body: MML2002 "cadr: … it is a pair, (SharedValue)" (V 11.16.1, build1 F-12).
+- **`(start-app! 'keep-data)` is the normal start** (lead only), after `(save!)`; plain `(start-app!)` starts with an
+  empty database. Its options are `keep-data`, `full`, `background`, and it takes no configuration (build1 F-22). The
+  result lists user names, no passwords, on 11.16.1 (it listed passwords on 11.16.0): summarise it (URL, applied), never
+  paste it into a file. `(app-status)`, `(app-log 'error)`, `(stop-app!)`; run dir `.mendix-cache/cli/run/`. (V 11.16.1)
+- **`start-app!` also runs from `run-lisp` on 11.16.1** (MCP-only on 11.16.0, B-6); both refuse without MxBuild 11.16.1
+  (MML2005). The shell route `mendix run-app app/App.mpr` = `bin/app-run.sh`: the fallback when MCP is down, a full build
+  and an EMPTY database each start, same port as `start-app!`, so never both. (V 11.16.1)
+- **`run-microflow!` answers can be stale** (build1 F-5): calls a second or two apart returned the PREVIOUS result byte
+  for byte, "assert `(failed ... (ms 22.73))`, seed `(finished (ms 19.03))`, assert again `(failed ... (ms 22.73))` (stale,
+  the seed had run)", then "4 asserts in a row all `(finished (ms 3.96))`; after a 6 s pause a fresh `(ms 5.87)`".
+  Compare the `ms` value with the previous reply; identical = repeat after ~5 s; one reply is never the measurement. (V 11.16.1)
+- **Seed data and run a microflow on a running app:** `(run-microflow! 'Mod.Flow)` through `apply`, no parameters, as the system user,
+  answers `(finished (ms n))` or `(failed "message" (ms n))`. Without a breakpoint it returns no data, so read back
+  with an assert microflow that fails (`parseInteger('...found ' + toString($n))` in a branch; an error end event right
+  after a decision is CE0710). With a breakpoint it returns `(paused … (variables …))` (HAM mendix-app-run
+  debugging.md:29-32; not run here). Only on an app `start-app!` started; the packaged app from `bin/start` needs an
+  after-startup seed or psql. (V 11.16.1, `ham/SMOKE-LINUX-11.16.1.md`)
+- **Data survives a restart** (issue #11): PostgreSQL package route (`bin/mendix-postgres-run.sh` twice, same ids) and
+  `(start-app! 'keep-data)`. Linux x64, PostgreSQL 16, once (`ham/DB-PERSISTENCE.md`). (V 11.16.1)
+- **`run-app` is HSQLDB only**; it ignores `MX_*` / `MXRUNTIME_*` database settings. For PostgreSQL:
+  `create-portable-package`, then `bin/mendix-postgres-run.sh <app.zip>`. Never `include file("etc/Default")` in
+  `Default.conf`: silently ignored (no logs, no admin user, `560`, "Security level should be set to CHECKEVERYTHING"). (V 11.16.1, L-19/L-20)
+- **Session cap:** an unlicensed runtime caps concurrent sessions (HAM mendix-app-run SKILL.md:63: HTTP 560; 402 seen
+  on 11.16.1, L-22): the journey lib signs out; restart (`keep-data`), never retry in a loop. A demo-user password under
+  12 characters is CW8465; `bin/mendix-postgres-run.sh` refuses a short `MX_ADMIN_PASSWORD` too. (V 11.16.1)
 - **Constants leak in logs**: the runtime may log constant values as "Unknown configuration setting" warnings, and
-  `MicroflowConstants` holds values in plain text. Read custom settings by name only; filter the Configuration node
-  out of an `app-log` read before you quote it. (rc.10)
-- **Page bundles lost after a warm rebuild**: rc.10 `check-build` or `start-app!` on a running app rewrote
-  `deployment/web` with only `dist/index.js`, so every page failed "An error occurred" (404 `dist/pages/M.P.js`).
-  After every start curl one `dist/pages/<Module.Page>.js` for 200; if 404: `(stop-app!)`, move `deployment/web`
-  aside (not all of `deployment/`), `(start-app! 'keep-data)`. (rc.10, 18 losses in one run)
-- **Two enabled scheduled events stop the runtime** (11.16.1: `set-scheduled-event!` accepts them with only info CI8436; whether the HOCON bug is fixed is UNVERIFIED, no run possible; keep one enabled until tested) (HOCON "Key … may not be followed by token" in StudioPro.conf):
-  keep at most one enabled for local runs. (rc.2)
-- **Trial runtime licence**: 6 concurrent sessions; Playwright runs that skip sign-out leak them → HTTP 560 at
-  sign-in. The journey lib signs out; a jam is cleared by a restart (`keep-data`). (rc.10)
-- A project-root `package.json` with `"type": "commonjs"` breaks MxBuild's web bundle: keep Playwright in `tests/`
-  with its own package.json. (rc.10)
+  `MicroflowConstants` holds plain text. Read custom settings by name only; filter Configuration out of an `app-log`
+  read before you quote it. (rc.10)
+- **Page bundles lost after a warm rebuild**: `check-build` or `start-app!` on a running app rewrote `deployment/web`
+  with only `dist/index.js` (404 `dist/pages/M.P.js`, "An error occurred"). After every start curl one
+  `dist/pages/<Module.Page>.js` for 200; on 404 `(stop-app!)`, move `deployment/web` aside, `(start-app! 'keep-data)`. (rc.10, 18 losses in one run)
+- **`bin/mendix-gate.sh build` rewrites `deployment/web`**: a runtime still on the old model answers new bundles with
+  "Executing runtime operation failed for security reasons". Restart right after a build gate. (V 11.16)
+- **Two enabled scheduled events stopped the runtime** (HOCON "Key … may not be followed by token" in
+  StudioPro.conf): keep at most one enabled for local runs until re-tested; 11.16.1 accepts two with info CI8436. (rc.2)
+- A project-root `package.json` with `"type": "commonjs"` breaks MxBuild's web bundle: Playwright lives in `tests/`. (rc.10)
+- **Sign-in screen** is `theme/web/login.html` (HAM mendix-pages SKILL.md:58-60): keep its ids (usernameInput,
+  passwordInput, loginButton, loginMessage); the runtime's login_i18n.js re-labels it. (V 11.16)
+- **`mx.data.get` is disabled in Strict Mode**: prove entity access on a page that lists the data, as the role. (V 11.16)
 
 ## Building
 
-- **`mendix create-portable-package` (was `app build --output`) next to the project can delete the project folder** (B-8: SharpZipLib exception,
-  project folder gone, output in the project's parent). Always `bin/mendix-gate.sh build`: output in a fresh `mktemp -d` outside the project, zip
-  (~370 MB) deleted after a pass, project presence checked after every build. (rc.10 incident; V 11.16 build ok in
-  a separate dir, 86 s blank app)
+- **`mendix create-portable-package` next to the project can delete the project folder** (B-8: SharpZipLib, output
+  in the parent). Always `bin/mendix-gate.sh build`: output in a fresh `mktemp -d`, zip deleted after a pass, project
+  presence checked after every build. It refuses an output file that exists. (rc.10 incident; V 11.16.1, L-21)
+- **MxBuild regenerates the Java action skeleton** (keeps imports and USER/EXTRA CODE): an `(Object E)` or `(List E)`
+  parameter becomes a proxy field, so user code calls `Param.getMendixObject()`; a hand-written `IMendixObject` field
+  breaks the compile. (V 11.16, row 38)
+- **A Java action that writes for a microflow uses the caller's transaction**: `Core.createSystemContext()` cannot see
+  what the caller committed (FK violation "foreign key no parent"); use `getContext().createSudoClone()`. (V 11.16, row 48)
+- **JSON structure, mappings, consumed and published REST are model forms on 11.16.1** ("FIXED on 11.16.1", found in arm H; ran clean
+  in `run-lisp`; runtime UNVERIFIED): build them per `(skill 'mendix-integrations)`. The 11.16.0 workaround, a Java
+  action pair in `javasource/<module>/actions/` declared with `create-java-action!`, is the fallback only. (V 11.16.1 model)
 
-## Found in arm H (2026-11-06)
+## Reader slots (B-37): NOT reproduced on 11.16.1
 
-- **FIXED on 11.16.1 (model side): JSON structure, import/export mapping, Send REST request.** `create-json-structure!`,
-  `create-import-mapping!`, `create-export-mapping!`, `create-consumed-rest-service!` with `send-rest`, and
-  `create-published-rest-service!` exist and ran clean in `run-lisp`; prefer them to the Java route below, which was the
-  11.16.0 workaround (runtime behaviour UNVERIFIED 11.16.1). Old text: a working route is a Java
-  action pair written on disk (`javasource/<module>/actions/X.java`, class `extends UserAction<T>`, constructor
-  `(IContext context, java.lang.String _param)`) declared with `create-java-action!`: one does the HTTP GET, one flattens
-  JSON into a non-persistent row entity. MxBuild compiles them (gate build PASS). (V 11.16)
-- **Login widgets are refused on web pages**: LoginIdTextBox, PasswordTextBox, ValidationMessage, LoginButton give
-  CE0572 (React client) and CE6086. The sign-in screen is `theme/web/login.html`; keep its element ids
-  (usernameInput, passwordInput, loginButton, loginMessage); the runtime's login_i18n.js re-labels it ("Aanmelden"). (V 11.16)
-- **`mx.data.get` is disabled in Strict Mode**: a Playwright data probe through the client API fails; prove entity
-  access on a page that lists the data, as the role. (V 11.16)
-- **`bin/row.sh dry` reads the SAVED model**: after a merge or apply that is not saved yet, a dry run of the next row
-  fails on documents only the unsaved state has (MML5009 "#f is not an element selector" for a missing folder). Save
-  first, or dry-run through `mcp__mendix__read`. (V 11.16)
-- **Shared-connection definitions**: `define` of a name twice in one script is MML1007; definitions stay on the
-  connection (see "Subagents share" above), so prefix them per row. (V 11.16)
-- **An enabled scheduled event does not run locally** (B-11): "Synchronizing scheduled events: None" in the start log.
-  Custom settings `ScheduledEventExecution` SPECIFIED + `MyScheduledEvents` make the runtime run them, BUT then every
-  MxBuild package build fails "Argument_AddingDuplicateWithKey, ScheduledEventExecution" (or MyScheduledEvents) (B-12).
-  Working route: no such custom settings; a Java action timer (`java.util.concurrent.ScheduledExecutorService`,
-  `Core.microflowCall(name).execute(Core.createSystemContext())`) started from the after-startup, one per microflow
-  (arm H, a planner-start microflow); keep the scheduled-event documents disabled for the portal. (V 11.16)
-- **Unquoted `[%CurrentDateTime%]` inside an XPath passes `mendix check` but fails MxBuild** (CE0161 "Error(s) in XPath
-  constraint"): write `[RevertibleUntil > '[%CurrentDateTime%]']`. Run `bin/mendix-gate.sh build` after any XPath with a
-  token. (V 11.16, arm H rows 52, 62, 64)
-- **MxBuild regenerates the Java action skeleton** (keeps imports and the USER/EXTRA CODE blocks): an `(Object E)` or
-  `(List E)` parameter becomes a proxy field (`voortoets.proxies.Toetsing`), so user code uses `Param.getMendixObject()`;
-  a hand-written `IMendixObject` field breaks the compile. (V 11.16, row 38)
-- **A Java action that writes for a microflow must use the caller's transaction**: `Core.createSystemContext()` is a new
-  transaction and cannot see what the calling microflow committed (FK violation "foreign key no parent"); use
-  `getContext().createSudoClone()` for all-rights reads/writes in the same transaction. (V 11.16, row 48)
-- **`SetTaskOutcomeAction` refuses a task not assigned to the current user** ("de taak is niet aan jou toegewezen"):
-  set `System.WorkflowUserTask_Assignees` to a list holding `$currentUser` (change + commit) first. (V 11.16, row 50)
-- **A one-to-one association with owner Both to another module's entity makes that entity's access rules stale**
-  (CE0066 in the other module after the merge): `(for-each update-access-rules! (map (lambda (r) (owner-of r 'Entity))
-  (stale-access-rules (unit 'DomainModel 'M))))`. (V 11.16, row 47)
-- The "first build after new microflows reports a false CE0108" line above is reproduced on 11.16 (row 40: 20 CE0108,
-  clean on the rebuild with no change).
+`lock.mdb` holds 1024 slots; 10 were in use by the server before and after 150 reads, 11 after an apply with `(save!)`
+(probe 09-reader-slots). History: on 11.16.0 ~100 calls filled all 126 slots and `(save!)` failed "MDB_READERS_FULL";
+only a server restart freed them, and the rest was replayed from the row scripts on a copy. If it returns: count slots
+(64-byte slots from offset 128, `<QI` = txnid, pid) before a long session.
 
-## Found in arm H fix round 1 (2026-11-06)
+## Conflicts with HAM's skills: re-test
 
-- **The MCP server leaks LMDB reader slots (B-37).** After ~100 read/apply calls (lead + 2 helpers) all 126 slots of
-  `app/.mendix-cache/cli/cache/*/lock.mdb` belong to the live server PID and `(save!)` fails "MDB_READERS_FULL". Count
-  them before a long session and before each save: read lock.mdb as 64-byte slots from offset 128, `<QI` = txnid, pid.
-  `unload-project!` and moving the cache dir aside do NOT free them (the server keeps its env object); only a server
-  restart does, and in a harness arm the server is not yours. **Route that worked:** the failed `(save!)` had already
-  written main (check with `mendix run-lisp --dry-run` + `mendix check`); for the rest, copy the model files to
-  `build/work-app/` (rsync without deployment, .mendix-cache, theme-cache, App.mpr.lock), run the row script there with
-  `mendix run-lisp build/work-app/App.mpr <file>` + `(save!)` last, gate the copy, rsync `mprcontents/` and
-  `App.mpr` back (`--delete`), gate the project. Run the app with `bin/app-run.sh` (empty database). Keep every change in a
-  script file so a lost in-memory branch can be replayed. (V 11.16, B-37)
-- **`bin/mendix-gate.sh build` rewrites the project's `deployment/web`.** A runtime that is still running the previous
-  model then answers new page bundles with "Executing runtime operation failed for security reasons". Restart the app
-  right after a build gate before any browser test. (V 11.16)
-- **A Marketplace module refuses writes** ("updating it replaces this change"): wrap one deliberate change in
-  `(allow-marketplace-writes ...)` and record that a module update drops it. (V 11.16)
-- **`replace-microflow!` drops every step the notation leaves out, silently.** A build helper "gated" the after-startup flow
-  on a demo constant by writing a new body from an older script and lost the roster start-up, the rule-value seed and all
-  four planner timers; check, build and five journeys stayed green, only a backend-down test exposed it (no `Scheduler:` line
-  in the start log). Rule: a change to an existing flow starts from its CURRENT `microflow-view` and edits that; the lead
-  compares step counts of every replaced flow against the last commit before merging (a git worktree of that commit +
-  `mendix run-lisp --dry-run --value -e "(microflow-view 'M.F)"`), and reads the start log for the after-startup's own log
-  lines after every start. (V 11.16, arm H fix round 1)
+Our field result and HAM's text disagree and nothing on 11.16.1 settled it. Test once, keep the winner, delete the other.
 
-## Found on Linux x64 (smoke run 2026-11-18, 11.16.1; learnings L-19..L-23)
-
-- `(set-security-level! 'Off)` fails `MML2002`; it wants the lowercase symbol `'off`. (V 11.16.1, L-22)
-- A demo-user password under 12 characters fails `CW8465`: use 12+. `bin/mendix-postgres-run.sh` refuses a short `MX_ADMIN_PASSWORD` for the same reason. (V 11.16.1, L-22)
-- The trial licence caps concurrent sessions; the app answers HTTP `402` once the cap is hit: restart the runtime, do not retry in a loop. (V 11.16.1, L-22)
-- `create-portable-package` refuses an output file that exists: `bin/mendix-gate.sh build` uses a fresh `mktemp` dir; delete or rename the file when calling it by hand. (V 11.16.1, L-21)
-- The single-opener rule holds on 11.16.1 for WRITERS only (L-23, narrowed by smoke step 10, see "The server holds the project"): stop the server (`bin/mendix-serve.sh stop`; save first) for a writable `run-lisp`, and for `run-app` (beside a server UNVERIFIED 11.16.1).
-- `run-app` is HSQLDB only; it ignores `MX_*` / `MXRUNTIME_*` database settings. For PostgreSQL package with `create-portable-package`, then `bin/mendix-postgres-run.sh <app.zip>`. Never `include file("etc/Default")` in `Default.conf`: silently ignored (no logs, no admin user, errors `560` / "Security level should be set to CHECKEVERYTHING"). (V 11.16.1, L-19/L-20; the helper ran a blank app on PostgreSQL 16 on Linux x64: login page and admin login worked; persistence across a restart: see the next row)
-- **Seed data and run a microflow on a running app (V 11.16.1, Linux 2026-11-18).** `(run-microflow! 'Mod.Flow)` through `apply`, microflow with no parameters, runs as the system user and answers `(finished (ms 18.65))` or `(failed "message" (ms n))`. Seed with a seed microflow plus that call. It returns no data: to read data back, write an assert microflow that fails (`parseInteger('...found ' + toString($n))` in a branch; an error end event straight after a decision is CE0710, it must sit in an error-handling branch) and read `finished` vs `failed`. Only on an app started by `start-app!` (tracing agent); the packaged app from `bin/start` has none: seed that one with an after-startup microflow (RuntimeSettings `afterStartupMicroflow`) or psql. Evidence: `ham/SMOKE-LINUX-11.16.1.md`.
-- **`.mcp.json` from `init-project.sh` works with Claude Code** (2.1.327, V 11.16.1): `${MENDIX_MCP_URL}` and the Bearer header expand from the environment (`eval "$(bin/mendix-serve.sh env)"; export MENDIX_MCP_URL MENDIX_MCP_TOKEN`), and plain `claude -p` in the project reads `read`/`apply` with no `--mcp-config`. In interactive `claude`, `claude mcp list` shows the project server as "Pending approval" until it is approved once. The server's own skill makes the agent ask before the first write: an unattended prompt must state the decisions (module, access, names). `KitApp` (the project name) is not a module: the blank app's modules are Administration, MyFirstModule and the Marketplace ones.
-- **`.mcp.json` is a stdio launcher since issue #30 (UNVERIFIED 11.16.1: relay tested against a stand-in server only).** New and re-inited projects get `{"type":"stdio","command":"sh","args":["bin/mendix-mcp.sh"]}`: it runs `bin/mendix-serve.sh start` and relays to the HTTP server, so no `eval "$(bin/mendix-serve.sh env)"` is needed before Claude Code starts (the env-var entry above never connected in a cloud session: a build stopped at row 3 of 63). Tools missing anyway: `bin/mendix-serve.sh status`, then the launcher's stderr in `claude mcp list` / `/mcp`. `bin/mcp-call.py` still needs the two variables.
-- **Helper branch flow works** (V 11.16.1): `(branch! 'h-x)`, `apply --branch h-x` with `(add-entity! (unit 'DomainModel 'Mod) 'E)` `(add-attributes! 'Mod.E '((Label String)))`, `(merge! 'h-x 'check)` answers `(mergeable h-x)`, `(merge! 'h-x)` `(merged h-x ...)`, then `(save!)` alone. `add-entity!` with a bare symbol is MML1003.
-- **`mendix download-toolchain`** (no argument = 11.16.1) is the Linux route to MxBuild: ~820 MB into `~/.local/share/mendix-cli/toolchain/`. After a build a Gradle daemon (java, from that folder) stays running: `pkill -f gradle-daemon-main` when done. (V 11.16.1)
-- **Data survives a restart on 11.16.1, on both routes (issue #11, V 11.16.1, Linux 2026-11-18).** PostgreSQL package route: row id and `System.User` ids identical after stop/start (`bin/mendix-postgres-run.sh` twice on the same package dir and database). Dev route: `(start-app! 'keep-data)` keeps the built-in database, plain `(start-app!)` starts empty. Evidence and limits: `ham/DB-PERSISTENCE.md`. (Observed once, Linux x64, PostgreSQL 16; macOS and other Postgres majors not tested.)
+- **Scheduled events locally:** HAM mendix-app-run SKILL.md:39 "Enabled scheduled events run locally" (a new one is
+  off until `'enabled`, mendix-resources scheduled-events-and-queues.md:18). Ours (V 11.16, B-11): an enabled event did
+  not run ("Synchronizing scheduled events: None"); custom settings `ScheduledEventExecution` SPECIFIED +
+  `MyScheduledEvents` ran it but broke every MxBuild package build ("Argument_AddingDuplicateWithKey", B-12); arm H used
+  a Java `ScheduledExecutorService` timer from the after-startup. Conflict: re-test.
+- **Widget-only .mpk:** HAM marketplace-modules.md:11 `(import-module! "path/Widget.mpk")` puts it in `widgets/`. Ours:
+  `mendix module-import` refused one, exit 117; we copied it to `widgets/` (V 11.16.1 model). Conflict: re-test.
+- **Secret constant default:** HAM mendix-resources constants.md:21-22 wants an empty default and reports a default on a
+  credential-like name (CW8440). Ours (`learned-constants-and-secrets.md`): a `__SET_ME__` sentinel plus a guard.
+  Conflict: re-test whether the sentinel trips CW8440.
+- **List-valued property:** HAM reading-and-selectors.md:54 "`property` gives … the whole list for a list property such
+  as `moduleRoles`". Ours (rc.10): `(property p 'allowedRoles)` gave one symbol for one item and `#f` for none, so we read
+  `(assq 'allowedRoles (cdr (element p 1)))`. Conflict: re-test.

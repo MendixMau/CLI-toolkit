@@ -1,94 +1,86 @@
 ---
 name: mendixcli-lisp-rules
-description: Sixteen working rules for writing Mendix Model Lisp through the Mendix CLI MCP tools (read = dry run, apply = one transaction). Read before your first row script; each rule names the failure it prevents and where this repo recorded it.
+description: Sixteen working rules for writing Mendix Model Lisp through the Mendix CLI MCP tools (read = dry run, apply = all or nothing), plus the probed facts on batch, undo, merge, exit codes and format-lisp. Read before your first row script; each rule names the failure it prevents and where it was seen.
 ---
 
 # Mendix CLI Lisp working rules
 
 **Applies to:** any Mendix CLI (11.16.1) project, Stages 5 to 7: the lead and every build helper.
-**Purpose:** how to work a row script from first read to commit. The forms themselves are in `mendixcli-idioms.md`,
-the traps in `mendixcli-gotchas.md`; this page is the order of work, with the evidence for each rule.
-
-Tags, as defined at the top of `mendixcli-gotchas.md`: **V 11.16.1** seen on 11.16.1 · **V 11.16** seen on 11.16.0,
-not re-checked · **rc.10** seen on HAM rc.10 · **UNVERIFIED** recorded, never run. Sources are `file:line` in this toolkit.
+**Purpose:** the order of work on a row script. HAM's `(skill 'mendix)` is the manual for the language (load it first);
+`mendixcli-idioms.md` has the forms it lacks, `mendixcli-gotchas.md` the traps. Tags as there: **V 11.16.1** (*probe* =
+the 2026-11-26 CLI probe, output file named; *build1* = the 2026-11-26 field build) · **V 11.16** · **rc.10**.
 
 ## Before you write
 
-1. **Find a name with `(apropos "part")`, then `(describe 'name)` only on a name it returned, in one `read`.**
-   Prevents: a guessed name. `(describe 'guessed-name!)` answers "no type is named X", which says nothing; a guessed
-   call answers `'project-info' isn't bound; did you mean project-of?`.
-   `skills/mendixcli-idioms.md:15,48`, `ham/SMOKE-LINUX-11.16.1.md:38,89-93`. V 11.16.1
-2. **Gather what the row needs in ONE `read` that returns a list; do the row in ONE `apply`.**
-   Prevents: one probe per guess, a model turn each (270 of 1,707 reads failed in the measured runs, mostly guessed syntax).
-   `skills/mendixcli-build-loop.md:65`, `skills/mendixcli-idioms.md:9,104-105`. rc.10
-3. **Change an existing microflow from its CURRENT `(microflow-view 'M.F)`; the lead compares step counts with the
-   last commit before the merge.** Prevents: "`replace-microflow!` drops every step the notation leaves out, silently"
-   (an after-startup flow lost its timers; check, build and five journeys stayed green).
-   `skills/mendixcli-gotchas.md:197-203`. V 11.16
+1. **`(apropos "part")`, then `(describe 'name)` only on a name it returned, in one `read`** (HAM mendix SKILL.md:68).
+   Prevents: `(describe 'guessed-name!)` answering "no type is named X", which says nothing. V 11.16.1
+2. **Gather in ONE `read` that returns a list; do the row in ONE `apply`** (HAM batching.md:5-11). Prevents: a turn
+   per guess (270 of 1,707 reads failed in the measured runs, mostly guessed syntax). rc.10
+3. **Change an existing microflow from its CURRENT `(microflow-view 'M.F)`; the lead compares step counts with the last
+   commit before the merge.** Prevents: `replace-microflow!` dropping every step the notation leaves out, silently: a
+   three-step flow given a two-step notation lost step B with no warning (V 11.16.1, probe 07-replace-microflow); in the
+   field an after-startup flow lost its timers while check, build and journeys stayed green (V 11.16).
 
 ## Writing the script
 
-4. **A file script starts with `(import (scheme base) (mendix))`; the body sent to `read`/`apply` has no import
-   (`bin/row.sh body <row>` strips it).** Prevents: MML1005 on a file script without it.
-   `skills/mendixcli-idioms.md:22`, `project-bin/row.sh:31,36`. V 11.16
-5. **A checked name (entity, page, widget, a name test in a selector) is a symbol; a plain-string property
-   (`outputVariableName`, a caption, `text`) is a string.** Prevents: MML5009 "a checked name is a symbol" for
-   `"Name"`; MML5002 "takes a string" for a bare symbol.
-   `skills/mendixcli-idioms.md:20,63,73,77-79`. V 11.16 (line 20); the rest rc.10
-6. **Define every helper inside the script that uses it, with a per-row prefix.** Never count on a
-   `define` from an earlier call, and never assume a short name is free: the MCP connection is shared. Prevents: MML1011 "a run that failed defined it"; MML1007
-   "defined twice". `skills/mendixcli-idioms.md:46,82`, `skills/mendixcli-gotchas.md:62-63,155-156`. V 11.16
-7. **Return data as the last form; build text with `string-append` and `number->string`.** Prevents: MML0007, the
-   whole apply refused (`display` not allowed, nothing applied); there is no `format` family and no ports.
-   `skills/mendixcli-idioms.md:41,81`, `ham/SMOKE-LINUX-11.16.1.md:12`. V 11.16.1
-8. **Write a list-valued part whole: read the list, build the full new list, write it, read back the count.**
-   Prevents: "`with` + `append` on a ref list drops the existing parts (lost 4 of 5 custom settings)".
-   `skills/mendixcli-gotchas.md:75-76`. rc.10
-9. **An entity and its access rules go in the same apply.** Prevents: CW8437 "The entity ... has no access rule, and
-   the project checks security for everything, so no role can read it."
-   `ham/SMOKE-LINUX-11.16.1.md:57`, `skills/mendixcli-build-loop.md:122-123`. V 11.16.1
-10. **No `(save!)` in a row script. `(save!)` is alone or the LAST form of an apply; one `merge!` per apply, then
-    read back.** Prevents: an apply `(add-entity! …) (save!) (car '())` "returned the error AND left the entity saved
-    on disk". `skills/mendixcli-gotchas.md:68-70`, `project-bin/row.sh:21-22,32`. V 11.16
+4. **A file script starts with `(import (scheme base) (mendix))`; the body sent to `read`/`apply` has none
+   (`bin/row.sh body <row>` strips it).** Prevents: MML1005. V 11.16.1 (build1 scripts)
+5. **Names are symbols; text and expressions are strings** (HAM mendix SKILL.md:40-42). Prevents: MML5009 "a checked
+   name is a symbol"; MML5002 "takes a string". V 11.16
+6. **Definitions last for one MCP session only: prefix every helper per row, check `(definitions)` first, and send shared
+   helpers in a call that writes nothing before the `apply` that uses them.** A `define` sent in a `read` was callable in
+   that session's next calls; a second session saw `(definitions)` empty and got MML1011 "isn't bound" (V 11.16.1, probe
+   09-concurrency-definitions). Subagents on one connection share every name (HAM mendix-project SKILL.md:72); a failed
+   call keeps none (HAM mendix SKILL.md:44). Prevents: MML1011 in a helper on its own session; MML1007 "defined twice".
+7. **Return data as the last form; build text with `string-append` and `number->string`.** Prevents: MML0007, the whole
+   apply refused for a `display`. V 11.16.1
+8. **A Part entry is written whole: append to `(part root 'x)`, read back the count** (HAM writing.md:23-37,86).
+   Prevents: children lost to a list holding only the new ones. V 11.16.1 (build1 10c-index-created.scm)
+9. **An entity and its access rules go in the same apply.** Prevents: CW8437 "has no access rule … so no role can read
+   it" (V 11.16.1, probe 09-concurrency-two-sessions).
+10. **No `(save!)` in a row script. `(save!)` is alone or LAST, outside any `batch`; one `merge!` per apply, then read
+    back.** Prevents: `(add-entity! … 'SavedMid) (save!) (add-entity! … 'AfterSave) (car '())` returned the error AND
+    `(saved saved)`: SavedMid on disk, AfterSave not (V 11.16.1, probe 07-save-mid-apply).
 
 ## Running it
 
-11. **Lint a file script first: `bin/row.sh lint <row>` (`mendix check-lisp`): syntax and metamodel problems, nothing
-    runs.** No failure is recorded for skipping it; `bin/row.sh apply` runs it before the dry run.
-    `project-bin/row.sh:16,37,43`. V 11.16.1 for the verb; beside a live server UNVERIFIED
-12. **Dry-run the whole body with `read` until 0 errors and no new error diagnostics, then send the SAME body through
-    `apply` on the same branch.** Read every error, fix all of them, run again.
-    Prevents: an apply of untested forms (40 of 636 applies failed in the measured runs).
-    `skills/mendixcli-idioms.md:9,104-105`, `skills/mendixcli-build-loop.md:57-58`. rc.10; the flow V 11.16.1 (`ham/SMOKE-LINUX-11.16.1.md:12`)
-13. **Save before a SHELL dry run (`bin/row.sh dry`): it reads the saved model. Or dry-run through `read`.**
-    Prevents: MML5009 "#f is not an element selector" for a folder only the unsaved state has.
-    `skills/mendixcli-gotchas.md:152-154`. V 11.16
-14. **Judge a run by its `(errors …)` output, not by the exit code.** Prevents: a wrong verdict; `run-lisp --dry-run`
-    on a failing script returned exit 44, not the documented 300 (one sample).
-    `CLI-11.16.1-DIFF.md:40-41`. V 11.16.1
+11. **Lint a file script first: `bin/row.sh lint <row>` (`mendix check-lisp`, exit 0 clean, 1 problems).** It reports
+    syntax, arity and unbound names, NOT a wrong attribute kind such as `'((Label Strinng))`: a clean lint is not a clean
+    run (V 11.16.1, probe 03-check-lisp).
+12. **Send a normal row straight to `apply`: a failed apply applies nothing** (HAM batching.md:9-11; a refused batch
+    left the revision unchanged, probe 07-batch). **Preview with `read` first only for a destructive change (a removal,
+    `'ours`/`'theirs`, the security level) or when unsure**, then send the SAME body to `apply` on the same branch. The
+    trap that stays: a mid-script `(save!)` is not taken back (rule 10). Prevents: 40 of 636 applies failed (rc.10).
+13. **Save before a SHELL dry run (`bin/row.sh dry`): it reads the saved model; or dry-run through `read`.** Prevents:
+    MML5009 "#f is not an element selector" for a folder only the unsaved state has. V 11.16
+14. **Judge a run by its `(errors …)` part, never a bare exit code.** `run-lisp` exits **44** on every error (syntax,
+    arity, unbound, runtime, dry run or not, a writable run refused beside a server), not the 300 its `--help` documents
+    (V 11.16.1, probe 03-run-lisp-exit, 09b-writer-beside-server). `mendix check` counts only the severities it shows:
+    `--fail-on warning` without `-w` exits 0 over warnings, with `-w` 1 (probe 02-positive-control, 02b-exitcode-matrix).
 
 ## After the apply
 
-15. **`mendix check` after every apply (`bin/mendix-gate.sh check <row>`, on the saved model); MxBuild
-    (`bin/mendix-gate.sh build`) at module close.** Prevents: errors the CLI check never shows. CE0117, CE2729 and
-    CE0495 were caught only by MxBuild; an unquoted `[%CurrentDateTime%]` in an XPath passed `check` and failed the
-    build (CE0161). `skills/mendixcli-gotchas.md:89-90,163-165`, `skills/mendixcli-build-loop.md:83-86,98`. V 11.16 (XPath); rc.10 (codes)
-16. **Keep every change as a script file (`scripts/<row>.scm`, committed with the row).** Prevents: work that only an
-    in-memory branch holds; after a failed `(save!)` ("MDB_READERS_FULL") the rest was replayed from the row scripts.
-    `skills/mendixcli-gotchas.md:186-191`. V 11.16
+15. **`mendix check` after every apply (`bin/mendix-gate.sh check <row>`); MxBuild (`bin/mendix-gate.sh build`) at
+    module close** (HAM mendix SKILL.md:47: MxBuild is the final check). Prevents: CE0117, CE2729, CE0495 seen only by
+    MxBuild (rc.10); an unquoted `[%CurrentDateTime%]` XPath that passed `check` and failed the build, CE0161 (V 11.16).
+16. **Keep every change as a script file, `scripts/<row>.scm`, committed with the row.** Prevents: work only an
+    in-memory branch holds; on 11.16.0 a failed `(save!)` was recovered by replaying the row scripts. V 11.16
 
-## Not yet known (named in `CLI-11.16.1-DIFF.md` only: not rules)
+## Facts the probe settled (V 11.16.1, probe 2026-11-26)
 
-| Form | Recorded | Settle it with |
-|---|---|---|
-| `(batch …)` "for many writes" | `CLI-11.16.1-DIFF.md:78`, from the 11.16.1 skill text | one `read`: `(skill 'mendix)`, and `(apropos "batch")` then `(describe …)` on a name it returns |
-| `mendix format-lisp` | `CLI-11.16.1-DIFF.md:30`, the verb name | `mendix format-lisp --help` |
-
-Record the answer as a gotchas line with its tag, and one line in CHANGELOG-HAM.md.
+- **`(batch …)`** is one revision; a refusal inside discards every write of it; `(save!)` inside is MML5005 "save after
+  it" (07-batch). Its queries answer for the model as the batch began (HAM batching.md:31-33).
+- **`(undo! n)`** runs alone (after a write MML5005, in a `read` MML1012); past the history it returns `#f`; it takes
+  back a merge step, `(redo! n)` restores; undo past a save, then `(save!)`, writes the undone state (07-undo,
+  08-undo-after-merge). It undoes whoever's step: read `(revision)` first.
+- **Merge:** `(merge! 'b 'check)` answers `(mergeable b)` or `(conflicts b n …)`; plain `merge!` on a conflict is
+  MML5004; `'ours` kept main, `'theirs` the branch; `'keep-both` was refused on an attribute-type conflict;
+  `drop-branch!` needs `'discard` for unmerged steps (08-branches). Ask before any of those three.
+- **`mendix format-lisp SCRIPT…`** rewrites in place, idempotent; `-n` exits 1 when a file would change (03-format-lisp).
 
 ## Done when
 
-Per row, 6 of 6 marks in the report: dry run 0 errors · 1 apply of that same body · the verification views read back ·
-`(save!)` alone or last (lead) · `bin/mendix-gate.sh check <row>` 0 errors · `scripts/<row>.scm` committed. Per
-module: N of N rows carry the six marks, plus one `bin/mendix-gate.sh build` PASS. A mark not earned is written
-"NOT RUN: <reason>"; silence is not a mark.
+Per row, 6 of 6 marks in the report: dry run 0 errors, or "applied directly" for a non-destructive row (rule 12) ·
+1 apply of that same body · the verification views read back · `(save!)` alone or last (lead) ·
+`bin/mendix-gate.sh check <row>` 0 errors · `scripts/<row>.scm` committed. Per module: N of N rows carry the six marks,
+plus one `bin/mendix-gate.sh build` PASS. A mark not earned is written "NOT RUN: <reason>"; silence is not a mark.
