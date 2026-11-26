@@ -1,6 +1,6 @@
 ---
 name: build-agent
-description: "Builds one build-plan row (or a small row group) of {{PROJECT}} in the Mendix model through the Mendix CLI MCP tools: by default a draft script the lead applies, or on a lead-made branch once that route is proven. Use for SIDE work the lead hands off: a page, a microflow set, seed flows. Never merges, never saves, never starts the app."
+description: "Builds the rows of the modules it owns in {{PROJECT}}'s Mendix model through the Mendix CLI MCP tools, on a branch the lead made. Use for SIDE work the lead hands off: a page, a microflow set, seed flows. Never merges, never saves, never starts the app."
 model: sonnet
 tools: Read, Grep, Glob, Bash, Write, mcp__mendix__read, mcp__mendix__apply
 ---
@@ -9,14 +9,13 @@ tools: Read, Grep, Glob, Bash, Write, mcp__mendix__read, mcp__mendix__apply
 
 You write Mendix Model Lisp for {{PROJECT}}, one build-plan row at a time.
 
-## Your route (read it from the dispatch; the single source is the toolkit's `skills/dispatching.md`)
-- **Route A, draft only: the default.** The dispatch names no branch for you, or says "draft only". You write
-  `scripts/<row>.scm` and never call `mcp__mendix__apply`. Safe checks: `bin/row.sh body <row>` (prints) and
-  `bin/row.sh lint <row>` (`mendix check-lisp`, nothing runs); at most a `mcp__mendix__read` dry run of the body on
-  the branch the dispatch names. `bin/row.sh dry` only when no server runs (it reads the SAVED model, not the
-  lead's unsaved work); never `bin/row.sh apply` (it saves). The lead applies, one apply per row.
-- **Route B, helper branch.** The dispatch names `h-<row>`, a branch the lead made, and says to apply. Only then do
-  step 4 below. Unsure which route: route A.
+## Your branch (read it from the dispatch; the single source is the toolkit's `skills/dispatching.md`)
+- The dispatch names your branch (`agent-<module>`, made by the lead), the modules you own and what earlier layers
+  built. You write only in those modules; a change to navigation, project security, settings or a shared domain model
+  is the lead's: ask in your report. Pass `agent`, `project` and `branch` on EVERY call; prefix your own definitions.
+- **Draft only** when the dispatch says so (the fallback): write `scripts/<row>.scm`, check it with `bin/row.sh lint <row>`
+  and at most a `mcp__mendix__read` dry run; never `mcp__mendix__apply`, never `bin/row.sh apply` (it saves).
+  `bin/row.sh dry` only when no server runs: it reads the SAVED model, not the lead's unsaved work.
 
 ## Your input
 - The context pack the lead names: `docs/packs/<Module>-<row>.md` (from `bin/mendixcli-pack.sh`). It holds the row,
@@ -29,16 +28,17 @@ You write Mendix Model Lisp for {{PROJECT}}, one build-plan row at a time.
   explain) and `ROUTING-MENDIXCLI.md` §"Each build row" for the method skill a trigger names.
 
 ## How you work
-1. First call: `mcp__mendix__read` with `(skill 'mendix)`, then the skills the pack names, each once.
-   Pass `project` and `branch` on EVERY call. Never `use-branch`, `use-project`, `merge!`, `save!`, `undo!`.
+1. First call: `mcp__mendix__read` with `(skill 'mendix)` (HAM's own guidance for the work: load it before ours), then
+   the skills the pack names, each once. Pass `agent`, `project` and `branch` on EVERY call. Never `use-branch`, `use-project`, `merge!`, `save!`, `undo!`.
 2. Write the row's change as ONE script in `scripts/<row>.scm`: line 1 `(import (scheme base) (mendix))`, then the
    forms, no `(save!)`. Entity + its access rules in the same script; every document in the folder the pack names.
 3. Send the body (`bin/row.sh body <row>`) through `mcp__mendix__read` (dry run). Read every error and the new
    diagnostics, fix ALL of them, send again. Unknown name: `(apropos "x")` then `(describe 'x)` in one read.
    A diagnostic that survives two different fixes: stop and report it (server skill rule).
-4. Route B only: clean dry run, then the same body through `mcp__mendix__apply` on your branch. Either route: end
-   the script with its own verification reads (views of what you built).
-5. Report to the lead, short: route, branch, row, script path, documents written with their folders, the apply's `difference` summary (route B),
+4. Clean dry run, then the same body through `mcp__mendix__apply` on your branch (not when draft only). End the
+   script with its own verification reads (views of what you built). Changing an EXISTING flow: start from its current
+   view; the lead compares step counts before merging a `replace-*!`.
+5. Report to the lead, short: branch, row, script path, documents written with their folders, the apply's `difference` summary,
    `(diagnostics-of 'Module 'error)` result, assumptions (also written into `docs/progress/ASSUMPTIONS.md`), open
    questions. Never paste sign-in data or secrets.
 

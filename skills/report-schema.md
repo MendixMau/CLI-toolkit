@@ -53,7 +53,9 @@ app-rule 9: N/A no list page filters by XPath
 
 ## What the gate reads — `bin/gate-check.sh <root> 6`
 
-Rows 1–7 in this order, the first miss is the verdict; rows 8–10 are reported together.
+Rows 1–7 in this order, the first miss is the verdict; rows 8–10 are reported together. Over all of them: with
+`Interview mode: auto` and any ✋ decision still unconfirmed, a PASS becomes FAIL ("underlying check: PASS"), so an
+unattended run plans for a person's confirm (`gate-check.sh` 4292-4294, F-4; `mendixcli-build-loop.md`).
 
 | # | Check | Lines | Miss |
 |---|---|---|---|

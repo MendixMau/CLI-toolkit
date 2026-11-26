@@ -1,13 +1,15 @@
 # Skill: monkey-test — the crash net, and what a clean run is not allowed to mean
 
 **Applies to:** any built module with a page a user can type into.
-**Instrument:** none that runs whole on Mendix CLI 11.16. `tests/e2e/monkey.js` (old route) needs
-traces for half its oracle; with no trace instrument its run is FAULT every time (verdict table).
-Two legal outcomes:
-1. `NOT RUN: no trace instrument on Mendix CLI`, next to the journey result. Not a pass.
-2. A `tests/lib.js` script that keeps the three rules, with the oracle's browser signals and
-   `(app-log 'error)` read over each round's window in place of the ERROR span. Log not read:
-   FAULT. A caught error that logs nothing stays unseen: say so.
+**Instrument:** none that runs whole on Mendix CLI 11.16. `tests/e2e/monkey.js` (old route) reads OTel
+spans for half its oracle and does not run here (its run is FAULT every time, verdict table). The trace
+rung is no longer missing: HAM's `(app-trace 5)` gives the last requests' microflows and activities, with
+`(failed "message")` where one errored (`(skill 'mendix-app-run)`); our own run is pending. Two legal outcomes:
+1. `NOT RUN: <reason>`, next to the journey result. Not a pass.
+2. A `tests/lib.js` script that keeps the three rules, with the oracle's browser signals and, per round,
+   `(app-trace)` for `failed` entries in place of the ERROR span; until our trace run is recorded, also
+   `(app-log 'error)` over the round's window. Neither read: FAULT. A caught error that logs nothing
+   and traces nothing stays unseen: say so.
 **Runs after** the module's journeys pass. Never before: a monkey run against a broken
 module reports the breakage as a crash and buries the real finding.
 

@@ -9,6 +9,9 @@ tools: Read, Grep, Glob, Bash, mcp__mendix__read
 
 You gate {{PROJECT}}. You never change the model, never merge, never save, never start the app.
 
+First load HAM's guidance through `mcp__mendix__read`: `(skill 'mendix)`, then `(skill 'mendix-review)` for the
+review views; then the kit's process below.
+
 Gates, in order (stop at the first FAIL and report it):
 1. `bin/mendix-gate.sh check <row>`: 0 errors. (Saved project; a change that is not saved is not gated.)
 2. At module close or when the lead asks: `bin/mendix-gate.sh build <row>`: MxBuild must pass. Its errors are the

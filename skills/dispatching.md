@@ -58,36 +58,44 @@ wireframes (one agent per screen, after the design system exists), BRD drafts (`
 `brd-generation.md`), journey drafts, follow-up docs, page review and defect diagnosis against the
 running app (read-only), and ready-set row scripts as text, `scripts/<row>.scm`.
 
-**Model writes: only the lead merges, saves and starts the app** (`mendixcli-build-loop.md` § "Who does what").
-- **Route A, draft only: the default until B is proven here.** The helper writes
-  `scripts/<row>.scm`, runs `bin/row.sh lint <row>`, at most a `mcp__mendix__read` dry run; never
-  `apply`. The lead, per row: ONE `apply`, `(save!)` alone, `bin/mendix-gate.sh check <row>`.
-- **Route B, helper branch.** The lead makes `(branch! 'h-<row>)`; at most 2 helpers, never on the
-  same document; the helper applies there (`project` and `branch` on every call). The lead:
-  `(merge! 'h-<row> 'check)`, `(merge! 'h-<row>)`, `(save!)`, each its own apply. Proven = one branch
-  answered `(mergeable h-<row>)` and merged here. Any other answer: re-draft on A.
+**Model writes: HAM's several-agents model** (`(skill 'mendix-project "references/several-agents.md")`, read it
+before you split work). This file is the kit's single source for it; every other file defers here.
+- **Ownership by module** ("a module's domain model is one document", HAM). The lead owns navigation, project
+  security, project settings, any domain model several helpers depend on, the theme/SCSS and seed data. A helper that
+  needs a change there asks the lead; it never writes "someone else adds it".
+- **Dependency layers** (HAM's order: what is referred to exists first). One layer's helpers run in parallel; the lead
+  merges the layer; the next layer branches from the result.
+- **One branch per helper, made by the lead** from main in one apply, `(branch! 'agent-<module>)`. Each helper passes
+  its `agent`, `project` and `branch` on every call and prefixes the names it defines (HAM `mendix-project`).
+- **Merge: the lead, in dependency order.** `(view-branch 'b (diagnostics-of 'M '(error warning)))`, then
+  `(merge! 'b 'check)` in its own apply, then `(merge! 'b)`. A `(conflicts b n ...)` answer is resolved by the lead with
+  `'ours` or `'theirs` after reading both sides; never `'keep-both` blindly (probe 2026-11-26: refused, `MML5004`, on
+  an attribute-type conflict). Before merging a branch that used `replace-*!`, compare old and new step counts of each
+  replaced flow: on 11.16.1 it still drops omitted steps silently (probe).
+- **After the last merge:** `(project-diagnostics 'error)` on main, one `(save!)`, then `bin/mendix-gate.sh build`
+  (HAM: the build "found a defect that three branches and their diagnostics had missed").
+- Only the lead merges, saves and starts the app, and it keeps the critical path (`mendixcli-build-loop.md`, "Who
+  does what": measured, a lead that only dispatches waited 287 of ~500 minutes).
 
-Proven once on 11.16.1: a conflict-free branch and merge by one client
-(`ham/SMOKE-LINUX-11.16.1.md` step 4). Not tested: a merge with a conflict (`HAM-PORT.md` § "Not
-tested"); two helpers applying at once ran on 11.16.0, no verdict recorded (`mendixcli-gotchas.md`
-B-37). Limits, same file: ONE client per server, and one that leaves without DELETE gives
-later clients HTTP 409; ~100 read/apply calls fill the 126 reader slots, then `(save!)` fails
-`MDB_READERS_FULL` until a server restart. Helpers share the lead's connection: prefix their
-definitions.
+**Proven by us on 11.16.1** (probe 2026-11-26): a second HTTP MCP session worked while the first stayed open (no 409)
+and each read the other's apply; 150 reads leaked no reader slot (1024 slots); a real conflict merged with `'check`,
+`'ours`, `'theirs`; `(drop-branch! b 'discard)` worked. **Not proven by us:** several agents applying at the same
+moment over a long run; the first project that does it records it in `docs/progress/FINDINGS.md`.
 
-- Shared parts (access grants, navigation, theme/SCSS, seed data) get one named owner before the
-  batch starts; authors list what they need in a notes file and never write "someone else adds it".
-- Pages built to a wireframe or design land one at a time: a branch is not in the running app, so
-  the lead saves, starts it and does the LOOK before the next. Other rows: `iterative-build-loop.md`.
+**Fallback** when a project's server shows the old faults (HTTP 409 for a second client, `MDB_READERS_FULL` on save):
+helpers only draft `scripts/<row>.scm` and dry run it with `read`; the lead applies one row per apply, `(save!)`, gate.
+
+- Pages built to a wireframe or design land one at a time: a branch is not in the running app (the launcher builds the
+  saved project), so the lead merges, saves, starts it and does the LOOK before the next. Other rows: `iterative-build-loop.md`.
 - Read-only agents on the running app log out after each login — `ui-loop.md`.
 
 *Measured on the old route (#732):* 4 wireframe-built pages from parallel authors who could not run their page, plus one executor,
 took 40 min against 16 serial; first journey run 10/31 (two microflows with no access grant, one
 reserved widget name chosen twice, three pages broken on screen that passed the model check).
 
-Done when: the batch names its N drafts; each of the 4 shared parts has 1 named owner;
-route A: 0 helper applies; B: at most 2 branches, 0 shared documents; N of N merges, saves and app
-starts by the lead.
+Done when: every module and each lead-owned document has 1 named owner; N of N helper branches made by the lead and
+merged by it, each after a `'check`; 0 `'keep-both`; 0 replaced flows merged without a step-count compare; one
+`(save!)` and one build after the last merge; N of N app starts by the lead.
 
 **App starts: the lead only**, `(save!)` then `(start-app! 'keep-data)`. Every helper brief says:
 "Never start or stop the app (no `start-app!`, `mendix run-app`, `pkill`). Stale behaviour or app
