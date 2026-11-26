@@ -1752,7 +1752,7 @@ if [ -n "$NODE_V" ]; then
   ok "node $NODE_V"
 else
   warn "node is missing. Needed by the extraction pipelines (npm install per pipeline),"
-  note "project-bin/page-fidelity.js, and Playwright e2e (project-bin/test-stack-up.sh)."
+  note "and the Playwright journeys (tests/lib.js, tests/e2e/)."
   note "Not needed for a pure MDL-writing session. To install: an LTS from nodejs.org,"
   note "or brew install node / winget install OpenJS.NodeJS.LTS / apt install nodejs npm."
 fi

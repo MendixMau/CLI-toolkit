@@ -24,8 +24,8 @@
 #             command name (the executed program, not the full command line — same semantics as
 #             the doc's own default-value example, which lists bare names like "rm", "curl");
 #             `true` auto-approves, `false` requires approval. Only relative invocations are
-#             written (`./mxcli`, `mxcli`, `./bin/exec.sh`, `bin/exec.sh`, plus a regex for any
-#             other `bin/*.sh`) — the absolute-$TOOLKIT_ROOT entries Claude needs are
+#             written (a regex for any `bin/*.sh`; the mxcli-era `./mxcli`, `mxcli` and
+#             `bin/exec.sh` keys are no longer written) — the absolute-$TOOLKIT_ROOT entries Claude needs are
 #             deliberately NOT mirrored here, because `.vscode/settings.json` is a normal
 #             committed file in this toolkit's projects and an absolute home-directory path has
 #             no business landing in it (same reasoning as the settings.local.json split above).
@@ -108,11 +108,11 @@ VSCODE_SETTINGS="$PROJECT_DIR/.vscode/settings.json"
 COPILOT_SIDECAR="$PROJECT_DIR/.vscode/.mxtk-autoapprove-added.json"
 # Only relative, committable entries — see the header note above for why the two absolute
 # $TOOLKIT_ROOT entries Claude gets are deliberately not mirrored here.
+# Mendix CLI fork: the regex covers the project's bin/*.sh (mendix-gate.sh, row.sh, ...). The bare
+# `mendix` program is NOT listed: a key matches the program name, so it would approve every
+# subcommand, run-lisp and create-portable-package included. The mxcli/exec.sh keys an earlier
+# install wrote stay until --uninstall (this installer never prunes).
 COPILOT_ENTRIES_JSON='{
-  "./mxcli": true,
-  "mxcli": true,
-  "./bin/exec.sh": true,
-  "bin/exec.sh": true,
   "/^\\.?\\/?bin\\/[^ ]+\\.sh$/": true
 }'
 "$PY" - "$VSCODE_SETTINGS" "$COPILOT_SIDECAR" "$MODE" "$COPILOT_ENTRIES_JSON" <<'PY' || { ec=$?; [ "$ec" -gt "$RC" ] && RC=$ec; }
@@ -210,7 +210,7 @@ _aider_has_key() {
 case "$MODE" in
   check)
     if [ ! -f "$AIDER_CONF" ]; then
-      echo "Missing: $AIDER_CONF does not exist yet (run bin/wire-agents.sh $PROJECT_DIR first)."
+      echo "Missing: $AIDER_CONF does not exist yet (an install creates it with yes-always: true)."
       RC=1
     elif _aider_has_key; then
       echo "yes-always: already present in $AIDER_CONF"

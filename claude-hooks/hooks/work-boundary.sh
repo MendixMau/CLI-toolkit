@@ -3,7 +3,8 @@
 #
 # THE POINT: context-watch.sh triggers on token count, which is a proxy for "a lot has
 # happened", not for "something finished". The events that actually owe a written record
-# are execs, gates, and commits — and those are observable. This appends them to
+# are applied rows, passed gates, and commits — and those are observable (Mendix CLI route:
+# a PASS line from bin/mendix-gate.sh or bin/row.sh apply in docs/progress/GATE-LOG.tsv). This appends them to
 # .claude/.pending-writes, so the obligation lives on disk rather than in working memory.
 #
 # The ledger is drained by close-task.sh --done, and precompact-guard.sh refuses to
@@ -40,6 +41,13 @@ esac
 # Classify. Each pattern names the write it owes, in the words close-task.sh will print.
 what=""
 case "$cmd" in
+  # Mendix CLI route. A gate run is a boundary only when it PASSED; the evidence is the line
+  # bin/mendix-gate.sh appends to docs/progress/GATE-LOG.tsv (time row gate result seconds), read
+  # below once the project root is known, never this hook's own record (guard rule 6).
+  # `bin/row.sh apply` saves the row and runs the check gate itself, so it is judged the same way.
+  # An MCP apply/(save!) is not a Bash call; the gate run that follows it is what is seen here.
+  *mendix-gate.sh*|*"row.sh apply"*)
+      what="__GATE_LOG__" ;;
   *"mxcli exec"*|*"bin/exec.sh"*|*"mxcli -p"*" -c "*)
       what="mxcli exec ran → owes a docs/BUILD-LOG.md entry (what it did · exec · mxbuild · SP after)" ;;
   *--mcp*)
@@ -67,6 +75,22 @@ esac
 cwd=$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null)
 [ -n "$cwd" ] && cd "$cwd" 2>/dev/null
 root=$(git rev-parse --show-toplevel 2>/dev/null) || root=$(pwd)
+
+# Mendix CLI gate: owe a write only for a PASS the gate itself logged just now (the log was
+# written in the last 2 minutes and its newest line says PASS). A failed gate, or a command that
+# never reached the gate, owes nothing yet: the row is not done.
+if [ "$what" = "__GATE_LOG__" ]; then
+  glog="$root/docs/progress/GATE-LOG.tsv"
+  [ -n "$(find "$glog" -newermt "-120 seconds" 2>/dev/null)" ] || exit 0
+  last=$(tail -1 "$glog" 2>/dev/null | tr -d '\r')
+  [ "$(printf '%s' "$last" | cut -f4)" = "PASS" ] || exit 0
+  g_row=$(printf '%s' "$last" | cut -f2); g_gate=$(printf '%s' "$last" | cut -f3)
+  case "$g_gate" in
+    build) what="mendix-gate build PASS (row ${g_row:--}) → module close or release: owes the build-plan rows set to built and the Step commit; a release package path goes in PROJECT.md" ;;
+    *)     what="mendix-gate $g_gate PASS (row ${g_row:--}) → owes the row's Step <n> commit and one line in docs/progress/METRICS.md (row · start · end · gate · loops)" ;;
+  esac
+fi
+
 mkdir -p "$root/.claude" 2>/dev/null || exit 0
 ledger="$root/.claude/.pending-writes"
 
@@ -87,7 +111,7 @@ else
   msg="Work-boundary ledger: $n writes owed. Close the loop at the next boundary."
 fi
 
-ctx="A work boundary just occurred and $n write(s) are now owed on disk (.claude/.pending-writes): ${what}. Do NOT interrupt an in-progress edit for this. But at the next natural stopping point — the current step verified, the topic about to change, or before any compaction — run \`__CLAUDE_BIN__/close-task.sh\`, route each owed item using the table it prints (route by lifespan and audience: transferable lesson -> toolkit skill; decision-with-why -> PROJECT.md; exec -> docs/BUILD-LOG.md; plan movement -> architecture/build-plan.md; how-we-work -> memory; unclear -> checkpoint Narrative prefixed UNFILED:, never a new folder), then \`checkpoint.sh --write\`, commit, and \`close-task.sh --done\`. File nothing you have not verified."
+ctx="A work boundary just occurred and $n write(s) are now owed on disk (.claude/.pending-writes): ${what}. Do NOT interrupt an in-progress edit for this. But at the next natural stopping point — the current step verified, the topic about to change, or before any compaction — run \`__CLAUDE_BIN__/close-task.sh\`, route each owed item using the table it prints (route by lifespan and audience: transferable lesson -> toolkit skill; decision-with-why -> PROJECT.md; applied and gated row -> its Step commit + one docs/progress/METRICS.md line; Mendix CLI trap -> docs/progress/FINDINGS.md + one CHANGELOG-HAM.md line; plan movement -> architecture/build-plan.md; how-we-work -> memory; unclear -> checkpoint Narrative prefixed UNFILED:, never a new folder), then \`checkpoint.sh --write\`, commit, and \`close-task.sh --done\`. File nothing you have not verified."
 
 jq -n --arg m "$msg" --arg c "$ctx" \
   '{systemMessage: $m,

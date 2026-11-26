@@ -76,10 +76,11 @@ fi
 
 # ---- uncommitted work that implies a write -----------------------------
 if git rev-parse --git-dir >/dev/null 2>&1; then
-  mdl=$(git status --porcelain mdlsource 2>/dev/null | awk '{print $NF}' | head -6)
+  # Mendix CLI route: the row scripts are scripts/<row>.scm (no mdlsource/ on this fork).
+  mdl=$(git status --porcelain -- 'scripts/*.scm' 2>/dev/null | awk '{print $NF}' | head -6)
   if [ -n "$mdl" ]; then
-    echo "### Uncommitted MDL — did each of these actually run?"
-    echo "> A committed script is NOT an executed script. BUILD-LOG records execs, not commits."
+    echo "### Uncommitted row scripts — was each applied, saved and gated?"
+    echo "> A committed script is NOT an applied one. docs/progress/GATE-LOG.tsv records gate runs, not commits."
     echo
     printf '%s\n' "$mdl" | sed 's/^/    - `/;s/$/`/'
     echo
@@ -92,17 +93,17 @@ cat <<'TABLE'
 
 | What you have | Goes to |
 |---|---|
-| A script was executed against the .mpr | `docs/BUILD-LOG.md` (append-only, one entry per exec) |
+| A row script was applied, saved and gated | its `Step <n>` commit + one line in `docs/progress/METRICS.md` (row · start · end · gate · loops) |
 | A build-plan step done / blocked / descoped | `architecture/build-plan.md` + the module plan |
 | A decision that constrains future decisions | `PROJECT.md` (with the why) |
 | A lesson true in a *different* project | `__TOOLKIT_ROOT__/skills/` |
-| A confirmed reproducible tool defect | `bug-logs/mxcli-bugs.md` |
+| A Mendix CLI trap or confirmed reproducible tool defect | the project's `docs/progress/FINDINGS.md` + one line in its `CHANGELOG-HAM.md` (never the toolkit's) |
 | How the user wants me to work / project context not in code | memory dir + one line in `MEMORY.md` |
 | Where we are, what's next, what's unresolved | `docs/progress/checkpoints.md` |
 | Genuinely unclear | checkpoint Narrative, prefixed `UNFILED:` — never a new folder |
 
 Rules: verify before filing · one place only, link don't copy · a committed script is not
-an executed script.
+an applied one.
 
 TABLE
 

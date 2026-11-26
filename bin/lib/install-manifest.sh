@@ -42,9 +42,9 @@ MXTK_AGENTS_STAGE_BUILD="build-agent.md gate-agent.md test-agent.md review-agent
 # --check, and without it every runtime rung below runs against a guessed port. Never install
 # one without the other.
 #
-# fixture-manifest.sh is the executable step 1-3 of skills/fixture-seeding.md. It sat in
-# project-bin/ unnamed here and therefore installed into NO project at all, while the skill
-# documented it as the entry point — the reverse self-check below exists because of it.
+# The reverse self-check below exists because a documented entry-point script (upstream's
+# fixture-manifest.sh, cut from this fork) sat in project-bin/ unnamed here and therefore
+# installed into NO project at all.
 #
 # close-task.sh is the executable half of skills/close-the-loop.md, which cited it by an
 # absolute path into a personal clone — a path that resolves on one laptop and nowhere else.
@@ -130,6 +130,11 @@ MXTK_AGENTS_STAGE_BUILD="build-agent.md gate-agent.md test-agent.md review-agent
 # model-scope.py joined on 2026-10-21: it imports mxpatch.py (and through it mxunit_bson.py) from
 # its own directory. It puts back units a write changed only in XPath whitespace (mxcli#1596).
 MXTK_PROJECT_BIN="process-map.js process-map.template.html assemble-prototype.js prototype-route.js check-prototype-links.js _common.sh _claims.sh look-ledger.sh look-shots.js harness-scan.sh check-root-clean.sh coverage-preflight.sh progress-report.py done-drift-check.sh render-improvement-register.sh check-design-portability.sh check-design-reaches-app.sh check-staged-secrets.sh mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh mcp-call.py mendix-mcp.sh mendix-mcp-bridge.py run-settings.scm mendix-linux mendix-container.sh mendix-java.sh mendix-postgres-run.sh"
+MXTK_PROJECT_BIN="process-map.js process-map.template.html assemble-prototype.js prototype-route.js check-prototype-links.js _common.sh _claims.sh look-ledger.sh look-shots.js harness-scan.sh check-root-clean.sh coverage-preflight.sh progress-report.py done-drift-check.sh render-improvement-register.sh check-design-portability.sh check-design-reaches-app.sh check-staged-secrets.sh mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh mcp-call.py run-settings.scm mendix-linux mendix-container.sh mendix-java.sh mendix-bin.sh mendix-postgres-run.sh"
+# mendix-bin.sh joined on 2026-11-25: every Mendix CLI script above sources it as its sibling
+# (`. "$(dirname "$0")/mendix-bin.sh"`), so a project that got mendix-gate.sh from a sync without it
+# could not run a gate. init-project.sh installs it in the same loop as the others; it is a plain
+# copy (no substitution, unlike mendixcli-pack.sh), so it belongs here and not in _NOINSTALL.
 
 # Files in project-bin/ that are deliberately NOT installed into projects. The reverse check
 # below flags anything named by NEITHER list, so a new file in project-bin/ has to be either
@@ -259,9 +264,10 @@ _mxtk_manifest_check_bin() {
 
 # --- self-check, the other direction: every existing project-bin script must be named --------
 # The forward check above proves the manifest does not LIE. It cannot prove the manifest is
-# COMPLETE, and completeness is the failure that actually happened: fixture-manifest.sh sat in
-# project-bin/ for weeks, documented by skills/fixture-seeding.md as the entry point, installed
-# into zero projects, and every check in this file passed the whole time.
+# COMPLETE, and completeness is the failure that actually happened upstream: a script
+# (fixture-manifest.sh, since cut from this fork) sat in project-bin/ for weeks, documented by
+# its skill as the entry point, installed into zero projects, and every check here passed.
+# In this fork the same warning named mendix-bin.sh until 2026-11-25.
 #
 # WARNING, NOT FAILURE — deliberately, and the reasoning matters because the wrong choice here
 # reintroduces the bug:
