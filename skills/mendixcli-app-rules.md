@@ -19,7 +19,11 @@ one microflow that, in order: retrieves the object fresh from the database, chec
 expected one, checks conflicts with open siblings (other requests on the same shift, slot, item), then commits.
 A wrong status ends with a Dutch (app language) message saying what happened, not an error. When two sessions can
 act at the same moment, serialise on one lock object per shared thing (a `Slot` entity committed first), never a
-JVM lock in Java (it does not hold over two runtime nodes).
+JVM lock in Java (it does not hold over two runtime nodes). The route that held: an Integer `LockVersion` on the
+object, incremented and committed first, then a fresh retrieve and the status check (`mendixcli-idioms.md`, "one writer
+at a time"; V 11.16.1, build1 `scripts/06-mf-decide.scm`, race 3 of 3, mutant control red). The blank template has
+`enableDataStorageOptimisticLocking` off; on, a commit over a newer one fails with no retry (HAM `mendix-app`
+references/settings-and-configurations.md:27-28), so the committing microflow must handle that.
 **PROOF** Two browser contexts click the conflicting actions in one `Promise.all` (withdraw vs accept, two
 accepts, double choose, double click); the end state is the same in both users' views and the shared thing has
 one owner. Three runs each.
@@ -63,17 +67,29 @@ maps them.
 
 ## 7. Platform first, Java last
 **BUILD** Logic in microflows, rules in microflows or a decision table, approvals in a workflow, polling in a
-scheduled event. Java only where Mendix CLI has no form. JSON structures, import/export mappings and Send REST have
-model forms on 11.16.1 (ran clean in `run-lisp`; runtime UNVERIFIED, mendixcli-gotchas "FIXED on 11.16.1"): build
-them with those forms and prove the call at Stage 6; the Java pair is the fallback when the runtime fails. Local
-scheduled-event timers still need Java (mendixcli-gotchas B-11/B-12). Each Java action has a one-line reason in
-`docs/progress/DECISIONS.md`. Two schedulers for one job is a defect: pick the event or the timer.
+scheduled event (HAM `(skill 'mendix)` SKILL.md:26-30 states the same rule). Java only where Mendix CLI has no form.
+JSON structures, import/export mappings and Send REST have model forms on 11.16.1 (`(skill 'mendix-integrations)`;
+ran clean in `run-lisp`, runtime UNVERIFIED, mendixcli-gotchas "FIXED on 11.16.1"): build them with those forms and
+prove the call at Stage 6; the Java pair is the fallback when the runtime fails. A recurring job is a scheduled event
+created with `'enabled` (HAM mendix-resources scheduled-events-and-queues.md:18; HAM mendix-app-run SKILL.md:39: enabled
+events run locally). Our 11.16.0 run saw none run locally (B-11): that is a "conflict: re-test" in mendixcli-gotchas,
+so prove the event fires at Stage 6 before anyone writes a Java timer, and record the result. Each Java action has a
+one-line reason in `docs/progress/DECISIONS.md`. Two schedulers for one job is a defect: pick the event or the timer.
 **PROOF** `module-review` lists every Java action with its reason; one without a reason fails the review.
 
 ## 8. Demo users and secrets behind a flag
 **BUILD** Demo accounts only when a `DemoMode` constant is on; no default API key; no shared admin password; the
 MxAdmin password is not `1`. Keep secret values out of the committed model when the project allows it, and document
 how the start script puts them in.
+**KNOWN GAP (build1 F-22, V 11.16.1)** No platform route: `start-app!` takes no configuration (`(describe 'start-app!)`:
+`keep-data`, `full`, `background`), the platform demo users keep plain passwords in the model, and the blank app from
+`init-project.sh --blank` ships `adminPassword "1"` and two template demo users. Route build1 used: constants `DemoMode`
+(`"false"`) and `DemoPassword` (`""`) committed off; an after-startup microflow that creates or activates the demo
+users when `DemoMode` is on and the password has 12+ characters, and deactivates them otherwise (`scripts/12a-demomode.scm`);
+platform demo users off and `adminPassword` replaced by a value generated at send time (`scripts/12b-security.scm`); a
+local start switches demo mode on for that start only. Untested alternative: HAM `start-app!` reads
+`MX_<Module>_<Constant>` from the environment or `.mendix-cache/cli/constants.json` at each start (HAM mendix-resources
+references/constants.md:24-26), which would switch it without a model edit.
 **PROOF** Start with demo mode off: no demo account signs in. Start with it on: every DEMO-USERS row signs in.
 **GATE ROW (kit round 2)** Also read the committed Default configuration (the `.mpr` / `settings` as committed, not the
 running app): `DemoMode` is off, and no constant holds an API key, password or token. Round 2 shipped demo mode on in

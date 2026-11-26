@@ -1,105 +1,62 @@
 ---
 name: mendixcli-idioms
-description: Correct forms for the Mendix CLI (11.16) Lisp calls build agents guess wrong most often. Inlined in every mendixcli-pack context pack; read before your first mcp__mendix__read / mcp__mendix__apply.
+description: Correct forms for the Mendix CLI (11.16) Lisp calls build agents guess wrong most often, plus where HAM's own skills teach the rest. Inlined in every mendixcli-pack context pack; read before your first mcp__mendix__read / mcp__mendix__apply.
 ---
 
 # Mendix CLI idioms (11.16)
 
-Ported from the private ham-idioms notes (HAM rc.10). Each line replaces a guess that failed in a run
-(example-app HAM runs b2/b3, 2026-10-26/27: 270 of 1,707 reads and 40 of 636 applies failed, mostly guessed syntax).
-On 2026-11-05 every procedure name in the "Write" column was checked to exist in Mendix CLI 11.16.0 with
-`(apropos ...)` (all 70 present); the argument shapes are from rc.10 and were not all re-run. A form that fails here:
-`(describe 'name)` in one `read`, fix this table in the PROJECT's docs/progress/FINDINGS.md, and append one line to
-the toolkit's CHANGELOG-HAM.md.
+**HAM's own skills are the manual for Lisp forms.** Load the one that teaches the form before you write it, in a `read`
+(`mendix show-skill <name>` prints one in a shell). This page keeps only what those skills do not say: traps met in a
+run, each tagged with where it was seen (**V 11.16.1** = ran on 11.16.1: *build1* is the 2026-11-26 field build, its
+`scripts/<row>.scm` cited; *probe* is the 2026-11-26 CLI probe, its output file cited). A form that fails: `(describe
+'name)` in one `read`, record it in the project's docs/progress/FINDINGS.md, one line in CHANGELOG-HAM.md.
 
-Unsure of a name: `(apropos "part")`, then `(describe 'name)`, in one `read`, before you use it.
+| You need | Load |
+|---|---|
+| step kinds: `find`, `filter`, `aggregate`, `complete-task`, `call-workflow`, `javascript-action`, `log`, `show-message`, `(refresh)` | `(skill 'mendix-microflows "references/step-kinds.md")` |
+| decisions, merges, end events, loops, variable scope | `(skill 'mendix-microflows "references/decisions-and-loops.md")` |
+| symbols vs strings, quoting, text, no ports, no import | `(skill 'mendix "references/lisp-cheatsheet.md")` |
+| references, `documents`, `unit`, `find-name`, selectors, `named`, `parent` | `(skill 'mendix "references/reading-and-selectors.md")` |
+| `transform!`, `with`, Part lists, create, rename, remove | `(skill 'mendix "references/writing.md")` |
+| many writes in one revision | `(skill 'mendix "references/batching.md")` |
+| entities, attribute kinds (`Long`, `unlimited`), reserved names, indexes | `(skill 'mendix-domain-model "references/attributes-and-validation.md")` |
+| security level (`(set-security-level! 'production)`), roles, `grant!`, demo users | `(skill 'mendix-security)` |
+| pages, sources and sort, `list-row`, visibility `(visible "…")`, `create-snippet!` | `(skill 'mendix-pages)`, its `references/constructors.md`, `references/widgets.md` |
+| home pages, menu, folders, settings, configuration values | `(skill 'mendix-app "references/navigation.md")`, `"references/settings-and-configurations.md"`, `"references/folders.md"` |
+| constants, scheduled events, Java actions | `(skill 'mendix-resources)` |
+| workflow user tasks, who may complete one | `(skill 'mendix-workflows "references/user-tasks.md")` |
+| branches, merge, undo, several agents | `(skill 'mendix-project)`, its `references/several-agents.md` |
+| start, log, debug, `run-microflow!` | `(skill 'mendix-app-run)`, its `references/debugging.md` |
+| REST, JSON structures, mappings, Marketplace packages | `(skill 'mendix-integrations)` |
 
-| Topic (11.16) | Write | Not |
-|---|---|---|
-| the security level (Production) | `(transform! (car (documents 'ProjectSecurity)) (lambda (root) (with root 'securityLevel 'CheckEverything)))`, then `(save!)` as the last form | `(security (level ...))`: that is VIEW OUTPUT, not a command. `set-security-level!` exists on 11.16.1 (added, CLI-11.16.1-DIFF.md); the only recorded call is `(set-security-level! 'off)`, lowercase (`'Off` is MML2002). Its Production argument is UNVERIFIED: `(describe 'set-security-level!)` first |
-| a new entity | `(add-entity! (unit 'DomainModel 'Mod) 'Name)`, then `(add-attributes! 'Mod.Name '((Title String)))` | `create-entity!` (does not exist); a string name `"Name"` (MML5009: a checked name is a symbol; V 11.16 smoke 2026-11-06) |
-| saving | an `apply` whose LAST form is `(save!)`, or `(save!)` alone | `(save!)` before other forms: it stays done when a later form fails |
-| a file script for `mendix run-lisp` | line 1 `(import (scheme base) (mendix))` | no import (MML1005). MCP scripts: no import |
-| the shell run | `mendix run-lisp App.mpr -e '<forms>'` (the project is the FIRST positional argument) | `--project App.mpr`, `-p App.mpr` (11.16.0 syntax, gone) |
-| the `project` argument of an MCP call | the name `(projects)` shows (the .mpr base name, e.g. `"App"`) | `"App.mpr"` |
-| the skill entry point | `(skill 'mendix)` | `(skill 'mendix-model)` (the rc.10 name) |
+**Corrected 2026-11-26** (older rows here said the opposite; do not bring them back): list Find, complete-task,
+start-workflow and JavaScript-action calls all HAVE step kinds (step-kinds.md:11,14,18,19); the log step is
+`(log Info "'node'" "text {1}" "arg")`, node as an expression, then the template (step-kinds.md:22; ran in probe
+11-unit-test); `Long` exists (mendix-domain-model SKILL.md:40); conditional visibility is `(visible "expr")` in
+`set-widget!`, not `dynamicClasses` (mendix-pages widgets.md:61-70); definitions DO last across calls in one session
+(`mendixcli-lisp-rules.md` rule 6).
 
 | You want | Write | Not |
 |---|---|---|
-| a name / qualified name | `(property (element ref) 'name)`, `(qualified-name ref)`, `(names list)` | `name-of` |
-| the document / module above | `(document-of ref)`, `(owner-of ref 'Module)` | `container-of`, `(owner-of ref)` |
-| documents of a kind | `(documents 'Page 'Module)`: type, then a **module name** | a folder ref as 2nd argument, `documents-in` |
-| a folder | `(folder 'Module "Name")`; every `create-…!` (`create-folder!`, `create-page!`, …) returns **one ref** | `(car (create-folder! …))`, `(car (create-page! …))` |
-| an element by name below X | `(locate (descendants X) (selector Page (named "Name")))` or `(descendants X (quote Page))` then filter | `element-named` (removed in 11.16.1), `find-element` (low level, 5 args) |
-| one unit (domain model, …) | `(unit 'DomainModel 'Module)` | `units` |
-| a skill's reference file | `(skill 'mendix-pages "references/x.md")` | `skill-reference` |
-| a module's pages / flows | `(page-view 'Module.Page)` per page; `(documents 'Page 'Module)` for the list | `(page-view 'Module)`, `(forms 'Module …)` |
-| every `!` procedure (incl. `merge!`), check-build, start-app! | `apply` (they have effects) | `read` (dry run refuses: MML1012) |
-| a type that two namespaces share | the qualified type: `'Pages$GridSortItem` | `'GridSortItem` |
-| a part only some subtypes have | narrow first: `(is Pages$MicroflowClientAction)` in the selector | the base type's selector |
-| text search / split / join / replace | `string-contains` (index or #f), `string-index`, `string-split`, `string-join`, `string-replace-all` | `string-search-forward`, `format` |
-| text out of a script | return data; build text with `string-append` + `number->string` | ports, `call-with-output-string`, `with-output-string`, `open-output-string`, `display` (MML0007); there is no `format` family at all (`format`, `format-short`) |
-| first n items | `(take list n)` | `list-head` |
-| an element's type | `(element-type ref)` | `type-of` |
-| all entities of a module | `(descendants (unit 'DomainModel 'Module) 'Entity)` | `entities`, `(documents 'Entity …)` |
-| a selector | `(select root (selector StartType (descendant Type) (where (= prop v))))`: start type first; steps are singular | `select-all`, `(descendant …)` without the start type, `descendants` as a step |
-| a helper you defined | define it in the same script; each `read`/`apply` starts empty, and a failed run keeps no definitions | reusing a `define` from an earlier call (MML1011 "a run that failed defined it") |
-| a `start-app!` result | read it as a list: `(car r)` is `'app`; the rest is not all pairs | `(assq 'url (cdr r))` |
-| a procedure you have not used | `(apropos "url")` first; `describe` only a name it returned | `(describe 'guessed-name!)`: "no type is named X" says nothing |
-| a page's URL | `(transform! 'M.Page (lambda (p) (with p 'url "task-inbox")))` | `set-url!` |
-| page access | `(allow-page! 'M.Page 'M.Role)` | `set-page-roles!` |
-| to delete an element | `(remove-element! ref)` | `delete!`, `(delete x)` |
-| a new snippet | `(create-document! folder '(Pages$Snippet (name "S") (widgets …)))` (the route that worked, rc.10). `create-snippet!` exists on 11.16.1, name only (CLI-11.16.1-DIFF.md), arguments UNVERIFIED: `(describe 'create-snippet!)` before you use it | a guessed `create-snippet!` argument list |
-| a constant's value in the Default configuration | `(set-configuration-value! c 'Mod.Const "1")`, with `c` = `(locate (ref (settings-part 'ConfigurationSettings)) (selector ConfigurationSettings (part configurations) (where (= name 'Default))))` | `set-constant-value!`, `(locate sel)` |
-| whether the app runs | `(app-status)` | parsing a `start-app!` result (older kit text said `application-status`; not in the 11.16.1 API) |
-| a module as a ref | `(ref 'Module)`, e.g. `(folder 'M "Workflow")` | `module`, `module-named` |
-| the folder a document sits in | `(parent 'M.Doc)` | `(container 'M.Doc)`: that is the page-widget constructor and returns junk without an error |
-| a folder by path | `(folder 'M "Identity/Microflows")`; `(folders 'M)` returns **path strings**, not refs | `car`/`element` on a `folders` result |
-| what is in a folder | `(descendants (folder 'M "path") 'Microflow)` | `(documents 'Microflow folder)` |
-| a list-valued property (`allowedRoles`, …) | `(assq 'allowedRoles (cdr (element p 1)))` | `(property p 'allowedRoles)`: one symbol for one item, `#f` for none |
-| a part's contents | `(element (car (part x 'passwordPolicySettings)) 'all)` | `(element x 'prop)`, `(describe 'prop)`: "no type is named prop" |
-| several elements at depth n | `(elements (list r1 r2) n)` | `element` on view data |
-| match on a name | `(string-contains (symbol->string (qualified-name x)) "Audit")`; `(property x 'name)` is a string: compare with `equal?` | `string-contains` on the symbol |
-| a name test in a selector | `(where (= name 'confirmButton))`, a symbol; or the step `(named "conf*")` after `(descendant T)` | `(where (= name "confirmButton"))` |
-| any widget in a selector | `(descendant Pages$Widget)` | `Widget` (= abstract `DocumentTemplates$Widget`) |
-| user roles | `(descendants (car (documents 'ProjectSecurity)) 'UserRole)` | `(documents 'UserRole)`; Entity and ModuleRole are not documents either |
-| role overviews | `(role-matrix 'Module)`, `(user-roles-with 'Mod.Role)` | calling either with no argument |
-| a name you did not create in this script | `(find-name "AuditLogEntry" 'Entity)` first | guessing the module prefix |
-| a name on another branch | `(view-branch 'main (list …))` | reading it on the helper's branch |
-| the view for a kind | `(element-type ref)`, then `java-action-view`, `enumeration-view`, `page-view` (snippets too), `(access-view 'Module)` | `microflow-view` on a Java action, `snippet-view`, `security-view` on a microflow |
-| a build check | `(save!) (check-build)` in one `apply` | `check-build` on unsaved changes (MML2005) |
-| a log step | `(6 log Warning "Node" "'msg'")`: enum literals are capitalised | `warning`, `info` |
-| a text with a translation | `(list 'Texts$Text (list 'translations (list 'Texts$Translation (list 'languageCode "en_US") (list 'text s))))` | a list of lists for `translations` |
-| a page name in `create-page!` | a symbol: `(create-page! folder 'Vendor_Overview 'Atlas_Core.Atlas_Default …)` | a string |
-| a data source in a widget literal | call `(database-source 'Entity …)` and splice the result in | `'database-source` quoted inside the literal |
-| a whole-number type | `'(DataTypes$IntegerType)` (rc.10 has no `DataTypes$LongType`, although the error lists `Long`) | `DataTypes$LongType` |
-| a settings part in `transform!` | `(transform! (ref (settings-part 'LanguageSettings)) f)` | the data of `(settings-part …)` itself (MML5009 "pass (ref data)") |
-| a name in `dynamic-text` and other widget helpers | a symbol: `(dynamic-text 'kaartTitel …)` | a string (MML5009 "a checked name is a symbol") |
-| `outputVariableName` and other plain-string properties | a string: `"Gevonden"` | a bare symbol |
-| a widget caption or `text` property | a string; the helper builds the ClientTemplate | a `Pages$ClientTemplate` literal (MML5002 "text takes a string") |
-| a menu item | `add-menu-item!` on the profile: `(car (descendants (car (documents 'NavigationDocument)) 'NavigationProfile))` | the NavigationDocument ref (MML5009 "not a NavigationProfileBase") |
-| output from a script | return a value as the last form | `display`/ports (MML0007: removed) |
-| a binding reused across scripts in one `apply` | define it once per script, or use a different name | a second `(define c …)` (MML1007 "defined twice") |
-| a jump in a microflow notation | the option inside the step: `(10 change-list L add "$X" (goto 12))` | `(10 change-list ...) (goto 12)`: a separate list item, which builds a stray flow (CE8425/CE8426/CE0108, row 13 of arm H) |
-| a list Find (no step kind) | `(action (Microflows$ListOperationAction (operation (Microflows$Find (listVariableName "L") (attribute M.E.Attr) (expression "$x"))) (outputVariableName "Found")))`: names as strings | `(outputVariableName Found)`: MML5002 "takes a string" |
-| a string attribute without a length | `(V1 String unlimited)` | — |
-| a role home page | `(set-home-page! 'Responsive 'M.Page 'UserRoleName)`; replace the template menu: `(for-each remove-element! (select 'Responsive (selector Navigation$NavigationProfile (part menuItemCollection) (part items))))` then `add-menu-item!` | `set-menu-item-target!` on the template's item: its caption is `#f`, refused (MML2002) |
-| complete a workflow user task from a microflow (OI-3) | `(action (Microflows$SetTaskOutcomeAction (workflowTaskVariable "Task") (outcomeValue "Approved")))`; the tasks of a context: `(action (Microflows$GetWorkflowsAction (workflowContextVariableName "Swap") (outputVariableName "Workflows")))` then `(retrieve Tasks (over Workflow System.WorkflowUserTask_Workflow))` | a complete-task step kind (there is none) |
-| abort a workflow from a microflow (OI-3) | `(action (Microflows$WorkflowOperationAction (operation (Microflows$AbortOperation (workflowVariable "Workflow") (reason (Microflows$StringTemplate (text "...")))))))` | `change-workflow-state` |
-| start a workflow from a microflow | `(action (Microflows$WorkflowCallAction (workflow M.WF) (workflowContextVariable "Obj") (useReturnVariable #f)))` | — |
-| a workflow call-microflow parameter | `(call-microflow "X" (microflow M.WF_X) (parameterMappings (Workflows$MicroflowCallParameterMapping (parameter M.WF_X.Param) (expression "$WorkflowContext"))))` | leaving it out (CE6685) |
-| a nanoflow calling a JavaScript action | `(action (JavaScriptActionCallAction (errorHandlingType Abort) (javaScriptAction M.JS) (parameterMappings (JavaScriptActionParameterMapping (parameter M.JS.p) (parameterValue (BasicCodeActionParameterValue (argument "$x"))))) (useReturnVariable #f)))` | a `javascript-action` step kind |
-| a list view's click / page size / columns | `(with (with (list-view ...) 'pageSize 50) 'clickAction (show-page-action 'M.P '(Param (list-row "listName"))))`; `'numberOfColumns 7` | `current-object` as a mapping source (refused) |
-| show/hide a widget by data | `(with w 'appearance '(Appearance (class "x") (dynamicClasses "if $currentObject/A then '' else 'hidden'")))` | conditional visibility parts by hand |
-| a client refresh with no attribute change | `(6 change Vers (refresh))` | a dummy `set` |
-| a message with a value | `(10 show-message Warning "{1}" "$Fout")`: template, then one expression per placeholder | string concatenation inside the template |
-| a list lookup by expression (no retrieve in a loop, CW8448) | `(action (ListOperationAction (operation (FindByExpression (listVariableName "L") (expression "$currentObject/DatumTekst = $Vp/DatumTekst"))) (outputVariableName "Hit")))`; `FilterByExpression` for a list | a database retrieve inside the loop |
-| two loops in one flow | a different loop variable per loop (`VpC`, `Vp`) | the same name twice (CE0111 "Duplicate variable name") |
-| a decision's two ends | every `end` reachable: a decision's false branch points at the LAST end, no spare `end` behind another `end` | `(26 end) (27 end) (28 end)` with 27 unreachable (CE0104) |
-| an entity or attribute name | not a reserved word: `Type`, `ChangedBy`, `Owner`, `CreatedDate`… become `ShiftKind`, `EditedBy` | the reserved name (MML5002 at create, after the whole script ran) |
-| a scheduled event | `(create-scheduled-event! 'Mod 'SE_Name 'Mod.MF (minutes-schedule 5) opts…)`: place, name, microflow, schedule | two arguments; `minute-schedule` |
-| a different action on a button | remove the action and add a new one: `transform!` keeps the element type | `transform!` from `PageClientAction` to `MicroflowClientAction` (MML5002) |
-| entities in `add-domain!` | inside the quoted `'(domain Mod (entities …))` literal | `(entities …)` as a call outside the quote (MML1011 unbound) |
+| a file script for `mendix run-lisp` | line 1 `(import (scheme base) (mendix))`; MCP scripts take no import (V 11.16.1, every build1 script) | no import (MML1005) |
+| the shell run | `mendix run-lisp App.mpr -e '<forms>'`, the project FIRST (V 11.16.1, probe 03-run-lisp-exit) | `--project`/`-p` (11.16.0 syntax, gone) |
+| the `project` argument of an MCP call | the name `(projects)` prints, the .mpr base name (V 11.16.1, probe 07-save-mid-apply) | `"App.mpr"` |
+| a jump in a microflow notation | inside the step: `(10 change-list L add "$X" (goto 12))` (V 11.16, arm H) | `(10 change-list …) (goto 12)` as its own item: a stray flow (CE8425/CE8426/CE0108) |
+| two branches into one step | a `(n merge)` they both point at, then the step (V 11.16.1, build1 06-mf-decide.scm; decisions-and-loops.md:24-26) | both into a `show-message`: CE8426 (build1 F-10) |
+| a count of a list | the step `(2 aggregate N Count All)` (V 11.16.1, build1 07-mf-seed.scm) | `count($All)` in an expression: CE7811 "Unknown function 'count'" (F-9) |
+| a combo box for an association | `(add-combo-box! dv 'deptComboBox 'Mod.E_Dept 'Mod.Dept.Name '(label "Department"))`, caption attribute qualified (V 11.16.1, build1 09-page-edit.scm) | a bare `'Name`: CE7710 "The selected attribute 'Name' no longer exists" (F-8) |
+| `create-list-page!` on an entity with an attribute `Title` | then rename the heading: `(set-widget! (car (select (ref 'Mod.E_Overview) (selector Page (descendant Pages$DynamicText) (where (= name 'titleText))))) '(name "headingText"))` (V 11.16.1, build1 10-page-requester.scm) | leaving it: CE0495 "Duplicate name 'titleText'" (F-7) |
+| every list view | an explicit sort and `pageSize`: `(set-widget! (widget 'Mod.P "xListView") (list 'dataSource (database-source 'Mod.E "" '(sort Mod.E.createdDate Descending))) '(pageSize 50))` (V 11.16.1, build1 10a-requester-list.scm) | the defaults: 10 rows, unsorted, the 11th row invisible (F-11) |
+| a sort or index on the system `createdDate` | switch it on (`hasCreatedDate` on the generalization part), sort on `Mod.E.createdDate`; index it by appending `(DomainModels$Index (attributes (DomainModels$IndexedAttribute (type CreatedDate) (ascending #f))))` to the entity's `indexes` Part with `transform!`/`with`/`append` (V 11.16.1, build1 10a, 10c) | `System.createdDate` in a sort (CE7710); `(add-index! 'Mod.E '(Mod.E.createdDate descending))`: MML5002 "attribute takes a DomainModels$Attribute, not a DomainModels$NoGeneralization" (F-24) |
+| one writer at a time on a shared object (app rule 1) | an Integer `LockVersion` (default "0"); in the microflow: retrieve `(first)` by id, `(change Locked (set Mod.E.LockVersion "$Locked/LockVersion + 1") (commit))`, retrieve fresh again, decide on its status, then change (V 11.16.1, build1 06-mf-decide.scm: race 3 of 3, mutant control red; F-25) | a JVM lock in Java; trusting the page's object |
+| a role home page, the template menu replaced | `(set-home-page! 'Responsive 'M.Page 'Role)`; `(for-each remove-element! (select 'Responsive (selector Navigation$NavigationProfile (part menuItemCollection) (part items))))`, then `add-menu-item!` (V 11.16.1, build1 12-navigation.scm) | `set-menu-item-target!` on the template item: refused MML2002, its caption `#f` (rc.10). HAM navigation.md:48 gives `(set-menu-item-target! 'Responsive "Home" 'M.Page)`: **conflict, re-test** |
+| the folder a document sits in | `(parent 'M.Doc)` (reading-and-selectors.md:57) | `(container 'M.Doc)`: the page-widget constructor, returns junk without an error (rc.10) |
+| a page's URL | `(transform! 'M.Page (lambda (p) (with p 'url "task-inbox")))` (rc.10) | `set-url!` |
+| a different action on a button | remove the action and add a new one (V 11.16, arm H) | `transform!` from `PageClientAction` to `MicroflowClientAction` (MML5002: it keeps the type) |
+| abort a workflow from a microflow | `(action (Microflows$WorkflowOperationAction (operation (Microflows$AbortOperation (workflowVariable "Workflow") (reason (Microflows$StringTemplate (text "…")))))))` (arm H on 11.16.0, OI-3) | `change-workflow-state` |
+| a workflow call-microflow parameter | `(call-microflow "X" (microflow M.WF_X) (parameterMappings (Workflows$MicroflowCallParameterMapping (parameter M.WF_X.Param) (expression "$WorkflowContext"))))` (arm H on 11.16.0) | leaving it out (CE6685) |
+| a `start-app!` result | read it as a list, `(car r)` is `'app`; or ask `(app-status)` (rc.10) | `(assq 'url (cdr r))`: the rest is not all pairs |
+| first n items | `(take list n)` (rc.10) | `list-head` |
 
-A `read` is a dry run: build the whole script, run it once, read the errors, fix all of them, run again. One
-probe per guess costs a model turn each. The working rules on one page: `skills/mendixcli-lisp-rules.md`.
+A `read` is a dry run that applies nothing: build the whole script, run it once, read every error, fix them all, run
+again; one probe per guess costs a model turn each. The order of work: `skills/mendixcli-lisp-rules.md`.
