@@ -17,9 +17,8 @@ running app and its real data.
 replacement for that loop. It says nothing about build, gate, monkey testing, what counts as
 acceptable, or the handoff to the next module — that loop still owns all of those.
 
-**Worked examples:** `journey-examples.md` — a field-by-field reference plus three runnable example
-journeys (minimal / full / no-seed) in a neutral domain. Read it before authoring your first
-journey; it also lists the places where this spec and the runner currently disagree.
+**Worked examples:** `journey-examples.md` — the lib.js reference (helpers, what `step()` counts as
+PASS) and where this spec and the runner disagree. Read it before your first journey.
 
 **What is shipped here: rungs 1–5 only.** Every rung, mutant, trap and pipeline stage below has been
 run on real work and watched going red. That is the whole of the claim.
@@ -190,7 +189,7 @@ prove. (#149: a journey declaring a non-admin persona walked green under the adm
 |---|---|---|---|
 | 1 | **Landing guard** | the step's `ready` widget is visible | Without it, every later assertion runs against the *previous* page and screenshots it under the new page's title |
 | 2 | **What the screen says** | `textPresent` / `textAbsent` | The machine can do the work correctly and the screen still lie about it. This is the rung that found the one real product defect in the pilot |
-| 3 | **Ordered effects** | microflows fired, **in order**, plus must-not-fire | Existence-only cannot tell a skipped step from a reordered one. No Mendix CLI equivalent for span capture (no OTel): prove order by visible effects in sequence (status after step A, then after step B), and read `(app-log 'error)` over the action window for hidden errors. A must-not-fire claim needs a liveness reference, see below |
+| 3 | **Ordered effects** | microflows fired, **in order**, plus must-not-fire | Existence-only cannot tell a skipped step from a reordered one. `(app-trace)` lists what a request ran, in order (HAM `mendix-app-run`; our run pending); until confirmed, prove order by visible effects in sequence plus `(app-log 'error)` over the action window. A must-not-fire claim needs a liveness reference, see below |
 | 4 | **Data effects** | row-count delta, association set, association points at the seeded value | See below — three distinct claims that look like one. No OQL channel: read rows back in the UI as a second role |
 | 5 | **Outcome** | the end state, read back in the UI | Per-step deltas can each be right while the journey's net result is wrong |
 
@@ -216,7 +215,7 @@ A step whose whole proof is "X did not run" (Cancel on a "Reset all state?" conf
 | a reference effect the step is known to produce (the page's data retrieve, a visible element) was observed | judged: liveness PASS, then each "did not happen" |
 | no reference, or the reference is missing | `INVALID`: the claim is not judged |
 
-No Mendix CLI equivalent for span capture. The negative claim is judged by the state after the step (row count unchanged, status unchanged) plus a liveness reference.
+On Mendix CLI it is judged by the state after the step (row count, status unchanged) plus a liveness reference.
 
 ---
 
@@ -285,6 +284,8 @@ gone.
 Two guards, both required, because files outlive the code that wrote them:
 - control runs write to their own file (`journey-findings-control.json`);
 - the report step **faults** on a control-flagged file sitting in the real slot.
+
+lib.js has no control mode yet (F-13): keep mutant runs out of `tests/results.jsonl` per `journey-examples.md`, "Controls".
 
 These two files answer different questions — *"does the app work"* and *"can this harness tell when
 it doesn't"* — and must never share storage.

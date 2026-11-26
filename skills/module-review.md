@@ -23,8 +23,8 @@ looking. That is how a module ships with 31/31 green checks and a broken grid on
             (`monkey-test.md`, ported to a lib.js script). The model-side checks are
             `(role-matrix 'M)`, `(access-view 'M)`, `(loop-pitfalls 'M.MF)`,
             `(complex-microflows 'M 25 10)` and the coverage ledger (`coverage-check.sh`).
-            There is no single verify-module command and no Trace/OTel rung on Mendix CLI:
-            run the rungs one by one and name each in the report.
+            There is no single verify-module command: run the rungs one by one and name
+            each in the report; the trace rung is `(app-trace)` (`testing-shape.md` §1).
             wiring-sweep.md (every clickable element on the page, not just
             what a journey visits) runs alongside them by hand (a judgement call,
             skills-over-scripts.md). It is NOT optional and it leaves a file:

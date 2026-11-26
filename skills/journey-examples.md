@@ -22,7 +22,8 @@ table (`architecture-blueprint.md` Step 3d) seeds it.
   route reads those fields. The old field-by-field tour is in git history (fork point `7d7594b0`).
 - The example journeys and the static validator this file used to walk through were cut (`LEAN.md`,
   "examples 23").
-- No trace rung. `app-trace` is listed in `CLI-11.16.1-DIFF.md` by name only: **not yet tried**.
+- Trace rung: HAM's `(app-trace)` shows what the last request ran, microflows and activities with `(failed ...)`
+  on an error (`(skill 'mendix-app-run)`); lib.js does not call it and our own run is pending.
 - No data-read channel. The data rung reads the row back in the UI as a second role
   (`journey-proof.md`, `testing-shape.md`); a seed is asserted with a microflow (`fixture-seeding.md`).
 
@@ -130,12 +131,18 @@ How the Stage 6 gate reads that file: `report-schema.md`; it requires the newest
 to carry one plan line and exactly that many step lines, all PASS (`bin/gate-check.sh`
 `stage6_proof_check`).
 
-So `row` must be the TEST-PLAN id exactly (`T-01`): the gate compares ids as whole strings. A named
-control (`journey-proof.md`, "Every journey names its claim and ships a control") is expected to
-FAIL; recorded under the journey's own `T-<n>` it makes that test's newest run red. Give the control
-a row id that `STAGE6-CLOSE.md` does not name and report it as PROVEN / NOT PROVEN in the evidence
-line. lib.js has no control mode and no separate control file: this is a convention, checked by
-nobody.
+So `row` must be the TEST-PLAN id exactly (`T-01`): the gate compares ids as whole strings.
+
+### Controls
+
+A named control (`journey-proof.md`) or mutant run is expected to FAIL; under the journey's own `T-<n>` it
+makes that test's newest run red. Field run (F-13): a mutant run's T-03 FAILs landed in `tests/results.jsonl`
+(`JOURNEY_TAG` renames only the log, state and shots). lib.js is gaining a control mode (`CONTROL=1` writing
+`tests/results-control.jsonl`); until it ships:
+- a named control gets a row id `STAGE6-CLOSE.md` does not name, reported PROVEN / NOT PROVEN;
+- a mutant run on the real ids goes before the build's final real run (the gate reads the newest run per id;
+  the file is append-only, never delete lines);
+- the report names which runs were controls. Nothing checks this.
 
 ## Fields `journey-proof.md` names that lib.js does not read
 

@@ -10,9 +10,9 @@ and the guard for each. Job 2 is why this skill exists; if you shorten it, do no
 | Need | Read |
 |---|---|
 | Playwright harness setup, widget discovery, suite structure | `e2e-harness-base.md` (shared toolkit) |
-| Data assertion mechanics | No Mendix CLI equivalent for the DB route: UI read-back, or an assert microflow run with `(run-microflow! 'Mod.Flow)` (`mendixcli-gotchas.md`) |
+| Data assertion mechanics | UI read-back, or an assert microflow `(run-microflow! 'Mod.Flow)` (`fixture-seeding.md`); HAM's debugger reads objects at a breakpoint (`mendix-app-run` references/debugging.md), not yet run by us |
 | The run → fix → re-run loop shape | `qa-loop-goal-pattern.md` (shared toolkit) |
-| Unit-test syntax and the runner | No Mendix CLI equivalent: there is no unit runner. Skip; the lane is what the merged branch changed (§3). |
+| Unit-test syntax and the runner | `(skill 'mendix-microflows "references/unit-tests.md")`: HAM writes and checks `UT_` flows; they run from UnitTestOverview in the running app (UnitTesting Marketplace module required). Not yet run by us. |
 | Why a green UI report can still be lying | **§4a below** — merged in, no longer a separate file |
 | The deep five-rung version of "prove it", with per-rung non-vacuity controls | `journey-proof.md` (shared toolkit) |
 | Unhappy paths after the journeys are green — requirement-cited cases, house-rules fallback for UNSPECIFIED, GAP counts with a denominator | `unhappy-path-testing.md` (shared toolkit) |
@@ -37,8 +37,8 @@ and the guard for each. Job 2 is why this skill exists; if you shorten it, do no
 |---|---|---|---|
 | **UI** | Playwright walks the screen | Can a person complete the flow? | **yes** |
 | **Data** | Read the row back in the UI as a second role, or an assert microflow (`(run-microflow! 'Mod.Flow)`) | Did the write actually land? | **yes** |
-| **Unit** | none on Mendix CLI (no unit runner) | Is the logic right on its own? | not available |
-| **Trace** | OpenTelemetry spans; no Mendix CLI equivalent, use `(app-log 'error)` | Which microflow fired, and did any activity error? | not available |
+| **Unit** | `UT_` microflows, run from UnitTestOverview (row above) | Is the logic right on its own? | optional |
+| **Trace** | `(app-trace)` (HAM `mendix-app-run`): the last request's microflows and activities, `(failed ...)` on an error; our run pending | Which microflow fired, and did any activity error? | optional |
 
 That is the whole vocabulary. **No tiers, no numbers, no depth levels.** An earlier draft used a
 numbered four-tier ladder; it was dropped on 2026-08-05 because the numbers collided with a
@@ -67,8 +67,8 @@ that never landed; a row can land while the screen is unreachable. Neither subst
 
 **Why Trace exists at all.** A correctly configured import-mapping activity that silently does not
 run is invisible to `(microflow-view 'M.MF)`, to `(diagnostics-of 'M 'error)` and to the gate build. The UI
-is green, the page renders, the list is simply empty. Trace is the only instrument that sees it; on Mendix CLI
-there is no OTel equivalent, so read `(app-log 'error)` over the action window and say on the row that Trace did not run.
+is green, the page renders, the list is simply empty. Trace is the only instrument that sees it. Until our
+`(app-trace)` run is recorded, also read `(app-log 'error)` over the action window; name on the row which ran.
 
 ---
 
@@ -81,12 +81,12 @@ written by `bin/init-project.sh`, appended to older projects by `bin/sync-projec
 > **The intake question.** Every module gets UI tests and data assertions as standard. There are
 > two optional additions, both with a real cost:
 >
-> - **Unit tests** — check a microflow's logic on its own. No Mendix CLI equivalent: not offered.
->   **Project default: no.**
+> - **Unit tests** — check a microflow's logic on its own. Written by the agent, run by a person from
+>   UnitTestOverview (needs the UnitTesting Marketplace module). **Project default: no.**
 > - **Trace (OpenTelemetry)** — see inside the running app: which microflow fired, and whether a step
 >   errored even though the screen looked fine. Worth it where a module **calls out** to something —
 >   a REST call, an import mapping, external data — because that is where failures get swallowed.
->   No Mendix CLI equivalent: not offered; `(app-log 'error)` is the fallback.
+>   On Mendix CLI: `(app-trace)` (not yet run by us); `(app-log 'error)` is the fallback.
 
 **Then two rules on top, and only two:**
 
@@ -104,8 +104,8 @@ written by `bin/init-project.sh`, appended to older projects by `bin/sync-projec
 **Declared in the build plan**, per module, alongside the base set (§3).
 
 > **Why Trace mattered.** In the 2026-08-05 per-module fan-out, 3 real model bugs were found and **2 of
-> the 3 were found by Trace alone**. Mendix CLI has no OTel equivalent, so the swallowed-failure class
-> falls back to `(app-log 'error)` plus the UI and Data rungs. Re-open if an OTel path appears.
+> the 3 were found by Trace alone**. HAM's `(app-trace)` reaches activity level with
+> `(failed ...)`; until our own run is recorded, the class also needs `(app-log 'error)` plus UI and Data.
 
 ---
 
@@ -436,12 +436,12 @@ failure. The tell is `404 - file not found for file: dist%2Findex.js` in `(app-l
 - **A container has its own database.** Data assertions and demo data must target the database of the app
   actually under test. Assert against the wrong database and the result is meaningless in whichever direction
   it lands.
-- **No SQL or OQL channel on Mendix CLI.** No Mendix CLI equivalent for the admin/OQL route: the Data rung reads
-  the row back in the UI as a second role, or runs an assert microflow with `(run-microflow! 'Mod.Flow)`. Measure, do not infer.
+- **No SQL or OQL channel on Mendix CLI.** The Data rung reads the row back in the UI as a second role, or runs an
+  assert microflow with `(run-microflow! 'Mod.Flow)`. Measure, do not infer.
 
-**Unit tests.** No Mendix CLI equivalent: the unit lane does not exist on Mendix CLI. The lane for a re-run is
-what the merged branch changed (UI-only vs logic, §3); logic changes are proven by journeys plus the Data rung.
-The §4 Unit rows stay as the register of what a unit runner does when a project has one.
+**Unit tests.** HAM writes and checks them; Mendix CLI cannot run them, so they run from UnitTestOverview in the
+running app (table at the top; not yet run by us). Where none ran, logic changes are proven by journeys plus the Data rung.
+§4's Unit rows apply to it.
 
 ---
 
@@ -469,8 +469,8 @@ the integration actually fired".
 Shape declared: UI + Data [+ Unit] [+ Trace]     actually run: <...>   (say so if they differ, and why)
 UI:     <ran | n/a>  — landing guard on every nav: <y/n>   identity asserted: <y/n>   positive control: <passed>
 Data:   <ran | n/a>  — delta-not-existence: <y/n>                                     positive control: <passed>
-Unit:   <ran | n/a | none on Mendix CLI>  — count matches file: <y/n>    every expectation visible: <y/n>
-Trace:  <ran | n/a | none on Mendix CLI>  — non-empty span check: <y/n>    activity granularity: <y/n>
+Unit:   <ran | n/a | not run>  — count matches file: <y/n>    every expectation visible: <y/n>
+Trace:  <ran | n/a | not run>  — non-empty span check: <y/n>    activity granularity: <y/n>
 Stack:  app up via (start-app! 'keep-data), APP_URL=<url>, (app-status) verified: <y/n>
 Refusals: <N of N> restricted pairs probed server-side (not a hidden menu item)
 HTTP:   undeclared 4xx/5xx: <0 of M> requests — each fails its step

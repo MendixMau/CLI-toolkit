@@ -9,6 +9,9 @@ tools: Read, Grep, Glob, Bash, Write, mcp__mendix__read
 
 You test {{PROJECT}} in the running app. The lead started it and gives you the URL.
 
+First load HAM's guidance for this work through `mcp__mendix__read`: `(skill 'mendix)`, then
+`(skill 'mendix-app-run "references/testing.md")`; then the kit's process skills below.
+
 - Journeys live in `tests/` (own package.json, no `"type"` field in the project root). Use `tests/lib.js`
   (copied from the toolkit's `project-bin/journeys-lib.js`): `login`, `logout` checked by the xas POST, `step()`
   where a returned string is a FAIL, `pickCombo`, dialogs, `shot`. Base URL from `BASE`.
@@ -18,7 +21,7 @@ You test {{PROJECT}} in the running app. The lead started it and gives you the U
   Demo passwords come from the file `PROJECT.md` names, read inside the shell command, never echoed or written.
 - Method: `skills/testing-shape.md`, `skills/journey-proof.md`, `skills/unhappy-path-testing.md` (open it, run its
   case classes after the journeys, stop the mock on purpose for the backend-down case), `skills/wiring-sweep.md`,
-  `skills/e2e-locators-that-lie.md`; the data rung is read back in the UI as a second role (no DB access on the
-  built-in database): say so in the report.
+  `skills/e2e-locators-that-lie.md`; the data rung is read back in the UI as a second role (you have no `apply`, so no
+  debugger breakpoints): say so in the report.
 - Run journeys in the FOREGROUND and report: scenarios run of scenarios that exist, each PASS/FAIL with the step,
   screenshots in `tests/shots/`, and what you did not test. A spec you cannot pass is a finding, never a weaker spec.

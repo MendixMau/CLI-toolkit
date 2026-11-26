@@ -57,7 +57,7 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 | A command refused or blocked | skills/agent-permission-friction.md | T: allow-list and reshaping rules hold. `./mxcli exec`, `bin/exec.sh --patch` = MCP `apply` (shell: `bin/row.sh apply <row>`) + `bin/mendix-gate.sh check`; no snapshot, no BUILD-LOG |
 | User asks for a change mid-run | skills/change-intake.md | T: CR row in PROJECT.md `## Change log` before touching the model. MDL + `exec.sh --cr CR-NN` = the row script, CR id in its header comment and the `Step <n>` commit message |
 | Applying or proving a CR | skills/change-intake-detail.md | T: as the row above; proof a CR ran = script header + `Step <n>` commit, not a BUILD-LOG row |
-| Starting a helper or a fix round | skills/dispatching.md | T: Sonnet for row/test/gate helpers, Opus lead and review-agent (agents/); fresh agent, not fork. The lead merges, saves and starts the app; helpers draft `scripts/<row>.scm` (default) or apply on their own branch |
+| Starting a helper or a fix round | skills/dispatching.md | T: model tier on every call (agents/ frontmatter); fresh agent, not fork. HAM's several-agents model: one lead-made branch per helper, ownership by module, layers, `'check` before each merge. The lead merges, saves and starts the app |
 | Stage 5 or 6 discipline | bin/runbook-slice.sh | T: no mxcli call. Run `runbook-slice.sh 5` / `6` for the gate rules only. BUILD = helper's Scheme on its branch; GATE = `read` dry run, `apply`, merge, `(save!)`, `bin/mendix-gate.sh check` |
 
 ### Before the first module
@@ -102,21 +102,21 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 
 | Trigger | File | Class: note / Mendix CLI translation |
 |---|---|---|
-| Before calling a module tested; re-run after a change | skills/testing-shape.md | T: UI + Data rungs and the false-green register hold. Data rung = UI read-back or an assert microflow run with `(run-microflow! 'Mod.Flow)`. Lane = what the merged branch changed (UI-only vs logic). Unit and trace lanes: none on Mendix CLI |
-| Seed data needed; pages empty | skills/fixture-seeding.md | T: choose rows by use. Seed flow + `(run-microflow!)`, assert flow `failed` then `finished`, accounts by `add-demo-user!`. `(start-app! 'keep-data)` keeps them. No SQL channel |
-| Setting up the e2e harness | skills/e2e-harness-base.md | T: suite shape and widget discovery hold. Helpers = lib.js. No DB-assertion instrument on Mendix CLI: say so |
+| Before calling a module tested; re-run after a change | skills/testing-shape.md | T: UI + Data rungs and the false-green register hold. Data rung = UI read-back or an assert microflow run with `(run-microflow! 'Mod.Flow)`. Lane = what the merged branch changed (UI-only vs logic). Unit: HAM writes `UT_` flows, run from UnitTestOverview; trace: `(app-trace)`; neither yet run by us |
+| Seed data needed; pages empty | skills/fixture-seeding.md | T: choose rows by use. Seed flow + `(run-microflow!)`, assert flow `failed` then `finished` (fresh `ms` each, F-5), accounts by `add-demo-user!`. `(start-app! 'keep-data)` keeps them. No SQL channel |
+| Setting up the e2e harness | skills/e2e-harness-base.md | T: suite shape and widget discovery hold. Helpers = lib.js. No SQL channel; HAM's debugger reads objects at a breakpoint (`paused-list`), not yet run by us: say which you used |
 | Writing a scenario run | project-bin/journeys-lib.js (project: tests/lib.js) | Mendix CLI: login, xas-checked logout, `step()`, `pickCombo`, `shot` |
-| Proving a module's journey | skills/journey-proof.md | T: claims, named positive controls and verdict rules hold. Runner = lib.js `step()`, not journey-runner.js (spawns `mxcli oql`). Data rung = read the row back in the UI as a second role. No OTel |
+| Proving a module's journey | skills/journey-proof.md | T: claims, named positive controls and verdict rules hold. Runner = lib.js `step()`, not journey-runner.js (spawns `mxcli oql`). Data rung = read the row back in the UI as a second role. Order rung: `(app-trace)`, our run pending |
 | Writing a journey contract | skills/journey-examples.md | Mendix CLI: the lib.js helper table, what `step()` counts as PASS, the `record()` fields |
 | Any UI test run | <company-brain>/skills/ui-safety-net.md | T: guards a–c (sign-out, error dialog, console/HTTP) hold. Guard d reads `.mxcli/runtime.log`: use `(app-log 'error)` over the action window. Skip OTel |
 | An e2e step reports a UI defect | skills/e2e-locators-that-lie.md | N: the shared copy is the newer one; PT copy also N |
 | Beyond the happy path | skills/unhappy-path-testing.md | T: DESCRIBE = `(page-view)` / `(entity-view)` for required fields and lengths |
 | Every module before done; a click does nothing | skills/wiring-sweep.md | T: `playwright-cli` (must be on PATH; the kit does not install it) or lib.js. Element list from `(page-view 'M.P)`, page set from `(documents 'Page 'M)` |
-| Fuzz net after journeys pass | skills/monkey-test.md | T: rules hold. No trace instrument on Mendix CLI: NOT RUN with the reason, or a lib.js script with `(app-log 'error)` as the server arm |
+| Fuzz net after journeys pass | skills/monkey-test.md | T: rules hold. NOT RUN with the reason, or a lib.js script with `(app-trace)` (our run pending) and `(app-log 'error)` as the server arm |
 | A grid or list shows empty | skills/empty-widget-triage.md | T: UI / data / security split holds. SHOW SECURITY MATRIX = `(role-matrix 'M)`; DESCRIBE ENTITY = `(entity-view 'M.E)`; rebuild = `(start-app! 'keep-data)`; no OQL count |
 | Validation messages vanish; date input odd | <company-brain>/skills/mendix-runtime-validation-race-and-native-date.md | N |
-| Parallel runs; a batch over 20 min | <company-brain>/skills/trial-licence-budget.md | T: 6-seat and 2–4 h limits hold. licence-budget.py reads `.mxcli/runtime.log`: count seats by hand, look for licence lines in `(app-log)`. Seat jam fix = restart (keep-data) |
-| Load test, on request only | skills/load-test.md | N: no trace probe: target picked by response size, said in the report; helpers = lib.js; `(app-log 'error)` |
+| Parallel runs; a batch over 20 min | <company-brain>/skills/trial-licence-budget.md | T: 6-seat and 2–4 h limits hold. licence-budget.py reads `.mxcli/runtime.log`: read `(app-status)` (`license`, `sessions`) and `(app-statistics)`. Seat jam fix = restart (keep-data) |
+| Load test, on request only | skills/load-test.md | N: target picked by response size, said in the report; `(app-trace)` shows what a request ran (our run pending); helpers = lib.js; `(app-log 'error)` |
 
 ### Module close
 
@@ -170,6 +170,6 @@ The full list with reasons is in HAM-PORT.md.
 ## 3. Agents
 
 The agents in `agents/` are the Mendix CLI versions (build-agent replaces mdl-agent). Their bodies follow the arm-B
-rewrite: a build helper writes Lisp on its own branch, `read` dry run until clean, `apply`, never merges, never saves,
-never starts the app; the test helper never calls `start-app!` (one MCP client per server, the lead's). ba-agent and
+rewrite: a build helper writes Lisp on its own lead-made branch, `read` dry run until clean, `apply`, never merges,
+never saves, never starts the app (`skills/dispatching.md`); the test helper never calls `start-app!`. ba-agent and
 architect-agent are Stage 2-4 roles and unchanged apart from a banner.

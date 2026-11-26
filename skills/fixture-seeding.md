@@ -25,7 +25,7 @@ the lead runs the seed through `apply`, outside every `tests/lib.js` scenario.
 3. CLASSIFY  the gap, by cause and by owner                 table below
 4. INTERVIEW only the residue that is genuinely undecidable   <- the human gate
 5. SEED      seed microflow + add-demo-user!                  <- needs approval, every time
-6. VERIFY    the same assert microflow                      -> (finished (ms n))
+6. VERIFY    the same assert microflow                      -> (finished (ms n)), a fresh reply (F-5 below)
 ```
 
 No Mendix CLI equivalent for the old one-command manifest (`fixture-manifest.sh`, cut in this fork), for
@@ -80,8 +80,10 @@ Write the use case in three sentences first (who, what they do, what they see). 
 
 ## 2–3. Measure and classify — the assert microflow
 
-`(run-microflow! 'Mod.Flow)` returns no data, only `(finished (ms n))` or `(failed "message" (ms n))`.
-So a measurement is a microflow that fails on purpose when the fixture is short (V 11.16.1):
+`(run-microflow! 'Mod.Flow)` answers `(finished (ms n))` or `(failed "message" (ms n))`. HAM's guidance: at a
+breakpoint it answers `(paused ...)` with the variables, read by `paused-list` (`mendix-app-run` references/debugging.md);
+not yet confirmed by our own run. So a measurement is a microflow that fails on purpose
+when the fixture is short (V 11.16.1):
 
 - Count the rows, decide, and in the short branch evaluate
   `parseInteger('Assertion failed: expected at least 3 Item objects, found ' + toString($ItemCount))`.
@@ -92,6 +94,11 @@ So a measurement is a microflow that fails on purpose when the fixture is short 
   one assert flow per element and state how many ran (A of A).
 - No parameters; it runs as the **system user**. It proves the rows exist, not that a role can
   see them: that is the landing-page check under "Done when".
+
+**Stale replies (F-5, field run 2026-11-26).** Calls a second or two apart returned the PREVIOUS reply byte for
+byte: assert `(failed ... (ms 22.73))`, seed `(finished (ms 19.03))`, assert again `(failed ... (ms 22.73))` though
+the seed had run; after a 6 s pause a fresh `(ms 5.87)`. An `(ms n)` identical to the previous reply is stale: pause
+about 5 s and call again. The fail-then-pass proof counts fresh replies only; record each `ms`.
 
 **Run it before seeding. `failed` on the unseeded app is the measurement and the control in one.**
 An assert never seen to fail is decoration. The recorded control answered
@@ -144,15 +151,18 @@ decide" — never by skipping.
 | One existing row in an exact state the UI cannot reach | a state fixture — § State fixtures below | Set and revert, guarded; not a seed |
 | A row only a user action can make (a submitted form with its audit trail) | a seed *step* through the UI, run and named as setup | Its rows are setup, never counted as proof |
 
-**Accounts: the earlier ban is narrowed, not lifted.** This file used to say "do not build account
-seeding as an after-startup microflow" and sent accounts to the old tool's demo-user statement. That
-statement and its reason (a corrupted model write) belonged to the old tool. `add-demo-user!` is the
-same declarative route and stays the default. A microflow or UI route for accounts is allowed only
+**Accounts: `add-demo-user!` is the default** (the old ban on after-startup account seeding was the
+old tool's). A microflow or UI route for accounts is allowed only
 when the app's own account flow is the thing under test, and it carries one known cost: a password
 that fails the policy inside an after-startup account create aborts the boot
 (`M2EE: Starting Mendix Runtime failed.`, `learned-constants-and-secrets.md`). Linking a domain object
 to a demo user (Employee → Account) is a seed-flow step: retrieve the account by name, guard on it.
 Whether demo-user accounts already exist when an after-startup flow runs is UNVERIFIED 11.16.1.
+
+**Demo accounts by a DemoMode constant (app rule 8): no route yet.** `start-app!` takes no configuration
+(`(describe 'start-app!)`: `keep-data`, `full`, `background`). The field run (F-22) used constants `DemoMode` /
+`DemoPassword`, an after-startup flow creating the accounts when on, and a script setting the Default configuration on
+for one start and off right after. Record the route taken in PROJECT.md.
 
 Setting the after-startup microflow: the runtime setting is `afterStartupMicroflow`
 (`mendixcli-gotchas.md`); the form that sets it is not recorded here (UNVERIFIED 11.16.1): find it with
@@ -198,7 +208,7 @@ Every write here is a model write (`apply` of a flow or a demo user) or a data w
 
 ## 6. Verify — with the same assert
 
-Re-run the assert microflow from step 2 and require `(finished (ms n))`. There is no second
+Re-run the assert microflow from step 2, after the pause above, and require a fresh `(finished (ms n))`. There is no second
 definition to drift: the flow that measured the gap is the flow that closes it.
 An unverified seed is the same false-green class the whole verification mode exists to retire.
 
@@ -213,9 +223,9 @@ a real run and a control run. On this route the baseline is `(stop-app!)`, `(sta
 seed flow, the assert: decide that *before* you need it, and record it. It only works when the seed
 is idempotent and complete, which most hand-written ones are not.
 
-`save-app-data!`, `restore-app-data!`, `app-data-snapshots`, `app-database-changes` and `app-users`
-are listed in `CLI-11.16.1-DIFF.md` by name only: **not yet tried**. Do not plan a reset or a
-read-back on them until a run is recorded.
+HAM's guidance: `(save-app-data! 'clean)` keeps a copy of the data and `(restore-app-data! 'clean)` puts it back,
+"so each test run starts from the same data" (`mendix-app-run`); not yet confirmed by our own run. Until it is,
+keep the empty-start baseline above as the one you can prove.
 
 ### Workflow data: abort through the runtime
 
