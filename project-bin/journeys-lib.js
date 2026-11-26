@@ -19,6 +19,11 @@
 //                    login(name) signs in as map[name] || name. Default: no map, names pass through.
 //   HOME_PATH        path opened by logout() to get back into the app from login.html (default "/")
 //   JOURNEY_TAG      optional suffix for the log, state file and screenshot names (e.g. a checkpoint label)
+//   CONTROL          1 (or a label) = a CONTROL run (a mutant, a break-it run, a deliberately failing check):
+//                    step and plan lines go to tests/results-control.jsonl, NEVER tests/results.jsonl, so a red
+//                    control cannot land in the Stage 6 proof (skills/journey-proof.md "Control output goes in its
+//                    own file"; field run build1 F-13: JOURNEY_TAG alone renamed only the log and screenshots).
+//                    Without JOURNEY_TAG the tag becomes "control" (or "control-<label>").
 //   SHOTS_DIR        screenshot folder (default <project>/docs/progress/snapshots/scenarios; created on use)
 //   STEP_TIMEOUT_MS  per-step timeout (default 120000)
 //   PLAYWRIGHT_PATH  where to require Playwright from (default: 'playwright' resolved from the project)
@@ -30,7 +35,10 @@ const pw = () => require(process.env.PLAYWRIGHT_PATH || 'playwright');
 const BASE = process.env.BASE || 'http://localhost:8090';
 const HOME_PATH = process.env.HOME_PATH || '/';
 const ROOT = path.resolve(__dirname, '..');
-const TAG = process.env.JOURNEY_TAG ? '-' + process.env.JOURNEY_TAG.replace(/[^A-Za-z0-9._-]/g, '_') : '';
+const CONTROL = !!process.env.CONTROL && process.env.CONTROL !== '0';
+const CONTROL_LABEL = CONTROL && !/^(1|true|yes)$/i.test(process.env.CONTROL) ? process.env.CONTROL : '';
+const TAG_RAW = process.env.JOURNEY_TAG || (CONTROL ? 'control' + (CONTROL_LABEL ? '-' + CONTROL_LABEL : '') : '');
+const TAG = TAG_RAW ? '-' + TAG_RAW.replace(/[^A-Za-z0-9._-]/g, '_') : '';
 const SHOTS = process.env.SHOTS_DIR ? path.resolve(process.env.SHOTS_DIR) : path.join(ROOT, 'docs/progress/snapshots/scenarios');
 const STATE = path.join(__dirname, 'journey-state' + TAG + '.json');
 const RESULTS = path.join(__dirname, 'journey-log' + TAG + '.jsonl');   // every record() call, full detail
@@ -38,8 +46,9 @@ const RESULTS = path.join(__dirname, 'journey-log' + TAG + '.jsonl');   // every
 // {t, run, id, event:"plan", steps} and one line per step {t, run, id, status, scenario, step}. id = the TEST-PLAN
 // id (T-<n>), which is the `row` of step(); status = PASS or FAIL; run = one value per process start, so the gate
 // reads only the newest run of each test.
-const RESULTS_JSONL = path.join(ROOT, 'tests', 'results.jsonl');
+const RESULTS_JSONL = path.join(ROOT, 'tests', CONTROL ? 'results-control.jsonl' : 'results.jsonl');
 const RUN_ID = new Date().toISOString();
+if (CONTROL) console.error(`CONTROL run: results go to ${path.relative(ROOT, RESULTS_JSONL)}, not tests/results.jsonl (tag "${TAG_RAW}")`);
 function loadUsers() {
   const v = process.env.JOURNEY_USERS;
   if (!v) return {};
@@ -94,6 +103,49 @@ async function loginSecond(user, pw) {
   if (sessions.open !== 1) throw new Error('harness rule: loginSecond needs exactly one open session from login(); ' + sessions.open + ' open');
   return openSession(user, pw);
 }
+// mx.logout() POSTs {"action":"logout"} and then the client loads index.html, which opens a NEW anonymous session
+// that also takes a licence seat. So: confirm the logout POST answered 200, then block every further request
+// (the context stays open, so a screenshot still works), so no anonymous session is created.
+async function confirmLogout(page, context) {
+  const done = page.waitForResponse(r => r.url().includes('/xas/') && (r.request().postData() || '').includes('"action":"logout"'), { timeout: 10000 });
+  await page.evaluate(() => { window.mx.logout(); });
+  const res = await done;
+  await context.route('**/*', route => route.abort()).catch(() => {});
+  if (res.status() !== 200) throw new Error('logout POST answered ' + res.status());
+}
+// A NEGATIVE sign-in test (a disabled account, demo mode off, a wrong password): fill the form once and report
+// whether the app refused it. Never waits 60 s, never retries (login() does both, for the session-limit refusal,
+// so a negative test through login() waited 60 s per user and then threw: field run build1 F-15).
+// page: optional; give the step's page (from browser.newContext().newPage()) to screenshot the refusal, else
+// a context of its own is opened (close it: r.context.close()). Returns { refused, signedIn, message, url,
+// page, context }. When the sign-in unexpectedly SUCCEEDS it is logged out at once (confirmed, no seat left
+// behind) and refused is false: check(r.refused, ...) in the step turns that into the FAIL it is.
+// refused = still on login.html AND #loginMessage shows text within `timeout` (a click nobody answered is no proof).
+async function loginRefused(user, pw, page, { timeout = 10000 } = {}) {
+  let context;
+  if (page) context = page.context();
+  else {
+    if (!browser) throw new Error('loginRefused: start() first, or pass a page');
+    context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    page = await context.newPage();
+  }
+  await page.goto(BASE + '/login.html', { waitUntil: 'networkidle' });
+  await page.fill('#usernameInput', Object.prototype.hasOwnProperty.call(U, user) ? U[user] : user);
+  await page.fill('#passwordInput', pw || process.env.DEMO_PW || '');
+  await page.click('#loginButton');
+  const left = page.waitForURL(u => !String(u).includes('login.html'), { timeout }).then(() => 'left', () => '');
+  const msg = page.locator('#loginMessage').waitFor({ state: 'visible', timeout }).then(() => 'message', () => '');
+  await Promise.race([left, msg]);
+  const url = page.url();
+  const signedIn = !/login\.html/.test(url);
+  const message = norm(await page.locator('#loginMessage').innerText({ timeout: 1000 }).catch(() => ''));
+  if (signedIn) {
+    sessions.open++;
+    try { await settle(page, 500); await confirmLogout(page, context); sessions.open--; }
+    catch (e) { record({ note: 'loginRefused: ' + user + ' SIGNED IN and the logout was not confirmed (session may be stranded): ' + String(e.message).split('\n')[0] }); }
+  }
+  return { refused: !signedIn && message !== '', signedIn, message, url, page, context };
+}
 // Sign out and PROVE the server accepted the logout before the context closes; a context closed without that
 // strands a server session (a licence seat). Throws if the logout cannot be confirmed.
 async function logout(s) {
@@ -104,14 +156,7 @@ async function logout(s) {
       await page.goto(BASE + HOME_PATH, { waitUntil: 'networkidle' }).catch(() => {});
       await settle(page, 1000);
     }
-    // mx.logout() POSTs {"action":"logout"} and then the client loads index.html, which opens a NEW anonymous session
-    // that also takes a licence seat. So: confirm the logout POST answered 200, then block every further request
-    // and close, so no anonymous session is created.
-    const done = page.waitForResponse(r => r.url().includes('/xas/') && (r.request().postData() || '').includes('"action":"logout"'), { timeout: 10000 });
-    await page.evaluate(() => { window.mx.logout(); });
-    const res = await done;
-    await context.route('**/*', route => route.abort()).catch(() => {});
-    if (res.status() !== 200) throw new Error('logout POST answered ' + res.status());
+    await confirmLogout(page, context);
     sessions.open--;
   } catch (e) {
     record({ note: 'LOGOUT NOT CONFIRMED (session may be stranded): ' + String(e.message).split('\n')[0] });
@@ -164,6 +209,21 @@ async function closeDialogs(page) {
   if (await btn.count()) { await btn.first().click().catch(() => {}); await page.waitForTimeout(400); }
 }
 const norm = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+// The rows of a React list view whose text contains `text`: `<li class="mx-name-index-N">` under
+// `.mx-name-<listName>` (there is no .mx-listview-item class in the React client; field run build1 F-16, 11.16.1).
+// Returns a Playwright Locator: .first(), .count(), .filter({ hasText: 'Submitted' }) as usual.
+function rowByText(page, listName, text) {
+  return page.locator('.mx-name-' + listName + ' li[class*="mx-name-index-"]', { hasText: text });
+}
+// The message dialog (a show-message, a validation popup): the LAST visible .modal-dialog that has an OK button.
+// A popup page is itself a .modal-dialog, so ".modal-dialog" alone finds the form, not the message (F-16).
+// Returns { text, ok } (ok() clicks its OK button), or null when none shows within timeoutMs.
+async function messageDialog(page, timeoutMs = 6000) {
+  const d = page.locator('.modal-dialog:visible', { has: page.locator('button:has-text("OK")') }).last();
+  try { await d.waitFor({ state: 'visible', timeout: timeoutMs }); } catch { return null; }
+  const text = norm(await d.innerText().catch(() => ''));
+  return { text, ok: async () => { await d.locator('button:has-text("OK")').first().click(); await page.waitForTimeout(400); } };
+}
 // Pick an option in a Mendix Combo box widget by visible text. An option whose text equals `text` wins; else the
 // one option that contains it; none or several containing it throws. Reads the widget back and throws unless it
 // shows the picked option. Returns the picked option's text.
@@ -220,4 +280,4 @@ async function step(row, scenario, name, page, fn) {
   record({ row, scenario, step: name, result: ok ? 'PASS' : 'FAIL', evidence: ev, defect });
   return ok;
 }
-module.exports = { BASE, U, start, stop, login, loginSecond, logout, shot, record, plan, loadState, saveState, goto, settle, errors, pickCombo, step, closeDialogs, SHOTS, RESULTS_JSONL, RUN_ID };
+module.exports = { BASE, U, start, stop, login, loginSecond, loginRefused, logout, shot, record, plan, loadState, saveState, goto, settle, errors, pickCombo, rowByText, messageDialog, step, closeDialogs, SHOTS, RESULTS_JSONL, RUN_ID, CONTROL };

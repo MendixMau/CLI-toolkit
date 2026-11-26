@@ -1,0 +1,22 @@
+Requisitions.mpr: note: Mendix 11.16.1, MPR v2, read as 11.16.0.
+Requisitions.mpr: note: Read the project's files from the project directory.
+Requisitions.mpr: note: Storage issues:
+mendix check: storage issues: 0 errors, 0 warnings, 0 deprecations, 0 notes (filtered by --module-names).
+Requisitions.mpr: note: Diagnostics:
+Requisitions.ADM_Assert_Departments/Action activity {4e4a84a2-535a-1b52-42fc-fb29c1b791ca}: warning: Variable 'Fail' is never used. [CW0094]
+Requisitions.Home_Web: warning: The home page 'Requisitions.Home_Web' still holds placeholder text: "Welcome to your homepage". Replace it with the content of the app. [CW8446]
+Requisitions.ACT_Requisition_New: note: The microflow 'Requisitions.ACT_Requisition_New' contains actions that can run directly in a browser or on a device. Convert the Microflow Call activity to a Nanoflow Call; this may shorten the time to load and display the page. [CI8522]
+Requisitions.RequisitionStatus: note: Enumeration 'Requisitions.RequisitionStatus' has no ENUM_ prefix. Add the prefix, for example ENUM_ShippingStatus. [CI8526]
+Requisitions.Approver_Home: note: Page 'Requisitions.Approver_Home' has no suffix that says what it is for. End its name with _Overview, _New, _Edit, _NewEdit, _View, _Select, _MultiSelect, _Tooltip or _Workflow. [CI8528]
+Requisitions.Requester_Home: note: Page 'Requisitions.Requester_Home' has no suffix that says what it is for. End its name with _Overview, _New, _Edit, _NewEdit, _View, _Select, _MultiSelect, _Tooltip or _Workflow. [CI8528]
+Requisitions.ASU_DemoUsers: note: Microflow 'Requisitions.ASU_DemoUsers' has 11 elements and 1 decisions but no annotation. Add one at the start that describes its purpose, parameters and return value. [CI8530]
+Requisitions.SUB_DemoUser_Ensure: note: Microflow 'Requisitions.SUB_DemoUser_Ensure' has 8 elements and 3 decisions but no annotation. Add one at the start that describes its purpose, parameters and return value. [CI8530]
+DomainModel of Requisitions/Access rule {1377d80c-055e-e5d4-96c0-2bcee9f2c32c}/DomainModels$AccessRule.allowCreate: note: The access rule of entity 'Requisitions.Requisition' lets its roles create objects and has an XPath constraint. The constraint does not apply to create, so any user with these roles can create objects of the entity. [CI8531]
+Requisitions.ADM_Assert_Departments: note: Microflow 'Requisitions.ADM_Assert_Departments' is not used anywhere. Remove it before a release, or mark it as used if a Java action calls it. [CI8533]
+Requisitions.ADM_Seed_Departments: note: Microflow 'Requisitions.ADM_Seed_Departments' is not used anywhere. Remove it before a release, or mark it as used if a Java action calls it. [CI8533]
+Requisitions.MyFirstLogic: note: Microflow 'Requisitions.MyFirstLogic' is not used anywhere. Remove it before a release, or mark it as used if a Java action calls it. [CI8533]
+DomainModel of Requisitions/Access rule {1377d80c-055e-e5d4-96c0-2bcee9f2c32c}/DomainModels$AccessRule.defaultMemberAccessRights: note: The access rule of entity 'Requisitions.Requisition' gives ReadOnly to new members by default. Set the default rights to None so that a new member gets access only after a deliberate decision. [CI8537]
+DomainModel of Requisitions/Access rule {206535cc-2dcd-0042-5810-97b255faa05e}/DomainModels$AccessRule.defaultMemberAccessRights: note: The access rule of entity 'Requisitions.Requisition' gives ReadOnly to new members by default. Set the default rights to None so that a new member gets access only after a deliberate decision. [CI8537]
+DomainModel of Requisitions/Access rule {3961e201-b8c3-ee92-7ac1-49a53f85b62f}/DomainModels$AccessRule.defaultMemberAccessRights: note: The access rule of entity 'Requisitions.Requisition' gives ReadOnly to new members by default. Set the default rights to None so that a new member gets access only after a deliberate decision. [CI8537]
+DomainModel of Requisitions/Access rule {74aff4fd-d0a1-e0dc-bb43-ebc3bdbac07d}/DomainModels$AccessRule.defaultMemberAccessRights: note: The access rule of entity 'Requisitions.Department' gives ReadOnly to new members by default. Set the default rights to None so that a new member gets access only after a deliberate decision. [CI8537]
+mendix check: diagnostics: 0 errors, 2 warnings, 0 deprecations, 14 notes (filtered by --module-names).

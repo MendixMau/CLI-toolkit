@@ -1,12 +1,18 @@
 #!/usr/bin/env python3
 """mcp-call.py — one scripted call to a running `mendix run-mcp-server --http` server, then close the session.
 
-WHY. The server serves ONE client at a time, and a client that leaves without an HTTP DELETE blocks it:
-every later client (Claude Code included) gets 409 "already has an agent connected" until the server is
-restarted, which drops unsaved model changes. This script always sends the DELETE, also on an error.
+WHY it always closes its session (an HTTP DELETE, also on an error). On Mendix CLI 11.16.0 the server served one
+client at a time and a client that left without the DELETE blocked every later one with 409 "already has an agent
+connected" until a restart (which drops unsaved model changes). Seen on 11.16.0; not reproduced on 11.16.1: there
+a second session opened and worked while the first was still open, and 150 calls in a row left the reader slots
+flat (1024 slots; probe 09-concurrency-*.txt, 09-reader-slots.txt, 2026-11-26). The DELETE and the 409 hint stay
+for 11.16.0 servers.
 
-Use it only when no Claude Code session is connected to the server (smoke tests, a shell-only probe).
-Inside an agent session use the MCP tools mcp__mendix__read / mcp__mendix__apply instead.
+On 11.16.1 it is safe beside a connected Claude Code session (smoke tests, a shell-only probe), with one rule:
+definitions are per HTTP session. A `(define ...)` made here is gone when this call ends and is never seen by the
+agent's session, and the agent's definitions are not seen here: send each call complete. Inside an agent session
+use the MCP tools mcp__mendix__read / mcp__mendix__apply instead. Both sessions write one model: an apply here is
+merged into the same revision line the agent sees.
 
 Usage:
   mcp-call.py read  '<scheme forms>'      [--project NAME] [--branch B]
@@ -38,8 +44,9 @@ def post(payload, sid=None, method="POST"):
         body = e.read().decode("utf-8", "replace")
         sys.stderr.write("mcp-call: HTTP %s %s\n" % (e.code, body[:300]))
         if e.code == 409:
-            sys.stderr.write("mcp-call: another client holds the server (a Claude Code session, or one that left "
-                             "without closing). Close that client, or restart the server (unsaved changes are lost).\n")
+            sys.stderr.write("mcp-call: the server refused a second client (seen on Mendix CLI 11.16.0, not "
+                             "reproduced on 11.16.1): a client holds it, or one left without closing. Close that "
+                             "client, or restart the server (unsaved changes are lost).\n")
         sys.exit(2)
     except urllib.error.URLError as e:
         sys.stderr.write("mcp-call: cannot reach %s: %s\n" % (URL, e.reason))

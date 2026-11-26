@@ -23,11 +23,20 @@
     (cond ((null? cs) (list->string (reverse acc)))
           ((memv (car cs) '(#\" #\\)) (loop (cdr cs) (cons (car cs) (cons #\\ acc))))
           (else (loop (cdr cs) (cons (car cs) acc))))))
+;; A stored value reads (Settings$ConstantValue (constant N) (sharedOrPrivateValue (SharedValue (value "x")))).
+;; An EMPTY value is stored as a bare (SharedValue) with no (value ...): that is "" (F-12: the old
+;; (cadr (cadr (cadr (caddr d)))) died there with MML2002 cadr ... (SharedValue)). Anything but a SharedValue
+;; (a private value lives outside the model) is #f, so the constant's own default is used.
+(define (rs-stored d)
+  (let* ((sov (assq 'sharedOrPrivateValue (cdr d)))
+         (inner (and sov (pair? (cdr sov)) (cadr sov))))
+    (if (and (pair? inner) (eq? (car inner) 'SharedValue))
+        (let ((v (assq 'value (cdr inner)))) (if (and v (pair? (cdr v))) (cadr v) ""))
+        #f)))
 (define (rs-config-value n)
   (let loop ((vs (part rs-c 'constantValues)))
     (cond ((null? vs) #f)
-          ((eq? (property (car vs) 'constant) n)
-           (let ((d (element (car vs) 'all))) (cadr (cadr (cadr (caddr d))))))
+          ((eq? (property (car vs) 'constant) n) (rs-stored (element (car vs) 'all)))
           (else (loop (cdr vs))))))
 (define (rs-value n) (or (rs-config-value n) (list-ref (constant-view n) 3)))
 (define rs-names (map qualified-name (documents 'Constant)))
