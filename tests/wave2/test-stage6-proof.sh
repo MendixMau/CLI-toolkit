@@ -13,8 +13,10 @@
 #   9.  A one-byte test-report.html was the "test surface", a file nothing on the Mendix CLI route writes. The
 #       surface there is tests/results.jsonl + docs/progress/STAGE6-CLOSE.md; mk() no longer writes test-report.html.
 #   10. Stage 6 passed while an obligation reported FAULT. It now FAILs on that route; a waiver clears it.
-# GATE-LOG lines are hand-written in the shape project-bin/mendix-gate.sh note() appends (time, row, gate, result,
-# seconds): no Mendix CLI on the authoring machine, so this is not a capture from a real run.
+# Cases 1-15 use GATE-LOG lines hand-written in the shape project-bin/mendix-gate.sh note() appends (time, row,
+# gate, result, seconds): they need shapes no captured log has (FAIL/FAULT rows, no build run). Case 16 runs the
+# CAPTURED field-run files (fixtures/field-build1/, field run build1, 2026-11-26) and the breaks made on them.
+# Case 15: F-14, a shortened plan() passed as complete.
 set -uo pipefail
 SUT="${1:-}"
 [ -z "$SUT" ] && SUT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/bin/gate-check.sh"
@@ -219,6 +221,55 @@ d="$(mk oldfail)"; : > "$d/tests/results.jsonl"; REC "$d" 2026-11-09T11:00:00 pa
 if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'T-02: last run is FAIL, not PASS'; then
   ok "an old-format FAIL still reads 'last run is FAIL'"
 else bad "old-format FAIL message changed" "rc=$RC $OUT"; fi
+
+# 15. F-14 false green: a shortened plan() is a declaration, not a complete test. The newest run may not plan
+#     fewer steps than the largest complete all-PASS run of that id, unless STAGE6-CLOSE.md states the count.
+d="$(mk shrunk)"; fullT01 "$d"; REC "$d" 2026-11-09T11:30:00 plan:T-01:1 pass:T-01; verdict "$d"
+if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'T-01: last run plans 1 step(s), fewer than the 3 of a complete all-PASS run of T-01' \
+   && printf '%s' "$FULL" | grep -q "'T-01: 1 steps <why>'"; then
+  ok "plan('T-01', 1) after a complete 3-step run fails and names the stated-count escape"
+else bad "a shortened plan should fail" "rc=$RC $OUT"; fi
+printf 'T-01: 1 steps the other two steps moved to T-02 on purpose\n' >> "$d/docs/progress/STAGE6-CLOSE.md"; verdict "$d"
+[ "$RC" -eq 0 ] && ok "a stated 'T-01: 1 steps' line in STAGE6-CLOSE.md lets the shorter test pass" || bad "a stated count should pass" "rc=$RC $OUT"
+d="$(mk stateddiff)"; fullT01 "$d"; printf 'T-01: 2 steps\n' >> "$d/docs/progress/STAGE6-CLOSE.md"; verdict "$d"
+if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q "T-01: last run plans 3 step(s), but STAGE6-CLOSE.md states 'T-01: 2 steps'"; then
+  ok "a stated count the newest run does not match fails"
+else bad "a stated count mismatch should fail" "rc=$RC $OUT"; fi
+#     a FAILED (or incomplete) bigger run sets no floor: only a run that proved N steps says the test has N
+d="$(mk nofloor)"; REC "$d" 2026-11-09T10:30:00 plan:T-01:3 pass:T-01 fail:T-01 pass:T-01; REC "$d" 2026-11-09T10:40:00 plan:T-01:5 pass:T-01; verdict "$d"
+[ "$RC" -eq 0 ] && ok "failed and incomplete bigger runs set no floor" || bad "only complete all-PASS runs set the floor" "rc=$RC $OUT"
+
+# 16. CAPTURED input (field run build1, Mendix CLI 11.16.1, Linux x64, 2026-11-26): the real GATE-LOG.tsv,
+#     tests/results.jsonl (written by the real tests/lib.js) and STAGE6-CLOSE.md, in fixtures/field-build1/. The
+#     deliberate breaks of that run are prefixes of the captured files, cut where the field run cut them:
+#       break 1  gate run after the tests   GATE-LOG lines 1-21 (09:07:39 check), results lines 1-176
+#       break 2a one-step rerun, no plan    results lines 1-225
+#       break 2b one-step rerun, plan 1     results lines 1-227   (the field gate said PASS: F-14)
+#     mendix-gate.sh wrote local time on a UTC machine, so these cases run with TZ=UTC.
+CAP="$TK/tests/wave2/fixtures/field-build1"
+mkcap() {  # mkcap <name> <gate-log lines> <results lines>
+  local d; d="$(mk "$1")"
+  head -n "$2" "$CAP/GATE-LOG.tsv" > "$d/docs/progress/GATE-LOG.tsv"
+  head -n "$3" "$CAP/results.jsonl" > "$d/tests/results.jsonl"
+  cp "$CAP/STAGE6-CLOSE.md" "$d/docs/progress/STAGE6-CLOSE.md"
+  echo "$d"
+}
+capverdict() { local out; out="$(TZ=UTC bash "$SUT" "$1" 6 2>&1)"; RC=$?; FULL="$out"; OUT="$(printf '%s\n' "$out" | grep -m1 '^Stage 6 (')"; }
+NG="$(wc -l < "$CAP/GATE-LOG.tsv" | tr -d ' ')"; NR="$(wc -l < "$CAP/results.jsonl" | tr -d ' ')"
+d="$(mkcap capfinal "$NG" "$NR")"; capverdict "$d"
+[ "$RC" -eq 0 ] && ok "captured final state ($NR result lines, $NG gate-log lines) passes Stage 6" || bad "captured final state should pass" "rc=$RC $OUT"
+d="$(mkcap capbreak1 21 176)"; capverdict "$d"
+if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'T-01: last PASS is older than the last model change or gate run in GATE-LOG.tsv (2026-11-26 09:07:39)'; then
+  ok "captured break 1 (gate run after the tests) fails as the field gate did"
+else bad "captured break 1 should fail" "rc=$RC $OUT"; fi
+d="$(mkcap capbreak2a "$NG" 225)"; capverdict "$d"
+if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'T-02: last run has no plan line'; then
+  ok "captured break 2a (one step, no plan) fails as the field gate did"
+else bad "captured break 2a should fail" "rc=$RC $OUT"; fi
+d="$(mkcap capbreak2b "$NG" 227)"; capverdict "$d"
+if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'T-02: last run plans 1 step(s), fewer than the 4 of a complete all-PASS run of T-02'; then
+  ok "captured break 2b (plan('T-02', 1), one PASS step) now fails (was PASS in the field: F-14)"
+else bad "captured break 2b should fail" "rc=$RC $OUT"; fi
 
 echo ""
 echo "SCORE: $PASS/$((PASS+FAIL))"

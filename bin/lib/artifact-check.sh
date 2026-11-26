@@ -308,6 +308,12 @@ _art_find() {
     # defect, same day, as the one fixed in obligation-check.sh's `_ob_find`, where it DID
     # change the verdict.
     local newest_hit=""
+    # "<file>#<Heading>": the artifact is a SECTION of another file, "## <Heading> — <Name>" (any of — – - :
+    # before a name). F-2 (field run build1): Stage 4 accepts a module brief merged into the build plan
+    # (stage4_briefs_missing, brd-to-build-plan.md "Single-module projects: merge it") while this check named
+    # only the file forms, so the same run printed Stage 4 PASS and "Artifact module-brief PENDING".
+    local sect=""
+    case "$pat" in *'#'*) sect="${pat#*#}"; pat="${pat%%#*}" ;; esac
     local bases=("$root" "$root"/analysis/*)
     case "$pat" in /*) bases=("") ;; esac   # absolute (a JOURNEY_DIR outside the root)
     for base in "${bases[@]}"; do
@@ -315,6 +321,13 @@ _art_find() {
       # base quoted, pattern not: the base must survive spaces, the pattern must glob.
       for f in "$base"/$pat; do
         [ -e "$f" ] || continue
+        if [ -n "$sect" ]; then
+          # A section form: the file must carry the heading with a name after it; a file without it is
+          # neither a hit nor an EMPTY artifact (the build plan exists for its own reasons).
+          [ -s "$f" ] && tr -d '\r' < "$f" | grep -Eq "^#+[[:space:]]+${sect}[[:space:]]+(—|–|-|:)[[:space:]]*[A-Za-z0-9_]" \
+            && { [ -z "$newest_hit" ] || _art_newer "$f" "$newest_hit"; } && newest_hit="$f"
+          continue
+        fi
         if [ -s "$f" ]; then
           if [ -z "$newest_hit" ] || _art_newer "$f" "$newest_hit"; then newest_hit="$f"; fi
         else

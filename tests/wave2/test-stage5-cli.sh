@@ -6,8 +6,9 @@
 # exec.sh wrote, and exec.sh is cut. The verdict now joins architecture/build-plan.md (BUILD rows, State cell,
 # module close rows) with docs/progress/GATE-LOG.tsv (one line per bin/mendix-gate.sh run).
 #
-# GATE-LOG lines here are hand-written in the shape project-bin/mendix-gate.sh note() appends
-# (time, row, gate, result, seconds): no Mendix CLI on the authoring machine, so not a capture from a real run.
+# Cases 1-8: GATE-LOG lines hand-written in the shape project-bin/mendix-gate.sh note() appends (time, row, gate,
+# result, seconds), for shapes no captured log has (FAIL rows, a plan with no Kind cell). Cases 9-10 run the CAPTURED
+# plan and log of field run build1 (fixtures/field-build1/); case 10 is F-3 (no BRD by entry mode, exit 2 for good).
 set -uo pipefail
 SUT="${1:-}"
 [ -z "$SUT" ] && SUT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/bin/gate-check.sh"
@@ -92,6 +93,41 @@ expect "a plan with no Kind column stays MANUAL (exit 2)" 2 MANUAL 'no numbered 
 # 8. not on the Mendix CLI route (no bin/mendix-gate.sh): unchanged, MANUAL
 d="$(mk offroute)"; rm "$d/bin/mendix-gate.sh"; log "$d" '2026-11-25 09:00:00' 02 check FAIL 2; verdict "$d"
 expect "a project not on the Mendix CLI route keeps Stage 5 MANUAL" 2 MANUAL 'not file-existence-checkable'
+
+# 9. CAPTURED input (field run build1, Mendix CLI 11.16.1, Linux x64, 2026-11-26): the real build-plan.md and the
+#    GATE-LOG.tsv the real project-bin/mendix-gate.sh wrote (fixtures/field-build1/). 16 BUILD rows, labels by
+#    script name, rows 10a/10b/10c, one module close build run four times, one break label no script has.
+CAP="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/fixtures/field-build1"
+mkcap() {
+  local d="$WORK/$1"
+  mkdir -p "$d/bin" "$d/docs/progress" "$d/architecture"
+  : > "$d/bin/mendix-gate.sh"
+  cp "$CAP/build-plan.md" "$d/architecture/build-plan.md"
+  cp "$CAP/GATE-LOG.tsv" "$d/docs/progress/GATE-LOG.tsv"
+  printf '# Project\n\n## Toolkit position\n\nAdopted at stage: 4 — written brief, no source\n' > "$d/PROJECT.md"
+  echo "$d"
+}
+d="$(mkcap captured)"; verdict "$d"
+expect "captured plan + gate log: 16 of 16 BUILD rows, 1 of 1 close build, PASS (exit 0)" 0 PASS '16 of 16 BUILD row(s) done.*1 of 1 module close build(s) PASS'
+log "$d" '2026-11-26 09:20:00' 12b-security check FAIL 2; verdict "$d"
+expect "a red check appended after the capture is FAIL" 1 FAIL '12b-security'
+
+# 10. F-3: the same project has no *.brd.json and no analysis/sme-questions.md (a written brief, Stages P-3
+#     adopted). The field gate printed PASS and "0 need attention" and exited 2 (open questions NOT EVALUATED).
+d="$(mkcap nobrd)"; out="$(bash "$SUT" --no-html "$d" 5 2>&1)"; RC=$?
+if [ "$RC" -eq 0 ] && printf '%s' "$out" | grep -q '^Open questions (raised?): N/A' && ! printf '%s' "$out" | grep -q 'NOT EVALUATED'; then
+  ok "no BRD with Stage 2 adopted past: open questions N/A, exit 0 (was 2)"
+else bad "adopted project with no BRD should exit 0" "rc=$RC $(printf '%s' "$out" | grep -E '^Open questions|NOT EVALUATED' | tr '\n' ' ')"; fi
+for m in migration requirements-driven; do
+  d="$(mkcap "nobrd-$m")"; printf 'Entry mode: %s\n' "$m" >> "$d/PROJECT.md"; out="$(bash "$SUT" --no-html "$d" 5 2>&1)"; RC=$?
+  if [ "$RC" -eq 2 ] && printf '%s' "$out" | grep -q 'Gate NOT EVALUATED for open questions'; then
+    ok "entry mode $m with no BRD stays NOT EVALUATED (exit 2)"
+  else bad "entry mode $m must not be relaxed" "rc=$RC"; fi
+done
+d="$(mkcap greenfield)"; printf '# Project\n\nEntry mode: greenfield\n' > "$d/PROJECT.md"; out="$(bash "$SUT" --no-html "$d" 5 2>&1)"; RC=$?
+if printf '%s' "$out" | grep -q '^Open questions (raised?): N/A' && ! printf '%s' "$out" | grep -q 'NOT EVALUATED'; then
+  ok "greenfield entry mode with no BRD: open questions N/A"
+else bad "greenfield with no BRD should be N/A" "rc=$RC"; fi
 
 echo ""
 echo "SCORE: $PASS/$((PASS+FAIL))"

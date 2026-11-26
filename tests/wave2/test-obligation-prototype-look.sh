@@ -94,7 +94,7 @@ SHA3="$(assemble)"
 echo "== T8: a register waiver -> not owed =="
 printf '# PROJECT.md\n\nToolkit commit: none\nWaived obligation prototype-look: integration-only app, no screens\n' > "$P/PROJECT.md"
 l="$(line)"
-case "$l" in *PASS*"1 waived"*) ok "waived prototype-look reads PASS (1 waived)" ;; *) bad "expected waived, got: $l" ;; esac
+case "$l" in *WAIVED*"1 of 1 unit(s) waived"*) ok "waived prototype-look reads WAIVED, not PASS (F-20)" ;; *) bad "expected waived, got: $l" ;; esac
 
 echo "== T9: adopted above stage 3 -> ADOPTED =="
 printf '# PROJECT.md\n\nToolkit commit: none\nAdopted at stage: 5\n' > "$P/PROJECT.md"

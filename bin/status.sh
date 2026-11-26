@@ -99,7 +99,15 @@ if [ "$N_SCRIPTS" = 0 ] && [ -d "$PROJECT_DIR/scripts" ]; then
   N_SCRIPTS="$(find "$PROJECT_DIR/scripts" -name '*.scm' | wc -l | tr -d ' ')"
   [ "$N_SCRIPTS" -gt 0 ] && CLI_ROUTE=1
   if [ -f "$PROJECT_DIR/architecture/build-plan.md" ]; then
-    N_DONE="$(grep -E '^\| [0-9]+ \| (BUILD|BRIEF|RUN|PROVE|HARNESS) \|' "$PROJECT_DIR/architecture/build-plan.md" | grep -cE '\| DONE[^|]*\|[[:space:]]*$')"
+    # Same done rule as gate-check's Stage 5 (stage5_cli_check is_done, "N of N BUILD row(s) done"): a numbered
+    # BUILD row (10a too), State starting DONE or built. Matching "| DONE" only read build1's 16 built rows as 0 done-.
+    N_DONE="$(tr -d '\r' < "$PROJECT_DIR/architecture/build-plan.md" | awk -F'|' '
+      /^\|[[:space:]]*[0-9]+[a-z]?[[:space:]]*\|/ {
+        kind = 0; for (i = 2; i < NF; i++) { c = $i; gsub(/[ `\t]/, "", c); if (c == "BUILD") kind = 1 }
+        st = $(NF-1); if ($NF !~ /^[[:space:]]*$/) st = $NF
+        gsub(/^[[:space:]`*]+/, "", st)
+        if (kind && tolower(st) ~ /^(done|built)([^a-z]|$)/) n++ }
+      END { print n + 0 }')"
   fi
 fi
 BUILD_LOG="$PROJECT_DIR/docs/BUILD-LOG.md"
@@ -111,7 +119,13 @@ if [ -f "$BUILD_LOG" ]; then
   LAST_FAIL="$(printf '%s\n' "$LATEST" | grep -vE ' pass$' | awk '{print $1}' | head -3 | tr '\n' ' ')"
 fi
 if [ "$CLI_ROUTE" = 1 ] && [ -f "$PROJECT_DIR/docs/progress/GATE-LOG.tsv" ]; then
-  N_PASS="$(awk -F'\t' 'NR>1 && $3=="check" && $4=="PASS" {r[$2]=1} END{print length(r)}' "$PROJECT_DIR/docs/progress/GATE-LOG.tsv")"
+  # Scripts with a check PASS, not PASS labels: a label with no scripts/<label>.scm (field run build1: the
+  # deliberate-break label break-demo-after-tests) read "16 written, 17 gate-pass" (F-21). A script matches a
+  # label that is its basename, or the row number it starts with ("07" for 07-mf-seed.scm).
+  N_PASS="$( { find "$PROJECT_DIR/scripts" -name '*.scm' | sed 's#.*/##; s/\.scm$//; s/^/S	/'
+               tr -d '\r' < "$PROJECT_DIR/docs/progress/GATE-LOG.tsv" | awk -F'\t' 'NR>1 && $3=="check" && $4=="PASS" {print "P\t" $2}'; } \
+             | awk -F'\t' '$1=="S"{s[$2]=1; next} $1=="P"{p[$2]=1}
+                 END { n=0; for (k in s) { hit=(k in p); if (!hit) { for (l in p) if (index(k, l "-")==1) { hit=1; break } } if (hit) n++ } print n }')"
 fi
 # The Mendix CLI route as gate-check.sh tests it (bin/mendix-gate.sh installed), or row scripts already on disk.
 # There the gate results are GATE-LOG.tsv lines (time, row, gate, result, seconds: project-bin/mendix-gate.sh),

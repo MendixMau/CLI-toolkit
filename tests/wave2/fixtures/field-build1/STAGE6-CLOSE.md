@@ -1,0 +1,12 @@
+# STAGE 6 CLOSE — Requisitions (unattended field run, 2026-11-26)
+
+Order followed (report-schema.md Part 1): `bin/mendix-gate.sh build Requisitions` PASS 09:03:14 -> restart -> tests -> gate.
+Runner: tools/final-run.sh. Evidence: tests/results.jsonl (newest run per id), screenshots docs/progress/snapshots/scenarios.
+Read in this session: tests/results.jsonl (counts below), docs/progress/row13-prove.txt, docs/progress/controls/.
+
+unhappy-path-testing: 4/4 unhappy cases PASS of 4 planned: amount 0 refused (T-01 step 3), stale decision refused (T-03 step 5), Approve/Reject race exactly one refused in 3 of 3 runs (T-03 step 6), 5 of 5 demo accounts refused with demo mode off (T-05); evidence tests/results.jsonl
+journey-proof: 4/4 journeys PASS of 4 planned (T-01, T-02, T-03, T-04), 22 of 22 steps; positive control: T-03 with the fresh status check removed went red at 3 of 7 steps (docs/progress/controls/T-03-mutant-fresh-check-removed.txt); data rung read back in the UI as a second role (T-02: req_alice sees Approved by appr_carol); liveness reference for the negative claim (T-04 step 2)
+security-is-not-a-later-script: S-check 7 of 7 items answered: 2 of 2 entities have access rules for 2 of 2 module roles, granted in the same apply as the entities (row 04; role-matrix read back in docs/progress/row13-prove.txt); both module roles in a user role; editable widgets have write (Title, Amount, Department on own Drafts); every page role has execute on its microflows (0 CE2729 in MxBuild); acting user from $currentUser (SUB_Requisition_Decide; no input object carries a user); built model matches the brief's access table; posture-view: 0 findings; isolation proven by T-04
+app-rule 1: PASS T-03: row lock (LockVersion update) then fresh re-read and status check; stale decision refused and Approve/Reject race with exactly one winner in 3 of 3 runs; mutant control red
+app-rule 8: PASS committed Default configuration: DemoMode false, DemoPassword "-" (no secret), 2 constants, 0 hold a key, password or token; platform demo users off and removed; MxAdmin password replaced by a discarded random value; T-05: 5 of 5 demo accounts refused with demo mode off, T-01..T-04 sign in with it on. Caveat: git commits before row 12b still hold the old demo password in the model
+app-rule 9: PASS 3 indexes for 3 list filter/sort attributes: Status (both list XPaths and the Approver access rule), SubmittedOn (Approver_Home sort), createdDate (Requester_Home sort); System.owner is the owner association (access-rule XPath), indexed by the platform

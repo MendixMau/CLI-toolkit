@@ -1,0 +1,7 @@
+# derived from tests/results.jsonl (newest run per test id) by the lead; journey-runner.js is not on the Mendix CLI route
+test	run	planned	pass	fail
+T-01	2026-11-26T09:04:00.042Z	6	6	0
+T-02	2026-11-26T09:04:09.403Z	4	4	0
+T-03	2026-11-26T09:05:17.490Z	7	7	0
+T-04	2026-11-26T09:05:44.649Z	5	5	0
+T-05	2026-11-26T09:03:26.307Z	5	5	0
