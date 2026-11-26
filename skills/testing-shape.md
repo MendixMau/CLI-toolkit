@@ -10,9 +10,9 @@ and the guard for each. Job 2 is why this skill exists; if you shorten it, do no
 | Need | Read |
 |---|---|
 | Playwright harness setup, widget discovery, suite structure | `e2e-harness-base.md` (shared toolkit) |
-| Data assertion mechanics | UI read-back, or an assert microflow `(run-microflow! 'Mod.Flow)` (`fixture-seeding.md`); HAM's debugger reads objects at a breakpoint (`mendix-app-run` references/debugging.md), not yet run by us |
+| Data assertion mechanics | UI read-back, an assert microflow `(run-microflow! 'Mod.Flow)`, or the debugger at a breakpoint (`fixture-seeding.md`) |
 | The run → fix → re-run loop shape | `qa-loop-goal-pattern.md` (shared toolkit) |
-| Unit-test syntax and the runner | `(skill 'mendix-microflows "references/unit-tests.md")`: HAM writes and checks `UT_` flows; they run from UnitTestOverview in the running app (UnitTesting Marketplace module required). Not yet run by us. |
+| Unit-test syntax and the runner | `(skill 'mendix-microflows "references/unit-tests.md")`; the UnitTesting module is not obtainable without Marketplace credentials, not run by us. Fallback: §5 "Unit tests" |
 | Why a green UI report can still be lying | **§4a below** — merged in, no longer a separate file |
 | The deep five-rung version of "prove it", with per-rung non-vacuity controls | `journey-proof.md` (shared toolkit) |
 | Unhappy paths after the journeys are green — requirement-cited cases, house-rules fallback for UNSPECIFIED, GAP counts with a denominator | `unhappy-path-testing.md` (shared toolkit) |
@@ -37,8 +37,8 @@ and the guard for each. Job 2 is why this skill exists; if you shorten it, do no
 |---|---|---|---|
 | **UI** | Playwright walks the screen | Can a person complete the flow? | **yes** |
 | **Data** | Read the row back in the UI as a second role, or an assert microflow (`(run-microflow! 'Mod.Flow)`) | Did the write actually land? | **yes** |
-| **Unit** | `UT_` microflows, run from UnitTestOverview (row above) | Is the logic right on its own? | optional |
-| **Trace** | `(app-trace)` (HAM `mendix-app-run`): the last request's microflows and activities, `(failed ...)` on an error; our run pending | Which microflow fired, and did any activity error? | optional |
+| **Unit** | A throwing `TEST_` microflow run with `run-microflow!` (row above) | Is the logic right on its own? | optional |
+| **Trace** | Count `Call microflow M.F` in `(app-trace 100)` before and after the step, at least 1 s after it ends: expect +1 (activities and `(failed "…")` show). Never plain `(app-trace)`: last request only (probeC 30-33) | Which microflow fired, and did any activity error? | optional |
 
 That is the whole vocabulary. **No tiers, no numbers, no depth levels.** An earlier draft used a
 numbered four-tier ladder; it was dropped on 2026-08-05 because the numbers collided with a
@@ -67,8 +67,7 @@ that never landed; a row can land while the screen is unreachable. Neither subst
 
 **Why Trace exists at all.** A correctly configured import-mapping activity that silently does not
 run is invisible to `(microflow-view 'M.MF)`, to `(diagnostics-of 'M 'error)` and to the gate build. The UI
-is green, the page renders, the list is simply empty. Trace is the only instrument that sees it. Until our
-`(app-trace)` run is recorded, also read `(app-log 'error)` over the action window; name on the row which ran.
+is green, the page renders, the list is simply empty. Trace is the only instrument that sees it.
 
 ---
 
@@ -82,11 +81,11 @@ written by `bin/init-project.sh`, appended to older projects by `bin/sync-projec
 > two optional additions, both with a real cost:
 >
 > - **Unit tests** — check a microflow's logic on its own. Written by the agent, run by a person from
->   UnitTestOverview (needs the UnitTesting Marketplace module). **Project default: no.**
+>   a throwing `TEST_` microflow (the UnitTesting module needs Marketplace credentials). **Project default: no.**
 > - **Trace (OpenTelemetry)** — see inside the running app: which microflow fired, and whether a step
 >   errored even though the screen looked fine. Worth it where a module **calls out** to something —
 >   a REST call, an import mapping, external data — because that is where failures get swallowed.
->   On Mendix CLI: `(app-trace)` (not yet run by us); `(app-log 'error)` is the fallback.
+>   On Mendix CLI: the `(app-trace 100)` count (§1).
 
 **Then two rules on top, and only two:**
 
@@ -104,8 +103,8 @@ written by `bin/init-project.sh`, appended to older projects by `bin/sync-projec
 **Declared in the build plan**, per module, alongside the base set (§3).
 
 > **Why Trace mattered.** In the 2026-08-05 per-module fan-out, 3 real model bugs were found and **2 of
-> the 3 were found by Trace alone**. HAM's `(app-trace)` reaches activity level with
-> `(failed ...)`; until our own run is recorded, the class also needs `(app-log 'error)` plus UI and Data.
+> the 3 were found by Trace alone**. `(app-trace 100)` reaches activity level with
+> `(failed ...)` (V 11.16.1, probeC 31).
 
 ---
 
@@ -263,6 +262,8 @@ so the next person argues with the incident rather than with the rule.
 | **UI** | A hand-written `step()` that **returns** a defect string: the runner treats only a throw or `false` as failure, so the step reads PASS (5 false-PASS rows in one cook-off, #567, 2026-10) | Use lib.js `step()` (a returned string is FAIL), or throw on any non-empty return; a planted defect step must read FAIL |
 | **Data** | Asserting a row *exists* when seed data already satisfied the assertion | Assert on the **new** row — count delta or a fresh unique key. Never bare existence. |
 | **Data** | "No items found" has **five** distinct causes and looks identical for all five | Measure with an instrument; never infer the cause from the empty state |
+| **Data** | **A `run-microflow!` reply read too early is the previous call's**: three calls 65 ms apart all answered `PROBE_Add (ms 4.55)`; the trace showed 6 of 6 ran (probeC 42-43) | 1.5 s between calls |
+| **Unit** | **A test microflow that returns false still reads `finished`**: `TEST_Probe_FailBool` → `(finished (ms 0.35))`, `TEST_Probe_FailString` → `(finished (ms 0.32))` (V 11.16.1, probeC 70) | A test fails by throwing; only `failed` is a fail |
 | **Unit** | **A unit runner can silently drop the first test** when the file opens with a header comment. The count looks plausible and nothing warns (2026-08-05, old engine). | No Mendix CLI equivalent (no unit runner). If a project has one: compare the listed count against the file's test count before trusting a run. |
 | **Unit** | **Expectation forms other than plain equality can be dropped silently** — `length(...)`, `!= empty`, `> 0` parsed to no visible assertion, 8 of 14 tests in the only file in existence (2026-08-05, old engine). | No Mendix CLI equivalent. If a project has a unit runner: write every expectation as plain equality and confirm each test lists its expectation. |
 | **Data** | **A flow that commits, tested only through what the screen shows right after the action**: the page reads the in-memory object, so it passes with the `commit` deleted (a seeded `commit` removal went undetected by the existing test and by two agent runs, 2026-11) | Read the row back from a **fresh load**: reload the overview, or open it as a second role, and assert the new value there. Do not read back inside the same page session. A requirement that says "stored" owes this check even if the flow as written has no `commit` |
@@ -393,6 +394,7 @@ with "click Run in Studio Pro" is no test precondition: it blocks every run on a
 | Verify it is actually up | `(app-status)`. **Do not infer "up" from the absence of an error.** |
 | Server-side error text (the browser shows only a generic dialog) | `(app-log 'error)` over the action window |
 | Gate build | `bin/mendix-gate.sh check` and `(diagnostics-of 'M 'error)` |
+| Same data before every run | `(restore-app-data! 'clean)`, 11 s (`fixture-seeding.md`) |
 
 No Mendix CLI equivalent for the mxcli run flags (`--watch`, `--hub` tunnel, `--test-endpoint`, `--attach`, a
 scratch-copy test run): skip them. If unsure of a form, load server skill `mendix-project` before inventing one.
@@ -402,18 +404,14 @@ an old log line mentions. A suite that hardcodes `APP_PORT ||= '8081'` hits a de
 "the app is broken". **Do not hardcode and do not remember: measure.** Read the URL from the `(start-app!)` result
 with `(assq 'url (cdr r))`.
 
-**Scheduled events may be off in a local run.** On the old engine's local run the runtime log read
-"Synchronizing scheduled events: None", so job-driven behaviour was never exercised and a journey over it could
-only pass vacuously or fail for the wrong reason (2026-09-26, Mendix 11.13.0). No Mendix CLI equivalent known for
-switching scheduled events on: read `(app-log)` for the "Scheduling ..." line, and if it is absent say so on the
-row (INVALID for the timer part), never a pass. Keep journeys that count rows exactly on a start where no timer
+**Scheduled events run locally** (V 11.16.1, probeC 61-64; on 11.13.0 they were off, 2026-09-26): an `'enabled`
+event fired every minute. Prove it with `Call queued task M.SCE_…` in `(app-trace 100)`; if absent, the row is
+INVALID for the timer part, never a pass. Keep journeys that count rows exactly on a start where no timer
 moves the data.
 
-**A gate build while the app serves can break the running client.** A deploy-target build rewrites
-`deployment/web/` and drops the bundle the runtime serves: the runtime keeps answering 200, but every page load
-404s on `dist/index.js`, so a journey's login hangs waiting for `.mx-page` and reads as a login or licence
-failure. The tell is `404 - file not found for file: dist%2Findex.js` in `(app-log 'error)`. Run
-`(start-app! 'keep-data)` after every gate build; never probe across one.
+**A gate build beside the running app is safe on 11.16.1**: 419 files rewritten under `app/deployment`, 0 failed
+responses, the next start a 1.9 s reload (probeC 92-96). On older engines it dropped the served bundle (tell: `404 -
+file not found for file: dist%2Findex.js` in `(app-log 'error)`). Run `(start-app! 'keep-data)` after every gate build.
 
 > ### Old route: Docker or any container is NOT a safe default if the app calls host services by `localhost`
 >
@@ -437,10 +435,11 @@ failure. The tell is `404 - file not found for file: dist%2Findex.js` in `(app-l
   actually under test. Assert against the wrong database and the result is meaningless in whichever direction
   it lands.
 - **No SQL or OQL channel on Mendix CLI.** The Data rung reads the row back in the UI as a second role, or runs an
-  assert microflow with `(run-microflow! 'Mod.Flow)`. Measure, do not infer.
+  assert microflow with `(run-microflow! 'Mod.Flow)`, or reads it at a breakpoint. Measure, do not infer.
 
-**Unit tests.** HAM writes and checks them; Mendix CLI cannot run them, so they run from UnitTestOverview in the
-running app (table at the top; not yet run by us). Where none ran, logic changes are proven by journeys plus the Data rung.
+**Unit tests.** A parameterless `TEST_`/`UT_` flow that THROWS on failure, `(run-microflow! 'M.TEST_x)` 1.5 s
+apart: `failed` = fail, `finished` = pass; a Boolean false or String return still reads `finished` (V 11.16.1, probeC 70). Where none ran, logic changes are
+proven by journeys plus the Data rung.
 §4's Unit rows apply to it.
 
 ---
@@ -453,8 +452,8 @@ running app (table at the top; not yet run by us). Where none ran, logic changes
 |---|---|
 | UI | Point the landing guard at a page you did not navigate to — it must fail |
 | Data | Run the assertion **before** the action — it must fail on the pre-state |
-| Unit | Change an expected value to a wrong one: it must fail. No Mendix CLI equivalent for the unit runner; applies only if a unit runner exists in the project. |
-| Trace | Assert on a microflow that did not run: it must fail, *not* pass vacuously on an empty span set. No Mendix CLI equivalent for OTel; applies only where a trace exists. |
+| Unit | Change an expected value to a wrong one: it must fail. On Mendix CLI: make the `TEST_` flow throw; it must read `failed`. |
+| Trace | Assert on a microflow that did not run: it must fail, *not* pass vacuously on an empty span set. On Mendix CLI: its `(app-trace 100)` count must stay flat. |
 
 Run the control once when the suite is authored, and again whenever an assertion is rewritten.
 

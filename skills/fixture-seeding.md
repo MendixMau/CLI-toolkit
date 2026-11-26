@@ -80,10 +80,8 @@ Write the use case in three sentences first (who, what they do, what they see). 
 
 ## 2–3. Measure and classify — the assert microflow
 
-`(run-microflow! 'Mod.Flow)` answers `(finished (ms n))` or `(failed "message" (ms n))`. HAM's guidance: at a
-breakpoint it answers `(paused ...)` with the variables, read by `paused-list` (`mendix-app-run` references/debugging.md);
-not yet confirmed by our own run. So a measurement is a microflow that fails on purpose
-when the fixture is short (V 11.16.1):
+`(run-microflow! 'Mod.Flow)` answers `(finished (ms n))` or `(failed "message" (ms n))`, no data. So a measurement is
+a microflow that fails on purpose when the fixture is short (V 11.16.1):
 
 - Count the rows, decide, and in the short branch evaluate
   `parseInteger('Assertion failed: expected at least 3 Item objects, found ' + toString($ItemCount))`.
@@ -92,13 +90,19 @@ when the fixture is short (V 11.16.1):
   The reply echoes the expression text, not its value (below), so the count found is **not**
   returned: the bar in the message is all you learn. A flow stops at its first shortfall, so write
   one assert flow per element and state how many ran (A of A).
+- **The number itself, when the UI cannot show it: the debugger.** `(add-breakpoint! (list-ref (microflow-objects
+  flow) 3))`, `run-microflow!` answers `(paused "<id>" … (variables … (variable "C" long 57)))`; `(step! "<id>" 'over)`,
+  `(paused-object "<id>" "Var")` returns every attribute; then `(continue! 'all)` and `(remove-breakpoint! 'all)`.
+  A list filled only by a Count aggregate shows `empty` (V 11.16.1, probeC 50, `probe/count.sh`;
+  `(skill 'mendix-app-run "references/debugging.md")`).
 - No parameters; it runs as the **system user**. It proves the rows exist, not that a role can
   see them: that is the landing-page check under "Done when".
 
-**Stale replies (F-5, field run 2026-11-26).** Calls a second or two apart returned the PREVIOUS reply byte for
-byte: assert `(failed ... (ms 22.73))`, seed `(finished (ms 19.03))`, assert again `(failed ... (ms 22.73))` though
-the seed had run; after a 6 s pause a fresh `(ms 5.87)`. An `(ms n)` identical to the previous reply is stale: pause
-about 5 s and call again. The fail-then-pass proof counts fresh replies only; record each `ms`.
+**Wait 1.5 s between `run-microflow!` calls (F-5).** The reply is read from the newest readable trace, readable about
+1 s after the flow ends: calls 65 ms apart returned the previous reply byte for byte though the work ran every time
+(trace 6 of 6); 1.5 s apart every reply was fresh (V 11.16.1, probeC 41-44). Field run: assert `(failed ... (ms
+22.73))`, seed, assert again `(failed ... (ms 22.73))` though the seed had run. The fail-then-pass proof counts fresh
+replies only; record each `ms`.
 
 **Run it before seeding. `failed` on the unseeded app is the measurement and the control in one.**
 An assert never seen to fail is decoration. The recorded control answered
@@ -159,10 +163,10 @@ that fails the policy inside an after-startup account create aborts the boot
 to a demo user (Employee → Account) is a seed-flow step: retrieve the account by name, guard on it.
 Whether demo-user accounts already exist when an after-startup flow runs is UNVERIFIED 11.16.1.
 
-**Demo accounts by a DemoMode constant (app rule 8): no route yet.** `start-app!` takes no configuration
-(`(describe 'start-app!)`: `keep-data`, `full`, `background`). The field run (F-22) used constants `DemoMode` /
-`DemoPassword`, an after-startup flow creating the accounts when on, and a script setting the Default configuration on
-for one start and off right after. Record the route taken in PROJECT.md.
+**Demo accounts by a DemoMode constant (app rule 8): the local secret channel.** Constants `DemoMode` / `DemoPassword`
+stay off and empty in the model; an after-startup flow creates the accounts when on. A local start switches it on
+through `app/.mendix-cache/cli/constants.json` (keys `"<Module>.<Constant>"`) or `MX_<Module>_<Constant>` in the MCP
+server's environment; `start-app!` reads both (V 11.16.1, probeC 08, 80, 81). Record the route taken in PROJECT.md.
 
 Setting the after-startup microflow: the runtime setting is `afterStartupMicroflow`
 (`mendixcli-gotchas.md`); the form that sets it is not recorded here (UNVERIFIED 11.16.1): find it with
@@ -183,8 +187,8 @@ after-startup flow from an old script (it drops every step left out, silently).
 - **Wrong password → lockout.** Retries block the account, and the *next* run then fails for a
   different reason than the original one (a placeholder password locked two demo accounts for ~5 min
   each). No Mendix CLI equivalent for reading the blocked flag: wait it out or restart, do not loop.
-- **Session cap.** A trial licence answers HTTP `402` once the cap is hit and the next login reads as
-  a wrong password: restart with `(start-app! 'keep-data)`, do not retry in a loop.
+- **Session cap: 6 concurrent sessions.** The 7th sign-in answers HTTP `560` "Maximum number of sessions
+  exceeded" (sessions, not users) and reads as "Sign in failed" (V 11.16.1, probeC 100-103): restart with `(start-app! 'keep-data)`, do not retry in a loop.
 - **`(start-app!)` without `'keep-data` empties the database.** It is the reset, and it is also how a
   seeded state is lost by accident.
 - **View and external entities cannot be seeded.** A view entity is computed and an external entity
@@ -219,13 +223,11 @@ control: the same assert after plain `(start-app!)` answered `failed`.
 
 A positive-control run **writes real rows** — one transactional table went 50 → 57 in a single
 control run (`journey-proof.md`). So the fixture must be re-establishable to a known baseline between
-a real run and a control run. On this route the baseline is `(stop-app!)`, `(start-app!)` (empty), the
-seed flow, the assert: decide that *before* you need it, and record it. It only works when the seed
-is idempotent and complete, which most hand-written ones are not.
-
-HAM's guidance: `(save-app-data! 'clean)` keeps a copy of the data and `(restore-app-data! 'clean)` puts it back,
-"so each test run starts from the same data" (`mendix-app-run`); not yet confirmed by our own run. Until it is,
-keep the empty-start baseline above as the one you can prove.
+a real run and a control run. **The reset: `(save-app-data! 'clean)` once after seeding and the assert (12.7 s, it
+stops and restarts by itself; `(app-data-snapshots)` lists it), then `(restore-app-data! 'clean)` before each test
+run (11.2 s, no stop, row count back exactly; sessions in the snapshot come back too).** The snapshot survives
+`(stop-app!)` and a plain `(start-app!)`: empty database, restore brought it back in 10.4 s (V 11.16.1, probeC 20-23).
+Decide that *before* you need it, and record it.
 
 ### Workflow data: abort through the runtime
 

@@ -71,9 +71,9 @@ scheduled event (HAM `(skill 'mendix)` SKILL.md:26-30 states the same rule). Jav
 JSON structures, import/export mappings and Send REST have model forms on 11.16.1 (`(skill 'mendix-integrations)`;
 ran clean in `run-lisp`, runtime UNVERIFIED, mendixcli-gotchas "FIXED on 11.16.1"): build them with those forms and
 prove the call at Stage 6; the Java pair is the fallback when the runtime fails. A recurring job is a scheduled event
-created with `'enabled` (HAM mendix-resources scheduled-events-and-queues.md:18; HAM mendix-app-run SKILL.md:39: enabled
-events run locally). Our 11.16.0 run saw none run locally (B-11): that is a "conflict: re-test" in mendixcli-gotchas,
-so prove the event fires at Stage 6 before anyone writes a Java timer, and record the result. Each Java action has a
+created with `'enabled` (HAM mendix-resources scheduled-events-and-queues.md:18); it runs locally, two enabled
+events too (V 11.16.1, probeC 61-64), so no Java timer: prove the event fires at Stage 6 with `(app-trace 100)`
+(`Call queued task M.SCE_…`) and record the result. Each Java action has a
 one-line reason in `docs/progress/DECISIONS.md`. Two schedulers for one job is a defect: pick the event or the timer.
 **PROOF** `module-review` lists every Java action with its reason; one without a reason fails the review.
 
@@ -81,15 +81,15 @@ one-line reason in `docs/progress/DECISIONS.md`. Two schedulers for one job is a
 **BUILD** Demo accounts only when a `DemoMode` constant is on; no default API key; no shared admin password; the
 MxAdmin password is not `1`. Keep secret values out of the committed model when the project allows it, and document
 how the start script puts them in.
-**KNOWN GAP (build1 F-22, V 11.16.1)** No platform route: `start-app!` takes no configuration (`(describe 'start-app!)`:
-`keep-data`, `full`, `background`), the platform demo users keep plain passwords in the model, and the blank app from
-`init-project.sh --blank` ships `adminPassword "1"` and two template demo users. Route build1 used: constants `DemoMode`
+**ROUTE (V 11.16.1, probeC 08, 80, 81)** The local secret channel: the model keeps `DemoMode` and `DemoPassword` at an
+empty or off default; a local start reads `app/.mendix-cache/cli/constants.json` (keys `"<Module>.<Constant>"`) or
+`MX_<Module>_<Constant>` in the MCP server's environment; `start-app!` reads both at each start, no model edit, no
+value in the model files (HAM mendix-resources references/constants.md:24-26). The platform demo users keep plain
+passwords in the model, and `init-project.sh --blank` ships `adminPassword "1"` and two template demo users. Build1's route: constants `DemoMode`
 (`"false"`) and `DemoPassword` (`""`) committed off; an after-startup microflow that creates or activates the demo
 users when `DemoMode` is on and the password has 12+ characters, and deactivates them otherwise (`scripts/12a-demomode.scm`);
 platform demo users off and `adminPassword` replaced by a value generated at send time (`scripts/12b-security.scm`); a
-local start switches demo mode on for that start only. Untested alternative: HAM `start-app!` reads
-`MX_<Module>_<Constant>` from the environment or `.mendix-cache/cli/constants.json` at each start (HAM mendix-resources
-references/constants.md:24-26), which would switch it without a model edit.
+local start switches demo mode on through the channel above.
 **PROOF** Start with demo mode off: no demo account signs in. Start with it on: every DEMO-USERS row signs in.
 **GATE ROW (kit round 2)** Also read the committed Default configuration (the `.mpr` / `settings` as committed, not the
 running app): `DemoMode` is off, and no constant holds an API key, password or token. Round 2 shipped demo mode on in

@@ -333,9 +333,9 @@ Every row is one of five kinds, sharing one numbering and one dependency graph. 
   Produces names every document the row writes, shared ones included (pages, navigation,
   after-startup, shared microflows): the parallel ready set excludes overlapping writers.
 - **`PROVE`** — headless and mechanical, mid-phase. A `curl`, a view read-back (`(entity-view 'M.E)`, `(page-view 'M.P)`).
-  No Mendix CLI equivalent for a unit-test PROVE row: there is no unit runner (`testing-shape.md` §2),
-  so a data-shaped assertion is a view read-back, or the Data rung read back in the UI as a second
-  role. A check that suddenly fails after a tool change is surfacing findings it never
+  A unit-test PROVE row is a throwing `TEST_` microflow run with `(run-microflow! 'M.TEST_x)`, 1.5 s
+  apart: `failed` = fail (`testing-shape.md` §5; the UnitTesting module needs Marketplace credentials);
+  a data-shaped assertion is a view read-back, or the Data rung read back in the UI as a second role. A check that suddenly fails after a tool change is surfacing findings it never
   made before: treat those as bugs found, not regressions introduced.
 - **`RUN`** — start the app (`(start-app! 'keep-data)`), walk the happy path as a demo user.
 - **`HARNESS`** — invoke a named harness or skill (a `tests/lib.js` journey run, `wiring-sweep.md`, …).

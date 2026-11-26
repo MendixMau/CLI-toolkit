@@ -60,7 +60,7 @@ What varies by environment, in practice (this is the list to sweep for, not a ta
 |---|---|---|---|
 | 1 | **Model default** | the constant itself, in the `.mpr`, in git and Team Server | **yes — and it is the only channel a free node has** |
 | 2 | Default configuration value | the `.mpr`'s Default configuration: `(set-configuration-value! c 'Mod.Const "1")` (idioms table), then `bin/mendix-constants.sh body` through `apply` writes it into the `MicroflowConstants` custom setting (mendixcli-gotchas.md B-2) | no, local runs only |
-| 3 | Local constant store | No Mendix CLI equivalent: there is no `.mxcli/constants.json`. Skip this channel | n/a |
+| 3 | Local secret channel | `app/.mendix-cache/cli/constants.json` (keys `"<Module>.<Constant>"`) or `MX_<Module>_<Constant>` in the MCP server's environment; `start-app!` reads both at each start, the model keeps an empty default and no copy of the value lands in the model files (V 11.16.1, probeC 08, 80, 81; HAM mendix-resources references/constants.md:24-26). Keep `.mendix-cache/` out of git | no, local runs only |
 | 4 | Runtime environment variable | `CONSTANTS_<MODULE>_<NAME>` | yes, wherever you control the container |
 | 5 | Developer Portal constant | Environments → *env* → Constants | yes — **licensed nodes only** |
 

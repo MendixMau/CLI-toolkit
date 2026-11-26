@@ -92,13 +92,14 @@ page-bundle cycle in the gotchas), one `shot()`, open the PNG, the four question
 `start-app!` result (URL, `applied`), never paste it: it lists the sign-in user names (11.16.0 also the passwords). `(app-log 'error)` before guessing at a failure.
 A constant added or a module imported: `bin/mendix-constants.sh body` through apply, `(save!)` alone, start (B-2).
 
-**Browser test passes are the slow part.** Measured by us: restart 27 s, build 29 s (field run, 2026-11-26); browser
-tests 31 to 56 min per arm (pilot fix round). HAM's guidance: after a save, `(start-app!)` again answers `(applied reload)`
-when it took the change without a restart, `(applied restart)` (data kept) for entity changes, `(applied styling)` for
-`.scss` alone (`mendix-app-run`); not yet measured by us. Plain `(start-app!)` on a stopped app starts empty. So:
-- `mendix check` after every apply; it catches model errors without a restart.
-- Batch fixes: apply and check all rows of one flow, then one restart and one test pass, never restart per fix.
-- Run only the tests for the flows you touched between restarts; the full browser suite at module close and Stage 6.
+**The change loop on a running app** (V 11.16.1, probeC 10, 12-15): change, `(save!)`, `(start-app! 'keep-data)`, read
+the `(applied …)` word; no `(stop-app!)` between changes; gates may run beside it (gotchas). Page caption and microflow
+`(applied reload)` 2.2 s; new attribute `(applied restart)` 12.7 s, data kept; `.scss` `(applied styling)` 0.4 s (the
+first after a restart `(applied reload)` 8.3 s); first start `(applied start)` 28 s; the signed-in session survived
+each. Browser tests stay the slow part (31 to 56 min per arm). So:
+- `mendix check` after every apply.
+- Pages, microflows, styling: start and look after each fix; group domain-model changes into one 13 s restart.
+- Run only the tests for the flows you touched between changes; the full browser suite at module close and Stage 6.
 
 **Pipeline mode** (PROJECT.md `Pipeline mode:`, intake Q14; no line or an unknown value = `balanced`; env
 `MXTK_PIPELINE_MODE` wins; `bin/status.sh` prints the active mode). It sets how much runs between restarts:
@@ -134,8 +135,9 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
 - Stage 6: `testing-shape.md`, `journey-proof.md`, `unhappy-path-testing.md`, the PROOF rows of `mendixcli-app-rules.md`
   (race script, both parties, offline reload, calendar months and feeds, backend down, acting user from the session), `wiring-sweep.md`, `monkey-test.md` (rules
   ported to a lib.js script), `module-review.md` app-wide, with the test-agent and review-agent above. Gate: `bin/gate-check.sh <root> 6`.
-  Data rung: UI read-back as a second role; HAM's debugger reads live objects at a breakpoint (`paused-list`,
-  `paused-object`, `(skill 'mendix-app-run "references/debugging.md")`), not yet confirmed by our own run.
+  Data rung: UI read-back as a second role, or the debugger: `(add-breakpoint! …)`, `run-microflow!`, `(paused-object
+  "<id>" "Var")` (every attribute), `(continue! 'all)`, `(remove-breakpoint! 'all)` (V 11.16.1, probeC 50;
+  `(skill 'mendix-app-run "references/debugging.md")`).
 - Stage 7 (greenfield = close, migration = cutover decision): `bin/mendix-gate.sh build release --keep` produces the
   portable package outside the project (path printed); record it in PROJECT.md. `(export-package! "dir")` writes an
   .mpk for a hand-off. Then `close-the-loop.md`: a Mendix CLI trap → `docs/progress/FINDINGS.md` and one line in
