@@ -149,8 +149,8 @@ all, and never looks at a page.
 |------|-------------|-----|
 | UI (Playwright) | **always** | — |
 | Data (source of truth) | **always** — say which: count delta (UI read-back or assert microflow) \| upstream REST response \| documented n/a + the query proving it | `testing-shape.md` §1: "Data" means check the source of truth, not always query a database |
-| Unit (unit test, see `testing-shape.md` §2) | **no** / flows listed | **no** unless a flow has calculation, mapping, date/money logic, a Java action or REST call, or a fixed bug: list those below (`testing-shape.md` §2). Written as `UT_` flows, run from UnitTestOverview (`testing-shape.md` §1). |
-| Trace | **no** / yes | A module that **calls out** (REST, import mapping, external data) reads `(app-trace)` (HAM; our run pending) and `(app-log 'error)` over the action window |
+| Unit (unit test, see `testing-shape.md` §2) | **no** / flows listed | **no** unless a flow has calculation, mapping, date/money logic, a Java action or REST call, or a fixed bug: list those below (`testing-shape.md` §2). Written as throwing `TEST_` flows run with `run-microflow!` (`testing-shape.md` §5). |
+| Trace | **no** / yes | A module that **calls out** (REST, import mapping, external data) counts `Call microflow M.F` in `(app-trace 100)` (+1 per step) and `(app-log 'error)` |
 
 One line and a reason per flow; only these get tests.
 ```

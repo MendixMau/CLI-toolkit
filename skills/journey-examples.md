@@ -22,10 +22,12 @@ table (`architecture-blueprint.md` Step 3d) seeds it.
   route reads those fields. The old field-by-field tour is in git history (fork point `7d7594b0`).
 - The example journeys and the static validator this file used to walk through were cut (`LEAN.md`,
   "examples 23").
-- Trace rung: HAM's `(app-trace)` shows what the last request ran, microflows and activities with `(failed ...)`
-  on an error (`(skill 'mendix-app-run)`); lib.js does not call it and our own run is pending.
+- Trace rung: lib.js does not call it. Count `Call microflow M.F` in `(app-trace 100)` (through `read`) before and
+  after the step, at least 1 s after it ends: expect +1; activities and `(failed "…")` show. Never plain
+  `(app-trace)`: it is only the last request, usually a list refresh (V 11.16.1, probeC 30-33).
 - No data-read channel. The data rung reads the row back in the UI as a second role
-  (`journey-proof.md`, `testing-shape.md`); a seed is asserted with a microflow (`fixture-seeding.md`).
+  (`journey-proof.md`, `testing-shape.md`); a seed is asserted with a microflow or read at a breakpoint, and
+  `(restore-app-data! 'clean)` resets the data before a run (`fixture-seeding.md`).
 
 ## The shape
 
@@ -172,7 +174,7 @@ checked.
 | One step rerun alone after a fix | gate FAIL: incomplete run | rule 3 |
 | `row` is `T-1` in the script, `T-01` in the plan | `T-01 has no record in tests/results.jsonl: run it` | one spelling |
 | Wrong `DEMO_PW`, retried | a locked account; the next run fails for a different reason | stop after the first refusal (`fixture-seeding.md`) |
-| A context closed without `logout()` | a stranded session; later logins read "sign in failed" | always `logout(s)`; on HTTP `402` restart with `(start-app! 'keep-data)` |
+| A context closed without `logout()` | a stranded session; later logins read "sign in failed" | always `logout(s)`; 6 sessions max, the 7th sign-in is HTTP `560`: restart with `(start-app! 'keep-data)` (probeC 101) |
 | Treating an empty list as a feature failure | someone debugs the app for a fixture gap | INVALID, not FAIL; `fixture-seeding.md`'s cause table |
 | Control run against a demo baseline | the control writes real rows | re-seed after it (`fixture-seeding.md`) |
 

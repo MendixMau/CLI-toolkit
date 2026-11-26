@@ -121,23 +121,23 @@ with a line in CHANGELOG-HAM.md.
 - **`start-app!` also runs from `run-lisp` on 11.16.1** (MCP-only on 11.16.0, B-6); both refuse without MxBuild 11.16.1
   (MML2005). The shell route `mendix run-app app/App.mpr` = `bin/app-run.sh`: the fallback when MCP is down, a full build
   and an EMPTY database each start, same port as `start-app!`, so never both. (V 11.16.1)
-- **`run-microflow!` answers can be stale** (build1 F-5): calls a second or two apart returned the PREVIOUS result byte
-  for byte, "assert `(failed ... (ms 22.73))`, seed `(finished (ms 19.03))`, assert again `(failed ... (ms 22.73))` (stale,
-  the seed had run)", then "4 asserts in a row all `(finished (ms 3.96))`; after a 6 s pause a fresh `(ms 5.87)`".
-  Compare the `ms` value with the previous reply; identical = repeat after ~5 s; one reply is never the measurement. (V 11.16.1)
+- **A `run-microflow!` reply read too early is the previous one** (build1 F-5): it reads the newest trace, readable
+  ~1 s after a flow ends. Calls 65 ms apart returned the previous reply byte for byte though the work ran (trace 6 of
+  6); 1.5 s apart all were fresh. Space calls 1.5 s. (V 11.16.1, probeC 41-44)
 - **Seed data and run a microflow on a running app:** `(run-microflow! 'Mod.Flow)` through `apply`, no parameters, as the system user,
   answers `(finished (ms n))` or `(failed "message" (ms n))`. Without a breakpoint it returns no data, so read back
   with an assert microflow that fails (`parseInteger('...found ' + toString($n))` in a branch; an error end event right
-  after a decision is CE0710). With a breakpoint it returns `(paused … (variables …))` (HAM mendix-app-run
-  debugging.md:29-32; not run here). Only on an app `start-app!` started; the packaged app from `bin/start` needs an
+  after a decision is CE0710). With a breakpoint it returns `(paused "<id>" … (variables …))`; `(paused-object "<id>" "Var")` gives
+  every attribute; a list filled only by a Count aggregate shows `empty` (V 11.16.1, probeC 50). Only on an app `start-app!` started; the packaged app from `bin/start` needs an
   after-startup seed or psql. (V 11.16.1, `ham/SMOKE-LINUX-11.16.1.md`)
 - **Data survives a restart** (issue #11): PostgreSQL package route (`bin/mendix-postgres-run.sh` twice, same ids) and
   `(start-app! 'keep-data)`. Linux x64, PostgreSQL 16, once (`ham/DB-PERSISTENCE.md`). (V 11.16.1)
 - **`run-app` is HSQLDB only**; it ignores `MX_*` / `MXRUNTIME_*` database settings. For PostgreSQL:
   `create-portable-package`, then `bin/mendix-postgres-run.sh <app.zip>`. Never `include file("etc/Default")` in
   `Default.conf`: silently ignored (no logs, no admin user, `560`, "Security level should be set to CHECKEVERYTHING"). (V 11.16.1, L-19/L-20)
-- **Session cap:** an unlicensed runtime caps concurrent sessions (HAM mendix-app-run SKILL.md:63: HTTP 560; 402 seen
-  on 11.16.1, L-22): the journey lib signs out; restart (`keep-data`), never retry in a loop. A demo-user password under
+- **Session cap: 6 concurrent sessions** (unlicensed); the 7th sign-in fails HTTP 560 "Maximum number of sessions
+  exceeded", counting sessions, not users (V 11.16.1, probeC 100-103): the journey lib signs out;
+  restart (`keep-data`), never retry in a loop. A demo-user password under
   12 characters is CW8465; `bin/mendix-postgres-run.sh` refuses a short `MX_ADMIN_PASSWORD` too. (V 11.16.1)
 - **Constants leak in logs**: the runtime may log constant values as "Unknown configuration setting" warnings, and
   `MicroflowConstants` holds plain text. Read custom settings by name only; filter Configuration out of an `app-log`
@@ -145,10 +145,13 @@ with a line in CHANGELOG-HAM.md.
 - **Page bundles lost after a warm rebuild**: `check-build` or `start-app!` on a running app rewrote `deployment/web`
   with only `dist/index.js` (404 `dist/pages/M.P.js`, "An error occurred"). After every start curl one
   `dist/pages/<Module.Page>.js` for 200; on 404 `(stop-app!)`, move `deployment/web` aside, `(start-app! 'keep-data)`. (rc.10, 18 losses in one run)
-- **`bin/mendix-gate.sh build` rewrites `deployment/web`**: a runtime still on the old model answers new bundles with
-  "Executing runtime operation failed for security reasons". Restart right after a build gate. (V 11.16)
-- **Two enabled scheduled events stopped the runtime** (HOCON "Key … may not be followed by token" in
-  StudioPro.conf): keep at most one enabled for local runs until re-tested; 11.16.1 accepts two with info CI8436. (rc.2)
+- **Gates beside a running app are safe**: `check` 2 s, `build` 32 s (419 files rewritten under `app/deployment`, 0
+  failed responses); the next `(start-app! 'keep-data)` is a 1.9 s reload. (V 11.16.1, probeC 90-96)
+- **Scheduled events run locally**, two enabled ones too (info CI8436); the Java timer and the two-events stop (rc.2,
+  B-11) are not reproduced. A log step writes its expression text literally; the app log covers only the last start.
+  Never the `ScheduledEventExecution` custom setting (broke every package build, B-12). (V 11.16.1, probeC 61-64)
+- **An `app-log` answer over 18,000 characters is cut** (`(truncated 2) (size 18042) (limit 18000)`): filter inside
+  Lisp. `mendix-serve.sh stop` then `start` refused for a few seconds once, on the old lock. (probeC 62, 80)
 - A project-root `package.json` with `"type": "commonjs"` breaks MxBuild's web bundle: Playwright lives in `tests/`. (rc.10)
 - **Sign-in screen** is `theme/web/login.html` (HAM mendix-pages SKILL.md:58-60): keep its ids (usernameInput,
   passwordInput, loginButton, loginMessage); the runtime's login_i18n.js re-labels it. (V 11.16)
@@ -179,11 +182,6 @@ only a server restart freed them, and the rest was replayed from the row scripts
 
 Our field result and HAM's text disagree and nothing on 11.16.1 settled it. Test once, keep the winner, delete the other.
 
-- **Scheduled events locally:** HAM mendix-app-run SKILL.md:39 "Enabled scheduled events run locally" (a new one is
-  off until `'enabled`, mendix-resources scheduled-events-and-queues.md:18). Ours (V 11.16, B-11): an enabled event did
-  not run ("Synchronizing scheduled events: None"); custom settings `ScheduledEventExecution` SPECIFIED +
-  `MyScheduledEvents` ran it but broke every MxBuild package build ("Argument_AddingDuplicateWithKey", B-12); arm H used
-  a Java `ScheduledExecutorService` timer from the after-startup. Conflict: re-test.
 - **Widget-only .mpk:** HAM marketplace-modules.md:11 `(import-module! "path/Widget.mpk")` puts it in `widgets/`. Ours:
   `mendix module-import` refused one, exit 117; we copied it to `widgets/` (V 11.16.1 model). Conflict: re-test.
 - **Secret constant default:** HAM mendix-resources constants.md:21-22 wants an empty default and reports a default on a

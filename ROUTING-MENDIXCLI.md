@@ -88,35 +88,35 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 | Workflow task page or inbox | <company-brain>/skills/task-page-pattern.md | T: `list snippets in WorkflowCommons` = `(documents 'Snippet 'WorkflowCommons)` |
 | Designing or reviewing a workflow's shape | skills/workflow-structure-rules.md | T: the shape rules hold for any writer. The MDL "proven / hand-add in SP" table does not apply. `mxcli check` = `(diagnostics-of 'M 'error)` + `bin/mendix-gate.sh check` |
 | Collapsible sidebar nav | skills/learned-sidebar-collapse-icons.md | T: an icon per menu item; the form is UNVERIFIED: `(apropos "menu")`, read back with `(navigation-view)`; CSS part as written |
-| A constant, a key, a PAT | skills/learned-constants-and-secrets.md | T: values live in the Default configuration; `bin/mendix-constants.sh body` (through apply) writes them into the MicroflowConstants custom setting (mendixcli-gotchas.md B-2), re-run after every constant change. No `.mxcli/constants.json`. Values reach the model only through the project secrets route (PROJECT.md), never an MCP call |
+| A constant, a key, a PAT | skills/learned-constants-and-secrets.md | T: values live in the Default configuration; `bin/mendix-constants.sh body` (through apply) writes them into the MicroflowConstants custom setting (mendixcli-gotchas.md B-2), re-run after every constant change. Local secret channel: `app/.mendix-cache/cli/constants.json` or `MX_<Module>_<Constant>` in the MCP server's environment, read by `start-app!` (probeC 08, 80). Values reach the model only through the project secrets route (PROJECT.md), never an MCP call |
 
 ### After each merge
 
 | Trigger | File | Class: note / Mendix CLI translation |
 |---|---|---|
 | Gate per row, before the next row | skills/iterative-build-loop.md | T: next row only after this one passes: dry run clean, `apply`, merge, `(save!)`, `bin/mendix-gate.sh check` prints `GATE check PASS`, row's coverage items checked. The `done-` rename = TIMELOG row + `Step <n>` commit. Skip exec.sh, SP reopen. Loop: skills/mendixcli-build-loop.md |
-| After every page row | skills/ui-loop.md | T: `(save!)`, `(start-app! 'keep-data)`, one lib.js `shot()`, four questions. No fidelity score; the owed-look list is kept by hand |
+| After every page row | skills/ui-loop.md | T: `(save!)`, `(start-app! 'keep-data)` (read `(applied …)`: `reload` ~2 s, `restart` ~13 s for the domain model, no stop between), one lib.js `shot()`, four questions. No fidelity score; the owed-look list is kept by hand |
 | Any claim that a UI works | <company-brain>/skills/verify-rendered-ui-by-looking.md | N |
 
 ### PROVE and RUN rows (testing)
 
 | Trigger | File | Class: note / Mendix CLI translation |
 |---|---|---|
-| Before calling a module tested; re-run after a change | skills/testing-shape.md | T: UI + Data rungs and the false-green register hold. Data rung = UI read-back or an assert microflow run with `(run-microflow! 'Mod.Flow)`. Lane = what the merged branch changed (UI-only vs logic). Unit: HAM writes `UT_` flows, run from UnitTestOverview; trace: `(app-trace)`; neither yet run by us |
-| Seed data needed; pages empty | skills/fixture-seeding.md | T: choose rows by use. Seed flow + `(run-microflow!)`, assert flow `failed` then `finished` (fresh `ms` each, F-5), accounts by `add-demo-user!`. `(start-app! 'keep-data)` keeps them. No SQL channel |
-| Setting up the e2e harness | skills/e2e-harness-base.md | T: suite shape and widget discovery hold. Helpers = lib.js. No SQL channel; HAM's debugger reads objects at a breakpoint (`paused-list`), not yet run by us: say which you used |
+| Before calling a module tested; re-run after a change | skills/testing-shape.md | T: UI + Data rungs and the false-green register hold. Data rung = UI read-back or an assert microflow run with `(run-microflow! 'Mod.Flow)`. Lane = what the merged branch changed (UI-only vs logic). Unit: a throwing `TEST_` flow run with `run-microflow!` 1.5 s apart (UnitTesting module: needs Marketplace credentials, not run by us); trace: the `Call microflow M.F` count in `(app-trace 100)`, +1 per step (probeC 30-33, 70) |
+| Seed data needed; pages empty | skills/fixture-seeding.md | T: choose rows by use. Seed flow + `(run-microflow!)`, assert flow `failed` then `finished` (calls 1.5 s apart, F-5), accounts by `add-demo-user!`. `(save-app-data! 'clean)` once, `(restore-app-data! 'clean)` before each run (probeC 20-23). No SQL channel |
+| Setting up the e2e harness | skills/e2e-harness-base.md | T: suite shape and widget discovery hold. Helpers = lib.js. No SQL channel; the debugger reads objects at a breakpoint (`paused-object`, probeC 50): say which you used |
 | Writing a scenario run | project-bin/journeys-lib.js (project: tests/lib.js) | Mendix CLI: login, xas-checked logout, `step()`, `pickCombo`, `shot` |
-| Proving a module's journey | skills/journey-proof.md | T: claims, named positive controls and verdict rules hold. Runner = lib.js `step()`, not journey-runner.js (spawns `mxcli oql`). Data rung = read the row back in the UI as a second role. Order rung: `(app-trace)`, our run pending |
+| Proving a module's journey | skills/journey-proof.md | T: claims, named positive controls and verdict rules hold. Runner = lib.js `step()`, not journey-runner.js (spawns `mxcli oql`). Data rung = read the row back in the UI as a second role, an assert microflow or the debugger. Order rung: `Call microflow M.F` count in `(app-trace 100)` (probeC 33) |
 | Writing a journey contract | skills/journey-examples.md | Mendix CLI: the lib.js helper table, what `step()` counts as PASS, the `record()` fields |
 | Any UI test run | <company-brain>/skills/ui-safety-net.md | T: guards a–c (sign-out, error dialog, console/HTTP) hold. Guard d reads `.mxcli/runtime.log`: use `(app-log 'error)` over the action window. Skip OTel |
 | An e2e step reports a UI defect | skills/e2e-locators-that-lie.md | N: the shared copy is the newer one; PT copy also N |
 | Beyond the happy path | skills/unhappy-path-testing.md | T: DESCRIBE = `(page-view)` / `(entity-view)` for required fields and lengths |
 | Every module before done; a click does nothing | skills/wiring-sweep.md | T: `playwright-cli` (must be on PATH; the kit does not install it) or lib.js. Element list from `(page-view 'M.P)`, page set from `(documents 'Page 'M)` |
-| Fuzz net after journeys pass | skills/monkey-test.md | T: rules hold. NOT RUN with the reason, or a lib.js script with `(app-trace)` (our run pending) and `(app-log 'error)` as the server arm |
+| Fuzz net after journeys pass | skills/monkey-test.md | T: rules hold. NOT RUN with the reason, or a lib.js script with `(app-trace 100)` and `(app-log 'error)` as the server arm |
 | A grid or list shows empty | skills/empty-widget-triage.md | T: UI / data / security split holds. SHOW SECURITY MATRIX = `(role-matrix 'M)`; DESCRIBE ENTITY = `(entity-view 'M.E)`; rebuild = `(start-app! 'keep-data)`; no OQL count |
 | Validation messages vanish; date input odd | <company-brain>/skills/mendix-runtime-validation-race-and-native-date.md | N |
-| Parallel runs; a batch over 20 min | <company-brain>/skills/trial-licence-budget.md | T: 6-seat and 2–4 h limits hold. licence-budget.py reads `.mxcli/runtime.log`: read `(app-status)` (`license`, `sessions`) and `(app-statistics)`. Seat jam fix = restart (keep-data) |
-| Load test, on request only | skills/load-test.md | N: target picked by response size, said in the report; `(app-trace)` shows what a request ran (our run pending); helpers = lib.js; `(app-log 'error)` |
+| Parallel runs; a batch over 20 min | <company-brain>/skills/trial-licence-budget.md | T: 6-seat and 2–4 h limits hold. licence-budget.py reads `.mxcli/runtime.log`: read `(app-status)` (`license`, `sessions`) and `(app-statistics)`. 6 sessions, the 7th sign-in HTTP 560 (probeC 101). Seat jam fix = restart (keep-data) |
+| Load test, on request only | skills/load-test.md | N: target picked by response size, said in the report; `(app-trace 100)` shows what requests ran (probeC 31); helpers = lib.js; `(app-log 'error)` |
 
 ### Module close
 

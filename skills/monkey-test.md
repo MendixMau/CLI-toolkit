@@ -3,12 +3,13 @@
 **Applies to:** any built module with a page a user can type into.
 **Instrument:** none that runs whole on Mendix CLI 11.16. `tests/e2e/monkey.js` (old route) reads OTel
 spans for half its oracle and does not run here (its run is FAULT every time, verdict table). The trace
-rung is no longer missing: HAM's `(app-trace 5)` gives the last requests' microflows and activities, with
-`(failed "message")` where one errored (`(skill 'mendix-app-run)`); our own run is pending. Two legal outcomes:
+rung is no longer missing: `(app-trace 100)` gives the last requests' `Call microflow M.F` spans with each
+activity and its ms, and `(failed "…")` where one errored; read it at least 1 s after the round ends, never plain
+`(app-trace)` (last request only) (V 11.16.1, probeC 30-33). Two legal outcomes:
 1. `NOT RUN: <reason>`, next to the journey result. Not a pass.
 2. A `tests/lib.js` script that keeps the three rules, with the oracle's browser signals and, per round,
-   `(app-trace)` for `failed` entries in place of the ERROR span; until our trace run is recorded, also
-   `(app-log 'error)` over the round's window. Neither read: FAULT. A caught error that logs nothing
+   `(app-trace 100)` for `failed` entries in place of the ERROR span, plus `(app-log 'error)` over the round's
+   window. Neither read: FAULT. A caught error that logs nothing
    and traces nothing stays unseen: say so.
 **Runs after** the module's journeys pass. Never before: a monkey run against a broken
 module reports the breakage as a crash and buries the real finding.
