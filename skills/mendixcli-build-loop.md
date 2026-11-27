@@ -29,8 +29,8 @@ mxcli command, `ROUTING-MENDIXCLI.md` gives the translation; a command it does n
 ## Who does what (the measured lesson of the HAM runs)
 
 The lead (the main session) keeps the **critical path**: it writes the rows that the next row depends on itself,
-merges, saves, gates, starts the app and commits. In run B3 the lead spent 287 of ~500 minutes waiting on helpers;
-a lead that only dispatches is the bottleneck. So:
+merges, saves, gates, starts the app and commits. A lead that only dispatches is the bottleneck
+(measured in run B3, `dispatching.md`). So:
 
 - Rows on the critical path (domain model, security, the flow the next page calls): the lead writes them on its own
   branch `lead-<row>` or straight on main in one apply.
@@ -51,13 +51,14 @@ flow that changes shared state, uses REST, works offline or shows a calendar.
 ## One row
 
 ```
-PACK   bin/mendixcli-pack.sh <Module> <row> --out docs/packs/<Module>-<row>.md   (exit 1: a Reads element is missing -> merge that row first)
+PACK   bin/mendixcli-pack.sh <Module> <row> --out docs/packs/<Module>-<row>.md   (a helper's row only; a lead building alone sets `Context packs: off` in PROJECT.md; exit 1: a Reads element is missing -> merge that row first)
 WRITE  scripts/<row>.scm                                   (lead, or build-agent)
 DRY    mcp__mendix__read  script=$(bin/row.sh body <row>)  project=<Name> branch=<b>   until 0 errors and no new error diagnostics
 APPLY  mcp__mendix__apply same body, same branch           (lead, or the helper on its branch) ends with its verification views
 MERGE  apply: (merge! '<branch> 'check)  then apply: (merge! '<branch>)        (lead; skip when applied on main)
 SAVE   apply: (save!)                                      ALONE, or as the LAST form: a save before a failing form stays done
 GATE   bin/mendix-gate.sh check <row>                      0 errors, else fix before the next row
+MARK   the plan row's State cell, its LAST column (brd-to-build-plan.md, Row schema) = built; Stage 5 reads only it
 LOG    one line in docs/progress/METRICS.md (row, start, end, gate, loops); commit at the checkpoint the plan names
 ```
 
@@ -65,18 +66,19 @@ Row groups: rows that touch one module and depend only on each other may go in o
 
 Two different fixes for one diagnostic failed: stop, write it in `docs/progress/FINDINGS.md`, route around it
 (ASSUMED in PROJECT.md), and go on. Nobody answers questions in an unattended run: take the least risky default,
-write it in `docs/progress/ASSUMPTIONS.md`. **An unattended run cannot pass Stage 6:** with `Interview mode: auto` it
-ends at "underlying check: PASS" plus `N ✋ decision(s) assumed by auto-mode`; `gate-check.sh 6` FAILs until a person
-confirms or overturns each listed id in PROJECT.md (`interview-protocol.md`, "What `auto` obliges you to do"). Report
-that state with the ids, never "Stage 6 passed" (F-4).
+write it in `docs/progress/ASSUMPTIONS.md`. **An unattended run cannot pass Stage 6** (single source:
+`interview-protocol.md`, "`✋` gates under `auto`"): report the listed ids, never "Stage 6 passed" (F-4).
 
 ## The walking skeleton (Stage 5 start, before the first module)
 
 `walking-skeleton.md`'s method with these commands: the project is already startable (init `--blank` or the harness
-did it, B-1..B-4: do not redo it; a start that exits 111/104/101: gotchas §Running the app). One entity + access, one
-microflow, one page with a URL, one nav item, one demo user role → `bin/mendix-gate.sh all skeleton` →
-`(start-app! 'keep-data)` → curl the page bundle `dist/pages/<Module.Page>.js` for 200 → one journey with
-`tests/lib.js` → one screenshot opened and looked at → register line `Skeleton proven <date>: …` in PROJECT.md. The `skeleton` obligation (owner: build) reads `docs/skeleton-proof.md`, whose first line states the denominator (`N of N skeleton steps proven`) followed by one line per step with its evidence.
+did it, B-1..B-4: do not redo it; a start that exits 111/104/101: gotchas §Running the app). `docs/skeleton-proof.md`
+(the `skeleton` obligation) starts `N of 7 skeleton steps proven`, then one line per step naming its proof; a step not
+done stays in the 7 as `NOT DONE: <why>` (build2 first wrote 7 of 7 with step 2 undone). 1 entity + access:
+`(entity-access-view …)`. 2 the skeleton's own microflow, not the template's: `(microflow-view …)`. 3 a page: curl
+`dist/pages/<Module.Page>.js` 200 after `(start-app! 'keep-data)`. 4 nav item: `(navigation-view)`. 5 a demo user
+role signed in. 6 `bin/mendix-gate.sh all skeleton` PASS. 7 a `tests/lib.js` journey PASS and its screenshot, opened.
+Then `Skeleton proven <date>: …` in PROJECT.md.
 
 ## When MxBuild runs
 
@@ -89,14 +91,11 @@ at Stage 6 and 7 close. Never `mendix create-portable-package` by hand into the 
 
 When a page row's LOOK is due (Pipeline mode, below): save, `(start-app! 'keep-data)`, curl one `dist/pages/<Module.Page>.js` (200, else the
 page-bundle cycle in the gotchas), one `shot()`, open the PNG, the four questions of `ui-loop.md`. Summarise a
-`start-app!` result (URL, `applied`), never paste it: it lists the sign-in user names (11.16.0 also the passwords). `(app-log 'error)` before guessing at a failure.
-A constant added or a module imported: `bin/mendix-constants.sh body` through apply, `(save!)` alone, start (B-2).
+`start-app!` result, never paste it (gotchas, Running the app). `(app-log 'error)` before guessing at a failure.
 
 **The change loop on a running app** (V 11.16.1, probeC 10, 12-15): change, `(save!)`, `(start-app! 'keep-data)`, read
-the `(applied …)` word; no `(stop-app!)` between changes; gates may run beside it (gotchas). Page caption and microflow
-`(applied reload)` 2.2 s; new attribute `(applied restart)` 12.7 s, data kept; `.scss` `(applied styling)` 0.4 s (the
-first after a restart `(applied reload)` 8.3 s); first start `(applied start)` 28 s; the signed-in session survived
-each. Browser tests stay the slow part (31 to 56 min per arm). So:
+the `(applied …)` word; no `(stop-app!)` between changes; gates may run beside it (gotchas). A reload takes seconds,
+a domain change restarts (times: `ui-preflight-pages.md` Step 5); browser tests stay the slow part. So:
 - `mendix check` after every apply.
 - Pages, microflows, styling: start and look after each fix; group domain-model changes into one 13 s restart.
 - Run only the tests for the flows you touched between changes; the full browser suite at module close and Stage 6.

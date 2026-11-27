@@ -19,9 +19,8 @@ one microflow that, in order: retrieves the object fresh from the database, chec
 expected one, checks conflicts with open siblings (other requests on the same shift, slot, item), then commits.
 A wrong status ends with a Dutch (app language) message saying what happened, not an error. When two sessions can
 act at the same moment, serialise on one lock object per shared thing (a `Slot` entity committed first), never a
-JVM lock in Java (it does not hold over two runtime nodes). The route that held: an Integer `LockVersion` on the
-object, incremented and committed first, then a fresh retrieve and the status check (`mendixcli-idioms.md`, "one writer
-at a time"; V 11.16.1, build1 `scripts/06-mf-decide.scm`, race 3 of 3, mutant control red). The blank template has
+JVM lock in Java (it does not hold over two runtime nodes). The route that held (race 3 of 3, mutant control red):
+`mendixcli-idioms.md`, "one writer at a time". The blank template has
 `enableDataStorageOptimisticLocking` off; on, a commit over a newer one fails with no retry (HAM `mendix-app`
 references/settings-and-configurations.md:27-28), so the committing microflow must handle that.
 **PROOF** Two browser contexts click the conflicting actions in one `Promise.all` (withdraw vs accept, two
@@ -85,11 +84,9 @@ how the start script puts them in.
 empty or off default; a local start reads `app/.mendix-cache/cli/constants.json` (keys `"<Module>.<Constant>"`) or
 `MX_<Module>_<Constant>` in the MCP server's environment; `start-app!` reads both at each start, no model edit, no
 value in the model files (HAM mendix-resources references/constants.md:24-26). The platform demo users keep plain
-passwords in the model, and `init-project.sh --blank` ships `adminPassword "1"` and two template demo users. Build1's route: constants `DemoMode`
-(`"false"`) and `DemoPassword` (`""`) committed off; an after-startup microflow that creates or activates the demo
-users when `DemoMode` is on and the password has 12+ characters, and deactivates them otherwise (`scripts/12a-demomode.scm`);
-platform demo users off and `adminPassword` replaced by a value generated at send time (`scripts/12b-security.scm`); a
-local start switches demo mode on through the channel above.
+passwords in the model; the blank template has two, on. `init-project.sh --blank` replaces the template's
+`adminPassword "1"` with a generated one, kept like the MCP token (`~/.mendix-mcp/<project>.admin-password`, mode 600,
+never printed). The route builds 1 and 2 passed: `fixture-seeding.md`, "Demo accounts by a DemoMode constant".
 **PROOF** Start with demo mode off: no demo account signs in. Start with it on: every DEMO-USERS row signs in.
 **GATE ROW (kit round 2)** Also read the committed Default configuration (the `.mpr` / `settings` as committed, not the
 running app): `DemoMode` is off, and no constant holds an API key, password or token. Round 2 shipped demo mode on in

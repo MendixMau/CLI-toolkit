@@ -17,7 +17,9 @@
 #   tests/lib.js, scripts/, .gitignore lines
 # --blank <AppName>: when the project has no .mpr, `mendix create-project` into app/, then make it runnable
 #   (security CheckEverything + run-settings.scm, HAM-BUGS B-1..B-3) with `mendix run-lisp` BEFORE any server
-#   holds it. Without --blank an existing app is left exactly as it is (a harness arm already ran its blank-fix).
+#   holds it; replace the template's administrator password "1" with a generated one (kept, like the MCP token, in
+#   ~/.mendix-mcp/<project dir>.admin-password, mode 600, never printed); seed docs/progress/LINT-ACCEPTED.tsv with
+#   exactly the 8 findings init and the blank template make, so the first `bin/mendix-gate.sh all` is not red. Without --blank an existing app is left exactly as it is (a harness arm already ran its blank-fix).
 #
 # Idempotent: never overwrites a file that exists (bin/ scripts are refreshed only when they still equal a
 # toolkit copy, i.e. were not edited in the project). Existing .mcp.json / settings.json are merged, not replaced.
@@ -67,15 +69,41 @@ if [ -z "$MPR" ] && [ -n "$BLANK" ]; then
     [ -n "${MENDIX_TOOLCHAIN:-}" ] || for d in /Applications/*"Studio Pro 11.16"*.app; do [ -d "$d" ] && MENDIX_STUDIO_PRO_ROOT=$d; done
   fi
   [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ] || export MENDIX_STUDIO_PRO_ROOT
-  forms="(transform! (car (documents 'ProjectSecurity)) (lambda (root) (with root 'securityLevel 'CheckEverything)))
-$(grep -v '^(import' "$TOOLKIT_ROOT/project-bin/run-settings.scm")
-(save!)"
+  # The template's administrator password is "1" (app rule 8). A generated one goes into the model instead, kept like
+  # the MCP token: ~/.mendix-mcp/<project dir name>.admin-password, mode 600, outside the repo, never printed. The
+  # value reaches run-lisp in a mode-600 script file, not on the command line (ps shows arguments).
+  pwf="$HOME/.mendix-mcp/$PROJECT_NAME.admin-password"
+  if [ ! -s "$pwf" ]; then
+    (umask 077; mkdir -p "$HOME/.mendix-mcp"; printf 'Mx-%s\n' "$(od -An -N18 -tx1 /dev/urandom | tr -d ' \n')" > "$pwf")
+  fi
+  chmod 600 "$pwf"
+  fscript="$(umask 077; mktemp "${TMPDIR:-/tmp}/init-blank.XXXXXX")" || exit 2
+  trap 'rm -f "$fscript"' EXIT
+  { echo "(import (scheme base) (mendix))"
+    echo "(transform! (car (documents 'ProjectSecurity)) (lambda (root) (with root 'securityLevel 'CheckEverything)))"
+    printf "(transform! (car (documents 'ProjectSecurity)) (lambda (root) (with root 'adminPassword \"%s\")))\n" "$(head -1 "$pwf")"
+    grep -v '^(import' "$TOOLKIT_ROOT/project-bin/run-settings.scm"
+    echo "(save!)"; } > "$fscript"
   case "$MENDIX" in *mendix-linux) ;; *) resolve_java25 || exit 2 ;; esac  # container mode never uses the host JDK
-  "$MENDIX" run-lisp "$MPR" -e "$forms" > "$PROJECT_DIR/.init-blank.log" 2>&1 \
+  "$MENDIX" run-lisp "$MPR" "$fscript" > "$PROJECT_DIR/.init-blank.log" 2>&1 \
     || { echo "init: blank-app fix failed; see .init-blank.log" >&2; exit 2; }
-  rm -f "$PROJECT_DIR/.init-blank.log"
+  rm -f "$PROJECT_DIR/.init-blank.log" "$fscript"
   say "blank app made runnable (security CheckEverything, MicroflowConstants + DB custom settings; HAM-BUGS B-1..B-3)"
+  say "administrator password: generated into the model, kept in ~/.mendix-mcp/$PROJECT_NAME.admin-password (mode 600, not printed); change it before any shared deployment"
   say "app is named $BLANK; its first module is still MyFirstModule: rename it (server skill mendix-new-app) before the first row"
+  # The lint baseline starts with exactly the 8 findings init and the blank template make (F2-2: a new project must not
+  # start red because of the toolkit), each naming its cause. Anything else, or one more of these, still fails lint.
+  # Keys and count: `mendix check --gnu -w -d -b --info` on a fresh init --blank app, CLI 11.16.1 (scratch r4s).
+  # LINT-SEED-BEGIN (tests/wave2/test-lint-gate.sh replays these lines against a captured blank-app check)
+  { printf 'code\tlocation\tcount\treason\n'
+    printf '%s\t%s\t%s\t%s\n' \
+      CW8305 'ProjectSettings/Custom setting' 4 'toolkit run settings: init --blank writes MicroflowConstants, DatabaseType, DatabaseName, DTAPMode as custom settings (bin/run-settings.scm; skills/mendixcli-gotchas.md HAM-BUGS B-2/B-3)' \
+      CW8536 'ProjectSecurity/Security$ProjectSecurity.enableDemoUsers' 1 'blank template demo users on, warned once init sets Production security; app rule 8 turns them off (skills/mendixcli-app-rules.md), then delete this line' \
+      CW7654 Project 1 'blank template: create-project writes 11.16.1 metadata, the CLI reads up to 11.16.0; nothing to fix in the model' \
+      CW7665 'ProjectSettings//Settings$WorkflowsProjectSettingsPart' 1 'blank template: create-project stores WorkflowsProjectSettingsPart without GroupDefinition; only a Studio Pro merge minds it' \
+      CW8446 MyFirstModule.Home_Web 1 'blank template placeholder home page: replace or remove it at the skeleton row; a rename of MyFirstModule makes it fail again on purpose'
+  } | write_new "$PROJECT_DIR/docs/progress/LINT-ACCEPTED.tsv" "docs/progress/LINT-ACCEPTED.tsv (8 init/template findings, each with its cause)"
+  # LINT-SEED-END
 elif [ -n "$MPR" ] && [ -n "$BLANK" ]; then
   say "skip --blank: ${MPR#"$PROJECT_DIR"/} exists (left untouched)"
 fi
@@ -117,6 +145,13 @@ Pipeline mode: balanced
      unattended (nobody answers: least risky default, written as ASSUMED below and in docs/progress/ASSUMPTIONS.md). -->
 
 ## Decisions
+
+<!-- One row per gate decision. Under Interview mode: auto (unattended) a stage gate that needs a decision passes
+     only on a row for that stage that is ASSUMED and carries both consentBy: auto-mode and a consentAt starting
+     with a digit (bin/gate-check.sh has_auto_assumed_decision; interview-protocol.md, "What auto obliges you to
+     do"); Stage 6 then FAILs until a person confirms or overturns it by putting their name in consentBy.
+     Example (copy it without the indent and the backticks):
+     \`| 4 | Build plan architecture/build-plan.md (13 rows, 1 module) approved | ASSUMED | unattended run; consentBy: auto-mode; consentAt: 2026-11-26 |\` -->
 
 | Stage | Decision | Status | Notes |
 |---|---|---|---|

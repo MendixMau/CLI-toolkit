@@ -85,7 +85,19 @@ a microflow that fails on purpose when the fixture is short (V 11.16.1):
 
 - Count the rows, decide, and in the short branch evaluate
   `parseInteger('Assertion failed: expected at least 3 Item objects, found ' + toString($ItemCount))`.
-  An error end event straight after a decision is `CE0710` (`mendixcli-gotchas.md`).
+  An error end event straight after a decision is `CE0710` (`mendixcli-gotchas.md`). **Return the variable**, or
+  `mendix check` raises CW0094 "Variable 'Fail' is never used" on every assert and the lint gate FAILs (build2 F2-8):
+
+  ```scheme
+  (microflow ACT_Assert_Items (returns Integer)
+    (1 retrieve All (from M.Item)) (2 aggregate N Count All)
+    (3 decision "$N >= 3" (true 4) (false 5) (caption "At least 3?"))
+    (4 end "$N")
+    (5 create-variable Fail Integer "parseInteger('Assertion failed: expected at least 3 Item objects, found ' + toString($N))")
+    (6 end "$Fail"))
+  ```
+  V 11.16.1 `check` (scratch r4s): this form no warning; the same flow with a plain `(4 end)`/`(6 end)` and no
+  `returns` gave CW0094. The failing evaluation in step 5 is unchanged; the run-microflow! reply was not re-run.
 - One branch per fixture element (entity + state), each message naming the element and the bar.
   The reply echoes the expression text, not its value (below), so the count found is **not**
   returned: the bar in the message is all you learn. A flow stops at its first shortfall, so write
@@ -167,11 +179,17 @@ Whether demo-user accounts already exist when an after-startup flow runs is UNVE
 stay off and empty in the model; an after-startup flow creates the accounts when on. A local start switches it on
 through `app/.mendix-cache/cli/constants.json` (keys `"<Module>.<Constant>"`) or `MX_<Module>_<Constant>` in the MCP
 server's environment; `start-app!` reads both (V 11.16.1, probeC 08, 80, 81). Record the route taken in PROJECT.md.
+The route that passed app rule 8 (moved here from `mendixcli-app-rules.md`): constants `DemoMode` (`"false"`) and
+`DemoPassword` (`""`) committed off; an after-startup microflow that creates or activates the demo users when
+`DemoMode` is on and the password has 12+ characters, and deactivates them otherwise (build1 `scripts/12a-demomode.scm`,
+build2 `scripts/10-demomode.scm`); platform demo users off and the template's demo users removed (build1
+`scripts/12b-security.scm`: `(with (with (with root 'enableDemoUsers #f) 'demoUsers '()) 'adminPassword …)` on
+`ProjectSecurity`); a local start switches demo mode on through the channel above. A user's roles in a create step:
+`(set System.UserRoles "$Roles")`, a list filled by `create-list` + `change-list add` (build2 10-demomode.scm, signed in).
 
-Setting the after-startup microflow: the runtime setting is `afterStartupMicroflow`
-(`mendixcli-gotchas.md`); the form that sets it is not recorded here (UNVERIFIED 11.16.1): find it with
-`apropos`, start from the flow's current `(microflow-view)`, and never `replace-microflow!` an existing
-after-startup flow from an old script (it drops every step left out, silently).
+Setting the after-startup microflow: the form is in `mendixcli-idioms.md` ("the after-startup microflow"). Start an
+existing after-startup flow's change from its current `(microflow-view)`, and never `replace-microflow!` it from an
+old script (it drops every step left out, silently).
 
 ### Traps that have each cost real time
 

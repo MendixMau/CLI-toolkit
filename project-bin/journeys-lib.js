@@ -224,6 +224,17 @@ async function messageDialog(page, timeoutMs = 6000) {
   const text = norm(await d.innerText().catch(() => ''));
   return { text, ok: async () => { await d.locator('button:has-text("OK")').first().click(); await page.waitForTimeout(400); } };
 }
+// Click a top-menu item by its caption, then settle: the visible navbar link `.mx-navbar-item a[title="<caption>"]`
+// (Atlas_TopBar; field run build2 F-11, 11.16.1: getByText(caption).first() hit a hidden sidebar copy, and `a:visible`
+// or `text=... >> visible=true` timed out). Throws when no navbar item has that caption. A sidebar layout has no
+// .mx-navbar-item: use tests/e2e/helpers.js navTo() there.
+async function nav(page, caption) {
+  const a = page.locator('.mx-navbar-item a[title="' + String(caption).replace(/["\\]/g, '\\$&') + '"]');
+  const n = await a.count();
+  if (!n) throw new Error(`nav: no top-menu item with caption "${caption}" (.mx-navbar-item a[title]); a sidebar layout needs tests/e2e/helpers.js navTo()`);
+  await a.first().click();
+  await settle(page);
+}
 // Pick an option in a Mendix Combo box widget by visible text. An option whose text equals `text` wins; else the
 // one option that contains it; none or several containing it throws. Reads the widget back and throws unless it
 // shows the picked option. Returns the picked option's text.
@@ -280,4 +291,4 @@ async function step(row, scenario, name, page, fn) {
   record({ row, scenario, step: name, result: ok ? 'PASS' : 'FAIL', evidence: ev, defect });
   return ok;
 }
-module.exports = { BASE, U, start, stop, login, loginSecond, loginRefused, logout, shot, record, plan, loadState, saveState, goto, settle, errors, pickCombo, rowByText, messageDialog, step, closeDialogs, SHOTS, RESULTS_JSONL, RUN_ID, CONTROL };
+module.exports = { BASE, U, start, stop, login, loginSecond, loginRefused, logout, shot, record, plan, loadState, saveState, goto, settle, errors, pickCombo, rowByText, messageDialog, nav, step, closeDialogs, SHOTS, RESULTS_JSONL, RUN_ID, CONTROL };

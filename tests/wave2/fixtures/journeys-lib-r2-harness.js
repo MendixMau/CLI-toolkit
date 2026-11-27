@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // node journeys-lib-r2-harness.js <lib.js>
 // Drives the REAL project-bin/journeys-lib.js (no browser, no app) for the helpers added from field run build1:
-//   CONTROL mode (F-13), loginRefused (F-15), rowByText and messageDialog (F-16).
+//   CONTROL mode (F-13), loginRefused (F-15), rowByText and messageDialog (F-16); nav (field run build2 F-11).
 // Stub pages record what the lib asked for; the selectors themselves are build1's working test code
 // (tests/req.js, tests/t05.js there), which ran against a real 11.16.1 React client. Not proven here: the DOM.
 // Prints "ok - ..." / "FAIL - ..." and "SCORE: p/n"; exit 1 on any failure.
@@ -121,6 +121,22 @@ function loginPage({ refuse, message = 'The username or password you entered is 
     ok(dp.st.clicked === 1, 'messageDialog().ok() clicks its OK button');
     dp = dlg(false, '');
     ok(await lib.messageDialog(dp, 10) === null, 'messageDialog: null when no message dialog shows');
+
+    // ---- build2 F-11: nav(page, caption), the top-menu item (selector from build2 tests/journeys/common.js) ----
+    const navPage = (count) => {
+      const st = { sels: [], clicks: 0, settled: 0 };
+      return { st, waitForLoadState: async () => { st.settled++; }, waitForFunction: async () => {}, waitForTimeout: async () => {},
+               locator: sel => { st.sels.push(sel); return { count: async () => count, first: () => ({ click: async () => { st.clicks++; } }) }; } };
+    };
+    let np = navPage(2);
+    await lib.nav(np, 'My requisitions');
+    ok(np.st.sels[0] === '.mx-navbar-item a[title="My requisitions"]' && np.st.clicks === 1 && np.st.settled === 1,
+      'nav: clicks the first .mx-navbar-item a[title="<caption>"] once, then settles', np.st);
+    np = navPage(1); await lib.nav(np, 'Say "hi"');
+    ok(np.st.sels[0] === '.mx-navbar-item a[title="Say \\"hi\\""]', 'nav: a quote in the caption is escaped in the selector', np.st.sels);
+    np = navPage(0); err = '';
+    try { await lib.nav(np, 'Departments'); } catch (e) { err = e.message; }
+    ok(/no top-menu item with caption "Departments"/.test(err) && np.st.clicks === 0, 'nav: no such item throws, nothing clicked', err);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   console.log('SCORE: ' + P + '/' + (P + F));
   process.exit(F ? 1 : 0);
