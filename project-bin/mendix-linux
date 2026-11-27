@@ -1,25 +1,40 @@
 #!/bin/sh
 # bin/mendix-linux — `mendix ...` inside the container of bin/mendix-container.sh (container mode).
 # Set MENDIX_BIN to this file and every kit script uses the Linux CLI and its MxBuild 11.16.1 unchanged.
-# The caller's environment goes along (app settings, secrets by env), minus the Mac's own paths and tool settings.
+# The caller's environment goes along (app settings, secrets by env), minus what only means something on the host:
+#   its own paths and tool settings, and its TLS and proxy wiring (a *CERT* / *CA_BUNDLE* / *CAINFO* variable whose
+#   value is a host path, e.g. SSL_CERT_FILE, DENO_CERT, NODE_EXTRA_CA_CERTS; NODE_OPTIONS and the JVM option
+#   variables; a *proxy* variable pointing at 127.0.0.1 or localhost). Field-run 2026-11-27,
+#   Linux x86_64: with them passed, MxBuild's component host died "Failed to load platform certificates: No such file or
+#   directory" (DENO_CERT named a host file) and every build and (start-app!) failed "Component Host failed to start".
+#   A proxy on another host (proxy.corp:3128) still goes along; a corporate CA goes in by mendix-container.sh's image
+#   hook, not by a host path. MENDIX_CONTAINER_ENV_DROP (an extended regex of names) drops more.
 # Stopping this process (TERM/INT/HUP, as mendix-serve.sh stop does) stops the command inside the container too:
 # killing a plain `docker exec` client would leave the server running in the container.
 root=$(cd "$(dirname "$0")/.." && pwd)
 c=${MENDIX_CONTAINER:-ham-$(basename "$root")}
+command -v docker >/dev/null 2>&1 || { echo "mendix-linux: no docker CLI on PATH; container mode needs Docker (see bin/mendix-container.sh)" >&2; exit 125; }
 [ "$(docker inspect -f '{{.State.Running}}' "$c" 2>/dev/null)" = true ] || {
   echo "mendix-linux: container $c is not running; start it with bin/mendix-container.sh up" >&2; exit 125; }
-case "$PWD/" in "$HOME/Mendix/"*) wd=$PWD ;; *) wd=$root ;; esac
+# the working directory must exist inside: ~/Mendix and the project are mounted at the same path
+case "$PWD/" in "$HOME/Mendix/"*|"$root/"*) wd=$PWD ;; *) wd=$root ;; esac
 tag="w$$"
 envf=$(umask 077; mktemp)
 env | grep -E '^[A-Za-z_][A-Za-z0-9_]*=' \
-  | grep -vE '^(PATH|HOME|JAVA_HOME|TMPDIR|SHELL|USER|LOGNAME|PWD|OLDPWD|SHLVL|TERM[A-Z_]*|COLORTERM|LANG|LC_[A-Z]+|LD_[A-Z_]+|DYLD_[A-Z_]+|MENDIX_STUDIO_PRO_ROOT|MENDIX_HOME|MENDIX_BIN|MENDIX_JAVA_HOME|MENDIX_TOOLCHAIN|XPC_[A-Z_]+|SSH_[A-Z_]+|TMUX[A-Z_]*|ITERM[A-Z_]*|__CF[A-Z_]*|_)=' > "$envf"
-stop() { docker exec "$c" sh -c "kill -TERM \$(cat /tmp/mxw/$tag 2>/dev/null) 2>/dev/null"; }
+  | grep -vE '^(PATH|HOME|JAVA_HOME|TMPDIR|SHELL|USER|LOGNAME|PWD|OLDPWD|SHLVL|TERM[A-Z_]*|COLORTERM|LANG|LC_[A-Z]+|LD_[A-Z_]+|DYLD_[A-Z_]+|MENDIX_STUDIO_PRO_ROOT|MENDIX_HOME|MENDIX_BIN|MENDIX_JAVA_HOME|MENDIX_TOOLCHAIN|XPC_[A-Z_]+|SSH_[A-Z_]+|TMUX[A-Z_]*|ITERM[A-Z_]*|__CF[A-Z_]*|_)=' \
+  | grep -vE '^[A-Za-z_]*(CERT|CA_BUNDLE|CAINFO|CACERTS|SSL_ROOTS)[A-Za-z_]*=/' \
+  | grep -vE '^(NODE_OPTIONS|JAVA_TOOL_OPTIONS|_JAVA_OPTIONS|JDK_JAVA_OPTIONS)=' \
+  | grep -viE '^[a-z_]*proxy[a-z_]*=(https?://)?([^@/]*@)?(127\.[0-9.]+|localhost|\[?::1\]?)([:/]|$)' \
+  | { if [ -n "${MENDIX_CONTAINER_ENV_DROP:-}" ]; then grep -vE "^($MENDIX_CONTAINER_ENV_DROP)="; else cat; fi; } > "$envf"
+# pid dir: /var/lib/mxw (image rev 2); /tmp/mxw in a container started from the older image
+mxw='d=/var/lib/mxw; [ -d $d ] || d=/tmp/mxw'
+stop() { docker exec "$c" sh -c "$mxw; kill -TERM \$(cat \$d/$tag 2>/dev/null) 2>/dev/null"; }
 trap 'stop' TERM INT HUP
-docker exec -i --env-file "$envf" -w "$wd" "$c" sh -c 'echo $$ > /tmp/mxw/'"$tag"'; exec /cli/mendix "$@"' mendix "$@" &
+docker exec -i --env-file "$envf" -w "$wd" "$c" sh -c "$mxw"'; echo $$ > $d/'"$tag"'; exec /cli/mendix "$@"' mendix "$@" &
 child=$!
 (sleep 3; rm -f "$envf") </dev/null >/dev/null 2>&1 &
 wait $child; rc=$?
 # a trapped signal interrupts the first wait; wait again for the real exit code
 while kill -0 $child 2>/dev/null; do wait $child; rc=$?; done
-docker exec "$c" rm -f "/tmp/mxw/$tag" 2>/dev/null
+docker exec "$c" sh -c "$mxw; rm -f \$d/$tag" 2>/dev/null
 exit $rc
