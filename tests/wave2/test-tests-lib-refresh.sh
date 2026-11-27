@@ -20,9 +20,11 @@ bad() { FAIL=$((FAIL+1)); echo "  FAIL - $1"; [ -n "${2:-}" ] && echo "         
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/tests-lib.XXXXXX")"; trap 'rm -rf "$WORK"' EXIT
 cur="$(_mxtk_tl_sha "$TK/project-bin/journeys-lib.js")"
 
-if git -C "$TK" rev-parse --git-dir >/dev/null 2>&1 && [ -n "$(git -C "$TK" log --format=%H -1 -- project-bin/journeys-lib.js 2>/dev/null)" ]; then
+# --all --full-history (review of r7): plain `git log -- <file>` simplifies history and skipped versions shipped on
+# merged side branches (ca0b72..., from 90fbef7 / d585fec / 1a6b8a2 / 8f075c7, was missing from the list).
+if git -C "$TK" rev-parse --git-dir >/dev/null 2>&1 && [ -n "$(git -C "$TK" log --all --full-history --format=%H -1 -- project-bin/journeys-lib.js 2>/dev/null)" ]; then
   miss=""; n=0; prev=""
-  for c in $(git -C "$TK" log --format=%H -- project-bin/journeys-lib.js); do
+  for c in $(git -C "$TK" log --all --full-history --format=%H -- project-bin/journeys-lib.js); do
     git -C "$TK" show "$c:project-bin/journeys-lib.js" > "$WORK/v.js" 2>/dev/null || continue
     h="$(_mxtk_tl_sha "$WORK/v.js")"; [ "$h" = "$cur" ] && continue
     n=$((n+1)); [ -z "$prev" ] && cp "$WORK/v.js" "$WORK/prev.js" && prev=1
