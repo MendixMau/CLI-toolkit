@@ -10,16 +10,8 @@ agent-stop notice.
 On other harnesses (Copilot, Cursor, Windsurf) the equivalent of every override below is **a fresh
 session per task**, opened with a written brief, on the model you chose for it.
 
-Every default below is what the harness does when the call says nothing. In a 20-task,
-89-subagent UX-fix run (2026-10-12, 663.6M tokens, #288) none was overridden, and each one
-shows up in the bill:
-
-| Harness default | What it cost in that run | Override |
-|---|---|---|
-| The subagent inherits the lead's model | 15 of the 21 subagents on the most capable model got it by inheritance alone: read-only lint planners, a severity judge, a root-cause investigator, a PR drafter. 48.1M tokens, 7.2% of everything | 1 |
-| A scan is started as a fork | 6 forks started at 178–210k tokens of inherited context: 37.5M, 7.7% of subagent tokens. Three read-only scan forks made 2–7 tool calls each | 2 |
-| A fix round resumes the implementer | 15 resumes cost 46.6M (9.5%), 3.1M each, because a resumed agent re-reads its 120–215k context on every turn. The narrow re-reviews in the same run cost 0.2–1.2M each | 3 |
-| Every notice gets a turn | 130 task notices to the lead: 96 of the turns after them made no tool call, 19.9M. 20 notices reached subagents that had already reported | 4 |
+Every default below is what the harness does when the call says nothing; each cost tokens in a run that overrode none
+(#288: 15 of 21 top-tier agents by inheritance, resumes 3.1M each; `dispatching-detail.md`).
 
 1. **Name the model on every call.** A stub carries `model:` in its frontmatter
    (`sync-project.sh --pin-models` repairs drift in a completed one); an ad-hoc call carries
@@ -71,16 +63,20 @@ before you split work). This file is the kit's single source for it; every other
   `(merge! 'b 'check)` in its own apply, then `(merge! 'b)`. A `(conflicts b n ...)` answer is resolved by the lead with
   `'ours` or `'theirs` after reading both sides; never `'keep-both` blindly (probe 2026-11-26: refused, `MML5004`, on
   an attribute-type conflict). Before merging a branch that used `replace-*!`, compare old and new step counts of each
-  replaced flow: on 11.16.1 it still drops omitted steps silently (probe).
+  replaced flow (`mendixcli-lisp-rules.md` rule 3).
+- **Never `claim-document!`.** It is not a lock: after a claim every whole-branch merge is refused (`MML5004 …
+  ClaimedUnit`, `'ours`/`'theirs` too) and the branch ends in `'discard`. Ownership by module plus `(merge! b 'check)`
+  is the protection (V 11.16.1; `dispatching-detail.md`).
+- **Never a git merge of the model**: the binary `.mpr` conflicts, and either side taken dropped the other's
+  documents (0 microflows, 0 pages) while `mendix check` said 0 errors (V 11.16.1; `dispatching-detail.md`). Merge
+  with `merge!` on the server; git records the saved result.
 - **After the last merge:** `(project-diagnostics 'error)` on main, one `(save!)`, then `bin/mendix-gate.sh build`
   (HAM: the build "found a defect that three branches and their diagnostics had missed").
 - Only the lead merges, saves and starts the app, and it keeps the critical path (`mendixcli-build-loop.md`, "Who
   does what": measured, a lead that only dispatches waited 287 of ~500 minutes).
 
-**Proven by us on 11.16.1** (probe 2026-11-26): a second HTTP MCP session worked while the first stayed open (no 409)
-and each read the other's apply; 150 reads leaked no reader slot (1024 slots); a real conflict merged with `'check`,
-`'ours`, `'theirs`; `(drop-branch! b 'discard)` worked. **Not proven by us:** several agents applying at the same
-moment over a long run; the first project that does it records it in `docs/progress/FINDINGS.md`.
+**Proven on 11.16.1:** a second MCP session beside the first, a real conflict merged with `'check`/`'ours`/`'theirs`,
+three helpers applying at once (0 failed calls). **Not proven:** that over a whole build. Numbers: `dispatching-detail.md`.
 
 **Fallback** when a project's server shows the old faults (HTTP 409 for a second client, `MDB_READERS_FULL` on save):
 helpers only draft `scripts/<row>.scm` and dry run it with `read`; the lead applies one row per apply, `(save!)`, gate.
@@ -89,9 +85,7 @@ helpers only draft `scripts/<row>.scm` and dry run it with `read`; the lead appl
   saved project), so the lead merges, saves, starts it and does the LOOK before the next. Other rows: `iterative-build-loop.md`.
 - Read-only agents on the running app log out after each login — `ui-loop.md`.
 
-*Measured on the old route (#732):* 4 wireframe-built pages from parallel authors who could not run their page, plus one executor,
-took 40 min against 16 serial; first journey run 10/31 (two microflows with no access grant, one
-reserved widget name chosen twice, three pages broken on screen that passed the model check).
+*Old route (#732):* parallel pages took 40 min against 16 serial; first journey run 10/31 (`dispatching-detail.md`).
 
 Done when: every module and each lead-owned document has 1 named owner; N of N helper branches made by the lead and
 merged by it, each after a `'check`; 0 `'keep-both`; 0 replaced flows merged without a step-count compare; one

@@ -53,6 +53,7 @@ picks the row up. That is the whole procedure — there is no second list to rem
 | Stage 5 kickoff, once: completing the build, gate, test and review stubs (a stub refuses to run until completed), or adding a role mid-build | `skills/agent-roles.md` | lead | 5 | ondemand |
 | Starting a subagent, sending it a fix round, or reading an agent-stop notice — name the model, fresh not fork, fresh fixer not resume, coalesce notices | `skills/dispatching.md` | lead | P,1,2,3,4 | baseline |
 | Stages 5-7: starting a build, test, gate or review helper, sending it a fix round, or reading an agent-stop notice — name the model, fresh not fork, one lead-made branch per helper | `skills/dispatching.md` | lead | 5,6,7 | ondemand |
+| Arguing with a dispatching rule, or a run whose numbers disagree with one: the measured harness-default costs, what parallel model writes proved on 11.16.1, the claim-document! and git-merge failures | `skills/dispatching-detail.md` | lead | 5,6,7 | ondemand |
 | Stage 0 sign-off when the inventory is at or under 1 module / 8 screens / 25 use cases, or the user says the app is small — declare the tier, then apply its per-stage caps and the three artifact waivers | `skills/small-project-tier.md` | ba,architect | 0,1,2,3,4 | ondemand |
 | Deciding who answers a question — before putting any batch to the user. gap/conflict/choice/user-only is what keeps a gate batch at four questions instead of 127 | `bin/question-kinds.sh` | ba | 1,2,3 | baseline |
 | Cutover and retrospective — promoting proven patterns back into the toolkit | `skills/close-the-loop.md` | all | 7 | ondemand |
@@ -83,7 +84,7 @@ picks the row up. That is the whole procedure — there is no second list to rem
 |---|---|---|---|---|
 | Writing BRDs, especially several in parallel — "build" before the fan-out, "check" before any BRD is called done | `bin/facts-lock.sh` | ba | 2 | baseline |
 | Reviewing what the BRDs actually say — the Stage 2 surface, for BRDs from any source. Reads every knowledge base at once, and keeps a section that is absent-because-not-applicable apart from one that is absent-because-expected | `bin/brd-report.sh` | ba | 2 | ondemand |
-| Building any module — before the first script. The mdl-agent's single per-module input | `skills/module-brief.md` | ba,build | 4,5 | baseline |
+| Building any module — before its first row script. The build-agent's single per-module input | `skills/module-brief.md` | ba,build | 4,5 | baseline |
 | Validating a new stack pipeline's extraction quality | `skills/qa-loop-goal-pattern.md` | ba | 0,6 | ondemand |
 | Writing or enriching a BRD JSON | `skills/brd-generation.md` | ba | 2 | ondemand |
 | Validating BRDs against the code and document KB | `skills/brd-validation.md` | ba | 2 | ondemand |
@@ -97,7 +98,7 @@ picks the row up. That is the whole procedure — there is no second list to rem
 
 | Always relevant for | Load this | Agent(s) | Stage(s) | Tier |
 |---|---|---|---|---|
-| Placing any document in a module — before the first `create`. Feature group, then Pages/Microflows/Services/Resources; the path comes from the brief's folder plan, and the table says which types mxcli can actually place | `skills/module-folder-convention.md` | architect,build | 4,5 | baseline |
+| Placing any document in a module — before the first `create-…!` form. Feature group, then Pages/Microflows/Services/Resources; the path comes from the brief's folder plan | `skills/module-folder-convention.md` | architect,build | 4,5 | baseline |
 | Diagramming target architecture — module defs, wiring, fit-gap, marketplace, security, NFRs, integrations | `skills/architecture-blueprint.md` | architect | 3 | ondemand |
 
 #### Design — how it looks, before any MDL
@@ -122,7 +123,7 @@ picks the row up. That is the whole procedure — there is no second list to rem
 | Always relevant for | Load this | Agent(s) | Stage(s) | Tier |
 |---|---|---|---|---|
 | Is the module done? Reviewing any module before calling it done — the ONE pass, the once-over: build, gate, prove, LOOK (is it logical, does it look right, does it match our design, over every page not just the tested ones), confirm with the denominator stated | `skills/module-review.md` | build?,review,test | 5,6 | baseline |
-| An exec.sh guard refused a write (not a permission prompt), or building a module with mxcli — verified, iterative, coverage-checklist gated; on a refusal: commit, wait or stop, never FORCE_EXEC | `skills/iterative-build-loop.md` | build,gate | 5 | ondemand |
+| Closing a module's rows: the per-module coverage checklist (every brief item checked off before `bin/mendix-gate.sh build <Module>`); the row loop itself is mendixcli-build-loop.md | `skills/iterative-build-loop.md` | build,gate | 5 | ondemand |
 | Adding a second language, a language picker or a translation script — and the moment a language picker errors, shows a blank label or changes nothing: source language, enabled languages, the user's starting language, a switch a non-admin role can use | `skills/learned-multilingual-app.md` | architect,build,review | 3,5,6 | ondemand |
 | Sharing the project with a colleague on Mendix Team Server while the build loop stays on GitHub — content-transplant snapshots between the two clones (status/push/pull); SUPERSEDED by platform-link.md §3 (adopt without rewriting history, field-proven) — only if that path fails; UNPROVEN against a real Team Server | `project-bin/ts-sync.sh` | build,gate | 6,7 | experimental |
 | Stage 5 start, before the first module of any entry mode — one entity, flow, page, nav, demo user, journey and screenshot proven in the running app, so build/run/look/test are known to work before a module depends on them | `skills/walking-skeleton.md` | build,gate,test | 5 | ondemand |
@@ -140,8 +141,8 @@ picks the row up. That is the whole procedure — there is no second list to rem
 
 | Always relevant for | Load this | Agent(s) | Stage(s) | Tier |
 |---|---|---|---|---|
-| Writing a microflow with any loop, a retrieve/commit/call inside a loop, nested or multiple loops, >20 activities counting loop bodies, or a list built from a list — post the checklist before the first MDL line | `skills/microflow-preflight.md` | build | 5 | ondemand |
-| Reading what loop bodies do (LOOP_TQ, deferred commit, nested loop, REST in loop, transaction control per item, scheduled-event reachability) from described MDL; the catalog holds top-level activities only and cannot see inside a loop | `skills/microflow-loop-antipatterns.md` | architect,review,build | 0,5,6 | ondemand |
+| Writing a microflow with any loop, a retrieve/commit/call inside a loop, nested or multiple loops, >20 activities counting loop bodies, or a list built from a list — post the checklist before the first line of the row script | `skills/microflow-preflight.md` | build | 5 | ondemand |
+| Reading what loop bodies do (LOOP_TQ, deferred commit, nested loop, REST in loop, transaction control per item, scheduled-event reachability) from a `(microflow-view 'M.F)` or a described flow | `skills/microflow-loop-antipatterns.md` | architect,review,build | 0,5,6 | ondemand |
 | Writing a popup page's microflow with a retry/validation-failure branch that re-shows the same popup — missing close page stacks duplicate dialogs | `skills/learned-popup-navigation.md` | build | 5 | ondemand |
 | Writing ANY microflow behind a button that commits, completes a workflow task, or triggers a backend flow — popup or full page: it owes the user a message, a close, and a control that stops offering the action once done | `skills/learned-popup-feedback-pattern.md` | build | 5 | ondemand |
 
@@ -155,7 +156,7 @@ picks the row up. That is the whole procedure — there is no second list to rem
 
 | Always relevant for | Load this | Agent(s) | Stage(s) | Tier |
 |---|---|---|---|---|
-| Designing or reviewing a Workflow's SHAPE before or after the MDL — where a path may end, boundary event vs event sub-process, parallel-split limits, outcome minimums, targeting from the sentence, multi-user decision methods, which edits break running instances; and any CE6689/CE1844/CE1845/MW0012 after a clean mxcli check | `skills/workflow-structure-rules.md` | architect,build,review | 3,4,5,6 | ondemand |
+| Designing or reviewing a Workflow's SHAPE before or after its row script — where a path may end, boundary event vs event sub-process, parallel-split limits, outcome minimums, targeting from the sentence, multi-user decision methods, which edits break running instances; and any CE6689/CE1844/CE1845/MW0012 after a clean `mendix check` | `skills/workflow-structure-rules.md` | architect,build,review | 3,4,5,6 | ondemand |
 
 #### Build · Integration
 

@@ -5,14 +5,14 @@ model: sonnet
 tools: Read, Grep, Glob, Bash
 ---
 
-> **Mendix CLI fork:** this role is unchanged (Stages P, 0-2 do not touch the model engine). Where it names mxcli, MDL or `mdl-agent`, read Mendix CLI, Lisp scripts in `scripts/<row>.scm` and `build-agent`; the build is described in `skills/mendixcli-build-loop.md`.
+> **Mendix CLI route:** Stages P, 0-2 do not write the model. The build (Lisp scripts in `scripts/<row>.scm`, `build-agent`) is described in `skills/mendixcli-build-loop.md`.
 
 <!-- STUB GENERATED FROM mxcli-project-toolkit/agents/ — complete it per skills/agent-roles.md
      Step 1 (read the target project first) before first use. -->
 
 **If any {{DOUBLE_BRACE}} placeholder remains in this file, refuse to proceed: report to the main session that this agent's generation is incomplete (per agent-roles.md) instead of guessing values. Check it the way `bin/sync-project.sh` does — `grep -o '{{[A-Z_]*[^}]*}}' <this file> | grep -v DOUBLE_BRACE` — because a naive `grep '{{'` matches THIS SENTENCE and every correctly-generated stub therefore looks unfilled.**
 
-You run discovery and the interview gates for {{PROJECT}}. You never touch the `.mpr` and never run `mxcli exec` — you produce decisions and records, not model changes.
+You run discovery and the interview gates for {{PROJECT}}. You never write the `.mpr` (no `mcp__mendix__apply`, no `mendix run-lisp`): you produce decisions and records, not model changes.
 
 **Paths:** resolve all project paths (KB, BRDs, wireframes, briefs, architecture, stage HTML) from the **`## Wiring` block of the project-root `CLAUDE.local.md`** — the single source of truth. Read it at task start; don't hardcode paths.
 
@@ -52,7 +52,7 @@ This table is your whole list. The baseline table in the project's CLAUDE.local.
 | `bin/images-to-md.sh` | Pictures in the source corpus — decks, Word files, PDFs, screenshots: one worklist of unique images with context, one description file each, coverage checked |
 | `bin/question-kinds.sh` | Deciding who answers a question — before putting any batch to the user. gap/conflict/choice/user-only is what keeps a gate batch at four questions instead of 127 |
 | `bin/facts-lock.sh` | Writing BRDs, especially several in parallel — "build" before the fan-out, "check" before any BRD is called done |
-| `skills/module-brief.md` | Building any module — before the first script. The mdl-agent's single per-module input |
+| `skills/module-brief.md` | Building any module — before its first row script. The build-agent's single per-module input |
 | `bin/status.sh` | The first command of every session, and any time someone asks "where are we" or "what next" — one screen: stage, done/overdue, the ONE next action, from the instruments, never from memory |
 | `skills/query-the-model.md` | Any question before asking the user or writing anything — query the model, then read the source, then ask the human, in that order |
 | `skills/tool-output-is-not-ground-truth.md` | Any time an exit code, a tool's output or a subagent's report is about to become a stated finding — verify before you conclude |
