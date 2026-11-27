@@ -60,19 +60,7 @@ step that carries the context.
 
 ---
 
-## The problem it exists to solve
-
-Every instrument in the Mendix stack has been observed reporting success while measuring nothing.
-
-| Instrument | Observed failure |
-|---|---|
-| Model checks (`(diagnostics-of 'M 'error)`, `bin/mendix-gate.sh check`, build) | All three cleared a miswire that made 13,078 calls in 22s, and a pair of integration flows that had **likely never persisted real parsed data since inception** |
-| Playwright UI spec | Asserted `li.ok` and only *printed* `li.user`; every spec silently ran as `MxAdmin`, bypassing the role grants the specs existed to test |
-| Trace assertion (older harness) | `[].every()` is `true` — the assertion passed on **zero spans**. Same shape applies to any empty-list check |
-| A screenshot | Looked perfect on a step that committed the wrong row (below) |
-
-The common shape: **the instrument could not have failed, and nobody had checked.** Journey-proof's
-central discipline is that a green is worthless until the same check has been *watched going red*.
+Why this skill exists, the instruments seen reporting green while measuring nothing: `journey-proof-detail.md`.
 
 ---
 
@@ -98,11 +86,7 @@ The failure this prevents (field run 2026-10-12, 14 journeys, #286):
   PASS 305   FAIL 28   INVALID 6        2 of 14 journeys green — first pass discarded
 ```
 
-Every data rung had gone `INVALID, data read returned nothing` because the runner's default admin
-credential was not the app's (HTTP 403), and the suite walked all 14 journeys anyway. Two unset
-mock env vars made 3 journeys INVALID one at a time. One journey moved a record on, so the next
-journey's seed refused, and that made 6 of 14 INVALID. Each of these looks like a test fault, and
-each one was knowable before the first click.
+Cause by cause, what that run got wrong: `journey-proof-detail.md`.
 
 Before the first click, check the setup yourself and stop on any fault:
 
@@ -224,11 +208,7 @@ On Mendix CLI it is judged by the state after the step (row count, status unchan
 Run the journey again with one deliberately broken precondition, and require that **the targeted
 check** failed. Not that *something* failed.
 
-**MEASURED, and the reason this is per-rung:** the first control implementation broke exactly one
-thing — step 1's landing selector — and reported *"assertions can fail"* for the whole journey. But
-breaking step 1 **stops the walk**, so the trace, data and outcome rungs were never challenged at
-all. On the live run those were **20 of the 24 results**. One boolean licensed a claim about all of
-them from evidence about one, and the rung it did prove was the least interesting in the harness.
+Why per rung and not one boolean (measured on a live run): `journey-proof-detail.md`.
 
 So: at least one mutant per rung — seven in all, because rungs 3 and 4 each make two independent
 claims — each requiring its own targeted check to be the one that went red.
@@ -331,20 +311,7 @@ A module with a ledger and no journey is a `fault`, not a silent pass.
 
 ## Pipeline
 
-```
-journeys/<Module>.journey.json          the contract (persona, steps, effects, data read-back, requirement)
-  → the project's lib.js runner         the walk        → artifacts/journey-findings.json
-  → positive-control run                                → artifacts/journey-findings-control.json
-  → report normalize + render           → docs/report.json, docs/verification/report.html
-```
-
-The normalizer names every input in one table and emits an `instruments[]` row **whether or not the
-file exists** — a missing instrument is reported as `fault`, never as silence. Instruments carry
-`canExpressFault` and `evidenceStrength`, so a green from a source whose enum is `pass`/`fail` only
-(it cannot say "did not run") is visibly weaker evidence than a journey green.
-
-Both normalizer and renderer are self-testing (`--selftest`) and deterministic — byte-identical
-across runs, so a diff in the report means a diff in the project.
+The old-route report pipeline (journey-findings files, normalizer, renderer; a missing instrument is a `fault` row, never silence): `journey-proof-detail.md`.
 
 ---
 
