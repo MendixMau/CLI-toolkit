@@ -68,11 +68,8 @@ with a line in CHANGELOG-HAM.md.
 - **A one-to-one association with owner Both to another module's entity makes that entity's access rules stale**
   (CE0066 there after the merge): `(for-each update-access-rules! (map (lambda (r) (owner-of r 'Entity))
   (stale-access-rules (unit 'DomainModel 'M))))`. (V 11.16, arm H row 47)
-- **`replace-microflow!` drops every step the notation leaves out, silently** (V 11.16.1, probe 07-replace-microflow).
-  Field case: a helper rewrote an after-startup flow from an older script and lost the roster start-up, a seed and four
-  timers; check, build and five journeys stayed green, only a backend-down test showed it. Rule: start from the CURRENT
-  `microflow-view`; the lead compares step counts of each replaced flow with the last commit (`mendix run-lisp --dry-run
-  --value -e "(microflow-view 'M.F)"` in a worktree of it) and reads the after-startup's log lines after every start. (V 11.16)
+- **`replace-microflow!` drops every step the notation leaves out, silently**: the rule, the compare and the field
+  case are `mendixcli-lisp-rules.md` rule 3.
 - **`bin/row.sh dry` reads the SAVED model**: a dry run of the next row fails on what only the unsaved state has
   (MML5009 "#f is not an element selector" for a missing folder). Save first, or dry-run through `read`. (V 11.16)
 - **List views show 10 rows, unsorted, unless told** (build1 F-11): "the 11th requisition was invisible to its owner;
@@ -121,8 +118,12 @@ with a line in CHANGELOG-HAM.md.
 - **Page bundles lost after a warm rebuild**: `check-build` or `start-app!` on a running app rewrote `deployment/web`
   with only `dist/index.js` (404 `dist/pages/M.P.js`, "An error occurred"). After every start curl one
   `dist/pages/<Module.Page>.js` for 200; on 404 `(stop-app!)`, move `deployment/web` aside, `(start-app! 'keep-data)`. (rc.10, 18 losses in one run)
-- **Gates beside a running app are safe**: `check` 2 s, `build` 32 s (419 files rewritten under `app/deployment`, 0
-  failed responses); the next `(start-app! 'keep-data)` is a 1.9 s reload. (V 11.16.1, probeC 90-96)
+- **A `git merge` of the model dropped documents with `mendix check` at 0 errors; `claim-document!` blocked every later
+  merge.** Neither, ever: `dispatching.md`. (V 11.16.1)
+- **Gates beside a running app: measured safe for ONE case**, a build of the same saved model the app served: `check`
+  2 s, `build` 32 s (419 files rewritten under `app/deployment`, 0 failed responses); the next `(start-app! 'keep-data)`
+  a 1.9 s reload. A build of a changed model beside it is unmeasured: `start-app!` after it, before any test.
+  (V 11.16.1, probeC 90-96)
 - **Scheduled events run locally**, two enabled ones too (info CI8436); the Java timer and the two-events stop (rc.2,
   B-11) are not reproduced. A log step writes its expression text literally; the app log covers only the last start.
   Never the `ScheduledEventExecution` custom setting (broke every package build, B-12). (V 11.16.1, probeC 61-64)

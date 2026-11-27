@@ -265,7 +265,7 @@ Two guards, both required, because files outlive the code that wrote them:
 - control runs write to their own file (`journey-findings-control.json`);
 - the report step **faults** on a control-flagged file sitting in the real slot.
 
-lib.js has no control mode yet (F-13): keep mutant runs out of `tests/results.jsonl` per `journey-examples.md`, "Controls".
+On the Mendix CLI route this is `CONTROL=1 node tests/<t>.js`: lib.js writes the run to `tests/results-control.jsonl`, never `tests/results.jsonl` (`journey-examples.md`, "Controls"; F-13).
 
 These two files answer different questions — *"does the app work"* and *"can this harness tell when
 it doesn't"* — and must never share storage.

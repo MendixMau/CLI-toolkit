@@ -19,12 +19,13 @@ the 2026-11-26 CLI probe, output file named; *build1* = the 2026-11-26 field bui
 3. **Change an existing microflow from its CURRENT `(microflow-view 'M.F)`; the lead compares step counts with the last
    commit before the merge.** Prevents: `replace-microflow!` dropping every step the notation leaves out, silently: a
    three-step flow given a two-step notation lost step B with no warning (V 11.16.1, probe 07-replace-microflow); in the
-   field an after-startup flow lost its timers while check, build and journeys stayed green (V 11.16).
+   field an after-startup flow rewritten from an old script lost four timers, all gates green (V 11.16). Compare with
+   `mendix run-lisp --dry-run --value -e "(microflow-view 'M.F)"` in a worktree of the last commit.
 
 ## Writing the script
 
-4. **A file script starts with `(import (scheme base) (mendix))`; the body sent to `read`/`apply` has none
-   (`bin/row.sh body <row>` strips it).** Prevents: MML1005. V 11.16.1 (build1 scripts)
+4. **A file script starts with `(import (scheme base) (mendix))`; send the body `bin/row.sh body <row>` prints.**
+   V 11.16.1 (build1 scripts). The server accepted a body with the line (V 11.16.1, F3-5); MML1005 for it is rc.10.
 5. **Names are symbols; text and expressions are strings** (HAM mendix SKILL.md:40-42). Prevents: MML5009 "a checked
    name is a symbol"; MML5002 "takes a string". V 11.16
 6. **Definitions last for one MCP session only: prefix every helper per row, check `(definitions)` first, and send shared
@@ -33,7 +34,7 @@ the 2026-11-26 CLI probe, output file named; *build1* = the 2026-11-26 field bui
    09-concurrency-definitions). Subagents on one connection share every name (HAM mendix-project SKILL.md:72); a failed
    call keeps none (HAM mendix SKILL.md:44). Prevents: MML1011 in a helper on its own session; MML1007 "defined twice".
 7. **Return data as the last form; build text with `string-append` and `number->string`.** Prevents: MML0007, the whole
-   apply refused for a `display`. V 11.16.1
+   apply refused for a `display` (rc.10; not re-probed on 11.16.1).
 8. **A Part entry is written whole: append to `(part root 'x)`, read back the count** (HAM writing.md:23-37,86).
    Prevents: children lost to a list holding only the new ones. V 11.16.1 (build1 10c-index-created.scm)
 9. **An entity and its access rules go in the same apply.** Prevents: CW8437 "has no access rule … so no role can read

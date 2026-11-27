@@ -81,9 +81,9 @@ one-line reason in `docs/progress/DECISIONS.md`. Two schedulers for one job is a
 MxAdmin password is not `1`. Keep secret values out of the committed model when the project allows it, and document
 how the start script puts them in.
 **ROUTE (V 11.16.1, probeC 08, 80, 81)** The local secret channel: the model keeps `DemoMode` and `DemoPassword` at an
-empty or off default; a local start reads `app/.mendix-cache/cli/constants.json` (keys `"<Module>.<Constant>"`) or
-`MX_<Module>_<Constant>` in the MCP server's environment; `start-app!` reads both at each start, no model edit, no
-value in the model files (HAM mendix-resources references/constants.md:24-26). The platform demo users keep plain
+empty or off default; a local start reads `app/.mendix-cache/cli/constants.json` (keys `"<Module>.<Constant>"`) at each
+start, no model edit, no value in the model files (probeC 08, 81). `MX_<Module>_<Constant>` in the server's environment
+is UNVERIFIED (probeC 80). The platform demo users keep plain
 passwords in the model; the blank template has two, on. `init-project.sh --blank` replaces the template's
 `adminPassword "1"` with a generated one, kept like the MCP token (`~/.mendix-mcp/<project>.admin-password`, mode 600,
 never printed). The route builds 1 and 2 passed: `fixture-seeding.md`, "Demo accounts by a DemoMode constant".

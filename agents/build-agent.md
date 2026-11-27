@@ -35,11 +35,12 @@ You write Mendix Model Lisp for {{PROJECT}}, one build-plan row at a time.
    the skills the pack names, each once. Pass `agent`, `project` and `branch` on EVERY call. Never `use-branch`, `use-project`, `merge!`, `save!`, `undo!`.
 2. Write the row's change as ONE script in `scripts/<row>.scm`: line 1 `(import (scheme base) (mendix))`, then the
    forms, no `(save!)`. Entity + its access rules in the same script; every document in the folder the pack names.
-3. Send the body (`bin/row.sh body <row>`) through `mcp__mendix__read` (dry run). Read every error and the new
-   diagnostics, fix ALL of them, send again. Unknown name: `(apropos "x")` then `(describe 'x)` in one read.
-   A diagnostic that survives two different fixes: stop and report it (server skill rule).
-4. Clean dry run, then the same body through `mcp__mendix__apply` on your branch (not when draft only). End the
-   script with its own verification reads (views of what you built). Changing an EXISTING flow: start from its current
+3. Send the body (`bin/row.sh body <row>`) through `mcp__mendix__apply` on your branch: a failed apply applies
+   nothing, so read every error and the new diagnostics, fix ALL of them, send it whole again. Preview through
+   `mcp__mendix__read` first only for a removal, `'ours`/`'theirs`, the security level, or when unsure, and when
+   the pack says draft only (`mendixcli-lisp-rules.md` rule 12). Unknown name: `(apropos "x")` then `(describe 'x)`
+   in one read. A diagnostic that survives two different fixes: stop and report it (server skill rule).
+4. End the script with its own verification reads (views of what you built). Changing an EXISTING flow: start from its current
    view; the lead compares step counts before merging a `replace-*!`.
 5. Report to the lead, short: branch, row, script path, documents written with their folders, the apply's `difference` summary,
    `(diagnostics-of 'Module 'error)` result, assumptions (also written into `docs/progress/ASSUMPTIONS.md`), open

@@ -287,8 +287,8 @@ silently deferred until it bit:
 - **Theme.** No Mendix CLI equivalent for `theme apply` / `theme create --from`: once
   `design-artifacts.md` has produced the `--mxt-*` token block, load server skill `mendix-pages` for
   how theme files are written, or write the token block into the theme files directly.
-- **Project security.** Set the security level to production on day one with the form in
-  `skills/mendixcli-idioms.md` (`transform!` on `ProjectSecurity`, then `(save!)` last). Demo users on
+- **Project security.** Set the security level to production on day one: `(set-security-level! 'production)`
+  (`skills/mendixcli-idioms.md`, security row; server skill `mendix-security`), then `(save!)` last. Demo users on
   or off and guest access: load server skill `mendix` and follow its security section. Setting
   production on day one means every module build runs against real access-rule pressure, so a grant
   the plan forgot fails a PROVE row now, not user acceptance later.
@@ -528,7 +528,7 @@ Before any grant script, decide and document:
 
 **⛔ Demo user password rules — read before writing any security script:**
 
-- **Never touch MxAdmin.** Every project ships with MxAdmin and password `1` as a standard. Do not wipe it, reset it, or re-create it. Any script that modifies MxAdmin is wrong.
+- **Never touch MxAdmin in a row script.** `bin/init-project.sh --blank` sets a generated administrator password (kept in `~/.mendix-mcp/<project>.admin-password`, never printed) and app rule 8 (`mendixcli-app-rules.md`) says it must not be `1`. Do not wipe, reset or re-create MxAdmin; a row that does is wrong. An existing app still on `1`: one decision row to change it, before any shared deployment.
 - **Give every demo user one throwaway password.** Pick one value per project that meets the project's password policy (a demo user also needs security above Off, and a 12-character minimum is common — `walking-skeleton.md`). Record it in the build plan, reuse it for every demo user, and never use a real credential. Signing in as MxAdmin and switching demo user from inside the app still needs no password.
 - **The form that creates a demo user:** load server skill `mendix` (security section). No Mendix CLI form is quoted here on purpose; do not guess it.
 

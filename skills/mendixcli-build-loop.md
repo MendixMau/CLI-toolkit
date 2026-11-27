@@ -37,8 +37,8 @@ merges, saves, gates, starts the app and commits. A lead that only dispatches is
 - Side work goes to `build-agent` helpers with their pack and gotchas lines, one module each on a lead-made branch.
   Ownership, layers, merge order and the draft-only fallback: `dispatching.md` (single source).
 - A helper that changes an EXISTING flow is told to edit its current view, never to rewrite it from memory or an old
-  script; before applying or merging the lead compares old and new step counts of each replaced flow (mendixcli-gotchas,
-  "replace-microflow! drops every step").
+  script; before applying or merging the lead compares old and new step counts of each replaced flow
+  (`mendixcli-lisp-rules.md` rule 3).
 - `test-agent` writes and runs journeys against the app the lead started; `review-agent` does the LOOK at module
   close; `gate-agent` only for a module-close gate batch while the lead builds on.
 - The lead never ends a turn to wait: while a helper runs, it builds the next critical-path row. Background helpers
@@ -53,10 +53,10 @@ flow that changes shared state, uses REST, works offline or shows a calendar.
 ```
 PACK   bin/mendixcli-pack.sh <Module> <row> --out docs/packs/<Module>-<row>.md   (a helper's row only; a lead building alone sets `Context packs: off` in PROJECT.md; exit 1: a Reads element is missing -> merge that row first)
 WRITE  scripts/<row>.scm                                   (lead, or build-agent)
-DRY    mcp__mendix__read  script=$(bin/row.sh body <row>)  project=<Name> branch=<b>   until 0 errors and no new error diagnostics
-APPLY  mcp__mendix__apply same body, same branch           (lead, or the helper on its branch) ends with its verification views
+APPLY  mcp__mendix__apply script=$(bin/row.sh body <row>) project=<Name> branch=<b>  ends with its verification views
+       (a failed apply applies nothing; DRY with read first only when destructive or unsure: lisp-rules rule 12)
 MERGE  apply: (merge! '<branch> 'check)  then apply: (merge! '<branch>)        (lead; skip when applied on main)
-SAVE   apply: (save!)                                      ALONE, or as the LAST form: a save before a failing form stays done
+SAVE   apply: (save!)                                      ALONE, or as the LAST form (lisp-rules rule 10)
 GATE   bin/mendix-gate.sh check <row>                      0 errors, else fix before the next row
 MARK   the plan row's State cell, its LAST column (brd-to-build-plan.md, Row schema) = built; Stage 5 reads only it
 LOG    one line in docs/progress/METRICS.md (row, start, end, gate, loops); commit at the checkpoint the plan names

@@ -80,8 +80,8 @@ Example:
 **When to ask:** When triage finds a gap (stack not covered by existing extractors).
 **Skip if:** Triage confirms existing extractors cover ≥80% of the scope.
 
-**How to generate options:** Check `mxcli-project-toolkit/pipelines/` for matching pipeline.
-If found: option A = reuse it. If not found: offer build-new vs manual-only.
+**How to generate options:** `pipelines/` is cut from this fork (`LEAN.md`); the upstream list is in `CLAUDE.md`
+"Pipelines". If upstream has a matching pipeline: option A = fetch and reuse it. If not: offer build-new vs manual-only.
 
 > "The source uses [stack X]. The toolkit [has / doesn't have] an extractor for this stack. How should we proceed?"
 > - A) Reuse existing [pipeline name] extractor *(recommended — already tested)*

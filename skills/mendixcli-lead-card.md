@@ -10,7 +10,7 @@ rules: each rule lives in the file named. HAM's own skills are the manual for Li
 1. Session start: `bin/status.sh <root> --brief`, post the checklist (runbook §1b).
 2. Stage 5 start, once: walking skeleton (`mendixcli-build-loop.md` "The walking skeleton"); `docs/progress/TEST-PLAN.md`
    (open `journey-proof.md` + `unhappy-path-testing.md`).
-3. Each row: PACK, WRITE, DRY, APPLY, MERGE, SAVE, GATE, LOG (`mendixcli-build-loop.md` "One row"). Then set the
+3. Each row: PACK, WRITE, APPLY (DRY only if destructive: lisp-rules 12), MERGE, SAVE, GATE, LOG (`mendixcli-build-loop.md` "One row"). Then set the
    row's State cell to `DONE`: the Stage 5 gate reads it.
 4. After a page row: `ui-loop.md` at the Pipeline mode's viewports.
 5. Module close: `bin/mendix-gate.sh lint` and `build <Module>`, journeys, wiring sweep, LOOK (review-agent),

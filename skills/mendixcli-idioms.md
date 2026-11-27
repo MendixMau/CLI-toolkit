@@ -38,7 +38,7 @@ start-workflow and JavaScript-action calls all HAVE step kinds (step-kinds.md:11
 
 | You want | Write | Not |
 |---|---|---|
-| a file script for `mendix run-lisp` | line 1 `(import (scheme base) (mendix))`; MCP scripts take no import (V 11.16.1, every build1 script) | no import (MML1005) |
+| a file script for `mendix run-lisp` | line 1 `(import (scheme base) (mendix))` (V 11.16.1, every build1 script); MCP: `bin/row.sh body` | no import (MML1005) |
 | the shell run | `mendix run-lisp App.mpr -e '<forms>'`, the project FIRST (V 11.16.1, probe 03-run-lisp-exit) | `--project`/`-p` (11.16.0 syntax, gone) |
 | the `project` argument of an MCP call | the name `(projects)` prints, the .mpr base name (V 11.16.1, probe 07-save-mid-apply) | `"App.mpr"` |
 | a jump in a microflow notation | inside the step: `(10 change-list L add "$X" (goto 12))` (V 11.16, arm H) | `(10 change-list …) (goto 12)` as its own item: a stray flow (CE8425/CE8426/CE0108) |

@@ -277,7 +277,7 @@ every snippet, so it is its own last row.
 | `scripts/gallery-90-home.scm` | Home page assembling all snippets as snippet calls | **Last**: snippet references must exist |
 
 **Hard constraint:** build `gallery-90-home` last, after every snippet row 11 to 19 has passed its
-gate (`read` dry run clean, `apply`, merge, `(save!)`, `bin/mendix-gate.sh check`). Out of order, the
+gate (`apply` clean, merge, `(save!)`, `bin/mendix-gate.sh check`). Out of order, the
 snippet references do not resolve and the dry run fails. Each row is its own gate, so a failure
 leaves the model at the last good row. No snapshot or restore step on Mendix CLI.
 

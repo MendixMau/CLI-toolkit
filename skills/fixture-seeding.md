@@ -50,7 +50,7 @@ Before choosing any row, answer three questions from the model itself, not from 
 
 | Question | Read it from | Failure if skipped |
 |---|---|---|
-| What must be filled, what is unique? | `(entity-view 'M.E)` (attributes, associations); required/unique validation, defaults and persistence where the view shows them, else Studio Pro (never seed non-persistent entities — pages build them from microflows) | the seed flow answers `failed` on a validation, or creates a second row beside one the app creates itself |
+| What must be filled, what is unique? | `(entity-view 'M.E)` (attributes, associations); required/unique validation, defaults and persistence where the view shows them, else `(describe 'M.E)` or server skill `mendix-domain-model` (never seed non-persistent entities — pages build them from microflows) | the seed flow answers `failed` on a validation, or creates a second row beside one the app creates itself |
 | Which association hangs a child on a page? | the associations in `(entity-view)` + each page's data-source XPath in `(page-view)`; set the association that path names | the row exists, the page list stays empty |
 | Which enum values do pages filter on? | XPath strings in page data sources and access rules | an overview filtered on `Status != 'Open'` stays empty because the seed only held `Open` rows |
 

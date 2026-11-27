@@ -402,9 +402,11 @@ event fired every minute. Prove it with `Call queued task M.SCE_…` in `(app-tr
 INVALID for the timer part, never a pass. Keep journeys that count rows exactly on a start where no timer
 moves the data.
 
-**A gate build beside the running app is safe on 11.16.1**: 419 files rewritten under `app/deployment`, 0 failed
-responses, the next start a 1.9 s reload (probeC 92-96). On older engines it dropped the served bundle (tell: `404 -
-file not found for file: dist%2Findex.js` in `(app-log 'error)`). Run `(start-app! 'keep-data)` after every gate build.
+**A gate build beside the running app, measured once on 11.16.1**: the build was of the same saved model the app
+served; 419 files rewritten under `app/deployment`, 0 failed responses, the next `start-app!` a 1.9 s reload, not a
+restart (probeC 92-96). A build of a model that differs from the running one was not measured. On older engines it
+dropped the served bundle (tell: `404 - file not found for file: dist%2Findex.js` in `(app-log 'error)`). So run
+`(start-app! 'keep-data)` after every gate build, before the next test: it serves what the build checked.
 
 > **Old route: Docker or any container** is NOT a safe default when the app calls host services by `localhost` (an empty grid and zero spans: the run is invalid, not a failed feature). Before running in a container: `testing-shape-detail.md`.
 

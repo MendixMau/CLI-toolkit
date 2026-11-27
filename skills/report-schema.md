@@ -4,41 +4,44 @@
 old instruments that write `docs/report.json` run.
 
 **Purpose:** the exact fields the test run writes and the exact lines the Stage 6 gate reads, so a
-close is written against the code and not against memory.
+close is written against the code and not against memory. Line numbers: `bin/gate-check.sh` and
+`project-bin/journeys-lib.js` as of 2026-11-27 (re-read with `grep -n` if they moved).
 
-**Which part.** `docs/report.json` is never produced on the Mendix CLI route
-(`bin/gate-check.sh:2425-2426`). Part 2 stays because three consumers still read that file:
-`project-bin/report-disposition-check.sh:97` (run by `bin/gate-check.sh:3973`; file absent = it falls
-back to report prose), `project-tests/e2e/report-render.js`, and `bin/gate-check.sh:2284`.
+**Which part.** `docs/report.json` is never produced on the Mendix CLI route, and Stage 6 does not read it there
+(`bin/gate-check.sh:2505-2510`). Part 2 stays because two consumers still read that file off this route:
+`project-bin/report-disposition-check.sh:17` (run by `bin/gate-check.sh:4363`; file absent = it falls back to report
+prose) and `project-tests/e2e/report-render.js`.
 
 ---
 
 # Part 1 — Mendix CLI route
 
-## The producer: one line per step
+## The producer: one line per step, one plan line per test per run
 
-`record()` in `tests/lib.js` (`project-bin/journeys-lib.js:87-95`) appends to `tests/results.jsonl`
-only when it is given both `row` and `result` (line 90), which `step()` always does (line 132):
+`tests/lib.js` is a copy of `project-bin/journeys-lib.js`. Two kinds of line reach `tests/results.jsonl`
+(`record()`, journeys-lib.js:176-188):
 
 ```json
-{"t":"2026-11-09T10:00:00.000Z","run":"2026-11-09T09:58:12.345Z","id":"T-01","status":"PASS","scenario":"smoke","step":"signed-in-not-on-login"}
+{"t":"2026-11-09T10:00:00.000Z","run":"2026-11-09T09:58:12.345Z","id":"T-01","event":"plan","steps":3}
+{"t":"2026-11-09T10:00:01.000Z","run":"2026-11-09T09:58:12.345Z","id":"T-01","status":"PASS","scenario":"smoke","step":"signed-in-not-on-login"}
 ```
 
 | Field | Value | Read by the gate |
 |---|---|---|
-| `t` | ISO time of the `record()` call (88) | yes — falls back to `time` |
-| `run` | ISO time the process started (16): one value per process | yes — groups a test's lines |
-| `id` | `String(row)`: the TEST-PLAN id, `T-<n>` | yes — falls back to `row` |
-| `status` | `PASS` or `FAIL` | yes — falls back to `result`; upper-cased |
+| `t` | ISO time of the `record()` call (177) | yes, falls back to `time` |
+| `run` | `RUN_ID`, the ISO time the process started (50): one value per process | yes, groups a test's lines into runs |
+| `id` | `String(row)` / `String(id)`: the TEST-PLAN id, `T-<n>` | yes, falls back to `row` |
+| `event`, `steps` | the plan line `plan(id, n)` writes (191-198) before the id's first step | yes, completeness |
+| `status` | `PASS` or `FAIL` (`step()`, 261-280) | yes, falls back to `result`; upper-cased |
 | `scenario`, `step` | the 2nd and 3rd argument of `step()` | no |
 
-Screenshot path and defect text are **not** in this file, only in `record()`'s second file
-(`journeys-lib.js:11`, `:89`). Append-only: never edit or delete a line
-to make a run pass; a newer run supersedes an older one.
+`CONTROL=1` (or a label) sends every line to `tests/results-control.jsonl` instead (journeys-lib.js:38-51): a
+deliberate break never reaches the file the gate reads. Screenshot path and defect text are only in `record()`'s
+second file. Append-only: never edit or delete a line to make a run pass; a newer run supersedes an older one.
 
 ## The close file: `docs/progress/STAGE6-CLOSE.md`
 
-Six lines are gate rows. Each starts at the beginning of its line:
+Six lines are gate rows, each at the start of its line; a stated step count is a seventh kind, one per shortened test:
 
 ```
 unhappy-path-testing: 14/14 cases PASS of 14 planned (T-02) evidence tests/results.jsonl
@@ -47,51 +50,50 @@ security-is-not-a-later-script: S-check 0 open of 31 entities, review report 202
 app-rule 1: PASS two-session accept race, 3 runs (T-02)
 app-rule 8: PASS Default config demo mode off, no keys (grep, 0 hits)
 app-rule 9: N/A no list page filters by XPath
+T-03: 2 steps the approve step moved to T-04 on purpose
 ```
-
-(the passing fixture of `tests/wave2/test-stage6-proof.sh`, rule 9 changed to show `N/A`).
 
 ## What the gate reads — `bin/gate-check.sh <root> 6`
 
-Rows 1–7 in this order, the first miss is the verdict; rows 8–10 are reported together. Over all of them: with
-`Interview mode: auto` and any ✋ decision still unconfirmed, a PASS becomes FAIL ("underlying check: PASS"), so an
-unattended run plans for a person's confirm (`gate-check.sh` 4292-4294, F-4; `mendixcli-build-loop.md`).
+The route is on when `bin/mendix-gate.sh` exists in the project (`on_mendixcli_route`, 2266). Checked in this order;
+the first miss is the verdict. Over all of them: with `Interview mode: auto` and any ✋ decision unconfirmed, a PASS
+becomes FAIL "AWAITING CONFIRMATION … underlying check: PASS" (4501; `interview-protocol.md`).
 
 | # | Check | Lines | Miss |
 |---|---|---|---|
-| 1 | A test surface: non-empty `test-report.html` (project root or `reports/`), or `docs/verification/report.html` + `docs/report.json` | 2278-2285, 2421 | PENDING |
-| 2 | A non-empty `ui-review-*.html` under a `ui-reviews/` folder | 2418, 2427 | PENDING |
-| 3 | Three proof lines `<skill>: <evidence>`, skill at line start, evidence 10+ characters, for `unhappy-path-testing`, `journey-proof`, `security-is-not-a-later-script` | 2435-2437 | PENDING |
-| 4 | No `app-rule N: partial` (any N, here or in `TEST-PLAN.md`) without a `DECISIONS.md` line holding a date `YYYY-MM-DD`, the text `ACCEPTED-RISK:` and `rule N` | 2308-2332 | FAIL |
-| 5 | `app-rule 1`, `app-rule 8`, `app-rule 9` each present as `PASS` + 4 or more characters, `N/A` + 9 or more, or `partial` with its accepted risk | 2333-2350 | wrong form FAIL; absent PENDING |
-| 6 | At least one `T-<n>` (digits) named anywhere in the file | 2352-2355 | FAIL |
-| 7 | `tests/results.jsonl` exists | 2356-2358 | FAIL |
-| 8 | Per named id: at least one line whose `id` equals it exactly and has a `t` | 2386-2396 | FAIL |
-| 9 | Per named id: the newest `run` (the one holding the latest `t`) is all `PASS` | 2397-2404 | FAIL |
-| 10 | Per named id: that run's latest `t` is not older than the latest time in column 1 of `docs/progress/GATE-LOG.tsv` | 2374-2383, 2405 | FAIL |
-
-`GATE-LOG.tsv` gets one line per `bin/mendix-gate.sh` run (`project-bin/mendix-gate.sh:34`), so every
-`check` or `build` after the tests makes them stale. **Order: last `bin/mendix-gate.sh build`, restart
-the app, run the named tests, then this gate.**
+| 1 | Surface: `tests/results.jsonl` and `docs/progress/STAGE6-CLOSE.md` both non-empty (a close file alone goes on, and row 9 names the missing results) | 2508-2510, 2779-2788 | PENDING |
+| 2 | A non-empty `ui-review-*.html` under a `ui-reviews/` folder | 2775, 2795-2798 | PENDING |
+| 3 | Three proof lines `<skill>: <evidence>`, skill at line start, evidence 10+ characters: `unhappy-path-testing`, `journey-proof`, `security-is-not-a-later-script` | 2802-2809 | PENDING |
+| 4 | `docs/progress/GATE-LOG.tsv`: the NEWEST `check` line and the NEWEST `build` line are both PASS (file order; a FAIL/FAULT newest is FAIL, none of either is PENDING) | 2553-2570 | FAIL / PENDING |
+| 5 | No `app-rule N: partial` (here or in `TEST-PLAN.md`) without a `DECISIONS.md` line with a date, `ACCEPTED-RISK:` and `rule N` | 2573-2597 | FAIL |
+| 6 | `app-rule 1`, `8`, `9` each `PASS` + 4 or more characters, `N/A` + 9 or more, or `partial` with its accepted risk | 2598-2616 | wrong form FAIL; absent PENDING |
+| 7 | At least one `T-<n>` named anywhere in the file; `tests/results.jsonl` exists | 2617-2623 | FAIL |
+| 8 | Per id: a line whose `id` equals it and has a `t`; the newest run (latest `t`) has a step and is all PASS | 2675-2697 | FAIL |
+| 9 | Per id: the newest run has exactly ONE plan line and exactly that many step lines (none: FAIL by name, a lib.js before 2026-11-25) | 2689-2711 | FAIL |
+| 10 | Per id, step floor: the plan count is not lower than the largest earlier COMPLETE all-PASS run of that id, unless the close states `T-NN: N steps <why>` (8+ characters of reason), which the plan must then equal | 2712-2761 | FAIL |
+| 11 | Per id: the newest run is not older than the last model change in GATE-LOG.tsv: a `build` line at its own time, a `check`/`lint` line at the earlier of its time and the model's last write | 2640-2672, 2762-2764 | FAIL |
+| 12 | No obligation reports FAULT (waivers and the `--adopt` point apply first) | 2817-2826 | FAIL |
 
 Rules that follow from the code, each with the failure it prevents:
 
+- **Order: `bin/mendix-gate.sh all final`, `(start-app! 'keep-data)`, run the named tests, then this gate.** A
+  `build` after the tests makes them stale (row 11); a read-only `lint` after them does not.
 - **Write ids out one by one.** `T-01..T-05` names two tests to the gate; three go unchecked.
 - **Every `T-<n>` in the file is a named test**, prose included. "T-09 not run" makes T-09 required.
-- **`app-rule` accepts `app-rule 1`, `app-rule-1`, a leading `- ` or `* `, any case** (2308). A later
-  line for the same rule replaces an earlier one (2313).
-- **`partial` is a FAIL until the risk is accepted in writing, dated** — the round-2 pilot passed
-  the gate with rules 1, 8 and 9 "partial".
-- **Rows 9 and 10 judge only the newest run.** A process that reran one step of T-01 after a fix
-  is T-01's newest run, and all-PASS: rerun the whole id (`journey-examples.md`).
-- **A proof line that only cites a file name is not a read** (`mendixcli-build-loop.md`): counts
-  with the denominator, `14/14 cases PASS of 14 planned`.
-- **The gate does not check** that an id exists in `TEST-PLAN.md`, how many steps a test has, the
-  screenshot, or what wrote the surface of row 1. Nothing on this route writes `test-report.html`
-  (none found by grep): say in the close what produced the file you put there.
+- **`app-rule` accepts `app-rule 1`, `app-rule-1`, a leading `- ` or `* `, any case** (2573). A later line for the
+  same rule replaces an earlier one.
+- **`partial` is a FAIL until the risk is accepted in writing, dated**: the round-2 pilot passed with rules 1, 8, 9
+  "partial".
+- **Rerun the whole test.** A process that reran one step of T-01 has one step line against a plan of 3, or no plan
+  line: FAIL (row 9). `plan('T-01', 1)` after a complete 3-step run is FAIL too (row 10, field run build1 F-14).
+- **A project whose older lines carry no plan has no floor yet**: its first planned all-PASS run sets the floor for the
+  runs after it (row 10 only counts complete runs).
+- **A proof line that only cites a file name is not a read** (`mendixcli-build-loop.md`): counts with the
+  denominator, `14/14 cases PASS of 14 planned`.
+- **The gate does not check** that an id exists in `TEST-PLAN.md`, the screenshots, or what a step asserted.
 
-Verdict words on this route are `PASS` and `FAIL` per step: lib.js cannot say "did not run". A test that did not run has **no line**, and row 8 reports it. Never write a PASS line by
-hand for a step that was not executed.
+Verdict words on this route are `PASS` and `FAIL` per step: lib.js cannot say "did not run". A test that did not run
+has **no line**, and row 8 reports it. Never write a PASS line by hand for a step that was not executed.
 
 ---
 

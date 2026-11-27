@@ -41,7 +41,7 @@ project convention splits security out.
 
 The skeleton is done when the following are pasted in chat, each with its artifact:
 
-1. `read` dry run clean, `apply`, `(save!)`, and `bin/mendix-gate.sh check` at 0 errors for `00-skeleton.scm`
+1. `apply` clean, `(save!)`, and `bin/mendix-gate.sh check` at 0 errors for `00-skeleton.scm`
    (not skipped or unverified). On a cloud container this is also the moment the MCP server and `mendix` CLI are
    proven to start.
 2. The app is up: `(start-app!)` returned, `(app-status)` says running, or `curl … /login.html → 200`.

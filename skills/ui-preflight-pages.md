@@ -241,7 +241,7 @@ UI cross-reference:
   Empty states:     <every grid/gallery on the page has a zero-result message: yes/no>
   Gaps:             <any element with no Mendix CLI form found, or "none">
   Shell check:      by hand from page-view — <column, layout, one H1: yes/no each> [or: NOT RUN, and why]
-  Page gate:        dry run clean, apply, (save!), bin/mendix-gate.sh check 0 errors [or: NOT RUN, and why]
+  Page gate:        apply clean, (save!), bin/mendix-gate.sh check 0 errors [or: NOT RUN, and why]
   Class promotion:  self-audit diff (learned-stylegallery.md, "Keep the two files self-auditing") — <N never-promoted class(es), expect 0> [or: NOT RUN, and why]
 ```
 

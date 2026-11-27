@@ -312,7 +312,7 @@ the table leaves. A dispatched unit returns **the file it wrote**, never a summa
 | 2 Requirements | one module → its BRD (`brd-generation.md`) | 1 module per agent, all in parallel | mid | `bin/facts-lock.sh build` + `resolve` → `check`, `brd-validation.md` |
 | 3 Architecture & Design | brief, then each stage-3 `artifact-check.sh` line (`design-artifacts.md` → Running Stage 3 in parallel) | 1–2 screens per agent | strong (lead) / mid | → `bin/gate-check.sh <p> 3` |
 | 4 Build Plan | one module → its brief (`module-brief.md`) | 1 module per agent | mid | build plan first (sequential, strong) → `gate-check.sh <p> build-ready` |
-| 5 Build | a side row (a page whose Reads exist, a seed flow, independent pages) → `build-agent` on a branch the lead made; critical-path rows stay with the lead (`mendixcli-build-loop.md` → "Who does what") | 2 helpers at most, never on the same module document; the lead merges serially | mid | `bin/mendixcli-pack.sh` → lead merges, `(save!)`, `bin/mendix-gate.sh check <row>` |
+| 5 Build | a side row (a page whose Reads exist, a seed flow, independent pages) → `build-agent` on a branch the lead made; critical-path rows stay with the lead (`mendixcli-build-loop.md` → "Who does what") | one helper per module of a layer (`dispatching.md`); the lead merges each after `'check` | mid | `bin/mendixcli-pack.sh` → lead merges, `(save!)`, `bin/mendix-gate.sh check <row>` |
 | 5 Build | module close: the gate batch → `gate-agent` (only while the lead builds on); the LOOK → `review-agent` | 1 module per agent | mid (gate) / strong (review) | → the module's obligation lines in `bin/gate-check.sh <p> 5` |
 | 6 Test | one module → `test-agent` journeys, run in the foreground against the app the lead started | 1 module per agent | mid | → `gate-check.sh <p> 6` |
 | P, 0, 7 | nothing — intake, triage sign-off and cutover are interviews and decisions | — | main session | — |
@@ -744,8 +744,8 @@ server skill the row needs; when a call fails oddly, `mendixcli-gotchas.md`.
 
 ```
 row script (scripts/<row>.scm)
-  → MCP read (dry run)        until 0 errors and no new error diagnostics
-  → MCP apply                 one transaction, on the row's branch
+  → MCP apply                 one transaction, on the row's branch; a failed apply applies nothing
+                              (MCP read first only when destructive or unsure: lisp-rules rule 12)
   → lead: merge, then (save!) alone or as the last form
   → bin/mendix-gate.sh check  0 errors, else fix before the next row
 STOP: two different fixes for one diagnostic failed

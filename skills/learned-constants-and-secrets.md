@@ -7,6 +7,10 @@ channel supplies it** before it is written anywhere, and make a value that is mi
 deployed environment fail loudly instead of surfacing as a bug in an unrelated subsystem.
 
 Instruments: `bin/mendix-constants.sh body` writes the Default configuration values into the runtime (below).
+**CW8305** ("The custom setting 'MicroflowConstants' gives a key a local run writes itself … its value replaces that
+one") names the toolkit's run settings (`MicroflowConstants`, `DatabaseType`, `DatabaseName`, `DTAPMode`, written by
+init `--blank` for B-2/B-3). A separate run found them unnecessary on 11.16.1 for `mendix check` and the package build;
+for an app start without them it is UNTESTED, so init keeps them and the lint baseline accepts the four by name.
 No Mendix CLI equivalent for the old `constants-audit.sh` verdict table: list the module's constants by hand
 (load server skill `mendix-project`), and keep the verdicts of Step 5 in `docs/constants-register.md`.
 
@@ -60,7 +64,7 @@ What varies by environment, in practice (this is the list to sweep for, not a ta
 |---|---|---|---|
 | 1 | **Model default** | the constant itself, in the `.mpr`, in git and Team Server | **yes — and it is the only channel a free node has** |
 | 2 | Default configuration value | the `.mpr`'s Default configuration: `(set-configuration-value! c 'Mod.Const "1")` (idioms table), then `bin/mendix-constants.sh body` through `apply` writes it into the `MicroflowConstants` custom setting (mendixcli-gotchas.md B-2) | no, local runs only |
-| 3 | Local secret channel | `app/.mendix-cache/cli/constants.json` (keys `"<Module>.<Constant>"`) or `MX_<Module>_<Constant>` in the MCP server's environment; `start-app!` reads both at each start, the model keeps an empty default and no copy of the value lands in the model files (V 11.16.1, probeC 08, 80, 81; HAM mendix-resources references/constants.md:24-26). Keep `.mendix-cache/` out of git | no, local runs only |
+| 3 | Local secret channel | `app/.mendix-cache/cli/constants.json` (keys `"<Module>.<Constant>"`): `start-app!` reads it at each start, the model keeps an empty default and no copy of the value lands in the model files (V 11.16.1, probeC 08, 81). The proven route for a secret. `MX_<Module>_<Constant>` in the MCP server's environment (HAM mendix-resources references/constants.md:24-26) is UNVERIFIED: the probeC 80 start with it failed, and the later start that worked still had constants.json. Keep `.mendix-cache/` out of git | no, local runs only |
 | 4 | Runtime environment variable | `CONSTANTS_<MODULE>_<NAME>` | yes, wherever you control the container |
 | 5 | Developer Portal constant | Environments → *env* → Constants | yes — **licensed nodes only** |
 

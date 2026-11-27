@@ -62,8 +62,10 @@ that no route is left dead.
 ## Assumptions (ASSUMED, nobody to ask)
 
 - The normal app start is MCP `(start-app! 'keep-data)` by the lead only, and `bin/app-run.sh` is the fallback. Reason:
-  it keeps the data and returns the URL. There is no hot reload of a model change: on a running app it rebuilds and
-  restarts the runtime (`mendixcli-build-loop.md`). `mendix run-app` does a full build on every start and starts
+  it keeps the data and returns the URL. On a running app it applies a saved change in place: a page caption or a
+  microflow is a ~2 s `(applied reload)` (the open page showed the new caption without a browser reload), styling an
+  `(applied styling)` in 0.4 s, a new attribute an `(applied restart)` in 12.7 s (V 11.16.1, probeC 12-15;
+  `mendixcli-build-loop.md`). `mendix run-app` does a full build on every start and starts
   with an empty database.
 - The gates run on the saved files beside the running server (verified on 11.16.0 for `mendix check`, `lisp run --check`,
   `app build` and `app run`; not re-verified on 11.16.1, which cannot build here). So a change must be saved before a gate sees it.

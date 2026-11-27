@@ -9,7 +9,8 @@ Moved verbatim from `mendixcli-gotchas.md` (2026-11-27). Status tags (V 11.16.1,
 defined at the top of that file.
 
 ## Marketplace import (moved from "Writing the model")
-- **Marketplace import**: download with `~/.local/bin/mxcli marketplace download <id>` (needs a PAT); import with
+- **Marketplace import**: Mendix CLI cannot search or download a module: the person downloads the `.mpk` (HAM
+  mendix-integrations marketplace-modules.md:3); import with
   `mendix module-import <file.mpk> <App.mpr>` (mpk first; own exit codes 111, 112, 114, 117, 119, 121, 125, 126, 129, 208,
   303, 308, 313, 314) or HAM's `(import-module! "path/M.mpk")` in its own apply (HAM mendix-integrations
   marketplace-modules.md:3-10). Dependencies first (UserCommons alone leaves 18 errors: it needs CommunityCommons). Then

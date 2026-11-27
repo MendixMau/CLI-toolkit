@@ -156,11 +156,12 @@ of which the gate was 44 s, the journey to the page plus screenshot 3 s. A warm 
 what make it cheap. The look then showed that a class set on the page changed nothing on screen, because the theme,
 not the page, decides the form orientation: the first row of the table below, met on the first attempt.
 
-On Mendix CLI the loop per page is: `read` dry run, `apply`, `(save!)`, `bin/mendix-gate.sh check`, then
-`(start-app! 'keep-data)` through `apply` (the lead's MCP client only, see `dispatching.md`), journey to the page,
-screenshot, four questions. No Mendix CLI equivalent for the old watch loop (`run --local --watch`, hot reload,
-`--watch-compat`) and no Docker reload route: **assume every model change needs the restart** until you have seen a
-specific kind of change reach the screen without one. `(app-status)` says whether the app runs.
+On Mendix CLI the loop per page is: `apply`, `(save!)`, `bin/mendix-gate.sh check`, then `(start-app! 'keep-data)`
+through `apply` (the lead's MCP client only, see `dispatching.md`), journey to the page, screenshot, four questions.
+`start-app!` on a running app applies the saved change and names how in its `(applied …)` word: a caption or a
+microflow `reload` in ~2 s (the open page showed the new caption without a browser reload), styling `styling` in
+0.4 s, a domain change `restart` in 12.7 s (V 11.16.1, probeC 12-15). So no `(stop-app!)` between changes; group
+domain changes into one restart. `(app-status)` says whether the app runs.
 
 **A stale runtime looks like a defect.** Before diagnosing any of these right after a save, restart the app
 and re-run once:
