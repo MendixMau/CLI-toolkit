@@ -122,8 +122,8 @@ with a line in CHANGELOG-HAM.md.
   exceeded", counting sessions, not users (V 11.16.1, probeC 100-103): the journey lib signs out;
   restart (`keep-data`), never retry in a loop. A demo-user password under
   12 characters is CW8465; `bin/mendix-postgres-run.sh` refuses a short `MX_ADMIN_PASSWORD` too. (V 11.16.1)
-- **A `git merge` of the model dropped documents with `mendix check` at 0 errors; `claim-document!` blocked every later
-  merge.** Neither, ever: `dispatching.md`. (V 11.16.1)
+- **A `git merge` of the model dropped documents with `mendix check` at 0 errors; `claim-document!` blocked merges after
+  main edits.** Neither, ever: `dispatching.md`. (V 11.16.1)
 - **Gates beside a running app: measured safe for ONE case**, a build of the same saved model the app served: `check`
   2 s, `build` 32 s (419 files rewritten under `app/deployment`, 0 failed responses); the next `(start-app! 'keep-data)`
   a 1.9 s reload. A build of a changed model beside it is unmeasured: `start-app!` after it, before any test.

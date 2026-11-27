@@ -44,6 +44,10 @@ an ownership guard: the claim guards a branch only against MAIN's edits of that 
 module (a branch that also wrote `Customers.TmpOutside` was `(mergeable …)`), and after a documents-only merge of the
 claimed unit the same branch answered `(conflicts h-catalog 1 (claimed-unit …))` and could only be discarded (F3-3,
 F3-11, F3-13). The detector that worked was a content diff, now `bin/branch-diff.py` (`several-agents.md` §4).
+A claim alone does not refuse a merge: h-customers, its domain model and module security claimed (build3
+`OWNERSHIP.md:14-15`), merged plainly after `(mergeable h-customers)` (`evidence/phase3-merge.txt:24-25`). The refusal
+needs MAIN's change of the claimed document, as HAM documents it (mendix-project skill: `merge!` "refuses ... on a
+claimed document the parent changed"); the h-catalog refusal above followed main's documents-only merge of that unit.
 
 **A git merge of the model** (parallel probe 23-e2-gitmerge): three helpers' commits each changed `app/ParApp.mpr` and
 `mprcontents/` units. `git merge agent-a` then `agent-b`: "Cannot merge binary files: app/ParApp.mpr", conflict.

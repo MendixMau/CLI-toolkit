@@ -64,8 +64,9 @@ done line and the merge recipe: `several-agents.md`.
   module), `(merge! 'b 'check)` in its own apply, then `(merge! 'b)`. A `(conflicts b n ...)` answer is resolved by
   the lead with `'ours` or `'theirs` after reading both sides; never `'keep-both` blindly. Before merging a branch
   that used `replace-*!`, compare old and new step counts of each replaced flow (`mendixcli-lisp-rules.md` rule 3).
-- **Never `claim-document!`.** It is not a lock and guards nothing a helper writes: after a claim every whole-branch
-  merge is refused (`MML5004 … ClaimedUnit`) and the branch ends in `'discard` (V 11.16.1; `dispatching-detail.md`).
+- **Never `claim-document!` as a lock**: it guards nothing a helper writes. A claimed branch merges whole (build3
+  `OWNERSHIP.md:14-15`, `evidence/phase3-merge.txt:24-25`) until main changes that document: then `MML5004 …
+  ClaimedUnit`, and only `'discard` (`dispatching-detail.md`).
 - **Never a git merge of the model**: the binary `.mpr` conflicts, and either side taken dropped the other's
   documents while `mendix check` said 0 errors (V 11.16.1; `dispatching-detail.md`). Merge with `merge!` on the server.
 - **After the last merge:** `(project-diagnostics 'error)` on main, one `(save!)`, `bin/mendix-gate.sh check
