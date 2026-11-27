@@ -246,6 +246,11 @@ if [ ! -d "$PROJECT_DIR" ]; then
 fi
 
 PROJECT_NAME="$(basename "$(cd "$PROJECT_DIR" && pwd)")"
+# Whether the project's gate read LINT-ACCEPTED.tsv counts BEFORE this sync refreshes bin/mendix-gate.sh: the
+# count-less-lines upgrade note below is moot only if the newest LINT-LOG.tsv PASS came from such a gate (review of
+# r8: decided after the refresh, the note was suppressed on build2, whose PASS came from a gate that ignored counts).
+PRE_GATE_COUNTS=0
+grep -q 'f\[3\] ~ /^\[0-9\]+\$/' "$PROJECT_DIR/bin/mendix-gate.sh" 2>/dev/null && PRE_GATE_COUNTS=1
 
 # --- --only-bin: the scoped install (issue #390) ------------------------------------------
 # Everything is decided before anything is written: an unknown name or a refused overwrite
@@ -1643,8 +1648,9 @@ if [ -f "$PROJECT_DIR/bin/mendix-gate.sh" ]; then
   # Said only when it can change a verdict (review of r7: it repeated on every sync, also for keys with exactly one
   # finding). It cannot when the project's own gate already reads counts, its newest LINT-LOG.tsv row is PASS, and
   # LINT-ACCEPTED.tsv has not changed since that run: then every count-less line covered at most 1 finding.
+  # "Already reads counts" is the gate as it was before this sync (PRE_GATE_COUNTS), not the refreshed copy.
   _ll="$PROJECT_DIR/docs/progress/LINT-LOG.tsv"; _la_moot=0
-  if grep -q 'f\[3\] ~ /^\[0-9\]+\$/' "$PROJECT_DIR/bin/mendix-gate.sh" 2>/dev/null && [ -s "$_ll" ] && ! [ "$_la" -nt "$_ll" ] \
+  if [ "$PRE_GATE_COUNTS" = 1 ] && [ -s "$_ll" ] && ! [ "$_la" -nt "$_ll" ] \
      && [ "$(awk -F'\t' 'NR>1 && $3!="" {r=$3} END{print r}' "$_ll")" = "PASS" ]; then _la_moot=1; fi
   if [ "$_la_moot" = 0 ] && [ -f "$_la" ] && awk -F'\t' 'NR>1 && NF>=3 && $1!="" && $3 !~ /^[0-9]+$/ {f=1} END{exit !f}' "$_la"; then
     warn "Upgrade note: docs/progress/LINT-ACCEPTED.tsv has line(s) with no count; each now accepts exactly 1 finding at its key, so a key with more fails lint. Run bin/mendix-gate.sh lint and, for each '[over the baseline count ...]' line, have a person run: bin/mendix-gate.sh lint --accept <code> <key> --count <N> --reason \"...\""

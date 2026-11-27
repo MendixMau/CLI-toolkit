@@ -1,0 +1,5 @@
+code	location	reason
+CW8305	*	init --blank B-2/B-3: the runtime reads MicroflowConstants/DB keys only from custom settings (mendixcli-gotchas, Running the app 2-3); removing them breaks the start
+CW7654	Project	the CLI 11.16.1 reads a project written by MxBuild/CLI 11.16.1 metadata; informational on this toolchain
+CW7665	*	blank template storage (WorkflowsProjectSettingsPart); no Studio Pro merge on this route
+CW0094	Requisitions.ACT_Assert_Departments/Action activity	fixture-seeding.md assert pattern: the variable exists only to fail parseInteger on a short fixture

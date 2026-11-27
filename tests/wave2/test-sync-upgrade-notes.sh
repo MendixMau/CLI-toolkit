@@ -7,13 +7,18 @@
 #   L2 the same with the newest LINT-LOG row FAIL: the note
 #   L3 the same with a project gate that predates counts (field build2's copy): the note
 #   L4 the same with LINT-ACCEPTED.tsv changed after the last run: the note
+#   L5 field build2 (its real LINT-ACCEPTED.tsv and LINT-LOG.tsv, fixtures/field-build2): a gate that predates counts,
+#      newest LINT-LOG row PASS, and a REAL sync with --upgrade-bin mendix-gate.sh that replaces the gate before the
+#      note is decided: the note (review of r8: it was suppressed because the refreshed gate reads counts), and the
+#      gate was in fact replaced. L5r: the same project with a relative path.
 #   K1 a hand-written look report dated before the WHAT-I-SAW cells (build1's shape): the look upgrade note, naming it
 #   K2 a report dated 2026-11-27 or carrying a data-saw cell: no look note
-# The LINT-ACCEPTED.tsv lines are field build3's count-less shape (code, location, reason). Every run is --dry-run.
+# L1-L4 use field build3's count-less shape (code, location, reason); every run but L5 is --dry-run.
 set -uo pipefail
 SUT="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/bin/sync-project.sh}"
 [ -f "$SUT" ] || { echo "SKIP: subject not found at $SUT"; echo "SCORE: 0/0"; exit 0; }
 TK="$(cd "$(dirname "$SUT")/.." && pwd)"
+SUT="$TK/bin/$(basename "$SUT")"   # absolute: L5r runs from another directory
 PASS=0; FAIL=0
 ok()  { PASS=$((PASS+1)); echo "  ok   - $1"; }
 bad() { FAIL=$((FAIL+1)); echo "  FAIL - $1"; [ -n "${2:-}" ] && echo "         got: $2"; }
@@ -45,6 +50,19 @@ mv "$R" "$P/design/ui-reviews/ui-review-Requisitions-2026-11-27.html"; o="$(note
 sed 's#</html>#<div class="saw" data-saw="Requisitions.Home">x</div></html>#' "$P/design/ui-reviews/ui-review-Requisitions-2026-11-27.html" > "$R"; rm -f "$P/design/ui-reviews/ui-review-Requisitions-2026-11-27.html"
 o="$(notes)"
 ! grep -q 'no WHAT-I-SAW cells' <<<"$o" && ok "K2b dated 2026-11-26 but carrying a cell: no look note" || bad "K2b" "$o"
+
+# L5: build2's own files; the sync writes (into the temp project only).
+FX="$TK/tests/wave2/fixtures/field-build2"
+b2() { rm -rf "$WORK/b2"; mkdir -p "$WORK/b2/bin" "$WORK/b2/docs/progress"
+  sed 's/f\[3\] ~ \/\^\[0-9\]+\$\//f[3] ~ \/^OLD$\//' "$TK/project-bin/mendix-gate.sh" > "$WORK/b2/bin/mendix-gate.sh"
+  cp "$FX/LINT-ACCEPTED.tsv" "$FX/LINT-LOG.tsv" "$WORK/b2/docs/progress/"
+  touch -t 202611261011 "$WORK/b2/docs/progress/LINT-ACCEPTED.tsv"; touch -t 202611261040 "$WORK/b2/docs/progress/LINT-LOG.tsv"; }
+b2; o="$(bash "$SUT" "$WORK/b2" --upgrade-bin mendix-gate.sh 2>&1)"
+if grep -q 'LINT-ACCEPTED.tsv has line(s) with no count' <<<"$o" && grep -q 'f\[3\] ~ /^\[0-9\]+\$/' "$WORK/b2/bin/mendix-gate.sh"; then
+  ok "L5 build2: gate predating counts replaced by this sync, last PASS from the old gate: the lint note"
+else bad "L5" "$(grep -E 'no count|mendix-gate' <<<"$o" | head -3)"; fi
+b2; o="$(cd "$WORK" && bash "$SUT" b2 --upgrade-bin mendix-gate.sh 2>&1)"
+grep -q 'LINT-ACCEPTED.tsv has line(s) with no count' <<<"$o" && ok "L5r the same with a relative project path: the lint note" || bad "L5r" "$(grep -E 'no count|mendix-gate' <<<"$o" | head -3)"
 
 echo ""
 echo "SCORE: $PASS/$((PASS+FAIL))"
