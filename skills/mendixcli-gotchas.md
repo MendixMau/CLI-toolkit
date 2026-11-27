@@ -1,6 +1,6 @@
 ---
 name: mendixcli-gotchas
-description: Mendix CLI 11.16 (formerly HAM) traps met in practice, each with its fix: toolchain, server, app start, build, and the field traps HAM's own skills do not state. Read before the first row of Stage 5, before dispatching a build helper, and when a Mendix CLI call or an app start fails in a way the server skills do not explain.
+description: Mendix CLI 11.16 (formerly HAM) traps met in practice, each with its fix: server, sessions, writing the model, app start, build, and the field traps HAM's own skills do not state; install/toolchain traps are in mendixcli-gotchas-toolchain.md, Marketplace/Java/HAM-conflict traps in mendixcli-gotchas-modules.md. Read before the first row of Stage 5, before dispatching a build helper, and when a Mendix CLI call or an app start fails in a way the server skills do not explain.
 ---
 
 # Mendix CLI gotchas (11.16.1, CLI at ~/Mendix/engine/mendix-cli/mendix)
@@ -17,9 +17,7 @@ with a line in CHANGELOG-HAM.md.
 - **Use the CLI by full path**: `~/Mendix/engine/mendix-cli/mendix` (`MENDIX_ENGINE_DIR` moves the folder). Never
   `~/.local/share/mendix-ham` (rc.10, command `ham`) or `~/.local/share/mendix-cli`. The scripts resolve it through
   `bin/mendix-bin.sh` (`MENDIX_BIN`, then the engine-dir path, then PATH); `bin/doctor.sh` prints it. (V 11.16.1)
-- **CLI folder moved (Wave 0):** container mode mounts `$MENDIX_ENGINE_DIR/mendix-cli-linux-<amd64|arm64>` with its
-  toolchain state in `$MENDIX_ENGINE_DIR/mx-home-linux`; an `mx-home-linux` in the old folder is NOT picked up (an empty
-  one is made, the toolchain downloads again): move it too, or set `MENDIX_BIN` / `MENDIX_ENGINE_DIR` / `MENDIX_LINUX_CLI`. (kit rule)
+- **Container mode, CLI folder moved:** `mendixcli-gotchas-toolchain.md`.
 - `mendix <command> --help` documents every command; `mendix show-skill <name>` prints one HAM skill (probe
   03-show-skill). 11.16.1 names: `run-lisp MPR [SCRIPT] [-e forms]` (project positional; `--project`/`-p` gone; `-n` =
   `--dry-run`), `check-lisp SCRIPT --mpr-file MPR`, `format-lisp`, `run-mcp-server MPR [--http --port N]`, `run-app MPR`,
@@ -27,20 +25,7 @@ with a line in CHANGELOG-HAM.md.
   `download-toolchain`. Documented exits 0, 100, 111, 200, 300, 400, but `run-lisp` exits **44** on every script error
   (probe 03-run-lisp-exit); `check` returns a bitmask (1 errors, 2 warnings, 4 deprecations, 8 best practice) of the
   severities it SHOWS, so a warning counts only with `-w` (probe 02-positive-control); the gate uses `--gnu --fail-on error`. (V 11.16.1)
-- **Toolchain:** MxBuild must be 11.16.1 or a later 11.16 patch; Studio Pro 11.16.0 Beta is refused (MML2005,
-  `create-portable-package`, `run-app`, `(start-app!)`, `(check-build)`), and a project saved by the 11.16.1 CLI is
-  refused by the 11.16.0 CLI. `MENDIX_TOOLCHAIN` wins over `MENDIX_STUDIO_PRO_ROOT`. A staged rc.10 toolchain builds
-  but `app run` fails "Specified 'target' is invalid" (B-9). `~/.local/share/mendix-cli/toolchains.txt` is shared by
-  every CLI build: set `MENDIX_HOME` to a separate folder when you test. (V 11.16.1)
-- **`mendix download-toolchain`** (no argument = 11.16.1) is the Linux route to MxBuild: ~820 MB into
-  `~/.local/share/mendix-cli/toolchain/`; a Gradle daemon stays after a build (`pkill -f gradle-daemon-main`). It FAILS
-  on macOS arm64 (exit 44, the CDN has Linux and Windows only); there `install.sh --toolchain <dir>` takes a dev
-  archive. A Mac cannot use `~/.mxcli/mxbuild/11.16.0` (Linux ELF). (V 11.16.1; B-10)
-- **Linux host: JDK 25 is mandatory.** Without it `check` fails `CE6208 ... Java 25` and packaging `System Java 25 is
-  required`. `apt-get install openjdk-25-jdk-headless`; `bin/mendix-java.sh` finds it (`MENDIX_JAVA_HOME`, `JAVA_HOME`
-  if 25, macOS java_home, `/usr/lib/jvm/*25*`, PATH). (V 11.16.1 Linux x64, L-18)
-- **Linux host with the native CLI: skip the container** (`MENDIX_BIN=<cli>/mendix`; `mendix-container.sh up` then does
-  nothing). The container route is proven on Linux x86_64 only. (V 11.16.1, L-25)
+- **Toolchain (MxBuild, Studio Pro), `download-toolchain`, JDK 25, Linux host:** `mendixcli-gotchas-toolchain.md` (MML2005, CE6208, a refused toolchain).
 
 ## Server and sessions
 
@@ -73,12 +58,7 @@ with a line in CHANGELOG-HAM.md.
   `mendixcli-lisp-rules.md` rule 10).
 - **`(element …)` printed `(association (broken))` for a valid association index**: check with `(exists? 'M.Assoc)`
   or `entity-view`. (rc.10)
-- **Marketplace import**: download with `~/.local/bin/mxcli marketplace download <id>` (needs a PAT); import with
-  `mendix module-import <file.mpk> <App.mpr>` (mpk first; own exit codes 111, 112, 114, 117, 119, 121, 125, 126, 129, 208,
-  303, 308, 313, 314) or HAM's `(import-module! "path/M.mpk")` in its own apply (HAM mendix-integrations
-  marketplace-modules.md:3-10). Dependencies first (UserCommons alone leaves 18 errors: it needs CommunityCommons). Then
-  `(update-widgets! 'Module)` and `(update-design-properties! 'Module)` (clears CE6087), `(save!)`. 11.16.1 `check`
-  reports CE0463/CE6087 (11.16.0 did not); keep `bin/mendix-gate.sh build`. (V 11.16.1 model; build UNVERIFIED)
+- **Marketplace import** (download, `module-import`, its exit codes, dependencies first): `mendixcli-gotchas-modules.md`.
 - **The CLI's checks are not MxBuild's** (HAM says so too): CE0117, CE2729, CE0495 were caught only by MxBuild, so
   `bin/mendix-gate.sh build` runs at module close and before every test start. (rc.10)
 - **The first build after new microflows can report a false CE0108/CE0115**; a second build with no change is clean.
@@ -130,11 +110,7 @@ with a line in CHANGELOG-HAM.md.
   after a decision is CE0710). With a breakpoint it returns `(paused "<id>" … (variables …))`; `(paused-object "<id>" "Var")` gives
   every attribute; a list filled only by a Count aggregate shows `empty` (V 11.16.1, probeC 50). Only on an app `start-app!` started; the packaged app from `bin/start` needs an
   after-startup seed or psql. (V 11.16.1, `ham/SMOKE-LINUX-11.16.1.md`)
-- **Data survives a restart** (issue #11): PostgreSQL package route (`bin/mendix-postgres-run.sh` twice, same ids) and
-  `(start-app! 'keep-data)`. Linux x64, PostgreSQL 16, once (`ham/DB-PERSISTENCE.md`). (V 11.16.1)
-- **`run-app` is HSQLDB only**; it ignores `MX_*` / `MXRUNTIME_*` database settings. For PostgreSQL:
-  `create-portable-package`, then `bin/mendix-postgres-run.sh <app.zip>`. Never `include file("etc/Default")` in
-  `Default.conf`: silently ignored (no logs, no admin user, `560`, "Security level should be set to CHECKEVERYTHING"). (V 11.16.1, L-19/L-20)
+- **PostgreSQL, the package route, `run-app` HSQLDB only, data across restarts:** `mendixcli-gotchas-toolchain.md`.
 - **Session cap: 6 concurrent sessions** (unlicensed); the 7th sign-in fails HTTP 560 "Maximum number of sessions
   exceeded", counting sessions, not users (V 11.16.1, probeC 100-103): the journey lib signs out;
   restart (`keep-data`), never retry in a loop. A demo-user password under
@@ -162,31 +138,9 @@ with a line in CHANGELOG-HAM.md.
 - **`mendix create-portable-package` next to the project can delete the project folder** (B-8: SharpZipLib, output
   in the parent). Always `bin/mendix-gate.sh build`: output in a fresh `mktemp -d`, zip deleted after a pass, project
   presence checked after every build. It refuses an output file that exists. (rc.10 incident; V 11.16.1, L-21)
-- **MxBuild regenerates the Java action skeleton** (keeps imports and USER/EXTRA CODE): an `(Object E)` or `(List E)`
-  parameter becomes a proxy field, so user code calls `Param.getMendixObject()`; a hand-written `IMendixObject` field
-  breaks the compile. (V 11.16, row 38)
-- **A Java action that writes for a microflow uses the caller's transaction**: `Core.createSystemContext()` cannot see
-  what the caller committed (FK violation "foreign key no parent"); use `getContext().createSudoClone()`. (V 11.16, row 48)
-- **JSON structure, mappings, consumed and published REST are model forms on 11.16.1** ("FIXED on 11.16.1", found in arm H; ran clean
-  in `run-lisp`; runtime UNVERIFIED): build them per `(skill 'mendix-integrations)`. The 11.16.0 workaround, a Java
-  action pair in `javasource/<module>/actions/` declared with `create-java-action!`, is the fallback only. (V 11.16.1 model)
+- **Java actions (skeleton regeneration, the caller's transaction) and JSON/REST model forms:** `mendixcli-gotchas-modules.md`.
 
-## Reader slots (B-37): NOT reproduced on 11.16.1
+## On demand (moved)
 
-`lock.mdb` holds 1024 slots; 10 were in use by the server before and after 150 reads, 11 after an apply with `(save!)`
-(probe 09-reader-slots). History: on 11.16.0 ~100 calls filled all 126 slots and `(save!)` failed "MDB_READERS_FULL";
-only a server restart freed them, and the rest was replayed from the row scripts on a copy. If it returns: count slots
-(64-byte slots from offset 128, `<QI` = txnid, pid) before a long session.
-
-## Conflicts with HAM's skills: re-test
-
-Our field result and HAM's text disagree and nothing on 11.16.1 settled it. Test once, keep the winner, delete the other.
-
-- **Widget-only .mpk:** HAM marketplace-modules.md:11 `(import-module! "path/Widget.mpk")` puts it in `widgets/`. Ours:
-  `mendix module-import` refused one, exit 117; we copied it to `widgets/` (V 11.16.1 model). Conflict: re-test.
-- **Secret constant default:** HAM mendix-resources constants.md:21-22 wants an empty default and reports a default on a
-  credential-like name (CW8440). Ours (`learned-constants-and-secrets.md`): a `__SET_ME__` sentinel plus a guard.
-  Conflict: re-test whether the sentinel trips CW8440.
-- **List-valued property:** HAM reading-and-selectors.md:54 "`property` gives … the whole list for a list property such
-  as `moduleRoles`". Ours (rc.10): `(property p 'allowedRoles)` gave one symbol for one item and `#f` for none, so we read
-  `(assq 'allowedRoles (cdr (element p 1)))`. Conflict: re-test.
+- **Reader slots (B-37)**, not reproduced on 11.16.1 (`MDB_READERS_FULL`): `mendixcli-gotchas-toolchain.md`.
+- **Conflicts with HAM's skills, re-test** (widget-only .mpk, secret constant default, list-valued property): `mendixcli-gotchas-modules.md`.

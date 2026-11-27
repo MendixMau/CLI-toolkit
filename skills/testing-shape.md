@@ -60,10 +60,7 @@ that never landed; a row can land while the screen is unreachable. Neither subst
 > | Read-only screen over REST / non-persistent DTOs | compare the screen against the **upstream response** (e.g. `pagination.totalItems` vs rendered rows) |
 > | Neither is reachable | **say so on the row, and name the query that proves it** — e.g. `(entity-view 'M.E)` per entity showing N/N non-persistent, with a date. An absent Data assertion must be *documented and evidenced*, never silently missing. |
 >
-> Confirmed 2026-08-06 on a live build: one module was entirely the second shape — every entity it
-> owns is non-persistent, the screens are read-only over REST, and its spec already compared the
-> rendered row count against the upstream `pagination.totalItems`. Forcing a count onto it would
-> have added a check that could only ever pass.
+> The live-build case behind this rule: `testing-shape-detail.md`.
 
 **Why Trace exists at all.** A correctly configured import-mapping activity that silently does not
 run is invisible to `(microflow-view 'M.MF)`, to `(diagnostics-of 'M 'error)` and to the gate build. The UI
@@ -102,9 +99,7 @@ written by `bin/init-project.sh`, appended to older projects by `bin/sync-projec
 
 **Declared in the build plan**, per module, alongside the base set (§3).
 
-> **Why Trace mattered.** In the 2026-08-05 per-module fan-out, 3 real model bugs were found and **2 of
-> the 3 were found by Trace alone**. `(app-trace 100)` reaches activity level with
-> `(failed ...)` (V 11.16.1, probeC 31).
+> **Why Trace mattered** (the 2026-08-05 fan-out, measured): `testing-shape-detail.md`.
 
 ---
 
@@ -301,9 +296,7 @@ page is still on screen, fails every assertion for the wrong reason, and saves t
 the *intended* page's name. The report then looks like a genuine app defect. That is worse than a
 silent bug — it **manufactures plausible failures** that send you diagnosing the wrong subsystem.
 
-Found 2026-07-30 in a warehouse-management project: twelve "Route List" failures, an entire theory
-about a missing module and a dead mock service — all one nav click that never happened. Caught by a
-human looking at the screenshot, not by the suite.
+The 2026-07-30 case (twelve misfiled failures, one nav click): `testing-shape-detail.md`.
 
 ### The seven rules
 
@@ -413,21 +406,7 @@ moves the data.
 responses, the next start a 1.9 s reload (probeC 92-96). On older engines it dropped the served bundle (tell: `404 -
 file not found for file: dist%2Findex.js` in `(app-log 'error)`). Run `(start-app! 'keep-data)` after every gate build.
 
-> ### Old route: Docker or any container is NOT a safe default if the app calls host services by `localhost`
->
-> **Confirmed the hard way, 2026-08-06.** Inside a container, `localhost` is **the container**, not your
-> machine: `http://localhost:3001/...` (the mock API) was unreachable (000) while
-> `http://host.docker.internal:3001/...` returned 200. A microflow with the URL hardcoded to `localhost` never
-> makes the REST call, and the same applies to an OTel endpoint (`localhost:4318`).
->
-> **How it presents, and why it is dangerous:** an empty grid *and* an empty span set. Every trace assertion
-> would pass **vacuously** on zero spans, leaving only a row-count failure, which sends you debugging the page.
-> The correct verdict is ***the run is invalid***, not *the feature failed*.
->
-> **Before running in a container, check whether the app calls anything on the host** (a mock, a collector, a
-> database, any integration). If the URLs are hardcoded to `localhost`, run natively with `(start-app!)` or
-> parameterise those URLs to `host.docker.internal` (**a model write**, ask first). Do not "fix" the resulting
-> emptiness in the test.
+> **Old route: Docker or any container** is NOT a safe default when the app calls host services by `localhost` (an empty grid and zero spans: the run is invalid, not a failed feature). Before running in a container: `testing-shape-detail.md`.
 
 **Two more gotchas that will otherwise be diagnosed as feature bugs:**
 

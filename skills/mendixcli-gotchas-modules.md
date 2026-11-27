@@ -1,0 +1,39 @@
+---
+name: mendixcli-gotchas-modules
+description: On-demand part of mendixcli-gotchas.md - Marketplace module import, Java actions and their MxBuild skeleton, JSON/REST model forms, and the field results that conflict with HAM's skills. Open when importing an .mpk, writing a Java action, building a JSON structure, mapping or REST service, or when a HAM skill and a field result disagree.
+---
+
+# Mendix CLI gotchas: Marketplace modules, Java actions, HAM conflicts
+
+Moved verbatim from `mendixcli-gotchas.md` (2026-11-27). Status tags (V 11.16.1, rc.10, UNVERIFIED, B-n) are
+defined at the top of that file.
+
+## Marketplace import (moved from "Writing the model")
+- **Marketplace import**: download with `~/.local/bin/mxcli marketplace download <id>` (needs a PAT); import with
+  `mendix module-import <file.mpk> <App.mpr>` (mpk first; own exit codes 111, 112, 114, 117, 119, 121, 125, 126, 129, 208,
+  303, 308, 313, 314) or HAM's `(import-module! "path/M.mpk")` in its own apply (HAM mendix-integrations
+  marketplace-modules.md:3-10). Dependencies first (UserCommons alone leaves 18 errors: it needs CommunityCommons). Then
+  `(update-widgets! 'Module)` and `(update-design-properties! 'Module)` (clears CE6087), `(save!)`. 11.16.1 `check`
+  reports CE0463/CE6087 (11.16.0 did not); keep `bin/mendix-gate.sh build`. (V 11.16.1 model; build UNVERIFIED)
+
+## Java actions and integrations (moved from "Building")
+- **MxBuild regenerates the Java action skeleton** (keeps imports and USER/EXTRA CODE): an `(Object E)` or `(List E)`
+  parameter becomes a proxy field, so user code calls `Param.getMendixObject()`; a hand-written `IMendixObject` field
+  breaks the compile. (V 11.16, row 38)
+- **A Java action that writes for a microflow uses the caller's transaction**: `Core.createSystemContext()` cannot see
+  what the caller committed (FK violation "foreign key no parent"); use `getContext().createSudoClone()`. (V 11.16, row 48)
+- **JSON structure, mappings, consumed and published REST are model forms on 11.16.1** ("FIXED on 11.16.1", found in arm H; ran clean
+  in `run-lisp`; runtime UNVERIFIED): build them per `(skill 'mendix-integrations)`. The 11.16.0 workaround, a Java
+  action pair in `javasource/<module>/actions/` declared with `create-java-action!`, is the fallback only. (V 11.16.1 model)
+## Conflicts with HAM's skills: re-test
+
+Our field result and HAM's text disagree and nothing on 11.16.1 settled it. Test once, keep the winner, delete the other.
+
+- **Widget-only .mpk:** HAM marketplace-modules.md:11 `(import-module! "path/Widget.mpk")` puts it in `widgets/`. Ours:
+  `mendix module-import` refused one, exit 117; we copied it to `widgets/` (V 11.16.1 model). Conflict: re-test.
+- **Secret constant default:** HAM mendix-resources constants.md:21-22 wants an empty default and reports a default on a
+  credential-like name (CW8440). Ours (`learned-constants-and-secrets.md`): a `__SET_ME__` sentinel plus a guard.
+  Conflict: re-test whether the sentinel trips CW8440.
+- **List-valued property:** HAM reading-and-selectors.md:54 "`property` gives … the whole list for a list property such
+  as `moduleRoles`". Ours (rc.10): `(property p 'allowedRoles)` gave one symbol for one item and `#f` for none, so we read
+  `(assq 'allowedRoles (cdr (element p 1)))`. Conflict: re-test.
