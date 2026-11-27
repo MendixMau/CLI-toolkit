@@ -70,8 +70,44 @@ entry_mode_token() {
     existing-app-change|existing-app|existing)    echo "existing-app-change" ;;
     "")                                           echo "" ;;
     *)
+      # An unattended intake answer leads with WHY nobody was asked and names the mode after "default
+      # taken:" (field run build1, intake.md Q1: "Assumed: unattended field run, question not asked
+      # (nobody to ask) — default taken: greenfield (no legacy source, a written brief only)."). Read
+      # only when the first word is NOT a mode, so "migration (default: greenfield rejected)" stays
+      # migration: the leading declaration always wins. One level deep, never recursive.
+      local rest
+      rest="$(printf '%s' "$raw" | tr -d '\r' | tr '[:upper:]' '[:lower:]' \
+              | sed -nE 's/^.*default[[:blank:]]+(taken|chosen|used)[[:blank:]]*:[[:blank:]]*//p')"
+      if [ -n "$rest" ] && [ -z "${_EM_DEFAULT_DEPTH:-}" ]; then
+        local tok; tok="$(_EM_DEFAULT_DEPTH=1 entry_mode_token "$rest" 2>/dev/null)"
+        if [ -n "$tok" ]; then echo "$tok"; return; fi
+      fi
       printf 'entry mode "%s" not recognised; no stage is excused\n' "$raw" >&2
       echo ""
       ;;
   esac
+}
+
+# entry_mode_decision_row <register> -> the raw value of a Decisions-table row that records the entry
+# mode, "" if none. Both field builds recorded it ONLY as a row, never as an "Entry mode:" line:
+#   | P | Entry mode greenfield; spec = run brief (Requisitions) | ASSUMED | ... |                (build2)
+#   | P | Entry mode: greenfield, single module Requisitions, from the field-run brief | ASSUMED | ... | (build1)
+# so every reader that looked only for the line saw no mode at all. The row's Stage cell must be P (or
+# "Stage P") and its Decision cell must START with "Entry mode" (colon optional); the value is the rest of
+# that cell, for entry_mode_token to read. Rows inside an HTML comment are skipped (same rule as the
+# register's field reader in gate-check.sh). Callers try the "Entry mode:" line first.
+entry_mode_decision_row() {
+  local reg="${1-}"
+  [ -n "$reg" ] && [ -f "$reg" ] || return 0
+  tr -d '\r' < "$reg" | awk -F'|' '
+    /<!--/ { incomment = 1 }
+    incomment { if ($0 ~ /-->/) incomment = 0; next }
+    /^[ \t]*\|/ {
+      s = $2; gsub(/^[ \t*`]+|[ \t*`]+$/, "", s); sub(/^[Ss]tage[ \t]*/, "", s)
+      if (s != "P" && s != "p") next
+      d = $3; gsub(/^[ \t*`]+/, "", d)
+      if (tolower(substr(d, 1, 10)) != "entry mode") next
+      v = substr(d, 11); sub(/^[ \t*`]*:?[ \t*`]*/, "", v); gsub(/[ \t]+$/, "", v)
+      if (v != "") { print v; exit }
+    }'
 }

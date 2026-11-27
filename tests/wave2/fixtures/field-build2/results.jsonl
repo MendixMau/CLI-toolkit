@@ -1,0 +1,232 @@
+{"t":"2026-11-26T09:59:23.256Z","run":"2026-11-26T09:59:22.976Z","id":"SK-01","event":"plan","steps":2}
+{"t":"2026-11-26T09:59:27.050Z","run":"2026-11-26T09:59:22.976Z","id":"SK-01","status":"PASS","scenario":"skeleton","step":"signed in lands on home"}
+{"t":"2026-11-26T09:59:39.082Z","run":"2026-11-26T09:59:22.976Z","id":"SK-01","status":"FAIL","scenario":"skeleton","step":"menu Departments opens the list"}
+{"t":"2026-11-26T09:59:45.525Z","run":"2026-11-26T09:59:45.307Z","id":"SK-01","event":"plan","steps":2}
+{"t":"2026-11-26T09:59:48.871Z","run":"2026-11-26T09:59:45.307Z","id":"SK-01","status":"PASS","scenario":"skeleton","step":"signed in lands on home"}
+{"t":"2026-11-26T10:00:00.918Z","run":"2026-11-26T09:59:45.307Z","id":"SK-01","status":"FAIL","scenario":"skeleton","step":"menu Departments opens the list"}
+{"t":"2026-11-26T10:02:22.833Z","run":"2026-11-26T10:02:22.668Z","id":"SK-01","event":"plan","steps":2}
+{"t":"2026-11-26T10:02:26.096Z","run":"2026-11-26T10:02:22.668Z","id":"SK-01","status":"PASS","scenario":"skeleton","step":"signed in lands on home"}
+{"t":"2026-11-26T10:02:38.137Z","run":"2026-11-26T10:02:22.668Z","id":"SK-01","status":"FAIL","scenario":"skeleton","step":"menu Departments opens the list"}
+{"t":"2026-11-26T10:02:48.880Z","run":"2026-11-26T10:02:48.704Z","id":"SK-01","event":"plan","steps":2}
+{"t":"2026-11-26T10:02:52.178Z","run":"2026-11-26T10:02:48.704Z","id":"SK-01","status":"PASS","scenario":"skeleton","step":"signed in lands on home"}
+{"t":"2026-11-26T10:02:53.054Z","run":"2026-11-26T10:02:48.704Z","id":"SK-01","status":"PASS","scenario":"skeleton","step":"menu Departments opens the list"}
+{"t":"2026-11-26T10:07:27.896Z","run":"2026-11-26T10:07:27.643Z","id":"T-01","event":"plan","steps":4}
+{"t":"2026-11-26T10:07:31.581Z","run":"2026-11-26T10:07:27.643Z","id":"T-01","status":"PASS","scenario":"create-submit","step":"lands on My requisitions"}
+{"t":"2026-11-26T10:07:34.584Z","run":"2026-11-26T10:07:27.643Z","id":"T-01","status":"PASS","scenario":"create-submit","step":"New, fill, Save gives a Draft row"}
+{"t":"2026-11-26T10:07:36.291Z","run":"2026-11-26T10:07:27.643Z","id":"T-01","status":"PASS","scenario":"create-submit","step":"Open the row, department carried, Submit"}
+{"t":"2026-11-26T10:07:36.322Z","run":"2026-11-26T10:07:27.643Z","id":"T-01","status":"PASS","scenario":"create-submit","step":"row shows Submitted with SubmittedOn"}
+{"t":"2026-11-26T10:12:47.334Z","run":"2026-11-26T10:12:47.101Z","id":"T-02","event":"plan","steps":4}
+{"t":"2026-11-26T10:12:53.578Z","run":"2026-11-26T10:12:47.101Z","id":"T-02","status":"PASS","scenario":"approve","step":"requester1 creates and submits"}
+{"t":"2026-11-26T10:12:57.650Z","run":"2026-11-26T10:12:47.101Z","id":"T-02","status":"PASS","scenario":"approve","step":"approver1 lands on To decide, row listed, Approve"}
+{"t":"2026-11-26T10:12:57.679Z","run":"2026-11-26T10:12:47.101Z","id":"T-02","status":"PASS","scenario":"approve","step":"row leaves the approver list"}
+{"t":"2026-11-26T10:12:59.846Z","run":"2026-11-26T10:12:47.101Z","id":"T-02","status":"PASS","scenario":"approve","step":"requester sees Approved, decided by approver1"}
+{"t":"2026-11-26T10:13:00.201Z","run":"2026-11-26T10:13:00.020Z","id":"T-03","event":"plan","steps":5}
+{"t":"2026-11-26T10:13:06.451Z","run":"2026-11-26T10:13:00.020Z","id":"T-03","status":"PASS","scenario":"stale","step":"requester1 creates and submits"}
+{"t":"2026-11-26T10:13:13.030Z","run":"2026-11-26T10:13:00.020Z","id":"T-03","status":"PASS","scenario":"stale","step":"both approvers see the row"}
+{"t":"2026-11-26T10:13:13.914Z","run":"2026-11-26T10:13:00.020Z","id":"T-03","status":"PASS","scenario":"stale","step":"approver1 approves"}
+{"t":"2026-11-26T10:13:14.502Z","run":"2026-11-26T10:13:00.020Z","id":"T-03","status":"PASS","scenario":"stale","step":"approver2 stale Reject is refused with a message"}
+{"t":"2026-11-26T10:13:17.828Z","run":"2026-11-26T10:13:00.020Z","id":"T-03","status":"PASS","scenario":"stale","step":"requester1 reads back Approved by approver1"}
+{"t":"2026-11-26T10:13:18.153Z","run":"2026-11-26T10:13:17.929Z","id":"T-04","event":"plan","steps":3}
+{"t":"2026-11-26T10:13:24.360Z","run":"2026-11-26T10:13:17.929Z","id":"T-04","status":"PASS","scenario":"isolation","step":"requester1 saves a draft"}
+{"t":"2026-11-26T10:13:30.650Z","run":"2026-11-26T10:13:17.929Z","id":"T-04","status":"PASS","scenario":"isolation","step":"requester2 own draft listed (liveness)"}
+{"t":"2026-11-26T10:13:30.677Z","run":"2026-11-26T10:13:17.929Z","id":"T-04","status":"PASS","scenario":"isolation","step":"requester1's requisition absent for requester2"}
+{"t":"2026-11-26T10:14:41.508Z","run":"2026-11-26T10:14:41.318Z","id":"T-05","event":"plan","steps":2}
+{"t":"2026-11-26T10:14:48.605Z","run":"2026-11-26T10:14:41.318Z","id":"T-05","status":"FAIL","scenario":"readonly","step":"create and submit, then Open the row"}
+{"t":"2026-11-26T10:14:49.494Z","run":"2026-11-26T10:14:41.318Z","id":"T-05","status":"PASS","scenario":"readonly","step":"no Save/Submit, title not editable"}
+{"t":"2026-11-26T10:14:49.783Z","run":"2026-11-26T10:14:49.596Z","id":"T-06","event":"plan","steps":2}
+{"t":"2026-11-26T10:14:52.996Z","run":"2026-11-26T10:14:49.596Z","id":"T-06","status":"PASS","scenario":"approver-readonly","step":"list rows with Approve, no inputs (liveness: Approve visible)"}
+{"t":"2026-11-26T10:14:53.022Z","run":"2026-11-26T10:14:49.596Z","id":"T-06","status":"PASS","scenario":"approver-readonly","step":"no My requisitions menu, no New"}
+{"t":"2026-11-26T10:14:53.279Z","run":"2026-11-26T10:14:53.114Z","id":"T-07","event":"plan","steps":3}
+{"t":"2026-11-26T10:14:58.229Z","run":"2026-11-26T10:14:53.114Z","id":"T-07","status":"FAIL","scenario":"required","step":"New with blank Title and Amount 0, Save"}
+{"t":"2026-11-26T10:14:59.102Z","run":"2026-11-26T10:14:53.114Z","id":"T-07","status":"PASS","scenario":"required","step":"Close the form"}
+{"t":"2026-11-26T10:15:01.262Z","run":"2026-11-26T10:14:53.114Z","id":"T-07","status":"PASS","scenario":"required","step":"no row was created"}
+{"t":"2026-11-26T10:15:49.173Z","run":"2026-11-26T10:15:48.975Z","id":"T-05","event":"plan","steps":2}
+{"t":"2026-11-26T10:15:56.315Z","run":"2026-11-26T10:15:48.975Z","id":"T-05","status":"PASS","scenario":"readonly","step":"create and submit, then Open the row"}
+{"t":"2026-11-26T10:15:57.197Z","run":"2026-11-26T10:15:48.975Z","id":"T-05","status":"PASS","scenario":"readonly","step":"no Save/Submit, title not editable"}
+{"t":"2026-11-26T10:15:57.514Z","run":"2026-11-26T10:15:57.305Z","id":"T-07","event":"plan","steps":5}
+{"t":"2026-11-26T10:16:02.665Z","run":"2026-11-26T10:15:57.305Z","id":"T-07","status":"PASS","scenario":"required","step":"New with blank Title, Save refused"}
+{"t":"2026-11-26T10:16:03.561Z","run":"2026-11-26T10:15:57.305Z","id":"T-07","status":"PASS","scenario":"required","step":"Amount 0, Save refused"}
+{"t":"2026-11-26T10:16:04.461Z","run":"2026-11-26T10:15:57.305Z","id":"T-07","status":"FAIL","scenario":"required","step":"Submit without department refused"}
+{"t":"2026-11-26T10:16:05.348Z","run":"2026-11-26T10:15:57.305Z","id":"T-07","status":"PASS","scenario":"required","step":"Close the form"}
+{"t":"2026-11-26T10:16:07.557Z","run":"2026-11-26T10:15:57.305Z","id":"T-07","status":"PASS","scenario":"required","step":"no row was created"}
+{"t":"2026-11-26T10:16:22.341Z","run":"2026-11-26T10:16:22.038Z","id":"T-07","event":"plan","steps":5}
+{"t":"2026-11-26T10:16:27.412Z","run":"2026-11-26T10:16:22.038Z","id":"T-07","status":"PASS","scenario":"required","step":"New with blank Title, Save refused"}
+{"t":"2026-11-26T10:16:28.327Z","run":"2026-11-26T10:16:22.038Z","id":"T-07","status":"PASS","scenario":"required","step":"Amount 0, Save refused"}
+{"t":"2026-11-26T10:16:29.226Z","run":"2026-11-26T10:16:22.038Z","id":"T-07","status":"FAIL","scenario":"required","step":"Submit without department refused"}
+{"t":"2026-11-26T10:16:30.098Z","run":"2026-11-26T10:16:22.038Z","id":"T-07","status":"PASS","scenario":"required","step":"Close the form"}
+{"t":"2026-11-26T10:16:32.268Z","run":"2026-11-26T10:16:22.038Z","id":"T-07","status":"PASS","scenario":"required","step":"no row was created"}
+{"t":"2026-11-26T10:17:42.249Z","run":"2026-11-26T10:17:42.030Z","id":"T-07","event":"plan","steps":5}
+{"t":"2026-11-26T10:17:47.259Z","run":"2026-11-26T10:17:42.030Z","id":"T-07","status":"PASS","scenario":"required","step":"New with blank Title, Save refused"}
+{"t":"2026-11-26T10:17:48.160Z","run":"2026-11-26T10:17:42.030Z","id":"T-07","status":"PASS","scenario":"required","step":"Amount 0, Save refused"}
+{"t":"2026-11-26T10:17:49.860Z","run":"2026-11-26T10:17:42.030Z","id":"T-07","status":"PASS","scenario":"required","step":"Submit without department refused"}
+{"t":"2026-11-26T10:18:01.907Z","run":"2026-11-26T10:17:42.030Z","id":"T-07","status":"FAIL","scenario":"required","step":"Close the form"}
+{"t":"2026-11-26T10:18:04.114Z","run":"2026-11-26T10:17:42.030Z","id":"T-07","status":"PASS","scenario":"required","step":"no row was created"}
+{"t":"2026-11-26T10:18:10.099Z","run":"2026-11-26T10:18:09.928Z","id":"T-07","event":"plan","steps":5}
+{"t":"2026-11-26T10:18:15.274Z","run":"2026-11-26T10:18:09.928Z","id":"T-07","status":"PASS","scenario":"required","step":"New with blank Title, Save refused"}
+{"t":"2026-11-26T10:18:16.176Z","run":"2026-11-26T10:18:09.928Z","id":"T-07","status":"PASS","scenario":"required","step":"Amount 0, Save refused"}
+{"t":"2026-11-26T10:18:18.289Z","run":"2026-11-26T10:18:09.928Z","id":"T-07","status":"PASS","scenario":"required","step":"Submit without department refused"}
+{"t":"2026-11-26T10:18:19.174Z","run":"2026-11-26T10:18:09.928Z","id":"T-07","status":"PASS","scenario":"required","step":"Close the form"}
+{"t":"2026-11-26T10:18:21.378Z","run":"2026-11-26T10:18:09.928Z","id":"T-07","status":"PASS","scenario":"required","step":"no row was created"}
+{"t":"2026-11-26T10:18:50.437Z","run":"2026-11-26T10:18:50.195Z","id":"T-08","event":"plan","steps":9}
+{"t":"2026-11-26T10:18:56.676Z","run":"2026-11-26T10:18:50.195Z","id":"T-08","status":"PASS","scenario":"race1","step":"setup: submit"}
+{"t":"2026-11-26T10:19:08.607Z","run":"2026-11-26T10:18:50.195Z","id":"T-08","status":"PASS","scenario":"race1","step":"Approve and Reject at once: exactly one refused"}
+{"t":"2026-11-26T10:19:11.946Z","run":"2026-11-26T10:18:50.195Z","id":"T-08","status":"PASS","scenario":"race1","step":"requester reads back the winner"}
+{"t":"2026-11-26T10:19:18.246Z","run":"2026-11-26T10:18:50.195Z","id":"T-08","status":"PASS","scenario":"race2","step":"setup: submit"}
+{"t":"2026-11-26T10:19:30.080Z","run":"2026-11-26T10:18:50.195Z","id":"T-08","status":"PASS","scenario":"race2","step":"Approve and Reject at once: exactly one refused"}
+{"t":"2026-11-26T10:19:33.391Z","run":"2026-11-26T10:18:50.195Z","id":"T-08","status":"PASS","scenario":"race2","step":"requester reads back the winner"}
+{"t":"2026-11-26T10:19:39.593Z","run":"2026-11-26T10:18:50.195Z","id":"T-08","status":"PASS","scenario":"race3","step":"setup: submit"}
+{"t":"2026-11-26T10:19:51.546Z","run":"2026-11-26T10:18:50.195Z","id":"T-08","status":"PASS","scenario":"race3","step":"Approve and Reject at once: exactly one refused"}
+{"t":"2026-11-26T10:19:54.747Z","run":"2026-11-26T10:18:50.195Z","id":"T-08","status":"PASS","scenario":"race3","step":"requester reads back the winner"}
+{"t":"2026-11-26T10:28:09.804Z","run":"2026-11-26T10:28:09.539Z","id":"T-01","event":"plan","steps":4}
+{"t":"2026-11-26T10:28:13.600Z","run":"2026-11-26T10:28:09.539Z","id":"T-01","status":"PASS","scenario":"create-submit","step":"lands on My requisitions"}
+{"t":"2026-11-26T10:28:16.609Z","run":"2026-11-26T10:28:09.539Z","id":"T-01","status":"PASS","scenario":"create-submit","step":"New, fill, Save gives a Draft row"}
+{"t":"2026-11-26T10:28:18.329Z","run":"2026-11-26T10:28:09.539Z","id":"T-01","status":"PASS","scenario":"create-submit","step":"Open the row, department carried, Submit"}
+{"t":"2026-11-26T10:28:18.359Z","run":"2026-11-26T10:28:09.539Z","id":"T-01","status":"PASS","scenario":"create-submit","step":"row shows Submitted with SubmittedOn"}
+{"t":"2026-11-26T10:28:18.764Z","run":"2026-11-26T10:28:18.540Z","id":"T-02","event":"plan","steps":4}
+{"t":"2026-11-26T10:28:25.039Z","run":"2026-11-26T10:28:18.540Z","id":"T-02","status":"PASS","scenario":"approve","step":"requester1 creates and submits"}
+{"t":"2026-11-26T10:28:29.148Z","run":"2026-11-26T10:28:18.540Z","id":"T-02","status":"PASS","scenario":"approve","step":"approver1 lands on To decide, row listed, Approve"}
+{"t":"2026-11-26T10:28:29.173Z","run":"2026-11-26T10:28:18.540Z","id":"T-02","status":"PASS","scenario":"approve","step":"row leaves the approver list"}
+{"t":"2026-11-26T10:28:31.361Z","run":"2026-11-26T10:28:18.540Z","id":"T-02","status":"PASS","scenario":"approve","step":"requester sees Approved, decided by approver1"}
+{"t":"2026-11-26T10:28:31.673Z","run":"2026-11-26T10:28:31.502Z","id":"T-03","event":"plan","steps":5}
+{"t":"2026-11-26T10:28:37.942Z","run":"2026-11-26T10:28:31.502Z","id":"T-03","status":"PASS","scenario":"stale","step":"requester1 creates and submits"}
+{"t":"2026-11-26T10:28:44.425Z","run":"2026-11-26T10:28:31.502Z","id":"T-03","status":"PASS","scenario":"stale","step":"both approvers see the row"}
+{"t":"2026-11-26T10:28:45.280Z","run":"2026-11-26T10:28:31.502Z","id":"T-03","status":"PASS","scenario":"stale","step":"approver1 approves"}
+{"t":"2026-11-26T10:28:45.860Z","run":"2026-11-26T10:28:31.502Z","id":"T-03","status":"PASS","scenario":"stale","step":"approver2 stale Reject is refused with a message"}
+{"t":"2026-11-26T10:28:49.138Z","run":"2026-11-26T10:28:31.502Z","id":"T-03","status":"PASS","scenario":"stale","step":"requester1 reads back Approved by approver1"}
+{"t":"2026-11-26T10:28:49.464Z","run":"2026-11-26T10:28:49.264Z","id":"T-04","event":"plan","steps":3}
+{"t":"2026-11-26T10:28:55.852Z","run":"2026-11-26T10:28:49.264Z","id":"T-04","status":"PASS","scenario":"isolation","step":"requester1 saves a draft"}
+{"t":"2026-11-26T10:29:02.086Z","run":"2026-11-26T10:28:49.264Z","id":"T-04","status":"PASS","scenario":"isolation","step":"requester2 own draft listed (liveness)"}
+{"t":"2026-11-26T10:29:02.142Z","run":"2026-11-26T10:28:49.264Z","id":"T-04","status":"PASS","scenario":"isolation","step":"requester1's requisition absent for requester2"}
+{"t":"2026-11-26T10:29:02.434Z","run":"2026-11-26T10:29:02.260Z","id":"T-05","event":"plan","steps":2}
+{"t":"2026-11-26T10:29:09.482Z","run":"2026-11-26T10:29:02.260Z","id":"T-05","status":"PASS","scenario":"readonly","step":"create and submit, then Open the row"}
+{"t":"2026-11-26T10:29:10.359Z","run":"2026-11-26T10:29:02.260Z","id":"T-05","status":"PASS","scenario":"readonly","step":"no Save/Submit, title not editable"}
+{"t":"2026-11-26T10:29:10.634Z","run":"2026-11-26T10:29:10.469Z","id":"T-06","event":"plan","steps":2}
+{"t":"2026-11-26T10:29:13.889Z","run":"2026-11-26T10:29:10.469Z","id":"T-06","status":"PASS","scenario":"approver-readonly","step":"list rows with Approve, no inputs (liveness: Approve visible)"}
+{"t":"2026-11-26T10:29:13.920Z","run":"2026-11-26T10:29:10.469Z","id":"T-06","status":"PASS","scenario":"approver-readonly","step":"no My requisitions menu, no New"}
+{"t":"2026-11-26T10:29:14.199Z","run":"2026-11-26T10:29:14.010Z","id":"T-07","event":"plan","steps":5}
+{"t":"2026-11-26T10:29:19.262Z","run":"2026-11-26T10:29:14.010Z","id":"T-07","status":"PASS","scenario":"required","step":"New with blank Title, Save refused"}
+{"t":"2026-11-26T10:29:20.163Z","run":"2026-11-26T10:29:14.010Z","id":"T-07","status":"PASS","scenario":"required","step":"Amount 0, Save refused"}
+{"t":"2026-11-26T10:29:22.279Z","run":"2026-11-26T10:29:14.010Z","id":"T-07","status":"PASS","scenario":"required","step":"Submit without department refused"}
+{"t":"2026-11-26T10:29:23.144Z","run":"2026-11-26T10:29:14.010Z","id":"T-07","status":"PASS","scenario":"required","step":"Close the form"}
+{"t":"2026-11-26T10:29:25.316Z","run":"2026-11-26T10:29:14.010Z","id":"T-07","status":"PASS","scenario":"required","step":"no row was created"}
+{"t":"2026-11-26T10:29:25.634Z","run":"2026-11-26T10:29:25.440Z","id":"T-08","event":"plan","steps":9}
+{"t":"2026-11-26T10:29:31.819Z","run":"2026-11-26T10:29:25.440Z","id":"T-08","status":"PASS","scenario":"race1","step":"setup: submit"}
+{"t":"2026-11-26T10:29:43.644Z","run":"2026-11-26T10:29:25.440Z","id":"T-08","status":"PASS","scenario":"race1","step":"Approve and Reject at once: exactly one refused"}
+{"t":"2026-11-26T10:29:46.943Z","run":"2026-11-26T10:29:25.440Z","id":"T-08","status":"PASS","scenario":"race1","step":"requester reads back the winner"}
+{"t":"2026-11-26T10:29:53.131Z","run":"2026-11-26T10:29:25.440Z","id":"T-08","status":"PASS","scenario":"race2","step":"setup: submit"}
+{"t":"2026-11-26T10:30:04.947Z","run":"2026-11-26T10:29:25.440Z","id":"T-08","status":"PASS","scenario":"race2","step":"Approve and Reject at once: exactly one refused"}
+{"t":"2026-11-26T10:30:08.324Z","run":"2026-11-26T10:29:25.440Z","id":"T-08","status":"PASS","scenario":"race2","step":"requester reads back the winner"}
+{"t":"2026-11-26T10:30:14.616Z","run":"2026-11-26T10:29:25.440Z","id":"T-08","status":"PASS","scenario":"race3","step":"setup: submit"}
+{"t":"2026-11-26T10:30:26.454Z","run":"2026-11-26T10:29:25.440Z","id":"T-08","status":"PASS","scenario":"race3","step":"Approve and Reject at once: exactly one refused"}
+{"t":"2026-11-26T10:30:29.677Z","run":"2026-11-26T10:29:25.440Z","id":"T-08","status":"PASS","scenario":"race3","step":"requester reads back the winner"}
+{"t":"2026-11-26T10:30:29.958Z","run":"2026-11-26T10:30:29.771Z","id":"T-01","event":"plan","steps":4}
+{"t":"2026-11-26T10:30:33.236Z","run":"2026-11-26T10:30:29.771Z","id":"T-01","status":"PASS","scenario":"create-submit","step":"lands on My requisitions"}
+{"t":"2026-11-26T10:30:36.213Z","run":"2026-11-26T10:30:29.771Z","id":"T-01","status":"PASS","scenario":"create-submit","step":"New, fill, Save gives a Draft row"}
+{"t":"2026-11-26T10:30:37.907Z","run":"2026-11-26T10:30:29.771Z","id":"T-01","status":"PASS","scenario":"create-submit","step":"Open the row, department carried, Submit"}
+{"t":"2026-11-26T10:30:37.937Z","run":"2026-11-26T10:30:29.771Z","id":"T-01","status":"PASS","scenario":"create-submit","step":"row shows Submitted with SubmittedOn"}
+{"t":"2026-11-26T10:30:38.278Z","run":"2026-11-26T10:30:38.068Z","id":"T-02","event":"plan","steps":4}
+{"t":"2026-11-26T10:30:44.463Z","run":"2026-11-26T10:30:38.068Z","id":"T-02","status":"PASS","scenario":"approve","step":"requester1 creates and submits"}
+{"t":"2026-11-26T10:30:48.478Z","run":"2026-11-26T10:30:38.068Z","id":"T-02","status":"PASS","scenario":"approve","step":"approver1 lands on To decide, row listed, Approve"}
+{"t":"2026-11-26T10:30:48.519Z","run":"2026-11-26T10:30:38.068Z","id":"T-02","status":"PASS","scenario":"approve","step":"row leaves the approver list"}
+{"t":"2026-11-26T10:30:50.715Z","run":"2026-11-26T10:30:38.068Z","id":"T-02","status":"PASS","scenario":"approve","step":"requester sees Approved, decided by approver1"}
+{"t":"2026-11-26T10:30:51.060Z","run":"2026-11-26T10:30:50.879Z","id":"T-03","event":"plan","steps":5}
+{"t":"2026-11-26T10:30:57.215Z","run":"2026-11-26T10:30:50.879Z","id":"T-03","status":"PASS","scenario":"stale","step":"requester1 creates and submits"}
+{"t":"2026-11-26T10:31:03.590Z","run":"2026-11-26T10:30:50.879Z","id":"T-03","status":"PASS","scenario":"stale","step":"both approvers see the row"}
+{"t":"2026-11-26T10:31:04.452Z","run":"2026-11-26T10:30:50.879Z","id":"T-03","status":"PASS","scenario":"stale","step":"approver1 approves"}
+{"t":"2026-11-26T10:31:05.019Z","run":"2026-11-26T10:30:50.879Z","id":"T-03","status":"PASS","scenario":"stale","step":"approver2 stale Reject is refused with a message"}
+{"t":"2026-11-26T10:31:08.177Z","run":"2026-11-26T10:30:50.879Z","id":"T-03","status":"PASS","scenario":"stale","step":"requester1 reads back Approved by approver1"}
+{"t":"2026-11-26T10:31:08.418Z","run":"2026-11-26T10:31:08.256Z","id":"T-04","event":"plan","steps":3}
+{"t":"2026-11-26T10:31:14.528Z","run":"2026-11-26T10:31:08.256Z","id":"T-04","status":"PASS","scenario":"isolation","step":"requester1 saves a draft"}
+{"t":"2026-11-26T10:31:20.663Z","run":"2026-11-26T10:31:08.256Z","id":"T-04","status":"PASS","scenario":"isolation","step":"requester2 own draft listed (liveness)"}
+{"t":"2026-11-26T10:31:20.702Z","run":"2026-11-26T10:31:08.256Z","id":"T-04","status":"PASS","scenario":"isolation","step":"requester1's requisition absent for requester2"}
+{"t":"2026-11-26T10:31:21.049Z","run":"2026-11-26T10:31:20.843Z","id":"T-05","event":"plan","steps":2}
+{"t":"2026-11-26T10:31:28.107Z","run":"2026-11-26T10:31:20.843Z","id":"T-05","status":"PASS","scenario":"readonly","step":"create and submit, then Open the row"}
+{"t":"2026-11-26T10:31:28.994Z","run":"2026-11-26T10:31:20.843Z","id":"T-05","status":"PASS","scenario":"readonly","step":"no Save/Submit, title not editable"}
+{"t":"2026-11-26T10:31:29.271Z","run":"2026-11-26T10:31:29.105Z","id":"T-06","event":"plan","steps":2}
+{"t":"2026-11-26T10:31:32.463Z","run":"2026-11-26T10:31:29.105Z","id":"T-06","status":"PASS","scenario":"approver-readonly","step":"list rows with Approve, no inputs (liveness: Approve visible)"}
+{"t":"2026-11-26T10:31:32.500Z","run":"2026-11-26T10:31:29.105Z","id":"T-06","status":"PASS","scenario":"approver-readonly","step":"no My requisitions menu, no New"}
+{"t":"2026-11-26T10:31:32.793Z","run":"2026-11-26T10:31:32.610Z","id":"T-07","event":"plan","steps":5}
+{"t":"2026-11-26T10:31:37.723Z","run":"2026-11-26T10:31:32.610Z","id":"T-07","status":"PASS","scenario":"required","step":"New with blank Title, Save refused"}
+{"t":"2026-11-26T10:31:38.621Z","run":"2026-11-26T10:31:32.610Z","id":"T-07","status":"PASS","scenario":"required","step":"Amount 0, Save refused"}
+{"t":"2026-11-26T10:31:40.726Z","run":"2026-11-26T10:31:32.610Z","id":"T-07","status":"PASS","scenario":"required","step":"Submit without department refused"}
+{"t":"2026-11-26T10:31:41.593Z","run":"2026-11-26T10:31:32.610Z","id":"T-07","status":"PASS","scenario":"required","step":"Close the form"}
+{"t":"2026-11-26T10:31:43.767Z","run":"2026-11-26T10:31:32.610Z","id":"T-07","status":"PASS","scenario":"required","step":"no row was created"}
+{"t":"2026-11-26T10:31:44.034Z","run":"2026-11-26T10:31:43.873Z","id":"T-08","event":"plan","steps":9}
+{"t":"2026-11-26T10:31:50.232Z","run":"2026-11-26T10:31:43.873Z","id":"T-08","status":"PASS","scenario":"race1","step":"setup: submit"}
+{"t":"2026-11-26T10:32:02.075Z","run":"2026-11-26T10:31:43.873Z","id":"T-08","status":"PASS","scenario":"race1","step":"Approve and Reject at once: exactly one refused"}
+{"t":"2026-11-26T10:32:05.304Z","run":"2026-11-26T10:31:43.873Z","id":"T-08","status":"PASS","scenario":"race1","step":"requester reads back the winner"}
+{"t":"2026-11-26T10:32:11.530Z","run":"2026-11-26T10:31:43.873Z","id":"T-08","status":"PASS","scenario":"race2","step":"setup: submit"}
+{"t":"2026-11-26T10:32:23.320Z","run":"2026-11-26T10:31:43.873Z","id":"T-08","status":"PASS","scenario":"race2","step":"Approve and Reject at once: exactly one refused"}
+{"t":"2026-11-26T10:32:26.552Z","run":"2026-11-26T10:31:43.873Z","id":"T-08","status":"PASS","scenario":"race2","step":"requester reads back the winner"}
+{"t":"2026-11-26T10:32:32.814Z","run":"2026-11-26T10:31:43.873Z","id":"T-08","status":"PASS","scenario":"race3","step":"setup: submit"}
+{"t":"2026-11-26T10:32:44.689Z","run":"2026-11-26T10:31:43.873Z","id":"T-08","status":"PASS","scenario":"race3","step":"Approve and Reject at once: exactly one refused"}
+{"t":"2026-11-26T10:32:47.963Z","run":"2026-11-26T10:31:43.873Z","id":"T-08","status":"PASS","scenario":"race3","step":"requester reads back the winner"}
+{"t":"2026-11-26T10:33:02.913Z","run":"2026-11-26T10:33:02.742Z","id":"T-09","event":"plan","steps":4}
+{"t":"2026-11-26T10:33:06.934Z","run":"2026-11-26T10:33:02.742Z","id":"T-09","status":"PASS","scenario":"demo-off","step":"requester1 refused with demo mode off"}
+{"t":"2026-11-26T10:33:10.952Z","run":"2026-11-26T10:33:02.742Z","id":"T-09","status":"PASS","scenario":"demo-off","step":"requester2 refused with demo mode off"}
+{"t":"2026-11-26T10:33:14.969Z","run":"2026-11-26T10:33:02.742Z","id":"T-09","status":"PASS","scenario":"demo-off","step":"approver1 refused with demo mode off"}
+{"t":"2026-11-26T10:33:18.990Z","run":"2026-11-26T10:33:02.742Z","id":"T-09","status":"PASS","scenario":"demo-off","step":"approver2 refused with demo mode off"}
+{"t":"2026-11-26T10:33:31.448Z","run":"2026-11-26T10:33:31.262Z","id":"T-09b","event":"plan","steps":1}
+{"t":"2026-11-26T10:33:35.227Z","run":"2026-11-26T10:33:31.262Z","id":"T-09b","status":"PASS","scenario":"demo-on","step":"requester1 signs in with demo mode on"}
+{"t":"2026-11-26T10:34:31.709Z","run":"2026-11-26T10:34:31.511Z","id":"T-05","event":"plan","steps":2}
+{"t":"2026-11-26T10:34:38.848Z","run":"2026-11-26T10:34:31.511Z","id":"T-05","status":"PASS","scenario":"readonly","step":"create and submit, then Open the row"}
+{"t":"2026-11-26T10:34:38.895Z","run":"2026-11-26T10:34:31.511Z","id":"T-05","status":"FAIL","scenario":"readonly","step":"no Save/Submit, title not editable"}
+{"t":"2026-11-26T10:34:50.857Z","run":"2026-11-26T10:34:50.669Z","id":"T-05","event":"plan","steps":2}
+{"t":"2026-11-26T10:34:57.974Z","run":"2026-11-26T10:34:50.669Z","id":"T-05","status":"PASS","scenario":"readonly","step":"create and submit, then Open the row"}
+{"t":"2026-11-26T10:34:58.862Z","run":"2026-11-26T10:34:50.669Z","id":"T-05","status":"PASS","scenario":"readonly","step":"no Save/Submit, title not editable"}
+{"t":"2026-11-26T10:34:59.234Z","run":"2026-11-26T10:34:59.010Z","id":"T-02","event":"plan","steps":1}
+{"t":"2026-11-26T10:35:02.634Z","run":"2026-11-26T10:34:59.010Z","id":"T-02","status":"PASS","scenario":"approve","step":"approver1 lands on To decide (single-step rerun)"}
+{"t":"2026-11-26T10:35:08.612Z","run":"2026-11-26T10:35:08.420Z","id":"T-02","event":"plan","steps":4}
+{"t":"2026-11-26T10:35:14.892Z","run":"2026-11-26T10:35:08.420Z","id":"T-02","status":"PASS","scenario":"approve","step":"requester1 creates and submits"}
+{"t":"2026-11-26T10:35:18.966Z","run":"2026-11-26T10:35:08.420Z","id":"T-02","status":"PASS","scenario":"approve","step":"approver1 lands on To decide, row listed, Approve"}
+{"t":"2026-11-26T10:35:18.991Z","run":"2026-11-26T10:35:08.420Z","id":"T-02","status":"PASS","scenario":"approve","step":"row leaves the approver list"}
+{"t":"2026-11-26T10:35:21.179Z","run":"2026-11-26T10:35:08.420Z","id":"T-02","status":"PASS","scenario":"approve","step":"requester sees Approved, decided by approver1"}
+{"t":"2026-11-26T10:36:45.031Z","run":"2026-11-26T10:36:44.849Z","id":"T-01","event":"plan","steps":4}
+{"t":"2026-11-26T10:36:48.774Z","run":"2026-11-26T10:36:44.849Z","id":"T-01","status":"PASS","scenario":"create-submit","step":"lands on My requisitions"}
+{"t":"2026-11-26T10:36:51.818Z","run":"2026-11-26T10:36:44.849Z","id":"T-01","status":"PASS","scenario":"create-submit","step":"New, fill, Save gives a Draft row"}
+{"t":"2026-11-26T10:36:53.504Z","run":"2026-11-26T10:36:44.849Z","id":"T-01","status":"PASS","scenario":"create-submit","step":"Open the row, department carried, Submit"}
+{"t":"2026-11-26T10:36:53.535Z","run":"2026-11-26T10:36:44.849Z","id":"T-01","status":"PASS","scenario":"create-submit","step":"row shows Submitted with SubmittedOn"}
+{"t":"2026-11-26T10:36:53.844Z","run":"2026-11-26T10:36:53.661Z","id":"T-02","event":"plan","steps":4}
+{"t":"2026-11-26T10:37:00.147Z","run":"2026-11-26T10:36:53.661Z","id":"T-02","status":"PASS","scenario":"approve","step":"requester1 creates and submits"}
+{"t":"2026-11-26T10:37:04.230Z","run":"2026-11-26T10:36:53.661Z","id":"T-02","status":"PASS","scenario":"approve","step":"approver1 lands on To decide, row listed, Approve"}
+{"t":"2026-11-26T10:37:04.270Z","run":"2026-11-26T10:36:53.661Z","id":"T-02","status":"PASS","scenario":"approve","step":"row leaves the approver list"}
+{"t":"2026-11-26T10:37:06.473Z","run":"2026-11-26T10:36:53.661Z","id":"T-02","status":"PASS","scenario":"approve","step":"requester sees Approved, decided by approver1"}
+{"t":"2026-11-26T10:37:06.828Z","run":"2026-11-26T10:37:06.653Z","id":"T-03","event":"plan","steps":5}
+{"t":"2026-11-26T10:37:13.049Z","run":"2026-11-26T10:37:06.653Z","id":"T-03","status":"PASS","scenario":"stale","step":"requester1 creates and submits"}
+{"t":"2026-11-26T10:37:19.546Z","run":"2026-11-26T10:37:06.653Z","id":"T-03","status":"PASS","scenario":"stale","step":"both approvers see the row"}
+{"t":"2026-11-26T10:37:20.408Z","run":"2026-11-26T10:37:06.653Z","id":"T-03","status":"PASS","scenario":"stale","step":"approver1 approves"}
+{"t":"2026-11-26T10:37:20.973Z","run":"2026-11-26T10:37:06.653Z","id":"T-03","status":"PASS","scenario":"stale","step":"approver2 stale Reject is refused with a message"}
+{"t":"2026-11-26T10:37:24.240Z","run":"2026-11-26T10:37:06.653Z","id":"T-03","status":"PASS","scenario":"stale","step":"requester1 reads back Approved by approver1"}
+{"t":"2026-11-26T10:37:24.542Z","run":"2026-11-26T10:37:24.356Z","id":"T-04","event":"plan","steps":3}
+{"t":"2026-11-26T10:37:30.712Z","run":"2026-11-26T10:37:24.356Z","id":"T-04","status":"PASS","scenario":"isolation","step":"requester1 saves a draft"}
+{"t":"2026-11-26T10:37:36.905Z","run":"2026-11-26T10:37:24.356Z","id":"T-04","status":"PASS","scenario":"isolation","step":"requester2 own draft listed (liveness)"}
+{"t":"2026-11-26T10:37:36.937Z","run":"2026-11-26T10:37:24.356Z","id":"T-04","status":"PASS","scenario":"isolation","step":"requester1's requisition absent for requester2"}
+{"t":"2026-11-26T10:37:37.206Z","run":"2026-11-26T10:37:37.041Z","id":"T-05","event":"plan","steps":2}
+{"t":"2026-11-26T10:37:44.244Z","run":"2026-11-26T10:37:37.041Z","id":"T-05","status":"PASS","scenario":"readonly","step":"create and submit, then Open the row"}
+{"t":"2026-11-26T10:37:45.123Z","run":"2026-11-26T10:37:37.041Z","id":"T-05","status":"PASS","scenario":"readonly","step":"no Save/Submit, title not editable"}
+{"t":"2026-11-26T10:37:45.432Z","run":"2026-11-26T10:37:45.242Z","id":"T-06","event":"plan","steps":2}
+{"t":"2026-11-26T10:37:48.778Z","run":"2026-11-26T10:37:45.242Z","id":"T-06","status":"PASS","scenario":"approver-readonly","step":"list rows with Approve, no inputs (liveness: Approve visible)"}
+{"t":"2026-11-26T10:37:48.820Z","run":"2026-11-26T10:37:45.242Z","id":"T-06","status":"PASS","scenario":"approver-readonly","step":"no My requisitions menu, no New"}
+{"t":"2026-11-26T10:37:49.123Z","run":"2026-11-26T10:37:48.925Z","id":"T-07","event":"plan","steps":5}
+{"t":"2026-11-26T10:37:54.235Z","run":"2026-11-26T10:37:48.925Z","id":"T-07","status":"PASS","scenario":"required","step":"New with blank Title, Save refused"}
+{"t":"2026-11-26T10:37:55.142Z","run":"2026-11-26T10:37:48.925Z","id":"T-07","status":"PASS","scenario":"required","step":"Amount 0, Save refused"}
+{"t":"2026-11-26T10:37:57.263Z","run":"2026-11-26T10:37:48.925Z","id":"T-07","status":"PASS","scenario":"required","step":"Submit without department refused"}
+{"t":"2026-11-26T10:37:58.147Z","run":"2026-11-26T10:37:48.925Z","id":"T-07","status":"PASS","scenario":"required","step":"Close the form"}
+{"t":"2026-11-26T10:38:00.338Z","run":"2026-11-26T10:37:48.925Z","id":"T-07","status":"PASS","scenario":"required","step":"no row was created"}
+{"t":"2026-11-26T10:38:00.646Z","run":"2026-11-26T10:38:00.463Z","id":"T-08","event":"plan","steps":9}
+{"t":"2026-11-26T10:38:06.782Z","run":"2026-11-26T10:38:00.463Z","id":"T-08","status":"PASS","scenario":"race1","step":"setup: submit"}
+{"t":"2026-11-26T10:38:18.646Z","run":"2026-11-26T10:38:00.463Z","id":"T-08","status":"PASS","scenario":"race1","step":"Approve and Reject at once: exactly one refused"}
+{"t":"2026-11-26T10:38:21.976Z","run":"2026-11-26T10:38:00.463Z","id":"T-08","status":"PASS","scenario":"race1","step":"requester reads back the winner"}
+{"t":"2026-11-26T10:38:28.292Z","run":"2026-11-26T10:38:00.463Z","id":"T-08","status":"PASS","scenario":"race2","step":"setup: submit"}
+{"t":"2026-11-26T10:38:40.202Z","run":"2026-11-26T10:38:00.463Z","id":"T-08","status":"PASS","scenario":"race2","step":"Approve and Reject at once: exactly one refused"}
+{"t":"2026-11-26T10:38:43.515Z","run":"2026-11-26T10:38:00.463Z","id":"T-08","status":"PASS","scenario":"race2","step":"requester reads back the winner"}
+{"t":"2026-11-26T10:38:49.725Z","run":"2026-11-26T10:38:00.463Z","id":"T-08","status":"PASS","scenario":"race3","step":"setup: submit"}
+{"t":"2026-11-26T10:39:01.567Z","run":"2026-11-26T10:38:00.463Z","id":"T-08","status":"PASS","scenario":"race3","step":"Approve and Reject at once: exactly one refused"}
+{"t":"2026-11-26T10:39:04.794Z","run":"2026-11-26T10:38:00.463Z","id":"T-08","status":"PASS","scenario":"race3","step":"requester reads back the winner"}
+{"t":"2026-11-26T10:39:22.798Z","run":"2026-11-26T10:39:22.597Z","id":"T-09","event":"plan","steps":4}
+{"t":"2026-11-26T10:39:26.855Z","run":"2026-11-26T10:39:22.597Z","id":"T-09","status":"PASS","scenario":"demo-off","step":"requester1 refused with demo mode off"}
+{"t":"2026-11-26T10:39:30.918Z","run":"2026-11-26T10:39:22.597Z","id":"T-09","status":"PASS","scenario":"demo-off","step":"requester2 refused with demo mode off"}
+{"t":"2026-11-26T10:39:35.002Z","run":"2026-11-26T10:39:22.597Z","id":"T-09","status":"PASS","scenario":"demo-off","step":"approver1 refused with demo mode off"}
+{"t":"2026-11-26T10:39:39.076Z","run":"2026-11-26T10:39:22.597Z","id":"T-09","status":"PASS","scenario":"demo-off","step":"approver2 refused with demo mode off"}
+{"t":"2026-11-26T10:39:50.504Z","run":"2026-11-26T10:39:50.298Z","id":"T-09b","event":"plan","steps":1}
+{"t":"2026-11-26T10:39:54.288Z","run":"2026-11-26T10:39:50.298Z","id":"T-09b","status":"PASS","scenario":"demo-on","step":"requester1 signs in with demo mode on"}

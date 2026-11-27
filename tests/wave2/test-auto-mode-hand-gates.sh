@@ -77,6 +77,8 @@ case "$(line "$O" 4)" in *FAIL*) ok "auto mode: ASSUMED with a person's consent 
 echo "== T4: release readiness — Stage 6 FAILs while an auto-mode ✋ decision is unconfirmed =="
 P="$(mkproj t4 auto "$AUTO3" "$AUTO4")"; O="$(run "$P")"
 case "$(line "$O" 6)" in *FAIL*"2 hand-gate decision(s) assumed by auto-mode"*"(Stage 3)"*"underlying check: PASS"*) ok "Stage 6 FAIL names the ids and keeps the underlying verdict" ;; *) bad "Stage 6: $(line "$O" 6)" ;; esac
+# F2-18 (field run build2): the line leads with what is wrong, not with the ids, and "underlying check" comes last.
+case "$(line "$O" 6)" in *"FAIL"*" — AWAITING CONFIRMATION — all checks pass; 2 hand-gate decision(s) assumed by auto-mode need a person: "*) ok "Stage 6 leads with AWAITING CONFIRMATION — all checks pass" ;; *) bad "Stage 6 lead: $(line "$O" 6)" ;; esac
 "$GATE" --no-html "$P" 6 >/dev/null 2>&1; rc=$?; [ "$rc" = 1 ] && ok "gate-check <project> 6 exits 1" || bad "Stage 6 query exit $rc with an unconfirmed release"
 "$GATE" --no-html "$P" 4 >/dev/null 2>&1; rc=$?; [ "$rc" = 0 ] && ok "gate-check <project> 4 exits 0 under auto (the unattended run proceeds)" || bad "Stage 4 query exit $rc under auto"
 printf '\nWaived stage 6: no test pass in this slice\n' >> "$P/PROJECT.md"; O="$(run "$P")"
