@@ -2442,7 +2442,7 @@ if mod_fail:
     red.append("newest build of module close row(s) %s is not PASS" % few(mod_fail))
 if red:
     out("FAIL", "the build is red: " + "; ".join(red) + ". Fix the errors, (save!), then run bin/mendix-gate.sh check <row> "
-        "(or build <Module>) again under the row number or its script name: the newest run joined to a row decides (a deliberate break is labelled control-<what>)")
+        "(or build <Module>) again under the row number or its script name: the newest run joined to a row decides (a deliberate break is labelled control-<what>; a control-<what> PASS never restores a gate: re-check under a non-control label after restoring)")
 todo = []
 undone = [r[0] for r in build_rows if not is_done(r[3])]
 nostate = [r[0] for r in build_rows if r[3] is None]
@@ -2616,7 +2616,7 @@ red = ["newest %s run is %s (%s, row %s)" % (g, last_gate[g][3], last_gate[g][0]
        for g in ("check", "build") if g in last_gate and last_gate[g][3].upper() != "PASS"]
 if red:
     out("FAIL", "the final build is not green in docs/progress/GATE-LOG.tsv: " + "; ".join(red)
-        + ". Fix the errors, (save!), run bin/mendix-gate.sh all final, restart the app, re-run the named tests, then this gate")
+        + ". Fix the errors, (save!), run bin/mendix-gate.sh all final, restart the app, re-run the named tests, then this gate. A control-<what> PASS never restores a gate: re-check under a non-control label after restoring")
 if not_run:
     out("PENDING", "docs/progress/GATE-LOG.tsv has no %s run%s. Stage 6 closes on a recorded PASS of both gates: "
         "run bin/mendix-gate.sh all final (it appends the lines itself; never write them by hand), then the tests, then this gate"

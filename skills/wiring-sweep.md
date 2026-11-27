@@ -82,6 +82,20 @@ visits it.
 | A conditional widget (`Visible:`/`Editable:`) the sweep never saw satisfied | **UNREACHED** | counted in the denominator with its condition shown; never dropped from it, never read as a pass |
 | Instrument absent / route could not be opened / element not found again after the reset | **FAULT** | absence is never a pass — same discipline as `monkey-test.md`'s fourth row |
 
+**Rows that read NOTHING HAPPENED by design, and how the obligation clears them** (third field build, 2026-11-27):
+- A Data grid 2 sort header sends a request and changes no data: the sweep now reads a changed `aria-sort` or row
+  order as `showed feedback` ("sorted in place"). A menu item that opens the page already open is clicked again from
+  another item's page; back on the same title it is `N/A (by design)`, effect `already here`.
+- Any other by-design row: one line in `docs/progress/SWEEP-ACCEPTED.tsv` (`module<TAB>state<TAB>element<TAB>reason`,
+  state as the row prints it or `*`, element exactly as printed between " / " and " — "). A person decides: editing
+  it asks, like LINT-ACCEPTED.tsv. An `error` row is never accepted.
+- A fixed page: `--only M.Page` writes `sweep-only-<Page>.md`; when newer than `sweep.md` it replaces that page's rows.
+  Menu rows belong to no page: a full re-sweep. `--waive sweep/<Module>` is the last resort: it also hides every
+  later real defect of the module.
+- Owner-scoped pages (`[System.owner = '[%CurrentUser%]']`) reached only through a list row need a row owned by each
+  role's demo user, or the route fails for that role (build3 F4-8: 4 FAULT as ShopAdmin and Manager, PASS as Shopper).
+  Seed those rows through a UI step per role (`fixture-seeding.md`: System.owner cannot be set in a microflow).
+
 **A PASS on "network request fired" is narrower than it looks.** It proves a wire exists, not
 that what's on the other end of it is correct — that a request fired is not proof it *succeeded*
 or *did the right thing*; that's the Data rung's job (UI read-back or assert microflow), the same gap `journey-proof.md`

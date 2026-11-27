@@ -296,22 +296,65 @@ _ob_has_denominator() {
     <<<"$(head -c 4000 "$1" 2>/dev/null | tr -d '\r\0')"
 }
 
-# _ob_sweep_red <sweep.md> → prints "<n> NOTHING HAPPENED, <e> error" and returns 0 when the sweep found failing
-# elements; returns 1 otherwise. Read from what bin/wiring-sweep.js writes: line 1's counts and the
-# "- NOTHING HAPPENED:" / "- error:" rows it lists (either one is enough). A sweep with failing rows is a pass
-# that found defects, not a discharged pass (independent re-review 2026-11-27: it counted as done). Its accepted
-# dispositions: fix and re-sweep (a new sweep.md with none), or a person's `--waive sweep/<Module> --reason`
-# register line, read before this (_ob_waiver). A sweep.md not in that shape (written by hand) is not judged here.
+# _ob_sweep_red <sweep.md> [project-root] → prints "<n> NOTHING HAPPENED, <e> error[, <a> accepted]" and returns 0
+# when the sweep found failing elements not disposed of; returns 1 otherwise. Read from what bin/wiring-sweep.js
+# writes: line 1's counts and the "- NOTHING HAPPENED:" / "- error:" rows it lists. A sweep with failing rows is a
+# pass that found defects, not a discharged pass (independent re-review 2026-11-27: it counted as done). Dispositions:
+#   - fix and re-sweep: a new sweep.md with none;
+#   - a partial re-sweep, `wiring-sweep.js <M> --only M.Page` → sweep-only-<Page>.md beside sweep.md and NEWER than
+#     it: it replaces sweep.md's rows of the states "<Page> as <role>" (menu rows have no page: a full re-sweep);
+#   - a per-row acceptance, docs/progress/SWEEP-ACCEPTED.tsv: `module<TAB>state<TAB>element<TAB>reason`, state as the
+#     row prints it (`Customer_Overview as ShopAdmin`) or `*` for every role, element exactly as the row prints it
+#     between " / " and " — " (`customerDataGrid > div "Name" "Name"`), reason required. A NOTHING HAPPENED row only:
+#     an error row is never accepted. Editing that file asks a person (init-project.sh, install-claude-permissions.sh),
+#     as LINT-ACCEPTED.tsv does. Review 2026-11-27: the only remedy was a whole-module --waive, which also hid any
+#     later real defect of that module and any agent could run it;
+#   - a person's `--waive sweep/<Module> --reason` register line, read before this (_ob_waiver).
+# A sweep.md not in that shape (written by hand) is not judged here. Rows listed fewer than line 1 counts are
+# counted as not accepted (a deleted list row is not a disposition).
 _ob_sweep_red() {
   [ -s "$1" ] || return 1
-  tr -d '\r' < "$1" | awk '
-    NR == 1 { if (match($0, /[0-9]+ NOTHING HAPPENED/)) nh = substr($0, RSTART, RLENGTH) + 0
-              if (match($0, /[0-9]+ error/)) er = substr($0, RSTART, RLENGTH) + 0 }
-    /^- NOTHING HAPPENED:/ { lnh++ }
-    /^- error:/ { ler++ }
-    END { if (lnh > nh) nh = lnh; if (ler > er) er = ler
-          if (nh + er > 0) { printf "%d NOTHING HAPPENED, %d error", nh, er; exit 0 }
-          exit 1 }'
+  local dir mod acc root="${2:-}" tmp f
+  local -a parts=()
+  dir="$(dirname "$1")"; mod="$(basename "$dir")"
+  acc="${root:+$root/docs/progress/SWEEP-ACCEPTED.tsv}"; [ -n "$acc" ] && [ -f "$acc" ] || acc=/dev/null
+  for f in "$dir"/sweep-only-*.md; do [ -f "$f" ] && [ "$f" -nt "$1" ] && parts+=("$f"); done
+  tmp="$(mktemp "${TMPDIR:-/tmp}/sweep-red.XXXXXX")" || return 1
+  tr -d '\r' < "$1" > "$tmp"
+  awk -v mod="$mod" -v main="$tmp" -v acc="$acc" '
+    function rowparts(line,   rest, i, j) {   # sets R_kind, R_state, R_elem, R_page
+      R_kind = (line ~ /^- error:/) ? "error" : "nh"
+      rest = line; sub(/^- (NOTHING HAPPENED|error):[ ]*/, "", rest)
+      i = index(rest, " / "); R_state = (i ? substr(rest, 1, i - 1) : rest); rest = (i ? substr(rest, i + 3) : "")
+      j = index(rest, " — "); R_elem = (j ? substr(rest, 1, j - 1) : rest)
+      R_page = R_state; sub(/ as .*$/, "", R_page)
+    }
+    FILENAME == acc { if (FNR > 1 && NF >= 4 && $4 != "") ok[$1 SUBSEP $2 SUBSEP $3] = 1; next }
+    FILENAME != main {
+      p = FILENAME; sub(/^.*sweep-only-/, "", p); sub(/\.md$/, "", p); replaced[p] = 1
+      if (/^- (NOTHING HAPPENED|error):/) prow[++np] = $0
+      next }
+    FNR == 1 { if (match($0, /[0-9]+ NOTHING HAPPENED/)) nh1 = substr($0, RSTART, RLENGTH) + 0
+               if (match($0, /[0-9]+ error/)) er1 = substr($0, RSTART, RLENGTH) + 0 }
+    /^- (NOTHING HAPPENED|error):/ { rowparts($0); if (R_kind == "nh") lnh++; else ler++
+                                    if (!(R_page in replaced)) mrow[++nm] = $0 }
+    END {
+      n = 0; e = 0; a = 0
+      for (k = 1; k <= nm; k++) judge(mrow[k])
+      for (k = 1; k <= np; k++) judge(prow[k])
+      if (nh1 > lnh) n += nh1 - lnh
+      if (er1 > ler) e += er1 - ler
+      if (n + e > 0) { printf "%d NOTHING HAPPENED, %d error%s", n, e, (a ? sprintf(", %d accepted in docs/progress/SWEEP-ACCEPTED.tsv", a) : ""); exit 0 }
+      exit 1 }
+    function judge(line) {
+      rowparts(line)
+      if (R_kind == "error") { e++; return }
+      if ((mod SUBSEP R_state SUBSEP R_elem) in ok || (mod SUBSEP "*" SUBSEP R_elem) in ok) { a++; return }
+      n++ }
+  ' FS='\t' "$acc" ${parts[@]+"${parts[@]}"} "$tmp"
+  local rc=$?
+  rm -f "$tmp"
+  return $rc
 }
 
 # _ob_stale <project-root> <artifact>  → prints "<hash>+<n>" and returns 0 if the mark has
@@ -562,11 +605,15 @@ _ob_look_proof_broken() {
   # citations and the VALID AT itself, so on a report it generated the citations prove only that a script ran.
   # What proves a LOOK there is the reviewer's text: every cited page needs its
   # <div class="saw" data-saw="Module.Page"> cell, non-empty once tags are stripped. A removed cell is refused
-  # like an empty one. "Generated" is keyed on what the report cannot erase (independent re-review 2026-11-27:
-  # deleting the report's "LOOK-SKELETON:" line turned this check off): look-shots.js's manifest
-  # design/ui-reviews/shots/<Module>/manifest.json exists for the obligation's module or for the module of any
-  # cited page. The marker still counts. Shots alone do not: hand-written reports cite shots/ too (final-look).
+  # like an empty one. WHEN it applies is keyed on nothing a file deletion can switch off: on the Mendix CLI route
+  # (the project has bin/mendix-gate.sh, the one route test gate-check.sh uses too) EVERY look report needs the cells,
+  # generated or hand-written (the third field build's hand-written final-look carried them, 8 of 8). History: keyed
+  # first on the report's "LOOK-SKELETON:" line (deleting it turned the check off), then on look-shots.js's
+  # committed design/ui-reviews/shots/<Module>/manifest.json (independent review 2026-11-27: deleting the line,
+  # emptying one cell and rm'ing the manifest read "Obligation look PASS" on a build3 copy). Off the route the
+  # marker or a manifest still switches it on; there a hand-written CSS review has no such cells.
   local generated=0 m
+  [ -f "$root/bin/mendix-gate.sh" ] && generated=1
   grep -q 'LOOK-SKELETON:' "$hit" 2>/dev/null && generated=1
   for m in $mods; do [ -f "$root/design/ui-reviews/shots/$m/manifest.json" ] && generated=1; done
   if [ "$generated" = 1 ]; then
@@ -763,7 +810,7 @@ mxtk_obligations_report() {
         if [ "$needs_proto" = 1 ] && [ -z "$(_ob_proto_stamp "$c")" ]; then continue; fi
         if [ "$needs_proto" = 1 ] && _ob_proto_stale "$root" "$c" >/dev/null; then continue; fi
         if [ "$is_look" = 1 ] && _ob_look_proof_broken "$root" "$c" "$u" >/dev/null; then continue; fi
-        if [ "$ob" = "sweep" ] && _ob_sweep_red "$c" >/dev/null; then continue; fi
+        if [ "$ob" = "sweep" ] && _ob_sweep_red "$c" "$root" >/dev/null; then continue; fi
         if _ob_stale "$root" "$c" >/dev/null; then continue; fi
         hit="$c"; break
       done <<< "$candidates"
@@ -788,7 +835,7 @@ mxtk_obligations_report() {
       elif [ "$is_look" = 1 ] && proof_why="$(_ob_look_proof_broken "$root" "$newest" "$u")"; then
         # A LOOK whose screenshots cannot be verified is a CSS review — treated as no report.
         noproof="$noproof $u($proof_why)"
-      elif [ "$ob" = "sweep" ] && proof_why="$(_ob_sweep_red "$newest")"; then
+      elif [ "$ob" = "sweep" ] && proof_why="$(_ob_sweep_red "$newest" "$root")"; then
         sweepred="$sweepred $u($proof_why)"
       elif [ "$ob" = "journeys" ] && ! _ob_journeys_ran "$newest"; then
         # verify-module.sh ran but the journeys did not (#709): owed, with the reason on its own line.
@@ -811,7 +858,7 @@ mxtk_obligations_report() {
       [ -n "$unstamped" ] && why_bits="${why_bits:+$why_bits; }NO VALID AT:$unstamped — an unstamped final LOOK can never go stale, so it is treated as no report (stamp it with the commit it was true at)"
       [ -n "$noproto" ] && why_bits="${why_bits:+$why_bits; }NO PROTOTYPE-SHA:$noproto — a prototype LOOK must name the assembled page it looked at (copy the sha256 assemble-prototype.js prints)"
       [ -n "$noproof" ] && why_bits="${why_bits:+$why_bits; }NO PROOF-OF-LOOK — a visual verdict with no verifiable screenshot is a CSS review, treated as no report"
-      [ -n "$sweepred" ] && why_bits="${why_bits:+$why_bits; }SWEEP FOUND FAILING ELEMENTS:$sweepred — fix them and re-sweep, or a person waives it: gate-check.sh <root> --waive sweep/<Module> --reason \"...\""
+      [ -n "$sweepred" ] && why_bits="${why_bits:+$why_bits; }SWEEP FOUND FAILING ELEMENTS:$sweepred — fix them and re-sweep (the whole module, or one page: wiring-sweep.js <M> --only M.Page, newer than sweep.md; menu rows need the whole module), or a person accepts a by-design NOTHING HAPPENED row in docs/progress/SWEEP-ACCEPTED.tsv (module, state, element, reason; never an error row), or waives the module: gate-check.sh <root> --waive sweep/<Module> --reason \"...\""
       printf 'Obligation %-10s FAULT — %d of %d discharged%s; %s (%s)\n' \
         "$ob" "$done_n" "$scoped" "$tail" "$why_bits" "$skill"
       MXTK_OB_STATUS="FAULT"; MXTK_OB_N_FAULT=$((MXTK_OB_N_FAULT+1)); MXTK_OB_FAULTED="$MXTK_OB_FAULTED $ob"

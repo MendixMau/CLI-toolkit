@@ -109,6 +109,10 @@ function stateInPage(names) {
     topModalText: last ? last.innerText.trim().replace(/\s+/g, ' ').slice(0, 160) : '',
     topModalIsPage: last ? names.some(n => last.querySelector('.mx-name-' + CSS.escape(n))) || !!last.querySelector('[class*="mx-name-"]:not([class*="mx-name-index"]) input, .mx-dataview') : false,
     expanded: document.querySelectorAll('[aria-expanded="true"]').length,   // a dropdown, a combo box list
+    // a sort changes no text length: the header's aria-sort and the order of the rows' text do change
+    sorts: [...document.querySelectorAll('[aria-sort]')].map(x => x.getAttribute('aria-sort')).join(','),
+    rowOrder: [...document.querySelectorAll('[role="row"], .mx-listview-item, .mx-datagrid tbody tr')].filter(vis)
+      .slice(0, 50).map(x => x.innerText.trim().replace(/\s+/g, ' ').slice(0, 60)).join('|'),
     textLen: document.body.innerText.length };
 }
 
@@ -126,8 +130,21 @@ function classify(before, after, net, errs) {
   if (after.pageWidgets !== before.pageWidgets) return ['navigated', notes.concat(['the page content changed to another widget set']).join('; ')];
   if (dataChanged) return ['changed data', notes.join('; ')];
   if (after.expanded !== before.expanded) return ['showed feedback', notes.concat(['opened a list in place (aria-expanded)']).join('; ')];
+  // third field build (review 2026-11-27): a Data grid 2 sort header sends a request, changes no data and no text
+  // length, and read NOTHING HAPPENED. A changed aria-sort or row order is the sort the user sees.
+  if ((after.sorts || '') !== (before.sorts || '')) return ['showed feedback', notes.concat(['sorted in place (aria-sort ' + (before.sorts || 'none') + ' -> ' + (after.sorts || 'none') + ')']).join('; ')];
+  if ((after.rowOrder || '') !== (before.rowOrder || '')) return ['showed feedback', notes.concat(['the rows changed order in place']).join('; ')];
   if (after.textLen !== before.textLen) return ['showed feedback', notes.concat(['the page changed in place']).join('; ')];
   return ['NOTHING HAPPENED', notes.concat(['no URL, dialog, message, page or data change']).join('; ')];
+}
+// rejudgeMenu: a menu item that read NOTHING HAPPENED, clicked again from another item's page (mid -> back).
+// Back on the title it was clicked on = it opens the page already open: N/A (by design), effect "already here".
+function rejudgeMenu(before, mid, back, otherCaption) {
+  const [eff] = classify(mid, back, [], []);
+  if (eff === 'navigated' && back.title === before.title)
+    return ['N/A (by design)', 'already here', 'opens the page that was already open (' + before.title + '); from ' + otherCaption + ' it navigated back to it'];
+  if (eff === 'navigated') return ['PASS', 'navigated', 'from ' + otherCaption + ': title ' + back.title];
+  return null;
 }
 // The Mendix runtime answers a refused save (validation) with HTTP 551 and user-facing feedback with 560 (seen in the
 // field run: an empty form's Save answered 551 and showed "Enter a title."). Those are feedback, not errors.
@@ -244,6 +261,21 @@ async function main() {
             [row.effect, row.observed] = classify(before, after, net, errs);
             row.verdict = VERDICT[row.effect];
           }
+          // A menu item that showed nothing may open the page already open (build3: "Home" as ShopAdmin, whose home
+          // page it is). Judge it once more from another menu item's page: landing on the title it was on = already here.
+          if (st.nav && row.effect === 'NOTHING HAPPENED') {
+            const other = st.items.find(m => m.caption !== t.text);
+            if (other) {
+              try {
+                await (L.nav ? L.nav(page, other.caption) : S.localNav(page, other.caption, L)); await L.settle(page, 900);
+                const mid = await page.evaluate(stateInPage, names);
+                await (L.nav ? L.nav(page, t.text) : S.localNav(page, t.text, L)); await L.settle(page, 900);
+                const back = await page.evaluate(stateInPage, names);
+                const j = rejudgeMenu(before, mid, back, other.caption);
+                if (j) [row.verdict, row.effect, row.observed] = j;
+              } catch (e) { row.observed += '; re-judge from another menu item failed: ' + String(e.message).split('\n')[0].slice(0, 80); }
+            }
+          }
           await L.closeDialogs(page);
           const wrote = net.some(r => !/^(logout|retrieve)/.test(r.action));
           if (t.destructive && wrote) {
@@ -295,4 +327,5 @@ function write(mod, model, rows, restoreMode, restorePoint, restores, only) {
   return bad.length;
 }
 
-main().catch(e => { console.error('wiring-sweep: ' + String(e && e.message || e)); process.exit(1); });
+module.exports = { classify, rejudgeMenu, VERDICT };
+if (require.main === module) main().catch(e => { console.error('wiring-sweep: ' + String(e && e.message || e)); process.exit(1); });

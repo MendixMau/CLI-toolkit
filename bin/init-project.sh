@@ -91,6 +91,8 @@ if [ -z "$MPR" ] && [ -n "$BLANK" ]; then
     echo "(save!)"; } > "$fscript"
   case "$MENDIX" in *mendix-linux) ;; *) resolve_java25 || exit 2 ;; esac  # container mode never uses the host JDK
   blog="$PROJECT_DIR/.init-blank.log"
+  # Ignored BEFORE the run (review 2026-11-27): the failure path exits here, before the .gitignore block at the end.
+  touch "$PROJECT_DIR/.gitignore"; grep -qxF .init-blank.log "$PROJECT_DIR/.gitignore" || echo .init-blank.log >> "$PROJECT_DIR/.gitignore"
   if ! (umask 077; "$MENDIX" run-lisp "$MPR" "$fscript" > "$blog" 2>&1); then
     pw="$(head -1 "$pwf")"; logtext="$(cat "$blog")"; red="<admin password: see $pwf>"
     printf '%s\n' "${logtext//"$pw"/"$red"}" > "$blog"
@@ -287,7 +289,8 @@ else:
         if d not in deny: deny.append(d)
     # Accepting a lint finding is a person's decision: editing the baseline file prompts, like `lint --accept`.
     ask = s["permissions"].setdefault("ask", [])
-    if "Edit(/docs/progress/LINT-ACCEPTED.tsv)" not in ask: ask.append("Edit(/docs/progress/LINT-ACCEPTED.tsv)")
+    for a in ("Edit(/docs/progress/LINT-ACCEPTED.tsv)", "Edit(/docs/progress/SWEEP-ACCEPTED.tsv)"):
+        if a not in ask: ask.append(a)
     json.dump(s, open(p, "w"), indent=2); print("init: .claude/settings.json (env + denies + ask merged)")
 p = os.path.join(root, ".mcp.json"); m = load(p) if os.path.exists(p) else {}
 if m is None: print("init: skip .mcp.json (not valid JSON, left as is)")

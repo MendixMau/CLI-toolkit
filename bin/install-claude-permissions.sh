@@ -242,11 +242,12 @@ DENY=()
 # project started drops every unsaved model change (bin/mendix-serve.sh header), so it prompts.
 # The lint baseline is the same decision written by the Edit/Write tools instead of `lint --accept`: editing
 # docs/progress/LINT-ACCEPTED.tsv prompts too (independent re-review 2026-11-27). Edit() covers every file-editing
-# tool; `/` anchors at the project root, as `Edit(/**)` below. A Bash redirect is not covered (see the note above).
+# tool; `/` anchors at the project root, as `Edit(/**)` below. A Bash redirect is not covered (see the note above). SWEEP-ACCEPTED.tsv (per-row sweep dispositions, 2026-11-27) is the same kind of decision.
 ASK=(
   "Bash(*mendix-serve.sh stop*)"
   "Bash(*mendix-gate.sh*--accept*)"
   "Edit(/docs/progress/LINT-ACCEPTED.tsv)"
+  "Edit(/docs/progress/SWEEP-ACCEPTED.tsv)"
 )
 
 # `project` profile: relative, committable, shared. mkdir/cp/mv/rm are not here — a Bash rule

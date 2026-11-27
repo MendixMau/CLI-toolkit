@@ -148,6 +148,11 @@ else bad "a newest control FAIL should fail" "rc=$RC $OUT"; fi
 d="$(mk controlrestored)"
 { tsv '2026-11-09 10:30:00' control-break check FAIL 2; tsv '2026-11-09 10:40:00' restore check PASS 2; } >> "$d/docs/progress/GATE-LOG.tsv"; verdict "$d"
 [ "$RC" -eq 0 ] && ok "a control FAIL followed by a newer real check PASS passes" || bad "a restored control FAIL should pass" "rc=$RC $OUT"
+d="$(mk controlpass)"
+{ tsv '2026-11-09 10:30:00' control-break check FAIL 2; tsv '2026-11-09 10:40:00' control-restore check PASS 2; } >> "$d/docs/progress/GATE-LOG.tsv"; verdict "$d"
+if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'A control-<what> PASS never restores a gate: re-check under a non-control label after restoring'; then
+  ok "a control-labelled PASS after the break does not restore Stage 6, and the FAIL says so (review 2026-11-27)"
+else bad "control PASS message" "rc=$RC $OUT"; fi
 
 # 8. no gate log, or one gate never run: held (pending), never passed
 d="$(mk nolog)"; rm "$d/docs/progress/GATE-LOG.tsv"; verdict "$d"

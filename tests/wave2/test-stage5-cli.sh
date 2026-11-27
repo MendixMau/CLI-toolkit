@@ -208,6 +208,12 @@ expect "a BRANCH-DONE line whose diagnostics are not () is not evidence: row 2 s
 d="$(mk3 b3-mergefail)"; hb "$d" "()"; log "$d" "2026-11-27 19:34:14" merge-h-catalog check FAIL 1; log "$d" "2026-11-27 19:34:20" final check PASS 1; verdict "$d"
 expect "newest check merge-h-catalog FAIL: the catalog rows wait, named with that verdict" 3 PENDING 'newest `check merge-h-catalog` is FAIL'
 
+# 14. A control-labelled PASS never restores a gate (review 2026-11-27): the captured build3 log + a break and a
+#     "restore" both labelled control-*: still FAIL, and the message says how to restore.
+d="$(mk3 b3-ctlpass)"; hb "$d" "()"; log "$d" "2026-11-27 19:34:14" merge-h-catalog+h-customers check PASS 1
+log "$d" "2026-11-27 19:40:00" control-break check FAIL 1; log "$d" "2026-11-27 19:41:00" control-restore check PASS 1; verdict "$d"
+expect "a control-<what> PASS after a control break: FAIL, naming the non-control re-check" 1 FAIL 'a control-<what> PASS never restores a gate: re-check under a non-control label after restoring'
+
 echo ""
 echo "SCORE: $PASS/$((PASS+FAIL))"
 [ "$FAIL" -eq 0 ]
