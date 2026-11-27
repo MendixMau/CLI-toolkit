@@ -123,6 +123,23 @@ o="$(bash "$OBCHECK" "$P" 2>/dev/null | grep '^Obligation look ')"
 grep -q 'FAULT' <<<"$o" && ok "dated 2026-11-26 but carrying a data-saw cell, one empty: FAULT" || bad "an old-dated report with cells escaped the rule"
 rm -f "$OLD"; rm -f "$P/bin/mendix-gate.sh"
 
+echo "== T6f: the first-commit date is read the same with a relative and an absolute project path (review of r8) =="
+# A report named without a date (build2's shape), stamped VALID AT a commit of 2026-11-26, first committed 2026-11-27:
+# its date is the commit that added it, so the cells are owed. The lookup used to pass "<rel-root>/design/..." to
+# git -C <rel-root>, which doubled the path: FAULT with an absolute path, the earlier contract with a relative one.
+G="$WORK/g"; mkdir -p "$G/bin"; cp -R "$P/architecture" "$P/design" "$P/.claude" "$P/PROJECT.md" "$G/"; : > "$G/bin/mendix-gate.sh"
+rm -f "$G"/design/ui-reviews/*.html
+gc() { GIT_AUTHOR_DATE="$1" GIT_COMMITTER_DATE="$1" git -C "$G" -c user.name=fixture -c user.email=fixture@example.invalid commit -q -m "$2"; }
+git -C "$G" init -q && git -C "$G" add PROJECT.md && gc "2026-11-26T10:00:00Z" seed
+c1="$(git -C "$G" rev-parse --short=12 HEAD)"
+sed "s/VALID AT: 3b2da558c176/VALID AT: $c1/" "$WORK/bare.html" > "$G/design/ui-reviews/ui-review-Requisitions.html"
+git -C "$G" add design/ui-reviews/ui-review-Requisitions.html && gc "2026-11-27T12:00:00Z" look
+la="$(bash "$OBCHECK" "$G" 2>/dev/null | grep '^Obligation look ')"
+lr="$(cd "$WORK" && bash "$OBCHECK" g 2>/dev/null | grep '^Obligation look ')"
+echo "     abs: $la"; echo "     rel: $lr"
+grep -q 'FAULT' <<<"$la" && grep -q '(no WHAT-I-SAW cell)' <<<"$la" && ok "absolute path: added 2026-11-27, owed: FAULT" || bad "absolute path verdict"
+[ "${la%%—*}" = "${lr%%—*}" ] && grep -q 'FAULT' <<<"$lr" && ok "relative path: the same verdict" || bad "relative path verdict differs"
+
 echo "== T6e: a module's look is judged on ITS report, never another module's that mentions it (review of r7) =="
 mkdir -p "$P/architecture/modules/Other"; printf '# Other\n' > "$P/architecture/modules/Other/module-brief.md"
 sed -E 's/Requisitions\.([A-Za-z_]+) =/Other.\1 =/; s/data-saw="Requisitions\./data-saw="Other./; s/\(Requisitions\./(Other./' "$FX/ui-review.html" \

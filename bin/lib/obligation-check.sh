@@ -624,7 +624,10 @@ _ob_saw_due() {
     t="$(date -u -d "$fdate" +%s 2>/dev/null || date -u -j -f %Y-%m-%d "$fdate" +%s 2>/dev/null || true)"
     [ -n "$t" ] && [ "$t" -gt "$newest" ] && newest="$t"
   fi
-  t="$(git -C "$root" log --diff-filter=A --format=%ct -- "$hit" 2>/dev/null | tail -1)"
+  # The pathspec is absolute: a relative "$hit" already starts with a relative "$root", and git -C "$root" would read
+  # it as "$root/$root/..." and find nothing (review of r8: FAULT with an absolute project path, PASS with a relative).
+  h="$(cd "$(dirname "$hit")" 2>/dev/null && pwd -P)/${hit##*/}"
+  t="$(git -C "$root" log --diff-filter=A --format=%ct -- "$h" 2>/dev/null | tail -1)"
   [ -n "$t" ] && [ "$t" -gt "$newest" ] && newest="$t"
   [ "$newest" -eq 0 ] && return 0
   [ "$newest" -ge "$since" ] && return 0
