@@ -161,9 +161,9 @@ stayed. With `(stop-app!)` first, `(start-app!)` answered `(applied start)` and 
 
 **Reproduce.** On a blank app, a Boolean constant `MyFirstModule.DemoMode` with default `false`; put
 `{"MyFirstModule.DemoMode": "true"}` in `app/.mendix-cache/cli/constants.json`; `(start-app!)`; remove the file;
-`(start-app! 'keep-data)`, then read the constant in the app (for example a microflow returning
-`@MyFirstModule.DemoMode`, run with `run-microflow!`): it still answers `true`, and `(app-log)` shows no new start.
-Then `(stop-app!)` and `(start-app!)`: `(applied start)`, and the same microflow answers `false`.
+`(start-app! 'keep-data)`, then run with `run-microflow!` a microflow that ends in an error event when
+`@MyFirstModule.DemoMode` is `true`: it still answers `(failed …)`, and `(app-log)` shows no new start.
+Then `(stop-app!)` and `(start-app!)`: `(applied start)`, and the same microflow answers `(finished …)`.
 
 **Question.** `mendix-resources/references/constants.md` says `start-app!` reads the file "at each start". Is a
 `(start-app!)` on an unchanged model meant to start again, or is `(stop-app!)` first the intended way? We had read
