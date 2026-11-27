@@ -1,0 +1,42 @@
+# templates/ci/github-actions-mendix.yml — copy to <project>/.github/workflows/mendix.yml in a project made by
+# bin/init-project.sh (it needs the project's bin/mendix-gate.sh and app/*.mpr).
+# Gates every push: `mendix check` (0 errors) and an MxBuild package, on Linux x64 with the NATIVE CLI. Linux needs
+# no container (bin/mendix-container.sh `up` says so); container mode is for hosts without a Linux MxBuild (macOS).
+#
+# Verification, 2026-11-27 (the toolkit's container-mode run): [V] = the same shell lines ran natively on Linux x64
+# (Ubuntu 24.04 packages, outside Actions) and passed; [U] = not run: GitHub Actions itself, actions/cache, the
+# download URL of your CLI zip. The workflow as a whole has NOT run on GitHub.
+# No secret is needed or allowed here: the CLI zip URL and its SHA-256 are repository VARIABLES, not secrets; never put
+# an MCP token or a Mendix account token in this file or in the cache.
+name: mendix-gate
+on: [push, pull_request]
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    env:
+      MENDIX_HOME: ${{ github.workspace }}/.mendix-home   # [V] toolchain + toolchains.txt live here (CLI help: "into MENDIX_HOME")
+      MENDIX_CLI_URL: ${{ vars.MENDIX_CLI_URL }}         # [U] where your team keeps the cli-11.16.1-linux-x64 zip
+      MENDIX_CLI_SHA256: ${{ vars.MENDIX_CLI_SHA256 }}   # [V] sha256sum -c of the zip
+    steps:
+      - uses: actions/checkout@v4                         # [U]
+      - name: JDK 25                                      # [V] openjdk-25-jdk-headless 25.0.5.1+2-1~24.04.1; `check` fails CE6208 without it
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends openjdk-25-jdk-headless
+      - name: Mendix CLI                                  # [V] except the download itself
+        run: |
+          curl -fsSL "$MENDIX_CLI_URL" -o "$RUNNER_TEMP/cli.zip"
+          echo "$MENDIX_CLI_SHA256  $RUNNER_TEMP/cli.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/cli.zip" -d "$RUNNER_TEMP/cli"
+          echo "MENDIX_BIN=$(ls "$RUNNER_TEMP"/cli/*/mendix)" >> "$GITHUB_ENV"
+      - name: MxBuild cache (~1.6 GB unpacked)            # [U] restores the toolchain folder so the CDN download runs once per key
+        uses: actions/cache@v4
+        with:
+          path: .mendix-home/toolchain
+          key: mxbuild-11.16.1-linux-x64
+      - name: MxBuild 11.16.1                             # [V] set-toolchain on a restored folder; download-toolchain: ham/SMOKE-LINUX-11.16.1.md
+        run: |
+          if [ -x "$MENDIX_HOME/toolchain/11.16.1/modeler/mxbuild" ]; then "$MENDIX_BIN" set-toolchain "$MENDIX_HOME/toolchain/11.16.1"
+          else "$MENDIX_BIN" download-toolchain; fi
+      - name: Gate check                                  # [V] GATE check PASS ... 0 errors
+        run: sh bin/mendix-gate.sh check ci
+      - name: Gate build (MxBuild package)                # [V] GATE build PASS
+        run: sh bin/mendix-gate.sh build ci
