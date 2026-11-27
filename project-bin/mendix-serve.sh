@@ -63,6 +63,17 @@ token() { if [ -n "${MENDIX_MCP_TOKEN:-}" ]; then printf %s "$MENDIX_MCP_TOKEN";
 
 case "${1:-}" in
   start)
+    # One starter at a time (review 2026-11-27): two starters both passed the alive/external checks, and the second
+    # truncated the log and overwrote the pid file. mkdir is atomic on every platform; a lock whose pid is gone is
+    # taken over; a waiter re-runs the checks below, so it finds the first starter's server and defers to it.
+    mkdir -p "$state"; lk="$state/start.lock"; i=0
+    while ! mkdir "$lk" 2>/dev/null; do
+      op=$(cat "$lk/pid" 2>/dev/null)
+      if [ -n "$op" ] && ! kill -0 "$op" 2>/dev/null; then rm -rf "$lk"; continue; fi
+      [ $i -ge 90 ] && { echo "mendix-serve: another start (pid ${op:-?}) has held $lk for 90 s; try again, or remove it if no start runs" >&2; exit 1; }
+      sleep 1; i=$((i+1))
+    done
+    echo $$ > "$lk/pid"; trap 'rm -rf "$lk"' EXIT
     alive && { echo "mendix-serve: already running on $port (pid $(cat "$pidf"))"; exit 0; }
     external && { echo "mendix-serve: a server not started by this script already answers on $port; deferring to it"; exit 0; }
     h=$(holder) && { echo "mendix-serve: another server (pid ${h%%:*}) already serves this project on port ${h#*:}; deferring to it. Set MENDIX_MCP_URL=http://127.0.0.1:${h#*:}/mcp"; exit 0; }
@@ -86,7 +97,9 @@ case "${1:-}" in
     sed -E 's/[0-9a-f]{32}/<token>/g; s/(Token: ).*/\1<token>/; s/(Bearer )[^"]*/\1<token>/' "$log" >&2
     exit 1 ;;
   stop)
-    if alive; then p=$(cat "$pidf"); kill "$p"; i=0; while [ $i -lt 10 ] && alive; do sleep 1; i=$((i+1)); done
+    # Wait for the PROCESS to end, not for `alive` to go false (2026-11-27, real 11.16.1 server: stop printed
+    # "stopped" while the JVM still held the .mpr, and an immediate start was refused "already open in another process").
+    if alive; then p=$(cat "$pidf"); kill "$p"; i=0; while [ $i -lt 30 ] && kill -0 "$p" 2>/dev/null; do sleep 1; i=$((i+1)); done
       echo "mendix-serve: stopped $p (unsaved model changes are gone)"
     elif external; then echo "mendix-serve: the server on $port was not started here; left running (stop it with its own script)"
     else echo "mendix-serve: not running"; fi

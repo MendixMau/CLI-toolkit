@@ -2272,14 +2272,17 @@ on_mendixcli_route() { [ -f "$PROJECT_DIR/bin/mendix-gate.sh" ]; }
 #                                counts the same cell); a module close row names `bin/mendix-gate.sh build <Module>`
 #   docs/progress/GATE-LOG.tsv   one line per gate run, written by project-bin/mendix-gate.sh note():
 #                                time, row, gate (check|build), result (PASS|FAIL|FAULT|PROJECT-LOST), seconds
-# A plan row finds its gate rows by the label given to `mendix-gate.sh check <row>`: the row number (07, 7, R7,
-# row-7, 7-orders) or the name of a scripts/<name>.scm its Step cell lists. A close row finds its by <Module>.
+# A plan row finds its gate rows by the label given to `mendix-gate.sh check <row>`, joined EXACTLY: the row number
+# (07, 7, R7, row-7; rows like 10a and 1.5 too) or the name of a scripts/<name>.scm the row lists (07-orders for
+# scripts/07-orders.scm). The newest joined run decides. A label control-<what> (a deliberate break) is ignored.
+# A close row finds its by <Module>.
 #   PENDING  nothing built yet (no done BUILD row, no gate run), or the build is not finished
 #   FAIL     the newest check or build run is FAIL, or the newest check of a done BUILD row is FAIL, or the newest
 #            build of a module close row is FAIL
 #   PASS     every BUILD row is done with a newest check PASS, and every module close row has a newest build PASS
 #   MANUAL   the plan cannot be joined (no numbered rows with a Kind cell): the verdict stays with a person
-# NOT field-run: the GATE-LOG shape is read from mendix-gate.sh's code, no Mendix CLI on the authoring machine.
+# Field-run: the captured plan and GATE-LOG of field run build1 (tests/wave2/test-stage5-cli.sh case 9) and the
+# real build2 project (2026-11-27 review fixes: PASS, 11 of 11 BUILD rows).
 stage5_cli_check() {
   local py
   . "$TOOLKIT_DIR/bin/lib/portable.sh"
@@ -2303,10 +2306,16 @@ for ln in rd(glog).splitlines()[1:]:
     c = [x.strip() for x in ln.split("\t")]
     if len(c) >= 4 and c[2] in ("check", "build") and c[3]:
         runs.append((c[1], c[2], c[3].upper()))
+# A deliberate break (a positive control: break the model, see the gate go red, restore it) is labelled
+# control-<what>; it is ignored here, so its FAIL never holds a row or the stage red (C3, review 2026-11-27).
+def is_control(label):
+    return re.match(r"^control[-_]", label, re.I) is not None
 newest = {}
 overall = {}
-for label, gate, res in runs:
-    newest[(label, gate)] = res
+for pos, (label, gate, res) in enumerate(runs):
+    if is_control(label):
+        continue
+    newest[(label, gate)] = (pos, res)
     overall[gate] = (label, res)
 
 # --- the plan
@@ -2329,7 +2338,7 @@ for ln in rd(plan).splitlines():
             low = [re.sub(r"[*`_]", "", x).strip().lower() for x in cells]
             hdr_state = low.index("state") if "state" in low else None
         continue
-    if not re.match(r"^\|\s*[0-9]+[A-Za-z.]*\s*\|", ln):
+    if not re.match(r"^\|\s*[0-9]+[A-Za-z.0-9]*\s*\|", ln):
         continue
     kind = next((kind_re.match(x).group(1) for x in cells[1:] if kind_re.match(x)), "")
     if kind:
@@ -2357,19 +2366,22 @@ if not rows:
     out("MANUAL", "docs/progress/GATE-LOG.tsv has %d gate run(s), but architecture/build-plan.md has no numbered rows with a Kind cell "
         "to join them to; the Stage 5 verdict stays manual" % len(runs))
 
+def canon(label):
+    # a row number in any of its spellings: 07, 7, R7, row-7, row 7; 10a, 1.5. None for anything else.
+    m = re.match(r"^(?:row[-_ ]?|r)?0*([0-9]+[A-Za-z.0-9]*)$", label.strip(), re.I)
+    return m.group(1).lower() if m else None
 def check_of(r):
-    num = r[0]
-    keys = {num}
-    m = re.match(r"^0*([0-9]+)(.*)$", num)
-    n, rest = (m.group(1), m.group(2)) if m else (num, "")
-    keys.update(re.findall(r"([A-Za-z0-9_.\-]+)\.scm\b", r[2]))
-    loose = re.compile(r"^(?:row[-_ ]?|r)?0*%s%s(?:[-_. ].*)?$" % (re.escape(n), re.escape(rest)), re.I)
-    res = None
-    for (label, gate), v in newest.items():
-        if gate == "check" and (label in keys or loose.match(label)):
-            if res is None or bad(v) or (v != "PASS" and not bad(res)):
-                res = v                           # the worst newest result among this row's labels
-    return res
+    # EXACT join (C3, review 2026-11-27): a label joins a row when it is that row's number in one of the spellings
+    # canon() reads, or the name of a scripts/<name>.scm the row's own cells list. A prefix match let row 1 pass on
+    # label 1.5 and kept row 07 red on a 07-break control. The newest joined run decides, not the worst of them.
+    keys = set(re.findall(r"([A-Za-z0-9_.\-]+)\.scm\b", r[2]))
+    me = canon(r[0])
+    best = None
+    for (label, gate), (pos, v) in newest.items():
+        if gate == "check" and (label in keys or (me is not None and canon(label) == me)):
+            if best is None or pos > best[0]:
+                best = (pos, v)
+    return best[1] if best else None
 row_fail, row_none = [], []
 for r in done:
     v = check_of(r)
@@ -2378,7 +2390,7 @@ for r in done:
     (row_fail if v is not None and bad(v) else row_none).append(r[0] if v is None else "%s (%s)" % (r[0], v))
 mod_fail, mod_none = [], []
 for mname in close_mods:
-    v = newest.get((mname, "build"))
+    v = newest.get((mname, "build"), (0, None))[1]
     if v == "PASS":
         continue
     (mod_fail if v is not None and bad(v) else mod_none).append(mname if v is None else "%s (%s)" % (mname, v))
@@ -2388,7 +2400,7 @@ if mod_fail:
     red.append("newest build of module close row(s) %s is not PASS" % few(mod_fail))
 if red:
     out("FAIL", "the build is red: " + "; ".join(red) + ". Fix the errors, (save!), then run bin/mendix-gate.sh check <row> "
-        "(or build <Module>) again under the same label: the newest run per label decides")
+        "(or build <Module>) again under the row number or its script name: the newest run joined to a row decides (a deliberate break is labelled control-<what>)")
 todo = []
 undone = [r[0] for r in build_rows if not is_done(r[3])]
 nostate = [r[0] for r in build_rows if r[3] is None]
@@ -2702,12 +2714,22 @@ for i in ids:
     # COMPLETE all-PASS run of the same id already in tests/results.jsonl (exactly one plan line, that many step
     # lines, every one PASS), unless STAGE6-CLOSE.md states the count for that id on a line of its own,
     # "T-02: 1 steps <why>"; a stated count must then equal the newest run's plan. Failed and incomplete runs
-    # set no floor: only a run that proved N steps can pass says the test has N steps.
+    # set no floor: only a run that proved N steps can pass says the test has N steps. So a project whose older
+    # results carry no plan line (a tests/lib.js before 2026-11-25) has no floor: its first planned all-PASS run
+    # sets the floor for the runs after it; until then the plan count is unchecked (STAGE6-CLOSE.md cannot help).
+    # C4 (review 2026-11-27): the stated count needs its reason on the same line ("T-02: 1 steps <why>", 8+
+    # characters of text after "steps"); a bare "T-02: 1 steps" lowered the floor with no word of why.
     stated = None
+    bare = False
     for ln in text.splitlines():
-        m = re.match(r"^\s*(?:[-*]\s*)?%s\s*:\s*(\d+)\s+steps?\b" % re.escape(i), ln, re.I)
+        m = re.match(r"^\s*(?:[-*]\s*)?%s\s*:\s*(\d+)\s+steps?\b[\s:,;.()—-]*(.*)$" % re.escape(i), ln, re.I)
         if m:
             stated = int(m.group(1))
+            bare = len(m.group(2).strip()) < 8
+    if stated is not None and bare:
+        problems.append("%s: STAGE6-CLOSE.md states '%s: %d steps' with no reason: write why the test has %d step(s) on "
+                        "the same line ('%s: %d steps <why>'), or delete the line" % (i, i, stated, stated, i, stated))
+        continue
     if stated is not None:
         if want != stated:
             problems.append("%s: last run plans %d step(s), but STAGE6-CLOSE.md states '%s: %d steps': run the whole "

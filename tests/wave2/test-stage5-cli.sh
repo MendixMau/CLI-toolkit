@@ -129,6 +129,49 @@ if printf '%s' "$out" | grep -q '^Open questions (raised?): N/A' && ! printf '%s
   ok "greenfield entry mode with no BRD: open questions N/A"
 else bad "greenfield with no BRD should be N/A" "rc=$RC"; fi
 
+# 11. C3 (independent review 2026-11-27): the row-to-log join is exact. Hand-written GATE-LOG lines (shapes no
+#     captured log has: a 1.5 row, a control FAIL, a prefix label), in the note() shape; case 12 is the captured
+#     build2 plan + log. mk2: rows 1 and 1.5 (both BUILD, DONE), and 07, plus the module close.
+mk2() {
+  local d; d="$(mk "$1")"
+  cat > "$d/architecture/build-plan.md" <<'EOF'
+# Build plan
+
+| # | Kind | Step | Produces / Proves | Depends on | Skills | State |
+|---|---|---|---|---|---|---|
+| 1 | BUILD | `scripts/01-orders-domain.scm` | Orders.Order | | none | DONE |
+| 1.5 | BUILD | `scripts/01b-orders-enum.scm` | Orders.Status | 1 | none | DONE |
+| 07 | BUILD | `scripts/07-orders-pages.scm` | pages | 1.5 | none | DONE |
+| 08 | HARNESS | `bin/mendix-gate.sh build Orders` | module close | 07 | none | not built |
+EOF
+  log "$d" '2026-11-25 08:00:00' Orders build PASS 88
+  echo "$d"
+}
+d="$(mk2 dotrow)"; log "$d" '2026-11-25 09:00:00' 1.5 check PASS 2; log "$d" '2026-11-25 09:01:00' 07 check PASS 2; verdict "$d"
+expect "row 1.5 is a BUILD row and label 1.5 does not pass row 1" 3 PENDING 'line in GATE-LOG.tsv: 1 '
+printf '%s' "$LINE" | grep -q '3 BUILD row\|of 3' || printf '%s' "$LINE" | grep -q 'GATE-LOG.tsv: 1 (the label' && ok "row 1 is owed by name, row 1.5 counted" || bad "row 1.5 counting" "$LINE"
+log "$d" '2026-11-25 09:02:00' row-1 check PASS 2; log "$d" '2026-11-25 09:10:00' Orders build PASS 80; verdict "$d"
+expect "row-1 joins row 1: 3 of 3 BUILD rows PASS" 0 PASS '3 of 3 BUILD row(s) done'
+d="$(mk2 control)"; log "$d" '2026-11-25 09:00:00' 01-orders-domain check PASS 2; log "$d" '2026-11-25 09:01:00' 01b-orders-enum check PASS 2
+log "$d" '2026-11-25 09:02:00' 07 check PASS 2; log "$d" '2026-11-25 09:05:00' control-07-break check FAIL 2; verdict "$d"
+expect "a control-<what> FAIL (deliberate break) is ignored, also as the newest check" 0 PASS '3 of 3 BUILD row(s) done'
+d="$(mk2 prefix)"; log "$d" '2026-11-25 09:00:00' 01-orders-domain check PASS 2; log "$d" '2026-11-25 09:01:00' 01b-orders-enum check PASS 2
+log "$d" '2026-11-25 09:02:00' 07-break check FAIL 2; log "$d" '2026-11-25 09:03:00' 07 check PASS 2; verdict "$d"
+expect "07-break is not row 07's label: a later 07 PASS is not held red by it" 0 PASS '3 of 3 BUILD row(s) done'
+d="$(mk2 newest)"; log "$d" '2026-11-25 09:00:00' 01-orders-domain check PASS 2; log "$d" '2026-11-25 09:01:00' 01b-orders-enum check PASS 2
+log "$d" '2026-11-25 09:02:00' 07 check FAIL 2; log "$d" '2026-11-25 09:03:00' 07-orders-pages check PASS 2; verdict "$d"
+expect "the newest joined run decides (07 FAIL, then its script name PASS): PASS, not worst-of" 0 PASS '3 of 3 BUILD row(s) done'
+log "$d" '2026-11-25 09:04:00' R7 check FAIL 2; verdict "$d"
+expect "a newer FAIL under R7 joins row 07: FAIL" 1 FAIL 'done BUILD row(s) 07 (FAIL)'
+
+# 12. CAPTURED: field run build2's real plan + GATE-LOG (fixtures/field-build2/): rows 10a/10b whose scripts are
+#     11-polish / 12-submit-dept, a 12b-submit-dept label no row lists, break-c/restore-c lint controls.
+d="$WORK/cap2"; mkdir -p "$d/bin" "$d/docs/progress" "$d/architecture"; : > "$d/bin/mendix-gate.sh"
+CAP2="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/fixtures/field-build2"
+cp "$CAP2/build-plan.md" "$d/architecture/build-plan.md"; cp "$CAP2/GATE-LOG.tsv" "$d/docs/progress/GATE-LOG.tsv"
+printf '# Project\n\n## Toolkit position\n\nAdopted at stage: 4 — written brief, no source\n' > "$d/PROJECT.md"; verdict "$d"
+expect "captured build2: 11 of 11 BUILD rows, 1 of 1 close build, PASS" 0 PASS '11 of 11 BUILD row(s) done'
+
 echo ""
 echo "SCORE: $PASS/$((PASS+FAIL))"
 [ "$FAIL" -eq 0 ]

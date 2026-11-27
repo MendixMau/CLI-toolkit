@@ -52,7 +52,7 @@ out=$(G lint --accept CW7654 Project 2>&1); rc=$?
 [ $rc = 2 ] && ok "--accept without --reason refused (exit 2)" || bad "--accept no reason exit $rc" "$out"
 G lint --accept CW7654 Project --reason "CLI reads up to 11.16.0" >/dev/null
 G lint --accept CW7665 'ProjectSettings//Settings$WorkflowsProjectSettingsPart' --reason "template storage" >/dev/null
-G lint --accept CW8305 'ProjectSettings/Custom setting' --count 4 --reason "run-settings.scm writes them" >/dev/null
+G lint --accept CW8305 '*' --count 4 --reason "run-settings.scm writes them" >/dev/null
 G lint --accept CW8446 MyFirstModule.Home_Web --reason "home page not built yet" >/dev/null
 G lint --accept CW8536 '*' --reason "demo users: owner decision" >/dev/null
 out=$(G lint --accept CW8536 '*' --reason again); has "$out" "already accepted" && ok "duplicate --accept is a no-op" || bad "dup accept" "$out"
@@ -96,9 +96,9 @@ has "$out" "MyFirstModule,Atlas_Core [docs/progress/lint-modules]" && has "$out"
 
 # 8. --accept-current seeds only a missing baseline
 mk; out=$(G lint --accept-current --reason "adopt" --from "$FX/probe-blank-wdb-info.txt" --modules MyFirstModule --all-modules "$PROBE_ALL"); rc=$?
-[ $rc = 0 ] && has "$out" "with 5 line(s)" && ok "--accept-current seeds 5 unique (code, location) lines" || bad "accept-current" "$out"
-grep -qxF "$(printf 'CW8305\tProjectSettings/Custom setting\t4\tadopt')" "$WORK/p/docs/progress/LINT-ACCEPTED.tsv" \
-  && ok "--accept-current writes the count: CW8305 x4 at one key" || bad "accept-current count" "$(cat "$WORK/p/docs/progress/LINT-ACCEPTED.tsv")"
+[ $rc = 0 ] && has "$out" "with 8 line(s)" && ok "--accept-current seeds 8 unique (code, key) lines (CW8305 once per named setting)" || bad "accept-current" "$out"
+grep -qxF "$(printf 'CW8305\tProjectSettings/Custom setting '"'"'DTAPMode'"'"'\t1\tadopt')" "$WORK/p/docs/progress/LINT-ACCEPTED.tsv" \
+  && ok "--accept-current writes the named key and count: CW8305 'DTAPMode' x1" || bad "accept-current count" "$(cat "$WORK/p/docs/progress/LINT-ACCEPTED.tsv")"
 out=$(lint probe-blank-wdb-info.txt MyFirstModule "$PROBE_ALL" r9); [ $? = 0 ] && ok "seeded baseline passes the same output" || bad "seeded pass" "$out"
 out=$(G lint --accept-current --reason again --from "$FX/probe-blank-wdb-info.txt" --modules MyFirstModule --all-modules "$PROBE_ALL" 2>&1); rc=$?
 [ $rc = 2 ] && has "$out" "only seeds a missing baseline" && ok "--accept-current refuses when a baseline exists" || bad "accept-current twice" "$out"
@@ -107,16 +107,16 @@ out=$(G lint --accept-current --reason again --from "$FX/probe-blank-wdb-info.tx
 B="$WORK/p/docs/progress/LINT-ACCEPTED.tsv"
 mk; mkdir -p "$WORK/p/docs/progress"
 printf 'code\tlocation\tcount\treason\n' > "$B"
-printf '%s\t%s\t%s\t%s\n' CW8305 'ProjectSettings/Custom setting' 3 three CW7654 Project 1 a CW7665 'ProjectSettings//Settings$WorkflowsProjectSettingsPart' 1 b \
-  CW8446 MyFirstModule.Home_Web 1 c CW8536 '*' 1 d >> "$B"
+printf '%s\t%s\t%s\t%s\n' CW8305 '*' 3 three CW7654 Project 1 a CW7665 'ProjectSettings//Settings$WorkflowsProjectSettingsPart' 1 b \
+  CW8446 MyFirstModule.Home_Web 1 c CW8536 'ProjectSecurity/Security$ProjectSecurity.enableDemoUsers' 1 d >> "$B"
 out=$(lint probe-blank-wdb-info.txt MyFirstModule "$PROBE_ALL" c1); rc=$?
-[ $rc = 1 ] && has "$out" "7 of 8" && has "$out" "[over the baseline count: 3 accepted at ProjectSettings/Custom setting]" \
+[ $rc = 1 ] && has "$out" "7 of 8" && has "$out" "[over the baseline count: 3 accepted at *]" \
   && ok "count 3 at a key with 4 findings: FAIL, the 4th is new and says over the count" || bad "count rise" "$out"
-out=$(G lint --accept CW8305 'ProjectSettings/Custom setting' --reason again); has "$out" "already accepted" && ok "--accept on an existing line without --count changes nothing" || bad "accept no count" "$out"
-out=$(G lint --accept CW8305 'ProjectSettings/Custom setting' --count 5 --reason x); has "$out" "count 3 -> 5" && ok "--accept --count 5 sets the count" || bad "accept count" "$out"
+out=$(G lint --accept CW8305 '*' --reason again); has "$out" "already accepted" && ok "--accept on an existing line without --count changes nothing" || bad "accept no count" "$out"
+out=$(G lint --accept CW8305 '*' --count 5 --reason x); has "$out" "count 3 -> 5" && ok "--accept --count 5 sets the count" || bad "accept count" "$out"
 out=$(lint probe-blank-wdb-info.txt MyFirstModule "$PROBE_ALL" c2); rc=$?
 [ $rc = 0 ] && has "$out" "8 of 8" && has "$out" "lower the count" && has "$out" "4 of 5" && ok "count 5 for 4 findings: PASS, line printed as one to lower (4 of 5)" || bad "count lower" "$out"
-out=$(G lint --accept CW8305 'ProjectSettings/Custom setting' --count 0 --reason x 2>&1); rc=$?
+out=$(G lint --accept CW8305 '*' --count 0 --reason x 2>&1); rc=$?
 [ $rc = 2 ] && ok "--count 0 refused (exit 2)" || bad "count 0 exit $rc" "$out"
 # an old file (field run build2's shape: code, location, reason; no count column)
 printf 'code\tlocation\treason\n' > "$B"
@@ -134,13 +134,41 @@ if [ -f "$INIT" ] && grep -q 'LINT-SEED-BEGIN' "$INIT"; then
   mk; mkdir -p "$WORK/p/docs/progress"
   sed -n '/# LINT-SEED-BEGIN/,/# LINT-SEED-END/p' "$INIT" | sed 's/} | write_new .*/} > "$B"/' > "$WORK/seed.sh"
   B="$B" bash -c ". '$WORK/seed.sh'"
-  [ "$(grep -vc '^code' "$B")" = 5 ] && ok "init seed: 5 lines" || bad "init seed lines" "$(cat "$B")"
+  [ "$(grep -vc '^code' "$B")" = 8 ] && ok "init seed: 8 lines" || bad "init seed lines" "$(cat "$B")"
   awk -F'\t' 'NR>1 && ($4 !~ /toolkit run settings|blank template/) {exit 1}' "$B" && ok "init seed: every reason names its cause (toolkit run settings / blank template)" || bad "init seed reasons" "$(cat "$B")"
   out=$(lint probe-blank-wdb-info.txt MyFirstModule "$PROBE_ALL" s1); rc=$?
   [ $rc = 0 ] && has "$out" "8 of 8 findings at warning or worse accepted, 0 new" && ok "init seed: the blank app's first lint PASSES 8 of 8" || bad "init seed blank" "$out"
   out=$(lint probe-positive-wdb-info.txt MyFirstModule "$PROBE_ALL" s2); rc=$?
   [ $rc = 1 ] && has "$out" "8 of 9" && has "$out" "CW8437" && ok "init seed: an entity with no access rule still FAILs (CW8437)" || bad "init seed positive" "$out"
 else bad "no LINT-SEED block in $INIT"; fi
+
+# 11. C2 (independent review 2026-11-27): CW8442/CW8305/CW0094 keys name their element. Captured on a copy of field
+#     run build1 (CLI 11.16.1): build1-constant-added.txt = a second credential-named constant (ApiToken) with a shared
+#     value; build1-constant-swapped.txt = DemoPassword's shared value removed and ApiToken's added (same count).
+mk; G lint --accept-current --reason base --from "$FX/build1-final-check-all.txt" --modules Requisitions --all-modules "$BUILD_ALL" >/dev/null
+B="$WORK/p/docs/progress/LINT-ACCEPTED.tsv"
+grep -qF "ProjectSettings/Constant value 'Requisitions.DemoPassword'" "$B" && grep -qF "Requisitions.ADM_Assert_Departments/Action activity 'Fail'" "$B" \
+  && ok "named keys: CW8442 carries the constant, CW0094 the variable" || bad "named keys" "$(cat "$B")"
+out=$(lint build1-final-check-all.txt Requisitions "$BUILD_ALL" n1); [ $? = 0 ] && has "$out" "9 of 9" && ok "build1 final with its own baseline: PASS 9 of 9" || bad "build1 self" "$out"
+out=$(lint build1-constant-swapped.txt Requisitions "$BUILD_ALL" n2); rc=$?
+[ $rc = 1 ] && has "$out" "8 of 9" && has "$out" "CW8442 warning  ProjectSettings/Constant value 'Requisitions.ApiToken'" && has "$out" "CW8442	ProjectSettings/Constant value 'Requisitions.DemoPassword'" \
+  && ok "swapped constant (same count, new element): FAIL, ApiToken new, DemoPassword line stale" || bad "swapped constant (rc $rc)" "$out"
+out=$(lint build1-constant-added.txt Requisitions "$BUILD_ALL" n3); rc=$?
+[ $rc = 1 ] && has "$out" "9 of 10" && has "$out" "'Requisitions.ApiToken'" && ok "added constant: FAIL 9 of 10, ApiToken new" || bad "added constant (rc $rc)" "$out"
+out=$(G lint --accept CW8442 'ProjectSettings/Constant value' --reason x 2>&1); rc=$?
+[ $rc = 2 ] && has "$out" "names its element" && ok "--accept of a nameless CW8442 key refused (exit 2)" || bad "nameless accept (rc $rc)" "$out"
+# a pre-2026-11-27 nameless line: matches nothing and says which key to accept
+printf 'code\tlocation\tcount\treason\n' > "$B"
+printf '%s\t%s\t%s\t%s\n' CW7654 Project 1 a CW7665 'ProjectSettings//Settings$WorkflowsProjectSettingsPart' 1 b CW8305 '*' 4 c \
+  CW8446 Requisitions.Home_Web 1 d CW0094 'Requisitions.ADM_Assert_Departments/Action activity' 1 old CW8442 'ProjectSettings/Constant value' 1 old >> "$B"
+out=$(lint build1-final-check-all.txt Requisitions "$BUILD_ALL" n4); rc=$?
+[ $rc = 1 ] && has "$out" "7 of 9" && has "$out" "names no element" && [ "$(printf '%s\n' "$out" | grep -c 'names no element: re-accept')" = 2 ] \
+  && ok "nameless CW0094/CW8442 lines from before: FAIL 7 of 9, each named for re-accepting (the documented flip)" || bad "legacy nameless (rc $rc)" "$out"
+
+# 12. C12: --accept-current never seeds an error (it can never be accepted) and says so
+mk; out=$(G lint --accept-current --reason x --from "$FX/r2s-errors-wdb-info.txt" --modules MyFirstModule --all-modules "$PROBE_ALL"); rc=$?
+B="$WORK/p/docs/progress/LINT-ACCEPTED.tsv"
+[ $rc = 0 ] && ! grep -q '^CE' "$B" && has "$out" "2 error(s) NOT seeded" && ok "--accept-current: 2 errors not seeded, said out loud" || bad "accept-current errors (rc $rc)" "$out $(cat "$B")"
 
 echo ""
 echo "SCORE: $P/$((P+F))"

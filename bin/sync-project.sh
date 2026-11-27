@@ -1611,12 +1611,28 @@ if [ "$WIRED" -eq 1 ] && [ -x "$SCRIPT_DIR/install-harness-permissions.sh" ]; th
       echo "Would add: Claude Code hook (look-ledger seen) to .claude/settings.json"
       CHANGES=$((CHANGES + 1))
     elif "$SCRIPT_DIR/install-claude-permissions.sh" "$PROJECT_DIR" --hooks-only >/dev/null 2>&1; then
-      echo "Added: Claude Code hook (look-ledger seen) to .claude/settings.json (it was missing; the look ledger read 0 seen without it). Opt out: touch $PROJECT_DIR/.mxtk/no-hook-repair"
+      echo "Repaired: Claude Code hooks in .claude/settings.json (look-ledger seen added if missing; the retired session-check hook removed if this toolkit added it). Opt out: touch $PROJECT_DIR/.mxtk/no-hook-repair"
       CHANGES=$((CHANGES + 1))
     else
       warn "could not add the Claude Code look-ledger hook to $PROJECT_DIR/.claude/settings.json (hand-formatted or invalid JSON; it was not touched). Add the hook line yourself, or run:" \
            "$_HOOKS_CMD"
     fi
+  fi
+fi
+
+# ── Mendix CLI route: copies a project keeps that sync never overwrites (review 2026-11-27) ──
+# tests/lib.js is the project's own copy of project-bin/journeys-lib.js. Stage 6 FAILs every newest run without a
+# plan line, and a lib.js older than 2026-11-25 has no plan(). LINT-ACCEPTED.tsv lines for CW8442/CW8305/CW0094
+# written before 2026-11-27 name no element and now match nothing (mendix-gate.sh lint_named).
+if [ -f "$PROJECT_DIR/bin/mendix-gate.sh" ]; then
+  _lib="$PROJECT_DIR/tests/lib.js"
+  if [ -f "$_lib" ] && ! grep -q 'function plan(' "$_lib"; then
+    warn "tests/lib.js has no plan() (older than the toolkit's project-bin/journeys-lib.js): Stage 6 fails every run it records. Copy it, then add plan('<T-id>', <steps>) before each test's first step:" \
+         "cp $TOOLKIT_ROOT/project-bin/journeys-lib.js $_lib"
+  fi
+  _la="$PROJECT_DIR/docs/progress/LINT-ACCEPTED.tsv"
+  if [ -f "$_la" ] && awk -F'\t' '($1=="CW8442"||$1=="CW8305"||$1=="CW0094") && $2!="*" && $2 !~ /\047[^\047]+\047$/ {f=1} END{exit !f}' "$_la"; then
+    warn "docs/progress/LINT-ACCEPTED.tsv has CW8442/CW8305/CW0094 line(s) with no element name; they now match nothing, so lint FAILs on those findings. Run bin/mendix-gate.sh lint: each FAIL line prints the named key; accept each one (a person decides), then delete the old line."
   fi
 fi
 

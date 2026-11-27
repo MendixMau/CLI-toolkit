@@ -56,8 +56,12 @@ fi
 
 # A recently-touched progress/handoff doc is state written by hand — equally valid.
 if [ "$have_evidence" = "0" ]; then
-  recent=$(find "$root/docs" "$root/PROJECT.md" -maxdepth 2 \
-             \( -name '*.md' \) -newermt "-${MAX_AGE} seconds" 2>/dev/null | head -1)
+  # epoch mtimes via BSD then GNU stat: `find -newermt "-N seconds"` is GNU only (review 2026-11-27)
+  recent=$(find "$root/docs" "$root/PROJECT.md" -maxdepth 2 -name '*.md' 2>/dev/null | while IFS= read -r f; do
+             m=$(stat -f%m "$f" 2>/dev/null || stat -c%Y "$f" 2>/dev/null) || continue
+             case "$m" in ''|*[!0-9]*) continue ;; esac
+             [ $(( now - m )) -le "$MAX_AGE" ] && { echo "$f"; break; }
+           done)
   [ -n "$recent" ] && have_evidence=1
 fi
 

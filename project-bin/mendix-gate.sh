@@ -30,7 +30,11 @@
 #      are counted and named as "not reviewed", never silent.
 #   3. Each in-scope finding at warning or worse must match a baseline line (code, location key or *, count,
 #      reason); the location key is the location with element ids ({guid} and bare unit ids) removed, so a
-#      re-created element keeps its line. The count is how many findings of that code the line accepts at that key
+#      re-created element keeps its line. For CW8442, CW8305 and CW0094 (lint_named: the location names only a
+#      container) the key also ends with the message's first quoted name, `ProjectSettings/Constant value
+#      'Sales.ApiKey'`: a line for one constant never accepts another. A nameless line for those codes (written
+#      before 2026-11-27) matches nothing: the FAIL line prints the key to accept instead.
+#      The count is how many findings of that code the line accepts at that key
 #      (* = anywhere): one more is a NEW finding, so a second CW0094 in an accepted flow fails. A line without a
 #      count (files written before counts, `code<TAB>location<TAB>reason`) accepts 1. An exact-key line is used
 #      before a * line. An ERROR is never accepted, whatever the baseline says. PASS prints "N of N findings
@@ -94,13 +98,20 @@ do_check() {
 
 # ---------- lint ----------
 base="$root/docs/progress/LINT-ACCEPTED.tsv"; llog="$root/docs/progress/LINT-LOG.tsv"
+# Codes whose location is a generic container (every constant value is "ProjectSettings/Constant value", every custom
+# setting "ProjectSettings/Custom setting", every unused variable of a flow its activity): their key also carries the
+# first quoted name of the message, so an accepted DemoPassword line does not accept a new ApiToken (independent review,
+# 2026-11-27: captured fixtures/mendix-check-gnu/build1-constant-swapped.txt passed as "9 of 9 accepted").
+lint_named=CW8442,CW8305,CW0094
 lint_parse() {  # lint_parse <gnu-file> <own,list> <all,list> <baseline> <mode: report|current>; awk is POSIX (mawk-safe)
-  awk -v OWN="$2" -v ALL="$3" -v BASE="$4" -v MODE="$5" '
+  awk -v OWN="$2" -v ALL="$3" -v BASE="$4" -v MODE="$5" -v NAMED="$lint_named" '
   function key(l) { gsub(/ ?\{[0-9a-fA-F-]+\}/, "", l); gsub(/[0-9a-f]+-[0-9a-f]+-[0-9a-f]+-[0-9a-f]+-[0-9a-f]+/, "<id>", l); return l }
+  function nkey(c, l, m) { l = key(l); if ((c in named) && match(m, /\047[^\047]+\047/)) l = l " " substr(m, RSTART, RLENGTH); return l }
   function modof(l,  s, i, c) { s = l; if (s ~ /^[A-Za-z]+ of /) sub(/^[A-Za-z]+ of /, "", s)
     for (i = 1; i <= length(s); i++) { c = substr(s, i, 1); if (c == "." || c == "/" || c == ":" || c == " ") break }
     return substr(s, 1, i - 1) }
-  BEGIN { n = split(OWN, a, ","); for (i = 1; i <= n; i++) if (a[i] != "") own[a[i]] = 1
+  BEGIN { n = split(NAMED, a, ","); for (i = 1; i <= n; i++) if (a[i] != "") named[a[i]] = 1
+          n = split(OWN, a, ","); for (i = 1; i <= n; i++) if (a[i] != "") own[a[i]] = 1
           n = split(ALL, a, ","); for (i = 1; i <= n; i++) if (a[i] != "") all[a[i]] = 1
           nb = 0
           if (BASE != "") while ((getline bl < BASE) > 0) { sub(/\r$/, "", bl)
@@ -124,7 +135,7 @@ lint_parse() {  # lint_parse <gnu-file> <own,list> <all,list> <baseline> <mode: 
     loc = substr(rest, 1, best - 1); msg = substr(rest, best + length(sev) + 4)
     if (sev == "info") sev = "note"
     if (sev == "error") pe++; else if (sev == "warning") pw++; else if (sev == "deprecation") pd++; else pn++
-    m = modof(loc); k = key(loc)
+    m = modof(loc); k = nkey(code, loc, msg)
     if ((m in all) && !(m in own)) { fo++; fm[m]++; next }
     scope = (m in own) ? m : "(app)"
     acc = 0; full = 0
@@ -133,20 +144,23 @@ lint_parse() {  # lint_parse <gnu-file> <own,list> <all,list> <baseline> <mode: 
       for (j = 1; j <= nb && !acc; j++) if (bc[j] == code && bk[j] == "*") { if (bhit[j] < bn[j]) acc = j; else if (!full) full = j }
       if (acc) bhit[acc]++ }
     if (sev == "note") { notes++; nc[code]++; if (acc) nacc++; next }
-    blk++
-    if (acc) { bacc++ } else { newn++; newl[newn] = sprintf("  %s %s  %s  %s%s", code, sev, k, substr(msg, 1, 160),
-                                 full ? sprintf("  [over the baseline count: %d accepted at %s]", bn[full], bk[full]) : "") }
-    if (MODE == "current") { if (!((code SUBSEP k) in cur)) { curn++; curk[curn] = code SUBSEP k; curl[curn] = code "\t" k }; cur[code SUBSEP k]++ }
+    blk++; if (sev == "error") ine++
+    if (!acc && (code in named)) for (j = 1; j <= nb; j++) if (bc[j] == code && bk[j] == key(loc)) { rekey[j] = 1; full = full ? full : -j }
+    why = ""
+    if (full > 0) why = sprintf("  [over the baseline count: %d accepted at %s]", bn[full], bk[full])
+    if (full < 0) why = sprintf("  [the baseline line at %s names no element; a %s line names it: accept this key]", bk[-full], code)
+    if (acc) { bacc++ } else { newn++; newl[newn] = sprintf("  %s %s  %s  %s%s", code, sev, k, substr(msg, 1, 160), why) }
+    if (MODE == "current" && sev != "error") { if (!((code SUBSEP k) in cur)) { curn++; curk[curn] = code SUBSEP k; curl[curn] = code "\t" k }; cur[code SUBSEP k]++ }
   }
   END {
     if (sumseen < 2) { print "@@FAULT no summary lines (\"mendix check: storage issues/diagnostics: ...\"): not a --gnu output of mendix check"; exit 2 }
     if (pe != se || pw != sw || pd != sd || pn != sn) {
       printf "@@FAULT parsed %d errors, %d warnings, %d deprecations, %d notes; the CLI summary says %d, %d, %d, %d (run with -w -d --info, or the format changed)\n", pe, pw, pd, pn, se, sw, sd, sn; exit 2 }
-    if (MODE == "current") { for (i = 1; i <= curn; i++) print curl[i] "\t" cur[curk[i]]; exit 0 }
+    if (MODE == "current") { for (i = 1; i <= curn; i++) print curl[i] "\t" cur[curk[i]]; if (ine) print "@@ERR " ine; exit 0 }
     for (i = 1; i <= newn; i++) print newl[i]
     nl = ""; for (c in nc) nl = nl (nl == "" ? "" : ", ") c " x" nc[c]
     fl = ""; for (c in fm) fl = fl (fl == "" ? "" : ", ") c " " fm[c]
-    st = 0; for (j = 1; j <= nb; j++) if (!bhit[j]) { st++; print "@@STALE " bc[j] "\t" bk[j] }
+    st = 0; for (j = 1; j <= nb; j++) if (!bhit[j]) { st++; print "@@STALE " bc[j] "\t" bk[j] (j in rekey ? "\t(names no element: re-accept each finding under the key printed above, then delete this line)" : "") }
             else if (bhit[j] < bn[j]) print "@@LOWER " bc[j] "\t" bk[j] "\t" bhit[j] " of " bn[j]
     printf "@@STATS|%d|%d|%d|%d|%d|%d|%s|%s|%d\n", blk + 0, bacc + 0, newn + 0, notes + 0, nacc + 0, fo + 0, nl, fl, st
     exit (newn > 0) ? 1 : 0 }' "$1"
@@ -173,6 +187,8 @@ do_lint() {
     [ -n "$l_loc" ] && [ -n "$l_reason" ] || { echo "mendix-gate: --accept <code> <location-key|*> --reason \"<why>\" (a reason is required)" >&2; return 2; }
     case "$l_loc$l_reason" in *"	"*) echo "mendix-gate: no tabs in the location or reason" >&2; return 2 ;; esac
     [ -z "$l_count" ] || printf '%s' "$l_count" | grep -Eq '^[1-9][0-9]*$' || { echo "mendix-gate: --count needs a whole number from 1, got '$l_count'" >&2; return 2; }
+    case ",$lint_named," in *",$l_code,"*) case "$l_loc" in '*'|*"'"*"'") ;; *)
+      echo "mendix-gate: a $l_code line names its element (the quoted name in the message): use the key the FAIL line printed, e.g. '$l_loc '\''Module.Name'\''', or * on purpose" >&2; return 2 ;; esac ;; esac
     [ -s "$base" ] || printf 'code\tlocation\tcount\treason\n' > "$base"
     if awk -F'\t' -v c="$l_code" -v k="$l_loc" '$1==c && $2==k {f=1} END {exit !f}' "$base"; then
       # an existing line: unchanged without --count (a repeated --accept never raises a count by itself);
@@ -187,21 +203,26 @@ do_lint() {
     fi
     printf '%s\t%s\t%s\t%s\n' "$l_code" "$l_loc" "${l_count:-1}" "$l_reason" >> "$base"; echo "lint: accepted $l_code $l_loc x${l_count:-1} ($l_reason) -> docs/progress/LINT-ACCEPTED.tsv"; return 0
   fi
+  if [ $l_current = 1 ]; then  # refuse before the CLI runs (and before a temp file exists)
+    [ -e "$base" ] && { echo "mendix-gate: $base exists; --accept-current only seeds a missing baseline (use --accept per finding)" >&2; return 2; }
+    [ -n "$l_reason" ] || { echo "mendix-gate: --accept-current needs --reason" >&2; return 2; }
+  fi
   if [ -n "$l_from" ]; then [ -f "$l_from" ] || { echo "mendix-gate: no file $l_from" >&2; return 2; }; gnu=$l_from
   else
     need_cli
     gnu=$(mktemp "${TMPDIR:-/tmp}/mendix-lint.XXXXXX") || return 2
     "$MENDIX" check "$mpr" --gnu -w -d -b --info > "$gnu" 2>&1  # exit code deliberately not read (rule 1)
   fi
-  lint_modules || { note lint FAULT "$(( $(date +%s) - t0 ))"; return 2; }
+  lint_modules || { [ -n "$l_from" ] || rm -f "$gnu"; note lint FAULT "$(( $(date +%s) - t0 ))"; return 2; }
   if [ $l_current = 1 ]; then
-    [ -e "$base" ] && { echo "mendix-gate: $base exists; --accept-current only seeds a missing baseline (use --accept per finding)" >&2; return 2; }
-    [ -n "$l_reason" ] || { echo "mendix-gate: --accept-current needs --reason" >&2; return 2; }
     cur=$(lint_parse "$gnu" "$l_mods" "$l_all" "" current); rc=$?
     [ -n "$l_from" ] || rm -f "$gnu"
     [ $rc -eq 0 ] || { echo "GATE lint COULD NOT RUN: $(printf '%s\n' "$cur" | sed -n 's/^@@FAULT //p')"; return 2; }
+    ne=$(printf '%s\n' "$cur" | sed -n 's/^@@ERR //p'); cur=$(printf '%s\n' "$cur" | grep -v '^@@')
     { printf 'code\tlocation\tcount\treason\n'; printf '%s\n' "$cur" | awk -F'\t' -v r="$l_reason" 'NF{print $1 "\t" $2 "\t" $3 "\t" r}'; } > "$base"
-    echo "lint: seeded docs/progress/LINT-ACCEPTED.tsv with $(printf '%s\n' "$cur" | grep -c .) line(s) ($l_reason)"; return 0
+    echo "lint: seeded docs/progress/LINT-ACCEPTED.tsv with $(printf '%s\n' "$cur" | grep -c .) line(s) ($l_reason)"
+    [ -z "$ne" ] || echo "lint: $ne error(s) NOT seeded (an error is never accepted): fix them; lint FAILs until then"
+    return 0
   fi
   out=$(lint_parse "$gnu" "$l_mods" "$l_all" "$base" report); rc=$?
   [ -n "$l_from" ] || rm -f "$gnu"
@@ -247,7 +268,14 @@ case "$what" in
   check) do_check ;;
   lint) do_lint ;;
   build) do_build ;;
-  all) do_check || exit $?; do_lint || exit $?; do_build ;;
+  all) do_check || exit $?
+       if [ ! -e "$base" ]; then  # an app made before init seeded a baseline: lint is not set up, which is not a pass
+         echo "GATE lint NOT CONFIGURED: no docs/progress/LINT-ACCEPTED.tsv. Once, after reading every finding of"
+         echo "  bin/mendix-gate.sh lint   run   bin/mendix-gate.sh lint --accept-current --reason \"<why these are accepted>\""
+         echo "  and commit the file. Continuing to the build; lint stays NOT CONFIGURED until then."
+         note lint NOT-CONFIGURED 0
+       else do_lint || exit $?; fi
+       do_build ;;
   *) echo "usage: $0 check|lint|build|all [<row>] [--keep]" >&2
      echo "       $0 lint --accept <code> <location|*> [--count N] --reason \"...\" | lint --accept-current --reason \"...\"" >&2; exit 2 ;;
 esac

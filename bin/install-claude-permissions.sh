@@ -5,11 +5,15 @@
 #
 # MENDIX CLI FORK (2026-11-25). The allow-list below is the Mendix CLI route's: the project's
 # bin/*.sh (mendix-gate.sh, row.sh, mendixcli-pack.sh, mendix-serve.sh status|env, ...), the
-# read-only `mendix` subcommands (--version, check, check-lisp, show-toolchain, help) by bare name
+# read-only `mendix` subcommands (--version, check-lisp, show-toolchain, help) by bare name
 # and by the resolved full path (project-bin/mendix-bin.sh; per-machine, so settings.local.json),
 # and the MCP dry run `mcp__mendix__read`. Not allowed, so they prompt: `mcp__mendix__apply`,
 # `mendix run-lisp`, `mendix create-portable-package` (outside bin/mendix-gate.sh build), `git push`.
 # `bin/mendix-serve.sh stop` is an ask rule in every profile: it drops unsaved model changes.
+# `mendix check` is NOT allowed by itself (2026-11-27 review): `-j <file>`, `--sarif <file>` and `--update-cache`
+# write files, so it is not read-only; agents run it through bin/mendix-gate.sh check|lint. And
+# `bin/mendix-gate.sh lint --accept ...` / `--accept-current` prompt (an ask rule, every profile): accepting a
+# finding is a person's decision, so an agent never accepts its own findings under the `bin/*.sh:*` allow.
 # The mxcli entries (./mxcli, bin/exec.sh, the mxcli exec / file-bugs / security-check denies) and
 # the SessionStart bin/session-check.sh hook are retired: an install prunes the ones it added
 # (sidecar). The history below is the upstream rationale, kept for the rule syntax and the merge.
@@ -192,7 +196,6 @@ ENTRIES_SHARED=(
   "Bash(bash bin/*.sh:*)"
   "Bash(sh bin/*.sh:*)"
   "Bash(mendix --version:*)"
-  "Bash(mendix check:*)"
   "Bash(mendix check-lisp:*)"
   "Bash(mendix show-toolchain:*)"
   "Bash(mendix help:*)"
@@ -206,7 +209,6 @@ ENTRIES_LOCAL=(
   "Bash($TOOLKIT_ROOT/bin/*.sh:*)"
   "Bash(bash $TOOLKIT_ROOT/bin/*.sh:*)"
   "Bash($MENDIX --version:*)"
-  "Bash($MENDIX check:*)"
   "Bash($MENDIX check-lisp:*)"
   "Bash($MENDIX show-toolchain:*)"
   "Bash($MENDIX help:*)"
@@ -240,6 +242,7 @@ DENY=()
 # project started drops every unsaved model change (bin/mendix-serve.sh header), so it prompts.
 ASK=(
   "Bash(*mendix-serve.sh stop*)"
+  "Bash(*mendix-gate.sh*--accept*)"
 )
 
 # `project` profile: relative, committable, shared. mkdir/cp/mv/rm are not here — a Bash rule
@@ -404,7 +407,11 @@ if mode == "check":
     missing_deny = [e for e in deny_entries if e not in deny]
     missing_ask = [e for e in ask_entries if e not in d.get("permissions", {}).get("ask", [])]
     missing_hooks = [h for h in hook_specs if not hook_present(d, h) or extra_copies(d, h)]
-    if missing or missing_deny or missing_ask or missing_hooks:
+    # A retired hook this script added and an install would remove: check fails on it too, so
+    # sync-project.sh (which repairs only when --hooks-only --check fails) removes it (C5, 2026-11-27).
+    stale_hooks = [(ev, cmd) for ev, cmd in retired if cmd in added_hooks
+                   and any(h.get("command") == cmd for g in d.get("hooks", {}).get(ev, []) or [] for h in g.get("hooks", []) or [])]
+    if missing or missing_deny or missing_ask or missing_hooks or stale_hooks:
         print("Missing entries in %s:" % settings_path)
         for m in missing:
             print("  " + m)
@@ -418,6 +425,8 @@ if mode == "check":
                 print("  " + m)
         for h in missing_hooks:
             print("  " + hook_label(h))
+        for ev, cmd in stale_hooks:
+            print("Retired hook still installed (an install removes it): hooks.%s: %s" % (ev, cmd))
         sys.exit(1)
     if hook_specs:
         print("All %d allow, %d deny, %d ask entries and %d hook(s) present in %s" % (len(entries), len(deny_entries), len(ask_entries), len(hook_specs), settings_path))

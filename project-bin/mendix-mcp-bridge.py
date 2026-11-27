@@ -17,6 +17,11 @@ Wire format: newline-delimited JSON-RPC on stdin and stdout (the MCP stdio trans
 same request shape mcp-call.py uses against the real server (POST, Accept JSON and SSE, Mcp-Session-Id).
 Not relayed: messages the server starts on its own (no GET stream is opened); read and apply do not need them.
 
+A server restart (or a stop and start) orphans the session id: the first request after it gets HTTP 404/400, or a
+connection refused while the server is down. The bridge then drops the id, re-reads the URL and token, replays the
+client's initialize + notifications/initialized and retries the request once (tests/wave2/test-serve-bridge.sh,
+against a stand-in server shaped like the real one).
+
 Exit: 0 stdin closed · 1 the server could not be started or reached at start-up.
 Field run: Mendix CLI 11.16.1, Linux x64, 2026-11-26 (probe 10-stdio-launcher.txt: initialize, tools/list -> read
 and apply, one read, through bin/mendix-mcp.sh). Not run on macOS or Windows.
@@ -25,7 +30,7 @@ import json, os, re, signal, subprocess, sys, urllib.request, urllib.error
 
 ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), ".."))
 NAME = os.path.basename(ROOT)
-state = {"sid": None, "url": None, "token": ""}
+state = {"sid": None, "url": None, "token": "", "init": None, "inited": None}
 
 
 def log(msg):
@@ -108,6 +113,47 @@ def messages(body):
     return out
 
 
+def reconnect():
+    """The server restarted (its session ids are gone) or was down: drop the id, re-read the URL and the token
+    (a restart may write a new token file), and replay this client's initialize and notifications/initialized.
+    The replayed answers are not relayed: Claude Code already has them. Returns True when a new session is open."""
+    state["sid"] = None
+    if not os.environ.get("MENDIX_MCP_URL"):
+        state["url"] = port_url() or state["url"]
+    state["token"] = read_token() or state["token"]
+    if state["init"] is None:
+        return False
+    http(state["init"])
+    if state["inited"] is not None:
+        http(state["inited"])
+    return state["sid"] is not None
+
+
+def send(req):
+    """POST one message. A stale session (HTTP 404 or 400 while this bridge holds an id), or a connection refused
+    while it holds one, re-initializes and retries ONCE (review 2026-11-27: after a server restart every call
+    failed until Claude Code was restarted). Any other failure, or a second failure, is raised to the caller."""
+    if isinstance(req, dict) and req.get("method") == "initialize":
+        state["init"], state["sid"] = req, None
+    elif isinstance(req, dict) and req.get("method") == "notifications/initialized":
+        state["inited"] = req
+    try:
+        return http(req)
+    except urllib.error.HTTPError as e:
+        if e.code not in (400, 404) or not state["sid"] or state["init"] is None or req is state["init"]:
+            raise
+        log("session %s... rejected (HTTP %s): the server restarted; opening a new session and retrying once"
+            % (state["sid"][:6], e.code))
+    except (urllib.error.URLError, OSError):
+        if not state["sid"] or state["init"] is None:
+            raise
+        state["sid"] = None   # the server is gone; the next request opens a new session
+        raise
+    if not reconnect():
+        raise urllib.error.URLError("re-initialize after a server restart did not open a session")
+    return http(req)
+
+
 def emit(msg):
     sys.stdout.write(json.dumps(msg, separators=(",", ":")) + "\n")
     sys.stdout.flush()
@@ -157,7 +203,10 @@ def main():
                 log("dropped a line that is not JSON")
                 continue
             try:
-                for m in messages(http(req)):
+                if state["sid"] is None and state["init"] is not None and req is not state["init"] \
+                        and not (isinstance(req, dict) and req.get("method") == "initialize"):
+                    reconnect()   # the server was down at the last request; open a session before this one
+                for m in messages(send(req)):
                     emit(m)
             except urllib.error.HTTPError as e:
                 detail = e.read().decode("utf-8", "replace")[:300]

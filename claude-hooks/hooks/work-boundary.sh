@@ -81,7 +81,11 @@ root=$(git rev-parse --show-toplevel 2>/dev/null) || root=$(pwd)
 # never reached the gate, owes nothing yet: the row is not done.
 if [ "$what" = "__GATE_LOG__" ]; then
   glog="$root/docs/progress/GATE-LOG.tsv"
-  [ -n "$(find "$glog" -newermt "-120 seconds" 2>/dev/null)" ] || exit 0
+  # mtime in epoch seconds, BSD stat then GNU stat (`find -newermt "-120 seconds"` is GNU only: on macOS it
+  # errored, the test was empty and the hook never fired; review 2026-11-27, same order as bin/lib/portable.sh)
+  g_mt=$(stat -f%m "$glog" 2>/dev/null || stat -c%Y "$glog" 2>/dev/null) || exit 0
+  case "$g_mt" in ''|*[!0-9]*) exit 0 ;; esac
+  [ $(( $(date +%s) - g_mt )) -le 120 ] || exit 0
   last=$(tail -1 "$glog" 2>/dev/null | tr -d '\r')
   [ "$(printf '%s' "$last" | cut -f4)" = "PASS" ] || exit 0
   g_row=$(printf '%s' "$last" | cut -f2); g_gate=$(printf '%s' "$last" | cut -f3)

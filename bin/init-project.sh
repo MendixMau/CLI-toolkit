@@ -97,7 +97,10 @@ if [ -z "$MPR" ] && [ -n "$BLANK" ]; then
   # LINT-SEED-BEGIN (tests/wave2/test-lint-gate.sh replays these lines against a captured blank-app check)
   { printf 'code\tlocation\tcount\treason\n'
     printf '%s\t%s\t%s\t%s\n' \
-      CW8305 'ProjectSettings/Custom setting' 4 'toolkit run settings: init --blank writes MicroflowConstants, DatabaseType, DatabaseName, DTAPMode as custom settings (bin/run-settings.scm; skills/mendixcli-gotchas.md HAM-BUGS B-2/B-3)' \
+      CW8305 "ProjectSettings/Custom setting 'MicroflowConstants'" 1 'toolkit run settings: init --blank writes it as a custom setting (bin/run-settings.scm; skills/mendixcli-gotchas.md HAM-BUGS B-2/B-3)' \
+      CW8305 "ProjectSettings/Custom setting 'DatabaseType'" 1 'toolkit run settings: init --blank writes it as a custom setting (bin/run-settings.scm; skills/mendixcli-gotchas.md HAM-BUGS B-2/B-3)' \
+      CW8305 "ProjectSettings/Custom setting 'DatabaseName'" 1 'toolkit run settings: init --blank writes it as a custom setting (bin/run-settings.scm; skills/mendixcli-gotchas.md HAM-BUGS B-2/B-3)' \
+      CW8305 "ProjectSettings/Custom setting 'DTAPMode'" 1 'toolkit run settings: init --blank writes it as a custom setting (bin/run-settings.scm; skills/mendixcli-gotchas.md HAM-BUGS B-2/B-3)' \
       CW8536 'ProjectSecurity/Security$ProjectSecurity.enableDemoUsers' 1 'blank template demo users on, warned once init sets Production security; app rule 8 turns them off (skills/mendixcli-app-rules.md), then delete this line' \
       CW7654 Project 1 'blank template: create-project writes 11.16.1 metadata, the CLI reads up to 11.16.0; nothing to fix in the model' \
       CW7665 'ProjectSettings//Settings$WorkflowsProjectSettingsPart' 1 'blank template: create-project stores WorkflowsProjectSettingsPart without GroupDefinition; only a Studio Pro merge minds it' \

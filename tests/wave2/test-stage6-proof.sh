@@ -231,10 +231,18 @@ if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'T-01: last run plans 1 step
 else bad "a shortened plan should fail" "rc=$RC $OUT"; fi
 printf 'T-01: 1 steps the other two steps moved to T-02 on purpose\n' >> "$d/docs/progress/STAGE6-CLOSE.md"; verdict "$d"
 [ "$RC" -eq 0 ] && ok "a stated 'T-01: 1 steps' line in STAGE6-CLOSE.md lets the shorter test pass" || bad "a stated count should pass" "rc=$RC $OUT"
-d="$(mk stateddiff)"; fullT01 "$d"; printf 'T-01: 2 steps\n' >> "$d/docs/progress/STAGE6-CLOSE.md"; verdict "$d"
+d="$(mk stateddiff)"; fullT01 "$d"; printf 'T-01: 2 steps the approve step moved to T-02\n' >> "$d/docs/progress/STAGE6-CLOSE.md"; verdict "$d"
 if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q "T-01: last run plans 3 step(s), but STAGE6-CLOSE.md states 'T-01: 2 steps'"; then
   ok "a stated count the newest run does not match fails"
 else bad "a stated count mismatch should fail" "rc=$RC $OUT"; fi
+#     C4 (review 2026-11-27): a stated count with no reason does not lower the floor
+d="$(mk statedbare)"; fullT01 "$d"; REC "$d" 2026-11-09T11:30:00 plan:T-01:1 pass:T-01
+printf 'T-01: 1 steps\n' >> "$d/docs/progress/STAGE6-CLOSE.md"; verdict "$d"
+if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q "T-01: STAGE6-CLOSE.md states 'T-01: 1 steps' with no reason"; then
+  ok "a bare 'T-01: 1 steps' (no reason) fails by name"
+else bad "a bare stated count should fail" "rc=$RC $OUT"; fi
+sed -i.bak 's/^T-01: 1 steps$/- T-01: 1 steps — ok/' "$d/docs/progress/STAGE6-CLOSE.md"; rm -f "$d/docs/progress/STAGE6-CLOSE.md.bak"; verdict "$d"
+[ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q "with no reason" && ok "a 2-letter reason is not a reason" || bad "a too-short reason should fail" "rc=$RC $OUT"
 #     a FAILED (or incomplete) bigger run sets no floor: only a run that proved N steps says the test has N
 d="$(mk nofloor)"; REC "$d" 2026-11-09T10:30:00 plan:T-01:3 pass:T-01 fail:T-01 pass:T-01; REC "$d" 2026-11-09T10:40:00 plan:T-01:5 pass:T-01; verdict "$d"
 [ "$RC" -eq 0 ] && ok "failed and incomplete bigger runs set no floor" || bad "only complete all-PASS runs set the floor" "rc=$RC $OUT"
