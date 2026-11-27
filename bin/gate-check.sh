@@ -2282,15 +2282,23 @@ on_mendixcli_route() { [ -f "$PROJECT_DIR/bin/mendix-gate.sh" ]; }
 #            build of a module close row is FAIL
 #   PASS     every BUILD row is done with a newest check PASS, and every module close row has a newest build PASS
 #   MANUAL   the plan cannot be joined (no numbered rows with a Kind cell): the verdict stays with a person
+# Merged-branch rows (third field build F3-8, F3-14, F3c-2): a helper on a branch cannot run the check gate (it reads
+# the SAVED file, a branch never saves). A done BUILD row with no check run of its own is accepted when a hand-back,
+# docs/progress/handback*.md, has the helper's done line for it (skills/dispatching.md "Several agents"):
+#   BRANCH-DONE <row label> | branch <b> | diagnostics-of <Module> (error warning): () | scripts/<name>.scm[, ...]
+# (label joined as for a check run; diagnostics exactly "()"; at least one scripts/*.scm) AND the newest check run
+# labelled merge-<b> (or merge-<b1>+<b2>...) is PASS: the lead's check of the saved model after the merge. A line
+# with no merge check, or a failed one, leaves the row PENDING and says which; a row with neither stays as before.
 # Field-run: the captured plan and GATE-LOG of field run build1 (tests/wave2/test-stage5-cli.sh case 9) and the
-# real build2 project (2026-11-27 review fixes: PASS, 11 of 11 BUILD rows).
+# real build2 project (2026-11-27 review fixes: PASS, 11 of 11 BUILD rows); merged-branch rows: case 13, the
+# third field build's hand-back rows in that shape plus scratch r7a's real `check merge-h-a` GATE-LOG line.
 stage5_cli_check() {
   local py
   . "$TOOLKIT_DIR/bin/lib/portable.sh"
   py="$(resolve_py)" || return 0
-  MXTK_PYLIB="$TOOLKIT_DIR/bin/lib" "$py" - "$(resolve_artifact "architecture/build-plan.md")" "$PROJECT_DIR/docs/progress/GATE-LOG.tsv" <<'PYEOF'
-import sys, re, os
-plan, glog = sys.argv[1:3]
+  MXTK_PYLIB="$TOOLKIT_DIR/bin/lib" "$py" - "$(resolve_artifact "architecture/build-plan.md")" "$PROJECT_DIR/docs/progress/GATE-LOG.tsv" "$PROJECT_DIR/docs/progress" <<'PYEOF'
+import sys, re, os, glob
+plan, glog, progdir = sys.argv[1:4]
 def out(kind, msg):
     print(kind + "|" + msg)
     sys.exit(0)
@@ -2383,10 +2391,43 @@ def check_of(r):
             if best is None or pos > best[0]:
                 best = (pos, v)
     return best[1] if best else None
-row_fail, row_none = [], []
+# the helpers' done lines (merged-branch rows, header above)
+bd_re = re.compile(r"^[\s>*-]*`?BRANCH-DONE\s+([A-Za-z0-9_.\-]+)\s*\|\s*branch\s+([A-Za-z0-9_\-]+)\s*\|\s*"
+                   r"diagnostics-of\s+'?[A-Za-z0-9_]+\s*'?\(error warning\)\s*:\s*\(\)\s*\|\s*(.*\bscripts/[A-Za-z0-9_.\-]+\.scm.*)$")
+branch_done = []
+for hb in sorted(glob.glob(os.path.join(progdir, "handback*.md"))):
+    for ln in rd(hb).splitlines():
+        m = bd_re.match(ln.strip().rstrip("`"))
+        if m:
+            branch_done.append((m.group(1), m.group(2), os.path.basename(hb)))
+def merge_check(b):
+    best = None
+    for (label, gate), (pos, v) in newest.items():
+        mm = re.match(r"^merge-(.+)$", label)
+        if gate == "check" and mm and b in re.split(r"[+,]", mm.group(1)):
+            if best is None or pos > best[0]:
+                best = (pos, v, label)
+    return best
+def branch_of(r):
+    keys = set(re.findall(r"([A-Za-z0-9_.\-]+)\.scm\b", r[2]))
+    me = canon(r[0])
+    for label, b, hb in branch_done:
+        if label in keys or (me is not None and canon(label) == me):
+            return b, hb
+    return None
+row_fail, row_none, row_branch, row_branch_wait = [], [], [], []
 for r in done:
     v = check_of(r)
     if v == "PASS":
+        continue
+    if v is None and branch_of(r):
+        b, hb = branch_of(r)
+        mc = merge_check(b)
+        if mc and mc[1] == "PASS":
+            row_branch.append(r[0])
+            continue
+        row_branch_wait.append("%s (%s: BRANCH-DONE on %s, %s)" % (r[0], hb, b, "no `check merge-%s` run" % b if not mc
+                                                                     else "newest `check %s` is %s" % (mc[2], mc[1])))
         continue
     (row_fail if v is not None and bad(v) else row_none).append(r[0] if v is None else "%s (%s)" % (r[0], v))
 mod_fail, mod_none = [], []
@@ -2414,16 +2455,22 @@ if undone:
     todo.append("%d of %d BUILD row(s) not done in the plan's State cell (%s)" % (len(undone), len(build_rows), few(undone)))
 if row_none:
     todo.append("done BUILD row(s) with no passing `bin/mendix-gate.sh check <row>` line in GATE-LOG.tsv: %s "
-                "(the label is the row number or its scripts/<name>.scm name)" % few(row_none))
+                "(the label is the row number or its scripts/<name>.scm name; a row a helper built on a branch: its "
+                "hand-back's BRANCH-DONE line plus the lead's check merge-<branch>)" % few(row_none))
+if row_branch_wait:
+    todo.append("merged-branch row(s) whose lead check after the merge has not passed: %s (run bin/mendix-gate.sh check "
+                "merge-<branch> after the merge and the save)" % few(row_branch_wait, 4))
 if mod_none:
     todo.append("module close row(s) with no passing `bin/mendix-gate.sh build <Module>` line: %s" % few(mod_none))
 if not build_rows:
     todo.append("the plan has no BUILD row")
 if todo:
     out("PENDING", "build in progress: " + "; ".join(todo))
-out("PASS", "%d of %d BUILD row(s) done, each with a newest check PASS; %d of %d module close build(s) PASS "
+out("PASS", "%d of %d BUILD row(s) done, each with a newest check PASS%s; %d of %d module close build(s) PASS "
     "(docs/progress/GATE-LOG.tsv). Obligations (look, sweep, journeys) are reported on their own lines above"
-    % (len(done), len(build_rows), len(close_mods), len(close_mods)))
+    % (len(done), len(build_rows),
+       " (%d of them merged-branch rows: a hand-back BRANCH-DONE line plus the lead's check merge-<branch>)" % len(row_branch)
+       if row_branch else "", len(close_mods), len(close_mods)))
 PYEOF
 }
 
@@ -3300,9 +3347,9 @@ stage_protocol_paths() {
     2)  echo "skills/interview-protocol.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-brd.md skills/checkpoints/checkpoint-architecture.md skills/dispatching.md skills/small-project-tier.md skills/brd-generation.md skills/brd-validation.md skills/image-transcription.md skills/kb-generation.md" ;;
     3)  echo "skills/interview-protocol.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-design.md skills/dispatching.md skills/small-project-tier.md skills/architecture-blueprint.md skills/design-artifacts.md skills/process-map.md skills/interaction-model.md skills/brd-to-build-plan.md skills/brd-to-build-plan-detail.md skills/learned-multilingual-app.md skills/workflow-structure-rules.md skills/mendix-service-seam.md" ;;
     4)  echo "skills/interview-protocol.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-build.md skills/agent-roles.md skills/dispatching.md skills/small-project-tier.md skills/module-brief.md skills/module-folder-convention.md skills/brd-to-build-plan.md skills/brd-to-build-plan-detail.md skills/coverage-ledger.md skills/workflow-structure-rules.md skills/rest-integration-first-time-right.md skills/learned-constants-and-secrets.md skills/mendixcli-gotchas-modules.md" ;;
-    5|build-ready) echo "skills/interview-protocol.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/agent-roles.md skills/dispatching.md skills/dispatching-detail.md skills/module-brief.md skills/module-folder-convention.md skills/microflow-preflight.md skills/ui-preflight-pages.md skills/design-spacing.md skills/learned-stylegallery.md skills/ui-loop.md skills/module-review.md skills/testing-shape.md skills/testing-shape-detail.md skills/microflow-loop-antipatterns.md skills/iterative-build-loop.md skills/learned-multilingual-app.md skills/fixture-seeding.md skills/journey-proof.md skills/journey-proof-detail.md skills/unhappy-path-testing.md skills/monkey-test.md skills/e2e-locators-that-lie.md skills/report-schema.md skills/process-coherence-pass.md skills/improvement-register.md skills/journey-examples.md skills/wiring-sweep.md skills/workflow-structure-rules.md skills/rest-integration-first-time-right.md skills/empty-widget-triage.md skills/learned-sidebar-collapse-icons.md skills/learned-popup-navigation.md skills/learned-popup-feedback-pattern.md skills/learned-css-that-never-applied.md skills/security-is-not-a-later-script.md skills/test-result-audit.md skills/finding-disposition.md skills/walking-skeleton.md skills/learned-constants-and-secrets.md skills/mendixcli-build-loop.md skills/mendixcli-lead-card.md skills/mendixcli-gotchas.md skills/mendixcli-gotchas-toolchain.md skills/mendixcli-gotchas-modules.md skills/mendixcli-app-rules.md skills/mendixcli-idioms.md skills/mendixcli-lisp-rules.md skills/mendix-service-seam.md skills/load-test.md skills/platform-link.md" ;;
-    6)  echo "skills/interview-protocol.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-cutover.md skills/dispatching.md skills/dispatching-detail.md skills/module-review.md skills/testing-shape.md skills/testing-shape-detail.md skills/microflow-loop-antipatterns.md skills/qa-loop-goal-pattern.md skills/learned-multilingual-app.md skills/e2e-harness-base.md skills/fixture-seeding.md skills/journey-proof.md skills/journey-proof-detail.md skills/unhappy-path-testing.md skills/monkey-test.md skills/e2e-locators-that-lie.md skills/report-schema.md skills/process-coherence-pass.md skills/e2e-evidence-report.md skills/improvement-register.md skills/journey-examples.md skills/wiring-sweep.md skills/workflow-structure-rules.md skills/empty-widget-triage.md skills/learned-css-that-never-applied.md skills/test-result-audit.md skills/finding-disposition.md skills/learned-constants-and-secrets.md skills/mendixcli-build-loop.md skills/mendixcli-lead-card.md skills/mendixcli-gotchas.md skills/mendixcli-gotchas-toolchain.md skills/mendixcli-gotchas-modules.md skills/mendixcli-app-rules.md skills/mendixcli-idioms.md skills/mendixcli-lisp-rules.md skills/load-test.md skills/platform-link.md" ;;
-    7)  echo "skills/interview-protocol.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-cutover.md skills/dispatching.md skills/dispatching-detail.md skills/close-the-loop.md skills/mendixcli-build-loop.md skills/mendixcli-lead-card.md skills/mendixcli-gotchas.md skills/mendixcli-gotchas-toolchain.md skills/platform-link.md" ;;
+    5|build-ready) echo "skills/interview-protocol.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/agent-roles.md skills/dispatching.md skills/dispatching-detail.md skills/several-agents.md skills/module-brief.md skills/module-folder-convention.md skills/microflow-preflight.md skills/ui-preflight-pages.md skills/design-spacing.md skills/learned-stylegallery.md skills/ui-loop.md skills/module-review.md skills/testing-shape.md skills/testing-shape-detail.md skills/microflow-loop-antipatterns.md skills/iterative-build-loop.md skills/learned-multilingual-app.md skills/fixture-seeding.md skills/journey-proof.md skills/journey-proof-detail.md skills/unhappy-path-testing.md skills/monkey-test.md skills/e2e-locators-that-lie.md skills/report-schema.md skills/process-coherence-pass.md skills/improvement-register.md skills/journey-examples.md skills/wiring-sweep.md skills/workflow-structure-rules.md skills/rest-integration-first-time-right.md skills/empty-widget-triage.md skills/learned-sidebar-collapse-icons.md skills/learned-popup-navigation.md skills/learned-popup-feedback-pattern.md skills/learned-css-that-never-applied.md skills/security-is-not-a-later-script.md skills/test-result-audit.md skills/finding-disposition.md skills/walking-skeleton.md skills/learned-constants-and-secrets.md skills/mendixcli-build-loop.md skills/mendixcli-lead-card.md skills/mendixcli-gotchas.md skills/mendixcli-gotchas-toolchain.md skills/mendixcli-gotchas-modules.md skills/mendixcli-app-rules.md skills/mendixcli-idioms.md skills/mendixcli-lisp-rules.md skills/mendix-service-seam.md skills/load-test.md skills/platform-link.md" ;;
+    6)  echo "skills/interview-protocol.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-cutover.md skills/dispatching.md skills/dispatching-detail.md skills/several-agents.md skills/module-review.md skills/testing-shape.md skills/testing-shape-detail.md skills/microflow-loop-antipatterns.md skills/qa-loop-goal-pattern.md skills/learned-multilingual-app.md skills/e2e-harness-base.md skills/fixture-seeding.md skills/journey-proof.md skills/journey-proof-detail.md skills/unhappy-path-testing.md skills/monkey-test.md skills/e2e-locators-that-lie.md skills/report-schema.md skills/process-coherence-pass.md skills/e2e-evidence-report.md skills/improvement-register.md skills/journey-examples.md skills/wiring-sweep.md skills/workflow-structure-rules.md skills/empty-widget-triage.md skills/learned-css-that-never-applied.md skills/test-result-audit.md skills/finding-disposition.md skills/learned-constants-and-secrets.md skills/mendixcli-build-loop.md skills/mendixcli-lead-card.md skills/mendixcli-gotchas.md skills/mendixcli-gotchas-toolchain.md skills/mendixcli-gotchas-modules.md skills/mendixcli-app-rules.md skills/mendixcli-idioms.md skills/mendixcli-lisp-rules.md skills/load-test.md skills/platform-link.md" ;;
+    7)  echo "skills/interview-protocol.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-cutover.md skills/dispatching.md skills/dispatching-detail.md skills/several-agents.md skills/close-the-loop.md skills/mendixcli-build-loop.md skills/mendixcli-lead-card.md skills/mendixcli-gotchas.md skills/mendixcli-gotchas-toolchain.md skills/platform-link.md" ;;
     *)  echo "" ;;
 # <!-- ROUTING:END -->
   esac

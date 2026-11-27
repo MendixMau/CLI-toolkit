@@ -13,7 +13,7 @@
 #   .mendix-port               a free local port for bin/mendix-serve.sh (only when no server/URL is given)
 #   bin/                       mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh mendixcli-pack.sh
 #                              mendix-linux mendix-container.sh (container mode, image from project-bin/ham-linux.Dockerfile)
-#                              mcp-call.py run-settings.scm
+#                              mcp-call.py branch-diff.py empty-compare.py run-settings.scm
 #   tests/lib.js, scripts/, .gitignore lines
 # --blank <AppName>: when the project has no .mpr, `mendix create-project` into app/, then make it runnable
 #   (security CheckEverything + run-settings.scm, HAM-BUGS B-1..B-3) with `mendix run-lisp` BEFORE any server
@@ -310,7 +310,7 @@ fi
 
 # ---------- 6. project scripts, tests lib, scripts/, .gitignore ----------
 mkdir -p "$PROJECT_DIR/bin" "$PROJECT_DIR/scripts" "$PROJECT_DIR/tests"
-for f in mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh mendixcli-pack.sh mcp-call.py mendix-mcp.sh mendix-mcp-bridge.py run-settings.scm mendix-linux mendix-container.sh mendix-java.sh mendix-bin.sh mendix-postgres-run.sh _common.sh look-ledger.sh look-shots.js wiring-sweep.js; do
+for f in mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh mendixcli-pack.sh mcp-call.py branch-diff.py empty-compare.py mendix-mcp.sh mendix-mcp-bridge.py run-settings.scm mendix-linux mendix-container.sh mendix-java.sh mendix-bin.sh mendix-postgres-run.sh _common.sh look-ledger.sh look-shots.js wiring-sweep.js; do
   src="$TOOLKIT_ROOT/project-bin/$f"; dst="$PROJECT_DIR/bin/$f"; tmp="$(mktemp)"
   if [ "$f" = mendixcli-pack.sh ]; then sed "s#\${MXTK_ROOT:-\$(dirname \"\$0\")/..}#\${MXTK_ROOT:-$TOOLKIT_ROOT}#" "$src" > "$tmp"; else cp "$src" "$tmp"; fi
   if [ ! -e "$dst" ]; then cp "$tmp" "$dst"; chmod +x "$dst"; say "created bin/$f"
@@ -320,7 +320,8 @@ for f in mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh me
   else say "skip bin/$f (differs from the toolkit and is not a clean tracked copy)"; fi
   rm -f "$tmp"
 done
-write_new "$PROJECT_DIR/tests/lib.js" tests/lib.js < "$TOOLKIT_ROOT/project-bin/journeys-lib.js"
+# tests/lib.js: created, or refreshed when it equals an earlier shipped journeys-lib.js; an edited one is left (F4-1).
+. "$SCRIPT_DIR/lib/tests-lib.sh"; mxtk_refresh_tests_lib "$TOOLKIT_ROOT" "$PROJECT_DIR" 0 "init: " || true
 # e2e engine (journey rungs, design audits) into tests/e2e/: same delivery sync-project.sh uses; non-fatal here.
 bash "$TOOLKIT_ROOT/bin/install-tests.sh" "$PROJECT_DIR" >/dev/null 2>&1 && say "installed tests/e2e/" || say "skip tests/e2e/ (bin/install-tests.sh failed; run it by hand)"
 gi="$PROJECT_DIR/.gitignore"; touch "$gi"

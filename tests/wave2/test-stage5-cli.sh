@@ -176,6 +176,38 @@ cp "$CAP2/build-plan.md" "$d/architecture/build-plan.md"; cp "$CAP2/GATE-LOG.tsv
 printf '# Project\n\n## Toolkit position\n\nAdopted at stage: 4 — written brief, no source\n' > "$d/PROJECT.md"; verdict "$d"
 expect "captured build2: 11 of 11 BUILD rows, 1 of 1 close build, PASS" 0 PASS '11 of 11 BUILD row(s) done'
 
+# 13. Merged-branch rows (third field build F3-8/F3-14/F3c-2, multi-agent, Mendix CLI 11.16.1, Linux x64): the CAPTURED
+#     plan and GATE-LOG of that build (fixtures/field-build3/). Rows 2, 4-7 were built by two helpers on branches,
+#     which cannot run the check gate; 12 and 13 are lead rows superseded later. The BRANCH-DONE hand-back lines are
+#     written here in the shape skills/dispatching.md defines (the build predates it); the merge check line is the
+#     shape of scratch r7a's real `check merge-h-a` line (fixtures/field-build3/GATE-LOG-r7a-merge.tsv, row 2).
+CAP3="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/fixtures/field-build3"
+mk3() {
+  local d="$WORK/$1"; mkdir -p "$d/bin" "$d/docs/progress" "$d/architecture"; : > "$d/bin/mendix-gate.sh"
+  cp "$CAP3/build-plan.md" "$d/architecture/build-plan.md"; cp "$CAP3/GATE-LOG.tsv" "$d/docs/progress/GATE-LOG.tsv"
+  printf '# Project\n\n## Toolkit position\n\nAdopted at stage: 4 — written brief, no source\n' > "$d/PROJECT.md"
+  echo "$d"
+}
+hb() {  # hb <dir> <diagnostics text of the first line>: the two helpers' done lines
+  printf '# Hand-back catalog\n\nBRANCH-DONE Catalog-01-domain | branch h-catalog | diagnostics-of Catalog (error warning): %s | scripts/Catalog-01-domain.scm\nBRANCH-DONE Catalog-03-pages | branch h-catalog | diagnostics-of Catalog (error warning): () | scripts/Catalog-03-pages.scm\n' "$2" > "$1/docs/progress/handback-catalog.md"
+  printf '# Hand-back customers\n\n- BRANCH-DONE Customers-01-domain | branch h-customers | diagnostics-of Customers (error warning): () | scripts/Customers-01-domain.scm\n- BRANCH-DONE Customers-02-raise-limit | branch h-customers | diagnostics-of Customers (error warning): () | scripts/Customers-02-raise-limit.scm\n- BRANCH-DONE Customers-03-pages | branch h-customers | diagnostics-of Customers (error warning): () | scripts/Customers-03-pages.scm\n' > "$1/docs/progress/handback-customers.md"
+}
+d="$(mk3 b3-none)"; verdict "$d"
+expect "captured build3, no hand-back lines: helper rows 2, 4-7 stay owed (no evidence, no pass)" 3 PENDING 'GATE-LOG.tsv: 2, 4, 5, 6, 7, 12, 13'
+d="$(mk3 b3-nomerge)"; hb "$d" "()"; verdict "$d"
+expect "BRANCH-DONE lines but no lead check merge-<branch>: PENDING, names the missing merge check" 3 PENDING 'no `check merge-h-catalog` run'
+d="$(mk3 b3-merged)"; hb "$d" "()"; log "$d" "2026-11-27 19:34:14" merge-h-catalog+h-customers check PASS 1; verdict "$d"
+if [ "$RC" -eq 3 ] && printf '%s' "$LINE" | grep -q 'GATE-LOG.tsv: 12, 13 (' && ! printf '%s' "$LINE" | grep -q 'merged-branch row(s) whose'; then
+  ok "hand-back lines + a passing check merge-h-catalog+h-customers: rows 2, 4-7 done, only lead rows 12, 13 owed"
+else bad "merged-branch rows accepted" "rc=$RC $LINE"; fi
+d="$(mk3 b3-merged-pass)"; hb "$d" "()"; log "$d" "2026-11-27 19:34:14" merge-h-catalog+h-customers check PASS 1
+log "$d" "2026-11-27 19:35:00" Orders-02-submit check PASS 1; log "$d" "2026-11-27 19:35:02" Orders-03-pages check PASS 1; verdict "$d"
+expect "and with rows 12, 13 re-checked: PASS, counting 5 merged-branch rows" 0 PASS '5 of them merged-branch rows'
+d="$(mk3 b3-diag)"; hb "$d" "((diagnostic error CE0001))"; log "$d" "2026-11-27 19:34:14" merge-h-catalog+h-customers check PASS 1; verdict "$d"
+expect "a BRANCH-DONE line whose diagnostics are not () is not evidence: row 2 stays owed" 3 PENDING 'GATE-LOG.tsv: 2, 12, 13 ('
+d="$(mk3 b3-mergefail)"; hb "$d" "()"; log "$d" "2026-11-27 19:34:14" merge-h-catalog check FAIL 1; log "$d" "2026-11-27 19:34:20" final check PASS 1; verdict "$d"
+expect "newest check merge-h-catalog FAIL: the catalog rows wait, named with that verdict" 3 PENDING 'newest `check merge-h-catalog` is FAIL'
+
 echo ""
 echo "SCORE: $PASS/$((PASS+FAIL))"
 [ "$FAIL" -eq 0 ]

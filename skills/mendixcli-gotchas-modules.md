@@ -38,3 +38,21 @@ Our field result and HAM's text disagree and nothing on 11.16.1 settled it. Test
 - **List-valued property:** HAM reading-and-selectors.md:54 "`property` gives … the whole list for a list property such
   as `moduleRoles`". Ours (rc.10): `(property p 'allowedRoles)` gave one symbol for one item and `#f` for none, so we read
   `(assq 'allowedRoles (cdr (element p 1)))`. Conflict: re-test.
+
+## A button that calls a microflow with a primitive parameter (V 11.16.1, third field build F3u-3)
+
+HAM `mendix-pages` says "map action parameters by name", but `microflow-action` maps only object sources
+(current-object, page-parameter, snippet-parameter, list-row): a Decimal `NewLimit` has no form. Worked: a page
+variable built as `Pages$LocalVariable` data, the text box bound to it (`(with … 'attributeRef '())` and
+`(with … 'maxLengthCode 0)`, else CE6553 "Text length cannot be the attribute length when configured with a
+variable"), and a `Pages$MicroflowParameterMapping` whose `variable` is a `Pages$PageVariable (localVariable …)`.
+The full working script: that build's `scripts/Customers-03-pages.scm`, lines 13-41. `page-view` prints such a
+button as bare `(microflow-action M.F)`: the mapping exists, the view leaves it out (F3c-6).
+
+## Two forms HAM's domain and security skills name but do not show (V 11.16.1, third field build)
+
+- **Owner on an entity** (for `[System.owner = '[%CurrentUser%]']`): `(transform! (locate 'M.E (selector Entity (part
+  generalization))) (lambda (root) (with root 'hasOwner #t)))`, the shape of HAM's persistable example (F3u-4).
+- **`DeleteMeIfNoReferences` with its message** (without one CE8541 "…the runtime fails when it loads the model"):
+  `(transform! (property (ref (element 'Orders.Order_Customer)) 'deleteBehavior) (lambda (root) (with root
+  'childErrorMessage (page-text "…"))))` (F3-18).

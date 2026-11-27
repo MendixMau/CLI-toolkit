@@ -67,7 +67,10 @@ Write the use case in three sentences first (who, what they do, what they see). 
 - **Children for list and detail pages**: every "children" list gets at least 2 children.
 - **Role-linked identities**: the test user must own a domain object (an Employee linked to the
   Account) or a list scoped by `[HR.Employee_Account='[%CurrentUser%]']` is empty for exactly
-  that role. Give that scope 2-3 rows.
+  that role. Give that scope 2-3 rows. **`System.owner` cannot be set in a microflow**: `(set System.owner "$Shopper1")`
+  passed the dry run and `mendix check`, then MxBuild refused it at `start-app!`, CE1050 "Member 'System.owner' of
+  create object activity …" (build3 F4-2; r7 scratch). Rows scoped `[System.owner = '[%CurrentUser%]']` come from a
+  UI setup step signed in as that user (build3 `tests/seed-customers.js`), one per role whose pages need them.
 - **Referential integrity**: set every association a page follows. Counters that microflows maintain
   (`NumberOfTickets`) must equal their children: create the children through the app's own
   sub-microflow, or set the counter in the seed.
@@ -232,6 +235,11 @@ Every write here is a model write (`apply` of a flow or a demo user) or a data w
 
 Re-run the assert microflow from step 2, after the pause above, and require a fresh `(finished (ms n))`. There is no second
 definition to drift: the flow that measured the gap is the flow that closes it.
+**The assert checks every attribute a journey's decision reads, not only that the rows exist.** *Failure (build3
+F4-4):* three asserts failed first and finished after, yet the fixture was short: the customer assert counted owned
+rows, not the credit limit Submit compares, and the seed's guard `$Customer1/CreditLimit = 0` was false for an EMPTY
+limit, so limits stayed empty; only a journey found it. The strengthened assert (`CreditLimit = 500 / 300`) failed on
+the old snapshot and finished after the fixed seed. A guard `= 0` misses empty: write `= empty or … = 0`.
 An unverified seed is the same false-green class the whole verification mode exists to retire.
 
 **Kept across a restart?** Stop, `(start-app! 'keep-data)`, assert again: `finished`. The recorded

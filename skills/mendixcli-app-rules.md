@@ -10,7 +10,7 @@ script and a code review found the same defects in all arms. The kit-built arm h
 shift to two people, let a receiver withdraw a proposal, broke offline on reload, and showed no day numbers in December.
 Each defect traced to a rule the kit did not have (toolkit-audit/AUDIT.md §3). They are below.
 
-Rules 1 to 10. Every rule has a **BUILD** line (what the row script must contain) and a **PROOF** line (a Stage 6 test that fails
+Rules 1 to 11. Every rule has a **BUILD** line (what the row script must contain) and a **PROOF** line (a Stage 6 test that fails
 without it). A rule that does not apply to the app is marked N/A with one reason in `docs/progress/TEST-PLAN.md`.
 
 ## 1. State-change guard
@@ -112,6 +112,15 @@ the other party, take that from the persistent object it retrieves fresh (rule 1
 association and list each hit; none may feed a decision about who acts. (b) A test as user A that sets the actor
 on the input object to user B (through the page or a crafted request) and shows the result is recorded as A, or
 refused. Round 2 review finding S2 (high): `SwapProposal` and `OfferInput` carried `Employee`.
+
+## 11. A number a decision compares is never empty
+**BUILD** A Decimal, Integer or Long attribute that a decision compares with `<`, `>`, `<=`, `>=` gets a default
+(`(change-attribute! 'Customers.Customer.CreditLimit '(CreditLimit Decimal (default "0")))`), and the decision guards
+it, `$Customer/CreditLimit != empty and $Total <= $Customer/CreditLimit`, with a sentence on the empty branch.
+*Failure (build3 F4-3):* no default, so every customer a user made had an empty limit; Submit answered "An error
+occurred" (log: `Left and right hand side of binary expression should not be empty`); check, lint and MxBuild passed it.
+**PROOF** `bin/empty-compare.py` at module close: `0 of N decision(s) compare a number that can be empty`, or each
+finding fixed or written down; and a journey that creates the record through the UI and then runs the decision.
 
 ## Where the proofs live
 Rules 1-6 are rows in `docs/progress/TEST-PLAN.md` and gate rows at Stage 6 close next to `unhappy-path-testing.md`

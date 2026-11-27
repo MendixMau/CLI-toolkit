@@ -50,3 +50,18 @@ file exists** — a missing instrument is reported as `fault`, never as silence.
 
 Both normalizer and renderer are self-testing (`--selftest`) and deterministic — byte-identical
 across runs, so a diff in the report means a diff in the project.
+
+## Moved from journey-proof.md (2026-11-27, word budget): why rungs 6 and 7 are out
+
+> **Rungs 6 and 7 — UI/design quality (`design-audit.js`) — are deliberately NOT part of this
+> skill.** They exist, they are written, and they pass their own `--positive-control`; what they have
+> not done is go red on real work that a human then agreed was a real defect. Until that happens they
+> stay in the personal toolkit and out of the shared pipeline, because promoting an instrument on a
+> green run is the exact move this skill exists to forbid: *a green is worthless until the same check
+> has been watched going red.* Do not cite rungs 6–7 in a gate, a module brief or a report as though
+> they were available here. When one of them catches something real, promote it then, with the
+> incident attached.
+>
+> So: **five rungs, seven mutants** (rung 3 and rung 4 each carry two). "Rung 6/7" in a
+> `design-audit` artifact refers to that separate instrument, not to a sixth and seventh rung of the
+> journey. Do **not** merge them into one 1–7 table.

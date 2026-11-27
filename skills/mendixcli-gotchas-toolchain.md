@@ -39,3 +39,16 @@ hits. Status tags (V 11.16.1, rc.10, UNVERIFIED, B-n) are defined at the top of 
 (probe 09-reader-slots). History: on 11.16.0 ~100 calls filled all 126 slots and `(save!)` failed "MDB_READERS_FULL";
 only a server restart freed them, and the rest was replayed from the row scripts on a copy. If it returns: count slots
 (64-byte slots from offset 128, `<QI` = txnid, pid) before a long session.
+
+## Moved from mendixcli-gotchas.md (2026-11-27, word budget)
+
+- **Constants leak in logs**: the runtime may log constant values as "Unknown configuration setting" warnings, and
+  `MicroflowConstants` holds plain text. Read custom settings by name only; filter Configuration out of an `app-log`
+  read before you quote it. (rc.10)
+- **Page bundles lost after a warm rebuild**: `check-build` or `start-app!` on a running app rewrote `deployment/web`
+  with only `dist/index.js` (404 `dist/pages/M.P.js`, "An error occurred"). After every start curl one
+  `dist/pages/<Module.Page>.js` for 200; on 404 `(stop-app!)`, move `deployment/web` aside, `(start-app! 'keep-data)`. (rc.10, 18 losses in one run)
+- A project-root `package.json` with `"type": "commonjs"` breaks MxBuild's web bundle: Playwright lives in `tests/`. (rc.10)
+- **Scheduled events run locally**, two enabled ones too (info CI8436); the Java timer and the two-events stop (rc.2,
+  B-11) are not reproduced. A log step writes its expression text literally; the app log covers only the last start.
+  Never the `ScheduledEventExecution` custom setting (broke every package build, B-12). (V 11.16.1, probeC 61-64)

@@ -33,9 +33,9 @@ with a line in CHANGELOG-HAM.md.
   first stayed open without a DELETE; both writes landed (revisions 9, 10, 11) (probe 09-concurrency-409,
   09-concurrency-two-sessions). History: on 11.16.0 a client that left without a DELETE made every later one get HTTP
   409 "already has an agent connected". `bin/mcp-call.py` still DELETEs its session.
-- **Definitions are per HTTP session** (probe 09-concurrency-definitions): a helper on its own session does not see the
-  lead's `define`; subagents on the lead's connection share every name. Pass `project`, `branch` and `agent` on every
-  call (HAM mendix-project SKILL.md:13-20). Rule: `mendixcli-lisp-rules.md` rule 6.
+- **Definitions are kept per client name and agent name, across sessions** (r7 probe-defs3; rule 6 of
+  `mendixcli-lisp-rules.md`). Pass `project`, `branch` and `agent` on every call (`bin/mcp-call.py --agent`). Branch
+  traps (revisions project-wide, `(unsaved 0)`, `exists?` on a shared name): `several-agents.md` §2, §5.
 - **The server holds the project open for writing.** Beside it a writable `mendix run-lisp` is refused, exit 44,
   "already open in another process (PID)"; `run-lisp -n` and `mendix check` work, exit 0, on the SAVED files (V 11.16.1,
   probe 09b-writer-beside-server); so do the gate's `check` and `build` (`ham/SMOKE-LINUX-11.16.1.md` step 10). So save
@@ -72,6 +72,15 @@ with a line in CHANGELOG-HAM.md.
   case are `mendixcli-lisp-rules.md` rule 3.
 - **`bin/row.sh dry` reads the SAVED model**: a dry run of the next row fails on what only the unsaved state has
   (MML5009 "#f is not an element selector" for a missing folder). Save first, or dry-run through `read`. (V 11.16)
+- **`(property 'M.Flow 'applyEntityAccess)` on a qualified symbol answers `#f` silently** (also for a set
+  `allowedModuleRoles`); `(property (ref (element 'M.Flow)) …)` answers `#t`. Verify with a reference (V 11.16.1,
+  build3 F3u-2; r7: `(#f #t #t)`).
+- **`System.owner` set in a microflow's create step passes `mendix check`, fails MxBuild** with CE1050 "Member
+  'System.owner' of create object activity … Unknown association 'System.owner'" (V 11.16.1, build3 F4-2; r7
+  `check` PASS, `build` FAIL). Owner-scoped rows come from a UI step as that user (`fixture-seeding.md`).
+- **A data view's name is not a variable in a visibility expression**: `$orderDataView/Status` is CE7823 "Unknown
+  variable"; the page parameter `$Order/Status` works, in list view rows too (V 11.16.1, build3 F3-17).
+- **A button calling a microflow with a Decimal parameter:** no form; the workaround is `mendixcli-gotchas-modules.md`.
 - **List views show 10 rows, unsorted, unless told** (build1 F-11): "the 11th requisition was invisible to its owner;
   caught only because T-03/T-04 grew the data past 10". Every list view states `pageSize` and a sort
   (`mendixcli-idioms.md`). HAM mendix-pages SKILL.md:130 says the same. (V 11.16.1)
@@ -92,7 +101,8 @@ with a line in CHANGELOG-HAM.md.
   body` through `apply`, then `(save!)` alone, or the next start exits 104 again. A configuration constant with an empty
   value breaks that body: MML2002 "cadr: … it is a pair, (SharedValue)" (V 11.16.1, build1 F-12).
 - **`(start-app! 'keep-data)` is the normal start** (lead only), after `(save!)`; plain `(start-app!)` starts with an
-  empty database. Its options are `keep-data`, `full`, `background`, and it takes no configuration (build1 F-22). The
+  empty database. On an unchanged model it does not restart, so a change to `app/.mendix-cache/cli/constants.json`
+  alone needs `(stop-app!)` first (build3 F4-5); a Boolean there as the string `"true"` works (F3-16). Its options are `keep-data`, `full`, `background`, and it takes no configuration (build1 F-22). The
   result lists user names, no passwords, on 11.16.1 (it listed passwords on 11.16.0): summarise it (URL, applied), never
   paste it into a file. `(app-status)`, `(app-log 'error)`, `(stop-app!)`; run dir `.mendix-cache/cli/run/`. (V 11.16.1)
 - **`start-app!` also runs from `run-lisp` on 11.16.1** (MCP-only on 11.16.0, B-6); both refuse without MxBuild 11.16.1
@@ -112,24 +122,14 @@ with a line in CHANGELOG-HAM.md.
   exceeded", counting sessions, not users (V 11.16.1, probeC 100-103): the journey lib signs out;
   restart (`keep-data`), never retry in a loop. A demo-user password under
   12 characters is CW8465; `bin/mendix-postgres-run.sh` refuses a short `MX_ADMIN_PASSWORD` too. (V 11.16.1)
-- **Constants leak in logs**: the runtime may log constant values as "Unknown configuration setting" warnings, and
-  `MicroflowConstants` holds plain text. Read custom settings by name only; filter Configuration out of an `app-log`
-  read before you quote it. (rc.10)
-- **Page bundles lost after a warm rebuild**: `check-build` or `start-app!` on a running app rewrote `deployment/web`
-  with only `dist/index.js` (404 `dist/pages/M.P.js`, "An error occurred"). After every start curl one
-  `dist/pages/<Module.Page>.js` for 200; on 404 `(stop-app!)`, move `deployment/web` aside, `(start-app! 'keep-data)`. (rc.10, 18 losses in one run)
 - **A `git merge` of the model dropped documents with `mendix check` at 0 errors; `claim-document!` blocked every later
   merge.** Neither, ever: `dispatching.md`. (V 11.16.1)
 - **Gates beside a running app: measured safe for ONE case**, a build of the same saved model the app served: `check`
   2 s, `build` 32 s (419 files rewritten under `app/deployment`, 0 failed responses); the next `(start-app! 'keep-data)`
   a 1.9 s reload. A build of a changed model beside it is unmeasured: `start-app!` after it, before any test.
   (V 11.16.1, probeC 90-96)
-- **Scheduled events run locally**, two enabled ones too (info CI8436); the Java timer and the two-events stop (rc.2,
-  B-11) are not reproduced. A log step writes its expression text literally; the app log covers only the last start.
-  Never the `ScheduledEventExecution` custom setting (broke every package build, B-12). (V 11.16.1, probeC 61-64)
 - **An `app-log` answer over 18,000 characters is cut** (`(truncated 2) (size 18042) (limit 18000)`): filter inside
   Lisp. `mendix-serve.sh stop` then `start` refused for a few seconds once, on the old lock. (probeC 62, 80)
-- A project-root `package.json` with `"type": "commonjs"` breaks MxBuild's web bundle: Playwright lives in `tests/`. (rc.10)
 - **Sign-in screen** is `theme/web/login.html` (HAM mendix-pages SKILL.md:58-60): keep its ids (usernameInput,
   passwordInput, loginButton, loginMessage); the runtime's login_i18n.js re-labels it. (V 11.16)
 - **`mx.data.get` is disabled in Strict Mode**: prove entity access on a page that lists the data, as the role. (V 11.16)
@@ -143,5 +143,7 @@ with a line in CHANGELOG-HAM.md.
 
 ## On demand (moved)
 
+- **Constants in logs, page bundles lost after a warm rebuild, a root `package.json`, scheduled events locally**
+  (rc.10 and probeC entries): `mendixcli-gotchas-toolchain.md` "Moved from mendixcli-gotchas.md".
 - **Reader slots (B-37)**, not reproduced on 11.16.1 (`MDB_READERS_FULL`): `mendixcli-gotchas-toolchain.md`.
 - **Conflicts with HAM's skills, re-test** (widget-only .mpk, secret constant default, list-valued property): `mendixcli-gotchas-modules.md`.

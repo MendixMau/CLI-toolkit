@@ -8,17 +8,23 @@ a second session opened and worked while the first was still open, and 150 calls
 flat (1024 slots; probe 09-concurrency-*.txt, 09-reader-slots.txt, 2026-11-26). The DELETE and the 409 hint stay
 for 11.16.0 servers.
 
-On 11.16.1 it is safe beside a connected Claude Code session (smoke tests, a shell-only probe), with one rule:
-definitions are per HTTP session. A `(define ...)` made here is gone when this call ends and is never seen by the
-agent's session, and the agent's definitions are not seen here: send each call complete. Inside an agent session
-use the MCP tools mcp__mendix__read / mcp__mendix__apply instead. Both sessions write one model: an apply here is
-merged into the same revision line the agent sees.
+On 11.16.1 it is safe beside a connected Claude Code session (smoke tests, a shell-only probe). Definitions
+(`define`) are kept per CLIENT NAME (the initialize clientInfo, "mcp-call" here) and AGENT NAME, across sessions: a
+call with `--agent helper-a` sees what an earlier `--agent helper-a` call of this script defined, from another HTTP
+session too, and never what another agent name or another client defined; a call without `--agent` uses this
+client's one unnamed scope (measured on 11.16.1, scratch r7a probe-defs1-3, 2026-11-27; skills/mendixcli-lisp-rules.md
+rule 6). Both sessions write one model: an apply here is merged into the same revision line the agent sees.
+
+Several agents on one project (skills/dispatching.md "Several agents"): every call passes `--agent` and `--branch`.
+When docs/progress/OWNERSHIP.md exists (the lead writes it before the first branch), a read or apply without both is
+refused here, exit 2: a call without a branch writes on whatever branch the server has current for that agent.
 
 Usage:
-  mcp-call.py read  '<scheme forms>'      [--project NAME] [--branch B]
-  mcp-call.py apply '<scheme forms>'      [--project NAME] [--branch B]
-  mcp-call.py apply --file scripts/12.scm [--project NAME] [--branch B]
+  mcp-call.py read  '<scheme forms>'      [--agent NAME] [--branch B] [--project NAME] [--time S] [--fuel N] [--output N]
+  mcp-call.py apply '<scheme forms>'      [same options]
+  mcp-call.py apply --file scripts/12.scm [same options]
   mcp-call.py tools                        # list the tools and their input schema
+--time/--fuel/--output are the tool's `limits` (seconds, steps, characters; the server's schema names them).
 Env: MENDIX_MCP_URL (default http://127.0.0.1:7337/mcp), MENDIX_MCP_TOKEN (required).
 Exit: 0 call ok (tool result not an error) · 1 tool reported an error · 2 transport/protocol failure.
 """
@@ -82,15 +88,28 @@ def main():
         x = a.pop(0)
         if x == "--file":
             script = open(a.pop(0)).read()
-        elif x == "--project":
-            extra["project"] = a.pop(0)
-        elif x == "--branch":
-            extra["branch"] = a.pop(0)
+        elif x in ("--project", "--branch", "--agent"):
+            if not a:
+                sys.stderr.write("mcp-call: %s needs a value\n" % x)
+                return 2
+            extra[x[2:]] = a.pop(0)
+        elif x in ("--time", "--fuel", "--output"):
+            v = a.pop(0) if a else ""
+            if not v.isdigit():
+                sys.stderr.write("mcp-call: %s needs a whole number, got '%s'\n" % (x, v))
+                return 2
+            extra.setdefault("limits", {})[x[2:]] = int(v)
         elif script is None:
             script = x
         else:
             sys.stderr.write("mcp-call: extra argument %s\n" % x)
             return 2
+    own = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "progress", "OWNERSHIP.md")
+    if tool in ("read", "apply") and os.path.isfile(own) and not ("agent" in extra and "branch" in extra):
+        sys.stderr.write("mcp-call: this project has docs/progress/OWNERSHIP.md (several agents), so every read and "
+                         "apply names --agent and --branch (missing: %s)\n"
+                         % ", ".join(k for k in ("--agent", "--branch") if k[2:] not in extra))
+        return 2
     sid, body = post({"jsonrpc": "2.0", "id": 1, "method": "initialize",
                       "params": {"protocolVersion": "2025-06-18", "capabilities": {},
                                  "clientInfo": {"name": "mcp-call", "version": "1"}}})

@@ -1,0 +1,7 @@
+# SHA-256 (CR stripped) of every EARLIER shipped project-bin/journeys-lib.js, newest first. bin/lib/tests-lib.sh refreshes a tests/lib.js that equals one.
+8c9a5534210acd6019a9079475665aefabfa8ef11a5bfa8682076df7dc1feb92
+4cc18402cdb4b01d24c6818f2a9499650626f08fd9d3ce46202e596e85befff7
+7d604994fa86c86d24213ed56b0cb7bb13f4a0aa8a998d2e6263b061cba5e376
+3976d4d951dfb26060ee973db5d4bdeb027fea788ca85383114dbb3e52ca32ff
+ca9c37795683c3b81044a3f791d6543e273eb60e366a37b0ba1643b763a25d29
+2b77233315f0ebf7acb788d3bbe5099b31c158bb4cdc94b47e2160ccaa12b594

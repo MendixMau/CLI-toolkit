@@ -1,0 +1,1 @@
+(read (dry-run) (revisions 6 6) (value (empty-compare (("Orders.MyFirstLogic" ()) ("Catalog.SEED_Owned" ()) ("Catalog.ACT_Product_Expensive" ("$Product/Price > 10")) ("Catalog.ACT_Product_Guarded" ("$Product/Price != empty and $Product/Price > 10"))) (("Catalog.Product.Price" "DecimalAttributeType" "")))))

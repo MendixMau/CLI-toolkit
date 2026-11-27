@@ -1626,11 +1626,23 @@ fi
 # written before 2026-11-27 name no element and now match nothing (mendix-gate.sh lint_named).
 if [ -f "$PROJECT_DIR/bin/mendix-gate.sh" ]; then
   _lib="$PROJECT_DIR/tests/lib.js"
+  # An untouched earlier shipped copy is refreshed (bin/lib/tests-lib.sh, F4-1); an edited one gets the warnings below.
+  . "$SCRIPT_DIR/lib/tests-lib.sh"
+  if [ -f "$_lib" ]; then
+    _tlrc=0; _tl="$(mxtk_refresh_tests_lib "$TOOLKIT_ROOT" "$PROJECT_DIR" "$DRY_RUN" "")" || _tlrc=$?
+    if [ -n "$_tl" ]; then
+      if [ "$_tlrc" -eq 3 ]; then warn "$_tl"; else echo "$_tl"; [ "$DRY_RUN" -eq 1 ] || CHANGES=$((CHANGES + 1)); fi
+    fi
+  fi
   if [ -f "$_lib" ] && ! grep -q 'function plan(' "$_lib"; then
     warn "tests/lib.js has no plan() (older than the toolkit's project-bin/journeys-lib.js): Stage 6 fails every run it records. Copy it, then add plan('<T-id>', <steps>) before each test's first step:" \
          "cp $TOOLKIT_ROOT/project-bin/journeys-lib.js $_lib"
   fi
   _la="$PROJECT_DIR/docs/progress/LINT-ACCEPTED.tsv"
+  # Lint lines carry a count since 2026-11-27 (F4-6): a line without one accepts exactly 1 finding at its key.
+  if [ -f "$_la" ] && awk -F'\t' 'NR>1 && NF>=3 && $1!="" && $3 !~ /^[0-9]+$/ {f=1} END{exit !f}' "$_la"; then
+    warn "Upgrade note: docs/progress/LINT-ACCEPTED.tsv has line(s) with no count; each now accepts exactly 1 finding at its key, so a key with more fails lint. Run bin/mendix-gate.sh lint and, for each '[over the baseline count ...]' line, have a person run: bin/mendix-gate.sh lint --accept <code> <key> --count <N> --reason \"...\""
+  fi
   if [ -f "$_la" ] && awk -F'\t' '($1=="CW8442"||$1=="CW8305"||$1=="CW0094") && $2!="*" && $2 !~ /\047[^\047]+\047$/ {f=1} END{exit !f}' "$_la"; then
     warn "docs/progress/LINT-ACCEPTED.tsv has CW8442/CW8305/CW0094 line(s) with no element name; they now match nothing, so lint FAILs on those findings. Run bin/mendix-gate.sh lint: each FAIL line prints the named key; accept each one (a person decides), then delete the old line."
   fi

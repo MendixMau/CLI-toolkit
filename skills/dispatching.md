@@ -51,32 +51,29 @@ wireframes (one agent per screen, after the design system exists), BRD drafts (`
 running app (read-only), and ready-set row scripts as text, `scripts/<row>.scm`.
 
 **Model writes: HAM's several-agents model** (`(skill 'mendix-project "references/several-agents.md")`, read it
-before you split work). This file is the kit's single source for it; every other file defers here.
+before you split work). This file holds its rules; every other file defers here. The setup sequence, the helper's
+done line and the merge recipe: `several-agents.md`.
 - **Ownership by module** ("a module's domain model is one document", HAM). The lead owns navigation, project
   security, project settings, any domain model several helpers depend on, the theme/SCSS and seed data. A helper that
-  needs a change there asks the lead; it never writes "someone else adds it".
+  needs a change there asks the lead; it never writes "someone else adds it". `docs/progress/OWNERSHIP.md` records it.
 - **Dependency layers** (HAM's order: what is referred to exists first). One layer's helpers run in parallel; the lead
   merges the layer; the next layer branches from the result.
-- **One branch per helper, made by the lead** from main in one apply, `(branch! 'agent-<module>)`. Each helper passes
-  its `agent`, `project` and `branch` on every call and prefixes the names it defines (HAM `mendix-project`).
-- **Merge: the lead, in dependency order.** `(view-branch 'b (diagnostics-of 'M '(error warning)))`, then
-  `(merge! 'b 'check)` in its own apply, then `(merge! 'b)`. A `(conflicts b n ...)` answer is resolved by the lead with
-  `'ours` or `'theirs` after reading both sides; never `'keep-both` blindly (probe 2026-11-26: refused, `MML5004`, on
-  an attribute-type conflict). Before merging a branch that used `replace-*!`, compare old and new step counts of each
-  replaced flow (`mendixcli-lisp-rules.md` rule 3).
-- **Never `claim-document!`.** It is not a lock: after a claim every whole-branch merge is refused (`MML5004 …
-  ClaimedUnit`, `'ours`/`'theirs` too) and the branch ends in `'discard`. Ownership by module plus `(merge! b 'check)`
-  is the protection (V 11.16.1; `dispatching-detail.md`).
+- **One branch per helper, made by the lead** from main in one apply. Each helper passes `agent`, `project` and
+  `branch` on every call (`bin/mcp-call.py … --agent <you> --branch <b>`) and prefixes the names it defines.
+- **Merge: the lead, in dependency order**, each branch after `bin/branch-diff.py` (0 documents outside the owner's
+  module), `(merge! 'b 'check)` in its own apply, then `(merge! 'b)`. A `(conflicts b n ...)` answer is resolved by
+  the lead with `'ours` or `'theirs` after reading both sides; never `'keep-both` blindly. Before merging a branch
+  that used `replace-*!`, compare old and new step counts of each replaced flow (`mendixcli-lisp-rules.md` rule 3).
+- **Never `claim-document!`.** It is not a lock and guards nothing a helper writes: after a claim every whole-branch
+  merge is refused (`MML5004 … ClaimedUnit`) and the branch ends in `'discard` (V 11.16.1; `dispatching-detail.md`).
 - **Never a git merge of the model**: the binary `.mpr` conflicts, and either side taken dropped the other's
-  documents (0 microflows, 0 pages) while `mendix check` said 0 errors (V 11.16.1; `dispatching-detail.md`). Merge
-  with `merge!` on the server; git records the saved result.
-- **After the last merge:** `(project-diagnostics 'error)` on main, one `(save!)`, then `bin/mendix-gate.sh build`
-  (HAM: the build "found a defect that three branches and their diagnostics had missed").
+  documents while `mendix check` said 0 errors (V 11.16.1; `dispatching-detail.md`). Merge with `merge!` on the server.
+- **After the last merge:** `(project-diagnostics 'error)` on main, one `(save!)`, `bin/mendix-gate.sh check
+  merge-<branches>`, then `bin/mendix-gate.sh build` (HAM: the build "found a defect that three branches and their
+  diagnostics had missed").
 - Only the lead merges, saves and starts the app, and it keeps the critical path (`mendixcli-build-loop.md`, "Who
-  does what": measured, a lead that only dispatches waited 287 of ~500 minutes).
-
-**Proven on 11.16.1:** a second MCP session beside the first, a real conflict merged with `'check`/`'ours`/`'theirs`,
-three helpers applying at once (0 failed calls). **Not proven:** that over a whole build. Numbers: `dispatching-detail.md`.
+  does what"). A helper's row is done by its `BRANCH-DONE` hand-back line (`several-agents.md` §3), never by a gate it
+  cannot run. Proven and not proven on 11.16.1: `dispatching-detail.md`.
 
 **Fallback** when a project's server shows the old faults (HTTP 409 for a second client, `MDB_READERS_FULL` on save):
 helpers only draft `scripts/<row>.scm` and dry run it with `read`; the lead applies one row per apply, `(save!)`, gate.
@@ -85,11 +82,9 @@ helpers only draft `scripts/<row>.scm` and dry run it with `read`; the lead appl
   saved project), so the lead merges, saves, starts it and does the LOOK before the next. Other rows: `iterative-build-loop.md`.
 - Read-only agents on the running app log out after each login — `ui-loop.md`.
 
-*Old route (#732):* parallel pages took 40 min against 16 serial; first journey run 10/31 (`dispatching-detail.md`).
-
-Done when: every module and each lead-owned document has 1 named owner; N of N helper branches made by the lead and
-merged by it, each after a `'check`; 0 `'keep-both`; 0 replaced flows merged without a step-count compare; one
-`(save!)` and one build after the last merge; N of N app starts by the lead.
+Done when: every module and each lead-owned document has 1 named owner; N of N helper branches made by the lead,
+diffed and merged by it, each after a `'check`; 0 `claim-document!`, 0 `'keep-both`; 0 replaced flows merged without
+a step-count compare; one `(save!)` and one build after the last merge; N of N app starts by the lead.
 
 **App starts: the lead only**, `(save!)` then `(start-app! 'keep-data)`. Every helper brief says:
 "Never start or stop the app (no `start-app!`, `mendix run-app`, `pkill`). Stale behaviour or app
@@ -107,9 +102,8 @@ unfilled `{{...}}` slots, and the stub refuses its first row until they are fill
 skipped this burned 125k tokens on the refusal). It only reads, so filling the stub is never blocked.
 
 **Prefix you do not control.** Every subagent turn also carries the harness's skill listing,
-tool and MCP notes and the instruction chain — 47–48k tokens in that run before the brief was
-read, about 40% of subagent volume. Each installed skill and plugin adds to it on every turn of
-every subagent: disable the ones a project does not use. The toolkit keeps its own share short
+tool and MCP notes and the instruction chain (measured: `dispatching-detail.md`). Each installed skill and plugin
+adds to it on every turn of every subagent: disable the ones a project does not use. The toolkit keeps its own share short
 (`CLAUDE.local.md`'s session-start ritual is main-session only and does not repeat what
 `gate-check.sh` prints).
 

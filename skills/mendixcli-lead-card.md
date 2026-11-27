@@ -12,7 +12,7 @@ named. Lisp forms: HAM's own skills, `(skill 'mendix)` through `mcp__mendix__rea
 3. Each row: PACK, WRITE, APPLY (DRY only if destructive: lisp-rules 12), MERGE, SAVE, GATE, LOG (`mendixcli-build-loop.md` "One row"). Then set its
    State cell to `DONE` (Stage 5 reads it).
 4. After a page row: `ui-loop.md`, the Pipeline mode's viewports.
-5. Module close: `bin/mendix-gate.sh lint`, `build <Module>`, journeys, wiring sweep, LOOK (review-agent),
+5. Module close: `bin/mendix-gate.sh lint`, `bin/empty-compare.py <Module>` (app rule 11), `build <Module>`, journeys, wiring sweep, LOOK (review-agent),
    findings into `docs/improvement-register.md`, `bin/gate-check.sh <root> 5` pasted.
 6. Every 2-3 closed modules: a coherence row.
 7. Stage 6: `bin/mendix-gate.sh all final`, restart, run the named tests, write `STAGE6-CLOSE.md`, `gate-check.sh <root> 6`.
@@ -27,8 +27,8 @@ Closing rows (`gate-check.sh:2199-2246 stage4_closing_rows`): per module under `
 `bin/mendix-gate.sh build <M>`; from 2 modules, ⌈N/3⌉ `HARNESS`/`RUN` coherence rows; the last row names
 `gate-check.sh <project> 5`. Every `Depends on` id exists; the first module has a brief; cited wireframes exist.
 
-**Stage 5** (`gate-check.sh:2287-2428 stage5_cli_check`). Plan rows with a Kind cell; State = the cell under the
-header State (`gate-check.sh:2330-2347 hdr_state`), done = starts `DONE` or `built`. Each done `BUILD` row's newest
+**Stage 5** (`gate-check.sh:2295-2475 stage5_cli_check`). Plan rows with a Kind cell; State = the cell under the
+header State (`gate-check.sh:2338-2355 hdr_state`), done = starts `DONE` or `built`. Each done `BUILD` row's newest
 `check` in `docs/progress/GATE-LOG.tsv` is `PASS` (label = row number `07`/`7`/`R7`/`row-7`, or its
 `scripts/<name>.scm`); each close row's newest `build <M>` is `PASS`; the newest `check` and `build` overall are not
 FAIL. A `control-<what>` FAIL counts until a newer non-control PASS of that gate (`gate_log.py:21-32 effective_runs`,
@@ -39,8 +39,8 @@ Stage 6 too). Only `bin/mendix-gate.sh` writes the log (`mendix-gate.sh:14-15 GA
 error is never accepted. CW8442, CW8305 and CW0094 keys end with the element's quoted name. Init seeds 8 lines.
 `lint --accept` and edits of that file ask a person.
 
-**Report disposition** (`gate-check.sh:4367-4397 DISP_STATUS`, blocks 5 and 6). Findings in a report need
-`docs/improvement-register.md` rows of the report's date; the verdict line says so (`gate-check.sh:4510-4519 BLOCKED`).
+**Report disposition** (`gate-check.sh:4414-4444 DISP_STATUS`, blocks 5 and 6). Findings in a report need
+`docs/improvement-register.md` rows of the report's date; the verdict line says so (`gate-check.sh:4557-4566 BLOCKED`).
 
 **Obligations** (`bin/lib/obligations.tsv`; modules = folders under `architecture/modules/`,
 `obligation-check.sh:197-204 _ob_modules`). A denominator is `N of M` or `N/M` in the first 4,000 bytes
@@ -56,9 +56,9 @@ error is never accepted. CW8442, CW8305 and CW0094 keys end with the element's q
 | final-look (Stage 6) | `design/ui-reviews/final-look-*.html` | as look, `VALID AT` required |
 
 Skipped on purpose: `gate-check.sh <root> --waive look/<Module> --reason "..."`. Stage 6 FAILs over an
-obligation FAULT (`gate-check.sh:2829-2832 MXTK_OB_STATUS`).
+obligation FAULT (`gate-check.sh:2876-2879 MXTK_OB_STATUS`).
 
-**Stage 6** (`gate-check.sh:2777-2835 check_stage_6`; proof `gate-check.sh:2537-2775 stage6_proof_check`).
+**Stage 6** (`gate-check.sh:2824-2882 check_stage_6`; proof `gate-check.sh:2584-2822 stage6_proof_check`).
 `tests/results.jsonl`, a `ui-review-*.html`, `docs/progress/STAGE6-CLOSE.md` with lines starting
 `unhappy-path-testing:`, `journey-proof:`, `security-is-not-a-later-script:` with 10+ characters of evidence;
 `app-rule 1:`, `app-rule 8:`, `app-rule 9:` as `PASS <evidence>` or `N/A <reason>`; `partial` needs a dated
@@ -67,7 +67,7 @@ run: all `PASS`, one `plan` line whose `steps` equals its step lines, not fewer 
 (else `T-02: 1 steps <why>`), newer than the last model change or gate run. Newest `check` and `build` `PASS`. Under
 auto mode Stage 6 cannot pass: report the assumed ids (`mendixcli-build-loop.md` "One row").
 
-**Stage 7** (`gate-check.sh:2837-2882 check_stage_7`). A Decisions row with Stage `7` or naming the cutover, `CONFIRMED`.
+**Stage 7** (`gate-check.sh:2884-2929 check_stage_7`). A Decisions row with Stage `7` or naming the cutover, `CONFIRMED`.
 
 ## Stop and ask
 
@@ -90,6 +90,7 @@ Before asking, open `interview-protocol.md` §3. Under `Interview mode: auto` no
 | A flow changes shared state, records who acts, uses REST, works offline, shows a calendar | `mendixcli-app-rules.md` |
 | Creating an entity; "security-ready" | `security-is-not-a-later-script.md` |
 | Dispatching a helper, a fix round, a stop notice | `dispatching.md`; stubs missing: `agent-roles.md` |
+| Helpers on branches: setup, hand-back, merge | `several-agents.md` (`bin/branch-diff.py` before every `merge!`) |
 | A page or snippet | `ui-preflight-pages.md`, `design-spacing.md` |
 | Seed data, empty pages | `fixture-seeding.md`, `empty-widget-triage.md` |
 | Writing or judging a test | `testing-shape.md`, `journey-proof.md`, `journey-examples.md` |

@@ -28,11 +28,13 @@ the 2026-11-26 CLI probe, output file named; *build1* = the 2026-11-26 field bui
    V 11.16.1 (build1 scripts). The server accepted a body with the line (V 11.16.1, F3-5); MML1005 for it is rc.10.
 5. **Names are symbols; text and expressions are strings** (HAM mendix SKILL.md:40-42). Prevents: MML5009 "a checked
    name is a symbol"; MML5002 "takes a string". V 11.16
-6. **Definitions last for one MCP session only: prefix every helper per row, check `(definitions)` first, and send shared
-   helpers in a call that writes nothing before the `apply` that uses them.** A `define` sent in a `read` was callable in
-   that session's next calls; a second session saw `(definitions)` empty and got MML1011 "isn't bound" (V 11.16.1, probe
-   09-concurrency-definitions). Subagents on one connection share every name (HAM mendix-project SKILL.md:72); a failed
-   call keeps none (HAM mendix SKILL.md:44). Prevents: MML1011 in a helper on its own session; MML1007 "defined twice".
+6. **Definitions are kept per client name and agent name, across sessions: prefix every define with your agent
+   name, check `(definitions)` first, use `let` inside a row script.** Measured (V 11.16.1, r7 probe-defs1-3): a
+   `define` in a read or an apply under agent `r7a` was there in a LATER, separate session of the same client name
+   (`mcp-call`) and agent; another agent name, or another client name (`tools-mcp`, `other-client`), saw `()` and got
+   MML1011 "isn't bound"; a call without `agent` uses the client's one unnamed scope. Redefining is allowed; a failed
+   call keeps none (HAM mendix SKILL.md:44). Prevents: MML1011 in a helper on its own client; a define left by an
+   earlier session read as your own (build3: helpers listed `<agent>-spin`, the lead's test define, F3c-1, F3u-5).
 7. **Return data as the last form; build text with `string-append` and `number->string`.** Prevents: MML0007, the whole
    apply refused for a `display` (rc.10; not re-probed on 11.16.1).
 8. **A Part entry is written whole: append to `(part root 'x)`, read back the count** (HAM writing.md:23-37,86).
@@ -61,8 +63,9 @@ the 2026-11-26 CLI probe, output file named; *build1* = the 2026-11-26 field bui
 
 ## After the apply
 
-15. **`mendix check` after every apply (`bin/mendix-gate.sh check <row>`); MxBuild (`bin/mendix-gate.sh build`) at
-    module close** (HAM mendix SKILL.md:47: MxBuild is the final check). Prevents: CE0117, CE2729, CE0495 seen only by
+15. **`mendix check` after every apply (`bin/mendix-gate.sh check <row>`, label = the plan row number or its script
+    name, `check Orders-01-domain`; a free label such as `Orders-01` joins no row, build3 F3-14); MxBuild
+    (`bin/mendix-gate.sh build`) at module close** (HAM mendix SKILL.md:47: MxBuild is the final check). Prevents: CE0117, CE2729, CE0495 seen only by
     MxBuild (rc.10); an unquoted `[%CurrentDateTime%]` XPath that passed `check` and failed the build, CE0161 (V 11.16).
 16. **Keep every change as a script file, `scripts/<row>.scm`, committed with the row.** Prevents: work only an
     in-memory branch holds; on 11.16.0 a failed `(save!)` was recovered by replaying the row scripts. V 11.16
@@ -83,5 +86,7 @@ the 2026-11-26 CLI probe, output file named; *build1* = the 2026-11-26 field bui
 
 Per row, 6 of 6 marks in the report: dry run 0 errors, or "applied directly" for a non-destructive row (rule 12) ·
 1 apply of that same body · the verification views read back · `(save!)` alone or last (lead) ·
-`bin/mendix-gate.sh check <row>` 0 errors · `scripts/<row>.scm` committed. Per module: N of N rows carry the six marks,
-plus one `bin/mendix-gate.sh build` PASS. A mark not earned is written "NOT RUN: <reason>"; silence is not a mark.
+`bin/mendix-gate.sh check <row>` 0 errors · `scripts/<row>.scm` committed. A helper on a branch earns the first three
+plus `diagnostics-of` its module and the script file, and writes its `BRANCH-DONE` line (`several-agents.md` §3); save,
+gate and commit are the lead's after the merge. Per module: N of N rows carry the six marks, plus one
+`bin/mendix-gate.sh build` PASS. A mark not earned is written "NOT RUN: <reason>"; silence is not a mark.

@@ -605,6 +605,7 @@ Every mxcli project has a `.ai-context/skills/` directory (bundled by `mxcli ini
 | Stage 5 kickoff, once: completing the build, gate, test and review stubs (a stub refuses to run until completed), or adding a role mid-build | `skills/agent-roles.md` |
 | Stages 5-7: starting a build, test, gate or review helper, sending it a fix round, or reading an agent-stop notice — name the model, fresh not fork, one lead-made branch per helper | `skills/dispatching.md` |
 | Arguing with a dispatching rule, or a run whose numbers disagree with one: the measured harness-default costs, what parallel model writes proved on 11.16.1, the claim-document! and git-merge failures | `skills/dispatching-detail.md` |
+| Splitting model work across helper agents on branches, writing a helper brief or HELPER-ENV, a helper hand-back, or merging a helper branch — setup on main, OWNERSHIP.md, --agent on every call, the BRANCH-DONE line, branch-diff.py before merge! | `skills/several-agents.md` |
 | Stage 0 sign-off when the inventory is at or under 1 module / 8 screens / 25 use cases, or the user says the app is small — declare the tier, then apply its per-stage caps and the three artifact waivers | `skills/small-project-tier.md` |
 | Cutover and retrospective — promoting proven patterns back into the toolkit | `skills/close-the-loop.md` |
 | Any review pass that runs more than once — module-review, coherence, monkey, wiring-sweep: findings accumulate across runs, a per-run report cannot show a trend | `skills/improvement-register.md` |

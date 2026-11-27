@@ -23,18 +23,9 @@ PASS) and where this spec and the runner disagree. Read it before your first jou
 **What is shipped here: rungs 1–5 only.** Every rung, mutant, trap and pipeline stage below has been
 run on real work and watched going red. That is the whole of the claim.
 
-> **Rungs 6 and 7 — UI/design quality (`design-audit.js`) — are deliberately NOT part of this
-> skill.** They exist, they are written, and they pass their own `--positive-control`; what they have
-> not done is go red on real work that a human then agreed was a real defect. Until that happens they
-> stay in the personal toolkit and out of the shared pipeline, because promoting an instrument on a
-> green run is the exact move this skill exists to forbid: *a green is worthless until the same check
-> has been watched going red.* Do not cite rungs 6–7 in a gate, a module brief or a report as though
-> they were available here. When one of them catches something real, promote it then, with the
-> incident attached.
->
-> So: **five rungs, seven mutants** (rung 3 and rung 4 each carry two). "Rung 6/7" in a
-> `design-audit` artifact refers to that separate instrument, not to a sixth and seventh rung of the
-> journey. Do **not** merge them into one 1–7 table.
+> **Rungs 6 and 7 — UI/design quality (`design-audit.js`) — are NOT part of this skill.** Do not cite them in a
+> gate, a module brief or a report as though they were available here (why: `journey-proof-detail.md`).
+> **Five rungs, seven mutants** (rung 3 and rung 4 each carry two); never one 1–7 table.
 
 ---
 
@@ -173,7 +164,7 @@ prove. (#149: a journey declaring a non-admin persona walked green under the adm
 |---|---|---|---|
 | 1 | **Landing guard** | the step's `ready` widget is visible | Without it, every later assertion runs against the *previous* page and screenshots it under the new page's title |
 | 2 | **What the screen says** | `textPresent` / `textAbsent` | The machine can do the work correctly and the screen still lie about it. This is the rung that found the one real product defect in the pilot |
-| 3 | **Ordered effects** | microflows fired, **in order**, plus must-not-fire | Existence-only cannot tell a skipped step from a reordered one. Count `Call microflow M.F` in `(app-trace 100)` before and after the step, 1 s or more after it ends: +1, in order; never plain `(app-trace)` (probeC 30-33). A must-not-fire claim needs a liveness reference, see below |
+| 3 | **Ordered effects** | microflows fired, **in order**, plus must-not-fire | Existence-only cannot tell a skipped step from a reordered one. Count `Call microflow M.F` in `(app-trace 100)` before and after the step, 1 s or more after it ends: +1, in order; never plain `(app-trace)` (probeC 30-33); a full window voids the count (`testing-shape.md` §1 Trace). A must-not-fire claim needs a liveness reference, see below |
 | 4 | **Data effects** | row-count delta, association set, association points at the seeded value | See below — three distinct claims that look like one. No OQL channel: read rows back in the UI as a second role |
 | 5 | **Outcome** | the end state, read back in the UI | Per-step deltas can each be right while the journey's net result is wrong |
 
@@ -249,7 +240,9 @@ it, with one claim the app must not satisfy and `"control": { "of": "<journey id
 when every check whose name contains `mustFail` is FAIL (at least one), and
 nothing else is FAIL or INVALID. Its `persona` must equal `TEST_USER`, or it is a FAULT and does not
 run. `mustFail` matches check names. Never name a control `*.journey.json`: tooling discovers journeys by that suffix and would walk the control as a journey.
-The seven mutants above prove the harness. Only a named control proves the claim.
+The seven mutants above prove the harness. Only a named control proves the claim. A claim's text check matches the
+whole success sentence (`/Order \d+ was submitted\./`), never a verb a refusal also holds: "… Nothing was
+submitted." matched `/was submitted/`, and the control read NOT PROVEN (build3 F4-7).
 
 *Failure it prevents (2026-09-26, #159):* a journey claimed "a case waits while an upstream system is
 offline". It passed every rung, and its positive control proved 7 of 7. Its named control read

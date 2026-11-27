@@ -1,0 +1,5 @@
+time	row	gate	result	seconds
+2026-11-27 19:34:14	merge-h-a	check	PASS	1
+2026-11-27 19:37:14	r7-traps	check	PASS	2
+2026-11-27 19:37:21	r7-traps	build	FAIL	7
+2026-11-27 19:37:32	r7-traps	build	FAIL	7

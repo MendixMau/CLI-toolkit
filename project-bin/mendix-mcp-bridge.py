@@ -10,8 +10,9 @@ or stderr.
 This bridge sends an HTTP DELETE (closes its session) when stdin closes and on SIGTERM / SIGINT / SIGHUP. On Mendix
 CLI 11.16.0 a client that left without it blocked every later client with HTTP 409; seen on 11.16.0, not reproduced
 on 11.16.1, where a second session worked while the first was open (probe 09-concurrency-*.txt, 2026-11-26).
-Definitions are per HTTP session: what the agent defines through this bridge is not seen by bin/mcp-call.py, and
-the other way round.
+Definitions are kept per client name (the agent's initialize clientInfo, relayed as is) and agent name, across
+sessions: what the agent defines through this bridge is not seen by bin/mcp-call.py (client "mcp-call"), and the
+other way round (scratch r7a probe-defs3, 11.16.1; skills/mendixcli-lisp-rules.md rule 6).
 
 Wire format: newline-delimited JSON-RPC on stdin and stdout (the MCP stdio transport). The HTTP side is the
 same request shape mcp-call.py uses against the real server (POST, Accept JSON and SSE, Mcp-Session-Id).

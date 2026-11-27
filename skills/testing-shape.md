@@ -38,7 +38,7 @@ and the guard for each. Job 2 is why this skill exists; if you shorten it, do no
 | **UI** | Playwright walks the screen | Can a person complete the flow? | **yes** |
 | **Data** | Read the row back in the UI as a second role, or an assert microflow (`(run-microflow! 'Mod.Flow)`) | Did the write actually land? | **yes** |
 | **Unit** | A throwing `TEST_` microflow run with `run-microflow!` (row above) | Is the logic right on its own? | optional |
-| **Trace** | Count `Call microflow M.F` in `(app-trace 100)` before and after the step, at least 1 s after it ends: expect +1 (activities and `(failed "…")` show). Never plain `(app-trace)`: last request only (probeC 30-33) | Which microflow fired, and did any activity error? | optional |
+| **Trace** | Count `Call microflow M.F` in `(app-trace 100)` before and after the step, at least 1 s after it ends: expect +1 (activities and `(failed "…")` show). Never plain `(app-trace)`: last request only (probeC 30-33). A sliding window: once the before-read holds 100 traces, new ones push old ones out and the count can stay flat though the flow ran (build3 F4-11). At 100 entries the rung is NOT RUN | Which microflow fired, and did any activity error? | optional |
 
 That is the whole vocabulary. **No tiers, no numbers, no depth levels.** An earlier draft used a
 numbered four-tier ladder; it was dropped on 2026-08-05 because the numbers collided with a
@@ -172,8 +172,7 @@ built yet and claims nothing until it lands.
 | **Module done** | minutes | The module's journeys, unit tests if on (row above), the 390 + 1280 LOOK, the polish loop (`module-review.md`). New page or action has a test (planned: #354); that module's server-side security tests (planned: #352). |
 | **Build complete / deploy** | as needed | Every test and journey, once (rows above). Page × role smoke on the production DB engine (planned: #353); full security report (planned: #352); language/RTL layout, multi-language apps only (planned: #354). |
 
-> **Why scoped (#274):** unscoped regression re-proved each UI-only change 5-10x, and **143
-> minutes** of unit tests (no Unit default set) found stale strings, not one logic bug.
+> **Why scoped (#274):** `testing-shape-detail.md`.
 
 So the authoring conversation happens **once per module**; everything after is a scoped re-run.
 That is what makes this affordable on a module under active development.
@@ -259,8 +258,7 @@ so the next person argues with the incident rather than with the rule.
 | **Data** | "No items found" has **five** distinct causes and looks identical for all five | Measure with an instrument; never infer the cause from the empty state |
 | **Data** | **A `run-microflow!` reply read too early is the previous call's**: three calls 65 ms apart all answered `PROBE_Add (ms 4.55)`; the trace showed 6 of 6 ran (probeC 42-43) | 1.5 s between calls |
 | **Unit** | **A test microflow that returns false still reads `finished`**: `TEST_Probe_FailBool` → `(finished (ms 0.35))`, `TEST_Probe_FailString` → `(finished (ms 0.32))` (V 11.16.1, probeC 70) | A test fails by throwing; only `failed` is a fail |
-| **Unit** | **A unit runner can silently drop the first test** when the file opens with a header comment. The count looks plausible and nothing warns (2026-08-05, old engine). | No Mendix CLI equivalent (no unit runner). If a project has one: compare the listed count against the file's test count before trusting a run. |
-| **Unit** | **Expectation forms other than plain equality can be dropped silently** — `length(...)`, `!= empty`, `> 0` parsed to no visible assertion, 8 of 14 tests in the only file in existence (2026-08-05, old engine). | No Mendix CLI equivalent. If a project has a unit runner: write every expectation as plain equality and confirm each test lists its expectation. |
+| **Unit** | Two old-engine unit-runner traps (a first test dropped, non-equality expectations dropped); no Mendix CLI unit runner | `testing-shape-detail.md` |
 | **Data** | **A flow that commits, tested only through what the screen shows right after the action**: the page reads the in-memory object, so it passes with the `commit` deleted (a seeded `commit` removal went undetected by the existing test and by two agent runs, 2026-11) | Read the row back from a **fresh load**: reload the overview, or open it as a second role, and assert the new value there. Do not read back inside the same page session. A requirement that says "stored" owes this check even if the flow as written has no `commit` |
 | **Data/Unit** | **Only the happy value and the last case's values were tried**: a condition weakened to accept a whitespace-only string passed every test (2026-11) | §3a: one baseline plus one change per decision, cap 8 per flow, the dropped cases listed under `skipped:` |
 | **Unit** | A microflow passes in isolation but no button calls it, or the caller passes different args | Assert the **caller path** exists, not just the microflow |
@@ -356,11 +354,7 @@ The 2026-07-30 case (twelve misfiled failures, one nav click): `testing-shape-de
   license caps concurrent sessions.** Once the pool is exhausted the *next* run's login fails as a
   bland **"Sign in failed."** on the login page — indistinguishable from a wrong password, and
   `system$user.failedlogins` stays at **0** because authentication was never reached. Every
-  downstream step then reports as a feature failure. Measured 2026-08-31 on a Mendix 11.13 app: a
-  narrated tour of 16 steps scored 0, with each step labelled `(as (not signed in))`, and the only honest
-  evidence was one line in `(app-log 'error)` —
-  `ERROR - Connector: ... Maximum number of sessions exceeded! (You are currently using a trial
-  license)`. Sixteen "defects" that were one leaked session pool.
+  downstream step then reports as a feature failure (the 16-step case: `testing-shape-detail.md`).
   **Guard, two halves, both required:** every probe logs out in a `finally` block
   (`page.goto('<base>/logout')` before closing the context — closing the browser alone does *not*
   release the server-side session); and **before any login failure is reported as a defect, check

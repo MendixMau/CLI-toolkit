@@ -38,3 +38,20 @@ human looking at the screenshot, not by the suite.
 > database, any integration). If the URLs are hardcoded to `localhost`, run natively with `(start-app!)` or
 > parameterise those URLs to `host.docker.internal` (**a model write**, ask first). Do not "fix" the resulting
 > emptiness in the test.
+
+## Moved from testing-shape.md (2026-11-27, word budget)
+
+The session-pool case (§4a Platform notes): Measured 2026-08-31 on a Mendix 11.13 app: a narrated tour of 16 steps
+scored 0, with each step labelled `(as (not signed in))`, and the only honest evidence was one line in
+`(app-log 'error)` — `ERROR - Connector: ... Maximum number of sessions exceeded! (You are currently using a trial
+license)`. Sixteen "defects" that were one leaked session pool.
+
+**Why scoped (#274):** unscoped regression re-proved each UI-only change 5-10x, and **143 minutes** of unit tests
+(no Unit default set) found stale strings, not one logic bug.
+
+Two §4 register rows for an old engine (no Mendix CLI unit runner):
+
+| Part | How it goes green while broken | Guard |
+|---|---|---|
+| **Unit** | **A unit runner can silently drop the first test** when the file opens with a header comment. The count looks plausible and nothing warns (2026-08-05, old engine). | No Mendix CLI equivalent (no unit runner). If a project has one: compare the listed count against the file's test count before trusting a run. |
+| **Unit** | **Expectation forms other than plain equality can be dropped silently** — `length(...)`, `!= empty`, `> 0` parsed to no visible assertion, 8 of 14 tests in the only file in existence (2026-08-05, old engine). | No Mendix CLI equivalent. If a project has a unit runner: write every expectation as plain equality and confirm each test lists its expectation. |

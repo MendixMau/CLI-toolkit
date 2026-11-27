@@ -2,8 +2,8 @@
 # bin/mendix-serve.sh start|stop|status|env — this project's Mendix CLI MCP server over HTTP.
 #
 # One server per project. Clients: on Mendix CLI 11.16.1 several HTTP sessions work at once (a second session
-# opened and read while the first was open; probe 09-concurrency-*.txt, 2026-11-26), and each session keeps its own
-# definitions: a (define ...) in one is unbound in another. The "ONE client, the second gets HTTP 409" behaviour
+# opened and read while the first was open; probe 09-concurrency-*.txt, 2026-11-26). Definitions are kept per
+# client name and agent name, across sessions (skills/mendixcli-lisp-rules.md rule 6). The "ONE client, the second gets HTTP 409" behaviour
 # was seen on 11.16.0 and not reproduced on 11.16.1; mcp-call.py and the bridge still close their session and
 # still explain a 409. The server holds the .mpr open for writing: `mendix run-lisp` (writable) on this .mpr is refused while it runs;
 # `mendix check`, `mendix run-lisp --dry-run`, `mendix create-portable-package` and `mendix run-app` still work (they read the
