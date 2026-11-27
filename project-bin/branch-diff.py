@@ -10,8 +10,14 @@ own check (docs/progress/evidence/branch-diff.scm there: 303 documents compared 
 compares `(element d)` of every module and project document on each branch with main, in ONE read (writes nothing).
 
 Usage:
-  bin/branch-diff.py <branch>=<Module>[,<Module>...] ... [--agent NAME] [--project NAME]
-    e.g. bin/branch-diff.py h-catalog=Catalog h-customers=Customers
+  bin/branch-diff.py <branch>=<Module>[,<Module>...] ... [--base BRANCH] [--agent NAME] [--project NAME]
+    e.g. bin/branch-diff.py h-catalog=Catalog h-customers=Customers --base base-l1
+  --base: compare each branch with that branch instead of main. HAM exposes no branch's fork point ((describe
+    'branches): "the line each is below"; (describe 'revision): steps this session), so the lead makes an untouched
+    branch beside the helpers' in the same apply, `(branch! 'base-l1)`, as main at fork time. Without it the diff is
+    against the CURRENT main, and after the layer's first merge every later branch shows the merged module as
+    changed OUTSIDE (independent review of r7: false exit 1). Without --base, diff every branch of a layer BEFORE the
+    first merge. Drop the base after the layer: `(drop-branch! 'base-l1)` (it has no steps, nothing to refuse).
   --agent defaults to `lead`; the call runs on main (bin/mcp-call.py's session handling, token and URL).
 Prints one line per changed, new or removed document: `<branch> <changed|new|removed> <document> in <module>
 [OUTSIDE <owner>]`, then a verdict line per branch: `<branch>: N document(s) changed or new, R removed, K outside`.
@@ -19,7 +25,10 @@ Exit: 0 nothing outside any owner's modules · 1 a document outside (or removed)
 call failed or the arguments are wrong. A project document (navigation, project security, settings) is always
 OUTSIDE a helper's module: those are the lead's.
 Field run: scratch r7a (11.16.1, 2026-11-27), branch h-b wrote Customers.Customer and Catalog.TmpOutside:
-`h-b changed DomainModel in Catalog OUTSIDE Customers`, exit 1; tests/wave2/test-branch-diff.sh parses that capture.
+`h-b changed DomainModel in Catalog OUTSIDE Customers`, exit 1; tests/wave2/test-branch-tools.sh parses that capture.
+Scratch r8 (11.16.1, 2026-11-27): h-a merged, then h-b against main `h-b changed DomainModel in Catalog OUTSIDE
+Customers` (false) and against --base base-l1 0 outside; an outside write added on h-b after the merge: caught against
+the base (fixtures/field-build3/branch-diff-r8-*.txt).
 """
 import importlib.util, os, re, sys
 
@@ -27,7 +36,7 @@ LISP = r'''(let* ((nm (lambda (x) (if x (let ((q (qualified-name x))) (if q (sym
        (label (lambda (d) (or (nm d) (symbol->string (element-type d)))))
        (snap (lambda () (map (lambda (d) (list d (element d) (label d) (or (nm (module-of d)) "(project)")))
                              (append (documents 'Projects$ModuleDocument) (documents 'Projects$ProjectDocument)))))
-       (main-s (snap))
+       (main-s MAINSNAP)
        (cmp (lambda (b)
               (let ((bs (view-branch b (snap))))
                 (list (symbol->string b)
@@ -76,11 +85,13 @@ def main():
         pairs = a[2:]
     else:
         text, pairs = None, a
-    owners, agent, project, rest = {}, "lead", None, list(pairs)
+    owners, agent, project, base, rest = {}, "lead", None, None, list(pairs)
     while rest:
         x = rest.pop(0)
         if x == "--agent" and rest:
             agent = rest.pop(0)
+        elif x == "--base" and rest and re.match(r"^[A-Za-z0-9_-]+$", rest[0]):
+            base = rest.pop(0)
         elif x == "--project" and rest:
             project = rest.pop(0)
         elif re.match(r"^[A-Za-z0-9_-]+=[A-Za-z0-9_,]+$", x):
@@ -92,6 +103,9 @@ def main():
     if not owners:
         sys.stderr.write("branch-diff: name at least one <branch>=<Module>\n")
         return 2
+    if base in owners:
+        sys.stderr.write("branch-diff: --base %s is also a branch to diff\n" % base)
+        return 2
     if text is None:
         here = os.path.dirname(os.path.abspath(__file__))
         spec = importlib.util.spec_from_file_location("mc", os.path.join(here, "mcp-call.py"))
@@ -100,7 +114,8 @@ def main():
         if not mc.TOKEN:
             sys.stderr.write("branch-diff: MENDIX_MCP_TOKEN not set: eval \"$(bin/mendix-serve.sh env)\"\n")
             return 2
-        script = LISP.replace("BRANCHES", " ".join("(cmp '%s)" % b for b in owners))
+        script = LISP.replace("BRANCHES", " ".join("(cmp '%s)" % b for b in owners)).replace(
+            "MAINSNAP", "(view-branch '%s (snap))" % base if base else "(snap)")
         args = {"script": script, "agent": agent, "branch": "main",
                 "limits": {"fuel": 20000000, "output": 72000, "time": 120}}
         if project:
@@ -129,6 +144,8 @@ def main():
         return 2
     for ln in lines + verdicts:
         print(ln)
+    print("compared with %s" % ("branch %s (main at fork time)" % base if base else
+                                "the CURRENT main: after a merge of this layer, diff with --base (see --help)"))
     return 1 if bad else 0
 
 

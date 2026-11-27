@@ -1,0 +1,70 @@
+### mcp-call.py read [--agent lead --branch main]
+(list (modules) (branches))
+(read (dry-run) (revisions 3 3) (value ((#<ref Catalog> #<ref Administration> #<ref FeedbackModule> #<ref Customers> #<ref WebActions> #<ref NanoflowCommons> #<ref DataWidgets> #<ref MyFirstModule> #<ref Atlas_Core> #<ref Atlas_Web_Content> #<ref System>) ())))
+rc=0
+### mcp-call.py apply [--agent lead --branch main]
+(branch! 'h-a) (branch! 'h-b) (branch! 'base-l1) (branches)
+(apply (revisions 3 3) (value ((branch h-a (below main) ()) (branch h-b (below main) ()) (branch base-l1 (below main) ()))))
+rc=0
+### mcp-call.py apply [--agent helper-a --branch h-a]
+(add-entity! 'Catalog 'Product) (exists? 'Catalog.Product)
+(apply (revisions 3 4) (value #t) (difference ((DomainModel Catalog) (created Catalog.Product))) (diagnostics (new (diagnostic warning CW8437 #<ref Catalog.Product> #f "The entity 'Catalog.Product' has no access rule, and the project checks security for everything, so no role can read it. Add an access rule for the roles that use it."))))
+rc=0
+### mcp-call.py apply [--agent helper-b --branch h-b]
+(add-entity! 'Customers 'Customer) (exists? 'Customers.Customer)
+(apply (revisions 4 5) (value #t) (difference ((DomainModel Customers) (created Customers.Customer))) (diagnostics (new (diagnostic warning CW8437 #<ref Customers.Customer> #f "The entity 'Customers.Customer' has no access rule, and the project checks security for everything, so no role can read it. Add an access rule for the roles that use it."))))
+rc=0
+=== before any merge
+### branch-diff.py h-a=Catalog h-b=Customers
+h-a changed DomainModel in Catalog
+h-b changed DomainModel in Customers
+h-a: 1 document(s) changed or new, 0 removed, 0 outside Catalog
+h-b: 1 document(s) changed or new, 0 removed, 0 outside Customers
+compared with the CURRENT main: after a merge of this layer, diff with --base (see --help)
+rc=0
+### branch-diff.py h-a=Catalog h-b=Customers --base base-l1
+h-a changed DomainModel in Catalog
+h-b changed DomainModel in Customers
+h-a: 1 document(s) changed or new, 0 removed, 0 outside Catalog
+h-b: 1 document(s) changed or new, 0 removed, 0 outside Customers
+compared with branch base-l1 (main at fork time)
+rc=0
+### mcp-call.py apply [--agent lead --branch main]
+(merge! 'h-a 'check)
+(apply (revisions 5 5) (value (mergeable h-a)))
+rc=0
+### mcp-call.py apply [--agent lead --branch main]
+(merge! 'h-a)
+(apply (revisions 5 6) (value (merged h-a (diagnostics (new (diagnostic warning CW8437 #<ref Catalog.Product> #f "The entity 'Catalog.Product' has no access rule, and the project checks security for everything, so no role can read it. Add an access rule for the roles that use it."))))))
+rc=0
+=== after merging h-a: diff h-b
+### branch-diff.py h-b=Customers
+h-b changed DomainModel in Catalog  OUTSIDE Customers
+h-b changed DomainModel in Customers
+h-b: 2 document(s) changed or new, 0 removed, 1 outside Customers
+compared with the CURRENT main: after a merge of this layer, diff with --base (see --help)
+rc=1
+### branch-diff.py h-b=Customers --base base-l1
+h-b changed DomainModel in Customers
+h-b: 1 document(s) changed or new, 0 removed, 0 outside Customers
+compared with branch base-l1 (main at fork time)
+rc=0
+=== an outside write on h-b after the merge is still caught against the base
+### mcp-call.py apply [--agent helper-b --branch h-b]
+(add-entity! 'Catalog 'TmpOutside)
+(apply (revisions 6 7) (value #<ref Catalog.TmpOutside>) (difference ((DomainModel Catalog) (created Catalog.TmpOutside))) (diagnostics (new (diagnostic warning CW8437 #<ref Catalog.TmpOutside> #f "The entity 'Catalog.TmpOutside' has no access rule, and the project checks security for everything, so no role can read it. Add an access rule for the roles that use it."))))
+rc=0
+### branch-diff.py h-b=Customers --base base-l1
+h-b changed DomainModel in Catalog  OUTSIDE Customers
+h-b changed DomainModel in Customers
+h-b: 2 document(s) changed or new, 0 removed, 1 outside Customers
+compared with branch base-l1 (main at fork time)
+rc=1
+### mcp-call.py apply [--agent lead --branch main]
+(drop-branch! 'base-l1) (drop-branch! 'h-b 'discard) (branches)
+(apply (revisions 7 7) (value ()))
+rc=0
+### mcp-call.py apply [--agent lead --branch main]
+(save!)
+(apply (revisions 7 7) (saved saved))
+rc=0

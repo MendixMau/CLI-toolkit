@@ -10,18 +10,23 @@ created had an empty limit, and the decision `$Total <= $Customer/CreditLimit` c
 reads the model itself, in ONE read that writes nothing:
   every ExpressionSplitCondition expression of the own modules' microflows   (select ... (descendant ...))
   every stored Decimal/Integer/Long attribute of those modules and its defaultValue
-and flags each `$Var/Attr` used with <, >, <= or >= whose attribute (matched by its name) has no default, when the
-expression has no `$Var/Attr != empty`. A heuristic: it reads decisions only (not change or create expressions,
+and flags each `$Var/Attr` used with <, >, <= or >= whose attribute (matched by its name) has no default, unless a
+guard to the LEFT of that compare protects it: `$Var/Attr != empty` joined to it by `and` (or `if ... then`), or
+`$Var/Attr = empty` joined by `or` (or `then ... else`). Evaluation runs left to right and stops early, so a guard
+after the compare, or `!= empty or`, does not protect it (independent review of r7: `$P/Price != empty or $P/Price
+> 10` and `$P/Price > 10 and $P/Price != empty` both passed). A heuristic: it reads decisions only (not change or create expressions,
 not nanoflows), and matches an attribute by name, so two entities with one attribute name can give a false
 finding; a finding is read and fixed (default + guard, skills/mendixcli-app-rules.md rule 11) or written down.
 
 Usage:  bin/empty-compare.py [<Module> ...] [--agent NAME] [--branch B]
         (no module: HAM's (review-modules), every module except System and Marketplace ones)
+        --agent defaults to `lead`, --branch to `main`, as bin/branch-diff.py: a read without them runs on whatever
+        branch the server has current for that agent (bin/mcp-call.py refuses that once OWNERSHIP.md exists).
         bin/empty-compare.py --parse <answer-file>      (fixture entry: a captured answer)
 Prints one line per finding, then `empty-compare: N of M decision(s) compare a number that can be empty`.
 Exit: 0 none · 1 findings · 2 the call failed.
 Field run: scratch r7a (11.16.1, 2026-11-27): ACT_Product_Expensive ("$Product/Price > 10", Price Decimal with no
-default) flagged, ACT_Product_Guarded ("$Product/Price != empty and ...") not; tests/wave2/test-empty-compare.sh.
+default) flagged, ACT_Product_Guarded ("$Product/Price != empty and ...") not; tests/wave2/test-branch-tools.sh.
 """
 import importlib.util, os, re, sys
 
@@ -59,22 +64,31 @@ def parse_answer(text):
         flows.append((fm.group(1), exprs))
     findings, ndec, nbad = [], 0, 0
     path = r"(\$[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_.]*)*/([A-Za-z_][A-Za-z0-9_]*))"
+    def guarded(e, full, at):
+        # a guard on `full` LEFT of position `at`, joined to the compare the way that stops evaluation before it
+        for g in re.finditer(re.escape(full) + r"\s*(!=|=)\s*empty\b", e[:at]):
+            seg = " " + e[g.end():at] + " "
+            if g.group(1) == "!=" and re.search(r"\b(and|then)\b", seg) and not re.search(r"\b(or|else)\b", seg):
+                return True
+            if g.group(1) == "=" and re.search(r"\b(or|else)\b", seg) and not re.search(r"\band\b", seg):
+                return True
+        return False
     for flow, exprs in flows:
         for e in exprs:
             ndec += 1
-            hits = set()
+            hits = {}
             for m in re.finditer(path + r"\s*(<=|>=|<|>)(?!=)", e):
-                hits.add((m.group(1), m.group(2), m.group(3)))
+                k = (m.group(1), m.group(2), m.group(3)); hits.setdefault(k, []).append(m.start())
             for m in re.finditer(r"(<=|>=|<|>)\s*" + path, e):
-                hits.add((m.group(2), m.group(3), m.group(1)))
+                k = (m.group(2), m.group(3), m.group(1)); hits.setdefault(k, []).append(m.start())
             before = len(findings)
-            for full, short, op in sorted(hits):
+            for (full, short, op) in sorted(hits):
                 cands = [a for a in attrs.get(short, []) if a[2] == ""]
                 if not cands:
                     continue
-                if re.search(re.escape(full) + r"\s*!=\s*empty", e):
+                if all(guarded(e, full, at) for at in hits[(full, short, op)]):
                     continue
-                findings.append('%s: "%s": %s (%s, no default: %s) compared with %s, and the expression has no "%s != empty"'
+                findings.append('%s: "%s": %s (%s, no default: %s) compared with %s, and no "%s != empty and" before that compare'
                                 % (flow, e, full, cands[0][1], ", ".join(a[0] for a in cands), op, full))
             nbad += len(findings) > before
     return findings, ndec, nbad
@@ -88,7 +102,7 @@ def main():
     if a and a[0] == "--parse":
         got = parse_answer(open(a[1], encoding="utf-8").read())
     else:
-        mods, agent, branch = [], None, None
+        mods, agent, branch = [], "lead", "main"
         while a:
             x = a.pop(0)
             if x == "--agent" and a:
@@ -108,11 +122,8 @@ def main():
             sys.stderr.write("empty-compare: MENDIX_MCP_TOKEN not set: eval \"$(bin/mendix-serve.sh env)\"\n")
             return 2
         script = LISP.replace("MODULES", "'(%s)" % " ".join(mods) if mods else "(review-modules)")
-        args = {"script": script, "limits": {"fuel": 20000000, "output": 72000, "time": 120}}
-        if agent:
-            args["agent"] = agent
-        if branch:
-            args["branch"] = branch
+        args = {"script": script, "agent": agent, "branch": branch,
+                "limits": {"fuel": 20000000, "output": 72000, "time": 120}}
         sid, _ = mc.post({"jsonrpc": "2.0", "id": 1, "method": "initialize",
                           "params": {"protocolVersion": "2025-06-18", "capabilities": {},
                                      "clientInfo": {"name": "empty-compare", "version": "1"}}})

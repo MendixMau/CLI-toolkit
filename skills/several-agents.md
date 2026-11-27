@@ -16,8 +16,9 @@ Tags: **build3** = that build's FINDINGS / hand-backs (F3-n, F3c-n, F3u-n); **pa
    the lead owns navigation, project security, settings, constants, theme, seed data, Marketplace modules, every
    merge, save, gate and app start. From the moment this file exists, `bin/mcp-call.py` refuses a read or apply
    without `--agent` and `--branch` (exit 2): a call without a branch writes on whatever branch is current.
-4. Branches, one apply: `(branch! 'h-catalog) (branch! 'h-customers) (branches)`. The lead names them;
-   `agent-<module>` is only the default (F3c-5).
+4. Branches, one apply: `(branch! 'h-catalog) (branch! 'h-customers) (branch! 'base-l1) (branches)`. The lead names
+   them; `agent-<module>` is only the default (F3c-5). `base-l1` gets no writes: it is main at fork time, which HAM
+   does not expose (§4 step 1).
 5. One brief per module (`module-brief.md`). Before dispatch, check its security table against its own rules: a
    member that only microflow X may change is ReadOnly for every role, or the role edits it through a Save button
    (F3-15, F3u-10). Every number a decision compares has a default (`mendixcli-app-rules.md` rule 11).
@@ -66,10 +67,13 @@ one check of both); a line with no merge check, or a failed one, stays PENDING (
 ## 4. The merge (lead), one branch at a time, in dependency order
 
 1. **What did the branch change?** HAM has no form for it (`(apropos "branch")`: branch! branches use-branch
-   drop-branch! in-branch view-branch; r7). Run `bin/branch-diff.py h-catalog=Catalog h-customers=Customers`: one
-   read that compares every module and project document on each branch with main. Exit 1 lists each document
-   OUTSIDE its owner's module (r7 probe: `h-b changed DomainModel in Catalog OUTSIDE Customers`); read it and decide
-   before any merge. `(merge! b 'check)` says `(mergeable b)` for such a branch (build3 F3-2).
+   drop-branch! in-branch view-branch; r7). Run `bin/branch-diff.py h-catalog=Catalog h-customers=Customers
+   --base base-l1`: one read that compares every module and project document on each branch with the base. Exit 1
+   lists each document OUTSIDE its owner's module (r7 probe: `h-b changed DomainModel in Catalog OUTSIDE Customers`);
+   read it and decide before any merge. `(merge! b 'check)` says `(mergeable b)` for such a branch (build3 F3-2).
+   Without `--base` it compares with the CURRENT main: after the layer's first merge every later branch shows the
+   merged module OUTSIDE (r8 probe, false exit 1), so diff EVERY branch of the layer before the first merge.
+   After the last merge, `(drop-branch! 'base-l1)` (no steps: nothing to refuse, r8).
 2. `(view-branch 'h-catalog (diagnostics-of 'Catalog '(error warning)))` in a read.
 3. `(merge! 'h-catalog 'check)` in its own apply, then `(merge! 'h-catalog)`: a plain merge removes the branch
    itself (build3 h-customers; r7 h-a: `(branches)` no longer lists it).
