@@ -77,6 +77,8 @@ ENTRY_RAW="$(awk '
     if (v != "") { print v; exit }
   }
 ' "$REG")"
+# ...or the register's Decisions row "| P | Entry mode greenfield; ... |" (both field builds wrote only that).
+[ -n "$ENTRY_RAW" ] || ENTRY_RAW="$(entry_mode_decision_row "$REG")"
 ENTRY="$(entry_mode_token "$ENTRY_RAW" 2>/dev/null)"
 ADOPTED="$(grep -m1 -oE '^Adopted at stage: *[0-9P]+' "$REG" | sed 's/^Adopted at stage: *//')"
 SKELETON="$(grep -m1 -oE '^Skeleton proven [0-9-]+' "$REG" | sed 's/^Skeleton proven //')"
@@ -101,12 +103,20 @@ if [ "$N_SCRIPTS" = 0 ] && [ -d "$PROJECT_DIR/scripts" ]; then
   if [ -f "$PROJECT_DIR/architecture/build-plan.md" ]; then
     # Same done rule as gate-check's Stage 5 (stage5_cli_check is_done, "N of N BUILD row(s) done"): a numbered
     # BUILD row (10a too), State starting DONE or built. Matching "| DONE" only read build1's 16 built rows as 0 done-.
+    # The State cell is the column whose HEADER is State (F2-3, field run build2: a plan with no State column had its
+    # Depends-on cell read as State); a table with no State header has no done row.
     N_DONE="$(tr -d '\r' < "$PROJECT_DIR/architecture/build-plan.md" | awk -F'|' '
+      /^[[:space:]]*$/ { next }
+      !/^[[:space:]]*\|/ { sc = 0; next }
+      /^[[:space:]]*\|[[:space:]:|-]*$/ { next }
       /^\|[[:space:]]*[0-9]+[a-z]?[[:space:]]*\|/ {
         kind = 0; for (i = 2; i < NF; i++) { c = $i; gsub(/[ `\t]/, "", c); if (c == "BUILD") kind = 1 }
-        st = $(NF-1); if ($NF !~ /^[[:space:]]*$/) st = $NF
-        gsub(/^[[:space:]`*]+/, "", st)
-        if (kind && tolower(st) ~ /^(done|built)([^a-z]|$)/) n++ }
+        if (!sc) next
+        st = $sc; gsub(/^[[:space:]`*]+/, "", st)
+        if (kind && tolower(st) ~ /^(done|built)([^a-z]|$)/) n++
+        next }
+      /^[[:space:]]*\|[[:space:]]*[0-9]/ { next }   # another data row (3.1): not a header
+      { sc = 0; for (i = 2; i < NF; i++) { c = tolower($i); gsub(/[ \t*`_]/, "", c); if (c == "state") sc = i } }
       END { print n + 0 }')"
   fi
 fi
@@ -329,7 +339,9 @@ case "$STAGE_LINE" in *"Stage 5"*|*"Stage 6"*)
       [ -f "$_b" ] || continue
       _nb=$((_nb + 1)); grep -q '^### Build steps' "$_b" || _nm=$((_nm + 1))
     done
-    [ "$_nm" -gt 0 ] && PACK_GAP="context packs unused: $_nm of $_nb brief(s) have no '### Build steps' table, so helpers get the full reading list (module-brief.md)"
+    # F2-17 (field run build2): a lead building every row alone hands no pack to anyone, and read this as a step it
+    # had skipped. Packs are for helper agents; say so, and how to silence it when there are none.
+    [ "$_nm" -gt 0 ] && PACK_GAP="context packs unused: $_nm of $_nb brief(s) have no '### Build steps' table, so a helper agent would get the full reading list (module-brief.md); a lead building every row itself needs none: 'Context packs: off' in PROJECT.md"
   fi ;;
 esac
 

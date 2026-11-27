@@ -674,7 +674,11 @@ waived_reason_for() { # waived_reason_for <STAGE> — the per-stage reason, else
 
 # Entry mode: the register first (the runbook says it is recorded CONFIRMED there), then the
 # intake answer, which is where it is actually decided and the only copy a young project has.
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")/lib" && pwd)/entry-mode.sh"
 ENTRY_RAW="$(reg_field "entry mode" 2>/dev/null || true)"
+# ...or a Decisions row "| P | Entry mode greenfield; ... |", the only form both field builds wrote
+# (bin/lib/entry-mode.sh entry_mode_decision_row). Still the register, so it precedes the intake.
+[ -z "$ENTRY_RAW" ] && [ -n "${REGISTER:-}" ] && ENTRY_RAW="$(entry_mode_decision_row "$REGISTER")"
 if [ -z "$ENTRY_RAW" ]; then
   ENTRY_SRC="$(resolve_stage_file "intake.md")"
   if [ -n "$ENTRY_SRC" ] && [ "$ENTRY_SRC" != "AMBIGUOUS" ] && [ -f "$ENTRY_SRC" ]; then
@@ -688,8 +692,7 @@ if [ -z "$ENTRY_RAW" ]; then
 fi
 # ONE tokeniser, shared with bin/lib/artifact-check.sh. The unanchored globs this
 # replaces read "migration (not greenfield)" as greenfield, and stage_waiver() below
-# then excused stages on that label. See bin/lib/entry-mode.sh for why.
-. "$(cd "$(dirname "${BASH_SOURCE[0]}")/lib" && pwd)/entry-mode.sh"
+# then excused stages on that label. See bin/lib/entry-mode.sh for why (sourced above).
 ENTRY_MODE="$(entry_mode_token "$ENTRY_RAW")"
 
 # stage_waiver <stage> — "<scope>|<reason>", or nothing. Most specific source of truth first.
@@ -1503,6 +1506,18 @@ has_auto_assumed_decision() {
   ' "$f" "$f"
 }
 
+# auto_row_format_hint <N> — on the ✋ FAIL line of an AUTO run: the exact row has_auto_assumed_decision accepts.
+# F2-1 (field run build2): the format was found by reading this file; nothing a build lead reads names it, so
+# the failure message carries one pasteable line (Stage cell N, Status ASSUMED, consentBy: auto-mode and
+# consentAt: <a date> in any cell of the row, inside the ## Decisions table whose header's first cell is Stage).
+auto_row_format_hint() {
+  interview_mode_is_auto || return 0
+  local what="Build plan architecture/build-plan.md approved"
+  [ "$1" = "3" ] && what="Module boundaries and architecture approved"
+  printf ' (Interview mode: auto — the row this gate accepts is ASSUMED with consentBy: auto-mode and consentAt: <date> in its Notes, in the ## Decisions table of %s, e.g. `| %s | %s | ASSUMED | unattended run; consentBy: auto-mode; consentAt: %s |`)' \
+    "$(basename "${REGISTER:-PROJECT.md}")" "$1" "$what" "$(date +%Y-%m-%d)"
+}
+
 # auto_assumed_hint <N> — on the FAIL line of a non-auto run: say why the auto-mode row no longer counts.
 auto_assumed_hint() {
   interview_mode_is_auto && return 0
@@ -1875,7 +1890,7 @@ check_stage_3() {
     if [ "${MXTK_IM_STATUS:-}" = "MANUAL" ]; then echo "MANUAL|interaction model: ${MXTK_IM_NOTE}$wf_note"; return; fi
     echo "PASS|fit-gap, blueprint render, design system, wireframes present and a Stage-3 decision is ASSUMED by auto-mode in $REGISTER (Interview mode: auto) — a human confirms it before release$wf_note"
   else
-    echo "FAIL|artifacts exist but ${REGISTER:-PROJECT.md} has no Stage-3 CONFIRMED decision — ✋ gate: artifacts without an interview don't pass$(auto_assumed_hint 3)"
+    echo "FAIL|artifacts exist but ${REGISTER:-PROJECT.md} has no Stage-3 CONFIRMED decision — ✋ gate: artifacts without an interview don't pass$(auto_assumed_hint 3)$(auto_row_format_hint 3)"
   fi
 }
 
@@ -1903,7 +1918,7 @@ check_stage_4() {
     if interview_mode_is_auto && has_auto_assumed_decision 4; then
       signed="a Stage-4 decision is ASSUMED by auto-mode in $REGISTER (Interview mode: auto) — a human confirms it before release"
     else
-      echo "FAIL|build-plan.md exists but ${REGISTER:-PROJECT.md} has no Stage-4 CONFIRMED decision — ✋ gate: a plan nobody approved doesn't pass$(auto_assumed_hint 4)"
+      echo "FAIL|build-plan.md exists but ${REGISTER:-PROJECT.md} has no Stage-4 CONFIRMED decision — ✋ gate: a plan nobody approved doesn't pass$(auto_assumed_hint 4)$(auto_row_format_hint 4)"
       return
     fi
   fi
@@ -1931,6 +1946,8 @@ stage4_content() {
   }
   r="$(stage4_dangling_deps "$plan")"
   [ -n "$r" ] && _s4_add build-plan "$(basename "$plan") row(s) depend on rows the plan does not have: $r"
+  r="$(stage4_state_column "$plan")"
+  [ -n "$r" ] && _s4_add build-plan "$r"
   r="$(stage4_briefs_missing "$plan")"
   [ -n "$r" ] && _s4_add module-brief "$r"
   r="$(wireframe_refs_missing "$(resolve_artifact "design/wireframes")" "$(stage4_ref_docs "$arch")")"
@@ -1946,6 +1963,39 @@ stage4_content() {
   else
     printf '%s' "$notes"
   fi
+}
+
+# stage4_state_column <build-plan.md> → a finding, or nothing.
+#
+# F2-3 (field run build2). Stage 4 passed a plan whose rows table was `| # | Kind | Script / command | What |
+# Depends on |` (no State column); Stage 5 then read the last cell as State and reported "9 of 9 BUILD row(s) not
+# done in the plan's State cell". The schema (skills/brd-to-build-plan.md "Row schema") has a State column, and
+# Stage 5 (stage5_cli_check) and bin/status.sh now find it BY ITS HEADER, so this is the column Stage 5 reads.
+# Applies to a table holding numbered rows with a Kind cell (BRIEF/BUILD/PROVE/RUN/HARNESS) only: a plan written
+# before the Kind column, or with no numbered rows, is not judged here. Excused by `Waived artifact build-plan`.
+stage4_state_column() {
+  tr -d '\r' < "$1" | awk -F'|' -v name="$(basename "$1")" '
+    function flush() {
+      if (krows && !hasstate) { bad++; where = (hdr == "" ? "(no header row)" : hdr); nk += krows }
+      krows = 0; hasstate = 0; hdr = ""
+    }
+    # A header row (any pipe row that is neither a separator nor numbered) starts a table; a heading or prose line
+    # ends it. A BLANK line does not: field plans split one table with blank lines under one header (test-bug03).
+    /^[ \t]*$/ { next }
+    !/^[ \t]*\|/ { flush(); next }
+    /^[ \t]*\|[ \t:|-]*$/ { next }
+    /^[ \t]*\|[ \t]*[0-9]/ {          # a data row: its first cell starts with a digit (2, 10a, 3.1)
+      for (i = 3; i < NF; i++) { c = $i; gsub(/[ \t`]/, "", c); if (c ~ /^(BRIEF|BUILD|PROVE|RUN|HARNESS)$/) { krows++; break } }
+      next
+    }
+    {
+      flush(); hdr = $0; gsub(/^[ \t]+|[ \t]+$/, "", hdr)
+      for (i = 2; i < NF; i++) { c = tolower($i); gsub(/[ \t*`_]/, "", c); if (c == "state") hasstate = 1 }
+    }
+    END {
+      flush()
+      if (bad) printf "%s has no State column: its rows table header is `%s` and %d numbered row(s) carry a Kind cell. Stage 5 reads each row'"'"'s State cell by that header, so add it: append \" State |\" to the header row, \" --- |\" to the separator, and end every row with its state (\"not built\" now, DONE or built once finished; skills/brd-to-build-plan.md, Row schema)", name, where, nk
+    }'
 }
 
 # stage4_ref_docs <architecture-dir> — the Stage-4 documents that cite wireframes: the build plan
@@ -2262,15 +2312,31 @@ for label, gate, res in runs:
 # --- the plan
 kind_re = re.compile(r"^`?(BRIEF|BUILD|PROVE|RUN|HARNESS)`?$")
 rows = []
+# F2-3 (field run build2): State was read as the LAST cell. A plan whose rows table has no State column
+# (`| # | Kind | Script | What | Depends on |`) passed Stage 4 and then read "9 of 9 BUILD row(s) not done"
+# from its Depends-on cell. The State cell is now found by its header (brd-to-build-plan.md "Row schema":
+# a column named State); Stage 4 requires that header (stage4_state_column). The table's own header row is
+# the nearest non-separator, non-numbered pipe row above. No header with State: None, said out loud below.
+hdr_state = None
 for ln in rd(plan).splitlines():
-    if not re.match(r"^\|\s*[0-9]+[A-Za-z.]*\s*\|", ln):
+    if not ln.lstrip().startswith("|"):
+        if ln.strip():
+            hdr_state = None      # a heading or prose ends the table; a blank line does not (field plans split one)
         continue
     cells = [x.strip() for x in ln.strip().strip("|").split("|")]
+    if not re.match(r"^\s*\|\s*[0-9]", ln):       # neither a data row (first cell starts with a digit) ...
+        if not re.match(r"^\s*\|[\s:|-]*$", ln):  # ... nor a separator: a header row
+            low = [re.sub(r"[*`_]", "", x).strip().lower() for x in cells]
+            hdr_state = low.index("state") if "state" in low else None
+        continue
+    if not re.match(r"^\|\s*[0-9]+[A-Za-z.]*\s*\|", ln):
+        continue
     kind = next((kind_re.match(x).group(1) for x in cells[1:] if kind_re.match(x)), "")
     if kind:
-        rows.append((cells[0], kind, ln, cells[-1]))
+        st = cells[hdr_state] if hdr_state is not None and hdr_state < len(cells) else None
+        rows.append((cells[0], kind, ln, st))
 def is_done(state):
-    return re.match(r"^(?:\W\s*)?`?(DONE|built)\b", state, re.I) is not None
+    return state is not None and re.match(r"^(?:\W\s*)?`?(DONE|built)\b", state, re.I) is not None
 build_rows = [r for r in rows if r[1] == "BUILD"]
 done = [r for r in build_rows if is_done(r[3])]
 close_mods = []
@@ -2325,6 +2391,12 @@ if red:
         "(or build <Module>) again under the same label: the newest run per label decides")
 todo = []
 undone = [r[0] for r in build_rows if not is_done(r[3])]
+nostate = [r[0] for r in build_rows if r[3] is None]
+if nostate:
+    out("PENDING", "architecture/build-plan.md has no State column, so no BUILD row can be read as done (%d of %d BUILD row(s) "
+        "have no State cell: %s). Add a State column to the rows table: append ' State |' to its header row and ' --- |' to "
+        "its separator, and end every row with its state, DONE (or built) for a finished row, 'not built' otherwise "
+        "(skills/brd-to-build-plan.md, Row schema). Stage 4 requires the same column" % (len(nostate), len(build_rows), few(nostate)))
 if undone:
     todo.append("%d of %d BUILD row(s) not done in the plan's State cell (%s)" % (len(undone), len(build_rows), few(undone)))
 if row_none:
@@ -2453,10 +2525,11 @@ stage6_proof_check() {
   local close="$1" py
   . "$TOOLKIT_DIR/bin/lib/portable.sh"
   py="$(resolve_py)" || { echo "PENDING|Stage 6 proof not read: no Python 3 interpreter found, cannot evaluate, which is not a pass. Install Python 3 (bin/doctor.sh), then re-run this gate"; return; }
-  "$py" - "$close" "$PROJECT_DIR/docs/progress" "$PROJECT_DIR/tests/results.jsonl" <<'PYEOF'
-import sys, re, json, os
+  "$py" - "$close" "$PROJECT_DIR/docs/progress" "$PROJECT_DIR/tests/results.jsonl" "$PROJECT_DIR" <<'PYEOF'
+import sys, re, json, os, glob
 from datetime import datetime
 close, prog, results = sys.argv[1:4]
+proj = sys.argv[4] if len(sys.argv) > 4 else ""
 def out(kind, msg):
     print(kind + "|" + msg)
     sys.exit(0)
@@ -2551,6 +2624,27 @@ def ts(v):
     if d.tzinfo is None:
         d = d.astimezone()
     return d.timestamp()
+# When was the model last written? Newest mtime of the .mpr and its mprcontents/ units (root or app/), or None.
+# Used ONLY to lower a check/lint row's time, never to raise anything (see below).
+def model_written():
+    best = None
+    for mpr in glob.glob(os.path.join(proj, "*.mpr")) + glob.glob(os.path.join(proj, "app", "*.mpr")) if proj else []:
+        files = [mpr] + glob.glob(os.path.join(os.path.dirname(mpr), "mprcontents", "**", "*.mxunit"), recursive=True)
+        for f in files:
+            try:
+                m = os.path.getmtime(f)
+            except OSError:
+                continue
+            best = m if best is None or m > best else best
+    return best
+model_t = model_written()
+# The last model change. A `build` row counts at its own time: the tests must run on the last build. A `check` or
+# `lint` row stands for "the model changed, then the gate ran", so it counts at the EARLIER of its own time and the
+# model's last write. Field run build2: a lint run for a quality measurement at 10:40:07, after the final suite
+# (10:36-10:39) and with the model last written at 10:35:29, made every test "older than the last model change".
+# min() can only move a row's time earlier, never later, so an app start that rewrites the .mpr index cannot make a
+# fresh run stale; and a lint-only model change (deliberate break (c) of that run) is still caught, at the model's
+# write or the lint, whichever came first. No model files found (or no project dir): every row at its own time.
 last_change = None
 for ln in rd(os.path.join(prog, "GATE-LOG.tsv")).splitlines()[1:]:
     c = ln.split("\t")
@@ -2559,6 +2653,8 @@ for ln in rd(os.path.join(prog, "GATE-LOG.tsv")).splitlines()[1:]:
             t = ts(c[0].strip())
         except ValueError:
             continue
+        if model_t is not None and len(c) > 2 and c[2].strip() in ("check", "lint"):
+            t = min(t, model_t)
         if last_change is None or t > last_change:
             last_change = t
 problems = []
@@ -4251,7 +4347,9 @@ else
   case "$DISP_RC" in
     0) DISP_NOTE="$(printf '%s' "$DISP_OUT" | grep -E '^  (CLEAN|newest report)' | tr '\n' ' ' | sed 's/  */ /g')" ;;
     1) DISP_STATUS="FAIL"
-       DISP_NOTE="a report shows findings/gaps with no matching $PROJECT_DIR/docs/improvement-register.md row — $(printf '%s' "$DISP_OUT" | grep -E '^  FINDING' | tr '\n' ' ' | sed 's/  */ /g')" ;;
+       # The FINDING sentence wraps over two lines ("... denominator / gaps: 0) dated ..."); the first line only
+       # cut it mid-word on the stage line (F2-15). Take the paragraph, up to the instrument's "This is" advice.
+       DISP_NOTE="a report shows findings/gaps with no matching $PROJECT_DIR/docs/improvement-register.md row — $(printf '%s\n' "$DISP_OUT" | awk '/^  FINDING/ { f = 1 } f && /^  This is/ { exit } f' | tr '\n' ' ' | sed 's/  */ /g')" ;;
     2) DISP_STATUS="MANUAL"
        DISP_NOTE="cannot evaluate, which is not a pass — $(printf '%s' "$DISP_OUT" | tail -3 | tr '\n' ' ')" ;;
     *) DISP_STATUS="MANUAL"
@@ -4372,9 +4470,25 @@ for stage in "${STAGE_NAMES[@]}"; do
   # RELEASE NEEDS A HUMAN (#624). Stage 6 is release readiness; auto mode may pass Stage 3/4 on
   # its own stamp, but nothing ships on it. After the waiver on purpose: a stage waiver does not
   # excuse an unconfirmed decision.
+  # The line LEADS with what is wrong and what to do (F-4 build1, F2-18 build2): "underlying check: PASS" sat
+  # mid-line after the ids, so an unattended run's honest ending read as a failed test. Still FAIL, still exit 1
+  # (header: FAIL 1 is the contract; a new code would read as "unknown" to every caller that branches on 1).
+  # "underlying check: <status>" is kept, last, for the readers that quote it (skills/mendixcli-build-loop.md).
   if [ "$stage" = "6" ] && [ "$AUTO_HAND_N" -gt 0 ] && { [ "$status" = "PASS" ] || [ "$status" = "WAIVED" ]; }; then
-    note="$AUTO_HAND_N hand-gate decision(s) assumed by auto-mode and not yet confirmed: $AUTO_HAND_IDS — nothing ships until a person confirms or overturns each (any status, consentBy a person; interview-protocol.md §\"What \`auto\` obliges you to do\") · underlying check: $status — $note"
+    _aw_what="all checks pass"; [ "$status" = "WAIVED" ] && _aw_what="the stage is waived"
+    note="AWAITING CONFIRMATION — $_aw_what; $AUTO_HAND_N hand-gate decision(s) assumed by auto-mode need a person: $AUTO_HAND_IDS. A person confirms or overturns each row (any status, consentBy: <their name>; interview-protocol.md §\"What \`auto\` obliges you to do\"), then re-run this gate; nothing ships before that · underlying check: $status — $note"
     status="FAIL"
+  fi
+  # F2-15 (field run build2): an un-filed report BLOCKS a Stage 5/6 query (the exit further down), but the stage
+  # line still said PASS, and the reason came last, after "These do not affect the exit code". The queried stage's
+  # own line now carries the block, so the verdict line and the exit code agree.
+  if [ "$stage" = "$REQUESTED_STAGE" ] && { [ "$stage" = "5" ] || [ "$stage" = "6" ]; } && [ "$DISP_STATUS" = "FAIL" ]; then
+    if [ "$status" = "FAIL" ]; then
+      note="$note; also BLOCKED by report-disposition-check: $DISP_NOTE"
+    else
+      note="BLOCKED by report-disposition-check: $DISP_NOTE — route each finding into docs/improvement-register.md (skills/close-the-loop.md, skills/finding-disposition.md), then re-run this gate · underlying check: $status — $note"
+      status="FAIL"
+    fi
   fi
   # APPROVED OVER A FAILING GATE (#207). The register's CONFIRMED row is what status.sh,
   # exec.sh and every agent read afterwards; the gate under it is read by nobody. Field case,

@@ -195,6 +195,9 @@ def load_project(proj):
                 st = re.match(r"[A-Za-z]+", c[7]); info["changes"].append({"cr": c[0], "date": c[1], "ask": c[3], "cls": c[4], "size": c[5],
                     "status": st.group(0).lower() if st else "unknown", "status_txt": c[7], "closed": c[8] if len(c) > 8 else ""})
     m = re.search(r"Entry mode:\s*\**\s*(\w[\w-]*)", md)
+    # ...or the register's Decisions row "| P | Entry mode greenfield; ... |", the only form both field builds
+    # wrote (bin/lib/entry-mode.sh entry_mode_decision_row reads the same row for the gate).
+    m = m or re.search(r"(?im)^\|\s*(?:Stage\s*)?P\s*\|\s*[*`]*Entry mode[*`]*\s*:?\s*[*`]*(\w[\w-]*)", md)
     em = (m.group(1).lower() if m else "migration")
     info["entry_mode"] = "requirements" if em.startswith("requirements") else "existing-app-change" if em.startswith("existing") else em
     info["waived"] = set(re.findall(r"Waived artifact\s+([\w-]+)\s*:", md))
@@ -348,10 +351,20 @@ def load_manifest(toolkit, mode):
 
 def resolve(proj, pattern):
     pattern = pattern.replace("${JOURNEY_DIR}", "journeys")
+    # "<file>#<Heading>" (bin/lib/artifact-check.sh, F-2): the artifact is a SECTION of another file, a heading
+    # "## <Heading> — <Name>" (any of — – - : before a name). Globbed literally, the "#" matched no file, so a
+    # module brief merged into the build plan read as owed and absent here while the gate counted it present.
+    sect = None
+    if "#" in pattern:
+        pattern, sect = pattern.split("#", 1)
     hits = sorted(glob.glob(os.path.join(proj, pattern)))
     if not hits:
         hits = sorted(glob.glob(os.path.join(proj, "analysis", "*", pattern)))
-    return [h for h in hits if os.path.isfile(h)]
+    hits = [h for h in hits if os.path.isfile(h)]
+    if sect:
+        head = re.compile(r"^#+[ \t]+%s[ \t]+(?:—|–|-|:)[ \t]*[A-Za-z0-9_]" % re.escape(sect), re.M)
+        hits = [h for h in hits if os.path.getsize(h) and head.search(read(h).replace("\r", ""))]
+    return hits
 
 SELF_OUT = None   # the page being written: it counts as present, or the first render and the next differ
 def collect_artifacts(proj, manifest):

@@ -633,6 +633,19 @@ mxtk_obligations_report() {
       continue
     fi
 
+    # design-reaches-app with Stage 3 adopted and no design system on disk (F2-14, field run build2): the pass asks
+    # whether the design system arrived in the built app, and there is none to arrive. Owed from stage 5, so the
+    # ADOPTED rule above never excused it, and an adopted-at-4 project had to waive a pass it could not perform.
+    # A project that adopted past Stage 3 but did port a design (design/ds.css or design/design-system.html, either
+    # layout) still owes it.
+    if [ "$ob" = "design-reaches-app" ] && [ "$adopted_rank" -gt 4 ] \
+       && [ ! -s "$root/design/ds.css" ] && [ ! -s "$root/design/design-system.html" ] \
+       && [ ! -s "$root/app/design/ds.css" ] && [ ! -s "$root/app/design/design-system.html" ]; then
+      printf 'Obligation %-10s N/A — Stage 3 adopted (project joined at stage %s) and no design system on disk (design/ds.css, design/design-system.html): nothing to reach the app (%s)\n' \
+        "$ob" "$adopted" "$skill"
+      continue
+    fi
+
     local units
     case "$scope" in
       module)  units="$modules" ;;
