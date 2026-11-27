@@ -1,8 +1,10 @@
 # Observations and requests for the Mendix CLI team
 
 Thank you for Mendix CLI 11.16.1 and its MCP server: we built a small shop app on it end to end, with three agents
-working on one model. These are the places where we got stuck. Each item says what we saw, how to reproduce it on a
-blank app, and what we expected. Some are requests for a feature, some are questions about intended behaviour, and
+working on one model. These are the places where we got stuck. Each item says what we saw, a reproduce step, and
+what we expected. "What we saw" is from our shop app (its module names appear there). The reproduce steps are that
+observation reduced to a blank app; we have not yet re-run them on a blank app, so a step that does not reproduce is
+worth telling us about. Some are requests for a feature, some are questions about intended behaviour, and
 some are a mismatch between a skill text and what the CLI did. Where a point was our own mistake, the item says so.
 We have not changed the CLI or its skills; where we worked around a point in our own scripts, the item says how.
 
@@ -34,12 +36,13 @@ the Mendix CLI skills (`mendix-project/SKILL.md` and so on).
 **What we saw.** No form lists what a branch changed (documents changed, created, removed) against the line it is
 below, and none exposes the point a branch was made at: `(describe 'branches)` says "the branches of the current
 project, with the line each is below", and `(describe 'revision)` "how many steps the line has taken in this
-session". `view-branch` with `diagnostics-of` does not show a write outside the documents an agent was meant to change.
+session".
 
 **Reproduce.** On a blank app: `(apropos "branch")` answers `(branch! branches use-branch drop-branch! in-branch
 view-branch)`. Make branches `h-a` and `h-b` from main; on `h-a` add an entity to module A, on `h-b` one to module B;
 merge `h-a` into main. Comparing `h-b`'s documents with main now shows module A as different too, though `h-b` never
-touched it, because main moved and nothing records where `h-b` started.
+touched it. That is expected (main moved); the point is that nothing records where `h-b` started, so the branch's own
+changes cannot be separated from main's.
 
 **Expected.** A view such as `(branch-changes 'h-b)` listing the documents the branch itself changed, created and
 removed. Our workaround: create one untouched branch beside the work branches in the same call and compare
@@ -153,13 +156,14 @@ an object whose `Price` was never set: the decision fails with the message above
 
 ## V-9 · Question · Is a `constants.json` change meant to be read by `(start-app!)` on an unchanged model?
 
-**What we saw.** We changed a constant's local value in `app/.mendix-cache/cli/constants.json` (here by moving the file
-away) and called `(start-app! 'keep-data)` with no change to the model: the app did not start again, and the old value
+**What we saw.** We removed `app/.mendix-cache/cli/constants.json`, which had set a constant's local value, and called `(start-app! 'keep-data)` with no change to the model: the app did not start again, and the old value
 stayed. With `(stop-app!)` first, `(start-app!)` answered `(applied start)` and the new value was read.
 
 **Reproduce.** On a blank app, a Boolean constant `MyFirstModule.DemoMode` with default `false`; put
 `{"MyFirstModule.DemoMode": "true"}` in `app/.mendix-cache/cli/constants.json`; `(start-app!)`; remove the file;
-`(start-app! 'keep-data)`: no new start in `(app-log)`. Then `(stop-app!)` and `(start-app!)`: `(applied start)`.
+`(start-app! 'keep-data)`, then read the constant in the app (for example a microflow returning
+`@MyFirstModule.DemoMode`, run with `run-microflow!`): it still answers `true`, and `(app-log)` shows no new start.
+Then `(stop-app!)` and `(start-app!)`: `(applied start)`, and the same microflow answers `false`.
 
 **Question.** `mendix-resources/references/constants.md` says `start-app!` reads the file "at each start". Is a
 `(start-app!)` on an unchanged model meant to start again, or is `(stop-app!)` first the intended way? We had read
@@ -173,12 +177,13 @@ changes, and the assumption was ours. If `(stop-app!)` first is intended, one se
 
 **What we saw.** On a page `Orders.Order_Edit` with parameter `Order` and data view `orderDataView` on it,
 `(set-widget! … '(visible "$orderDataView/Status = Orders.OrderStatus.Draft"))` answered CE7823 "Unknown variable
-'orderDataView'. Perhaps the variable is not in scope." on 4 of the 6 widgets we set it on (we did not record which 4).
+'orderDataView'. Perhaps the variable is not in scope." on some of the 6 widgets we set it on (4 of them; we did not record which).
 `$Order/Status`, the page parameter, worked on all 6, inside list-view rows too.
 
 **Reproduce.** On a blank app, a page with parameter `Order` and data view `orderDataView` holding: a dynamic text, a
 list view over an association of `Order` with two buttons in its rows, and three footer buttons. Set the visibility
-expression above on each of the six, then read `diagnostics-of` for the module.
+expression above on each of the six, then read `diagnostics-of` for the module. We expect CE7823 on some of them, but
+cannot say which; the question below is the point.
 
 **Question.** In which widgets is a data view's name in scope? A line in the skill would help.
 
@@ -245,6 +250,7 @@ over a full window can stay flat when old traces drop out. Counting over a full 
 request is a way to ask for "since".
 
 **Reproduce.** On a running blank app with at least 100 traces, count the calls of one microflow in `(app-trace 100)`,
-run a step that calls it once and adds two traces, and count again: the count can stay the same.
+run a step that calls it once, and count again. Whether the count rises depends on what drops out of the window, so
+this is an illustration rather than a fixed outcome.
 
 **Expected.** A form such as `(app-trace 'since <trace id or time>)` that returns the traces after a given one.
