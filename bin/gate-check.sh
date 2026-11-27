@@ -2286,9 +2286,16 @@ on_mendixcli_route() { [ -f "$PROJECT_DIR/bin/mendix-gate.sh" ]; }
 # the SAVED file, a branch never saves). A done BUILD row with no check run of its own is accepted when a hand-back,
 # docs/progress/handback*.md, has the helper's done line for it (skills/dispatching.md "Several agents"):
 #   BRANCH-DONE <row label> | branch <b> | diagnostics-of <Module> (error warning): () | scripts/<name>.scm[, ...]
-# (label joined as for a check run; diagnostics exactly "()"; at least one scripts/*.scm) AND the newest check run
-# labelled merge-<b> (or merge-<b1>+<b2>...) is PASS: the lead's check of the saved model after the merge. A line
-# with no merge check, or a failed one, leaves the row PENDING and says which; a row with neither stays as before.
+# (label joined as for a check run; diagnostics exactly "()"; the last field ONLY scripts/<Module>-*.scm paths, comma
+# separated) AND docs/progress/OWNERSHIP.md has a row whose Branch cell is <b> and which names <Module>, AND every
+# scripts/*.scm the plan row lists starts with <Module>- too, AND the newest check run labelled merge-<b> (or
+# merge-<b1>+<b2>...) is PASS and newer than the hand-back's last change: the lead's check of the saved model after
+# the merge. "Last change": the file's mtime while it differs from HEAD (or git is absent); its last commit's time once
+# committed and clean, and once the merge-check line is committed too, that commit must not come after the commit that
+# added the line. Independent review of r7 (2026-11-27): any hand-back line plus any passing merge check was accepted:
+# a lead row with a BRANCH-DONE line, and real diagnostics after the "()" field, both counted. A line that fails one of
+# these is ignored and named; a line with no merge check, or a failed or older one, leaves the row PENDING and says
+# which; a row with neither stays as before.
 # Field-run: the captured plan and GATE-LOG of field run build1 (tests/wave2/test-stage5-cli.sh case 9) and the
 # real build2 project (2026-11-27 review fixes: PASS, 11 of 11 BUILD rows); merged-branch rows: case 13, the
 # third field build's hand-back rows in that shape plus scratch r7a's real `check merge-h-a` GATE-LOG line.
@@ -2393,13 +2400,45 @@ def check_of(r):
     return best[1] if best else None
 # the helpers' done lines (merged-branch rows, header above)
 bd_re = re.compile(r"^[\s>*-]*`?BRANCH-DONE\s+([A-Za-z0-9_.\-]+)\s*\|\s*branch\s+([A-Za-z0-9_\-]+)\s*\|\s*"
-                   r"diagnostics-of\s+'?[A-Za-z0-9_]+\s*'?\(error warning\)\s*:\s*\(\)\s*\|\s*(.*\bscripts/[A-Za-z0-9_.\-]+\.scm.*)$")
-branch_done = []
+                   r"diagnostics-of\s+'?([A-Za-z0-9_]+)\s*'?\(error warning\)\s*:\s*\(\)\s*\|\s*"
+                   r"(scripts/[A-Za-z0-9_.\-]+\.scm(?:\s*,\s*scripts/[A-Za-z0-9_.\-]+\.scm)*)\s*$")
+import subprocess, datetime
+def git(*a):
+    try:
+        return subprocess.run(["git", "-C", progdir] + list(a), capture_output=True, text=True, timeout=20).stdout.strip()
+    except Exception:
+        return ""
+# OWNERSHIP.md rows: (branch cell, whole row) for every table row
+own_rows = []
+for ln in rd(os.path.join(progdir, "OWNERSHIP.md")).splitlines():
+    if ln.lstrip().startswith("|"):
+        cells = [re.sub(r"[`*]", "", x).strip() for x in ln.strip().strip("|").split("|")]
+        own_rows.append((cells, ln))
+own_hdr = next((i for cells, _ in own_rows for i, x in enumerate(cells) if x.lower() == "branch"), None)
+def owns(b, mod):
+    for cells, ln in own_rows:
+        if own_hdr is not None and own_hdr < len(cells) and cells[own_hdr] == b and re.search(r"(?<![A-Za-z0-9_])%s(?![A-Za-z0-9_])" % re.escape(mod), ln):
+            return True
+    return False
+def in_mod(script, mod):
+    return re.match(r"^(?:scripts/)?%s[-_]" % re.escape(mod), script) is not None
+branch_done, bd_ignored = [], []
 for hb in sorted(glob.glob(os.path.join(progdir, "handback*.md"))):
     for ln in rd(hb).splitlines():
-        m = bd_re.match(ln.strip().rstrip("`"))
-        if m:
-            branch_done.append((m.group(1), m.group(2), os.path.basename(hb)))
+        t = ln.strip().rstrip("`")
+        if "BRANCH-DONE" not in t:
+            continue
+        m = bd_re.match(t)
+        if not m:
+            if re.match(r"^[\s>*-]*`?BRANCH-DONE\s", t):
+                bd_ignored.append("%s: a line not in the done-line shape (diagnostics exactly (), last field only scripts/*.scm)" % os.path.basename(hb))
+            continue
+        label, b, mod, scr = m.group(1), m.group(2), m.group(3), [x.strip() for x in m.group(4).split(",")]
+        if not owns(b, mod):
+            bd_ignored.append("%s %s: OWNERSHIP.md has no row for branch %s naming %s" % (os.path.basename(hb), label, b, mod)); continue
+        if not all(in_mod(x, mod) for x in scr):
+            bd_ignored.append("%s %s: a script outside %s-*.scm" % (os.path.basename(hb), label, mod)); continue
+        branch_done.append((label, b, os.path.basename(hb), mod, hb))
 def merge_check(b):
     best = None
     for (label, gate), (pos, v) in newest.items():
@@ -2408,26 +2447,56 @@ def merge_check(b):
             if best is None or pos > best[0]:
                 best = (pos, v, label)
     return best
+def check_time(label):
+    # the newest effective check run under that label: its time cell and its full log line
+    t = line = None
+    for c in raw:
+        if c[2] == "check" and c[1] == label:
+            t, line = c[0], "\t".join(c)
+    return t, line
+def handback_newer(hb, label):
+    """True when the hand-back changed after the newest `check <label>` run (the line was written after the check)."""
+    t, line = check_time(label)
+    try:
+        ct = datetime.datetime.strptime(t, "%Y-%m-%d %H:%M:%S")
+    except Exception:
+        return False                      # an unreadable time cell: not measured, never a refusal
+    tracked = git("ls-files", "--error-unmatch", os.path.basename(hb)) != ""
+    dirty = git("status", "--porcelain", "--", os.path.basename(hb)) != ""
+    if not tracked or dirty:
+        return datetime.datetime.fromtimestamp(os.path.getmtime(hb)) > ct
+    hc = git("log", "-1", "--format=%H %ct", "--", os.path.basename(hb)).split()
+    if len(hc) != 2:
+        return datetime.datetime.fromtimestamp(os.path.getmtime(hb)) > ct
+    lc = git("log", "--format=%H", "-S", line, "--", os.path.basename(glog)).split()
+    if lc:                                 # both committed: the hand-back's last commit must not follow the line's
+        return subprocess.run(["git", "-C", progdir, "merge-base", "--is-ancestor", hc[0], lc[-1]],
+                              capture_output=True).returncode != 0
+    return datetime.datetime.fromtimestamp(int(hc[1])) > ct
 def branch_of(r):
     keys = set(re.findall(r"([A-Za-z0-9_.\-]+)\.scm\b", r[2]))
     me = canon(r[0])
-    for label, b, hb in branch_done:
+    for label, b, hb, mod, path in branch_done:
         if label in keys or (me is not None and canon(label) == me):
-            return b, hb
+            if keys and not all(in_mod(k, mod) for k in keys):
+                bd_ignored.append("%s %s: plan row %s lists a script outside %s-*.scm" % (hb, label, r[0], mod)); continue
+            return b, hb, path
     return None
 row_fail, row_none, row_branch, row_branch_wait = [], [], [], []
 for r in done:
     v = check_of(r)
     if v == "PASS":
         continue
-    if v is None and branch_of(r):
-        b, hb = branch_of(r)
+    bo = branch_of(r) if v is None else None
+    if bo:
+        b, hb, path = bo
         mc = merge_check(b)
-        if mc and mc[1] == "PASS":
+        if mc and mc[1] == "PASS" and not handback_newer(path, mc[2]):
             row_branch.append(r[0])
             continue
         row_branch_wait.append("%s (%s: BRANCH-DONE on %s, %s)" % (r[0], hb, b, "no `check merge-%s` run" % b if not mc
-                                                                     else "newest `check %s` is %s" % (mc[2], mc[1])))
+                                                                     else "newest `check %s` is %s" % (mc[2], mc[1]) if mc[1] != "PASS"
+                                                                     else "%s changed after `check %s`: re-check after the merge" % (hb, mc[2])))
         continue
     (row_fail if v is not None and bad(v) else row_none).append(r[0] if v is None else "%s (%s)" % (r[0], v))
 mod_fail, mod_none = [], []
@@ -2462,6 +2531,8 @@ if row_branch_wait:
                 "merge-<branch> after the merge and the save)" % few(row_branch_wait, 4))
 if mod_none:
     todo.append("module close row(s) with no passing `bin/mendix-gate.sh build <Module>` line: %s" % few(mod_none))
+if bd_ignored and (row_none or row_branch_wait):
+    todo.append("BRANCH-DONE line(s) ignored: %s" % few(sorted(set(bd_ignored)), 4))
 if not build_rows:
     todo.append("the plan has no BUILD row")
 if todo:

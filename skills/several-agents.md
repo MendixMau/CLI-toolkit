@@ -56,7 +56,9 @@ row, exactly:
 BRANCH-DONE Catalog-01-domain | branch h-catalog | diagnostics-of Catalog (error warning): () | scripts/Catalog-01-domain.scm
 ```
 
-The label is the plan row's number or its script name; the diagnostics are pasted, and only `()` counts. Marks it
+The label is the plan row's number or its script name; the diagnostics are pasted, and only `()` counts; the last
+field holds only `scripts/<Module>-*.scm` paths, and OWNERSHIP.md must give that branch that module. Write the line
+before the lead's merge check: a hand-back changed after it waits for a re-check. Marks it
 cannot earn are written `NOT RUN: branch, the lead gates after the merge`. Stage 5 counts such a row as done only
 with the lead's passing `bin/mendix-gate.sh check merge-<branch>` after the merge (`merge-h-catalog+h-customers` for
 one check of both); a line with no merge check, or a failed one, stays PENDING (`gate-check.sh` stage5_cli_check).

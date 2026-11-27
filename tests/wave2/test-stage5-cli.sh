@@ -185,12 +185,15 @@ CAP3="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/fixtures/field-build3"
 mk3() {
   local d="$WORK/$1"; mkdir -p "$d/bin" "$d/docs/progress" "$d/architecture"; : > "$d/bin/mendix-gate.sh"
   cp "$CAP3/build-plan.md" "$d/architecture/build-plan.md"; cp "$CAP3/GATE-LOG.tsv" "$d/docs/progress/GATE-LOG.tsv"
+  cp "$CAP3/OWNERSHIP.md" "$d/docs/progress/OWNERSHIP.md"   # captured: that build's real ownership table
   printf '# Project\n\n## Toolkit position\n\nAdopted at stage: 4 — written brief, no source\n' > "$d/PROJECT.md"
   echo "$d"
 }
+hbtime() { touch -t 202611271900 "$1"/docs/progress/handback-*.md; }   # written before the 19:34 merge check
 hb() {  # hb <dir> <diagnostics text of the first line>: the two helpers' done lines
   printf '# Hand-back catalog\n\nBRANCH-DONE Catalog-01-domain | branch h-catalog | diagnostics-of Catalog (error warning): %s | scripts/Catalog-01-domain.scm\nBRANCH-DONE Catalog-03-pages | branch h-catalog | diagnostics-of Catalog (error warning): () | scripts/Catalog-03-pages.scm\n' "$2" > "$1/docs/progress/handback-catalog.md"
   printf '# Hand-back customers\n\n- BRANCH-DONE Customers-01-domain | branch h-customers | diagnostics-of Customers (error warning): () | scripts/Customers-01-domain.scm\n- BRANCH-DONE Customers-02-raise-limit | branch h-customers | diagnostics-of Customers (error warning): () | scripts/Customers-02-raise-limit.scm\n- BRANCH-DONE Customers-03-pages | branch h-customers | diagnostics-of Customers (error warning): () | scripts/Customers-03-pages.scm\n' > "$1/docs/progress/handback-customers.md"
+  hbtime "$1"
 }
 d="$(mk3 b3-none)"; verdict "$d"
 expect "captured build3, no hand-back lines: helper rows 2, 4-7 stay owed (no evidence, no pass)" 3 PENDING 'GATE-LOG.tsv: 2, 4, 5, 6, 7, 12, 13'
@@ -207,6 +210,32 @@ d="$(mk3 b3-diag)"; hb "$d" "((diagnostic error CE0001))"; log "$d" "2026-11-27 
 expect "a BRANCH-DONE line whose diagnostics are not () is not evidence: row 2 stays owed" 3 PENDING 'GATE-LOG.tsv: 2, 12, 13 ('
 d="$(mk3 b3-mergefail)"; hb "$d" "()"; log "$d" "2026-11-27 19:34:14" merge-h-catalog check FAIL 1; log "$d" "2026-11-27 19:34:20" final check PASS 1; verdict "$d"
 expect "newest check merge-h-catalog FAIL: the catalog rows wait, named with that verdict" 3 PENDING 'newest `check merge-h-catalog` is FAIL'
+
+# 15. Forged done lines (independent review of r7): each is ignored and named, and the row stays owed.
+d="$(mk3 b3-leadrow)"; hb "$d" "()"; log "$d" "2026-11-27 19:34:14" merge-h-catalog+h-customers check PASS 1
+printf -- '- BRANCH-DONE Orders-02-submit | branch h-customers | diagnostics-of Customers (error warning): () | scripts/Orders-02-submit.scm\n' >> "$d/docs/progress/handback-customers.md"; hbtime "$d"; verdict "$d"
+expect "a lead row (Orders-02-submit) with a BRANCH-DONE line under Customers: still owed, the line named" 3 PENDING 'GATE-LOG.tsv: 12, 13 (.*ignored: handback-customers.md Orders-02-submit: a script outside Customers-\*.scm'
+d="$(mk3 b3-leadmod)"; hb "$d" "()"; log "$d" "2026-11-27 19:34:14" merge-h-catalog+h-customers check PASS 1
+printf -- '- BRANCH-DONE Orders-02-submit | branch h-customers | diagnostics-of Orders (error warning): () | scripts/Orders-02-submit.scm\n' >> "$d/docs/progress/handback-customers.md"; hbtime "$d"; verdict "$d"
+expect "the same row claiming module Orders on h-customers: OWNERSHIP.md has no such row, still owed" 3 PENDING 'OWNERSHIP.md has no row for branch h-customers naming Orders'
+d="$(mk3 b3-diagafter)"; hb "$d" "()"; log "$d" "2026-11-27 19:34:14" merge-h-catalog+h-customers check PASS 1
+sed -i.bak 's#() | scripts/Catalog-01-domain.scm#() | scripts/Catalog-01-domain.scm ((diagnostic error CE0001))#' "$d/docs/progress/handback-catalog.md"; rm -f "$d/docs/progress/handback-catalog.md.bak"; hbtime "$d"; verdict "$d"
+expect "real diagnostics after the () field: not the done-line shape, row 2 owed" 3 PENDING 'GATE-LOG.tsv: 2, 12, 13 (.*not in the done-line shape'
+d="$(mk3 b3-noown)"; hb "$d" "()"; log "$d" "2026-11-27 19:34:14" merge-h-catalog+h-customers check PASS 1; rm "$d/docs/progress/OWNERSHIP.md"; verdict "$d"
+expect "no OWNERSHIP.md: no helper owns a branch, rows 2, 4-7 owed" 3 PENDING 'GATE-LOG.tsv: 2, 4, 5, 6, 7, 12, 13 ('
+d="$(mk3 b3-late)"; hb "$d" "()"; log "$d" "2026-11-27 19:34:14" merge-h-catalog+h-customers check PASS 1
+touch -t 202611272000 "$d/docs/progress/handback-catalog.md"; verdict "$d"
+expect "a hand-back changed after the merge check: the catalog rows wait for a re-check" 3 PENDING 'handback-catalog.md changed after `check merge-h-catalog+h-customers`'
+if command -v git >/dev/null 2>&1; then
+  d="$(mk3 b3-git)"; hb "$d" "()"; log "$d" "2026-11-27 19:34:14" merge-h-catalog+h-customers check PASS 1
+  git -C "$d" init -q && git -C "$d" add -A && git -C "$d" -c user.name=t -c user.email=t@t commit -qm "merge + check + hand-backs" && verdict "$d"
+  if [ "$RC" -eq 3 ] && printf '%s' "$LINE" | grep -q 'GATE-LOG.tsv: 12, 13 (' && ! printf '%s' "$LINE" | grep -q 'merged-branch row(s) whose'; then
+    ok "committed with the merge-check line (a fresh clone's mtimes are new): rows 2, 4-7 done"
+  else bad "committed hand-backs" "rc=$RC $LINE"; fi
+  printf -- '- BRANCH-DONE Customers-04-look-fixes | branch h-customers | diagnostics-of Customers (error warning): () | scripts/Customers-04-look-fixes.scm\n' >> "$d/docs/progress/handback-customers.md"
+  git -C "$d" -c user.name=t -c user.email=t@t commit -qam "a done line added after the check" && verdict "$d"
+  expect "a hand-back committed after the commit that added the merge-check line: the customers rows wait" 3 PENDING 'handback-customers.md changed after'
+else echo "  skip - 15 git cases: no git"; fi
 
 # 14. A control-labelled PASS never restores a gate (review 2026-11-27): the captured build3 log + a break and a
 #     "restore" both labelled control-*: still FAIL, and the message says how to restore.
