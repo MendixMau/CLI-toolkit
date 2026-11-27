@@ -55,8 +55,7 @@ where fidelity is unmeasured the LOOK alone decides. After R rounds, log the gap
 **Re-shoot only what a polish round changed.** The first LOOK covers every page. From round 2 on,
 re-shoot the pages a row changed after their last LOOK (plus every page when a layout, snippet or
 stylesheet changed after it) and write `K of N page(s) to re-shoot`; the other N-K are not re-shot.
-No Mendix CLI equivalent of `bin/look-ledger.sh reshoot` (nothing records owed pages): list them by
-hand from the row scripts, or run the full LOOK. The report keeps its headline `N of N pages reviewed` and adds an
+List them by hand from the row scripts, or run the full LOOK. The report keeps its headline `N of N pages reviewed` and adds an
 addendum for the K re-shot pages; the obligation still closes against N. Failure it prevents: 7
 polish rounds each re-shooting all pages while each round touched 1 or 2.
 
@@ -88,11 +87,11 @@ suggestion; see `design-artifacts.md` Step 5b and `learned-stylegallery.md`.
 Derive it from the model, not from the journeys:
 
 ```
-(documents 'Page 'Module)
+(documents 'Page 'Module)   ; MCP read
 ```
-(MCP `read`.)
 
-Every page in that list gets looked at. **A page no journey touches is not out of scope — it is
+Every page in that list gets looked at. `node bin/look-shots.js <Module>` shoots each, as every role
+reaching it, at 1280 and 390; a page with no route is UNREACHABLE. **A page no journey touches is not out of scope — it is
 the highest-risk page you have**, because nothing has ever exercised it. In the 2026-08-19
 incident the escaped defects were a native Workflow task-detail page (zero coverage since it was
 built, never opened by any journey) and a grid on a module that simply was not run that session.
@@ -103,15 +102,14 @@ Record the page set and its size in the report. `12 of 12 pages reviewed` is a c
 
 **Order, not selection.** Open the screenshots worst first (pages with a failed journey step or a
 `(review-view 'M)` finding, then the rest), so attention is freshest where trouble already showed.
-No Mendix CLI equivalent of `page-audit.js` and its look-order file. The order holds **all N
+`page-audit.js` is cut here. The order holds **all N
 pages** and the denominator does not change. A page at the
 bottom with zero findings still gets its look: the rules cannot see layout, and "the audit was
 clean" is exactly the "looked fine" this stage exists to refuse.
 
 **A journey run's screenshots are the LOOK's screenshots.** Map each reached step's PNG to the one page
 whose widgets it landed on, and list every owed page as `OPEN` (open that PNG; cite it in `PROOF-OF-LOOK`) or
-`UNREACHED`. No Mendix CLI equivalent of `bin/look-ledger.sh`: keep the list by hand next to the page set from
-4a. The line `owed N = A OPEN + B UNREACHED` is the denominator: no owed page is in neither list. An `UNREACHED`
+`UNREACHED`, by hand beside 4a's page set. The line `owed N = A OPEN + B UNREACHED` is the denominator: no owed page is in neither list. An `UNREACHED`
 page gets a short gap-fill journey (the first steps of a journey that gets there, ending on a step whose
 `ui.ready` is a widget of the page); do not re-shoot the `OPEN` ones.
 
@@ -320,8 +318,8 @@ this now also covers harness gaps: which to fix now versus log for later).
 
 ## Stage 5 — the report, and what it is allowed to claim
 
-One self-contained HTML report, screenshots embedded base64, saved with the design artifacts
-(`design/ui-reviews/ui-review-<YYYY-MM-DD>.html`). Sections: Summary · P1 · P2 · P3 · Reuse gaps ·
+One self-contained HTML report saved with the design artifacts
+(`design/ui-reviews/ui-review-<Module>-<YYYY-MM-DD>.html`; `bin/look-shots.js` writes its skeleton). Sections: Summary · P1 · P2 · P3 · Reuse gaps ·
 (if ba-agent ran) BA/design conformance.
 
 **The headline states the denominator — and the commit it was true at.** Not a footnote — the
@@ -340,11 +338,11 @@ carries one line per reviewed page, greppable in the HTML (a `<pre>` block is fi
 to the report file:
 
 ```
-PROOF-OF-LOOK: <Module.PageName> = shots/<YYYY-MM-DD>/<Module.PageName>.png
+PROOF-OF-LOOK: <Module.PageName> = shots/<Module>/<PageName>-<Role>-1280.png
 ```
 
-Save the actual capture files under `design/ui-reviews/shots/<date>/` **and commit them with the
-report** — the base64 embeds inside the HTML are for display; the files on disk are the proof.
+Commit the captures (`design/ui-reviews/shots/`) **with the report**: files on disk are proof.
+On a skeleton (`LOOK-SKELETON:`) an empty or removed "what I saw" cell fails like a missing shot (`look-shots.js <Module> --close` checks first).
 `obligation-check.sh` verifies mechanically: at least as many citations as the headline's
 reviewed-page count; every cited file exists and is ≥ 10 KB (a real full-page capture is hundreds
 of KB — a blank render or a placeholder is not); every file newer than the `VALID AT` commit

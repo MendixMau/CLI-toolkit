@@ -539,6 +539,35 @@ _ob_look_proof_broken() {
   if [ -n "$claimed" ] && [ "$n_cited" -lt "$claimed" ]; then
     why="${why:+$why; }$n_cited citation(s) for $claimed reviewed page(s)"
   fi
+  # WHAT-I-SAW (Mendix CLI route, field run build2 F2-4/F2-5). project-bin/look-shots.js writes the shots, the
+  # citations and the VALID AT itself, so on a report it generated (marked "LOOK-SKELETON:") the citations prove
+  # only that a script ran. What proves a LOOK there is the reviewer's text: every cited page needs its
+  # <div class="saw" data-saw="Module.Page"> cell, non-empty once tags are stripped. A removed cell is refused
+  # like an empty one. Reports without the marker (written by hand) are judged as before.
+  if grep -q 'LOOK-SKELETON:' "$hit" 2>/dev/null; then
+    local sawbad
+    sawbad="$(tr -d '\r' < "$hit" | awk '
+      { doc = doc $0 "\n" }
+      END {
+        s = doc
+        while (match(s, /PROOF-OF-LOOK:[ \t]*[^=<]+=/)) {
+          p = substr(s, RSTART, RLENGTH); sub(/^PROOF-OF-LOOK:[ \t]*/, "", p); sub(/[ \t]*=$/, "", p)
+          cited[p] = 1; s = substr(s, RSTART + RLENGTH)
+        }
+        s = doc
+        while (match(s, /<div class="saw" data-saw="[^"]*">/)) {
+          tag = substr(s, RSTART, RLENGTH); p = tag; sub(/^.*data-saw="/, "", p); sub(/".*$/, "", p)
+          s = substr(s, RSTART + RLENGTH); e = index(s, "</div>"); body = (e ? substr(s, 1, e - 1) : s)
+          gsub(/<[^>]*>/, "", body); gsub(/&nbsp;/, " ", body); gsub(/[ \t\n]/, "", body)
+          has[p] = 1; if (body != "") full[p] = 1
+        }
+        for (p in cited) {
+          if (!(p in has)) printf " %s(cell removed)", p
+          else if (!(p in full)) printf " %s(empty)", p
+        }
+      }')"
+    [ -n "$sawbad" ] && why="${why:+$why; }WHAT-I-SAW missing or empty:$sawbad — open each PNG and write what you saw (node bin/look-shots.js <Module> --close checks the same)"
+  fi
   [ -z "$why" ] && return 1
   printf '%s' "$why"
   return 0

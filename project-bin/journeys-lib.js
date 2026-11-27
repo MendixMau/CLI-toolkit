@@ -280,4 +280,29 @@ async function step(row, scenario, name, page, fn) {
   record({ row, scenario, step: name, result: ok ? 'PASS' : 'FAIL', evidence: ev, defect });
   return ok;
 }
-module.exports = { BASE, U, start, stop, login, loginSecond, loginRefused, logout, shot, record, plan, loadState, saveState, goto, settle, errors, pickCombo, rowByText, messageDialog, step, closeDialogs, SHOTS, RESULTS_JSONL, RUN_ID, CONTROL };
+// Open a navigation menu item by its caption (the caption (navigation-view) prints for the menu-item). The layout
+// renders the menu twice (top bar and sidebar), one copy hidden at a given width, so getByText(...).first() hits the
+// hidden copy (field run build2 F2-11): take the first VISIBLE menuitem whose text or title is the caption.
+// An item in a collapsed (off-canvas) sidebar counts as visible but is outside the viewport: only an item whose box is
+// on screen is clicked; when none is, the sidebar toggle is pressed once and the items are tried again (390 px).
+// Throws when no on-screen item has it. Used by journeys and by bin/look-shots.js / bin/wiring-sweep.js.
+async function nav(page, caption) {
+  const want = norm(caption);
+  for (let round = 0; round < 2; round++) {
+    const items = page.locator('[role="menuitem"], .mx-navbar-item a, .mx-navigationtree a');
+    const n = await items.count(), vw = (page.viewportSize() || { width: 1440 }).width;
+    for (let i = 0; i < n; i++) {
+      const it = items.nth(i);
+      const t = norm(await it.innerText().catch(() => '')), ti = norm(await it.getAttribute('title').catch(() => ''));
+      if (t !== want && ti !== want) continue;
+      const b = await it.boundingBox().catch(() => null);
+      if (!b || b.width === 0 || b.x < 0 || b.x >= vw) continue;
+      if (await it.click({ timeout: 3000 }).then(() => true, () => false)) { await settle(page); return true; }
+    }
+    const toggle = page.locator('.toggle-btn:visible, [class*="mx-name-sidebarToggle"]:visible').first();
+    if (round || !(await toggle.count())) break;
+    await toggle.click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(600);
+  }
+  throw new Error(`nav: no on-screen menu item "${want}"`);
+}
+module.exports = { BASE, U, start, stop, login, loginSecond, loginRefused, logout, shot, record, plan, loadState, saveState, goto, settle, errors, pickCombo, rowByText, messageDialog, step, closeDialogs, nav, SHOTS, RESULTS_JSONL, RUN_ID, CONTROL };

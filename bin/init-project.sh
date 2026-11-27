@@ -180,8 +180,14 @@ $(mxtk_ritual_new "$TOOLKIT_ROOT")
    gates, starts the app (\`(start-app! 'keep-data)\`, MCP only) and commits. Sonnet helpers
    (\`.claude/agents/build-agent\`, \`test-agent\`, \`gate-agent\`) take side work; \`review-agent\` (Opus) does the LOOK.
 5. **After a page row**: run \`ui-loop.md\` at one viewport (1280px; 390px too on a module's first page row), run the
-   journeys that reach the page once, write what you saw to \`design/ui-reviews/\`. Both 1280px and 390px on every
-   page, the full journey set and the polish loop run once at module review. That is \`Pipeline mode: balanced\`
+   journeys that reach the page once. Both 1280px and 390px on every page, the full journey set and the polish loop
+   run once at module review. **The LOOK**: \`node bin/look-shots.js <Module>\` (app running, \`eval "\$(bin/mendix-serve.sh env)"\`,
+   DEMO_PW set; who signs in as each role goes in \`docs/progress/look-routes.json\` \`"users"\`) shoots every page of the module as
+   each role at 1280 and 390 and writes \`design/ui-reviews/ui-review-<Module>-<date>.html\` with VALID AT and PROOF-OF-LOOK
+   lines. Open every PNG, write what you saw in each page's dashed cell, then \`node bin/look-shots.js <Module> --close\`:
+   it and the \`look\` obligation refuse while a cell is empty. A Markdown note counts for nothing. **The sweep**:
+   \`node bin/wiring-sweep.js <Module>\` writes \`.claude/loop/sweep/<Module>/sweep.md\` (the \`sweep\` obligation's evidence);
+   every NOTHING HAPPENED or error row goes to the punch-list. That is \`Pipeline mode: balanced\`
    (PROJECT.md; \`high-speed\` skips the per-page look and journeys, \`high-quality\` adds 390px and all reached
    journeys per page row).
 6. **Never**: \`git push\`; kill a process this session did not start; print the MCP token or a \`start-app!\`
@@ -254,7 +260,7 @@ fi
 
 # ---------- 6. project scripts, tests lib, scripts/, .gitignore ----------
 mkdir -p "$PROJECT_DIR/bin" "$PROJECT_DIR/scripts" "$PROJECT_DIR/tests"
-for f in mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh mendixcli-pack.sh mcp-call.py mendix-mcp.sh mendix-mcp-bridge.py run-settings.scm mendix-linux mendix-container.sh mendix-java.sh mendix-bin.sh mendix-postgres-run.sh; do
+for f in mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh mendixcli-pack.sh mcp-call.py mendix-mcp.sh mendix-mcp-bridge.py run-settings.scm mendix-linux mendix-container.sh mendix-java.sh mendix-bin.sh mendix-postgres-run.sh _common.sh look-ledger.sh look-shots.js wiring-sweep.js; do
   src="$TOOLKIT_ROOT/project-bin/$f"; dst="$PROJECT_DIR/bin/$f"; tmp="$(mktemp)"
   if [ "$f" = mendixcli-pack.sh ]; then sed "s#\${MXTK_ROOT:-\$(dirname \"\$0\")/..}#\${MXTK_ROOT:-$TOOLKIT_ROOT}#" "$src" > "$tmp"; else cp "$src" "$tmp"; fi
   if [ ! -e "$dst" ]; then cp "$tmp" "$dst"; chmod +x "$dst"; say "created bin/$f"
