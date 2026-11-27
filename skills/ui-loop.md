@@ -47,17 +47,14 @@ The gate was not missing. Its cadence was too coarse to catch anything early.
 After a script that creates or changes a page:
 
 1. **Run it and open the page** — through real navigation, as a real user role, not a direct URL.
-2. **Screenshot it, then open the PNG** (the Read tool). Take the viewport (`fullPage: false`,
-   1280×800), not the whole page: a tall full-page shot reaches you shrunk to ~1024 px high
-   with unreadable text. Below the fold, scroll and take a second viewport shot.
-   Name the file after the page —
-   `order-overview.png` or `Order_Overview_1280.png` for `Orders.Order_Overview`.
-   No Mendix CLI equivalent of the automatic owed-look record: nothing notes a page as owed when
-   a row lands, and `gate-check.sh <project> 5` reports MANUAL. Keep the list by hand: every page
-   of `(documents 'Page 'M)` is owed until a screenshot named after it, taken after its last row,
-   was opened (a text score does not clear it: a score is not a look). Two unattended builds
-   shipped every page unseen. A page that genuinely needs no look: `--waive look/<Module>
-   --reason "..."`.
+2. **Screenshot it, then open the PNG** (the Read tool). Instrument: `node bin/look-shots.js <Module>`. It
+   shoots every page of `(documents 'Page 'M)` as each role that reaches it (routes from the
+   model, `docs/progress/look-routes.json` for the rest) at 1280 and 390, one viewport PNG per fold: a tall
+   full-page shot reaches you shrunk to ~1024 px high, text unreadable. Every
+   page of the module is owed until its shot, taken after its last row, was opened (a text score does not clear it: a
+   score is not a look); two unattended builds shipped every page unseen. It writes `design/ui-reviews/ui-review-<Module>-<date>.html`
+   with one empty "what I saw" cell per page; fill every cell, then `--close`: it and the `look` obligation refuse
+   while one is empty. A page that genuinely needs no look: `--waive look/<Module> --reason "..."`.
    A journey run's own screenshot of the page counts too: mark every owed page OPEN (that
    journey step's PNG, open it) or UNREACHED (no journey got there: a short gap-fill journey),
    as in `module-review.md` 4a, so OPEN pages need no separate pass.

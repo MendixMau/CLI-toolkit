@@ -3,14 +3,11 @@
 **Applies to:** Mendix CLI 11.16; every module before it is called done, whether it was just built (runs as part of
 `module-review.md` stage 3 PROVE, a rung alongside UI/Data/monkey) or already exists and is being
 audited.
-**Instrument:** `playwright-cli snapshot` + `click`, driven by hand or by an agent — no new
-harness file. This is a driving procedure over the Playwright CLI, not a
-bespoke script. **Needs:** `playwright-cli` on PATH; nothing in this kit installs it (init sets up only the
-`playwright` package `tests/lib.js` loads). Without it, drive the same snapshot, click and observe steps
-from a `tests/lib.js` script, or report the sweep FAULT (instrument absent). Per
-`skills-over-scripts.md`: run this by hand at least twice before any part of it becomes code, and
-even then only the fact-fetching part (snapshot + click + observe) ever could — the verdict on an
-ambiguous case stays a judgement call, made here, not automated.
+**Instrument:** `node bin/wiring-sweep.js <Module>` (installed by init; Playwright through `tests/lib.js`; app
+running, `eval "$(bin/mendix-serve.sh env)"`, `DEMO_PW`, and who signs in as each role in
+`docs/progress/look-routes.json` `"users"` or `JOURNEY_USERS`). It fetches the facts (enumerate, click, observe) and
+writes `.claude/loop/sweep/<Module>/sweep.md`, the `sweep` obligation's evidence. The verdict on an ambiguous case
+stays a judgement call, made here (`skills-over-scripts.md`).
 **Runs after** the module's happy-path journey is green — same ordering rule as `monkey-test.md`:
 sweeping a broken page reports the breakage as "no effect" and buries the real finding.
 
@@ -41,51 +38,49 @@ visits it.
 
 ## Procedure
 
-1. Land on the page under review by real navigation (nav menu or a button click), not a direct
-   URL — an overlay or stray toggle that swallows clicks silently is exactly the kind of bug a
-   direct-URL load skips past. `playwright-cli` session list to confirm the session is live, and `(app-status)` through MCP `read` to confirm the app runs.
-2. `playwright-cli snapshot` — every interactive element on the page comes back with a ref (`e12`,
-   `e15`, ...), role, and accessible name. This is the enumeration of what the DOM shows *now*.
-   **It is not exhaustive on its own:** a widget behind a `Visible:` expression is absent from the
-   DOM unless its condition holds at sweep time, so a DOM-only list shrinks the denominator
-   silently — "N of N" over a smaller N.
-   **So also enumerate from the page script.** `(page-view 'Module.Page)` through MCP `read`
-   and list every clickable widget that carries a `Visible:` or `Editable:`
-   condition. Each one is either swept under a state that satisfies the condition (put a row in
-   that state, then sweep), or carried as **UNREACHED** with its condition shown. The denominator is the
-   DOM's count plus every conditional widget the DOM did not show — never the DOM's count alone.
+1. **Pages and roles from the model.** The script reads `(documents 'Page '<Module>)` and, per page, who reaches it:
+   home pages and menu items (`(navigation-view)`, page `allowedRoles` x `(security-view)`), then buttons of reached
+   pages that open it. It lands on each page
+   by that real navigation, never a direct URL — an overlay or stray toggle that swallows clicks silently is exactly
+   the kind of bug a direct-URL load skips past. A page only a microflow or a deep link opens: add its route to
+   `look-routes.json` (`"routes": {"M.P": [{"role", "from", "click"}]}`), or mark it `"unreachable: why"`.
+2. **The denominator is the model's, cross-checked against the DOM.** Every clickable widget of
+   `(page-view 'M.P)` (buttons, links, tabs, a list whose rows carry an action) is a row; the live DOM is
+   enumerated in the page's scope and attributed by `mx-name-<widget>`. A widget the DOM does not show — a `Visible:` condition false at sweep time, an empty list — is
+   **UNREACHED**, still counted: a DOM-only list shrinks the denominator silently, "N of N" over a smaller N. Either
+   sweep it again under a state that satisfies the condition (put a row in that state, then `--only M.P`), or carry
+   it as UNREACHED with its condition shown. DOM clickables no model widget owns are rows too; the menu is swept
+   once per role.
    (#156, 2026-09-26: a 3-grid console page enumerated 48 from the DOM; its `Visible: [Active]`
    row action was missing because no row was active. Swept after activating one: 1 of 1 PASS. The
    honest denominator was 49.)
-3. For each ref that is a clickable affordance — button, link, breadcrumb crumb, nav/menu item,
-   tab; **not** a plain text input, that's `monkey-test.md`'s job:
-   a. Record the pre-click baseline: current URL, a snapshot (for a DOM diff), and start watching
-      `playwright-cli network` / `playwright-cli console`.
-   b. `playwright-cli click <ref>`.
-   c. Observe: did the URL change, did the DOM change (new snapshot differs — a modal opened, a
-      panel expanded, a list refetched), did a network request fire, did a console error or an
-      error page appear? Any one of the first three is an observable effect.
-   d. Record the verdict (table below).
-   e. Return to the pre-click page (back-navigate or re-`goto`) before testing the next ref, so
-      each click is judged independently — a modal left open from element N must not become
-      element N+1's baseline.
-4. Cover every page in `module-review.md` §4a's page set — the one derived from the model, not
-   from which pages a journey happens to visit. Same denominator discipline: `14 of 14 elements on
-   <Page> swept` is a claim, "checked a few buttons" is not.
+3. **Each element, independently.** The route is walked again before every click; it records URL, title, dialogs,
+   messages, widget set, errors and every `/xas/` answer that changed objects. Effect, in this order:
+   `error` · `navigated` (URL/title, a closed dialog, another page's widgets) · `opened a dialog` · `showed feedback`
+   (a message, a validation line, the page changed in place) · `changed data` (a request whose answer changed
+   objects) · `NOTHING HAPPENED`. A request whose answer changed nothing, with nothing visible, is NOTHING HAPPENED:
+   a button calling an empty microflow is the dead wire this pass hunts. Not text inputs — that's `monkey-test.md`'s job.
+4. **Destructive clicks** (a microflow, nanoflow, save or delete action, or a caption like Delete/Approve/Reject/
+   Submit): `(save-app-data! 'sweep-<time>)` first; by default (`--restore per-click`) its restore (about
+   11 s) after each such click that sent a request, so every click sees the same data. `--restore per-page` is
+   faster, later clicks see earlier ones' data; `--restore none` or a failed save leaves them NOT CLICKED (counted).
+5. Cover every page in `module-review.md` §4a's page set — the one derived from the model, not
+   from which pages a journey happens to visit. Same denominator discipline: line 1 of `sweep.md` is
+   `S of N elements exercised`; "checked a few buttons" is not a claim.
 
 ## Verdict table
 
 | Observation | Verdict | What it means |
 |---|---|---|
-| URL changed to the expected/plausible target | PASS | wired |
-| DOM changed (modal opened, panel expanded, list refetched) with no URL change | PASS | wired, client-side |
-| A network request fired (microflow call, datasource refetch) | PASS | wired, even before confirming the UI reflects it yet |
-| Nothing observable at all — no URL/DOM/network/console change | **FAIL** | the exact defect this pass exists to catch |
-| An exception or error page appeared | **FAIL** | wired to something that breaks — worse than unwired, don't downgrade it |
+| URL changed to the expected/plausible target (`navigated`) | PASS | wired |
+| DOM changed (modal opened, panel expanded, list refetched) with no URL change (`opened a dialog`, `showed feedback`) | PASS | wired, client-side |
+| A request fired and its answer changed objects (`changed data`) | PASS | wired, even before confirming the UI reflects it yet |
+| Nothing observable at all — no URL/DOM/console change, no request that changed anything (`NOTHING HAPPENED`) | **FAIL** | the exact defect this pass exists to catch |
+| An exception or error page appeared (`error`) | **FAIL** | wired to something that breaks — worse than unwired, don't downgrade it |
 | Disabled, and the widget's own state explains it — a Data grid 2 pager when every row fits on one page; save on an unchanged form | **N/A (by design)** | counted in the denominator, with the explaining state recorded (`pager: 3 rows, page size 20`). Not a FAIL, and not a per-project excuse |
-| Element present in the snapshot but not actually interactable (disabled with no such explanation, zero-size, covered by an overlay) | **FAIL**, distinct reason | log the reason; an overlay swallowing a click is the direct-URL trap in procedure step 1, caught here mechanically instead of by luck |
+| Element on screen but not actually interactable (disabled with no such explanation, zero-size, covered by an overlay) | **FAIL**, distinct reason | log the reason; an overlay swallowing a click is the direct-URL trap in procedure step 1, caught here mechanically instead of by luck |
 | A conditional widget (`Visible:`/`Editable:`) the sweep never saw satisfied | **UNREACHED** | counted in the denominator with its condition shown; never dropped from it, never read as a pass |
-| Instrument absent / snapshot didn't return the element / session not live | **FAULT** | absence is never a pass — same discipline as `monkey-test.md`'s fourth row |
+| Instrument absent / route could not be opened / element not found again after the reset | **FAULT** | absence is never a pass — same discipline as `monkey-test.md`'s fourth row |
 
 **A PASS on "network request fired" is narrower than it looks.** It proves a wire exists, not
 that what's on the other end of it is correct — that a request fired is not proof it *succeeded*
@@ -124,6 +119,5 @@ wiring · <module> · <S> of <N> interactive elements swept, <P> pages   (N = DO
   it) at the per-element grain.
 - `skills/module-review.md` — stage 3 (PROVE) is where this rung runs; stage 4 (LOOK) §4c is
   where judgement on an ambiguous PASS (right target vs. merely *a* target) gets made.
-- The `playwright-cli` help: the command reference, session management, and selector rules
-  this pass is built on. This skill adds no new tooling on top of them.
+- `bin/look-shots.js` — the LOOK producer; the sweep requires it for the model read and the routes.
 - `skills/skills-over-scripts.md` — why the verdict table lives in prose and not in a script

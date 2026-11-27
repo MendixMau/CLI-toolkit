@@ -96,7 +96,7 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 | Trigger | File | Class: note / Mendix CLI translation |
 |---|---|---|
 | Gate per row, before the next row | skills/iterative-build-loop.md | T: next row only after this one passes: dry run clean, `apply`, merge, `(save!)`, `bin/mendix-gate.sh check` prints `GATE check PASS`, row's coverage items checked. The `done-` rename = TIMELOG row + `Step <n>` commit. Skip exec.sh, SP reopen. Loop: skills/mendixcli-build-loop.md |
-| After every page row | skills/ui-loop.md | T: `(save!)`, `(start-app! 'keep-data)` (read `(applied …)`: `reload` ~2 s, `restart` ~13 s for the domain model, no stop between), one lib.js `shot()`, four questions. No fidelity score; the owed-look list is kept by hand |
+| After every page row | skills/ui-loop.md | T: `(save!)`, `(start-app! 'keep-data)` (read `(applied …)`: `reload` ~2 s, `restart` ~13 s for the domain model, no stop between), one lib.js `shot()`, four questions. No fidelity score. Module LOOK: `node bin/look-shots.js <Module>` (every page as each role, 1280 + 390, review skeleton), fill each "what I saw" cell, `--close` |
 | Any claim that a UI works | <company-brain>/skills/verify-rendered-ui-by-looking.md | N |
 
 ### PROVE and RUN rows (testing)
@@ -112,7 +112,7 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 | Any UI test run | <company-brain>/skills/ui-safety-net.md | T: guards a–c (sign-out, error dialog, console/HTTP) hold. Guard d reads `.mxcli/runtime.log`: use `(app-log 'error)` over the action window. Skip OTel |
 | An e2e step reports a UI defect | skills/e2e-locators-that-lie.md | N: the shared copy is the newer one; PT copy also N |
 | Beyond the happy path | skills/unhappy-path-testing.md | T: DESCRIBE = `(page-view)` / `(entity-view)` for required fields and lengths |
-| Every module before done; a click does nothing | skills/wiring-sweep.md | T: `playwright-cli` (must be on PATH; the kit does not install it) or lib.js. Element list from `(page-view 'M.P)`, page set from `(documents 'Page 'M)` |
+| Every module before done; a click does nothing | skills/wiring-sweep.md | T: `node bin/wiring-sweep.js <Module>` (lib.js + MCP; writes `.claude/loop/sweep/<Module>/sweep.md`). Element list from `(page-view 'M.P)`, page set from `(documents 'Page 'M)`; destructive clicks restored with `restore-app-data!` |
 | Fuzz net after journeys pass | skills/monkey-test.md | T: rules hold. NOT RUN with the reason, or a lib.js script with `(app-trace 100)` and `(app-log 'error)` as the server arm |
 | A grid or list shows empty | skills/empty-widget-triage.md | T: UI / data / security split holds. SHOW SECURITY MATRIX = `(role-matrix 'M)`; DESCRIBE ENTITY = `(entity-view 'M.E)`; rebuild = `(start-app! 'keep-data)`; no OQL count |
 | Validation messages vanish; date input odd | <company-brain>/skills/mendix-runtime-validation-race-and-native-date.md | N |
@@ -123,7 +123,7 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 
 | Trigger | File | Class: note / Mendix CLI translation |
 |---|---|---|
-| Is the module done | skills/module-review.md | T: 1–2 = helper `apply` + `bin/mendix-gate.sh check`; 3 PROVE = lib.js journeys + wiring sweep; 4 LOOK over every page of `(documents 'Page 'M)`; design-audit.js, page-audit.js and look-ledger reshoot are not runnable here (they need mxcli), so 4c–4e unaided and say so; 5 confirm with the denominator |
+| Is the module done | skills/module-review.md | T: 1–2 = helper `apply` + `bin/mendix-gate.sh check`; 3 PROVE = lib.js journeys + wiring sweep; 4 LOOK over every page of `(documents 'Page 'M)` with `bin/look-shots.js`; design-audit.js, page-audit.js and look-ledger reshoot are not runnable here (they need mxcli), so 4c–4e unaided and say so; 5 confirm with the denominator |
 | Model side of the review | server skill `mendix-review` (load with `(skill 'mendix-review)`) | Mendix CLI: `(review-view 'M)`, `(unused-documents 'M)`, `(naming-view 'M)` |
 | Every 2–3 modules | skills/process-coherence-pass.md | T: QUAL004 / catalog graph = `(unused-documents 'M)`, `(module-edges '(M ...))`, `(usages)`, `(pages-showing 'M.E)`. Count modules by hand (no coherence-cadence input) |
 | Loop bodies in a module | skills/microflow-loop-antipatterns.md | T: `(loop-pitfalls 'M.MF)` + `(microflow-view 'M.MF)` in place of app-facts MDL |

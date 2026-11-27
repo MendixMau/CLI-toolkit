@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+# Usage: bash tests/wave2/test-look-sweep.sh [path-to-toolkit-root]
+#
+# test-look-sweep.sh — the LOOK producer (project-bin/look-shots.js) and the wiring sweep (project-bin/wiring-sweep.js)
+# parse REAL Mendix CLI 11.16.1 answers, and the look/sweep obligations read what they write.
+#
+# Golden input, captured (CLAUDE.md "Shipping an instrument" rule 1), from the copy of the second field build
+# (Mendix CLI 11.16.1, Linux x64), fixtures/look-sweep/:
+#   model-reads.json   the 15 MCP `read` answers readModel() asked for: (documents 'Page 'Requisitions),
+#                      (navigation-view), (security-view), and per page (widget-names), (page-view), allowedRoles
+#   sweep.md           bin/wiring-sweep.js's output on the running app
+#   ui-review.html     bin/look-shots.js's report, "what I saw" cells filled by the reviewer
+# Asserted: 4 pages; 7 clickable model widgets (3 + 2 + 2 + 0); 3 user roles; 2 home pages; 3 menu items; the
+# derived routes; the sweep's "S of N" line; the look obligation PASS on the filled report and FAULT with one cell
+# emptied or removed; the sweep obligation PASS on the captured sweep.md.
+# No app, no browser, no MCP server: readModel() takes the captured answers as its read function.
+set -uo pipefail
+TK="$(cd "${1:-$(dirname "$0")/../..}" && pwd)"
+FX="$TK/tests/wave2/fixtures/look-sweep"
+OBCHECK="$TK/bin/lib/obligation-check.sh"
+for f in "$TK/project-bin/look-shots.js" "$FX/model-reads.json" "$FX/sweep.md" "$FX/ui-review.html" "$OBCHECK"; do
+  [ -r "$f" ] || { echo "missing $f"; exit 2; }
+done
+command -v node >/dev/null 2>&1 || { echo "SKIP: no node"; exit 0; }
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/look-sweep.XXXXXX")"
+trap '[ -n "${KEEP:-}" ] || rm -rf "$WORK"' EXIT
+PASS=0; FAIL=0
+ok()  { PASS=$((PASS+1)); printf '  ok   %s\n' "$1"; }
+bad() { FAIL=$((FAIL+1)); printf '  FAIL %s\n' "$1"; }
+
+echo "== T1: the model parse of the captured answers =="
+out="$(node -e '
+const S = require(process.argv[1]); const R = require(process.argv[2]);
+S.readModel("Requisitions", async s => { if (!(s in R)) throw new Error("not captured: " + s); return R[s]; }).then(m => {
+  const r = S.deriveRoutes(m, {});
+  const click = m.pages.map(p => m.info[p].widgets.filter(w => w.clickable).length);
+  console.log("pages=" + m.pages.length);
+  console.log("clickable=" + click.reduce((a, b) => a + b, 0) + " per-page=" + click.join(","));
+  console.log("roles=" + Object.keys(m.userRoles).length + " homes=" + m.homes.length + " menu=" + m.menu.length);
+  console.log("change=" + m.pages.flatMap(p => m.info[p].widgets.filter(w => w.mayChangeData).map(w => w.name)).sort().join(","));
+  for (const p of m.pages) console.log("route " + p + " = " + (r.routes[p] || []).map(x => x.role + ":" + x.how).join(" | "));
+}).catch(e => { console.log("ERR " + e.message); process.exit(1); });
+' "$TK/project-bin/look-shots.js" "$FX/model-reads.json" 2>&1)"
+echo "$out" | sed 's/^/     /'
+grep -qx 'pages=4' <<<"$out" && ok "4 pages from (documents 'Page 'Requisitions)" || bad "page count"
+grep -qx 'clickable=7 per-page=3,2,2,0' <<<"$out" && ok "7 clickable model widgets (3,2,2,0)" || bad "clickable widget count"
+grep -qx 'roles=3 homes=2 menu=3' <<<"$out" && ok "3 user roles, 2 home pages, 3 menu items" || bad "navigation/security parse"
+grep -qx 'change=approveButton,rejectButton,saveButton,submitButton' <<<"$out" && ok "4 data-changing (destructive) actions" || bad "destructive classification"
+grep -q 'route Requisitions.Approver_Home = Approver:home page$' <<<"$out" && ok "Approver_Home: Approver's own home page" || bad "role home page route"
+grep -q 'route Requisitions.Requisition_Edit = .*Requester:home page > Requester_Home > newButton' <<<"$out" && ok "Requisition_Edit reached through a button of a reached page" || bad "button route"
+grep -q 'route Requisitions.Department_Overview = .*Approver:home page > menu "Departments"' <<<"$out" && ok "Department_Overview through the menu" || bad "menu route"
+
+echo "== T2: the captured sweep.md states its denominator and every bad row =="
+first="$(head -1 "$FX/sweep.md")"
+s="$(grep -oE '^[0-9]+ of [0-9]+ elements exercised' <<<"$first")"
+[ -n "$s" ] && ok "line 1: $s" || bad "line 1 has no 'S of N elements exercised'"
+rows="$(grep -c '^| [^-P]' "$FX/sweep.md")"; n="$(awk '{print $3}' <<<"$s")"
+[ "$rows" = "$n" ] && ok "$rows table rows = N ($n)" || bad "table rows $rows != N $n"
+nh="$(grep -oE '[0-9]+ NOTHING HAPPENED' <<<"$first" | awk '{print $1}')"
+listed="$(grep -c '^- NOTHING HAPPENED:' "$FX/sweep.md")"
+[ "$nh" = "$listed" ] && ok "$nh NOTHING HAPPENED counted = $listed listed" || bad "NOTHING HAPPENED count $nh vs listed $listed"
+
+# A project for the obligation check: one opened module, the captured artifacts, shots >= 10 KB at the cited paths.
+P="$WORK/p"; mkdir -p "$P/architecture/modules/Requisitions" "$P/design/ui-reviews" "$P/.claude/loop/sweep/Requisitions"
+printf '# Requisitions\n' > "$P/architecture/modules/Requisitions/module-brief.md"
+printf '# PROJECT\n' > "$P/PROJECT.md"
+cp "$FX/sweep.md" "$P/.claude/loop/sweep/Requisitions/sweep.md"
+REP="$P/design/ui-reviews/ui-review-Requisitions-2026-11-27.html"
+grep -oE 'PROOF-OF-LOOK: [^ ]+ = [^<]+' "$FX/ui-review.html" | sed 's/^.* = //' | while IFS= read -r s; do
+  mkdir -p "$(dirname "$P/design/ui-reviews/$s")"; head -c 12000 /dev/urandom > "$P/design/ui-reviews/$s"; done
+look() { cp "$1" "$REP"; bash "$OBCHECK" "$P" 2>/dev/null | grep '^Obligation look '; }
+
+echo "== T3: look obligation on the filled report -> PASS =="
+l="$(look "$FX/ui-review.html")"; echo "     $l"
+grep -q 'PASS' <<<"$l" && ok "filled report discharges look" || bad "filled report did not PASS"
+cites="$(grep -c 'PROOF-OF-LOOK:' "$FX/ui-review.html")"; cells="$(grep -c 'data-saw=' "$FX/ui-review.html")"
+[ "$cells" = 4 ] && [ "$cites" -ge 4 ] && ok "$cells what-I-saw cells, $cites PROOF-OF-LOOK lines" || bad "cells $cells / citations $cites"
+
+echo "== T4: one cell emptied -> FAULT naming the page =="
+sed -E '0,/<div class="saw" data-saw="([^"]+)">[^<]*/s//<div class="saw" data-saw="\1">/' "$FX/ui-review.html" > "$WORK/empty.html"
+l="$(look "$WORK/empty.html")"; echo "     $l"
+grep -q 'FAULT' <<<"$l" && grep -q 'WHAT-I-SAW missing or empty:.*(empty)' <<<"$l" && ok "empty cell refused" || bad "empty cell accepted"
+
+echo "== T5: one cell removed -> FAULT (cell removed) =="
+sed -E '0,/<div class="saw" data-saw="[^"]+">[^<]*<\/div>/s///' "$FX/ui-review.html" > "$WORK/removed.html"
+l="$(look "$WORK/removed.html")"; echo "     $l"
+grep -q 'FAULT' <<<"$l" && grep -q '(cell removed)' <<<"$l" && ok "removed cell refused" || bad "removed cell accepted"
+
+echo "== T6: a hand-written report (no LOOK-SKELETON line) is judged as before =="
+grep -v 'LOOK-SKELETON:' "$WORK/empty.html" > "$WORK/hand.html"
+l="$(look "$WORK/hand.html")"; echo "     $l"
+grep -q 'PASS' <<<"$l" && ok "no marker, no what-I-saw rule (no retro-brick)" || bad "rule applied to a report without the marker"
+
+echo "== T7: sweep obligation reads the captured sweep.md =="
+l="$(bash "$OBCHECK" "$P" 2>/dev/null | grep '^Obligation sweep ')"; echo "     $l"
+grep -q 'PASS' <<<"$l" && ok "sweep discharged" || bad "sweep not discharged"
+
+echo "== T8: look-shots.js --close refuses an empty cell, accepts the filled report =="
+Q="$WORK/q"; mkdir -p "$Q/design/ui-reviews"
+cp "$WORK/empty.html" "$Q/design/ui-reviews/ui-review-Requisitions-2026-11-27.html"
+node "$TK/project-bin/look-shots.js" Requisitions --close --date 2026-11-27 --root "$Q" >/dev/null 2>&1; rc=$?
+[ "$rc" = 1 ] && ok "--close exit 1 on an empty cell" || bad "--close exit $rc on an empty cell"
+cp "$FX/ui-review.html" "$Q/design/ui-reviews/ui-review-Requisitions-2026-11-27.html"
+node "$TK/project-bin/look-shots.js" Requisitions --close --date 2026-11-27 --root "$Q" >/dev/null 2>&1; rc=$?
+[ "$rc" = 0 ] && grep -q '4 of 4 pages reviewed' "$Q/design/ui-reviews/ui-review-Requisitions-2026-11-27.html" && ok "--close exit 0 and headline '4 of 4 pages reviewed'" || bad "--close on the filled report: exit $rc"
+
+echo
+echo "test-look-sweep: $PASS passed, $FAIL failed"
+[ "$FAIL" = 0 ]

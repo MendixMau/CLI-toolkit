@@ -108,6 +108,8 @@ MXTK_AGENTS_STAGE_BUILD="build-agent.md gate-agent.md test-agent.md review-agent
 # format, so page-fidelity.js, check-page-shell.sh and check-prototype-links.js resolve it as a
 # sibling too.
 # look-shots.js joined on 2026-10-29 (speed experiment E2): look-ledger.sh shots runs it to map journey screenshots to pages.
+# Since 2026-11-27 it is also the LOOK producer on the Mendix CLI route, and wiring-sweep.js (the sweep) requires it
+# as its sibling: they install as a PAIR, with _common.sh for look-ledger.sh (field run build2 F2-5, F2-6).
 # look-ledger.sh joined on 2026-10-02 with exec.sh's LOOK-owed call: exec.sh resolves it as its
 # own sibling, and the PostToolUse(Read) hook install-claude-permissions.sh writes runs
 # `bash bin/look-ledger.sh seen`. Two unattended builds built every page and opened no
@@ -129,7 +131,7 @@ MXTK_AGENTS_STAGE_BUILD="build-agent.md gate-agent.md test-agent.md review-agent
 # runs it per module (informational; see project-bin/mf-canvas-facts.py header).
 # model-scope.py joined on 2026-10-21: it imports mxpatch.py (and through it mxunit_bson.py) from
 # its own directory. It puts back units a write changed only in XPath whitespace (mxcli#1596).
-MXTK_PROJECT_BIN="process-map.js process-map.template.html assemble-prototype.js prototype-route.js check-prototype-links.js _common.sh _claims.sh look-ledger.sh look-shots.js harness-scan.sh check-root-clean.sh coverage-preflight.sh progress-report.py done-drift-check.sh render-improvement-register.sh check-design-portability.sh check-design-reaches-app.sh check-staged-secrets.sh mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh mcp-call.py mendix-mcp.sh mendix-mcp-bridge.py run-settings.scm mendix-linux mendix-container.sh mendix-java.sh mendix-postgres-run.sh mendix-bin.sh"
+MXTK_PROJECT_BIN="process-map.js process-map.template.html assemble-prototype.js prototype-route.js check-prototype-links.js _common.sh _claims.sh look-ledger.sh look-shots.js wiring-sweep.js harness-scan.sh check-root-clean.sh coverage-preflight.sh progress-report.py done-drift-check.sh render-improvement-register.sh check-design-portability.sh check-design-reaches-app.sh check-staged-secrets.sh mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh mcp-call.py mendix-mcp.sh mendix-mcp-bridge.py run-settings.scm mendix-linux mendix-container.sh mendix-java.sh mendix-postgres-run.sh mendix-bin.sh"
 # mendix-bin.sh joined on 2026-11-25: every Mendix CLI script above sources it as its sibling
 # (`. "$(dirname "$0")/mendix-bin.sh"`), so a project that got mendix-gate.sh from a sync without it
 # could not run a gate. init-project.sh installs it in the same loop as the others; it is a plain

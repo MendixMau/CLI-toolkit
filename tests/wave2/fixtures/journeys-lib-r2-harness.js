@@ -122,21 +122,36 @@ function loginPage({ refuse, message = 'The username or password you entered is 
     dp = dlg(false, '');
     ok(await lib.messageDialog(dp, 10) === null, 'messageDialog: null when no message dialog shows');
 
-    // ---- build2 F-11: nav(page, caption), the top-menu item (selector from build2 tests/journeys/common.js) ----
-    const navPage = (count) => {
-      const st = { sels: [], clicks: 0, settled: 0 };
-      return { st, waitForLoadState: async () => { st.settled++; }, waitForFunction: async () => {}, waitForTimeout: async () => {},
-               locator: sel => { st.sels.push(sel); return { count: async () => count, first: () => ({ click: async () => { st.clicks++; } }) }; } };
+    // ---- build2 F-11: nav(page, caption). The layout renders the menu twice (top bar and sidebar), one copy hidden or
+    // off screen at a given width; nav clicks the first ON-SCREEN item whose text or title is the caption, presses the
+    // sidebar toggle once when none is on screen, and throws when still none is.
+    const navPage = (items, opts = {}) => {
+      const st = { clicked: [], settled: 0, toggled: 0 };
+      const item = it => ({
+        innerText: async () => it.text || '', getAttribute: async () => it.title || null,
+        boundingBox: async () => (it.box === undefined ? { x: 10, y: 10, width: 80, height: 20 } : it.box),
+        click: async () => { st.clicked.push(it.id); }
+      });
+      const list = () => (st.toggled && opts.afterToggle ? opts.afterToggle : items);
+      return { st, viewportSize: () => ({ width: opts.width || 1280, height: 800 }),
+        waitForLoadState: async () => { st.settled++; }, waitForFunction: async () => {}, waitForTimeout: async () => {},
+        locator: sel => {
+          if (/toggle/.test(sel)) return { first: () => ({ count: async () => (opts.toggle ? 1 : 0), click: async () => { st.toggled++; } }) };
+          return { count: async () => list().length, nth: i => item(list()[i]) };
+        } };
     };
-    let np = navPage(2);
+    let np = navPage([{ id: 'side', text: 'My requisitions', box: null }, { id: 'top', text: 'My  requisitions' }]);
     await lib.nav(np, 'My requisitions');
-    ok(np.st.sels[0] === '.mx-navbar-item a[title="My requisitions"]' && np.st.clicks === 1 && np.st.settled === 1,
-      'nav: clicks the first .mx-navbar-item a[title="<caption>"] once, then settles', np.st);
-    np = navPage(1); await lib.nav(np, 'Say "hi"');
-    ok(np.st.sels[0] === '.mx-navbar-item a[title="Say \\"hi\\""]', 'nav: a quote in the caption is escaped in the selector', np.st.sels);
-    np = navPage(0); err = '';
+    ok(np.st.clicked.join() === 'top' && np.st.settled >= 1, 'nav: skips the hidden copy, clicks the visible item (text normalised), then settles', np.st);
+    np = navPage([{ id: 'icon', text: '', title: 'Say "hi"' }]); await lib.nav(np, 'Say "hi"');
+    ok(np.st.clicked.join() === 'icon', 'nav: matches an icon-only item by its title', np.st);
+    np = navPage([{ id: 'off', text: 'Departments', box: { x: -300, y: 0, width: 200, height: 20 } }], { width: 390, toggle: true,
+      afterToggle: [{ id: 'on', text: 'Departments' }] });
+    await lib.nav(np, 'Departments');
+    ok(np.st.toggled === 1 && np.st.clicked.join() === 'on', 'nav: an off-screen sidebar item makes it press the toggle once, then click', np.st);
+    np = navPage([]); err = '';
     try { await lib.nav(np, 'Departments'); } catch (e) { err = e.message; }
-    ok(/no top-menu item with caption "Departments"/.test(err) && np.st.clicks === 0, 'nav: no such item throws, nothing clicked', err);
+    ok(/no on-screen menu item "Departments"/.test(err) && np.st.clicked.length === 0, 'nav: no such item throws, nothing clicked', err);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   console.log('SCORE: ' + P + '/' + (P + F));
   process.exit(F ? 1 : 0);

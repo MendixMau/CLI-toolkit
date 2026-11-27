@@ -237,10 +237,10 @@ _look_status_ex() {
 
 # cmd_shots [findings.json...] — rebuild shots.tsv from journey findings, then list every OWED page
 # as OPEN (a journey shot of it exists: open the PNG) or UNREACHED (none does). Reads the model
-# only with SHOW/DESCRIBE. Fail-open: exit 0 whatever happens, so journey-runner can call it.
+# only through MCP read (look-shots.js --model-tsv). Fail-open: exit 0 whatever happens, so journey-runner can call it.
 cmd_shots() {
   [ -s "$OWED" ] || { echo "look shots: no owed pages (no $OWED)"; return 0; }
-  local owed_pages owed_rows mx mpr tmp f found="" rc mods why="" q
+  local owed_pages owed_rows tmp f found="" mods why=""
   owed_rows="$(look_status | awk -F'\t' '$1 == "OWED" { print $2 "\t" $3 }')"
   owed_pages="$(printf '%s\n' "$owed_rows" | cut -f1 | sed '/^$/d')"
   if [ -z "$owed_pages" ]; then echo "look shots: 0 page(s) owed a LOOK"; return 0; fi
@@ -248,34 +248,19 @@ cmd_shots() {
   if [ $# -gt 0 ]; then found="$*"; else
     found="$(find "$PROJECT_ROOT/${LOOK_ARTIFACTS_DIR:-tests/e2e/artifacts}" -maxdepth 3 -name 'journey-findings*.json' ! -name '*-control*.json' 2>/dev/null | sort | tr '\n' ' ')"
   fi
-  mx="${MXCLI:-$(find_project_mxcli 2>/dev/null || true)}"; mpr="$(find_mpr 2>/dev/null || true)"
   : > "$tmp/widgets.tsv"; : > "$tmp/pages.tsv"; : > "$tmp/shots.tsv"
   if [ -z "${found// /}" ]; then why="no journey-findings*.json under ${LOOK_ARTIFACTS_DIR:-tests/e2e/artifacts} (no journey run yet)"
-  elif [ -z "$mx" ] || [ ! -x "$mx" ] || [ -z "$mpr" ]; then why="no project mxcli or .mpr to read widget names from"
   elif ! command -v node >/dev/null 2>&1; then why="no node"
+  elif [ -z "${MENDIX_MCP_TOKEN:-}" ]; then why="MENDIX_MCP_TOKEN not set: eval \"\$(bin/mendix-serve.sh env)\" to read the pages and widgets from the model"
   else
-    # Every page of the owed pages' modules, so "the one page with this widget" is judged against
-    # its neighbours, not only against the pages that happen to be owed.
+    # Every page of the owed pages' modules, so "the one page with this widget" is judged against its neighbours,
+    # not only against the pages that happen to be owed. Read from the model through the MCP server
+    # ((documents 'Page 'M), (widget-names 'M.P)); it was mxcli SHOW PAGES / DESCRIBE PAGE (F2-5, field run build2).
     mods="$(printf '%s\n' "$owed_pages" | sed 's/\..*//' | sort -u)"
-    for f in $mods; do
-      # the url column is read by header position, not by a guessed offset
-      "$mx" -p "$mpr" -c "SHOW PAGES IN $f" 2>/dev/null | awk -F'|' -v OFS='\t' '
-        /^\| *Qualified Name/ { for (i=1; i<=NF; i++) { h=$i; gsub(/ /, "", h); if (h == "url") uc=i }; next }
-        $2 ~ /^ *[A-Za-z_][A-Za-z0-9_]*\.[A-Za-z_][A-Za-z0-9_]* *$/ { n=$2; gsub(/ /, "", n); u=(uc ? $uc : ""); gsub(/ /, "", u); print n, u }' >> "$tmp/pages.tsv"
-    done
-    cut -f1 "$tmp/pages.tsv" | sort -u > "$tmp/all.txt"
-    if [ ! -s "$tmp/all.txt" ]; then why="SHOW PAGES listed no page"
-    else
-      q=""; while IFS= read -r f; do q="${q:+$q; }DESCRIBE PAGE $f"; done < "$tmp/all.txt"
-      "$mx" -p "$mpr" -c "$q" > "$tmp/desc.out" 2>/dev/null; rc=$?
-      if [ "$rc" -ne 0 ]; then why="DESCRIBE PAGE exit $rc"
-      else
-        # "create or modify page Module.Name" opens each page; widget heads are "<type> <name> (" or "{"
-        awk -v OFS='\t' '
-          /^create or (modify|replace) page / { p=$5; next }
-          /^[ \t]*[a-z][a-z0-9]*[ \t]+[A-Za-z_][A-Za-z0-9_]*[ \t]*[({]/ && p != "" && $1 != "create" { w=$2; sub(/[({].*/, "", w); print p, w }' "$tmp/desc.out" | sort -u > "$tmp/widgets.tsv"
-        [ -s "$tmp/widgets.tsv" ] || why="DESCRIBE PAGE gave no widget names"
-      fi
+    # shellcheck disable=SC2086
+    if ! node "$(dirname "$0")/look-shots.js" --model-tsv "$tmp" $mods >/dev/null 2>"$tmp/model.err"; then why="model read failed: $(head -c 200 "$tmp/model.err")"
+    elif [ ! -s "$tmp/pages.tsv" ]; then why="(documents 'Page ...) listed no page"
+    elif [ ! -s "$tmp/widgets.tsv" ]; then why="(widget-names ...) gave no widget names"
     fi
   fi
   if [ -z "$why" ]; then
