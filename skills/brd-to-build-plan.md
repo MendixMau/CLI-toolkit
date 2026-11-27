@@ -528,7 +528,7 @@ Before any grant script, decide and document:
 
 **⛔ Demo user password rules — read before writing any security script:**
 
-- **Never touch MxAdmin in a row script.** `bin/init-project.sh --blank` sets a generated administrator password (kept in `~/.mendix-mcp/<project>.admin-password`, never printed) and app rule 8 (`mendixcli-app-rules.md`) says it must not be `1`. Do not wipe, reset or re-create MxAdmin; a row that does is wrong. An existing app still on `1`: one decision row to change it, before any shared deployment.
+- **Never touch MxAdmin in a row script.** `bin/init-project.sh --blank` sets a generated administrator password (in the committed model, like every app's; a copy in `~/.mendix-mcp/<project>.admin-password`; never printed) and app rule 8 (`mendixcli-app-rules.md`) says it must not be `1`. Do not wipe, reset or re-create MxAdmin; a row that does is wrong. An existing app still on `1`: one decision row to change it, before any shared deployment.
 - **Give every demo user one throwaway password.** Pick one value per project that meets the project's password policy (a demo user also needs security above Off, and a 12-character minimum is common — `walking-skeleton.md`). Record it in the build plan, reuse it for every demo user, and never use a real credential. Signing in as MxAdmin and switching demo user from inside the app still needs no password.
 - **The form that creates a demo user:** load server skill `mendix` (security section). No Mendix CLI form is quoted here on purpose; do not guess it.
 

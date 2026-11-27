@@ -168,7 +168,7 @@ built yet and claims nothing until it lands.
 
 | Moment | Budget | What runs |
 |---|---|---|
-| **Every apply** | ~1 minute (gate build, `iterative-build-loop.md` → Gate cost) | `read` dry run, `apply`, `(save!)`, `(diagnostics-of 'M 'error)` + `bin/mendix-gate.sh check`. Static STOP-row scan (planned: #349) and human-locked baselines (planned: #348) stay planned. Lint ratchet, snapshot, auto-restore: no Mendix CLI equivalent, skip. |
+| **Every apply** | ~1 minute (gate build, `iterative-build-loop.md` → Gate cost) | `apply` (`read` first if destructive), `(save!)`, `(diagnostics-of 'M 'error)` + `bin/mendix-gate.sh check`. Static STOP-row scan (planned: #349) and human-locked baselines (planned: #348) stay planned. Lint ratchet, snapshot, auto-restore: no Mendix CLI equivalent, skip. |
 | **Module done** | minutes | The module's journeys, unit tests if on (row above), the 390 + 1280 LOOK, the polish loop (`module-review.md`). New page or action has a test (planned: #354); that module's server-side security tests (planned: #352). |
 | **Build complete / deploy** | as needed | Every test and journey, once (rows above). Page × role smoke on the production DB engine (planned: #353); full security report (planned: #352); language/RTL layout, multi-language apps only (planned: #354). |
 

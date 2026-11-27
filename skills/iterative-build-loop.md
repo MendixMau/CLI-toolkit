@@ -100,7 +100,7 @@ Repeat for each module. This is a list, not a code block. Gates are named, not n
 3.  Extract the build checklist (mandatory, read-only, conditional, validation).
 4.  Sketch the page data-view nesting and derive the microflow signatures.
 5.  Create stub pages and microflows for forward references (own row, merged first).
-6.  **Gate: SYNTAX/MODEL, dry run (mandatory, never skip):** write `scripts/<row>.scm` and run it through MCP `read` (`bin/row.sh body <row>`) on the row's branch until it reports 0 errors and no new error diagnostics. It is the only gate that rejects a script before it changes anything, so a reference error costs seconds instead of a repair row. It does not prove the saved model builds; Gate: BUILD does.
+6.  **Gate: SYNTAX/MODEL (mandatory, never skip):** write `scripts/<row>.scm`, `bin/row.sh lint <row>` clean, then send the body (`bin/row.sh body <row>`) straight to MCP `apply` on the row's branch until it reports 0 errors and no new error diagnostics: a failed apply applies nothing, so a reference error still costs seconds, not a repair row. Preview with `read` first only for a destructive change (a removal, `'ours`/`'theirs`, the security level) or when unsure, then apply the same body (`mendixcli-lisp-rules.md` rule 12). It does not prove the saved model builds; Gate: BUILD does.
 7.  Write and apply the microflows (MCP `apply`, same body, same branch).
 8.  Write and apply the pages (following the screenshots top to bottom).
 9.  **Gate: BUILD (mandatory, never skip):** merge the branch (`(merge! '<branch> 'check)`, then `(merge! '<branch>)`, `dispatching.md`), `(save!)` alone or as the last form, then `bin/mendix-gate.sh check <row>` prints `GATE check PASS` (0 errors). Run `bin/mendix-gate.sh build <row>` (MxBuild) at the points `mendixcli-build-loop.md` "When MxBuild runs" names. The gate checks the saved model: **save, then check**, never the in-memory state. Read the verdict in `docs/progress/GATE-LOG.tsv`, not just an exit code.
@@ -201,11 +201,11 @@ Row scripts are `scripts/<row>.scm`, line 1 `(import (scheme base) (mendix))`, n
 
 ### Ordering of dependent writes
 
-A script must not reference an element that a later statement or later row creates. The dry run reports it; fix it by moving the creation above its first reference (or into an earlier row), never by suppressing the check. Order inside a module: enumerations and domain model, then security elements the pages need, then microflows, then pages, then navigation and seed data.
+A script must not reference an element that a later statement or later row creates. The failed `apply` (or a `read`) reports it; fix it by moving the creation above its first reference (or into an earlier row), never by suppressing the check. Order inside a module: enumerations and domain model, then security elements the pages need, then microflows, then pages, then navigation and seed data.
 
 ### Forward references
 
-A referenced page or microflow that does not exist makes the dry run fail. Pattern: row `<N>a` creates the stub targets and is merged and saved first; row `<N>` carries the real script with the forward references. Confirm a target exists before referencing it with `(find-name "X" 'Page)` or `(documents 'Page 'M)`.
+A referenced page or microflow that does not exist makes the `apply` fail (nothing is applied). Pattern: row `<N>a` creates the stub targets and is merged and saved first; row `<N>` carries the real script with the forward references. Confirm a target exists before referencing it with `(find-name "X" 'Page)` or `(documents 'Page 'M)`.
 
 **Stub pages and the LOOK.** No Mendix CLI equivalent of the fidelity log: there is no score. Say `stub` in the stub row's TIMELOG row; the real row's written LOOK is the one of record. Retro-declaring a page "just a stub" after a bad first LOOK does not reclassify it. A stub row is a promise: at module close, any page that is still a stub is an unfinished page wearing a stub label, the same finding as a page nobody looked at (`ui-preflight-pages.md` Step 5, `module-review.md` rubric row 6).
 

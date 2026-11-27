@@ -82,11 +82,11 @@ MxAdmin password is not `1`. Keep secret values out of the committed model when 
 how the start script puts them in.
 **ROUTE (V 11.16.1, probeC 08, 80, 81)** The local secret channel: the model keeps `DemoMode` and `DemoPassword` at an
 empty or off default; a local start reads `app/.mendix-cache/cli/constants.json` (keys `"<Module>.<Constant>"`) at each
-start, no model edit, no value in the model files (probeC 08, 81). `MX_<Module>_<Constant>` in the server's environment
-is UNVERIFIED (probeC 80). The platform demo users keep plain
+start, no model edit, no value in the model files. `MX_<Module>_<Constant>` in the server's environment
+is UNVERIFIED. The platform demo users keep plain
 passwords in the model; the blank template has two, on. `init-project.sh --blank` replaces the template's
-`adminPassword "1"` with a generated one, kept like the MCP token (`~/.mendix-mcp/<project>.admin-password`, mode 600,
-never printed). The route builds 1 and 2 passed: `fixture-seeding.md`, "Demo accounts by a DemoMode constant".
+`adminPassword "1"` with a generated one: in the committed model (plain text in `mprcontents/*.mxunit`, like every
+app's), copied to `~/.mendix-mcp/<project>.admin-password` (mode 600), never printed. Change it before any shared deployment. The route builds 1 and 2 passed: `fixture-seeding.md`, "Demo accounts by a DemoMode constant".
 **PROOF** Start with demo mode off: no demo account signs in. Start with it on: every DEMO-USERS row signs in.
 **GATE ROW (kit round 2)** Also read the committed Default configuration (the `.mpr` / `settings` as committed, not the
 running app): `DemoMode` is off, and no constant holds an API key, password or token. Round 2 shipped demo mode on in

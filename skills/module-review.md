@@ -13,7 +13,7 @@ looking. That is how a module ships with 31/31 green checks and a broken grid on
 
 ```
 1. BUILD    build-agent writes the row's Lisp (`scripts/<row>.scm`) on its own branch and
-            runs it as a `read` dry run until clean
+            lints it; `read` only if destructive
 2. GATE     lead runs `apply`, merges, `(save!)`, then `bin/mendix-gate.sh check`
             (`mendix check`, 0 errors) and `(diagnostics-of 'M 'error)`;
             gate-agent confirms 0 build errors, review queries clean

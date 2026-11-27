@@ -60,5 +60,5 @@ start-workflow and JavaScript-action calls all HAVE step kinds (step-kinds.md:11
 | a `start-app!` result | read it as a list, `(car r)` is `'app`; or ask `(app-status)` (rc.10) | `(assq 'url (cdr r))`: the rest is not all pairs |
 | first n items | `(take list n)` (rc.10) | `list-head` |
 
-A `read` is a dry run that applies nothing: build the whole script, run it once, read every error, fix them all, run
+A failed `apply` applies nothing, like a `read`: build the whole script, run it once, read every error, fix them all, run
 again; one probe per guess costs a model turn each. The order of work: `skills/mendixcli-lisp-rules.md`.

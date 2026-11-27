@@ -240,9 +240,13 @@ DENY=()
 # too, --dry-run included: a deny rule is a glob with no negation, so it cannot spare the dry run.
 # Every profile: `bin/*.sh:*` above allows the project scripts, and stopping the MCP server this
 # project started drops every unsaved model change (bin/mendix-serve.sh header), so it prompts.
+# The lint baseline is the same decision written by the Edit/Write tools instead of `lint --accept`: editing
+# docs/progress/LINT-ACCEPTED.tsv prompts too (independent re-review 2026-11-27). Edit() covers every file-editing
+# tool; `/` anchors at the project root, as `Edit(/**)` below. A Bash redirect is not covered (see the note above).
 ASK=(
   "Bash(*mendix-serve.sh stop*)"
   "Bash(*mendix-gate.sh*--accept*)"
+  "Edit(/docs/progress/LINT-ACCEPTED.tsv)"
 )
 
 # `project` profile: relative, committable, shared. mkdir/cp/mv/rm are not here — a Bash rule
@@ -283,6 +287,12 @@ fi
 # this script added it; a copy someone wrote by hand is left alone. event <TAB> command per line.
 SESSION_HOOK="bash bin/session-check.sh || true"
 RETIRED_HOOKS="SessionStart	$SESSION_HOOK"
+# Retired or narrowed permission entries (key <TAB> entry per line), the same mechanism for entries: `--check`
+# (also with --hooks-only, which is what sync-project.sh runs) fails while one this script added is still there,
+# and an install (also --hooks-only) removes it. Never one someone else wrote (not in the sidecar).
+# `mendix check` was allowed by itself until 2026-11-27; it writes files with -j/--sarif/--update-cache.
+RETIRED_ENTRIES_SHARED="allow	Bash(mendix check:*)"
+RETIRED_ENTRIES_LOCAL="allow	Bash($MENDIX check:*)"
 # The look hook runs from the project root, not from the cwd of whoever did the Read (#446). The
 # old form, `bash bin/look-ledger.sh seen || true`, exited 127 from any other cwd (a subagent in
 # a private copy, a shell in app/javasource) and `|| true` hid it: 30 pages owed, 1 seen.
@@ -301,7 +311,7 @@ require_py
 # for the local call (no hook, no deny entries belong in settings.local.json).
 _merge_group() {
   local settings_path="$1" sidecar_path="$2" mode="$3" hooks="$4" n_allow="$5" n_deny="$6"; shift 6
-  MXTK_RETIRED_HOOKS="${hooks:+$RETIRED_HOOKS}" "$PY" - "$settings_path" "$sidecar_path" "$mode" "$hooks" "$n_allow" "$n_deny" "$@" <<'PY'
+  MXTK_RETIRED_HOOKS="${hooks:+$RETIRED_HOOKS}" MXTK_RETIRED_ENTRIES="${MXTK_RETIRED_ENTRIES:-}" "$PY" - "$settings_path" "$sidecar_path" "$mode" "$hooks" "$n_allow" "$n_deny" "$@" <<'PY'
 import json, os, shutil, sys
 
 settings_path, sidecar_path, mode, hooks_arg, n_allow, n_deny, *rest = sys.argv[1:]
@@ -379,6 +389,30 @@ added_hooks = set(_side.get("hooks", []))
 retired = [tuple(l.split("\t", 1)) for l in os.environ.get("MXTK_RETIRED_HOOKS", "").splitlines() if "\t" in l]
 if _side.get("hook") and hook_specs and retired:
     added_hooks.add(retired[0][1])  # "hook": true meant the SessionStart session-check hook (pre-2026-10-02)
+# Retired or narrowed entries (key, entry): like retired hooks, only where the sidecar says this script added them.
+retired_entries = [tuple(l.split("\t", 1)) for l in os.environ.get("MXTK_RETIRED_ENTRIES", "").splitlines() if "\t" in l]
+_mine = {"allow": added, "deny": added_deny, "ask": added_ask}
+
+
+def stale_entries(d):
+    """(key, entry) present in d that this script added and no longer wants: a retired entry always; outside
+    --hooks-only also any sidecar entry the current profile dropped (what an install prunes)."""
+    perms = d.get("permissions", {}) or {}
+    out = [(k, e) for k, e in retired_entries if e in _mine.get(k, ()) and e in perms.get(k, [])]
+    if os.environ.get("MXTK_HOOKS_ONLY") != "1":
+        for k, want in (("allow", entries), ("deny", deny_entries), ("ask", ask_entries)):
+            out += [(k, e) for e in perms.get(k, []) if e in _mine[k] and e not in want and (k, e) not in out]
+    return out
+
+
+def drop_retired_entries(perms):
+    gone = []
+    for k, e in retired_entries:
+        if e in _mine.get(k, ()) and e in perms.get(k, []):
+            perms[k] = [x for x in perms[k] if x != e]
+            _mine[k].discard(e)
+            gone.append("%s %s" % (k, e))
+    return gone
 
 
 def drop_retired(d):
@@ -411,7 +445,8 @@ if mode == "check":
     # sync-project.sh (which repairs only when --hooks-only --check fails) removes it (C5, 2026-11-27).
     stale_hooks = [(ev, cmd) for ev, cmd in retired if cmd in added_hooks
                    and any(h.get("command") == cmd for g in d.get("hooks", {}).get(ev, []) or [] for h in g.get("hooks", []) or [])]
-    if missing or missing_deny or missing_ask or missing_hooks or stale_hooks:
+    stale = stale_entries(d)
+    if missing or missing_deny or missing_ask or missing_hooks or stale_hooks or stale:
         print("Missing entries in %s:" % settings_path)
         for m in missing:
             print("  " + m)
@@ -427,6 +462,8 @@ if mode == "check":
             print("  " + hook_label(h))
         for ev, cmd in stale_hooks:
             print("Retired hook still installed (an install removes it): hooks.%s: %s" % (ev, cmd))
+        for k, e in stale:
+            print("Retired or narrowed entry still installed (an install removes it): permissions.%s: %s" % (k, e))
         sys.exit(1)
     if hook_specs:
         print("All %d allow, %d deny, %d ask entries and %d hook(s) present in %s" % (len(entries), len(deny_entries), len(ask_entries), len(hook_specs), settings_path))
@@ -581,7 +618,7 @@ for spec in hook_specs:
         grp["hooks"] = [{"type": "command", "command": cmd}]
         d.setdefault("hooks", {}).setdefault(ev, []).append(grp)
     new_hooks.append(spec)
-retired_gone = drop_retired(d)
+retired_gone = drop_retired(d) + drop_retired_entries(perms)
 
 if HOOKS_ONLY and not new_hooks and not retired_gone:
     pass  # nothing to insert: leave the file byte for byte as it is
@@ -600,7 +637,7 @@ elif HOOKS_ONLY and orig_text is not None:
         for h in new_hooks:
             print("  + " + hook_label(h))
         for r in retired_gone:
-            print("  - " + r + "   (retired: the script it runs is not shipped)")
+            print("  - " + r + "   (retired)")
         sys.exit(3)
 else:
     write_json(settings_path, d)
@@ -631,7 +668,7 @@ if newly_added or newly_denied or newly_asked or new_hooks or pruned or retired_
     for c in replaced:
         print("  - hook (older form, replaced or removed): " + c)
     for r in retired_gone:
-        print("  - " + r + "   (retired: the script it runs is not shipped)")
+        print("  - " + r + "   (retired)")
 else:
     print("All permission entries already present in %s -- nothing to do" % settings_path)
 PY
@@ -658,12 +695,18 @@ if [ "$HOOKS_ONLY" -eq 1 ]; then
   # Hooks alone: no allow, deny or ask entries, nothing in settings.local.json, no pruning. A
   # project whose settings predate the hooks (or whose `mxcli init` rewrote the file) gets the
   # two hook lines back without its profile or its hand-edited allow-list being touched.
+  # The one exception: a retired entry this script added (RETIRED_ENTRIES_*) is reported and removed here too,
+  # in both files, so sync-project.sh (which runs --hooks-only) takes a narrowed allow out of an existing project.
   export MXTK_HOOKS_ONLY=1
-  _merge_group "$SETTINGS" "$SIDECAR" "$MODE" "$HOOKS" 0 0
-  exit $?
+  MXTK_RETIRED_ENTRIES="$RETIRED_ENTRIES_SHARED" _merge_group "$SETTINGS" "$SIDECAR" "$MODE" "$HOOKS" 0 0 || RC=$?
+  if [ -f "$SIDECAR_LOCAL" ]; then
+    MXTK_RETIRED_ENTRIES="$RETIRED_ENTRIES_LOCAL" _merge_group "$SETTINGS_LOCAL" "$SIDECAR_LOCAL" "$MODE" "" 0 0 || {
+      RC2=$?; [ "$RC2" -gt "$RC" ] && RC=$RC2; }
+  fi
+  exit "$RC"
 fi
-_merge_group "$SETTINGS" "$SIDECAR" "$MODE" "$HOOKS" "${#ENTRIES_SHARED[@]}" "${#DENY[@]}" "${ENTRIES_SHARED[@]}" ${DENY[@]+"${DENY[@]}"} ${ASK[@]+"${ASK[@]}"} || RC=$?
-_merge_group "$SETTINGS_LOCAL" "$SIDECAR_LOCAL" "$MODE" "" "${#ENTRIES_LOCAL[@]}" 0 "${ENTRIES_LOCAL[@]}" || {
+MXTK_RETIRED_ENTRIES="$RETIRED_ENTRIES_SHARED" _merge_group "$SETTINGS" "$SIDECAR" "$MODE" "$HOOKS" "${#ENTRIES_SHARED[@]}" "${#DENY[@]}" "${ENTRIES_SHARED[@]}" ${DENY[@]+"${DENY[@]}"} ${ASK[@]+"${ASK[@]}"} || RC=$?
+MXTK_RETIRED_ENTRIES="$RETIRED_ENTRIES_LOCAL" _merge_group "$SETTINGS_LOCAL" "$SIDECAR_LOCAL" "$MODE" "" "${#ENTRIES_LOCAL[@]}" 0 "${ENTRIES_LOCAL[@]}" || {
   RC2=$?
   [ "$RC2" -gt "$RC" ] && RC=$RC2
 }

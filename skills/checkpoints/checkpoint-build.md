@@ -13,7 +13,7 @@ This checkpoint fires at the close of Stage 4. Open the message with the generat
 → "Stage close-out and stage open"). It carries the plan, brief and ledger as produced (or
 PENDING), every Stage-4 decision, everything still open going into the build, the Stage-4
 gate line in plain words, and the Stage-5 open: what the build does and how it is worked
-and tested (dry run → apply → `(save!)` → check gate → happy path per row; build, gate, prove, LOOK
+and tested (apply, a `read` preview only when destructive → `(save!)` → check gate → happy path per row; build, gate, prove, LOOK
 per module with the denominator stated; live checklist in chat throughout), the governing
 skills and instruments, and the optional artifacts on offer. The brainstorm below then
 starts from a reader who knows where the project stands.

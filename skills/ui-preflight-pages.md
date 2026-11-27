@@ -199,8 +199,9 @@ Steps 1–4 are judgement and they are the substance. Step 5 is what a check can
 exists because **judgement performed correctly still shipped the wrong shell on ten pages out
 of ten**.
 
-1. Dry run: send the page forms through MCP `read` first; fix every error, run again.
-2. `apply`, then `(save!)`, then `bin/mendix-gate.sh check` (0 errors).
+1. Send the page forms straight to MCP `apply` (a failed apply applies nothing); fix every error, run again. A `read`
+   preview first only to replace or remove an existing page, or when unsure (`mendixcli-lisp-rules.md` rule 12).
+2. `(save!)`, then `bin/mendix-gate.sh check` (0 errors).
 3. Read the page back with `(page-view 'M.P)` and compare the page column, the layout and
    one H1 title against the wireframe by hand.
 

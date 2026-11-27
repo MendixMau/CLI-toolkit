@@ -62,7 +62,7 @@ turns.
    2026-09-27 on a field project (old toolchain), Claude Code's auto-mode classifier refused
    `python3 patch.py Marketplace.mpr` as "Irreversible Local Destruction"; the `.mpr` was
    git-tracked. On Mendix CLI nothing patches the `.mpr` directly: the change goes in
-   `scripts/<row>.scm`, through MCP `read` then `apply` (one transaction), or with no server
+   `scripts/<row>.scm`, through MCP `apply` (one transaction; `read` first only when destructive), or with no server
    running `bin/row.sh apply <row>`. That
    protects the model file and nothing else, so read what the script does outside the model
    before you run it. A project cannot widen the classifier any other way: Claude Code reads the classifier's trusted context (`autoMode`) only from the user's own

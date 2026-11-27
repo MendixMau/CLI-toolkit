@@ -59,7 +59,7 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 | User asks for a change mid-run | skills/change-intake.md | T: CR row in PROJECT.md `## Change log` before touching the model. MDL + `exec.sh --cr CR-NN` = the row script, CR id in its header comment and the `Step <n>` commit message |
 | Applying or proving a CR | skills/change-intake-detail.md | T: as the row above; proof a CR ran = script header + `Step <n>` commit, not a BUILD-LOG row |
 | Starting a helper or a fix round | skills/dispatching.md | T: model tier on every call (agents/ frontmatter); fresh agent, not fork. HAM's several-agents model: one lead-made branch per helper, ownership by module, layers, `'check` before each merge. The lead merges, saves and starts the app |
-| Stage 5 or 6 discipline | bin/runbook-slice.sh | T: no mxcli call. Run `runbook-slice.sh 5` / `6` for the gate rules only. BUILD = helper's Scheme on its branch; GATE = `read` dry run, `apply`, merge, `(save!)`, `bin/mendix-gate.sh check` |
+| Stage 5 or 6 discipline | bin/runbook-slice.sh | T: no mxcli call. Run `runbook-slice.sh 5` / `6` for the gate rules only. BUILD = helper's Scheme on its branch; GATE = `apply` (a `read` preview first only when destructive or unsure: lisp-rules rule 12), merge, `(save!)`, `bin/mendix-gate.sh check` |
 
 ### Before the first module
 
@@ -171,6 +171,6 @@ The full list with reasons is in HAM-PORT.md.
 ## 3. Agents
 
 The agents in `agents/` are the Mendix CLI versions (build-agent replaces mdl-agent). Their bodies follow the arm-B
-rewrite: a build helper writes Lisp on its own lead-made branch, `read` dry run until clean, `apply`, never merges,
+rewrite: a build helper writes Lisp on its own lead-made branch, `apply` (a `read` preview only when destructive or unsure, lisp-rules rule 12), never merges,
 never saves, never starts the app (`skills/dispatching.md`); the test helper never calls `start-app!`. ba-agent and
 architect-agent are Stage 2-4 roles and unchanged apart from a banner.

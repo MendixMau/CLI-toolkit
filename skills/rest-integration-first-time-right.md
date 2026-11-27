@@ -24,8 +24,8 @@ from the shapes in this file. Load server skill `mendix-integrations` (REST, JSO
 
 ## 1. The pattern, end to end
 
-Five documents, one page. Build in this order, one row each (script `scripts/<row>.scm`, dry run through
-MCP `read`, then `apply`, `(save!)`, `bin/mendix-gate.sh check`); each step has a read-back.
+Five documents, one page. Build in this order, one row each (script `scripts/<row>.scm`, MCP `apply`, a
+`read` preview only for a destructive change (`mendixcli-lisp-rules.md` rule 12), `(save!)`, `bin/mendix-gate.sh check`); each step has a read-back.
 
 ### 1.1 Filter object: one non-persistent entity per search page
 

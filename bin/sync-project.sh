@@ -1611,7 +1611,7 @@ if [ "$WIRED" -eq 1 ] && [ -x "$SCRIPT_DIR/install-harness-permissions.sh" ]; th
       echo "Would add: Claude Code hook (look-ledger seen) to .claude/settings.json"
       CHANGES=$((CHANGES + 1))
     elif "$SCRIPT_DIR/install-claude-permissions.sh" "$PROJECT_DIR" --hooks-only >/dev/null 2>&1; then
-      echo "Repaired: Claude Code hooks in .claude/settings.json (look-ledger seen added if missing; the retired session-check hook removed if this toolkit added it). Opt out: touch $PROJECT_DIR/.mxtk/no-hook-repair"
+      echo "Repaired: Claude Code hooks in .claude/settings.json (look-ledger seen added if missing; the retired session-check hook and retired allow entries such as Bash(mendix check:*) removed if this toolkit added them). Opt out: touch $PROJECT_DIR/.mxtk/no-hook-repair"
       CHANGES=$((CHANGES + 1))
     else
       warn "could not add the Claude Code look-ledger hook to $PROJECT_DIR/.claude/settings.json (hand-formatted or invalid JSON; it was not touched). Add the hook line yourself, or run:" \

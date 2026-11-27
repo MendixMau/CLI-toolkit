@@ -17,8 +17,8 @@
 #   tests/lib.js, scripts/, .gitignore lines
 # --blank <AppName>: when the project has no .mpr, `mendix create-project` into app/, then make it runnable
 #   (security CheckEverything + run-settings.scm, HAM-BUGS B-1..B-3) with `mendix run-lisp` BEFORE any server
-#   holds it; replace the template's administrator password "1" with a generated one (kept, like the MCP token, in
-#   ~/.mendix-mcp/<project dir>.admin-password, mode 600, never printed); seed docs/progress/LINT-ACCEPTED.tsv with
+#   holds it; replace the template's administrator password "1" with a generated one (stored in the model, so the
+#   committed repository holds it; a copy in ~/.mendix-mcp/<project dir>.admin-password, mode 600; never printed); seed docs/progress/LINT-ACCEPTED.tsv with
 #   exactly the 8 findings init and the blank template make, so the first `bin/mendix-gate.sh all` is not red. Without --blank an existing app is left exactly as it is (a harness arm already ran its blank-fix).
 #
 # Idempotent: never overwrites a file that exists (bin/ scripts are refreshed only when they still equal a
@@ -69,9 +69,14 @@ if [ -z "$MPR" ] && [ -n "$BLANK" ]; then
     [ -n "${MENDIX_TOOLCHAIN:-}" ] || for d in /Applications/*"Studio Pro 11.16"*.app; do [ -d "$d" ] && MENDIX_STUDIO_PRO_ROOT=$d; done
   fi
   [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ] || export MENDIX_STUDIO_PRO_ROOT
-  # The template's administrator password is "1" (app rule 8). A generated one goes into the model instead, kept like
-  # the MCP token: ~/.mendix-mcp/<project dir name>.admin-password, mode 600, outside the repo, never printed. The
-  # value reaches run-lisp in a mode-600 script file, not on the command line (ps shows arguments).
+  # The template's administrator password is "1" (app rule 8). Init generates one and writes it INTO THE MODEL: every
+  # Mendix app keeps its admin password in the model (ProjectSecurity, a plain-text mprcontents/*.mxunit file), so the
+  # committed repository holds it; that is the platform, not a toolkit choice. A copy for the person is kept in
+  # ~/.mendix-mcp/<project dir name>.admin-password (mode 600, outside the repo) and init never prints it. Change it
+  # before any shared deployment (deployment environments set their own admin password). The value reaches run-lisp
+  # in a mode-600 script file, not on the command line (ps shows arguments). run-lisp quotes the failing source line
+  # in its error output (11.16.1, scratch r6: an error on the adminPassword line printed the value), so a failure
+  # log is redacted before it is left behind.
   pwf="$HOME/.mendix-mcp/$PROJECT_NAME.admin-password"
   if [ ! -s "$pwf" ]; then
     (umask 077; mkdir -p "$HOME/.mendix-mcp"; printf 'Mx-%s\n' "$(od -An -N18 -tx1 /dev/urandom | tr -d ' \n')" > "$pwf")
@@ -85,11 +90,15 @@ if [ -z "$MPR" ] && [ -n "$BLANK" ]; then
     grep -v '^(import' "$TOOLKIT_ROOT/project-bin/run-settings.scm"
     echo "(save!)"; } > "$fscript"
   case "$MENDIX" in *mendix-linux) ;; *) resolve_java25 || exit 2 ;; esac  # container mode never uses the host JDK
-  "$MENDIX" run-lisp "$MPR" "$fscript" > "$PROJECT_DIR/.init-blank.log" 2>&1 \
-    || { echo "init: blank-app fix failed; see .init-blank.log" >&2; exit 2; }
-  rm -f "$PROJECT_DIR/.init-blank.log" "$fscript"
+  blog="$PROJECT_DIR/.init-blank.log"
+  if ! (umask 077; "$MENDIX" run-lisp "$MPR" "$fscript" > "$blog" 2>&1); then
+    pw="$(head -1 "$pwf")"; logtext="$(cat "$blog")"; red="<admin password: see $pwf>"
+    printf '%s\n' "${logtext//"$pw"/"$red"}" > "$blog"
+    echo "init: blank-app fix failed; see .init-blank.log" >&2; exit 2
+  fi
+  rm -f "$blog" "$fscript"
   say "blank app made runnable (security CheckEverything, MicroflowConstants + DB custom settings; HAM-BUGS B-1..B-3)"
-  say "administrator password: generated into the model, kept in ~/.mendix-mcp/$PROJECT_NAME.admin-password (mode 600, not printed); change it before any shared deployment"
+  say "administrator password: generated (not 1) and stored in the model, which you commit: the repository holds it. Your copy: ~/.mendix-mcp/$PROJECT_NAME.admin-password (mode 600; not printed). Change it before any shared deployment"
   say "app is named $BLANK; its first module is still MyFirstModule: rename it (server skill mendix-new-app) before the first row"
   # The lint baseline starts with exactly the 8 findings init and the blank template make (F2-2: a new project must not
   # start red because of the toolkit), each naming its cause. Anything else, or one more of these, still fails lint.
@@ -276,7 +285,10 @@ else:
               *[f"Edit(/{tk}/{d}/**)" for d in ("skills", "agents", "bin", "project-bin", "ham")],  # //abs = absolute path in Claude Code permission rules; Edit() covers every file-editing tool; Write() rules are warned about and never matched (Claude Code 2.1.327)
               "Edit(~/Mendix/mxcli-project-toolkit/**)"]:
         if d not in deny: deny.append(d)
-    json.dump(s, open(p, "w"), indent=2); print("init: .claude/settings.json (env + denies merged)")
+    # Accepting a lint finding is a person's decision: editing the baseline file prompts, like `lint --accept`.
+    ask = s["permissions"].setdefault("ask", [])
+    if "Edit(/docs/progress/LINT-ACCEPTED.tsv)" not in ask: ask.append("Edit(/docs/progress/LINT-ACCEPTED.tsv)")
+    json.dump(s, open(p, "w"), indent=2); print("init: .claude/settings.json (env + denies + ask merged)")
 p = os.path.join(root, ".mcp.json"); m = load(p) if os.path.exists(p) else {}
 if m is None: print("init: skip .mcp.json (not valid JSON, left as is)")
 else:
@@ -316,7 +328,7 @@ gi="$PROJECT_DIR/.gitignore"; touch "$gi"
 # <App>.mpr.lock behind (field run build1 F-18: both landed in model commits and made the LOOK stale). A build does
 # not need either: create-portable-package PASSES with theme-cache/ deleted (scratch r2s, 11.16.1). Not ignored on
 # purpose: javasource/ and javascriptsource/ (the build rewrites them, and they hold the app's Java and JS actions).
-for l in .mendix-serve/ .mendix-cache/ deployment/ app/.mendix-cache/ app/deployment/ theme-cache/ '*.mpr.lock' .mendix-port docs/packs/ node_modules/ test-results/; do
+for l in .mendix-serve/ .mendix-cache/ deployment/ app/.mendix-cache/ app/deployment/ theme-cache/ '*.mpr.lock' .mendix-port docs/packs/ node_modules/ test-results/ .init-blank.log; do
   grep -qxF "$l" "$gi" || echo "$l" >> "$gi"
 done
 [ "$SOURCES_MODE" = ignore ] && { grep -qxF "sources/" "$gi" || echo "sources/" >> "$gi"; }
