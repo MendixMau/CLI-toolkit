@@ -12,7 +12,9 @@
 #   ui-review.html     bin/look-shots.js's report, "what I saw" cells filled by the reviewer
 # Asserted: 4 pages; 7 clickable model widgets (3 + 2 + 2 + 0); 3 user roles; 2 home pages; 3 menu items; the
 # derived routes; the sweep's "S of N" line; the look obligation PASS on the filled report and FAULT with one cell
-# emptied or removed; the sweep obligation PASS on the captured sweep.md.
+# emptied or removed, with every look-shots.js trace deleted (manifest key, date key on the route), PASS + WARN on a
+# hand-written report dated before the cells, and judged on the module's own report only; the sweep obligation PASS
+# on the captured sweep.md.
 # No app, no browser, no MCP server: readModel() takes the captured answers as its read function.
 set -uo pipefail
 TK="$(cd "${1:-$(dirname "$0")/../..}" && pwd)"
@@ -81,31 +83,54 @@ sed -E '0,/<div class="saw" data-saw="([^"]+)">[^<]*/s//<div class="saw" data-sa
 l="$(look "$WORK/empty.html")"; echo "     $l"
 grep -q 'FAULT' <<<"$l" && grep -q 'WHAT-I-SAW missing or empty:.*(empty)' <<<"$l" && ok "empty cell refused" || bad "empty cell accepted"
 
-echo "== T5: one cell removed -> FAULT (cell removed) =="
+echo "== T5: one cell removed -> FAULT (no WHAT-I-SAW cell) =="
 sed -E '0,/<div class="saw" data-saw="[^"]+">[^<]*<\/div>/s///' "$FX/ui-review.html" > "$WORK/removed.html"
 l="$(look "$WORK/removed.html")"; echo "     $l"
-grep -q 'FAULT' <<<"$l" && grep -q '(cell removed)' <<<"$l" && ok "removed cell refused" || bad "removed cell accepted"
+grep -q 'FAULT' <<<"$l" && grep -q '(no WHAT-I-SAW cell)' <<<"$l" && ok "removed cell refused" || bad "removed cell accepted"
 
-echo "== T6: a hand-written report (no LOOK-SKELETON line, no look-shots manifest) is judged as before =="
+# A report with every look-shots.js trace gone: no LOOK-SKELETON line, no "taken by bin/look-shots.js", no cell.
+sed -E '/LOOK-SKELETON:/d; /taken by bin\/look-shots\.js/d; s/<div class="saw" data-saw="[^"]+">[^<]*<\/div>//g' "$FX/ui-review.html" > "$WORK/bare.html"
+
+echo "== T6: off the route, a hand-written report (no marker, no cell, no manifest) is judged as before =="
+l="$(look "$WORK/bare.html")"; echo "     $l"
+grep -q 'PASS' <<<"$l" && ok "no marker, no cell, no manifest: no what-I-saw rule (no retro-brick)" || bad "rule applied to a hand-written report"
 grep -v 'LOOK-SKELETON:' "$WORK/empty.html" > "$WORK/hand.html"
 l="$(look "$WORK/hand.html")"; echo "     $l"
-grep -q 'PASS' <<<"$l" && ok "no marker, no manifest: no what-I-saw rule (no retro-brick)" || bad "rule applied to a report without the marker"
+grep -q 'FAULT' <<<"$l" && grep -q '(empty)' <<<"$l" && ok "marker deleted, data-saw cells left: still owed (a cell is look-shots.js's own output)" || bad "deleting the marker turned the check off"
 
-echo "== T6b: a generated report with its LOOK-SKELETON line deleted is still FAULT (the manifest is the key) =="
+echo "== T6b: a generated report with every trace deleted, manifest on disk: still FAULT (the manifest is a key) =="
 mkdir -p "$P/design/ui-reviews/shots/Requisitions"; printf '{"module":"Requisitions","pages":[]}\n' > "$P/design/ui-reviews/shots/Requisitions/manifest.json"
-l="$(look "$WORK/hand.html")"; echo "     $l"
-grep -q 'FAULT' <<<"$l" && grep -q 'WHAT-I-SAW missing or empty:.*(empty)' <<<"$l" && ok "marker deleted, manifest on disk: empty cell refused" || bad "deleting the marker turned the check off"
+l="$(look "$WORK/bare.html")"; echo "     $l"
+grep -q 'FAULT' <<<"$l" && grep -q '(no WHAT-I-SAW cell)' <<<"$l" && ok "marker and cells deleted, manifest on disk: refused" || bad "deleting marker and cells turned the check off"
 l="$(look "$FX/ui-review.html")"
 grep -q 'PASS' <<<"$l" && ok "manifest on disk, every cell filled: PASS" || bad "filled report with a manifest did not PASS"
 rm -f "$P/design/ui-reviews/shots/Requisitions/manifest.json"
 
-echo "== T6c: on the Mendix CLI route, marker deleted + cell emptied + manifest rm'd is still FAULT (review 2026-11-27) =="
+echo "== T6c: on the Mendix CLI route, every trace AND the manifest deleted: still FAULT (dated on/after the cells) =="
 mkdir -p "$P/bin"; : > "$P/bin/mendix-gate.sh"
-l="$(look "$WORK/hand.html")"; echo "     $l"
-grep -q 'FAULT' <<<"$l" && grep -q 'WHAT-I-SAW missing or empty:.*(empty)' <<<"$l" && ok "manifest deleted on the route: empty cell refused (the route is the key)" || bad "deleting the manifest turned the check off"
+l="$(look "$WORK/bare.html")"; echo "     $l"
+grep -q 'FAULT' <<<"$l" && grep -q '(no WHAT-I-SAW cell)' <<<"$l" && ok "ui-review-<M>-2026-11-27.html on the route: owed by its date" || bad "deleting marker, cells and manifest turned the check off"
 l="$(look "$FX/ui-review.html")"
 grep -q 'PASS' <<<"$l" && ok "on the route, every cell filled, no manifest: PASS" || bad "filled report on the route did not PASS"
-rm -f "$P/bin/mendix-gate.sh"
+
+echo "== T6d: on the route, a hand-written report from BEFORE the cells: earlier contract + WARN (build1/build2 shape) =="
+rm -f "$REP"; OLD="$P/design/ui-reviews/ui-review-Requisitions-2026-11-26.html"; cp "$WORK/bare.html" "$OLD"
+o="$(bash "$OBCHECK" "$P" 2>/dev/null | grep '^Obligation look ')"; echo "$o" | sed 's/^/     /'
+grep -q 'look *PASS' <<<"$o" && ok "dated 2026-11-26, no cells: PASS by the earlier contract" || bad "pre-cell hand-written report not PASS"
+grep -q 'WARN, earlier contract: Requisitions(ui-review-Requisitions-2026-11-26.html).*re-LOOK with node bin/look-shots.js' <<<"$o" && ok "WARN names the report and the upgrade (re-LOOK with look-shots.js)" || bad "no upgrade WARN"
+cp "$WORK/hand.html" "$OLD"
+o="$(bash "$OBCHECK" "$P" 2>/dev/null | grep '^Obligation look ')"
+grep -q 'FAULT' <<<"$o" && ok "dated 2026-11-26 but carrying a data-saw cell, one empty: FAULT" || bad "an old-dated report with cells escaped the rule"
+rm -f "$OLD"; rm -f "$P/bin/mendix-gate.sh"
+
+echo "== T6e: a module's look is judged on ITS report, never another module's that mentions it (review of r7) =="
+mkdir -p "$P/architecture/modules/Other"; printf '# Other\n' > "$P/architecture/modules/Other/module-brief.md"
+sed -E 's/Requisitions\.([A-Za-z_]+) =/Other.\1 =/; s/data-saw="Requisitions\./data-saw="Other./; s/\(Requisitions\./(Other./' "$FX/ui-review.html" \
+  | sed -E 's/Requisitions\.([A-Za-z_]+) =/Other.\1 =/g; s/data-saw="Requisitions\./data-saw="Other./g' > "$P/design/ui-reviews/ui-review-Other-2026-11-27.html"
+grep -q 'Requisitions' "$P/design/ui-reviews/ui-review-Other-2026-11-27.html" && ok "ui-review-Other mentions Requisitions (its shot paths)" || bad "fixture: Other report does not mention Requisitions"
+o="$(look "$WORK/empty.html")"; echo "     $o"
+grep -q 'FAULT — 1 of 2 discharged' <<<"$o" && grep -q 'Requisitions(WHAT-I-SAW missing or empty:' <<<"$o" && ok "Requisitions' emptied cell is not covered by ui-review-Other" || bad "another module's report stood in for Requisitions"
+rm -rf "$P/architecture/modules/Other" "$P/design/ui-reviews/ui-review-Other-2026-11-27.html"
 
 echo "== T7: sweep obligation reads the captured sweep.md =="
 l="$(bash "$OBCHECK" "$P" 2>/dev/null | grep '^Obligation sweep ')"; echo "     $l"

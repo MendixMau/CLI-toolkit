@@ -1,0 +1,297 @@
+{
+  "module": "Customers",
+  "restoreMode": "per-click",
+  "restores": 5,
+  "rows": [
+    {
+      "state": "Customer_NewEdit as ShopAdmin",
+      "element": "raiseCreditLimitButton",
+      "kind": "action-button microflow-action",
+      "text": "Raise credit limit",
+      "instances": 1,
+      "verdict": "PASS",
+      "effect": "showed feedback",
+      "observed": "request: runtimeOperation (no data change); message: × Warning The new credit limit must be higher than the current one. Nothing was ; data restored (11.1 s)"
+    },
+    {
+      "state": "Customer_NewEdit as ShopAdmin",
+      "element": "saveButton",
+      "kind": "action-button save-action",
+      "text": "Save",
+      "instances": 1,
+      "verdict": "PASS",
+      "effect": "navigated",
+      "observed": "request: runtimeOperation (data changed); closed the dialog; data restored (10.1 s)"
+    },
+    {
+      "state": "Customer_NewEdit as ShopAdmin",
+      "element": "cancelButton",
+      "kind": "action-button cancel-action",
+      "text": "Cancel",
+      "instances": 1,
+      "verdict": "PASS",
+      "effect": "navigated",
+      "observed": "request: runtimeOperation (data changed); closed the dialog"
+    },
+    {
+      "state": "Customer_NewEdit as ShopAdmin",
+      "element": "button \"×\"",
+      "kind": "DOM only (no clickable model widget)",
+      "text": "×",
+      "instances": 1,
+      "verdict": "PASS",
+      "effect": "navigated",
+      "observed": "request: runtimeOperation (data changed); closed the dialog"
+    },
+    {
+      "state": "Customer_NewEdit as Shopper",
+      "element": "raiseCreditLimitButton",
+      "kind": "action-button microflow-action",
+      "text": "Raise credit limit",
+      "instances": 0,
+      "verdict": "UNREACHED",
+      "effect": "",
+      "observed": "in the model, not on screen for Shopper (conditional visibility, an empty list, or a state the sweep did not set up)"
+    },
+    {
+      "state": "Customer_NewEdit as Shopper",
+      "element": "saveButton",
+      "kind": "action-button save-action",
+      "text": "Save",
+      "instances": 1,
+      "verdict": "PASS",
+      "effect": "navigated",
+      "observed": "request: runtimeOperation (data changed); closed the dialog; data restored (10.1 s)"
+    },
+    {
+      "state": "Customer_NewEdit as Shopper",
+      "element": "cancelButton",
+      "kind": "action-button cancel-action",
+      "text": "Cancel",
+      "instances": 1,
+      "verdict": "PASS",
+      "effect": "navigated",
+      "observed": "request: runtimeOperation (data changed); closed the dialog"
+    },
+    {
+      "state": "Customer_NewEdit as Shopper",
+      "element": "button \"×\"",
+      "kind": "DOM only (no clickable model widget)",
+      "text": "×",
+      "instances": 1,
+      "verdict": "PASS",
+      "effect": "navigated",
+      "observed": "request: runtimeOperation (data changed); closed the dialog"
+    },
+    {
+      "state": "Customer_NewEdit as Manager",
+      "element": "raiseCreditLimitButton",
+      "kind": "action-button microflow-action",
+      "text": "Raise credit limit",
+      "instances": 1,
+      "verdict": "PASS",
+      "effect": "showed feedback",
+      "observed": "request: runtimeOperation (no data change); message: × Warning The new credit limit must be higher than the current one. Nothing was ; data restored (12.4 s)"
+    },
+    {
+      "state": "Customer_NewEdit as Manager",
+      "element": "saveButton",
+      "kind": "action-button save-action",
+      "text": "Save",
+      "instances": 1,
+      "verdict": "PASS",
+      "effect": "navigated",
+      "observed": "request: runtimeOperation (data changed); closed the dialog; data restored (11.1 s)"
+    },
+    {
+      "state": "Customer_NewEdit as Manager",
+      "element": "cancelButton",
+      "kind": "action-button cancel-action",
+      "text": "Cancel",
+      "instances": 1,
+      "verdict": "PASS",
+      "effect": "navigated",
+      "observed": "request: runtimeOperation (data changed); closed the dialog"
+    },
+    {
+      "state": "Customer_NewEdit as Manager",
+      "element": "button \"×\"",
+      "kind": "DOM only (no clickable model widget)",
+      "text": "×",
+      "instances": 1,
+      "verdict": "PASS",
+      "effect": "navigated",
+      "observed": "request: runtimeOperation (data changed); closed the dialog"
+    },
+    {
+      "state": "Customer_Overview as ShopAdmin",
+      "element": "newButton",
+      "kind": "action-button create-object-action",
+      "text": "New",
+      "instances": 1,
+      "verdict": "PASS",
+      "effect": "opened a dialog",
+      "observed": "request: runtimeOperation (no data change); dialog: × Edit customer Name Email Credit limit New credit limit Rai"
+    },
+    {
+      "state": "Customer_Overview as ShopAdmin",
+      "element": "customerDataGrid > div \"Name\"",
+      "kind": "DOM only (no clickable model widget)",
+      "text": "Name",
+      "instances": 8,
+      "verdict": "FAIL",
+      "effect": "NOTHING HAPPENED",
+      "observed": "request: runtimeOperation (no data change); no URL, dialog, message, page or data change"
+    },
+    {
+      "state": "Customer_Overview as Shopper",
+      "element": "newButton",
+      "kind": "action-button create-object-action",
+      "text": "New",
+      "instances": 1,
+      "verdict": "PASS",
+      "effect": "opened a dialog",
+      "observed": "request: runtimeOperation (no data change); dialog: × Edit customer Name Email Credit limit Save Cancel"
+    },
+    {
+      "state": "Customer_Overview as Shopper",
+      "element": "customerDataGrid > div \"Name\"",
+      "kind": "DOM only (no clickable model widget)",
+      "text": "Name",
+      "instances": 8,
+      "verdict": "FAIL",
+      "effect": "NOTHING HAPPENED",
+      "observed": "request: runtimeOperation (no data change); no URL, dialog, message, page or data change"
+    },
+    {
+      "state": "Customer_Overview as Manager",
+      "element": "newButton",
+      "kind": "action-button create-object-action",
+      "text": "New",
+      "instances": 1,
+      "verdict": "PASS",
+      "effect": "opened a dialog",
+      "observed": "request: runtimeOperation (no data change); dialog: × Edit customer Name Email Credit limit New credit limit Rai"
+    },
+    {
+      "state": "Customer_Overview as Manager",
+      "element": "customerDataGrid > div \"Name\"",
+      "kind": "DOM only (no clickable model widget)",
+      "text": "Name",
+      "instances": 8,
+      "verdict": "FAIL",
+      "effect": "NOTHING HAPPENED",
+      "observed": "request: runtimeOperation (no data change); no URL, dialog, message, page or data change"
+    },
+    {
+      "state": "navigation menu as ShopAdmin",
+      "element": "menu \"Customers\"",
+      "kind": "menu-item",
+      "text": "Customers",
+      "instances": 2,
+      "verdict": "PASS",
+      "effect": "navigated",
+      "observed": "request: runtimeOperation (no data change); title: Mendix - Customers"
+    },
+    {
+      "state": "navigation menu as ShopAdmin",
+      "element": "a \"Home\"",
+      "kind": "menu-item (no model item of this module)",
+      "text": "Home",
+      "instances": 2,
+      "verdict": "FAIL",
+      "effect": "NOTHING HAPPENED",
+      "observed": "no URL, dialog, message, page or data change"
+    },
+    {
+      "state": "navigation menu as ShopAdmin",
+      "element": "a \"My orders\"",
+      "kind": "menu-item (no model item of this module)",
+      "text": "My orders",
+      "instances": 2,
+      "verdict": "PASS",
+      "effect": "navigated",
+      "observed": "request: runtimeOperation (no data change); title: Mendix - My orders"
+    },
+    {
+      "state": "navigation menu as ShopAdmin",
+      "element": "a \"Products\"",
+      "kind": "menu-item (no model item of this module)",
+      "text": "Products",
+      "instances": 2,
+      "verdict": "PASS",
+      "effect": "navigated",
+      "observed": "request: runtimeOperation (no data change); title: Mendix - Products"
+    },
+    {
+      "state": "navigation menu as Shopper",
+      "element": "menu \"Customers\"",
+      "kind": "menu-item",
+      "text": "Customers",
+      "instances": 2,
+      "verdict": "PASS",
+      "effect": "navigated",
+      "observed": "request: runtimeOperation (no data change); title: Mendix - Customers"
+    },
+    {
+      "state": "navigation menu as Shopper",
+      "element": "a \"Home\"",
+      "kind": "menu-item (no model item of this module)",
+      "text": "Home",
+      "instances": 2,
+      "verdict": "PASS",
+      "effect": "navigated",
+      "observed": "title: Mendix - Shop"
+    },
+    {
+      "state": "navigation menu as Shopper",
+      "element": "a \"My orders\"",
+      "kind": "menu-item (no model item of this module)",
+      "text": "My orders",
+      "instances": 2,
+      "verdict": "PASS",
+      "effect": "navigated",
+      "observed": "request: runtimeOperation (no data change); title: Mendix - My orders"
+    },
+    {
+      "state": "navigation menu as Manager",
+      "element": "menu \"Customers\"",
+      "kind": "menu-item",
+      "text": "Customers",
+      "instances": 2,
+      "verdict": "PASS",
+      "effect": "navigated",
+      "observed": "request: runtimeOperation (no data change); title: Mendix - Customers"
+    },
+    {
+      "state": "navigation menu as Manager",
+      "element": "a \"Home\"",
+      "kind": "menu-item (no model item of this module)",
+      "text": "Home",
+      "instances": 2,
+      "verdict": "PASS",
+      "effect": "navigated",
+      "observed": "title: Mendix - Shop"
+    },
+    {
+      "state": "navigation menu as Manager",
+      "element": "a \"My orders\"",
+      "kind": "menu-item (no model item of this module)",
+      "text": "My orders",
+      "instances": 2,
+      "verdict": "PASS",
+      "effect": "navigated",
+      "observed": "request: runtimeOperation (no data change); title: Mendix - My orders"
+    },
+    {
+      "state": "navigation menu as Manager",
+      "element": "a \"Products\"",
+      "kind": "menu-item (no model item of this module)",
+      "text": "Products",
+      "instances": 2,
+      "verdict": "PASS",
+      "effect": "navigated",
+      "observed": "request: runtimeOperation (no data change); title: Mendix - Products"
+    }
+  ]
+}

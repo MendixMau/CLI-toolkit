@@ -356,7 +356,7 @@ function close(mod, opt) {
   const missing = pages.filter(p => !(p in cells)), empty = pages.filter(p => p in cells && !cells[p]);
   if (missing.length || empty.length) {
     console.error(`look --close: REFUSED — ${pages.length - missing.length - empty.length} of ${pages.length} "what I saw" cells filled;` +
-      (empty.length ? ` EMPTY: ${empty.join(', ')};` : '') + (missing.length ? ` MISSING (cell removed): ${missing.join(', ')};` : '') +
+      (empty.length ? ` EMPTY: ${empty.join(', ')};` : '') + (missing.length ? ` MISSING (no WHAT-I-SAW cell): ${missing.join(', ')};` : '') +
       ' open each PNG and write what you saw. The look obligation refuses the same report.');
     return 1;
   }

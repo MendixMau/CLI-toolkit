@@ -327,5 +327,5 @@ function write(mod, model, rows, restoreMode, restorePoint, restores, only) {
   return bad.length;
 }
 
-module.exports = { classify, rejudgeMenu, VERDICT };
+module.exports = { classify, rejudgeMenu, VERDICT, write };
 if (require.main === module) main().catch(e => { console.error('wiring-sweep: ' + String(e && e.message || e)); process.exit(1); });

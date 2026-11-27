@@ -1640,8 +1640,22 @@ if [ -f "$PROJECT_DIR/bin/mendix-gate.sh" ]; then
   fi
   _la="$PROJECT_DIR/docs/progress/LINT-ACCEPTED.tsv"
   # Lint lines carry a count since 2026-11-27 (F4-6): a line without one accepts exactly 1 finding at its key.
-  if [ -f "$_la" ] && awk -F'\t' 'NR>1 && NF>=3 && $1!="" && $3 !~ /^[0-9]+$/ {f=1} END{exit !f}' "$_la"; then
+  # Said only when it can change a verdict (review of r7: it repeated on every sync, also for keys with exactly one
+  # finding). It cannot when the project's own gate already reads counts, its newest LINT-LOG.tsv row is PASS, and
+  # LINT-ACCEPTED.tsv has not changed since that run: then every count-less line covered at most 1 finding.
+  _ll="$PROJECT_DIR/docs/progress/LINT-LOG.tsv"; _la_moot=0
+  if grep -q 'f\[3\] ~ /^\[0-9\]+\$/' "$PROJECT_DIR/bin/mendix-gate.sh" 2>/dev/null && [ -s "$_ll" ] && ! [ "$_la" -nt "$_ll" ] \
+     && [ "$(awk -F'\t' 'NR>1 && $3!="" {r=$3} END{print r}' "$_ll")" = "PASS" ]; then _la_moot=1; fi
+  if [ "$_la_moot" = 0 ] && [ -f "$_la" ] && awk -F'\t' 'NR>1 && NF>=3 && $1!="" && $3 !~ /^[0-9]+$/ {f=1} END{exit !f}' "$_la"; then
     warn "Upgrade note: docs/progress/LINT-ACCEPTED.tsv has line(s) with no count; each now accepts exactly 1 finding at its key, so a key with more fails lint. Run bin/mendix-gate.sh lint and, for each '[over the baseline count ...]' line, have a person run: bin/mendix-gate.sh lint --accept <code> <key> --count <N> --reason \"...\""
+  fi
+  # The look obligation's WHAT-I-SAW cells (review of r7): a look report written by hand before look-shots.js wrote
+  # cells (dated before 2026-11-27) is still counted by the earlier contract, with a WARN on every gate run.
+  _old_looks="$( ( . "$SCRIPT_DIR/lib/obligation-check.sh"
+    for f in "$PROJECT_DIR"/design/ui-reviews/ui-review-*.html "$PROJECT_DIR"/design/ui-reviews/final-look-*.html; do
+      [ -s "$f" ] || continue; _ob_saw_due "$PROJECT_DIR" "$f" "" || printf ' %s' "${f##*/}"; done ) 2>/dev/null)"
+  if [ -n "$_old_looks" ]; then
+    warn "Upgrade note: look report(s) with no WHAT-I-SAW cells, written before look-shots.js wrote them:$_old_looks. They still count (the look rows print a WARN); a report dated from 2026-11-27 needs a filled cell per cited page. Re-LOOK each module with node bin/look-shots.js <Module>, write what you saw in each cell, then --close."
   fi
   if [ -f "$_la" ] && awk -F'\t' '($1=="CW8442"||$1=="CW8305"||$1=="CW0094") && $2!="*" && $2 !~ /\047[^\047]+\047$/ {f=1} END{exit !f}' "$_la"; then
     warn "docs/progress/LINT-ACCEPTED.tsv has CW8442/CW8305/CW0094 line(s) with no element name; they now match nothing, so lint FAILs on those findings. Run bin/mendix-gate.sh lint: each FAIL line prints the named key; accept each one (a person decides), then delete the old line."

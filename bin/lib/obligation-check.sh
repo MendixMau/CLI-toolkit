@@ -296,13 +296,47 @@ _ob_has_denominator() {
     <<<"$(head -c 4000 "$1" 2>/dev/null | tr -d '\r\0')"
 }
 
+# _ob_sweep_partial_bad <sweep-only-<Page>.md> <Module> → prints why and returns 0 when the file is NOT what
+# `wiring-sweep.js <Module> --only <Module>.<Page>` writes (project-bin/wiring-sweep.js write()); returns 1 when it is.
+# Line 1 must read "<S> of <N> elements exercised ON ONE PAGE (--only <Module>.<Page>; not the module sweep; module
+# <Module>; ...); <n> NOTHING HAPPENED, <e> error, ..." with the module of its folder and the page of its filename,
+# N >= 1, N table rows, n and e equal to the "- NOTHING HAPPENED:" / "- error:" rows it lists, and every listed row
+# on that page ("<Page> as <role> / ...").
+_ob_sweep_partial_bad() {
+  local f="$1" mod="$2" page
+  page="${f##*/sweep-only-}"; page="${page%.md}"
+  tr -d '\r' < "$f" | awk -v mod="$mod" -v page="$page" '
+    NR == 1 {
+      want = " elements exercised ON ONE PAGE (--only " mod "." page "; not the module sweep; module " mod "; "
+      if (!match($0, /^[0-9]+ of [0-9]+ elements exercised/)) { why = "line 1 is not \"<S> of <N> elements exercised ON ONE PAGE ...\""; exit }
+      if (index($0, want) == 0) { why = "line 1 does not name --only " mod "." page " and module " mod; exit }
+      split($0, w, " "); n = w[3] + 0
+      if (n < 1) { why = "line 1 has N = 0 elements"; exit }
+      if (!match($0, /\); [0-9]+ NOTHING HAPPENED, [0-9]+ error/)) { why = "line 1 has no NOTHING HAPPENED/error counts"; exit }
+      c = substr($0, RSTART + 3, RLENGTH - 3); split(c, k, " "); nh = k[1] + 0; er = k[4] + 0
+      next }
+    why != "" { next }
+    /^\| / && !/^\| Page as role \|/ && !/^\|---/ { rows++ }
+    /^- NOTHING HAPPENED:/ { lnh++; if (index($0, ": " page " as ") == 0) off++ }
+    /^- error:/ { ler++; if (index($0, ": " page " as ") == 0) off++ }
+    END {
+      if (why == "" && NR == 0) why = "empty file"
+      if (why == "" && rows != n) why = sprintf("line 1 says %d elements, the table has %d rows", n, rows)
+      if (why == "" && (lnh != nh || ler != er)) why = sprintf("line 1 counts %d NOTHING HAPPENED, %d error; %d and %d rows listed", nh, er, lnh, ler)
+      if (why == "" && off) why = sprintf("%d listed row(s) not on page %s", off, page)
+      if (why != "") { printf "%s", why; exit 0 }
+      exit 1 }'
+}
+
 # _ob_sweep_red <sweep.md> [project-root] → prints "<n> NOTHING HAPPENED, <e> error[, <a> accepted]" and returns 0
 # when the sweep found failing elements not disposed of; returns 1 otherwise. Read from what bin/wiring-sweep.js
 # writes: line 1's counts and the "- NOTHING HAPPENED:" / "- error:" rows it lists. A sweep with failing rows is a
 # pass that found defects, not a discharged pass (independent re-review 2026-11-27: it counted as done). Dispositions:
 #   - fix and re-sweep: a new sweep.md with none;
 #   - a partial re-sweep, `wiring-sweep.js <M> --only M.Page` → sweep-only-<Page>.md beside sweep.md and NEWER than
-#     it: it replaces sweep.md's rows of the states "<Page> as <role>" (menu rows have no page: a full re-sweep);
+#     it: it replaces sweep.md's rows of the states "<Page> as <role>" (menu rows have no page: a full re-sweep).
+#     Only a file in the writer's shape counts (_ob_sweep_partial_bad); any other is ignored and named in
+#     _OB_SWEEP_IGNORED (review of r7: a one-line hand note named sweep-only-<Page>.md erased 3 NOTHING HAPPENED rows);
 #   - a per-row acceptance, docs/progress/SWEEP-ACCEPTED.tsv: `module<TAB>state<TAB>element<TAB>reason`, state as the
 #     row prints it (`Customer_Overview as ShopAdmin`) or `*` for every role, element exactly as the row prints it
 #     between " / " and " — " (`customerDataGrid > div "Name" "Name"`), reason required. A NOTHING HAPPENED row only:
@@ -318,7 +352,13 @@ _ob_sweep_red() {
   local -a parts=()
   dir="$(dirname "$1")"; mod="$(basename "$dir")"
   acc="${root:+$root/docs/progress/SWEEP-ACCEPTED.tsv}"; [ -n "$acc" ] && [ -f "$acc" ] || acc=/dev/null
-  for f in "$dir"/sweep-only-*.md; do [ -f "$f" ] && [ "$f" -nt "$1" ] && parts+=("$f"); done
+  local why
+  _OB_SWEEP_IGNORED=""
+  for f in "$dir"/sweep-only-*.md; do
+    [ -f "$f" ] && [ "$f" -nt "$1" ] || continue
+    if why="$(_ob_sweep_partial_bad "$f" "$mod")"; then _OB_SWEEP_IGNORED="$_OB_SWEEP_IGNORED ${f##*/}($why)"; continue; fi
+    parts+=("$f")
+  done
   tmp="$(mktemp "${TMPDIR:-/tmp}/sweep-red.XXXXXX")" || return 1
   tr -d '\r' < "$1" > "$tmp"
   awk -v mod="$mod" -v main="$tmp" -v acc="$acc" '
@@ -534,8 +574,67 @@ _ob_proto_stale() {
 # the mtime is measurable; an instrument reports what it measured, and "could not measure"
 # must not read as "broken".
 _OB_LOOK_PROOF_SINCE="2026-08-23"
+
+# _ob_look_for_module <report> <Module> <modules> → 0 when a per-module look report is THIS module's. _ob_find's
+# "names" match is a mention, so build3's ui-review-Orders-*.html (it mentions "Customers") stood in for Customers
+# when Customers' own report had an emptied cell (independent review of r7). Exact: a filename that names a module
+# (ui-review-<Module>[-<date>].html) is that module's only; otherwise, a report with PROOF-OF-LOOK lines must cite a
+# page of this module (PROOF-OF-LOOK: <Module>.<Page>); a report with none keeps the mention rule (older schema).
+_ob_look_for_module() {
+  local f="$1" m="$2" mods="$3" tok
+  tok="$(basename "$f" | sed -E 's/^ui-review-//; s/\.html$//; s/-?[0-9]{4}-[0-9]{2}-[0-9]{2}.*$//')"
+  [ "$tok" = "$m" ] && return 0
+  case " $(printf '%s' "$mods" | tr '\n' ' ') " in *" $tok "*) [ -n "$tok" ] && return 1 ;; esac
+  if grep -q 'PROOF-OF-LOOK:' "$f" 2>/dev/null; then
+    grep -qE "PROOF-OF-LOOK:[[:space:]]*$m\." "$f" 2>/dev/null
+    return
+  fi
+  return 0
+}
+
+# _ob_saw_due <root> <report> <modules> → 0 when the report owes WHAT-I-SAW cells; 1 (and _OB_LOOK_LEGACY=1 on the
+# Mendix CLI route) when it is judged by the earlier contract. The cells are owed when ANY of:
+#   1. the report carries look-shots.js's own output: a "LOOK-SKELETON:" line, a data-saw cell, or its sentence
+#      "taken by bin/look-shots.js";
+#   2. look-shots.js's manifest design/ui-reviews/shots/<Module>/manifest.json exists for the obligation's module
+#      or the module of any cited page;
+#   3. on the Mendix CLI route (bin/mendix-gate.sh present): the report is dated on/after _OB_SAW_SINCE, the day
+#      look-shots.js started writing cells (7ae3688). Its date is the NEWEST of: any VALID AT that resolves in the
+#      project's git, the filename date, the commit that first added the file; with none of these (not committed,
+#      no stamp, no date) it is new, so owed.
+# Why 3 and not "every report on the route" (independent review of r7, 2026-11-27): that made the first two field
+# builds' hand-written look reports, stamped 2026-11-26 before any cell existed, FAULT. A generated report cannot
+# leave by deleting things: it is named ui-review-<Module>-<today>.html and stamped with the commit it was shot on,
+# so it stays owed after the marker, every cell and the manifest are gone; back-dating its VALID AT to a commit before
+# _OB_SAW_SINCE makes it stale (_ob_stale: the model was built past it).
+_OB_SAW_SINCE="2026-11-27"
+_ob_saw_due() {
+  local root="$1" hit="$2" mods="$3" m since t newest=0 fdate h
+  _OB_LOOK_LEGACY=0
+  grep -qE 'LOOK-SKELETON:|data-saw=|taken by bin/look-shots\.js' "$hit" 2>/dev/null && return 0
+  for m in $mods; do [ -f "$root/design/ui-reviews/shots/$m/manifest.json" ] && return 0; done
+  [ -f "$root/bin/mendix-gate.sh" ] || return 1
+  since="$(date -u -d "$_OB_SAW_SINCE" +%s 2>/dev/null || date -u -j -f %Y-%m-%d "$_OB_SAW_SINCE" +%s 2>/dev/null || echo 0)"
+  for h in $(tr -d '\r' < "$hit" | grep -oiE 'VALID[[:space:]]+AT:?[[:space:]]*[0-9a-f]{7,40}' | grep -oiE '[0-9a-f]{7,40}$'); do
+    t="$(git -C "$root" show -s --format=%ct "${h}^{commit}" 2>/dev/null || true)"
+    [ -n "$t" ] && [ "$t" -gt "$newest" ] && newest="$t"
+  done
+  fdate="$(basename "$hit" | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' | head -1)"
+  if [ -n "$fdate" ]; then
+    t="$(date -u -d "$fdate" +%s 2>/dev/null || date -u -j -f %Y-%m-%d "$fdate" +%s 2>/dev/null || true)"
+    [ -n "$t" ] && [ "$t" -gt "$newest" ] && newest="$t"
+  fi
+  t="$(git -C "$root" log --diff-filter=A --format=%ct -- "$hit" 2>/dev/null | tail -1)"
+  [ -n "$t" ] && [ "$t" -gt "$newest" ] && newest="$t"
+  [ "$newest" -eq 0 ] && return 0
+  [ "$newest" -ge "$since" ] && return 0
+  _OB_LOOK_LEGACY=1
+  return 1
+}
+
 _ob_look_proof_broken() {
   local root="$1" hit="$2" fdate reldir entries n_cited=0 missing="" small="" oldshots=""
+  _OB_LOOK_LEGACY=0
   fdate="$(basename "$hit" | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' | head -1)"
   if [ -n "$fdate" ] && [[ "$fdate" < "$_OB_LOOK_PROOF_SINCE" ]]; then return 1; fi
 
@@ -604,19 +703,11 @@ _ob_look_proof_broken() {
   # WHAT-I-SAW (Mendix CLI route, field run build2 F2-4/F2-5). project-bin/look-shots.js writes the shots, the
   # citations and the VALID AT itself, so on a report it generated the citations prove only that a script ran.
   # What proves a LOOK there is the reviewer's text: every cited page needs its
-  # <div class="saw" data-saw="Module.Page"> cell, non-empty once tags are stripped. A removed cell is refused
-  # like an empty one. WHEN it applies is keyed on nothing a file deletion can switch off: on the Mendix CLI route
-  # (the project has bin/mendix-gate.sh, the one route test gate-check.sh uses too) EVERY look report needs the cells,
-  # generated or hand-written (the third field build's hand-written final-look carried them, 8 of 8). History: keyed
-  # first on the report's "LOOK-SKELETON:" line (deleting it turned the check off), then on look-shots.js's
-  # committed design/ui-reviews/shots/<Module>/manifest.json (independent review 2026-11-27: deleting the line,
-  # emptying one cell and rm'ing the manifest read "Obligation look PASS" on a build3 copy). Off the route the
-  # marker or a manifest still switches it on; there a hand-written CSS review has no such cells.
-  local generated=0 m
-  [ -f "$root/bin/mendix-gate.sh" ] && generated=1
-  grep -q 'LOOK-SKELETON:' "$hit" 2>/dev/null && generated=1
-  for m in $mods; do [ -f "$root/design/ui-reviews/shots/$m/manifest.json" ] && generated=1; done
-  if [ "$generated" = 1 ]; then
+  # <div class="saw" data-saw="Module.Page"> cell, non-empty once tags are stripped. A cited page with no cell is
+  # refused like an empty cell. The cells are owed (_ob_saw_due) when the report is look-shots.js's (any marker,
+  # cell or manifest), or, on the Mendix CLI route, when its date is on/after _OB_SAW_SINCE; an older hand-written
+  # report there is judged by the earlier contract and gets a WARN (_OB_LOOK_LEGACY).
+  if _ob_saw_due "$root" "$hit" "$mods"; then
     local sawbad
     sawbad="$(tr -d '\r' < "$hit" | awk '
       { doc = doc $0 "\n" }
@@ -634,7 +725,7 @@ _ob_look_proof_broken() {
           has[p] = 1; if (body != "") full[p] = 1
         }
         for (p in cited) {
-          if (!(p in has)) printf " %s(cell removed)", p
+          if (!(p in has)) printf " %s(no WHAT-I-SAW cell)", p
           else if (!(p in full)) printf " %s(empty)", p
         }
       }')"
@@ -770,7 +861,7 @@ mxtk_obligations_report() {
     case "$ob" in look|final-look|prototype-look) is_look=1 ;; esac
     [ "$ob" = "final-look" ] && needs_stamp=1
     [ "$ob" = "prototype-look" ] && needs_proto=1
-    local total=0 done_n=0 waived_n=0 pending="" faulted="" stale="" noproof="" unstamped="" noproto="" norun="" sweepred="" u hit reason stale_at proof_why candidates c newest
+    local total=0 done_n=0 waived_n=0 pending="" faulted="" stale="" noproof="" unstamped="" noproto="" norun="" sweepred="" legacy="" ignored="" rc_sw u hit reason stale_at proof_why candidates c newest
     while IFS= read -r u; do
       [ -n "$u" ] || continue
       total=$((total+1))
@@ -803,6 +894,7 @@ mxtk_obligations_report() {
       hit=""; newest=""
       while IFS= read -r c; do
         [ -n "$c" ] || continue
+        if [ "$ob" = "look" ] && [ "$scope" = "module" ] && ! _ob_look_for_module "$c" "$u" "$modules"; then continue; fi
         [ -n "$newest" ] || newest="$c"
         if [ "$denom" = "yes" ] && ! _ob_has_denominator "$c"; then continue; fi
         if [ "$ob" = "journeys" ] && ! _ob_journeys_ran "$c"; then continue; fi
@@ -810,13 +902,19 @@ mxtk_obligations_report() {
         if [ "$needs_proto" = 1 ] && [ -z "$(_ob_proto_stamp "$c")" ]; then continue; fi
         if [ "$needs_proto" = 1 ] && _ob_proto_stale "$root" "$c" >/dev/null; then continue; fi
         if [ "$is_look" = 1 ] && _ob_look_proof_broken "$root" "$c" "$u" >/dev/null; then continue; fi
-        if [ "$ob" = "sweep" ] && _ob_sweep_red "$c" "$root" >/dev/null; then continue; fi
+        if [ "$ob" = "sweep" ]; then
+          _OB_SWEEP_IGNORED=""; _ob_sweep_red "$c" "$root" >/dev/null; rc_sw=$?
+          [ -n "$_OB_SWEEP_IGNORED" ] && ignored="$ignored $u:$_OB_SWEEP_IGNORED"
+          [ "$rc_sw" = 0 ] && continue
+        fi
         if _ob_stale "$root" "$c" >/dev/null; then continue; fi
         hit="$c"; break
       done <<< "$candidates"
 
       if [ -n "$hit" ]; then
         done_n=$((done_n+1))
+        # _ob_look_proof_broken ran on this hit last (nothing after it in the loop calls it).
+        [ "$is_look" = 1 ] && [ "${_OB_LOOK_LEGACY:-0}" = 1 ] && legacy="$legacy $u(${hit##*/})"
       elif [ -z "$newest" ]; then
         pending="$pending $u"
       # Nothing qualified: report why the NEWEST one failed. It is the report the author most
@@ -889,6 +987,10 @@ mxtk_obligations_report() {
       "$ob" "$norun"
     [ -n "$noproof" ] && printf 'Obligation %-10s   NO PROOF-OF-LOOK:%s — the pixel rule, made mechanical (module-review.md stage 5, PROOF-OF-LOOK)\n' \
       "$ob" "$noproof"
+    [ -n "$ignored" ] && printf 'Obligation %-10s   IGNORED partial sweep(s):%s — not the shape wiring-sweep.js <Module> --only <Module>.<Page> writes, so its rows replace nothing; re-sweep that page with it (skills/wiring-sweep.md)\n' \
+      "$ob" "$ignored"
+    [ -n "$legacy" ] && printf 'Obligation %-10s   WARN, earlier contract:%s — hand-written before look-shots.js wrote WHAT-I-SAW cells (dated before %s), so counted without them; re-LOOK with node bin/look-shots.js <Module> and write each cell (module-review.md stage 5)\n' \
+      "$ob" "$legacy" "$_OB_SAW_SINCE"
   done < "$OBLIGATIONS_TSV"
 
   if [ "$skipped_n" -gt 0 ] && [ -z "$only" ]; then

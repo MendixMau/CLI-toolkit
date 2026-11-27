@@ -48,7 +48,7 @@ error is never accepted. CW8442, CW8305 and CW0094 keys end with the element's q
 
 | Pass | File | Must hold |
 |---|---|---|
-| look | `design/ui-reviews/ui-review-<date>.html` naming the module | denominator; a `PROOF-OF-LOOK: <Module.Page> = <shot>` per page (10 KB+, newer than its `VALID AT`); on this route every report, each what-I-saw cell filled (`obligation-check.sh:537-645 WHAT-I-SAW`); STALE after a model commit |
+| look | `design/ui-reviews/ui-review-<date>.html` naming the module | denominator; a `PROOF-OF-LOOK: <Module.Page> = <shot>` per page (10 KB+, newer than its `VALID AT`); each what-I-saw cell filled (look-shots.js reports, any dated 2026-11-27+) (`obligation-check.sh:537-645 WHAT-I-SAW`); STALE after a model commit |
 | sweep | `.claude/loop/sweep/<Module>/sweep.md` | denominator; 0 NOTHING HAPPENED, 0 error (`obligation-check.sh:299-360 _ob_sweep_red`) |
 | journeys | `tests/results.jsonl` | a step line with an `id`, status `PASS` or `FAIL` (`obligation-check.sh:284-290 _ob_journeys_results_ran`) |
 | skeleton | `docs/skeleton-proof.md` | first line `N of N skeleton steps proven`; register line `Skeleton proven <date>: …` |

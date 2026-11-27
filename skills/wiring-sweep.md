@@ -89,7 +89,7 @@ visits it.
 - Any other by-design row: one line in `docs/progress/SWEEP-ACCEPTED.tsv` (`module<TAB>state<TAB>element<TAB>reason`,
   state as the row prints it or `*`, element exactly as printed between " / " and " — "). A person decides: editing
   it asks, like LINT-ACCEPTED.tsv. An `error` row is never accepted.
-- A fixed page: `--only M.Page` writes `sweep-only-<Page>.md`; when newer than `sweep.md` it replaces that page's rows.
+- A fixed page: `--only M.Page` writes `sweep-only-<Page>.md`; when newer than `sweep.md` it replaces that page's rows. Only the file the tool wrote counts: one written or edited by hand (line 1 not the tool's, counts unlike its rows) is ignored, and the obligation names it IGNORED.
   Menu rows belong to no page: a full re-sweep. `--waive sweep/<Module>` is the last resort: it also hides every
   later real defect of the module.
 - Owner-scoped pages (`[System.owner = '[%CurrentUser%]']`) reached only through a list row need a row owned by each
