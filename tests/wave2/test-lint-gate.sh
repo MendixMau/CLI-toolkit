@@ -52,7 +52,7 @@ out=$(G lint --accept CW7654 Project 2>&1); rc=$?
 [ $rc = 2 ] && ok "--accept without --reason refused (exit 2)" || bad "--accept no reason exit $rc" "$out"
 G lint --accept CW7654 Project --reason "CLI reads up to 11.16.0" >/dev/null
 G lint --accept CW7665 'ProjectSettings//Settings$WorkflowsProjectSettingsPart' --reason "template storage" >/dev/null
-G lint --accept CW8305 'ProjectSettings/Custom setting' --reason "run-settings.scm writes them" >/dev/null
+G lint --accept CW8305 'ProjectSettings/Custom setting' --count 4 --reason "run-settings.scm writes them" >/dev/null
 G lint --accept CW8446 MyFirstModule.Home_Web --reason "home page not built yet" >/dev/null
 G lint --accept CW8536 '*' --reason "demo users: owner decision" >/dev/null
 out=$(G lint --accept CW8536 '*' --reason again); has "$out" "already accepted" && ok "duplicate --accept is a no-op" || bad "dup accept" "$out"
@@ -97,9 +97,50 @@ has "$out" "MyFirstModule,Atlas_Core [docs/progress/lint-modules]" && has "$out"
 # 8. --accept-current seeds only a missing baseline
 mk; out=$(G lint --accept-current --reason "adopt" --from "$FX/probe-blank-wdb-info.txt" --modules MyFirstModule --all-modules "$PROBE_ALL"); rc=$?
 [ $rc = 0 ] && has "$out" "with 5 line(s)" && ok "--accept-current seeds 5 unique (code, location) lines" || bad "accept-current" "$out"
+grep -qxF "$(printf 'CW8305\tProjectSettings/Custom setting\t4\tadopt')" "$WORK/p/docs/progress/LINT-ACCEPTED.tsv" \
+  && ok "--accept-current writes the count: CW8305 x4 at one key" || bad "accept-current count" "$(cat "$WORK/p/docs/progress/LINT-ACCEPTED.tsv")"
 out=$(lint probe-blank-wdb-info.txt MyFirstModule "$PROBE_ALL" r9); [ $? = 0 ] && ok "seeded baseline passes the same output" || bad "seeded pass" "$out"
 out=$(G lint --accept-current --reason again --from "$FX/probe-blank-wdb-info.txt" --modules MyFirstModule --all-modules "$PROBE_ALL" 2>&1); rc=$?
 [ $rc = 2 ] && has "$out" "only seeds a missing baseline" && ok "--accept-current refuses when a baseline exists" || bad "accept-current twice" "$out"
+
+# 9. counts: a rise at an accepted location fails; old 3-column files read as count 1
+B="$WORK/p/docs/progress/LINT-ACCEPTED.tsv"
+mk; mkdir -p "$WORK/p/docs/progress"
+printf 'code\tlocation\tcount\treason\n' > "$B"
+printf '%s\t%s\t%s\t%s\n' CW8305 'ProjectSettings/Custom setting' 3 three CW7654 Project 1 a CW7665 'ProjectSettings//Settings$WorkflowsProjectSettingsPart' 1 b \
+  CW8446 MyFirstModule.Home_Web 1 c CW8536 '*' 1 d >> "$B"
+out=$(lint probe-blank-wdb-info.txt MyFirstModule "$PROBE_ALL" c1); rc=$?
+[ $rc = 1 ] && has "$out" "7 of 8" && has "$out" "[over the baseline count: 3 accepted at ProjectSettings/Custom setting]" \
+  && ok "count 3 at a key with 4 findings: FAIL, the 4th is new and says over the count" || bad "count rise" "$out"
+out=$(G lint --accept CW8305 'ProjectSettings/Custom setting' --reason again); has "$out" "already accepted" && ok "--accept on an existing line without --count changes nothing" || bad "accept no count" "$out"
+out=$(G lint --accept CW8305 'ProjectSettings/Custom setting' --count 5 --reason x); has "$out" "count 3 -> 5" && ok "--accept --count 5 sets the count" || bad "accept count" "$out"
+out=$(lint probe-blank-wdb-info.txt MyFirstModule "$PROBE_ALL" c2); rc=$?
+[ $rc = 0 ] && has "$out" "8 of 8" && has "$out" "lower the count" && has "$out" "4 of 5" && ok "count 5 for 4 findings: PASS, line printed as one to lower (4 of 5)" || bad "count lower" "$out"
+out=$(G lint --accept CW8305 'ProjectSettings/Custom setting' --count 0 --reason x 2>&1); rc=$?
+[ $rc = 2 ] && ok "--count 0 refused (exit 2)" || bad "count 0 exit $rc" "$out"
+# an old file (field run build2's shape: code, location, reason; no count column)
+printf 'code\tlocation\treason\n' > "$B"
+printf '%s\t%s\t%s\n' CW8305 '*' old CW7654 Project old CW7665 '*' old CW8446 MyFirstModule.Home_Web old CW8536 '*' old >> "$B"
+out=$(lint probe-blank-wdb-info.txt MyFirstModule "$PROBE_ALL" c3); rc=$?
+[ $rc = 1 ] && has "$out" "5 of 8" && [ "$(printf '%s\n' "$out" | grep -c 'over the baseline count: 1 accepted at \*')" = 3 ] \
+  && ok "old file: a line without a count accepts 1 (CW8305 * now FAILs 3 of its 4: the documented flip)" || bad "old file" "$out"
+G lint --accept CW8305 '*' --count 4 --reason old >/dev/null
+grep -qxF "$(printf 'CW8305\t*\t4\told')" "$B" && ok "--count on an old line adds the count column, keeps the reason" || bad "old line rewrite" "$(cat "$B")"
+out=$(lint probe-blank-wdb-info.txt MyFirstModule "$PROBE_ALL" c4); [ $? = 0 ] && has "$out" "8 of 8" && ok "mixed old and new lines: PASS 8 of 8" || bad "mixed" "$out"
+
+# 10. the baseline init --blank seeds (bin/init-project.sh, LINT-SEED block) passes a blank app and nothing more
+INIT="$HERE/../../bin/init-project.sh"
+if [ -f "$INIT" ] && grep -q 'LINT-SEED-BEGIN' "$INIT"; then
+  mk; mkdir -p "$WORK/p/docs/progress"
+  sed -n '/# LINT-SEED-BEGIN/,/# LINT-SEED-END/p' "$INIT" | sed 's/} | write_new .*/} > "$B"/' > "$WORK/seed.sh"
+  B="$B" bash -c ". '$WORK/seed.sh'"
+  [ "$(grep -vc '^code' "$B")" = 5 ] && ok "init seed: 5 lines" || bad "init seed lines" "$(cat "$B")"
+  awk -F'\t' 'NR>1 && ($4 !~ /toolkit run settings|blank template/) {exit 1}' "$B" && ok "init seed: every reason names its cause (toolkit run settings / blank template)" || bad "init seed reasons" "$(cat "$B")"
+  out=$(lint probe-blank-wdb-info.txt MyFirstModule "$PROBE_ALL" s1); rc=$?
+  [ $rc = 0 ] && has "$out" "8 of 8 findings at warning or worse accepted, 0 new" && ok "init seed: the blank app's first lint PASSES 8 of 8" || bad "init seed blank" "$out"
+  out=$(lint probe-positive-wdb-info.txt MyFirstModule "$PROBE_ALL" s2); rc=$?
+  [ $rc = 1 ] && has "$out" "8 of 9" && has "$out" "CW8437" && ok "init seed: an entity with no access rule still FAILs (CW8437)" || bad "init seed positive" "$out"
+else bad "no LINT-SEED block in $INIT"; fi
 
 echo ""
 echo "SCORE: $P/$((P+F))"
