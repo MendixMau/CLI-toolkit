@@ -32,9 +32,12 @@
 // If the save fails, destructive elements are not clicked either (NOT CLICKED: no restore point).
 //
 // Writes .claude/loop/sweep/<Module>/sweep.md (the `sweep` obligation's artifact: denominator on line 1, then
-// VALID AT so a model commit makes it stale) and sweep.json beside it. Exit 0 always when it ran; the findings are
-// in the file. Needs: the app running, MENDIX_MCP_URL/TOKEN (eval "$(bin/mendix-serve.sh env)"), DEMO_PW, users per
-// role in look-routes.json or JOURNEY_USERS, BASE (default http://localhost:8080).
+// VALID AT so a model commit makes it stale) and sweep.json beside it. Exit 0 when it ran and every element did
+// something; 1 when any element is NOTHING HAPPENED or error (the file is written either way; the sweep obligation
+// is FAULT over it until a re-sweep is clean or a person waives it), or when it could not run; 2 on bad usage.
+// Needs: the app running, MENDIX_MCP_URL/TOKEN (eval "$(bin/mendix-serve.sh env)"), DEMO_PW, users per role in
+// look-routes.json or JOURNEY_USERS, BASE (default http://localhost:8080, the same default as look-shots.js and
+// tests/lib.js: the Default configuration's runtime port).
 'use strict';
 const fs = require('fs'), path = require('path');
 const S = require('./look-shots.js');
@@ -255,7 +258,9 @@ async function main() {
       if (dirty) { await L.logout(s).catch(() => {}); s = null; const ms = await restore(); console.log(`restored after ${label} (${(ms / 1000).toFixed(1)} s)`); }
     }
   } finally { if (s) await L.logout(s).catch(() => {}); await L.stop(); }
-  write(mod, model, rows, restoreMode, restorePoint ? snap : '', restores, only);
+  // Exit 1 when any element is NOTHING HAPPENED or error (independent re-review 2026-11-27: it exited 0 always,
+  // so a red sweep read as a pass to anything that reads the exit code). The file is written either way.
+  if (write(mod, model, rows, restoreMode, restorePoint ? snap : '', restores, only)) process.exitCode = 1;
 }
 
 function write(mod, model, rows, restoreMode, restorePoint, restores, only) {
@@ -287,6 +292,7 @@ function write(mod, model, rows, restoreMode, restorePoint, restores, only) {
   console.log(lines[0]);
   for (const r of rows) console.log(`  ${r.verdict.padEnd(11)} ${(r.effect || '-').padEnd(16)} ${r.state} / ${r.element}  ${r.observed.slice(0, 110)}`);
   console.log('Wrote ' + path.relative(ROOT, path.join(dir, base + '.md')));
+  return bad.length;
 }
 
 main().catch(e => { console.error('wiring-sweep: ' + String(e && e.message || e)); process.exit(1); });

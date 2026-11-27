@@ -296,6 +296,24 @@ _ob_has_denominator() {
     <<<"$(head -c 4000 "$1" 2>/dev/null | tr -d '\r\0')"
 }
 
+# _ob_sweep_red <sweep.md> → prints "<n> NOTHING HAPPENED, <e> error" and returns 0 when the sweep found failing
+# elements; returns 1 otherwise. Read from what bin/wiring-sweep.js writes: line 1's counts and the
+# "- NOTHING HAPPENED:" / "- error:" rows it lists (either one is enough). A sweep with failing rows is a pass
+# that found defects, not a discharged pass (independent re-review 2026-11-27: it counted as done). Its accepted
+# dispositions: fix and re-sweep (a new sweep.md with none), or a person's `--waive sweep/<Module> --reason`
+# register line, read before this (_ob_waiver). A sweep.md not in that shape (written by hand) is not judged here.
+_ob_sweep_red() {
+  [ -s "$1" ] || return 1
+  tr -d '\r' < "$1" | awk '
+    NR == 1 { if (match($0, /[0-9]+ NOTHING HAPPENED/)) nh = substr($0, RSTART, RLENGTH) + 0
+              if (match($0, /[0-9]+ error/)) er = substr($0, RSTART, RLENGTH) + 0 }
+    /^- NOTHING HAPPENED:/ { lnh++ }
+    /^- error:/ { ler++ }
+    END { if (lnh > nh) nh = lnh; if (ler > er) er = ler
+          if (nh + er > 0) { printf "%d NOTHING HAPPENED, %d error", nh, er; exit 0 }
+          exit 1 }'
+}
+
 # _ob_stale <project-root> <artifact>  → prints "<hash>+<n>" and returns 0 if the mark has
 # expired; returns 1 if current, unstamped, or unmeasurable.
 #
@@ -435,7 +453,7 @@ _ob_proto_stale() {
   printf '%s' "$stamp"; return 0
 }
 
-# _ob_look_proof_broken <project-root> <report>  → prints WHY the proof is broken and returns 0;
+# _ob_look_proof_broken <project-root> <report> [module]  → prints WHY the proof is broken and returns 0;
 # returns 1 when the proof holds or the report predates the rule.
 #
 # THE PROOF-OF-LOOK RULE (module-review.md stage 5). A LOOK verdict is only evidence if the
@@ -503,7 +521,7 @@ _ob_look_proof_broken() {
   [ -n "$vhash" ] && vtime="$(git -C "$root" show -s --format=%ct "${vhash}^{commit}" 2>/dev/null || true)"
 
   reldir="$(dirname "$hit")"
-  local line page shot f sz mt
+  local line page shot f sz mt mods="${3:-}"
   while IFS= read -r line; do
     [ -n "$line" ] || continue
     case "$line" in
@@ -520,6 +538,7 @@ _ob_look_proof_broken() {
     page="$(printf '%s' "$line" | sed 's/^PROOF-OF-LOOK:[[:space:]]*//;s/[[:space:]]*=.*$//')"
     shot="$(printf '%s' "$line" | sed 's/^.*=[[:space:]]*//')"
     n_cited=$((n_cited+1))
+    case " $mods " in *" ${page%%.*} "*) ;; *) mods="$mods ${page%%.*}" ;; esac
     case "$shot" in /*) f="$shot" ;; *) f="$reldir/$shot" ;; esac
     if [ ! -f "$f" ]; then missing="$missing $page"; continue; fi
     sz="$(wc -c < "$f" 2>/dev/null | tr -d ' ')"
@@ -540,11 +559,17 @@ _ob_look_proof_broken() {
     why="${why:+$why; }$n_cited citation(s) for $claimed reviewed page(s)"
   fi
   # WHAT-I-SAW (Mendix CLI route, field run build2 F2-4/F2-5). project-bin/look-shots.js writes the shots, the
-  # citations and the VALID AT itself, so on a report it generated (marked "LOOK-SKELETON:") the citations prove
-  # only that a script ran. What proves a LOOK there is the reviewer's text: every cited page needs its
+  # citations and the VALID AT itself, so on a report it generated the citations prove only that a script ran.
+  # What proves a LOOK there is the reviewer's text: every cited page needs its
   # <div class="saw" data-saw="Module.Page"> cell, non-empty once tags are stripped. A removed cell is refused
-  # like an empty one. Reports without the marker (written by hand) are judged as before.
-  if grep -q 'LOOK-SKELETON:' "$hit" 2>/dev/null; then
+  # like an empty one. "Generated" is keyed on what the report cannot erase (independent re-review 2026-11-27:
+  # deleting the report's "LOOK-SKELETON:" line turned this check off): look-shots.js's manifest
+  # design/ui-reviews/shots/<Module>/manifest.json exists for the obligation's module or for the module of any
+  # cited page. The marker still counts. Shots alone do not: hand-written reports cite shots/ too (final-look).
+  local generated=0 m
+  grep -q 'LOOK-SKELETON:' "$hit" 2>/dev/null && generated=1
+  for m in $mods; do [ -f "$root/design/ui-reviews/shots/$m/manifest.json" ] && generated=1; done
+  if [ "$generated" = 1 ]; then
     local sawbad
     sawbad="$(tr -d '\r' < "$hit" | awk '
       { doc = doc $0 "\n" }
@@ -698,7 +723,7 @@ mxtk_obligations_report() {
     case "$ob" in look|final-look|prototype-look) is_look=1 ;; esac
     [ "$ob" = "final-look" ] && needs_stamp=1
     [ "$ob" = "prototype-look" ] && needs_proto=1
-    local total=0 done_n=0 waived_n=0 pending="" faulted="" stale="" noproof="" unstamped="" noproto="" norun="" u hit reason stale_at proof_why candidates c newest
+    local total=0 done_n=0 waived_n=0 pending="" faulted="" stale="" noproof="" unstamped="" noproto="" norun="" sweepred="" u hit reason stale_at proof_why candidates c newest
     while IFS= read -r u; do
       [ -n "$u" ] || continue
       total=$((total+1))
@@ -737,7 +762,8 @@ mxtk_obligations_report() {
         if [ "$needs_stamp" = 1 ] && [ -z "$(_ob_valid_at_stamps "$c")" ]; then continue; fi
         if [ "$needs_proto" = 1 ] && [ -z "$(_ob_proto_stamp "$c")" ]; then continue; fi
         if [ "$needs_proto" = 1 ] && _ob_proto_stale "$root" "$c" >/dev/null; then continue; fi
-        if [ "$is_look" = 1 ] && _ob_look_proof_broken "$root" "$c" >/dev/null; then continue; fi
+        if [ "$is_look" = 1 ] && _ob_look_proof_broken "$root" "$c" "$u" >/dev/null; then continue; fi
+        if [ "$ob" = "sweep" ] && _ob_sweep_red "$c" >/dev/null; then continue; fi
         if _ob_stale "$root" "$c" >/dev/null; then continue; fi
         hit="$c"; break
       done <<< "$candidates"
@@ -759,9 +785,11 @@ mxtk_obligations_report() {
         # The prototype was re-assembled after the LOOK: the user would click a page nobody looked at.
         pending="$pending $u"
         stale="$stale $u(prototype-sha ${stale_at:0:12} is not the current design/prototype.html)"
-      elif [ "$is_look" = 1 ] && proof_why="$(_ob_look_proof_broken "$root" "$newest")"; then
+      elif [ "$is_look" = 1 ] && proof_why="$(_ob_look_proof_broken "$root" "$newest" "$u")"; then
         # A LOOK whose screenshots cannot be verified is a CSS review — treated as no report.
         noproof="$noproof $u($proof_why)"
+      elif [ "$ob" = "sweep" ] && proof_why="$(_ob_sweep_red "$newest")"; then
+        sweepred="$sweepred $u($proof_why)"
       elif [ "$ob" = "journeys" ] && ! _ob_journeys_ran "$newest"; then
         # verify-module.sh ran but the journeys did not (#709): owed, with the reason on its own line.
         pending="$pending $u"
@@ -777,12 +805,13 @@ mxtk_obligations_report() {
 
     local scoped=$((total - waived_n)) tail=""
     [ "$waived_n" -gt 0 ] && tail=" ($waived_n waived)"
-    if [ -n "$faulted" ] || [ -n "$noproof" ] || [ -n "$unstamped" ] || [ -n "$noproto" ]; then
+    if [ -n "$faulted" ] || [ -n "$noproof" ] || [ -n "$unstamped" ] || [ -n "$noproto" ] || [ -n "$sweepred" ]; then
       local why_bits=""
       [ -n "$faulted" ] && why_bits="NO DENOMINATOR:$faulted — a pass that cannot say what it covered has not covered it"
       [ -n "$unstamped" ] && why_bits="${why_bits:+$why_bits; }NO VALID AT:$unstamped — an unstamped final LOOK can never go stale, so it is treated as no report (stamp it with the commit it was true at)"
       [ -n "$noproto" ] && why_bits="${why_bits:+$why_bits; }NO PROTOTYPE-SHA:$noproto — a prototype LOOK must name the assembled page it looked at (copy the sha256 assemble-prototype.js prints)"
       [ -n "$noproof" ] && why_bits="${why_bits:+$why_bits; }NO PROOF-OF-LOOK — a visual verdict with no verifiable screenshot is a CSS review, treated as no report"
+      [ -n "$sweepred" ] && why_bits="${why_bits:+$why_bits; }SWEEP FOUND FAILING ELEMENTS:$sweepred — fix them and re-sweep, or a person waives it: gate-check.sh <root> --waive sweep/<Module> --reason \"...\""
       printf 'Obligation %-10s FAULT — %d of %d discharged%s; %s (%s)\n' \
         "$ob" "$done_n" "$scoped" "$tail" "$why_bits" "$skill"
       MXTK_OB_STATUS="FAULT"; MXTK_OB_N_FAULT=$((MXTK_OB_N_FAULT+1)); MXTK_OB_FAULTED="$MXTK_OB_FAULTED $ob"

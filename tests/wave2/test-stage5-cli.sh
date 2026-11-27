@@ -154,7 +154,11 @@ log "$d" '2026-11-25 09:02:00' row-1 check PASS 2; log "$d" '2026-11-25 09:10:00
 expect "row-1 joins row 1: 3 of 3 BUILD rows PASS" 0 PASS '3 of 3 BUILD row(s) done'
 d="$(mk2 control)"; log "$d" '2026-11-25 09:00:00' 01-orders-domain check PASS 2; log "$d" '2026-11-25 09:01:00' 01b-orders-enum check PASS 2
 log "$d" '2026-11-25 09:02:00' 07 check PASS 2; log "$d" '2026-11-25 09:05:00' control-07-break check FAIL 2; verdict "$d"
-expect "a control-<what> FAIL (deliberate break) is ignored, also as the newest check" 0 PASS '3 of 3 BUILD row(s) done'
+expect "a control-<what> FAIL that is the newest check counts: FAIL (re-review 2026-11-27, one rule with Stage 6)" 1 FAIL 'newest check run (control-07-break) is FAIL'
+log "$d" '2026-11-25 09:06:00' 07 check PASS 2; verdict "$d"
+expect "a control FAIL followed by a newer real check PASS (restored, re-checked) is ignored: PASS" 0 PASS '3 of 3 BUILD row(s) done'
+log "$d" '2026-11-25 09:07:00' control-07-ok check PASS 2; log "$d" '2026-11-25 09:08:00' 07 check FAIL 2; verdict "$d"
+expect "a control-labelled PASS never counts as a PASS: the real FAIL before it stays newest" 1 FAIL '07 (FAIL)'
 d="$(mk2 prefix)"; log "$d" '2026-11-25 09:00:00' 01-orders-domain check PASS 2; log "$d" '2026-11-25 09:01:00' 01b-orders-enum check PASS 2
 log "$d" '2026-11-25 09:02:00' 07-break check FAIL 2; log "$d" '2026-11-25 09:03:00' 07 check PASS 2; verdict "$d"
 expect "07-break is not row 07's label: a later 07 PASS is not held red by it" 0 PASS '3 of 3 BUILD row(s) done'

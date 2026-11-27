@@ -13,7 +13,7 @@
 //  3. A step with a page takes a screenshot; a screenshot that fails makes the step FAIL (defect names it).
 //
 // Settings, all from the environment, all optional:
-//   BASE             app URL (default http://localhost:8090)
+//   BASE             app URL (default http://localhost:8080, the Default configuration's runtime port)
 //   DEMO_PW          password for login() when no pw argument is given
 //   JOURNEY_USERS    persona map: a JSON object {"role":"user name"} or the path of a JSON file holding one.
 //                    login(name) signs in as map[name] || name. Default: no map, names pass through.
@@ -32,7 +32,7 @@ const fs = require('fs');
 // Playwright from the project (npm i -D playwright) or PLAYWRIGHT_PATH; loaded on first start(), so the helpers
 // below (step, record, plan) also run without a browser.
 const pw = () => require(process.env.PLAYWRIGHT_PATH || 'playwright');
-const BASE = process.env.BASE || 'http://localhost:8090';
+const BASE = process.env.BASE || 'http://localhost:8080';
 const HOME_PATH = process.env.HOME_PATH || '/';
 const ROOT = path.resolve(__dirname, '..');
 const CONTROL = !!process.env.CONTROL && process.env.CONTROL !== '0';

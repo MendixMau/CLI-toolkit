@@ -77,7 +77,7 @@ own script was not kept, and that run predates `plan()`.
 | `loadState()` / `saveState(s)` | 199–200 | a JSON scratch file in `tests/` for values carried between scripts | — |
 | `BASE`, `U`, `SHOTS`, `RESULTS_JSONL`, `RUN_ID`, `CONTROL` | 35, 60, 42, 49, 50, 38 | base URL, persona map, screenshot folder, gate file, this run's id, control-run flag | — |
 
-Environment (header, lines 14–28): `BASE` (default `http://localhost:8090`), `DEMO_PW`,
+Environment (header, lines 14–28): `BASE` (default `http://localhost:8080`), `DEMO_PW`,
 `JOURNEY_USERS` (persona map: JSON object or the path of a JSON file; default none, names pass
 through; a broken map throws at load), `HOME_PATH` (default `/`), `JOURNEY_TAG` (optional suffix for
 the log, state and screenshot names), **`CONTROL`** (`1` or a label: a control run, a mutant or a deliberate break;
@@ -146,7 +146,8 @@ A named control (`journey-proof.md`) or mutant run is expected to FAIL. Run it w
 `CONTROL=<label>`): every step and plan line goes to `tests/results-control.jsonl` (journeys-lib.js:38-51), so it
 never makes a real test's newest run red in `tests/results.jsonl` (field run F-13: before control mode, a mutant
 run's T-03 FAILs landed there). Report each control PROVEN (it went red) or NOT PROVEN from that file. A GATE-LOG
-label for the same break is `control-<what>`, which the Stage 5 join ignores (`report-schema.md`).
+label for the same break is `control-<what>`: Stages 5 and 6 ignore its FAIL only once a newer non-control
+run of that gate PASSes (restore, re-check); left newest, it holds the stage red (`bin/lib/gate_log.py`).
 
 ## Fields `journey-proof.md` names that lib.js does not read
 

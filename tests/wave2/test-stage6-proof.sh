@@ -140,6 +140,14 @@ d="$(mk checkfault)"; tsv '2026-11-09 10:30:00' fix check FAULT 2 >> "$d/docs/pr
 d="$(mk regreen)"
 { tsv '2026-11-09 10:10:00' fix check FAIL 2; tsv '2026-11-09 10:20:00' fix check PASS 2; tsv '2026-11-09 10:25:00' final build PASS 90; } >> "$d/docs/progress/GATE-LOG.tsv"; verdict "$d"
 [ "$RC" -eq 0 ] && ok "an older FAIL with a newer PASS of the same gate passes" || bad "the newest run should decide" "rc=$RC $OUT"
+# 7b. a deliberate break labelled control-<what>: the same rule as Stage 5 (bin/lib/gate_log.py, re-review 2026-11-27)
+d="$(mk controlnewest)"; tsv '2026-11-09 10:30:00' control-left-broken check FAIL 2 >> "$d/docs/progress/GATE-LOG.tsv"; verdict "$d"
+if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'newest check run is FAIL (2026-11-09 10:30:00, row control-left-broken)'; then
+  ok "a control FAIL that is the newest check fails Stage 6"
+else bad "a newest control FAIL should fail" "rc=$RC $OUT"; fi
+d="$(mk controlrestored)"
+{ tsv '2026-11-09 10:30:00' control-break check FAIL 2; tsv '2026-11-09 10:40:00' restore check PASS 2; } >> "$d/docs/progress/GATE-LOG.tsv"; verdict "$d"
+[ "$RC" -eq 0 ] && ok "a control FAIL followed by a newer real check PASS passes" || bad "a restored control FAIL should pass" "rc=$RC $OUT"
 
 # 8. no gate log, or one gate never run: held (pending), never passed
 d="$(mk nolog)"; rm "$d/docs/progress/GATE-LOG.tsv"; verdict "$d"

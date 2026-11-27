@@ -2268,13 +2268,14 @@ on_mendixcli_route() { [ -f "$PROJECT_DIR/bin/mendix-gate.sh" ]; }
 # stage5_cli_check: the Stage 5 verdict of a Mendix CLI project, "STATUS|note" (nothing when python3 is missing).
 # Joins two recorded facts, no judgement:
 #   architecture/build-plan.md   numbered step rows (the Stage 4 row filter: a Kind cell of BRIEF/BUILD/PROVE/RUN/
-#                                HARNESS); the last cell is State, done = it starts with DONE or built (status.sh
-#                                counts the same cell); a module close row names `bin/mendix-gate.sh build <Module>`
+#                                HARNESS); State is the cell under the header named State, done = it starts with
+#                                DONE or built; a module close row names `bin/mendix-gate.sh build <Module>`
 #   docs/progress/GATE-LOG.tsv   one line per gate run, written by project-bin/mendix-gate.sh note():
 #                                time, row, gate (check|build), result (PASS|FAIL|FAULT|PROJECT-LOST), seconds
 # A plan row finds its gate rows by the label given to `mendix-gate.sh check <row>`, joined EXACTLY: the row number
 # (07, 7, R7, row-7; rows like 10a and 1.5 too) or the name of a scripts/<name>.scm the row lists (07-orders for
-# scripts/07-orders.scm). The newest joined run decides. A label control-<what> (a deliberate break) is ignored.
+# scripts/07-orders.scm). The newest joined run decides. A control-<what> run (a deliberate break) is dropped only
+# when it is a FAIL with a newer non-control PASS of the same gate after it (bin/lib/gate_log.py, shared with Stage 6).
 # A close row finds its by <Module>.
 #   PENDING  nothing built yet (no done BUILD row, no gate run), or the build is not finished
 #   FAIL     the newest check or build run is FAIL, or the newest check of a done BUILD row is FAIL, or the newest
@@ -2287,7 +2288,7 @@ stage5_cli_check() {
   local py
   . "$TOOLKIT_DIR/bin/lib/portable.sh"
   py="$(resolve_py)" || return 0
-  "$py" - "$(resolve_artifact "architecture/build-plan.md")" "$PROJECT_DIR/docs/progress/GATE-LOG.tsv" <<'PYEOF'
+  MXTK_PYLIB="$TOOLKIT_DIR/bin/lib" "$py" - "$(resolve_artifact "architecture/build-plan.md")" "$PROJECT_DIR/docs/progress/GATE-LOG.tsv" <<'PYEOF'
 import sys, re, os
 plan, glog = sys.argv[1:3]
 def out(kind, msg):
@@ -2301,20 +2302,20 @@ def few(xs, n=8):
 
 # --- the gate log: newest result per (label, gate), and newest per gate overall. File order is time order
 #     (mendix-gate.sh only appends), so the time cell is not parsed here.
-runs = []
+raw = []
 for ln in rd(glog).splitlines()[1:]:
     c = [x.strip() for x in ln.split("\t")]
     if len(c) >= 4 and c[2] in ("check", "build") and c[3]:
-        runs.append((c[1], c[2], c[3].upper()))
-# A deliberate break (a positive control: break the model, see the gate go red, restore it) is labelled
-# control-<what>; it is ignored here, so its FAIL never holds a row or the stage red (C3, review 2026-11-27).
-def is_control(label):
-    return re.match(r"^control[-_]", label, re.I) is not None
+        raw.append(c)
+# A deliberate break is labelled control-<what>. Its FAIL is dropped only when a newer non-control run of the
+# same gate PASSes after it; otherwise it counts. One rule for Stage 5 and Stage 6: bin/lib/gate_log.py.
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.environ["MXTK_PYLIB"])
+from gate_log import effective_runs
+runs = [(c[1], c[2], c[3].upper()) for c in effective_runs(raw)]
 newest = {}
 overall = {}
 for pos, (label, gate, res) in enumerate(runs):
-    if is_control(label):
-        continue
     newest[(label, gate)] = (pos, res)
     overall[gate] = (label, res)
 
@@ -2537,7 +2538,7 @@ stage6_proof_check() {
   local close="$1" py
   . "$TOOLKIT_DIR/bin/lib/portable.sh"
   py="$(resolve_py)" || { echo "PENDING|Stage 6 proof not read: no Python 3 interpreter found, cannot evaluate, which is not a pass. Install Python 3 (bin/doctor.sh), then re-run this gate"; return; }
-  "$py" - "$close" "$PROJECT_DIR/docs/progress" "$PROJECT_DIR/tests/results.jsonl" "$PROJECT_DIR" <<'PYEOF'
+  MXTK_PYLIB="$TOOLKIT_DIR/bin/lib" "$py" - "$close" "$PROJECT_DIR/docs/progress" "$PROJECT_DIR/tests/results.jsonl" "$PROJECT_DIR" <<'PYEOF'
 import sys, re, json, os, glob
 from datetime import datetime
 close, prog, results = sys.argv[1:4]
@@ -2555,8 +2556,13 @@ for ln in rd(os.path.join(prog, "GATE-LOG.tsv")).replace("\r", "").splitlines()[
     c = [x.strip() for x in ln.split("\t")]
     if len(c) >= 4 and c[2] in ("check", "build") and c[3]:
         gate_runs.append(c)
+# A control-<what> FAIL counts unless a newer non-control run of that gate PASSes; the same rule as Stage 5
+# (bin/lib/gate_log.py). The staleness check below still reads every line, controls included.
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.environ["MXTK_PYLIB"])
+from gate_log import effective_runs
 last_gate = {}
-for c in gate_runs:                       # file order is time order: mendix-gate.sh only appends
+for c in effective_runs(gate_runs):       # file order is time order: mendix-gate.sh only appends
     last_gate[c[2]] = c
 not_run = [g for g in ("check", "build") if g not in last_gate]
 red = ["newest %s run is %s (%s, row %s)" % (g, last_gate[g][3], last_gate[g][0], last_gate[g][1])

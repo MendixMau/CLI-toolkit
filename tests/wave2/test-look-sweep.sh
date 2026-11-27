@@ -86,14 +86,33 @@ sed -E '0,/<div class="saw" data-saw="[^"]+">[^<]*<\/div>/s///' "$FX/ui-review.h
 l="$(look "$WORK/removed.html")"; echo "     $l"
 grep -q 'FAULT' <<<"$l" && grep -q '(cell removed)' <<<"$l" && ok "removed cell refused" || bad "removed cell accepted"
 
-echo "== T6: a hand-written report (no LOOK-SKELETON line) is judged as before =="
+echo "== T6: a hand-written report (no LOOK-SKELETON line, no look-shots manifest) is judged as before =="
 grep -v 'LOOK-SKELETON:' "$WORK/empty.html" > "$WORK/hand.html"
 l="$(look "$WORK/hand.html")"; echo "     $l"
-grep -q 'PASS' <<<"$l" && ok "no marker, no what-I-saw rule (no retro-brick)" || bad "rule applied to a report without the marker"
+grep -q 'PASS' <<<"$l" && ok "no marker, no manifest: no what-I-saw rule (no retro-brick)" || bad "rule applied to a report without the marker"
+
+echo "== T6b: a generated report with its LOOK-SKELETON line deleted is still FAULT (the manifest is the key) =="
+mkdir -p "$P/design/ui-reviews/shots/Requisitions"; printf '{"module":"Requisitions","pages":[]}\n' > "$P/design/ui-reviews/shots/Requisitions/manifest.json"
+l="$(look "$WORK/hand.html")"; echo "     $l"
+grep -q 'FAULT' <<<"$l" && grep -q 'WHAT-I-SAW missing or empty:.*(empty)' <<<"$l" && ok "marker deleted, manifest on disk: empty cell refused" || bad "deleting the marker turned the check off"
+l="$(look "$FX/ui-review.html")"
+grep -q 'PASS' <<<"$l" && ok "manifest on disk, every cell filled: PASS" || bad "filled report with a manifest did not PASS"
+rm -f "$P/design/ui-reviews/shots/Requisitions/manifest.json"
 
 echo "== T7: sweep obligation reads the captured sweep.md =="
 l="$(bash "$OBCHECK" "$P" 2>/dev/null | grep '^Obligation sweep ')"; echo "     $l"
 grep -q 'PASS' <<<"$l" && ok "sweep discharged" || bad "sweep not discharged"
+
+echo "== T7b: a sweep with failing rows is not a discharged sweep =="
+SW="$P/.claude/loop/sweep/Requisitions/sweep.md"
+sed -E '1s/0 NOTHING HAPPENED, 0 error/1 NOTHING HAPPENED, 0 error/' "$FX/sweep.md" \
+  | sed -E '0,/^- none$/s//- NOTHING HAPPENED: Requisition_Edit as Requester \/ saveButton "Save" — no URL, dialog, message, page or data change/' > "$SW"
+l="$(bash "$OBCHECK" "$P" 2>/dev/null | grep '^Obligation sweep ')"; echo "     $l"
+grep -q 'FAULT' <<<"$l" && grep -q 'SWEEP FOUND FAILING ELEMENTS: Requisitions(1 NOTHING HAPPENED, 0 error)' <<<"$l" && ok "1 NOTHING HAPPENED: sweep FAULT, named" || bad "a red sweep counted as done"
+printf '# PROJECT\n\nWaived obligation sweep/Requisitions: saveButton is a known defect, CR-12 fixes it\n' > "$P/PROJECT.md"
+l="$(bash "$OBCHECK" "$P" 2>/dev/null | grep '^Obligation sweep ')"; echo "     $l"
+grep -q 'WAIVED' <<<"$l" && ok "a person's waiver line is the accepted disposition" || bad "waiver not honoured"
+printf '# PROJECT\n' > "$P/PROJECT.md"; cp "$FX/sweep.md" "$SW"
 
 echo "== T8: look-shots.js --close refuses an empty cell, accepts the filled report =="
 Q="$WORK/q"; mkdir -p "$Q/design/ui-reviews"
