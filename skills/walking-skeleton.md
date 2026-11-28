@@ -51,8 +51,8 @@ The skeleton is done when the following are pasted in chat, each with its artifa
 4. The data assertion names the row: `1 Request where Title = '<value the journey typed>'`.
 5. The screenshot exists and the four `ui-loop.md` answers are written under it.
 6. The register line in `PROJECT.md`: `Skeleton proven <date>: gate pass, journey pass/fail-control,
-   look done` — `bin/status.sh` reads the `Skeleton proven <date>` part. **And the same line, with its denominator (`5 of 5 rows`,
-   or `4 of 5 — <row> NOT RUN`), written to `docs/skeleton-proof.md`** — that file is what the
+   look done` — `bin/status.sh` reads the `Skeleton proven <date>` part. **And the same line, with its denominator as the first line (`7 of 7 skeleton steps proven`;
+   a shortfall such as `6 of 7 — <row> NOT RUN` is honest but FAULTs the obligation), written to `docs/skeleton-proof.md`** — that file is what the
    `skeleton` obligation row in `bin/lib/obligations.tsv` reads, so `gate-check.sh <project> 5`
    reports `PENDING` on the obligation until it exists. Two lines, two readers; the file is the
    one that holds the gate.
