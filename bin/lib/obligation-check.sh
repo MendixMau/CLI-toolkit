@@ -296,6 +296,22 @@ _ob_has_denominator() {
     <<<"$(head -c 4000 "$1" 2>/dev/null | tr -d '\r\0')"
 }
 
+# _ob_skeleton_short <skeleton-proof.md> → prints why and returns 0 when the proof's counting line does not say every
+# step was proven; returns 1 when proven == total. Field run build4 (2026-11-28): "6 of 7 skeleton steps proven" (step 5,
+# demo-user sign-in, never done) passed, because _ob_has_denominator only asks that a denominator be STATED. A walking
+# skeleton with a step missing is not a skeleton. Accepts "7 of 7" and "N of N" with N filled in; the literal "N of N"
+# placeholder has no digits and is caught by the denominator check first.
+_ob_skeleton_short() {
+  head -c 4000 "$1" 2>/dev/null | tr -d '\r\0' | awk '
+    match($0, /[0-9]+[[:space:]]+of[[:space:]]+[0-9]+/) {
+      split(substr($0, RSTART, RLENGTH), w, /[[:space:]]+/); n = w[1] + 0; t = w[3] + 0
+      found = 1
+      if (t < 1) { printf "\"%s\" counts 0 steps", substr($0, RSTART, RLENGTH); bad = 1; exit }
+      if (n != t) { printf "\"%d of %d\": %d step(s) not proven", n, t, t - n; bad = 1; exit }
+      exit }
+    END { if (!found) { printf "no \"N of N\" count"; exit 0 } exit bad ? 0 : 1 }'
+}
+
 # _ob_sweep_partial_bad <sweep-only-<Page>.md> <Module> → prints why and returns 0 when the file is NOT what
 # `wiring-sweep.js <Module> --only <Module>.<Page>` writes (project-bin/wiring-sweep.js write()); returns 1 when it is.
 # Line 1 must read "<S> of <N> elements exercised ON ONE PAGE (--only <Module>.<Page>; not the module sweep; module
@@ -841,6 +857,34 @@ mxtk_obligations_report() {
       continue
     fi
 
+    # Stage-3 passes in a project whose Stage 3 the gate excuses (field run build4): greenfield entry mode waives
+    # stages 1-4 automatically (gate-check.sh stage_waiver, scope "mode"), yet workflow-count and design-reaches-app
+    # stayed PENDING and needed two hand --waive lines. Same rule as adoption above, and like the mode waiver it
+    # excuses an EMPTY stage only: a written workflow-count.md, or a design system on disk, is still checked.
+    if [ "$ob" = "workflow-count" ] || [ "$ob" = "design-reaches-app" ]; then
+      local s3w=""
+      if declare -F stage_waiver >/dev/null 2>&1; then
+        s3w="$(stage_waiver 3 2>/dev/null || true)"
+        case "$s3w" in noreason\|*) s3w="" ;; esac
+      elif [ "${ENTRY_MODE:-}" = "greenfield" ]; then
+        s3w="mode|greenfield entry mode"
+      fi
+      if [ -n "$s3w" ]; then
+        local s3empty=0
+        if [ "$ob" = "workflow-count" ]; then
+          [ ! -s "$root/$artifact" ] && [ ! -s "$root/app/$artifact" ] && s3empty=1
+        elif [ ! -s "$root/design/ds.css" ] && [ ! -s "$root/design/design-system.html" ] \
+             && [ ! -s "$root/app/design/ds.css" ] && [ ! -s "$root/app/design/design-system.html" ]; then
+          s3empty=1
+        fi
+        if [ "$s3empty" = 1 ]; then
+          printf 'Obligation %-10s N/A — Stage 3 waived (%s) and nothing on disk for this pass (%s)\n' \
+            "$ob" "$(printf '%s' "${s3w#*|}" | sed 's/ — .*//')" "$skill"
+          continue
+        fi
+      fi
+    fi
+
     local units
     case "$scope" in
       module)  units="$modules" ;;
@@ -864,7 +908,7 @@ mxtk_obligations_report() {
     case "$ob" in look|final-look|prototype-look) is_look=1 ;; esac
     [ "$ob" = "final-look" ] && needs_stamp=1
     [ "$ob" = "prototype-look" ] && needs_proto=1
-    local total=0 done_n=0 waived_n=0 pending="" faulted="" stale="" noproof="" unstamped="" noproto="" norun="" sweepred="" legacy="" ignored="" rc_sw u hit reason stale_at proof_why candidates c newest
+    local total=0 done_n=0 waived_n=0 pending="" faulted="" stale="" noproof="" unstamped="" noproto="" norun="" sweepred="" skelshort="" legacy="" ignored="" rc_sw u hit reason stale_at proof_why candidates c newest
     while IFS= read -r u; do
       [ -n "$u" ] || continue
       total=$((total+1))
@@ -901,6 +945,7 @@ mxtk_obligations_report() {
         [ -n "$newest" ] || newest="$c"
         if [ "$denom" = "yes" ] && ! _ob_has_denominator "$c"; then continue; fi
         if [ "$ob" = "journeys" ] && ! _ob_journeys_ran "$c"; then continue; fi
+        if [ "$ob" = "skeleton" ] && _ob_skeleton_short "$c" >/dev/null; then continue; fi
         if [ "$needs_stamp" = 1 ] && [ -z "$(_ob_valid_at_stamps "$c")" ]; then continue; fi
         if [ "$needs_proto" = 1 ] && [ -z "$(_ob_proto_stamp "$c")" ]; then continue; fi
         if [ "$needs_proto" = 1 ] && _ob_proto_stale "$root" "$c" >/dev/null; then continue; fi
@@ -925,6 +970,8 @@ mxtk_obligations_report() {
       # would send them to the wrong place.
       elif [ "$denom" = "yes" ] && ! _ob_has_denominator "$newest"; then
         faulted="$faulted $u"
+      elif [ "$ob" = "skeleton" ] && proof_why="$(_ob_skeleton_short "$newest")"; then
+        skelshort="$skelshort $u($proof_why)"
       elif [ "$needs_stamp" = 1 ] && [ -z "$(_ob_valid_at_stamps "$newest")" ]; then
         unstamped="$unstamped $u"
       elif [ "$needs_proto" = 1 ] && [ -z "$(_ob_proto_stamp "$newest")" ]; then
@@ -953,9 +1000,10 @@ mxtk_obligations_report() {
 
     local scoped=$((total - waived_n)) tail=""
     [ "$waived_n" -gt 0 ] && tail=" ($waived_n waived)"
-    if [ -n "$faulted" ] || [ -n "$noproof" ] || [ -n "$unstamped" ] || [ -n "$noproto" ] || [ -n "$sweepred" ]; then
+    if [ -n "$faulted" ] || [ -n "$noproof" ] || [ -n "$unstamped" ] || [ -n "$noproto" ] || [ -n "$sweepred" ] || [ -n "$skelshort" ]; then
       local why_bits=""
       [ -n "$faulted" ] && why_bits="NO DENOMINATOR:$faulted — a pass that cannot say what it covered has not covered it"
+      [ -n "$skelshort" ] && why_bits="${why_bits:+$why_bits; }SKELETON NOT COMPLETE:$skelshort — line 1 must read \"N of N skeleton steps proven\"; prove the missing step(s) and update the count"
       [ -n "$unstamped" ] && why_bits="${why_bits:+$why_bits; }NO VALID AT:$unstamped — an unstamped final LOOK can never go stale, so it is treated as no report (stamp it with the commit it was true at)"
       [ -n "$noproto" ] && why_bits="${why_bits:+$why_bits; }NO PROTOTYPE-SHA:$noproto — a prototype LOOK must name the assembled page it looked at (copy the sha256 assemble-prototype.js prints)"
       [ -n "$noproof" ] && why_bits="${why_bits:+$why_bits; }NO PROOF-OF-LOOK — a visual verdict with no verifiable screenshot is a CSS review, treated as no report"

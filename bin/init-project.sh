@@ -327,6 +327,18 @@ done
 . "$SCRIPT_DIR/lib/tests-lib.sh"; mxtk_refresh_tests_lib "$TOOLKIT_ROOT" "$PROJECT_DIR" 0 "init: " || true
 # e2e engine (journey rungs, design audits) into tests/e2e/: same delivery sync-project.sh uses; non-fatal here.
 bash "$TOOLKIT_ROOT/bin/install-tests.sh" "$PROJECT_DIR" >/dev/null 2>&1 && say "installed tests/e2e/" || say "skip tests/e2e/ (bin/install-tests.sh failed; run it by hand)"
+# git repo (field run build4, 2026-11-28): look-shots.js stamps VALID AT with the project's HEAD and wrote "unknown"
+# without a repo, so the final LOOK (which needs VALID AT) could not pass until someone ran git init by hand. Only when
+# the project is not already inside a work tree (a project nested in a monorepo keeps that repo); never commits.
+if ! command -v git >/dev/null 2>&1; then
+  say "WARN: git not found — no repo created; look-shots.js will write VALID AT: unknown until the project is a git repo"
+elif git -C "$PROJECT_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  :
+elif git init -q "$PROJECT_DIR" >/dev/null 2>&1; then
+  say "git init (no commit made: commit the scaffold yourself; LOOK reports stamp VALID AT with HEAD)"
+else
+  say "WARN: git init failed in $PROJECT_DIR — run it by hand; look-shots.js needs a HEAD for VALID AT"
+fi
 gi="$PROJECT_DIR/.gitignore"; touch "$gi"
 # theme-cache/ and *.mpr.lock: every app start rewrites theme-cache/web/theme.compiled.css(.map) and a server leaves
 # <App>.mpr.lock behind (field run build1 F-18: both landed in model commits and made the LOOK stale). A build does
