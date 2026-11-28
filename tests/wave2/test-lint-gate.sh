@@ -15,6 +15,7 @@
 #   vendor-repro-cw8561-wdb-info.txt    the same app, the same flags WITHOUT --ham-codes (byte-identical: --gnu
 #                                already shows the CLI's own codes)
 #   vendor-repro-cw8561-mx-w{,-ham-codes}.txt  the same app in mx text, `check -w` without/with --ham-codes
+#   ../merge-marker/modeler-merge-marker  the 0-byte file `mendix merge` left beside MINE's .mpr on a conflict (case 14)
 # Every count asserted below was read from the CLI's own summary lines and cross-checked by grep here.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -187,6 +188,28 @@ n=$(grep -cE ' \[[A-Z]+[0-9]+\]$' "$FX/vendor-repro-cw8561-ham-codes.txt")
 mk; out=$(lint vendor-repro-cw8561-ham-codes.txt MyFirstModule,Customers,ModA "$VR_ALL" r13); rc=$?
 [ $rc = 1 ] && has "$out" "CW8561 warning  ProjectSecurity  The administrator user role is 'ShopAdmin', but no user role has that name" \
   && ok "CW8561 (app-level ProjectSecurity) reported as a new lint finding" || bad "CW8561 (rc $rc)" "$out"
+
+# 14. merge marker (r14): check and build FAIL while a modeler-merge-marker sits beside the .mpr. The marker is the
+#     CAPTURED file `mendix merge` (CLI 11.16.1, exit 2 ManualResolutionRequired) left in runs/probe-existing/mine2
+#     (fixtures/merge-marker/, 0 bytes). Both layouts. Without it: unchanged (no CLI here: exit 2, no FAIL logged).
+MM="$HERE/fixtures/merge-marker/modeler-merge-marker"
+[ -f "$MM" ] && [ ! -s "$MM" ] && ok "captured marker present (0 bytes, as mendix merge wrote it)" || bad "captured marker missing or not empty"
+for lay in root app; do
+  mk; ad="$WORK/p"; [ $lay = app ] && ad="$WORK/p/app"; mkdir -p "$ad"; : > "$ad/App.mpr"; GL="$WORK/p/docs/progress/GATE-LOG.tsv"
+  out=$(G check r1 2>&1); rc=$?
+  [ $rc = 2 ] && ! grep -q 'FAIL' "$GL" && ! has "$out" "merge" && ok "$lay layout, no marker: check unchanged (exit 2, no FAIL line)" || bad "$lay no marker (rc $rc)" "$out"
+  cp "$MM" "$ad/"
+  for g in check build; do
+    out=$(G $g r1 2>&1); rc=$?
+    [ $rc = 1 ] && has "$out" "GATE $g FAIL: unresolved merge: $ad/modeler-merge-marker" && has "$out" "skills/mendixcli-existing-app.md" \
+      && [ "$(printf '%s\n' "$out" | grep -c .)" = 1 ] && tail -1 "$GL" | grep -qE "^[0-9-]+ [0-9:]+	r1	$g	FAIL	0$" \
+      && ok "$lay layout, marker: $g FAIL in one line, GATE-LOG r1 $g FAIL" || bad "$lay marker $g (rc $rc)" "$out $(tail -1 "$GL")"
+  done
+  out=$(G all r1 2>&1); rc=$?
+  [ $rc = 1 ] && ! has "$out" "GATE lint" && ok "$lay layout, marker: all stops at the check FAIL" || bad "$lay all (rc $rc)" "$out"
+  rm "$ad/modeler-merge-marker"; out=$(G check r1 2>&1); rc=$?
+  [ $rc = 2 ] && ok "$lay layout, marker removed (the remedy): back to the unchanged path" || bad "$lay removed (rc $rc)" "$out"
+done
 
 echo ""
 echo "SCORE: $P/$((P+F))"

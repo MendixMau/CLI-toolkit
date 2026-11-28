@@ -14,6 +14,12 @@
 # Both read the saved files, so they work while bin/mendix-serve.sh holds the project. (save!) first: an unsaved
 # change is not gated. Every run appends one line to docs/progress/GATE-LOG.tsv (time, row, gate, result, seconds).
 # Exit: 0 pass · 1 gate failed (errors listed) · 2 could not run.
+# MERGE MARKER: check and build FAIL, without running the CLI, while a `modeler-merge-marker` file sits beside the
+# .mpr the gate checks (its dir: .mpr at the root or under app/). `mendix merge` writes that 0-byte file on a conflict
+# it cannot resolve (exit 2 "ManualResolutionRequired"); MINE keeps its own value silently and `mendix check` still
+# says 0 errors, so without this a PASS was recorded on an unfinished merge (probe-existing probe 3, CLI 11.16.1).
+# Only the PASS is refused: resolve in Studio Pro (it removes the marker) or restore from git, then re-run the gate.
+# Lint has its own path and is not refused; `all` stops at the check FAIL. STOP row: skills/mendixcli-existing-app.md.
 #
 # LINT, the rule (facts from the 11.16.1 probe: the bare exit code of `mendix check` mixes mx's codes and ignores
 # the CLI's own; `--fail-on warning` exits 0 unless -w is also given; mx-style text hides the CLI's own codes):
@@ -89,7 +95,14 @@ mkdir -p "$root/docs/progress"; glog="$root/docs/progress/GATE-LOG.tsv"
 [ -s "$glog" ] || printf 'time\trow\tgate\tresult\tseconds\n' > "$glog"
 note() { printf '%s\t%s\t%s\t%s\t%s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$row" "$1" "$2" "$3" >> "$glog"; }
 
+merge_marker() {  # merge_marker <gate>: FAIL (one line + a GATE-LOG note) while the .mpr's dir holds the marker
+  [ -n "$mpr" ] && [ -f "$mpr" ] && [ -e "$(dirname "$mpr")/modeler-merge-marker" ] || return 0
+  echo "GATE $1 FAIL: unresolved merge: $(dirname "$mpr")/modeler-merge-marker exists (mendix merge left a conflict that mendix check cannot see). Resolve it in Studio Pro or restore from git, then re-run: skills/mendixcli-existing-app.md"
+  note "$1" FAIL 0; return 1
+}
+
 do_check() {
+  merge_marker check || return 1
   need_cli
   t0=$(date +%s); out=$("$MENDIX" check "$mpr" --gnu --fail-on error 2>&1); rc=$?; t=$(( $(date +%s) - t0 ))
   sum=$(echo "$out" | grep -E 'mendix check: diagnostics|The app contains' | tail -1)
@@ -250,6 +263,7 @@ EOF
 }
 
 do_build() {
+  merge_marker build || return 1
   need_cli
   out_dir=$(mktemp -d "${TMPDIR:-/tmp}/mendix-gate.XXXXXX") || return 2
   case "$out_dir/" in "$root"/*|"$(dirname "$root")/") echo "mendix-gate: refusing an output dir in or next to the project" >&2; return 2 ;; esac
