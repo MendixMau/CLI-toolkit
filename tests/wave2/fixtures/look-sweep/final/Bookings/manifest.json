@@ -1,0 +1,99 @@
+{
+  "module": "Bookings",
+  "generated": "2026-11-28T04:08:39.423Z",
+  "validAt": "a317b1854e7f",
+  "base": "http://localhost:8082",
+  "widths": [
+    1280,
+    390
+  ],
+  "denominator": "(documents 'Page 'Bookings)",
+  "pages": [
+    {
+      "page": "Bookings.Booking_Overview",
+      "title": "Bookings",
+      "layout": "Atlas_Core.Atlas_Default",
+      "allowedRoles": [
+        "Bookings.Booker"
+      ],
+      "views": [
+        {
+          "role": "Administrator",
+          "user": "MxAdmin",
+          "route": "home page > menu \"Bookings\"",
+          "width": 1280,
+          "shot": "shots/Bookings/Booking_Overview-Administrator-1280.png",
+          "folds": [
+            "shots/Bookings/Booking_Overview-Administrator-1280.png",
+            "shots/Bookings/Booking_Overview-Administrator-1280-fold2.png",
+            "shots/Bookings/Booking_Overview-Administrator-1280-fold3.png"
+          ],
+          "bytes": 64264,
+          "widgetsOnScreen": 7,
+          "widgetsInModel": 7
+        },
+        {
+          "role": "Administrator",
+          "user": "MxAdmin",
+          "route": "home page > menu \"Bookings\"",
+          "width": 390,
+          "shot": "shots/Bookings/Booking_Overview-Administrator-390.png",
+          "folds": [
+            "shots/Bookings/Booking_Overview-Administrator-390.png",
+            "shots/Bookings/Booking_Overview-Administrator-390-fold2.png",
+            "shots/Bookings/Booking_Overview-Administrator-390-fold3.png"
+          ],
+          "bytes": 39238,
+          "widgetsOnScreen": 7,
+          "widgetsInModel": 7
+        }
+      ],
+      "notes": [
+        "role User reaches it (home page > menu \"Bookings\") but nobody signs in as User: add \"users\": {\"User\": \"<name>\"} to docs/progress/look-routes.json"
+      ]
+    },
+    {
+      "page": "Bookings.Booking_NewEdit",
+      "title": "Edit booking",
+      "layout": "Atlas_Core.PopupLayout",
+      "allowedRoles": [
+        "Bookings.Booker"
+      ],
+      "views": [
+        {
+          "role": "Administrator",
+          "user": "MxAdmin",
+          "route": "home page > menu \"Bookings\" > Booking_Overview > newButton",
+          "width": 1280,
+          "shot": "shots/Bookings/Booking_NewEdit-Administrator-1280.png",
+          "folds": [
+            "shots/Bookings/Booking_NewEdit-Administrator-1280.png",
+            "shots/Bookings/Booking_NewEdit-Administrator-1280-fold2.png",
+            "shots/Bookings/Booking_NewEdit-Administrator-1280-fold3.png"
+          ],
+          "bytes": 68453,
+          "widgetsOnScreen": 6,
+          "widgetsInModel": 6
+        },
+        {
+          "role": "Administrator",
+          "user": "MxAdmin",
+          "route": "home page > menu \"Bookings\" > Booking_Overview > newButton",
+          "width": 390,
+          "shot": "shots/Bookings/Booking_NewEdit-Administrator-390.png",
+          "folds": [
+            "shots/Bookings/Booking_NewEdit-Administrator-390.png",
+            "shots/Bookings/Booking_NewEdit-Administrator-390-fold2.png",
+            "shots/Bookings/Booking_NewEdit-Administrator-390-fold3.png"
+          ],
+          "bytes": 37818,
+          "widgetsOnScreen": 6,
+          "widgetsInModel": 6
+        }
+      ],
+      "notes": [
+        "role User reaches it (home page > menu \"Bookings\" > Booking_Overview > newButton) but nobody signs in as User: add \"users\": {\"User\": \"<name>\"} to docs/progress/look-routes.json"
+      ]
+    }
+  ]
+}

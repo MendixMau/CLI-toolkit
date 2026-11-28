@@ -14,7 +14,9 @@
 # derived routes; the sweep's "S of N" line; the look obligation PASS on the filled report and FAULT with one cell
 # emptied or removed, with every look-shots.js trace deleted (manifest key, date key on the route), PASS + WARN on a
 # hand-written report dated before the cells, and judged on the module's own report only; the sweep obligation PASS
-# on the captured sweep.md.
+# on the captured sweep.md; T9: look-shots.js --final --from-shots over the build4 field run's captured manifests
+# (fixtures/look-sweep/final/) writes the captured final-look skeleton, --final --close refuses/accepts, and the
+# final-look obligation FAULTs the skeleton and PASSes the filled report.
 # No app, no browser, no MCP server: readModel() takes the captured answers as its read function.
 set -uo pipefail
 TK="$(cd "${1:-$(dirname "$0")/../..}" && pwd)"
@@ -172,6 +174,36 @@ node "$TK/project-bin/look-shots.js" Requisitions --close --date 2026-11-27 --ro
 cp "$FX/ui-review.html" "$Q/design/ui-reviews/ui-review-Requisitions-2026-11-27.html"
 node "$TK/project-bin/look-shots.js" Requisitions --close --date 2026-11-27 --root "$Q" >/dev/null 2>&1; rc=$?
 [ "$rc" = 0 ] && grep -q '4 of 4 pages reviewed' "$Q/design/ui-reviews/ui-review-Requisitions-2026-11-27.html" && ok "--close exit 0 and headline '4 of 4 pages reviewed'" || bad "--close on the filled report: exit $rc"
+
+echo "== T9: look-shots.js --final --from-shots: the final-look producer, from the build4 field run's manifests =="
+# fixtures/look-sweep/final/<Module>/manifest.json: captured from the build4 field run (2 modules, 5 pages, both
+# shot VALID AT a317b1854e7f); final-look-skeleton.html is what --final --from-shots wrote from them there.
+FF="$TK/tests/wave2/fixtures/look-sweep/final"
+G="$WORK/g"; mkdir -p "$G/design/ui-reviews/shots"; cp -r "$FF/Bookings" "$FF/Rooms" "$G/design/ui-reviews/shots/"
+printf '# PROJECT\n' > "$G/PROJECT.md"
+FR="$G/design/ui-reviews/final-look-2026-11-28.html"
+node "$TK/project-bin/look-shots.js" --final --from-shots --date 2026-11-28 --root "$G" >/dev/null 2>&1; rc=$?
+[ "$rc" = 0 ] && [ -f "$FR" ] && ok "--final --from-shots writes design/ui-reviews/final-look-<date>.html" || bad "--final exit $rc"
+diff -q "$FF/final-look-skeleton.html" "$FR" >/dev/null 2>&1 && ok "output identical to the build4 capture" || bad "output differs from the build4 capture"
+[ "$(grep -c '<div class="saw" data-saw="[^"]*"></div>' "$FR")" = 5 ] && ok "5 empty WHAT-I-SAW cells (every page of both modules)" || bad "WHAT-I-SAW cell count"
+[ "$(grep -c '^<p>PROOF-OF-LOOK: ' "$FR")" = 10 ] && ok "10 PROOF-OF-LOOK lines (5 pages x 2 widths)" || bad "PROOF-OF-LOOK count"
+grep -q '^<p>VALID AT: a317b1854e7f</p>' "$FR" && ok "VALID AT = the commit the manifests were shot on" || bad "VALID AT"
+grep -q 'class="headline">0 of 5 pages reviewed, 1 of 2 roles signed in' "$FR" && ok "headline denominator '0 of 5 pages, 1 of 2 roles'" || bad "headline"
+for f in $(grep -oE 'PROOF-OF-LOOK: [^ ]+ = [^<]+' "$FR" | sed 's/.* = //'); do
+  mkdir -p "$G/design/ui-reviews/$(dirname "$f")"; head -c 12000 /dev/urandom > "$G/design/ui-reviews/$f"; done
+l="$(bash "$OBCHECK" "$G" 2>/dev/null | grep '^Obligation final-look ' | head -1)"; echo "     $l"
+grep -q 'FAULT' <<<"$l" && ok "final-look obligation FAULT on the unfilled skeleton" || bad "an unfilled final skeleton discharged final-look"
+node "$TK/project-bin/look-shots.js" --final --close --date 2026-11-28 --root "$G" >/dev/null 2>&1; rc=$?
+[ "$rc" = 1 ] && ok "--final --close exit 1 on empty cells" || bad "--final --close exit $rc on empty cells"
+sed -i.bak -E 's#(<div class="saw" data-saw="[^"]+">)(</div>)#\1fixture fill\2#' "$FR"
+node "$TK/project-bin/look-shots.js" --final --close --date 2026-11-28 --root "$G" >/dev/null 2>&1; rc=$?
+[ "$rc" = 0 ] && grep -q 'class="headline">5 of 5 pages reviewed, 1 of 2 roles signed in' "$FR" && ok "--final --close exit 0, headline '5 of 5 pages reviewed, 1 of 2 roles'" || bad "--final --close on the filled report: exit $rc"
+l="$(bash "$OBCHECK" "$G" 2>/dev/null | grep '^Obligation final-look ' | head -1)"; echo "     $l"
+grep -q 'PASS — 1 of 1' <<<"$l" && ok "final-look obligation PASS on the filled, closed report" || bad "filled final report not discharged"
+mkdir -p "$WORK/h/design/ui-reviews/shots"; cp -r "$FF/Bookings" "$FF/Rooms" "$WORK/h/design/ui-reviews/shots/"
+sed -i.bak 's/"validAt": "a317b1854e7f"/"validAt": "c1f8382aaaaa"/' "$WORK/h/design/ui-reviews/shots/Rooms/manifest.json"
+node "$TK/project-bin/look-shots.js" --final --from-shots --date 2026-11-28 --root "$WORK/h" >/dev/null 2>&1; rc=$?
+[ "$rc" = 1 ] && [ ! -f "$WORK/h/design/ui-reviews/final-look-2026-11-28.html" ] && ok "--from-shots refuses modules shot at different commits" || bad "--from-shots mixed commits: exit $rc"
 
 echo
 echo "test-look-sweep: $PASS passed, $FAIL failed"
