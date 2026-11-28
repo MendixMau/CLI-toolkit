@@ -1,0 +1,133 @@
+{
+  "module": "Rooms",
+  "generated": "2026-11-28T04:07:50.240Z",
+  "validAt": "a317b1854e7f",
+  "base": "http://localhost:8082",
+  "widths": [
+    1280,
+    390
+  ],
+  "denominator": "(documents 'Page 'Rooms)",
+  "pages": [
+    {
+      "page": "Rooms.Room_Overview",
+      "title": "Rooms",
+      "layout": "Atlas_Core.Atlas_Default",
+      "allowedRoles": [
+        "Rooms.Manager",
+        "Rooms.Viewer"
+      ],
+      "views": [
+        {
+          "role": "Administrator",
+          "user": "MxAdmin",
+          "route": "home page > menu \"Rooms\"",
+          "width": 1280,
+          "shot": "shots/Rooms/Room_Overview-Administrator-1280.png",
+          "folds": [
+            "shots/Rooms/Room_Overview-Administrator-1280.png",
+            "shots/Rooms/Room_Overview-Administrator-1280-fold2.png"
+          ],
+          "bytes": 65394,
+          "widgetsOnScreen": 7,
+          "widgetsInModel": 7
+        },
+        {
+          "role": "Administrator",
+          "user": "MxAdmin",
+          "route": "home page > menu \"Rooms\"",
+          "width": 390,
+          "shot": "shots/Rooms/Room_Overview-Administrator-390.png",
+          "folds": [
+            "shots/Rooms/Room_Overview-Administrator-390.png",
+            "shots/Rooms/Room_Overview-Administrator-390-fold2.png"
+          ],
+          "bytes": 40424,
+          "widgetsOnScreen": 7,
+          "widgetsInModel": 7
+        }
+      ],
+      "notes": [
+        "role User reaches it (home page > menu \"Rooms\") but nobody signs in as User: add \"users\": {\"User\": \"<name>\"} to docs/progress/look-routes.json"
+      ]
+    },
+    {
+      "page": "Rooms.Room_NewEdit",
+      "title": "Edit room",
+      "layout": "Atlas_Core.PopupLayout",
+      "allowedRoles": [
+        "Rooms.Manager"
+      ],
+      "views": [
+        {
+          "role": "Administrator",
+          "user": "MxAdmin",
+          "route": "home page > menu \"Rooms\" > Room_Overview > newButton",
+          "width": 1280,
+          "shot": "shots/Rooms/Room_NewEdit-Administrator-1280.png",
+          "folds": [
+            "shots/Rooms/Room_NewEdit-Administrator-1280.png",
+            "shots/Rooms/Room_NewEdit-Administrator-1280-fold2.png"
+          ],
+          "bytes": 66904,
+          "widgetsOnScreen": 5,
+          "widgetsInModel": 5
+        },
+        {
+          "role": "Administrator",
+          "user": "MxAdmin",
+          "route": "home page > menu \"Rooms\" > Room_Overview > newButton",
+          "width": 390,
+          "shot": "shots/Rooms/Room_NewEdit-Administrator-390.png",
+          "folds": [
+            "shots/Rooms/Room_NewEdit-Administrator-390.png",
+            "shots/Rooms/Room_NewEdit-Administrator-390-fold2.png"
+          ],
+          "bytes": 37928,
+          "widgetsOnScreen": 5,
+          "widgetsInModel": 5
+        }
+      ],
+      "notes": []
+    },
+    {
+      "page": "Rooms.Home_Web",
+      "title": "Room booking",
+      "layout": "Atlas_Core.Atlas_TopBar",
+      "allowedRoles": [
+        "Rooms.Viewer"
+      ],
+      "views": [
+        {
+          "role": "Administrator",
+          "user": "MxAdmin",
+          "route": "home page",
+          "width": 1280,
+          "shot": "shots/Rooms/Home_Web-Administrator-1280.png",
+          "folds": [
+            "shots/Rooms/Home_Web-Administrator-1280.png"
+          ],
+          "bytes": 44334,
+          "widgetsOnScreen": 2,
+          "widgetsInModel": 2
+        },
+        {
+          "role": "Administrator",
+          "user": "MxAdmin",
+          "route": "home page",
+          "width": 390,
+          "shot": "shots/Rooms/Home_Web-Administrator-390.png",
+          "folds": [
+            "shots/Rooms/Home_Web-Administrator-390.png"
+          ],
+          "bytes": 29832,
+          "widgetsOnScreen": 2,
+          "widgetsInModel": 2
+        }
+      ],
+      "notes": [
+        "role User reaches it (home page) but nobody signs in as User: add \"users\": {\"User\": \"<name>\"} to docs/progress/look-routes.json"
+      ]
+    }
+  ]
+}
