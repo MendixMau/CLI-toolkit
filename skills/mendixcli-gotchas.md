@@ -111,7 +111,7 @@ with a line in CHANGELOG-HAM.md.
 - **A `run-microflow!` reply read too early is the previous one** (build1 F-5): it reads the newest trace, readable
   ~1 s after a flow ends. Calls 65 ms apart returned the previous reply byte for byte though the work ran (trace 6 of
   6); 1.5 s apart all were fresh. Space calls 1.5 s. (V 11.16.1, probeC 41-44)
-- **Seed data and run a microflow on a running app:** `(run-microflow! 'Mod.Flow)` through `apply`, no parameters, as the system user,
+- **Seed data and run a microflow on a running app:** `(run-microflow! 'Mod.Flow)` through `apply`, parameterless flows only (wrap others), as the system user,
   answers `(finished (ms n))` or `(failed "message" (ms n))`. Without a breakpoint it returns no data, so read back
   with an assert microflow that fails (`parseInteger('...found ' + toString($n))` in a branch; an error end event right
   after a decision is CE0710). With a breakpoint it returns `(paused "<id>" … (variables …))`; `(paused-object "<id>" "Var")` gives

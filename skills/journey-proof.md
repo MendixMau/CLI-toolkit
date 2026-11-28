@@ -164,7 +164,7 @@ prove. (#149: a journey declaring a non-admin persona walked green under the adm
 |---|---|---|---|
 | 1 | **Landing guard** | the step's `ready` widget is visible | Without it, every later assertion runs against the *previous* page and screenshots it under the new page's title |
 | 2 | **What the screen says** | `textPresent` / `textAbsent` | The machine can do the work correctly and the screen still lie about it. This is the rung that found the one real product defect in the pilot |
-| 3 | **Ordered effects** | microflows fired, **in order**, plus must-not-fire | Existence-only cannot tell a skipped step from a reordered one. Count `Call microflow M.F` in `(app-trace 100)` before and after the step, 1 s or more after it ends: +1, in order; never plain `(app-trace)` (probeC 30-33); a full window voids the count (`testing-shape.md` §1 Trace). A must-not-fire claim needs a liveness reference, see below |
+| 3 | **Ordered effects** | microflows fired, **in order**, plus must-not-fire | Existence-only cannot tell a skipped step from a reordered one. Count `Call microflow M.F` in `(app-trace 50)` before and after the step, 1 s or more after it ends: +1, in order; a full (50) window voids the count (`testing-shape.md` §1 Trace). A must-not-fire claim needs a liveness reference, see below |
 | 4 | **Data effects** | row-count delta, association set, association points at the seeded value | See below — three distinct claims that look like one. No OQL channel: read rows back in the UI as a second role |
 | 5 | **Outcome** | the end state, read back in the UI | Per-step deltas can each be right while the journey's net result is wrong |
 

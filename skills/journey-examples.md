@@ -22,7 +22,7 @@ table (`architecture-blueprint.md` Step 3d) seeds it.
   route reads those fields. The old field-by-field tour is in git history (fork point `7d7594b0`).
 - The example journeys and the static validator this file used to walk through were cut (`LEAN.md`,
   "examples 23").
-- Trace rung: lib.js does not call it. Count `Call microflow M.F` in `(app-trace 100)` (through `read`) before and
+- Trace rung: lib.js does not call it. Count `Call microflow M.F` in `(app-trace 50)` (through `read`) before and
   after the step, at least 1 s after it ends: expect +1; activities and `(failed "…")` show. Never plain
   `(app-trace)`: it is only the last request, usually a list refresh (V 11.16.1, probeC 30-33).
 - No data-read channel. The data rung reads the row back in the UI as a second role

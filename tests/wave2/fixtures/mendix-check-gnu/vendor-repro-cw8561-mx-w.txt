@@ -1,0 +1,35 @@
+Checking your app for issues...
+Checking the version of the mpr file.
+The mpr file version is '11.16.1'.
+Loading the mpr file.
+The mpr file version is '11.16.1'.
+Checking app for errors, warnings...
+[warning] [CE0582] "Widget static image is not supported in React client. Right-click this error to convert it to an alternative widget type." at Static image 'image6'
+[warning] [CE0635] "Widgets used in a page template should not contain references to other documents" at Action button 'actionButton3'
+[warning] [CE0635] "Widgets used in a page template should not contain references to other documents" at Data view 'dataView1'
+[warning] [CE0635] "Widgets used in a page template should not contain references to other documents" at Text 'text2'
+[warning] [CE0635] "Widgets used in a page template should not contain references to other documents" at Text 'text2'
+[warning] [CE4271] "Version '6.0.0' of the module 'NanoflowCommons' is not compatible with this Mendix version. Visit the Marketplace to check for updates of 'Nanoflow Commons'." at 
+[warning] [CW0010] "Microflow does not do anything." at Microflow 'Customers.ACT_Customer_RaiseCreditLimit'
+[warning] [CW0029] "Module role is not part of any user role." at Module role 'Administrator'
+[warning] [CW0029] "Module role is not part of any user role." at Module role 'User'
+[warning] [CW0029] "Module role is not part of any user role." at Module role 'User'
+[warning] [CW0029] "Module role is not part of any user role." at Module role 'Anonymous'
+[warning] [CW0029] "Module role is not part of any user role." at Module role 'Administrator'
+[warning] [CW0029] "Module role is not part of any user role." at Module role 'Customer'
+[warning] [CW0029] "Module role is not part of any user role." at Module role 'User'
+[warning] [CW0029] "Module role is not part of any user role." at Module role 'User'
+[warning] [CW0055] "No 'On click' action specified." at Menu item
+[warning] [CW0055] "No 'On click' action specified." at Menu item
+[warning] [CW0055] "No 'On click' action specified." at Menu item
+[warning] [CW0055] "No 'On click' action specified." at Menu item
+[warning] [CW0055] "No 'On click' action specified." at Menu item
+[warning] [CW0055] "No 'On click' action specified." at Menu item
+[warning] [CW0055] "No 'On click' action specified." at Menu item
+[warning] [CW0055] "No 'On click' action specified." at Menu item
+[warning] [CW0094] "Variable 'X' is never used." at Create variable activity 'Create Integer/Long variable'
+[warning] [CW0114] "Microflow 'Administration.ManageMyAccount' is accessible through the server API because it specifies allowed roles. This is unnecessary because the microflow is not used from navigation, a page or a published service." at Microflow 'Administration.ManageMyAccount'
+[warning] [CW0114] "Microflow 'Customers.ACT_Customer_RaiseCreditLimit' is accessible through the server API because it specifies allowed roles. This is unnecessary because the microflow is not used from navigation, a page or a published service." at Microflow 'Customers.ACT_Customer_RaiseCreditLimit'
+[warning] [CW0263] "Empty template. [English, United States]" at Validation feedback activity 'Show validation message on member Username of LoginContext'
+[warning] [CW0263] "Empty template. [English, United States]" at Validation feedback activity 'Show validation message on member Password of LoginContext'
+The app contains: 0 errors, 28 warnings.

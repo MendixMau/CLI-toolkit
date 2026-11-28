@@ -71,7 +71,7 @@ JSON structures, import/export mappings and Send REST have model forms on 11.16.
 ran clean in `run-lisp`, runtime UNVERIFIED, mendixcli-gotchas "FIXED on 11.16.1"): build them with those forms and
 prove the call at Stage 6; the Java pair is the fallback when the runtime fails. A recurring job is a scheduled event
 created with `'enabled` (HAM mendix-resources scheduled-events-and-queues.md:18); it runs locally, two enabled
-events too (V 11.16.1, probeC 61-64), so no Java timer: prove the event fires at Stage 6 with `(app-trace 100)`
+events too (V 11.16.1, probeC 61-64), so no Java timer: prove the event fires at Stage 6 with `(app-trace 50)`
 (`Call queued task M.SCE_…`) and record the result. Each Java action has a
 one-line reason in `docs/progress/DECISIONS.md`. Two schedulers for one job is a defect: pick the event or the timer.
 **PROOF** `module-review` lists every Java action with its reason; one without a reason fails the review.
@@ -82,8 +82,8 @@ MxAdmin password is not `1`. Keep secret values out of the committed model when 
 how the start script puts them in.
 **ROUTE (V 11.16.1, probeC 08, 80, 81)** The local secret channel: the model keeps `DemoMode` and `DemoPassword` at an
 empty or off default; a local start reads `app/.mendix-cache/cli/constants.json` (keys `"<Module>.<Constant>"`) at each
-start, no model edit, no value in the model files. `MX_<Module>_<Constant>` in the server's environment
-is UNVERIFIED. The platform demo users keep plain
+start, no model edit, no value in the model files. `MX_<Module>_<Constant>` env
+beats it (VERIFIED, probe-existing 5). The platform demo users keep plain
 passwords in the model; the blank template has two, on. `init-project.sh --blank` replaces the template's
 `adminPassword "1"` with a generated one: in the committed model (plain text in `mprcontents/*.mxunit`, like every
 app's), copied to `~/.mendix-mcp/<project>.admin-password` (mode 600), never printed. Change it before any shared deployment. The route builds 1 and 2 passed: `fixture-seeding.md`, "Demo accounts by a DemoMode constant".

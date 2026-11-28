@@ -17,10 +17,12 @@
 #
 # LINT, the rule (facts from the 11.16.1 probe: the bare exit code of `mendix check` mixes mx's codes and ignores
 # the CLI's own; `--fail-on warning` exits 0 unless -w is also given; mx-style text hides the CLI's own codes):
-#   1. Runs `mendix check <mpr> --gnu -w -d -b --info` and PARSES it, one finding a line
+#   1. Runs `mendix check <mpr> --gnu -w -d -b --info --ham-codes` and PARSES it, one finding a line
 #      `<location>: <severity>: <message> [CODE]`; the exit code is never read. The parsed counts must equal the
 #      CLI's own "mendix check: storage issues/diagnostics: E errors, W warnings, D deprecations, N notes" lines,
-#      else COULD NOT RUN (the parser is out of step with the CLI; never a pass).
+#      else COULD NOT RUN (the parser is out of step with the CLI; never a pass). --ham-codes is explicit, not a
+#      change: on 11.16.1 --gnu output is byte-identical with or without it (the CLI's own codes, e.g. CW8561, show
+#      either way; only mx text hides them without it). Capture: fixtures/mendix-check-gnu/vendor-repro-cw8561-*.
 #   2. Scope = the OWN modules plus app-level findings. Own modules: docs/progress/lint-modules (one name a line;
 #      use it when the team owns a module HAM counts as Marketplace), else HAM's `(review-modules)` (every module
 #      except System and Marketplace ones, as the server skill mendix-review scopes a review), read with
@@ -211,7 +213,7 @@ do_lint() {
   else
     need_cli
     gnu=$(mktemp "${TMPDIR:-/tmp}/mendix-lint.XXXXXX") || return 2
-    "$MENDIX" check "$mpr" --gnu -w -d -b --info > "$gnu" 2>&1  # exit code deliberately not read (rule 1)
+    "$MENDIX" check "$mpr" --gnu -w -d -b --info --ham-codes > "$gnu" 2>&1  # exit code deliberately not read (rule 1)
   fi
   lint_modules || { [ -n "$l_from" ] || rm -f "$gnu"; note lint FAULT "$(( $(date +%s) - t0 ))"; return 2; }
   if [ $l_current = 1 ]; then

@@ -14,7 +14,7 @@ before running the app in Docker or any container, or when you need the case beh
 
 ## §2: why Trace mattered (moved)
 > **Why Trace mattered.** In the 2026-08-05 per-module fan-out, 3 real model bugs were found and **2 of
-> the 3 were found by Trace alone**. `(app-trace 100)` reaches activity level with
+> the 3 were found by Trace alone**. `(app-trace 50)` reaches activity level with
 > `(failed ...)` (V 11.16.1, probeC 31).
 
 ## §4a: the case behind the failure mode (moved)
