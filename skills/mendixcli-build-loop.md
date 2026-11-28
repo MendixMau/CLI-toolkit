@@ -73,7 +73,8 @@ write it in `docs/progress/ASSUMPTIONS.md`. **An unattended run cannot pass Stag
 
 `walking-skeleton.md`'s method with these commands: the project is already startable (init `--blank` or the harness
 did it, B-1..B-4: do not redo it; a start that exits 111/104/101: gotchas §Running the app). `docs/skeleton-proof.md`
-(the `skeleton` obligation) starts `N of 7 skeleton steps proven`, then one line per step naming its proof; a step not
+(the `skeleton` obligation) starts `N of N skeleton steps proven` (N = 7 on this route; any shortfall is not
+proven), then one line per step naming its proof; a step not
 done stays in the 7 as `NOT DONE: <why>` (build2 first wrote 7 of 7 with step 2 undone). 1 entity + access:
 `(entity-access-view …)`. 2 the skeleton's own microflow, not the template's: `(microflow-view …)`. 3 a page: curl
 `dist/pages/<Module.Page>.js` 200 after `(start-app! 'keep-data)`. 4 nav item: `(navigation-view)`. 5 a demo user

@@ -65,3 +65,11 @@ across runs, so a diff in the report means a diff in the project.
 > So: **five rungs, seven mutants** (rung 3 and rung 4 each carry two). "Rung 6/7" in a
 > `design-audit` artifact refers to that separate instrument, not to a sixth and seventh rung of the
 > journey. Do **not** merge them into one 1–7 table.
+
+## Moved from journey-proof.md (2026-11-28, word budget): the field cases of "Three rules a green suite still breaks"
+
+- Rule 1, *field case 2026-10-12 (#281):* the ring showed on landing for 3 of 3 roles on one app while its 3 UX
+  asserts stayed green. They clicked the page body first and counted only inset box-shadows.
+- Rule 3, *field case 2026-10-12/13 (#283):* a truth fix made a withdrawn item read "Stopped". A later task added
+  badges that read the stored status, and 4 pages showed the old status again, including an external operator's main
+  page. The task's own journeys passed, because they checked only the page that had been fixed.

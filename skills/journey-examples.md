@@ -122,6 +122,10 @@ Rules that follow from the code, each with the false green it prevents:
 7. **Two sessions: `login()` then `loginSecond()`** (96, 102). A test that needs two sessions on one
    record (`unhappy-path-testing.md`), or a second role reading the first role's change, holds both,
    then signs both out. A third session is refused.
+8. **Scope selectors to the visible popup** (`.modal-dialog:visible`): a stale hidden input of an earlier popup
+   matches first (build4 T-04).
+9. **Set the list page size or sort newest first before counting rows**: the default 10-row page hid the 11th
+   booking and a race test read "found 0" (build4 T-05).
 
 ## What `record()` writes (176–188)
 

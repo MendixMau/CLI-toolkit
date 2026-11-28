@@ -15,7 +15,7 @@ named. Lisp forms: HAM's own skills, `(skill 'mendix)` through `mcp__mendix__rea
 5. Module close: `bin/mendix-gate.sh lint`, `bin/empty-compare.py <Module>` (app rule 11), `build <Module>`, journeys, wiring sweep, LOOK (review-agent),
    findings into `docs/improvement-register.md`, `bin/gate-check.sh <root> 5` pasted.
 6. Every 2-3 closed modules: a coherence row.
-7. Stage 6: `bin/mendix-gate.sh all final`, restart, run the named tests, write `STAGE6-CLOSE.md`, `gate-check.sh <root> 6`.
+7. Stage 6: `bin/mendix-gate.sh all final`, restart, run the named tests, final look (`node bin/look-shots.js --final`), write `STAGE6-CLOSE.md`, `gate-check.sh <root> 6`.
 8. Stage 7: `bin/mendix-gate.sh build release --keep`, the decision row, `bin/harvest-learnings.sh`.
 
 ## What each gate reads
@@ -25,7 +25,8 @@ column. A Decisions row of `PROJECT.md` with Stage `4` and a cell starting `CONF
 `ASSUMED` plus `consentBy: auto-mode` and `consentAt: <date>` in that row (`gate-check.sh:1489-1507 consentby`).
 Closing rows (`gate-check.sh:2199-2246 stage4_closing_rows`): per module under `architecture/modules/`, a row naming
 `bin/mendix-gate.sh build <M>`; from 2 modules, ⌈N/3⌉ `HARNESS`/`RUN` coherence rows; the last row names
-`gate-check.sh <project> 5`. Every `Depends on` id exists; the first module has a brief; cited wireframes exist.
+`gate-check.sh <project> 5`. Only Kind `BRIEF`/`BUILD`/`PROVE`/`RUN`/`HARNESS` rows count (not `CLOSE`/`GATE`, build4);
+a coherence row is `HARNESS`/`RUN` containing "coherence pass". Every `Depends on` id exists; the first module has a brief; cited wireframes exist.
 
 **Stage 5** (`gate-check.sh:2302-2546 stage5_cli_check`). Plan rows with a Kind cell; State = the cell under the
 header State (`gate-check.sh:2345-2362 hdr_state`), done = starts `DONE` or `built`. Each done `BUILD` row's newest
@@ -51,7 +52,7 @@ error is never accepted. CW8442, CW8305 and CW0094 keys end with the element's q
 | look | `design/ui-reviews/ui-review-<date>.html` naming the module | denominator; a `PROOF-OF-LOOK: <Module.Page> = <shot>` per page (10 KB+, newer than its `VALID AT`); each what-I-saw cell filled (look-shots.js reports, any dated 2026-11-27+) (`obligation-check.sh:576-740 WHAT-I-SAW`); STALE after a model commit |
 | sweep | `.claude/loop/sweep/<Module>/sweep.md` | denominator; 0 NOTHING HAPPENED, 0 error (`obligation-check.sh:331-398 _ob_sweep_red`) |
 | journeys | `tests/results.jsonl` | a step line with an `id`, status `PASS` or `FAIL` (`obligation-check.sh:284-290 _ob_journeys_results_ran`) |
-| skeleton | `docs/skeleton-proof.md` | first line `N of N skeleton steps proven`; register line `Skeleton proven <date>: …` |
+| skeleton | `docs/skeleton-proof.md` | first line `N of N skeleton steps proven` (N = 7 on this route; any shortfall is not proven); register line `Skeleton proven <date>: …` |
 | design-reaches-app | `docs/design-reaches-app.md` | denominator |
 | final-look (Stage 6) | `design/ui-reviews/final-look-*.html` | as look, `VALID AT` required |
 
