@@ -17,6 +17,8 @@ defined at the top of that file.
   `(update-widgets! 'Module)` and `(update-design-properties! 'Module)` (clears CE6087), `(save!)`. 11.16.1 `check`
   reports CE0463/CE6087 (11.16.0 did not); keep `bin/mendix-gate.sh build`. (V 11.16.1 model; build UNVERIFIED)
 
+Moving one of your own modules to another app (`create-module-package`, import order, roles, 3-way update): `mendixcli-existing-app.md`.
+
 ## Java actions and integrations (moved from "Building")
 - **MxBuild regenerates the Java action skeleton** (keeps imports and USER/EXTRA CODE): an `(Object E)` or `(List E)`
   parameter becomes a proxy field, so user code calls `Param.getMendixObject()`; a hand-written `IMendixObject` field

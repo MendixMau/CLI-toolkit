@@ -5,6 +5,8 @@ working on one model. These are the places where we got stuck. Each item says wh
 what we expected. We first met each point in our shop app; every reproduce step below was then run on a blank app
 (Mendix CLI 11.16.1, Linux x64, on 2026-11-28), and the output quoted in it is from that run. Some are requests for
 a feature, some are questions about intended behaviour, and some are a mismatch between a skill text and what the CLI did. Where a point was our own mistake, the item says so.
+V-16 to V-19 are the exception: they were seen on copies of two small apps of our own (same CLI, Linux x64,
+2026-11-28); their reproduce steps are written for a blank app and copies of it, and the output quoted is from our run.
 We have not changed the CLI or its skills; where we worked around a point in our own scripts, the item says how.
 
 Every item was seen on the same setup: Mendix CLI 11.16.1 (`mendix --version` reports "mendix dev, reading and
@@ -31,6 +33,10 @@ Mendix CLI skills (`mendix-project/SKILL.md` and so on).
 | V-13 | Request | A way to delete or replace a data snapshot |
 | V-14 | Doc mismatch | `DeleteMeIfNoReferences` without its message: an error, not an empty message |
 | V-15 | Request | A trace query by time or after a given trace (and is the 50-trace window intended?) |
+| V-16 | Question | `mendix merge` with a conflict leaves a model that `mendix check` passes |
+| V-17 | Doc mismatch | `create-module-package`: the first argument is the source project |
+| V-18 | Request | `module-import` of a module whose dependencies are missing exits 0 |
+| V-19 | Question | "reads projects up to 11.16.0" from a CLI that writes 11.16.1 |
 
 ## V-1 · Request · A view of what a branch changed, and the point it was made at
 
@@ -332,3 +338,63 @@ times in one `apply`. `(length (app-trace 100))` and `(length (app-trace 500))` 
 
 **Expected.** A form such as `(app-trace 'since <trace id or time>)` that returns the traces after a given one. Is
 the 50-trace cap intended? If so, could the skill say so?
+
+## V-16 · Question · `mendix merge` with a conflict leaves a model that `mendix check` passes
+
+**What we saw.** When both sides change the same property of the same element, `mendix merge` exits 2 and asks for
+Studio Pro. MINE then keeps its own value, a 0-byte `modeler-merge-marker` file appears, and
+`mendix check` answers 0 errors (exit 0). A script that reads only `check` sees a clean model; we found no form for
+resolving the conflict in the CLI (`(apropos "conflict")` answers `()`).
+
+**Reproduce.** Make a blank app with a page that has a button, and copy it three times: `base`, `mine`, `theirs`. In
+`mine` set the button's caption to "Mine caption", in `theirs` to "CONFLICT-X", and save both. With no MCP server
+holding `mine` open, run `mendix merge -v base/Shop.mpr mine/Shop.mpr theirs/Shop.mpr`: exit 2,
+`"ConflictResolutionDetails":"ManualResolutionRequired"` and "Conflicts found during merging. Please resolve them by
+opening the project in Studio Pro.". `mine` still has "Mine caption", a 0-byte `modeler-merge-marker` file has appeared,
+and `mendix check mine/Shop.mpr` answers "The app contains: 0 errors.". (The same merge without overlapping changes
+exits 0, "Merge successful.", with both sides kept.)
+
+**Expected.** Is this intended? Could the merge leave the model in a state that `mendix check` reports (for example
+while the marker file exists), or could the CLI offer forms to resolve a conflict, such as keep mine, keep theirs?
+
+## V-17 · Doc mismatch · `create-module-package`: the first argument is the source project
+
+**What we saw.** The command's help names its first argument TARGET-FILE, which we read as the `.mpk` to write. It is
+the project to export from; the package goes to the `-d` directory.
+
+**Reproduce.** On a blank app with a module `Catalog`: `mendix create-module-package mpk/Catalog.mpk Catalog` exits 1,
+"The specified project file '…/mpk/Catalog.mpk' doesn't exist.". `mendix create-module-package Shop.mpr Catalog -d mpk`
+answers "Export successful.".
+
+**Expected.** The help naming the first argument as the source project (for example PROJECT-FILE), and `-d` as where
+the package is written.
+
+## V-18 · Request · `module-import` of a module whose dependencies are missing exits 0
+
+**What we saw.** The export prints a WARNING that lists every use of another module, so the dependencies are known.
+Importing that module into an app that lacks them still exits 0; `mendix check` then reports the missing pieces.
+Importing the dependencies first gave 0 errors.
+
+**Reproduce.** On a blank app, modules `Customers` (entity `Customer`) and `Orders` (entity `Order` with an association
+`Order_Customer` to `Customers.Customer`); `mendix create-module-package Shop.mpr Orders -d mpk` exports with the
+WARNING. On a second blank app: `mendix module-import mpk/Orders.mpk Other.mpr` exits 0; `mendix check Other.mpr` exits
+1 with `[CE8812] "The other side of cross-module association 'Orders.Order_Customer' does not exist."` (in our app,
+with more cross-module uses, "The app contains: 82 errors."). Importing `Customers` before `Orders` gives 0 errors.
+
+**Expected.** Could `module-import` refuse, or at least warn and exit non-zero, when a module it imports uses modules
+the target does not have, listing them as the export warning does?
+
+## V-19 · Question · "reads projects up to 11.16.0" from a CLI that writes 11.16.1
+
+**What we saw.** `mendix --version` reports "reading and writing projects as Mendix 11.16.1" and `mendix show-version`
+on a saved project answers `11.16.1`, but the messages about other versions name 11.16.0.
+
+**Reproduce.** We changed `_MetaData._ProductVersion` in copies of a blank app's `.mpr` with sqlite, only to get an
+older and a newer project; we know this is not a supported step. At 11.20.0, `mendix check` exits 1: "was written by
+Mendix 11.20.0; Mendix CLI reads projects up to 11.16.0. Pass --force-newer to read it anyway, read-only.". At
+10.24.0, MCP `(storage)` answers `(read-only "Save once to convert this project to 11.16.0 (MPR v2).")`, while
+`(save-plan)` says it upgrades "to 11.16.1".
+
+**Expected.** Is 11.16.0 the intended number in these messages, or should they say 11.16.1? Also: at 10.24.0,
+`mendix check` answers 0 errors with no notice that the project is read-only until an upgrade save; could `check`
+mention it?

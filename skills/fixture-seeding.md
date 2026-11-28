@@ -181,7 +181,8 @@ Whether demo-user accounts already exist when an after-startup flow runs is UNVE
 **Demo accounts by a DemoMode constant (app rule 8): the local secret channel.** Constants `DemoMode` / `DemoPassword`
 stay off and empty in the model; an after-startup flow creates the accounts when on. A local start switches it on
 through `app/.mendix-cache/cli/constants.json` (keys `"<Module>.<Constant>"`) or `MX_<Module>_<Constant>` in the MCP
-server's environment; `start-app!` reads both (V 11.16.1, probeC 08, 80, 81). Record the route taken in PROJECT.md.
+server's environment (or of `mendix run-app`); both are read, and the env var wins over constants.json and over a
+shared configuration value (V 11.16.1, probeC 08, 81; env var VERIFIED Linux x64, 2026-11-28, probe-existing 5). Record the route taken in PROJECT.md.
 The route that passed app rule 8 (moved here from `mendixcli-app-rules.md`): constants `DemoMode` (`"false"`) and
 `DemoPassword` (`""`) committed off; an after-startup microflow that creates or activates the demo users when
 `DemoMode` is on and the password has 12+ characters, and deactivates them otherwise (build1 `scripts/12a-demomode.scm`,
