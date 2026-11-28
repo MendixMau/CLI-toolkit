@@ -10,6 +10,11 @@
 #   r2s-errors-wdb-info.txt      scratch project r2s: positive control plus a microflow with two real errors
 #   build1-final-check-all.txt   a built one-module app at Stage 6 close (field run build1, quality/final)
 #   build1-final-module-names.txt  the same app, `--module-names Requisitions`
+#   vendor-repro-cw8561-ham-codes.txt   copy of the vendor-repro blank app, admin role renamed away from
+#                                adminUserRoleName and security production: `--gnu -w -d -b --info --ham-codes`
+#   vendor-repro-cw8561-wdb-info.txt    the same app, the same flags WITHOUT --ham-codes (byte-identical: --gnu
+#                                already shows the CLI's own codes)
+#   vendor-repro-cw8561-mx-w{,-ham-codes}.txt  the same app in mx text, `check -w` without/with --ham-codes
 # Every count asserted below was read from the CLI's own summary lines and cross-checked by grep here.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -169,6 +174,19 @@ out=$(lint build1-final-check-all.txt Requisitions "$BUILD_ALL" n4); rc=$?
 mk; out=$(G lint --accept-current --reason x --from "$FX/r2s-errors-wdb-info.txt" --modules MyFirstModule --all-modules "$PROBE_ALL"); rc=$?
 B="$WORK/p/docs/progress/LINT-ACCEPTED.tsv"
 [ $rc = 0 ] && ! grep -q '^CE' "$B" && has "$out" "2 error(s) NOT seeded" && ok "--accept-current: 2 errors not seeded, said out loud" || bad "accept-current errors (rc $rc)" "$out $(cat "$B")"
+
+# 13. --ham-codes (r11): the CLI's own CW8561 (adminUserRoleName names no user role) is a lint finding. In --gnu
+#     output it shows with or without the flag (captures identical); in mx text only with it. The gate passes it.
+grep -q -- '--gnu -w -d -b --info --ham-codes' "$SUT" && ok "the gate runs check with --ham-codes" || bad "gate check call lacks --ham-codes"
+VR_ALL=Administration,FeedbackModule,WebActions,Customers,NanoflowCommons,DataWidgets,MyFirstModule,Atlas_Core,ModA,Atlas_Web_Content,System
+cmp -s "$FX/vendor-repro-cw8561-ham-codes.txt" "$FX/vendor-repro-cw8561-wdb-info.txt" && ok "--gnu output identical with and without --ham-codes (11.16.1)" || bad "gnu captures differ"
+[ "$(grep -c CW8561 "$FX/vendor-repro-cw8561-mx-w.txt")" = 0 ] && [ "$(grep -c CW8561 "$FX/vendor-repro-cw8561-mx-w-ham-codes.txt")" = 1 ] \
+  && ok "mx text: CW8561 only with --ham-codes (0 vs 1)" || bad "mx-text CW8561 counts"
+n=$(grep -cE ' \[[A-Z]+[0-9]+\]$' "$FX/vendor-repro-cw8561-ham-codes.txt")
+[ "$n" = 51 ] && ok "vendor-repro capture: 51 finding lines = the CLI summary (2+37 warnings, 3+9 notes)" || bad "vendor-repro lines $n"
+mk; out=$(lint vendor-repro-cw8561-ham-codes.txt MyFirstModule,Customers,ModA "$VR_ALL" r13); rc=$?
+[ $rc = 1 ] && has "$out" "CW8561 warning  ProjectSecurity  The administrator user role is 'ShopAdmin', but no user role has that name" \
+  && ok "CW8561 (app-level ProjectSecurity) reported as a new lint finding" || bad "CW8561 (rc $rc)" "$out"
 
 echo ""
 echo "SCORE: $P/$((P+F))"

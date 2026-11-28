@@ -38,7 +38,7 @@ and the guard for each. Job 2 is why this skill exists; if you shorten it, do no
 | **UI** | Playwright walks the screen | Can a person complete the flow? | **yes** |
 | **Data** | Read the row back in the UI as a second role, or an assert microflow (`(run-microflow! 'Mod.Flow)`) | Did the write actually land? | **yes** |
 | **Unit** | A throwing `TEST_` microflow run with `run-microflow!` (row above) | Is the logic right on its own? | optional |
-| **Trace** | Count `Call microflow M.F` in `(app-trace 100)` before and after the step, at least 1 s after it ends: expect +1 (activities and `(failed "…")` show). Never plain `(app-trace)`: last request only (probeC 30-33). A sliding window: once the before-read holds 100 traces, new ones push old ones out and the count can stay flat though the flow ran (build3 F4-11). At 100 entries the rung is NOT RUN | Which microflow fired, and did any activity error? | optional |
+| **Trace** | Count `Call microflow M.F` in `(app-trace 50)` before and after the step, at least 1 s after it ends: expect +1 (activities and `(failed "…")` show). Never plain `(app-trace)`: last request only (probeC 30-33). A sliding window of 50: once the before-read holds 50, new traces push old ones out and the count can stay flat though the flow ran (build3 F4-11). At 50 entries the rung is NOT RUN | Which microflow fired, and did any activity error? | optional |
 
 That is the whole vocabulary. **No tiers, no numbers, no depth levels.** An earlier draft used a
 numbered four-tier ladder; it was dropped on 2026-08-05 because the numbers collided with a
@@ -82,7 +82,7 @@ written by `bin/init-project.sh`, appended to older projects by `bin/sync-projec
 > - **Trace (OpenTelemetry)** — see inside the running app: which microflow fired, and whether a step
 >   errored even though the screen looked fine. Worth it where a module **calls out** to something —
 >   a REST call, an import mapping, external data — because that is where failures get swallowed.
->   On Mendix CLI: the `(app-trace 100)` count (§1).
+>   On Mendix CLI: the `(app-trace 50)` count (§1).
 
 **Then two rules on top, and only two:**
 
@@ -392,7 +392,7 @@ an old log line mentions. A suite that hardcodes `APP_PORT ||= '8081'` hits a de
 with `(assq 'url (cdr r))`.
 
 **Scheduled events run locally** (V 11.16.1, probeC 61-64; on 11.13.0 they were off, 2026-09-26): an `'enabled`
-event fired every minute. Prove it with `Call queued task M.SCE_…` in `(app-trace 100)`; if absent, the row is
+event fired every minute. Prove it with `Call queued task M.SCE_…` in `(app-trace 50)`; if absent, the row is
 INVALID for the timer part, never a pass. Keep journeys that count rows exactly on a start where no timer
 moves the data.
 
@@ -428,7 +428,7 @@ proven by journeys plus the Data rung.
 | UI | Point the landing guard at a page you did not navigate to — it must fail |
 | Data | Run the assertion **before** the action — it must fail on the pre-state |
 | Unit | Change an expected value to a wrong one: it must fail. On Mendix CLI: make the `TEST_` flow throw; it must read `failed`. |
-| Trace | Assert on a microflow that did not run: it must fail, *not* pass vacuously on an empty span set. On Mendix CLI: its `(app-trace 100)` count must stay flat. |
+| Trace | Assert on a microflow that did not run: it must fail, *not* pass vacuously on an empty span set. On Mendix CLI: its `(app-trace 50)` count must stay flat. |
 
 Run the control once when the suite is authored, and again whenever an assertion is rewritten.
 

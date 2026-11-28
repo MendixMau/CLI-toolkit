@@ -150,7 +150,7 @@ all, and never looks at a page.
 | UI (Playwright) | **always** | — |
 | Data (source of truth) | **always** — say which: count delta (UI read-back or assert microflow) \| upstream REST response \| documented n/a + the query proving it | `testing-shape.md` §1: "Data" means check the source of truth, not always query a database |
 | Unit (unit test, see `testing-shape.md` §2) | **no** / flows listed | **no** unless a flow has calculation, mapping, date/money logic, a Java action or REST call, or a fixed bug: list those below (`testing-shape.md` §2). Written as throwing `TEST_` flows run with `run-microflow!` (`testing-shape.md` §5). |
-| Trace | **yes** when the module calls out (REST, import mapping, external data), else no | count `Call microflow M.F` in `(app-trace 100)` (+1 per step) and `(app-log 'error)`: the only instrument that sees a silent empty import (`testing-shape.md` §1) |
+| Trace | **yes** when the module calls out (REST, import mapping, external data), else no | count `Call microflow M.F` in `(app-trace 50)` (+1 per step) and `(app-log 'error)`: the only instrument that sees a silent empty import (`testing-shape.md` §1) |
 
 One line and a reason per flow; only these get tests.
 ```
