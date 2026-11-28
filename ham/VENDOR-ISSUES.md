@@ -21,7 +21,7 @@ Mendix CLI skills (`mendix-project/SKILL.md` and so on).
 | V-3 | Doc mismatch | `exists?` on a name an entity shares with a module role |
 | V-4 | Question | `property` on a qualified-name symbol answers `#f` for a set property |
 | V-5 | Request | A `microflow-action` source for a primitive parameter |
-| V-6 | Question | `rename!` of the administrator user role leaves `adminUserRoleName` behind, reported only at production security |
+| V-6 | Question | `rename!` of the administrator user role leaves `adminUserRoleName` behind |
 | V-7 | Request | Could `mendix check` report CE1050 as MxBuild does? |
 | V-8 | Request | A warning for a decision that compares a number that can be empty |
 | V-9 | Question | Is a reload by `(start-app!)` meant to re-read `constants.json`? |
@@ -29,7 +29,7 @@ Mendix CLI skills (`mendix-project/SKILL.md` and so on).
 | V-11 | Question | What `(unsaved N)` in `(projects)` counts on a branch |
 | V-12 | Doc mismatch | Definitions are kept per client name and agent name, not per connection |
 | V-13 | Request | A way to delete or replace a data snapshot |
-| V-14 | Doc mismatch | `DeleteMeIfNoReferences` without its message: error CE8541, not an empty message |
+| V-14 | Doc mismatch | `DeleteMeIfNoReferences` without its message: an error, not an empty message |
 | V-15 | Request | A trace query by time or after a given trace (and is the 50-trace window intended?) |
 
 ## V-1 · Request · A view of what a branch changed, and the point it was made at
@@ -43,7 +43,8 @@ session".
 view-branch)`.
 
 1. `(branch! 'h-a) (branch! 'h-b)`.
-2. On `h-a`: `(create-module! 'ModA) (add-entity! 'ModA 'EA)`. On `h-b`: `(create-module! 'ModB) (add-entity! 'ModB 'EB)`.
+2. With branch `h-a` on the `apply` call: `(create-module! 'ModA) (add-entity! 'ModA 'EA)`. With branch `h-b`:
+   `(create-module! 'ModB) (add-entity! 'ModB 'EB)`.
 3. `(merge! 'h-a)` answers `(merged h-a)`.
 4. `(list (exists? 'ModA.EA) (view-branch 'h-b (exists? 'ModA.EA)) (view-branch 'h-b (exists? 'ModB.EB)))` answers
    `(#t #f #t)`.
@@ -58,11 +59,13 @@ removed. Our workaround: create one untouched branch beside the work branches in
 
 ## V-2 · Request · A view that lists the claims on a branch
 
-**What we saw.** After two `claim-document!` calls, `(branches)` answered
-`((branch h-catalog (below main) ()) (branch h-customers (below main) ()))`: the claims are not shown anywhere we found.
+**What we saw.** After `claim-document!` calls on work branches, `(branches)` lists the branches but not the claims,
+and we found no other view that shows them.
 
-**Reproduce.** On a blank app, `(branch! 'h-a)`; on it, `(claim-document! 'MyFirstModule.Home_Web)`, then `(branches)`:
-it answers `((branch h-a (below main) (current)))`, with no sign of the claim.
+**Reproduce.** On a blank app, `(branch! 'h-a) (branch! 'h-b) (branch! 'h-base)`; then, with branch `h-a` on the
+`apply` call, `(claim-document! 'MyFirstModule.Home_Web) (branches)`: it answers
+`((branch h-a (below main) (current)) (branch h-b (below main) ()) (branch h-base (below main) ()))`, with no sign of
+the claim.
 
 **Expected.** The claimed documents in `(branches)` (or another view), so a lead can see them before a merge.
 
@@ -144,8 +147,8 @@ variable, and the mappings printed by `page-view`. What worked instead: a `trans
 that name it follow."
 
 **What we saw.** Project security keeps the administrator role as the string `adminUserRoleName`, which did not follow.
-Nothing reports this until the security level is production, and then only the `apply` diagnostics and
-`mendix check` with `--ham-codes` show it, so it is easy to miss until deployment.
+Nothing reports this while the security level is Off. At production it appears as CW8561 in the `apply`
+diagnostics and in `mendix check --ham-codes`, which is the documented home of the CLI's own warnings.
 
 **Reproduce.** On a blank app (security level Off):
 
@@ -154,14 +157,12 @@ Nothing reports this until the security level is production, and then only the `
    `"Administrator"`.
 2. `(set-security-level! 'production) (save!)`: the `apply` lists warning CW8561 "The administrator user role is
    'Administrator', but no user role has that name, and the deployment needs the role's id. …".
-   `mendix check -w --ham-codes` shows `[warning] [CW8561]` at Security; `mendix check -w` and plain `mendix check`
-   show nothing.
+   `mendix check -w --ham-codes` shows `[warning] [CW8561]` at Security.
 3. `(transform! (car (documents 'ProjectSecurity)) (lambda (root) (with root 'adminUserRoleName "ShopAdmin")))`
    resolves it.
 
-**Question.** Is `adminUserRoleName` meant to follow the rename? If not, one line in the skill would help, and so
-would reporting the stale name at the rename (or in `mendix check -w`) rather than only at production security with
-`--ham-codes`.
+**Question.** Is `adminUserRoleName` meant to follow the rename? If not, one line in the skill would help. And could
+the stale name be reported at the rename itself, since nothing shows it while security is Off?
 
 ## V-7 · Request · Could `mendix check` report CE1050 as MxBuild does?
 
@@ -200,7 +201,8 @@ empty". The missing default was our modelling mistake; the request is a warning 
 
 ## V-9 · Question · Is a reload by `(start-app!)` meant to re-read `constants.json`?
 
-**What we saw.** With the app running, a change to `app/.mendix-cache/cli/constants.json` followed by `(start-app!)`
+**What we saw.** With the app running, a change to `.mendix-cache/cli/constants.json` beside the project (the file
+`mendix-resources/references/constants.md` names) followed by `(start-app!)`
 answers `(applied reload)`, and the constant keeps its old value, in both directions (removing the file, or putting
 it back). After `(stop-app!)`, `(start-app!)` answers `(applied start)` and the file is read.
 
@@ -208,7 +210,7 @@ it back). After `(stop-app!)`, `(start-app!)` answers `(applied start)` and the 
 `MyFirstModule.DEMO_Check` without parameters that fails when `@MyFirstModule.DemoMode` is `true` (for example
 `parseInteger('x')` on that branch).
 
-1. Put `{"MyFirstModule.DemoMode": "true"}` in `app/.mendix-cache/cli/constants.json`; `(start-app!)` answers
+1. Put `{"MyFirstModule.DemoMode": "true"}` in `.mendix-cache/cli/constants.json` beside the project; `(start-app!)` answers
    `(applied start)`; `(run-microflow! 'MyFirstModule.DEMO_Check)` answers `(failed … parseInteger('x') …)`.
 2. Remove the file; `(start-app! 'keep-data)` answers `(app running … (applied reload) …)`; the microflow still
    answers `(failed …)`, and `(app-log 10)` shows "Application model has been updated, application is now
