@@ -302,14 +302,18 @@ _ob_has_denominator() {
 # skeleton with a step missing is not a skeleton. Accepts "7 of 7" and "N of N" with N filled in; the literal "N of N"
 # placeholder has no digits and is caught by the denominator check first.
 _ob_skeleton_short() {
+  # Only the first non-blank line is the counting line (review of r15: a "3 of 3 pages" further down, or a heading
+  # "(row 2 of 12)", must not be read instead). "7 of 7" and "7/7" both count.
   head -c 4000 "$1" 2>/dev/null | tr -d '\r\0' | awk '
-    match($0, /[0-9]+[[:space:]]+of[[:space:]]+[0-9]+/) {
-      split(substr($0, RSTART, RLENGTH), w, /[[:space:]]+/); n = w[1] + 0; t = w[3] + 0
+    /^[[:space:]]*$/ { next }
+    { if (match($0, /[0-9]+[[:space:]]+of[[:space:]]+[0-9]+|[0-9]+[[:space:]]*\/[[:space:]]*[0-9]+/) == 0) exit
+      m = substr($0, RSTART, RLENGTH); gsub(/[[:space:]]*(of|\/)[[:space:]]*/, " ", m)
+      split(m, w, " "); n = w[1] + 0; t = w[2] + 0
       found = 1
-      if (t < 1) { printf "\"%s\" counts 0 steps", substr($0, RSTART, RLENGTH); bad = 1; exit }
+      if (t < 1) { printf "\"%d of %d\" counts 0 steps", n, t; bad = 1; exit }
       if (n != t) { printf "\"%d of %d\": %d step(s) not proven", n, t, t - n; bad = 1; exit }
       exit }
-    END { if (!found) { printf "no \"N of N\" count"; exit 0 } exit bad ? 0 : 1 }'
+    END { if (!found) { printf "first line has no \"N of N\" count"; exit 0 } exit bad ? 0 : 1 }'
 }
 
 # _ob_sweep_partial_bad <sweep-only-<Page>.md> <Module> → prints why and returns 0 when the file is NOT what
