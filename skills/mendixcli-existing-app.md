@@ -17,8 +17,8 @@ Windows, and an upgrade from a really older project (the older version was faked
 |---|---|
 | `mendix merge` exits 2, or a `modeler-merge-marker` file appears next to the `.mpr` | STOP. The conflict needs Studio Pro (the CLI says "Please resolve them by opening the project in Studio Pro"). MINE kept its own value silently and `mendix check` still says 0 errors, so neither tells you the merge is incomplete. Hand it to the owner |
 | MCP `(storage)` says `read-only "Save once to convert this project to 11.16.0 (MPR v2)."` | STOP before any write. The upgrade save is one-way (no downgrade path): an owner decision, recorded in PROJECT.md. Show them `(save-plan)` first |
-| `mendix check` exits 1 "was written by Mendix 11.20.0; Mendix CLI reads projects up to 11.16.0" | STOP. A newer project is refused; `--force-newer` opens it read-only only. Get a CLI that matches |
-| A module import exits 0 and `mendix check` then shows CE8812 / CE7710 | Wrong order: dependencies were missing. Start again from the target before the import, import the dependencies first |
+| `mendix check` exits 1 "was written by Mendix 11.20.0; Mendix CLI reads projects up to 11.16.0" | STOP. A newer project is refused; the message says `--force-newer` opens it read-only (not run). Get a CLI that matches |
+| A module import exits 0 and `mendix check` then shows CE8812 / CE7710 | Wrong order: dependencies were missing. Restore the target from git or its copy, then import the dependencies first |
 
 ## Open an existing app cold
 1. Java 25 on PATH for packaging and runtime: with Java 21, `create-portable-package` exits 200 "System Java 25 is
@@ -32,7 +32,7 @@ Windows, and an upgrade from a really older project (the older version was faked
    the old process to exit, then load again.
 
 ## Version
-- The version is in the `.mpr` (`_MetaData._ProductVersion`); `mendix show-version <App.mpr>` reads it. No CLI
+- The version is in the `.mpr` (`_MetaData._ProductVersion`); `mendix show-version <App.mpr>` reads it. No documented CLI
   command sets it.
 - `mendix check` does **not** warn about a pending upgrade (older project: 0 errors, no notice). Ask `(storage)` and
   `(save-plan)` through MCP before the first write; any write before the upgrade save is MML5007.
@@ -49,13 +49,15 @@ Windows, and an upgrade from a really older project (the older version was faked
 ## Move a module from one app to another
 1. Export: `mendix create-module-package <source.mpr> <Module> -d <dir>`. The first argument is the **source
    project**, whatever the help calls it (an `.mpk` path there is exit 1 "doesn't exist"). Read the WARNING it prints:
-   it lists every use of another module. That list is the import order.
+   it lists every use of another module. That list is the set to import first (skip modules the target already has);
+   import each one's own dependencies before it.
 2. Import the dependencies first, then the module: `mendix module-import <dir>/<Module>.mpk <target.mpr>`, one per
    module, `mendix check` after each. In the probe: Customers, Catalog, then Orders, 0 errors; Orders alone 82 errors.
 3. Map the roles: imported module roles are attached to no user role (CW0029 in `mendix check -w`). Attach them with
    `(set-module-roles! <user role> '(<all its module roles>))`, then `(save!)`.
 4. Not carried: navigation (add the imported pages to the menu), user roles, demo data and after-startup flows of the
-   source app. Modules the target already has are not copied; importing a module name that exists is exit 47.
+   source app. A package carries one module only: any module the source uses that the target lacks (Marketplace included,
+   untested) must be moved separately. Importing a module name that exists is exit 47.
 5. An update of a moved module, keeping local changes: `mendix module-import <new.mpk> <target.mpr> --import-mode
    update --original-mpk <old.mpk> --conflict fail` runs a 3-way merge ("Merge completed without conflicts", both
    sides kept). Keep the old `.mpk` for that.
