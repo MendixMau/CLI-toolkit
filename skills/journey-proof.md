@@ -131,9 +131,8 @@ its own fixture still needs a reset/seed journey that `leaves` that state again.
    `landing as <user>: no focus ring before any click`. It FAILs on any element with a visible
    outline, and on a focused element (`document.activeElement`, `:focus`, `:focus-visible`)
    with a box-shadow. One run is one role, so report **"N of N roles: no ring on landing"**
-   across the per-role runs. *Field case 2026-10-12 (#281):* the ring showed on landing for
-   3 of 3 roles on one app while its 3 UX asserts stayed green. They clicked the page body
-   first and counted only inset box-shadows.
+   across the per-role runs. *Field case (#281):* ring on landing for 3 of 3 roles, 3 UX asserts green
+   (`journey-proof-detail.md` "Moved from journey-proof.md (2026-11-28)").
 2. **When a journey resets or reloads demo data: tag it `"resetsData": true`.** The runner prints
    the tagged journeys at start. Refuse them in any run between a rehearsal and a recording, and
    record or snapshot the state first. *Field case 2026-10-12 (#279):* one suite run between
@@ -142,10 +141,8 @@ its own fixture still needs a reset/seed journey that `leaves` that state again.
    absent on every page that shows the fact, not only on the page being fixed.** Take the page
    list from the fact's `Displayed fact:` row in `PROJECT.md` (`process-coherence-pass.md`
    pass 5, added by #303) and add a `textAbsent` for the old value to a step that lands on each of those pages.
-   *Field case 2026-10-12/13 (#283):* a truth fix made a withdrawn item read "Stopped". A later
-   task added badges that read the stored status, and 4 pages showed the old status again,
-   including an external operator's main page. The task's own journeys passed, because they
-   checked only the page that had been fixed.
+   *Field case (#283):* 4 pages showed the old status again; the task's journeys checked only the fixed page
+   (`journey-proof-detail.md` "Moved from journey-proof.md (2026-11-28)").
 
 ---
 

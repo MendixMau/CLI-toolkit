@@ -166,6 +166,12 @@ vs. the role that writes fix code vs. "needs a human decision" for anything touc
 persona journey with no findings gets stated as clean, not padded — this pass is expensive enough
 that a false "found something" pressure to justify the cost is a real risk; resist it.
 
+## Why the final LOOK is mandatory (moved from module-review.md, 2026-11-28, word budget)
+
+2026-10-12, a 20-task UX-fix run over three apps: every task passed its own review and journeys. The final LOOK then
+found 1 critical and 5 important defects. The critical one was a status fix from task 4 that task 18 had undone on
+four pages.
+
 ## Related
 
 - `skills/module-review.md` — CONFIRM stage is what makes a module "proven" and countable

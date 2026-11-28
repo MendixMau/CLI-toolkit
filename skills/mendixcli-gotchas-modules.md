@@ -40,6 +40,9 @@ Our field result and HAM's text disagree and nothing on 11.16.1 settled it. Test
 - **List-valued property:** HAM reading-and-selectors.md:54 "`property` gives … the whole list for a list property such
   as `moduleRoles`". Ours (rc.10): `(property p 'allowedRoles)` gave one symbol for one item and `#f` for none, so we read
   `(assq 'allowedRoles (cdr (element p 1)))`. Conflict: re-test.
+- **Sort direction case:** HAM's `add-index!` example writes lowercase `descending`; `database-source` refuses
+  `'(sort M.E.Attr descending)` with MML2002 and takes `Descending` (V 11.16.1, build4 row 11, 2026-11-28). Index case:
+  re-test.
 
 ## A button that calls a microflow with a primitive parameter (V 11.16.1, third field build F3u-3)
 
