@@ -10,7 +10,7 @@
 #   r2s-errors-wdb-info.txt      scratch project r2s: positive control plus a microflow with two real errors
 #   build1-final-check-all.txt   a built one-module app at Stage 6 close (field run build1, quality/final)
 #   build1-final-module-names.txt  the same app, `--module-names Requisitions`
-#   vendor-repro-cw8561-ham-codes.txt   copy of the vendor-repro blank app, admin role renamed away from
+#   vendor-repro-cw8561-ham-codes.txt   copy of the vendor-repro blank app, taken before its CW8561 was fixed; admin role renamed away from
 #                                adminUserRoleName and security production: `--gnu -w -d -b --info --ham-codes`
 #   vendor-repro-cw8561-wdb-info.txt    the same app, the same flags WITHOUT --ham-codes (byte-identical: --gnu
 #                                already shows the CLI's own codes)

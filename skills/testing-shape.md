@@ -38,7 +38,7 @@ and the guard for each. Job 2 is why this skill exists; if you shorten it, do no
 | **UI** | Playwright walks the screen | Can a person complete the flow? | **yes** |
 | **Data** | Read the row back in the UI as a second role, or an assert microflow (`(run-microflow! 'Mod.Flow)`) | Did the write actually land? | **yes** |
 | **Unit** | A throwing `TEST_` microflow run with `run-microflow!` (row above) | Is the logic right on its own? | optional |
-| **Trace** | Count `Call microflow M.F` in `(app-trace 50)` before and after the step, at least 1 s after it ends: expect +1 (activities and `(failed "…")` show). Never plain `(app-trace)`: last request only (probeC 30-33). A sliding window of 50: once the before-read holds 50, new traces push old ones out and the count can stay flat though the flow ran (build3 F4-11). At 50 entries the rung is NOT RUN | Which microflow fired, and did any activity error? | optional |
+| **Trace** | Count `Call microflow M.F` in `(app-trace 50)` before and after the step, at least 1 s after it ends: expect +1 (activities and `(failed "…")` show). Never plain `(app-trace)`: last request only (probeC 30-33). A sliding window of 50: once the before-read holds 50, new traces push old ones out and the count can stay flat though the flow ran (build3 F4-11). In a full (50) window only a rise counts; a flat count or a must-not-fire claim is NOT RUN | Which microflow fired, and did any activity error? | optional |
 
 That is the whole vocabulary. **No tiers, no numbers, no depth levels.** An earlier draft used a
 numbered four-tier ladder; it was dropped on 2026-08-05 because the numbers collided with a

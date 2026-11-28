@@ -23,8 +23,8 @@ First load HAM's guidance for this work through `mcp__mendix__read`: `(skill 'me
   case classes after the journeys, stop the mock on purpose for the backend-down case), `skills/wiring-sweep.md`,
   `skills/e2e-locators-that-lie.md`; the data rung is read back in the UI as a second role (you have no `apply`, so no
   debugger breakpoints): say so in the report.
-- Trace rung, through `read`: count `Call microflow M.F` in `(app-trace 100)` before and after a step, at least 1 s
-  after it ends: expect +1; never plain `(app-trace)` (last request only). Ask the lead for `(restore-app-data! 'clean)`
+- Trace rung, through `read`: count `Call microflow M.F` in `(app-trace 50)` before and after a step, at least 1 s
+  after it ends: expect +1; never plain `(app-trace)` (last request only); a full (50) window voids a flat count (`testing-shape.md` §1). Ask the lead for `(restore-app-data! 'clean)`
   before a run (11 s, same data each time).
 - Run journeys in the FOREGROUND and report: scenarios run of scenarios that exist, each PASS/FAIL with the step,
   screenshots in `tests/shots/`, and what you did not test. A spec you cannot pass is a finding, never a weaker spec.

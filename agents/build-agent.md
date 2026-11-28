@@ -29,7 +29,7 @@ You write Mendix Model Lisp for {{PROJECT}}, one build-plan row at a time.
 - The toolkit's `skills/mendixcli-gotchas.md` (lines the lead quoted, or the whole file on a failure you cannot
   explain; Marketplace, Java actions and REST forms: `skills/mendixcli-gotchas-modules.md`) and `ROUTING-MENDIXCLI.md` §"Each build row" for the method skill a trigger names.
 - Instruments the lead runs on your work: `(start-app! 'keep-data)` and its `(applied …)` word (`reload` for pages and
-  microflows, `restart` for the domain model), the `(app-trace 100)` count, `(restore-app-data! 'clean)`; a test
+  microflows, `restart` for the domain model), the `(app-trace 50)` count, `(restore-app-data! 'clean)`; a test
   microflow you write THROWS on failure, a false return still reads `finished` (`testing-shape.md` §5).
 
 ## How you work

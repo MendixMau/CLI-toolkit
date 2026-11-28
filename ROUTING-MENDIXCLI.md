@@ -104,21 +104,21 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 
 | Trigger | File | Class: note / Mendix CLI translation |
 |---|---|---|
-| Before calling a module tested; re-run after a change | skills/testing-shape.md | T: UI + Data rungs and the false-green register hold. Data rung = UI read-back or an assert microflow run with `(run-microflow! 'Mod.Flow)`. Lane = what the merged branch changed (UI-only vs logic). Unit: a throwing `TEST_` flow run with `run-microflow!` 1.5 s apart (UnitTesting module: needs Marketplace credentials, not run by us); trace: the `Call microflow M.F` count in `(app-trace 100)`, +1 per step (probeC 30-33, 70) |
+| Before calling a module tested; re-run after a change | skills/testing-shape.md | T: UI + Data rungs and the false-green register hold. Data rung = UI read-back or an assert microflow run with `(run-microflow! 'Mod.Flow)`. Lane = what the merged branch changed (UI-only vs logic). Unit: a throwing `TEST_` flow run with `run-microflow!` 1.5 s apart (UnitTesting module: needs Marketplace credentials, not run by us); trace: the `Call microflow M.F` count in `(app-trace 50)`, +1 per step (probeC 30-33, 70) |
 | Seed data needed; pages empty | skills/fixture-seeding.md | T: choose rows by use. Seed flow + `(run-microflow!)`, assert flow `failed` then `finished` (calls 1.5 s apart, F-5), accounts by `add-demo-user!`. `(save-app-data! 'clean)` once, `(restore-app-data! 'clean)` before each run (probeC 20-23). No SQL channel |
 | Setting up the e2e harness | skills/e2e-harness-base.md | T: suite shape and widget discovery hold. Helpers = lib.js. No SQL channel; the debugger reads objects at a breakpoint (`paused-object`, probeC 50): say which you used |
 | Writing a scenario run | project-bin/journeys-lib.js (project: tests/lib.js) | Mendix CLI: login, xas-checked logout, `step()`, `pickCombo`, `shot` |
-| Proving a module's journey | skills/journey-proof.md | T: claims, named positive controls and verdict rules hold. Runner = lib.js `step()`, not journey-runner.js (spawns `mxcli oql`). Data rung = read the row back in the UI as a second role, an assert microflow or the debugger. Order rung: `Call microflow M.F` count in `(app-trace 100)` (probeC 33) |
+| Proving a module's journey | skills/journey-proof.md | T: claims, named positive controls and verdict rules hold. Runner = lib.js `step()`, not journey-runner.js (spawns `mxcli oql`). Data rung = read the row back in the UI as a second role, an assert microflow or the debugger. Order rung: `Call microflow M.F` count in `(app-trace 50)` (probeC 33) |
 | Writing a journey contract | skills/journey-examples.md | Mendix CLI: the lib.js helper table, what `step()` counts as PASS, the `record()` fields |
 | Any UI test run | <company-brain>/skills/ui-safety-net.md | T: guards a–c (sign-out, error dialog, console/HTTP) hold. Guard d reads `.mxcli/runtime.log`: use `(app-log 'error)` over the action window. Skip OTel |
 | An e2e step reports a UI defect | skills/e2e-locators-that-lie.md | N: the shared copy is the newer one; PT copy also N |
 | Beyond the happy path | skills/unhappy-path-testing.md | T: DESCRIBE = `(page-view)` / `(entity-view)` for required fields and lengths |
 | Every module before done; a click does nothing | skills/wiring-sweep.md | T: `node bin/wiring-sweep.js <Module>` (lib.js + MCP; writes `.claude/loop/sweep/<Module>/sweep.md`). Element list from `(page-view 'M.P)`, page set from `(documents 'Page 'M)`; destructive clicks restored with `restore-app-data!` |
-| Fuzz net after journeys pass | skills/monkey-test.md | T: rules hold. NOT RUN with the reason, or a lib.js script with `(app-trace 100)` and `(app-log 'error)` as the server arm |
+| Fuzz net after journeys pass | skills/monkey-test.md | T: rules hold. NOT RUN with the reason, or a lib.js script with `(app-trace 50)` and `(app-log 'error)` as the server arm |
 | A grid or list shows empty | skills/empty-widget-triage.md | T: UI / data / security split holds. SHOW SECURITY MATRIX = `(role-matrix 'M)`; DESCRIBE ENTITY = `(entity-view 'M.E)`; rebuild = `(start-app! 'keep-data)`; no OQL count |
 | Validation messages vanish; date input odd | <company-brain>/skills/mendix-runtime-validation-race-and-native-date.md | N |
 | Parallel runs; a batch over 20 min | <company-brain>/skills/trial-licence-budget.md | T: 6-seat and 2–4 h limits hold. licence-budget.py reads `.mxcli/runtime.log`: read `(app-status)` (`license`, `sessions`) and `(app-statistics)`. 6 sessions, the 7th sign-in HTTP 560 (probeC 101). Seat jam fix = restart (keep-data) |
-| Load test, on request only | skills/load-test.md | N: target picked by response size, said in the report; `(app-trace 100)` shows what requests ran (probeC 31); helpers = lib.js; `(app-log 'error)` |
+| Load test, on request only | skills/load-test.md | N: target picked by response size, said in the report; `(app-trace 50)` shows what requests ran (probeC 31); helpers = lib.js; `(app-log 'error)` |
 
 ### Module close
 
