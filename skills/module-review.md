@@ -427,7 +427,7 @@ an earlier one on a page the later task never claimed. So the last step of a bui
 multi-task fix run is one read-only stage 4 pass over **every page, as every role**, after the
 last model commit. It is owed as the `final-look` row in `bin/lib/obligations.tsv`.
 
-- **Report:** `design/ui-reviews/final-look-<YYYY-MM-DD>.html` (`node project-bin/look-shots.js --final`), same format as stage 5: the
+- **Report:** `design/ui-reviews/final-look-<YYYY-MM-DD>.html` (`node bin/look-shots.js --final`), same format as stage 5: the
   headline's denominator ("38 of 38 pages, 4 of 4 roles"), `VALID AT:`, PROOF-OF-LOOK lines.
   Any model commit after `VALID AT` makes it stale, and the obligation is owed again. That is how
   "final" is checked mechanically. It needs `VALID AT:` (an unstamped final LOOK is FAULT) and one

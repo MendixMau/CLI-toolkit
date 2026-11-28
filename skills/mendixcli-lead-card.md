@@ -15,7 +15,7 @@ named. Lisp forms: HAM's own skills, `(skill 'mendix)` through `mcp__mendix__rea
 5. Module close: `bin/mendix-gate.sh lint`, `bin/empty-compare.py <Module>` (app rule 11), `build <Module>`, journeys, wiring sweep, LOOK (review-agent),
    findings into `docs/improvement-register.md`, `bin/gate-check.sh <root> 5` pasted.
 6. Every 2-3 closed modules: a coherence row.
-7. Stage 6: `bin/mendix-gate.sh all final`, restart, run the named tests, final look (`node project-bin/look-shots.js --final`), write `STAGE6-CLOSE.md`, `gate-check.sh <root> 6`.
+7. Stage 6: `bin/mendix-gate.sh all final`, restart, run the named tests, final look (`node bin/look-shots.js --final`), write `STAGE6-CLOSE.md`, `gate-check.sh <root> 6`.
 8. Stage 7: `bin/mendix-gate.sh build release --keep`, the decision row, `bin/harvest-learnings.sh`.
 
 ## What each gate reads
