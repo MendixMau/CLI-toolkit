@@ -154,7 +154,8 @@ that name it follow."
 
 **What we saw.** Project security keeps the administrator role as the string `adminUserRoleName`, which did not follow.
 Nothing reports this while the security level is Off. At production it appears as CW8561 in the `apply`
-diagnostics and in `mendix check --ham-codes`, which is the documented home of the CLI's own warnings.
+diagnostics and in `mendix check` (in the default text output only with `--ham-codes`, the documented switch for
+the CLI's own warnings; `--gnu` output shows it either way).
 
 **Reproduce.** On a blank app (security level Off):
 
