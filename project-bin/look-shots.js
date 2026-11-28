@@ -404,18 +404,20 @@ function rolesOf(man) {   // every user role of the app; a manifest older than t
   for (const e of man.pages) { for (const v of e.views) r.add(v.role); for (const n of e.notes) { const m = /^role (\S+) reaches it/.exec(n); if (m) r.add(m[1]); } }
   return [...r];
 }
-function finalHeadline(pages, roles, signed, mods, reviewed) {
+const PARTIAL_SCOPE = 'modules with shots (not the whole app: a module never shot is not counted)';
+function finalHeadline(pages, roles, signed, mods, reviewed, scope = 'whole app') {
   const un = pages.filter(e => e.unreachable);
-  return `${reviewed} of ${pages.length} pages reviewed, ${signed.length} of ${roles.length} roles signed in (${signed.map(esc).join(', ') || 'none'}${roles.length > signed.length ? '; no sign-in for ' + roles.filter(r => !signed.includes(r)).map(esc).join(', ') : ''}) — whole app, modules ${mods.map(esc).join(', ')}; denominator (documents 'Page '&lt;Module&gt;) per module; ${un.length} unreachable${un.length ? ': ' + un.map(e => esc(e.page)).join(', ') : ''}`;
+  return `${reviewed} of ${pages.length} pages reviewed, ${signed.length} of ${roles.length} roles signed in (${signed.map(esc).join(', ') || 'none'}${roles.length > signed.length ? '; no sign-in for ' + roles.filter(r => !signed.includes(r)).map(esc).join(', ') : ''}) — ${esc(scope)}, modules ${mods.map(esc).join(', ')}; denominator (documents 'Page '&lt;Module&gt;) per module; ${un.length} unreachable${un.length ? ': ' + un.map(e => esc(e.page)).join(', ') : ''}`;
 }
-function finalSkeleton(mans, validAt, date) {
+function finalSkeleton(mans, validAt, date, scope = 'whole app') {
   const pages = mans.flatMap(m => m.pages), mods = mans.map(m => m.module);
   const roles = [...new Set(mans.flatMap(rolesOf))], signed = [...new Set(pages.flatMap(e => e.views.map(v => v.role)))];
   const out = [`<!doctype html><html><head><meta charset="utf-8"><title>Final LOOK ${esc(date)}</title>`,
     '<style>body{font:14px/1.45 system-ui,sans-serif;margin:16px;max-width:1400px}img{max-width:100%;border:1px solid #ccc}.row{display:flex;gap:12px;flex-wrap:wrap}.row figure{margin:0;flex:1 1 300px}.saw{border:2px dashed #b00;padding:8px;min-height:3em;white-space:pre-wrap}.un{color:#b00}</style></head><body>',
-    `<h1>Final LOOK — whole app (${mods.length} module(s))</h1>`,
-    `<p class="headline">${finalHeadline(pages, roles, signed, mods, 0)} — skeleton, not reviewed yet</p>`,
+    `<h1>Final LOOK — ${esc(scope)} (${mods.length} module(s))</h1>`,
+    `<p class="headline">${finalHeadline(pages, roles, signed, mods, 0, scope)} — skeleton, not reviewed yet</p>`,
     `<p>VALID AT: ${esc(validAt || 'unknown')}</p>`,
+    `<p>ROLES: ${roles.map(esc).join(', ')}</p>`,
     `<p>LOOK-SKELETON: look-shots.js --final ${pages.length} page(s), ${esc(mans.map(m => m.module + '@' + m.generated).join(' '))}</p>`,
     '<p>Every PNG below was taken by bin/look-shots.js. This is the read-only pass over every page as every role after the last model commit: open each one, check it against the earlier modules\' fixes and every Displayed fact in PROJECT.md, and write what you SAW in the dashed cell. A cell left empty keeps the final-look obligation FAULT.</p>'];
   for (const m of mans) out.push(`<p>Module ${esc(m.module)}: ${m.pages.length} page(s), shot ${esc(m.generated)} at ${esc((m.widths || []).join('+'))} px, VALID AT ${esc(m.validAt || 'unknown')}</p>`);
@@ -432,8 +434,12 @@ async function produceFinal(mods, opt) {
   if (fs.existsSync(rep) && !opt.force && Object.values(sawCells(fs.readFileSync(rep, 'utf8'))).some(Boolean))
     throw new Error(`${path.relative(ROOT, rep)} already has "what I saw" text: pass --force to rebuild it, or --date for a new report`);
   const shots = path.join(ROOT, 'design/ui-reviews/shots');
-  const mans = [];
+  const mans = []; let scope = 'whole app';
   if (opt.fromShots) {
+    if (!mods.length) {
+      scope = PARTIAL_SCOPE;
+      console.log('NOTE: --from-shots with no module named counts only the modules with shots; a module never shot is not counted. A whole-app denominator needs --final without --from-shots.');
+    }
     if (!mods.length) mods = fs.existsSync(shots) ? fs.readdirSync(shots).filter(m => fs.existsSync(path.join(shots, m, 'manifest.json'))).sort() : [];
     if (!mods.length) throw new Error('--from-shots: no design/ui-reviews/shots/<Module>/manifest.json; shoot first (node bin/look-shots.js --final)');
     for (const m of mods) {
@@ -454,7 +460,7 @@ async function produceFinal(mods, opt) {
   }
   const validAt = opt.fromShots ? mans[0].validAt : gitHead(ROOT);
   fs.mkdirSync(path.dirname(rep), { recursive: true });
-  fs.writeFileSync(rep, finalSkeleton(mans, validAt, date));
+  fs.writeFileSync(rep, finalSkeleton(mans, validAt, date, scope));
   for (const m of mans) printShot(m, m.module);
   console.log(`Final skeleton: ${path.relative(ROOT, rep)} (${mans.reduce((a, m) => a + m.pages.length, 0)} page(s), ${mods.length} module(s), VALID AT ${validAt || 'unknown'}) — open every PNG, write what you saw in each cell, then: node bin/look-shots.js --final --close --date ${date}`);
 }
@@ -463,7 +469,6 @@ function closeFinal(opt) {
   if (!fs.existsSync(rep)) { console.error(`look --final --close: ${path.relative(ROOT, rep)} not found (run node bin/look-shots.js --final first, or pass --date)`); return 2; }
   let html = fs.readFileSync(rep, 'utf8');
   const mods = [...html.matchAll(/<p>Module ([^:<]+): /g)].map(m => m[1]);
-  const manOf = m => { const f = path.join(ROOT, 'design/ui-reviews/shots', m, 'manifest.json'); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null; };
   const pages = [...html.matchAll(/<section class="page" id="([^"]+)"/g)].map(m => m[1]);
   const cells = sawCells(html);
   const missing = pages.filter(p => !(p in cells)), empty = pages.filter(p => p in cells && !cells[p]);
@@ -473,12 +478,17 @@ function closeFinal(opt) {
       ' open each PNG and write what you saw. The final-look obligation refuses the same report.');
     return 1;
   }
-  const mans = mods.map(manOf).filter(Boolean);
-  const byPage = new Map(mans.flatMap(m => m.pages).map(e => [e.page, e]));
-  const entries = pages.map(p => byPage.get(p) || { page: p, views: [], notes: [] });
-  const un = entries.filter(e => e.unreachable), roles = [...new Set(mans.flatMap(rolesOf))];
+  // Everything from the REPORT, never from today's manifests: a manifest re-shot or removed since the skeleton was
+  // written would change which pages count as unreachable (independent review of r17).
+  const entries = [...html.matchAll(/<section class="page" id="([^"]+)">([\s\S]*?)<\/section>/g)].map(m => ({ page: m[1],
+    unreachable: /<p class="un">UNREACHABLE: /.test(m[2]),
+    views: [...m[2].matchAll(/<p>Role (\S+) \(/g)].map(r => ({ role: r[1] })) }));
+  const rl = /<p>ROLES: ([^<]*)<\/p>/.exec(html);
   const signed = [...new Set(entries.flatMap(e => e.views.map(v => v.role)))];
-  html = html.replace(/<p class="headline">[\s\S]*?<\/p>/, `<p class="headline">${finalHeadline(entries, roles, signed, mods, pages.length - un.length)}</p>`);
+  const roles = rl ? rl[1].split(',').map(x => x.trim()).filter(Boolean) : signed;
+  const un = entries.filter(e => e.unreachable);
+  const scope = html.includes(PARTIAL_SCOPE) ? PARTIAL_SCOPE : 'whole app';
+  html = html.replace(/<p class="headline">[\s\S]*?<\/p>/, `<p class="headline">${finalHeadline(entries, roles, signed, mods, pages.length - un.length, scope)}</p>`);
   fs.writeFileSync(rep, html);
   console.log(`look --final --close: ${pages.length - un.length} of ${pages.length} pages reviewed, ${signed.length} of ${roles.length} roles signed in, ${un.length} unreachable; every cell filled. ${path.relative(ROOT, rep)}`);
   return 0;

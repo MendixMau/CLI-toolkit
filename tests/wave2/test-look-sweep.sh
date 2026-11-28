@@ -204,6 +204,16 @@ mkdir -p "$WORK/h/design/ui-reviews/shots"; cp -r "$FF/Bookings" "$FF/Rooms" "$W
 sed -i.bak 's/"validAt": "a317b1854e7f"/"validAt": "c1f8382aaaaa"/' "$WORK/h/design/ui-reviews/shots/Rooms/manifest.json"
 node "$TK/project-bin/look-shots.js" --final --from-shots --date 2026-11-28 --root "$WORK/h" >/dev/null 2>&1; rc=$?
 [ "$rc" = 1 ] && [ ! -f "$WORK/h/design/ui-reviews/final-look-2026-11-28.html" ] && ok "--from-shots refuses modules shot at different commits" || bad "--from-shots mixed commits: exit $rc"
+grep -q 'modules with shots (not the whole app' "$FR" && ok "--from-shots with no module named says 'modules with shots', not 'whole app'" || bad "--from-shots claims the whole app"
+# --close reads UNREACHABLE from the report itself: a page unreachable when shot stays unreachable after its
+# manifest is removed (independent review of r17).
+U="$WORK/u"; mkdir -p "$U/design/ui-reviews/shots"; cp -r "$FF/Bookings" "$FF/Rooms" "$U/design/ui-reviews/shots/"
+node -e 'const f=process.argv[1], m=JSON.parse(require("fs").readFileSync(f,"utf8")); const e=m.pages.find(x=>x.page==="Rooms.Home_Web"); e.views=[]; e.unreachable="fixture: no route"; require("fs").writeFileSync(f, JSON.stringify(m))' "$U/design/ui-reviews/shots/Rooms/manifest.json"
+UR="$U/design/ui-reviews/final-look-2026-11-28.html"
+node "$TK/project-bin/look-shots.js" --final --from-shots --date 2026-11-28 --root "$U" >/dev/null 2>&1
+sed -i.bak -E 's#(<div class="saw" data-saw="[^"]+">)(</div>)#\1fixture fill\2#' "$UR"; rm -rf "$U/design/ui-reviews/shots/Rooms"
+node "$TK/project-bin/look-shots.js" --final --close --date 2026-11-28 --root "$U" >/dev/null 2>&1; rc=$?
+[ "$rc" = 0 ] && grep -q 'class="headline">4 of 5 pages reviewed, 1 of 2 roles' "$UR" && grep -q '1 unreachable: Rooms.Home_Web' "$UR" && ok "--close: UNREACHABLE read from the report (4 of 5 with the manifest gone)" || bad "--close re-read unreachable from today's manifests: exit $rc, $(grep -o 'class="headline">[0-9]* of [0-9]*' "$UR")"
 
 echo
 echo "test-look-sweep: $PASS passed, $FAIL failed"
