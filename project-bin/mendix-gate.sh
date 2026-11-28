@@ -18,7 +18,8 @@
 # .mpr the gate checks (its dir: .mpr at the root or under app/). `mendix merge` writes that 0-byte file on a conflict
 # it cannot resolve (exit 2 "ManualResolutionRequired"); MINE keeps its own value silently and `mendix check` still
 # says 0 errors, so without this a PASS was recorded on an unfinished merge (probe-existing probe 3, CLI 11.16.1).
-# Only the PASS is refused: resolve in Studio Pro (it removes the marker) or restore from git, then re-run the gate.
+# Only the PASS is refused: resolve in Studio Pro (marker removal there UNVERIFIED), or restore from git AND delete
+# the untracked marker, then re-run the gate.
 # Lint has its own path and is not refused; `all` stops at the check FAIL. STOP row: skills/mendixcli-existing-app.md.
 #
 # LINT, the rule (facts from the 11.16.1 probe: the bare exit code of `mendix check` mixes mx's codes and ignores
@@ -97,7 +98,7 @@ note() { printf '%s\t%s\t%s\t%s\t%s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$row" "$1
 
 merge_marker() {  # merge_marker <gate>: FAIL (one line + a GATE-LOG note) while the .mpr's dir holds the marker
   [ -n "$mpr" ] && [ -f "$mpr" ] && [ -e "$(dirname "$mpr")/modeler-merge-marker" ] || return 0
-  echo "GATE $1 FAIL: unresolved merge: $(dirname "$mpr")/modeler-merge-marker exists (mendix merge left a conflict that mendix check cannot see). Resolve it in Studio Pro or restore from git, then re-run: skills/mendixcli-existing-app.md"
+  echo "GATE $1 FAIL: unresolved merge: $(dirname "$mpr")/modeler-merge-marker exists (mendix merge left a conflict that mendix check cannot see). Resolve it in Studio Pro, or restore the .mpr from git and delete modeler-merge-marker, then re-run: skills/mendixcli-existing-app.md"
   note "$1" FAIL 0; return 1
 }
 
