@@ -11,8 +11,12 @@ Pin the version, so every project and every cloud session builds with the same C
 curl -fsSL https://artifacts.rnd.mendix.com/mendix-cli/channels/install.sh | sh -s -- --version 0.0.4-beta --no-modify-path
 export PATH="$HOME/.local/bin:$PATH"     # or let the script add it: drop --no-modify-path
 mendix --version                          # mendix 0.0.4-beta (2026-12-03), ... Mendix 11.17.0, MPR v2
-bin/mendix-bin.sh                         # the line the kit's scripts will use
+project-bin/mendix-bin.sh                 # the line the kit's scripts will use (bin/mendix-bin.sh in a project)
 ```
+
+The kit looks in `MENDIX_BIN`, then `~/Mendix/engine/mendix-cli/mendix`, then PATH, then `~/.local/bin`. An older
+build in `~/Mendix/engine/mendix-cli/` therefore still wins after this install: delete or rename it, or set
+`MENDIX_BIN=~/.local/bin/mendix`. The check above must print 0.0.4-beta.
 
 - Unpacks to `~/.local/share/mendix-cli/cli`, links `~/.local/bin/mendix`. Needs curl, no admin rights.
 - The script checks the archive against `<base>/<version>/SHA256SUMS`. Latest release on the channel: `channels/beta.json`
