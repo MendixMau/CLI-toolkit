@@ -69,7 +69,7 @@ if [ -z "$MPR" ] && [ -n "$BLANK" ]; then
 $(grep -v '^(import' "$TOOLKIT_ROOT/project-bin/run-settings.scm")
 (save!)"
   case "$MENDIX" in *mendix-linux) ;; *) resolve_java25 || exit 2 ;; esac  # container mode never uses the host JDK
-  "$MENDIX" "run-$(mendix_lang)" "$MPR" -e "$forms" > "$PROJECT_DIR/.init-blank.log" 2>&1 \
+  "$MENDIX" "run-$(mendix_lang 2>/dev/null || echo lisp)" "$MPR" -e "$forms" > "$PROJECT_DIR/.init-blank.log" 2>&1 \
     || { echo "init: blank-app fix failed; see .init-blank.log" >&2; exit 2; }
   rm -f "$PROJECT_DIR/.init-blank.log"
   say "blank app made runnable (security CheckEverything, MicroflowConstants + DB custom settings; HAM-BUGS B-1..B-3)"

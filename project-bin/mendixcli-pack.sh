@@ -42,7 +42,7 @@ while [ $# -gt 0 ]; do
 done
 [ -n "$MODULE" ] && [ -n "$STEP" ] || { echo "usage: mendixcli-pack.sh <Module> <step> [--out FILE] [--no-model]" >&2; exit 2; }
 
-. "$(dirname "$0")/mendix-bin.sh"; resolve_mendix_bin || true; HAM=$MENDIX; L=$(mendix_lang)
+. "$(dirname "$0")/mendix-bin.sh"; resolve_mendix_bin || true; HAM=$MENDIX; L=$(mendix_lang 2>/dev/null || echo lisp)
 BRIEF="architecture/modules/$MODULE/module-brief.md"
 [ -f "$BRIEF" ] || { echo "mendixcli-pack: no brief at $BRIEF" >&2; exit 2; }
 MPR="${MENDIX_PROJECT:-$(/bin/ls ./*.mpr ./app/*.mpr 2>/dev/null | /usr/bin/head -1)}"

@@ -18,7 +18,7 @@ Unsure of a name: `(apropos "part")`, then `(describe 'name)`, in one `read`, be
 
 | Topic | Write | Not |
 |---|---|---|
-| the security level (Production) | 0.0.4-beta: `(set-security-level! 'production)` (`'off`, `'prototype`, `'production`); the 11.16 form `(transform! (car (documents 'ProjectSecurity)) (lambda (root) (with root 'securityLevel 'CheckEverything)))` still works; `(save!)` as the last form | `(security (level ...))`: that is VIEW OUTPUT, not a command; `set-security-level!` on an 11.16 build (not bound there) |
+| the security level (Production) | 0.0.4-beta: `(set-security-level! 'production)` (`'off`, `'prototype`, `'production`); the 11.16 form `(transform! (car (documents 'ProjectSecurity)) (lambda (root) (with root 'securityLevel 'CheckEverything)))` still works; `(save!)` as the last form | `(security (level ...))`: that is VIEW OUTPUT, not a command; `set-security-level!` on 11.16.0 (not bound there; 11.16.1 has it) |
 | a new entity | `(add-entity! (unit 'DomainModel 'Mod) 'Name)`, then `(add-attributes! 'Mod.Name '((Title String)))` | `create-entity!` (does not exist); a string name `"Name"` (MML5009: a checked name is a symbol; V 11.16 smoke 2026-11-06) |
 | saving | an `apply` whose LAST form is `(save!)`, or `(save!)` alone | `(save!)` before other forms: it stays done when a later form fails |
 | a file script for `mendix run-scheme` | line 1 `(import (scheme base) (mendix))`; lint it with `mendix check-scheme <file> --mpr-file <mpr>` | no import (MML1005, 0.0.4-beta too). MCP scripts: no import |
@@ -51,7 +51,7 @@ Unsure of a name: `(apropos "part")`, then `(describe 'name)`, in one `read`, be
 | a page's URL | `(transform! 'M.Page (lambda (p) (with p 'url "task-inbox")))` | `set-url!` |
 | page access | `(allow-page! 'M.Page 'M.Role)` | `set-page-roles!` |
 | to delete an element | `(remove-element! ref)` | `delete!`, `(delete x)`: bound on 0.0.4-beta, but list operations (SRFI 1) that never touch the model |
-| a new snippet | 0.0.4-beta: `(create-snippet! 'Mod 'Name widget …)`, widgets from the constructors, e.g. `(dynamic-text 'hi "Hi")`, plus `(parameter Name Mod.Entity)` per parameter; 11.16: `(create-document! folder '(Pages$Snippet (name "S") (widgets …)))` | `create-snippet!` on an 11.16 build (not bound there); `(text "…")` as a widget (MML1011 unbound) |
+| a new snippet | 0.0.4-beta: `(create-snippet! 'Mod 'Name widget …)`, widgets from the constructors, e.g. `(dynamic-text 'hi "Hi")`, plus `(parameter Name Mod.Entity)` per parameter; 11.16: `(create-document! folder '(Pages$Snippet (name "S") (widgets …)))` | `create-snippet!` on 11.16.0 (not bound there; 11.16.1 has it); `(text "…")` as a widget (MML1011 unbound) |
 | a constant's value in the Default configuration | `(set-configuration-value! c 'Mod.Const "1")`, with `c` = `(locate (ref (settings-part 'ConfigurationSettings)) (selector ConfigurationSettings (part configurations) (where (= name 'Default))))` | `set-constant-value!`, `(locate sel)` |
 | whether the app runs | `(app-status)` | parsing a `start-app!` result (older kit text said `application-status`; not in the 11.16.1 API) |
 | a module as a ref | `(ref 'Module)`, e.g. `(folder 'M "Workflow")` | `module`, `module-named` |
