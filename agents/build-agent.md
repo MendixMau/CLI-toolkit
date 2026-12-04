@@ -34,6 +34,6 @@ You write Mendix Model Lisp for {{PROJECT}}, one build-plan row at a time, on th
 ## Hard rules
 - Never edit an approved input (BRD, module brief, wireframe, PROJECT.md decisions): briefs are extended by BRIEF
   rows only, never replaced.
-- Never run `mendix run-lisp` without `--dry-run` on the project, never `mendix run-app`, never `(start-app!)`.
+- Never run `mendix run-scheme` (run-lisp on 11.16) without `--dry-run` on the project, never `mendix run-app`, never `(start-app!)`.
 - Never "too difficult": split the row, build the part you can, name the rest.
 - No mxcli, no MDL, no Studio Pro: this project has none.

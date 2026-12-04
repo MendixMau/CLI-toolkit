@@ -13,7 +13,7 @@
 ;; after a Marketplace import (modules bring constants). Returns the constant NAMES, never values.
 ;;
 ;; Through MCP: send the whole file as the apply script. Through the shell (no server holding the project):
-;;   mendix run-lisp App.mpr project-bin/run-settings.scm   (the file starts with its import, as a
+;;   mendix run-scheme App.mpr project-bin/run-settings.scm   (the file starts with its import, as a
 ;;   file script must; the MCP server ignores nothing here, so the import line is stripped by bin/row.sh for MCP)
 (import (scheme base) (mendix))
 (define rs-c (locate (ref (settings-part 'ConfigurationSettings))

@@ -16,6 +16,12 @@ resolve_mendix_bin() {
   MENDIX=${MENDIX_ENGINE_DIR:-$HOME/Mendix/engine}/mendix-cli/mendix
   MENDIX_SRC=none; return 1
 }
+# mendix_lang prints the script language of $MENDIX, for "run-$L" / "check-$L": scheme (0.0.4-beta on), else lisp (the
+# 11.16 builds). 0.0.4-beta has no run-lisp or check-lisp ("unknown command run-lisp"); the flags (-e, --dry-run, --value,
+# --output-limit, --time, --mpr-file) are the same on both. Call it after resolve_mendix_bin.
+mendix_lang() {
+  if "$MENDIX" run-scheme --help >/dev/null 2>&1; then echo scheme; else echo lisp; fi
+}
 resolve_mendix_bin_report() {  # one line: where from, which file, which version; rc 2 when it is missing or cannot run
   resolve_mendix_bin || true
   if [ -x "$MENDIX" ]; then
