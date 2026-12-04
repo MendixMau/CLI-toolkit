@@ -18,7 +18,9 @@ resolve_java25() {
       for d in "${MXTK_JVM_DIR:-/usr/lib/jvm}"/*25*; do _mxj_is25 "$d" && { JAVA_HOME=$d; break; }; done
     fi
     if [ -z "$JAVA_HOME" ] && command -v java >/dev/null 2>&1; then
-      jb=$(command -v java); jb=$(readlink -f "$jb" 2>/dev/null || echo "$jb"); jh=$(dirname "$(dirname "$jb")")
+      jb=$(command -v java)
+      while [ -L "$jb" ]; do _l=$(readlink "$jb"); case $_l in /*) jb=$_l ;; *) jb=$(dirname "$jb")/$_l ;; esac; done
+      jh=$(dirname "$(dirname "$jb")")
       _mxj_is25 "$jh" && JAVA_HOME=$jh
     fi
   fi

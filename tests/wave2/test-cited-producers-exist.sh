@@ -8,7 +8,8 @@
 # A token with <...>, ${...} or * is a pattern, not a path, and is skipped.
 set -uo pipefail
 ROOT="${1:-$(cd "$(dirname "$0")/../.." && pwd)}"
-python3 -I - "$ROOT" <<'PY'
+. "$(cd "$(dirname "$0")/../.." && pwd)/bin/lib/portable.sh"; require_py
+"$PY" -I - "$(native_path "$ROOT")" <<'PY'
 import os, re, sys
 root = sys.argv[1]
 TOK = re.compile(r'(?<![\w/.-])((?:bin|project-bin|project-tests|skills|tests)/[A-Za-z0-9_./-]*?\.(?:sh|js|py|md|tsv|json|html))(?![\w])')
