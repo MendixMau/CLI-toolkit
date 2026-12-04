@@ -234,10 +234,8 @@ consequence (2026-08-23, sibling project): a decorative full-bleed `.card-hero::
 `pointer-events: none` sat over the card's real buttons — every screenshot review passed; only
 clicking found them dead.
 
-**Rows 8–9 run on every page, whichever yardstick applies** — they were added after 2026-08-22,
-when a Station page passed its LOOK review with no page title at all, an unstyled default nav bar,
-a field missing outright, and ragged field layout, because the rubric only ever interrogated the
-content region and the reviewer verified layout from CSS, not pixels (see the rule below).
+**Rows 8–9 run on every page, whichever yardstick applies** — a page once passed with no title
+and a field missing (2026-08-22; `process/baseline-incident-history.md` § UI7).
 
 **The pixel rule: a visual verdict cites what the screenshot shows, never what the CSS declares.**
 The 2026-08-22 escape was written as *"fields render in a clean 4-column grid
@@ -267,6 +265,11 @@ Visit the StyleGallery home page. For every component there — badges, steppers
 empty-states, KPI tiles — that is **not** applied to the page you just reviewed, even where the
 page uses a plain equivalent, record a reuse gap citing the exact gallery section. A plain-text
 status column next to a built badge component passes every mechanical check and is still wrong.
+
+The same question for Marketplace components: open the module's Java actions and REST calls.
+Each one doing what a `marketplace-catalogue.md` entry covers (an LLM call, SSO, PDF, Excel,
+encryption) needs a fit-gap row that buys it or says why not. What lint cannot see:
+`marketplace-catalogue.md` § Reviewing a built module.
 
 ### 4f. Cross-check against what was actually asked for (high value, optional)
 
@@ -409,6 +412,11 @@ summed them until a systematic sweep.
 
 **A fix found by trial and error faster than the root cause was found is not a closed bug.** Record it
 as unexplained or it will return.
+
+**Before closing the pass, tick `skills/must-haves.md`** (13 rows, every build type) and write
+`docs/progress/must-haves/<Module>.md`, first line `13 of 13 rows ticked or NOT DONE with a reason`.
+No file, no close: `Obligation must-haves` reads PENDING. *Failure: screens missing the tiles and
+side navigation the prototype showed, called done.*
 
 **Before closing the pass, append every P1/P2 to `docs/improvement-register.md`**
 (`improvement-register.md`) — one row per finding, with its defect class from that skill's fixed

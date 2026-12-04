@@ -1,6 +1,6 @@
 # HAM port: the Mendix CLI fork of mxcli-project-toolkit
 
-Branch `ham` of a local clone of mxcli-project-toolkit, forked at `7d7594b0` (2026-11-05). It has no `origin` and
+Branch `ham` of a local clone of mxcli-project-toolkit, forked at `7d7594b0` (2026-11-05). Caught up with upstream master `80e5a41` on 2026-12-04 by a merge commit (see CHANGELOG-HAM.md), so later upstream syncs are an ordinary `git merge`. It has no `origin` and
 is never pushed. The engine for Stages 5 to 7 is **Mendix CLI 11.16.1** (formerly HAM, command `mendix`):
 `~/Mendix/engine/mendix-cli/mendix` (resolved by `project-bin/mendix-bin.sh`: `MENDIX_BIN`, then `MENDIX_ENGINE_DIR` default, then PATH), Java 25. Build and run need
 MxBuild 11.16.1 or a later 11.16 patch: Studio Pro 11.16.0 Beta is refused, and on macOS arm64 `download-toolchain` has no

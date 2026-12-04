@@ -20,7 +20,7 @@ Serves three entry modes (see `skills/conversion-runbook.md` → "Entry Modes"):
 
   It's also the shared CSS shell/tokens for every stage HTML surface — that use has nothing to do with opening it.
 - `skills/conversion-runbook.md` — **the spine**: 9-stage matrix, interview protocol, gates, entry modes. Start here when unsure what stage anything is in.
-- `bin/init-project.sh <project-root>` — **the one-command install**: `intake.md`, `PROJECT.md`, `CLAUDE.local.md` (runbook wiring), all six agent stubs, `index.html` dashboard; opens the guide. Idempotent.
+- `bin/init-project.sh <project-root>` — **the one-command install**: `intake.md`, `PROJECT.md`, `CLAUDE.local.md` (runbook wiring), all seven agent stubs, `index.html` dashboard; opens the guide. Idempotent.
 - `bin/gate-check.sh <project-dir> [stage]` — mechanical stage gates; regenerates the project dashboard from real files. Verdicts are `PASS` / `PENDING` (nothing there yet) / `FAIL` (there and wrong) / `WAIVED` (declared out of scope in the register, with a reason, via `--adopt` / `--waive`) / `MANUAL`. Never infer a project's position — read the register line, or ask. It also runs the **obligation check** (`bin/lib/obligations.tsv` + `bin/lib/obligation-check.sh`): per-module *passes* that owe a mark — LOOK, wiring sweep, journeys, coherence — each with the artifact that proves it and the denominator that artifact must state. A pass nobody performed reports `PENDING`/`FAULT`, never green-by-absence; `--waive look/<Module> --reason "..."` records a pass deliberately not performed, and obligations below an `--adopt` point report `ADOPTED`. Alongside it runs the **artifact check** (`bin/lib/artifact-manifest.tsv` + `bin/lib/artifact-check.sh`): the producer-side mirror — one row per artifact a stage's "Agent produces" row promises, each row citing the consumer that reads it, so a stage that never emitted its artifact reports `PENDING` out loud instead of being found by a human reading a failed project. File presence only, never content quality; waivers are register lines (`Waived artifact <id>: reason`, or the stage-level waiver covering its artifacts wholesale). Third, the **source ledger** (`bin/source-ledger.sh`, over the every-file inventory `bin/source-sufficiency.sh init` writes): each source file must name the artifact that consumed it — text *and* embedded images/pages — or carry a `--waive source/<file>` register line; this one **blocks Stages 1–2**, because "the triage already used the deck" is a grep, not a conversation (real incident, 2026-09-02).
 - `bin/sync-project.sh <project-root>` — run after every toolkit `git pull`: refreshes the artifacts that were *copied* into the project (new intake questions, untouched agent stubs) and flags stale baseline routing. Referenced skills need no sync — they update with the pull.
 
@@ -174,7 +174,8 @@ never count: the builder grades its own work, and CI proves only the tests the b
    verdicts that flip), across both layouts and macOS / Git Bash? *Correctness*: real bugs, tests
    that do not test what they claim, hand-written golden input where a capture was required.
    *Context cost*: words added to always-loaded skill files — re-measured by the reviewer, not taken
-   from the PR body.
+   from the PR body. *Time cost*: for a PR touching a hot-path file, re-measured likewise against
+   the Per-row budget (`docs/RELEASE-PROCESS.md` §4a).
 3. **Verdict.** `MERGE`, `MERGE-AFTER-FIX` (exact fixes listed; the fixes are pushed and
    re-reviewed before merge) or `HOLD` (goes back to the maintainer with the reason). Only `MERGE`
    merges.
@@ -227,7 +228,7 @@ landed at 79,997. That one was harmless, but nothing stopped the next one from c
 **Every user-visible change appends its `CHANGELOG.md` line in the same commit.** That is the
 entire discipline: a changelog updated as a separate chore is a worklog,
 which rotted within weeks while 25 commits landed. Format is at the top of `CHANGELOG.md`;
-credit the source project or person on the line — the credit line is what makes contributing
+credit the source project on the line (a project or team name, never a person's name) — the credit line is what makes contributing
 visible, and the file doubles as the record of which projects feed the toolkit.
 New lines go under `## Unreleased`; the maintainer turns that section into a dated release
 and tag every few days — the release cycle is defined at the top of `CHANGELOG.md`, nowhere else.

@@ -25,13 +25,16 @@ mxtk_intake_template() {
   cat <<'MXTK_INTAKE_EOF'
 # intake.md — Stage P Kickoff Interview
 
-Replace each "_Not yet asked._" line below with a real answer, in one of two forms:
+Replace each "_Not yet asked._" line below with a real answer, in one of three forms:
 
   Answered (CONFIRMED): ...          the question was asked and answered
   Unverified — how to verify: ...    the question WAS asked, the answer is not known yet,
                                      and this line says how it will be established
+  Assumed (auto-mode): ...           Interview mode: auto only — the recommended default;
+                                     the full record goes in PROJECT.md
 
-Both forms pass gate-check's Stage P. "_Not yet asked._" passes nothing, deliberately: this
+All three pass gate-check's Stage P (keep the colon right after the parenthesis).
+"_Not yet asked._" passes nothing, deliberately: this
 file is generated before the interview happens, and a scaffold must never be able to certify
 an interview that never took place. Per conversion-runbook.md's interview protocol, every
 question is asked in chat and the turn ends to wait for the answer; unknowns the user hands
@@ -43,14 +46,16 @@ present — is the agent's homework, brought back as "I found X, confirm?" rathe
 here. Do that homework FIRST: it is what turns each question below into a recommendation
 with evidence instead of a blank prompt.
 
-## 1. Entry mode: migration, requirements-driven, greenfield, or change an existing app?
+## 1. Entry mode: migration, requirements-driven, or change an existing app?
 
 _Not yet asked._ The agent proposes with evidence and the user confirms — never a silent
 inference (conversion-runbook.md "Entry Modes"; classification rules apply in order, first
 match wins: a live Mendix `.mpr` you are adding to or altering, not rebuilding → change an
 existing app (record it verbatim as `Change an existing app`; existing-app-change.md); else
-any legacy source → migration; else any specs/BRDs/wireframes → requirements-driven; else
-greenfield). Auditing or regression-testing an app nobody is changing is not a mode at all —
+any legacy source → migration; else specs/BRDs/wireframes, or just an idea for a real app →
+requirements-driven, the conversation as the source; an idea for a demo is Q16's POC build.
+There is no greenfield mode: retired 2026-11-17, because every mode now designs and plans).
+Auditing or regression-testing an app nobody is changing is not a mode at all —
 that routes to existing-app-assurance.md and skips the pipeline. Getting this wrong skips
 whole stages: real misrouting, 2026-07-14; and until 2026-09-22 this question listed only
 three modes, so a session changing a live app had no option to pick.

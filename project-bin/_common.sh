@@ -318,6 +318,43 @@ mxtk_platform() {
 }
 
 # ---------------------------------------------------------------------------
+# mxtk_gitignore_ensure <gitignore-file> <entry> [<line> ...] — put an entry in a .gitignore,
+# CRLF-safe. Returns 0 appended, 1 already present (file untouched), 2 could not write. Matches
+# ignoring a trailing CR / leading "/" / trailing "/"; appends the block (one arg per line) in the
+# file's own line ending; creates a missing file with LF. SAME FUNCTION as bin/lib/gitignore-ensure.sh
+# (full contract and the why are in that header) — a project cannot reach bin/lib/, so it is
+# duplicated here; tests/wave2/test-gitignore-crlf.sh runs both copies. Change one, change both.
+# ---------------------------------------------------------------------------
+# mxtk_gitignore_has: 0 iff <entry> is already a line of the file (also what ensure asks first).
+mxtk_gitignore_has() {
+  local _f="$1" _e="$2" _txt="" _l
+  [ -f "$_f" ] || return 1
+  _e="${_e#/}"; _e="${_e%/}"
+  IFS= read -r -d '' _txt < "$_f" || true
+  while IFS= read -r _l || [ -n "$_l" ]; do
+    _l="${_l%$'\r'}"; _l="${_l#/}"; _l="${_l%/}"
+    [ "$_l" != "$_e" ] || return 0
+  done <<EOT
+$_txt
+EOT
+  return 1
+}
+mxtk_gitignore_ensure() {
+  local _f="$1" _entry="$2" _txt="" _eol=$'\n' _n
+  shift 2
+  mxtk_gitignore_has "$_f" "$_entry" && return 1
+  if [ -f "$_f" ]; then
+    IFS= read -r -d '' _txt < "$_f" || true
+    case "$_txt" in *$'\r'*) _eol=$'\r\n' ;; esac
+  fi
+  {
+    if [ -f "$_f" ] && [ -s "$_f" ] && [ -n "$(tail -c 1 "$_f")" ]; then printf '%s' "$_eol"; fi
+    for _n in "$@"; do printf '%s%s' "$_n" "$_eol"; done
+  } 2>/dev/null >> "$_f" || return 2
+  return 0
+}
+
+# ---------------------------------------------------------------------------
 # native_path — a path the NATIVE toolchain can open.
 #
 # Git Bash hands POSIX paths (/tmp/x, /c/Users/...) to native .exe arguments
@@ -362,6 +399,94 @@ find_sp_app() {
     echo "         11.9 above 11.13. Set MENDIX_APP=<path> to be certain." >&2
     printf '%s\n' "$list" | sort | tail -1
   fi
+}
+
+# ---------------------------------------------------------------------------
+# mxtk_runtime_gaps <runtime-dir> — what a cached Mendix runtime lacks. Prints one missing item
+# per line and returns 1 when anything is missing; prints nothing and returns 0 when complete.
+#
+# WHY (#692, field run 2026-11). `mxcli test --local` died with NoClassDefFoundError
+# org/osgi/service/event/EventHandler: the cache under ~/.mxcli/runtime/<v>/runtime had
+# launcher/runtimelauncher.jar (the only file mxcli checks) but no bundles/org.osgi*.jar.
+# "Complete" here = the launcher jar, a bundles/ directory, and an org.osgi*.jar in it: the file
+# the field run found missing plus what the launcher is started from. Golden layout:
+# tests/wave2/fixtures/runtime-layout-11.13.0.txt (a real cached runtime). Stat calls only, no
+# forks. This is NOT mxcli's validator, only the check the toolkit can make from outside.
+# ---------------------------------------------------------------------------
+mxtk_runtime_gaps() {
+  local d="$1" f found=0 rc=0
+  [ -f "$d/launcher/runtimelauncher.jar" ] || { echo "launcher/runtimelauncher.jar"; rc=1; }
+  if [ -d "$d/bundles" ]; then
+    for f in "$d"/bundles/org.osgi*.jar; do [ -e "$f" ] && { found=1; break; }; done
+    [ "$found" = 1 ] || { echo "bundles/org.osgi*.jar"; rc=1; }
+  else
+    echo "bundles/"; rc=1
+  fi
+  return $rc
+}
+
+# mxtk_runtime_problems [<mendix-version>] — which cached runtimes are incomplete. Looks at
+# ~/.mxcli/runtime/<v>/runtime and ~/.mxcli/mxbuild/<v>/runtime (the link mxcli also resolves; it
+# can point at the same deficient runtime). With a version only that one is checked, without
+# every cached one. Prints "<dir>|<missing, comma separated>"; returns 1 if any. Complete or
+# absent caches: no output, returns 0. Never blocks anything: callers warn.
+mxtk_runtime_problems() {
+  local ver="${1:-}" root="${MXTK_MXCLI_HOME:-$HOME/.mxcli}" d gaps rc=0 kind
+  for kind in runtime mxbuild; do
+    for d in "$root/$kind"/${ver:-*}/runtime; do
+      [ -d "$d" ] || continue
+      gaps="$(mxtk_runtime_gaps "$d")" && continue
+      printf '%s|%s\n' "$d" "$(printf '%s' "$gaps" | tr '\n' ',' | sed 's/,$//; s/,/, /g')"
+      rc=1
+    done
+  done
+  return $rc
+}
+
+# mxtk_sp_runtime [<mendix-version>] — a COMPLETE Studio Pro runtime, if one is installed. macOS
+# only: the issue names <Studio Pro app>/Contents/runtime; no Windows or Linux location is named
+# anywhere, so those print nothing rather than a guessed path. With a version, only an app whose
+# name carries it.
+mxtk_sp_runtime() {
+  local ver="${1:-}" app
+  [ "${MXTK_PLATFORM:-$(mxtk_platform)}" = macos ] || return 1
+  while IFS= read -r app; do
+    [ -n "$app" ] || continue
+    case "$app" in *"$ver"*) ;; *) continue ;; esac
+    if [ -d "$app/Contents/runtime" ] && mxtk_runtime_gaps "$app/Contents/runtime" >/dev/null; then
+      printf '%s\n' "$app/Contents/runtime"; return 0
+    fi
+  done <<SPLIST
+$(mxtk_sp_list 2>/dev/null)
+SPLIST
+  return 1
+}
+
+# mxtk_runtime_report <mendix-version> <prefix> — print the message for mxtk_runtime_problems, each
+# line starting with <prefix>; returns 1 when it printed, 0 (silent) when nothing is wrong. Names
+# every incomplete runtime and what it lacks, the matching Studio Pro runtime when there is one,
+# and the repair. It repairs nothing itself and the caller carries on.
+mxtk_runtime_report() {
+  local ver="${1:-}" pre="$2" probs sp d g
+  probs="$(mxtk_runtime_problems "$ver")" && return 0
+  sp="$(mxtk_sp_runtime "$ver" || true)"
+  printf '%s\n' "$probs" | while IFS='|' read -r d g; do
+    printf '%s incomplete Mendix runtime: %s\n%s   missing: %s\n' "$pre" "$d" "$pre" "$g"
+  done
+  printf '%s mxcli accepts a runtime on launcher/runtimelauncher.jar alone, so a local test run can die at\n' "$pre"
+  printf '%s startup (NoClassDefFoundError org/osgi/...) with no test verdict (#692). Repair, not done for you:\n' "$pre"
+  if [ -n "$sp" ]; then
+    printf '%s   matching complete Studio Pro runtime: %s\n' "$pre" "$sp"
+    printf '%s   mv <dir above> <dir above>.incomplete && ln -s "%s" <dir above>\n' "$pre" "$sp"
+  else
+    printf '%s\n' "$probs" | while IFS='|' read -r d g; do
+      case "$d" in
+        */mxbuild/*) printf '%s   rm -rf "%s", then: mxcli setup mxbuild -p <app>.mpr   (MxBuild download; caches under ~/.mxcli/mxbuild/<v>/)\n' "$pre" "${d%/runtime}" ;;
+        *)           printf '%s   rm -rf "%s", then: mxcli setup mxruntime -p <app>.mpr   (runtime download; caches under ~/.mxcli/runtime/<v>/)\n' "$pre" "${d%/runtime}" ;;
+      esac
+    done
+  fi
+  return 1
 }
 
 # mxtk_sp_list — every installed Studio Pro root, one per line, unsorted (find_sp_app
@@ -602,6 +727,33 @@ EOF_SP
       [ -x "$c" ] && { echo "$c"; return 0; }
     done
   done
+  return 1
+}
+
+# mxtk_mxbuild_cache_gap <model-version> — the guard for mxcli's unannounced MxBuild version fallback.
+# `mxcli docker build`, `mxcli docker check` and the page check resolve their MxBuild/mx from
+# ~/.mxcli/mxbuild/ and, when the model's version is absent, fall back to the newest cached one: they
+# print the path chosen but give no warning that its version differs (field run: a four-app build on
+# one machine, builds run against a cached MxBuild of another Mendix version). Not affected: plain
+# `mxcli check` (MDL only) and `run --local` / `test --local`, which use the exact version or refuse.
+# The toolkit's own gate (find_mxbuild / mxtk_ensure_mxbuild) already matches the version; this covers
+# the `docker build` / `docker check` paths. Prints one line naming both versions and the repair, returns 1, when
+# the cache holds at least one usable MxBuild (a directory with an executable modeler/mxbuild, so a
+# half-downloaded one does not count), none of them is <model-version>, and no Studio Pro install of
+# that version exists. Silent (returns 0) when the version is unreadable, nothing is cached, or a match
+# exists. It covers the cache only — not an mxbuild on PATH or a Studio Pro of another version. Stat
+# calls only; never downloads, never changes a gate.
+mxtk_mxbuild_cache_gap() {
+  local ver="${1:-}" root have="" d
+  [ -n "$ver" ] || return 0
+  root="${MXCLI_HOME:-$HOME/.mxcli}/mxbuild"
+  for d in "$root"/*/; do
+    [ -x "$d/modeler/mxbuild" ] || [ -x "$d/modeler/mxbuild.exe" ] || continue
+    have="$have${have:+, }$(basename "${d%/}")"
+  done
+  [ -n "$have" ] || return 0
+  mxtk_mxbuild_for_version "$ver" >/dev/null 2>&1 && return 0
+  printf 'this model is Mendix %s but ~/.mxcli/mxbuild/ holds only %s — `mxcli docker build` / `docker check` fall back to a cached MxBuild of another version and warn only about the path, not the version (they then run against the wrong version). Fetch the right one: ./mxcli setup mxbuild -p <app>.mpr\n' "$ver" "$have"
   return 1
 }
 
@@ -1038,6 +1190,7 @@ mxtk_gate_mxbuild() {
   # deploy build. No infra retry: mx check has no deploy stage to collide on.
   if [ "${MXTK_GATE_KIND:-full}" = "check" ]; then
     mxtk_mx_check_error_count "$_mpr" "$_timeout" "$_ef" >/dev/null || _rc=$?
+    mxtk_theme_inject "$_ef" || true   # mx check never compiles the theme (#837)
     return "$_rc"
   fi
   mxtk_pause_watchers "${PROJECT_ROOT:-$(dirname "$_mpr")}"
@@ -1050,6 +1203,8 @@ mxtk_gate_mxbuild() {
       # is persistent, not a collision: building a 4th time would only cost time.
       if [ -n "$MXTK_GATE_INFRA_PERSISTENT" ] && [ "${MXTK_MXBUILD_WHY:-}" = "$MXTK_GATE_INFRA_PERSISTENT" ]; then
         echo "  ⚠ no retry: mxbuild failed with the same deploy-stage message on the earlier build and its retry (${MXTK_MXBUILD_WHY})" >&2
+      elif { mxtk_theme_check || true; } && [ "$MXTK_THEME_STATE" = fail ]; then
+        :   # a theme that does not compile fails the same way twice: not infra, no 15-20 s retry (#837)
       elif ! grep -Eq -- 'CE[0-9]{4}' <<<"${MXTK_MXBUILD_OUT:-}" \
          && { [ ! -s "$_ef" ] || mxtk_mxbuild_infra_only "$_ef"; }; then
         echo "  ⚠ retry after infra exit: mxbuild exited $MXTK_MXBUILD_EXIT with no CE code and no model problem${MXTK_MXBUILD_WHY:+ ($MXTK_MXBUILD_WHY)}; building once more" >&2
@@ -1069,7 +1224,145 @@ mxtk_gate_mxbuild() {
   esac
   [ "${MXTK_BUILD_LOCK_KEEP:-0}" = 1 ] || mxtk_build_lock_release   # exec.sh releases it with its own lock
   mxtk_resume_watchers
+  # A deploy build reads a broken theme as an errors[] entry with no problem (exit 3) or as a CE6093
+  # without a file; the direct compile names file:line and makes it a countable Error (#837).
+  mxtk_theme_inject "$_ef" || true
   return "$_rc"
+}
+
+# ---------------------------------------------------------------------------
+# Reaping the deno helper a toolkit-started mxbuild leaves behind (#708).
+#
+# WHY. mxbuild (and `mx`, and mxcli's `docker check`/`docker build`, which run mxbuild) starts
+# modeler/tools/deno/<platform>/deno (WebExtensionsRunner), ~290 MB, that outlives it with
+# parent PID 1 and never exits. Field, 2026-11-06 (pipeline-mode experiment for #700, 16 GB
+# container): 47 of them held 13 GB, and every later build was OOM-killed. doctor --cleanup lists
+# them, but nothing called it, so each exec, module close, doctor probe and fixture added one.
+#
+# HOW (process group, never a name match on the whole machine). mxtk_reap_launch_begin turns on
+# bash job control (`set -m`) for the ONE `cmd &` that follows, so that cmd leads a new process
+# group whose id is its own pid; mxtk_reap_launch_end turns it back off. Everything the cmd starts
+# inherits that group, deno included, and keeps it after mxbuild exits and deno is re-parented to
+# PID 1. mxtk_reap_group <pid>, called once the cmd has exited, stops only processes that are BOTH
+# in that group AND named deno / deno.exe. A deno the toolkit did not start (Studio Pro's, another
+# session's, a user's `deno run`) is in another group and is never touched; no `pkill`, no pattern
+# over the process table. A group id is not reused while any member lives, so the group still names
+# this invocation's children when it is read. `set -m` in a non-interactive bash neither moves the
+# shell into another group nor takes the terminal (checked under a pty and in a pipeline).
+# Field run (2026-11-09, Linux x86-64, real mxbuild 11.13.0 on a copy of a 197 MB test app, while
+# another experiment's mxbuild ran on the same machine): through mxtk_gate_mxbuild, mxbuild pid
+# 22279 / pgid 22279 started deno pid 25497 / ppid 22279 / pgid 22279, still alive 19 s in; the call
+# reaped 1 and no deno of that group was left. Through mxtk_reaped: mxbuild 23436 / pgid 23436, deno
+# 27070 / pgid 23436, gone afterwards, while two orphaned denos of the other experiment (pgid 11043
+# and 21660, ppid 1) were left running, untouched.
+# Cost: when the group is already empty (the common case: nothing stray) the check is the `kill -0`
+# builtin, no process start; one `ps` only when something of the group is still alive.
+# Platforms: Linux and macOS (bash 3.2 has `set -m`; no `setsid` needed). Git Bash: skipped —
+# mxbuild.exe and deno.exe are native Windows processes outside MSYS process groups, so group
+# membership cannot be read reliably there; doctor --cleanup (wmic) stays the path on Windows.
+# MXTK_NO_REAP=1 turns all of this off (the old behaviour).
+MXTK_REAPED_N=0
+_MXTK_REAP_ON=0
+_MXTK_REAP_HADM=0
+mxtk_reap_launch_begin() {
+  _MXTK_REAP_ON=0; _MXTK_REAP_HADM=0
+  [ "${MXTK_NO_REAP:-0}" = 1 ] && return 0
+  case "${OSTYPE:-}" in msys*|cygwin*|win*) return 0 ;; esac
+  case $- in *m*) _MXTK_REAP_HADM=1 ;; esac
+  set -m 2>/dev/null || true
+  case $- in *m*) _MXTK_REAP_ON=1 ;; esac
+  return 0
+}
+mxtk_reap_launch_end() {
+  [ "$_MXTK_REAP_HADM" = 1 ] || set +m 2>/dev/null || true
+  return 0
+}
+# mxtk_reap_group <pid> — stop the deno processes still in <pid>'s process group. Sets MXTK_REAPED_N.
+mxtk_reap_group() {
+  local _g="$1" _p _pg _c _kill=""
+  MXTK_REAPED_N=0
+  [ "$_MXTK_REAP_ON" = 1 ] && [ -n "$_g" ] || return 0
+  kill -0 -- "-$_g" 2>/dev/null || return 0
+  while read -r _p _pg _c; do
+    [ "$_pg" = "$_g" ] && [ "$_p" != "$_g" ] || continue
+    case "${_c##*/}" in deno|deno.exe) _kill="$_kill $_p"; MXTK_REAPED_N=$((MXTK_REAPED_N + 1)) ;; esac
+  done <<EOT
+$(ps -A -o pid=,pgid=,comm= 2>/dev/null)
+EOT
+  # shellcheck disable=SC2086
+  [ -z "$_kill" ] || kill $_kill 2>/dev/null || true
+  return 0
+}
+# mxtk_reaped <cmd...> — run cmd in the foreground (the caller's redirections apply; give it
+# `< /dev/null`), then reap its deno. Returns cmd's exit code.
+# Signals. In its own group, cmd no longer receives the terminal's Ctrl-C. So the wait runs in a
+# ( ... ) subshell that stays in the caller's (foreground) group: on INT/TERM that subshell stops
+# cmd's group and ends (130/143), while the caller gets the same Ctrl-C and runs its own trap or
+# default action, exactly as before. The INT/TERM trap is set only inside that subshell: the
+# caller's traps are never read, reset or re-raised (bash 3.2 has no BASHPID, and `trap -p` in a
+# subshell shows the parent's traps, so save/restore/re-raise could not be done right there).
+# A TERM sent to the caller's pid alone reaches the caller only, as it did before this helper.
+# NOT reaped (#708 review): a command that starts mxbuild in a NEW process group of its own.
+# mxcli does (field run, 2026-11-09, this machine: an `mxcli run --local` pid 21500 / pgid 21500
+# had its mxbuild at pid 21600 / pgid 21600, and that mxbuild's deno at pgid 21600). So for
+# `mxcli docker check/build/reload` the deno sits in mxbuild's group, not mxcli's, and this stops
+# nothing; bin/doctor.sh --cleanup is the fallback there. Direct mxbuild / mx calls are reaped.
+mxtk_reaped() {
+  local _rc=0
+  mxtk_reap_launch_begin
+  if [ "$_MXTK_REAP_ON" != 1 ]; then mxtk_reap_launch_end; "$@" || _rc=$?; return "$_rc"; fi
+  mxtk_reap_launch_end
+  (
+    _r=0
+    mxtk_reap_launch_begin
+    "$@" &
+    _p=$!
+    mxtk_reap_launch_end
+    trap 'kill -TERM -- "-$_p" 2>/dev/null; exit 130' INT
+    trap 'kill -TERM -- "-$_p" 2>/dev/null; exit 143' TERM
+    wait "$_p" || _r=$?
+    mxtk_reap_group "$_p"
+    exit "$_r"
+  ) || _rc=$?
+  return "$_rc"
+}
+
+# mxtk_deno_orphans — the mxbuild helpers (a deno under modeler/tools/deno) whose parent is not a
+# live mxbuild / mx / dotnet / Studio Pro: sets MXTK_ORPHAN_N and MXTK_ORPHAN_KB (resident memory).
+# Same parent rule as bin/doctor.sh's mh_leftovers, without its 10-minute age floor: at an OOM, every
+# orphan counts. Linux/macOS only (0 0 on Git Bash, where doctor --cleanup reads wmic instead).
+mxtk_deno_orphans() {
+  MXTK_ORPHAN_N=0; MXTK_ORPHAN_KB=0
+  case "${OSTYPE:-}" in msys*|cygwin*|win*) return 0 ;; esac
+  set -- $(ps -A -o pid=,ppid=,rss=,args= 2>/dev/null | awk '
+    { pid = $1; pp[pid] = $2; rss[pid] = $3; a = $0; sub(/^ *[0-9]+ +[0-9]+ +[0-9]+ +/, "", a); args[pid] = a; ord[++n] = pid }
+    END { c = 0; kb = 0
+      for (i = 1; i <= n; i++) { p = ord[i]
+        if (args[p] !~ /modeler\/tools\/deno\/[^ ]*deno(\.exe)?( |$)/) continue
+        q = pp[p]
+        if (q in args) { g = args[q]; sub(/ .*/, "", g); sub(/.*\//, "", g)
+          if (g ~ /^(mxbuild|mx|mxutil|dotnet|MxBuild)(\.exe)?$/ || args[q] ~ /[Ss]tudio/) continue }
+        c++; kb += rss[p] }
+      print c, kb }')
+  MXTK_ORPHAN_N="${1:-0}"; MXTK_ORPHAN_KB="${2:-0}"
+}
+
+# mxtk_mxbuild_oom_note <exit> [output] — when an mxbuild run was killed for lack of memory (exit
+# 137, or an out-of-memory message in its output), print the plain cause and set MXTK_MXBUILD_OOM
+# to it; returns 1 (and leaves it empty) otherwise. The count is what --cleanup can free.
+MXTK_MXBUILD_OOM=""
+mxtk_mxbuild_oom_note() {
+  local _gb
+  MXTK_MXBUILD_OOM=""
+  [ "${1:-0}" != 0 ] || return 1
+  if [ "$1" != 137 ]; then
+    case "${2:-}" in *OutOfMemory*|*"out of memory"*|*"Out of memory"*|*"Cannot allocate memory"*|*"OOM-kill"*|*"oom-kill"*) ;; *) return 1 ;; esac
+  fi
+  mxtk_deno_orphans
+  _gb="$(( MXTK_ORPHAN_KB / 1048576 )).$(( MXTK_ORPHAN_KB * 10 / 1048576 % 10 ))"
+  MXTK_MXBUILD_OOM="build killed for lack of memory: $MXTK_ORPHAN_N orphaned deno processes hold $_gb GB — run bin/doctor.sh --cleanup"
+  echo "  ✗ $MXTK_MXBUILD_OOM" >&2
+  return 0
 }
 
 # ---------------------------------------------------------------------------
@@ -1407,6 +1700,173 @@ mxtk_find_mx() {
   return 1
 }
 
+# ---------------------------------------------------------------------------
+# Theme (SCSS) compile check — #837.
+#
+# WHY. `mx check` never compiles the theme, and a deploy build only compiles it when it gets that
+# far (cold copy: CE6093 with no file or line; warm: an errors[] entry and exit 3). So a gate could
+# read "0 errors" on a model whose app then fails `mxcli run` with "[CE6093] The theme could not be
+# compiled ... main.scss 254:58" (field regression run, 2026-11-17, Mendix 11.8.0: `mx check` said
+# "The app contains: 0 errors." on a project whose theme/web/main.scss held a syntax error).
+# mxbuild ships the very compiler it uses (dart-sass, <mxbuild dir>/tools/sass/<platform>/sass), and
+# it compiles in ~0.4 s where a deploy build takes 15-20 s, so the gate runs it directly.
+#
+# What is compiled: the entry file mxbuild itself generated, <model dir>/deployment/sass/main.scss
+# (or the copy under .mxtk/build/model/, whichever is newer): the same @use list in the same order.
+# Its "../../X" paths are re-pointed at the real tree through --load-path, and an entry whose file no
+# longer exists (a module removed since that build) is dropped and counted, never an error. The
+# denominator is stated: "N of M entries".
+#
+# mxtk_theme_check [model-dir] — sets, and returns 0 pass · 1 the theme does not compile · 2 not run:
+#   MXTK_THEME_STATE   pass | fail | notrun
+#   MXTK_THEME_FILE / _LINE / _COL / _MSG   where it broke (fail): the first trace frame of sass's
+#                      own error, relative to the model dir
+#   MXTK_THEME_WHY     why it was not run (notrun) · MXTK_THEME_DENOM "N of M" entries compiled
+# Never "pass" when it did not compile anything: no sass beside mxbuild, no generated entry file
+# (no full build yet) and zero usable entries are all notrun, reported, never green.
+# Golden input: tests/wave2/fixtures/theme-check/ (sass 1.49.11 from mxbuild 11.8.0, captured).
+# MXTK_SASS_PATH overrides the binary (tests, odd installs).
+mxtk_find_sass() {
+  local _mb _d _c
+  if [ -n "${MXTK_SASS_PATH:-}" ]; then [ -x "$MXTK_SASS_PATH" ] && { echo "$MXTK_SASS_PATH"; return 0; }; return 1; fi
+  _mb="${MXBUILD_PATH:-$(find_mxbuild 2>/dev/null || true)}"
+  [ -n "$_mb" ] || return 1
+  _d="${_mb%/*}"; [ "$_d" != "$_mb" ] || _d=.
+  for _c in "$_d"/tools/sass/*/sass "$_d"/tools/sass/*/sass.exe; do [ -x "$_c" ] && { echo "$_c"; return 0; }; done
+  return 1
+}
+
+# Wrapper (#841): adds the wall seconds of every check in this run to MXTK_THEME_SECS, which exec.sh's
+# step_done splits out of the baseline/gate mark as a "theme" step. Builtins only; whole seconds,
+# and nothing is added on a bash with no EPOCHSECONDS (3.2: no process is spent to find out).
+mxtk_theme_check() {
+  local _t0="${EPOCHSECONDS:-}" _r=0
+  _mxtk_theme_check_run "$@" || _r=$?
+  [ -z "$_t0" ] || MXTK_THEME_SECS=$(( ${MXTK_THEME_SECS:-0} + EPOCHSECONDS - _t0 ))
+  return "$_r"
+}
+_mxtk_theme_check_run() {
+  local _md="${1:-}" _mk _nw _sass _entry _alt _tmp _in _out _err _rc=0 _line _rel _n=0 _m=0 _re _sassmd
+  MXTK_THEME_STATE=notrun; MXTK_THEME_FILE=""; MXTK_THEME_LINE=""; MXTK_THEME_COL=""; MXTK_THEME_MSG=""
+  MXTK_THEME_WHY=""; MXTK_THEME_DENOM=""; MXTK_THEME_CACHED=0
+  [ -n "$_md" ] || _md="$(find_model_dir 2>/dev/null || true)"
+  if [ -z "$_md" ] || [ ! -d "$_md" ]; then MXTK_THEME_WHY="no model directory"; return 2; fi
+  if ! _sass="$(mxtk_find_sass)"; then
+    MXTK_THEME_WHY="no sass compiler beside mxbuild (<mxbuild dir>/tools/sass/*/sass; MXTK_SASS_PATH= overrides)"; return 2
+  fi
+  _entry="$_md/deployment/sass/main.scss"
+  _alt="${PROJECT_ROOT:-$_md}/.mxtk/build/model/deployment/sass/main.scss"
+  if [ ! -f "$_entry" ] || { [ -f "$_alt" ] && [ "$_alt" -nt "$_entry" ]; }; then [ -f "$_alt" ] && _entry="$_alt"; fi
+  if [ ! -f "$_entry" ]; then
+    MXTK_THEME_WHY="no deployment/sass/main.scss yet (mxbuild writes it; run bin/verify-model.sh once)"; return 2
+  fi
+  # Cache (exec.sh's per-row gate only: MXTK_THEME_CACHE=1): a PASS is remembered in .mxtk/theme-ok and
+  # reused while no .scss/.sass/.css file or folder under theme/ or themesource/, and not the entry file,
+  # is newer than it, so a row that touched no styling pays one `find`, not a compile. Only a pass is
+  # ever cached; verify-model.sh, module-close.sh and bin/theme-check.sh always compile.
+  _mk="${PROJECT_ROOT:-$_md}/.mxtk/theme-ok"
+  if [ "${MXTK_THEME_CACHE:-0}" = 1 ] && [ -f "$_mk" ]; then
+    _nw="$(find "$_md/theme" "$_md/themesource" "$_entry" \( -type d -o -name '*.scss' -o -name '*.sass' -o -name '*.css' \) -newer "$_mk" -print 2>/dev/null | head -n 1)"
+    if [ -z "$_nw" ]; then
+      IFS= read -r MXTK_THEME_DENOM < "$_mk" || true
+      MXTK_THEME_DENOM="${MXTK_THEME_DENOM:-?}"; MXTK_THEME_CACHED=1; MXTK_THEME_STATE=pass; return 0
+    fi
+  fi
+  _tmp="$(mktemp -d "${TMPDIR:-/tmp}/mxtk-theme.XXXXXX")" || { MXTK_THEME_WHY="no temp dir"; return 2; }
+  _in="$_tmp/entry.scss"; _out="$_tmp/out.css"; _err="$_tmp/err.txt"
+  _re='^@use[[:space:]]+"\.\./\.\./([^"]+)"(.*)$'
+  while IFS= read -r _line || [ -n "$_line" ]; do
+    _line="${_line%$'\r'}"
+    [[ "$_line" =~ $_re ]] || continue
+    _m=$((_m + 1)); _rel="${BASH_REMATCH[1]}"
+    [ -f "$_md/$_rel" ] || continue
+    _n=$((_n + 1)); printf '@use "%s"%s\n' "$_rel" "${BASH_REMATCH[2]}" >> "$_in"
+  done < "$_entry"
+  MXTK_THEME_DENOM="$_n of $_m"
+  if [ "$_n" -eq 0 ]; then
+    rm -rf "$_tmp"; MXTK_THEME_WHY="no usable @use entry in $_entry (0 of $_m)"; return 2
+  fi
+  _sassmd="$(native_path "$_md")"
+  "$_sass" --no-source-map --no-color --no-unicode --quiet --load-path="$_sassmd" \
+    "$(native_path "$_in")" "$(native_path "$_out")" > "$_err" 2>&1 < /dev/null || _rc=$?
+  if [ "$_rc" -eq 0 ]; then
+    rm -rf "$_tmp"; MXTK_THEME_STATE=pass
+    if [ "${MXTK_THEME_CACHE:-0}" = 1 ] && mkdir -p "${_mk%/*}" 2>/dev/null; then printf '%s\n' "$MXTK_THEME_DENOM" > "$_mk" 2>/dev/null || true; fi
+    return 0
+  fi
+  rm -f "$_mk" 2>/dev/null || true   # a failing theme voids any remembered pass
+  # sass's own error: "Error: <message>" then a frame, then the trace, innermost first:
+  #   "  themesource/mod/web/main.scss 4:24  @use". The first trace line is where it broke.
+  _re='^[[:space:]]+(.+\.(scss|sass|css))[[:space:]]+([0-9]+):([0-9]+)[[:space:]]'
+  while IFS= read -r _line || [ -n "$_line" ]; do
+    _line="${_line%$'\r'}"
+    case "$_line" in "Error: "*) [ -n "$MXTK_THEME_MSG" ] || MXTK_THEME_MSG="${_line#Error: }"; continue ;; esac
+    if [ -z "$MXTK_THEME_FILE" ] && [[ "$_line" =~ $_re ]]; then
+      MXTK_THEME_FILE="${BASH_REMATCH[1]}"; MXTK_THEME_LINE="${BASH_REMATCH[3]}"; MXTK_THEME_COL="${BASH_REMATCH[4]}"
+    fi
+  done < "$_err"
+  MXTK_THEME_FILE="${MXTK_THEME_FILE#$_sassmd/}"
+  if [ -z "$MXTK_THEME_MSG" ]; then
+    # sass failed without an "Error:" line (crash, bad flag): that is not a verdict on the theme.
+    MXTK_THEME_WHY="sass exited $_rc without an error report: $(tr '\n' ' ' < "$_err" | cut -c1-200)"
+    rm -rf "$_tmp"; return 2
+  fi
+  rm -rf "$_tmp"; MXTK_THEME_STATE=fail; return 1
+}
+
+# mxtk_theme_place — "<file>:<line>:<col>" of the last failing mxtk_theme_check, or just the file.
+mxtk_theme_place() {
+  [ -n "$MXTK_THEME_FILE" ] || return 0
+  printf '%s' "$MXTK_THEME_FILE"; [ -z "$MXTK_THEME_LINE" ] || printf ':%s:%s' "$MXTK_THEME_LINE" "$MXTK_THEME_COL"
+}
+
+# mxtk_theme_inject <errors-file> [model-dir] — the gate's use of the check. Runs mxtk_theme_check;
+# on a failing theme, makes sure <errors-file> (mxbuild --write-errors shape: what err_count, err_set,
+# err_report, verify-model.sh and the delta gate all read) carries ONE Error problem CE6093 whose
+# message names file:line:col. An existing CE6093 (mxbuild's, or mx check's, which have no file and
+# line) is rewritten in place, never duplicated; none present, one is added; an empty or missing
+# file is created. A passing or unrunnable check leaves the file untouched. Same return codes as
+# mxtk_theme_check; nothing is printed (callers print from the MXTK_THEME_* globals).
+mxtk_theme_inject() {
+  local _ef="$1" _py _msg
+  mxtk_theme_check "${2:-}" || { [ "$?" -eq 1 ] || return 2; }
+  [ "$MXTK_THEME_STATE" = fail ] || return 2
+  _py="${PY:-${MXTK_PY_MEMO:-$(resolve_py 2>/dev/null || true)}}"
+  [ -n "$_py" ] || { MXTK_THEME_WHY="no Python 3 to record the theme error"; MXTK_THEME_STATE=notrun; return 2; }
+  _msg="The theme could not be compiled: $(mxtk_theme_place) $MXTK_THEME_MSG"
+  "$_py" -c "
+import json, sys
+p, msg, f, l = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+try:
+    d = json.load(open(p))
+    if not isinstance(d, dict): d = {}
+except Exception:
+    d = {}
+d.setdefault('errors', []); probs = d.setdefault('problems', [])
+loc = [{'module': '-', 'document': f, 'element': 'line ' + l}]
+for x in probs:
+    if x.get('errorCode') == 'CE6093' and x.get('severity') == 'Error':
+        x['message'] = msg; x['locations'] = loc; break
+else:
+    probs.append({'name': None, 'severity': 'Error', 'message': msg, 'locations': loc, 'errorCode': 'CE6093',
+                  'documentationUrl': '', 'studioMessage': None, 'studioDocumentationUrl': None})
+json.dump(d, open(p, 'w'))
+" "$(native_path "$_ef")" "$_msg" "$MXTK_THEME_FILE" "${MXTK_THEME_LINE:-0}" 2>/dev/null || { MXTK_THEME_WHY="could not write the theme error into $_ef"; MXTK_THEME_STATE=notrun; return 2; }
+  return 1
+}
+
+# mxtk_theme_say — the one-line result of the last theme check, in the gate's own output style
+# (a ✓ / ✗ / ⚠ line, two-space indent). Printed once per exec by exec.sh; verify-model.sh and
+# theme-check.sh print the same text. A fail line carries file:line:col and sass's message.
+mxtk_theme_say() {
+  case "$MXTK_THEME_STATE" in
+    pass) if [ "${MXTK_THEME_CACHED:-0}" = 1 ]; then echo "  ✓ theme: SCSS compiles ($MXTK_THEME_DENOM entries; none changed since the last compile)."
+          else echo "  ✓ theme: SCSS compiles ($MXTK_THEME_DENOM entries)."; fi ;;
+    fail) echo "  ✗ theme: [CE6093] the theme does not compile — $(mxtk_theme_place): $MXTK_THEME_MSG" ;;
+    *)    echo "  ⚠ theme: NOT CHECKED — ${MXTK_THEME_WHY:-not run}. A theme that does not compile stops the app from starting." ;;
+  esac
+}
+
 # mxtk_mx_check_to_mxbuild <mx-check.json> <out.json> [python] — rewrite `mx check -j` output
 # into the mxbuild --write-errors shape exec.sh's err_set/err_report/err_codes read:
 #   {"errors":[...],"problems":[{"severity":"Error","errorCode","message","locations":[{module,document,element}]}]}
@@ -1619,15 +2079,31 @@ mxtk_ensure_mxbuild() {
   fi
   echo "→ mxbuild not found — downloading the toolchain for this model's Mendix version" >&2
   echo "  ($mxcli setup mxbuild — the same download bin/doctor.sh --install runs; cached under ~/.mxcli/mxbuild/)" >&2
-  if (cd "$root" && "$mxcli" setup mxbuild -p "$(basename "$mpr")" >&2); then
+  # mxcli always caches under its own home (~/.mxcli, os.UserHomeDir) and ignores MXCLI_HOME, which only
+  # the toolkit reads. So the path mxcli prints last ("MxBuild ready: <path>", mxcli v0.32 setup.go; capture
+  # in tests/wave2/fixtures/mxbuild-setup/) is taken as the answer when re-discovery under MXCLI_HOME finds
+  # nothing: before, a "successful" download was followed by "no runnable mxbuild found" and a refused exec.
+  local _sout _src _ready _vdir
+  _sout="$(mktemp "${TMPDIR:-/tmp}/mxbuild-setup.XXXXXX")"
+  (cd "$root" && "$mxcli" setup mxbuild -p "$(basename "$mpr")") 2>&1 | tee "$_sout" >&2; _src=${PIPESTATUS[0]}
+  _ready="$(tr -d '\r' < "$_sout" | sed -n 's/^MxBuild ready: //p' | tail -1)"; rm -f "$_sout"
+  if [ "$_src" -eq 0 ]; then
     found="$(find_mxbuild 2>/dev/null || true)"
-    if [ -n "$found" ] && [ -x "$found" ]; then
-      if [ -n "$ver" ] && ! mxtk_mxbuild_for_version "$ver" >/dev/null 2>&1; then
-        echo "  ⚠  download finished but there is still no mxbuild for $ver — using $found; the gate will report the refusal as unverified." >&2
-      fi
+    if [ -n "$found" ] && [ -x "$found" ] && { [ -z "$ver" ] || mxtk_mxbuild_for_version "$ver" >/dev/null 2>&1; }; then
       printf '%s\n' "$found"; return 0
     fi
-    echo "  download reported success but no runnable mxbuild was found afterwards (looked under ${MXCLI_HOME:-$HOME/.mxcli}/mxbuild/)." >&2
+    if [ -n "$_ready" ] && [ -x "$_ready" ]; then
+      _vdir="${_ready%/modeler/mxbuild*}"
+      if [ -z "$ver" ] || mxtk_version_in_name "$_vdir" "$ver"; then
+        [ -n "${MXCLI_HOME:-}" ] && echo "  note: mxcli caches under ~/.mxcli whatever MXCLI_HOME says (MXCLI_HOME=$MXCLI_HOME); using the mxbuild it reported: $_ready" >&2
+        printf '%s\n' "$_ready"; return 0
+      fi
+    fi
+    if [ -n "$found" ] && [ -x "$found" ]; then
+      echo "  ⚠  download finished but there is still no mxbuild for $ver — using $found; the gate will report the refusal as unverified." >&2
+      printf '%s\n' "$found"; return 0
+    fi
+    echo "  download reported success but no runnable mxbuild was found afterwards (looked under ${MXCLI_HOME:-$HOME/.mxcli}/mxbuild/${_ready:+ and at $_ready, the path mxcli reported})." >&2
   else
     echo "  '$mxcli setup mxbuild' failed — a blocked network or proxy is the usual cause (the download comes from the Mendix CDN)." >&2
   fi

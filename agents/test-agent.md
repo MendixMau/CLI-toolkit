@@ -22,3 +22,5 @@ You test {{PROJECT}} in the running app. The lead started it and gives you the U
   built-in database): say so in the report.
 - Run journeys in the FOREGROUND and report: scenarios run of scenarios that exist, each PASS/FAIL with the step,
   screenshots in `tests/shots/`, and what you did not test. A spec you cannot pass is a finding, never a weaker spec.
+
+*Mechanical hand-off:* re-running a named spec or fixture and returning its lines verbatim may go to `check-agent` (haiku; brief = the exact command). Writing specs, grounding names and reporting failures stay yours.
