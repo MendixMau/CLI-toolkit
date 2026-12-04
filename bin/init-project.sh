@@ -14,7 +14,7 @@
 #                              mcp-call.py run-settings.scm
 #   tests/lib.js, scripts/, .gitignore lines
 # --blank <AppName>: when the project has no .mpr, `mendix create-project` into app/, then make it runnable
-#   (security CheckEverything + run-settings.scm, HAM-BUGS B-1..B-3) with `mendix run-lisp` BEFORE any server
+#   (security CheckEverything + run-settings.scm, HAM-BUGS B-1..B-3) with `mendix run-scheme` (run-lisp on 11.16) BEFORE any server
 #   holds it. Without --blank an existing app is left exactly as it is (a harness arm already ran its blank-fix).
 #
 # Idempotent: never overwrites a file that exists (bin/ scripts are refreshed only when they still equal a
@@ -69,7 +69,7 @@ if [ -z "$MPR" ] && [ -n "$BLANK" ]; then
 $(grep -v '^(import' "$TOOLKIT_ROOT/project-bin/run-settings.scm")
 (save!)"
   case "$MENDIX" in *mendix-linux) ;; *) resolve_java25 || exit 2 ;; esac  # container mode never uses the host JDK
-  "$MENDIX" run-lisp "$MPR" -e "$forms" > "$PROJECT_DIR/.init-blank.log" 2>&1 \
+  "$MENDIX" "run-$(mendix_lang)" "$MPR" -e "$forms" > "$PROJECT_DIR/.init-blank.log" 2>&1 \
     || { echo "init: blank-app fix failed; see .init-blank.log" >&2; exit 2; }
   rm -f "$PROJECT_DIR/.init-blank.log"
   say "blank app made runnable (security CheckEverything, MicroflowConstants + DB custom settings; HAM-BUGS B-1..B-3)"

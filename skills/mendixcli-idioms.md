@@ -1,26 +1,28 @@
 ---
 name: mendixcli-idioms
-description: Correct forms for the Mendix CLI (11.16) Lisp calls build agents guess wrong most often. Inlined in every mendixcli-pack context pack; read before your first mcp__mendix__read / mcp__mendix__apply.
+description: Correct forms for the Mendix CLI Scheme calls (0.0.4-beta; the 11.16 builds called it Lisp) build agents guess wrong most often. Inlined in every mendixcli-pack context pack; read before your first mcp__mendix__read / mcp__mendix__apply.
 ---
 
-# Mendix CLI idioms (11.16)
+# Mendix CLI idioms (0.0.4-beta, Mendix 11.17)
 
 Ported from the private ham-idioms notes (HAM rc.10). Each line replaces a guess that failed in a run
 (example-app HAM runs b2/b3, 2026-10-26/27: 270 of 1,707 reads and 40 of 636 applies failed, mostly guessed syntax).
 On 2026-11-05 every procedure name in the "Write" column was checked to exist in Mendix CLI 11.16.0 with
-`(apropos ...)` (all 70 present); the argument shapes are from rc.10 and were not all re-run. A form that fails here:
+`(apropos ...)` (all 70 present); the argument shapes are from rc.10 and were not all re-run. On 2026-12-04 every name
+in both columns was re-checked on 0.0.4-beta (Write: `apropos`, Not: `describe`); the rows marked 0.0.4-beta changed.
+A form that fails here:
 `(describe 'name)` in one `read`, fix this table in the PROJECT's docs/progress/FINDINGS.md, and append one line to
 the toolkit's CHANGELOG-HAM.md.
 
 Unsure of a name: `(apropos "part")`, then `(describe 'name)`, in one `read`, before you use it.
 
-| Topic (11.16) | Write | Not |
+| Topic | Write | Not |
 |---|---|---|
-| the security level (Production) | `(transform! (car (documents 'ProjectSecurity)) (lambda (root) (with root 'securityLevel 'CheckEverything)))`, then `(save!)` as the last form | `(security (level ...))`: that is VIEW OUTPUT, not a command; `set-security-level!` does not exist |
+| the security level (Production) | 0.0.4-beta: `(set-security-level! 'production)` (`'off`, `'prototype`, `'production`); the 11.16 form `(transform! (car (documents 'ProjectSecurity)) (lambda (root) (with root 'securityLevel 'CheckEverything)))` still works; `(save!)` as the last form | `(security (level ...))`: that is VIEW OUTPUT, not a command; `set-security-level!` on an 11.16 build (not bound there) |
 | a new entity | `(add-entity! (unit 'DomainModel 'Mod) 'Name)`, then `(add-attributes! 'Mod.Name '((Title String)))` | `create-entity!` (does not exist); a string name `"Name"` (MML5009: a checked name is a symbol; V 11.16 smoke 2026-11-06) |
 | saving | an `apply` whose LAST form is `(save!)`, or `(save!)` alone | `(save!)` before other forms: it stays done when a later form fails |
-| a file script for `mendix run-lisp` | line 1 `(import (scheme base) (mendix))` | no import (MML1005). MCP scripts: no import |
-| the shell run | `mendix run-lisp App.mpr -e '<forms>'` (the project is the FIRST positional argument) | `--project App.mpr`, `-p App.mpr` (11.16.0 syntax, gone) |
+| a file script for `mendix run-scheme` | line 1 `(import (scheme base) (mendix))`; lint it with `mendix check-scheme <file> --mpr-file <mpr>` | no import (MML1005, 0.0.4-beta too). MCP scripts: no import |
+| the shell run | `mendix run-scheme App.mpr -e '<forms>'` (the project is the FIRST positional argument); `bin/row.sh` picks the right command itself | `run-lisp`, `check-lisp` on 0.0.4-beta ("unknown command run-lisp"; 11.16 builds only); `--project App.mpr`, `-p App.mpr` (11.16.0 syntax, gone) |
 | the `project` argument of an MCP call | the name `(projects)` shows (the .mpr base name, e.g. `"App"`) | `"App.mpr"` |
 | the skill entry point | `(skill 'mendix)` | `(skill 'mendix-model)` (the rc.10 name) |
 
@@ -48,8 +50,8 @@ Unsure of a name: `(apropos "part")`, then `(describe 'name)`, in one `read`, be
 | a procedure you have not used | `(apropos "url")` first; `describe` only a name it returned | `(describe 'guessed-name!)`: "no type is named X" says nothing |
 | a page's URL | `(transform! 'M.Page (lambda (p) (with p 'url "task-inbox")))` | `set-url!` |
 | page access | `(allow-page! 'M.Page 'M.Role)` | `set-page-roles!` |
-| to delete an element | `(remove-element! ref)` | `delete!`, `(delete x)` |
-| a new snippet | `(create-document! folder '(Pages$Snippet (name "S") (widgets …)))` | `create-snippet!` |
+| to delete an element | `(remove-element! ref)` | `delete!`, `(delete x)`: bound on 0.0.4-beta, but list operations (SRFI 1) that never touch the model |
+| a new snippet | 0.0.4-beta: `(create-snippet! 'Mod 'Name widget …)`, widgets from the constructors, e.g. `(dynamic-text 'hi "Hi")`, plus `(parameter Name Mod.Entity)` per parameter; 11.16: `(create-document! folder '(Pages$Snippet (name "S") (widgets …)))` | `create-snippet!` on an 11.16 build (not bound there); `(text "…")` as a widget (MML1011 unbound) |
 | a constant's value in the Default configuration | `(set-configuration-value! c 'Mod.Const "1")`, with `c` = `(locate (ref (settings-part 'ConfigurationSettings)) (selector ConfigurationSettings (part configurations) (where (= name 'Default))))` | `set-constant-value!`, `(locate sel)` |
 | whether the app runs | `(app-status)` | parsing a `start-app!` result (older kit text said `application-status`; not in the 11.16.1 API) |
 | a module as a ref | `(ref 'Module)`, e.g. `(folder 'M "Workflow")` | `module`, `module-named` |
