@@ -1797,6 +1797,41 @@ if [ "$WIRED" -eq 1 ] && [ -e "$PROJECT_DIR/.git" ] \
   echo "Note: .claude/progress-report-sessions.txt is already tracked by git; untrack it with: git rm --cached .claude/progress-report-sessions.txt"
 fi
 
+# ── Mendix CLI route: the files a fresh clone lacks (HAM kit, field round 3) ─────────────────
+# A fresh-clone reproducibility test of an unattended build: .mendix-port is gitignored (each checkout
+# picks its own port), so `git clone` + this sync left `bin/mendix-serve.sh start` with "no port";
+# app/theme-cache/ (rewritten by every app start) was committed and conflicted on pull; and with no
+# tests/package.json the journeys failed "Cannot find module 'playwright'" outside a container that
+# preinstalls it. Same writers as init-project.sh (bin/lib/mendix-project-files.sh). Never overwrites.
+if [ "$WIRED" -eq 1 ] && [ -f "$PROJECT_DIR/bin/mendix-serve.sh" ]; then
+  . "$SCRIPT_DIR/lib/mendix-project-files.sh"
+  . "$SCRIPT_DIR/lib/portable.sh"
+  if [ ! -e "$PROJECT_DIR/.mendix-port" ] && [ -z "${MENDIX_MCP_URL:-}" ] && [ -z "${MENDIX_MCP_PORT:-}" ]; then
+    if [ "$DRY_RUN" -eq 1 ]; then echo "Would create: .mendix-port (gitignored, so a fresh clone has none)"
+    elif _mp_py="$(resolve_py)" && _mp="$(mxtk_mendix_port_ensure "$PROJECT_DIR" "$_mp_py")"; then
+      echo "Created: .mendix-port ($_mp) — this checkout's MCP server port (gitignored)"
+    else warn "could not create .mendix-port; write a free port number into it, or export MENDIX_MCP_PORT."; fi
+    CHANGES=$((CHANGES + 1))
+  fi
+  for _gl in $MXTK_MENDIX_GITIGNORE; do
+    mxtk_gitignore_has "$PROJECT_DIR/.gitignore" "$_gl" && continue
+    if [ "$DRY_RUN" -eq 1 ]; then echo "Would add: $_gl to .gitignore"
+    else mxtk_gitignore_ensure "$PROJECT_DIR/.gitignore" "$_gl" "$_gl" && echo "Added: $_gl to .gitignore"; fi
+    CHANGES=$((CHANGES + 1))
+  done
+  if [ -e "$PROJECT_DIR/.git" ]; then
+    _tc="$(git -C "$PROJECT_DIR" ls-files -- 'theme-cache/*' '*/theme-cache/*' 2>/dev/null | sed 's#theme-cache/.*#theme-cache/#' | sort -u | tr '\n' ' ')"
+    [ -n "$_tc" ] && echo "Note: theme-cache is tracked by git ($_tc) — a build output every app start rewrites; untrack it: git rm -r --cached $_tc"
+  fi
+  if [ ! -e "$PROJECT_DIR/tests/package.json" ]; then
+    if [ "$DRY_RUN" -eq 1 ]; then echo "Would create: tests/package.json (playwright $MXTK_PLAYWRIGHT_VERSION as a devDependency)"
+    elif mxtk_tests_package_ensure "$PROJECT_DIR"; then
+      echo "Created: tests/package.json (playwright $MXTK_PLAYWRIGHT_VERSION) — run once per checkout: (cd tests && npm install && npx playwright install chromium)"
+    fi
+    CHANGES=$((CHANGES + 1))
+  fi
+fi
+
 # ── Starlark lint rules ──────────────────────────────────────────────────────────────────
 # Gated on WIRED for the same reason as the crash net: a mistyped path must not scatter
 # .star files into an unrelated directory. Unlike the crash net this is also a REPAIR path,

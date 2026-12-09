@@ -247,10 +247,9 @@ else:
         "headers": {"Authorization": "Bearer ${MENDIX_MCP_TOKEN}"}}
     json.dump(m, open(p, "w"), indent=2); print("init: .mcp.json (server mendix)")
 PY
-if [ ! -e "$PROJECT_DIR/.mendix-port" ] && [ -z "${MENDIX_MCP_URL:-}" ] && [ -z "${MENDIX_MCP_PORT:-}" ]; then
-  "$PY" -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])' > "$PROJECT_DIR/.mendix-port"
-  say "created .mendix-port ($(cat "$PROJECT_DIR/.mendix-port"))"
-fi
+# .mendix-port, the .gitignore list and tests/package.json: one writer each, shared with sync-project.sh.
+. "$TOOLKIT_ROOT/bin/lib/mendix-project-files.sh"
+if _port="$(mxtk_mendix_port_ensure "$PROJECT_DIR" "$PY")"; then say "created .mendix-port ($_port)"; fi
 
 # ---------- 6. project scripts, tests lib, scripts/, .gitignore ----------
 mkdir -p "$PROJECT_DIR/bin" "$PROJECT_DIR/scripts" "$PROJECT_DIR/tests"
@@ -265,14 +264,15 @@ for f in mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh me
   rm -f "$tmp"
 done
 write_new "$PROJECT_DIR/tests/lib.js" tests/lib.js < "$TOOLKIT_ROOT/project-bin/journeys-lib.js"
+mxtk_tests_package_ensure "$PROJECT_DIR" && say "created tests/package.json (playwright $MXTK_PLAYWRIGHT_VERSION)"
 # e2e engine (journey rungs, design audits) into tests/e2e/: same delivery sync-project.sh uses; non-fatal here.
 bash "$TOOLKIT_ROOT/bin/install-tests.sh" "$PROJECT_DIR" >/dev/null 2>&1 && say "installed tests/e2e/" || say "skip tests/e2e/ (bin/install-tests.sh failed; run it by hand)"
 # CRLF-safe appends (bin/lib/gitignore-ensure.sh): a Windows-made .gitignore keeps its line ending and is
 # not re-appended an entry it already has.
 . "$TOOLKIT_ROOT/bin/lib/gitignore-ensure.sh"
 gi="$PROJECT_DIR/.gitignore"; touch "$gi"
-for l in .mendix-serve/ .mendix-cache/ deployment/ app/.mendix-cache/ app/deployment/ .mendix-port docs/packs/ node_modules/ test-results/; do
+for l in $MXTK_MENDIX_GITIGNORE; do
   mxtk_gitignore_ensure "$gi" "$l" "$l" || true
 done
 [ "$SOURCES_MODE" = ignore ] && { mxtk_gitignore_ensure "$gi" "sources/" "sources/" || true; }
-say "done. Next: bin/mendix-serve.sh start && eval \"\$(bin/mendix-serve.sh env)\", then start Claude Code in $PROJECT_DIR (a cloud session that is already running: use bin/mcp-call.py read/apply)"
+say "done. Next: (cd tests && npm install && npx playwright install chromium) once per checkout for the journeys; bin/mendix-serve.sh start && eval \"\$(bin/mendix-serve.sh env)\", then start Claude Code in $PROJECT_DIR (a cloud session that is already running: use bin/mcp-call.py read/apply)"
