@@ -152,6 +152,20 @@ if [ -z "$REGISTER" ]; then
   done
 fi
 
+# A listing a toolkit script generated over every file is never a consuming artifact (field round 2,
+# HAM fork): refused by `mark` here and reported FAULT by `check` (generated_listing_why, same test).
+export GEN_LISTING_MSG='is a listing a toolkit script generated over every file (html-to-md documents-index.md, images-to-md images/manifest.json or worklist.md): naming a file there proves it exists, not that it was read. Mark against what carries its content (the converted pages: --artifact analysis/knowledge-base/text; an image: its description file; a KB file), or waive it'
+generated_listing_why() {  # <path> → prints GEN_LISTING_MSG and returns 0 when it is one
+  local p="${1%/}" b; b="$(basename "$p")"
+  case "$b" in
+    manifest.json|worklist.md) [ "$(basename "$(dirname "$p")")" = images ] && { printf '%s' "$GEN_LISTING_MSG"; return 0; } ;;
+    documents-index.md)
+      [ -f "$p" ] && awk 'NR > 5 { exit } index($0, "Written by `bin/html-to-md.sh`") { f = 1; exit } END { exit !f }' "$p" \
+        && { printf '%s' "$GEN_LISTING_MSG"; return 0; } ;;
+  esac
+  return 1
+}
+
 # --- mark ---------------------------------------------------------------------------------
 
 if [ "$CMD" = "mark" ]; then
@@ -167,6 +181,12 @@ if [ "$CMD" = "mark" ]; then
     echo "    --evidence \"WorkflowWeiterLeiten + PflichtfelderPrüfen → procedures.json rows 41-58\"" >&2
     echo "  For a glob covering an extractor's whole input: --evidence \"modules.json lists each file by name\"" >&2
     exit 2
+  fi
+  if [ "$MARK_STATE" = "extracted" ]; then
+    case "$MARK_ARTIFACT" in /*) _ga="$MARK_ARTIFACT" ;; *) _ga="$PROJECT_DIR/$MARK_ARTIFACT" ;; esac
+    if _gw="$(generated_listing_why "$_ga")"; then
+      echo "source-ledger: refused: --artifact $MARK_ARTIFACT $_gw." >&2; exit 2
+    fi
   fi
   if [ "$MARK_STATE" = "superseded" ] && [ -z "$MARK_SUPER" ]; then
     echo "source-ledger: --state superseded needs --superseded-by <rel> (the newer file, which must be in the inventory)" >&2; exit 2
@@ -227,6 +247,20 @@ import json, os, sys, re, fnmatch, subprocess, html, datetime, unicodedata
 
 rubric   = os.environ['RUBRIC']
 project  = os.path.abspath(os.environ['PROJECT_DIR'])
+
+GEN_LISTING_MSG = os.environ.get('GEN_LISTING_MSG', '')
+def generated_listing_why(path):
+    """Non-empty reason when path is a listing a toolkit script generated over every file."""
+    p = path.replace(os.sep, '/').rstrip('/')
+    b = os.path.basename(p)
+    if b in ('manifest.json', 'worklist.md') and p.split('/')[-2:-1] == ['images']:
+        return GEN_LISTING_MSG
+    if b == 'documents-index.md' and os.path.isfile(path):
+        with open(path, encoding='utf-8', errors='replace') as fh:
+            head = ''.join(fh.readline() for _ in range(5))
+        if 'Written by `bin/html-to-md.sh`' in head:
+            return GEN_LISTING_MSG
+    return ''
 register = os.environ['REGISTER']
 html_out = os.environ['HTML_OUT']
 as_json  = os.environ['AS_JSON'] == '1'
@@ -456,18 +490,15 @@ for r in inv:
         row.update(verdict='FAULT', note='no evidence — what finding came out of this file, and where did it land? '
                    '(mark ... --evidence "..."; a mention in a summary is not a reading)')
         rows.append(row); continue
-    # A listing a toolkit script GENERATED over every file (html-to-md's documents-index.md,
-    # images-to-md's images/manifest.json and worklist.md) names every basename by construction,
-    # so it "verifies" any mark: field round 2 (HAM fork), one '*' mark against documents-index.md
-    # read `77 extracted (77 name-verified)` with no image described. It proves a file exists,
-    # never that it was read. Upstream candidate.
-    _an = art.replace(os.sep, '/').rstrip('/')
-    if os.path.basename(_an) == 'documents-index.md' or \
-       (os.path.basename(_an) in ('manifest.json', 'worklist.md') and _an.split('/')[-2:-1] == ['images']):
-        row.update(verdict='FAULT', note=f'artifact {art} is a generated listing of every file — naming {os.path.basename(rel)} '
-                   'there proves it exists, not that it was read; mark against what carries its content (the converted page '
-                   'dir analysis/knowledge-base/text, the image description file, a KB file), or waive it')
-        rows.append(row); continue
+    # A listing a toolkit script GENERATED over every file (html-to-md's documents-index.md, told
+    # apart by its "Written by `bin/html-to-md.sh`" line, never by name: a hand-written index of
+    # the same name with one finding per row is a real artifact; images-to-md's images/manifest.json
+    # and worklist.md) names every basename by construction, so it "verifies" any mark. Field round
+    # 2 (HAM fork): one '*' mark against a generated index read `77 extracted (77 name-verified)`
+    # with no image described. Same test as `mark` (generated_listing_why). Upstream candidate.
+    _gl = generated_listing_why(art if os.path.isabs(art) else os.path.join(project, art))
+    if _gl:
+        row.update(verdict='FAULT', note=f'artifact {art} {_gl}'); rows.append(row); continue
     exists, nonempty, hits = artifact_names(art, os.path.basename(rel))
     mentions = hits > 0
     if not exists:
