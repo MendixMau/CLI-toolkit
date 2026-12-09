@@ -37,7 +37,7 @@ First user: arm H of the first build experiment (night of 2026-11-05).
 | `bin/gate-check.sh` | build-ready checks for build-agent (not mdl-agent) and for the Mendix CLI script net (not snapshot/exec). The Stage 4 close row accepts `bin/mendix-gate.sh build <Module>`. The stage map is re-rendered |
 | `bin/lib/skill-routing.tsv`, `bin/render-routing.sh` | Rows for cut files removed, agent token `mdl` became `build`, 3 new skills routed. README and ROUTING.md re-rendered |
 | `ham/DB-PERSISTENCE.md`, `ham/BACKLOG.md` | Folded in from the private ham notes as reference (rc.10 era, re-check before use) |
-| Project layout | Every script finds `<root>/*.mpr` or `<root>/app/*.mpr` (the harness arms use `app/App.mpr`) |
+| Project layout | Every script finds `MENDIX_PROJECT`, else `<root>/*.mpr`, else `<root>/app/*.mpr` (the harness arms use `app/App.mpr`), else the one `<root>/apps/<App>/*.mpr` (two or more: set `MENDIX_PROJECT`). One helper, `find_project_mpr` in `project-bin/mendix-bin.sh` |
 
 ## What was cut (72 files)
 

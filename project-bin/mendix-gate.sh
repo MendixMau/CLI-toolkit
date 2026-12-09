@@ -23,7 +23,7 @@ if [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ]; then
   fi
 fi
 [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ] || export MENDIX_STUDIO_PRO_ROOT
-mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr "$root"/app/*.mpr 2>/dev/null | head -1)}
+if command -v find_project_mpr >/dev/null 2>&1; then mpr=$(find_project_mpr "$root"); else mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr "$root"/app/*.mpr 2>/dev/null | head -1)}; fi  # an older, project-edited mendix-bin.sh lacks find_project_mpr
 what=${1:-}; shift 2>/dev/null
 row="-"; keep=0
 for a in "$@"; do case "$a" in --keep) keep=1 ;; *) row=$a ;; esac; done
@@ -54,6 +54,7 @@ do_build() {
   fi
   echo "GATE build FAIL (exit $rc, ${t}s). Errors:"
   grep -E 'error|Error|CE[0-9]{4}|FAILED' "$out_dir/build.log" | grep -v WebExtensionsRunner | head -40
+  grep -qi 'No MxBuild toolchain' "$out_dir/build.log" && echo "hint: no MxBuild yet. On Linux run \`$MENDIX download-toolchain\` once (~820 MB); on macOS install Studio Pro 11.16.1+ or use bin/mendix-container.sh."
   echo "full log: $out_dir/build.log"; note build FAIL "$t"; rm -f "$out_dir/app.zip"; return 1
 }
 
