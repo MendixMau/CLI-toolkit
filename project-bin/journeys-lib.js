@@ -1,23 +1,23 @@
-// Shared helpers for the CP-2 acceptance journeys. Password comes from $DEMO_PW only.
+// Shared journey helpers, installed as tests/lib.js. Password comes from $DEMO_PW only.
+// Project settings, never another project's: BASE (default: the (start-app!) URL, http://localhost:8080), the user
+// map from tests/users.json ({"role": "login name"}; a name not in it is used as given), JOURNEY_TAG for file names.
 const path = require('path');
 const fs = require('fs');
 // Playwright from the project (npm i -D playwright) or PLAYWRIGHT_PATH; loaded on first start(), so the helpers
 // below (step, record) also run without a browser.
 const pw = () => require(process.env.PLAYWRIGHT_PATH || 'playwright');
-const BASE = process.env.BASE || 'http://localhost:8090';
+const BASE = process.env.BASE || 'http://localhost:8080';
 const ROOT = path.resolve(__dirname, '..');
 const SHOTS = path.join(ROOT, 'docs/progress/snapshots/scenarios');
-const STATE = path.join(__dirname, 'state-CP-2.json');
-const RESULTS = path.join(__dirname, 'results-CP-2.jsonl');
+const TAG = process.env.JOURNEY_TAG ? '-' + process.env.JOURNEY_TAG : '';
+const STATE = path.join(__dirname, 'state' + TAG + '.json');
+const RESULTS = path.join(__dirname, 'results-steps' + TAG + '.jsonl');
 // Stage 6 proof (kit round 2): bin/gate-check.sh <root> 6 reads tests/results.jsonl. One line per step:
 // {t, run, id, status, ...}. id = the TEST-PLAN id (T-<n>), which is the `row` of step(); status = PASS or FAIL;
 // run = one value per process start, so the gate reads only the newest run of each test.
 const RESULTS_JSONL = path.join(ROOT, 'tests', 'results.jsonl');
 const RUN_ID = new Date().toISOString();
-const U = {
-  admin: 'admin@example.com', employee: 'employee@example.com', manager: 'manager@example.com',
-  procurement: 'procurement@example.com', finance: 'finance@example.com',
-};
+const U = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'users.json'), 'utf8')); } catch { return {}; } })();
 let browser;
 const sessions = { open: 0 };
 async function start() { browser = await pw().chromium.launch({ args: ['--use-mock-keychain', '--password-store=basic'] }); return browser; }
@@ -60,7 +60,7 @@ async function logout(s) {
   const { page, context } = s;
   try {
     if (/login\.html/.test(page.url())) {             // a 403 or similar dropped us on login.html: go back in first
-      await page.goto(BASE + '/p/dashboard', { waitUntil: 'networkidle' }).catch(() => {});
+      await page.goto(BASE + '/', { waitUntil: 'networkidle' }).catch(() => {});
       await settle(page, 1000);
     }
     // mx.logout() POSTs {"action":"logout"} and then the client loads index.html, which opens a NEW anonymous session
@@ -80,7 +80,7 @@ async function logout(s) {
   }
 }
 async function shot(page, name) {
-  const file = path.join(SHOTS, name + '-CP-2.png');
+  const file = path.join(SHOTS, name + TAG + '.png');
   await page.screenshot({ path: file, fullPage: true });
   return path.relative(ROOT, file);
 }

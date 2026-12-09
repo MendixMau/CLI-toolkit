@@ -84,6 +84,9 @@ mxtk_intake_template | write_new "$PROJECT_DIR/intake.md" intake.md
 mxtk_triage_template | write_new "$PROJECT_DIR/triage.md" triage.md
 mxtk_resume_template "$TOOLKIT_ROOT" | write_new "$PROJECT_DIR/docs/progress/RESUME.md" docs/progress/RESUME.md
 TOOLKIT_SHA="$(git -C "$TOOLKIT_ROOT" rev-parse --short HEAD 2>/dev/null || echo "(not a git clone)")"
+TOOLKIT_BRANCH="$(git -C "$TOOLKIT_ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)"
+# The engine the register names is the one that runs, not a version written into this script.
+MENDIX_VERSION_LINE="$("${MENDIX:-mendix}" --version 2>/dev/null | grep -v '^Picked up' | head -1)"; [ -n "$MENDIX_VERSION_LINE" ] || MENDIX_VERSION_LINE="Mendix CLI (version unreadable)"
 { cat <<EOF
 # PROJECT.md — ${PROJECT_NAME} Decision Register
 
@@ -95,9 +98,9 @@ Every gate decision lands here as \`CONFIRMED\` or \`ASSUMED\`, never silently d
 **Stage P — Kickoff**, in progress.
 
 Toolkit commit: ${TOOLKIT_SHA}
-Toolkit: ${TOOLKIT_ROOT} (Mendix CLI fork, branch ham)
-Model engine: Mendix CLI 11.16.1 (${MENDIX})
-Interview mode: ask
+Toolkit: ${TOOLKIT_ROOT} (Mendix CLI fork, branch ${TOOLKIT_BRANCH})
+Model engine: ${MENDIX_VERSION_LINE} (${MENDIX})
+Interview mode: steering
 Permission profile: project
 Unit tests default: no
 Gate mode: check
@@ -110,8 +113,8 @@ Pipeline mode: balanced
 
 <!-- Gate mode: check = bin/mendix-gate.sh check (mendix check, 0 errors) after every row and
      bin/mendix-gate.sh build (MxBuild, output outside the project) at module close, before a test start and at
-     Stage 6/7 close (skills/mendixcli-build-loop.md). Interview mode: ask (questions in chat, turn ends) or
-     unattended (nobody answers: least risky default, written as ASSUMED below and in docs/progress/ASSUMPTIONS.md). -->
+     Stage 6/7 close (skills/mendixcli-build-loop.md). Interview mode: steering (questions in chat, turn ends), assist
+     (questions batched at gates) or auto (nobody answers; skills/interview-protocol.md says how ASSUMED is written). -->
 
 ## Decisions
 
@@ -181,8 +184,8 @@ $(mxtk_ritual_new "$TOOLKIT_ROOT")
    page, the full journey set and the polish loop run once at module review. That is \`Pipeline mode: balanced\`
    (PROJECT.md; \`high-speed\` skips the per-page look and journeys, \`high-quality\` adds 390px and all reached
    journeys per page row).
-6. **Never**: force-push (\`git push --force\` / \`-f\`) or push to the default branch (push your own working
-   branch, e.g. the session's outcome branch); kill a process this session did not start; print the MCP token or a \`start-app!\`
+6. **Never**: force-push (\`git push --force\` / \`-f\`) or push to the default branch unless the project's own brief says
+   that is where work is reported (otherwise push your own working branch, e.g. the session's outcome branch); kill a process this session did not start; print the MCP token or a \`start-app!\`
    result (it holds sign-in passwords); \`mendix create-portable-package\` into the project or its parent; edit the toolkit.
    A Mendix CLI trap found here goes into \`docs/progress/FINDINGS.md\`; the project's \`CHANGELOG-HAM.md\` (create it if absent) gets one
    line when the night run self-heals the kit; never edit the toolkit's.

@@ -78,7 +78,8 @@ case "${1:-}" in
     MENDIX_MCP_TOKEN=$(token) \
       $detach nohup "$MENDIX" run-mcp-server "$mpr" --http --port "$port" </dev/null >>"$log" 2>&1 &
     echo $! > "$pidf"
-    i=0; while [ $i -lt 30 ]; do grep -q "is listening" "$log" && break; alive || break; sleep 1; i=$((i+1)); done
+    # A cold first start of 0.0.7-beta (JVM + project load) can take longer than 30 s (field build 2026-12-09).
+    i=0; while [ $i -lt "${MENDIX_SERVE_WAIT:-120}" ]; do grep -q "is listening" "$log" && break; alive || break; sleep 1; i=$((i+1)); done
     if grep -q "is listening" "$log"; then
       echo "mendix-serve: listening on http://127.0.0.1:$port/mcp (pid $(cat "$pidf")), toolchain ${MENDIX_STUDIO_PRO_ROOT:-auto}"
       exit 0

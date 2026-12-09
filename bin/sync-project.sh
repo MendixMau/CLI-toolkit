@@ -761,8 +761,8 @@ if [ "${MXTK_SYNC_SKIP_CLONE_CHECK:-}" = "1" ]; then
   :
 else
   _TK_BRANCH="$(git -C "$TOOLKIT_ROOT" branch --show-current 2>/dev/null || true)"
-  if [ -n "$_TK_BRANCH" ] && [ "$_TK_BRANCH" != "master" ]; then
-    warn "Toolkit clone ($TOOLKIT_ROOT) is on branch '$_TK_BRANCH', not master — this sync may be reading rules master has already replaced."
+  if [ -n "$_TK_BRANCH" ] && [ "$_TK_BRANCH" != "main" ]; then
+    warn "Toolkit clone ($TOOLKIT_ROOT) is on branch '$_TK_BRANCH', not main — this sync may be reading rules main has already replaced."
   elif [ -n "$_TK_BRANCH" ]; then
     _TK_BEHIND="$(git -C "$TOOLKIT_ROOT" rev-list --count "HEAD..origin/master" 2>/dev/null || true)"
     if [ -z "$_TK_BEHIND" ]; then
