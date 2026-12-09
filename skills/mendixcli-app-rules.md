@@ -80,7 +80,8 @@ it (a build pushed one in 10 commits): demo users live only between app start an
 running app): `DemoMode` is off, and no constant holds an API key, password or token. Round 2 shipped demo mode on in
 the committed config. `STAGE6-CLOSE.md` line: `app-rule 8: PASS <how checked, hits found>`. `partial` fails the gate
 unless DECISIONS.md has a dated `ACCEPTED-RISK:` line for rule 8. Also `git grep -lF "$DEMO_PW" $(git rev-list --all) -- app/`
-prints nothing (any hit: rotate the password; history keeps it).
+prints nothing (any hit: rotate it; history keeps it). It finds only the current `$DEMO_PW`; an earlier
+session's password needs its own grep.
 
 ## 9. Indexes and delete behaviour
 **BUILD** An index on every attribute used in an XPath filter or sort on a list page, and on dates used in ranges.
