@@ -456,6 +456,18 @@ for r in inv:
         row.update(verdict='FAULT', note='no evidence — what finding came out of this file, and where did it land? '
                    '(mark ... --evidence "..."; a mention in a summary is not a reading)')
         rows.append(row); continue
+    # A listing a toolkit script GENERATED over every file (html-to-md's documents-index.md,
+    # images-to-md's images/manifest.json and worklist.md) names every basename by construction,
+    # so it "verifies" any mark: field round 2 (HAM fork), one '*' mark against documents-index.md
+    # read `77 extracted (77 name-verified)` with no image described. It proves a file exists,
+    # never that it was read. Upstream candidate.
+    _an = art.replace(os.sep, '/').rstrip('/')
+    if os.path.basename(_an) == 'documents-index.md' or \
+       (os.path.basename(_an) in ('manifest.json', 'worklist.md') and _an.split('/')[-2:-1] == ['images']):
+        row.update(verdict='FAULT', note=f'artifact {art} is a generated listing of every file — naming {os.path.basename(rel)} '
+                   'there proves it exists, not that it was read; mark against what carries its content (the converted page '
+                   'dir analysis/knowledge-base/text, the image description file, a KB file), or waive it')
+        rows.append(row); continue
     exists, nonempty, hits = artifact_names(art, os.path.basename(rel))
     mentions = hits > 0
     if not exists:
