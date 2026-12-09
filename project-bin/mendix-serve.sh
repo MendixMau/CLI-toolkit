@@ -25,8 +25,8 @@ case "$MENDIX" in *mendix-linux) MENDIX_STUDIO_PRO_ROOT=container ;; esac  # con
 if [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ]; then
   # newest installed Studio Pro 11.16.x (the glob sorts 11.16.0 before 11.16.1); the CLI 11.16.1 refuses 11.16.0 and says so.
   # MENDIX_TOOLCHAIN (a toolchain folder) wins over this and is never overridden here.
-  if [ -z "${MENDIX_TOOLCHAIN:-}" ]; then
-    for d in /Applications/*"Studio Pro 11.16"*.app; do [ -d "$d" ] && MENDIX_STUDIO_PRO_ROOT=$d; done
+  if [ -z "${MENDIX_TOOLCHAIN:-}" ] && [ "$(uname -s)" = Darwin ]; then
+    for d in /Applications/*"Studio Pro 11.16"*.app; do [ -d "$d" ] && MENDIX_STUDIO_PRO_ROOT=$d; done  # portability-ok: macOS Studio Pro lookup, Darwin only; elsewhere set MENDIX_TOOLCHAIN or MENDIX_STUDIO_PRO_ROOT
   fi
 fi
 [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ] || [ "$MENDIX_STUDIO_PRO_ROOT" = container ] || export MENDIX_STUDIO_PRO_ROOT
@@ -48,7 +48,7 @@ external() {  # something answers on the port and it is not ours
   [ -n "$c" ] && [ "$c" != 000 ]
 }
 holder() {  # pid:port of another `mendix run-mcp-server --http` process that serves THIS .mpr (any port), else nothing
-  for hp in $(pgrep -f 'run-mcp-server .*--http --port' 2>/dev/null); do
+  for hp in $(ps -eo pid=,args= 2>/dev/null | awk '/run-mcp-server .*--http --port/ && !/awk/ {print $1}'); do
     [ "$hp" = "$(cat "$pidf" 2>/dev/null)" ] && continue
     cmd=$(ps -p "$hp" -o command= 2>/dev/null); arg=$(printf %s "$cmd" | sed -nE 's/.*run-mcp-server ([^ -][^ ]*).*/\1/p')
     hport=$(printf %s "$cmd" | sed -nE 's/.*--port ([0-9]+).*/\1/p')

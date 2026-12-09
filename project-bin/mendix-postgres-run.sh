@@ -24,8 +24,10 @@ die() { echo "mendix-postgres-run: $*" >&2; exit 2; }
 pkg=${1:-}; start=1; [ "${2:-}" = "--no-start" ] && start=0
 [ -n "$pkg" ] || die "usage: $0 <package.zip|unzipped-dir> [--no-start]"
 if [ -n "${DATABASE_URL:-}" ]; then
-  parsed=$(python3 -I - 2>/dev/null <<'PY'
-import os, shlex, sys
+  _py=
+  for _c in python3 python py; do "$_c" -c 'import sys; sys.exit(sys.version_info[0] != 3)' >/dev/null 2>&1 && { _py=$_c; break; }; done  # portability-ok: POSIX sh cannot source _common.sh, so probe python3/python/py by running each
+  [ -n "$_py" ] || die "DATABASE_URL needs Python 3 to parse (tried python3, python, py); or set MX_DB_HOST/PORT/NAME/USER/PASSWORD"  # portability-ok: names the probe list
+  _pg_parse='import os, shlex, sys
 from urllib.parse import urlparse, unquote
 try:
     u = urlparse(os.environ["DATABASE_URL"]); port = u.port
@@ -36,8 +38,8 @@ if u.scheme not in ("postgres", "postgresql"):
 for k, v in (("H", u.hostname or "localhost"), ("P", str(port or 5432)), ("N", unquote(u.path.lstrip("/"))),
              ("U", unquote(u.username or "")), ("W", unquote(u.password or ""))):
     print("_%s=%s" % (k, shlex.quote(v)))
-PY
-  ) || die "cannot parse DATABASE_URL (need postgres://user:pass@host:port/db and python3)"
+'
+  parsed=$("$_py" -I -c "$_pg_parse" 2>/dev/null) || die "cannot parse DATABASE_URL (need postgres://user:pass@host:port/db)"
   eval "$parsed"
   MX_DB_HOST=$_H; MX_DB_PORT=$_P; MX_DB_NAME=$_N; MX_DB_USER=$_U; MX_DB_PASSWORD=$_W
 fi
