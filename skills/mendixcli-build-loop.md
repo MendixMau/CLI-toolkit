@@ -119,6 +119,12 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   `journey-proof.md` (one journey per requirement, a named positive control each, run as every actor) and
   `unhappy-path-testing.md` (the case classes per form, role-gated action and REST backend, including backend
   stopped on purpose and two sessions on one record). Plan them now, not after the last module.
+  Write the journeys as ONE table whose header has `Id` and `Module` columns (`| Id | Module | Requirement | ... |`;
+  a test that spans modules lists them, `Packing, Approval`). The `journeys` obligation (gate-check 5) counts a
+  module only through a test id this column gives it and a step line for that id in `tests/results.jsonl` (PASS or
+  FAIL; green is Stage 6's question). Without the column every module stays owed:
+  `NO RUN OF THIS MODULE: Core Roster — TEST-PLAN.md has no table with a Module column`. A module whose tests have
+  not run: `Dashboard(planned T-16, none in tests/results.jsonl)`.
 - Every entity row (lead or build-agent): open `security-is-not-a-later-script.md` first. The entity and its
   access rules go in the same apply; ready means `(role-matrix 'M)` and `(access-view 'M)` show the grants.
 - Stage 6 close: the three proofs below are gate rows. `bin/gate-check.sh <root> 6` stays PENDING until

@@ -54,6 +54,10 @@
 # nobody is building. Scope resolves against modules OPENED FOR WORK, never modules in the MPR.
 # An obligation is owed by the pass you are performing now, never by the app's history.
 #
+# HAM KIT: on the Mendix CLI route there is no summary.tsv; `journeys` is discharged per module by
+# tests/results.jsonl through the test ids docs/progress/TEST-PLAN.md's Module column maps to that
+# module (_ob_journeys_results_ran; skills/mendixcli-build-loop.md, Stage 6).
+#
 obligation	performer	scope	match	artifact	denominator	degradable	from-stage	skill	modes
 look	review	module	names	design/ui-reviews/ui-review-*.html	yes	yes	5	skills/module-review.md	migration,requirements,existing-app-change
 sweep	test	module	path	.claude/loop/sweep/<Module>/sweep.md	yes	yes	5	skills/wiring-sweep.md	migration,requirements,existing-app-change

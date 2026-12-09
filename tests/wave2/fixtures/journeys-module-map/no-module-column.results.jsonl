@@ -1,0 +1,8 @@
+{"t":"2026-12-09T12:11:28.291Z","run":"2026-12-09T12:11:19.542Z","id":"T-08","status":"PASS","scenario":"costcenter","step":"create"}
+{"t":"2026-12-09T12:11:31.725Z","run":"2026-12-09T12:11:19.542Z","id":"T-08","status":"PASS","scenario":"costcenter","step":"duplicate-refused"}
+{"t":"2026-12-09T12:21:54.804Z","run":"2026-12-09T12:21:40.803Z","id":"T-01","status":"PASS","scenario":"draft","step":"create-with-lines"}
+{"t":"2026-12-09T12:21:55.605Z","run":"2026-12-09T12:21:40.803Z","id":"T-01","status":"PASS","scenario":"draft","step":"inactive-cost-centre-not-offered"}
+{"t":"2026-12-09T12:23:39.021Z","run":"2026-12-09T12:23:28.243Z","id":"T-02","status":"PASS","scenario":"submit","step":"refused-without-lines"}
+{"t":"2026-12-09T12:23:44.219Z","run":"2026-12-09T12:23:28.243Z","id":"T-02","status":"PASS","scenario":"submit","step":"refused-past-date"}
+{"t":"2026-12-09T12:23:50.056Z","run":"2026-12-09T12:23:28.243Z","id":"T-02","status":"PASS","scenario":"submit","step":"control-submits"}
+{"t":"2026-12-09T12:24:12.156Z","run":"2026-12-09T12:23:28.243Z","id":"T-03","status":"PASS","scenario":"approval","step":"approver-approves"}

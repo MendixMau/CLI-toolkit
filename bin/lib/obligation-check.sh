@@ -416,20 +416,55 @@ _ob_journeys_ran() {
     END { exit ok ? 0 : 1 }' "$1" 2>/dev/null
 }
 
-# _ob_journeys_results_ran <project-root> → 0 if tests/results.jsonl holds a real journeys run.
+# _ob_journeys_results_ran <project-root> <Module> → 0 if tests/results.jsonl holds a run of a test that
+# belongs to <Module>; otherwise 1, with the reason printed (one phrase, for the MODULE NOT RUN line).
 #
 # HAM KIT (Mendix CLI route): there is no verify-module.sh and no summary.tsv. journeys-lib.js record() appends
 # one line per STEP to tests/results.jsonl: {t, run, id, status, scenario, step}. Same #709 rule as above: a file
-# that only proves the runner started does not count. Note-only lines (login retry, harness notes) carry no id and
-# no status, and a bare file or an empty line is nothing. Evidence = at least one step line with a non-empty id
-# and status PASS or FAIL (the run executed a step and recorded the verdict; whether it went green is Stage 6's
-# question). Project level: the results file is not per module, so it discharges every module unit.
+# that only proves the runner started does not count, and note-only lines (no id, no status) are nothing.
+# The module map is the plan's own: the table in docs/progress/TEST-PLAN.md whose header has a `Module` column
+# (cell may list several: `Packing, Approval`); the test id is the `Id` column, else the first. A module is
+# discharged when at least one of ITS test ids has a step line with status PASS or FAIL. Whether it went green
+# is Stage 6's question (stage6_proof_check), not this one.
+# Why per module (field round 2, 3 builds): the old reading took ANY step line as a run of EVERY module, so
+#   `Obligation journeys PASS — 6 of 6 discharged` printed while two modules had no journey of their own yet.
 _ob_journeys_results_ran() {
-  local f="$1/tests/results.jsonl"
-  [ -s "$f" ] || return 1
-  awk '
-    /"id" *: *"[^"]+"/ && /"status" *: *"(PASS|FAIL)"/ { ok = 1 }
-    END { exit ok ? 0 : 1 }' "$f" 2>/dev/null
+  local f="$1/tests/results.jsonl" plan="$1/docs/progress/TEST-PLAN.md"
+  [ -s "$f" ] || { printf 'no step in tests/results.jsonl'; return 1; }
+  [ -f "$plan" ] || { printf 'no docs/progress/TEST-PLAN.md to map tests to modules'; return 1; }
+  awk -v mod="$2" '
+    function trim(s) { gsub(/^[[:space:]`*]+|[[:space:]`*]+$/, "", s); return s }
+    FNR == NR {
+      if (match($0, /"id" *: *"[^"]+"/)) {
+        id = substr($0, RSTART, RLENGTH); sub(/^"id" *: *"/, "", id); sub(/"$/, "", id)
+        if ($0 ~ /"status" *: *"(PASS|FAIL)"/) ran[id] = 1
+      }
+      next
+    }
+    !/^[[:space:]]*\|/ { mc = 0; ic = 0; next }
+    {
+      n = split($0, c, "|")
+      if (!mc) {
+        for (i = 2; i < n; i++) {
+          h = tolower(trim(c[i]))
+          if (h == "module" || h == "modules") mc = i
+          if (h == "id") ic = i
+        }
+        if (mc) { seen = 1; if (!ic) ic = 2 }
+        next
+      }
+      if (trim(c[mc]) ~ /^:?-+:?$/) next
+      tid = trim(c[ic]); m = c[mc]; gsub(/[,;\/]/, " ", m)
+      k = split(m, ms, /[[:space:]]+/)
+      for (j = 1; j <= k; j++) if (ms[j] == mod) { planned = planned " " tid; if (tid in ran) ok = 1 }
+    }
+    END {
+      if (ok) exit 0
+      if (!seen) printf "TEST-PLAN.md has no table with a Module column"
+      else if (planned == "") printf "no TEST-PLAN row names this module"
+      else printf "planned%s, none in tests/results.jsonl", planned
+      exit 1
+    }' "$f" "$plan" 2>/dev/null
 }
 
 # _ob_negative_verdict <obligation> <mark> → prints "FAIL:<why>" or "INCOMPLETE:<why>" and returns 0
@@ -845,7 +880,7 @@ mxtk_obligations_report() {
     case "$ob" in look|final-look|prototype-look) is_look=1 ;; esac
     [ "$ob" = "final-look" ] && needs_stamp=1
     [ "$ob" = "prototype-look" ] && needs_proto=1
-    local total=0 done_n=0 waived_n=0 failed="" incomplete="" noctl="" negv pending="" faulted="" stale="" noproof="" unstamped="" noproto="" norun="" u hit reason stale_at proof_why candidates c newest
+    local total=0 done_n=0 waived_n=0 failed="" incomplete="" noctl="" negv pending="" faulted="" stale="" noproof="" unstamped="" noproto="" norun="" nomap="" nomap_all="" why="" u hit reason stale_at proof_why candidates c newest
     while IFS= read -r u; do
       [ -n "$u" ] || continue
       total=$((total+1))
@@ -884,8 +919,16 @@ mxtk_obligations_report() {
       done <<< "$candidates"
 
       # HAM KIT: a recorded journeys run in tests/results.jsonl discharges the journeys obligation.
-      if [ -z "$hit" ] && [ "$ob" = "journeys" ] && _ob_journeys_results_ran "$root"; then
-        hit="$root/tests/results.jsonl"
+      # Per module: the TEST-PLAN.md Module column maps test ids to modules (field round 2).
+      if [ -z "$hit" ] && [ "$ob" = "journeys" ] && [ -s "$root/tests/results.jsonl" ]; then
+        if why="$(_ob_journeys_results_ran "$root" "$u")"; then
+          hit="$root/tests/results.jsonl"
+        elif [ -z "$newest" ]; then
+          case "$why" in
+            planned*|"no TEST-PLAN row"*) nomap="$nomap $u($why)" ;;
+            *) nomap="$nomap $u"; nomap_all=" — $why" ;;   # plan-level: said once, not per module
+          esac
+        fi
       fi
       if [ -n "$hit" ]; then
         if negv="$(_ob_negative_verdict "$ob" "$hit")"; then
@@ -991,6 +1034,8 @@ mxtk_obligations_report() {
       "$ob" "$noctl"
     [ -n "$norun" ] && printf 'Obligation %-10s   NOT RUN:%s — summary.tsv has no journeys PASS/FINDING row and tests/results.jsonl has no recorded step (runtime down, skipped, or the runner faulted); run the journeys through tests/lib.js with the app up\n' \
       "$ob" "$norun"
+    [ -n "$nomap" ] && printf 'Obligation %-10s   NO RUN OF THIS MODULE:%s%s — tests/results.jsonl counts for a module only through a test id the TEST-PLAN.md Module column gives it (mendixcli-build-loop.md, Stage 6)\n' \
+      "$ob" "$nomap" "$nomap_all"
     [ -n "$noproof" ] && printf 'Obligation %-10s   NO PROOF-OF-LOOK:%s — the pixel rule, made mechanical (module-review.md stage 5, PROOF-OF-LOOK)\n' \
       "$ob" "$noproof"
   done < "$OBLIGATIONS_TSV"
