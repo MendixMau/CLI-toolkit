@@ -110,11 +110,19 @@ CAP="$(cd "$(dirname "$0")" && pwd)/fixtures/auto-mode-register/decisions-table.
 RCL='Stage 6: RELEASE CANDIDATE (auto-mode) — all Stage 6 checks PASS;'
 want=$(grep -cE '^\| *[0347] \|.*consentBy: auto-mode' "$CAP")
 P="$(mkproj t7 auto "" "")"
-{ sed -n '1,/^## Decisions/p' "$P/PROJECT.md"; echo; cat "$CAP"; } > "$P/PROJECT.md.new" && mv "$P/PROJECT.md.new" "$P/PROJECT.md"
+# The scratch project has no intake, triage, KB or BRDs: stages P-2 are waived with a reason, so every stage
+# before 6 reads PASS, WAIVED or MANUAL, as on a finished field build.
+{ sed -n '1,/^## Decisions/p' "$P/PROJECT.md"; echo; cat "$CAP"; echo
+  for st in P 0 1 2; do echo "Waived stage $st: fixture scaffold, not under test here"; done; } > "$P/PROJECT.md.new" && mv "$P/PROJECT.md.new" "$P/PROJECT.md"
 O="$(run "$P")"
 case "$(line "$O" 6)" in *FAIL*"underlying check: PASS"*) ok "captured register: Stage 6 verdict stays FAIL" ;; *) bad "captured register Stage 6: $(line "$O" 6)" ;; esac
 case "$O" in *"$RCL $want ✋ decision(s) await a person: PROJECT.md:"*) ok "the RELEASE CANDIDATE line names all $want ids" ;; *) bad "no/incorrect RC line: $(printf '%s\n' "$O" | grep 'RELEASE CANDIDATE')" ;; esac
 "$GATE" --no-html "$P" 6 >/dev/null 2>&1; rc=$?; [ "$rc" = 1 ] && ok "exit code unchanged (1)" || bad "exit $rc with a release candidate"
+# The same register with Stage 2 no longer waived: no BRD validation, Stage 2 PENDING → no candidate.
+sed -i.bak '/^Waived stage 2:/d' "$P/PROJECT.md"; rm -f "$P/PROJECT.md.bak"; O="$(run "$P")"
+case "$(line "$O" 2)" in *PENDING*) ok "Stage 2 PENDING with its waiver removed" ;; *) bad "Stage 2: $(line "$O" 2)" ;; esac
+case "$O" in *"RELEASE CANDIDATE"*) bad "RC printed while Stage 2 is PENDING" ;; *) ok "no RC line while an earlier stage is PENDING" ;; esac
+case "$(line "$O" 6)" in *FAIL*"underlying check: PASS"*) ok "Stage 6 itself unchanged (FAIL, underlying PASS)" ;; *) bad "Stage 6: $(line "$O" 6)" ;; esac
 P="$(mkproj t7b auto "$AUTO3" "$AUTO4")"; rm -f "$P/test-report.html"; O="$(run "$P")"
 case "$O" in *"RELEASE CANDIDATE"*) bad "RC printed while a Stage 6 check itself is not green: $(line "$O" 6)" ;; *) ok "no RC line while a Stage 6 check is not green" ;; esac
 P="$(mkproj t7c auto "| 3 | Module boundaries | CONFIRMED | consentBy: Product owner, consentAt: 2026-11-06 |" "| 4 | Plan | CONFIRMED | consentBy: Product owner, consentAt: 2026-11-06 |")"; O="$(run "$P")"

@@ -147,8 +147,8 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   `partial` fails unless DECISIONS.md has a dated `ACCEPTED-RISK:` line. Journeys open from the tap a user makes.
   An unattended run (`Interview mode: auto`) ends at Stage 6 FAIL by design: its ✋ decisions need a person. Its finish
   line is the gate's own `Stage 6: RELEASE CANDIDATE (auto-mode) — all Stage 6 checks PASS; 17 ✋ decision(s) await a
-  person: PROJECT.md:41 (Stage 0), ...`; report that line verbatim, never "Stage 6 PASS". No line = a Stage 6 check
-  itself is not green.
+  person: PROJECT.md:41 (Stage 0), ...`; report that line verbatim, never "Stage 6 PASS". No line = a Stage 6 check, an
+  earlier stage or the source ledger is not green.
 - Stage 6: `testing-shape.md`, `journey-proof.md`, `unhappy-path-testing.md`, the PROOF rows of `mendixcli-app-rules.md`
   (race script, both parties, offline reload, calendar months and feeds, backend down, acting user from the session), `wiring-sweep.md`, `monkey-test.md` (rules
   ported to a lib.js script), `module-review.md` app-wide, with the test-agent and review-agent above. Gate: `bin/gate-check.sh <root> 6`.
