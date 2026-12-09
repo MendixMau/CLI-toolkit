@@ -128,7 +128,7 @@ picks the row up. That is the whole procedure — there is no second list to rem
 | Before the first row, before a helper, when a Mendix CLI call or app start fails oddly | `skills/mendixcli-gotchas.md` | lead,build,gate,test,review | 5,6,7 | baseline |
 | Installing or updating the Mendix CLI, or a script says "mendix CLI: NOT FOUND" | `ham/INSTALL-CLI.md` | lead,build | 5,6,7 | ondemand |
 | Stage 5 start for every flow that changes shared state, records who acts, uses REST, works offline or shows a calendar or time-based feed; its PROOF rows at Stage 6 close, rules 1, 8 and 9 are gate rows | `skills/mendixcli-app-rules.md` | lead,build,test,review | 5,6 | baseline |
-| Before writing any Lisp form for the Mendix CLI server | `skills/mendixcli-idioms.md` | lead,build | 5,6 | baseline |
+| Before writing any Scheme form (11.16 builds: Lisp) for the Mendix CLI server | `skills/mendixcli-idioms.md` | lead,build | 5,6 | baseline |
 | At project birth (before the first build script) and any time a model needs a platform home: creating the Team Server app, adopting an existing GitHub-born model into it without rewriting history, or deploying; also when the Platform SDK returns 403, git rejects the PAT, a deploy cannot be triggered from a PAT, or the app turns out to be a Free App | `skills/platform-link.md` | all | P,5,6,7 | ondemand |
 | POC, proof of concept, demo, pilot or quick build asked for, a demo this week, something clickable to show; or PROJECT.md says Build type: poc (experimental: designed-first, one human stop, not the nine stage gates) | `skills/poc-build.md` | lead,ba,architect,build,test,gate,review | - | ondemand |
 

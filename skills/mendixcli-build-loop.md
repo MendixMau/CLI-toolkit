@@ -1,6 +1,6 @@
 ---
 name: mendixcli-build-loop
-description: The Stage 5-7 execution loop of this fork on Mendix CLI 11.16 - per-row Lisp scripts, MCP read/apply, merge and save by the lead, the mendix check and MxBuild gates, app start, tests and close. Replaces the mxcli exec.sh/MDL flow. Read at Stage 5 start and keep it open; the lead's whole Stage 5-7 path.
+description: The Stage 5-7 execution loop of this fork on Mendix CLI 11.16 - per-row Scheme scripts (Lisp in the 11.16 builds), MCP read/apply, merge and save by the lead, the mendix check and MxBuild gates, app start, tests and close. Replaces the mxcli exec.sh/MDL flow. Read at Stage 5 start and keep it open; the lead's whole Stage 5-7 path.
 ---
 
 # The build loop on Mendix CLI (Stages 5 to 7)

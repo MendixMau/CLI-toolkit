@@ -1,5 +1,5 @@
 #!/bin/sh
-# bin/row.sh lint|dry|apply|body <row> — the per-row Lisp script, scripts/<row>.scm, through the shell.
+# bin/row.sh lint|dry|apply|body <row> — the per-row Scheme script, scripts/<row>.scm, through the shell.
 #
 # Every build row's model change is kept in the repo as scripts/<row>.scm (the row id from the build plan, e.g.
 # scripts/12.scm or scripts/Procurement-07.scm). Line 1 is `(import (scheme base) (mendix))` (a file script needs
