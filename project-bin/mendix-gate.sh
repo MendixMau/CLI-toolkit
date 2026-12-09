@@ -8,6 +8,17 @@
 #          Stage 6/7 close. The output dir is a NEW mktemp dir outside the project: a build whose output sat next to
 #          the project once deleted the whole project folder. The ~370 MB zip is deleted afterwards unless --keep.
 #   all    check, then build.
+#   build release | build ... --run   also START the package once (unzipped in the same temp dir, its own free ports,
+#          a random admin password): PASS only when the runtime logs "successfully started", / answers, and the log
+#          has no "Could not find value for constant"; then it is stopped. No Java or no Python: says
+#          "package start NOT RUN: <why>" and the gate result stands on the build alone. MXTK_PKG_WAIT (240) seconds.
+#
+# Every build strips the dev-only MicroflowConstants custom setting from the package (field round 3, a build whose
+# release package started with every constant empty while this gate read PASS): bin/run-settings.scm writes it into
+# the Default configuration for the dev runtime (B-2), create-portable-package copies it into
+# etc/configurations/Default.conf, and there the JSON string replaces the runtime.params.MicroflowConstants object
+# that etc/constants/defaults.conf supplies -> "Could not find value for constant '<M.C>'". Without it the package
+# reads defaults.conf and the CONSTANTS_* environment overrides (etc/constants/variables.conf), as Mendix intends.
 #
 # Both read the saved files, so they work while bin/mendix-serve.sh holds the project. (save!) first: an unsaved
 # change is not gated. Every run appends one line to docs/progress/GATE-LOG.tsv (time, row, gate, result, seconds).
@@ -25,8 +36,9 @@ fi
 [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ] || export MENDIX_STUDIO_PRO_ROOT
 if command -v find_project_mpr >/dev/null 2>&1; then mpr=$(find_project_mpr "$root"); else mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr "$root"/app/*.mpr 2>/dev/null | head -1)}; fi  # an older, project-edited mendix-bin.sh lacks find_project_mpr
 what=${1:-}; shift 2>/dev/null
-row="-"; keep=0
-for a in "$@"; do case "$a" in --keep) keep=1 ;; *) row=$a ;; esac; done
+row="-"; keep=0; run=0
+for a in "$@"; do case "$a" in --keep) keep=1 ;; --run) run=1 ;; *) row=$a ;; esac; done
+[ "$row" = release ] && run=1
 [ -x "$MENDIX" ] || { echo "mendix-gate: no mendix at $MENDIX (the CLI is expected at \${MENDIX_ENGINE_DIR:-~/Mendix/engine}/mendix-cli/mendix; move it there or set MENDIX_BIN)" >&2; exit 2; }
 [ -n "$mpr" ] && [ -f "$mpr" ] || { echo "mendix-gate: no .mpr in $root" >&2; exit 2; }
 mkdir -p "$root/docs/progress"; glog="$root/docs/progress/GATE-LOG.tsv"
@@ -41,6 +53,68 @@ do_check() {
   echo "GATE check COULD NOT RUN (exit $rc):"; echo "$out" | tail -20; note check FAULT "$t"; return 2
 }
 
+find_py() {  # a Python 3, probed by running it (the Store alias stub on Windows answers `command -v` too)
+  for _c in "${PYTHON:-}" python3 python py; do  # portability-ok: this IS the interpreter probe
+    [ -n "$_c" ] || continue
+    case "$(command -v "$_c" 2>/dev/null)" in *WindowsApps*|*windowsapps*) continue ;; esac
+    "$_c" -c 'import sys; sys.exit(0 if sys.version_info[0] == 3 else 1)' >/dev/null 2>&1 && { echo "$_c"; return 0; }
+  done; return 1
+}
+
+# strip_dev_constants <app.zip> → removes the `MicroflowConstants = "..."` custom-setting line from the package's
+# etc/configurations/Default.conf (see the header). Prints what it did; returns 1 when it could not run.
+strip_dev_constants() {
+  py=$(find_py) || { echo "package: dev MicroflowConstants setting NOT stripped (no Python 3): delete the 'MicroflowConstants = \"...\"' line from etc/configurations/Default.conf before running it"; return 1; }
+  "$py" - "$1" <<'PYEOF'
+import re, shutil, sys, zipfile
+z = sys.argv[1]; tmp = z + '.tmp'; n = 0
+with zipfile.ZipFile(z) as zin, zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED) as zout:
+    for info in zin.infolist():
+        data = zin.read(info.filename)
+        if info.filename.replace('\\', '/').endswith('etc/configurations/Default.conf'):
+            text = data.decode('utf-8')
+            new, k = re.subn(r'(?m)^[ \t]*MicroflowConstants[ \t]*=[ \t]*".*"[ \t]*\r?\n', '', text)
+            n += k; data = new.encode('utf-8')
+        zout.writestr(info, data)
+shutil.move(tmp, z)
+print('package: dev-only MicroflowConstants custom setting stripped from etc/configurations/Default.conf (%d line)' % n if n
+      else 'package: no dev MicroflowConstants custom setting in etc/configurations/Default.conf')
+PYEOF
+}
+
+# run_package <out_dir> → unzip <out_dir>/app.zip into <out_dir>/run, start it once, report, stop. 0 PASS, 1 FAIL, 3 NOT RUN.
+run_package() {
+  d="$1/run"; py=$(find_py) || { echo "package start NOT RUN: no Python 3 (needed for free ports)"; return 3; }
+  [ -n "${JAVA_HOME:-}" ] && [ -x "$JAVA_HOME/bin/java" ] || { echo "package start NOT RUN: no JAVA_HOME for this project's Java (bin/mendix-java.sh)"; return 3; }
+  command -v unzip >/dev/null 2>&1 || { echo "package start NOT RUN: no unzip"; return 3; }
+  mkdir -p "$d" && unzip -q "$1/app.zip" -d "$d" || { echo "package start NOT RUN: unzip failed"; return 3; }
+  ports=$("$py" -c 'import socket
+ss=[socket.socket() for _ in range(2)]
+[s.bind(("127.0.0.1",0)) for s in ss]
+print(" ".join(str(s.getsockname()[1]) for s in ss))') || { echo "package start NOT RUN: no free port"; return 3; }
+  hp=${ports% *}; ap=${ports#* }; pw="Gate-$("$py" -c 'import secrets; print(secrets.token_urlsafe(18))')"
+  # Inline lines appended to the package's own Default.conf (an include of a separate file is ignored, L-20).
+  printf '\n# >>> mendix-gate package start\nruntime.http.port = %s\nadmin.port = %s\nadmin.adminPassword = "%s"\nruntime.params.ApplicationRootUrl = "http://localhost:%s/"\n# <<< mendix-gate package start\n' \
+    "$hp" "$ap" "$pw" "$hp" >> "$d/etc/configurations/Default.conf"
+  log="$1/package-start.log"; : > "$log"
+  ( cd "$d" && M2EE_ADMIN_PASS="$pw" nohup bin/start </dev/null >>"$log" 2>&1 & echo $! > "$1/package.pid" )
+  pid=$(cat "$1/package.pid"); i=0; verdict=""
+  while [ $i -lt "${MXTK_PKG_WAIT:-240}" ]; do
+    grep -q "successfully started" "$log" && { verdict=started; break; }
+    grep -q "CRITICAL" "$log" && { verdict=critical; break; }
+    kill -0 "$pid" 2>/dev/null || { verdict=exited; break; }
+    sleep 2; i=$((i+2))
+  done
+  code=000; [ "$verdict" = started ] && { sleep 3; code=$(curl -s -m 10 -o /dev/null -w '%{http_code}' "http://127.0.0.1:$hp/" 2>/dev/null); }
+  kill "$pid" 2>/dev/null; j=0; while kill -0 "$pid" 2>/dev/null && [ $j -lt 20 ]; do sleep 1; j=$((j+1)); done; kill -9 "$pid" 2>/dev/null
+  miss=$(grep -o "Could not find value for constant '[^']*'" "$log" | sort -u | head -5 | tr '\n' ' ')
+  if [ "$verdict" = started ] && [ "$code" = 200 ] && [ -z "$miss" ]; then
+    echo "GATE package start PASS (runtime started on $hp, / answered 200, every constant resolved; stopped)"; return 0
+  fi
+  echo "GATE package start FAIL (${verdict:-no start line in ${MXTK_PKG_WAIT:-240}s}, / HTTP $code${miss:+, $miss})"
+  grep -E "CRITICAL|ERROR" "$log" | head -5 | cut -c1-240; echo "package log: $log"; return 1
+}
+
 do_build() {
   out_dir=$(mktemp -d "${TMPDIR:-/tmp}/mendix-gate.XXXXXX") || return 2
   case "$out_dir/" in "$root"/*|"$(dirname "$root")/") echo "mendix-gate: refusing an output dir in or next to the project" >&2; return 2 ;; esac
@@ -49,8 +123,15 @@ do_build() {
   [ -d "$(dirname "$mpr")/mprcontents" ] && [ -f "$mpr" ] || { echo "mendix-gate: PROJECT FILES GONE after the build. Restore from git: git checkout -- ." >&2; note build PROJECT-LOST "$t"; return 2; }
   if [ $rc -eq 0 ] && [ -s "$out_dir/app.zip" ]; then
     echo "GATE build PASS (${t}s)"; note build PASS "$t"
-    if [ $keep = 1 ]; then echo "package: $out_dir/app.zip"; else rm -rf "$out_dir"; fi
-    return 0
+    prc=0
+    if [ $keep = 1 ] || [ $run = 1 ]; then strip_dev_constants "$out_dir/app.zip"; fi
+    if [ $run = 1 ]; then
+      t0=$(date +%s); run_package "$out_dir"; prc=$?; t=$(( $(date +%s) - t0 ))
+      case $prc in 0) note package-start PASS "$t" ;; 1) note package-start FAIL "$t" ;; *) note package-start NOT-RUN "$t"; prc=0 ;; esac
+      rm -rf "$out_dir/run"
+    fi
+    if [ $keep = 1 ]; then echo "package: $out_dir/app.zip"; elif [ $prc = 0 ]; then rm -rf "$out_dir"; else rm -f "$out_dir/app.zip"; fi
+    return $prc
   fi
   echo "GATE build FAIL (exit $rc, ${t}s). Errors:"
   grep -E 'error|Error|CE[0-9]{4}|FAILED' "$out_dir/build.log" | grep -v WebExtensionsRunner | head -40
@@ -62,5 +143,5 @@ case "$what" in
   check) do_check ;;
   build) do_build ;;
   all) do_check || exit $?; do_build ;;
-  *) echo "usage: $0 check|build|all [<row>] [--keep]" >&2; exit 2 ;;
+  *) echo "usage: $0 check|build|all [<row>] [--keep] [--run]" >&2; exit 2 ;;
 esac
