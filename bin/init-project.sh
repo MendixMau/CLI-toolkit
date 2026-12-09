@@ -62,7 +62,7 @@ if [ -z "$MPR" ] && [ -n "$BLANK" ]; then
   MPR="$(find_mpr)"; [ -n "$MPR" ] || { echo "init: create-project made no .mpr" >&2; exit 2; }
   say "created blank app ${MPR#"$PROJECT_DIR"/}"
   if [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ]; then
-    [ -n "${MENDIX_TOOLCHAIN:-}" ] || for d in /Applications/*"Studio Pro 11.16"*.app; do [ -d "$d" ] && MENDIX_STUDIO_PRO_ROOT=$d; done
+    [ -n "${MENDIX_TOOLCHAIN:-}" ] || for d in /Applications/*"Studio Pro 11.16"*.app; do [ -d "$d" ] && MENDIX_STUDIO_PRO_ROOT=$d; done  # portability-ok: Studio Pro .app path; the glob is empty off macOS and the [ -d ] guard skips it
   fi
   [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ] || export MENDIX_STUDIO_PRO_ROOT
   forms="(transform! (car (documents 'ProjectSecurity)) (lambda (root) (with root 'securityLevel 'CheckEverything)))
@@ -181,7 +181,8 @@ $(mxtk_ritual_new "$TOOLKIT_ROOT")
    page, the full journey set and the polish loop run once at module review. That is \`Pipeline mode: balanced\`
    (PROJECT.md; \`high-speed\` skips the per-page look and journeys, \`high-quality\` adds 390px and all reached
    journeys per page row).
-6. **Never**: \`git push\`; kill a process this session did not start; print the MCP token or a \`start-app!\`
+6. **Never**: force-push (\`git push --force\` / \`-f\`) or push to the default branch (push your own working
+   branch, e.g. the session's outcome branch); kill a process this session did not start; print the MCP token or a \`start-app!\`
    result (it holds sign-in passwords); \`mendix create-portable-package\` into the project or its parent; edit the toolkit.
    A Mendix CLI trap found here goes into \`docs/progress/FINDINGS.md\`; the project's \`CHANGELOG-HAM.md\` (create it if absent) gets one
    line when the night run self-heals the kit; never edit the toolkit's.
@@ -213,7 +214,9 @@ left=$(grep -ho '{{[A-Z_]*}}' "$PROJECT_DIR"/.claude/agents/*.md 2>/dev/null | g
 [ -z "$left" ] || say "WARNING: unfilled agent placeholders: $left"
 
 # ---------- 5. settings.json and .mcp.json (merge, never clobber) ----------
-python3 - "$PROJECT_DIR" "$TOOLKIT_ROOT" <<'PY'
+. "$TOOLKIT_ROOT/bin/lib/portable.sh"
+require_py
+"$PY" - "$PROJECT_DIR" "$TOOLKIT_ROOT" <<'PY'
 import json, os, sys
 root, tk = sys.argv[1], sys.argv[2]
 def load(p):
@@ -224,7 +227,10 @@ if s is None: print("init: skip .claude/settings.json (not valid JSON, left as i
 else:
     s.setdefault("env", {}).setdefault("CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS", "0")
     deny = s.setdefault("permissions", {}).setdefault("deny", [])
-    for d in ["Bash(git push:*)", "Bash(pkill:*)", "Bash(killall:*)", "Bash(git commit --no-verify:*)",
+    # A plain-push deny blocked every cloud session from delivering its outcome branch (#28): deny force-push only,
+    # and drop the plain-push deny an earlier init wrote.
+    if "Bash(git push:*)" in deny: deny.remove("Bash(git push:*)")
+    for d in ["Bash(git push*--force*)", "Bash(git push* -f*)", "Bash(pkill:*)", "Bash(killall:*)", "Bash(git commit --no-verify:*)",
               "Read(~/.mxtk-secrets/**)", "Read(~/.*-secrets/**)", "Read(~/.mendix-mcp/**)",
               *[f"Edit(/{tk}/{d}/**)" for d in ("skills", "agents", "bin", "project-bin", "ham")],  # //abs = absolute path in Claude Code permission rules; Edit() covers every file-editing tool; Write() rules are warned about and never matched (Claude Code 2.1.327)
               "Edit(~/Mendix/mxcli-project-toolkit/**)"]:
@@ -239,7 +245,7 @@ else:
     json.dump(m, open(p, "w"), indent=2); print("init: .mcp.json (server mendix)")
 PY
 if [ ! -e "$PROJECT_DIR/.mendix-port" ] && [ -z "${MENDIX_MCP_URL:-}" ] && [ -z "${MENDIX_MCP_PORT:-}" ]; then
-  python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])' > "$PROJECT_DIR/.mendix-port"
+  "$PY" -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])' > "$PROJECT_DIR/.mendix-port"
   say "created .mendix-port ($(cat "$PROJECT_DIR/.mendix-port"))"
 fi
 

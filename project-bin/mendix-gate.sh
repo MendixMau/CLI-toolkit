@@ -19,7 +19,7 @@ if [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ]; then
   # newest installed Studio Pro 11.16.x (the glob sorts 11.16.0 before 11.16.1); the CLI 11.16.1 refuses 11.16.0 and says so.
   # MENDIX_TOOLCHAIN (a toolchain folder) wins over this and is never overridden here.
   if [ -z "${MENDIX_TOOLCHAIN:-}" ]; then
-    for d in /Applications/*"Studio Pro 11.16"*.app; do [ -d "$d" ] && MENDIX_STUDIO_PRO_ROOT=$d; done
+    for d in /Applications/*"Studio Pro 11.16"*.app; do [ -d "$d" ] && MENDIX_STUDIO_PRO_ROOT=$d; done  # portability-ok: Studio Pro .app path; glob is empty off macOS, [ -d ] guard skips it, MENDIX_TOOLCHAIN overrides
   fi
 fi
 [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ] || export MENDIX_STUDIO_PRO_ROOT

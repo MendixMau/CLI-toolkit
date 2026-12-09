@@ -24,8 +24,17 @@ die() { echo "mendix-postgres-run: $*" >&2; exit 2; }
 pkg=${1:-}; start=1; [ "${2:-}" = "--no-start" ] && start=0
 [ -n "$pkg" ] || die "usage: $0 <package.zip|unzipped-dir> [--no-start]"
 if [ -n "${DATABASE_URL:-}" ]; then
-  parsed=$(python3 -I - 2>/dev/null <<'PY'
-import os, shlex, sys
+  # Interpreter probe by execution (a name on PATH is not an interpreter on Windows: the Store alias stub).
+  # Inline rather than sourced: this script is plain sh and _common.sh is bash.
+  PY=""
+  for _c in "${PYTHON:-}" python3 python py; do  # portability-ok: this IS the interpreter probe
+    [ -n "$_c" ] || continue
+    case "$(command -v "$_c" 2>/dev/null)" in *WindowsApps*|*windowsapps*) continue ;; esac
+    "$_c" -c 'import sys; sys.exit(0 if sys.version_info[0] == 3 else 1)' >/dev/null 2>&1 && { PY=$_c; break; }
+  done
+  [ -n "$PY" ] || die "Python 3 is required to read DATABASE_URL and was not found (each candidate was run, not just looked up)"
+  # The program sits in a plain variable: a heredoc inside $(...) does not parse on bash 3.2.
+  prog='import os, shlex, sys
 from urllib.parse import urlparse, unquote
 try:
     u = urlparse(os.environ["DATABASE_URL"]); port = u.port
@@ -36,8 +45,8 @@ if u.scheme not in ("postgres", "postgresql"):
 for k, v in (("H", u.hostname or "localhost"), ("P", str(port or 5432)), ("N", unquote(u.path.lstrip("/"))),
              ("U", unquote(u.username or "")), ("W", unquote(u.password or ""))):
     print("_%s=%s" % (k, shlex.quote(v)))
-PY
-  ) || die "cannot parse DATABASE_URL (need postgres://user:pass@host:port/db and python3)"
+'
+  parsed=$("$PY" -I -c "$prog" 2>/dev/null) || die "cannot parse DATABASE_URL (need postgres://user:pass@host:port/db)"
   eval "$parsed"
   MX_DB_HOST=$_H; MX_DB_PORT=$_P; MX_DB_NAME=$_N; MX_DB_USER=$_U; MX_DB_PASSWORD=$_W
 fi
