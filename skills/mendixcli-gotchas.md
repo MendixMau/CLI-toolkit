@@ -45,6 +45,12 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
 
 ## Server and sessions
 
+- **A cloud session that is already running never gets the `mendix` MCP tools** (#30): `.mcp.json` is read when Claude Code
+  starts, before `bin/mendix-serve.sh start`. Use `bin/mcp-call.py read|apply '<forms>' --project <App>` from the shell,
+  `(start-app! 'keep-data)` included; it closes its session, so the next call is not refused with 409 (V 0.0.7-beta, 2026-12-09).
+- **An 11.12 app needs JDK 21** (CE6208, "needs Java 21"); 11.16+ needs 25. `bin/mendix-java.sh` reads
+  `mendix show-java-version` and picks it (V 0.0.7-beta, 2026-12-09).
+
 - **The MCP server serves ONE client.** A client that leaves without an HTTP DELETE of its session blocks the
   server: every later client gets HTTP 409 "already has an agent connected". Claude Code closes its session; a curl
   probe does not. Script probes only through `bin/mcp-call.py` (always DELETEs), and only when no Claude session is

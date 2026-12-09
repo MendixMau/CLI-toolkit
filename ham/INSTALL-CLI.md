@@ -8,9 +8,9 @@ Mendix CLI now has a release channel (internal for now, public later). Use it in
 Pin the version, so every project and every cloud session builds with the same CLI:
 
 ```sh
-curl -fsSL https://artifacts.rnd.mendix.com/mendix-cli/channels/install.sh | sh -s -- --version 0.0.4-beta --no-modify-path
+curl -fsSL https://artifacts.rnd.mendix.com/mendix-cli/channels/install.sh | sh -s -- --version 0.0.7-beta --no-modify-path
 export PATH="$HOME/.local/bin:$PATH"     # or let the script add it: drop --no-modify-path
-mendix --version                          # mendix 0.0.4-beta (2026-12-03), ... Mendix 11.17.0, MPR v2
+mendix --version                          # mendix 0.0.7-beta (2026-12-08), ... Mendix 11.17.0, MPR v2
 bin/mendix-bin.sh                         # the line the kit's scripts will use
 ```
 
@@ -19,11 +19,24 @@ bin/mendix-bin.sh                         # the line the kit's scripts will use
   (`stable.json` is not published yet and returns 403).
 - Update: run it again with the new `--version`. Remove: `sh -s -- --uninstall`.
 - Windows: `irm https://artifacts.rnd.mendix.com/mendix-cli/channels/install.ps1 | iex`; to pin, run it as
-  `& ([scriptblock]::Create((irm .../install.ps1))) -Version 0.0.4-beta`.
+  `& ([scriptblock]::Create((irm .../install.ps1))) -Version 0.0.7-beta`.
 - A curl install carries no quarantine flag, so the macOS rc 137 kill of an unzipped binary does not happen.
 - `mendix agents setup` registers the CLI's MCP server with every coding agent it finds (Claude Code, Codex, Copilot,
   Gemini, Claude Desktop) and replaces an older agent package. Run `mendix agents list` first; it is not needed for the
   kit's scripts.
+
+## JDK and MxBuild (Linux, no Studio Pro)
+
+- **The JDK follows the app's version:** Mendix 11.16+ apps need Java 25, Mendix 11.12 apps need Java 21
+  (`mendix show-java-version <mpr>` prints the major). `bin/mendix-java.sh` picks it per project.
+- **Java 25 without an apt package** (Ubuntu 24.04 has none): the Oracle build, free to use (NFTC), checked against its sha256:
+  `curl -fsSLO https://download.oracle.com/java/25/latest/jdk-25_linux-x64_bin.tar.gz`, compare with the `.sha256` file beside it,
+  then `mkdir -p ~/.local/share/jdk25 && tar -xzf jdk-25_linux-x64_bin.tar.gz -C ~/.local/share/jdk25 --strip-components=1`.
+  `bin/mendix-java.sh` looks in `~/.local/share/jdk<N>`. Java 21: `apt-get install openjdk-21-jdk-headless`.
+- **MxBuild:** `mendix toolchain download` (11.17.0, 8 s, about 820 MB) and `mendix toolchain download 11.12.8` for 11.12 apps;
+  `mendix toolchain list` shows what each metamodel builds with. 11.16 needs `mendix toolchain download 11.16.1`.
+- **An 11.12 app:** `MENDIX_METAMODEL=11.12` on every command (`init-project.sh --blank` included). Smoke:
+  `ham/SMOKE-LINUX-0.0.7-beta.md`.
 
 ## 0.0.4-beta against the 2026-11-25 build
 
