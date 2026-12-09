@@ -223,6 +223,14 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
 ## Found on Linux x64 (smoke run 2026-11-18, 11.16.1; learnings L-19..L-23)
 
 - `(set-security-level! 'Off)` fails `MML2002`; it wants the lowercase symbol `'off`. (V 11.16.1, L-22)
+- **A demo-user password is model content.** `add-demo-user!` stores it in the ProjectSecurity unit (`app/mprcontents/...mxunit`),
+  and `(set-demo-users! #f)` leaves it there: one build pushed it in 10 commits. Remove the users, then grep:
+  `(for-each remove-element! (select (unit 'ProjectSecurity) (selector ProjectSecurity (part demoUsers))))` + `(save!)`,
+  then `grep -rlF "$DEMO_PW" app/ --exclude-dir=.mendix-cache` prints nothing, before every commit. Route: build loop,
+  "Demo passwords". (V 0.0.7-beta, 2026-12-09)
+- **Never `<cmd> | grep -q` under `set -o pipefail`**: grep exits on the first match, the writer dies of SIGPIPE, the
+  pipeline fails and `set -e` stops the script mid-way (a demo script died after writing the secret, before clearing it).
+  Capture, then match: `out=$(python3 bin/mcp-call.py apply ...); case "$out" in *saved*) ;; *) exit 1 ;; esac`. (2026-12-09)
 - A demo-user password under 12 characters fails `CW8465`: use 12+. `bin/mendix-postgres-run.sh` refuses a short `MX_ADMIN_PASSWORD` for the same reason. (V 11.16.1, L-22)
 - The trial licence caps concurrent sessions; the app answers HTTP `402` once the cap is hit: restart the runtime, do not retry in a loop. (V 11.16.1, L-22)
 - `create-portable-package` refuses an output file that exists: `bin/mendix-gate.sh build` uses a fresh `mktemp` dir; delete or rename the file when calling it by hand. (V 11.16.1, L-21)
