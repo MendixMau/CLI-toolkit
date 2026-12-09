@@ -92,6 +92,15 @@ page-bundle cycle in the gotchas), one `shot()`, open the PNG, the four question
 `start-app!` result (URL, `applied`); it carries sign-in passwords. `(app-log 'error)` before guessing at a failure.
 A constant added or a module imported: `bin/mendix-constants.sh body` through apply, `(save!)` alone, start (B-2).
 
+**Demo passwords** (app rule 8). One per session, in the environment only, 12+ characters (CW8465):
+`export DEMO_PW="$(python3 -c 'import secrets; print("Demo-" + secrets.token_urlsafe(12))')"`. Never a file under
+`~/.*-secrets` or `~/.mxtk-secrets`: the project's settings deny reads there, and a wrapper that reads one is refused.
+Rows write `"@@DEMO_PW@@"` and are sent as `"$(bin/row.sh body <row> | sed "s|@@DEMO_PW@@|$DEMO_PW|g")"`; journeys read
+`process.env.DEMO_PW` (`tests/lib.js`). The password is stored in the model, so before every commit: remove the demo
+users (`(for-each remove-element! (select (unit 'ProjectSecurity) (selector ProjectSecurity (part demoUsers))))`, then
+`(save!)`), check that `grep -rlF "$DEMO_PW" app/ --exclude-dir=.mendix-cache` prints nothing, and apply the demo row again
+at the next app start. `(set-demo-users! #f)` alone leaves the password in `app/` (field: in git for 10 commits).
+
 **Restarts are the slow part, not builds.** Mendix CLI 11.16 has no hot reload: every `start-app!` packages and
 restarts the runtime, and browser test passes cost far more than builds (pilot project fix round: builds 3 to 6 s,
 browser tests 31 to 56 min per arm). So:
