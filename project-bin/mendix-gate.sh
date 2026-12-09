@@ -13,7 +13,8 @@
 #          has no "Could not find value for constant"; then it is stopped. No Java or no Python: says
 #          "package start NOT RUN: <why>" and the gate result stands on the build alone. MXTK_PKG_WAIT (240) seconds.
 #
-# Every build strips the dev-only MicroflowConstants custom setting from the package (field round 3, a build whose
+# A build with --keep or --run (so `build release`) strips the dev-only MicroflowConstants custom setting from the
+# package; a plain build deletes its zip anyway (field round 3, a build whose
 # release package started with every constant empty while this gate read PASS): bin/run-settings.scm writes it into
 # the Default configuration for the dev runtime (B-2), create-portable-package copies it into
 # etc/configurations/Default.conf, and there the JSON string replaces the runtime.params.MicroflowConstants object
@@ -82,16 +83,38 @@ print('package: dev-only MicroflowConstants custom setting stripped from etc/con
 PYEOF
 }
 
+# pkg_stop: stop the package runtime started by run_package (TERM, then KILL after 20 s). Safe to call twice.
+pkg_stop() {
+  [ -n "${pid:-}" ] || pid=$(cat "${out_dir:-/nonexistent}/package.pid" 2>/dev/null)
+  [ -n "${pid:-}" ] || return 0
+  kill "$pid" 2>/dev/null; j=0; while kill -0 "$pid" 2>/dev/null && [ $j -lt 20 ]; do sleep 1; j=$((j+1)); done
+  kill -9 "$pid" 2>/dev/null; pid=""
+}
+# pkg_abort: the gate was interrupted (or died) while a package was unzipped or running: stop the runtime, remove the
+# unzipped package, and the whole temp dir unless --keep. A JVM left with its admin port open is the failure this
+# prevents (review of field round 3: SIGTERM during the wait loop left both behind).
+pkg_abort() {
+  pkg_stop
+  [ -n "${out_dir:-}" ] && case "$out_dir" in "${TMPDIR:-/tmp}"/mendix-gate.*)
+    rm -rf "$out_dir/run"; [ "$keep" = 1 ] || rm -rf "$out_dir" ;; esac
+}
+
 # run_package <out_dir> → unzip <out_dir>/app.zip into <out_dir>/run, start it once, report, stop. 0 PASS, 1 FAIL, 3 NOT RUN.
 run_package() {
-  d="$1/run"; py=$(find_py) || { echo "package start NOT RUN: no Python 3 (needed for free ports)"; return 3; }
+  d="$1/run"; pid=""; py=$(find_py) || { echo "package start NOT RUN: no Python 3 (needed for free ports)"; return 3; }
   [ -n "${JAVA_HOME:-}" ] && [ -x "$JAVA_HOME/bin/java" ] || { echo "package start NOT RUN: no JAVA_HOME for this project's Java (bin/mendix-java.sh)"; return 3; }
+  case "$MENDIX" in *mendix-linux)  # container mode: the host JDK was never resolved; the package runs on Java 25
+    jv=$("$JAVA_HOME/bin/java" -version 2>&1)
+    case "$jv" in *'version "25'*) ;; *) echo "package start NOT RUN: \$JAVA_HOME/bin/java is not Java 25 (container mode)"; return 3 ;; esac ;;
+  esac
   command -v unzip >/dev/null 2>&1 || { echo "package start NOT RUN: no unzip"; return 3; }
-  mkdir -p "$d" && unzip -q "$1/app.zip" -d "$d" || { echo "package start NOT RUN: unzip failed"; return 3; }
+  command -v curl >/dev/null 2>&1 || { echo "package start NOT RUN: no curl"; return 3; }
+  trap 'pkg_abort' EXIT; trap 'pkg_abort; trap - EXIT; exit 130' INT; trap 'pkg_abort; trap - EXIT; exit 143' TERM
+  mkdir -p "$d" && unzip -q "$1/app.zip" -d "$d" || { echo "package start NOT RUN: unzip failed"; trap - EXIT INT TERM; return 3; }
   ports=$("$py" -c 'import socket
 ss=[socket.socket() for _ in range(2)]
 [s.bind(("127.0.0.1",0)) for s in ss]
-print(" ".join(str(s.getsockname()[1]) for s in ss))') || { echo "package start NOT RUN: no free port"; return 3; }
+print(" ".join(str(s.getsockname()[1]) for s in ss))') || { echo "package start NOT RUN: no free port"; trap - EXIT INT TERM; return 3; }
   hp=${ports% *}; ap=${ports#* }; pw="Gate-$("$py" -c 'import secrets; print(secrets.token_urlsafe(18))')"
   # Inline lines appended to the package's own Default.conf (an include of a separate file is ignored, L-20).
   printf '\n# >>> mendix-gate package start\nruntime.http.port = %s\nadmin.port = %s\nadmin.adminPassword = "%s"\nruntime.params.ApplicationRootUrl = "http://localhost:%s/"\n# <<< mendix-gate package start\n' \
@@ -106,7 +129,7 @@ print(" ".join(str(s.getsockname()[1]) for s in ss))') || { echo "package start 
     sleep 2; i=$((i+2))
   done
   code=000; [ "$verdict" = started ] && { sleep 3; code=$(curl -s -m 10 -o /dev/null -w '%{http_code}' "http://127.0.0.1:$hp/" 2>/dev/null); }
-  kill "$pid" 2>/dev/null; j=0; while kill -0 "$pid" 2>/dev/null && [ $j -lt 20 ]; do sleep 1; j=$((j+1)); done; kill -9 "$pid" 2>/dev/null
+  pkg_stop; trap - EXIT INT TERM
   miss=$(grep -o "Could not find value for constant '[^']*'" "$log" | sort -u | head -5 | tr '\n' ' ')
   if [ "$verdict" = started ] && [ "$code" = 200 ] && [ -z "$miss" ]; then
     echo "GATE package start PASS (runtime started on $hp, / answered 200, every constant resolved; stopped)"; return 0
