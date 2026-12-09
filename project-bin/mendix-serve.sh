@@ -48,7 +48,7 @@ external() {  # something answers on the port and it is not ours
   [ -n "$c" ] && [ "$c" != 000 ]
 }
 holder() {  # pid:port of another `mendix run-mcp-server --http` process that serves THIS .mpr (any port), else nothing
-  for hp in $(ps -eo pid=,args= 2>/dev/null | awk '/run-mcp-server .*--http --port/ && !/awk/ {print $1}'); do
+  for hp in $(ps -eo pid=,args= 2>/dev/null | awk '/[r]un-mcp-server .*--http --port/ {print $1}'); do
     [ "$hp" = "$(cat "$pidf" 2>/dev/null)" ] && continue
     cmd=$(ps -p "$hp" -o command= 2>/dev/null); arg=$(printf %s "$cmd" | sed -nE 's/.*run-mcp-server ([^ -][^ ]*).*/\1/p')
     hport=$(printf %s "$cmd" | sed -nE 's/.*--port ([0-9]+).*/\1/p')
