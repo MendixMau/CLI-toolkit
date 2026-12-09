@@ -100,13 +100,23 @@ mexpect "run before T-16 → reason names the planned id" "$d" 'NO RUN OF THIS M
 head -1 "$JM/with-module-column.results.jsonl" > "$WORK/first.jsonl"
 d="$(mproject failonly "$JM/plan-with-module-column.TEST-PLAN.md" "$WORK/first.jsonl" Core Packing)"
 mexpect "a FAIL step discharges its own module" "$d" 'PENDING — 1 of 2 discharged; NOT DONE: Packing '
+# The same captured plan with its Module cells written as code / bold / lower case (`Packing`, **Dashboard**,
+# core): markdown and case are not part of the name. Review of round 2: `Packing` read "no TEST-PLAN row names it".
+awk -F'|' 'BEGIN{OFS="|"} $2 ~ /T-/ { gsub(/^ +| +$/, "", $3); n = split($3, a, /, */); $3 = "";
+  for (i = 1; i <= n; i++) { v = a[i]; if (v == "Dashboard") v = "**" v "**"; else if (v == "Core") v = "core"; else v = "`" v "`";
+    $3 = $3 (i > 1 ? ", " : " ") v } $3 = $3 " " } { print }' "$JM/plan-with-module-column.TEST-PLAN.md" > "$WORK/marked.md"
+grep -q '`Packing`' "$WORK/marked.md" && grep -q '\*\*Dashboard\*\*' "$WORK/marked.md" && grep -q '| core |' "$WORK/marked.md" \
+  && ok "marked-up plan derived (backticks, bold, lower case)" || bad "could not derive the marked-up plan"
+# shellcheck disable=SC2086
+d="$(mproject marked "$WORK/marked.md" "$JM/with-module-column.results.jsonl" $PT)"
+mexpect "Module cells in backticks/bold/lower case still map → 6 of 6" "$d" 'journeys +PASS — 6 of 6 discharged'
 # A module the plan never names.
 d="$(mproject unplanned "$JM/plan-with-module-column.TEST-PLAN.md" "$JM/with-module-column.results.jsonl" Core Reporting)"
 mexpect "a module no row names → PENDING with that reason" "$d" 'Reporting\(no TEST-PLAN row names this module\)'
 # Captured plan with no Module column: nothing can be mapped, said once.
 d="$(mproject nocol "$JM/plan-no-module-column.TEST-PLAN.md" "$JM/no-module-column.results.jsonl" MasterData PurchaseRequests)"
 mexpect "plan without a Module column → PENDING 0 of 2" "$d" 'PENDING — 0 of 2 discharged'
-mexpect "plan without a Module column → reason stated once" "$d" 'NO RUN OF THIS MODULE: MasterData PurchaseRequests — TEST-PLAN.md has no table with a Module column'
+mexpect "plan without a Module column → reason stated once" "$d" 'NO RUN OF THIS MODULE: MasterData PurchaseRequests — TEST-PLAN.md has no table with a Module column: add a `Module` column'
 d="$(mproject noplan - "$JM/with-module-column.results.jsonl" Core)"
 mexpect "no TEST-PLAN.md → PENDING with reason" "$d" 'Core — no docs/progress/TEST-PLAN.md'
 # Runs that prove only that the runner started: still no run, whatever the plan says.

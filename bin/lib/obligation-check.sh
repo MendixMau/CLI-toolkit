@@ -456,11 +456,15 @@ _ob_journeys_results_ran() {
       if (trim(c[mc]) ~ /^:?-+:?$/) next
       tid = trim(c[ic]); m = c[mc]; gsub(/[,;\/]/, " ", m)
       k = split(m, ms, /[[:space:]]+/)
-      for (j = 1; j <= k; j++) if (ms[j] == mod) { planned = planned " " tid; if (tid in ran) ok = 1 }
+      # Tokens compared without markdown (`Packing`, **Packing**) and case-insensitively.
+      for (j = 1; j <= k; j++) {
+        t = ms[j]; gsub(/[`*]/, "", t)
+        if (t != "" && tolower(t) == tolower(mod)) { planned = planned " " tid; if (tid in ran) ok = 1 }
+      }
     }
     END {
       if (ok) exit 0
-      if (!seen) printf "TEST-PLAN.md has no table with a Module column"
+      if (!seen) printf "TEST-PLAN.md has no table with a Module column: add a `Module` column to the journeys table (`| Id | Module | ... |`)"
       else if (planned == "") printf "no TEST-PLAN row names this module"
       else printf "planned%s, none in tests/results.jsonl", planned
       exit 1

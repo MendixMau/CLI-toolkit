@@ -132,7 +132,7 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   a test that spans modules lists them, `Packing, Approval`). The `journeys` obligation (gate-check 5) counts a
   module only through a test id this column gives it and a step line for that id in `tests/results.jsonl` (PASS or
   FAIL; green is Stage 6's question). Without the column every module stays owed:
-  `NO RUN OF THIS MODULE: Core Roster — TEST-PLAN.md has no table with a Module column`. A module whose tests have
+  `NO RUN OF THIS MODULE: Core Roster — TEST-PLAN.md has no table with a Module column: add a ...`. A module whose tests have
   not run: `Dashboard(planned T-16, none in tests/results.jsonl)`.
 - Every entity row (lead or build-agent): open `security-is-not-a-later-script.md` first. The entity and its
   access rules go in the same apply; ready means `(role-matrix 'M)` and `(access-view 'M)` show the grants.
