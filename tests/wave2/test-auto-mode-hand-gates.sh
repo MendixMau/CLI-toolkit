@@ -104,6 +104,22 @@ P="$(mkproj t6 auto "| 3 | Module boundaries: Orders, Approval | CONFIRMED | con
 sed -i.bak 's/^Interview mode: auto$/Interview mode: steering/' "$P/PROJECT.md"; rm -f "$P/PROJECT.md.bak"; O="$(run "$P")"
 case "$(line "$O" 3)$(line "$O" 4)$(line "$O" 6)" in *PASS*PASS*PASS*) ok "steering: confirmed rows pass 3, 4 and 6" ;; *) bad "steering after confirm: $(line "$O" 6)" ;; esac
 
+echo "== T7: RELEASE CANDIDATE (auto-mode) — named line when the ✋ confirmations are all that fails Stage 6 =="
+# The register is CAPTURED from an unattended field build (fixtures/auto-mode-register/CAPTURE.md).
+CAP="$(cd "$(dirname "$0")" && pwd)/fixtures/auto-mode-register/decisions-table.md"
+RCL='Stage 6: RELEASE CANDIDATE (auto-mode) — all Stage 6 checks PASS;'
+want=$(grep -cE '^\| *[0347] \|.*consentBy: auto-mode' "$CAP")
+P="$(mkproj t7 auto "" "")"
+{ sed -n '1,/^## Decisions/p' "$P/PROJECT.md"; echo; cat "$CAP"; } > "$P/PROJECT.md.new" && mv "$P/PROJECT.md.new" "$P/PROJECT.md"
+O="$(run "$P")"
+case "$(line "$O" 6)" in *FAIL*"underlying check: PASS"*) ok "captured register: Stage 6 verdict stays FAIL" ;; *) bad "captured register Stage 6: $(line "$O" 6)" ;; esac
+case "$O" in *"$RCL $want ✋ decision(s) await a person: PROJECT.md:"*) ok "the RELEASE CANDIDATE line names all $want ids" ;; *) bad "no/incorrect RC line: $(printf '%s\n' "$O" | grep 'RELEASE CANDIDATE')" ;; esac
+"$GATE" --no-html "$P" 6 >/dev/null 2>&1; rc=$?; [ "$rc" = 1 ] && ok "exit code unchanged (1)" || bad "exit $rc with a release candidate"
+P="$(mkproj t7b auto "$AUTO3" "$AUTO4")"; rm -f "$P/test-report.html"; O="$(run "$P")"
+case "$O" in *"RELEASE CANDIDATE"*) bad "RC printed while a Stage 6 check itself is not green: $(line "$O" 6)" ;; *) ok "no RC line while a Stage 6 check is not green" ;; esac
+P="$(mkproj t7c auto "| 3 | Module boundaries | CONFIRMED | consentBy: Product owner, consentAt: 2026-11-06 |" "| 4 | Plan | CONFIRMED | consentBy: Product owner, consentAt: 2026-11-06 |")"; O="$(run "$P")"
+case "$O" in *"RELEASE CANDIDATE"*) bad "RC line after every decision is confirmed" ;; *) ok "no RC line once confirmed (Stage 6 PASS)" ;; esac
+
 rm -rf "$WORK"
 echo ""; echo "passed: $PASS  failed: $FAIL"
 [ "$FAIL" -eq 0 ]
