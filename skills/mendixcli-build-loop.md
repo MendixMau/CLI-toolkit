@@ -20,7 +20,7 @@ mxcli command, `ROUTING-MENDIXCLI.md` gives the translation; a command it does n
 | Kit skills | `skills/mendixcli-gotchas.md` (traps, verified status per line), `skills/mendixcli-idioms.md` (forms agents guess wrong) | this toolkit |
 | Row script | `scripts/<row>.scm`, line 1 `(import (scheme base) (mendix))`, no `(save!)`, committed with the row | the project |
 | Context pack | `bin/mendixcli-pack.sh <Module> <row> --out docs/packs/<Module>-<row>.md` | the project |
-| Gates | `bin/mendix-gate.sh check <row>` (every row, ~2 s), `bin/mendix-gate.sh build <row>` (MxBuild, ~90 s+) | log `docs/progress/GATE-LOG.tsv` |
+| Gates | `bin/mendix-gate.sh check <row>` (every row, ~2 s), `bin/mendix-gate.sh build <row>` (MxBuild, ~90 s+; also after EVERY row that writes an access rule or an XPath: `check` read 0 errors where MxBuild found 17 CE0161/CE0117) | log `docs/progress/GATE-LOG.tsv` |
 | Shell route | `bin/row.sh lint|dry|apply|body <row>` | when no server runs |
 | App | `(start-app! 'keep-data)` through apply (lead only, MCP only); shell fallback `bin/app-run.sh` = `mendix run-app <mpr>` | port from the Default configuration |
 | Constants | `bin/mendix-constants.sh body` through apply, then `(save!)`, after every constant change or import | uses `tools/mfconst-sync.scm` when the harness put it there |
@@ -58,7 +58,7 @@ DRY    mcp__mendix__read  script=$(bin/row.sh body <row>)  project=<Name> branch
 APPLY  mcp__mendix__apply same body, same branch           ends with its own verification views
 MERGE  apply: (merge! 'h-<row> 'check)  then apply: (merge! 'h-<row>)          (lead; skip when written on main)
 SAVE   apply: (save!)                                      ALONE, or as the LAST form: a save before a failing form stays done
-GATE   bin/mendix-gate.sh check <row>                      0 errors, else fix before the next row
+GATE   bin/mendix-gate.sh check <row>                      0 errors, else fix before the next row; + `build <row>` when it wrote an access rule or XPath
 LOG    one line in docs/progress/METRICS.md (row, start, end, gate, loops); commit at the checkpoint the plan names
 ```
 
@@ -81,7 +81,7 @@ microflow, one page with a URL, one nav item, one demo user role → `bin/mendix
 ## When MxBuild runs
 
 `mendix check` is a subset of MxBuild. Run `bin/mendix-gate.sh build`:
-after every Marketplace import (then `update-widgets!` per module, then the build), after a module's last row,
+after every row that writes an access rule or an XPath (`check` does not parse them: CE0161, CE0117), after every Marketplace import (then `update-widgets!` per module, then the build), after a module's last row,
 before the app start a test run depends on (`start-app!` builds too, but its errors arrive as an app failure), and
 at Stage 6 and 7 close. Never `mendix create-portable-package` by hand into the project folder or its parent.
 

@@ -101,6 +101,11 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
   form in `mendixcli-idioms.md`. The service answers at `/<location>/...`, no `/rest/` added. (V 0.0.7-beta, 2026-12-09)
 - **The CLI's checks are not MxBuild's.** CE0117, CE2729, CE0495 were caught only by an MxBuild build. That is why
   `bin/mendix-gate.sh build` runs at module close and before every test start. (rc.10)
+- **`mendix check` does not check XPath or association paths.** Row gates and `(project-diagnostics 'error)` read 0;
+  the first MxBuild found 17: 15× CE0161 (`System.owner` in an access rule or retrieve XPath on an entity whose
+  `hasOwner` is #f, the default; fix `(transform! (locate 'M.E (selector Entity (part generalization))) (lambda (r) (with r
+  'hasOwner #t)))`) and 2× CE0117 (`$It/M.PackItem_Sku/SkuCode`). Rule: `bin/mendix-gate.sh build` after every row that
+  writes an access rule or an XPath, not only at module close. (V 0.0.7-beta, 2026-12-09)
 - First `check-build` after new microflows can report a false CE0108/CE0115; a second build with no change is clean.
   Rerun once before you fix. (rc.10)
 
