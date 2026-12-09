@@ -2,8 +2,8 @@
 # bin/mendix-serve.sh start|stop|status|env — this project's Mendix CLI MCP server over HTTP.
 #
 # One server per project, ONE client per server (the server answers a second client with HTTP 409).
-# The server holds the .mpr open for writing: `mendix run-lisp` (writable) on this .mpr is refused while it runs;
-# `mendix check`, `mendix run-lisp --dry-run`, `mendix create-portable-package` and `mendix run-app` still work (they read the
+# The server holds the .mpr open for writing: `mendix run-scheme` (writable) on this .mpr is refused while it runs;
+# `mendix check`, `mendix run-scheme --dry-run`, `mendix create-portable-package` and `mendix run-app` still work (they read the
 # SAVED files). Unsaved changes live only in the server: stopping it drops them, so (save!) after every merge.
 #
 # Port: MENDIX_MCP_PORT, else the port in MENDIX_MCP_URL, else .mendix-port (written by init-project.sh).

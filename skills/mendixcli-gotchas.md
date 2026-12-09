@@ -22,7 +22,9 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
   project scripts find it. A staged rc.10 toolchain (`MENDIX_TOOLCHAIN=…/toolchain-11.16-rc10`) builds but its
   `app run` fails "Specified 'target' is invalid": don't use it (B-9). Java 25:
   `/Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home`. (V 11.16)
-- `mendix <command> --help` documents every command. 11.16.1 names: `run-lisp MPR [SCRIPT] [-e forms]` (project is
+- `mendix <command> --help` documents every command. 0.0.4-beta renamed `run-lisp`/`check-lisp` to `run-scheme`/`check-scheme`
+  (same flags; the old names are "unknown command"; `bin/row.sh` picks via `mendix_lang`) and the toolchain commands to
+  `toolchain list|find|set|download`. 11.16.1 names: `run-lisp MPR [SCRIPT] [-e forms]` (project is
   positional; `--project`/`-p` are gone), `check-lisp SCRIPT --mpr-file MPR`, `run-mcp-server MPR --http --port N`,
   `run-app MPR`, `create-portable-package MPR -o x.zip`, `export-skills <dir>`, `show-toolchain|find-toolchain|set-toolchain`,
   `download-toolchain`. `--check` is now `-n/--dry-run`. Exit codes: 0 ok, 100 bad arguments, 111 project not found,
@@ -48,8 +50,8 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
   probe does not. Script probes only through `bin/mcp-call.py` (always DELETEs), and only when no Claude session is
   connected. Fix for a stuck server: `bin/mendix-serve.sh stop && bin/mendix-serve.sh start` (unsaved changes lost,
   so save after every merge). (V 11.16)
-- **The server holds the project open for writing.** While it runs, a writable `mendix run-lisp` on the .mpr fails
-  "already open in another process (PID)". These still work, on the SAVED files: `mendix check`, `run-lisp --dry-run`,
+- **The server holds the project open for writing.** While it runs, a writable `mendix run-scheme` on the .mpr fails
+  "already open in another process (PID)". These still work, on the SAVED files: `mendix check`, `run-scheme --dry-run`,
   `create-portable-package`, `run-app` (11.16.0 verified; on 11.16.1 `mendix-gate.sh check` and `build` both PASSED beside a live server and a running app, saved model, Linux 2026-11-18, but L-23 below says stop the server: when in doubt stop it). So the gates (`bin/mendix-gate.sh`) and the context pack run beside the
   server; a change must be saved before a gate sees it. (V 11.16)
 - **11.16.0: the server log printed the token. 11.16.1 does not** ("Token: the one MENDIX_MCP_TOKEN gives."): the token
@@ -184,9 +186,9 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
   them before a long session and before each save: read lock.mdb as 64-byte slots from offset 128, `<QI` = txnid, pid.
   `unload-project!` and moving the cache dir aside do NOT free them (the server keeps its env object); only a server
   restart does, and in a harness arm the server is not yours. **Route that worked:** the failed `(save!)` had already
-  written main (check with `mendix run-lisp --dry-run` + `mendix check`); for the rest, copy the model files to
+  written main (check with `mendix run-scheme --dry-run` + `mendix check`); for the rest, copy the model files to
   `build/work-app/` (rsync without deployment, .mendix-cache, theme-cache, App.mpr.lock), run the row script there with
-  `mendix run-lisp build/work-app/App.mpr <file>` + `(save!)` last, gate the copy, rsync `mprcontents/` and
+  `mendix run-scheme build/work-app/App.mpr <file>` + `(save!)` last, gate the copy, rsync `mprcontents/` and
   `App.mpr` back (`--delete`), gate the project. Run the app with `bin/app-run.sh` (empty database). Keep every change in a
   script file so a lost in-memory branch can be replayed. (V 11.16, B-37)
 - **`bin/mendix-gate.sh build` rewrites the project's `deployment/web`.** A runtime that is still running the previous
@@ -199,7 +201,7 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
   four planner timers; check, build and five journeys stayed green, only a backend-down test exposed it (no `Scheduler:` line
   in the start log). Rule: a change to an existing flow starts from its CURRENT `microflow-view` and edits that; the lead
   compares step counts of every replaced flow against the last commit before merging (a git worktree of that commit +
-  `mendix run-lisp --dry-run --value -e "(microflow-view 'M.F)"`), and reads the start log for the after-startup's own log
+  `mendix run-scheme --dry-run --value -e "(microflow-view 'M.F)"`), and reads the start log for the after-startup's own log
   lines after every start. (V 11.16, arm H fix round 1)
 
 ## Found on Linux x64 (smoke run 2026-11-18, 11.16.1; learnings L-19..L-23)
