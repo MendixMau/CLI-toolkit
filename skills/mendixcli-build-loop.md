@@ -158,6 +158,9 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   (race script, both parties, offline reload, calendar months and feeds, backend down, acting user from the session), `wiring-sweep.md`, `monkey-test.md` (rules
   ported to a lib.js script), `module-review.md` app-wide, with the test-agent and review-agent above. Gate: `bin/gate-check.sh <root> 6`.
   There is no DB assertion instrument on the built-in database: the data rung reads back in the UI as a second role.
+  Once before Stage 6 closes, run the journeys after a start on an EMPTY database (a fresh clone, or `(stop-app!)`
+  then `(start-app!)`; a plain start while the app runs keeps the data): a fresh-clone run found an after-startup flow
+  that failed there ("The password cannot be empty", exit 101) which every start on the build's own data had hidden.
 - Stage 7 (greenfield = close, migration = cutover decision): `bin/mendix-gate.sh build release --keep` produces the
   portable package outside the project (path printed); record it in PROJECT.md. `(export-package! "dir")` writes an
   .mpk for a hand-off. Then `close-the-loop.md`: a Mendix CLI trap → `docs/progress/FINDINGS.md` and one line in
