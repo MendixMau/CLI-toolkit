@@ -764,11 +764,11 @@ else
   if [ -n "$_TK_BRANCH" ] && [ "$_TK_BRANCH" != "main" ]; then
     warn "Toolkit clone ($TOOLKIT_ROOT) is on branch '$_TK_BRANCH', not main — this sync may be reading rules main has already replaced."
   elif [ -n "$_TK_BRANCH" ]; then
-    _TK_BEHIND="$(git -C "$TOOLKIT_ROOT" rev-list --count "HEAD..origin/master" 2>/dev/null || true)"
+    _TK_BEHIND="$(git -C "$TOOLKIT_ROOT" rev-list --count "HEAD..origin/main" 2>/dev/null || true)"
     if [ -z "$_TK_BEHIND" ]; then
-      echo "Toolkit clone: on master; could not compare against origin/master (no network / no such ref here)."
+      echo "Toolkit clone: on main; could not compare against origin/main (no network / no such ref here)."
     elif [ "$_TK_BEHIND" != "0" ]; then
-      warn "Toolkit clone ($TOOLKIT_ROOT) is $_TK_BEHIND commit(s) behind origin/master — git pull --ff-only before trusting this sync."
+      warn "Toolkit clone ($TOOLKIT_ROOT) is $_TK_BEHIND commit(s) behind origin/main — git pull --ff-only before trusting this sync."
     fi
   fi
 fi
@@ -992,7 +992,7 @@ fi
 # old wording (optional "N. " number prefix kept) is rewritten, and only the `git push`; part; a line edited
 # by hand no longer matches and is left alone. Re-running is a no-op. BSD awk / bash 3.2 safe.
 _GP_OLD='**Never**: `git push`;'
-_GP_NEW='**Never**: force-push (`git push --force` / `-f`) or push to the default branch (push your own working branch, e.g. the session'"'"'s outcome branch);'
+_GP_NEW='**Never**: force-push (`git push --force` / `-f`) or push to the default branch unless the project'"'"'s own brief says that is where work is reported (otherwise push your own working branch, e.g. the session'"'"'s outcome branch);'
 _gp_has_old() { awk -v a="$_GP_OLD" '
   { match($0, /^([0-9]+\. )?/); if (substr($0, RLENGTH + 1, length(a)) == a) f = 1 }
   END { exit f ? 0 : 1 }' "$1"; }

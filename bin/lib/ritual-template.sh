@@ -51,9 +51,9 @@ The toolkit's rules change; your memory of them is stale by default. At the star
 session that will touch the pipeline:
 
 1. \`git -C $t pull --ff-only\`
-2. If \`git -C $t branch --show-current\` isn't \`main\` (or the branch the project's brief pins), or the pull above could not
+2. If \`git -C $t branch --show-current\` isn't \`master\`, or the pull above could not
    fast-forward, say so before trusting anything you read from the clone — a session on a stale
-   or off-main toolkit branch can re-stamp a rule main already replaced (real incident,
+   or non-master toolkit branch can re-stamp a rule master already replaced (real incident,
    2026-09-16). \`bin/sync-project.sh\` reports the same check on every sync.
 3. \`$t/bin/status.sh <project-root> --brief\` — three lines: where the project is,
    what is done and overdue, and the ONE next action. Post them in chat as the session's first

@@ -86,7 +86,7 @@ mxtk_resume_template "$TOOLKIT_ROOT" | write_new "$PROJECT_DIR/docs/progress/RES
 TOOLKIT_SHA="$(git -C "$TOOLKIT_ROOT" rev-parse --short HEAD 2>/dev/null || echo "(not a git clone)")"
 TOOLKIT_BRANCH="$(git -C "$TOOLKIT_ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)"
 # The engine the register names is the one that runs, not a version written into this script.
-MENDIX_VERSION_LINE="$("${MENDIX:-mendix}" --version 2>/dev/null | grep -v '^Picked up' | head -1)"; [ -n "$MENDIX_VERSION_LINE" ] || MENDIX_VERSION_LINE="Mendix CLI (version unreadable)"
+MENDIX_VERSION_LINE="$({ "${MENDIX:-mendix}" --version 2>/dev/null || true; } | grep -v '^Picked up' | head -1 || true)"; [ -n "$MENDIX_VERSION_LINE" ] || MENDIX_VERSION_LINE="Mendix CLI (version unreadable)"
 { cat <<EOF
 # PROJECT.md — ${PROJECT_NAME} Decision Register
 
