@@ -62,6 +62,18 @@ if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'older than the last model c
   ok "result older than the last GATE-LOG row fails and says what to do"
 else bad "stale result should fail with a re-run instruction" "rc=$RC $OUT"; fi
 
+# 2b. round 4: the release build's own rows change no model and must not stale the tests before them.
+# Row label, gate and result columns are captured from field GATE-LOGs (ham-build-packtrack
+# docs/progress/GATE-LOG.tsv: `release build PASS 118`, `release package-start PASS 21`;
+# ham-build-dispute-orchestration: `CardOps:release build PASS 31`); only the times are moved onto
+# this fixture's timeline (after the 11:00 results).
+d="$(mk release)"
+printf '2026-11-09 12:00:00\trelease\tbuild\tPASS\t118\n2026-11-09 12:01:00\trelease\tpackage-start\tPASS\t21\n2026-11-09 12:02:00\tCardOps:release\tbuild\tPASS\t31\n' >> "$d/docs/progress/GATE-LOG.tsv"; verdict "$d"
+[ "$RC" -eq 0 ] && ok "release build/package-start rows (PackTrack, Dispute shapes) do not stale the tests" || bad "release rows should not stale the proof" "rc=$RC $OUT"
+printf '2026-11-09 12:30:00\tcore-04\tcheck\tPASS\t7\n' >> "$d/docs/progress/GATE-LOG.tsv"; verdict "$d"
+if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'older than the last model change'; then ok "a check row after the release build still stales them"
+else bad "a model row after release should stale" "rc=$RC $OUT"; fi
+
 # 3. non-PASS result (newest run of T-02 failed)
 d="$(mk nonpass)"
 ts2="$("$PY" -c 'from datetime import datetime;print(datetime(2026,11,9,11,30,0).astimezone().isoformat())')"

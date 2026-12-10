@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="th">
+    <head>
+        <meta charset="utf-8" />
+        <title>PackTrack — เข้าสู่ระบบ</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+
+        {{themecss}} {{appicons}} {{manifest}} {{startupimages}}
+    </head>
+
+    <body>
+        <div class="loginpage">
+            <div class="loginpage-left">
+                <div class="loginpage-image"></div>
+            </div>
+            <div class="loginpage-right">
+                <div class="loginpage-formwrapper">
+                    <p class="pt-eyebrow">PACKTRACK SYSTEM</p><h2 id="loginHeader">เข้าสู่ระบบ</h2><p class="pt-sub">ใช้รหัสพนักงานและรหัสผ่านเดิม</p>
+                    <form id="loginForm" class="loginpage-form" autocomplete="off">
+                        <div>
+                            <div id="loginMessage" class="alert alert-danger"></div>
+                            <div class="form-group">
+                                <label class="control-label" id="usernameLabel" for="usernameInput">รหัสพนักงาน</label>
+                                <div class="inputwrapper">
+                                    <input
+                                        id="usernameInput"
+                                        class="form-control"
+                                        type="text"
+                                        placeholder="เช่น EMP001"
+                                        autocorrect="off"
+                                        autocapitalize="none"
+                                        autocomplete="off"
+                                    />
+                                    <span class="glyphicon glyphicon-user"></span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="control-label" id="passwordLabel" for="passwordInput">รหัสผ่าน</label>
+                                <div class="inputwrapper">
+                                    <input
+                                        id="passwordInput"
+                                        class="form-control"
+                                        type="password"
+                                        placeholder="กรอกรหัสผ่าน"
+                                        autocorrect="off"
+                                        autocapitalize="none"
+                                        autocomplete="off"
+                                    />
+                                    <span class="glyphicon glyphicon-eye-close" id="passwordToggle"></span>
+                                </div>
+                            </div>
+                            <button id="loginButton" type="submit" class="btn btn-primary btn-lg">เข้าสู่ระบบ</button>
+                        </div>
+                    </form>
+                    <p class="pt-register">ยังไม่มีบัญชี? <a id="registerLink" href="/index.html">สมัครสมาชิก</a></p>
+                </div>
+            </div>
+            <div class="loginpage-logo">
+                <img src="logo.png" role="presentation" height="45" alt="" />
+            </div>
+        </div>
+
+        <script src="js/login_i18n.js?{{cachebust}}"></script>
+        <script src="js/login.js?{{cachebust}}"></script>
+        <script src="js/toggle-password.js?{{cachebust}}"></script>
+    </body>
+</html>

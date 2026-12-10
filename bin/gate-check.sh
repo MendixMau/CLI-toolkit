@@ -2269,6 +2269,16 @@ check_stage_5() {
     src=" (from the committed docs/progress/look-summary.tsv, $(awk -F'\t' '$1=="as-of"{print "as of " $2; exit}' "$summ"); the ledger is not in this checkout)"
   fi
   [ -n "$scope" ] && rows="$(printf '%s\n' "$rows" | awk -F'\t' -v m="$scope" 'index($2, m ".") == 1')"
+  # Round 4: a structural divergence from the wireframe that a LOOK recorded (WIREFRAME-MATCH ...
+  # = diverges) and nobody fixed or accepted holds the module close. Read from the obligation
+  # check, which ran above (MXTK_OB_DIVERGE). Field: PackTrack's "P2 Home still diverges from the
+  # wireframe: plain text KPIs, no KPI tiles" sat through several passes and the module closed.
+  local _dv="${MXTK_OB_DIVERGE:-}"
+  if [ -n "$scope" ]; then case "$_dv" in *" $scope."*) ;; *) _dv="" ;; esac; fi
+  if [ -n "$_dv" ]; then
+    echo "FAIL|look: structural divergence(s) from the wireframe, not fixed or accepted:$_dv — fix the page and re-LOOK, or record 'Accepted divergence <Module>/<Page>: <reason>' in PROJECT.md (CONFIRMED; ASSUMED under Interview mode: auto) — module-review.md 4d"
+    return
+  fi
   [ -n "$rows" ] || { check_stage_manual; return; }
 
   # PROOF-OF-LOOK citations, once: "Module.Page<TAB>shot-mtime" per citation with a real shot.
@@ -2344,7 +2354,8 @@ test_surface_hit() {
 # Kit round 2 (pilot project round 2: Stage 6 close counted fix-run results; rules 1/8/9 passed as "partial").
 # Prints nothing when the Stage 6 proof is a run of the final build, else "FAIL|<what to do>" or "PENDING|<what to do>".
 #  1. Every test id (T-<n>) named in STAGE6-CLOSE.md has records in tests/results.jsonl, its newest run is all PASS,
-#     and that run is newer than the last row of docs/progress/GATE-LOG.tsv (the last model change or gate run).
+#     and that run is newer than the last row of docs/progress/GATE-LOG.tsv (the last model change or gate run;
+#     `release` build/package-start rows excluded: they change no model).
 #  2. App rules 1, 8, 9 each have a line "app-rule <n>: PASS <evidence>" or "app-rule <n>: N/A <reason>" in STAGE6-CLOSE.md.
 #  3. A line "app-rule <n>: partial ..." (any rule, STAGE6-CLOSE.md or TEST-PLAN.md) fails unless DECISIONS.md has a
 #     dated line "YYYY-MM-DD ... ACCEPTED-RISK: ... rule <n> ...".
@@ -2431,8 +2442,17 @@ def ts(v):
         d = d.astimezone()
     return d.timestamp()
 last_change = None
+# Round 4: `bin/mendix-gate.sh build release` (row `release`, or `<App>:release` in a several-apps
+# repo) packages and starts the model it is given; it writes nothing to the model. Its build and
+# package-start rows are not a model change, so they do not make the tests before them stale.
+# Every model change is followed by a check row of its own (mendixcli-build-loop.md: check after
+# EVERY row), and those still count. Field: PackTrack and Dispute re-ran full suites only because
+# the release build's row was newer than the tests.
+release_re = re.compile(r"^(?:[^:\s]+:)?release$", re.I)
 for ln in rd(os.path.join(prog, "GATE-LOG.tsv")).splitlines()[1:]:
     c = ln.split("\t")
+    if len(c) >= 3 and release_re.match(c[1].strip()) and c[2].strip().lower() in ("build", "package-start"):
+        continue
     if c and c[0].strip():
         try:
             t = ts(c[0].strip())
@@ -2462,7 +2482,7 @@ for i in ids:
         problems.append("%s: last run is %s, not PASS: fix it and re-run" % (i, "/".join(st)))
         continue
     if last_change is not None and max(x["_ts"] for x in newest) < last_change:
-        problems.append("%s: last PASS is older than the last model change or gate run in GATE-LOG.tsv (%s): re-run it against the final build"
+        problems.append("%s: last PASS is older than the last model change or gate run in GATE-LOG.tsv (%s; release build rows not counted): re-run it against the final build"
                         % (i, datetime.fromtimestamp(last_change).strftime("%Y-%m-%d %H:%M:%S")))
 if problems:
     out("FAIL", "Stage 6 proof is not a run of the final build. " + "; ".join(problems)
@@ -4268,7 +4288,16 @@ for stage in "${STAGE_NAMES[@]}"; do
     # source ledger does not block (review of round 2: a PENDING Stage 2 must not read as a candidate).
     _rc_ledger_ok=1
     case "$LEDGER_STATUS" in FAIL|PENDING) [ "$RC_S1" = WAIVED ] && [ "$RC_S2" = WAIVED ] || _rc_ledger_ok=0 ;; esac
-    [ "$status" = "PASS" ] && [ -z "$RC_PRIOR_BAD" ] && [ "$_rc_ledger_ok" = 1 ] && RC6="Stage 6: RELEASE CANDIDATE (auto-mode) — all Stage 6 checks PASS; $AUTO_HAND_N ✋ decision(s) await a person: $AUTO_HAND_IDS (verdict stays FAIL until each is confirmed or overturned)"
+    # Round 4: and no obligation is still open (PENDING, STALE, FAULT, FAIL, or final-look not yet
+    # due). Field: PackTrack printed RELEASE CANDIDATE while its look obligation read STALE, and the
+    # obligations roll-up is informational everywhere else, so nothing stopped it.
+    if [ "$status" = "PASS" ] && [ -z "$RC_PRIOR_BAD" ] && [ "$_rc_ledger_ok" = 1 ]; then
+      if [ -n "${MXTK_OB_OPEN:-}" ]; then
+        RC6="Stage 6: NOT A RELEASE CANDIDATE — the Stage 6 checks pass, but obligation(s) are still owed: $MXTK_OB_OPEN (the Obligation lines above say what each needs)"
+      else
+        RC6="Stage 6: RELEASE CANDIDATE (auto-mode) — all Stage 6 checks PASS; $AUTO_HAND_N ✋ decision(s) await a person: $AUTO_HAND_IDS (verdict stays FAIL until each is confirmed or overturned)"
+      fi
+    fi
     note="$AUTO_HAND_N hand-gate decision(s) assumed by auto-mode and not yet confirmed: $AUTO_HAND_IDS — nothing ships until a person confirms or overturns each (any status, consentBy a person; interview-protocol.md §\"What \`auto\` obliges you to do\") · underlying check: $status — $note"
     status="FAIL"
   fi
