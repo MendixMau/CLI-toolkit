@@ -62,7 +62,9 @@ gc "$P" build-ready
 case "$out" in *"BUILD-READY: N/A (Build type: poc)"*) ok "P1 verdict line says N/A (Build type: poc)" ;; *) bad "P1 verdict line says N/A" "$(printf '%s\n' "$out" | grep BUILD-READY)" ;; esac
 case "$out" in *"NOT EVALUATED for open questions"*|*"Gate BLOCKED"*) bad "P1 no open-questions escalation" ;; *) ok "P1 no open-questions escalation (no sme-questions.md needed)" ;; esac
 [ ! -f "$P/.mpr-snapshots/.build-ready-pass" ] && ok "P1 no build-ready stamp written for a POC" || bad "P1 no build-ready stamp written"
-case "$out" in *"agent(s) still have unfilled"*) ok "P1 the checklist still prints (informational)" ;; *) bad "P1 the checklist still prints" ;; esac
+# The agents row of the checklist: upstream's init leaves agent placeholders unfilled, the Mendix CLI fork's
+# init fills every one ("not set at init: see PROJECT.md"), so here the row reads "all 7 agents present".
+case "$out" in *"agent(s) still have unfilled"*|*"all 7 agents present"*) ok "P1 the checklist still prints (informational)" ;; *) bad "P1 the checklist still prints" ;; esac
 mkp; setline "$P/PROJECT.md" "Build type" full; setline "$P/PROJECT.md" "Interview mode" auto
 gc "$P" build-ready
 [ "$rc" != 0 ] && case "$out" in *"BUILD-READY: FAIL"*) true ;; *) false ;; esac \
