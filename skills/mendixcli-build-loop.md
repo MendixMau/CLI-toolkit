@@ -51,6 +51,10 @@ flow that changes shared state, uses REST, works offline or shows a calendar.
 
 ## One row
 
+**Before a module's first row**: `architecture/modules/<M>/module-brief.md` exists, written by ba-agent per
+`module-brief.md`, every Ready-check box ticked. No brief, no script: `bin/mendixcli-pack.sh` refuses the module and names
+unticked boxes. Field: packtrack built 5 of 6 modules with no brief; the operator could write status/decision fields (QA B2).
+
 ```
 PACK   bin/mendixcli-pack.sh <Module> <row> --out docs/packs/<Module>-<row>.md   (exit 1: a Reads element is missing -> merge that row first)
 WRITE  scripts/<row>.scm                                   (lead, or build-agent on its branch)
@@ -59,7 +63,8 @@ APPLY  mcp__mendix__apply same body, same branch           ends with its own ver
 MERGE  apply: (merge! 'h-<row> 'check)  then apply: (merge! 'h-<row>)          (lead; skip when written on main)
 SAVE   apply: (save!)                                      ALONE, or as the LAST form: a save before a failing form stays done
 GATE   bin/mendix-gate.sh check <row>                      0 errors, else fix before the next row; + `build <row>` when it wrote an access rule or XPath
-LOG    one line in docs/progress/METRICS.md (row, start, end, gate, loops); commit at the checkpoint the plan names
+LOG    one line in docs/progress/METRICS.md (row, start, end, gate, loops); commit at the checkpoint the plan names,
+       with the model: git commit -- scripts/<row>.scm app/<App>.mpr app/mprcontents docs/progress/GATE-LOG.tsv
 ```
 
 Batching (the server skill rule): gather what a row needs in ONE read that returns a list, and do the row in ONE apply.
@@ -103,8 +108,9 @@ A constant added or a module imported: `bin/mendix-constants.sh body` through ap
 Rows write `"@@DEMO_PW@@"` and are sent as `"$(bin/row.sh body <row> | sed "s|@@DEMO_PW@@|$DEMO_PW|g")"`; journeys read
 `process.env.DEMO_PW` (`tests/lib.js`). The password is stored in the model, so before every commit: remove the demo
 users (`(for-each remove-element! (select (unit 'ProjectSecurity) (selector ProjectSecurity (part demoUsers))))`, then
-`(save!)`), check that `grep -rlF "$DEMO_PW" app/ --exclude-dir=.mendix-cache` prints nothing, and apply the demo row again
-at the next app start. `(set-demo-users! #f)` alone leaves the password in `app/` (field: in git for 10 commits).
+`(save!)`), check that `grep -rlF --exclude-dir=.mendix-cache "$DEMO_PW" app/` prints nothing (`DEMO_PW` empty matches
+every file: say so and stop; run the scan once on a value that IS in the model), and apply the demo row again
+at the next app start. Other substituted secrets: gotchas, "Model secrets". `(set-demo-users! #f)` alone leaves the password in `app/` (field: in git for 10 commits).
 
 **Restarts are the slow part, not builds.** Mendix CLI 11.16 has no hot reload: every `start-app!` packages and
 restarts the runtime, and browser test passes cost far more than builds (pilot project fix round: builds 3 to 6 s,
