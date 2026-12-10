@@ -150,7 +150,7 @@ Everything from Gate: SYNTAX/MODEL onward is the phase gate; the writing steps w
 
 **Verification is scoped: once per gate, not once per script.** Gate: SYNTAX/MODEL and the per-row `check` are the only per-row checks; what else runs per row is the project's **Pipeline mode** (below). Journeys, the 390 + 1280 LOOK and the polish loop run **once at module close** (`module-review.md` stage 4), and `bin/gate-check.sh` runs once per gate round, not after every apply. What re-runs after a change, by whom, and when the full suite runs (per PROJECT.md `## Test strategy`, never batch close) is `testing-shape.md` §3. Repeating a pass the artifacts already prove is the over-testing the toolkit measured: UI-only changes re-proven 5 to 10 times.
 
-**Pipeline mode:** PROJECT.md `Pipeline mode:`, asked at intake (Q14); no line = `balanced`. This table is the single source for the mxcli route; on the Mendix CLI route the table is in `mendixcli-build-loop.md` ("Pipeline mode"), and the fidelity percentages here and in `module-review.md` do not apply there: `page-fidelity.js` was cut, the LOOK is written; `testing-shape.md`, `ui-loop.md` and `module-review.md` point here.
+**Pipeline mode:** PROJECT.md `Pipeline mode:`, asked at intake (Q15); no line = `balanced`. This table is the single source for the mxcli route; on the Mendix CLI route the table is in `mendixcli-build-loop.md` ("Pipeline mode"), and the fidelity percentages here and in `module-review.md` do not apply there: `page-fidelity.js` was cut, the LOOK is written; `testing-shape.md`, `ui-loop.md` and `module-review.md` point here.
 
 | | high-speed | balanced (default) | high-quality |
 |---|---|---|---|
