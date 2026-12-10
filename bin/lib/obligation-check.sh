@@ -529,6 +529,44 @@ _ob_has_denominator() {
     <<<"$(head -c 4000 "$1" 2>/dev/null | tr -d '\r\0')"
 }
 
+# _ob_denom_shortfall <artifact> → prints "N of M — K short" and returns 0 when the FIRST denominator the
+# artifact states counts fewer than it owes and the shortfall is not accounted for; returns 1 when N = M,
+# when no denominator can be read (that is _ob_has_denominator's NO DENOMINATOR, not this), or when the
+# artifact lists exactly M − N `NOT DONE: <reason>` (or `NOT DONE — <reason>`, must-haves.md's form) lines.
+#
+# WHY (upstream #898, round 4 field run 2026-12). _ob_has_denominator only asks that SOME "N of M" is
+# there, so "3 of 8 pages" discharged look and "5 of 40" discharged sweep. Roostercommissie's sweeps
+# read "10 of 30 interactive elements swept" (20 NOT SWEPT) and its final LOOK "20 of 24 pages", and
+# every one discharged. A denominator is a promise about coverage; a shortfall nobody named is a pass
+# not performed on the rest.
+# The first denominator is read from the text with <style>/<script> blocks and tags removed, so CSS
+# such as `16/9` never counts; "N of M" wins over the slash form in that line.
+_ob_denom_shortfall() {
+  local f="$1" line frag n m k
+  line="$(tr -d '\r\0' < "$f" 2>/dev/null | awk '
+      { l = $0 }
+      skip { if (l ~ /<\/(style|script)>/) { sub(/.*<\/(style|script)>/, "", l); skip = 0 } else next }
+      { while (match(l, /<(style|script)[^>]*>/)) {
+          pre = substr(l, 1, RSTART - 1); rest = substr(l, RSTART + RLENGTH)
+          if (match(rest, /<\/(style|script)>/)) l = pre " " substr(rest, RSTART + RLENGTH)
+          else { l = pre; skip = 1; break } }
+        gsub(/<[^>]*>/, " ", l); print l }' \
+    | grep -iE -m1 -- '[0-9]+[[:space:]]+of[[:space:]]+[0-9]+|[0-9]+[[:space:]]*/[[:space:]]*[0-9]+')"
+  # Not `|| return 1` on the assignment: grep -m1 closes the pipe early, awk takes SIGPIPE, and under
+  # pipefail a long report would read "no denominator" (found on Roostercommissie's Committee review).
+  [ -n "$line" ] || return 1
+  frag="$(printf '%s' "$line" | grep -oiE -m1 '[0-9]+[[:space:]]+of[[:space:]]+[0-9]+' | head -1)"
+  [ -n "$frag" ] || frag="$(printf '%s' "$line" | grep -oE -m1 '[0-9]+[[:space:]]*/[[:space:]]*[0-9]+' | head -1)"
+  n="${frag%%[!0-9]*}"; m="${frag##*[!0-9]}"
+  [ -n "$n" ] && [ -n "$m" ] || return 1
+  n=$((10#$n)); m=$((10#$m))
+  [ "$n" -lt "$m" ] || return 1
+  k="$(tr -d '\r' < "$f" | sed 's/<[^>]*>/ /g' | grep -oE 'NOT DONE[[:space:]]*(:|—|–|-)[[:space:]]*[^[:space:]]' | wc -l | tr -d ' ')"
+  [ "$k" -eq $((m - n)) ] && return 1
+  printf '%s of %s — %s short' "$n" "$m" "$((m - n))"
+  return 0
+}
+
 # _ob_stale <project-root> <artifact>  → prints "<hash>+<n>" and returns 0 if the mark has
 # expired; returns 1 if current, unstamped, or unmeasurable.
 #
@@ -1152,7 +1190,7 @@ mxtk_obligations_report() {
     [ "$ob" = "final-look" ] && needs_stamp=1
     [ "$ob" = "prototype-look" ] && needs_proto=1
     local total=0 done_n=0 waived_n=0 failed="" incomplete="" noctl="" negv pending="" faulted="" stale="" noproof="" unstamped="" noproto="" norun="" nomap="" nomap_all="" why="" u hit reason stale_at proof_why candidates c newest
-    local is_login=0 login_file="" nologin="" nowfm="" wfm_n=0 wfm_m=0 diverge="" brief_note="" bf rdy applied
+    local short="" is_login=0 login_file="" nologin="" nowfm="" wfm_n=0 wfm_m=0 diverge="" brief_note="" bf rdy applied
     while IFS= read -r u; do
       [ -n "$u" ] || continue
       total=$((total+1))
@@ -1223,6 +1261,8 @@ mxtk_obligations_report() {
         [ -n "$c" ] || continue
         [ -n "$newest" ] || newest="$c"
         if [ "$denom" = "yes" ] && ! _ob_has_denominator "$c"; then continue; fi
+        # skeleton keeps its own reading of N < M (INCOMPLETE, _ob_negative_verdict).
+        if [ "$denom" = "yes" ] && [ "$ob" != skeleton ] && _ob_denom_shortfall "$c" >/dev/null; then continue; fi
         if [ "$ob" = "journeys" ] && ! _ob_journeys_ran "$c"; then continue; fi
         if [ "$needs_stamp" = 1 ] && [ -z "$(_ob_valid_at_stamps "$c")" ]; then continue; fi
         if [ "$needs_proto" = 1 ] && [ -z "$(_ob_proto_stamp "$c")" ]; then continue; fi
@@ -1276,6 +1316,8 @@ mxtk_obligations_report() {
       # would send them to the wrong place.
       elif [ "$denom" = "yes" ] && ! _ob_has_denominator "$newest"; then
         faulted="$faulted $u"
+      elif [ "$denom" = "yes" ] && [ "$ob" != skeleton ] && why="$(_ob_denom_shortfall "$newest")"; then
+        short="$short $u($why)"
       elif [ "$needs_stamp" = 1 ] && [ -z "$(_ob_valid_at_stamps "$newest")" ]; then
         unstamped="$unstamped $u"
       elif [ "$needs_proto" = 1 ] && [ -z "$(_ob_proto_stamp "$newest")" ]; then
@@ -1321,13 +1363,14 @@ mxtk_obligations_report() {
         printf 'Obligation %-10s   ALSO NOT DONE:%s\n' "$ob" "$pending"
         MXTK_OB_N_PENDING=$((MXTK_OB_N_PENDING+1))
       fi
-    elif [ -n "$faulted" ] || [ -n "$noproof" ] || [ -n "$unstamped" ] || [ -n "$noproto" ] || [ -n "$nowfm" ]; then
+    elif [ -n "$faulted" ] || [ -n "$noproof" ] || [ -n "$unstamped" ] || [ -n "$noproto" ] || [ -n "$nowfm" ] || [ -n "$short" ]; then
       local why_bits=""
       if [ "$ob" = "brief" ]; then
         [ -n "$faulted" ] && why_bits="BUILT WITHOUT A BRIEF:$faulted — write architecture/modules/<Module>/module-brief.md (skills/module-brief.md): its access table and test plan are what the build and the tests read"
       else
         [ -n "$faulted" ] && why_bits="NO DENOMINATOR:$faulted — a pass that cannot say what it covered has not covered it"
       fi
+      [ -n "$short" ] && why_bits="${why_bits:+$why_bits; }DENOMINATOR SHORT:$short — the first N of M the mark states must be M of M, or list each missing item as a 'NOT DONE: <reason>' line (upstream #898)"
       [ -n "$nowfm" ] && why_bits="${why_bits:+$why_bits; }NO WIREFRAME-MATCH:$nowfm — the project has wireframes; each looked-at page owes one line 'WIREFRAME-MATCH: <Module>.<Page> = match | diverges: <what> | no wireframe' (module-review.md 4d)"
       [ -n "$unstamped" ] && why_bits="${why_bits:+$why_bits; }NO VALID AT:$unstamped — an unstamped final LOOK can never go stale, so it is treated as no report (stamp it with the commit it was true at)"
       [ -n "$noproto" ] && why_bits="${why_bits:+$why_bits; }NO PROTOTYPE-SHA:$noproto — a prototype LOOK must name the assembled page it looked at (copy the sha256 assemble-prototype.js prints)"
@@ -1388,6 +1431,7 @@ mxtk_obligations_report() {
       [ -n "$failed" ] && [ -n "$nowfm" ] && printf 'Obligation %-10s   NO WIREFRAME-MATCH:%s — each looked-at page owes one WIREFRAME-MATCH line (module-review.md 4d)\n' "$ob" "$nowfm"
       MXTK_OB_DIVERGE="$MXTK_OB_DIVERGE$diverge"
     fi
+    [ -n "$failed" ] && [ -n "$short" ] && printf 'Obligation %-10s   DENOMINATOR SHORT:%s — M of M, or one NOT DONE: <reason> line per missing item (upstream #898)\n' "$ob" "$short"
     [ -n "$_ob_v" ] && MXTK_OB_OPEN="$MXTK_OB_OPEN${MXTK_OB_OPEN:+, }$ob $_ob_v"
     [ -n "$noctl" ] && printf 'Obligation %-10s   NO CONTROL VERDICT RECORDED:%s — summary.tsv has no positive-control PASS/FINDING row (--quick, or the control rung did not run); the journeys ran, but nothing shows they can fail\n' \
       "$ob" "$noctl"
