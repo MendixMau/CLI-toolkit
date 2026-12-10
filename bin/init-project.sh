@@ -103,6 +103,10 @@ Permission profile: project
 Unit tests default: no
 Gate mode: check
 Pipeline mode: balanced
+Must-haves: bound
+
+<!-- Must-haves: bound = every module with pages owes docs/progress/must-haves/<Module>.md at module close
+     (skills/must-haves.md, obligation row must-haves). Same line sync-project.sh writes on a first sync. -->
 
 <!-- Pipeline mode (intake Q14; no line = balanced): high-speed = per row the gate only;
      balanced = plus one LOOK at 1280 of a changed page and one run of the journeys that reach it;
