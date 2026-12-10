@@ -133,8 +133,10 @@ if [ -n "$BUILD" ] && [ -n "$cb" ] && [ "$cb" != "$BUILD" ] && has_kick_row "Bui
 fi
 civ="$(printf '%s' "$cur_iv" | tr '[:upper:]' '[:lower:]')"; civ="${civ%%[!a-z]*}"
 case "$civ" in attended) civ=steering ;; unattended) civ=auto ;; esac
-if [ -n "$IVIEW" ] && [ -n "$civ" ] && [ "$civ" != "$IVIEW" ]; then
-  refuse="${refuse}  Interview mode: the register says '$cur_iv', this call says '$IVIEW'"$'\n'
+# Like Build type: the Mendix CLI fork's init-project.sh writes a default `Interview mode:` line, which is
+# not a declaration until a Stage-P Decisions row records it; kickoff replaces it.
+if [ -n "$IVIEW" ] && [ -n "$civ" ] && [ "$civ" != "$IVIEW" ] && has_kick_row "Interview mode"; then
+  refuse="${refuse}  Interview mode: the register says '$cur_iv', this call says '$IVIEW' (a Decisions row records it)"$'\n'
 fi
 if [ -n "$refuse" ]; then
   echo "kickoff: REFUSED — $REG already declares something else; nothing was written:" >&2

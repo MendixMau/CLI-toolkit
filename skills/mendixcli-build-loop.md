@@ -113,7 +113,7 @@ browser tests 31 to 56 min per arm). So:
 - Batch fixes: apply and check all rows of one flow, then one restart and one test pass, never restart per fix.
 - Run only the tests for the flows you touched between restarts; the full browser suite at module close and Stage 6.
 
-**Pipeline mode** (PROJECT.md `Pipeline mode:`, intake Q14; no line or an unknown value = `balanced`; env
+**Pipeline mode** (PROJECT.md `Pipeline mode:`, intake Q15; no line or an unknown value = `balanced`; env
 `MXTK_PIPELINE_MODE` wins; `bin/status.sh` prints the active mode). It sets how much runs between restarts:
 
 | | high-speed | balanced (default) | high-quality |
