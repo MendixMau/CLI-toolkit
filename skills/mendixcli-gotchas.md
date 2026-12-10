@@ -37,13 +37,19 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
   **`~/.local/share/mendix-cli/toolchains.txt` is shared by both CLI builds**: set `MENDIX_HOME` to a separate folder
   when you test, or you change what the live build uses. (V 11.16.1)
 - **Linux host (x64 or arm64): JDK 25 is mandatory.** Without it `check` fails `CE6208 ... Java 25` and packaging fails `System Java 25 is required`.
-  Fix: `apt-get install openjdk-25-jdk-headless`; the scripts find it through `bin/mendix-java.sh` (order: `MENDIX_JAVA_HOME`, `JAVA_HOME` if 25, macOS java_home, `/usr/lib/jvm/*25*`, `java` on PATH). (V 11.16.1 Linux x64, L-18)
+  Fix: `apt-get install openjdk-25-jdk-headless`; the scripts find it through `bin/mendix-java.sh` (the major per app, see Server and sessions). (V 11.16.1 Linux x64, L-18)
 - **Linux host with the native CLI: skip the container.** `MENDIX_BIN=<cli>/mendix`; `mendix-container.sh up` then does nothing. The container route was written for macOS + colima; it is proven on Linux x86_64 only (macOS/colima and arm64 unproven). (V 11.16.1, L-25)
 - A Mac cannot use `~/.mxcli/mxbuild/11.16.0` (Linux ELF), and 11.16.1 has no macOS arm64 MxBuild download. Linux CLI zips exist (x64, arm64) for a cloud container. (B-10)
 
 - **CLI folder moved (Wave 0):** the scripts look for the CLI at `$MENDIX_ENGINE_DIR/mendix-cli/mendix` (default `~/Mendix/engine/mendix-cli/mendix`) and container mode mounts `$MENDIX_ENGINE_DIR/mendix-cli-linux-<amd64|arm64>` with its toolchain state in `$MENDIX_ENGINE_DIR/mx-home-linux` (an existing `mx-home-linux` in the old folder is NOT picked up: `mkdir -p` makes an empty one, so the toolchain downloads again; move it too). A CLI still in an older folder is not found: move it or set `MENDIX_BIN` / `MENDIX_ENGINE_DIR` / `MENDIX_LINUX_CLI`. (kit rule)
 
 ## Server and sessions
+
+- **A cloud session that is already running never gets the `mendix` MCP tools** (#30): `.mcp.json` is read when Claude Code
+  starts, before `bin/mendix-serve.sh start`. Use `bin/mcp-call.py read|apply '<forms>' --project <App>` from the shell,
+  `(start-app! 'keep-data)` included; it closes its session, so the next call is not refused with 409 (V 0.0.7-beta, 2026-12-09).
+- **An 11.12 app needs JDK 21** (CE6208, "needs Java 21"); 11.16+ needs 25. `bin/mendix-java.sh` reads
+  `mendix show-java-version` and picks it (V 0.0.7-beta, 2026-12-09).
 
 - **The MCP server serves ONE client.** A client that leaves without an HTTP DELETE of its session blocks the
   server: every later client gets HTTP 409 "already has an agent connected". Claude Code closes its session; a curl

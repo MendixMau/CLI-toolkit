@@ -272,4 +272,4 @@ for l in .mendix-serve/ .mendix-cache/ deployment/ app/.mendix-cache/ app/deploy
   mxtk_gitignore_ensure "$gi" "$l" "$l" || true
 done
 [ "$SOURCES_MODE" = ignore ] && { mxtk_gitignore_ensure "$gi" "sources/" "sources/" || true; }
-say "done. Next: eval \"\$(bin/mendix-serve.sh env)\" && bin/mendix-serve.sh start, then start Claude Code in $PROJECT_DIR"
+say "done. Next: bin/mendix-serve.sh start && eval \"\$(bin/mendix-serve.sh env)\", then start Claude Code in $PROJECT_DIR (a cloud session that is already running: use bin/mcp-call.py read/apply)"
