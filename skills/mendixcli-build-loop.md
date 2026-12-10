@@ -52,7 +52,8 @@ flow that changes shared state, uses REST, works offline or shows a calendar.
 ## One row
 
 **Before a module's first row**: `architecture/modules/<M>/module-brief.md` exists, written by ba-agent per
-`module-brief.md`, every Ready-check box ticked. No brief, no script: `bin/mendixcli-pack.sh` refuses the module and names
+`module-brief.md` (or a `## Module brief — <M>` section of the build plan), every Ready-check box ticked (the pack box
+excepted). No brief, no script: `bin/mendixcli-pack.sh` refuses the module and names
 unticked boxes. Field: packtrack built 5 of 6 modules with no brief; the operator could write status/decision fields (QA B2).
 
 ```
@@ -108,7 +109,7 @@ A constant added or a module imported: `bin/mendix-constants.sh body` through ap
 Rows write `"@@DEMO_PW@@"` and are sent as `"$(bin/row.sh body <row> | sed "s|@@DEMO_PW@@|$DEMO_PW|g")"`; journeys read
 `process.env.DEMO_PW` (`tests/lib.js`). The password is stored in the model, so before every commit: remove the demo
 users (`(for-each remove-element! (select (unit 'ProjectSecurity) (selector ProjectSecurity (part demoUsers))))`, then
-`(save!)`), check that `grep -rlF --exclude-dir=.mendix-cache "$DEMO_PW" app/` prints nothing (`DEMO_PW` empty matches
+`(save!)`), check that `grep -rlF --exclude-dir=.mendix-cache -e "$DEMO_PW" app/` prints nothing (`DEMO_PW` empty matches
 every file: say so and stop; run the scan once on a value that IS in the model), and apply the demo row again
 at the next app start. Other substituted secrets: gotchas, "Model secrets". `(set-demo-users! #f)` alone leaves the password in `app/` (field: in git for 10 commits).
 
