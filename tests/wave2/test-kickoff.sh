@@ -22,6 +22,8 @@
 #   K7  no --by: nothing is CONFIRMED (rows ASSUMED "no person named", markers say so); a re-run
 #       with --by <person> upgrades kickoff's own rows and markers to CONFIRMED, then is idempotent
 #   K8  steering with no --build-type: Q16 is left unanswered and listed first, no Build type row
+#   K9  a hand-declared Interview mode (not init's default value, no Stage-P row) is refused: exit 3,
+#       files byte-identical (review of #55, F3); init's own default line is still replaced (K2, K4)
 #   K6  --mode change records `Change an existing app`, which the shared tokeniser reads as
 #       existing-app-change
 set -uo pipefail
@@ -125,6 +127,13 @@ mkp; ko "$P" --mode requirements-driven --interview steering --by "the sponsor"
 [ "$rc" = 0 ] && case "$out" in *"Still to ask in chat (Interview mode: steering): Q16 Q2"*) true ;; *) false ;; esac \
   && [ -z "$(sec "$P" 16 | grep -iE '^(answered|assumed|unverified)')" ] && ! grep -q '^| P | Build type' "$P/PROJECT.md" \
   && ok "K8 Q16 unanswered and listed first, no Build type row" || bad "K8 Q16 unanswered" "$(printf '%s\n' "$out" | grep 'Still'; grep '^| P |' "$P/PROJECT.md")"
+
+echo "-- K9: a hand-declared Interview mode with no Decisions row"
+mkp; sed -i.bak 's/^Interview mode: .*/Interview mode: auto/' "$P/PROJECT.md" && rm -f "$P/PROJECT.md.bak"
+grep -q '^| P | Interview mode' "$P/PROJECT.md" && bad "K9 setup: no Stage-P row expected" || true
+cp -R "$P" "$WORK/k9-before"; ko "$P" --mode requirements-driven --build-type full --interview steering --by "the sponsor"
+[ "$rc" = 3 ] && same "$P" "$WORK/k9-before" && case "$out" in *"Interview mode: the register says 'auto'"*) true ;; *) false ;; esac \
+  && ok "K9 hand-declared auto is not overwritten: exit 3, nothing written" || bad "K9 hand-declared auto" "rc=$rc $(grep '^Interview mode' "$P/PROJECT.md")"
 
 echo "-- K6: change an existing app"
 mkp; ko "$P" --mode change --build-type full --interview assist

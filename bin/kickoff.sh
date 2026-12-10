@@ -131,12 +131,19 @@ cb="$(printf '%s' "$cur_build" | tr '[:upper:]' '[:lower:]')"; cb="${cb%%[!a-z]*
 if [ -n "$BUILD" ] && [ -n "$cb" ] && [ "$cb" != "$BUILD" ] && has_kick_row "Build type"; then
   refuse="${refuse}  Build type: the register says '$cur_build' (a Decisions row records it), this call says '$BUILD'"$'\n'
 fi
-civ="$(printf '%s' "$cur_iv" | tr '[:upper:]' '[:lower:]')"; civ="${civ%%[!a-z]*}"
-case "$civ" in attended) civ=steering ;; unattended) civ=auto ;; esac
-# Like Build type: the Mendix CLI fork's init-project.sh writes a default `Interview mode:` line, which is
-# not a declaration until a Stage-P Decisions row records it; kickoff replaces it.
-if [ -n "$IVIEW" ] && [ -n "$civ" ] && [ "$civ" != "$IVIEW" ] && has_kick_row "Interview mode"; then
-  refuse="${refuse}  Interview mode: the register says '$cur_iv', this call says '$IVIEW' (a Decisions row records it)"$'\n'
+# iv_norm <value> — the interview-mode token: first word, lower case, old spellings mapped
+# (attended/unattended upstream; `ask` is what this fork's init wrote before field round 1 = steering).
+iv_norm() { _v="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')"; _v="${_v%%[!a-z]*}"
+  case "$_v" in attended|ask) _v=steering ;; unattended) _v=auto ;; esac; printf '%s' "$_v"; }
+civ="$(iv_norm "$cur_iv")"
+# Like Build type: this fork's init-project.sh writes a default `Interview mode:` line, which is not a
+# declaration, so kickoff replaces it. Only that value, though: any other value with no Stage-P row was
+# written by a person and is refused like a recorded one (review of #55, F3: a hand-declared `auto`
+# was silently turned into `steering`). The default is read from init itself, so the two cannot drift.
+civ_init="$(iv_norm "$(sed -n 's/^Interview mode: *//p' "$TOOLKIT_DIR/bin/init-project.sh" | head -1)")"
+if [ -n "$IVIEW" ] && [ -n "$civ" ] && [ "$civ" != "$IVIEW" ] \
+   && { has_kick_row "Interview mode" || [ "$civ" != "$civ_init" ]; }; then
+  refuse="${refuse}  Interview mode: the register says '$cur_iv', this call says '$IVIEW'"$'\n'
 fi
 if [ -n "$refuse" ]; then
   echo "kickoff: REFUSED — $REG already declares something else; nothing was written:" >&2

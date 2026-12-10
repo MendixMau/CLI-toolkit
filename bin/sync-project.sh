@@ -572,6 +572,9 @@ elif [ -n "$INTAKE" ]; then
   MISSING_N=0
   while IFS= read -r _q; do
     [ -n "$_q" ] || continue
+    # Q1 is matched by its number and "Entry mode" prefix, not its text: its heading changed when
+    # greenfield was retired, and a text match appended a second Q1 (review of #55, F4).
+    case "$_q" in "Entry mode:"*) grep -q '^## 1\. Entry mode' "$INTAKE" && continue ;; esac
     if ! grep -Fxq -- "$_q" <<<"$(sed -n 's/^## [0-9][0-9]*\. //p' "$INTAKE")"; then
       MISSING_Q="$MISSING_Q$_q
 "
@@ -586,20 +589,30 @@ MXTK_Q_EOF
       if [ "$DRY_RUN" -eq 1 ]; then
         echo "Would update: $INTAKE — append $MISSING_N question(s) from the current template."
       else
+        # Each appended question keeps the template's own number when this intake does not use it
+        # (so Q16 Build type stays Q16, which kickoff.sh and poc-build.md read); otherwise it takes
+        # the next number above the highest in the file. Existing questions are never renumbered.
         _next=$(sed -n 's/^## \([0-9][0-9]*\)\..*/\1/p' "$INTAKE" | sort -n | tail -1)
         [ -n "$_next" ] || _next=0
+        _nums=""
         while IFS= read -r _q; do
           [ -n "$_q" ] || continue
-          _next=$((_next + 1))
+          _tn=$(mxtk_intake_question_section "$_q" | sed -n '1s/^## \([0-9][0-9]*\)\..*/\1/p')
+          if [ -n "$_tn" ] && ! grep -q "^## $_tn\. " "$INTAKE"; then _n=$_tn
+          else _next=$((_next + 1)); while grep -q "^## $_next\. " "$INTAKE"; do _next=$((_next + 1)); done; _n=$_next; fi
+          [ "$_n" -gt "$_next" ] && _next=$_n
           printf '\n' >> "$INTAKE"
           mxtk_intake_question_section "$_q" \
-            | sed "1s/^## [0-9][0-9]*\. /## $_next. /" >> "$INTAKE"
+            | sed "1s/^## [0-9][0-9]*\. /## $_n. /" >> "$INTAKE"
           printf '\n' >> "$INTAKE"
+          _nums="$_nums Q$_n"
         done <<MXTK_APPEND_EOF
 $MISSING_Q
 MXTK_APPEND_EOF
-        echo "Updated: $INTAKE — appended $MISSING_N question(s) from the current template,"
-        echo "         numbered from $((_next - MISSING_N + 1)). Existing answers untouched."
+        echo "Updated: $INTAKE — appended $MISSING_N question(s) from the current template, as$_nums."
+        echo "         Existing answers untouched."
+        _pq=$(sed -n 's/^## \([0-9][0-9]*\)\. Pipeline mode.*/\1/p' "$INTAKE" | head -1)
+        [ -n "$_pq" ] && [ "$_pq" != 15 ] && echo "         This intake keeps Pipeline mode at Q$_pq (the template asks it as Q15): bin/kickoff.sh is for a new project's intake, not this one."
         echo "         Stage P now FAILS until these are answered. That is the point: they were"
         echo "         never asked, and until today nothing in the gate could tell."
       fi
@@ -874,8 +887,15 @@ if [ -f "$PROJECT_DIR/PROJECT.md" ]; then
     # (exec.sh plan rule). A project with model work (an exec row in docs/BUILD-LOG.md, a
     # mdlsource/*.mdl script or a build plan) is past planning: adopt at 5. Without model work
     # nothing is adopted, and the stages it now owes are said out loud.
+    # Mendix CLI route: its model work is scripts/*.scm (project-bin/row.sh) and the app itself (an
+    # .mpr at the root, under app/ or apps/<App>/); greenfield in this fork was the Stage-5 door, so
+    # a greenfield project holding either is a build in progress (review of #55, F2).
     if [ -z "$POS_ADOPTED" ] && [ -z "$_gf_at" ] && case "$POS_READOUT" in ""|0|[Pp]) true ;; *) false ;; esac; then
-      if ls "$PROJECT_DIR"/mdlsource/*.mdl >/dev/null 2>&1 || [ -f "$PROJECT_DIR/architecture/build-plan.md" ] \
+      _gf_work=""
+      for _gf_f in "$PROJECT_DIR"/mdlsource/*.mdl "$PROJECT_DIR"/scripts/*.scm "$PROJECT_DIR"/*.mpr "$PROJECT_DIR"/app/*.mpr "$PROJECT_DIR"/apps/*/*.mpr; do
+        [ -f "$_gf_f" ] && { _gf_work=1; break; }
+      done
+      if [ -n "$_gf_work" ] || [ -f "$PROJECT_DIR/architecture/build-plan.md" ] \
          || { [ -f "$PROJECT_DIR/docs/BUILD-LOG.md" ] && awk '/^\| 20/ && !/🚫 blocked/ { f = 1; exit } END { exit !f }' "$PROJECT_DIR/docs/BUILD-LOG.md"; }; then
         _gf_at=5; _gf_why="model work present (readout: Stage ${POS_READOUT:-none})"
       fi
@@ -1446,6 +1466,8 @@ fi
 # --- 4a1. CI gate: .github/workflows/toolkit-gates.yml, create-if-absent ------------------------
 # The gate an agent cannot skip (bin/ci-gates.sh, on every push and PR). Never overwritten: a copy
 # that differs from templates/ci/toolkit-gates.yml is reported, not replaced (bin/lib/ci-template.sh).
+# Mendix CLI fork: templates/ci/ was not taken (the CI gate clones the public toolkit), so
+# mxtk_ci_install finds no template and returns 1: this step installs nothing here (CHANGELOG-HAM.md).
 if [ "$WIRED" -eq 1 ]; then
   . "$TOOLKIT_ROOT/bin/lib/ci-template.sh"
   mxtk_ci_install "$TOOLKIT_ROOT" "$PROJECT_DIR" "$DRY_RUN" sync && CHANGES=$((CHANGES + 1))
