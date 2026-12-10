@@ -153,7 +153,7 @@ EOF
 | Toolkit commit | see \`PROJECT.md\` \`Toolkit commit:\` | |
 | Project MPR | \`$MPR_REL\` | MCP \`project\` argument = \`$APP_NAME\` |
 | Mendix CLI | \`$MENDIX\` | full path, always; \`mendix help <cmd>\` |
-| MCP server | \`.mcp.json\` server \`mendix\` → tools \`mcp__mendix__read\` (dry run), \`mcp__mendix__apply\` (one transaction) | \`bin/mendix-serve.sh start|stop|status|env\`; defers to a server already on the port |
+| MCP server | \`.mcp.json\` server \`mendix\` → tools \`mcp__mendix__read\` (dry run), \`mcp__mendix__apply\` (one transaction) | \`bin/mendix-serve.sh start|stop|status|env\`; defers to a server already on the port. **Cloud session, or any session started before \`eval "\$(bin/mendix-serve.sh env)"\`** (\`mendix\` reports INVALID_CONFIG, no \`mcp__mendix__*\` tools): \`bin/mcp-call.py read|apply '<forms>'\` — it reads \`.mendix-port\` and the token file itself |
 | Row scripts | \`scripts/<row>.scm\` | line 1 \`(import (scheme base) (mendix))\`, no \`(save!)\` |
 | Gates | \`bin/mendix-gate.sh check|build|all <row>\` | log \`docs/progress/GATE-LOG.tsv\` |
 | Context packs | \`bin/mendixcli-pack.sh <Module> <row> --out docs/packs/<Module>-<row>.md\` | |
@@ -259,7 +259,7 @@ if _port="$(mxtk_mendix_port_ensure "$PROJECT_DIR" "$PY")"; then say "created .m
 mkdir -p "$PROJECT_DIR/bin" "$PROJECT_DIR/scripts" "$PROJECT_DIR/tests"
 for f in mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh mendixcli-pack.sh mcp-call.py run-settings.scm mendix-linux mendix-container.sh mendix-java.sh mendix-bin.sh mendix-postgres-run.sh; do
   src="$TOOLKIT_ROOT/project-bin/$f"; dst="$PROJECT_DIR/bin/$f"; tmp="$(mktemp)"
-  if [ "$f" = mendixcli-pack.sh ]; then sed "s#\${MXTK_ROOT:-\$(dirname \"\$0\")/..}#\${MXTK_ROOT:-$TOOLKIT_ROOT}#" "$src" > "$tmp"; else cp "$src" "$tmp"; fi
+  cp "$src" "$tmp"   # verbatim: mendixcli-pack.sh finds the toolkit itself (PROJECT.md Toolkit:), no machine path baked in
   if [ ! -e "$dst" ]; then cp "$tmp" "$dst"; chmod +x "$dst"; say "created bin/$f"
   elif cmp -s "$tmp" "$dst"; then :
   elif git -C "$PROJECT_DIR" diff --quiet -- "bin/$f" 2>/dev/null && git -C "$PROJECT_DIR" ls-files --error-unmatch "bin/$f" >/dev/null 2>&1; then
@@ -268,15 +268,23 @@ for f in mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh me
   rm -f "$tmp"
 done
 write_new "$PROJECT_DIR/tests/lib.js" tests/lib.js < "$TOOLKIT_ROOT/project-bin/journeys-lib.js"
-mxtk_tests_package_ensure "$PROJECT_DIR" && say "created tests/package.json (playwright $MXTK_PLAYWRIGHT_VERSION)"
+_pe=0; mxtk_tests_package_ensure "$PROJECT_DIR" || _pe=$?
+case "$_pe" in
+  0) say "created tests/package.json (playwright $MXTK_PLAYWRIGHT_VERSION; no Playwright resolves here)"; NEXT_PW="(cd tests && npm install && npx playwright install chromium) once per checkout for the journeys; " ;;
+  2) say "tests/: using the preinstalled playwright ${MXTK_PLAYWRIGHT_FOUND%% *} (${MXTK_PLAYWRIGHT_FOUND#* }), no package.json"; NEXT_PW="" ;;
+  *) NEXT_PW="(cd tests && npm install) once per checkout if node cannot resolve playwright; " ;;
+esac
 # e2e engine (journey rungs, design audits) into tests/e2e/: same delivery sync-project.sh uses; non-fatal here.
 bash "$TOOLKIT_ROOT/bin/install-tests.sh" "$PROJECT_DIR" >/dev/null 2>&1 && say "installed tests/e2e/" || say "skip tests/e2e/ (bin/install-tests.sh failed; run it by hand)"
 # CRLF-safe appends (bin/lib/gitignore-ensure.sh): a Windows-made .gitignore keeps its line ending and is
 # not re-appended an entry it already has.
 . "$TOOLKIT_ROOT/bin/lib/gitignore-ensure.sh"
 gi="$PROJECT_DIR/.gitignore"; touch "$gi"
+if [ -n "$(mxtk_gitignore_blanket "$gi")" ] && mxtk_gitignore_drop_blanket "$gi"; then
+  echo "init: removed a blanket app-folder line from .gitignore (a clone would have no model); build outputs are ignored line by line. Scrub model secrets before the first commit of the app folder (mendixcli-gotchas.md \"Model secrets\")." >&2
+fi
 for l in $MXTK_MENDIX_GITIGNORE; do
   mxtk_gitignore_ensure "$gi" "$l" "$l" || true
 done
 [ "$SOURCES_MODE" = ignore ] && { mxtk_gitignore_ensure "$gi" "sources/" "sources/" || true; }
-say "done. Next: (cd tests && npm install && npx playwright install chromium) once per checkout for the journeys; bin/mendix-serve.sh start && eval \"\$(bin/mendix-serve.sh env)\", then start Claude Code in $PROJECT_DIR (a cloud session that is already running: use bin/mcp-call.py read/apply)"
+say "done. Next: ${NEXT_PW}bin/mendix-serve.sh start && eval \"\$(bin/mendix-serve.sh env)\", then start Claude Code in $PROJECT_DIR (a cloud session that is already running: use bin/mcp-call.py read/apply)"

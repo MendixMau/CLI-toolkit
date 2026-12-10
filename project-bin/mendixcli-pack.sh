@@ -44,7 +44,12 @@ done
 
 . "$(dirname "$0")/mendix-bin.sh"; resolve_mendix_bin || true; HAM=$MENDIX; L=$(mendix_lang 2>/dev/null || echo lisp)
 BRIEF="architecture/modules/$MODULE/module-brief.md"
-[ -f "$BRIEF" ] || { echo "mendixcli-pack: no brief at $BRIEF" >&2; exit 2; }
+# No brief, no pack, no script (mendixcli-build-loop.md "Before a module's first row"): field round 4,
+# packtrack built 5 of 6 modules with no brief and the operator could write status/decision fields (QA B2).
+[ -f "$BRIEF" ] || { echo "mendixcli-pack: REFUSED — no module brief at $BRIEF. Have ba-agent write it per skills/module-brief.md (every Ready-check box ticked) before $MODULE's first row; no brief, no script." >&2; exit 2; }
+# Unticked Ready-check boxes: named, not refused (the "pack exits 0" box can only be ticked after a pack ran).
+_open=$(awk '/^## Ready-check/{t=1;next} t&&/^#/{exit} t&&/^- \[ \]/{sub(/^- \[ \] */,"");print "  - " substr($0,1,100)}' "$BRIEF")
+[ -n "$_open" ] && printf 'mendixcli-pack: %s Ready-check has unticked box(es); resolve each that touches step %s before building it:\n%s\n' "$BRIEF" "$STEP" "$_open" >&2
 MPR="${MENDIX_PROJECT:-$(/bin/ls ./*.mpr ./app/*.mpr 2>/dev/null | /usr/bin/head -1)}"
 if [ "$MODEL" = 1 ]; then
   [ -x "$HAM" ] || { echo "mendixcli-pack: no mendix at $HAM (the CLI is expected at \${MENDIX_ENGINE_DIR:-~/Mendix/engine}/mendix-cli/mendix; move it there or set MENDIX_BIN)" >&2; exit 2; }
@@ -118,7 +123,13 @@ emit() {
   [ "$PAGES" = 1 ] && echo "- mendix-pages, mendix-ui-design"
   echo "- mendix-project (branch rules: pass project and branch on every call)"
 
-  idioms="${MXTK_ROOT:-$(dirname "$0")/..}/skills/mendixcli-idioms.md"     # forms agents guess wrong; inlined so every helper has them
+  # The toolkit: $MXTK_ROOT, else beside this script (run from the toolkit), else the PROJECT.md `Toolkit:` path.
+  # Installed verbatim (no machine path baked in), so a clone on another machine does not rewrite it (field round 4).
+  idioms=""
+  for _tk in "${MXTK_ROOT:-}" "$(dirname "$0")/.." "$(sed -n 's/^Toolkit: \([^ ]*\).*/\1/p' PROJECT.md 2>/dev/null | head -1)"; do
+    [ -n "$_tk" ] && [ -f "$_tk/skills/mendixcli-idioms.md" ] && { idioms="$_tk/skills/mendixcli-idioms.md"; break; }
+  done     # forms agents guess wrong; inlined so every helper has them
+  [ -n "$idioms" ] || echo "mendixcli-pack: idioms not found (set MXTK_ROOT to the toolkit clone); pack has no idioms section" >&2
   [ -f "$idioms" ] && { echo; echo "## Mendix CLI idioms (from mendixcli-idioms.md)"; sed -e '1,/^# Mendix CLI idioms/d' "$idioms"; }
 
   echo

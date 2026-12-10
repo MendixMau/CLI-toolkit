@@ -248,6 +248,11 @@ if [ ! -d "$PROJECT_DIR" ]; then
 fi
 
 PROJECT_NAME="$(basename "$(cd "$PROJECT_DIR" && pwd)")"
+# The name init stamped into the register wins over the folder name: a clone in another folder
+# (`git clone … repro-pr3`) otherwise re-renders every {{PROJECT}} file, and the toolkit-owned
+# check-agent.md + .toolkit-owned showed as modified right after sync (field round 4, purchase-requests).
+_pn="$(sed -n '1s/^# PROJECT\.md — \(.*\) Decision Register[[:space:]]*$/\1/p' "$PROJECT_DIR/PROJECT.md" 2>/dev/null | tr -d '\r')"
+case "$_pn" in ''|*/*|*'#'*|*'&'*|*\\*) ;; *) PROJECT_NAME="$_pn" ;; esac
 
 # --- --only-bin: the scoped install (issue #390) ------------------------------------------
 # Everything is decided before anything is written: an unknown name or a refused overwrite
@@ -486,7 +491,14 @@ elif [ -n "$INTAKE" ]; then
       echo "Updated: $INTAKE — appended Q9 (interview mode). Answer it this session."
     fi
     CHANGES=$((CHANGES + 1))
-  elif ! grep -q -- 'Answered\|Unverified' <<<"$(q9_section "$INTAKE")"; then
+  elif ! q9_section "$INTAKE" | awk '
+      # gate-check.sh check_stage_P line rule, copied verbatim: Answered/Answer/A/Decision/Assumed with an
+      # optional (qualifier) and a colon, or Unverified … how to verify. The old grep missed
+      # "Assumed (auto-mode): …", which Stage P accepts (field round 4, packtrack: sync warned, gate PASSed).
+      { line=$0; gsub(/^[ \t>*_-]+/,"",line); gsub(/\*/,"",line); l=tolower(line)
+        if (l ~ /^(answered|answer|a|decision|assumed)[ \t]*(\([^)]*\))?[ \t]*:/) ok=1
+        else if (l ~ /^unverified/ && l ~ /how to verify/) ok=1 }
+      END { exit ok ? 0 : 1 }'; then
     # Present, but ungradeable by gate-check's Stage P check.
     Q9_TMP=$(mktemp "${TMPDIR:-/tmp}/q9sec.XXXXXX") || exit 2
     Q9_REF=$(mktemp "${TMPDIR:-/tmp}/q9ref.XXXXXX") || exit 2
@@ -1757,9 +1769,16 @@ fi
 # reading the same file. So this only runs --check and reports what's missing, same as the
 # wire-agents --check probe above; the fix is the one-line re-run this prints. ONE exception,
 # below: the two Claude Code hook lines, repaired only in a project that installed the profile.
+# HAM fork: this init writes denies only, never the allow-list, so a project that never ran the
+# installer is not "missing" anything; the advisory runs only where the profile was installed
+# (--consent-check). Before, every fresh clone got ~80 lines of allow advice incl. bin/exec.sh and
+# ./mxcli, both cut from this fork (field round 4, purchase-requests and dispute builds).
 if [ "$WIRED" -eq 1 ] && [ -x "$SCRIPT_DIR/install-harness-permissions.sh" ]; then
-  if ! _PERM_OUT="$("$SCRIPT_DIR/install-harness-permissions.sh" "$PROJECT_DIR" --check 2>&1)"; then
-    warn "$PROJECT_DIR is missing per-harness auto-run allow-list entries for the toolkit's safe wrappers (bin/exec.sh and friends) — those harnesses will prompt on every one of those calls, which defeats bin/exec-approval.sh --set auto. Re-run:" \
+  if [ -x "$SCRIPT_DIR/install-claude-permissions.sh" ] \
+     && ! "$SCRIPT_DIR/install-claude-permissions.sh" "$PROJECT_DIR" --consent-check >/dev/null 2>&1; then
+    :
+  elif ! _PERM_OUT="$("$SCRIPT_DIR/install-harness-permissions.sh" "$PROJECT_DIR" --check 2>&1)"; then
+    warn "$PROJECT_DIR installed the permission profile but is missing per-harness auto-run allow-list entries for the project's bin/ scripts — those harnesses will prompt on every one of those calls. Re-run:" \
          "$SCRIPT_DIR/install-harness-permissions.sh $PROJECT_DIR"
     echo "$_PERM_OUT" | sed 's/^/   /'
   fi
@@ -1835,6 +1854,19 @@ if [ "$WIRED" -eq 1 ] && [ -f "$PROJECT_DIR/bin/mendix-serve.sh" ]; then
     else warn "could not create .mendix-port; write a free port number into it, or export MENDIX_MCP_PORT."; fi
     CHANGES=$((CHANGES + 1))
   fi
+  # A blanket app-folder line hides the models from every clone (field round 4, dispute build: `apps/`
+  # beside the granular lines, a clone had scripts and no .mpr). Replace it with the granular list below.
+  _bl="$(mxtk_gitignore_blanket "$PROJECT_DIR/.gitignore" | tr '\n' ' ')"; _bl="${_bl% }"
+  if [ -n "$_bl" ]; then
+    if [ "$DRY_RUN" -eq 1 ]; then echo "Would remove: blanket app-folder line(s) $_bl from .gitignore"
+    elif mxtk_gitignore_drop_blanket "$PROJECT_DIR/.gitignore"; then
+      echo "Removed: blanket app-folder line(s) $_bl from .gitignore" \
+           "— a clone of this repo had no model. The build outputs stay ignored line by line." \
+           "Before the first commit of the app folder, scrub secrets the rows substituted into the model" \
+           "(demo-user, service and admin passwords, constant defaults): skills/mendixcli-gotchas.md \"Model secrets\"." >&2
+    fi
+    CHANGES=$((CHANGES + 1))
+  fi
   for _gl in $MXTK_MENDIX_GITIGNORE; do
     mxtk_gitignore_has "$PROJECT_DIR/.gitignore" "$_gl" && continue
     if [ "$DRY_RUN" -eq 1 ]; then echo "Would add: $_gl to .gitignore"
@@ -1842,15 +1874,36 @@ if [ "$WIRED" -eq 1 ] && [ -f "$PROJECT_DIR/bin/mendix-serve.sh" ]; then
     CHANGES=$((CHANGES + 1))
   done
   if [ -e "$PROJECT_DIR/.git" ]; then
+    # An ignore line does not untrack a file committed before it. Warn with the exact command; never run it
+    # (the user decides when the index changes; roostercommissie committed the rewritten cache 3 times).
     _tc="$(git -C "$PROJECT_DIR" ls-files -- 'theme-cache/*' '*/theme-cache/*' 2>/dev/null | sed 's#theme-cache/.*#theme-cache/#' | sort -u | tr '\n' ' ')"
-    [ -n "$_tc" ] && echo "Note: theme-cache is tracked by git ($_tc) — a build output every app start rewrites; untrack it: git rm -r --cached $_tc"
+    [ -n "$_tc" ] && warn "theme-cache is tracked by git (${_tc% }) — a build output every app start rewrites; .gitignore does not untrack it. Run once and commit:" \
+                          "git -C \"$PROJECT_DIR\" rm -r --cached ${_tc% }"
+  fi
+  # tests/lib.js is installed once by init and never refreshed (it is the project's to extend). A copy made
+  # before 5e8d04b1 carries another project's identity (BASE :8090, example.com users, -CP-2 files), and
+  # nothing said so (field round 4, dispute build: scaffolded 21 min before the fix). Name it; never overwrite.
+  if [ -f "$PROJECT_DIR/tests/lib.js" ] && grep -qE "localhost:8090|-CP-2|procurement@example\.com" "$PROJECT_DIR/tests/lib.js" 2>/dev/null; then
+    warn "tests/lib.js is the pre-2026-12-09 journey library: BASE :8090, another project's users, -CP-2 file names. Compare and take the generic one (users from tests/users.json, BASE from the app):" \
+         "diff -u $SCRIPT_DIR/../project-bin/journeys-lib.js $PROJECT_DIR/tests/lib.js"
   fi
   if [ ! -e "$PROJECT_DIR/tests/package.json" ]; then
-    if [ "$DRY_RUN" -eq 1 ]; then echo "Would create: tests/package.json (playwright $MXTK_PLAYWRIGHT_VERSION as a devDependency)"
-    elif mxtk_tests_package_ensure "$PROJECT_DIR"; then
-      echo "Created: tests/package.json (playwright $MXTK_PLAYWRIGHT_VERSION) — run once per checkout: (cd tests && npm install && npx playwright install chromium)"
+    if [ "$DRY_RUN" -eq 1 ]; then
+      if _pw="$(mxtk_playwright_found "$PROJECT_DIR")"; then echo "Would use: the preinstalled playwright ${_pw%% *} (${_pw#* }) — no tests/package.json"
+      else echo "Would create: tests/package.json (playwright $MXTK_PLAYWRIGHT_VERSION as a devDependency)"; CHANGES=$((CHANGES + 1)); fi
+    else
+      _pe=0; mxtk_tests_package_ensure "$PROJECT_DIR" || _pe=$?
+      case "$_pe" in
+        0) echo "Created: tests/package.json (playwright $MXTK_PLAYWRIGHT_VERSION) — no Playwright resolves here; run once per checkout: (cd tests && npm install && npx playwright install chromium)"
+           CHANGES=$((CHANGES + 1)) ;;
+        2) echo "Using: the preinstalled playwright ${MXTK_PLAYWRIGHT_FOUND%% *} (${MXTK_PLAYWRIGHT_FOUND#* }) — no tests/package.json, no npm install" ;;
+      esac
     fi
-    CHANGES=$((CHANGES + 1))
+  elif [ ! -d "$PROJECT_DIR/tests/node_modules/playwright" ] && _pw="$(mxtk_playwright_found "$PROJECT_DIR")"; then
+    # A committed pin beside a preinstalled Playwright: node already resolves the preinstalled one. An
+    # npm install here adds a second version whose browsers PLAYWRIGHT_BROWSERS_PATH may not hold.
+    _pin="$(sed -n 's/.*"playwright"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$PROJECT_DIR/tests/package.json" | head -1)"
+    [ -n "$_pin" ] && [ "$_pin" != "${_pw%% *}" ] && echo "Note: tests/package.json pins playwright $_pin; node already resolves the preinstalled ${_pw%% *} (${_pw#* }). Skip npm install in tests/ on this machine: a second version looks for browsers that are not installed."
   fi
 fi
 
