@@ -3919,7 +3919,7 @@ case "$REQUESTED_STAGE" in P|p|[0-7]) export MXTK_ROWS_UPTO="$REQUESTED_STAGE" ;
 if [ -r "$TOOLKIT_DIR/bin/lib/obligation-check.sh" ]; then
   # shellcheck source=lib/obligation-check.sh
   . "$TOOLKIT_DIR/bin/lib/obligation-check.sh"
-  mxtk_obligations_report "$PROJECT_DIR" "$REGISTER"
+  MXTK_OB_DEFER_FINAL=1 mxtk_obligations_report "$PROJECT_DIR" "$REGISTER"
   # The reverse check is a toolkit-authoring message ("add a row to obligations.tsv") that a
   # consumer project cannot act on (#623). It runs in render-routing.sh --check (CI), and here
   # only when gate-check targets the toolkit itself (the skill-routing row's rule) or
@@ -4279,7 +4279,28 @@ for stage in "${STAGE_NAMES[@]}"; do
   # RELEASE NEEDS A HUMAN (#624). Stage 6 is release readiness; auto mode may pass Stage 3/4 on
   # its own stamp, but nothing ships on it. After the waiver on purpose: a stage waiver does not
   # excuse an unconfirmed decision.
-  RC6=""
+  RC6=""; FL_REREAD=""
+  # final-look re-read (round 4, composition review). The obligation check ran before the stage
+  # gates, against the register's Current stage line, which only a full run rewrites, at its end:
+  # PackTrack and Dispute printed "final-look NOT YET DUE — the register's Current stage is 5" above
+  # "Current stage in PROJECT.md: Stage 6". When this run's gates put the project at Stage 6 or
+  # later (P-5 all PASS/WAIVED/MANUAL and Stage 6 not PENDING — the derivation the readout below
+  # uses), the final-look row is evaluated again at that stage, before the RELEASE CANDIDATE line.
+  if [ "$stage" = "6" ] && [ "${MXTK_OB_FINAL_NYD:-}" = 1 ] && [ -z "$RC_PRIOR_BAD" ] && [ "$status" != PENDING ] \
+     && type mxtk_obligations_report >/dev/null 2>&1; then
+    _fl_tsv="$(mktemp "${TMPDIR:-/tmp}/finallook.XXXXXX")"
+    awk -F'\t' '$1=="final-look"' "$OBLIGATIONS_TSV" > "$_fl_tsv"
+    FL_REREAD="$(OBLIGATIONS_TSV="$_fl_tsv" MXTK_CURRENT_STAGE=6 MXTK_OB_DEFER_FINAL= MXTK_ROWS_UPTO= \
+                 mxtk_obligations_report "$PROJECT_DIR" "$REGISTER"
+                 printf '\n@@FL@@%s@@%s@@%s@@%s' "$MXTK_OB_OPEN" "$MXTK_OB_N_PENDING" "$MXTK_OB_N_FAULT" "$MXTK_OB_N_FAIL")"
+    rm -f "$_fl_tsv"
+    _fl_tail="${FL_REREAD##*@@FL@@}"; FL_REREAD="${FL_REREAD%@@FL@@*}"
+    _fl_open="${_fl_tail%%@@*}"; _fl_tail="${_fl_tail#*@@}"
+    MXTK_OB_N_PENDING=$(( ${MXTK_OB_N_PENDING:-0} + ${_fl_tail%%@@*} )); _fl_tail="${_fl_tail#*@@}"
+    MXTK_OB_N_FAULT=$(( ${MXTK_OB_N_FAULT:-0} + ${_fl_tail%%@@*} )); MXTK_OB_N_FAIL=$(( ${MXTK_OB_N_FAIL:-0} + ${_fl_tail#*@@} ))
+    MXTK_OB_OPEN="$(printf '%s' "$MXTK_OB_OPEN" | sed 's/\(, \)\{0,1\}final-look NOT-YET-DUE//; s/^, //')"
+    [ -n "$_fl_open" ] && MXTK_OB_OPEN="$MXTK_OB_OPEN${MXTK_OB_OPEN:+, }$_fl_open"
+  fi
   if [ "$stage" = "6" ] && [ "$AUTO_HAND_N" -gt 0 ] && { [ "$status" = "PASS" ] || [ "$status" = "WAIVED" ]; }; then
     # HAM KIT, field round 2: an unattended run cannot reach PASS here by design. When this is the
     # only thing failing (underlying PASS, not WAIVED), say so on one named line; verdict and exit
@@ -4331,6 +4352,7 @@ for stage in "${STAGE_NAMES[@]}"; do
   tbl_add NOTES_TBL "$stage" "$note"
   tbl_get "$stage" "$STAGE_TITLES_TBL" || TBL_VALUE="(untitled stage)"
   printf "Stage %s (%s): %s%s — %s\n" "$stage" "$TBL_VALUE" "$status" "$(stage_surface_suffix "$stage")" "$note"
+  [ -n "$FL_REREAD" ] && printf '%s\n' "$FL_REREAD" | sed '/^$/d; s/^Obligation final-look /Obligation final-look (re-read at this run'"'"'s Stage 6) /'
   [ -n "$RC6" ] && printf '%s\n' "$RC6"
   # A FAIL on a format this script parses owes the reader its whole accepted shape (#821 point 1).
   if [ "$status" = FAIL ]; then

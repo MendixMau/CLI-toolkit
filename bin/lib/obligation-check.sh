@@ -209,6 +209,10 @@ _ob_rank() { case "$1" in P|p) echo 0 ;; [0-7]) echo $(( $1 + 1 )) ;; *) echo 99
 # "Could not tell the stage" must never read as "not due yet".
 _ob_current_stage() {
   local reg="$1" line
+  # gate-check's own stage gates of THIS run, when it passes them in (round 4, composition review):
+  # the register line is the readout of an EARLIER run, rewritten only at the end of a full run, so a
+  # --no-html or stage-query run kept reading "Stage 5" while the same output said "Stage 6".
+  case "${MXTK_CURRENT_STAGE:-}" in P|[0-7]) printf '%s' "$MXTK_CURRENT_STAGE"; return 0 ;; esac
   [ -f "$reg" ] || return 0
   line="$(awk '/^## Current stage/{f=1;next} f && /^## /{exit} f && /^\*\*/{print;exit}' "$reg" 2>/dev/null | tr -d '\r')"
   case "$line" in
@@ -539,8 +543,10 @@ _ob_has_denominator() {
 # read "10 of 30 interactive elements swept" (20 NOT SWEPT) and its final LOOK "20 of 24 pages", and
 # every one discharged. A denominator is a promise about coverage; a shortfall nobody named is a pass
 # not performed on the rest.
-# The first denominator is read from the text with <style>/<script> blocks and tags removed, so CSS
-# such as `16/9` never counts; "N of M" wins over the slash form in that line.
+# The first denominator is read from the text with <style>/<script> blocks and tags removed, and only
+# in the "N of M" form: a slash is too often not a count ("Widths 390/1280", "Reviewed on 10/12",
+# "Row 3/41" all read as shortfalls in the review of 9d456c04). _ob_has_denominator still accepts
+# "N/M" as a stated denominator; it just never counts as a shortfall here.
 _ob_denom_shortfall() {
   local f="$1" line frag n m k
   line="$(tr -d '\r\0' < "$f" 2>/dev/null | awk '
@@ -551,12 +557,11 @@ _ob_denom_shortfall() {
           if (match(rest, /<\/(style|script)>/)) l = pre " " substr(rest, RSTART + RLENGTH)
           else { l = pre; skip = 1; break } }
         gsub(/<[^>]*>/, " ", l); print l }' \
-    | grep -iE -m1 -- '[0-9]+[[:space:]]+of[[:space:]]+[0-9]+|[0-9]+[[:space:]]*/[[:space:]]*[0-9]+')"
+    | grep -iE -m1 -- '[0-9]+[[:space:]]+of[[:space:]]+[0-9]+')"
   # Not `|| return 1` on the assignment: grep -m1 closes the pipe early, awk takes SIGPIPE, and under
   # pipefail a long report would read "no denominator" (found on Roostercommissie's Committee review).
   [ -n "$line" ] || return 1
   frag="$(printf '%s' "$line" | grep -oiE -m1 '[0-9]+[[:space:]]+of[[:space:]]+[0-9]+' | head -1)"
-  [ -n "$frag" ] || frag="$(printf '%s' "$line" | grep -oE -m1 '[0-9]+[[:space:]]*/[[:space:]]*[0-9]+' | head -1)"
   n="${frag%%[!0-9]*}"; m="${frag##*[!0-9]}"
   [ -n "$n" ] && [ -n "$m" ] || return 1
   n=$((10#$n)); m=$((10#$m))
@@ -890,9 +895,13 @@ _ob_wfm() {
   _OB_WFM_M=0; _OB_WFM_N=0; _OB_WFM_BAD=""; _OB_WFM_NOMARK=""; _OB_WFM_ASSUMED=""
   _ob_has_wireframes "$root" || return 1
   fdate="$(basename "$hit" | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' | head -1)"
-  # An undated report is dated by its last commit, so a report written before the rule is left alone
-  # until its next re-LOOK (never retro-brick); uncommitted = written now, so it owes the marks.
-  [ -n "$fdate" ] || fdate="$(git -C "$root" log -1 --format=%cs -- "${hit#"$root"/}" 2>/dev/null)"
+  # A report is dated by its last commit, so one written before the rule is left alone until its next
+  # re-LOOK (never retro-brick); undated and uncommitted = written now, so it owes the marks.
+  # Dated or not, the LATER of the filename date and the last commit date decides: Roostercommissie
+  # appends every re-LOOK to ui-review-2026-12-09-Committee.html, and the filename date alone would
+  # exempt it forever (re-review of 9d456c04).
+  local cdate; cdate="$(git -C "$root" log -1 --format=%cs -- "${hit#"$root"/}" 2>/dev/null)"
+  if [ -z "$fdate" ] || { [ -n "$cdate" ] && [[ "$fdate" < "$cdate" ]]; }; then fdate="$cdate"; fi
   if [ -n "$fdate" ] && [[ "$fdate" < "$_OB_WFM_SINCE" ]]; then return 1; fi
   tokens="$(tr -d '\r' < "$hit" | grep -oiE 'VALID[[:space:]]+AT:?[[:space:]]*[0-9a-f]{7,40}|PROOF-OF-LOOK:[[:space:]]*[A-Za-z0-9_]+\.[A-Za-z0-9_]+|WIREFRAME-MATCH:[[:space:]]*[A-Za-z0-9_]+\.[A-Za-z0-9_]+[[:space:]]*=[^<]*')"
   pages="$(printf '%s\n' "$tokens" | sed -n 's/^PROOF-OF-LOOK:[[:space:]]*//p' | awk -F. -v m="$mod" '$1==m' | LC_ALL=C sort -u)"
@@ -1072,7 +1081,7 @@ mxtk_obligations_report() {
   # Round 4: what is still open, for gate-check's RELEASE CANDIDATE line ("<row> <VERDICT>" per row
   # that is PENDING (STALE included), FAULT, FAIL or NOT YET DUE), and the structural wireframe
   # divergences nobody fixed or accepted, for its Stage 5 module close.
-  MXTK_OB_OPEN=""; MXTK_OB_DIVERGE=""
+  MXTK_OB_OPEN=""; MXTK_OB_DIVERGE=""; MXTK_OB_FINAL_NYD=""
 
   if [ ! -f "$OBLIGATIONS_TSV" ]; then
     # The table is the thing this check IS. Missing table is a fault in the check, and it says so
@@ -1153,8 +1162,15 @@ mxtk_obligations_report() {
     # readout back while the build goes on, and a general rule would hide owed passes behind it
     # (review of #321).
     if [ "$ob" = "final-look" ] && [ "$from_rank" -gt "$current_rank" ]; then
-      printf 'Obligation %-10s NOT YET DUE — owed from stage %s; the register'"'"'s Current stage is %s (%s)\n' \
-        "$ob" "$from_stage" "$current" "$skill"
+      if [ "${MXTK_OB_DEFER_FINAL:-}" = 1 ]; then
+        # gate-check re-reads this row once its own stage gates have run (MXTK_OB_FINAL_NYD).
+        printf 'Obligation %-10s NOT YET DUE by the register'"'"'s Current stage (%s) — re-read below against this run'"'"'s stage gates (%s)\n' \
+          "$ob" "${current:-unreadable}" "$skill"
+      else
+        printf 'Obligation %-10s NOT YET DUE — owed from stage %s; the register'"'"'s Current stage is %s (%s)\n' \
+          "$ob" "$from_stage" "$current" "$skill"
+      fi
+      MXTK_OB_FINAL_NYD=1
       _ob_waiver "$reg" "$ob" project >/dev/null || MXTK_OB_OPEN="$MXTK_OB_OPEN${MXTK_OB_OPEN:+, }$ob NOT-YET-DUE"
       continue
     fi

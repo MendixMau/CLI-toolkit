@@ -113,6 +113,9 @@ wiring · <module> · <S> of <N> interactive elements swept, <P> pages   (N = DO
   Read as: these elements are wired to something. Not that the something is correct.
 ```
 
+When S < N, write one line per element not swept, or the obligation reads DENOMINATOR SHORT:
+`NOT DONE: Committee.Question_Edit/saveButton — UNREACHED, needs an open question (Visible: $q/Open)`.
+
 ## Related
 
 - `skills/monkey-test.md` — same shape (seeded instrument, diagnostic-only, verdict discipline),

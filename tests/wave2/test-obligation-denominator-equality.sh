@@ -51,5 +51,13 @@ case "$(row "$O" must-haves)" in *PASS*) ok "D6 PackTrack must-haves '13 of 13 â
 P="$(mkp d7 "$FX/pt-sweep-Core.md")"; printf 'Skeleton proven 4 of 5 â€” row 5 NOT RUN\n' > "$P/docs/skeleton-proof.md"; O="$(ob "$P")"
 case "$(row "$O" skeleton)" in *PENDING*) ok "D7 skeleton keeps its own INCOMPLETE reading of 4 of 5" ;; *) bad "D7" "$(row "$O" skeleton)" ;; esac
 
+# D8: slash numbers are not coverage counts (re-review of 9d456c04): each line, put first in an
+# otherwise M-of-M mark, must not read as a shortfall.
+for probe in "Widths 390/1280" "Reviewed on 10/12" "Row 3/41"; do
+  P="$(mkp "d8-${probe%% *}" "$FX/pt-sweep-Core.md")"
+  { echo "$probe"; cat "$FX/pt-sweep-Core.md"; } > "$P/.claude/loop/sweep/Core/sweep.md"; O="$(ob "$P")"
+  case "$(row "$O" sweep)" in *PASS*) ok "D8 '$probe' before '35 of 35' is not a shortfall" ;; *) bad "D8 '$probe'" "$(row "$O" sweep)" ;; esac
+done
+
 echo ""; echo "passed: $PASS  failed: $FAIL"
 [ "$FAIL" -eq 0 ]

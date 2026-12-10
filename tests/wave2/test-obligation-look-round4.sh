@@ -91,6 +91,12 @@ case "$(row "$O" look)" in *PASS*) ok "W9 same VALID AT: match (lower-case marke
 P="$(mkp w10)"; report "$P" "$DIV"; git -C "$P" add -A
 GIT_COMMITTER_DATE="2026-12-09T12:00:00Z" GIT_AUTHOR_DATE="2026-12-09T12:00:00Z" git -C "$P" commit -qm "report before the rule"; O="$(ob "$P")"
 case "$(row "$O" look)" in *PASS*) ok "W10 undated report committed 2026-12-09: no marker owed (never retro-brick)" ;; *) bad "W10" "$(rows "$O" look)" ;; esac
+# W11: a filename-dated report committed after the rule owes the marks: the later of the two dates
+# decides (Roostercommissie appends re-LOOKs to ui-review-2026-12-09-Committee.html; re-review of 9d456c04).
+P="$(mkp w11)"; report "$P" "$DIV"; mv "$P/design/ui-reviews/ui-review-Core.html" "$P/design/ui-reviews/ui-review-2026-12-09-Core.html"
+git -C "$P" add -A; GIT_COMMITTER_DATE="2026-12-10T08:00:00Z" GIT_AUTHOR_DATE="2026-12-10T08:00:00Z" git -C "$P" commit -qm "re-LOOK appended"
+O="$(ob "$P")"
+case "$(row "$O" look)" in *FAULT*"NO WIREFRAME-MATCH: Core.Home"*) ok "W11 filename 2026-12-09, last commit 2026-12-10: marker owed" ;; *) bad "W11" "$(rows "$O" look)" ;; esac
 P="$(mkp w8)"; rm -f "$P"/design/wireframes/*.html; report "$P" "$DIV"; O="$(ob "$P")"
 case "$(row "$O" look)" in *PASS*) ok "W8 no wireframes: no marker owed" ;; *) bad "W8" "$(row "$O" look)" ;; esac
 

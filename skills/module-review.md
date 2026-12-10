@@ -99,7 +99,9 @@ built, never opened by any journey) and a grid on a module that simply was not r
 Both were invisible to a report that enumerated only what ran.
 
 Record the page set and its size in the report. `12 of 12 pages reviewed` is a claim.
-`reviewed the module` is not.
+`reviewed the module` is not. The headline's N counts pages covered, not pages re-shot this pass;
+each page not covered gets one line, or the obligation reads DENOMINATOR SHORT:
+`NOT DONE: Committee.Question_Edit — UNREACHED, no journey opens it`.
 
 **The sign-in page is in the set** when `theme/web/login.html` exists (a static file, so no
 `(documents ...)` lists it): shoot it signed out at 1280 and 390 and cite
@@ -462,7 +464,8 @@ multi-task fix run is one read-only stage 4 pass over **every page, as every rol
 last model commit. It is owed as the `final-look` row in `bin/lib/obligations.tsv`.
 
 - **Report:** `design/ui-reviews/final-look-<YYYY-MM-DD>.html`, same format as stage 5: the
-  headline's denominator ("38 of 38 pages, 4 of 4 roles"), `VALID AT:`, PROOF-OF-LOOK lines.
+  headline's denominator ("38 of 38 pages, 4 of 4 roles"; N = pages covered, not re-shot this pass,
+  with a `NOT DONE: <page> — <reason>` line per page not covered), `VALID AT:`, PROOF-OF-LOOK lines.
   Any model commit after `VALID AT` makes it stale, and the obligation is owed again. That is how
   "final" is checked mechanically. It needs `VALID AT:` (an unstamped final LOOK is FAULT) and one
   `PROOF-OF-LOOK:` line per page, same rules as stage 5. It is not owed until gate-check's derived
