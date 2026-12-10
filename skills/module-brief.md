@@ -291,6 +291,7 @@ rather than wondering whether they missed a file.
 - [ ] No open business question blocks the elements in this build phase
 - [ ] Write route stated for every element that no Lisp form writes
 - [ ] Folder plan names the module's feature groups and covers every document to be built
+      (the brief NAMES the plan; applying it is the build's job, so tick this before the build)
 - [ ] Build steps has a row for every document to be built in this phase, and
       `bin/mendixcli-pack.sh <Module> <Step>` exits 0 for each (exit 1 = a Reads name is wrong;
       exit 3 = packs switched off in PROJECT.md, so this half of the item is skipped)

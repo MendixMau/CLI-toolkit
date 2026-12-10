@@ -66,6 +66,11 @@ printf 'Accepted divergence Core/Home: KPI strip deferred to release 2 — ASSUM
 case "$(row "$O" look)" in *FAIL*) ok "W4 ASSUMED acceptance outside auto mode does not count" ;; *) bad "W4" "$(row "$O" look)" ;; esac
 sed -i.bak 's/^Interview mode: steering/Interview mode: auto/' "$P/PROJECT.md"; rm -f "$P/PROJECT.md.bak"; O="$(ob "$P")"
 case "$(row "$O" look)" in *PASS*"1 of 1"*) ok "W5 ASSUMED acceptance under Interview mode: auto discharges it" ;; *) bad "W5" "$(row "$O" look)" ;; esac
+G="$(bash "$GATE" --no-html "$P" 5 2>/dev/null | grep '^Stage 5')"
+case "$G" in *"structural divergence"*) bad "W5 Stage 5 still blocked" "$G" ;; *) ok "W5 ... and releases the Stage 5 module close" ;; esac
+case "$(rows "$O" look)" in *"ACCEPTED DIVERGENCE AWAITING A PERSON: Core.Home"*) ok "W5b but it is listed as awaiting a person" ;; *) bad "W5b" "$(rows "$O" look)" ;; esac
+OPEN="$(bash -c '. "$1"; mxtk_obligations_report "$2" >/dev/null 2>&1; printf "%s" "$MXTK_OB_OPEN"' _ "$OBCHECK" "$P")"
+case "$OPEN" in *"accepted divergence awaiting a person: Core.Home"*) ok "W5c ... and kept open for the RELEASE CANDIDATE line (MXTK_OB_OPEN)" ;; *) bad "W5c" "$OPEN" ;; esac
 P="$(mkp w6)"; report "$P" "<p>WIREFRAME-MATCH: Core.Home = diverges: no KPI tiles</p>"
 printf 'Accepted divergence Core/Home: product owner chose the list form, 2026-12-10 — CONFIRMED\n' >> "$P/PROJECT.md"; O="$(ob "$P")"
 case "$(row "$O" look)" in *PASS*) ok "W6 CONFIRMED acceptance discharges it" ;; *) bad "W6" "$(row "$O" look)" ;; esac
@@ -77,6 +82,15 @@ echo model2 > "$P/App.mpr"; git -C "$P" commit -qam model2; h2="$(git -C "$P" re
   echo "<p>VALID AT: $h1</p><p>WIREFRAME-MATCH: Core.Home = diverges: no KPI tiles</p>"; } > "$P/design/ui-reviews/ui-review-Core.html"
 O="$(ob "$P")"
 case "$(row "$O" look)" in *PASS*) ok "W7 a later pass that says match clears the divergence (newest VALID AT wins)" ;; *) bad "W7" "$(row "$O" look)" ;; esac
+# W9: same stamp, a prepended addendum says match over the older diverges line (review of 88b8de28).
+P="$(mkp w9)"; report "$P" "<p>WIREFRAME-MATCH: Core.Home = diverges: no KPI tiles</p>"
+sed -i.bak 's|<p>Core.Home · yardstick|<p>wireframe-match: Core.Home = match (tiles built)</p><p>Core.Home · yardstick|' "$P/design/ui-reviews/ui-review-Core.html"; rm -f "$P"/design/ui-reviews/*.bak
+O="$(ob "$P")"
+case "$(row "$O" look)" in *PASS*) ok "W9 same VALID AT: match (lower-case marker, prepended) wins over diverges" ;; *) bad "W9" "$(rows "$O" look)" ;; esac
+# W10: an undated report last committed before the rule is grandfathered until its next re-LOOK.
+P="$(mkp w10)"; report "$P" "$DIV"; git -C "$P" add -A
+GIT_COMMITTER_DATE="2026-12-09T12:00:00Z" GIT_AUTHOR_DATE="2026-12-09T12:00:00Z" git -C "$P" commit -qm "report before the rule"; O="$(ob "$P")"
+case "$(row "$O" look)" in *PASS*) ok "W10 undated report committed 2026-12-09: no marker owed (never retro-brick)" ;; *) bad "W10" "$(rows "$O" look)" ;; esac
 P="$(mkp w8)"; rm -f "$P"/design/wireframes/*.html; report "$P" "$DIV"; O="$(ob "$P")"
 case "$(row "$O" look)" in *PASS*) ok "W8 no wireframes: no marker owed" ;; *) bad "W8" "$(row "$O" look)" ;; esac
 
@@ -85,19 +99,32 @@ for lay in one two; do
   P="$(mkp "l1$lay" "$lay")"; a="$P"; [ "$lay" = two ] && a="$P/app"
   cp "$FX/login-stock.html" "$a/theme/web/login.html"; cp "$FX/logo-stock.png" "$a/theme/web/logo.png"
   report "$P" "<p>WIREFRAME-MATCH: Core.Home = match</p>"; O="$(ob "$P")"
-  case "$(row "$O" look)" in *FAIL*"theme.login("*"stock Atlas sign-in page: the unedited stock template"*) ok "L1 [$lay-tree] stock login.html: theme.login FAIL" ;; *) bad "L1 [$lay]" "$(row "$O" look)" ;; esac
+  case "$(row "$O" look)" in *FAIL*"theme.login("*"stock Atlas sign-in page: the unedited stock template — brand it, then shoot it signed out at 1280 and 390"*"--waive look/theme.login"*) ok "L1 [$lay-tree] stock login.html: theme.login FAIL, remedy named" ;; *) bad "L1 [$lay]" "$(row "$O" look)" ;; esac
   case "$(row "$O" look)" in *"of 2 discharged"*) ok "L1 [$lay-tree] the look scope counts the sign-in page (N of 2)" ;; *) bad "L1 scope [$lay]" "$(row "$O" look)" ;; esac
 done
 cp "$FX/login-packtrack.html" "$a/theme/web/login.html"; O="$(ob "$P")"
 case "$(row "$O" look)" in *FAIL*"stock Atlas image"*'stock "mx" logo.png'*) ok "L2 PackTrack's translated page that kept the stock image and logo: FAIL" ;; *) bad "L2" "$(row "$O" look)" ;; esac
+# L2b: the same page restyled from a subfolder of theme/web, own logo: not stock (review of 88b8de28).
+mkdir -p "$a/theme/web/login"; printf '.loginpage-image { background-image: url(../img/brand.jpg); }\n' > "$a/theme/web/login/_login.scss"
+printf 'brand-logo-bytes' > "$a/theme/web/logo.png"; O="$(ob "$P")"
+case "$(row "$O" look)" in *"stock Atlas"*) bad "L2b restyle in theme/web/login/ still read as stock" "$(row "$O" look)" ;; *) ok "L2b restyle in a theme/web subfolder + own logo: not stock" ;; esac
+rm -rf "$a/theme/web/login"; mkdir -p "$a/themesource/packtrack_theme/web"
+printf '.loginpage-image { display: none; }\n' > "$a/themesource/packtrack_theme/web/main.scss"; O="$(ob "$P")"
+case "$(row "$O" look)" in *"stock Atlas"*) bad "L2c restyle in a project themesource module still read as stock" "$(row "$O" look)" ;; *) ok "L2c restyle in a project themesource module: not stock" ;; esac
+rm -rf "$a/themesource"
 cp "$FX/login-roostercommissie.html" "$a/theme/web/login.html"; O="$(ob "$P")"
 case "$(row "$O" look)" in *PENDING*"theme.login"*) ok "L3 a branded page no report shot: PENDING" ;; *) bad "L3" "$(row "$O" look)" ;; esac
+case "$(rows "$O" look)" in *"SIGN-IN PAGE OWED: theme.login"*) ok "L3b ... with the remedy named although no report mentions it" ;; *) bad "L3b" "$(rows "$O" look)" ;; esac
 shot "$P/design/ui-reviews/shots/login-1280.png"
 report "$P" "<p>WIREFRAME-MATCH: Core.Home = match</p><p>theme.login (signed out)</p><p>PROOF-OF-LOOK: theme.login@1280 = shots/login-1280.png</p>"; O="$(ob "$P")"
-case "$O" in *"sign-in page not shot signed out at 1280 and 390: theme.login"*) ok "L4 a 1280 shot alone does not discharge it" ;; *) bad "L4" "$(row "$O" look)" ;; esac
+case "$O" in *"SIGN-IN PAGE OWED: theme.login — shoot theme/web/login.html signed out at 1280 and 390"*) ok "L4 a 1280 shot alone does not discharge it, and the remedy is named" ;; *) bad "L4" "$(rows "$O" look)" ;; esac
 shot "$P/design/ui-reviews/shots/login-390.png"
 report "$P" "<p>WIREFRAME-MATCH: Core.Home = match</p><p>theme.login (signed out)</p><p>PROOF-OF-LOOK: theme.login@1280 = shots/login-1280.png</p><p>PROOF-OF-LOOK: theme.login@390 = shots/login-390.png</p>"; O="$(ob "$P")"
 case "$(row "$O" look)" in *PASS*"2 of 2"*) ok "L5 shots at 1280 and 390: discharged" ;; *) bad "L5" "$(row "$O" look)" ;; esac
+
+# L6: a FAULT on a module must not hide the owed sign-in unit (Dispute read "0 of 10", naming none).
+P="$(mkp l6)"; cp "$FX/login-roostercommissie.html" "$P/theme/web/login.html"; report "$P" "$DIV"; O="$(ob "$P")"
+case "$(rows "$O" look)" in *FAULT*"ALSO NOT DONE: theme.login"*"SIGN-IN PAGE OWED: theme.login"*) ok "L6 FAULT still names the owed theme.login unit and its remedy" ;; *) bad "L6" "$(rows "$O" look)" ;; esac
 
 echo "== P: prototype-look =="
 P="$(mkp p1)"; O="$(ob "$P")"
@@ -119,6 +146,14 @@ P="$(mkp t3)"; report "$P" "<p>WIREFRAME-MATCH: Core.Home = match</p>"; echo '.y
 git -C "$P" add -A && git -C "$P" commit -qm "LOOK + its css fix"; O="$(ob "$P")"
 case "$(row "$O" look)" in *PASS*) ok "T3 a theme fix committed with the report does not stale it" ;; *) bad "T3" "$(rows "$O" look)" ;; esac
 
+# T4: a commit touching only the sign-in page re-owes theme.login, not the module LOOKs.
+P="$(mkp t4)"; cp "$FX/login-roostercommissie.html" "$P/theme/web/login.html"; git -C "$P" add -A; git -C "$P" commit -qm login
+shot "$P/design/ui-reviews/shots/login-1280.png"; shot "$P/design/ui-reviews/shots/login-390.png"
+report "$P" "<p>WIREFRAME-MATCH: Core.Home = match</p><p>PROOF-OF-LOOK: theme.login@1280 = shots/login-1280.png</p><p>PROOF-OF-LOOK: theme.login@390 = shots/login-390.png</p>"
+git -C "$P" add -A; git -C "$P" commit -qm report; h="$(git -C "$P" rev-parse --short HEAD~1)"
+echo '<!-- reworded -->' >> "$P/theme/web/login.html"; git -C "$P" commit -qam "login only"; O="$(ob "$P")"
+case "$(rows "$O" look)" in *"NOT DONE: theme.login"*"STALE: theme.login("*) case "$(rows "$O" look)" in *"STALE: Core"*|*" Core("*) bad "T4 module look staled by a login-only commit" "$(rows "$O" look)" ;; *) ok "T4 login-only commit: theme.login STALE, Core current" ;; esac ;; *) bad "T4" "$(rows "$O" look)" ;; esac
+
 echo "== B: the module brief =="
 P="$(mkp b1)"; mkdir -p "$P/architecture/modules/Packing" "$P/scripts"
 printf ";; row 08\n(add-entity! 'Packing 'PackingLog)\n" > "$P/scripts/08-packing-domain.scm"
@@ -132,6 +167,14 @@ case "$(rows "$O" brief)" in *"READY-CHECK OPEN: Packing(6 of 8 Ready-check boxe
 rm -f "$P/architecture/modules/Packing/module-brief.md"
 printf '# Build plan\n\n## Module brief — Packing\n\n' > "$P/architecture/build-plan.md"; cat "$FX/brief-packtrack-Core.md" >> "$P/architecture/build-plan.md"; O="$(ob "$P")"
 case "$(row "$O" brief)" in *PASS*"2 of 2"*) ok "B4 a '## Module brief — <M>' section in build-plan.md counts" ;; *) bad "B4" "$(rows "$O" brief)" ;; esac
+
+# B5: the brief template taken verbatim from skills/module-brief.md, every box ticked but Build steps,
+# whose mendixcli-pack.sh name sits on a continuation line (review of 88b8de28).
+TPL="$(cd "$(dirname "$OBCHECK")/../.." && pwd)/skills/module-brief.md"
+{ echo "# Module Brief — Packing"; awk '/^## Ready-check/{f=1} f&&/^```/{exit} f' "$TPL" \
+    | sed 's/^- \[ \]/- [x]/' | awk '/^- \[x\] Build steps/{sub(/\[x\]/, "[ ]")} 1'; } > "$P/architecture/modules/Packing/module-brief.md"
+rm -f "$P/architecture/build-plan.md"; O="$(ob "$P")"
+case "$(row "$O" brief)" in *PASS*"2 of 2"*) ok "B5 verbatim template, Build steps box open (pack name on the continuation line): ready" ;; *) bad "B5" "$(rows "$O" brief)" ;; esac
 
 echo ""; echo "passed: $PASS  failed: $FAIL"
 [ "$FAIL" -eq 0 ]

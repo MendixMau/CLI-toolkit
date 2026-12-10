@@ -103,9 +103,10 @@ Record the page set and its size in the report. `12 of 12 pages reviewed` is a c
 
 **The sign-in page is in the set** when `theme/web/login.html` exists (a static file, so no
 `(documents ...)` lists it): shoot it signed out at 1280 and 390 and cite
-`PROOF-OF-LOOK: theme.login@1280 = …` and `@390` (`<App>.theme.login` per app). The obligation FAILs
-while it is still the stock Atlas template (stock image, "mx" `logo.png`) — all four field builds
-shipped that page.
+`PROOF-OF-LOOK: theme.login@1280 = …` and `@390` (`<App>.theme.login` per app) in a `ui-review-*.html`
+report; a final-look report does not count. The obligation FAILs while it is still the stock Atlas
+template (stock image, "mx" `logo.png`): brand it, then shoot it — all four field builds shipped it.
+An ASSUMED `Accepted divergence` releases the module close, not the release: a person confirms it.
 
 **Order, not selection.** When `tests/e2e/page-audit.js` has run, open the screenshots in the
 order of `tests/e2e/artifacts/page-audit-look-order.txt`: worst first (fault, then fail, then by
