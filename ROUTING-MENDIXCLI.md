@@ -122,6 +122,7 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 
 | Trigger | File | Class: note / Mendix CLI translation |
 |---|---|---|
+| Claiming READY for a module or the app (the baseline `ready` row) | bin/ready.sh | No Mendix CLI equivalent: NOT USABLE on this route. Its look denominator `.claude/loop/look/owed.tsv` is written only by exec.sh (cut), so it prints NOT MEASURED, never READY. Write no READY line (gate-check Stage 6 FAILs a READY line ready.sh did not write); report done as the module-close results: `bin/mendix-gate.sh build`, `bin/gate-check.sh <p> 5` / `6`, journeys, LOOK. The `.mpr-snapshots/.build-ready-pass` stamp gate-check writes is read only by exec.sh |
 | Is the module done | skills/module-review.md | T: 1–2 = helper `apply` + `bin/mendix-gate.sh check`; 3 PROVE = lib.js journeys + wiring sweep; 4 LOOK over every page of `(documents 'Page 'M)`; design-audit.js absent, so 4c–4e unaided and say so; 5 confirm with the denominator |
 | Model side of the review | server skill `mendix-review` (load with `(skill 'mendix-review)`) | Mendix CLI: `(review-view 'M)`, `(unused-documents 'M)`, `(naming-view 'M)` |
 | Every 2–3 modules | skills/process-coherence-pass.md | T: QUAL004 / catalog graph = `(unused-documents 'M)`, `(module-edges '(M ...))`, `(usages)`, `(pages-showing 'M.E)`. Count modules by hand (no coherence-cadence input) |
