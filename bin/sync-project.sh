@@ -1854,18 +1854,13 @@ if [ "$WIRED" -eq 1 ] && [ -f "$PROJECT_DIR/bin/mendix-serve.sh" ]; then
     else warn "could not create .mendix-port; write a free port number into it, or export MENDIX_MCP_PORT."; fi
     CHANGES=$((CHANGES + 1))
   fi
-  # A blanket app-folder line hides the models from every clone (field round 4, dispute build: `apps/`
-  # beside the granular lines, a clone had scripts and no .mpr). Replace it with the granular list below.
-  _bl="$(mxtk_gitignore_blanket "$PROJECT_DIR/.gitignore" | tr '\n' ' ')"; _bl="${_bl% }"
+  # A blanket app-folder line (app/, apps/) hides the models from a clone (field round 4, dispute build: `apps/`
+  # beside the granular lines, a clone had scripts and no .mpr). WARN only, with the line to delete; never edit
+  # it (app/ may be its own repo, and un-ignoring exposes secret-bearing models). Opt-out: `# mxtk: keep` above.
+  _bl="$(mxtk_gitignore_blanket "$PROJECT_DIR" | tr '\n' ' ')"; _bl="${_bl% }"
   if [ -n "$_bl" ]; then
-    if [ "$DRY_RUN" -eq 1 ]; then echo "Would remove: blanket app-folder line(s) $_bl from .gitignore"
-    elif mxtk_gitignore_drop_blanket "$PROJECT_DIR/.gitignore"; then
-      echo "Removed: blanket app-folder line(s) $_bl from .gitignore" \
-           "— a clone of this repo had no model. The build outputs stay ignored line by line." \
-           "Before the first commit of the app folder, scrub secrets the rows substituted into the model" \
-           "(demo-user, service and admin passwords, constant defaults): skills/mendixcli-gotchas.md \"Model secrets\"." >&2
-    fi
-    CHANGES=$((CHANGES + 1))
+    _bn="$(mxtk_gitignore_blanket_note "$PROJECT_DIR" "$_bl")"
+    warn "$(printf '%s\n' "$_bn" | sed -n 1p)" "$(printf '%s\n' "$_bn" | sed -n 2p)" "$(printf '%s\n' "$_bn" | sed -n 3p)"
   fi
   for _gl in $MXTK_MENDIX_GITIGNORE; do
     mxtk_gitignore_has "$PROJECT_DIR/.gitignore" "$_gl" && continue

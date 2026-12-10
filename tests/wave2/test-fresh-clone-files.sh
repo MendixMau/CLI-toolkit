@@ -64,24 +64,37 @@ printf '{"devDependencies":{"playwright":"1.63.0"}}\n' > "$d/tests/package.json"
 out="$(MXTK_NODE="$WORK/node-pw" bash "$SYNC" "$d" 2>&1)"
 case "$out" in *"pins playwright 1.63.0; node already resolves the preinstalled 1.56.1"*) ok "a committed pin beside a preinstalled one: skip npm install" ;; *) bad "no pin note" ;; esac
 
-echo "blanket app-folder line (captured dispute .gitignore): replaced, granular lines added, models visible"
+echo "blanket app-folder line (captured dispute .gitignore): warned with the line to delete, never edited"
 d="$(clone blanket)"; cp "$FX/dispute-blanket.gitignore" "$d/.gitignore"
 mkdir -p "$d/apps/Hub/mprcontents" "$d/apps/Hub/deployment" "$d/apps/Hub/javasource/hub/proxies" "$d/apps/Hub/vendorlib"
 touch "$d/apps/Hub/Hub.mpr" "$d/apps/Hub/mprcontents/a.mxunit" "$d/apps/Hub/deployment/x" "$d/apps/Hub/Hub.mpr.lock" \
       "$d/apps/Hub/javasource/hub/proxies/P.java" "$d/apps/Hub/vendorlib/v.jar"
-git -C "$d" check-ignore -q apps/Hub/Hub.mpr && ok "before: the blanket line hides apps/Hub/Hub.mpr" || bad "fixture: model not ignored before"
-err="$(bash "$SYNC" "$d" 2>&1 >/dev/null)"
-grep -qx 'apps/' "$d/.gitignore" && bad "blanket apps/ still there" || ok "blanket apps/ line removed"
-case "$err" in *"Removed: blanket app-folder line(s) apps/"*"Model secrets"*) ok "stderr note names the line and the scrub step" ;; *) bad "stderr: $err" ;; esac
-{ git -C "$d" check-ignore -q apps/Hub/Hub.mpr || git -C "$d" check-ignore -q apps/Hub/mprcontents/a.mxunit; } && bad "model still ignored" || ok "after: Hub.mpr and mprcontents are not ignored"
-for p in apps/Hub/deployment/x apps/Hub/Hub.mpr.lock apps/Hub/javasource/hub/proxies/P.java apps/Hub/vendorlib/v.jar; do
-  git -C "$d" check-ignore -q "$p" && ok "still ignored: $p" || bad "not ignored: $p"
-done
+before="$(cat "$d/.gitignore")"
+out="$(bash "$SYNC" "$d" 2>&1)"
+case "$out" in *"⚠️  blanket app-folder line(s) in .gitignore: apps/ — this repo tracks no .mpr, so a clone has no model"*"Delete the line(s) by hand"*"# mxtk: keep"*) ok "plain: warns with the line, the true reason, how to delete and how to keep" ;; *) bad "no blanket warning: $(printf '%s' "$out" | grep -i blanket)" ;; esac
+grep -qx 'apps/' "$d/.gitignore" && ok "the apps/ line is left in place" || bad "sync edited the blanket line"
+[ "$(printf '%s\n' "$before" | grep -c .)" -le "$(grep -c . "$d/.gitignore")" ] && ok "no line removed from .gitignore" || bad "lines removed"
+git -C "$d" check-ignore -q apps/Hub/Hub.mpr && ok "models stay ignored until the user deletes the line" || bad "model became stageable"
+bash "$SYNC" "$d" >/dev/null 2>&1; grep -qx 'apps/' "$d/.gitignore" && ok "second sync: still not edited" || bad "second sync edited it"
+d="$(clone keep)"; printf '# mxtk: keep\napp/\n' >> "$d/.gitignore"; out="$(bash "$SYNC" "$d" 2>&1)"
+case "$out" in *"blanket app-folder"*) bad "opt-out ignored" ;; *) ok "opt-out: '# mxtk: keep' above the line, no warning" ;; esac
+d="$(clone nested)"; printf 'app/\n' >> "$d/.gitignore"; git -C "$d/app" init -q; out="$(bash "$SYNC" "$d" 2>&1)"
+case "$out" in *"blanket app-folder"*) bad "nested app/.git warned" ;; *) ok "two-tree: app/ is its own repo, no warning" ;; esac
+grep -qx 'app/' "$d/.gitignore" && ok "two-tree: app/ line untouched" || bad "two-tree: line removed"
+d="$(clone tracked)"; printf 'x\n' > "$d/app/X.mpr"; git -C "$d" add app/X.mpr; git -C "$d" -c user.email=t@t -c user.name=t commit -qm m; printf 'apps/\n' >> "$d/.gitignore"
+out="$(bash "$SYNC" "$d" 2>&1)"
+case "$out" in *"hides every NEW file under that folder"*) ok "a repo that tracks a model is not told 'a clone has no model'" ;; *) bad "wrong reason: $(printf '%s' "$out" | grep -i -A1 blanket)" ;; esac
 d="$(clone single)"; mkdir -p "$d/app/javasource/core/proxies" "$d/app/vendorlib"; touch "$d/app/X.mpr" "$d/app/X.mpr.bak" "$d/app/javasource/core/proxies/P.java" "$d/app/vendorlib/v.jar"
-printf 'app/\n' >> "$d/.gitignore"; bash "$SYNC" "$d" >/dev/null 2>&1
-git -C "$d" check-ignore -q app/X.mpr && bad "single app/: model ignored" || ok "single app/: blanket app/ removed, X.mpr visible"
+bash "$SYNC" "$d" >/dev/null 2>&1
+git -C "$d" check-ignore -q app/X.mpr && bad "single app/: model ignored" || ok "single app/: X.mpr visible with the granular lines"
 for p in app/X.mpr.bak app/javasource/core/proxies/P.java app/vendorlib/v.jar app/theme-cache/web/theme.compiled.css; do
   git -C "$d" check-ignore -q --no-index "$p" && ok "single app/: still ignored: $p" || bad "single app/: not ignored: $p"
+done
+d="$(clone multi)"; mkdir -p "$d/apps/Hub/javasource/hub/proxies" "$d/apps/Hub/theme-cache"; touch "$d/apps/Hub/Hub.mpr" "$d/apps/Hub/Hub.mpr.lock" "$d/apps/Hub/javasource/hub/proxies/P.java" "$d/apps/Hub/theme-cache/t.css"
+bash "$SYNC" "$d" >/dev/null 2>&1
+git -C "$d" check-ignore -q apps/Hub/Hub.mpr && bad "multi apps/: model ignored" || ok "multi apps/: Hub.mpr visible with the granular lines"
+for p in apps/Hub/Hub.mpr.lock apps/Hub/javasource/hub/proxies/P.java apps/Hub/theme-cache/t.css; do
+  git -C "$d" check-ignore -q --no-index "$p" && ok "multi apps/: still ignored: $p" || bad "multi apps/: not ignored: $p"
 done
 
 echo "passed $PASS, failed $FAIL"

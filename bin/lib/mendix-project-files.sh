@@ -9,9 +9,15 @@
 #                                   had scripts and no models). A pattern with no inner slash matches at every
 #                                   depth, so one line covers the root, app/ and apps/<App>/ layouts;
 #                                   javasource proxies need `**/` for the same reason.
-#   mxtk_gitignore_blanket <file>   prints the lines of <file> that ignore a whole app folder (app/, apps/,
-#                                   apps/*, ...), one per line; nothing when there are none.
-#   mxtk_gitignore_drop_blanket <file>  removes those lines in place (line endings kept). 0 removed, 1 none.
+#   mxtk_gitignore_blanket <project-dir>  prints the .gitignore lines that ignore a whole app folder (app/,
+#                                   apps/, apps/*, ...), one per line; nothing when there are none. Never edits:
+#                                   init and sync only WARN (review of round 4: removing the line on every sync broke
+#                                   the two-tree layout, app/ as its own git repo, and made secret-bearing models
+#                                   stageable). Skipped: a line when that folder (or one of apps/*) holds its own .git,
+#                                   and a line whose previous line is the opt-out comment `# mxtk: keep` (.gitignore
+#                                   has no trailing comments, so the marker sits on the line above).
+#   mxtk_gitignore_blanket_note <project-dir> <lines>  prints the warning text: what the line does here (whether
+#                                   this repo tracks any .mpr), how to delete it, and how to keep it.
 #   mxtk_mendix_port_ensure <dir> <py>   create <dir>/.mendix-port (a free local port) when absent and no
 #                                   MENDIX_MCP_URL / MENDIX_MCP_PORT is set. It is gitignored on purpose (each
 #                                   checkout picks its own port), so every clone needs one. Prints the port when
@@ -33,18 +39,26 @@ MXTK_PLAYWRIGHT_VERSION="1.63.0"
 MXTK_PLAYWRIGHT_FOUND=""
 
 mxtk_gitignore_blanket() {
-  [ -f "$1" ] || return 0
-  tr -d '\r' < "$1" | grep -xE '[[:space:]]*/?apps?(/\*{0,2})?/?[[:space:]]*' || true
+  local d="$1" l
+  [ -f "$d/.gitignore" ] || return 0
+  tr -d '\r' < "$d/.gitignore" | awk '
+    /^[ \t]*\/?apps?(\/\*{0,2})?\/?[ \t]*$/ { if (prev !~ /^[ \t]*#[ \t]*mxtk:[ \t]*keep/) print }
+    { prev = $0 }' | while IFS= read -r l; do
+    case "$l" in *apps*) set -- "$d"/apps/*/.git; [ -e "$1" ] && continue ;; *) [ -e "$d/app/.git" ] && continue ;; esac
+    printf '%s\n' "$l"
+  done
 }
 
-mxtk_gitignore_drop_blanket() {
-  local f="$1" tmp
-  [ -n "$(mxtk_gitignore_blanket "$f")" ] || return 1
-  tmp="$(mktemp "${TMPDIR:-/tmp}/gitignore.XXXXXX")" || return 2
-  # Compare on the CR-stripped text, keep each kept line byte for byte.
-  awk '{ l=$0; sub(/\r$/,"",l); if (l ~ /^[ \t]*\/?apps?(\/\*?\*?)?\/?[ \t]*$/) next; print }' "$f" > "$tmp" && cat "$tmp" > "$f"
-  rm -f "$tmp"
-  return 0
+mxtk_gitignore_blanket_note() {
+  local d="$1" lines="$2" what
+  if [ -n "$(git -C "$d" ls-files -- '*.mpr' 2>/dev/null | head -1)" ]; then
+    what="it hides every NEW file under that folder from git (new modules, mprcontents units, theme files)"
+  else
+    what="this repo tracks no .mpr, so a clone has no model"
+  fi
+  printf '%s\n' "blanket app-folder line(s) in .gitignore: $lines — $what. Build outputs are already ignored line by line." \
+    "Delete the line(s) by hand once secrets are scrubbed (skills/mendixcli-gotchas.md \"Model secrets\")." \
+    "Keep one on purpose: put '# mxtk: keep' on the line above it. (app/ as its own git repo is never flagged.)"
 }
 
 mxtk_mendix_port_ensure() {

@@ -280,9 +280,8 @@ bash "$TOOLKIT_ROOT/bin/install-tests.sh" "$PROJECT_DIR" >/dev/null 2>&1 && say 
 # not re-appended an entry it already has.
 . "$TOOLKIT_ROOT/bin/lib/gitignore-ensure.sh"
 gi="$PROJECT_DIR/.gitignore"; touch "$gi"
-if [ -n "$(mxtk_gitignore_blanket "$gi")" ] && mxtk_gitignore_drop_blanket "$gi"; then
-  echo "init: removed a blanket app-folder line from .gitignore (a clone would have no model); build outputs are ignored line by line. Scrub model secrets before the first commit of the app folder (mendixcli-gotchas.md \"Model secrets\")." >&2
-fi
+_bl="$(mxtk_gitignore_blanket "$PROJECT_DIR" | tr '\n' ' ')"; _bl="${_bl% }"
+[ -n "$_bl" ] && mxtk_gitignore_blanket_note "$PROJECT_DIR" "$_bl" | sed 's/^/init: WARNING: /' >&2
 for l in $MXTK_MENDIX_GITIGNORE; do
   mxtk_gitignore_ensure "$gi" "$l" "$l" || true
 done
