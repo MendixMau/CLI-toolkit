@@ -30,7 +30,7 @@ A dispatched helper skips this section: its brief is its starting position. For 
 session, your memory of the toolkit's rules is stale by default:
 
 1. \`git -C $t pull --ff-only\`. If \`git -C $t branch --show-current\` isn't
-   \`master\`, or the pull could not fast-forward, say so before trusting the clone (a stale
+   \`main\` (or the branch the project's brief pins), or the pull could not fast-forward, say so before trusting the clone (a stale
    branch re-stamped a rule master had replaced, 2026-09-16).
 2. \`$t/bin/status.sh <project-root> --brief\` — post its three lines as the session's
    first message. They are the position of record, never your memory of last session.

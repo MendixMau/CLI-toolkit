@@ -68,43 +68,70 @@ head -1 "$FX/verify-446/clean.summary.tsv" > "$WORK/header-only.tsv"
 expect header-only    "$WORK/header-only.tsv"                     PENDING
 
 # HAM KIT (Mendix CLI route): the evidence is tests/results.jsonl, one line per step written by
-# journeys-lib.js record() as {t, run, id, status, scenario, step}. Same #709 rule: only a recorded
-# step with an id and a PASS/FAIL status is a run. Nothing that only proves the runner started counts.
-jproject() {  # jproject <name> → scratch project, one module, no summary.tsv
-  local d="$WORK/$1"
-  mkdir -p "$d/architecture/modules/MyFirstModule" "$d/tests"
+# journeys-lib.js record() as {t, run, id, status, scenario, step}, and it counts PER MODULE: a module is
+# discharged only by a run of a test that docs/progress/TEST-PLAN.md's Module column gives it (field
+# round 2: one step line used to discharge every module). Plans and results are CAPTURED from two field
+# builds (fixtures/journeys-module-map/CAPTURE.md); only the no-run edge cases below are typed.
+JM="$FX/journeys-module-map"
+mproject() {  # mproject <name> <plan|-> <results|-> <modules...> → scratch project
+  local d="$WORK/$1" plan="$2" res="$3"; shift 3
+  mkdir -p "$d/tests" "$d/docs/progress"
+  local m; for m in "$@"; do mkdir -p "$d/architecture/modules/$m"; done
+  [ "$plan" = - ] || cp "$plan" "$d/docs/progress/TEST-PLAN.md"
+  [ "$res" = - ] || cp "$res" "$d/tests/results.jsonl"
   printf '%s' "$d"
 }
-jexpect() {   # jexpect <label> <PASS|PENDING> ; results.jsonl content on stdin (omit file with NOFILE)
-  local label="$1" want="$2" d out
-  d="$(jproject "$label")"
-  [ "${3:-}" = NOFILE ] || [ "$2" = NOFILE ] || cat > "$d/tests/results.jsonl"
-  out="$(verdict "$d")"
-  case "$want:$out" in
-    PASS:*"journeys"*"PASS"*) ok "$label → PASS" ;;
-    PENDING:*"PENDING"*"MyFirstModule"*) ok "$label → PENDING" ;;
-    *) bad "$label: expected $want, got: ${out:-<no journeys line>}" ;;
-  esac
+mexpect() {   # mexpect <label> <dir> <ERE the journeys lines must match>
+  local out; out="$(verdict "$2")"
+  if printf '%s\n' "$out" | grep -qE -- "$3"; then ok "$1"; else bad "$1: wanted /$3/, got: ${out:-<no journeys line>}"; fi
 }
-echo "journeys obligation (Mendix CLI): discharged by a recorded run in tests/results.jsonl"
-jexpect jsonl-pass-steps PASS <<'EOF2'
-{"t":"2026-11-13T10:00:00.000Z","run":"r1","id":"T-01","status":"PASS","scenario":"J1","step":"open card"}
-{"t":"2026-11-13T10:00:02.000Z","run":"r1","id":"T-01","status":"PASS","scenario":"J1","step":"save"}
-EOF2
-jexpect jsonl-fail-steps PASS <<'EOF2'
-{"t":"2026-11-13T10:00:00.000Z","run":"r1","id":"T-02","status":"FAIL","scenario":"J2","step":"approve"}
-EOF2
-jexpect jsonl-empty-file PENDING < /dev/null
-jexpect jsonl-no-file PENDING NOFILE
-jexpect jsonl-note-only PENDING <<'EOF2'
-{"t":"2026-11-13T10:00:00.000Z","run":"r1","note":"Login refused; waited 60 s, retry once","user":"employee"}
-EOF2
-jexpect jsonl-no-status PENDING <<'EOF2'
-{"t":"2026-11-13T10:00:00.000Z","run":"r1","id":"T-01","scenario":"J1","step":"open card"}
-EOF2
-jexpect jsonl-status-not-a-verdict PENDING <<'EOF2'
-{"t":"2026-11-13T10:00:00.000Z","run":"r1","id":"T-01","status":"STARTED"}
-EOF2
+PT="Approval Core Dashboard Maintenance OperatorCheck Packing"
+echo "journeys obligation (Mendix CLI): per module, through the TEST-PLAN.md Module column"
+# shellcheck disable=SC2086
+d="$(mproject full "$JM/plan-with-module-column.TEST-PLAN.md" "$JM/with-module-column.results.jsonl" $PT)"
+mexpect "captured plan + full run → all 6 modules discharged" "$d" 'journeys +PASS — 6 of 6 discharged'
+# The first 15 captured lines: the build before its Dashboard journey (T-16) had run. Old reading: 6 of 6.
+head -15 "$JM/with-module-column.results.jsonl" > "$WORK/prefix15.jsonl"
+# shellcheck disable=SC2086
+d="$(mproject prefix "$JM/plan-with-module-column.TEST-PLAN.md" "$WORK/prefix15.jsonl" $PT)"
+mexpect "run before T-16 → PENDING 5 of 6" "$d" 'PENDING — 5 of 6 discharged; NOT DONE: Dashboard '
+mexpect "run before T-16 → reason names the planned id" "$d" 'NO RUN OF THIS MODULE: Dashboard\(planned T-16, none in tests/results.jsonl\)'
+# Line 1 is T-00 (Core) with status FAIL: a FAIL is a run; green is Stage 6's question.
+head -1 "$JM/with-module-column.results.jsonl" > "$WORK/first.jsonl"
+d="$(mproject failonly "$JM/plan-with-module-column.TEST-PLAN.md" "$WORK/first.jsonl" Core Packing)"
+mexpect "a FAIL step discharges its own module" "$d" 'PENDING — 1 of 2 discharged; NOT DONE: Packing '
+# The same captured plan with its Module cells written as code / bold / lower case (`Packing`, **Dashboard**,
+# core): markdown and case are not part of the name. Review of round 2: `Packing` read "no TEST-PLAN row names it".
+awk -F'|' 'BEGIN{OFS="|"} $2 ~ /T-/ { gsub(/^ +| +$/, "", $3); n = split($3, a, /, */); $3 = "";
+  for (i = 1; i <= n; i++) { v = a[i]; if (v == "Dashboard") v = "**" v "**"; else if (v == "Core") v = "core"; else v = "`" v "`";
+    $3 = $3 (i > 1 ? ", " : " ") v } $3 = $3 " " } { print }' "$JM/plan-with-module-column.TEST-PLAN.md" > "$WORK/marked.md"
+grep -q '`Packing`' "$WORK/marked.md" && grep -q '\*\*Dashboard\*\*' "$WORK/marked.md" && grep -q '| core |' "$WORK/marked.md" \
+  && ok "marked-up plan derived (backticks, bold, lower case)" || bad "could not derive the marked-up plan"
+# shellcheck disable=SC2086
+d="$(mproject marked "$WORK/marked.md" "$JM/with-module-column.results.jsonl" $PT)"
+mexpect "Module cells in backticks/bold/lower case still map → 6 of 6" "$d" 'journeys +PASS — 6 of 6 discharged'
+# A module the plan never names.
+d="$(mproject unplanned "$JM/plan-with-module-column.TEST-PLAN.md" "$JM/with-module-column.results.jsonl" Core Reporting)"
+mexpect "a module no row names → PENDING with that reason" "$d" 'Reporting\(no TEST-PLAN row names this module\)'
+# Captured plan with no Module column: nothing can be mapped, said once.
+d="$(mproject nocol "$JM/plan-no-module-column.TEST-PLAN.md" "$JM/no-module-column.results.jsonl" MasterData PurchaseRequests)"
+mexpect "plan without a Module column → PENDING 0 of 2" "$d" 'PENDING — 0 of 2 discharged'
+mexpect "plan without a Module column → reason stated once" "$d" 'NO RUN OF THIS MODULE: MasterData PurchaseRequests — TEST-PLAN.md has no table with a Module column: add a `Module` column'
+d="$(mproject noplan - "$JM/with-module-column.results.jsonl" Core)"
+mexpect "no TEST-PLAN.md → PENDING with reason" "$d" 'Core — no docs/progress/TEST-PLAN.md'
+# Runs that prove only that the runner started: still no run, whatever the plan says.
+for c in empty note-only no-status not-a-verdict; do
+  case "$c" in
+    empty) : > "$WORK/$c.jsonl" ;;
+    note-only) printf '%s\n' '{"t":"2026-11-13T10:00:00.000Z","run":"r1","note":"Login refused; waited 60 s, retry once","user":"employee"}' > "$WORK/$c.jsonl" ;;
+    no-status) printf '%s\n' '{"t":"2026-11-13T10:00:00.000Z","run":"r1","id":"T-00","scenario":"J1","step":"open card"}' > "$WORK/$c.jsonl" ;;
+    not-a-verdict) printf '%s\n' '{"t":"2026-11-13T10:00:00.000Z","run":"r1","id":"T-00","status":"STARTED"}' > "$WORK/$c.jsonl" ;;
+  esac
+  d="$(mproject "jsonl-$c" "$JM/plan-with-module-column.TEST-PLAN.md" "$WORK/$c.jsonl" Core)"
+  mexpect "results.jsonl $c → PENDING" "$d" 'PENDING — 0 of 1 discharged; NOT DONE: Core '
+done
+d="$(mproject jsonl-no-file "$JM/plan-with-module-column.TEST-PLAN.md" - Core)"
+mexpect "no results.jsonl → PENDING" "$d" 'PENDING — 0 of 1 discharged; NOT DONE: Core '
 
 echo "passed $PASS, failed $FAIL"
 [ "$FAIL" -eq 0 ]

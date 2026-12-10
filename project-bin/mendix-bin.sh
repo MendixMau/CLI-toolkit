@@ -16,6 +16,20 @@ resolve_mendix_bin() {
   MENDIX=${MENDIX_ENGINE_DIR:-$HOME/Mendix/engine}/mendix-cli/mendix
   MENDIX_SRC=none; return 1
 }
+# find_project_mpr <root> echoes the project's model: MENDIX_PROJECT when set, else <root>/*.mpr, else <root>/app/*.mpr,
+# else the ONE <root>/apps/<App>/*.mpr of a multi-app folder. Two or more under apps/: nothing on stdout, one line on
+# stderr naming MENDIX_PROJECT, rc 1, so the caller's own "no .mpr" error follows. Used by mendix-gate/-serve/app-run/row.
+# Why: these scripts probed only <root> and <root>/app, so a project laid out as apps/<App>/<App>.mpr failed the gate
+# with "no .mpr" until MENDIX_PROJECT was set by hand (V 11.16.1 field run).
+find_project_mpr() {
+  if [ -n "${MENDIX_PROJECT:-}" ]; then echo "$MENDIX_PROJECT"; return 0; fi
+  _fpm=$(ls "$1"/*.mpr "$1"/app/*.mpr 2>/dev/null | head -1)
+  if [ -n "$_fpm" ]; then echo "$_fpm"; return 0; fi
+  _fpn=0; for _fpf in "$1"/apps/*/*.mpr; do [ -f "$_fpf" ] && { _fpn=$((_fpn+1)); _fpm=$_fpf; }; done
+  if [ "$_fpn" -eq 1 ]; then echo "$_fpm"; return 0; fi
+  [ "$_fpn" -gt 1 ] && echo "$_fpn models under $1/apps/: set MENDIX_PROJECT to the .mpr to use" >&2
+  return 1
+}
 # mendix_lang prints the script language of $MENDIX, for "run-$L" / "check-$L": scheme (0.0.4-beta on), else lisp (the
 # 11.16 builds). 0.0.4-beta has no run-lisp or check-lisp ("unknown command run-lisp"); the flags (-e, --dry-run, --value,
 # --output-limit, --time, --mpr-file) are the same on both. Call it after resolve_mendix_bin.

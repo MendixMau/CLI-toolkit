@@ -10,7 +10,7 @@
 #   HAM views, run now on the saved .mpr        WHAT IS: the model as it stands, never a copy
 #
 # Plus the folder for each document (brief "Document folder plan"), the wireframe for each page,
-# the HAM skills to load for the kinds in the step, and the Lisp read script itself, so the helper
+# the HAM skills to load for the kinds in the step, and the Scheme read script itself, so the helper
 # can re-run it through mcp__mendix__read on its own branch.
 #
 # Read-only. Runs `mendix run-scheme --dry-run` (run-lisp on 11.16) on the saved project. On 11.16 a --check run opens the project
@@ -144,7 +144,7 @@ emit() {
   fi
 }
 
-# --- the Lisp read script ------------------------------------------------------------------
+# --- the Scheme read script ------------------------------------------------------------------
 TMPD=$(mktemp -d); SCM="$TMPD/pack.scm"
 quoted() { for n in $1; do printf "%s " "$n"; done; }
 cat > "$SCM" <<EOF

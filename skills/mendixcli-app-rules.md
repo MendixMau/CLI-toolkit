@@ -72,11 +72,16 @@ see mendixcli-gotchas B-11/B-12 for scheduled events), each Java action with a o
 **BUILD** Demo accounts only when a `DemoMode` constant is on; no default API key; no shared admin password; the
 MxAdmin password is not `1`. Keep secret values out of the committed model when the project allows it, and document
 how the start script puts them in.
+A demo-user password set with `add-demo-user!` IS committed model content, and `(set-demo-users! #f)` does not remove
+it (a build pushed one in 10 commits): demo users live only between app start and the next commit, per
+`mendixcli-build-loop.md` "Demo passwords"; a script that writes a secret into the model clears it in a `trap ... EXIT`.
 **PROOF** Start with demo mode off: no demo account signs in. Start with it on: every DEMO-USERS row signs in.
 **GATE ROW (kit round 2)** Also read the committed Default configuration (the `.mpr` / `settings` as committed, not the
 running app): `DemoMode` is off, and no constant holds an API key, password or token. Round 2 shipped demo mode on in
 the committed config. `STAGE6-CLOSE.md` line: `app-rule 8: PASS <how checked, hits found>`. `partial` fails the gate
-unless DECISIONS.md has a dated `ACCEPTED-RISK:` line for rule 8.
+unless DECISIONS.md has a dated `ACCEPTED-RISK:` line for rule 8. Also `git grep -lF "$DEMO_PW" $(git rev-list --all) -- app/`
+prints nothing (any hit: rotate it; history keeps it). It finds only the current `$DEMO_PW`; an earlier
+session's password needs its own grep.
 
 ## 9. Indexes and delete behaviour
 **BUILD** An index on every attribute used in an XPath filter or sort on a list page, and on dates used in ranges.

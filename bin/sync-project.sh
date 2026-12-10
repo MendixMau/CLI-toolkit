@@ -761,14 +761,14 @@ if [ "${MXTK_SYNC_SKIP_CLONE_CHECK:-}" = "1" ]; then
   :
 else
   _TK_BRANCH="$(git -C "$TOOLKIT_ROOT" branch --show-current 2>/dev/null || true)"
-  if [ -n "$_TK_BRANCH" ] && [ "$_TK_BRANCH" != "master" ]; then
-    warn "Toolkit clone ($TOOLKIT_ROOT) is on branch '$_TK_BRANCH', not master — this sync may be reading rules master has already replaced."
+  if [ -n "$_TK_BRANCH" ] && [ "$_TK_BRANCH" != "main" ]; then
+    warn "Toolkit clone ($TOOLKIT_ROOT) is on branch '$_TK_BRANCH', not main — this sync may be reading rules main has already replaced."
   elif [ -n "$_TK_BRANCH" ]; then
-    _TK_BEHIND="$(git -C "$TOOLKIT_ROOT" rev-list --count "HEAD..origin/master" 2>/dev/null || true)"
+    _TK_BEHIND="$(git -C "$TOOLKIT_ROOT" rev-list --count "HEAD..origin/main" 2>/dev/null || true)"
     if [ -z "$_TK_BEHIND" ]; then
-      echo "Toolkit clone: on master; could not compare against origin/master (no network / no such ref here)."
+      echo "Toolkit clone: on main; could not compare against origin/main (no network / no such ref here)."
     elif [ "$_TK_BEHIND" != "0" ]; then
-      warn "Toolkit clone ($TOOLKIT_ROOT) is $_TK_BEHIND commit(s) behind origin/master — git pull --ff-only before trusting this sync."
+      warn "Toolkit clone ($TOOLKIT_ROOT) is $_TK_BEHIND commit(s) behind origin/main — git pull --ff-only before trusting this sync."
     fi
   fi
 fi
@@ -981,6 +981,32 @@ if [ -f "$CL" ] && _rb_has_old "$CL"; then
         print }' "$CL" > "$_tmp" && cat "$_tmp" > "$CL"
     rm -f "$_tmp"
     echo "Rewrote: CLAUDE.local.md — sessions read runbook §1b plus their stage's section, not the whole file."
+  fi
+  CHANGES=$((CHANGES + 1))
+fi
+
+# --- 2b3. CLAUDE.local.md: retire the plain "Never: `git push`" line ---------------------
+# WHY (review of the #28 fix). init-project.sh stopped forbidding every push (a cloud session must push its
+# outcome branch) but never overwrites CLAUDE.local.md, so a project scaffolded earlier kept
+# "Never: `git push`" and sessions there still refused to deliver. Only a line that still STARTS with the exact
+# old wording (optional "N. " number prefix kept) is rewritten, and only the `git push`; part; a line edited
+# by hand no longer matches and is left alone. Re-running is a no-op. BSD awk / bash 3.2 safe.
+_GP_OLD='**Never**: `git push`;'
+_GP_NEW='**Never**: force-push (`git push --force` / `-f`) or push to the default branch unless the project'"'"'s own brief says that is where work is reported (otherwise push your own working branch, e.g. the session'"'"'s outcome branch);'
+_gp_has_old() { awk -v a="$_GP_OLD" '
+  { match($0, /^([0-9]+\. )?/); if (substr($0, RLENGTH + 1, length(a)) == a) f = 1 }
+  END { exit f ? 0 : 1 }' "$1"; }
+if [ -f "$CL" ] && _gp_has_old "$CL"; then
+  if [ "$DRY_RUN" -eq 1 ]; then
+    echo "Would rewrite: CLAUDE.local.md — 'Never: git push' → force-push / default-branch push only."
+  else
+    _tmp="$(mktemp "${TMPDIR:-/tmp}/gprw.XXXXXX")" || exit 2
+    awk -v a="$_GP_OLD" -v r="$_GP_NEW" '
+      { match($0, /^([0-9]+\. )?/); k = RLENGTH
+        if (substr($0, k + 1, length(a)) == a) { print substr($0, 1, k) r substr($0, k + length(a) + 1); next }
+        print }' "$CL" > "$_tmp" && cat "$_tmp" > "$CL"
+    rm -f "$_tmp"
+    echo "Updated: CLAUDE.local.md — Never line now forbids force-push and default-branch pushes, not every push."
   fi
   CHANGES=$((CHANGES + 1))
 fi
@@ -1769,6 +1795,41 @@ fi
 if [ "$WIRED" -eq 1 ] && [ -e "$PROJECT_DIR/.git" ] \
    && git -C "$PROJECT_DIR" ls-files --error-unmatch .claude/progress-report-sessions.txt >/dev/null 2>&1; then
   echo "Note: .claude/progress-report-sessions.txt is already tracked by git; untrack it with: git rm --cached .claude/progress-report-sessions.txt"
+fi
+
+# ── Mendix CLI route: the files a fresh clone lacks (HAM kit, field round 3) ─────────────────
+# A fresh-clone reproducibility test of an unattended build: .mendix-port is gitignored (each checkout
+# picks its own port), so `git clone` + this sync left `bin/mendix-serve.sh start` with "no port";
+# app/theme-cache/ (rewritten by every app start) was committed and conflicted on pull; and with no
+# tests/package.json the journeys failed "Cannot find module 'playwright'" outside a container that
+# preinstalls it. Same writers as init-project.sh (bin/lib/mendix-project-files.sh). Never overwrites.
+if [ "$WIRED" -eq 1 ] && [ -f "$PROJECT_DIR/bin/mendix-serve.sh" ]; then
+  . "$SCRIPT_DIR/lib/mendix-project-files.sh"
+  . "$SCRIPT_DIR/lib/portable.sh"
+  if [ ! -e "$PROJECT_DIR/.mendix-port" ] && [ -z "${MENDIX_MCP_URL:-}" ] && [ -z "${MENDIX_MCP_PORT:-}" ]; then
+    if [ "$DRY_RUN" -eq 1 ]; then echo "Would create: .mendix-port (gitignored, so a fresh clone has none)"
+    elif _mp_py="$(resolve_py)" && _mp="$(mxtk_mendix_port_ensure "$PROJECT_DIR" "$_mp_py")"; then
+      echo "Created: .mendix-port ($_mp) — this checkout's MCP server port (gitignored)"
+    else warn "could not create .mendix-port; write a free port number into it, or export MENDIX_MCP_PORT."; fi
+    CHANGES=$((CHANGES + 1))
+  fi
+  for _gl in $MXTK_MENDIX_GITIGNORE; do
+    mxtk_gitignore_has "$PROJECT_DIR/.gitignore" "$_gl" && continue
+    if [ "$DRY_RUN" -eq 1 ]; then echo "Would add: $_gl to .gitignore"
+    else mxtk_gitignore_ensure "$PROJECT_DIR/.gitignore" "$_gl" "$_gl" && echo "Added: $_gl to .gitignore"; fi
+    CHANGES=$((CHANGES + 1))
+  done
+  if [ -e "$PROJECT_DIR/.git" ]; then
+    _tc="$(git -C "$PROJECT_DIR" ls-files -- 'theme-cache/*' '*/theme-cache/*' 2>/dev/null | sed 's#theme-cache/.*#theme-cache/#' | sort -u | tr '\n' ' ')"
+    [ -n "$_tc" ] && echo "Note: theme-cache is tracked by git ($_tc) — a build output every app start rewrites; untrack it: git rm -r --cached $_tc"
+  fi
+  if [ ! -e "$PROJECT_DIR/tests/package.json" ]; then
+    if [ "$DRY_RUN" -eq 1 ]; then echo "Would create: tests/package.json (playwright $MXTK_PLAYWRIGHT_VERSION as a devDependency)"
+    elif mxtk_tests_package_ensure "$PROJECT_DIR"; then
+      echo "Created: tests/package.json (playwright $MXTK_PLAYWRIGHT_VERSION) — run once per checkout: (cd tests && npm install && npx playwright install chromium)"
+    fi
+    CHANGES=$((CHANGES + 1))
+  fi
 fi
 
 # ── Starlark lint rules ──────────────────────────────────────────────────────────────────

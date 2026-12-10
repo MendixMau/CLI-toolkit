@@ -13,9 +13,10 @@ WHAT IT WRITES. For each .html/.htm/.xhtml under the source root:
   <out>/<same relative path>_images/NN.ext every inline base64 image, decoded to a file, so a
                                            vision read is possible without the HTML
 and one index over EVERY file under the source root — pages, markdown, sidecar images, css,
-js, fonts — at <out>/../documents-index.md. The index names every file's basename exactly,
-because it is the artifact a single ledger glob mark points at (bin/source-ledger.sh greps the
-artifact for each inventoried basename; a row it does not name reports FAULT).
+js, fonts — at <out>/../documents-index.md: the corpus denominator. It names every basename by
+construction, so it is never a ledger artifact: bin/source-ledger.sh refuses it (told apart from a
+hand-written index of the same name by its "Written by `bin/html-to-md.sh`" line). The pages are
+marked against <out> (each page's header names its source); images against their description files.
 
 WHAT IT KEEPS: h1–h6, paragraphs, ordered/unordered lists, tables (as Markdown tables),
 bold/italic, links as [text](href), <pre>/<code>, every <img> as ![alt](src).
@@ -675,9 +676,9 @@ def main(argv):
     with open(index_abs, 'w', encoding='utf-8') as f:
         f.write('# Documents index — every file under the source root\n\n')
         f.write(f'Written by `bin/html-to-md.sh` on {time.strftime("%Y-%m-%d")} over `{rel_project(src_root)}/` '
-                f'({len(files)} files). One row per file, sidecars included: this is the artifact a single '
-                f'ledger mark points at (`bin/source-ledger.sh mark <project> \'*\' --artifact '
-                f'{rel_project(index_abs)} ...`), so it names every file.\n\n')
+                f'({len(files)} files). One row per file, sidecars included: the corpus denominator. Not a ledger '
+                f'artifact (it names every file, so `bin/source-ledger.sh` refuses it): mark the pages against '
+                f'`{rel_project(out_root)}` and each image against its description file.\n\n')
         f.write(f'**Totals:** {n_pages} page(s) → {tot_words} words of Markdown (raw {tot_raw / 1024:.1f} KB → '
                 f'{tot_md / 1024:.1f} KB, {(tot_raw / tot_md) if tot_md else 0:.1f}×) · {n_md} markdown file(s), '
                 f'{md_words_total} words · {n_img} image file(s) · {n_chrome} chrome file(s) (css/js/fonts) · '

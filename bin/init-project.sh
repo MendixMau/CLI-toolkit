@@ -53,7 +53,7 @@ say() { echo "init: $*"; }
 write_new() { # write_new <file> <label>  (content on stdin; skipped when the file exists)
   if [ -e "$1" ]; then say "skip $2 (exists)"; cat >/dev/null; else mkdir -p "$(dirname "$1")"; cat > "$1"; say "created $2"; fi
 }
-find_mpr() { ls "$PROJECT_DIR"/*.mpr "$PROJECT_DIR"/app/*.mpr 2>/dev/null | head -1 || true; }
+find_mpr() { MENDIX_PROJECT= find_project_mpr "$PROJECT_DIR" 2>/dev/null || true; }  # <root>, app/, then the one apps/<App>/ (project-bin/mendix-bin.sh); MENDIX_PROJECT is ignored here
 
 # ---------- 1. the model: optional blank app, made runnable before any server holds it ----------
 MPR="$(find_mpr)"
@@ -85,6 +85,9 @@ mxtk_intake_template | write_new "$PROJECT_DIR/intake.md" intake.md
 mxtk_triage_template | write_new "$PROJECT_DIR/triage.md" triage.md
 mxtk_resume_template "$TOOLKIT_ROOT" | write_new "$PROJECT_DIR/docs/progress/RESUME.md" docs/progress/RESUME.md
 TOOLKIT_SHA="$(git -C "$TOOLKIT_ROOT" rev-parse --short HEAD 2>/dev/null || echo "(not a git clone)")"
+TOOLKIT_BRANCH="$(git -C "$TOOLKIT_ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)"
+# The engine the register names is the one that runs, not a version written into this script.
+MENDIX_VERSION_LINE="$({ "${MENDIX:-mendix}" --version 2>/dev/null || true; } | grep -v '^Picked up' | head -1 || true)"; [ -n "$MENDIX_VERSION_LINE" ] || MENDIX_VERSION_LINE="Mendix CLI (version unreadable)"
 { cat <<EOF
 # PROJECT.md — ${PROJECT_NAME} Decision Register
 
@@ -96,9 +99,9 @@ Every gate decision lands here as \`CONFIRMED\` or \`ASSUMED\`, never silently d
 **Stage P — Kickoff**, in progress.
 
 Toolkit commit: ${TOOLKIT_SHA}
-Toolkit: ${TOOLKIT_ROOT} (Mendix CLI fork, branch ham)
-Model engine: Mendix CLI 11.16.1 (${MENDIX})
-Interview mode: ask
+Toolkit: ${TOOLKIT_ROOT} (Mendix CLI fork, branch ${TOOLKIT_BRANCH})
+Model engine: ${MENDIX_VERSION_LINE} (${MENDIX})
+Interview mode: steering
 Permission profile: project
 Unit tests default: no
 Gate mode: check
@@ -115,8 +118,8 @@ Must-haves: bound
 
 <!-- Gate mode: check = bin/mendix-gate.sh check (mendix check, 0 errors) after every row and
      bin/mendix-gate.sh build (MxBuild, output outside the project) at module close, before a test start and at
-     Stage 6/7 close (skills/mendixcli-build-loop.md). Interview mode: ask (questions in chat, turn ends) or
-     unattended (nobody answers: least risky default, written as ASSUMED below and in docs/progress/ASSUMPTIONS.md). -->
+     Stage 6/7 close (skills/mendixcli-build-loop.md). Interview mode: steering (questions in chat, turn ends), assist
+     (questions batched at gates) or auto (nobody answers; skills/interview-protocol.md says how ASSUMED is written). -->
 
 ## Decisions
 
@@ -186,7 +189,8 @@ $(mxtk_ritual_new "$TOOLKIT_ROOT")
    page, the full journey set and the polish loop run once at module review. That is \`Pipeline mode: balanced\`
    (PROJECT.md; \`high-speed\` skips the per-page look and journeys, \`high-quality\` adds 390px and all reached
    journeys per page row).
-6. **Never**: \`git push\`; kill a process this session did not start; print the MCP token or a \`start-app!\`
+6. **Never**: force-push (\`git push --force\` / \`-f\`) or push to the default branch unless the project's own brief says
+   that is where work is reported (otherwise push your own working branch, e.g. the session's outcome branch); kill a process this session did not start; print the MCP token or a \`start-app!\`
    result (it holds sign-in passwords); \`mendix create-portable-package\` into the project or its parent; edit the toolkit.
    A Mendix CLI trap found here goes into \`docs/progress/FINDINGS.md\`; the project's \`CHANGELOG-HAM.md\` (create it if absent) gets one
    line when the night run self-heals the kit; never edit the toolkit's.
@@ -230,7 +234,10 @@ if s is None: print("init: skip .claude/settings.json (not valid JSON, left as i
 else:
     s.setdefault("env", {}).setdefault("CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS", "0")
     deny = s.setdefault("permissions", {}).setdefault("deny", [])
-    for d in ["Bash(git push:*)", "Bash(pkill:*)", "Bash(killall:*)", "Bash(git commit --no-verify:*)",
+    # A plain-push deny blocked every cloud session from delivering its outcome branch (#28): deny force-push only,
+    # and drop the plain-push deny an earlier init wrote.
+    if "Bash(git push:*)" in deny: deny.remove("Bash(git push:*)")
+    for d in ["Bash(git push*--force*)", "Bash(git push* -f*)", "Bash(pkill:*)", "Bash(killall:*)", "Bash(git commit --no-verify:*)",
               "Read(~/.mxtk-secrets/**)", "Read(~/.*-secrets/**)", "Read(~/.mendix-mcp/**)",
               *[f"Edit(/{tk}/{d}/**)" for d in ("skills", "agents", "bin", "project-bin", "ham")],  # //abs = absolute path in Claude Code permission rules; Edit() covers every file-editing tool; Write() rules are warned about and never matched (Claude Code 2.1.327)
               "Edit(~/Mendix/mxcli-project-toolkit/**)"]:
@@ -244,10 +251,9 @@ else:
         "headers": {"Authorization": "Bearer ${MENDIX_MCP_TOKEN}"}}
     json.dump(m, open(p, "w"), indent=2); print("init: .mcp.json (server mendix)")
 PY
-if [ ! -e "$PROJECT_DIR/.mendix-port" ] && [ -z "${MENDIX_MCP_URL:-}" ] && [ -z "${MENDIX_MCP_PORT:-}" ]; then
-  "$PY" -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])' > "$PROJECT_DIR/.mendix-port"
-  say "created .mendix-port ($(cat "$PROJECT_DIR/.mendix-port"))"
-fi
+# .mendix-port, the .gitignore list and tests/package.json: one writer each, shared with sync-project.sh.
+. "$TOOLKIT_ROOT/bin/lib/mendix-project-files.sh"
+if _port="$(mxtk_mendix_port_ensure "$PROJECT_DIR" "$PY")"; then say "created .mendix-port ($_port)"; fi
 
 # ---------- 6. project scripts, tests lib, scripts/, .gitignore ----------
 mkdir -p "$PROJECT_DIR/bin" "$PROJECT_DIR/scripts" "$PROJECT_DIR/tests"
@@ -262,14 +268,15 @@ for f in mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh me
   rm -f "$tmp"
 done
 write_new "$PROJECT_DIR/tests/lib.js" tests/lib.js < "$TOOLKIT_ROOT/project-bin/journeys-lib.js"
+mxtk_tests_package_ensure "$PROJECT_DIR" && say "created tests/package.json (playwright $MXTK_PLAYWRIGHT_VERSION)"
 # e2e engine (journey rungs, design audits) into tests/e2e/: same delivery sync-project.sh uses; non-fatal here.
 bash "$TOOLKIT_ROOT/bin/install-tests.sh" "$PROJECT_DIR" >/dev/null 2>&1 && say "installed tests/e2e/" || say "skip tests/e2e/ (bin/install-tests.sh failed; run it by hand)"
 # CRLF-safe appends (bin/lib/gitignore-ensure.sh): a Windows-made .gitignore keeps its line ending and is
 # not re-appended an entry it already has.
 . "$TOOLKIT_ROOT/bin/lib/gitignore-ensure.sh"
 gi="$PROJECT_DIR/.gitignore"; touch "$gi"
-for l in .mendix-serve/ .mendix-cache/ deployment/ app/.mendix-cache/ app/deployment/ .mendix-port docs/packs/ node_modules/ test-results/; do
+for l in $MXTK_MENDIX_GITIGNORE; do
   mxtk_gitignore_ensure "$gi" "$l" "$l" || true
 done
 [ "$SOURCES_MODE" = ignore ] && { mxtk_gitignore_ensure "$gi" "sources/" "sources/" || true; }
-say "done. Next: bin/mendix-serve.sh start && eval \"\$(bin/mendix-serve.sh env)\", then start Claude Code in $PROJECT_DIR (a cloud session that is already running: use bin/mcp-call.py read/apply)"
+say "done. Next: (cd tests && npm install && npx playwright install chromium) once per checkout for the journeys; bin/mendix-serve.sh start && eval \"\$(bin/mendix-serve.sh env)\", then start Claude Code in $PROJECT_DIR (a cloud session that is already running: use bin/mcp-call.py read/apply)"

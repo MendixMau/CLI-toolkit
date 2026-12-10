@@ -4238,6 +4238,8 @@ if ! reg_unavailable; then
 fi
 AUTO_HAND_IDS="$(printf '%s' "$AUTO_HAND" | tr '\n' ',' | sed 's/,/, /g')"
 FH_QUEUE=""   # format-hint ids owed by this run's FAILs, printed once after the stage list
+RC_PRIOR_BAD=""; RC_S1=""; RC_S2=""
+case "${P_STATUS:-}" in PENDING|FAIL) RC_PRIOR_BAD="P" ;; esac
 for stage in "${STAGE_NAMES[@]}"; do
   case "$stage" in
     0) result="$(check_stage_0)" ;;
@@ -4257,7 +4259,16 @@ for stage in "${STAGE_NAMES[@]}"; do
   # RELEASE NEEDS A HUMAN (#624). Stage 6 is release readiness; auto mode may pass Stage 3/4 on
   # its own stamp, but nothing ships on it. After the waiver on purpose: a stage waiver does not
   # excuse an unconfirmed decision.
+  RC6=""
   if [ "$stage" = "6" ] && [ "$AUTO_HAND_N" -gt 0 ] && { [ "$status" = "PASS" ] || [ "$status" = "WAIVED" ]; }; then
+    # HAM KIT, field round 2: an unattended run cannot reach PASS here by design. When this is the
+    # only thing failing (underlying PASS, not WAIVED), say so on one named line; verdict and exit
+    # code stay FAIL. Printed after the Stage 6 line below.
+    # Only when nothing before it is still owed: every stage P-5 reads PASS, WAIVED or MANUAL, and the
+    # source ledger does not block (review of round 2: a PENDING Stage 2 must not read as a candidate).
+    _rc_ledger_ok=1
+    case "$LEDGER_STATUS" in FAIL|PENDING) [ "$RC_S1" = WAIVED ] && [ "$RC_S2" = WAIVED ] || _rc_ledger_ok=0 ;; esac
+    [ "$status" = "PASS" ] && [ -z "$RC_PRIOR_BAD" ] && [ "$_rc_ledger_ok" = 1 ] && RC6="Stage 6: RELEASE CANDIDATE (auto-mode) — all Stage 6 checks PASS; $AUTO_HAND_N ✋ decision(s) await a person: $AUTO_HAND_IDS (verdict stays FAIL until each is confirmed or overturned)"
     note="$AUTO_HAND_N hand-gate decision(s) assumed by auto-mode and not yet confirmed: $AUTO_HAND_IDS — nothing ships until a person confirms or overturns each (any status, consentBy a person; interview-protocol.md §\"What \`auto\` obliges you to do\") · underlying check: $status — $note"
     status="FAIL"
   fi
@@ -4273,6 +4284,10 @@ for stage in "${STAGE_NAMES[@]}"; do
     note="APPROVED OVER A FAILING GATE — Stage $stage is approved in $(basename "${REGISTER:-PROJECT.md}"), but: $note"
     APPROVED_OVER_FAIL="${APPROVED_OVER_FAIL:+$APPROVED_OVER_FAIL, }Stage $stage"
   fi
+  # Stages before 6 that are still owed: the RELEASE CANDIDATE line is printed only when there are none.
+  case "$stage:$status" in [0-5]:PENDING|[0-5]:FAIL) RC_PRIOR_BAD="$RC_PRIOR_BAD $stage" ;; esac
+  [ "$stage" = 1 ] && RC_S1="$status"
+  [ "$stage" = 2 ] && RC_S2="$status"
   case "$status" in
     PASS)    N_PASS=$((N_PASS+1)) ;;
     PENDING) N_PENDING=$((N_PENDING+1)); [ -z "$NEXT_UP" ] && { NEXT_UP="$stage"; NEXT_UP_STATUS=PENDING; } ;;
@@ -4287,6 +4302,7 @@ for stage in "${STAGE_NAMES[@]}"; do
   tbl_add NOTES_TBL "$stage" "$note"
   tbl_get "$stage" "$STAGE_TITLES_TBL" || TBL_VALUE="(untitled stage)"
   printf "Stage %s (%s): %s%s — %s\n" "$stage" "$TBL_VALUE" "$status" "$(stage_surface_suffix "$stage")" "$note"
+  [ -n "$RC6" ] && printf '%s\n' "$RC6"
   # A FAIL on a format this script parses owes the reader its whole accepted shape (#821 point 1).
   if [ "$status" = FAIL ]; then
     case "$stage:$note" in
