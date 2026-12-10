@@ -234,8 +234,10 @@ consequence (2026-08-23, sibling project): a decorative full-bleed `.card-hero::
 `pointer-events: none` sat over the card's real buttons — every screenshot review passed; only
 clicking found them dead.
 
-**Rows 8–9 run on every page, whichever yardstick applies** — a page once passed with no title
-and a field missing (2026-08-22; `process/baseline-incident-history.md` § UI7).
+**Rows 8–9 run on every page, whichever yardstick applies** — they were added after 2026-08-22,
+when a Station page passed its LOOK review with no page title at all, an unstyled default nav bar,
+a field missing outright, and ragged field layout, because the rubric only ever interrogated the
+content region and the reviewer verified layout from CSS, not pixels (see the rule below).
 
 **The pixel rule: a visual verdict cites what the screenshot shows, never what the CSS declares.**
 The 2026-08-22 escape was written as *"fields render in a clean 4-column grid

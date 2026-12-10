@@ -4,7 +4,7 @@
 
 ## What this repo is
 Shared skills, stage-gate tooling, and learnings for **Mendix migration and development projects**.
-Serves three entry modes (see `skills/conversion-runbook.md` → "Entry Modes"): **migration** (legacy source, all stages), **requirements-driven** (specs/SME input, no legacy code, stages 1–6), and **greenfield** (stage 5 onward). The upstream **change an existing app** mode and the à-la-carte assurance route were cut from this fork (`LEAN.md`).
+Serves two entry modes (see `skills/conversion-runbook.md` → "Entry Modes"): **migration** (legacy source, all stages) and **requirements-driven** (specs, SME input or a conversation, no legacy code, stages 1–6), plus **`Build type: poc`** for a demo (`skills/poc-build.md`). **Greenfield** was retired (upstream, 2026-11-17): `bin/sync-project.sh` maps an old `Entry mode: greenfield` line to requirements-driven, adopted at its current stage (at Stage 5 when the project already holds model work). The upstream **change an existing app** mode and the à-la-carte assurance route were cut from this fork (`LEAN.md`).
 
 ## The front door
 - `CONVERSION-RUNBOOK.md` (root) — thin "how to start" pointer.
@@ -90,7 +90,7 @@ POINTERS, never copies — see `project-bin/check-root-clean.sh`.**
 
 The BRD is the platform boundary. Upstream of it a source is OutSystems, Java, or a folder of
 epics. Downstream of it there are only entities, microflows, pages and use cases. This repo
-serves four entry modes (migration, requirements-driven, greenfield, change an existing app) plus à-la-carte use, and
+serves the entry modes (migration, requirements-driven, change an existing app; greenfield retired into requirements-driven) plus `Build type: poc` and à-la-carte use, and
 only the first of those runs a pipeline at all.
 
 **Where things go.**
@@ -110,7 +110,7 @@ worked examples are the correct form here.
 — was built three times, once inside each pipeline, because nothing said it shouldn't be. The
 three copies drifted onto three different BRD shapes (`module` vs `modules[]`, `attributeCount`
 vs `attributes[]`, `a.to` vs `target`), so a BRD written by hand per `brd-generation.md` rendered
-a page of `undefined` and zeros that looked complete. Requirements-driven and greenfield projects
+a page of `undefined` and zeros that looked complete. Requirements-driven (then also greenfield) projects
 got no Stage 2 surface at all, though `conversion-runbook.md` promises one unconditionally. The
 same disease had already been diagnosed one layer down a week earlier — see the header of
 `bin/lib/discover-brds.sh`: *"That is what duplication costs: the fix does not travel."*

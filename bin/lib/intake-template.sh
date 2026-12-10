@@ -151,12 +151,14 @@ agents ran them everywhere when no default was set (toolkit issue #274). With `n
 still flips to `yes` in its brief when it has calculation, mapping or date/money logic, calls Java or REST, or had a bug fixed in that flow (`testing-shape.md` §2). Record it as
 `Unit tests default:` in PROJECT.md.
 
-## 14. Will this project use Marketplace modules — and if so, who can download them?
+## 14. Will this project use Marketplace modules — and if so, who downloads them (or can you create a Mendix PAT now)?
 
-_Not yet asked._ On this Mendix CLI route a Marketplace module is not downloaded by the agent: a person
-downloads its `.mpk` from the Marketplace and the build imports it, so a confirmed Stage 3 "Buy" that
-waits for one at build time tends never to get installed. If yes or maybe, name who downloads them and
-when. "No Marketplace modules expected" is a fine answer; it is revisited at the Stage 3 fit-gap.
+_Not yet asked._ On this Mendix CLI route the build imports a Marketplace module from its `.mpk`
+(`mendix module-import`). The `.mpk` comes either from a person who downloads it from the Marketplace,
+or from `mxcli marketplace download <id>`, which needs a Mendix Personal Access Token
+(`skills/mendixcli-gotchas.md`, Marketplace import). A confirmed Stage 3 "Buy" that waits for either at
+build time tends never to get installed. If yes or maybe, name who downloads them, or create the PAT
+now. "No Marketplace modules expected" is a fine answer; it is revisited at the Stage 3 fit-gap.
 
 ## 15. Pipeline mode: `high-speed`, `balanced` (default) or `high-quality`?
 
