@@ -144,6 +144,8 @@ async function signOut(page, ctx) {
   // After the logout the client reloads index.html, which opens a NEW anonymous session (one more seat): block
   // every request from here on, as tests/lib.js does. So logout ends a take (validate() enforces it).
   await page.context().route('**/*', r => r.abort()).catch(() => {});
+  // Replace the client before it notices the blocked requests: else the last frame is its connection-error dialog.
+  await page.setContent('<html><body style="margin:0;height:100vh;display:grid;place-items:center;font:600 22px system-ui,sans-serif;color:#334155;background:#f8fafc">Signed out</body></html>').catch(() => {});
   ctx.loggedIn = false;
 }
 

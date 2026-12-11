@@ -82,7 +82,7 @@ function render(j, ev, template) {
   const shots = [...new Set([...(j.shots || []), ...findings.flatMap(f => f.evidence || [])].filter(s => /\.(png|jpe?g)$/i.test(s)))];
   const b = [];
   b.push(`<h1>Build judge — ${esc(j.app)}</h1>`);
-  b.push(`<p class="lede">Judged ${esc(j.judged || '')} at commit <code>${esc(j.commit || '?')}</code> on ${esc(j.base || '?')} by ${esc(j.judge || 'a fresh judge agent')}. Rubric: skills/build-judge.md. Bar: every aspect at least good and 0 P1.</p>`);
+  b.push(`<p class="lede">Judged ${esc(j.judged || '')} at commit <code>${esc(j.commit || '?')}</code>${j.packageSha256 ? `, package sha256 <code>${esc(String(j.packageSha256).slice(0, 16))}…</code>` : ' (no package sha: not its own runtime?)'} on ${esc(j.base || '?')} by ${esc(j.judge || 'a fresh judge agent')}. Rubric: skills/build-judge.md. Bar: every aspect at least good and 0 P1.</p>`);
   b.push(`<div class="verdict ${ev.ready ? 'verdict-pass' : 'verdict-fail'}">${ev.ready ? 'DEMO-READY' : 'NOT DEMO-READY'}<small>${esc(ev.line)}</small></div>`);
   b.push('<h2>Aspects</h2><div class="scroll"><table><tr><th>Aspect</th><th>Grade</th><th class="num">P1</th><th class="num">P2</th><th class="num">P3</th><th>Checks</th><th>Summary</th></tr>');
   for (const r of ev.rows) {

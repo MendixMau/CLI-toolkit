@@ -6,7 +6,9 @@
 # Golden input is CAPTURED, never hand-written: fixtures/judge-tools/ holds the judge.json, video script and
 # video.json the two calibration judges wrote on 2026-12-11 (fresh agents on the PackTrack and Roostercommissie
 # field builds; fixtures/judge-tools/CAPTURE.md). Mutations below start from those captures.
-# Needs node; opens no browser and no app.
+# judge-app.sh (the judge's own runtime) is tested on the captured Default.conf of a real release package
+# (fixtures/judge-tools/rooster-package-Default.conf) and on its refusals; starting a package needs a 370 MB zip, so
+# the start itself is field-proven only (CAPTURE.md). Needs node; opens no browser and no app.
 set -uo pipefail
 TK="${1:-$(cd "$(dirname "$0")/../.." && pwd)}"
 [ -f "$TK/project-bin/judge-report.js" ] || TK="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -78,6 +80,27 @@ printf 'Secret-Value-For-Fixture-123\n' > "$WORK/pw"
 node -e 'const fs=require("fs");const s=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));s.password={file:process.argv[3]};fs.writeFileSync(process.argv[2],JSON.stringify(s));' "$FX/packtrack.video-script.json" "$WORK/pw.json" "$WORK/pw"
 out="$(node "$VID" "$WORK/pw.json" --validate 2>&1)"
 case "$out" in *Secret-Value-For-Fixture*) bad "V3 password printed" ;; *) ok "V3 password not printed" ;; esac
+
+# A1: the port/password block is written once and replaced on a second write; the package's own lines stay.
+APP="$TK/project-bin/judge-app.sh"
+cp "$FX/rooster-package-Default.conf" "$WORK/Default.conf"
+sh "$APP" conf "$WORK/Default.conf" 41001 41002 pw-one
+sh "$APP" conf "$WORK/Default.conf" 42001 42002 pw-two
+blocks="$(grep -c '^# >>> judge-app' "$WORK/Default.conf")"
+[ "$blocks" = 1 ] && ok "A1 one judge block after two writes" || bad "A1 $blocks judge blocks"
+grep -q '^runtime.http.port = 42001$' "$WORK/Default.conf" && ! grep -q 41001 "$WORK/Default.conf" && ok "A1 the second write wins" || bad "A1 ports"
+awk '/^# >>> judge-app/{s=1} !s{print} /^# <<< judge-app/{s=0}' "$WORK/Default.conf" | cmp -s - "$FX/rooster-package-Default.conf" \
+  && ok "A1 the package lines are unchanged" || bad "A1 package lines changed"
+
+# A2: a run-dir with files the script did not write (a shared or preview runtime) is refused and left alone.
+mkdir -p "$WORK/shared/etc"; : > "$WORK/shared/etc/keep"; : > "$WORK/app.zip"
+out="$(sh "$APP" start "$WORK/app.zip" "$WORK/shared" 2>&1)"; rc=$?
+[ "$rc" = 2 ] && [ -f "$WORK/shared/etc/keep" ] && case "$out" in *"never reuse a shared or preview runtime"*) true ;; *) false ;; esac \
+  && ok "A2 a foreign run-dir is refused (exit 2) and kept" || bad "A2 rc=$rc $out"
+sh "$APP" stop "$WORK/shared" >/dev/null 2>&1; rc=$?
+[ "$rc" = 2 ] && ok "A2 stop refuses a runtime it did not start" || bad "A2 stop rc=$rc"
+sh "$APP" start >/dev/null 2>&1; rc=$?
+[ "$rc" = 2 ] && ok "A3 usage error exits 2" || bad "A3 rc=$rc"
 
 echo "PASS=$PASS FAIL=$FAIL"
 [ "$FAIL" -eq 0 ]

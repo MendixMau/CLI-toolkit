@@ -28,8 +28,14 @@ green. Every one of those was graded by the agent that built it.
    CAN write a field the operator owns" in the same probe; "API refuses anonymous" only next to "API answers with
    credentials". Failure: a 401 that every request got because the URL was wrong.
 6. **Read-only on the build.** Work in a copy or a worktree; never apply, save, commit or push the build's model.
-   Data you create in the running app is fine; say which records you made.
-7. **Never print a password.** Read it from the file or variable the project names, inside the command.
+   Test data you create lives only in your own runtime (rule 8); list the records you made.
+7. **Never print a password.** Credentials come from the environment or a gitignored file, never from committed test
+   state. A committed file holding a usable password (e.g. `tests/state-*.json`) is a P2 security finding.
+   Failure: a judge re-ran a registration journey from committed test state and activated a real account on a shared preview.
+8. **Your own runtime, built from the commit you judge.** Never judge, probe or write to a shared, preview or
+   builder-started runtime. Build the package yourself and start it on free ports with its own database (next
+   section). Failure: a judged preview had been rebuilt with demo users and a seed-on-start constant; 37 model units
+   differed from the commit, lists were seeded and journeys failed, and the verdict was about another app.
 
 ## Scale
 
@@ -51,13 +57,25 @@ green. Every one of those was graded by the agent that built it.
 **Verdict (owner's bar): DEMO-READY = all six aspects at least good AND 0 P1.** Anything else is
 NOT DEMO-READY, with the blocking findings listed first. An aspect not judged is NOT DEMO-READY (unmeasured).
 
-## Before you start (5 minutes)
+## Before you start: your own runtime
 
-- App URL and roles: `PROJECT.md`, `tests/users.json`, the BRD actors. Password source: what `PROJECT.md` names.
+- Roles and the demo route: `PROJECT.md`, `docs/RELEASE-NOTES.md` or `README`, `tests/users.json`, the BRD actors.
+  Write down which commit you judge (`git rev-parse HEAD` of your copy).
+- Build: `bin/mendix-gate.sh build release --keep` in your copy (env the project names, e.g. `MENDIX_METAMODEL`).
+  It prints the `app.zip` path. Start it: `bin/judge-app.sh start <app.zip> <run-dir> --env <file>`, the run-dir
+  outside the copy. It unzips fresh (empty built-in database), picks free ports, and prints the base URL and the
+  package sha256. Put the commit and the sha in `judge.json` (`commit`, `packageSha256`).
+- Demo state: seed the way the project documents it (a demo-reset or seed script, a `CONSTANTS_*_DEMOSEED*` env
+  line, a start-demo route). Users the package lacks are created the documented way (an MxAdmin script, the password
+  in `<run-dir>/.mxadmin-pw`). Seeded runtime for the walkthrough and the video.
+- Journeys run the way the project documents them. When they need an unseeded database, `judge-app.sh start` again
+  on the same run-dir (a second fresh start); run them there first, then seed. Say in `evidence.log` which start
+  each result came from. `bin/judge-app.sh stop <run-dir>` at the end.
 - Model reads: `bin/mendix-serve.sh start` in your copy, then `python3 bin/mcp-call.py read '<forms>'` (one call,
   closes its session). Load `(skill 'mendix-review)` once. Forms: `skills/mendixcli-idioms.md`; never a form ending
   in `!`. No server possible: say `NOT RUN: model reads` and grade architecture from the scripts at most fair.
-- Make `docs/judge/{shots,video}` and `docs/judge/evidence.log` in the copy.
+- Make `docs/judge/{shots,video}` and `docs/judge/evidence.log` in the copy. The package cannot be built or started:
+  stop and report `NOT DEMO-READY (unmeasured): no own runtime`, never fall back to a shared one.
 
 ## The six aspects
 
@@ -147,10 +165,10 @@ finish = P1 in `works` too; a visible error dialog in a take = P2.
    Anonymous role enabled in `(security-view)` with access to business entities = P1.
 2. **Published services**: every one has an authentication method other than none (P1 if none, unless the BRD
    says public).
-3. **Secrets**: `git grep -nIiE 'password|secret|api[_-]?key|token|BEGIN (RSA|PRIVATE)'` over the repo and
+3. **Secrets**: committed test state with a usable password (P2, rule 7); `git grep -nIiE 'password|secret|api[_-]?key|token|BEGIN (RSA|PRIVATE)'` over the repo and
    `git log -p` of the last 50 commits for the same; app model constants with a value that is not a placeholder.
    Report hits by file and line, never the value. A live secret = P1.
-4. **Release package**: on the package the build released (Stage 7 path or the running preview), sign-in as a demo
+4. **Release package**: on your own runtime started with NO env file (the package's defaults), sign-in as a demo
    user must fail, and the demo-mode constant must be off. Demo user signs in on the release = P1.
 5. **Security level** production, `(security-view)`; access rules on every persistent entity (N of M).
 
@@ -158,7 +176,7 @@ finish = P1 in `works` too; a visible error dialog in a take = P2.
 
 All under `docs/judge/` in the judged copy:
 
-- `judge.json`: `{app, commit, judged, judge, base, aspects[{id, name, grade, summary, checks[{name, result,
+- `judge.json`: `{app, commit, packageSha256, judged, judge, base, aspects[{id, name, grade, summary, checks[{name, result,
   denominator, evidence[]}]}], findings[{id, aspect, severity, title, where, expected, evidence[], rerun}],
   parity[{upstream, ham, ran, evidence}], videos[{file, bytes, mp4}], notRun[]}`. Finding ids `J-01`…; `expected`
   cites the wireframe, BRD id or rule.

@@ -131,9 +131,9 @@ MXTK_AGENTS_STAGE_BUILD="build-agent.md gate-agent.md test-agent.md review-agent
 # its own directory. It puts back units a write changed only in XPath whitespace (mxcli#1596).
 # mendix-bin.sh joined on 2026-11-25: mendix-gate/-serve, app-run and row source it as their sibling
 # (resolve_mendix_bin, find_project_mpr), so sync must refresh it with them; init already installed it.
-# judge-video.js, judge-report.js + judge-report.template.html joined on 2026-12-11 (skills/build-judge.md): the judge
+# judge-app.sh, judge-video.js, judge-report.js + judge-report.template.html joined on 2026-12-11 (skills/build-judge.md): the judge
 # agent runs them in the project; the report pair reads its template from its own directory.
-MXTK_PROJECT_BIN="process-map.js process-map.template.html assemble-prototype.js prototype-route.js check-prototype-links.js _common.sh _claims.sh look-ledger.sh look-shots.js harness-scan.sh check-root-clean.sh coverage-preflight.sh progress-report.py done-drift-check.sh render-improvement-register.sh check-design-portability.sh check-design-reaches-app.sh check-staged-secrets.sh mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh mcp-call.py run-settings.scm mendix-linux mendix-container.sh mendix-java.sh mendix-bin.sh mendix-postgres-run.sh judge-video.js judge-report.js judge-report.template.html"
+MXTK_PROJECT_BIN="process-map.js process-map.template.html assemble-prototype.js prototype-route.js check-prototype-links.js _common.sh _claims.sh look-ledger.sh look-shots.js harness-scan.sh check-root-clean.sh coverage-preflight.sh progress-report.py done-drift-check.sh render-improvement-register.sh check-design-portability.sh check-design-reaches-app.sh check-staged-secrets.sh mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh mcp-call.py run-settings.scm mendix-linux mendix-container.sh mendix-java.sh mendix-bin.sh mendix-postgres-run.sh judge-app.sh judge-video.js judge-report.js judge-report.template.html"
 
 # Files in project-bin/ that are deliberately NOT installed into projects. The reverse check
 # below flags anything named by NEITHER list, so a new file in project-bin/ has to be either
