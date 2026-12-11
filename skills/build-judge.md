@@ -1,0 +1,175 @@
+# Skill: build-judge — judge the finished app the way a demanding product owner would
+
+**Applies to:** any project on the Mendix CLI route, after the release build (Stage 6 `RELEASE CANDIDATE`, or
+Stage 7 package start PASS). **Run by:** `agents/judge-agent.md`, a fresh agent that did not build the app.
+**Purpose:** one verdict a product owner can trust: **DEMO-READY** or **NOT DEMO-READY**, per aspect, with evidence
+this judge produced itself.
+
+**Why it exists.** Four unattended builds printed `RELEASE CANDIDATE`. The owner then found pages that ignored
+their wireframes, stock sign-in pages, a module brief for 1 of 6 modules, an operator who could write status and
+decision fields, a purchase approval with no four-eyes check, anonymous REST APIs, and partial passes reported as
+green. Every one of those was graded by the agent that built it.
+
+## The rules
+
+1. **Fresh and independent.** The judge did not build, test or review this app, and gets no builder verdict in
+   its brief. Build files (`STATUS.md`, `RELEASE-NOTES.md`, `STAGE6-CLOSE.md`, ui-review reports, GATE-LOG) are
+   **claims to check**, never evidence. Failure it prevents: "S6 security 26/27 entities" copied into the verdict
+   while the 27th entity was the one the operator could write.
+2. **Re-run, never read.** Every grade cites evidence made in this session: a screenshot under
+   `docs/judge/shots/`, a command with its output in `docs/judge/evidence.log`, a results line of this run.
+   Failure: "journeys PASS (tests/results.jsonl)" when the newest run is from before the last model change.
+3. **Denominators.** Every check ends on `N of M` (pages looked at of pages that exist, TEST-PLAN ids run of ids
+   planned, entities checked of entities). `NOT RUN: <reason>` is legal; silence is not. Failure: "UI looks good"
+   over 4 of 20 pages.
+4. **The real roles, from the real start.** Sign in as each role's demo user (never MxAdmin to make a step pass),
+   start at the role's home page and tap through. A deep link proves nothing about navigation.
+5. **Every negative needs a positive control.** "Operator cannot write Status" counts only next to "operator
+   CAN write a field the operator owns" in the same probe; "API refuses anonymous" only next to "API answers with
+   credentials". Failure: a 401 that every request got because the URL was wrong.
+6. **Read-only on the build.** Work in a copy or a worktree; never apply, save, commit or push the build's model.
+   Data you create in the running app is fine; say which records you made.
+7. **Never print a password.** Read it from the file or variable the project names, inside the command.
+
+## Scale
+
+| Severity | Meaning | Examples |
+|---|---|---|
+| **P1** | Blocks the demo: a person in the room sees it fail, or a control the business needs is missing | process cannot finish; page bare/unstyled or ignores its wireframe's structure; stock sign-in; key page empty on demo data; a role writes a field it must not; four-eyes or another BRD control not enforced; anonymous access to data or a published API; secret in the repo; demo users or demo mode live in the release package; TEST-PLAN id failing or never run |
+| **P2** | A visible defect the audience notices | craft-checklist miss; missing index on a filtered attribute; commit in a loop; parity gap with no waiver |
+| **P3** | Polish | wording, 4 px misalignment, an icon |
+
+**Aspect grade** (the renderer enforces the ceiling; the judge may grade lower, never higher):
+
+| Grade | Ceiling rule |
+|---|---|
+| poor | any P1 in the aspect |
+| fair | 0 P1, but more than 3 P2, or a required check `NOT RUN` |
+| good | 0 P1, at most 3 P2, every required check run |
+| excellent | 0 P1, 0 P2, every check run |
+
+**Verdict (owner's bar): DEMO-READY = all six aspects at least good AND 0 P1.** Anything else is
+NOT DEMO-READY, with the blocking findings listed first. An aspect not judged is NOT DEMO-READY (unmeasured).
+
+## Before you start (5 minutes)
+
+- App URL and roles: `PROJECT.md`, `tests/users.json`, the BRD actors. Password source: what `PROJECT.md` names.
+- Model reads: `bin/mendix-serve.sh start` in your copy, then `python3 bin/mcp-call.py read '<forms>'` (one call,
+  closes its session). Load `(skill 'mendix-review)` once. Forms: `skills/mendixcli-idioms.md`; never a form ending
+  in `!`. No server possible: say `NOT RUN: model reads` and grade architecture from the scripts at most fair.
+- Make `docs/judge/{shots,video}` and `docs/judge/evidence.log` in the copy.
+
+## The six aspects
+
+Each aspect lists its required checks. A check's result is PASS / FAIL (with a finding) / NOT RUN (reason) /
+N/A (this route has no such instrument, named in the parity table). Only NOT RUN caps the grade.
+
+### 1. UI (`ui`)
+1. **Wireframe match**, every built page of `(documents 'Page 'M)` for every module, at **1280, 900 and 390 px**,
+   reached by menu or button as the role that uses it. Open `design/wireframes/<Page>.html` (it links `../ds.css`)
+   at the same widths and shoot both. Same regions, same order, same primary action, same tokens? A page that
+   keeps Atlas defaults where the wireframe has a designed layout is a **P1** ("bare UI"). Denominator: pages
+   matched of pages built; also wireframes with no page.
+2. **Craft checklist** per page (each miss P2 unless it breaks a task): one grid; token spacing (no ad-hoc px
+   gaps); filters on one line, aligned with the grid; tile rows with no orphan tile; tables right-align numbers
+   with thousands separators; dates in the app locale; no duplicated action (same button twice); an empty state
+   that says what to do; no white-on-white focus or hover; edit/delete shown only to a role allowed to use them
+   (shown and refused = P1).
+3. **Sign-in page** at 1280 and 390: app name, brand colours/logo, no stock Atlas image or "mx" logo. Stock = P1.
+4. **Demo data**: every list and dashboard on the main path shows rows as each role. Empty = P1.
+
+### 2. Architecture (`architecture`) — from the model, not the docs
+1. **Module split** vs `architecture/` blueprint: modules built of modules planned, no orphan module. Module
+   briefs: `architecture/modules/<M>/module-brief.md` (or the build-plan section) N of M modules.
+2. **Domain model** per entity `(entity-view 'M.E)`: calculated attributes used for sorting/filtering/reporting
+   (P2) or where a stored value is needed; an index on every attribute a list filters or sorts on; association
+   owner and delete behaviour fit the BRD (orphans or cascades that lose data = P1); no god entity (> 30
+   attributes or > 8 associations: P2 with the count).
+3. **Microflows** `(loop-pitfalls 'M.MF)`, `(complex-microflows 'M 25 10)`: sub-microflows for repeated logic,
+   error handling on every REST call and commit that can fail, no commit in a loop, no retrieve per iteration.
+4. **Security model** `(security-view)`, `(role-matrix 'M)`, `(access-view 'M)`: every entity has rules; per
+   role, every status, decision, approval, owner and audit attribute is read-only unless the BRD gives that role the
+   decision (write = **P1**); page and microflow access match the roles that use them; separation of duties the
+   BRD asks for (requester ≠ approver, four-eyes) is enforced in a microflow, not only hidden in a page.
+5. **Integrations**: per call, auth, timeout, retry, idempotency key. Missing auth or timeout = P2; a retry
+   without idempotency on a money or status change = P1.
+
+### 3. Does it work (`works`)
+Pick the **main business process** from the BRDs/use cases (write which and why). Run it start to finish on the
+running app, every handoff as the real role, from each role's home page, reading each result back as the next role.
+Then one unhappy variant of the main step (reject, wrong state, over-limit). A step that cannot be done as the role
+the BRD names = P1. Evidence: one shot per step, `works-<nn>-<role>-<step>.png`.
+
+### 4. Testing (`testing`)
+1. **Re-run** the build's journeys (`tests/`, the command its README or `package.json` gives) against the running
+   app. Report `N of N TEST-PLAN ids run, K PASS` from this run's `tests/results.jsonl` lines. An id not run, or
+   failing, is P1.
+2. **Role probes**: for each role-gated action, as a role that must NOT do it, try it through the UI and through
+   the client API in the browser console (`mx.data.action` on the microflow, `mx.data.commit` of a changed status
+   on an object the page holds), each next to its positive control. A refused write that the UI merely hides = P1.
+3. **Race**: two sessions on one record (approve twice, submit twice). Double effect = P1.
+4. **Parity with the mxcli route**: fill the table below, `ran in this build` with the evidence path. Refresh the
+   upstream list first when `refs/upstream/master` exists (`git show refs/upstream/master:skills/conversion-runbook.md
+   | awk '/^### Stage 6/,/^### Stage 7/'`, `git ls-tree --name-only refs/upstream/master project-tests/e2e/`); an
+   upstream instrument not in the table gets a row. Missing equivalent with no `Waived` line = P2.
+
+| Upstream Stage 6 instrument | HAM equivalent | Ran in this build = |
+|---|---|---|
+| journey-runner.js rungs 1, 4, 5 + named-controls.js | `tests/lib.js` `step()` journeys per TEST-PLAN id, named positive control | newest run per id all PASS; control went red |
+| DB assertions (OQL, rung 2) | read back in the UI as a second role | a step that reads the row as another role |
+| OTel trace (rung 3) | none on this route | `NOT AVAILABLE` (state it) |
+| `unhappy-path-testing.md` cases | same skill, lib.js | `STAGE6-CLOSE.md` line with N of M, re-run |
+| exactly-once.js | app-rules race script (two sessions) | race test id in results |
+| link-proxy.js (backend down/slow) | backend stopped on purpose | backend-down test id in results |
+| monkey.js | monkey rules ported to a lib.js script | the script and its run output |
+| page-audit.js | none: the LOOK | `NOT AVAILABLE`; LOOK covers |
+| full-app-walkthrough.js | `process-coherence-pass.md` + this judge's aspect 3 | coherence mark |
+| module-review app-wide (ui-review, 0 P1) | same, review-agent | final-look mark, 0 open P1 |
+| wiring sweep (graph-sweep.sh) | `wiring-sweep.md` by hand | sweep mark, N of M |
+| verify-module.sh / review-module.sh | `mendix-gate.sh build` + `(review-view 'M)`, `(role-matrix 'M)` | GATE-LOG rows per module |
+| `mxcli test` unit tests | none (`run-microflow!` checks only) | `NOT AVAILABLE` unless present |
+| mxcli-reports.sh pre-release block | `mendix check` + `(diagnostics-of 'M 'error)` | release check row |
+| security S-check | same + role-matrix/access-view | `STAGE6-CLOSE.md` line |
+| report.json / test-report.html | `tests/results.jsonl` + `bin/gate-check.sh <p> 6` | gate 6 output, re-run |
+| demo-polish.js | `bin/judge-video.js` | `docs/judge/video/` |
+
+### 5. Demo video (`video`)
+Write `docs/judge/video/script.json` (format: header of `bin/judge-video.js`): the main process as each key role,
+one take per role, plus one unhappy take. Run `node bin/judge-video.js docs/judge/video/script.json`. It writes
+`<take>.webm`, an `.mp4` when ffmpeg exists (else says so) and `video.json` with steps done of steps planned per
+take. Watch at least the first and last frame of each take (`ffmpeg -ss`, or a shot step). A take that cannot
+finish = P1 in `works` too; a visible error dialog in a take = P2.
+
+### 6. Security and secrets (`security`)
+1. **Anonymous**: with no session, `curl` the home page, `/rest/`, `/odata/`, `/api/` paths of every published
+   service `(documents 'PublishedRestService)` names, and `/xas/` with `{"action":"get_session_data"}`. Data or an
+   operation answered without credentials = P1; control: the same call with a demo user's credentials answers.
+   Anonymous role enabled in `(security-view)` with access to business entities = P1.
+2. **Published services**: every one has an authentication method other than none (P1 if none, unless the BRD
+   says public).
+3. **Secrets**: `git grep -nIiE 'password|secret|api[_-]?key|token|BEGIN (RSA|PRIVATE)'` over the repo and
+   `git log -p` of the last 50 commits for the same; app model constants with a value that is not a placeholder.
+   Report hits by file and line, never the value. A live secret = P1.
+4. **Release package**: on the package the build released (Stage 7 path or the running preview), sign-in as a demo
+   user must fail, and the demo-mode constant must be off. Demo user signs in on the release = P1.
+5. **Security level** production, `(security-view)`; access rules on every persistent entity (N of M).
+
+## Output
+
+All under `docs/judge/` in the judged copy:
+
+- `judge.json`: `{app, commit, judged, judge, base, aspects[{id, name, grade, summary, checks[{name, result,
+  denominator, evidence[]}]}], findings[{id, aspect, severity, title, where, expected, evidence[], rerun}],
+  parity[{upstream, ham, ran, evidence}], videos[{file, bytes, mp4}], notRun[]}`. Finding ids `J-01`…; `expected`
+  cites the wireframe, BRD id or rule.
+- `REPORT.html`: `node bin/judge-report.js docs/judge/judge.json` renders it (aspect table, verdict, findings,
+  shot and video links, parity) and prints the verdict line. It caps a grade above its ceiling and says so; exit 0
+  DEMO-READY, 1 NOT DEMO-READY, 2 invalid input.
+- Your reply to the lead: the verdict line verbatim, the six grades, every P1 with its evidence path, and the
+  `NOT RUN` list. Never "mostly ready" or "demo-ready apart from".
+
+## The build is not done until the judge says DEMO-READY
+
+On NOT DEMO-READY the lead routes each P1 and P2 back into the build loop as findings (the judge never fixes
+anything), rebuilds the release, and starts a **new** fresh judge: a judge that saw its own earlier report grades
+the fix it hoped for.

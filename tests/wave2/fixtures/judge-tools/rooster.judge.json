@@ -1,0 +1,779 @@
+{
+ "app": "Roostercommissie (http://localhost:8180, preview)",
+ "commit": "056b312628454cf840cfefb897b47179bb9ce38a",
+ "judged": "2026-12-11",
+ "judge": "build-judge (fresh agent, Claude Opus 5.5)",
+ "base": "http://localhost:8180",
+ "aspects": [
+  {
+   "id": "ui",
+   "name": "UI",
+   "grade": "poor",
+   "summary": "Branded, Dutch, mostly faithful to the wireframes (10 of 19 full, 8 partial, 0 bare); sign-in branded. Blocked by empty main-path lists on a fresh start (no seeded news, questions or adverts); 9 P2 wireframe/craft misses. Judged on the running preview, which is not HEAD.",
+   "checks": [
+    {
+     "name": "Wireframe match at 1280/900/390, reached by menu as the role",
+     "result": "FAIL",
+     "denominator": "18 of 19 wireframed pages matched (10 full, 8 partial), 1 NOT RUN (Question_Edit); 22 of 23 project pages reached; 0 of 19 wireframes without page",
+     "evidence": [
+      "ui/ui-findings.json",
+      "ui/cmp/"
+     ]
+    },
+    {
+     "name": "Craft checklist per page",
+     "result": "FAIL",
+     "denominator": "22 of 23 pages",
+     "evidence": [
+      "ui/ui-findings.json"
+     ]
+    },
+    {
+     "name": "Sign-in page at 1280 and 390",
+     "result": "PASS",
+     "denominator": "3 of 3 widths branded",
+     "evidence": [
+      "shots/ui-SignIn-1280-app.png",
+      "shots/ui-SignIn-390-app.png"
+     ]
+    },
+    {
+     "name": "Demo data on main-path lists per role",
+     "result": "FAIL",
+     "denominator": "Committee_Admin, Question_Mine, Swap_Market (colleagues), News_List empty on fresh start",
+     "evidence": [
+      "shots/ui-demodata-Committee_Admin-empty-1280.png"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "architecture",
+   "name": "Architecture",
+   "grade": "fair",
+   "summary": "Six modules as the blueprint plans, every persistent entity has XPath-scoped rules, no role writes a status/decision field, REST calls carry auth + timeout with handled errors. Against it: commit/retrieve in loops in 14 microflows, module briefs for 1 of 6 modules, a 45-element pre-check, and a committee-writable read count. Model read from the release commit (HEAD), not from the running preview.",
+   "checks": [
+    {
+     "name": "Module split vs blueprint; module briefs",
+     "result": "FAIL",
+     "denominator": "6 of 6 modules built, 1 orphan (MyFirstModule); briefs 1 of 6",
+     "evidence": [
+      "model/posture.txt",
+      "model/review-MyFirstModule.txt"
+     ]
+    },
+    {
+     "name": "Domain model: indexes, calculated attrs, delete behaviour, god entities",
+     "result": "PASS",
+     "denominator": "24 of 24 persistent entities read; 0 calculated attributes; largest entity Swap.SwapMove 18 attributes; status/day filters indexed; delete behaviour default (no cascade)",
+     "evidence": [
+      "model/access-summary.txt",
+      "model/dm-Core.txt"
+     ]
+    },
+    {
+     "name": "Microflows: loops, complexity, error handling",
+     "result": "FAIL",
+     "denominator": "22 loop warnings in 14 microflows; 1 of 88 microflows over 25 elements",
+     "evidence": [
+      "model/review-Swap.txt",
+      "model/review-Integration.txt"
+     ]
+    },
+    {
+     "name": "Security model: rules, status/decision attributes, SoD",
+     "result": "FAIL",
+     "denominator": "24 of 24 persistent entities with rules; 0 status/decision attributes writable by a non-deciding role; ReadCount writable by committee (P2); approve/reject/rollback only via Swap.Scheduler microflows, and the scheduler has no employee, so no self-approval is possible",
+     "evidence": [
+      "model/access-summary.txt",
+      "model/review-Swap.txt"
+     ]
+    },
+    {
+     "name": "Integrations: auth, timeout, retry, idempotency",
+     "result": "PASS",
+     "denominator": "8 of 8 call-rest actions with X-API-Key and timeout 20-60 s; errors handled (Poll: custom without rollback; Sync_*: caller SUB_Sync_Full); GET only; day-change import de-duplicated",
+     "evidence": [
+      "model/intmf.txt",
+      "model/intmf2.txt"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "works",
+   "name": "Does it work",
+   "grade": "excellent",
+   "summary": "Main process UC010 -> UC018 (1-op-1 swap with pre-check, knelpunt to the scheduler, decision with reason), chosen because it is the slide-18 core and the only flow crossing three roles. Ran on 24-12 (sanne 770 <-> kees 3) from each role home: pre-check flagged ATW rest + VIRM, kees accepted, indeler_lc approve without reason refused, approve with reason applied, read back as sanne (3) and kees (770). Repeated on 25-12 in the video and 26-12 in the race. My first scripted run mis-handled the refusal dialog and the cell parser; the scheduler retry and read-back (works-15..18) are the evidence.",
+   "checks": [
+    {
+     "name": "Main process start to finish as the real roles",
+     "result": "PASS",
+     "denominator": "9 of 9 process handoffs done (works-02..05, 07..10 retried as 15..17, read back 18); first-run steps 1, 11, 12, 14 were judge-script errors, superseded",
+     "evidence": [
+      "shots/works-02-sanne-propose-to-kees.png",
+      "shots/works-05-kees-accepts-goes-to-scheduler.png",
+      "shots/works-16-indeler_lc-after-approve.png",
+      "shots/works-17-indeler_lc-home-after.png",
+      "shots/works-18-sanne-roster-after.png",
+      "shots/works-18-kees-roster-after.png"
+     ]
+    },
+    {
+     "name": "Unhappy variant: approve without reason",
+     "result": "PASS",
+     "denominator": "1 of 1 refused (\"Geef een reden op\")",
+     "evidence": [
+      "shots/works-09-indeler_lc-unhappy-approve-without-reason-refused.png",
+      "video/3-unhappy-approve-without-reason-refused.png"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "testing",
+   "name": "Testing",
+   "grade": "poor",
+   "summary": "Re-run: 23 of 23 TEST-PLAN ids run, 11 PASS. The committed suite no longer matches the running app, which itself is not the release commit. Role probes and the race are clean: every negative refused next to a passing control; two simultaneous approvals applied the swap once.",
+   "checks": [
+    {
+     "name": "Re-run of the build journeys",
+     "result": "FAIL",
+     "denominator": "23 of 23 ids run, 11 PASS (58 of 89 steps)",
+     "evidence": [
+      "tests/summary.txt",
+      "tests/run-suite.out"
+     ]
+    },
+    {
+     "name": "Role probes UI + client API with positive controls",
+     "result": "PASS",
+     "denominator": "9 of 9 negatives refused with control green: kees Approve microflow, kees Status commit, kees FullName commit (control Phone committed), anna News_New, anna Sync_Full, anna colleague RosterDay.Code, anna ZL roster 0 rows (control LC 56), indeler_zl LC roster/swaps 0 (control ZL 56), commissie_lc Dossier.Restriction 0 rows; ReadCount write allowed = J-finding",
+     "evidence": [
+      "tests/probes.js",
+      "shots/works-06-kees-probe-client-api.png",
+      "evidence.log"
+     ]
+    },
+    {
+     "name": "Race: two sessions approve one case",
+     "result": "PASS",
+     "denominator": "1 of 1 race: swap applied once (sanne 26 = 3, kees 26 = 770)",
+     "evidence": [
+      "shots/race-session-a.png",
+      "shots/race-session-b.png",
+      "shots/race-sanne-after.png",
+      "shots/race-kees-after.png"
+     ]
+    },
+    {
+     "name": "Parity with the mxcli route",
+     "result": "FAIL",
+     "denominator": "17 of 17 upstream instruments mapped; 2 gaps without waiver (monkey, backend-down)",
+     "evidence": [
+      "evidence.log"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "video",
+   "name": "Demo video",
+   "grade": "excellent",
+   "summary": "5 takes (sanne proposes, kees accepts, unhappy approve-without-reason, scheduler approves, sanne sees the result), 63 of 63 steps, webm + mp4, no error dialog; first and last frames checked.",
+   "checks": [
+    {
+     "name": "Takes recorded and finished",
+     "result": "PASS",
+     "denominator": "5 of 5 takes, 63 of 63 steps",
+     "evidence": [
+      "video/video.json"
+     ]
+    },
+    {
+     "name": "First and last frame watched",
+     "result": "PASS",
+     "denominator": "10 of 10 frames",
+     "evidence": [
+      "shots/video-frames-montage.png",
+      "video/5-sanne-sees-result-roster-after.png"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "security",
+   "name": "Security and secrets",
+   "grade": "good",
+   "summary": "No anonymous data or operation (controls answer with credentials); no published services; production security level, guest access off, 24 of 24 persistent entities with rules; no live secret in HEAD. One P2: a real demo password in git history, not rotated.",
+   "checks": [
+    {
+     "name": "Anonymous access with positive control",
+     "result": "PASS",
+     "denominator": "9 of 9 paths: /rest/ /odata/ /api/ /rest-doc/ /api-doc/ 404, /xas/ 401, get_session_data {} anonymous vs full session data as anna; anonymous retrieve and microflow call {}",
+     "evidence": [
+      "evidence.log"
+     ]
+    },
+    {
+     "name": "Published services authenticated",
+     "result": "PASS",
+     "denominator": "0 of 0 published REST/OData services (none in the model)",
+     "evidence": [
+      "model/posture.txt"
+     ]
+    },
+    {
+     "name": "Secrets in repo and last 50 commits",
+     "result": "FAIL",
+     "denominator": "HEAD: 2 literals, both documented mock keys; history: 1 real demo password (scripts/01-core-scaffold.scm @39b1541); Integration.ApiKey has no default",
+     "evidence": [
+      "evidence.log"
+     ]
+    },
+    {
+     "name": "Release package: demo users / demo mode",
+     "result": "PASS",
+     "denominator": "release commit model: 0 demo users, Core.DemoAccounts default false. The running preview signs demo users in because the operator built it from build-rooster3 with CONSTANTS_CORE_DEMOACCOUNTS=true; that package is not the build release (J-01)",
+     "evidence": [
+      "model/demousers.txt",
+      "model/constants.txt",
+      "evidence.log"
+     ]
+    },
+    {
+     "name": "Security level and access rules per persistent entity",
+     "result": "PASS",
+     "denominator": "CheckEverything; 24 of 24 persistent entities with rules",
+     "evidence": [
+      "model/security.txt",
+      "model/review-Core.txt"
+     ]
+    }
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "id": "J-01",
+   "aspect": "testing",
+   "severity": "P1",
+   "title": "The running app is not the release commit: the preview was relaunched at 09:59 UTC from a package built out of build-rooster3, whose model differs from HEAD in 37 model units",
+   "where": "http://localhost:8180 (run/rooster relaunched 2026-12-11 09:59:20 UTC) vs release commit 056b312",
+   "expected": "Rule 2 / skill \"Before you start\": the judged app is the release package of the release commit. HEAD Swap.Swap_Progress has widget progRow and no turnRow; the running page has turnRow and no progRow; 37 mprcontents entries differ",
+   "evidence": [
+    "evidence.log",
+    "model/progress-names.txt",
+    "shots/probe-kees-voortgang.png"
+   ],
+   "rerun": "diff -rq <previews>/build-rooster3/mprcontents app/mprcontents | wc -l; python3 bin/mcp-call.py read '(list (find-name \"turnRow\") (find-name \"progRow\"))' --project Roostercommissie"
+  },
+  {
+   "id": "J-02",
+   "aspect": "testing",
+   "severity": "P1",
+   "title": "Release journeys re-run on the running app: 23 of 23 TEST-PLAN ids run, 11 PASS, 12 FAIL (T-05, T-06, T-07, T-10, T-12, T-13, T-15, T-16, T-18, T-20, T-21, T-23)",
+   "where": "tests/*.js against http://localhost:8180, run 2026-12-11 09:58-10:17 UTC (docs/judge/tests/run-suite.sh)",
+   "expected": "TEST-PLAN.md: every id green on the newest run. Most failures are selectors or wording the running UI no longer has (progRow, \"Tellers 2026-Q4\", \"reach 0\", \"Lotte Jansen krijgt 62\"), so the committed suite does not test the app being demoed; T-16 offline-reload and the T-18 race journey did not complete",
+   "evidence": [
+    "tests/summary.txt",
+    "tests/run-suite.out",
+    "../../tests/results.jsonl",
+    "../progress/snapshots/scenarios/T-06-oneonone-propose-fail-CP-2.png",
+    "../progress/snapshots/scenarios/T-16-offline-offline-reload-fail-CP-2.png"
+   ],
+   "rerun": "DEMO_PW from the secret file; docs/judge/tests/run-suite.sh > docs/judge/tests/run-suite.out"
+  },
+  {
+   "id": "J-03",
+   "aspect": "ui",
+   "severity": "P1",
+   "title": "Main-path lists empty on a fresh start: no demo news, questions/FAQ or marketplace adverts",
+   "where": "Committee.Committee_Admin, Committee.Question_Mine, Committee.News_List, Swap.Swap_Market (preview relaunched 09:59 UTC with a fresh DB)",
+   "expected": "design/wireframes/Committee_Admin.html, News_List.html, Question_Mine.html, Swap_Market.html show seeded rows; build-judge UI check 4 \"every list and dashboard on the main path shows rows as each role\"",
+   "evidence": [
+    "shots/ui-demodata-Committee_Admin-empty-1280.png",
+    "shots/ui-demodata-Question_Mine-empty-1280.png",
+    "shots/ui-demodata-Swap_Market-colleagues-empty-1280.png"
+   ],
+   "rerun": "Sign in on a freshly started preview as commissie_lc and anna; open Committee_Admin, Overig > Vraag, Overig > Ruildiensten > Marktplaats before any process run. Rows that appear later were created by the judge's own process run, not by seed data."
+  },
+  {
+   "id": "J-04",
+   "aspect": "ui",
+   "severity": "P2",
+   "title": "Roster home misses wireframe regions (news card, roster-group chips, shift-kind dots)",
+   "where": "Roster.Roster_Month",
+   "expected": "design/wireframes/Roster_Month.html",
+   "evidence": [
+    "shots/ui-Roster_Month-1280-app.png",
+    "shots/ui-Roster_Month-900-app.png",
+    "shots/ui-Roster_Month-390-app.png",
+    "shots/ui-Roster_Month-390-wf.png",
+    "shots/ui-Roster_Month-1280-wf.png"
+   ],
+   "rerun": "anna > Rooster at 1280/390"
+  },
+  {
+   "id": "J-05",
+   "aspect": "ui",
+   "severity": "P2",
+   "title": "Swap_Progress renders an empty \"Wacht op jou\" group heading",
+   "where": "Swap.Swap_Progress",
+   "expected": "design/wireframes/Swap_Progress.html binding \"empty group hidden\"",
+   "evidence": [
+    "shots/ui-Swap_Progress-1280-app.png",
+    "shots/ui-Swap_Progress-900-app.png",
+    "shots/ui-Swap_Progress-390-app.png",
+    "shots/ui-Swap_Progress-390-wf.png"
+   ],
+   "rerun": "anna > Overig > Ruildiensten > Voortgang"
+  },
+  {
+   "id": "J-06",
+   "aspect": "ui",
+   "severity": "P2",
+   "title": "Swap_Market section order differs from wireframe and an advert without a note prints a literal \"\"",
+   "where": "Swap.Swap_Market",
+   "expected": "design/wireframes/Swap_Market.html (Mijn zoekopdrachten, Eigen advertenties, Aangeboden door collega's)",
+   "evidence": [
+    "shots/ui-Swap_Market-1280-app.png",
+    "shots/ui-Swap_Market-900-app.png",
+    "shots/ui-Swap_Market-390-app.png",
+    "shots/ui-Swap_Market-390-wf.png"
+   ],
+   "rerun": "anna > Ruildiensten > Marktplaats at 390 while lotte has an advert without note"
+  },
+  {
+   "id": "J-07",
+   "aspect": "ui",
+   "severity": "P2",
+   "title": "Swap_Proposal lacks the \"Voor en na\" before/after comparison, the wireframe's main region",
+   "where": "Swap.Swap_Proposal",
+   "expected": "design/wireframes/Swap_Proposal.html",
+   "evidence": [
+    "shots/ui-Swap_Proposal-1280-app.png",
+    "shots/ui-Swap_Proposal-900-app.png",
+    "shots/ui-Swap_Proposal-390-app.png",
+    "shots/ui-Swap_Proposal-390-wf.png"
+   ],
+   "rerun": "anna > Ruildiensten > Voorstel"
+  },
+  {
+   "id": "J-08",
+   "aspect": "ui",
+   "severity": "P2",
+   "title": "No unread badge on the Overig tab in the top/bottom bar",
+   "where": "navigation (all pages)",
+   "expected": "design/wireframes/Overig_Menu.html annotation \"Overig tab carries the unread alert badge\"",
+   "evidence": [
+    "shots/ui-Overig_Menu-390-app.png",
+    "shots/ui-Overig_Menu-390-wf.png"
+   ],
+   "rerun": "anna with unread alerts, look at the tab bar"
+  },
+  {
+   "id": "J-09",
+   "aspect": "ui",
+   "severity": "P2",
+   "title": "News_Edit button row overflows the card at phone width",
+   "where": "Committee.News_Edit at 390",
+   "expected": "design/wireframes/News_Edit.html (Publiceren + Opslaan als concept side by side, Verwijderen below)",
+   "evidence": [
+    "shots/ui-News_Edit-390-app.png",
+    "shots/ui-News_Edit-390-wf.png"
+   ],
+   "rerun": "commissie_lc on iPhone 13 > full app > Nieuw bericht"
+  },
+  {
+   "id": "J-10",
+   "aspect": "ui",
+   "severity": "P2",
+   "title": "Scheduler's Rooster menu item opens an empty calendar (\"je hebt hier geen eigen rooster\")",
+   "where": "Roster.Roster_Month as indeler_lc",
+   "expected": "craft checklist: no navigation to a page with nothing to do; Profiel_Menu.html puts the scheduler's work under Beheer",
+   "evidence": [
+    "shots/ui-Roster_Month-scheduler-1280-app.png",
+    "shots/ui-Roster_Month-scheduler-390-app.png"
+   ],
+   "rerun": "indeler_lc > Rooster"
+  },
+  {
+   "id": "J-11",
+   "aspect": "ui",
+   "severity": "P2",
+   "title": "Admin_Home misses the Basis-URL and \"Laatste fout\" rows",
+   "where": "Core.Admin_Home",
+   "expected": "design/wireframes/Admin_Home.html bindings BaseUrl, LastError",
+   "evidence": [
+    "shots/ui-Admin_Home-1280-app.png",
+    "shots/ui-Admin_Home-900-app.png",
+    "shots/ui-Admin_Home-390-app.png",
+    "shots/ui-Admin_Home-390-wf.png"
+   ],
+   "rerun": "beheerder home"
+  },
+  {
+   "id": "J-12",
+   "aspect": "ui",
+   "severity": "P2",
+   "title": "\"Nieuwe vraag stellen\" commits a Draft question before the popup opens; cancelling leaves the draft behind (up to 4 drafts left by this judge as anna)",
+   "where": "Committee.Question_Ask / ACT_Question_New",
+   "expected": "Craft checklist: cancel leaves no record; also listed open in docs/RELEASE-NOTES.md known gaps",
+   "evidence": [
+    "ui/ui-findings.json"
+   ],
+   "rerun": "open Overig > Vragen > Nieuwe vraag as anna, cancel, read //Committee.Question[Status='Draft']"
+  },
+  {
+   "id": "J-13",
+   "aspect": "architecture",
+   "severity": "P2",
+   "title": "Commit, retrieve or delete inside loops: 22 CW8447/CW8448/CW8449 warnings in 14 microflows (Swap: Snapshot, ReverseMoves, ApplyMoves, MarkStale, LapseEmployeeDay, LapseOnDayChange, Reaction_Choose, StillApplied, StillValid; Integration: Sync_Dossier, Sync_Roster, Sync_Shifts, Sync_Employees, Sync_Stations; Core.SUB_Members_LinkByNumber)",
+   "where": "Swap, Integration, Core",
+   "expected": "Aspect 2 check 3: no commit in a loop, no retrieve per iteration",
+   "evidence": [
+    "model/review-Swap.txt",
+    "model/review-Integration.txt",
+    "model/review-Core.txt"
+   ],
+   "rerun": "python3 bin/mcp-call.py read \"(diagnostics-of 'Swap '(error warning))\" --project Roostercommissie"
+  },
+  {
+   "id": "J-14",
+   "aspect": "architecture",
+   "severity": "P2",
+   "title": "Module briefs: 1 of 6 modules have architecture/modules/<M>/module-brief.md (Core only); Committee, Dossier, Integration, Roster, Swap have only definition.md",
+   "where": "architecture/modules/*",
+   "expected": "Aspect 2 check 1: module brief per module (PROJECT.md: \"acceptance per module = module brief\")",
+   "evidence": [
+    "evidence.log"
+   ],
+   "rerun": "ls architecture/modules/*"
+  },
+  {
+   "id": "J-15",
+   "aspect": "architecture",
+   "severity": "P2",
+   "title": "Swap.SUB_PreCheck_Receive is 45 elements, cyclomatic complexity 18, 12 decisions, 5 loops, 0 annotations, 0 error events: the pre-check, the core BRD control, sits in one unsplit microflow",
+   "where": "Swap.SUB_PreCheck_Receive",
+   "expected": "Aspect 2 check 3: complex-microflows over 25 elements / complexity 10 split into sub-microflows",
+   "evidence": [
+    "model/review-Swap.txt"
+   ],
+   "rerun": "python3 bin/mcp-call.py read \"(complex-microflows 'Swap 25 10)\" --project Roostercommissie"
+  },
+  {
+   "id": "J-16",
+   "aspect": "architecture",
+   "severity": "P2",
+   "title": "Roostercommissie can write Committee.NewsItem.ReadCount, the reach measure of UC021: commissie_lc committed ReadCount=999 through mx.data.commit (restored to 1 afterwards); control: Title write committed in the same session",
+   "where": "Committee.NewsItem access rule Committee.Committee (ReadCount ReadWrite)",
+   "expected": "Aspect 2 check 4: reported/audit attributes read-only; the read count is set by ACT_News_Open only (T-12 \"read count increments once\")",
+   "evidence": [
+    "tests/probes.js",
+    "evidence.log",
+    "model/access-summary.txt"
+   ],
+   "rerun": "node docs/judge/tests/probes.js (then docs/judge/tests/restore-readcount.js)"
+  },
+  {
+   "id": "J-17",
+   "aspect": "testing",
+   "severity": "P2",
+   "title": "Parity: no monkey run (monkey.js not ported to a lib.js script) and no Waived line",
+   "where": "tests/",
+   "expected": "Parity table row monkey.js",
+   "evidence": [
+    "evidence.log"
+   ],
+   "rerun": "grep -rl monkey tests/*.js docs/progress"
+  },
+  {
+   "id": "J-18",
+   "aspect": "testing",
+   "severity": "P2",
+   "title": "Parity: backend-down unhappy path of T-03 (\"backend stopped: roster still loads, sync error logged on Admin_Home\") has no test id and no Waived line",
+   "where": "tests/t03-daychange.js",
+   "expected": "TEST-PLAN T-03 unhappy path; parity row link-proxy.js",
+   "evidence": [
+    "evidence.log"
+   ],
+   "rerun": "grep -n \"backend\\|stop\" tests/t03-daychange.js"
+  },
+  {
+   "id": "J-19",
+   "aspect": "security",
+   "severity": "P2",
+   "title": "A real 17-character demo password is in git history (scripts/01-core-scaffold.scm at commit 39b1541) and was not rotated (PROJECT.md row \"QA minor demo password: not rotated\"); not live on the preview or in the HEAD model",
+   "where": "git history, scripts/01-core-scaffold.scm @39b1541",
+   "expected": "Aspect 6 check 3: no secret in the repo; a committed credential is rotated",
+   "evidence": [
+    "evidence.log"
+   ],
+   "rerun": "python3 (classify add-demo-user! literals per revision; value never printed), see evidence.log \"demo password in history\""
+  },
+  {
+   "id": "J-20",
+   "aspect": "architecture",
+   "severity": "P3",
+   "title": "Leftover template module MyFirstModule (Home_Web page reachable from no menu, MyFirstLogic, 46 warnings, 2 unused documents)",
+   "where": "MyFirstModule",
+   "expected": "Aspect 2 check 1: no orphan module",
+   "evidence": [
+    "model/review-MyFirstModule.txt"
+   ],
+   "rerun": "(review-view 'MyFirstModule)"
+  },
+  {
+   "id": "J-21",
+   "aspect": "architecture",
+   "severity": "P3",
+   "title": "Unused variables (CW0094) in Core.ASU_Core_Startup, Roster.SUB_RosterMonth_Fill, Swap.ACT_RuleConfig_Save, Integration.SE_*; tab buttons without on-click (CW0055) on three Swap pages",
+   "where": "Core, Roster, Swap, Integration",
+   "expected": "clean diagnostics",
+   "evidence": [
+    "model/review-Swap.txt",
+    "model/review-Core.txt"
+   ],
+   "rerun": "(diagnostics-of 'M '(error warning))"
+  },
+  {
+   "id": "J-22",
+   "aspect": "security",
+   "severity": "P3",
+   "title": "Model keeps enableDemoUsers #t (empty list) and adminPassword \"1\" for MxAdmin; strictMode off",
+   "where": "ProjectSecurity",
+   "expected": "demo users off in the release model; no default admin password in the model",
+   "evidence": [
+    "model/security2.txt",
+    "model/posture.txt"
+   ],
+   "rerun": "(posture-view)"
+  },
+  {
+   "id": "J-23",
+   "aspect": "works",
+   "severity": "P3",
+   "title": "An overlap of two shifts is reported as \"maar 1,0 uur rust\" instead of overlap (already a known gap); the knelpunt still routes to the scheduler",
+   "where": "Swap pre-check",
+   "expected": "BRD rest rule wording",
+   "evidence": [
+    "shots/works-02-sanne-propose-to-kees.png"
+   ],
+   "rerun": "docs/judge/tests/works.js step 2"
+  },
+  {
+   "id": "J-24",
+   "aspect": "ui",
+   "severity": "P3",
+   "title": "Stock Atlas logo image and language selector stay in the top bar DOM, hidden only by CSS (display:none); wordmark is a ::before text",
+   "where": "layout top bar (.mx-name-staticImage1 img src Atlas_Core$Layout$logo.svg, .mx-name-languageSelector1)",
+   "expected": "branded layout without stock widgets",
+   "evidence": [
+    "shots/ui-topbar-1280-app.png",
+    "ui/run-anna-phone.json"
+   ],
+   "rerun": "any signed-in page: document.querySelector(\".mx-name-staticImage1\")"
+  },
+  {
+   "id": "J-25",
+   "aspect": "ui",
+   "severity": "P3",
+   "title": "Browser tab titles read \"Mendix - <page>\"",
+   "where": "all full-app pages",
+   "expected": "app name in the title (login page already \"Aanmelden · Mijn Roostercommissie\")",
+   "evidence": [
+    "ui/run-anna-desktop.json"
+   ],
+   "rerun": "document.title on any page"
+  },
+  {
+   "id": "J-26",
+   "aspect": "ui",
+   "severity": "P3",
+   "title": "Emoji used as icons (📅 renders as a \"July 17\" calendar, 👤, 🔁, 📋)",
+   "where": "top/bottom bar, Overig_Menu, Profiel_Menu, Swap_Market empty state",
+   "expected": "design-system icons as in design/wireframes/*.html",
+   "evidence": [
+    "shots/ui-Overig_Menu-390-app.png",
+    "shots/ui-Swap_Market-1280-app.png"
+   ],
+   "rerun": "look at the tab bar"
+  },
+  {
+   "id": "J-27",
+   "aspect": "ui",
+   "severity": "P3",
+   "title": "Duplicate exits: Roster_Day \"Terug\" beside header back; Swap_Proposal \"Annuleer\" + \"Terug\"; News_Edit \"Terug\" + \"Verwijderen\" on a new concept",
+   "where": "Roster.Roster_Day, Swap.Swap_Proposal, Committee.News_Edit",
+   "expected": "craft checklist: no duplicated action",
+   "evidence": [
+    "shots/ui-Roster_Day-1280-app.png",
+    "shots/ui-Swap_Proposal-1280-app.png",
+    "shots/ui-News_Edit-1280-app.png"
+   ],
+   "rerun": "open the pages"
+  },
+  {
+   "id": "J-28",
+   "aspect": "ui",
+   "severity": "P3",
+   "title": "Leftover MyFirstModule.Home_Web page is not reachable from any menu",
+   "where": "MyFirstModule.Home_Web",
+   "expected": "no orphan pages",
+   "evidence": [
+    "ui/ui-findings.json"
+   ],
+   "rerun": "(documents 'Page) lists it; no menu or button reaches it"
+  }
+ ],
+ "parity": [
+  {
+   "upstream": "journey-runner.js rungs 1,4,5 + named-controls.js",
+   "ham": "tests/lib.js step() journeys per TEST-PLAN id",
+   "ran": "re-run: 23 of 23 ids, 11 PASS",
+   "evidence": "tests/summary.txt"
+  },
+  {
+   "upstream": "DB assertions (OQL, rung 2)",
+   "ham": "read back in the UI as a second role",
+   "ran": "yes: works read-back as sanne and kees; T-19 read-backs",
+   "evidence": "shots/works-18-kees-roster-after.png"
+  },
+  {
+   "upstream": "OTel trace (rung 3)",
+   "ham": "none on this route",
+   "ran": "NOT AVAILABLE",
+   "evidence": "parity table"
+  },
+  {
+   "upstream": "unhappy-path-testing.md cases",
+   "ham": "same skill, lib.js",
+   "ran": "STAGE6-CLOSE claims 18 of 19; re-run here as part of the suite (several FAIL)",
+   "evidence": "tests/run-suite.out"
+  },
+  {
+   "upstream": "exactly-once.js",
+   "ham": "T-18 race + judge race",
+   "ran": "T-18 FAIL (selectors); judge race PASS",
+   "evidence": "shots/race-sanne-after.png"
+  },
+  {
+   "upstream": "link-proxy.js (backend down/slow)",
+   "ham": "backend stopped on purpose",
+   "ran": "no test id, no waiver (P2)",
+   "evidence": "evidence.log"
+  },
+  {
+   "upstream": "monkey.js",
+   "ham": "monkey rules ported to a lib.js script",
+   "ran": "not ported, no waiver (P2)",
+   "evidence": "evidence.log"
+  },
+  {
+   "upstream": "page-audit.js",
+   "ham": "none: the LOOK",
+   "ran": "NOT AVAILABLE; judge UI aspect covered the LOOK",
+   "evidence": "ui/ui-findings.json"
+  },
+  {
+   "upstream": "design-audit.js (not in the table: row added)",
+   "ham": "LOOK / judge wireframe match",
+   "ran": "judge UI aspect at 3 widths",
+   "evidence": "ui/ui-findings.json"
+  },
+  {
+   "upstream": "full-app-walkthrough.js",
+   "ham": "process-coherence-pass.md + judge aspect 3",
+   "ran": "coherence mark claimed; judge works PASS",
+   "evidence": "shots/works-17-indeler_lc-home-after.png"
+  },
+  {
+   "upstream": "module-review app-wide (ui-review, 0 P1)",
+   "ham": "review-agent",
+   "ran": "final-look mark claimed; judge LOOK found 1 P1",
+   "evidence": "ui/ui-findings.json"
+  },
+  {
+   "upstream": "wiring sweep (graph-sweep.sh)",
+   "ham": "wiring-sweep.md by hand",
+   "ran": "sweep mark 6 of 6 claimed (gate-check), not re-run",
+   "evidence": "evidence.log"
+  },
+  {
+   "upstream": "verify-module.sh / review-module.sh",
+   "ham": "mendix-gate.sh build + (review-view M), (role-matrix M)",
+   "ran": "review-view + role-matrix re-read for 6 of 6 modules (HEAD)",
+   "evidence": "model/review-Swap.txt"
+  },
+  {
+   "upstream": "mxcli test unit tests",
+   "ham": "none",
+   "ran": "NOT AVAILABLE (unit tests default: no)",
+   "evidence": "PROJECT.md"
+  },
+  {
+   "upstream": "mxcli-reports.sh pre-release block",
+   "ham": "mendix check + (diagnostics-of M error)",
+   "ran": "0 errors in 6 of 6 modules (HEAD)",
+   "evidence": "model/review-Core.txt"
+  },
+  {
+   "upstream": "security S-check",
+   "ham": "same + role-matrix/access-view",
+   "ran": "re-run by the judge",
+   "evidence": "model/access-summary.txt"
+  },
+  {
+   "upstream": "report.json / test-report.html",
+   "ham": "tests/results.jsonl + gate-check.sh 6",
+   "ran": "gate-check 6 re-run read-only (obligations from claims)",
+   "evidence": "evidence.log"
+  },
+  {
+   "upstream": "demo-polish.js",
+   "ham": "bin/judge-video.js",
+   "ran": "5 of 5 takes",
+   "evidence": "video/video.json"
+  }
+ ],
+ "videos": [
+  {
+   "file": "video/1-sanne-proposes.webm",
+   "bytes": 1388927,
+   "mp4": "video/1-sanne-proposes.mp4"
+  },
+  {
+   "file": "video/2-kees-accepts.webm",
+   "bytes": 1263477,
+   "mp4": "video/2-kees-accepts.mp4"
+  },
+  {
+   "file": "video/3-unhappy-approve-without-reason.webm",
+   "bytes": 1046581,
+   "mp4": "video/3-unhappy-approve-without-reason.mp4"
+  },
+  {
+   "file": "video/4-scheduler-approves.webm",
+   "bytes": 1334465,
+   "mp4": "video/4-scheduler-approves.mp4"
+  },
+  {
+   "file": "video/5-sanne-sees-result.webm",
+   "bytes": 910058,
+   "mp4": "video/5-sanne-sees-result.mp4"
+  }
+ ],
+ "notRun": [
+  "UI: Committee.Question_Edit page (no open question existed during the UI run)",
+  "UI: News_Detail at 390 (the read item did not open from the Gelezen group on the phone)",
+  "Release package of the build itself (Stage 7 app.zip was in /tmp/mendix-gate.9kVW4A, gone): judged through the HEAD model reads instead",
+  "Model reads of the running preview (build-rooster3): the MCP server serves the release-commit copy; architecture is graded on HEAD"
+ ],
+ "notes": [
+  "Brief contained no builder verdict.",
+  "Data created in the running app: Swap requests sanne<->kees on 24-12 (approved), 25-12 (approved, video), 26-12 (approved, race); suite data from tests/*.js (mock reset + kees 14-12 fixture, news \"Basisrooster 2027\", questions, adverts, swaps on 9/11-11, 13/14/15/20/21/23-12, 29-11); kees Phone re-saved unchanged; NewsItem.ReadCount set to 999 and restored to 1; UI run: up to 3 cancelled anna SwapRequests, up to 4 Draft questions, 1 NewsRead (lotte).",
+  "The preview runtime was relaunched at 09:59:20 UTC during this judgment (fresh DB); every result here is from after the relaunch."
+ ]
+}

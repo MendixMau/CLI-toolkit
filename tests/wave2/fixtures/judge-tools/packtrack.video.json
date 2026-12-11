@@ -1,0 +1,59 @@
+{
+ "base": "http://localhost:8380",
+ "ffmpeg": "yes",
+ "takes": [
+  {
+   "name": "operator-main",
+   "user": "demo_operator",
+   "steps": 27,
+   "done": 27,
+   "status": "PASS",
+   "failedStep": null,
+   "error": null,
+   "webm": "operator-main.webm",
+   "webmBytes": 2735283,
+   "mp4": "operator-main.mp4",
+   "mp4Bytes": 914071
+  },
+  {
+   "name": "supervisor-main",
+   "user": "demo_supervisor",
+   "steps": 10,
+   "done": 10,
+   "status": "PASS",
+   "failedStep": null,
+   "error": null,
+   "webm": "supervisor-main.webm",
+   "webmBytes": 1309340,
+   "mp4": "supervisor-main.mp4",
+   "mp4Bytes": 504117
+  },
+  {
+   "name": "operator-readback",
+   "user": "demo_operator",
+   "steps": 7,
+   "done": 7,
+   "status": "PASS",
+   "failedStep": null,
+   "error": null,
+   "webm": "operator-readback.webm",
+   "webmBytes": 1120152,
+   "mp4": "operator-readback.mp4",
+   "mp4Bytes": 448643
+  },
+  {
+   "name": "supervisor-unhappy",
+   "user": "demo_supervisor",
+   "steps": 13,
+   "done": 13,
+   "status": "PASS",
+   "failedStep": null,
+   "error": null,
+   "webm": "supervisor-unhappy.webm",
+   "webmBytes": 1543974,
+   "mp4": "supervisor-unhappy.mp4",
+   "mp4Bytes": 660459
+  }
+ ],
+ "note": "operator-main from run 2 (docs/judge/video/run.out); the other three takes from part 2 (part2/video.json, same script after fixing one expect step). Run 1 and the failed run-2 takes are kept under run1-failed/ and run2-partial/."
+}
