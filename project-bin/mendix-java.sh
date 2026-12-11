@@ -53,7 +53,8 @@ resolve_java() {  # $1 = major (default: _mxj_major)
     fi
     if [ -z "$JAVA_HOME" ] && command -v java >/dev/null 2>&1; then
       jb=$(command -v java)
-      while [ -L "$jb" ]; do _l=$(readlink "$jb"); case $_l in /*) jb=$_l ;; *) jb=$(dirname "$jb")/$_l ;; esac; done
+      _hops=0  # capped: a symlink cycle on PATH must not hang every gate (review of #56/#57)
+      while [ -L "$jb" ] && [ $_hops -lt 40 ]; do _l=$(readlink "$jb"); case $_l in /*) jb=$_l ;; *) jb=$(dirname "$jb")/$_l ;; esac; _hops=$((_hops + 1)); done
       jh=$(dirname "$(dirname "$jb")")
       _mxj_is "$jh" "$_n" && JAVA_HOME=$jh
     fi

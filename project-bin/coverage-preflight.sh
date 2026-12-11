@@ -38,7 +38,7 @@
 # today's FAULT. Every level states what it knows, what it does not, and what would upgrade it.
 #
 # Ledger path shapes — all four are read, in this order:
-#   architecture/modules/<Module>/coverage-ledger/      one ledger per BRD, <BRDID>.md each
+#   architecture/modules/<Module>/coverage-ledger/      one ledger per BRD, <BRDID>.md each (BRD file stem, its F001 part, or its "id")
 #                                                       (project-bin/coverage-check-all.sh's form)
 #   architecture/modules/<Module>/coverage-ledger.md    canonical (per-module, scales)
 #   architecture/modules/<Module>-coverage-ledger.md    flat module layout (PROJECT-A's shape)
@@ -421,13 +421,24 @@ if [ -d "$LEDGER" ]; then
   # Directory form: each BRD against its own <BRDID>.md. The denominator is stated both ways —
   # BRDs measured here, and BRDs that have no ledger here (another module's) — so "1 measured"
   # can never be read as "1 exists".
+  # A BRD's ledger may be named after its file stem (F001-master-data), the stem's id part (F001) or
+  # its "id" — the names coverage-check.sh itself accepts as the BRD's own (brd_is_self). The id
+  # form was refused as "named after a BRD id that does not exist" in three of four field builds
+  # (field round 4: packtrack, purchase-requests, dispute; the header even said <BRDID>.md).
+  brd_keys() {
+    local st; st="$(basename "$1" .brd.json)"
+    printf '%s\n%s\n' "$st" "${st%%-*}"
+    command -v jq >/dev/null 2>&1 && jq -r '.id? // empty | strings' "$1" 2>/dev/null
+    return 0
+  }
   NMEAS=0; OTHERS=""
   for b in $BRDS; do
-    bid="$(basename "$b" .brd.json)"
-    if [ -f "$LEDGER/$bid.md" ]; then
+    bid="$(basename "$b" .brd.json)"; lf=""
+    for k in $(brd_keys "$b"); do [ -f "$LEDGER/$k.md" ] && { lf="$LEDGER/$k.md"; break; }; done
+    if [ -n "$lf" ]; then
       NMEAS=$((NMEAS + 1))
       # shellcheck disable=SC2086
-      "$ENGINE" $ENGINE_ARGS "$b" "$LEDGER/$bid.md" || raise_rc $?
+      "$ENGINE" $ENGINE_ARGS "$b" "$lf" || raise_rc $?
     else
       OTHERS="$OTHERS $bid"
     fi
@@ -439,12 +450,12 @@ if [ -d "$LEDGER" ]; then
   if [ -z "$ARG_BRD" ] && [ -z "${BRD_FILE:-}" ]; then
     for l in "$LEDGER"/*.md; do
       lid="$(basename "$l" .md)"; hit=0
-      for b in $BRDS; do [ "$(basename "$b" .brd.json)" = "$lid" ] && { hit=1; break; }; done
+      for b in $BRDS; do brd_keys "$b" | grep -qxF -- "$lid" && { hit=1; break; }; done
       [ "$hit" -eq 1 ] || ORPHANS="$ORPHANS $lid"
     done
   fi
   echo ""
-  echo "  per-BRD ledgers: $NMEAS of $NBRD BRD(s) measured against $LEDGER/<BRDID>.md;"
+  echo "  per-BRD ledgers: $NMEAS of $NBRD BRD(s) measured against $LEDGER/<BRD file stem, or its id>.md;"
   echo "  $NOTHERS BRD(s) have no ledger here (another module's, not measured):${OTHERS:- none}"
   if [ -n "$ORPHANS" ]; then
     echo "  FAULT: ledger file(s) with no matching BRD:$ORPHANS — named after a BRD id that does not exist." >&2

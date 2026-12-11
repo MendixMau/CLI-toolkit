@@ -13,13 +13,31 @@ Usage:
   mcp-call.py apply '<scheme forms>'      [--project NAME] [--branch B]
   mcp-call.py apply --file scripts/12.scm [--project NAME] [--branch B]
   mcp-call.py tools                        # list the tools and their input schema
-Env: MENDIX_MCP_URL (default http://127.0.0.1:7337/mcp), MENDIX_MCP_TOKEN (required).
+Env: MENDIX_MCP_URL, MENDIX_MCP_TOKEN. Unset (a cloud session: .mcp.json's ${MENDIX_MCP_URL} was empty when the
+session started, so the mcp__mendix__* tools never loaded), they resolve as bin/mendix-serve.sh does: port from
+MENDIX_MCP_PORT, else <project>/.mendix-port; token from ~/.mendix-mcp/<project dir name>.token. <project> is
+the folder above this script. No `eval "$(bin/mendix-serve.sh env)"` needed (field round 4, #30).
 Exit: 0 call ok (tool result not an error) · 1 tool reported an error · 2 transport/protocol failure.
 """
 import json, os, sys, urllib.request, urllib.error
 
-URL = os.environ.get("MENDIX_MCP_URL", "http://127.0.0.1:7337/mcp")
-TOKEN = os.environ.get("MENDIX_MCP_TOKEN", "")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _read(path):
+    try:
+        with open(path) as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
+URL = os.environ.get("MENDIX_MCP_URL", "")
+if not URL:
+    _port = os.environ.get("MENDIX_MCP_PORT", "") or _read(os.path.join(ROOT, ".mendix-port")) or "7337"
+    URL = "http://127.0.0.1:%s/mcp" % _port
+TOKEN = os.environ.get("MENDIX_MCP_TOKEN", "") or _read(
+    os.path.join(os.path.expanduser("~"), ".mendix-mcp", os.path.basename(ROOT) + ".token"))
 
 
 def post(payload, sid=None, method="POST"):
@@ -67,7 +85,7 @@ def main():
         print(__doc__)
         return 0
     if not TOKEN:
-        sys.stderr.write("mcp-call: MENDIX_MCP_TOKEN is not set\n")
+        sys.stderr.write("mcp-call: no token: MENDIX_MCP_TOKEN is unset and %s has none (bin/mendix-serve.sh start makes it)\n" % os.path.join("~", ".mendix-mcp", os.path.basename(ROOT) + ".token"))
         return 2
     tool = a.pop(0)
     script, extra = None, {}

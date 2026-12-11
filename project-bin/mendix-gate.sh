@@ -8,7 +8,7 @@
 #          Stage 6/7 close. The output dir is a NEW mktemp dir outside the project: a build whose output sat next to
 #          the project once deleted the whole project folder. The ~370 MB zip is deleted afterwards unless --keep.
 #   all    check, then build.
-#   build release | build ... --run   also START the package once (unzipped in the same temp dir, its own free ports,
+#   build release | build <App>:release | build ... --run   also START the package once (unzipped in the same temp dir, its own free ports,
 #          a random admin password): PASS only when the runtime logs "successfully started", / answers, and the log
 #          has no "Could not find value for constant"; then it is stopped. No Java or no Python: says
 #          "package start NOT RUN: <why>" and the gate result stands on the build alone. MXTK_PKG_WAIT (240) seconds.
@@ -39,7 +39,9 @@ if command -v find_project_mpr >/dev/null 2>&1; then mpr=$(find_project_mpr "$ro
 what=${1:-}; shift 2>/dev/null
 row="-"; keep=0; run=0
 for a in "$@"; do case "$a" in --keep) keep=1 ;; --run) run=1 ;; *) row=$a ;; esac; done
-[ "$row" = release ] && run=1
+# Any row ending in "release" starts the package: a multi-app GATE-LOG names `Hub:release` (field round 4, dispute
+# build: the start silently did not run and "GATE build PASS" read like a full release gate).
+case "$row" in *release) run=1 ;; esac
 [ -x "$MENDIX" ] || { echo "mendix-gate: no mendix at $MENDIX (the CLI is expected at \${MENDIX_ENGINE_DIR:-~/Mendix/engine}/mendix-cli/mendix; move it there or set MENDIX_BIN)" >&2; exit 2; }
 [ -n "$mpr" ] && [ -f "$mpr" ] || { echo "mendix-gate: no .mpr in $root" >&2; exit 2; }
 mkdir -p "$root/docs/progress"; glog="$root/docs/progress/GATE-LOG.tsv"
@@ -103,9 +105,10 @@ pkg_abort() {
 run_package() {
   d="$1/run"; pid=""; py=$(find_py) || { echo "package start NOT RUN: no Python 3 (needed for free ports)"; return 3; }
   [ -n "${JAVA_HOME:-}" ] && [ -x "$JAVA_HOME/bin/java" ] || { echo "package start NOT RUN: no JAVA_HOME for this project's Java (bin/mendix-java.sh)"; return 3; }
-  case "$MENDIX" in *mendix-linux)  # container mode: the host JDK was never resolved; the package runs on Java 25
-    jv=$("$JAVA_HOME/bin/java" -version 2>&1)
-    case "$jv" in *'version "25'*) ;; *) echo "package start NOT RUN: \$JAVA_HOME/bin/java is not Java 25 (container mode)"; return 3 ;; esac ;;
+  case "$MENDIX" in *mendix-linux)  # container mode: the host JDK was never resolved; the package needs the PROJECT's major
+    # (an 11.12 app runs on 21; comparing with a fixed 25 wrongly said NOT RUN, review of #56/#57).
+    . "$(dirname "$0")/mendix-java.sh"; jmaj=$(_mxj_major)
+    _mxj_is "$JAVA_HOME" "$jmaj" || { echo "package start NOT RUN: \$JAVA_HOME/bin/java is not Java $jmaj, the project's Java (container mode)"; return 3; } ;;
   esac
   command -v unzip >/dev/null 2>&1 || { echo "package start NOT RUN: no unzip"; return 3; }
   command -v curl >/dev/null 2>&1 || { echo "package start NOT RUN: no curl"; return 3; }
@@ -153,6 +156,7 @@ do_build() {
       case $prc in 0) note package-start PASS "$t" ;; 1) note package-start FAIL "$t" ;; *) note package-start NOT-RUN "$t"; prc=0 ;; esac
       rm -rf "$out_dir/run"
     fi
+    [ $run = 1 ] || [ $keep = 0 ] || echo "package start NOT RUN: row '$row' does not end in release (add --run to start it)"
     if [ $keep = 1 ]; then echo "package: $out_dir/app.zip"; elif [ $prc = 0 ]; then rm -rf "$out_dir"; else rm -f "$out_dir/app.zip"; fi
     return $prc
   fi

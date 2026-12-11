@@ -21,7 +21,15 @@ const U = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 
 let browser;
 const sessions = { open: 0 };
 async function start() { browser = await pw().chromium.launch({ args: ['--use-mock-keychain', '--password-store=basic'] }); return browser; }
-async function stop() { if (browser) await browser.close(); }
+// Hard bounds on teardown: a finished run hung 25 min in its final logout until killed (exit 143) with every
+// step already recorded PASS (field round 4, packtrack). Closing must never outlive the results.
+const CLOSE_TIMEOUT_MS = Number(process.env.CLOSE_TIMEOUT_MS || 20000);
+function bounded(p, ms, what) {
+  let t;
+  return Promise.race([p, new Promise((_, rej) => { t = setTimeout(() => rej(new Error(`timeout: ${what} ran over ${ms} ms`)), ms); })])
+    .finally(() => clearTimeout(t));
+}
+async function stop() { if (browser) await bounded(browser.close(), CLOSE_TIMEOUT_MS, 'browser close').catch(e => record({ note: String(e.message) })); }
 async function settle(page, ms = 800) {
   await page.waitForLoadState('networkidle').catch(() => {});
   await page.waitForFunction(() => !document.querySelector('.mx-progress'), null, { timeout: 15000 }).catch(() => {});
@@ -58,7 +66,7 @@ async function login(user, pw) {   // pw: only for a user created at runtime; ne
 async function logout(s) {
   if (!s) return;
   const { page, context } = s;
-  try {
+  try { await bounded((async () => {
     if (/login\.html/.test(page.url())) {             // a 403 or similar dropped us on login.html: go back in first
       await page.goto(BASE + '/', { waitUntil: 'networkidle' }).catch(() => {});
       await settle(page, 1000);
@@ -72,11 +80,11 @@ async function logout(s) {
     await context.route('**/*', route => route.abort()).catch(() => {});
     if (res.status() !== 200) throw new Error('logout POST answered ' + res.status());
     sessions.open--;
-  } catch (e) {
+  })(), 2 * CLOSE_TIMEOUT_MS, 'logout'); } catch (e) {
     record({ note: 'LOGOUT NOT CONFIRMED (session may be stranded): ' + String(e.message).split('\n')[0] });
     throw e;
   } finally {
-    await context.close().catch(() => {});
+    await bounded(context.close(), CLOSE_TIMEOUT_MS, 'context close').catch(() => {});
   }
 }
 async function shot(page, name) {
@@ -125,7 +133,7 @@ function withTimeout(p, ms, name) {
 }
 async function step(row, scenario, name, page, fn) {
   let ok = false, defect = '', ev = '';
-  try { const r = await withTimeout(fn(), STEP_TIMEOUT_MS, name); ok = r !== false && typeof r !== 'string'; if (typeof r === 'string') defect = r; }   // a returned string is a defect: FAIL
+  try { const r = await withTimeout(fn(), STEP_TIMEOUT_MS, name); ok = r !== false && typeof r !== 'string'; if (typeof r === 'string') defect = r; }   // a returned string is a defect: FAIL. Return booleans: `(ok && obj.kind) || 'msg'` returns obj.kind when all is right, a false FAIL (dispute T-01, defect "Fraud")
   catch (e) { defect = String(e.message).split('\n')[0].slice(0, 300); }
   if (!ok || !defect) { const er = page ? await errors(page) : ''; if (!ok && er) defect = (defect ? defect + ' | UI: ' : 'UI: ') + er.slice(0, 300); }
   if (page) ev = await shot(page, `${row}-${scenario}-${name}-${ok ? 'pass' : 'fail'}`).catch(() => '');
