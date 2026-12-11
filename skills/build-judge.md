@@ -23,12 +23,14 @@ green. Every one of those was graded by the agent that built it.
    planned, entities checked of entities). `NOT RUN: <reason>` is legal; silence is not. Failure: "UI looks good"
    over 4 of 20 pages.
 4. **The real roles, from the real start.** Sign in as each role's demo user (never MxAdmin to make a step pass),
-   start at the role's home page and tap through. A deep link proves nothing about navigation.
+   start at the role's home page and tap through. A deep link proves nothing about navigation. Failure: a journey
+   that opened the offer form by URL passed, while from the day card the form showed another date for every user.
 5. **Every negative needs a positive control.** "Operator cannot write Status" counts only next to "operator
    CAN write a field the operator owns" in the same probe; "API refuses anonymous" only next to "API answers with
    credentials". Failure: a 401 that every request got because the URL was wrong.
 6. **Read-only on the build.** Work in a copy or a worktree; never apply, save, commit or push the build's model.
-   Test data you create lives only in your own runtime (rule 8); list the records you made.
+   Test data you create lives only in your own runtime (rule 8); list the records you made. Failure: a judge's re-run
+   of the build's suite rewrote `tests/results.jsonl` in the build tree, so the build's next gate read the judge's run.
 7. **Never print a password.** Credentials come from the environment or a gitignored file, never from committed test
    state. A committed file holding a usable password (e.g. `tests/state-*.json`) is a P2 security finding.
    Failure: a judge re-ran a registration journey from committed test state and activated a real account on a shared preview.
@@ -61,7 +63,9 @@ NOT DEMO-READY, with the blocking findings listed first. An aspect not judged is
 
 - Roles and the demo route: `PROJECT.md`, `docs/RELEASE-NOTES.md` or `README`, `tests/users.json`, the BRD actors.
   Write down which commit you judge (`git rev-parse HEAD` of your copy).
-- Build: `bin/mendix-gate.sh build release --keep` in your copy (env the project names, e.g. `MENDIX_METAMODEL`).
+- Build: `bin/mendix-gate.sh build release --keep` in your copy (env the project names, e.g. `MENDIX_METAMODEL`;
+  an `apps/<App>/` project: `MENDIX_PROJECT=apps/<App>/<App>.mpr bin/mendix-gate.sh build <App>:release --keep`, one
+  package and one runtime per app).
   It prints the `app.zip` path. Start it: `bin/judge-app.sh start <app.zip> <run-dir> --env <file>`, the run-dir
   outside the copy. It unzips fresh (empty built-in database), picks free ports, and prints the base URL and the
   package sha256. Put the commit and the sha in `judge.json` (`commit`, `packageSha256`).
@@ -79,8 +83,10 @@ NOT DEMO-READY, with the blocking findings listed first. An aspect not judged is
 
 ## The six aspects
 
-Each aspect lists its required checks. A check's result is PASS / FAIL (with a finding) / NOT RUN (reason) /
-N/A (this route has no such instrument, named in the parity table). Only NOT RUN caps the grade.
+Each aspect lists its required checks. A check's result is PASS / FAIL (with a finding) / NOT RUN: reason /
+N/A: reason (this route has no such instrument, named in the parity table); `judge-report.js` refuses anything else.
+A check not done in full is NOT RUN, never PASS: a part left out goes in its result, not only in `notRun`. Failure:
+UI check 1 read PASS at "1280/900/390" while the 900 px compare sat in `notRun`.
 
 ### 1. UI (`ui`)
 1. **Wireframe match**, every built page of `(documents 'Page 'M)` for every module, at **1280, 900 and 390 px**,
@@ -168,8 +174,12 @@ finish = P1 in `works` too; a visible error dialog in a take = P2.
 3. **Secrets**: committed test state with a usable password (P2, rule 7); `git grep -nIiE 'password|secret|api[_-]?key|token|BEGIN (RSA|PRIVATE)'` over the repo and
    `git log -p` of the last 50 commits for the same; app model constants with a value that is not a placeholder.
    Report hits by file and line, never the value. A live secret = P1.
-4. **Release package**: on your own runtime started with NO env file (the package's defaults), sign-in as a demo
-   user must fail, and the demo-mode constant must be off. Demo user signs in on the release = P1.
+4. **Release package**: read the package's own `etc/configurations/Default.conf` (in your run-dir) and list every
+   constant and setting it fixes: demo or seed constants, API keys with dev values, `DTAPMode`. A demo constant on
+   or a dev key in the release package = P1, `DTAPMode = D` = P2 (the package ships them, whatever the model default
+   says). Then, on your own runtime started with NO env file, sign-in as a demo user must fail. Failure: a judge read
+   the model default (demo accounts off) and passed a package whose Default.conf held `"Core.DemoAccounts" = "true"`,
+   `"Integration.ApiKey" = dev-key` and `DTAPMode = D`.
 5. **Security level** production, `(security-view)`; access rules on every persistent entity (N of M).
 
 ## Output

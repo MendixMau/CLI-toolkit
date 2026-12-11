@@ -14,7 +14,8 @@ TK="${1:-$(cd "$(dirname "$0")/../.." && pwd)}"
 [ -f "$TK/project-bin/judge-report.js" ] || TK="$(cd "$(dirname "$0")/../.." && pwd)"
 FX="$(cd "$(dirname "$0")" && pwd)/fixtures/judge-tools"
 REP="$TK/project-bin/judge-report.js"; VID="$TK/project-bin/judge-video.js"
-WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
+WORK="$(mktemp -d)"
+trap 'for r in run1 run10 run; do [ -f "$WORK/$r/.judge-app" ] && sh "$WORK/proj/bin/judge-app.sh" stop "$WORK/$r" >/dev/null 2>&1; done; rm -rf "$WORK"' EXIT
 PASS=0; FAIL=0
 ok()  { PASS=$((PASS+1)); printf '  ok   %s\n' "$1"; }
 bad() { FAIL=$((FAIL+1)); printf '  FAIL %s\n' "$1"; }
@@ -53,7 +54,7 @@ out="$(node "$R" "$WORK/nov.json" --out "$WORK/nov.html" 2>&1)"; rc=$?
 case "$rc:$out" in 1:*"NOT DEMO-READY"*"video unmeasured"*) ok "J4 a missing aspect reads unmeasured, exit 1" ;; *) bad "J4 rc=$rc $(printf '%s' "$out" | head -1)" ;; esac
 
 # J5: a NOT RUN check caps the aspect at fair.
-node -e 'const fs=require("fs");const j=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));const a=j.aspects.find(x=>x.grade==="good"||x.grade==="excellent");a.checks=(a.checks||[]).concat([{name:"seeded",result:"NOT RUN",denominator:"0 of 1"}]);j.findings=j.findings.filter(f=>f.aspect!==a.id||f.severity!=="P1");fs.writeFileSync(process.argv[2],JSON.stringify(j));console.log(a.id)' "$FX/packtrack.judge.json" "$WORK/nr.json" > "$WORK/nr.aspect"
+node -e 'const fs=require("fs");const j=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));const a=j.aspects.find(x=>x.grade==="good"||x.grade==="excellent");a.checks=(a.checks||[]).concat([{name:"seeded",result:"NOT RUN: seeded reason",denominator:"0 of 1"}]);j.findings=j.findings.filter(f=>f.aspect!==a.id||f.severity!=="P1");fs.writeFileSync(process.argv[2],JSON.stringify(j));console.log(a.id)' "$FX/packtrack.judge.json" "$WORK/nr.json" > "$WORK/nr.aspect"
 asp="$(cat "$WORK/nr.aspect")"
 out="$(node "$R" "$WORK/nr.json" --out "$WORK/nr.html" 2>&1)"
 case "$out" in *"$asp fair (capped from"*) ok "J5 NOT RUN caps $asp at fair" ;; *) bad "J5 $(printf '%s' "$out" | head -1)" ;; esac
@@ -62,6 +63,29 @@ case "$out" in *"$asp fair (capped from"*) ok "J5 NOT RUN caps $asp at fair" ;; 
 node -e 'const fs=require("fs");const j=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));j.findings[0].evidence=[];fs.writeFileSync(process.argv[2],JSON.stringify(j));' "$FX/packtrack.judge.json" "$WORK/noev.json"
 node "$R" "$WORK/noev.json" --out "$WORK/noev.html" >/dev/null 2>&1; rc=$?
 [ "$rc" = 2 ] && ok "J6 a finding with no evidence is refused (exit 2)" || bad "J6 exit $rc"
+
+# J7-J10 start from a CLEAN version of the captured Roostercommissie judgement (own runtime, sha present): every
+# aspect excellent, every check PASS, no findings. J7 is the positive control: it must read DEMO-READY (exit 0).
+clean() {  # clean <out.json> <node expression applied to j>
+  node -e 'const fs=require("fs");const j=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));
+j.findings=[];j.aspects.forEach(a=>{a.grade="excellent";(a.checks||[]).forEach(c=>c.result="PASS")});
+eval(process.argv[3]);fs.writeFileSync(process.argv[2],JSON.stringify(j));' "$FX/rooster.judge.json" "$1" "$2"
+}
+clean "$WORK/c0.json" ""
+out="$(node "$R" "$WORK/c0.json" --out "$WORK/c0.html" 2>&1)"; rc=$?
+case "$rc:$out" in "0:JUDGE VERDICT: DEMO-READY"*) ok "J7 control: a clean own-runtime judgement reads DEMO-READY (exit 0)" ;; *) bad "J7 rc=$rc $(printf '%s' "$out" | head -1)" ;; esac
+clean "$WORK/c1.json" 'j.aspects.forEach(a=>(a.checks||[]).forEach(c=>c.result="NOT RUN: no time"))'
+out="$(node "$R" "$WORK/c1.json" --out "$WORK/c1.html" 2>&1)"; rc=$?
+case "$rc:$out" in 1:*"NOT DEMO-READY"*"ui fair (capped from excellent)"*"security fair (capped from excellent)"*) ok "J8 'NOT RUN: reason' on every check caps every aspect at fair" ;; *) bad "J8 rc=$rc $(printf '%s' "$out" | head -1)" ;; esac
+clean "$WORK/c2.json" 'j.aspects[0].checks[0].result="DONE"'
+node "$R" "$WORK/c2.json" --out "$WORK/c2.html" >/dev/null 2>&1; rc=$?
+[ "$rc" = 2 ] && ok "J9 a check result outside PASS/FAIL/NOT RUN/N/A is refused (exit 2)" || bad "J9 exit $rc"
+clean "$WORK/c3.json" 'j.aspects.find(a=>a.id==="ui").checks[0].result="FAIL"'
+out="$(node "$R" "$WORK/c3.json" --out "$WORK/c3.html" 2>&1)"
+case "$out" in *"NOT DEMO-READY"*"ui fair (capped from excellent)"*) ok "J9 a FAIL check with no finding caps its aspect at fair" ;; *) bad "J9 $(printf '%s' "$out" | head -1)" ;; esac
+clean "$WORK/c4.json" 'delete j.packageSha256'
+out="$(node "$R" "$WORK/c4.json" --out "$WORK/c4.html" 2>&1)"; rc=$?
+case "$rc:$out" in 1:*"NOT DEMO-READY"*"unmeasured: no packageSha256"*) ok "J10 no packageSha256 reads NOT DEMO-READY (unmeasured)" ;; *) bad "J10 rc=$rc $(printf '%s' "$out" | head -1)" ;; esac
 
 # V1: the captured video script validates; its take and step counts match the video.json it produced.
 out="$(node "$VID" "$FX/packtrack.video-script.json" --validate --out "$WORK/v" 2>&1)"; rc=$?
@@ -101,6 +125,49 @@ sh "$APP" stop "$WORK/shared" >/dev/null 2>&1; rc=$?
 [ "$rc" = 2 ] && ok "A2 stop refuses a runtime it did not start" || bad "A2 stop rc=$rc"
 sh "$APP" start >/dev/null 2>&1; rc=$?
 [ "$rc" = 2 ] && ok "A3 usage error exits 2" || bad "A3 rc=$rc"
+
+# A4-A6: process control on real processes. The package is the captured Default.conf plus a stand-in bin/start
+# (serves HTTP on the configured port and logs the runtime's start line), so the 370 MB runtime is not needed;
+# the logic under test is which processes start and stop touch. Linux (/proc) or `ps -o pgid`.
+. "$TK/bin/lib/portable.sh"; PY="$(resolve_py)" || PY=""
+if [ -n "$PY" ] && command -v curl >/dev/null && command -v zip >/dev/null; then
+  P="$WORK/proj"; mkdir -p "$P/bin" "$WORK/pkg/bin" "$WORK/pkg/etc/configurations" "$WORK/jdk/bin"
+  cp "$APP" "$TK/project-bin/mendix-java.sh" "$TK/project-bin/mendix-bin.sh" "$P/bin/"
+  cp "$FX/rooster-package-Default.conf" "$WORK/pkg/etc/configurations/Default.conf"
+  { echo '#!/bin/sh'
+    echo "port=\$(sed -n 's/^runtime.http.port = //p' etc/configurations/Default.conf | tail -1)"
+    echo 'echo "Core: Mendix Runtime successfully started, the application is now available."'
+    printf 'exec "%s" -m http.server "$port" --bind 127.0.0.1\n' "$PY"; } > "$WORK/pkg/bin/start"
+  chmod +x "$WORK/pkg/bin/start"; printf '#!/bin/sh\necho "openjdk version \"21.0.1\""\n' > "$WORK/jdk/bin/java"; chmod +x "$WORK/jdk/bin/java"
+  (cd "$WORK/pkg" && zip -qr "$WORK/fake.zip" .)
+  export MENDIX_JAVA_HOME="$WORK/jdk" MXTK_JAVA_MAJOR=21 JUDGE_APP_WAIT=30
+  up() { curl -s -o /dev/null -w '%{http_code}' -m 3 "$(sed -n 's/^BASE=//p' "$1/.judge-app")/" 2>/dev/null; }
+  sh "$P/bin/judge-app.sh" start "$WORK/fake.zip" "$WORK/run1" >/dev/null 2>&1
+  sh "$P/bin/judge-app.sh" start "$WORK/fake.zip" "$WORK/run10" >/dev/null 2>&1
+  if [ "$(up "$WORK/run1")" = 200 ] && [ "$(up "$WORK/run10")" = 200 ]; then
+    sh "$P/bin/judge-app.sh" stop "$WORK/run1" >/dev/null 2>&1
+    [ "$(up "$WORK/run1")" != 200 ] && [ "$(up "$WORK/run10")" = 200 ] && ok "A4 stop run1 stops run1 only (run10 still serves)" || bad "A4 run1=$(up "$WORK/run1") run10=$(up "$WORK/run10")"
+    # a relative run-dir, started and stopped from its parent: the runtime stops, the calling shell survives
+    (cd "$WORK" && sh "$P/bin/judge-app.sh" start "$WORK/fake.zip" run >/dev/null 2>&1)
+    r200="$(up "$WORK/run")"
+    (cd "$WORK" && sh "$P/bin/judge-app.sh" stop run >/dev/null 2>&1); alive=$?
+    [ "$r200" = 200 ] && [ "$(up "$WORK/run")" != 200 ] && [ "$alive" = 0 ] && [ "$(up "$WORK/run10")" = 200 ] \
+      && ok "A5 relative run-dir: started, stopped, caller and run10 untouched" || bad "A5 up=$r200 after=$(up "$WORK/run") rc=$alive run10=$(up "$WORK/run10")"
+    # stop called from INSIDE the run-dir: the runtime stops, the calling shell (cwd = run-dir) survives
+    sh "$P/bin/judge-app.sh" start "$WORK/fake.zip" "$WORK/run" >/dev/null 2>&1
+    out="$(cd "$WORK/run" && sh "$P/bin/judge-app.sh" stop . >/dev/null 2>&1; echo caller-alive)"
+    [ "$out" = caller-alive ] && [ "$(up "$WORK/run")" != 200 ] && ok "A5 stop from inside the run-dir: runtime stopped, caller alive" || bad "A5 inside: '$out' up=$(up "$WORK/run")"
+    # a recorded PID that is not this run-dir's runtime (reused, or edited) is never signalled
+    sleep 300 & foreign=$!
+    sed -i.bak "s/^PID=.*/PID=$foreign/" "$WORK/run10/.judge-app"
+    sh "$P/bin/judge-app.sh" stop "$WORK/run10" >/dev/null 2>&1
+    kill -0 "$foreign" 2>/dev/null && ok "A6 a PID outside the run-dir is not signalled" || bad "A6 foreign pid killed"
+    kill "$foreign" 2>/dev/null; mv "$WORK/run10/.judge-app.bak" "$WORK/run10/.judge-app"
+    sh "$P/bin/judge-app.sh" stop "$WORK/run10" >/dev/null 2>&1
+    [ "$(up "$WORK/run10")" != 200 ] && ok "A6 run10 stops on its own PID" || bad "A6 run10 still up"
+  else bad "A4 stand-in runtimes did not start: run1=$(up "$WORK/run1") run10=$(up "$WORK/run10")"; fi
+  unset MENDIX_JAVA_HOME MXTK_JAVA_MAJOR JUDGE_APP_WAIT
+else echo "  NOT RUN A4-A6: needs Python 3, curl and zip"; fi
 
 echo "PASS=$PASS FAIL=$FAIL"
 [ "$FAIL" -eq 0 ]

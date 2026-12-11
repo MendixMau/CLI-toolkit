@@ -7,8 +7,10 @@
 //
 // The verdict is computed here, never taken from the judge: DEMO-READY = all six aspects (ui, architecture, works,
 // testing, video, security) graded at least good AND 0 P1 findings. A grade above its ceiling is capped and the
-// report says so: poor = any P1 in the aspect; fair = more than 3 P2, or a check NOT RUN (a FAIL is graded through its findings); good = at most
-// 3 P2 and every check run; excellent = 0 P2. A missing aspect reads "unmeasured" and blocks the verdict.
+// report says so: poor = any P1 in the aspect; fair = more than 3 P2, or a check NOT RUN (with or without a reason); good = at most
+// 3 P2 and every check run; excellent = 0 P2. A missing aspect reads "unmeasured" and blocks the verdict, and so
+// does a missing packageSha256 (not judged on its own runtime). A FAIL check with no P1/P2 finding caps at fair.
+// Check results must be PASS, FAIL, NOT RUN[: reason] or N/A[: reason] (else exit 2).
 // Prints one line: `JUDGE VERDICT: DEMO-READY|NOT DEMO-READY — <P1 count> P1, <P2> P2 · ui good, ...`.
 // Exit: 0 DEMO-READY · 1 NOT DEMO-READY · 2 unreadable or invalid judge.json.
 //
@@ -35,6 +37,7 @@ function problems(j) {
   (j.aspects || []).forEach((a, i) => {
     if (!ASPECTS.some(([id]) => id === a.id)) p.push(`aspect ${i + 1}: unknown id "${a.id}" (one of ${ASPECTS.map(x => x[0]).join(', ')})`);
     if (!GRADES.includes(a.grade)) p.push(`aspect ${a.id}: grade "${a.grade}" is not one of ${GRADES.join(', ')}`);
+    (a.checks || []).forEach(c => { if (!RESULT_OK(c.result)) p.push(`aspect ${a.id}, check "${c.name}": result "${c.result}" is not PASS, FAIL, NOT RUN[: reason] or N/A[: reason]`); });
   });
   (j.findings || []).forEach((f, i) => {
     if (!SEV.includes(f.severity)) p.push(`finding ${f.id || i + 1}: severity "${f.severity}" is not P1/P2/P3`);
@@ -44,13 +47,21 @@ function problems(j) {
   return p;
 }
 
+// A check result: PASS, FAIL, NOT RUN (optionally ": reason"), N/A (optionally ": reason"). Anything else is invalid.
+const RESULT_OK = r => /^(PASS|FAIL|NOT RUN|N\/A)\b/i.test(String(r || '').trim());
+const isNotRun = r => /^NOT RUN\b/i.test(String(r || '').trim());
+const isFail = r => /^FAIL\b/i.test(String(r || '').trim());
+
 // The grade an aspect may carry at most, from its own findings and checks.
 function ceiling(aspect, findings) {
   const mine = findings.filter(f => f.aspect === aspect.id);
   const p1 = mine.filter(f => f.severity === 'P1').length, p2 = mine.filter(f => f.severity === 'P2').length;
-  const unrun = (aspect.checks || []).filter(c => /^NOT RUN$/i.test(String(c.result || '').trim())).length;
+  const checks = aspect.checks || [];
+  const unrun = checks.filter(c => isNotRun(c.result)).length;
+  // a FAIL with no P1/P2 finding behind it in the aspect is an ungraded failure: at most fair
+  const bareFail = checks.some(c => isFail(c.result)) && !mine.some(f => f.severity === 'P1' || f.severity === 'P2');
   if (p1) return { grade: 'poor', why: `${p1} P1` };
-  if (p2 > 3 || unrun) return { grade: 'fair', why: [p2 > 3 ? `${p2} P2` : '', unrun ? `${unrun} check(s) NOT RUN` : ''].filter(Boolean).join(', ') };
+  if (p2 > 3 || unrun || bareFail) return { grade: 'fair', why: [p2 > 3 ? `${p2} P2` : '', unrun ? `${unrun} check(s) NOT RUN` : '', bareFail ? 'a FAIL check with no P1/P2 finding' : ''].filter(Boolean).join(', ') };
   if (p2) return { grade: 'good', why: `${p2} P2` };
   return { grade: 'excellent', why: '' };
 }
@@ -65,8 +76,11 @@ function evaluate(j) {
     return { id, name: a.name || name, grade: g, given: a.grade, capped: g !== a.grade, why: c.why, summary: a.summary || '', checks: a.checks || [] };
   });
   const p1 = findings.filter(f => f.severity === 'P1').length, p2 = findings.filter(f => f.severity === 'P2').length;
-  const ready = p1 === 0 && rows.every(r => r.grade === 'good' || r.grade === 'excellent');
-  const line = `JUDGE VERDICT: ${ready ? 'DEMO-READY' : 'NOT DEMO-READY'} — ${p1} P1, ${p2} P2 · ` + rows.map(r => `${r.id} ${r.grade}${r.capped ? ' (capped from ' + r.given + ')' : ''}`).join(', ');
+  // skills/build-judge.md rule 8: a verdict about a runtime the judge did not build from the commit is unmeasured
+  const ownRuntime = /^[0-9a-f]{64}$/i.test(String(j.packageSha256 || ''));
+  const ready = ownRuntime && p1 === 0 && rows.every(r => r.grade === 'good' || r.grade === 'excellent');
+  const line = `JUDGE VERDICT: ${ready ? 'DEMO-READY' : 'NOT DEMO-READY'} — ${p1} P1, ${p2} P2 · ` + rows.map(r => `${r.id} ${r.grade}${r.capped ? ' (capped from ' + r.given + ')' : ''}`).join(', ')
+    + (ownRuntime ? '' : ' · unmeasured: no packageSha256 (not judged on its own runtime built from the commit)');
   return { rows, p1, p2, ready, line };
 }
 

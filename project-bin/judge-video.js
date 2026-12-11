@@ -7,7 +7,8 @@
 // --validate parses and checks the script, prints the plan (takes, steps), opens no browser.
 // Output (default <dir> = the script's folder): <take>.webm per take, <take>.mp4 when ffmpeg is on PATH
 // (else video.json says "ffmpeg not found"), <take>-<shot>.png for shot steps, video.json:
-//   {base, ffmpeg, takes:[{name, user, steps, done, status, failedStep, error, webm, webmBytes, mp4, mp4Bytes}]}
+//   {base, ffmpeg, takes:[{name, user, steps, done, status, failedStep, error, logout, webm, webmBytes, mp4, mp4Bytes}]}
+//   logout: "confirmed" or "NOT CONFIRMED (...)" (a session may be left on the server: check before the next run)
 // Exit: 0 every take finished · 1 a take stopped at a step (its video is still saved) · 2 bad script or no Playwright.
 //
 // Script:
@@ -94,8 +95,15 @@ function loadPlaywright(scriptDir) {
   const tries = [process.env.PLAYWRIGHT_PATH, 'playwright'].filter(Boolean);
   const bases = [path.join(process.cwd(), 'tests', 'x.js'), path.join(process.cwd(), 'x.js'), path.join(scriptDir, 'x.js'), __filename];
   for (const b of bases) for (const t of tries) { try { return createRequire(b)(t); } catch (e) { /* next */ } }
-  try { const g = execFileSync('npm', ['root', '-g'], { encoding: 'utf8' }).trim(); return createRequire(path.join(g, 'x.js'))('playwright'); } catch (e) { return null; }
+  // npm is npm.cmd on Windows: execFileSync does not resolve the .cmd shim (Git Bash maps names, Node does not)
+  for (const npm of process.platform === 'win32' ? ['npm.cmd', 'npm'] : ['npm']) {
+    try { const g = execFileSync(npm, ['root', '-g'], { encoding: 'utf8', shell: process.platform === 'win32' }).trim(); return createRequire(path.join(g, 'x.js'))('playwright'); } catch (e) { /* next */ }
+  }
+  return null;
 }
+
+// Every occurrence of the password, not the first only.
+function redact(text, secret) { return secret ? String(text).split(secret).join('***') : String(text); }
 
 function hasFfmpeg() { try { execFileSync('ffmpeg', ['-version'], { stdio: 'ignore' }); return true; } catch (e) { return false; } }
 
@@ -137,15 +145,24 @@ async function moveTo(page, loc) {   // move the visible cursor to the element b
 
 // Sign out through the client and wait for the server's answer: a take that stops mid-way must not strand a
 // session (trial runtimes allow 6; field calibration 2026-12-11: failed takes used them up).
+const SIGNED_OUT = '<html><body style="margin:0;height:100vh;display:grid;place-items:center;font:600 22px system-ui,sans-serif;color:#334155;background:#f8fafc">Signed out</body></html>';
 async function signOut(page, ctx) {
+  // Block every request but the logout POST BEFORE calling mx.logout(): the client's reload of index.html (a NEW
+  // anonymous session, one more seat) can then never race ahead of the block. Logout therefore ends a take.
+  // A page load (the client's own reload) is answered locally with the signed-out page, so the server never sees it;
+  // every other request is aborted. Service workers are blocked per context, else the app's offline page answers.
+  await page.context().route('**/*', r => {
+    const q = r.request();
+    if (q.url().includes('/xas/') && (q.postData() || '').includes('"action":"logout"')) return r.continue();
+    if (q.resourceType() === 'document') return r.fulfill({ contentType: 'text/html', body: SIGNED_OUT });
+    return r.abort();
+  }).catch(() => {});
   const answered = page.waitForResponse(r => r.url().includes('/xas/') && (r.request().postData() || '').includes('"action":"logout"'), { timeout: 10000 }).catch(() => null);
   await page.evaluate(() => window.mx && window.mx.logout && window.mx.logout()).catch(() => {});
-  await answered;
-  // After the logout the client reloads index.html, which opens a NEW anonymous session (one more seat): block
-  // every request from here on, as tests/lib.js does. So logout ends a take (validate() enforces it).
-  await page.context().route('**/*', r => r.abort()).catch(() => {});
+  const res = await answered;
+  ctx.logout = res && res.status() === 200 ? 'confirmed' : 'NOT CONFIRMED (' + (res ? 'HTTP ' + res.status() : 'no answer in 10 s') + '): a session may be left on the server';
   // Replace the client before it notices the blocked requests: else the last frame is its connection-error dialog.
-  await page.setContent('<html><body style="margin:0;height:100vh;display:grid;place-items:center;font:600 22px system-ui,sans-serif;color:#334155;background:#f8fafc">Signed out</body></html>').catch(() => {});
+  await page.setContent(SIGNED_OUT).catch(() => {});
   ctx.loggedIn = false;
 }
 
@@ -223,7 +240,7 @@ async function main() {
     const password = readPassword(t.password || s.password);
     const r = { name: t.name, user: t.user || null, steps: t.steps.length, done: 0, status: 'PASS', failedStep: null, error: null };
     if (t.steps.some(x => x.do === 'login') && !password) { r.status = 'NOT RUN'; r.error = 'no password (script "password" source is empty)'; results.push(r); continue; }
-    const context = await browser.newContext({ viewport, recordVideo: { dir: out, size: viewport } });
+    const context = await browser.newContext({ viewport, recordVideo: { dir: out, size: viewport }, serviceWorkers: 'block' });
     await context.addInitScript(OVERLAY);
     const page = await context.newPage();
     page.setDefaultTimeout(15000);
@@ -237,11 +254,12 @@ async function main() {
       await page.waitForTimeout(1200);
     } catch (e) {
       r.status = 'FAIL'; r.failedStep = r.done + 1;
-      r.error = String(e.message).split('\n')[0].replace(password || '\u0000', '***').slice(0, 300);
+      r.error = redact(String(e.message).split('\n')[0], password).slice(0, 300);
       await page.screenshot({ path: path.join(out, `${t.name}-failed.png`) }).catch(() => {});
       await page.waitForTimeout(1500);
     }
     if (ctx.loggedIn) await signOut(page, ctx).catch(() => {});
+    if (ctx.logout) r.logout = ctx.logout;
     const video = page.video();
     await context.close();
     const tmp = video ? await video.path() : null;
@@ -258,7 +276,7 @@ async function main() {
       } else r.mp4 = null;
     }
     results.push(r);
-    console.log(`judge-video: ${r.name} ${r.status} ${r.done} of ${r.steps} steps${r.failedStep ? ' (stopped at step ' + r.failedStep + ': ' + r.error + ')' : ''}${r.webmBytes ? ', ' + r.webm + ' ' + r.webmBytes + ' bytes' : ''}${r.mp4Bytes ? ', ' + r.mp4 + ' ' + r.mp4Bytes + ' bytes' : ''}`);
+    console.log(`judge-video: ${r.name} ${r.status} ${r.done} of ${r.steps} steps${r.failedStep ? ' (stopped at step ' + r.failedStep + ': ' + r.error + ')' : ''}${r.webmBytes ? ', ' + r.webm + ' ' + r.webmBytes + ' bytes' : ''}${r.mp4Bytes ? ', ' + r.mp4 + ' ' + r.mp4Bytes + ' bytes' : ''}${r.logout && r.logout !== 'confirmed' ? ', logout ' + r.logout : ''}`);
   }
   await browser.close();
   fs.writeFileSync(path.join(out, 'video.json'), JSON.stringify({ base, ffmpeg: ffmpeg ? 'yes' : 'ffmpeg not found: webm only', takes: results }, null, 2) + '\n');

@@ -179,8 +179,9 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   from `docs/progress/FINDINGS.md` and the project's `CHANGELOG-HAM.md` (entries the toolkit does not carry yet).
   Strip client names and local paths from the draft, then hand it to triage; without this step the traps stay in the project.
 - **The judge.** After the release build (RELEASE CANDIDATE or package start PASS), start a fresh `judge-agent`
-  (`skills/build-judge.md`) with only the URL, the users and the password source. The build is not done until its
-  verdict line reads DEMO-READY; route its P1 and P2 back as findings, then judge again with a new agent.
+  (`skills/build-judge.md`) with only the repository and release commit, the role users and the password source.
+  The build is not done until its verdict line reads DEMO-READY; route its P1 and P2 back as findings, then judge
+  again with a new agent.
 
 ## Not on this path (cut from the fork, do not look for them)
 
