@@ -38,6 +38,7 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 | Constant changed, module imported | project `bin/mendix-constants.sh body` through apply, then `(save!)` |
 | Helpers | agents/build-agent.md, test-agent.md, gate-agent.md (Sonnet), review-agent.md (Opus) |
 | Built-in DB keeps or loses data | ham/DB-PERSISTENCE.md |
+| An `.mpr` you did not just create: merge two copies, move a module between apps, another Mendix version | skills/mendixcli-existing-app.md (STOP: merge exit 2 or a `modeler-merge-marker` file; the upgrade save is one-way) |
 
 ## 1. Routing by when it fires
 
