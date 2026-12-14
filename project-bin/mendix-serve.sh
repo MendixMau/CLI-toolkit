@@ -97,6 +97,10 @@ case "${1:-}" in
     # Prints export lines for .mcp.json; the token is read from the file at eval time, not printed literally.
     echo "export MENDIX_MCP_URL=http://127.0.0.1:$port/mcp"
     if [ -n "${MENDIX_MCP_TOKEN:-}" ]; then echo "# MENDIX_MCP_TOKEN is already set in this shell"
-    else echo "export MENDIX_MCP_TOKEN=\$(cat '$tokf')"; fi ;;
+    else
+      # env before the first start used to export an empty token (no file yet: "cat: ... No such file"), and every
+      # later client got 401 (field smoke 2026-12-09). Make the token here; start reuses it.
+      [ -s "$tokf" ] || (umask 077; mkdir -p "$HOME/.mendix-mcp"; openssl rand -hex 16 > "$tokf")
+      echo "export MENDIX_MCP_TOKEN=\$(cat '$tokf')"; fi ;;
   *) echo "usage: $0 start|stop|status|env" >&2; exit 2 ;;
 esac
