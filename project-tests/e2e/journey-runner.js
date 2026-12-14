@@ -2,7 +2,7 @@
 // ============================================================================
 // journey-runner.js — walk a persona down a golden path and check all four rungs
 // ----------------------------------------------------------------------------
-//   node tests/e2e/journey-runner.js journeys/FieldScan.journey.json
+//   node tests/e2e/journey-runner.js journeys/Sales.journey.json
 //   node tests/e2e/journey-runner.js journeys/*.journey.json --positive-control
 //
 // A suite PREFLIGHT runs before the browser opens (see "Suite preflight" below): admin
@@ -115,7 +115,7 @@ function runnerRecord(rung, name, verdict, detail, req, evidenceStrength) {
   if (evidenceStrength) row.evidenceStrength = evidenceStrength;
   results.push(row);
   const mark = { PASS: '\x1b[32mPASS\x1b[0m', FAIL: '\x1b[31mFAIL\x1b[0m', INVALID: '\x1b[33mINVL\x1b[0m' }[verdict];
-  console.log(`  ${mark} [${rung}] ${name}${text ? '  — ' + text : ''}`);
+  console.log(`  ${mark} [${rung}] ${shown(name)}${text ? '  — ' + text : ''}`);
 }
 // Adapter so otel.js's reporter signature (name, ok, detail) can write into `record`.
 const otelReporter = (req) => (name, ok, detail) =>
@@ -141,6 +141,13 @@ function resolveSeeds(j) {
 }
 const subst = (v, vars) =>
   typeof v === 'string' ? v.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in vars ? vars[k] : m)) : v;
+// #668: what is DISPLAYED (console step header and check lines, the walk's action labels) resolves
+// seed placeholders the same way execution does; a placeholder with no seed stays visible as written.
+// DISPLAY ONLY: the stored `name` of a result row and a walk step stays raw, because report-normalize.js
+// matches rows to the journey contract by that exact string.
+let displayVars = {};
+const shown = s => String(subst(s, displayVars));
+const setDisplayVars = v => { displayVars = v || {}; };
 
 // ── Step actions ────────────────────────────────────────────────────────────
 // A small, closed vocabulary addressed by Mendix widget name, not raw CSS — the
@@ -180,11 +187,12 @@ async function shoot(page, name) {
 
 function describeAct(a, vars) {
   const v = x => String(subst(x, vars));
+  const lab = a.label !== undefined ? v(a.label) : a.label;
   switch (a.do) {
     case 'nav':      return { verb: 'Navigate', target: [a.group, a.item].filter(Boolean).join(' › '), selector: null };
-    case 'click':    return { verb: 'Click', target: (a.label || a.widget) + (a.row !== undefined ? ` in the row "${v(a.row)}"` : ''), selector: `.mx-name-${a.widget}` };
-    case 'fill':     return { verb: 'Type', target: `"${v(a.value)}" into ${a.label || a.widget}`, selector: `.mx-name-${a.widget}` };
-    case 'combobox': return { verb: 'Select', target: `"${v(a.match)}" in ${a.label || a.widget}`, selector: `.mx-name-${a.widget}` };
+    case 'click':    return { verb: 'Click', target: (lab || a.widget) + (a.row !== undefined ? ` in the row "${v(a.row)}"` : ''), selector: `.mx-name-${a.widget}` };
+    case 'fill':     return { verb: 'Type', target: `"${v(a.value)}" into ${lab || a.widget}` + (a.row !== undefined ? ` in the row "${v(a.row)}"` : ''), selector: `.mx-name-${a.widget}` };
+    case 'combobox': return { verb: 'Select', target: `"${v(a.match)}" in ${lab || a.widget}`, selector: `.mx-name-${a.widget}` };
     case 'wait':     return { verb: 'Wait', target: `${a.ms || 0}ms`, selector: null };
     case 'back':     return { verb: 'Browser Back', target: '', selector: null };
     case 'offline':  return { verb: 'Go offline', target: 'browser network', selector: null };
@@ -237,7 +245,12 @@ async function act(page, a, vars, note) {
       break;
     }
     case 'fill': {
-      const el = page.locator(`.mx-name-${a.widget} input, .mx-name-${a.widget} textarea`).first();
+      // `row` / `in` scope a fill exactly as they scope a click (#760): a list view or grid repeats
+      // one textbox name per item, and the bare locator types into row 1, so a step meant for row 2
+      // could PASS on the wrong row. Neither field → the old page-wide first match, unchanged.
+      const el = (a.row !== undefined || a.in)
+        ? (await scopedWidget(page, a, vars)).locator('input, textarea').first()
+        : page.locator(`.mx-name-${a.widget} input, .mx-name-${a.widget} textarea`).first();
       if (!(await H.visibleWithin(el, 6000)))
         throw new Error(`.mx-name-${a.widget} input not visible`);
       await el.fill(String(subst(a.value, vars)));
@@ -248,7 +261,7 @@ async function act(page, a, vars, note) {
       // position:fixed OUTSIDE the widget container, so a locator scoped to
       // .mx-name-<widget> finds nothing and a plain fill() does not commit a
       // selection. Toggle, then keyboard-select — the technique proven in
-      // spec-fieldscan-otel.js.
+      // a field project's OTel spec.
       const box = w(a.widget);
       if (!(await H.visibleWithin(box, 6000)))
         throw new Error(`.mx-name-${a.widget} not visible`);
@@ -377,20 +390,33 @@ async function act(page, a, vars, note) {
 // them (React grids) still match. No row → throw; two or more → throw "ambiguous", never a pick.
 // Neither field → the old first-match locator, unchanged.
 const ROW_SEL = ':is(tr, [role="row"], .mx-listview-item, .mx-templategrid-item)';
+// #665 fallback, used ONLY when ROW_SEL finds no row that says the text. The pluggable List view renders
+// each item as `<li class="mx-name-index-N">` (no `.mx-listview-item`; read from the compiled widget of a
+// demo app's deployed client, not a saved page). The class may also sit on widgets inside a repeated
+// context, so it is not a row marker by itself: the `:has(target)` filter keeps only an index-carrying
+// element that contains the widget being acted on, so a cell widget can never be "the innermost row".
+// Never consulted when ROW_SEL hits.
+const ROW_INDEX_SEL = '[class*="mx-name-index-"]';
+const rowHits = (rows, text) => rows.evaluateAll((els, t) => {
+  const esc = t.replace(/\s+/g, ' ').trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp(`(?:^|[^\\p{L}\\p{N}])${esc}(?:[^\\p{L}\\p{N}]|$)`, 'u');
+  const says = e => [e, ...e.querySelectorAll('*')]
+    .some(n => re.test(String(n.innerText != null && n.innerText !== '' ? n.innerText : n.textContent || '').replace(/\s+/g, ' ').trim()));
+  const m = els.filter(says);
+  return els.map((e, i) => (m.includes(e) && !m.some(o => o !== e && e.contains(o))) ? i : -1).filter(i => i >= 0);
+}, text).catch(() => []);
 async function scopedWidget(page, a, vars = {}) {
   let base = page;
   if (a.in) base = page.locator(`.mx-name-${a.in}`).first();
   if (a.row !== undefined) {
     const text = String(subst(a.row, vars));
-    const rows = base.locator(ROW_SEL);
-    const hits = await rows.evaluateAll((els, t) => {
-      const esc = t.replace(/\s+/g, ' ').trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const re = new RegExp(`(?:^|[^\\p{L}\\p{N}])${esc}(?:[^\\p{L}\\p{N}]|$)`, 'u');
-      const says = e => [e, ...e.querySelectorAll('*')]
-        .some(n => re.test(String(n.innerText != null && n.innerText !== '' ? n.innerText : n.textContent || '').replace(/\s+/g, ' ').trim()));
-      const m = els.filter(says);
-      return els.map((e, i) => (m.includes(e) && !m.some(o => o !== e && e.contains(o))) ? i : -1).filter(i => i >= 0);
-    }, text).catch(() => []);
+    let rows = base.locator(ROW_SEL);
+    let hits = await rowHits(rows, text);
+    if (!hits.length) {
+      const alt = base.locator(`${ROW_INDEX_SEL}:has(.mx-name-${a.widget})`);
+      const altHits = await rowHits(alt, text);
+      if (altHits.length) { rows = alt; hits = altHits; }
+    }
     const where = a.in ? ` in .mx-name-${a.in}` : '';
     if (!hits.length) throw new Error(`no row${where} says "${text}"`);
     if (hits.length > 1) throw new Error(`ambiguous: ${hits.length} rows${where} say "${text}"`);
@@ -408,11 +434,16 @@ function backLeftApp(url, baseUrl) {
 
 // The opt-in `ui.no5xx` row (#564): every answer >= 500 between the step's first action and its
 // landing guard. Mendix can render a page's frame while every data source on it failed (HTTP 560
-// on /xas/), and the landing guard alone then reads PASS.
-function no5xxVerdict(hits) {
+// on /xas/), and the landing guard alone then reads PASS. `feedback` holds the 551 answers whose
+// body is Mendix validation feedback (#818, helpers.isValidationFeedback): a refused save on a
+// negative-path step is the app working, so they are a note on the row, never a hit.
+function no5xxVerdict(hits, feedback = []) {
+  const note = feedback.length
+    ? ` (${feedback.length} validation answer(s), HTTP 551 datavalidation, not counted: ${feedback.slice(0, 3).join('; ')}${feedback.length > 3 ? '; …' : ''})`
+    : '';
   return hits.length
-    ? { verdict: 'FAIL', detail: `${hits.length} answer(s) >= 500: ${hits.slice(0, 5).join('; ')}${hits.length > 5 ? '; …' : ''}` }
-    : { verdict: 'PASS', detail: 'no answer >= 500' };
+    ? { verdict: 'FAIL', detail: `${hits.length} answer(s) >= 500: ${hits.slice(0, 5).join('; ')}${hits.length > 5 ? '; …' : ''}${note}` }
+    : { verdict: 'PASS', detail: `no answer >= 500${note}` };
 }
 
 // ── Device, network and position (#521) ─────────────────────────────────────
@@ -756,8 +787,8 @@ function checkOql(q, vars) {
 // construction, and immune to an UPDATE — unlike a stamped DateTime.
 //
 // `newRowsBy: "PlacedOn"` (or any stamped DateTime) also works and is the fallback if the
-// runtime's OQL will not aggregate `id`, with one documented weakness: FieldScan's Move
-// RE-STAMPS PlacedOn (mdlsource/fieldscan/04-microflows.mdl:165), so a pre-existing row
+// runtime's OQL will not aggregate `id`, with one documented weakness: a field app's Move
+// microflow RE-STAMPS PlacedOn, so a pre-existing row
 // that some other actor moves during the step re-enters scope. `id` cannot do that.
 //
 // A declared scope that cannot be measured is INVALID, never a quiet fall back to the
@@ -908,7 +939,7 @@ function controlMutants(j) {
   add('trace-order', 'expect a microflow that never fires', (c) => {
     const s = c.steps.find(x => x.spans && x.spans.ordered);
     if (!s) return false;
-    s.spans.ordered = ['FieldScan.__ACT_This_Microflow_Does_Not_Exist__'];
+    s.spans.ordered = ['Sample.__ACT_This_Microflow_Does_Not_Exist__'];
     delete s.spans.mustNotFire;
   }, named('ordered'));
 
@@ -1005,6 +1036,7 @@ async function runJourney(page, j) {
   console.log(`\n=== JOURNEY ${j.id} — ${j.title || ''}`);
   console.log(`    persona: ${j.persona || cfg.user}   requirements: ${(j.requirement || []).join(', ') || '(none declared)'}`);
 
+  displayVars = {};
   const seeded = resolveSeeds(j);
   if (!seeded.ok) {
     record('data', `${j.id}: seeds resolved`, 'INVALID',
@@ -1014,6 +1046,7 @@ async function runJourney(page, j) {
     return;
   }
   const vars = seeded.vars;
+  displayVars = vars;
   if (Object.keys(vars).length) console.log(`    seeds: ${JSON.stringify(vars)}`);
 
   // Baselines for every declared data effect, captured BEFORE the journey runs.
@@ -1032,7 +1065,7 @@ async function runJourney(page, j) {
   walks.push(walk);
 
   for (const [i, step] of j.steps.entries()) {
-    console.log(`\n  --- step ${i + 1}/${j.steps.length}: ${step.name}`);
+    console.log(`\n  --- step ${i + 1}/${j.steps.length}: ${shown(step.name)}`);
     const req = (step.requirement || j.requirement || []).join(', ');
     const t0 = Date.now();
     const from = results.length;   // every check recorded from here belongs to this step
@@ -1056,15 +1089,24 @@ async function runJourney(page, j) {
     // what it managed, or the walk goes quiet exactly where it matters most.
     // ui.no5xx (opt-in, #564): watch every response from the first action to the landing guard.
     const watch5xx = !!(step.ui && step.ui.no5xx === true);
-    const hits5xx = [];
-    const on5xx = (r) => { if (r.status() >= 500) hits5xx.push(`${r.status()} ${r.request().method()} ${r.url().slice(0, 120)}`); };
+    const hits5xx = [], feedback5xx = [], pending5xx = [];
+    const on5xx = (r) => {
+      const st = r.status();
+      if (st < 500) return;
+      const line = `${st} ${r.request().method()} ${r.url().slice(0, 120)}`;
+      if (st !== 551) { hits5xx.push(line); return; }
+      // Only a 551's body is read (#818); one that cannot be read stays a hit.
+      pending5xx.push(r.text().catch(() => '')
+        .then(body => (H.isValidationFeedback(st, body) ? feedback5xx : hits5xx).push(line)));
+    };
     let no5xxDone = !watch5xx;
     // Recorded before any bail-out, so a 5xx that is WHY the page never landed shows beside it.
-    const record5xx = () => {
+    const record5xx = async () => {
       if (no5xxDone) return;
       no5xxDone = true;
       page.off('response', on5xx);
-      const v = no5xxVerdict(hits5xx);
+      await Promise.all(pending5xx.splice(0));
+      const v = no5xxVerdict(hits5xx, feedback5xx);
       record('ui', `${step.name}: no HTTP 5xx during the step`, v.verdict, v.detail, req);
     };
     if (watch5xx) page.on('response', on5xx);
@@ -1113,7 +1155,7 @@ async function runJourney(page, j) {
     } catch (e) {
       record('ui', `${step.name}: actions completed`, 'FAIL', e.message.split('\n')[0], req);
       leg.shot = await shoot(page, `${j.id}-step${i + 1}-ACTION-FAILED`);
-      record5xx();
+      await record5xx();
       seal();
       return; // the journey's state is now unknown; later steps would measure noise
     }
@@ -1135,7 +1177,7 @@ async function runJourney(page, j) {
       }
       leg.reached = onPage;
     }
-    record5xx();
+    await record5xx();
 
     // The success shot, taken HERE: after the actions and the landing guard, before
     // the text/trace/data rungs. That ordering is the whole point — this image is the
@@ -1159,7 +1201,7 @@ async function runJourney(page, j) {
 
     // What the page SAYS, not just which widgets exist. Every other rung answers
     // "did the machine do the work"; only this one answers "does the screen tell the
-    // user the truth about it". FieldScan's Receive commits the row correctly and
+    // user the truth about it". A field app's Receive commits the row correctly and
     // then renders "No placements yet" on the panel listing that very row — a defect
     // that mxbuild, the microflow span, the activity spans and the OQL delta all
     // agree is fine, because by their own lights it is.
@@ -1749,9 +1791,9 @@ module.exports = {
   traceRung, controlMutants, forbiddenSample, probeApp, appGate, flagAppDown, LIVENESS_SKEW_MS,
   resolveDevice, runDevice, contextOptions, deviceLabel, judgeDevice, networkVerb, setNetwork, isOffline,
   ensureOnline, networkEndRow, resolveGeolocation, applyGeolocation, clearGeolocation, stepGeolocation,
-  act, describeAct, pseudoTexts, pseudoVerdict, scopedWidget,
+  act, describeAct, shown, setDisplayVars, pseudoTexts, pseudoVerdict, scopedWidget,
   // For fixtures that walk a journey in a real browser against a stand-in page (#564).
-  runJourney, results,
+  runJourney, results, walks,
   journeyTimeoutMs, raceTimeout, timeoutRows,
   record, runnerRecord, freezeRecords,
 };

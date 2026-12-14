@@ -25,17 +25,22 @@ mxtk_intake_template() {
   cat <<'MXTK_INTAKE_EOF'
 # intake.md — Stage P Kickoff Interview
 
-Replace each "_Not yet asked._" line below with a real answer, in one of two forms:
+Replace each "_Not yet asked._" line below with a real answer, in one of three forms:
 
   Answered (CONFIRMED): ...          the question was asked and answered
   Unverified — how to verify: ...    the question WAS asked, the answer is not known yet,
                                      and this line says how it will be established
+  Assumed (auto-mode): ...           Interview mode: auto only — the recommended default;
+                                     the full record goes in PROJECT.md
 
-Both forms pass gate-check's Stage P. "_Not yet asked._" passes nothing, deliberately: this
+All three pass gate-check's Stage P (keep the colon right after the parenthesis).
+"_Not yet asked._" passes nothing, deliberately: this
 file is generated before the interview happens, and a scaffold must never be able to certify
 an interview that never took place. Per conversion-runbook.md's interview protocol, every
 question is asked in chat and the turn ends to wait for the answer; unknowns the user hands
 back ("you decide") are recorded as ASSUMED in PROJECT.md rather than blocking Stage P.
+
+Question 16 (which kind of build) is asked FIRST, before Q1, at project birth; a project already past kickoff is not asked it.
 
 **These are the questions only the human can answer.** Anything derivable — where the source
 sits, what documents exist, which Mendix version the .mpr targets, whether prior analysis is
@@ -43,14 +48,16 @@ present — is the agent's homework, brought back as "I found X, confirm?" rathe
 here. Do that homework FIRST: it is what turns each question below into a recommendation
 with evidence instead of a blank prompt.
 
-## 1. Entry mode: migration, requirements-driven, greenfield, or change an existing app?
+## 1. Entry mode: migration, requirements-driven, or change an existing app?
 
 _Not yet asked._ The agent proposes with evidence and the user confirms — never a silent
 inference (conversion-runbook.md "Entry Modes"; classification rules apply in order, first
 match wins: a live Mendix `.mpr` you are adding to or altering, not rebuilding → change an
 existing app (record it verbatim as `Change an existing app`; existing-app-change.md); else
-any legacy source → migration; else any specs/BRDs/wireframes → requirements-driven; else
-greenfield). Auditing or regression-testing an app nobody is changing is not a mode at all —
+any legacy source → migration; else specs/BRDs/wireframes, or just an idea for a real app →
+requirements-driven, the conversation as the source; an idea for a demo is Q16's POC build.
+There is no greenfield mode: retired 2026-11-17, because every mode now designs and plans).
+Auditing or regression-testing an app nobody is changing is not a mode at all —
 that routes to existing-app-assurance.md and skips the pipeline. Getting this wrong skips
 whole stages: real misrouting, 2026-07-14; and until 2026-09-22 this question listed only
 three modes, so a session changing a live app had no option to pick.
@@ -144,7 +151,16 @@ agents ran them everywhere when no default was set (toolkit issue #274). With `n
 still flips to `yes` in its brief when it has calculation, mapping or date/money logic, calls Java or REST, or had a bug fixed in that flow (`testing-shape.md` §2). Record it as
 `Unit tests default:` in PROJECT.md.
 
-## 14. Pipeline mode: `high-speed`, `balanced` (default) or `high-quality`?
+## 14. Will this project use Marketplace modules — and if so, who downloads them (or can you create a Mendix PAT now)?
+
+_Not yet asked._ On this Mendix CLI route the build imports a Marketplace module from its `.mpk`
+(`mendix module-import`). The `.mpk` comes either from a person who downloads it from the Marketplace,
+or from `mxcli marketplace download <id>`, which needs a Mendix Personal Access Token
+(`skills/mendixcli-gotchas.md`, Marketplace import). A confirmed Stage 3 "Buy" that waits for either at
+build time tends never to get installed. If yes or maybe, name who downloads them, or create the PAT
+now. "No Marketplace modules expected" is a fine answer; it is revisited at the Stage 3 fit-gap.
+
+## 15. Pipeline mode: `high-speed`, `balanced` (default) or `high-quality`?
 
 _Not yet asked._ How to verify: ask the user; default is `balanced`. The trade-off, in plain words:
 - **high-speed**: fastest; pages are only polished at module close, so mid-module pages are roughest.
@@ -154,6 +170,18 @@ _Not yet asked._ How to verify: ask the user; default is `balanced`. The trade-o
 - **high-quality**: checks every page after every change; slowest, maximum polish while building.
 Record it as `Pipeline mode:` in PROJECT.md (no line = balanced). The table is
 `skills/iterative-build-loop.md` section "Pipeline mode".
+
+## 16. Which kind of build — full (default) or POC?
+
+_Not yet asked._ Ask this FIRST, before Q1, at project birth only; the question is "Which kind of build?"
+- **Full build (Recommended)**: the staged pipeline with its gates; for anything that will be maintained or go live.
+- **POC build**: a demo-quality app fast: design first, one approval stop, a short must-have list; skips the stage
+  gates and the heavier checks, and hands over what a full build needs next. Proven on small apps only (`skills/poc-build.md`).
+
+Record it as `Build type: full | poc` in PROJECT.md, `CONFIRMED` (`ASSUMED` = full, only when the user said "you
+decide"; `Interview mode: auto` never picks `poc`). On `poc`: open `skills/poc-build.md` and follow it; the other
+intake questions are not asked (its Skipped list). A project already past kickoff is not asked: no line = `full`; if
+`--repair-intake` appended this question there, answer it `Unverified — how to verify: began before this question; no line = full`.
 MXTK_INTAKE_EOF
 }
 

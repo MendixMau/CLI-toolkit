@@ -367,7 +367,7 @@ echo "== T18: build-ready names a multi-line {{PLACEHOLDER}} left in an agent st
 # Decision: an unfilled multi-line placeholder fails build-ready (maintainer, 2026-11-13; supersedes the #509 warning).
 TK="$(cd "$(dirname "$GATE")/.." && pwd)"
 P="$(mkproj t18)"; mkdir -p "$P/.claude/agents"
-for a in ba-agent architect-agent build-agent gate-agent test-agent review-agent; do
+for a in ba-agent architect-agent build-agent gate-agent test-agent review-agent check-agent; do
   # Fill every single-line placeholder so only the multi-line one is left.
   sed -E 's/\{\{[A-Z][A-Z0-9_]*[^}]*\}\}/filled/g' "$TK/agents/$a.md" > "$P/.claude/agents/$a.md"
 done
@@ -380,6 +380,12 @@ case "$OUT" in *'no unfilled placeholders'*) bad "still claims no unfilled place
 perl -0777 -pi -e 's/\{\{PROJECT_LOCAL_SOURCES_OF_TRUTH.*?\}\}/filled/s' "$P/.claude/agents/build-agent.md"
 OUT="$("$GATE" --no-html "$P" build-ready 2>&1)"
 case "$OUT" in *'no unfilled placeholders'*) ok "a filled stub reads clean" ;; *) bad "filled stub not clean: $(printf '%s' "$OUT" | grep -i placeholder)" ;; esac
+
+echo "== T18b: build-ready needs check-agent, and the install manifest ships it =="
+rm -f "$P/.claude/agents/check-agent.md"
+OUT="$("$GATE" --no-html "$P" build-ready 2>&1)"
+case "$OUT" in *'missing agent(s):'*check-agent*) ok "a project without check-agent FAILs build-ready, naming it" ;; *) bad "missing check-agent not named: $(printf '%s' "$OUT" | grep -i agent | head -2)" ;; esac
+( . "$TK/bin/lib/install-manifest.sh"; case " $MXTK_AGENTS " in *" check-agent.md "*) exit 0 ;; *) exit 1 ;; esac ) && ok "install manifest lists check-agent.md" || bad "install manifest does not list check-agent.md"
 
 echo "== T19: Stage 2 reads the facts lock once there are 2+ BRDs =="
 P="$(mkproj t19)"
@@ -524,9 +530,9 @@ case "$V" in *'ledger: ;'*|*': ;'*) bad "an empty not-measured reason was printe
 s4proj t23d; printf '\nWaived stage 4:\n' >> "$P/PROJECT.md"
 V="$(verdict "$P" 4)"
 case "$V" in *PASS*'WARN'*'has no reason'*) ok "reasonless waiver on a passing stage: PASS with a WARN" ;; *) bad "reasonless waiver on a passing stage: $V" ;; esac
-P="$(mkproj t23e)"; printf 'Entry mode: greenfield\n\nWaived stage 3:\n' >> "$P/PROJECT.md"
-V="$(verdict "$P" 3)"
-case "$V" in *WAIVED*'greenfield'*'WARN'*) ok "reasonless waiver on a mode-skipped stage: WAIVED by the mode, with a WARN" ;; *) bad "reasonless waiver on a mode-skipped stage: $V" ;; esac
+P="$(mkproj t23e)"; printf 'Entry mode: requirements-driven\n\nWaived stage 7:\n' >> "$P/PROJECT.md"
+V="$(verdict "$P" 7)"
+case "$V" in *WAIVED*'requirements-driven'*'WARN'*) ok "reasonless waiver on a mode-skipped stage: WAIVED by the mode, with a WARN" ;; *) bad "reasonless waiver on a mode-skipped stage: $V" ;; esac
 # (5) dotted row ids and requirement ids in Depends on
 s4proj t23f
 sed -i.bak 's/| 2 | `BUILD` | 010-domain.mdl | domain | 1 |/| 2 | `BUILD` | 010-domain.mdl | domain | 1, US-12, F001 |/; s/| 3 | `BUILD` | 020-approval.mdl | domain | 2 |/| 3.1 | `BUILD` | 020-approval.mdl | domain | 2 |/; s/| 0 errors | 2–3 |/| 0 errors | 2–3.1, 01 |/' "$P/architecture/build-plan.md"; rm -f "$P/architecture/build-plan.md.bak"

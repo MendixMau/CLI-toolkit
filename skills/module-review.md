@@ -268,6 +268,11 @@ empty-states, KPI tiles — that is **not** applied to the page you just reviewe
 page uses a plain equivalent, record a reuse gap citing the exact gallery section. A plain-text
 status column next to a built badge component passes every mechanical check and is still wrong.
 
+The same question for Marketplace components: open the module's Java actions and REST calls.
+Each one doing what a `marketplace-catalogue.md` entry covers (an LLM call, SSO, PDF, Excel,
+encryption) needs a fit-gap row that buys it or says why not. What lint cannot see:
+`marketplace-catalogue.md` § Reviewing a built module.
+
 ### 4f. Cross-check against what was actually asked for (high value, optional)
 
 Spawn `ba-agent` in the background while you review, to report with intended-vs-built citations:
@@ -409,6 +414,11 @@ summed them until a systematic sweep.
 
 **A fix found by trial and error faster than the root cause was found is not a closed bug.** Record it
 as unexplained or it will return.
+
+**Before closing the pass, tick `skills/must-haves.md`** (13 rows, every build type) and write
+`docs/progress/must-haves/<Module>.md`, first line `13 of 13 rows ticked or NOT DONE with a reason`.
+No file, no close: `Obligation must-haves` reads PENDING. *Failure: screens missing the tiles and
+side navigation the prototype showed, called done.*
 
 **Before closing the pass, append every P1/P2 to `docs/improvement-register.md`**
 (`improvement-register.md`) — one row per finding, with its defect class from that skill's fixed

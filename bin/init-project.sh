@@ -5,7 +5,7 @@
 # no wire-agents.sh, no .mxcli/. Writes:
 #   intake.md, triage.md, PROJECT.md, docs/progress/RESUME.md   Stage P-0 scaffolds (same templates as upstream)
 #   CLAUDE.local.md            Wiring block + routing: runbook for P-4, Mendix CLI build loop for 5-7, baseline table
-#   .claude/agents/*.md        ba, architect (Stages P-4), build, gate, test (Sonnet), review (Opus); placeholders filled
+#   .claude/agents/*.md        ba, architect (Stages P-4), build, gate, test (Sonnet), review (Opus), check (Haiku); placeholders filled
 #   .claude/settings.json      denies (push, pkill, secrets reads, toolkit edits, --no-verify) + BG wait ceiling 0
 #   .mcp.json                  server `mendix`: http, ${MENDIX_MCP_URL}, Authorization: Bearer ${MENDIX_MCP_TOKEN}
 #   .mendix-port               a free local port for bin/mendix-serve.sh (only when no server/URL is given)
@@ -103,8 +103,12 @@ Permission profile: project
 Unit tests default: no
 Gate mode: check
 Pipeline mode: balanced
+Must-haves: bound
 
-<!-- Pipeline mode (intake Q14; no line = balanced): high-speed = per row the gate only;
+<!-- Must-haves: bound = every module with pages owes docs/progress/must-haves/<Module>.md at module close
+     (skills/must-haves.md, obligation row must-haves). Same line sync-project.sh writes on a first sync. -->
+
+<!-- Pipeline mode (intake Q15; no line = balanced): high-speed = per row the gate only;
      balanced = plus one LOOK at 1280 of a changed page and one run of the journeys that reach it;
      high-quality = journeys + LOOK at 390 and 1280 on every page row. All three run the full journeys and the
      polish loop at module close (skills/iterative-build-loop.md, Pipeline mode). -->
@@ -207,7 +211,7 @@ fill() {
   | sed -e 's#{{DOUBLE_BRACE}}#@@DB@@#g' | sed -E 's#\{\{[A-Z_]+[^}]*\}\}#(not set at init: see PROJECT.md)#g' | sed 's#@@DB@@#{{DOUBLE_BRACE}}#g'
 }
 mkdir -p "$PROJECT_DIR/.claude/agents"
-for a in ba-agent architect-agent build-agent gate-agent test-agent review-agent; do
+for a in ba-agent architect-agent build-agent gate-agent test-agent review-agent check-agent; do
   fill < "$TOOLKIT_ROOT/agents/$a.md" | write_new "$PROJECT_DIR/.claude/agents/$a.md" ".claude/agents/$a.md"
 done
 left=$(grep -ho '{{[A-Z_]*}}' "$PROJECT_DIR"/.claude/agents/*.md 2>/dev/null | grep -v DOUBLE_BRACE | sort -u | tr '\n' ' ' || true)
@@ -260,9 +264,12 @@ done
 write_new "$PROJECT_DIR/tests/lib.js" tests/lib.js < "$TOOLKIT_ROOT/project-bin/journeys-lib.js"
 # e2e engine (journey rungs, design audits) into tests/e2e/: same delivery sync-project.sh uses; non-fatal here.
 bash "$TOOLKIT_ROOT/bin/install-tests.sh" "$PROJECT_DIR" >/dev/null 2>&1 && say "installed tests/e2e/" || say "skip tests/e2e/ (bin/install-tests.sh failed; run it by hand)"
+# CRLF-safe appends (bin/lib/gitignore-ensure.sh): a Windows-made .gitignore keeps its line ending and is
+# not re-appended an entry it already has.
+. "$TOOLKIT_ROOT/bin/lib/gitignore-ensure.sh"
 gi="$PROJECT_DIR/.gitignore"; touch "$gi"
 for l in .mendix-serve/ .mendix-cache/ deployment/ app/.mendix-cache/ app/deployment/ .mendix-port docs/packs/ node_modules/ test-results/; do
-  grep -qxF "$l" "$gi" || echo "$l" >> "$gi"
+  mxtk_gitignore_ensure "$gi" "$l" "$l" || true
 done
-[ "$SOURCES_MODE" = ignore ] && { grep -qxF "sources/" "$gi" || echo "sources/" >> "$gi"; }
+[ "$SOURCES_MODE" = ignore ] && { mxtk_gitignore_ensure "$gi" "sources/" "sources/" || true; }
 say "done. Next: eval \"\$(bin/mendix-serve.sh env)\" && bin/mendix-serve.sh start, then start Claude Code in $PROJECT_DIR"

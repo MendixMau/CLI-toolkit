@@ -1,6 +1,6 @@
 # Query the Model — Source-of-Truth Order Before Any Question or Write
 
-**Applies to:** any project built with Mendix CLI 11.16 (migration and greenfield alike).
+**Applies to:** any project built with Mendix CLI 11.16 (migration and new apps alike).
 
 **Purpose:** Fix the one rule that makes every other gate in `conversion-runbook.md` work: **query the model → read the source → ask the human, in that order, and never skip to the last one.** An agent that asks the user something it could have derived wastes their attention and teaches them to stop trusting the interviews. An agent that guesses instead of querying produces scripts that look right and fail at `mxbuild`, or silently drift from what the Mendix model actually contains.
 
@@ -49,8 +49,8 @@ where the higher is silent.
 Written down because of the 2026-09-02 post-mortem
 (`process/post-mortem-inverted-evidence-2026-09-02.md`): a project's data request recorded the
 production database as "unrecoverable"; a `.bak` sat in the source folder the whole time and
-restored in an afternoon. Queried, it overturned five architecture decisions — a 15-step
-sequential chain was a 7-leg parallel split, a table said to "enforce nothing" held 175 live
+restored in an afternoon. Queried, it overturned five architecture decisions — a sequential
+chain of 15 steps was a 7-leg parallel split, a table said to "enforce nothing" held 175 live
 rules, two "non-existent" stations carried status on ~690 of 926 runs. Every correction came
 from tier 1; every wrong answer had been derived from tiers 4 and 5 and cited tier 5 as support.
 

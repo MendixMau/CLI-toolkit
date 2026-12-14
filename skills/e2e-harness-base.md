@@ -23,8 +23,13 @@ Build after completing a module build phase:
 ## Prerequisites
 
 - Node.js available
-- Playwright installed: `npm init -y && npm i -D playwright`
-- `npx playwright install chromium`
+- Playwright, once: first try `node -e "require('playwright').chromium.launch().then(b => b.close())"`
+  from the project root. If it exits 0, a Playwright with its browser is already there (a global
+  install, a container image): **do not** `npm i -D playwright` — a project-local copy shadows it
+  with a version whose browser is not downloaded, and every browser instrument then fails with
+  `Executable doesn't exist`. Otherwise: `npm init -y && npm i -D playwright && npx playwright install chromium`.
+- axe-core: `npm i -D axe-core` — `tests/e2e/design-audit.js` rung 7 (accessibility) needs it; without
+  it every rung-7 row is a FAULT ("harness dependency missing").
 - App running at `http://localhost:8080` — or, when this session cannot reach that host (a
   cloud container, a devcontainer, a phone), at the public URL the project's run route prints (`bin/app-run.sh`).
   Point the harness `BASE_URL` at whichever one actually answers; never assume `localhost:8080`.
@@ -372,3 +377,7 @@ Write a gap report in `tests/results/YYYY-MM-DD-gap-report.md`:
 - **Never use `/p/` deep-links after login** — Mendix invalidates the context; navigate via clicks
 - **Session limit** — one browser session at a time; a Studio Pro session would count too, if one is open
 - **DB assertions** — see Prerequisites: UI before and after, since there is no OQL or psql route here
+
+## Unhappy-path parts: link proxy and exactly-once check
+
+`tests/e2e/link-proxy.js` (installed from the toolkit's `project-tests/e2e/`) is a dependency-free fault proxy to put between two apps (or a client and an app): latency, bandwidth, random loss, `down`, `request-lost`, `reply-lost` (the target processed it, the sender cannot know) and `refuse` with a status (a mode without a count applies to every request until set back to `normal`). Start it with `node tests/e2e/link-proxy.js --link hub:4042:4041 --control 4900`, drive it from a test with `client(4900, 'hub')`. `exactly-once.js` takes the ids the receiver recorded and the ids the sender submitted and reports missing, duplicated and unexpected ones. `node tests/e2e/link-proxy.selftest.js` proves both without any app. Point the app under test at the proxy port through a constant or env var, and restore it afterwards.

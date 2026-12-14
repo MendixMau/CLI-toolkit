@@ -20,3 +20,5 @@ Gates, in order (stop at the first FAIL and report it):
 Report: which gates ran, each verdict with its numbers, and what did NOT run. A clean result from a gate that did not
 run is not a pass; MANUAL is not PASS. Read `skills/mendixcli-gotchas.md` §Building before you call a build failure
 real (the false CE0108 on a first build: rerun once).
+
+*Mechanical hand-off:* running a gate command (`bin/mendix-gate.sh check`, a `gate-check.sh` stage) and returning its lines verbatim may go to `check-agent` (haiku; brief = the exact command). Reading the lines, naming what rose, and every verdict stay yours.

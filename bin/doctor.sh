@@ -100,6 +100,21 @@ if [ "${2:-}" = "--property-sets-apply-step" ]; then
 fi
 
 TOOLKIT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# CRLF-safe .gitignore appends (mxtk_gitignore_has / _ensure). doctor.sh always runs from the toolkit
+# clone (it also sources lib/portable.sh unconditionally), so bin/lib/ is always reachable.
+. "$TOOLKIT_ROOT/bin/lib/gitignore-ensure.sh"
+# gi_add <entry> <comment> — append "# comment" + entry to the project's .gitignore unless the entry is
+# already a line there, in the file's own line ending. 0 = appended, 1 = already listed, 2 = not writable.
+# The blank separator line is what the old printf wrote; it is skipped when the file's last line was
+# unterminated (the old code's leading "\n" only completed that line), so LF files get identical bytes.
+gi_add() {
+  local _f="$PROJECT_DIR/.gitignore"
+  if [ -s "$_f" ] && [ -n "$(tail -c 1 "$_f")" ]; then
+    mxtk_gitignore_ensure "$_f" "$1" "$2" "$1"
+  else
+    mxtk_gitignore_ensure "$_f" "$1" '' "$2" "$1"
+  fi
+}
 PROJECT_DIR=""
 INSTALL=0
 ASSUME_YES=0
@@ -347,8 +362,7 @@ ps_write_receipt() {
     printf 'mxcli: %s\n' "$PS_VER"
   } > "$(ps_receipt)" 2>/dev/null || true
   if [ -d "$PROJECT_DIR/.git" ] && ! git -C "$PROJECT_DIR" check-ignore -q .claude/.property-sets-receipt 2>/dev/null; then
-    printf '\n# Machine-local toolkit marker (doctor.sh property-set check)\n/.claude/.property-sets-receipt\n' \
-      >> "$PROJECT_DIR/.gitignore" 2>/dev/null \
+    gi_add /.claude/.property-sets-receipt '# Machine-local toolkit marker (doctor.sh property-set check)' \
       && note "(added /.claude/.property-sets-receipt to the project's .gitignore — the receipt is machine-local)"
   fi
 }
@@ -1410,6 +1424,40 @@ fi
 
 # The setup step itself, shared by the had-mxcli and just-fetched-mxcli paths. Re-runs the
 # toolchain discovery on success — the cache did not exist the first time around.
+# Why the toolchain cannot be downloaded here, before the plan promises ~800 MB it cannot deliver.
+#   noapp   — no .mpr: no app yet, so no version to fetch for.
+#   nolinux — macOS or Git Bash: the CDN publishes Linux mxbuild only; `mxcli setup mxbuild`
+#             refuses (mxcli NativeMxBuildForSetup, issue #916). Studio Pro's bundled mxbuild is the
+#             only native one. Field run 2026-11-16: an empty folder on Windows, no Studio Pro, no
+#             Docker — four FAILs from the missing .mpr, then a 373 MB Linux download that could
+#             never have run there.
+toolchain_skip_reason() {
+  [ -n "$PROJECT_DIR" ] || return 0
+  if ! ls "$PROJECT_DIR"/*.mpr >/dev/null 2>&1 && ! ls "$PROJECT_DIR"/app/*.mpr >/dev/null 2>&1; then
+    echo noapp
+  else
+    case "$PLATFORM" in macos|gitbash) echo nolinux ;; esac
+  fi
+}
+toolchain_skip_say() {
+  case "$1" in
+    noapp)
+      bad "--install: no .mpr in $PROJECT_DIR — there is no Mendix app here yet, so there is no version to fetch mxbuild for."
+      note "Create the app first, then run doctor again:"
+      note "  Windows/macOS: Studio Pro > New app > Blank, saved in this folder, then close Studio Pro."
+      note "    Keep it out of OneDrive and on a short path without spaces (C:/Mendix/<app>, ~/Mendix/<app>)."
+      note "  Linux, Dev Container or cloud: ./mxcli new <Name> --version X.Y.Z --output-dir <empty folder>"
+      note "    — BEFORE 'mxcli init' (new refuses a folder that is not empty, and runs init itself)."
+      note "  An existing app: point doctor at the folder that holds its .mpr." ;;
+    nolinux)
+      _skv="$(mxtk_model_version "$(ls "$PROJECT_DIR"/*.mpr "$PROJECT_DIR"/app/*.mpr 2>/dev/null | head -1)" 2>/dev/null || true)"
+      bad "--install: no mxbuild can be downloaded for $PLATFORM — the Mendix CDN publishes Linux mxbuild only, and it cannot run here."
+      note "Install Studio Pro ${_skv:-in the app version}: doctor finds its bundled mxbuild by itself, nothing to download."
+      note "Or work in the Dev Container (Docker Desktop) or a cloud container, where the Linux mxbuild runs."
+      note "Studio Pro installed where doctor did not look? MENDIX_APP=<install root> in toolkit.env (see above)." ;;
+  esac
+}
+
 install_toolchain() {
   INSTALL_MPR="$(ls "$PROJECT_DIR"/*.mpr 2>/dev/null | head -1)"
   if [ -z "$INSTALL_MPR" ]; then
@@ -1444,7 +1492,15 @@ if [ "$INSTALL" -eq 1 ]; then
     note "--install: $WRONG_MXCLI is a $_wf-format program built for another OS; it will be kept as $(basename "$WRONG_MXCLI").$_wf and the right build fetched."
   fi
 
-  if [ "$NEED_TOOLCHAIN" -eq 0 ] && [ "$NEED_MXCLI" -eq 0 ]; then
+  TOOLCHAIN_SKIP=""
+  if [ "$NEED_TOOLCHAIN" -eq 1 ]; then
+    TOOLCHAIN_SKIP="$(toolchain_skip_reason)"
+    if [ -n "$TOOLCHAIN_SKIP" ]; then toolchain_skip_say "$TOOLCHAIN_SKIP"; NEED_TOOLCHAIN=0; fi
+  fi
+
+  if [ "$NEED_TOOLCHAIN" -eq 0 ] && [ "$NEED_MXCLI" -eq 0 ] && [ -n "$TOOLCHAIN_SKIP" ]; then
+    note "--install: nothing else to download — the project mxcli is in place."
+  elif [ "$NEED_TOOLCHAIN" -eq 0 ] && [ "$NEED_MXCLI" -eq 0 ]; then
     ok "--install: nothing to download — a runnable mxbuild and the project mxcli are in place"
   elif [ -z "$PROJECT_DIR" ]; then
     bad "--install needs a project directory: bin/doctor.sh --install <project-dir>"
@@ -1600,7 +1656,7 @@ GATE_OK=1
 # Studio Pro install (the root mxbuild and the bundled JRE are discovered under).
 if [ -n "$SP_APP" ]; then
   ok "Studio Pro install: $SP_APP"
-elif [ "$PLATFORM" = linux ]; then
+elif [ "$PLATFORM" = linux ] || [ "$PLATFORM" = wsl ]; then
   warn "no Studio Pro install (none exists for Linux)."
   note "A standalone mxbuild works instead: bin/doctor.sh --install <project-dir> downloads"
   note "one to ~/.mxcli (the container build's toolchain), or set MXBUILD_PATH=/path/to/mxbuild."
@@ -1611,13 +1667,14 @@ else
     note "the mxbuild gate; you still need Studio Pro to open the model yourself)."
   else
     bad "no Studio Pro install found — mxbuild and its bundled Java live inside it."
-    note "Two ways out:"
-    note "  1. No Studio Pro needed for the gate: bin/doctor.sh --install <project-dir>"
-    note "     downloads the standalone toolchain (same one the headless container build uses)."
-    note "  2. Install Mendix Studio Pro, or point past the discovery:"
+    note "On $PLATFORM the gate needs Studio Pro's own mxbuild: the Mendix CDN publishes Linux"
+    note "mxbuild only, so 'doctor.sh --install' cannot download one that runs here. Two ways out:"
+    note "  1. Install Mendix Studio Pro in the app's version, or point past the discovery:"
     note "     MENDIX_APP=<install root>   (macOS: /Applications/Mendix Studio Pro X.Y.Z.app,"
     note "                                  Windows: C:/Program Files/Mendix/X.Y.Z)"
     note "     MXBUILD_PATH=<mxbuild binary>   JAVA_HOME=<jdk/jre root>"
+    note "  2. Work in the Dev Container (Docker Desktop) or a cloud container, where the"
+    note "     downloaded Linux mxbuild runs."
   fi
 fi
 
@@ -1645,8 +1702,34 @@ else
     bad "mxbuild not found/executable: ${MXBUILD:-<none>}"
   fi
   note "Have Studio Pro? Point at it: MENDIX_APP=<its version folder> in toolkit.env (see above)."
-  note "No Studio Pro: bin/doctor.sh --install <project-dir> downloads a standalone mxbuild,"
-  note "like the container build. MXBUILD_PATH=<path to mxbuild> also works."
+  if [ "$PLATFORM" = linux ] || [ "$PLATFORM" = wsl ]; then
+    note "No Studio Pro: bin/doctor.sh --install <project-dir> downloads a standalone mxbuild,"
+    note "like the container build. MXBUILD_PATH=<path to mxbuild> also works."
+  else
+    note "No Studio Pro: on $PLATFORM there is no download that runs (the CDN mxbuild is Linux only) —"
+    note "install Studio Pro, or use the Dev Container. MXBUILD_PATH=<path to mxbuild> also works."
+  fi
+fi
+
+# Cached runtime complete? (#692) mxcli takes a runtime on its launcher jar alone; an incomplete one
+# kills `test --local` at startup with no verdict, and a green mxbuild above says nothing about it.
+# Silent when every cached runtime is complete (or none is cached). Never changes GATE_OK.
+if command -v mxtk_runtime_report >/dev/null 2>&1; then
+  _RV="$(mxtk_model_version 2>/dev/null || true)"
+  if ! _RR="$(mxtk_runtime_report "$_RV" "")"; then
+    warn "a cached Mendix runtime is incomplete — local tests can die at startup (#692)"
+    printf '%s\n' "$_RR" | while IFS= read -r l; do note "$l"; done
+  fi
+fi
+
+# Cached MxBuild of the model's version? `mxcli docker build` / `docker check` (and the page check)
+# fall back to the newest cached MxBuild/mx and print the path but no version warning; the toolkit's
+# gate matches versions, `run --local` / `test --local` use the exact version or refuse.
+# A warning only — never changes GATE_OK (the toolkit gate has its own refusal).
+if command -v mxtk_mxbuild_cache_gap >/dev/null 2>&1; then
+  if ! _MG="$(mxtk_mxbuild_cache_gap "$(mxtk_model_version 2>/dev/null || true)")"; then
+    warn "$_MG"
+  fi
 fi
 
 # Java: mxbuild is invoked with an explicit --java-exe-path; if none resolves, the gate skips.
@@ -1985,7 +2068,9 @@ if [ -n "$PROJECT_DIR" ]; then
     [ -n "$MPR" ] && ok "model: ${MPR#$PROJECT_DIR/}" || {
       warn "no .mpr found in the project root"
       note "If the model lives elsewhere, point doctor at the folder that contains it;"
-      note "a brand-new project gets its .mpr from 'mxcli init' or a Studio Pro export."; }
+      note "a brand-new project gets its .mpr from Studio Pro (New app > Blank, saved in this folder)"
+      note "or from './mxcli new <Name> --version X.Y.Z --output-dir <empty folder>' — 'mxcli init'"
+      note "creates no app. Run 'new' BEFORE 'init': it refuses a folder that is not empty and runs init itself."; }
     PMXCLI_PROBE="$(find_project_mxcli 2>/dev/null || true)"
     _wf=""; [ -n "$PMXCLI_PROBE" ] && _wf="$(mxtk_mxcli_wrong_format "$PMXCLI_PROBE" 2>/dev/null)"
     if [ -n "$_wf" ]; then
@@ -2021,13 +2106,19 @@ if [ -n "$PROJECT_DIR" ]; then
     # Claude Code permissions (2026-10-06): which profile intake Q12 picked, whether the
     # settings files carry it, and what a project file cannot do. Greps only — no Python here.
     head_ "Claude Code permissions: $PROJECT_DIR"
+    # Only where Claude Code is. Another agent (Codex, Copilot, Cursor, OpenCode, ...) never reads
+    # .claude/, so a WARN here sent its user to install hooks that cannot fire (field run 2026-11-16).
+    if ! command -v claude >/dev/null 2>&1 && [ ! -d "$HOME/.claude" ] && [ -z "${MXTK_CLAUDE:-}" ]; then
+      note "skipped — Claude Code is not installed on this machine. These checks cover Claude Code only;"
+      note "other agents start from AGENTS.md, which mxcli init writes. (MXTK_CLAUDE=1 runs them anyway.)"
+    else
     PERM_PROFILE="$("$TOOLKIT_ROOT/bin/permission-profile.sh" "$PROJECT_DIR" 2>/dev/null)"
     PERM_FROM="$("$TOOLKIT_ROOT/bin/permission-profile.sh" "$PROJECT_DIR" --explain 2>/dev/null | sed -n 's/^from: //p')"
     ok "profile: ${PERM_PROFILE:-?} (from: ${PERM_FROM:-?})"
     PSET="$PROJECT_DIR/.claude/settings.json"
     PLOCAL="$PROJECT_DIR/.claude/settings.local.json"
     PERM_GAP=""
-    grep -qF '"Bash(./bin/exec.sh:*)"' "$PSET" 2>/dev/null || PERM_GAP="the safe-wrapper entries"
+    grep -qF '"Bash(./bin/exec.sh *)"' "$PSET" 2>/dev/null || PERM_GAP="the safe-wrapper entries"  # #780 spelling
     case "$PERM_PROFILE" in
       project|full) grep -qF '"Edit(/**)"' "$PSET" 2>/dev/null || PERM_GAP="${PERM_GAP:-the project-folder entries}" ;;
     esac
@@ -2072,6 +2163,7 @@ if [ -n "$PROJECT_DIR" ]; then
     note "your own default mode (~/.claude/settings.json): ${_um:-not set, so the Claude Code built-in default applies}"
     note "No prompts at all is your call, not the project's: set it in ~/.claude/settings.json, or start"
     note "'claude --dangerously-skip-permissions' only inside a container/VM. Deny/ask rules still apply."
+    fi
 
     # Property sets (#295) — see the header above ps_check. A full run checks (read-only);
     # --quick (what exec.sh runs when the mxcli version changes) only compares the receipt
@@ -2416,23 +2508,20 @@ if [ -n "$PROJECT_DIR" ] && [ -d "$PROJECT_DIR" ]; then
   # trips clean-tree hooks on an untracked file doctor itself wrote (field case: a stop
   # hook demanding it be committed, 2026-09-02).
   if [ -d "$PROJECT_DIR/.git" ] && ! git -C "$PROJECT_DIR" check-ignore -q .claude/.doctor-receipt 2>/dev/null; then
-    printf '\n# Machine-local toolkit marker (doctor.sh preflight receipt)\n/.claude/.doctor-receipt\n' \
-      >> "$PROJECT_DIR/.gitignore" 2>/dev/null || true
-    note "(added /.claude/.doctor-receipt to the project's .gitignore — the receipt is machine-local)"
+    gi_add /.claude/.doctor-receipt '# Machine-local toolkit marker (doctor.sh preflight receipt)' \
+      && note "(added /.claude/.doctor-receipt to the project's .gitignore — the receipt is machine-local)"
   fi
   # toolkit.env holds this machine's paths — never something to commit.
   if [ -d "$PROJECT_DIR/.git" ] && ! git -C "$PROJECT_DIR" check-ignore -q .claude/toolkit.env 2>/dev/null; then
-    printf '\n# Machine-local tool locations (bin/doctor.sh / project-bin/_common.sh)\n/.claude/toolkit.env\n' \
-      >> "$PROJECT_DIR/.gitignore" 2>/dev/null || true
-    note "(added /.claude/toolkit.env to the project's .gitignore — it holds this machine's paths)"
+    gi_add /.claude/toolkit.env '# Machine-local tool locations (bin/doctor.sh / project-bin/_common.sh)' \
+      && note "(added /.claude/toolkit.env to the project's .gitignore — it holds this machine's paths)"
   fi
   # The progress report's session cache holds absolute session-log paths (user name, session ids).
   # -e, not -d: in a git worktree .git is a file. --no-index: a tracked file is never "ignored" otherwise,
   # and the line would be appended again on every run.
   if [ -e "$PROJECT_DIR/.git" ] && ! git -C "$PROJECT_DIR" check-ignore -q --no-index .claude/progress-report-sessions.txt 2>/dev/null; then
-    printf '\n# Machine-local progress report session cache (absolute session-log paths)\n/.claude/progress-report-sessions.txt\n' \
-      >> "$PROJECT_DIR/.gitignore" 2>/dev/null || true
-    note "(added /.claude/progress-report-sessions.txt to the project's .gitignore — the cache is machine-local)"
+    gi_add /.claude/progress-report-sessions.txt '# Machine-local progress report session cache (absolute session-log paths)' \
+      && note "(added /.claude/progress-report-sessions.txt to the project's .gitignore — the cache is machine-local)"
   fi
   if [ -e "$PROJECT_DIR/.git" ] && git -C "$PROJECT_DIR" ls-files --error-unmatch .claude/progress-report-sessions.txt >/dev/null 2>&1; then
     note "(.claude/progress-report-sessions.txt is already tracked by git; untrack it with: git rm --cached .claude/progress-report-sessions.txt)"

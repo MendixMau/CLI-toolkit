@@ -61,6 +61,7 @@ AGENTS="$MXTK_AGENTS"
 # silently revert a rule to stock, and the two rules that matter report a clean pass when
 # stock. See bin/lib/install-lint-rules.sh for the full classification.
 . "$SCRIPT_DIR/lib/install-lint-rules.sh"
+. "$SCRIPT_DIR/lib/gitignore-ensure.sh"   # CRLF-safe .gitignore appends
 
 # The intake.md template — the same one init-project.sh writes from. This file used to carry
 # its own hand-kept copy of Q9 under a comment reading "MUST stay byte-identical to Q9 in
@@ -81,6 +82,7 @@ AGENTS="$MXTK_AGENTS"
 . "$SCRIPT_DIR/lib/ritual-template.sh"
 # The PROJECT.md "## Change log" section (skills/change-intake.md): same text init-project.sh writes.
 . "$SCRIPT_DIR/lib/change-log.sh"
+. "$SCRIPT_DIR/lib/register-skeleton.sh"
 
 # Item 3 of wire-agents.sh's stamped block, the one text shared with the in-place repair step
 # below (5c) — see that file's header for why it is not typed twice.
@@ -570,6 +572,9 @@ elif [ -n "$INTAKE" ]; then
   MISSING_N=0
   while IFS= read -r _q; do
     [ -n "$_q" ] || continue
+    # Q1 is matched by its number and "Entry mode" prefix, not its text: its heading changed when
+    # greenfield was retired, and a text match appended a second Q1 (review of #55, F4).
+    case "$_q" in "Entry mode:"*) grep -q '^## 1\. Entry mode' "$INTAKE" && continue ;; esac
     if ! grep -Fxq -- "$_q" <<<"$(sed -n 's/^## [0-9][0-9]*\. //p' "$INTAKE")"; then
       MISSING_Q="$MISSING_Q$_q
 "
@@ -584,20 +589,30 @@ MXTK_Q_EOF
       if [ "$DRY_RUN" -eq 1 ]; then
         echo "Would update: $INTAKE — append $MISSING_N question(s) from the current template."
       else
+        # Each appended question keeps the template's own number when this intake does not use it
+        # (so Q16 Build type stays Q16, which kickoff.sh and poc-build.md read); otherwise it takes
+        # the next number above the highest in the file. Existing questions are never renumbered.
         _next=$(sed -n 's/^## \([0-9][0-9]*\)\..*/\1/p' "$INTAKE" | sort -n | tail -1)
         [ -n "$_next" ] || _next=0
+        _nums=""
         while IFS= read -r _q; do
           [ -n "$_q" ] || continue
-          _next=$((_next + 1))
+          _tn=$(mxtk_intake_question_section "$_q" | sed -n '1s/^## \([0-9][0-9]*\)\..*/\1/p')
+          if [ -n "$_tn" ] && ! grep -q "^## $_tn\. " "$INTAKE"; then _n=$_tn
+          else _next=$((_next + 1)); while grep -q "^## $_next\. " "$INTAKE"; do _next=$((_next + 1)); done; _n=$_next; fi
+          [ "$_n" -gt "$_next" ] && _next=$_n
           printf '\n' >> "$INTAKE"
           mxtk_intake_question_section "$_q" \
-            | sed "1s/^## [0-9][0-9]*\. /## $_next. /" >> "$INTAKE"
+            | sed "1s/^## [0-9][0-9]*\. /## $_n. /" >> "$INTAKE"
           printf '\n' >> "$INTAKE"
+          _nums="$_nums Q$_n"
         done <<MXTK_APPEND_EOF
 $MISSING_Q
 MXTK_APPEND_EOF
-        echo "Updated: $INTAKE — appended $MISSING_N question(s) from the current template,"
-        echo "         numbered from $((_next - MISSING_N + 1)). Existing answers untouched."
+        echo "Updated: $INTAKE — appended $MISSING_N question(s) from the current template, as$_nums."
+        echo "         Existing answers untouched."
+        _pq=$(sed -n 's/^## \([0-9][0-9]*\)\. Pipeline mode.*/\1/p' "$INTAKE" | head -1)
+        [ -n "$_pq" ] && [ "$_pq" != 15 ] && echo "         This intake keeps Pipeline mode at Q$_pq (the template asks it as Q15): bin/kickoff.sh is for a new project's intake, not this one."
         echo "         Stage P now FAILS until these are answered. That is the point: they were"
         echo "         never asked, and until today nothing in the gate could tell."
       fi
@@ -681,6 +696,7 @@ if [ -d "$AGENT_DIR" ]; then
     dst="$AGENT_DIR/$a"
     if [ ! -f "$dst" ]; then
       sed "s/{{PROJECT}}/$PROJECT_NAME/g" "$src" | w_to "$dst"
+      if grep -q "$MXTK_OWN_MARKER" "$src" && [ "$DRY_RUN" -eq 0 ]; then mxtk_own_record "$AGENT_DIR" "$a"; fi
       echo "${DRY:-}Created: .claude/agents/$a (new since this project was scaffolded)"
       CHANGES=$((CHANGES + 1))
     elif is_pure_stub "$dst"; then
@@ -690,6 +706,19 @@ if [ -d "$AGENT_DIR" ]; then
         echo "${DRY:-}Refreshed: .claude/agents/$a (was an untouched stub; template has changed)"
         CHANGES=$((CHANGES + 1))
       fi
+    elif grep -q "$MXTK_OWN_MARKER" "$src" && grep -q "$MXTK_OWN_MARKER" "$dst" \
+         && { mxtk_own_unchanged "$AGENT_DIR" "$a" \
+              || { ! grep -q "^$a " "$AGENT_DIR/.toolkit-owned" 2>/dev/null \
+                   && sed "s/{{PROJECT}}/$PROJECT_NAME/g" "$src" | cmp -s - "$dst"; }; }; then
+      # Toolkit-owned, no slots, byte-identical to what was installed (or to today's template when
+      # nothing was recorded yet): refresh it. A hand edit breaks the checksum and lands in the
+      # branch below instead.
+      if ! sed "s/{{PROJECT}}/$PROJECT_NAME/g" "$src" | cmp -s - "$dst"; then
+        sed "s/{{PROJECT}}/$PROJECT_NAME/g" "$src" | w_to "$dst"
+        echo "${DRY:-}Refreshed: .claude/agents/$a (toolkit-owned and unchanged since install; template has changed)"
+        CHANGES=$((CHANGES + 1))
+      fi
+      if [ "$DRY_RUN" -eq 0 ]; then mxtk_own_record "$AGENT_DIR" "$a"; fi
     else
       echo "Kept: .claude/agents/$a is completed — see what diverged with: $0 $PROJECT_DIR --diff-completed"
       MODEL_DST="$(grep -m1 '^model:' "$dst" 2>/dev/null || true)"
@@ -823,6 +852,74 @@ if mxtk_ritual_heal "$CL" "$DRY_RUN"; then
   echo "${DRY:-}Rewrote: CLAUDE.local.md session-start ritual — the short version (main session only; the ack procedure now comes from gate-check's own notice)."
   CHANGES=$((CHANGES + 1))
 fi
+# --- 2b0. PROJECT.md without the register's structure (hand-written before init; field run,
+# 2026-11): append the missing sections from the one template (bin/lib/register-skeleton.sh),
+# loudly, never touching what is there. Runs before the Toolkit-commit line below, so a register
+# that gets the Current-stage section here does not also get a second commit line.
+if [ -f "$PROJECT_DIR/PROJECT.md" ] && [ -n "$(mxtk_register_missing "$PROJECT_DIR/PROJECT.md")" ]; then
+  _reg_added="$(mxtk_register_fill "$PROJECT_DIR/PROJECT.md" \
+    "Toolkit commit: (set at session start — see CLAUDE.local.md ritual)" w_app | tr '\n' ',' | sed 's/,$//; s/,/, /g')"
+  echo "⚠ ${DRY:-}Updated: PROJECT.md had no decision-register structure — appended: $_reg_added (bin/lib/register-skeleton.sh). Review them: the ✋ gates read the Decisions table."
+  CHANGES=$((CHANGES + 1))
+fi
+# --- 2b0a. Entry mode greenfield was RETIRED (2026-11-17, conversion-runbook.md → Entry Modes,
+# "Two doors"): a real app from an idea is requirements-driven with the conversation as the
+# source; a demo is Build type: poc. The register line is mapped to requirements-driven, the
+# old line kept as a comment, and the project adopted at the stage its readout shows (stages it
+# already passed or skipped as greenfield are not re-owed) through gate-check.sh --adopt, so the
+# same rules apply: register line, BUILD-LOG row, and under Interview mode: auto a ✋
+# human-pending decision for an adoption past Stage 3 or 4. Said once, here. Read-only on
+# anything but PROJECT.md and docs/BUILD-LOG.md. An intake-only "greenfield" answer is not
+# rewritten (it is the user's answer): gate-check and status say to re-answer it.
+. "$SCRIPT_DIR/lib/entry-mode.sh"
+if [ -f "$PROJECT_DIR/PROJECT.md" ]; then
+  _gf_line="$(awk '
+    /<!--/ { c = 1 } c { if ($0 ~ /-->/) c = 0; next }
+    { l = $0; gsub(/^[ \t>*_-]+/, "", l); gsub(/\*/, "", l)
+      if (tolower(l) ~ /^entry mode[ \t]*:/) { print NR "\t" $0; exit } }' "$PROJECT_DIR/PROJECT.md")"
+  if [ -n "$_gf_line" ] && _gf_v="${_gf_line#*	}" && [ "$(entry_mode_token "${_gf_v#*:}" 2>/dev/null)" = greenfield-retired ]; then
+    mxtk_pos_read "$PROJECT_DIR"
+    _gf_n="${_gf_line%%	*}"; _gf_old="${_gf_line#*	}"; _gf_at=""; _gf_why=""
+    case "$POS_ADOPTED" in "") case "$POS_READOUT" in [1-7]) _gf_at="$POS_READOUT"; _gf_why="its current stage" ;; esac ;; esac
+    # A greenfield readout is usually Stage 0 or P: greenfield excused stages 1-4 by mode, never
+    # Stage 0, so gate-check's readout stayed there however far the build had gone. Mapped with no
+    # adoption, stages 0-4 turned PENDING and under Interview mode: auto every exec was refused
+    # (exec.sh plan rule). A project with model work (an exec row in docs/BUILD-LOG.md, a
+    # mdlsource/*.mdl script or a build plan) is past planning: adopt at 5. Without model work
+    # nothing is adopted, and the stages it now owes are said out loud.
+    # Mendix CLI route: its model work is scripts/*.scm (project-bin/row.sh) and the app itself (an
+    # .mpr at the root, under app/ or apps/<App>/); greenfield in this fork was the Stage-5 door, so
+    # a greenfield project holding either is a build in progress (review of #55, F2).
+    if [ -z "$POS_ADOPTED" ] && [ -z "$_gf_at" ] && case "$POS_READOUT" in ""|0|[Pp]) true ;; *) false ;; esac; then
+      _gf_work=""
+      for _gf_f in "$PROJECT_DIR"/mdlsource/*.mdl "$PROJECT_DIR"/scripts/*.scm "$PROJECT_DIR"/*.mpr "$PROJECT_DIR"/app/*.mpr "$PROJECT_DIR"/apps/*/*.mpr; do
+        [ -f "$_gf_f" ] && { _gf_work=1; break; }
+      done
+      if [ -n "$_gf_work" ] || [ -f "$PROJECT_DIR/architecture/build-plan.md" ] \
+         || { [ -f "$PROJECT_DIR/docs/BUILD-LOG.md" ] && awk '/^\| 20/ && !/🚫 blocked/ { f = 1; exit } END { exit !f }' "$PROJECT_DIR/docs/BUILD-LOG.md"; }; then
+        _gf_at=5; _gf_why="model work present (readout: Stage ${POS_READOUT:-none})"
+      fi
+    fi
+    if [ -n "$_gf_at" ] || [ -n "$POS_ADOPTED" ]; then
+      echo "⚠ ${DRY:-}Mapped: PROJECT.md Entry mode greenfield → requirements-driven (greenfield retired, mapped at sync)${_gf_at:+; adopted at stage $_gf_at, $_gf_why}. Stages before the adoption point are not re-owed; from here the requirements-driven steps apply (conversion-runbook.md → Entry Modes)."
+    else
+      echo "⚠ ${DRY:-}Mapped: PROJECT.md Entry mode greenfield → requirements-driven (greenfield retired, mapped at sync). NO adoption recorded (readout: Stage ${POS_READOUT:-none}, no model work found): stages 0-4 are now OWED — triage, analysis, BRDs, architecture, build plan (conversion-runbook.md → Entry Modes). Already building? Record it: $SCRIPT_DIR/gate-check.sh $PROJECT_DIR --adopt 5 --reason \"...\"."
+    fi
+    if [ "$DRY_RUN" -ne 1 ]; then
+      _gf_tmp="$(mktemp "${TMPDIR:-/tmp}/sync-gf.XXXXXX")"
+      awk -v n="$_gf_n" -v d="$(date -u +%Y-%m-%d)" '
+        NR == n { print "Entry mode: requirements-driven"; gsub(/--/, "-", $0)
+                  print "<!-- was: " $0 " — greenfield retired, mapped at sync " d " -->"; next } { print }' \
+        "$PROJECT_DIR/PROJECT.md" > "$_gf_tmp" && cat "$_gf_tmp" > "$PROJECT_DIR/PROJECT.md"; rm -f "$_gf_tmp"
+      mkdir -p "$PROJECT_DIR/docs"
+      printf '%s  ENTRY-MODE-MAPPED greenfield -> requirements-driven: greenfield retired, mapped at sync%s\n' \
+        "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${_gf_at:+ (adopted at stage $_gf_at)}" >> "$PROJECT_DIR/docs/BUILD-LOG.md"
+      [ -n "$_gf_at" ] && "$SCRIPT_DIR/gate-check.sh" "$PROJECT_DIR" --adopt "$_gf_at" --reason "greenfield retired, mapped at sync" 2>&1 \
+        | grep -E '^(Recorded in|✋)' | sed 's/^/   /' || true
+    fi
+    CHANGES=$((CHANGES + 1))
+  fi
+fi
 if [ -f "$PROJECT_DIR/PROJECT.md" ] && ! grep -q "Toolkit commit:" "$PROJECT_DIR/PROJECT.md"; then
   printf '\nToolkit commit: (set at session start — see CLAUDE.local.md ritual)\n' | w_app "$PROJECT_DIR/PROJECT.md"
   echo "Updated: PROJECT.md — added the Toolkit commit acknowledgement line."
@@ -838,6 +935,33 @@ fi
 if [ -f "$PROJECT_DIR/PROJECT.md" ] && ! mxtk_change_log_has_section "$PROJECT_DIR/PROJECT.md"; then
   { printf '\n'; mxtk_change_log_section; } | w_app "$PROJECT_DIR/PROJECT.md"
   echo "${DRY:-}Updated: PROJECT.md — appended the '## Change log' section (feedback is logged there before any edit; skills/change-intake.md)."
+  CHANGES=$((CHANGES + 1))
+fi
+
+# --- 2b1a2. PROJECT.md: one-time `Must-haves:` line (the must-haves obligation, #787) -------------
+# The must-haves row (bin/lib/obligations.tsv, skills/must-haves.md) owes a per-module mark from
+# Stage 5. A project already past Stage 5 when it arrived built every module without it, so it is
+# recorded once as advisory: its row is shown, never counted. Every other project is bound. Written
+# only when no `Must-haves:` line exists, so it is decided ONCE, on the first sync after the row
+# landed — never re-derived from the project's position, or a new project would turn advisory the
+# day it passed Stage 5 without the marks. init-project.sh writes `bound` for new projects.
+# "Past Stage 5" = gate-check's derived Current stage is 6 or 7, or the register adopted at 6/7.
+# The stage is the LAST line gate-check stamped into PROJECT.md; sync does not run gate-check. A
+# stale or missing stamp therefore reads as bound, and the printed note names the hand edit.
+# A stage nobody can read is not "past": bound, with the one line that changes it.
+if [ -f "$PROJECT_DIR/PROJECT.md" ] && ! grep -qiE '^[*_ >-]*Must-haves:' "$PROJECT_DIR/PROJECT.md" \
+   && [ -r "$TOOLKIT_ROOT/bin/lib/obligation-check.sh" ]; then
+  _mh_stage="$( . "$TOOLKIT_ROOT/bin/lib/obligation-check.sh"
+                c="$(_ob_current_stage "$PROJECT_DIR/PROJECT.md")"; a="$(_ob_adopted_stage "$PROJECT_DIR/PROJECT.md" || true)"
+                case "$c" in (6|7) printf '%s' "$c"; exit 0 ;; esac
+                case "$a" in (6|7) printf '%s' "$a" ;; esac )"
+  if [ -n "$_mh_stage" ]; then
+    printf '\nMust-haves: advisory — joined at stage %s before the must-haves row existed (skills/must-haves.md; change to `bound` to owe it)\n' "$_mh_stage" | w_app "$PROJECT_DIR/PROJECT.md"
+    echo "${DRY:-}Updated: PROJECT.md — Must-haves: advisory (past Stage 5 before the row existed; the must-haves row is shown, not counted)."
+  else
+    printf '\nMust-haves: bound\n' | w_app "$PROJECT_DIR/PROJECT.md"
+    echo "${DRY:-}Updated: PROJECT.md — Must-haves: bound (each module with pages owes docs/progress/must-haves/<Module>.md; already past Stage 5? set \`Must-haves: advisory — <reason>\`)."
+  fi
   CHANGES=$((CHANGES + 1))
 fi
 
@@ -1339,6 +1463,16 @@ if [ "$WIRED" -eq 1 ] && [ ! -f "$PROJECT_DIR/docs/progress/RESUME.md" ]; then
   CHANGES=$((CHANGES + 1))
 fi
 
+# --- 4a1. CI gate: .github/workflows/toolkit-gates.yml, create-if-absent ------------------------
+# The gate an agent cannot skip (bin/ci-gates.sh, on every push and PR). Never overwritten: a copy
+# that differs from templates/ci/toolkit-gates.yml is reported, not replaced (bin/lib/ci-template.sh).
+# Mendix CLI fork: templates/ci/ was not taken (the CI gate clones the public toolkit), so
+# mxtk_ci_install finds no template and returns 1: this step installs nothing here (CHANGELOG-HAM.md).
+if [ "$WIRED" -eq 1 ]; then
+  . "$TOOLKIT_ROOT/bin/lib/ci-template.sh"
+  mxtk_ci_install "$TOOLKIT_ROOT" "$PROJECT_DIR" "$DRY_RUN" sync && CHANGES=$((CHANGES + 1))
+fi
+
 # --- 4b. Verification engine: tests/e2e/ (same contract as the crash net) ----------------
 # project-bin/verify-module.sh has been installed by section 4 for weeks and it DRIVES
 # project-tests/e2e/journey-runner.js — which reached exactly one project, by hand, and that
@@ -1641,12 +1775,18 @@ if [ "$WIRED" -eq 1 ] && [ -e "$PROJECT_DIR/.git" ] \
    && ! git -C "$PROJECT_DIR" check-ignore -q --no-index .claude/progress-report-sessions.txt 2>/dev/null; then
   if [ "$DRY_RUN" -eq 1 ]; then
     echo "Would add: /.claude/progress-report-sessions.txt to .gitignore (machine-local cache)"
+    CHANGES=$((CHANGES + 1))
   else
-    if [ -s "$PROJECT_DIR/.gitignore" ] && [ -n "$(tail -c 1 "$PROJECT_DIR/.gitignore")" ]; then printf '\n' >> "$PROJECT_DIR/.gitignore"; fi
-    printf '\n# Machine-local progress report session cache (absolute session-log paths)\n/.claude/progress-report-sessions.txt\n' >> "$PROJECT_DIR/.gitignore"
-    echo "Added: /.claude/progress-report-sessions.txt to .gitignore (machine-local cache)"
+    # rc 1 = the entry is already a line of the file (e.g. CRLF) yet git reports it not ignored
+    # (a later `!` line, or a git that does not strip the CR): appending a duplicate would not help.
+    _gi_rc=0
+    mxtk_gitignore_ensure "$PROJECT_DIR/.gitignore" /.claude/progress-report-sessions.txt '' '# Machine-local progress report session cache (absolute session-log paths)' '/.claude/progress-report-sessions.txt' || _gi_rc=$?
+    case "$_gi_rc" in
+      0) echo "Added: /.claude/progress-report-sessions.txt to .gitignore (machine-local cache)"; CHANGES=$((CHANGES + 1)) ;;
+      1) echo "Note: /.claude/progress-report-sessions.txt is already in .gitignore but git does not treat it as ignored — check for a later '!' line or the file's line endings." ;;
+      *) warn "could not write $PROJECT_DIR/.gitignore — add /.claude/progress-report-sessions.txt to it yourself." ;;
+    esac
   fi
-  CHANGES=$((CHANGES + 1))
 fi
 if [ "$WIRED" -eq 1 ] && [ -e "$PROJECT_DIR/.git" ] \
    && git -C "$PROJECT_DIR" ls-files --error-unmatch .claude/progress-report-sessions.txt >/dev/null 2>&1; then

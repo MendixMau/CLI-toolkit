@@ -26,7 +26,7 @@ shows up in the bill:
    nothing and silently runs at the lead's price. Pick the tier from §1c's tier table and write
    it on the call. Read-only planning, judging, root-cause reading and drafting a PR or report
    are **mid**: their output is checked by the lead or a gate. Transcriptions and `SHOW` dumps
-   followed by a check are **cheap**. Only §1c's strong rows get the most capable model.
+   followed by a check are **cheap**. Only §1c's strong rows get the most capable model. Running a named gate or fixture and returning its lines verbatim is a `check-agent` (haiku) brief — rule in §1c, "Claude Code names for the three tiers".
 2. **Scans start fresh, with a written brief — never as a fork.** A fork carries everything the
    lead has read; a scan needs a question, the paths to read and the file to write. The brief
    says: the question, the files or globs, the output file and its shape, the model, and "you are
@@ -69,7 +69,7 @@ never a model.
 - Read-only agents on the running app log out after each login — `ui-loop.md`.
 
 *Measured (#732):* 4 wireframe-built pages from parallel authors who could not run their page, plus one executor,
-took 40 min against 16 serial; first journey run 10/31 (two microflows with no access grant, one
+took 40 min against 16 serial (25 min with a private app copy per author); first journey run 10/31 (two microflows with no access grant, one
 reserved widget name chosen twice, three pages broken on screen that passed `mxcli check`).
 
 Done when: the batch names its N drafts; each of the 4 shared parts (access grants, navigation,
@@ -103,6 +103,15 @@ read, about 40% of subagent volume. Each installed skill and plugin adds to it o
 every subagent: disable the ones a project does not use. The toolkit keeps its own share short
 (`CLAUDE.local.md`'s session-start ritual is main-session only and does not repeat what
 `gate-check.sh` prints).
+
+**Independent look before READY (unattended).** Under `Interview mode: auto`, a module is not
+closed without `docs/progress/look-reviews/look-review-<Module>.md` from an agent that did
+not build the pages. Dispatch a fresh reviewer, never the builder resumed. Its brief carries only
+pairs: each page's screenshot and its target (wireframe, or the mapped prototype screen), never the
+builder's verdict, notes or fidelity score. It writes `Reviewer:` and `Builder:` (different names),
+`Reviewed: <UTC ISO time>`, then a table `| Page | Screenshot | Target | Score | Note |`, one row
+per page, Score 1–5 against the target. A page below 4, or rebuilt after its review, blocks the module close.
+Failure this prevents (field run, 2026-11): every look was the builder judging its own screens.
 
 **Done when**, for each dispatch batch: N of N calls name a model; 0 scans started as forks;
 every fix round names its review file and commit range; 0 messages sent to agents that already

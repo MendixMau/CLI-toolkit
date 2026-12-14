@@ -4,7 +4,7 @@
 // ----------------------------------------------------------------------------
 //   node tests/e2e/design-audit.js                      # full run (needs the app up)
 //   node tests/e2e/design-audit.js --static-only        # model+CSS only, app may be down
-//   node tests/e2e/design-audit.js --page Equipment.Item_Detail
+//   node tests/e2e/design-audit.js --page Sales.Order_Detail
 //   node tests/e2e/design-audit.js --positive-control   # prove each rung can go red
 //
 // Output: tests/e2e/artifacts/design-audit.json  (checks[] merge into docs/report.json)
@@ -18,7 +18,7 @@
 //    with a reason, never silence.
 //
 // 2. It refuses to sweep a tree it knows is incomplete and call the result clean.
-//    MEASURED on this project (RoutingManagement.Route_List, 2026-08-18): the ELK
+//    MEASURED on a field project (a list page, 2026-08-18): the ELK
 //    describe tree contains 13 widget nodes; the page's own `mdlSource` in the SAME
 //    response declares 27. The entire `controlbar` subtree and both `customContent`
 //    column bodies are absent from the tree — with them, the classes `filter-stack`,
@@ -52,7 +52,7 @@ const { settle } = require(__dirname + '/settle.js');
 
 const ROOT = PROJ.root;
 const MPR = PROJ.mprName;
-// F-042 (MarkUseCase, 2026-08-28): in a two-tree layout ROOT is the model's app/
+// F-042 (field build, 2026-08-28): in a two-tree layout ROOT is the model's app/
 // directory while design/, .claude/ and the mxcli wrapper sit beside it at the
 // repo root. Every ROOT-joined path here silently pointed at nothing on that
 // layout, so probe ROOT first and fall back to ROOT's parent when the ROOT copy
@@ -230,7 +230,7 @@ function splitClasses(s) {
 // so it is the primary source for classes and the yardstick for completeness.
 // Structural MDL keywords that are not widget instances and never appear as ELK nodes.
 // `placeholder` belongs here: it is a layout slot, its children DO come through, and
-// counting it as unread reported two phantom findings on FieldScan.Move_Scan.
+// counting it as unread reported two phantom findings on a field app's scan page.
 const MDL_NON_WIDGET_TYPES = new Set([
   'row', 'column', 'controlbar', 'create', 'grant', 'menu', 'page', 'snippet', 'layout',
   'placeholder',
@@ -282,7 +282,9 @@ function readCompleteness(doc) {
   // must span the whole `column X ( … )` head, not one line of it.
   const customContentCols = [...mdl.matchAll(/^\s*column\s+("?)([A-Za-z_][\w]*)\1\s*\(([^)]*)\)/gm)]
     .filter((m) => /ShowContentAs:\s*customContent/.test(m[3])).map((m) => m[2]);
-  const controlbars = [...mdl.matchAll(/^\s*controlbar\s+([A-Za-z_][\w]*)/gm)].map((m) => m[1]);
+  // mxcli writes a data grid's control bar unnamed (`controlbar {`); a name is optional.
+  const controlbars = [...mdl.matchAll(/^[ \t]*controlbar\b[ \t]*([A-Za-z_]\w*)?/gm)]
+    .map((m) => m[1] || `(unnamed, mdlSource line ${mdl.slice(0, m.index).split('\n').length})`);
 
   // An empty group in the tree where the MDL has a body is the accordion/object-list
   // shape from #891 verbatim.
@@ -767,6 +769,15 @@ async function appSweep(pages, navMap, controlNotes) {
     return { checks, ran: false, reason: '--static-only' };
   }
 
+  const faultAll = (why) => {
+    for (const qn of pages) for (const [k, title] of Object.entries(titles)) {
+      checks.push(row({
+        id: `design-audit/rung7/${k}/${qn}`, module: moduleOf(qn), page: qn, title,
+        verdict: 'fault', detail: why,
+      }));
+    }
+    return { checks, ran: false, reason: why };
+  };
   let helpers, cfg, chromium, axeSource;
   try {
     helpers = require('./helpers');
@@ -774,16 +785,15 @@ async function appSweep(pages, navMap, controlNotes) {
     ({ chromium } = require('playwright'));
     axeSource = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   } catch (e) {
-    for (const qn of pages) for (const [k, title] of Object.entries(titles)) {
-      checks.push(row({
-        id: `design-audit/rung7/${k}/${qn}`, module: moduleOf(qn), page: qn, title,
-        verdict: 'fault', detail: `harness dependency missing: ${e.message}`,
-      }));
-    }
-    return { checks, ran: false, reason: e.message };
+    return faultAll(`harness dependency missing: ${e.message}`);
   }
 
-  const browser = await chromium.launch({ headless: true });
+  // A Playwright whose browser was never downloaded (a project-local `npm i -D playwright`
+  // shadowing a global one) throws here. That is "rung 7 did not run", a FAULT row per page —
+  // not a crash that leaves the previous run's design-audit.json in place.
+  let browser;
+  try { browser = await chromium.launch({ headless: true }); }
+  catch (e) { return faultAll(`browser did not launch: ${String(e.message).split('\n')[0]}`); }
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
   let loggedIn = false;
@@ -883,7 +893,7 @@ async function runControls(pages, css, wf) {
   // differ must then report exactly that class as invented — no more, no less.
   {
     // Scan the scope for a page that actually references a DEFINED class. Taking
-    // pages[0] blindly picked AIAssistant.AIAdmin_Home, whose one class is itself a
+    // pages[0] blindly picked a field app's admin page, whose one class is itself a
     // finding — there was nothing to rename and the rung reported UNPROVEN for a
     // reason that had nothing to do with the differ. Prefer a class that is in BOTH
     // ds.css and the theme, so the same victim can drive both mutants.
@@ -1038,7 +1048,14 @@ async function runControls(pages, css, wf) {
     fs.writeFileSync(p, wrap(v)); files[k] = p;
   }
 
-  const browser = await chromium.launch({ headless: true });
+  let browser;
+  try { browser = await chromium.launch({ headless: true }); }
+  catch (e) {
+    for (const n of ['rung7-a11y', 'rung7-overflow', 'rung7-structure']) {
+      out.push(ctlRow(n, `rung 7 ${n}`, false, `browser did not launch: ${String(e.message).split('\n')[0]}`));
+    }
+    return out;
+  }
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const pg = await ctx.newPage();
   const measure = async (file) => {
@@ -1204,6 +1221,12 @@ async function main() {
   write({ startedAt, checks, instruments, pages, perPage: st.perPage, stats: st.stats, controlRows });
 }
 
+function outFile() {
+  return OPT.out
+    ? path.resolve(ROOT, OPT.out)
+    : path.join(ARTIFACTS, OPT.positiveControl ? 'design-audit-control.json' : 'design-audit.json');
+}
+
 function write({ startedAt, checks, instruments, pages, perPage, stats, controlRows = [] }) {
   const tally = {};
   for (const c of checks) tally[c.verdict] = (tally[c.verdict] || 0) + 1;
@@ -1231,9 +1254,7 @@ function write({ startedAt, checks, instruments, pages, perPage, stats, controlR
     instruments,
     checks,
   };
-  const out = OPT.out
-    ? path.resolve(ROOT, OPT.out)
-    : path.join(ARTIFACTS, OPT.positiveControl ? 'design-audit-control.json' : 'design-audit.json');
+  const out = outFile();
   fs.writeFileSync(out, JSON.stringify(doc, null, 2));
 
   // console: short, honest, no green where there is none
@@ -1270,4 +1291,17 @@ function write({ startedAt, checks, instruments, pages, perPage, stats, controlR
   }
 }
 
-main().catch((e) => { console.error('design-audit crashed:', e); process.exit(1); });
+// A crash writes no artifact, so the previous run's would be read as this run's: a stale green.
+// Remove it — report-normalize then reads design-audit as `fault` ("did not run"), which it is.
+main().catch((e) => {
+  console.error('design-audit crashed:', e);
+  try {
+    const out = outFile();
+    if (fs.existsSync(out)) {
+      fs.unlinkSync(out);
+      console.error(`design-audit: removed the previous run's ${path.relative(ROOT, out)} — this run wrote none, `
+        + 'and the old file would read as current.');
+    }
+  } catch (e2) { console.error(`design-audit: could not remove the stale artifact: ${e2.message}`); }
+  process.exit(1);
+});

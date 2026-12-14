@@ -285,6 +285,13 @@ identity for its first 144 commits; the owner's verdict on discovering that the 
 clone held none of the artefacts was "*let's do that from the start next time*". Do.
 `bin/init-project.sh` scaffolds beside whatever `.mpr` it finds — point it at the root.
 
+**Going live: the toolkit project IS the Team Server copy — never a second working copy.** To
+deploy, add Team Server as a remote of the project you built in and push from there (adoption
+below). Do not create a fresh Studio Pro or `git clone` checkout to deploy from: it has none of the
+project's toolkit files, and nothing on the toolkit side notices the changes made in it (field,
+2026-11-13). `bin/status.sh` WATCHes at Stage 6+ when no remote names Team Server, and when a
+fetched Team Server ref is in no local branch.
+
 **Everything from here to the end of this step is the retrofit path** for a project that
 already grew up two-tree. **Team Server expects the Mendix project at the repository ROOT.** Verify by looking at the
 template repo the platform just created: it holds `App.mpr`, `mprcontents/`, `theme/`,
