@@ -86,18 +86,32 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
   or `entity-view`. (rc.10)
 - **Nanoflow decisions made by `create-microflow!` can get Rollback error handling** → CE6035: set
   `errorHandlingType` explicitly, then build. (rc.10)
-- **Marketplace import** (model side verified on 11.16.1 with UserCommons.mpk): download with
-  `~/.local/bin/mxcli marketplace download <id>` (needs a PAT), import with `mendix module-import <file.mpk> <App.mpr>`
-  (mpk first, project second; own exit codes 111, 112, 114, 117, 119, 121, 125, 126, 129, 208, 303, 308, 313, 314),
-  or `mxcli marketplace install --file <mpk>`. Import dependencies first (UserCommons alone leaves 18 errors, it needs
+- **Marketplace import** (model side verified on 11.16.1 with UserCommons.mpk): Mendix CLI cannot search or download
+  the Marketplace: download the .mpk from the Marketplace website by hand. Import with `(import-module! "x.mpk")` through
+  `apply` (0.0.7-beta `describe`, not run: it saves), or with the server stopped `mendix module-import <file.mpk> <App.mpr>`
+  (mpk first, project second; own exit codes 111, 112, 114, 117, 119, 121, 125, 126, 129, 208, 303, 308, 313, 314).
+  Import dependencies first (UserCommons alone leaves 18 errors, it needs
   CommunityCommons). Then `(update-widgets! 'Module)` per module (named) and `(update-design-properties! 'Module)`
   (clears CE6087), then `(save!)`: 0 errors. On 11.16.1 `check` DOES report CE0463 and CE6087 (11.16.0 showed 0 errors
   while MxBuild had 61 CE0463), so the diagnostic gap is closed, but keep `bin/mendix-gate.sh build`. A widget-only .mpk
   cannot be imported (exit 117): copy it to `widgets/`. (V 11.16.1 model; build side UNVERIFIED)
+- **`create-published-rest-service!` strips every operation microflow parameter's `variableType`** (CE7701 "The
+  required property variableType holds nothing") and publishes `System.HttpRequest` as a query parameter (CE0847).
+  Repair in the same apply: `replace-microflow!` per operation microflow, remove the HttpRequest operation parameter;
+  form in `mendixcli-idioms.md`. The service answers at `/<location>/...`, no `/rest/` added. (V 0.0.7-beta, 2026-12-09)
 - **The CLI's checks are not MxBuild's.** CE0117, CE2729, CE0495 were caught only by an MxBuild build. That is why
   `bin/mendix-gate.sh build` runs at module close and before every test start. (rc.10)
+- **`mendix check` does not check XPath or association paths**: row gates read 0 errors where MxBuild found 17 (CE0161
+  `System.owner` without `hasOwner`, CE0117). `bin/mendix-gate.sh build` after every row that writes an access rule or
+  XPath; the fix forms: build loop, "When MxBuild runs". (V 0.0.7-beta, 2026-12-09)
 - First `check-build` after new microflows can report a false CE0108/CE0115; a second build with no change is clean.
   Rerun once before you fix. (rc.10)
+
+- **A demo-user password is model content**: `(set-demo-users! #f)` leaves it in `app/` (one build pushed it in 10
+  commits). Remove the demo users and grep `app/` before every commit: build loop, "Demo passwords". (V 0.0.7-beta)
+- **Never `<cmd> | grep -q` under `set -o pipefail`**: grep exits on the first match, the writer dies of SIGPIPE, the
+  pipeline fails and `set -e` stops the script mid-way (a demo script died after writing the secret, before clearing it).
+  Capture, then match: `out=$(python3 bin/mcp-call.py apply ...); case "$out" in *saved*) ;; *) exit 1 ;; esac`. (2026-12-09)
 
 ## Running the app
 
@@ -147,7 +161,7 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
 
 - **FIXED on 11.16.1 (model side): JSON structure, import/export mapping, Send REST request.** `create-json-structure!`,
   `create-import-mapping!`, `create-export-mapping!`, `create-consumed-rest-service!` with `send-rest`, and
-  `create-published-rest-service!` exist and ran clean in `run-lisp`; prefer them to the Java route below, which was the
+  `create-published-rest-service!` exist and ran clean in `run-lisp` (published REST: repair it, see Writing the model); prefer them to the Java route below, which was the
   11.16.0 workaround (runtime behaviour UNVERIFIED 11.16.1). Old text: a working route is a Java
   action pair written on disk (`javasource/<module>/actions/X.java`, class `extends UserAction<T>`, constructor
   `(IContext context, java.lang.String _param)`) declared with `create-java-action!`: one does the HTTP GET, one flattens
@@ -177,7 +191,7 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
 - **A Java action that writes for a microflow must use the caller's transaction**: `Core.createSystemContext()` is a new
   transaction and cannot see what the calling microflow committed (FK violation "foreign key no parent"); use
   `getContext().createSudoClone()` for all-rights reads/writes in the same transaction. (V 11.16, row 48)
-- **`SetTaskOutcomeAction` refuses a task not assigned to the current user** ("de taak is niet aan jou toegewezen"):
+- **`complete-task` (a `SetTaskOutcomeAction`) refuses a task not assigned to the current user** ("de taak is niet aan jou toegewezen"):
   set `System.WorkflowUserTask_Assignees` to a list holding `$currentUser` (change + commit) first. (V 11.16, row 50)
 - **A one-to-one association with owner Both to another module's entity makes that entity's access rules stale**
   (CE0066 in the other module after the merge): `(for-each update-access-rules! (map (lambda (r) (owner-of r 'Entity))

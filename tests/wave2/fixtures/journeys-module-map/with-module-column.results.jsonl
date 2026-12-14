@@ -1,0 +1,60 @@
+{"t":"2026-12-09T12:29:50.120Z","run":"2026-12-09T12:29:45.486Z","id":"T-00","status":"FAIL","scenario":"skeleton","step":"operator lands on Home"}
+{"t":"2026-12-09T12:30:00.456Z","run":"2026-12-09T12:29:56.700Z","id":"T-00","status":"PASS","scenario":"skeleton","step":"operator lands on Home"}
+{"t":"2026-12-09T12:34:28.526Z","run":"2026-12-09T12:34:12.670Z","id":"T-01","status":"PASS","scenario":"packing","step":"operator opens a new packing log and saves a draft with one item"}
+{"t":"2026-12-09T12:34:31.153Z","run":"2026-12-09T12:34:12.670Z","id":"T-02","status":"PASS","scenario":"packing","step":"confirm computes 600 bags / 15.000 MT and a PK document number"}
+{"t":"2026-12-09T12:34:43.311Z","run":"2026-12-09T12:34:38.312Z","id":"T-03","status":"PASS","scenario":"packing","step":"operator B sees A's confirmed log in history (and no drafts of A)"}
+{"t":"2026-12-09T12:35:01.333Z","run":"2026-12-09T12:34:38.312Z","id":"T-04","status":"FAIL","scenario":"packing","step":"confirm with an empty item is refused with the Thai validation message"}
+{"t":"2026-12-09T12:35:04.949Z","run":"2026-12-09T12:34:38.312Z","id":"T-11","status":"PASS","scenario":"approval","step":"supervisor lands on the approval inbox and sees the confirmed log"}
+{"t":"2026-12-09T12:35:09.464Z","run":"2026-12-09T12:34:38.312Z","id":"T-12","status":"PASS","scenario":"approval","step":"reject needs a reason of 5+ characters, then records ถูก Reject"}
+{"t":"2026-12-09T12:35:16.511Z","run":"2026-12-09T12:34:38.312Z","id":"T-13","status":"PASS","scenario":"approval","step":"supervisor re-decides: approve removes the log from the inbox"}
+{"t":"2026-12-09T12:35:22.535Z","run":"2026-12-09T12:34:38.312Z","id":"T-05","status":"PASS","scenario":"packing","step":"operator menu has no management items; operator sees the decision on the detail"}
+{"t":"2026-12-09T12:35:38.853Z","run":"2026-12-09T12:35:29.545Z","id":"T-04","status":"PASS","scenario":"packing","step":"confirm with an empty item is refused with the Thai validation message"}
+{"t":"2026-12-09T12:36:28.918Z","run":"2026-12-09T12:36:20.609Z","id":"T-07","status":"PASS","scenario":"check","step":"operator fills one ✓ cell on Line 5 and submits the check sheet"}
+{"t":"2026-12-09T12:36:35.809Z","run":"2026-12-09T12:36:20.609Z","id":"T-08","status":"PASS","scenario":"check","step":"a second submission for the same date + Line 5 + shift is refused"}
+{"t":"2026-12-09T12:36:47.131Z","run":"2026-12-09T12:36:20.609Z","id":"T-14","status":"PASS","scenario":"maintenance","step":"operator reports a machine fault; it lists as รอรับงาน with an MT- number"}
+{"t":"2026-12-09T12:36:57.095Z","run":"2026-12-09T12:36:20.609Z","id":"T-15","status":"FAIL","scenario":"maintenance","step":"supervisor: completed without repair detail is refused; in-progress update lands in the timeline"}
+{"t":"2026-12-09T12:37:02.111Z","run":"2026-12-09T12:36:20.609Z","id":"T-16","status":"PASS","scenario":"dashboard","step":"dashboard totals include the confirmed 15.000 MT log and per-line rows"}
+{"t":"2026-12-09T12:37:22.982Z","run":"2026-12-09T12:36:20.609Z","id":"T-19","status":"FAIL","scenario":"admin","step":"supervisor adds a Type SKU; a bad code is refused"}
+{"t":"2026-12-09T12:37:32.985Z","run":"2026-12-09T12:36:20.609Z","id":"T-18","status":"FAIL","scenario":"admin","step":"supervisor cannot deactivate their own account"}
+{"t":"2026-12-09T12:37:39.739Z","run":"2026-12-09T12:36:20.609Z","id":"T-17","status":"PASS","scenario":"accounts","step":"anonymous registers → account inactive (sign-in refused)"}
+{"t":"2026-12-09T12:38:00.471Z","run":"2026-12-09T12:36:20.609Z","id":"T-17","status":"PASS","scenario":"accounts","step":"inactive account cannot sign in"}
+{"t":"2026-12-09T12:38:10.430Z","run":"2026-12-09T12:36:20.609Z","id":"T-17","status":"PASS","scenario":"accounts","step":"supervisor activates the account with a reason"}
+{"t":"2026-12-09T12:38:13.933Z","run":"2026-12-09T12:36:20.609Z","id":"T-17","status":"PASS","scenario":"accounts","step":"activated account signs in"}
+{"t":"2026-12-09T12:47:39.017Z","run":"2026-12-09T12:47:24.074Z","id":"T-15","status":"PASS","scenario":"maintenance","step":"supervisor: completed without repair detail is refused; in-progress update lands in the timeline"}
+{"t":"2026-12-09T12:47:51.884Z","run":"2026-12-09T12:47:24.074Z","id":"T-19","status":"FAIL","scenario":"admin","step":"supervisor adds a Type SKU; a bad code is refused"}
+{"t":"2026-12-09T12:48:02.340Z","run":"2026-12-09T12:47:24.074Z","id":"T-18","status":"PASS","scenario":"admin","step":"supervisor cannot deactivate their own account"}
+{"t":"2026-12-09T12:48:23.168Z","run":"2026-12-09T12:48:10.043Z","id":"T-19","status":"FAIL","scenario":"admin","step":"supervisor adds a Type SKU (code normalised); an invalid code is refused"}
+{"t":"2026-12-09T12:49:57.098Z","run":"2026-12-09T12:49:32.805Z","id":"T-19","status":"FAIL","scenario":"admin","step":"supervisor adds a Type SKU (code normalised); an invalid code is refused"}
+{"t":"2026-12-09T12:50:15.426Z","run":"2026-12-09T12:50:03.212Z","id":"T-19","status":"PASS","scenario":"admin","step":"supervisor adds a Type SKU (code normalised); an invalid code is refused"}
+{"t":"2026-12-09T12:54:02.234Z","run":"2026-12-09T12:53:43.859Z","id":"T-20","status":"FAIL","scenario":"race","step":"concurrent submit Line 9A: submitted / submitted"}
+{"t":"2026-12-09T12:54:19.875Z","run":"2026-12-09T12:53:43.859Z","id":"T-20","status":"FAIL","scenario":"race","step":"concurrent submit Line 9B: submitted / submitted"}
+{"t":"2026-12-09T12:54:37.344Z","run":"2026-12-09T12:53:43.859Z","id":"T-20","status":"FAIL","scenario":"race","step":"concurrent submit Line 8B: submitted / submitted"}
+{"t":"2026-12-09T12:55:29.860Z","run":"2026-12-09T12:55:12.158Z","id":"T-20","status":"PASS","scenario":"race","step":"concurrent submit Line 9A: submitted / refused"}
+{"t":"2026-12-09T12:55:47.280Z","run":"2026-12-09T12:55:12.158Z","id":"T-20","status":"PASS","scenario":"race","step":"concurrent submit Line 9B: submitted / refused"}
+{"t":"2026-12-09T12:56:04.778Z","run":"2026-12-09T12:55:12.158Z","id":"T-20","status":"PASS","scenario":"race","step":"concurrent submit Line 8B: refused / submitted"}
+{"t":"2026-12-09T13:33:31.700Z","run":"2026-12-09T13:33:13.013Z","id":"T-01","status":"PASS","scenario":"packing","step":"operator opens a new packing log and saves a draft with one item"}
+{"t":"2026-12-09T13:33:34.845Z","run":"2026-12-09T13:33:13.013Z","id":"T-02","status":"PASS","scenario":"packing","step":"confirm computes 600 bags / 15.000 MT and a PK document number"}
+{"t":"2026-12-09T13:33:40.211Z","run":"2026-12-09T13:33:13.013Z","id":"T-03","status":"PASS","scenario":"packing","step":"operator B sees A's confirmed log in history (and no drafts of A)"}
+{"t":"2026-12-09T13:33:50.661Z","run":"2026-12-09T13:33:13.013Z","id":"T-04","status":"PASS","scenario":"packing","step":"confirm with an empty item is refused with the Thai validation message"}
+{"t":"2026-12-09T13:33:54.227Z","run":"2026-12-09T13:33:13.013Z","id":"T-11","status":"PASS","scenario":"approval","step":"supervisor lands on the approval inbox and sees the confirmed log"}
+{"t":"2026-12-09T13:33:58.753Z","run":"2026-12-09T13:33:13.013Z","id":"T-12","status":"PASS","scenario":"approval","step":"reject needs a reason of 5+ characters, then records ถูก Reject"}
+{"t":"2026-12-09T13:34:06.606Z","run":"2026-12-09T13:33:13.013Z","id":"T-13","status":"PASS","scenario":"approval","step":"supervisor re-decides: approve removes the log from the inbox"}
+{"t":"2026-12-09T13:34:13.183Z","run":"2026-12-09T13:33:13.013Z","id":"T-05","status":"PASS","scenario":"packing","step":"operator menu has no management items; operator sees the decision on the detail"}
+{"t":"2026-12-09T13:34:25.339Z","run":"2026-12-09T13:34:15.912Z","id":"T-07","status":"FAIL","scenario":"check","step":"operator fills one ✓ cell on Line 5 and submits the check sheet"}
+{"t":"2026-12-09T13:34:33.132Z","run":"2026-12-09T13:34:15.912Z","id":"T-08","status":"PASS","scenario":"check","step":"a second submission for the same date + Line 5 + shift is refused"}
+{"t":"2026-12-09T13:34:46.859Z","run":"2026-12-09T13:34:15.912Z","id":"T-14","status":"PASS","scenario":"maintenance","step":"operator reports a machine fault; it lists as รอรับงาน with an MT- number"}
+{"t":"2026-12-09T13:35:03.297Z","run":"2026-12-09T13:34:15.912Z","id":"T-15","status":"PASS","scenario":"maintenance","step":"supervisor: completed without repair detail is refused; in-progress update lands in the timeline"}
+{"t":"2026-12-09T13:35:08.541Z","run":"2026-12-09T13:34:15.912Z","id":"T-16","status":"FAIL","scenario":"dashboard","step":"dashboard totals include the confirmed 15.000 MT log and per-line rows"}
+{"t":"2026-12-09T13:35:20.554Z","run":"2026-12-09T13:34:15.912Z","id":"T-19","status":"PASS","scenario":"admin","step":"supervisor adds a Type SKU (code normalised); an invalid code is refused"}
+{"t":"2026-12-09T13:35:31.025Z","run":"2026-12-09T13:34:15.912Z","id":"T-18","status":"PASS","scenario":"admin","step":"supervisor cannot deactivate their own account"}
+{"t":"2026-12-09T13:35:34.502Z","run":"2026-12-09T13:34:15.912Z","id":"T-21","status":"FAIL","scenario":"security","step":"demo_operator: a crafted client call to Approval.ACT_PackingLog_Approve is refused by the server (strict mode)"}
+{"t":"2026-12-09T13:35:37.965Z","run":"2026-12-09T13:34:15.912Z","id":"T-21","status":"FAIL","scenario":"security","step":"demo_supervisor: a crafted client call to Approval.ACT_PackingLog_Approve is refused by the server (strict mode)"}
+{"t":"2026-12-09T13:36:12.005Z","run":"2026-12-09T13:36:08.270Z","id":"T-22","status":"FAIL","scenario":"app-rule-8","step":"DTAPMode P: demo_operator sign-in is refused"}
+{"t":"2026-12-09T13:38:15.204Z","run":"2026-12-09T13:38:10.647Z","id":"T-22","status":"FAIL","scenario":"app-rule-8","step":"DTAPMode P: demo_operator sign-in is refused"}
+{"t":"2026-12-09T13:39:54.100Z","run":"2026-12-09T13:39:32.997Z","id":"T-22","status":"PASS","scenario":"app-rule-8","step":"DTAPMode P: demo_operator sign-in is refused"}
+{"t":"2026-12-09T13:40:25.440Z","run":"2026-12-09T13:40:04.350Z","id":"T-22","status":"PASS","scenario":"app-rule-8","step":"demo mode off: demo_operator sign-in refused"}
+{"t":"2026-12-09T13:40:46.162Z","run":"2026-12-09T13:40:04.350Z","id":"T-22","status":"PASS","scenario":"app-rule-8","step":"demo mode off: demo_operator2 sign-in refused"}
+{"t":"2026-12-09T13:41:06.876Z","run":"2026-12-09T13:40:04.350Z","id":"T-22","status":"PASS","scenario":"app-rule-8","step":"demo mode off: demo_supervisor sign-in refused"}
+{"t":"2026-12-09T13:41:29.369Z","run":"2026-12-09T13:41:24.974Z","id":"T-22","status":"PASS","scenario":"app-rule-8","step":"demo mode on: demo_operator sign-in accepted"}
+{"t":"2026-12-09T13:41:32.932Z","run":"2026-12-09T13:41:24.974Z","id":"T-22","status":"PASS","scenario":"app-rule-8","step":"demo mode on: demo_operator2 sign-in accepted"}
+{"t":"2026-12-09T13:41:36.416Z","run":"2026-12-09T13:41:24.974Z","id":"T-22","status":"PASS","scenario":"app-rule-8","step":"demo mode on: demo_supervisor sign-in accepted"}

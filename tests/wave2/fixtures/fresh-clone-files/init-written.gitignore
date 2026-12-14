@@ -1,0 +1,9 @@
+.mendix-serve/
+.mendix-cache/
+deployment/
+app/.mendix-cache/
+app/deployment/
+.mendix-port
+docs/packs/
+node_modules/
+test-results/

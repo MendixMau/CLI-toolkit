@@ -108,11 +108,9 @@ VSCODE_SETTINGS="$PROJECT_DIR/.vscode/settings.json"
 COPILOT_SIDECAR="$PROJECT_DIR/.vscode/.mxtk-autoapprove-added.json"
 # Only relative, committable entries — see the header note above for why the two absolute
 # $TOOLKIT_ROOT entries Claude gets are deliberately not mirrored here.
+# HAM fork: ./mxcli and bin/exec.sh are cut from this fork (LEAN.md), so they are not written; the
+# bin/*.sh regex covers the Mendix CLI script net (mendix-gate.sh, row.sh, mendix-serve.sh, ...).
 COPILOT_ENTRIES_JSON='{
-  "./mxcli": true,
-  "mxcli": true,
-  "./bin/exec.sh": true,
-  "bin/exec.sh": true,
   "/^\\.?\\/?bin\\/[^ ]+\\.sh$/": true
 }'
 "$PY" - "$VSCODE_SETTINGS" "$COPILOT_SIDECAR" "$MODE" "$COPILOT_ENTRIES_JSON" <<'PY' || { ec=$?; [ "$ec" -gt "$RC" ] && RC=$ec; }
@@ -210,7 +208,7 @@ _aider_has_key() {
 case "$MODE" in
   check)
     if [ ! -f "$AIDER_CONF" ]; then
-      echo "Missing: $AIDER_CONF does not exist yet (run bin/wire-agents.sh $PROJECT_DIR first)."
+      echo "Missing: $AIDER_CONF does not exist yet (this fork has no bin/wire-agents.sh: create it by hand if you use Aider)."
       RC=1
     elif _aider_has_key; then
       echo "yes-always: already present in $AIDER_CONF"

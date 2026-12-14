@@ -16,9 +16,15 @@
 #   <same relative path>_images/    every inline base64 image decoded to a file, so it can be
 #                                   read with vision without opening the HTML
 #   ../documents-index.md           ONE row per file under the source root — pages, markdown,
-#                                   sidecar images, css, js, fonts — so a single ledger mark can
-#                                   point at it:  bin/source-ledger.sh mark <p> '*' --artifact
-#                                   analysis/knowledge-base/documents-index.md --evidence "..."
+#                                   sidecar images, css, js, fonts — the corpus denominator. NOT a
+#                                   ledger artifact: it names every file by construction, so
+#                                   source-ledger.sh refuses it (a '*' mark against it read 77/77
+#                                   "name-verified" with no image described). Mark the pages
+#                                   against the converted text:  bin/source-ledger.sh mark <p>
+#                                   '*.html' --artifact analysis/knowledge-base/text --evidence "..."
+#                                   (each page's header names its source), images against their
+#                                   description files (images-to-md prints the marks), and
+#                                   --waive the chrome (css/js/fonts).
 # Each .md opens with a header — source path, raw size, words, images, and the section list with
 # md line numbers — which is the denominator a reader states ("all N sections covered").
 #

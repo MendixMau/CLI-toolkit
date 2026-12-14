@@ -1,6 +1,6 @@
 ---
 name: mendixcli-build-loop
-description: The Stage 5-7 execution loop of this fork on Mendix CLI 11.16 - per-row Lisp scripts, MCP read/apply, merge and save by the lead, the mendix check and MxBuild gates, app start, tests and close. Replaces the mxcli exec.sh/MDL flow. Read at Stage 5 start and keep it open; the lead's whole Stage 5-7 path.
+description: The Stage 5-7 execution loop of this fork on Mendix CLI 11.16 - per-row Scheme scripts (Lisp in the 11.16 builds), MCP read/apply, merge and save by the lead, the mendix check and MxBuild gates, app start, tests and close. Replaces the mxcli exec.sh/MDL flow. Read at Stage 5 start and keep it open; the lead's whole Stage 5-7 path.
 ---
 
 # The build loop on Mendix CLI (Stages 5 to 7)
@@ -20,7 +20,7 @@ mxcli command, `ROUTING-MENDIXCLI.md` gives the translation; a command it does n
 | Kit skills | `skills/mendixcli-gotchas.md` (traps, verified status per line), `skills/mendixcli-idioms.md` (forms agents guess wrong) | this toolkit |
 | Row script | `scripts/<row>.scm`, line 1 `(import (scheme base) (mendix))`, no `(save!)`, committed with the row | the project |
 | Context pack | `bin/mendixcli-pack.sh <Module> <row> --out docs/packs/<Module>-<row>.md` | the project |
-| Gates | `bin/mendix-gate.sh check <row>` (every row, ~2 s), `bin/mendix-gate.sh build <row>` (MxBuild, ~90 s+) | log `docs/progress/GATE-LOG.tsv` |
+| Gates | `bin/mendix-gate.sh check <row>` (every row, ~2 s), `bin/mendix-gate.sh build <row>` (MxBuild, ~90 s+; also after EVERY row that writes an access rule or an XPath: `check` read 0 errors where MxBuild found 17 CE0161/CE0117) | log `docs/progress/GATE-LOG.tsv` |
 | Shell route | `bin/row.sh lint|dry|apply|body <row>` | when no server runs |
 | App | `(start-app! 'keep-data)` through apply (lead only, MCP only); shell fallback `bin/app-run.sh` = `mendix run-app <mpr>` | port from the Default configuration |
 | Constants | `bin/mendix-constants.sh body` through apply, then `(save!)`, after every constant change or import | uses `tools/mfconst-sync.scm` when the harness put it there |
@@ -58,7 +58,7 @@ DRY    mcp__mendix__read  script=$(bin/row.sh body <row>)  project=<Name> branch
 APPLY  mcp__mendix__apply same body, same branch           ends with its own verification views
 MERGE  apply: (merge! 'h-<row> 'check)  then apply: (merge! 'h-<row>)          (lead; skip when written on main)
 SAVE   apply: (save!)                                      ALONE, or as the LAST form: a save before a failing form stays done
-GATE   bin/mendix-gate.sh check <row>                      0 errors, else fix before the next row
+GATE   bin/mendix-gate.sh check <row>                      0 errors, else fix before the next row; + `build <row>` when it wrote an access rule or XPath
 LOG    one line in docs/progress/METRICS.md (row, start, end, gate, loops); commit at the checkpoint the plan names
 ```
 
@@ -81,9 +81,14 @@ microflow, one page with a URL, one nav item, one demo user role → `bin/mendix
 ## When MxBuild runs
 
 `mendix check` is a subset of MxBuild. Run `bin/mendix-gate.sh build`:
-after every Marketplace import (then `update-widgets!` per module, then the build), after a module's last row,
+after every row that writes an access rule or an XPath (`check` does not parse them: CE0161, CE0117), after every Marketplace import (then `update-widgets!` per module, then the build), after a module's last row,
 before the app start a test run depends on (`start-app!` builds too, but its errors arrive as an app failure), and
 at Stage 6 and 7 close. Never `mendix create-portable-package` by hand into the project folder or its parent.
+The two `check` misses seen so far (field, 0.0.7-beta: row gates 0 errors, first MxBuild 17): CE0161 `System.owner` in
+an access rule or retrieve XPath on an entity that does not store its owner (`hasOwner` #f, the default); set it on
+the ROOT of the hierarchy, `(transform! (locate 'M.E (selector Entity (part generalization))) (lambda (r) (with r
+'hasOwner #t)))` (on a specialization this fails MML5002: its generalization part has no `hasOwner`). CE0117: an
+expression stepping object, association, attribute (`$It/M.Item_Sku/Code`): retrieve over the association first.
 
 ## Running the app and the UI loop
 
@@ -91,6 +96,15 @@ When a page row's LOOK is due (Pipeline mode, below): save, `(start-app! 'keep-d
 page-bundle cycle in the gotchas), one `shot()`, open the PNG, the four questions of `ui-loop.md`. Summarise a
 `start-app!` result (URL, `applied`); it carries sign-in passwords. `(app-log 'error)` before guessing at a failure.
 A constant added or a module imported: `bin/mendix-constants.sh body` through apply, `(save!)` alone, start (B-2).
+
+**Demo passwords** (app rule 8). One per session, in the environment only, 12+ characters (CW8465):
+`export DEMO_PW="$(python3 -c 'import secrets; print("Demo-" + secrets.token_urlsafe(12))')"`. Never a file under
+`~/.*-secrets` or `~/.mxtk-secrets`: the project's settings deny reads there, and a wrapper that reads one is refused.
+Rows write `"@@DEMO_PW@@"` and are sent as `"$(bin/row.sh body <row> | sed "s|@@DEMO_PW@@|$DEMO_PW|g")"`; journeys read
+`process.env.DEMO_PW` (`tests/lib.js`). The password is stored in the model, so before every commit: remove the demo
+users (`(for-each remove-element! (select (unit 'ProjectSecurity) (selector ProjectSecurity (part demoUsers))))`, then
+`(save!)`), check that `grep -rlF "$DEMO_PW" app/ --exclude-dir=.mendix-cache` prints nothing, and apply the demo row again
+at the next app start. `(set-demo-users! #f)` alone leaves the password in `app/` (field: in git for 10 commits).
 
 **Restarts are the slow part, not builds.** Mendix CLI 11.16 has no hot reload: every `start-app!` packages and
 restarts the runtime, and browser test passes cost far more than builds (pilot project fix round: builds 3 to 6 s,
@@ -119,6 +133,12 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   `journey-proof.md` (one journey per requirement, a named positive control each, run as every actor) and
   `unhappy-path-testing.md` (the case classes per form, role-gated action and REST backend, including backend
   stopped on purpose and two sessions on one record). Plan them now, not after the last module.
+  Write the journeys as ONE table whose header has `Id` and `Module` columns (`| Id | Module | Requirement | ... |`;
+  a test that spans modules lists them, `Packing, Approval`). The `journeys` obligation (gate-check 5) counts a
+  module only through a test id this column gives it and a step line for that id in `tests/results.jsonl` (PASS or
+  FAIL; green is Stage 6's question). Without the column every module stays owed:
+  `NO RUN OF THIS MODULE: Core Roster — TEST-PLAN.md has no table with a Module column: add a ...`. A module whose tests have
+  not run: `Dashboard(planned T-16, none in tests/results.jsonl)`.
 - Every entity row (lead or build-agent): open `security-is-not-a-later-script.md` first. The entity and its
   access rules go in the same apply; ready means `(role-matrix 'M)` and `(access-view 'M)` show the grants.
 - Stage 6 close: the three proofs below are gate rows. `bin/gate-check.sh <root> 6` stays PENDING until
@@ -130,12 +150,22 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   row of `docs/progress/GATE-LOG.tsv`. Order: last `mendix-gate.sh build`, restart, run the tests, then the gate.
   Rows `app-rule 1`, `app-rule 8`, `app-rule 9` (lock, committed config, indexes) are gate rows in the same file;
   `partial` fails unless DECISIONS.md has a dated `ACCEPTED-RISK:` line. Journeys open from the tap a user makes.
+  An unattended run (`Interview mode: auto`) ends at Stage 6 FAIL by design: its ✋ decisions need a person. Its finish
+  line is the gate's own `Stage 6: RELEASE CANDIDATE (auto-mode) — all Stage 6 checks PASS; 17 ✋ decision(s) await a
+  person: PROJECT.md:41 (Stage 0), ...`; report that line verbatim, never "Stage 6 PASS". No line = a Stage 6 check, an
+  earlier stage or the source ledger is not green.
 - Stage 6: `testing-shape.md`, `journey-proof.md`, `unhappy-path-testing.md`, the PROOF rows of `mendixcli-app-rules.md`
   (race script, both parties, offline reload, calendar months and feeds, backend down, acting user from the session), `wiring-sweep.md`, `monkey-test.md` (rules
   ported to a lib.js script), `module-review.md` app-wide, with the test-agent and review-agent above. Gate: `bin/gate-check.sh <root> 6`.
   There is no DB assertion instrument on the built-in database: the data rung reads back in the UI as a second role.
+  Once before Stage 6 closes, run the journeys after a start on an EMPTY database (a fresh clone, or `(stop-app!)`
+  then `(start-app!)`; a plain start while the app runs keeps the data): a fresh-clone run found an after-startup flow
+  that failed there ("The password cannot be empty", exit 101) which every start on the build's own data had hidden.
 - Stage 7 (greenfield = close, migration = cutover decision): `bin/mendix-gate.sh build release --keep` produces the
-  portable package outside the project (path printed); record it in PROJECT.md. `(export-package! "dir")` writes an
+  portable package outside the project (path printed), strips the dev-only MicroflowConstants setting from it and
+  starts it once: record `GATE package start PASS` in PROJECT.md. A build PASS alone is not a release: unstripped, the
+  package started with "Could not find value for constant" on every page. The package has no demo users (dev runtime
+  only): sign in there with accounts MxAdmin or a startup seed creates. `(export-package! "dir")` writes an
   .mpk for a hand-off. Then `close-the-loop.md`: a Mendix CLI trap → `docs/progress/FINDINGS.md` and one line in
   the PROJECT's CHANGELOG-HAM.md (night run self-heal; never the toolkit's, harvest carries it back); a decision → PROJECT.md. **Last step of Stage 7:** run
   `bin/harvest-learnings.sh <project-root>` from the toolkit clone; it drafts `contrib/inbox/<date>-project-gotchas.md`

@@ -34,7 +34,7 @@ url_port=$(printf %s "${MENDIX_MCP_URL:-}" | sed -nE 's#^https?://[^/:]+:([0-9]+
 port=${MENDIX_MCP_PORT:-${url_port:-$(cat "$root/.mendix-port" 2>/dev/null)}}
 tokf="$HOME/.mendix-mcp/$name.token"
 state="$root/.mendix-serve"; log="$state/server.log"; pidf="$state/server.pid"
-mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr "$root"/app/*.mpr 2>/dev/null | head -1)}
+if command -v find_project_mpr >/dev/null 2>&1; then mpr=$(find_project_mpr "$root"); else mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr "$root"/app/*.mpr 2>/dev/null | head -1)}; fi  # an older, project-edited mendix-bin.sh lacks find_project_mpr
 [ -n "$port" ] || { echo "mendix-serve: no port (MENDIX_MCP_PORT or .mendix-port)" >&2; exit 2; }
 
 alive() {
@@ -71,10 +71,15 @@ case "${1:-}" in
     mkdir -p "$state"; : > "$log"; chmod 600 "$log"
     case "$MENDIX" in *mendix-linux) ;; *) . "$(dirname "$0")/mendix-java.sh"; resolve_java25 || exit 1 ;; esac  # container mode never uses the host JDK
     cd "$root" || exit 1
+    # setsid (Linux; absent on macOS, then nohup alone): a server started from an agent's tool shell died when that
+    # shell exited, nohup or not, and status said "not running" (V 11.16.1, cloud Linux). In this non-interactive script
+    # the background child is not a group leader, so setsid does not fork and $! stays the server's pid.
+    detach=; command -v setsid >/dev/null 2>&1 && detach=setsid
     MENDIX_MCP_TOKEN=$(token) \
-      nohup "$MENDIX" run-mcp-server "$mpr" --http --port "$port" </dev/null >>"$log" 2>&1 &
+      $detach nohup "$MENDIX" run-mcp-server "$mpr" --http --port "$port" </dev/null >>"$log" 2>&1 &
     echo $! > "$pidf"
-    i=0; while [ $i -lt 30 ]; do grep -q "is listening" "$log" && break; alive || break; sleep 1; i=$((i+1)); done
+    # A cold first start of 0.0.7-beta (JVM + project load) can take longer than 30 s (field build 2026-12-09).
+    i=0; while [ $i -lt "${MENDIX_SERVE_WAIT:-120}" ]; do grep -q "is listening" "$log" && break; alive || break; sleep 1; i=$((i+1)); done
     if grep -q "is listening" "$log"; then
       echo "mendix-serve: listening on http://127.0.0.1:$port/mcp (pid $(cat "$pidf")), toolchain ${MENDIX_STUDIO_PRO_ROOT:-auto}"
       exit 0
