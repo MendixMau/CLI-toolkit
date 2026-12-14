@@ -164,6 +164,9 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
 - **A phone on an offline profile**: every entity its pages read needs an offline entity config, else the page calls the
   server offline (roostercommissie, nothing flagged it). On 11.12 `index.html?profile=Responsive` is ignored while a cached
   offline session exists (`localStorage.session`): give the phone user a way into the online app and a journey at 390 px.
+- **`(app-trace N)` returns at most the newest 50 traces, whatever N** (V 0.0.7-beta and 11.16.1: 110 runs, then
+  `(length (app-trace 500))` = 50). A before/after count of `M.F` over a full window stays flat (50 of 50 before and
+  after one more run): a flat count proves nothing then; read the newest trace (`(app-trace 1)`) right after the step.
 - **Demo users do not exist in a release package** (DTAP D, HSQLDB): journeys and the demo walkthrough there need real
   accounts, e.g. created by MxAdmin (roostercommissie). (V 0.0.7-beta)
 - **A REST Basic-auth service user has `WebServiceUser` false** (API role only): with true, every call is 401 (dispute).

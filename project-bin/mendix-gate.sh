@@ -24,6 +24,13 @@
 # Both read the saved files, so they work while bin/mendix-serve.sh holds the project. (save!) first: an unsaved
 # change is not gated. Every run appends one line to docs/progress/GATE-LOG.tsv (time, row, gate, result, seconds).
 # Exit: 0 pass · 1 gate failed (errors listed) · 2 could not run.
+# MERGE MARKER: check and build FAIL, before the CLI runs, while a `modeler-merge-marker` file sits beside the .mpr
+# the gate resolved (find_project_mpr: ./, app/, apps/<App>/ or MENDIX_PROJECT). `mendix merge` writes that 0-byte
+# file on a conflict it cannot resolve (exit 2, "1 conflict left in MINE, which keeps mine's side"); `mendix check`
+# still says 0 errors and a CLI (save!) keeps the file, so without this a PASS was recorded on an unfinished merge
+# (PR #47 probe 3 on 11.16.1; re-run on 0.0.7-beta, 2026-12-11: same). Only the PASS is refused: resolve in Studio
+# Pro (marker removal there UNVERIFIED), or restore the .mpr from git AND delete the untracked marker, then re-run.
+# `all` stops at the check FAIL. STOP row: skills/mendixcli-existing-app.md.
 root=$(cd "$(dirname "$0")/.." && pwd)
 . "$(dirname "$0")/mendix-bin.sh"; resolve_mendix_bin || true
 case "$MENDIX" in *mendix-linux) ;; *) . "$(dirname "$0")/mendix-java.sh"; resolve_java25 || exit 2 ;; esac  # container mode never uses the host JDK
@@ -48,7 +55,14 @@ mkdir -p "$root/docs/progress"; glog="$root/docs/progress/GATE-LOG.tsv"
 [ -s "$glog" ] || printf 'time\trow\tgate\tresult\tseconds\n' > "$glog"
 note() { printf '%s\t%s\t%s\t%s\t%s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$row" "$1" "$2" "$3" >> "$glog"; }
 
+merge_marker() {  # merge_marker <gate>: FAIL (one line + a GATE-LOG note) while the .mpr's dir holds the marker
+  [ -e "$(dirname "$mpr")/modeler-merge-marker" ] || return 0
+  echo "GATE $1 FAIL: unresolved merge: $(dirname "$mpr")/modeler-merge-marker exists (mendix merge left a conflict that mendix check cannot see). Resolve it in Studio Pro, or restore the .mpr from git and delete modeler-merge-marker, then re-run: skills/mendixcli-existing-app.md"
+  note "$1" FAIL 0; return 1
+}
+
 do_check() {
+  merge_marker check || return 1
   t0=$(date +%s); out=$("$MENDIX" check "$mpr" --gnu --fail-on error 2>&1); rc=$?; t=$(( $(date +%s) - t0 ))
   sum=$(echo "$out" | grep -E 'mendix check: diagnostics|The app contains' | tail -1)
   if [ $rc -eq 0 ]; then echo "GATE check PASS: $sum"; note check PASS "$t"; return 0; fi
@@ -142,6 +156,7 @@ print(" ".join(str(s.getsockname()[1]) for s in ss))') || { echo "package start 
 }
 
 do_build() {
+  merge_marker build || return 1
   out_dir=$(mktemp -d "${TMPDIR:-/tmp}/mendix-gate.XXXXXX") || return 2
   case "$out_dir/" in "$root"/*|"$(dirname "$root")/") echo "mendix-gate: refusing an output dir in or next to the project" >&2; return 2 ;; esac
   t0=$(date +%s); "$MENDIX" create-portable-package "$mpr" -o "$out_dir/app.zip" > "$out_dir/build.log" 2>&1; rc=$?

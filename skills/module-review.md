@@ -468,7 +468,10 @@ last model commit. It is owed as the `final-look` row in `bin/lib/obligations.ts
   with a `NOT DONE: <page> — <reason>` line per page not covered), `VALID AT:`, PROOF-OF-LOOK lines.
   Any model commit after `VALID AT` makes it stale, and the obligation is owed again. That is how
   "final" is checked mechanically. It needs `VALID AT:` (an unstamped final LOOK is FAULT) and one
-  `PROOF-OF-LOOK:` line per page, same rules as stage 5. It is not owed until gate-check's derived
+  `PROOF-OF-LOOK:` line per page, same rules as stage 5. One model: every screenshot is taken at the
+  `VALID AT` commit; module-LOOK shots from earlier commits are not reused (a report stitched from modules
+  shot at different commits judges no app that ever existed). A page no role can reach is a `NOT DONE:
+  <page> — unreachable: <why>` line, counted in M. It is not owed until gate-check's derived
   `## Current stage` readout reaches 6; a hand-written stage line keeps it owed.
 - **Reads, beyond stage 4:** every `Displayed fact:` row in `PROJECT.md`, against every page that
   shows the fact (`process-coherence-pass.md` pass 5). Every microflow a later script redefined,

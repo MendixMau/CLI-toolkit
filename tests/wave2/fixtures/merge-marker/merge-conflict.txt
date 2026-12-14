@@ -1,0 +1,12 @@
+merge Blank.mpr
+  Mine    mine2/Blank.mpr
+  Theirs  theirs/Blank.mpr
+  Base    base/Blank.mpr
+✔ Checked the versions
+✔ No file needed conversion
+
+── Conflicts (1) ───────────────────────────────────────────────────────────────────────────────────
+▲ warning Note  MyFirstModule  MergeContents  contents conflict, kept mine
+
+▲ 1 conflict left in mine2/Blank.mpr, which keeps mine's side of each
+  hint: open the project in Studio Pro to resolve them

@@ -504,6 +504,10 @@ _ob_negative_verdict() {
       frag="$(printf '%s' "$line" | grep -oiE -m1 '[0-9]+[[:space:]]+of[[:space:]]+[0-9]+' | head -1)"
       [ -n "$frag" ] || frag="$(printf '%s' "$line" | grep -oE -m1 '[0-9]+[[:space:]]*/[[:space:]]*[0-9]+' | head -1)"
       n="${frag%%[!0-9]*}"; m="${frag##*[!0-9]}"
+      # "0 of 0" proves nothing: it passed as N = M (field run build4 on 11.16.1, 2026-11-28, re-checked here).
+      if [ -n "$m" ] && [ "$m" -lt 1 ] 2>/dev/null; then
+        printf 'FAIL:"%s" counts 0 skeleton steps' "$frag"; return 0
+      fi
       if [ -n "$n" ] && [ -n "$m" ] && [ "$n" -lt "$m" ]; then
         printf 'INCOMPLETE:%s of %s rows' "$n" "$m"; return 0
       fi

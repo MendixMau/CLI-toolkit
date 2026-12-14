@@ -77,12 +77,14 @@ write it in `docs/progress/ASSUMPTIONS.md`.
 
 ## The walking skeleton (Stage 5 start, before the first module)
 
-`walking-skeleton.md`'s method with these commands: the project is already startable (in a harness arm the harness
-blank-fix did it, B-1..B-4; with `init-project.sh --blank` init did it; do not redo it; if a start still exits 111/104/101:
-gotchas §Running the app). One entity + access, one
-microflow, one page with a URL, one nav item, one demo user role → `bin/mendix-gate.sh all skeleton` →
-`(start-app! 'keep-data)` → curl the page bundle `dist/pages/<Module.Page>.js` for 200 → one journey with
-`tests/lib.js` → one screenshot opened and looked at → register line `Skeleton proven <date>: …` in PROJECT.md. The `skeleton` obligation (owner: build) reads `docs/skeleton-proof.md`, whose first line states the denominator (`N of N skeleton steps proven`) followed by one line per step with its evidence.
+`walking-skeleton.md`'s method with these commands: the project is already startable (init `--blank` or the harness
+did it, B-1..B-4: do not redo it; a start that exits 111/104/101: gotchas §Running the app). `docs/skeleton-proof.md`
+(the `skeleton` obligation, owner: build) starts `N of N skeleton steps proven` (N = 7 on this route; any shortfall is
+INCOMPLETE), then one line per step naming its proof; a step not done stays in the 7 as `NOT DONE: <why>` (field build2
+wrote 7 of 7 with step 2 undone). 1 entity + access: `(entity-access-view …)`. 2 the skeleton's own microflow, not the
+template's: `(microflow-view …)`. 3 a page: curl `dist/pages/<Module.Page>.js` 200 after `(start-app! 'keep-data)`.
+4 nav item: `(navigation-view …)`. 5 a demo user role signed in. 6 `bin/mendix-gate.sh all skeleton` PASS. 7 a
+`tests/lib.js` journey PASS and its screenshot, opened. Then `Skeleton proven <date>: …` in PROJECT.md.
 
 ## When MxBuild runs
 
