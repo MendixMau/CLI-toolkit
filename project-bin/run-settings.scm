@@ -1,6 +1,7 @@
 ;; run-settings.scm — makes a Mendix CLI 11.16 project startable by `mendix run-app` and (start-app!).
 ;;
-;; WHY (verified 2026-11-05 on Mendix CLI 11.16.0 + Studio Pro 11.16.0 Beta, blank app; NOT yet re-verified on 11.16.1: no MxBuild 11.16.1 on this Mac, see CLI-11.16.1-DIFF.md; keep running it):
+;; WHY (verified 2026-11-05 on Mendix CLI 11.16.0 + Studio Pro 11.16.0 Beta, blank app; re-verified 2026-12-09/10 on
+;; CLI 0.0.7-beta with an 11.12 app (roostercommissie) and 11.17 apps (packtrack, scratch app incl. an empty value)):
 ;;   - the runtime exits 104 "Missing microflow constant definitions" for any app with a constant (the blank app
 ;;     has two, from FeedbackModule): the launcher's dotted Application.Constants block is not read.
 ;;   - with constants fixed, it exits 101 "No database type defined": the dotted Database.* keys are not read either.
@@ -27,7 +28,10 @@
   (let loop ((vs (part rs-c 'constantValues)))
     (cond ((null? vs) #f)
           ((eq? (property (car vs) 'constant) n)
-           (let ((d (element (car vs) 'all))) (cadr (cadr (cadr (caddr d))))))
+           ;; (SharedValue (value "x")); an empty configured value is a bare (SharedValue), which crashed
+           ;; the old (cadr (cadr …)) with MML2002 (field round 4, packtrack). It means "", not the default.
+           (let ((sv (cadr (caddr (element (car vs) 'all)))))
+             (if (and (pair? (cdr sv)) (pair? (cadr sv))) (cadr (cadr sv)) "")))
           (else (loop (cdr vs))))))
 (define (rs-value n) (or (rs-config-value n) (list-ref (constant-view n) 3)))
 (define rs-names (map qualified-name (documents 'Constant)))

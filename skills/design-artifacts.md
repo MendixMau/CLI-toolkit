@@ -402,7 +402,10 @@ overflowing its card by 17-18 px at phone width, while each wireframe screenshot
    `PROOF-OF-LOOK: <route>@<width> = <screenshot path>` per screen-width (each file at least 10 KB).
 
 `gate-check.sh` reads PENDING until this report exists, and STALE once its hash is not the
-current prototype's, so any re-assembly is looked at again. "0 found of N measured" is
+current prototype's, so any re-assembly is looked at again. Wireframes with no assembled
+`design/prototype.html` read PENDING too, not N/A: assemble it (`node project-bin/assemble-prototype.js
+design`) and look. All four field builds of 2026-12 drew wireframes, never assembled them, and read
+N/A, so the wireframes themselves were never judged. N/A only when there are no wireframes. "0 found of N measured" is
 a pass; a count with no denominator is not.
 
 ---

@@ -113,15 +113,36 @@ P="$(mkproj t7 auto "" "")"
 # The scratch project has no intake, triage, KB or BRDs: stages P-2 are waived with a reason, so every stage
 # before 6 reads PASS, WAIVED or MANUAL, as on a finished field build.
 { sed -n '1,/^## Decisions/p' "$P/PROJECT.md"; echo; cat "$CAP"; echo
-  for st in P 0 1 2; do echo "Waived stage $st: fixture scaffold, not under test here"; done; } > "$P/PROJECT.md.new" && mv "$P/PROJECT.md.new" "$P/PROJECT.md"
+  for st in P 0 1 2; do echo "Waived stage $st: fixture scaffold, not under test here"; done
+  # Round 4: RC also needs every obligation discharged; the scaffold performs no pass, so each is waived.
+  for ob in $(awk -F'\t' '!/^#/ && NF>=9 && $1!="obligation" {print $1}' "$(dirname "$GATE")/lib/obligations.tsv"); do
+    echo "Waived obligation $ob: fixture scaffold, not under test here"; done
+} > "$P/PROJECT.md.new" && mv "$P/PROJECT.md.new" "$P/PROJECT.md"
 O="$(run "$P")"
 case "$(line "$O" 6)" in *FAIL*"underlying check: PASS"*) ok "captured register: Stage 6 verdict stays FAIL" ;; *) bad "captured register Stage 6: $(line "$O" 6)" ;; esac
 case "$O" in *"$RCL $want ✋ decision(s) await a person: PROJECT.md:"*) ok "the RELEASE CANDIDATE line names all $want ids" ;; *) bad "no/incorrect RC line: $(printf '%s\n' "$O" | grep 'RELEASE CANDIDATE')" ;; esac
 "$GATE" --no-html "$P" 6 >/dev/null 2>&1; rc=$?; [ "$rc" = 1 ] && ok "exit code unchanged (1)" || bad "exit $rc with a release candidate"
+# Round 4: the same register with the look obligation no longer waived: an owed pass holds the line back
+# (field: PackTrack printed RELEASE CANDIDATE while its look read STALE).
+sed -i.bak '/^Waived obligation look:/d' "$P/PROJECT.md"; rm -f "$P/PROJECT.md.bak"; O="$(run "$P")"
+case "$O" in *"$RCL"*) bad "RC printed while the look obligation is owed" ;; *) ok "no RC line while an obligation is owed" ;; esac
+case "$O" in *"Stage 6: NOT A RELEASE CANDIDATE"*"look PENDING"*) ok "says which obligation holds it (look PENDING)" ;; *) bad "no NOT-A-RC line naming look: $(printf '%s\n' "$O" | grep 'RELEASE CANDIDATE')" ;; esac
+echo "Waived obligation look: fixture scaffold, not under test here" >> "$P/PROJECT.md"
+# Round 4 (composition review): the register's Current stage line is an EARLIER run's readout. This is
+# the line ham-build-packtrack @ f17e8a6 carried (verbatim) while the same gate-check printed Stage 6;
+# final-look must be judged at this run's derived stage, not at the line's "Stage 5".
+cp "$P/PROJECT.md" "$P/PROJECT.md.keep"
+sed -i.bak '/^Waived obligation final-look:/d' "$P/PROJECT.md"; rm -f "$P/PROJECT.md.bak"
+printf '\n## Current stage\n\n%s\n' '**Stage 5 — Build**, in progress (manual gate: its verdict is a Decisions row, not a file) — gates passed: P, 0, 1, 2, 3, 4 · manual: 5 (derived by gate-check on 2026-12-09; re-run it rather than editing this line).' >> "$P/PROJECT.md"
+O="$(run "$P")"
+case "$O" in *"NOT YET DUE — owed from stage 6; the register's Current stage is 5"*) bad "final-look still judged at the register's stale Stage 5" ;; *) ok "final-look not judged at the register's stale 'Stage 5' line (PackTrack's real line)" ;; esac
+case "$O" in *"Obligation final-look (re-read at this run's Stage 6) PENDING"*) ok "final-look re-read at this run's Stage 6: PENDING" ;; *) bad "no final-look re-read" "$(printf '%s\n' "$O" | grep final-look)" ;; esac
+case "$O" in *"NOT A RELEASE CANDIDATE"*"final-look PENDING"*) ok "the RC line names final-look PENDING, not NOT-YET-DUE" ;; *) bad "RC line" "$(printf '%s\n' "$O" | grep 'RELEASE CANDIDATE')" ;; esac
+mv "$P/PROJECT.md.keep" "$P/PROJECT.md"
 # The same register with Stage 2 no longer waived: no BRD validation, Stage 2 PENDING → no candidate.
 sed -i.bak '/^Waived stage 2:/d' "$P/PROJECT.md"; rm -f "$P/PROJECT.md.bak"; O="$(run "$P")"
 case "$(line "$O" 2)" in *PENDING*) ok "Stage 2 PENDING with its waiver removed" ;; *) bad "Stage 2: $(line "$O" 2)" ;; esac
-case "$O" in *"RELEASE CANDIDATE"*) bad "RC printed while Stage 2 is PENDING" ;; *) ok "no RC line while an earlier stage is PENDING" ;; esac
+case "$O" in *"$RCL"*) bad "RC printed while Stage 2 is PENDING" ;; *) ok "no RC line while an earlier stage is PENDING" ;; esac
 case "$(line "$O" 6)" in *FAIL*"underlying check: PASS"*) ok "Stage 6 itself unchanged (FAIL, underlying PASS)" ;; *) bad "Stage 6: $(line "$O" 6)" ;; esac
 P="$(mkproj t7b auto "$AUTO3" "$AUTO4")"; rm -f "$P/test-report.html"; O="$(run "$P")"
 case "$O" in *"RELEASE CANDIDATE"*) bad "RC printed while a Stage 6 check itself is not green: $(line "$O" 6)" ;; *) ok "no RC line while a Stage 6 check is not green" ;; esac

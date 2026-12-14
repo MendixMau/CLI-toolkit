@@ -191,7 +191,7 @@ _script_rules() {  # $1 = directory, $2... = prefixes ("./bin/", "bash bin/", ..
   for f in "$dir"/*.sh; do
     [ -f "$f" ] || continue
     n="${f##*/}"
-    case "$n" in exec.sh|*[\*\ \(\)]*) continue ;; esac  # exec.sh is listed first, always
+    case "$n" in exec.sh|*[\*\ \(\)]*) continue ;; esac  # exec.sh: cut on this fork, never allowed
     # Scripts that record a person's decision about what the agent may do keep prompting: an
     # allow rule would let an agent widen its own permissions (`--profile full` adds a bare
     # `Bash`). init-project.sh is one of them: it runs the harness installer with the profile
@@ -205,18 +205,12 @@ _script_rules() {  # $1 = directory, $2... = prefixes ("./bin/", "bash bin/", ..
     for p in "$@"; do printf '%s\n' "Bash($p$n *)"; done
   done
 }
-ENTRIES_SHARED=(
-  "Bash(./bin/exec.sh *)"
-  "Bash(bin/exec.sh *)"
-  "Bash(bash bin/exec.sh *)"
-)
+# HAM fork: no bin/exec.sh and no ./mxcli allow rules (both cut, LEAN.md); the per-script rules
+# below cover the Mendix CLI net in bin/. Field round 4: sync printed them as "missing" on every clone.
+ENTRIES_SHARED=()
 while IFS= read -r _r; do [ -n "$_r" ] && ENTRIES_SHARED+=( "$_r" ); done <<EOF_RULES
 $(_script_rules "$PROJECT_DIR/bin" "./bin/" "bin/" "bash bin/")
 EOF_RULES
-ENTRIES_SHARED+=(
-  "Bash(./mxcli *)"
-  "Bash(mxcli *)"
-)
 # LOCAL: embeds $TOOLKIT_ROOT, an absolute path under this machine's home directory — per-machine
 # only, never committed. See the header note above. exec.sh is the project's copy, not this one.
 ENTRIES_LOCAL=()
@@ -663,7 +657,7 @@ if [ "$HOOKS_ONLY" -eq 1 ]; then
   _merge_group "$SETTINGS" "$SIDECAR" "$MODE" "$HOOKS" 0 0
   exit $?
 fi
-_merge_group "$SETTINGS" "$SIDECAR" "$MODE" "$HOOKS" "${#ENTRIES_SHARED[@]}" "${#DENY[@]}" "${ENTRIES_SHARED[@]}" "${DENY[@]}" ${ASK[@]+"${ASK[@]}"} || RC=$?
+_merge_group "$SETTINGS" "$SIDECAR" "$MODE" "$HOOKS" "${#ENTRIES_SHARED[@]}" "${#DENY[@]}" ${ENTRIES_SHARED[@]+"${ENTRIES_SHARED[@]}"} "${DENY[@]}" ${ASK[@]+"${ASK[@]}"} || RC=$?
 _merge_group "$SETTINGS_LOCAL" "$SIDECAR_LOCAL" "$MODE" "" "${#ENTRIES_LOCAL[@]}" 0 ${ENTRIES_LOCAL[@]+"${ENTRIES_LOCAL[@]}"} || {
   RC2=$?
   [ "$RC2" -gt "$RC" ] && RC=$RC2

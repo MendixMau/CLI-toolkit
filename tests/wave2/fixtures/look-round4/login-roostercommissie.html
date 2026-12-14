@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="nl">
+    <head>
+        <meta charset="utf-8" />
+        <title>Aanmelden · Mijn Roostercommissie</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+
+        {{themecss}} {{appicons}} {{manifest}} {{startupimages}}
+        <style>
+            /* Sign-in page in the Roostercommissie design tokens (design/ds.css): yellow band, navy text. */
+            :root { --rc-yellow-500: #FCCB1E; --rc-yellow-100: #FFF6D6; --rc-navy-900: #0B1F6B; --rc-navy-700: #1A3391;
+                    --rc-grey-50: #F3F4F7; --rc-grey-300: #C9CDD6; --rc-grey-700: #3F4652; --rc-red-600: #C81E33; --rc-red-100: #FDE7EA; }
+            html, body { height: 100%; margin: 0; background: var(--rc-grey-50); }
+            .rc-login { min-height: 100%; display: flex; font-family: inherit; color: var(--rc-navy-900); }
+            .rc-login-brand { flex: 1 1 50%; background: var(--rc-yellow-500); display: flex; flex-direction: column;
+                              justify-content: center; padding: 48px 64px; box-sizing: border-box; }
+            .rc-mark { width: 64px; height: 64px; margin-bottom: 24px; }
+            .rc-wordmark { font-size: 40px; line-height: 1.1; font-weight: 800; margin: 0 0 16px; letter-spacing: -0.5px; }
+            .rc-tagline { font-size: 18px; line-height: 1.5; margin: 0; max-width: 28em; color: var(--rc-navy-700); }
+            .rc-login-form { flex: 1 1 50%; display: flex; align-items: center; justify-content: center; padding: 48px 24px; box-sizing: border-box; }
+            .rc-card { width: 100%; max-width: 380px; background: #fff; border-radius: 12px; padding: 32px;
+                       box-shadow: 0 2px 12px rgba(11, 31, 107, 0.08); box-sizing: border-box; }
+            .rc-card h2 { margin: 0 0 24px; font-size: 24px; font-weight: 700; color: var(--rc-navy-900); }
+            .rc-card .form-group { margin-bottom: 16px; }
+            .rc-card .control-label { display: block; font-weight: 600; margin-bottom: 6px; color: var(--rc-grey-700); }
+            .rc-card .inputwrapper { position: relative; }
+            .rc-card .form-control { width: 100%; box-sizing: border-box; height: 44px; padding: 8px 40px 8px 12px; font-size: 16px;
+                                     border: 1px solid var(--rc-grey-300); border-radius: 8px; }
+            .rc-card .form-control:focus { border-color: var(--rc-navy-700); outline: 2px solid var(--rc-yellow-500); outline-offset: 1px; }
+            .rc-card .inputwrapper .glyphicon { position: absolute; right: 12px; top: 13px; color: var(--rc-grey-700); }
+            .rc-card #loginButton { width: 100%; height: 48px; margin-top: 8px; border: 0; border-radius: 8px; font-size: 16px; font-weight: 700;
+                                    background: var(--rc-navy-900); color: #fff; }
+            .rc-card #loginButton:hover, .rc-card #loginButton:focus { background: var(--rc-navy-700); }
+            .rc-card #loginMessage { display: none; background: var(--rc-red-100); color: var(--rc-red-600); border: 0; border-radius: 8px; padding: 10px 12px; margin-bottom: 16px; }
+            .rc-card #loginMessage:not(:empty) { display: block; }
+            /* the Atlas login styles lay label and input side by side on wide screens: stack them as on the phone */
+            .rc-card .form-group { display: flex !important; flex-direction: column; align-items: stretch; }
+            .rc-card .control-label { width: auto !important; flex: none !important; max-width: none !important; white-space: normal; overflow: visible; text-overflow: clip; text-align: left; }
+            .rc-card .inputwrapper { width: 100% !important; flex: none !important; }
+            .rc-card .form-control { padding: 8px 12px 8px 40px; }
+            .rc-card .inputwrapper .glyphicon { left: 12px; right: auto; }
+            .rc-foot { margin-top: 20px; font-size: 13px; color: var(--rc-grey-700); text-align: center; }
+            @media (max-width: 767px) {
+                .rc-login { flex-direction: column; }
+                .rc-login-brand { flex: 0 0 auto; padding: 24px 16px; flex-direction: row; align-items: center; gap: 12px; }
+                .rc-mark { width: 40px; height: 40px; margin: 0; flex: 0 0 auto; }
+                .rc-wordmark { font-size: 22px; margin: 0; }
+                .rc-tagline { display: none; }
+                .rc-login-form { align-items: flex-start; padding: 24px 16px; }
+                .rc-card { padding: 24px 20px; }
+            }
+        </style>
+    </head>
+
+    <body>
+        <div class="rc-login">
+            <div class="rc-login-brand">
+                <svg class="rc-mark" viewBox="0 0 64 64" role="img" aria-label="Mijn Roostercommissie">
+                    <rect x="4" y="10" width="56" height="50" rx="10" fill="#0B1F6B" />
+                    <rect x="4" y="10" width="56" height="14" rx="7" fill="#1A3391" />
+                    <rect x="16" y="4" width="6" height="14" rx="3" fill="#0B1F6B" />
+                    <rect x="42" y="4" width="6" height="14" rx="3" fill="#0B1F6B" />
+                    <path d="M20 40 l8 8 l16 -16" stroke="#FCCB1E" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <div>
+                    <p class="rc-wordmark">Mijn Roostercommissie</p>
+                    <p class="rc-tagline">Je rooster, ruilen met collega's, je dossier en de roostercommissie — op één plek. Ook onderweg.</p>
+                </div>
+            </div>
+            <div class="rc-login-form">
+                <div class="rc-card">
+                    <h2 id="loginHeader">Aanmelden</h2>
+                    <form id="loginForm" class="loginpage-form" autocomplete="off">
+                        <div>
+                            <div id="loginMessage" class="alert alert-danger"></div>
+                            <div class="form-group">
+                                <label class="control-label" id="usernameLabel" for="usernameInput">Gebruikersnaam</label>
+                                <div class="inputwrapper">
+                                    <input
+                                        id="usernameInput"
+                                        class="form-control"
+                                        type="text"
+                                        placeholder="Gebruikersnaam"
+                                        autocorrect="off"
+                                        autocapitalize="none"
+                                        autocomplete="off"
+                                    />
+                                    <span class="glyphicon glyphicon-user"></span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="control-label" id="passwordLabel" for="passwordInput">Wachtwoord</label>
+                                <div class="inputwrapper">
+                                    <input
+                                        id="passwordInput"
+                                        class="form-control"
+                                        type="password"
+                                        placeholder="Wachtwoord"
+                                        autocorrect="off"
+                                        autocapitalize="none"
+                                        autocomplete="off"
+                                    />
+                                    <span class="glyphicon glyphicon-eye-close" id="passwordToggle"></span>
+                                </div>
+                            </div>
+                            <button id="loginButton" type="submit" class="btn btn-lg">Aanmelden</button>
+                        </div>
+                    </form>
+                    <p class="rc-foot">Geen account of wachtwoord kwijt? Vraag het de beheerder van je standplaats.</p>
+                </div>
+            </div>
+        </div>
+
+        <script src="js/login_i18n.js?{{cachebust}}"></script>
+        <script src="js/login.js?{{cachebust}}"></script>
+        <script src="js/toggle-password.js?{{cachebust}}"></script>
+    </body>
+</html>

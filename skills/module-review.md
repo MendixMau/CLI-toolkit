@@ -99,7 +99,16 @@ built, never opened by any journey) and a grid on a module that simply was not r
 Both were invisible to a report that enumerated only what ran.
 
 Record the page set and its size in the report. `12 of 12 pages reviewed` is a claim.
-`reviewed the module` is not.
+`reviewed the module` is not. The headline's N counts pages covered, not pages re-shot this pass;
+each page not covered gets one line, or the obligation reads DENOMINATOR SHORT:
+`NOT DONE: Committee.Question_Edit — UNREACHED, no journey opens it`.
+
+**The sign-in page is in the set** when `theme/web/login.html` exists (a static file, so no
+`(documents ...)` lists it): shoot it signed out at 1280 and 390 and cite
+`PROOF-OF-LOOK: theme.login@1280 = …` and `@390` (`<App>.theme.login` per app) in a `ui-review-*.html`
+report; a final-look report does not count. The obligation FAILs while it is still the stock Atlas
+template (stock image, "mx" `logo.png`): brand it, then shoot it — all four field builds shipped it.
+An ASSUMED `Accepted divergence` releases the module close, not the release: a person confirms it.
 
 **Order, not selection.** When `tests/e2e/page-audit.js` has run, open the screenshots in the
 order of `tests/e2e/artifacts/page-audit-look-order.txt`: worst first (fault, then fail, then by
@@ -199,6 +208,16 @@ region missing, is the hierarchy inverted, did an affordance the wireframe impli
 built. *A page can have a perfect class sweep and still be the wrong page.* Divergence is not
 automatically a defect — a deliberate improvement is fine — but it is always a **finding to
 state**, so someone can confirm it was deliberate.
+
+**Write one verdict line per looked-at page** when the project has wireframes:
+`WIREFRAME-MATCH: <Module>.<Page> = match | diverges: <what> | no wireframe`. `diverges` is for a
+**structural** divergence: a missing region or container, KPIs not as tiles, an inverted hierarchy,
+a missing field. It blocks the module close and the look obligation until a later section says
+`match` or PROJECT.md carries `Accepted divergence <Module>/<Page>: <reason>` (CONFIRMED; ASSUMED
+under `Interview mode: auto`). **Severity never downgrades a structural divergence to a
+non-blocking P2.** *Failure: "P2 Home still diverges from the wireframe: plain text KPIs, no KPI
+tiles, no maintenance/packing/activity lists" sat through several passes and the build shipped as
+RELEASE CANDIDATE.*
 
 **2 — Against the design system, always**, including on pages that have a wireframe. A page built
 from no design input at all (common with native Mendix Workflow UI, which arrives unstyled) is a
@@ -372,7 +391,8 @@ Reports dated before 2026-08-23 predate the rule and are left alone.
 after `VALID AT` invalidates stage 4 for that module — the module is no longer "reviewed", it is
 "reviewed as of a model that no longer exists". The check is one command:
 `git log --oneline <valid-at-hash>..HEAD -- <the .mpr> scripts/` — any output
-means re-run stage 4 before citing the report. Measured consequence, 2026-08-22: a month-old
+means re-run stage 4 before citing the report. A theme-only commit (`app/theme/**`) re-owes the
+LOOK too, never the journeys; a theme fix committed with the report is the review's own. Measured consequence, 2026-08-22: a month-old
 green report was cited for a page that several later build sessions had changed underneath it,
 and the page in front of the user matched nothing in the report.
 
@@ -444,7 +464,8 @@ multi-task fix run is one read-only stage 4 pass over **every page, as every rol
 last model commit. It is owed as the `final-look` row in `bin/lib/obligations.tsv`.
 
 - **Report:** `design/ui-reviews/final-look-<YYYY-MM-DD>.html`, same format as stage 5: the
-  headline's denominator ("38 of 38 pages, 4 of 4 roles"), `VALID AT:`, PROOF-OF-LOOK lines.
+  headline's denominator ("38 of 38 pages, 4 of 4 roles"; N = pages covered, not re-shot this pass,
+  with a `NOT DONE: <page> — <reason>` line per page not covered), `VALID AT:`, PROOF-OF-LOOK lines.
   Any model commit after `VALID AT` makes it stale, and the obligation is owed again. That is how
   "final" is checked mechanically. It needs `VALID AT:` (an unstamped final LOOK is FAULT) and one
   `PROOF-OF-LOOK:` line per page, same rules as stage 5. It is not owed until gate-check's derived

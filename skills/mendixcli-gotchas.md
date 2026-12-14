@@ -46,8 +46,9 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
 ## Server and sessions
 
 - **A cloud session that is already running never gets the `mendix` MCP tools** (#30): `.mcp.json` is read when Claude Code
-  starts, before `bin/mendix-serve.sh start`. Use `bin/mcp-call.py read|apply '<forms>' --project <App>` from the shell,
-  `(start-app! 'keep-data)` included; it closes its session, so the next call is not refused with 409 (V 0.0.7-beta, 2026-12-09).
+  starts, before `bin/mendix-serve.sh start`. Use `python3 bin/mcp-call.py read|apply '<forms>' --project <App>` from the shell,
+  `(start-app! 'keep-data)` included; it reads `.mendix-port` and the token file itself (no `eval`) and closes its session, so
+  the next call is not refused with 409 (V 0.0.7-beta, 2026-12-09).
 - **An 11.12 app needs JDK 21** (CE6208, "needs Java 21"); 11.16+ needs 25. `bin/mendix-java.sh` reads
   `mendix show-java-version` and picks it (V 0.0.7-beta, 2026-12-09).
 
@@ -107,8 +108,17 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
 - First `check-build` after new microflows can report a false CE0108/CE0115; a second build with no change is clean.
   Rerun once before you fix. (rc.10)
 
-- **A demo-user password is model content**: `(set-demo-users! #f)` leaves it in `app/` (one build pushed it in 10
-  commits). Remove the demo users and grep `app/` before every commit: build loop, "Demo passwords". (V 0.0.7-beta)
+- **Model secrets**: every password a row substitutes (demo users, a REST service account, constant defaults) is model
+  content and is committed with `app/`; `(set-demo-users! #f)` leaves it (packtrack: 10 commits). Before committing the
+  app folder: real values out, `CHANGE-ME-*` placeholders in, grep proves 0 hits (dispute: 17 hits in 5 models, then a
+  scrubbed snapshot). Build loop, "Demo passwords". (V 0.0.7-beta)
+- **The template's `adminPassword` is a placeholder only**: the real MxAdmin password is `runtime.adminUser.password` per
+  environment (packtrack: runtime value 200, model value 401; V 11.17). A literal in ProjectSecurity ships to every deployment.
+- **A probe that "refuses" needs a positive control.** 11.17 strict mode has no raw `commit`/`delete` client action (560),
+  and a crafted /xas/ call without the CSRF token gets 401 for every role, so a test accepting 401/560 passed for all
+  (packtrack T-21, purchase-requests T-19). Replay a captured call in the same session as the RIGHT role first; it must succeed.
+- **Options after `--` are file names**: `grep -rlF -- "$V" app/ --exclude-dir=x` exits 2, which `if grep` reads as "not
+  found", so a leak scan passed with no check. Options before `--`; run every scan once on a value known to be there. (packtrack)
 - **Never `<cmd> | grep -q` under `set -o pipefail`**: grep exits on the first match, the writer dies of SIGPIPE, the
   pipeline fails and `set -e` stops the script mid-way (a demo script died after writing the secret, before clearing it).
   Capture, then match: `out=$(python3 bin/mcp-call.py apply ...); case "$out" in *saved*) ;; *) exit 1 ;; esac`. (2026-12-09)
@@ -146,9 +156,19 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
 - **Two enabled scheduled events stop the runtime** (11.16.1: `set-scheduled-event!` accepts them with only info CI8436; whether the HOCON bug is fixed is UNVERIFIED, no run possible; keep one enabled until tested) (HOCON "Key … may not be followed by token" in StudioPro.conf):
   keep at most one enabled for local runs. (rc.2)
 - **Trial runtime licence**: 6 concurrent sessions; Playwright runs that skip sign-out leak them → HTTP 560 at
-  sign-in. The journey lib signs out; a jam is cleared by a restart (`keep-data`). (rc.10)
+  sign-in. The journey lib signs out; on 0.0.7-beta the seats survive a `keep-data` restart: only an empty-database start
+  (`(stop-app!)`, then `(start-app!)`) frees them (roostercommissie). (rc.10)
 - A project-root `package.json` with `"type": "commonjs"` breaks MxBuild's web bundle: keep Playwright in `tests/`
-  with its own package.json. (rc.10)
+  with its own package.json. (rc.10) A preinstalled Playwright (cloud containers) is used as is: no `npm install`, which
+  adds a version whose browsers are not installed (packtrack); init and sync say which one node resolves.
+- **A phone on an offline profile**: every entity its pages read needs an offline entity config, else the page calls the
+  server offline (roostercommissie, nothing flagged it). On 11.12 `index.html?profile=Responsive` is ignored while a cached
+  offline session exists (`localStorage.session`): give the phone user a way into the online app and a journey at 390 px.
+- **Demo users do not exist in a release package** (DTAP D, HSQLDB): journeys and the demo walkthrough there need real
+  accounts, e.g. created by MxAdmin (roostercommissie). (V 0.0.7-beta)
+- **A REST Basic-auth service user has `WebServiceUser` false** (API role only): with true, every call is 401 (dispute).
+- **Anonymous access + the template home page**: an anonymous API role makes "Welcome to your homepage" the landing page
+  at `/` (dispute: 4 of 5 apps). Make the default home page the sign-in, or not viewable by the anonymous role.
 
 ## Building
 
@@ -176,7 +196,8 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
   first, or dry-run through `mcp__mendix__read`. (V 11.16)
 - **Shared-connection definitions**: `define` of a name twice in one script is MML1007; a helper's definitions stay
   on the connection, so prefix them per row. (V 11.16)
-- **An enabled scheduled event does not run locally** (B-11): "Synchronizing scheduled events: None" in the start log.
+- **An enabled scheduled event does not run locally** (B-11; 11.16.0 only: on 0.0.7-beta with an 11.12 app a plain
+  enabled event ran every minute under `start-app!`, roostercommissie T-03): "Synchronizing scheduled events: None" in the start log.
   Custom settings `ScheduledEventExecution` SPECIFIED + `MyScheduledEvents` make the runtime run them, BUT then every
   MxBuild package build fails "Argument_AddingDuplicateWithKey, ScheduledEventExecution" (or MyScheduledEvents) (B-12).
   Working route: no such custom settings; a Java action timer (`java.util.concurrent.ScheduledExecutorService`,
@@ -235,5 +256,5 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
 - **Seed data and run a microflow on a running app (V 11.16.1, Linux 2026-11-18).** `(run-microflow! 'Mod.Flow)` through `apply`, microflow with no parameters, runs as the system user and answers `(finished (ms 18.65))` or `(failed "message" (ms n))`. Seed with a seed microflow plus that call. It returns no data: to read data back, write an assert microflow that fails (`parseInteger('...found ' + toString($n))` in a branch; an error end event straight after a decision is CE0710, it must sit in an error-handling branch) and read `finished` vs `failed`. Only on an app started by `start-app!` (tracing agent); the packaged app from `bin/start` has none: seed that one with an after-startup microflow (RuntimeSettings `afterStartupMicroflow`) or psql. Evidence: `ham/SMOKE-LINUX-11.16.1.md`.
 - **`.mcp.json` from `init-project.sh` works with Claude Code** (2.1.327, V 11.16.1): `${MENDIX_MCP_URL}` and the Bearer header expand from the environment (`eval "$(bin/mendix-serve.sh env)"; export MENDIX_MCP_URL MENDIX_MCP_TOKEN`), and plain `claude -p` in the project reads `read`/`apply` with no `--mcp-config`. In interactive `claude`, `claude mcp list` shows the project server as "Pending approval" until it is approved once. The server's own skill makes the agent ask before the first write: an unattended prompt must state the decisions (module, access, names). `KitApp` (the project name) is not a module: the blank app's modules are Administration, MyFirstModule and the Marketplace ones.
 - **Helper branch flow works** (V 11.16.1): `(branch! 'h-x)`, `apply --branch h-x` with `(add-entity! (unit 'DomainModel 'Mod) 'E)` `(add-attributes! 'Mod.E '((Label String)))`, `(merge! 'h-x 'check)` answers `(mergeable h-x)`, `(merge! 'h-x)` `(merged h-x ...)`, then `(save!)` alone. `add-entity!` with a bare symbol is MML1003.
-- **`mendix download-toolchain`** (no argument = 11.16.1) is the Linux route to MxBuild: ~820 MB into `~/.local/share/mendix-cli/toolchain/`. After a build a Gradle daemon (java, from that folder) stays running: `pkill -f gradle-daemon-main` when done. (V 11.16.1)
-- **Data survives a restart on 11.16.1, on both routes (issue #11, V 11.16.1, Linux 2026-11-18).** PostgreSQL package route: row id and `System.User` ids identical after stop/start (`bin/mendix-postgres-run.sh` twice on the same package dir and database). Dev route: `(start-app! 'keep-data)` keeps the built-in database, plain `(start-app!)` starts empty. Evidence and limits: `ham/DB-PERSISTENCE.md`. (Observed once, Linux x64, PostgreSQL 16; macOS and other Postgres majors not tested.)
+- **`mendix download-toolchain`** (no argument = 11.16.1) is the Linux route to MxBuild: ~820 MB into `~/.local/share/mendix-cli/toolchain/`. After a build a Gradle daemon (java, from that folder) stays running: `kill $(pgrep -f gradle-daemon-main)` when done (the project settings deny `pkill`). (V 11.16.1)
+- **Data survives a restart on 11.16.1, on both routes (issue #11, V 11.16.1, Linux 2026-11-18).** PostgreSQL package route: row id and `System.User` ids identical after stop/start (`bin/mendix-postgres-run.sh` twice on the same package dir and database). Dev route: `(start-app! 'keep-data)` keeps the built-in database; an empty one needs `(stop-app!)`, then `(start-app!)` (on 0.0.7-beta a plain `(start-app!)` on a running app is a restart that keeps the data: roostercommissie, purchase-requests). Evidence and limits: `ham/DB-PERSISTENCE.md`. (Observed once, Linux x64, PostgreSQL 16; macOS and other Postgres majors not tested.)

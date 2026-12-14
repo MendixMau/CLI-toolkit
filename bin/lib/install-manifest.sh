@@ -21,13 +21,13 @@
 # Agents installed into <project>/.claude/agents/. Explicit, NOT a glob over agents/*.md —
 # a glob installs any doc that happens to sit in agents/ as an extra agent, and one without
 # YAML frontmatter is silently broken in the target project.
-MXTK_AGENTS="ba-agent.md architect-agent.md build-agent.md gate-agent.md test-agent.md review-agent.md check-agent.md"
+MXTK_AGENTS="ba-agent.md architect-agent.md build-agent.md gate-agent.md test-agent.md review-agent.md check-agent.md judge-agent.md"
 
 # Stage subsets for init-agents.sh. Their union MUST equal MXTK_AGENTS — asserted below,
 # so a new agent added to MXTK_AGENTS and forgotten here fails loudly at source time
 # instead of quietly never being scaffolded (the exact failure this file was written for).
 MXTK_AGENTS_STAGE_P="ba-agent.md architect-agent.md"
-MXTK_AGENTS_STAGE_BUILD="build-agent.md gate-agent.md test-agent.md review-agent.md check-agent.md"
+MXTK_AGENTS_STAGE_BUILD="build-agent.md gate-agent.md test-agent.md review-agent.md check-agent.md judge-agent.md"
 
 # Scripts copied from toolkit project-bin/ into <project>/bin/, in three groups:
 #   1-7  the crash net            snapshot / restore / guarded exec / SP handling
@@ -131,7 +131,9 @@ MXTK_AGENTS_STAGE_BUILD="build-agent.md gate-agent.md test-agent.md review-agent
 # its own directory. It puts back units a write changed only in XPath whitespace (mxcli#1596).
 # mendix-bin.sh joined on 2026-11-25: mendix-gate/-serve, app-run and row source it as their sibling
 # (resolve_mendix_bin, find_project_mpr), so sync must refresh it with them; init already installed it.
-MXTK_PROJECT_BIN="process-map.js process-map.template.html assemble-prototype.js prototype-route.js check-prototype-links.js _common.sh _claims.sh look-ledger.sh look-shots.js harness-scan.sh check-root-clean.sh coverage-preflight.sh progress-report.py done-drift-check.sh render-improvement-register.sh check-design-portability.sh check-design-reaches-app.sh check-staged-secrets.sh mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh mcp-call.py run-settings.scm mendix-linux mendix-container.sh mendix-java.sh mendix-bin.sh mendix-postgres-run.sh"
+# judge-app.sh, judge-video.js, judge-report.js + judge-report.template.html joined on 2026-12-11 (skills/build-judge.md): the judge
+# agent runs them in the project; the report pair reads its template from its own directory.
+MXTK_PROJECT_BIN="process-map.js process-map.template.html assemble-prototype.js prototype-route.js check-prototype-links.js _common.sh _claims.sh look-ledger.sh look-shots.js harness-scan.sh check-root-clean.sh coverage-preflight.sh progress-report.py done-drift-check.sh render-improvement-register.sh check-design-portability.sh check-design-reaches-app.sh check-staged-secrets.sh mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh mcp-call.py run-settings.scm mendix-linux mendix-container.sh mendix-java.sh mendix-bin.sh mendix-postgres-run.sh judge-app.sh judge-video.js judge-report.js judge-report.template.html"
 
 # Files in project-bin/ that are deliberately NOT installed into projects. The reverse check
 # below flags anything named by NEITHER list, so a new file in project-bin/ has to be either
@@ -142,7 +144,7 @@ MXTK_PROJECT_BIN="process-map.js process-map.template.html assemble-prototype.js
 # installed because a PROJECT runs it. report-disposition-check.sh is run by gate-check.sh out of
 # the toolkit clone, so a project copy would be a second copy nothing calls — which is how the
 # per-script lists drifted in the first place.
-MXTK_PROJECT_BIN_NOINSTALL="report-disposition-check.sh coverage-check-all.sh ts-sync.sh journeys-lib.js ham-linux.Dockerfile mendixcli-pack.sh"  # mendixcli-pack.sh: installed by init-project.sh with an MXTK_ROOT substitution; sync must not drift-check or overwrite it. journeys-lib.js: init installs it as tests/lib.js. ham-linux.Dockerfile: the image source, built from the toolkit clone. gate-check.sh runs it from the TOOLKIT clone ($TOOLKIT_DIR/project-bin/, gate-check.sh:2149), never from a project copy — installing it would create a second copy nothing calls; coverage-check-all.sh is run by review-module.sh through its _tool lookup (beside it, then the toolkit clone), so a project copy is optional and nothing calls it from bin/; ts-sync.sh is a toolkit-side transplant helper marked UNPROVEN and SUPERSEDED in its header (#381)
+MXTK_PROJECT_BIN_NOINSTALL="report-disposition-check.sh coverage-check-all.sh ts-sync.sh journeys-lib.js ham-linux.Dockerfile mendixcli-pack.sh"  # mendixcli-pack.sh: installed verbatim by init-project.sh (it finds the toolkit itself: MXTK_ROOT, beside it, or PROJECT.md Toolkit:); kept off this list so sync does not drift-check copies an older init wrote with a baked-in path. journeys-lib.js: init installs it as tests/lib.js. ham-linux.Dockerfile: the image source, built from the toolkit clone. gate-check.sh runs it from the TOOLKIT clone ($TOOLKIT_DIR/project-bin/, gate-check.sh:2149), never from a project copy — installing it would create a second copy nothing calls; coverage-check-all.sh is run by review-module.sh through its _tool lookup (beside it, then the toolkit clone), so a project copy is optional and nothing calls it from bin/; ts-sync.sh is a toolkit-side transplant helper marked UNPROVEN and SUPERSEDED in its header (#381)
 
 # --- Starlark lint rules -----------------------------------------------------------------
 # Copied from toolkit lint-rules/ into <project>/.claude/lint-rules/. Two lists, because the

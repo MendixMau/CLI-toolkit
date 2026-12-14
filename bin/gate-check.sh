@@ -2269,6 +2269,16 @@ check_stage_5() {
     src=" (from the committed docs/progress/look-summary.tsv, $(awk -F'\t' '$1=="as-of"{print "as of " $2; exit}' "$summ"); the ledger is not in this checkout)"
   fi
   [ -n "$scope" ] && rows="$(printf '%s\n' "$rows" | awk -F'\t' -v m="$scope" 'index($2, m ".") == 1')"
+  # Round 4: a structural divergence from the wireframe that a LOOK recorded (WIREFRAME-MATCH ...
+  # = diverges) and nobody fixed or accepted holds the module close. Read from the obligation
+  # check, which ran above (MXTK_OB_DIVERGE). Field: PackTrack's "P2 Home still diverges from the
+  # wireframe: plain text KPIs, no KPI tiles" sat through several passes and the module closed.
+  local _dv="${MXTK_OB_DIVERGE:-}"
+  if [ -n "$scope" ]; then case "$_dv" in *" $scope."*) ;; *) _dv="" ;; esac; fi
+  if [ -n "$_dv" ]; then
+    echo "FAIL|look: structural divergence(s) from the wireframe, not fixed or accepted:$_dv — fix the page and re-LOOK, or record 'Accepted divergence <Module>/<Page>: <reason>' in PROJECT.md (CONFIRMED; ASSUMED under Interview mode: auto) — module-review.md 4d"
+    return
+  fi
   [ -n "$rows" ] || { check_stage_manual; return; }
 
   # PROOF-OF-LOOK citations, once: "Module.Page<TAB>shot-mtime" per citation with a real shot.
@@ -2344,7 +2354,8 @@ test_surface_hit() {
 # Kit round 2 (pilot project round 2: Stage 6 close counted fix-run results; rules 1/8/9 passed as "partial").
 # Prints nothing when the Stage 6 proof is a run of the final build, else "FAIL|<what to do>" or "PENDING|<what to do>".
 #  1. Every test id (T-<n>) named in STAGE6-CLOSE.md has records in tests/results.jsonl, its newest run is all PASS,
-#     and that run is newer than the last row of docs/progress/GATE-LOG.tsv (the last model change or gate run).
+#     and that run is newer than the last row of docs/progress/GATE-LOG.tsv (the last model change or gate run;
+#     `release` build/package-start rows excluded: they change no model).
 #  2. App rules 1, 8, 9 each have a line "app-rule <n>: PASS <evidence>" or "app-rule <n>: N/A <reason>" in STAGE6-CLOSE.md.
 #  3. A line "app-rule <n>: partial ..." (any rule, STAGE6-CLOSE.md or TEST-PLAN.md) fails unless DECISIONS.md has a
 #     dated line "YYYY-MM-DD ... ACCEPTED-RISK: ... rule <n> ...".
@@ -2431,8 +2442,17 @@ def ts(v):
         d = d.astimezone()
     return d.timestamp()
 last_change = None
+# Round 4: `bin/mendix-gate.sh build release` (row `release`, or `<App>:release` in a several-apps
+# repo) packages and starts the model it is given; it writes nothing to the model. Its build and
+# package-start rows are not a model change, so they do not make the tests before them stale.
+# Every model change is followed by a check row of its own (mendixcli-build-loop.md: check after
+# EVERY row), and those still count. Field: PackTrack and Dispute re-ran full suites only because
+# the release build's row was newer than the tests.
+release_re = re.compile(r"^(?:[^:\s]+:)?release$", re.I)
 for ln in rd(os.path.join(prog, "GATE-LOG.tsv")).splitlines()[1:]:
     c = ln.split("\t")
+    if len(c) >= 3 and release_re.match(c[1].strip()) and c[2].strip().lower() in ("build", "package-start"):
+        continue
     if c and c[0].strip():
         try:
             t = ts(c[0].strip())
@@ -2462,7 +2482,7 @@ for i in ids:
         problems.append("%s: last run is %s, not PASS: fix it and re-run" % (i, "/".join(st)))
         continue
     if last_change is not None and max(x["_ts"] for x in newest) < last_change:
-        problems.append("%s: last PASS is older than the last model change or gate run in GATE-LOG.tsv (%s): re-run it against the final build"
+        problems.append("%s: last PASS is older than the last model change or gate run in GATE-LOG.tsv (%s; release build rows not counted): re-run it against the final build"
                         % (i, datetime.fromtimestamp(last_change).strftime("%Y-%m-%d %H:%M:%S")))
 if problems:
     out("FAIL", "Stage 6 proof is not a run of the final build. " + "; ".join(problems)
@@ -3038,8 +3058,8 @@ stage_protocol_paths() {
     3)  echo "skills/interview-protocol.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-design.md skills/dispatching.md skills/small-project-tier.md skills/architecture-blueprint.md skills/marketplace-catalogue.md skills/design-artifacts.md skills/process-map.md skills/interaction-model.md skills/brd-to-build-plan.md skills/learned-multilingual-app.md skills/workflow-structure-rules.md skills/mendix-service-seam.md" ;;
     4)  echo "skills/interview-protocol.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-build.md skills/agent-roles.md skills/dispatching.md skills/small-project-tier.md skills/module-brief.md skills/module-folder-convention.md skills/brd-to-build-plan.md skills/coverage-ledger.md skills/workflow-structure-rules.md skills/rest-integration-first-time-right.md skills/learned-constants-and-secrets.md" ;;
     5|build-ready) echo "skills/interview-protocol.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/agent-roles.md skills/dispatching.md skills/module-brief.md skills/module-folder-convention.md skills/microflow-preflight.md skills/ui-preflight-pages.md skills/design-spacing.md skills/learned-stylegallery.md skills/ui-loop.md skills/module-review.md skills/review-checklists.md skills/testing-shape.md skills/microflow-loop-antipatterns.md skills/marketplace-catalogue.md skills/iterative-build-loop.md skills/learned-multilingual-app.md skills/fixture-seeding.md skills/journey-proof.md skills/unhappy-path-testing.md skills/monkey-test.md skills/e2e-locators-that-lie.md skills/report-schema.md skills/process-coherence-pass.md skills/improvement-register.md skills/journey-examples.md skills/wiring-sweep.md skills/must-haves.md skills/workflow-structure-rules.md skills/rest-integration-first-time-right.md skills/empty-widget-triage.md skills/learned-sidebar-collapse-icons.md skills/learned-popup-navigation.md skills/learned-popup-feedback-pattern.md skills/learned-css-that-never-applied.md skills/security-is-not-a-later-script.md skills/test-result-audit.md skills/finding-disposition.md skills/walking-skeleton.md skills/learned-constants-and-secrets.md skills/mendixcli-build-loop.md skills/mendixcli-gotchas.md skills/mendixcli-app-rules.md skills/mendixcli-idioms.md skills/mendix-service-seam.md skills/load-test.md skills/platform-link.md" ;;
-    6)  echo "skills/interview-protocol.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-cutover.md skills/dispatching.md skills/module-review.md skills/review-checklists.md skills/testing-shape.md skills/microflow-loop-antipatterns.md skills/qa-loop-goal-pattern.md skills/learned-multilingual-app.md skills/e2e-harness-base.md skills/fixture-seeding.md skills/journey-proof.md skills/unhappy-path-testing.md skills/monkey-test.md skills/e2e-locators-that-lie.md skills/report-schema.md skills/process-coherence-pass.md skills/e2e-evidence-report.md skills/improvement-register.md skills/journey-examples.md skills/wiring-sweep.md skills/must-haves.md skills/workflow-structure-rules.md skills/empty-widget-triage.md skills/learned-css-that-never-applied.md skills/test-result-audit.md skills/finding-disposition.md skills/learned-constants-and-secrets.md skills/mendixcli-build-loop.md skills/mendixcli-gotchas.md skills/mendixcli-app-rules.md skills/mendixcli-idioms.md skills/load-test.md skills/platform-link.md" ;;
-    7)  echo "skills/interview-protocol.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-cutover.md skills/close-the-loop.md skills/mendixcli-build-loop.md skills/mendixcli-gotchas.md skills/platform-link.md" ;;
+    6)  echo "skills/interview-protocol.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-cutover.md skills/dispatching.md skills/module-review.md skills/review-checklists.md skills/testing-shape.md skills/microflow-loop-antipatterns.md skills/qa-loop-goal-pattern.md skills/learned-multilingual-app.md skills/e2e-harness-base.md skills/fixture-seeding.md skills/journey-proof.md skills/unhappy-path-testing.md skills/monkey-test.md skills/e2e-locators-that-lie.md skills/report-schema.md skills/process-coherence-pass.md skills/e2e-evidence-report.md skills/build-judge.md skills/improvement-register.md skills/journey-examples.md skills/wiring-sweep.md skills/must-haves.md skills/workflow-structure-rules.md skills/empty-widget-triage.md skills/learned-css-that-never-applied.md skills/test-result-audit.md skills/finding-disposition.md skills/learned-constants-and-secrets.md skills/mendixcli-build-loop.md skills/mendixcli-gotchas.md skills/mendixcli-app-rules.md skills/mendixcli-idioms.md skills/load-test.md skills/platform-link.md" ;;
+    7)  echo "skills/interview-protocol.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-cutover.md skills/close-the-loop.md skills/build-judge.md skills/mendixcli-build-loop.md skills/mendixcli-gotchas.md skills/platform-link.md" ;;
     *)  echo "" ;;
 # <!-- ROUTING:END -->
   esac
@@ -3899,7 +3919,7 @@ case "$REQUESTED_STAGE" in P|p|[0-7]) export MXTK_ROWS_UPTO="$REQUESTED_STAGE" ;
 if [ -r "$TOOLKIT_DIR/bin/lib/obligation-check.sh" ]; then
   # shellcheck source=lib/obligation-check.sh
   . "$TOOLKIT_DIR/bin/lib/obligation-check.sh"
-  mxtk_obligations_report "$PROJECT_DIR" "$REGISTER"
+  MXTK_OB_DEFER_FINAL=1 mxtk_obligations_report "$PROJECT_DIR" "$REGISTER"
   # The reverse check is a toolkit-authoring message ("add a row to obligations.tsv") that a
   # consumer project cannot act on (#623). It runs in render-routing.sh --check (CI), and here
   # only when gate-check targets the toolkit itself (the skill-routing row's rule) or
@@ -4259,7 +4279,28 @@ for stage in "${STAGE_NAMES[@]}"; do
   # RELEASE NEEDS A HUMAN (#624). Stage 6 is release readiness; auto mode may pass Stage 3/4 on
   # its own stamp, but nothing ships on it. After the waiver on purpose: a stage waiver does not
   # excuse an unconfirmed decision.
-  RC6=""
+  RC6=""; FL_REREAD=""
+  # final-look re-read (round 4, composition review). The obligation check ran before the stage
+  # gates, against the register's Current stage line, which only a full run rewrites, at its end:
+  # PackTrack and Dispute printed "final-look NOT YET DUE — the register's Current stage is 5" above
+  # "Current stage in PROJECT.md: Stage 6". When this run's gates put the project at Stage 6 or
+  # later (P-5 all PASS/WAIVED/MANUAL and Stage 6 not PENDING — the derivation the readout below
+  # uses), the final-look row is evaluated again at that stage, before the RELEASE CANDIDATE line.
+  if [ "$stage" = "6" ] && [ "${MXTK_OB_FINAL_NYD:-}" = 1 ] && [ -z "$RC_PRIOR_BAD" ] && [ "$status" != PENDING ] \
+     && type mxtk_obligations_report >/dev/null 2>&1; then
+    _fl_tsv="$(mktemp "${TMPDIR:-/tmp}/finallook.XXXXXX")"
+    awk -F'\t' '$1=="final-look"' "$OBLIGATIONS_TSV" > "$_fl_tsv"
+    FL_REREAD="$(OBLIGATIONS_TSV="$_fl_tsv" MXTK_CURRENT_STAGE=6 MXTK_OB_DEFER_FINAL= MXTK_ROWS_UPTO= \
+                 mxtk_obligations_report "$PROJECT_DIR" "$REGISTER"
+                 printf '\n@@FL@@%s@@%s@@%s@@%s' "$MXTK_OB_OPEN" "$MXTK_OB_N_PENDING" "$MXTK_OB_N_FAULT" "$MXTK_OB_N_FAIL")"
+    rm -f "$_fl_tsv"
+    _fl_tail="${FL_REREAD##*@@FL@@}"; FL_REREAD="${FL_REREAD%@@FL@@*}"
+    _fl_open="${_fl_tail%%@@*}"; _fl_tail="${_fl_tail#*@@}"
+    MXTK_OB_N_PENDING=$(( ${MXTK_OB_N_PENDING:-0} + ${_fl_tail%%@@*} )); _fl_tail="${_fl_tail#*@@}"
+    MXTK_OB_N_FAULT=$(( ${MXTK_OB_N_FAULT:-0} + ${_fl_tail%%@@*} )); MXTK_OB_N_FAIL=$(( ${MXTK_OB_N_FAIL:-0} + ${_fl_tail#*@@} ))
+    MXTK_OB_OPEN="$(printf '%s' "$MXTK_OB_OPEN" | sed 's/\(, \)\{0,1\}final-look NOT-YET-DUE//; s/^, //')"
+    [ -n "$_fl_open" ] && MXTK_OB_OPEN="$MXTK_OB_OPEN${MXTK_OB_OPEN:+, }$_fl_open"
+  fi
   if [ "$stage" = "6" ] && [ "$AUTO_HAND_N" -gt 0 ] && { [ "$status" = "PASS" ] || [ "$status" = "WAIVED" ]; }; then
     # HAM KIT, field round 2: an unattended run cannot reach PASS here by design. When this is the
     # only thing failing (underlying PASS, not WAIVED), say so on one named line; verdict and exit
@@ -4268,7 +4309,16 @@ for stage in "${STAGE_NAMES[@]}"; do
     # source ledger does not block (review of round 2: a PENDING Stage 2 must not read as a candidate).
     _rc_ledger_ok=1
     case "$LEDGER_STATUS" in FAIL|PENDING) [ "$RC_S1" = WAIVED ] && [ "$RC_S2" = WAIVED ] || _rc_ledger_ok=0 ;; esac
-    [ "$status" = "PASS" ] && [ -z "$RC_PRIOR_BAD" ] && [ "$_rc_ledger_ok" = 1 ] && RC6="Stage 6: RELEASE CANDIDATE (auto-mode) — all Stage 6 checks PASS; $AUTO_HAND_N ✋ decision(s) await a person: $AUTO_HAND_IDS (verdict stays FAIL until each is confirmed or overturned)"
+    # Round 4: and no obligation is still open (PENDING, STALE, FAULT, FAIL, or final-look not yet
+    # due). Field: PackTrack printed RELEASE CANDIDATE while its look obligation read STALE, and the
+    # obligations roll-up is informational everywhere else, so nothing stopped it.
+    if [ "$status" = "PASS" ] && [ -z "$RC_PRIOR_BAD" ] && [ "$_rc_ledger_ok" = 1 ]; then
+      if [ -n "${MXTK_OB_OPEN:-}" ]; then
+        RC6="Stage 6: NOT A RELEASE CANDIDATE — the Stage 6 checks pass, but obligation(s) are still owed: $MXTK_OB_OPEN (the Obligation lines above say what each needs)"
+      else
+        RC6="Stage 6: RELEASE CANDIDATE (auto-mode) — all Stage 6 checks PASS; $AUTO_HAND_N ✋ decision(s) await a person: $AUTO_HAND_IDS (verdict stays FAIL until each is confirmed or overturned)"
+      fi
+    fi
     note="$AUTO_HAND_N hand-gate decision(s) assumed by auto-mode and not yet confirmed: $AUTO_HAND_IDS — nothing ships until a person confirms or overturns each (any status, consentBy a person; interview-protocol.md §\"What \`auto\` obliges you to do\") · underlying check: $status — $note"
     status="FAIL"
   fi
@@ -4302,6 +4352,7 @@ for stage in "${STAGE_NAMES[@]}"; do
   tbl_add NOTES_TBL "$stage" "$note"
   tbl_get "$stage" "$STAGE_TITLES_TBL" || TBL_VALUE="(untitled stage)"
   printf "Stage %s (%s): %s%s — %s\n" "$stage" "$TBL_VALUE" "$status" "$(stage_surface_suffix "$stage")" "$note"
+  [ -n "$FL_REREAD" ] && printf '%s\n' "$FL_REREAD" | sed '/^$/d; s/^Obligation final-look /Obligation final-look (re-read at this run'"'"'s Stage 6) /'
   [ -n "$RC6" ] && printf '%s\n' "$RC6"
   # A FAIL on a format this script parses owes the reader its whole accepted shape (#821 point 1).
   if [ "$status" = FAIL ]; then
