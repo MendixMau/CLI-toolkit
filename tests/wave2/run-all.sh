@@ -48,7 +48,7 @@ for t in "$DIR"/test-*.sh; do
               | sed 's|^path-to-||')
   if [ -z "$subj_name" ]; then
     # Fall back to the "usage:" line the fixture prints when run with no argument.
-    subj_name=$("$t" 2>&1 </dev/null | grep -oE '/path/to/[A-Za-z0-9_.-]+\.(sh|md)' \
+    subj_name=$(bash "$t" 2>&1 </dev/null | grep -oE '/path/to/[A-Za-z0-9_.-]+\.(sh|md)' \
                 | head -1 | sed 's|/path/to/||')
   fi
 
