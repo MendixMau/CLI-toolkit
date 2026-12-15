@@ -173,6 +173,18 @@ d="$(mk autohas)"; automode "$d"; verdict "$d"
 if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'underlying check: PASS'; then ok "control: auto mode with the line, FAIL on the decisions only (underlying PASS)"
 else bad "auto mode control" "rc=$RC $OUT"; fi
 
+# 9. 2026-12-15: unhappy testing is the one final pass. No per-module "unhappy-path-testing:" line is required, and an
+# older project's line is accepted and ignored: an id named only there is not checked (control: the same id on the
+# journey-proof line still is).
+dropuh() { grep -v '^unhappy-path-testing:' "$1/docs/progress/STAGE6-CLOSE.md" > "$1/x"; mv "$1/x" "$1/docs/progress/STAGE6-CLOSE.md"; }
+d="$(mk nounhappy)"; dropuh "$d"; verdict "$d"
+[ "$RC" -eq 0 ] && ok "no unhappy-path-testing line: passes (final-unhappy is the unhappy proof)" || bad "missing per-module unhappy line should not hold the gate" "rc=$RC $OUT"
+d="$(mk oldunhappy)"; dropuh "$d"; printf 'unhappy-path-testing: 14/14 cases PASS (T-02, T-07)\n' >> "$d/docs/progress/STAGE6-CLOSE.md"; verdict "$d"
+[ "$RC" -eq 0 ] && ok "older unhappy-path-testing line naming an unrecorded id is ignored" || bad "old unhappy line should be ignored" "rc=$RC $OUT"
+printf 'journey-proof: also T-07\n' >> "$d/docs/progress/STAGE6-CLOSE.md"; verdict "$d"
+if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'T-07 has no record'; then ok "control: the same id on another proof line is still checked"
+else bad "id on journey-proof line should still be checked" "rc=$RC $OUT"; fi
+
 echo ""
 echo "SCORE: $PASS/$((PASS+FAIL))"
 [ "$FAIL" -eq 0 ]

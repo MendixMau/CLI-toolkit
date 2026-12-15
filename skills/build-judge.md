@@ -137,8 +137,9 @@ the BRD names = P1. Evidence: one shot per step, `works-<nn>-<role>-<step>.png`.
    | awk '/^### Stage 6/,/^### Stage 7/'`, `git ls-tree --name-only refs/upstream/master project-tests/e2e/`); an
    upstream instrument not in the table gets a row. Missing equivalent with no `Waived` line = P2.
 5. **Final unhappy pass**: the `final-unhappy:` line of `STAGE6-CLOSE.md` (`unhappy-path-testing.md` § "The final
-   pass") is a claim. Re-run its stale-tab, back-button, direct-URL and 390 px cases, and case 8 (a delete removes
-   only its own row; the package's `Default.conf` has demo users, seed and dev passwords off) on your runtime;
+   pass", the only unhappy test: about 10 cases, never per module) is a claim. Re-run its stale-tab, back-button,
+   direct-URL and 390 px cases, and cases 8 and 9 (a delete removes only its own row; the package's `Default.conf`
+   has demo users, seed and dev passwords off) on your runtime;
    denominator `N of M` from the line. No line: `NOT RUN: no final-unhappy line in STAGE6-CLOSE.md`.
 
 | Upstream Stage 6 instrument | HAM equivalent | Ran in this build = |
@@ -146,11 +147,10 @@ the BRD names = P1. Evidence: one shot per step, `works-<nn>-<role>-<step>.png`.
 | journey-runner.js rungs 1, 4, 5 + named-controls.js | `tests/lib.js` `step()` journeys per TEST-PLAN id, named positive control | newest run per id all PASS; control went red |
 | DB assertions (OQL, rung 2) | read back in the UI as a second role | a step that reads the row as another role |
 | OTel trace (rung 3) | none on this route | `NOT AVAILABLE` (state it) |
-| `unhappy-path-testing.md` cases | same skill, lib.js | `STAGE6-CLOSE.md` line with N of M, re-run |
-| (none upstream) | final whole-app unhappy pass on the package | `final-unhappy:` line, N of M, re-run (check 5) |
+| `unhappy-path-testing.md` cases | one final whole-app pass on the package, lib.js (no per-module matrix) | `final-unhappy:` line, N of M, re-run (check 5) |
 | exactly-once.js | app-rules race script (two sessions) | race test id in results |
 | link-proxy.js (backend down/slow) | backend stopped on purpose | backend-down test id in results |
-| monkey.js | monkey rules ported to a lib.js script | the script and its run output |
+| monkey.js | monkey rules ported to a lib.js script, one case of the final pass (about 50 actions per role) | the script and its run output |
 | page-audit.js | none: the LOOK | `NOT AVAILABLE`; LOOK covers |
 | full-app-walkthrough.js | `process-coherence-pass.md` + this judge's aspect 3 | coherence mark |
 | module-review app-wide (ui-review, 0 P1) | same, review-agent | final-look mark, 0 open P1 |
