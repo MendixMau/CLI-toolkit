@@ -49,6 +49,21 @@ a lead that only dispatches is the bottleneck. So:
 Read `mendixcli-app-rules.md` with this file at Stage 5 start: its BUILD lines go into the row scripts of every
 flow that changes shared state, uses REST, works offline or shows a calendar.
 
+## Every-session rules from on-demand skills
+
+Their files went on demand on 2026-12-15 (none was cited by 7 field builds); the rule each carries holds on
+every row. Open the file when its trigger fires.
+
+- **Query the model, then the source, then the user** — never ask or assume what an MCP `read` answers (`query-the-model.md`).
+- **Silence in a tool's output is not absence in the model.** Before a missing thing becomes a finding, prove the
+  view would have shown it (a positive control) (`tool-output-is-not-ground-truth.md`).
+- **A missing input changes what you assess against, never whether you assess**: name it, substitute, still give
+  a verdict (`degrade-to-judgement.md`).
+- **Every document goes in the folder the brief's Document folder plan names, never module root** (`module-folder-convention.md`).
+- **A CSS change is done when the pixel changed, not when the script ran**: read the computed style before rewriting
+  a rule that did nothing (`learned-css-that-never-applied.md`).
+- **Judgement goes in a skill; code only fetches facts a reader cannot** — before writing a script for a check (`skills-over-scripts.md`).
+
 ## One row
 
 **Before a module's first row**: `architecture/modules/<M>/module-brief.md` exists, written by ba-agent per

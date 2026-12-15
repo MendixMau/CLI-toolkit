@@ -47,7 +47,7 @@ One file, project-level, append-only: `docs/improvement-register.md`. One row pe
 ```
 
 **Defect class is a closed, reused vocabulary — do not invent a new one per row.** Use
-`module-review.md`'s own seeded-defect-pass categories, which already cover the classes this
+`module-review-detail.md` MR-10's seeded-defect-pass categories, which already cover the classes this
 toolkit's passes are built to catch:
 
 `dead-wiring` · `unreachable-terminal-state` · `vocabulary-mismatch` · `swallowed-error` ·
