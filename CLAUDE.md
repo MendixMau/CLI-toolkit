@@ -1,6 +1,6 @@
 # mxcli-project-toolkit — Claude Context
 
-> **Mendix CLI fork (branch `ham`, from 7d7594b0).** Stages P-4 run as written. Stages 5-7 run on Mendix CLI 11.16.1 (MCP `read`/`apply`, `mendix check`, `mendix create-portable-package`): follow `skills/mendixcli-build-loop.md` and route with `ROUTING-MENDIXCLI.md`. Every mxcli/MDL/Studio Pro step below Stage 4 is replaced; what was cut and why is in `HAM-PORT.md`.
+> **Mendix CLI fork (branch `ham`, from 7d7594b0).** Stages P-4 run as written. Stages 5-7 run on Mendix CLI 0.0.7-beta (engines 11.12/11.16/11.17; MCP `read`/`apply` with Scheme, `mendix check`, `mendix create-portable-package`): follow `skills/mendixcli-build-loop.md` and route with `ROUTING-MENDIXCLI.md`. Every mxcli/MDL/Studio Pro step below Stage 4 is replaced; what was cut and why is in `HAM-PORT.md`.
 
 ## What this repo is
 Shared skills, stage-gate tooling, and learnings for **Mendix migration and development projects**.
