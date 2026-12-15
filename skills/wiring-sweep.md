@@ -1,7 +1,7 @@
 # Skill: wiring-sweep — does every clickable thing actually do something
 
 **Applies to:** Mendix CLI 11.16; every module before it is called done, whether it was just built (runs as part of
-`module-review.md` stage 3 PROVE, a rung alongside UI/Data/monkey) or already exists and is being
+`module-review.md` stage 3 PROVE, a rung alongside UI/Data) or already exists and is being
 audited (runs as part of `existing-app-assurance.md` Track B, step 5).
 **Instrument:** `playwright-cli snapshot` + `click`, driven by hand or by an agent — no new
 harness file. This is a driving procedure over the Playwright CLI (or `tests/e2e/helpers.js`), not a
@@ -104,7 +104,7 @@ wire at all** — and a PASS here must never be cited as proving more than that.
 
 ## Reporting
 
-Fold into `module-review.md`'s stage-3 PROVE report as a WIRING rung, next to UI/Data/monkey:
+Fold into `module-review.md`'s stage-3 PROVE report as a WIRING rung, next to UI/Data:
 
 ```
 wiring · <module> · <S> of <N> interactive elements swept, <P> pages   (N = DOM + unshown conditional)

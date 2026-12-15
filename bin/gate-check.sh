@@ -2419,8 +2419,9 @@ if missing:
         % ", ".join("app-rule %d" % n for n in missing))
 
 # --- test ids named in STAGE6-CLOSE.md are fresh PASS runs of the final build
-# An older "unhappy-path-testing:" line (per-module unhappy proof, dropped 2026-12-15) is accepted and ignored: its ids
-# are not checked, unless they are the only ids the file names (then the gate reads them as before, never worse).
+# An older "unhappy-path-testing:" line (per-module unhappy proof, dropped 2026-12-15) is accepted and ignored: the ids
+# on that line itself are not checked, unless they are the only ids the file names (then the gate reads them as before,
+# never worse). Only that one line is skipped: its continuation lines (wrapped text under it) are still read, as before.
 kept = "\n".join(l for l in text.splitlines() if not re.match(r"\s*(?:[-*]\s*)?unhappy-path-testing\s*:", l))
 ids = sorted(set(re.findall(r"\bT-\d+\b", kept)) or set(re.findall(r"\bT-\d+\b", text)), key=lambda x: int(x[2:]))
 if not ids:
