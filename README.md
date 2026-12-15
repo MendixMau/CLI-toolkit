@@ -620,6 +620,7 @@ Every mxcli project has a `.ai-context/skills/` directory (bundled by `mxcli ini
 
 | Task | Skill to load |
 |---|---|
+| Validating the module-review loop itself (seeded-defect pass, recall/precision), choosing an improvement-register defect class, or arguing with an MR-n incident in module-review.md: the full narratives and the twelve-row anti-pattern table | `skills/module-review-detail.md` |
 | The review standard for any Mendix change: correctness, security (IDOR, over-permissive access), quality, UI, performance, docs and tests, config and logging, merge hygiene, ranked by ~8,500 real peer-review remarks; cite the section (C1, S1...) on every finding | `skills/review-checklists.md` |
 | An exec.sh guard refused a write (not a permission prompt), or building a module with mxcli — verified, iterative, coverage-checklist gated; on a refusal: commit, wait or stop, never FORCE_EXEC | `skills/iterative-build-loop.md` |
 | Adding a second language, a language picker or a translation script — and the moment a language picker errors, shows a blank label or changes nothing: source language, enabled languages, the user's starting language, a switch a non-admin role can use | `skills/learned-multilingual-app.md` |
@@ -684,6 +685,12 @@ Every mxcli project has a `.ai-context/skills/` directory (bundled by `mxcli ini
 | A page/grid/list/combobox renders or shows empty ('0 to 0 of 0', blank cells, zero rows, zero options) during UI review or an e2e run — before assuming a single cause (seed, access rule, datasource, binding) | `skills/empty-widget-triage.md` |
 | gate-check.sh reports a Stage 0 file not found that plainly exists — ANALYSIS_BASE falls back to project root until Stage 1; move the file, do not debug the script | `skills/gate-check-file-locations.md` |
 | Any time an exit code, a tool's output or a subagent's report is about to become a stated finding — verify before you conclude | `skills/tool-output-is-not-ground-truth.md` |
+
+**Reference — lookup tables, not method**
+
+| Task | Skill to load |
+|---|---|
+| Arguing with a false-green register row or a §4a/§5 rule in testing-shape.md, or wanting its worked example: the full incident behind each TS-n tag (logout helper, 403 sign-out, clipped chat panel, Docker localhost, the landing-guard code) | `skills/testing-shape-detail.md` |
 <!-- ROUTING:END -->
 
 ---
