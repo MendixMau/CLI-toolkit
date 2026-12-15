@@ -1,0 +1,120 @@
+#!/usr/bin/env bash
+# tests/xplat/smoke-e2e.sh [<log-dir>] — the end-to-end smoke of the cross-platform workflow, runnable by hand on any
+# machine with Mendix CLI, a JDK 25, Python 3 and the 11.17 toolchain (ham/CI-CROSS-PLATFORM.md). Modelled on
+# ham/SMOKE-LINUX-0.0.7-beta.md and skills/mendixcli-build-loop.md, but without the MCP server: one row goes through
+# `bin/row.sh apply` (mendix run-scheme), the no-server route of the build loop.
+#
+#   1 cli      bin/mendix-bin.sh resolves `mendix` and it runs
+#   2 init     MXTK_NO_GUIDE=1 bin/init-project.sh <scratch> --blank Smoke   (create-project + blank-app fix)
+#   3 row      scripts/smoke-01.scm (a module, an entity with one attribute, a page) through <scratch>/bin/row.sh apply
+#   4 check    `mendix check <mpr> --gnu --fail-on error` reports 0 errors (the CLI direct, then bin/mendix-gate.sh check)
+#   5 release  <scratch>/bin/mendix-gate.sh build release: GATE build PASS and GATE package start PASS
+#   6 stop     no package runtime left (package.pid), the toolchain's Gradle daemon stopped
+#
+# Every step prints `SMOKE <n> <step> PASS|FAIL (<s>s)` and writes its output to <log-dir>/<n>-<step>.log; the
+# summary goes to <log-dir>/summary.txt. Steps 2-5 depend on the one before: after a FAIL the rest print SKIP, and
+# step 6 always runs. Exit 0 only when every step passed. Default <log-dir>: a new mktemp dir.
+# The scratch project is a mktemp dir; MXTK_SMOKE_KEEP=1 keeps it.
+set -uo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+LOG="${1:-$(mktemp -d "${TMPDIR:-/tmp}/mxtk-smoke-log.XXXXXX")}"; mkdir -p "$LOG"; LOG="$(cd "$LOG" && pwd)"
+P="$(mktemp -d "${TMPDIR:-/tmp}/mxtk-smoke.XXXXXX")/Smoke"
+export MXTK_NO_GUIDE=1 MXTK_NO_REPORT_OPEN=1
+export MXTK_LEAKGUARD_DENYFILE="$LOG/leakguard-deny.scratch"
+: > "$LOG/summary.txt"
+failed=0; skip=0
+
+# step <n> <name> <command...>: runs it unless an earlier step failed; output to the log; one SMOKE line.
+step() {
+  n=$1; name=$2; shift 2
+  if [ "$skip" = 1 ]; then echo "SMOKE $n $name SKIP (an earlier step failed)" | tee -a "$LOG/summary.txt"; return 0; fi
+  t0=$(date +%s); "$@" > "$LOG/$n-$name.log" 2>&1; rc=$?; dt=$(( $(date +%s) - t0 ))
+  if [ $rc -eq 0 ]; then
+    echo "SMOKE $n $name PASS (${dt}s)" | tee -a "$LOG/summary.txt"
+  else
+    echo "SMOKE $n $name FAIL (exit $rc, ${dt}s) — log: $LOG/$n-$name.log" | tee -a "$LOG/summary.txt"
+    grep -v '^Picked up' "$LOG/$n-$name.log" | tail -30 | sed 's/^/    /'
+    failed=$((failed+1)); skip=1
+  fi
+}
+
+s_cli() {
+  . "$ROOT/project-bin/mendix-bin.sh"
+  resolve_mendix_bin_report || return 1
+  "$MENDIX" --version | grep -q '0\.0\.7-beta' || { echo "expected Mendix CLI 0.0.7-beta"; return 1; }
+  "$MENDIX" toolchain list
+}
+
+s_init() {
+  bash "$ROOT/bin/init-project.sh" "$P" --blank Smoke || return 1
+  ls "$P"/app/*.mpr && [ -x "$P/bin/row.sh" ] && [ -x "$P/bin/mendix-gate.sh" ]
+}
+
+s_row() {
+  mkdir -p "$P/scripts"
+  cat > "$P/scripts/smoke-01.scm" <<'SCM'
+(import (scheme base) (mendix))
+(create-module! 'SmokeMod)
+(add-entity! (unit 'DomainModel 'SmokeMod) 'Item)
+(add-attributes! 'SmokeMod.Item '((Title String)))
+(create-page! 'SmokeMod 'Item_Overview 'Atlas_Core.Atlas_Default '(title "Items") (dynamic-text 'hello "Smoke test"))
+SCM
+  ( cd "$P" && sh bin/row.sh apply smoke-01 )   # lint, dry run, run with (save!) last, then the check gate
+}
+
+s_check() {
+  . "$ROOT/project-bin/mendix-bin.sh"; resolve_mendix_bin || return 1
+  mpr=$(ls "$P"/app/*.mpr | head -1)
+  # The gate resolves the project's JDK itself; the direct call needs it too (mendix check runs Java for CE6208).
+  # shellcheck disable=SC2034  # root is read by mendix-java.sh (_mxj_major finds the .mpr under it)
+  root="$P"; . "$ROOT/project-bin/mendix-java.sh"; resolve_java || return 1
+  out=$("$MENDIX" check "$mpr" --gnu --fail-on error 2>&1); rc=$?; printf '%s\n' "$out"
+  [ $rc -eq 0 ] || { echo "mendix check exit $rc"; return 1; }
+  printf '%s\n' "$out" | grep -E 'diagnostics: 0 errors' || { echo "no '0 errors' summary line"; return 1; }
+  g=$(cd "$P" && sh bin/mendix-gate.sh check smoke-01 2>&1); printf '%s\n' "$g"
+  printf '%s\n' "$g" | grep -q '^GATE check PASS'
+}
+
+s_release() {
+  ( cd "$P" && sh bin/mendix-gate.sh build release ) > "$LOG/5-release.gate" 2>&1; rc=$?
+  cat "$LOG/5-release.gate"
+  grep -q '^GATE build PASS' "$LOG/5-release.gate" || { echo "no GATE build PASS (exit $rc)"; return 1; }
+  grep -q '^GATE package start PASS' "$LOG/5-release.gate" || { echo "no GATE package start PASS (exit $rc)"; return 1; }
+  [ $rc -eq 0 ]
+}
+
+s_stop() {
+  rc=0
+  # The gate stops its package runtime and deletes its temp dir; a pid file still there means it did not.
+  for f in "${TMPDIR:-/tmp}"/mendix-gate.*/package.pid; do
+    [ -f "$f" ] && [ "$f" -nt "$LOG/summary.txt" ] || continue   # this run's gates only, never another session's
+    p=$(cat "$f"); if kill -0 "$p" 2>/dev/null; then echo "LEFT RUNNING: package runtime pid $p ($f)"; kill "$p" 2>/dev/null; rc=1; fi
+  done
+  # MxBuild starts a Gradle daemon from the toolchain and leaves it (seen on Linux, 2026-12-15). On CI stop it, so the
+  # runner (or a Windows file lock on the toolchain) is not held by it. By hand only with MXTK_SMOKE_STOP_GRADLE=1:
+  # `gradle --stop` stops every daemon of that Gradle for this user, another session's build included.
+  [ -n "${CI:-}" ] || [ "${MXTK_SMOKE_STOP_GRADLE:-0}" = 1 ] || { echo "gradle daemon left as it is (not CI)"; home=/nonexistent; }
+  [ "${home:-}" = /nonexistent ] || home="${MENDIX_HOME:-}"
+  if [ -z "$home" ]; then
+    case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) home="${LOCALAPPDATA:-}/mendix-cli" ;; *) home="$HOME/.local/share/mendix-cli" ;; esac
+  fi
+  for g in "$home"/toolchain/*/modeler/tools/gradle/bin/gradle; do
+    [ -f "$g" ] || continue
+    case "$(uname -s)" in
+      MINGW*|MSYS*|CYGWIN*) [ -f "$g.bat" ] && cmd.exe //c "$(cygpath -w "$g.bat")" --stop ;;
+      *) sh "$g" --stop ;;
+    esac
+  done
+  [ "${MXTK_SMOKE_KEEP:-0}" = 1 ] && echo "kept: $P" || rm -rf "$(dirname "$P")"
+  return $rc
+}
+
+echo "SMOKE on $(uname -s) $(uname -m), bash $BASH_VERSION, logs in $LOG" | tee -a "$LOG/summary.txt"
+step 1 cli s_cli
+step 2 init s_init
+step 3 row s_row
+step 4 check s_check
+step 5 release s_release
+skip=0; step 6 stop s_stop
+echo "SMOKE result: $failed step(s) failed" | tee -a "$LOG/summary.txt"
+[ "$failed" -eq 0 ]
