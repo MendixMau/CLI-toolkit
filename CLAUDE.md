@@ -34,7 +34,7 @@ All gate decisions land in the consuming project's `PROJECT.md`, marked `CONFIRM
 
 ## Key skills and when to load them
 
-Load skill files **on demand when the task calls for it** — not all upfront. Full routing table: `README.md` → "When to use which skill". The always-on set (`README.md` → "Baseline routing"; routed by `bin/lib/skill-routing.tsv`) is per stage and role (`bin/render-routing.sh --check` prints it); on the Mendix CLI route it always includes `mendixcli-gotchas.md`, and `query-the-model.md` is on demand since the 2026-12 trim (its rule is one line in `mendixcli-build-loop.md` and `interview-protocol.md`): the gotcha ledger replaces `bug-logs/mxcli-bugs.md`, `bin/bug-lookup.sh`, `bin/mdl-rules.sh` and the MDL preflight skills (cut, `LEAN.md`). (cut in this fork)
+Load skill files **on demand when the task calls for it** — not all upfront. Full routing table: `README.md` → "When to use which skill". The always-on set (`README.md` → "Baseline routing"; routed by `bin/lib/skill-routing.tsv`) is per stage and role (`bin/render-routing.sh --check` prints it); on the Mendix CLI route it includes `mendixcli-gotchas.md` at Stages 5–7, and `query-the-model.md` is on demand since the 2026-12 trim (its rule is one line in `mendixcli-build-loop.md` and `interview-protocol.md`): the gotcha ledger replaces `bug-logs/mxcli-bugs.md`, `bin/bug-lookup.sh`, `bin/mdl-rules.sh` and the MDL preflight skills (cut, `LEAN.md`). (cut in this fork)
 
 | Task | Read this file |
 |------|---------------|

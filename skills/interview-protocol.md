@@ -96,6 +96,11 @@ is the bigger lever: it is why a gate batch is four questions instead of 127.
 A question a query or a read could have answered is not asked (which source answers which class of
 question: `query-the-model.md`, on demand).
 
+Three more rules hold at every stage (their files are on demand):
+- **Silence in a tool's output is not absence**: prove the view would have shown it before it becomes a finding (`tool-output-is-not-ground-truth.md`).
+- **A missing input changes what you assess against, never whether you assess**: name it, substitute, still give a verdict (`degrade-to-judgement.md`).
+- **Judgement goes in a skill; code only fetches facts a reader cannot** (`skills-over-scripts.md`).
+
 Every question exists for one of four reasons, and they need different answerers. Tag each BRD
 `openQuestion` with `"kind"`, then run `bin/question-kinds.sh <root>`.
 
