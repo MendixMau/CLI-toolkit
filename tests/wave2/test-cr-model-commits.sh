@@ -14,6 +14,7 @@
 #   T4  positive controls: "CR-04: …", "no-cr: …", "Row 18: …" and a non-.mpr commit are not listed
 #   T5  scaffolding before the first plan-naming commit is not listed
 #   T6  no plan / not a git repo → prints nothing, exit 0
+#   T7  "Prefix rounding fix" is listed: fix/polish round needs a word boundary
 set -uo pipefail
 
 SUT="${1:?usage: test-cr-model-commits.sh /path/to/bin/lib/build-log-read.sh}"
@@ -78,6 +79,11 @@ out="$(mxtk_unlogged_model_commits "$d" "$FX/build-plan.md")"
 if [ "$(printf '%s\n' "$out" | grep -c .)" = 1 ] && printf '%s' "$out" | grep -q 'Rename thing'; then
   ok "pre-build commit skipped, post-build untagged commit listed"
 else bad "expected only 'Rename thing'" "$out"; fi
+
+echo "== T7: 'fix round' needs a word boundary (review of PR #70) =="
+echo 4 > "$d/App.mpr"; G "$d" commit -qam "Prefix rounding fix on totals"
+out="$(mxtk_unlogged_model_commits "$d" "$FX/build-plan.md")"
+printf '%s\n' "$out" | grep -q 'Prefix rounding fix' && ok "'Prefix rounding' is not excused as a fix round" || bad "'Prefix rounding fix' was excused" "$out"
 
 echo "== T6: no plan / no git =="
 out="$(mxtk_unlogged_model_commits "$d" "$TMP/nope.md")"; rc=$?

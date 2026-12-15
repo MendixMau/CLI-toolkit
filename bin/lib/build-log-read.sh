@@ -117,10 +117,11 @@ mxtk_unlogged_model_commits() {
   git -C "$dir" rev-parse --git-dir >/dev/null 2>&1 || return 0
   # Plan script names (NN-name.scm/.mdl/.py), one per line, for "names the plan" matching.
   local scripts
-  scripts="$(grep -oE '[A-Za-z0-9_-]+\.(scm|mdl|py)' "$plan" 2>/dev/null | sort -u)"
+  # Space-joined: BSD/macOS awk rejects a newline inside a -v value.
+  scripts="$(grep -oE '[A-Za-z0-9_-]+\.(scm|mdl|py)' "$plan" 2>/dev/null | sort -u | tr '\n' ' ')"
   git -C "$dir" log --reverse --format='%x1e%h%x1f%s%x1f%b' -- ':(glob)**/*.mpr' 2>/dev/null \
   | awk -v scripts="$scripts" '
-      BEGIN { RS = "\x1e"; FS = "\x1f"; n = split(scripts, sc, "\n") }
+      BEGIN { RS = "\x1e"; FS = "\x1f"; n = split(scripts, sc, " ") }
       NF < 2 { next }
       {
         sha = $1; subj = $2; msg = $2 " " $3
@@ -131,7 +132,7 @@ mxtk_unlogged_model_commits() {
         if (!started) next
         if (msg ~ /CR-[0-9]+/ || msg ~ /no-cr:/) next
         if (msg ~ /(^|[^A-Za-z])[JLTU]-[0-9]+/) next
-        if (msg ~ /([Ff]ix|[Pp]olish) round/) next
+        if (msg ~ /(^|[^A-Za-z])([Ff]ix|[Pp]olish) round/) next
         print sha " " subj
-      }'
+      }' 2>/dev/null
 }
