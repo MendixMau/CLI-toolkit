@@ -9,7 +9,9 @@ Measured on 2026-12-15. This page compares the two ways this toolkit's Stages 5 
 
 Rules for this page: measured numbers only, each with its source; "not measured" where nobody measured; and a
 **not comparable** note wherever the two numbers come from different apps, machines or toolkit versions. Most of
-them do. No same-app, same-week A/B of the two routes exists on this toolkit version.
+them do. No same-app, same-week A/B of the two routes exists on this toolkit version. One near pair: #686's field run
+built a crew-rostering PWA, the same kind of app as build B and possibly from the same brief (not verified),
+but at another scope: about 10 modules and an 80-row plan on Mendix 11.16.1, against B's 6 modules on 11.12.8.
 
 ## Sources
 
@@ -19,7 +21,7 @@ build's repository, read at the commit given.
 | Build | What was built | Mendix | Commit read |
 |---|---|---|---|
 | A | 6-module packing-log app, migrated from a Next.js + PostgreSQL source, Thai locale | 11.17.0 | `4b80f24e` |
-| B | 6-module mobile-first rostering PWA for rail crew, Dutch UI, from a slide deck and an OpenAPI contract | 11.12.8 | `6b2da839` |
+| B | 6-module mobile-first shift-rostering app, from a slide deck and an OpenAPI contract | 11.12.8 | `6b2da839` |
 | C | 2-module purchase-request approval app, from a one-line idea | 11.17.0 | `19d54779` |
 | D | chargeback orchestration lab: 5 apps talking REST | 11.17.0 | `447e3059` |
 | E | offline-capable ship maintenance app with a mocked ERP integration, 4 modules | 11.17.0 | `28a9c7ec` |
@@ -87,7 +89,7 @@ proof that #686 recommended. Toolkit 2 then brought the same cadence to the MDL 
 | A | ≈ 6.9 h to the first RELEASE CANDIDATE, then ≈ 13.75 h of independent QA and visual rounds; 26 h 11 min in total by its STATUS time column | build A `STATUS.md` rows 6–22 (audit § 0) |
 | E | ~10 h 20 min build, plus ~3 h on release day | build E `STATUS.md` |
 | F | ~7 h, plus a release morning | build F `STATUS.md` |
-| All 7 builds of 9–11 Dec | agent time 6.7–17.5 h per build | `ham/RELEASE-2026-12-15.md` |
+| Agent time, one definition | the sum of each build's STATUS time column, first pass plus every later round: A 26 h 11 min, C ≈ 8 h 50 min, E ≈ 13 h 20 min, F ≈ 7 h plus a release morning, H 4 h 10 min; B, D, G not recorded in that form. (`ham/RELEASE-2026-12-15.md` gives 6.7–17.5 h for A–G on another, unstated basis; this page does not use it) | each build's `STATUS.md` |
 | MDL route, #686 | ~11 h of Stage 5 wall-clock for ~50 of 80 rows | issue #686 |
 | MDL route, cook-off run 2 | the mxcli arm (C) was stopped by the user after **10 h 50 min**, at row 121 of 147, with no acceptance test. The HAM arm finished **137 of 137 rows and 12 of 12 acceptance tests in 602 min**. Arm C used 2,878 model calls and 399 M input tokens | `upstream/process/roadmap.md` RM-02 |
 | MDL route, cook-off run 3 | after the fixes (arm D): Test 2 at 12 of 12 in **322 min**, 0.48 scripts per row | `upstream/CHANGELOG.md` (#581 line) |
@@ -101,7 +103,8 @@ round that came after. The arms also differ:
 - The toolkits differ: H a trimmed baseline (`4b79d0b1`), C the field-start kit.
 - One run per arm.
 
-**The cook-off is the only same-app comparison.** It used an earlier HAM harness from before this fork (October 2026),
+**The cook-off is the only same-app comparison of whole builds.** (#686 and build B are the same kind of app at
+different scopes, Mendix versions and toolkits; their numbers are not set side by side here for that reason.) It used an earlier HAM harness from before this fork (October 2026),
 not this toolkit release. The MDL arm then got the run-3 fixes. Read it as "HAM finished a 147-row plan in about 10 h
 where the unfixed MDL route did not". It is not a current speed ratio.
 
@@ -162,8 +165,8 @@ Neither CLI decides whether an app is done. These pieces did that in the field b
 ## 5. Bottom line
 
 - **Speed.** HAM's gates are cheap: a 10 s check and a 37 s build per row. Its build pass is fast: a 2-module app reached
-  all-green Stage 6 in about 2 h. That beats the 19 min per row of #686, but #686 is a different app, an older
-  cadence and a different toolkit. The one same-app run (the cook-off) favoured HAM, against an MDL arm that has since
+  all-green Stage 6 in about 2 h. That beats the 19 min per row of #686, but #686 is the same kind of app as
+  build B at a larger scope, on an older cadence and a different toolkit. The one same-app run (the cook-off) favoured HAM, against an MDL arm that has since
   been fixed. A fair current A/B has not been run.
 - **Time goes after the gates.** Independent review rounds took longer than the first build: ≈ 13.75 h after A's
   first release candidate. More gate speed will not shorten that. Better review bars will.

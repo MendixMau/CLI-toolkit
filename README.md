@@ -61,7 +61,7 @@ Then say where you start: *"Start the toolkit pipeline. The requirements are in 
 runbook and proposes an entry mode: migration, requirements-driven or greenfield. It then runs the kickoff interview
 and asks its gate questions. For an unattended run, put `Interview mode: auto` in `PROJECT.md`: every decision is
 recorded `ASSUMED`, and the run ends at a release candidate that a person confirms. In later sessions,
-`bin/status.sh` is the first command.
+`~/Mendix/ham-toolkit/bin/status.sh <project-root>` is the first command.
 
 **Upgrade** with `git -C ~/Mendix/ham-toolkit pull`, then `bin/sync-project.sh <project-root>` for each project.
 
@@ -97,7 +97,7 @@ test.
 | Build | What | Mendix | Independent verdict (latest) |
 |---|---|---|---|
 | A | 6-module packing-log app, migrated from a Next.js + PostgreSQL source, Thai locale | 11.17 | LOOK: all 6 modules demo-ready, 0 P1. Judge: not demo-ready (0 P1, 12 P2); all 16 findings fixed, not re-judged |
-| B | 6-module rostering PWA for rail crew, Dutch UI, from a slide deck and an OpenAPI contract | 11.12 | LOOK round 6: demo-ready, 0 P1. Judge: not demo-ready (0 P1, 9 P2); findings fixed, not re-judged |
+| B | 6-module shift-rostering app, mobile-first, from a slide deck and an OpenAPI contract | 11.12 | LOOK round 6: demo-ready, 0 P1. Judge: not demo-ready (0 P1, 9 P2); findings fixed, not re-judged |
 | C | 2-module purchase-request approval app, from a one-line idea | 11.17 | LOOK round 4: demo-ready, 0 P1, 0 P2 |
 | D | chargeback orchestration lab, 5 apps over REST | 11.17 | LOOK pass 2: all 5 apps demo-ready, 0 P1 |
 | E | offline-capable ship maintenance app with a mocked ERP | 11.17 | Judge: **not demo-ready** (2 P1, 6 P2) |
@@ -105,10 +105,13 @@ test.
 | G | shop-floor exception-and-hold slice, from a requirements corpus | 11.17 | Judge: **demo-ready** (0 P1, 6 P2) |
 | H | lean A/B rebuild of C | 11.17 | Judge #1: not demo-ready (2 P1, 4 P2); fix round done, not re-judged |
 
-**10 of the 11 apps** were rated demo-ready by an independent reviewer or the judge. Each build reached a
+**10 of the 11 apps** were rated demo-ready by the independent LOOK reviewer or the judge. The judge alone rated
+2 of 11 demo-ready (F, G) and 3 not demo-ready (A and B with 0 P1 but too many P2s, E with 2 P1). A and B were fixed
+and re-reviewed demo-ready by the LOOK, but not re-judged. C and D (6 apps) had no judge run. Each build reached a
 mechanical Stage 6 line, and each awaits a person's confirmation of its assumed decisions. The gates ran 978 times
-across the 8 builds: `mendix check` took a median 10 s, MxBuild 37 s. Agent time was 6.7–17.5 h per build for the
-first seven. Evidence and sources: [HAM versus mxcli](docs/HAM-VS-MXCLI.md#sources).
+across the 8 builds: `mendix check` took a median 10 s, MxBuild 37 s. Agent time, as each build's STATUS time column adds up (first pass plus every later round): A 26 h 11 min, of which
+≈ 13.75 h were review rounds after its first release candidate; C ≈ 8 h 50 min; E ≈ 13 h 20 min; F ≈ 7 h plus a release
+morning; H 4 h 10 min. B, D and G do not record it in that form. Evidence and sources: [HAM versus mxcli](docs/HAM-VS-MXCLI.md#sources).
 
 What the builds taught:
 - **The judge earns its place.** In H it found a separation-of-duties P1 that every gate, 29 journeys and 5 LOOK
@@ -121,9 +124,9 @@ What the builds taught:
 
 | | HAM (Mendix CLI 0.0.7-beta) | MDL route (mxcli) |
 |---|---|---|
-| Gate per row | `mendix check` median **10 s**; MxBuild median **37 s** | `exec.sh` chain **~18 s** per exec; full mxbuild 1–2 min |
-| Time per build-plan row | not measured per row (no transcripts) | **19 min** average, 41 max (one field run); 2–5 min after its pipeline modes |
-| Same-app cook-off | **137/137 rows, 12/12 tests in 602 min** (an earlier HAM harness) | stopped at row 121 of 147 after 10 h 50 min; 322 min after fixes |
+| Gate per row | `mendix check` median **10 s**; MxBuild median **37 s** | `exec.sh` chain **~18 s** per exec; full mxbuild 1–2 min. **Partly comparable** (other apps, machines) |
+| Time per build-plan row | not measured per row (no transcripts) | **19 min** average, 41 max (one field run); 2–5 min after its pipeline modes. **Not comparable** |
+| Same-app cook-off | **137/137 rows, 12/12 tests in 602 min** (an earlier HAM harness). **Not comparable** with this release | stopped at row 121 of 147 after 10 h 50 min; 322 min after fixes. **Not comparable** with the current route |
 | Cost per build | not measured | not measured for a full build |
 | Mendix versions | 11.12, 11.16, 11.17 from one binary | per mxbuild version |
 | Build and run | `create-portable-package`, `run-app`: no Studio Pro, no Docker | mxbuild + Docker runtime |
@@ -147,7 +150,7 @@ source and separates CLI speed from process speed: [docs/HAM-VS-MXCLI.md](docs/H
 - **An unattended run ends at a release candidate.** A person confirms the assumed decisions before a formal release.
 - **UI quality takes several independent review rounds.** First passes ignore wireframes. The judge and the
   wireframe-match rule exist for this.
-- **Secrets reached git or a package in at least 4 builds.** Prevention is a gotcha and a pre-commit scrub, not yet a
+- **Secrets reached git or a package in at least 4 builds** ([`ham/RELEASE-2026-12-15.md`](ham/RELEASE-2026-12-15.md)). Prevention is a gotcha and a pre-commit scrub, not yet a
   hard gate.
 - **Marketplace modules are downloaded by hand.** There is no lint, no unit-test runner, no OTel trace rung, and no
   port of the design audit.
@@ -211,9 +214,37 @@ Lookup material: the skill routing tables, the context cost, and how projects co
 
 ### Context cost
 
-What a session loads at startup rides in every later call. The always-loaded (baseline) skill set has a word
-budget that `bin/render-routing.sh --check` enforces, and it is lowered as text moves out, never raised (`CLAUDE.md`,
-"Always-loaded skill text"). Load the situational skills below only when their trigger happens.
+A month's token allowance, 20% of it gone in three days: about **2x the sustainable rate**. The
+cause was not carelessness. Measured across 10,855 main-loop calls on one project:
+
+| model | calls | median ctx | p90 | max | over 200k |
+|---|---:|---:|---:|---:|---:|
+| Sonnet 4.6 — 200k window | 2,416 | 104k | 147k | 166k | **0%** |
+| Opus 5 — 1M window | 8,439 | 296k | 689k | 907k | **70%** |
+
+**89% of cache-read spend ($1,276 of $1,437) came from context above 200k** — territory that was
+*structurally impossible* on the older model.
+
+The 200k window was a **cost governor disguised as a limitation**. It was experienced as friction
+— "I have to compact constantly" — while doing the budgeting for free, on every call. The 1M
+window did not make sessions cheaper; it removed the thing that was making them cheap and handed
+the job to you, with no meter and no alarm. A habit that had been enforced became optional, and
+optional habits decay.
+
+Two things people reach for that do not fix it:
+
+- **A cheaper model.** Sonnet 5 is also a 1M window. It cuts the *rate* ~40% and leaves the 89%
+  untouched. Per call: Opus@341k $0.17, Sonnet@341k $0.10, **Opus@100k $0.05**. Context discipline
+  is a 3.4x lever; model tier is 1.67x.
+- **Just remembering to `/clear`.** The cost is on the other side. After a `/clear`, rediscovering
+  state from `PROJECT.md` + checkpoints + progress + handoffs cost **100k tokens** — and whatever
+  a session reads at startup rides in its prefix and is re-read on *every subsequent call*. ~$10,
+  paid ~300 times. That is what `RESUME.md` and `checkpoint.sh` exist to prevent; see
+  `skills/close-the-loop.md`.
+
+On this toolkit: what a session loads at startup rides in every later call. The always-loaded (baseline) skill set
+has a word budget that `bin/render-routing.sh --check` enforces, and it is lowered as text moves out, never raised
+(`CLAUDE.md`, "Always-loaded skill text"). Load the situational skills below only when their trigger happens.
 
 ### Consuming this toolkit
 
