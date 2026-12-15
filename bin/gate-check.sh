@@ -2534,6 +2534,27 @@ check_stage_6() {
       echo "$fresh"
       return
     fi
+    # Last Stage 6 step (unhappy-path-testing.md "The final pass"): one whole-app unhappy pass on the release package,
+    # before the judge. Producer: that skill's final pass, mandatory per mendixcli-build-loop.md Stage 6. Shape only,
+    # with its denominator: "final-unhappy: <pass> of <total> cases, <defects> defects, package <name>".
+    # Absent = PENDING (not done yet); present but unreadable, total 0 or pass > total = FAIL.
+    local fu fu_re='^final-unhappy:[[:space:]]*([0-9]+) of ([0-9]+) cases?, ([0-9]+) defects?, package [^[:space:]]'
+    fu="$(grep -E '^final-unhappy:' "$close" 2>/dev/null | tail -n 1)"
+    if [ -z "$fu" ]; then
+      echo "PENDING|no final-unhappy line in docs/progress/STAGE6-CLOSE.md: run the whole-app unhappy pass on the release package (skills/unhappy-path-testing.md \"The final pass\"), then add 'final-unhappy: <pass> of <total> cases, <defects> defects, package <name>'"
+      return
+    fi
+    if ! printf '%s\n' "$fu" | grep -Eq "$fu_re"; then
+      echo "FAIL|final-unhappy line in docs/progress/STAGE6-CLOSE.md is not 'final-unhappy: <pass> of <total> cases, <defects> defects, package <name>' (a count without its denominator is not a result): $fu"
+      return
+    fi
+    local fu_pass fu_total
+    fu_pass="$(printf '%s\n' "$fu" | sed -E 's/^final-unhappy:[[:space:]]*([0-9]+) of ([0-9]+).*/\1/')"
+    fu_total="$(printf '%s\n' "$fu" | sed -E 's/^final-unhappy:[[:space:]]*([0-9]+) of ([0-9]+).*/\2/')"
+    if [ "$fu_total" -eq 0 ] || [ "$fu_pass" -gt "$fu_total" ]; then
+      echo "FAIL|final-unhappy line counts $fu_pass of $fu_total cases: the total must be at least 1 and not below the pass count"
+      return
+    fi
   fi
   echo "PASS|test surface (test-report.html, or docs/verification/report.html + docs/report.json) + module-review report both present"
 }

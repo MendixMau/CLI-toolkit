@@ -147,6 +147,32 @@ waits out a real 120 s absence window must raise the timeout for that run.
   runtime answered with HTTP 404. Triage every GAP cluster that lands on a single module as a
   harness suspect first.
 
+## The final pass: whole app, release package, last step of Stage 6
+
+The per-module runs above do not end the testing. Once, after the module proofs and the release build and before
+the judge (`build-judge.md`), run one pass over **all modules together on the release package**, started fresh
+(empty database, no env file beyond the documented one), as each real role.
+Failure it prevents (7 builds, Dec 2026, every module run green): a fresh clone that could not start on committed
+placeholder passwords; an Inbox unusable at phone width; a delete that removed the whole request, not the line;
+double approvals under concurrency; demo seed and an admin password still on in the package. The judge or the video
+found them, not the tests.
+
+Cases, each a matrix row (`F-<n>`) that cites a requirement or house rule:
+
+1. Blank, spaces-only and one-past-the-column input on every form of each role's main path.
+2. Double submit on every create, submit and approve; count rows.
+3. Wrong role through the client API (`mx.data.action`, `mx.data.commit`), each next to its positive control as the right role.
+4. Stale second tab: one record in two tabs, act in both.
+5. Back button after submit, then submit again.
+6. Direct URL to a page the role may not open.
+7. 390 px wide: each role's home and main-path pages; primary action reachable, no sideways scroll.
+8. Delete on a child row removes that row only; the package's `Default.conf` has demo users, seed and dev passwords off.
+9. `monkey-test.md`, seeded, about 150 random actions per role (one case per role).
+
+A P1 found here is fixed, the package rebuilt, and the whole pass run again before the judge. The result is one line
+in `docs/progress/STAGE6-CLOSE.md`; gate-check 6 is PENDING without it and FAILs it without a denominator:
+`final-unhappy: 41 of 44 cases, 3 defects, package app.zip`
+
 ## Where this came from
 
 A warehouse-management demo project, 2026-09-24 and 25: matrix `docs/handoffs/unhappy-path-matrix.md`,
