@@ -1,6 +1,7 @@
 # Skill: monkey-test — the crash net, and what a clean run is not allowed to mean
 
-**Applies to:** any built module with a page a user can type into.
+**Applies to:** the final unhappy pass (`unhappy-path-testing.md` § "The final pass"): once, on the release
+package, about 50 random actions per role, one case per role. Not a per-module Stage 6 requirement (2026-12-15).
 **Instrument:** `tests/e2e/monkey.js` (fetches facts only — this file holds every judgement).
 **Runs after** the module's journeys pass. Never before: a monkey run against a broken
 module reports the breakage as a crash and buries the real finding.
@@ -24,7 +25,8 @@ does not know the base rate, and that misreading is worse than not running it.
 
 | Situation | Run? |
 |---|---|
-| Module's journeys are green | **Yes** — this is the slot |
+| Final unhappy pass, journeys green | **Yes** — this is the slot: about 50 actions per role, once |
+| Per module, at module close | No — not a requirement; run it on one module only to reproduce a crash |
 | Module's journeys are red or faulted | No. Fix those first. |
 | Before a demo or a cutover | Yes — crash class is exactly the demo-killer |
 | As evidence a module is done | **No.** It is not that evidence and must not be cited as it. |
@@ -74,9 +76,9 @@ an opinion generator. Narrowing it to "page exception only" makes it blind to ca
 Three lines, next to the journey result, never instead of it:
 
 ```
-monkey · <module> · seed <N> · <R> rounds
+monkey · <role> · seed <N> · <R> actions
   <C> crash-class, <S> slow, <I> info, <O> ok      [or: FAULT — <why the oracle could not run>]
-  Read as: no unhandled crash on these inputs. Not evidence the module works.
+  Read as: no unhandled crash on these inputs. Not evidence the app works.
 ```
 
 ## Related

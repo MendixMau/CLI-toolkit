@@ -17,11 +17,11 @@ and the guard for each. Job 2 is why this skill exists; if you shorten it, do no
 | Non-pipeline app, à-la-carte assurance | `existing-app-assurance.md` (shared toolkit) |
 | Why a green UI report can still be lying | **§4a below** — merged in, no longer a separate file |
 | The deep five-rung version of "prove it", with per-rung non-vacuity controls | `journey-proof.md` (shared toolkit) |
-| Unhappy paths after the journeys are green — requirement-cited cases, house-rules fallback for UNSPECIFIED, GAP counts with a denominator | `unhappy-path-testing.md` (shared toolkit) |
+| Unhappy paths: one light final pass on the release package, never per module — requirement-cited cases, house-rules fallback for UNSPECIFIED, GAP counts with a denominator | `unhappy-path-testing.md` (shared toolkit) |
 | Requirement traceability the suite asserts against | `coverage-ledger.md` (shared toolkit) |
 | Why `$?` and tool output are not evidence | `tool-output-is-not-ground-truth.md` (shared toolkit) |
 | Does the whole journey hang together, not just each piece — a different axis, not a fifth rung | `process-coherence-pass.md` (shared toolkit) |
-| The full build→gate→prove→look→confirm→next loop this shape plugs into, incl. monkey testing | `module-review.md` (shared toolkit) |
+| The full build→gate→prove→look→confirm→next loop this shape plugs into (monkey testing moved to the final unhappy pass) | `module-review.md` (shared toolkit) |
 | "Will this page hold N users": on request only, outside the module shape | `load-test.md` (shared toolkit) |
 
 > **Promotion note, closed 2026-08-18.** All three rows above now have a shared-toolkit copy,

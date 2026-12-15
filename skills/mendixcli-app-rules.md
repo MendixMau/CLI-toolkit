@@ -104,8 +104,8 @@ on the input object to user B (through the page or a crafted request) and shows 
 refused. Round 2 review finding S2 (high): `SwapProposal` and `OfferInput` carried `Employee`.
 
 ## Where the proofs live
-Rules 1-6 are rows in `docs/progress/TEST-PLAN.md` and gate rows at Stage 6 close next to `unhappy-path-testing.md`
-and `journey-proof.md`. The race proof (rule 1) is one Playwright script with a shared scenario list and a small
+Rules 1-6 are rows in `docs/progress/TEST-PLAN.md` and gate rows at Stage 6 close next to `journey-proof.md`;
+the unhappy cases are the one final pass of `unhappy-path-testing.md`. The race proof (rule 1) is one Playwright script with a shared scenario list and a small
 adapter per flow; keep it in `tests/race/`.
 
 **Gate rows (kit round 2).** `bin/gate-check.sh <root> 6` reads `docs/progress/STAGE6-CLOSE.md`:

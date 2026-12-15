@@ -121,7 +121,7 @@ Repeat for each module. This is a list, not a code block. Gates are named, not n
     1. BUILD    already done (steps 1-9)
     2. GATE     already done (Gate: BUILD, 0 errors)
     3. PROVE    the mechanical rungs: journeys (UI, and the data rung read back as a second role),
-                positive control, monkey pass (monkey-test.md, a diagnostic net, never proof alone).
+                positive control. No monkey pass per module: it runs once in the final unhappy pass.
                 wiring-sweep.md (every clickable element clicked and checked for an effect) runs
                 alongside, by hand. Deep form when an instrument is green and you cannot say what
                 would have made it red: journey-proof.md

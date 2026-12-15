@@ -18,9 +18,9 @@ looking. That is how a module ships with 31/31 green checks and a broken grid on
             (`mendix check`, 0 errors) and `(diagnostics-of 'M 'error)`;
             gate-agent confirms 0 build errors, review queries clean
 3. PROVE    the mechanical rungs, run from the app: lib.js journeys (`step()`, UI rung, plus
-            a Data rung that reads the row back in the UI as a second role), a positive
-            control (proves the journey could have failed), and the monkey net
-            (`monkey-test.md`, ported to a lib.js script). The model-side checks are
+            a Data rung that reads the row back in the UI as a second role) and a positive
+            control (proves the journey could have failed). No monkey net here: it runs
+            once, in the final unhappy pass (`unhappy-path-testing.md`). The model-side checks are
             `(role-matrix 'M)`, `(access-view 'M)`, `(loop-pitfalls 'M.MF)`,
             `(complex-microflows 'M 25 10)` and the coverage ledger (`coverage-check.sh`).
             There is no single verify-module command and no Trace/OTel rung on Mendix CLI:
@@ -546,7 +546,7 @@ Not yet run. The first team to run it records recall/precision here as the first
 ## Related
 
 - `skills/skills-over-scripts.md` — why stage 4 is prose and not a program
-- `skills/journey-proof.md` · `skills/monkey-test.md` · `skills/wiring-sweep.md` — stage 3's instruments
+- `skills/journey-proof.md` · `skills/wiring-sweep.md` — stage 3's instruments; `skills/monkey-test.md` runs once, in the final unhappy pass
 - `skills/e2e-evidence-report.md` — turning a passing e2e run into a stakeholder-readable HTML
   report (this file owns the denominator rule itself; that skill points back here for it)
 - `skills/process-coherence-pass.md` — the cross-module seam, run per cluster not per module

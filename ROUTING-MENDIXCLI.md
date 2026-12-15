@@ -27,9 +27,10 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 |---|---|
 | Stage 5 start, keep open | skills/mendixcli-build-loop.md |
 | Stage 5 start, keep open; Stage 6 proofs | skills/mendixcli-app-rules.md |
-| Stage 5 start: TEST-PLAN rows from the BRD (journeys, controls, unhappy cases) | skills/journey-proof.md, skills/unhappy-path-testing.md |
+| Stage 5 start: TEST-PLAN rows from the BRD (journeys, controls) | skills/journey-proof.md |
 | Every entity row, every "module security-ready" | skills/security-is-not-a-later-script.md |
-| Stage 6 close (gate-check 6 needs one line each in docs/progress/STAGE6-CLOSE.md) | skills/unhappy-path-testing.md, skills/journey-proof.md, skills/security-is-not-a-later-script.md |
+| Stage 6 close (gate-check 6 needs one line each in docs/progress/STAGE6-CLOSE.md) | skills/journey-proof.md, skills/security-is-not-a-later-script.md |
+| Last Stage 6 step, before the judge: one light unhappy pass on the release package (`final-unhappy:` line) | skills/unhappy-path-testing.md |
 | Before the first row, before a helper, a call fails oddly | skills/mendixcli-gotchas.md |
 | Before writing any Scheme form (11.16 builds: Lisp) | skills/mendixcli-idioms.md, then server skill `mendix` and the domain skill |
 | Per row | project `bin/mendixcli-pack.sh`, `bin/row.sh`, `bin/mendix-gate.sh`; script in `scripts/<row>.scm` |
@@ -111,9 +112,9 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 | Writing a journey contract | skills/journey-examples.md | T: use its fields (persona, claim, requirement pointer, control) per scenario; executed by lib.js |
 | Any UI test run | <company-brain>/skills/ui-safety-net.md | T: guards a–c (sign-out, error dialog, console/HTTP) hold. Guard d reads `.mxcli/runtime.log`: use `(app-log 'error)` over the action window. Skip OTel |
 | An e2e step reports a UI defect | skills/e2e-locators-that-lie.md | N: the shared copy is the newer one; PT copy also N |
-| Beyond the happy path | skills/unhappy-path-testing.md | T: DESCRIBE = `(page-view)` / `(entity-view)` for required fields and lengths |
+| Beyond the happy path: the final pass only, never per module | skills/unhappy-path-testing.md | T: DESCRIBE = `(page-view)` / `(entity-view)` for required fields and lengths |
 | Every module before done; a click does nothing | skills/wiring-sweep.md | T: `mxcli playwright snapshot/click` = `playwright-cli` or lib.js. Element list from `(page-view 'M.P)`, page set from `(documents 'Page 'M)` |
-| Fuzz net after journeys pass | skills/monkey-test.md | T: rules hold. monkey.js has no mxcli call but needs the toolkit harness's helpers.js/config.js: port the rules to a lib.js script |
+| Fuzz net: one case of the final unhappy pass, about 50 actions per role | skills/monkey-test.md | T: rules hold. monkey.js has no mxcli call but needs the toolkit harness's helpers.js/config.js: port the rules to a lib.js script |
 | A grid or list shows empty | skills/empty-widget-triage.md | T: UI / data / security split holds. SHOW SECURITY MATRIX = `(role-matrix 'M)`; DESCRIBE ENTITY = `(entity-view 'M.E)`; rebuild = `(start-app! 'keep-data)`; no OQL count |
 | Validation messages vanish; date input odd | <company-brain>/skills/mendix-runtime-validation-race-and-native-date.md | N |
 | Parallel runs; a batch over 20 min | <company-brain>/skills/trial-licence-budget.md | T: 6-seat and 2–4 h limits hold. licence-budget.py reads `.mxcli/runtime.log`: count seats by hand, look for licence lines in `(app-log)`. Seat jam fix = restart (keep-data) |
