@@ -1,0 +1,4 @@
+Captured 2026-12-15 from the PurchaseRequests lean A/B build (Mendix CLI 0.0.7-beta route):
+  git log --reverse --format=%x1e%s%x1f%b -- app/PurchaseRequests.mpr  > mpr-commits.captured  (23 commits)
+  architecture/build-plan.md verbatim                                   > build-plan.md
+Expected: 2 unlogged (both "Model: demo config scrubbed"), 3 after a run-scheme commit "Add urgent flag".

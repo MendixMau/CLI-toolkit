@@ -1,0 +1,83 @@
+Stage 5 rows 00 (scaffold) and 02 (domain + access): check PASS, build PASSCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01HXpQSj8cL66iBQizpubNyx
+
+Row 04 modelCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01HXpQSj8cL66iBQizpubNyx
+
+Row 05: native approval workflow, targeting, task page, inbox (check+build PASS)Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01HXpQSj8cL66iBQizpubNyx
+
+Rows 05b, 06, 07: task texts, follow-up + View page, overview with filters, dashboard, navigation (check+build PASS)Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01HXpQSj8cL66iBQizpubNyx
+
+Row 08: suppliers, line managers, DemoMode seed (check+build PASS)Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01HXpQSj8cL66iBQizpubNyx
+
+Journeys T-01..T-08 all PASS (26 steps); dashboard access fix; TEST-PLANCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01HXpQSj8cL66iBQizpubNyx
+
+Row 09: UI polish (top-bar layout, badges, KPI tiles, card lists, branded sign-in)Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01HXpQSj8cL66iBQizpubNyx
+
+Stage 5 proofs: skeleton, workflow count, design-reaches-app; Finance targeting fallback (row 05c); coherence waived (1 module)Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01HXpQSj8cL66iBQizpubNyx
+
+README top line, unhappy + monkey scripts, page URLs (row 09b), STATUSCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01HXpQSj8cL66iBQizpubNyx
+
+Row 09c active suppliers only; module close build; release notes draft; video scriptCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01HXpQSj8cL66iBQizpubNyx
+
+Model: demo config scrubbed after restartCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01HXpQSj8cL66iBQizpubNyx
+
+Polish round 1: sign-out, phone columns, H1 titles, draft cleanup on cancel, delete lands on overview, branded logo/sign-in, demo switcher hidden, seeded submitted request; accepted divergences; journeys 29/29 PASSCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01HXpQSj8cL66iBQizpubNyx
+
+Polish round 2: phone card list on Overview, grouped 2-decimal amounts, task page summary + Back to inbox, PR logo in top bar, phone title stackingCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01HXpQSj8cL66iBQizpubNyx
+
+Row 13: indexes for every filtered/ranged attribute (app rule 9); unhappy U-06 asserts the data rungCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01HXpQSj8cL66iBQizpubNyx
+
+Fix round 3: seeded approval history, delete closes edit page, long text wrapsCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01HXpQSj8cL66iBQizpubNyx
+
+Fix round 4 (judge #1): J-02 distinct approvers across steps (+U-12), J-01 View/Task details grid, step chips, line-items grid, band notice, decision card, dashboard open-approvals panel + badges, J-03 seeded step, J-04 formatted grid amounts, J-05 MyFirstModule removedCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01HXpQSj8cL66iBQizpubNyx
+
+Model: demo config scrubbed after dev restartCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01HXpQSj8cL66iBQizpubNyx
+
+Row 17: line items as cards on phones, quiet read-only grids, task justification label, dashboard status onceCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01HXpQSj8cL66iBQizpubNyx
+
+Fix round 5 (judge #2): J-01 reject button no longer moves when the validation message clears (T-03 now clicks without blur: FAIL on old build, PASS with fix), J-06 Finance step stays with Finance, J-05 spacing, J-08 counter access ruleCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01HXpQSj8cL66iBQizpubNyx
+
+Fix round 6 (judge #3): J-01 no MxAdmin/1 in the model (+U-13), J-04 own profile only, J-08 request form card layout, required markers, lines header, total footer, right-aligned actionsCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01HXpQSj8cL66iBQizpubNyx
+
+CR-01: cost centre on the request, required above 5,000 EURPROJECT.md change log row first, then BRD F001 (BR-12, R-21), KB, wireframe,
+module brief, build plan, ledger; model via scripts/CR-01-cost-centre.scm
+(attribute, own-draft member access, submit validation, form/view/task
+fields). Gate check PASS. Re-tests: T-01, T-04, T-09 (new, with control)
+and the unhappy suite incl. U-12, all green on the dev app.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01HXpQSj8cL66iBQizpubNyx
+
+CR-02: CFO as third approver above 25,000 EURChange log row first, then BRD F002 (UC013, BR-13, R-22), requirements, KB,
+interaction model, task wireframe, module brief, build plan, ledger; model via
+scripts/CR-02-cfo-approval.scm: role CFO, CFOApprovalThreshold, enum value,
+WF_TargetCFO (SoD), NeedsCFO decision + CFOApproval task inserted after
+FinanceApproval (no activity removed), approve/reject step logic, access,
+demo_cfo seed, Finance notice. Gate check PASS. Re-tests: T-02, T-04,
+T-10 (new) and the unhappy suite incl. U-12 and U-14 (new): 25/25.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01HXpQSj8cL66iBQizpubNyx
+
+WIP CR-03: My team's requests page (BRD F004 R-23, wireframe, brief, plan, model, T-11, U-15); re-tests runningCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01HXpQSj8cL66iBQizpubNyx
+
