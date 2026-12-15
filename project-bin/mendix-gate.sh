@@ -57,10 +57,12 @@ release_strip() {
   "$py" - "$@" <<'PYEOF'
 import io, json, os, re, shutil, sys, zipfile
 src = sys.argv[1]; pwout = sys.argv[2] if len(sys.argv) > 2 else ''
-DTAP = re.compile(r'^([ \t]*(?:runtime\.params\.)?)DTAPMode[ \t]*=[ \t]*"?([A-Za-z]*)"?[ \t]*$')
+DTAP = re.compile(r'^([ \t]*(?:runtime\.params\.)?)"?DTAPMode"?[ \t]*[=:][ \t]*"?([A-Za-z]*)"?[ \t]*((?:#|//).*)?$')
+VDTAP = re.compile(r'\bDTAPMode"?[ \t]*[=:][ \t]*"?([A-Za-z]+)')  # verify: any form, inline ones the strip cannot rewrite
+CCP = re.compile(r'^[ \t]*(?:runtime\.params\.)?ClientCertificatePasswords[ \t]*=[ \t]*(.*?)[ \t]*$')
 PW = re.compile(r'^[ \t]*(?:runtime\.)?(adminUser|debugger)\.password[ \t]*=[ \t]*(.*?)[ \t]*$')
 MFC = re.compile(r'^[ \t]*MicroflowConstants[ \t]*=[ \t]*"')
-BLOCK = re.compile(r'^runtime\.params\.MicroflowConstants[ \t]*\{[ \t]*$')
+BLOCK = re.compile(r'^[ \t]*runtime\.params\.MicroflowConstants[ \t]*\{[ \t]*$')
 KEY = re.compile(r'^[ \t]*"?([^"=]+?)"?[ \t]*=')
 NONE = '  # no overrides specified, using default values'
 def unq(v):
@@ -75,7 +77,7 @@ def target(name):
 secrets = []; dev_admin = [None]
 def strip(name, text):
     nl = '\r\n' if '\r\n' in text else '\n'
-    out, notes, body, inb, mfc, over, pw = [], [], [], False, 0, [], []
+    out, notes, body, inb, mfc, over, pw, ccp = [], [], [], False, 0, [], [], 0
     for ln in text.splitlines():
         s = ln.strip()
         if inb:
@@ -100,13 +102,20 @@ def strip(name, text):
                 if len(v) >= 6: secrets.append(v)
                 if m.group(1) == 'adminUser': dev_admin[0] = v
             continue
+        m = CCP.match(ln)
+        if m and unq(m.group(1)):  # an empty "" carries nothing and stays, as the vendor writes it
+            ccp += 1; v = unq(m.group(1))
+            if len(v) >= 6: secrets.append(v)
+            continue
         m = DTAP.match(ln)
         if m and m.group(2).upper() != 'P':
-            notes.append('DTAPMode %s -> P' % m.group(2)); out.append(m.group(1) + 'DTAPMode = P'); continue
+            notes.append('DTAPMode %s -> P' % m.group(2))
+            out.append(m.group(1) + 'DTAPMode = P' + (' ' + m.group(3) if m.group(3) else '')); continue
         out.append(ln)
     if mfc: notes.insert(0, 'dev MicroflowConstants setting removed')
     if over: notes.append('%d dev constant override(s) removed (%s)' % (len(over), ', '.join(over)))
     for w in pw: notes.append('%s password removed' % ('admin' if w == 'adminUser' else 'debugger'))
+    if ccp: notes.append('client certificate passwords removed')
     new = nl.join(out) + (nl if text.endswith(('\n', '\r')) else '')
     return new, notes
 def verify(name, text):
@@ -120,7 +129,9 @@ def verify(name, text):
         if BLOCK.match(ln): inb = True
         elif MFC.match(ln): bad.append('MicroflowConstants setting')
         elif PW.match(ln): bad.append('password line')
-        elif DTAP.match(ln) and DTAP.match(ln).group(2).upper() != 'P': bad.append('DTAPMode ' + DTAP.match(ln).group(2))
+        elif CCP.match(ln) and unq(CCP.match(ln).group(1)): bad.append('ClientCertificatePasswords')
+        elif not s.startswith('#'):
+            bad += ['DTAPMode ' + v for v in VDTAP.findall(ln.split('#')[0]) if v.upper() != 'P']
     return bad
 files = {}; etc = {}  # etc: every other etc/ file, for the leak check
 if os.path.isdir(src):
@@ -147,14 +158,14 @@ elif zipfile.is_zipfile(src):
     shutil.move(tmp, src)
 else:
     print('release strip FAIL: %s is neither a package zip nor an unzipped package dir' % src); sys.exit(1)
-if pwout and dev_admin[0]:
-    fd = os.open(pwout, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, 'w') as fh: fh.write(dev_admin[0])
 bad = []
 for rel in sorted(results):
     new, notes = results[rel]
     print('release strip: %s: %s' % (rel, '; '.join(notes) if notes else 'unchanged (already production-clean)'))
     bad += ['%s: %s' % (rel, b) for b in verify(rel, new)]
+if pwout and dev_admin[0] and not bad:  # only a clean package goes on to the start check that reads it
+    fd = os.open(pwout, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, 'w') as fh: fh.write(dev_admin[0])
 left = [v for v in set(secrets) if any(v in t for t in [results[r][0] for r in results] + list(etc.values()))]
 if left:
     print('release strip WARN: %d removed dev value(s) still in the package etc/ (a model default holds it: '
@@ -167,7 +178,7 @@ PYEOF
 }
 
 # `release-strip <app.zip|dir>`: the strip alone (a package made by hand; tests/wave2/test-release-strip.sh). No CLI needed.
-if [ "${1:-}" = release-strip ]; then [ -n "${2:-}" ] || { echo "usage: $0 release-strip <app.zip|unzipped package dir>" >&2; exit 2; }; release_strip "$2"; exit $?; fi
+if [ "${1:-}" = release-strip ]; then [ -n "${2:-}" ] || { echo "usage: $0 release-strip <app.zip|unzipped package dir> [<dev-admin-pw file>]" >&2; exit 2; }; release_strip "$2" ${3:+"$3"}; exit $?; fi
 . "$(dirname "$0")/mendix-bin.sh"; resolve_mendix_bin || true
 case "$MENDIX" in *mendix-linux) ;; *) . "$(dirname "$0")/mendix-java.sh"; resolve_java25 || exit 2 ;; esac  # container mode never uses the host JDK
 if [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ]; then
@@ -219,7 +230,7 @@ pkg_stop() {
 pkg_abort() {
   pkg_stop
   [ -n "${out_dir:-}" ] && case "$out_dir" in "${TMPDIR:-/tmp}"/mendix-gate.*)
-    rm -rf "$out_dir/run"; [ "$keep" = 1 ] || rm -rf "$out_dir" ;; esac
+    rm -rf "$out_dir/run" "$out_dir/.dev-admin-pw"; [ "$keep" = 1 ] || rm -rf "$out_dir" ;; esac
 }
 
 # run_package <out_dir> → unzip <out_dir>/app.zip into <out_dir>/run, start it once, report, stop. 0 PASS, 1 FAIL, 3 NOT RUN.
@@ -272,6 +283,8 @@ print(" ".join(str(s.getsockname()[1]) for s in ss))') || { echo "package start 
     adm=${MXTK_ADMIN_USER:-$("$MENDIX" run-scheme "$mpr" --dry-run --value -e "(property (car (documents 'ProjectSecurity)) 'adminUserName)" 2>/dev/null | sed -n 's/^"\(.*\)"$/\1/p' | head -1)}
     adm=${adm:-MxAdmin}
     genc=$(printf %s "$mx" | login)
+    # Defence in depth: RUNTIME_ADMINUSER_PASSWORD already overrides the admin password, so this 401 mostly proves the
+    # override took. The real guard is the strip's re-read (no adminUser.password line left in the package).
     [ -s "$1/.dev-admin-pw" ] && devc=$(login < "$1/.dev-admin-pw")
   fi
   pkg_stop; trap - EXIT INT TERM; rm -f "$1/.dev-admin-pw"
@@ -317,6 +330,7 @@ do_build() {
     if [ $keep = 1 ] || [ $run = 1 ]; then
       if [ $run = 1 ]; then release_strip "$out_dir/app.zip" "$out_dir/.dev-admin-pw"; else release_strip "$out_dir/app.zip"; fi
       case $? in 0) note release-strip PASS 0 ;; 1) note release-strip FAIL 0; prc=1; run=0 ;; *) note release-strip NOT-RUN 0 ;; esac
+      [ $run = 1 ] || rm -f "$out_dir/.dev-admin-pw"  # read only by the start check
     fi
     if [ $run = 1 ]; then
       t0=$(date +%s); run_package "$out_dir"; prc=$?; t=$(( $(date +%s) - t0 ))

@@ -30,6 +30,14 @@ cp -R "$FX/pr-1117-raw" "$WORK/pr"; out=$(S "$WORK/pr"); rc=$?
 [ $rc = 0 ] && has "$out" "release strip: production-clean" && ok "R1 exit 0, production-clean" || bad "R1 exit $rc" "$out"
 cmp -s "$WORK/pr/$D" "$FX/pr-1117-stripped/$D" && cmp -s "$WORK/pr/$SP" "$FX/pr-1117-stripped/$SP" \
   && ok "R2 Default.conf and StudioPro.conf byte-identical to the stripped capture" || bad "R2 differs from the capture" "$(diff "$WORK/pr/$D" "$FX/pr-1117-stripped/$D"; diff "$WORK/pr/$SP" "$FX/pr-1117-stripped/$SP")"
+# R2 compares with a snapshot of this branch's own output (CAPTURE.md); R2b checks the fields without it.
+blk=$(sed -n '/^runtime.params.MicroflowConstants {/,/^}/p' "$WORK/pr/$D")
+[ "$(grep -c '^ *DTAPMode = P$' "$WORK/pr/$D" "$WORK/pr/$SP" | grep -c ':1$')" = 2 ] && ! grep -qE 'DTAPMode *= *"?D' "$WORK/pr/$D" "$WORK/pr/$SP" \
+  && ! grep -qE '(adminUser|debugger)\.password *=' "$WORK/pr/$SP" && ! grep -q 'MicroflowConstants = "' "$WORK/pr/$D" \
+  && ! printf '%s\n' "$blk" | grep -q 'ClientIdentifier' && grep -q '^ *DatabaseType = HSQLDB$' "$WORK/pr/$D" \
+  && grep -q '^ *HashAlgorithm = "BCRYPT:12"$' "$WORK/pr/$SP" && grep -q 'ClientCertificatePasswords = ""' "$WORK/pr/$SP" \
+  && ok "R2b independent: DTAPMode P in both, no password/override/setting left; HSQLDB, HashAlgorithm, empty cert passwords kept" \
+  || bad "R2b fields" "$(grep -n 'DTAP\|password\|Constants\|Database' "$WORK/pr/$D" "$WORK/pr/$SP")"
 has "$out" "dev MicroflowConstants setting removed" && has "$out" "1 dev constant override(s) removed (FeedbackModule.ClientIdentifier)" \
   && has "$out" "$SP: DTAPMode D -> P; admin password removed; debugger password removed" && ok "R3 each removal reported, by name" || bad "R3 report" "$out"
 if has "$out" fixture-dev-admin-pw || has "$out" dev-override-value; then bad "R4 a value was printed" "$out"; else ok "R4 no value printed"; fi
@@ -80,6 +88,47 @@ mkdir -p "$WORK/empty/etc"; out=$(S "$WORK/empty"); rc=$?
 [ $rc = 1 ] && has "$out" "release strip FAIL" && ok "R12 a package without config files FAILs" || bad "R12 exit $rc" "$out"
 printf 'not a zip' > "$WORK/x.zip"; out=$(S "$WORK/x.zip"); rc=$?
 [ $rc = 1 ] && has "$out" "neither a package zip" && ok "R13 a non-package FAILs" || bad "R13 exit $rc" "$out"
+
+echo "R14-R17: forms the hand-made or other-version configs use (derived from pr-1117-raw by sed, one edit each)"
+cp -R "$FX/pr-1117-raw" "$WORK/h1"; sed -i.bak 's/^\(  DTAPMode = D\)$/\1 # dev only/' "$WORK/h1/$D"
+out=$(S "$WORK/h1"); rc=$?
+[ $rc = 0 ] && grep -q '^  DTAPMode = P # dev only$' "$WORK/h1/$D" && ok "R14 'DTAPMode = D # comment' -> P, comment kept" || bad "R14 exit $rc" "$out $(grep -n DTAP "$WORK/h1/$D")"
+cp -R "$FX/pr-1117-raw" "$WORK/h2"; sed -i.bak -e 's/^runtime.params.MicroflowConstants {$/  runtime.params.MicroflowConstants {/' -e 's/^\(  "FeedbackModule.ClientIdentifier" = dev-override-value\)$/  \1/' "$WORK/h2/$D"
+out=$(S "$WORK/h2"); rc=$?
+[ $rc = 0 ] && ! grep -q dev-override-value "$WORK/h2/$D" && has "$out" "1 dev constant override(s) removed" && ok "R15 an indented override block is emptied" || bad "R15 exit $rc" "$out"
+cp -R "$FX/pr-1117-raw" "$WORK/h3"; sed -i.bak 's/^\(    ClientCertificatePasswords = \)""$/\1"fixture-cert-pw-1"/' "$WORK/h3/$SP"
+out=$(S "$WORK/h3"); rc=$?
+[ $rc = 0 ] && ! grep -q ClientCertificatePasswords "$WORK/h3/$SP" && has "$out" "client certificate passwords removed" && ! has "$out" fixture-cert-pw-1 \
+  && ok "R16 a set ClientCertificatePasswords is removed, value not printed" || bad "R16 exit $rc" "$out"
+cp -R "$FX/pr-1117-raw" "$WORK/h4"; printf 'runtime.params { DTAPMode = D }\n' >> "$WORK/h4/$D"
+out=$(sh "$SUT" release-strip "$WORK/h4" "$WORK/h4.pw" 2>&1); rc=$?
+[ $rc = 1 ] && has "$out" "release strip FAIL" && has "$out" "DTAPMode D" && [ ! -e "$WORK/h4.pw" ] \
+  && ok "R17 an inline DTAPMode D the strip cannot rewrite FAILs, and no dev-admin-pw file is written" || bad "R17 exit $rc" "$out $(ls "$WORK"/h4.pw 2>&1)"
+
+echo "R18: build release with a strip FAIL leaves no .dev-admin-pw (gate path, CLI stand-in)"
+mkdir -p "$WORK/p/bin" "$WORK/p/app/mprcontents" "$WORK/stub" "$WORK/tmp"; : > "$WORK/p/app/App.mpr"
+cp "$SUT" "$WORK/p/bin/mendix-gate.sh"; for f in mendix-bin.sh mendix-java.sh; do [ -f "$(dirname "$SUT")/$f" ] && cp "$(dirname "$SUT")/$f" "$WORK/p/bin/"; done
+# R17 stripped h4 in place: package a fresh copy of the same input.
+cp -R "$FX/pr-1117-raw" "$WORK/h5"; printf 'runtime.params { DTAPMode = D }\n' >> "$WORK/h5/$D"; rm -rf "$WORK/h4"; mv "$WORK/h5" "$WORK/h4"
+"$PY" - "$WORK/h4" "$WORK/h4.zip" <<'PY'
+import os, sys, zipfile
+src, z = sys.argv[1], sys.argv[2]
+with zipfile.ZipFile(z, 'w') as zf:
+    for dp, _, fs in os.walk(src):
+        for f in fs:
+            p = os.path.join(dp, f); zf.write(p, os.path.relpath(p, src).replace(os.sep, '/'))
+PY
+cat > "$WORK/stub/mendix-linux" <<STUB
+#!/bin/sh
+# create-portable-package <mpr> -o <zip>: copy the prepared package
+[ "\$1" = create-portable-package ] && { cp "$WORK/h4.zip" "\$4"; exit 0; }; exit 2
+STUB
+chmod +x "$WORK/stub/mendix-linux"
+out=$(cd "$WORK/p" && TMPDIR="$WORK/tmp" MENDIX_BIN="$WORK/stub/mendix-linux" sh bin/mendix-gate.sh build release 2>&1); rc=$?
+left=$(find "$WORK/tmp" -name .dev-admin-pw 2>/dev/null)
+[ $rc = 1 ] && has "$out" "release strip FAIL" && ! has "$out" "package start" && [ -z "$left" ] \
+  && tail -1 "$WORK/p/docs/progress/GATE-LOG.tsv" | grep -q "release	release-strip	FAIL" \
+  && ok "R18 gate FAIL, no start, GATE-LOG release-strip FAIL, no .dev-admin-pw left" || bad "R18 exit $rc" "$out | left: $left"
 
 echo "SCORE: $P/$((P+F))"
 [ $F = 0 ]
