@@ -92,3 +92,47 @@ mxtk_unlogged_execs() {
     }
   ' "$plan" "$log" 2>/dev/null
 }
+
+# mxtk_unlogged_model_commits <project-dir> <build-plan> → "<short-sha> <subject>" per line, oldest
+# first, or nothing.
+# The Mendix CLI route (HAM) has no exec.sh and so no BUILD-LOG exec rows: a model change goes in
+# through `mendix run-scheme` or the MCP `apply` tool, and the only durable trace is the commit
+# that changes the .mpr. So this reads git, not the log. A commit that touches a *.mpr under
+# <project-dir> must name why in its message: a change request (CR-NN), a build-plan row ("row
+# NN" / "Row 17:" / a script the plan names), a finding or test id it fixes (J-NN judge, L-NN
+# LOOK, T-NN journey, U-NN unhappy case), a "fix round" / "polish round", or an explicit
+# "no-cr: <reason>" (a dev restart rewriting config, say). Anything else may be an ask that
+# skipped change intake (skills/change-intake.md) — a nudge, so warn-only.
+# "Build started" = the first .mpr commit that names a plan row or script; before it, scaffolding
+# commits are not flagged. No plan, no git, or no commit naming the plan → prints nothing.
+# PRODUCER: every build step commits (skills/mendixcli-build-loop.md); the plan is Stage 4's
+# architecture/build-plan.md. Field run (2026-12-15), the PurchaseRequests lean A/B build, full
+# history: 23 .mpr commits (rows, journeys, polish and judge fix rounds, CR-01..03) print 2, both
+# "Model: demo config scrubbed after restart" with no no-cr: tag; a field added afterwards with
+# `mendix run-scheme` and no CR row ("Add urgent flag") prints as the 3rd.
+mxtk_unlogged_model_commits() {
+  local dir="${1:-}" plan="${2:-}"
+  [ -d "$dir" ] && [ -f "$plan" ] || return 0
+  command -v git >/dev/null 2>&1 || return 0
+  git -C "$dir" rev-parse --git-dir >/dev/null 2>&1 || return 0
+  # Plan script names (NN-name.scm/.mdl/.py), one per line, for "names the plan" matching.
+  local scripts
+  # Space-joined: BSD/macOS awk rejects a newline inside a -v value.
+  scripts="$(grep -oE '[A-Za-z0-9_-]+\.(scm|mdl|py)' "$plan" 2>/dev/null | sort -u | tr '\n' ' ')"
+  git -C "$dir" log --reverse --format='%x1e%h%x1f%s%x1f%b' -- ':(glob)**/*.mpr' 2>/dev/null \
+  | awk -v scripts="$scripts" '
+      BEGIN { RS = "\x1e"; FS = "\x1f"; n = split(scripts, sc, " ") }
+      NF < 2 { next }
+      {
+        sha = $1; subj = $2; msg = $2 " " $3
+        gsub(/\n/, " ", subj)
+        plan = (msg ~ /(^|[^A-Za-z])[Rr]ow[s]? *[0-9][0-9]?/)
+        for (i = 1; !plan && i <= n; i++) if (sc[i] != "" && index(msg, sc[i]) > 0) plan = 1
+        if (plan) { started = 1; next }
+        if (!started) next
+        if (msg ~ /CR-[0-9]+/ || msg ~ /no-cr:/) next
+        if (msg ~ /(^|[^A-Za-z])[JLTU]-[0-9]+/) next
+        if (msg ~ /(^|[^A-Za-z])([Ff]ix|[Pp]olish) round/) next
+        print sha " " subj
+      }' 2>/dev/null
+}
