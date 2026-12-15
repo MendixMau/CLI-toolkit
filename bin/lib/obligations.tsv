@@ -231,7 +231,7 @@ must-haves	review	module	path	docs/progress/must-haves/<Module>.md	yes	yes	5	ski
 
 # brief owes, per module opened for work, the module brief: architecture/modules/<Module>/module-brief.md
 # or a `## Module brief — <Module>` section in build-plan.md, with its Ready-check ticked (the
-# mendixcli-pack.sh box may stay open: it needs the running app). Stage 4 owes only the FIRST brief;
+# Build steps box may stay open). Stage 4 owes only the FIRST brief;
 # the rest are just-in-time, and nothing owed them.
 #
 # Measured, four unattended field builds, 2026-12: only the first module got a brief in three of

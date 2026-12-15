@@ -170,7 +170,6 @@ drift a fork gets.
 
 | What you want | How | Where it lives |
 |---|---|---|
-| **House conventions, naming, lint rules, MDL snippets, approved components** for every project in your company | A private *company brain* repo: `bin/init-company-brain.sh <dir>` creates it from the template; `bin/init-project.sh <project> --company <dir>` (or `bin/wire-company-brain.sh`) wires a project to it. The public toolkit never cites it | `templates/company-brain/`, `skills/company-brain.md` (cut in this fork) |
 | **Project-specific instructions** | Add your own sections to the project's `CLAUDE.local.md`. Sync rewrites only its generated blocks (baseline routing, session ritual) and keeps the rest | `<project>/CLAUDE.local.md` |
 | **A lint rule tuned or off** | Rule options and `enabled: false` under `rules:` in the project's lint config; for a toolkit rule you never want installed, a line in `.claude/lint-rules-disabled.txt` with a `# reason:`. Either is your decision, recorded in `PROJECT.md`; never delete the `.star` file (sync reinstalls it) | `<project>/.claude/lint-config.yaml`, `lint-rules/README.md` |
 | **Skip a stage or pass on purpose** | Record it instead of leaving it red: `bin/gate-check.sh <project> --adopt <stage> --reason "..."` for a project that joined mid-flight, `--waive <stage>` or `--waive look/<Module>` for one deliberate skip. Each lands as a register line | `PROJECT.md`; `skills/conversion-runbook.md` §2 |
@@ -266,7 +265,6 @@ here rather than discovered halfway through a stage.
 |---|---|---|---|
 | Analysis, BRDs, architecture, build plan, gates, reports | yes | yes | yes |
 | MDL authoring and `mxcli` | yes | yes | yes |
-| Context-cost hooks | yes | yes | yes |
 | **Studio Pro automation** — `save-sp.sh`, `restart-sp.sh`, the SP handling in `exec.sh` | yes | no | **no** |
 
 Toolkit 2's speed measurements are from Linux; its pipeline modes, journey timeout, bug filing and
@@ -453,49 +451,11 @@ Two things people reach for that do not fix it:
 - **Just remembering to `/clear`.** The cost is on the other side. After a `/clear`, rediscovering
   state from `PROJECT.md` + checkpoints + progress + handoffs cost **100k tokens** — and whatever
   a session reads at startup rides in its prefix and is re-read on *every subsequent call*. ~$10,
-  paid ~300 times. That is what `RESUME.md` and `checkpoint.sh` exist to prevent; see
+  paid ~300 times. That is what `RESUME.md` exists to prevent; see
   `skills/close-the-loop.md`.
 
-#### The hooks, and why they are tiered
-
-```bash
-bin/install-claude-hooks.sh              # prints the tier table, installs nothing
-bin/install-claude-hooks.sh --basic      # tier 1
-bin/install-claude-hooks.sh --full       # tier 1 + 2
-bin/install-claude-hooks.sh --full --ceiling   # + tier 3, which BLOCKS tool calls
-bin/install-claude-hooks.sh --uninstall
-```
-
-These hooks are **user-global**: `~/.claude/hooks/` fires in every repo and every concurrent
-session on the machine, Mendix or not. That asymmetry is the whole reason for the tiers — a bad
-skill wastes tokens, **a bad global hook blocks work everywhere**.
-
-| Tier | Flag | What you get | Who it is for |
-|---|---|---|---|
-| 1 | `--basic` | `shrink-image-read` (downscales screenshots before they enter context), plus `checkpoint.sh` / `close-task.sh` in `~/.claude/bin` | Anyone, day one. Non-blocking, no failure mode |
-| 2 | `--full` | `context-watch` (advisory cost meter), `work-boundary`, `precompact-guard` | People who have felt the pain. Noise before that |
-| 3 | `--ceiling` | `context-ceiling` — **refuses tool calls** above a limit; the session goes write-only | A deliberate, informed choice. Never a default |
-
-Tier 3 refuses Read/Grep/WebFetch/Agent and most Bash, and keeps Write/Edit/checkpoint/git open,
-so the escape route is open by construction. Every hook also has an env-var escape that needs no
-reinstall: `CLAUDE_CTX_WATCH=0`, `CLAUDE_CTX_CEILING=0`, `CLAUDE_PRECOMPACT_GUARD=0`,
-`CLAUDE_WORK_BOUNDARY=0`. The uninstall line is printed on every run.
-
-**Do not install tier 3 on someone else's machine.** Evidence: an earlier guard blocked a session
-that had done everything right — handoff doc, scope status, 18 BRDs written — but had not used
-`checkpoint.sh`, the one artifact the guard recognised. An expert user's reaction was *"I can't
-even compact?"*. Two rules fell out of that, and they generalise to any guard:
-
-1. A blocking guard must accept **evidence it did not itself create** — a recent commit, a
-   recently modified doc — not only its own stamp file.
-2. A guard must **never block the action that resolves it.** Blocking `/compact` when compaction
-   is the remedy is perverse. Warn once, then let it through.
-
-`init-project.sh` mentions this section and never installs global hooks silently.
-
-**Hand someone the hooks without the numbers above and you get cargo cult** — they disable the
-ceiling the first time it fires, because nobody told them what it was protecting them from. Lead
-with the finding, not the install command.
+The tiered context-cost hooks were cut from this fork in lean-2: 0 of 7 field
+builds installed them. The two guard rules they taught are in `CLAUDE.md` ("Shipping an instrument", rules 6-7).
 
 ---
 
@@ -509,12 +469,10 @@ mxcli-project-toolkit/
   bin/                    ← toolkit-side tools: init/sync/doctor, gate-check, status, render-routing, guards
     lib/                  ← manifests: skill-routing.tsv, obligations.tsv, artifact-manifest.tsv, install manifest
   project-bin/            ← instruments copied into each project as bin/ (exec.sh, verify-module.sh, lint-gate.sh, …)
-  project-tests/e2e/      ← journey runner and Playwright/OQL harness copied into each project
   agents/                 ← the seven agent stub templates (ba/architect/mdl/gate/test/review/check)
   lint-rules/             ← toolkit Starlark lint rules + README (options, how to turn one off)
   pipelines/              ← source-specific extractors (OutSystems, Java/Angular, Node/React)
-  templates/              ← templates/company-brain/ (private-tier template), manual-steps.md
-  claude-hooks/           ← sources for the tiered context-cost hooks (see "Context cost")
+  templates/              ← manual-steps.md
   commands/               ← /toolkit-init slash command
   bug-logs/mxcli-bugs.md  ← known mxcli bugs and workarounds (look up with bin/bug-lookup.sh) (cut in this fork)
   contrib/inbox/          ← contribution drop (unreviewed, nothing loads it)
@@ -738,7 +696,7 @@ git clone https://github.com/MendixMau/mxcli-project-toolkit.git ~/Mendix/mxcli-
 Each project's `CLAUDE.local.md` references `~/Mendix/mxcli-project-toolkit`. Pull updates with `git pull` — **everything referenced (skills, runbook, checkpoints, gate-check) updates instantly for all projects.** The artifacts that were *copied* into a project (intake.md, agent stubs, and — only on a project with no `CLAUDE.local.md` — the baseline-routing table in its `CLAUDE.md`) don't: run `bin/sync-project.sh <project-root>` after a pull — it appends new intake questions, refreshes untouched agent stubs (never completed ones), refreshes the Baseline and situational tables in `CLAUDE.local.md` when one exists, and otherwise flags a stale baseline routing table in `CLAUDE.md` for hand update. It also warns (never fetches) when the toolkit clone itself is off `master` or behind `origin/master`; `MXTK_SYNC_SKIP_CLONE_CHECK=1` skips that one check, for the toolkit's own test suite only — real users leave it unset. Then tell any already-running session to re-read the runbook.
 For a self-contained handoff, add it as a git submodule instead. Per pipeline, run `npm install` inside `pipelines/<x>/pipeline` (node_modules is gitignored).
 
-Company-specific material goes to a private company brain, never into this repo: [Make it yours](#make-it-yours).
+Company-specific material stays in your own repos, never in this one.
 
 #### Baseline routing — every consuming project needs this table
 
@@ -774,7 +732,7 @@ Then filter by Role(s). A helper dispatched with a role stub (ba, architect, mdl
 | LAST Stage 6 step, once, whole app on the release package before the judge: about 10 cases, one per failure class (wrong input, double submit, wrong role via the client API, stale tab, back after submit, forbidden URL, 390 px, delete scope, package Default.conf) plus a monkey run of about 50 actions per role, about 30 minutes; never per module. Every case cites a requirement or a house rule; its result is the final-unhappy line in docs/progress/STAGE6-CLOSE.md (gate-check 6 needs it) | `skills/unhappy-path-testing.md` | 6 | lead, test, review |
 | Stage 5, every time you create an entity or call a module security-ready: entity and grants land in the same apply, and ready means (role-matrix M) plus (access-view M) prove it, not a later security script | `skills/security-is-not-a-later-script.md` | 5 | lead, build, gate, review |
 | The first command of every session, and any time someone asks "where are we" or "what next" — one screen: stage, done/overdue, the ONE next action, from the instruments, never from memory | `bin/status.sh` | P,0,1,2,3,4,5,6,7 | every role |
-| Stage 5 start and every build row: the Mendix CLI loop (row script, read/apply, merge, save, gates, app start); claiming READY or done: bin/ready.sh is NOT usable on this route; close a module and Stage 6 with docs/progress/STAGE6-CLOSE.md, never a bare READY line (gate-check Stage 6 FAILs on it) | `skills/mendixcli-build-loop.md` | 5,6,7 | lead, build, gate, test, review |
+| Stage 5 start and every build row: the Mendix CLI loop (row script, read/apply, merge, save, gates, app start); claiming READY or done: close a module and Stage 6 with docs/progress/STAGE6-CLOSE.md, never a bare READY line (gate-check Stage 6 FAILs on it) | `skills/mendixcli-build-loop.md` | 5,6,7 | lead, build, gate, test, review |
 | Before the first row, before a helper, when a Mendix CLI call or app start fails oddly | `skills/mendixcli-gotchas.md` | 5,6,7 | lead, build, gate, test, review |
 | Stage 5 start for every flow that changes shared state, records who acts, uses REST, works offline or shows a calendar or time-based feed; its PROOF rows at Stage 6 close, rules 1, 8 and 9 are gate rows | `skills/mendixcli-app-rules.md` | 5,6 | lead, build, test, review |
 | Before writing any Scheme form (11.16 builds: Lisp) for the Mendix CLI server | `skills/mendixcli-idioms.md` | 5,6 | lead, build |

@@ -83,7 +83,7 @@ list into the brief, stop — link it instead and synthesize the *decision* abou
   require them all at Stage 4 for that reason. The ordering guarantee lives in the build plan, where
   it is a numbered row with a `State` cell rather than a rule someone has to have read.
   No Mendix CLI equivalent for the old `exec.sh` advisory that warned when a script wrote to a
-  module with no brief: the BRIEF row and `bin/mendixcli-pack.sh` (exit 2 when there is no brief) carry
+  module with no brief: the BRIEF row and the `brief` obligation carry
   that check. À-la-carte use is a supported choice and must not be blocked by a pipeline artifact.
 - **Single-module projects: merge the brief into the build plan** under a `## Module brief — <M>`
   heading. Two documents at ~70% overlap is how one goes
@@ -257,7 +257,7 @@ rather than wondering whether they missed a file.
      the create call's folder and never invents one. A document with no row and no derivable feature
      (module-folder-convention.md, "Deciding the path") is escalated, NOT swept into Common/. -->
 
-### Build steps  (one row per dispatch, i.e. per script — `bin/mendixcli-pack.sh <Module> <Step>` turns a row into the helper's pack)
+### Build steps  (one row per dispatch, i.e. per script — the lead pastes the row and the views of its Reads into the helper prompt)
 | Step | Builds | Reads | Example | Slice |
 |------|--------|-------|---------|-------|
 | e.g. 5.1 | Sales.ACT_Order_ApproveAll | Sales.Order, Sales.Order_Customer, Sales.ENUM_OrderStatus | Sales.ACT_Order_Approve | 02-approvals |
@@ -267,16 +267,12 @@ rather than wondering whether they missed a file.
      Names only, comma-separated, fully qualified — the model describes them, this table never
      does. Builds: the documents this step creates or changes (each needs a folder-plan row).
      Reads: every existing element the step touches — entities, associations, enums, called
-     microflows; the pack reads each one live (`entity-view`, `microflow-view`), so a wrong name fails loudly at dispatch
+     microflows; the lead reads each one live (`entity-view`, `microflow-view`), so a wrong name fails loudly at dispatch
      instead of inside the helper's script. Example: the app's own closest document to copy
      (same kind of flow, same security pattern) — in the 2026-10-01 A/B the microflow
      cookbook skill added no quality; the app's own example already carried the patterns. Slice: the brain slice whose requirements this step builds, or "—". No Mendix CLI equivalent for `mxcli brain`: take the slice from the BRD or the build-plan row.
-
-     WHY (2026-10-01 A/B, 3 helper runs with a pack vs 3 without, same brief, same task):
-     without a pack the helper assembles its own context — read one entity, read the BRD,
-     hunt for an example — and each lookup re-sends the whole conversation. With the pack:
-     ~40% fewer tool calls and ~40% less time; tokens ~9% lower, within run-to-run noise, so
-     not proven. 0 new errors and the right folder with and without a pack. The saving is the lookups; the rest is the agent's fixed start-up. -->
+     WHY (2026-10-01 A/B): a helper that assembles its own context re-sends the whole
+     conversation on each lookup; handing it the views up front cut ~40% of tool calls. -->
 
 
 ### Cross-module dependencies & integrations
@@ -292,9 +288,8 @@ rather than wondering whether they missed a file.
 - [ ] Write route stated for every element that no Lisp form writes
 - [ ] Folder plan names the module's feature groups and covers every document to be built
       (the brief NAMES the plan; applying it is the build's job, so tick this before the build)
-- [ ] Build steps has a row for every document to be built in this phase, and
-      `bin/mendixcli-pack.sh <Module> <Step>` exits 0 for each (exit 1 = a Reads name is wrong;
-      exit 3 = packs switched off in PROJECT.md, so this half of the item is skipped)
+- [ ] Build steps has a row for every document to be built in this phase, and every Reads
+      name resolves in one `mcp__mendix__read` of its view
 - [ ] Test plan complete: shape declared, base set named and covering the coverage checklist, at least one journey with its data effect
 - [ ] Build skills to read first is filled in — or explicitly says "none detected" — for every
       build group this module touches (integration, pages, model, workflow, agents), not just
@@ -315,9 +310,8 @@ never covered) is fed back here, not silently fixed in the model with the brief 
 
 1. **Step 1 of every build task:** read the module brief. It replaces "read the task spec and hunt
    for context" — the brief *is* the context, pre-synthesized.
-   **Dispatching a helper?** Run `bin/mendixcli-pack.sh <Module> <Step> --out
-   <pack-dir>/<Module>-<Step>.md` and hand it the path: the step's Build steps row, the brain
-   brief, live views of every Reads element, the example and the folder, in one file.
+   **Dispatching a helper?** Paste into its prompt the step's Build steps row, live views of
+   every Reads element, the example and the folder.
 2. **Gap escalation, not guessing:** if a business rule the agent needs is missing or an open
    question is unresolved, the agent surfaces the specific question to `ba-agent` (which updates the
    brief) — it never fills the gap from training data. This is why the brief has an explicit "open

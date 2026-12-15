@@ -238,11 +238,9 @@ Report the denominator: `12 of 12 pages reviewed`, never "reviewed the module".
 
 ## Order
 1. `bin/verify-module.sh <Module>` results — read them, do not re-run them.
-2. `node tests/e2e/design-audit.js` — the mechanical sweep (classes, a11y, overflow). Where it
-   and your eye overlap, it wins.
-3. **Then look**, page by page, per module-review.md §4c/§4d/§4e. Navigate via the nav menu or a
+2. **Then look**, page by page, per module-review.md §4c/§4d/§4e. Navigate via the nav menu or a
    button, never a direct URL.
-4. Write the report to `design/ui-reviews/ui-review-<YYYY-MM-DD>.html` and append every P1/P2 to
+3. Write the report to `design/ui-reviews/ui-review-<YYYY-MM-DD>.html` and append every P1/P2 to
    `docs/improvement-register.md`.
 
 ## When an input is missing, you assess anyway

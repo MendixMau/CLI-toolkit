@@ -4,8 +4,7 @@
 # obligation check, coherence-cadence.sh, the doctor receipt, docs/BUILD-LOG.md, PROJECT.md).
 #
 #   bin/status.sh <project-root>          # the screen
-#   bin/status.sh <project-root> --brief  # the three lines an agent posts in chat, plus
-#                                         # "Tokens this stage:" from bin/token-burn.sh, plus a
+#   bin/status.sh <project-root> --brief  # the three lines an agent posts in chat, plus a
 #                                         # WATCH line only when something below is wrong
 #
 # WHY. gate-check.sh answers "may stage N close?" in ~75 lines, and on a greenfield project at
@@ -300,24 +299,6 @@ next_action() {
 }
 NEXT="$(next_action)"
 
-# --- context packs reachable? -------------------------------------------------------------
-# A brief with no "### Build steps" table makes context-pack.sh exit 3, and the helper is handed
-# the whole reading list instead of one file for its step. Silent by design (old briefs must keep
-# working), which is why nobody noticed: two field builds (2026-10-07) ran with packs on and no
-# pack ever written, while long-lived build helpers grew to 200k tokens of context.
-PACK_GAP=""
-case "$STAGE_LINE" in *"Stage 5"*|*"Stage 6"*)
-  _pk="$(sed -nE 's/^[*_ -]*Context packs:[*_ ]*[`]?([A-Za-z-]+).*/\1/p' "$REG" 2>/dev/null | head -1 | tr 'A-Z' 'a-z')"
-  if [ "${MXTK_CONTEXT_PACKS:-$_pk}" != "off" ]; then
-    _nb=0; _nm=0
-    for _b in "$PROJECT_DIR"/architecture/modules/*/module-brief.md "$PROJECT_DIR"/architecture/modules/*-brief.md; do
-      [ -f "$_b" ] || continue
-      _nb=$((_nb + 1)); grep -q '^### Build steps' "$_b" || _nm=$((_nm + 1))
-    done
-    [ "$_nm" -gt 0 ] && PACK_GAP="context packs unused: $_nm of $_nb brief(s) have no '### Build steps' table, so helpers get the full reading list (module-brief.md)"
-  fi ;;
-esac
-
 # --- lint debt versioned? -------------------------------------------------------------------
 # The lint ratchet, the acceptance log (who accepted which rise, security tier included) and
 # project-local rules live under .claude/. A project .gitignore with `/.claude/` drops all three
@@ -408,7 +389,7 @@ TK="toolkit $TK_COMMIT_NOW"; [ -n "$TK_COMMIT_REG" ] && [ "$TK_COMMIT_REG" != "$
 [ -n "$TK_UPD" ] && TK="$TK · updates: $TK_UPD"
 WATCH=""
 for _w in "$STAGE_STALE" "${APPROVED_OVER:+APPROVED OVER A FAILING GATE: $APPROVED_OVER}" "$DONE_STALL" "${BP_STALE%% (*}" \
-          "$( [ "${PH_TOTAL:-0}" -gt 0 ] && [ "$EAC" = 0 ] && echo "agent slots unfilled: $PH_TOTAL in $PH_FILES file(s)" )" "$PACK_GAP" "$LINT_UNVERSIONED" "$TS_WATCH" "$AE_WATCH"; do
+          "$( [ "${PH_TOTAL:-0}" -gt 0 ] && [ "$EAC" = 0 ] && echo "agent slots unfilled: $PH_TOTAL in $PH_FILES file(s)" )" "$LINT_UNVERSIONED" "$TS_WATCH" "$AE_WATCH"; do
   [ -n "$_w" ] && WATCH="${WATCH:+$WATCH · }$_w"
 done
 if [ "$BRIEF" = 1 ]; then
@@ -419,7 +400,6 @@ if [ "$BRIEF" = 1 ]; then
   echo "STATE   scripts $N_SCRIPTS written / $N_PASS gate-pass / $N_DONE done- · modules opened $MOD_OPENED${SKELETON:+ · skeleton $SKELETON} · UNSYNCED $UNSYNCED · open questions $OPEN_Q${MANUAL:+ · $MANUAL}${APPMAP:+ · $APPMAP}"
   [ -n "$WATCH" ] && echo "WATCH   $WATCH"
   echo "NEXT    $NEXT"
-  "$TOOLKIT_ROOT/bin/token-burn.sh" "$PROJECT_DIR" --brief 2>/dev/null
   exit 0
 fi
 printf '\n%s — %s%s%s · mode %s\n' "$NAME" "$STAGE_LINE" "${ENTRY:+ · $ENTRY}" "${ADOPTED:+ · joined at stage $ADOPTED}" "$PMODE"

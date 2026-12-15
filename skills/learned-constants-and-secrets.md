@@ -199,7 +199,7 @@ it stores.
 | Never print or paste | Why it holds a secret | Read this instead |
 |---|---|---|
 | Any run record or boot configuration file the shell run writes | It holds the database password and every constant passed at start, in clear | One named field (port, pid), or print only a length or an equality result |
-| The command line of the app run: `ps -o args=`, a start script | Flags such as `--constant Module.Name=<value>` carry the values | `bin/app-run.sh` output; never `ps` |
+| The command line of the app run: `ps -o args=`, a start script | Flags such as `--constant Module.Name=<value>` carry the values | The `mendix run-app` URL line; never `ps` |
 | A view or dump of a secret constant | It prints the stored default, which is the secret on a demo | The register verdict and `[ -n "$VAR" ]`, not the value |
 | `.env`, `.env.*` | The values themselves | `grep -c KEY .env`, or test presence with `[ -n "$VAR" ]` |
 | Rendered files that interpolate a secret (a login page with the demo password filled in) | Tracked by accident, it puts the value in HEAD | Track only the `*.template.*` file; git-ignore the rendered one |

@@ -178,7 +178,7 @@ and re-run once:
 - 404s on `dist/...` or `deployment/web/pages/...` after an SCSS or page edit;
 - a microflow that still behaves as before your change.
 
-**Restart only your own app.** `bin/app-run.sh` and `(start-app! 'keep-data)` act on this project's app only; never
+**Restart only your own app.** `mendix run-app` and `(start-app! 'keep-data)` act on this project's app only; never
 stop a process found by name or pattern. If a human may be using the app, say so in chat **before** restarting; the
 trial licence's own 2 to 4 h stop is a restart too. When a human reports "it keeps signing me out", compare the
 runtime log (`(app-log 'error)` and the start lines) with the restart times first. That is a **timing match**; sessions
