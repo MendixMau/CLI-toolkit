@@ -92,6 +92,10 @@ agent's Start-here stamp is rendered from it; read it there, do not restate it h
 Interview mode sets *how much* gets asked. This sets *what is even eligible* to be asked, and it
 is the bigger lever: it is why a gate batch is four questions instead of 127.
 
+**Query the model, then read the source, then ask the user, in that order; never skip to the last.**
+A question a query or a read could have answered is not asked (which source answers which class of
+question: `query-the-model.md`, on demand).
+
 Every question exists for one of four reasons, and they need different answerers. Tag each BRD
 `openQuestion` with `"kind"`, then run `bin/question-kinds.sh <root>`.
 

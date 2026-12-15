@@ -194,10 +194,11 @@ _routing_stage_arm() {
 #   _routing_role_tier). Omitted = every role, the number this function always returned.
 #
 #   One script row IS counted: bin/runbook-slice.sh. Its whole output is read into context —
-#   it replaces the runbook for the helper roles — so it is counted as the words it prints for
-#   <stage> (about 1.7k at Stage 5), not as zero and not as the script's own text. With an
-#   unrecognised <stage> (the "full" pack) it is counted as the whole runbook, the upper bound.
-#   When skills/conversion-runbook.md is itself in the pack (no <role>, or lead/ba/architect)
+#   it replaces the runbook for every role (helpers since 2026-10-14; lead, ba and architect
+#   since 2026-12-15, when the runbook row went on demand) — so it is counted as the words it
+#   prints for <stage> (about 1.8k at Stage 5), not as zero and not as the script's own text.
+#   With an unrecognised <stage> (the "full" pack) it is counted as the whole runbook, the upper
+#   bound. If skills/conversion-runbook.md is itself in the pack (a baseline runbook row)
 #   the slice counts 0: it prints a subset of a file already counted whole. Before this (review
 #   of PR #378) the no-role full pack counted the runbook twice — 85,797 words, over the 80,000
 #   budget, on gate-check's advisory line.
