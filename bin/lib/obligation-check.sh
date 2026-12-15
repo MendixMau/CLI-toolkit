@@ -71,6 +71,8 @@ existing-app-assurance the a-la-carte entry; by definition owes the pipeline not
 learned-skill-ux-audit  a technique applied during the LOOK, which already owes a mark
 learned-skill-scope-delta  a technique, not a pass
 wiring-sweep           the sweep obligation is its mark
+unhappy-path-testing   one final whole-app pass, never per module; gate-check 6's final-unhappy line is its mark
+unhappy-path-reference reference for wording a case, not a pass
 "
 
 # ── helpers ─────────────────────────────────────────────────────────────────

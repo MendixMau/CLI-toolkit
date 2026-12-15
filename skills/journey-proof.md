@@ -142,7 +142,7 @@ TIMEOUT" (and whether `baseUrl` still answers), the journeys after it are INVALI
 run about 10 min; a healthy batch of 3 or 4 journeys took 244 s at most. **Keep journeys narrow:** one
 journey per user goal and per reached page. A long journey that walks five screens turns one defect into
 a timeout and hides which screen failed; split it, and let `requires`/`leaves` order the pieces.
-A deliberate long wait (an absence window, `unhappy-path-testing.md`) raises the timeout for that run.
+A deliberate long wait (an absence window, `unhappy-path-reference.md`) raises the timeout for that run.
 
 **A hung journey is a named FAIL, never a wait.** Each journey is raced against `JOURNEY_TIMEOUT_S`
 seconds (default 120; `JOURNEY_TIMEOUT_MS` also read; `0` turns it off and the run header says so). On

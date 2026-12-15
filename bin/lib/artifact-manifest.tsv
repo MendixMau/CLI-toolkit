@@ -126,5 +126,5 @@ demo-script	5	docs/demo-script.md|docs/demo/script.md	The narrated walk-through 
 #   lint-last: producer lint-gate.sh and exec.sh are cut; gates log to docs/progress/GATE-LOG.tsv
 #   report-json: producer verify-module.sh is cut; Stage 6 evidence is the stage6-close and test-results rows
 #   verification-html: producer verify-module.sh is cut; Stage 6 evidence is the stage6-close and test-results rows
-stage6-close	6	docs/progress/STAGE6-CLOSE.md	skills/mendixcli-build-loop.md Stage 6 close (one proof line per skill, app-rule lines, named test ids)	bin/gate-check.sh:2294 (stage6_proof_check)	migration,requirements	gate
+stage6-close	6	docs/progress/STAGE6-CLOSE.md	skills/mendixcli-build-loop.md Stage 6 close (one proof line per skill, app-rule lines, named test ids, final-unhappy line)	bin/gate-check.sh:2294 (stage6_proof_check)	migration,requirements	gate
 test-results	6	tests/results.jsonl	the project's Stage 6 tests, run against the final build through the project test library (skills/mendixcli-build-loop.md)	bin/gate-check.sh:2294 (stage6_proof_check: newest run of each named test must be all PASS), bin/lib/obligation-check.sh:280 (journeys obligation)	migration,requirements	gate

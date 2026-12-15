@@ -1,0 +1,74 @@
+# Skill: unhappy-path-reference — case classes, timed windows and the source run behind unhappy-path-testing.md
+
+**Applies to:** writing the text of a final-pass case (`unhappy-path-testing.md` § "The final pass"), a requirement
+that asks for one specific unhappy case, or a case that must prove something did NOT happen inside a time window.
+**Purpose:** the reference half of `unhappy-path-testing.md`, moved out of the always-loaded file 2026-12-15 when
+unhappy testing became one light final pass. Nothing here is a Stage 6 requirement on its own.
+
+---
+
+## Reference: case classes
+
+Not a requirement and not a per-module checklist. Use these classes to word a final-pass case, or when a
+requirement asks for a specific case (a REST backend that must survive being down, a record two people edit):
+
+1. **Required fields**: blank, and a single space (does the required rule stop whitespace?).
+2. **Length and format**: one past the column width, a bad format against a stated pattern.
+3. **Duplicates**: a second record with the same business key.
+4. **Cancel**: fill the form, cancel, check that no row exists.
+5. **Double submit**: two clicks under 300 ms; count the rows.
+6. **Wrong state**: act on a record whose state forbids it (released, closed, retired).
+7. **Wrong role**: log in as a read-only role, then assert the button is absent **and** that the
+   microflow refuses (hiding is not access control).
+8. **Backend errors** (REST modules): down (connection refused), 4xx with problem details,
+   5xx, empty body, slow. Assert the user sees a sentence, not a stack trace or a blank list.
+9. **Concurrency**: two sessions, one stale write; the app should say so, not overwrite.
+10. **Empty results**: a search that matches nothing; is there an empty-state message?
+11. **Security posture**: grants read from the model with `(access-view 'M)` (anonymous CRUD, over-broad module roles).
+    Report as findings; do not drive them through Playwright.
+
+## Timed windows: prove absence without paying real time
+
+An "it did NOT happen" case needs an observation window. A field project (offline PWA, an edge hub per
+site, a central app, an ERP stand-in) paid a 31 s retry backoff, a 120 s "no retry loop" window, a
+60 s "no delivery" window and a 15 min status schedule: about 6 min for one case, 20 to 40 min for
+eight. The waits are the behaviour, so cut them at the source, not with shorter sleeps.
+
+| Lever | How | Cuts | Limit |
+|---|---|---|---|
+| Timing constants | Put every backoff, window and interval in a Mendix constant. For the test run set the short value in the Default configuration (`mendixcli-idioms.md`: `set-configuration-value!`), re-sync with `bin/mendix-constants.sh body`, restart with `(start-app! 'keep-data)`. Window = N x the knob, not a number. | 31 s to 2 s, 120 s to 8 s | Only timers the model reads from a constant. A hard-coded schedule interval stays. No per-run override flag is known on Mendix CLI, so the test value is a saved change: put the production value back and re-sync before close. |
+| Fast tick, due check | A scheduled event cannot read a constant for its interval. Run it on a short fixed tick and let the microflow decide "due" from a constant (`DueAfterMinutes`). Test sets 0 or 1, production keeps 15. | 15 min to one tick | One more constant and a small flow change; review it like any production path. Scheduled events do not run locally by default (`mendixcli-gotchas.md` B-11). |
+| Event-driven wait | Poll a count shown in the UI, a log line or a counter and stop at the first hit. For presence ("retry happened") this ends at the event, not at the deadline. | Presence waits to the real latency | Absence still needs the full window. |
+| Window as a multiple | Absence ("no loop") = observe K ticks of the knob, K at least 3, and assert the count at start, middle and end. | Bounded by knob x K | K x knob must exceed the longest legitimate gap, or the case passes vacuously. |
+| Parallel cases | Run cases in parallel only when each owns its own rows (its own idempotency id or site key) and no case restarts a shared app. | Up to cases / workers | Shared runtimes and restarts force serial. Partition first, or do not parallelise. |
+| One real-timings run | Keep one case per timer on production values, run in the final pass, never per row. | Keeps honesty | Costs the full wait once. |
+
+Rules that keep the fast mode honest:
+
+- **Same code path.** The knob changes a number, never a branch. An `if testMode` that skips the wait
+  proves nothing.
+- **Guard the knob.** Assert in the test setup that the constant has the test value, and that the
+  production export carries the production value. Read constants by name only; never print the
+  Configuration node of a project that holds a secret.
+- **Prove the window can see a failure.** Run each absence case once against a deliberately broken
+  build or stub (a retry loop on purpose); it must go red inside the shortened window.
+- **Count ticks from the start log**, do not assume them. Whether scheduled events are synchronised
+  has to be read from the "Synchronizing scheduled events" line.
+- **No on-demand trigger is assumed.** Do not rely on an admin call to fire a scheduled event. If one
+  is available, call the event's microflow directly in the case and still keep the real schedule in
+  the real-timings run.
+
+A window longer than the journey timeout (`journey-proof.md`, default 120 s) is killed by it, so a run that
+waits out a real 120 s absence window must raise the timeout for that run.
+
+## Where this came from
+
+A warehouse-management demo project, 2026-09-24 and 25: matrix `docs/handoffs/unhappy-path-matrix.md`,
+specs under `tests/e2e/unhappy/`, run log in the overnight handoff. Five runs went
+16 → 19 → 22 → 21 → 25 of 45 PASS as harness faults and app fixes landed; the next day's fix loop
+took it to **27/45 PASS, 5 GAP, 13 UNSPECIFIED**, with every GAP an open Decision. The house-rules
+fallback is the lesson from reviewing the 13 UNSPECIFIED rows afterwards; it had not yet been run
+as a second scoring pass in that project, so GAP-HOUSE counts in `unhappy-path-testing.md` are the shape, not a measurement.
+
+Related: `unhappy-path-testing.md`, `e2e-locators-that-lie.md`, `measured-claims.md`, `tool-output-is-not-ground-truth.md`,
+`degrade-to-judgement.md`, `testing-shape.md` §4a (why a green UI report can still be lying).

@@ -154,9 +154,8 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
 ## Stage 6 (test) and Stage 7 (close)
 
 - Stage 5 start (lead, once, before the first row): write `docs/progress/TEST-PLAN.md` from the BRD with
-  `journey-proof.md` (one journey per requirement, a named positive control each, run as every actor) and
-  `unhappy-path-testing.md` (the case classes per form, role-gated action and REST backend, including backend
-  stopped on purpose and two sessions on one record). Plan them now, not after the last module.
+  `journey-proof.md` (one journey per requirement, a named positive control each, run as every actor). Plan them
+  now, not after the last module. Unhappy cases are not planned per module: they are one final pass (below).
   Write the journeys as ONE table whose header has `Id` and `Module` columns (`| Id | Module | Requirement | ... |`;
   a test that spans modules lists them, `Packing, Approval`). The `journeys` obligation (gate-check 5) counts a
   module only through a test id this column gives it and a step line for that id in `tests/results.jsonl` (PASS or
@@ -165,9 +164,9 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   not run: `Dashboard(planned T-16, none in tests/results.jsonl)`.
 - Every entity row (lead or build-agent): open `security-is-not-a-later-script.md` first. The entity and its
   access rules go in the same apply; ready means `(role-matrix 'M)` and `(access-view 'M)` show the grants.
-- Stage 6 close: the three proofs below are gate rows. `bin/gate-check.sh <root> 6` stays PENDING until
-  `docs/progress/STAGE6-CLOSE.md` has one line each, `unhappy-path-testing: <result and evidence path>`,
-  `journey-proof: ...`, `security-is-not-a-later-script: ...` (the review-agent's S-check counts). A line that
+- Stage 6 close: the two proofs below are gate rows. `bin/gate-check.sh <root> 6` stays PENDING until
+  `docs/progress/STAGE6-CLOSE.md` has one line each, `journey-proof: <result and evidence path>`,
+  `security-is-not-a-later-script: ...` (the review-agent's S-check counts); an older `unhappy-path-testing:` line is ignored. A line that
   only cites the file name is not a read: open the file in this session and report counts with the denominator.
   Kit round 2: the proof must be a run of the final build. Name each test by TEST-PLAN id (`T-01, T-02`, no ranges);
   `gate-check 6` fails when a named test's newest run in `tests/results.jsonl` is not all PASS or is older than the last
@@ -178,9 +177,9 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   line is the gate's own `Stage 6: RELEASE CANDIDATE (auto-mode) — all Stage 6 checks PASS; 17 ✋ decision(s) await a
   person: PROJECT.md:41 (Stage 0), ...`; report that line verbatim, never "Stage 6 PASS". No line = a Stage 6 check, an
   earlier stage or the source ledger is not green.
-- Stage 6: `testing-shape.md`, `journey-proof.md`, `unhappy-path-testing.md`, the PROOF rows of `mendixcli-app-rules.md`
-  (race script, both parties, offline reload, calendar months and feeds, backend down, acting user from the session), `wiring-sweep.md`, `monkey-test.md` (rules
-  ported to a lib.js script), `module-review.md` app-wide, with the test-agent and review-agent above. Gate: `bin/gate-check.sh <root> 6`.
+- Stage 6: `testing-shape.md`, `journey-proof.md`, the PROOF rows of `mendixcli-app-rules.md`
+  (race script, both parties, offline reload, calendar months and feeds, backend down, acting user from the session), `wiring-sweep.md`,
+  `module-review.md` app-wide, with the test-agent and review-agent above. Gate: `bin/gate-check.sh <root> 6`.
   There is no DB assertion instrument on the built-in database: the data rung reads back in the UI as a second role.
   Once before Stage 6 closes, run the journeys after a start on an EMPTY database (a fresh clone, or `(stop-app!)`
   then `(start-app!)`; a plain start while the app runs keeps the data): a fresh-clone run found an after-startup flow
@@ -195,6 +194,10 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   `bin/harvest-learnings.sh <project-root>` from the toolkit clone; it drafts `contrib/inbox/<date>-project-gotchas.md`
   from `docs/progress/FINDINGS.md` and the project's `CHANGELOG-HAM.md` (entries the toolkit does not carry yet).
   Strip client names and local paths from the draft, then hand it to triage; without this step the traps stay in the project.
+- **Final unhappy pass** (last Stage 6 step: after the module proofs and the release build, before the judge): the
+  only unhappy and monkey testing, never per module. `unhappy-path-testing.md` § "The final pass": about 10 cases, one
+  per failure class, monkey about 50 actions per role, about 30 minutes; P1 = fix, rebuild, re-run. Line
+  `final-unhappy: <pass> of <total> cases, <defects> defects, package <name>` in STAGE6-CLOSE.md (gate-check 6 PENDING without it).
 - **The judge.** After the release build (RELEASE CANDIDATE or package start PASS), start a fresh `judge-agent`
   (`skills/build-judge.md`) with only the repository and release commit, the role users and the password source.
   The build is not done until its verdict line reads DEMO-READY; route its P1 and P2 back as findings, then judge

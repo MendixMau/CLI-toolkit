@@ -19,9 +19,9 @@ An `MR-n` tag names the section of `module-review-detail.md` that holds the full
             (`mendix check`, 0 errors) and `(diagnostics-of 'M 'error)`;
             gate-agent confirms 0 build errors, review queries clean
 3. PROVE    the mechanical rungs, run from the app: lib.js journeys (`step()`, UI rung, plus
-            a Data rung that reads the row back in the UI as a second role), a positive
-            control (proves the journey could have failed), and the monkey net
-            (`monkey-test.md`, ported to a lib.js script). The model-side checks are
+            a Data rung that reads the row back in the UI as a second role) and a positive
+            control (proves the journey could have failed). No monkey net here: it runs
+            once, in the final unhappy pass (`unhappy-path-testing.md`). The model-side checks are
             `(role-matrix 'M)`, `(access-view 'M)`, `(loop-pitfalls 'M.MF)`,
             `(complex-microflows 'M 25 10)` and the coverage ledger (`coverage-check.sh`).
             There is no single verify-module command and no Trace/OTel rung on Mendix CLI:
@@ -476,7 +476,7 @@ subject set is re-run, once, by the implementer (`testing-shape.md` §3).
 |---|---|---|
 | Build (2) | 0 build errors (`bin/mendix-gate.sh check`), 0 unaddressed review findings above the project's bar. A **newly authored** review rule runs advisory-only for its first pass | any error; "warnings are fine" on a rule the project enabled; a day-one rule blocking with no false-positive check |
 | Prove (3) | every declared scenario passes with a landing-guard-verified pass; every write has a Data assertion (read back in the UI) or a documented reason it does not apply; after any change the implementer re-runs its subject set once and the reviewer verifies that artifact (`testing-shape.md` §3) | green UI with no landing guard; trusting a stale pass on since-changed code; a reviewer re-running what the implementer already ran and recorded |
-| Monkey (3) | zero unhandled crashes — a legitimate flat bar, crash-on-input being unambiguous. Track findings-per-module as a trend | skipped because happy-path was green; a crash dismissed as "edge case"; a rising trend read as N unrelated one-offs |
+| Monkey (final pass, not per module) | zero unhandled crashes in the final unhappy pass's monkey case (`unhappy-path-testing.md`, about 50 actions per role) — a legitimate flat bar, crash-on-input being unambiguous | a crash dismissed as "edge case"; a monkey run cited as evidence a module works |
 | **Look (4)** | **every page in 4a's set reviewed, each with a written answer to 4c's questions and a 4d visual verdict naming its yardstick (wireframe / design system / unaided rubric); every degradation named, substituted and still carrying a verdict; every verdict's evidence a screenshot, not a CSS declaration; the report stamped `VALID AT` a commit and carrying a `PROOF-OF-LOOK:` citation per page, each pointing at a real capture file on disk** | **sampling the pages a journey happened to visit; "looked fine"; a clean `design-audit.js` reported as "the UI is reviewed"; a missing wireframe or uninstalled instrument treated as a reason to skip a page rather than to change yardstick; a layout claim proven by `getComputedStyle` instead of pixels; citing a report the module has been built past** |
 | Confirm (5) | an independent human looked at the running app; the denominator is in the headline | the agent self-certifying; citing an earlier control run as if it still applies |
 | Loop bound | a declared max retry count per module; escalate to a human on hitting it regardless of pass/fail | indefinite silent retries; declaring victory without surfacing how many attempts it took |
@@ -503,7 +503,7 @@ full table is `module-review-detail.md` MR-11.
 ## Related
 
 - `skills/skills-over-scripts.md` — why stage 4 is prose and not a program
-- `skills/journey-proof.md` · `skills/monkey-test.md` · `skills/wiring-sweep.md` — stage 3's instruments
+- `skills/journey-proof.md` · `skills/wiring-sweep.md` — stage 3's instruments; `skills/monkey-test.md` runs once, in the final unhappy pass
 - `skills/e2e-evidence-report.md` — turning a passing e2e run into a stakeholder-readable HTML
   report (this file owns the denominator rule itself; that skill points back here for it)
 - `skills/process-coherence-pass.md` — the cross-module seam, run per cluster not per module
