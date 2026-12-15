@@ -1813,7 +1813,8 @@ if [ "$WIRED" -eq 1 ] && [ -x "$SCRIPT_DIR/install-harness-permissions.sh" ]; th
 fi
 
 # ── Local secrets file: .env stays out of git ─────────────────────────────────────────────
-# .env holds DEMO_PASSWORD and other local secrets; the build plan names the variable only (#893).
+# .env holds any local secret a person keeps there; on this route the demo password is DEMO_PW in the session
+# environment only (mendixcli-build-loop.md). The build plan names the variable only (#893).
 if [ "$WIRED" -eq 1 ] && [ -e "$PROJECT_DIR/.git" ] \
    && ! git -C "$PROJECT_DIR" check-ignore -q --no-index .env 2>/dev/null; then
   if [ "$DRY_RUN" -eq 1 ]; then
@@ -1821,7 +1822,7 @@ if [ "$WIRED" -eq 1 ] && [ -e "$PROJECT_DIR/.git" ] \
     CHANGES=$((CHANGES + 1))
   else
     _gi_rc=0
-    mxtk_gitignore_ensure "$PROJECT_DIR/.gitignore" .env '' '# Local secrets (DEMO_PASSWORD, ...) — never committed; the build plan names the variable only' '.env' || _gi_rc=$?
+    mxtk_gitignore_ensure "$PROJECT_DIR/.gitignore" .env '' '# Local secrets — never committed' '.env' || _gi_rc=$?
     case "$_gi_rc" in
       0) echo "Added: .env to .gitignore (local secrets)"; CHANGES=$((CHANGES + 1)) ;;
       1) echo "Note: .env is already in .gitignore but git does not treat it as ignored — check for a later '!' line or the file's line endings." ;;

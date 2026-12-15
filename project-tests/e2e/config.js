@@ -82,7 +82,7 @@ const PORT = STACK.port;
 const CREDS = PROJ.credentials();
 
 // Where the test password came from, never the password itself (#278, #302 follow-up).
-//   env                  — TEST_PASS (or its APP_PASS alias, or DEMO_PASSWORD from git-ignored .env)
+//   env                  — TEST_PASS (or its APP_PASS alias, or DEMO_PW, else DEMO_PASSWORD from git-ignored .env)
 //   project.config.js    — a password the project set there (still accepted, but do not commit
 //                          a real one: export DEMO_PASSWORD from git-ignored .env instead, #893)
 //   template placeholder — the value the shipped template carries, i.e. nobody set one
@@ -90,16 +90,18 @@ const CREDS = PROJ.credentials();
 // (as #302 first did) broke every project whose real password lives in project.config.js,
 // because nothing in the toolkit loads an env file before verify-module runs the journeys.
 const TEMPLATE_PASSWORDS = ['Demo2025!'];   // project.config.template.js DEFAULT_PASS
-// DEMO_PASSWORD (git-ignored .env, #893) is used only where the config password is still the
+// DEMO_PW (the Mendix CLI route's session variable), else DEMO_PASSWORD (git-ignored .env, #893), is used only where the config password is still the
 // placeholder: an older project.config.js never reads it, and a real DEFAULT_PASS must keep working.
 function effectivePass({ env = process.env, creds = CREDS } = {}) {
   if (env.TEST_PASS || env.APP_PASS) return creds.pass;   // the config already read these
-  if (env.DEMO_PASSWORD && TEMPLATE_PASSWORDS.includes(creds.pass)) return env.DEMO_PASSWORD;
+  const demo = env.DEMO_PW || env.DEMO_PASSWORD;
+  if (demo && TEMPLATE_PASSWORDS.includes(creds.pass)) return demo;
   return creds.pass;
 }
 function passwordSource({ env = process.env, creds = CREDS } = {}) {
   if (env.TEST_PASS || env.APP_PASS) return 'env';
-  if (env.DEMO_PASSWORD && effectivePass({ env, creds }) === env.DEMO_PASSWORD) return 'env';
+  const demo = env.DEMO_PW || env.DEMO_PASSWORD;
+  if (demo && effectivePass({ env, creds }) === demo) return 'env';
   if (TEMPLATE_PASSWORDS.includes(creds.pass)) return 'template placeholder';
   return 'project.config.js';
 }

@@ -58,6 +58,12 @@ that no route is left dead.
 - **bin:** exec-approval, mdl-rules, mdl-scan, bug-lookup, file-bugs, run-hub, wire-agents, init-agents, and the
   bug-logs/mxcli-bugs.md ledger (cut in this fork).
 - Kept although it names mxcli: `conversion-runbook.md`, with banners on Stage 5, 6, 7 and §4.
+- Merged from upstream but inert on this route (catch-up 2026-12-15; do not cite them as active): the
+  `look-ledger.sh` count mode (only exec.sh set `MXTK_LOOK_COUNT`), the `_common.sh` mxbuild multibyte fix
+  (`mxtk_build_tree_unmap`, an exec.sh build-tree path), the marketplace-ok cache key in `marketplace-check.sh`
+  (exec.sh's install gate reads the cache), `project-tests/e2e/design-audit.js` with
+  `test-design-audit-corpus-fault.sh` (review-agent judges 4c-4e unaided), and journey-runner's
+  `textPresentIn`/`textAbsentIn` (journeys run through `tests/lib.js`; `journey-proof.md` rung 2 carries the rule).
 
 ## Assumptions (ASSUMED, nobody to ask)
 

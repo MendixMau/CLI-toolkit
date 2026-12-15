@@ -11,7 +11,8 @@
 #   P  prototype-look is OWED when wireframes exist and nobody assembled them (was N/A)
 #   T  a theme-only commit re-owes the LOOK and nothing else
 #   B  the per-module brief obligation (Ready-check ticked; FAULT when rows were applied without one;
-#      B6: also a module a row script wrote that has no module folder, upstream #896)
+#      B6: also a module a row script wrote that has no module folder, upstream #896; B7: never a
+#      Marketplace module a row only configures or grants)
 # Golden input is captured (fixtures/look-round4/CAPTURE.md), both layouts are probed for the
 # sign-in page. Positive control: on stack/3-field (before round 4) 19 of 27 fail (W1-W4, L1-L5, P1, T1, B1-B4).
 set -uo pipefail
@@ -189,6 +190,15 @@ P="$(mkp b6)"; mkdir -p "$P/scripts"; cp "$FX/scripts-packtrack-excerpt.scm" "$P
 { echo "# Module Brief — Core"; echo; cat "$FX/brief-packtrack-Core.md"; } > "$P/architecture/modules/Core/module-brief.md"
 O="$(ob "$P")"
 case "$(row "$O" brief)" in *FAULT*"1 of 2 discharged"*"BUILT WITHOUT A BRIEF: Dashboard("*) case "$(rows "$O" brief)" in *Administration*|*System*) bad "B6 a template module was owed a brief" "$(rows "$O" brief)" ;; *) ok "B6 Dashboard written by a row script, no module folder: owed (FAULT); Administration not" ;; esac ;; *) bad "B6" "$(rows "$O" brief)" ;; esac
+
+# B7 (review of f1e3d570): a row that sets a Marketplace constant or grants a Marketplace page does not make
+# that module owe a brief. The two lines are the reviewer's forms (no field build wrote one: every captured
+# grant!/allow-*! first argument was a project module), hand-written, labelled as such.
+P="$(mkp b7)"; mkdir -p "$P/scripts"
+{ echo "# Module Brief — Core"; echo; cat "$FX/brief-packtrack-Core.md"; } > "$P/architecture/modules/Core/module-brief.md"
+printf "(import (scheme base) (mendix))\n(set-constant! 'Email_Connector.Host \"smtp.example.com\")\n(grant! 'SAML20.Login 'Core.User)\n" > "$P/scripts/50-sso.scm"
+O="$(ob "$P")"
+case "$(rows "$O" brief)" in *Email_Connector*|*SAML20*) bad "B7 a Marketplace module was owed a brief" "$(rows "$O" brief)" ;; *PASS*"1 of 1"*) ok "B7 Marketplace constant and grant: no brief owed (Core only, PASS)" ;; *) bad "B7" "$(rows "$O" brief)" ;; esac
 
 echo ""; echo "passed: $PASS  failed: $FAIL"
 [ "$FAIL" -eq 0 ]

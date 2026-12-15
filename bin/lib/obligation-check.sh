@@ -1086,8 +1086,11 @@ _ob_module_applied() {
   return 0
 }
 
-# _ob_scm_modules <root> → the modules the project's row scripts (scripts/*.scm) write: `(create-module! 'M)`, `(add-entity! 'M …)`,
-# `(domain M` and a quoted qualified first argument `(<form>! 'M.Name`. Upstream #896 reads mdlsource/*.mdl
+# _ob_scm_modules <root> → the modules the project's row scripts (scripts/*.scm) create or give a domain:
+# `(create-module! 'M)`, `(add-entity! 'M …)`, `(domain M`. Not any `(<form>! 'M.Name`: a row that sets a
+# Marketplace constant or grants a Marketplace page (`(set-constant! 'Email_Connector.Host …)`,
+# `(grant! 'SAML20.Login …)`) does not make that module the build's (independent review of f1e3d570:
+# false BUILT WITHOUT A BRIEF FAULT). Upstream #896 reads mdlsource/*.mdl
 # through BUILD-LOG.md; this route has neither. Template and Marketplace modules are left out (upstream's
 # list): writing a demo user or a home page there does not make them the build's modules.
 # Golden input: the scripts/ folders of packtrack, purchase-requests and dispute-orchestration (2026-12).
@@ -1096,8 +1099,8 @@ _ob_scm_modules() {
   for t in "$root" "$root/app" "$root"/apps/*; do
     [ -d "$t/scripts" ] || continue
     cat "$t"/scripts/*.scm 2>/dev/null
-  done | sed 's/;.*//' | grep -oE "\((create-module!|add-entity!)[[:space:]]+'[A-Za-z_][A-Za-z0-9_]*|\(domain[[:space:]]+[A-Za-z_][A-Za-z0-9_]*|\([a-z-]+![[:space:]]+'[A-Za-z_][A-Za-z0-9_]*\.[A-Za-z_]" \
-    | sed -E "s/^\(((create-module!|add-entity!)[[:space:]]+'|domain[[:space:]]+|[a-z-]+![[:space:]]+')//; s/\.[A-Za-z_]$//" \
+  done | sed 's/;.*//' | grep -oE "\((create-module!|add-entity!)[[:space:]]+'[A-Za-z_][A-Za-z0-9_]*|\(domain[[:space:]]+[A-Za-z_][A-Za-z0-9_]*" \
+    | sed -E "s/^\(((create-module!|add-entity!)[[:space:]]+'|domain[[:space:]]+)//" \
     | grep -vxE 'System|Administration|Atlas_Core|Atlas_Web_Content|Atlas_UI_Resources|MxModelReflection|CommunityCommons|Encryption|NanoflowCommons|WebActions|DeepLink|MxTest|StyleGallery|MyFirstModule|DataWidgets|FeedbackModule' \
     | LC_ALL=C sort -u
   return 0

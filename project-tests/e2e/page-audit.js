@@ -67,7 +67,8 @@ const PROJ = require('./project.config');
 // tests/wave2/test-journey-preflight.sh extracts this function and asserts it equals config.js effectivePass.
 function auditSignInPass(configPass, env = process.env) {
   if (env.TEST_PASS || env.APP_PASS) return configPass;
-  return env.DEMO_PASSWORD && configPass === 'Demo2025!' ? env.DEMO_PASSWORD : configPass;   // 'Demo2025!' = config.js TEMPLATE_PASSWORDS
+  const demo = env.DEMO_PW || env.DEMO_PASSWORD;   // DEMO_PW: the Mendix CLI route's session variable
+  return demo && configPass === 'Demo2025!' ? demo : configPass;   // 'Demo2025!' = config.js TEMPLATE_PASSWORDS
 }
 
 const ROOT = PROJ.root;
