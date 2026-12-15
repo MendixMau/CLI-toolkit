@@ -6,7 +6,7 @@ A phase starts when the one before it has evidence, not on a date.
 ## Next (two weeks)
 
 - **Lean reading set.** Branch `trim/lean-baseline` cuts what the lead reads at Stage 5 from 46,660 to about 27,000 words
-  (8 baseline files never used by any field build move to on-demand; the lead reads only its stage's runbook slice).
+  (7 baseline files that no field build cited move to on-demand; the lead reads only its stage's runbook slice).
   It merges only if an A/B rebuild of a field app keeps its quality.
 - **Parallel work through git worktrees.** Mendix CLI 0.0.7-beta documents `git worktree add` plus
   `mendix merge BASE MINE THEIRS` for merging two git branches of an app. Trial on two copies of one app first; the
