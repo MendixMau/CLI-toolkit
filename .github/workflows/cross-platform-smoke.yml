@@ -8,6 +8,8 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "17 4 * * 1"   # Mondays 04:17 UTC
+  # PRs run the ubuntu leg only (matrix below): macOS minutes bill at 10x, Windows at 2x. The full matrix runs on
+  # workflow_dispatch and the weekly schedule.
   pull_request:
     paths:
       - "bin/**"
@@ -25,6 +27,10 @@ concurrency:
 env:
   MENDIX_CLI_VERSION: 0.0.7-beta
   MENDIX_CLI_BASE: https://artifacts.rnd.mendix.com/mendix-cli
+  # The 0.0.7-beta installers, pinned here (computed 2026-12-15 from <base>/0.0.7-beta/install.{sh,ps1}), not read from
+  # a SHA256SUMS on the same host. A new CLI version needs both lines recomputed.
+  MENDIX_INSTALL_SH_SHA256: e4453b503234eb22c2b6018b0f0edb84faa5bacf2cb7822d73da78c566efeba8
+  MENDIX_INSTALL_PS1_SHA256: 3c195dcffdda63ee57b575dfdbb27e6c4b23621d692280b97f5f1ce445810a0e
   MENDIX_TOOLCHAIN_VERSION: 11.17.0
   MXTK_NO_GUIDE: "1"
   MXTK_NO_REPORT_OPEN: "1"
@@ -35,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: ${{ github.event_name == 'pull_request' && fromJSON('["ubuntu-latest"]') || fromJSON('["ubuntu-latest","macos-latest","windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     defaults:
@@ -82,20 +88,19 @@ jobs:
           echo "MENDIX_HOME=$t/mendix-home" >> "$GITHUB_ENV"
           echo "MENDIX_HOME=$t/mendix-home"
 
-      # ---------- 2. Mendix CLI, pinned, installer checked against the release's SHA256SUMS ----------
+      # ---------- 2. Mendix CLI, pinned, installer checked against the sha256 pinned in env ----------
       - name: Install Mendix CLI (install.sh, macOS/Linux)
         if: runner.os != 'Windows'
         run: |
           set -e
           d=$(mktemp -d)
-          curl -fsSL "$MENDIX_CLI_BASE/$MENDIX_CLI_VERSION/SHA256SUMS" -o "$d/SHA256SUMS"
           curl -fsSL "$MENDIX_CLI_BASE/$MENDIX_CLI_VERSION/install.sh" -o "$d/install.sh"
-          want=$(awk '$2 == "install.sh" {print $1}' "$d/SHA256SUMS")
+          want=$MENDIX_INSTALL_SH_SHA256
           if command -v sha256sum >/dev/null; then got=$(sha256sum "$d/install.sh" | cut -d' ' -f1); else got=$(shasum -a 256 "$d/install.sh" | cut -d' ' -f1); fi
-          [ -n "$want" ] && [ "$want" = "$got" ] || { echo "FAIL install.sh sha256 $got, SHA256SUMS says '$want'"; exit 1; }
+          [ -n "$want" ] && [ "$want" = "$got" ] || { echo "FAIL install.sh sha256 $got, pinned is $want"; exit 1; }
           sh "$d/install.sh" --version "$MENDIX_CLI_VERSION" --no-modify-path
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-          echo "PASS Mendix CLI $MENDIX_CLI_VERSION installed (install.sh sha256 checked)"
+          echo "PASS Mendix CLI $MENDIX_CLI_VERSION installed (install.sh sha256 matches the pin)"
 
       - name: Install Mendix CLI (install.ps1, Windows)
         if: runner.os == 'Windows'
@@ -103,15 +108,14 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $d = Join-Path $env:RUNNER_TEMP "mendix-install"; New-Item -ItemType Directory -Force $d | Out-Null
-          Invoke-WebRequest "$env:MENDIX_CLI_BASE/$env:MENDIX_CLI_VERSION/SHA256SUMS" -OutFile "$d/SHA256SUMS" -UseBasicParsing
           Invoke-WebRequest "$env:MENDIX_CLI_BASE/$env:MENDIX_CLI_VERSION/install.ps1" -OutFile "$d/install.ps1" -UseBasicParsing
-          $want = (Get-Content "$d/SHA256SUMS" | Where-Object { ($_ -split '\s+')[1] -eq 'install.ps1' } | ForEach-Object { ($_ -split '\s+')[0] })
+          $want = $env:MENDIX_INSTALL_PS1_SHA256
           $got = (Get-FileHash -Algorithm SHA256 "$d/install.ps1").Hash.ToLowerInvariant()
-          if (-not $want -or $want -ne $got) { throw "FAIL install.ps1 sha256 $got, SHA256SUMS says '$want'" }
+          if (-not $want -or $want -ne $got) { throw "FAIL install.ps1 sha256 $got, pinned is '$want'" }
           & "$d/install.ps1" -Version $env:MENDIX_CLI_VERSION
           # install.ps1 puts MENDIX_HOME\cli on the USER PATH in the registry, which no later step reads: hand it on.
           Join-Path $env:MENDIX_HOME "cli" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
-          Write-Host "PASS Mendix CLI $env:MENDIX_CLI_VERSION installed (install.ps1 sha256 checked)"
+          Write-Host "PASS Mendix CLI $env:MENDIX_CLI_VERSION installed (install.ps1 sha256 matches the pin)"
 
       - name: mendix --version (and the kit's resolver, bin/mendix-bin.sh)
         run: |
@@ -120,8 +124,11 @@ jobs:
           sh project-bin/mendix-bin.sh
           echo "PASS mendix $MENDIX_CLI_VERSION on PATH"
 
+      # restore + save, not actions/cache: that one saves only when the whole job succeeds, and a red fixture would then
+      # cost every later run the 820 MB download.
       - name: Restore the MxBuild toolchain cache
-        uses: actions/cache@v4
+        id: mxbuild-cache
+        uses: actions/cache/restore@v4
         with:
           path: |
             ${{ runner.temp }}/mendix-home/toolchain
@@ -138,6 +145,15 @@ jobs:
             17) echo "FAIL toolchain download: exit 17, not supported on $RUNNER_OS. The build and package start cannot run here; see ham/CI-CROSS-PLATFORM.md"; exit 1 ;;
             *)  echo "FAIL toolchain download exit $rc (${dt}s)"; exit 1 ;;
           esac
+
+      - name: Save the MxBuild toolchain cache
+        if: steps.mxbuild-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ${{ runner.temp }}/mendix-home/toolchain
+            ${{ runner.temp }}/mendix-home/toolchains.txt
+          key: ${{ steps.mxbuild-cache.outputs.cache-primary-key }}
 
       # ---------- 3. platform-relevant fixtures ----------
       # Not the whole wave2 suite on three OSes: checks.yml runs all of it on Linux. The subset and the reason per

@@ -4,7 +4,7 @@
 # ham/SMOKE-LINUX-0.0.7-beta.md and skills/mendixcli-build-loop.md, but without the MCP server: one row goes through
 # `bin/row.sh apply` (mendix run-scheme), the no-server route of the build loop.
 #
-#   1 cli      bin/mendix-bin.sh resolves `mendix` and it runs
+#   1 cli      bin/mendix-bin.sh resolves `mendix` and it is $MENDIX_CLI_VERSION (default 0.0.7-beta)
 #   2 init     MXTK_NO_GUIDE=1 bin/init-project.sh <scratch> --blank Smoke   (create-project + blank-app fix)
 #   3 row      scripts/smoke-01.scm (a module, an entity with one attribute, a page) through <scratch>/bin/row.sh apply
 #   4 check    `mendix check <mpr> --gnu --fail-on error` reports 0 errors (the CLI direct, then bin/mendix-gate.sh check)
@@ -22,6 +22,8 @@ P="$(mktemp -d "${TMPDIR:-/tmp}/mxtk-smoke.XXXXXX")/Smoke"
 export MXTK_NO_GUIDE=1 MXTK_NO_REPORT_OPEN=1
 export MXTK_LEAKGUARD_DENYFILE="$LOG/leakguard-deny.scratch"
 : > "$LOG/summary.txt"
+STAMP="$LOG/.smoke-start"; : > "$STAMP"   # gate temp dirs newer than this are this run's
+export MENDIX_CLI_VERSION="${MENDIX_CLI_VERSION:-0.0.7-beta}"
 failed=0; skip=0
 
 # step <n> <name> <command...>: runs it unless an earlier step failed; output to the log; one SMOKE line.
@@ -41,7 +43,7 @@ step() {
 s_cli() {
   . "$ROOT/project-bin/mendix-bin.sh"
   resolve_mendix_bin_report || return 1
-  "$MENDIX" --version | grep -q '0\.0\.7-beta' || { echo "expected Mendix CLI 0.0.7-beta"; return 1; }
+  "$MENDIX" --version | grep -qF "$MENDIX_CLI_VERSION" || { echo "expected Mendix CLI $MENDIX_CLI_VERSION"; return 1; }
   "$MENDIX" toolchain list
 }
 
@@ -87,7 +89,7 @@ s_stop() {
   rc=0
   # The gate stops its package runtime and deletes its temp dir; a pid file still there means it did not.
   for f in "${TMPDIR:-/tmp}"/mendix-gate.*/package.pid; do
-    [ -f "$f" ] && [ "$f" -nt "$LOG/summary.txt" ] || continue   # this run's gates only, never another session's
+    [ -f "$f" ] && [ "$f" -nt "$STAMP" ] || continue   # this run's gates only, never another session's
     p=$(cat "$f"); if kill -0 "$p" 2>/dev/null; then echo "LEFT RUNNING: package runtime pid $p ($f)"; kill "$p" 2>/dev/null; rc=1; fi
   done
   # MxBuild starts a Gradle daemon from the toolchain and leaves it (seen on Linux, 2026-12-15). On CI stop it, so the

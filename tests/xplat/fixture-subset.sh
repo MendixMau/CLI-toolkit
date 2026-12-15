@@ -23,13 +23,13 @@ test-doctor-portable.sh|bin/doctor.sh|doctor process-start timing and the wrong-
 test-case-in-subst.sh|bin/check-portability.sh|bash 3.2 parse rule (macOS /bin/bash) enforced by the portability guard
 test-status-bare-var.sh|bin/status.sh|$VAR followed by an em-dash under set -u (macOS bash 3.2 locale bug #467)'
 
-pass=0; fail=0
+pass=0; fail=0; total=$(printf '%s\n' "$SUBSET" | grep -c .)
 while IFS='|' read -r t subj why; do
   [ -n "$t" ] || continue
   f="$ROOT/tests/wave2/$t"
   if [ ! -f "$f" ]; then echo "FAIL  $t (missing)"; fail=$((fail+1)); continue; fi
   if [ "$subj" = . ]; then s="$ROOT"; else s="$ROOT/$subj"; fi
-  t0=$(date +%s); out=$(bash "$f" "$s" 2>&1); rc=$?; dt=$(( $(date +%s) - t0 ))
+  t0=$(date +%s); out=$(bash "$f" "$s" 2>&1 </dev/null); rc=$?; dt=$(( $(date +%s) - t0 ))
   last=$(printf '%s\n' "$out" | grep -E 'PASS=|ok,|passed|FAIL' | tail -1)
   if [ "$rc" -eq 0 ]; then echo "PASS  $t (${dt}s) ${last}"; pass=$((pass+1))
   else
@@ -38,5 +38,6 @@ while IFS='|' read -r t subj why; do
 done <<EOF
 $SUBSET
 EOF
-echo "fixture subset: $pass passed, $fail failed"
-[ "$fail" -eq 0 ]
+echo "fixture subset: $pass of $total passed, $fail failed"
+# Denominator equality: every listed fixture must have run and passed, not merely "no FAIL seen".
+[ "$fail" -eq 0 ] && [ "$pass" -eq "$total" ] && [ "$total" -eq 8 ]

@@ -8,7 +8,8 @@ containers only (`ham/SMOKE-LINUX-0.0.7-beta.md`). It needs no secrets.
 steps were run by hand in a Linux cloud container, all PASS (below). macOS and Windows have not run at all.
 
 Triggers: `workflow_dispatch`, Mondays 04:17 UTC, and pull requests that touch `bin/`, `project-bin/`, `tests/` or the
-workflow. 45 minutes per leg; `fail-fast: false`, so one OS failing does not cancel the others.
+workflow. Pull requests run the ubuntu leg only (macOS minutes bill at 10x, Windows at 2x); dispatch and the schedule
+run all three. 45 minutes per leg; `fail-fast: false`, so one OS failing does not cancel the others.
 
 ## What each leg does, and what a PASS proves
 
@@ -16,8 +17,8 @@ workflow. 45 minutes per leg; `fail-fast: false`, so one OS failing does not can
 |---|---|---|
 | 1 | JDK 21 + 25 (Temurin via setup-java; 25 last, so `JAVA_HOME` is 25), Node 22, a Python 3 probe | the prerequisites install on this OS; prints the Python the gate will use |
 | 1a | macOS only: `/bin/bash` (3.2) first on PATH | every later `bash` step and every `#!/usr/bin/env bash` script ran under stock macOS bash 3.2, not Homebrew bash 5 |
-| 2 | Mendix CLI 0.0.7-beta: `install.sh` (Unix) or `install.ps1 -Version` (Windows), downloaded from `<base>/0.0.7-beta/` and checked against that release's `SHA256SUMS` first; then `mendix --version` and `project-bin/mendix-bin.sh` | the channel installer works on this OS without admin rights, and the kit's resolver finds the CLI |
-| 2a | `mendix toolchain download 11.17.0`, cached (`actions/cache`, key OS + arch + toolchain + CLI version) | MxBuild 11.17.0 is available on this OS without Studio Pro |
+| 2 | Mendix CLI 0.0.7-beta: `install.sh` (Unix) or `install.ps1 -Version` (Windows), downloaded from `<base>/0.0.7-beta/` and checked against the sha256 pinned in the workflow's `env` (`MENDIX_INSTALL_SH_SHA256`, `MENDIX_INSTALL_PS1_SHA256`; recompute both for a new CLI version); then `mendix --version` and `project-bin/mendix-bin.sh` | the channel installer works on this OS without admin rights, and the kit's resolver finds the CLI |
+| 2a | `mendix toolchain download 11.17.0`, cached (`actions/cache/restore` before, `actions/cache/save` right after a successful download, so a red leg still saves it; key OS + arch + toolchain + CLI version) | MxBuild 11.17.0 is available on this OS without Studio Pro |
 | 3 | `bin/check-scripts.sh`, `tests/run-tests.sh`, `tests/xplat/fixture-subset.sh` | the kit's scripts parse here, the guard fixtures pass, the platform-relevant wave2 fixtures pass (subset below) |
 | 4 | `tests/xplat/smoke-e2e.sh` (end to end, below) | a real project goes from nothing to a started release package on this OS |
 | 5 | leftover-process listing, then logs uploaded as `smoke-logs-<os>` | nothing (java, mendix) is left running; the logs are there for a failed leg |
@@ -92,7 +93,7 @@ Open the failed step. Every step prints PASS or FAIL lines; the smoke's logs are
 
 | Where it failed | Most likely | Look at |
 |---|---|---|
-| Install (Unix) `install.sh sha256` | the release's `install.sh` changed after `SHA256SUMS` was published, or the host answered an error page | re-download both by hand; never drop the check |
+| Install (Unix) `install.sh sha256` | the installer at `<base>/0.0.7-beta/` changed since it was pinned, or the host answered an error page | download it by hand, read the diff, then re-pin; never drop the check |
 | Install (Windows) | `install.ps1` throws (outside installer mode it never calls exit); "doesn't start on this machine" means the zip's `mendix.exe` would not run | the step's own message; `install.ps1` prints the README's "What you need" |
 | `mendix --version` | `MENDIX_HOME\cli` not on PATH (Windows: the installer writes the user PATH in the registry, the workflow hands it on through `GITHUB_PATH`) | `echo $PATH` in Git Bash |
 | `toolchain download` exit 17 | MxBuild download is not supported on this OS by 0.0.7-beta. Expected risk on macOS and Windows: the build and package start cannot run, steps 5-6 of the smoke FAIL | `mendix toolchain list`; on a Mac a Studio Pro 11.17 install + `mendix toolchain find` is the user's route |
