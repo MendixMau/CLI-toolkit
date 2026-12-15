@@ -42,6 +42,7 @@ security-is-not-a-later-script: S-check 0 open of 31 entities, review report 202
 app-rule 1: PASS two-session accept race, 3 runs (T-02)
 app-rule 8: PASS Default config demo mode off, no keys (grep, 0 hits)
 app-rule 9: PASS 6 indexes for 6 XPath filter attributes on list pages
+final-unhappy: 41 of 44 cases, 3 defects, package app.zip
 EOF
   echo "$d"
 }
@@ -120,6 +121,57 @@ d="$(mk todo)"; sed -i.bak 's/^app-rule 1: .*/app-rule 1: TODO/' "$d/docs/progre
 [ "$RC" -eq 1 ] && ok "app-rule 1 without PASS evidence fails" || bad "TODO row should fail" "rc=$RC $OUT"
 d="$(mk na)"; sed -i.bak 's/^app-rule 9: .*/app-rule 9: N\/A no list pages with XPath filters in this app/' "$d/docs/progress/STAGE6-CLOSE.md"; rm -f "$d/docs/progress/STAGE6-CLOSE.md.bak"; verdict "$d"
 [ "$RC" -eq 0 ] && ok "N/A with a reason passes" || bad "N/A with reason should pass" "rc=$RC $OUT"
+
+# 7. final whole-app unhappy pass (unhappy-path-testing.md "The final pass"): absent = PENDING, no denominator = FAIL.
+# The other lines of this close file are the shape of the 7 field builds' STAGE6-CLOSE.md (none had the line yet: the
+# field run on copies of ham-build-packtrack, -purchase-requests, -roostercommissie and -dispute-orchestration printed
+# this PENDING); the line itself is new, so its accepted form is the one the skill prints.
+drop_fu() { grep -v '^final-unhappy:' "$1/docs/progress/STAGE6-CLOSE.md" > "$1/x"; mv "$1/x" "$1/docs/progress/STAGE6-CLOSE.md"; }
+d="$(mk nofinal)"; drop_fu "$d"; verdict "$d"
+if [ "$RC" -eq 3 ] && printf '%s' "$FULL" | grep -q 'no final-unhappy line' && printf '%s' "$FULL" | grep -q '<pass> of <total> cases'; then
+  ok "missing final-unhappy line holds the gate (pending) and shows the line to add"
+else bad "missing final-unhappy line should pend" "rc=$RC $OUT"; fi
+d="$(mk finalnoden)"; drop_fu "$d"; printf 'final-unhappy: 41 cases PASS, 3 defects, package app.zip\n' >> "$d/docs/progress/STAGE6-CLOSE.md"; verdict "$d"
+if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'without its denominator'; then ok "final-unhappy line without a denominator fails"
+else bad "final-unhappy without denominator should fail" "rc=$RC $OUT"; fi
+d="$(mk finalzero)"; drop_fu "$d"; printf 'final-unhappy: 0 of 0 cases, 0 defects, package app.zip\n' >> "$d/docs/progress/STAGE6-CLOSE.md"; verdict "$d"
+[ "$RC" -eq 1 ] && ok "final-unhappy 0 of 0 fails" || bad "0 of 0 should fail" "rc=$RC $OUT"
+d="$(mk finalover)"; drop_fu "$d"; printf 'final-unhappy: 45 of 44 cases, 0 defects, package app.zip\n' >> "$d/docs/progress/STAGE6-CLOSE.md"; verdict "$d"
+[ "$RC" -eq 1 ] && ok "final-unhappy pass above total fails" || bad "45 of 44 should fail" "rc=$RC $OUT"
+d="$(mk finalone)"; drop_fu "$d"; printf 'final-unhappy: 1 of 1 case, 1 defect, package release-0412.mpk\n' >> "$d/docs/progress/STAGE6-CLOSE.md"; verdict "$d"
+[ "$RC" -eq 0 ] && ok "singular case/defect form passes" || bad "1 of 1 case should pass" "rc=$RC $OUT"
+
+d="$(mk finaltemplate)"; drop_fu "$d"; printf 'final-unhappy: 41 of 44 cases, 3 defects, package <name>\n' >> "$d/docs/progress/STAGE6-CLOSE.md"; verdict "$d"
+[ "$RC" -eq 1 ] && ok "final-unhappy line with the template's <name> left in fails" || bad "template <name> should fail" "rc=$RC $OUT"
+# Multi-app (apps/<App>/): one line per app; every line must parse, not only the last.
+d="$(mk finalmulti)"; drop_fu "$d"
+printf 'final-unhappy: 12 of 12 cases, 0 defects, package Hub/app.zip\nfinal-unhappy: 9 cases, 1 defect, package Inbox/app.zip\nfinal-unhappy: 20 of 21 cases, 1 defect, package Disputes/app.zip\n' >> "$d/docs/progress/STAGE6-CLOSE.md"; verdict "$d"
+if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'Inbox/app.zip'; then ok "one bad line among three fails and is named"
+else bad "a bad line that is not the last should fail" "rc=$RC $OUT"; fi
+sed -i.bak 's/^final-unhappy: 9 cases, 1 defect/final-unhappy: 8 of 9 cases, 1 defect/' "$d/docs/progress/STAGE6-CLOSE.md"; rm -f "$d/docs/progress/STAGE6-CLOSE.md.bak"; verdict "$d"
+[ "$RC" -eq 0 ] && ok "three well-formed per-app lines pass" || bad "three good lines should pass" "rc=$RC $OUT"
+
+# 8. auto mode (review of PR #64): a missing final-unhappy line must not turn the auto-mode FAIL into a PENDING.
+# Field builds (PackTrack, Dispute, ...) are unattended runs whose Stage 6 read FAIL, rc 1, with ✋ decisions waiting.
+automode() {
+  printf '# Project
+Interview mode: auto
+
+## Decisions
+
+| Stage | Decision | Status | Notes |
+|---|---|---|---|
+| 3 | Module boundaries: Orders | ASSUMED | consentBy: auto-mode, consentAt: 2026-11-05T10:00Z |
+' > "$1/PROJECT.md"
+}
+d="$(mk automiss)"; automode "$d"; drop_fu "$d"; verdict "$d"
+if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'hand-gate decision' && printf '%s' "$FULL" | grep -q 'underlying check: PENDING — no final-unhappy line' \
+   && ! printf '%s\n' "$FULL" | grep -q 'Stage 6.*nothing there yet'; then
+  ok "auto mode, line missing: Stage 6 stays FAIL (rc 1), names the missing line underneath"
+else bad "auto mode with the line missing should stay FAIL rc 1" "rc=$RC $OUT"; fi
+d="$(mk autohas)"; automode "$d"; verdict "$d"
+if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'underlying check: PASS'; then ok "control: auto mode with the line, FAIL on the decisions only (underlying PASS)"
+else bad "auto mode control" "rc=$RC $OUT"; fi
 
 echo ""
 echo "SCORE: $PASS/$((PASS+FAIL))"

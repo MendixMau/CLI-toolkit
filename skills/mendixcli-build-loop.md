@@ -180,6 +180,9 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   `bin/harvest-learnings.sh <project-root>` from the toolkit clone; it drafts `contrib/inbox/<date>-project-gotchas.md`
   from `docs/progress/FINDINGS.md` and the project's `CHANGELOG-HAM.md` (entries the toolkit does not carry yet).
   Strip client names and local paths from the draft, then hand it to triage; without this step the traps stay in the project.
+- **Final unhappy pass** (last Stage 6 step: after the module proofs and the release build, before the judge):
+  `unhappy-path-testing.md` § "The final pass", all modules on the release package; line `final-unhappy: <pass> of
+  <total> cases, <defects> defects, package <name>` in STAGE6-CLOSE.md (gate-check 6 PENDING without it).
 - **The judge.** After the release build (RELEASE CANDIDATE or package start PASS), start a fresh `judge-agent`
   (`skills/build-judge.md`) with only the repository and release commit, the role users and the password source.
   The build is not done until its verdict line reads DEMO-READY; route its P1 and P2 back as findings, then judge
