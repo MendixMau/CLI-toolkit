@@ -26,12 +26,14 @@
 #               waives Stage 4 for an --adopt point after it (and Build type: poc, where it is not owed).
 #
 # WHAT IT CANNOT SEE (anything not committed): the git-ignored .claude/loop/ ledgers themselves (only
-# the summary ready.sh / close-task.sh commit), screenshots, chat, a model edited without exec.sh and
+# the look summary committed by look-ledger.sh summary --write), screenshots, chat, a model edited without exec.sh and
 # without a BUILD-LOG row, and a summary nobody committed. It reads files, never the .mpr: no Mendix
 # runtime, no mxcli. It runs in seconds (three gate-check stage queries at most).
 #
-# Producer for every consumer (CLAUDE.md "Shipping an instrument" rule 5): look-summary.tsv and ready.log
-# are written by bin/ready.sh and close-task.sh; BUILD-LOG rows by exec.sh; the register by the gates.
+# Producer for every consumer (CLAUDE.md "Shipping an instrument" rule 5): look-summary.tsv is written by
+# `bin/look-ledger.sh summary --write` (skills/close-the-loop.md step 6; no hook runs it since lean-2 cut
+# ready.sh and close-task.sh). ready.log has NO producer since lean-2: a project only has one from before.
+# BUILD-LOG rows were written by exec.sh (mxcli route only); the register by the gates.
 
 set -u
 TOOLKIT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

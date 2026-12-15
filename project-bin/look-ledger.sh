@@ -370,8 +370,8 @@ RESHOOT_ROWS2
 # copy of the repo reported Stage 5 MANUAL for a build with 0 of ~78 pages ever looked at. The ledger
 # itself stays ignored (it is append-only machine state, rewritten on every Read); this summary sits in
 # docs/progress/ beside RESUME.md, which is tracked, instead of beside the ledger — a file inside an
-# ignored directory cannot be re-included by a .gitignore negation. Producers: (bin/ready.sh, cut in lean-2)
-# and close-task.sh (every work boundary, before its `git commit`). Consumer: gate-check.sh Stage 5,
+# ignored directory cannot be re-included by a .gitignore negation. Producer: `summary --write`, run by
+# hand at a close (skills/close-the-loop.md step 6; ready.sh and close-task.sh were cut in lean-2). Consumer: gate-check.sh Stage 5,
 # when the ledger is absent from the checkout. "seen" here is the raw ledger (a screenshot opened);
 # gate-check also credits PROOF-OF-LOOK citations and waivers, so it reads the unseen rows, not the count.
 #   as-of   <iso>  owed <N>  seen <K>  unseen <N-K>

@@ -64,7 +64,7 @@ MXTK_AGENTS_STAGE_BUILD="build-agent.md gate-agent.md test-agent.md review-agent
 # they are the reverse check below being right for the third time. All three read a PROJECT:
 # mdlsource/<phase>/done- prefixes, .claude/loop/verify/<Module>/summary.tsv, docs/BUILD-LOG.md,
 # architecture/build-plan.md. None of them can run from the toolkit clone. Yet:
-#   - close-task.sh — which IS installed — resolves done-drift-check.sh as its own SIBLING
+#   - close-task.sh (cut in lean-2 with claude-hooks/) resolved done-drift-check.sh as its own SIBLING
 #     ("$(dirname "${BASH_SOURCE[0]}")/done-drift-check.sh", :86). In every wired project that
 #     sibling was absent, so the drift backstop skills/iterative-build-loop.md:49 describes as
 #     "surfaced automatically by close-task.sh" surfaced nothing, silently.

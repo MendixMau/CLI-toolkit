@@ -2249,8 +2249,8 @@ stage4_closing_rows() {
 #
 # A checkout without the ledger (#T3, two field runs 2026-11): .claude/loop/ is git-ignored, so a
 # copy of the repo has no owed.tsv and used to stay MANUAL over a build with 0 of ~78 pages looked
-# at. docs/progress/look-summary.tsv is the TRACKED summary look-ledger.sh writes (bin/ready.sh,
-# close-task.sh); its `unseen` rows are judged exactly like OWED ledger rows below, so PROOF-OF-LOOK
+# at. docs/progress/look-summary.tsv is the TRACKED summary `look-ledger.sh summary --write` writes
+# (skills/close-the-loop.md step 6; ready.sh and close-task.sh were cut in lean-2); its `unseen` rows are judged exactly like OWED ledger rows below, so PROOF-OF-LOOK
 # citations and waivers still clear them. MXTK_LOOK_MODULE=<Module> scopes the check to one module
 # (bin/ready.sh --module); unset, nothing changes.
 check_stage_5() {

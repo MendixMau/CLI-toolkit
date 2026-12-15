@@ -45,7 +45,7 @@ topics at once.
 |---|---|---|
 | A script was executed against the `.mpr` | `docs/BUILD-LOG.md` | Append-only. One entry per exec: what it did · exec result · mxbuild result · manual SP work after |
 | A build-plan step is now done, blocked, or descoped | `architecture/build-plan.md` (+ the module's own plan) | A plan-only reader would redo or skip it |
-| A gate answer — stage, entry mode, `CONFIRMED`/`ASSUMED`, waiver, opt-in | `PROJECT.md` | `gate-check.sh` and `checkpoint.sh` read it |
+| A gate answer — stage, entry mode, `CONFIRMED`/`ASSUMED`, waiver, opt-in | `PROJECT.md` | `gate-check.sh` reads it |
 | Feedback or a change the user asked for — typed, relayed from a stakeholder, or said over a screenshot | `PROJECT.md` → `## Change log`, before any edit (`change-intake.md`) | `gate-check.sh` counts the rows not yet applied or proven |
 | A decision a session learned — a pattern chosen and why, a disposition, an open question outside a gate, a slice requirement | `mxcli brain capture … -a @Module.Element`, then `promote` | Without the *why*, a future session could reasonably decide the opposite. Anchors into the model; `brain check` fails when they stop resolving, which `PROJECT.md` rows never do |
 | A lesson that transfers to another Mendix project | the shared toolkit's `skills/` | Still true with a different client, different module, different .mpr |
@@ -92,21 +92,17 @@ Not on a timer, and not only at a token threshold. **At a work boundary**, which
 - a commit
 - context crossed a threshold and the hook said so
 
-Boundaries are detectable mechanically for the first three. `work-boundary.sh`
-(PostToolUse) watches for them and appends to `.claude/.pending-writes`; that ledger is
-what `close-task.sh` drains. The point of the ledger is that *owed writes survive being
-forgotten* — they are on disk, not in working memory.
+The first three are visible in git: list the gates, `.mpr` commits and plan changes since the
+last checkpoint entry (`git log --since=<last checkpoint>`). (The hook that kept a pending-writes
+ledger for this, `work-boundary.sh` / `close-task.sh`, was cut in lean-2: 0 of 7 field builds
+installed it.)
 
 ---
 
 ## The procedure
 
-```sh
-./bin/close-task.sh          # what is owed + the routing table (installed by sync-project.sh)
-```
-
-1. **Read the ledger.** It lists execs, gates, and commits since the last close, each of
-   which owes a specific write.
+1. **List what is owed.** `git log --oneline` since the last `docs/progress/checkpoints.md`
+   entry: every gate, model commit and plan change there owes a specific write.
 2. **Route each item** through the table above. Write it. One place only.
 3. **Drain the `UNFILED:` lines** from the previous checkpoint — route or delete.
 4. **Checkpoint**: append a dated entry to `docs/progress/checkpoints.md` with the Narrative,
@@ -116,12 +112,13 @@ forgotten* — they are on disk, not in working memory.
    only `check` does. Exit 1 means a promoted entry points at something the model no longer
    has: fix the anchor or `brain drop` the entry before anything is committed.
 6. **Overwrite `docs/progress/RESUME.md`** — see below. Then **commit**, then
-   `close-task.sh --done` to empty the pending-writes file.
+   `bin/look-ledger.sh summary --write` if pages were built or looked at since the last
+   close (it writes the tracked `docs/progress/look-summary.tsv` the Stage 5 gate reads).
 7. **`/clear`** — cheaper than `/compact` and leaves reviewable text. Safe only because
    steps 1–6 happened.
 
-Step 6 before step 7 is not optional: `precompact-guard.sh` blocks compaction when the
-ledger is non-empty, which is the mechanism that makes this a process rather than a habit.
+Step 6 before step 7 is not optional: nothing blocks `/clear` any more (the compaction guard
+was cut with the hooks), so the commit in step 6 is the only thing that keeps the owed writes.
 
 ---
 
