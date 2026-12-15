@@ -3801,6 +3801,13 @@ if command -v mxtk_unlogged_execs >/dev/null 2>&1; then
   _cr_plan="$(resolve_artifact "architecture/build-plan.md" || true)"
   [ -n "$_cr_plan" ] && CR_UNLOGGED="$(mxtk_unlogged_execs "$BUILD_LOG" "$_cr_plan")"
 fi
+# Mendix CLI route: no exec.sh, so no BUILD-LOG exec rows — read the .mpr commits instead
+# (mxtk_unlogged_model_commits, bin/lib/build-log-read.sh). Same warn-only contract.
+CR_UNLOGGED_MODEL=""
+if command -v mxtk_unlogged_model_commits >/dev/null 2>&1; then
+  _cr_plan="${_cr_plan:-$(resolve_artifact "architecture/build-plan.md" || true)}"
+  [ -n "$_cr_plan" ] && CR_UNLOGGED_MODEL="$(mxtk_unlogged_model_commits "$PROJECT_DIR" "$_cr_plan")"
+fi
 # ---------------------------------------------------------------------------
 # Read for this gate — the runbook lines this stage actually needs.
 #
@@ -3883,6 +3890,12 @@ if [ -n "$CR_UNLOGGED" ]; then
   echo "  WARN — $_cr_un_n exec script(s) since Stage 5 started with no cr: tag and no build-plan row (an unlogged ask? log it in ## Change log, then exec --cr CR-NN — skills/change-intake.md) — warn-only:"
   printf '%s\n' "$CR_UNLOGGED" | head -n 10 | sed 's/^/    /'
   [ "$_cr_un_n" -gt 10 ] && echo "    … and $((_cr_un_n - 10)) more in docs/BUILD-LOG.md"
+fi
+if [ -n "$CR_UNLOGGED_MODEL" ]; then
+  _cr_um_n="$(printf '%s\n' "$CR_UNLOGGED_MODEL" | grep -c .)"
+  echo "  WARN — $_cr_um_n model commit(s) since the build started name no CR-NN, plan row, finding/test id or no-cr: reason (a change made straight with mendix run-scheme / MCP apply? log it in ## Change log first — skills/change-intake.md) — warn-only:"
+  printf '%s\n' "$CR_UNLOGGED_MODEL" | head -n 10 | sed 's/^/    /'
+  [ "$_cr_um_n" -gt 10 ] && echo "    … and $((_cr_um_n - 10)) more in git log -- '*.mpr'"
 fi
 
 # ---------------------------------------------------------------------------
