@@ -27,7 +27,7 @@ PASS=0; FAIL=0
 ok()  { PASS=$((PASS+1)); printf '  ok   %s\n' "$1"; }
 bad() { FAIL=$((FAIL+1)); printf '  FAIL %s\n' "$1"; [ -n "${2:-}" ] && printf '%s\n' "$2" | sed 's/^/       /'; }
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
-G() { git -C "$1" -c user.email=t@example.invalid -c user.name=t -c commit.gpgsign=false "${@:2}"; }
+G() { git -C "$1" -c user.email=fixture -c user.name=t -c commit.gpgsign=false "${@:2}"; }
 
 # replay <dir> <mpr-relpath>: one commit per captured message, each touching the .mpr
 replay() {

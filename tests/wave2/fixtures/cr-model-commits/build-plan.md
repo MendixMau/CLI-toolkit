@@ -47,7 +47,7 @@ role matrix matches the access table, and the Stage 6 proofs (journey-proof, unh
 | CR-01 | BUILD | scripts/CR-01-cost-centre.scm | PurchaseRequest.CostCentre + submit rule (> 5,000) + form/view/task fields + member access; re-tests T-01, T-04, T-09 (new), U-12 | 04 | skills/change-intake.md, skills/mendixcli-idioms.md | built, gate check PASS |
 | CR-02 | BUILD | scripts/CR-02-cfo-approval.scm | CFO role + third workflow step above 25,000 + targeting (SoD) + approve/reject step logic + access + demo user; re-tests T-02, T-04, T-10 (new), U-12, U-07 (wrong role) | 05 | skills/change-intake.md, skills/mendixcli-idioms.md, mendix-workflows changing.md | built, gate check PASS |
 | CR-03 | BUILD | scripts/CR-03-team-requests.scm | PurchaseRequest_TeamOverview page + menu + access; re-tests T-07 (scope), T-11 (new), U-15 (wrong role) | 07 | skills/change-intake.md, skills/mendixcli-idioms.md | built, gate check PASS |
-| 12 | RUN | /home/user/ham-toolkit/bin/gate-check.sh <project> 5 | every Stage 5 obligation discharged or waived: 0 PENDING | 11 | none | not built |
+| 12 | RUN | <toolkit>/bin/gate-check.sh <project> 5 | every Stage 5 obligation discharged or waived: 0 PENDING | 11 | none | not built |
 
 ## Claims per row
 
