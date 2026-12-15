@@ -2538,21 +2538,28 @@ check_stage_6() {
     # before the judge. Producer: that skill's final pass, mandatory per mendixcli-build-loop.md Stage 6. Shape only,
     # with its denominator: "final-unhappy: <pass> of <total> cases, <defects> defects, package <name>".
     # Absent = PENDING (not done yet); present but unreadable, total 0 or pass > total = FAIL.
-    local fu fu_re='^final-unhappy:[[:space:]]*([0-9]+) of ([0-9]+) cases?, ([0-9]+) defects?, package [^[:space:]]'
-    fu="$(grep -E '^final-unhappy:' "$close" 2>/dev/null | tail -n 1)"
+    local fu fu_bad="" fu_ln fu_pass fu_total fu_re='^final-unhappy:[[:space:]]*([0-9]+) of ([0-9]+) cases?, ([0-9]+) defects?, package [^[:space:]<>]+([[:space:]]|$)'
+    # A multi-app project (apps/<App>/) writes one line per app, each naming its package: every line must parse.
+    fu="$(grep -E '^final-unhappy:' "$close" 2>/dev/null)"
     if [ -z "$fu" ]; then
       echo "PENDING|no final-unhappy line in docs/progress/STAGE6-CLOSE.md: run the whole-app unhappy pass on the release package (skills/unhappy-path-testing.md \"The final pass\"), then add 'final-unhappy: <pass> of <total> cases, <defects> defects, package <name>'"
       return
     fi
-    if ! printf '%s\n' "$fu" | grep -Eq "$fu_re"; then
-      echo "FAIL|final-unhappy line in docs/progress/STAGE6-CLOSE.md is not 'final-unhappy: <pass> of <total> cases, <defects> defects, package <name>' (a count without its denominator is not a result): $fu"
-      return
-    fi
-    local fu_pass fu_total
-    fu_pass="$(printf '%s\n' "$fu" | sed -E 's/^final-unhappy:[[:space:]]*([0-9]+) of ([0-9]+).*/\1/')"
-    fu_total="$(printf '%s\n' "$fu" | sed -E 's/^final-unhappy:[[:space:]]*([0-9]+) of ([0-9]+).*/\2/')"
-    if [ "$fu_total" -eq 0 ] || [ "$fu_pass" -gt "$fu_total" ]; then
-      echo "FAIL|final-unhappy line counts $fu_pass of $fu_total cases: the total must be at least 1 and not below the pass count"
+    while IFS= read -r fu_ln; do
+      if ! printf '%s\n' "$fu_ln" | grep -Eq "$fu_re"; then
+        fu_bad="$fu_bad; not 'final-unhappy: <pass> of <total> cases, <defects> defects, package <name>' with real numbers and a package name (a count without its denominator is not a result): $fu_ln"
+        continue
+      fi
+      fu_pass="$(printf '%s\n' "$fu_ln" | sed -E 's/^final-unhappy:[[:space:]]*([0-9]+) of ([0-9]+).*/\1/')"
+      fu_total="$(printf '%s\n' "$fu_ln" | sed -E 's/^final-unhappy:[[:space:]]*([0-9]+) of ([0-9]+).*/\2/')"
+      if [ "$fu_total" -eq 0 ] || [ "$fu_pass" -gt "$fu_total" ]; then
+        fu_bad="$fu_bad; counts $fu_pass of $fu_total cases (the total must be at least 1 and not below the pass count): $fu_ln"
+      fi
+    done <<EOF_FU
+$fu
+EOF_FU
+    if [ -n "$fu_bad" ]; then
+      echo "FAIL|final-unhappy line(s) in docs/progress/STAGE6-CLOSE.md:${fu_bad#;}"
       return
     fi
   fi
@@ -4301,13 +4308,17 @@ for stage in "${STAGE_NAMES[@]}"; do
   # its own stamp, but nothing ships on it. After the waiver on purpose: a stage waiver does not
   # excuse an unconfirmed decision.
   RC6=""; FL_REREAD=""
+  # A missing final-unhappy line (the last Stage 6 step, check_stage_6) is PENDING, but it must not outrank the
+  # auto-mode FAIL below or skip the final-look re-read: those ran on every field build before the line existed.
+  _fu_pend=""
+  [ "$stage" = "6" ] && [ "$status" = PENDING ] && case "$note" in "no final-unhappy line"*) _fu_pend=1 ;; esac
   # final-look re-read (round 4, composition review). The obligation check ran before the stage
   # gates, against the register's Current stage line, which only a full run rewrites, at its end:
   # PackTrack and Dispute printed "final-look NOT YET DUE — the register's Current stage is 5" above
   # "Current stage in PROJECT.md: Stage 6". When this run's gates put the project at Stage 6 or
   # later (P-5 all PASS/WAIVED/MANUAL and Stage 6 not PENDING — the derivation the readout below
   # uses), the final-look row is evaluated again at that stage, before the RELEASE CANDIDATE line.
-  if [ "$stage" = "6" ] && [ "${MXTK_OB_FINAL_NYD:-}" = 1 ] && [ -z "$RC_PRIOR_BAD" ] && [ "$status" != PENDING ] \
+  if [ "$stage" = "6" ] && [ "${MXTK_OB_FINAL_NYD:-}" = 1 ] && [ -z "$RC_PRIOR_BAD" ] && { [ "$status" != PENDING ] || [ -n "$_fu_pend" ]; } \
      && type mxtk_obligations_report >/dev/null 2>&1; then
     _fl_tsv="$(mktemp "${TMPDIR:-/tmp}/finallook.XXXXXX")"
     awk -F'\t' '$1=="final-look"' "$OBLIGATIONS_TSV" > "$_fl_tsv"
@@ -4322,7 +4333,7 @@ for stage in "${STAGE_NAMES[@]}"; do
     MXTK_OB_OPEN="$(printf '%s' "$MXTK_OB_OPEN" | sed 's/\(, \)\{0,1\}final-look NOT-YET-DUE//; s/^, //')"
     [ -n "$_fl_open" ] && MXTK_OB_OPEN="$MXTK_OB_OPEN${MXTK_OB_OPEN:+, }$_fl_open"
   fi
-  if [ "$stage" = "6" ] && [ "$AUTO_HAND_N" -gt 0 ] && { [ "$status" = "PASS" ] || [ "$status" = "WAIVED" ]; }; then
+  if [ "$stage" = "6" ] && [ "$AUTO_HAND_N" -gt 0 ] && { [ "$status" = "PASS" ] || [ "$status" = "WAIVED" ] || [ -n "$_fu_pend" ]; }; then
     # HAM KIT, field round 2: an unattended run cannot reach PASS here by design. When this is the
     # only thing failing (underlying PASS, not WAIVED), say so on one named line; verdict and exit
     # code stay FAIL. Printed after the Stage 6 line below.
@@ -4333,9 +4344,12 @@ for stage in "${STAGE_NAMES[@]}"; do
     # Round 4: and no obligation is still open (PENDING, STALE, FAULT, FAIL, or final-look not yet
     # due). Field: PackTrack printed RELEASE CANDIDATE while its look obligation read STALE, and the
     # obligations roll-up is informational everywhere else, so nothing stopped it.
-    if [ "$status" = "PASS" ] && [ -z "$RC_PRIOR_BAD" ] && [ "$_rc_ledger_ok" = 1 ]; then
+    if { [ "$status" = "PASS" ] || [ -n "$_fu_pend" ]; } && [ -z "$RC_PRIOR_BAD" ] && [ "$_rc_ledger_ok" = 1 ]; then
       if [ -n "${MXTK_OB_OPEN:-}" ]; then
         RC6="Stage 6: NOT A RELEASE CANDIDATE — the Stage 6 checks pass, but obligation(s) are still owed: $MXTK_OB_OPEN (the Obligation lines above say what each needs)"
+        [ -n "$_fu_pend" ] && RC6="Stage 6: NOT A RELEASE CANDIDATE — the final-unhappy line is missing from docs/progress/STAGE6-CLOSE.md, and obligation(s) are still owed: $MXTK_OB_OPEN (the Obligation lines above say what each needs)"
+      elif [ -n "$_fu_pend" ]; then
+        RC6="Stage 6: NOT A RELEASE CANDIDATE — the other Stage 6 checks pass, but the final-unhappy line is missing from docs/progress/STAGE6-CLOSE.md (skills/unhappy-path-testing.md \"The final pass\")"
       else
         RC6="Stage 6: RELEASE CANDIDATE (auto-mode) — all Stage 6 checks PASS; $AUTO_HAND_N ✋ decision(s) await a person: $AUTO_HAND_IDS (verdict stays FAIL until each is confirmed or overturned)"
       fi

@@ -141,6 +141,38 @@ d="$(mk finalover)"; drop_fu "$d"; printf 'final-unhappy: 45 of 44 cases, 0 defe
 d="$(mk finalone)"; drop_fu "$d"; printf 'final-unhappy: 1 of 1 case, 1 defect, package release-0412.mpk\n' >> "$d/docs/progress/STAGE6-CLOSE.md"; verdict "$d"
 [ "$RC" -eq 0 ] && ok "singular case/defect form passes" || bad "1 of 1 case should pass" "rc=$RC $OUT"
 
+d="$(mk finaltemplate)"; drop_fu "$d"; printf 'final-unhappy: 41 of 44 cases, 3 defects, package <name>\n' >> "$d/docs/progress/STAGE6-CLOSE.md"; verdict "$d"
+[ "$RC" -eq 1 ] && ok "final-unhappy line with the template's <name> left in fails" || bad "template <name> should fail" "rc=$RC $OUT"
+# Multi-app (apps/<App>/): one line per app; every line must parse, not only the last.
+d="$(mk finalmulti)"; drop_fu "$d"
+printf 'final-unhappy: 12 of 12 cases, 0 defects, package Hub/app.zip\nfinal-unhappy: 9 cases, 1 defect, package Inbox/app.zip\nfinal-unhappy: 20 of 21 cases, 1 defect, package Disputes/app.zip\n' >> "$d/docs/progress/STAGE6-CLOSE.md"; verdict "$d"
+if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'Inbox/app.zip'; then ok "one bad line among three fails and is named"
+else bad "a bad line that is not the last should fail" "rc=$RC $OUT"; fi
+sed -i.bak 's/^final-unhappy: 9 cases, 1 defect/final-unhappy: 8 of 9 cases, 1 defect/' "$d/docs/progress/STAGE6-CLOSE.md"; rm -f "$d/docs/progress/STAGE6-CLOSE.md.bak"; verdict "$d"
+[ "$RC" -eq 0 ] && ok "three well-formed per-app lines pass" || bad "three good lines should pass" "rc=$RC $OUT"
+
+# 8. auto mode (review of PR #64): a missing final-unhappy line must not turn the auto-mode FAIL into a PENDING.
+# Field builds (PackTrack, Dispute, ...) are unattended runs whose Stage 6 read FAIL, rc 1, with ✋ decisions waiting.
+automode() {
+  printf '# Project
+Interview mode: auto
+
+## Decisions
+
+| Stage | Decision | Status | Notes |
+|---|---|---|---|
+| 3 | Module boundaries: Orders | ASSUMED | consentBy: auto-mode, consentAt: 2026-11-05T10:00Z |
+' > "$1/PROJECT.md"
+}
+d="$(mk automiss)"; automode "$d"; drop_fu "$d"; verdict "$d"
+if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'hand-gate decision' && printf '%s' "$FULL" | grep -q 'underlying check: PENDING — no final-unhappy line' \
+   && ! printf '%s\n' "$FULL" | grep -q 'Stage 6.*nothing there yet'; then
+  ok "auto mode, line missing: Stage 6 stays FAIL (rc 1), names the missing line underneath"
+else bad "auto mode with the line missing should stay FAIL rc 1" "rc=$RC $OUT"; fi
+d="$(mk autohas)"; automode "$d"; verdict "$d"
+if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'underlying check: PASS'; then ok "control: auto mode with the line, FAIL on the decisions only (underlying PASS)"
+else bad "auto mode control" "rc=$RC $OUT"; fi
+
 echo ""
 echo "SCORE: $PASS/$((PASS+FAIL))"
 [ "$FAIL" -eq 0 ]

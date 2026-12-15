@@ -172,6 +172,7 @@ Cases, each a matrix row (`F-<n>`) that cites a requirement or house rule:
 A P1 found here is fixed, the package rebuilt, and the whole pass run again before the judge. The result is one line
 in `docs/progress/STAGE6-CLOSE.md`; gate-check 6 is PENDING without it and FAILs it without a denominator:
 `final-unhappy: 41 of 44 cases, 3 defects, package app.zip`
+A multi-app project (`apps/<App>/`) writes one such line per app, each naming its own package; the gate checks every line.
 
 ## Where this came from
 

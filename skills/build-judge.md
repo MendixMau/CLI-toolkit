@@ -137,8 +137,9 @@ the BRD names = P1. Evidence: one shot per step, `works-<nn>-<role>-<step>.png`.
    | awk '/^### Stage 6/,/^### Stage 7/'`, `git ls-tree --name-only refs/upstream/master project-tests/e2e/`); an
    upstream instrument not in the table gets a row. Missing equivalent with no `Waived` line = P2.
 5. **Final unhappy pass**: the `final-unhappy:` line of `STAGE6-CLOSE.md` (`unhappy-path-testing.md` § "The final
-   pass") is a claim. Re-run its stale-tab, back-button, direct-URL and 390 px cases on your runtime; denominator
-   `N of M` from the line. No line: `NOT RUN: no final-unhappy line in STAGE6-CLOSE.md`.
+   pass") is a claim. Re-run its stale-tab, back-button, direct-URL and 390 px cases, and case 8 (a delete removes
+   only its own row; the package's `Default.conf` has demo users, seed and dev passwords off) on your runtime;
+   denominator `N of M` from the line. No line: `NOT RUN: no final-unhappy line in STAGE6-CLOSE.md`.
 
 | Upstream Stage 6 instrument | HAM equivalent | Ran in this build = |
 |---|---|---|
