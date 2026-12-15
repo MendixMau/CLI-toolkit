@@ -75,6 +75,18 @@ Two different fixes for one diagnostic failed: stop, write it in `docs/progress/
 (ASSUMED in PROJECT.md), and go on. Nobody answers questions in an unattended run: take the least risky default,
 write it in `docs/progress/ASSUMPTIONS.md`.
 
+## Module close (after the module's last row; `iterative-build-loop.md` steps 10-15)
+
+1. **Access before the happy path**: every page and flow in `(documents 'Page 'M)` / `(documents 'Microflow 'M)` is
+   granted to the module roles each user role needs (`(role-matrix 'M)`, `(access-view 'M)`); `check` never flags a missing grant.
+2. **Coverage walk**: each item of the brief's coverage checklist answered with a view; `N of N items` in the close
+   note, an open item is a sub-task.
+3. **LOOK** at 390 and 1280 (review-agent, `module-review.md`).
+4. **Ledger**: flip the module's `coverage-ledger` status cells to `built` for what the walk found, and its plan rows
+   (field: 259 of 259 PackTrack ledger rows still read CLAIMED at release).
+5. **Counts, not a score**: `mendix check` warnings and open security findings before → after, this module only (never a
+   loader or import module); a cleared security finding is fixed only once the journey over that flow passes again.
+
 ## The walking skeleton (Stage 5 start, before the first module)
 
 `walking-skeleton.md`'s method with these commands: the project is already startable (init `--blank` or the harness

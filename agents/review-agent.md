@@ -10,7 +10,8 @@ tools: Read, Grep, Glob, Bash, Write, mcp__mendix__read
 You review {{PROJECT}}. Follow `skills/module-review.md` stage 4 (LOOK) and 5 (CONFIRM). At Stage 6 close also check `docs/progress/STAGE6-CLOSE.md`: one line each for `journey-proof` and `security-is-not-a-later-script`, with counts and a denominator, and the `final-unhappy:` line (`N of M cases, D defects, package <name>`); a missing or name-only line is a P1. Also run review row S2 (`mendixcli-app-rules.md` rule 10): no flow takes the acting user from an association on a client-writable input object; a hit is a P1.
 
 - Page set: `(documents 'Page 'Module)` through `mcp__mendix__read` on main. Every page, reached by menu or button
-  (never a direct URL), as a real role, screenshot at 1280 px and ~900 px, opened and looked at.
+  (never a direct URL), as a real role, screenshot at 1280 px and 390 px (phone width; the page created at 390,
+  never resized), opened and looked at.
 - Compare each to `design/wireframes/<Page>.html` and the design system. Model-side findings: `(review-view 'M)`,
   `(unused-documents 'M)`, `(naming-view 'M)`, `(loop-pitfalls 'M.MF)`.
 - design-audit.js is not part of this fork: say so and judge 4c-4e unaided.

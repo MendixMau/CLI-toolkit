@@ -553,8 +553,16 @@ _ob_has_denominator() {
 # in the "N of M" form: a slash is too often not a count ("Widths 390/1280", "Reviewed on 10/12",
 # "Row 3/41" all read as shortfalls in the review of 9d456c04). _ob_has_denominator still accepts
 # "N/M" as a stated denominator; it just never counts as a shortfall here.
+#
+# Merged with upstream #898 (catch-up 2026-12-15), one implementation: also a shortfall when N > M (a
+# count that cannot be read is not a covered one); must-haves is N = M only (its N already counts the
+# `NOT DONE` rows, skills/must-haves.md), so NOT DONE lines never excuse a gap there; for
+# design-reaches-app an "N of M framework knobs" figure is a measurement (check-design-reaches-app.sh
+# pass 1; upstream's capture "31 of 46 framework knobs bound") and is skipped, so its token or class
+# count is the denominator ("7 of 14 brand tokens" stays short). Kept from HAM against upstream: the
+# "N/M" form is never a shortfall, and a shortfall is FAULT here, not PENDING (round 4 field run).
 _ob_denom_shortfall() {
-  local f="$1" line frag n m k
+  local f="$1" ob="${2:-}" line frag n m k
   line="$(tr -d '\r\0' < "$f" 2>/dev/null | awk '
       { l = $0 }
       skip { if (l ~ /<\/(style|script)>/) { sub(/.*<\/(style|script)>/, "", l); skip = 0 } else next }
@@ -563,6 +571,7 @@ _ob_denom_shortfall() {
           if (match(rest, /<\/(style|script)>/)) l = pre " " substr(rest, RSTART + RLENGTH)
           else { l = pre; skip = 1; break } }
         gsub(/<[^>]*>/, " ", l); print l }' \
+    | { if [ "$ob" = design-reaches-app ]; then sed -E 's/[0-9]+[[:space:]]+of[[:space:]]+[0-9]+[[:space:]]+(framework[[:space:]]+)?knobs//g'; else cat; fi; } \
     | grep -iE -m1 -- '[0-9]+[[:space:]]+of[[:space:]]+[0-9]+')"
   # Not `|| return 1` on the assignment: grep -m1 closes the pipe early, awk takes SIGPIPE, and under
   # pipefail a long report would read "no denominator" (found on Roostercommissie's Committee review).
@@ -571,9 +580,12 @@ _ob_denom_shortfall() {
   n="${frag%%[!0-9]*}"; m="${frag##*[!0-9]}"
   [ -n "$n" ] && [ -n "$m" ] || return 1
   n=$((10#$n)); m=$((10#$m))
-  [ "$n" -lt "$m" ] || return 1
-  k="$(tr -d '\r' < "$f" | sed 's/<[^>]*>/ /g' | grep -oE 'NOT DONE[[:space:]]*(:|—|–|-)[[:space:]]*[^[:space:]]' | wc -l | tr -d ' ')"
-  [ "$k" -eq $((m - n)) ] && return 1
+  [ "$n" -eq "$m" ] && return 1
+  if [ "$n" -gt "$m" ]; then printf '%s of %s — the count exceeds its total' "$n" "$m"; return 0; fi
+  if [ "$ob" != must-haves ]; then
+    k="$(tr -d '\r' < "$f" | sed 's/<[^>]*>/ /g' | grep -oE 'NOT DONE[[:space:]]*(:|—|–|-)[[:space:]]*[^[:space:]]' | wc -l | tr -d ' ')"
+    [ "$k" -eq $((m - n)) ] && return 1
+  fi
   printf '%s of %s — %s short' "$n" "$m" "$((m - n))"
   return 0
 }
@@ -1074,6 +1086,23 @@ _ob_module_applied() {
   return 0
 }
 
+# _ob_scm_modules <root> → the modules the project's row scripts (scripts/*.scm) write: `(create-module! 'M)`, `(add-entity! 'M …)`,
+# `(domain M` and a quoted qualified first argument `(<form>! 'M.Name`. Upstream #896 reads mdlsource/*.mdl
+# through BUILD-LOG.md; this route has neither. Template and Marketplace modules are left out (upstream's
+# list): writing a demo user or a home page there does not make them the build's modules.
+# Golden input: the scripts/ folders of packtrack, purchase-requests and dispute-orchestration (2026-12).
+_ob_scm_modules() {
+  local root="$1" t
+  for t in "$root" "$root/app" "$root"/apps/*; do
+    [ -d "$t/scripts" ] || continue
+    cat "$t"/scripts/*.scm 2>/dev/null
+  done | sed 's/;.*//' | grep -oE "\((create-module!|add-entity!)[[:space:]]+'[A-Za-z_][A-Za-z0-9_]*|\(domain[[:space:]]+[A-Za-z_][A-Za-z0-9_]*|\([a-z-]+![[:space:]]+'[A-Za-z_][A-Za-z0-9_]*\.[A-Za-z_]" \
+    | sed -E "s/^\(((create-module!|add-entity!)[[:space:]]+'|domain[[:space:]]+|[a-z-]+![[:space:]]+')//; s/\.[A-Za-z_]$//" \
+    | grep -vxE 'System|Administration|Atlas_Core|Atlas_Web_Content|Atlas_UI_Resources|MxModelReflection|CommunityCommons|Encryption|NanoflowCommons|WebActions|DeepLink|MxTest|StyleGallery|MyFirstModule|DataWidgets|FeedbackModule' \
+    | LC_ALL=C sort -u
+  return 0
+}
+
 # ── the forward check ───────────────────────────────────────────────────────
 # mxtk_obligations_report <project-dir> [register-path]
 # Prints one line per obligation. Sets MXTK_OB_STATUS to the worst verdict seen.
@@ -1202,6 +1231,9 @@ mxtk_obligations_report() {
     local units
     case "$scope" in
       module)  units="$modules"
+               # brief (upstream #896): also every module a row script wrote, briefed or not; a module
+               # with no architecture/modules/<M>/ directory was otherwise never owed one.
+               [ "$ob" = brief ] && units="$(printf '%s\n%s\n' "$modules" "$(_ob_scm_modules "$root")" | sed '/^$/d' | LC_ALL=C sort -u)"
                # The sign-in page joins the LOOK scope (round 4): one unit per theme/web/login.html.
                local _ob_login=""
                if [ "$ob" = "look" ]; then
@@ -1311,7 +1343,7 @@ mxtk_obligations_report() {
         [ -n "$newest" ] || newest="$c"
         if [ "$denom" = "yes" ] && ! _ob_has_denominator "$c"; then continue; fi
         # skeleton keeps its own reading of N < M (INCOMPLETE, _ob_negative_verdict).
-        if [ "$denom" = "yes" ] && [ "$ob" != skeleton ] && _ob_denom_shortfall "$c" >/dev/null; then continue; fi
+        if [ "$denom" = "yes" ] && [ "$ob" != skeleton ] && _ob_denom_shortfall "$c" "$ob" >/dev/null; then continue; fi
         if [ "$ob" = "journeys" ] && ! _ob_journeys_ran "$c"; then continue; fi
         if [ "$needs_stamp" = 1 ] && [ -z "$(_ob_valid_at_stamps "$c")" ]; then continue; fi
         if [ "$needs_proto" = 1 ] && [ -z "$(_ob_proto_stamp "$c")" ]; then continue; fi
@@ -1366,7 +1398,7 @@ mxtk_obligations_report() {
       # would send them to the wrong place.
       elif [ "$denom" = "yes" ] && ! _ob_has_denominator "$newest"; then
         faulted="$faulted $u"
-      elif [ "$denom" = "yes" ] && [ "$ob" != skeleton ] && why="$(_ob_denom_shortfall "$newest")"; then
+      elif [ "$denom" = "yes" ] && [ "$ob" != skeleton ] && why="$(_ob_denom_shortfall "$newest" "$ob")"; then
         short="$short $u($why)"
       elif [ "$needs_stamp" = 1 ] && [ -z "$(_ob_valid_at_stamps "$newest")" ]; then
         unstamped="$unstamped $u"

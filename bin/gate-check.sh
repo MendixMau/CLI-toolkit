@@ -690,6 +690,13 @@ fi
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")/lib" && pwd)/render-fresh.sh"
 # The accepted shape of each parsed format, printed with its FAIL (#821 point 1; bin/lib/format-hints.sh).
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")/lib" && pwd)/format-hints.sh"
+# Which file IS the design system stylesheet — the CSS design-system.html links, else ds.css (#856).
+# One rule for Stage 3, Stage 5, check-design-reaches-app.sh and design-audit.js.
+if [ -f "$(dirname "${BASH_SOURCE[0]}")/../project-bin/_design-css.sh" ]; then
+  . "$(dirname "${BASH_SOURCE[0]}")/../project-bin/_design-css.sh"
+else  # a gate-check.sh copied without its toolkit: the documented names only
+  mxtk_design_css() { local d; for d in "$@"; do [ -f "$d/ds.css" ] && { printf '%s\n' "$d/ds.css"; return 0; }; done; return 1; }
+fi
 ENTRY_MODE="$(entry_mode_token "$ENTRY_RAW")"
 BUILD_TYPE_RAW="$(reg_field "build type" 2>/dev/null || true)"
 # poc only when the value starts with the word poc AND never names full: "poc → full (CR-01)" is a
@@ -1802,12 +1809,23 @@ check_stage_3() {
     echo "PENDING|missing:${missing:- none} | present:${present:- none}${note} (design-artifacts.md Step 3 wants one wireframe per screen; architecture-blueprint.md Step 7 the blueprint render)"
     return
   fi
+  # The stylesheet the showcase links is the one Stage 5's design-reaches-app obligation and
+  # design-audit read (_design-css.sh, #856). Said here, at the gate that signs the showcase off,
+  # so a name no later check can find is a visible note now and not an owed obligation forever.
+  # A note, never a verdict: nothing new blocks.
+  local ds_css ds_dir
+  ds_dir="$(dirname "$design_system")"
+  if ds_css="$(mxtk_design_css "$ds_dir")"; then
+    case "$ds_css" in "$ds_dir/ds.css") ;; *) wf_note="$wf_note; design system stylesheet: design/${ds_css#"$ds_dir"/} (what design-system.html links)" ;; esac
+  else
+    wf_note="$wf_note; WARNING design-system.html links no stylesheet that exists and there is no design/ds.css — the design-reaches-app obligation and design-audit will find no design system (design-artifacts.md Step 1)"
+  fi
   # Every wireframe the Stage-3 documents NAME must exist (2026-11-05): see wireframe_refs_missing().
   local wf_missing w
   wf_missing="$(wireframe_refs_missing "$wireframes_dir" "$(stage3_ref_docs "$(dirname "$blueprint_html")" "$(dirname "$wireframes_dir")")")"
   if [ -n "$wf_missing" ]; then
     if w="$(artifact_waived wireframes)"; then
-      wf_note="; referenced wireframe(s) absent but waived — $w"
+      wf_note="$wf_note; referenced wireframe(s) absent but waived — $w"
     else
       echo "FAIL|wireframe(s) referenced but not in $wireframes_dir — $wf_missing — draw them (design-artifacts.md Step 3) or correct the reference; to excuse it: gate-check.sh <project> --waive artifact/wireframes --reason \"...\""
       return
@@ -1976,11 +1994,38 @@ stage4_content() {
     ?*) notes="${notes:+$notes; }$r" ;;
   esac
   unset -f _s4_add
+  r="$(stage4_literal_passwords "$plan" "$arch")"
+  [ -n "$r" ] && notes="${notes:+$notes; }$r"
   if [ -n "$why" ]; then
     echo "FAIL|$why — fix the plan/ledger/brief, or excuse one: gate-check.sh <project> --waive artifact/<id> --reason \"...\" (ids: build-plan, module-brief, wireframes, coverage-ledger)${notes:+ ($notes)}"
   else
     printf '%s' "$notes"
   fi
+}
+
+# stage4_literal_passwords <build-plan.md> <architecture-dir> → a NOTE (never a FAIL), or nothing.
+# A plan or brief that writes `password: <literal>` / `password = '<literal>'` / `password '<literal>'` puts the demo or admin
+# password in git (#893: three of four unattended builds). A NOTE, not a block: the plan is prose and
+# the scan is a pattern, so a false positive must not stop Stage 4, and it never prints the value.
+# `<placeholder>`, `$VAR`, `${VAR}`, `@@DEMO_PW@@` and an UPPER_SNAKE variable name are fine. Fix: mendixcli-build-loop.md "Demo passwords".
+stage4_literal_passwords() {
+  local f hits="" n
+  for f in "$1" "$2"/modules/*/module-brief.md "$2"/modules/*-brief.md; do
+    [ -f "$f" ] || continue
+    n="$(awk -v q="'" '{ l = tolower($0); p = index(l, "password"); if (!p) next
+      if (l ~ /(wrong|invalid|incorrect|negative|unhappy|lockout|too short)/) next   # a test input, not a real credential
+      r = substr($0, p + 8); sub(/^[`*_ ]*/, "", r)
+      if (r ~ /^(:|=)/) sub(/^(:|=)[ ]*/, "", r)
+      else if (substr(r, 1, 1) != q && substr(r, 1, 1) != "\"" && substr($0, p + 8, 2) !~ /^ ?`/) next
+      while (substr(r, 1, 1) ~ /[`"*_ ]/ || substr(r, 1, 1) == q) r = substr(r, 2)
+      t = r; sub(/[ `",;)|*].*$/, "", t); i = index(t, q); if (i) t = substr(t, 1, i - 1)
+      if (length(t) < 4 || t ~ /^[$<{%(@]/ || t ~ /^[A-Z][A-Z0-9_]*$/) next
+      if (tolower(t) ~ /^(hashstring|string|integer|long|decimal|boolean|datetime|binary|enum|microflow|nanoflow|page|attribute|field|input|text|required|optional|hidden|masked|mandatory)$/) next   # attribute/type rows
+      c++ } END { print c + 0 }' "$f" 2>/dev/null)"
+    [ "${n:-0}" -gt 0 ] && hits="${hits:+$hits, }$(basename "$f") ($n)"
+  done
+  [ -n "$hits" ] && printf 'literal password in %s — the plan names the variable (DEMO_PW), the value lives only in the session environment (mendixcli-build-loop.md, Demo passwords)' "$hits"
+  return 0
 }
 
 # stage4_ref_docs <architecture-dir> — the Stage-4 documents that cite wireframes: the build plan
@@ -2759,7 +2804,14 @@ check_build_ready() {
     fails=$((fails+1))
   fi
   if find_artifact \( -name 'ds.css' -o -name 'design-system.html' \) | grep -q .; then
-    echo "  ✓ design system present (ds.css / design-system.html)"
+    # Name the stylesheet the later checks will read (_design-css.sh, #856) — or say none resolves.
+    local ds_css
+    if ds_css="$(mxtk_design_css "$PROJECT_DIR/design" "$ANALYSIS_BASE/design" "$PROJECT_DIR/app/design")"; then
+      echo "  ✓ design system present (${ds_css#"$PROJECT_DIR"/})"
+    else
+      echo "  ✓ design system present (ds.css / design-system.html)"
+      echo "  ⚠ Design system: no stylesheet resolves — design/design-system.html links none that exists and there is no design/ds.css, so check-design-reaches-app.sh and design-audit will find no design system (not counted as a FAIL)"
+    fi
   else
     echo "  ✗ no design system (ds.css or design-system.html) — design-artifacts.md"
     fails=$((fails+1))

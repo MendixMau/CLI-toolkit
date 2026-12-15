@@ -10,7 +10,8 @@
 #      template, and is discharged only by signed-out shots at 1280 and 390
 #   P  prototype-look is OWED when wireframes exist and nobody assembled them (was N/A)
 #   T  a theme-only commit re-owes the LOOK and nothing else
-#   B  the per-module brief obligation (Ready-check ticked; FAULT when rows were applied without one)
+#   B  the per-module brief obligation (Ready-check ticked; FAULT when rows were applied without one;
+#      B6: also a module a row script wrote that has no module folder, upstream #896)
 # Golden input is captured (fixtures/look-round4/CAPTURE.md), both layouts are probed for the
 # sign-in page. Positive control: on stack/3-field (before round 4) 19 of 27 fail (W1-W4, L1-L5, P1, T1, B1-B4).
 set -uo pipefail
@@ -181,6 +182,13 @@ TPL="$(cd "$(dirname "$OBCHECK")/../.." && pwd)/skills/module-brief.md"
     | sed 's/^- \[ \]/- [x]/' | awk '/^- \[x\] Build steps/{sub(/\[x\]/, "[ ]")} 1'; } > "$P/architecture/modules/Packing/module-brief.md"
 rm -f "$P/architecture/build-plan.md"; O="$(ob "$P")"
 case "$(row "$O" brief)" in *PASS*"2 of 2"*) ok "B5 verbatim template, Build steps box open (pack name on the continuation line): ready" ;; *) bad "B5" "$(rows "$O" brief)" ;; esac
+
+# B6 (upstream #896): a module a row script wrote with no architecture/modules/<M>/ directory is owed a
+# brief too; a template module the same script writes (Administration.User) is not.
+P="$(mkp b6)"; mkdir -p "$P/scripts"; cp "$FX/scripts-packtrack-excerpt.scm" "$P/scripts/31-dashboard.scm"
+{ echo "# Module Brief — Core"; echo; cat "$FX/brief-packtrack-Core.md"; } > "$P/architecture/modules/Core/module-brief.md"
+O="$(ob "$P")"
+case "$(row "$O" brief)" in *FAULT*"1 of 2 discharged"*"BUILT WITHOUT A BRIEF: Dashboard("*) case "$(rows "$O" brief)" in *Administration*|*System*) bad "B6 a template module was owed a brief" "$(rows "$O" brief)" ;; *) ok "B6 Dashboard written by a row script, no module folder: owed (FAULT); Administration not" ;; esac ;; *) bad "B6" "$(rows "$O" brief)" ;; esac
 
 echo ""; echo "passed: $PASS  failed: $FAIL"
 [ "$FAIL" -eq 0 ]

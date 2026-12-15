@@ -286,4 +286,7 @@ for l in $MXTK_MENDIX_GITIGNORE; do
   mxtk_gitignore_ensure "$gi" "$l" "$l" || true
 done
 [ "$SOURCES_MODE" = ignore ] && { mxtk_gitignore_ensure "$gi" "sources/" "sources/" || true; }
+# .env (any local secret a person keeps there) never reaches git (upstream #893; same line sync-project.sh adds).
+# The demo password itself is DEMO_PW in the session environment only (mendixcli-build-loop.md, "Demo passwords").
+mxtk_gitignore_ensure "$gi" ".env" "# Local secrets — never committed" ".env" || true
 say "done. Next: ${NEXT_PW}bin/mendix-serve.sh start && eval \"\$(bin/mendix-serve.sh env)\", then start Claude Code in $PROJECT_DIR (a cloud session that is already running: use bin/mcp-call.py read/apply)"
