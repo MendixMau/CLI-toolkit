@@ -1,0 +1,1 @@
+✖ error: SqliteFailure: SQLite refused `SELECT _ProductVersion, _BuildVersion, _SchemaHash, 1, 0 FROM _MetaData`: no such table: _MetaData

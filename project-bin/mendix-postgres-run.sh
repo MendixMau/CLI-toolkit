@@ -1,8 +1,8 @@
 #!/bin/sh
 # bin/mendix-postgres-run.sh <package.zip|unzipped-dir> [--no-start] — run a portable package against PostgreSQL.
 #
-# WHY. `mendix run-app` is HSQLDB only: it ignores MX_* / MXRUNTIME_* database settings (L-19). The route that works is
-# the package from `create-portable-package`: write its etc/configurations/Default.conf, then run bin/start.
+# WHY. `mendix app run` (run-app before 0.0.11) is HSQLDB only: it ignores MX_* / MXRUNTIME_* database settings (L-19). The route that works is
+# the package from `app build` (create-portable-package): write its etc/configurations/Default.conf, then run bin/start.
 # The values are written INLINE into Default.conf. An `include file(...)` of YOUR OWN file added to the package config
 # was silently ignored in the smoke run (no logs, no admin user, errors 560 / "Security level should be set to
 # CHECKEVERYTHING", L-20): never do that. (The package's own etc/Default includes work: it runs from the package root.)
@@ -19,7 +19,7 @@
 # Format (read from a real 11.16.1 package, etc/example.conf): HOCON. bin/start loads etc/Default, which includes
 # etc/configurations/Default.conf; this script appends a marked block of runtime.params.* / runtime.adminUser.* /
 # admin.adminPassword assignments (later wins over the package's HSQLDB lines) and replaces that block on a re-run.
-# Producer of the input: bin/mendix-gate.sh build --keep (prints `package: <dir>/app.zip`), or create-portable-package.
+# Producer of the input: bin/mendix-gate.sh build --keep (prints `package: <dir>/app.zip`), or `mendix app build`.
 die() { echo "mendix-postgres-run: $*" >&2; exit 2; }
 pkg=${1:-}; start=1; [ "${2:-}" = "--no-start" ] && start=0
 [ -n "$pkg" ] || die "usage: $0 <package.zip|unzipped-dir> [--no-start]"

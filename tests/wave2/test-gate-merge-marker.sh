@@ -68,6 +68,25 @@ for lay in . app apps/Hub multi; do
 done
 unset MENDIX_PROJECT
 
+# Mendix CLI 0.0.11-beta (2026-12-16, engine 11.17): `mendix legacy merge` exit 2 still writes the marker, and
+# `mendix app check` still says 0 errors (fixtures/merge-marker/cli-0.0.11/); the gate calls app check there.
+F11="$FX/cli-0.0.11"
+[ -f "$F11/modeler-merge-marker" ] && [ ! -s "$F11/modeler-merge-marker" ] && grep -q '^mendix app check: diagnostics: 0 errors' "$F11/check-after.txt" \
+  && grep -q 'Conflicts found during merging' "$F11/merge-conflict.txt" && ok "0.0.11 captures: legacy merge left the marker, app check said 0 errors" || bad "0.0.11 captures"
+cat > "$WORK/stub/mendix11-linux" <<STUB
+#!/bin/sh
+case "\$1 \${2:-}" in "--help ") echo '  script run          Run a Scheme script' ;; "app check") cat "$F11/check-after.txt"; exit 0 ;; *) echo "error: unknown command \$1" >&2; exit 2 ;; esac
+STUB
+chmod +x "$WORK/stub/mendix11-linux"
+for lay in . app; do
+  mk "$lay"; ad="$WORK/p/$lay"; [ "$lay" = . ] && ad="$WORK/p"
+  out=$(MENDIX_BIN="$WORK/stub/mendix11-linux" sh "$WORK/p/bin/mendix-gate.sh" check r2 2>&1); rc=$?
+  [ $rc = 0 ] && has "$out" "GATE check PASS: mendix app check: diagnostics: 0 errors" && ok "0.0.11 $lay: no marker, app check PASSes" || bad "0.0.11 $lay no marker (rc $rc)" "$out"
+  cp "$F11/modeler-merge-marker" "$ad/"
+  out=$(MENDIX_BIN="$WORK/stub/mendix11-linux" sh "$WORK/p/bin/mendix-gate.sh" check r2 2>&1); rc=$?
+  [ $rc = 1 ] && has "$out" "GATE check FAIL: unresolved merge" && ok "0.0.11 $lay: marker -> check FAIL" || bad "0.0.11 $lay marker (rc $rc)" "$out"
+done
+
 echo ""
 echo "SCORE: $P/$((P+F))"
 [ "$F" -eq 0 ]

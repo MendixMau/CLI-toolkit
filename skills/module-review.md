@@ -16,7 +16,7 @@ An `MR-n` tag names the section of `module-review-detail.md` that holds the full
 1. BUILD    build-agent writes the row's Lisp (`scripts/<row>.scm`) on its own branch and
             runs it as a `read` dry run until clean
 2. GATE     lead runs `apply`, merges, `(save!)`, then `bin/mendix-gate.sh check`
-            (`mendix check`, 0 errors) and `(diagnostics-of 'M 'error)`;
+            (`mendix app check`, 0 errors) and `(diagnostics 'M 'error)`;
             gate-agent confirms 0 build errors, review queries clean
 3. PROVE    the mechanical rungs, run from the app: lib.js journeys (`step()`, UI rung, plus
             a Data rung that reads the row back in the UI as a second role) and a positive
@@ -73,7 +73,7 @@ defect yield per screenshot of any page in the app — and a defect found there 
 the same defect found page by page is one per page, each diagnosed separately and usually wrongly.
 
 Failure: one first look at a never-opened gallery found four defects that had all survived a full module
-review, three of them invisible to `mendix check` and the review queries (2026-08-26; `module-review-detail.md` MR-1).
+review, three of them invisible to `mendix app check` and the review queries (2026-08-26; `module-review-detail.md` MR-1).
 
 **If the gallery has no navigation entry, that is finding number one** — record it, wire it, then
 look. A gallery that exists and is unreachable is why this rung is stated as an order and not a
@@ -304,7 +304,7 @@ second copy of it; when the two disagree, that skill wins.
 
 | Missing / stale | Assess against instead | Report line |
 |---|---|---|
-| No wireframe for a page | design-system specs + the brief's screen intent; if neither, §4d's unaided-judgement rubric | `⚠ No wireframe for <Page> — visual verdict from <design system \| unaided rubric>` |
+| No wireframe for a page | design-system specs + the screen's `interaction-model.md` row; if neither, §4d's unaided-judgement rubric | `⚠ No wireframe for <Page> — visual verdict from <design system \| unaided rubric>` |
 | No design system either | §4d rubric rows 1–9 + Atlas conventions. **Every page still gets a written verdict** | `⚠ No design system — visual verdict is unaided judgement, rubric rows cited` |
 | No StyleGallery | 4e's question survives without it: is any component on this page a hand-rolled version of something the app already builds elsewhere? Compare against sibling pages | `⚠ No StyleGallery — reuse checked against sibling pages, not a gallery` |
 | No module brief | 4c and 4d run unchanged. For 4f, fall back to the BRD, then to the requirements the module was built from, then to the build-plan row | `⚠ No brief for <Module> — intent taken from <BRD \| build plan>; scope may be wider than reviewed` |
@@ -315,10 +315,7 @@ second copy of it; when the two disagree, that skill wins.
 | An instrument faulted (exit 2) rather than being absent | the fault is a **handoff to judgement**, not an exemption: assess that dimension by hand and report both — the fault, and your verdict | `⚠ <instrument> FAULTED — <dimension> assessed by hand instead; see finding <n>` |
 | Something is missing that this table does not list | the same three rules: name it, substitute the best remaining yardstick, still deliver a verdict | `⚠ <what> missing — assessed against <what instead>` |
 
-**The last row is the important one.** This table cannot enumerate every way a project can be
-half-wired. When you meet a gap it does not cover, the answer is never "not applicable" or a
-silent skip — it is to say what is missing and then use your own judgement against the
-requirements and the process, exactly as the named rows do.
+Why the catch-all row matters most (it restates `degrade-to-judgement.md`): `module-review-detail.md` MR-12.
 
 ---
 
