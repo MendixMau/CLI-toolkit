@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+# Usage: bash tests/wave2/test-ui-kit.sh [toolkit-root]
+#
+# The UI starter kit (X3): bin/ui-kit.sh (installer), project-bin/ui-starter.scm (model half), project-bin/ui-kit/
+# (theme half), tests/lib.js menu()/atWidth(), and its wiring into init-project.sh --blank and the install manifest.
+# Offline part (always): the installer on a project tree with an empty .mpr and the stock theme files, --no-model.
+# Evidence part (always): fixtures/ui-kit/shots/*/measure.json are CAPTURED from the field run (CAPTURE.md); the stock
+# arm is the positive control that the measurements can see each defect, the kit arm that the kit removed it.
+# Live part (UI_KIT_LIVE=1 and a mendix CLI): a fresh blank app, the kit with its model half, then the fixture's
+# module row and a starter re-run; asserts what the run returns and that mendix check stays at 0 errors. ~40 s.
+set -uo pipefail
+TK="${1:-$(cd "$(dirname "$0")/../.." && pwd)}"
+[ -x "$TK/bin/ui-kit.sh" ] || TK="$(cd "$(dirname "$0")/../.." && pwd)"
+FX="$(cd "$(dirname "$0")" && pwd)/fixtures/ui-kit"
+KIT="$TK/bin/ui-kit.sh"
+. "$TK/bin/lib/portable.sh"   # resolve_py
+WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
+PASS=0; FAIL=0
+ok()  { PASS=$((PASS+1)); printf '  ok   %s\n' "$1"; }
+bad() { FAIL=$((FAIL+1)); printf '  FAIL %s\n' "$1"; }
+
+mkproj() {  # mkproj <dir> <App>: an empty .mpr and the blank app's theme/web (main.scss as create-project writes it)
+  mkdir -p "$1/app/theme/web/js"; : > "$1/app/$2.mpr"
+  printf '@import "custom-variables";\n@import "theme-dark";\n@import "theme-neutral";\n' > "$1/app/theme/web/main.scss"
+}
+
+# U1: a fresh install writes the three theme files, the import once, the title from the model name
+P="$WORK/p1"; mkproj "$P" PurchaseRequests
+out="$("$KIT" "$P" --no-model 2>&1)"; rc=$?
+[ "$rc" = 0 ] && ok "U1 install exit 0" || bad "U1 install exit $rc: $out"
+for f in _ham-ui-kit.scss js/ham-phone-nav.js index.html; do
+  [ -s "$P/app/theme/web/$f" ] && ok "U1 theme/web/$f written" || bad "U1 theme/web/$f missing"
+done
+grep -q '<title>Purchase Requests</title>' "$P/app/theme/web/index.html" && ok "U1 title from the model name" || bad "U1 title: $(grep -o '<title>.*</title>' "$P/app/theme/web/index.html")"
+grep -q 'js/ham-phone-nav.js' "$P/app/theme/web/index.html" && ok "U1 index.html loads the phone nav" || bad "U1 no phone-nav script"
+grep -q '@@' "$P/app/theme/web/index.html" && bad "U1 placeholder left in index.html" || ok "U1 no placeholder left"
+[ "$(grep -c '^@import "ham-ui-kit";' "$P/app/theme/web/main.scss")" = 1 ] && ok "U1 main.scss imports the kit once" || bad "U1 import count"
+case "$out" in *"model part skipped"*) ok "U1 --no-model says the model part was skipped" ;; *) bad "U1 no skip notice: $out" ;; esac
+
+# U1b: the single-tree layout (the .mpr at the project root, theme/web beside it) installs the same way
+P1b="$WORK/p1b"; mkdir -p "$P1b/theme/web"; : > "$P1b/Tracker.mpr"; printf '@import "custom-variables";\n' > "$P1b/theme/web/main.scss"
+"$KIT" "$P1b" --no-model >/dev/null 2>&1; rc=$?
+[ "$rc" = 0 ] && [ -s "$P1b/theme/web/_ham-ui-kit.scss" ] && grep -q '<title>Tracker</title>' "$P1b/theme/web/index.html" \
+  && ok "U1b single-tree layout: installed beside the root .mpr" || bad "U1b single-tree layout (rc $rc)"
+
+# U2: a second run changes nothing
+( cd "$P/app/theme/web" && cat main.scss index.html _ham-ui-kit.scss js/ham-phone-nav.js | cksum ) > "$WORK/before"
+"$KIT" "$P" --no-model >/dev/null 2>&1; rc=$?
+( cd "$P/app/theme/web" && cat main.scss index.html _ham-ui-kit.scss js/ham-phone-nav.js | cksum ) > "$WORK/after"
+[ "$rc" = 0 ] && cmp -s "$WORK/before" "$WORK/after" && ok "U2 re-run is a no-op" || bad "U2 re-run changed files (rc $rc)"
+
+# U3: the app's own index.html keeps its content and gains the script once; an edited kit partial is kept
+P="$WORK/p3"; mkproj "$P" Rooster
+printf '<html><head><title>Own</title></head>\n<body>\n<div id="root"></div>\n</body>\n</html>\n' > "$P/app/theme/web/index.html"
+printf '// edited by the app\n' > "$P/app/theme/web/_ham-ui-kit.scss"
+out="$("$KIT" "$P" --no-model 2>&1)"; "$KIT" "$P" --no-model >/dev/null 2>&1
+grep -q '<title>Own</title>' "$P/app/theme/web/index.html" && ok "U3 own index.html kept" || bad "U3 own index.html replaced"
+[ "$(grep -c 'ham-phone-nav.js' "$P/app/theme/web/index.html")" = 1 ] && ok "U3 script added exactly once over two runs" || bad "U3 script count $(grep -c 'ham-phone-nav.js' "$P/app/theme/web/index.html")"
+grep -q 'edited by the app' "$P/app/theme/web/_ham-ui-kit.scss" && ok "U3 edited kit partial kept" || bad "U3 edited kit partial overwritten"
+case "$out" in *"keep theme/web/_ham-ui-kit.scss"*) ok "U3 says it kept the edited partial" ;; *) bad "U3 silent about the edited partial: $out" ;; esac
+
+# U4: refusals — no model (3), a title that would break the sed/HTML (2), an index.html without </body> (warn, unchanged)
+mkdir -p "$WORK/empty"; "$KIT" "$WORK/empty" --no-model >/dev/null 2>&1; rc=$?
+[ "$rc" = 3 ] && ok "U4 no .mpr: exit 3" || bad "U4 no .mpr: exit $rc"
+P="$WORK/p4"; mkproj "$P" App
+"$KIT" "$P" --no-model --title 'A|B' >/dev/null 2>&1; rc=$?
+[ "$rc" = 2 ] && ok "U4 title with | refused: exit 2" || bad "U4 title with |: exit $rc"
+[ -e "$P/app/theme/web/index.html" ] && bad "U4 refused run still wrote index.html" || ok "U4 refused run wrote nothing"
+printf '<html>no body tag\n' > "$P/app/theme/web/index.html"
+out="$("$KIT" "$P" --no-model 2>&1)"
+case "$out" in *WARNING*"</body>"*) ok "U4 index.html without </body>: warns" ;; *) bad "U4 no warning: $out" ;; esac
+[ "$(cat "$P/app/theme/web/index.html")" = '<html>no body tag' ] && ok "U4 that index.html is unchanged" || bad "U4 index.html changed"
+
+# U5: the model half is well-formed and placeholder-driven; the kit is wired where a project gets it
+S="$TK/project-bin/ui-starter.scm"
+bal="$(sed 's/;.*$//' "$S" | tr -cd '()' | awk '{o=gsub(/\(/,"");c=gsub(/\)/,""); print o-c}')"
+[ "$bal" = 0 ] && ok "U5 ui-starter.scm parentheses balance" || bad "U5 ui-starter.scm parentheses off by $bal"
+grep -q '@@APP_TITLE@@' "$S" && ok "U5 ui-starter.scm takes the title placeholder" || bad "U5 no @@APP_TITLE@@"
+grep -q '"$TOOLKIT_ROOT/bin/ui-kit.sh"' "$TK/bin/init-project.sh" && ok "U5 init --blank runs ui-kit.sh" || bad "U5 init does not run ui-kit.sh"
+grep -q 'part demoUsers' "$TK/bin/init-project.sh" && ok "U5 init --blank removes the template demo users" || bad "U5 template demo users stay"
+. "$TK/bin/lib/install-manifest.sh" 2>/dev/null
+case " $MXTK_PROJECT_BIN " in *" ui-starter.scm "*) ok "U5 ui-starter.scm in the install manifest (sync refreshes it)" ;; *) bad "U5 ui-starter.scm not in MXTK_PROJECT_BIN" ;; esac
+grep -q 'ui-starter.scm' "$TK/bin/init-project.sh" && ok "U5 init installs bin/ui-starter.scm" || bad "U5 init does not install ui-starter.scm"
+grep -q '"-7q"' "$TK/skills/mendixcli-build-loop.md" && ok "U5 demo-password recipe always has a digit" || bad "U5 demo-password recipe can lack a digit"
+
+# U6: tests/lib.js exports the two helpers
+if command -v node >/dev/null; then
+  ex="$(node -e 'const l=require(process.argv[1]);console.log(typeof l.menu, typeof l.atWidth)' "$TK/project-bin/journeys-lib.js" 2>&1)"
+  [ "$ex" = "function function" ] && ok "U6 lib.js exports menu and atWidth" || bad "U6 lib.js exports: $ex"
+else ok "U6 skipped (no node)"; fi
+
+# U7: the captured field run. Stock arm = positive control (the probe sees each defect), kit arm = defect gone.
+# The assertions are in fixtures/ui-kit/measure-check.py (one "ok   "/"FAIL " line each).
+if PY="$(resolve_py 2>/dev/null)"; then
+  res="$("$PY" "$FX/measure-check.py" "$FX/shots/stock/measure.json" "$FX/shots/kit/measure.json" 2>&1)"
+  while IFS= read -r l; do case "$l" in "ok   "*) ok "${l#ok   }" ;; *) bad "${l#FAIL }" ;; esac; done <<< "$res"
+else ok "U7 skipped (no Python)"; fi
+
+# U8 (live, opt-in): the kit on a fresh blank app, the fixture's module row, the starter re-run, mendix check
+if [ "${UI_KIT_LIVE:-0}" = 1 ]; then
+  . "$TK/project-bin/mendix-bin.sh"; resolve_mendix_bin || true
+  if [ -x "${MENDIX:-}" ]; then
+    L="$WORK/live"; mkdir -p "$L"
+    "$MENDIX" create-project --app-name LiveKit --output-dir "$L/app" >/dev/null 2>&1
+    out="$(MENDIX_BIN="$MENDIX" "$KIT" "$L" 2>&1)"; rc=$?
+    [ "$rc" = 0 ] && case "$out" in *"model: AppShell"*saved*) true ;; *) false ;; esac && ok "U8 kit with its model half on a blank app" || bad "U8 kit: rc $rc $out"
+    { sed "s|@@DEMO_PW@@|Live-Fixture-7q|" "$FX/field-app.scm"; echo "(save!)"; } | "$MENDIX" run-scheme "$L/app/LiveKit.mpr" - >/dev/null 2>&1
+    r="$(sed 's|@@APP_TITLE@@|Live Kit|' "$S" | "$MENDIX" run-scheme "$L/app/LiveKit.mpr" - 2>&1 | grep -o '(ui-starter.*(errors ()))')"
+    case "$r" in *"(moved-pages 1) (icons-added 3) (badge-columns 1)"*) ok "U8 re-run: 1 page moved, 3 icons, 1 badge column, 0 errors" ;; *) bad "U8 re-run returned: ${r:-nothing}" ;; esac
+    "$MENDIX" check "$L/app/LiveKit.mpr" >/dev/null 2>&1 && ok "U8 mendix check: 0 errors" || bad "U8 mendix check reports errors"
+  else ok "U8 skipped (UI_KIT_LIVE=1 but no mendix CLI)"; fi
+fi
+
+echo "test-ui-kit: $PASS passed, $FAIL failed"
+[ "$FAIL" = 0 ]
