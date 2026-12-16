@@ -6,6 +6,14 @@
 Shared skills, stage-gate tooling, and learnings for **Mendix migration and development projects**.
 Serves two entry modes (see `skills/conversion-runbook.md` → "Entry Modes"): **migration** (legacy source, all stages) and **requirements-driven** (specs, SME input or a conversation, no legacy code, stages 1–6), plus **`Build type: poc`** for a demo (`skills/poc-build.md`). **Greenfield** was retired (upstream, 2026-11-17): `bin/sync-project.sh` maps an old `Entry mode: greenfield` line to requirements-driven, adopted at its current stage (at Stage 5 when the project already holds model work). The upstream **change an existing app** mode and the à-la-carte assurance route were cut from this fork (`LEAN.md`).
 
+## One structure with upstream
+
+This kit and upstream mxcli-project-toolkit keep **one structure** (owner, 2026-12-16). A file this kit keeps lives at
+upstream's path, and a port lands at the same path. Every difference is a row in `PARITY.tsv`: `cut` (decided, with a
+reason), `pending` (not ported yet) or `fork-only`. CI checks it with upstream's parity-check script against the
+upstream commit PARITY.tsv pins. Add or remove a shared path only together with its row. Moving the pin is a sync PR
+that declares what upstream added.
+
 ## The front door
 - `CONVERSION-RUNBOOK.md` (root) — thin "how to start" pointer.
 - `toolkit-guide.html` (root) — the visual onboarding page. **First-touch rule — this is the single source of the rule; every other mention defers here:**

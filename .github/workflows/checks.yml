@@ -58,3 +58,25 @@ jobs:
 
       - name: Gate and instrument fixtures (tests/wave2/run-all.sh)
         run: bash tests/wave2/run-all.sh
+
+  parity:
+    # One structure with upstream mxcli-project-toolkit (owner, 2026-12-16): every path difference is a row in
+    # PARITY.tsv. Checked against the upstream commit PARITY.tsv pins, with upstream's own bin/parity-check.sh.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Structure parity with upstream (PARITY.tsv, upstream bin/parity-check.sh)
+        run: |
+          pin="$(sed -n 's/^#[[:space:]]*upstream[[:space:]]*:[[:space:]]*//p' PARITY.tsv | head -1)"
+          [ -n "$pin" ] || { echo "PARITY.tsv has no '# upstream: <sha>' line"; exit 2; }
+          git clone -q https://github.com/MendixMau/mxcli-project-toolkit "$RUNNER_TEMP/up"
+          if [ ! -f "$RUNNER_TEMP/up/bin/parity-check.sh" ]; then
+            echo "::warning::upstream master has no bin/parity-check.sh yet (upstream PR #963): parity not checked"
+            exit 0
+          fi
+          # the checker comes from upstream master (latest rules), the tree from the pinned commit
+          mkdir -p "$RUNNER_TEMP/tool" && cp -r "$RUNNER_TEMP/up/bin" "$RUNNER_TEMP/tool/bin"
+          git -C "$RUNNER_TEMP/up" checkout -q "$pin"
+          bash "$RUNNER_TEMP/tool/bin/parity-check.sh" "$RUNNER_TEMP/up" .
+          echo "upstream master is $(git -C "$RUNNER_TEMP/up" rev-list --count "$pin"..origin/master) commit(s) ahead of the pin"

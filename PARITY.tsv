@@ -1,0 +1,526 @@
+# PARITY.tsv — every structural difference between this kit and upstream mxcli-project-toolkit.
+# Checked by upstream bin/parity-check.sh in CI. <path or glob> TAB cut|pending|fork-only TAB reason.
+# cut = decided not to carry · pending = not ported yet (upstream added it after the fork) · fork-only = HAM path.
+# Seeded 2026-12-16 from the trees and LEAN.md / HAM-PORT.md; rows marked UNREVIEWED still need a reason.
+# upstream: 75d3c9327782b729eed31aaa349aba174283d05b
+AGENTS.md	cut	removed whole (LEAN.md "Cut, by folder")
+CHANGELOG.md	cut	removed whole (LEAN.md "Cut, by folder")
+CONTRIBUTING.md	cut	removed whole (LEAN.md "Cut, by folder")
+agents/mdl-agent.md	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+bin/brd-to-brain.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+bin/bug-lookup.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+bin/check-moved-text.sh	cut	UNREVIEWED
+bin/check-no-private-citations.sh	cut	UNREVIEWED
+bin/check-pr-discipline.sh	cut	UNREVIEWED
+bin/contract-check.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+bin/cut-ledger.sh	cut	UNREVIEWED
+bin/cut-release.sh	cut	UNREVIEWED
+bin/cut-score.sh	cut	UNREVIEWED
+bin/exec-approval.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+bin/file-bugs.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+bin/init-agents.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+bin/lib/contract-check.py	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+bin/lib/cut-ledger.py	cut	UNREVIEWED
+bin/lib/mdl-rule-kinds.tsv	cut	UNREVIEWED
+bin/lib/mdl-scan-rules.tsv	cut	UNREVIEWED
+bin/mdl-rules.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+bin/mdl-scan.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+bin/run-hub.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+bin/split-claude-md.sh	cut	UNREVIEWED
+bin/sync-labels.sh	cut	UNREVIEWED
+bin/wire-agents.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+brain-kit/**	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+bug-logs/**	cut	removed whole (LEAN.md "Cut, by folder")
+claude-hooks/routing-example.md	cut	UNREVIEWED
+commands/**	cut	removed whole (LEAN.md "Cut, by folder")
+contrib/**	cut	removed whole (LEAN.md "Cut, by folder")
+docs/**	cut	removed whole (LEAN.md "Cut, by folder")
+evals/**	cut	removed whole (LEAN.md "Cut, by folder")
+examples/**	cut	removed whole (LEAN.md "Cut, by folder")
+fixtures/**	cut	removed whole (LEAN.md "Cut, by folder")
+lint-rules/**	cut	removed whole (LEAN.md "Cut, by folder")
+pipelines/**	cut	removed whole (LEAN.md "Cut, by folder")
+process/**	cut	removed whole (LEAN.md "Cut, by folder")
+project-bin/_design-css.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+project-bin/_rows.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+project-bin/affected-tests.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+project-bin/app-facts.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+project-bin/app-restart.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+project-bin/build-plan-status.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+project-bin/build-tree.py	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+project-bin/check-page-shell.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+project-bin/check-sp-health.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+project-bin/close-task.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+project-bin/coherence-cadence.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+project-bin/conformance-check.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+project-bin/constants-audit.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+project-bin/context-pack.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+project-bin/demo-login-tiles.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+project-bin/describe-baseline.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+project-bin/exec.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+project-bin/fixture-manifest.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+project-bin/graph-sweep.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+project-bin/idempotence-check.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+project-bin/install-project-hooks.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+project-bin/lint-gate.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+project-bin/lint-trend.sh	cut	UNREVIEWED
+project-bin/metrics-ledger.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+project-bin/metrics-trend.sh	cut	UNREVIEWED
+project-bin/mf-canvas-facts.py	cut	UNREVIEWED
+project-bin/model-scope.py	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+project-bin/model-stamp.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+project-bin/module-close.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+project-bin/mx-metadata-note.py	cut	UNREVIEWED
+project-bin/mxcli-reports.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+project-bin/mxpatch.py	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+project-bin/mxunit_bson.py	cut	UNREVIEWED
+project-bin/page-fidelity.js	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+project-bin/page-scope.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+project-bin/persona-preflight.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+project-bin/project-facts.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+project-bin/reload.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+project-bin/restart-sp.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+project-bin/restore-mpr.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+project-bin/review-branch.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+project-bin/review-module.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+project-bin/rollback-effects.tsv	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+project-bin/rollback-scan.py	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+project-bin/rollback-scan.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+project-bin/row-groups.sh	cut	UNREVIEWED
+project-bin/save-sp.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+project-bin/script-owners.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+project-bin/security-check.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+project-bin/session-check.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+project-bin/snapshot-mpr.sh	cut	UNREVIEWED
+project-bin/test-scratch.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+project-bin/test-stack-up.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+project-bin/theme-check.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+project-bin/verify-model.sh	cut	UNREVIEWED
+project-bin/verify-module.sh	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+project-bin/wf-add-path-terminators.py	cut	UNREVIEWED
+project-bin/wf-set-call-captions.py	cut	UNREVIEWED
+project-tests/e2e/fixtures/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+skills/agents-examples/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+skills/anonymize-client-app-for-demo.md	cut	UNREVIEWED
+skills/app-analysis.md	cut	UNREVIEWED
+skills/assess-migration.md	cut	UNREVIEWED
+skills/bug-submission-checklist.md	cut	UNREVIEWED
+skills/build-company-brain.md	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+skills/build/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+skills/change-review.md	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+skills/cloud-dev-environment.md	cut	UNREVIEWED
+skills/company-brain.md	cut	UNREVIEWED
+skills/corpus-extraction-integrity.md	cut	UNREVIEWED
+skills/decompose-app.md	cut	UNREVIEWED
+skills/demo-recording-polish.md	cut	UNREVIEWED
+skills/deploy-to-sandbox.md	cut	UNREVIEWED
+skills/doctor-triage.md	cut	UNREVIEWED
+skills/existing-app-assurance.md	cut	UNREVIEWED
+skills/existing-app-change.md	cut	UNREVIEWED
+skills/extractor-quality-loop.md	cut	UNREVIEWED
+skills/field-run.md	cut	UNREVIEWED
+skills/full-harness-audit.md	cut	UNREVIEWED
+skills/generated/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+skills/handoff-to-studio-pro.md	cut	UNREVIEWED
+skills/harness-architecture.md	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+skills/layering-review.md	cut	UNREVIEWED
+skills/learned-datagrid-customcontent-binding.md	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+skills/learned-db-assertions.md	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+skills/learned-detection-gaps.md	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+skills/learned-dg2-patterns.md	cut	UNREVIEWED
+skills/learned-file-upload-widget.md	cut	UNREVIEWED
+skills/learned-local-db-confusion.md	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+skills/learned-mdl-cannot-express.md	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+skills/learned-mdl-preflight.md	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+skills/learned-microflow-patterns.md	cut	UNREVIEWED
+skills/learned-page-patterns.md	cut	UNREVIEWED
+skills/learned-rules-archive.md	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+skills/learned-skill-scope-delta.md	cut	UNREVIEWED
+skills/learned-skill-ux-audit.md	cut	UNREVIEWED
+skills/learned-workflow-patterns.md	cut	UNREVIEWED
+skills/lint-that-actually-runs.md	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+skills/live-demo-autopilot.md	cut	UNREVIEWED
+skills/mdl-cookbook-microflows.md	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+skills/mdl-deltas-card.md	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+skills/mendix-agent-setup.md	cut	UNREVIEWED
+skills/mendix-agent-ui.md	cut	UNREVIEWED
+skills/mendix-agents.md	cut	UNREVIEWED
+skills/mendix-best-practices-index.md	cut	UNREVIEWED
+skills/mendix-epics-api.md	cut	UNREVIEWED
+skills/migrate-general.md	cut	UNREVIEWED
+skills/migrate-outsystems.md	cut	UNREVIEWED
+skills/migration-pipeline.md	cut	UNREVIEWED
+skills/modularize-domain.md	cut	UNREVIEWED
+skills/module-dependency-review.md	cut	UNREVIEWED
+skills/mpr-corruption-and-sp-load-errors.md	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+skills/multi-app-release.md	cut	UNREVIEWED
+skills/multi-app-system.md	cut	UNREVIEWED
+skills/mxcli-reports.md	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+skills/oneshot-page-structure-patterns.md	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+skills/os-xml-schema.md	cut	UNREVIEWED
+skills/parallel-builds.md	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+skills/preview-over-hub-tunnel.md	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+skills/record-demo-video.md	cut	UNREVIEWED
+skills/rehost-app.md	cut	UNREVIEWED
+skills/rest-between-mendix-apps.md	cut	UNREVIEWED
+skills/restart-sp-reopen-and-hang-detection.md	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+skills/retesting-learned-rules.md	cut	UNREVIEWED
+skills/sandbox-ab-tool-defect-probe.md	cut	UNREVIEWED
+skills/scriptable-sp-verification.md	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+skills/share-demo-package.md	cut	UNREVIEWED
+skills/source-node-express-react.md	cut	UNREVIEWED
+skills/source-os11.md	cut	UNREVIEWED
+skills/speed-setup.md	cut	UNREVIEWED
+skills/teamserver-alignment.md	cut	UNREVIEWED
+skills/unit-test.md	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+skills/upstream-feedback.md	cut	UNREVIEWED
+templates/ci/**	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+test-assessments/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/ab/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/advisory/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/behaviour/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/bench/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/lint-rules/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/retests/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/test-lint-delivery.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/bench-app-sweep.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/bench-mdl-scan.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/fixtures/affected-tests/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/app-facts-incremental/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/app-restart/**	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/fixtures/baseline-loosen/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/bug-lookup/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/canvas-facts/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/cold-start/**	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/fixtures/conformance-per-brd/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/context-audit/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/context-pack/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/contract-check/**	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/fixtures/cut-ledger/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/cut-score/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/demo-login-tiles/**	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/fixtures/design-audit-a11y/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/design-audit-css/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/design-audit-nav/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/design-reaches-app/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/doctor-bench/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/entry-mode-plan-rule/**	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/fixtures/exec-check-refusal/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/exec-process-budget.txt	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/fixtures/exec-rollback-module-dirs/**	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/fixtures/exec-row-tags/**	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/fixtures/exec-timing/**	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/fixtures/harvest-learnings/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/html-to-md/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/idempotence-diff/**	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/fixtures/images-to-md/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/lint-conv020-v028/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/lint-receipt-524/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/look-shots/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/mdl-scan/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/mendix11-web/**	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/fixtures/model-scope/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/module-close/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/mx-metadata-note/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/mxbuild-setup/**	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/fixtures/mxbuild-version-mismatch.errors.json	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/fixtures/mxcli-report-0.26.0.json	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/fixtures/mxcli-reports-0.35.0/**	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/fixtures/mxpatch/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/mxtest-guard/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/oql-json/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/page-fidelity-mocks/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/page-fidelity-popup/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/persona-preflight/**	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/fixtures/process-map/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/project-facts/**	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/fixtures/property-sets/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/rehost-list-modules/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/restatement-guard/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/review-branch/**	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/fixtures/ritual-slim/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/rollback-scan/**	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/fixtures/runtime-layout-11.13.0.txt	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/fixtures/security-check/**	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/fixtures/show-modules/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/slim-claude-md/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/stage6-report/**	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/fixtures/theme-check/**	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/fixtures/token-burn/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+tests/wave2/fixtures/verify-446/control-fail.summary.tsv	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/fixtures/verify-446/quick.summary.tsv	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/fixtures/worktree-merge/**	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-affected-tests.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-app-facts-db-uri.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-app-facts-incremental.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-app-layer-map.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-app-readiness.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-app-report.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-app-restart.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-app-summary-block.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-assemble-prototype.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-authoring-audit.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-baseline-loosen-lock.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-baseline-pack.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-behaviour-score.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-brd-report-process-map.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-brd-report.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-bug-lookup.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-bug02-register.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-bug04-subscripts.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-bug05.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-bug06-freshness.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-bug07-08.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-bug09-13.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-bug12-sync.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-build-plan-json.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-build-plan-status-args.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-build-tree.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-buildlog-guard-name.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-catalog-edge-guard.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-change-log.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-check-moved-text.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-check-staged-secrets.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-check-stubs-filled.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-ci-gates.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-claims-extract.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-close-task-checkpoint.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-closeout.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-common-root-multiapp.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-common-windows.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-company-brain.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-conformance-absent-marker.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-conformance-baseline-scope.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-conformance-per-brd-ledger.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-conformance-probe-speed.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-context-audit.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-context-pack.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-contract-check.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-coverage-check-shape.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-coverage-phantom-scope.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-coverage-preflight-ledger-dir.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-cut-ledger.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-cut-score.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-demo-login-tiles.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-describe-baseline.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-design-audit-a11y-evidence.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-design-audit-corpus-fault.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-design-audit-css-corpus.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-design-audit-nav-map.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-design-reaches-app.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-docs-numbering.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-doctor-bench.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-doctor-docker-probe.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-doctor-gate-selftest.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-doctor-mxcli-arch.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-doctor-mxcli-latest.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-doctor-stale-hooks.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-dryrun-writes-nothing.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-e2e-visible-wait.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-entry-mode-plan-rule.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-exec-approval.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-exec-change-class.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-exec-check-refusal.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-exec-cr-brief-warn.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-exec-crash-rollback.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-exec-gate-kind.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-exec-gate-log.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-exec-gate-retry.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-exec-hash-verify.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-exec-lint-autorestore.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-exec-lint-diff.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-exec-lock-watch.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-exec-process-budget.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-exec-result-line.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-exec-rollback-module-dirs.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-exec-row-tags.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-exec-step-times.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-exec-subjects.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-exec-timing.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-exec-ui-advisory.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-extraction-quality-report.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-facts-lock.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-file-bugs.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-find-java-version.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-gitignore-crlf.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-greenfield-retired.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-guide-reopen.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-harness-scan.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-harvest-learnings.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-html-to-md.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-idempotence-check.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-images-to-md.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-init-autocompact.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-init-leakguard-nudge.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-install-claude-permissions.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-interview-mode.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-journey-back-no5xx.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-journey-device-net-geo.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-journey-pseudo-text.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-journey-rerun.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-journey-row-click.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-ledger-resolver.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-lint-gate-accept.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-lint-gate-new-findings.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-lint-receipt-revert.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-lint-rule-rename.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-literal-password-note.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-login-no-form.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-look-hook-cwd.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-look-ledger-hook-repair.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-look-ledger.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-manifest-clean-checkout.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-marketplace-install.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-mdl-rules.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-mdl-scan.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-metrics-ledger.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-mf-canvas-facts.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-mode-contract.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-model-scope.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-model-stamp.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-module-close-cadence.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-module-close.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-monkey-left-app.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-monkey-oracle.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-mx-metadata-note.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-mxbuild-deno-reap.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-mxbuild-setup-home.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-mxbuild-version-match.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-mxcli-reports.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-mxpatch.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-named-controls.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-navto-missing-item.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-obligation-brief.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-obligation-fidelity.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-obligation-quality-floor.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-obligation-verdicts.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-open-questions.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-oql-rows.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-otel-capture-until.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-page-fidelity-mocks.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-page-scope-protected.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-page-shell-body.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-persona-preflight.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-pipefail-grep-q.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-process-map-field.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-process-map.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-progress-harness-verify.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-progress-report-field-fixes.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-progress-report-gitignore.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-progress-report-pages.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-progress-report-polish.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-progress-report.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-project-facts.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-property-sets.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-prototype-links.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-prototype-route.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-question-kinds.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-ready.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-rehost-list-modules.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-report-clarity.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-report-normalize-two-tree.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-restatement-git-hooks.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-restatement-guard.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-restore-mpr-arg.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-review-branch.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-review-conformance-per-brd.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-ritual-slim.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-rollback-scan.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-row-groups.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-runtime-complete.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-scope-ensure.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-sec014-notice.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-security-check.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-sed-tab-bracket.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-shared-lock-takeover.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-show-modules-v032.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-slim-claude-md.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-snapshot-gitignore.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-source-ledger.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-source-sufficiency.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-stack-up-local.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-stage-header.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-stage-p.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-stage6-report-read.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-state-fixture-template.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-status-existing-app.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-status-lint-unversioned.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-stock-hashes.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-surface-column.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-sync-dup-heading-exit.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-sync-only-bin.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-sync-past-stock.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-test-scratch.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-test-strategy-docs.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-theme-check.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-token-burn.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-triage-report.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-verify-ledger-hint.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-verify-module-446.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-verify-stack-blocked.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-verify-watchdog-pipe.sh	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
+tests/wave2/test-windows-msys-paths.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-wire-agents-kiro.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-wire-agents-settings.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-wireframe-count.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+tests/wave2/test-wrong-verdicts.sh	cut	LEAN.md "tests 715 to 26" (kept only the fixtures the fork still runs)
+toolkit-guide.html	cut	removed whole (LEAN.md "Cut, by folder")
+CHANGELOG-HAM.md	fork-only	HAM-PORT.md "What changed"
+CLI-11.16.1-DIFF.md	fork-only	HAM-PORT.md "What changed"
+HAM-PORT.md	fork-only	UNREVIEWED
+LEAN.md	fork-only	HAM-PORT.md "What changed"
+ROADMAP.md	fork-only	UNREVIEWED
+ROUTING-MENDIXCLI.md	fork-only	HAM-PORT.md "What changed"
+agents/build-agent.md	fork-only	HAM-PORT.md "What changed"
+agents/judge-agent.md	fork-only	UNREVIEWED
+bin/check-dead-links.sh	fork-only	UNREVIEWED
+bin/lib/mendix-project-files.sh	fork-only	UNREVIEWED
+ham/**	fork-only	HAM-PORT.md "What changed"
+project-bin/app-run.sh	fork-only	HAM-PORT.md "What changed"
+project-bin/ham-linux.Dockerfile	fork-only	UNREVIEWED
+project-bin/journeys-lib.js	fork-only	HAM-PORT.md "What changed"
+project-bin/judge-app.sh	fork-only	UNREVIEWED
+project-bin/judge-report.js	fork-only	UNREVIEWED
+project-bin/judge-report.template.html	fork-only	UNREVIEWED
+project-bin/judge-video.js	fork-only	UNREVIEWED
+project-bin/mcp-call.py	fork-only	HAM-PORT.md "What changed"
+project-bin/mendix-bin.sh	fork-only	HAM-PORT.md "What changed"
+project-bin/mendix-constants.sh	fork-only	HAM-PORT.md "What changed"
+project-bin/mendix-container.sh	fork-only	UNREVIEWED
+project-bin/mendix-gate.sh	fork-only	HAM-PORT.md "What changed"
+project-bin/mendix-java.sh	fork-only	UNREVIEWED
+project-bin/mendix-linux	fork-only	UNREVIEWED
+project-bin/mendix-postgres-run.sh	fork-only	UNREVIEWED
+project-bin/mendix-serve.sh	fork-only	HAM-PORT.md "What changed"
+project-bin/mendixcli-pack.sh	fork-only	HAM-PORT.md "What changed"
+project-bin/row.sh	fork-only	HAM-PORT.md "What changed"
+project-bin/run-settings.scm	fork-only	HAM-PORT.md "What changed"
+skills/build-judge.md	fork-only	UNREVIEWED
+skills/mendixcli-app-rules.md	fork-only	UNREVIEWED
+skills/mendixcli-build-loop.md	fork-only	HAM-PORT.md "What changed"
+skills/mendixcli-existing-app.md	fork-only	UNREVIEWED
+skills/mendixcli-gotchas.md	fork-only	HAM-PORT.md "What changed"
+skills/mendixcli-idioms.md	fork-only	HAM-PORT.md "What changed"
+skills/module-review-detail.md	fork-only	UNREVIEWED
+skills/testing-shape-detail.md	fork-only	UNREVIEWED
+skills/unhappy-path-reference.md	fork-only	UNREVIEWED
+tests/wave2/fixtures/auto-mode-register/**	fork-only	HAM-PORT.md "What changed"
+tests/wave2/fixtures/cr-model-commits/**	fork-only	HAM-PORT.md "What changed"
+tests/wave2/fixtures/denominator-equality/**	fork-only	HAM-PORT.md "What changed"
+tests/wave2/fixtures/field-build4/**	fork-only	HAM-PORT.md "What changed"
+tests/wave2/fixtures/fresh-clone-files/**	fork-only	HAM-PORT.md "What changed"
+tests/wave2/fixtures/journeys-module-map/**	fork-only	HAM-PORT.md "What changed"
+tests/wave2/fixtures/judge-tools/**	fork-only	HAM-PORT.md "What changed"
+tests/wave2/fixtures/ledger-generated-listing/**	fork-only	HAM-PORT.md "What changed"
+tests/wave2/fixtures/look-round4/**	fork-only	HAM-PORT.md "What changed"
+tests/wave2/fixtures/merge-marker/**	fork-only	HAM-PORT.md "What changed"
+tests/wave2/test-cited-producers-exist.sh	fork-only	UNREVIEWED
+tests/wave2/test-cr-model-commits.sh	fork-only	UNREVIEWED
+tests/wave2/test-field-build4-gates.sh	fork-only	UNREVIEWED
+tests/wave2/test-fresh-clone-files.sh	fork-only	UNREVIEWED
+tests/wave2/test-gate-merge-marker.sh	fork-only	UNREVIEWED
+tests/wave2/test-harvest-findings.sh	fork-only	UNREVIEWED
+tests/wave2/test-judge-tools.sh	fork-only	UNREVIEWED
+tests/wave2/test-obligation-look-round4.sh	fork-only	UNREVIEWED
+tests/wave2/test-source-ledger-generated-listing.sh	fork-only	UNREVIEWED
+tests/wave2/test-stage6-proof.sh	fork-only	UNREVIEWED
