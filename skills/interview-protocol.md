@@ -59,12 +59,11 @@ permission. Every position taken under `auto` records four things:
 `consentBy: auto-mode` is deliberately not a human name (why: `interview-protocol-detail.md` IP-1).
 
 **`✋` gates under `auto` — single source of this rule.** A `✋` decision (Stages 0, 3, 4) is
-recorded the same way — `| 3 | <decision> | ASSUMED | consentBy: auto-mode, consentAt: <ts>; rejected: <alt> |`
+recorded likewise (`bin/register.sh add <p> --stage 3 --hand --decision "<text>" --assumed --rejected "<alt>"`)
 — and passes its gate while the mode is `auto`; in every other mode the gate stays `CONFIRMED`
 only, and Stage 7 cutover is `CONFIRMED` only in every mode. The human moves to release, not
 out: every `gate-check.sh` run prints `N ✋ decision(s) assumed by auto-mode — confirm before
-release: <ids>`, and Stage 6 FAILs until a person **confirms or overturns** each — any status, `consentBy` naming
-them; a row still stamped `auto-mode` counts whatever its status says.
+release: <ids>`, and Stage 6 FAILs until a person **confirms or overturns** each — any status, `consentBy` naming them (`register.sh confirm <p> <id> --by <name>`, run only on that person's own words); a row still stamped `auto-mode` counts whatever its status says.
 **So an unattended run finishes at that FAIL, not at a PASS.** Its finish line is the gate's own line
 `Stage 6: RELEASE CANDIDATE (auto-mode) — all Stage 6 checks PASS; N ✋ decision(s) await a person: <ids>`:
 stop there and report that line verbatim, never "Stage 6 PASS".
