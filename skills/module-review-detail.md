@@ -107,3 +107,9 @@ Not yet run. The first team to run it records recall/precision here as the first
 | Eyeballing classes, a11y or overflow page by page | 4b does it deterministically with a positive control; by hand it degrades after page 20 |
 | Treating a clean `design-audit.js` as "the UI is reviewed" | it cannot see a silent 4xx save, a missing empty-state, or a wireframe region never built |
 | **Verdicting the content region and never the shell** | nav chrome, breadcrumb, page title and top spacing are on every screen the user sees; a rubric that stops at the card border ships a page with no H1 and calls it reviewed (rubric rows 8–9 exist because of this) |
+
+## MR-12 (stage 5, PROOF-OF-LOOK) — Why the citations are checked by script
+
+A CSS export, a `getComputedStyle` dump or a DOM snapshot can never satisfy the PROOF-OF-LOOK check,
+which is the point: the 2026-08-22 escape (verdicts written from declared CSS while the render was
+broken) becomes mechanically impossible to repeat, not just prohibited in prose.

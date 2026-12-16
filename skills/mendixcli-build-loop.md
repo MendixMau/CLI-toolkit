@@ -145,7 +145,7 @@ browser tests 31 to 56 min per arm). So:
 | Restart (`start-app!`) | none between rows; one per polish round at module close | once per flow, before that flow's LOOK and journeys | same as balanced |
 | Journeys between restarts | none | only those reaching the pages the flow changed | the journeys of every reached page |
 | LOOK, per page row (a module's first page also at 390) | none | 1280 | 390 and 1280 |
-| Module close | all journeys + a written LOOK, polish max 3 rounds | same, max 3 rounds | same, max 5 rounds; full build before every push to a shared remote |
+| Module close | all journeys + the visual round (independent LOOK at 1280 and 390 to 0 P1 / 0 P2, `module-review.md` 4d), polish max 3 rounds | same, max 3 rounds | same, max 5 rounds; full build before every push to a shared remote |
 
 `UI polish: <N>% / <R> rounds` in PROJECT.md still overrides the rounds. There is no fidelity score on this route:
 the LOOK is written (`module-review.md`), never a number alone. The full table with its measurements is

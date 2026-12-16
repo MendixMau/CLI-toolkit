@@ -38,6 +38,8 @@ OBLIGATIONS_TSV="${OBLIGATIONS_TSV:-$_OB_LIB_DIR/obligations.tsv}"
 # functions (its direct-invocation block is guarded), and gate-check.sh sources it anyway.
 # shellcheck source=artifact-check.sh
 [ -r "$_OB_LIB_DIR/artifact-check.sh" ] && . "$_OB_LIB_DIR/artifact-check.sh"
+# shellcheck source=visual-round.sh
+[ -r "$_OB_LIB_DIR/visual-round.sh" ] && . "$_OB_LIB_DIR/visual-round.sh"
 
 # Skills in the `verify` group that deliberately owe no per-module artifact. The reverse check
 # warns about any verify-group skill NOT named by an obligation; anything listed here is an
@@ -895,10 +897,11 @@ _ob_divergence_accepted() {
 # in the NEWEST VALID AT section wins (by commit time; file order breaks ties and stands in when
 # a stamp does not resolve) — so a later pass that fixed the page clears it, whichever end of the
 # file its addendum was written at.
-_OB_WFM_M=0; _OB_WFM_N=0; _OB_WFM_BAD=""; _OB_WFM_NOMARK=""; _OB_WFM_ASSUMED=""
+_OB_WFM_M=0; _OB_WFM_N=0; _OB_WFM_BAD=""; _OB_WFM_NOMARK=""; _OB_WFM_ASSUMED=""; _OB_VR_BAD=""
 _ob_wfm() {
   local root="$1" reg="$2" hit="$3" mod="$4" fdate tokens pages stamps h t tmap="" p v what
-  _OB_WFM_M=0; _OB_WFM_N=0; _OB_WFM_BAD=""; _OB_WFM_NOMARK=""; _OB_WFM_ASSUMED=""
+  local vr=0 indep=1 who="" tot="" self="" no390=""
+  _OB_WFM_M=0; _OB_WFM_N=0; _OB_WFM_BAD=""; _OB_WFM_NOMARK=""; _OB_WFM_ASSUMED=""; _OB_VR_BAD=""
   _ob_has_wireframes "$root" || return 1
   fdate="$(basename "$hit" | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' | head -1)"
   # A report is dated by its last commit, so one written before the rule is left alone until its next
@@ -912,6 +915,10 @@ _ob_wfm() {
   tokens="$(tr -d '\r' < "$hit" | grep -oiE 'VALID[[:space:]]+AT:?[[:space:]]*[0-9a-f]{7,40}|PROOF-OF-LOOK:[[:space:]]*[A-Za-z0-9_]+\.[A-Za-z0-9_]+|WIREFRAME-MATCH:[[:space:]]*[A-Za-z0-9_]+\.[A-Za-z0-9_]+[[:space:]]*=[^<]*')"
   pages="$(printf '%s\n' "$tokens" | sed -n 's/^PROOF-OF-LOOK:[[:space:]]*//p' | awk -F. -v m="$mod" '$1==m' | LC_ALL=C sort -u)"
   [ -n "$pages" ] || return 1
+  # The visual round (bin/lib/visual-round.sh): independent verdicts, 0/0 exit, the frozen yardstick.
+  if command -v _vr_applies >/dev/null 2>&1 && _vr_applies "$fdate"; then
+    vr=1; who="$(_vr_reviewer "$root" "$hit")" || indep=0; tot="$(_vr_totals "$hit")"
+  fi
   stamps="$(printf '%s\n' "$tokens" | grep -iE '^VALID' | grep -oiE '[0-9a-f]{7,40}$' | LC_ALL=C sort -u)"
   for h in $stamps; do
     t="$(git -C "$root" show -s --format=%ct "${h}^{commit}" 2>/dev/null || true)"
@@ -935,17 +942,31 @@ _ob_wfm() {
     [ -n "$p" ] || continue
     _OB_WFM_M=$((_OB_WFM_M+1))
     v="$(printf '%s\n' "$verdicts" | awk -F'\t' -v p="$p" '$1==p {print $2; exit}')"
+    if [ "$vr" = 1 ] && [ -n "$v" ]; then
+      _vr_has_390 "$hit" "$p" || no390="$no390 $p"
+      case "$v" in [Nn][Oo][[:space:]][Ww][Ii][Rr][Ee]*) ;; *)
+        [ "$indep" = 1 ] || { self="$self $p"; continue; } ;; esac
+    fi
     case "$v" in
       '') _OB_WFM_NOMARK="$_OB_WFM_NOMARK $p" ;;
       [Mm][Aa][Tt][Cc][Hh]*|[Nn][Oo][[:space:]][Ww][Ii][Rr][Ee]*) _OB_WFM_N=$((_OB_WFM_N+1)) ;;
       [Dd][Ii][Vv][Ee][Rr][Gg][Ee]*)
-        if _ob_divergence_accepted "$reg" "${p%%.*}" "${p#*.}"; then _OB_WFM_N=$((_OB_WFM_N+1))
+        # Visual round: an ASSUMED acceptance is the builder grading itself (PR #85); the independent
+        # reviewer's 0/0 close takes the written divergence as its P3.
+        if [ "$vr" = 1 ] && [ "$tot" = "0 0" ]; then _OB_WFM_N=$((_OB_WFM_N+1))
+        elif _ob_divergence_accepted "$reg" "${p%%.*}" "${p#*.}" && { [ "$vr" = 0 ] || [ "$_OB_ACC_ASSUMED" = 0 ]; }; then _OB_WFM_N=$((_OB_WFM_N+1))
           [ "$_OB_ACC_ASSUMED" = 1 ] && _OB_WFM_ASSUMED="$_OB_WFM_ASSUMED $p"
         else what="${v#*:}"; what="$(printf '%s' "$what" | sed 's/^[[:space:]]*//' | cut -c1-80)"
              _OB_WFM_BAD="$_OB_WFM_BAD $p(${what:-diverges})"; fi ;;
       *) _OB_WFM_NOMARK="$_OB_WFM_NOMARK $p" ;;   # an unreadable value is no mark
     esac
   done <<< "$pages"
+  if [ "$vr" = 1 ]; then
+    [ -n "$self" ] && _OB_VR_BAD="$_OB_VR_BAD NOT INDEPENDENT ($who):$self;"
+    if [ -z "$tot" ]; then _OB_VR_BAD="$_OB_VR_BAD NO OPEN TOTALS (write 'Open totals P1: n · P2: n');"
+    elif [ "$tot" != "0 0" ]; then _OB_VR_BAD="$_OB_VR_BAD OPEN P1 ${tot% *} · P2 ${tot#* } (closes at 0 and 0);"; fi
+    [ -n "$no390" ] && _OB_VR_BAD="$_OB_VR_BAD NO 390 SHOT:$no390;"
+  fi
   return 0
 }
 
@@ -1342,7 +1363,7 @@ mxtk_obligations_report() {
             INCOMPLETE:*) pending="$pending $u"; incomplete="$incomplete $u(${negv#INCOMPLETE:})" ;;
           esac
         elif [ "$ob" = "look" ] && [ "$is_login" = 0 ] && _ob_wfm_any "$root" "$reg" "$hit" "$candidates" "$u" \
-             && { [ -n "$_OB_WFM_BAD" ] || [ -n "$_OB_WFM_NOMARK" ]; }; then
+             && { [ -n "$_OB_WFM_BAD" ] || [ -n "$_OB_WFM_NOMARK" ] || [ -n "$_OB_VR_BAD" ]; }; then
           # The report looked and recorded a structural divergence (or recorded no yardstick verdict):
           # not discharged, whatever severity the prose gave it (module-review.md 4d, WIREFRAME-MATCH).
           wfm_n=$((wfm_n+_OB_WFM_N)); wfm_m=$((wfm_m+_OB_WFM_M)); assumed_acc="$assumed_acc$_OB_WFM_ASSUMED"
@@ -1350,6 +1371,7 @@ mxtk_obligations_report() {
             failed="$failed $u(structural divergence from the wireframe:$_OB_WFM_BAD)"
             diverge="$diverge$_OB_WFM_BAD"
           fi
+          [ -n "$_OB_VR_BAD" ] && failed="$failed $u(visual round, bin/lib/visual-round.sh:${_OB_VR_BAD%;})"
           [ -n "$_OB_WFM_NOMARK" ] && nowfm="$nowfm$_OB_WFM_NOMARK"
         else
           [ "$ob" = "look" ] && [ "$is_login" = 0 ] && [ "$_OB_WFM_M" -gt 0 ] 2>/dev/null \
@@ -1395,6 +1417,19 @@ mxtk_obligations_report() {
         pending="$pending $u"
       fi
     done <<< "$units"
+    # The yardstick is the Stage 3 set, whatever the reports say (bin/lib/visual-round.sh, frozen).
+    # A wireframe whose module's look is waived is not owed (its module by the WIREFRAME-MATCH lines;
+    # one no report ties to a module is owed unless every look unit is waived).
+    if [ "$ob" = look ] && command -v _vr_frozen_changes >/dev/null 2>&1 && _vrc="$(_vr_frozen_changes "$root" "$reg")"; then
+      local _vrk="" _it _vm
+      for _it in ${_vrc#*:}; do
+        _vm="$(_vr_wf_module "$root" "${_it%%(*}")"
+        if [ -n "$_vm" ]; then _ob_waiver "$reg" look "$_vm" >/dev/null && continue
+        elif [ "$total" -gt 0 ] && [ "$waived_n" -ge "$total" ]; then continue; fi
+        _vrk="$_vrk $_it"
+      done
+      [ -n "$_vrk" ] && failed="$failed wireframes(WIREFRAME CHANGED AFTER SIGN-OFF vs ${_vrc%%:*}:$_vrk — a CR-<n> commit with its register row, or 'Wireframe change <Page>: <reason> — CONFIRMED')"
+    fi
 
     local scoped=$((total - waived_n)) tail="" _ob_v=""
     [ "$waived_n" -gt 0 ] && tail=" ($waived_n waived)"
