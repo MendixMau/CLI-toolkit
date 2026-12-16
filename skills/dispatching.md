@@ -10,16 +10,8 @@ agent-stop notice.
 On other harnesses (Copilot, Cursor, Windsurf) the equivalent of every override below is **a fresh
 session per task**, opened with a written brief, on the model you chose for it.
 
-Every default below is what the harness does when the call says nothing. In a 20-task,
-89-subagent UX-fix run (2026-10-12, 663.6M tokens, #288) none was overridden, and each one
-shows up in the bill:
-
-| Harness default | What it cost in that run | Override |
-|---|---|---|
-| The subagent inherits the lead's model | 15 of the 21 subagents on the most capable model got it by inheritance alone: read-only lint planners, a severity judge, a root-cause investigator, a PR drafter. 48.1M tokens, 7.2% of everything | 1 |
-| A scan is started as a fork | 6 forks started at 178–210k tokens of inherited context: 37.5M, 7.7% of subagent tokens. Three read-only scan forks made 2–7 tool calls each | 2 |
-| A fix round resumes the implementer | 15 resumes cost 46.6M (9.5%), 3.1M each, because a resumed agent re-reads its 120–215k context on every turn. The narrow re-reviews in the same run cost 0.2–1.2M each | 3 |
-| Every notice gets a turn | 130 task notices to the lead: 96 of the turns after them made no tool call, 19.9M. 20 notices reached subagents that had already reported | 4 |
+Every default below is what the harness does when the call says nothing; what each cost in an
+89-subagent run is in `dispatching-detail.md` § "What the four defaults cost".
 
 1. **Name the model on every call.** A stub carries `model:` in its frontmatter
    (`sync-project.sh --pin-models` repairs drift in a completed one); an ad-hoc call carries
@@ -28,9 +20,8 @@ shows up in the bill:
    are **mid**: their output is checked by the lead or a gate. Transcriptions and `SHOW` dumps
    followed by a check are **cheap**. Only §1c's strong rows get the most capable model. Running a named gate or fixture and returning its lines verbatim is a `check-agent` (haiku) brief — rule in §1c, "Claude Code names for the three tiers".
 2. **Scans start fresh, with a written brief — never as a fork.** A fork carries everything the
-   lead has read; a scan needs a question, the paths to read and the file to write. The brief
-   says: the question, the files or globs, the output file and its shape, the model, and "you are
-   a dispatched helper: skip the session-start ritual". If you cannot write the brief without
+   lead has read; a scan needs a question, the paths to read and the file to write, in the
+   brief below. If you cannot write the brief without
    the conversation, a fact the scan needs lives only in chat — write it into `PROJECT.md`
    first, then dispatch.
 3. **A fix round goes to a fresh, narrow fixer — not the resumed implementer.** Its brief is the
@@ -41,8 +32,7 @@ shows up in the bill:
    list every choice the brief did not dictate — require that line in every implementer brief.
    **Every brief that drives the app or its tests also says:** "read `.mxcli/project-facts.md` first" (made by `bin/project-facts.sh --out .mxcli/project-facts.md` just before dispatch: ports, reset and restart scripts, e2e helper libs, secret key names, screenshot folders). It stops each helper re-discovering them.
    Resume only when a finding needs the implementer's unwritten reasoning, and say why in the
-   dispatch. A fresh fixer has not been measured head-to-head against a resume yet; the first
-   run that does both records the numbers in `process/`.
+   dispatch.
 4. **Coalesce notices per lane; a notice that needs nothing gets no turn of reply.** Dispatch a
    lane's independent units in one message as parallel foreground calls, so N results arrive in
    one turn instead of N notices. With background agents, a notice whose result the next step
@@ -52,6 +42,31 @@ shows up in the bill:
    `interview-protocol.md` §3 → "Asking from a subagent" (`AskUserQuestion` on Claude Code), then
    end the turn — never relay them as prose. A question returned in prose instead (an older stub)
    gets the same treatment: build the options from it.
+
+**The helper brief: six keys, not a reading list.** Fill `templates/helper-brief.md` (plan-render
+will generate it from the plan row once branch `lean/plan-render` merges): ROW; CLAIMS (what it may
+write, what it must not touch); READ (named files, by section or line range); SKILLS (at most 3,
+each with its section); DONE-CHECK (the exact command and the line it must print, or the
+denominator line the output starts with); REPORT (the output file and its shape, and the final
+reply). Never "read these N skills" or "read the
+toolkit": upstream helpers read ~109k tokens at start and needed 15–20k; the lean-2 LOOK brief
+named three whole skills (worked count: `dispatching-detail.md` § "Helper start").
+
+**Wait by notification, never by polling.** A helper the lead runs alongside its own work (Stage-5
+side work) starts in the background (an `Agent` call with `run_in_background`, or `claude -p … > out`
+through Bash with `run_in_background: true`); a lane of independent units with nothing else to do
+is still rule 4's one foreground batch. The lead does not stop to wait: it builds the next
+critical-path row. When its own work runs out, it ends the turn and the completion notice wakes it;
+it reads the helper's report or the tail of its output file. In headless (`-p`) runs that depends on
+`CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` (`mendixcli-build-loop.md`). No `sleep`, no
+`until …; do sleep`, no `pgrep`/`ps`/`ls` checks between notices. Cost: the lean-2 lead spent 263 of
+505 minutes (52%) waiting in 43 poll calls, and each call re-read 370–470k cached tokens.
+
+**Keep the lead's context for conclusions.** A log, transcript, screenshot set or full test output
+goes to a helper (or a `check-agent`) that writes its conclusion to a file; the lead reads the
+conclusion. The lead reads files by range (`grep -n` first, then `sed -n a,bp` or Read with
+offset/limit) and command output by `tail` or `grep`, never whole. Every later call re-reads what
+one call pulled in.
 
 **Parallel by default for work that never touches the model; one writer per `.mpr`.**
 Dispatch these as one batch, not one after another: wireframes (one agent per screen, after the
@@ -67,10 +82,6 @@ never a model.
   the low-risk ready set, and non-page rows (entities, microflows, security), follow "draft the
   ready set in parallel, apply one at a time" in `iterative-build-loop.md`.
 - Read-only agents on the running app log out after each login — `ui-loop.md`.
-
-*Measured (#732):* 4 wireframe-built pages from parallel authors who could not run their page, plus one executor,
-took 40 min against 16 serial (25 min with a private app copy per author); first journey run 10/31 (two microflows with no access grant, one
-reserved widget name chosen twice, three pages broken on screen that passed `mxcli check`).
 
 Done when: the batch names its N drafts; each of the 4 shared parts (access grants, navigation,
 theme/SCSS, seed data) has 1 named owner; there is 1 writer per `.mpr`.
@@ -97,12 +108,9 @@ first dispatch of an agent run `bin/check-stubs-filled.sh <project-root> [agent]
 unfilled `{{...}}` slots, and the stub refuses its first row until they are filled (a dispatch that
 skipped this burned 125k tokens on the refusal). It only reads, so filling the stub is never blocked.
 
-**Prefix you do not control.** Every subagent turn also carries the harness's skill listing,
-tool and MCP notes and the instruction chain — 47–48k tokens in that run before the brief was
-read, about 40% of subagent volume. Each installed skill and plugin adds to it on every turn of
-every subagent: disable the ones a project does not use. The toolkit keeps its own share short
-(`CLAUDE.local.md`'s session-start ritual is main-session only and does not repeat what
-`gate-check.sh` prints).
+**Prefix you do not control.** Every subagent turn also carries the harness's skill listing, tool
+notes and instruction chain: disable the skills and plugins a project does not use (measured cost:
+`dispatching-detail.md` § "The prefix").
 
 **Independent look before READY (unattended).** Under `Interview mode: auto`, a module is not
 closed without `docs/progress/look-reviews/look-review-<Module>.md` from an agent that did
@@ -114,5 +122,5 @@ per page, Score 1–5 against the target. A page below 4, or rebuilt after its r
 Failure this prevents (field run, 2026-11): every look was the builder judging its own screens.
 
 **Done when**, for each dispatch batch: N of N calls name a model; 0 scans started as forks;
-every fix round names its review file and commit range; 0 messages sent to agents that already
-reported. After a run, a subagent start size (p90) near the lead's own context means a fork slipped through.
+every fix round names its review file and commit range; every brief has the six keys and at most 3
+skills; 0 sleep or poll calls; 0 messages sent to agents that already reported. After a run, a subagent start size (p90) near the lead's own context means a fork slipped through.

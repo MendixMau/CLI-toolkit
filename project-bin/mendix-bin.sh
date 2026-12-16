@@ -3,7 +3,7 @@
 # run directly (`bin/mendix-bin.sh`) it prints the resolved binary and its version (doctor line), exit 0 found / 2 not found.
 # resolve_mendix_bin sets MENDIX. Order: 1. MENDIX_BIN (explicit, wins even when wrong, so a typo is reported not skipped),
 # 2. ${MENDIX_ENGINE_DIR:-~/Mendix/engine}/mendix-cli/mendix, 3. `mendix` on PATH, 4. ~/.local/bin/mendix, where the
-# channel installer (ham/INSTALL-CLI.md) links it, for a shell whose PATH lacks ~/.local/bin. Found none: MENDIX stays the step-2 path,
+# install script (ham/INSTALL-CLI.md) links it, for a shell whose PATH lacks ~/.local/bin. Found none: MENDIX stays the step-2 path,
 # so each caller's own "no mendix at <path>" line still names where the CLI is expected.
 # Producer: the scripts above source it; init-project.sh copies it to <project>/bin/ (and doctor.sh calls it).
 resolve_mendix_bin() {
@@ -45,6 +45,6 @@ resolve_mendix_bin_report() {  # one line: where from, which file, which version
     if [ "$rc" -ne 0 ]; then echo "mendix CLI: $MENDIX ($MENDIX_SRC) — cannot run (exit $rc): ${v:-no output}"; return 2; fi
     echo "mendix CLI: $MENDIX ($MENDIX_SRC) — ${v:-version unreadable}"; return 0
   fi
-  echo "mendix CLI: NOT FOUND (MENDIX_BIN=${MENDIX_BIN:-unset}; looked at $MENDIX, PATH and ~/.local/bin; install it: curl -fsSL https://artifacts.rnd.mendix.com/mendix-cli/channels/install.sh | sh -s -- --version 0.0.4-beta (ham/INSTALL-CLI.md), or set MENDIX_BIN)"; return 2
+  echo "mendix CLI: NOT FOUND (MENDIX_BIN=${MENDIX_BIN:-unset}; looked at $MENDIX, PATH and ~/.local/bin; install it from the download link you were given, see ham/INSTALL-CLI.md, or set MENDIX_BIN)"; return 2
 }
 case "${0##*/}" in mendix-bin.sh) resolve_mendix_bin_report; exit $? ;; esac  # POSIX: sourced by sh scripts too
