@@ -17,10 +17,6 @@
 #   dry    mendix run-scheme --dry-run: runs on a dropped branch against the SAVED model; exit 300 = would add errors
 #   apply  lint + dry + run with (save!) last + bin/mendix-gate.sh check <row>   (no server only)
 #   body   print the script without its import line, for the MCP tools
-#   trailer  print the commit trailers of the row, from the build plan: `Row: <row>` and `Claims: <pointers>` (its
-#          claims: block, read by _claims.sh). Commit the row with them, so row -> commit -> claims is a git query:
-#          git commit -m "Row 07: capture flows" -m "$(bin/row.sh trailer 07)" -- <paths>
-#          (ported from upstream #948, which tags each exec.sh write with its row; this route has no exec.sh, the commit is the record)
 #
 # Why (save!) is only ever the last form: a (save!) or (merge! …) earlier in a script stays done when a later form
 # fails (verified on 11.16, 2026-11-05: an apply of add-entity!, save!, then a failing form left the entity saved).
@@ -29,18 +25,7 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 . "$(dirname "$0")/mendix-bin.sh"; resolve_mendix_bin || true; L=$(mendix_lang 2>/dev/null || echo lisp)
 if command -v find_project_mpr >/dev/null 2>&1; then mpr=$(find_project_mpr "$root"); else mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr "$root"/app/*.mpr 2>/dev/null | head -1)}; fi  # an older, project-edited mendix-bin.sh lacks find_project_mpr
 what=${1:-}; r=${2:-}
-[ -n "$what" ] && [ -n "$r" ] || { sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
-if [ "$what" = trailer ]; then
-  plan="$root/architecture/build-plan.md"; echo "Row: $r"
-  [ -f "$plan" ] && [ -f "$(dirname "$0")/_claims.sh" ] || exit 0
-  . "$(dirname "$0")/_claims.sh"
-  mxtk_extract_claims_tsv "$plan" 2>/dev/null | awk -F'\t' -v r="$r" '
-    { t = $4; gsub(/[`*]/, "", t); if (t ~ /^\|/) { split(t, c, "|"); t = c[2] }
-      sub(/^[ \t]+/, "", t); sub(/^[Rr][Oo][Ww][Ss]?[ \t:#]*/, "", t); split(t, w, /[^A-Za-z0-9._-]/); t = w[1]
-      if (t == r || (t ~ /^[0-9]+$/ && r ~ /^[0-9]+$/ && t + 0 == r + 0)) out = out (out == "" ? "" : ", ") $5 ($6 != "-" ? " (" $6 ")" : "") }
-    END { if (out != "") print "Claims: " out }'
-  exit 0
-fi
+[ -n "$what" ] && [ -n "$r" ] || { sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 f="$root/scripts/$r.scm"
 [ -f "$f" ] || { echo "row: no script $f" >&2; exit 2; }
 head -1 "$f" | grep -q '^(import' || { echo "row: $f must start with (import (scheme base) (mendix))" >&2; exit 2; }
@@ -61,7 +46,6 @@ case "$what" in
     { cat "$f"; echo; echo "(save!)"; } > "$tmp"
     "$MENDIX" "run-$L" "$mpr" "$tmp" --output-limit 72000; rc=$?; rm -f "$tmp"
     [ $rc -eq 0 ] || { echo "row: run failed (exit $rc); nothing saved" >&2; exit 1; }
-    "$root/bin/mendix-gate.sh" check "$r" || exit 1
-    echo "row: commit with the row's trailers: git commit -m \"Row $r: ...\" -m \"\$(bin/row.sh trailer $r)\" -- <paths>" ;;
-  *) echo "usage: $0 lint|dry|apply|body|trailer <row>" >&2; exit 2 ;;
+    "$root/bin/mendix-gate.sh" check "$r" ;;
+  *) echo "usage: $0 lint|dry|apply|body <row>" >&2; exit 2 ;;
 esac
