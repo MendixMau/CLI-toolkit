@@ -131,6 +131,14 @@ users (`(for-each remove-element! (select (unit 'ProjectSecurity) (selector Proj
 every file: say so and stop; run the scan once on a value that IS in the model), and apply the demo row again
 at the next app start. Other substituted secrets: gotchas, "Model secrets". `(set-demo-users! #f)` alone leaves the password in `app/` (field: in git for 10 commits).
 
+**Demo data per role** (DemoMode on). On a fresh demo start every demo role sees realistic items in every inbox, list
+and dashboard panel its menu opens. Write the seed from the role list: per role, records in each status it works on
+and at least one per approval band, each waiting at the step that role decides (pr-lean2's CFO had an empty inbox:
+no seeded request over 25,000, judge P1). Proof at Stage 6: `node bin/demo-coverage.js` on the release package
+started in demo mode prints `empty: <role> <page> (<lists>)` per empty list, exits 1, and writes
+`docs/progress/demo-coverage.txt` (obligation `demo-coverage`). Empty on purpose: a `role<TAB>page<TAB>reason` line in
+`tests/demo-coverage-skip.tsv`; no demo at all: `--waive demo-coverage --reason "..."`.
+
 **Restarts are the slow part, not builds.** Mendix CLI 11.16 has no hot reload: every `start-app!` packages and
 restarts the runtime, and browser test passes cost far more than builds (pilot project fix round: builds 3 to 6 s,
 browser tests 31 to 56 min per arm). So:

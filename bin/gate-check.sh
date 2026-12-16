@@ -4289,7 +4289,7 @@ for stage in "${STAGE_NAMES[@]}"; do
   if [ "$stage" = "6" ] && [ "${MXTK_OB_FINAL_NYD:-}" = 1 ] && [ -z "$RC_PRIOR_BAD" ] && { [ "$status" != PENDING ] || [ -n "$_fu_pend" ]; } \
      && type mxtk_obligations_report >/dev/null 2>&1; then
     _fl_tsv="$(mktemp "${TMPDIR:-/tmp}/finallook.XXXXXX")"
-    awk -F'\t' '$1=="final-look"' "$OBLIGATIONS_TSV" > "$_fl_tsv"
+    awk -F'\t' '$1=="final-look" || $1=="demo-coverage"' "$OBLIGATIONS_TSV" > "$_fl_tsv"   # the NOT YET DUE rows
     FL_REREAD="$(OBLIGATIONS_TSV="$_fl_tsv" MXTK_CURRENT_STAGE=6 MXTK_OB_DEFER_FINAL= MXTK_ROWS_UPTO= \
                  mxtk_obligations_report "$PROJECT_DIR" "$REGISTER"
                  printf '\n@@FL@@%s@@%s@@%s@@%s' "$MXTK_OB_OPEN" "$MXTK_OB_N_PENDING" "$MXTK_OB_N_FAULT" "$MXTK_OB_N_FAIL")"
@@ -4298,7 +4298,7 @@ for stage in "${STAGE_NAMES[@]}"; do
     _fl_open="${_fl_tail%%@@*}"; _fl_tail="${_fl_tail#*@@}"
     MXTK_OB_N_PENDING=$(( ${MXTK_OB_N_PENDING:-0} + ${_fl_tail%%@@*} )); _fl_tail="${_fl_tail#*@@}"
     MXTK_OB_N_FAULT=$(( ${MXTK_OB_N_FAULT:-0} + ${_fl_tail%%@@*} )); MXTK_OB_N_FAIL=$(( ${MXTK_OB_N_FAIL:-0} + ${_fl_tail#*@@} ))
-    MXTK_OB_OPEN="$(printf '%s' "$MXTK_OB_OPEN" | sed 's/\(, \)\{0,1\}final-look NOT-YET-DUE//; s/^, //')"
+    MXTK_OB_OPEN="$(printf '%s' "$MXTK_OB_OPEN" | sed 's/\(, \)\{0,1\}final-look NOT-YET-DUE//; s/\(, \)\{0,1\}demo-coverage NOT-YET-DUE//; s/^, //')"
     [ -n "$_fl_open" ] && MXTK_OB_OPEN="$MXTK_OB_OPEN${MXTK_OB_OPEN:+, }$_fl_open"
   fi
   if [ "$stage" = "6" ] && [ "$AUTO_HAND_N" -gt 0 ] && { [ "$status" = "PASS" ] || [ "$status" = "WAIVED" ] || [ -n "$_fu_pend" ]; }; then
@@ -4355,7 +4355,7 @@ for stage in "${STAGE_NAMES[@]}"; do
   tbl_add NOTES_TBL "$stage" "$note"
   tbl_get "$stage" "$STAGE_TITLES_TBL" || TBL_VALUE="(untitled stage)"
   printf "Stage %s (%s): %s%s — %s\n" "$stage" "$TBL_VALUE" "$status" "$(stage_surface_suffix "$stage")" "$note"
-  [ -n "$FL_REREAD" ] && printf '%s\n' "$FL_REREAD" | sed '/^$/d; s/^Obligation final-look /Obligation final-look (re-read at this run'"'"'s Stage 6) /'
+  [ -n "$FL_REREAD" ] && printf '%s\n' "$FL_REREAD" | sed '/^$/d; s/^Obligation final-look /Obligation final-look (re-read at this run'"'"'s Stage 6) /; s/^Obligation demo-coverage /Obligation demo-coverage (re-read at this run'"'"'s Stage 6) /'
   [ -n "$RC6" ] && printf '%s\n' "$RC6"
   # A FAIL on a format this script parses owes the reader its whole accepted shape (#821 point 1).
   if [ "$status" = FAIL ]; then

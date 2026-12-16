@@ -187,6 +187,12 @@ design-reaches-app	build	project	path	docs/design-reaches-app.md	yes	yes	5	proje
 # module-review.md § "The final LOOK".
 final-look	review	project	names	design/ui-reviews/final-look-*.html	yes	yes	6	skills/module-review.md	migration,requirements,existing-app-change
 
+# demo-coverage: on a fresh demo start, every role sees items in every list its menu opens. The judge found a CFO
+# with an empty inbox and dashboard (pr-lean2 judge 4, the only P1) and empty manager inboxes (x4-lean2): the seed
+# covered one approval band. Producer: project-bin/demo-coverage.js; an `empty:` line or `RESULT: FAIL` is the mark
+# saying no (FAIL). Run on the release package, so NOT YET DUE before Stage 6, like final-look.
+demo-coverage	test	project	path	docs/progress/demo-coverage.txt	yes	no	6	skills/mendixcli-build-loop.md	migration,requirements,existing-app-change
+
 # prototype-look is the Stage 3 LOOK: the assembled design/prototype.html, the page the user
 # actually clicks, opened in a real browser at device widths before the Stage 3 sign-off
 # question is asked. Every other LOOK row here is from-stage 5 and looks at built Mendix pages;

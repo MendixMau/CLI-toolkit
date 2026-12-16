@@ -23,7 +23,7 @@
 #            positive control row FINDING). Counted in the roll-up; never changes an exit code.
 #   WAIVED   the register says this one is out of scope, with a reason
 #   ADOPTED  the project joined the pipeline above this obligation's stage
-#   NOT YET DUE  final-look only: gate-check's derived Current stage has not reached its from-stage
+#   NOT YET DUE  final-look and demo-coverage only: gate-check's derived Current stage has not reached its from-stage
 #   N/A      this project is not running the pipeline at all (a-la-carte; existing-app-assurance.md)
 #   ADVISORY must-haves only: the register says `Must-haves: advisory` (written once by
 #            sync-project.sh for a project already past Stage 5); shown, never counted
@@ -514,6 +514,15 @@ _ob_negative_verdict() {
         printf 'INCOMPLETE:%s of %s rows' "$n" "$m"; return 0
       fi
       return 1 ;;
+    demo-coverage)  # project-bin/demo-coverage.js: `empty: <role> <page> (<lists>)` per empty list; its own verdict line
+      local e; e="$(grep -c '^empty: ' "$2" 2>/dev/null)"
+      if [ "${e:-0}" -gt 0 ]; then
+        printf 'FAIL:%s empty list line(s), first: %s' "$e" "$(grep -m1 '^empty: ' "$2" | cut -c8-100)"; return 0
+      fi
+      # No empty list, but the report itself says FAIL (a page or role NOT DONE): the mark says no.
+      grep -q '^RESULT: FAIL' "$2" 2>/dev/null || return 1
+      printf 'FAIL:RESULT: FAIL with no empty list, first: %s' "$(grep -m1 '^NOT DONE: ' "$2" | cut -c11-100)"
+      return 0 ;;
     journeys)
       [ "$(_ob_control_row "$2")" = FINDING ] || return 1
       printf 'FAIL:positive control FINDING — the runner could not prove every rung able to go red (21-journeys-control.log)'
@@ -1168,7 +1177,8 @@ mxtk_obligations_report() {
     # keeps its verdict whatever the readout says — an early stale FAIL holds the derived
     # readout back while the build goes on, and a general rule would hide owed passes behind it
     # (review of #321).
-    if [ "$ob" = "final-look" ] && [ "$from_rank" -gt "$current_rank" ]; then
+    # demo-coverage (2026-12-16) is the second such row: it is run on the release package, so it is due at Stage 6 only.
+    if { [ "$ob" = "final-look" ] || [ "$ob" = "demo-coverage" ]; } && [ "$from_rank" -gt "$current_rank" ]; then
       if [ "${MXTK_OB_DEFER_FINAL:-}" = 1 ]; then
         # gate-check re-reads this row once its own stage gates have run (MXTK_OB_FINAL_NYD).
         printf 'Obligation %-10s NOT YET DUE by the register'"'"'s Current stage (%s) — re-read below against this run'"'"'s stage gates (%s)\n' \
