@@ -59,7 +59,8 @@ esac
 conf="$dir/etc/configurations/Default.conf"; touch "$conf"; chmod 600 "$conf"
 # The dev-only MicroflowConstants custom setting (bin/run-settings.scm, B-2) replaces the constants object of
 # etc/constants/defaults.conf in a package: every constant reads empty. bin/mendix-gate.sh build strips it; a package
-# made by hand still has it, so drop it here too (field round 3).
+# made by hand still has it, so drop it here too (field round 3). A package made by hand also still runs as DTAPMode D
+# with the model's admin password: `bin/mendix-gate.sh release-strip <dir>` makes it production-clean.
 sed -i.bak '/^[[:space:]]*MicroflowConstants[[:space:]]*=[[:space:]]*"/d' "$conf" && rm -f "$conf.bak"
 esc() { printf %s "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
 # Default.conf is HOCON; a later assignment overrides an earlier one, so the block is APPENDED (after the package's own

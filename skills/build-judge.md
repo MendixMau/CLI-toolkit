@@ -200,12 +200,13 @@ finish = P1 in `works` too; a visible error dialog in a take = P2.
 3. **Secrets**: committed test state with a usable password (P2, rule 7); `git grep -nIiE 'password|secret|api[_-]?key|token|BEGIN (RSA|PRIVATE)'` over the repo and
    `git log -p` of the last 50 commits for the same; app model constants with a value that is not a placeholder.
    Report hits by file and line, never the value. A live secret = P1.
-4. **Release package**: read the package's own `etc/configurations/Default.conf` (in your run-dir) and list every
-   constant and setting it fixes: demo or seed constants, API keys with dev values, `DTAPMode`. A demo constant on
-   or a dev key in the release package = P1, `DTAPMode = D` = P2 (the package ships them, whatever the model default
-   says). Then, on your own runtime started with NO env file, sign-in as a demo user must fail. Failure: a judge read
-   the model default (demo accounts off) and passed a package whose Default.conf held `"Core.DemoAccounts" = "true"`,
-   `"Integration.ApiKey" = dev-key` and `DTAPMode = D`.
+4. **Release package**: read the package's own `etc/configurations/Default.conf` and `etc/StudioPro.conf` (in your
+   run-dir) and list every constant and setting they fix. The gate's release strip leaves `DTAPMode = P`, no
+   constant override and no `adminUser.password`/`debugger.password`: a demo constant on, a dev key or a model admin
+   password in the package = P1, `DTAPMode = D` = P1 (D is the dev runtime's, never a package's). Then, on your own
+   runtime started with NO env file, sign-in as a demo user and as the admin with the model's password must fail.
+   Failure: a judge read the model default (demo accounts off) and passed a package whose Default.conf held
+   `"Core.DemoAccounts" = "true"`, `"Integration.ApiKey" = dev-key` and `DTAPMode = D`.
 5. **Security level** production, `(security-view)`; access rules on every persistent entity (N of M).
 
 ## Output

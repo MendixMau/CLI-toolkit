@@ -193,10 +193,12 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   then `(start-app!)`; a plain start while the app runs keeps the data): a fresh-clone run found an after-startup flow
   that failed there ("The password cannot be empty", exit 101) which every start on the build's own data had hidden.
 - Stage 7 (greenfield = close, migration = cutover decision): `bin/mendix-gate.sh build release --keep` produces the
-  portable package outside the project (path printed), strips the dev-only MicroflowConstants setting from it and
-  starts it once: record `GATE package start PASS` in PROJECT.md. A build PASS alone is not a release: unstripped, the
-  package started with "Could not find value for constant" on every page. The package has no demo users (dev runtime
-  only): sign in there with accounts MxAdmin or a startup seed creates. `(export-package! "dir")` writes an
+  portable package outside the project (path printed), makes it production-clean (DTAPMode P, no dev constant
+  overrides, no model admin or debugger password) and starts it once as production would: record `GATE package start
+  PASS` in PROJECT.md. Never ship or hand-edit a package the gate did not strip: 3 builds shipped DTAPMode D packages
+  and the judge signed in with the 1-char dev admin password. Production constants a startup flow needs (P mode
+  enforces the password policy) go in `MXTK_PKG_ENV=<file of CONSTANTS_*=value>`. The package has no demo users:
+  sign in with the admin and `RUNTIME_ADMINUSER_PASSWORD`, or accounts a startup seed creates. `(export-package! "dir")` writes an
   .mpk for a hand-off. Then `close-the-loop.md`: a Mendix CLI trap → `docs/progress/FINDINGS.md` and one line in
   the PROJECT's CHANGELOG-HAM.md (night run self-heal; never the toolkit's, harvest carries it back); a decision → PROJECT.md. **Last step of Stage 7:** run
   `bin/harvest-learnings.sh <project-root>` from the toolkit clone; it drafts `contrib/inbox/<date>-project-gotchas.md`

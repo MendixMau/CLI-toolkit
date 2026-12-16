@@ -10,6 +10,8 @@
 ;;   DatabaseType        HSQLDB (the built-in database), unless the setting is already there
 ;;   DatabaseName        default, unless already there
 ;;   DTAPMode            D, unless already there
+;; These are for the dev runtime only. create-portable-package copies them into the package, and bin/mendix-gate.sh
+;; build release strips them there (DTAPMode P, no overrides, no model admin password): never hand-edit a package.
 ;; Re-run it (through MCP apply, then (save!) in its own apply) after ANY constant is added or changed, and
 ;; after a Marketplace import (modules bring constants). Returns the constant NAMES, never values.
 ;;

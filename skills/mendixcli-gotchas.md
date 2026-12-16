@@ -139,7 +139,9 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
   2. exit 104 "Missing microflow constant definitions" (B-2): the runtime reads constants only from the Default
      configuration's custom setting `MicroflowConstants`, not the `Application.Constants` key the CLI writes.
   3. exit 101 "No database type defined" (B-3): once custom settings exist, the dotted DB keys are ignored; set
-     custom settings `DTAPMode` D, `DatabaseType` HSQLDB, `DatabaseName`, `ApplicationRootUrl`.
+     custom settings `DTAPMode` D, `DatabaseType` HSQLDB, `DatabaseName`, `ApplicationRootUrl`. Dev only: the package
+     copies them, its overrides and the model admin password; only `mendix-gate.sh build release` strips them (3 builds
+     shipped DTAPMode D packages; the judge signed in with the 1-char dev admin password).
   4. Port in use shows only as a CRITICAL at runtime start, after the full build (B-4): give each project its own
      `runtimePortNumber`/`adminPortNumber` in the Default configuration.
   **Who fixes it:** in a harness arm (arm H) the harness `blank-fix.sh` already did 1-4: do NOT redo it. A project
@@ -176,8 +178,8 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
 - **`(app-trace N)` returns at most the newest 50 traces, whatever N** (V 0.0.7-beta and 11.16.1: 110 runs, then
   `(length (app-trace 500))` = 50). A before/after count of `M.F` over a full window stays flat (50 of 50 before and
   after one more run): a flat count proves nothing then; read the newest trace (`(app-trace 1)`) right after the step.
-- **Demo users do not exist in a release package** (DTAP D, HSQLDB): journeys and the demo walkthrough there need real
-  accounts, e.g. created by MxAdmin (sampleappb). (V 0.0.7-beta)
+- **Demo users do not exist in a release package** (DTAPMode P after the gate's strip, HSQLDB): journeys and the demo
+  walkthrough there need real accounts, e.g. created by the admin (sampleappb). (V 0.0.7-beta)
 - **A REST Basic-auth service user has `WebServiceUser` false** (API role only): with true, every call is 401 (dispute).
 - **Anonymous access + the template home page**: an anonymous API role makes "Welcome to your homepage" the landing page
   at `/` (dispute: 4 of 5 apps). Make the default home page the sign-in, or not viewable by the anonymous role.
