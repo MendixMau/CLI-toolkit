@@ -243,7 +243,8 @@ must-haves	review	module	path	docs/progress/must-haves/<Module>.md	yes	yes	5	ski
 # Measured, four unattended field builds, 2026-12: only the first module got a brief in three of
 # them (PackTrack 1 of 6, Roostercommissie 1 of 6, Purchase Requests 1 of 2; Dispute 5 of 5). The
 # QA's worst findings (no four-eyes approval, operators writing status, swap integrity) sat in the
-# modules with no brief, which is where the access table and the test plan live.
+# modules with no brief (then the home of the access table and test plan; those now live in the
+# plan and TEST-PLAN.md, and the brief keeps validation, data effects, folder plan and build steps).
 #
 # FAULT when row scripts (scripts/*.scm naming the module) already wrote the module and no brief
 # exists; PENDING before that. A brief first committed after the module's first row script is

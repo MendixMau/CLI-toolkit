@@ -97,3 +97,54 @@ Every downstream step then reports as a feature failure. Measured 2026-08-31 on 
 > **How it presents, and why it is dangerous:** an empty grid *and* an empty span set. Every trace assertion
 > would pass **vacuously** on zero spans, leaving only a row-count failure, which sends you debugging the page.
 > The correct verdict is ***the run is invalid***, not *the feature failed*.
+
+## TS-15 (§2, §4 register, §5, §6) — Unit, Trace and container text for a project that has one
+
+Moved 2026-12-16 (lean baseline trim, second pass). Mendix CLI has no unit runner, no OTel and no container
+route, so this text cannot fire on it; it stays verbatim for a project that has one of them.
+
+**From §2 (who chooses the optional parts):**
+
+**Then two rules on top, and only two:**
+
+- **Unit flips to yes per module** only when the module has calculation, mapping, or date/money
+  logic; calls a Java action or a REST service; or a bug was fixed in that flow (the unit test pins
+  the fix). Otherwise Unit stays **no**. With no default set, agents read "optional" as "yes"
+  (what that cost: §3, "Why scoped").
+- **Trace may be added** by a module that **calls out** to something external, even when the
+  project default is off. That is where swallowed failures live, and it is the only place Trace
+  reliably earns its setup cost.
+
+**From the §4 register:**
+
+| Part | How it goes green while broken | Guard — required, not advisory |
+|---|---|---|
+| **Unit** | **A unit runner can silently drop the first test** when the file opens with a header comment. The count looks plausible and nothing warns (2026-08-05, old engine). | No Mendix CLI equivalent (no unit runner). If a project has one: compare the listed count against the file's test count before trusting a run. |
+| **Unit** | **Expectation forms other than plain equality can be dropped silently** — `length(...)`, `!= empty`, `> 0` parsed to no visible assertion, 8 of 14 tests in the only file in existence (2026-08-05, old engine). | No Mendix CLI equivalent. If a project has a unit runner: write every expectation as plain equality and confirm each test lists its expectation. |
+| **Trace** | A caught error leaves the microflow span `OK` while its activities are `ERROR`: the handler swallowed a real failure, and a page renders fine over a dead integration while both a UI check and a microflow-status check lie | Assert at **activity** granularity, not microflow granularity |
+
+**From §5 (the stack is up):**
+
+> ### Docker or any container is NOT a safe default if the app calls host services by `localhost`
+>
+> Inside a container, `localhost` is **the container**: a microflow URL hardcoded to `localhost` never makes
+> the REST call (same for an OTel endpoint). It presents as an empty grid *and* an empty span set; the verdict
+> is ***the run is invalid***, not *the feature failed* (2026-08-06; TS-14).
+>
+> **Before running in a container, check whether the app calls anything on the host** (a mock, a collector, a
+> database, any integration). If the URLs are hardcoded to `localhost`, run natively with `(start-app!)` or
+> parameterise those URLs to `host.docker.internal` (**a model write**, ask first). Do not "fix" the resulting
+> emptiness in the test.
+
+**Two more gotchas that will otherwise be diagnosed as feature bugs:**
+
+- **A container has its own database.** Data assertions and demo data must target the database of the app
+  actually under test. Assert against the wrong database and the result is meaningless in whichever direction
+  it lands.
+
+**From §6 (prove the assertion can fail):**
+
+| Part | Cheap positive control |
+|---|---|
+| Unit | Change an expected value to a wrong one: it must fail. No Mendix CLI equivalent for the unit runner; applies only if a unit runner exists in the project. |
+| Trace | Assert on a microflow that did not run: it must fail, *not* pass vacuously on an empty span set. No Mendix CLI equivalent for OTel; applies only where a trace exists. |

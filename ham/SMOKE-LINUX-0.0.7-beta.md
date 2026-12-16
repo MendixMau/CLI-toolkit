@@ -1,6 +1,6 @@
 # Linux smoke, Mendix CLI 0.0.7-beta (2026-12-09)
 
-Linux x64 cloud container (4 CPU, 15 GB), no Studio Pro, no Docker daemon. CLI from the release channel
+Linux x64 cloud container (4 CPU, 15 GB), no Studio Pro, no Docker daemon. CLI from the install script
 (`install.sh --version 0.0.7-beta`, SHA-256 checked by the script), JDK 25 from the Oracle tarball (sha256 checked),
 JDK 21 from apt, MxBuild from `mendix toolchain download`. Kit scripts: branch `field/2026-12` (the upstream catch-up plus
 #48/#50). Blank apps made by `bin/init-project.sh --blank`. Calls through `bin/mcp-call.py` (no Claude Code client).

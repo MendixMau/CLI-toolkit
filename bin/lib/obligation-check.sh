@@ -51,7 +51,7 @@ OBLIGATIONS_TSV="${OBLIGATIONS_TSV:-$_OB_LIB_DIR/obligations.tsv}"
 # line here or one row in obligations.tsv; that is the whole point.
 MXTK_OBLIGATIONS_NOROUTE="
 verify-module          the instrument; the journeys obligation measures its output
-testing-shape          vocabulary for the brief's test plan, not a pass
+testing-shape          vocabulary for the plan's test shape and TEST-PLAN.md, not a pass
 harness-architecture   architecture rules for the instruments, not a pass over the app
 report-schema          how a report must read; enforced inside the reports themselves
 e2e-evidence-report    the denominator rule; enforced by the denominator column here
@@ -1033,7 +1033,8 @@ _ob_login_shots() {
 # time. In 3 of 4 field builds only the first one was ever written (PackTrack 1 of 6,
 # Roostercommissie 1 of 6, Purchase Requests 1 of 2; Dispute 5 of 5), and the QA's worst findings
 # (no four-eyes approval, operators writing status, swap integrity) sat in exactly the modules with
-# no brief, which is where the access table and the test plan live.
+# no brief. The brief now holds what nothing else does: validation, golden-path data effects, the
+# folder plan and build steps (access lives in the plan, journeys in TEST-PLAN.md).
 # _ob_brief_file <root> <Module> → the brief that discharges the module: its module-brief.md, else
 # the build plan when it carries a `## Module brief — <Module>` section.
 _ob_brief_file() {
@@ -1258,7 +1259,7 @@ mxtk_obligations_report() {
       fi
       # brief (round 4): a module-brief.md, or a `## Module brief — <M>` section in the build plan,
       # with its Ready-check ticked. No brief while row scripts already wrote the module = FAULT:
-      # the module was built without its access table and test plan.
+      # the module was built without its validation rules, data effects and build steps.
       if [ "$ob" = "brief" ]; then
         applied="$(_ob_module_applied "$root" "$u")"
         if bf="$(_ob_brief_file "$root" "$u")"; then
@@ -1426,7 +1427,7 @@ mxtk_obligations_report() {
     elif [ -n "$faulted" ] || [ -n "$noproof" ] || [ -n "$unstamped" ] || [ -n "$noproto" ] || [ -n "$nowfm" ] || [ -n "$short" ]; then
       local why_bits=""
       if [ "$ob" = "brief" ]; then
-        [ -n "$faulted" ] && why_bits="BUILT WITHOUT A BRIEF:$faulted — write architecture/modules/<Module>/module-brief.md (skills/module-brief.md): its access table and test plan are what the build and the tests read"
+        [ -n "$faulted" ] && why_bits="BUILT WITHOUT A BRIEF:$faulted — write architecture/modules/<Module>/module-brief.md (skills/module-brief.md), or a '## Module brief — <Module>' section of build-plan.md: its validation rules, golden-path data effects and build steps are what the build reads"
       else
         [ -n "$faulted" ] && why_bits="NO DENOMINATOR:$faulted — a pass that cannot say what it covered has not covered it"
       fi

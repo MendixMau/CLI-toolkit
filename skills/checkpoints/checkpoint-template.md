@@ -112,8 +112,8 @@ verdict the block says so; add the translation to `bin/lib/closeout.sh`, not pro
 
 ## Decision Recording
 
-After the user answers, record every decision in `PROJECT.md` under `## Decisions`, marked
-`CONFIRMED` (user answered) or `ASSUMED` (recommended default applied, with the risk if wrong —
+After the user answers, record every decision with `bin/register.sh add` (`PROJECT.md`):
+`--confirmed --by <name>` (user answered) or `--assumed` (recommended default applied, with the risk if wrong —
 per `conversion-runbook.md` §1 step 6). Unanswered open questions go to `PROJECT.md` →
 `## Open questions`, not silently dropped. If a BRD or mx-brd file is already open, propagate
 relevant answers into `mendixNotes` or `openQuestions[].answer` fields.

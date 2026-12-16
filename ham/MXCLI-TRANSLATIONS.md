@@ -1,0 +1,71 @@
+# Mendix CLI translations for upstream files, and the cut list
+
+**Applies to:** Stages 5-7 on the Mendix CLI route. On demand only.
+**Purpose:** The two reference sections moved out of `ROUTING-MENDIXCLI.md` on 2026-12-16 (lean baseline trim), so
+that the router every Stage 5-7 session reads carries the routing and this file carries the lookup tables. The text is
+verbatim; "below" and "above" in it now mean this file, and "§1" / "Each build row" / "PROVE and RUN rows" / "Every
+session" mean `ROUTING-MENDIXCLI.md` §1. Open it when a file not routed in `ROUTING-MENDIXCLI.md` §1 names mxcli, MDL,
+exec.sh or `SHOW MODULES`, or when you look for a file that may have been cut.
+
+## 1b. Upstream files that still name mxcli, MDL or exec.sh
+
+These files are upstream text and are not rewritten here (merges stay cheap). Each row translates the instructions an
+agent meets in them on this route. "MDL script" anywhere means a Scheme row script, `scripts/<row>.scm`, sent through
+`read` then `apply` (skills/mendixcli-build-loop.md); "mdl-agent" means build-agent; "`mxcli check`" means
+`bin/mendix-gate.sh check`; "mxbuild gate" means `bin/mendix-gate.sh build`; "SHOW MODULES" means `(review-modules)`
+through `read`. A row that says **not available** has no Mendix CLI form: do the "instead", or record a waiver in
+PROJECT.md (`Waived <item>: no Mendix CLI equivalent`), never improvise a command. Commands below were checked against
+`mendix --help` and `(describe ...)` on 0.0.7-beta (2026-12-09).
+
+| File (where it names mxcli) | Translation on this route |
+|---|---|
+| skills/architecture-blueprint.md (Step 1, Step 3 "created via `CREATE ASSOCIATION` in mxcli", Step 5 OI-2/OI-4) | Cross-module associations are written with `add-association!` (or `add-domain!`) in the owning module's row script. OI-4 "mxcli known bugs" = skills/mendixcli-gotchas.md; `bug-logs/mxcli-bugs.md` is cut |
+| skills/architecture-blueprint.md Step 4 (fit-gap: `SHOW MODULES`, "Workaround (mxcli limitation)", `mxcli marketplace search/install`) | Module name of a Buy = as `(review-modules)` or `(marketplace-modules)` lists it after import. Workaround verdict = a Mendix CLI limitation (gotchas line or "not available" here). Search: **not available**; look the module up on the Marketplace website and record its name and version in the row. Install: Step 0 of brd-to-build-plan.md (next row) |
+| skills/brd-to-build-plan.md Step 0 (import confirmed Marketplace modules); line "`mxcli --version` is 0.30 or later (`mxcli git merge`)" | Download each .mpk from the Marketplace website by hand (no CLI download), dependencies first, then `(import-module! "path/x.mpk")` through `apply` (it saves; `(describe 'import-module!)` on 0.0.7-beta), or with the server stopped `mendix module-import <x.mpk> <App.mpr>`. Then `(update-widgets! 'Module)`, `(update-design-properties! 'Module)`, `(save!)`, `bin/mendix-gate.sh check`, and `bin/mendix-constants.sh body` (gotchas). A widget .mpk goes to `widgets/`. Parallel slices: condition 4 = `(branch! 'x)` / `(merge! 'x 'check)` on one server (gotchas "Helper branch flow"); `mendix merge BASE MINE THEIRS` merges .mpr files |
+| skills/marketplace-catalogue.md (`mxcli marketplace search "<name>"`) | **Not available**: confirm each name on the Marketplace website and write "checked on the site, <date>" in the row; the catalogue's names stay UNVERIFIED until then |
+| skills/architecture-blueprint.md 7b A ("per `multi-app-system.md`"), skills/marketplace-catalogue.md sso-oidc row (`multi-app-system.md` for role mapping) | `multi-app-system.md` is cut (lean kit). **Multi-app is unsupported on this route for now (issue #9)**: gate-check, the Stage 6 proof, the obligations and `tests/lib.js` give one verdict per project root, and `bin/mendix-serve.sh` keeps one state dir per root. A CONFIRMED multi-app scope is built as: one Mendix project per app at `apps/<App>/<App>.mpr`, every script run with `MENDIX_PROJECT=apps/<App>/<App>.mpr`; one MCP server per app with its own port and state dir (a small project wrapper `bin/apps.sh <App> serve/gate ...` that sets them; a field build used MCP 7340+n, runtime 8080+n, admin 8090+n); contracts first: `architecture/integration-contracts.md` names every endpoint, payload, the app that owns each shared record and the session, and cross-app identity and role mapping, before the second app's first script. Record `ASSUMED: multi-app without kit support (#9)` in PROJECT.md. Expect one gate verdict for all apps; a module close row must still spell `mendix-gate.sh build <Module>` beside the wrapper (wrapper only: Stage 4 FAILs "no bin/mendix-gate.sh build <Module> close row for: <Apps>") |
+| skills/checkpoints/checkpoint-build.md (Q1 "MDL layer strategy", "exec.sh mxbuild gate + SP reopen") | Q1 asks the same question about row scripts; record it as `Row script strategy:`. The gate per phase = `bin/mendix-gate.sh check` per row and `bin/mendix-gate.sh build` at module close; no SP reopen (no Studio Pro on this route) |
+| skills/checkpoints/checkpoint-template.md, checkpoint-architecture.md, checkpoint-design.md, checkpoint-scope.md ("no MDL before CAC-5", "Phase 7 MDL generation") | Read MDL as row scripts; the gates are unchanged |
+| skills/checkpoints/checkpoint-cutover.md (`bin/file-bugs.sh`, "toolkit/mxcli bugs") | Cut. Mendix CLI defects go to `docs/progress/FINDINGS.md` and a gotchas line via `bin/harvest-learnings.sh` (build loop, Stage 7) |
+| skills/poc-build.md (`mxcli theme create --from <css>`, `theme apply`, `bin/exec.sh --commit-first`, `mxcli test`, exec approval mode) | Theme: **not available** as one command; port the CSS as SCSS per server skill `mendix-ui-design`, then `(start-app! 'keep-data)` compiles a Sass change into the running app (`(applied styling)`); check with project-bin/check-design-reaches-app.sh. Writes: row scripts through `apply` after a git commit; `mxcli test` skipped as the skill already says. Exec approval = the lead's own `apply` |
+| skills/design-artifacts.md (`mxcli theme create <name> --from <css>`) | Same as poc-build: SCSS per server skill `mendix-ui-design`, no theme command |
+| skills/platform-link.md (`mxcli fix hashes`, `./bin/exec.sh` replay, `mxcli git merge teamserver/main`, `mx diff`) | `fix hashes`: **not available**; after a checkout run `bin/mendix-gate.sh check` and report a refusal as a finding. Replay = re-`apply` the kept `scripts/<row>.scm`. Model-aware merge = `mendix merge BASE MINE THEIRS` (.mpr files) or MCP `merge!` between branches; `mx diff` = `mendix diff BASE MINE [out.json]` |
+| skills/learned-constants-and-secrets.md | See its row under "Each build row" (PAT section included) |
+| skills/e2e-harness-base.md | See its row under "PROVE and RUN rows" (stack bring-up included) |
+| skills/dispatching.md | See its row under "Every session" (project facts, restarts included) |
+| skills/report-schema.md (`SHOW MODULES`, `.mxcli/catalog.db`, `mxcli run --local` identity, "no `mxcli exec` without approval") | Module names from `(review-modules)`. Catalog reads = MCP views (`usages`, `documents`, `entity-view`); no catalog.db. Port identity = the URL `start-app!` returned for this project. `needsApproval` holds for any `apply` |
+| skills/review-checklists.md (`mxcli diff-local`) | `mendix diff BASE MINE` (two .mpr files, e.g. a worktree of the base commit) or `(view-branch ...)` against main |
+| skills/mendix-service-seam.md (published OData/REST, "passes mxcli", `impact`/`refs`) | Writing: server skill `mendix-integrations` (`(skill 'mendix-integrations)`); published REST: the repair row in mendixcli-idioms.md. `impact`/`refs` = `(usages 'M.E.A)`. The "grep the MDL" count = grep `scripts/*.scm` and `(microflow-view ...)` |
+| skills/rest-integration-first-time-right.md (`mxcli test` runner) | The text already says what to do; shorter route: `(run-microflow! 'M.Test)` through `apply` on an app the lead started, `finished` vs `failed` (gotchas) |
+| skills/small-project-tier.md (Stages 5-6 "unchanged: exec.sh, gate-agent after every exec") | The Stage 5-6 loop is skills/mendixcli-build-loop.md: gate-agent after every merge |
+| skills/brd-generation.md, skills/kb-generation.md ("From BRD to MDL", `CREATE PERSISTENT ENTITY` / `CREATE MICROFLOW` / `CREATE PAGE`) | The BRD is read the same way; its layers become row scripts with `add-entity!`/`add-domain!`, `create-microflow!`, `create-page!` (server skills `mendix-domain-model`, `mendix-microflows`, `mendix-pages`) |
+| skills/bootstrap-project.md (`mxcli init` ordering, mxcli invocation style, `mxcli setup mxbuild`, mxcli's bundled `.ai-context/skills/`) | `bin/init-project.sh` replaces `mxcli init` (HAM-PORT.md). Invocation style = the `mendix` binary `bin/mendix-bin.sh` prints. MxBuild = `mendix toolchain list|download` (gotchas). Bundled skills = the server's `(skill 'mendix)` family, `mendix export-skills <dir>` to read them offline; Oracle Forms and K2/Nintex sources = server skill `mendix-migration` |
+| agents/README.md (upstream agent set: mdl-agent drafts MDL, `mxcli check`, never `mxcli exec`) | The agents installed on this route are `agents/*.md` (build, gate, test, review, check, ba, architect), §3 below; build-agent replaces mdl-agent |
+| agents/ba-agent.md, agents/architect-agent.md ("never run `mxcli exec`", domain MDL pointers) | Their banner applies: read "never `apply`"; domain names come from `(entity-view 'M.E)` or the brief, not a domain MDL file |
+| Files that only say "Applies to: any mxcli project" (gate-check-file-locations.md, image-transcription.md, qa-loop-goal-pattern.md, wizard-walkthrough.md, review-checklists.md, report-schema.md) | Any project on this route |
+
+## 2. Cut from this fork (not on any route)
+
+Removed because they run or teach mxcli, MDL, catalog.db, `.mxcli/` or Studio Pro live edit. Do not look for them;
+a skill that still names one: follow its method, use the translation above.
+
+- MDL: learned-mdl-preflight, bin/mdl-rules.sh, bin/mdl-scan.sh, learned-microflow-patterns, mdl-cookbook-*,
+  build/mdl/, learned-page-patterns, oneshot-page-structure-patterns, learned-mdl-cannot-express, learned-dg2-patterns,
+  learned-datagrid-customcontent-binding, learned-workflow-patterns, learned-detection-gaps,
+  project-bin/check-page-shell.sh, project-bin/page-fidelity.js. Server skills `mendix-pages`, `mendix-workflows`,
+  `mendix-microflows` cover the writing.
+- mxcli runners: bin/exec-approval.sh, project-bin/exec.sh, context-pack.sh (cut, no successor),
+  verify-module.sh, app-facts.sh, conformance-check.sh, graph-sweep.sh, test-stack-up.sh, lint-gate.sh,
+  constants-audit.sh, coherence-cadence.sh, build-plan-status.sh, lint-that-actually-runs, unit-test,
+  harness-architecture, learned-db-assertions, bin/run-hub.sh, preview-over-hub-tunnel.
+- Defect ledger: bug-logs/mxcli-bugs.md, bin/bug-lookup.sh, bin/file-bugs.sh. Mendix CLI defects go to
+  `docs/progress/FINDINGS.md` and a gotchas line.
+- Studio Pro and Docker: mpr-corruption-and-sp-load-errors, restart-sp-reopen-and-hang-detection,
+  scriptable-sp-verification, learned-local-db-confusion, snapshot/restore-mpr.
+- The mxcli wiring: bin/wire-agents.sh, bin/init-agents.sh (agents are installed by bin/init-project.sh).
+
+- Lean kit (branch kit-lean): migration and existing-app skills, company brain, demo video, multi-app, GenAI agent skills,
+  tests/ except the HAM-relevant fixtures, bug-logs, pipelines, evals, contrib. See LEAN.md. Rows for them are gone from the tables above.
+
+The full list with reasons is in HAM-PORT.md.
+

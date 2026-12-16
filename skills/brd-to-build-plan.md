@@ -38,15 +38,15 @@ A single **build plan document** per project (or per phase, for large projects),
 3. Iteration granularity decision
 4. Stub/real scope boundary for this phase
 5. The numbered script sequence, per module, respecting dependency order (with grants co-located per script — never a deferred end-of-module security script). **Every row authored from now on carries a `claims` field naming the BRD leaves it discharges — see Step 5b. Rows written before that step existed are not retrofitted.**
-5c. **A test shape per module** — UI + Data always, plus Unit and/or Trace where Step 1's table calls for them, with the reason. Expanded per module in `module-brief.md` → Test plan.
-6. The role-to-access table for every element (Step 6) — feeds the per-module brief
+5c. **A test shape per module** — UI + Data always, plus Unit and/or Trace where Step 1's table calls for them, with the reason. Its journeys and test ids live in `docs/progress/TEST-PLAN.md` (Stage 5 start, `journey-proof.md`).
+6. The role-to-access table for every element (Step 6) — the one copy; module briefs point to it
 7. Demo user / role mapping (Step 7)
 8. Navigation wire point for every page (Step 8), and the prototype route it is built against when a prototype exists
 9. **A CONFIRMED-decision reconciliation** — every decision marked `CONFIRMED` in `PROJECT.md` from Stages 0–3 mapped to a specific build-plan script, or an explicit `descoped` note with the reason. A confirmed decision with no build disposition is how scoped work silently vanishes (e.g. a CONFIRMED extra navigation profile, wireframe and all, that never got built). The Stage-6 `ba-agent` conformance cross-check re-verifies this against the actual build — but it belongs in the plan first.
 
 10. **A rendered `progress-report.html`** (`architecture/`) — self-contained progress report derived from the markdown: phases, rows, `done-` versus written scripts, built versus proven, stages P to 6, a Project pages folder tree linking every HTML page found on disk (scanned folders: `PAGE_DIRS` in `progress-report.py`), and, when a session log exists, time, tokens and tips. A row whose State disagrees with its scripts is flagged. The markdown stays the source of truth; never edit the page. Write it with `project-bin/build-plan-status.sh --html`; it refreshes after every row run (`bin/row.sh`) and full `gate-check.sh` run. PROJECT.md `Progress report: off | ask | auto` (default `ask`): at a stage gate or module close, `ask` offers once to open it (`--open`), `auto` opens it, `off` writes nothing. Its Tips column shows only actionable patterns, collapsed, calm severity; costs inherent to the toolkit or Mendix CLI (builds, required gates, waiting) are never shown. An older `build-plan.html` is left alone.
 
-Per-module detail (domain summary, UI pointers, validation rules, the access-table slice for that module) is synthesized into a **module brief** — one per module, produced just-in-time — see `module-brief.md`. The build plan is the project-wide order and scope; the brief is the module-level input the `build-agent` reads. This becomes the checklist `iterative-build-loop.md` executes against.
+Per-module detail that lives nowhere else (field validation, golden-path data effects, open questions, folder plan, build steps) goes into a **module brief** — one per module, written when that module's build starts — see `module-brief.md`. The build plan is the project-wide order and scope; the brief is the module-level input the `build-agent` reads. This becomes the checklist `iterative-build-loop.md` executes against.
 
 > **⛔ The build plan contains no scripts.** It names every script (`scripts/<row>.scm`), its scope, and
 > its order, it never contains the scripts themselves. The scripts for phase N are drafted only after
@@ -104,8 +104,8 @@ This mirrors the BRD generation order in `migration-pipeline.md` Phase 5 — if 
 deferred to the brief, because by brief time the module is being built and "what does testing mean
 here" is being answered by whatever the harness happens to run. UI and Data are always present;
 the column exists to record the two *choices* (Unit, Trace) and the one *fact* (does this module
-call out?). Vocabulary and rules: `testing-shape.md` §1–2. The brief expands this row into the
-named base set and journeys (`module-brief.md` → Test plan); the plan just fixes the shape.
+call out?). Vocabulary and rules: `testing-shape.md` §1–2. The base set is named here too
+(`testing-shape.md` §3); `TEST-PLAN.md` holds the journeys; the brief only points to both.
 
 | Module | Dep. order | Test shape | Calls out? |
 |--------|-----------|-----------|-----------|
@@ -322,7 +322,7 @@ Every row is one of five kinds, sharing one numbering and one dependency graph. 
 | Step | the `scripts/<row>.scm` script, the command, or the harness to invoke |
 | Produces / Proves | the model artifact, or what a pass demonstrates |
 | Depends on | prior row number(s) |
-| **Skills** | required reading before authoring this row, from `bin/lib/skill-routing.tsv`. **`none` is a valid value but must be written** — blank is not. The module brief's "Build skills to read first" is the union of this column across the module's rows. |
+| **Skills** | required reading before authoring this row, from `bin/lib/skill-routing.tsv`. **`none` is a valid value but must be written** — blank is not. The module brief points here; it keeps no skills list of its own. |
 | State | `built` / `partial` / `not built` / `blocked` |
 
 - **`BRIEF`** — writes no model. *Check the brief for this phase's module exists and covers this
@@ -353,8 +353,8 @@ gate says nobody did. Write the row; read the answer from `gate-check.sh <projec
 for #68 / #188 item 6.)
 
 `PROVE`/`RUN`/`HARNESS` rows carry **no test content** — only what to run, what counts as a pass,
-and what they depend on. Content lives in `testing-shape.md`, the brief's Test plan, and the
-harness. This is the *moment*; the shape is Step 1's column and the detail is the brief.
+and what they depend on. Content lives in `testing-shape.md`, `docs/progress/TEST-PLAN.md`, and the
+harness. This is the *moment*; the shape is Step 1's column and the detail is TEST-PLAN.md.
 
 > **RULE: every phase ends in at least one verification row. A phase of only `BUILD` rows is
 > malformed — reject it and add the row.**
@@ -446,29 +446,33 @@ its writes blocked by a pipeline artifact. Ordering belongs to the document that
 ### How big is a brief for a short phase?
 
 **A brief is per module and grows across that module's phases — it is not rewritten per phase.** The
-first `BRIEF` row that hits a module creates it; every later one appends the sections its own rows
-need. So the size follows the phase, and a two-row phase legitimately adds two or three lines.
+first `BRIEF` row that hits a module creates it, when that module's build starts; every later one
+appends what its own rows need. Target ≤ ~800 words per module: the brief holds only what no other
+document has (`module-brief.md` → "Point, never copy").
 
 What a `BRIEF` row must add is fixed by *what this phase's rows touch*, not by a word count:
 
 | This phase's rows include… | The brief must gain… |
 |---|---|
-| any element with access rules | those elements' rows in the access table |
-| a page or snippet | its wireframe → page mapping, and the screens-per-role entry |
-| an entity or attribute | its field-level validation rules |
+| an entity, attribute or user action | its field-level validation rules and error paths |
+| an action that creates or changes data | its golden-path data effect, with the associations it must set |
 | an integration call | its error paths — 401 / 404 / 500 / empty |
-| anything at all | the union of that phase's `Skills` column, into "Build skills to read first" |
+| any document at all | its folder-plan row and its Build steps row |
+
+Access rows go in this plan's Step 6 table, screens in `interaction-model.md`, journeys in
+`TEST-PLAN.md` — the brief's Ready-check only confirms those pointers resolve for this phase.
 
 If a phase's rows touch none of those, the row is satisfied by confirming the existing brief already
 covers them, and its `State` becomes `built` with a one-line note. **That is a real outcome, not a
 skipped step** — the value is in having looked. What is *not* acceptable is a brief that is one
-sentence because writing it felt like overhead: if the phase builds pages with no wireframe mapping
-and no access rows, the phase is underspecified and the brief is telling you so.
+sentence because writing it felt like overhead: if the phase builds an entity with no validation
+rows and an action with no data effect, the phase is underspecified and the brief is telling you so.
 
-**Single-module projects: merge it.** The brief's sections become sections of the build plan under
-a `## Module brief — <Module>` heading. A project-wide
-ordering over one module is that module's ordering; two documents at ~70% overlap is how one of
-them ends up unwritten — which is exactly what happened to the workshop project above.
+**Single-module projects and `Size tier: small`: merge it.** The brief's sections become a
+`## Module brief — <Module>` section of this plan, and its Build steps are this plan's rows. Two
+documents at ~70% overlap is how one of them ends up unwritten — which is exactly what happened to
+the workshop project above. `gate-check.sh`, the `brief` obligation and the artifact check all read
+the section.
 
 ---
 
@@ -603,6 +607,9 @@ A pointer may carry one trailing annotation, always in parentheses:
 A range, `F001/businessRules/BR001..BR004`, counts as **one** literal pointer — it is not expanded
 into four here; `expand_claims` stays the one place that expansion happens.
 
+**Run `bin/plan-render.sh <project>` after editing the row table or a `claims:` block** — it writes ledger Table 1,
+a TEST-PLAN stub per use case no test names, and `docs/briefs/<row>.md`. Do not write your own generator.
+
 A leaf that is real but deliberately not built by any row — deferred to a later slice, descoped,
 blocked on an open question — is not omitted. It goes in the coverage ledger with a category and a
 reason (`coverage-ledger.md` §"Ledger Categories"). Omission is the thing this step exists to stop;
@@ -630,21 +637,20 @@ surprising new blocker in a shared toolkit gets switched off, and then the guida
 
 ---
 
-## Step 6: Role-to-Access Coverage (authored per-module in the brief; rolled up here)
+## Step 6: Role-to-Access Coverage (authored here, one table per module; the brief points to it)
 
-The role-to-access table for each module is authored **in that module's brief** (`module-brief.md`,
-business layer, by `ba-agent`) — that is where the `build-agent` reads it. This build-plan step is the
-**cross-module completeness roll-up**: it verifies that, across all briefs, every user role's
-composed module roles have grants on every element that role needs to reach. Cross-module
-composition is only visible at the project level, which is why the roll-up lives here and the
-per-module detail lives in the brief.
+The role-to-access table for each module is authored **in this plan** (its `## Role-to-access table`
+section, `ba-agent` supplying the business rules) — the only copy. The module brief points to it and never restates it: x4-lean2 held the same table three times
+(plan, row cells, brief), and a drifted copy is a wrong grant. This step is also the
+**cross-module completeness roll-up**: every user role's composed module roles have grants on every
+element that role needs to reach. Cross-module composition is only visible at the project level.
 
 **Why this matters:** `mendix check` does not catch missing grants — no error fires for
 an ungranted page or microflow. The only runtime signal is a blank screen or an unreachable menu
 item. Discovering this at happy-path time means rewriting security scripts. Deciding it here costs
 minutes.
 
-**Per-module access table format (lives in the brief):**
+**Per-module access table format:**
 
 | Element | Type | Module role(s) | Access level |
 |---------|------|----------------|--------------|
@@ -655,7 +661,7 @@ minutes.
 
 **Roll-up check (here in the build plan):** for each user role, trace its composed module roles
 (`(role-matrix 'Module)`, `(security-view)`) and confirm every element that role must reach has a grant in some module's
-brief. A gap in the roll-up = a silently inaccessible element.
+table. A gap in the roll-up = a silently inaccessible element.
 
 **Source:** BRDs → business roles → which screens/actions each role can reach. If the BRD doesn't
 specify, `ba-agent` asks now — not at script time.
