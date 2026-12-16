@@ -1,25 +1,27 @@
-# Installing Mendix CLI from the release channel
+# Installing Mendix CLI
 
-Mendix CLI now has a release channel (internal for now, public later). Use it instead of zips passed around by hand.
-`project-bin/mendix-bin.sh` finds what it installs.
+**There is no public download link for Mendix CLI yet.** Use the install link you were given (from Mendix, or from
+your team), and keep it out of this repository. Checked 2026-12-16: docs.mendix.com publishes the `mx` tool that ships
+with Studio Pro and MxBuild, but not this CLI. When Mendix publishes one, it goes here.
+`project-bin/mendix-bin.sh` finds what you install.
 
 ## Install (macOS, Linux)
 
-Pin the version, so every project and every cloud session builds with the same CLI:
+Put your link in an environment variable, never in a committed file. Pin the version, so every project and every
+cloud session builds with the same CLI:
 
 ```sh
-curl -fsSL https://artifacts.rnd.mendix.com/mendix-cli/channels/install.sh | sh -s -- --version 0.0.7-beta --no-modify-path
+export MENDIX_CLI_INSTALL_URL='<the install.sh link you were given>'
+curl -fsSL "$MENDIX_CLI_INSTALL_URL" | sh -s -- --version <version> --no-modify-path
 export PATH="$HOME/.local/bin:$PATH"     # or let the script add it: drop --no-modify-path
-mendix --version                          # mendix 0.0.7-beta (2026-12-08), ... Mendix 11.17.0, MPR v2
+mendix --version
 bin/mendix-bin.sh                         # the line the kit's scripts will use
 ```
 
-- Unpacks to `~/.local/share/mendix-cli/cli`, links `~/.local/bin/mendix`. Needs curl, no admin rights.
-- The script checks the archive against `<base>/<version>/SHA256SUMS`. Latest release on the channel: `channels/beta.json`
-  (`stable.json` is not published yet and returns 403).
+- Unpacks to `~/.local/share/mendix-cli/cli` and links `~/.local/bin/mendix`. Needs curl, no admin rights.
 - Update: run it again with the new `--version`. Remove: `sh -s -- --uninstall`.
-- Windows: `irm https://artifacts.rnd.mendix.com/mendix-cli/channels/install.ps1 | iex`; to pin, run it as
-  `& ([scriptblock]::Create((irm .../install.ps1))) -Version 0.0.7-beta`.
+- Windows: the PowerShell installer from the same source, `irm '<the install.ps1 link you were given>' | iex`.
+- A binary you were handed as a zip works too: put it on PATH or set `MENDIX_BIN` to it.
 - A curl install carries no quarantine flag, so the macOS rc 137 kill of an unzipped binary does not happen.
 - `mendix agents setup` registers the CLI's MCP server with every coding agent it finds (Claude Code, Codex, Copilot,
   Gemini, Claude Desktop) and replaces an older agent package. Run `mendix agents list` first; it is not needed for the
