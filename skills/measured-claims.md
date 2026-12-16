@@ -281,6 +281,12 @@ sub-agent-specific, not universal — re-measure on your harness version before 
 
 ---
 
+## Measuring a build: `bin/meter.sh`
+
+Before you claim a toolkit change made builds cheaper or faster, run `bin/meter.sh <project> --transcripts <dir|file>` on the build before and after, and cite its numbers, not an estimate. It prints wall clock per phase from git (P-4, Stage 5, first release, after release; each boundary names the commit it chose, and `--mark` moves a wrong one); from the Claude Code transcripts, tool calls by type, file-write calls, output and cache-read tokens (once per `message.id`, §7), model, idle and wait/poll time, and skill files read; and the baseline words from `render-routing.sh --check`. Field run (2026-12-16) on pr-lean2: 26.5 / 154.6 / 108.9 / 217.7 min against the hand-set 27 / 154 / 109 / 218, and 732 calls, 484,296 output tokens, 370,264 cache-read per message, 85.6% idle against the research's own scripts. Two definitions differ from that research on purpose: a skill path inside a heredoc brief or an `echo` is not a read (the lead read 51 skill files, not 124), and every `sleep`/`pgrep` loop counts as waiting (321 min, not 263).
+
+---
+
 ## Adding an entry
 
 An entry earns its place only if it carries all four parts: the claim, the verdict, the
