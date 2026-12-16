@@ -34,6 +34,9 @@ _mxj_major() {  # the Java major the project needs; 25 when it cannot tell
   echo 25
 }
 resolve_java() {  # $1 = major (default: _mxj_major)
+  # Sourced into the caller's shell: every helper variable is local. A global `d` here was judge-app.sh's run-dir, so
+  # a JDK found by the jvm scan got the release package unzipped into it (3 field builds, 2026-12).
+  local _n _jx jh jb d _hops _l
   _n=${1:-$(_mxj_major)}
   case $_n in ''|*[!0-9]*) _n=25 ;; esac
   if [ -n "${MENDIX_JAVA_HOME:-}" ]; then
