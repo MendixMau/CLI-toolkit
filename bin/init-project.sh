@@ -9,9 +9,9 @@
 #   .claude/settings.json      denies (push, pkill, secrets reads, toolkit edits, --no-verify) + BG wait ceiling 0
 #   .mcp.json                  server `mendix`: http, ${MENDIX_MCP_URL}, Authorization: Bearer ${MENDIX_MCP_TOKEN}
 #   .mendix-port               a free local port for bin/mendix-serve.sh (only when no server/URL is given)
-#   bin/                       mendix-serve.sh mendix-gate.sh row.sh mendix-constants.sh
-#                              mendix-linux mendix-container.sh (container mode, image from project-bin/ham-linux.Dockerfile)
-#                              mcp-call.py run-settings.scm ui-starter.scm layout-app.scm
+#   bin/                       every project-bin file in MXTK_PROJECT_BIN (bin/lib/install-manifest.sh, the list
+#                              sync-project.sh installs from): mendix-serve.sh, mendix-gate.sh, row.sh, mcp-call.py, the
+#                              judge and demo-coverage instruments, the container mode (mendix-linux, mendix-container.sh) …
 #   tests/lib.js, scripts/, .gitignore lines
 # --blank <AppName>: when the project has no .mpr, `mendix create-project` into app/, then make it runnable
 #   (security CheckEverything + run-settings.scm, HAM-BUGS B-1..B-3) with `mendix run-scheme` (run-lisp on 11.16) BEFORE any server

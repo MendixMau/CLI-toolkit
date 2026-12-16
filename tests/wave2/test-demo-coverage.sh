@@ -7,7 +7,7 @@
 # Golden input is CAPTURED (fixtures/demo-coverage/CAPTURE.md): the raw counts and reports of two field runs (pr-lean2
 # and x4-lean2 release packages on their own runtimes) and the page HTML of six of those pages. D1-D4 re-render the
 # captured counts (no browser); D5 counts the captured HTML in Chromium when Playwright resolves (PLAYWRIGHT_PATH or
-# `require('playwright')`), else says SKIP; D6 a licence session-cap sign-in refusal reads `blocked:`, a wrong password not; O1-O5 run bin/lib/obligation-check.sh on a scratch project.
+# `require('playwright')`), else says SKIP; D6 only the http402 licence text reads `blocked: … licence session limit`, "Sign in failed." reads reason unknown, a wrong password neither; O1-O5 run bin/lib/obligation-check.sh on a scratch project.
 set -uo pipefail
 TK="${1:-$(cd "$(dirname "$0")/../.." && pwd)}"
 [ -f "$TK/project-bin/demo-coverage.js" ] || TK="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -55,7 +55,7 @@ rc="$(render "$WORK/nd.json")"
 echo "== D6: a sign-in the licence refused is blocked: <role> licence session limit, not a wrong password =="
 # The refusal texts are the runtime's own (11.16 deployment/web/js/login_i18n.js http402 and httpdefault, the latter the
 # trial cap's 560 answer in the field); the role's other fields are the captured run's.
-for case in "402|The current license does not allow more users to sign in.|blocked" "560|Sign in failed.|blocked" \
+for case in "402|The current license does not allow more users to sign in.|blocked" "560|Sign in failed.|unknown" \
             "401|The username or password you entered is incorrect.|plain"; do
   code="${case%%|*}"; rest="${case#*|}"; msg="${rest%|*}"; want="${rest##*|}"
   MSG="$msg" node -e 'const j=require(process.argv[1]); const r=j.roles[1]; r.signedIn=false; r.pages=[];
@@ -65,8 +65,11 @@ for case in "402|The current license does not allow more users to sign in.|block
   if [ "$want" = blocked ]; then
     [ "$rc" = 1 ] && grep -q '^NOT DONE: blocked: bob.* licence session limit — ' "$WORK/out.txt" && ! grep -q '^RESULT: PASS' "$WORK/out.txt" \
       && ok "http $code: 'NOT DONE: blocked: bob licence session limit', exit 1" || bad "http $code: exit $rc, $(grep -m1 '^NOT DONE' "$WORK/out.txt")"
+  elif [ "$want" = unknown ]; then
+    [ "$rc" = 1 ] && grep -q '^NOT DONE: bob.* (sign-in) — sign-in failed (reason unknown' "$WORK/out.txt" && ! grep -q 'licence session limit' "$WORK/out.txt" \
+      && ok "http $code (generic 'Sign in failed.'): sign-in failed (reason unknown), not a licence limit" || bad "http $code: exit $rc, $(grep -m1 '^NOT DONE' "$WORK/out.txt")"
   else
-    [ "$rc" = 1 ] && grep -q '^NOT DONE: bob.* (sign-in) — ' "$WORK/out.txt" && ! grep -q 'blocked:' "$WORK/out.txt" \
+    [ "$rc" = 1 ] && grep -q '^NOT DONE: bob.* (sign-in) — ' "$WORK/out.txt" && ! grep -q 'blocked:\|reason unknown' "$WORK/out.txt" \
       && ok "http $code (wrong password): plain sign-in NOT DONE, not blocked" || bad "http $code: exit $rc, $(grep -m1 '^NOT DONE' "$WORK/out.txt")"
   fi
 done

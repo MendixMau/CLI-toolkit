@@ -14,7 +14,7 @@
 #   - adding a --hand ASSUMED row raises gate-check's ✋ count by 1, confirming it lowers it by 1,
 #     and confirming one captured ✋ row lowers it by 1 more; --all --hand takes it to 0;
 #   - CONFIRMED is refused for --by auto-mode / claude / build-agent; an ambiguous pattern is refused.
-# Plus: 36 non-person --by values refused (roles, models, bots, spec, "the brief", "docs/brief", one
+# Plus: 51 non-person --by values refused (roles, models with versions, bots, symbols, spec, "the brief", "docs/brief", one
 # letter) while "J. Smith", "Dr. Jansen", "Talbot", "Claude Monet" and "李明" are accepted; confirming
 # an already-CONFIRMED row is exit 0 by text and by line id; a register with no "| Stage |" table is
 # refused (exit 2) rather than written after its Change-log table; a line id naming
@@ -113,7 +113,8 @@ P="$WORK/by"; mkdir -p "$P"; cp "$FIX/roostercommissie.PROJECT.md" "$P/PROJECT.m
 refused=""; let_through=""
 for who in "brief §4" "BUILD-BRIEF.md" "the brief" "docs/brief" notes.txt answers.json spec orchestrator ba architect mdl gate test review build builder lead \
            assistant subagent copilot gpt-4o GPT opus sonnet claude-opus Claude "Claude Code" "claude-opus-4-5" renovate-bot \
-           "github-actions[bot]" "GitHub Copilot" me x Q auto-mode build-agent; do
+           "github-actions[bot]" "GitHub Copilot" "Opus 4" "Opus 4.5" "Sonnet 4" "Haiku 4.5" Opus-4 Sonnet-4.5 "Claude AI" claude.ai \
+           "Claude (AI)" Gemini "OpenAI Codex" "—" "–" "🤖" "Claude 🤖" me x Q auto-mode build-agent; do
   "$REGSH" add "$P" --stage 2 --decision "Fixture: by $who" --confirmed --by "$who" >/dev/null 2>&1; r1=$?
   "$REGSH" confirm "$P" --all --by "$who" >/dev/null 2>&1; r2=$?
   if [ "$r1$r2" = 33 ]; then refused="$refused."; else let_through="$let_through '$who'($r1/$r2)"; fi

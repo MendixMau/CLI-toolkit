@@ -30,10 +30,11 @@
 # AUDITABILITY. CONFIRMED means a named person agreed. --by is refused when it is obviously not a
 # person: auto-mode / unattended, an agent role (ba, architect, mdl, gate, test, review, build,
 # builder, lead, *-agent, subagent, assistant), a model or product (claude, gpt*, opus, sonnet,
-# copilot, ai, llm, bot — whole words only, so "Talbot" and "Claude Monet" pass), me / self / user /
+# haiku, gemini, codex, copilot, claude ai, llm, bot — whole words, also with a version: "Opus 4.5";
+# "Talbot" and "Claude Monet" pass), me / self / user /
 # system, none / n/a / unknown / tbd, one letter, or spec, orchestrator, or a document reference
 # ("brief §4", "the brief", "docs/brief", *.md / .txt / .json, any "/" or "§"). A dot alone is
-# fine: "J. Smith" and "Dr. Jansen" are names; so is any non-Latin name ("李明").
+# fine: "J. Smith" and "Dr. Jansen" are names; so is any non-Latin name ("李明"), but not a symbol ("—", "🤖").
 # (Field: five registers carry "| CONFIRMED | brief §4 |" — a CONFIRMED nobody can trace to a person.)
 # It cannot prove a human; it is a guard against obvious non-persons, and it covers THIS WRITER
 # ONLY. A direct edit of PROJECT.md can still write a CONFIRMED row, or a consentBy that is not
@@ -63,7 +64,7 @@ usage() { sed -n '3,9p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 die2() { echo "register: $1" >&2; exit 2; }
 
 CMD="${1:-}"; [ $# -gt 0 ] && shift
-case "$CMD" in add|confirm|list) ;; -h|--help) sed -n '2,55p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;; *) usage ;; esac
+case "$CMD" in add|confirm|list) ;; -h|--help) sed -n '2,56p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;; *) usage ;; esac
 
 PROJECT=""; SEL=""; STAGE=""; DECISION=""; STATUS=""; BY=""; REJECTED=""; COST=""; NOTE=""
 HAND=0; DRY=0; ALL=0; ONLY_ASSUMED=0
@@ -81,7 +82,7 @@ while [ $# -gt 0 ]; do
     --hand)      HAND=1; shift ;;
     --all)       ALL=1; shift ;;
     --dry-run)   DRY=1; shift ;;
-    -h|--help)   sed -n '2,55p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help)   sed -n '2,56p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*)          die2 "unknown option '$1' (see bin/register.sh --help)" ;;
     *)           if [ -z "$PROJECT" ]; then PROJECT="$1"
                  elif [ "$CMD" = confirm ] && [ -z "$SEL" ]; then SEL="$1"
@@ -114,16 +115,25 @@ person_ok() {
     none|"n/a"|na|nobody|unknown|tbd|-) return 1 ;;
   esac
   # Bot and model names as whole words, never as name fragments: "Talbot", "Abbot" and
-  # "Claude Monet" are people; "renovate-bot", "github-actions[bot]", "gpt-4o", "Claude Code",
-  # "claude-opus-4-5" are not. w = the ASCII words, one space either side.
-  local w; w=" $(printf '%s' "$n" | LC_ALL=C tr -c 'a-z0-9' ' ' | tr -s ' ') "
-  case "$w" in *" bot "*|*" copilot "*|*" chatgpt "*|*" gpt "*|*" gpt"[0-9]*|*" llm "*) return 1 ;; esac
-  case "$w" in *" claude "[0-9]*|*" claude code "*|*" claude opus "*|*" claude sonnet "*|*" claude haiku "*) return 1 ;; esac
+  # "Claude Monet" are people; "renovate-bot", "github-actions[bot]", "Opus 4.5", "Sonnet-4",
+  # "Claude Code", "claude.ai", "Claude (AI)", "gpt-4o" are not. w = the ASCII words, one space either side.
+  local w; w=" $(printf '%s' "$n" | LC_ALL=C tr -c 'a-z0-9' ' ' | tr -s ' ' | sed 's/^ //; s/ $//') "
+  case "$w" in *" bot "*|*" copilot "*|*" chatgpt "*|*" gpt "*|*" gpt"[0-9]*|*" llm "*|*" opus "*|*" sonnet "*|*" haiku "*|\
+               *" gemini "*|*" codex "*) return 1 ;; esac
+  case "$w" in " claude "|" ai "|*" claude "[0-9]*|*" claude ai "*|*" claude code "*) return 1 ;; esac   # " claude " alone: "Claude 🤖"
   # one letter ("x", "A") is a placeholder, not a name
   case "$n" in [a-z]) return 1 ;; esac
   case "$n" in *[a-z]*) return 0 ;; esac
-  # any non-ASCII letter: "李明", "Ødegård" are names the ASCII test above cannot see
-  printf '%s' "$n" | LC_ALL=C grep -q '[^ -~]' && return 0
+  # No ASCII letter: a name only if some other character is a letter ("李明", "Ødegård"), not
+  # punctuation or a symbol ("—", "–", "🤖"). [[:alpha:]] under a UTF-8 locale; perl where none is installed.
+  local loc
+  for loc in C.UTF-8 en_US.UTF-8 UTF-8; do
+    if printf 'é' | LC_ALL="$loc" grep -q '[[:alpha:]]' 2>/dev/null; then
+      printf '%s' "$n" | LC_ALL="$loc" grep -q '[[:alpha:]]' 2>/dev/null && return 0
+      return 1
+    fi
+  done
+  command -v perl >/dev/null 2>&1 && printf '%s' "$n" | perl -CS -ne 'exit(/\p{L}/ ? 0 : 1)' 2>/dev/null && return 0
   return 1
 }
 

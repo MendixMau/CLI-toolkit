@@ -53,7 +53,7 @@ async function login(user, pw) {   // pw: only for a user created at runtime; ne
       return { context, page };
     } catch (e) {
       const body = await page.textContent('body').catch(() => '');
-      const said = await page.textContent('#loginMessage').catch(() => '');   // the refusal itself, which a branded page can push past 200 chars
+      const said = await page.textContent('#loginMessage', { timeout: 2000 }).catch(() => '');   // the refusal itself, which a branded page can push past 200 chars
       if (/maximum number of sessions|sign in failed|does not allow more users/i.test(said + ' ' + body) && attempt === 0) {
         record({ note: 'Login refused ("Sign in failed" on page; runtime log shows LicenseUtil.onNewSession = session limit); waited 60 s, retry once', user });
         await page.waitForTimeout(60000); continue;
