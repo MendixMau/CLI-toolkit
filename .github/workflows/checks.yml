@@ -68,15 +68,20 @@ jobs:
 
       - name: Structure parity with upstream (PARITY.tsv, upstream bin/parity-check.sh)
         run: |
-          pin="$(sed -n 's/^#[[:space:]]*upstream[[:space:]]*:[[:space:]]*//p' PARITY.tsv | head -1)"
+          pin="$(sed -n 's/^#[[:space:]]*upstream[[:space:]]*:[[:space:]]*//p' PARITY.tsv | tr -d '\r' | head -1)"
           [ -n "$pin" ] || { echo "PARITY.tsv has no '# upstream: <sha>' line"; exit 2; }
           git clone -q https://github.com/MendixMau/mxcli-project-toolkit "$RUNNER_TEMP/up"
-          if [ ! -f "$RUNNER_TEMP/up/bin/parity-check.sh" ]; then
-            echo "::warning::upstream master has no bin/parity-check.sh yet (upstream PR #963): parity not checked"
-            exit 0
-          fi
-          # the checker comes from upstream master (latest rules), the tree from the pinned commit
-          mkdir -p "$RUNNER_TEMP/tool" && cp -r "$RUNNER_TEMP/up/bin" "$RUNNER_TEMP/tool/bin"
           git -C "$RUNNER_TEMP/up" checkout -q "$pin"
-          bash "$RUNNER_TEMP/tool/bin/parity-check.sh" "$RUNNER_TEMP/up" .
+          # The checker comes from the PINNED tree, so an upstream change to it can never fail a HAM PR.
+          # Only while the pin predates upstream PR #963 (no checker in the pinned tree) is master's copy used;
+          # moving the pin past #963 ends that fallback.
+          tool="$RUNNER_TEMP/up/bin"
+          if [ ! -f "$tool/parity-check.sh" ]; then
+            git -C "$RUNNER_TEMP/up" show origin/master:bin/parity-check.sh > /dev/null 2>&1 || {
+              echo "::warning::upstream has no bin/parity-check.sh yet (upstream PR #963): parity not checked"; exit 0; }
+            mkdir -p "$RUNNER_TEMP/tool" && git -C "$RUNNER_TEMP/up" archive origin/master bin | tar -x -C "$RUNNER_TEMP/tool"
+            tool="$RUNNER_TEMP/tool/bin"
+            echo "::notice::the pinned upstream predates the checker; using upstream master's bin/parity-check.sh until the pin moves"
+          fi
+          bash "$tool/parity-check.sh" "$RUNNER_TEMP/up" .
           echo "upstream master is $(git -C "$RUNNER_TEMP/up" rev-list --count "$pin"..origin/master) commit(s) ahead of the pin"
