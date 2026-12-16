@@ -79,7 +79,7 @@ SAVE   apply: (save!)                                      ALONE, or as the LAST
 GATE   bin/mendix-gate.sh check <row>                      0 errors, else fix before the next row; + `build <row>` when it wrote an access rule or XPath
 LOG    one line in docs/progress/METRICS.md (row, start, end, gate, loops); commit at the checkpoint the plan names,
        with the model: git commit -- scripts/<row>.scm app/<App>.mpr app/mprcontents docs/progress/GATE-LOG.tsv;
-       the message names the row ("Row 04: …"), the finding/test id it fixes, CR-NN, or "no-cr: <reason>"
+       -m "Row 04: …" -m "$(bin/row.sh trailer 04)" (Row:/Claims: trailers), or the finding/test id, CR-NN, "no-cr: <reason>"
 ```
 
 Batching (the server skill rule): gather what a row needs in ONE read that returns a list, and do the row in ONE apply.
