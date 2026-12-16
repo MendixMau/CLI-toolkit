@@ -14,7 +14,8 @@
 #   - adding a --hand ASSUMED row raises gate-check's ✋ count by 1, confirming it lowers it by 1,
 #     and confirming one captured ✋ row lowers it by 1 more; --all --hand takes it to 0;
 #   - CONFIRMED is refused for --by auto-mode / claude / build-agent; an ambiguous pattern is refused.
-# Plus: 26 non-person --by values refused (roles, models, "brief §4", one letter); a line id naming
+# Plus: 31 non-person --by values refused (roles, models, spec, "the brief", "docs/brief", one
+# letter) while "J. Smith" and "Dr. Jansen" are accepted; a line id naming
 # another file refused; a CONFIRMED row still stamped auto-mode keeps its real prior state; the
 # interview-protocol.md add example runs as written.
 # Plus: a CRLF register keeps CRLF; the register under analysis/<name>/ (two-tree layout) is the
@@ -108,7 +109,7 @@ case "$(sed -n "${ln}p" "$P/PROJECT.md")" in
 echo "== --by: obvious non-persons refused (exit 3), for add and confirm =="
 P="$WORK/by"; mkdir -p "$P"; cp "$FIX/roostercommissie.PROJECT.md" "$P/PROJECT.md"; cp "$P/PROJECT.md" "$WORK/by.snap"
 refused=""; let_through=""
-for who in "brief §4" "BUILD-BRIEF.md" "J.Smith" ba architect mdl gate test review build builder lead \
+for who in "brief §4" "BUILD-BRIEF.md" "the brief" "docs/brief" notes.txt answers.json spec orchestrator ba architect mdl gate test review build builder lead \
            assistant subagent copilot gpt-4o GPT opus sonnet claude-opus Claude me x Q auto-mode build-agent; do
   "$REGSH" add "$P" --stage 2 --decision "Fixture: by $who" --confirmed --by "$who" >/dev/null 2>&1; r1=$?
   "$REGSH" confirm "$P" --all --by "$who" >/dev/null 2>&1; r2=$?
@@ -116,8 +117,10 @@ for who in "brief §4" "BUILD-BRIEF.md" "J.Smith" ba architect mdl gate test rev
 done
 [ -z "$let_through" ] && cmp -s "$WORK/by.snap" "$P/PROJECT.md" && ok "${#refused} non-person --by values refused, register untouched" \
   || bad "let through:$let_through"
-"$REGSH" add "$P" --stage 2 --decision "Fixture: by a person" --confirmed --by "Alex Example" >/dev/null 2>&1 \
-  && ok "a two-word name is accepted" || bad "'Alex Example' refused"
+for who in "Alex Example" "J. Smith" "Dr. Jansen"; do
+  "$REGSH" add "$P" --stage 2 --decision "Fixture: by $who" --confirmed --by "$who" >/dev/null 2>&1 \
+    && ok "'$who' is accepted as a person" || bad "'$who' refused"
+done
 
 echo "== a line id naming another file =="
 P="$WORK/other"; mkdir -p "$P"; cp "$FIX/roostercommissie.PROJECT.md" "$P/PROJECT.md"

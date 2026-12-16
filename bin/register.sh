@@ -31,7 +31,8 @@
 # person: auto-mode / unattended, an agent role (ba, architect, mdl, gate, test, review, build,
 # builder, lead, *-agent, subagent, assistant), a model or product (claude*, gpt*, opus, sonnet,
 # copilot, ai, llm, bot), me / self / user / system, none / n/a / unknown / tbd, one letter, or
-# anything with "." or "§" in it (a document reference such as "brief §4" or "BUILD-BRIEF.md").
+# spec, orchestrator, or a document reference ("brief §4", "the brief", "docs/brief", *.md / .txt /
+# .json, any "/" or "§"). A dot alone is fine: "J. Smith" and "Dr. Jansen" are names.
 # (Field: five registers carry "| CONFIRMED | brief §4 |" — a CONFIRMED nobody can trace to a person.)
 # It cannot prove a human; it is a guard against obvious non-persons, and it covers THIS WRITER
 # ONLY. A direct edit of PROJECT.md can still write a CONFIRMED row, or a consentBy that is not
@@ -104,10 +105,10 @@ done
 person_ok() {
   local n; n="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
   case "$n" in
-    *.*|*"§"*) return 1 ;;   # "brief §4", "BUILD-BRIEF.md", "auto.mode": a document or a stamp, not a name
+    *.md|*.txt|*.json|*/*|*"§"*|*brief*) return 1 ;;   # "brief §4", "the brief", "docs/brief", "BUILD-BRIEF.md": a document, not a name ("J. Smith" is fine)
     ""|auto-mode|auto|automode|unattended|auto*mode*|agent|*-agent|*" agent"|subagent|sub-agent|assistant|*" assistant") return 1 ;;
     ba|architect|mdl|gate|test|review|build|builder|lead|"the lead"|reviewer|tester) return 1 ;;   # agent roles (agent-roles.md)
-    claude*|copilot*|gpt*|opus*|sonnet*|haiku*|ai|llm|bot|*bot|system|me|self|user|"the user"|brief*) return 1 ;;
+    claude*|copilot*|gpt*|opus*|sonnet*|haiku*|ai|llm|bot|*bot|system|me|self|user|"the user"|spec|"the spec"|orchestrator|*" orchestrator") return 1 ;;
     none|"n/a"|na|nobody|unknown|tbd|-) return 1 ;;
   esac
   # one letter ("x", "A") is a placeholder, not a name
