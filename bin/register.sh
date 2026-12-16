@@ -17,7 +17,7 @@
 #          --hand marks a ✋ gate decision (Stages 0, 3, 4, 7) with a leading ✋ in the text.
 #          IDEMPOTENT: a row equal to an existing one except for its consentAt is not added again.
 # confirm  turns ASSUMED rows into CONFIRMED by a person: Status CONFIRMED, consentBy <person>,
-#          consentAt now, and the old stamp kept as "(was ASSUMED by <who> at <when>)". A row still
+#          consentAt now, and the old stamp kept as "(was <prior status> by <who> at <when>)". A row still
 #          stamped consentBy: auto-mode is what gate-check counts as "N ✋ decision(s) assumed by
 #          auto-mode" — confirming it takes it off that count. Selects by line id ("PROJECT.md:42"
 #          or "42", as gate-check prints it), by a case-insensitive piece of the decision text
@@ -27,10 +27,16 @@
 # list     the Decisions rows, one per line: "<file>:<line>  <stage>  <status>  <decision>", ✋
 #          marking a row gate-check counts as an auto-mode ✋ decision.
 #
-# AUDITABILITY. CONFIRMED means a named person agreed. --by is refused when it names no person:
-# auto-mode, auto, unattended, agent / *-agent, claude, ai, llm, bot, system, lead, user, brief,
-# none, n/a, unknown, tbd. (Field: five registers carry "| CONFIRMED | brief §4 |" — a CONFIRMED
-# nobody can trace to a person.)
+# AUDITABILITY. CONFIRMED means a named person agreed. --by is refused when it is obviously not a
+# person: auto-mode / unattended, an agent role (ba, architect, mdl, gate, test, review, build,
+# builder, lead, *-agent, subagent, assistant), a model or product (claude*, gpt*, opus, sonnet,
+# copilot, ai, llm, bot), me / self / user / system, none / n/a / unknown / tbd, one letter, or
+# anything with "." or "§" in it (a document reference such as "brief §4" or "BUILD-BRIEF.md").
+# (Field: five registers carry "| CONFIRMED | brief §4 |" — a CONFIRMED nobody can trace to a person.)
+# It cannot prove a human; it is a guard against obvious non-persons, and it covers THIS WRITER
+# ONLY. A direct edit of PROJECT.md can still write a CONFIRMED row, or a consentBy that is not
+# auto-mode, and gate-check accepts it (has_confirmed_decision, auto_hand_pending). Making the
+# gate apply the same check is a follow-up, not something this script solves.
 #
 # WHY (lean plan, 2026-12). PROJECT.md is the most rewritten file of a build — about 10 rewrites per
 # build, 63 across five builds — each by an ad-hoc python patcher that had to rediscover the row
@@ -98,8 +104,14 @@ done
 person_ok() {
   local n; n="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
   case "$n" in
-    ""|auto-mode|auto|automode|unattended|auto*mode*|agent|*-agent|*" agent"|claude*|ai|llm|bot|*bot|system|lead|"the lead"|user|"the user"|brief*|none|"n/a"|na|nobody|unknown|tbd|self|-) return 1 ;;
+    *.*|*"§"*) return 1 ;;   # "brief §4", "BUILD-BRIEF.md", "auto.mode": a document or a stamp, not a name
+    ""|auto-mode|auto|automode|unattended|auto*mode*|agent|*-agent|*" agent"|subagent|sub-agent|assistant|*" assistant") return 1 ;;
+    ba|architect|mdl|gate|test|review|build|builder|lead|"the lead"|reviewer|tester) return 1 ;;   # agent roles (agent-roles.md)
+    claude*|copilot*|gpt*|opus*|sonnet*|haiku*|ai|llm|bot|*bot|system|me|self|user|"the user"|brief*) return 1 ;;
+    none|"n/a"|na|nobody|unknown|tbd|-) return 1 ;;
   esac
+  # one letter ("x", "A") is a placeholder, not a name
+  case "$n" in [a-z]) return 1 ;; esac
   case "$n" in *[a-z]*) return 0 ;; esac
   return 1
 }
@@ -229,6 +241,12 @@ case "$SEL" in
   *) selnum="$SEL" ;;
 esac
 case "$selnum" in *[!0-9]*) selnum="" ;; esac
+# A line id names its file: "OTHER-TRACK.md:70" must not confirm line 70 of this register.
+if [ -n "$selnum" ] && [ "$selnum" != "$SEL" ]; then
+  case "${SEL%:*}" in "$REGNAME"|*/"$REGNAME") ;;
+    *) die2 "confirm: '$SEL' names ${SEL%:*}, but the register is $REGISTER — give its own line ($REGNAME:<n>), or name the other register with GATE_REGISTER" ;;
+  esac
+fi
 lsel="$(printf '%s' "$SEL" | tr '[:upper:]' '[:lower:]')"
 
 targets=""; nt=0; matched=0; listing=""
@@ -280,6 +298,8 @@ RG_BY="$BY" RG_NOW="$NOW" RG_T="$targets" awk -F'|' '
   !(FNR in col) { print; next }
   {
     k = col[FNR]; cell = $k
+    # the prior state, as written: "ASSUMED", or e.g. "CONFIRMED" on a row still stamped auto-mode
+    prior = cell; gsub(/^[ \t]+|[ \t]+$/, "", prior); sub(/[ \t].*$/, "", prior); if (prior == "") prior = "unset"
     if (match(toupper(cell), /ASSUMED/)) $k = substr(cell, 1, RSTART - 1) "CONFIRMED" substr(cell, RSTART + 7)
     line = $0; low = tolower(line)
     oldby = ""; oldat = ""
@@ -292,16 +312,16 @@ RG_BY="$BY" RG_NOW="$NOW" RG_T="$targets" awk -F'|' '
       if (match(low, /[`*]*consentat[`*]*[ \t]*:[ \t]*[`*]*/)) {
         vs = RSTART + RLENGTH; ve = endof(line, vs)
         oldat = substr(line, vs, ve - vs); gsub(/^[ \t`*]+|[ \t`*]+$/, "", oldat)
-        line = substr(line, 1, vs - 1) now " (was ASSUMED by " oldby (oldat != "" ? " at " oldat : "") ")" substr(line, ve)
+        line = substr(line, 1, vs - 1) now " (was " prior " by " oldby (oldat != "" ? " at " oldat : "") ")" substr(line, ve)
       } else {
-        line = substr(line, 1, be - 1) ", consentAt: " now " (was ASSUMED by " oldby ")" substr(line, be)
+        line = substr(line, 1, be - 1) ", consentAt: " now " (was " prior " by " oldby ")" substr(line, be)
       }
       print line; next
     }
     # No consent stamp at all (e.g. "Assumed (auto-mode): x — rejected: y"): prepend one to Notes.
     n = k + 1
-    if (n < NF) { v = $n; sub(/^[ \t]*/, "", v); $n = " consentBy: " by ", consentAt: " now " (was ASSUMED); " v }
-    else $k = $k " consentBy: " by ", consentAt: " now " (was ASSUMED) "
+    if (n < NF) { v = $n; sub(/^[ \t]*/, "", v); $n = " consentBy: " by ", consentAt: " now " (was " prior "); " v }
+    else $k = $k " consentBy: " by ", consentAt: " now " (was " prior ") "
     print
   }
 ' "$REGISTER" > "$tmp" || { rm -f "$tmp"; die2 "could not write $tmp"; }

@@ -14,6 +14,9 @@
 #   - adding a --hand ASSUMED row raises gate-check's ✋ count by 1, confirming it lowers it by 1,
 #     and confirming one captured ✋ row lowers it by 1 more; --all --hand takes it to 0;
 #   - CONFIRMED is refused for --by auto-mode / claude / build-agent; an ambiguous pattern is refused.
+# Plus: 26 non-person --by values refused (roles, models, "brief §4", one letter); a line id naming
+# another file refused; a CONFIRMED row still stamped auto-mode keeps its real prior state; the
+# interview-protocol.md add example runs as written.
 # Plus: a CRLF register keeps CRLF; the register under analysis/<name>/ (two-tree layout) is the
 # one written; two differing registers refuse (exit 2).
 set -uo pipefail
@@ -101,6 +104,49 @@ ln="$(grep -n '^| P | Pipeline mode: balanced | ASSUMED |' "$P/PROJECT.md" | cut
 case "$(sed -n "${ln}p" "$P/PROJECT.md")" in
   *"| CONFIRMED | consentBy: Alex Example, consentAt: "*"(was ASSUMED); Assumed (auto-mode): balanced"*) ok "stamp prepended to Notes, original note kept" ;;
   *) bad "row reads: $(sed -n "${ln}p" "$P/PROJECT.md")" ;; esac
+
+echo "== --by: obvious non-persons refused (exit 3), for add and confirm =="
+P="$WORK/by"; mkdir -p "$P"; cp "$FIX/roostercommissie.PROJECT.md" "$P/PROJECT.md"; cp "$P/PROJECT.md" "$WORK/by.snap"
+refused=""; let_through=""
+for who in "brief §4" "BUILD-BRIEF.md" "J.Smith" ba architect mdl gate test review build builder lead \
+           assistant subagent copilot gpt-4o GPT opus sonnet claude-opus Claude me x Q auto-mode build-agent; do
+  "$REGSH" add "$P" --stage 2 --decision "Fixture: by $who" --confirmed --by "$who" >/dev/null 2>&1; r1=$?
+  "$REGSH" confirm "$P" --all --by "$who" >/dev/null 2>&1; r2=$?
+  if [ "$r1$r2" = 33 ]; then refused="$refused."; else let_through="$let_through '$who'($r1/$r2)"; fi
+done
+[ -z "$let_through" ] && cmp -s "$WORK/by.snap" "$P/PROJECT.md" && ok "${#refused} non-person --by values refused, register untouched" \
+  || bad "let through:$let_through"
+"$REGSH" add "$P" --stage 2 --decision "Fixture: by a person" --confirmed --by "Alex Example" >/dev/null 2>&1 \
+  && ok "a two-word name is accepted" || bad "'Alex Example' refused"
+
+echo "== a line id naming another file =="
+P="$WORK/other"; mkdir -p "$P"; cp "$FIX/roostercommissie.PROJECT.md" "$P/PROJECT.md"
+first="$("$REGSH" list "$P" --hand | head -1 | cut -f1)"; cp "$P/PROJECT.md" "$WORK/other.snap"
+"$REGSH" confirm "$P" "OTHER-TRACK.md:${first##*:}" --by "Alex Example" >/dev/null 2>&1; r=$?
+[ "$r" = 2 ] && cmp -s "$WORK/other.snap" "$P/PROJECT.md" && ok "OTHER-TRACK.md:${first##*:} refused (exit 2), nothing written" || bad "other-file id: exit $r"
+"$REGSH" confirm "$P" "$P/PROJECT.md:${first##*:}" --by "Alex Example" >/dev/null 2>&1 \
+  && ok "the register's own path:line is accepted" || bad "own path:line refused"
+
+echo "== a CONFIRMED row still stamped auto-mode =="
+# A captured auto-mode row with its Status changed to CONFIRMED: gate-check counts it (any status).
+P="$WORK/stamped"; mkdir -p "$P"; cp "$FIX/roostercommissie.PROJECT.md" "$P/PROJECT.md"
+first="$("$REGSH" list "$P" --hand | head -1 | cut -f1)"; ln="${first##*:}"
+sed "${ln}s/| ASSUMED |/| CONFIRMED |/" "$P/PROJECT.md" > "$WORK/st" && cp "$WORK/st" "$P/PROJECT.md"
+H="$(hands "$(gate "$P")")"
+"$REGSH" confirm "$P" "$ln" --by "Alex Example" >/dev/null
+row="$(sed -n "${ln}p" "$P/PROJECT.md")"
+case "$row" in *"(was CONFIRMED by auto-mode"*) ok "old stamp reads its real prior state (was CONFIRMED by auto-mode)" ;; *) bad "row: $row" ;; esac
+case "$row" in *"was ASSUMED"*) bad "claims it was ASSUMED" ;; *) ok "no 'was ASSUMED' on a row that was not" ;; esac
+[ "$(hands "$(gate "$P")")" = "$((H-1))" ] && ok "✋ $H → $((H-1))" || bad "✋ after confirming the stamped CONFIRMED row"
+
+echo "== the interview-protocol.md example runs as written =="
+P="$WORK/doc"; mkdir -p "$P"; cp "$FIX/roostercommissie.PROJECT.md" "$P/PROJECT.md"
+SKILL="$(dirname "$REGSH")/../skills/interview-protocol.md"
+cmd="$(grep -o 'bin/register.sh add <p> [^`]*' "$SKILL" | head -1)"
+if [ -n "$cmd" ]; then
+  cmd="${cmd#bin/register.sh add <p> }"; cmd="$(printf '%s' "$cmd" | sed 's/"<text>"/"Fixture doc"/; s/"<alt>"/"none"/')"
+  eval "\"\$REGSH\" add \"\$P\" $cmd" >/dev/null 2>&1 && ok "skill example exits 0: add <p> $cmd" || bad "skill example fails: add <p> $cmd"
+else bad "no register.sh add example in interview-protocol.md"; fi
 
 echo "== CRLF register =="
 P="$WORK/crlf"; mkdir -p "$P"; sed 's/$/\r/' "$FIX/roostercommissie.PROJECT.md" > "$P/PROJECT.md"
