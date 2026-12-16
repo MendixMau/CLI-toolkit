@@ -195,8 +195,8 @@ authoritative first; use the best one available and *say which one you used*:
 | No wireframe, a design system exists | the design system, plus §4c's intent questions | `vs design system` + what had no spec |
 | Neither | **design judgement, unaided — see the rubric below** | `unaided judgement` + the rubric rows that failed |
 
-**1 — Against the wireframe, when one exists.** Serve the design folder (`python3 -m http.server`
-if `file://` is blocked) and screenshot side by side. Compare **structure and intent**: is a
+**1 — Against the wireframe, when one exists.** `bin/wireframe-pairs.js --shots <this LOOK's shots>`
+puts each signed-off wireframe beside the built page at 1280 and 390; open every pair. Compare **structure and intent**: is a
 region missing, is the hierarchy inverted, did an affordance the wireframe implied never get
 built. *A page can have a perfect class sweep and still be the wrong page.* Divergence is not
 automatically a defect — a deliberate improvement is fine — but it is always a **finding to
