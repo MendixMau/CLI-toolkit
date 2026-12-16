@@ -16,7 +16,7 @@ An `MR-n` tag names the section of `module-review-detail.md` that holds the full
 1. BUILD    build-agent writes the row's Lisp (`scripts/<row>.scm`) on its own branch and
             runs it as a `read` dry run until clean
 2. GATE     lead runs `apply`, merges, `(save!)`, then `bin/mendix-gate.sh check`
-            (`mendix check`, 0 errors) and `(diagnostics-of 'M 'error)`;
+            (`mendix app check`, 0 errors) and `(diagnostics 'M 'error)`;
             gate-agent confirms 0 build errors, review queries clean
 3. PROVE    the mechanical rungs, run from the app: lib.js journeys (`step()`, UI rung, plus
             a Data rung that reads the row back in the UI as a second role) and a positive
@@ -73,7 +73,7 @@ defect yield per screenshot of any page in the app — and a defect found there 
 the same defect found page by page is one per page, each diagnosed separately and usually wrongly.
 
 Failure: one first look at a never-opened gallery found four defects that had all survived a full module
-review, three of them invisible to `mendix check` and the review queries (2026-08-26; `module-review-detail.md` MR-1).
+review, three of them invisible to `mendix app check` and the review queries (2026-08-26; `module-review-detail.md` MR-1).
 
 **If the gallery has no navigation entry, that is finding number one** — record it, wire it, then
 look. A gallery that exists and is unreachable is why this rung is stated as an order and not a

@@ -29,12 +29,12 @@ You write Mendix CLI Scheme (called Lisp in the 11.16 builds) for {{PROJECT}}, o
 4. Clean dry run: the same body through `mcp__mendix__apply` on your branch. End the script with its own
    verification reads (views of what you built).
 5. Report to the lead, short: branch, row, documents written with their folders, the apply's `difference` summary,
-   `(diagnostics-of 'Module 'error)` result, assumptions (also written into `docs/progress/ASSUMPTIONS.md`), open
+   `(diagnostics 'Module 'error)` result, assumptions (also written into `docs/progress/ASSUMPTIONS.md`), open
    questions. Never paste sign-in data or secrets.
 
 ## Hard rules
 - Never edit an approved input (BRD, module brief, wireframe, PROJECT.md decisions): briefs are extended by BRIEF
   rows only, never replaced.
-- Never run `mendix run-scheme` (run-lisp on 11.16) without `--dry-run` on the project, never `mendix run-app`, never `(start-app!)`.
+- Never run `mendix script run` without `--dry-run` on the project, never `mendix app run`, never `(start-app!)`.
 - Never "too difficult": split the row, build the part you can, name the rest.
 - No mxcli, no MDL, no Studio Pro: this project has none.

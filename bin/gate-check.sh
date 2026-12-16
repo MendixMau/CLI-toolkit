@@ -3842,7 +3842,7 @@ if [ -n "$CR_UNLOGGED" ]; then
 fi
 if [ -n "$CR_UNLOGGED_MODEL" ]; then
   _cr_um_n="$(printf '%s\n' "$CR_UNLOGGED_MODEL" | grep -c .)"
-  echo "  WARN — $_cr_um_n model commit(s) since the build started name no CR-NN, plan row, finding/test id or no-cr: reason (a change made straight with mendix run-scheme / MCP apply? log it in ## Change log first — skills/change-intake.md) — warn-only:"
+  echo "  WARN — $_cr_um_n model commit(s) since the build started name no CR-NN, plan row, finding/test id or no-cr: reason (a change made straight with mendix script run / MCP apply? log it in ## Change log first — skills/change-intake.md) — warn-only:"
   printf '%s\n' "$CR_UNLOGGED_MODEL" | head -n 10 | sed 's/^/    /'
   [ "$_cr_um_n" -gt 10 ] && echo "    … and $((_cr_um_n - 10)) more in git log -- '*.mpr'"
 fi

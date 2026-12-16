@@ -60,7 +60,7 @@ What varies by environment, in practice (this is the list to sweep for, not a ta
 |---|---|---|---|
 | 1 | **Model default** | the constant itself, in the `.mpr`, in git and Team Server | **yes — and it is the only channel a free node has** |
 | 2 | Default configuration value | the `.mpr`'s Default configuration: `(set-configuration-value! c 'Mod.Const "1")` (idioms table), then `bin/mendix-constants.sh body` through `apply` writes it into the `MicroflowConstants` custom setting (mendixcli-gotchas.md B-2) | no, local runs only |
-| 3 | Local secret channel | `app/.mendix-cache/cli/constants.json` (keys `"<Module>.<Constant>"`), or `MX_<Module>_<Constant>` in the environment of the MCP server (for `start-app!`) or of `mendix run-app`: VERIFIED on Mendix CLI 0.0.7-beta, Linux x64, 2026-12-11 (blank app, Boolean constant read by a microflow). Read at a start from stopped, not by a reload (`(start-app! 'keep-data)` on a running app keeps the old value). The env var beats constants.json and a Default-configuration value; constants.json against a configuration value was not tested. The model keeps an empty default; the runtime logs `Constants from outside the model: <names>` (names only). Keep `.mendix-cache/` out of git | no, local runs only |
+| 3 | Local secret channel | `app/.mendix-cache/cli/constants.json` (keys `"<Module>.<Constant>"`), or `MX_<Module>_<Constant>` in the environment of the MCP server (for `start-app!`) or of `mendix app run`: VERIFIED on Mendix CLI 0.0.7-beta, Linux x64, 2026-12-11 (blank app, Boolean constant read by a microflow). Read at a start from stopped, not by a reload (`(start-app! 'keep-data)` on a running app keeps the old value). The env var beats constants.json and a Default-configuration value; constants.json against a configuration value was not tested. The model keeps an empty default; the runtime logs `Constants from outside the model: <names>` (names only). Keep `.mendix-cache/` out of git | no, local runs only |
 | 4 | Runtime environment variable | `CONSTANTS_<MODULE>_<NAME>` | yes, wherever you control the container |
 | 5 | Developer Portal constant | Environments → *env* → Constants | yes — **licensed nodes only** |
 
@@ -199,7 +199,7 @@ it stores.
 | Never print or paste | Why it holds a secret | Read this instead |
 |---|---|---|
 | Any run record or boot configuration file the shell run writes | It holds the database password and every constant passed at start, in clear | One named field (port, pid), or print only a length or an equality result |
-| The command line of the app run: `ps -o args=`, a start script | Flags such as `--constant Module.Name=<value>` carry the values | The `mendix run-app` URL line; never `ps` |
+| The command line of the app run: `ps -o args=`, a start script | Flags such as `--constant Module.Name=<value>` carry the values | The `mendix app run` URL line; never `ps` |
 | A view or dump of a secret constant | It prints the stored default, which is the secret on a demo | The register verdict and `[ -n "$VAR" ]`, not the value |
 | `.env`, `.env.*` | The values themselves | `grep -c KEY .env`, or test presence with `[ -n "$VAR" ]` |
 | Rendered files that interpolate a secret (a login page with the demo password filled in) | Tracked by accident, it puts the value in HEAD | Track only the `*.template.*` file; git-ignore the rendered one |

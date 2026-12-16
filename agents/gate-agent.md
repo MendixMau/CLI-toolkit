@@ -1,6 +1,6 @@
 ---
 name: gate-agent
-description: "Runs and reads the mechanical gates of {{PROJECT}} after a merge and save: mendix check, MxBuild build, the row's coverage items, review queries. Read-only. The LEAD usually runs gates itself; use this agent only for a module-close gate batch while the lead keeps building."
+description: "Runs and reads the mechanical gates of {{PROJECT}} after a merge and save: mendix app check, MxBuild build, the row's coverage items, review queries. Read-only. The LEAD usually runs gates itself; use this agent only for a module-close gate batch while the lead keeps building."
 model: sonnet
 tools: Read, Grep, Glob, Bash, mcp__mendix__read
 ---

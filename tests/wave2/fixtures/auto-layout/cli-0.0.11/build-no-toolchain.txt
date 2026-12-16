@@ -1,0 +1,1 @@
+error: No MxBuild toolchain is configured for Mendix 11.18.0, and Studio Pro doesn't run on this system. Run mendix toolchain download to fetch MxBuild from the Mendix CDN, or mendix toolchain set <path>

@@ -414,7 +414,7 @@ cells as any other row. It is never a footnote, never a sentence in the brief, a
 because no form expressed it. No Mendix CLI equivalent to list which constructs a form can write: ask `(apropos "workflow")` and load server skill `mendix-workflows` before marking one hand-add.
 
 The failure this prevents, in full: No form writes the construct → the build script omits it →
-`mendix check` passes, the module reports **done** → and the escalation the
+`mendix app check` passes, the module reports **done** → and the escalation the
 requirements asked for does not exist in the product. Every gate in the chain is green, because
 every gate checks what was written, and nothing checks what was *supposed* to be written. The
 construct row is the only place that comparison happens.
@@ -515,7 +515,7 @@ as a block between Phase 1 and the first feature module:
 
   ⛔ Anti-pattern: a single 0N-<module>-security.scm at the end containing ALL grants.
      This is how access rights get missed — elements built without grants are silently
-     inaccessible and `mendix check` reports no error. Grants belong in the same script as
+     inaccessible and `mendix app check` reports no error. Grants belong in the same script as
      the element they protect.
 ```
 
@@ -538,7 +538,7 @@ already made and did not write down.
 
 Six BRD requirements vanished behind it — the action bar, row-click navigation, footer
 pagination, a mandatory AI panel (BR-07), `ACT_Order_OpenDetail`, and two alternate flows.
-`mendix check` was clean, the page existed, and nobody noticed for days. `coverage-ledger.md` names the
+`mendix app check` was clean, the page existed, and nobody noticed for days. `coverage-ledger.md` names the
 root cause: *"No traceability back to source — no row said which BRD fields it discharged. Loss was
 undetectable because there was nothing to check against."*
 
@@ -645,7 +645,7 @@ section, `ba-agent` supplying the business rules) — the only copy. The module 
 **cross-module completeness roll-up**: every user role's composed module roles have grants on every
 element that role needs to reach. Cross-module composition is only visible at the project level.
 
-**Why this matters:** `mendix check` does not catch missing grants — no error fires for
+**Why this matters:** `mendix app check` does not catch missing grants — no error fires for
 an ungranted page or microflow. The only runtime signal is a blank screen or an unreachable menu
 item. Discovering this at happy-path time means rewriting security scripts. Deciding it here costs
 minutes.
@@ -668,7 +668,7 @@ specify, `ba-agent` asks now — not at script time.
 
 **Script placement rule:** grants travel with the element they protect, not to a deferred
 end-of-module security script. The `0N-<module>-microflows.scm` script ends with the execute grants for
-every microflow it creates. The `0N-<module>-pages.scm` script ends with the view grants (`(allow-page! 'M.Page 'M.Role)`) for every page
+every microflow it creates. The `0N-<module>-pages.scm` script ends with the view grants (`(allow! 'M.Page 'M.Role)`) for every page
 it creates. The `0N-<module>-domain.scm` script ends with entity access grants. A `roles.scm` is used
 only for module role and user role *creation* (which must precede all grants) — never for the grants
 themselves.
