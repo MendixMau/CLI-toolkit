@@ -34,7 +34,7 @@
 # "Talbot" and "Claude Monet" pass), me / self / user /
 # system, none / n/a / unknown / tbd, one letter, or spec, orchestrator, or a document reference
 # ("brief §4", "the brief", "docs/brief", *.md / .txt / .json, any "/" or "§"). A dot alone is
-# fine: "J. Smith" and "Dr. Jansen" are names; so is any non-Latin name ("李明"), but not a symbol ("—", "🤖").
+# fine: "J. Smith" and "Dr. Jansen" are names; so is any non-Latin name (a CJK name), but not a symbol ("—", "🤖").
 # (Field: five registers carry "| CONFIRMED | brief §4 |" — a CONFIRMED nobody can trace to a person.)
 # It cannot prove a human; it is a guard against obvious non-persons, and it covers THIS WRITER
 # ONLY. A direct edit of PROJECT.md can still write a CONFIRMED row, or a consentBy that is not
@@ -124,7 +124,7 @@ person_ok() {
   # one letter ("x", "A") is a placeholder, not a name
   case "$n" in [a-z]) return 1 ;; esac
   case "$n" in *[a-z]*) return 0 ;; esac
-  # No ASCII letter: a name only if some other character is a letter ("李明", "Ødegård"), not
+  # No ASCII letter: a name only if some other character is a letter (a CJK name, an accented Latin one), not
   # punctuation or a symbol ("—", "–", "🤖"). [[:alpha:]] under a UTF-8 locale; perl where none is installed.
   local loc
   for loc in C.UTF-8 en_US.UTF-8 UTF-8; do

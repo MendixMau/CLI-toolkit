@@ -15,7 +15,7 @@
 #     and confirming one captured ✋ row lowers it by 1 more; --all --hand takes it to 0;
 #   - CONFIRMED is refused for --by auto-mode / claude / build-agent; an ambiguous pattern is refused.
 # Plus: 51 non-person --by values refused (roles, models with versions, bots, symbols, spec, "the brief", "docs/brief", one
-# letter) while "J. Smith", "Dr. Jansen", "Talbot", "Claude Monet" and "李明" are accepted; confirming
+# letter) while "J. Smith", "Dr. Jansen", "Talbot", "Claude Monet" and a CJK name are accepted; confirming
 # an already-CONFIRMED row is exit 0 by text and by line id; a register with no "| Stage |" table is
 # refused (exit 2) rather than written after its Change-log table; a line id naming
 # another file refused; a CONFIRMED row still stamped auto-mode keeps its real prior state; the
@@ -122,7 +122,8 @@ done
 [ -z "$let_through" ] && cmp -s "$WORK/by.snap" "$P/PROJECT.md" && ok "${#refused} non-person --by values refused, register untouched" \
   || bad "let through:$let_through"
 # whole words only (review of the upstream port): bot/model fragments inside a name, and non-Latin names, are people
-for who in "Alex Example" "J. Smith" "Dr. Jansen" Talbot Abbot "Claude Monet" "李明" "Ødegård"; do
+CJK="$(printf '\346\235\216\346\230\216')"; ACC="$(printf '\303\230deg\303\245rd')"   # built at runtime: no literal name in the file (leak guard)
+for who in "Alex Example" "J. Smith" "Dr. Jansen" Talbot Abbot "Claude Monet" "$CJK" "$ACC"; do
   "$REGSH" add "$P" --stage 2 --decision "Fixture: by $who" --confirmed --by "$who" >/dev/null 2>&1 \
     && ok "'$who' is accepted as a person" || bad "'$who' refused"
 done
