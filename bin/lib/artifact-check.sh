@@ -289,6 +289,15 @@ _art_journey_dir() {
   printf '%s' "$jd"
 }
 
+# _art_has_heading <file> <text> — a markdown heading (any level) whose text starts with <text>,
+# case-insensitive, CRLF tolerated. Returns 0 when found.
+_art_has_heading() {
+  awk -v want="$2" 'BEGIN { want = tolower(want) }
+    { l = $0; sub(/\r$/, "", l) }
+    l ~ /^#+[ \t]+/ { sub(/^#+[ \t]+/, "", l); if (index(tolower(l), want) == 1) { found = 1; exit } }
+    END { exit !found }' "$1"
+}
+
 _art_find() {
   local root="$1" paths="$2" pat base f rest jd
   ART_HIT=""; ART_EMPTY=""
@@ -309,7 +318,12 @@ _art_find() {
     # reader who opens it to see what the stage produced is reading last month's work. Same
     # defect, same day, as the one fixed in obligation-check.sh's `_ob_find`, where it DID
     # change the verdict.
-    local newest_hit=""
+    local newest_hit="" sect=""
+    # `<file glob>#<heading>`: the artifact is a SECTION of another file — a markdown heading whose
+    # text starts with <heading> (case-insensitive). The merged form of a module brief is the
+    # `## Module brief — <M>` section of build-plan.md (module-brief.md, small tier); gate-check's
+    # stage4_briefs_missing and obligation-check's _ob_brief_file already accept it.
+    case "$pat" in *'#'*) sect="${pat#*#}"; pat="${pat%%#*}" ;; esac
     local bases=("$root" "$root"/analysis/*)
     case "$pat" in /*) bases=("") ;; esac   # absolute (a JOURNEY_DIR outside the root)
     for base in "${bases[@]}"; do
@@ -317,6 +331,10 @@ _art_find() {
       # base quoted, pattern not: the base must survive spaces, the pattern must glob.
       for f in "$base"/$pat; do
         [ -e "$f" ] || continue
+        if [ -n "$sect" ]; then
+          # A section form never reports EMPTY: the file is some other artifact, judged by its own row.
+          [ -s "$f" ] && _art_has_heading "$f" "$sect" || continue
+        fi
         if [ -s "$f" ]; then
           if [ -z "$newest_hit" ] || _art_newer "$f" "$newest_hit"; then newest_hit="$f"; fi
         else
@@ -324,7 +342,7 @@ _art_find() {
         fi
       done
     done
-    if [ -n "$newest_hit" ]; then ART_HIT="$newest_hit"; return 0; fi
+    if [ -n "$newest_hit" ]; then ART_HIT="$newest_hit${sect:+ (section \"$sect\")}"; return 0; fi
   done
   return 0
 }

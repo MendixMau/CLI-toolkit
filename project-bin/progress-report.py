@@ -347,12 +347,21 @@ def load_manifest(toolkit, mode):
             rows.append({"id": c[0], "stage": c[1], "paths": c[2].split("|"), "absence": c[6].strip()})
     return rows
 
+def _has_heading(path, want):
+    """A markdown heading whose text starts with `want` (case-insensitive): the manifest's `<glob>#<heading>` form."""
+    want = want.lower()
+    for ln in read(path).splitlines():
+        m = re.match(r"#+[ \t]+(.*)", ln)
+        if m and m.group(1).lower().startswith(want): return True
+    return False
+
 def resolve(proj, pattern):
     pattern = pattern.replace("${JOURNEY_DIR}", "journeys")
+    pattern, _, sect = pattern.partition("#")   # artifact-manifest.tsv: a path may name a section of a file
     hits = sorted(glob.glob(os.path.join(proj, pattern)))
     if not hits:
         hits = sorted(glob.glob(os.path.join(proj, "analysis", "*", pattern)))
-    return [h for h in hits if os.path.isfile(h)]
+    return [h for h in hits if os.path.isfile(h) and (not sect or _has_heading(h, sect))]
 
 SELF_OUT = None   # the page being written: it counts as present, or the first render and the next differ
 def collect_artifacts(proj, manifest):

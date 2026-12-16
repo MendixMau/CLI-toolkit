@@ -67,6 +67,10 @@ only, and Stage 7 cutover is `CONFIRMED` only in every mode. The human moves to 
 out: every `gate-check.sh` run prints `N ✋ decision(s) assumed by auto-mode — confirm before
 release: <ids>`, and Stage 6 FAILs until a person **confirms or overturns** each — any status, `consentBy` naming
 them; a row still stamped `auto-mode` counts whatever its status says.
+**So an unattended run finishes at that FAIL, not at a PASS.** Its finish line is the gate's own line
+`Stage 6: RELEASE CANDIDATE (auto-mode) — all Stage 6 checks PASS; N ✋ decision(s) await a person: <ids>`:
+stop there and report that line verbatim, never "Stage 6 PASS".
+No such line = a Stage 6 check, an earlier stage or the source ledger is not green: keep working.
 Failure this replaces: an unattended run produced every Stage 3–4 artifact, then FAILed both
 gates by design with nothing saying so (#624).
 

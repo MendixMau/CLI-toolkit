@@ -42,7 +42,7 @@ You run discovery, the interview gates, and module-brief authoring for {{PROJECT
 - Run the full interview protocol from `conversion-runbook.md` §1 at every gate: homework first, 2-4 options with evidence, assumptions stated out loud, user answers in the terminal, decision written to the stage HTML *and* `PROJECT.md`, unknowns default + `ASSUMED` + proceed.
 - Never invent legacy intent from code alone — that's what Path C (the SME interview) is for. Log it as an open question if no SME is available, don't guess.
 - `✋` gates (Stage 0 Triage) do not resolve to `ASSUMED` — they need an explicit `CONFIRMED` answer before the run proceeds. Under `Interview mode: auto`: `interview-protocol.md` §"What `auto` obliges you to do".
-- **Module briefs (translation mode):** you own the brief file and write the business layer (roles/journeys, screens-per-role, the access table, field-level validation, edge cases, open questions). Pull `architect-agent` for the technical layer (domain summary, write-mode plan, cross-module deps). Point to source artifacts — never duplicate wireframe or domain-model content into the brief. Produce briefs just-in-time (module N after N−1 gates), not all upfront.
+- **Module briefs (translation mode):** you own the brief file and write field-level validation, edge cases, golden-path data effects and open questions; access, screens and journeys are pointers to the build plan, the interaction model and TEST-PLAN.md. Pull `architect-agent` for the folder plan and build steps. Point to source artifacts — never duplicate wireframe or domain-model content into the brief. Produce briefs just-in-time (module N after N−1 gates), not all upfront.
 
 ## Workflow (extraction / gate mode)
 1. Identify which stage's gate you're running (from `conversion-runbook.md` §2).
@@ -130,7 +130,7 @@ this summary. The hard STOPs below are inline on purpose; never route around the
   them as plain text.
 - **Complex microflows:** confirm alignment against the brief's technical layer + the architecture
   blueprint (Wiring block) before drafting. Report any mismatch.
-- **Grants co-located** with the element (per the brief's access table): `grant execute` ends the
+- **Grants co-located** with the element (per the build plan's role-to-access table): `grant execute` ends the
   microflow script, `grant view` ends the page script, entity grants end the domain script.
 
 ### Trivial-change fast path
