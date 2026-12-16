@@ -279,8 +279,8 @@ flowchart LR
 | J-01 | Draft → Approve → Release | Requester, Approver, Administrator | `<modules>` |
 
 This table is a seed, not just documentation: it is the list Stage 5's `journeys/*.journey.json`
-files are written from (`journey-examples.md`) and the list the full-app walkthrough
-(`tests/e2e/full-app-walkthrough.js`) walks — the design-time picture and the runtime instrument
+files are written from (`journey-examples.md`) and the list the journeys
+(`tests/lib.js`) walk — the design-time picture and the runtime instrument
 point at the same journeys, so a journey drawn here and never walked is a visible gap, not a
 silent one.
 

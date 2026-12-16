@@ -34,7 +34,7 @@
 #                                   `npm install` of the pinned version beside it looked for browsers that were
 #                                   not there (packtrack build, 2026-12-09 15:30), so the pin is written only
 #                                   where nothing resolves.
-MXTK_MENDIX_GITIGNORE=".mendix-serve/ .mendix-port docs/packs/ node_modules/ test-results/ deployment/ .mendix-cache/ theme-cache/ vendorlib/ *.mpr.lock *.mpr.bak **/javasource/*/proxies/"
+MXTK_MENDIX_GITIGNORE=".mendix-serve/ .mendix-port node_modules/ test-results/ deployment/ .mendix-cache/ theme-cache/ vendorlib/ *.mpr.lock *.mpr.bak **/javasource/*/proxies/"
 MXTK_PLAYWRIGHT_VERSION="1.63.0"
 MXTK_PLAYWRIGHT_FOUND=""
 

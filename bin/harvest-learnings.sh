@@ -64,9 +64,8 @@ PROJECT_DIR="$(cd "$PROJECT_DIR" && pwd)"
 # never written into a file name or a draft. PROJECT_NAME is the fixed label "project".
 PROJECT_NAME="project"
 STAMP="$(date +%Y-%m-%d)"
-# --to <dir>: drafts land in a COMPANY BRAIN's inbox (templates/company-brain/) instead of the
-# toolkit's contrib/inbox/ — the lower-bar destination for learnings that name a client or a
-# house convention (skills/company-brain.md). Same drafts, different triage desk.
+# --to <dir>: drafts land in <dir> (e.g. a private repo's inbox) instead of the toolkit's
+# contrib/inbox/ — for learnings that name a client or a house convention. Same drafts.
 INBOX="${INBOX_OVERRIDE:-$TOOLKIT_ROOT/contrib/inbox}"
 mkdir -p "$INBOX"
 TOOLKIT_BUGLOG="$TOOLKIT_ROOT/bug-logs/mxcli-bugs.md"

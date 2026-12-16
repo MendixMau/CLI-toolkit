@@ -19,10 +19,9 @@ mxcli command, `ROUTING-MENDIXCLI.md` gives the translation; a command it does n
 | Server skills | `(skill 'mendix)` first, then the domain skill a row needs (`mendix-domain-model`, `-microflows`, `-pages`, `-ui-design`, `-security`, `-workflows`, `-integrations`, `-app-run`, `-app-testing`, `-review`, `-project`). Load each once per conversation. Do not copy their text into files. | the server |
 | Kit skills | `skills/mendixcli-gotchas.md` (traps, verified status per line), `skills/mendixcli-idioms.md` (forms agents guess wrong) | this toolkit |
 | Row script | `scripts/<row>.scm`, line 1 `(import (scheme base) (mendix))`, no `(save!)`, committed with the row | the project |
-| Context pack | `bin/mendixcli-pack.sh <Module> <row> --out docs/packs/<Module>-<row>.md` | the project |
 | Gates | `bin/mendix-gate.sh check <row>` (every row, ~2 s), `bin/mendix-gate.sh build <row>` (MxBuild, ~90 s+; also after EVERY row that writes an access rule or an XPath: `check` read 0 errors where MxBuild found 17 CE0161/CE0117) | log `docs/progress/GATE-LOG.tsv` |
 | Shell route | `bin/row.sh lint|dry|apply|body <row>` | when no server runs |
-| App | `(start-app! 'keep-data)` through apply (lead only, MCP only); shell fallback `bin/app-run.sh` = `mendix run-app <mpr>` | port from the Default configuration |
+| App | `(start-app! 'keep-data)` through apply (lead only, MCP only); shell fallback `mendix run-app <mpr>` | port from the Default configuration |
 | Constants | `bin/mendix-constants.sh body` through apply, then `(save!)`, after every constant change or import | uses `tools/mfconst-sync.scm` when the harness put it there |
 | Tests | Playwright in `tests/` with `tests/lib.js` | foreground |
 
@@ -35,8 +34,8 @@ a lead that only dispatches is the bottleneck. So:
 - Rows on the critical path (domain model, security, the flow the next page calls): the lead writes them on its own
   branch `lead-<row>` or straight on main in one apply.
 - Side work only goes to `build-agent` (Sonnet): a page whose Reads exist, a seed flow, a set of independent pages.
-  Each helper gets a branch made by the lead (`(branch! 'h-<row>)` in an apply from main), its pack, and the
-  gotchas lines that bear on it. Two helpers at most at once; never on the same module document.
+  Each helper gets a branch made by the lead (`(branch! 'h-<row>)` in an apply from main), the row, the views it reads
+  (pasted into the prompt when the helper has no MCP), and the gotchas lines that bear on it. Two helpers at most at once; never on the same module document.
 - A helper that changes an EXISTING flow is told to edit its current view, never to rewrite it from memory or an old
   script; before the merge the lead compares old and new step counts of each replaced flow (mendixcli-gotchas,
   "replace-microflow! drops every step").
@@ -67,12 +66,10 @@ every row. Open the file when its trigger fires.
 ## One row
 
 **Before a module's first row**: `architecture/modules/<M>/module-brief.md` exists, written by ba-agent per
-`module-brief.md` (or a `## Module brief — <M>` section of the build plan), every Ready-check box ticked (the pack box
-excepted). No brief, no script: `bin/mendixcli-pack.sh` refuses the module and names
-unticked boxes. Field: packtrack built 5 of 6 modules with no brief; the operator could write status/decision fields (QA B2).
+`module-brief.md` (or a `## Module brief — <M>` section of the build plan), every Ready-check box ticked. No brief, no script. Field: packtrack built 5 of 6 modules with no brief; the operator could write status/decision fields (QA B2).
 
 ```
-PACK   bin/mendixcli-pack.sh <Module> <row> --out docs/packs/<Module>-<row>.md   (exit 1: a Reads element is missing -> merge that row first)
+READS  one mcp__mendix__read of the views the row reads    (a Reads element missing -> merge that row first)
 WRITE  scripts/<row>.scm                                   (lead, or build-agent on its branch)
 DRY    mcp__mendix__read  script=$(bin/row.sh body <row>)  project=<Name> branch=<b>   until 0 errors and no new error diagnostics
 APPLY  mcp__mendix__apply same body, same branch           ends with its own verification views

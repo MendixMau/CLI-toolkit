@@ -139,12 +139,12 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
   `tools/mfconst-sync.scm` when present), then `(save!)` alone, or the next start exits 104 again.
 - **`start-app!` is also listed by `run-lisp` on 11.16.1** (MCP-only on 11.16.0, B-6); both refuse without MxBuild 11.16.1
   (MML2005); with it (`mendix download-toolchain`) `start-app!` works (V 11.16.1, Linux). Use MCP for the normal start. The shell route is `mendix run-app app/App.mpr` (prints the URL, runs until
-  Ctrl-C) = `bin/app-run.sh`. (V 11.16.1 for the refusal)
+  Ctrl-C). (V 11.16.1 for the refusal)
 - **`(start-app! 'keep-data)` is the normal start** (lead only): the first start builds (~10-20 s on a blank app),
   later ones reload or restart with the data kept. It needs the saved project: `(save!)` first. It returned the
   sign-in accounts WITH PASSWORDS on 11.16.0 (on 11.16.1 the result lists only the user names, no passwords: V 11.16.1): summarise the result (URL, applied), never paste it into a file, report or commit.
   `(app-status)`, `(app-log 'error)`, `(stop-app!)`. Run dir and log: `.mendix-cache/cli/run/`. (V 11.16)
-- `bin/app-run.sh` (= `mendix run-app`) is the fallback when the MCP route is down: full build each start, empty
+- `mendix run-app <mpr>` is the fallback when the MCP route is down: full build each start, empty
   database each start, same port as `start-app!`, so never both. (V 11.16 for the build; ready line see script)
 - **Constants leak in logs**: the runtime may log constant values as "Unknown configuration setting" warnings, and
   `MicroflowConstants` holds values in plain text. Read custom settings by name only; filter the Configuration node
@@ -233,7 +233,7 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
   written main (check with `mendix run-scheme --dry-run` + `mendix check`); for the rest, copy the model files to
   `build/work-app/` (rsync without deployment, .mendix-cache, theme-cache, App.mpr.lock), run the row script there with
   `mendix run-scheme build/work-app/App.mpr <file>` + `(save!)` last, gate the copy, rsync `mprcontents/` and
-  `App.mpr` back (`--delete`), gate the project. Run the app with `bin/app-run.sh` (empty database). Keep every change in a
+  `App.mpr` back (`--delete`), gate the project. Run the app with `mendix run-app` (empty database). Keep every change in a
   script file so a lost in-memory branch can be replayed. (V 11.16, B-37)
 - **`bin/mendix-gate.sh build` rewrites the project's `deployment/web`.** A runtime that is still running the previous
   model then answers new page bundles with "Executing runtime operation failed for security reasons". Restart the app

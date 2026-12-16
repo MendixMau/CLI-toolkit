@@ -115,5 +115,4 @@ Failure this prevents (field run, 2026-11): every look was the builder judging i
 
 **Done when**, for each dispatch batch: N of N calls name a model; 0 scans started as forks;
 every fix round names its review file and commit range; 0 messages sent to agents that already
-reported. After a run, `bin/context-audit.sh --project <dir>` section 1 gives the subagent start
-size (median, p90, max): a p90 near the lead's own context means a fork slipped through.
+reported. After a run, a subagent start size (p90) near the lead's own context means a fork slipped through.

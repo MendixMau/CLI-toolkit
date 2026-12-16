@@ -159,7 +159,7 @@ port, scoped to that page/module rather than promoted into the shared design sys
 
 **Caveat about `design-audit.js`'s rung 6 "wireframe-chrome" check:** as of this writing, its
 classifier buckets *any* class that's in a wireframe but not in `ds.css`/the theme as "wireframe-
-only chrome that must never reach a real page" (`project-tests/e2e/design-audit.js` — see the
+only chrome that must never reach a real page" (`design-audit.js`, cut in lean-2 — see the
 `classifyClasses` function, `CHROME_NAME` regex and its `wfAll` fallback branch). That's the right
 call for genuine annotation markup, but it does not distinguish that from a real, page-specific
 layout class like `.detail-grid` — a finding there can read as "strip this class from the page"

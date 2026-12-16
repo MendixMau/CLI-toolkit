@@ -9,7 +9,7 @@
 #   .claude/settings.json      denies (push, pkill, secrets reads, toolkit edits, --no-verify) + BG wait ceiling 0
 #   .mcp.json                  server `mendix`: http, ${MENDIX_MCP_URL}, Authorization: Bearer ${MENDIX_MCP_TOKEN}
 #   .mendix-port               a free local port for bin/mendix-serve.sh (only when no server/URL is given)
-#   bin/                       mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh mendixcli-pack.sh
+#   bin/                       mendix-serve.sh mendix-gate.sh row.sh mendix-constants.sh
 #                              mendix-linux mendix-container.sh (container mode, image from project-bin/ham-linux.Dockerfile)
 #                              mcp-call.py run-settings.scm
 #   tests/lib.js, scripts/, .gitignore lines
@@ -156,7 +156,6 @@ EOF
 | MCP server | \`.mcp.json\` server \`mendix\` → tools \`mcp__mendix__read\` (dry run), \`mcp__mendix__apply\` (one transaction) | \`bin/mendix-serve.sh start|stop|status|env\`; defers to a server already on the port. **Cloud session, or any session started before \`eval "\$(bin/mendix-serve.sh env)"\`** (\`mendix\` reports INVALID_CONFIG, no \`mcp__mendix__*\` tools): \`bin/mcp-call.py read|apply '<forms>'\` — it reads \`.mendix-port\` and the token file itself |
 | Row scripts | \`scripts/<row>.scm\` | line 1 \`(import (scheme base) (mendix))\`, no \`(save!)\` |
 | Gates | \`bin/mendix-gate.sh check|build|all <row>\` | log \`docs/progress/GATE-LOG.tsv\` |
-| Context packs | \`bin/mendixcli-pack.sh <Module> <row> --out docs/packs/<Module>-<row>.md\` | |
 | Tests | \`tests/\` with \`tests/lib.js\` (Playwright) | foreground |
 | Module briefs | \`architecture/modules/<Module>/\` | one \`module-brief.md\` per module |
 | Wireframes | \`design/wireframes/\` | |
@@ -257,9 +256,9 @@ if _port="$(mxtk_mendix_port_ensure "$PROJECT_DIR" "$PY")"; then say "created .m
 
 # ---------- 6. project scripts, tests lib, scripts/, .gitignore ----------
 mkdir -p "$PROJECT_DIR/bin" "$PROJECT_DIR/scripts" "$PROJECT_DIR/tests"
-for f in mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh mendixcli-pack.sh mcp-call.py run-settings.scm mendix-linux mendix-container.sh mendix-java.sh mendix-bin.sh mendix-postgres-run.sh judge-app.sh judge-video.js judge-report.js judge-report.template.html; do
+for f in mendix-serve.sh mendix-gate.sh row.sh mendix-constants.sh mcp-call.py run-settings.scm mendix-linux mendix-container.sh mendix-java.sh mendix-bin.sh mendix-postgres-run.sh judge-app.sh judge-video.js judge-report.js judge-report.template.html; do
   src="$TOOLKIT_ROOT/project-bin/$f"; dst="$PROJECT_DIR/bin/$f"; tmp="$(mktemp)"
-  cp "$src" "$tmp"   # verbatim: mendixcli-pack.sh finds the toolkit itself (PROJECT.md Toolkit:), no machine path baked in
+  cp "$src" "$tmp"   # verbatim: no machine path baked in
   if [ ! -e "$dst" ]; then cp "$tmp" "$dst"; chmod +x "$dst"; say "created bin/$f"
   elif cmp -s "$tmp" "$dst"; then :
   elif git -C "$PROJECT_DIR" diff --quiet -- "bin/$f" 2>/dev/null && git -C "$PROJECT_DIR" ls-files --error-unmatch "bin/$f" >/dev/null 2>&1; then
@@ -274,8 +273,6 @@ case "$_pe" in
   2) say "tests/: using the preinstalled playwright ${MXTK_PLAYWRIGHT_FOUND%% *} (${MXTK_PLAYWRIGHT_FOUND#* }), no package.json"; NEXT_PW="" ;;
   *) NEXT_PW="(cd tests && npm install) once per checkout if node cannot resolve playwright; " ;;
 esac
-# e2e engine (journey rungs, design audits) into tests/e2e/: same delivery sync-project.sh uses; non-fatal here.
-bash "$TOOLKIT_ROOT/bin/install-tests.sh" "$PROJECT_DIR" >/dev/null 2>&1 && say "installed tests/e2e/" || say "skip tests/e2e/ (bin/install-tests.sh failed; run it by hand)"
 # CRLF-safe appends (bin/lib/gitignore-ensure.sh): a Windows-made .gitignore keeps its line ending and is
 # not re-appended an entry it already has.
 . "$TOOLKIT_ROOT/bin/lib/gitignore-ensure.sh"

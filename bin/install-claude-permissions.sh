@@ -64,7 +64,7 @@
 # joins it against the pages bin/exec.sh built. It ignores every non-image Read, never blocks,
 # and exits 0 even when look-ledger.sh is not installed yet (it logs that once).
 #
-# MERGE PATTERN reused from bin/install-claude-hooks.sh (~line 112-206): Python via
+# MERGE PATTERN (from the since-cut hooks installer): Python via
 # lib/portable.sh's require_py, a timestamped backup before any write, and a merge that keeps
 # every entry already there — hand-written or `mxcli`-seeded — untouched. The one addition: a
 # sidecar file records exactly which allow-list strings THIS script inserted, so --uninstall
@@ -121,8 +121,7 @@
 # Idempotent: re-running --install after everything is already present changes nothing (both
 # files are rewritten byte-for-byte the same). Called from bin/init-project.sh at scaffold time
 # and from bin/sync-project.sh in --check mode (both non-fatal), via the shared entry point
-# bin/install-harness-permissions.sh. Bash 3.2 + Python (resolved the same way as
-# install-claude-hooks.sh) — no bash-4 constructs.
+# bin/install-harness-permissions.sh. Bash 3.2 + Python (lib/portable.sh) — no bash-4 constructs.
 set -euo pipefail
 
 # shellcheck disable=SC1091
@@ -195,13 +194,11 @@ _script_rules() {  # $1 = directory, $2... = prefixes ("./bin/", "bash bin/", ..
     # Scripts that record a person's decision about what the agent may do keep prompting: an
     # allow rule would let an agent widen its own permissions (`--profile full` adds a bare
     # `Bash`). init-project.sh is one of them: it runs the harness installer with the profile
-    # PROJECT.md names, which an agent with Edit(/**) can change. install-claude-hooks.sh writes
-    # ~/.claude/settings.json, whose hooks fire in every repo on the machine (`--ceiling` blocks
-    # tool calls everywhere) (#782). Sourced libraries (`_*.sh`) are never run.
+    # PROJECT.md names, which an agent with Edit(/**) can change (#782). Sourced libraries (`_*.sh`) are never run.
     # exec-approval.sh, interview-mode.sh and permission-profile.sh ARE allowed: their plain read
     # runs before every exec (#782). Their writers, `--set` and `--clear`, prompt through the
     # DECISION_ASK rules below; an ask rule beats an allow rule, a bare `Bash` included.
-    case "$n" in _*|init-project.sh|install-claude-permissions.sh|install-harness-permissions.sh|install-claude-hooks.sh) continue ;; esac
+    case "$n" in _*|init-project.sh|install-claude-permissions.sh|install-harness-permissions.sh) continue ;; esac
     for p in "$@"; do printf '%s\n' "Bash($p$n *)"; done
   done
 }

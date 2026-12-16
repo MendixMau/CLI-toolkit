@@ -4,7 +4,7 @@
 #   bin/look-ledger.sh owe <script.mdl>   called by bin/exec.sh after a script lands
 #   bin/look-ledger.sh seen               PostToolUse(Read) hook; reads the hook JSON on stdin
 #   bin/look-ledger.sh status [--shots]   prints one line per owed page: SEEN or OWED (--shots: state, page,
-#                                         and the screenshot that saw it — bin/ready.sh's evidence list)
+#                                         and the screenshot that saw it — once ready.sh's evidence list, cut in lean-2)
 #   bin/look-ledger.sh reshoot [Module] [--all]
 #                                         which pages a polish round must re-shoot (390 + 1280): the pages
 #                                         built after their last seen LOOK, plus every page when a layout,
@@ -370,8 +370,8 @@ RESHOOT_ROWS2
 # copy of the repo reported Stage 5 MANUAL for a build with 0 of ~78 pages ever looked at. The ledger
 # itself stays ignored (it is append-only machine state, rewritten on every Read); this summary sits in
 # docs/progress/ beside RESUME.md, which is tracked, instead of beside the ledger — a file inside an
-# ignored directory cannot be re-included by a .gitignore negation. Producers: bin/ready.sh (every run)
-# and close-task.sh (every work boundary, before its `git commit`). Consumer: gate-check.sh Stage 5,
+# ignored directory cannot be re-included by a .gitignore negation. Producer: `summary --write`, run by
+# hand at a close (skills/close-the-loop.md step 6; ready.sh and close-task.sh were cut in lean-2). Consumer: gate-check.sh Stage 5,
 # when the ledger is absent from the checkout. "seen" here is the raw ledger (a screenshot opened);
 # gate-check also credits PROOF-OF-LOOK citations and waivers, so it reads the unseen rows, not the count.
 #   as-of   <iso>  owed <N>  seen <K>  unseen <N-K>

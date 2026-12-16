@@ -2249,8 +2249,8 @@ stage4_closing_rows() {
 #
 # A checkout without the ledger (#T3, two field runs 2026-11): .claude/loop/ is git-ignored, so a
 # copy of the repo has no owed.tsv and used to stay MANUAL over a build with 0 of ~78 pages looked
-# at. docs/progress/look-summary.tsv is the TRACKED summary look-ledger.sh writes (bin/ready.sh,
-# close-task.sh); its `unseen` rows are judged exactly like OWED ledger rows below, so PROOF-OF-LOOK
+# at. docs/progress/look-summary.tsv is the TRACKED summary `look-ledger.sh summary --write` writes
+# (skills/close-the-loop.md step 6; ready.sh and close-task.sh were cut in lean-2); its `unseen` rows are judged exactly like OWED ledger rows below, so PROOF-OF-LOOK
 # citations and waivers still clear them. MXTK_LOOK_MODULE=<Module> scopes the check to one module
 # (bin/ready.sh --module); unset, nothing changes.
 check_stage_5() {
@@ -2501,7 +2501,7 @@ check_stage_6() {
   if [ -r "$TOOLKIT_DIR/bin/lib/ready-claims.sh" ]; then
     . "$TOOLKIT_DIR/bin/lib/ready-claims.sh"
     if ! rcf="$(mxtk_ready_claim_faults "$PROJECT_DIR")"; then
-      echo "FAIL|READY claimed without bin/ready.sh ($(printf '%s\n' "$rcf" | grep -c .) line(s)): $(printf '%s\n' "$rcf" | head -3 | tr '\n' ';' | sed 's/;$//') — remove the hand-written line (bin/ready.sh is not usable on the Mendix CLI route — ROUTING-MENDIXCLI.md)"
+      echo "FAIL|READY claimed by hand ($(printf '%s\n' "$rcf" | grep -c .) line(s)): $(printf '%s\n' "$rcf" | head -3 | tr '\n' ';' | sed 's/;$//') — remove the hand-written line; report done in docs/progress/STAGE6-CLOSE.md (ROUTING-MENDIXCLI.md)"
       return
     fi
   fi
@@ -2724,14 +2724,14 @@ check_build_ready() {
   # These are installed by init-project.sh — a project missing them predates that,
   # or someone deleted them.
   local missing_net="" s
-  for s in mendix-serve.sh mendix-gate.sh mendixcli-pack.sh row.sh; do  # Mendix CLI fork: git + one-transaction apply replace the mxcli snapshot/exec net
+  for s in mendix-serve.sh mendix-gate.sh row.sh; do  # Mendix CLI fork: git + one-transaction apply replace the mxcli snapshot/exec net
     [ -f "$PROJECT_DIR/bin/$s" ] || missing_net="$missing_net $s"
   done
   if [ -n "$missing_net" ]; then
     echo "  ✗ crash net incomplete, missing:$missing_net — run bin/init-project.sh (or bin/sync-project.sh)"
     fails=$((fails+1))
   else
-    echo "  ✓ Mendix CLI net present (mendix-serve / mendix-gate / mendixcli-pack / row)"
+    echo "  ✓ Mendix CLI net present (mendix-serve / mendix-gate / row)"
   fi
 
   # 4. At least one module brief exists (JIT — the first module's brief must be ready)
@@ -4756,7 +4756,7 @@ if { [ "$WRITE_HTML" = "1" ] || [ "$_single_query" = "1" ]; } && [ -n "$REGISTER
   # "· last exec <date>" (#767): the newest docs/BUILD-LOG.md row this readout saw. Read back by
   # mxtk_stage_stale_note below and in status.sh, so a build that keeps exec-ing after its last
   # gate-check run is told its readout is stale. Inside the parenthesis on purpose: status.sh,
-  # token-burn.sh and obligation-check.sh parse only the "**Stage N" prefix.
+  # obligation-check.sh parses only the "**Stage N" prefix.
   _last_exec=""
   command -v mxtk_build_log_last_date >/dev/null 2>&1 && _last_exec="$(mxtk_build_log_last_date "$BUILD_LOG")"
   _stamp=" (derived by gate-check on $(date -u +%Y-%m-%d)${_last_exec:+ · last exec $_last_exec}; re-run it rather than editing this line)."
