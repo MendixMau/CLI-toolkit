@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catalogue — wireframe</title><link rel="stylesheet" href="../ds.css"></head>
+<body data-route="catalogue"><div class="shell"><nav class="sidebar"><div class="logo">Equipment Loans</div><a href="#/catalogue" class="active">Catalogue</a><a href="#/my-loans" class="">My loans</a><a href="#/my-reminders" class="">My reminders</a></nav><main class="main">
+<div class="wf-contract"><p>Page: Equipment.Catalogue</p><p>Page parameter: none — list page</p><p>Reached from: menu; home for Employee</p><p>Drawn as role: Employee</p></div>
+<h1>Catalogue</h1>
+<div class="filters"><div class="field"><label>Search</label><input placeholder="Name" data-bind="b1"></div>
+ <div class="field"><label>Category</label><select data-bind="b2"><option>All</option><option>Laptop</option><option>Monitor</option></select></div></div>
+ <div class="tiles"><div class="card"><b>Dell Latitude 7440</b><br>Laptop · LT-0001<br><span class="badge badge-approved">Available</span><br><br><a class="btn btn-secondary" href="#/equipment-item-detail" data-bind="b3">Details</a></div>
+ <div class="card"><b>Dell U2723QE</b><br>Monitor · MN-0004<br><span class="badge badge-handedout">On loan</span><br><br><a class="btn btn-secondary" href="#/equipment-item-detail" data-bind="b3">Details</a></div></div>
+<table class="bind"><tr><th>Source field / element</th><th>Mendix widget</th><th>Datasource</th><th>Required</th><th>Read-only</th><th>Conditional</th></tr><tr id="b1"><td>Search box</td><td>Text box (search on Name)</td><td>gallery filter</td><td>no</td><td>no</td><td>—</td></tr><tr id="b2"><td>Category filter</td><td>Drop-down filter</td><td>gallery filter</td><td>no</td><td>no</td><td>—</td></tr><tr id="b3"><td>Item tile</td><td>Gallery of Equipment.EquipmentItem</td><td>database, Status != Retired</td><td>—</td><td>yes</td><td>—</td></tr></table>
+</main></div></body></html>
