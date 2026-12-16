@@ -119,7 +119,8 @@ page-bundle cycle in the gotchas), one `shot()`, open the PNG, the four question
 A constant added or a module imported: `bin/mendix-constants.sh body` through apply, `(save!)` alone, start (B-2).
 
 **Demo passwords** (app rule 8). One per session, in the environment only, 12+ characters (CW8465):
-`export DEMO_PW="$(python3 -c 'import secrets; print("Demo-" + secrets.token_urlsafe(12))')"`. Never a file under
+`export DEMO_PW="$(python3 -c 'import secrets; print("Demo-" + secrets.token_urlsafe(12) + "-7q")')"` (the tail: the blank
+app's policy wants a digit, and without one the runtime silently skips the demo user). Never a file under
 `~/.*-secrets` or `~/.mxtk-secrets`: the project's settings deny reads there, and a wrapper that reads one is refused.
 Rows write `"@@DEMO_PW@@"` and are sent as `"$(bin/row.sh body <row> | sed "s|@@DEMO_PW@@|$DEMO_PW|g")"`; journeys read
 `process.env.DEMO_PW` (`tests/lib.js`). The password is stored in the model, so before every commit: remove the demo

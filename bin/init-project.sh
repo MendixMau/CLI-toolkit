@@ -11,11 +11,12 @@
 #   .mendix-port               a free local port for bin/mendix-serve.sh (only when no server/URL is given)
 #   bin/                       mendix-serve.sh mendix-gate.sh row.sh mendix-constants.sh
 #                              mendix-linux mendix-container.sh (container mode, image from project-bin/ham-linux.Dockerfile)
-#                              mcp-call.py run-settings.scm
+#                              mcp-call.py run-settings.scm ui-starter.scm
 #   tests/lib.js, scripts/, .gitignore lines
 # --blank <AppName>: when the project has no .mpr, `mendix create-project` into app/, then make it runnable
 #   (security CheckEverything + run-settings.scm, HAM-BUGS B-1..B-3) with `mendix run-scheme` (run-lisp on 11.16) BEFORE any server
-#   holds it. Without --blank an existing app is left exactly as it is (a harness arm already ran its blank-fix).
+#   holds it, and install the UI starter kit (bin/ui-kit.sh: app shell layout, user bar, theme rules, phone nav).
+#   Without --blank an existing app is left exactly as it is (a harness arm already ran its blank-fix).
 #
 # Idempotent: never overwrites a file that exists (bin/ scripts are refreshed only when they still equal a
 # toolkit copy, i.e. were not edited in the project). Existing .mcp.json / settings.json are merged, not replaced.
@@ -66,14 +67,20 @@ if [ -z "$MPR" ] && [ -n "$BLANK" ]; then
     [ -n "${MENDIX_TOOLCHAIN:-}" ] || [ "$(uname -s)" != Darwin ] || for d in /Applications/*"Studio Pro 11.16"*.app; do [ -d "$d" ] && MENDIX_STUDIO_PRO_ROOT=$d; done  # portability-ok: macOS Studio Pro lookup, Darwin only; elsewhere set MENDIX_TOOLCHAIN or MENDIX_STUDIO_PRO_ROOT
   fi
   [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ] || export MENDIX_STUDIO_PRO_ROOT
+  # the template's demo users (demo_administrator/demo_user) carry literal passwords that a commit would publish, and
+  # the build loop's leak scan only greps \$DEMO_PW (pr-lean2 TOOLKIT-FINDINGS 17:10); the build adds its own per session
   forms="(transform! (car (documents 'ProjectSecurity)) (lambda (root) (with root 'securityLevel 'CheckEverything)))
+(for-each remove-element! (select (unit 'ProjectSecurity) (selector ProjectSecurity (part demoUsers))))
 $(grep -v '^(import' "$TOOLKIT_ROOT/project-bin/run-settings.scm")
 (save!)"
   case "$MENDIX" in *mendix-linux) ;; *) resolve_java25 || exit 2 ;; esac  # container mode never uses the host JDK
   "$MENDIX" "run-$(mendix_lang 2>/dev/null || echo lisp)" "$MPR" -e "$forms" > "$PROJECT_DIR/.init-blank.log" 2>&1 \
     || { echo "init: blank-app fix failed; see .init-blank.log" >&2; exit 2; }
   rm -f "$PROJECT_DIR/.init-blank.log"
-  say "blank app made runnable (security CheckEverything, MicroflowConstants + DB custom settings; HAM-BUGS B-1..B-3)"
+  say "blank app made runnable (security CheckEverything, template demo users removed, MicroflowConstants + DB custom settings; HAM-BUGS B-1..B-3)"
+  # the UI starter kit (bin/ui-kit.sh): app shell, theme rules and phone nav before the first page is built
+  MENDIX_BIN="$MENDIX" "$TOOLKIT_ROOT/bin/ui-kit.sh" "$PROJECT_DIR" | sed 's/^ui-kit:/init: ui-kit:/' \
+    || { echo "init: ui-kit failed (above); the app is runnable without it: rerun bin/ui-kit.sh $PROJECT_DIR" >&2; }
 elif [ -n "$MPR" ] && [ -n "$BLANK" ]; then
   say "skip --blank: ${MPR#"$PROJECT_DIR"/} exists (left untouched)"
 fi
@@ -256,7 +263,7 @@ if _port="$(mxtk_mendix_port_ensure "$PROJECT_DIR" "$PY")"; then say "created .m
 
 # ---------- 6. project scripts, tests lib, scripts/, .gitignore ----------
 mkdir -p "$PROJECT_DIR/bin" "$PROJECT_DIR/scripts" "$PROJECT_DIR/tests"
-for f in mendix-serve.sh mendix-gate.sh row.sh mendix-constants.sh mcp-call.py run-settings.scm mendix-linux mendix-container.sh mendix-java.sh mendix-bin.sh mendix-postgres-run.sh judge-app.sh judge-video.js judge-report.js judge-report.template.html; do
+for f in mendix-serve.sh mendix-gate.sh row.sh mendix-constants.sh mcp-call.py run-settings.scm ui-starter.scm mendix-linux mendix-container.sh mendix-java.sh mendix-bin.sh mendix-postgres-run.sh judge-app.sh judge-video.js judge-report.js judge-report.template.html; do
   src="$TOOLKIT_ROOT/project-bin/$f"; dst="$PROJECT_DIR/bin/$f"; tmp="$(mktemp)"
   cp "$src" "$tmp"   # verbatim: no machine path baked in
   if [ ! -e "$dst" ]; then cp "$tmp" "$dst"; chmod +x "$dst"; say "created bin/$f"
