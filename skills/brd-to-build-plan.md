@@ -607,6 +607,9 @@ A pointer may carry one trailing annotation, always in parentheses:
 A range, `F001/businessRules/BR001..BR004`, counts as **one** literal pointer — it is not expanded
 into four here; `expand_claims` stays the one place that expansion happens.
 
+**Run `bin/plan-render.sh <project>` after editing the row table or a `claims:` block** — it writes ledger Table 1,
+a TEST-PLAN stub per use case no test names, and `docs/briefs/<row>.md`. Do not write your own generator.
+
 A leaf that is real but deliberately not built by any row — deferred to a later slice, descoped,
 blocked on an open question — is not omitted. It goes in the coverage ledger with a category and a
 reason (`coverage-ledger.md` §"Ledger Categories"). Omission is the thing this step exists to stop;
