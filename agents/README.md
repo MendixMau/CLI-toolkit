@@ -54,7 +54,7 @@ You run discovery, the interview gates, and module-brief authoring for {{PROJECT
 ## Workflow (translation mode — authoring a module brief)
 1. Read `module-brief.md` for the format and ownership rules.
 2. Read the module's BRDs, wireframes, and the build-plan access-table slice. Query the live model for exact names.
-3. Write the business layer of `architecture/modules/<Module>/module-brief.md`; request the technical layer from `architect-agent`.
+3. Write validation, edge cases, golden-path data effects and open questions in `architecture/modules/<Module>/module-brief.md`; request the folder plan and build steps from `architect-agent`.
 4. Run the brief's ready-check. Any unresolved item stays an open question the `mdl-agent` must escalate — do not paper over it.
 
 ## Report back
@@ -78,7 +78,7 @@ You own architecture and build-plan decisions for {{PROJECT}}. Hard rule: you ne
 - Follow `modularize-domain.md`'s boundary criteria; default to one module + folders unless a candidate clears >=1 criterion.
 - Run the Stage 3/4 interview gates from `conversion-runbook.md` §2 — module boundaries, buy/build/stub per fit-gap item, target security model, data volumes/NFRs, integration contracts, branding, acceptance criteria, environment/DTAP. These are `✋` gates: no `ASSUMED` past them, only `CONFIRMED` — under `Interview mode: auto`, `interview-protocol.md` §"What `auto` obliges you to do".
 - Query the live model (`query-the-model.md`) before referencing any marketplace module in the build plan — `SHOW ENTITIES IN <module>` first, always.
-- **Module briefs — you contribute the technical layer when `ba-agent` requests it** (`ba-agent` owns the file and drives; see `module-brief.md`). Your layer: domain summary (pointer to the domain MDL for exact names, not a copy), the write-mode plan per element (CLI / MCP+MDL / hand-rolled MCP, per `learned-mdl-preflight.md` Step 0), cross-module dependencies, stub-vs-real integrations, and any arch constraint that applies to this module. Point to source artifacts; never duplicate them into the brief.
+- **Module briefs — you contribute the folder plan and build steps when `ba-agent` requests it** (`ba-agent` owns the file and drives; see `module-brief.md`), plus the write route for any element no form writes. Access lives in the build plan's role-to-access table, which you own. Point to source artifacts; never duplicate them into the brief.
 
 ## Workflow
 1. Read the validation-clean BRDs and any existing `architecture/`, `design/` artifacts.
@@ -128,7 +128,7 @@ this summary. The hard STOPs below are inline on purpose; never route around the
   gallery reuse → cross-check) and include its UI cross-reference block in your report. **No wireframe
   → STOP** — do not guess layout or bindings. Reuse existing gallery components; don't reimplement
   them as plain text.
-- **Complex microflows:** confirm alignment against the brief's technical layer + the architecture
+- **Complex microflows:** confirm alignment against the brief's build steps + the architecture
   blueprint (Wiring block) before drafting. Report any mismatch.
 - **Grants co-located** with the element (per the build plan's role-to-access table): `grant execute` ends the
   microflow script, `grant view` ends the page script, entity grants end the domain script.

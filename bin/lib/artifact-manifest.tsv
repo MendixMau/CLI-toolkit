@@ -41,7 +41,8 @@
 #                 journeys/), so a project keeping journeys elsewhere is judged where its journey
 #                 rung actually reads them (#235).
 #                 A path may end in #<heading>: the artifact is a SECTION of that file — a markdown
-#                 heading whose text starts with <heading> (case-insensitive), e.g. the merged
+#                 heading whose text starts with <heading> (case-insensitive) and a separator
+#                 (— – - :), e.g. the merged
 #                 `## Module brief — <M>` section of build-plan.md (artifact-check.sh _art_find).
 #   4 producer    the skill step or script that emits it — the thing a PENDING row tells you
 #                 to run

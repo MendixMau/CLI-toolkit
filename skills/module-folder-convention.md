@@ -116,8 +116,8 @@ amendment rule exists so the fallback doesn't quietly become the convention.
 
 ## Deciding the path
 
-**Normal case: read it from the brief.** `module-brief.md`'s Technical layer carries a
-`### Document folder plan` — the module's feature groups, then one row per document. The
+**Normal case: read it from the brief.** `module-brief.md` carries a
+`## Document folder plan` — the module's feature groups, then one row per document. The
 architect names the groups because that is an architecture decision; the build helper looks the
 document up and copies the path. There is nothing to derive.
 

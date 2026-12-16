@@ -9,8 +9,8 @@
 #   T  test-plan-ids: docs/progress/TEST-PLAN.md, written in 13 of 13 field builds and read by the
 #      journeys obligation and the Stage 6 gate, had no manifest row. Now a required (report) row.
 # Golden input is captured (fixtures/merged-brief/CAPTURE.md). Both bases the check reads are probed:
-# the project root and analysis/<name>/. Positive control: on the base (origin/ui/starter-kit) 9 of 12
-# fail (B1, B4, B5, T1-T4, M1, M2).
+# the project root and analysis/<name>/. Positive control: on the base (origin/ui/starter-kit) 12 of 16
+# fail (B1, B4, B5, B8 x3, T1-T4, M1, M2); B7 is the guard against an over-broad heading match.
 set -uo pipefail
 CHECK="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/bin/lib/artifact-check.sh}"
 [ -r "$CHECK" ] || { echo "no artifact-check.sh at $CHECK"; exit 2; }
@@ -63,6 +63,20 @@ case "$R" in *PRESENT*"analysis/app/architecture/build-plan.md (section"*) ok "B
 P="$(mkp b6)"; : > "$P/architecture/build-plan.md"
 R="$(row "$P" module-brief)"
 case "$R" in *FAULT*) bad "B6 empty plan reported as an empty brief" "$R" ;; *) ok "B6 empty plan: no EMPTY verdict on the section row" ;; esac
+
+# B7: "Module brief" with no separator after it is not the merged form (gate-check's stage4_briefs_missing
+# reads `Module brief — <M>`), so a heading like "Module brief template" does not discharge the row.
+P="$(mkp b7)"; sed 's/^## Module brief — PurchaseRequests$/## Module brief template (to fill per module)/' \
+  "$FX/build-plan.md" > "$P/architecture/build-plan.md"
+R="$(row "$P" module-brief)"
+case "$R" in *PENDING*) ok "B7 '## Module brief template': no separator, PENDING" ;; *) bad "B7" "$R" ;; esac
+# B8: the other separators gate-check accepts (–, -, :) still count.
+for sep in '–' '-' ':'; do
+  P="$(mkp "b8$sep")"; sed "s/^## Module brief — PurchaseRequests\$/## Module brief $sep PurchaseRequests/" \
+    "$FX/build-plan.md" > "$P/architecture/build-plan.md"
+  R="$(row "$P" module-brief)"
+  case "$R" in *PRESENT*"(section"*) ok "B8 separator '$sep': PRESENT" ;; *) bad "B8 separator '$sep'" "$R" ;; esac
+done
 
 echo "== T: TEST-PLAN.md is a required row =="
 P="$(mkp t1)"; cp "$FX/TEST-PLAN.md" "$P/docs/progress/TEST-PLAN.md"

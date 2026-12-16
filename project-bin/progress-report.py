@@ -348,11 +348,11 @@ def load_manifest(toolkit, mode):
     return rows
 
 def _has_heading(path, want):
-    """A markdown heading whose text starts with `want` (case-insensitive): the manifest's `<glob>#<heading>` form."""
+    """A markdown heading whose text starts with `want` (case-insensitive) then a separator (— – - :): the manifest's `<glob>#<heading>` form."""
     want = want.lower()
     for ln in read(path).splitlines():
         m = re.match(r"#+[ \t]+(.*)", ln)
-        if m and m.group(1).lower().startswith(want): return True
+        if m and m.group(1).lower().startswith(want) and re.match(r"[ \t]*(—|–|-|:)", m.group(1)[len(want):]): return True
     return False
 
 def resolve(proj, pattern):

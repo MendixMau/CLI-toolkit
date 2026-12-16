@@ -55,6 +55,7 @@ A missing pointer target is a gap in *that* document — fix it there, never fil
 - **Dependency order:** <N> (depends on: <ModuleA, ModuleB>) · **Build status:** not started | in progress | gated
 - **Pointers:** BRD <F00N file> · plan rows <NN–MM> · access: plan Step 6 table · screens:
   design/interaction-model.md (<role homes>) · tests: TEST-PLAN.md <T-ids for this module>
+- **Write route:** none — every element goes through `apply` | <element: by hand, who, why>
 
 ## Field-level validation & edge cases
 | Field / action | Rule (BRD R-nn where it exists) | Error path the user sees |
@@ -105,6 +106,8 @@ A missing pointer target is a gap in *that* document — fix it there, never fil
       its error-path rows
 - [ ] Every create/change action this phase builds has a golden-path row naming its associations
 - [ ] No open business question blocks the elements in this build phase
+- [ ] Write route stated for every element no Lisp form writes (usually "none: every element goes
+      through `apply`")
 - [ ] Folder plan names the module's feature groups and covers every document to be built
 - [ ] Build steps has a row for every document to be built in this phase, and every Reads
       name resolves in one `mcp__mendix__read` of its view

@@ -290,11 +290,16 @@ _art_journey_dir() {
 }
 
 # _art_has_heading <file> <text> — a markdown heading (any level) whose text starts with <text>,
-# case-insensitive, CRLF tolerated. Returns 0 when found.
+# case-insensitive, CRLF tolerated, followed by a separator (— – - :), the same shape gate-check.sh's
+# stage4_briefs_missing reads (`## Module brief — <M>`); "## Module brief template" is not one.
 _art_has_heading() {
   awk -v want="$2" 'BEGIN { want = tolower(want) }
     { l = $0; sub(/\r$/, "", l) }
-    l ~ /^#+[ \t]+/ { sub(/^#+[ \t]+/, "", l); if (index(tolower(l), want) == 1) { found = 1; exit } }
+    l ~ /^#+[ \t]+/ { sub(/^#+[ \t]+/, "", l)
+      if (index(tolower(l), want) == 1) {
+        rest = substr(l, length(want) + 1)
+        if (rest ~ /^[ \t]*(—|–|-|:)/) { found = 1; exit }
+      } }
     END { exit !found }' "$1"
 }
 
