@@ -25,5 +25,6 @@ DONE-CHECK: <the exact command and the line that must come back, or the denomina
 output file must start with — e.g. `bin/mendix-gate.sh check <row>` → `0 errors`;
 "<Module> — 15 of 15 pages reviewed at 1280 and 390">
 
-REPORT: <shape of the final reply — the done-check line verbatim, counts, findings with
+REPORT: <the output file it writes and that file's shape (path, first line, sections), then the
+shape of the final reply — the done-check line verbatim, counts, findings with
 file:line, every choice this brief did not dictate, open questions as `question` blocks>

@@ -47,14 +47,18 @@ Every default below is what the harness does when the call says nothing; what ea
 will generate it from the plan row once branch `lean/plan-render` merges): ROW; CLAIMS (what it may
 write, what it must not touch); READ (named files, by section or line range); SKILLS (at most 3,
 each with its section); DONE-CHECK (the exact command and the line it must print, or the
-denominator line the output starts with); REPORT. Never "read these N skills" or "read the
+denominator line the output starts with); REPORT (the output file and its shape, and the final
+reply). Never "read these N skills" or "read the
 toolkit": upstream helpers read ~109k tokens at start and needed 15–20k; the lean-2 LOOK brief
 named three whole skills (worked count: `dispatching-detail.md` § "Helper start").
 
-**Wait by notification, never by polling.** Launch each helper in the background (an `Agent` call
-with `run_in_background`, or `claude -p … > out` through Bash with `run_in_background: true`), then
-build the next critical-path row. When your own work runs out, end the turn: the completion notice
-wakes you, and you read the helper's report or the tail of its output file. No `sleep`, no
+**Wait by notification, never by polling.** A helper the lead runs alongside its own work (Stage-5
+side work) starts in the background (an `Agent` call with `run_in_background`, or `claude -p … > out`
+through Bash with `run_in_background: true`); a lane of independent units with nothing else to do
+is still rule 4's one foreground batch. The lead does not stop to wait: it builds the next
+critical-path row. When its own work runs out, it ends the turn and the completion notice wakes it;
+it reads the helper's report or the tail of its output file. In headless (`-p`) runs that depends on
+`CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` (`mendixcli-build-loop.md`). No `sleep`, no
 `until …; do sleep`, no `pgrep`/`ps`/`ls` checks between notices. Cost: the lean-2 lead spent 263 of
 505 minutes (52%) waiting in 43 poll calls, and each call re-read 370–470k cached tokens.
 
