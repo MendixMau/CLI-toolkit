@@ -304,7 +304,7 @@ second copy of it; when the two disagree, that skill wins.
 
 | Missing / stale | Assess against instead | Report line |
 |---|---|---|
-| No wireframe for a page | design-system specs + the brief's screen intent; if neither, §4d's unaided-judgement rubric | `⚠ No wireframe for <Page> — visual verdict from <design system \| unaided rubric>` |
+| No wireframe for a page | design-system specs + the screen's `interaction-model.md` row; if neither, §4d's unaided-judgement rubric | `⚠ No wireframe for <Page> — visual verdict from <design system \| unaided rubric>` |
 | No design system either | §4d rubric rows 1–9 + Atlas conventions. **Every page still gets a written verdict** | `⚠ No design system — visual verdict is unaided judgement, rubric rows cited` |
 | No StyleGallery | 4e's question survives without it: is any component on this page a hand-rolled version of something the app already builds elsewhere? Compare against sibling pages | `⚠ No StyleGallery — reuse checked against sibling pages, not a gallery` |
 | No module brief | 4c and 4d run unchanged. For 4f, fall back to the BRD, then to the requirements the module was built from, then to the build-plan row | `⚠ No brief for <Module> — intent taken from <BRD \| build plan>; scope may be wider than reviewed` |
@@ -315,10 +315,7 @@ second copy of it; when the two disagree, that skill wins.
 | An instrument faulted (exit 2) rather than being absent | the fault is a **handoff to judgement**, not an exemption: assess that dimension by hand and report both — the fault, and your verdict | `⚠ <instrument> FAULTED — <dimension> assessed by hand instead; see finding <n>` |
 | Something is missing that this table does not list | the same three rules: name it, substitute the best remaining yardstick, still deliver a verdict | `⚠ <what> missing — assessed against <what instead>` |
 
-**The last row is the important one.** This table cannot enumerate every way a project can be
-half-wired. When you meet a gap it does not cover, the answer is never "not applicable" or a
-silent skip — it is to say what is missing and then use your own judgement against the
-requirements and the process, exactly as the named rows do.
+Why the catch-all row matters most (it restates `degrade-to-judgement.md`): `module-review-detail.md` MR-12.
 
 ---
 
