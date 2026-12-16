@@ -106,7 +106,7 @@ skills/app-analysis.md	cut	UNREVIEWED
 skills/assess-migration.md	cut	UNREVIEWED
 skills/bug-submission-checklist.md	cut	UNREVIEWED
 skills/build-company-brain.md	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
-skills/build/**	cut	HAM-PORT.md "What was cut" (runs or teaches mxcli/MDL/Studio Pro)
+skills/build/**	cut	LEAN.md "skills 151 to 81" (generated rules, examples)
 skills/change-review.md	pending	added upstream after the fork point 7d7594b0 — port it, or make it a `cut` with a reason
 skills/cloud-dev-environment.md	cut	UNREVIEWED
 skills/company-brain.md	cut	UNREVIEWED
