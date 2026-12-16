@@ -137,7 +137,7 @@ UI check 1 read PASS at "1280/900/390" while the 900 px compare sat in `notRun`.
 
 ### 3. Does it work (`works`)
 **Demo data first**: as each role on the seeded runtime, every inbox, list and dashboard panel its menu opens has
-items (`node bin/demo-coverage.js`, PR #83, where the project has it; else count by hand, N of M pages). Each empty
+items (`project-bin/demo-coverage.js`, installed as `bin/demo-coverage.js`, where the project has it; else count by hand, N of M pages). Each empty
 list = P1 in `works` unless `tests/demo-coverage-skip.tsv` gives a reason; the report or counts are the evidence.
 Failure: the CFO's empty inbox graded the UI poor (pr-lean2 judge 4).
 Pick the **main business process** from the BRDs/use cases (write which and why). Run it start to finish on the
