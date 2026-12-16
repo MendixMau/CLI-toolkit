@@ -44,10 +44,13 @@ mkp() {
   git -C "$d" init -q && git -C "$d" add -A && git -C "$d" commit -qm model
   echo "$d"
 }
-# report <dir> <body-lines>: a Core review stamped at HEAD, with a 1280 shot of Core.Home.
+# report <dir> <body-lines> [open totals]: a Core review stamped at HEAD, with 1280 and 390 shots of
+# Core.Home, written as the visual round asks (bin/lib/visual-round.sh): an independent reviewer and
+# its open totals (default 0 and 0; a report whose prose leaves a P2 open says so).
 report() {
-  local d="$1" h; h="$(git -C "$d" rev-parse --short HEAD)"; shot "$d/design/ui-reviews/shots/Home-1280.png"
+  local d="$1" h; h="$(git -C "$d" rev-parse --short HEAD)"; shot "$d/design/ui-reviews/shots/Home-1280.png"; shot "$d/design/ui-reviews/shots/Home-390.png"
   { echo "<html><body><p>1 of 1 pages reviewed in Core</p><p>VALID AT: $h</p>"
+    echo "<p>Reviewer: review-agent — did not build Core</p><p>Open totals P1: 0 · P2: ${3:-0}</p>"
     echo "<p>Core.Home · yardstick: vs wireframe design/wireframes/Home.html</p>"
     echo "<p>PROOF-OF-LOOK: Core.Home = shots/Home-1280.png</p>"
     printf '%s\n' "$2"; echo "</body></html>"; } > "$d/design/ui-reviews/ui-review-Core.html"
@@ -57,7 +60,7 @@ DIV='<p>Findings P2 Home still diverges from the wireframe: plain text KPIs, no 
 echo "== W: structural divergence from the wireframe =="
 P="$(mkp w1)"; report "$P" "$DIV"; O="$(ob "$P")"
 case "$(row "$O" look)" in *FAULT*"NO WIREFRAME-MATCH: Core.Home"*) ok "W1 PackTrack's P2 prose with no marker: FAULT, not PASS" ;; *) bad "W1" "$(row "$O" look)" ;; esac
-report "$P" "$DIV<p>WIREFRAME-MATCH: Core.Home = diverges: plain text KPIs, no KPI tiles, missing lists</p>"; O="$(ob "$P")"
+report "$P" "$DIV<p>WIREFRAME-MATCH: Core.Home = diverges: plain text KPIs, no KPI tiles, missing lists</p>" 1; O="$(ob "$P")"
 case "$(row "$O" look)" in *FAIL*"Core(structural divergence from the wireframe: Core.Home(plain text KPIs"*) ok "W2 diverges: look FAIL, severity P2 notwithstanding" ;; *) bad "W2" "$(row "$O" look)" ;; esac
 case "$O" in *"WIREFRAME: 0 of 1 looked-at page(s)"*) ok "W2 denominator line: 0 of 1" ;; *) bad "W2 denominator" "$(rows "$O" look)" ;; esac
 G="$(bash "$GATE" --no-html "$P" 5 2>/dev/null | grep '^Stage 5')"
@@ -65,9 +68,12 @@ case "$G" in *FAIL*"structural divergence"*"Core.Home"*) ok "W3 Stage 5 (module 
 printf 'Accepted divergence Core/Home: KPI strip deferred to release 2 — ASSUMED (auto-mode)\n' >> "$P/PROJECT.md"; O="$(ob "$P")"
 case "$(row "$O" look)" in *FAIL*) ok "W4 ASSUMED acceptance outside auto mode does not count" ;; *) bad "W4" "$(row "$O" look)" ;; esac
 sed -i.bak 's/^Interview mode: steering/Interview mode: auto/' "$P/PROJECT.md"; rm -f "$P/PROJECT.md.bak"; O="$(ob "$P")"
-case "$(row "$O" look)" in *PASS*"1 of 1"*) ok "W5 ASSUMED acceptance under Interview mode: auto discharges it" ;; *) bad "W5" "$(row "$O" look)" ;; esac
+case "$(row "$O" look)" in *FAIL*"structural divergence"*) ok "W5 visual round: an ASSUMED acceptance under auto no longer discharges it (PR #85)" ;; *) bad "W5" "$(row "$O" look)" ;; esac
+# W5o: the same report dated before the visual round (2026-12-12) keeps round 4's reading.
+mv "$P/design/ui-reviews/ui-review-Core.html" "$P/design/ui-reviews/ui-review-2026-12-12-Core.html"; O="$(ob "$P")"
+case "$(row "$O" look)" in *PASS*"1 of 1"*) ok "W5o a 2026-12-12 report: ASSUMED under Interview mode: auto discharges it" ;; *) bad "W5o" "$(row "$O" look)" ;; esac
 G="$(bash "$GATE" --no-html "$P" 5 2>/dev/null | grep '^Stage 5')"
-case "$G" in *"structural divergence"*) bad "W5 Stage 5 still blocked" "$G" ;; *) ok "W5 ... and releases the Stage 5 module close" ;; esac
+case "$G" in *"structural divergence"*) bad "W5o Stage 5 still blocked" "$G" ;; *) ok "W5o ... and releases the Stage 5 module close" ;; esac
 case "$(rows "$O" look)" in *"ACCEPTED DIVERGENCE AWAITING A PERSON: Core.Home"*) ok "W5b but it is listed as awaiting a person" ;; *) bad "W5b" "$(rows "$O" look)" ;; esac
 OPEN="$(bash -c '. "$1"; mxtk_obligations_report "$2" >/dev/null 2>&1; printf "%s" "$MXTK_OB_OPEN"' _ "$OBCHECK" "$P")"
 case "$OPEN" in *"accepted divergence awaiting a person: Core.Home"*) ok "W5c ... and kept open for the RELEASE CANDIDATE line (MXTK_OB_OPEN)" ;; *) bad "W5c" "$OPEN" ;; esac
@@ -77,8 +83,9 @@ case "$(row "$O" look)" in *PASS*) ok "W6 CONFIRMED acceptance discharges it" ;;
 # W7: fixed in a later pass — an addendum at a NEWER model commit says match; written ABOVE the old
 # section (PackTrack prepends its re-LOOKs), so file order alone would pick the wrong line.
 P="$(mkp w7)"; h1="$(git -C "$P" rev-parse --short HEAD)"; sleep 1
-echo model2 > "$P/App.mpr"; git -C "$P" commit -qam model2; h2="$(git -C "$P" rev-parse --short HEAD)"; shot "$P/design/ui-reviews/shots/Home-1280.png"
-{ echo "<p>1 of 1 pages reviewed in Core</p><p>VALID AT: $h2</p><p>WIREFRAME-MATCH: Core.Home = match</p><p>PROOF-OF-LOOK: Core.Home = shots/Home-1280.png</p>"
+echo model2 > "$P/App.mpr"; git -C "$P" commit -qam model2; h2="$(git -C "$P" rev-parse --short HEAD)"; shot "$P/design/ui-reviews/shots/Home-1280.png"; shot "$P/design/ui-reviews/shots/Home-390.png"
+{ echo "<p>1 of 1 pages reviewed in Core</p><p>Reviewer: review-agent — did not build Core</p><p>Open totals P1: 0 · P2: 0</p>"
+  echo "<p>VALID AT: $h2</p><p>WIREFRAME-MATCH: Core.Home = match</p><p>PROOF-OF-LOOK: Core.Home = shots/Home-1280.png</p>"
   echo "<p>VALID AT: $h1</p><p>WIREFRAME-MATCH: Core.Home = diverges: no KPI tiles</p>"; } > "$P/design/ui-reviews/ui-review-Core.html"
 O="$(ob "$P")"
 case "$(row "$O" look)" in *PASS*) ok "W7 a later pass that says match clears the divergence (newest VALID AT wins)" ;; *) bad "W7" "$(row "$O" look)" ;; esac
@@ -97,7 +104,7 @@ P="$(mkp w11)"; report "$P" "$DIV"; mv "$P/design/ui-reviews/ui-review-Core.html
 git -C "$P" add -A; GIT_COMMITTER_DATE="2026-12-10T08:00:00Z" GIT_AUTHOR_DATE="2026-12-10T08:00:00Z" git -C "$P" commit -qm "re-LOOK appended"
 O="$(ob "$P")"
 case "$(row "$O" look)" in *FAULT*"NO WIREFRAME-MATCH: Core.Home"*) ok "W11 filename 2026-12-09, last commit 2026-12-10: marker owed" ;; *) bad "W11" "$(rows "$O" look)" ;; esac
-P="$(mkp w8)"; rm -f "$P"/design/wireframes/*.html; report "$P" "$DIV"; O="$(ob "$P")"
+P="$(mkp w8)"; git -C "$P" rm -q design/wireframes/Home.html && git -C "$P" commit -q --amend -m model; report "$P" "$DIV"; O="$(ob "$P")"
 case "$(row "$O" look)" in *PASS*) ok "W8 no wireframes: no marker owed" ;; *) bad "W8" "$(row "$O" look)" ;; esac
 
 echo "== L: the sign-in page (captured stock and field copies) =="

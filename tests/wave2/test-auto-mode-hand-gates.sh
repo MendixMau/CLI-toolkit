@@ -35,6 +35,8 @@ mkproj() {
   sleep 1
   printf '<html>\n' > "$d/architecture/blueprint.html"
   printf '<html>\n' > "$d/design/design-system.html"
+  # a design system that meets the Stage 3 floor (bin/lib/ds-floor.sh; captured, fixtures/ds-floor/CAPTURE.md)
+  cp "$(dirname "${BASH_SOURCE[0]}")/fixtures/ds-floor/purchase-requests.ds.css" "$d/design/ds.css"
   printf '<html>\n' > "$d/design/wireframes/orders.html"
   printf '# brief\n' > "$d/architecture/modules/Orders/module-brief.md"
   printf '%s\n' '# Plan' '' \

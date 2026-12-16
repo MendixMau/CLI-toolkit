@@ -1762,6 +1762,14 @@ check_stage_3() {
       return
     fi
   fi
+  # The design-system floor: token groups the kit and pages use, not lines (bin/lib/ds-floor.sh). Owed by
+  # projects whose Stage 3 sign-off is on/after its date, read from the register, never from ds.css.
+  local dsf
+  if [ -r "$TOOLKIT_DIR/bin/lib/ds-floor.sh" ] && ! artifact_waived ds-floor >/dev/null \
+     && ! dsf="$(bash "$TOOLKIT_DIR/bin/lib/ds-floor.sh" "$(dirname "$wireframes_dir")" "${REGISTER:-/dev/null}")"; then
+    echo "FAIL|design system below the floor: ${dsf#FAIL — } — define them in ds.css (design-artifacts.md, \"Design-system floor\"); to excuse it: gate-check.sh <project> --waive artifact/ds-floor --reason \"...\""
+    return
+  fi
   # The assembled prototype, where there is one: check-prototype-links.js is design-artifacts.md
   # Step 3b's mechanical half and brd-validation.md check 8 (dead links, orphan screens, unbound
   # controls, screens no use case walks). It exited 1 on a broken copy whose Stage 3 still read

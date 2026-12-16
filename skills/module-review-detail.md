@@ -117,3 +117,9 @@ itself is `degrade-to-judgement.md`. Verbatim:
 half-wired. When you meet a gap it does not cover, the answer is never "not applicable" or a
 silent skip — it is to say what is missing and then use your own judgement against the
 requirements and the process, exactly as the named rows do.
+
+## MR-13 (stage 5, PROOF-OF-LOOK) — Why the citations are checked by script
+
+A CSS export, a `getComputedStyle` dump or a DOM snapshot can never satisfy the PROOF-OF-LOOK check,
+which is the point: the 2026-08-22 escape (verdicts written from declared CSS while the render was
+broken) becomes mechanically impossible to repeat, not just prohibited in prose.
