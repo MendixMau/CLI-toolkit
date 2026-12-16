@@ -12,15 +12,17 @@ cloud session builds with the same CLI:
 
 ```sh
 export MENDIX_CLI_INSTALL_URL='<the install.sh link you were given>'
-curl -fsSL "$MENDIX_CLI_INSTALL_URL" | sh -s -- --version <version> --no-modify-path
+export MENDIX_CLI_VERSION=0.0.7-beta      # the version the kit's skills and smoke runs were checked on
+curl -fsSL "$MENDIX_CLI_INSTALL_URL" | sh -s -- --version "$MENDIX_CLI_VERSION" --no-modify-path
 export PATH="$HOME/.local/bin:$PATH"     # or let the script add it: drop --no-modify-path
 mendix --version
-bin/mendix-bin.sh                         # the line the kit's scripts will use
+bin/mendix-bin.sh                         # in a project (project-bin/mendix-bin.sh in this repo): the line the kit's scripts will use
 ```
 
 - Unpacks to `~/.local/share/mendix-cli/cli` and links `~/.local/bin/mendix`. Needs curl, no admin rights.
-- Update: run it again with the new `--version`. Remove: `sh -s -- --uninstall`.
-- Windows: the PowerShell installer from the same source, `irm '<the install.ps1 link you were given>' | iex`.
+- Update: run it again with the new `--version`. Remove: `curl -fsSL "$MENDIX_CLI_INSTALL_URL" | sh -s -- --uninstall`.
+- Windows: the PowerShell installer from the same source, `irm '<the install.ps1 link you were given>' | iex`; to pin,
+  `& ([scriptblock]::Create((irm '<the install.ps1 link you were given>'))) -Version 0.0.7-beta`.
 - A binary you were handed as a zip works too: put it on PATH or set `MENDIX_BIN` to it.
 - A curl install carries no quarantine flag, so the macOS rc 137 kill of an unzipped binary does not happen.
 - `mendix agents setup` registers the CLI's MCP server with every coding agent it finds (Claude Code, Codex, Copilot,

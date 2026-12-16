@@ -1075,7 +1075,7 @@ esac
 
 # Mendix CLI (HAM fork): the binary every project-bin script will use, and its version. Resolution is
 # project-bin/mendix-bin.sh (MENDIX_BIN, then ${MENDIX_ENGINE_DIR:-~/Mendix/engine}/mendix-cli/mendix, then PATH, then
-# ~/.local/bin/mendix from the channel installer, ham/INSTALL-CLI.md).
+# ~/.local/bin/mendix from the install script, ham/INSTALL-CLI.md).
 _mb="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../project-bin/mendix-bin.sh"
 if [ -f "$_mb" ]; then
   if _mbl="$(bash "$_mb" 2>&1)"; then ok "$_mbl"; else warn "$_mbl"; fi
