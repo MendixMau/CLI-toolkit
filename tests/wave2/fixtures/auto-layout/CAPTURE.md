@@ -9,6 +9,9 @@ the exact pipe `bin/mendix-gate.sh layout` sends: `project-bin/layout-app.scm` w
 | run-blank-first.txt | `mendix create-project --app-name LayoutKit` | first layout: 1 own module (Administration is fromAppStore), the template's MyFirstLogic moved, `(saved saved)` |
 | run-fleetfield-rerun.txt | copy of the fleetfield build's app, after one layout | the re-run: `(revisions 0 0)`, nothing moved (idempotent), still `(saved saved)` |
 | run-errors-not-saved.txt | blank app + `ACT_Broken` (a change step on an undefined variable) | `(errors ((MyFirstModule 2)))`, value `not-saved`, no `(saved ...)` |
+| run-blank-rerun-nochange.txt | the same blank app, second run | `(revisions 0 0)` + `(saved saved)`: nothing moved; only `.mendix-cache` changed on disk, no project file (cksum of every file before/after) |
+| run-unbound.txt | blank app, the script with `layout-microflow!` renamed to `layout-microflow-unbound!` (0.0.7-beta binds the real name; no 11.16 CLI here) | MML1011 "... isn't bound", exit 64: the gate's SKIP path |
+| check-could-not-run.txt | an empty `.mpr` | `mendix check` exit 1 with no diagnostics summary (SqliteFailure): the gate reports COULD NOT RUN, not errors |
 | check-fleetfield-after.txt | fleetfield copy, after the layout | `mendix check --gnu --fail-on error`: 0 errors (138 warnings, as before) |
 | check-errors.txt | the ACT_Broken app | exit 1, 2 errors (CE0109, CE7710): the gate refuses the layout |
 | positions-ACT_Posting_Retry-{before,after}.txt | fleetfield `FleetSync.ACT_Posting_Retry` | `(kind x y)` of every object (`relativeMiddlePoint`), read with a select over `objectCollection`/`objects` |

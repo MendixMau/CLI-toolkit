@@ -9,8 +9,9 @@
 #          the project once deleted the whole project folder. The ~370 MB zip is deleted afterwards unless --keep.
 #   all    check, then build.
 #   layout [--domain-models]  Studio Pro's auto layout (bin/layout-app.scm) on every microflow/nanoflow/rule of the app's own
-#          modules, then (save!) and check. A WRITE: the lead only, at module close and before the release build; refused on
-#          check errors and while bin/mendix-serve.sh holds the project (then: layout --body through apply, (save!), check).
+#          modules, then (save!) and check. A WRITE: the lead only, at module close and at Stage 6 start; refused on check
+#          errors and while bin/mendix-serve.sh holds the project (then: layout --body through apply, (save!), check).
+#          No change: no GATE-LOG row (Stage 6 proofs stay fresh). No layout-microflow! in this CLI: SKIP, exit 0.
 #   build release | build <App>:release | build ... --run   also START the package once (unzipped in the same temp dir, its own free ports,
 #          a random admin password): PASS only when the runtime logs "successfully started", / answers, and the log
 #          has no "Could not find value for constant"; then it is stopped. No Java or no Python: says
@@ -188,17 +189,31 @@ do_build() {
 
 # do_layout: bin/layout-app.scm through one run-scheme with (save!) last, only from a 0-error check and only when the run
 # left no error in the app's own modules; then the check gate. The script's own header says why Marketplace modules are left out.
+# A run that moved nothing ((revisions 0 0): its (save!) writes no project file, V 0.0.7-beta) prints "layout: PASS (no
+# change)" and writes NO GATE-LOG row and runs no check: gate-check.sh treats any newer GATE-LOG row as a model change
+# that makes the Stage 6 proofs stale. A CLI without layout-microflow! (the 11.16 run-lisp builds): SKIP, exit 0.
 do_layout() {
   merge_marker layout || return 1
   [ -f "$(dirname "$0")/layout-app.scm" ] || { echo "mendix-gate: no bin/layout-app.scm (run the toolkit's sync-project.sh)" >&2; return 2; }
   if "$(dirname "$0")/mendix-serve.sh" status >/dev/null 2>&1; then
     echo "mendix-gate: the MCP server holds the project; (save!), then apply 'bin/mendix-gate.sh layout --body', then (save!) alone when its (errors) is (), then bin/mendix-gate.sh check $row" >&2; return 2
   fi
-  "$MENDIX" check "$mpr" --gnu --fail-on error >/dev/null 2>&1 || { echo "GATE layout REFUSED: mendix check is not at 0 errors before the layout; fix those first, nothing applied"; note layout REFUSED 0; return 1; }
+  cout=$("$MENDIX" check "$mpr" --gnu --fail-on error 2>&1); crc=$?
+  # exit 1 is "errors found" only with a diagnostics summary: an .mpr check cannot open also exits 1 (SqliteFailure, 0.0.7-beta)
+  [ $crc = 1 ] && ! echo "$cout" | grep -q 'mendix check: diagnostics: [1-9][0-9]* error' && crc=2
+  case $crc in
+    0) ;;
+    1) echo "GATE layout REFUSED: mendix check is not at 0 errors before the layout; fix those first, nothing applied"; note layout REFUSED 0; return 1 ;;
+    *) echo "GATE layout COULD NOT RUN: mendix check exit $crc; nothing applied"; echo "$cout" | tail -10; note layout FAULT 0; return 2 ;;
+  esac
   t0=$(date +%s)
   out=$( { layout_scm; printf '(list la-result (if (null? la-errors) (save!) (quote not-saved)))\n'; } | "$MENDIX" "run-$(mendix_lang)" "$mpr" - 2>&1 | grep -v '^Picked up'); t=$(( $(date +%s) - t0 ))
+  if echo "$out" | grep -qE "'layout-(microflow|domain-model)[^' ]*' isn't bound|[Uu]nbound[^(]*layout-(microflow|domain-model)"; then
+    echo "layout: SKIP (needs Mendix CLI 0.0.7-beta+: this CLI has no layout-microflow!)"; return 0
+  fi
   res=$(echo "$out" | grep -o '(flows [0-9]*) (domain-models [0-9]*) (errors .*)) #' | sed 's/) #$//' | tail -1)
   case "$out" in
+    *"(revisions 0 0)"*"(saved saved)"*) echo "layout: PASS (no change): ${res:-nothing moved} (${t}s); nothing written, no check, no GATE-LOG row" ;;
     *"(saved saved)"*) echo "GATE layout PASS: ${res:-laid out} (${t}s); saved"; note layout PASS "$t"; do_check ;;
     *) echo "$out" | tail -20; echo "GATE layout FAIL: the run failed or left errors; nothing saved"; note layout FAIL "$t"; return 1 ;;
   esac
