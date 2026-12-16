@@ -22,7 +22,7 @@ the `journey-proof.md` section it came from; the text is verbatim.
 
 | Instrument | Observed failure |
 |---|---|
-| Model checks (`(diagnostics-of 'M 'error)`, `bin/mendix-gate.sh check`, build) | All three cleared a miswire that made 13,078 calls in 22s, and a pair of integration flows that had **likely never persisted real parsed data since inception** |
+| Model checks (`(diagnostics 'M 'error)`, `bin/mendix-gate.sh check`, build) | All three cleared a miswire that made 13,078 calls in 22s, and a pair of integration flows that had **likely never persisted real parsed data since inception** |
 | Playwright UI spec | Asserted `li.ok` and only *printed* `li.user`; every spec silently ran as `MxAdmin`, bypassing the role grants the specs existed to test |
 | Trace assertion (older harness) | `[].every()` is `true` — the assertion passed on **zero spans**. Same shape applies to any empty-list check |
 | A screenshot | Looked perfect on a step that committed the wrong row (below) |

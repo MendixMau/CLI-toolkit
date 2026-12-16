@@ -307,7 +307,7 @@ inner padding (Atlas `spacing-inner-*-large`, or the project design system's she
 `Style: 'margin-top: NNpx'`, which is off-scale and forbidden by `design-spacing.md`;
 (3) exactly one `RenderMode: H1`, on the page head.
 
-**`(diagnostics-of 'M 'error)` anytime; `apply` only through the lead's one MCP client.** One server
+**`(diagnostics 'M 'error)` anytime; `apply` only through the lead's one MCP client.** One server
 per project, one writer: helpers dry-run with `read` on their own branch and never `apply` onto main.
 
 ---
@@ -389,7 +389,7 @@ ungranted document is reachable by nobody:
 
 ```
 (role-matrix 'GalleryModule)
-(allow-page! 'GalleryModule.Gallery_Home 'GalleryModule.User)
+(allow! 'GalleryModule.Gallery_Home 'GalleryModule.User)
 ```
 
 Measured failure, 2026-08-26: the module was granted to an admin role, there *was* a demo user in

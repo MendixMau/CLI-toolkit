@@ -59,7 +59,7 @@ that never landed; a row can land while the screen is unreachable. Neither subst
 > Field case (a fully non-persistent REST module): `testing-shape-detail.md` TS-3.
 
 **Why Trace exists at all.** A correctly configured import-mapping activity that silently does not
-run is invisible to `(microflow-view 'M.MF)`, to `(diagnostics-of 'M 'error)` and to the gate build. The UI
+run is invisible to `(microflow-view 'M.MF)`, to `(diagnostics 'M 'error)` and to the gate build. The UI
 is green, the page renders, the list is simply empty. Trace is the only instrument that sees it; on Mendix CLI
 there is no OTel equivalent, so read `(app-log 'error)` over the action window and say on the row that Trace did not run.
 
@@ -158,7 +158,7 @@ built yet and claims nothing until it lands.
 
 | Moment | Budget | What runs |
 |---|---|---|
-| **Every apply** | ~1 minute (gate build, `iterative-build-loop.md` → Gate cost) | `read` dry run, `apply`, `(save!)`, `(diagnostics-of 'M 'error)` + `bin/mendix-gate.sh check`. Static STOP-row scan (planned: #349) and human-locked baselines (planned: #348) stay planned. Lint ratchet, snapshot, auto-restore: no Mendix CLI equivalent, skip. |
+| **Every apply** | ~1 minute (gate build, `iterative-build-loop.md` → Gate cost) | `read` dry run, `apply`, `(save!)`, `(diagnostics 'M 'error)` + `bin/mendix-gate.sh check`. Static STOP-row scan (planned: #349) and human-locked baselines (planned: #348) stay planned. Lint ratchet, snapshot, auto-restore: no Mendix CLI equivalent, skip. |
 | **Module done** | minutes | The module's journeys, unit tests if on (row above), the 390 + 1280 LOOK, the polish loop (`module-review.md`). New page or action has a test (planned: #354); that module's server-side security tests (planned: #352). |
 | **Build complete / deploy** | as needed | Every test and journey, once (rows above). Page × role smoke on the production DB engine (planned: #353); full security report (planned: #352); language/RTL layout, multi-language apps only (planned: #354). |
 
@@ -228,7 +228,7 @@ A `TS-n` tag names the section of `testing-shape-detail.md` that holds that row'
 
 | Part | How it goes green while broken | Guard — required, not advisory |
 |---|---|---|
-| **Design system** | **`mendix check: 0 errors` proves the *model* is valid. CSS is not in the model.** No model-side check reads a stylesheet, a `DynamicClasses` class name or whether a selector matches Mendix's HTML (2026-08-26: five defects green in all of them, each found by a screenshot; TS-5). | Run `bin/check-design-portability.sh` at the Stage-3 gate, and make the StyleGallery a **gate** (reachable, opened, looked at) rather than a step — `design-artifacts.md` Step 5b |
+| **Design system** | **`mendix app check: 0 errors` proves the *model* is valid. CSS is not in the model.** No model-side check reads a stylesheet, a `DynamicClasses` class name or whether a selector matches Mendix's HTML (2026-08-26: five defects green in all of them, each found by a screenshot; TS-5). | Run `bin/check-design-portability.sh` at the Stage-3 gate, and make the StyleGallery a **gate** (reachable, opened, looked at) rather than a step — `design-artifacts.md` Step 5b |
 | **Design system** | **A design-system defect is dormant until some widget carries the class** → see `design-artifacts.md` § Before you port a rule, check it can match Mendix's DOM | Exercise the whole system at once on one screen: the StyleGallery, instantiated with the same widgets the real pages use |
 | **Model** | An **uncalled microflow is legal**, so the check reports 0 errors after a whole-document rewrite silently drops another script's call site. An orphan rule would not close it either if it exempts `ACT_` entry-point names (lint rule ids: no Mendix CLI equivalent; use `(usages 'M.MF)` and `(unused-documents 'M)`). A silent exemption is indistinguishable from a clean result. | `(microflow-view 'M.MF)` before any whole-document restatement and diff against the dump; check `(usages 'M.MF)` still lists the callers afterwards. Verify the *effect* in the app, not in the model. |
 | **UI** | A nav click with no landing guard asserts against the **previous** page and screenshots it under the intended page's title — manufacturing *plausible* failures that send you debugging the wrong subsystem (2026-07-30: twelve "Route List" failures, one nav click that never happened) | Every navigation is followed by a **landing assertion** before any other assertion |
@@ -360,7 +360,7 @@ with "click Run in Studio Pro" is no test precondition: it blocks every run on a
 | Start or rebuild the app, keep the data | `(start-app! 'keep-data)` through `apply`, after `(save!)` |
 | Verify it is actually up | `(app-status)`. **Do not infer "up" from the absence of an error.** |
 | Server-side error text (the browser shows only a generic dialog) | `(app-log 'error)` over the action window |
-| Gate build | `bin/mendix-gate.sh check` and `(diagnostics-of 'M 'error)` |
+| Gate build | `bin/mendix-gate.sh check` and `(diagnostics 'M 'error)` |
 
 No Mendix CLI equivalent for the mxcli run flags (`--watch`, `--hub` tunnel, `--test-endpoint`, `--attach`, a
 scratch-copy test run): skip them. If unsure of a form, load server skill `mendix-project` before inventing one.

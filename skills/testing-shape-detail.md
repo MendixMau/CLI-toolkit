@@ -38,7 +38,7 @@ meaning anyone could keep straight.
 
 ## TS-5 (§4 register, Design system row 1) — Full failure column
 
-**`mendix check: 0 errors` proves the *model* is valid. CSS is not in the model.** It says nothing about what the browser renders, nothing about whether a class named in a `DynamicClasses` expression exists, and nothing about whether a rule's selector can match the HTML Mendix emits. `(diagnostics-of 'M 'error)` treats a class name as an opaque string, and no model-side check reads a stylesheet (lint rules: no Mendix CLI equivalent). On a 2026-08-26 field run, five real design-system defects were green in every one of these at the moment each was found — every one was found with a screenshot.
+**`mendix app check: 0 errors` proves the *model* is valid. CSS is not in the model.** It says nothing about what the browser renders, nothing about whether a class named in a `DynamicClasses` expression exists, and nothing about whether a rule's selector can match the HTML Mendix emits. `(diagnostics 'M 'error)` treats a class name as an opaque string, and no model-side check reads a stylesheet (lint rules: no Mendix CLI equivalent). On a 2026-08-26 field run, five real design-system defects were green in every one of these at the moment each was found — every one was found with a screenshot.
 
 ## TS-6 (§4 register, UI reload-and-re-query row) — Full failure column
 

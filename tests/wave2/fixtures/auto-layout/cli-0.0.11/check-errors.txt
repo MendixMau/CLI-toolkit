@@ -1,0 +1,10 @@
+ErrKit.mpr: note: Mendix 11.17.1, MPR v2, read as 11.17.1.
+ErrKit.mpr: note: Read the project's files from the project directory.
+ErrKit.mpr: note: Storage issues:
+mendix app check: storage issues: 0 errors, 0 warnings, 0 deprecations, 3 notes (notes not shown; --info shows them).
+ErrKit.mpr: note: Diagnostics:
+MyFirstModule.ACT_Broken/Action activity {4fc8350f-2b76-4dbe-9915-ed0f9c4aa027}: error: Undefined variable 'Nope'. [CE0109]
+MyFirstModule.ACT_Broken/Action activity {4fc8350f-2b76-4dbe-9915-ed0f9c4aa027}: note: fix: No variable 'Nope' exists; did you mean 'closest'? Fix the step with (change-step! 'doc n ...), or create it earlier.
+MyFirstModule.ACT_Broken/Member change {a528dea2-c01b-48cd-9f83-0807d0ddb082}/Microflows$MemberChange.attribute: error: The selected attribute 'MyFirstModule.X.Y' no longer exists. [CE7710]
+MyFirstModule.ACT_Broken/Member change {a528dea2-c01b-48cd-9f83-0807d0ddb082}/Microflows$MemberChange.attribute: note: fix: Point the reference at an existing attribute, such as 'closest': set the property the diagnostic names with (set-properties! element '((property closest))).
+mendix app check: diagnostics: 2 errors, 22 warnings, 0 deprecations, 2 notes (warnings and notes not shown; -w and --info show them).

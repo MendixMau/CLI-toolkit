@@ -16,7 +16,7 @@ order, a badge rendering at 7.5px instead of 12px (a stylesheet-wide unit error)
 rendering as a full-width bar with its text underneath (a class on the wrong widget carrier),
 white-on-pale-green text (a rule that set `background` and inherited `color`), and a table reading
 "0 to 0 of 0" that led back to a seed microflow silently regressed three scripts earlier. Three of
-the four were invisible to `mendix check`, the review queries and the wireframe comparison, and all four had
+the four were invisible to `mendix app check`, the review queries and the wireframe comparison, and all four had
 already survived a full module review.
 
 ## MR-2 (4a) — The 2026-08-19 escaped pages

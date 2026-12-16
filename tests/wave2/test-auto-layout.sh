@@ -122,19 +122,65 @@ out="$(AL_CHECK="$FX/check-fleetfield-after.txt" AL_RUN="$FX/run-fleetfield-reru
 [ "$rc" = 1 ] && [ ! -e "$WORK/ran" ] && case "$out" in *"GATE layout FAIL: unresolved merge"*) true ;; *) false ;; esac \
   && ok "A6 merge marker: FAIL before any run" || bad "A6 merge marker (rc $rc): $out"
 
+# A7: Mendix CLI 0.0.11-beta, its commands in groups (app check, script run) and its own captures (fixtures/auto-layout/cli-0.0.11)
+cat > "$WORK/stub/mendix11-linux" <<'STUB'
+#!/bin/sh
+# replays 0.0.11-beta: --help lists the groups (so mendix_cmds picks them); `check` and `run-scheme` are unknown there
+case "$1 ${2:-}" in
+  "--help ") printf 'Usage  mendix <group> <command>\n  app check           Check the app\n  script run          Run a Scheme script\n' ;;
+  "app check") cat "$AL_CHECK"; exit "${AL_CHECK_RC:-0}" ;;
+  "script run") cat > "$AL_DIR/stdin.scm"; : > "$AL_DIR/ran"; cat "$AL_RUN"; exit 0 ;;
+  "app build") cat "$AL_BUILD"; exit 12 ;;
+  *) echo "error: unknown command $1" >&2; exit 2 ;;
+esac
+STUB
+chmod +x "$WORK/stub/mendix11-linux"; F11="$FX/cli-0.0.11"
+G11() { MENDIX_BIN="$WORK/stub/mendix11-linux" AL_DIR="$WORK" sh "$WORK/p/bin/mendix-gate.sh" "$@" 2>&1; }
+for lay in . app; do
+  mk "$lay"
+  out="$(AL_CHECK="$F11/check-after.txt" AL_RUN="$F11/run-blank-first.txt" G11 layout n1)"; rc=$?
+  [ "$rc" = 0 ] && case "$out" in *"GATE layout PASS: (flows 1) (domain-models 0) (errors ())"*"; saved"*"GATE check PASS: mendix app check: diagnostics: 0 errors"*) true ;; *) false ;; esac \
+    && ok "A7[$lay] 0.0.11: layout PASS (app-saved, (saved #t)), result named, then app check" || bad "A7[$lay] PASS path (rc $rc): $out"
+  grep -q "(length (diagnostics m 'error))" "$WORK/stdin.scm" && ok "A7[$lay] 0.0.11 gets (diagnostics m 'error) as written" || bad "A7[$lay] script sent: $(grep -o '(diagnostics[^ ]* m' "$WORK/stdin.scm")"
+  mk "$lay"
+  out="$(AL_CHECK="$F11/check-after.txt" AL_RUN="$F11/run-blank-rerun-nochange.txt" G11 layout n2)"; rc=$?
+  [ "$rc" = 0 ] && [ "$(wc -l < "$WORK/p/docs/progress/GATE-LOG.tsv")" -le 1 ] && case "$out" in *"layout: PASS (no change): (flows 1)"*) true ;; *) false ;; esac \
+    && ok "A7[$lay] 0.0.11 (revisions 0 0) + (saved #t): PASS (no change), no GATE-LOG row" || bad "A7[$lay] no-change (rc $rc): $out"
+  mk "$lay"
+  out="$(AL_CHECK="$F11/check-errors.txt" AL_CHECK_RC=1 AL_RUN="$F11/run-blank-first.txt" G11 layout n3)"; rc=$?
+  [ "$rc" = 1 ] && [ ! -e "$WORK/ran" ] && case "$out" in *"GATE layout REFUSED"*) true ;; *) false ;; esac \
+    && ok "A7[$lay] 0.0.11 check errors ('mendix app check: diagnostics: 2 errors'): REFUSED" || bad "A7[$lay] refusal (rc $rc): $out"
+  mk "$lay"
+  out="$(AL_CHECK="$F11/check-after.txt" AL_RUN="$F11/run-errors-not-saved.txt" G11 layout n4)"; rc=$?
+  [ "$rc" = 1 ] && case "$out" in *"GATE layout FAIL"*"nothing saved"*) true ;; *) false ;; esac \
+    && ok "A7[$lay] 0.0.11 a run that left errors: FAIL" || bad "A7[$lay] not-saved (rc $rc): $out"
+  mk "$lay"
+  out="$(AL_CHECK="$F11/check-errors.txt" AL_CHECK_RC=1 G11 check n5)"; rc=$?
+  [ "$rc" = 1 ] && case "$out" in *"GATE check FAIL: mendix app check: diagnostics: 2 errors"*"error: Undefined variable 'Nope'. [CE0109]"*) true ;; *) false ;; esac \
+    && ok "A7[$lay] 0.0.11 check gate FAIL names the summary and the error lines" || bad "A7[$lay] check FAIL (rc $rc): $out"
+done
+# 0.0.11 without MxBuild: the hint names 11.17.1, the 11.18 gap and the 11.17.0 refusal
+mk app; mkdir -p "$WORK/p/app/mprcontents"
+out="$(AL_BUILD="$F11/build-no-toolchain.txt" G11 build n7)"; rc=$?
+[ "$rc" = 1 ] && case "$out" in *"GATE build FAIL"*"toolchain download 11.17.1"*"refuses an 11.17.0 MxBuild"*"no MxBuild 11.18.0"*"MENDIX_ENGINE=11.17"*) true ;; *) false ;; esac \
+  && ok "A7 0.0.11 build without MxBuild: hint names download 11.17.1, the 11.17.0 refusal and the 11.18 gap" || bad "A7 build hint (rc $rc): $out"
+# the 0.0.7 stand-in above got the 0.0.7 name: the shell rewrote (diagnostics m ...) to (diagnostics-of m ...)
+mk app; AL_CHECK="$FX/check-fleetfield-after.txt" AL_RUN="$FX/run-blank-first.txt" G layout n6 >/dev/null
+grep -q "(length (diagnostics-of m 'error))" "$WORK/stdin.scm" && ok "A7 0.0.7 gets (diagnostics-of m 'error)" || bad "A7 0.0.7 script: $(grep -o '(diagnostics[^ ]* m' "$WORK/stdin.scm")"
+
 # L (live, opt-in)
 if [ "${MENDIX_LIVE:-0}" = 1 ]; then
   . "$TK/project-bin/mendix-bin.sh"; resolve_mendix_bin || true
   if [ -x "${MENDIX:-}" ]; then
-    ML="$(mendix_lang)"
+    mendix_cmds   # MX_RUN/MX_CREATE/MX_CHECK: 0.0.11-beta groups (script run) or 0.0.7 flat names (run-scheme)
     pos='(import (scheme base) (mendix)) (map (lambda (o) (let ((e (element o))) (cons (car e) (cdr (assq (quote relativeMiddlePoint) (cdr e)))))) (select (ref (quote MyFirstModule.MyFirstLogic)) (selector Microflows$Microflow (part objectCollection) (part objects))))'
     lv() { mkdir -p "$1/bin"; for f in mendix-gate.sh mendix-bin.sh mendix-java.sh mendix-serve.sh layout-app.scm; do cp "$TK/project-bin/$f" "$1/bin/"; done
-           "$MENDIX" create-project --app-name "$2" --output-dir "$1/app" >/dev/null 2>&1; }
+           "$MENDIX" $MX_CREATE --app-name "$2" --output-dir "$1/app" >/dev/null 2>&1; }
     L="$WORK/live"; lv "$L" LayoutKit
     out="$(MENDIX_BIN="$MENDIX" "$L/bin/mendix-gate.sh" layout live 2>&1)"; rc=$?
-    [ "$rc" = 0 ] && case "$out" in *"GATE layout PASS: (flows 1)"*"saved"*"GATE check PASS: mendix check: diagnostics: 0 errors"*) true ;; *) false ;; esac \
+    [ "$rc" = 0 ] && case "$out" in *"GATE layout PASS: (flows 1)"*"saved"*"GATE check PASS: mendix "*"check: diagnostics: 0 errors"*) true ;; *) false ;; esac \
       && ok "L1 blank app: 1 own flow laid out, saved, check 0 errors" || bad "L1 (rc $rc): $out"
-    p="$("$MENDIX" "run-$ML" "$L/app/LayoutKit.mpr" -e "$pos" -n --value 2>&1 | grep -v '^Picked up' | tail -1)"
+    p="$("$MENDIX" $MX_RUN "$L/app/LayoutKit.mpr" -e "$pos" -n --value 2>&1 | grep -v '^Picked up' | tail -1)"
     [ "$p" = "((StartEvent 110 269) (EndEvent 180 269) (Microflows\$Annotation 292 154))" ] \
       && ok "L2 MyFirstLogic at the captured positions (was StartEvent -88 199)" || bad "L2 positions: $p"
     s1="$(cd "$L/app" && find mprcontents -type f -exec cksum {} + | sort -k3)"
@@ -144,9 +190,9 @@ if [ "${MENDIX_LIVE:-0}" = 1 ]; then
     [ "$s1" = "$s2" ] && [ "$(wc -l < "$L/docs/progress/GATE-LOG.tsv")" = "$n1" ] && case "$out" in *"PASS (no change)"*) true ;; *) false ;; esac \
       && ok "L3 re-run: PASS (no change), no unit changed, no GATE-LOG row" || bad "L3 re-run: $out"
     E="$WORK/err"; lv "$E" ErrKit
-    "$MENDIX" "run-$ML" "$E/app/ErrKit.mpr" -e "(import (scheme base) (mendix)) (create-microflow! 'MyFirstModule '(microflow ACT_Broken (returns Boolean) (1 change Nope (set MyFirstModule.X.Y \"1\")) (2 end \"true\"))) (save!)" >/dev/null 2>&1
+    "$MENDIX" $MX_RUN "$E/app/ErrKit.mpr" -e "(import (scheme base) (mendix)) (create-microflow! 'MyFirstModule '(microflow ACT_Broken (returns Boolean) (1 change Nope (set MyFirstModule.X.Y \"1\")) (2 end \"true\"))) (save!)" >/dev/null 2>&1
     out="$(MENDIX_BIN="$MENDIX" "$E/bin/mendix-gate.sh" layout err 2>&1)"; rc=$?
-    p="$("$MENDIX" "run-$ML" "$E/app/ErrKit.mpr" -e "$pos" -n --value 2>&1 | grep -v '^Picked up' | tail -1)"
+    p="$("$MENDIX" $MX_RUN "$E/app/ErrKit.mpr" -e "$pos" -n --value 2>&1 | grep -v '^Picked up' | tail -1)"
     [ "$rc" = 1 ] && case "$out" in *"GATE layout REFUSED"*) true ;; *) false ;; esac && case "$p" in *"(StartEvent -88 199)"*) true ;; *) false ;; esac \
       && ok "L4 app with errors: REFUSED, nothing moved" || bad "L4 (rc $rc) $out / $p"
   else ok "L skipped (MENDIX_LIVE=1 but no mendix CLI)"; fi
