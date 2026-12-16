@@ -11,10 +11,13 @@
 #   .mendix-port               a free local port for bin/mendix-serve.sh (only when no server/URL is given)
 #   bin/                       mendix-serve.sh mendix-gate.sh row.sh mendix-constants.sh
 #                              mendix-linux mendix-container.sh (container mode, image from project-bin/ham-linux.Dockerfile)
-#                              mcp-call.py run-settings.scm ui-starter.scm
+#                              mcp-call.py run-settings.scm ui-starter.scm layout-app.scm
 #   tests/lib.js, scripts/, .gitignore lines
-# --blank <AppName>: when the project has no .mpr, `mendix create-project` into app/, then make it runnable
-#   (security CheckEverything + run-settings.scm, HAM-BUGS B-1..B-3) with `mendix run-scheme` (run-lisp on 11.16) BEFORE any server
+# --blank <AppName>: when the project has no .mpr, `mendix app create` into app/, then make it runnable
+#   (security CheckEverything + run-settings.scm, HAM-BUGS B-1..B-3) with `mendix script run` (mendix_cmds) BEFORE any server
+#   Engine: on 0.0.11-beta (command groups) with neither MENDIX_ENGINE nor MENDIX_METAMODEL set, init exports
+#   MENDIX_ENGINE=11.17 and says so: 0.0.11 defaults to 11.18, and MxBuild 11.18.0 is not on the Mendix CDN yet (404,
+#   2026-12-16), so an 11.18 app could not be built. Set MENDIX_ENGINE yourself to choose another.
 #   holds it, and install the UI starter kit (bin/ui-kit.sh: app shell layout, user bar, theme rules, phone nav).
 #   Without --blank an existing app is left exactly as it is (a harness arm already ran its blank-fix).
 #
@@ -60,8 +63,13 @@ find_mpr() { MENDIX_PROJECT= find_project_mpr "$PROJECT_DIR" 2>/dev/null || true
 MPR="$(find_mpr)"
 if [ -z "$MPR" ] && [ -n "$BLANK" ]; then
   [ -x "$MENDIX" ] || { echo "init: no mendix at $MENDIX (the CLI is expected at \${MENDIX_ENGINE_DIR:-~/Mendix/engine}/mendix-cli/mendix; move it there or set MENDIX_BIN)" >&2; exit 2; }
-  "$MENDIX" create-project --app-name "$BLANK" --output-dir "$PROJECT_DIR/app" >/dev/null
-  MPR="$(find_mpr)"; [ -n "$MPR" ] || { echo "init: create-project made no .mpr" >&2; exit 2; }
+  mendix_cmds  # MX_CREATE, MX_RUN: 0.0.11-beta's groups or 0.0.7's flat names (project-bin/mendix-bin.sh)
+  if [ "$MX_FORM" = groups ] && [ -z "${MENDIX_ENGINE:-}" ] && [ -z "${MENDIX_METAMODEL:-}" ]; then
+    MENDIX_ENGINE=11.17; export MENDIX_ENGINE
+    say "MENDIX_ENGINE=11.17 for the blank app: this CLI defaults to 11.18, and MxBuild 11.18.0 is not downloadable yet (set MENDIX_ENGINE to choose)"
+  fi
+  "$MENDIX" $MX_CREATE --app-name "$BLANK" --output-dir "$PROJECT_DIR/app" >/dev/null
+  MPR="$(find_mpr)"; [ -n "$MPR" ] || { echo "init: $MX_CREATE made no .mpr" >&2; exit 2; }
   say "created blank app ${MPR#"$PROJECT_DIR"/}"
   if [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ]; then
     [ -n "${MENDIX_TOOLCHAIN:-}" ] || [ "$(uname -s)" != Darwin ] || for d in /Applications/*"Studio Pro 11.16"*.app; do [ -d "$d" ] && MENDIX_STUDIO_PRO_ROOT=$d; done  # portability-ok: macOS Studio Pro lookup, Darwin only; elsewhere set MENDIX_TOOLCHAIN or MENDIX_STUDIO_PRO_ROOT
@@ -74,7 +82,7 @@ if [ -z "$MPR" ] && [ -n "$BLANK" ]; then
 $(grep -v '^(import' "$TOOLKIT_ROOT/project-bin/run-settings.scm")
 (save!)"
   case "$MENDIX" in *mendix-linux) ;; *) resolve_java25 || exit 2 ;; esac  # container mode never uses the host JDK
-  "$MENDIX" "run-$(mendix_lang 2>/dev/null || echo lisp)" "$MPR" -e "$forms" > "$PROJECT_DIR/.init-blank.log" 2>&1 \
+  "$MENDIX" $MX_RUN "$MPR" -e "$forms" > "$PROJECT_DIR/.init-blank.log" 2>&1 \
     || { echo "init: blank-app fix failed; see .init-blank.log" >&2; exit 2; }
   rm -f "$PROJECT_DIR/.init-blank.log"
   say "blank app made runnable (security CheckEverything, template demo users removed, MicroflowConstants + DB custom settings; HAM-BUGS B-1..B-3)"
@@ -123,7 +131,7 @@ Must-haves: bound
      high-quality = journeys + LOOK at 390 and 1280 on every page row. All three run the full journeys and the
      polish loop at module close (skills/iterative-build-loop.md, Pipeline mode). -->
 
-<!-- Gate mode: check = bin/mendix-gate.sh check (mendix check, 0 errors) after every row and
+<!-- Gate mode: check = bin/mendix-gate.sh check (mendix app check, 0 errors) after every row and
      bin/mendix-gate.sh build (MxBuild, output outside the project) at module close, before a test start and at
      Stage 6/7 close (skills/mendixcli-build-loop.md). Interview mode: steering (questions in chat, turn ends), assist
      (questions batched at gates) or auto (nobody answers; skills/interview-protocol.md says how ASSUMED is written). -->
@@ -197,7 +205,7 @@ $(mxtk_ritual_new "$TOOLKIT_ROOT")
    journeys per page row).
 6. **Never**: force-push (\`git push --force\` / \`-f\`) or push to the default branch unless the project's own brief says
    that is where work is reported (otherwise push your own working branch, e.g. the session's outcome branch); kill a process this session did not start; print the MCP token or a \`start-app!\`
-   result (it holds sign-in passwords); \`mendix create-portable-package\` into the project or its parent; edit the toolkit.
+   result (it holds sign-in passwords); \`mendix app build\` (create-portable-package) into the project or its parent; edit the toolkit.
    A Mendix CLI trap found here goes into \`docs/progress/FINDINGS.md\`; the project's \`CHANGELOG-HAM.md\` (create it if absent) gets one
    line when the night run self-heals the kit; never edit the toolkit's.
 
@@ -263,7 +271,7 @@ if _port="$(mxtk_mendix_port_ensure "$PROJECT_DIR" "$PY")"; then say "created .m
 
 # ---------- 6. project scripts, tests lib, scripts/, .gitignore ----------
 mkdir -p "$PROJECT_DIR/bin" "$PROJECT_DIR/scripts" "$PROJECT_DIR/tests"
-for f in mendix-serve.sh mendix-gate.sh row.sh mendix-constants.sh mcp-call.py run-settings.scm ui-starter.scm mendix-linux mendix-container.sh mendix-java.sh mendix-bin.sh mendix-postgres-run.sh judge-app.sh judge-video.js judge-report.js judge-report.template.html; do
+for f in mendix-serve.sh mendix-gate.sh row.sh mendix-constants.sh mcp-call.py run-settings.scm ui-starter.scm layout-app.scm mendix-linux mendix-container.sh mendix-java.sh mendix-bin.sh mendix-postgres-run.sh judge-app.sh judge-video.js judge-report.js judge-report.template.html; do
   src="$TOOLKIT_ROOT/project-bin/$f"; dst="$PROJECT_DIR/bin/$f"; tmp="$(mktemp)"
   cp "$src" "$tmp"   # verbatim: no machine path baked in
   if [ ! -e "$dst" ]; then cp "$tmp" "$dst"; chmod +x "$dst"; say "created bin/$f"

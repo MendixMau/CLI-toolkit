@@ -27,6 +27,9 @@
 (import (scheme base) (mendix))
 ;; bin/ui-kit.sh substitutes #t here: it checked the theme half itself, so the reminder below is left out
 (define us-via-kit @@VIA_KIT@@)
+;; Mendix CLI 0.0.11-beta changed two forms below with no alias; a script cannot test which is bound (no guard), so it
+;; reads the version off create-snippet!'s parameters: 0.0.11 (place spec), 0.0.7 (place name (rest item)).
+(define us-cli11? (= 2 (length (cdr (assq 'params (cddr (describe 'create-snippet!)))))))
 (define us-made '())
 (define (us-made! what) (set! us-made (cons what us-made)))
 (define (us-has-doc? kind qn) (pair? (filter (lambda (d) (eq? (qualified-name d) qn)) (documents kind 'AppShell))))
@@ -41,22 +44,26 @@
 ;; 2. the user bar snippet
 (if (not (us-has-doc? 'Snippet 'AppShell.SNIP_UserBar))
     (begin
-      (create-snippet! 'AppShell 'SNIP_UserBar
-        (list-view 'currentUserList (database-source 'System.User "[id = '[%CurrentUser%]']")
-          (dynamic-text 'currentUserName "{1}" 'System.User.Name))
-        (action-button 'signOutButton "Sign out" (sign-out-action)))
+      ;; 0.0.11-beta takes one spec, (snippet Name widget ...); 0.0.7 took the name and the widgets as arguments
+      (let ((ws (list (list-view 'currentUserList (database-source 'System.User "[id = '[%CurrentUser%]']")
+                        (dynamic-text 'currentUserName "{1}" 'System.User.Name))
+                      (action-button 'signOutButton "Sign out" (sign-out-action)))))
+        (if us-cli11?
+            (create-snippet! 'AppShell (cons 'snippet (cons 'SNIP_UserBar ws)))
+            (apply create-snippet! 'AppShell 'SNIP_UserBar ws)))
       (us-made! 'SNIP_UserBar)))
 
 ;; 3. the layout
 (if (not (us-has-doc? 'Layout 'AppShell.App_Layout))
     (begin
-      (copy-layout! 'Atlas_Core.Atlas_Default 'AppShell 'App_Layout '(without "staticImage1" "snippetCall2"))
+      (copy-layout! 'Atlas_Core.Atlas_Default 'AppShell 'App_Layout
+        (if us-cli11? '(without staticImage1 snippetCall2) '(without "staticImage1" "snippetCall2")))
       (for-each
         (lambda (r) (transform! r (lambda (d) (with (with (with d 'toggleMode 'ShrinkContentInitiallyOpen) 'sizeMode 'Pixels) 'size 240))))
         (select (ref 'AppShell.App_Layout) (selector Pages$Layout (descendant Pages$ScrollContainer) (part left))))
       (let ((brand-col (car (select (ref 'AppShell.App_Layout) (selector Pages$Layout (descendant Pages$LayoutGridColumn) (where (= weight -1))))))
             (user-col  (car (select (ref 'AppShell.App_Layout) (selector Pages$Layout (descendant Pages$LayoutGridColumn) (where (= weight -2)))))))
-        (add-widget! brand-col (dynamic-text 'brandText "@@APP_TITLE@@" 'H4))
+        (add-widget! brand-col (dynamic-text 'brandText "@@APP_TITLE@@" (if us-cli11? 'h4 'H4)))
         (add-widget! user-col (snippet-call 'userBarCall 'AppShell.SNIP_UserBar)))
       (us-made! 'App_Layout)))
 
@@ -160,7 +167,7 @@
   us-own-modules)
 
 ;; errors of every module of the app's own (AppShell included); bin/ui-kit.sh saves only when this list is empty
-(define us-errors (apply append (map (lambda (m) (diagnostics-of m 'error)) us-own-modules)))
+(define us-errors (apply append (map (lambda (m) (diagnostics m 'error)) us-own-modules)))
 (list 'ui-starter (list 'made (reverse us-made)) (list 'moved-pages us-moved) (list 'icons-added us-icons) (list 'badge-columns us-badges)
       ;; the layout starts its sidebar OPEN; only the theme half closes it at phone width. Nothing here can read files,
       ;; so a run not started by bin/ui-kit.sh (which checks the two files first) says so

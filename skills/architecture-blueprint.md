@@ -219,7 +219,7 @@ sequenceDiagram
 
 Same source-of-truth/render rule as Step 3b. No toolkit skill currently documents building this
 kind of integration (confirmed by search, 2026-08-21) — the diagram records the *decision*, it does
-not imply a scripted pattern exists yet. See `module-brief.md`'s "Build skills to read first" for
+not imply a scripted pattern exists yet. The plan row's `Skills` cell (`brd-to-build-plan.md`, "none" written out, never blank) is
 how that gap is surfaced to the builder rather than silently assumed away.
 
 ---

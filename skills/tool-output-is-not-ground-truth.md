@@ -281,7 +281,7 @@ gate rejects it. If it passes, the gate is blind and the experiment is unscored.
 |---|---|---|
 | `read` dry run | the Lisp form is well-formed and names resolve | anything about what gets written |
 | `apply` returns ok | the form ran | stored structure, storage names |
-| `bin/mendix-gate.sh check` (`mendix check`) | model loads + CE-rule validation | wrong `$Type` storage names; DataGrid2 col configs |
+| `bin/mendix-gate.sh check` (`mendix app check`) | model loads + CE-rule validation | wrong `$Type` storage names; DataGrid2 col configs |
 | `(page-view)` / `(microflow-view)` read-back | the element is stored as you meant | runtime behaviour |
 | Clicking it in the running app (`start-app!`) | it actually works | nothing |
 

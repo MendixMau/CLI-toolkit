@@ -23,7 +23,7 @@
 #            positive control row FINDING). Counted in the roll-up; never changes an exit code.
 #   WAIVED   the register says this one is out of scope, with a reason
 #   ADOPTED  the project joined the pipeline above this obligation's stage
-#   NOT YET DUE  final-look only: gate-check's derived Current stage has not reached its from-stage
+#   NOT YET DUE  final-look and demo-coverage only: gate-check's derived Current stage has not reached its from-stage
 #   N/A      this project is not running the pipeline at all (a-la-carte; existing-app-assurance.md)
 #   ADVISORY must-haves only: the register says `Must-haves: advisory` (written once by
 #            sync-project.sh for a project already past Stage 5); shown, never counted
@@ -53,7 +53,7 @@ OBLIGATIONS_TSV="${OBLIGATIONS_TSV:-$_OB_LIB_DIR/obligations.tsv}"
 # line here or one row in obligations.tsv; that is the whole point.
 MXTK_OBLIGATIONS_NOROUTE="
 verify-module          the instrument; the journeys obligation measures its output
-testing-shape          vocabulary for the brief's test plan, not a pass
+testing-shape          vocabulary for the plan's test shape and TEST-PLAN.md, not a pass
 harness-architecture   architecture rules for the instruments, not a pass over the app
 report-schema          how a report must read; enforced inside the reports themselves
 e2e-evidence-report    the denominator rule; enforced by the denominator column here
@@ -516,6 +516,15 @@ _ob_negative_verdict() {
         printf 'INCOMPLETE:%s of %s rows' "$n" "$m"; return 0
       fi
       return 1 ;;
+    demo-coverage)  # project-bin/demo-coverage.js: `empty: <role> <page> (<lists>)` per empty list; its own verdict line
+      local e; e="$(grep -c '^empty: ' "$2" 2>/dev/null)"
+      if [ "${e:-0}" -gt 0 ]; then
+        printf 'FAIL:%s empty list line(s), first: %s' "$e" "$(grep -m1 '^empty: ' "$2" | cut -c8-100)"; return 0
+      fi
+      # No empty list, but the report itself says FAIL (a page or role NOT DONE): the mark says no.
+      grep -q '^RESULT: FAIL' "$2" 2>/dev/null || return 1
+      printf 'FAIL:RESULT: FAIL with no empty list, first: %s' "$(grep -m1 '^NOT DONE: ' "$2" | cut -c11-100)"
+      return 0 ;;
     journeys)
       [ "$(_ob_control_row "$2")" = FINDING ] || return 1
       printf 'FAIL:positive control FINDING — the runner could not prove every rung able to go red (21-journeys-control.log)'
@@ -1045,7 +1054,8 @@ _ob_login_shots() {
 # time. In 3 of 4 field builds only the first one was ever written (PackTrack 1 of 6,
 # Roostercommissie 1 of 6, Purchase Requests 1 of 2; Dispute 5 of 5), and the QA's worst findings
 # (no four-eyes approval, operators writing status, swap integrity) sat in exactly the modules with
-# no brief, which is where the access table and the test plan live.
+# no brief. The brief now holds what nothing else does: validation, golden-path data effects, the
+# folder plan and build steps (access lives in the plan, journeys in TEST-PLAN.md).
 # _ob_brief_file <root> <Module> → the brief that discharges the module: its module-brief.md, else
 # the build plan when it carries a `## Module brief — <Module>` section.
 _ob_brief_file() {
@@ -1188,7 +1198,8 @@ mxtk_obligations_report() {
     # keeps its verdict whatever the readout says — an early stale FAIL holds the derived
     # readout back while the build goes on, and a general rule would hide owed passes behind it
     # (review of #321).
-    if [ "$ob" = "final-look" ] && [ "$from_rank" -gt "$current_rank" ]; then
+    # demo-coverage (2026-12-16) is the second such row: it is run on the release package, so it is due at Stage 6 only.
+    if { [ "$ob" = "final-look" ] || [ "$ob" = "demo-coverage" ]; } && [ "$from_rank" -gt "$current_rank" ]; then
       if [ "${MXTK_OB_DEFER_FINAL:-}" = 1 ]; then
         # gate-check re-reads this row once its own stage gates have run (MXTK_OB_FINAL_NYD).
         printf 'Obligation %-10s NOT YET DUE by the register'"'"'s Current stage (%s) — re-read below against this run'"'"'s stage gates (%s)\n' \
@@ -1269,7 +1280,7 @@ mxtk_obligations_report() {
       fi
       # brief (round 4): a module-brief.md, or a `## Module brief — <M>` section in the build plan,
       # with its Ready-check ticked. No brief while row scripts already wrote the module = FAULT:
-      # the module was built without its access table and test plan.
+      # the module was built without its validation rules, data effects and build steps.
       if [ "$ob" = "brief" ]; then
         applied="$(_ob_module_applied "$root" "$u")"
         if bf="$(_ob_brief_file "$root" "$u")"; then
@@ -1451,7 +1462,7 @@ mxtk_obligations_report() {
     elif [ -n "$faulted" ] || [ -n "$noproof" ] || [ -n "$unstamped" ] || [ -n "$noproto" ] || [ -n "$nowfm" ] || [ -n "$short" ]; then
       local why_bits=""
       if [ "$ob" = "brief" ]; then
-        [ -n "$faulted" ] && why_bits="BUILT WITHOUT A BRIEF:$faulted — write architecture/modules/<Module>/module-brief.md (skills/module-brief.md): its access table and test plan are what the build and the tests read"
+        [ -n "$faulted" ] && why_bits="BUILT WITHOUT A BRIEF:$faulted — write architecture/modules/<Module>/module-brief.md (skills/module-brief.md), or a '## Module brief — <Module>' section of build-plan.md: its validation rules, golden-path data effects and build steps are what the build reads"
       else
         [ -n "$faulted" ] && why_bits="NO DENOMINATOR:$faulted — a pass that cannot say what it covered has not covered it"
       fi

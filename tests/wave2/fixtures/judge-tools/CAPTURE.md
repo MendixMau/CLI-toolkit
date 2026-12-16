@@ -15,3 +15,9 @@ Only edit: machine paths replaced by `<previews>`, `<toolkit>`, `<scratch>`, `~/
 script names a password file; the fixture never reads it).
 
 | rooster-package-Default.conf | `etc/configurations/Default.conf` of the Roostercommissie release package, unzipped from the `app.zip` that `bin/mendix-gate.sh build release --keep` built at commit 7caa860 (2026-12-11). `bin/judge-app.sh start` on that zip (with `CONSTANTS_CORE_DEMOSEEDONSTART=true`) started it on free ports and the log showed `Demo seed done`; a foreign run-dir was refused |
+| prlean2-judge4.judge.json | pr-lean2 judge 4, `docs/judge4/judge.json` at dd0b9ac (own runtime, package sha present): the one P1 is J-01, the CFO's empty inbox, filed under `ui`. Paths replaced as above |
+| prlean2-judge4.expected | as the other `.expected` files; line 2 was printed by the judge-report.js of origin/ui/starter-kit and by this one |
+
+The pairwise run counts in test-judge-tools.sh J12 are the three runs of `docs/experiments/X2-judge-reliability.md`
+§3 in ham-build-pr-lean2 (lean-2 against lean@87146bf): 12-1-3, 11-3-2, 10-4-2 (this build - reference - tie). J14
+swaps the two sides of those counts (a build that lost the same comparison); J15 is a constructed split.
