@@ -82,6 +82,36 @@ run "$R" --no-baseline --json --until "$JUDGE4" --transcripts "$WORK/tr"
 got="$(printf '%s' "$out" | j "'%d %d ' % (d['transcripts']['files'], d['transcripts']['total']['tool_calls']) + ' '.join('%s=%d' % (k, v['tool_calls']) for k, v in d['transcripts']['per_phase'].items())")"
 [ "$got" = "2 37 S5=13 S6 first release=24" ] && ok "M4 2 files, 37 calls; split at the Module close commit (19:47:37): S5 13, S6 24" || bad "M4 directory + phases" "$got"
 
+echo "-- M6: review of #79"
+"$PY" - "$FX/lead-slice.jsonl" "$WORK/odd.jsonl" <<'PYEOF'
+import json, sys
+done = set()
+with open(sys.argv[2], 'w') as fo:
+    for line in open(sys.argv[1]):
+        d = json.loads(line); m = d.get('message') or {}
+        if d['type'] == 'assistant' and 'usage' not in done:
+            m['usage'] = ['not', 'a', 'dict']; done.add('usage')
+        for b in m.get('content') or []:
+            if isinstance(b, dict) and b.get('type') == 'tool_use' and 'input' not in done:
+                b['input'] = 'not a dict'; done.add('input')
+        fo.write(json.dumps(d) + '\n')
+PYEOF
+run "$R" --no-baseline --json --transcripts "$WORK/odd.jsonl"
+got="$(printf '%s' "$out" | j "d['transcripts']['total']['tool_calls']")"
+[ "$rc" = 0 ] && [ "$got" = 33 ] && ok "M6 a non-dict tool_use input and usage are read as empty: exit 0, 33 calls" || bad "M6 non-dict input/usage" "rc=$rc $got"
+LATER="$(git -C "$R" log --format='%h %s' | grep ' X2: ' | cut -d' ' -f1)"
+run "$R" --no-baseline --until "$JUDGE4" --mark release="$LATER"
+[ "$rc" = 1 ] && case "$out" in *"--mark release=$LATER is not in the counted history"*) true ;; *) false ;; esac \
+  && ok "M6 --mark after --until: exit 1, named" || bad "M6 --mark outside --until" "rc=$rc $out"
+mkdir -p "$WORK/dup"; cp "$FX/lead-slice.jsonl" "$WORK/dup/a.jsonl"; cp "$FX/lead-slice.jsonl" "$WORK/dup/b.jsonl"
+run "$R" --no-baseline --json --transcripts "$WORK/dup"
+got="$(printf '%s' "$out" | j "'%d %d %d %d' % (d['transcripts']['files'], d['transcripts']['total']['tool_calls'], d['transcripts']['total']['output_tokens'], d['transcripts']['total']['assistant_messages'])")"
+[ "$got" = "2 33 21803 33" ] && ok "M6 the same transcript copied twice counts once (33 calls, 21,803 output)" || bad "M6 cross-file dedupe" "$got"
+got="$("$PY" -c "import sys; sys.path.insert(0, '$(dirname "$METER")/lib'); import meter as M
+print(M.bash_class('find . -name x | while read f; do wc -l \"\$f\"; done'), M.bash_class('until [ -f done ]; do sleep 5; done'),
+      sorted(M.skill_reads('Bash', {'command': 'cat \"\$TK/skills/x.md\"; echo \"see skills/y.md\" >> log'})))")"
+[ "$got" = "inspect wait/poll ['x.md']" ] && ok "M6 while read is not wait/poll; a quoted cat path is a read, an echo is not" || bad "M6 while read / quoted read" "$got"
+
 echo "-- M5: absent sources, usage"
 mkdir -p "$WORK/nogit"
 run "$WORK/nogit" --no-baseline

@@ -17,10 +17,14 @@
 #      under it and every *.output in it): tool calls by tool and Bash class, file-write calls
 #      (Write/Edit, or a Bash call whose main job is a heredoc / python writer / sed -i / echo >),
 #      output tokens and cache-read tokens summed once per message.id at the max of its records
-#      (skills/measured-claims.md §7), model / idle / wait-poll time, and skill files read (Read, or
-#      a skills/*.md argument of cat/sed/head/tail/less/grep/awk; a path inside a heredoc or a quoted
-#      string, e.g. a helper brief, is not a read). Each call is also bucketed into the git phase
-#      its timestamp falls in.
+#      (skills/measured-claims.md §7) and once across files (a tool_use id seen in an earlier file
+#      is skipped too, so a copied or resumed transcript is not counted twice), model / idle /
+#      wait-poll time, and skill files read (Read, or a skills/*.md argument, quoted or not, of
+#      cat/sed/head/tail/less/grep/awk; a path inside a heredoc or an echo is not a read). Each call
+#      is also bucketed into the git phase its timestamp falls in.
+#      WAIT/POLL = time from tool_use to result of a Bash call matching `sleep N`, `pgrep`, or
+#      `while|until ...; do` (not `while read`), or of a TaskOutput/BashOutput/Monitor/TaskStop call,
+#      as a % of the transcript span (first to last record).
 #   3. BASELINE WORDS loaded, from bin/render-routing.sh --check of this toolkit.
 #
 # PRODUCER of the transcripts: the Claude Code harness, ~/.claude/projects/<slug>/*.jsonl and

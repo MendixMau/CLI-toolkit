@@ -50,7 +50,12 @@ def wall_clock(proj, until, marks, brk):
     if not cs:
         return dict(available=False, reason='no commits')
     pos = {c[0]: i for i, c in enumerate(cs)}
-    mark = lambda k: pos.get(resolve(proj, marks[k])) if k in marks else None
+    def mark(k):
+        if k not in marks:
+            return None
+        if resolve(proj, marks[k]) not in pos:
+            sys.exit('meter: --mark %s=%s is not in the counted history%s' % (k, marks[k], ' (after --until?)' if until else ''))
+        return pos[resolve(proj, marks[k])]
     first = lambda rx, lo: next((i for i in range(lo, len(cs)) if rx.search(cs[i][2])), None)
     how = {k: '--mark' for k in marks}
     b1 = mark('row')
@@ -101,7 +106,7 @@ PYHD = re.compile(r'''(?:python3?|node)\s+(?:-I\s+)?-\s*<<-?\s*['"]?(\w+)['"]?''
 PYW = re.compile(r'''open\(\s*[^,\)]+?\s*,\s*['"](?:w|a)|\.write_text\(|writeFileSync''')
 REDIR = re.compile(r'''(?:echo|printf)\b[^\n|;&]*?>>?\s*(?!/dev/|&)[^\s;|&]+''')
 RUN_RE = re.compile(r'\b(node|npx|npm|bash|make|pytest|curl|mvn|gradle|docker|playwright)\b|(^|[\s;&|(])\.?\.?/?[\w./-]*bin/[\w.-]+')
-WAIT_RE = re.compile(r"\bsleep\s+\d|\bpgrep\b|\b(while|until)\s[^\n]*;\s*do\b")
+WAIT_RE = re.compile(r"\bsleep\s+\d|\bpgrep\b|\b(while|until)\s(?!\s*(IFS=\S*\s+)?read\b)[^\n]*;\s*do\b")
 GIT_RE = re.compile(r'^\s*(cd [^&;]+(&&|;)\s*)?git\s')
 INSPECT_RE = re.compile(r'^\s*(cd [^&;]+(&&|;)\s*)?(cat|sed -n|grep|rg|head|tail|ls|wc|find|awk|diff|jq|tree|file|stat)\b')
 READ_RE = re.compile(r'(cat|sed|head|tail|less|grep|rg|awk)\b')
@@ -152,11 +157,12 @@ def bash_class(cmd):
 
 def skill_reads(name, inp):
     """Skills a call reads: Read's path, or a skills/*.md argument of cat/sed/head/tail/less/grep/awk.
-    A path inside a heredoc or a quoted string (a helper brief, an echo) is not a read."""
+    A path inside a heredoc (a helper brief) or an echo is not a read; a quoted path argument is."""
     if name == 'Read':
         tgt = inp.get('file_path') or ''
     elif name == 'Bash':
-        bare = re.sub(r'\'[^\']*\'|"(?:[^"\\]|\\.)*"', '""', strip_heredocs(inp.get('command') or ''))
+        bare = re.sub(r'\'[^\']*\'|"(?:[^"\\]|\\.)*"', lambda q: re.sub(r'[;&|\n()]', ' ', q.group(0)[1:-1]),
+                      strip_heredocs(inp.get('command') or ''))  # unquote, keeping quoted | ; out of the split
         tgt = ' '.join(g for g in re.split(r'[;&|\n()]+', bare) if READ_RE.match(g.strip()))
     else:
         return set()
@@ -186,10 +192,12 @@ def new_acc():
     return dict(calls=0, by_tool=Counter(), bash=Counter(), writes=0, out=0, cache_read=0, msgs=0,
                 gen=0.0, exec=0.0, wait=0.0, skills=Counter(), t0=None, t1=None, bad=0)
 
-def read_transcript(path, phase_of):
-    """Streams one JSONL file. Usage is counted once per message.id at the max of its records
-    (measured-claims §7); model time is result-to-tool_use, tool time tool_use-to-result."""
-    acc, per_phase, usage, pending, last = new_acc(), defaultdict(new_acc), {}, {}, None
+def read_transcript(path, phase_of, usage, seen_calls, fidx):
+    """Streams one JSONL file. Usage goes into `usage`, shared by all files: once per message.id at the
+    max of its records (measured-claims §7), so a copied or resumed transcript is not counted twice;
+    a tool_use id already seen in an earlier file is skipped for the same reason. Model time is
+    result-to-tool_use, tool time tool_use-to-result."""
+    acc, per_phase, pending, last = new_acc(), defaultdict(new_acc), {}, None
     with open(path, encoding='utf-8', errors='replace') as fh:
         for line in fh:
             try:
@@ -205,12 +213,17 @@ def read_transcript(path, phase_of):
             m = d.get('message') if isinstance(d.get('message'), dict) else {}
             if d.get('type') == 'assistant' and m.get('model') != '<synthetic>':
                 if m.get('id'):
-                    u, o = m.get('usage') or {}, usage.setdefault(m['id'], [0, 0, phase_of(t)])
+                    u = m.get('usage') if isinstance(m.get('usage'), dict) else {}
+                    o = usage.setdefault(m['id'], [0, 0, phase_of(t), fidx])
                     o[0], o[1] = max(o[0], u.get('output_tokens') or 0), max(o[1], u.get('cache_read_input_tokens') or 0)
                 for b in m.get('content') or []:
                     if not isinstance(b, dict) or b.get('type') != 'tool_use':
                         continue
-                    name, inp, ph = b.get('name') or '?', b.get('input') or {}, phase_of(t)
+                    if b.get('id') and b['id'] in seen_calls:
+                        continue
+                    seen_calls.add(b.get('id'))
+                    inp = b.get('input') if isinstance(b.get('input'), dict) else {}
+                    name, ph = b.get('name') or '?', phase_of(t)
                     cls = bash_class(inp.get('command') or '') if name == 'Bash' else None
                     gen = t - last if None not in (t, last) and t >= last else 0.0
                     last = t if t is not None else last
@@ -228,9 +241,6 @@ def read_transcript(path, phase_of):
                         if None not in (t, t_use) and t >= t_use:
                             for a in (acc, per_phase[ph]):
                                 a['exec'] += t - t_use; a['wait'] += (t - t_use) if is_wait else 0
-    for o, cr, ph in usage.values():
-        for a in (acc, per_phase[ph]):
-            a['out'] += o; a['cache_read'] += cr; a['msgs'] += 1
     return acc, per_phase
 
 def merge(dst, src):
@@ -296,10 +306,12 @@ def report(res, brk, toolkit):
         P('  Bash by class: ' + ', '.join('%s %d' % kv for kv in t['bash_class'].items()))
         P('  output tokens %s; cache read %s = %s per assistant message' % (
             n(t['output_tokens']), n(t['cache_read_tokens']), n(t['cache_read_per_message'])))
-        P('  time of %s span%s: model %s (%s%%); idle on tool results %s (%s%%), of which wait/poll loops %s (%s%%)' % (
+        P('  time, %% of %s span%s: model %s (%s%%); idle on tool results %s (%s%%), of which wait/poll %s (%s%%)'
+          ' [wait/poll = Bash matching sleep N|pgrep|while/until ...; do (not while read), or %s]' % (
             fmt_min(sum(f['span_minutes'] for f in tr['per_file'])), '' if one else ' (summed over files)',
             fmt_min(t['model_minutes']), t['model_share_pct'] if one else '-', fmt_min(t['tool_minutes']),
-            t['idle_share_pct'] if one else '-', fmt_min(t['wait_minutes']), t['wait_share_pct'] if one else '-'))
+            t['idle_share_pct'] if one else '-', fmt_min(t['wait_minutes']), t['wait_share_pct'] if one else '-',
+            '/'.join(sorted(WAIT_TOOLS))))
         P('  skill files read: %d reads of %d files; top: %s' % (
             t['skill_reads'], t['skill_files'], ', '.join('%s %d' % kv for kv in list(t['top_skills'].items())[:6])))
         if not one:
@@ -345,13 +357,18 @@ def main():
     tr = dict(available=False, reason='no --transcripts given')
     if a.transcripts:
         files = transcript_files(a.transcripts)
-        total, phased, per_file = new_acc(), defaultdict(new_acc), []
-        for f in files:
-            acc, pp = read_transcript(f, phase_of)
-            merge(total, acc)
+        total, phased, accs, usage, seen_calls = new_acc(), defaultdict(new_acc), [], {}, set()
+        for i, f in enumerate(files):
+            acc, pp = read_transcript(f, phase_of, usage, seen_calls, i)
+            accs.append(acc)
             for k, v in pp.items():
                 merge(phased[k], v)
-            per_file.append(dict(file=os.path.basename(f), **summarise(acc)))
+        for o, cr, ph, i in usage.values():  # each message counts once, in the file it first appeared in
+            for x in (accs[i], phased[ph]):
+                x['out'] += o; x['cache_read'] += cr; x['msgs'] += 1
+        for acc in accs:
+            merge(total, acc)
+        per_file = [dict(file=os.path.basename(f), **summarise(acc)) for f, acc in zip(files, accs)]
         order = PHASES + ['after last commit', 'after --until', 'unphased']
         tr = dict(available=bool(files), files=len(files), per_file=per_file, total=summarise(total),
                   per_phase={k: summarise(phased[k]) for k in order if k in phased},
