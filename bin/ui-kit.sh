@@ -68,12 +68,13 @@ grep -q 'ham-phone-nav.js' "$WEB/index.html" 2>/dev/null \
   || { echo "ui-kit: theme/web/index.html does not load js/ham-phone-nav.js; add the script line, then re-run; nothing applied" >&2; exit 1; }
 resolve_mendix_bin || true
 [ -x "${MENDIX:-}" ] || { echo "ui-kit: no mendix CLI (MENDIX_BIN); theme installed, model part not run" >&2; exit 2; }
+mendix_cmds  # MX_RUN: `script run` (0.0.11-beta) or run-scheme (project-bin/mendix-bin.sh)
 case "$MENDIX" in *mendix-linux) ;; *) . "$TOOLKIT_ROOT/project-bin/mendix-java.sh"; resolve_java25 >/dev/null || exit 2 ;; esac
 # errors the app had BEFORE the kit: say which modules, and touch nothing (the save below needs an error-free run)
 pre="$(printf '%s\n' "(import (scheme base) (mendix))" \
   "(define own (map qualified-name (filter (lambda (m) (and (not (property m 'fromAppStore)) (not (eq? (qualified-name m) 'System)))) (modules))))" \
-  "(apply append (map (lambda (m) (let ((n (length (diagnostics-of m 'error)))) (if (> n 0) (list (list m n)) '()))) own))" \
-  | "$MENDIX" "run-$(mendix_lang)" "$MPR" - --value 2>/dev/null | grep -v '^Picked up' | tail -1)"
+  "(apply append (map (lambda (m) (let ((n (length (diagnostics m 'error)))) (if (> n 0) (list (list m n)) '()))) own))" \
+  | mendix_scm | "$MENDIX" $MX_RUN "$MPR" - --value 2>/dev/null | grep -v '^Picked up' | tail -1)"
 case "$pre" in
   "()") ;;
   "(("*) echo "ui-kit: the model already has errors, before the kit: $pre (module error-count); fix those first, nothing saved" >&2; exit 1 ;;
@@ -81,8 +82,8 @@ case "$pre" in
 esac
 # save only when the run left no error in the app's own modules (us-errors, the script's last define)
 out="$( { sed "s|@@APP_TITLE@@|$TITLE|; s|@@VIA_KIT@@|#t|" "$TOOLKIT_ROOT/project-bin/ui-starter.scm"; printf '(if (null? us-errors) (save!) (quote not-saved))\n'; } \
-  | "$MENDIX" "run-$(mendix_lang)" "$MPR" - 2>&1 | grep -v '^Picked up' || true)"
+  | mendix_scm | "$MENDIX" $MX_RUN "$MPR" - 2>&1 | grep -v '^Picked up' || true)"
 case "$out" in
-  *"(saved saved)"*) say "model: AppShell.App_Layout + SNIP_UserBar, pages moved, menu icons; saved" ;;
+  *"(saved saved)"*|*"(saved #t)"*) say "model: AppShell.App_Layout + SNIP_UserBar, pages moved, menu icons; saved" ;;
   *) echo "$out" | head -20 >&2; echo "ui-kit: the model part failed, or its own changes left errors (above); nothing saved" >&2; exit 1 ;;
 esac

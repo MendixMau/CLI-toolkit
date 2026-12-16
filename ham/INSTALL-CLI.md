@@ -1,41 +1,75 @@
-# Installing Mendix CLI from the release channel
+# Installing Mendix CLI
 
-Mendix CLI now has a release channel (internal for now, public later). Use it instead of zips passed around by hand.
-`project-bin/mendix-bin.sh` finds what it installs.
+**There is no public download link for Mendix CLI yet.** Use the install link you were given (from Mendix, or from
+your team), and keep it out of this repository. Checked 2026-12-16: docs.mendix.com publishes the `mx` tool that ships
+with Studio Pro and MxBuild, but not this CLI. When Mendix publishes one, it goes here.
+`project-bin/mendix-bin.sh` finds what you install.
 
 ## Install (macOS, Linux)
 
-Pin the version, so every project and every cloud session builds with the same CLI:
+Put your link in an environment variable, never in a committed file. Pin the version, so every project and every
+cloud session builds with the same CLI:
 
 ```sh
-curl -fsSL https://artifacts.rnd.mendix.com/mendix-cli/channels/install.sh | sh -s -- --version 0.0.7-beta --no-modify-path
+export MENDIX_CLI_INSTALL_URL='<the install.sh link you were given>'
+export MENDIX_CLI_VERSION=0.0.11-beta     # the version the kit's skills and smoke runs were checked on
+curl -fsSL "$MENDIX_CLI_INSTALL_URL" | sh -s -- --version "$MENDIX_CLI_VERSION" --no-modify-path
 export PATH="$HOME/.local/bin:$PATH"     # or let the script add it: drop --no-modify-path
-mendix --version                          # mendix 0.0.7-beta (2026-12-08), ... Mendix 11.17.0, MPR v2
-bin/mendix-bin.sh                         # the line the kit's scripts will use
+mendix --version
+bin/mendix-bin.sh                         # in a project (project-bin/mendix-bin.sh in this repo): the line the kit's scripts will use
 ```
 
-- Unpacks to `~/.local/share/mendix-cli/cli`, links `~/.local/bin/mendix`. Needs curl, no admin rights.
-- The script checks the archive against `<base>/<version>/SHA256SUMS`. Latest release on the channel: `channels/beta.json`
-  (`stable.json` is not published yet and returns 403).
-- Update: run it again with the new `--version`. Remove: `sh -s -- --uninstall`.
-- Windows: `irm https://artifacts.rnd.mendix.com/mendix-cli/channels/install.ps1 | iex`; to pin, run it as
-  `& ([scriptblock]::Create((irm .../install.ps1))) -Version 0.0.7-beta`.
+- Unpacks to `~/.local/share/mendix-cli/cli` and links `~/.local/bin/mendix`. Needs curl, no admin rights.
+- Update: run it again with the new `--version`. Remove: `curl -fsSL "$MENDIX_CLI_INSTALL_URL" | sh -s -- --uninstall`.
+- Windows: the PowerShell installer from the same source, `irm '<the install.ps1 link you were given>' | iex`; to pin,
+  `& ([scriptblock]::Create((irm '<the install.ps1 link you were given>'))) -Version 0.0.11-beta`.
+- A binary you were handed as a zip works too: put it on PATH or set `MENDIX_BIN` to it.
 - A curl install carries no quarantine flag, so the macOS rc 137 kill of an unzipped binary does not happen.
-- `mendix agents setup` registers the CLI's MCP server with every coding agent it finds (Claude Code, Codex, Copilot,
-  Gemini, Claude Desktop) and replaces an older agent package. Run `mendix agents list` first; it is not needed for the
-  kit's scripts.
+- `mendix agents setup` registers the CLI's MCP server (`mendix mcp serve`) with every coding agent it finds (Claude Code,
+  Codex, Copilot, Gemini, Claude Desktop), installs the entry `mendix` skill in each, and replaces an older agent
+  package. Run `mendix agents list` first; it is not needed for the kit's scripts.
+- **Two versions side by side** (a smoke run of a new release while builds use the pinned one): the install script
+  refuses root (exit 12) and always links `~/.local/bin/mendix`, so unpack the release zip that `channels/<channel>.json`
+  names (check its sha256) into a folder of its own, e.g. `~/.local/share/mendix-cli-<version>/cli`, and point the kit at
+  it with `MENDIX_BIN=<that folder>/mendix`. Give it its own `MENDIX_HOME` too, so its settings and toolchains stay apart.
+
+## Upgrading a project from 0.0.7-beta
+
+0.0.11-beta (2026-12-15) put every command in a group with no aliases (`app check`, `app create`, `app build`,
+`app run`, `app test`, `script run`, `script check`, `mcp serve`, `legacy <mx command>`, `engines`) and renamed
+`MENDIX_METAMODEL` to `MENDIX_ENGINE` (the old name is ignored without a word). The full list, with the Scheme
+renames, is the first 0.0.11 line of `skills/mendixcli-gotchas.md`.
+
+1. Install 0.0.11-beta (above), then run the toolkit's `bin/sync-project.sh <project>`: it refreshes the project's
+   `bin/` scripts that were not edited there. They pick the command form from the CLI they find (`mendix_cmds` in
+   `bin/mendix-bin.sh`), so the same scripts run a project still on 0.0.7 and one on 0.0.11.
+2. A project script you edited is not refreshed: `diff` it against the toolkit's `project-bin/` copy. A script that
+   calls `mendix check`, `run-scheme`, `create-portable-package` or `run-mcp-server` gets "unknown command" on 0.0.11.
+3. Rename `MENDIX_METAMODEL` to `MENDIX_ENGINE` in the project's env files (`toolkit.env`, CI, run notes). The kit's
+   scripts pass either name on to the CLI.
+4. Your `scripts/<row>.scm` files: `bin/row.sh lint <row>`, then `bin/row.sh dry <row>`. Lint finds the renamed forms
+   (MML1011, with a "did you mean" hint for `diagnostics-of`, `allow-page!`, `load-project`; none for `branch!`/`merge!`,
+   now `create-branch!`/`merge-branch!`, or `(projects)`, now `(apps)`). Only the dry run finds the changed arguments:
+   `create-snippet!` takes one spec `(snippet Name widget ...)`, `copy-layout!`'s `(without ...)` takes symbols, a widget
+   name is a symbol (`(widget 'M.Page 'grid1)`), render modes are lower case (`'h4`), `grant!` rights are `'read-write`
+   (0.0.7 takes the symbol widget name and `'read-write` too, but reads `'h4` as an attribute). `bin/ui-starter.scm` reads which CLI runs it and works on both.
+5. Restart the MCP server (`bin/mendix-serve.sh stop`, `start`) after `(save!)`; it now runs `mendix mcp serve`.
+6. New in 0.0.11 and not used by the kit yet: native testflows, `mendix app test` and `(run-tests!)` (Mendix 11.18+).
+7. 0.0.11's default engine is 11.18, and the Mendix CDN has no MxBuild 11.18.0 yet (`toolchain download` 404,
+   2026-12-16): create new apps with `MENDIX_ENGINE=11.17` until it does, and `mendix toolchain download 11.17.1`
+   (0.0.11 writes 11.17.1 apps and refuses an 11.17.0 MxBuild).
 
 ## JDK and MxBuild (Linux, no Studio Pro)
 
 - **The JDK follows the app's version:** Mendix 11.16+ apps need Java 25, Mendix 11.12 apps need Java 21
-  (`mendix show-java-version <mpr>` prints the major). `bin/mendix-java.sh` picks it per project.
+  (`mendix legacy show-java-version <mpr>` prints the major; `show-java-version` on 0.0.7). `bin/mendix-java.sh` picks it per project.
 - **Java 25 without an apt package** (Ubuntu 24.04 has none): the Oracle build, free to use (NFTC), checked against its sha256:
   `curl -fsSLO https://download.oracle.com/java/25/latest/jdk-25_linux-x64_bin.tar.gz`, compare with the `.sha256` file beside it,
   then `mkdir -p ~/.local/share/jdk25 && tar -xzf jdk-25_linux-x64_bin.tar.gz -C ~/.local/share/jdk25 --strip-components=1`.
   `bin/mendix-java.sh` looks in `~/.local/share/jdk<N>`. Java 21: `apt-get install openjdk-21-jdk-headless`.
 - **MxBuild:** `mendix toolchain download` (11.17.0, 8 s, about 820 MB) and `mendix toolchain download 11.12.8` for 11.12 apps;
   `mendix toolchain list` shows what each metamodel builds with. 11.16 needs `mendix toolchain download 11.16.1`.
-- **An 11.12 app:** `MENDIX_METAMODEL=11.12` on every command (`init-project.sh --blank` included). Smoke:
+- **An 11.12 app:** `MENDIX_ENGINE=11.12` (0.0.7: `MENDIX_METAMODEL`) on every command (`init-project.sh --blank` included). Smoke:
   `ham/SMOKE-LINUX-0.0.7-beta.md`.
 
 ## 0.0.4-beta against the 2026-11-25 build

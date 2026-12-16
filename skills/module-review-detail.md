@@ -16,7 +16,7 @@ order, a badge rendering at 7.5px instead of 12px (a stylesheet-wide unit error)
 rendering as a full-width bar with its text underneath (a class on the wrong widget carrier),
 white-on-pale-green text (a rule that set `background` and inherited `color`), and a table reading
 "0 to 0 of 0" that led back to a seed microflow silently regressed three scripts earlier. Three of
-the four were invisible to `mendix check`, the review queries and the wireframe comparison, and all four had
+the four were invisible to `mendix app check`, the review queries and the wireframe comparison, and all four had
 already survived a full module review.
 
 ## MR-2 (4a) — The 2026-08-19 escaped pages
@@ -107,3 +107,13 @@ Not yet run. The first team to run it records recall/precision here as the first
 | Eyeballing classes, a11y or overflow page by page | 4b does it deterministically with a positive control; by hand it degrades after page 20 |
 | Treating a clean `design-audit.js` as "the UI is reviewed" | it cannot see a silent 4xx save, a missing empty-state, or a wireframe region never built |
 | **Verdicting the content region and never the shell** | nav chrome, breadcrumb, page title and top spacing are on every screen the user sees; a rubric that stops at the card border ships a page with no H1 and calls it reviewed (rubric rows 8–9 exist because of this) |
+
+## MR-12 (Degrade to judgement) — The note on the catch-all row
+
+Moved 2026-12-16 (lean baseline trim, second pass). The table's rows stay in `module-review.md`; the rule
+itself is `degrade-to-judgement.md`. Verbatim:
+
+**The last row is the important one.** This table cannot enumerate every way a project can be
+half-wired. When you meet a gap it does not cover, the answer is never "not applicable" or a
+silent skip — it is to say what is missing and then use your own judgement against the
+requirements and the process, exactly as the named rows do.

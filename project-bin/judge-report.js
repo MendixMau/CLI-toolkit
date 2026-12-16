@@ -11,6 +11,10 @@
 // 3 P2 and every check run; excellent = 0 P2. A missing aspect reads "unmeasured" and blocks the verdict, and so
 // does a missing packageSha256 (not judged on its own runtime). A FAIL check with no P1/P2 finding caps at fair.
 // Check results must be PASS, FAIL, NOT RUN[: reason] or N/A[: reason] (else exit 2).
+// pairwise (UI check 5, optional): {reference, runs: [{build, reference, tie}] x 3}, pair wins per sub-judge run; a run is
+// won by the side with more pair wins. Visual = better (this build won 2+ runs), worse (the reference won 2+), else same.
+// A ui grade of good or better needs visual >= same: worse caps ui at fair. It never raises a grade; a ui P1 still caps
+// it at poor (X2 §6, 2026-12-16).
 // Prints one line: `JUDGE VERDICT: DEMO-READY|NOT DEMO-READY — <P1 count> P1, <P2> P2 · ui good, ...`.
 // Exit: 0 DEMO-READY · 1 NOT DEMO-READY · 2 unreadable or invalid judge.json.
 //
@@ -44,7 +48,22 @@ function problems(j) {
     if (!ASPECTS.some(([id]) => id === f.aspect)) p.push(`finding ${f.id || i + 1}: unknown aspect "${f.aspect}"`);
     if (!Array.isArray(f.evidence) || f.evidence.length === 0) p.push(`finding ${f.id || i + 1}: no evidence (rule 2: every finding cites what this judge produced)`);
   });
+  if (j.pairwise !== undefined) {
+    const w = j.pairwise || {}, runs = w.runs;
+    if (!w.reference || typeof w.reference !== 'string') p.push('pairwise: "reference" must name the reference build (repo@commit)');
+    if (!Array.isArray(runs) || runs.length !== 3) p.push('pairwise: "runs" must hold the 3 sub-judge runs (build-judge.md UI check 5)');
+    else runs.forEach((r, i) => ['build', 'reference', 'tie'].forEach(k => {
+      if (!Number.isInteger(r && r[k]) || r[k] < 0) p.push(`pairwise run ${i + 1}: "${k}" must be a pair count (0 or more)`);
+    }));
+  }
   return p;
+}
+
+// The pairwise visual verdict (better / same / worse) with its run counts, or null when there was no comparison.
+function pairwise(j) {
+  if (!j.pairwise) return null;
+  const runs = j.pairwise.runs, won = runs.filter(r => r.build > r.reference).length, lost = runs.filter(r => r.reference > r.build).length;
+  return { won, lost, of: runs.length, ref: j.pairwise.reference, visual: won >= 2 ? 'better' : lost >= 2 ? 'worse' : 'same' };
 }
 
 // A check result: PASS, FAIL, NOT RUN (optionally ": reason"), N/A (optionally ": reason"). Anything else is invalid.
@@ -72,6 +91,10 @@ function evaluate(j) {
     const a = (j.aspects || []).find(x => x.id === id);
     if (!a) return { id, name, grade: 'unmeasured', given: null, capped: false, why: 'not judged', checks: [] };
     const c = ceiling(a, findings);
+    const pw = id === 'ui' ? pairwise(j) : null;
+    if (pw && pw.visual === 'worse' && GRADES.indexOf(c.grade) > GRADES.indexOf('fair')) {
+      c.grade = 'fair'; c.why = [c.why, `pairwise visual worse than ${pw.ref} (lost ${pw.lost} of ${pw.of} runs)`].filter(Boolean).join(', ');
+    }
     const g = GRADES.indexOf(a.grade) > GRADES.indexOf(c.grade) ? c.grade : a.grade;
     return { id, name: a.name || name, grade: g, given: a.grade, capped: g !== a.grade, why: c.why, summary: a.summary || '', checks: a.checks || [] };
   });
@@ -111,6 +134,13 @@ function render(j, ev, template) {
     for (const f of findings) b.push(`<tr><td class="mono">${esc(f.id)}</td><td><span class="v s-${f.severity}">${f.severity}</span></td><td>${esc(f.aspect)}</td><td><b>${esc(f.title)}</b>${f.where ? '<br><span class="mono">' + esc(f.where) + '</span>' : ''}</td><td>${esc(f.expected)}</td><td class="ev">${(f.evidence || []).map(link).join('')}</td><td class="mono">${esc(f.rerun)}</td></tr>`);
     b.push('</table></div>');
   } else b.push('<p>No findings.</p>');
+  const pw = pairwise(j);
+  if (pw) {
+    b.push(`<h2>Reference comparison (UI check 5): visual ${pw.visual} — won ${pw.won}, lost ${pw.lost} of ${pw.of} runs against ${esc(pw.ref)}</h2>`);
+    b.push('<div class="scroll"><table><tr><th>Sub-judge run</th><th class="num">This build</th><th class="num">Reference</th><th class="num">Tie</th></tr>');
+    j.pairwise.runs.forEach((r, i) => b.push(`<tr><td>${i + 1}</td><td class="num">${r.build}</td><td class="num">${r.reference}</td><td class="num">${r.tie}</td></tr>`));
+    b.push('</table></div>');
+  }
   if ((j.notRun || []).length) b.push(`<h2>Not run</h2><ul>${j.notRun.map(x => `<li>${esc(typeof x === 'string' ? x : (x.check + ': ' + x.reason))}</li>`).join('')}</ul>`);
   b.push(`<h2>Parity with the mxcli route (${(j.parity || []).length} instruments)</h2>`);
   if ((j.parity || []).length) {

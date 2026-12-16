@@ -15,7 +15,7 @@ Build after completing a module build phase:
 - Pages implemented and reachable via navigation
 - Seed data loaded via an `ACT_SeedData_Run` after-startup microflow (idempotent, see "Seed-data
   bootstrap" below).
-- App running locally: `(start-app! 'keep-data)` through MCP `apply` (the lead's client), or `mendix run-app <mpr>`;
+- App running locally: `(start-app! 'keep-data)` through MCP `apply` (the lead's client), or `mendix app run <mpr>`;
   `(app-status)` confirms it. No Docker route on Mendix CLI.
 
 ---
@@ -30,7 +30,7 @@ Build after completing a module build phase:
   `Executable doesn't exist`. Otherwise: `npm init -y && npm i -D playwright && npx playwright install chromium`.
 - axe-core (`npm i -D axe-core`) when a spec checks accessibility.
 - App running at `http://localhost:8080` — or, when this session cannot reach that host (a
-  cloud container, a devcontainer, a phone), at the public URL the project's run route prints (`mendix run-app`).
+  cloud container, a devcontainer, a phone), at the public URL the project's run route prints (`mendix app run`).
   Point the harness `BASE_URL` at whichever one actually answers; never assume `localhost:8080`.
 - A working data-assertion instrument. No Mendix CLI equivalent for the old M2EE admin API route or an OQL/psql
   count: on the built-in database, assert on what the UI shows before and after the action (row count of an

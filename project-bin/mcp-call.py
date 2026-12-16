@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""mcp-call.py — one scripted call to a running `mendix run-mcp-server --http` server, then close the session.
+"""mcp-call.py — one scripted call to a running `mendix mcp serve --http` server (run-mcp-server before 0.0.11-beta), then close the session.
 
 WHY. The server serves ONE client at a time, and a client that leaves without an HTTP DELETE blocks it:
 every later client (Claude Code included) gets 409 "already has an agent connected" until the server is
@@ -9,9 +9,11 @@ Use it only when no Claude Code session is connected to the server (smoke tests,
 Inside an agent session use the MCP tools mcp__mendix__read / mcp__mendix__apply instead.
 
 Usage:
-  mcp-call.py read  '<scheme forms>'      [--project NAME] [--branch B]
-  mcp-call.py apply '<scheme forms>'      [--project NAME] [--branch B]
-  mcp-call.py apply --file scripts/12.scm [--project NAME] [--branch B]
+  mcp-call.py read  '<scheme forms>'      [--app NAME] [--branch B]
+  mcp-call.py apply '<scheme forms>'      [--app NAME] [--branch B]
+  mcp-call.py apply --file scripts/12.scm [--app NAME] [--branch B]
+  (--app is the tools' "app" argument on 0.0.11-beta and "project" before it; --project is the same flag. The
+  name sent is the one the server's tools list, so one command line works on both.)
   mcp-call.py tools                        # list the tools and their input schema
 Env: MENDIX_MCP_URL, MENDIX_MCP_TOKEN. Unset (a cloud session: .mcp.json's ${MENDIX_MCP_URL} was empty when the
 session started, so the mcp__mendix__* tools never loaded), they resolve as bin/mendix-serve.sh does: port from
@@ -93,8 +95,8 @@ def main():
         x = a.pop(0)
         if x == "--file":
             script = open(a.pop(0)).read()
-        elif x == "--project":
-            extra["project"] = a.pop(0)
+        elif x in ("--app", "--project"):
+            extra["app"] = a.pop(0)
         elif x == "--branch":
             extra["branch"] = a.pop(0)
         elif script is None:
@@ -120,6 +122,12 @@ def main():
             sys.stderr.write("mcp-call: usage: mcp-call.py read|apply '<forms>' | --file F\n")
             return 2
         args = {"script": script}
+        if "app" in extra:  # 0.0.11-beta calls the tools' app argument "app", 0.0.7 "project": send what it lists
+            tl = parse(post({"jsonrpc": "2.0", "id": 3, "method": "tools/list"}, sid)[1]) or {}
+            props = [t.get("inputSchema", {}).get("properties", {}) for t in tl.get("result", {}).get("tools", [])
+                     if t.get("name") == tool]
+            if props and "app" not in props[0] and "project" in props[0]:
+                extra["project"] = extra.pop("app")
         args.update(extra)
         msg = parse(post({"jsonrpc": "2.0", "id": 2, "method": "tools/call",
                           "params": {"name": tool, "arguments": args}}, sid)[1])

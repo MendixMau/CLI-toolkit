@@ -96,10 +96,10 @@ mxtk_unlogged_execs() {
 # mxtk_unlogged_model_commits <project-dir> <build-plan> → "<short-sha> <subject>" per line, oldest
 # first, or nothing.
 # The Mendix CLI route (HAM) has no exec.sh and so no BUILD-LOG exec rows: a model change goes in
-# through `mendix run-scheme` or the MCP `apply` tool, and the only durable trace is the commit
+# through `mendix script run` (run-scheme) or the MCP `apply` tool, and the only durable trace is the commit
 # that changes the .mpr. So this reads git, not the log. A commit that touches a *.mpr under
 # <project-dir> must name why in its message: a change request (CR-NN), a build-plan row ("row
-# NN" / "Row 17:" / a script the plan names), a finding or test id it fixes (J-NN judge, L-NN
+# NN" / "Row 17:" / a `Row: 17` trailer from `bin/row.sh trailer` / a script the plan names), a finding or test id it fixes (J-NN judge, L-NN
 # LOOK, T-NN journey, U-NN unhappy case), a "fix round" / "polish round", or an explicit
 # "no-cr: <reason>" (a dev restart rewriting config, say). Anything else may be an ask that
 # skipped change intake (skills/change-intake.md) — a nudge, so warn-only.
@@ -109,7 +109,7 @@ mxtk_unlogged_execs() {
 # architecture/build-plan.md. Field run (2026-12-15), the PurchaseRequests lean A/B build, full
 # history: 23 .mpr commits (rows, journeys, polish and judge fix rounds, CR-01..03) print 2, both
 # "Model: demo config scrubbed after restart" with no no-cr: tag; a field added afterwards with
-# `mendix run-scheme` and no CR row ("Add urgent flag") prints as the 3rd.
+# `mendix script run` and no CR row ("Add urgent flag") prints as the 3rd.
 mxtk_unlogged_model_commits() {
   local dir="${1:-}" plan="${2:-}"
   [ -d "$dir" ] && [ -f "$plan" ] || return 0
@@ -126,7 +126,7 @@ mxtk_unlogged_model_commits() {
       {
         sha = $1; subj = $2; msg = $2 " " $3
         gsub(/\n/, " ", subj)
-        plan = (msg ~ /(^|[^A-Za-z])[Rr]ow[s]? *[0-9][0-9]?/)
+        plan = (msg ~ /(^|[^A-Za-z])[Rr]ow[s]?:? *[0-9][0-9]?/)
         for (i = 1; !plan && i <= n; i++) if (sc[i] != "" && index(msg, sc[i]) > 0) plan = 1
         if (plan) { started = 1; next }
         if (!started) next
