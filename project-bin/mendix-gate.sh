@@ -8,6 +8,9 @@
 #          Stage 6/7 close. The output dir is a NEW mktemp dir outside the project: a build whose output sat next to
 #          the project once deleted the whole project folder. The ~370 MB zip is deleted afterwards unless --keep.
 #   all    check, then build.
+#   layout [--domain-models]  Studio Pro's auto layout (bin/layout-app.scm) on every microflow/nanoflow/rule of the app's own
+#          modules, then (save!) and check. A WRITE: the lead only, at module close and before the release build; refused on
+#          check errors and while bin/mendix-serve.sh holds the project (then: layout --body through apply, (save!), check).
 #   build release | build <App>:release | build ... --run   also START the package once (unzipped in the same temp dir, its own free ports,
 #          a random admin password): PASS only when the runtime logs "successfully started", / answers, and the log
 #          has no "Could not find value for constant"; then it is stopped. No Java or no Python: says
@@ -44,8 +47,10 @@ fi
 [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ] || export MENDIX_STUDIO_PRO_ROOT
 if command -v find_project_mpr >/dev/null 2>&1; then mpr=$(find_project_mpr "$root"); else mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr "$root"/app/*.mpr 2>/dev/null | head -1)}; fi  # an older, project-edited mendix-bin.sh lacks find_project_mpr
 what=${1:-}; shift 2>/dev/null
-row="-"; keep=0; run=0
-for a in "$@"; do case "$a" in --keep) keep=1 ;; --run) run=1 ;; *) row=$a ;; esac; done
+row="-"; keep=0; run=0; dms="#f"; body=0
+for a in "$@"; do case "$a" in --keep) keep=1 ;; --run) run=1 ;; --domain-models) dms="#t" ;; --body) body=1 ;; *) row=$a ;; esac; done
+layout_scm() { sed "s|@@DOMAIN_MODELS@@|$dms|" "$(dirname "$0")/layout-app.scm"; }
+if [ "$what" = layout ] && [ $body = 1 ]; then layout_scm | grep -v '^(import'; exit $?; fi  # the script for MCP apply
 # Any row ending in "release" starts the package: a multi-app GATE-LOG names `Hub:release` (field round 4, dispute
 # build: the start silently did not run and "GATE build PASS" read like a full release gate).
 case "$row" in *release) run=1 ;; esac
@@ -181,9 +186,28 @@ do_build() {
   echo "full log: $out_dir/build.log"; note build FAIL "$t"; rm -f "$out_dir/app.zip"; return 1
 }
 
+# do_layout: bin/layout-app.scm through one run-scheme with (save!) last, only from a 0-error check and only when the run
+# left no error in the app's own modules; then the check gate. The script's own header says why Marketplace modules are left out.
+do_layout() {
+  merge_marker layout || return 1
+  [ -f "$(dirname "$0")/layout-app.scm" ] || { echo "mendix-gate: no bin/layout-app.scm (run the toolkit's sync-project.sh)" >&2; return 2; }
+  if "$(dirname "$0")/mendix-serve.sh" status >/dev/null 2>&1; then
+    echo "mendix-gate: the MCP server holds the project; (save!), then apply 'bin/mendix-gate.sh layout --body', then (save!) alone when its (errors) is (), then bin/mendix-gate.sh check $row" >&2; return 2
+  fi
+  "$MENDIX" check "$mpr" --gnu --fail-on error >/dev/null 2>&1 || { echo "GATE layout REFUSED: mendix check is not at 0 errors before the layout; fix those first, nothing applied"; note layout REFUSED 0; return 1; }
+  t0=$(date +%s)
+  out=$( { layout_scm; printf '(list la-result (if (null? la-errors) (save!) (quote not-saved)))\n'; } | "$MENDIX" "run-$(mendix_lang)" "$mpr" - 2>&1 | grep -v '^Picked up'); t=$(( $(date +%s) - t0 ))
+  res=$(echo "$out" | grep -o '(flows [0-9]*) (domain-models [0-9]*) (errors .*)) #' | sed 's/) #$//' | tail -1)
+  case "$out" in
+    *"(saved saved)"*) echo "GATE layout PASS: ${res:-laid out} (${t}s); saved"; note layout PASS "$t"; do_check ;;
+    *) echo "$out" | tail -20; echo "GATE layout FAIL: the run failed or left errors; nothing saved"; note layout FAIL "$t"; return 1 ;;
+  esac
+}
+
 case "$what" in
   check) do_check ;;
   build) do_build ;;
   all) do_check || exit $?; do_build ;;
-  *) echo "usage: $0 check|build|all [<row>] [--keep] [--run]" >&2; exit 2 ;;
+  layout) do_layout ;;
+  *) echo "usage: $0 check|build|all|layout [<row>] [--keep] [--run] [--domain-models] [--body]" >&2; exit 2 ;;
 esac
