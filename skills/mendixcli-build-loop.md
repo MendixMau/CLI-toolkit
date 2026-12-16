@@ -34,23 +34,24 @@ a lead that only dispatches is the bottleneck. So:
 - Rows on the critical path (domain model, security, the flow the next page calls): the lead writes them on its own
   branch `lead-<row>` or straight on main in one apply.
 - Side work only goes to `build-agent` (Sonnet): a page whose Reads exist, a seed flow, a set of independent pages.
-  Each helper gets a branch made by the lead (`(branch! 'h-<row>)` in an apply from main), the row, the views it reads
-  (pasted into the prompt when the helper has no MCP), and the gotchas lines that bear on it. Two helpers at most at once; never on the same module document.
+  Each helper gets a branch made by the lead (`(branch! 'h-<row>)` in an apply from main) and a `dispatching.md`
+  brief: the row, the views it reads (pasted in without MCP), the gotchas lines that bear on it, ≤ 3 skills, the
+  done-check. Two helpers at most at once; never on the same module document.
 - A helper that changes an EXISTING flow is told to edit its current view, never to rewrite it from memory or an old
   script; before the merge the lead compares old and new step counts of each replaced flow (mendixcli-gotchas,
   "replace-microflow! drops every step").
 - `test-agent` (Sonnet) writes and runs journeys against the app the lead started; `review-agent` (Opus) does the
   LOOK at module close; `gate-agent` (Sonnet) only for a module-close gate batch while the lead builds on.
-- The lead never ends a turn to wait: while a helper runs, it builds the next critical-path row. Background helpers
-  need `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` in `.claude/settings.json` (init-project sets it) or headless runs
-  kill them 10 minutes after the lead's last turn.
+- While a background helper runs, the lead builds the next critical-path row, then waits on the completion notice,
+  never a `sleep`/`pgrep` loop. Background helpers need `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` in
+  `.claude/settings.json` (init-project sets it) or headless runs kill them 10 minutes after the lead's last turn.
 
 Read `mendixcli-app-rules.md` with this file at Stage 5 start: its BUILD lines go into the row scripts of every
 flow that changes shared state, uses REST, works offline or shows a calendar.
 
 ## Every-session rules from on-demand skills
 
-Their files went on demand on 2026-12-15 (none was cited by 7 field builds); the rule each carries holds on
+Their files went on demand on 2026-12-15 (why: CHANGELOG-HAM); the rule each carries holds on
 every row. Open the file when its trigger fires.
 
 - **Query the model, then the source, then the user** — never ask or assume what an MCP `read` answers (`query-the-model.md`).
