@@ -186,6 +186,15 @@ Contents of `ds.css` + what `design-system.html` renders:
 
 **Render it and look at it** (headless-screenshot both light and dark) — the eye catches what code review misses. This is non-negotiable per the `dataviz` procedure.
 
+**Design-system floor (Stage 3 gate, `bin/lib/ds-floor.sh design PROJECT.md`).** Token groups, not
+lines: at least 8 colour tokens; status colours as foreground and background for three tones or more
+(badges); 4 spacing and 4 type-scale steps; table rules, and a numeric rule (`text-align: right` or
+`tabular-nums`) so amounts line up. Grid conventions belong here too: units in headers ("Total
+(EUR)"), dates `dd MMM yyyy`, grouped 2-decimal amounts (build forms: `mendixcli-idioms.md`). Owed
+when Stage 3 is signed off on/after 2026-12-16. *Failure: X1's 55-line ds.css had one colour per
+status and no numeric rule; its grids shipped `30000` left-aligned and status as text. KYB and
+PlantOps, rated good, pass the floor.*
+
 ---
 
 ## Step 2: Screen Inventory + the Input-Priority Ladder
