@@ -11,3 +11,4 @@ MxBuild on the CDN yet). Same pipe as `../CAPTURE.md`, through `mendix script ru
 | run-errors-not-saved.txt | blank ErrKit + `ACT_Broken` | unchanged: `not-saved`, no `(saved ...)` |
 | check-after.txt | LayoutKit after the layout | the summary is `mendix app check: diagnostics: 0 errors, ...`, and three `note:` lines come first; exit 0 |
 | check-errors.txt | ErrKit | exit 1, 2 errors (CE0109, CE7710), each followed by a `note: fix:` line |
+| build-no-toolchain.txt | `mendix app build` on an 11.18 app with an empty `MENDIX_HOME` | the CLI's own line (the gate greps "No MxBuild toolchain"); `toolchain download` for 11.18.0 answered 404 |

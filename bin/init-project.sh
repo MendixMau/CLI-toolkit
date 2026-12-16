@@ -15,6 +15,9 @@
 #   tests/lib.js, scripts/, .gitignore lines
 # --blank <AppName>: when the project has no .mpr, `mendix app create` into app/, then make it runnable
 #   (security CheckEverything + run-settings.scm, HAM-BUGS B-1..B-3) with `mendix script run` (mendix_cmds) BEFORE any server
+#   Engine: on 0.0.11-beta (command groups) with neither MENDIX_ENGINE nor MENDIX_METAMODEL set, init exports
+#   MENDIX_ENGINE=11.17 and says so: 0.0.11 defaults to 11.18, and MxBuild 11.18.0 is not on the Mendix CDN yet (404,
+#   2026-12-16), so an 11.18 app could not be built. Set MENDIX_ENGINE yourself to choose another.
 #   holds it, and install the UI starter kit (bin/ui-kit.sh: app shell layout, user bar, theme rules, phone nav).
 #   Without --blank an existing app is left exactly as it is (a harness arm already ran its blank-fix).
 #
@@ -61,6 +64,10 @@ MPR="$(find_mpr)"
 if [ -z "$MPR" ] && [ -n "$BLANK" ]; then
   [ -x "$MENDIX" ] || { echo "init: no mendix at $MENDIX (the CLI is expected at \${MENDIX_ENGINE_DIR:-~/Mendix/engine}/mendix-cli/mendix; move it there or set MENDIX_BIN)" >&2; exit 2; }
   mendix_cmds  # MX_CREATE, MX_RUN: 0.0.11-beta's groups or 0.0.7's flat names (project-bin/mendix-bin.sh)
+  if [ "$MX_FORM" = groups ] && [ -z "${MENDIX_ENGINE:-}" ] && [ -z "${MENDIX_METAMODEL:-}" ]; then
+    MENDIX_ENGINE=11.17; export MENDIX_ENGINE
+    say "MENDIX_ENGINE=11.17 for the blank app: this CLI defaults to 11.18, and MxBuild 11.18.0 is not downloadable yet (set MENDIX_ENGINE to choose)"
+  fi
   "$MENDIX" $MX_CREATE --app-name "$BLANK" --output-dir "$PROJECT_DIR/app" >/dev/null
   MPR="$(find_mpr)"; [ -n "$MPR" ] || { echo "init: $MX_CREATE made no .mpr" >&2; exit 2; }
   say "created blank app ${MPR#"$PROJECT_DIR"/}"

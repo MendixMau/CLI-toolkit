@@ -130,6 +130,7 @@ case "$1 ${2:-}" in
   "--help ") printf 'Usage  mendix <group> <command>\n  app check           Check the app\n  script run          Run a Scheme script\n' ;;
   "app check") cat "$AL_CHECK"; exit "${AL_CHECK_RC:-0}" ;;
   "script run") cat > "$AL_DIR/stdin.scm"; : > "$AL_DIR/ran"; cat "$AL_RUN"; exit 0 ;;
+  "app build") cat "$AL_BUILD"; exit 12 ;;
   *) echo "error: unknown command $1" >&2; exit 2 ;;
 esac
 STUB
@@ -158,6 +159,11 @@ for lay in . app; do
   [ "$rc" = 1 ] && case "$out" in *"GATE check FAIL: mendix app check: diagnostics: 2 errors"*"error: Undefined variable 'Nope'. [CE0109]"*) true ;; *) false ;; esac \
     && ok "A7[$lay] 0.0.11 check gate FAIL names the summary and the error lines" || bad "A7[$lay] check FAIL (rc $rc): $out"
 done
+# 0.0.11 without MxBuild: the hint names 11.17.1, the 11.18 gap and the 11.17.0 refusal
+mk app; mkdir -p "$WORK/p/app/mprcontents"
+out="$(AL_BUILD="$F11/build-no-toolchain.txt" G11 build n7)"; rc=$?
+[ "$rc" = 1 ] && case "$out" in *"GATE build FAIL"*"toolchain download 11.17.1"*"refuses an 11.17.0 MxBuild"*"no MxBuild 11.18.0"*"MENDIX_ENGINE=11.17"*) true ;; *) false ;; esac \
+  && ok "A7 0.0.11 build without MxBuild: hint names download 11.17.1, the 11.17.0 refusal and the 11.18 gap" || bad "A7 build hint (rc $rc): $out"
 # the 0.0.7 stand-in above got the 0.0.7 name: the shell rewrote (diagnostics m ...) to (diagnostics-of m ...)
 mk app; AL_CHECK="$FX/check-fleetfield-after.txt" AL_RUN="$FX/run-blank-first.txt" G layout n6 >/dev/null
 grep -q "(length (diagnostics-of m 'error))" "$WORK/stdin.scm" && ok "A7 0.0.7 gets (diagnostics-of m 'error)" || bad "A7 0.0.7 script: $(grep -o '(diagnostics[^ ]* m' "$WORK/stdin.scm")"

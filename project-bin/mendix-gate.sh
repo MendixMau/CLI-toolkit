@@ -186,7 +186,13 @@ do_build() {
   fi
   echo "GATE build FAIL (exit $rc, ${t}s). Errors:"
   grep -E 'error|Error|CE[0-9]{4}|FAILED' "$out_dir/build.log" | grep -v WebExtensionsRunner | head -40
-  grep -qi 'No MxBuild toolchain' "$out_dir/build.log" && echo "hint: no MxBuild yet. On Linux run \`$MENDIX toolchain download\` once (~820 MB); on macOS install Studio Pro 11.16.1+ or use bin/mendix-container.sh."
+  if grep -qi 'No MxBuild toolchain' "$out_dir/build.log"; then
+    if [ "${MX_FORM:-}" = groups ]; then  # 0.0.11-beta (2026-12-16): no MxBuild 11.18.0 on the CDN (404); 11.17 apps are 11.17.1
+      echo "hint: no MxBuild yet. On Linux run \`$MENDIX toolchain download 11.17.1\` once (~820 MB): this CLI writes 11.17 apps as 11.17.1 and refuses an 11.17.0 MxBuild. Its default engine 11.18 has no MxBuild 11.18.0 on the Mendix CDN yet: make the app with MENDIX_ENGINE=11.17. On macOS install Studio Pro or use bin/mendix-container.sh."
+    else
+      echo "hint: no MxBuild yet. On Linux run \`$MENDIX toolchain download\` once (~820 MB); on macOS install Studio Pro 11.16.1+ or use bin/mendix-container.sh."
+    fi
+  fi
   echo "full log: $out_dir/build.log"; note build FAIL "$t"; rm -f "$out_dir/app.zip"; return 1
 }
 
