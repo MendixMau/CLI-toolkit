@@ -7,7 +7,7 @@
 # Golden input is CAPTURED (fixtures/demo-coverage/CAPTURE.md): the raw counts and reports of two field runs (pr-lean2
 # and x4-lean2 release packages on their own runtimes) and the page HTML of six of those pages. D1-D4 re-render the
 # captured counts (no browser); D5 counts the captured HTML in Chromium when Playwright resolves (PLAYWRIGHT_PATH or
-# `require('playwright')`), else says SKIP; O1-O5 run bin/lib/obligation-check.sh on a scratch project.
+# `require('playwright')`), else says SKIP; D6 only the http402 licence text reads `blocked: … licence session limit`, "Sign in failed." reads reason unknown, a wrong password neither; O1-O5 run bin/lib/obligation-check.sh on a scratch project.
 set -uo pipefail
 TK="${1:-$(cd "$(dirname "$0")/../.." && pwd)}"
 [ -f "$TK/project-bin/demo-coverage.js" ] || TK="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -52,6 +52,29 @@ node -e 'const j=require(process.argv[1]); j.roles[0].pages[1].why="menu: no vis
 rc="$(render "$WORK/nd.json")"
 [ "$rc" = 1 ] && grep -q '^NOT DONE: anna My requests' "$WORK/out.txt" && ok "a page not opened: NOT DONE, exit 1" || bad "NOT DONE case exit $rc"
 
+echo "== D6: a sign-in the licence refused is blocked: <role> licence session limit, not a wrong password =="
+# The refusal texts are the runtime's own (11.16 deployment/web/js/login_i18n.js http402 and httpdefault, the latter the
+# trial cap's 560 answer in the field); the role's other fields are the captured run's.
+for case in "402|The current license does not allow more users to sign in.|blocked" "560|Sign in failed.|unknown" \
+            "401|The username or password you entered is incorrect.|plain"; do
+  code="${case%%|*}"; rest="${case#*|}"; msg="${rest%|*}"; want="${rest##*|}"
+  MSG="$msg" node -e 'const j=require(process.argv[1]); const r=j.roles[1]; r.signedIn=false; r.pages=[];
+    r.why="login failed for "+r.login+": "+process.env.MSG+" | Sign in User name Password"; require("fs").writeFileSync(process.argv[2], JSON.stringify(j))' \
+    "$WORK/req.json" "$WORK/cap.json"
+  rc="$(render "$WORK/cap.json")"
+  if [ "$want" = blocked ]; then
+    [ "$rc" = 1 ] && grep -q '^NOT DONE: blocked: bob.* licence session limit — ' "$WORK/out.txt" && ! grep -q '^RESULT: PASS' "$WORK/out.txt" \
+      && ok "http $code: 'NOT DONE: blocked: bob licence session limit', exit 1" || bad "http $code: exit $rc, $(grep -m1 '^NOT DONE' "$WORK/out.txt")"
+  elif [ "$want" = unknown ]; then
+    [ "$rc" = 1 ] && grep -q '^NOT DONE: bob.* (sign-in) — sign-in failed (reason unknown' "$WORK/out.txt" && ! grep -q 'licence session limit' "$WORK/out.txt" \
+      && ok "http $code (generic 'Sign in failed.'): sign-in failed (reason unknown), not a licence limit" || bad "http $code: exit $rc, $(grep -m1 '^NOT DONE' "$WORK/out.txt")"
+  else
+    [ "$rc" = 1 ] && grep -q '^NOT DONE: bob.* (sign-in) — ' "$WORK/out.txt" && ! grep -q 'blocked:\|reason unknown' "$WORK/out.txt" \
+      && ok "http $code (wrong password): plain sign-in NOT DONE, not blocked" || bad "http $code: exit $rc, $(grep -m1 '^NOT DONE' "$WORK/out.txt")"
+  fi
+done
+head -1 "$WORK/out.txt" | grep -q ' of 3 roles' && ok "the refused role still counts in the role denominator" || bad "head: $(head -1 "$WORK/out.txt")"
+
 echo "== D5: countLists on the captured page HTML =="
 { node - "$DC" "$FX/html" <<'EOF'
 const [dc, dir] = process.argv.slice(2);
@@ -77,6 +100,11 @@ if grep -qx SKIP "$WORK/d5.txt"; then echo "  SKIP D5: no Playwright/Chromium he
 else
   while IFS= read -r l; do case "$l" in ok*) ok "D5 ${l#ok }" ;; bad*) bad "D5 ${l#bad }" ;; *) [ -n "$l" ] && bad "D5 $l" ;; esac; done < "$WORK/d5.txt"
 fi
+
+echo "== I1: a new project gets bin/demo-coverage.js from init, not only at its first sync =="
+( . "$TK/bin/lib/install-manifest.sh" 2>/dev/null; case " $MXTK_PROJECT_BIN " in *" demo-coverage.js "*) exit 0 ;; esac; exit 1 ) \
+  && grep -q 'for f in $MXTK_PROJECT_BIN; do' "$TK/bin/init-project.sh" \
+  && ok "I1 in MXTK_PROJECT_BIN, and init-project.sh copies that list" || bad "I1 init does not install demo-coverage.js"
 
 echo "== O1-O5: the demo-coverage obligation =="
 P="$WORK/p"; mkdir -p "$P/docs/progress"

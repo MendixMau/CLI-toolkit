@@ -43,8 +43,8 @@ Every default below is what the harness does when the call says nothing; what ea
    end the turn — never relay them as prose. A question returned in prose instead (an older stub)
    gets the same treatment: build the options from it.
 
-**The helper brief: six keys, not a reading list.** Fill `templates/helper-brief.md` (plan-render
-will generate it from the plan row once branch `lean/plan-render` merges): ROW; CLAIMS (what it may
+**The helper brief: six keys, not a reading list.** `bin/plan-render.sh` generates
+it from the plan row as `docs/briefs/<row>.md` (`templates/helper-brief.md` is its shape): ROW; CLAIMS (what it may
 write, what it must not touch); READ (named files, by section or line range); SKILLS (at most 3,
 each with its section); DONE-CHECK (the exact command and the line it must print, or the
 denominator line the output starts with); REPORT (the output file and its shape, and the final
