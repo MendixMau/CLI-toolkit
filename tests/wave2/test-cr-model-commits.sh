@@ -11,7 +11,8 @@
 #   T1  single-tree layout (.mpr at the project root): exactly the 2 untagged config scrubs
 #   T2  two-tree layout (.mpr under app/): same 2
 #   T3  the bypass: a run-scheme field committed as "Add urgent flag" is listed as the 3rd
-#   T4  positive controls: "CR-04: …", "no-cr: …", "Row 18: …" and a non-.mpr commit are not listed
+#   T4  positive controls: "CR-04: …", "no-cr: …", "Row 18: …", a `Row: 19` trailer (bin/row.sh trailer) and a
+#       non-.mpr commit are not listed
 #   T5  scaffolding before the first plan-naming commit is not listed
 #   T6  no plan / not a git repo → prints nothing, exit 0
 #   T7  "Prefix rounding fix" is listed: fix/polish round needs a word boundary
@@ -66,9 +67,10 @@ echo "== T4: positive controls are not listed =="
 for msg in "CR-04: urgent flag on the request" "no-cr: runtime rewrote demo config" "Row 18: approvals export"; do
   echo y >> "$d/app/App.mpr"; G "$d" commit -qam "$msg"
 done
+echo y >> "$d/app/App.mpr"; G "$d" commit -qam "Tidy captions" -m "$(printf 'Row: 19\nClaims: /pages/3/* (4)')"
 echo z > "$d/README.md"; G "$d" add README.md; G "$d" commit -qm "Tweak readme without a tag"
 n="$(mxtk_unlogged_model_commits "$d" "$FX/build-plan.md" | grep -c .)"
-[ "$n" = 3 ] && ok "still 3 after CR / no-cr / row / non-.mpr commits" || bad "expected 3, got $n"
+[ "$n" = 3 ] && ok "still 3 after CR / no-cr / row / Row: trailer / non-.mpr commits" || bad "expected 3, got $n"
 
 echo "== T5: scaffolding before the build starts =="
 d="$TMP/early"; mkdir -p "$d"; git init -q "$d"
