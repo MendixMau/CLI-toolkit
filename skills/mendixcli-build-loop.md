@@ -1,6 +1,6 @@
 ---
 name: mendixcli-build-loop
-description: The Stage 5-7 execution loop of this fork on Mendix CLI 11.16 - per-row Scheme scripts (Lisp in the 11.16 builds), MCP read/apply, merge and save by the lead, the mendix check and MxBuild gates, app start, tests and close. Replaces the mxcli exec.sh/MDL flow. Read at Stage 5 start and keep it open; the lead's whole Stage 5-7 path.
+description: The Stage 5-7 execution loop of this fork on Mendix CLI 11.16 - per-row Scheme scripts (Lisp in the 11.16 builds), MCP read/apply, merge and save by the lead, the mendix app check and MxBuild gates, app start, tests and close. Replaces the mxcli exec.sh/MDL flow. Read at Stage 5 start and keep it open; the lead's whole Stage 5-7 path.
 ---
 
 # The build loop on Mendix CLI (Stages 5 to 7)
@@ -18,11 +18,11 @@ mxcli command, `ROUTING-MENDIXCLI.md` gives the translation; a command it does n
 | MCP server | `bin/mendix-serve.sh start|stop|status|env` (defers to a server already on the port, e.g. the harness's for arm H on 7363); tools `mcp__mendix__read` (dry run, dropped branch), `mcp__mendix__apply` (one transaction) | one per project, one client |
 | Server skills | `(skill 'mendix)` first, then the domain skill a row needs (`mendix-domain-model`, `-microflows`, `-pages`, `-ui-design`, `-security`, `-workflows`, `-integrations`, `-app-run`, `-app-testing`, `-review`, `-project`). Load each once per conversation. Do not copy their text into files. | the server |
 | Kit skills | `skills/mendixcli-gotchas.md` (traps, verified status per line), `skills/mendixcli-idioms.md` (forms agents guess wrong) | this toolkit |
+| CLI version | The kit is pinned to 0.0.11-beta. A project still on 0.0.7-beta keeps the old Scheme and MCP names (`diagnostics-of`, `allow-page!`, `branch!`/`merge!`, MCP argument `project`); the bin/ scripts handle both, and the 0.0.11 rename map is the first 0.0.11 line of `skills/mendixcli-gotchas.md` | `mendix --version` |
 | Row script | `scripts/<row>.scm`, line 1 `(import (scheme base) (mendix))`, no `(save!)`, committed with the row | the project |
-| Context pack | `bin/mendixcli-pack.sh <Module> <row> --out docs/packs/<Module>-<row>.md` | the project |
 | Gates | `bin/mendix-gate.sh check <row>` (every row, ~2 s), `bin/mendix-gate.sh build <row>` (MxBuild, ~90 s+; also after EVERY row that writes an access rule or an XPath: `check` read 0 errors where MxBuild found 17 CE0161/CE0117) | log `docs/progress/GATE-LOG.tsv` |
 | Shell route | `bin/row.sh lint|dry|apply|body <row>` | when no server runs |
-| App | `(start-app! 'keep-data)` through apply (lead only, MCP only); shell fallback `bin/app-run.sh` = `mendix run-app <mpr>` | port from the Default configuration |
+| App | `(start-app! 'keep-data)` through apply (lead only, MCP only); shell fallback `mendix app run <mpr>` | port from the Default configuration |
 | Constants | `bin/mendix-constants.sh body` through apply, then `(save!)`, after every constant change or import | uses `tools/mfconst-sync.scm` when the harness put it there |
 | Tests | Playwright in `tests/` with `tests/lib.js` | foreground |
 
@@ -35,37 +35,52 @@ a lead that only dispatches is the bottleneck. So:
 - Rows on the critical path (domain model, security, the flow the next page calls): the lead writes them on its own
   branch `lead-<row>` or straight on main in one apply.
 - Side work only goes to `build-agent` (Sonnet): a page whose Reads exist, a seed flow, a set of independent pages.
-  Each helper gets a branch made by the lead (`(branch! 'h-<row>)` in an apply from main), its pack, and the
-  gotchas lines that bear on it. Two helpers at most at once; never on the same module document.
+  Each helper gets a branch made by the lead (`(create-branch! 'h-<row>)` in an apply from main) and a `dispatching.md`
+  brief: the row, the views it reads (pasted in without MCP), the gotchas lines that bear on it, ≤ 3 skills, the
+  done-check. Two helpers at most at once; never on the same module document.
 - A helper that changes an EXISTING flow is told to edit its current view, never to rewrite it from memory or an old
   script; before the merge the lead compares old and new step counts of each replaced flow (mendixcli-gotchas,
-  "replace-microflow! drops every step").
+  "set-microflow! drops every step").
 - `test-agent` (Sonnet) writes and runs journeys against the app the lead started; `review-agent` (Opus) does the
   LOOK at module close; `gate-agent` (Sonnet) only for a module-close gate batch while the lead builds on.
-- The lead never ends a turn to wait: while a helper runs, it builds the next critical-path row. Background helpers
-  need `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` in `.claude/settings.json` (init-project sets it) or headless runs
-  kill them 10 minutes after the lead's last turn.
+- While a background helper runs, the lead builds the next critical-path row, then waits on the completion notice,
+  never a `sleep`/`pgrep` loop. Background helpers need `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` in
+  `.claude/settings.json` (init-project sets it) or headless runs kill them 10 minutes after the lead's last turn.
 
 Read `mendixcli-app-rules.md` with this file at Stage 5 start: its BUILD lines go into the row scripts of every
 flow that changes shared state, uses REST, works offline or shows a calendar.
 
+## Every-session rules from on-demand skills
+
+Their files went on demand on 2026-12-15 (why: CHANGELOG-HAM); the rule each carries holds on
+every row. Open the file when its trigger fires.
+
+- **Query the model, then the source, then the user** — never ask or assume what an MCP `read` answers (`query-the-model.md`).
+- **Silence in a tool's output is not absence in the model.** Before a missing thing becomes a finding, prove the
+  view would have shown it (a positive control) (`tool-output-is-not-ground-truth.md`).
+- **A missing input changes what you assess against, never whether you assess**: name it, substitute, still give
+  a verdict (`degrade-to-judgement.md`).
+- **Every document goes in the folder the brief's Document folder plan names, never module root** (`module-folder-convention.md`).
+- **A CSS change is done when the pixel changed, not when the script ran**: read the computed style before rewriting
+  a rule that did nothing (`learned-css-that-never-applied.md`).
+- **Judgement goes in a skill; code only fetches facts a reader cannot** — before writing a script for a check (`skills-over-scripts.md`).
+
 ## One row
 
 **Before a module's first row**: `architecture/modules/<M>/module-brief.md` exists, written by ba-agent per
-`module-brief.md` (or a `## Module brief — <M>` section of the build plan), every Ready-check box ticked (the pack box
-excepted). No brief, no script: `bin/mendixcli-pack.sh` refuses the module and names
-unticked boxes. Field: packtrack built 5 of 6 modules with no brief; the operator could write status/decision fields (QA B2).
+`module-brief.md` (or a `## Module brief — <M>` section of the build plan), every Ready-check box ticked. No brief, no script. Field: packtrack built 5 of 6 modules with no brief; the operator could write status/decision fields (QA B2).
 
 ```
-PACK   bin/mendixcli-pack.sh <Module> <row> --out docs/packs/<Module>-<row>.md   (exit 1: a Reads element is missing -> merge that row first)
+READS  one mcp__mendix__read of the views the row reads    (a Reads element missing -> merge that row first)
 WRITE  scripts/<row>.scm                                   (lead, or build-agent on its branch)
-DRY    mcp__mendix__read  script=$(bin/row.sh body <row>)  project=<Name> branch=<b>   until 0 errors and no new error diagnostics
+DRY    mcp__mendix__read  script=$(bin/row.sh body <row>)  app=<Name> branch=<b>   until 0 errors and no new error diagnostics
 APPLY  mcp__mendix__apply same body, same branch           ends with its own verification views
-MERGE  apply: (merge! 'h-<row> 'check)  then apply: (merge! 'h-<row>)          (lead; skip when written on main)
+MERGE  apply: (merge-branch! 'h-<row> 'check)  then apply: (merge-branch! 'h-<row>)  (lead; skip when written on main)
 SAVE   apply: (save!)                                      ALONE, or as the LAST form: a save before a failing form stays done
 GATE   bin/mendix-gate.sh check <row>                      0 errors, else fix before the next row; + `build <row>` when it wrote an access rule or XPath
 LOG    one line in docs/progress/METRICS.md (row, start, end, gate, loops); commit at the checkpoint the plan names,
-       with the model: git commit -- scripts/<row>.scm app/<App>.mpr app/mprcontents docs/progress/GATE-LOG.tsv
+       with the model: git commit -- scripts/<row>.scm app/<App>.mpr app/mprcontents docs/progress/GATE-LOG.tsv;
+       -m "Row 04: …" -m "$(bin/row.sh trailer 04)" (Row:/Claims: trailers), or the finding/test id, CR-NN, "no-cr: <reason>"
 ```
 
 Batching (the server skill rule): gather what a row needs in ONE read that returns a list, and do the row in ONE apply.
@@ -88,10 +103,11 @@ template's: `(microflow-view …)`. 3 a page: curl `dist/pages/<Module.Page>.js`
 
 ## When MxBuild runs
 
-`mendix check` is a subset of MxBuild. Run `bin/mendix-gate.sh build`:
+`mendix app check` is a subset of MxBuild. Run `bin/mendix-gate.sh build`:
 after every row that writes an access rule or an XPath (`check` does not parse them: CE0161, CE0117), after every Marketplace import (then `update-widgets!` per module, then the build), after a module's last row,
 before the app start a test run depends on (`start-app!` builds too, but its errors arrive as an app failure), and
-at Stage 6 and 7 close. Never `mendix create-portable-package` by hand into the project folder or its parent.
+at Stage 6 and 7 close. Never `mendix app build` by hand into the project folder or its parent.
+Before a module's last-row build, and once at Stage 6 start before the final build and test runs, the lead runs `bin/mendix-gate.sh layout <row>` (Studio Pro auto layout of the app's own flows, then save and check; with a server: `layout --body` through apply, then `(save!)`). A layout that moved something is a model change: the tests before it are stale, as for any row.
 The two `check` misses seen so far (field, 0.0.7-beta: row gates 0 errors, first MxBuild 17): CE0161 `System.owner` in
 an access rule or retrieve XPath on an entity that does not store its owner (`hasOwner` #f, the default); set it on
 the ROOT of the hierarchy, `(transform! (locate 'M.E (selector Entity (part generalization))) (lambda (r) (with r
@@ -106,7 +122,8 @@ page-bundle cycle in the gotchas), one `shot()`, open the PNG, the four question
 A constant added or a module imported: `bin/mendix-constants.sh body` through apply, `(save!)` alone, start (B-2).
 
 **Demo passwords** (app rule 8). One per session, in the environment only, 12+ characters (CW8465):
-`export DEMO_PW="$(python3 -c 'import secrets; print("Demo-" + secrets.token_urlsafe(12))')"`. Never a file under
+`export DEMO_PW="$(python3 -c 'import secrets; print("Demo-" + secrets.token_urlsafe(12) + "-7q")')"` (the tail: the blank
+app's policy wants a digit, and without one the runtime silently skips the demo user). Never a file under
 `~/.*-secrets` or `~/.mxtk-secrets`: the project's settings deny reads there, and a wrapper that reads one is refused.
 Rows write `"@@DEMO_PW@@"` and are sent as `"$(bin/row.sh body <row> | sed "s|@@DEMO_PW@@|$DEMO_PW|g")"`; journeys read
 `process.env.DEMO_PW` (`tests/lib.js`). The password is stored in the model, so before every commit: remove the demo
@@ -115,10 +132,18 @@ users (`(for-each remove-element! (select (unit 'ProjectSecurity) (selector Proj
 every file: say so and stop; run the scan once on a value that IS in the model), and apply the demo row again
 at the next app start. Other substituted secrets: gotchas, "Model secrets". `(set-demo-users! #f)` alone leaves the password in `app/` (field: in git for 10 commits).
 
+**Demo data per role** (DemoMode on). On a fresh demo start every demo role sees realistic items in every inbox, list
+and dashboard panel its menu opens. Write the seed from the role list: per role, records in each status it works on
+and at least one per approval band, each waiting at the step that role decides (pr-lean2's CFO had an empty inbox:
+no seeded request over 25,000, judge P1). Proof at Stage 6: `node bin/demo-coverage.js` on the release package
+started in demo mode prints `empty: <role> <page> (<lists>)` per empty list, exits 1, and writes
+`docs/progress/demo-coverage.txt` (obligation `demo-coverage`). Empty on purpose: a `role<TAB>page<TAB>reason` line in
+`tests/demo-coverage-skip.tsv`; no demo at all: `--waive demo-coverage --reason "..."`.
+
 **Restarts are the slow part, not builds.** Mendix CLI 11.16 has no hot reload: every `start-app!` packages and
 restarts the runtime, and browser test passes cost far more than builds (pilot project fix round: builds 3 to 6 s,
 browser tests 31 to 56 min per arm). So:
-- `mendix check` after every apply; it catches model errors without a restart.
+- `mendix app check` after every apply; it catches model errors without a restart.
 - Batch fixes: apply and check all rows of one flow, then one restart and one test pass, never restart per fix.
 - Run only the tests for the flows you touched between restarts; the full browser suite at module close and Stage 6.
 
@@ -130,7 +155,7 @@ browser tests 31 to 56 min per arm). So:
 | Restart (`start-app!`) | none between rows; one per polish round at module close | once per flow, before that flow's LOOK and journeys | same as balanced |
 | Journeys between restarts | none | only those reaching the pages the flow changed | the journeys of every reached page |
 | LOOK, per page row (a module's first page also at 390) | none | 1280 | 390 and 1280 |
-| Module close | all journeys + a written LOOK, polish max 3 rounds | same, max 3 rounds | same, max 5 rounds; full build before every push to a shared remote |
+| Module close | all journeys + the visual round (independent LOOK at 1280 and 390 to 0 P1 / 0 P2, `module-review.md` 4d), polish max 3 rounds | same, max 3 rounds | same, max 5 rounds; full build before every push to a shared remote |
 
 `UI polish: <N>% / <R> rounds` in PROJECT.md still overrides the rounds. There is no fidelity score on this route:
 the LOOK is written (`module-review.md`), never a number alone. The full table with its measurements is
@@ -158,10 +183,8 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   row of `docs/progress/GATE-LOG.tsv`. Order: last `mendix-gate.sh build`, restart, run the tests, then the gate.
   Rows `app-rule 1`, `app-rule 8`, `app-rule 9` (lock, committed config, indexes) are gate rows in the same file;
   `partial` fails unless DECISIONS.md has a dated `ACCEPTED-RISK:` line. Journeys open from the tap a user makes.
-  An unattended run (`Interview mode: auto`) ends at Stage 6 FAIL by design: its ✋ decisions need a person. Its finish
-  line is the gate's own `Stage 6: RELEASE CANDIDATE (auto-mode) — all Stage 6 checks PASS; 17 ✋ decision(s) await a
-  person: PROJECT.md:41 (Stage 0), ...`; report that line verbatim, never "Stage 6 PASS". No line = a Stage 6 check, an
-  earlier stage or the source ledger is not green.
+  An unattended run (`Interview mode: auto`) finishes at the gate's `Stage 6: RELEASE CANDIDATE (auto-mode)` line, with
+  Stage 6 still FAIL by design: the rule is `interview-protocol.md` → "`✋` gates under `auto`".
 - Stage 6: `testing-shape.md`, `journey-proof.md`, the PROOF rows of `mendixcli-app-rules.md`
   (race script, both parties, offline reload, calendar months and feeds, backend down, acting user from the session), `wiring-sweep.md`,
   `module-review.md` app-wide, with the test-agent and review-agent above. Gate: `bin/gate-check.sh <root> 6`.
@@ -186,7 +209,8 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   per failure class, monkey about 50 actions per role, about 30 minutes; P1 = fix, rebuild, re-run. Line
   `final-unhappy: <pass> of <total> cases, <defects> defects, package <name>` in STAGE6-CLOSE.md (gate-check 6 PENDING without it).
 - **The judge.** After the release build (RELEASE CANDIDATE or package start PASS), start a fresh `judge-agent`
-  (`skills/build-judge.md`) with only the repository and release commit, the role users and the password source.
+  (`skills/build-judge.md`) with only the repository and release commit, the role users and the password source, and
+  the reference build when there is one (`JUDGE_REFERENCE=<repo@commit>`, its UI check 5).
   The build is not done until its verdict line reads DEMO-READY; route its P1 and P2 back as findings, then judge
   again with a new agent.
 

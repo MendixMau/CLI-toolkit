@@ -1,0 +1,26 @@
+1797353190	Build brief: PurchaseRequests on toolkit lean-2 (a9671263), branch lean2
+1797353255	Setup: scaffold placeholder status
+1797353496	Stages P-2: intake (auto), triage, KB, BRD F001 validated Clean
+1797353947	Stages 3-4: blueprint, fit-gap, interaction model, design system, 7 wireframes, build plan + coverage ledger (auto-mode)
+1797354781	Stage 5 rows 00-03: scaffold, walking skeleton (T-00 PASS), domain + co-located access; TEST-PLAN
+1797356315	Stage 5 rows 05-14: master data, seed, capture, native workflow, hub, finance, overview, dashboard; T-01/T-02 journeys
+1797357432	Stage 5 polish rows 15a-15g, journeys T-03..T-09 (helper), coherence, workflow count, design-reaches-app, prototype LOOK
+1797359812	LOOK round 1 fixes (L-01..L-20), sweep 163/166, journeys robust on a used database
+1797362700	LOOK round 2 fixes: phone navigation, grids readable at 390, hub actions on top, dashboard widths, indexes (app rule 9), accepted divergences
+1797364057	Module close: LOOK round 3 (0 P1), sweep 166/169, Stage 5 obligations all discharged
+1797364228	Release config: DTAPMode P, admin password placeholder (no literal in model); release package built
+1797367911	Stage 6: final unhappy pass (11 of 14, 2 defects), release notes, walkthrough, 5 demo videos; race message fix (F-2, app rule 1)
+1797369852	Stage 6: race fix v2 (row 19a), release package e96a9e74, journeys 44/44 + final unhappy 12/14 on it, STAGE6-CLOSE, test report
+1797370589	Stage 6: final LOOK (0 P1), must-haves, improvement register, LOOK stamped at release commit
+1797372065	CR-01: cost centre on the request, required over 5,000 (R-24)
+1797372590	CR-02: CFO as third approver over 25,000 (R-04b, supersedes R-04)
+1797373746	CR-03: My team's requests for line managers (R-25, UC-20); judge-1 fixes J-01/J-02 (P1 grids at 900/390), J-03, J-05
+1797374698	Post-CR re-run on package dbf7c07d: journeys T-00..T-12 57/57, final unhappy 12 of 14 + monkey 5x50 0 crash; coverage ledger claims CR rows; findings
+1797375251	Row 20d: All requests and My team's requests as cards at phone width, dashboard cells wrap (final LOOK 2 P2-1/P2-4); final LOOK 2 report; Team_Requests divergence (P2-2)
+1797376527	Final package c0f9ca6c (130b7eb): journeys 57/57, final unhappy 12 of 14 + monkey 5x50; final LOOK 3 (0 P1, 1 P2, 6 P3); module LOOK round 6 stamp; findings
+1797377147	Improvement register: judge 1 findings and final LOOK 3 P2
+1797377602	Row 20e: lines and Administration grids as labelled cards at phone width, Reject button stays put (judge 2 J-01 P1, J-05); judge 2 report
+1797378440	Release package 97d9b0bf (3b1dc9e): journeys 57/57, final unhappy 12 of 14, monkey 5x50; final LOOK 4 (0 P1, 2 P2, 9 P3), LOOK round 7 stamp
+1797380094	Release hardening (judge 3 J-01 P1): tools/harden-package.py empties the dev debugger and MxAdmin passwords in the package; release d723f7be: journeys 57/57, F-9 PASS; judge 3 report
+1797383651	Judge 4 report (NOT DEMO-READY, 1 P1: no seeded CFO request); STATUS wall-clock end
+1797387705	X2: judge UI-grade reliability experiment (6 absolute + 3 pairwise runs)

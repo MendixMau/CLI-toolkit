@@ -1075,7 +1075,7 @@ esac
 
 # Mendix CLI (HAM fork): the binary every project-bin script will use, and its version. Resolution is
 # project-bin/mendix-bin.sh (MENDIX_BIN, then ${MENDIX_ENGINE_DIR:-~/Mendix/engine}/mendix-cli/mendix, then PATH, then
-# ~/.local/bin/mendix from the channel installer, ham/INSTALL-CLI.md).
+# ~/.local/bin/mendix from the install script, ham/INSTALL-CLI.md).
 _mb="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../project-bin/mendix-bin.sh"
 if [ -f "$_mb" ]; then
   if _mbl="$(bash "$_mb" 2>&1)"; then ok "$_mbl"; else warn "$_mbl"; fi
@@ -1232,8 +1232,7 @@ head_ "Line endings"
 CRLF_HITS=0
 CRLF_FIRST=""
 CRLF_SEEN=0
-for f in "$TOOLKIT_ROOT"/bin/*.sh "$TOOLKIT_ROOT"/bin/lib/*.sh "$TOOLKIT_ROOT"/project-bin/*.sh \
-         "$TOOLKIT_ROOT"/claude-hooks/hooks/*.sh "$TOOLKIT_ROOT"/claude-hooks/bin/*.sh; do
+for f in "$TOOLKIT_ROOT"/bin/*.sh "$TOOLKIT_ROOT"/bin/lib/*.sh "$TOOLKIT_ROOT"/project-bin/*.sh; do
   [ -f "$f" ] || continue
   CRLF_SEEN=$((CRLF_SEEN + 1))
   # Strip CR and compare with the original: any difference means the file carries CRs.
@@ -1287,45 +1286,6 @@ else
   note "git pull inside the toolkit clone restores it (or re-clone the toolkit)."
 fi
 
-fi
-
-# --- installed Claude hooks: copies that call a toolkit script which is gone ------------------
-#
-# install-claude-hooks.sh writes COPIES into ~/.claude/hooks with the toolkit path filled in.
-# When a toolkit update removes a script (bin/questions-report.sh was retired in v1.0), an old
-# copy keeps calling it: the hook still runs but silently loses its output. A warning only,
-# never a failure: the hooks are user-global and optional.
-if [ -d "$HOME/.claude/hooks" ]; then
-  head_ "Installed Claude hooks (~/.claude/hooks)"
-  STALE_HOOKS=0
-  HOOKS_SEEN=0
-  for hf in "$HOME"/.claude/hooks/*.sh; do
-    [ -f "$hf" ] || continue
-    HOOKS_SEEN=$((HOOKS_SEEN + 1))
-    # The toolkit root the installer wrote, e.g. TOOLKIT="/path/to/toolkit".
-    HOOK_ROOT="$(sed -n 's/^[A-Z_]*TOOLKIT[A-Z_]*="\(\/[^"]*\)".*/\1/p' "$hf" | head -1)"
-    HOOK_REFS=""
-    if [ -n "$HOOK_ROOT" ]; then
-      HOOK_REFS="$(grep -oE '[$][{]?[A-Z_]*TOOLKIT[A-Z_]*[}]?/[A-Za-z0-9_./-]+[.](sh|py|js|tsv)' "$hf" 2>/dev/null \
-        | sed -e 's/^[$][{]*[A-Z_]*[}]*//' -e "s|^|$HOOK_ROOT|" | sort -u)"
-    fi
-    HOOK_GONE=""
-    while IFS= read -r ref; do
-      [ -n "$ref" ] || continue
-      [ -e "$ref" ] || HOOK_GONE="$HOOK_GONE ${ref##*/}"
-    done <<EOF_REFS
-$HOOK_REFS
-EOF_REFS
-    if [ -n "$HOOK_GONE" ]; then
-      STALE_HOOKS=$((STALE_HOOKS + 1))
-      warn "installed hook $(basename "$hf") calls a toolkit script that no longer exists:$HOOK_GONE"
-    fi
-  done
-  if [ "$STALE_HOOKS" -gt 0 ]; then
-    note "The installed copy is older than this toolkit. Re-run: $TOOLKIT_ROOT/bin/install-claude-hooks.sh --full"
-  elif [ "$HOOKS_SEEN" -gt 0 ]; then
-    ok "installed hooks only call toolkit scripts that exist"
-  fi
 fi
 
 # --- command line tools ---------------------------------------------------------------------

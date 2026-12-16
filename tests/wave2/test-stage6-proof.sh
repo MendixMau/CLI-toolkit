@@ -71,6 +71,10 @@ else bad "stale result should fail with a re-run instruction" "rc=$RC $OUT"; fi
 d="$(mk release)"
 printf '2026-11-09 12:00:00\trelease\tbuild\tPASS\t118\n2026-11-09 12:01:00\trelease\tpackage-start\tPASS\t21\n2026-11-09 12:02:00\tCardOps:release\tbuild\tPASS\t31\n' >> "$d/docs/progress/GATE-LOG.tsv"; verdict "$d"
 [ "$RC" -eq 0 ] && ok "release build/package-start rows (PackTrack, Dispute shapes) do not stale the tests" || bad "release rows should not stale the proof" "rc=$RC $OUT"
+# `build release` also notes its strip (project-bin/mendix-gate.sh: `note release-strip PASS 0`); no field
+# GATE-LOG has one yet, so this row is that note() format, not a capture.
+printf '2026-11-09 12:03:00\trelease\trelease-strip\tPASS\t0\n2026-11-09 12:04:00\tCardOps:release\trelease-strip\tFAIL\t0\n' >> "$d/docs/progress/GATE-LOG.tsv"; verdict "$d"
+[ "$RC" -eq 0 ] && ok "release-strip rows do not stale the tests" || bad "release-strip rows should not stale the proof" "rc=$RC $OUT"
 printf '2026-11-09 12:30:00\tcore-04\tcheck\tPASS\t7\n' >> "$d/docs/progress/GATE-LOG.tsv"; verdict "$d"
 if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'older than the last model change'; then ok "a check row after the release build still stales them"
 else bad "a model row after release should stale" "rc=$RC $OUT"; fi

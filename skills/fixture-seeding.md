@@ -226,8 +226,7 @@ produce it (a scenario clock at 13:08 when Jump only reaches fixed moments), or 
 the UI would consume seed state other journeys need. Without one, that journey can only ever read
 INVALID. Anything else is seeding (above), not this.
 
-**Recipe:** copy `$MXTK_TOOLKIT/project-tests/e2e/fixtures/state-fixture.template.sh` (not installed
-into projects; copy by hand) to `tests/e2e/fixtures/<name>.sh` and fill every `FILL` block. It gives
+**Recipe:** write `tests/fixtures/<name>.sh` (the upstream state-fixture template is not in this fork). It gives
 `check [expected]` (0 in state / 1 other state / 2 drifted), `dry-run`, `set` and `revert`.
 
 1. **Find the row by a stable key, never by object id.** A base-data reload re-creates ids.
@@ -291,4 +290,4 @@ before trusting a green manifest.
 | Creating login accounts and roles | `manage-security.md` |
 | Mendix ID system, associations, bulk insert | `demo-data.md` (project-local, mxcli-bundled) |
 | Whether the seed landed, at runtime | `verify-with-oql.md` (project-local) |
-| Setting and reverting one row's state for a journey | § State fixtures, `project-tests/e2e/fixtures/state-fixture.template.sh` |
+| Setting and reverting one row's state for a journey | § State fixtures |

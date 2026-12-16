@@ -97,16 +97,14 @@ check_sh "toolkit bin/*.sh"          "$TOOLKIT_ROOT"/bin/*.sh
 check_sh "toolkit bin/lib/*.sh"      "$TOOLKIT_ROOT"/bin/lib/*.sh
 check_sh "toolkit project-bin/*.sh"  "$TOOLKIT_ROOT"/project-bin/*.sh
 check_js "toolkit project-bin/*.js"  "$TOOLKIT_ROOT"/project-bin/*.js
-check_js "toolkit project-tests/e2e/*.js" "$TOOLKIT_ROOT"/project-tests/e2e/*.js
 
 if [ -n "$PROJECT_DIR" ]; then
   if [ ! -d "$PROJECT_DIR" ]; then
     printf '  FAIL  %s is not a directory\n' "$PROJECT_DIR"
     FAIL=$((FAIL + 1))
   else
-    # The installed copies. bin/ exists on every wired project; tests/e2e/ only after
-    # install-tests.sh — its absence is install-manifest's finding, not a parse failure,
-    # so probe it only when present.
+    # The installed copies. bin/ exists on every wired project; tests/e2e/ only on projects
+    # scaffolded before lean-2 cut the engine, so probe it only when present.
     if [ -d "$PROJECT_DIR/bin" ]; then
       check_sh "project bin/*.sh" "$PROJECT_DIR"/bin/*.sh
     else

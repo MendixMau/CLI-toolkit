@@ -28,9 +28,9 @@ First user: arm H of the first build experiment (night of 2026-11-05).
 | `project-bin/mendix-gate.sh` | `check` runs `mendix check --gnu --fail-on error`. `build` runs `mendix create-portable-package -o` into a fresh mktemp dir outside the project (B-8 deleted a project once), checks the project still exists, then deletes the zip |
 | `project-bin/row.sh` | The per-row script file: lint, dry run, `body` for MCP. `apply` works only when no server holds the project. The `(save!)` is appended last |
 | `project-bin/mendix-constants.sh`, `run-settings.scm` | Write the MicroflowConstants custom setting again after a constant change (B-2). They use the harness `tools/mfconst-sync.scm` when it is present. `run-settings.scm` also adds the DB settings (B-3) for `--blank` projects |
-| `project-bin/app-run.sh` | `mendix run-app` in the background as the shell route (B-6: `start-app!` was MCP-only on 11.16.0; 11.16.1 lists it in `run-lisp` too). Ready line checked: "Application ready: running at" |
+| `project-bin/app-run.sh` | `mendix run-app` in the background as the shell route (B-6: `start-app!` was MCP-only on 11.16.0; 11.16.1 lists it in `run-lisp` too). Ready line checked: "Application ready: running at". Cut in lean-2 for `mendix run-app` (cut in this fork) |
 | `project-bin/mcp-call.py` | Scripted MCP calls that always send DELETE for their session (otherwise the server answers every later client with 409) |
-| `project-bin/mendixcli-pack.sh` (from ham-pack.sh) | Per-row context pack: brief, the server views and the inlined idioms |
+| `project-bin/mendixcli-pack.sh` (from ham-pack.sh) | Per-row context pack: brief, the server views and the inlined idioms. 0 of 7 builds used it (cut in this fork) |
 | `project-bin/journeys-lib.js` (from ham journeys/lib.js) | Playwright helpers. Installed as `tests/lib.js` |
 | agents: `build-agent` replaces `mdl-agent`; new `gate-agent`, `test-agent` (Sonnet) and `review-agent` (Opus) | Measured lesson: the lead lost 287 of about 500 minutes waiting on helpers. So the lead keeps the critical path, and Sonnet helpers do side work on their own branch and never merge, save or start the app |
 | `bin/init-project.sh` rewritten | No `mxcli init` and no wire-agents. Writes the scaffolds, CLAUDE.local.md, the 6 agents (placeholders filled), settings.json (merged denies + BG wait 0), .mcp.json (`mendix`, `${MENDIX_MCP_URL}`, Bearer `${MENDIX_MCP_TOKEN}`, merged), .mendix-port, bin/, tests/lib.js, scripts/, .gitignore. `--blank <App>` creates and fixes a blank app. Idempotent |
@@ -61,7 +61,7 @@ that no route is left dead.
 
 ## Assumptions (ASSUMED, nobody to ask)
 
-- The normal app start is MCP `(start-app! 'keep-data)` by the lead only, and `bin/app-run.sh` is the fallback. Reason:
+- The normal app start is MCP `(start-app! 'keep-data)` by the lead only, and `mendix run-app` is the fallback. Reason:
   it keeps the data, reloads fast and returns the URL. `mendix run-app` does a full build on every start and starts
   with an empty database.
 - The gates run on the saved files beside the running server (verified on 11.16.0 for `mendix check`, `lisp run --check`,

@@ -330,7 +330,7 @@ if [ "$MODE" = "check" ]; then
   for _stage in P 0 1 2 3 4 5 6 7; do
     IFS=$'\t' read -r _sw _sf _sp <<< "$(routing_baseline_pack "$_stage" "$ROOT")"
     _roles=""
-    for _role in lead ba architect mdl gate test review; do
+    for _role in lead ba architect build gate test review; do
       IFS=$'\t' read -r _rw _rf _rp <<< "$(routing_baseline_pack "$_stage" "$ROOT" "$_role")"
       _roles="$_roles $_role $_rw/$_rf"
     done

@@ -43,9 +43,16 @@ green. Every one of those was graded by the agent that built it.
 
 | Severity | Meaning | Examples |
 |---|---|---|
-| **P1** | Blocks the demo: a person in the room sees it fail, or a control the business needs is missing | process cannot finish; page bare/unstyled or ignores its wireframe's structure; stock sign-in; key page empty on demo data; a role writes a field it must not; four-eyes or another BRD control not enforced; anonymous access to data or a published API; secret in the repo; demo users or demo mode live in the release package; TEST-PLAN id failing or never run |
-| **P2** | A visible defect the audience notices | craft-checklist miss; missing index on a filtered attribute; commit in a loop; parity gap with no waiver |
-| **P3** | Polish | wording, 4 px misalignment, an icon |
+| **P1** | Blocks the demo: a person in the room sees it fail, or a control the business needs is missing | process cannot finish; a role cannot complete its task on a page (bare, broken or missing); a role's main task page bare or stock where its wireframe designs a layout; stock sign-in; key page empty on demo data (`works`); a role writes a field it must not; four-eyes or another BRD control not enforced; anonymous access to data or a published API; secret in the repo; demo users or demo mode live in the release package; TEST-PLAN id failing or never run |
+| **P2** | A visible defect the audience notices | craft-checklist miss; a wireframe divergence not CONFIRMED in the register that makes a task harder; any other page bare or stock where its wireframe designs a layout; missing index on a filtered attribute; commit in a loop; parity gap with no waiver |
+| **P3** | Polish | wording, 4 px misalignment, an icon; a wireframe divergence a person CONFIRMED, with a reason, in the register |
+
+**Wireframe divergence: the P1/P2 line.** P3 only when a person CONFIRMED it with a reason in `PROJECT.md` (a
+`CONFIRMED` decision; an auto-mode `ASSUMED` one is the builder accepting its own deviation, rule 1). Otherwise, if it
+makes a task slower or less clear = P2. A page left bare or stock where its wireframe designs a layout is never below
+P2, and P1 when it is a role's main task page (X1 judge J-01: request detail, approval task and editor ignored their
+two-column cards and line-item table). P1 also when a role cannot complete its task. Failure it prevents: the same
+stock grid filed P1 by one judge and P2 by two others (X2, 2026-12-16), so the UI grade flipped on the severity call.
 
 **Aspect grade** (the renderer enforces the ceiling; the judge may grade lower, never higher):
 
@@ -63,7 +70,7 @@ NOT DEMO-READY, with the blocking findings listed first. An aspect not judged is
 
 - Roles and the demo route: `PROJECT.md`, `docs/RELEASE-NOTES.md` or `README`, `tests/users.json`, the BRD actors.
   Write down which commit you judge (`git rev-parse HEAD` of your copy).
-- Build: `bin/mendix-gate.sh build release --keep` in your copy (env the project names, e.g. `MENDIX_METAMODEL`;
+- Build: `bin/mendix-gate.sh build release --keep` in your copy (env the project names, e.g. `MENDIX_ENGINE`, `MENDIX_METAMODEL` on 0.0.7;
   an `apps/<App>/` project: `MENDIX_PROJECT=apps/<App>/<App>.mpr bin/mendix-gate.sh build <App>:release --keep`, one
   package and one runtime per app).
   It prints the `app.zip` path. Start it: `bin/judge-app.sh start <app.zip> <run-dir> --env <file>`, the run-dir
@@ -91,16 +98,26 @@ UI check 1 read PASS at "1280/900/390" while the 900 px compare sat in `notRun`.
 ### 1. UI (`ui`)
 1. **Wireframe match**, every built page of `(documents 'Page 'M)` for every module, at **1280, 900 and 390 px**,
    reached by menu or button as the role that uses it. Open `design/wireframes/<Page>.html` (it links `../ds.css`)
-   at the same widths and shoot both. Same regions, same order, same primary action, same tokens? A page that
-   keeps Atlas defaults where the wireframe has a designed layout is a **P1** ("bare UI"). Denominator: pages
-   matched of pages built; also wireframes with no page.
+   at the same widths and shoot both. Same regions, same order, same primary action, same tokens? Each divergence
+   is graded by the P1/P2 line above (Scale). Denominator: pages matched of pages built; also wireframes with no
+   page.
 2. **Craft checklist** per page (each miss P2 unless it breaks a task): one grid; token spacing (no ad-hoc px
    gaps); filters on one line, aligned with the grid; tile rows with no orphan tile; tables right-align numbers
    with thousands separators; dates in the app locale; no duplicated action (same button twice); an empty state
    that says what to do; no white-on-white focus or hover; edit/delete shown only to a role allowed to use them
    (shown and refused = P1).
 3. **Sign-in page** at 1280 and 390: app name, brand colours/logo, no stock Atlas image or "mx" logo. Stock = P1.
-4. **Demo data**: every list and dashboard on the main path shows rows as each role. Empty = P1.
+4. (Demo data moved to `works`: an empty inbox is a seed gap, not a UI defect.)
+5. **Reference comparison**, when the brief names one (`JUDGE_REFERENCE=<repo@commit>`, e.g. the last DEMO-READY
+   release): shoot the reference at the same screens (sign-in, each role's home, main list, inbox, editor, detail of
+   an approved item; 1280 and 390 px) on its own runtime. Start **3 fresh sub-judges**; each sees every matched pair
+   as `A.png`/`B.png`, which build is A shuffled per pair and per sub-judge, and answers per pair A, B or tie on
+   visual quality only. Decode against the key. A sub-judge's run is won by the build with more pair wins. Record
+   `pairwise` in `judge.json`. Visual = **better** when this build won 2 of 3 runs, **worse** when the reference
+   did, else **same**. **A UI grade of good or better needs visual ≥ same**: worse caps UI at fair (the renderer
+   enforces it; a UI P1 still caps at poor). No reference named: `N/A: no reference`. Failure it prevents:
+   the absolute grade put lean-2 below lean in 2 of 3 runs while 3 of 3 pairwise judges preferred lean-2 (33 to 8
+   pairs, X2).
 
 ### 2. Architecture (`architecture`) — from the model, not the docs
 1. **Module split** vs `architecture/` blueprint: modules built of modules planned, no orphan module. Module
@@ -119,6 +136,10 @@ UI check 1 read PASS at "1280/900/390" while the 900 px compare sat in `notRun`.
    without idempotency on a money or status change = P1.
 
 ### 3. Does it work (`works`)
+**Demo data first**: as each role on the seeded runtime, every inbox, list and dashboard panel its menu opens has
+items (`project-bin/demo-coverage.js`, installed as `bin/demo-coverage.js`, where the project has it; else count by hand, N of M pages). Each empty
+list = P1 in `works` unless `tests/demo-coverage-skip.tsv` gives a reason; the report or counts are the evidence.
+Failure: the CFO's empty inbox graded the UI poor (pr-lean2 judge 4).
 Pick the **main business process** from the BRDs/use cases (write which and why). Run it start to finish on the
 running app, every handoff as the real role, from each role's home page, reading each result back as the next role.
 Then one unhappy variant of the main step (reject, wrong state, over-limit). A step that cannot be done as the role
@@ -157,7 +178,7 @@ the BRD names = P1. Evidence: one shot per step, `works-<nn>-<role>-<step>.png`.
 | wiring sweep (graph-sweep.sh) | `wiring-sweep.md` by hand | sweep mark, N of M |
 | verify-module.sh / review-module.sh | `mendix-gate.sh build` + `(review-view 'M)`, `(role-matrix 'M)` | GATE-LOG rows per module |
 | `mxcli test` unit tests | none (`run-microflow!` checks only) | `NOT AVAILABLE` unless present |
-| mxcli-reports.sh pre-release block | `mendix check` + `(diagnostics-of 'M 'error)` | release check row |
+| mxcli-reports.sh pre-release block | `mendix app check` + `(diagnostics 'M 'error)` | release check row |
 | security S-check | same + role-matrix/access-view | `STAGE6-CLOSE.md` line |
 | report.json / test-report.html | `tests/results.jsonl` + `bin/gate-check.sh <p> 6` | gate 6 output, re-run |
 | demo-polish.js | `bin/judge-video.js` | `docs/judge/video/` |
@@ -194,7 +215,8 @@ All under `docs/judge/` in the judged copy:
 
 - `judge.json`: `{app, commit, packageSha256, judged, judge, base, aspects[{id, name, grade, summary, checks[{name, result,
   denominator, evidence[]}]}], findings[{id, aspect, severity, title, where, expected, evidence[], rerun}],
-  parity[{upstream, ham, ran, evidence}], videos[{file, bytes, mp4}], notRun[]}`. Finding ids `J-01`…; `expected`
+  parity[{upstream, ham, ran, evidence}], videos[{file, bytes, mp4}], notRun[], pairwise?{reference, pairs,
+  runs[{build, reference, tie}]}}` (`pairwise` only with UI check 5: three runs, pair counts per run). Finding ids `J-01`…; `expected`
   cites the wireframe, BRD id or rule.
 - `REPORT.html`: `node bin/judge-report.js docs/judge/judge.json` renders it (aspect table, verdict, findings,
   shot and video links, parity) and prints the verdict line. It caps a grade above its ceiling and says so; exit 0

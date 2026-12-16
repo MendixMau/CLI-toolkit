@@ -23,7 +23,7 @@
 #            positive control row FINDING). Counted in the roll-up; never changes an exit code.
 #   WAIVED   the register says this one is out of scope, with a reason
 #   ADOPTED  the project joined the pipeline above this obligation's stage
-#   NOT YET DUE  final-look only: gate-check's derived Current stage has not reached its from-stage
+#   NOT YET DUE  final-look and demo-coverage only: gate-check's derived Current stage has not reached its from-stage
 #   N/A      this project is not running the pipeline at all (a-la-carte; existing-app-assurance.md)
 #   ADVISORY must-haves only: the register says `Must-haves: advisory` (written once by
 #            sync-project.sh for a project already past Stage 5); shown, never counted
@@ -38,6 +38,8 @@ OBLIGATIONS_TSV="${OBLIGATIONS_TSV:-$_OB_LIB_DIR/obligations.tsv}"
 # functions (its direct-invocation block is guarded), and gate-check.sh sources it anyway.
 # shellcheck source=artifact-check.sh
 [ -r "$_OB_LIB_DIR/artifact-check.sh" ] && . "$_OB_LIB_DIR/artifact-check.sh"
+# shellcheck source=visual-round.sh
+[ -r "$_OB_LIB_DIR/visual-round.sh" ] && . "$_OB_LIB_DIR/visual-round.sh"
 
 # Skills in the `verify` group that deliberately owe no per-module artifact. The reverse check
 # warns about any verify-group skill NOT named by an obligation; anything listed here is an
@@ -51,7 +53,7 @@ OBLIGATIONS_TSV="${OBLIGATIONS_TSV:-$_OB_LIB_DIR/obligations.tsv}"
 # line here or one row in obligations.tsv; that is the whole point.
 MXTK_OBLIGATIONS_NOROUTE="
 verify-module          the instrument; the journeys obligation measures its output
-testing-shape          vocabulary for the brief's test plan, not a pass
+testing-shape          vocabulary for the plan's test shape and TEST-PLAN.md, not a pass
 harness-architecture   architecture rules for the instruments, not a pass over the app
 report-schema          how a report must read; enforced inside the reports themselves
 e2e-evidence-report    the denominator rule; enforced by the denominator column here
@@ -514,6 +516,15 @@ _ob_negative_verdict() {
         printf 'INCOMPLETE:%s of %s rows' "$n" "$m"; return 0
       fi
       return 1 ;;
+    demo-coverage)  # project-bin/demo-coverage.js: `empty: <role> <page> (<lists>)` per empty list; its own verdict line
+      local e; e="$(grep -c '^empty: ' "$2" 2>/dev/null)"
+      if [ "${e:-0}" -gt 0 ]; then
+        printf 'FAIL:%s empty list line(s), first: %s' "$e" "$(grep -m1 '^empty: ' "$2" | cut -c8-100)"; return 0
+      fi
+      # No empty list, but the report itself says FAIL (a page or role NOT DONE): the mark says no.
+      grep -q '^RESULT: FAIL' "$2" 2>/dev/null || return 1
+      printf 'FAIL:RESULT: FAIL with no empty list, first: %s' "$(grep -m1 '^NOT DONE: ' "$2" | cut -c11-100)"
+      return 0 ;;
     journeys)
       [ "$(_ob_control_row "$2")" = FINDING ] || return 1
       printf 'FAIL:positive control FINDING — the runner could not prove every rung able to go red (21-journeys-control.log)'
@@ -895,10 +906,11 @@ _ob_divergence_accepted() {
 # in the NEWEST VALID AT section wins (by commit time; file order breaks ties and stands in when
 # a stamp does not resolve) — so a later pass that fixed the page clears it, whichever end of the
 # file its addendum was written at.
-_OB_WFM_M=0; _OB_WFM_N=0; _OB_WFM_BAD=""; _OB_WFM_NOMARK=""; _OB_WFM_ASSUMED=""
+_OB_WFM_M=0; _OB_WFM_N=0; _OB_WFM_BAD=""; _OB_WFM_NOMARK=""; _OB_WFM_ASSUMED=""; _OB_VR_BAD=""
 _ob_wfm() {
   local root="$1" reg="$2" hit="$3" mod="$4" fdate tokens pages stamps h t tmap="" p v what
-  _OB_WFM_M=0; _OB_WFM_N=0; _OB_WFM_BAD=""; _OB_WFM_NOMARK=""; _OB_WFM_ASSUMED=""
+  local vr=0 indep=1 who="" tot="" self="" no390=""
+  _OB_WFM_M=0; _OB_WFM_N=0; _OB_WFM_BAD=""; _OB_WFM_NOMARK=""; _OB_WFM_ASSUMED=""; _OB_VR_BAD=""
   _ob_has_wireframes "$root" || return 1
   fdate="$(basename "$hit" | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' | head -1)"
   # A report is dated by its last commit, so one written before the rule is left alone until its next
@@ -912,6 +924,10 @@ _ob_wfm() {
   tokens="$(tr -d '\r' < "$hit" | grep -oiE 'VALID[[:space:]]+AT:?[[:space:]]*[0-9a-f]{7,40}|PROOF-OF-LOOK:[[:space:]]*[A-Za-z0-9_]+\.[A-Za-z0-9_]+|WIREFRAME-MATCH:[[:space:]]*[A-Za-z0-9_]+\.[A-Za-z0-9_]+[[:space:]]*=[^<]*')"
   pages="$(printf '%s\n' "$tokens" | sed -n 's/^PROOF-OF-LOOK:[[:space:]]*//p' | awk -F. -v m="$mod" '$1==m' | LC_ALL=C sort -u)"
   [ -n "$pages" ] || return 1
+  # The visual round (bin/lib/visual-round.sh): independent verdicts, 0/0 exit, the frozen yardstick.
+  if command -v _vr_applies >/dev/null 2>&1 && _vr_applies "$fdate"; then
+    vr=1; who="$(_vr_reviewer "$root" "$hit")" || indep=0; tot="$(_vr_totals "$hit")"
+  fi
   stamps="$(printf '%s\n' "$tokens" | grep -iE '^VALID' | grep -oiE '[0-9a-f]{7,40}$' | LC_ALL=C sort -u)"
   for h in $stamps; do
     t="$(git -C "$root" show -s --format=%ct "${h}^{commit}" 2>/dev/null || true)"
@@ -935,17 +951,31 @@ _ob_wfm() {
     [ -n "$p" ] || continue
     _OB_WFM_M=$((_OB_WFM_M+1))
     v="$(printf '%s\n' "$verdicts" | awk -F'\t' -v p="$p" '$1==p {print $2; exit}')"
+    if [ "$vr" = 1 ] && [ -n "$v" ]; then
+      _vr_has_390 "$hit" "$p" || no390="$no390 $p"
+      case "$v" in [Nn][Oo][[:space:]][Ww][Ii][Rr][Ee]*) ;; *)
+        [ "$indep" = 1 ] || { self="$self $p"; continue; } ;; esac
+    fi
     case "$v" in
       '') _OB_WFM_NOMARK="$_OB_WFM_NOMARK $p" ;;
       [Mm][Aa][Tt][Cc][Hh]*|[Nn][Oo][[:space:]][Ww][Ii][Rr][Ee]*) _OB_WFM_N=$((_OB_WFM_N+1)) ;;
       [Dd][Ii][Vv][Ee][Rr][Gg][Ee]*)
-        if _ob_divergence_accepted "$reg" "${p%%.*}" "${p#*.}"; then _OB_WFM_N=$((_OB_WFM_N+1))
+        # Visual round: an ASSUMED acceptance is the builder grading itself (PR #85); the independent
+        # reviewer's 0/0 close takes the written divergence as its P3.
+        if [ "$vr" = 1 ] && [ "$tot" = "0 0" ]; then _OB_WFM_N=$((_OB_WFM_N+1))
+        elif _ob_divergence_accepted "$reg" "${p%%.*}" "${p#*.}" && { [ "$vr" = 0 ] || [ "$_OB_ACC_ASSUMED" = 0 ]; }; then _OB_WFM_N=$((_OB_WFM_N+1))
           [ "$_OB_ACC_ASSUMED" = 1 ] && _OB_WFM_ASSUMED="$_OB_WFM_ASSUMED $p"
         else what="${v#*:}"; what="$(printf '%s' "$what" | sed 's/^[[:space:]]*//' | cut -c1-80)"
              _OB_WFM_BAD="$_OB_WFM_BAD $p(${what:-diverges})"; fi ;;
       *) _OB_WFM_NOMARK="$_OB_WFM_NOMARK $p" ;;   # an unreadable value is no mark
     esac
   done <<< "$pages"
+  if [ "$vr" = 1 ]; then
+    [ -n "$self" ] && _OB_VR_BAD="$_OB_VR_BAD NOT INDEPENDENT ($who):$self;"
+    if [ -z "$tot" ]; then _OB_VR_BAD="$_OB_VR_BAD NO OPEN TOTALS (write 'Open totals P1: n · P2: n');"
+    elif [ "$tot" != "0 0" ]; then _OB_VR_BAD="$_OB_VR_BAD OPEN P1 ${tot% *} · P2 ${tot#* } (closes at 0 and 0);"; fi
+    [ -n "$no390" ] && _OB_VR_BAD="$_OB_VR_BAD NO 390 SHOT:$no390;"
+  fi
   return 0
 }
 
@@ -1024,7 +1054,8 @@ _ob_login_shots() {
 # time. In 3 of 4 field builds only the first one was ever written (PackTrack 1 of 6,
 # Roostercommissie 1 of 6, Purchase Requests 1 of 2; Dispute 5 of 5), and the QA's worst findings
 # (no four-eyes approval, operators writing status, swap integrity) sat in exactly the modules with
-# no brief, which is where the access table and the test plan live.
+# no brief. The brief now holds what nothing else does: validation, golden-path data effects, the
+# folder plan and build steps (access lives in the plan, journeys in TEST-PLAN.md).
 # _ob_brief_file <root> <Module> → the brief that discharges the module: its module-brief.md, else
 # the build plan when it carries a `## Module brief — <Module>` section.
 _ob_brief_file() {
@@ -1040,8 +1071,8 @@ _ob_brief_file() {
 }
 # _ob_brief_ready <file> <Module> → prints "k of n" ticked; returns 0 when ready. The Ready-check
 # section (module-brief.md's template) ends at the next heading or code fence. An unticked box is
-# accepted only on the Build steps / `mendixcli-pack.sh` item (continuation lines included): on this
-# route the pack needs the running app, and every captured field brief left that one box open.
+# accepted only on the Build steps item (continuation lines included; briefs written before lean-2
+# name the since-cut `mendixcli-pack.sh` there): every captured field brief left that one box open.
 _ob_brief_ready() {
   local f="$1" m="$2" out
   out="$(tr -d '\r' < "$f" | awk -v m="$m" '
@@ -1053,14 +1084,14 @@ _ob_brief_ready() {
     on && /^[[:space:]]*[-*][[:space:]]*\[[ xX]\]/ {
       close_item(); item = 1; n++; tick = ($0 ~ /\[[xX]\]/); txt = lc; sub(/^[[:space:]]*[-*][[:space:]]*\[[ xX]\][[:space:]]*/, "", txt); next }
     # A continuation line (indented, no box) belongs to the item above it: the template puts the
-    # `mendixcli-pack.sh` name on the second line of the Build steps item.
+    # the (since-cut) pack script name on the second line of the Build steps item.
     on && item && /^[[:space:]]+[^[:space:]-]/ { txt = txt " " lc; next }
     on && item && !/^[[:space:]]+/ { close_item() }
     lc ~ /^#+[[:space:]]+module brief/ { seen_brief = 1 }
     END { close_item(); printf "%d %d %d %d", k, n, waived, open }')"
   set -- $out
   [ "${2:-0}" -gt 0 ] || { printf 'no Ready-check boxes'; return 1; }
-  printf '%s of %s Ready-check boxes ticked%s' "$1" "$2" "$([ "$3" -gt 0 ] && printf ' (pack box open: needs the app)')"
+  printf '%s of %s Ready-check boxes ticked%s' "$1" "$2" "$([ "$3" -gt 0 ] && printf ' (Build steps box open)')"
   [ "$4" -eq 0 ]
 }
 # _ob_module_applied <root> <Module> → prints the scripts that wrote the module (row scripts that
@@ -1167,7 +1198,8 @@ mxtk_obligations_report() {
     # keeps its verdict whatever the readout says — an early stale FAIL holds the derived
     # readout back while the build goes on, and a general rule would hide owed passes behind it
     # (review of #321).
-    if [ "$ob" = "final-look" ] && [ "$from_rank" -gt "$current_rank" ]; then
+    # demo-coverage (2026-12-16) is the second such row: it is run on the release package, so it is due at Stage 6 only.
+    if { [ "$ob" = "final-look" ] || [ "$ob" = "demo-coverage" ]; } && [ "$from_rank" -gt "$current_rank" ]; then
       if [ "${MXTK_OB_DEFER_FINAL:-}" = 1 ]; then
         # gate-check re-reads this row once its own stage gates have run (MXTK_OB_FINAL_NYD).
         printf 'Obligation %-10s NOT YET DUE by the register'"'"'s Current stage (%s) — re-read below against this run'"'"'s stage gates (%s)\n' \
@@ -1248,7 +1280,7 @@ mxtk_obligations_report() {
       fi
       # brief (round 4): a module-brief.md, or a `## Module brief — <M>` section in the build plan,
       # with its Ready-check ticked. No brief while row scripts already wrote the module = FAULT:
-      # the module was built without its access table and test plan.
+      # the module was built without its validation rules, data effects and build steps.
       if [ "$ob" = "brief" ]; then
         applied="$(_ob_module_applied "$root" "$u")"
         if bf="$(_ob_brief_file "$root" "$u")"; then
@@ -1342,7 +1374,7 @@ mxtk_obligations_report() {
             INCOMPLETE:*) pending="$pending $u"; incomplete="$incomplete $u(${negv#INCOMPLETE:})" ;;
           esac
         elif [ "$ob" = "look" ] && [ "$is_login" = 0 ] && _ob_wfm_any "$root" "$reg" "$hit" "$candidates" "$u" \
-             && { [ -n "$_OB_WFM_BAD" ] || [ -n "$_OB_WFM_NOMARK" ]; }; then
+             && { [ -n "$_OB_WFM_BAD" ] || [ -n "$_OB_WFM_NOMARK" ] || [ -n "$_OB_VR_BAD" ]; }; then
           # The report looked and recorded a structural divergence (or recorded no yardstick verdict):
           # not discharged, whatever severity the prose gave it (module-review.md 4d, WIREFRAME-MATCH).
           wfm_n=$((wfm_n+_OB_WFM_N)); wfm_m=$((wfm_m+_OB_WFM_M)); assumed_acc="$assumed_acc$_OB_WFM_ASSUMED"
@@ -1350,6 +1382,7 @@ mxtk_obligations_report() {
             failed="$failed $u(structural divergence from the wireframe:$_OB_WFM_BAD)"
             diverge="$diverge$_OB_WFM_BAD"
           fi
+          [ -n "$_OB_VR_BAD" ] && failed="$failed $u(visual round, bin/lib/visual-round.sh:${_OB_VR_BAD%;})"
           [ -n "$_OB_WFM_NOMARK" ] && nowfm="$nowfm$_OB_WFM_NOMARK"
         else
           [ "$ob" = "look" ] && [ "$is_login" = 0 ] && [ "$_OB_WFM_M" -gt 0 ] 2>/dev/null \
@@ -1395,6 +1428,19 @@ mxtk_obligations_report() {
         pending="$pending $u"
       fi
     done <<< "$units"
+    # The yardstick is the Stage 3 set, whatever the reports say (bin/lib/visual-round.sh, frozen).
+    # A wireframe whose module's look is waived is not owed (its module by the WIREFRAME-MATCH lines;
+    # one no report ties to a module is owed unless every look unit is waived).
+    if [ "$ob" = look ] && command -v _vr_frozen_changes >/dev/null 2>&1 && _vrc="$(_vr_frozen_changes "$root" "$reg")"; then
+      local _vrk="" _it _vm
+      for _it in ${_vrc#*:}; do
+        _vm="$(_vr_wf_module "$root" "${_it%%(*}")"
+        if [ -n "$_vm" ]; then _ob_waiver "$reg" look "$_vm" >/dev/null && continue
+        elif [ "$total" -gt 0 ] && [ "$waived_n" -ge "$total" ]; then continue; fi
+        _vrk="$_vrk $_it"
+      done
+      [ -n "$_vrk" ] && failed="$failed wireframes(WIREFRAME CHANGED AFTER SIGN-OFF vs ${_vrc%%:*}:$_vrk — a CR-<n> commit with its register row, or 'Wireframe change <Page>: <reason> — CONFIRMED')"
+    fi
 
     local scoped=$((total - waived_n)) tail="" _ob_v=""
     [ "$waived_n" -gt 0 ] && tail=" ($waived_n waived)"
@@ -1416,7 +1462,7 @@ mxtk_obligations_report() {
     elif [ -n "$faulted" ] || [ -n "$noproof" ] || [ -n "$unstamped" ] || [ -n "$noproto" ] || [ -n "$nowfm" ] || [ -n "$short" ]; then
       local why_bits=""
       if [ "$ob" = "brief" ]; then
-        [ -n "$faulted" ] && why_bits="BUILT WITHOUT A BRIEF:$faulted — write architecture/modules/<Module>/module-brief.md (skills/module-brief.md): its access table and test plan are what the build and the tests read"
+        [ -n "$faulted" ] && why_bits="BUILT WITHOUT A BRIEF:$faulted — write architecture/modules/<Module>/module-brief.md (skills/module-brief.md), or a '## Module brief — <Module>' section of build-plan.md: its validation rules, golden-path data effects and build steps are what the build reads"
       else
         [ -n "$faulted" ] && why_bits="NO DENOMINATOR:$faulted — a pass that cannot say what it covered has not covered it"
       fi
@@ -1467,7 +1513,7 @@ mxtk_obligations_report() {
         "$ob" "$stale"
     fi
     if [ "$ob" = "brief" ]; then
-      [ -n "$incomplete" ] && printf 'Obligation %-10s   READY-CHECK OPEN:%s — tick every box, or fix what it names; only the mendixcli-pack.sh box may stay open until the app runs (%s)\n' \
+      [ -n "$incomplete" ] && printf 'Obligation %-10s   READY-CHECK OPEN:%s — tick every box, or fix what it names; only the Build steps box may stay open (%s)\n' \
         "$ob" "$incomplete" "$skill"
       [ -n "$brief_note" ] && printf 'Obligation %-10s   NOTE — brief first committed after the module'"'"'s first row script:%s (written after the build began; not a verdict)\n' \
         "$ob" "$brief_note"

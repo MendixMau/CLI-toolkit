@@ -315,7 +315,7 @@ EOF
   if [ "$n_missing" -eq 0 ]; then
     _mkt_c PASS "$n_ok of $scoped confirmed Buy installed$tail$fnote"; return 0
   fi
-  _mkt_c FAIL "$n_ok of $scoped confirmed Buy installed$tail; NOT INSTALLED:${missing%,} — install: $cmds; then mxcli marketplace install <content-id> -p $(basename "$mpr") for each (a widget-only package lands as widgets/<Name>.mpk instead; brd-to-build-plan.md Step 0); on the Mendix CLI route: the .mpk from the Marketplace by hand or mxcli marketplace download <id> (needs a PAT), then mendix module-import <file.mpk> $(basename "$mpr") (skills/mendixcli-gotchas.md, Marketplace import), or gate-check.sh --waive marketplace/<Name> --reason \"...\"$fnote"
+  _mkt_c FAIL "$n_ok of $scoped confirmed Buy installed$tail; NOT INSTALLED:${missing%,} — install: $cmds; then mxcli marketplace install <content-id> -p $(basename "$mpr") for each (a widget-only package lands as widgets/<Name>.mpk instead; brd-to-build-plan.md Step 0); on the Mendix CLI route: the .mpk from the Marketplace by hand or mxcli marketplace download <id> (needs a PAT), then mendix legacy module-import <file.mpk> $(basename "$mpr") (skills/mendixcli-gotchas.md, Marketplace import), or gate-check.sh --waive marketplace/<Name> --reason \"...\"$fnote"
   return 0
 }
 
