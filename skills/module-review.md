@@ -315,10 +315,7 @@ second copy of it; when the two disagree, that skill wins.
 | An instrument faulted (exit 2) rather than being absent | the fault is a **handoff to judgement**, not an exemption: assess that dimension by hand and report both — the fault, and your verdict | `⚠ <instrument> FAULTED — <dimension> assessed by hand instead; see finding <n>` |
 | Something is missing that this table does not list | the same three rules: name it, substitute the best remaining yardstick, still deliver a verdict | `⚠ <what> missing — assessed against <what instead>` |
 
-**The last row is the important one.** This table cannot enumerate every way a project can be
-half-wired. When you meet a gap it does not cover, the answer is never "not applicable" or a
-silent skip — it is to say what is missing and then use your own judgement against the
-requirements and the process, exactly as the named rows do.
+Why the catch-all row matters most (it restates `degrade-to-judgement.md`): `module-review-detail.md` MR-12.
 
 ---
 
