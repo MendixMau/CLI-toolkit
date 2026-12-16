@@ -198,7 +198,8 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   per failure class, monkey about 50 actions per role, about 30 minutes; P1 = fix, rebuild, re-run. Line
   `final-unhappy: <pass> of <total> cases, <defects> defects, package <name>` in STAGE6-CLOSE.md (gate-check 6 PENDING without it).
 - **The judge.** After the release build (RELEASE CANDIDATE or package start PASS), start a fresh `judge-agent`
-  (`skills/build-judge.md`) with only the repository and release commit, the role users and the password source.
+  (`skills/build-judge.md`) with only the repository and release commit, the role users and the password source, and
+  the reference build when there is one (`JUDGE_REFERENCE=<repo@commit>`, its UI check 5).
   The build is not done until its verdict line reads DEMO-READY; route its P1 and P2 back as findings, then judge
   again with a new agent.
 

@@ -169,5 +169,35 @@ if [ -n "$PY" ] && command -v curl >/dev/null && command -v zip >/dev/null; then
   unset MENDIX_JAVA_HOME MXTK_JAVA_MAJOR JUDGE_APP_WAIT
 else echo "  NOT RUN A4-A6: needs Python 3, curl and zip"; fi
 
+# J11-J16: UI check 5 (pairwise against a reference, X2 §6 cap) and demo data under `works` (X2, 2026-12-16), on the captured
+# pr-lean2 judge 4 judgement (ui poor through one P1: the CFO's empty inbox) and X2's three pairwise runs.
+PJ="$FX/prlean2-judge4.judge.json"
+want_line="$(sed -n 2p "$FX/prlean2-judge4.expected")"
+out="$(node "$R" "$PJ" --out "$WORK/pj.html" 2>&1)"; rc=$?
+[ "$rc" = "$(sed -n 1p "$FX/prlean2-judge4.expected")" ] && case "$out" in "$want_line"*) true ;; *) false ;; esac \
+  && ok "J11 captured pr-lean2 judge 4 recomputes: $want_line" || bad "J11 exit $rc: $(printf '%s' "$out" | head -1)"
+mkpw() { node -e 'const fs=require("fs"); const j=JSON.parse(fs.readFileSync(process.argv[1])); const r=JSON.parse(process.argv[3]);
+  if (r) j.pairwise={reference:"ham-build-purchase-requests-lean@87146bf", runs:r};
+  if (process.argv[4]==="works") { j.findings.forEach(f=>{ if (/CFO/.test(f.title)) f.aspect="works"; }); j.aspects.find(a=>a.id==="ui").grade="good"; }
+  fs.writeFileSync(process.argv[2], JSON.stringify(j));' "$PJ" "$WORK/pj-$1.json" "$2" "${3:-}"; }
+X2='[{"build":12,"reference":1,"tie":3},{"build":11,"reference":3,"tie":2},{"build":10,"reference":4,"tie":2}]'
+X2R='[{"build":1,"reference":12,"tie":3},{"build":3,"reference":11,"tie":2},{"build":4,"reference":10,"tie":2}]'
+mkpw won "$X2"
+out="$(node "$R" "$WORK/pj-won.json" --out "$WORK/pj-won.html" 2>&1)"; rc=$?
+[ "$rc" = 1 ] && printf '%s' "$out" | grep -q '· ui poor,' && grep -q 'visual better — won 3, lost 0 of 3 runs' "$WORK/pj-won.html" \
+  && ok "J12 pairwise better (X2: won 3 of 3) never lifts a grade: the ui P1 still caps ui at poor" || bad "J12 exit $rc: $out"
+mkpw works null works
+out="$(node "$R" "$WORK/pj-works.json" --out "$WORK/pj-works.html" 2>&1)"
+printf '%s' "$out" | grep -q '1 P1, .* ui good, .* works poor' && ok "J13 the demo-data P1 filed under works (rubric): the ui ceiling allows good, works poor" || bad "J13: $out"
+mkpw worse "$X2R" works
+out="$(node "$R" "$WORK/pj-worse.json" --out "$WORK/pj-worse.html" 2>&1)"
+printf '%s' "$out" | grep -q '· ui fair (capped from good)' && grep -q 'pairwise visual worse' "$WORK/pj-worse.html" \
+  && ok "J14 pairwise worse (reference won 3 of 3): ui good capped at fair" || bad "J14: $out"
+mkpw same '[{"build":12,"reference":1,"tie":3},{"build":3,"reference":11,"tie":2},{"build":5,"reference":5,"tie":6}]' works
+out="$(node "$R" "$WORK/pj-same.json" --out "$WORK/pj-same.html" 2>&1)"
+printf '%s' "$out" | grep -q '· ui good,' && grep -q 'visual same' "$WORK/pj-same.html" && ok "J15 pairwise split (1 won, 1 lost, 1 tied): visual same, ui good stands" || bad "J15: $out"
+mkpw bad '[{"build":12,"reference":1,"tie":3}]'
+node "$R" "$WORK/pj-bad.json" --out "$WORK/pj-bad.html" >/dev/null 2>&1; [ $? = 2 ] && ok "J16 pairwise with 1 run instead of 3: invalid, exit 2" || bad "J16 not refused"
+
 echo "PASS=$PASS FAIL=$FAIL"
 [ "$FAIL" -eq 0 ]
