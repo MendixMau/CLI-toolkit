@@ -50,7 +50,7 @@ P1b="$WORK/p1b"; mkdir -p "$P1b/theme/web"; : > "$P1b/Tracker.mpr"; printf '@imp
 [ "$rc" = 0 ] && cmp -s "$WORK/before" "$WORK/after" && ok "U2 re-run is a no-op" || bad "U2 re-run changed files (rc $rc)"
 
 # U3: the app's own index.html keeps its content and gains the script once; an edited kit partial is kept
-P="$WORK/p3"; mkproj "$P" Rooster
+P="$WORK/p3"; mkproj "$P" SampleAppB
 printf '<html><head><title>Own</title></head>\n<body>\n<div id="root"></div>\n</body>\n</html>\n' > "$P/app/theme/web/index.html"
 printf '// edited by the app\n' > "$P/app/theme/web/_ham-ui-kit.scss"
 out="$("$KIT" "$P" --no-model 2>&1)"; "$KIT" "$P" --no-model >/dev/null 2>&1

@@ -556,7 +556,7 @@ _ob_has_denominator() {
 # artifact lists exactly M − N `NOT DONE: <reason>` (or `NOT DONE — <reason>`, must-haves.md's form) lines.
 #
 # WHY (upstream #898, round 4 field run 2026-12). _ob_has_denominator only asks that SOME "N of M" is
-# there, so "3 of 8 pages" discharged look and "5 of 40" discharged sweep. Roostercommissie's sweeps
+# there, so "3 of 8 pages" discharged look and "5 of 40" discharged sweep. SampleAppB's sweeps
 # read "10 of 30 interactive elements swept" (20 NOT SWEPT) and its final LOOK "20 of 24 pages", and
 # every one discharged. A denominator is a promise about coverage; a shortfall nobody named is a pass
 # not performed on the rest.
@@ -576,7 +576,7 @@ _ob_denom_shortfall() {
         gsub(/<[^>]*>/, " ", l); print l }' \
     | grep -iE -m1 -- '[0-9]+[[:space:]]+of[[:space:]]+[0-9]+')"
   # Not `|| return 1` on the assignment: grep -m1 closes the pipe early, awk takes SIGPIPE, and under
-  # pipefail a long report would read "no denominator" (found on Roostercommissie's Committee review).
+  # pipefail a long report would read "no denominator" (found on SampleAppB's Committee review).
   [ -n "$line" ] || return 1
   frag="$(printf '%s' "$line" | grep -oiE -m1 '[0-9]+[[:space:]]+of[[:space:]]+[0-9]+' | head -1)"
   n="${frag%%[!0-9]*}"; m="${frag##*[!0-9]}"
@@ -635,8 +635,8 @@ _ob_newest_stamp() {
 # VISUAL passes only — look and final-look, the third argument — a theme commit counts too
 # (theme/ and themesource/ of the app: root, app/, apps/<App>/; never a theme SOURCE kept elsewhere,
 # such as scripts/theme/, until it is applied): a theme change re-owes the LOOK, and nothing else. Field
-# evidence for the rule: Roostercommissie branded its sign-in page (app/theme only) and the look
-# stayed current; PackTrack's CSS-only row 41 read STALE only because the same commit also carried
+# evidence for the rule: SampleAppB branded its sign-in page (app/theme only) and the look
+# stayed current; SampleAppA's CSS-only row 41 read STALE only because the same commit also carried
 # a constants re-sync of the .mpr. A theme change never re-owes journeys: that row is not stamped.
 _ob_stale() {
   local root="$1" hit="$2" ob="${3:-}" hash n
@@ -646,7 +646,7 @@ _ob_stale() {
   case "$ob" in
     look|final-look|look-login)
       # A theme commit that also writes this report is the review's own fix, shot for the report
-      # (Roostercommissie's LOOK-addenda commit carried a main.scss fix): not counted.
+      # (SampleAppB's LOOK-addenda commit carried a main.scss fix): not counted.
       # A commit whose theme changes are only the sign-in page (theme/web/login.html, logo.png)
       # re-owes only the theme.login unit (look-login), not every module's look or the final look.
       local mc tc rc rel="${hit#"$root"/}"
@@ -838,7 +838,7 @@ _ob_build_evidence() {
 
 # ── round 4 (2026-12-10): the wireframe yardstick, the sign-in page, the module brief ────────
 #
-# FIELD EVIDENCE. Four unattended builds reached RELEASE CANDIDATE. The user found PackTrack
+# FIELD EVIDENCE. Four unattended builds reached RELEASE CANDIDATE. The user found SampleAppA
 # "barely styled": its Home wireframe draws a hero, four KPI tiles, action cards and four lists;
 # the built Home had seven plain-text KPI lines. The LOOK saw it and wrote, pass after pass,
 #   "P2 Home still diverges from the wireframe: plain text KPIs, no KPI tiles, no maintenance/
@@ -915,7 +915,7 @@ _ob_wfm() {
   fdate="$(basename "$hit" | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' | head -1)"
   # A report is dated by its last commit, so one written before the rule is left alone until its next
   # re-LOOK (never retro-brick); undated and uncommitted = written now, so it owes the marks.
-  # Dated or not, the LATER of the filename date and the last commit date decides: Roostercommissie
+  # Dated or not, the LATER of the filename date and the last commit date decides: SampleAppB
   # appends every re-LOOK to ui-review-2026-12-09-Committee.html, and the filename date alone would
   # exempt it forever (re-review of 9d456c04).
   local cdate; cdate="$(git -C "$root" log -1 --format=%cs -- "${hit#"$root"/}" 2>/dev/null)"
@@ -994,7 +994,7 @@ _ob_wfm_any() {
 
 # THE SIGN-IN PAGE. theme/web/login.html is a static file, not a model page, so a LOOK scoped to
 # `(documents 'Page '<Module>)` never reached it: it stayed the stock Atlas template in all four
-# field builds (PackTrack's report even named "the login page's stock image"). When the file
+# field builds (SampleAppA's report even named "the login page's stock image"). When the file
 # exists the look scope gets a unit for it, shot signed out at 1280 and 390.
 # _ob_login_units <root> → "unit<TAB>file" per sign-in page: theme.login for the single-app
 # layouts (root, app/), <App>.theme.login per apps/<App>/.
@@ -1012,7 +1012,7 @@ _ob_login_units() {
 
 # _ob_login_stock <login.html> → prints which stock markers remain and returns 0 while the page is
 # still the stock Atlas template. Markers taken from the real stock file (captured from
-# ham-build-packtrack@fc288f6, byte-identical in all four field builds; golden copy in
+# ham-build-sampleappa@fc288f6, byte-identical in all four field builds; golden copy in
 # tests/wave2/fixtures/login-stock/): the template itself, its `loginpage-image` block when no
 # theme stylesheet restyles it (the stock picture), and `logo.png` when that file is still the
 # stock "mx" logo.
@@ -1051,8 +1051,8 @@ _ob_login_shots() {
 }
 
 # THE MODULE BRIEF (round 4). Stage 4 owes the FIRST module's brief; the rest are written just in
-# time. In 3 of 4 field builds only the first one was ever written (PackTrack 1 of 6,
-# Roostercommissie 1 of 6, Purchase Requests 1 of 2; Dispute 5 of 5), and the QA's worst findings
+# time. In 3 of 4 field builds only the first one was ever written (SampleAppA 1 of 6,
+# SampleAppB 1 of 6, Purchase Requests 1 of 2; Dispute 5 of 5), and the QA's worst findings
 # (no four-eyes approval, operators writing status, swap integrity) sat in exactly the modules with
 # no brief. The brief now holds what nothing else does: validation, golden-path data effects, the
 # folder plan and build steps (access lives in the plan, journeys in TEST-PLAN.md).

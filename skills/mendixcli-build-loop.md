@@ -68,7 +68,7 @@ every row. Open the file when its trigger fires.
 ## One row
 
 **Before a module's first row**: `architecture/modules/<M>/module-brief.md` exists, written by ba-agent per
-`module-brief.md` (or a `## Module brief — <M>` section of the build plan), every Ready-check box ticked. No brief, no script. Field: packtrack built 5 of 6 modules with no brief; the operator could write status/decision fields (QA B2).
+`module-brief.md` (or a `## Module brief — <M>` section of the build plan), every Ready-check box ticked. No brief, no script. Field: sampleappa built 5 of 6 modules with no brief; the operator could write status/decision fields (QA B2).
 
 ```
 READS  one mcp__mendix__read of the views the row reads    (a Reads element missing -> merge that row first)
