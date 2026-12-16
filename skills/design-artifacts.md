@@ -408,6 +408,14 @@ design`) and look. All four field builds of 2026-12 drew wireframes, never assem
 N/A, so the wireframes themselves were never judged. N/A only when there are no wireframes. "0 found of N measured" is
 a pass; a count with no denominator is not.
 
+**Freeze the wireframes at the sign-off.** With the Stage 3 answer, write `Wireframes frozen:
+<commit>` in PROJECT.md (the commit holding the signed-off set; without the line the set at the
+first model commit counts). Every later wireframe-vs-built check compares against that set. A
+wireframe changed afterwards counts only through a change request (a `CR-<n>: …` commit with its
+register row) or `Wireframe change <Page>: <reason> — CONFIRMED`; otherwise the look obligation
+FAILs with "wireframe changed after sign-off". *Failure: EquipmentLoans' release commit redrew 14
+wireframes to the built app (D-5.6, ASSUMED by auto-mode), and every page then "matched" itself.*
+
 ---
 
 ## Step 4: Tooling — Own HTML Leads

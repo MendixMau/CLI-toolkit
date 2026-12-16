@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catalogue — wireframe</title><link rel="stylesheet" href="../ds.css"></head>
+<body data-route="catalogue"><div class="shell"><nav class="sidebar"><div class="logo">Equipment Loans</div><a href="#/catalogue" class="active">Catalogue</a><a href="#/my-loans" class="">My loans</a><a href="#/my-reminders" class="">My reminders</a></nav><main class="main">
+<div class="wf-contract"><p>Page: Equipment.Catalogue</p><p>Page parameter: none — list page</p><p>Reached from: menu; home for Employee</p><p>Drawn as role: Employee</p></div>
+<h1>Catalogue</h1>
+<table class="grid"><tr><th>Name <input placeholder="contains" data-bind="b1"></th><th>Category <select data-bind="b2"><option>All</option><option>Laptop</option></select></th><th>Brand</th><th>Location</th><th>Status <select data-bind="b2"><option>All</option></select></th></tr>
+ <tr><td><a href="#/equipment-item-detail" data-bind="b3">Dell Latitude 7440</a></td><td>Laptop</td><td>Dell</td><td>HQ 2nd floor</td><td><span class="badge badge-approved">Available</span></td></tr>
+ <tr><td><a href="#/equipment-item-detail" data-bind="b3">Dell U2723QE monitor</a></td><td>Monitor</td><td>Dell</td><td>HQ storage</td><td><span class="badge badge-approved">Available</span></td></tr></table>
+ <p class="wf-note">At phone width the same items show as cards (name, category · location · status, Details).</p>
+<table class="bind"><tr><th>Source field / element</th><th>Mendix widget</th><th>Datasource</th><th>Required</th><th>Read-only</th><th>Conditional</th></tr><tr id="b1"><td>Name filter</td><td>Data grid 2 text filter</td><td>grid column filter</td><td>no</td><td>no</td><td>—</td></tr><tr id="b2"><td>Category / Status filters</td><td>Data grid 2 drop-down filters</td><td>grid column filter</td><td>no</td><td>no</td><td>—</td></tr><tr id="b3"><td>Item row</td><td>Data grid 2 of Equipment.EquipmentItem (phone: list view of cards)</td><td>database, Status != Retired, sort Name</td><td>—</td><td>yes</td><td>—</td></tr></table>
+</main></div></body></html>

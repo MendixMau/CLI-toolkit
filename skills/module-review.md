@@ -89,8 +89,7 @@ Derive it from the model, not from the journeys:
 (MCP `read`.)
 
 Every page in that list gets looked at. **A page no journey touches is not out of scope — it is
-the highest-risk page you have**, because nothing has ever exercised it. (2026-08-19: a never-opened
-Workflow task page and an un-run module's grid escaped a report that enumerated only what ran; MR-2.)
+the highest-risk page you have**, because nothing has ever exercised it (`module-review-detail.md` MR-2).
 
 Record the page set and its size in the report. `12 of 12 pages reviewed` is a claim.
 `reviewed the module` is not. The headline's N counts pages covered, not pages re-shot this pass;
@@ -102,7 +101,7 @@ each page not covered gets one line, or the obligation reads DENOMINATOR SHORT:
 `PROOF-OF-LOOK: theme.login@1280 = …` and `@390` (`<App>.theme.login` per app) in a `ui-review-*.html`
 report; a final-look report does not count. The obligation FAILs while it is still the stock Atlas
 template (stock image, "mx" `logo.png`): brand it, then shoot it — all four field builds shipped it.
-An ASSUMED `Accepted divergence` releases the module close, not the release: a person confirms it.
+An ASSUMED `Accepted divergence` released the module close, not the release; in a visual-round report it releases nothing (4d).
 
 **Order, not selection.** When `tests/e2e/page-audit.js` has run, open the screenshots in the
 order of `tests/e2e/artifacts/page-audit-look-order.txt`: worst first (fault, then fail, then by
@@ -207,11 +206,20 @@ state**, so someone can confirm it was deliberate.
 `WIREFRAME-MATCH: <Module>.<Page> = match | diverges: <what> | no wireframe`. `diverges` is for a
 **structural** divergence: a missing region or container, KPIs not as tiles, an inverted hierarchy,
 a missing field. It blocks the module close and the look obligation until a later section says
-`match` or PROJECT.md carries `Accepted divergence <Module>/<Page>: <reason>` (CONFIRMED; ASSUMED
-under `Interview mode: auto`). **Severity never downgrades a structural divergence to a
-non-blocking P2.** *Failure: "P2 Home still diverges from the wireframe: plain text KPIs, no KPI
-tiles, no maintenance/packing/activity lists" sat through several passes and the build shipped as
-RELEASE CANDIDATE.*
+`match`, PROJECT.md carries `Accepted divergence <Module>/<Page>: <reason> — CONFIRMED` (a person),
+or the independent reviewer closes the round at 0/0 with the divergence written (its P3).
+**Severity never downgrades a structural divergence to a non-blocking P2.** *Failure: "P2 Home
+still diverges from the wireframe: plain text KPIs, no KPI tiles, no maintenance/packing/activity
+lists" sat through several passes and the build shipped as RELEASE CANDIDATE.*
+
+**The visual round closes the module** (`bin/lib/visual-round.sh`): a review agent that did not
+build the pages compares each signed-off wireframe with the built page at 1280 and 390, writes the
+verdicts signed `Reviewer: review-agent — did not build <Module>`, and ends with
+`Open totals P1: <n> · P2: <n>`. Fix and re-LOOK until 0 and 0. A report that says the builder
+reviewed it is refused; with no subagent tool, a fresh session reviews (as the judge does). The
+check reads what the report declares; it cannot prove who wrote it. *Failure: X1's lead wrote
+`match` for 11 pages, look PASS; the judge found Detail, ApprovalTask and Edit ignoring their
+wireframes (P1).*
 
 **2 — Against the design system, always**, including on pages that have a wireframe. A page built
 from no design input at all (common with native Mendix Workflow UI, which arrives unstyled) is a
@@ -363,8 +371,7 @@ reviewed-page count; every cited file exists and is ≥ 10 KB (a real full-page 
 of KB — a blank render or a placeholder is not); every file newer than the `VALID AT` commit
 (citing a previous review's screenshots fails). **A report that fails any of these is treated
 exactly like no report.** A CSS export, a `getComputedStyle` dump, or a DOM snapshot can never
-satisfy it — which is the point: the 2026-08-22 escape (verdicts written from declared CSS while
-the render was broken) becomes mechanically impossible to repeat, not just prohibited in prose.
+satisfy it (`module-review-detail.md` MR-13).
 A report may carry addenda: each re-look adds its own `VALID AT:` and its own `PROOF-OF-LOOK:`
 lines below it. Each citation is checked against the nearest stamp above it, and the report is
 stale only when the model has been built past its newest stamp (by commit time). Keep earlier

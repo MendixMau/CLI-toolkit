@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IT approvals — wireframe</title><link rel="stylesheet" href="../ds.css"></head>
+<body data-route="it-approvals"><div class="shell"><nav class="sidebar"><div class="logo">Equipment Loans</div><a href="#/catalogue" class="">Catalogue</a><a href="#/my-loans" class="">My loans</a><a href="#/my-reminders" class="">My reminders</a><a href="#/it-approvals" class="active">IT approvals</a></nav><main class="main">
+<div class="wf-contract"><p>Page: Loans.ITApprovals</p><p>Page parameter: none — list page (inbox)</p><p>Reached from: menu; home for ITManager</p><p>Drawn as role: ITManager</p></div>
+<h1>IT approvals</h1>
+<p class="wf-note">Loans longer than 14 days, approved by the line manager, wait here for the IT manager (CR-02).</p>
+<table class="grid"><tr><th>Request</th><th>Employee</th><th>Item</th><th>Period</th><th>Line manager</th><th></th></tr>
+ <tr><td>LR-000020</td><td>Emma Employee</td><td>Lenovo ThinkPad X1 Carbon</td><td>20 Dec → 10 Jan (21 days)</td><td>Liam Manager</td><td><a class="btn btn-primary" href="#/loan-request-it-review" data-bind="i2">Review</a></td></tr>
+ <tr><td>LR-000021</td><td>Noah Employee</td><td>Dell U2723QE monitor</td><td>2 Jan → 22 Jan (20 days)</td><td>Olivia Manager</td><td><a class="btn btn-primary" href="#/loan-request-it-review" data-bind="i2">Review</a></td></tr></table>
+ <p class="wf-note">On a phone the rows are cards (request, employee, item, period) with the Review button. The workflow engine's task link opens <a href="#/loan-it-approve-task">the task page</a>, which forwards to the review.</p>
+<table class="bind"><tr><th>Source field / element</th><th>Mendix widget</th><th>Datasource</th><th>Required</th><th>Read-only</th><th>Conditional</th></tr><tr id="i1"><td>Inbox grid</td><td>Data grid 2 of Loans.LoanRequest + phone list view</td><td>database, XPath Status = AwaitingITManager, sorted by requested on</td><td>—</td><td>yes</td><td>—</td></tr><tr id="i2"><td>Review</td><td>Show LoanRequest_ITReview with the row</td><td>row</td><td>—</td><td>—</td><td>—</td></tr></table>
+</main></div></body></html>
