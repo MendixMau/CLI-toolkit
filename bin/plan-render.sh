@@ -462,7 +462,7 @@ for path in sorted(targets):
         if (BEG % "ledger") in text and not h:
             write(path, splice(text, "ledger", blk)); continue
         if h and not ADOPT:
-            notes.append("ledger: %s has a hand-written Table 1 (line %d) — left alone; --adopt replaces it with the generated block" % (rel(path), h[2]))
+            notes.append("ledger: %s has a hand-written Table 1 (line %d) — left alone; --adopt replaces it when the plan claims at least as many rows as it maps (else not comparable, kept)" % (rel(path), h[2]))
             continue
         if h:
             nhand = sum(1 for l in text[h[0]:h[1]].splitlines() if l.strip().startswith("|")) - 2

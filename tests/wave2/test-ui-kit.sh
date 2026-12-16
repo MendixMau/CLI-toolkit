@@ -80,7 +80,7 @@ grep -q '"$TOOLKIT_ROOT/bin/ui-kit.sh"' "$TK/bin/init-project.sh" && ok "U5 init
 grep -q 'part demoUsers' "$TK/bin/init-project.sh" && ok "U5 init --blank removes the template demo users" || bad "U5 template demo users stay"
 . "$TK/bin/lib/install-manifest.sh" 2>/dev/null
 case " $MXTK_PROJECT_BIN " in *" ui-starter.scm "*) ok "U5 ui-starter.scm in the install manifest (sync refreshes it)" ;; *) bad "U5 ui-starter.scm not in MXTK_PROJECT_BIN" ;; esac
-grep -q 'ui-starter.scm' "$TK/bin/init-project.sh" && ok "U5 init installs bin/ui-starter.scm" || bad "U5 init does not install ui-starter.scm"
+grep -q 'for f in $MXTK_PROJECT_BIN; do' "$TK/bin/init-project.sh" && ok "U5 init installs bin/ui-starter.scm (it copies the install manifest)" || bad "U5 init does not install ui-starter.scm"
 grep -q '"-7q"' "$TK/skills/mendixcli-build-loop.md" && ok "U5 demo-password recipe always has a digit" || bad "U5 demo-password recipe can lack a digit"
 
 # U5b (review of #72): the three guards are in the code, not only in the text
