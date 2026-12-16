@@ -1,5 +1,5 @@
 {
- "app": "PackTrack (preview of the release package)",
+ "app": "SampleAppA (preview of the release package)",
  "commit": "ad4e39dc184478466b9f94fa6f891457d0d8a9cb",
  "judged": "2026-12-11",
  "judge": "fresh judge agent (Claude Opus 5.5), skills/build-judge.md",
@@ -272,7 +272,7 @@
    "id": "security",
    "name": "Security and secrets",
    "grade": "good",
-   "summary": "No published REST or OData services; /rest/, /odata/ and /api/ return 404. Anonymous users reach only the Register page, and an anonymous /xas/ retrieve or action gets HTTP 560. Security level is production, and the member-level scan of 27 entities finds no workflow field the Operator can write. The release package ships with Core.DemoMode=false and no bootstrap password. The preview turns demo mode on through its own env file (P3, the owner's set-up). Secrets: no private keys and no live secrets in the repo or in the last 50 commits. 1 P2: a test account's password is committed in tests/state-packtrack.json. It was not live on the delivered preview: EMP93014 registered fresh at 11:23. This judge's re-run of T-17 reused the committed values, so that account is now active on the preview with the committed password; deactivate it.",
+   "summary": "No published REST or OData services; /rest/, /odata/ and /api/ return 404. Anonymous users reach only the Register page, and an anonymous /xas/ retrieve or action gets HTTP 560. Security level is production, and the member-level scan of 27 entities finds no workflow field the Operator can write. The release package ships with Core.DemoMode=false and no bootstrap password. The preview turns demo mode on through its own env file (P3, the owner's set-up). Secrets: no private keys and no live secrets in the repo or in the last 50 commits. 1 P2: a test account's password is committed in tests/state-sampleappa.json. It was not live on the delivered preview: EMP93014 registered fresh at 11:23. This judge's re-run of T-17 reused the committed values, so that account is now active on the preview with the committed password; deactivate it.",
    "checks": [
     {
      "name": "Anonymous access with a signed-in control (curl and /xas/ in a browser)",
@@ -424,7 +424,7 @@
     "model/el/Packing.PackingLog.txt",
     "model/access-scan.txt"
    ],
-   "rerun": "python3 bin/mcp-call.py read \"(entity-view 'Packing.PackingLog)\" --project PackTrack"
+   "rerun": "python3 bin/mcp-call.py read \"(entity-view 'Packing.PackingLog)\" --project SampleAppA"
   },
   {
    "id": "J-09",
@@ -436,7 +436,7 @@
    "evidence": [
     "model/loop-pitfalls.txt"
    ],
-   "rerun": "python3 bin/mcp-call.py read \"(loop-pitfalls 'Core.SUB_Seed_DemoData)\" --project PackTrack"
+   "rerun": "python3 bin/mcp-call.py read \"(loop-pitfalls 'Core.SUB_Seed_DemoData)\" --project SampleAppA"
   },
   {
    "id": "J-10",
@@ -448,7 +448,7 @@
    "evidence": [
     "model/access-scan.txt"
    ],
-   "rerun": "python3 bin/mcp-call.py read \"(role-matrix 'OperatorCheck)\" --project PackTrack"
+   "rerun": "python3 bin/mcp-call.py read \"(role-matrix 'OperatorCheck)\" --project SampleAppA"
   },
   {
    "id": "J-11",
@@ -460,7 +460,7 @@
    "evidence": [
     "evidence.log"
    ],
-   "rerun": "python3 bin/mcp-call.py read \"(microflow-view 'Core.DS_Audit_List)\" --project PackTrack"
+   "rerun": "python3 bin/mcp-call.py read \"(microflow-view 'Core.DS_Audit_List)\" --project SampleAppA"
   },
   {
    "id": "J-12",
@@ -473,19 +473,19 @@
     "evidence.log",
     "shots/pair-Packing.PackingLog_Detail-1280.png"
    ],
-   "rerun": "python3 bin/mcp-call.py read \"(page-view 'Packing.PackingLog_History)\" --project PackTrack | grep -ci export"
+   "rerun": "python3 bin/mcp-call.py read \"(page-view 'Packing.PackingLog_History)\" --project SampleAppA | grep -ci export"
   },
   {
    "id": "J-13",
    "aspect": "security",
    "severity": "P2",
-   "title": "A test account's password is committed in tests/state-packtrack.json (newUser/newPw, written by journey T-17)",
-   "where": "tests/state-packtrack.json line 5 at the release commit",
+   "title": "A test account's password is committed in tests/state-sampleappa.json (newUser/newPw, written by journey T-17)",
+   "where": "tests/state-sampleappa.json line 5 at the release commit",
    "expected": "no credentials in the repo (rule: secrets); the value is not printed here",
    "evidence": [
     "evidence.log"
    ],
-   "rerun": "git grep -n newPw HEAD -- tests/state-packtrack.json | cut -d: -f1-3"
+   "rerun": "git grep -n newPw HEAD -- tests/state-sampleappa.json | cut -d: -f1-3"
   },
   {
    "id": "J-14",
@@ -497,7 +497,7 @@
    "evidence": [
     "evidence.log"
    ],
-   "rerun": "unzip -p <previews>/pkg/packtrack/PackTrack.zip etc/configurations/Default.conf | grep DemoMode"
+   "rerun": "unzip -p <previews>/pkg/sampleappa/SampleAppA.zip etc/configurations/Default.conf | grep DemoMode"
   },
   {
    "id": "J-15",

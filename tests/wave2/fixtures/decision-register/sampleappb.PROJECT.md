@@ -1,4 +1,4 @@
-# PROJECT.md — ham-build-roostercommissie Decision Register
+# PROJECT.md — ham-build-sampleappb Decision Register
 
 Every gate decision lands here as `CONFIRMED` or `ASSUMED`, never silently decided. See
 `conversion-runbook.md` §1 for the interview protocol this file supports.
@@ -13,7 +13,7 @@ Model engine: Mendix CLI 0.0.7-beta (/root/.local/bin/mendix), app metamodel 11.
 Entry mode: requirements-driven
 Build type: full
 Environment: cloud container
-App name: Roostercommissie
+App name: SampleAppB
 Interview mode: auto
 Permission profile: project
 Unit tests default: no
@@ -46,7 +46,7 @@ Pipeline mode: balanced
 | 1 | Path A: N/A (no legacy code). Path B: done (KB_RC_*.md). Path C: declared unavailable — no SME in an unattended run (lead agent, 2026-12-09) | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-09T12:00Z; rejected: waiting for an SME |
 | 3 | One app, six modules: Core, Roster, Dossier, Swap, Committee, Integration (architecture/modules/*) | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-09T12:00Z; rejected: one module per BRD (9; F003/F005/F009 have no data of their own) |
 | 3 | Fit-gap: no Marketplace buys; Encryption at rest = Gap; calendar = styled list view | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-09T12:00Z; rejected: Encryption/Calendar modules (no import route exercised on CLI 0.0.7-beta; calendar widget shows events not roster codes) |
-| 3 | Role model: Medewerker, Roostercommissie, Dienstindeling, Admin; station isolation through Core.Member; security level Production | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-09T12:00Z; rejected: a SuperUser role separate from Admin |
+| 3 | Role model: Medewerker, SampleAppB, Dienstindeling, Admin; station isolation through Core.Member; security level Production | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-09T12:00Z; rejected: a SuperUser role separate from Admin |
 | 3 | Volumes/NFR: 2 stations, ~30 crew, 8 weeks (~1,700 roster rows); no pagination; poll 60 s | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-09T12:00Z; rejected: sizing for production volumes (unknown, slide 14) |
 | 3 | Integration: REST consume of sources/openapi.yaml against mock/mock.py on :8787, key dev-key in a constant | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-09T12:00Z; rejected: Java HTTP client |
 | 3 | Branding: yellow/blue prototype look, Atlas + custom tokens, Dutch (nl_NL) | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-09T12:00Z; rejected: Atlas default look |
@@ -55,7 +55,7 @@ Pipeline mode: balanced
 | 3 | BRD screen names Swap_Home = Swap_OneOnOne (tabs 1 op 1 / Marktplaats / Voortgang) and Core_Home = the role home pages of interaction-model Step 1; Overig_Menu gets a Meldingen row | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-09T12:00Z; rejected: extra hub pages with no use case |
 | 5 | Skeleton proven 2026-12-09: start-app! 35 s, page bundle 200, anna signs in, Meldingen opens (docs/skeleton-proof.md) | CONFIRMED | evidence-based, no decision needed |
 | 5 | Offline roster (AD-2, row 43): PhoneOffline profile + Roster_Offline read-only page + PWA precaching built (check + MxBuild PASS, online sync PASS); offline reload NOT proven (blank page under Playwright setOffline with an active service worker, `mendix run-app` dev runtime) — recorded as known gap | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-09T12:00Z; rejected: a custom service worker outside the model |
-| 5 | Role/home mapping change: Roostercommissie and Administrator user roles no longer hold Roster.User (their demo accounts have no employee; the counters on Roster_Month need Dossier access) | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-09T12:00Z; rejected: giving the committee Dossier access (BR-17 forbids restrictions for the committee) |
+| 5 | Role/home mapping change: SampleAppB and Administrator user roles no longer hold Roster.User (their demo accounts have no employee; the counters on Roster_Month need Dossier access) | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-09T12:00Z; rejected: giving the committee Dossier access (BR-17 forbids restrictions for the committee) |
 | 6 | T-16 offline reload proven on the release package after row 48 (offline entity sync for RosterDay); dev runtime cannot serve it | CONFIRMED | evidence: tests/results.jsonl newest T-16 run PASS on http://localhost:8180 (package); supersedes the row-43 'not proven' note |
 | 6 | QA B1 phone navigation: keep the offline-first roster as the phone home (AD-2) and add a "Ruilen, dossier, nieuws en vragen" button that opens the full app (Responsive profile, mobile-first) with `?profile=Responsive`; a theme index.html drops the cached offline session for that URL (Mendix 11.12 reuses it over the requested profile) | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-10T06:00Z; rejected: dropping the offline profile (loses AD-2/T-16), making every page offline-capable (rebuild of all modules) |
 | 6 | QA M5 rule settings: RuleConfig is global and edited by the functional administrator only (Beheer · Koppelingen); schedulers read it | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-10T06:00Z; rejected: per-station RuleConfig (every pre-check caller would need the station; ATW limits are national) |

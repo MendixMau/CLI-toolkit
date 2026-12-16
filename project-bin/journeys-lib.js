@@ -22,7 +22,7 @@ let browser;
 const sessions = { open: 0 };
 async function start() { browser = await pw().chromium.launch({ args: ['--use-mock-keychain', '--password-store=basic'] }); return browser; }
 // Hard bounds on teardown: a finished run hung 25 min in its final logout until killed (exit 143) with every
-// step already recorded PASS (field round 4, packtrack). Closing must never outlive the results.
+// step already recorded PASS (field round 4, sampleappa). Closing must never outlive the results.
 const CLOSE_TIMEOUT_MS = Number(process.env.CLOSE_TIMEOUT_MS || 20000);
 function bounded(p, ms, what) {
   let t;

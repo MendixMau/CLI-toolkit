@@ -40,7 +40,7 @@ hands()  { printf '%s\n' "$1" | sed -n 's/^\([0-9][0-9]*\) ✋ decision(s) assum
 stages() { printf '%s\n' "$1" | grep '^Stage '; }
 nhand()  { "$REGSH" list "$1" --hand | tail -1 | sed -n 's/.*ASSUMED; \([0-9]*\) ✋.*/\1/p'; }
 
-for name in purchase-requests-lean x4-lean roostercommissie; do
+for name in purchase-requests-lean x4-lean sampleappb; do
   echo "== $name =="
   P="$WORK/$name"; mkdir -p "$P"; cp "$FIX/$name.PROJECT.md" "$P/PROJECT.md"
   O0="$(gate "$P")"; H0="$(hands "$O0")"; H0="${H0:-0}"
@@ -109,7 +109,7 @@ case "$(sed -n "${ln}p" "$P/PROJECT.md")" in
   *) bad "row reads: $(sed -n "${ln}p" "$P/PROJECT.md")" ;; esac
 
 echo "== --by: obvious non-persons refused (exit 3), for add and confirm =="
-P="$WORK/by"; mkdir -p "$P"; cp "$FIX/roostercommissie.PROJECT.md" "$P/PROJECT.md"; cp "$P/PROJECT.md" "$WORK/by.snap"
+P="$WORK/by"; mkdir -p "$P"; cp "$FIX/sampleappb.PROJECT.md" "$P/PROJECT.md"; cp "$P/PROJECT.md" "$WORK/by.snap"
 refused=""; let_through=""
 for who in "brief §4" "BUILD-BRIEF.md" "the brief" "docs/brief" notes.txt answers.json spec orchestrator ba architect mdl gate test review build builder lead \
            assistant subagent copilot gpt-4o GPT opus sonnet claude-opus Claude "Claude Code" "claude-opus-4-5" renovate-bot \
@@ -129,7 +129,7 @@ for who in "Alex Example" "J. Smith" "Dr. Jansen" Talbot Abbot "Claude Monet" "$
 done
 
 echo "== confirming an already-CONFIRMED row is a no-op, by text and by line id =="
-P="$WORK/again"; mkdir -p "$P"; cp "$FIX/roostercommissie.PROJECT.md" "$P/PROJECT.md"
+P="$WORK/again"; mkdir -p "$P"; cp "$FIX/sampleappb.PROJECT.md" "$P/PROJECT.md"
 "$REGSH" add "$P" --stage 2 --decision "Fixture: already settled" --confirmed --by "Alex Example" >/dev/null
 ln="$(grep -n 'Fixture: already settled' "$P/PROJECT.md" | cut -d: -f1)"; cp "$P/PROJECT.md" "$WORK/again.snap"
 out="$("$REGSH" confirm "$P" "already settled" --by "Sam Example" 2>&1)"; r1=$?
@@ -152,7 +152,7 @@ case "$out" in *"no Decisions table"*) t=1 ;; *) t=0 ;; esac
   || bad "no-header register: exits $r1/$r2, message: $out"
 
 echo "== a line id naming another file =="
-P="$WORK/other"; mkdir -p "$P"; cp "$FIX/roostercommissie.PROJECT.md" "$P/PROJECT.md"
+P="$WORK/other"; mkdir -p "$P"; cp "$FIX/sampleappb.PROJECT.md" "$P/PROJECT.md"
 first="$("$REGSH" list "$P" --hand | head -1 | cut -f1)"; cp "$P/PROJECT.md" "$WORK/other.snap"
 "$REGSH" confirm "$P" "OTHER-TRACK.md:${first##*:}" --by "Alex Example" >/dev/null 2>&1; r=$?
 [ "$r" = 2 ] && cmp -s "$WORK/other.snap" "$P/PROJECT.md" && ok "OTHER-TRACK.md:${first##*:} refused (exit 2), nothing written" || bad "other-file id: exit $r"
@@ -161,7 +161,7 @@ first="$("$REGSH" list "$P" --hand | head -1 | cut -f1)"; cp "$P/PROJECT.md" "$W
 
 echo "== a CONFIRMED row still stamped auto-mode =="
 # A captured auto-mode row with its Status changed to CONFIRMED: gate-check counts it (any status).
-P="$WORK/stamped"; mkdir -p "$P"; cp "$FIX/roostercommissie.PROJECT.md" "$P/PROJECT.md"
+P="$WORK/stamped"; mkdir -p "$P"; cp "$FIX/sampleappb.PROJECT.md" "$P/PROJECT.md"
 first="$("$REGSH" list "$P" --hand | head -1 | cut -f1)"; ln="${first##*:}"
 sed "${ln}s/| ASSUMED |/| CONFIRMED |/" "$P/PROJECT.md" > "$WORK/st" && cp "$WORK/st" "$P/PROJECT.md"
 H="$(hands "$(gate "$P")")"
@@ -172,7 +172,7 @@ case "$row" in *"was ASSUMED"*) bad "claims it was ASSUMED" ;; *) ok "no 'was AS
 [ "$(hands "$(gate "$P")")" = "$((H-1))" ] && ok "✋ $H → $((H-1))" || bad "✋ after confirming the stamped CONFIRMED row"
 
 echo "== the interview-protocol.md example runs as written =="
-P="$WORK/doc"; mkdir -p "$P"; cp "$FIX/roostercommissie.PROJECT.md" "$P/PROJECT.md"
+P="$WORK/doc"; mkdir -p "$P"; cp "$FIX/sampleappb.PROJECT.md" "$P/PROJECT.md"
 SKILL="$(dirname "$REGSH")/../skills/interview-protocol.md"
 cmd="$(grep -o 'bin/register.sh add <p> [^`]*' "$SKILL" | head -1)"
 if [ -n "$cmd" ]; then
@@ -181,14 +181,14 @@ if [ -n "$cmd" ]; then
 else bad "no register.sh add example in interview-protocol.md"; fi
 
 echo "== CRLF register =="
-P="$WORK/crlf"; mkdir -p "$P"; sed 's/$/\r/' "$FIX/roostercommissie.PROJECT.md" > "$P/PROJECT.md"
+P="$WORK/crlf"; mkdir -p "$P"; sed 's/$/\r/' "$FIX/sampleappb.PROJECT.md" > "$P/PROJECT.md"
 H="$(hands "$(gate "$P")")"
 "$REGSH" add "$P" --stage 3 --hand --decision "Fixture: CRLF" --assumed --rejected "LF" >/dev/null
 [ "$(grep -c $'\r$' "$P/PROJECT.md")" = "$(wc -l < "$P/PROJECT.md" | tr -d ' ')" ] && ok "every line still CRLF" || bad "mixed line endings"
 [ "$(hands "$(gate "$P")")" = "$((H+1))" ] && ok "gate-check reads the CRLF row (✋ $H → $((H+1)))" || bad "CRLF row not counted"
 
 echo "== two-tree layout and ambiguity =="
-P="$WORK/twotree"; mkdir -p "$P/analysis/app"; cp "$FIX/roostercommissie.PROJECT.md" "$P/analysis/app/PROJECT.md"
+P="$WORK/twotree"; mkdir -p "$P/analysis/app"; cp "$FIX/sampleappb.PROJECT.md" "$P/analysis/app/PROJECT.md"
 "$REGSH" add "$P" --stage 1 --decision "Fixture: two-tree" --confirmed --by "Alex Example" >/dev/null
 grep -q 'Fixture: two-tree' "$P/analysis/app/PROJECT.md" && [ ! -f "$P/PROJECT.md" ] && ok "writes analysis/<name>/PROJECT.md" || bad "two-tree register not written"
 cp "$FIX/x4-lean.PROJECT.md" "$P/PROJECT.md"

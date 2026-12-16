@@ -18,7 +18,7 @@
 # so every grid read 30000 left-aligned). Measured with this script's groups (colours, status tokens,
 # spacing, type, table rules, numeric alignment) on the committed ds.css of 13 builds: kyb, plantops,
 # fleetfield, pr-lean2, purchase-requests (its Stage 3 file, unchanged since) and purchase-requests-lean
-# pass; x1-nobar fails status; x4-lean, x4-lean2, x3-uikit, packtrack, dispute and roostercommissie
+# pass; x1-nobar fails status; x4-lean, x4-lean2, x3-uikit, sampleappa, dispute and sampleappb
 # fail numeric alignment (tests/wave2/fixtures/ds-floor/CAPTURE.md).
 #
 # Groups and floors (a token counts by its value or by its use, so a project's own naming is free):

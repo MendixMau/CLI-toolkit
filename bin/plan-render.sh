@@ -3,7 +3,7 @@
 #
 # WHY THIS EXISTS (lean research, 2026-12-16). Agents in 4 of 5 field builds wrote a throwaway generator for the
 # same three things (gen_plan.py, gen_brd.py, scripts/gen/gen_ledgers.py, …): the coverage ledger's Table 1, the
-# test-plan rows, and a per-row reading pack. Each one hard-coded its own project (packtrack's mapped every BRD
+# test-plan rows, and a per-row reading pack. Each one hard-coded its own project (sampleappa's mapped every BRD
 # element to a row by module and kind, so its ledger claimed 4,441 leaves that the plan itself never claimed).
 # Table 1 carries no information beyond the plan's `claims:` blocks (skills/coverage-ledger.md says it is their
 # join), so it is generated here and only Table 2 — the authored "not built, because" decisions — stays by hand.
@@ -52,7 +52,7 @@
 # 2 could not run (no plan, no BRD, no Python 3, bad JSON).
 #
 # Field runs (2026-12-16, read-only copies): three HAM builds — a one-BRD requirements build (PurchaseRequests
-# lean, 20 use cases), a five-BRD one (purchase requests) and a nine-BRD migration (packtrack). Results are in the
+# lean, 20 use cases), a five-BRD one (purchase requests) and a nine-BRD migration (sampleappa). Results are in the
 # fixture tests/wave2/test-plan-render.sh and its captures under tests/wave2/fixtures/plan-render/.
 #
 # Bash 3.2 + Python 3 (lib/portable.sh resolves it; Git Bash paths go through native_path).
@@ -325,7 +325,7 @@ for b in brds:
 untested_brds = [b["primary"] for b in brds if not brd_tests[b["primary"]]
                  and not any(u["tests"] for u in ucs if u["brd"] is b)]   # named by BRD id, or through a use case
 # Not comparable: tests exist but not one names a use-case id. Then a use case with no test id is a citation style, not
-# a gap, and 55 TODO stubs would be noise (packtrack field run): report the BRDs no test names instead, write no stubs.
+# a gap, and 55 TODO stubs would be noise (sampleappa field run): report the BRDs no test names instead, write no stubs.
 UC_COMPARABLE = not (tests and ucs and not any(u["tests"] for u in ucs))
 def acceptance(u):
     if u["tests"]: return ", ".join(u["tests"])
@@ -468,7 +468,7 @@ for path in sorted(targets):
             nhand = sum(1 for l in text[h[0]:h[1]].splitlines() if l.strip().startswith("|")) - 2
             ngen = sum(1 for c in claims if c["brd"] in tb)
             # --adopt never destroys hand text: a plan that claims fewer rows than the hand table maps was not the
-            # source of that table (packtrack field run: 259 hand rows in 9 ledgers, 0 plan claims -> UNCLAIMED 3,738).
+            # source of that table (sampleappa field run: 259 hand rows in 9 ledgers, 0 plan claims -> UNCLAIMED 3,738).
             if ngen < nhand:
                 why = ("hand Table 1 maps rows, the plan has no claims:" if not claims else
                        "hand Table 1 maps %d row(s), the plan claims %d for this file" % (nhand, ngen))

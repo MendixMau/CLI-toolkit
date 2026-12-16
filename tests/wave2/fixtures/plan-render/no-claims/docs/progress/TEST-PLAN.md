@@ -1,4 +1,4 @@
-# TEST-PLAN — PackTrack
+# TEST-PLAN — SampleAppA
 
 Runner: `tests/journeys.js` (T-01..T-19), `tests/roleprobe.js` (T-21, T-35, after the journeys) and `tests/race/check-sheet-race.js` (T-20), on `tests/lib.js`; results in
 `tests/results.jsonl`. Run as: `BASE=http://localhost:8080 DEMO_PW=<from the session secret> node tests/journeys.js`.

@@ -26,6 +26,6 @@ the exact pipe `bin/mendix-gate.sh layout` sends: `project-bin/layout-app.scm` w
   `ACT_Posting_Retry` lost a 460 px gap left by later step edits (the loop moved from x 2110 to 1800, the end event from
   2600 to 2270) and the main line moved from y 210 to 260. Re-run: 3 s, 0 units changed.
 - **All 12 builds with an app, dry run** (`-n`, read-only): flows `layout-microflow!` would move, of the own flows:
-  fleetfield 3/90, purchase-requests 3/45, packtrack 2/102, kyb 1/110, plantops 1/92, pr-lean2 1/41, x1-nobar 1/40,
-  x3-uikit 1/45, purchase-requests-lean 0/35, roostercommissie 0/93, x4-lean 0/31, x4-lean2 0/40. The moved ones are
+  fleetfield 3/90, purchase-requests 3/45, sampleappa 2/102, kyb 1/110, plantops 1/92, pr-lean2 1/41, x1-nobar 1/40,
+  x3-uikit 1/45, purchase-requests-lean 0/35, sampleappb 0/93, x4-lean 0/31, x4-lean2 0/40. The moved ones are
   flows edited after `create-microflow!` (insert/replace steps) and the template's MyFirstLogic.

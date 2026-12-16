@@ -12,6 +12,6 @@ Verbatim copies from the field builds (read-only, 2026-12-16):
 | `register-purchase-requests.rows.md` | ham-build-purchase-requests PROJECT.md, first Stage 3 decision row (consentAt 2026-12-09) | not owed (signed off before the rule) |
 
 Field run on all 13 builds' committed ds.css (groups only, sign-off ignored): kyb, plantops, fleetfield, pr-lean2,
-purchase-requests, purchase-requests-lean pass; x1-nobar fails status; x4-lean, x4-lean2, x3-uikit, packtrack,
-dispute-orchestration, roostercommissie fail numeric alignment. With each build's register: x1-nobar and x4-lean2
+purchase-requests, purchase-requests-lean pass; x1-nobar fails status; x4-lean, x4-lean2, x3-uikit, sampleappa,
+dispute-orchestration, sampleappb fail numeric alignment. With each build's register: x1-nobar and x4-lean2
 are owed (Stage 3 signed off 2026-12-16) and FAIL; purchase-requests is not owed (2026-12-09).
