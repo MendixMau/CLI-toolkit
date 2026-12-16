@@ -9,7 +9,8 @@
 # init-project.sh --blank runs it once (model included, before any server holds the project). Idempotent: a theme file
 # that exists is left alone (an index.html of the app's own only gains the script line); the model part makes only what
 # is missing. --no-model: theme only, e.g. while an MCP server holds the project; then send bin/ui-starter.scm through
-# apply (title substituted, import line dropped by bin/row.sh body) and (save!) in its own apply.
+# apply with the title substituted and its import line removed (sed ... | grep -v '^(import'; bin/row.sh body reads
+# scripts/<row>.scm only), and (save!) in its own apply only when the result's (errors) list is empty.
 # Producer for: skills/ui-preflight-pages.md "The scaffold's shell", tests/lib.js menu()/atWidth().
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -59,12 +60,19 @@ fi
 
 # ---- model ----
 [ "$MODEL" = 1 ] || { say "model part skipped (--no-model): send bin/ui-starter.scm through apply"; exit 0; }
+# the model half opens the sidebar on desktop; only the theme half closes it at phone width: never one without the other
+for f in _ham-ui-kit.scss js/ham-phone-nav.js; do
+  [ -s "$WEB/$f" ] || { echo "ui-kit: theme/web/$f is missing: the model half would leave the sidebar open at phone width; nothing applied" >&2; exit 1; }
+done
+grep -q 'ham-phone-nav.js' "$WEB/index.html" 2>/dev/null \
+  || { echo "ui-kit: theme/web/index.html does not load js/ham-phone-nav.js; add the script line, then re-run; nothing applied" >&2; exit 1; }
 resolve_mendix_bin || true
 [ -x "${MENDIX:-}" ] || { echo "ui-kit: no mendix CLI (MENDIX_BIN); theme installed, model part not run" >&2; exit 2; }
 case "$MENDIX" in *mendix-linux) ;; *) . "$TOOLKIT_ROOT/project-bin/mendix-java.sh"; resolve_java25 >/dev/null || exit 2 ;; esac
-out="$( { sed "s|@@APP_TITLE@@|$TITLE|" "$TOOLKIT_ROOT/project-bin/ui-starter.scm"; printf '(save!)\n'; } \
+# save only when the run left no error in the app's own modules (us-errors, the script's last define)
+out="$( { sed "s|@@APP_TITLE@@|$TITLE|" "$TOOLKIT_ROOT/project-bin/ui-starter.scm"; printf '(if (null? us-errors) (save!) (quote not-saved))\n'; } \
   | "$MENDIX" "run-$(mendix_lang)" "$MPR" - 2>&1 | grep -v '^Picked up' || true)"
 case "$out" in
   *"(saved saved)"*) say "model: AppShell.App_Layout + SNIP_UserBar, pages moved, menu icons; saved" ;;
-  *) echo "$out" | head -20 >&2; echo "ui-kit: the model part failed (above); nothing saved" >&2; exit 1 ;;
+  *) echo "$out" | head -20 >&2; echo "ui-kit: the model part failed or left errors (above); nothing saved" >&2; exit 1 ;;
 esac

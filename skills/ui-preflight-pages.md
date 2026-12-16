@@ -30,7 +30,7 @@ reproduces the baseline.
 
 ## The scaffold's shell — keep it
 
-`init-project.sh --blank` installed the UI starter kit (`bin/ui-kit.sh`; an app made another way: run it once). The
+`init-project.sh --blank` installed the UI starter kit (`<toolkit>/bin/ui-kit.sh`; an app made another way: run `<toolkit>/bin/ui-kit.sh <project-root>` once). The
 shell defects it prevents came back in LOOK and judge rounds of 7 of 9 field builds (X3 table, PR #72). It gives you:
 
 | You get | So do not |

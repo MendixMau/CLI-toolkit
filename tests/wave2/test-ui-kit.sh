@@ -83,6 +83,24 @@ case " $MXTK_PROJECT_BIN " in *" ui-starter.scm "*) ok "U5 ui-starter.scm in the
 grep -q 'ui-starter.scm' "$TK/bin/init-project.sh" && ok "U5 init installs bin/ui-starter.scm" || bad "U5 init does not install ui-starter.scm"
 grep -q '"-7q"' "$TK/skills/mendixcli-build-loop.md" && ok "U5 demo-password recipe always has a digit" || bad "U5 demo-password recipe can lack a digit"
 
+# U5b (review of #72): the three guards are in the code, not only in the text
+grep -q "'EnumerationAttributeType" "$S" && grep -q '(us-enum-attr? a)' "$S" && ok "U5b badge step filters on Enumeration attributes" || bad "U5b badge step does not check the attribute type"
+grep -q "(if us-layout-new '(Atlas_Core.Atlas_Default Atlas_Core.Atlas_TopBar) '(Atlas_Core.Atlas_Default))" "$S" \
+  && ok "U5b Atlas_TopBar pages move only on the run that makes the layout" || bad "U5b Atlas_TopBar pages move on every run"
+grep -q "(map (lambda (m) (diagnostics-of m 'error)) us-own-modules)" "$S" && ok "U5b errors read over every module of the app's own" || bad "U5b errors read over AppShell only"
+grep -q '(if (null? us-errors) (save!)' "$KIT" && ok "U5b ui-kit.sh saves only without errors" || bad "U5b ui-kit.sh saves regardless of errors"
+grep -q "theme-half-required" "$S" && ok "U5b the starter's result names the theme half it needs" || bad "U5b no theme-half warning in the result"
+# the installer refuses the model half when the phone nav is not loaded (an app index.html without </body>): offline
+P="$WORK/p5"; mkproj "$P" Guarded; printf '<html>no body tag\n' > "$P/app/theme/web/index.html"
+out="$(MENDIX_BIN=/nonexistent "$KIT" "$P" 2>&1)"; rc=$?
+[ "$rc" = 1 ] && case "$out" in *"does not load js/ham-phone-nav.js"*"nothing applied"*) true ;; *) false ;; esac \
+  && ok "U5b model half refused without the phone nav: exit 1" || bad "U5b model half not refused (rc $rc): $out"
+rm -f "$P/app/theme/web/_ham-ui-kit.scss"; printf '<html><body></body></html>\n' > "$P/app/theme/web/index.html"
+: > "$P/app/theme/web/_ham-ui-kit.scss"   # present but empty = edited away: kept by the installer, refused by the guard
+out="$(MENDIX_BIN=/nonexistent "$KIT" "$P" 2>&1)"; rc=$?
+[ "$rc" = 1 ] && case "$out" in *"_ham-ui-kit.scss is missing"*) true ;; *) false ;; esac \
+  && ok "U5b model half refused without the theme partial: exit 1" || bad "U5b empty partial not refused (rc $rc): $out"
+
 # U6: tests/lib.js exports the two helpers
 if command -v node >/dev/null; then
   ex="$(node -e 'const l=require(process.argv[1]);console.log(typeof l.menu, typeof l.atWidth)' "$TK/project-bin/journeys-lib.js" 2>&1)"
@@ -105,9 +123,17 @@ if [ "${UI_KIT_LIVE:-0}" = 1 ]; then
     out="$(MENDIX_BIN="$MENDIX" "$KIT" "$L" 2>&1)"; rc=$?
     [ "$rc" = 0 ] && case "$out" in *"model: AppShell"*saved*) true ;; *) false ;; esac && ok "U8 kit with its model half on a blank app" || bad "U8 kit: rc $rc $out"
     { sed "s|@@DEMO_PW@@|Live-Fixture-7q|" "$FX/field-app.scm"; echo "(save!)"; } | "$MENDIX" run-scheme "$L/app/LiveKit.mpr" - >/dev/null 2>&1
-    r="$(sed 's|@@APP_TITLE@@|Live Kit|' "$S" | "$MENDIX" run-scheme "$L/app/LiveKit.mpr" - 2>&1 | grep -o '(ui-starter.*(errors ()))')"
+    r="$(sed 's|@@APP_TITLE@@|Live Kit|' "$S" | "$MENDIX" run-scheme "$L/app/LiveKit.mpr" - -n 2>&1 | grep -o '(ui-starter.*(errors ()))')"
+    { sed 's|@@APP_TITLE@@|Live Kit|' "$S"; echo '(if (null? us-errors) (save!) (quote not-saved))'; } | "$MENDIX" run-scheme "$L/app/LiveKit.mpr" - >/dev/null 2>&1
     case "$r" in *"(moved-pages 1) (icons-added 3) (badge-columns 1)"*) ok "U8 re-run: 1 page moved, 3 icons, 1 badge column, 0 errors" ;; *) bad "U8 re-run returned: ${r:-nothing}" ;; esac
     "$MENDIX" check "$L/app/LiveKit.mpr" >/dev/null 2>&1 && ok "U8 mendix check: 0 errors" || bad "U8 mendix check reports errors"
+    r="$( { cat "$FX/rerun-guards.scm"; sed 's|@@APP_TITLE@@|Live Kit|' "$S" | grep -v '^(import'; } | "$MENDIX" run-scheme "$L/app/LiveKit.mpr" - -n 2>&1 | grep -o '(moved-pages [0-9]*) (icons-added [0-9]*) (badge-columns [0-9]*)')"
+    [ "$r" = "(moved-pages 0) (icons-added 0) (badge-columns 0)" ] && ok "U8 re-run leaves an Atlas_TopBar page and a String *Status column alone" || bad "U8 guards re-run returned: ${r:-nothing}"
+    E="$WORK/err"; mkdir -p "$E"; "$MENDIX" create-project --app-name ErrKit --output-dir "$E/app" >/dev/null 2>&1
+    "$MENDIX" run-scheme "$E/app/ErrKit.mpr" -e "(import (scheme base) (mendix)) (create-microflow! 'MyFirstModule '(microflow ACT_Broken (returns Boolean) (1 change Nope (set MyFirstModule.X.Y \"1\")) (2 end \"true\"))) (save!)" >/dev/null 2>&1
+    out="$(MENDIX_BIN="$MENDIX" "$KIT" "$E" 2>&1)"; rc=$?
+    has="$("$MENDIX" run-scheme "$E/app/ErrKit.mpr" -e "(import (scheme base) (mendix)) (memq 'AppShell (map qualified-name (modules)))" 2>&1 | grep -c AppShell)"
+    [ "$rc" = 1 ] && [ "$has" = 0 ] && ok "U8 an app with errors: model half not saved, exit 1" || bad "U8 app with errors: rc $rc, AppShell saved=$has"
   else ok "U8 skipped (UI_KIT_LIVE=1 but no mendix CLI)"; fi
 fi
 

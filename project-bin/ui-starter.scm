@@ -21,7 +21,8 @@
 ;;
 ;; Run: init-project.sh --blank applies it once. Re-run after rows that add pages or menu items (module close):
 ;;   no server holds the project: <toolkit>/bin/ui-kit.sh <project-root>   (theme files kept, this run, (save!))
-;;   MCP: apply  sed "s|@@APP_TITLE@@|My App|" bin/ui-starter.scm | grep -v '^(import'  then (save!) in its own apply.
+;;   MCP: apply  sed "s|@@APP_TITLE@@|My App|" bin/ui-starter.scm | grep -v '^(import'  then, only when its (errors)
+;;   list is empty, (save!) in its own apply. Never without the theme half (bin/ui-kit.sh installs it; see the result).
 ;; Returns (ui-starter (made ...) (moved-pages N) (icons-added N) (badge-columns N) (errors ...)).
 (import (scheme base) (mendix))
 (define us-made '())
@@ -67,14 +68,17 @@
 (define us-own-modules
   (map qualified-name (filter (lambda (m) (and (not (property m 'fromAppStore)) (not (eq? (qualified-name m) 'System)))) (modules))))
 
-;; 4. every page still on the stock responsive layout moves onto the app's own
+;; 4. every page on Atlas_Default moves onto the app's own layout. Atlas_TopBar pages move only on the run that makes the
+;;    layout (the blank app's Home_Web): a page a build later put on Atlas_TopBar on purpose stays there on a re-run.
+(define us-layout-new (memq 'App_Layout us-made))
 (define us-moved 0)
 (for-each
   (lambda (m)
     (for-each
       (lambda (p)
         (let ((lc (select p (selector Pages$Page (part layoutCall)))))
-          (if (and (pair? lc) (memq (property (car lc) 'layout) '(Atlas_Core.Atlas_Default Atlas_Core.Atlas_TopBar)))
+          (if (and (pair? lc) (memq (property (car lc) 'layout)
+                                       (if us-layout-new '(Atlas_Core.Atlas_Default Atlas_Core.Atlas_TopBar) '(Atlas_Core.Atlas_Default))))
               (begin (change-layout! (qualified-name p) 'AppShell.App_Layout) (set! us-moved (+ us-moved 1))))))
       (documents 'Page m)))
   us-own-modules)
@@ -115,8 +119,8 @@
     items))
 (us-icon-items! (select 'Responsive (selector Navigation$NavigationProfile (part menuItemCollection) (part items))))
 
-;; 6. status badges: every Data grid 2 column on an attribute named *Status or *State whose column class is empty gets the
-;;    theme kit's per-row badge class (the column keeps its attribute: sort and filter stay). Colours per key are one
+;; 6. status badges: every Data grid 2 column on an ENUMERATION attribute named *Status or *State whose column class is
+;;    empty gets the theme kit's per-row badge class (the column keeps its attribute: sort and filter stay). Colours per key are one
 ;;    line each in the app's theme partial, @include ham-status(<Key>, <tone>); a key without one shows a neutral pill.
 (define us-badges 0)
 (define (us-attr-of col)
@@ -126,8 +130,11 @@
   (let* ((s (symbol->string a)))
     (let loop ((i (- (string-length s) 1)))
       (cond ((< i 0) s) ((char=? (string-ref s i) #\.) (substring s (+ i 1) (string-length s))) (else (loop (- i 1)))))))
+(define (us-enum-attr? a)                         ;; (Attribute ... (type (EnumerationAttributeType ...)) ...)
+  (let ((t (assq 'type (cdr (element (ref a) 1)))))
+    (and t (pair? (cdr t)) (pair? (cadr t)) (eq? (car (cadr t)) 'EnumerationAttributeType))))
 (define (us-status-attr? a)
-  (and (symbol? a)
+  (and (symbol? a) (us-enum-attr? a)
        (let* ((s (symbol->string a)) (n (string-length s)))
          (or (and (>= n 6) (string=? (substring s (- n 6) n) "Status")) (and (>= n 5) (string=? (substring s (- n 5) n) "State"))))))
 (for-each
@@ -150,5 +157,10 @@
       (documents 'Page m)))
   us-own-modules)
 
+;; errors of every module of the app's own (AppShell included); bin/ui-kit.sh saves only when this list is empty
+(define us-errors (apply append (map (lambda (m) (diagnostics-of m 'error)) us-own-modules)))
 (list 'ui-starter (list 'made (reverse us-made)) (list 'moved-pages us-moved) (list 'icons-added us-icons) (list 'badge-columns us-badges)
-      (list 'errors (diagnostics-of 'AppShell 'error)))
+      ;; the layout starts its sidebar OPEN; only the theme half closes it at phone width. Nothing here can read files,
+      ;; so every run says so: bin/ui-kit.sh checks the two files before it runs this script.
+      (list 'theme-half-required "theme/web/_ham-ui-kit.scss and theme/web/js/ham-phone-nav.js (loaded by theme/web/index.html) must exist, else the sidebar is open at phone width: run <toolkit>/bin/ui-kit.sh <project-root>")
+      (list 'errors us-errors))
