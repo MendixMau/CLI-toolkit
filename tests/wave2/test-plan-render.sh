@@ -12,7 +12,8 @@
 #   T5  a test row naming UC-08 retires the stub; hand text outside a brief's markers survives a re-run
 #   T6  briefs: one per BUILD/FIX row, each <= 2,000 words, row 09 carries its access cell and its tests
 #   T7  five BRDs, per-BRD ledger files, BRD-prefixed claims between one-row tables: 72 of 72 pairs; UC102/202/304 untested
-#   T8  a plan with no claims: 0 generated rows against a hand ledger of 9 (real difference), 15 of 15 BUILD rows named
+#   T8  a plan with no claims: --adopt refuses ("not comparable") and leaves the 9-row hand ledger untouched; its tests
+#       cite BRDs, never a use-case id: no stubs (plain run included), the BRD no test names (F009) is reported
 #   T9  two-tree layout (app/ holds the .mpr): identical output — the instrument reads only architecture/, docs/, analysis/
 set -uo pipefail
 
@@ -117,15 +118,18 @@ printf '%s' "$out" | grep -q 'ledger F001: 62 leaves · 57 claimed · 1 exact ·
 for u in T-UC102 T-UC202 T-UC304; do printf '%s' "$out" | grep -q "^    $u " || bad "$u not reported"; done
 printf '%s' "$out" | grep -q 'use cases with no test: 3 of 14' && ok "untested: UC102, UC202, UC304" || bad "untested count" "$out"
 
-echo "== T8: a plan with no claims =="
+echo "== T8: a plan with no claims; tests that cite BRDs, not use cases =="
 d="$TMP/none"; mk no-claims "$d"
+L=architecture/modules/Packing/coverage-ledger/F009-exports.md
+out0="$(bash "$SUT" "$d" 2>&1)"
+cmp -s "$d/docs/progress/TEST-PLAN.md" "$FX/no-claims/docs/progress/TEST-PLAN.md" && ok "plain run writes no stubs into TEST-PLAN.md" || bad "plain run changed TEST-PLAN.md" "$out0"
 out="$(bash "$SUT" "$d" --adopt 2>&1)"
-h="$(pairs "$FX/no-claims/architecture/modules/Packing/coverage-ledger/F009-exports.md" 0 | grep -c .)"
-g="$(pairs "$d/architecture/modules/Packing/coverage-ledger/F009-exports.md" 1 | grep -c .)"
-[ "$h" = 9 ] && [ "$g" = 0 ] && ok "hand 9 rows, generated 0: the hand ledger was not a join of the plan" || bad "h=$h g=$g"
+cmp -s "$d/$L" "$FX/no-claims/$L" && ok "--adopt leaves the 9-row hand ledger untouched" || bad "--adopt changed the hand ledger" "$(diff "$FX/no-claims/$L" "$d/$L" | head -5)"
+printf '%s' "$out" | grep -q 'not comparable: hand Table 1 maps rows, the plan has no claims:' && ok "says not comparable" || bad "no not-comparable note" "$out"
 printf '%s' "$out" | grep -q 'BUILD rows with no claims: 15 of 15' && ok "15 of 15 BUILD rows named" || bad "no-claims rows" "$out"
-printf '%s' "$out" | grep -q 'replaced a hand Table 1 of 9 row(s) with 0 generated' && ok "--adopt says what it replaced" || bad "adopt note" "$out"
-printf '%s' "$out" | grep -q 'use cases with no test: 4 of 4' && ok "tests cite the BRD, never a use case: 4 of 4 untested" || bad "untested" "$out"
+printf '%s' "$out" | grep -q 'use cases: not comparable' && printf '%s' "$out" | grep -q 'BRDs no test names: 1 of 1 (F009)' \
+  && ok "use cases not comparable; F009 is the BRD no test names" || bad "BRD-level gap" "$out"
+cmp -s "$d/docs/progress/TEST-PLAN.md" "$FX/no-claims/docs/progress/TEST-PLAN.md" && ! printf '%s' "$out" | grep -q '^    T-UC' && ok "no stubs written or listed" || bad "stubs written"
 
 echo "== T9: two-tree layout =="
 d1="$TMP/l1"; d2="$TMP/l2"; mk single-brd "$d1"; mk single-brd "$d2"; mkdir -p "$d2/app"; : > "$d2/app/App.mpr"

@@ -44,6 +44,10 @@
 # NOT YET (first slice): a BRD is routed to a per-module ledger file only through the per-BRD directory form; the
 # canonical architecture/modules/<M>/coverage-ledger.md and flat <M>-coverage-ledger.md shapes are not written.
 #
+# --adopt never replaces a hand Table 1 with fewer rows than it holds ("not comparable", the file is left untouched).
+# When test rows exist but none names a use-case id, use cases are "not comparable": no stubs, the BRDs no test
+# names (by BRD id) are reported instead.
+#
 # Nothing blocks: exit 0 rendered (use cases with no test are reported, not failed) · 1 --check found drift ·
 # 2 could not run (no plan, no BRD, no Python 3, bad JSON).
 #
@@ -90,8 +94,12 @@ TMPD="$(mktemp -d "${TMPDIR:-/tmp}/plan-render.XXXXXX")" || exit 2
 trap 'rm -rf "$TMPD"' EXIT
 mxtk_extract_claims_tsv "$PLAN" > "$TMPD/claims.tsv" 2> "$TMPD/claims-diag.tsv"
 
-PROJECT_DIR="$(native_path "$PROJECT_DIR")" PLAN="$(native_path "$PLAN")" BRD_FILES="$BRD_FILES" \
-CLAIMS_TSV="$TMPD/claims.tsv" CLAIMS_DIAG="$TMPD/claims-diag.tsv" PAIRS="$TMPD/pairs.tsv" \
+# Every path goes through native_path, one line at a time: MSYS converts only the first line of a multi-line env
+# value, so on Git Bash the 2nd..Nth BRD would reach a native Python as /c/... (facts-lock.sh documents the same).
+NATIVE_BRDS="$(printf '%s\n' "$BRD_FILES" | while IFS= read -r _f; do [ -n "$_f" ] && native_path "$_f"; done)"
+PROJECT_DIR="$(native_path "$PROJECT_DIR")" PLAN="$(native_path "$PLAN")" BRD_FILES="$NATIVE_BRDS" \
+CLAIMS_TSV="$(native_path "$TMPD/claims.tsv")" CLAIMS_DIAG="$(native_path "$TMPD/claims-diag.tsv")" \
+PAIRS="$(native_path "$TMPD/pairs.tsv")" \
 CHECK="$CHECK" ADOPT="$ADOPT" BRIEFS="$BRIEFS" "$PY" - <<'PY'
 import json, os, re, sys
 
@@ -309,6 +317,21 @@ for tid, ln in tests:
             if u["clash"] and u["brd"]["primary"] not in ln: continue
             if tid not in u["tests"]: u["tests"].append(tid)
 untested = [u for u in ucs if not u["tests"]]
+# BRD-level citations ("F002 confirm (rule 4)"): a test row naming a BRD id as a word covers that BRD, not a use case.
+brd_tests = {}
+for b in brds:
+    ids = sorted(i for i in b["ids"] if i)
+    brd_tests[b["primary"]] = [tid for tid, ln in tests if any(re.search(r"(?<![A-Za-z0-9])%s(?![A-Za-z0-9])" % re.escape(i), ln) for i in ids)]
+untested_brds = [b["primary"] for b in brds if not brd_tests[b["primary"]]
+                 and not any(u["tests"] for u in ucs if u["brd"] is b)]   # named by BRD id, or through a use case
+# Not comparable: tests exist but not one names a use-case id. Then a use case with no test id is a citation style, not
+# a gap, and 55 TODO stubs would be noise (packtrack field run): report the BRDs no test names instead, write no stubs.
+UC_COMPARABLE = not (tests and ucs and not any(u["tests"] for u in ucs))
+def acceptance(u):
+    if u["tests"]: return ", ".join(u["tests"])
+    if UC_COMPARABLE: return "NO TEST"
+    t = brd_tests.get(u["brd"]["primary"]) or []
+    return ("BRD-level: " + ", ".join(t[:6]) + (" …" if len(t) > 6 else "")) if t else "NO TEST (BRD named by no test)"
 claimed_uc = set()
 for c in claims:
     u = claim_uc(c)
@@ -424,7 +447,7 @@ for path in sorted(targets):
         r = rows.get(c["row"]) if c["row"] else None
         sm = re.search(r"scripts/[A-Za-z0-9_./-]+", r["step"]) if r else None
         u = claim_uc(c)
-        acc = (", ".join(u["tests"]) if u["tests"] else "NO TEST") if u else "-"
+        acc = acceptance(u) if u else "-"
         body += "| `%s` | %s | %s | %s | %s | %s | CLAIMED |\n" % (
             cell(ptr), typ, cell(title[:70]), cell("row " + c["row"] if c["row"] else "no row: " + c["rowtxt"][:30]),
             cell(sm.group(0) if sm else "-"), cell(acc))
@@ -443,8 +466,17 @@ for path in sorted(targets):
             continue
         if h:
             nhand = sum(1 for l in text[h[0]:h[1]].splitlines() if l.strip().startswith("|")) - 2
+            ngen = sum(1 for c in claims if c["brd"] in tb)
+            # --adopt never destroys hand text: a plan that claims fewer rows than the hand table maps was not the
+            # source of that table (packtrack field run: 259 hand rows in 9 ledgers, 0 plan claims -> UNCLAIMED 3,738).
+            if ngen < nhand:
+                why = ("hand Table 1 maps rows, the plan has no claims:" if not claims else
+                       "hand Table 1 maps %d row(s), the plan claims %d for this file" % (nhand, ngen))
+                notes.append("ledger: %s — not comparable: %s (%d hand row(s)); left untouched. Add claims: to the "
+                             "plan rows, then --adopt" % (rel(path), why, nhand))
+                continue
             notes.append("ledger: %s — --adopt replaced a hand Table 1 of %d row(s) with %d generated row(s)"
-                         % (rel(path), nhand, sum(1 for c in claims if c["brd"] in tb)))
+                         % (rel(path), nhand, ngen))
             new = splice(text[:h[0]] + text[h[1]:], "ledger", blk + "\n", insert_at=h[0])
         else:
             nb = re.search(r"^#+\s*NON-BUILDABLE", text, re.M | re.I)
@@ -455,7 +487,12 @@ with open(os.environ["PAIRS"], "w") as f:
     for a, b in pairs: f.write("%s\t%s\n" % (a, b))
 
 # ---------------------------------------------------------------- 2. test stubs
-if ucs:
+if ucs and not UC_COMPARABLE:
+    if tp_text is not None and (BEG % "test-stubs") in tp_text:   # an earlier run's stubs: replaced by the note, never kept
+        write(tp_path, splice(tp_text, "test-stubs", block("test-stubs", "### Use cases with no test (generated)\n\n"
+              "Not comparable: no test row names a use-case id (the tests cite BRDs and rules), so no stubs. "
+              "BRDs no test names: %s.\n" % (", ".join(untested_brds) or "none"))))
+elif ucs:
     hdr = test_hdr or ["Id", "Module", "Requirement", "Actors", "Journey", "Positive control"]
     hl = [clean(h).lower() for h in hdr]
     body = "### Use cases with no test (generated)\n\n"
@@ -560,7 +597,8 @@ if BRIEFS:
         for c in cl:
             u = claim_uc(c)
             if u:
-                tids.append("- %s %s: %s" % (u["id"] or "useCases/" + u["idx"], u["title"], ", ".join(u["tests"]) if u["tests"] else "NO TEST (stub %s in TEST-PLAN.md)" % u["tid"]))
+                tids.append("- %s %s: %s" % (u["id"] or "useCases/" + u["idx"], u["title"],
+                            acceptance(u) + (" (stub %s in TEST-PLAN.md)" % u["tid"] if not u["tests"] and UC_COMPARABLE else "")))
         if tids: out += ["## Tests naming its use cases", ""] + tids + [""]
         out += ["## BRD fragments it claims", ""]
         seen, left = set(), []
@@ -603,8 +641,13 @@ for b, nl, ncl, ne, nw, nwc, ncls, bad, mism in ledger_stats:
           % (b["primary"], nl, ncl, ne, nw, nwc, nl - ncl, " · %d bad · %d count mismatch" % (len(bad), len(mism)) if bad or mism else ""))
 print("  use cases: %d · claimed by no row: %d%s" % (len(ucs), len(unclaimed_uc),
       " (" + ", ".join(u["id"] or u["tid"] for u in unclaimed_uc[:15]) + ")" if unclaimed_uc else ""))
-print("  tests: %d test row(s) · use cases with no test: %d of %d" % (len(tests), len(untested), len(ucs)))
-for u in untested: print("    %s  %s %s (%s)" % (u["tid"], u["id"] or "useCases/" + u["idx"], u["title"], u["brd"]["primary"]))
+if not UC_COMPARABLE:
+    print("  tests: %d test row(s) · use cases: not comparable — no test row names a use-case id (tests cite BRDs and rules); no stubs written" % len(tests))
+    print("  BRDs no test names: %d of %d%s" % (len(untested_brds), len(brds), " (" + ", ".join(untested_brds) + ")" if untested_brds else ""))
+else:
+    print("  tests: %d test row(s) · use cases with no test: %d of %d" % (len(tests), len(untested), len(ucs)))
+    if untested_brds: print("  BRDs no test names: %d of %d (%s)" % (len(untested_brds), len(brds), ", ".join(untested_brds)))
+for u in (untested if UC_COMPARABLE else []): print("    %s  %s %s (%s)" % (u["tid"], u["id"] or "useCases/" + u["idx"], u["title"], u["brd"]["primary"]))
 if BRIEFS: print("  briefs: %d under docs/briefs/ · largest %d words%s" % (nbrief, maxw, " · over %d: %s" % (BUDGET, ", ".join(over)) if over else ""))
 for n in notes: print("  " + n)
 if CHECK:

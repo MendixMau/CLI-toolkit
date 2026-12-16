@@ -13,6 +13,7 @@ Expected, measured on the full builds (the fixture asserts the same on these fil
 
 - `single-brd` --adopt: 50 of 50 hand (pointer, row) pairs reproduced; engine UNCLAIMED 0; 579 leaves claimed, 0 by an exact pointer; use case with no test: UC-08 only.
 - `per-brd-dirs` --adopt: 72 of 72 pairs over 5 files; engine UNCLAIMED 0 in each; untested: UC102, UC202, UC304.
-- `no-claims` --adopt: the hand ledger's 9 rows are not reproduced (0 generated): the plan claims nothing, so the hand
-  Table 1 was not a join of the plan. Real difference, reported. On the full build: 4,441 leaves, 3,738 hand-"CLAIMED",
-  0 claimed by the plan; 55 of 55 use cases named by no test (tests cite BRDs, `F002 confirm`, never a use-case id).
+- `no-claims` --adopt: refused, "not comparable: hand Table 1 maps rows, the plan has no claims:"; the 9-row hand ledger
+  is left untouched (the plan claims nothing, so that table was never a join of the plan). Its tests cite BRDs and rules
+  (`F002 confirm (rules 4, 26)`), never a use-case id: use cases are not comparable, no stubs are written, and the BRD no
+  test names is reported (F009 here; F007 and F009 of 9 on the full build).
