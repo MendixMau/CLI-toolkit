@@ -304,12 +304,18 @@ second copy of it; when the two disagree, that skill wins.
 
 | Missing / stale | Assess against instead | Report line |
 |---|---|---|
+| No wireframe for a page | design-system specs + the brief's screen intent; if neither, §4d's unaided-judgement rubric | `⚠ No wireframe for <Page> — visual verdict from <design system \| unaided rubric>` |
+| No design system either | §4d rubric rows 1–9 + Atlas conventions. **Every page still gets a written verdict** | `⚠ No design system — visual verdict is unaided judgement, rubric rows cited` |
+| No StyleGallery | 4e's question survives without it: is any component on this page a hand-rolled version of something the app already builds elsewhere? Compare against sibling pages | `⚠ No StyleGallery — reuse checked against sibling pages, not a gallery` |
+| No module brief | 4c and 4d run unchanged. For 4f, fall back to the BRD, then to the requirements the module was built from, then to the build-plan row | `⚠ No brief for <Module> — intent taken from <BRD \| build plan>; scope may be wider than reviewed` |
+| Wireframe older than the page's last build script | compare anyway, flag as possibly stale | `⚠ <Page>.html older than build — divergence may be intentional` |
 | No `design-audit.js` (always, on Mendix CLI) | 4c–4e unaided. Class promotion, axe-level a11y, structure and overflow are genuinely UNMEASURED — say so per page; do **not** claim them from eyeballing. **Exception: the one-h1 check degrades to hand, never to UNMEASURED** — count headings per page while taking the row-8 screenshot (one DOM query); that judgement was available the whole time | `⚠ No design-audit.js — class promotion, a11y, structure, overflow UNMEASURED on every page (h1 count checked by hand)` |
+| Page whose `(page-view)` does not show what the screenshot shows (partial read) | review that page fully by hand | `⚠ <Page> partially read: its clean sweep did not look at the whole page` |
+| Project not wired to the toolkit | run this skill ad hoc, from the running app + whatever requirements exist | `⚠ Project not wired — run bin/sync-project.sh; finding #0` |
+| An instrument faulted (exit 2) rather than being absent | the fault is a **handoff to judgement**, not an exemption: assess that dimension by hand and report both — the fault, and your verdict | `⚠ <instrument> FAULTED — <dimension> assessed by hand instead; see finding <n>` |
 | Something is missing that this table does not list | the same three rules: name it, substitute the best remaining yardstick, still deliver a verdict | `⚠ <what> missing — assessed against <what instead>` |
 
-The other eight rows (no wireframe, no design system, no StyleGallery, no brief, a stale wireframe, a
-partial read, an unwired project, a faulted instrument), each with its report line, and the note on the
-catch-all row: `module-review-detail.md` MR-12.
+Why the catch-all row matters most (it restates `degrade-to-judgement.md`): `module-review-detail.md` MR-12.
 
 ---
 

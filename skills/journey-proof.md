@@ -123,6 +123,8 @@ journey per user goal and per reached page. A long journey that walks five scree
 a timeout and hides which screen failed; split it, and let `requires`/`leaves` order the pieces.
 A deliberate long wait (an absence window, `unhappy-path-reference.md`) raises the timeout for that run.
 
+The runner form of this rule (`JOURNEY_TIMEOUT_MS`, exit 124, `--rerun-failed`): `journey-proof-detail.md` JP-4.
+
 Logout runs on every exit path: normal end, a crash, and SIGINT/SIGTERM. A run whose logout is
 not confirmed says so. Declared state does not make a rerun idempotent. A journey that consumes
 its own fixture still needs a reset/seed journey that `leaves` that state again.

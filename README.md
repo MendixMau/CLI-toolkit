@@ -581,7 +581,7 @@ Every mxcli project has a `.ai-context/skills/` directory (bundled by `mxcli ini
 
 | Task | Skill to load |
 |---|---|
-| An input the LOOK needs is missing (wireframe, design system, StyleGallery, brief: the MR-12 degradation rows), validating the module-review loop itself (seeded-defect pass, recall/precision), choosing an improvement-register defect class, or arguing with an MR-n incident in module-review.md: the full narratives and the twelve-row anti-pattern table | `skills/module-review-detail.md` |
+| Validating the module-review loop itself (seeded-defect pass, recall/precision), choosing an improvement-register defect class, or arguing with an MR-n incident in module-review.md: the full narratives and the twelve-row anti-pattern table | `skills/module-review-detail.md` |
 | The review standard for any Mendix change: correctness, security (IDOR, over-permissive access), quality, UI, performance, docs and tests, config and logging, merge hygiene, ranked by ~8,500 real peer-review remarks; cite the section (C1, S1...) on every finding | `skills/review-checklists.md` |
 | An exec.sh guard refused a write (not a permission prompt), or building a module with mxcli — verified, iterative, coverage-checklist gated; on a refusal: commit, wait or stop, never FORCE_EXEC | `skills/iterative-build-loop.md` |
 | Adding a second language, a language picker or a translation script — and the moment a language picker errors, shows a blank label or changes nothing: source language, enabled languages, the user's starting language, a switch a non-admin role can use | `skills/learned-multilingual-app.md` |

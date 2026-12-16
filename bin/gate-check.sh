@@ -992,7 +992,7 @@ check_stage_0() {
     # unfilled {{placeholder}}. Once the sheet is filled in, the placeholder sign-off FAILs (#620).
     echo "PENDING|triage.md is the untouched scaffold init-project.sh wrote — Stage 0 has not started: fill it in per skills/source-triage.md, then ask the user to sign off ($f)"
   elif grep -q '\[' <<<"$signer"; then
-    echo "FAIL|'Confirmed by:' still holds the shipped placeholder: \"$signer\" — replace it with whatever the user actually said (\"confirmed in chat 2026-08-20\" is fine; a full name is not required) ($f, ## Sign-off)"
+    echo "FAIL|'Confirmed by:' still holds the shipped placeholder: \"$signer\" — replace it with whatever the user actually said (\"confirmed in chat 2026-08-20\" is fine; a full name is not required; the method: skills/source-triage.md) ($f, ## Sign-off)"
   elif grep -qE -- 'auto-mode|interview mode:[[:space:]*`]*(auto|unattended)([^a-z]|$)' \
        <<<"$(printf '%s' "$signer" | tr '[:upper:]' '[:lower:]')"; then
     # One rule for every ✋ gate (#636, consistent with #624): an auto-mode sign-off is an
