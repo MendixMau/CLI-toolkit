@@ -442,46 +442,12 @@ resolve_stage_file() {
 #   2. IDENTICAL COPIES. bug02's draft refused on count alone. Aligned with
 #      resolve_stage_file() instead: byte-identical copies are not ambiguous, either one
 #      grades the same, and refusing over them is pure cry-wolf. Only differing copies refuse.
-REGISTER=""
-REG_MATCHES=""
-REG_COUNT=0
-REG_FIRST=""
-REG_DIFFER=0
-# PROJECT-*.md siblings are candidates too (bug65). A project running two tracks against one
-# directory keeps a second register next to the first — PROJECT.md + PROJECT-<TRACK>.md. Without
-# this term the sibling was never a CANDIDATE, so REG_COUNT stayed 1, REG_DIFFER stayed 0, the
-# ambiguity path below never fired, and the run graded the primary track in silence. That is
-# the failure this whole block exists to prevent, arriving through the one door left open.
-# Adding the term needs no new mechanism: the sibling now differs from PROJECT.md, trips
-# REG_DIFFER=1, and lands in the existing refusal-to-guess path, which blocks nothing and
-# names both candidates and both remedies. $GATE_REGISTER still overrides, as before.
-for candidate in "$PROJECT_DIR/PROJECT.md" "$PROJECT_DIR"/PROJECT-*.md "$PROJECT_DIR"/analysis/*/PROJECT.md; do
-  [ -f "$candidate" ] || continue
-  REG_MATCHES="${REG_MATCHES}  $candidate"$'\n'
-  REG_COUNT=$((REG_COUNT + 1))
-  if [ -z "$REG_FIRST" ]; then
-    REG_FIRST="$candidate"
-  elif ! cmp -s "$REG_FIRST" "$candidate"; then
-    REG_DIFFER=1
-  fi
-  REGISTER="$candidate"
-done
-# With only identical copies, grade the first — deterministic, and every copy says the same.
-[ "$REG_DIFFER" = "0" ] && REGISTER="$REG_FIRST"
+# The candidate search and the explicit-selection lookup are in bin/lib/decision-register.sh, shared
+# with bin/register.sh (the writer); this block keeps what to do with them.
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")/lib" && pwd)/decision-register.sh"
+mxtk_register_locate "$PROJECT_DIR"
 
 # Explicit selection wins over any inference.
-REG_SEL="${GATE_REGISTER:-}"
-if [ -z "$REG_SEL" ] && [ -f "$PROJECT_DIR/CLAUDE.local.md" ]; then
-  REG_SEL="$(awk -F'|' '
-    /^## Wiring/ { w = 1; next }
-    /^## / { w = 0 }
-    w && /^\|/ && tolower($2) ~ /decision register/ {
-      p = $3
-      gsub(/`/, "", p)
-      gsub(/^[ \t]+|[ \t]+$/, "", p)
-      if (p != "") { print p; exit }
-    }' "$PROJECT_DIR/CLAUDE.local.md")"
-fi
 if [ -n "$REG_SEL" ]; then
   case "$REG_SEL" in
     /*) REGISTER="$REG_SEL" ;;
@@ -992,7 +958,7 @@ check_stage_0() {
     # unfilled {{placeholder}}. Once the sheet is filled in, the placeholder sign-off FAILs (#620).
     echo "PENDING|triage.md is the untouched scaffold init-project.sh wrote — Stage 0 has not started: fill it in per skills/source-triage.md, then ask the user to sign off ($f)"
   elif grep -q '\[' <<<"$signer"; then
-    echo "FAIL|'Confirmed by:' still holds the shipped placeholder: \"$signer\" — replace it with whatever the user actually said (\"confirmed in chat 2026-08-20\" is fine; a full name is not required) ($f, ## Sign-off)"
+    echo "FAIL|'Confirmed by:' still holds the shipped placeholder: \"$signer\" — replace it with whatever the user actually said (\"confirmed in chat 2026-08-20\" is fine; a full name is not required; the method: skills/source-triage.md) ($f, ## Sign-off)"
   elif grep -qE -- 'auto-mode|interview mode:[[:space:]*`]*(auto|unattended)([^a-z]|$)' \
        <<<"$(printf '%s' "$signer" | tr '[:upper:]' '[:lower:]')"; then
     # One rule for every ✋ gate (#636, consistent with #624): an auto-mode sign-off is an
@@ -1447,25 +1413,8 @@ reg_unavailable_note() {
   echo "MANUAL|cannot evaluate: $REG_COUNT differing decision registers exist and none is named — see the ⚠ notice above; set GATE_REGISTER or add the CLAUDE.local.md ## Wiring row"
 }
 
-# DECISIONS_TABLE_AWK — the shared prefix every Decisions-table reader below starts with (#676).
-# Pass the register TWICE ("$f" "$f"): the first pass records which lines are separator rows
-# (|---|---|), so the second can tell a header row from a data row by looking one line ahead.
-#   - a blank line is skipped, never an end of table: a Decisions table split by a blank line
-#     ("| 1 | scope | OPEN |", blank, "| 3 | architecture | CONFIRMED |") used to hide every row
-#     after the blank, and Stage 3 FAILed over a CONFIRMED row in plain sight;
-#   - any other non-pipe line (a heading, prose) still ends the table;
-#   - so does a new header row (followed by a separator) whose first cell is not "Stage", so an
-#     Open-questions table after a blank line ("| # | Question | Raised at | Status |") is
-#     never read as Decisions. A new "| Stage |" header falls through and re-opens the table.
-# The separator test allows a trailing \r: a CRLF register's separator must still mark the
-# Open-questions header, or its rows read as Decisions after a blank line (a false PASS).
-# Line numbers in the reader bodies must use FNR, not NR (NR counts both passes).
-DECISIONS_TABLE_AWK='
-    FNR == NR { if ($0 ~ /^\|[ \t:|-]*-[ \t\r:|-]*$/) sep[FNR] = 1; next }
-    /^[ \t\r]*$/ { next }
-    !/^\|/ { intab = 0; next }
-    sep[FNR + 1] { h0 = tolower($2); gsub(/^[ \t]+|[ \t]+$/, "", h0); if (h0 != "stage") { intab = 0; next } }
-'
+# DECISIONS_TABLE_AWK — the shared prefix every Decisions-table reader below starts with (#676):
+# defined in bin/lib/decision-register.sh (sourced above, where the register is located).
 
 has_confirmed_decision() {
   local stage="$1"
@@ -1521,7 +1470,7 @@ interview_mode_is_auto() { [ "${INTERVIEW_MODE:-}" = "auto" ]; }
 has_auto_assumed_decision() {
   local stage="$1" f="$REGISTER"
   [ -n "$f" ] && [ -f "$f" ] || return 1
-  awk -F'|' -v want="$stage" "$DECISIONS_TABLE_AWK"'
+  awk -F'|' -v want="$stage" -v autore="$MXTK_AUTO_STAMP_RE" "$DECISIONS_TABLE_AWK"'
     {
       h = tolower($2); gsub(/^[ \t]+|[ \t]+$/, "", h)
       if (h == "stage") { intab = 1; hdr = 1; next }
@@ -1529,7 +1478,7 @@ has_auto_assumed_decision() {
       s = $2; gsub(/^[ \t]+|[ \t]+$/, "", s); sub(/^[Ss]tage[ \t]*/, "", s)
       if (s != want) next
       row = tolower($0); gsub(/[`*]/, "", row)
-      if (row !~ /consentby[ \t]*:[ \t]*auto-mode/ || row !~ /consentat[ \t]*:[ \t]*[0-9]/) next
+      if (row !~ autore || row !~ /consentat[ \t]*:[ \t]*[0-9]/) next
       a = 0
       for (i = 3; i <= NF; i++) { v = toupper($i); gsub(/^[ \t]+|[ \t]+$/, "", v); if (v ~ /^ASSUMED([ \t]|$)/) a = 1 }
       if (a) { anyf = 1; if (intab) tabf = 1 }
@@ -1551,7 +1500,7 @@ auto_assumed_hint() {
 auto_hand_pending() {
   local f="$REGISTER" t
   if [ -n "$f" ] && [ -f "$f" ]; then
-    awk -F'|' -v name="$(basename "$f")" "$DECISIONS_TABLE_AWK"'
+    awk -F'|' -v autore="$MXTK_AUTO_STAMP_RE" -v name="$(basename "$f")" "$DECISIONS_TABLE_AWK"'
       {
         h = tolower($2); gsub(/^[ \t]+|[ \t]+$/, "", h)
         if (h == "stage") { intab = 1; hdr = 1; next }
@@ -1559,7 +1508,7 @@ auto_hand_pending() {
         s = $2; gsub(/^[ \t]+|[ \t]+$/, "", s); sub(/^[Ss]tage[ \t]*/, "", s)
         if (s !~ /^[0347]$/) next
         row = tolower($0); gsub(/[`*]/, "", row)
-        if (row !~ /consentby[ \t]*:[ \t]*auto-mode/) next
+        if (row !~ autore) next
         n++; id[n] = name ":" FNR " (Stage " s ")"; tab[n] = intab
       }
       END { for (i = 1; i <= n; i++) if (!hdr || tab[i]) print id[i] }
@@ -3085,15 +3034,15 @@ stage_protocol_paths() {
   # every stage as "(unmapped)" — noisy by design, but only after someone hits it.
   case "$1" in
 # <!-- ROUTING:BEGIN stage-map -->
-    P)  echo "skills/interview-protocol.md skills/grill-mode.md skills/agent-roles.md skills/dispatching.md skills/platform-link.md skills/bootstrap-project.md" ;;
-    0)  echo "skills/interview-protocol.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-scope.md skills/small-project-tier.md skills/microflow-loop-antipatterns.md skills/qa-loop-goal-pattern.md skills/gate-check-file-locations.md skills/source-triage.md skills/image-transcription.md skills/document-discovery.md" ;;
-    1)  echo "skills/interview-protocol.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-extraction.md skills/dispatching.md skills/small-project-tier.md skills/image-transcription.md skills/document-discovery.md skills/kb-generation.md" ;;
-    2)  echo "skills/interview-protocol.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-brd.md skills/checkpoints/checkpoint-architecture.md skills/dispatching.md skills/small-project-tier.md skills/brd-generation.md skills/brd-validation.md skills/image-transcription.md skills/kb-generation.md" ;;
-    3)  echo "skills/interview-protocol.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-design.md skills/dispatching.md skills/small-project-tier.md skills/architecture-blueprint.md skills/marketplace-catalogue.md skills/design-artifacts.md skills/process-map.md skills/interaction-model.md skills/brd-to-build-plan.md skills/learned-multilingual-app.md skills/workflow-structure-rules.md skills/mendix-service-seam.md" ;;
-    4)  echo "skills/interview-protocol.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-build.md skills/agent-roles.md skills/dispatching.md skills/small-project-tier.md skills/module-brief.md skills/module-folder-convention.md skills/brd-to-build-plan.md skills/coverage-ledger.md skills/workflow-structure-rules.md skills/rest-integration-first-time-right.md skills/learned-constants-and-secrets.md skills/mendixcli-existing-app.md" ;;
-    5|build-ready) echo "skills/interview-protocol.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/dispatching.md skills/module-brief.md skills/module-folder-convention.md skills/microflow-preflight.md skills/ui-preflight-pages.md skills/design-spacing.md skills/learned-stylegallery.md skills/ui-loop.md skills/module-review.md skills/module-review-detail.md skills/review-checklists.md skills/testing-shape.md skills/testing-shape-detail.md skills/microflow-loop-antipatterns.md skills/marketplace-catalogue.md skills/iterative-build-loop.md skills/learned-multilingual-app.md skills/fixture-seeding.md skills/journey-proof.md skills/e2e-locators-that-lie.md skills/report-schema.md skills/process-coherence-pass.md skills/improvement-register.md skills/journey-examples.md skills/wiring-sweep.md skills/must-haves.md skills/workflow-structure-rules.md skills/rest-integration-first-time-right.md skills/empty-widget-triage.md skills/learned-sidebar-collapse-icons.md skills/learned-popup-navigation.md skills/learned-popup-feedback-pattern.md skills/learned-css-that-never-applied.md skills/security-is-not-a-later-script.md skills/test-result-audit.md skills/finding-disposition.md skills/walking-skeleton.md skills/learned-constants-and-secrets.md skills/mendixcli-build-loop.md skills/mendixcli-gotchas.md skills/mendixcli-app-rules.md skills/mendixcli-idioms.md skills/mendixcli-existing-app.md skills/mendix-service-seam.md skills/load-test.md skills/platform-link.md" ;;
-    6)  echo "skills/interview-protocol.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-cutover.md skills/dispatching.md skills/module-review.md skills/module-review-detail.md skills/review-checklists.md skills/testing-shape.md skills/testing-shape-detail.md skills/microflow-loop-antipatterns.md skills/qa-loop-goal-pattern.md skills/learned-multilingual-app.md skills/e2e-harness-base.md skills/fixture-seeding.md skills/journey-proof.md skills/unhappy-path-testing.md skills/unhappy-path-reference.md skills/monkey-test.md skills/e2e-locators-that-lie.md skills/report-schema.md skills/process-coherence-pass.md skills/e2e-evidence-report.md skills/build-judge.md skills/improvement-register.md skills/journey-examples.md skills/wiring-sweep.md skills/must-haves.md skills/workflow-structure-rules.md skills/empty-widget-triage.md skills/learned-css-that-never-applied.md skills/test-result-audit.md skills/finding-disposition.md skills/learned-constants-and-secrets.md skills/mendixcli-build-loop.md skills/mendixcli-gotchas.md skills/mendixcli-app-rules.md skills/mendixcli-idioms.md skills/mendixcli-existing-app.md skills/load-test.md skills/platform-link.md" ;;
-    7)  echo "skills/interview-protocol.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-cutover.md skills/close-the-loop.md skills/build-judge.md skills/mendixcli-build-loop.md skills/mendixcli-gotchas.md skills/platform-link.md" ;;
+    P)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/grill-mode.md skills/agent-roles.md skills/dispatching.md skills/platform-link.md skills/bootstrap-project.md" ;;
+    0)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-scope.md skills/small-project-tier.md skills/microflow-loop-antipatterns.md skills/qa-loop-goal-pattern.md skills/gate-check-file-locations.md skills/source-triage.md skills/image-transcription.md skills/document-discovery.md" ;;
+    1)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-extraction.md skills/dispatching.md skills/small-project-tier.md skills/image-transcription.md skills/document-discovery.md skills/kb-generation.md" ;;
+    2)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-brd.md skills/checkpoints/checkpoint-architecture.md skills/dispatching.md skills/small-project-tier.md skills/brd-generation.md skills/brd-validation.md skills/image-transcription.md skills/kb-generation.md" ;;
+    3)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-design.md skills/dispatching.md skills/small-project-tier.md skills/architecture-blueprint.md skills/marketplace-catalogue.md skills/design-artifacts.md skills/process-map.md skills/interaction-model.md skills/brd-to-build-plan.md skills/learned-multilingual-app.md skills/workflow-structure-rules.md skills/mendix-service-seam.md" ;;
+    4)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-build.md skills/agent-roles.md skills/dispatching.md skills/small-project-tier.md skills/module-brief.md skills/module-folder-convention.md skills/brd-to-build-plan.md skills/coverage-ledger.md skills/workflow-structure-rules.md skills/rest-integration-first-time-right.md skills/learned-constants-and-secrets.md skills/mendixcli-existing-app.md" ;;
+    5|build-ready) echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/dispatching.md skills/module-brief.md skills/module-folder-convention.md skills/microflow-preflight.md skills/ui-preflight-pages.md skills/design-spacing.md skills/learned-stylegallery.md skills/ui-loop.md skills/module-review.md skills/module-review-detail.md skills/review-checklists.md skills/testing-shape.md skills/testing-shape-detail.md skills/journey-proof-detail.md skills/microflow-loop-antipatterns.md skills/marketplace-catalogue.md skills/iterative-build-loop.md skills/learned-multilingual-app.md skills/fixture-seeding.md skills/journey-proof.md skills/e2e-locators-that-lie.md skills/report-schema.md skills/process-coherence-pass.md skills/improvement-register.md skills/journey-examples.md skills/wiring-sweep.md skills/must-haves.md skills/workflow-structure-rules.md skills/rest-integration-first-time-right.md skills/empty-widget-triage.md skills/learned-sidebar-collapse-icons.md skills/learned-popup-navigation.md skills/learned-popup-feedback-pattern.md skills/learned-css-that-never-applied.md skills/security-is-not-a-later-script.md skills/test-result-audit.md skills/finding-disposition.md skills/walking-skeleton.md skills/learned-constants-and-secrets.md skills/mendixcli-build-loop.md skills/mendixcli-gotchas.md skills/mendixcli-app-rules.md skills/mendixcli-idioms.md skills/mendixcli-existing-app.md skills/mendix-service-seam.md skills/load-test.md skills/platform-link.md" ;;
+    6)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-cutover.md skills/dispatching.md skills/module-review.md skills/module-review-detail.md skills/review-checklists.md skills/testing-shape.md skills/testing-shape-detail.md skills/journey-proof-detail.md skills/microflow-loop-antipatterns.md skills/qa-loop-goal-pattern.md skills/learned-multilingual-app.md skills/e2e-harness-base.md skills/fixture-seeding.md skills/journey-proof.md skills/unhappy-path-testing.md skills/unhappy-path-reference.md skills/monkey-test.md skills/e2e-locators-that-lie.md skills/report-schema.md skills/process-coherence-pass.md skills/e2e-evidence-report.md skills/build-judge.md skills/improvement-register.md skills/journey-examples.md skills/wiring-sweep.md skills/must-haves.md skills/workflow-structure-rules.md skills/empty-widget-triage.md skills/learned-css-that-never-applied.md skills/test-result-audit.md skills/finding-disposition.md skills/learned-constants-and-secrets.md skills/mendixcli-build-loop.md skills/mendixcli-gotchas.md skills/mendixcli-app-rules.md skills/mendixcli-idioms.md skills/mendixcli-existing-app.md skills/load-test.md skills/platform-link.md" ;;
+    7)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-cutover.md skills/close-the-loop.md skills/build-judge.md skills/mendixcli-build-loop.md skills/mendixcli-gotchas.md skills/platform-link.md" ;;
     *)  echo "" ;;
 # <!-- ROUTING:END -->
   esac
@@ -4340,7 +4289,7 @@ for stage in "${STAGE_NAMES[@]}"; do
   if [ "$stage" = "6" ] && [ "${MXTK_OB_FINAL_NYD:-}" = 1 ] && [ -z "$RC_PRIOR_BAD" ] && { [ "$status" != PENDING ] || [ -n "$_fu_pend" ]; } \
      && type mxtk_obligations_report >/dev/null 2>&1; then
     _fl_tsv="$(mktemp "${TMPDIR:-/tmp}/finallook.XXXXXX")"
-    awk -F'\t' '$1=="final-look"' "$OBLIGATIONS_TSV" > "$_fl_tsv"
+    awk -F'\t' '$1=="final-look" || $1=="demo-coverage"' "$OBLIGATIONS_TSV" > "$_fl_tsv"   # the NOT YET DUE rows
     FL_REREAD="$(OBLIGATIONS_TSV="$_fl_tsv" MXTK_CURRENT_STAGE=6 MXTK_OB_DEFER_FINAL= MXTK_ROWS_UPTO= \
                  mxtk_obligations_report "$PROJECT_DIR" "$REGISTER"
                  printf '\n@@FL@@%s@@%s@@%s@@%s' "$MXTK_OB_OPEN" "$MXTK_OB_N_PENDING" "$MXTK_OB_N_FAULT" "$MXTK_OB_N_FAIL")"
@@ -4349,7 +4298,7 @@ for stage in "${STAGE_NAMES[@]}"; do
     _fl_open="${_fl_tail%%@@*}"; _fl_tail="${_fl_tail#*@@}"
     MXTK_OB_N_PENDING=$(( ${MXTK_OB_N_PENDING:-0} + ${_fl_tail%%@@*} )); _fl_tail="${_fl_tail#*@@}"
     MXTK_OB_N_FAULT=$(( ${MXTK_OB_N_FAULT:-0} + ${_fl_tail%%@@*} )); MXTK_OB_N_FAIL=$(( ${MXTK_OB_N_FAIL:-0} + ${_fl_tail#*@@} ))
-    MXTK_OB_OPEN="$(printf '%s' "$MXTK_OB_OPEN" | sed 's/\(, \)\{0,1\}final-look NOT-YET-DUE//; s/^, //')"
+    MXTK_OB_OPEN="$(printf '%s' "$MXTK_OB_OPEN" | sed 's/\(, \)\{0,1\}final-look NOT-YET-DUE//; s/\(, \)\{0,1\}demo-coverage NOT-YET-DUE//; s/^, //')"
     [ -n "$_fl_open" ] && MXTK_OB_OPEN="$MXTK_OB_OPEN${MXTK_OB_OPEN:+, }$_fl_open"
   fi
   if [ "$stage" = "6" ] && [ "$AUTO_HAND_N" -gt 0 ] && { [ "$status" = "PASS" ] || [ "$status" = "WAIVED" ] || [ -n "$_fu_pend" ]; }; then
@@ -4406,7 +4355,7 @@ for stage in "${STAGE_NAMES[@]}"; do
   tbl_add NOTES_TBL "$stage" "$note"
   tbl_get "$stage" "$STAGE_TITLES_TBL" || TBL_VALUE="(untitled stage)"
   printf "Stage %s (%s): %s%s — %s\n" "$stage" "$TBL_VALUE" "$status" "$(stage_surface_suffix "$stage")" "$note"
-  [ -n "$FL_REREAD" ] && printf '%s\n' "$FL_REREAD" | sed '/^$/d; s/^Obligation final-look /Obligation final-look (re-read at this run'"'"'s Stage 6) /'
+  [ -n "$FL_REREAD" ] && printf '%s\n' "$FL_REREAD" | sed '/^$/d; s/^Obligation final-look /Obligation final-look (re-read at this run'"'"'s Stage 6) /; s/^Obligation demo-coverage /Obligation demo-coverage (re-read at this run'"'"'s Stage 6) /'
   [ -n "$RC6" ] && printf '%s\n' "$RC6"
   # A FAIL on a format this script parses owes the reader its whole accepted shape (#821 point 1).
   if [ "$status" = FAIL ]; then

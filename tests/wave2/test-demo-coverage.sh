@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+# Usage: bash tests/wave2/test-demo-coverage.sh [toolkit-root]
+#
+# Demo data per role (skills/mendixcli-build-loop.md "Demo data per role"): project-bin/demo-coverage.js signs in as
+# each demo role on a fresh demo start and counts the items of every list its menu opens; the `demo-coverage` row in
+# bin/lib/obligations.tsv owes its report at Stage 6 and reads an `empty:` line as the mark saying no.
+# Golden input is CAPTURED (fixtures/demo-coverage/CAPTURE.md): the raw counts and reports of two field runs (pr-lean2
+# and x4-lean2 release packages on their own runtimes) and the page HTML of six of those pages. D1-D4 re-render the
+# captured counts (no browser); D5 counts the captured HTML in Chromium when Playwright resolves (PLAYWRIGHT_PATH or
+# `require('playwright')`), else says SKIP; O1-O5 run bin/lib/obligation-check.sh on a scratch project.
+set -uo pipefail
+TK="${1:-$(cd "$(dirname "$0")/../.." && pwd)}"
+[ -f "$TK/project-bin/demo-coverage.js" ] || TK="$(cd "$(dirname "$0")/../.." && pwd)"
+FX="$(cd "$(dirname "$0")" && pwd)/fixtures/demo-coverage"
+DC="$TK/project-bin/demo-coverage.js"; OBCHECK="$TK/bin/lib/obligation-check.sh"
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/demo-cov.XXXXXX")"
+trap '[ -n "${KEEP:-}" ] || rm -rf "$WORK"' EXIT
+PASS=0; FAIL=0
+ok()  { PASS=$((PASS+1)); printf '  ok   %s\n' "$1"; }
+bad() { FAIL=$((FAIL+1)); printf '  FAIL %s\n' "$1"; }
+command -v node >/dev/null || { echo "node not found"; exit 1; }
+render() { node "$DC" --from "$1" --out "$WORK/out.txt" --skip "${2:-$WORK/none.tsv}" >/dev/null 2>&1; echo $?; }
+
+echo "== D1/D2: the captured counts re-render to the captured reports, exit 1 =="
+for app in pr-lean2 x4-lean2; do
+  rc="$(render "$FX/$app.json")"
+  [ "$rc" = 1 ] && ok "D-$app exit 1 (empty lists)" || bad "D-$app exit $rc, expected 1"
+  diff -q "$WORK/out.txt" "$FX/$app.txt" >/dev/null && ok "D-$app report equals the field run's" \
+    || bad "D-$app report differs: $(diff "$WORK/out.txt" "$FX/$app.txt" | head -4 | tr '\n' ' ')"
+done
+grep -qx 'empty: hannah Approvals (inboxGrid)' "$FX/pr-lean2.txt" && ok "D1 names the CFO's empty inbox (judge 4 P1)" \
+  || bad "D1 no 'empty: hannah Approvals' line"
+head -1 "$FX/pr-lean2.txt" | grep -qE '^demo-coverage: [0-9]+ of [0-9]+ menu pages checked .*VALID AT [0-9a-f]{7}' \
+  && ok "first line states a denominator and VALID AT" || bad "first line: $(head -1 "$FX/pr-lean2.txt")"
+
+echo "== D3: a skip line with a reason allows an empty list; one without a reason is ignored =="
+printf 'hannah\tApprovals\tCFO has no request over 25,000 in this test\nerik\tApprovals\n' > "$WORK/skip.tsv"
+render "$FX/pr-lean2.json" "$WORK/skip.tsv" >/dev/null
+grep -q '^allowed-empty: hannah Approvals (inboxGrid) — CFO has no request' "$WORK/out.txt" && ok "reasoned skip -> allowed-empty" \
+  || bad "no allowed-empty line"
+grep -q '^empty: hannah Approvals' "$WORK/out.txt" && bad "skipped list still reported empty" || ok "skipped list not reported empty"
+grep -q '^empty: erik Approvals' "$WORK/out.txt" && grep -q '^skip line ignored' "$WORK/out.txt" \
+  && ok "skip without a reason ignored, said out loud" || bad "skip without a reason was honoured or not reported"
+
+echo "== D4: the requester roles of the same capture have items everywhere -> PASS, exit 0 =="
+node -e 'const j=require(process.argv[1]); j.roles=j.roles.filter(r=>["anna","bob","carla"].includes(r.role)); require("fs").writeFileSync(process.argv[2], JSON.stringify(j))' \
+  "$FX/pr-lean2.json" "$WORK/req.json"
+rc="$(render "$WORK/req.json")"
+[ "$rc" = 0 ] && grep -q '^RESULT: PASS' "$WORK/out.txt" && ok "3 roles with items: PASS, exit 0" || bad "exit $rc: $(tail -1 "$WORK/out.txt")"
+node -e 'const j=require(process.argv[1]); j.roles[0].pages[1].why="menu: no visible, uncovered menu item"; require("fs").writeFileSync(process.argv[2], JSON.stringify(j))' \
+  "$WORK/req.json" "$WORK/nd.json"
+rc="$(render "$WORK/nd.json")"
+[ "$rc" = 1 ] && grep -q '^NOT DONE: anna My requests' "$WORK/out.txt" && ok "a page not opened: NOT DONE, exit 1" || bad "NOT DONE case exit $rc"
+
+echo "== D5: countLists on the captured page HTML =="
+{ node - "$DC" "$FX/html" <<'EOF'
+const [dc, dir] = process.argv.slice(2);
+let pw; try { pw = require(process.env.PLAYWRIGHT_PATH || 'playwright'); } catch (e) { console.log('SKIP'); process.exit(0); }
+const { countLists } = require(dc); const fs = require('fs');
+const want = { 'pr-lean2-hannah-Dashboard': 'recentGrid=0 waitingGrid=0', 'pr-lean2-hannah-Approvals': 'inboxGrid=0',
+  'pr-lean2-anna-Dashboard': 'recentGrid=4', 'pr-lean2-alex-Dashboard': '', 'x4-lean2-ivy.desk-Deskqueue': 'handOutList=0 onLoanList=0',
+  'x4-lean2-emma.employee-Myloans': 'loanRequestDataGrid=2' };   // the counts the live field runs recorded for these pages
+(async () => {
+  let b; try { b = await pw.chromium.launch(); } catch (e) { console.log('SKIP'); return; }
+  const p = await b.newPage();
+  for (const [f, w] of Object.entries(want)) {
+    // The capture holds the page, not Atlas's stylesheet: its one rule these pages rely on at 1440 px is restored here.
+    await p.setContent('<style>.hide-desktop{display:none}</style>' + fs.readFileSync(dir + '/' + f + '.html', 'utf8'));
+    const got = (await p.evaluate(countLists)).map(l => l.name + '=' + l.items).join(' ');
+    console.log((got === w ? 'ok ' : 'bad ') + f + ': ' + got + (got === w ? '' : ' (want ' + w + ')'));
+  }
+  await b.close();
+})();
+EOF
+} > "$WORK/d5.txt" 2>&1 || true
+if grep -qx SKIP "$WORK/d5.txt"; then echo "  SKIP D5: no Playwright/Chromium here (field-run counted these pages live)"
+else
+  while IFS= read -r l; do case "$l" in ok*) ok "D5 ${l#ok }" ;; bad*) bad "D5 ${l#bad }" ;; *) [ -n "$l" ] && bad "D5 $l" ;; esac; done < "$WORK/d5.txt"
+fi
+
+echo "== O1-O5: the demo-coverage obligation =="
+P="$WORK/p"; mkdir -p "$P/docs/progress"
+printf '# PROJECT.md\n\nEntry mode: requirements-driven\n' > "$P/PROJECT.md"
+line() { bash "$OBCHECK" "$P" 2>&1 | grep -E '^Obligation demo-coverage ' | head -1; }
+l="$(line)"; case "$l" in *PENDING*test-agent*) ok "O1 no report: PENDING, owner test-agent" ;; *) bad "O1 expected PENDING: $l" ;; esac
+cp "$FX/pr-lean2.txt" "$P/docs/progress/demo-coverage.txt"
+l="$(line)"; case "$l" in *FAIL*"THE MARK SAYS NO"*"empty list"*) ok "O2 captured pr-lean2 report: FAIL" ;; *) bad "O2 expected FAIL: $l" ;; esac
+render "$WORK/req.json" >/dev/null; cp "$WORK/out.txt" "$P/docs/progress/demo-coverage.txt"
+l="$(line)"; case "$l" in *PASS*) ok "O3 report with no empty list: PASS" ;; *) bad "O3 expected PASS: $l" ;; esac
+printf 'no counts here\n' > "$P/docs/progress/demo-coverage.txt"
+l="$(line)"; case "$l" in *FAULT*DENOMINATOR*) ok "O4 report without a denominator: FAULT" ;; *) bad "O4 expected FAULT: $l" ;; esac
+cp "$FX/pr-lean2.txt" "$P/docs/progress/demo-coverage.txt"
+printf '# PROJECT.md\n\nEntry mode: requirements-driven\n- Waived obligation demo-coverage: no demo for this release, data comes from the migration\n' > "$P/PROJECT.md"
+l="$(line)"; case "$l" in *"(1 waived)"*) ok "O5 waived with a reason: not owed (1 waived)" ;; *) bad "O5 expected (1 waived): $l" ;; esac
+
+render "$WORK/nd.json" >/dev/null; cp "$WORK/out.txt" "$P/docs/progress/demo-coverage.txt"; rm -f "$P/PROJECT.md"
+printf '# PROJECT.md\n\nEntry mode: requirements-driven\n' > "$P/PROJECT.md"
+l="$(line)"; case "$l" in *FAIL*"RESULT: FAIL"*) ok "O6 a page NOT DONE, no empty list (RESULT: FAIL): FAIL, not a false PASS" ;; *) bad "O6 expected FAIL: $l" ;; esac
+D=' (derived by gate-check on 2026-12-16; re-run it rather than editing this line).'
+for st in 3 5; do
+  printf '# PROJECT.md\n\nEntry mode: requirements-driven\n\n## Current stage\n\n**Stage %s — Build**, in progress%s\n' "$st" "$D" > "$P/PROJECT.md"
+  rm -f "$P/docs/progress/demo-coverage.txt"
+  l="$(line)"; case "$l" in *"NOT YET DUE"*) ok "O7 derived Stage $st: NOT YET DUE, not PENDING" ;; *) bad "O7 Stage $st expected NOT YET DUE: $l" ;; esac
+done
+printf '# PROJECT.md\n\nEntry mode: requirements-driven\n\n## Current stage\n\n**Stage 6 — Test**, in progress%s\n' "$D" > "$P/PROJECT.md"
+l="$(line)"; case "$l" in *PENDING*) ok "O8 derived Stage 6, no report: PENDING (owed)" ;; *) bad "O8 expected PENDING: $l" ;; esac
+
+echo "demo-coverage: $PASS passed, $FAIL failed"
+[ "$FAIL" -eq 0 ]

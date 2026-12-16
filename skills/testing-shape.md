@@ -81,15 +81,8 @@ written by `bin/init-project.sh`, appended to older projects by `bin/sync-projec
 >   a REST call, an import mapping, external data — because that is where failures get swallowed.
 >   No Mendix CLI equivalent: not offered; `(app-log 'error)` is the fallback.
 
-**Then two rules on top, and only two:**
-
-- **Unit flips to yes per module** only when the module has calculation, mapping, or date/money
-  logic; calls a Java action or a REST service; or a bug was fixed in that flow (the unit test pins
-  the fix). Otherwise Unit stays **no**. With no default set, agents read "optional" as "yes"
-  (what that cost: §3, "Why scoped").
-- **Trace may be added** by a module that **calls out** to something external, even when the
-  project default is off. That is where swallowed failures live, and it is the only place Trace
-  reliably earns its setup cost.
+**Unit and Trace are not offered on Mendix CLI.** The per-module rules for a project that has either (when
+Unit flips to yes, when Trace may be added): `testing-shape-detail.md` TS-15.
 
 **A module may declare its shape; it may never leave it blank.** Same discipline as "a step may say
 *not built*; it may never be *absent*".
@@ -255,13 +248,11 @@ A `TS-n` tag names the section of `testing-shape-detail.md` that holds that row'
 | **UI** | A hand-written `step()` that **returns** a defect string: the runner treats only a throw or `false` as failure, so the step reads PASS (5 false-PASS rows in one cook-off, #567, 2026-10) | Use `journey-runner.js`, or throw on any non-empty return; a planted defect step must read FAIL |
 | **Data** | Asserting a row *exists* when seed data already satisfied the assertion | Assert on the **new** row — count delta or a fresh unique key. Never bare existence. |
 | **Data** | "No items found" has **five** distinct causes and looks identical for all five | Measure with an instrument; never infer the cause from the empty state |
-| **Unit** | **A unit runner can silently drop the first test** when the file opens with a header comment. The count looks plausible and nothing warns (2026-08-05, old engine). | No Mendix CLI equivalent (no unit runner). If a project has one: compare the listed count against the file's test count before trusting a run. |
-| **Unit** | **Expectation forms other than plain equality can be dropped silently** — `length(...)`, `!= empty`, `> 0` parsed to no visible assertion, 8 of 14 tests in the only file in existence (2026-08-05, old engine). | No Mendix CLI equivalent. If a project has a unit runner: write every expectation as plain equality and confirm each test lists its expectation. |
 | **Data** | **A flow that commits, tested only through what the screen shows right after the action**: the page reads the in-memory object, so it passes with the `commit` deleted (a seeded `commit` removal went undetected by the existing test and by two agent runs, 2026-11) | Read the row back from a **fresh load**: reload the overview, or open it as a second role, and assert the new value there. Do not read back inside the same page session. A requirement that says "stored" owes this check even if the flow as written has no `commit` |
 | **Data/Unit** | **Only the happy value and the last case's values were tried**: a condition weakened to accept a whitespace-only string passed every test (2026-11) | §3a: one baseline plus one change per decision, cap 8 per flow, the dropped cases listed under `skipped:` |
+| **Unit/Trace, no runner on Mendix CLI** | Three rows for a project that has a unit runner or OTel (first test dropped, expectation forms dropped, a caught error leaves the span `OK`) | `testing-shape-detail.md` TS-15 |
 | **Unit** | A microflow passes in isolation but no button calls it, or the caller passes different args | Assert the **caller path** exists, not just the microflow |
 | **Trace** | `[].every()` is `true` — assertions pass on **zero spans** | Assert the span set is **non-empty first**, then assert over it. Also check the action wasn't a no-op: navigating to the page you are already on fires nothing. |
-| **Trace** | A caught error leaves the microflow span `OK` while its activities are `ERROR`: the handler swallowed a real failure, and a page renders fine over a dead integration while both a UI check and a microflow-status check lie | Assert at **activity** granularity, not microflow granularity |
 | **all** | A local start can have **scheduled events off**, so a job-driven feature never runs under test and its journey passes vacuously or fails for the wrong reason (2026-09-26, Mendix 11.13.0) | Look for the "Scheduling ..." line in `(app-log)`; if absent the timer part is INVALID. §5, "Scheduled events may be off" |
 | **all** | `$?` after a pipeline measures the pipe, not the script — biased toward false *success* | Never read `$?` through a pipe. See `tool-output-is-not-ground-truth.md`. |
 
@@ -394,28 +385,17 @@ moves the data.
 failure. The tell is `404 - file not found for file: dist%2Findex.js` in `(app-log 'error)`. Run
 `(start-app! 'keep-data)` after every gate build; never probe across one.
 
-> ### Docker or any container is NOT a safe default if the app calls host services by `localhost`
->
-> Inside a container, `localhost` is **the container**: a microflow URL hardcoded to `localhost` never makes
-> the REST call (same for an OTel endpoint). It presents as an empty grid *and* an empty span set; the verdict
-> is ***the run is invalid***, not *the feature failed* (2026-08-06; TS-14).
->
-> **Before running in a container, check whether the app calls anything on the host** (a mock, a collector, a
-> database, any integration). If the URLs are hardcoded to `localhost`, run natively with `(start-app!)` or
-> parameterise those URLs to `host.docker.internal` (**a model write**, ask first). Do not "fix" the resulting
-> emptiness in the test.
+**Docker or any container: not a route on Mendix CLI** (the app runs natively). If a project runs one anyway, a
+`localhost` URL inside it is the container and the run is INVALID, not a failed feature: `testing-shape-detail.md` TS-15.
 
-**Two more gotchas that will otherwise be diagnosed as feature bugs:**
+**One more gotcha that will otherwise be diagnosed as a feature bug:**
 
-- **A container has its own database.** Data assertions and demo data must target the database of the app
-  actually under test. Assert against the wrong database and the result is meaningless in whichever direction
-  it lands.
 - **No SQL or OQL channel on Mendix CLI.** No Mendix CLI equivalent for the admin/OQL route: the Data rung reads
   the row back in the UI as a second role, or through an AcceptanceSeed module flow. Measure, do not infer.
 
 **Unit tests.** No Mendix CLI equivalent: the unit lane does not exist on Mendix CLI. The lane for a re-run is
 what the merged branch changed (UI-only vs logic, §3); logic changes are proven by journeys plus the Data rung.
-The §4 Unit rows stay as the register of what a unit runner does when a project has one.
+The §4 unit-runner rows for a project that has one are in `testing-shape-detail.md` TS-15.
 
 ---
 
@@ -427,8 +407,7 @@ The §4 Unit rows stay as the register of what a unit runner does when a project
 |---|---|
 | UI | Point the landing guard at a page you did not navigate to — it must fail |
 | Data | Run the assertion **before** the action — it must fail on the pre-state |
-| Unit | Change an expected value to a wrong one: it must fail. No Mendix CLI equivalent for the unit runner; applies only if a unit runner exists in the project. |
-| Trace | Assert on a microflow that did not run: it must fail, *not* pass vacuously on an empty span set. No Mendix CLI equivalent for OTel; applies only where a trace exists. |
+| Unit, Trace | No runner or OTel on Mendix CLI; the controls for a project that has one: `testing-shape-detail.md` TS-15 |
 
 Run the control once when the suite is authored, and again whenever an assertion is rewritten.
 
