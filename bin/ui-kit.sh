@@ -9,7 +9,7 @@
 # init-project.sh --blank runs it once (model included, before any server holds the project). Idempotent: a theme file
 # that exists is left alone (an index.html of the app's own only gains the script line); the model part makes only what
 # is missing. --no-model: theme only, e.g. while an MCP server holds the project; then send bin/ui-starter.scm through
-# apply with the title substituted and its import line removed (sed ... | grep -v '^(import'; bin/row.sh body reads
+# apply with @@APP_TITLE@@ and @@VIA_KIT@@ (#f) substituted and its import line removed (sed ... | grep -v '^(import'; bin/row.sh body reads
 # scripts/<row>.scm only), and (save!) in its own apply only when the result's (errors) list is empty.
 # Producer for: skills/ui-preflight-pages.md "The scaffold's shell", tests/lib.js menu()/atWidth().
 set -euo pipefail
@@ -69,10 +69,20 @@ grep -q 'ham-phone-nav.js' "$WEB/index.html" 2>/dev/null \
 resolve_mendix_bin || true
 [ -x "${MENDIX:-}" ] || { echo "ui-kit: no mendix CLI (MENDIX_BIN); theme installed, model part not run" >&2; exit 2; }
 case "$MENDIX" in *mendix-linux) ;; *) . "$TOOLKIT_ROOT/project-bin/mendix-java.sh"; resolve_java25 >/dev/null || exit 2 ;; esac
+# errors the app had BEFORE the kit: say which modules, and touch nothing (the save below needs an error-free run)
+pre="$(printf '%s\n' "(import (scheme base) (mendix))" \
+  "(define own (map qualified-name (filter (lambda (m) (and (not (property m 'fromAppStore)) (not (eq? (qualified-name m) 'System)))) (modules))))" \
+  "(apply append (map (lambda (m) (let ((n (length (diagnostics-of m 'error)))) (if (> n 0) (list (list m n)) '()))) own))" \
+  | "$MENDIX" "run-$(mendix_lang)" "$MPR" - --value 2>/dev/null | grep -v '^Picked up' | tail -1)"
+case "$pre" in
+  "()") ;;
+  "(("*) echo "ui-kit: the model already has errors, before the kit: $pre (module error-count); fix those first, nothing saved" >&2; exit 1 ;;
+  *) echo "ui-kit: could not read the model's errors (${pre:-no output}); nothing applied" >&2; exit 1 ;;
+esac
 # save only when the run left no error in the app's own modules (us-errors, the script's last define)
-out="$( { sed "s|@@APP_TITLE@@|$TITLE|" "$TOOLKIT_ROOT/project-bin/ui-starter.scm"; printf '(if (null? us-errors) (save!) (quote not-saved))\n'; } \
+out="$( { sed "s|@@APP_TITLE@@|$TITLE|; s|@@VIA_KIT@@|#t|" "$TOOLKIT_ROOT/project-bin/ui-starter.scm"; printf '(if (null? us-errors) (save!) (quote not-saved))\n'; } \
   | "$MENDIX" "run-$(mendix_lang)" "$MPR" - 2>&1 | grep -v '^Picked up' || true)"
 case "$out" in
   *"(saved saved)"*) say "model: AppShell.App_Layout + SNIP_UserBar, pages moved, menu icons; saved" ;;
-  *) echo "$out" | head -20 >&2; echo "ui-kit: the model part failed or left errors (above); nothing saved" >&2; exit 1 ;;
+  *) echo "$out" | head -20 >&2; echo "ui-kit: the model part failed, or its own changes left errors (above); nothing saved" >&2; exit 1 ;;
 esac

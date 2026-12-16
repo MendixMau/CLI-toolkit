@@ -21,10 +21,12 @@
 ;;
 ;; Run: init-project.sh --blank applies it once. Re-run after rows that add pages or menu items (module close):
 ;;   no server holds the project: <toolkit>/bin/ui-kit.sh <project-root>   (theme files kept, this run, (save!))
-;;   MCP: apply  sed "s|@@APP_TITLE@@|My App|" bin/ui-starter.scm | grep -v '^(import'  then, only when its (errors)
+;;   MCP: apply  sed "s|@@APP_TITLE@@|My App|; s|@@VIA_KIT@@|#f|" bin/ui-starter.scm | grep -v '^(import'  then, only when its (errors)
 ;;   list is empty, (save!) in its own apply. Never without the theme half (bin/ui-kit.sh installs it; see the result).
 ;; Returns (ui-starter (made ...) (moved-pages N) (icons-added N) (badge-columns N) (errors ...)).
 (import (scheme base) (mendix))
+;; bin/ui-kit.sh substitutes #t here: it checked the theme half itself, so the reminder below is left out
+(define us-via-kit @@VIA_KIT@@)
 (define us-made '())
 (define (us-made! what) (set! us-made (cons what us-made)))
 (define (us-has-doc? kind qn) (pair? (filter (lambda (d) (eq? (qualified-name d) qn)) (documents kind 'AppShell))))
@@ -161,6 +163,7 @@
 (define us-errors (apply append (map (lambda (m) (diagnostics-of m 'error)) us-own-modules)))
 (list 'ui-starter (list 'made (reverse us-made)) (list 'moved-pages us-moved) (list 'icons-added us-icons) (list 'badge-columns us-badges)
       ;; the layout starts its sidebar OPEN; only the theme half closes it at phone width. Nothing here can read files,
-      ;; so every run says so: bin/ui-kit.sh checks the two files before it runs this script.
-      (list 'theme-half-required "theme/web/_ham-ui-kit.scss and theme/web/js/ham-phone-nav.js (loaded by theme/web/index.html) must exist, else the sidebar is open at phone width: run <toolkit>/bin/ui-kit.sh <project-root>")
+      ;; so a run not started by bin/ui-kit.sh (which checks the two files first) says so
+      (if us-via-kit '(theme-half checked-by-ui-kit)
+          (list 'theme-half-required "theme/web/_ham-ui-kit.scss and theme/web/js/ham-phone-nav.js (loaded by theme/web/index.html) must exist, else the sidebar is open at phone width: run <toolkit>/bin/ui-kit.sh <project-root>"))
       (list 'errors us-errors))
