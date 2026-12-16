@@ -1,0 +1,1 @@
+| 3 | Module boundaries: one functional module PurchaseRequests (+ Administration, System, Atlas) | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-16T02:17Z; rejected: separate Approval module (one process, one owner); cost if wrong: low, reversible |
