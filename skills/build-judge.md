@@ -70,7 +70,7 @@ NOT DEMO-READY, with the blocking findings listed first. An aspect not judged is
 
 - Roles and the demo route: `PROJECT.md`, `docs/RELEASE-NOTES.md` or `README`, `tests/users.json`, the BRD actors.
   Write down which commit you judge (`git rev-parse HEAD` of your copy).
-- Build: `bin/mendix-gate.sh build release --keep` in your copy (env the project names, e.g. `MENDIX_METAMODEL`;
+- Build: `bin/mendix-gate.sh build release --keep` in your copy (env the project names, e.g. `MENDIX_ENGINE`, `MENDIX_METAMODEL` on 0.0.7;
   an `apps/<App>/` project: `MENDIX_PROJECT=apps/<App>/<App>.mpr bin/mendix-gate.sh build <App>:release --keep`, one
   package and one runtime per app).
   It prints the `app.zip` path. Start it: `bin/judge-app.sh start <app.zip> <run-dir> --env <file>`, the run-dir
@@ -178,7 +178,7 @@ the BRD names = P1. Evidence: one shot per step, `works-<nn>-<role>-<step>.png`.
 | wiring sweep (graph-sweep.sh) | `wiring-sweep.md` by hand | sweep mark, N of M |
 | verify-module.sh / review-module.sh | `mendix-gate.sh build` + `(review-view 'M)`, `(role-matrix 'M)` | GATE-LOG rows per module |
 | `mxcli test` unit tests | none (`run-microflow!` checks only) | `NOT AVAILABLE` unless present |
-| mxcli-reports.sh pre-release block | `mendix check` + `(diagnostics-of 'M 'error)` | release check row |
+| mxcli-reports.sh pre-release block | `mendix app check` + `(diagnostics 'M 'error)` | release check row |
 | security S-check | same + role-matrix/access-view | `STAGE6-CLOSE.md` line |
 | report.json / test-report.html | `tests/results.jsonl` + `bin/gate-check.sh <p> 6` | gate 6 output, re-run |
 | demo-polish.js | `bin/judge-video.js` | `docs/judge/video/` |

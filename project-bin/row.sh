@@ -10,11 +10,11 @@
 #       mcp__mendix__read (dry run, on the helper's branch) until clean, then mcp__mendix__apply. The lead merges,
 #       then saves with an apply whose LAST form is (save!), then runs bin/mendix-gate.sh check <row>.
 #   no server (a script-only fix, a replay on a fresh copy): `bin/row.sh apply <row>` = lint, dry run, then one
-#       `mendix run-scheme` (run-lisp on 11.16) with (save!) appended as the last form, then the check gate. Refused while a server
+#       `mendix script run` (run-scheme before 0.0.11) with (save!) appended as the last form, then the check gate. Refused while a server
 #       holds the project (the run cannot open it for writing).
 #
-#   lint   mendix check-scheme (check-lisp on 11.16) scripts/<row>.scm --mpr-file <mpr>: syntax and metamodel problems, nothing runs
-#   dry    mendix run-scheme --dry-run: runs on a dropped branch against the SAVED model; exit 300 = would add errors
+#   lint   mendix script check (check-scheme before 0.0.11) scripts/<row>.scm --mpr-file <mpr>: syntax and metamodel problems
+#   dry    mendix script run --dry-run: runs on a dropped branch against the SAVED model; exit 64 = would add errors
 #   apply  lint + dry + run with (save!) last + bin/mendix-gate.sh check <row>   (no server only)
 #   body   print the script without its import line, for the MCP tools
 #   trailer  print the commit trailers of the row, from the build plan: `Row: <row>` and `Claims: <pointers>` (its
@@ -27,7 +27,9 @@
 # fails (verified on 11.16, 2026-11-05: an apply of add-entity!, save!, then a failing form left the entity saved).
 # Exit: 0 ok · 1 the script or the gate failed · 2 could not run.
 root=$(cd "$(dirname "$0")/.." && pwd)
-. "$(dirname "$0")/mendix-bin.sh"; resolve_mendix_bin || true; L=$(mendix_lang 2>/dev/null || echo lisp)
+. "$(dirname "$0")/mendix-bin.sh"; resolve_mendix_bin || true
+case "${1:-}" in lint|dry|apply) [ -x "$MENDIX" ] && { mendix_cmds 2>/dev/null || L=$(mendix_lang 2>/dev/null || echo lisp); } ;; esac  # MX_RUN/MX_LINT
+RUN=${MX_RUN:-run-${L:-lisp}}; LINT=${MX_LINT:-check-${L:-lisp}}
 if command -v find_project_mpr >/dev/null 2>&1; then mpr=$(find_project_mpr "$root"); else mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr "$root"/app/*.mpr 2>/dev/null | head -1)}; fi  # an older, project-edited mendix-bin.sh lacks find_project_mpr
 what=${1:-}; r=${2:-}
 [ -n "$what" ] && [ -n "$r" ] || { sed -n '2,29p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
@@ -57,17 +59,17 @@ grep -q '(save!)' "$f" && { echo "row: $f holds (save!); remove it, saving is th
 [ "$what" = body ] || [ -x "$MENDIX" ] || { echo "row: no mendix at $MENDIX (the CLI is expected at \${MENDIX_ENGINE_DIR:-~/Mendix/engine}/mendix-cli/mendix; move it there or set MENDIX_BIN)" >&2; exit 2; }
 case "$what" in
   body) sed '1d' "$f" ;;
-  lint) "$MENDIX" "check-$L" "$f" --mpr-file "$mpr" ;;
-  dry)  "$MENDIX" "run-$L" "$mpr" "$f" --dry-run --output-limit 72000 ;;
+  lint) "$MENDIX" $LINT "$f" --mpr-file "$mpr" ;;
+  dry)  "$MENDIX" $RUN "$mpr" "$f" --dry-run --output-limit 72000 ;;
   apply)
     if "$root/bin/mendix-serve.sh" status >/dev/null 2>&1; then
       echo "row: the MCP server holds the project; run 'bin/row.sh body $r' through mcp__mendix__apply instead" >&2; exit 2
     fi
-    "$MENDIX" "check-$L" "$f" --mpr-file "$mpr" || exit 1
-    "$MENDIX" "run-$L" "$mpr" "$f" --dry-run --output-limit 72000 || { echo "row: dry run failed; nothing applied" >&2; exit 1; }
+    "$MENDIX" $LINT "$f" --mpr-file "$mpr" || exit 1
+    "$MENDIX" $RUN "$mpr" "$f" --dry-run --output-limit 72000 || { echo "row: dry run failed; nothing applied" >&2; exit 1; }
     tmp=$(mktemp "${TMPDIR:-/tmp}/row.XXXXXX") || exit 2
     { cat "$f"; echo; echo "(save!)"; } > "$tmp"
-    "$MENDIX" "run-$L" "$mpr" "$tmp" --output-limit 72000; rc=$?; rm -f "$tmp"
+    "$MENDIX" $RUN "$mpr" "$tmp" --output-limit 72000; rc=$?; rm -f "$tmp"
     [ $rc -eq 0 ] || { echo "row: run failed (exit $rc); nothing saved" >&2; exit 1; }
     "$root/bin/mendix-gate.sh" check "$r" || exit 1
     echo "row: commit with the row's trailers: git commit -m \"Row $r: ...\" -m \"\$(bin/row.sh trailer $r)\" -- <paths>" ;;

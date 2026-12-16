@@ -28,6 +28,6 @@
         (begin (layout-domain-model! (unit 'DomainModel m)) (set! la-dms (+ la-dms 1)))))
   la-own-modules)
 (define la-errors
-  (apply append (map (lambda (m) (let ((n (length (diagnostics-of m 'error)))) (if (> n 0) (list (list m n)) '()))) la-own-modules)))
+  (apply append (map (lambda (m) (let ((n (length (diagnostics m 'error)))) (if (> n 0) (list (list m n)) '()))) la-own-modules)))
 (define la-result (list 'layout-app (cons 'modules la-own-modules) (list 'flows la-flows) (list 'domain-models la-dms) (list 'errors la-errors)))
 la-result

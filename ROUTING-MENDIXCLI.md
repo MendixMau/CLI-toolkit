@@ -6,7 +6,7 @@ model engine. From Stage 5 on, this file is the router; the loop itself is `skil
 
 Adapted from the arm-B routing of an earlier HAM run (example-app, 2026-10-26, every file opened), with
 HAM rc.10 names moved to 11.16: the entry skill is `mendix` (was `mendix-model`), the kit files are `mendixcli-*`
-(were `ham-*`), and the per-row gate is `bin/mendix-gate.sh check` (`mendix check`, 0 errors). Paths are relative to
+(were `ham-*`), and the per-row gate is `bin/mendix-gate.sh check` (`mendix app check`, 0 errors). Paths are relative to
 this toolkit (the optional company-brain rows were cut in lean-2). Classes:
 
 - **N**: use as written (judgement, test method, Playwright, screenshots).
@@ -17,7 +17,7 @@ this toolkit (the optional company-brain rows were cut in lean-2). Classes:
 Mendix CLI views used below (MCP `read` unless marked): `(find-name "X" 'Page)`, `(usages 'M.E.A)`, `(entity-view 'M.E)`,
 `(page-view 'M.P)`, `(microflow-view 'M.MF)`, `(navigation-view)`, `(security-view)`, `(role-matrix 'M)`, `(access-view 'M)`,
 `(documents 'Page 'M)`, `(review-modules)`, `(review-view 'M)`, `(unused-documents 'M)`, `(naming-view 'M)`, `(module-edges '(M ...))`,
-`(pages-showing 'M.E)`, `(loop-pitfalls 'M.MF)`, `(complex-microflows 'M 25 10)`, `(diagnostics-of 'M 'error)`; through `apply`:
+`(pages-showing 'M.E)`, `(loop-pitfalls 'M.MF)`, `(complex-microflows 'M 25 10)`, `(diagnostics 'M 'error)`; through `apply`:
 `(save!)`, `(start-app! 'keep-data)`, `(app-log 'error)`. These names were checked on rc.10; on 11.16 load the server
 skill (`mendix-review`, `mendix-project`) before the first use and trust it over this list.
 
@@ -35,7 +35,7 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 | Before writing any Scheme form (11.16 builds: Lisp) | skills/mendixcli-idioms.md, then server skill `mendix` and the domain skill |
 | Per row | project `bin/row.sh`, `bin/mendix-gate.sh`; script in `scripts/<row>.scm` |
 | Server | project `bin/mendix-serve.sh start|stop|status|env` |
-| App (shell route) | `mendix run-app <mpr>` (or `(start-app! 'background)`) |
+| App (shell route) | `mendix app run <mpr>` (or `(start-app! 'background)`) |
 | Constant changed, module imported | project `bin/mendix-constants.sh body` through apply, then `(save!)` |
 | Helpers | agents/build-agent.md, test-agent.md, gate-agent.md (Sonnet), review-agent.md (Opus) |
 | Built-in DB keeps or loses data | ham/DB-PERSISTENCE.md |
@@ -85,9 +85,9 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 | Popup microflow with a retry branch | skills/learned-popup-navigation.md | N: close before you show |
 | Page or snippet, before the first widget | skills/ui-preflight-pages.md | T: wireframe, tokens, gallery reuse, cross-check. `mxcli impact/callers` = `(usages 'X)`; DESCRIBE PAGE = `(page-view 'M.P)` |
 | Writing or reviewing a page | skills/design-spacing.md | N: Atlas spacing classes are the same in Mendix CLI |
-| Designing or reviewing a workflow's shape | skills/workflow-structure-rules.md | T: the shape rules hold for any writer. The MDL "proven / hand-add in SP" table does not apply. `mxcli check` = `(diagnostics-of 'M 'error)` + `bin/mendix-gate.sh check` |
+| Designing or reviewing a workflow's shape | skills/workflow-structure-rules.md | T: the shape rules hold for any writer. The MDL "proven / hand-add in SP" table does not apply. `mxcli check` = `(diagnostics 'M 'error)` + `bin/mendix-gate.sh check` |
 | Collapsible sidebar nav | skills/learned-sidebar-collapse-icons.md | T: an icon per menu item, written with the forms `(navigation-view)` prints; CSS part as written |
-| A constant, a key, a PAT | skills/learned-constants-and-secrets.md | T: values live in the Default configuration; `bin/mendix-constants.sh body` (through apply) writes them into the MicroflowConstants custom setting (mendixcli-gotchas.md B-2), re-run after every constant change. A secret for a local run: `app/.mendix-cache/cli/constants.json` or `MX_<Module>_<Constant>` in the server's (or `mendix run-app`'s) environment, read at a start from stopped; the env var wins (VERIFIED 0.0.7-beta, 2026-12-11). Values reach the model only through the project secrets route (PROJECT.md), never an MCP call. The PAT section (`mxcli auth login`, `~/.mxcli/auth.json`, `MENDIX_PAT`): no Mendix CLI command takes a PAT, because none searches or downloads the Marketplace; skip it, download .mpk files by hand (Marketplace row below). The `exec.sh` refusal on a missing constant: none here, `mendix check` and the start log (exit 104) catch it |
+| A constant, a key, a PAT | skills/learned-constants-and-secrets.md | T: values live in the Default configuration; `bin/mendix-constants.sh body` (through apply) writes them into the MicroflowConstants custom setting (mendixcli-gotchas.md B-2), re-run after every constant change. A secret for a local run: `app/.mendix-cache/cli/constants.json` or `MX_<Module>_<Constant>` in the server's (or `mendix app run`'s) environment, read at a start from stopped; the env var wins (VERIFIED 0.0.7-beta, 2026-12-11). Values reach the model only through the project secrets route (PROJECT.md), never an MCP call. The PAT section (`mxcli auth login`, `~/.mxcli/auth.json`, `MENDIX_PAT`): no Mendix CLI command takes a PAT, because none searches or downloads the Marketplace; skip it, download .mpk files by hand (Marketplace row below). The `exec.sh` refusal on a missing constant: none here, `mendix app check` and the start log (exit 104) catch it |
 
 ### After each merge
 
@@ -102,7 +102,7 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 |---|---|---|
 | Before calling a module tested; re-run after a change | skills/testing-shape.md | T: UI + Data rungs and the false-green register hold. Lane = what the merged branch changed (UI-only vs logic). `mxcli docker/run` = `(start-app!)`. Unit lane: none on Mendix CLI |
 | Seed data needed; pages empty | skills/fixture-seeding.md | T: choose rows by use. Channel = AcceptanceSeed module flow or the UI. `(start-app! 'keep-data)` keeps them. No SQL channel |
-| Setting up the e2e harness | skills/e2e-harness-base.md | T: suite shape and widget discovery hold. Helpers = lib.js. No DB-assertion instrument on Mendix CLI: say so. Stack bring-up: `mxcli docker run/status/reload/down` and `run --local` = the lead's `(start-app! 'keep-data)`, `(app-status)`, `(stop-app!)` (shell fallback `mendix run-app`, empty database); a run configuration = `(start-app! 'keep-data '(configuration "Test"))`. `.mxcli/runtime.log` = `(app-log 'error)`. `--hub` tunnel: none, not available on this route. `mxcli test --attach` / `--test-endpoint` / `mxcli test --local` and the MxTest after-startup repair: no unit-test runner, so none of those sections apply (seed and assert with `(run-microflow! 'M.Flow)`, mendixcli-gotchas.md). `alter settings runtime (AfterStartupMicroflow ...)` = `(transform! (ref (settings-part 'RuntimeSettings)) ...)`, server skill `mendix-app`. "A gate build breaks the running client" holds: restart after `bin/mendix-gate.sh build` (gotchas). Scheduled events: see gotchas B-11 |
+| Setting up the e2e harness | skills/e2e-harness-base.md | T: suite shape and widget discovery hold. Helpers = lib.js. No DB-assertion instrument on Mendix CLI: say so. Stack bring-up: `mxcli docker run/status/reload/down` and `run --local` = the lead's `(start-app! 'keep-data)`, `(app-status)`, `(stop-app!)` (shell fallback `mendix app run`, empty database); a run configuration = `(start-app! 'keep-data '(configuration "Test"))`. `.mxcli/runtime.log` = `(app-log 'error)`. `--hub` tunnel: none, not available on this route. `mxcli test --attach` / `--test-endpoint` / `mxcli test --local` and the MxTest after-startup repair: no unit-test runner, so none of those sections apply (seed and assert with `(run-microflow! 'M.Flow)`, mendixcli-gotchas.md). `alter settings runtime (AfterStartupMicroflow ...)` = `(transform! (ref (settings-part 'RuntimeSettings)) ...)`, server skill `mendix-app`. "A gate build breaks the running client" holds: restart after `bin/mendix-gate.sh build` (gotchas). Scheduled events: see gotchas B-11 |
 | Writing a scenario run | project-bin/journeys-lib.js (project: tests/lib.js) | Mendix CLI: login, xas-checked logout, `step()`, `pickCombo`, `shot` |
 | Proving a module's journey | skills/journey-proof.md | T: claims, named positive controls and verdict rules hold. Runner = lib.js `step()`, not journey-runner.js (spawns `mxcli oql`). Data rung = read the row back in the UI as a second role. No OTel |
 | Writing a journey contract | skills/journey-examples.md | T: use its fields (persona, claim, requirement pointer, control) per scenario; executed by lib.js |

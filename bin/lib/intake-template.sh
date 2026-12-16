@@ -154,7 +154,7 @@ still flips to `yes` in its brief when it has calculation, mapping or date/money
 ## 14. Will this project use Marketplace modules — and if so, who downloads them (or can you create a Mendix PAT now)?
 
 _Not yet asked._ On this Mendix CLI route the build imports a Marketplace module from its `.mpk`
-(`mendix module-import`). The `.mpk` comes either from a person who downloads it from the Marketplace,
+(`mendix legacy module-import`). The `.mpk` comes either from a person who downloads it from the Marketplace,
 or from `mxcli marketplace download <id>`, which needs a Mendix Personal Access Token
 (`skills/mendixcli-gotchas.md`, Marketplace import). A confirmed Stage 3 "Buy" that waits for either at
 build time tends never to get installed. If yes or maybe, name who downloads them, or create the PAT
