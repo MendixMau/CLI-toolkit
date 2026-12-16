@@ -34,7 +34,7 @@ sed 's/;.*$//' "$S" | grep -q '(save!)' && bad "A1 the script saves (saving is t
 
 # A2: wiring: installed into projects, named at module close, an idiom row
 grep -q 'layout-app.scm' "$TK/bin/lib/install-manifest.sh" && ok "A2 in the install manifest (sync refreshes it)" || bad "A2 not in MXTK_PROJECT_BIN"
-grep -q 'ui-starter.scm layout-app.scm' "$TK/bin/init-project.sh" && ok "A2 init-project installs bin/layout-app.scm" || bad "A2 init does not install it"
+grep -q 'for f in $MXTK_PROJECT_BIN; do' "$TK/bin/init-project.sh" && ok "A2 init-project installs bin/layout-app.scm (it copies the install manifest)" || bad "A2 init does not install it"
 grep -q 'at Stage 6 start before the final build and test runs, the lead runs `bin/mendix-gate.sh layout <row>`' "$TK/skills/mendixcli-build-loop.md" && ok "A2 build loop runs it at module close and before the Stage 6 test runs" || bad "A2 no build-loop line"
 grep -q 'layout-microflow!.*layout-domain-model!.*MML5002' "$TK/skills/mendixcli-idioms.md" && ok "A2 idiom row: both procedures + the Marketplace refusal" || bad "A2 no idiom row"
 

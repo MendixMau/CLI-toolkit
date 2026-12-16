@@ -263,7 +263,10 @@ if _port="$(mxtk_mendix_port_ensure "$PROJECT_DIR" "$PY")"; then say "created .m
 
 # ---------- 6. project scripts, tests lib, scripts/, .gitignore ----------
 mkdir -p "$PROJECT_DIR/bin" "$PROJECT_DIR/scripts" "$PROJECT_DIR/tests"
-for f in mendix-serve.sh mendix-gate.sh row.sh mendix-constants.sh mcp-call.py run-settings.scm ui-starter.scm layout-app.scm mendix-linux mendix-container.sh mendix-java.sh mendix-bin.sh mendix-postgres-run.sh judge-app.sh judge-video.js judge-report.js judge-report.template.html; do
+# The list is bin/lib/install-manifest.sh's MXTK_PROJECT_BIN, the one sync-project.sh installs from: a hand list here
+# missed demo-coverage.js, which a new project then got only at its first sync.
+. "$TOOLKIT_ROOT/bin/lib/install-manifest.sh"
+for f in $MXTK_PROJECT_BIN; do
   src="$TOOLKIT_ROOT/project-bin/$f"; dst="$PROJECT_DIR/bin/$f"; tmp="$(mktemp)"
   cp "$src" "$tmp"   # verbatim: no machine path baked in
   if [ ! -e "$dst" ]; then cp "$tmp" "$dst"; chmod +x "$dst"; say "created bin/$f"

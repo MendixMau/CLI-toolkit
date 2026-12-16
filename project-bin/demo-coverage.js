@@ -13,7 +13,9 @@
 // lists and are not read: "0 Rejected" can be true.
 // A list that is empty on purpose goes in tests/demo-coverage-skip.tsv: `role<TAB>page[/list]<TAB>reason` (role may be
 // `*`); it then prints `allowed-empty: ... — <reason>`. A line without a reason is ignored and says so.
-// A page that could not be opened, or a role that could not sign in, prints `NOT DONE: <role> <page> — <why>`.
+// A page that could not be opened, or a role that could not sign in, prints `NOT DONE: <role> <page> — <why>`. A sign-in
+// the runtime refused for its licence session cap prints `NOT DONE: blocked: <role> licence session limit — <why>`
+// instead: the password is fine, the seats are used up (SESSION_CAP below).
 // Writes docs/progress/demo-coverage.txt (first line: "<n> of <m> menu pages checked ..." and VALID AT <commit>)
 // and the raw counts beside it as demo-coverage.json. Exit: 0 every list has items · 1 an empty list or a NOT DONE
 // page · 2 could not run (no roles, no Playwright, no lib).
@@ -81,6 +83,12 @@ async function clickMenu(L, page, caption) {
   await L.settle(page, 1000);
 }
 
+// The login page's answers when the licence refuses one more session (runtime 11.16 deployment/web/js/login_i18n.js:
+// http402 "The current license does not allow more users to sign in."; the trial cap answers 560, shown as httpdefault
+// "Sign in failed."; the app log says "Maximum number of sessions exceeded!"). A wrong password reads http401, "The
+// username or password you entered is incorrect.", and is not matched.
+const SESSION_CAP = /does not allow more users to sign in|maximum number of sessions|sign in failed/i;
+
 function readSkips(file) {
   const skips = [], bad = [];
   let txt = ''; try { txt = fs.readFileSync(file, 'utf8'); } catch (e) { return { skips, bad }; }
@@ -102,7 +110,12 @@ function render(run, sk) {
   let total = 0, checked = 0, nLists = 0, nEmpty = 0, rolesOk = 0;
   for (const r of run.roles || []) {
     const who = r.login && r.login !== r.role ? `${r.role} (${r.login})` : r.role;
-    if (!r.signedIn) { total++; lines.push(`NOT DONE: ${who} (sign-in) — ${r.why || 'could not sign in'}`); continue; }
+    if (!r.signedIn) {
+      total++;
+      lines.push(SESSION_CAP.test(r.why || '') ? `NOT DONE: blocked: ${who} licence session limit — ${r.why}; sign out stale sessions or start on an empty database, then re-run`
+        : `NOT DONE: ${who} (sign-in) — ${r.why || 'could not sign in'}`);
+      continue;
+    }
     rolesOk++;
     for (const p of r.pages || []) {
       total++;
