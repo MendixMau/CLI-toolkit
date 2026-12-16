@@ -56,9 +56,7 @@ permission. Every position taken under `auto` records four things:
 - what it costs if you are wrong, and whether it is reversible;
 - `status: ASSUMED` with `consentBy: auto-mode` and `consentAt: <timestamp>`.
 
-`consentBy: auto-mode` is deliberately not a human name. It is honest — no person agreed to
-this — and it is machine-readable, so the report can lead with *"assumed while you were away,
-overturn any of these"* instead of burying them among questions that were genuinely answered.
+`consentBy: auto-mode` is deliberately not a human name (why: `interview-protocol-detail.md` IP-1).
 
 **`✋` gates under `auto` — single source of this rule.** A `✋` decision (Stages 0, 3, 4) is
 recorded the same way — `| 3 | <decision> | ASSUMED | consentBy: auto-mode, consentAt: <ts>; rejected: <alt> |`
@@ -123,14 +121,8 @@ order. A `user-only` is silence that only means *you were not handed the documen
 guideline exists or it does not, and the user knows which; your not having seen it is a fact
 about your inputs, not about the world.
 
-Typical `user-only` questions, none of which a source can answer:
-
-- Is there a brand guideline, a style guide, an existing design system?
-- What accessibility standard applies — WCAG 2.1 AA, something else, nothing stated?
-- Expected concurrent users, data volumes, retention and residency requirements.
-- Who is the SME for this area, and who signs the gate off?
-- Licensing: is there a subscription for the marketplace module this needs?
-- Cutover date, freeze windows, and what "done" means for this phase.
+Typical `user-only` questions (brand guideline, accessibility standard, volumes and residency, the SME and
+sign-off, licensing, cutover date): the list is `interview-protocol-detail.md` IP-2.
 
 **Two constraints, and they are the whole point of the kind:**
 
@@ -187,17 +179,8 @@ The user's words for this: *"usually they are very hidden and hard to steer."*
 ### 2. Every question carries two named options and your recommendation.
 
 Never hand over a bare question. You have read the source; the user has not. The minimum
-shape:
-
-> **H1 — Mandatory fields (Mußfelder)**
-> The legacy app validates required fields per workflow station, but the algorithm
-> (`PflichtfelderPrüfen`) is missing from the corpus.
-> - **(a) Hardcode** the required fields we observed per station. Buildable now; a rule change
->   later is a code change.
-> - **(b) Configurable engine** — admin-editable rule table. Matches the legacy intent, adds
->   roughly a module of work, and we would be guessing at the rules anyway.
->
-> **I recommend (a)** for the POC: (b) costs real time to model a ruleset we cannot verify.
+shape is a heading, the gap in one line, options (a) and (b) each with its consequence, then **I recommend**
+and why; worked example: `interview-protocol-detail.md` IP-3.
 
 Two options is the floor, not the target. Where the honest answer is "I need a number or a
 name from you" (a threshold, a system owner, a cutover date), say so plainly and say what you
@@ -271,10 +254,8 @@ Only (1)'s rendering is tool-specific:
 | Cursor | The clarifying-question picker in Plan Mode; in Agent mode not reliably offered — numbered markdown. (Checked 2026-11-05, [plan mode](https://cursor.com/blog/plan-mode), [forum](https://forum.cursor.com/t/interactive-multiple-choice-prompts-for-agent-decisions/152809).) |
 | Copilot, Windsurf, Continue, Aider, Kiro, anything else | Plain numbered markdown in the chat — `1.` / `2.` / `3. Something else — tell me`. Then stop. |
 
-Both satisfy the protocol. **Neither is optional**, and the *end-the-turn* half is not
-tool-specific at all — it is the half that actually enforces the gate, and the half a harness
-without `AskUserQuestion` will drop first, because "I can't call that tool" reads as "skip this
-step" rather than "render it differently".
+Both satisfy the protocol. **Neither is optional**; the *end-the-turn* half is not tool-specific at all
+(why it is dropped first: `interview-protocol-detail.md` IP-4).
 
 *Failure:* a Copilot dry run asked *"AskUserQuestion doesn't seem installed, is that something
 we can include in the setup?"* — while the tool was named as **the** mechanism, the gate was

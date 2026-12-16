@@ -107,3 +107,25 @@ Not yet run. The first team to run it records recall/precision here as the first
 | Eyeballing classes, a11y or overflow page by page | 4b does it deterministically with a positive control; by hand it degrades after page 20 |
 | Treating a clean `design-audit.js` as "the UI is reviewed" | it cannot see a silent 4xx save, a missing empty-state, or a wireframe region never built |
 | **Verdicting the content region and never the shell** | nav chrome, breadcrumb, page title and top spacing are on every screen the user sees; a rubric that stops at the card border ships a page with no H1 and calls it reviewed (rubric rows 8–9 exist because of this) |
+
+## MR-12 (Degrade to judgement) — The per-input rows of the degradation table
+
+Moved 2026-12-16 (lean baseline trim, second pass): the rows that fire only when that input is missing. The
+always-firing `design-audit.js` row and the catch-all row stay in `module-review.md`; the rule itself is
+`degrade-to-judgement.md`. Verbatim:
+
+| Missing / stale | Assess against instead | Report line |
+|---|---|---|
+| No wireframe for a page | design-system specs + the brief's screen intent; if neither, §4d's unaided-judgement rubric | `⚠ No wireframe for <Page> — visual verdict from <design system \| unaided rubric>` |
+| No design system either | §4d rubric rows 1–9 + Atlas conventions. **Every page still gets a written verdict** | `⚠ No design system — visual verdict is unaided judgement, rubric rows cited` |
+| No StyleGallery | 4e's question survives without it: is any component on this page a hand-rolled version of something the app already builds elsewhere? Compare against sibling pages | `⚠ No StyleGallery — reuse checked against sibling pages, not a gallery` |
+| No module brief | 4c and 4d run unchanged. For 4f, fall back to the BRD, then to the requirements the module was built from, then to the build-plan row | `⚠ No brief for <Module> — intent taken from <BRD \| build plan>; scope may be wider than reviewed` |
+| Wireframe older than the page's last build script | compare anyway, flag as possibly stale | `⚠ <Page>.html older than build — divergence may be intentional` |
+| Page whose `(page-view)` does not show what the screenshot shows (partial read) | review that page fully by hand | `⚠ <Page> partially read: its clean sweep did not look at the whole page` |
+| Project not wired to the toolkit | run this skill ad hoc, from the running app + whatever requirements exist | `⚠ Project not wired — run bin/sync-project.sh; finding #0` |
+| An instrument faulted (exit 2) rather than being absent | the fault is a **handoff to judgement**, not an exemption: assess that dimension by hand and report both — the fault, and your verdict | `⚠ <instrument> FAULTED — <dimension> assessed by hand instead; see finding <n>` |
+
+**The last row is the important one.** This table cannot enumerate every way a project can be
+half-wired. When you meet a gap it does not cover, the answer is never "not applicable" or a
+silent skip — it is to say what is missing and then use your own judgement against the
+requirements and the process, exactly as the named rows do.
