@@ -15,7 +15,7 @@ TK="${1:-$(cd "$(dirname "$0")/../.." && pwd)}"
 FX="$(cd "$(dirname "$0")" && pwd)/fixtures/judge-tools"
 REP="$TK/project-bin/judge-report.js"; VID="$TK/project-bin/judge-video.js"
 WORK="$(mktemp -d)"
-trap 'for r in run1 run10 run; do [ -f "$WORK/$r/.judge-app" ] && sh "$WORK/proj/bin/judge-app.sh" stop "$WORK/$r" >/dev/null 2>&1; done; rm -rf "$WORK"' EXIT
+trap 'for r in run1 run10 run run-root run-app jvm/jdk-21; do [ -f "$WORK/$r/.judge-app" ] && sh "$WORK/proj/bin/judge-app.sh" stop "$WORK/$r" >/dev/null 2>&1; done; rm -rf "$WORK"' EXIT
 PASS=0; FAIL=0
 ok()  { PASS=$((PASS+1)); printf '  ok   %s\n' "$1"; }
 bad() { FAIL=$((FAIL+1)); printf '  FAIL %s\n' "$1"; }
@@ -167,7 +167,24 @@ if [ -n "$PY" ] && command -v curl >/dev/null && command -v zip >/dev/null; then
     [ "$(up "$WORK/run10")" != 200 ] && ok "A6 run10 stops on its own PID" || bad "A6 run10 still up"
   else bad "A4 stand-in runtimes did not start: run1=$(up "$WORK/run1") run10=$(up "$WORK/run10")"; fi
   unset MENDIX_JAVA_HOME MXTK_JAVA_MAJOR JUDGE_APP_WAIT
-else echo "  NOT RUN A4-A6: needs Python 3, curl and zip"; fi
+  # A7: the JDK found by the /usr/lib/jvm scan (no MENDIX_JAVA_HOME, as a fresh machine has it). resolve_java's loop
+  # variable was the global `d`, so start unzipped the package into the JDK folder (3 field builds; the workaround was
+  # MENDIX_JAVA_HOME, which A4-A6 set and so never saw it). Both layouts: the major (21) comes from the cache beside
+  # <root>/X.mpr and <root>/app/X.mpr, so the scan only finds the stub JDK when the layout is read.
+  for lay in root app; do
+    rm -rf "$WORK/jvm"; mkdir -p "$WORK/jvm/jdk-21/bin"
+    { echo '#!/bin/sh'; echo "echo 'openjdk version \"21.0.1\" 2023-10-17' >&2"; } > "$WORK/jvm/jdk-21/bin/java"; chmod +x "$WORK/jvm/jdk-21/bin/java"
+    Q="$WORK/proj-$lay"; m="$Q"; [ "$lay" = app ] && m="$Q/app"
+    mkdir -p "$Q/bin" "$m/.mendix-serve"; cp "$P/bin/"*.sh "$Q/bin/"; : > "$m/X.mpr"; sleep 1; echo 21 > "$m/.mendix-serve/java-major"
+    out="$(env -u MENDIX_JAVA_HOME -u JAVA_HOME -u JAVA_HOME_21_X64 -u MXTK_JAVA_MAJOR -u MENDIX_PROJECT MXTK_JVM_DIR="$WORK/jvm" \
+      MXTK_JAVA_HOME_BIN=false HOME="$WORK" JUDGE_APP_WAIT=30 sh "$Q/bin/judge-app.sh" start "$WORK/fake.zip" "$WORK/run-$lay" 2>&1 </dev/null)"
+    if [ -f "$WORK/run-$lay/etc/configurations/Default.conf" ] && [ -f "$WORK/run-$lay/.judge-app" ] \
+       && [ ! -e "$WORK/jvm/jdk-21/etc" ] && [ ! -e "$WORK/jvm/jdk-21/.judge-app" ]; then
+      ok "A7 $lay layout, JDK from the jvm scan: package unzipped into the run-dir, JDK folder untouched"
+    else bad "A7 $lay layout: run-dir has $(ls -A "$WORK/run-$lay" 2>/dev/null | tr '\n' ' ')· JDK folder has $(ls -A "$WORK/jvm/jdk-21" | tr '\n' ' ')· $(printf '%s' "$out" | head -1)"; fi
+    for r in "$WORK/run-$lay" "$WORK/jvm/jdk-21"; do [ -f "$r/.judge-app" ] && sh "$Q/bin/judge-app.sh" stop "$r" >/dev/null 2>&1; done
+  done
+else echo "  NOT RUN A4-A7: needs Python 3, curl and zip"; fi
 
 echo "PASS=$PASS FAIL=$FAIL"
 [ "$FAIL" -eq 0 ]
