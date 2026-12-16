@@ -7,7 +7,7 @@
 #                       setting, one dev constant override, DTAPMode D in both files, model admin + debugger password
 #   pr-1117-stripped    the same build's package after `mendix-gate.sh build release --keep` stripped it (the start
 #                       check then PASSed in production mode): the golden result, and the positive control
-#   rooster-1112-raw    roostercommissie (11.12) release package: overrides "Integration.ApiKey" = dev-key and
+#   sampleappb-1112-raw    sampleappb (11.12) release package: overrides "Integration.ApiKey" = dev-key and
 #                       "Core.DemoAccounts" = "true", DTAPMode D (R8b derives a copy whose model default is dev-key)
 # No CLI, no Java: the strip is Python 3 over the files.
 set -uo pipefail
@@ -43,8 +43,8 @@ has "$out" "dev MicroflowConstants setting removed" && has "$out" "1 dev constan
 if has "$out" fixture-dev-admin-pw || has "$out" dev-override-value; then bad "R4 a value was printed" "$out"; else ok "R4 no value printed"; fi
 cmp -s "$WORK/pr/etc/constants/defaults.conf" "$FX/pr-1117-raw/etc/constants/defaults.conf" && ok "R5 defaults.conf untouched" || bad "R5 defaults.conf changed"
 
-echo "R6-R8: raw 11.12 package (roostercommissie): demo and API-key overrides"
-cp -R "$FX/rooster-1112-raw" "$WORK/ro"; out=$(S "$WORK/ro"); rc=$?
+echo "R6-R8: raw 11.12 package (sampleappb): demo and API-key overrides"
+cp -R "$FX/sampleappb-1112-raw" "$WORK/ro"; out=$(S "$WORK/ro"); rc=$?
 blk=$(sed -n '/^runtime.params.MicroflowConstants {/,/^}/p' "$WORK/ro/$D")
 [ $rc = 0 ] && has "$out" "2 dev constant override(s) removed (Integration.ApiKey, Core.DemoAccounts)" \
   && [ "$(printf '%s\n' "$blk" | grep -vc '^ *#\|{$\|^}$')" = 0 ] && ok "R6 both overrides gone, block holds only a comment" || bad "R6" "$out $blk"
@@ -53,7 +53,7 @@ blk=$(sed -n '/^runtime.params.MicroflowConstants {/,/^}/p' "$WORK/ro/$D")
   && ok "R7 DTAPMode P, no password lines, no MicroflowConstants setting" || bad "R7" "$(grep -n 'DTAP\|password\|MicroflowConstants' "$WORK/ro/$D" "$WORK/ro/$SP")"
 has "$out" "WARN" && bad "R8 a WARN where no removed value remains (the model default of ApiKey is empty)" "$out" || ok "R8 no WARN: no removed value remains in etc/ (the 3-char admin password is below the 6-char floor)"
 # Derived from the capture (the one edit): the model default of Integration.ApiKey set to the dev override's value.
-cp -R "$FX/rooster-1112-raw" "$WORK/ro2"; sed -i.bak 's/^\(  "Integration.ApiKey" = \)""/\1dev-key/' "$WORK/ro2/etc/constants/defaults.conf"
+cp -R "$FX/sampleappb-1112-raw" "$WORK/ro2"; sed -i.bak 's/^\(  "Integration.ApiKey" = \)""/\1dev-key/' "$WORK/ro2/etc/constants/defaults.conf"
 out=$(S "$WORK/ro2"); rc=$?
 [ $rc = 0 ] && has "$out" "release strip WARN: 1 removed dev value(s) still in the package etc/" && ! has "$out" "dev-key" \
   && ok "R8b WARN (not FAIL) when a model default still holds a removed dev value, value not printed" || bad "R8b exit $rc" "$out"

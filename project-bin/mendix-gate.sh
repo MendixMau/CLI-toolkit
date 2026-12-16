@@ -299,7 +299,7 @@ print(" ".join(str(s.getsockname()[1]) for s in ss))') || { echo "package start 
   pkg_stop; trap - EXIT INT TERM; rm -f "$1/.dev-admin-pw"
   miss=$(grep -o "Could not find value for constant '[^']*'" "$log" | sort -u | head -5 | tr '\n' ' ')
   # Demo seed: a demo/seed constant that is "true" in the package (defaults.conf; Default.conf holds no override after
-  # the strip), or a seed line in the start log ("Demo seed done", "Seeded account ...": rooster, fleetfield).
+  # the strip), or a seed line in the start log ("Demo seed done", "Seeded account ...": sampleappb, fleetfield).
   seedc=$(cat "$d/etc/constants/defaults.conf" "$d/etc/configurations/Default.conf" 2>/dev/null \
     | grep -iE '^[[:space:]]*"?[A-Za-z0-9_.]*(demo|seed)[A-Za-z0-9_.]*"?[[:space:]]*=[[:space:]]*"?true"?[[:space:]]*$' | sed -E 's/^[[:space:]]*"?([^"= ]+).*/\1/' | tr '\n' ' ')
   [ -z "${MXTK_PKG_ENV:-}" ] || seedc="$seedc$(grep -ioE '^(export[[:space:]]+)?CONSTANTS_[A-Z0-9_]*(DEMO|SEED)[A-Z0-9_]*=["'"'"']?true' "$MXTK_PKG_ENV" | sed -E 's/^(export[[:space:]]+)?//; s/=.*/ (MXTK_PKG_ENV)/' | tr '\n' ' ')"

@@ -2228,7 +2228,7 @@ check_stage_5() {
   [ -n "$scope" ] && rows="$(printf '%s\n' "$rows" | awk -F'\t' -v m="$scope" 'index($2, m ".") == 1')"
   # Round 4: a structural divergence from the wireframe that a LOOK recorded (WIREFRAME-MATCH ...
   # = diverges) and nobody fixed or accepted holds the module close. Read from the obligation
-  # check, which ran above (MXTK_OB_DIVERGE). Field: PackTrack's "P2 Home still diverges from the
+  # check, which ran above (MXTK_OB_DIVERGE). Field: SampleAppA's "P2 Home still diverges from the
   # wireframe: plain text KPIs, no KPI tiles" sat through several passes and the module closed.
   local _dv="${MXTK_OB_DIVERGE:-}"
   if [ -n "$scope" ]; then case "$_dv" in *" $scope."*) ;; *) _dv="" ;; esac; fi
@@ -2407,7 +2407,7 @@ last_change = None
 # repo) packages and starts the model it is given; it writes nothing to the model. Its build and
 # package-start rows are not a model change, so they do not make the tests before them stale.
 # Every model change is followed by a check row of its own (mendixcli-build-loop.md: check after
-# EVERY row), and those still count. Field: PackTrack and Dispute re-ran full suites only because
+# EVERY row), and those still count. Field: SampleAppA and Dispute re-ran full suites only because
 # the release build's row was newer than the tests.
 release_re = re.compile(r"^(?:[^:\s]+:)?release$", re.I)
 for ln in rd(os.path.join(prog, "GATE-LOG.tsv")).splitlines()[1:]:
@@ -4290,7 +4290,7 @@ for stage in "${STAGE_NAMES[@]}"; do
   [ "$stage" = "6" ] && [ "$status" = PENDING ] && case "$note" in "no final-unhappy line"*) _fu_pend=1 ;; esac
   # final-look re-read (round 4, composition review). The obligation check ran before the stage
   # gates, against the register's Current stage line, which only a full run rewrites, at its end:
-  # PackTrack and Dispute printed "final-look NOT YET DUE — the register's Current stage is 5" above
+  # SampleAppA and Dispute printed "final-look NOT YET DUE — the register's Current stage is 5" above
   # "Current stage in PROJECT.md: Stage 6". When this run's gates put the project at Stage 6 or
   # later (P-5 all PASS/WAIVED/MANUAL and Stage 6 not PENDING — the derivation the readout below
   # uses), the final-look row is evaluated again at that stage, before the RELEASE CANDIDATE line.
@@ -4318,7 +4318,7 @@ for stage in "${STAGE_NAMES[@]}"; do
     _rc_ledger_ok=1
     case "$LEDGER_STATUS" in FAIL|PENDING) [ "$RC_S1" = WAIVED ] && [ "$RC_S2" = WAIVED ] || _rc_ledger_ok=0 ;; esac
     # Round 4: and no obligation is still open (PENDING, STALE, FAULT, FAIL, or final-look not yet
-    # due). Field: PackTrack printed RELEASE CANDIDATE while its look obligation read STALE, and the
+    # due). Field: SampleAppA printed RELEASE CANDIDATE while its look obligation read STALE, and the
     # obligations roll-up is informational everywhere else, so nothing stopped it.
     if { [ "$status" = "PASS" ] || [ -n "$_fu_pend" ]; } && [ -z "$RC_PRIOR_BAD" ] && [ "$_rc_ledger_ok" = 1 ]; then
       if [ -n "${MXTK_OB_OPEN:-}" ]; then

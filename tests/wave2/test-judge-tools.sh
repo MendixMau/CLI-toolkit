@@ -4,10 +4,10 @@
 # The build judge's two scripts (skills/build-judge.md): project-bin/judge-report.js computes the verdict from a
 # judge's judge.json, project-bin/judge-video.js validates a JSON step script before it opens a browser.
 # Golden input is CAPTURED, never hand-written: fixtures/judge-tools/ holds the judge.json, video script and
-# video.json the two calibration judges wrote on 2026-12-11 (fresh agents on the PackTrack and Roostercommissie
+# video.json the two calibration judges wrote on 2026-12-11 (fresh agents on the SampleAppA and SampleAppB
 # field builds; fixtures/judge-tools/CAPTURE.md). Mutations below start from those captures.
 # judge-app.sh (the judge's own runtime) is tested on the captured Default.conf of a real release package
-# (fixtures/judge-tools/rooster-package-Default.conf) and on its refusals; starting a package needs a 370 MB zip, so
+# (fixtures/judge-tools/sampleappb-package-Default.conf) and on its refusals; starting a package needs a 370 MB zip, so
 # the start itself is field-proven only (CAPTURE.md). Needs node; opens no browser and no app.
 set -uo pipefail
 TK="${1:-$(cd "$(dirname "$0")/../.." && pwd)}"
@@ -26,7 +26,7 @@ cp "$REP" "$TK/project-bin/judge-report.template.html" "$WORK/"
 R="$WORK/judge-report.js"
 
 # J1/J2: the captured verdicts, recomputed from the captured judge.json files.
-for app in packtrack rooster; do
+for app in sampleappa sampleappb; do
   want_rc="$(sed -n 1p "$FX/$app.expected")"; want_line="$(sed -n 2p "$FX/$app.expected")"
   out="$(node "$R" "$FX/$app.judge.json" --out "$WORK/$app.html" 2>&1)"; rc=$?
   [ "$rc" = "$want_rc" ] && ok "J-$app exit $rc" || bad "J-$app exit $rc, expected $want_rc: $out"
@@ -36,40 +36,40 @@ for app in packtrack rooster; do
   [ "$rows" = "$n" ] && ok "J-$app report lists $n of $n findings" || bad "J-$app report lists $rows of $n findings"
 done
 
-# J3: a grade above its ceiling is capped. Take the captured PackTrack judgement and add one P1 to the aspect
+# J3: a grade above its ceiling is capped. Take the captured SampleAppA judgement and add one P1 to the aspect
 # with the best grade; it must read poor, the verdict must be NOT DEMO-READY, exit 1.
 node -e '
 const fs=require("fs"); const j=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));
 const a=j.aspects.find(x=>x.grade==="excellent")||j.aspects.find(x=>x.grade==="good");
 j.findings.push({id:"J-99",aspect:a.id,severity:"P1",title:"seeded P1",where:"-",expected:"-",evidence:["docs/judge/evidence.log"],rerun:"-"});
-fs.writeFileSync(process.argv[2],JSON.stringify(j)); console.log(a.id);' "$FX/packtrack.judge.json" "$WORK/cap.json" > "$WORK/cap.aspect"
+fs.writeFileSync(process.argv[2],JSON.stringify(j)); console.log(a.id);' "$FX/sampleappa.judge.json" "$WORK/cap.json" > "$WORK/cap.aspect"
 asp="$(cat "$WORK/cap.aspect")"
 out="$(node "$R" "$WORK/cap.json" --out "$WORK/cap.html" 2>&1)"; rc=$?
 [ "$rc" = 1 ] && ok "J3 a seeded P1 makes it exit 1" || bad "J3 exit $rc"
 case "$out" in *"NOT DEMO-READY"*"$asp poor (capped from"*) ok "J3 $asp capped to poor" ;; *) bad "J3 no cap on $asp: $(printf '%s' "$out" | head -1)" ;; esac
 
 # J4: an aspect the judge left out is unmeasured and blocks the verdict.
-node -e 'const fs=require("fs");const j=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));j.aspects=j.aspects.filter(a=>a.id!=="video");fs.writeFileSync(process.argv[2],JSON.stringify(j));' "$FX/packtrack.judge.json" "$WORK/nov.json"
+node -e 'const fs=require("fs");const j=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));j.aspects=j.aspects.filter(a=>a.id!=="video");fs.writeFileSync(process.argv[2],JSON.stringify(j));' "$FX/sampleappa.judge.json" "$WORK/nov.json"
 out="$(node "$R" "$WORK/nov.json" --out "$WORK/nov.html" 2>&1)"; rc=$?
 case "$rc:$out" in 1:*"NOT DEMO-READY"*"video unmeasured"*) ok "J4 a missing aspect reads unmeasured, exit 1" ;; *) bad "J4 rc=$rc $(printf '%s' "$out" | head -1)" ;; esac
 
 # J5: a NOT RUN check caps the aspect at fair.
-node -e 'const fs=require("fs");const j=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));const a=j.aspects.find(x=>x.grade==="good"||x.grade==="excellent");a.checks=(a.checks||[]).concat([{name:"seeded",result:"NOT RUN: seeded reason",denominator:"0 of 1"}]);j.findings=j.findings.filter(f=>f.aspect!==a.id||f.severity!=="P1");fs.writeFileSync(process.argv[2],JSON.stringify(j));console.log(a.id)' "$FX/packtrack.judge.json" "$WORK/nr.json" > "$WORK/nr.aspect"
+node -e 'const fs=require("fs");const j=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));const a=j.aspects.find(x=>x.grade==="good"||x.grade==="excellent");a.checks=(a.checks||[]).concat([{name:"seeded",result:"NOT RUN: seeded reason",denominator:"0 of 1"}]);j.findings=j.findings.filter(f=>f.aspect!==a.id||f.severity!=="P1");fs.writeFileSync(process.argv[2],JSON.stringify(j));console.log(a.id)' "$FX/sampleappa.judge.json" "$WORK/nr.json" > "$WORK/nr.aspect"
 asp="$(cat "$WORK/nr.aspect")"
 out="$(node "$R" "$WORK/nr.json" --out "$WORK/nr.html" 2>&1)"
 case "$out" in *"$asp fair (capped from"*) ok "J5 NOT RUN caps $asp at fair" ;; *) bad "J5 $(printf '%s' "$out" | head -1)" ;; esac
 
 # J6: a finding without evidence is invalid input (rule 2), exit 2.
-node -e 'const fs=require("fs");const j=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));j.findings[0].evidence=[];fs.writeFileSync(process.argv[2],JSON.stringify(j));' "$FX/packtrack.judge.json" "$WORK/noev.json"
+node -e 'const fs=require("fs");const j=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));j.findings[0].evidence=[];fs.writeFileSync(process.argv[2],JSON.stringify(j));' "$FX/sampleappa.judge.json" "$WORK/noev.json"
 node "$R" "$WORK/noev.json" --out "$WORK/noev.html" >/dev/null 2>&1; rc=$?
 [ "$rc" = 2 ] && ok "J6 a finding with no evidence is refused (exit 2)" || bad "J6 exit $rc"
 
-# J7-J10 start from a CLEAN version of the captured Roostercommissie judgement (own runtime, sha present): every
+# J7-J10 start from a CLEAN version of the captured SampleAppB judgement (own runtime, sha present): every
 # aspect excellent, every check PASS, no findings. J7 is the positive control: it must read DEMO-READY (exit 0).
 clean() {  # clean <out.json> <node expression applied to j>
   node -e 'const fs=require("fs");const j=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));
 j.findings=[];j.aspects.forEach(a=>{a.grade="excellent";(a.checks||[]).forEach(c=>c.result="PASS")});
-eval(process.argv[3]);fs.writeFileSync(process.argv[2],JSON.stringify(j));' "$FX/rooster.judge.json" "$1" "$2"
+eval(process.argv[3]);fs.writeFileSync(process.argv[2],JSON.stringify(j));' "$FX/sampleappb.judge.json" "$1" "$2"
 }
 clean "$WORK/c0.json" ""
 out="$(node "$R" "$WORK/c0.json" --out "$WORK/c0.html" 2>&1)"; rc=$?
@@ -88,32 +88,32 @@ out="$(node "$R" "$WORK/c4.json" --out "$WORK/c4.html" 2>&1)"; rc=$?
 case "$rc:$out" in 1:*"NOT DEMO-READY"*"unmeasured: no packageSha256"*) ok "J10 no packageSha256 reads NOT DEMO-READY (unmeasured)" ;; *) bad "J10 rc=$rc $(printf '%s' "$out" | head -1)" ;; esac
 
 # V1: the captured video script validates; its take and step counts match the video.json it produced.
-out="$(node "$VID" "$FX/packtrack.video-script.json" --validate --out "$WORK/v" 2>&1)"; rc=$?
-takes="$(node -e 'const v=require(process.argv[1]);console.log(v.takes.length)' "$FX/packtrack.video.json")"
-steps="$(node -e 'const v=require(process.argv[1]);console.log(v.takes.reduce((n,t)=>n+t.steps,0))' "$FX/packtrack.video.json")"
+out="$(node "$VID" "$FX/sampleappa.video-script.json" --validate --out "$WORK/v" 2>&1)"; rc=$?
+takes="$(node -e 'const v=require(process.argv[1]);console.log(v.takes.length)' "$FX/sampleappa.video.json")"
+steps="$(node -e 'const v=require(process.argv[1]);console.log(v.takes.reduce((n,t)=>n+t.steps,0))' "$FX/sampleappa.video.json")"
 case "$rc:$out" in "0:judge-video: script OK: $takes takes, $steps steps"*) ok "V1 captured script: $takes takes, $steps steps (as video.json)" ;; *) bad "V1 rc=$rc $(printf '%s' "$out" | head -1) (video.json: $takes takes, $steps steps)" ;; esac
 [ -e "$WORK/v" ] && bad "V1 --validate wrote output" || ok "V1 --validate writes nothing"
 
 # V2: a broken step is refused before any browser starts (exit 2, names the step).
-node -e 'const fs=require("fs");const s=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));s.takes[0].steps.splice(1,0,{do:"tap",text:"x"});fs.writeFileSync(process.argv[2],JSON.stringify(s));' "$FX/packtrack.video-script.json" "$WORK/bad.json"
+node -e 'const fs=require("fs");const s=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));s.takes[0].steps.splice(1,0,{do:"tap",text:"x"});fs.writeFileSync(process.argv[2],JSON.stringify(s));' "$FX/sampleappa.video-script.json" "$WORK/bad.json"
 out="$(node "$VID" "$WORK/bad.json" --validate 2>&1)"; rc=$?
 case "$rc:$out" in 2:*"step 2"*'"do" must be one of'*) ok "V2 an unknown step is refused with its number" ;; *) bad "V2 rc=$rc $out" ;; esac
 
 # V3: the password never reaches the output, also when the script points at a password file.
 printf 'Secret-Value-For-Fixture-123\n' > "$WORK/pw"
-node -e 'const fs=require("fs");const s=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));s.password={file:process.argv[3]};fs.writeFileSync(process.argv[2],JSON.stringify(s));' "$FX/packtrack.video-script.json" "$WORK/pw.json" "$WORK/pw"
+node -e 'const fs=require("fs");const s=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));s.password={file:process.argv[3]};fs.writeFileSync(process.argv[2],JSON.stringify(s));' "$FX/sampleappa.video-script.json" "$WORK/pw.json" "$WORK/pw"
 out="$(node "$VID" "$WORK/pw.json" --validate 2>&1)"
 case "$out" in *Secret-Value-For-Fixture*) bad "V3 password printed" ;; *) ok "V3 password not printed" ;; esac
 
 # A1: the port/password block is written once and replaced on a second write; the package's own lines stay.
 APP="$TK/project-bin/judge-app.sh"
-cp "$FX/rooster-package-Default.conf" "$WORK/Default.conf"
+cp "$FX/sampleappb-package-Default.conf" "$WORK/Default.conf"
 sh "$APP" conf "$WORK/Default.conf" 41001 41002 pw-one
 sh "$APP" conf "$WORK/Default.conf" 42001 42002 pw-two
 blocks="$(grep -c '^# >>> judge-app' "$WORK/Default.conf")"
 [ "$blocks" = 1 ] && ok "A1 one judge block after two writes" || bad "A1 $blocks judge blocks"
 grep -q '^runtime.http.port = 42001$' "$WORK/Default.conf" && ! grep -q 41001 "$WORK/Default.conf" && ok "A1 the second write wins" || bad "A1 ports"
-awk '/^# >>> judge-app/{s=1} !s{print} /^# <<< judge-app/{s=0}' "$WORK/Default.conf" | cmp -s - "$FX/rooster-package-Default.conf" \
+awk '/^# >>> judge-app/{s=1} !s{print} /^# <<< judge-app/{s=0}' "$WORK/Default.conf" | cmp -s - "$FX/sampleappb-package-Default.conf" \
   && ok "A1 the package lines are unchanged" || bad "A1 package lines changed"
 
 # A2: a run-dir with files the script did not write (a shared or preview runtime) is refused and left alone.
@@ -133,7 +133,7 @@ sh "$APP" start >/dev/null 2>&1; rc=$?
 if [ -n "$PY" ] && command -v curl >/dev/null && command -v zip >/dev/null; then
   P="$WORK/proj"; mkdir -p "$P/bin" "$WORK/pkg/bin" "$WORK/pkg/etc/configurations" "$WORK/jdk/bin"
   cp "$APP" "$TK/project-bin/mendix-java.sh" "$TK/project-bin/mendix-bin.sh" "$P/bin/"
-  cp "$FX/rooster-package-Default.conf" "$WORK/pkg/etc/configurations/Default.conf"
+  cp "$FX/sampleappb-package-Default.conf" "$WORK/pkg/etc/configurations/Default.conf"
   { echo '#!/bin/sh'
     echo "port=\$(sed -n 's/^runtime.http.port = //p' etc/configurations/Default.conf | tail -1)"
     echo 'echo "Core: Mendix Runtime successfully started, the application is now available."'

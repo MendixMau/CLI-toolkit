@@ -493,7 +493,7 @@ elif [ -n "$INTAKE" ]; then
   elif ! q9_section "$INTAKE" | awk '
       # gate-check.sh check_stage_P line rule, copied verbatim: Answered/Answer/A/Decision/Assumed with an
       # optional (qualifier) and a colon, or Unverified … how to verify. The old grep missed
-      # "Assumed (auto-mode): …", which Stage P accepts (field round 4, packtrack: sync warned, gate PASSed).
+      # "Assumed (auto-mode): …", which Stage P accepts (field round 4, sampleappa: sync warned, gate PASSed).
       { line=$0; gsub(/^[ \t>*_-]+/,"",line); gsub(/\*/,"",line); l=tolower(line)
         if (l ~ /^(answered|answer|a|decision|assumed)[ \t]*(\([^)]*\))?[ \t]*:/) ok=1
         else if (l ~ /^unverified/ && l ~ /how to verify/) ok=1 }
@@ -1760,7 +1760,7 @@ if [ "$WIRED" -eq 1 ] && [ -f "$PROJECT_DIR/bin/mendix-serve.sh" ]; then
   done
   if [ -e "$PROJECT_DIR/.git" ]; then
     # An ignore line does not untrack a file committed before it. Warn with the exact command; never run it
-    # (the user decides when the index changes; roostercommissie committed the rewritten cache 3 times).
+    # (the user decides when the index changes; sampleappb committed the rewritten cache 3 times).
     _tc="$(git -C "$PROJECT_DIR" ls-files -- 'theme-cache/*' '*/theme-cache/*' 2>/dev/null | sed 's#theme-cache/.*#theme-cache/#' | sort -u | tr '\n' ' ')"
     [ -n "$_tc" ] && warn "theme-cache is tracked by git (${_tc% }) — a build output every app start rewrites; .gitignore does not untrack it. Run once and commit:" \
                           "git -C \"$PROJECT_DIR\" rm -r --cached ${_tc% }"

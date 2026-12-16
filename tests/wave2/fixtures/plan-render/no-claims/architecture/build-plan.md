@@ -1,6 +1,6 @@
-# Build plan — PackTrack (Mendix 11.17, Mendix CLI 0.0.7-beta, Scheme over MCP)
+# Build plan — SampleAppA (Mendix 11.17, Mendix CLI 0.0.7-beta, Scheme over MCP)
 
-Inputs: BRDs `analysis/packtrack/knowledge-base/brd/F001..F009`, `architecture/blueprint.md`, `architecture/fit-gap.md`,
+Inputs: BRDs `analysis/sampleappa/knowledge-base/brd/F001..F009`, `architecture/blueprint.md`, `architecture/fit-gap.md`,
 `design/interaction-model.md`, `design/wireframes/*.html`. Loop: `skills/mendixcli-build-loop.md` (one row: PACK → WRITE
 `scripts/<row>.scm` → DRY `read` → APPLY → `(save!)` alone → `bin/mendix-gate.sh check <row>` → METRICS line).
 Granularity: one BUILD row per use-case cluster of one module layer (domain / microflows / pages), grants in the same
@@ -17,7 +17,7 @@ user's review before release. Acceptance criteria per module = the BRD use cases
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 00 | BUILD | `scripts/00-scaffold.scm` (+ `init-project.sh --blank PackTrack`) | app PackTrack 11.17; modules Core, Packing, OperatorCheck, Approval, Maintenance, Dashboard; security Production; user roles Operator, Supervisor; anonymous off; navigation shell (sidebar menu); theme tokens `theme/web/custom-variables.scss` + `main.scss` from design/ds.css; login.html Thai | — | mendixcli-build-loop.md, mendixcli-idioms.md, mendixcli-gotchas.md, security-is-not-a-later-script.md | not built |
+| 00 | BUILD | `scripts/00-scaffold.scm` (+ `init-project.sh --blank SampleAppA`) | app SampleAppA 11.17; modules Core, Packing, OperatorCheck, Approval, Maintenance, Dashboard; security Production; user roles Operator, Supervisor; anonymous off; navigation shell (sidebar menu); theme tokens `theme/web/custom-variables.scss` + `main.scss` from design/ds.css; login.html Thai | — | mendixcli-build-loop.md, mendixcli-idioms.md, mendixcli-gotchas.md, security-is-not-a-later-script.md | not built |
 | 01 | BRIEF | check/create `architecture/modules/Core/module-brief.md` | Core brief | 00 | module-brief.md | not built |
 | 02 | BUILD | `scripts/02-core-domain.scm` | enums ENUM_Shift, ENUM_Line, ENUM_Position; entities Employee (⊂ Administration.Account), Sku, Silo, LineShiftTarget, AuditEvent, RegistrationRequest (np), StaffChangeRequest (np), HomeSummary (np); module roles Core.Operator/Supervisor/Anonymous with entity grants | 01 | security-is-not-a-later-script.md, mendixcli-idioms.md | not built |
 | 03 | BUILD | `scripts/03-core-microflows.scm` | SUB_Factory_Today, SUB_Audit_Write, ASU_Core_Seed (SKUs, silos, targets, demo employees), ACT_Register_Submit, ACT_Employee_StartChange, ACT_Employee_ApplyChange (self + last-supervisor guards), ACT_Sku_Save, ACT_Sku_Delete, ACT_Target_Save, DS_HomeSummary_Get; execute grants | 02 | microflow-preflight.md, learned-popup-feedback-pattern.md | not built |

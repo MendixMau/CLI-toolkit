@@ -1,7 +1,7 @@
 ;; run-settings.scm — makes a Mendix CLI 11.16 project startable by `mendix app run` (run-app before 0.0.11) and (start-app!).
 ;;
 ;; WHY (verified 2026-11-05 on Mendix CLI 11.16.0 + Studio Pro 11.16.0 Beta, blank app; re-verified 2026-12-09/10 on
-;; CLI 0.0.7-beta with an 11.12 app (roostercommissie) and 11.17 apps (packtrack, scratch app incl. an empty value)):
+;; CLI 0.0.7-beta with an 11.12 app (sampleappb) and 11.17 apps (sampleappa, scratch app incl. an empty value)):
 ;;   - the runtime exits 104 "Missing microflow constant definitions" for any app with a constant (the blank app
 ;;     has two, from FeedbackModule): the launcher's dotted Application.Constants block is not read.
 ;;   - with constants fixed, it exits 101 "No database type defined": the dotted Database.* keys are not read either.
@@ -31,7 +31,7 @@
     (cond ((null? vs) #f)
           ((eq? (property (car vs) 'constant) n)
            ;; (SharedValue (value "x")); an empty configured value is a bare (SharedValue), which crashed
-           ;; the old (cadr (cadr …)) with MML2002 (field round 4, packtrack). It means "", not the default.
+           ;; the old (cadr (cadr …)) with MML2002 (field round 4, sampleappa). It means "", not the default.
            (let ((sv (cadr (caddr (element (car vs) 'all)))))
              (if (and (pair? (cdr sv)) (pair? (cadr sv))) (cadr (cadr sv)) "")))
           (else (loop (cdr vs))))))
