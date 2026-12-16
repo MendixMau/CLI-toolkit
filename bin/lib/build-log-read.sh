@@ -99,7 +99,7 @@ mxtk_unlogged_execs() {
 # through `mendix run-scheme` or the MCP `apply` tool, and the only durable trace is the commit
 # that changes the .mpr. So this reads git, not the log. A commit that touches a *.mpr under
 # <project-dir> must name why in its message: a change request (CR-NN), a build-plan row ("row
-# NN" / "Row 17:" / a script the plan names), a finding or test id it fixes (J-NN judge, L-NN
+# NN" / "Row 17:" / a `Row: 17` trailer from `bin/row.sh trailer` / a script the plan names), a finding or test id it fixes (J-NN judge, L-NN
 # LOOK, T-NN journey, U-NN unhappy case), a "fix round" / "polish round", or an explicit
 # "no-cr: <reason>" (a dev restart rewriting config, say). Anything else may be an ask that
 # skipped change intake (skills/change-intake.md) — a nudge, so warn-only.
@@ -126,7 +126,7 @@ mxtk_unlogged_model_commits() {
       {
         sha = $1; subj = $2; msg = $2 " " $3
         gsub(/\n/, " ", subj)
-        plan = (msg ~ /(^|[^A-Za-z])[Rr]ow[s]? *[0-9][0-9]?/)
+        plan = (msg ~ /(^|[^A-Za-z])[Rr]ow[s]?:? *[0-9][0-9]?/)
         for (i = 1; !plan && i <= n; i++) if (sc[i] != "" && index(msg, sc[i]) > 0) plan = 1
         if (plan) { started = 1; next }
         if (!started) next

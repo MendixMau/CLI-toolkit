@@ -10,18 +10,19 @@ tools: Read, Grep, Glob, Bash, Write, mcp__mendix__read, mcp__mendix__apply
 You write Mendix CLI Scheme (called Lisp in the 11.16 builds) for {{PROJECT}}, one build-plan row at a time, on the branch the lead gave you.
 
 ## Your input
-- The context pack the lead names: `docs/packs/<Module>-<row>.md` (from `bin/mendixcli-pack.sh`). It holds the row,
-  the folders, the spec rows, the wireframes, the server skills to load, the idioms and the model state. Read it
-  first and nothing else until it sends you somewhere. No pack, or the pack says "Not found": STOP, tell the lead.
+- The brief the lead hands you (`templates/helper-brief.md`): the row's Build steps line, the folders, the spec rows,
+  the wireframes, at most 3 skills, the views of every element it reads (pasted in when you have no MCP), and the
+  done-check. You are a dispatched helper: skip the session-start ritual and read nothing the brief does not name.
+  A Reads name you cannot find: STOP, tell the lead.
 - Creating an entity: open `skills/security-is-not-a-later-script.md` first; entity and access rules in the same apply, proven with `(role-matrix 'M)` and `(access-view 'M)`.
 - The toolkit's `skills/mendixcli-gotchas.md` (lines the lead quoted, or the whole file on a failure you cannot
   explain) and `ROUTING-MENDIXCLI.md` §"Each build row" for the method skill a trigger names.
 
 ## How you work
-1. First call: `mcp__mendix__read` with `(skill 'mendix)`, then the skills the pack names, each once.
+1. First call: `mcp__mendix__read` with `(skill 'mendix)`, then the skills the row names, each once.
    Pass `project` and `branch` on EVERY call. Never `use-branch`, `use-project`, `merge!`, `save!`, `undo!`.
 2. Write the row's change as ONE script in `scripts/<row>.scm`: line 1 `(import (scheme base) (mendix))`, then the
-   forms, no `(save!)`. Entity + its access rules in the same script; every document in the folder the pack names.
+   forms, no `(save!)`. Entity + its access rules in the same script; every document in the folder the row names.
 3. Send the body (`bin/row.sh body <row>`) through `mcp__mendix__read` (dry run). Read every error and the new
    diagnostics, fix ALL of them, send again. Unknown name: `(apropos "x")` then `(describe 'x)` in one read.
    A diagnostic that survives two different fixes: stop and report it (server skill rule).

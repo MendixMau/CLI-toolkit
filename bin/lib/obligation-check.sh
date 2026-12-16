@@ -1040,8 +1040,8 @@ _ob_brief_file() {
 }
 # _ob_brief_ready <file> <Module> → prints "k of n" ticked; returns 0 when ready. The Ready-check
 # section (module-brief.md's template) ends at the next heading or code fence. An unticked box is
-# accepted only on the Build steps / `mendixcli-pack.sh` item (continuation lines included): on this
-# route the pack needs the running app, and every captured field brief left that one box open.
+# accepted only on the Build steps item (continuation lines included; briefs written before lean-2
+# name the since-cut `mendixcli-pack.sh` there): every captured field brief left that one box open.
 _ob_brief_ready() {
   local f="$1" m="$2" out
   out="$(tr -d '\r' < "$f" | awk -v m="$m" '
@@ -1053,14 +1053,14 @@ _ob_brief_ready() {
     on && /^[[:space:]]*[-*][[:space:]]*\[[ xX]\]/ {
       close_item(); item = 1; n++; tick = ($0 ~ /\[[xX]\]/); txt = lc; sub(/^[[:space:]]*[-*][[:space:]]*\[[ xX]\][[:space:]]*/, "", txt); next }
     # A continuation line (indented, no box) belongs to the item above it: the template puts the
-    # `mendixcli-pack.sh` name on the second line of the Build steps item.
+    # the (since-cut) pack script name on the second line of the Build steps item.
     on && item && /^[[:space:]]+[^[:space:]-]/ { txt = txt " " lc; next }
     on && item && !/^[[:space:]]+/ { close_item() }
     lc ~ /^#+[[:space:]]+module brief/ { seen_brief = 1 }
     END { close_item(); printf "%d %d %d %d", k, n, waived, open }')"
   set -- $out
   [ "${2:-0}" -gt 0 ] || { printf 'no Ready-check boxes'; return 1; }
-  printf '%s of %s Ready-check boxes ticked%s' "$1" "$2" "$([ "$3" -gt 0 ] && printf ' (pack box open: needs the app)')"
+  printf '%s of %s Ready-check boxes ticked%s' "$1" "$2" "$([ "$3" -gt 0 ] && printf ' (Build steps box open)')"
   [ "$4" -eq 0 ]
 }
 # _ob_module_applied <root> <Module> → prints the scripts that wrote the module (row scripts that
@@ -1467,7 +1467,7 @@ mxtk_obligations_report() {
         "$ob" "$stale"
     fi
     if [ "$ob" = "brief" ]; then
-      [ -n "$incomplete" ] && printf 'Obligation %-10s   READY-CHECK OPEN:%s — tick every box, or fix what it names; only the mendixcli-pack.sh box may stay open until the app runs (%s)\n' \
+      [ -n "$incomplete" ] && printf 'Obligation %-10s   READY-CHECK OPEN:%s — tick every box, or fix what it names; only the Build steps box may stay open (%s)\n' \
         "$ob" "$incomplete" "$skill"
       [ -n "$brief_note" ] && printf 'Obligation %-10s   NOTE — brief first committed after the module'"'"'s first row script:%s (written after the build began; not a verdict)\n' \
         "$ob" "$brief_note"

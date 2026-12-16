@@ -1,5 +1,5 @@
 #!/bin/sh
-# project-bin/mendix-bin.sh (POSIX sh) — sourced (". bin/mendix-bin.sh") by mendix-gate/-serve/app-run/row/mendixcli-pack and init-project;
+# project-bin/mendix-bin.sh (POSIX sh) — sourced (". bin/mendix-bin.sh") by mendix-gate/-serve/row and init-project;
 # run directly (`bin/mendix-bin.sh`) it prints the resolved binary and its version (doctor line), exit 0 found / 2 not found.
 # resolve_mendix_bin sets MENDIX. Order: 1. MENDIX_BIN (explicit, wins even when wrong, so a typo is reported not skipped),
 # 2. ${MENDIX_ENGINE_DIR:-~/Mendix/engine}/mendix-cli/mendix, 3. `mendix` on PATH, 4. ~/.local/bin/mendix, where the
@@ -18,7 +18,7 @@ resolve_mendix_bin() {
 }
 # find_project_mpr <root> echoes the project's model: MENDIX_PROJECT when set, else <root>/*.mpr, else <root>/app/*.mpr,
 # else the ONE <root>/apps/<App>/*.mpr of a multi-app folder. Two or more under apps/: nothing on stdout, one line on
-# stderr naming MENDIX_PROJECT, rc 1, so the caller's own "no .mpr" error follows. Used by mendix-gate/-serve/app-run/row.
+# stderr naming MENDIX_PROJECT, rc 1, so the caller's own "no .mpr" error follows. Used by mendix-gate/-serve/row.
 # Why: these scripts probed only <root> and <root>/app, so a project laid out as apps/<App>/<App>.mpr failed the gate
 # with "no .mpr" until MENDIX_PROJECT was set by hand (V 11.16.1 field run).
 find_project_mpr() {

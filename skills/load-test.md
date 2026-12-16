@@ -9,8 +9,7 @@ with OTel to Jaeger), 16 recorded runs from 2026-09-09 to 2026-10-08, bursts of 
 2000 concurrent calls. Every trap below was hit in those runs, except trap 9, which comes from
 parallel journey runs against local apps.
 
-**Instrument:** none ships in `project-tests/` yet. Build it in the project's `tests/e2e/` on
-top of the shipped `helpers.js` (login, nav) and `otel.js` (`capture`, `liveness`). This file
+**Instrument:** none ships. Build it in the project's `tests/` on top of `tests/lib.js` (login, step, shot). This file
 holds the method and every judgement; the script fetches facts only (`skills-over-scripts.md`).
 
 ---

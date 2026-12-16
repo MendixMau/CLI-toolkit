@@ -13,6 +13,11 @@ extraction vs translation mode, and which half of a module brief each role write
 Moved out of `skills/agent-roles.md` (2026-10-13; verbatim except the `model:` lines, which now name the tier and defer to the stub that pins it) so the always-on baseline does not carry
 setup-time text every session (CLAUDE.md skill-authoring rule 6).
 
+## Where the roles came from
+
+Moved from the head of `skills/agent-roles.md` (2026-12-16).
+The build-phase trio (build/gate/test) generalized from three project-specific agents built for a live Mendix project (a Java/Angular analysis project). `ba-agent` and `architect-agent` were added because Stages 0–4 had no owner, which was the mechanical reason interview gates never happened. `review-agent` was added because `module-review.md` stage 4 had no owner either, which was the mechanical reason the LOOK never happened.
+
 **Questions.** `ba-agent` and `architect-agent` never ask the user — a subagent has no
 `AskUserQuestion` and no chat. Their stubs end every report with `question` blocks, which the main
 session renders as clickable options; the shape is in `skills/interview-protocol.md` §3 →
@@ -238,11 +243,9 @@ Report the denominator: `12 of 12 pages reviewed`, never "reviewed the module".
 
 ## Order
 1. `bin/verify-module.sh <Module>` results — read them, do not re-run them.
-2. `node tests/e2e/design-audit.js` — the mechanical sweep (classes, a11y, overflow). Where it
-   and your eye overlap, it wins.
-3. **Then look**, page by page, per module-review.md §4c/§4d/§4e. Navigate via the nav menu or a
+2. **Then look**, page by page, per module-review.md §4c/§4d/§4e. Navigate via the nav menu or a
    button, never a direct URL.
-4. Write the report to `design/ui-reviews/ui-review-<YYYY-MM-DD>.html` and append every P1/P2 to
+3. Write the report to `design/ui-reviews/ui-review-<YYYY-MM-DD>.html` and append every P1/P2 to
    `docs/improvement-register.md`.
 
 ## When an input is missing, you assess anyway

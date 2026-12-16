@@ -1,6 +1,6 @@
 ---
 name: mendixcli-idioms
-description: Correct forms for the Mendix CLI Scheme calls (0.0.4-beta to 0.0.7-beta; the 11.16 builds called it Lisp) build agents guess wrong most often. Inlined in every mendixcli-pack context pack; read before your first mcp__mendix__read / mcp__mendix__apply.
+description: Correct forms for the Mendix CLI Scheme calls (0.0.4-beta to 0.0.7-beta; the 11.16 builds called it Lisp) build agents guess wrong most often. Read before your first mcp__mendix__read / mcp__mendix__apply.
 ---
 
 # Mendix CLI idioms (0.0.4-beta to 0.0.7-beta, Mendix 11.17)
