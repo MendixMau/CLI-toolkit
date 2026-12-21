@@ -1,0 +1,17 @@
+{
+  "runId": "6baef8a6-1f05-4ded-ab47-1a91b222a226",
+  "passed": 1,
+  "failed": 0,
+  "errors": 0,
+  "notFound": 0,
+  "durationMs": 35,
+  "tests": [
+    {
+      "id": "MyFirstModule.TEST_Pass",
+      "status": "passed",
+      "durationMs": 35,
+      "message": null,
+      "assertions": []
+    }
+  ]
+}

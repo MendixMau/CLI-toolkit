@@ -13,7 +13,7 @@
 #      a page with no verdict, a --changed run, a dirty capture), in both layouts
 #   U  a page the capture did not reach holds the report until a recipe shoots it or the register waives it
 #   P  `fast-look.sh prune` never deletes a run a ui-review report cites (its PROOF-OF-LOOK shots)
-#   F  warm-app.sh's start form: (start-app!) on CLI 0.0.x, (start-app! 'keep-data) on 11.16.x
+#   F  warm-app.sh's start form: (start-app!) on CLI 0.x (0.0.11 and the captured 0.9.0-beta), (start-app! 'keep-data) on 11.16.x
 set -uo pipefail
 PB="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/project-bin}"
 PB="$(cd "$PB" && pwd)"; TK="$(cd "$PB/.." && pwd)"
@@ -157,6 +157,10 @@ printf '#!/bin/sh\necho "mendix 0.0.11-beta (2026-12-15), reading and writing pr
 printf '#!/bin/sh\necho "mendix 11.16.1 (2026-11-10)"\n' > "$P/m1116"; chmod +x "$P/m011" "$P/m1116"
 [ "$(MENDIX_BIN="$P/m011" bash "$P/bin/warm-app.sh" form)" = "(start-app!)" ] && ok "F1 CLI 0.0.11: (start-app!) (it refuses 'keep-data, MML2002)" || bad "F1" "$(MENDIX_BIN="$P/m011" bash "$P/bin/warm-app.sh" form)"
 [ "$(MENDIX_BIN="$P/m1116" bash "$P/bin/warm-app.sh" form)" = "(start-app! 'keep-data)" ] && ok "F2 CLI 11.16.1: (start-app! 'keep-data) (a bare start empties the database)" || bad "F2" "$(MENDIX_BIN="$P/m1116" bash "$P/bin/warm-app.sh" form)"
+# F3: the captured 0.9.0-beta --version ("Mendix CLI 0.9.0-beta (2026-12-16, ...)", then a blank line and the save versions);
+# the field run's warm-app start, reload and restart used this form (fixtures/cli-0.9/CAPTURE.md)
+printf '#!/bin/sh\ncat "%s"\n' "$(cd "$FX/../cli-0.9" && pwd)/version.txt" > "$P/m09"; chmod +x "$P/m09"
+[ "$(MENDIX_BIN="$P/m09" bash "$P/bin/warm-app.sh" form)" = "(start-app!)" ] && ok "F3 CLI 0.9.0-beta (captured --version): (start-app!), the data-keeping start" || bad "F3" "$(MENDIX_BIN="$P/m09" bash "$P/bin/warm-app.sh" form)"
 
 echo "== $PASS passed, $FAIL failed =="
 [ "$FAIL" -eq 0 ]

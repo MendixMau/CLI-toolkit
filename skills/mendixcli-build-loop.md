@@ -14,15 +14,15 @@ mxcli command, `ROUTING-MENDIXCLI.md` gives the translation; a command it does n
 
 | Piece | What | Where |
 |---|---|---|
-| CLI | `$MENDIX_ENGINE_DIR/mendix-cli/mendix`, default `~/Mendix/engine/mendix-cli/mendix` (11.16.1; resolved by `bin/mendix-bin.sh`: `MENDIX_BIN`, engine dir, PATH) | `mendix help <cmd>` |
+| CLI | `$MENDIX_ENGINE_DIR/mendix-cli/mendix`, default `~/Mendix/engine/mendix-cli/mendix` (resolved by `bin/mendix-bin.sh`: `MENDIX_BIN`, engine dir, PATH, installer folder) | `mendix help <cmd>` |
 | MCP server | `bin/mendix-serve.sh start|stop|status|env` (defers to a server already on the port, e.g. the harness's for arm H on 7363); tools `mcp__mendix__read` (dry run, dropped branch), `mcp__mendix__apply` (one transaction) | one per project, one client |
 | Server skills | `(skill 'mendix)` first, then the domain skill a row needs (`mendix-domain-model`, `-microflows`, `-pages`, `-ui-design`, `-security`, `-workflows`, `-integrations`, `-app-run`, `-app-testing`, `-review`, `-project`). Load each once per conversation. Do not copy their text into files. | the server |
 | Kit skills | `skills/mendixcli-gotchas.md` (traps, verified status per line), `skills/mendixcli-idioms.md` (forms agents guess wrong) | this toolkit |
-| CLI version | The kit is pinned to 0.0.11-beta; new apps are Mendix 11.18 (`init-project.sh --blank`; existing 11.17/11.16/11.12 apps keep their version). A project still on 0.0.7-beta keeps the old Scheme and MCP names (`diagnostics-of`, `allow-page!`, `branch!`/`merge!`, MCP argument `project`); the bin/ scripts handle both, and the 0.0.11 rename map is the first 0.0.11 line of `skills/mendixcli-gotchas.md` | `mendix --version` |
+| CLI version | Pinned: 0.9.0-beta, Mendix 11.18 (`bin/mendix-gate.sh upgrade 11.18`); new apps are 11.18 (`init-project.sh --blank`), existing 11.17/11.16/11.12 apps keep their version. A project on 0.0.11 or 0.0.7 keeps working: the bin/ scripts branch per version; the old rename maps are in `ham/CLI-0.9-DIFF.md` | `mendix --version` |
 | Row script | `scripts/<row>.scm`, line 1 `(import (scheme base) (mendix))`, no `(save!)`, committed with the row | the project |
-| Gates | `bin/mendix-gate.sh check <row>` (every row, ~2 s), `bin/mendix-gate.sh build <row>` (MxBuild, ~90 s+; also after EVERY row that writes an access rule or an XPath: `check` read 0 errors where MxBuild found 17 CE0161/CE0117) | log `docs/progress/GATE-LOG.tsv` |
+| Gates | `bin/mendix-gate.sh check <row>` (every row, ~15 s; a script run's exit 0 is not clean), `test <Module>` (testflows, the unit rung), `bin/mendix-gate.sh build <row>` (MxBuild, ~90 s+; also after EVERY row that writes an access rule or an XPath: `check` read 0 errors where MxBuild found 17 CE0161/CE0117) | log `docs/progress/GATE-LOG.tsv` |
 | Shell route | `bin/row.sh lint|dry|apply|body <row>` | when no server runs |
-| App | 0.0.11: `(start-app!)`; 11.16.x: `(start-app! 'keep-data)`, through apply (lead only, MCP only); shell fallback `mendix app run <mpr>` | port from the Default configuration |
+| App | 0.x: `(start-app!)`; 11.16.x: `(start-app! 'keep-data)`, through apply (lead only, MCP only); shell fallback `mendix app run <mpr>` | port from the Default configuration |
 | Constants | `bin/mendix-constants.sh body` through apply, then `(save!)`, after every constant change or import | uses `tools/mfconst-sync.scm` when the harness put it there |
 | Tests | Playwright in `tests/` with `tests/lib.js` | foreground |
 
@@ -141,7 +141,7 @@ started in demo mode prints `empty: <role> <page> (<lists>)` per empty list, exi
 `tests/demo-coverage-skip.tsv`; no demo at all: `--waive demo-coverage --reason "..."`.
 
 **Browser passes are the slow part, not builds** (pilot fix round: builds 3 to 6 s, browser tests 31 to 56 min per
-arm). On a running 0.0.11 app `start-app!` reloads (7 s page, 20 s domain, 0.4 s SCSS); 11.16 packages and restarts. So:
+arm). On a running 0.x app `start-app!` reloads (7 s page, 20 s domain, 0.4 s SCSS); 11.16 packages and restarts. So:
 - `mendix app check` after every apply; it catches model errors without a restart.
 - Batch fixes: apply and check all rows of one flow, then one restart and one test pass, never restart per fix.
 - Run only the tests for the flows you touched between restarts; the full browser suite at module close and Stage 6.

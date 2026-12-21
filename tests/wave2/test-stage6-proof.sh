@@ -78,6 +78,19 @@ printf '2026-11-09 12:03:00\trelease\trelease-strip\tPASS\t0\n2026-11-09 12:04:0
 printf '2026-11-09 12:30:00\tcore-04\tcheck\tPASS\t7\n' >> "$d/docs/progress/GATE-LOG.tsv"; verdict "$d"
 if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'older than the last model change'; then ok "a check row after the release build still stales them"
 else bad "a model row after release should stale" "rc=$RC $OUT"; fi
+# 2c. the testflow gate (mendix-gate.sh test) starts the app and writes no model: its rows do not stale the tests.
+# Row/gate/result columns captured from the 0.9.0-beta field run's GATE-LOG (EssentialsBank copy, 2026-12-21:
+# `Catalog.TEST_F09_Pass test PASS 64`, `Catalog test FAIL 61`, `Partners test PENDING 4`); only the times are moved.
+d="$(mk testflow)"
+printf '2026-11-09 12:00:00\tCatalog.TEST_F09_Pass\ttest\tPASS\t64\n2026-11-09 12:01:00\tCatalog\ttest\tFAIL\t61\n2026-11-09 12:02:00\tPartners\ttest\tPENDING\t4\n' >> "$d/docs/progress/GATE-LOG.tsv"; verdict "$d"
+[ "$RC" -eq 0 ] && ok "testflow gate rows (0.9 field shapes) do not stale the tests" || bad "test rows should not stale the proof" "rc=$RC $OUT"
+# 2d. a REFUSED write (mendix-gate.sh note "<gate>" REFUSED 0: another writer held <App>.mpr.lock, or check errors before a
+# layout) wrote nothing: it does not stale the tests. Shape from note() (layout/upgrade REFUSED rows), not a field capture.
+d="$(mk refused)"
+printf '2026-11-09 12:00:00\t11.18\tupgrade\tREFUSED\t0\n2026-11-09 12:01:00\tm9\tlayout\tREFUSED\t0\n' >> "$d/docs/progress/GATE-LOG.tsv"; verdict "$d"
+[ "$RC" -eq 0 ] && ok "REFUSED rows (nothing written) do not stale the tests" || bad "REFUSED rows should not stale the proof" "rc=$RC $OUT"
+printf '2026-11-09 12:30:00\t11.18\tupgrade\tPASS\t34\n' >> "$d/docs/progress/GATE-LOG.tsv"; verdict "$d"
+[ "$RC" -eq 1 ] && ok "control: the PASS upgrade after them still stales the tests" || bad "upgrade PASS should stale" "rc=$RC $OUT"
 
 # 3. non-PASS result (newest run of T-02 failed)
 d="$(mk nonpass)"

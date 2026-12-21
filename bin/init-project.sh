@@ -15,10 +15,11 @@
 #   tests/lib.js, scripts/, .gitignore lines
 # --blank <AppName>: when the project has no .mpr, `mendix app create` into app/, then make it runnable
 #   (security CheckEverything + run-settings.scm, HAM-BUGS B-1..B-3) with `mendix script run` (mendix_cmds) BEFORE any server
-#   Engine: on 0.0.11-beta (command groups) with neither MENDIX_ENGINE nor MENDIX_METAMODEL set, init exports
-#   MENDIX_ENGINE=11.18 and says so: the version the kit's blank-app smoke ran on (MxBuild 11.18.0 from the Mendix CDN,
-#   2026-12-21), pinned so a later CLI default does not change new apps unseen. Set MENDIX_ENGINE yourself to choose
-#   another (11.17, 11.16, 11.12). An existing app is never re-created or upgraded: the CLI opens it in its own engine.
+#   Engine: new apps are Mendix $MXTK_ENGINE_PIN (11.18, the version the kit's blank-app smoke and the 0.9 field run used),
+#   pinned so a later CLI default does not change new apps unseen. 0.9.0-beta+ (--help lists `update`): `app create
+#   --target-version` the pin, or the MENDIX_ENGINE/MENDIX_METAMODEL value set in the shell, which 0.9 itself ignores (one
+#   line says so). 0.0.11 (command groups) with neither variable set: init exports MENDIX_ENGINE=<pin> and says so; a set
+#   value (11.17, 11.16, 11.12) is kept. An existing app is never re-created or upgraded: the CLI opens it in its own engine.
 #   holds it, and install the UI starter kit (bin/ui-kit.sh: app shell layout, user bar, theme rules, phone nav).
 #   Without --blank an existing app is left exactly as it is (a harness arm already ran its blank-fix).
 #
@@ -65,11 +66,15 @@ MPR="$(find_mpr)"
 if [ -z "$MPR" ] && [ -n "$BLANK" ]; then
   [ -x "$MENDIX" ] || { echo "init: no mendix at $MENDIX (the CLI is expected at \${MENDIX_ENGINE_DIR:-~/Mendix/engine}/mendix-cli/mendix; move it there or set MENDIX_BIN)" >&2; exit 2; }
   mendix_cmds  # MX_CREATE, MX_RUN: 0.0.11-beta's groups or 0.0.7's flat names (project-bin/mendix-bin.sh)
-  if [ "$MX_FORM" = groups ] && [ -z "${MENDIX_ENGINE:-}" ] && [ -z "${MENDIX_METAMODEL:-}" ]; then
-    MENDIX_ENGINE=11.18; export MENDIX_ENGINE
-    say "MENDIX_ENGINE=11.18 for the blank app: the version the kit is checked on (MxBuild: mendix toolchain download 11.18.0; set MENDIX_ENGINE to choose)"
+  set --  # app create's engine: --target-version on 0.9 (MENDIX_ENGINE is not read there), the shell's variable before it
+  if [ "${MX_ENGINE_SEL:-env}" = app ]; then
+    set -- --target-version "${MX_ENGINE_IGNORED:-$MXTK_ENGINE_PIN}"
+    [ -z "${MX_ENGINE_IGNORED:-}" ] || say "app create --target-version $MX_ENGINE_IGNORED (from MENDIX_ENGINE/MENDIX_METAMODEL, which this CLI does not read)"
+  elif [ "$MX_FORM" = groups ] && [ -z "${MENDIX_ENGINE:-}" ] && [ -z "${MENDIX_METAMODEL:-}" ]; then
+    MENDIX_ENGINE=$MXTK_ENGINE_PIN; export MENDIX_ENGINE
+    say "MENDIX_ENGINE=$MXTK_ENGINE_PIN for the blank app: the version the kit is checked on (MxBuild: mendix toolchain download $MXTK_ENGINE_PIN.0; set MENDIX_ENGINE to choose)"
   fi
-  "$MENDIX" $MX_CREATE --app-name "$BLANK" --output-dir "$PROJECT_DIR/app" >/dev/null
+  "$MENDIX" $MX_CREATE --app-name "$BLANK" --output-dir "$PROJECT_DIR/app" ${1+"$@"} >/dev/null
   MPR="$(find_mpr)"; [ -n "$MPR" ] || { echo "init: $MX_CREATE made no .mpr" >&2; exit 2; }
   say "created blank app ${MPR#"$PROJECT_DIR"/}"
   if [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ]; then

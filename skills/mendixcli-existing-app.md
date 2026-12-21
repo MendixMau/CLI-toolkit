@@ -25,8 +25,10 @@ from a really older project (the older versions were faked in the metadata), mac
 ## Open an existing app cold
 1. The CLI opens a project in the engine of its own version when it holds one: an 11.16.1 app is read and written as
    11.16 (`check` note "read as 11.16.0"), no upgrade. With no matching engine it takes the next newer one it holds,
-   read-only until an upgrade save (a 10.24.0 app opens in 11.12): the STOP row above. `MENDIX_ENGINE` or
+   read-only until an upgrade save (a 10.24.0 app opens in 11.12): the STOP row above. On 0.0.11 `MENDIX_ENGINE` or
    `--engine` (0.0.7: `MENDIX_METAMODEL`, `--metamodel`) forces an engine (11.17 on an 11.16.1 app: read-only, a save upgrades it).
+   0.9.0-beta has neither (`--engine` is exit 2, `MENDIX_ENGINE` is ignored): upgrade on purpose with
+   `bin/mendix-gate.sh upgrade <version>` (`app convert --target-version`, then the stale CLI cache removed).
 2. Start the MCP server **with the project**: `mendix mcp serve <App.mpr> --http …` (`bin/mendix-serve.sh` does).
    A server started without one and `(load-project "<path>/App.mpr" 'App)` (0.0.11: `open-app!`) in `apply` opened the
    11.16.1 app in the 11.17 engine, read-only (MML5012 on the first write). It in `read` is MML1012.

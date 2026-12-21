@@ -100,8 +100,9 @@ Every downstream step then reports as a feature failure. Measured 2026-08-31 on 
 
 ## TS-15 (§2, §4 register, §5, §6) — Unit, Trace and container text for a project that has one
 
-Moved 2026-12-16 (lean baseline trim, second pass). Mendix CLI has no unit runner, no OTel and no container
-route, so this text cannot fire on it; it stays verbatim for a project that has one of them.
+Moved 2026-12-16 (lean baseline trim, second pass). Mendix CLI has no OTel and no container route; since
+0.9.0-beta and Mendix 11.18 it has a unit runner (native testflows, `bin/mendix-gate.sh test`), so the Unit text
+below applies again. It stays verbatim.
 
 **From §2 (who chooses the optional parts):**
 

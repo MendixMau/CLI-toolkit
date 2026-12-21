@@ -1,9 +1,9 @@
 ---
 name: mendixcli-gotchas
-description: Mendix CLI 11.16 (formerly HAM) traps met in practice, each with its fix. Read before the first row of Stage 5, before dispatching a build helper, and when a Mendix CLI call or an app start fails in a way the server skills do not explain.
+description: Mendix CLI (formerly HAM; pinned 0.9.0-beta, Mendix 11.18) traps met in practice, each with its fix. Read before the first row of Stage 5, before dispatching a build helper, and when a Mendix CLI call or an app start fails in a way the server skills do not explain.
 ---
 
-# Mendix CLI gotchas (11.16.1, CLI at ~/Mendix/engine/mendix-cli/mendix)
+# Mendix CLI gotchas (0.9.0-beta, Mendix 11.18; the CLI bin/mendix-bin.sh resolves)
 
 Status per line: **V 11.16** = reproduced on Mendix CLI 11.16.0 + Studio Pro 11.16.0 Beta on 2026-11-05 (blank app);
 **V 11.16.1 model** = checked on 11.16.1 through `run-lisp`, `check` and MCP only; **UNVERIFIED 11.16.1** = needs a build or run, which this Mac cannot do yet (no MxBuild 11.16.1 for macOS arm64, see the toolchain section); an entry tagged only V 11.16 was seen on 11.16.0 and is not re-checked;
@@ -22,31 +22,30 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
   project scripts find it. A staged rc.10 toolchain (`MENDIX_TOOLCHAIN=…/toolchain-11.16-rc10`) builds but its
   `app run` fails "Specified 'target' is invalid": don't use it (B-9). Java 25:
   `/Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home`. (V 11.16)
-- **0.0.11-beta put every command in a group, with no aliases** ("unknown command check"): `app check|create|build|run|test`,
-  `script run|check|repl|format`, `mcp serve`, `skills list|show|search`, `legacy <mx command>` (`show-java-version`,
-  `merge`, `module-import`, `convert`, ...), `engines`. `MENDIX_ENGINE`/`--engine` replace `MENDIX_METAMODEL`/`--metamodel`,
-  which 0.0.11 ignores without a word. Gone: `--legacy`, `--rich`, `MENDIX_OUTPUT`, `--ham-codes`, `export-skills`,
-  `show-conversion-diagnostics`. The bin/ scripts pick either form (`mendix_cmds` in `bin/mendix-bin.sh`). Scheme:
-  `diagnostics-of` is `diagnostics`, `allow-page!`/`allow-microflow!` are `allow!`, `branch!`/`merge!` are
-  `create-branch!`/`merge-branch!`, `replace-microflow!` is `set-microflow!`, `(projects)` is `(apps)`, `load-project` is
-  `open-app!`; the MCP argument `project` is `app`; a save ends `(saved #t)`, not `(saved saved)`. Lines below keep the
-  command names of the version they were verified on. (V 0.0.11-beta, 2026-12-16)
-- **Mendix 11.18 (new apps) needs nothing new**: JDK 25 as 11.16/11.17, MxBuild `toolchain download 11.18.0`. An 11.17 app
-  is not upgraded: the CLI picks its engine from the app, and a save keeps 11.17.1. (V 0.0.11-beta, 2026-12-21)
-- `mendix <command> --help` documents every command. 0.0.4-beta renamed `run-lisp`/`check-lisp` to `run-scheme`/`check-scheme`
-  (same flags; the old names are "unknown command"; `bin/row.sh` picks via `mendix_lang`) and the toolchain commands to
-  `toolchain list|find|set|download`. 11.16.1 names: `run-lisp MPR [SCRIPT] [-e forms]` (project is
-  positional; `--project`/`-p` are gone), `check-lisp SCRIPT --mpr-file MPR`, `run-mcp-server MPR --http --port N`,
-  `run-app MPR`, `create-portable-package MPR -o x.zip`, `export-skills <dir>`, `show-toolchain|find-toolchain|set-toolchain`,
-  `download-toolchain`. `--check` is now `-n/--dry-run`. Exit codes: 0 ok, 100 bad arguments, 111 project not found,
-  200 output not writable, 300 failed, 400 unsupported version; `check` returns a bitmask (1 errors, 2 warnings,
-  4 deprecations, 8 best practice) unless `--fail-on <level>` (then 0/1). The gate uses `--gnu --fail-on error`. (V 11.16.1)
-- **Toolchain on 11.16.1**: MxBuild must be 11.16.1 or a later 11.16 patch. Studio Pro 11.16.0 Beta is refused (MML2005,
-  `create-portable-package`, `run-app`, `(start-app!)`, `(check-build)`); a project saved by the 11.16.1 CLI is refused
-  by the 11.16.0 CLI. `MENDIX_TOOLCHAIN` wins over `MENDIX_STUDIO_PRO_ROOT`. `mendix download-toolchain` FAILS on macOS
-  arm64 (exit 44, the CDN has Linux and Windows only); the dev build's own archive goes in via `install.sh --toolchain <dir>`.
-  **`~/.local/share/mendix-cli/toolchains.txt` is shared by both CLI builds**: set `MENDIX_HOME` to a separate folder
-  when you test, or you change what the live build uses. (V 11.16.1)
+- **The kit is pinned to Mendix CLI 0.9.0-beta and Mendix 11.18** (V 0.9.0-beta, field run 2026-12-21). Detail, timings, and
+  the 0.0.11 and 11.16.1 command maps that stood here: `ham/CLI-0.9-DIFF.md`. Commands are 0.0.11's groups; the bin/
+  scripts pick per version (`mendix_cmds`). `--engine`, `engines` and `MENDIX_ENGINE` are gone: `mendix --engine 11.17
+  toolchain list` is `error: unknown command --engine` (exit 2), and `MENDIX_ENGINE=11.17` is ignored without a word, so
+  the app's own engine runs. A version is chosen only by `app create|convert --target-version 11.18` (convert was `--to`).
+  11.18 needs nothing new (JDK 25 as 11.16/11.17); an existing 11.17 app is not upgraded: a save keeps 11.17.1.
+- **A script run's exit 0 is not clean.** A saved transaction that adds errors exits 0 (they sit in `(diagnostics (new ...))`);
+  removing an entity's last access rule gave only `warning CW8437`, dry run exit 0, while `app check` and MxBuild report 21
+  `CE2729`. The verdict is `bin/mendix-gate.sh check` (the full `app check`) after every row.
+- **Upgrade with `bin/mendix-gate.sh upgrade 11.18`**: `app convert -p`, then it deletes `.mendix-cache/cli/cache`. Without
+  that, the first write after the convert failed `MML5008 "Catalog is an imported module"` on the app's own module.
+- **`app build` exits 9 on MxBuild errors** (`error: MxBuild failed with exit code 3`; its help says 64) and writes
+  `<out>.errors.json`; exit 12 is no MxBuild (`mendix toolchain download 11.18.0`, 816 MB, ~11 s; the 11.17 workaround is
+  obsolete). A first build can die `Component Host failed to start within the expected time` (exit 64): the gates retry
+  once. `DENO_NO_UPDATE_CHECK=1` (set by `bin/mendix-bin.sh`) did not stop Deno calling dl.deno.land.
+- **Testflows are the unit rung**: `bin/mendix-gate.sh test <Module>` (`mendix app test --json`, ~60 s a call). Exit 0 with
+  `No testflows found in the app` is PENDING, never PASS; exit 3 `The app has no testflow named '...'` is a fault. Form:
+  `(create-microflow! 'M '(testflow M.TEST_x (1 assert "1 + 1 = 2" "Expected 2, got {1}" "toString(1 + 1)") (2 end)))`.
+- **One writer.** An open app (`mcp serve`, Studio Pro) holds `<App>.mpr.lock`; a second writer gets `is already open in
+  another process (5181)`, exit 7. `row.sh apply` and `mendix-gate.sh layout|upgrade` refuse before that.
+- **Module protection is partial**: a write to an imported module is `MML5008`, exit 64 (report its two remedies; never
+  wrap in `allow-marketplace-writes` unasked); a private entity used from another module is only `info CI8487`; a call to
+  a private microflow, nothing; `(add-attribute! 'System.User ...)` is accepted (a bug).
+- **A second CLI install gets its own `MENDIX_HOME`**: `toolchains.txt` there is shared, so a side-by-side test changes what the live build uses. (V 11.16.1, 0.9.0-beta)
 - **Linux host (x64 or arm64): JDK 25 is mandatory.** Without it `check` fails `CE6208 ... Java 25` and packaging fails `System Java 25 is required`.
   Fix: `apt-get install openjdk-25-jdk-headless`; the scripts find it through `bin/mendix-java.sh` (the major per app, see Server and sessions). (V 11.16.1 Linux x64, L-18)
 - **Linux host with the native CLI: skip the container.** `MENDIX_BIN=<cli>/mendix`; `mendix-container.sh up` then does nothing. The container route was written for macOS + colima; it is proven on Linux x86_64 only (macOS/colima and arm64 unproven). (V 11.16.1, L-25)
@@ -150,11 +149,9 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
   made by `bin/init-project.sh --blank` gets 1-3 from init. **What you do:** after every constant change and every
   Marketplace import, send `bin/mendix-constants.sh body` through `apply` (it uses the harness
   `tools/mfconst-sync.scm` when present), then `(save!)` alone, or the next start exits 104 again.
-- **`start-app!` is also listed by `run-lisp` on 11.16.1** (MCP-only on 11.16.0, B-6); both refuse without MxBuild 11.16.1
-  (MML2005); with it (`mendix download-toolchain`) `start-app!` works (V 11.16.1, Linux). Use MCP for the normal start. The shell route is `mendix app run app/App.mpr` (prints the URL, runs until
-  Ctrl-C). (V 11.16.1 for the refusal)
-- **The normal start keeps the data** (lead only). 0.0.11: `(start-app!)` (keeping data is the default; `'keep-data`
-  is refused, MML2002), answering `applied reload` ~7 s, `restart` ~20 s, `styling` 0.4 s. 11.16.x: `(start-app! 'keep-data)`;
+- `start-app!` in `run-lisp` on 11.16.0/11.16.1 (B-6): moved to `ham/CLI-0.9-DIFF.md` ("Moved here").
+- **The normal start keeps the data** (lead only). 0.x (0.0.11, 0.9): `(start-app!)` (keeping data is the default; 0.0.11 refuses `'keep-data`,
+  MML2002; 0.9 empties it with `'fresh-data`), answering `applied reload` ~7 s, `restart` ~20 s, `styling` 0.4 s. 11.16.x: `(start-app! 'keep-data)`;
   a bare `(start-app!)` there empties the database (`ham/SMOKE-LINUX-11.16.1.md`). The first start builds (~10-60 s). It needs the saved project: `(save!)` first. It returned the
   sign-in accounts WITH PASSWORDS on 11.16.0 (on 11.16.1 the result lists only the user names, no passwords: V 11.16.1): summarise the result (URL, applied), never paste it into a file, report or commit.
   `(app-status)`, `(app-log 'error)`, `(stop-app!)`. Run dir and log: `.mendix-cache/cli/run/`. (V 11.16)
@@ -196,13 +193,7 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
 
 ## Found in arm H (2026-11-06)
 
-- **FIXED on 11.16.1 (model side): JSON structure, import/export mapping, Send REST request.** `create-json-structure!`,
-  `create-import-mapping!`, `create-export-mapping!`, `create-consumed-rest-service!` with `send-rest`, and
-  `create-published-rest-service!` exist and ran clean in `run-lisp` (published REST: repair it, see Writing the model); prefer them to the Java route below, which was the
-  11.16.0 workaround (runtime behaviour UNVERIFIED 11.16.1). Old text: a working route is a Java
-  action pair written on disk (`javasource/<module>/actions/X.java`, class `extends UserAction<T>`, constructor
-  `(IContext context, java.lang.String _param)`) declared with `create-java-action!`: one does the HTTP GET, one flattens
-  JSON into a non-persistent row entity. MxBuild compiles them (gate build PASS). (V 11.16)
+- JSON structure, mappings and Send REST request work on 11.16.1+ (the 11.16.0 Java-action route): `ham/CLI-0.9-DIFF.md` ("Moved here").
 - **Login widgets are refused on web pages**: LoginIdTextBox, PasswordTextBox, ValidationMessage, LoginButton give
   CE0572 (React client) and CE6086. The sign-in screen is `theme/web/login.html`; keep its element ids
   (usernameInput, passwordInput, loginButton, loginMessage); the runtime's login_i18n.js re-labels it ("Aanmelden"). (V 11.16)

@@ -1,0 +1,6 @@
+Mendix CLI 0.9.0-beta (2026-12-16, 6d45dc98dcaf)
+
+Supported versions to save                    : 11.12.9, 11.16.1, 11.17.1, 11.18.0
+Oldest version that can be read and converted : 9.0.0
+
+Report problems at https://github.com/mendix/mendix-cli/issues

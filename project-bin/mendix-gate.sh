@@ -8,7 +8,20 @@
 #          ~90 s on a blank app. After each module's last row, before every app start for a test, and at
 #          Stage 6/7 close. The output dir is a NEW mktemp dir outside the project: a build whose output sat next to
 #          the project once deleted the whole project folder. The ~370 MB zip is deleted afterwards unless --keep.
+#          Exit 0 with a zip is not enough: a non-zero exit (0.9 says 9 for "MxBuild failed", its help says 64) or
+#          MxBuild's <out>.errors.json listing an error is FAIL. "Component Host failed to start" (MxBuild 11.18.0's
+#          web-extension host, seen on a first build) is retried once.
 #   all    check, then build.
+#   test [<Module>|<Module.TEST_x>]... [--configuration <name>]  the unit rung: `mendix app test <mpr> ... --json`
+#          (native testflows, Mendix 11.18+; builds and starts the app, ~55 s a call, so name a module, not each test).
+#          PASS only on exit 0 AND passed >= 1 with 0 failed/errors. No testflows ("No testflows found", exit 0) is
+#          PENDING (exit 3), never green. Exit 1: FAIL with each failed/errored test and its assertion message. Exit 3
+#          (a named testflow does not exist) or any other code: COULD NOT RUN (exit 2). One runtime at a time: the run
+#          uses the configuration's ports (MXTK_TEST_CONFIGURATION names one), so stop the warm app first if they clash.
+#   upgrade <version>  `mendix app convert --target-version <version> -p` (0.0.11: --to) on the app folder, then deletes
+#          .mendix-cache/cli/cache (after an in-place convert 0.9.0-beta refused writes to the app's own modules as
+#          "imported", MML5008, until it was gone), then the check gate. A WRITE: refused while a server or another
+#          writer holds the app.
 #   layout [--domain-models]  Studio Pro's auto layout (bin/layout-app.scm) on every microflow/nanoflow/rule of the app's own
 #          modules, then (save!) and check. A WRITE: the lead only, at module close and at Stage 6 start; refused on check
 #          errors and while bin/mendix-serve.sh holds the project (then: layout --body through apply, (save!), check).
@@ -36,7 +49,12 @@
 #
 # Both read the saved files, so they work while bin/mendix-serve.sh holds the project. (save!) first: an unsaved
 # change is not gated. Every run appends one line to docs/progress/GATE-LOG.tsv (time, row, gate, result, seconds).
-# Exit: 0 pass · 1 gate failed (errors listed) · 2 could not run.
+# Exit: 0 pass · 1 gate failed (errors listed) · 2 could not run · 3 test: PENDING (no testflows).
+# ONE WRITER (layout, upgrade): <App>.mpr.lock held by another process (Studio Pro, an MCP server this kit did not start)
+# refuses the write before it starts (mendix_lock_check in bin/mendix-bin.sh); a CLI exit 7 reads the same way.
+# A script run's exit 0 is never "clean": a saved transaction that adds errors exits 0, and a security gap showed only as
+# a warning in its report (CW8437) while app check and MxBuild found 21 CE2729 errors. The check gate is the full
+# `app check`, after every row (SPIKE-118, 0.9.0-beta).
 # MERGE MARKER: check and build FAIL, before the CLI runs, while a `modeler-merge-marker` file sits beside the .mpr
 # the gate resolved (find_project_mpr: ./, app/, apps/<App>/ or MENDIX_PROJECT). `mendix legacy merge` (0.0.7: `merge`) writes that 0-byte
 # file on a conflict it cannot resolve (exit 2, "1 conflict left in MINE, which keeps mine's side"); `mendix check`
@@ -185,7 +203,7 @@ PYEOF
 # `release-strip <app.zip|dir>`: the strip alone (a package made by hand; tests/wave2/test-release-strip.sh). No CLI needed.
 if [ "${1:-}" = release-strip ]; then [ -n "${2:-}" ] || { echo "usage: $0 release-strip <app.zip|unzipped package dir> [<dev-admin-pw file>]" >&2; exit 2; }; release_strip "$2" ${3:+"$3"}; exit $?; fi
 . "$(dirname "$0")/mendix-bin.sh"; resolve_mendix_bin || true
-[ -x "$MENDIX" ] && { mendix_cmds 2>/dev/null || true; }  # MX_CHECK...; absent in an edited older mendix-bin.sh: ${MX_CHECK:-check}
+[ -x "$MENDIX" ] && { mendix_cmds 2>/dev/null || true; command -v mendix_engine_note >/dev/null 2>&1 && mendix_engine_note; }  # MX_CHECK...; absent in an edited older mendix-bin.sh: ${MX_CHECK:-check}
 case "$MENDIX" in *mendix-linux) ;; *) . "$(dirname "$0")/mendix-java.sh"; resolve_java25 || exit 2 ;; esac  # container mode never uses the host JDK
 if [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ]; then
   # newest installed Studio Pro 11.16.x (the glob sorts 11.16.0 before 11.16.1); the CLI 11.16.1 refuses 11.16.0 and says so.
@@ -197,8 +215,12 @@ fi
 [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ] || export MENDIX_STUDIO_PRO_ROOT
 if command -v find_project_mpr >/dev/null 2>&1; then mpr=$(find_project_mpr "$root"); else mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr "$root"/app/*.mpr 2>/dev/null | head -1)}; fi  # an older, project-edited mendix-bin.sh lacks find_project_mpr
 what=${1:-}; shift 2>/dev/null
-row="-"; keep=0; run=0; dms="#f"; body=0
-for a in "$@"; do case "$a" in --keep) keep=1 ;; --run) run=1 ;; --domain-models) dms="#t" ;; --body) body=1 ;; *) row=$a ;; esac; done
+row="-"; keep=0; run=0; dms="#f"; body=0; tests=""; tcfg=${MXTK_TEST_CONFIGURATION:-}; nextcfg=0
+for a in "$@"; do
+  if [ $nextcfg = 1 ]; then tcfg=$a; nextcfg=0; continue; fi
+  case "$a" in --keep) keep=1 ;; --run) run=1 ;; --domain-models) dms="#t" ;; --body) body=1 ;; --configuration) nextcfg=1 ;;
+    *) row=$a; tests="$tests $a" ;; esac
+done
 command -v mendix_scm >/dev/null 2>&1 || mendix_scm() { sed 's/(diagnostics /(diagnostics-of /g'; }  # an older mendix-bin.sh: 0.0.7
 layout_scm() { sed "s|@@DOMAIN_MODELS@@|$dms|" "$(dirname "$0")/layout-app.scm" | mendix_scm; }
 if [ "$what" = layout ] && [ $body = 1 ]; then layout_scm | grep -v '^(import'; exit $?; fi  # the script for MCP apply
@@ -331,9 +353,17 @@ do_build() {
   out_dir=$(mktemp -d "${TMPDIR:-/tmp}/mendix-gate.XXXXXX") || return 2
   case "$out_dir/" in "$root"/*|"$(dirname "$root")/") echo "mendix-gate: refusing an output dir in or next to the project" >&2; return 2 ;; esac
   t0=$(date +%s); "$MENDIX" ${MX_BUILD:-create-portable-package} "$mpr" -o "$out_dir/app.zip" > "$out_dir/build.log" 2>&1; rc=$?
+  if [ $rc -ne 0 ] && grep -q 'Component Host failed to start' "$out_dir/build.log"; then
+    echo "mendix-gate: MxBuild's Component Host did not start (exit $rc); retrying once (first-build flake, MxBuild 11.18.0)"
+    mv "$out_dir/build.log" "$out_dir/build-1.log"; rm -f "${out_dir:?}/app.zip" "${out_dir:?}"/*.errors.json
+    "$MENDIX" ${MX_BUILD:-create-portable-package} "$mpr" -o "$out_dir/app.zip" > "$out_dir/build.log" 2>&1; rc=$?
+  fi
   t=$(( $(date +%s) - t0 ))
   [ -d "$(dirname "$mpr")/mprcontents" ] && [ -f "$mpr" ] || { echo "mendix-gate: PROJECT FILES GONE after the build. Restore from git: git checkout -- ." >&2; note build PROJECT-LOST "$t"; return 2; }
-  if [ $rc -eq 0 ] && [ -s "$out_dir/app.zip" ]; then
+  # MxBuild writes <out>.errors.json beside the package (app.errors.json); a listed Error fails the gate whatever the exit.
+  ej=$(ls "$out_dir"/*.errors.json 2>/dev/null | head -1); nerr=0
+  [ -n "$ej" ] && nerr=$(grep -cE '"severity"[[:space:]]*:[[:space:]]*"Error"' "$ej")
+  if [ $rc -eq 0 ] && [ -s "$out_dir/app.zip" ] && [ "$nerr" -eq 0 ]; then
     echo "GATE build PASS (${t}s)"; note build PASS "$t"
     prc=0
     if [ $keep = 1 ] || [ $run = 1 ]; then
@@ -350,16 +380,82 @@ do_build() {
     if [ $keep = 1 ]; then echo "package: $out_dir/app.zip"; elif [ $prc = 0 ]; then rm -rf "$out_dir"; else rm -f "$out_dir/app.zip"; fi
     return $prc
   fi
-  echo "GATE build FAIL (exit $rc, ${t}s). Errors:"
+  echo "GATE build FAIL (exit $rc, ${t}s${ej:+, $nerr error(s) in $(basename "$ej")}). Errors:"
   grep -E 'error|Error|CE[0-9]{4}|FAILED' "$out_dir/build.log" | grep -v WebExtensionsRunner | head -40
-  if grep -qi 'No MxBuild toolchain' "$out_dir/build.log"; then
-    if [ "${MX_FORM:-}" = groups ]; then  # 0.0.11-beta: MxBuild 11.18.0 on the CDN since 2026-12-21 (404 on 12-16); 11.17 apps are 11.17.1
-      echo "hint: no MxBuild yet. On Linux run \`$MENDIX toolchain download 11.18.0\` once (~820 MB) for an 11.18 app (the kit's default), \`toolchain download 11.17.1\` for an 11.17 app: this CLI writes 11.17 apps as 11.17.1 and refuses an 11.17.0 MxBuild (\`$MENDIX toolchain list\` names each). On macOS install Studio Pro or use bin/mendix-container.sh."
+  if [ $rc -eq 12 ] || grep -qi 'No MxBuild toolchain' "$out_dir/build.log"; then
+    if [ "${MX_FORM:-}" = groups ]; then  # 0.0.11/0.9: MxBuild per app version from the CDN; 11.18.0 is there since 2026-12-21
+      echo "hint: no MxBuild yet. On Linux run \`$MENDIX toolchain download <the app's Mendix version>\` once (~820 MB, ~11 s): 11.18.0 for an 11.18 app (the kit's default), 11.17.1 for an 11.17 app (this CLI writes 11.17 apps as 11.17.1 and refuses an 11.17.0 MxBuild; \`$MENDIX toolchain list\` names each). On macOS install Studio Pro or use bin/mendix-container.sh."
     else
       echo "hint: no MxBuild yet. On Linux run \`$MENDIX toolchain download\` once (~820 MB); on macOS install Studio Pro 11.16.1+ or use bin/mendix-container.sh."
     fi
   fi
   echo "full log: $out_dir/build.log"; note build FAIL "$t"; rm -f "$out_dir/app.zip"; return 1
+}
+
+# lock_ok: refuse a write while another writer holds <App>.mpr.lock (the pid of the server bin/mendix-serve.sh started is ours).
+lock_ok() {
+  command -v mendix_lock_check >/dev/null 2>&1 || return 0  # an edited older mendix-bin.sh: the CLI's own exit 7 still refuses
+  mendix_lock_check "$mpr" "$(cat "$root/.mendix-serve/server.pid" 2>/dev/null)" && return 0
+  echo "GATE $1 REFUSED: another writer holds the app; nothing written"; note "$1" REFUSED 0; return 1
+}
+
+# do_test: the testflow gate (header). The JSON goes to a temp dir; stdout's report and stderr's runtime log to test.log.
+do_test() {
+  merge_marker test || return 1
+  [ -n "${MX_TEST:-}" ] || { echo "GATE test COULD NOT RUN: this Mendix CLI has no app test (0.0.11-beta or later runs native testflows)"; note test FAULT 0; return 2; }
+  out_dir=$(mktemp -d "${TMPDIR:-/tmp}/mendix-gate.XXXXXX") || return 2
+  t0=$(date +%s); i=0
+  while :; do
+    # shellcheck disable=SC2086  # $tests: the names the person gave, one word each
+    "$MENDIX" $MX_TEST "$mpr" $tests ${tcfg:+--configuration "$tcfg"} --json "$out_dir/tests.json" > "$out_dir/test.log" 2>&1; rc=$?
+    [ $rc -ne 0 ] && [ $i = 0 ] && grep -q 'Component Host failed to start' "$out_dir/test.log" || break
+    echo "mendix-gate: MxBuild's Component Host did not start (exit $rc); retrying once (first-build flake, MxBuild 11.18.0)"; i=1
+  done
+  t=$(( $(date +%s) - t0 ))
+  j="$out_dir/tests.json"; num() { grep -oE "\"$1\"[[:space:]]*:[[:space:]]*[0-9]+" "$j" 2>/dev/null | head -1 | grep -oE '[0-9]+$'; }
+  np=$(num passed); nf=$(num failed); ne=$(num errors); np=${np:-0}; nf=${nf:-0}; ne=${ne:-0}
+  what="${tests# }"; what=${what:-all testflows}
+  case $rc in
+    0) if [ "$np" -ge 1 ] && [ "$nf" -eq 0 ] && [ "$ne" -eq 0 ]; then
+         echo "GATE test PASS: $np passed, 0 failed, 0 errors ($what, ${t}s)"; note test PASS "$t"; rm -rf "${out_dir:?}"; return 0
+       fi
+       echo "GATE test PENDING: no testflow ran ($what: $(grep -m1 -E 'No testflows' "$out_dir/test.log" || echo "$np passed")); a gate with nothing to run is not green. Write one with (testflow M.TEST_x ... (n assert \"expr\" \"msg\")) in create-microflow!, then re-run"
+       note test PENDING "$t"; rm -rf "${out_dir:?}"; return 3 ;;
+    1) echo "GATE test FAIL: $np passed, $nf failed, $ne errors ($what, ${t}s)"
+       if py=$(find_py); then "$py" -c 'import json,sys
+for x in json.load(open(sys.argv[1])).get("tests", []):
+    if x.get("status") != "passed":
+        print("  %s %s: %s" % (x.get("status"), x.get("id"), x.get("message") or ""))
+        for a in x.get("assertions") or []:
+            if not a.get("passed"): print("    assert: %s" % a.get("message"))' "$j" 2>/dev/null
+       else grep -E 'failed|error' "$out_dir/test.log" | grep -v WebExtensionsRunner | head -20; fi
+       echo "results: $j"; note test FAIL "$t"; return 1 ;;
+    3) echo "GATE test COULD NOT RUN (exit 3): $(grep -m1 'error:' "$out_dir/test.log") (a named testflow or module does not exist: a fault, never a pass)"; note test FAULT "$t"; rm -rf "${out_dir:?}"; return 2 ;;
+    7) echo "GATE test COULD NOT RUN (exit 7): another writer holds the app ($(basename "$mpr").lock)"; note test FAULT "$t"; rm -rf "${out_dir:?}"; return 2 ;;
+    *) echo "GATE test COULD NOT RUN (exit $rc, ${t}s):"; grep -E 'error|ERROR|CRITICAL' "$out_dir/test.log" | grep -v WebExtensionsRunner | head -15
+       echo "full log: $out_dir/test.log"; note test FAULT "$t"; return 2 ;;
+  esac
+}
+
+# do_upgrade <version>: in-place convert, then the stale cache out, then the check gate (header).
+do_upgrade() {
+  v=$row; case "$v" in [0-9]*.[0-9]*) ;; *) echo "usage: $0 upgrade <Mendix version, e.g. 11.18>" >&2; return 2 ;; esac
+  [ "${MX_FORM:-}" = groups ] && [ -n "${MX_TARGET:-}" ] || { echo "GATE upgrade COULD NOT RUN: needs Mendix CLI 0.0.11-beta or later (app convert)"; return 2; }
+  merge_marker upgrade || return 1
+  if "$(dirname "$0")/mendix-serve.sh" status >/dev/null 2>&1; then
+    echo "mendix-gate: the MCP server holds the project; (save!), bin/mendix-serve.sh stop, then upgrade" >&2; return 2
+  fi
+  lock_ok upgrade || return 1
+  app=$(cd "$(dirname "$mpr")" && pwd); ulog=$(mktemp "${TMPDIR:-/tmp}/mendix-gate-upgrade.XXXXXX") || return 2
+  t0=$(date +%s); "$MENDIX" app convert "$MX_TARGET" "$v" -p "$app" > "$ulog" 2>&1; rc=$?; t=$(( $(date +%s) - t0 ))
+  if [ $rc -ne 0 ]; then
+    [ $rc = 7 ] && echo "another writer holds the app (exit 7)"
+    echo "GATE upgrade FAIL (exit $rc, ${t}s):"; tail -15 "$ulog"; rm -f "$ulog"; note upgrade FAIL "$t"; return 1
+  fi
+  grep -E '^Saved |warnings, .*errors' "$ulog" | head -2; rm -f "$ulog"
+  [ -d "$app/.mendix-cache/cli/cache" ] && rm -rf "${app:?}/.mendix-cache/cli/cache" \
+    && echo "upgrade: removed .mendix-cache/cli/cache (after convert a stale cache read the app's own modules as imported, MML5008)"
+  echo "GATE upgrade PASS: Mendix $v (${t}s)"; note upgrade PASS "$t"; do_check
 }
 
 # do_layout: bin/layout-app.scm through one script run (run-scheme before 0.0.11) with (save!) last, only from a 0-error check and only when the run
@@ -373,6 +469,7 @@ do_layout() {
   if "$(dirname "$0")/mendix-serve.sh" status >/dev/null 2>&1; then
     echo "mendix-gate: the MCP server holds the project; (save!), then apply 'bin/mendix-gate.sh layout --body', then (save!) alone when its (errors) is (), then bin/mendix-gate.sh check $row" >&2; return 2
   fi
+  lock_ok layout || return 1
   cout=$("$MENDIX" ${MX_CHECK:-check} "$mpr" --gnu --fail-on error 2>&1); crc=$?
   # exit 1 is "errors found" only with a diagnostics summary: an .mpr check cannot open also exits 1 (SqliteFailure, 0.0.7-beta)
   [ $crc = 1 ] && ! echo "$cout" | grep -qE 'mendix (app )?check: diagnostics: [1-9][0-9]* error' && crc=2
@@ -392,6 +489,7 @@ do_layout() {
     # the save trailer: (saved saved) on 0.0.7-beta, (saved #t) on 0.0.11-beta
     *"(revisions 0 0)"*"(saved saved)"*|*"(revisions 0 0)"*"(saved #t)"*) echo "layout: PASS (no change): ${res:-nothing moved} (${t}s); nothing written, no check, no GATE-LOG row" ;;
     *"(saved saved)"*|*"(saved #t)"*) echo "GATE layout PASS: ${res:-laid out} (${t}s); saved"; note layout PASS "$t"; do_check ;;
+    *"already open in another process"*) echo "GATE layout REFUSED: another writer holds the app (exit 7); nothing saved"; note layout REFUSED "$t"; return 1 ;;
     *) echo "$out" | tail -20; echo "GATE layout FAIL: the run failed or left errors; nothing saved"; note layout FAIL "$t"; return 1 ;;
   esac
 }
@@ -399,7 +497,9 @@ do_layout() {
 case "$what" in
   check) do_check ;;
   build) do_build ;;
+  test) do_test ;;
+  upgrade) do_upgrade ;;
   all) do_check || exit $?; do_build ;;
   layout) do_layout ;;
-  *) echo "usage: $0 check|build|all|layout [<row>] [--keep] [--run] [--domain-models] [--body]" >&2; exit 2 ;;
+  *) echo "usage: $0 check|build|all|layout [<row>] [--keep] [--run] [--domain-models] [--body] | test [<Module>|<Module.TEST_x>]... [--configuration <name>] | upgrade <version>" >&2; exit 2 ;;
 esac

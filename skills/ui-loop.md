@@ -164,9 +164,9 @@ what make it cheap. The look then showed that a class set on the page changed no
 not the page, decides the form orientation: the first row of the table below, met on the first attempt.
 
 On Mendix CLI the loop per page is: `read` dry run, `apply`, `(save!)`, `bin/mendix-gate.sh check`, then
-0.0.11: `(start-app!)`; 11.16.x: `(start-app! 'keep-data)` through `apply` (the lead's MCP client only, see `dispatching.md`), journey to the page,
+0.x: `(start-app!)`; 11.16.x: `(start-app! 'keep-data)` through `apply` (the lead's MCP client only, see `dispatching.md`), journey to the page,
 screenshot, four questions. No watch loop (`run --local --watch`, `--watch-compat`) and no Docker route: **every
-model change needs a `start-app!`**; on a running 0.0.11 app it reloads in ~7 s (`mendixcli-gotchas.md`). `(app-status)` says whether the app runs.
+model change needs a `start-app!`**; on a running 0.x app it reloads in ~7 s (`mendixcli-gotchas.md`). `(app-status)` says whether the app runs.
 
 **A stale runtime looks like a defect.** Before diagnosing any of these right after a save, restart the app
 and re-run once:
