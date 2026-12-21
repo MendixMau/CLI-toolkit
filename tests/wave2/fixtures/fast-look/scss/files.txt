@@ -1,0 +1,1 @@
+app/theme/web/_essentials.scss

@@ -62,7 +62,7 @@ Only reach here once 1 and 2 are both clean: real data exists, and the model's o
 grants the field. If the page is still empty, suspect:
 - A stale compiled runtime: the model's security changed but the running app is still
   serving an older build (compare the time of the last `(save!)` with the app start; run `(save!)` then
-  `(start-app! 'keep-data)` again; no Docker route on Mendix CLI)
+  the data-keeping start (`mendixcli-gotchas.md`) again; no Docker route on Mendix CLI)
 - A missing/misconfigured enumeration binding on the widget itself (combobox with a valid
   attribute but no populated option list)
 - A DataGrid2 whole-grid datasource binding pointed at the wrong entity/association

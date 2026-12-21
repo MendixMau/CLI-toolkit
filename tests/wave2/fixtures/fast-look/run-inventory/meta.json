@@ -1,0 +1,33 @@
+{
+ "commit": "c039abd",
+ "dirty": false,
+ "widths": [
+  1280,
+  900,
+  390
+ ],
+ "roles": [
+  "admin",
+  "staff",
+  "partner",
+  "applicant"
+ ],
+ "pages": [
+  "Inventory.Audit_ConfirmFinalize",
+  "Inventory.Audit_Count",
+  "Inventory.Audit_Detail",
+  "Inventory.Audit_Overview",
+  "Inventory.Audit_Start",
+  "Inventory.LineItem_NewEdit",
+  "Inventory.StockLevel_Overview",
+  "Inventory.StorageLocation_Detail",
+  "Inventory.StorageLocation_NewEdit",
+  "Inventory.StorageLocation_Overview",
+  "Inventory.Transfer_Detail",
+  "Inventory.Transfer_NewEdit",
+  "Inventory.Transfer_Overview"
+ ],
+ "changed": false,
+ "target": "Inventory",
+ "at": "2026-12-21T02:51:47"
+}

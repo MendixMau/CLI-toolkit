@@ -87,7 +87,7 @@ Failure: a 14-journey run came back 2 of 14 green, every fault knowable before t
 Before the first click, check the setup yourself and stop on any fault:
 
 - **Credentials:** the run signs in with the real demo password (project secrets route), never the template placeholder; a placeholder locked two demo accounts for ~5 min each (#278). A refused login aborts the suite, it does not fall back to admin.
-- **App up:** probe `baseUrl` (HTTP below 500 = up). If down, restart with `(start-app! 'keep-data)` and read `(app-log 'error)` for why.
+- **App up:** probe `baseUrl` (HTTP below 500 = up). If down, restart with the data-keeping start (`mendixcli-gotchas.md`) and read `(app-log 'error)` for why.
 - **Personas:** every demo user a journey logs in as exists with the role the journey expects (read the demo users and their roles from the model, `(access-view 'M)` and the demo-user rows). One line per missing persona, and the batch does not start. Why: 11 per-row runs each waited about 104 s for a login that could never succeed (19 min, nothing flagged it).
 - **Env:** every variable a journey names in `requiresEnv` is set, reported as one line, those journeys not walked.
 - **Sessions:** leaked sessions fill a trial licence's cap and the next login reads as a wrong password (#287). Restart the runtime to clear the leak; do not loop retries.

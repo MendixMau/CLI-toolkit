@@ -386,6 +386,7 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 
 | Task | Skill to load |
 |---|---|
+| Closing a module's LOOK or re-checking pages after a fix round on Mendix CLI: bin/fast-look.sh <Module> (warm app, parallel capture, dom-check, one tile per page) for an independent reviewer in about a minute; --changed for fix rounds only | `skills/fast-look.md` |
 | Standing up or extending the Playwright e2e harness | `skills/e2e-harness-base.md` |
 | Seed data, test data, demo data or fixtures are needed, or pages come up empty — BEFORE a journey run. Explore the data structure, choose rows by use case, scan for reset/delete actions, derive and measure, interview only the residue, never seed from inside the harness | `skills/fixture-seeding.md` |
 | Wording an unhappy case from a case class (required, length, duplicate, cancel, wrong state, backend down, concurrency, empty result, security posture), or a case that must prove something did NOT happen inside a time window | `skills/unhappy-path-reference.md` |

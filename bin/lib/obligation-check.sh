@@ -71,6 +71,7 @@ process-coherence-pass the coherence obligation is its mark
 monkey-test            runs inside verify-module.sh and lands in its summary
 existing-app-assurance the a-la-carte entry; by definition owes the pipeline nothing
 learned-skill-ux-audit  a technique applied during the LOOK, which already owes a mark
+fast-look              a way to run the LOOK; its report is the look obligation's mark
 learned-skill-scope-delta  a technique, not a pass
 wiring-sweep           the sweep obligation is its mark
 unhappy-path-testing   one final whole-app pass, never per module; gate-check 6's final-unhappy line is its mark

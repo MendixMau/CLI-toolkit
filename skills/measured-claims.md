@@ -174,7 +174,7 @@ journeys in a single invocation.
 
 **Recovery when the cap is hit mid-run** (field recipe, #567 — reported from one project's
 resume notes on a local run with Postgres, not re-measured here; on Mendix CLI the app runs through
-`(start-app! 'keep-data)` and the built-in DB, see `ham/DB-PERSISTENCE.md`). A restart does not help:
+the data-keeping start (`mendixcli-gotchas.md`) and the built-in DB, see `ham/DB-PERSISTENCE.md`). A restart does not help:
 the sessions are rows. On the **local test database only**, with no user you care about signed in:
 
 ```sql
@@ -200,7 +200,7 @@ worthless: it measures the empty fixture, not the app.
 The project's `deployment/data/database/` directory already held the data the app was built
 against, and the old engine's Docker build copied it into the build tree that is bind-mounted into the
 container. Switching the runtime's database type to match that on-disk database made it live at
-zero cost. On Mendix CLI, `(start-app! 'keep-data)` keeps the built-in database between runs; no Docker route. The runtime then confirmed *"No database sync needed"* — the schema matched the model.
+zero cost. On Mendix CLI, the data-keeping start (`mendixcli-gotchas.md`) keeps the built-in database between runs; no Docker route. The runtime then confirmed *"No database sync needed"* — the schema matched the model.
 
 Row counts from the recovered fixture, **from a single project, not replicated** — cited only as
 the order of magnitude a demo-scale fixture has:

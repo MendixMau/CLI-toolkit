@@ -1,0 +1,34 @@
+diff --git a/app/theme/web/_essentials.scss b/app/theme/web/_essentials.scss
+index 691c87f..e02bd62 100644
+--- a/app/theme/web/_essentials.scss
++++ b/app/theme/web/_essentials.scss
+@@ -164 +164,2 @@ $eb-fr-col: minmax(min-content, 1fr);
+-  @include eb-phone-cols(transferGrid, (3, 4), auto $eb-fr-col $eb-fr-col);
++  // R4-05: From, To, Units and Status on the phone (a draft and a completed transfer differ); the date drops
++  @include eb-phone-cols(transferGrid, (0), $eb-fr-col $eb-fr-col auto auto);
+@@ -172,4 +173,5 @@ $eb-fr-col: minmax(min-content, 1fr);
+-  @include eb-phone-cols(openGrid, (0, 3), $eb-name-col auto auto);
+-  @include eb-phone-cols(fulfilledGrid, (0, 3), $eb-name-col auto auto);
+-  @include eb-phone-cols(cancelledGrid, (0, 3), $eb-name-col auto auto);
+-  @include eb-phone-cols(allRequestGrid, (0, 3), $eb-name-col auto auto);
++  // R4-01: the request number and units tell two requests of one agency apart on the phone; the requested date drops
++  @include eb-phone-cols(openGrid, (2), auto $eb-name-col auto auto);
++  @include eb-phone-cols(fulfilledGrid, (2), auto $eb-name-col auto auto);
++  @include eb-phone-cols(cancelledGrid, (2), auto $eb-name-col auto auto);
++  @include eb-phone-cols(allRequestGrid, (2), auto $eb-name-col auto auto);
+@@ -177 +179,2 @@ $eb-fr-col: minmax(min-content, 1fr);
+-  @include eb-phone-cols(distributionGrid, (0, 3, 4, 5), $eb-name-col auto auto);
++  // R4-05: number, partner, units and status on the phone; date, location and delivery drop
++  @include eb-phone-cols(distributionGrid, (2, 3, 4), auto $eb-name-col auto auto);
+@@ -244,0 +248,11 @@ $eb-fr-col: minmax(min-content, 1fr);
++// R4-04 (independent LOOK r4): a popup on a phone sizes to its content (Mendix fixes its height when it opens, before the
++// combo box and the text below it have grown, which cut off the button row), stays inside the screen, and scrolls its body
++// with the button row pinned at the bottom
++@media (max-width: 767.98px) {
++  // centred by top/bottom 0 and auto margins, not a transform: a transform would shift the combo box's fixed-position menu
++  .modal-dialog.mx-window { height: fit-content !important; max-height: calc(100dvh - 32px); top: 0 !important; bottom: 0; margin-top: auto; margin-bottom: auto; }
++  .modal-dialog.mx-window > .mx-window-content { height: auto !important; max-height: calc(100dvh - 32px); }
++  .modal-dialog.mx-window .mx-window-body { min-height: 0; overflow: hidden; padding-bottom: 0; }
++  .modal-dialog.mx-window .mx-window-body .region-content { max-height: calc(100dvh - 88px); overflow-y: auto; }
++  .modal-dialog.mx-window .mx-window-body .mx-dataview-controls { position: sticky; bottom: 0; z-index: 1; background: var(--bg-color-secondary, #fff); padding-bottom: 12px; margin-bottom: 0; }
++}
