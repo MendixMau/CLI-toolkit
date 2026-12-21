@@ -74,6 +74,6 @@ resolve_mendix_bin_report() {  # one line: where from, which file, which version
     if [ "$rc" -ne 0 ]; then echo "mendix CLI: $MENDIX ($MENDIX_SRC) — cannot run (exit $rc): ${v:-no output}"; return 2; fi
     echo "mendix CLI: $MENDIX ($MENDIX_SRC) — ${v:-version unreadable}"; return 0
   fi
-  echo "mendix CLI: NOT FOUND (MENDIX_BIN=${MENDIX_BIN:-unset}; looked at $MENDIX, PATH and ~/.local/bin; install it from the download link you were given, see ham/INSTALL-CLI.md, or set MENDIX_BIN)"; return 2
+  echo "mendix CLI: NOT FOUND (MENDIX_BIN=${MENDIX_BIN:-unset}; looked at $MENDIX, PATH and ~/.local/bin; install it with ham/INSTALL-CLI.md (curl -fsSL https://artifacts.rnd.mendix.com/mendix-cli/channels/install.sh | sh), or set MENDIX_BIN)"; return 2
 }
 case "${0##*/}" in mendix-bin.sh) resolve_mendix_bin_report; exit $? ;; esac  # POSIX: sourced by sh scripts too

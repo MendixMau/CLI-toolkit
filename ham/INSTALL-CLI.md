@@ -1,17 +1,15 @@
 # Installing Mendix CLI
 
-**There is no public download link for Mendix CLI yet.** Use the install link you were given (from Mendix, or from
-your team), and keep it out of this repository. Checked 2026-12-16: docs.mendix.com publishes the `mx` tool that ships
-with Studio Pro and MxBuild, but not this CLI. When Mendix publishes one, it goes here.
-`project-bin/mendix-bin.sh` finds what you install.
+Mendix publishes the install script at `https://artifacts.rnd.mendix.com/mendix-cli/channels/install.sh`
+(`install.ps1` beside it for Windows). A mirror or an internal copy works the same way: set `MENDIX_CLI_INSTALL_URL`
+to it. `project-bin/mendix-bin.sh` finds what you install.
 
 ## Install (macOS, Linux)
 
-Put your link in an environment variable, never in a committed file. Pin the version, so every project and every
-cloud session builds with the same CLI:
+Pin the version, so every project and every cloud session builds with the same CLI:
 
 ```sh
-export MENDIX_CLI_INSTALL_URL='<the install.sh link you were given>'
+export MENDIX_CLI_INSTALL_URL="${MENDIX_CLI_INSTALL_URL:-https://artifacts.rnd.mendix.com/mendix-cli/channels/install.sh}"
 export MENDIX_CLI_VERSION=0.0.11-beta     # the version the kit's skills and smoke runs were checked on
 curl -fsSL "$MENDIX_CLI_INSTALL_URL" | sh -s -- --version "$MENDIX_CLI_VERSION" --no-modify-path
 export PATH="$HOME/.local/bin:$PATH"     # or let the script add it: drop --no-modify-path
@@ -21,8 +19,8 @@ bin/mendix-bin.sh                         # in a project (project-bin/mendix-bin
 
 - Unpacks to `~/.local/share/mendix-cli/cli` and links `~/.local/bin/mendix`. Needs curl, no admin rights.
 - Update: run it again with the new `--version`. Remove: `curl -fsSL "$MENDIX_CLI_INSTALL_URL" | sh -s -- --uninstall`.
-- Windows: the PowerShell installer from the same source, `irm '<the install.ps1 link you were given>' | iex`; to pin,
-  `& ([scriptblock]::Create((irm '<the install.ps1 link you were given>'))) -Version 0.0.11-beta`.
+- Windows: `irm https://artifacts.rnd.mendix.com/mendix-cli/channels/install.ps1 | iex`; to pin,
+  `& ([scriptblock]::Create((irm https://artifacts.rnd.mendix.com/mendix-cli/channels/install.ps1))) -Version 0.0.11-beta`.
 - A binary you were handed as a zip works too: put it on PATH or set `MENDIX_BIN` to it.
 - A curl install carries no quarantine flag, so the macOS rc 137 kill of an unzipped binary does not happen.
 - `mendix agents setup` registers the CLI's MCP server (`mendix mcp serve`) with every coding agent it finds (Claude Code,
