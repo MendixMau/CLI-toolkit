@@ -159,12 +159,13 @@ for lay in . app; do
   [ "$rc" = 1 ] && case "$out" in *"GATE check FAIL: mendix app check: diagnostics: 2 errors"*"error: Undefined variable 'Nope'. [CE0109]"*) true ;; *) false ;; esac \
     && ok "A7[$lay] 0.0.11 check gate FAIL names the summary and the error lines" || bad "A7[$lay] check FAIL (rc $rc): $out"
 done
-# 0.0.11 without MxBuild: the hint names 11.18.0 (the default), 11.17.1 for an 11.17 app and the 11.17.0 refusal
+# 0.0.11 without MxBuild: the hint names the app's version, 11.18.0 (the default) and 11.17.1 for an 11.17 app, and the
+# 11.17.0 refusal; the MENDIX_ENGINE=11.17 workaround is gone (fixtures/cli-0.9 tests the 0.9 form of the same hint)
 mk app; mkdir -p "$WORK/p/app/mprcontents"
 out="$(AL_BUILD="$F11/build-no-toolchain.txt" G11 build n7)"; rc=$?
-[ "$rc" = 1 ] && case "$out" in *"GATE build FAIL"*"toolchain download 11.18.0"*"toolchain download 11.17.1"*"refuses an 11.17.0 MxBuild"*) true ;; *) false ;; esac \
-  && ! printf '%s\n' "$out" | grep -q 'no MxBuild 11.18.0' \
-  && ok "A7 0.0.11 build without MxBuild: hint names download 11.18.0, 11.17.1 for 11.17 apps and the 11.17.0 refusal" || bad "A7 build hint (rc $rc): $out"
+[ "$rc" = 1 ] && case "$out" in *"GATE build FAIL"*"toolchain download <the app's Mendix version>"*"11.18.0 for an 11.18 app"*"11.17.1 for an 11.17 app"*"refuses an 11.17.0 MxBuild"*) true ;; *) false ;; esac \
+  && ! printf '%s\n' "$out" | grep -qE 'MENDIX_ENGINE=11.17|no MxBuild 11.18.0' \
+  && ok "A7 0.0.11 build without MxBuild: hint names 11.18.0, 11.17.1 for 11.17 apps and the 11.17.0 refusal, no 11.17 workaround" || bad "A7 build hint (rc $rc): $out"
 # the 0.0.7 stand-in above got the 0.0.7 name: the shell rewrote (diagnostics m ...) to (diagnostics-of m ...)
 mk app; AL_CHECK="$FX/check-fleetfield-after.txt" AL_RUN="$FX/run-blank-first.txt" G layout n6 >/dev/null
 grep -q "(length (diagnostics-of m 'error))" "$WORK/stdin.scm" && ok "A7 0.0.7 gets (diagnostics-of m 'error)" || bad "A7 0.0.7 script: $(grep -o '(diagnostics[^ ]* m' "$WORK/stdin.scm")"

@@ -1,7 +1,7 @@
 # HAM port: the Mendix CLI fork of mxcli-project-toolkit
 
 Branch `ham` of a local clone of mxcli-project-toolkit, forked at `7d7594b0` (2026-11-05). Caught up with upstream master `80e5a41` on 2026-12-04 by a merge commit (see CHANGELOG-HAM.md), so later upstream syncs are an ordinary `git merge`. It has no `origin` and
-is never pushed. The engine for Stages 5 to 7 is **Mendix CLI 11.16.1** (formerly HAM, command `mendix`):
+is never pushed. The engine for Stages 5 to 7 is **Mendix CLI** (formerly HAM, command `mendix`; pinned to 0.9.0-beta and Mendix 11.18 since 2026-12-21, `ham/CLI-0.9-DIFF.md`; this paragraph describes the 11.16.1 port):
 `~/Mendix/engine/mendix-cli/mendix` (resolved by `project-bin/mendix-bin.sh`: `MENDIX_BIN`, then `MENDIX_ENGINE_DIR` default, then PATH), Java 25. Build and run need
 MxBuild 11.16.1 or a later 11.16 patch: Studio Pro 11.16.0 Beta is refused, and on macOS arm64 `download-toolchain` has no
 package (see CLI-11.16.1-DIFF.md). Kit round 4 is the port to these names; round 3 targets 11.16.0.
@@ -61,7 +61,7 @@ that no route is left dead.
 
 ## Assumptions (ASSUMED, nobody to ask)
 
-- The normal app start is MCP `(start-app!)` on CLI 0.0.11 (it keeps the data and refuses `'keep-data`, MML2002) or
+- The normal app start is MCP `(start-app!)` on CLI 0.0.11 and 0.9 (it keeps the data; 0.0.11 refuses `'keep-data`, MML2002) or
   `(start-app! 'keep-data)` on 11.16.x (a bare start empties the database), by the lead only, and `mendix run-app` is the fallback. Reason:
   it keeps the data, reloads fast and returns the URL. `mendix run-app` does a full build on every start and starts
   with an empty database.

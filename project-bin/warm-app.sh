@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # bin/warm-app.sh up|status|mark|url|down — keep ONE warm app for the whole session, restarted only when the model moved.
 #
-#   up      start the MCP server if needed (bin/mendix-serve.sh start), then start the app — (start-app!) on CLI 0.0.x,
+#   up      start the MCP server if needed (bin/mendix-serve.sh start), then start the app — (start-app!) on CLI 0.x,
 #           (start-app! 'keep-data) on 11.16.x (start_form below) — only when the saved model,
 #           theme, widgets or JS actions changed since the served-model stamp, or the app does not answer. Prints the
 #           `applied` word: reload (page/flow change, ~7 s), restart (domain/security, ~20 s), styling (SCSS, 0.4 s),
@@ -55,7 +55,7 @@ print(h.hexdigest())
 PY
 }
 field() { [ -s "$stamp" ] && sed -n "s/^$1=//p" "$stamp" | head -1; }
-# The data-keeping start depends on the CLI (mendixcli-gotchas.md): 0.0.x keeps the data with a bare (start-app!) and
+# The data-keeping start depends on the CLI (mendixcli-gotchas.md): 0.x (0.0.7, 0.0.11, 0.9) keeps the data with a bare (start-app!) and
 # 0.0.11 refuses 'keep-data (MML2002); 11.16.x empties the database without 'keep-data (ham/SMOKE-LINUX-11.16.1.md row 6).
 # MXTK_START_FORM overrides; an unreadable version falls back to the bare form, which never errors on 0.0.11.
 start_form() {

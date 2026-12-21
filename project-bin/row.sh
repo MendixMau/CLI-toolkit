@@ -14,8 +14,11 @@
 #       holds the project (the run cannot open it for writing).
 #
 #   lint   mendix script check (check-scheme before 0.0.11) scripts/<row>.scm --mpr-file <mpr>: syntax and metamodel problems
-#   dry    mendix script run --dry-run: runs on a dropped branch against the SAVED model; exit 64 = would add errors
-#   apply  lint + dry + run with (save!) last + bin/mendix-gate.sh check <row>   (no server only)
+#   dry    mendix script run --dry-run: runs on a dropped branch against the SAVED model; exit 64 = would add errors.
+#          Exit 0 is not "clean": a change that opens a security gap is only a warning there (CW8437) while app check
+#          finds the CE2729 errors it causes; the check gate after apply is the verdict (0.9.0-beta, SPIKE-118).
+#   apply  lint + dry + run with (save!) last + bin/mendix-gate.sh check <row>   (no server only; refused while another
+#          writer holds <App>.mpr.lock, e.g. Studio Pro: the CLI would refuse the save with exit 7)
 #   body   print the script without its import line, for the MCP tools
 #   trailer  print the commit trailers of the row, from the build plan: `Row: <row>` and `Claims: <pointers>` (its
 #          claims: block, read by _claims.sh). Commit the row with them, so row -> commit -> claims is a git query:
@@ -32,7 +35,7 @@ case "${1:-}" in lint|dry|apply) [ -x "$MENDIX" ] && { mendix_cmds 2>/dev/null |
 RUN=${MX_RUN:-run-${L:-lisp}}; LINT=${MX_LINT:-check-${L:-lisp}}
 if command -v find_project_mpr >/dev/null 2>&1; then mpr=$(find_project_mpr "$root"); else mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr "$root"/app/*.mpr 2>/dev/null | head -1)}; fi  # an older, project-edited mendix-bin.sh lacks find_project_mpr
 what=${1:-}; r=${2:-}
-[ -n "$what" ] && [ -n "$r" ] || { sed -n '2,29p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+[ -n "$what" ] && [ -n "$r" ] || { sed -n '2,31p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 if [ "$what" = trailer ]; then
   plan="$root/architecture/build-plan.md"
   [ -f "$plan" ] || { echo "row: no $plan; no trailer" >&2; exit 1; }
@@ -65,11 +68,13 @@ case "$what" in
     if "$root/bin/mendix-serve.sh" status >/dev/null 2>&1; then
       echo "row: the MCP server holds the project; run 'bin/row.sh body $r' through mcp__mendix__apply instead" >&2; exit 2
     fi
+    if command -v mendix_lock_check >/dev/null 2>&1 && ! mendix_lock_check "$mpr"; then echo "row: nothing applied" >&2; exit 2; fi
     "$MENDIX" $LINT "$f" --mpr-file "$mpr" || exit 1
     "$MENDIX" $RUN "$mpr" "$f" --dry-run --output-limit 72000 || { echo "row: dry run failed; nothing applied" >&2; exit 1; }
     tmp=$(mktemp "${TMPDIR:-/tmp}/row.XXXXXX") || exit 2
     { cat "$f"; echo; echo "(save!)"; } > "$tmp"
     "$MENDIX" $RUN "$mpr" "$tmp" --output-limit 72000; rc=$?; rm -f "$tmp"
+    [ $rc -ne 7 ] || { echo "row: another writer holds the app (exit 7: Studio Pro or an MCP server); nothing saved" >&2; exit 2; }
     [ $rc -eq 0 ] || { echo "row: run failed (exit $rc); nothing saved" >&2; exit 1; }
     "$root/bin/mendix-gate.sh" check "$r" || exit 1
     echo "row: commit with the row's trailers: git commit -m \"Row $r: ...\" -m \"\$(bin/row.sh trailer $r)\" -- <paths>" ;;

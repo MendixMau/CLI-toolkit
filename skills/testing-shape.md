@@ -13,7 +13,7 @@ and the guard for each. Job 2 is why this skill exists; if you shorten it, do no
 | DB/OQL assertion mechanics | `learned-db-assertions.md` (shared toolkit) |
 | The run → fix → re-run loop shape | `qa-loop-goal-pattern.md` (shared toolkit) |
 | Writing and running a unit test: what is worth one, live asserts, a safe run | `unit-test.md` (shared toolkit) |
-| Unit-test syntax and the runner | No Mendix CLI equivalent: there is no unit runner. Skip; the lane is what the merged branch changed (§3). |
+| Unit-test syntax and the runner | Native testflows (Mendix 11.18+), run by `bin/mendix-gate.sh test <Module>`: form and exit codes in `mendixcli-gotchas.md`. |
 | Non-pipeline app, à-la-carte assurance | `existing-app-assurance.md` (shared toolkit) |
 | Why a green UI report can still be lying | **§4a below** — merged in, no longer a separate file |
 | The deep five-rung version of "prove it", with per-rung non-vacuity controls | `journey-proof.md` (shared toolkit) |
@@ -36,7 +36,7 @@ and the guard for each. Job 2 is why this skill exists; if you shorten it, do no
 |---|---|---|---|
 | **UI** | Playwright walks the screen | Can a person complete the flow? | **yes** |
 | **Data** | OQL / DB assertion | Did the write actually land? | **yes** |
-| **Unit** | none on Mendix CLI (no unit runner) | Is the logic right on its own? | not available |
+| **Unit** | testflows, `bin/mendix-gate.sh test` (none = PENDING) | Is the logic right on its own? | optional |
 | **Trace** | OpenTelemetry spans; no Mendix CLI equivalent, use `(app-log 'error)` | Which microflow fired, and did any activity error? | not available |
 
 That is the whole vocabulary. **No tiers, no numbers, no depth levels.** If you meet `T0`–`T4` in a build plan, that is the **other**
@@ -74,15 +74,15 @@ written by `bin/init-project.sh`, appended to older projects by `bin/sync-projec
 > **The intake question.** Every module gets UI tests and database assertions as standard. There are
 > two optional additions, both with a real cost:
 >
-> - **Unit tests** — check a microflow's logic on its own. No Mendix CLI equivalent: not offered.
+> - **Unit tests** — check a microflow's logic on its own. Native testflows (Mendix 11.18+).
 >   **Project default: no.**
 > - **Trace (OpenTelemetry)** — see inside the running app: which microflow fired, and whether a step
 >   errored even though the screen looked fine. Worth it where a module **calls out** to something —
 >   a REST call, an import mapping, external data — because that is where failures get swallowed.
 >   No Mendix CLI equivalent: not offered; `(app-log 'error)` is the fallback.
 
-**Unit and Trace are not offered on Mendix CLI.** The per-module rules for a project that has either (when
-Unit flips to yes, when Trace may be added): `testing-shape-detail.md` TS-15.
+**Trace is not offered on Mendix CLI; Unit is (testflows, 11.18+).** When Unit flips to yes, and the unit
+false-green rows: `testing-shape-detail.md` TS-15.
 
 **A module may declare its shape; it may never leave it blank.** Same discipline as "a step may say
 *not built*; it may never be *absent*".
@@ -357,7 +357,7 @@ with "click Run in Studio Pro" is no test precondition: it blocks every run on a
 
 | Need | Mendix CLI form |
 |---|---|
-| Start or rebuild the app, keep the data | 0.0.11: `(start-app!)`; 11.16.x: `(start-app! 'keep-data)`, through `apply`, after `(save!)` |
+| Start or rebuild the app, keep the data | 0.x: `(start-app!)`; 11.16.x: `(start-app! 'keep-data)`, through `apply`, after `(save!)` |
 | Verify it is actually up | `(app-status)`. **Do not infer "up" from the absence of an error.** |
 | Server-side error text (the browser shows only a generic dialog) | `(app-log 'error)` over the action window |
 | Gate build | `bin/mendix-gate.sh check` and `(diagnostics 'M 'error)` |
@@ -393,9 +393,9 @@ A data-keeping `start-app!` after every gate build; never probe across one.
 - **No SQL or OQL channel on Mendix CLI.** No Mendix CLI equivalent for the admin/OQL route: the Data rung reads
   the row back in the UI as a second role, or through an AcceptanceSeed module flow. Measure, do not infer.
 
-**Unit tests.** No Mendix CLI equivalent: the unit lane does not exist on Mendix CLI. The lane for a re-run is
-what the merged branch changed (UI-only vs logic, §3); logic changes are proven by journeys plus the Data rung.
-The §4 unit-runner rows for a project that has one are in `testing-shape-detail.md` TS-15.
+**Unit tests.** Where Unit is on, `bin/mendix-gate.sh test <Module>` re-runs that module's testflows (PASS needs
+passed >= 1). The lane for a re-run is what the merged branch changed (UI-only vs logic, §3); logic changes are
+proven by journeys plus the Data rung. The §4 unit-runner rows: `testing-shape-detail.md` TS-15.
 
 ---
 
@@ -407,7 +407,7 @@ The §4 unit-runner rows for a project that has one are in `testing-shape-detail
 |---|---|
 | UI | Point the landing guard at a page you did not navigate to — it must fail |
 | Data | Run the assertion **before** the action — it must fail on the pre-state |
-| Unit, Trace | No runner or OTel on Mendix CLI; the controls for a project that has one: `testing-shape-detail.md` TS-15 |
+| Unit, Trace | Unit: an assert on a wrong value must make `mendix-gate.sh test` FAIL. No OTel on Mendix CLI; the rest: `testing-shape-detail.md` TS-15 |
 
 Run the control once when the suite is authored, and again whenever an assertion is rewritten.
 
@@ -422,7 +422,7 @@ the integration actually fired".
 Shape declared: UI + Data [+ Unit] [+ Trace]     actually run: <...>   (say so if they differ, and why)
 UI:     <ran | n/a>  — landing guard on every nav: <y/n>   identity asserted: <y/n>   positive control: <passed>
 Data:   <ran | n/a>  — delta-not-existence: <y/n>                                     positive control: <passed>
-Unit:   <ran | n/a | none on Mendix CLI>  — count matches file: <y/n>    every expectation visible: <y/n>
+Unit:   <ran | n/a | PENDING (no testflows)>  — count matches file: <y/n>    every expectation visible: <y/n>
 Trace:  <ran | n/a | none on Mendix CLI>  — non-empty span check: <y/n>    activity granularity: <y/n>
 Stack:  app up via start-app!, APP_URL=<url>, (app-status) verified: <y/n>
 Refusals: <N of N> restricted pairs probed server-side (not a hidden menu item)

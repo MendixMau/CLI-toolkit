@@ -1,6 +1,6 @@
 # Conversion Runbook — The Interview-Driven Stage Pipeline
 
-> **Mendix CLI fork (branch `ham`, from 7d7594b0).** Stages P-4 run as written. Stages 5-7 run on Mendix CLI 0.0.11-beta (`ham/INSTALL-CLI.md`; MCP `read`/`apply`, `mendix app check`, `mendix app build`): follow `skills/mendixcli-build-loop.md` and route with `ROUTING-MENDIXCLI.md`. Every mxcli/MDL/Studio Pro step below Stage 4 is replaced; what was cut and why is in `HAM-PORT.md`.
+> **Mendix CLI fork (branch `ham`, from 7d7594b0).** Stages P-4 run as written. Stages 5-7 run on Mendix CLI 0.9.0-beta and Mendix 11.18 (`ham/INSTALL-CLI.md`; MCP `read`/`apply`, `mendix app check`, `mendix app build`): follow `skills/mendixcli-build-loop.md` and route with `ROUTING-MENDIXCLI.md`. Every mxcli/MDL/Studio Pro step below Stage 4 is replaced; what was cut and why is in `HAM-PORT.md`.
 
 **Applies to:** any mxcli project — see Entry Modes below for where your project type enters the pipeline.
 **Requires:** bash and Python 3 — this skill runs toolkit shell scripts. Run `bin/doctor.sh` once on a new machine; it names anything missing and how to get it. Windows: use Git Bash, and see the Prerequisites section of `conversion-runbook.md`.

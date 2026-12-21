@@ -1,0 +1,29 @@
+$ mendix app test apps/TF118/TF118.mpr --configuration Spike --timing
+--- stdout
+--- stderr
+   __  __      ____        _ _     _
+  |  \/  |    |  _ \      (_) |   | |
+  | \  / |_  _| |_) |_   _ _| | __| |
+  | |\/| \ \/ /  _ <| | | | | |/ _` |
+  | |  | |>  <| |_) | |_| | | | (_| |
+  |_|  |_/_/\_\____/ \__,_|_|_|\__,_|
+   v11.18.0
+Preparing the web extensibility environment...
+Initializing HTTP Server at http://127.0.0.1:46239/
+HTTP Server initialized.
+Request received.
+Starting build for Mendix Project file: <spike>/apps/TF118/TF118.mpr
+Using the following options:
+ * Build target: Deploy
+Reading project file...
+Building project...
+ERROR: Mendix.MxBuild.BuildException: Component Host failed to start within the expected time.
+   at Mendix.MxBuild.BuildRunner.RunBuildTarget(IProject project, IBuildOptions options, List`1 allowedLocations) in Mendix.MxBuild\Build\BuildRunner.cs:line 237
+   at Mendix.MxBuild.BuildRunner.Execute(IBuildOptions options) in Mendix.MxBuild\Build\BuildRunner.cs:line 151
+   at Mendix.MxBuild.HttpServer.BuildModule.ExecuteBuild(BuildRequestModel model) in Mendix.MxBuild\HttpServer\BuildModule.cs:line 30
+Request processed with the result: Failure.
+error: MxBuild found errors, so the app was not started. Its errors:
+Component Host failed to start within the expected time.
+
+exit=64
+elapsed=68.670785016 s

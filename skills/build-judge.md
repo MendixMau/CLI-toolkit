@@ -70,7 +70,7 @@ NOT DEMO-READY, with the blocking findings listed first. An aspect not judged is
 
 - Roles and the demo route: `PROJECT.md`, `docs/RELEASE-NOTES.md` or `README`, `tests/users.json`, the BRD actors.
   Write down which commit you judge (`git rev-parse HEAD` of your copy).
-- Build: `bin/mendix-gate.sh build release --keep` in your copy (env the project names, e.g. `MENDIX_ENGINE`, `MENDIX_METAMODEL` on 0.0.7;
+- Build: `bin/mendix-gate.sh build release --keep` in your copy (env the project names, e.g. `MENDIX_ENGINE` on 0.0.11, `MENDIX_METAMODEL` on 0.0.7; 0.9 reads neither;
   an `apps/<App>/` project: `MENDIX_PROJECT=apps/<App>/<App>.mpr bin/mendix-gate.sh build <App>:release --keep`, one
   package and one runtime per app).
   It prints the `app.zip` path. Start it: `bin/judge-app.sh start <app.zip> <run-dir> --env <file>`, the run-dir

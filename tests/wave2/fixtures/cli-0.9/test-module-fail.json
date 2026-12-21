@@ -1,0 +1,30 @@
+{
+  "runId": "bb7707fc-dd7d-492b-9aad-83b2f7f986ef",
+  "passed": 1,
+  "failed": 1,
+  "errors": 0,
+  "notFound": 0,
+  "durationMs": 11,
+  "tests": [
+    {
+      "id": "Catalog.TEST_F09_Fail",
+      "status": "failed",
+      "durationMs": 10,
+      "message": "Expected 3, got 2",
+      "assertions": [
+        {
+          "activityId": "2305f5a7-d2c9-4613-8d76-92bd92b783ed",
+          "passed": false,
+          "message": "Expected 3, got 2"
+        }
+      ]
+    },
+    {
+      "id": "Catalog.TEST_F09_Pass",
+      "status": "passed",
+      "durationMs": 1,
+      "message": null,
+      "assertions": []
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 # Routing on Mendix CLI (Stages 5 to 7)
 
 Which toolkit file fires when, in a project built with Mendix CLI 11.16 (formerly HAM) instead of mxcli. The kit pins
-CLI 0.0.11-beta; new apps are Mendix 11.18, existing 11.17/11.16/11.12 apps keep their version (`ham/INSTALL-CLI.md`).
+CLI 0.9.0-beta; new apps are Mendix 11.18, existing 11.17/11.16/11.12 apps keep their version (`ham/INSTALL-CLI.md`).
 Stages P to 4 route as in the original toolkit (CLAUDE.md, `conversion-runbook.md` §1-3): they do not touch the
 model engine. From Stage 5 on, this file is the router; the loop itself is `skills/mendixcli-build-loop.md`.
 
@@ -95,15 +95,15 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 | Trigger | File | Class: note / Mendix CLI translation |
 |---|---|---|
 | Gate per row, before the next row | skills/iterative-build-loop.md | T: next row only after this one passes: dry run clean, `apply`, merge, `(save!)`, `bin/mendix-gate.sh check` = `(build ok)`, row's coverage items checked. The `done-` rename = TIMELOG row + `Step <n>` commit. Skip exec.sh, SP reopen. Loop: skills/mendixcli-build-loop.md |
-| After every page row | skills/ui-loop.md | T: `(save!)`, 0.0.11: `(start-app!)`; 11.16.x: `(start-app! 'keep-data)`, one lib.js `shot()`, four questions. Ignore exec.sh, `--watch`, app-restart.sh |
+| After every page row | skills/ui-loop.md | T: `(save!)`, 0.x: `(start-app!)`; 11.16.x: `(start-app! 'keep-data)`, one lib.js `shot()`, four questions. Ignore exec.sh, `--watch`, app-restart.sh |
 
 ### PROVE and RUN rows (testing)
 
 | Trigger | File | Class: note / Mendix CLI translation |
 |---|---|---|
-| Before calling a module tested; re-run after a change | skills/testing-shape.md | T: UI + Data rungs and the false-green register hold. Lane = what the merged branch changed (UI-only vs logic). `mxcli docker/run` = `(start-app!)`. Unit lane: none on Mendix CLI |
+| Before calling a module tested; re-run after a change | skills/testing-shape.md | T: UI + Data rungs and the false-green register hold. Lane = what the merged branch changed (UI-only vs logic). `mxcli docker/run` = `(start-app!)`. Unit lane: `bin/mendix-gate.sh test <Module>` (testflows, 11.18+) |
 | Seed data needed; pages empty | skills/fixture-seeding.md | T: choose rows by use. Channel = AcceptanceSeed module flow or the UI. The data-keeping start (`mendixcli-gotchas.md`) keeps them. No SQL channel |
-| Setting up the e2e harness | skills/e2e-harness-base.md | T: suite shape and widget discovery hold. Helpers = lib.js. No DB-assertion instrument on Mendix CLI: say so. Stack bring-up: `mxcli docker run/status/reload/down` and `run --local` = the lead's data-keeping start (`mendixcli-gotchas.md`), `(app-status)`, `(stop-app!)` (shell fallback `mendix app run`, empty database); a run configuration = `(start-app! '(configuration "Test"))` (11.16.x adds `'keep-data`). `.mxcli/runtime.log` = `(app-log 'error)`. `--hub` tunnel: none, not available on this route. `mxcli test --attach` / `--test-endpoint` / `mxcli test --local` and the MxTest after-startup repair: no unit-test runner, so none of those sections apply (seed and assert with `(run-microflow! 'M.Flow)`, mendixcli-gotchas.md). `alter settings runtime (AfterStartupMicroflow ...)` = `(transform! (ref (settings-part 'RuntimeSettings)) ...)`, server skill `mendix-app`. "A gate build breaks the running client" holds: restart after `bin/mendix-gate.sh build` (gotchas). Scheduled events: see gotchas B-11 |
+| Setting up the e2e harness | skills/e2e-harness-base.md | T: suite shape and widget discovery hold. Helpers = lib.js. No DB-assertion instrument on Mendix CLI: say so. Stack bring-up: `mxcli docker run/status/reload/down` and `run --local` = the lead's data-keeping start (`mendixcli-gotchas.md`), `(app-status)`, `(stop-app!)` (shell fallback `mendix app run`, empty database); a run configuration = `(start-app! '(configuration "Test"))` (11.16.x adds `'keep-data`). `.mxcli/runtime.log` = `(app-log 'error)`. `--hub` tunnel: none, not available on this route. `mxcli test --attach` / `--test-endpoint` / `mxcli test --local` and the MxTest after-startup repair: none apply; unit tests are native testflows (`bin/mendix-gate.sh test`) (seed and assert with `(run-microflow! 'M.Flow)`, mendixcli-gotchas.md). `alter settings runtime (AfterStartupMicroflow ...)` = `(transform! (ref (settings-part 'RuntimeSettings)) ...)`, server skill `mendix-app`. "A gate build breaks the running client" holds: restart after `bin/mendix-gate.sh build` (gotchas). Scheduled events: see gotchas B-11 |
 | Writing a scenario run | project-bin/journeys-lib.js (project: tests/lib.js) | Mendix CLI: login, xas-checked logout, `step()`, `pickCombo`, `shot` |
 | Proving a module's journey | skills/journey-proof.md | T: claims, named positive controls and verdict rules hold. Runner = lib.js `step()`, not journey-runner.js (spawns `mxcli oql`). Data rung = read the row back in the UI as a second role. No OTel |
 | Writing a journey contract | skills/journey-examples.md | T: use its fields (persona, claim, requirement pointer, control) per scenario; executed by lib.js |
