@@ -119,6 +119,7 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 |---|---|---|
 | Claiming READY for a module or the app (the baseline `ready` row) | skills/mendixcli-build-loop.md | bin/ready.sh was cut (lean-2). Write no READY line (gate-check Stage 6 FAILs a hand-written one); report done as the module-close results: `bin/mendix-gate.sh build`, `bin/gate-check.sh <p> 5` / `6`, journeys, LOOK. The `.mpr-snapshots/.build-ready-pass` stamp gate-check writes is read only by exec.sh |
 | Is the module done | skills/module-review.md | T: 1–2 = helper `apply` + `bin/mendix-gate.sh check`; 3 PROVE = lib.js journeys + wiring sweep; 4 LOOK over every page of `(documents 'Page 'M)`; design-audit.js absent, so 4c–4e unaided and say so; 5 confirm with the denominator |
+| Module LOOK, or pages after a fix | skills/fast-look.md | N |
 | Model side of the review | server skill `mendix-review` (load with `(skill 'mendix-review)`) | Mendix CLI: `(review-view 'M)`, `(unused-documents 'M)`, `(naming-view 'M)` |
 | Every 2–3 modules | skills/process-coherence-pass.md | T: QUAL004 / catalog graph = `(unused-documents 'M)`, `(module-edges '(M ...))`, `(usages)`, `(pages-showing 'M.E)`. Count modules by hand (no coherence-cadence input) |
 | Loop bodies in a module | skills/microflow-loop-antipatterns.md | T: `(loop-pitfalls 'M.MF)` + `(microflow-view 'M.MF)` in place of app-facts MDL |
