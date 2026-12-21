@@ -54,8 +54,12 @@ Order, on the final build (after the journeys, before the final unhappy pass):
 1. `bin/mendix-gate.sh build release --keep` (or the local build) → `bin/integrity-plan.sh <project> --package
    <app.zip>`. It reads the package's `model/operations.json` and page bundles: every microflow a button can call,
    its parameter entity, its roles. That is the denominator: write actions found.
-2. Capture: run the journeys with `INTEGRITY_CAPTURE=1` (tests/lib.js records every request a page sends to
-   `docs/integrity/capture.jsonl`). An action no journey pressed stays `owed:` — add a journey, never a waiver.
+2. Capture: run the journeys with `INTEGRITY_CAPTURE=1`. The hook is in `login()` of the toolkit's
+   `project-bin/journeys-lib.js`, which init installs ONCE as `tests/lib.js` and sync never refreshes: a project
+   whose `tests/lib.js` predates it gets a `bin/sync-project.sh` warning; copy the two-line hook into your copy.
+   Every request a page sends lands in `docs/integrity/capture.jsonl` (gitignored; password-like members are
+   redacted, and such a request is not replayed). An empty capture is said out loud as `owed: capture`. An action
+   no journey pressed stays `owed:` — add a journey, never a waiver.
 3. Races: `tests/integrity.js` (exports `async (I, {sessions, snapUser}) => {}`), one per `race` case the plan owes:
    `I.race({action, invariant, a, b, prepare, submit, measure, expect})` for two documents on one balance;
    `I.interleave({action, invariant, begin, move, finish, measure, expect})` for a setter against a mover.
@@ -73,6 +77,11 @@ Order, on the final build (after the journeys, before the final unhappy pass):
 5. Read `docs/progress/integrity.txt`. Line 1 is the `integrity` obligation's denominator:
    `INTEGRITY: 31 of 31 write actions covered; 5 of 5 invariants asserted; 0 FAIL — RESULT: PASS`.
 
+**Exemptions.** One invariant: `Waived obligation integrity/INV-5: <reason>` in PROJECT.md (exact key, like
+`look/<Module.Page>`); it counts only for an invariant the report lists as `owed:`. Greenfield with no BRDs has no
+invariants, so the obligation reads INCOMPLETE until it is waived whole: `bin/gate-check.sh <project> --waive
+integrity --reason "..."` (or write the invariants into a hand-made BRD, `brd-generation.md`).
+
 Completion: `N of N` write actions, `K of K` invariants, 0 `fail:` lines. Each `fail:` is a P1 until fixed
 (state guard + lock + re-read in the microflow; owner association read-only for every role; a setter applies the
 difference captured at read time). A repeat that is right by design (AddLine on a draft, a new audit once the last
@@ -81,8 +90,12 @@ is `I.exemptAction(action, reason)` → `NOT DONE: <action> — <reason>`, count
 
 ## What it does not prove
 
-- Only what the admin's lists show is measured: an entity no parameterless list shows is invisible to the diff
-  (show it in a grid, or assert it in `tests/integrity.js` with `I.invariant`).
+- Only what the admin's lists show is measured, and only their first 500 rows: an entity no parameterless list
+  shows is invisible to the diff (show it in a grid, or assert it in `tests/integrity.js` with `I.invariant`).
+- A page data-source microflow or nanoflow that commits on open is not covered: the open case calls entry actions
+  (buttons), not the data sources a page runs when it loads. Read those flows for a commit.
+- A race whose barrier never fired (the submits did not send the action's operation together) is not a pass:
+  `owed: <action> race — barrier did not fire`.
 - Replay reaches only actions a journey pressed; the denominator says how many that was.
 - A race is luck per round: the barrier sends both requests within 10 ms, six rounds, stop at the first loss. On
   EssentialsBank 565ff12 (no stock lock) a sweep lost the update at +0 and +10 ms and not at +5 or +15..+40 ms, so a

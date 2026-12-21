@@ -65,6 +65,10 @@ import json,sys; p=sys.argv[1]; d=json.load(open(p)); d['businessInvariants'][0]
 rc=$(plan --package "$FX/package")
 [ "$rc" = 0 ] && ! grep -q 'DECISION NEEDED' "$WORK/out.txt" && ok "P3 exit 0, no DECISION NEEDED" || bad "P3 expected exit 0: $(cat "$WORK/out.txt")"
 
+"$PY" -c "
+import json,sys; p=json.load(open(sys.argv[1])); print('ok' if p['package'] and not p['package'].startswith('/') and ':' not in p['package'] else 'bad %s' % p['package'])" "$P/docs/integrity/plan.json" | grep -q '^ok' \
+  && ok "P3 plan.json names the package without an absolute path" || bad "P3 absolute package path in plan.json"
+
 echo "== P4/P5: an invariant action no page calls; no package =="
 "$PY" -c "
 import json,sys; p=sys.argv[1]; d=json.load(open(p)); d['businessInvariants'][1]['writeActions']=['Partners.ACT_Request_Renamed']; json.dump(d,open(p,'w'))" "$KB/F002-storage-locations.brd.json"
@@ -79,7 +83,7 @@ line() { bash "$OBCHECK" "$P" 2>&1 | grep -E '^Obligation integrity ' | head -1;
 R="$P/docs/progress/integrity.txt"
 l="$(line)"; case "$l" in *PENDING*test-agent*) ok "O1 no report: PENDING, owner test-agent" ;; *) bad "O1 expected PENDING: $l" ;; esac
 cp "$FX/report-565ff12.txt" "$R"
-l="$(line)"; case "$l" in *PASS*) bad "O2 captured 565ff12 report passed: $l" ;; *SHORT*|*FAIL*) ok "O2 captured 565ff12 report (28 of 80, 6 FAIL): not discharged" ;; *) bad "O2 unexpected: $l" ;; esac
+l="$(line)"; case "$l" in *SHORT*"28 of 80"*"FAIL, first:"*Distribution_Schedule*) ok "O2 captured 565ff12 report: short AND its first fail named (not hidden behind the shortfall)" ;; *) bad "O2 expected SHORT with the first fail named: $l" ;; esac
 printf 'INTEGRITY: 3 of 3 write actions covered; 2 of 2 invariants asserted; 0 FAIL — RESULT: PASS\npass: A replay — no data changed\n' > "$R"
 l="$(line)"; case "$l" in *PASS*) ok "O3 M of M, K of K, 0 FAIL: PASS" ;; *) bad "O3 expected PASS: $l" ;; esac
 printf 'INTEGRITY: 3 of 3 write actions covered; 2 of 2 invariants asserted; 1 FAIL — RESULT: FAIL\nfail: Inbound.ACT_Donation_Post replay — the same request sent a second time changed data again\n' > "$R"
@@ -94,7 +98,14 @@ l="$(line)"; case "$l" in *"NOT YET DUE"*) ok "O7 derived Stage 5: NOT YET DUE" 
 printf '# PROJECT.md\n\nEntry mode: requirements-driven\n\n## Current stage\n\n**Stage 6 — Test**, in progress%s\n' "$D" > "$P/PROJECT.md"
 l="$(line)"; case "$l" in *PENDING*) ok "O8 derived Stage 6, no report: PENDING" ;; *) bad "O8 expected PENDING: $l" ;; esac
 cp "$FX/report-2db486e.txt" "$R"
-l="$(line)"; case "$l" in *"THE MARK SAYS NO"*|*PASS*|*SHORT*) ok "O9 captured 2db486e report is read (verdict: ${l##*Obligation integrity})" ;; *) bad "O9 unreadable: $l" ;; esac
+l="$(line)"; case "$l" in *SHORT*"1 FAIL, first:"*ACT_Kit_New*) ok "O9 captured 2db486e report: short, and the real fail (ACT_Kit_New open) is named" ;; *) bad "O9 expected SHORT naming ACT_Kit_New: $l" ;; esac
+
+echo "== O10-O11: one invariant waived by name =="
+printf 'INTEGRITY: 3 of 3 write actions covered; 1 of 2 invariants asserted; 0 FAIL — RESULT: INCOMPLETE\nowed: invariant INV-5 (ownership) — not asserted: a partner sees only its own requests\n' > "$R"
+printf '# PROJECT.md\n\nEntry mode: requirements-driven\n\n## Current stage\n\n**Stage 6 — Test**, in progress%s\n- Waived obligation integrity/INV-9: not an owed invariant\n' "$D" > "$P/PROJECT.md"
+l="$(bash "$OBCHECK" "$P" 2>&1 | grep -E '^Obligation integrity ')"; case "$l" in *INCOMPLETE*) ok "O10 a waiver naming an invariant the report does not owe changes nothing" ;; *) bad "O10 expected INCOMPLETE: $l" ;; esac
+printf -- '- Waived obligation integrity/INV-5: the release has no partner sign-ins; asserted by hand in the judge run\n' >> "$P/PROJECT.md"
+l="$(line)"; case "$l" in *PASS*) ok "O11 Waived obligation integrity/INV-5 exempts that one invariant: PASS" ;; *) bad "O11 expected PASS: $l" ;; esac
 
 echo "== L1-L3: integrity-lib.js report and diff (no browser) =="
 L="$WORK/lib"; mkdir -p "$L/docs/integrity"
@@ -118,6 +129,16 @@ const b = { counts: { g: 2 }, entities: { 'M.S': 2 }, tallies: {}, sums: { 'M.S.
 const d = I.diff(a, b);
 console.log(d.length === 2 && d[0] === 'M.S#1.Q 60->50' ? 'ok L3 a movement that keeps every total is still a change' : 'bad L3 ' + JSON.stringify(d));
 console.log(I.diff(a, a).length === 0 ? 'ok L3 same snapshot: no change' : 'bad L3 self-diff');
+const body = { action: 'runtimeOperation', params: { Account: { guid: '1' } }, changes: { '1': { members: { Password: { value: 'Hunter-2x', hash: 'h' }, 'Administration.Account.ConfirmPassword': { value: 'Hunter-2x' }, ApiToken: { value: 't0k' }, FullName: { value: 'Ada' } } } } };
+const n = I.redact(body); const js = JSON.stringify(body);
+console.log(n === 3 && !/Hunter-2x|t0k/.test(js) && /Ada/.test(js) ? 'ok R1 password, confirm-password and token members redacted, other members kept' : 'bad R1 ' + n + ' ' + js);
+(async () => {
+  const fake = { page: { route: async () => {}, unroute: async () => {} } };
+  await I.race({ action: 'M.ACT_A_Post', name: 'x', a: fake, b: fake, offsets: [0], prepare: async () => {}, submit: async () => 'ok', measure: async () => 1, expect: () => true });
+  I.finish();
+  const t2 = fs.readFileSync('$L/docs/progress/integrity.txt', 'utf8');
+  console.log(/^owed: M.ACT_A_Post race — barrier did not fire/m.test(t2) && !/^pass: M.ACT_A_Post race/m.test(t2) ? 'ok L4 a race whose barrier never fired is owed, not a pass' : 'bad L4 ' + t2.split('\n').filter(l => /race/.test(l)).join(' | '));
+})();
 " > "$WORK/lib.txt" 2>&1
 while IFS= read -r l; do case "$l" in ok*) ok "${l#ok }" ;; bad*) bad "${l#bad }" ;; '{'*|INTEGRITY:*) ;; *) [ -n "$l" ] && bad "lib: $l" ;; esac; done < "$WORK/lib.txt"
 
@@ -125,6 +146,14 @@ echo "== W1-W2: wiring =="
 grep -q 'INTEGRITY_CAPTURE' "$TK/project-bin/journeys-lib.js" && ok "W1 journeys-lib attaches the capture under INTEGRITY_CAPTURE" || bad "W1 no capture hook in journeys-lib.js"
 ( . "$TK/bin/lib/install-manifest.sh" 2>/dev/null; case " $MXTK_PROJECT_BIN " in *" integrity-lib.js "*) exit 0 ;; esac; exit 1 ) \
   && ok "W2 init/sync install bin/integrity-lib.js" || bad "W2 integrity-lib.js not in MXTK_PROJECT_BIN"
+( . "$TK/bin/lib/mendix-project-files.sh" 2>/dev/null; case " $MXTK_MENDIX_GITIGNORE " in *" docs/integrity/capture.jsonl "*) exit 0 ;; esac; exit 1 ) \
+  && ok "W3 the capture (raw client requests) is in the installed .gitignore list" || bad "W3 docs/integrity/capture.jsonl not gitignored"
+S="$WORK/sync"; mkdir -p "$S/bin" "$S/tests"; cp "$TK/project-bin/mendix-serve.sh" "$S/bin/"; printf '# PROJECT.md\n' > "$S/PROJECT.md"
+printf '// a tests/lib.js installed before the hook\n' > "$S/tests/lib.js"
+bash "$TK/bin/sync-project.sh" "$S" --dry-run > "$WORK/sync.txt" 2>&1
+grep -q 'tests/lib.js has no INTEGRITY_CAPTURE hook' "$WORK/sync.txt" && ok "W4 sync warns when tests/lib.js predates the capture hook" || bad "W4 no sync warning"
+cp "$TK/project-bin/journeys-lib.js" "$S/tests/lib.js"; bash "$TK/bin/sync-project.sh" "$S" --dry-run > "$WORK/sync.txt" 2>&1
+grep -q 'INTEGRITY_CAPTURE hook' "$WORK/sync.txt" && bad "W4 warned on a current tests/lib.js" || ok "W4 a current tests/lib.js: no warning"
 
 echo "integrity-pack: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

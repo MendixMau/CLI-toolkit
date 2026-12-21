@@ -79,16 +79,34 @@ async function settle(page, ms = 600) {
 }
 
 // Capture: every runtimeOperation this page sends, named by the plan. `who` = the user key (tests/users.json).
+// Never write a password-like value to the capture (it is gitignored too): members and params whose name looks like a
+// secret are replaced before the line is written. The replay of such a request is then not faithful, said in the line.
+const SECRET = /pass|pwd|secret|token|apikey|api_key|credential/i;
+function redact(body) {
+  let n = 0;
+  const walk = o => {
+    if (!o || typeof o !== 'object') return;
+    for (const k of Object.keys(o)) {
+      const name = k.split('.').pop();
+      if (SECRET.test(name) && o[k] !== null && typeof o[k] !== 'object') { o[k] = '[redacted]'; n++; }
+      else if (SECRET.test(name) && o[k] && typeof o[k] === 'object' && 'value' in o[k]) { o[k] = { value: '[redacted]' }; n++; }
+      else walk(o[k]);
+    }
+  };
+  walk(body);
+  return n;
+}
 function attach(page, who, sink) {
   page.on('response', async r => {
     if (!r.url().includes('/xas/')) return;
     const raw = r.request().postData() || '';
     if (!raw.includes('"runtimeOperation"')) return;
     let body; try { body = JSON.parse(raw); } catch { return; }
+    const redacted = redact(body);
     let op; try { op = OPS()[body.operationId]; } catch { op = null; }
     let res = {}; try { res = await r.json(); } catch {}
     const rec = { t: new Date().toISOString(), who, opId: body.operationId, action: op ? op.name : '?', type: op ? op.t : '?', status: r.status(),
-      write: !!op && WRITE_T.has(op.t), body, commits: res.commits || [], deletes: res.deletes || [],
+      write: !!op && WRITE_T.has(op.t), body, redacted: redacted || undefined, commits: res.commits || [], deletes: res.deletes || [],
       openForm: (res.instructions || []).some(i => i.type === 'open_form'),
       types: Object.fromEntries([...(res.objects || []), ...(res.partialObjects || [])].map(o => [o.guid, o.objectType])) };
     if (sink) sink.push(rec);
@@ -205,6 +223,7 @@ async function replay(sessions, snapUser, captured) {
   const last = new Map();
   for (const c of captured) {
     if (!c.write || c.status !== 200) continue;
+    if (c.redacted) { record({ note: `replay skipped for ${c.action}: the capture redacted ${c.redacted} password-like value(s); sending it would write the placeholder` }); continue; }
     const a = plan().writeActions.find(x => x.action === c.action);
     if (!a || !a.cases.includes('replay')) continue;
     last.set(c.action + JSON.stringify(c.body.params || {}), c);
@@ -225,9 +244,10 @@ async function replay(sessions, snapUser, captured) {
 // it with the owner field pointing at someone else (the owner must not change).
 async function ownership(inv, ownerS, peerS, sessions, snapUser, captured) {
   const snap0 = await snapshot(snapUser);
+  let before = snap0;   // rolling, as in replay and openSweep: one real change must not fail every later case
   const isRec = g => (snap0.idx[g] && snap0.idx[g].type === inv.entity) || captured.some(c => c.types && c.types[g] === inv.entity);
   const guidsOf = b => Object.values(b.params || {}).map(p => p && p.guid).filter(Boolean);
-  const mine = captured.filter(c => c.who === ownerS.who && c.status === 200 && guidsOf(c.body).some(isRec));
+  const mine = captured.filter(c => c.who === ownerS.who && c.status === 200 && !c.redacted && guidsOf(c.body).some(isRec));
   let n = 0;
   for (const c of mine.slice(-12)) {
     const r = await peerS.call(c.body);
@@ -237,7 +257,7 @@ async function ownership(inv, ownerS, peerS, sessions, snapUser, captured) {
       const got = r.json ? [...(r.json.objects || []), ...(r.json.partialObjects || [])].filter(o => o.objectType === inv.entity) : [];
       ok = refused(r) || got.length === 0; detail = ok ? 'peer read nothing' : `peer ${peerS.who} read ${got.length} ${inv.entity} of ${ownerS.who} through ${op.widget || c.action}`;
     } else {
-      const after = await snapshot(snapUser); const d = diff(snap0, after);
+      const after = await snapshot(snapUser); const d = diff(before, after); before = after;
       ok = d.length === 0; detail = ok ? (refused(r) ? 'refused' : 'no data changed') : `peer ${peerS.who} changed ${ownerS.who}'s record: ` + d.slice(0, 3).join('; ');
     }
     n++;
@@ -258,7 +278,7 @@ async function ownership(inv, ownerS, peerS, sessions, snapUser, captured) {
     return null;
   };
   const ownerNow = async g => { for (const v of viewers) { const x = await look(v, g); if (x) return { v, sn: x, val: x.val }; } return null; };
-  const carriers = captured.filter(c => c.write && c.status === 200 && guidsOf(c.body).some(isRec));
+  const carriers = captured.filter(c => c.write && c.status === 200 && !c.redacted && guidsOf(c.body).some(isRec));
   const seen = new Set();
   for (const c of carriers) {
     if (seen.has(c.action + c.who)) continue; seen.add(c.action + c.who);
@@ -292,19 +312,21 @@ async function ownership(inv, ownerS, peerS, sessions, snapUser, captured) {
 // same millisecond. Two clicks in Promise.all land up to a second apart and a race passes by luck (field run
 // 2026-12-21: the same unguarded build was caught on one run and passed on the next without it).
 async function barrier(sessions, opIds, offset = 0, ms = 8000) {
-  let waiting = []; let open = false;
+  let waiting = []; let open = false; let synced = false;
   // The first held request goes at once, the others `offset` ms later: the window that loses an update is the
   // microflow's read-to-commit, so race() tries a few offsets, not only the same millisecond.
   const go = () => { if (open) return; open = true; const w = waiting; waiting = []; w.forEach((f, i) => (i && offset ? setTimeout(f, offset * i) : f())); };
   const handler = async route => {
     const b = route.request().postData() || '';
     if (!open && opIds.some(id => b.includes('"operationId":"' + id + '"'))) {
-      await new Promise(res => { waiting.push(res); if (waiting.length >= sessions.length) go(); else setTimeout(go, ms); });
+      await new Promise(res => { waiting.push(res); if (waiting.length >= sessions.length) { synced = true; go(); } else setTimeout(go, ms); });
     }
     await route.continue().catch(() => {});
   };
   for (const s of sessions) await s.page.route(u => new URL(u).pathname.startsWith('/xas'), handler);
-  return async () => { for (const s of sessions) await s.page.unroute(u => new URL(u).pathname.startsWith('/xas'), handler).catch(() => {}); };
+  // lift() removes the hold and returns whether every session's request was held and released together; false =
+  // the 8 s fallback let them through one by one (a submit that never sent the operation, a changed button).
+  return async () => { for (const s of sessions) await s.page.unroute(u => new URL(u).pathname.startsWith('/xas'), handler).catch(() => {}); return synced; };
 }
 
 // Case race (a): two sessions prepare, then submit together (barrier on the action's operations), once per offset;
@@ -316,23 +338,29 @@ async function race({ action, invariant, name, a, b, setup, prepare, submit, mea
   const offs = offsets || (process.env.INTEGRITY_RACE_OFFSETS || '0,5,10,0,5,10').split(',').map(Number);
   const wa = (plan().writeActions || []).find(x => x.action === action);
   for (const off of offs) {
-    let verdict, m0, m1, outs;
+    let verdict, m0, m1, outs, synced = !wa;
     try {
       if (setup) await setup(rounds.length);   // fresh data per round (a new balance), so round 2 is not judged on round 1's leftovers
       await prepare(a, 0); await prepare(b, 1);
       m0 = await measure();
       const lift = wa ? await barrier([a, b], wa.opIds, off) : null;
       outs = await Promise.all([submit(a, 0).catch(e => 'error: ' + e.message), submit(b, 1).catch(e => 'error: ' + e.message)]);
-      if (lift) await lift();
+      if (lift) synced = await lift();
       m1 = await measure();
       verdict = expect({ m0, m1, outs });
     } catch (e) { verdict = 'script: ' + String(e.message).split('\n')[0]; }
-    rounds.push({ offset: off, pass: verdict === true, before: m0, after: m1, outcomes: outs, why: verdict === true ? '' : String(verdict) });
+    rounds.push({ offset: off, pass: verdict === true, synced, before: m0, after: m1, outcomes: outs, why: verdict === true ? '' : String(verdict) });
     if (verdict !== true) break;   // one lost update is the finding; the remaining rounds add nothing
   }
   const bad = rounds.find(x => !x.pass);
+  const unsynced = rounds.filter(x => x.pass && !x.synced).length;
+  // A passing round the barrier did not synchronise proved nothing: it is not a pass. No synchronised round at all =
+  // the case did not run (owed), never green.
+  if (!bad && unsynced === rounds.length) {
+    return record({ owed: `${action} race — barrier did not fire in ${unsynced} of ${rounds.length} round(s): the submits never sent ${wa ? wa.opIds.length + ' operation(s) of the action' : 'the action'} together` });
+  }
   const r = record({ action, case: 'race', invariant, name, pass: !bad, rounds, ms: Date.now() - t0,
-    detail: bad ? `round ${rounds.length} of ${offs.length} (second request +${bad.offset} ms): ${bad.why}` : `serialised in ${rounds.length} of ${offs.length} rounds (offsets ${offs.join('/')} ms)` });
+    detail: bad ? `round ${rounds.length} of ${offs.length} (second request +${bad.offset} ms): ${bad.why}` : `serialised in ${rounds.length - unsynced} of ${offs.length} synchronised rounds (offsets ${offs.join('/')} ms${unsynced ? `; ${unsynced} round(s) not synchronised, not counted` : ''})` });
   if (invariant) invariantOf(invariant, r);
   return r;
 }
@@ -396,6 +424,7 @@ function finish() {
   for (const r of fails) lines.push(`fail: ${r.action || r.invariant} ${r.case} — ${String(r.detail).slice(0, 220)}`);
   for (const [a, why] of Object.entries(exempt)) lines.push(`NOT DONE: ${a} — ${why}`);
   for (const inv of p.invariants) if (!asserted.has(inv.id)) lines.push(`owed: invariant ${inv.id} (${inv.kind}) — not asserted: ${inv.rule}`);
+  for (const r of results.filter(x => x.owed)) lines.push(`owed: ${String(r.owed).slice(0, 220)}`);
   lines.push(...owed);
   for (const [a, why] of Object.entries(allowed)) lines.push(`decided: ${a} may repeat — ${why}`);
   for (const r of results.filter(x => x.note)) lines.push(`note: ${String(r.note).slice(0, 220)}`);
@@ -418,6 +447,10 @@ async function run() {
     const snapUser = sessions.find(x => x.who === snapRole) || sessions[0];
     if (!snapUser) throw new Error('no session could sign in: tests/users.json + DEMO_PW or INTEGRITY_CREDS');
     const captured = loadCapture();
+    if (!captured.length) {
+      const why = `${path.relative(ROOT, CAPTURE)} is empty or missing: no replay or owner case can run. Run the journeys with INTEGRITY_CAPTURE=1 first; a tests/lib.js installed before the hook has none (bin/sync-project.sh warns; copy the two-line hook from login() of project-bin/journeys-lib.js)`;
+      console.error('integrity: ' + why); record({ owed: 'capture — ' + why });
+    }
     const custom = path.join(ROOT, 'tests/integrity.js');
     if (fs.existsSync(custom)) await require(custom)(module.exports, { sessions, snapUser, captured });
     await replay(sessions, snapUser, captured);
@@ -438,7 +471,7 @@ async function run() {
   }
 }
 
-module.exports = { BASE, ROOT, U, plan, start, stop, settle, session, attach, snapshot, diff, record, openSweep, replay, ownership, barrier, race, interleave,
+module.exports = { BASE, ROOT, U, plan, start, stop, settle, session, attach, redact, snapshot, diff, record, openSweep, replay, ownership, barrier, race, interleave,
   invariant, assertInvariants, allowRepeat, exemptAction, finish, loadCapture, results, run };
 if (require.main === module) {
   if (process.argv[2] === 'run') run().catch(e => { console.error('integrity: ' + e.message); process.exitCode = 2; });

@@ -88,7 +88,7 @@ def norm_action(a):
 
 
 def main(argv):
-    out, pkg_path, brds, brd_only = None, None, [], False
+    out, pkg_path, brds, brd_only, root = None, None, [], False, None
     i = 0
     while i < len(argv):
         a = argv[i]
@@ -96,6 +96,8 @@ def main(argv):
             out = argv[i + 1]; i += 2
         elif a == "--package":
             pkg_path = argv[i + 1]; i += 2
+        elif a == "--root":
+            root = argv[i + 1]; i += 2
         elif a == "--brd-only":
             brd_only = True; i += 1
         else:
@@ -237,7 +239,13 @@ def main(argv):
                 if x["action"] not in known:
                     problems.append("%s %s: write action %s is not a microflow any page calls in this package (renamed? or not built yet)" % (inv["brd"], inv["id"], x["action"]))
 
-    plan = {"generated_by": "bin/integrity-plan.sh", "package": os.path.abspath(pkg_path) if pkg_path else None,
+    # Never an absolute path in a file a project may commit: project-relative, or the bare name for a package
+    # outside the project (mendix-gate.sh leaves it in a temp dir).
+    pkg_rel = None
+    if pkg_path:
+        ap = os.path.abspath(pkg_path); rp = os.path.abspath(root) if root else None
+        pkg_rel = os.path.relpath(ap, rp) if rp and (ap + os.sep).startswith(rp + os.sep) else os.path.basename(ap)
+    plan = {"generated_by": "bin/integrity-plan.sh", "package": pkg_rel,
             "brds": [os.path.basename(b) for b in brds], "modules": sorted(modules),
             "writeActions": actions, "invariants": invariants,
             "decisionsNeeded": decisions, "advisories": advisories, "brdProblems": problems,

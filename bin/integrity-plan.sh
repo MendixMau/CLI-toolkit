@@ -58,7 +58,7 @@ if [ -z "$BRD_ONLY" ] && [ -z "$PKG" ]; then
   [ -n "$PKG" ] || { echo "integrity-plan: no package — pass --package <app.zip> (mendix-gate.sh build release --keep) or build the app once" >&2; exit 2; }
 fi
 [ -n "$BRD_ONLY" ] || [ -n "$OUT" ] || OUT="$PROJECT_DIR/docs/integrity/plan.json"
-set --
+set -- --root "$PROJECT_DIR"
 [ -n "$PKG" ] && set -- "$@" --package "$(native_path "$PKG")"
 [ -n "$OUT" ] && set -- "$@" --out "$(native_path "$OUT")"
 [ -n "$BRD_ONLY" ] && set -- "$@" --brd-only

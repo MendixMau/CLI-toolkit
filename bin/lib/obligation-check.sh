@@ -536,8 +536,15 @@ _ob_negative_verdict() {
       # (a BRD with no invariants), is not a pass.
       k="$(head -1 "$2" | grep -oE '[0-9]+ of [0-9]+ invariants' | head -1)"
       n="${k%% *}"; k="${k#* of }"; k="${k%% *}"
+      # One invariant exempted by name: `Waived obligation integrity/INV-5: <reason>` (exact key, as look/<Module.Page>),
+      # counted only for an invariant the report itself lists as owed. ${reg} is the caller's register (dynamic scope).
+      local w=0 id
+      for id in $(grep -oE '^owed: invariant [^ ]+' "$2" | awk '{print $3}'); do
+        [ -n "$(_ob_waiver "${reg:-}" integrity "$id" 2>/dev/null)" ] && w=$((w+1))
+      done
+      [ -n "$n" ] && n=$((n + w))
       if [ -z "$n" ] || [ "${k:-0}" -lt 1 ] || [ "$n" -lt "$k" ]; then
-        printf 'INCOMPLETE:%s invariants asserted (businessInvariants in the BRDs, skills/data-integrity-pack.md)' "${n:-?} of ${k:-?}"; return 0
+        printf 'INCOMPLETE:%s invariants asserted or waived by name (businessInvariants in the BRDs, skills/data-integrity-pack.md)' "${n:-?} of ${k:-?}"; return 0
       fi
       return 1 ;;
     journeys)
@@ -1416,6 +1423,10 @@ mxtk_obligations_report() {
       elif [ "$denom" = "yes" ] && ! _ob_has_denominator "$newest"; then
         faulted="$faulted $u"
       elif [ "$denom" = "yes" ] && [ "$ob" != skeleton ] && why="$(_ob_denom_shortfall "$newest")"; then
+        # integrity: the shortfall is read before the negative verdict, so a real failed case would hide behind it.
+        if [ "$ob" = integrity ] && grep -q '^fail: ' "$newest" 2>/dev/null; then
+          why="$why; and $(grep -c '^fail: ' "$newest" | tr -d ' ') FAIL, first: $(grep -m1 '^fail: ' "$newest" | cut -c7-110)"
+        fi
         short="$short $u($why)"
       elif [ "$needs_stamp" = 1 ] && [ -z "$(_ob_valid_at_stamps "$newest")" ]; then
         unstamped="$unstamped $u"
