@@ -23,7 +23,7 @@
 #            positive control row FINDING). Counted in the roll-up; never changes an exit code.
 #   WAIVED   the register says this one is out of scope, with a reason
 #   ADOPTED  the project joined the pipeline above this obligation's stage
-#   NOT YET DUE  final-look and demo-coverage only: gate-check's derived Current stage has not reached its from-stage
+#   NOT YET DUE  final-look, demo-coverage and integrity only: gate-check's derived Current stage has not reached its from-stage
 #   N/A      this project is not running the pipeline at all (a-la-carte; existing-app-assurance.md)
 #   ADVISORY must-haves only: the register says `Must-haves: advisory` (written once by
 #            sync-project.sh for a project already past Stage 5); shown, never counted
@@ -526,6 +526,20 @@ _ob_negative_verdict() {
       grep -q '^RESULT: FAIL' "$2" 2>/dev/null || return 1
       printf 'FAIL:RESULT: FAIL with no empty list, first: %s' "$(grep -m1 '^NOT DONE: ' "$2" | cut -c11-100)"
       return 0 ;;
+    integrity)  # project-bin/integrity-lib.js: `fail: <action> <case> — <why>` per failed case; line 1 also counts invariants
+      local f k n
+      f="$(grep -c '^fail: ' "$2" 2>/dev/null)"
+      if [ "${f:-0}" -gt 0 ]; then
+        printf 'FAIL:%s failed case(s), first: %s' "$f" "$(grep -m1 '^fail: ' "$2" | cut -c7-110)"; return 0
+      fi
+      # The write-action denominator is the obligation's; the invariant one is read here: K of L with K < L, or 0 of 0
+      # (a BRD with no invariants), is not a pass.
+      k="$(head -1 "$2" | grep -oE '[0-9]+ of [0-9]+ invariants' | head -1)"
+      n="${k%% *}"; k="${k#* of }"; k="${k%% *}"
+      if [ -z "$n" ] || [ "${k:-0}" -lt 1 ] || [ "$n" -lt "$k" ]; then
+        printf 'INCOMPLETE:%s invariants asserted (businessInvariants in the BRDs, skills/data-integrity-pack.md)' "${n:-?} of ${k:-?}"; return 0
+      fi
+      return 1 ;;
     journeys)
       [ "$(_ob_control_row "$2")" = FINDING ] || return 1
       printf 'FAIL:positive control FINDING — the runner could not prove every rung able to go red (21-journeys-control.log)'
@@ -1200,7 +1214,8 @@ mxtk_obligations_report() {
     # readout back while the build goes on, and a general rule would hide owed passes behind it
     # (review of #321).
     # demo-coverage (2026-12-16) is the second such row: it is run on the release package, so it is due at Stage 6 only.
-    if { [ "$ob" = "final-look" ] || [ "$ob" = "demo-coverage" ]; } && [ "$from_rank" -gt "$current_rank" ]; then
+    # integrity (2026-12-21) is the third: the data-integrity pack runs on the final build (skills/data-integrity-pack.md).
+    if { [ "$ob" = "final-look" ] || [ "$ob" = "demo-coverage" ] || [ "$ob" = "integrity" ]; } && [ "$from_rank" -gt "$current_rank" ]; then
       if [ "${MXTK_OB_DEFER_FINAL:-}" = 1 ]; then
         # gate-check re-reads this row once its own stage gates have run (MXTK_OB_FINAL_NYD).
         printf 'Obligation %-10s NOT YET DUE by the register'"'"'s Current stage (%s) — re-read below against this run'"'"'s stage gates (%s)\n' \
@@ -1518,6 +1533,9 @@ mxtk_obligations_report() {
         "$ob" "$incomplete" "$skill"
       [ -n "$brief_note" ] && printf 'Obligation %-10s   NOTE — brief first committed after the module'"'"'s first row script:%s (written after the build began; not a verdict)\n' \
         "$ob" "$brief_note"
+    elif [ "$ob" = "integrity" ]; then
+      [ -n "$incomplete" ] && printf 'Obligation %-10s   INCOMPLETE:%s — every BRD invariant owes an assertion; 0 invariants is a Stage 2 gap, not a pass (%s)\n' \
+        "$ob" "$incomplete" "$skill"
     else
       [ -n "$incomplete" ] && printf 'Obligation %-10s   INCOMPLETE:%s — the proof states fewer rows proven than rows owed; a skeleton with a NOT RUN row is not proven (%s)\n' \
         "$ob" "$incomplete" "$skill"
