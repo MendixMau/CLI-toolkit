@@ -165,6 +165,14 @@ Validation report: `<KB>/reports/validation-report.md`, with a `## Stop conditio
 }
 ```
 
+### `businessInvariants` — the rules the business relies on
+
+One entry per rule ("stock never negative", "a partner sees only its own requests", "one open audit per
+location"), each naming the write actions that can break it (`effect` `delta` or `set`) and, for row-level rights,
+the `ownerAttribute`. Schema, kinds and the conflicting-rule prompt: `data-integrity-pack.md` § Stage 2. A rule that
+SETS a value other actions move ("set stock to counted") is a decision for PROJECT.md, not a sentence: EssentialsBank's
+BRD said it, and the judge's round-2 P1 was a finalize that erased the shipments made while the audit was open.
+
 ### `provenance` — optional, and the one key worth filling in by hand
 
 `"provenance"` is one of `code-extracted` | `documents` | `interview` | `greenfield`. It says

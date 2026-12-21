@@ -41,6 +41,8 @@ async function login(user, pw) {   // pw: only for a user created at runtime; ne
   const page = await context.newPage();
   page.setDefaultTimeout(12000);
   page.on('dialog', d => d.accept().catch(() => {}));
+  // INTEGRITY_CAPTURE=1: record every request this page sends for the data-integrity pack (skills/data-integrity-pack.md).
+  if (process.env.INTEGRITY_CAPTURE) { try { require(path.join(ROOT, 'bin', 'integrity-lib.js')).attach(page, user); } catch (e) { record({ note: 'INTEGRITY_CAPTURE: ' + e.message }); } }
   for (let attempt = 0; attempt < 2; attempt++) {
     await page.goto(BASE + '/login.html', { waitUntil: 'networkidle' });
     await page.fill('#usernameInput', U[user] || user);

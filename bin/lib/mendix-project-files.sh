@@ -34,7 +34,8 @@
 #                                   `npm install` of the pinned version beside it looked for browsers that were
 #                                   not there (sampleappa build, 2026-12-09 15:30), so the pin is written only
 #                                   where nothing resolves.
-MXTK_MENDIX_GITIGNORE=".mendix-serve/ .mendix-port node_modules/ test-results/ deployment/ .mendix-cache/ theme-cache/ vendorlib/ *.mpr.lock *.mpr.bak **/javasource/*/proxies/"
+# docs/integrity/capture.jsonl (2026-12-21): raw client requests the integrity pack records; may hold field values (skills/data-integrity-pack.md).
+MXTK_MENDIX_GITIGNORE=".mendix-serve/ .mendix-port node_modules/ test-results/ deployment/ .mendix-cache/ theme-cache/ vendorlib/ *.mpr.lock *.mpr.bak **/javasource/*/proxies/ docs/integrity/capture.jsonl"
 MXTK_PLAYWRIGHT_VERSION="1.63.0"
 MXTK_PLAYWRIGHT_FOUND=""
 

@@ -1,0 +1,448 @@
+{
+ "id": "F005",
+ "title": "Distributions, pick lists and dashboard",
+ "modules": [
+  "Fulfilment"
+ ],
+ "actors": [
+  "BankAdmin",
+  "BankStaff"
+ ],
+ "useCases": [
+  {
+   "id": "UC040",
+   "title": "Fulfil a request as a distribution",
+   "actors": [
+    "BankAdmin",
+    "BankStaff"
+   ],
+   "preconditions": [
+    "User is signed in with one of the listed roles"
+   ],
+   "postconditions": [
+    "A request already fulfilled cannot be fulfilled again"
+   ],
+   "mainFlow": [
+    "1. Staff opens a pending request and clicks Fulfil",
+    "2. System sets the request Started and creates a draft distribution prefilled with partner, partner default location and the request lines",
+    "3. Staff sets location, delivery method, date, agency rep, adjusts quantities",
+    "4. Staff clicks Schedule distribution; system checks stock per line (error names the short item), subtracts stock, links the request and sets it Fulfilled",
+    "5. A request already fulfilled cannot be fulfilled again"
+   ],
+   "screens": [
+    "Request_Detail",
+    "Distribution_NewEdit",
+    "Distribution_Detail"
+   ],
+   "routes": [],
+   "mdlRefs": []
+  },
+  {
+   "id": "UC041",
+   "title": "Create a distribution without a request",
+   "actors": [
+    "BankAdmin",
+    "BankStaff"
+   ],
+   "preconditions": [
+    "User is signed in with one of the listed roles"
+   ],
+   "postconditions": [
+    "Staff clicks New distribution, picks partner and location, adds lines, schedules"
+   ],
+   "mainFlow": [
+    "1. Staff clicks New distribution, picks partner and location, adds lines, schedules"
+   ],
+   "screens": [
+    "Distribution_Overview",
+    "Distribution_NewEdit"
+   ],
+   "routes": [],
+   "mdlRefs": []
+  },
+  {
+   "id": "UC042",
+   "title": "Print / view the pick list",
+   "actors": [
+    "BankAdmin",
+    "BankStaff"
+   ],
+   "preconditions": [
+    "User is signed in with one of the listed roles"
+   ],
+   "postconditions": [
+    "System shows lines sorted by item with location and quantity, ready to pick"
+   ],
+   "mainFlow": [
+    "1. Staff opens a scheduled distribution and opens Pick list",
+    "2. System shows lines sorted by item with location and quantity, ready to pick"
+   ],
+   "screens": [
+    "Distribution_PickList"
+   ],
+   "routes": [],
+   "mdlRefs": []
+  },
+  {
+   "id": "UC043",
+   "title": "Complete a distribution",
+   "actors": [
+    "BankAdmin",
+    "BankStaff"
+   ],
+   "preconditions": [
+    "User is signed in with one of the listed roles"
+   ],
+   "postconditions": [
+    "Staff marks a scheduled distribution Complete after pick-up or delivery"
+   ],
+   "mainFlow": [
+    "1. Staff marks a scheduled distribution Complete after pick-up or delivery"
+   ],
+   "screens": [
+    "Distribution_Detail"
+   ],
+   "routes": [],
+   "mdlRefs": []
+  },
+  {
+   "id": "UC044",
+   "title": "See the dashboard",
+   "actors": [
+    "BankAdmin",
+    "BankStaff"
+   ],
+   "preconditions": [
+    "User is signed in with one of the listed roles"
+   ],
+   "postconditions": [
+    "System shows KPIs (units on hand, pending requests, distributed this month, low stock items), outstanding requests, low stock list and distributions over time"
+   ],
+   "mainFlow": [
+    "1. Bank user signs in and lands on the dashboard",
+    "2. System shows KPIs (units on hand, pending requests, distributed this month, low stock items), outstanding requests, low stock list and distributions over time"
+   ],
+   "screens": [
+    "Dashboard"
+   ],
+   "routes": [],
+   "mdlRefs": []
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "Distribution",
+   "module": "Fulfilment",
+   "persistent": true,
+   "sourceOS": "distributions",
+   "attributes": [
+    {
+     "name": "DistributionNumber",
+     "type": "AutoNumber",
+     "mandatory": true
+    },
+    {
+     "name": "IssuedAt",
+     "type": "DateTime",
+     "mandatory": true
+    },
+    {
+     "name": "DeliveryMethod",
+     "type": "Enumeration",
+     "values": [
+      "PickUp",
+      "Delivery",
+      "Shipped"
+     ],
+     "mandatory": true
+    },
+    {
+     "name": "ShippingCost",
+     "type": "Decimal",
+     "mandatory": false
+    },
+    {
+     "name": "AgencyRep",
+     "type": "String",
+     "length": 200,
+     "mandatory": false
+    },
+    {
+     "name": "Comment",
+     "type": "String",
+     "length": 1000,
+     "mandatory": false
+    },
+    {
+     "name": "Status",
+     "type": "Enumeration",
+     "values": [
+      "Draft",
+      "Scheduled",
+      "Complete"
+     ],
+     "mandatory": true
+    },
+    {
+     "name": "TotalQuantity",
+     "type": "Integer",
+     "mandatory": true
+    }
+   ],
+   "associations": [
+    {
+     "name": "Distribution_Partner",
+     "target": "Partners.Partner",
+     "type": "ManyToOne",
+     "owner": "Distribution"
+    },
+    {
+     "name": "Distribution_StorageLocation",
+     "target": "Inventory.StorageLocation",
+     "type": "ManyToOne",
+     "owner": "Distribution"
+    }
+   ]
+  },
+  {
+   "name": "DashboardKpis",
+   "module": "Fulfilment",
+   "persistent": false,
+   "sourceOS": "dashboard_controller instance variables",
+   "attributes": [
+    {
+     "name": "UnitsOnHand",
+     "type": "Integer",
+     "mandatory": false
+    },
+    {
+     "name": "LocationCount",
+     "type": "Integer",
+     "mandatory": false
+    },
+    {
+     "name": "PendingRequests",
+     "type": "Integer",
+     "mandatory": false
+    },
+    {
+     "name": "StartedRequests",
+     "type": "Integer",
+     "mandatory": false
+    },
+    {
+     "name": "DistributedThisMonth",
+     "type": "Integer",
+     "mandatory": false
+    },
+    {
+     "name": "DistributionsThisMonth",
+     "type": "Integer",
+     "mandatory": false
+    },
+    {
+     "name": "LowStockItems",
+     "type": "Integer",
+     "mandatory": false
+    }
+   ],
+   "associations": []
+  },
+  {
+   "name": "MonthTotal",
+   "module": "Fulfilment",
+   "persistent": false,
+   "sourceOS": "dashboard chart series",
+   "attributes": [
+    {
+     "name": "Month",
+     "type": "String",
+     "length": 20,
+     "mandatory": false
+    },
+    {
+     "name": "Units",
+     "type": "Integer",
+     "mandatory": false
+    }
+   ],
+   "associations": []
+  }
+ ],
+ "microflows": [
+  {
+   "name": "ACT_Request_Fulfil",
+   "module": "Fulfilment",
+   "purpose": "Start the request and open a prefilled draft distribution",
+   "params": [
+    {
+     "name": "Request",
+     "type": "Partners.Request"
+    }
+   ],
+   "returns": "Fulfilment.Distribution",
+   "pattern": "create",
+   "calls": [],
+   "validations": [
+    "Request Pending or Started",
+    "No distribution linked yet"
+   ]
+  },
+  {
+   "name": "ACT_Distribution_Schedule",
+   "module": "Fulfilment",
+   "purpose": "Validate, subtract stock, link and fulfil the request",
+   "params": [
+    {
+     "name": "Distribution",
+     "type": "Fulfilment.Distribution"
+    }
+   ],
+   "returns": "Boolean",
+   "pattern": "check-then-move-stock",
+   "calls": [],
+   "validations": [
+    "Partner and location set",
+    "At least one line, each > 0",
+    "Enough stock per line at the location",
+    "ShippingCost >= 0 only when Shipped"
+   ]
+  },
+  {
+   "name": "ACT_Distribution_Complete",
+   "module": "Fulfilment",
+   "purpose": "Scheduled -> Complete",
+   "params": [
+    {
+     "name": "Distribution",
+     "type": "Fulfilment.Distribution"
+    }
+   ],
+   "returns": "Boolean",
+   "pattern": "state-change",
+   "calls": [],
+   "validations": [
+    "Status Scheduled"
+   ]
+  },
+  {
+   "name": "DS_Dashboard_Kpis",
+   "module": "Fulfilment",
+   "purpose": "Compute dashboard KPI values",
+   "params": [],
+   "returns": "Fulfilment.DashboardKpis",
+   "pattern": "datasource",
+   "calls": [],
+   "validations": []
+  },
+  {
+   "name": "DS_Dashboard_MonthlyDistributed",
+   "module": "Fulfilment",
+   "purpose": "Units distributed per month, last 6 months, for the column chart",
+   "params": [],
+   "returns": "List of Fulfilment.MonthTotal",
+   "pattern": "datasource",
+   "calls": [],
+   "validations": []
+  }
+ ],
+ "pages": [
+  {
+   "name": "Dashboard",
+   "module": "Fulfilment",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "Bank home: KPIs, outstanding requests, low stock, distributions over time",
+   "dataContext": "",
+   "sections": [
+    "KPI row",
+    "Outstanding requests",
+    "Low stock",
+    "Distributions chart"
+   ],
+   "actions": [
+    "Open request",
+    "Open item"
+   ]
+  },
+  {
+   "name": "Distribution_Overview",
+   "module": "Fulfilment",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "Distributions with status and delivery badges",
+   "dataContext": "Fulfilment.Distribution",
+   "sections": [
+    "Filters",
+    "Grid"
+   ],
+   "actions": [
+    "New distribution"
+   ]
+  },
+  {
+   "name": "Distribution_NewEdit",
+   "module": "Fulfilment",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "Draft distribution with lines and on-hand hints",
+   "dataContext": "Fulfilment.Distribution",
+   "sections": [
+    "Partner and location",
+    "Delivery",
+    "Lines"
+   ],
+   "actions": [
+    "Add line",
+    "ACT_Distribution_Schedule"
+   ]
+  },
+  {
+   "name": "Distribution_Detail",
+   "module": "Fulfilment",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "Scheduled/complete distribution",
+   "dataContext": "Fulfilment.Distribution",
+   "sections": [
+    "Header",
+    "Lines"
+   ],
+   "actions": [
+    "Pick list",
+    "ACT_Distribution_Complete"
+   ]
+  },
+  {
+   "name": "Distribution_PickList",
+   "module": "Fulfilment",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "Pick list on screen",
+   "dataContext": "Fulfilment.Distribution",
+   "sections": [
+    "Header",
+    "Pick lines"
+   ],
+   "actions": [
+    "Print (browser)"
+   ]
+  }
+ ],
+ "integrations": [
+  {
+   "name": "Pick list PDF",
+   "type": "PDF",
+   "stubName": "none",
+   "stubBehaviour": "On-screen pick list page; browser print",
+   "realTarget": "Prawn PDF (out of scope)",
+   "apiDoc": "KB_flows.md F5"
+  }
+ ],
+ "openQuestions": [],
+ "sourceKB": [
+  "KB_domain.md",
+  "KB_flows.md"
+ ],
+ "provenance": "code-extracted"
+}

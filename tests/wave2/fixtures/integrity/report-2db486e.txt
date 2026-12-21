@@ -1,0 +1,100 @@
+INTEGRITY: 28 of 80 write actions covered; 4 of 5 invariants asserted; 1 FAIL — RESULT: FAIL
+run: 2026-12-21T04:38:20.190Z, 291 s, 44 case result(s); plan docs/integrity/plan.json (80 write actions, 5 invariants)
+fail: Catalog.ACT_Kit_New open — opening it and leaving without saving changed data: Partners.Portal_RequestLine.reqLineItemCombo 21->22; Inventory.LineItem_NewEdit.lineItemComboBox 21->22; Catalog.KitComponent_NewEdit.compItemComboBox 21->22; Catalog.I
+owed: invariant INV-5 (ownership) — not asserted: A partner sees and changes only its own requests
+owed: Catalog.ACT_ItemCategory_Save — replay (Catalog.ItemCategory_NewEdit.saveCategoryButton)
+owed: Catalog.ACT_Item_Deactivate — replay (Catalog.Item_Detail.deactivateButton)
+owed: Catalog.ACT_Item_Reactivate — replay (Catalog.Item_Detail.reactivateButton)
+owed: Catalog.ACT_KitComponent_New — replay (Catalog.Kit_NewEdit.addComponentButton)
+owed: Catalog.ACT_KitComponent_Save — replay (Catalog.KitComponent_NewEdit.saveComponentButton)
+owed: Catalog.ACT_Kit_Allocate — replay, race (Catalog.Kit_Allocate.allocateButton)
+owed: Catalog.ACT_Kit_Cancel — replay (Catalog.Kit_NewEdit.cancelKitButton)
+owed: Catalog.ACT_Kit_OpenAllocate — replay (Catalog.Kit_NewEdit.allocateKitButton)
+owed: Catalog.ACT_Kit_Save — replay (Catalog.Kit_NewEdit.saveKitButton)
+owed: Fulfilment.ACT_Distribution_Discard — replay (Fulfilment.Distribution_NewEdit.dsDiscardButton)
+owed: Fulfilment.ACT_Distribution_Open — replay (Fulfilment.Distribution_Overview.distributionStatusFilter Partners.Partner_Detail.pdDistGrid)
+owed: Fulfilment.ACT_Distribution_SaveDraft — replay (Fulfilment.Distribution_NewEdit.dsSaveDraftButton)
+owed: Fulfilment.ACT_Request_Fulfil — replay (Partners.Request_Detail.fulfilButton)
+owed: Inbound.ACT_DonationSite_Save — replay (Inbound.DonationSite_NewEdit.saveDonationSiteButton)
+owed: Inbound.ACT_Donation_Discard — replay (Inbound.Donation_NewEdit.dnDiscardButton)
+owed: Inbound.ACT_Donation_Open — replay (Inbound.Donation_Overview.donationSourceFilter)
+owed: Inbound.ACT_Donation_Post — race (Inbound.Donation_NewEdit.dnSaveButton)
+owed: Inbound.ACT_Manufacturer_Save — replay (Inbound.Manufacturer_NewEdit.saveManufacturerButton)
+owed: Inbound.ACT_ProductDrive_Save — replay (Inbound.ProductDrive_NewEdit.saveProductDriveButton)
+owed: Inbound.ACT_Purchase_AddLine — replay (Inbound.Purchase_NewEdit.puAddLineButton)
+owed: Inbound.ACT_Purchase_Discard — replay (Inbound.Purchase_NewEdit.puDiscardButton)
+owed: Inbound.ACT_Purchase_Open — replay (Inbound.Purchase_Overview.purchaseStatusFilter)
+owed: Inbound.ACT_Purchase_Post — replay, race (Inbound.Purchase_NewEdit.puSaveButton)
+owed: Inbound.ACT_Vendor_Save — replay (Inbound.Vendor_NewEdit.saveVendorButton)
+owed: Inventory.ACT_Audit_Begin — replay, race (Inventory.Audit_Start.beginAuditButton)
+owed: Inventory.ACT_Audit_Open — replay (Inventory.Audit_Overview.auditStatusFilter)
+owed: Inventory.ACT_Audit_StartAt — race (Inventory.StorageLocation_Detail.locAuditButton)
+owed: Inventory.ACT_LineItem_Delete — replay (Inventory.LineItem_NewEdit.removeLineButton)
+owed: Inventory.ACT_StorageLocation_Deactivate — replay (Inventory.StorageLocation_Detail.locDeactivateButton)
+owed: Inventory.ACT_StorageLocation_Reactivate — replay (Inventory.StorageLocation_Detail.locReactivateButton)
+owed: Inventory.ACT_StorageLocation_Save — replay (Inventory.StorageLocation_NewEdit.saveLocationButton)
+owed: Inventory.ACT_Transfer_Complete — race (Inventory.Transfer_NewEdit.trCompleteButton)
+owed: Inventory.ACT_Transfer_Discard — replay (Inventory.Transfer_NewEdit.trDiscardButton)
+owed: Inventory.ACT_Transfer_NewFrom — replay (Inventory.StorageLocation_Detail.locTransferButton)
+owed: Inventory.ACT_Transfer_Open — replay (Inventory.Transfer_Overview.transferStatusFilter)
+owed: Partners.ACT_Partner_Approve — replay (Partners.Partner_Detail.approveButton)
+owed: Partners.ACT_Partner_Deactivate — replay (Partners.Partner_Detail.deactivateButton)
+owed: Partners.ACT_Partner_Invite — replay (Partners.Partner_Detail.inviteButton)
+owed: Partners.ACT_Partner_Reactivate — replay (Partners.Partner_Detail.reactivateButton)
+owed: Partners.ACT_Partner_Save — replay (Partners.Partner_NewEdit.savePartnerButton)
+owed: Partners.ACT_Partner_SaveProfile — replay (Partners.Portal_Profile.saveProfileButton)
+owed: Partners.ACT_Partner_Submit — replay (Partners.Portal_Profile.submitApplicationButton)
+owed: Partners.ACT_Portal_Home — open (no page widget)
+owed: Partners.ACT_RequestLine_Delete — replay (Partners.Portal_RequestLine.removeReqLineButton)
+owed: Partners.ACT_RequestLine_New — replay, owner (Partners.Portal_RequestNew.addRequestLineButton)
+owed: Partners.ACT_RequestLine_Save — replay (Partners.Portal_RequestLine.saveReqLineButton)
+owed: Partners.ACT_Request_AskCancel — replay (Partners.Request_Detail.cancelRequestButton)
+owed: Partners.ACT_Request_Cancel — replay (Partners.Request_Cancel.confirmCancelButton)
+owed: Partners.ACT_Request_Discard — replay, owner (Partners.Portal_RequestNew.discardRequestButton)
+owed: Partners.ACT_Request_New — open (Partners.Portal_Home.newRequestButton)
+owed: Partners.ACT_Request_OpenPortal — replay, owner (Partners.Portal_Home.myRequests)
+owed: Partners.ACT_Request_Submit — replay, owner (Partners.Portal_RequestNew.submitRequestButton)
+decided: Inventory.ACT_Audit_StartAt may repeat — a new audit may start once the last one at that location is finalized; one in progress per location is INV-3
+note: ownership INV-5: needs two signed-in users of Partner and a capture by one of them
+pass: Fulfilment.ACT_Distribution_Schedule race — serialised in 6 of 6 rounds (offsets 0/5/10/0/5/10 ms)
+pass: INV-2 invariant — asserted by the race case on Fulfilment.ACT_Distribution_Schedule: serialised in 6 of 6 rounds (offsets 0/5/10/0/5/10 ms)
+pass: Inventory.ACT_Audit_Finalize race — the movement made between the read and the set survives
+pass: INV-1 invariant — asserted by the race case on Inventory.ACT_Audit_Finalize: the movement made between the read and the set survives
+pass: Catalog.ACT_Item_Save replay — refused
+pass: Inbound.ACT_Donation_AddLine replay — no data changed
+pass: Inventory.ACT_LineItem_Save replay — refused
+pass: Inbound.ACT_Donation_Post replay — no data changed
+pass: Inventory.OCH_Transfer_From replay — no data changed
+pass: Inventory.ACT_Transfer_AddLine replay — no data changed
+pass: Inventory.ACT_LineItem_Save replay — refused
+pass: Inventory.ACT_Transfer_Complete replay — no data changed
+pass: Fulfilment.OCH_Distribution_Location replay — no data changed
+pass: Fulfilment.ACT_Distribution_AddLine replay — no data changed
+pass: Inventory.ACT_LineItem_Save replay — refused
+pass: Fulfilment.ACT_Distribution_Schedule replay — no data changed
+pass: Fulfilment.ACT_Distribution_Complete replay — no data changed
+pass: Inventory.ACT_Audit_StartAt replay — the same request sent a second time changed data again: Inventory.Audit_Overview.auditGrid 4->5; Inventory.Audit 4->5; Inventory.Audit.StartedBy=demo_admin 4->5
+pass: Inventory.OCH_AuditLine_Counted replay — no data changed
+pass: Inventory.OCH_AuditLine_Counted replay — no data changed
+pass: Inventory.OCH_AuditLine_Counted replay — no data changed
+pass: Inventory.OCH_AuditLine_Counted replay — no data changed
+pass: Inventory.ACT_Audit_Save replay — refused
+pass: Inventory.ACT_Audit_AskFinalize replay — no data changed
+pass: Inventory.ACT_Audit_Finalize replay — no data changed
+pass: Catalog.ACT_ItemCategory_New open — no data changed
+pass: Catalog.ACT_Item_New open — no data changed
+pass: Fulfilment.ACT_Distribution_CancelUnsaved open — no data changed
+pass: Fulfilment.ACT_Distribution_New open — no data changed
+pass: Inbound.ACT_DonationSite_New open — no data changed
+pass: Inbound.ACT_Donation_New open — no data changed
+pass: Inbound.ACT_Manufacturer_New open — no data changed
+pass: Inbound.ACT_ProductDrive_New open — no data changed
+pass: Inbound.ACT_Purchase_New open — no data changed
+pass: Inbound.ACT_Vendor_New open — no data changed
+pass: Inventory.ACT_Audit_OpenStart open — no data changed
+pass: Inventory.ACT_StorageLocation_New open — no data changed
+pass: Inventory.ACT_Transfer_New open — no data changed
+pass: Partners.ACT_Partner_New open — no data changed
+pass: INV-1 invariant — 30 Inventory.StockLevel.Quantity read; 0 outside the bound
+pass: INV-3 invariant — 2 matching Inventory.Audit; 0 parent(s) with more than one
+pass: INV-4 invariant — 2 case(s) touch it; 0 FAIL

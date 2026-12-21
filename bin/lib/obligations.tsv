@@ -195,6 +195,13 @@ final-look	review	project	names	design/ui-reviews/final-look-*.html	yes	yes	6	sk
 # saying no (FAIL). Run on the release package, so NOT YET DUE before Stage 6, like final-look.
 demo-coverage	test	project	path	docs/progress/demo-coverage.txt	yes	no	6	skills/mendixcli-build-loop.md	migration,requirements,existing-app-change
 
+# integrity: the data-integrity pack — every write action gets its second request (replay after the final state, the
+# owner's request from a peer, two sessions at once, a page opened and left) and every BRD invariant is asserted. Two
+# builds' journeys and visual reviews were green while the judge found five P1s of this class (skills/data-integrity-pack.md).
+# Producer: project-bin/integrity-lib.js run; line 1 "N of M write actions covered; K of L invariants asserted"; a `fail:`
+# line is the mark saying no (FAIL), K < L or 0 invariants is INCOMPLETE. On the final build: NOT YET DUE before Stage 6.
+integrity	test	project	path	docs/progress/integrity.txt	yes	no	6	skills/data-integrity-pack.md	migration,requirements,existing-app-change
+
 # prototype-look is the Stage 3 LOOK: the assembled design/prototype.html, the page the user
 # actually clicks, opened in a real browser at device widths before the Stage 3 sign-off
 # question is asked. Every other LOOK row here is from-stage 5 and looks at built Mendix pages;

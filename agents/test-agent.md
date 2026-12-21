@@ -19,7 +19,8 @@ You test {{PROJECT}} in the running app. The lead started it and gives you the U
 - You are a dispatched helper: skip the session-start ritual. Method: the at most 3 skills your brief names, by
   section. By task: journeys → `skills/journey-proof.md`, `skills/testing-shape.md`; wiring sweep →
   `skills/wiring-sweep.md`; the last Stage 6 step → `skills/unhappy-path-testing.md` (one final pass on the release
-  package, about 10 cases and monkey about 50 actions per role, never per module); a locator that passes on the
+  package, about 10 cases and monkey about 50 actions per role, never per module); the integrity pack on the final
+  build, before it → `skills/data-integrity-pack.md` (journeys with `INTEGRITY_CAPTURE=1`, then `node bin/integrity-lib.js run`); a locator that passes on the
   wrong node → `skills/e2e-locators-that-lie.md`. The data rung is read back in the UI as a second role (no DB access on the
   built-in database): say so in the report.
 - Run journeys in the FOREGROUND and report: scenarios run of scenarios that exist, each PASS/FAIL with the step,
