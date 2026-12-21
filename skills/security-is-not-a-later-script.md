@@ -17,7 +17,7 @@ Three security omissions, all found at the end:
 
 | # | Omission | Surfaced as |
 |---|---|---|
-| 1 | No entity access rules on any module entity | 12 × `CE2729 No read access to attribute 'X'` (`(diagnostics-of 'M 'error)`) |
+| 1 | No entity access rules on any module entity | 12 × `CE2729 No read access to attribute 'X'` (`(diagnostics 'M 'error)`) |
 | 2 | Module role never mapped into a *user* role | silent — page invisible to non-admins |
 | 3 | The source system's own roles never modelled | not surfaced at all; still open at handoff |
 
@@ -101,7 +101,7 @@ Field run (earlier engine): eight failed gates, grants written for the page's ow
 6. Does every flow take the acting user from `$currentUser`, never from an association on an input or non-persistent
    object the client can write? List each microflow with an input/non-persistent parameter that carries a user or
    employee association and say where its value is used (`mendixcli-app-rules.md` rule 10, review row S2).
-7. Does the built model match the module brief's security table — and if not deliberately,
+7. Does the built model match the build plan's role-to-access table — and if not deliberately,
    is the deviation written down?
 
 ## On `create`/`delete` rights

@@ -159,7 +159,7 @@ port, scoped to that page/module rather than promoted into the shared design sys
 
 **Caveat about `design-audit.js`'s rung 6 "wireframe-chrome" check:** as of this writing, its
 classifier buckets *any* class that's in a wireframe but not in `ds.css`/the theme as "wireframe-
-only chrome that must never reach a real page" (`project-tests/e2e/design-audit.js` — see the
+only chrome that must never reach a real page" (`design-audit.js`, cut in lean-2 — see the
 `classifyClasses` function, `CHROME_NAME` regex and its `wfAll` fallback branch). That's the right
 call for genuine annotation markup, but it does not distinguish that from a real, page-specific
 layout class like `.detail-grid` — a finding there can read as "strip this class from the page"
@@ -307,7 +307,7 @@ inner padding (Atlas `spacing-inner-*-large`, or the project design system's she
 `Style: 'margin-top: NNpx'`, which is off-scale and forbidden by `design-spacing.md`;
 (3) exactly one `RenderMode: H1`, on the page head.
 
-**`(diagnostics-of 'M 'error)` anytime; `apply` only through the lead's one MCP client.** One server
+**`(diagnostics 'M 'error)` anytime; `apply` only through the lead's one MCP client.** One server
 per project, one writer: helpers dry-run with `read` on their own branch and never `apply` onto main.
 
 ---
@@ -389,7 +389,7 @@ ungranted document is reachable by nobody:
 
 ```
 (role-matrix 'GalleryModule)
-(allow-page! 'GalleryModule.Gallery_Home 'GalleryModule.User)
+(allow! 'GalleryModule.Gallery_Home 'GalleryModule.User)
 ```
 
 Measured failure, 2026-08-26: the module was granted to an admin role, there *was* a demo user in

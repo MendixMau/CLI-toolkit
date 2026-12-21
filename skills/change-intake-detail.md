@@ -40,7 +40,7 @@ Logged CR-07: requirement, small → F003.brd.json + Customer_Edit, then MDL.
   1. PROJECT.md ## Change log: CR-07 row, status agreed (user typed it, small)
   2. F003.brd.json: VATNumber attribute + its validation, a one-leaf edit by the lead
   3. Customer_Edit page built → before/after screenshot pair in design/ui-reviews/
-  4. ./bin/exec.sh --cr CR-07 mdlsource/0412-customer-vat.mdl
+  4. scripts/CR-07-customer-vat.scm applied, committed as "CR-07: VAT number on Customer"
   5. Journey customer-edit asserts the field; CR-07 → proven, Closed-by: <commit>, journey customer-edit
 ```
 The extra cost is two lines of text and one BRD leaf. The next agent that reads F003 gets VAT.
@@ -100,8 +100,8 @@ A row the user rejects is kept, with Status `rejected — <reason>`. A rejected 
 ## Step 4 — Apply: top down, as far down as needed
 
 1. Edit the entry artifact (Step 2).
-2. The BRD stays the source of truth. The module brief's `### Build steps` table is updated, with a CR-tagged row such as `CR-07-1`, for every CR that touches that module's build steps, screens, access or rules, so `context-pack.sh <Module> CR-07-1` finds it. Every CR that adds work also gets a build-plan row tagged `CR-NN`: **S** one row in the module's own phase, **M** and **L** wait for a change round (a follow-up adds the full "unplanned changes" view and change rounds). An agreed CR that is not built yet is *waiting*. Surface it at session start and at module close; never let it drop out of sight.
-3. Then write the MDL and run it with `./bin/exec.sh --cr CR-NN <script>`. The tag lands in the BUILD-LOG detail cell, and that BUILD-LOG row is the evidence for Step 5.
+2. The BRD stays the source of truth. The module brief's `### Build steps` table is updated, with a CR-tagged row such as `CR-07-1`, for every CR that touches that module's build steps, screens, access or rules, so a `grep -n CR-07-1` over the brief finds it. Every CR that adds work also gets a build-plan row tagged `CR-NN`: **S** one row in the module's own phase, **M** and **L** wait for a change round (a follow-up adds the full "unplanned changes" view and change rounds). An agreed CR that is not built yet is *waiting*. Surface it at session start and at module close; never let it drop out of sight.
+3. Then write `scripts/CR-NN-<name>.scm`, apply it, and commit it with the model under a message that starts `CR-NN:`. That commit is the evidence for Step 5; a model commit without it shows in the gate's model-commit WARN.
 4. Set the status to `applied` and fill Closed-by with the commit that holds the artifact edit.
 
 **Owners**, expanded. The source is `change-intake.md` → Owners; this table only spells it out (it replaces the split that `agent-roles.md` lanes contradicted):
@@ -144,7 +144,7 @@ The first is not evidence that nothing changed (see above). The second is what `
 ## Checking each Done-when line
 
 - **Asks → rows:** every change the user asked for in this session has a CR row. N asks give N rows. Count them in the transcript before you claim the module gate.
-- **No MDL before the row:** every `mdlsource/` script written for a CR was executed with `--cr CR-NN`. Its BUILD-LOG row shows `cr: CR-NN`.
+- **No model change before the row:** every `.mpr` commit for a CR names `CR-NN` in its message, and the gate's model-commit WARN lists 0 commits (or each listed one is named in your gate message).
 - **Gate line:** before a module gate, `Change log:` reads `PASS` (`N change request(s); every one applied with evidence, proven, or rejected`, or `0 change requests logged`), or every row it still lists under a `WARN` is named in your gate message with a reason.
 - **Evidence:** every `applied`/`proven` row has a Closed-by. Zero rows reported "no Closed-by evidence".
 - **Superseded, not edited:** every `decision` row has a new Decisions row. The old row's Status reads `SUPERSEDED by CR-NN`.

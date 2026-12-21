@@ -147,7 +147,8 @@ Three distinct defects caused this:
 
 ### Two-Table Format
 
-The ledger is two tables, generated from the BRD and the build plan's `claims` field.
+The ledger is two tables, generated from the BRD and the build plan's `claims` field. Table 1 is written by
+`bin/plan-render.sh <project>` (never by hand, never by a project-local generator); you author only Table 2.
 
 **Table 1: Claimed leaves**
 - Leaf pointer (e.g., `/pages/0/buildComposition/rowClick`)

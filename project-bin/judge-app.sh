@@ -9,7 +9,8 @@
 #
 # start again on the same <run-dir> = a second fresh start (empty database), for journeys that need an unseeded app.
 # <app.zip>: the package `bin/mendix-gate.sh build release --keep` (or `build <App>:release --keep`) printed for the
-#   commit being judged; that build already strips the dev-only MicroflowConstants setting.
+#   commit being judged; that build already made it production-clean (mendix-gate.sh "RELEASE STRIP": DTAPMode P, no dev
+#   constant overrides, no model admin or debugger password), so the MxAdmin password below is the only one.
 # --env: a file of CONSTANTS_<MODULE>_<NAME>=value lines (the project's documented demo or test settings); sourced,
 #   never printed. Java: bin/mendix-java.sh resolve_java (the project's major, ./app/ and apps/*/ layouts).
 # Refuses a <run-dir> that holds anything it did not start (no .judge-app file): a judge never reuses or writes to a

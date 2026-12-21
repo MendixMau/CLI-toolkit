@@ -1,0 +1,7 @@
+// The field app's own theme partial, imported after ham-ui-kit: one line per status key (ui-preflight-pages.md,
+// "The scaffold's shell"). A key with no line still shows a neutral pill.
+@include ham-status(Draft, neutral);
+@include ham-status(Submitted, info);
+@include ham-status(Approved, success);
+@include ham-status(Rejected, danger);
+@include ham-status(Ordered, accent);

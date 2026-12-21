@@ -1,38 +1,191 @@
 #!/bin/sh
 # bin/mendix-gate.sh check|build|all [<row>] [--keep] — the mechanical gates of a build row, on the SAVED project.
 #
-#   check  `mendix check <mpr> --gnu --fail-on error`: must report 0 errors. ~2 s. After EVERY row.
-#   build  `mendix create-portable-package <mpr> -o <fresh dir>/app.zip`: MxBuild, the final check (Mendix CLI's
+#   check  `mendix app check <mpr> --gnu --fail-on error` (`mendix check` before 0.0.11-beta): must report 0 errors. ~2 s.
+#          After EVERY row. The command words come from mendix_cmds (bin/mendix-bin.sh), so 0.0.7 and 0.0.11 both work.
+#   build  `mendix app build <mpr> -o <fresh dir>/app.zip` (create-portable-package before 0.0.11): MxBuild, the final check (Mendix CLI's
 #          own checks do not cover every platform rule: CE0117, CE2729, CE0495 were seen only by MxBuild).
 #          ~90 s on a blank app. After each module's last row, before every app start for a test, and at
 #          Stage 6/7 close. The output dir is a NEW mktemp dir outside the project: a build whose output sat next to
 #          the project once deleted the whole project folder. The ~370 MB zip is deleted afterwards unless --keep.
 #   all    check, then build.
-#   build release | build <App>:release | build ... --run   also START the package once (unzipped in the same temp dir, its own free ports,
-#          a random admin password): PASS only when the runtime logs "successfully started", / answers, and the log
-#          has no "Could not find value for constant"; then it is stopped. No Java or no Python: says
-#          "package start NOT RUN: <why>" and the gate result stands on the build alone. MXTK_PKG_WAIT (240) seconds.
+#   layout [--domain-models]  Studio Pro's auto layout (bin/layout-app.scm) on every microflow/nanoflow/rule of the app's own
+#          modules, then (save!) and check. A WRITE: the lead only, at module close and at Stage 6 start; refused on check
+#          errors and while bin/mendix-serve.sh holds the project (then: layout --body through apply, (save!), check).
+#          No change: no GATE-LOG row (Stage 6 proofs stay fresh). No layout-microflow! in this CLI: SKIP, exit 0.
+#   build release | build <App>:release | build ... --run   also START the package once, the way production would
+#          (unzipped in the same temp dir, its own free ports, no CONSTANTS_*/RUNTIME_* from the shell, a generated
+#          compliant RUNTIME_ADMINUSER_PASSWORD), one PASS/FAIL line each: started and / answers 200 with every constant
+#          resolved; /debugger/ 404; no demo/seed constant true and no seed line in the log; the generated MxAdmin
+#          password signs in (200, positive control) and the model's dev one gets 401. Then it is stopped. No Java or no
+#          Python: "package start NOT RUN: <why>" and the gate result stands on the build alone. MXTK_PKG_WAIT (240) s.
+#          MXTK_PKG_ENV=<file>: the production CONSTANTS_<MODULE>_<NAME>=value lines, as a deployment would set them.
 #
-# A build with --keep or --run (so `build release`) strips the dev-only MicroflowConstants custom setting from the
-# package; a plain build deletes its zip anyway (field round 3, a build whose
-# release package started with every constant empty while this gate read PASS): bin/run-settings.scm writes it into
-# the Default configuration for the dev runtime (B-2), create-portable-package copies it into
-# etc/configurations/Default.conf, and there the JSON string replaces the runtime.params.MicroflowConstants object
-# that etc/constants/defaults.conf supplies -> "Could not find value for constant '<M.C>'". Without it the package
-# reads defaults.conf and the CONSTANTS_* environment overrides (etc/constants/variables.conf), as Mendix intends.
+# RELEASE STRIP. A build with --keep or --run (so `build release`) makes the package production-clean
+# (`mendix-gate.sh release-strip <app.zip|dir>` runs it alone), then re-reads it and FAILs the gate if it is not:
+#   etc/configurations/*.conf  the dev MicroflowConstants custom setting removed (B-2: it replaced the constants of
+#                              etc/constants/defaults.conf -> "Could not find value for constant", field round 3); the
+#                              runtime.params.MicroflowConstants { } block of dev overrides emptied, so constants fall
+#                              back to the model defaults and CONSTANTS_* env; DTAPMode D -> P.
+#   etc/StudioPro.conf         DTAPMode D -> P (the package template always writes D); the model's MxAdmin and debugger
+#                              passwords removed: the deployment sets RUNTIME_ADMINUSER_PASSWORD, and P mode refuses to
+#                              start without a compliant one.
+# Why: 3 of 4 builds (2026-12-15) shipped DTAPMode D packages with DemoSeedOnStart = "true" overrides; a judge signed
+# in as MxAdmin with the 1-character dev password. The dev runtime keeps them (run-settings.scm, B-3): only the
+# package is stripped. Shared with PlantOps' strip (3fc404f) and KYB's leak check (a removed value still in etc/ WARNs).
 #
 # Both read the saved files, so they work while bin/mendix-serve.sh holds the project. (save!) first: an unsaved
 # change is not gated. Every run appends one line to docs/progress/GATE-LOG.tsv (time, row, gate, result, seconds).
 # Exit: 0 pass · 1 gate failed (errors listed) · 2 could not run.
 # MERGE MARKER: check and build FAIL, before the CLI runs, while a `modeler-merge-marker` file sits beside the .mpr
-# the gate resolved (find_project_mpr: ./, app/, apps/<App>/ or MENDIX_PROJECT). `mendix merge` writes that 0-byte
+# the gate resolved (find_project_mpr: ./, app/, apps/<App>/ or MENDIX_PROJECT). `mendix legacy merge` (0.0.7: `merge`) writes that 0-byte
 # file on a conflict it cannot resolve (exit 2, "1 conflict left in MINE, which keeps mine's side"); `mendix check`
 # still says 0 errors and a CLI (save!) keeps the file, so without this a PASS was recorded on an unfinished merge
 # (PR #47 probe 3 on 11.16.1; re-run on 0.0.7-beta, 2026-12-11: same). Only the PASS is refused: resolve in Studio
 # Pro (marker removal there UNVERIFIED), or restore the .mpr from git AND delete the untracked marker, then re-run.
 # `all` stops at the check FAIL. STOP row: skills/mendixcli-existing-app.md.
 root=$(cd "$(dirname "$0")/.." && pwd)
+find_py() {  # a Python 3, probed by running it (the Store alias stub on Windows answers `command -v` too)
+  for _c in "${PYTHON:-}" python3 python py; do  # portability-ok: this IS the interpreter probe
+    [ -n "$_c" ] || continue
+    case "$(command -v "$_c" 2>/dev/null)" in *WindowsApps*|*windowsapps*) continue ;; esac
+    "$_c" -c 'import sys; sys.exit(0 if sys.version_info[0] == 3 else 1)' >/dev/null 2>&1 && { echo "$_c"; return 0; }
+  done; return 1
+}
+
+# release_strip <app.zip | unzipped package dir> [<dev-admin-pw file>] → makes the package production-clean (header,
+# "RELEASE STRIP"), then re-reads it: prints one line per file and `release strip: production-clean` or a FAIL line.
+# Return 0 clean · 1 not clean · 2 could not run (no Python 3). The removed MxAdmin password goes to <file> (0600)
+# only when one is named (the package start check signs in with it and must be refused); it is never printed.
+release_strip() {
+  py=$(find_py) || { echo "release strip NOT RUN (no Python 3): the package still runs as DTAPMode D with the model's admin password"; return 2; }
+  "$py" - "$@" <<'PYEOF'
+import io, json, os, re, shutil, sys, zipfile
+src = sys.argv[1]; pwout = sys.argv[2] if len(sys.argv) > 2 else ''
+DTAP = re.compile(r'^([ \t]*(?:runtime\.params\.)?)"?DTAPMode"?[ \t]*[=:][ \t]*"?([A-Za-z]*)"?[ \t]*((?:#|//).*)?$')
+VDTAP = re.compile(r'\bDTAPMode"?[ \t]*[=:][ \t]*"?([A-Za-z]+)')  # verify: any form, inline ones the strip cannot rewrite
+CCP = re.compile(r'^[ \t]*(?:runtime\.params\.)?ClientCertificatePasswords[ \t]*=[ \t]*(.*?)[ \t]*$')
+PW = re.compile(r'^[ \t]*(?:runtime\.)?(adminUser|debugger)\.password[ \t]*=[ \t]*(.*?)[ \t]*$')
+MFC = re.compile(r'^[ \t]*MicroflowConstants[ \t]*=[ \t]*"')
+BLOCK = re.compile(r'^[ \t]*runtime\.params\.MicroflowConstants[ \t]*\{[ \t]*$')
+KEY = re.compile(r'^[ \t]*"?([^"=]+?)"?[ \t]*=')
+NONE = '  # no overrides specified, using default values'
+def unq(v):
+    v = v.strip()
+    if len(v) >= 2 and v[0] == v[-1] == '"':
+        try: return json.loads(v)
+        except ValueError: return v[1:-1]
+    return v
+def target(name):
+    n = name.replace('\\', '/')
+    return n.endswith('etc/StudioPro.conf') or ('etc/configurations/' in n and n.endswith('.conf'))
+secrets = []; dev_admin = [None]
+def strip(name, text):
+    nl = '\r\n' if '\r\n' in text else '\n'
+    out, notes, body, inb, mfc, over, pw, ccp = [], [], [], False, 0, [], [], 0
+    for ln in text.splitlines():
+        s = ln.strip()
+        if inb:
+            if s != '}': body.append(ln); continue
+            inb = False
+            keys = [KEY.match(b).group(1) for b in body if b.strip() and not b.strip().startswith('#') and KEY.match(b)]
+            if keys:
+                over += keys; out.append(NONE)
+                for b in body:
+                    m = KEY.match(b)
+                    if m and re.search(r'pass|secret|key|token|pwd', m.group(1), re.I):
+                        v = unq(b.split('=', 1)[1])
+                        if len(v) >= 6: secrets.append(v)
+            else: out.extend(body)
+            out.append(ln); continue
+        if BLOCK.match(ln): inb = True; body = []; out.append(ln); continue
+        if MFC.match(ln): mfc += 1; continue
+        m = PW.match(ln)
+        if m:
+            v = unq(m.group(2)); pw.append(m.group(1))
+            if v:
+                if len(v) >= 6: secrets.append(v)
+                if m.group(1) == 'adminUser': dev_admin[0] = v
+            continue
+        m = CCP.match(ln)
+        if m and unq(m.group(1)):  # an empty "" carries nothing and stays, as the vendor writes it
+            ccp += 1; v = unq(m.group(1))
+            if len(v) >= 6: secrets.append(v)
+            continue
+        m = DTAP.match(ln)
+        if m and m.group(2).upper() != 'P':
+            notes.append('DTAPMode %s -> P' % m.group(2))
+            out.append(m.group(1) + 'DTAPMode = P' + (' ' + m.group(3) if m.group(3) else '')); continue
+        out.append(ln)
+    if mfc: notes.insert(0, 'dev MicroflowConstants setting removed')
+    if over: notes.append('%d dev constant override(s) removed (%s)' % (len(over), ', '.join(over)))
+    for w in pw: notes.append('%s password removed' % ('admin' if w == 'adminUser' else 'debugger'))
+    if ccp: notes.append('client certificate passwords removed')
+    new = nl.join(out) + (nl if text.endswith(('\n', '\r')) else '')
+    return new, notes
+def verify(name, text):
+    bad = []; inb = False
+    for ln in text.splitlines():
+        s = ln.strip()
+        if inb:
+            if s == '}': inb = False
+            elif s and not s.startswith('#'): bad.append('constant override')
+            continue
+        if BLOCK.match(ln): inb = True
+        elif MFC.match(ln): bad.append('MicroflowConstants setting')
+        elif PW.match(ln): bad.append('password line')
+        elif CCP.match(ln) and unq(CCP.match(ln).group(1)): bad.append('ClientCertificatePasswords')
+        elif not s.startswith('#'):
+            bad += ['DTAPMode ' + v for v in VDTAP.findall(ln.split('#')[0]) if v.upper() != 'P']
+    return bad
+files = {}; etc = {}  # etc: every other etc/ file, for the leak check
+if os.path.isdir(src):
+    for dp, _, fs in os.walk(os.path.join(src, 'etc')):
+        for f in fs:
+            full = os.path.join(dp, f); rel = os.path.relpath(full, src).replace(os.sep, '/')
+            if target(rel): files[rel] = open(full, encoding='utf-8', newline='').read()
+            else: etc[rel] = open(full, 'rb').read().decode('utf-8', 'replace')
+    results = {}
+    for rel in sorted(files):
+        new, notes = strip(rel, files[rel]); results[rel] = (new, notes)
+        if new != files[rel]:
+            with open(os.path.join(src, rel), 'w', encoding='utf-8', newline='') as fh: fh.write(new)
+elif zipfile.is_zipfile(src):
+    tmp = src + '.tmp'; results = {}
+    with zipfile.ZipFile(src) as zin, zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED) as zout:
+        for info in zin.infolist():
+            data = zin.read(info.filename)
+            if target(info.filename):
+                text = data.decode('utf-8'); new, notes = strip(info.filename, text)
+                results[info.filename] = (new, notes); data = new.encode('utf-8')
+            elif info.filename.replace('\\', '/').startswith('etc/'): etc[info.filename] = data.decode('utf-8', 'replace')
+            zout.writestr(info, data)
+    shutil.move(tmp, src)
+else:
+    print('release strip FAIL: %s is neither a package zip nor an unzipped package dir' % src); sys.exit(1)
+bad = []
+for rel in sorted(results):
+    new, notes = results[rel]
+    print('release strip: %s: %s' % (rel, '; '.join(notes) if notes else 'unchanged (already production-clean)'))
+    bad += ['%s: %s' % (rel, b) for b in verify(rel, new)]
+if pwout and dev_admin[0] and not bad:  # only a clean package goes on to the start check that reads it
+    fd = os.open(pwout, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, 'w') as fh: fh.write(dev_admin[0])
+left = [v for v in set(secrets) if any(v in t for t in [results[r][0] for r in results] + list(etc.values()))]
+if left:
+    print('release strip WARN: %d removed dev value(s) still in the package etc/ (a model default holds it: '
+          'skills/mendixcli-gotchas.md "Model secrets")' % len(left))
+if not results: bad.append('no etc/StudioPro.conf or etc/configurations/*.conf in the package')
+if bad:
+    print('release strip FAIL: not production-clean: ' + ', '.join(bad)); sys.exit(1)
+print('release strip: production-clean (DTAPMode P, no dev constant overrides, no admin or debugger password from the model)')
+PYEOF
+}
+
+# `release-strip <app.zip|dir>`: the strip alone (a package made by hand; tests/wave2/test-release-strip.sh). No CLI needed.
+if [ "${1:-}" = release-strip ]; then [ -n "${2:-}" ] || { echo "usage: $0 release-strip <app.zip|unzipped package dir> [<dev-admin-pw file>]" >&2; exit 2; }; release_strip "$2" ${3:+"$3"}; exit $?; fi
 . "$(dirname "$0")/mendix-bin.sh"; resolve_mendix_bin || true
+[ -x "$MENDIX" ] && { mendix_cmds 2>/dev/null || true; }  # MX_CHECK...; absent in an edited older mendix-bin.sh: ${MX_CHECK:-check}
 case "$MENDIX" in *mendix-linux) ;; *) . "$(dirname "$0")/mendix-java.sh"; resolve_java25 || exit 2 ;; esac  # container mode never uses the host JDK
 if [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ]; then
   # newest installed Studio Pro 11.16.x (the glob sorts 11.16.0 before 11.16.1); the CLI 11.16.1 refuses 11.16.0 and says so.
@@ -44,8 +197,11 @@ fi
 [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ] || export MENDIX_STUDIO_PRO_ROOT
 if command -v find_project_mpr >/dev/null 2>&1; then mpr=$(find_project_mpr "$root"); else mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr "$root"/app/*.mpr 2>/dev/null | head -1)}; fi  # an older, project-edited mendix-bin.sh lacks find_project_mpr
 what=${1:-}; shift 2>/dev/null
-row="-"; keep=0; run=0
-for a in "$@"; do case "$a" in --keep) keep=1 ;; --run) run=1 ;; *) row=$a ;; esac; done
+row="-"; keep=0; run=0; dms="#f"; body=0
+for a in "$@"; do case "$a" in --keep) keep=1 ;; --run) run=1 ;; --domain-models) dms="#t" ;; --body) body=1 ;; *) row=$a ;; esac; done
+command -v mendix_scm >/dev/null 2>&1 || mendix_scm() { sed 's/(diagnostics /(diagnostics-of /g'; }  # an older mendix-bin.sh: 0.0.7
+layout_scm() { sed "s|@@DOMAIN_MODELS@@|$dms|" "$(dirname "$0")/layout-app.scm" | mendix_scm; }
+if [ "$what" = layout ] && [ $body = 1 ]; then layout_scm | grep -v '^(import'; exit $?; fi  # the script for MCP apply
 # Any row ending in "release" starts the package: a multi-app GATE-LOG names `Hub:release` (field round 4, dispute
 # build: the start silently did not run and "GATE build PASS" read like a full release gate).
 case "$row" in *release) run=1 ;; esac
@@ -63,40 +219,11 @@ merge_marker() {  # merge_marker <gate>: FAIL (one line + a GATE-LOG note) while
 
 do_check() {
   merge_marker check || return 1
-  t0=$(date +%s); out=$("$MENDIX" check "$mpr" --gnu --fail-on error 2>&1); rc=$?; t=$(( $(date +%s) - t0 ))
-  sum=$(echo "$out" | grep -E 'mendix check: diagnostics|The app contains' | tail -1)
+  t0=$(date +%s); out=$("$MENDIX" ${MX_CHECK:-check} "$mpr" --gnu --fail-on error 2>&1); rc=$?; t=$(( $(date +%s) - t0 ))
+  sum=$(echo "$out" | grep -E 'mendix (app )?check: diagnostics|The app contains' | tail -1)
   if [ $rc -eq 0 ]; then echo "GATE check PASS: $sum"; note check PASS "$t"; return 0; fi
   if [ $rc -eq 1 ]; then echo "GATE check FAIL: $sum"; echo "$out" | grep -E ': error: ' | head -40; note check FAIL "$t"; return 1; fi
   echo "GATE check COULD NOT RUN (exit $rc):"; echo "$out" | tail -20; note check FAULT "$t"; return 2
-}
-
-find_py() {  # a Python 3, probed by running it (the Store alias stub on Windows answers `command -v` too)
-  for _c in "${PYTHON:-}" python3 python py; do  # portability-ok: this IS the interpreter probe
-    [ -n "$_c" ] || continue
-    case "$(command -v "$_c" 2>/dev/null)" in *WindowsApps*|*windowsapps*) continue ;; esac
-    "$_c" -c 'import sys; sys.exit(0 if sys.version_info[0] == 3 else 1)' >/dev/null 2>&1 && { echo "$_c"; return 0; }
-  done; return 1
-}
-
-# strip_dev_constants <app.zip> → removes the `MicroflowConstants = "..."` custom-setting line from the package's
-# etc/configurations/Default.conf (see the header). Prints what it did; returns 1 when it could not run.
-strip_dev_constants() {
-  py=$(find_py) || { echo "package: dev MicroflowConstants setting NOT stripped (no Python 3): delete the 'MicroflowConstants = \"...\"' line from etc/configurations/Default.conf before running it"; return 1; }
-  "$py" - "$1" <<'PYEOF'
-import re, shutil, sys, zipfile
-z = sys.argv[1]; tmp = z + '.tmp'; n = 0
-with zipfile.ZipFile(z) as zin, zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED) as zout:
-    for info in zin.infolist():
-        data = zin.read(info.filename)
-        if info.filename.replace('\\', '/').endswith('etc/configurations/Default.conf'):
-            text = data.decode('utf-8')
-            new, k = re.subn(r'(?m)^[ \t]*MicroflowConstants[ \t]*=[ \t]*".*"[ \t]*\r?\n', '', text)
-            n += k; data = new.encode('utf-8')
-        zout.writestr(info, data)
-shutil.move(tmp, z)
-print('package: dev-only MicroflowConstants custom setting stripped from etc/configurations/Default.conf (%d line)' % n if n
-      else 'package: no dev MicroflowConstants custom setting in etc/configurations/Default.conf')
-PYEOF
 }
 
 # pkg_stop: stop the package runtime started by run_package (TERM, then KILL after 20 s). Safe to call twice.
@@ -112,7 +239,7 @@ pkg_stop() {
 pkg_abort() {
   pkg_stop
   [ -n "${out_dir:-}" ] && case "$out_dir" in "${TMPDIR:-/tmp}"/mendix-gate.*)
-    rm -rf "$out_dir/run"; [ "$keep" = 1 ] || rm -rf "$out_dir" ;; esac
+    rm -rf "$out_dir/run" "$out_dir/.dev-admin-pw"; [ "$keep" = 1 ] || rm -rf "$out_dir" ;; esac
 }
 
 # run_package <out_dir> → unzip <out_dir>/app.zip into <out_dir>/run, start it once, report, stop. 0 PASS, 1 FAIL, 3 NOT RUN.
@@ -133,11 +260,21 @@ ss=[socket.socket() for _ in range(2)]
 [s.bind(("127.0.0.1",0)) for s in ss]
 print(" ".join(str(s.getsockname()[1]) for s in ss))') || { echo "package start NOT RUN: no free port"; trap - EXIT INT TERM; return 3; }
   hp=${ports% *}; ap=${ports#* }; pw="Gate-$("$py" -c 'import secrets; print(secrets.token_urlsafe(18))')"
+  # The production MxAdmin password, as a deployment sets it (RUNTIME_ADMINUSER_PASSWORD): P mode refuses to start
+  # without a policy-compliant one (fleetfield 2026-12-15), so upper, lower, digit and symbol are all in it.
+  mx="Mx-$("$py" -c 'import secrets; print(secrets.token_urlsafe(15))')-1a"
   # Inline lines appended to the package's own Default.conf (an include of a separate file is ignored, L-20).
   printf '\n# >>> mendix-gate package start\nruntime.http.port = %s\nadmin.port = %s\nadmin.adminPassword = "%s"\nruntime.params.ApplicationRootUrl = "http://localhost:%s/"\n# <<< mendix-gate package start\n' \
     "$hp" "$ap" "$pw" "$hp" >> "$d/etc/configurations/Default.conf"
   log="$1/package-start.log"; : > "$log"
-  ( cd "$d" && M2EE_ADMIN_PASS="$pw" nohup bin/start </dev/null >>"$log" 2>&1 & echo $! > "$1/package.pid" )
+  # Started as production would be: no CONSTANTS_*/RUNTIME_* from this shell (a CONSTANTS_..._DEMOSEEDONSTART=true
+  # left in the shell would seed), only the generated MxAdmin password and MXTK_PKG_ENV, a file of the production
+  # CONSTANTS_<MODULE>_<NAME>=value lines (sourced, never printed): P mode enforces the password policy, so a service
+  # account an after-startup flow creates from a CHANGE-ME default stops the start (dispute Hub, 2026-12-15).
+  [ -z "${MXTK_PKG_ENV:-}" ] || [ -f "$MXTK_PKG_ENV" ] || { echo "package start NOT RUN: MXTK_PKG_ENV=$MXTK_PKG_ENV is not a file"; trap - EXIT INT TERM; return 3; }
+  ( for v in $(env | sed -n -e 's/^\(CONSTANTS_[A-Za-z0-9_]*\)=.*/\1/p' -e 's/^\(RUNTIME_[A-Za-z0-9_]*\)=.*/\1/p'); do unset "$v"; done
+    if [ -n "${MXTK_PKG_ENV:-}" ]; then set -a; . "$MXTK_PKG_ENV"; set +a; fi
+    cd "$d" && M2EE_ADMIN_PASS="$pw" RUNTIME_ADMINUSER_PASSWORD="$mx" nohup bin/start </dev/null >>"$log" 2>&1 & echo $! > "$1/package.pid" )
   pid=$(cat "$1/package.pid"); i=0; verdict=""
   while [ $i -lt "${MXTK_PKG_WAIT:-240}" ]; do
     grep -q "successfully started" "$log" && { verdict=started; break; }
@@ -145,45 +282,124 @@ print(" ".join(str(s.getsockname()[1]) for s in ss))') || { echo "package start 
     kill -0 "$pid" 2>/dev/null || { verdict=exited; break; }
     sleep 2; i=$((i+2))
   done
-  code=000; [ "$verdict" = started ] && { sleep 3; code=$(curl -s -m 10 -o /dev/null -w '%{http_code}' "http://127.0.0.1:$hp/" 2>/dev/null); }
-  pkg_stop; trap - EXIT INT TERM
-  miss=$(grep -o "Could not find value for constant '[^']*'" "$log" | sort -u | head -5 | tr '\n' ' ')
-  if [ "$verdict" = started ] && [ "$code" = 200 ] && [ -z "$miss" ]; then
-    echo "GATE package start PASS (runtime started on $hp, / answered 200, every constant resolved; stopped)"; return 0
+  code=000; dbg=000; devc=-; genc=-
+  if [ "$verdict" = started ]; then
+    sleep 3; code=$(curl -s -m 10 -o /dev/null -w '%{http_code}' "http://127.0.0.1:$hp/" 2>/dev/null)
+    dbg=$(curl -s -m 10 -o /dev/null -w '%{http_code}' "http://127.0.0.1:$hp/debugger/" 2>/dev/null)
+    login() { "$py" -c 'import json,sys; print(json.dumps({"action":"login","params":{"username":sys.argv[1],"password":sys.stdin.read()}}))' \
+      "$adm" | curl -s -m 10 -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' --data-binary @- "http://127.0.0.1:$hp/xas/" 2>/dev/null; }
+    # The admin's name is the model's (dispute Hub: dispute_admin, not MxAdmin); MXTK_ADMIN_USER wins.
+    adm=${MXTK_ADMIN_USER:-$("$MENDIX" ${MX_RUN:-run-$(mendix_lang)} "$mpr" --dry-run --value -e "(property (car (documents 'ProjectSecurity)) 'adminUserName)" 2>/dev/null | sed -n 's/^"\(.*\)"$/\1/p' | head -1)}
+    adm=${adm:-MxAdmin}
+    genc=$(printf %s "$mx" | login)
+    # Defence in depth: RUNTIME_ADMINUSER_PASSWORD already overrides the admin password, so this 401 mostly proves the
+    # override took. The real guard is the strip's re-read (no adminUser.password line left in the package).
+    [ -s "$1/.dev-admin-pw" ] && devc=$(login < "$1/.dev-admin-pw")
   fi
-  echo "GATE package start FAIL (${verdict:-no start line in ${MXTK_PKG_WAIT:-240}s}, / HTTP $code${miss:+, $miss})"
-  grep -E "CRITICAL|ERROR" "$log" | head -5 | cut -c1-240; echo "package log: $log"; return 1
+  pkg_stop; trap - EXIT INT TERM; rm -f "$1/.dev-admin-pw"
+  miss=$(grep -o "Could not find value for constant '[^']*'" "$log" | sort -u | head -5 | tr '\n' ' ')
+  # Demo seed: a demo/seed constant that is "true" in the package (defaults.conf; Default.conf holds no override after
+  # the strip), or a seed line in the start log ("Demo seed done", "Seeded account ...": sampleappb, fleetfield).
+  seedc=$(cat "$d/etc/constants/defaults.conf" "$d/etc/configurations/Default.conf" 2>/dev/null \
+    | grep -iE '^[[:space:]]*"?[A-Za-z0-9_.]*(demo|seed)[A-Za-z0-9_.]*"?[[:space:]]*=[[:space:]]*"?true"?[[:space:]]*$' | sed -E 's/^[[:space:]]*"?([^"= ]+).*/\1/' | tr '\n' ' ')
+  [ -z "${MXTK_PKG_ENV:-}" ] || seedc="$seedc$(grep -ioE '^(export[[:space:]]+)?CONSTANTS_[A-Z0-9_]*(DEMO|SEED)[A-Z0-9_]*=["'"'"']?true' "$MXTK_PKG_ENV" | sed -E 's/^(export[[:space:]]+)?//; s/=.*/ (MXTK_PKG_ENV)/' | tr '\n' ' ')"
+  seedl=$(grep -iE '(demo|seed)[^.]*(done|complete|finished|created|loaded)|seeded' "$log" | grep -viE 'skip|unknown configuration' | head -1 | cut -c1-160)
+  f=0
+  if [ "$verdict" = started ] && [ "$code" = 200 ] && [ -z "$miss" ]; then
+    echo "PASS package starts in production mode: runtime started on $hp, / answered 200, every constant resolved"
+  else echo "FAIL package start: ${verdict:-no start line in ${MXTK_PKG_WAIT:-240}s}, / HTTP $code${miss:+, $miss}"; f=1; fi
+  if [ "$verdict" = started ]; then
+    if [ "$dbg" = 404 ]; then echo "PASS no debugger: /debugger/ answered 404"
+    else echo "FAIL debugger handler present: /debugger/ answered $dbg (DTAPMode D or a debugger password shipped)"; f=1; fi
+    if [ -z "$seedc$seedl" ]; then echo "PASS no demo seed: no demo/seed constant is true in the package, no seed line in the start log"
+    else echo "FAIL demo seed: ${seedc:+demo/seed constant(s) true: $seedc}${seedl:+start log: $seedl}"; f=1; fi
+    if [ "$genc" != 200 ]; then
+      echo "FAIL admin $adm: the generated production password got HTTP $genc (positive control; set MXTK_ADMIN_USER if the admin is someone else)"; f=1
+    elif [ "$devc" = - ]; then echo "PASS dev admin password: the package carried none; admin $adm signs in with the production password (200)"
+    elif [ "$devc" = 401 ]; then echo "PASS dev admin password refused for $adm (401); the production password signs in (200)"
+    else echo "FAIL dev admin password accepted: HTTP $devc for $adm with the model's admin password"; f=1; fi
+  fi
+  if [ $f = 0 ]; then echo "GATE package start PASS (production mode; stopped)"; return 0; fi
+  echo "GATE package start FAIL"
+  grep -E "CRITICAL|ERROR" "$log" | head -5 | cut -c1-240
+  grep -q "does not meet password policy" "$log" && echo "hint: P mode enforces the password policy on accounts a startup flow creates: give the production constants in MXTK_PKG_ENV"
+  echo "package log: $log"; return 1
 }
 
 do_build() {
   merge_marker build || return 1
   out_dir=$(mktemp -d "${TMPDIR:-/tmp}/mendix-gate.XXXXXX") || return 2
   case "$out_dir/" in "$root"/*|"$(dirname "$root")/") echo "mendix-gate: refusing an output dir in or next to the project" >&2; return 2 ;; esac
-  t0=$(date +%s); "$MENDIX" create-portable-package "$mpr" -o "$out_dir/app.zip" > "$out_dir/build.log" 2>&1; rc=$?
+  t0=$(date +%s); "$MENDIX" ${MX_BUILD:-create-portable-package} "$mpr" -o "$out_dir/app.zip" > "$out_dir/build.log" 2>&1; rc=$?
   t=$(( $(date +%s) - t0 ))
   [ -d "$(dirname "$mpr")/mprcontents" ] && [ -f "$mpr" ] || { echo "mendix-gate: PROJECT FILES GONE after the build. Restore from git: git checkout -- ." >&2; note build PROJECT-LOST "$t"; return 2; }
   if [ $rc -eq 0 ] && [ -s "$out_dir/app.zip" ]; then
     echo "GATE build PASS (${t}s)"; note build PASS "$t"
     prc=0
-    if [ $keep = 1 ] || [ $run = 1 ]; then strip_dev_constants "$out_dir/app.zip"; fi
+    if [ $keep = 1 ] || [ $run = 1 ]; then
+      if [ $run = 1 ]; then release_strip "$out_dir/app.zip" "$out_dir/.dev-admin-pw"; else release_strip "$out_dir/app.zip"; fi
+      case $? in 0) note release-strip PASS 0 ;; 1) note release-strip FAIL 0; prc=1; run=0 ;; *) note release-strip NOT-RUN 0 ;; esac
+      [ $run = 1 ] || rm -f "$out_dir/.dev-admin-pw"  # read only by the start check
+    fi
     if [ $run = 1 ]; then
       t0=$(date +%s); run_package "$out_dir"; prc=$?; t=$(( $(date +%s) - t0 ))
       case $prc in 0) note package-start PASS "$t" ;; 1) note package-start FAIL "$t" ;; *) note package-start NOT-RUN "$t"; prc=0 ;; esac
-      rm -rf "$out_dir/run"
+      rm -rf "$out_dir/run" "$out_dir/.dev-admin-pw"
     fi
-    [ $run = 1 ] || [ $keep = 0 ] || echo "package start NOT RUN: row '$row' does not end in release (add --run to start it)"
+    [ $run = 1 ] || [ $keep = 0 ] || [ $prc = 1 ] || echo "package start NOT RUN: row '$row' does not end in release (add --run to start it)"
     if [ $keep = 1 ]; then echo "package: $out_dir/app.zip"; elif [ $prc = 0 ]; then rm -rf "$out_dir"; else rm -f "$out_dir/app.zip"; fi
     return $prc
   fi
   echo "GATE build FAIL (exit $rc, ${t}s). Errors:"
   grep -E 'error|Error|CE[0-9]{4}|FAILED' "$out_dir/build.log" | grep -v WebExtensionsRunner | head -40
-  grep -qi 'No MxBuild toolchain' "$out_dir/build.log" && echo "hint: no MxBuild yet. On Linux run \`$MENDIX download-toolchain\` once (~820 MB); on macOS install Studio Pro 11.16.1+ or use bin/mendix-container.sh."
+  if grep -qi 'No MxBuild toolchain' "$out_dir/build.log"; then
+    if [ "${MX_FORM:-}" = groups ]; then  # 0.0.11-beta (2026-12-16): no MxBuild 11.18.0 on the CDN (404); 11.17 apps are 11.17.1
+      echo "hint: no MxBuild yet. On Linux run \`$MENDIX toolchain download 11.17.1\` once (~820 MB): this CLI writes 11.17 apps as 11.17.1 and refuses an 11.17.0 MxBuild. Its default engine 11.18 has no MxBuild 11.18.0 on the Mendix CDN yet: make the app with MENDIX_ENGINE=11.17. On macOS install Studio Pro or use bin/mendix-container.sh."
+    else
+      echo "hint: no MxBuild yet. On Linux run \`$MENDIX toolchain download\` once (~820 MB); on macOS install Studio Pro 11.16.1+ or use bin/mendix-container.sh."
+    fi
+  fi
   echo "full log: $out_dir/build.log"; note build FAIL "$t"; rm -f "$out_dir/app.zip"; return 1
+}
+
+# do_layout: bin/layout-app.scm through one script run (run-scheme before 0.0.11) with (save!) last, only from a 0-error check and only when the run
+# left no error in the app's own modules; then the check gate. The script's own header says why Marketplace modules are left out.
+# A run that moved nothing ((revisions 0 0): its (save!) writes no project file, V 0.0.7-beta) prints "layout: PASS (no
+# change)" and writes NO GATE-LOG row and runs no check: gate-check.sh treats any newer GATE-LOG row as a model change
+# that makes the Stage 6 proofs stale. A CLI without layout-microflow! (the 11.16 run-lisp builds): SKIP, exit 0.
+do_layout() {
+  merge_marker layout || return 1
+  [ -f "$(dirname "$0")/layout-app.scm" ] || { echo "mendix-gate: no bin/layout-app.scm (run the toolkit's sync-project.sh)" >&2; return 2; }
+  if "$(dirname "$0")/mendix-serve.sh" status >/dev/null 2>&1; then
+    echo "mendix-gate: the MCP server holds the project; (save!), then apply 'bin/mendix-gate.sh layout --body', then (save!) alone when its (errors) is (), then bin/mendix-gate.sh check $row" >&2; return 2
+  fi
+  cout=$("$MENDIX" ${MX_CHECK:-check} "$mpr" --gnu --fail-on error 2>&1); crc=$?
+  # exit 1 is "errors found" only with a diagnostics summary: an .mpr check cannot open also exits 1 (SqliteFailure, 0.0.7-beta)
+  [ $crc = 1 ] && ! echo "$cout" | grep -qE 'mendix (app )?check: diagnostics: [1-9][0-9]* error' && crc=2
+  case $crc in
+    0) ;;
+    1) echo "GATE layout REFUSED: mendix check is not at 0 errors before the layout; fix those first, nothing applied"; note layout REFUSED 0; return 1 ;;
+    *) echo "GATE layout COULD NOT RUN: mendix check exit $crc; nothing applied"; echo "$cout" | tail -10; note layout FAULT 0; return 2 ;;
+  esac
+  t0=$(date +%s)
+  out=$( { layout_scm; printf '(list la-result (if (null? la-errors) (save!) (quote not-saved)))\n'; } | "$MENDIX" ${MX_RUN:-run-$(mendix_lang)} "$mpr" - 2>&1 | grep -v '^Picked up'); t=$(( $(date +%s) - t0 ))
+  if echo "$out" | grep -qE "'layout-(microflow|domain-model)[^' ]*' isn't bound|[Uu]nbound[^(]*layout-(microflow|domain-model)"; then
+    echo "layout: SKIP (needs Mendix CLI 0.0.7-beta+: this CLI has no layout-microflow!)"; return 0
+  fi
+  # the result before the save's value: " #<unspecified>" on 0.0.7-beta, " (app-saved <App>)" on 0.0.11-beta
+  res=$(echo "$out" | grep -oE '\(flows [0-9]*\) \(domain-models [0-9]*\) \(errors .*\)\) (#|\(app-saved)' | sed -E 's/\) (#|\(app-saved)$//' | tail -1)
+  case "$out" in
+    # the save trailer: (saved saved) on 0.0.7-beta, (saved #t) on 0.0.11-beta
+    *"(revisions 0 0)"*"(saved saved)"*|*"(revisions 0 0)"*"(saved #t)"*) echo "layout: PASS (no change): ${res:-nothing moved} (${t}s); nothing written, no check, no GATE-LOG row" ;;
+    *"(saved saved)"*|*"(saved #t)"*) echo "GATE layout PASS: ${res:-laid out} (${t}s); saved"; note layout PASS "$t"; do_check ;;
+    *) echo "$out" | tail -20; echo "GATE layout FAIL: the run failed or left errors; nothing saved"; note layout FAIL "$t"; return 1 ;;
+  esac
 }
 
 case "$what" in
   check) do_check ;;
   build) do_build ;;
   all) do_check || exit $?; do_build ;;
-  *) echo "usage: $0 check|build|all [<row>] [--keep] [--run]" >&2; exit 2 ;;
+  layout) do_layout ;;
+  *) echo "usage: $0 check|build|all|layout [<row>] [--keep] [--run] [--domain-models] [--body]" >&2; exit 2 ;;
 esac

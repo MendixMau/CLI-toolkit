@@ -49,7 +49,7 @@ mxtk_ready_claim_faults() {
       [ -n "$line" ] || continue
       n="${line%%:*}"; text="${line#*:}"
       ev="$(printf '%s' "$text" | grep -oE 'docs/progress/ready-[A-Za-z0-9_.-]+\.md' | head -1)"
-      if [ -z "$ev" ]; then why="no bin/ready.sh evidence named (docs/progress/ready-<date>-<scope>.md)"
+      if [ -z "$ev" ]; then why="hand-written READY line (its only writer, bin/ready.sh, was cut in lean-2)"
       elif ! _rc_backed "$ev"; then why="$ev is not a READY written by bin/ready.sh (missing, not READY, or not in docs/progress/ready.log)"
       else continue; fi
       out="$out$rel:$n: $(printf '%s' "$text" | cut -c1-100) — $why

@@ -1,6 +1,6 @@
 # Conversion Runbook — The Interview-Driven Stage Pipeline
 
-> **Mendix CLI fork (branch `ham`, from 7d7594b0).** Stages P-4 run as written. Stages 5-7 run on Mendix CLI 11.16.1 (MCP `read`/`apply`, `mendix check`, `mendix create-portable-package`): follow `skills/mendixcli-build-loop.md` and route with `ROUTING-MENDIXCLI.md`. Every mxcli/MDL/Studio Pro step below Stage 4 is replaced; what was cut and why is in `HAM-PORT.md`.
+> **Mendix CLI fork (branch `ham`, from 7d7594b0).** Stages P-4 run as written. Stages 5-7 run on Mendix CLI 0.0.11-beta (`ham/INSTALL-CLI.md`; MCP `read`/`apply`, `mendix app check`, `mendix app build`): follow `skills/mendixcli-build-loop.md` and route with `ROUTING-MENDIXCLI.md`. Every mxcli/MDL/Studio Pro step below Stage 4 is replaced; what was cut and why is in `HAM-PORT.md`.
 
 **Applies to:** any mxcli project — see Entry Modes below for where your project type enters the pipeline.
 **Requires:** bash and Python 3 — this skill runs toolkit shell scripts. Run `bin/doctor.sh` once on a new machine; it names anything missing and how to get it. Windows: use Git Bash, and see the Prerequisites section of `conversion-runbook.md`.
@@ -140,7 +140,7 @@ skipped Stage 1.
 **Small project — any entry mode.** When the Stage 0 inventory is at or under 1 module / 8 screens /
 25 use cases, CAC-1 asks (Q3) and the register records `Size tier: small — <counts>`; from there
 `small-project-tier.md` applies: the same gates, bounded artifacts (one BRD, a 600-word blueprint, one
-brief, the single-file coverage ledger) and three renders waived by name. Measured need: a 3-file
+brief, the single-file coverage ledger) and two renders waived by name. Measured need: a 3-file
 corpus produced 30k words of stage artifacts, a 200-file one 44–58k (`process/token-path-ab-2026-09-09.md`).
 Declared, never inferred from a thin sources folder.
 
@@ -599,7 +599,7 @@ The biggest gap before this runbook existed. Module boundaries, wiring diagrams 
 | **Agent produces** | `architecture/build-plan.md` — numbered, dependency-ordered (marketplace imports → module roles → entities + entity grants → associations → microflows + execute grants → pages + view grants → demo users), grants **co-located** with the element they protect (never a deferred security script), the role-to-access table for every element, with pending decisions promoted to the top. Plus the first module's **module brief** (`architecture/modules/<Module>/module-brief.md`, per `module-brief.md`) — subsequent briefs are produced just-in-time as each module's build begins. Plus the **coverage ledger** (`architecture/modules/<Module>/coverage-ledger.md` per module; `architecture/coverage-ledger.md` for a single-BRD project — `coverage-ledger.md` §"Where the ledger lives"), generated per `coverage-ledger.md` from the BRDs and the plan's `claims:` blocks. `claims` is authored *here*, row by row, as the plan is written (`brd-to-build-plan.md` Step 5b) — required on new rows only; a plan written before the convention existed is an accepted state that reports coverage NOT MEASURED, not a defect. |
 | **Surface** | `progress-report.html` |
 | **Gate ✋** | Close-out block pasted (§1b rule 7) — CAC-5 opens with it. Pending-decisions list empty or fully answered. Role-to-access table complete for every element. **Coverage check run** (procedure in `coverage-ledger.md`): UNCLAIMED, PHANTOM and DOUBLE-CLAIMED all empty, and the leaf counts **pasted in chat** — like `gate-check.sh` output, never attested. Every ledger entry carries a category and a reason; every `open-question` entry appears in the pending-decisions list and some row's `blockedBy`. **Every CONFIRMED decision from Stages 0–3 maps to a build-plan row id or a ledger `descoped` entry** — a confirmed decision with no build disposition is how scoped work silently vanishes (a real WMS incident: the CONFIRMED Phone-Web nav profile, wireframe and all, was never built and nothing flagged it). User approves — the coverage verdict is signed off alongside the plan. |
-| **Owner** | `architect-agent` for the build plan; `ba-agent` drives each module brief (pulling `architect-agent` for the technical layer). |
+| **Owner** | `architect-agent` for the build plan; `ba-agent` drives each module brief (pulling `architect-agent` for the folder plan and build steps). |
 
 > **Before Stage 5 starts — run the build-ready check:** `bin/gate-check.sh <project-dir> build-ready`.
 > It asserts, in one shot, that the project is actually wired to build: `CLAUDE.local.md` has a
@@ -619,7 +619,7 @@ The biggest gap before this runbook existed. Module boundaries, wiring diagrams 
 
 | | |
 |---|---|
-| **User defines** | Confirms the per-module **business-rule coverage checklist** — the definition of "done" for the module, not CE-error-free. The coverage *checklist* (per-module business rules, out of `module-brief.md`) is a different artifact from Stage 4's coverage *ledger* (`coverage-ledger.md`, BRD-leaf traceability across the whole plan) — same word, different producer and denominator. |
+| **User defines** | Confirms the per-module **business-rule coverage checklist** — the definition of "done" for the module, not CE-error-free. The coverage *checklist* (per-module business rules: the brief's validation and data-effect rows, `module-brief.md` §"Field-level validation & edge cases" and §"Golden-path data effects", plus `docs/progress/TEST-PLAN.md`) is a different artifact from Stage 4's coverage *ledger* (`coverage-ledger.md`, BRD-leaf traceability across the whole plan) — same word, different producer and denominator. |
 | **Agent produces** | Working modules, one at a time, each closed out by **one `module-review.md` pass** (below). Fixtures — the data and identities the module's checks need — are established here too, per `fixture-seeding.md`, which owns *what this app actually needs and which channel should supply it*; the project-bundled `.ai-context/skills/demo-data.md` is one channel (direct SQL insert), not the decision. You cannot validate a coverage checklist against an empty database, so seeding is part of Build. **Never seed from inside the harness** — a harness that repairs its own fixture can no longer report that the fixture was missing. |
 | **Surface** | `design/ui-reviews/ui-review-<YYYY-MM-DD>.html` — the module-review report, one per pass |
 | **Gate** | Every build-plan script passes its gates **and** its coverage checklist. CE-error-free ≠ done. **And the module-review report's headline states its denominator** — pages reviewed of pages that exist, journeys executed of journeys that exist. "All green" is a banned phrase whenever the denominator is not stated. |

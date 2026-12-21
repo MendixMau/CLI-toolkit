@@ -1,8 +1,8 @@
 #!/bin/sh
 # bin/mendix-postgres-run.sh <package.zip|unzipped-dir> [--no-start] — run a portable package against PostgreSQL.
 #
-# WHY. `mendix run-app` is HSQLDB only: it ignores MX_* / MXRUNTIME_* database settings (L-19). The route that works is
-# the package from `create-portable-package`: write its etc/configurations/Default.conf, then run bin/start.
+# WHY. `mendix app run` (run-app before 0.0.11) is HSQLDB only: it ignores MX_* / MXRUNTIME_* database settings (L-19). The route that works is
+# the package from `app build` (create-portable-package): write its etc/configurations/Default.conf, then run bin/start.
 # The values are written INLINE into Default.conf. An `include file(...)` of YOUR OWN file added to the package config
 # was silently ignored in the smoke run (no logs, no admin user, errors 560 / "Security level should be set to
 # CHECKEVERYTHING", L-20): never do that. (The package's own etc/Default includes work: it runs from the package root.)
@@ -19,7 +19,7 @@
 # Format (read from a real 11.16.1 package, etc/example.conf): HOCON. bin/start loads etc/Default, which includes
 # etc/configurations/Default.conf; this script appends a marked block of runtime.params.* / runtime.adminUser.* /
 # admin.adminPassword assignments (later wins over the package's HSQLDB lines) and replaces that block on a re-run.
-# Producer of the input: bin/mendix-gate.sh build --keep (prints `package: <dir>/app.zip`), or create-portable-package.
+# Producer of the input: bin/mendix-gate.sh build --keep (prints `package: <dir>/app.zip`), or `mendix app build`.
 die() { echo "mendix-postgres-run: $*" >&2; exit 2; }
 pkg=${1:-}; start=1; [ "${2:-}" = "--no-start" ] && start=0
 [ -n "$pkg" ] || die "usage: $0 <package.zip|unzipped-dir> [--no-start]"
@@ -59,7 +59,8 @@ esac
 conf="$dir/etc/configurations/Default.conf"; touch "$conf"; chmod 600 "$conf"
 # The dev-only MicroflowConstants custom setting (bin/run-settings.scm, B-2) replaces the constants object of
 # etc/constants/defaults.conf in a package: every constant reads empty. bin/mendix-gate.sh build strips it; a package
-# made by hand still has it, so drop it here too (field round 3).
+# made by hand still has it, so drop it here too (field round 3). A package made by hand also still runs as DTAPMode D
+# with the model's admin password: `bin/mendix-gate.sh release-strip <dir>` makes it production-clean.
 sed -i.bak '/^[[:space:]]*MicroflowConstants[[:space:]]*=[[:space:]]*"/d' "$conf" && rm -f "$conf.bak"
 esc() { printf %s "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
 # Default.conf is HOCON; a later assignment overrides an earlier one, so the block is APPENDED (after the package's own

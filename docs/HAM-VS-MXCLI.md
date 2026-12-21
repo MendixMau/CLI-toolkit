@@ -2,8 +2,13 @@
 
 Measured on 2026-12-15. This page compares the two ways this toolkit's Stages 5 to 7 can drive a Mendix model:
 
-- **HAM**, this fork: the vendor **Mendix CLI 0.0.7-beta** (`mendix`), with model changes written in Scheme and sent
-  through the CLI's MCP server (`read` dry-runs a change, `apply` writes it in one transaction).
+- **HAM**, this fork: the vendor **Mendix CLI** (`mendix`), with model changes written in Scheme and sent through the
+  CLI's MCP server (`read` dry-runs a change, `apply` writes it in one transaction). The field numbers below were
+  measured on **0.0.7-beta**. The kit now pins **0.0.11-beta**, which renamed the commands into groups
+  (`check` → `app check`, `create-portable-package` → `app build`, `run-app` → `app run`, `run-mcp-server` →
+  `mcp serve`, `metamodels` → `engines`; the full map is in `ham/INSTALL-CLI.md` § Upgrading). 0.0.11 has a blank-app
+  smoke run, not a field build. Command names below are 0.0.11's, with 0.0.7's in brackets where a number was
+  measured with it.
 - **The MDL route**: the upstream `mxcli-project-toolkit` on the open-source `mxcli` (MDL scripts, `exec.sh`, Docker
   runtime). It is not run in this fork; its numbers come from the upstream repository.
 
@@ -118,34 +123,34 @@ either route in a file this page can cite.
 ## 2. Richer on HAM
 
 Each row was checked against `mendix --help` and the subcommand help of 0.0.7-beta on Linux x64, and against the
-skill or field build named.
+skill or field build named. The 0.0.11-beta names come from the verified rename map of PR #90.
 
 | Capability | HAM | MDL route |
 |---|---|---|
-| **Several Mendix versions from one CLI** | One `mendix` holds the 11.12, 11.16 and 11.17 engines and picks the nearest per project (`--metamodel`, `MENDIX_METAMODEL`, `mendix metamodels`). Build B ran on 11.12.8, the rest on 11.17.0 | mxbuild per version through `mxcli setup mxbuild`; not compared further |
-| **Build and run with no Studio Pro or Docker** | `create-portable-package` (MxBuild) and `run-app` on Linux. 298 builds and 92 package starts across 8 builds, with no Docker daemon in the build environment (build H, release notes, Waivers) | mxbuild plus a Docker runtime (`mxcli docker`). In cook-off run 2 `docker reload` failed on every call (`upstream/process/roadmap.md` RM-02) |
-| **Toolchain and conversion** | `toolchain download` fetches MxBuild (11.17.0: 8 s, ~820 MB). `convert` upgrades an app (a 58-module app to 11.17 in 23 s). `diff` and `merge` are built in, and merge exit codes were re-verified (`ham/INSTALL-CLI.md`, `CHANGELOG-HAM.md` 2026-12-11) | `mxcli setup mxbuild`; merge needs mxcli 0.30+ |
-| **Change through MCP, dry-run first** | The `run-mcp-server` tools `read` (dry run on a dropped branch) and `apply` (one transaction). Scheme forms are checked by `check-scheme` (`skills/mendixcli-build-loop.md`) | an MDL script per exec, snapshot and rollback by `exec.sh` |
+| **Several Mendix versions from one CLI** | One `mendix` holds the 11.12, 11.16 and 11.17 engines and picks the nearest per project (`--engine`, `MENDIX_ENGINE`, `mendix engines`; 0.0.7: `--metamodel`, `MENDIX_METAMODEL`). 0.0.11's default engine is 11.18, which has no downloadable MxBuild yet, so `init-project.sh --blank` uses 11.17. Build B ran on 11.12.8, the rest on 11.17.0 | mxbuild per version through `mxcli setup mxbuild`; not compared further |
+| **Build and run with no Studio Pro or Docker** | `app build` (MxBuild; 0.0.7: `create-portable-package`) and `app run` (`run-app`) on Linux. The release build strips dev settings and dev passwords and starts the package as production. 298 builds and 92 package starts across 8 builds, with no Docker daemon in the build environment (build H, release notes, Waivers) | mxbuild plus a Docker runtime (`mxcli docker`). In cook-off run 2 `docker reload` failed on every call (`upstream/process/roadmap.md` RM-02) |
+| **Toolchain and conversion** | `toolchain download` fetches MxBuild (11.17.0: 8 s, ~820 MB). `convert` upgrades an app (a 58-module app to 11.17 in 23 s). `diff` and `merge` are built in (`legacy diff`, `legacy merge` on 0.0.11), and merge exit codes were re-verified (`ham/INSTALL-CLI.md`, `CHANGELOG-HAM.md` 2026-12-11) | `mxcli setup mxbuild`; merge needs mxcli 0.30+ |
+| **Change through MCP, dry-run first** | The `mcp serve` (0.0.7: `run-mcp-server`) tools `read` (dry run on a dropped branch) and `apply` (one transaction). Scheme forms are checked by `script check` (`check-scheme`) (`skills/mendixcli-build-loop.md`) | an MDL script per exec, snapshot and rollback by `exec.sh` |
 | **Native Workflow** | Written by the vendor's model engine: user tasks, `complete-task`, abort (`skills/mendixcli-idioms.md`). Builds C and H shipped native approval workflows that passed check, MxBuild and journeys | `mxcli check` was wrong on 5 of 12 workflow constructs in the 2026-09-03 probe, and one construct left the `.mpr` unopenable (mxcli v0.20.0, `upstream/process/workflow-probe-plan-2026-09-03.md`). Later mxcli versions were not re-probed there |
-| **The CLI teaches its own forms** | `export-skills` and `show-skill` write the server's skills, and the build loop loads them per row | the toolkit's MDL skills (cut in this fork) |
-| Also in the CLI | `agents setup` (MCP registration for coding agents), `translate`, `export-security-overview`, `dump-mpr`, `module-import`, `create-module-package` | partly, through other mxcli commands |
+| **The CLI teaches its own forms** | `skills list`, `skills show` and `skills search` (0.0.7: `export-skills`, `show-skill`) serve the CLI's skills, and `agents setup` installs the `mendix` skill; the build loop loads them per row | the toolkit's MDL skills (cut in this fork) |
+| Also in the CLI | `agents setup` (MCP registration for coding agents), `translate`, `export-security-overview`, `dump-mpr`, `module-import`, `create-module-package` (seen on 0.0.7-beta; the mx commands sit under `legacy` on 0.0.11) | partly, through other mxcli commands |
 
 ## 3. Missing or weaker on HAM
 
 | Gap | What the toolkit does instead | Source |
 |---|---|---|
 | **No Marketplace search or download, no auth** | Download the `.mpk` from the Marketplace website by hand, then `(import-module! …)`. Build H waived Workflow Commons and Charts for this reason | `skills/mendixcli-gotchas.md` (Marketplace import), `ROUTING-MENDIXCLI.md` |
-| **No lint** (mxcli lint and its Starlark rules) | `mendix check`, MxBuild, the server's `review-view`, and the independent LOOK | `HAM-PORT.md` § What was cut |
+| **No lint** (mxcli lint and its Starlark rules) | `mendix app check`, MxBuild, the server's `review-view`, and the independent LOOK | `HAM-PORT.md` § What was cut |
 | **No `mxcli test` unit tests** | `run-microflow!` checks; behaviour is proved by Playwright journeys | `skills/build-judge.md` parity table |
 | **No page-audit, no design-audit port** | The LOOK and wireframe-match by an independent reviewer | `skills/build-judge.md` parity table, `ROUTING-MENDIXCLI.md` (module-review row) |
 | **No OTel trace rung, no OQL database rung** | Read the row back in the UI as a second role. `(app-trace N)` returns at most the newest 50 traces | `skills/mendixcli-gotchas.md`, V-15 |
-| **`run-app` is HSQLDB only; no Docker or PostgreSQL runtime** | PostgreSQL through the portable package and `bin/mendix-postgres-run.sh`, which needs a PostgreSQL server. The field builds ran on HSQLDB | `skills/mendixcli-gotchas.md`, `ham/DB-PERSISTENCE.md` |
-| **`mendix check` misses MxBuild-only errors** | A build gate after every access-rule or XPath row | V-7, `skills/mendixcli-build-loop.md` |
-| **A merge with a conflict passes `check`** | The gate fails while a merge marker sits beside the `.mpr` | V-16, `project-bin/mendix-gate.sh` |
+| **`app run` is HSQLDB only; no Docker or PostgreSQL runtime** | PostgreSQL through the portable package and `bin/mendix-postgres-run.sh`, which needs a PostgreSQL server. The field builds ran on HSQLDB | `skills/mendixcli-gotchas.md`, `ham/DB-PERSISTENCE.md` |
+| **`mendix app check` misses MxBuild-only errors** | A build gate after every access-rule or XPath row | V-7, `skills/mendixcli-build-loop.md` |
+| **A merge with a conflict passes `check`** (seen again on 0.0.11) | The gate fails while a merge marker sits beside the `.mpr` | V-16, `project-bin/mendix-gate.sh` |
 | **`module-import` with missing dependencies exits 0** | Import dependencies first, then check | V-18 |
 | **No view of what a branch changed or claims; no way to delete a data snapshot** | The lead merges and compares step counts | V-1, V-2, V-13 |
 | **Several apps in one system** | Works (build D: 5 apps), but the toolkit has no multi-app support on this route | `ROUTING-MENDIXCLI.md` |
-| **Beta channel only** | Pin `--version 0.0.7-beta`. The stable channel is not published yet | `ham/INSTALL-CLI.md` |
+| **Beta CLI** | Pin `--version 0.0.11-beta` with Mendix's published install script. The 18 vendor observations were last re-run on 0.0.7-beta | `ham/INSTALL-CLI.md`, `ham/VENDOR-ISSUES.md` |
 
 ## 4. What the toolkit adds on top of either CLI
 
@@ -170,5 +175,5 @@ Neither CLI decides whether an app is done. These pieces did that in the field b
   been fixed. A fair current A/B has not been run.
 - **Time goes after the gates.** Independent review rounds took longer than the first build: ≈ 13.75 h after A's
   first release candidate. More gate speed will not shorten that. Better review bars will.
-- **Gaps that matter for a real project:** Marketplace by hand, no lint, no unit-test runner, HSQLDB for `run-app`, a
-  beta CLI, and only Linux field-proven.
+- **Gaps that matter for a real project:** Marketplace by hand, no lint, no unit-test runner, HSQLDB for `app run`, a
+  beta CLI (field-proven on 0.0.7-beta, smoke-tested on the pinned 0.0.11-beta), and only Linux field-proven.

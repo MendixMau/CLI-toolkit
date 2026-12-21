@@ -1,0 +1,607 @@
+{
+ "app": "PurchaseRequests (ham-build-pr-lean2, branch lean2)",
+ "commit": "dd0b9ac48c84c9b9492c30fe86482a09a7332183",
+ "packageSha256": "616980cb7308b1e9b44a6fef48bff80f0644db1fd362690e29fbe2cbb7bd7837",
+ "judged": "2026-12-16",
+ "judge": "judge 4 (fresh agent, Opus; did not build, test or review this app; previous judges' reports not read)",
+ "base": "own runtimes from bin/judge-app.sh: <scratch>/judge4-run-noenv (no env), <scratch>/judge4-run (--env .demo.env, fresh starts B and C)",
+ "aspects": [
+  {
+   "id": "ui",
+   "name": "UI",
+   "grade": "poor",
+   "summary": "Every wireframed page keeps its wireframe's regions, order and primary action, and the sign-in page is branded. Phone (390 px) renders lists as cards with no sideways scroll. But the CFO's two key lists (Approvals inbox, 'Waiting for my approval') are empty on the demo data (P1), lists cut their text at 1280 and especially 900 px, the dashboard tile rows end in an orphan tile, and the editor's date format differs from the rest of the app.",
+   "checks": [
+    {
+     "name": "Wireframe match at 1280, 900 and 390 px, reached by menu/button as the role",
+     "result": "PASS",
+     "denominator": "15 of 16 pages reached at all 3 widths (Request_ApprovalTask: no UI path); 8 of 8 wireframed pages match structure (accepted divergences in PROJECT.md); 0 wireframes without a page",
+     "evidence": [
+      "shots/ui-Dashboard-mark-1280.png",
+      "shots/wf-Dashboard-1280.png",
+      "shots/ui-Request_Overview-fiona-900.png",
+      "shots/wf-Request_Overview-900.png",
+      "shots/ui-MyRequests-anna-390.png",
+      "evidence.log"
+     ]
+    },
+    {
+     "name": "Craft checklist per page",
+     "result": "FAIL",
+     "denominator": "15 of 15 reached pages checked; misses: truncated list text at 1280/900 (J-02), orphan tiles (J-03), date format (J-04), plus P3s",
+     "evidence": [
+      "grid-measure.json",
+      "shots/ui-Dashboard-fiona-1280.png",
+      "shots/ui-Request_Edit-anna-1280.png"
+     ]
+    },
+    {
+     "name": "Sign-in page at 1280 and 390",
+     "result": "PASS",
+     "denominator": "2 of 2 widths: app name, PR mark, brand indigo, no Atlas image or mx logo",
+     "evidence": [
+      "shots/ui-SignIn-1280.png",
+      "shots/ui-SignIn-390.png"
+     ]
+    },
+    {
+     "name": "Demo data on main-path lists and dashboards per role",
+     "result": "FAIL",
+     "denominator": "5 of 6 decision roles see rows (anna, mark, diana, fiona, alex); hannah (CFO) 0 rows in both her lists",
+     "evidence": [
+      "shots/ui-Dashboard-hannah-1280.png",
+      "shots/ui-Approvals_Inbox-hannah-1280.png"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "architecture",
+   "name": "Architecture",
+   "grade": "good",
+   "summary": "One module as planned, with a module brief. The domain model is small and indexed on every list filter and sort. 0 loop pitfalls in 40 microflows. Status, totals and decision fields are read-only for every role, and four-eyes (requester != decider, director/CFO != earlier decider) is enforced in SUB_Step_CheckDecider. No integrations. Only P3 leftovers: MyFirstModule template, and unused admin delete grants on master data with default delete behaviour.",
+   "checks": [
+    {
+     "name": "Module split vs blueprint, module briefs",
+     "result": "PASS",
+     "denominator": "1 of 1 planned module built; 1 of 1 brief (build-plan.md section + modules/PurchaseRequests/definition.md); 1 template leftover (MyFirstModule, J-11)",
+     "evidence": [
+      "evidence.log"
+     ]
+    },
+    {
+     "name": "Domain model per entity (indexes, calculated attributes, delete behaviour, god entity)",
+     "result": "PASS",
+     "denominator": "6 of 6 persistent entities; 13 indexes; 0 calculated attributes; 9 of 9 associations default delete, none deleted by a microflow; max 14 attributes / 7 associations",
+     "evidence": [
+      "evidence.log"
+     ]
+    },
+    {
+     "name": "Microflows (loop-pitfalls, complex-microflows)",
+     "result": "PASS",
+     "denominator": "40 of 40 microflows: 0 pitfalls, 0 loops; most complex ACT_Request_Submit complexity 10",
+     "evidence": [
+      "evidence.log"
+     ]
+    },
+    {
+     "name": "Security model (role-matrix, access-view, member access, SoD in a microflow)",
+     "result": "PASS",
+     "denominator": "8 of 8 entities with rules; 0 of 6 roles may write a status/decision/total/audit field; 16 of 16 pages and 40 of 40 microflows with role lists; SoD in SUB_Step_CheckDecider",
+     "evidence": [
+      "evidence.log",
+      "probe-status2.out"
+     ]
+    },
+    {
+     "name": "Integrations (auth, timeout, retry, idempotency)",
+     "result": "N/A: 0 published and 0 consumed services in 8 of 8 modules (R-23 no integrations)",
+     "denominator": "0 of 0 calls",
+     "evidence": [
+      "evidence.log"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "works",
+   "name": "Does it work",
+   "grade": "excellent",
+   "summary": "Main process (R-04 band > 5,000: requester -> line manager -> director -> finance order -> receipt) done end to end as anna, mark, diana and fiona, each from their home page, with read-backs as another role. Unhappy variant: a reject with no reason is refused with a sentence, then a reject with a reason reaches the requester.",
+   "checks": [
+    {
+     "name": "Main process end to end as the BRD roles",
+     "result": "PASS",
+     "denominator": "15 of 15 steps (PR-01017, 6,600 EUR): Submitted -> manager Approved (still Submitted, director pending) -> director Approved -> Ordered -> Received, read back by anna",
+     "evidence": [
+      "shots/works-01-anna-home-dashboard.png",
+      "shots/works-06-mark-approved-manager-step.png",
+      "shots/works-07-mark-readback-team.png",
+      "shots/works-10-diana-approved-director-step.png",
+      "shots/works-14-fiona-received.png",
+      "shots/works-15-anna-readback-received.png",
+      "works.json"
+     ]
+    },
+    {
+     "name": "Unhappy variant of the main step (reject)",
+     "result": "PASS",
+     "denominator": "4 of 4 steps: reject without reason refused 'Enter a reason for the rejection.', reject with reason -> Rejected, requester sees reason",
+     "evidence": [
+      "shots/works-17-mark-unhappy-reject-no-reason.png",
+      "shots/works-19-anna-unhappy-readback.png",
+      "works2.json"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "testing",
+   "name": "Testing",
+   "grade": "good",
+   "summary": "Journeys re-run on my own fresh package: 13/13 ids, 57/57 steps PASS; all 13 named controls go red on their target step. Client-API role probes (approve, and a smuggled Status write) are refused next to working positive controls. A 3-round two-session race leaves exactly one approval. The final unhappy pass re-runs at 12 of 14 as claimed. Direct URL is UNSPECIFIED (no page has a URL), and in the F-2b harness variant the losing session's button hung without a message (P3).",
+   "checks": [
+    {
+     "name": "Re-run journeys (TEST-PLAN ids) + named positive controls",
+     "result": "PASS",
+     "denominator": "13 of 13 TEST-PLAN ids run, 57 of 57 steps PASS; 13 of 13 controls red on their target step",
+     "evidence": [
+      "runs/journeys-results.jsonl",
+      "runs/journeys.out",
+      "runs/controls-and-unhappy-results.jsonl"
+     ]
+    },
+    {
+     "name": "Role probes via UI and client API, each with a positive control",
+     "result": "PASS",
+     "denominator": "2 of 2 API probes refused (anna ACT_Step_Approve HTTP 560 / mark 200; fiona Status+Total smuggle HTTP 560 / PONumber-only 200); UI: T-09 + C-09; mx.data.* disabled in Strict Mode",
+     "evidence": [
+      "probe-status2.out",
+      "runs/unhappy-results.json",
+      "shots/probe-finance-status-smuggle.png",
+      "shots/unhappy-F-3-unhappy-F-3-pass.png"
+     ]
+    },
+    {
+     "name": "Race: two sessions approve one step",
+     "result": "PASS",
+     "denominator": "3 of 3 rounds: 1 Approved step each, loser told 'decided by someone else'; F-2a double submit: 1 request",
+     "evidence": [
+      "race.json",
+      "shots/race-1-ctx1.png",
+      "shots/race-1-readback-anna.png"
+     ]
+    },
+    {
+     "name": "Parity with the mxcli route",
+     "result": "PASS",
+     "denominator": "17 of 17 instruments mapped; 13 ran in this judge's session, 3 NOT AVAILABLE on this route, 1 (wiring sweep) claim only",
+     "evidence": [
+      "evidence.log"
+     ]
+    },
+    {
+     "name": "Final unhappy pass re-run (stale tab, back, direct URL, 390, case 8, case 9)",
+     "result": "PASS",
+     "denominator": "6 of 6 required cases re-run: 5 PASS, F-6 UNSPECIFIED (no URL-addressable page, control also lands on Dashboard; page roles proven in the model); whole pass 12 of 14 as the claim says",
+     "evidence": [
+      "runs/unhappy-results.json",
+      "shots/unhappy-F-4-tab2.png",
+      "shots/unhappy-F-5-after-browserBack.png",
+      "shots/unhappy-F-6-Approvals_Inbox.png",
+      "shots/unhappy-F-7-mark-decide.png",
+      "shots/unhappy-F-8-unhappy-F-8-pass.png"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "video",
+   "name": "Demo video",
+   "grade": "excellent",
+   "summary": "6 takes (requester, manager, director, finance, plus the 2-take reject unhappy path), 99 of 99 steps, mp4 + webm. First and last frames are clean, and no error dialog appears in any shot.",
+   "checks": [
+    {
+     "name": "Takes per key role + unhappy take",
+     "result": "PASS",
+     "denominator": "6 of 6 takes finished, 99 of 99 steps (first recording: take 4 stopped on MY script's selector, fixed and all re-recorded)",
+     "evidence": [
+      "video/video.json",
+      "video/script.json"
+     ]
+    },
+    {
+     "name": "First and last frame of each take watched",
+     "result": "PASS",
+     "denominator": "12 of 12 frames + 10 shot steps: no error dialog",
+     "evidence": [
+      "video/4-fiona-order-receive-received.png",
+      "video/6-unhappy-mark-rejects-refused.png"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "security",
+   "name": "Security and secrets",
+   "grade": "excellent",
+   "summary": "Anonymous requests get no data, and no services are published. No committed password or test state. The release package ships with demo mode off, an empty demo password, DTAPMode P, and the debugger and MxAdmin passwords emptied. Started with no env file, demo users cannot sign in. Security level is Production, with rules on every entity.",
+   "checks": [
+    {
+     "name": "Anonymous access (home, /rest/, /odata/, /api/, /xas/) with credentialed control",
+     "result": "PASS",
+     "denominator": "11 of 11 paths: no data (404/401/login shell); XAS get_session_data and retrieve 401; control as anna 200; no guest role",
+     "evidence": [
+      "evidence.log"
+     ]
+    },
+    {
+     "name": "Published services have authentication",
+     "result": "N/A: 0 published services in 8 of 8 modules",
+     "denominator": "0 of 0",
+     "evidence": [
+      "evidence.log"
+     ]
+    },
+    {
+     "name": "Secrets in repo and last 50 commits; committed test state; model constants",
+     "result": "PASS",
+     "denominator": "0 literal secrets; demo password in 0 files of any commit; 0 committed state files; 1 model placeholder (CHANGE-ME admin, emptied in package)",
+     "evidence": [
+      "evidence.log"
+     ]
+    },
+    {
+     "name": "Release package Default.conf + no-env start refuses demo users",
+     "result": "PASS",
+     "denominator": "DemoMode false, DemoPassword empty, DTAPMode P, no API keys; no-env start: 3 of 3 demo users refused (401), MxAdmin control 200; /debugger/ 404",
+     "evidence": [
+      "evidence.log"
+     ]
+    },
+    {
+     "name": "Security level and access rules",
+     "result": "PASS",
+     "denominator": "CheckEverything; 8 of 8 entities (6 persistent) with access rules",
+     "evidence": [
+      "evidence.log"
+     ]
+    }
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "id": "J-01",
+   "aspect": "ui",
+   "severity": "P1",
+   "title": "The CFO has nothing to decide on the demo data: Approvals inbox and Dashboard 'Waiting for my approval' are empty for hannah",
+   "where": "PurchaseRequests.ASU_SeedDemoData (no seeded request over 25,000 reaches the CFO step); pages Approvals_Inbox, Dashboard as hannah",
+   "expected": "Skill UI check 4: every list and dashboard on the main path shows rows as each role; CR-02 / R-04b makes the CFO step a demo role. A fresh package start shows 'Nothing is waiting for your approval.' and 'Nothing here right now.' (twice) for hannah, so the CFO step cannot be shown without first walking a 25,000+ request through two other roles",
+   "evidence": [
+    "shots/ui-Approvals_Inbox-hannah-1280.png",
+    "shots/ui-Dashboard-hannah-1280.png",
+    "shots/ui-Dashboard-hannah-390.png"
+   ],
+   "rerun": "fresh judge-app start --env .demo.env; sign in as hannah; Dashboard and Approvals show 0 rows"
+  },
+  {
+   "id": "J-02",
+   "aspect": "ui",
+   "severity": "P2",
+   "title": "List cells are cut off with an ellipsis: at 900 px All requests truncates 60 of 80 cells (PR-010..., EUR 4,45...) with Submitted/Status past the grid edge; at 1280 titles are cut on 4 lists",
+   "where": "Request_Overview, Team_Requests, Approvals_Inbox, MyRequests, Admin_Home grids (Data grid 2 column widths)",
+   "expected": "Wireframes wrap cell text (wf-Request_Overview-900.png shows full numbers and titles). Measured at 900: All requests 60/80 truncated, grid scrollWidth 768 > 596; My team's 27/36; Approvals 10/12; Administration 10/28. At 1280: All requests 19/80, My team's 5/36, My requests 3/48, Approvals 2/12",
+   "evidence": [
+    "grid-measure.json",
+    "shots/ui-Request_Overview-fiona-900.png",
+    "shots/wf-Request_Overview-900.png",
+    "shots/ui-Request_Overview-fiona-1280.png"
+   ],
+   "rerun": "node docs/judge/scripts/grid-measure.js"
+  },
+  {
+   "id": "J-03",
+   "aspect": "ui",
+   "severity": "P2",
+   "title": "Orphan tiles: the 6 status tiles wrap 5+1 (Received alone on a full-width row) and the 3 Totals tiles wrap 2+1 on the Dashboard at 1280",
+   "where": "Dashboard, panel 'My requests by status' and panel 'Totals'",
+   "expected": "Craft checklist: tile rows with no orphan tile; wireframe Dashboard shows 6 tiles in one row and 3 totals in one row",
+   "evidence": [
+    "shots/ui-Dashboard-mark-1280.png",
+    "shots/ui-Dashboard-fiona-1280.png",
+    "shots/wf-Dashboard-1280.png"
+   ],
+   "rerun": "sign in as mark/fiona at 1280"
+  },
+  {
+   "id": "J-04",
+   "aspect": "ui",
+   "severity": "P2",
+   "title": "Dates are not in one locale format: the editor's Needed-by shows 12/30/2026, while lists and the detail show 30 Dec 2026",
+   "where": "Request_Edit, Needed by date picker",
+   "expected": "Craft checklist: dates in the app locale, one format (wireframe Request_Edit: '12 Dec 2026')",
+   "evidence": [
+    "shots/ui-Request_Edit-anna-1280.png",
+    "shots/ui-Request_Detail-mark-fromInbox-1280.png"
+   ],
+   "rerun": "anna: Dashboard -> New request"
+  },
+  {
+   "id": "J-05",
+   "aspect": "ui",
+   "severity": "P3",
+   "title": "Dashboard panel column headers are cut at 1280 ('Requ...', 'Suppl...', 'Appro...'); the finance Dashboard has an empty band under the heading",
+   "where": "Dashboard panels Waiting for my approval, To order, To receive",
+   "expected": "Wireframe Dashboard headers REQUESTER / SUPPLIER / APPROVED in full",
+   "evidence": [
+    "shots/ui-Dashboard-fiona-1280.png"
+   ],
+   "rerun": "fiona at 1280"
+  },
+  {
+   "id": "J-06",
+   "aspect": "ui",
+   "severity": "P3",
+   "title": "New request -> Add line saves an untitled EUR 0.00 draft; if the user walks away it stays in My requests and the Draft count",
+   "where": "Request_Edit Add line (SUB_Request_EnsureSaved)",
+   "expected": "An abandoned new request should not leave a nameless row (PR-01013/PR-01014 '\u00b7 EUR 0.00' rows)",
+   "evidence": [
+    "shots/ui-MyRequests-anna-390.png",
+    "shots/ui-Request_Detail-anna-1280.png"
+   ],
+   "rerun": "anna: New request -> Add line -> Cancel -> My requests"
+  },
+  {
+   "id": "J-07",
+   "aspect": "ui",
+   "severity": "P3",
+   "title": "Approval history of a draft shows the Atlas default 'No items found' instead of a designed empty state",
+   "where": "Request_Detail, Approval history list",
+   "expected": "Craft: an empty state that says what happens (other lists use 'No lines yet.', 'Nothing here right now.')",
+   "evidence": [
+    "shots/ui-Request_Detail-anna-1280.png"
+   ],
+   "rerun": "anna opens a Draft"
+  },
+  {
+   "id": "J-08",
+   "aspect": "ui",
+   "severity": "P3",
+   "title": "Editor action bar has 'Cancel' and 'Back' side by side with no hint which one cancels the request",
+   "where": "Request_Edit footer",
+   "expected": "Wireframe: 'Cancel request' (danger) and 'Back to my requests'",
+   "evidence": [
+    "shots/ui-Request_Edit-anna-1280.png",
+    "shots/wf-Request_Edit-1280.png"
+   ],
+   "rerun": "anna: New request"
+  },
+  {
+   "id": "J-09",
+   "aspect": "ui",
+   "severity": "P3",
+   "title": "Page Request_ApprovalTask (workflow task page) is not reachable from any menu, button or inbox",
+   "where": "PurchaseRequests.Request_ApprovalTask",
+   "expected": "Every built page reachable by its role, or removed",
+   "evidence": [
+    "evidence.log"
+   ],
+   "rerun": "(documents 'Page 'PurchaseRequests) vs navigation"
+  },
+  {
+   "id": "J-10",
+   "aspect": "architecture",
+   "severity": "P3",
+   "title": "Administrator holds entity delete rights on Supplier, Department and Employee with default delete behaviour, though no page deletes them; a raw delete would clear the supplier/requester on historic requests",
+   "where": "PurchaseRequests.Supplier/Department/Employee access rules; 9 associations deleteBehavior default",
+   "expected": "Grant only what a page uses, or prevent delete while requests reference the row",
+   "evidence": [
+    "evidence.log"
+   ],
+   "rerun": "(role-matrix 'PurchaseRequests); element dump of the DomainModel associations"
+  },
+  {
+   "id": "J-11",
+   "aspect": "architecture",
+   "severity": "P3",
+   "title": "Blank-app MyFirstModule (Home_Web page, MyFirstLogic microflow) is still in the app, and its module role is granted to the Administrator user role",
+   "where": "MyFirstModule",
+   "expected": "No orphan module (architecture blueprint: one module PurchaseRequests)",
+   "evidence": [
+    "evidence.log"
+   ],
+   "rerun": "(list (documents 'Microflow 'MyFirstModule) (documents 'Page 'MyFirstModule))"
+  },
+  {
+   "id": "J-12",
+   "aspect": "testing",
+   "severity": "P3",
+   "title": "In the build's own F-2b race variant the losing session's Approve button hung (12 s timeout, no message), and the runtime logged ERROR 'Object access cannot be retrieved'",
+   "where": "Decision_Popup / ACT_Step_Approve under two simultaneous sessions (tests/unhappy.js F-2b)",
+   "expected": "The loser gets the 'decided by someone else' sentence, as it did in 3 of 3 rounds of the judge's own race; data stayed right (one Approved step)",
+   "evidence": [
+    "shots/unhappy-F-2b-harness-ctx.png",
+    "runs/controls-and-unhappy-results.jsonl",
+    "race.json"
+   ],
+   "rerun": "ONLY=F-2 PEEK=<run-dir> node tests/unhappy.js"
+  }
+ ],
+ "parity": [
+  {
+   "upstream": "journey-runner.js rungs 1, 4, 5 + named-controls.js",
+   "ham": "tests/lib.js step() journeys T-00..T-12, CONTROL=1 per journey",
+   "ran": "PASS",
+   "evidence": [
+    "runs/journeys-results.jsonl",
+    "runs/controls-and-unhappy-results.jsonl"
+   ]
+  },
+  {
+   "upstream": "DB assertions (OQL, rung 2)",
+   "ham": "read back in the UI as a second role",
+   "ran": "PASS",
+   "evidence": [
+    "shots/works-07-mark-readback-team.png",
+    "shots/works-15-anna-readback-received.png",
+    "race.json"
+   ]
+  },
+  {
+   "upstream": "OTel trace (rung 3)",
+   "ham": "none on this route",
+   "ran": "N/A: NOT AVAILABLE on the Mendix CLI route",
+   "evidence": []
+  },
+  {
+   "upstream": "unhappy-path-testing.md cases",
+   "ham": "tests/unhappy.js final pass on the package",
+   "ran": "PASS",
+   "evidence": [
+    "runs/unhappy-results.json"
+   ]
+  },
+  {
+   "upstream": "exactly-once.js",
+   "ham": "judge race script (two sessions) + unhappy F-2a",
+   "ran": "PASS",
+   "evidence": [
+    "race.json"
+   ]
+  },
+  {
+   "upstream": "link-proxy.js (backend down/slow)",
+   "ham": "none needed",
+   "ran": "N/A: no REST integration to stop (R-23; TEST-PLAN app rule 6 N/A)",
+   "evidence": [
+    "evidence.log"
+   ]
+  },
+  {
+   "upstream": "monkey.js",
+   "ham": "tests/monkey.js, 5 roles x 50 actions",
+   "ran": "PASS",
+   "evidence": [
+    "runs/monkey-results.json",
+    "runs/controls-unhappy-monkey.out"
+   ]
+  },
+  {
+   "upstream": "page-audit.js",
+   "ham": "none: the LOOK",
+   "ran": "N/A: NOT AVAILABLE; judge UI aspect covered 15 of 16 pages at 3 widths",
+   "evidence": [
+    "evidence.log"
+   ]
+  },
+  {
+   "upstream": "full-app-walkthrough.js",
+   "ham": "judge aspect 3 (works)",
+   "ran": "PASS",
+   "evidence": [
+    "works.json"
+   ]
+  },
+  {
+   "upstream": "module-review app-wide (ui-review, 0 P1)",
+   "ham": "judge UI aspect (the build's final LOOK 4 is a claim)",
+   "ran": "FAIL",
+   "evidence": [
+    "shots/ui-Approvals_Inbox-hannah-1280.png"
+   ]
+  },
+  {
+   "upstream": "wiring sweep (graph-sweep.sh)",
+   "ham": "tests/sweep.js / wiring-sweep.md",
+   "ran": "NOT RUN: claim only, not re-run by the judge (every button tapped in works, video and monkey instead)",
+   "evidence": []
+  },
+  {
+   "upstream": "verify-module.sh / review-module.sh",
+   "ham": "mendix-gate.sh build + role-matrix/access-view",
+   "ran": "PASS",
+   "evidence": [
+    "evidence.log"
+   ]
+  },
+  {
+   "upstream": "mxcli test unit tests",
+   "ham": "none",
+   "ran": "N/A: NOT AVAILABLE (Unit tests default: no)",
+   "evidence": []
+  },
+  {
+   "upstream": "mxcli-reports.sh pre-release block",
+   "ham": "mendix-gate.sh check (mendix check)",
+   "ran": "PASS",
+   "evidence": [
+    "evidence.log"
+   ]
+  },
+  {
+   "upstream": "security S-check",
+   "ham": "judge security aspect + role-matrix/access-view",
+   "ran": "PASS",
+   "evidence": [
+    "evidence.log"
+   ]
+  },
+  {
+   "upstream": "report.json / test-report.html",
+   "ham": "tests/results.jsonl + gate-check.sh 6",
+   "ran": "PASS",
+   "evidence": [
+    "runs/journeys-results.jsonl",
+    "evidence.log"
+   ]
+  },
+  {
+   "upstream": "demo-polish.js",
+   "ham": "bin/judge-video.js",
+   "ran": "PASS",
+   "evidence": [
+    "video/video.json"
+   ]
+  }
+ ],
+ "videos": [
+  {
+   "file": "video/1-anna-request.webm",
+   "bytes": 1460458,
+   "mp4": "video/1-anna-request.mp4"
+  },
+  {
+   "file": "video/2-mark-manager-approves.webm",
+   "bytes": 1068933,
+   "mp4": "video/2-mark-manager-approves.mp4"
+  },
+  {
+   "file": "video/3-diana-director-approves.webm",
+   "bytes": 1032383,
+   "mp4": "video/3-diana-director-approves.mp4"
+  },
+  {
+   "file": "video/4-fiona-order-receive.webm",
+   "bytes": 1380099,
+   "mp4": "video/4-fiona-order-receive.mp4"
+  },
+  {
+   "file": "video/5-unhappy-reject-needs-reason.webm",
+   "bytes": 1288831,
+   "mp4": "video/5-unhappy-reject-needs-reason.mp4"
+  },
+  {
+   "file": "video/6-unhappy-mark-rejects.webm",
+   "bytes": 1156527,
+   "mp4": "video/6-unhappy-mark-rejects.mp4"
+  }
+ ],
+ "notRun": [
+  "UI check 1: Request_ApprovalTask not reached at any width (no menu, button or task inbox opens it; 15 of 16 pages)",
+  "Testing check 5: F-6 direct URL UNSPECIFIED (no page has a URL route; the allowed-page control lands on the Dashboard too)",
+  "Parity: wiring sweep (tests/sweep.js) not re-run by the judge",
+  "Model reads via mendix run-scheme --dry-run on the worktree .mpr (not bin/mendix-serve.sh + (skill 'mendix-review), per the lead's brief: another session holds the main checkout's MCP server)"
+ ]
+}

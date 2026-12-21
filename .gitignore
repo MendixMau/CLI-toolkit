@@ -33,7 +33,7 @@ wip/
 # files too, blocked every commit on this machine until they were ignored
 # (2026-09-04). The two park notes tracked before this rule stay tracked.
 .claude/park/
-# Hook-written ledger of owed writes (claude-hooks): per-session state, never tracked.
+# Ledger of owed writes (written by the since-cut hooks; old checkouts may hold one): never tracked.
 .claude/.pending-writes
 
 # Throwaway sandbox runs (tool-defect A/B probes, skill-wiring proof runs) — see

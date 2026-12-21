@@ -15,7 +15,7 @@
 # THE CHECKS
 #   (a) stage   gate-check.sh for the stage the register's "## Current stage" line claims; FAIL fails.
 #               PENDING / MANUAL do not (a stage in progress has nothing to show yet).
-#   (b) ready   a READY line in a status file that bin/ready.sh did not write (bin/lib/ready-claims.sh).
+#   (b) ready   a hand-written READY line in a status file (bin/lib/ready-claims.sh; its writer, ready.sh, was cut).
 #   (c) look    the committed docs/progress/look-summary.tsv shows built pages never looked at, while
 #               something claims done: a READY row in docs/progress/ready.log covering them, or the
 #               register at Stage 6 or later. With no claim it is a warning (mid-build is normal and an
@@ -26,12 +26,14 @@
 #               waives Stage 4 for an --adopt point after it (and Build type: poc, where it is not owed).
 #
 # WHAT IT CANNOT SEE (anything not committed): the git-ignored .claude/loop/ ledgers themselves (only
-# the summary ready.sh / close-task.sh commit), screenshots, chat, a model edited without exec.sh and
+# the look summary committed by look-ledger.sh summary --write), screenshots, chat, a model edited without exec.sh and
 # without a BUILD-LOG row, and a summary nobody committed. It reads files, never the .mpr: no Mendix
 # runtime, no mxcli. It runs in seconds (three gate-check stage queries at most).
 #
-# Producer for every consumer (CLAUDE.md "Shipping an instrument" rule 5): look-summary.tsv and ready.log
-# are written by bin/ready.sh and close-task.sh; BUILD-LOG rows by exec.sh; the register by the gates.
+# Producer for every consumer (CLAUDE.md "Shipping an instrument" rule 5): look-summary.tsv is written by
+# `bin/look-ledger.sh summary --write` (skills/close-the-loop.md step 6; no hook runs it since lean-2 cut
+# ready.sh and close-task.sh). ready.log has NO producer since lean-2: a project only has one from before.
+# BUILD-LOG rows were written by exec.sh (mxcli route only); the register by the gates.
 
 set -u
 TOOLKIT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -101,7 +103,7 @@ fi
 # (b) READY written by hand
 . "$TOOLKIT_ROOT/bin/lib/ready-claims.sh"
 if rcf="$(mxtk_ready_claim_faults "$ROOT")"; then
-  say PASS ready "every READY line is backed by bin/ready.sh evidence"
+  say PASS ready "no hand-written READY line"
 else
   while IFS= read -r l; do [ -n "$l" ] && say FAIL ready "$l"; done <<EOF
 $rcf
@@ -140,7 +142,7 @@ EOF
 elif [ -n "$claims" ]; then
   say FAIL look "READY claimed ($(printf '%s' "$claims" | tr '\n' ';')) but no docs/progress/look-summary.tsv is committed: the look behind the claim is invisible"
 elif [ -f "$ROOT/docs/BUILD-LOG.md" ] && grep -qE '^\| *[0-9]{4}-[0-9]{2}-[0-9]{2}' "$ROOT/docs/BUILD-LOG.md"; then
-  say WARN look "look: not measured — docs/BUILD-LOG.md has exec rows but no docs/progress/look-summary.tsv is committed (bin/ready.sh and close-task.sh write it)"
+  say WARN look "look: not measured — docs/BUILD-LOG.md has exec rows but no docs/progress/look-summary.tsv is committed"
 else
   say PASS look "no look summary committed, no exec row, nothing claims done"
 fi

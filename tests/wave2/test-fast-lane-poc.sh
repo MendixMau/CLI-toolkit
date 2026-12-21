@@ -23,7 +23,6 @@
 #   P5  Entry mode: poc with Build type: full reads as FULL, loudly (gate-check, exec.sh's reader);
 #       `Build type: poc → full (CR-01)` reads as full (review of #828)
 #   P7  a word merely containing "full" ("fullscreen") does not flip a POC (re-review of #828)
-#   P6  bin/ready.sh on a POC with an unseen page names the page (it parses Stage 5's look text)
 set -uo pipefail
 
 TK="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
@@ -128,13 +127,6 @@ mxtk_pos_read "$P"; gc "$P" build-ready
 mkp; setline "$P/PROJECT.md" "Entry mode" poc; setline "$P/PROJECT.md" "Build type" "poc (fullscreen kiosk)"
 mxtk_pos_read "$P"
 [ "$POS_BUILD" = poc ] && [ "$POS_POC_CONFLICT" = 0 ] && ok "P7 Entry mode: poc + 'poc (fullscreen kiosk)' stays poc" || bad "P7 entry poc + fullscreen" "build=$POS_BUILD conflict=$POS_POC_CONFLICT"
-
-echo "-- P6: ready.sh names a POC's unseen page"
-mkp; setline "$P/PROJECT.md" "Build type" poc; look_summary "$P"
-( cd "$P" && git init -q . && git add -A && git -c user.email=t@t -c user.name=t commit -qm s ) >/dev/null 2>&1
-r="$(bash "$TK/bin/ready.sh" "$P" 2>&1)"
-grep -q 'unseen: Rooms.Booking_Overview' <<<"$r" && ! grep -q 'nothing measured' <<<"$r" \
-  && ok "P6 ready.sh names the unseen page, not 'nothing measured'" || bad "P6 ready.sh names the unseen page" "$(grep -E 'gate5|look ' <<<"$r")"
 
 echo ""
 echo "PASS=$PASS FAIL=$FAIL"

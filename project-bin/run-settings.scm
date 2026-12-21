@@ -1,7 +1,7 @@
-;; run-settings.scm — makes a Mendix CLI 11.16 project startable by `mendix run-app` and (start-app!).
+;; run-settings.scm — makes a Mendix CLI 11.16 project startable by `mendix app run` (run-app before 0.0.11) and (start-app!).
 ;;
 ;; WHY (verified 2026-11-05 on Mendix CLI 11.16.0 + Studio Pro 11.16.0 Beta, blank app; re-verified 2026-12-09/10 on
-;; CLI 0.0.7-beta with an 11.12 app (roostercommissie) and 11.17 apps (packtrack, scratch app incl. an empty value)):
+;; CLI 0.0.7-beta with an 11.12 app (sampleappb) and 11.17 apps (sampleappa, scratch app incl. an empty value)):
 ;;   - the runtime exits 104 "Missing microflow constant definitions" for any app with a constant (the blank app
 ;;     has two, from FeedbackModule): the launcher's dotted Application.Constants block is not read.
 ;;   - with constants fixed, it exits 101 "No database type defined": the dotted Database.* keys are not read either.
@@ -10,11 +10,13 @@
 ;;   DatabaseType        HSQLDB (the built-in database), unless the setting is already there
 ;;   DatabaseName        default, unless already there
 ;;   DTAPMode            D, unless already there
+;; These are for the dev runtime only. create-portable-package copies them into the package, and bin/mendix-gate.sh
+;; build release strips them there (DTAPMode P, no overrides, no model admin password): never hand-edit a package.
 ;; Re-run it (through MCP apply, then (save!) in its own apply) after ANY constant is added or changed, and
 ;; after a Marketplace import (modules bring constants). Returns the constant NAMES, never values.
 ;;
 ;; Through MCP: send the whole file as the apply script. Through the shell (no server holding the project):
-;;   mendix run-scheme App.mpr project-bin/run-settings.scm   (the file starts with its import, as a
+;;   mendix script run App.mpr project-bin/run-settings.scm   (run-scheme before 0.0.11; the file starts with its import, as a
 ;;   file script must; the MCP server ignores nothing here, so the import line is stripped by bin/row.sh for MCP)
 (import (scheme base) (mendix))
 (define rs-c (locate (ref (settings-part 'ConfigurationSettings))
@@ -29,7 +31,7 @@
     (cond ((null? vs) #f)
           ((eq? (property (car vs) 'constant) n)
            ;; (SharedValue (value "x")); an empty configured value is a bare (SharedValue), which crashed
-           ;; the old (cadr (cadr …)) with MML2002 (field round 4, packtrack). It means "", not the default.
+           ;; the old (cadr (cadr …)) with MML2002 (field round 4, sampleappa). It means "", not the default.
            (let ((sv (cadr (caddr (element (car vs) 'all)))))
              (if (and (pair? (cdr sv)) (pair? (cadr sv))) (cadr (cadr sv)) "")))
           (else (loop (cdr vs))))))

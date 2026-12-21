@@ -186,6 +186,15 @@ Contents of `ds.css` + what `design-system.html` renders:
 
 **Render it and look at it** (headless-screenshot both light and dark) — the eye catches what code review misses. This is non-negotiable per the `dataviz` procedure.
 
+**Design-system floor (Stage 3 gate, `bin/lib/ds-floor.sh design PROJECT.md`).** Token groups, not
+lines: at least 8 colour tokens; status colours as foreground and background for three tones or more
+(badges); 4 spacing and 4 type-scale steps; table rules, and a numeric rule (`text-align: right` or
+`tabular-nums`) so amounts line up. Grid conventions belong here too: units in headers ("Total
+(EUR)"), dates `dd MMM yyyy`, grouped 2-decimal amounts (build forms: `mendixcli-idioms.md`). Owed
+when Stage 3 is signed off on/after 2026-12-16. *Failure: X1's 55-line ds.css had one colour per
+status and no numeric rule; its grids shipped `30000` left-aligned and status as text. KYB and
+PlantOps, rated good, pass the floor.*
+
 ---
 
 ## Step 2: Screen Inventory + the Input-Priority Ladder
@@ -407,6 +416,14 @@ current prototype's, so any re-assembly is looked at again. Wireframes with no a
 design`) and look. All four field builds of 2026-12 drew wireframes, never assembled them, and read
 N/A, so the wireframes themselves were never judged. N/A only when there are no wireframes. "0 found of N measured" is
 a pass; a count with no denominator is not.
+
+**Freeze the wireframes at the sign-off.** With the Stage 3 answer, write `Wireframes frozen:
+<commit>` in PROJECT.md (the commit holding the signed-off set; without the line the set at the
+first model commit counts). Every later wireframe-vs-built check compares against that set. A
+wireframe changed afterwards counts only through a change request (a `CR-<n>: …` commit with its
+register row) or `Wireframe change <Page>: <reason> — CONFIRMED`; otherwise the look obligation
+FAILs with "wireframe changed after sign-off". *Failure: EquipmentLoans' release commit redrew 14
+wireframes to the built app (D-5.6, ASSUMED by auto-mode), and every page then "matched" itself.*
 
 ---
 

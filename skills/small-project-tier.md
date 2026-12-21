@@ -43,7 +43,8 @@ checkpoint's close-out; from then on the full form applies to the stages still a
 
 Every gate and its verdict. Every interview and register line. The source ledger. BRD
 validation to Clean. **One wireframe per screen.** Grants co-located with what they protect.
-The coverage ledger. The module-review LOOK. The Stage 3 and 4 ✋ decisions. Exec discipline.
+The coverage ledger. `docs/progress/TEST-PLAN.md`. The module-review LOOK. The Stage 3 and 4 ✋ decisions.
+One writer per model (MCP `apply`), and `bin/mendix-gate.sh check` after every row.
 
 ## The caps
 
@@ -63,18 +64,17 @@ not a ceiling. Exceeding one silently is the defect.
 | 3 | wireframes | one per screen | unchanged: one per screen, ≤ 8 by the bound |
 | 3 | opt-in artifacts | offered at close-out | not offered unless CAC-3's Q3 flags workflow or integration scope |
 | 4 | `build-plan.md` | | ≤ 12 numbered scripts; §9 regression ledger stays |
-| 4 | module brief | one per module | one |
+| 4 | module brief | one per module, written when its build starts | **a `## Module brief — <M>` section of `build-plan.md`**, Build steps = the plan's rows (`module-brief.md`); the gate, the `brief` obligation and the artifact check read the section |
 | 4 | coverage ledger | per module | the single-file form `architecture/coverage-ledger.md` (`coverage-ledger.md` → "Where the ledger lives") |
-| 4 | `progress-report.html` | derived render | **waived**: `Waived artifact build-plan-html: small tier — status read from build-plan.md` |
 | 5 | `improvement-register.html` | render | **waived**: `Waived artifact improvement-register-html: small tier — the .md is the register` |
-| 5–6 | everything else | | unchanged: `exec.sh`, gate-agent after every exec, one ui-review, journeys, `report.json` |
+| 5–6 | everything else | | unchanged: `mendix-gate.sh check` after every row, `TEST-PLAN.md`, one ui-review, journeys run through `tests/lib.js`, `STAGE6-CLOSE.md` |
 
 ## Writing the waivers
 
 Each `Waived artifact <id>: <reason>` is a register line (`PROJECT.md`, under `## Toolkit
 position` or wherever a reader would read it — never inside an HTML comment, which
 `artifact-check.sh` skips on purpose). `bin/gate-check.sh --waive` takes stages and per-module
-passes, not artifacts, so these three lines are written by hand, once, at CAC-1, with the tier
+passes, not artifacts, so these two lines are written by hand, once, at CAC-1, with the tier
 line. A waived artifact reports WAIVED with its reason on every run — never PRESENT, never
 silent.
 
