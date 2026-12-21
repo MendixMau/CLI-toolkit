@@ -31,6 +31,10 @@
 #   5 artifact     project-relative path or glob; may contain <Module>
 #   6 denominator  yes = the artifact's first line must state one ("N of N ... "). A pass that
 #                  cannot say what it covered has not covered it — e2e-evidence-report.md.
+#                  The first "N of M" must have N = M, or M-N `NOT DONE` lines must account for the gap
+#                  (#898; N > M is short too). Not skeleton (its own verdict line); must-haves: N = M only;
+#                  design-reaches-app: its "framework knobs" figure is a measurement and is skipped.
+#                  Only the stated numbers are compared; M is not checked against a real count.
 #   7 degradable   yes = a missing INPUT does not excuse the pass; degrade-to-judgement.md says
 #                  assess against the next yardstick and name the substitution in the artifact.
 #                  no  = the pass genuinely cannot run without its instrument; absence is FAULT.
@@ -255,6 +259,8 @@ must-haves	review	module	path	docs/progress/must-haves/<Module>.md	yes	yes	5	ski
 # modules with no brief (then the home of the access table and test plan; those now live in the
 # plan and TEST-PLAN.md, and the brief keeps validation, data effects, folder plan and build steps).
 #
+# Scope: the modules opened for work plus every module a row script wrote (upstream #896: a missing
+# brief has no directory to find; obligation-check.sh _ob_scm_modules, template modules left out).
 # FAULT when row scripts (scripts/*.scm naming the module) already wrote the module and no brief
 # exists; PENDING before that. A brief first committed after the module's first row script is
 # printed as a NOTE, not a verdict (obligation-check.sh _ob_brief_ready, _ob_module_applied).

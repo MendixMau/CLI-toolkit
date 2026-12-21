@@ -16,3 +16,8 @@ The divergence sentence in the fixture's review report is SampleAppA's own (ui-r
 "P2 Home still diverges from the wireframe: plain text KPIs, no KPI tiles, and no maintenance,
 packing, activity or progress lists". The `WIREFRAME-MATCH` marker around it is new in round 4, so no
 field report carries it yet.
+
+`scripts-sampleappa-excerpt.scm` (catch-up 2026-12-15, upstream #896): four lines verbatim from SampleAppA's
+`scripts/31-dashboard.scm` (lines 1 and 4) and `scripts/00-scaffold.scm` (`create-module!`, the Operator user
+role), closed with `))`. On the full scripts/ folders of sampleappa, purchase-requests, dispute-orchestration and
+sampleappb, `_ob_scm_modules` returned exactly each project's architecture/modules/ list (6, 2, 5, 6).

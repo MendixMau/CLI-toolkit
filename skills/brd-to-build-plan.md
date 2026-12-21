@@ -687,7 +687,7 @@ Before any grant script, decide and document:
 **⛔ Demo user password rules — read before writing any security script:**
 
 - **Never touch MxAdmin.** Every project ships with MxAdmin and password `1` as a standard. Do not wipe it, reset it, or re-create it. Any script that modifies MxAdmin is wrong.
-- **Give every demo user one throwaway password.** Pick one value per project that meets the project's password policy (a demo user also needs security above Off, and a 12-character minimum is common — `walking-skeleton.md`). Record it in the build plan, reuse it for every demo user, and never use a real credential. Signing in as MxAdmin and switching demo user from inside the app still needs no password.
+- **Give every demo user one throwaway password.** Pick one value per project that meets the project's password policy (a demo user also needs security above Off, and a 12-character minimum is common — `walking-skeleton.md`). Reuse it for every demo user and never use a real credential. **The plan names the variable `DEMO_PW`, never the value** (`mendixcli-build-loop.md` "Demo passwords"). Wrong: `Demo password: Hq7!Lm2xPz90` (it reached git in three of four unattended builds, upstream #893); `gate-check.sh` Stage 4 notes a literal. Signing in as MxAdmin and switching demo user from inside the app still needs no password.
 - **The form that creates a demo user:** load server skill `mendix` (security section). No Mendix CLI form is quoted here on purpose; do not guess it.
 
 ## Step 7: Navigation Wiring

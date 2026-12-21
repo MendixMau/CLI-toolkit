@@ -5,8 +5,9 @@
 11.18.0 for a blank Mendix 11.18 app (`MXTK_ENGINE_PIN`). Until it runs, the kit is field-proven on Linux cloud
 containers only (`ham/INSTALL-CLI.md`, the 11.18 blank-app smoke). It needs no secrets.
 
-**Status (2026-12-21): prepared, never run on GitHub.** Actions billing is off on this private repo. The Linux leg's
-steps were run by hand in a Linux cloud container, all PASS (below). macOS and Windows have not run at all.
+**Status (2026-12-21): the ubuntu leg runs on GitHub and passes** (pull-request run of 5a8c0cdc, CLI 0.9.0-beta,
+about 7 min); the same steps also pass by hand in a Linux cloud container (below). macOS and Windows have not run yet:
+start them with `workflow_dispatch` (or wait for the Monday schedule).
 
 Triggers: `workflow_dispatch`, Mondays 04:17 UTC, and pull requests that touch `bin/`, `project-bin/`, `tests/` or the
 workflow. Pull requests run the ubuntu leg only (macOS minutes bill at 10x, Windows at 2x); dispatch and the schedule

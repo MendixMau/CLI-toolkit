@@ -1,6 +1,6 @@
 # HAM port: the Mendix CLI fork of mxcli-project-toolkit
 
-Branch `ham` of a local clone of mxcli-project-toolkit, forked at `7d7594b0` (2026-11-05). Caught up with upstream master `80e5a41` on 2026-12-04 by a merge commit (see CHANGELOG-HAM.md), so later upstream syncs are an ordinary `git merge`. It has no `origin` and
+Branch `ham` of a local clone of mxcli-project-toolkit, forked at `7d7594b0` (2026-11-05). Caught up with upstream master `80e5a41` on 2026-12-04 and `75d3c932` on 2026-12-15 (see CHANGELOG-HAM.md). The first catch-up's merge commit was lost to a squash merge, so the histories still shared no commit; the 2026-12-15 merge commit has upstream as its second parent, and only a merge that keeps it (not a squash) lets the next sync be an ordinary `git merge`. It has no `origin` and
 is never pushed. The engine for Stages 5 to 7 is **Mendix CLI** (formerly HAM, command `mendix`; pinned to 0.9.0-beta and Mendix 11.18 since 2026-12-21, `ham/CLI-0.9-DIFF.md`; this paragraph describes the 11.16.1 port):
 `~/Mendix/engine/mendix-cli/mendix` (resolved by `project-bin/mendix-bin.sh`: `MENDIX_BIN`, then `MENDIX_ENGINE_DIR` default, then PATH), Java 25. Build and run need
 MxBuild 11.16.1 or a later 11.16 patch: Studio Pro 11.16.0 Beta is refused, and on macOS arm64 `download-toolchain` has no
@@ -58,6 +58,13 @@ that no route is left dead.
 - **bin:** exec-approval, mdl-rules, mdl-scan, bug-lookup, file-bugs, run-hub, wire-agents, init-agents, and the
   bug-logs/mxcli-bugs.md ledger (cut in this fork).
 - Kept although it names mxcli: `conversion-runbook.md`, with banners on Stage 5, 6, 7 and §4.
+- Merged from upstream but inert on this route (catch-up 2026-12-15; do not cite them as active): the
+  `look-ledger.sh` count mode (only exec.sh set `MXTK_LOOK_COUNT`), the `_common.sh` mxbuild multibyte fix
+  (`mxtk_build_tree_unmap`, an exec.sh build-tree path), the marketplace-ok cache key in `marketplace-check.sh`
+  (exec.sh's install gate reads the cache), and journey-runner's `textPresentIn`/`textAbsentIn` (journeys run through
+  `tests/lib.js`; `journey-proof.md` rung 2 carries the rule). The catch-up's `project-tests/e2e/` changes (design-audit,
+  DEMO_PW-first login) went with the e2e engine (lean-2): review-agent judges 4c-4e unaided, and `project-bin/*.js`
+  read `$DEMO_PW` only.
 
 ## Assumptions (ASSUMED, nobody to ask)
 
