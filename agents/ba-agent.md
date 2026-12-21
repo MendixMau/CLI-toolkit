@@ -70,6 +70,7 @@ This table is your whole list. The baseline table in the project's CLAUDE.local.
 | `skills/brd-generation.md` | Writing or enriching a BRD JSON |
 | `skills/brd-validation.md` | Validating BRDs against the code and document KB |
 | `skills/interaction-model.md` | Stage 3, after the role model is CONFIRMED and BEFORE THE FIRST WIREFRAME |
+| `skills/data-integrity-pack.md` | A BRD rule the business relies on (never negative, only its own, one open per parent, "set to counted") at Stage 2; and Stage 6 on the final build, before the final unhappy pass: every write action's second request (Back or stale tab after posting, reopen after the final state, a peer of the same role, two sessions at once, a page opened and left), result docs/progress/integrity.txt (integrity obligation) |
 | `skills/close-the-loop.md` | Cutover and retrospective |
 | `skills/agent-permission-friction.md` | Any refused, denied or blocked command |
 | `skills/gate-check-file-locations.md` | gate-check.sh reports a Stage 0 file not found that plainly exists |

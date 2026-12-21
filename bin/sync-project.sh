@@ -1772,6 +1772,12 @@ if [ "$WIRED" -eq 1 ] && [ -f "$PROJECT_DIR/bin/mendix-serve.sh" ]; then
     warn "tests/lib.js is the pre-2026-12-09 journey library: BASE :8090, another project's users, -CP-2 file names. Compare and take the generic one (users from tests/users.json, BASE from the app):" \
          "diff -u $SCRIPT_DIR/../project-bin/journeys-lib.js $PROJECT_DIR/tests/lib.js"
   fi
+  # The integrity pack's capture rides tests/lib.js (journeys-lib.js INTEGRITY_CAPTURE, 2026-12-21). A copy installed
+  # before that has no hook, and the Stage 6 replay would run on an empty capture. Name it; never overwrite.
+  if [ -f "$PROJECT_DIR/tests/lib.js" ] && ! grep -q "INTEGRITY_CAPTURE" "$PROJECT_DIR/tests/lib.js" 2>/dev/null; then
+    warn "tests/lib.js has no INTEGRITY_CAPTURE hook: the Stage 6 integrity pack (skills/data-integrity-pack.md) captures nothing from your journeys. Copy the two-line hook from login() of the toolkit's journey library into yours:" \
+         "diff -u $SCRIPT_DIR/../project-bin/journeys-lib.js $PROJECT_DIR/tests/lib.js"
+  fi
   if [ ! -e "$PROJECT_DIR/tests/package.json" ]; then
     if [ "$DRY_RUN" -eq 1 ]; then
       if _pw="$(mxtk_playwright_found "$PROJECT_DIR")"; then echo "Would use: the preinstalled playwright ${_pw%% *} (${_pw#* }) — no tests/package.json"
