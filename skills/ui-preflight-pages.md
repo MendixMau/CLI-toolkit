@@ -230,7 +230,7 @@ server skill for the form, do not guess one.
 
 **A page-view comparison is not a LOOK pass, and must never be accepted as one.** It cannot
 show where an element sits. The `look` obligation is discharged by a person or an agent opening
-the rendered page (`(start-app! 'keep-data)` through `apply`, then a Playwright screenshot), and
+the rendered page (data-keeping start, `mendixcli-gotchas.md`, through `apply`, then a Playwright screenshot), and
 writing down what it saw: one viewport (1280px; 390px too on a module's first page) after a page script,
 1280px and 390px at module review.
 

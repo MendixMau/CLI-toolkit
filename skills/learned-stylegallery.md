@@ -326,7 +326,7 @@ For each gallery component, choose the rendering strategy based on what you are 
 
 **⛔ Do not use NPE entities for data-rendering widgets.** NPE objects are not persisted — a DataGrid2 or ListView backed by an NPE microflow datasource will appear empty on every page load after the initial context object is gone. Use a persistent entity with seeded demo records.
 
-**Seeding rule:** any gallery component that renders rows or a list must have a seed row script (`scripts/gallery-seed.scm` or an AcceptanceSeed flow; idempotent: retrieve-before-create) that inserts enough demo records to make the component visually meaningful (minimum 3–5 rows). Seed scripts run after the gallery rows have passed their gates; `(start-app! 'keep-data)` keeps the rows.
+**Seeding rule:** any gallery component that renders rows or a list must have a seed row script (`scripts/gallery-seed.scm` or an AcceptanceSeed flow; idempotent: retrieve-before-create) that inserts enough demo records to make the component visually meaningful (minimum 3–5 rows). Seed scripts run after the gallery rows have passed their gates; the data-keeping start (`mendixcli-gotchas.md`) keeps the rows.
 
 ---
 

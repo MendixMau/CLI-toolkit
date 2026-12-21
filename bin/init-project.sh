@@ -196,7 +196,7 @@ $(mxtk_ritual_new "$TOOLKIT_ROOT")
 3. **Server skills**: \`(skill 'mendix)\` first through \`mcp__mendix__read\`, then the domain skill the row needs
    (\`mendix-domain-model\`, \`mendix-microflows\`, \`mendix-pages\`, \`mendix-security\`, ...). Never copy them into files.
 4. **Roles**: the lead (Opus, this session) keeps the critical path, merges, saves (\`(save!)\` alone or last),
-   gates, starts the app (\`(start-app! 'keep-data)\`, MCP only) and commits. Sonnet helpers
+   gates, starts the app (\`(start-app!)\`; 11.16.x: \`(start-app! 'keep-data)\`; MCP only) and commits. Sonnet helpers
    (\`.claude/agents/build-agent\`, \`test-agent\`, \`gate-agent\`) take side work; \`review-agent\` (Opus) does the LOOK.
 5. **After a page row**: run \`ui-loop.md\` at one viewport (1280px; 390px too on a module's first page row), run the
    journeys that reach the page once, write what you saw to \`design/ui-reviews/\`. Both 1280px and 390px on every

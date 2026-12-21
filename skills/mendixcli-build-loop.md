@@ -22,7 +22,7 @@ mxcli command, `ROUTING-MENDIXCLI.md` gives the translation; a command it does n
 | Row script | `scripts/<row>.scm`, line 1 `(import (scheme base) (mendix))`, no `(save!)`, committed with the row | the project |
 | Gates | `bin/mendix-gate.sh check <row>` (every row, ~2 s), `bin/mendix-gate.sh build <row>` (MxBuild, ~90 s+; also after EVERY row that writes an access rule or an XPath: `check` read 0 errors where MxBuild found 17 CE0161/CE0117) | log `docs/progress/GATE-LOG.tsv` |
 | Shell route | `bin/row.sh lint|dry|apply|body <row>` | when no server runs |
-| App | `(start-app! 'keep-data)` through apply (lead only, MCP only); shell fallback `mendix app run <mpr>` | port from the Default configuration |
+| App | 0.0.11: `(start-app!)`; 11.16.x: `(start-app! 'keep-data)`, through apply (lead only, MCP only); shell fallback `mendix app run <mpr>` | port from the Default configuration |
 | Constants | `bin/mendix-constants.sh body` through apply, then `(save!)`, after every constant change or import | uses `tools/mfconst-sync.scm` when the harness put it there |
 | Tests | Playwright in `tests/` with `tests/lib.js` | foreground |
 
@@ -97,7 +97,7 @@ did it, B-1..B-4: do not redo it; a start that exits 111/104/101: gotchas §Runn
 (the `skeleton` obligation, owner: build) starts `N of N skeleton steps proven` (N = 7 on this route; any shortfall is
 INCOMPLETE), then one line per step naming its proof; a step not done stays in the 7 as `NOT DONE: <why>` (field build2
 wrote 7 of 7 with step 2 undone). 1 entity + access: `(entity-access-view …)`. 2 the skeleton's own microflow, not the
-template's: `(microflow-view …)`. 3 a page: curl `dist/pages/<Module.Page>.js` 200 after `(start-app! 'keep-data)`.
+template's: `(microflow-view …)`. 3 a page: curl `dist/pages/<Module.Page>.js` 200 after the data-keeping start.
 4 nav item: `(navigation-view …)`. 5 a demo user role signed in. 6 `bin/mendix-gate.sh all skeleton` PASS. 7 a
 `tests/lib.js` journey PASS and its screenshot, opened. Then `Skeleton proven <date>: …` in PROJECT.md.
 
@@ -116,7 +116,7 @@ expression stepping object, association, attribute (`$It/M.Item_Sku/Code`): retr
 
 ## Running the app and the UI loop
 
-When a page row's LOOK is due (Pipeline mode, below): save, `(start-app! 'keep-data)`, curl one `dist/pages/<Module.Page>.js` (200, else the
+When a page row's LOOK is due (Pipeline mode, below): save, start (App row), curl one `dist/pages/<Module.Page>.js` (200, else the
 page-bundle cycle in the gotchas), one `shot()`, open the PNG, the four questions of `ui-loop.md`. Summarise a
 `start-app!` result (URL, `applied`); it carries sign-in passwords. `(app-log 'error)` before guessing at a failure.
 A constant added or a module imported: `bin/mendix-constants.sh body` through apply, `(save!)` alone, start (B-2).
@@ -140,9 +140,8 @@ started in demo mode prints `empty: <role> <page> (<lists>)` per empty list, exi
 `docs/progress/demo-coverage.txt` (obligation `demo-coverage`). Empty on purpose: a `role<TAB>page<TAB>reason` line in
 `tests/demo-coverage-skip.tsv`; no demo at all: `--waive demo-coverage --reason "..."`.
 
-**Restarts are the slow part, not builds.** Mendix CLI 11.16 has no hot reload: every `start-app!` packages and
-restarts the runtime, and browser test passes cost far more than builds (pilot project fix round: builds 3 to 6 s,
-browser tests 31 to 56 min per arm). So:
+**Browser passes are the slow part, not builds** (pilot fix round: builds 3 to 6 s, browser tests 31 to 56 min per
+arm). On a running 0.0.11 app `start-app!` reloads (7 s page, 20 s domain, 0.4 s SCSS); 11.16 packages and restarts. So:
 - `mendix app check` after every apply; it catches model errors without a restart.
 - Batch fixes: apply and check all rows of one flow, then one restart and one test pass, never restart per fix.
 - Run only the tests for the flows you touched between restarts; the full browser suite at module close and Stage 6.

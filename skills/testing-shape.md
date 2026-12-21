@@ -357,7 +357,7 @@ with "click Run in Studio Pro" is no test precondition: it blocks every run on a
 
 | Need | Mendix CLI form |
 |---|---|
-| Start or rebuild the app, keep the data | `(start-app! 'keep-data)` through `apply`, after `(save!)` |
+| Start or rebuild the app, keep the data | 0.0.11: `(start-app!)`; 11.16.x: `(start-app! 'keep-data)`, through `apply`, after `(save!)` |
 | Verify it is actually up | `(app-status)`. **Do not infer "up" from the absence of an error.** |
 | Server-side error text (the browser shows only a generic dialog) | `(app-log 'error)` over the action window |
 | Gate build | `bin/mendix-gate.sh check` and `(diagnostics 'M 'error)` |
@@ -383,7 +383,7 @@ moves the data.
 `deployment/web/` and drops the bundle the runtime serves: the runtime keeps answering 200, but every page load
 404s on `dist/index.js`, so a journey's login hangs waiting for `.mx-page` and reads as a login or licence
 failure. The tell is `404 - file not found for file: dist%2Findex.js` in `(app-log 'error)`. Run
-`(start-app! 'keep-data)` after every gate build; never probe across one.
+A data-keeping `start-app!` after every gate build; never probe across one.
 
 **Docker or any container: not a route on Mendix CLI** (the app runs natively). If a project runs one anyway, a
 `localhost` URL inside it is the container and the run is INVALID, not a failed feature: `testing-shape-detail.md` TS-15.
@@ -424,7 +424,7 @@ UI:     <ran | n/a>  — landing guard on every nav: <y/n>   identity asserted: 
 Data:   <ran | n/a>  — delta-not-existence: <y/n>                                     positive control: <passed>
 Unit:   <ran | n/a | none on Mendix CLI>  — count matches file: <y/n>    every expectation visible: <y/n>
 Trace:  <ran | n/a | none on Mendix CLI>  — non-empty span check: <y/n>    activity granularity: <y/n>
-Stack:  app up via (start-app! 'keep-data), APP_URL=<url>, (app-status) verified: <y/n>
+Stack:  app up via start-app!, APP_URL=<url>, (app-status) verified: <y/n>
 Refusals: <N of N> restricted pairs probed server-side (not a hidden menu item)
 HTTP:   undeclared 4xx/5xx: <0 of M> requests — each fails its step
 Final:  one clean-DB run <id>: <N of N> scenarios incl. timers, not stitched

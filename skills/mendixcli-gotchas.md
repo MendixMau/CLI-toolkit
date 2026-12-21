@@ -56,7 +56,7 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
 
 - **A cloud session that is already running never gets the `mendix` MCP tools** (#30): `.mcp.json` is read when Claude Code
   starts, before `bin/mendix-serve.sh start`. Use `python3 bin/mcp-call.py read|apply '<forms>' --project <App>` from the shell,
-  `(start-app! 'keep-data)` included; it reads `.mendix-port` and the token file itself (no `eval`) and closes its session, so
+  the data-keeping start included; it reads `.mendix-port` and the token file itself (no `eval`) and closes its session, so
   the next call is not refused with 409 (V 0.0.7-beta, 2026-12-09).
 - **An 11.12 app needs JDK 21** (CE6208, "needs Java 21"); 11.16+ needs 25. `bin/mendix-java.sh` reads
   `mendix show-java-version` and picks it (V 0.0.7-beta, 2026-12-09).
@@ -151,8 +151,9 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
 - **`start-app!` is also listed by `run-lisp` on 11.16.1** (MCP-only on 11.16.0, B-6); both refuse without MxBuild 11.16.1
   (MML2005); with it (`mendix download-toolchain`) `start-app!` works (V 11.16.1, Linux). Use MCP for the normal start. The shell route is `mendix app run app/App.mpr` (prints the URL, runs until
   Ctrl-C). (V 11.16.1 for the refusal)
-- **`(start-app! 'keep-data)` is the normal start** (lead only): the first start builds (~10-20 s on a blank app),
-  later ones reload or restart with the data kept. It needs the saved project: `(save!)` first. It returned the
+- **The normal start keeps the data** (lead only). 0.0.11: `(start-app!)` (keeping data is the default; `'keep-data`
+  is refused, MML2002), answering `applied reload` ~7 s, `restart` ~20 s, `styling` 0.4 s. 11.16.x: `(start-app! 'keep-data)`;
+  a bare `(start-app!)` there empties the database (`ham/SMOKE-LINUX-11.16.1.md`). The first start builds (~10-60 s). It needs the saved project: `(save!)` first. It returned the
   sign-in accounts WITH PASSWORDS on 11.16.0 (on 11.16.1 the result lists only the user names, no passwords: V 11.16.1): summarise the result (URL, applied), never paste it into a file, report or commit.
   `(app-status)`, `(app-log 'error)`, `(stop-app!)`. Run dir and log: `.mendix-cache/cli/run/`. (V 11.16)
 - `mendix app run <mpr>` is the fallback when the MCP route is down: full build each start, empty
@@ -163,11 +164,11 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
 - **Page bundles lost after a warm rebuild**: rc.10 `check-build` or `start-app!` on a running app rewrote
   `deployment/web` with only `dist/index.js`, so every page failed "An error occurred" (404 `dist/pages/M.P.js`).
   After every start curl one `dist/pages/<Module.Page>.js` for 200; if 404: `(stop-app!)`, move `deployment/web`
-  aside (not all of `deployment/`), `(start-app! 'keep-data)`. (rc.10, 18 losses in one run)
+  aside (not all of `deployment/`), start again (data-keeping form above). (rc.10, 18 losses in one run)
 - **Two enabled scheduled events stop the runtime** (11.16.1: `set-scheduled-event!` accepts them with only info CI8436; whether the HOCON bug is fixed is UNVERIFIED, no run possible; keep one enabled until tested) (HOCON "Key … may not be followed by token" in StudioPro.conf):
   keep at most one enabled for local runs. (rc.2)
 - **Trial runtime licence**: 6 concurrent sessions; Playwright runs that skip sign-out leak them → HTTP 560 at
-  sign-in. The journey lib signs out; on 0.0.7-beta the seats survive a `keep-data` restart: only an empty-database start
+  sign-in. The journey lib signs out; on 0.0.7-beta the seats survive a data-keeping restart: only an empty-database start
   (`(stop-app!)`, then `(start-app!)`) frees them (sampleappb). (rc.10)
 - A project-root `package.json` with `"type": "commonjs"` breaks MxBuild's web bundle: keep Playwright in `tests/`
   with its own package.json. (rc.10) A preinstalled Playwright (cloud containers) is used as is: no `npm install`, which

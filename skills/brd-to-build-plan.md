@@ -338,7 +338,7 @@ Every row is one of five kinds, sharing one numbering and one dependency graph. 
   `testing-shape.md` §2. No Mendix CLI equivalent for the old `--watch` loop: re-run the suite after each
   `apply`. A suite that suddenly fails after a tool change is surfacing findings its assertions never
   made before: treat those as bugs found, not regressions introduced.
-- **`RUN`** — start the app (`(start-app! 'keep-data)`), walk the happy path as a demo user.
+- **`RUN`** — start the app (data-keeping start, `mendixcli-gotchas.md`), walk the happy path as a demo user.
 - **`HARNESS`** — invoke a named harness or skill (`journey-runner.js`, `design-audit.js`, …).
 
 **There is no `LOOK` kind, on purpose.** A look at a page is a `HARNESS` row whose Step names the
