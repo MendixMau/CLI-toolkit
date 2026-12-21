@@ -1,6 +1,6 @@
 # HAM toolkit
 
-> **Mendix CLI fork of mxcli-project-toolkit (from 7d7594b0).** Stages P-4 run as written. Stages 5-7 run on the vendor Mendix CLI 0.0.11-beta (`mendix`, pinned; install with [`ham/INSTALL-CLI.md`](ham/INSTALL-CLI.md); engines 11.12/11.16/11.17; MCP `read`/`apply` with Scheme, `mendix app check`, `mendix app build`): follow `skills/mendixcli-build-loop.md` and route with `ROUTING-MENDIXCLI.md`. Every mxcli/MDL/Studio Pro step below Stage 4 is replaced; what was cut and why is in `HAM-PORT.md`.
+> **Mendix CLI fork of mxcli-project-toolkit (from 7d7594b0).** Stages P-4 run as written. Stages 5-7 run on the vendor Mendix CLI 0.0.11-beta (`mendix`, pinned; install with [`ham/INSTALL-CLI.md`](ham/INSTALL-CLI.md); engines 11.12/11.16/11.17/11.18, new apps on 11.18; MCP `read`/`apply` with Scheme, `mendix app check`, `mendix app build`): follow `skills/mendixcli-build-loop.md` and route with `ROUTING-MENDIXCLI.md`. Every mxcli/MDL/Studio Pro step below Stage 4 is replaced; what was cut and why is in `HAM-PORT.md`.
 
 > **Agents: this README is orientation, not the spec.** The executable authority is `skills/conversion-runbook.md`
 > (stages, gates, interview protocol) for Stages P to 4 and `skills/mendixcli-build-loop.md` for Stages 5 to 7.
@@ -28,12 +28,12 @@ Linux x64 is the proven platform (see [Support matrix](#support-matrix)).
 
 **1. Install Mendix CLI 0.0.11-beta, a JDK and MxBuild.** Follow [`ham/INSTALL-CLI.md`](ham/INSTALL-CLI.md). It
 pins the version with Mendix's published install script (macOS and Linux; a PowerShell script for Windows), and
-covers the JDK per app version (Java 25 for 11.16 and later, Java 21 for 11.12), `mendix toolchain download 11.17.1`
+covers the JDK per app version (Java 25 for 11.16 and later, Java 21 for 11.12), `mendix toolchain download 11.18.0`
 and upgrading a project from 0.0.7-beta. Then check:
 
 ```sh
 mendix --version     # must read 0.0.11-beta
-mendix engines       # the engines this CLI holds; 11.18 is its default, but MxBuild 11.18.0 is not downloadable yet
+mendix engines       # the engines this CLI holds; 11.18 is its default and the engine for new apps
 ```
 
 **2. Clone the toolkit once and scaffold a project.**
@@ -49,7 +49,7 @@ git clone https://github.com/MendixMau/ham-toolkit.git ~/Mendix/ham-toolkit
 - seven agent stubs (ba, architect, build, gate, test, review, check);
 - `.mcp.json` for the project's Mendix CLI server, and the Stage 5-7 scripts in `bin/`.
 
-`--blank` creates the app with `mendix app create` (engine 11.17 unless `MENDIX_ENGINE` says otherwise) and makes it
+`--blank` creates the app with `mendix app create` (engine 11.18 unless `MENDIX_ENGINE` says otherwise) and makes it
 runnable. Without it an existing `.mpr` is left
 as it is. The script is idempotent.
 
@@ -131,7 +131,7 @@ What the builds taught:
 | Time per build-plan row | not measured per row (no transcripts) | **19 min** average, 41 max (one field run); 2–5 min after its pipeline modes. **Not comparable** |
 | Same-app cook-off | **137/137 rows, 12/12 tests in 602 min** (an earlier HAM harness). **Not comparable** with this release | stopped at row 121 of 147 after 10 h 50 min; 322 min after fixes. **Not comparable** with the current route |
 | Cost per build | not measured | not measured for a full build |
-| Mendix versions | 11.12, 11.16, 11.17 from one binary | per mxbuild version |
+| Mendix versions | 11.12, 11.16, 11.17, 11.18 from one binary | per mxbuild version |
 | Build and run | `mendix app build`, `mendix app run`: no Studio Pro, no Docker | mxbuild + Docker runtime |
 | Model writes | Scheme through MCP `read`/`apply`, native workflows | MDL scripts, `exec.sh` snapshot and rollback |
 | Marketplace | **by hand** (no search or download) | `mxcli marketplace` |
@@ -145,7 +145,7 @@ source and separates CLI speed from process speed: [docs/HAM-VS-MXCLI.md](docs/H
 ## Known limits
 
 - **A beta CLI.** The kit pins 0.0.11-beta; the field builds ran on 0.0.7-beta, and 0.0.11 has a blank-app smoke
-  run, not a field build. 0.0.11's default engine (11.18) has no downloadable MxBuild yet, so new apps use 11.17. 18
+  run, not a field build. New apps use 11.18 (blank-app smoke passed on 11.18.0); the field builds ran on 11.17 and 11.12. 18
   observations for the CLI team (16 still present on 0.0.7-beta, not yet re-run on 0.0.11) are in
   [`ham/VENDOR-ISSUES.md`](ham/VENDOR-ISSUES.md). The ones that shape the build:
   - `mendix app check` misses some MxBuild-only errors;
@@ -164,7 +164,7 @@ source and separates CLI speed from process speed: [docs/HAM-VS-MXCLI.md](docs/H
   `MXTK_PKG_ENV` file supplies the production constants: the package starts as production now.
 - **One app per project.** Several apps in one system work (build D), but the toolkit has no multi-app support on
   this route.
-- **The JDK follows the app version.** 11.17 apps need JDK 25 (CE6208 in Studio Pro without it); 11.12 apps need
+- **The JDK follows the app version.** 11.16 and later (incl. 11.17, 11.18) need JDK 25 (CE6208 in Studio Pro without it); 11.12 apps need
   JDK 21.
 - **Text from the upstream toolkit.** Many method skills still name mxcli commands. `ROUTING-MENDIXCLI.md` translates
   them; an untranslated command is not used.
@@ -174,10 +174,10 @@ source and separates CLI speed from process speed: [docs/HAM-VS-MXCLI.md](docs/H
 | | Linux x64 | macOS | Windows (Git Bash) |
 |---|---|---|---|
 | Mendix CLI install (0.0.11-beta pinned) | proven (0.0.7-beta field builds; 0.0.11-beta smoke) | install script exists; not field-run | PowerShell install script exists; not field-run |
-| check, MxBuild, package, app run | proven on 0.0.7-beta (8 field builds, [`ham/SMOKE-LINUX-0.0.7-beta.md`](ham/SMOKE-LINUX-0.0.7-beta.md)); 0.0.11-beta smoke on a blank 11.17 app | not field-run | not field-run |
+| check, MxBuild, package, app run | proven on 0.0.7-beta (8 field builds, [`ham/SMOKE-LINUX-0.0.7-beta.md`](ham/SMOKE-LINUX-0.0.7-beta.md)); 0.0.11-beta smoke on blank 11.17 and 11.18.0 apps | not field-run | not field-run |
 | MCP `read`/`apply` with Claude Code | proven | not field-run | not field-run |
 | Playwright journeys, judge video | proven | not field-run | not field-run |
-| Mendix 11.17 / 11.12 apps | proven / proven (build B) | — | — |
+| Mendix 11.18 / 11.17 / 11.12 apps | blank-app smoke / proven / proven (build B) | — | — |
 | Mendix 11.16 apps | engine present, earlier smoke on 11.16.1 ([`ham/SMOKE-LINUX-11.16.1.md`](ham/SMOKE-LINUX-11.16.1.md)) | — | — |
 
 On macOS, an earlier CLI (0.0.4-beta) was tried on 2026-12-04 for convert, check and module import only; no build

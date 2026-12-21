@@ -1,6 +1,7 @@
 # Routing on Mendix CLI (Stages 5 to 7)
 
-Which toolkit file fires when, in a project built with Mendix CLI 11.16 (formerly HAM) instead of mxcli.
+Which toolkit file fires when, in a project built with Mendix CLI 11.16 (formerly HAM) instead of mxcli. The kit pins
+CLI 0.0.11-beta; new apps are Mendix 11.18, existing 11.17/11.16/11.12 apps keep their version (`ham/INSTALL-CLI.md`).
 Stages P to 4 route as in the original toolkit (CLAUDE.md, `conversion-runbook.md` §1-3): they do not touch the
 model engine. From Stage 5 on, this file is the router; the loop itself is `skills/mendixcli-build-loop.md`.
 
