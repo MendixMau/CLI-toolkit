@@ -3,7 +3,7 @@ name: mendixcli-idioms
 description: Correct forms for the Mendix CLI Scheme calls (0.0.4-beta to 0.0.11-beta; the 11.16 builds called it Lisp) build agents guess wrong most often. Read before your first mcp__mendix__read / mcp__mendix__apply.
 ---
 
-# Mendix CLI idioms (0.0.4-beta to 0.0.11-beta, Mendix 11.17)
+# Mendix CLI idioms (0.0.4-beta to 0.0.11-beta, Mendix 11.17 and 11.18)
 
 Ported from the private ham-idioms notes (HAM rc.10). Each line replaces a guess that failed in a run
 (example-app HAM runs b2/b3, 2026-10-26/27: 270 of 1,707 reads and 40 of 636 applies failed, mostly guessed syntax).

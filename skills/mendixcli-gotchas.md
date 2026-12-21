@@ -31,6 +31,8 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
   `create-branch!`/`merge-branch!`, `replace-microflow!` is `set-microflow!`, `(projects)` is `(apps)`, `load-project` is
   `open-app!`; the MCP argument `project` is `app`; a save ends `(saved #t)`, not `(saved saved)`. Lines below keep the
   command names of the version they were verified on. (V 0.0.11-beta, 2026-12-16)
+- **Mendix 11.18 (new apps) needs nothing new**: JDK 25 as 11.16/11.17, MxBuild `toolchain download 11.18.0`. An 11.17 app
+  is not upgraded: the CLI picks its engine from the app, and a save keeps 11.17.1. (V 0.0.11-beta, 2026-12-21)
 - `mendix <command> --help` documents every command. 0.0.4-beta renamed `run-lisp`/`check-lisp` to `run-scheme`/`check-scheme`
   (same flags; the old names are "unknown command"; `bin/row.sh` picks via `mendix_lang`) and the toolchain commands to
   `toolchain list|find|set|download`. 11.16.1 names: `run-lisp MPR [SCRIPT] [-e forms]` (project is

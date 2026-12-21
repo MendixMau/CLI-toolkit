@@ -54,20 +54,26 @@ renames, is the first 0.0.11 line of `skills/mendixcli-gotchas.md`.
    (0.0.7 takes the symbol widget name and `'read-write` too, but reads `'h4` as an attribute). `bin/ui-starter.scm` reads which CLI runs it and works on both.
 5. Restart the MCP server (`bin/mendix-serve.sh stop`, `start`) after `(save!)`; it now runs `mendix mcp serve`.
 6. New in 0.0.11 and not used by the kit yet: native testflows, `mendix app test` and `(run-tests!)` (Mendix 11.18+).
-7. 0.0.11's default engine is 11.18, and the Mendix CDN has no MxBuild 11.18.0 yet (`toolchain download` 404,
-   2026-12-16): create new apps with `MENDIX_ENGINE=11.17` until it does, and `mendix toolchain download 11.17.1`
-   (0.0.11 writes 11.17.1 apps and refuses an 11.17.0 MxBuild).
+7. **New apps: Mendix 11.18** (0.0.11's default engine; `init-project.sh --blank` pins `MENDIX_ENGINE=11.18`).
+   `mendix toolchain download 11.18.0` (816 MB, 9 s; 404 until 2026-12-16, on the CDN since). Blank-app smoke on
+   2026-12-21, Linux x64, JDK 25: init 19 s, `row.sh apply` 15 s, `app check` 0 errors (2 s), `mendix-gate.sh build
+   release` 97 s build, package start PASS (129 s in all). An existing 11.17, 11.16 or 11.12 app stays on its
+   version: the CLI opens it in its own engine and a save keeps it (11.17.1 app checked and saved without
+   `MENDIX_ENGINE`, still 11.17.1). Its MxBuild: `toolchain download 11.17.1` (0.0.11 writes 11.17 apps as 11.17.1
+   and refuses an 11.17.0 MxBuild), `11.16.1`, `11.12.9`. Studio Pro 11.18 opens 11.18 apps; to stay on 11.17
+   for an app, set `MENDIX_ENGINE=11.17` before `--blank`.
 
 ## JDK and MxBuild (Linux, no Studio Pro)
 
-- **The JDK follows the app's version:** Mendix 11.16+ apps need Java 25, Mendix 11.12 apps need Java 21
+- **The JDK follows the app's version:** Mendix 11.16+ apps (11.18 included) need Java 25, Mendix 11.12 apps need Java 21
   (`mendix legacy show-java-version <mpr>` prints the major; `show-java-version` on 0.0.7). `bin/mendix-java.sh` picks it per project.
 - **Java 25 without an apt package** (Ubuntu 24.04 has none): the Oracle build, free to use (NFTC), checked against its sha256:
   `curl -fsSLO https://download.oracle.com/java/25/latest/jdk-25_linux-x64_bin.tar.gz`, compare with the `.sha256` file beside it,
   then `mkdir -p ~/.local/share/jdk25 && tar -xzf jdk-25_linux-x64_bin.tar.gz -C ~/.local/share/jdk25 --strip-components=1`.
   `bin/mendix-java.sh` looks in `~/.local/share/jdk<N>`. Java 21: `apt-get install openjdk-21-jdk-headless`.
-- **MxBuild:** `mendix toolchain download` (11.17.0, 8 s, about 820 MB) and `mendix toolchain download 11.12.8` for 11.12 apps;
-  `mendix toolchain list` shows what each metamodel builds with. 11.16 needs `mendix toolchain download 11.16.1`.
+- **MxBuild:** on 0.0.11, `mendix toolchain download` (11.18.0, 9 s, about 820 MB) for new apps; `11.17.1`, `11.16.1`,
+  `11.12.9` for existing apps of those versions (`mendix toolchain list` names the build each engine wants; on 0.0.7 the
+  default was 11.17.0 and 11.12 took 11.12.8).
 - **An 11.12 app:** `MENDIX_ENGINE=11.12` (0.0.7: `MENDIX_METAMODEL`) on every command (`init-project.sh --blank` included). Smoke:
   `ham/SMOKE-LINUX-0.0.7-beta.md`.
 
