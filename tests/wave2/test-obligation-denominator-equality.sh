@@ -5,7 +5,8 @@
 # obligation unless it lists exactly M − N `NOT DONE: <reason>` lines. Before, any "N of M" passed:
 # SampleAppB's sweeps ("10 of 30 interactive elements swept") and Dispute's design-reaches-app
 # ("7 of 14 brand tokens seen") discharged their rows. Captured input: fixtures/denominator-equality/
-# (CAPTURE.md). Positive control: on 88b8de28 (before this rule) D1, D3, D4 and D5b fail.
+# (CAPTURE.md). Positive control: on 88b8de28 (before this rule) D1, D3, D4 and D5b fail. D9-D11 (upstream
+# #898 rules: N > M, the knobs measurement) fail on a0fb1119; D10 and D12 guard rules it already had.
 set -uo pipefail
 ARG="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/bin/gate-check.sh}"
 case "$(basename "$ARG")" in
@@ -58,6 +59,18 @@ for probe in "Widths 390/1280" "Reviewed on 10/12" "Row 3/41"; do
   { echo "$probe"; cat "$FX/pt-sweep-Core.md"; } > "$P/.claude/loop/sweep/Core/sweep.md"; O="$(ob "$P")"
   case "$(row "$O" sweep)" in *PASS*) ok "D8 '$probe' before '35 of 35' is not a shortfall" ;; *) bad "D8 '$probe'" "$(row "$O" sweep)" ;; esac
 done
+
+# D9-D12: the upstream #898 rules merged into this implementation (catch-up 2026-12-15).
+P="$(mkp d9 "$FX/pt-sweep-Core.md")"; { echo "9 of 5 elements swept"; } > "$P/.claude/loop/sweep/Core/sweep.md"; O="$(ob "$P")"
+case "$(row "$O" sweep)" in *FAULT*"Core(9 of 5 — the count exceeds its total)"*) ok "D9 N above M is not covered either" ;; *) bad "D9" "$(row "$O" sweep)" ;; esac
+P="$(mkp d10 "$FX/pt-sweep-Core.md")"
+sed '1s/13 of 13/11 of 13/' "$FX/pt-must-haves-Core.md" > "$P/docs/progress/must-haves/Core.md"; O="$(ob "$P")"
+case "$(row "$O" must-haves)" in *FAULT*"Core(11 of 13 — 2 short)"*) ok "D10 must-haves: N already counts NOT DONE rows, so its NOT DONE lines never excuse 11 of 13" ;; *) bad "D10" "$(row "$O" must-haves)" ;; esac
+P="$(mkp d11 "$FX/pt-sweep-Core.md")"; printf '%s\n' '31 of 46 framework knobs bound · tokens 12 of 12 · classes 19 of 34' > "$P/docs/design-reaches-app.md"; O="$(ob "$P")"
+case "$(row "$O" design-reaches-app)" in *PASS*) ok "D11 design-reaches-app: the knobs figure is a measurement (upstream capture), tokens 12 of 12 is the count" ;; *) bad "D11" "$(row "$O" design-reaches-app)" ;; esac
+P="$(mkp d12 "$FX/rc-sweep-Dossier.md")"
+printf '\nNOT DONE: a\nNOT DONE: b\nNOT DONE: c\n' >> "$P/.claude/loop/sweep/Core/sweep.md"; O="$(ob "$P")"
+case "$(row "$O" sweep)" in *FAULT*"1 of 2 — 1 short"*) ok "D12 three NOT DONE lines for one missing item: not accounted for" ;; *) bad "D12" "$(row "$O" sweep)" ;; esac
 
 echo ""; echo "passed: $PASS  failed: $FAIL"
 [ "$FAIL" -eq 0 ]
