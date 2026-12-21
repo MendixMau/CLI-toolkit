@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fixture for bin/runbook-slice.sh — the helper roles' replacement for reading the whole runbook.
+# Fixture for bin/runbook-slice.sh — every role's replacement for reading the whole runbook.
 #
 # Usage: bash tests/wave2/test-runbook-slice.sh bin/runbook-slice.sh
 #
@@ -10,7 +10,8 @@
 #   T2  the spans agree with gate-check.sh's "Read for this gate" line (one lib, one answer)
 #   T3  Stage 0 is the "### Stage 0 — " section, not "### Stage 0 runs in every entry mode"
 #   T4  usage errors: no stage / unknown stage exit 1 and print nothing to stdout
-#   T5  the per-role word count counts the slice's OUTPUT for helpers, the runbook for lead
+#   T5  the per-role word count counts the slice's OUTPUT for every role, lead included (2026-12-15:
+#       the runbook row went on demand; lead, ba and architect read the slice like a helper)
 #   T6  every stage also prints the gate-verdict table (all five verdicts with exit codes) and
 #       §3b's "a helper ... reports it to the lead" paragraph (review of PR #378)
 set -uo pipefail
@@ -68,9 +69,9 @@ O="$(bash "$SUT" 2>/dev/null)"; RC=$?
 O="$(bash "$SUT" 9 2>/dev/null)"; RC=$?
 [ "$RC" -eq 1 ] && [ -z "$O" ] && ok "unknown stage: exit 1, empty stdout" || bad "unknown stage: exit $RC, stdout '$O'"
 
-echo "== T5: the per-role count reads the slice's output for helpers, the runbook for lead =="
+echo "== T5: the per-role count reads the slice's output for every role, lead included =="
 PACK() { MXTK_ROUTING_TSV="$TK/bin/lib/skill-routing.tsv" bash -c '. "$1/bin/lib/skill-routing.sh"; routing_baseline_pack 5 "$1" "$2"' _ "$TK" "$1"; }
-for role in build gate test review; do
+for role in lead ba architect build gate test review; do
   OUT="$(PACK "$role")"
   W="$(printf '%s' "$OUT" | cut -f1)"; PATHS="$(printf '%s' "$OUT" | cut -f3)"
   case " $PATHS " in *" bin/runbook-slice.sh "*) : ;; *) bad "$role: slice not in its stage-5 pack ($PATHS)"; continue ;; esac
@@ -85,12 +86,6 @@ for role in build gate test review; do
   [ "$SUM" = "$W" ] && ok "$role: stage-5 count ($W) = its .md files + the slice's printed words" \
     || bad "$role: count $W, recomputed $SUM"
 done
-OUT="$(PACK lead)"; PATHS="$(printf '%s' "$OUT" | cut -f3)"
-case " $PATHS " in
-  *" bin/runbook-slice.sh "*) bad "lead counts the slice; it reads the runbook" ;;
-  *" skills/conversion-runbook.md "*) ok "lead keeps the whole runbook" ;;
-  *) bad "lead has no runbook in its pack ($PATHS)" ;;
-esac
 
 echo "== T6: the gate-verdict table and §3b's helper-reports-to-lead paragraph, every stage =="
 for st in P 0 1 2 3 4 5 6 7; do

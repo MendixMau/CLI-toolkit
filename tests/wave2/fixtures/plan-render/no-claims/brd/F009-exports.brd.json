@@ -1,0 +1,313 @@
+{
+  "id": "F009",
+  "title": "Exports (XLSX and PDF)",
+  "modules": [
+    "Packing",
+    "OperatorCheck",
+    "Core"
+  ],
+  "actors": [
+    "Operator",
+    "Supervisor"
+  ],
+  "summary": "Flat XLSX via DataWidgets.Export_To_Excel (gap G-3) and PDF via browser print of the detail pages (gap G-4) for packing logs and check sheets, with the same read access as the documents.",
+  "useCases": [
+    {
+      "id": "UC-F009-01",
+      "title": "Export a packing log's items to Excel",
+      "actors": [
+        "Operator",
+        "Supervisor"
+      ],
+      "preconditions": [
+        "User can read the log (own draft or confirmed, or Supervisor)"
+      ],
+      "postconditions": [
+        "An .xlsx with one row per pack item is downloaded"
+      ],
+      "mainFlow": [
+        "1. On Packing.PackingLog_Detail the user clicks 'XLSX'",
+        "2. DataWidgets.Export_To_Excel exports the page's PackItem export grid"
+      ],
+      "acceptanceCriteria": [
+        "One row per pack item with the 21 columns ลำดับ, เลขที่บันทึก, วันที่ (yyyy-mm-dd), กะ (กลางวัน/กลางคืน), ชื่อพนักงาน, รหัสพนักงาน, Line, ประเภทเครื่อง, Type SKU, Status สินค้า, Lot Number, Silo, เวลาเริ่ม Pack, เวลาสิ้นสุด Pack, ระยะเวลา (นาที), ประเภทถุง, ขนาดถุง, จำนวนถุง, น้ำหนักรวม (MT), สถานะ (ยืนยันแล้ว/บันทึกร่าง), หมายเหตุ (Exports §1).",
+        "ระยะเวลา (นาที) = end − start minutes, + 1440 when negative, blank when a time is missing (Exports §1; PackingLog rule 8).",
+        "A NoPack log exports one row with product 'ไม่มีการ Pack' (Exports §1).",
+        "Drafts can be exported by whoever can read them (Exports rule 1).",
+        "File name '{DocumentNo}.xlsx' (Exports §1).",
+        "Materials, swept, losses, QC, cleaning, revisions and approval status are not exported (Exports §1; OQ-F009-03).",
+        "The file is a flat grid export, not a factory template (gap G-3; OQ-F009-01)."
+      ],
+      "screens": [
+        "Packing.PackingLog_Detail"
+      ],
+      "routes": [
+        "#/packing-log-detail"
+      ],
+      "mdlRefs": [
+        "Packing"
+      ],
+      "status": "code-inferred",
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "UC-F009-02",
+      "title": "Print a packing log to PDF",
+      "actors": [
+        "Operator",
+        "Supervisor"
+      ],
+      "preconditions": [
+        "User can read the log"
+      ],
+      "postconditions": [
+        "Browser print dialog for the detail page"
+      ],
+      "mainFlow": [
+        "1. User clicks 'พิมพ์ PDF' / 'พิมพ์ใบบันทึก' on PackingLog_Detail",
+        "2. Nanoflow ACT_Page_Print calls the JavaScript action Core.JSA_Print (window.print); a print stylesheet hides navigation and buttons"
+      ],
+      "acceptanceCriteria": [
+        "Printout shows title 'PVC Resin Auto Packing Logsheet', DocumentNo, วันที่, กะ, Line, ผู้บันทึก '{name} ({code})', สถานะ, and per item 'รายการที่ {n} · {SKU}', Lot, Silo, ประเภทถุง, เวลา Pack, จำนวน, น้ำหนักรวม, and หมายเหตุ (Exports §2).",
+        "Thai text prints in the theme font (Sarabun / Noto Sans Thai fallback) (Exports rule 2).",
+        "Printed via the browser, not generated server-side (gap G-4; OQ-F009-02)."
+      ],
+      "screens": [
+        "Packing.PackingLog_Detail"
+      ],
+      "routes": [
+        "#/packing-log-detail"
+      ],
+      "mdlRefs": [
+        "Packing",
+        "Core"
+      ],
+      "status": "code-inferred",
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "UC-F009-03",
+      "title": "Export and print a check sheet",
+      "actors": [
+        "Operator",
+        "Supervisor"
+      ],
+      "preconditions": [
+        "User can read the sheet"
+      ],
+      "postconditions": [
+        "Flat .xlsx of entries or browser print of the sheet"
+      ],
+      "mainFlow": [
+        "1. On OperatorCheck.CheckSheet_Detail (or the history row) the user clicks 'XLSX' or 'PDF'",
+        "2. XLSX: Export_To_Excel over the CheckEntry export grid; PDF: ACT_Page_Print"
+      ],
+      "acceptanceCriteria": [
+        "XLSX columns: Section, Page, Row (ItemNo), EQUIPMENT, สิ่งที่ต้องทำ, check time, then one column per slot of the sheet's shift (07:30 / 13:00 or 19:30 / 00:00) (Exports §3 adapted; G-3).",
+        "Values: ok → '✓', ng → '✗', others verbatim; blocked slots written as empty (Exports §3 rules 2-3).",
+        "Printout: title 'PACKING OPERATOR CHECK SHEET AUTO PACK L-{n}', 'Date dd/mm/yyyy {formNo} {rev}', table EQUIPMENT / สิ่งที่ต้องทำ / check time / slots; blocked cells black; no-pack slots 'ไม่มี Pack'; ok 'ผ่าน', ng 'ไม่ผ่าน'; check time 'ü' printed as 'ตรวจ'; footer 'Remark: {remark | -}', operator name box, 'Form no. {formNo} {rev} Effective date: 15 July 2026 Page {page}' (Exports §4).",
+        "File name '{formNo}-Line{n}-{yyyymmdd}-{SheetNo}.xlsx' (Exports §3 rule 9).",
+        "Drafts are exportable to whoever can read them; other operators' drafts are not reachable (Exports rule 1, roles).",
+        "Day/Night merge with the counterpart sheet is not done (OQ-F009-04)."
+      ],
+      "screens": [
+        "OperatorCheck.CheckSheet_Detail",
+        "OperatorCheck.CheckSheet_History"
+      ],
+      "routes": [
+        "#/check-sheet-history",
+        "#/check-sheet-detail"
+      ],
+      "mdlRefs": [
+        "OperatorCheck",
+        "Core"
+      ],
+      "status": "code-inferred",
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "UC-F009-04",
+      "title": "Export history grids",
+      "actors": [
+        "Operator",
+        "Supervisor"
+      ],
+      "preconditions": [
+        "User is on a history page"
+      ],
+      "postconditions": [
+        "The filtered, readable rows are downloaded as .xlsx"
+      ],
+      "mainFlow": [
+        "1. User clicks 'Export Excel' on PackingLog_History or CheckSheet_History"
+      ],
+      "acceptanceCriteria": [
+        "Export contains exactly the rows the user can read with the current filters (entity access; Exports roles).",
+        "Columns are the grid's visible columns (flat export; G-3)."
+      ],
+      "screens": [
+        "Packing.PackingLog_History",
+        "OperatorCheck.CheckSheet_History"
+      ],
+      "routes": [
+        "#/packing-log-history",
+        "#/check-sheet-history"
+      ],
+      "mdlRefs": [
+        "Packing",
+        "OperatorCheck"
+      ],
+      "status": "code-inferred",
+      "reviewStatus": "pending"
+    }
+  ],
+  "domainEntities": [],
+  "enumerations": [],
+  "microflows": [
+    {
+      "name": "ACT_Page_Print",
+      "module": "Core",
+      "purpose": "Nanoflow: opens the browser print dialog for the current page.",
+      "params": [],
+      "returns": "Boolean",
+      "pattern": "nanoflow",
+      "calls": [
+        "Core.JSA_Print"
+      ],
+      "validations": [],
+      "notes": "Added by this BRD; JavaScript action Core.JSA_Print = window.print(). Used by PackingLog_Detail and CheckSheet_Detail."
+    }
+  ],
+  "pages": [
+    {
+      "name": "PackingLog_Detail",
+      "module": "Packing",
+      "route": "#/packing-log-detail",
+      "layout": "Atlas_Core.Atlas_Default",
+      "purpose": "Adds the export grid and print support to the F002 page.",
+      "dataContext": "Packing.PackingLog (page parameter)",
+      "sections": [
+        "Hidden-on-screen Data grid 2 over PackItem (21 export columns) used by Export_To_Excel",
+        "Print stylesheet class on the page"
+      ],
+      "actions": [
+        "Export_To_Excel ('XLSX')",
+        "ACT_Page_Print ('พิมพ์ PDF')"
+      ],
+      "roles": [
+        "Operator",
+        "Supervisor"
+      ]
+    },
+    {
+      "name": "CheckSheet_Detail",
+      "module": "OperatorCheck",
+      "route": "#/check-sheet-detail",
+      "layout": "Atlas_Core.Atlas_Default",
+      "purpose": "Adds the entries export grid and print support to the F003 page.",
+      "dataContext": "OperatorCheck.CheckSheet (page parameter)",
+      "sections": [
+        "Export grid over CheckEntry",
+        "Print layout per page P1/P2"
+      ],
+      "actions": [
+        "Export_To_Excel ('XLSX')",
+        "ACT_Page_Print ('PDF')"
+      ],
+      "roles": [
+        "Operator",
+        "Supervisor"
+      ]
+    }
+  ],
+  "integrations": [
+    {
+      "name": "XLSX export",
+      "type": "Widget",
+      "stubName": "DataWidgets.Export_To_Excel",
+      "stubBehaviour": "Flat XLSX of a Data grid 2 (visible columns, current filter)",
+      "realTarget": "Source exceljs workbook / template fill (gap G-3)",
+      "apiDoc": "KB_PT_Exports.md"
+    },
+    {
+      "name": "PDF output",
+      "type": "Browser",
+      "stubName": "ACT_Page_Print",
+      "stubBehaviour": "window.print() of the detail page with a print stylesheet",
+      "realTarget": "Source pdfkit documents (gap G-4)",
+      "apiDoc": "KB_PT_Exports.md"
+    }
+  ],
+  "openQuestions": [
+    {
+      "id": "OQ-F009-01",
+      "question": "XLSX exports: the source fills the factory check-sheet templates (4 xlsx files, cell addresses, hidden sheets, active tab) and generates a packing workbook.",
+      "status": "ASSUMED",
+      "answer": "Gap G-3: XLSX = DataWidgets.Export_To_Excel on the history grids and detail export grids — a flat grid, not the factory template (Excel Exporter / XLSReport cannot be downloaded in this run).",
+      "consentBy": "auto-mode",
+      "consentAt": "2026-12-09T12:25Z",
+      "raisedAtGate": "Stage 2 gate, 2026-12-09 (Interview mode: auto)"
+    },
+    {
+      "id": "OQ-F009-02",
+      "question": "PDF exports: the source draws PDFs server-side with an embedded Thai font.",
+      "status": "ASSUMED",
+      "answer": "Gap G-4: PDF = printable detail page via browser print (Document Generation cannot be downloaded and needs a renderer).",
+      "consentBy": "auto-mode",
+      "consentAt": "2026-12-09T12:25Z",
+      "raisedAtGate": "Stage 2 gate, 2026-12-09 (Interview mode: auto)"
+    },
+    {
+      "id": "OQ-F009-03",
+      "question": "Packing XLSX is not the RY-F-PK-K001 layout; should exports include approval status, materials/swept/losses and cleaning? (KB OQ1, OQ2)",
+      "status": "ASSUMED",
+      "answer": "No template; the browser print of PackingLog_Detail includes all panels (materials, swept, losses, cleaning results, decision) because it prints the page.",
+      "consentBy": "auto-mode",
+      "consentAt": "2026-12-09T12:25Z",
+      "raisedAtGate": "Stage 2 gate, 2026-12-09 (Interview mode: auto)"
+    },
+    {
+      "id": "OQ-F009-04",
+      "question": "Day/Night merge of check sheets (counterpart values, names, no-pack union; remark/QC only from the requested sheet) — and dropping the counterpart remark. (Exports merge; KB OQ5)",
+      "status": "ASSUMED",
+      "answer": "Not ported: each sheet exports/prints its own shift only.",
+      "consentBy": "auto-mode",
+      "consentAt": "2026-12-09T12:25Z",
+      "raisedAtGate": "Stage 2 gate, 2026-12-09 (Interview mode: auto)"
+    },
+    {
+      "id": "OQ-F009-05",
+      "question": "L8B signature cell overwrites the caption; Line 9 date in F2 vs G2 label; no-pack slots absent from XLSX but present in PDF. (KB OQ3, OQ4)",
+      "status": "ASSUMED",
+      "answer": "Template quirks do not apply (no template); no-pack slots are shown as 'ไม่มี Pack' in both outputs.",
+      "consentBy": "auto-mode",
+      "consentAt": "2026-12-09T12:25Z",
+      "raisedAtGate": "Stage 2 gate, 2026-12-09 (Interview mode: auto)"
+    },
+    {
+      "id": "OQ-F009-06",
+      "question": "Legacy /export_excel.php, /export_pdf.php, /export_operator_check.php redirects and HTTP error bodies 'Invalid export request' / 'Unable to create export'.",
+      "status": "ANSWERED",
+      "answer": "Out of scope by field-brief waiver: legacy URLs are not reproduced; platform errors replace the HTTP bodies."
+    },
+    {
+      "id": "OQ-F009-07",
+      "question": "Evidence photos and drawn signature in exports (Exports rule 3).",
+      "status": "ANSWERED",
+      "answer": "Out of scope by field-brief waiver: G-5 — not stored."
+    },
+    {
+      "id": "OQ-F009-08",
+      "question": "Approval status/reviewer not printed on exports (Exports rule 4).",
+      "status": "ASSUMED",
+      "answer": "The XLSX has no approval column; the printed detail page shows the decision section.",
+      "consentBy": "auto-mode",
+      "consentAt": "2026-12-09T12:25Z",
+      "raisedAtGate": "Stage 2 gate, 2026-12-09 (Interview mode: auto)"
+    }
+  ],
+  "sourceKB": [
+    "KB_PT_Exports.md"
+  ],
+  "provenance": "code-extracted"
+}

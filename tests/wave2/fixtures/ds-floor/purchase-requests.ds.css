@@ -1,0 +1,157 @@
+/* PurchaseRequests design system — ds.css
+   Basis: Atlas defaults, calm neutral business look (Stage 3, auto-mode ASSUMED).
+   Tokens are named after the Atlas 4 CSS custom properties they will be ported to
+   (theme/web/custom-variables.scss, $use-css-variables: true). Wireframes link this file
+   and never redeclare a token. Component classes mirror Atlas class names where one exists. */
+
+:root {
+  /* brand */
+  --brand-primary: #264ae5;          /* Atlas $brand-primary */
+  --brand-primary-hover: #1e3bb8;
+  --brand-primary-soft: #e9edfc;
+  /* neutrals */
+  --bg-color: #f5f6f8;               /* Atlas $bg-color */
+  --bg-color-secondary: #ffffff;     /* cards, grids, popups */
+  --font-color-default: #1f2933;     /* Atlas $font-color-default */
+  --font-color-detail: #616b78;      /* Atlas $font-color-detail */
+  --border-color-default: #d7dce2;   /* Atlas $border-color-default */
+  --sidebar-bg: #1f2933;
+  --sidebar-fg: #d7dce2;
+  /* semantic (Atlas success/warning/danger/info) */
+  --brand-success: #3cb33d;
+  --brand-warning: #eca51c;
+  --brand-danger: #e33f4e;
+  --brand-info: #0086d9;
+  /* request status — reserved for status pills only */
+  --status-draft-bg: #eceff2;     --status-draft-fg: #4a5462;
+  --status-submitted-bg: #e1f1fb; --status-submitted-fg: #005c96;
+  --status-approved-bg: #e3f5e3;  --status-approved-fg: #23752a;
+  --status-rejected-bg: #fce6e8;  --status-rejected-fg: #b3202d;
+  --status-ordered-bg: #fdf1d9;   --status-ordered-fg: #8a5a00;
+  --status-received-bg: #ece8fb;  --status-received-fg: #4b33a8;
+  /* type (Atlas default system stack) */
+  --font-family-base: "Open Sans", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-size-default: 14px;
+  --font-size-small: 12px;
+  --font-size-h1: 26px;
+  --font-size-h3: 18px;
+  /* spacing (Atlas spacing scale) */
+  --spacing-smaller: 4px; --spacing-small: 8px; --spacing-medium: 16px; --spacing-large: 24px; --spacing-larger: 32px;
+  /* radius, shadow, motion */
+  --border-radius-default: 4px;
+  --border-radius-pill: 999px;
+  --shadow-small: 0 1px 2px rgba(31,41,51,.08);
+  --shadow-popup: 0 8px 24px rgba(31,41,51,.18);
+  --motion-fast: 120ms ease-out;
+}
+
+[data-theme="dark"] {
+  --bg-color: #15191e; --bg-color-secondary: #1f252c;
+  --font-color-default: #e8ebef; --font-color-detail: #9aa4b0;
+  --border-color-default: #353d47; --sidebar-bg: #0e1114;
+  --brand-primary: #5b7bf0; --brand-primary-hover: #7a95f4; --brand-primary-soft: #23305c;
+  --status-draft-bg: #2b3139;     --status-draft-fg: #c2c9d1;
+  --status-submitted-bg: #10344c; --status-submitted-fg: #8fcdf4;
+  --status-approved-bg: #173b1b;  --status-approved-fg: #93d996;
+  --status-rejected-bg: #4a1a1f;  --status-rejected-fg: #f4a1a9;
+  --status-ordered-bg: #43320c;   --status-ordered-fg: #f2cd7c;
+  --status-received-bg: #2d2554;  --status-received-fg: #c3b6f6;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font-family-base); font-size: var(--font-size-default);
+  color: var(--font-color-default); background: var(--bg-color); line-height: 1.45; }
+h1 { font-size: var(--font-size-h1); font-weight: 600; margin: 0 0 var(--spacing-medium); }
+h3 { font-size: var(--font-size-h3); font-weight: 600; margin: 0 0 var(--spacing-small); }
+a { color: var(--brand-primary); }
+.text-detail { color: var(--font-color-detail); font-size: var(--font-size-small); }
+
+/* shell — Atlas sidebar layout (.region-sidebar / .region-content) */
+.shell { display: flex; min-height: 100vh; }
+.region-sidebar { width: 220px; background: var(--sidebar-bg); color: var(--sidebar-fg); padding: var(--spacing-medium) 0; flex-shrink: 0; }
+.region-sidebar .app-name { font-weight: 700; padding: 0 var(--spacing-medium) var(--spacing-medium); color: #fff; }
+.region-sidebar a { display: block; padding: var(--spacing-small) var(--spacing-medium); color: var(--sidebar-fg); text-decoration: none; }
+.region-sidebar a.active { background: rgba(255,255,255,.08); border-left: 3px solid var(--brand-primary); color: #fff; }
+.region-content { flex: 1; padding: var(--spacing-large); min-width: 0; }
+.page-header { display: flex; justify-content: space-between; align-items: center; gap: var(--spacing-small); flex-wrap: wrap; margin-bottom: var(--spacing-medium); }
+.page-header h1 { margin: 0; }
+
+/* card — Atlas .card */
+.card { background: var(--bg-color-secondary); border: 1px solid var(--border-color-default); border-radius: var(--border-radius-default); box-shadow: var(--shadow-small); padding: var(--spacing-medium); margin-bottom: var(--spacing-medium); }
+
+/* buttons — Atlas .btn / .btn-primary / .btn-default / .btn-danger */
+.btn { display: inline-block; font: inherit; padding: 6px 14px; border-radius: var(--border-radius-default); border: 1px solid var(--border-color-default); background: var(--bg-color-secondary); color: var(--font-color-default); cursor: pointer; text-decoration: none; transition: background var(--motion-fast); }
+.btn-primary { background: var(--brand-primary); border-color: var(--brand-primary); color: #fff; }
+.btn-primary:hover { background: var(--brand-primary-hover); }
+.btn-danger { background: var(--bg-color-secondary); border-color: var(--brand-danger); color: var(--brand-danger); }
+.btn-success { background: var(--brand-success); border-color: var(--brand-success); color: #fff; }
+.btn-sm { padding: 2px 8px; font-size: var(--font-size-small); }
+.btn-row { display: flex; gap: var(--spacing-small); flex-wrap: wrap; }
+
+/* form — Atlas .form-group / .control-label / .form-control */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-small) var(--spacing-medium); }
+.form-group { display: flex; flex-direction: column; gap: 4px; }
+.form-group.span-2 { grid-column: span 2; }
+.control-label { font-weight: 600; font-size: var(--font-size-small); }
+.control-label .req { color: var(--brand-danger); }
+.form-control { font: inherit; padding: 6px 8px; border: 1px solid var(--border-color-default); border-radius: var(--border-radius-default); background: var(--bg-color-secondary); color: var(--font-color-default); }
+.form-control-static { padding: 6px 0; }
+.has-error .form-control { border-color: var(--brand-danger); }
+.alert-danger { color: var(--brand-danger); font-size: var(--font-size-small); }
+
+/* data grid — Atlas Data grid 2 (.widget-datagrid) */
+.datagrid { width: 100%; border-collapse: collapse; background: var(--bg-color-secondary); }
+.datagrid th { text-align: left; font-size: var(--font-size-small); color: var(--font-color-detail); font-weight: 600; padding: var(--spacing-small); border-bottom: 2px solid var(--border-color-default); }
+.datagrid td { padding: var(--spacing-small); border-bottom: 1px solid var(--border-color-default); }
+.datagrid td.num, .datagrid th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.datagrid tbody tr:hover { background: var(--brand-primary-soft); cursor: pointer; }
+.filter-bar { display: flex; flex-wrap: wrap; gap: var(--spacing-small); margin-bottom: var(--spacing-small); }
+.filter-bar .form-control { min-width: 140px; }
+.empty-state { padding: var(--spacing-larger); text-align: center; color: var(--font-color-detail); }
+
+/* KPI tiles */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--spacing-medium); margin-bottom: var(--spacing-medium); }
+.kpi { display: block; background: var(--bg-color-secondary); border: 1px solid var(--border-color-default); border-radius: var(--border-radius-default); padding: var(--spacing-medium); text-decoration: none; color: inherit; }
+.kpi .kpi-value { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.kpi .kpi-label { color: var(--font-color-detail); font-size: var(--font-size-small); }
+
+/* status pill — Atlas .label, one modifier per RequestStatus value */
+.badge { display: inline-block; padding: 2px 10px; border-radius: var(--border-radius-pill); font-size: var(--font-size-small); font-weight: 600; white-space: nowrap; }
+.badge-draft { background: var(--status-draft-bg); color: var(--status-draft-fg); }
+.badge-submitted { background: var(--status-submitted-bg); color: var(--status-submitted-fg); }
+.badge-approved { background: var(--status-approved-bg); color: var(--status-approved-fg); }
+.badge-rejected { background: var(--status-rejected-bg); color: var(--status-rejected-fg); }
+.badge-ordered { background: var(--status-ordered-bg); color: var(--status-ordered-fg); }
+.badge-received { background: var(--status-received-bg); color: var(--status-received-fg); }
+.badge-band { background: var(--brand-primary-soft); color: var(--brand-primary); }
+
+/* popup — Atlas .modal-dialog */
+.modal-backdrop { background: rgba(31,41,51,.45); min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 48px var(--spacing-medium); }
+.modal-dialog { background: var(--bg-color-secondary); border-radius: var(--border-radius-default); box-shadow: var(--shadow-popup); width: 100%; max-width: 560px; }
+.modal-header, .modal-body, .modal-footer { padding: var(--spacing-medium); }
+.modal-header { border-bottom: 1px solid var(--border-color-default); font-weight: 600; font-size: var(--font-size-h3); }
+.modal-footer { border-top: 1px solid var(--border-color-default); display: flex; justify-content: flex-end; gap: var(--spacing-small); }
+
+/* timeline — approval history */
+.timeline { list-style: none; margin: 0; padding: 0; }
+.timeline li { border-left: 2px solid var(--border-color-default); padding: 0 0 var(--spacing-medium) var(--spacing-medium); position: relative; }
+.timeline li::before { content: ""; position: absolute; left: -6px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: var(--brand-primary); }
+
+/* responsive (NFR-04: 390px) — Atlas phone breakpoint */
+@media (max-width: 767px) {
+  .shell { flex-direction: column; }
+  .region-sidebar { width: 100%; display: flex; overflow-x: auto; padding: 0; }
+  .region-sidebar .app-name { display: none; }
+  .region-sidebar a { white-space: nowrap; }
+  .region-content { padding: var(--spacing-medium); }
+  .form-grid { grid-template-columns: 1fr; }
+  .form-group.span-2 { grid-column: auto; }
+  .datagrid .hide-phone { display: none; }
+}
+
+/* wireframe annotation layer (wf-*) — never ported to the app */
+.wf-contract, .wf-note { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; background: #fffbe6; border: 1px dashed #d4b106; color: #5c4b00; padding: var(--spacing-small) var(--spacing-medium); margin: var(--spacing-medium); border-radius: var(--border-radius-default); }
+.wf-contract p, .wf-note p { margin: 2px 0; }
+.wf-note ul { margin: 4px 0; padding-left: 18px; }
+table.bind { font-size: 12px; border-collapse: collapse; margin: var(--spacing-small) 0; width: 100%; }
+table.bind th, table.bind td { border: 1px solid #e6d98c; padding: 3px 6px; text-align: left; vertical-align: top; }

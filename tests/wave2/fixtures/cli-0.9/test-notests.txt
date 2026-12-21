@@ -1,0 +1,2 @@
+test apps/TF0/TF0.mpr  Mendix 11.18.0, 0 testflows
+No testflows found in the app

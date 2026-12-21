@@ -9,13 +9,19 @@
 #   .claude/settings.json      denies (push, pkill, secrets reads, toolkit edits, --no-verify) + BG wait ceiling 0
 #   .mcp.json                  server `mendix`: http, ${MENDIX_MCP_URL}, Authorization: Bearer ${MENDIX_MCP_TOKEN}
 #   .mendix-port               a free local port for bin/mendix-serve.sh (only when no server/URL is given)
-#   bin/                       mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh mendixcli-pack.sh
-#                              mendix-linux mendix-container.sh (container mode, image from project-bin/ham-linux.Dockerfile)
-#                              mcp-call.py run-settings.scm
+#   bin/                       every project-bin file in MXTK_PROJECT_BIN (bin/lib/install-manifest.sh, the list
+#                              sync-project.sh installs from): mendix-serve.sh, mendix-gate.sh, row.sh, mcp-call.py, the
+#                              judge and demo-coverage instruments, the container mode (mendix-linux, mendix-container.sh) …
 #   tests/lib.js, scripts/, .gitignore lines
-# --blank <AppName>: when the project has no .mpr, `mendix create-project` into app/, then make it runnable
-#   (security CheckEverything + run-settings.scm, HAM-BUGS B-1..B-3) with `mendix run-scheme` (run-lisp on 11.16) BEFORE any server
-#   holds it. Without --blank an existing app is left exactly as it is (a harness arm already ran its blank-fix).
+# --blank <AppName>: when the project has no .mpr, `mendix app create` into app/, then make it runnable
+#   (security CheckEverything + run-settings.scm, HAM-BUGS B-1..B-3) with `mendix script run` (mendix_cmds) BEFORE any server
+#   Engine: new apps are Mendix $MXTK_ENGINE_PIN (11.18, the version the kit's blank-app smoke and the 0.9 field run used),
+#   pinned so a later CLI default does not change new apps unseen. 0.9.0-beta+ (--help lists `update`): `app create
+#   --target-version` the pin, or the MENDIX_ENGINE/MENDIX_METAMODEL value set in the shell, which 0.9 itself ignores (one
+#   line says so). 0.0.11 (command groups) with neither variable set: init exports MENDIX_ENGINE=<pin> and says so; a set
+#   value (11.17, 11.16, 11.12) is kept. An existing app is never re-created or upgraded: the CLI opens it in its own engine.
+#   holds it, and install the UI starter kit (bin/ui-kit.sh: app shell layout, user bar, theme rules, phone nav).
+#   Without --blank an existing app is left exactly as it is (a harness arm already ran its blank-fix).
 #
 # Idempotent: never overwrites a file that exists (bin/ scripts are refreshed only when they still equal a
 # toolkit copy, i.e. were not edited in the project). Existing .mcp.json / settings.json are merged, not replaced.
@@ -59,21 +65,36 @@ find_mpr() { MENDIX_PROJECT= find_project_mpr "$PROJECT_DIR" 2>/dev/null || true
 MPR="$(find_mpr)"
 if [ -z "$MPR" ] && [ -n "$BLANK" ]; then
   [ -x "$MENDIX" ] || { echo "init: no mendix at $MENDIX (the CLI is expected at \${MENDIX_ENGINE_DIR:-~/Mendix/engine}/mendix-cli/mendix; move it there or set MENDIX_BIN)" >&2; exit 2; }
-  "$MENDIX" create-project --app-name "$BLANK" --output-dir "$PROJECT_DIR/app" >/dev/null
-  MPR="$(find_mpr)"; [ -n "$MPR" ] || { echo "init: create-project made no .mpr" >&2; exit 2; }
+  mendix_cmds  # MX_CREATE, MX_RUN: 0.0.11-beta's groups or 0.0.7's flat names (project-bin/mendix-bin.sh)
+  set --  # app create's engine: --target-version on 0.9 (MENDIX_ENGINE is not read there), the shell's variable before it
+  if [ "${MX_ENGINE_SEL:-env}" = app ]; then
+    set -- --target-version "${MX_ENGINE_IGNORED:-$MXTK_ENGINE_PIN}"
+    [ -z "${MX_ENGINE_IGNORED:-}" ] || say "app create --target-version $MX_ENGINE_IGNORED (from MENDIX_ENGINE/MENDIX_METAMODEL, which this CLI does not read)"
+  elif [ "$MX_FORM" = groups ] && [ -z "${MENDIX_ENGINE:-}" ] && [ -z "${MENDIX_METAMODEL:-}" ]; then
+    MENDIX_ENGINE=$MXTK_ENGINE_PIN; export MENDIX_ENGINE
+    say "MENDIX_ENGINE=$MXTK_ENGINE_PIN for the blank app: the version the kit is checked on (MxBuild: mendix toolchain download $MXTK_ENGINE_PIN.0; set MENDIX_ENGINE to choose)"
+  fi
+  "$MENDIX" $MX_CREATE --app-name "$BLANK" --output-dir "$PROJECT_DIR/app" ${1+"$@"} >/dev/null
+  MPR="$(find_mpr)"; [ -n "$MPR" ] || { echo "init: $MX_CREATE made no .mpr" >&2; exit 2; }
   say "created blank app ${MPR#"$PROJECT_DIR"/}"
   if [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ]; then
     [ -n "${MENDIX_TOOLCHAIN:-}" ] || [ "$(uname -s)" != Darwin ] || for d in /Applications/*"Studio Pro 11.16"*.app; do [ -d "$d" ] && MENDIX_STUDIO_PRO_ROOT=$d; done  # portability-ok: macOS Studio Pro lookup, Darwin only; elsewhere set MENDIX_TOOLCHAIN or MENDIX_STUDIO_PRO_ROOT
   fi
   [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ] || export MENDIX_STUDIO_PRO_ROOT
+  # the template's demo users (demo_administrator/demo_user) carry literal passwords that a commit would publish, and
+  # the build loop's leak scan only greps \$DEMO_PW (pr-lean2 TOOLKIT-FINDINGS 17:10); the build adds its own per session
   forms="(transform! (car (documents 'ProjectSecurity)) (lambda (root) (with root 'securityLevel 'CheckEverything)))
+(for-each remove-element! (select (unit 'ProjectSecurity) (selector ProjectSecurity (part demoUsers))))
 $(grep -v '^(import' "$TOOLKIT_ROOT/project-bin/run-settings.scm")
 (save!)"
   case "$MENDIX" in *mendix-linux) ;; *) resolve_java25 || exit 2 ;; esac  # container mode never uses the host JDK
-  "$MENDIX" "run-$(mendix_lang 2>/dev/null || echo lisp)" "$MPR" -e "$forms" > "$PROJECT_DIR/.init-blank.log" 2>&1 \
+  "$MENDIX" $MX_RUN "$MPR" -e "$forms" > "$PROJECT_DIR/.init-blank.log" 2>&1 \
     || { echo "init: blank-app fix failed; see .init-blank.log" >&2; exit 2; }
   rm -f "$PROJECT_DIR/.init-blank.log"
-  say "blank app made runnable (security CheckEverything, MicroflowConstants + DB custom settings; HAM-BUGS B-1..B-3)"
+  say "blank app made runnable (security CheckEverything, template demo users removed, MicroflowConstants + DB custom settings; HAM-BUGS B-1..B-3)"
+  # the UI starter kit (bin/ui-kit.sh): app shell, theme rules and phone nav before the first page is built
+  MENDIX_BIN="$MENDIX" "$TOOLKIT_ROOT/bin/ui-kit.sh" "$PROJECT_DIR" | sed 's/^ui-kit:/init: ui-kit:/' \
+    || { echo "init: ui-kit failed (above); the app is runnable without it: rerun bin/ui-kit.sh $PROJECT_DIR" >&2; }
 elif [ -n "$MPR" ] && [ -n "$BLANK" ]; then
   say "skip --blank: ${MPR#"$PROJECT_DIR"/} exists (left untouched)"
 fi
@@ -116,7 +137,7 @@ Must-haves: bound
      high-quality = journeys + LOOK at 390 and 1280 on every page row. All three run the full journeys and the
      polish loop at module close (skills/iterative-build-loop.md, Pipeline mode). -->
 
-<!-- Gate mode: check = bin/mendix-gate.sh check (mendix check, 0 errors) after every row and
+<!-- Gate mode: check = bin/mendix-gate.sh check (mendix app check, 0 errors) after every row and
      bin/mendix-gate.sh build (MxBuild, output outside the project) at module close, before a test start and at
      Stage 6/7 close (skills/mendixcli-build-loop.md). Interview mode: steering (questions in chat, turn ends), assist
      (questions batched at gates) or auto (nobody answers; skills/interview-protocol.md says how ASSUMED is written). -->
@@ -156,7 +177,6 @@ EOF
 | MCP server | \`.mcp.json\` server \`mendix\` → tools \`mcp__mendix__read\` (dry run), \`mcp__mendix__apply\` (one transaction) | \`bin/mendix-serve.sh start|stop|status|env\`; defers to a server already on the port. **Cloud session, or any session started before \`eval "\$(bin/mendix-serve.sh env)"\`** (\`mendix\` reports INVALID_CONFIG, no \`mcp__mendix__*\` tools): \`bin/mcp-call.py read|apply '<forms>'\` — it reads \`.mendix-port\` and the token file itself |
 | Row scripts | \`scripts/<row>.scm\` | line 1 \`(import (scheme base) (mendix))\`, no \`(save!)\` |
 | Gates | \`bin/mendix-gate.sh check|build|all <row>\` | log \`docs/progress/GATE-LOG.tsv\` |
-| Context packs | \`bin/mendixcli-pack.sh <Module> <row> --out docs/packs/<Module>-<row>.md\` | |
 | Tests | \`tests/\` with \`tests/lib.js\` (Playwright) | foreground |
 | Module briefs | \`architecture/modules/<Module>/\` | one \`module-brief.md\` per module |
 | Wireframes | \`design/wireframes/\` | |
@@ -182,7 +202,7 @@ $(mxtk_ritual_new "$TOOLKIT_ROOT")
 3. **Server skills**: \`(skill 'mendix)\` first through \`mcp__mendix__read\`, then the domain skill the row needs
    (\`mendix-domain-model\`, \`mendix-microflows\`, \`mendix-pages\`, \`mendix-security\`, ...). Never copy them into files.
 4. **Roles**: the lead (Opus, this session) keeps the critical path, merges, saves (\`(save!)\` alone or last),
-   gates, starts the app (\`(start-app! 'keep-data)\`, MCP only) and commits. Sonnet helpers
+   gates, starts the app (\`(start-app!)\`; 11.16.x: \`(start-app! 'keep-data)\`; MCP only) and commits. Sonnet helpers
    (\`.claude/agents/build-agent\`, \`test-agent\`, \`gate-agent\`) take side work; \`review-agent\` (Opus) does the LOOK.
 5. **After a page row**: run \`ui-loop.md\` at one viewport (1280px; 390px too on a module's first page row), run the
    journeys that reach the page once, write what you saw to \`design/ui-reviews/\`. Both 1280px and 390px on every
@@ -191,7 +211,7 @@ $(mxtk_ritual_new "$TOOLKIT_ROOT")
    journeys per page row).
 6. **Never**: force-push (\`git push --force\` / \`-f\`) or push to the default branch unless the project's own brief says
    that is where work is reported (otherwise push your own working branch, e.g. the session's outcome branch); kill a process this session did not start; print the MCP token or a \`start-app!\`
-   result (it holds sign-in passwords); \`mendix create-portable-package\` into the project or its parent; edit the toolkit.
+   result (it holds sign-in passwords); \`mendix app build\` (create-portable-package) into the project or its parent; edit the toolkit.
    A Mendix CLI trap found here goes into \`docs/progress/FINDINGS.md\`; the project's \`CHANGELOG-HAM.md\` (create it if absent) gets one
    line when the night run self-heals the kit; never edit the toolkit's.
 
@@ -257,9 +277,12 @@ if _port="$(mxtk_mendix_port_ensure "$PROJECT_DIR" "$PY")"; then say "created .m
 
 # ---------- 6. project scripts, tests lib, scripts/, .gitignore ----------
 mkdir -p "$PROJECT_DIR/bin" "$PROJECT_DIR/scripts" "$PROJECT_DIR/tests"
-for f in mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh mendixcli-pack.sh mcp-call.py run-settings.scm mendix-linux mendix-container.sh mendix-java.sh mendix-bin.sh mendix-postgres-run.sh judge-app.sh judge-video.js judge-report.js judge-report.template.html; do
+# The list is bin/lib/install-manifest.sh's MXTK_PROJECT_BIN, the one sync-project.sh installs from: a hand list here
+# missed demo-coverage.js, which a new project then got only at its first sync.
+. "$TOOLKIT_ROOT/bin/lib/install-manifest.sh"
+for f in $MXTK_PROJECT_BIN; do
   src="$TOOLKIT_ROOT/project-bin/$f"; dst="$PROJECT_DIR/bin/$f"; tmp="$(mktemp)"
-  cp "$src" "$tmp"   # verbatim: mendixcli-pack.sh finds the toolkit itself (PROJECT.md Toolkit:), no machine path baked in
+  cp "$src" "$tmp"   # verbatim: no machine path baked in
   if [ ! -e "$dst" ]; then cp "$tmp" "$dst"; chmod +x "$dst"; say "created bin/$f"
   elif cmp -s "$tmp" "$dst"; then :
   elif git -C "$PROJECT_DIR" diff --quiet -- "bin/$f" 2>/dev/null && git -C "$PROJECT_DIR" ls-files --error-unmatch "bin/$f" >/dev/null 2>&1; then
@@ -274,8 +297,6 @@ case "$_pe" in
   2) say "tests/: using the preinstalled playwright ${MXTK_PLAYWRIGHT_FOUND%% *} (${MXTK_PLAYWRIGHT_FOUND#* }), no package.json"; NEXT_PW="" ;;
   *) NEXT_PW="(cd tests && npm install) once per checkout if node cannot resolve playwright; " ;;
 esac
-# e2e engine (journey rungs, design audits) into tests/e2e/: same delivery sync-project.sh uses; non-fatal here.
-bash "$TOOLKIT_ROOT/bin/install-tests.sh" "$PROJECT_DIR" >/dev/null 2>&1 && say "installed tests/e2e/" || say "skip tests/e2e/ (bin/install-tests.sh failed; run it by hand)"
 # CRLF-safe appends (bin/lib/gitignore-ensure.sh): a Windows-made .gitignore keeps its line ending and is
 # not re-appended an entry it already has.
 . "$TOOLKIT_ROOT/bin/lib/gitignore-ensure.sh"

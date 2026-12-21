@@ -1,0 +1,258 @@
+// EssentialsBank theme partial, imported after the HAM UI kit. Tokens mirror design/ds.css.
+:root {
+  --eb-brand-700: #0f766e; --eb-brand-50: #f0fdfa; --eb-accent-400: #fbbf24; --eb-accent-500: #f59e0b;
+  --eb-ink-900: #0f172a; --eb-ink-700: #334155; --eb-ink-500: #64748b; --eb-ink-200: #e2e8f0; --eb-ink-100: #f1f5f9;
+  --eb-surface: #ffffff; --eb-canvas: #f6f8fa; --eb-radius-md: 10px;
+  --eb-shadow-1: 0 1px 2px rgba(15,23,42,.06), 0 1px 3px rgba(15,23,42,.08);
+}
+body { font-family: var(--font-family-base); color: var(--eb-ink-900); }
+// top bar: white, dark text (the kit makes brand text contrast-coloured for a gradient bar; ours is white)
+.region-topbar { background: #fff; border-bottom: 1px solid var(--eb-ink-200); box-shadow: none; }
+.region-topbar .mx-name-brandText, .region-topbar .mx-name-currentUserName { color: var(--eb-ink-700) !important; }
+.region-sidebar .mx-navigationtree .navbar-inner > ul > li > a, .region-sidebar .mx-navigationtree a { color: #d1fae5; }
+.region-sidebar .mx-navigationtree .mx-navigationtree-has-items > a { font-size: 11px; letter-spacing: .06em; opacity: .7; }
+// page head
+.eb-page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.eb-page-title { font-size: 24px; font-weight: 700; margin: 0; color: var(--eb-ink-900); }
+.eb-page-sub { color: var(--eb-ink-500); margin-top: 4px; }
+.eb-crumb { color: var(--eb-ink-500); font-size: 12px; margin-bottom: 4px; text-transform: none; }
+// cards
+.eb-card { background: var(--eb-surface); border: 1px solid var(--eb-ink-200); border-radius: var(--eb-radius-md); box-shadow: var(--eb-shadow-1); padding: 20px 24px; margin-bottom: 20px; }
+.eb-card-title { font-size: 16px; font-weight: 600; margin: 0 0 12px; color: var(--eb-ink-900); }
+// KPI tiles
+.eb-kpi { background: var(--eb-surface); border: 1px solid var(--eb-ink-200); border-radius: var(--eb-radius-md); box-shadow: var(--eb-shadow-1); padding: 16px; height: 100%; }
+.eb-kpi-warn { border-left: 4px solid var(--eb-accent-500); }
+.eb-kpi-label { color: var(--eb-ink-500); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+.eb-kpi-value { font-size: 30px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; color: var(--eb-ink-900); }
+.eb-kpi-hint { font-size: 12px; color: var(--eb-ink-500); }
+// definition list (detail headers)
+.eb-dl-label { font-size: 12px; color: var(--eb-ink-500); text-transform: uppercase; letter-spacing: .04em; }
+.eb-dl-value { font-weight: 600; margin-top: 2px; }
+// numbers in grids: right-aligned, tabular
+.widget-datagrid .td.eb-num, .widget-datagrid .th.eb-num { justify-content: flex-end; text-align: right; font-variant-numeric: tabular-nums; }
+.widget-datagrid .th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--eb-ink-500); }
+.widget-datagrid .tr:hover .td { background: var(--eb-brand-50); }
+// callouts
+.eb-callout { border-radius: var(--eb-radius-md); padding: 12px 16px; background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; margin-bottom: 16px; }
+.eb-callout-warn { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+// stepper
+.eb-step { text-align: center; font-size: 12px; color: var(--eb-ink-500); border-top: 4px solid var(--eb-ink-200); padding-top: 8px; }
+.eb-step-done { border-color: #0d9488; color: #115e59; font-weight: 600; }
+.eb-step-current { border-color: var(--eb-accent-500); color: var(--eb-ink-900); font-weight: 700; }
+// phone list cards (partner portal)
+.eb-list-card { background: var(--eb-surface); border: 1px solid var(--eb-ink-200); border-radius: var(--eb-radius-md); padding: 14px 16px; margin-bottom: 10px; }
+.eb-list-card-title { font-weight: 600; } .eb-list-card-sub { color: var(--eb-ink-500); font-size: 12px; margin-top: 2px; }
+.mx-listview.eb-cards > ul > li { border: 0; padding: 0; background: none; }
+.btn { border-radius: 6px; font-weight: 600; }
+.btn-primary { background: var(--eb-brand-700); border-color: var(--eb-brand-700); }
+// status badges: one line per enum key (HAM UI kit tones)
+@include ham-status(Pending, warning); @include ham-status(Started, info); @include ham-status(Fulfilled, success); @include ham-status(Cancelled, neutral);
+@include ham-status(Draft, neutral); @include ham-status(Posted, success); @include ham-status(Scheduled, info); @include ham-status(Complete, success);
+@include ham-status(Completed, success); @include ham-status(InProgress, warning); @include ham-status(Finalized, success);
+@include ham-status(Uninvited, neutral); @include ham-status(Invited, info); @include ham-status(AwaitingReview, warning); @include ham-status(Approved, success); @include ham-status(Deactivated, neutral);
+@include ham-status(Low, danger); @include ham-status(OK, success); @include ham-status(Active, success); @include ham-status(Inactive, neutral);
+@include ham-status(ProductDrive, accent); @include ham-status(DonationSite, info); @include ham-status(Manufacturer, neutral); @include ham-status(Misc, muted);
+@include ham-status(PickUp, neutral); @include ham-status(Delivery, info); @include ham-status(Shipped, accent);
+// sidebar: menu groups are section headings, always expanded (wireframe NAV_BANK), not dropdowns
+.region-sidebar .mx-navigationtree li.mx-navigationtree-has-items > ul { display: block !important; }
+.region-sidebar .mx-navigationtree li.mx-navigationtree-has-items > a { pointer-events: none; cursor: default; 
+  font-size: 11px; letter-spacing: .06em; opacity: .65; padding-top: 18px; padding-bottom: 6px; background: none !important; }
+.region-sidebar .mx-navigationtree li.mx-navigationtree-has-items > a .caret { display: none; }
+.region-sidebar .mx-navigationtree li.mx-navigationtree-has-items > ul > li > a { padding-left: 16px; border-radius: 6px; margin: 1px 8px; }
+.region-sidebar .mx-navigationtree a.active, .region-sidebar .mx-navigationtree li.active > a { background: rgba(255,255,255,.14); color: #fff; }
+// the sidebar toggle is for phones; on desktop the sidebar stays open
+.region-topbar .toggle-btn { background: transparent !important; border: 0 !important; box-shadow: none !important; color: var(--eb-ink-700) !important; }
+.region-topbar .toggle-btn .mx-icon-filled { color: var(--eb-ink-700); }
+@media (min-width: 768px) { .region-topbar .toggle-btn { display: none !important; } }
+.region-sidebar .mx-navigationtree ul ul, .region-sidebar .mx-navigationtree li.mx-navigationtree-has-items > ul { background: transparent !important; box-shadow: none !important; }
+.region-sidebar .mx-navigationtree li.mx-navigationtree-has-items > ul > li > a { font-size: 14px; color: #d1fae5; }
+.region-topbar .mx-name-brandText { font-weight: 700; font-size: 16px; }
+.widget-datagrid .th.eb-num .column-header, .widget-datagrid .td.eb-num .td-text { margin-left: auto; text-align: right; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.eb-page-head > .btn + .btn { margin-left: 8px; }
+.eb-card + .actions, .eb-card + .eb-page-head { margin-top: 4px; }
+// radio groups (donation source): a 2-column grid of options, never a clipped row
+.mx-name-dnSourceRadio .mx-radiogroup, .mx-name-dnSourceRadio [role="radiogroup"] { display: grid !important; grid-template-columns: 1fr 1fr; gap: 6px 16px; }
+.mx-name-dnSourceRadio .radio, .mx-name-dnSourceRadio .mx-radiogroup > div { margin: 0 !important; white-space: nowrap; }
+// partner portal: list cards, full-width primary actions on phones
+.eb-list-card { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.mx-listview.eb-cards > ul { padding: 0; } .mx-listview.eb-cards > ul > li { cursor: pointer; }
+.eb-portal-actions { margin: 12px 0 20px; display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 767px) { .eb-portal-actions .btn { width: 100%; padding: 12px; } }
+.eb-step-done { border-top-color: #0d9488 !important; color: #115e59 !important; font-weight: 600; }
+.eb-step-current { border-top-color: #f59e0b !important; color: #0f172a !important; font-weight: 700; }
+.eb-list-card-title, .eb-list-card-sub, .eb-card-title, .eb-page-sub, .eb-page-title { display: block; }
+.eb-list-card-left { display: flex; flex-direction: column; min-width: 0; }
+.eb-card > .ham-badge, .eb-page-head > .ham-badge, .eb-page-head-left > .ham-badge { display: inline-flex; margin-top: 6px; }
+.eb-kpi-label, .eb-kpi-value, .eb-kpi-hint { display: block; }
+.mx-name-lowGrid .td .td-text { word-break: normal; overflow-wrap: normal; }
+.mx-name-reviewHint { margin-top: 16px; }
+// design-system tokens, verbatim from design/ds.css (:root), so the app carries the same names the wireframes use
+:root {
+  --brand-50: #f0fdfa; --brand-100: #ccfbf1; --brand-200: #99f6e4; --brand-500: #14b8a6; --brand-600: #0d9488; --brand-700: #0f766e; --brand-800: #115e59; --brand-900: #134e4a;
+  --accent-400: #fbbf24; --accent-500: #f59e0b; --accent-100: #fef3c7;
+  --ink-900: #0f172a; --ink-700: #334155; --ink-500: #64748b; --ink-300: #cbd5e1; --ink-200: #e2e8f0; --ink-100: #f1f5f9;
+  --surface: #ffffff; --canvas: #f6f8fa; --sidebar-fg: #d1fae5;
+  --status-success-fg: #166534; --status-success-bg: #dcfce7; --status-success-bd: #86efac; --status-warning-fg: #92400e; --status-warning-bg: #fef3c7; --status-warning-bd: #fcd34d;
+  --status-danger-fg: #991b1b; --status-danger-bg: #fee2e2; --status-danger-bd: #fca5a5; --status-info-fg: #1e40af; --status-info-bg: #dbeafe; --status-info-bd: #93c5fd;
+  --status-neutral-fg: #475569; --status-neutral-bg: #f1f5f9; --status-neutral-bd: #cbd5e1; --status-accent-fg: #5b21b6; --status-accent-bg: #ede9fe; --status-accent-bd: #c4b5fd;
+  --data-1: #0d9488; --data-2: #f59e0b; --data-3: #6366f1; --data-4: #e11d48;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --text-xs: 12px; --text-sm: 14px; --text-md: 16px; --text-lg: 20px; --text-xl: 24px; --text-2xl: 30px;
+  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --shadow-1: 0 1px 2px rgba(15,23,42,.06), 0 1px 3px rgba(15,23,42,.08); --shadow-2: 0 8px 24px rgba(15,23,42,.12);
+}
+// compact sidebar: all 6 groups and 15 items (admin, with Settings > Users) fit a 900 px high window without scrolling; group headings stay inert-looking
+.region-sidebar .mx-navigationtree li.mx-navigationtree-has-items > a { pointer-events: auto; padding-top: 12px !important; padding-bottom: 4px !important; min-height: 0 !important; }
+.region-sidebar .mx-navigationtree li.mx-navigationtree-has-items > ul > li > a { padding-top: 5px !important; padding-bottom: 5px !important; min-height: 0 !important; }
+// filter bar above a list (P7): search box and status dropdown at a readable width, not the whole card
+.widget-datagrid > .widget-datagrid-header.header-filters > * { max-width: 360px; }
+@media (max-width: 767px) { .widget-datagrid > .widget-datagrid-header.header-filters > * { max-width: none; } }
+// a card's header action (Dashboard 'View all', 'Stock'): top-right of the card, beside its title
+.eb-card { position: relative; }
+.eb-card > .eb-card-action, .eb-card > .mx-name-viewAllRequestsButton, .eb-card > .mx-name-lowStockButton { position: absolute; top: 14px; right: 16px; }
+// ---- polish P10-P12 (independent final LOOK 2026-12-19)
+// V-04 required fields: a red * after the label of every field the wireframe marks required (class eb-required, P12)
+.eb-required > label::after, .eb-required .control-label::after, .eb-required > .mx-compound-control ~ label::after { content: " *"; color: #b91c1c; font-weight: 700; }
+// V-01 status stepper as one row at every width (portal is phone-first)
+.eb-stepper { display: flex; gap: 8px; margin: 4px 0 20px; }
+.eb-stepper > * { flex: 1 1 0; min-width: 0; }
+// V-06 / V-19 Remove on a saved line: a secondary outline button after Cancel, never a solid red one
+.btn.eb-btn-danger-outline { background: #fff !important; color: #b91c1c !important; border: 1px solid #fca5a5 !important; }
+.btn.eb-btn-danger-outline:hover { background: #fef2f2 !important; }
+// V-09 / V-18 a line that asks for more than the location holds
+.widget-datagrid .td.eb-short .td-text, .widget-datagrid .td.eb-short { color: #b91c1c; font-weight: 600; }
+// V-08 pick list tick column and printing
+.widget-datagrid .td.eb-tick .td-text { font-size: 18px; line-height: 1; color: var(--eb-ink-500); }
+@media print {
+  .region-sidebar, .region-topbar, .eb-print, .mx-name-plBackButton, .widget-datagrid-footer, .widget-datagrid .column-selector { display: none !important; }
+  .region-content, .mx-scrollcontainer-wrapper { margin: 0 !important; left: 0 !important; padding: 0 !important; }
+  .eb-card { box-shadow: none; border-color: #999; }
+}
+// V-07 audit count table: item | system | counted | difference, at 1280 and 390
+.eb-count-row { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) minmax(84px, 1fr) minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px 4px; border-bottom: 1px solid var(--eb-ink-200); }
+.eb-count-head { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--eb-ink-500); padding-top: 0; }
+.eb-count-head > * { margin: 0; }
+.eb-count-row .eb-num { text-align: right; font-variant-numeric: tabular-nums; margin: 0; }
+.eb-count-item { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.eb-count-row .form-group, .eb-count-input { margin: 0 !important; }
+.eb-count-input > label, .eb-count-input .control-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.eb-count-input input { text-align: right; }
+.eb-count-row .form-group > div, .eb-count-input > div { width: 100%; padding: 0; flex: 1 1 auto; max-width: none; }
+.mx-listview.eb-count-list > ul { padding: 0; margin: 0; } .mx-listview.eb-count-list > ul > li { border: 0; padding: 0; background: none; }
+.eb-diff-neg { color: #b91c1c; font-weight: 600; } .eb-diff-pos { color: #166534; font-weight: 600; }
+@media (max-width: 767.98px) { .eb-count-row { grid-template-columns: minmax(0, 1fr) auto 72px auto; gap: 8px; font-size: 13px; }
+  .eb-count-head { font-size: 10px; letter-spacing: 0; } .eb-count-head > * { overflow-wrap: normal; word-break: normal; white-space: nowrap; } }
+// V-03 data grids at phone width: the columns a phone reader needs, sized to the screen; the rest stay on desktop
+// (Data grid 2 places every cell in one CSS grid: a hidden column needs its track removed from the template too)
+// R-02 (r2 review): a name track never gives its width to the auto tracks beside it (they grow first in CSS grid)
+$eb-name-col: minmax(30%, 1fr);
+$eb-fr-col: minmax(min-content, 1fr);
+@mixin eb-phone-cols($grid, $hide, $tpl) {
+  .mx-name-#{$grid} .widget-datagrid-grid { grid-template-columns: $tpl !important; width: 100% !important; min-width: 0 !important; }
+  .mx-name-#{$grid} .th, .mx-name-#{$grid} .td { min-width: min-content !important; }
+  .mx-name-#{$grid} .th.column-selector, .mx-name-#{$grid} .td.column-selector { display: none !important; }
+  @each $i in $hide { .mx-name-#{$grid} .th[data-column-id="#{$i}"], .mx-name-#{$grid} .td[data-position^="#{$i},"] { display: none !important; } }
+}
+@media (max-width: 767.98px) {
+  @include eb-phone-cols(itemGrid, (1, 3, 4, 6), $eb-name-col auto auto);
+  @include eb-phone-cols(kitGrid, (1, 3), $eb-name-col auto auto);
+  @include eb-phone-cols(categoryGrid, (1), $eb-name-col auto);
+  // R3-02: Location stays on the phone (the same item sits at several locations); Item total and Minimum drop
+  @include eb-phone-cols(stockGrid, (3, 4), $eb-name-col $eb-fr-col auto auto);
+  @include eb-phone-cols(locationGrid, (1, 2), $eb-name-col auto auto);
+  @include eb-phone-cols(locStockGrid, (2), $eb-name-col auto auto);
+  // R4-05: From, To, Units and Status on the phone (a draft and a completed transfer differ); the date drops
+  @include eb-phone-cols(transferGrid, (0), $eb-fr-col $eb-fr-col auto auto);
+  @include eb-phone-cols(auditGrid, (2, 3), auto $eb-name-col auto);
+  @include eb-phone-cols(adLineGrid, (), $eb-name-col auto auto auto);
+  @include eb-phone-cols(siteGrid, (1, 3), $eb-fr-col $eb-fr-col);
+  @include eb-phone-cols(vendorGrid, (2, 3), $eb-fr-col $eb-fr-col);
+  @include eb-phone-cols(driveGrid, (3), $eb-name-col auto auto);
+  @include eb-phone-cols(donationGrid, (2, 3, 5, 6), auto $eb-name-col auto);
+  @include eb-phone-cols(purchaseGrid, (2, 4, 5), auto $eb-name-col auto);
+  // R4-01: the request number and units tell two requests of one agency apart on the phone; the requested date drops
+  @include eb-phone-cols(openGrid, (2), auto $eb-name-col auto auto);
+  @include eb-phone-cols(fulfilledGrid, (2), auto $eb-name-col auto auto);
+  @include eb-phone-cols(cancelledGrid, (2), auto $eb-name-col auto auto);
+  @include eb-phone-cols(allRequestGrid, (2), auto $eb-name-col auto auto);
+  @include eb-phone-cols(outstandingGrid, (0, 3), $eb-name-col auto auto);
+  // R4-05: number, partner, units and status on the phone; date, location and delivery drop
+  @include eb-phone-cols(distributionGrid, (2, 3, 4), auto $eb-name-col auto auto);
+  @include eb-phone-cols(reviewGrid, (1, 2, 4), $eb-name-col auto auto);
+  @include eb-phone-cols(partnerGrid, (1, 2, 4), $eb-name-col auto auto);
+  @include eb-phone-cols(approvedGrid, (1, 2, 4), $eb-name-col auto auto);
+  @include eb-phone-cols(invitedGrid, (1, 2, 4), $eb-name-col auto auto);
+  @include eb-phone-cols(deactivatedGrid, (1, 2, 4), $eb-name-col auto auto);
+  @include eb-phone-cols(pdRequestGrid, (), auto auto auto auto);
+  @include eb-phone-cols(pdDistGrid, (), auto auto auto auto);
+  @include eb-phone-cols(rqLineGrid, (), $eb-name-col auto auto);
+  @include eb-phone-cols(dsLineGrid, (), $eb-name-col auto auto);
+  @include eb-phone-cols(trLineGrid, (), $eb-name-col auto auto);
+  @include eb-phone-cols(pickGrid, (), auto $eb-name-col auto auto);
+  @include eb-phone-cols(lowGrid, (), $eb-name-col auto auto);
+  @include eb-phone-cols(userGrid, (1, 3), $eb-name-col auto auto);
+  .widget-datagrid .td, .widget-datagrid .th { padding-left: 8px; padding-right: 8px; }
+}
+// the dashboard's outstanding-requests card is half the content width: between phone and desktop it drops the request
+// number (the row opens the request) so Status keeps its badge
+@media (min-width: 768px) and (max-width: 1279.98px) { @include eb-phone-cols(outstandingGrid, (0), $eb-name-col auto auto auto); }
+// storage location KPI row above the stock card; tab rows scroll sideways on a phone instead of clipping the last tab
+.mx-name-locKpiView { margin-bottom: 20px; }
+// R3-04: on a phone the tab row wraps onto a second line instead of scrolling a cut label out of sight
+@media (max-width: 767.98px) { .mx-tabcontainer > .nav-tabs, .mx-tabcontainer .mx-tabcontainer-tabs { flex-wrap: wrap; overflow: visible; row-gap: 4px; }
+  .mx-tabcontainer > .nav-tabs > li { flex: 0 0 auto; } .mx-tabcontainer > .nav-tabs > li > a { padding: 8px 10px; } }
+
+// R-01 / R-02 (independent LOOK r2): a grid cell never breaks inside a word ("Ma/in/Wa/reh/ou/se"), so no column is
+// narrower than its longest word; Data grid 2 sets min-width 0 and word-break: break-word on cells, which lets the
+// auto-sized tracks beside a 1fr track squeeze it to a few pixels.
+.widget-datagrid .td .td-text, .widget-datagrid .th .column-header, .widget-datagrid .th .column-header > span { word-break: normal; overflow-wrap: normal; }
+.widget-datagrid .td, .widget-datagrid .th { min-width: min-content; }
+// R-06: Deactivate and Cancel request are secondary actions on a detail page: outline, never the primary's weight
+.btn.mx-name-deactivateButton, .btn.mx-name-locDeactivateButton, .btn.mx-name-cancelRequestButton { background: #fff !important; color: #b91c1c !important; border: 1px solid #fca5a5 !important; }
+.btn.mx-name-deactivateButton:hover, .btn.mx-name-locDeactivateButton:hover, .btn.mx-name-cancelRequestButton:hover { background: #fef2f2 !important; }
+// R-05: an empty grid shows its empty message, not a "0 to 0 of 0" pager
+.widget-datagrid:not(:has(.td)) .widget-datagrid-footer .pagination-bar { display: none; }
+.widget-datagrid:not(:has(.td)):not(:has(.widget-datagrid-loader-container)):not(:has([aria-busy="true"])) .widget-datagrid-grid::after { content: "Nothing here yet"; grid-column: 1 / -1; padding: 16px 8px; color: var(--eb-ink-500); }
+// R-02: at phone width the right-hand columns must fit beside a readable name: compact headers, badges may wrap
+@media (max-width: 767.98px) {
+  .widget-datagrid .th { font-size: 11px; letter-spacing: 0; }
+  .widget-datagrid .th .column-header { gap: 2px; }
+  .widget-datagrid .td, .widget-datagrid .th { padding-left: 6px !important; padding-right: 6px !important; }
+  .widget-datagrid .td.ham-badge-cell .td-text { white-space: normal !important; text-align: center; line-height: 1.25; }
+}
+// R-01 at 1024 (laptop / tablet): an idle sort arrow costs each column ~20 px; below 1100 only the active one shows
+@media (max-width: 1100px) {
+  .widget-datagrid .th:not([aria-sort="ascending"]):not([aria-sort="descending"]) .column-header svg, .widget-datagrid .th .column-resizer { display: none; }
+  .widget-datagrid .td, .widget-datagrid .th { padding-left: 8px; padding-right: 8px; }
+}
+// the dashboard's outstanding-requests card is half the content width: between phone and desktop it drops the request
+// number (the row opens the request) so Status keeps its badge
+@media (min-width: 768px) and (max-width: 1279.98px) { @include eb-phone-cols(outstandingGrid, (0), $eb-name-col auto auto auto); }
+// R3-07: an empty list view says what an empty data grid says ("Nothing here yet"), not the stock "No items found"
+.mx-listview .mx-listview-empty { font-size: 0; } .mx-listview .mx-listview-empty * { font-size: 0; }
+.mx-listview .mx-listview-empty::after { content: "Nothing here yet"; font-size: 14px; color: var(--eb-ink-500); }
+// R3-03 (independent LOOK r3): on desktop and laptop widths the name columns take the spare width and dates and
+// numbers stay on one line ("16 Dec 2026", not "16 Dec / 2026"); the last auto track is the column selector
+@mixin eb-desk-cols($grid, $tpl) {
+  .mx-name-#{$grid} .widget-datagrid-grid { grid-template-columns: $tpl !important; }
+}
+.widget-datagrid .td.eb-num .td-text { white-space: nowrap; }
+@media (min-width: 768px) {
+  @include eb-desk-cols(donationGrid, max-content auto minmax(min-content, 1.2fr) minmax(min-content, 1fr) auto auto auto auto);
+  @include eb-desk-cols(stockGrid, minmax(20%, 1.2fr) max-content auto auto auto auto auto);
+  @each $g in (reviewGrid, partnerGrid, approvedGrid, invitedGrid, deactivatedGrid) {
+    @include eb-desk-cols($g, minmax(20%, 1.3fr) minmax(min-content, 1fr) minmax(12%, 1fr) auto auto auto auto);
+  }
+}
+@media (min-width: 1280px) { @include eb-phone-cols(outstandingGrid, (0), minmax(min-content, 1fr) max-content max-content max-content); }   // the row opens the request: its number gives way to the partner name, as below 1280
+// R4-04 (independent LOOK r4): a popup on a phone sizes to its content (Mendix fixes its height when it opens, before the
+// combo box and the text below it have grown, which cut off the button row), stays inside the screen, and scrolls its body
+// with the button row pinned at the bottom
+@media (max-width: 767.98px) {
+  // centred by top/bottom 0 and auto margins, not a transform: a transform would shift the combo box's fixed-position menu
+  .modal-dialog.mx-window { height: fit-content !important; max-height: calc(100dvh - 32px); top: 0 !important; bottom: 0; margin-top: auto; margin-bottom: auto; }
+  .modal-dialog.mx-window > .mx-window-content { height: auto !important; max-height: calc(100dvh - 32px); }
+  .modal-dialog.mx-window .mx-window-body { min-height: 0; overflow: hidden; padding-bottom: 0; }
+  .modal-dialog.mx-window .mx-window-body .region-content { max-height: calc(100dvh - 88px); overflow-y: auto; }
+  .modal-dialog.mx-window .mx-window-body .mx-dataview-controls { position: sticky; bottom: 0; z-index: 1; background: var(--bg-color-secondary, #fff); padding-bottom: 12px; margin-bottom: 0; }
+}

@@ -8,8 +8,8 @@
 # bin/wire-agents.sh stamps the same first instruction into all six generated entry points
 # (CLAUDE.md, AGENTS.md, .github/copilot-instructions.md, .cursorrules, .windsurfrules,
 # .aider.conf.yml): "Read docs/progress/RESUME.md first, and nothing else yet." Nothing in the
-# init path created docs/ — the only writers are project-bin/close-task.sh and
-# claude-hooks/bin/checkpoint.sh, both of which fire at close-the-loop time, i.e. AFTER the first
+# init path created docs/ — the only writers were project-bin/close-task.sh and the (since cut)
+# checkpoint hook, both of which fire at close-the-loop time, i.e. AFTER the first
 # session ends. And the same instruction block explicitly closes off the obvious fallback ("Do
 # NOT read PROJECT.md to get oriented"). So every new project's very first instruction, in every
 # tool, pointed at a file that did not exist, and the agent was left to guess. Found 2026-08-20.
@@ -50,8 +50,8 @@ it). The first session to finish work overwrites it wholesale per
 confidently wrong on any project that was already mid-flight when this file appeared, and a wrong
 resume doc is worse than none. Step 1 below is how to find out.
 
-**Only \`$toolkit/bin/ready.sh\` writes READY** (\`docs/progress/ready.log\` plus its evidence),
-never this file; a READY line it did not write FAILs Stage 6 and CI.
+**Write no READY line**, here or anywhere: a hand-written READY line FAILs Stage 6 and CI. Report
+done through \`docs/progress/STAGE6-CLOSE.md\` and the gate results.
 
 ## Next actions, in order
 

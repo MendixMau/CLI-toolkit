@@ -98,15 +98,9 @@ filing harness defects, on the assumption that "the report already said it."
 
 Everything above is judgement, read only when a session remembers to read it — the exact gap
 `close-the-loop.md` already names about itself. Two mechanisms now back it up, so a skipped
-disposition is caught even when nobody thought to open this file:
+disposition is caught even when nobody thought to open this file (the earlier work-boundary
+hook was cut in lean-2; 0 of 7 field builds installed it):
 
-- **`claude-hooks/hooks/work-boundary.sh`** appends a ledger line the moment a report-producing
-  command runs (`verify-module.sh`, `review-module.sh`, `journey-runner.js`, `design-audit.js`),
-  reading `"<command class> ran → owes a finding-disposition.md pass (route findings via
-  close-the-loop.md to docs/improvement-register.md, name what didn't run)"`. That obligation then
-  sits on disk in `.claude/.pending-writes`, and `claude-hooks/hooks/precompact-guard.sh`
-  interrupts compaction (once per session) while it is non-empty — the run cannot simply scroll
-  out of context unfiled without at least one warning.
 - **`project-bin/report-disposition-check.sh`** is the mechanical check this skill's judgement
   cannot self-enforce: it reads the newest report, greps it for the FAULT/FINDING/FAIL/NOT
   RUN/short-denominator vocabulary this file and its companions already use, and checks whether
@@ -117,8 +111,8 @@ disposition is caught even when nobody thought to open this file:
   or sweep.
 
 Same pattern `close-the-loop.md` itself argues for: a document only read on purpose is not enough,
-so the judgement layer above now has a mechanical layer under it that notices when it was skipped.
-Neither script decides whether a finding matters or how to fix it — that stays here and in
+so the judgement layer above has a mechanical layer under it that notices when it was skipped.
+The script does not decide whether a finding matters or how to fix it — that stays here and in
 `close-the-loop.md`, per `skills/skills-over-scripts.md`.
 
 ## Related
@@ -130,5 +124,4 @@ Neither script decides whether a finding matters or how to fix it — that stays
   governs the harness-fix half of the table above
 - `skills/module-review.md` § "Diagnostic only" — governs the product-fix half
 - `skills/existing-app-assurance.md` — Track B's "read-only by default" ground rule, unchanged
-- `claude-hooks/hooks/work-boundary.sh` + `project-bin/report-disposition-check.sh` — the
-  mechanical backstop described above
+- `project-bin/report-disposition-check.sh` — the mechanical backstop described above

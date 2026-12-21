@@ -13,15 +13,14 @@
 #     (and then the local copy is backed up first). Six of this machine's projects have
 #     hand-hardened their exec.sh; a blind-overwrite sync would have destroyed all six.
 #     --upgrade-bin is NOT a scoped install: it only lifts that refusal, and the FULL sync
-#     below still runs (skills, CLAUDE.md, hooks, tests/e2e, deletions).
+#     below still runs (skills, CLAUDE.md, hooks, deletions).
 #   - --only-bin X [--only-bin Y]: the scoped install. Copies ONLY the named project-bin/
 #     scripts into <project>/bin/, prints each file written, and touches nothing else — no
 #     section below runs. Same refusal for a locally modified copy (unless --upgrade-bin names
 #     it, or --force), and an unknown name exits 1 before anything is written. Field run,
 #     issue #390: an "--upgrade-bin exec.sh" install changed 244 tracked files, deleted one,
 #     added ~30 and reinstalled the git hooks.
-#   - tests/e2e/ engine: same three-way contract as bin/ (missing / unedited older copy /
-#     locally modified). --no-refresh turns the middle case back into a report for both.
+#   --no-refresh turns the unedited-older-copy case back into a report.
 #   - triage.md: installs it if the project predates the Stage 0 scaffold, refreshes it only
 #     while it is still an untouched scaffold, and otherwise KEEPS it. Same contract as the
 #     agent stubs below, not the intake one — a triage document has no per-question unit to
@@ -91,7 +90,7 @@ AGENTS="$MXTK_AGENTS"
 . "$SCRIPT_DIR/lib/slim-claude-md.sh"
 
 # "Is this copy an unedited older toolkit version?" — the test that lets sections 4 and 4b
-# refresh a stale bin/ or tests/e2e/ copy without a flag. See the file's header.
+# refresh a stale bin/ copy without a flag. See the file's header.
 . "$SCRIPT_DIR/lib/past-stock.sh"
 TK_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
@@ -223,7 +222,7 @@ while [ $# -gt 0 ]; do
       echo "  --pin-models       for a COMPLETED agent whose model: line has drifted from the"
       echo "                     template, rewrite only that line to match. Reported first,"
       echo "                     acted on only with this flag."
-      echo "  --no-refresh       do not refresh bin/ and tests/e2e/ copies that are unedited"
+      echo "  --no-refresh       do not refresh bin/ copies that are unedited"
       echo "                     older toolkit versions; report them as drift instead."
       exit 0 ;;
     -*) echo "unknown option: $1" >&2; exit 1 ;;
@@ -494,7 +493,7 @@ elif [ -n "$INTAKE" ]; then
   elif ! q9_section "$INTAKE" | awk '
       # gate-check.sh check_stage_P line rule, copied verbatim: Answered/Answer/A/Decision/Assumed with an
       # optional (qualifier) and a colon, or Unverified … how to verify. The old grep missed
-      # "Assumed (auto-mode): …", which Stage P accepts (field round 4, packtrack: sync warned, gate PASSed).
+      # "Assumed (auto-mode): …", which Stage P accepts (field round 4, sampleappa: sync warned, gate PASSed).
       { line=$0; gsub(/^[ \t>*_-]+/,"",line); gsub(/\*/,"",line); l=tolower(line)
         if (l ~ /^(answered|answer|a|decision|assumed)[ \t]*(\([^)]*\))?[ \t]*:/) ok=1
         else if (l ~ /^unverified/ && l ~ /how to verify/) ok=1 }
@@ -1511,117 +1510,8 @@ if [ "$WIRED" -eq 1 ]; then
   mxtk_ci_install "$TOOLKIT_ROOT" "$PROJECT_DIR" "$DRY_RUN" sync && CHANGES=$((CHANGES + 1))
 fi
 
-# --- 4b. Verification engine: tests/e2e/ (same contract as the crash net) ----------------
-# project-bin/verify-module.sh has been installed by section 4 for weeks and it DRIVES
-# project-tests/e2e/journey-runner.js — which reached exactly one project, by hand, and that
-# hand-copy took a partial subset: every selftest (journey-runner.selftest.js, monkey.selftest.js,
-# journey-rung4-scope.test.js, example.journey.json) was left behind, so the harness there cannot
-# check itself. Measured on PROJECT-A, 2026-08-20.
-#
-# Delivery goes through bin/install-tests.sh — the shipped script — rather than a second copy of
-# its loop here, for the reason the header of bin/lib/discover-brds.sh states: the fix does not
-# travel. bin/lib/install-manifest.sh's _mxtk_manifest_check_tests_wiring() greps this file for
-# that name and is what proves the call is still here.
-#
-# ASK BEFORE ACTING, exactly like the wire-agents.sh block below: install-tests.sh re-copies
-# every engine file whether or not it changed, so calling it unconditionally would report work on
-# a sync where nothing was due. The cheap question is asked first, per file.
-#
-# WHAT IS THE PROJECT'S, NOT THE TOOLKIT'S:
-#   - project.config.js  — the pages, menu paths and credentials of THIS app. install-tests.sh
-#     writes it from the template only when absent and refuses even under --force, so it is not
-#     considered here at all.
-#   - tests/e2e/artifacts/ — run output. Named by no manifest list, so nothing copies over it.
-# A drifted engine file is REPORTED and kept, never overwritten — the same call section 4 makes
-# for a hand-hardened exec.sh, and for the same reason.
-if [ "$WIRED" -eq 1 ] && [ -x "$SCRIPT_DIR/install-tests.sh" ]; then
-  E2E_SRC="$(cd "$SCRIPT_DIR/.." && pwd)/project-tests/e2e"
-  E2E_DST="$PROJECT_DIR/tests/e2e"
-  E2E_MISSING=""
-  E2E_DRIFTED=""
-  E2E_STOCK=""
-  # Same hold as the crash net: helpers.js and config.js are required by every engine file, so
-  # while either is hand-edited, older copies around it stay as they are and are reported.
-  E2E_HOLD=""
-  for t in helpers.js config.js; do
-    [ -f "$E2E_SRC/$t" ] && [ -f "$E2E_DST/$t" ] || continue
-    [ "$(copy_kind "project-tests/e2e/$t" "$E2E_SRC/$t" "$E2E_DST/$t")" = edited ] && E2E_HOLD="$E2E_HOLD $t"
-  done
-  for t in $MXTK_PROJECT_TESTS; do
-    [ -f "$E2E_SRC/$t" ] || continue
-    if [ ! -f "$E2E_DST/$t" ]; then
-      E2E_MISSING="$E2E_MISSING $t"
-    elif ! cmp -s "$E2E_SRC/$t" "$E2E_DST/$t"; then
-      kind="$(copy_kind "project-tests/e2e/$t" "$E2E_SRC/$t" "$E2E_DST/$t")"
-      if [ "${kind#stock:}" != "$kind" ] && [ "$NO_REFRESH" -eq 0 ] && [ -z "$E2E_HOLD" ]; then
-        if [ "$DRY_RUN" -eq 1 ]; then
-          echo "Would refresh: tests/e2e/$t (an unedited toolkit copy of ${kind#stock:} — no local changes to lose)"
-        else
-          cp "$E2E_SRC/$t" "$E2E_DST/$t"
-          echo "Refreshed: tests/e2e/$t (was an unedited toolkit copy of ${kind#stock:})"
-        fi
-        CHANGES=$((CHANGES + 1))
-      else
-        [ "${kind#stock:}" != "$kind" ] && E2E_STOCK="$E2E_STOCK $t"
-        E2E_DRIFTED="$E2E_DRIFTED $t"
-      fi
-    fi
-  done
-  [ -f "$E2E_DST/project.config.js" ] || E2E_MISSING="$E2E_MISSING project.config.js"
-
-  if [ -n "$E2E_MISSING" ]; then
-    if [ "$DRY_RUN" -eq 1 ]; then
-      echo "Would run: bin/install-tests.sh $PROJECT_DIR  (tests/e2e/ is missing:$E2E_MISSING)"
-    else
-      echo "Installing the verification engine (missing:$E2E_MISSING)"
-      if "$SCRIPT_DIR/install-tests.sh" "$PROJECT_DIR" | sed 's/^/   /'; then
-        :
-      else
-        warn "bin/install-tests.sh did not complete. Everything else in this sync stands; re-run:" \
-             "  $SCRIPT_DIR/install-tests.sh $PROJECT_DIR"
-      fi
-    fi
-    CHANGES=$((CHANGES + 1))
-  fi
-
-  # Hand-edited drift is reported, not healed (unedited older copies were refreshed above).
-  # install-tests.sh already keeps a differing file and says so; naming it here is what makes
-  # a sync tell you the engine is behind, which is the whole reason this script exists.
-  # --force is deliberately NOT offered automatically: it is the caller's decision, exactly as
-  # --upgrade-bin is for the crash net.
-  if [ -n "$E2E_STOCK" ]; then
-    if [ -n "$E2E_HOLD" ]; then
-      warn "tests/e2e/ unedited older copies NOT refreshed:$E2E_STOCK" \
-           "Held back because tests/e2e/$(echo $E2E_HOLD | sed 's/ /, tests\/e2e\//g') is locally edited and every engine file requires it."
-    else
-      warn "tests/e2e/ unedited older copies kept by --no-refresh:$E2E_STOCK"
-    fi
-  fi
-  if [ -n "$E2E_DRIFTED" ]; then
-    warn "tests/e2e/ file(s) differ from the toolkit engine:$E2E_DRIFTED" \
-         "Not overwritten — they may be locally hardened, or they may be missing fixes shipped since." \
-         "See what differs:  diff -u $E2E_SRC/<file> $E2E_DST/<file>" \
-         "Accept the toolkit versions:  $SCRIPT_DIR/install-tests.sh $PROJECT_DIR --force" \
-         "(--force still refuses to touch project.config.js.)"
-  fi
-
-  # project.config.js is the project's, so no sync path ever refreshes it — which means a fix to
-  # the TEMPLATE reaches only projects scaffolded after the fix. The F-042 root-walk fix
-  # (2026-08-28) is exactly such a fix: on a two-tree layout (model under app/, tests/e2e at the
-  # repo root) the old findRoot() walked ancestors only, never entered the sibling app/, and every
-  # derived path in the config pointed at the repo root instead of the model. Detection is a grep
-  # for the fix's own marker; the warning fires only where the layout actually bites — a project
-  # whose .mpr sits under app/. Advisory only: the file is hand-edited per project, so the fix is
-  # ported by hand (copy the findRoot/designPath blocks from the template), never by overwrite.
-  PC_JS="$E2E_DST/project.config.js"
-  if [ -f "$PC_JS" ] && ls "$PROJECT_DIR/app/"*.mpr >/dev/null 2>&1 \
-     && ! grep -q "PROJECT_ROOT" "$PC_JS"; then
-    warn "tests/e2e/project.config.js predates the F-042 two-tree root fix (2026-08-28) and this" \
-         "project's .mpr lives under app/ — its findRoot() cannot find the model, so every derived" \
-         "path (root, mpr, ds.css) is wrong. Port the findRoot()/designPath() blocks from" \
-         "$E2E_SRC/project.config.template.js by hand (this file is the project's; sync never rewrites it)."
-  fi
-fi
+# --- 4b. Verification engine (tests/e2e/): cut in lean-2. A project's existing tests/e2e/ is left
+# alone; nothing installs or refreshes it. Journeys run on tests/lib.js.
 
 # ── Agent entry points ───────────────────────────────────────────────────────────────────
 # Same story as the lint rules directly BELOW, for the same reason: `mxcli init` regenerates
@@ -1870,7 +1760,7 @@ if [ "$WIRED" -eq 1 ] && [ -f "$PROJECT_DIR/bin/mendix-serve.sh" ]; then
   done
   if [ -e "$PROJECT_DIR/.git" ]; then
     # An ignore line does not untrack a file committed before it. Warn with the exact command; never run it
-    # (the user decides when the index changes; roostercommissie committed the rewritten cache 3 times).
+    # (the user decides when the index changes; sampleappb committed the rewritten cache 3 times).
     _tc="$(git -C "$PROJECT_DIR" ls-files -- 'theme-cache/*' '*/theme-cache/*' 2>/dev/null | sed 's#theme-cache/.*#theme-cache/#' | sort -u | tr '\n' ' ')"
     [ -n "$_tc" ] && warn "theme-cache is tracked by git (${_tc% }) — a build output every app start rewrites; .gitignore does not untrack it. Run once and commit:" \
                           "git -C \"$PROJECT_DIR\" rm -r --cached ${_tc% }"
@@ -1880,6 +1770,12 @@ if [ "$WIRED" -eq 1 ] && [ -f "$PROJECT_DIR/bin/mendix-serve.sh" ]; then
   # nothing said so (field round 4, dispute build: scaffolded 21 min before the fix). Name it; never overwrite.
   if [ -f "$PROJECT_DIR/tests/lib.js" ] && grep -qE "localhost:8090|-CP-2|procurement@example\.com" "$PROJECT_DIR/tests/lib.js" 2>/dev/null; then
     warn "tests/lib.js is the pre-2026-12-09 journey library: BASE :8090, another project's users, -CP-2 file names. Compare and take the generic one (users from tests/users.json, BASE from the app):" \
+         "diff -u $SCRIPT_DIR/../project-bin/journeys-lib.js $PROJECT_DIR/tests/lib.js"
+  fi
+  # The integrity pack's capture rides tests/lib.js (journeys-lib.js INTEGRITY_CAPTURE, 2026-12-21). A copy installed
+  # before that has no hook, and the Stage 6 replay would run on an empty capture. Name it; never overwrite.
+  if [ -f "$PROJECT_DIR/tests/lib.js" ] && ! grep -q "INTEGRITY_CAPTURE" "$PROJECT_DIR/tests/lib.js" 2>/dev/null; then
+    warn "tests/lib.js has no INTEGRITY_CAPTURE hook: the Stage 6 integrity pack (skills/data-integrity-pack.md) captures nothing from your journeys. Copy the two-line hook from login() of the toolkit's journey library into yours:" \
          "diff -u $SCRIPT_DIR/../project-bin/journeys-lib.js $PROJECT_DIR/tests/lib.js"
   fi
   if [ ! -e "$PROJECT_DIR/tests/package.json" ]; then

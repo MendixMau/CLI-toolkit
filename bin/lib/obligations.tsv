@@ -62,6 +62,8 @@ obligation	performer	scope	match	artifact	denominator	degradable	from-stage	skil
 # look (round 4): the scope also holds theme.login per theme/web/login.html (FAIL while it is the
 # stock Atlas template), and on a project with wireframes each looked-at page owes a WIREFRAME-MATCH
 # line; an unfixed, unaccepted structural divergence is FAIL (obligation-check.sh _ob_wfm).
+# look (visual round, 2026-12-16; bin/lib/visual-round.sh): the verdicts must come from a reviewer that did not
+# build, the report closes at Open totals 0 P1 / 0 P2 with 390 shots, and wireframes changed after the sign-off FAIL.
 look	review	module	names	design/ui-reviews/ui-review-*.html	yes	yes	5	skills/module-review.md	migration,requirements,existing-app-change
 sweep	test	module	path	.claude/loop/sweep/<Module>/sweep.md	yes	yes	5	skills/wiring-sweep.md	migration,requirements,existing-app-change
 journeys	test	module	path	.claude/loop/verify/<Module>/summary.tsv	no	no	5	skills/journey-proof.md	migration,requirements,existing-app-change
@@ -187,6 +189,19 @@ design-reaches-app	build	project	path	docs/design-reaches-app.md	yes	yes	5	proje
 # module-review.md § "The final LOOK".
 final-look	review	project	names	design/ui-reviews/final-look-*.html	yes	yes	6	skills/module-review.md	migration,requirements,existing-app-change
 
+# demo-coverage: on a fresh demo start, every role sees items in every list its menu opens. The judge found a CFO
+# with an empty inbox and dashboard (pr-lean2 judge 4, the only P1) and empty manager inboxes (x4-lean2): the seed
+# covered one approval band. Producer: project-bin/demo-coverage.js; an `empty:` line or `RESULT: FAIL` is the mark
+# saying no (FAIL). Run on the release package, so NOT YET DUE before Stage 6, like final-look.
+demo-coverage	test	project	path	docs/progress/demo-coverage.txt	yes	no	6	skills/mendixcli-build-loop.md	migration,requirements,existing-app-change
+
+# integrity: the data-integrity pack — every write action gets its second request (replay after the final state, the
+# owner's request from a peer, two sessions at once, a page opened and left) and every BRD invariant is asserted. Two
+# builds' journeys and visual reviews were green while the judge found five P1s of this class (skills/data-integrity-pack.md).
+# Producer: project-bin/integrity-lib.js run; line 1 "N of M write actions covered; K of L invariants asserted"; a `fail:`
+# line is the mark saying no (FAIL), K < L or 0 invariants is INCOMPLETE. On the final build: NOT YET DUE before Stage 6.
+integrity	test	project	path	docs/progress/integrity.txt	yes	no	6	skills/data-integrity-pack.md	migration,requirements,existing-app-change
+
 # prototype-look is the Stage 3 LOOK: the assembled design/prototype.html, the page the user
 # actually clicks, opened in a real browser at device widths before the Stage 3 sign-off
 # question is asked. Every other LOOK row here is from-stage 5 and looks at built Mendix pages;
@@ -231,13 +246,14 @@ must-haves	review	module	path	docs/progress/must-haves/<Module>.md	yes	yes	5	ski
 
 # brief owes, per module opened for work, the module brief: architecture/modules/<Module>/module-brief.md
 # or a `## Module brief — <Module>` section in build-plan.md, with its Ready-check ticked (the
-# mendixcli-pack.sh box may stay open: it needs the running app). Stage 4 owes only the FIRST brief;
+# Build steps box may stay open). Stage 4 owes only the FIRST brief;
 # the rest are just-in-time, and nothing owed them.
 #
 # Measured, four unattended field builds, 2026-12: only the first module got a brief in three of
-# them (PackTrack 1 of 6, Roostercommissie 1 of 6, Purchase Requests 1 of 2; Dispute 5 of 5). The
+# them (SampleAppA 1 of 6, SampleAppB 1 of 6, Purchase Requests 1 of 2; Dispute 5 of 5). The
 # QA's worst findings (no four-eyes approval, operators writing status, swap integrity) sat in the
-# modules with no brief, which is where the access table and the test plan live.
+# modules with no brief (then the home of the access table and test plan; those now live in the
+# plan and TEST-PLAN.md, and the brief keeps validation, data effects, folder plan and build steps).
 #
 # FAULT when row scripts (scripts/*.scm naming the module) already wrote the module and no brief
 # exists; PENDING before that. A brief first committed after the module's first row script is

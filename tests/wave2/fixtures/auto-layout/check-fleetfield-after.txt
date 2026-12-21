@@ -1,0 +1,6 @@
+FleetField.mpr: note: Mendix 11.17.0, MPR v2, read as 11.17.0.
+FleetField.mpr: note: Read the project's files from the project directory.
+FleetField.mpr: note: Storage issues:
+mendix check: storage issues: 0 errors, 0 warnings, 0 deprecations, 3 notes (notes not shown; --info shows them).
+FleetField.mpr: note: Diagnostics:
+mendix check: diagnostics: 0 errors, 138 warnings, 0 deprecations, 100 notes (warnings and notes not shown; -w and --info show them).

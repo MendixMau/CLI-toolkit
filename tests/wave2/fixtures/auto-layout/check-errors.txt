@@ -1,0 +1,8 @@
+ErrKit.mpr: note: Mendix 11.17.0, MPR v2, read as 11.17.0.
+ErrKit.mpr: note: Read the project's files from the project directory.
+ErrKit.mpr: note: Storage issues:
+mendix check: storage issues: 0 errors, 0 warnings, 0 deprecations, 3 notes (notes not shown; --info shows them).
+ErrKit.mpr: note: Diagnostics:
+MyFirstModule.ACT_Broken/Action activity {6be7ba57-44bd-9617-914c-fb40eac84a30}: error: Undefined variable 'Nope'. [CE0109]
+MyFirstModule.ACT_Broken/Member change {61226acd-9b81-d6f8-f320-ea6d2833050b}/Microflows$MemberChange.attribute: error: The selected attribute 'MyFirstModule.X.Y' no longer exists. [CE7710]
+mendix check: diagnostics: 2 errors, 114 warnings, 0 deprecations, 2 notes (warnings and notes not shown; -w and --info show them).

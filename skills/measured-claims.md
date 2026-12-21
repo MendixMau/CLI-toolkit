@@ -174,7 +174,7 @@ journeys in a single invocation.
 
 **Recovery when the cap is hit mid-run** (field recipe, #567 — reported from one project's
 resume notes on a local run with Postgres, not re-measured here; on Mendix CLI the app runs through
-`(start-app! 'keep-data)` and the built-in DB, see `ham/DB-PERSISTENCE.md`). A restart does not help:
+the data-keeping start (`mendixcli-gotchas.md`) and the built-in DB, see `ham/DB-PERSISTENCE.md`). A restart does not help:
 the sessions are rows. On the **local test database only**, with no user you care about signed in:
 
 ```sql
@@ -200,7 +200,7 @@ worthless: it measures the empty fixture, not the app.
 The project's `deployment/data/database/` directory already held the data the app was built
 against, and the old engine's Docker build copied it into the build tree that is bind-mounted into the
 container. Switching the runtime's database type to match that on-disk database made it live at
-zero cost. On Mendix CLI, `(start-app! 'keep-data)` keeps the built-in database between runs; no Docker route. The runtime then confirmed *"No database sync needed"* — the schema matched the model.
+zero cost. On Mendix CLI, the data-keeping start (`mendixcli-gotchas.md`) keeps the built-in database between runs; no Docker route. The runtime then confirmed *"No database sync needed"* — the schema matched the model.
 
 Row counts from the recovered fixture, **from a single project, not replicated** — cited only as
 the order of magnitude a demo-scale fixture has:
@@ -271,14 +271,19 @@ the early ones carry a partial `output_tokens` (e.g. `[4, 2631]` — first recor
 
 **Rule: sum usage once per `message.id`, from that message's LAST record.** Deduplicating by id
 is right (summing every record double-counts); keeping the *first* record is the undercount.
-`bin/token-burn.sh` keeps the first record per id as of 2026-10-13, so its sub-agent output is
-low until that is fixed (a fix is in flight) — check its header before citing its output totals.
+Any token counter that keeps the first record per id undercounts sub-agent output: check which record it keeps before citing its totals.
 
 **Cost:** a field comparison of two builds (2026-09-29) briefly concluded "the other build writes
 2.4x more output" — an artefact of reading partial records in both builds' sub-agents. A
 measurement that compares per-role or sub-agent output is wrong in the direction of whichever
 side uses more sub-agents. Replicated on one machine only; the main-loop arm shows the effect is
 sub-agent-specific, not universal — re-measure on your harness version before citing a ratio.
+
+---
+
+## Measuring a build: `bin/meter.sh`
+
+Before you claim a toolkit change made builds cheaper or faster, run `bin/meter.sh <project> --transcripts <dir|file>` on the build before and after, and cite its numbers, not an estimate. It prints wall clock per phase from git (P-4, Stage 5, first release, after release; each boundary names the commit it chose, and `--mark` moves a wrong one); from the Claude Code transcripts, tool calls by type, file-write calls, output and cache-read tokens (once per `message.id`, §7), model, idle and wait/poll time, and skill files read; and the baseline words from `render-routing.sh --check`. Field run (2026-12-16) on pr-lean2: 26.5 / 154.6 / 108.9 / 217.7 min against the hand-set 27 / 154 / 109 / 218, and 732 calls, 484,296 output tokens, 370,264 cache-read per message, 85.6% idle against the research's own scripts. Two definitions differ from that research on purpose: a skill path inside a heredoc brief or an `echo` is not a read (the lead read 51 skill files, not 124), and every `sleep`/`pgrep` loop counts as waiting (321 min, not 263).
 
 ---
 

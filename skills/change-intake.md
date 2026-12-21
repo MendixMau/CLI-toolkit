@@ -35,5 +35,5 @@ Lead: CR/decision rows, S edits; helpers never write `PROJECT.md`. ba-agent: BRD
 ## Done when
 
 - N asks → N rows; decisions superseded, not edited.
-- Every CR script ran via `./bin/exec.sh --cr CR-NN`.
+- Every CR model change is committed with `CR-NN` in the message; the gate's model-commit WARN lists each `.mpr` commit naming no CR, plan row, finding/test id or `no-cr:` reason.
 - At a module gate, `Change log:` reads `PASS` or each listed row is named; none lack Closed-by evidence.

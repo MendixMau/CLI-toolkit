@@ -95,6 +95,8 @@ MD
   sleep 1
   printf '<html>\n' > "$b/architecture/blueprint.html"
   printf '<html>\n' > "$b/design/design-system.html"
+  # a design system that meets the Stage 3 floor (bin/lib/ds-floor.sh; captured, fixtures/ds-floor/CAPTURE.md)
+  cp "$(dirname "${BASH_SOURCE[0]}")/fixtures/ds-floor/purchase-requests.ds.css" "$b/design/ds.css"
   wf "$b/design/wireframes/Order_Overview.html" '  <p>Page parameter: none — list page</p>'
   wf "$b/design/wireframes/Order_Detail.html"   '  <p>Page parameter: Sales.Order</p>          <!-- Module.Entity, or: none — list page -->'
   printf '# Interaction model\n\n%s\n%s\n%s' "$ROLE_HOMES" "$INBOXES" "$PAGES" > "$b/design/interaction-model.md"

@@ -1,7 +1,7 @@
 # HAM port: the Mendix CLI fork of mxcli-project-toolkit
 
 Branch `ham` of a local clone of mxcli-project-toolkit, forked at `7d7594b0` (2026-11-05). Caught up with upstream master `80e5a41` on 2026-12-04 by a merge commit (see CHANGELOG-HAM.md), so later upstream syncs are an ordinary `git merge`. It has no `origin` and
-is never pushed. The engine for Stages 5 to 7 is **Mendix CLI 11.16.1** (formerly HAM, command `mendix`):
+is never pushed. The engine for Stages 5 to 7 is **Mendix CLI** (formerly HAM, command `mendix`; pinned to 0.9.0-beta and Mendix 11.18 since 2026-12-21, `ham/CLI-0.9-DIFF.md`; this paragraph describes the 11.16.1 port):
 `~/Mendix/engine/mendix-cli/mendix` (resolved by `project-bin/mendix-bin.sh`: `MENDIX_BIN`, then `MENDIX_ENGINE_DIR` default, then PATH), Java 25. Build and run need
 MxBuild 11.16.1 or a later 11.16 patch: Studio Pro 11.16.0 Beta is refused, and on macOS arm64 `download-toolchain` has no
 package (see CLI-11.16.1-DIFF.md). Kit round 4 is the port to these names; round 3 targets 11.16.0.
@@ -28,9 +28,9 @@ First user: arm H of the first build experiment (night of 2026-11-05).
 | `project-bin/mendix-gate.sh` | `check` runs `mendix check --gnu --fail-on error`. `build` runs `mendix create-portable-package -o` into a fresh mktemp dir outside the project (B-8 deleted a project once), checks the project still exists, then deletes the zip |
 | `project-bin/row.sh` | The per-row script file: lint, dry run, `body` for MCP. `apply` works only when no server holds the project. The `(save!)` is appended last |
 | `project-bin/mendix-constants.sh`, `run-settings.scm` | Write the MicroflowConstants custom setting again after a constant change (B-2). They use the harness `tools/mfconst-sync.scm` when it is present. `run-settings.scm` also adds the DB settings (B-3) for `--blank` projects |
-| `project-bin/app-run.sh` | `mendix run-app` in the background as the shell route (B-6: `start-app!` was MCP-only on 11.16.0; 11.16.1 lists it in `run-lisp` too). Ready line checked: "Application ready: running at" |
+| `project-bin/app-run.sh` | `mendix run-app` in the background as the shell route (B-6: `start-app!` was MCP-only on 11.16.0; 11.16.1 lists it in `run-lisp` too). Ready line checked: "Application ready: running at". Cut in lean-2 for `mendix run-app` (cut in this fork) |
 | `project-bin/mcp-call.py` | Scripted MCP calls that always send DELETE for their session (otherwise the server answers every later client with 409) |
-| `project-bin/mendixcli-pack.sh` (from ham-pack.sh) | Per-row context pack: brief, the server views and the inlined idioms |
+| `project-bin/mendixcli-pack.sh` (from ham-pack.sh) | Per-row context pack: brief, the server views and the inlined idioms. 0 of 7 builds used it (cut in this fork) |
 | `project-bin/journeys-lib.js` (from ham journeys/lib.js) | Playwright helpers. Installed as `tests/lib.js` |
 | agents: `build-agent` replaces `mdl-agent`; new `gate-agent`, `test-agent` (Sonnet) and `review-agent` (Opus) | Measured lesson: the lead lost 287 of about 500 minutes waiting on helpers. So the lead keeps the critical path, and Sonnet helpers do side work on their own branch and never merge, save or start the app |
 | `bin/init-project.sh` rewritten | No `mxcli init` and no wire-agents. Writes the scaffolds, CLAUDE.local.md, the 6 agents (placeholders filled), settings.json (merged denies + BG wait 0), .mcp.json (`mendix`, `${MENDIX_MCP_URL}`, Bearer `${MENDIX_MCP_TOKEN}`, merged), .mendix-port, bin/, tests/lib.js, scripts/, .gitignore. `--blank <App>` creates and fixes a blank app. Idempotent |
@@ -61,7 +61,8 @@ that no route is left dead.
 
 ## Assumptions (ASSUMED, nobody to ask)
 
-- The normal app start is MCP `(start-app! 'keep-data)` by the lead only, and `bin/app-run.sh` is the fallback. Reason:
+- The normal app start is MCP `(start-app!)` on CLI 0.0.11 and 0.9 (it keeps the data; 0.0.11 refuses `'keep-data`, MML2002) or
+  `(start-app! 'keep-data)` on 11.16.x (a bare start empties the database), by the lead only, and `mendix run-app` is the fallback. Reason:
   it keeps the data, reloads fast and returns the URL. `mendix run-app` does a full build on every start and starts
   with an empty database.
 - The gates run on the saved files beside the running server (verified on 11.16.0 for `mendix check`, `lisp run --check`,
@@ -91,7 +92,7 @@ The smoke caught one trap: `add-entity!` needs a symbol name (MML5009). It is no
 ## Not tested, open risks (updated 2026-11-18)
 
 - **Proved on Linux x64, 2026-11-18** (issue #12; table and exact output in `ham/SMOKE-LINUX-11.16.1.md`): Claude Code 2.1.327
-  over `.mcp.json` (read, apply, `(save!)`), `branch!` / `merge! 'check` / `merge!`, `start-app! 'keep-data` (data kept across a
+  over `.mcp.json` (read, apply, `(save!)`), `branch!` / `merge! 'check` / `merge!`, `start-app! 'keep-data` (11.16.1; 0.0.11 keeps data with a bare `(start-app!)`) (data kept across a
   restart, with a control), `run-microflow!`, one Playwright journey with `tests/lib.js`, `mendix-gate.sh check` and `build`.
 - **Still not tested:** macOS (the 2026-11-06 smoke above was the last run there); the page bundle loss after a warm rebuild
   (rc.10) on 11.16; Claude Code **interactive** approval flow of the project server (only `-p` was run); a helper branch with a

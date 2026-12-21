@@ -1,0 +1,91 @@
+mendix 0.0.11-beta  Mendix CLI reads, checks, converts and edits Mendix apps.
+
+Usage  mendix <group> <command> [arguments] [options]
+
+app: Check, convert, create, build, run and test an app
+  app check           Check the app for issues
+  app convert         Convert Mendix project
+  app create          Create a new Mendix project
+  app build           Build a portable application package with MxBuild
+  app run             Build and run the saved app locally until stopped
+  app test            Run native testflows in the saved app
+
+script: Run, check and format scripts
+  script run          Run a Scheme script against an app as one run
+  script repl         Open a Scheme prompt where every complete form is one run
+  script check        Report every problem of Scheme scripts before they run
+  script format       Format Scheme scripts in place
+
+mcp: An MCP server for agents
+  mcp serve           Serve MCP with the tools read and apply
+
+skills: The skills the MCP server teaches agents with
+  skills list         List the skills this engine teaches with
+  skills show         Show one skill, a reference file, or its index
+  skills search       Search skills and references by keywords
+
+toolchain: The toolchain each engine builds with
+  toolchain list      Show the toolchain each engine builds with
+  toolchain find      Find and save an installed Studio Pro for each version
+  toolchain set       Save a Studio Pro installation or toolchain
+  toolchain download  Download MxBuild from the Mendix CDN
+
+agents: The coding agents and Mendix CLI's MCP server in each
+  agents list         Show the coding agents and Mendix CLI's MCP server in each
+  agents setup        Set up the MCP server and the mendix skill in every agent found
+  agents remove       Remove the MCP server and the mendix skill setup made
+  agents doctor       Check that each agent's server runs this mendix and answers
+
+features: The Studio Pro features that change what Mendix CLI reports
+  features list       List the features of an engine's release with their states
+  features set        Save the person's state of a feature
+  features unset      Remove the person's state of a feature
+
+legacy: The commands of mx, with mx's lines, help and exit codes
+  legacy <command>    The 26 commands of mx; mendix help legacy lists them
+
+Engines
+  engines             List the Mendix versions this mendix holds an engine for
+
+Global options
+  --color <when>      auto, always or never. By default color shows on a terminal only; NO_COLOR and
+                      FORCE_COLOR change the default.
+  --engine <version>  Run the engine of this Mendix version, one of those this mendix holds; mendix
+                      engines lists them. MENDIX_ENGINE does the same.
+  -h, --help          Show this help.
+
+Exit codes
+  0    ok
+  1    completed, and the result needs attention; the command's exit table says what it means
+  2    the arguments are wrong
+  3    the input is not found
+  4    not a Mendix app file, or the file is damaged
+  5    the app is too old to open
+  6    the app is too new to open
+  7    the app is locked by another writer
+  9    an output can't be written
+  10   permission denied
+  11   configuration invalid
+  12   the toolchain is missing or invalid
+  13   the download failed
+  14   authentication failed
+  15   timed out
+  16   the app has errors
+  17   not supported on this platform or version
+  18   an internal error
+  130  stopped with Ctrl+C
+
+These codes mean the same in every command; a command group adds codes of its own, which mendix help
+<group> lists. The legacy group is an exception: its commands keep mx's codes and their meaning,
+which mendix legacy <command> --help lists.
+
+mendix <group> <command> --help shows a command's options and exit codes, mendix help <group> shows
+a group's commands and exit codes, one of app, script, mcp, skills, toolchain, agents, features or
+legacy, and mendix --version shows the version of Mendix CLI. An app is an .mpr file, a directory
+that holds exactly one, or an app package (.mpk). A package is unpacked once into a directory beside
+it named after it, or into --unpack-into. This mendix holds the engines of the Mendix versions
+11.12, 11.16, 11.17 and 11.18. It runs a command in the nearest engine: the oldest at or above the
+newest app the command opens, where legacy diff and legacy merge open several, else the latest. A
+command without an app runs in the latest. app convert and legacy convert run the engine --to names,
+or the latest. --engine <version> anywhere before --, or MENDIX_ENGINE, names another engine, and
+mendix engines lists them. Report problems at https://github.com/mendix/mendix-cli/issues.

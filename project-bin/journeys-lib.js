@@ -22,7 +22,7 @@ let browser;
 const sessions = { open: 0 };
 async function start() { browser = await pw().chromium.launch({ args: ['--use-mock-keychain', '--password-store=basic'] }); return browser; }
 // Hard bounds on teardown: a finished run hung 25 min in its final logout until killed (exit 143) with every
-// step already recorded PASS (field round 4, packtrack). Closing must never outlive the results.
+// step already recorded PASS (field round 4, sampleappa). Closing must never outlive the results.
 const CLOSE_TIMEOUT_MS = Number(process.env.CLOSE_TIMEOUT_MS || 20000);
 function bounded(p, ms, what) {
   let t;
@@ -41,6 +41,8 @@ async function login(user, pw) {   // pw: only for a user created at runtime; ne
   const page = await context.newPage();
   page.setDefaultTimeout(12000);
   page.on('dialog', d => d.accept().catch(() => {}));
+  // INTEGRITY_CAPTURE=1: record every request this page sends for the data-integrity pack (skills/data-integrity-pack.md).
+  if (process.env.INTEGRITY_CAPTURE) { try { require(path.join(ROOT, 'bin', 'integrity-lib.js')).attach(page, user); } catch (e) { record({ note: 'INTEGRITY_CAPTURE: ' + e.message }); } }
   for (let attempt = 0; attempt < 2; attempt++) {
     await page.goto(BASE + '/login.html', { waitUntil: 'networkidle' });
     await page.fill('#usernameInput', U[user] || user);
@@ -53,11 +55,12 @@ async function login(user, pw) {   // pw: only for a user created at runtime; ne
       return { context, page };
     } catch (e) {
       const body = await page.textContent('body').catch(() => '');
-      if (/maximum number of sessions|sign in failed/i.test(body) && attempt === 0) {
+      const said = await page.textContent('#loginMessage', { timeout: 2000 }).catch(() => '');   // the refusal itself, which a branded page can push past 200 chars
+      if (/maximum number of sessions|sign in failed|does not allow more users/i.test(said + ' ' + body) && attempt === 0) {
         record({ note: 'Login refused ("Sign in failed" on page; runtime log shows LicenseUtil.onNewSession = session limit); waited 60 s, retry once', user });
         await page.waitForTimeout(60000); continue;
       }
-      throw new Error('login failed for ' + user + ': ' + (body || '').replace(/\s+/g, ' ').slice(0, 200));
+      throw new Error('login failed for ' + user + ': ' + ((said ? said + ' | ' : '') + (body || '')).replace(/\s+/g, ' ').slice(0, 200));
     }
   }
 }
@@ -122,6 +125,41 @@ async function pickCombo(page, widgetName, text) {
   await opt.click({ timeout: 8000 });
   await page.waitForTimeout(500);
 }
+// Open a menu item by its caption. Atlas layouts render menu entries more than once (sidebar tree, collapsed rail, top
+// bar copy), so `locator(text).first()` can hit a hidden or covered copy and time out: pr-lean2 T-01, and three judge
+// videos in a row on purchase-requests-lean. This clicks the copy that is visible and on top at its centre; at phone
+// width it opens the sidebar first (the UI kit starts it closed). Returns the caption clicked; throws when none is.
+async function menu(page, caption) {
+  const esc = caption.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const items = page.locator('.region-sidebar a, .region-topbar a, .mx-navigationtree a, .mx-menubar a, .mx-navbar a, [role="menuitem"]')
+    .filter({ hasText: new RegExp('^\\s*' + esc + '\\s*$') });
+  const onTop = async () => {
+    for (let i = 0; i < await items.count(); i++) {
+      const it = items.nth(i);
+      if (!(await it.isVisible().catch(() => false))) continue;
+      const hit = await it.evaluate(el => { const r = el.getBoundingClientRect(); if (!r.width || !r.height) return false;
+        const at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !!at && (el.contains(at) || at.contains(el)); });
+      if (hit) return it;
+    }
+    return null;
+  };
+  let it = await onTop();
+  if (!it) {   // phone width: the sidebar is closed; open it with the layout's own toggle
+    const toggle = page.locator('.mx-name-sidebarToggle3, .toggle-btn').first();
+    if (await toggle.isVisible().catch(() => false)) { await toggle.click(); await page.waitForTimeout(500); it = await onTop(); }
+  }
+  if (!it) throw new Error(`menu: no visible, uncovered menu item "${caption}"`);
+  await it.click();
+  await settle(page, 1000);
+  return caption;
+}
+// Load the CURRENT page at a width. Resizing a loaded page measures the desktop render (the phone nav runs at load only):
+// pr-lean2 LOOK round 1 and its first phone fix were both judged on desktop-loaded pages. Use it before every 390 shot.
+async function atWidth(page, width, height) {
+  await page.setViewportSize({ width, height: height || (width < 768 ? 844 : 900) });
+  await page.reload({ waitUntil: 'networkidle' });
+  await settle(page, 1000);
+}
 // A step wrapper: runs fn, screenshots pass/fail, records the result.
 // A step that hangs is a named FAIL, not a stuck run (journey-proof.md): STEP_TIMEOUT_MS, default 120 s;
 // raise it in the environment for a step that waits out a timed window (unhappy-path-testing.md).
@@ -140,4 +178,4 @@ async function step(row, scenario, name, page, fn) {
   record({ row, scenario, step: name, result: ok ? 'PASS' : 'FAIL', evidence: ev, defect });
   return ok;
 }
-module.exports = { BASE, U, start, stop, login, logout, shot, record, loadState, saveState, goto, settle, errors, pickCombo, step, closeDialogs, SHOTS };
+module.exports = { BASE, U, start, stop, login, logout, shot, record, loadState, saveState, goto, settle, errors, pickCombo, menu, atWidth, step, closeDialogs, SHOTS };

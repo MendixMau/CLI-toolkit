@@ -28,6 +28,24 @@ reproduces the baseline.
 
 ---
 
+## The scaffold's shell — keep it
+
+`init-project.sh --blank` installed the UI starter kit (`<toolkit>/bin/ui-kit.sh`; an app made another way: run `<toolkit>/bin/ui-kit.sh <project-root>` once). The
+shell defects it prevents came back in LOOK and judge rounds of 7 of 9 field builds (X3 table, PR #72). It gives you:
+
+| You get | So do not |
+|---|---|
+| `AppShell.App_Layout`: sidebar with labels on desktop, closed at phone width, app title + signed-in user + Sign out in the top bar | build pages on `Atlas_Core.Atlas_Default`/`Atlas_TopBar` (the re-run moves them), or rebuild the top bar |
+| `bin/ui-starter.scm`, re-runnable: moves pages onto that layout, an icon per menu item, a badge class on every grid column whose attribute ends in `Status`/`State` | hand-assign icons or badge classes |
+| `theme/web/_ham-ui-kit.scss`: grid cells wrap, grids scroll inside their card under 1100 px, footers wrap, badge tones | edit it; your rules go in your own partial imported after it |
+| `tests/lib.js` `menu(page, caption)` and `atWidth(page, w)` | click menu text with `.first()`, or shoot 390 without reloading at 390 |
+
+Re-run the starter after any row that adds pages or menu items (its header has the command) and give each status
+key one line in your partial: `@include ham-status(Approved, success);` (tones: neutral, info, success, warning,
+danger, accent, muted). A wireframe that draws a top bar: copy `Atlas_TopBar` into AppShell the same way, before the
+re-run. Field proof: the same 8-column page on a stock blank app cut 72 of 72 cells at 390 and kept the sidebar open
+after a menu tap; with the kit, 0 of 72 and closed (`tests/wave2/fixtures/ui-kit/`).
+
 ## Step 0 — enumerate what already reaches this capability
 
 Before you build a page, or add a navigation item or button to open one, list the entry points
@@ -212,7 +230,7 @@ server skill for the form, do not guess one.
 
 **A page-view comparison is not a LOOK pass, and must never be accepted as one.** It cannot
 show where an element sits. The `look` obligation is discharged by a person or an agent opening
-the rendered page (`(start-app! 'keep-data)` through `apply`, then a Playwright screenshot), and
+the rendered page (data-keeping start, `mendixcli-gotchas.md`, through `apply`, then a Playwright screenshot), and
 writing down what it saw: one viewport (1280px; 390px too on a module's first page) after a page script,
 1280px and 390px at module review.
 

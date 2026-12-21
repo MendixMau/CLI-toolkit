@@ -1,0 +1,676 @@
+{
+ "id": "F004",
+ "title": "Partner agencies, onboarding and requests",
+ "modules": [
+  "Partners"
+ ],
+ "actors": [
+  "BankAdmin",
+  "BankStaff",
+  "Partner"
+ ],
+ "useCases": [
+  {
+   "id": "UC030",
+   "title": "Add and invite a partner",
+   "actors": [
+    "BankAdmin",
+    "BankStaff"
+   ],
+   "preconditions": [
+    "User is signed in with one of the listed roles"
+   ],
+   "postconditions": [
+    "Staff clicks Invite; status becomes Invited and a partner sign-in is created"
+   ],
+   "mainFlow": [
+    "1. Staff clicks New partner and enters name (unique), email (valid, unique), phone, quota, default location",
+    "2. Staff clicks Invite; status becomes Invited and a partner sign-in is created"
+   ],
+   "screens": [
+    "Partner_Overview",
+    "Partner_NewEdit",
+    "Partner_Detail"
+   ],
+   "routes": [],
+   "mdlRefs": []
+  },
+  {
+   "id": "UC031",
+   "title": "Partner submits application",
+   "actors": [
+    "Partner"
+   ],
+   "preconditions": [
+    "User is signed in with one of the listed roles"
+   ],
+   "postconditions": [
+    "Status becomes AwaitingReview"
+   ],
+   "mainFlow": [
+    "1. Partner user signs in on a phone and opens My agency",
+    "2. Partner completes agency type, address and program description and clicks Submit for review",
+    "3. Status becomes AwaitingReview"
+   ],
+   "screens": [
+    "Portal_Profile"
+   ],
+   "routes": [],
+   "mdlRefs": []
+  },
+  {
+   "id": "UC032",
+   "title": "Approve, deactivate, reactivate a partner",
+   "actors": [
+    "BankAdmin"
+   ],
+   "preconditions": [
+    "User is signed in with one of the listed roles"
+   ],
+   "postconditions": [
+    "Admin can Deactivate an approved partner and Reactivate it"
+   ],
+   "mainFlow": [
+    "1. Admin opens a partner awaiting review and clicks Approve (only allowed from AwaitingReview)",
+    "2. Admin can Deactivate an approved partner and Reactivate it"
+   ],
+   "screens": [
+    "Partner_Detail"
+   ],
+   "routes": [],
+   "mdlRefs": []
+  },
+  {
+   "id": "UC033",
+   "title": "Partner makes a request",
+   "actors": [
+    "Partner"
+   ],
+   "preconditions": [
+    "User is signed in with one of the listed roles"
+   ],
+   "postconditions": [
+    "A partner not approved sees why it cannot request"
+   ],
+   "mainFlow": [
+    "1. Approved partner taps New request",
+    "2. Partner adds items visible to partners with quantities and a comment",
+    "3. Partner submits; request is Pending; one line per item, quantity > 0, not empty",
+    "4. A partner not approved sees why it cannot request"
+   ],
+   "screens": [
+    "Portal_Home",
+    "Portal_RequestNew",
+    "Portal_RequestLine"
+   ],
+   "routes": [],
+   "mdlRefs": []
+  },
+  {
+   "id": "UC034",
+   "title": "Partner follows its requests",
+   "actors": [
+    "Partner"
+   ],
+   "preconditions": [
+    "User is signed in with one of the listed roles"
+   ],
+   "postconditions": [
+    "Partner sees own requests with status badges and opens one for lines and distribution status"
+   ],
+   "mainFlow": [
+    "1. Partner sees own requests with status badges and opens one for lines and distribution status"
+   ],
+   "screens": [
+    "Portal_Home",
+    "Portal_RequestDetail"
+   ],
+   "routes": [],
+   "mdlRefs": []
+  },
+  {
+   "id": "UC035",
+   "title": "Bank reviews requests",
+   "actors": [
+    "BankAdmin",
+    "BankStaff"
+   ],
+   "preconditions": [
+    "User is signed in with one of the listed roles"
+   ],
+   "postconditions": [
+    "Staff clicks Cancel with a reason (status Cancelled, locked) or Fulfil (see F005)"
+   ],
+   "mainFlow": [
+    "1. Staff opens Requests (pending and started first) and opens one",
+    "2. Staff clicks Cancel with a reason (status Cancelled, locked) or Fulfil (see F005)"
+   ],
+   "screens": [
+    "Request_Overview",
+    "Request_Detail",
+    "Request_Cancel"
+   ],
+   "routes": [],
+   "mdlRefs": []
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "Partner",
+   "module": "Partners",
+   "persistent": true,
+   "sourceOS": "partners",
+   "attributes": [
+    {
+     "name": "Name",
+     "type": "String",
+     "length": 200,
+     "mandatory": true
+    },
+    {
+     "name": "Email",
+     "type": "String",
+     "length": 200,
+     "mandatory": true
+    },
+    {
+     "name": "Phone",
+     "type": "String",
+     "length": 50,
+     "mandatory": false
+    },
+    {
+     "name": "Notes",
+     "type": "String",
+     "length": 2000,
+     "mandatory": false
+    },
+    {
+     "name": "Quota",
+     "type": "Integer",
+     "mandatory": false
+    },
+    {
+     "name": "Status",
+     "type": "Enumeration",
+     "values": [
+      "Uninvited",
+      "Invited",
+      "AwaitingReview",
+      "Approved",
+      "Deactivated"
+     ],
+     "mandatory": true
+    },
+    {
+     "name": "AgencyType",
+     "type": "String",
+     "length": 100,
+     "mandatory": false
+    },
+    {
+     "name": "Address",
+     "type": "String",
+     "length": 300,
+     "mandatory": false
+    },
+    {
+     "name": "ProgramDescription",
+     "type": "String",
+     "length": 2000,
+     "mandatory": false
+    },
+    {
+     "name": "SubmittedAt",
+     "type": "DateTime",
+     "mandatory": false
+    },
+    {
+     "name": "ApprovedAt",
+     "type": "DateTime",
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "Partner_DefaultLocation",
+     "target": "Inventory.StorageLocation",
+     "type": "ManyToOne",
+     "owner": "Partner"
+    }
+   ]
+  },
+  {
+   "name": "PartnerUser",
+   "module": "Partners",
+   "persistent": true,
+   "sourceOS": "users + users_roles (partner)",
+   "attributes": [],
+   "associations": [
+    {
+     "name": "PartnerUser_Partner",
+     "target": "Partner",
+     "type": "ManyToOne",
+     "owner": "PartnerUser"
+    }
+   ],
+   "generalization": "Administration.Account"
+  },
+  {
+   "name": "Request",
+   "module": "Partners",
+   "persistent": true,
+   "sourceOS": "requests",
+   "attributes": [
+    {
+     "name": "RequestNumber",
+     "type": "AutoNumber",
+     "mandatory": true
+    },
+    {
+     "name": "Status",
+     "type": "Enumeration",
+     "values": [
+      "Pending",
+      "Started",
+      "Fulfilled",
+      "Cancelled"
+     ],
+     "mandatory": true
+    },
+    {
+     "name": "Comments",
+     "type": "String",
+     "length": 2000,
+     "mandatory": false
+    },
+    {
+     "name": "CancelReason",
+     "type": "String",
+     "length": 1000,
+     "mandatory": false
+    },
+    {
+     "name": "RequestedAt",
+     "type": "DateTime",
+     "mandatory": true
+    },
+    {
+     "name": "TotalQuantity",
+     "type": "Integer",
+     "mandatory": true
+    }
+   ],
+   "associations": [
+    {
+     "name": "Request_Partner",
+     "target": "Partner",
+     "type": "ManyToOne",
+     "owner": "Request"
+    },
+    {
+     "name": "Request_Distribution",
+     "target": "Fulfilment.Distribution",
+     "type": "ManyToOne",
+     "owner": "Request"
+    }
+   ]
+  },
+  {
+   "name": "RequestLine",
+   "module": "Partners",
+   "persistent": true,
+   "sourceOS": "item_requests",
+   "attributes": [
+    {
+     "name": "Quantity",
+     "type": "Integer",
+     "mandatory": true
+    }
+   ],
+   "associations": [
+    {
+     "name": "RequestLine_Request",
+     "target": "Request",
+     "type": "ManyToOne",
+     "owner": "RequestLine"
+    },
+    {
+     "name": "RequestLine_Item",
+     "target": "Catalog.Item",
+     "type": "ManyToOne",
+     "owner": "RequestLine"
+    }
+   ]
+  }
+ ],
+ "microflows": [
+  {
+   "name": "ACT_Partner_Invite",
+   "module": "Partners",
+   "purpose": "Set Invited and create the partner user account",
+   "params": [
+    {
+     "name": "Partner",
+     "type": "Partners.Partner"
+    }
+   ],
+   "returns": "Boolean",
+   "pattern": "state-change",
+   "calls": [],
+   "validations": [
+    "Status Uninvited",
+    "Email valid"
+   ]
+  },
+  {
+   "name": "ACT_Partner_Submit",
+   "module": "Partners",
+   "purpose": "Partner submits its application",
+   "params": [
+    {
+     "name": "Partner",
+     "type": "Partners.Partner"
+    }
+   ],
+   "returns": "Boolean",
+   "pattern": "state-change",
+   "calls": [],
+   "validations": [
+    "Status Invited",
+    "AgencyType, Address, ProgramDescription filled"
+   ]
+  },
+  {
+   "name": "ACT_Partner_Approve",
+   "module": "Partners",
+   "purpose": "Approve",
+   "params": [
+    {
+     "name": "Partner",
+     "type": "Partners.Partner"
+    }
+   ],
+   "returns": "Boolean",
+   "pattern": "state-change",
+   "calls": [],
+   "validations": [
+    "Status AwaitingReview else 'is not waiting for approval'"
+   ]
+  },
+  {
+   "name": "ACT_Partner_Deactivate",
+   "module": "Partners",
+   "purpose": "Deactivate",
+   "params": [
+    {
+     "name": "Partner",
+     "type": "Partners.Partner"
+    }
+   ],
+   "returns": "Boolean",
+   "pattern": "state-change",
+   "calls": [],
+   "validations": [
+    "Status Approved"
+   ]
+  },
+  {
+   "name": "ACT_Partner_Reactivate",
+   "module": "Partners",
+   "purpose": "Reactivate",
+   "params": [
+    {
+     "name": "Partner",
+     "type": "Partners.Partner"
+    }
+   ],
+   "returns": "Boolean",
+   "pattern": "state-change",
+   "calls": [],
+   "validations": [
+    "Status Deactivated"
+   ]
+  },
+  {
+   "name": "ACT_Request_Submit",
+   "module": "Partners",
+   "purpose": "Validate and submit a partner request",
+   "params": [
+    {
+     "name": "Request",
+     "type": "Partners.Request"
+    }
+   ],
+   "returns": "Boolean",
+   "pattern": "validate-then-save",
+   "calls": [],
+   "validations": [
+    "Partner approved",
+    "At least one line",
+    "Quantity > 0",
+    "One line per item"
+   ]
+  },
+  {
+   "name": "ACT_Request_Cancel",
+   "module": "Partners",
+   "purpose": "Cancel with reason",
+   "params": [
+    {
+     "name": "Request",
+     "type": "Partners.Request"
+    }
+   ],
+   "returns": "Boolean",
+   "pattern": "state-change",
+   "calls": [],
+   "validations": [
+    "Status Pending or Started",
+    "Reason filled"
+   ]
+  }
+ ],
+ "pages": [
+  {
+   "name": "Partner_Overview",
+   "module": "Partners",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "Partners with status badges and filters",
+   "dataContext": "Partners.Partner",
+   "sections": [
+    "Status chips",
+    "Grid"
+   ],
+   "actions": [
+    "New partner"
+   ]
+  },
+  {
+   "name": "Partner_NewEdit",
+   "module": "Partners",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "Partner form popup",
+   "dataContext": "Partners.Partner",
+   "sections": [
+    "Contact",
+    "Settings"
+   ],
+   "actions": [
+    "Save"
+   ]
+  },
+  {
+   "name": "Partner_Detail",
+   "module": "Partners",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "Partner with status stepper, application, requests and distributions",
+   "dataContext": "Partners.Partner",
+   "sections": [
+    "Status stepper",
+    "Application",
+    "Requests",
+    "Distributions"
+   ],
+   "actions": [
+    "Invite",
+    "Approve",
+    "Deactivate",
+    "Reactivate",
+    "Edit"
+   ]
+  },
+  {
+   "name": "Request_Overview",
+   "module": "Partners",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "Bank request queue",
+   "dataContext": "Partners.Request",
+   "sections": [
+    "Status tabs",
+    "Grid"
+   ],
+   "actions": [
+    "Open"
+   ]
+  },
+  {
+   "name": "Request_Detail",
+   "module": "Partners",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "Request with lines and stock check",
+   "dataContext": "Partners.Request",
+   "sections": [
+    "Header",
+    "Lines with on hand"
+   ],
+   "actions": [
+    "Fulfil",
+    "Cancel"
+   ]
+  },
+  {
+   "name": "Portal_Home",
+   "module": "Partners",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default (phone-first)",
+   "purpose": "Partner home on phone: status card, my requests",
+   "dataContext": "Partners.Partner",
+   "sections": [
+    "Agency card",
+    "Requests list"
+   ],
+   "actions": [
+    "New request"
+   ]
+  },
+  {
+   "name": "Portal_RequestNew",
+   "module": "Partners",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "New request on phone",
+   "dataContext": "Partners.Request",
+   "sections": [
+    "Items",
+    "Comment"
+   ],
+   "actions": [
+    "Add item",
+    "ACT_Request_Submit"
+   ]
+  },
+  {
+   "name": "Portal_RequestDetail",
+   "module": "Partners",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "Request detail on phone",
+   "dataContext": "Partners.Request",
+   "sections": [
+    "Status",
+    "Lines"
+   ],
+   "actions": []
+  },
+  {
+   "name": "Portal_Profile",
+   "module": "Partners",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "Agency application form",
+   "dataContext": "Partners.Partner",
+   "sections": [
+    "Agency",
+    "Program"
+   ],
+   "actions": [
+    "ACT_Partner_Submit"
+   ]
+  },
+  {
+   "name": "Portal_RequestLine",
+   "module": "Partners",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "Request line popup on phone",
+   "dataContext": "Partners.RequestLine",
+   "sections": [
+    "Item",
+    "Quantity"
+   ],
+   "actions": [
+    "Save"
+   ]
+  },
+  {
+   "name": "Request_Cancel",
+   "module": "Partners",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "Cancel request popup with reason",
+   "dataContext": "Partners.Request",
+   "sections": [
+    "Reason"
+   ],
+   "actions": [
+    "ACT_Request_Cancel"
+   ]
+  }
+ ],
+ "integrations": [
+  {
+   "name": "Partner invitation email",
+   "type": "Email",
+   "stubName": "none",
+   "stubBehaviour": "No email: the invited partner's sign-in is created directly and shown to the bank",
+   "realTarget": "SMTP (out of scope)",
+   "apiDoc": "KB_flows.md F3"
+  }
+ ],
+ "openQuestions": [
+  {
+   "id": "Q-F004-1",
+   "question": "Family/child requests in scope?",
+   "status": "Resolved",
+   "answer": "No (auto-mode): quantity requests only"
+  },
+  {
+   "id": "Q-F004-2",
+   "question": "Recertification status?",
+   "status": "Resolved",
+   "answer": "Out (auto-mode): approved/deactivated cover the core lifecycle"
+  }
+ ],
+ "sourceKB": [
+  "KB_domain.md",
+  "KB_flows.md",
+  "KB_security.md"
+ ],
+ "provenance": "code-extracted"
+}

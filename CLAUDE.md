@@ -1,6 +1,6 @@
 # mxcli-project-toolkit — Claude Context
 
-> **Mendix CLI fork (branch `ham`, from 7d7594b0).** Stages P-4 run as written. Stages 5-7 run on Mendix CLI 11.16.1 (MCP `read`/`apply`, `mendix check`, `mendix create-portable-package`): follow `skills/mendixcli-build-loop.md` and route with `ROUTING-MENDIXCLI.md`. Every mxcli/MDL/Studio Pro step below Stage 4 is replaced; what was cut and why is in `HAM-PORT.md`.
+> **Mendix CLI fork (branch `ham`, from 7d7594b0).** Stages P-4 run as written. Stages 5-7 run on Mendix CLI 0.0.11-beta (pinned, `ham/INSTALL-CLI.md`; engines 11.12/11.16/11.17; MCP `read`/`apply` with Scheme, `mendix app check`, `mendix app build`): follow `skills/mendixcli-build-loop.md` and route with `ROUTING-MENDIXCLI.md`. Every mxcli/MDL/Studio Pro step below Stage 4 is replaced; what was cut and why is in `HAM-PORT.md`.
 
 ## What this repo is
 Shared skills, stage-gate tooling, and learnings for **Mendix migration and development projects**.
@@ -34,7 +34,7 @@ All gate decisions land in the consuming project's `PROJECT.md`, marked `CONFIRM
 
 ## Key skills and when to load them
 
-Load skill files **on demand when the task calls for it** — not all upfront. Full routing table: `README.md` → "When to use which skill". The always-on set (`README.md` → "Baseline routing"; routed by `bin/lib/skill-routing.tsv`) is `query-the-model.md` plus, on the Mendix CLI route, `mendixcli-gotchas.md`: the gotcha ledger replaces `bug-logs/mxcli-bugs.md`, `bin/bug-lookup.sh`, `bin/mdl-rules.sh` and the MDL preflight skills (cut, `LEAN.md`). (cut in this fork)
+Load skill files **on demand when the task calls for it** — not all upfront. Full routing table: `README.md` → "When to use which skill". The always-on set (`README.md` → "Baseline routing"; routed by `bin/lib/skill-routing.tsv`) is per stage and role (`bin/render-routing.sh --check` prints it); on the Mendix CLI route it includes `mendixcli-gotchas.md` at Stages 5–7, and `query-the-model.md` is on demand since the 2026-12 trim (its rule is one line in `mendixcli-build-loop.md` and `interview-protocol.md`): the gotcha ledger replaces `bug-logs/mxcli-bugs.md`, `bin/bug-lookup.sh`, `bin/mdl-rules.sh` and the MDL preflight skills (cut, `LEAN.md`). (cut in this fork)
 
 | Task | Read this file |
 |------|---------------|
@@ -73,7 +73,7 @@ git clone https://github.com/MendixMau/mxcli-project-toolkit.git ~/Mendix/mxcli-
 ```
 Each project scaffolded with `bin/init-project.sh` gets the **Baseline routing** table rendered into its `CLAUDE.local.md` (kept current by `bin/sync-project.sh`); its `CLAUDE.md` carries only a short pointer to that file, never a copy of the table (`skills/bootstrap-project.md` Step 2). Only a project with no `CLAUDE.local.md` convention copies the table from `README.md` into `CLAUDE.md` directly. For a self-contained handoff, use a git submodule.
 
-**Company-specific material never lives here either** — own conventions, client-named learnings, house lint rules, approved MPKs go to a *company brain*, a private repo instantiated from `templates/company-brain/` (`$MXTK_COMPANY_BRAIN`, see `ROUTING-MENDIXCLI.md`). The public toolkit never cites one; its skill and CI check were cut (`LEAN.md`).
+**Company-specific material never lives here either** — own conventions, client-named learnings, house lint rules, approved MPKs go to a *company brain*, a private repo (`$MXTK_COMPANY_BRAIN`; its `templates/company-brain/` starter was cut in lean-2, see `ROUTING-MENDIXCLI.md`). The public toolkit never cites one; its skill and CI check were cut (`LEAN.md`).
 
 **Project output never lives here** — `analysis/`, `sources/`, `knowledge-base/`, `*.mpr` are gitignored. A project's build plan, `PROJECT.md`, and session notes live in that project's own repo; promote reusable patterns into `skills/learned-*.md` instead of accumulating project docs here.
 

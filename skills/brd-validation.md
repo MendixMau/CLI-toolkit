@@ -194,6 +194,15 @@ exits 2 rather than failing every screen: that BRD predates the convention, and 
 
 Record the result under this check's section in `validation-report.md` like any other finding.
 
+### 9. Business invariants and conflicting rules
+
+`bin/integrity-plan.sh <project> --brd-only` reads every BRD's `businessInvariants` (`brd-generation.md`). Done when
+it exits 0: at least one invariant, each naming its write actions (an ownership rule its `ownerAttribute`), and no
+`DECISION NEEDED:` line — a rule that sets a value absolutely while other actions move it carries the PROJECT.md
+decision as `decision`. A `CONFLICTING RULE?:` line is BRD text that reads that way with no invariant written yet:
+write the invariant, then ask. Bad: `"Set stock to counted quantity per line"` beside `"Add a signed quantity to the
+stock level"`, no decision; the build did exactly that and a finalize erased the shipments made during the count.
+
 ### The mechanical subset — `bin/brd-report.sh`, for BRDs with no pipeline
 
 A requirements-driven, documents or greenfield BRD has no pipeline and so no `node run.js`

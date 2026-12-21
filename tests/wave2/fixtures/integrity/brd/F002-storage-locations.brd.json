@@ -1,0 +1,681 @@
+{
+ "id": "F002",
+ "title": "Storage locations, stock, transfers and audits",
+ "modules": [
+  "Inventory"
+ ],
+ "actors": [
+  "BankAdmin",
+  "BankStaff"
+ ],
+ "useCases": [
+  {
+   "id": "UC010",
+   "title": "Manage storage locations",
+   "actors": [
+    "BankAdmin",
+    "BankStaff"
+   ],
+   "preconditions": [
+    "User is signed in with one of the listed roles"
+   ],
+   "postconditions": [
+    "Admin deactivates an empty location; a location with stock cannot be deactivated"
+   ],
+   "mainFlow": [
+    "1. Staff opens Locations",
+    "2. Staff adds or edits a location (name unique, address, warehouse type, square footage)",
+    "3. Admin deactivates an empty location; a location with stock cannot be deactivated"
+   ],
+   "screens": [
+    "StorageLocation_Overview",
+    "StorageLocation_NewEdit"
+   ],
+   "routes": [],
+   "mdlRefs": []
+  },
+  {
+   "id": "UC011",
+   "title": "See stock at a location",
+   "actors": [
+    "BankAdmin",
+    "BankStaff"
+   ],
+   "preconditions": [
+    "User is signed in with one of the listed roles"
+   ],
+   "postconditions": [
+    "System shows every item with quantity, minimum and a low badge, plus total units"
+   ],
+   "mainFlow": [
+    "1. Staff opens a location",
+    "2. System shows every item with quantity, minimum and a low badge, plus total units"
+   ],
+   "screens": [
+    "StorageLocation_Detail"
+   ],
+   "routes": [],
+   "mdlRefs": []
+  },
+  {
+   "id": "UC012",
+   "title": "See stock across locations",
+   "actors": [
+    "BankAdmin",
+    "BankStaff"
+   ],
+   "preconditions": [
+    "User is signed in with one of the listed roles"
+   ],
+   "postconditions": [
+    "System lists stock levels per item and location with low-stock filter"
+   ],
+   "mainFlow": [
+    "1. Staff opens Stock",
+    "2. System lists stock levels per item and location with low-stock filter"
+   ],
+   "screens": [
+    "StockLevel_Overview"
+   ],
+   "routes": [],
+   "mdlRefs": []
+  },
+  {
+   "id": "UC013",
+   "title": "Transfer stock between locations",
+   "actors": [
+    "BankAdmin",
+    "BankStaff"
+   ],
+   "preconditions": [
+    "User is signed in with one of the listed roles"
+   ],
+   "postconditions": [
+    "Completed transfers are read-only"
+   ],
+   "mainFlow": [
+    "1. Staff clicks New transfer, picks from and to (different) locations",
+    "2. Staff adds item lines with quantities",
+    "3. Staff clicks Complete transfer; system checks stock at from for every line and moves the quantities in one transaction",
+    "4. Completed transfers are read-only"
+   ],
+   "screens": [
+    "Transfer_Overview",
+    "Transfer_NewEdit",
+    "Transfer_Detail",
+    "LineItem_NewEdit"
+   ],
+   "routes": [],
+   "mdlRefs": []
+  },
+  {
+   "id": "UC014",
+   "title": "Audit a location",
+   "actors": [
+    "BankAdmin"
+   ],
+   "preconditions": [
+    "User is signed in with one of the listed roles"
+   ],
+   "postconditions": [
+    "Admin clicks Finalize and confirms; system sets each stock level to the counted quantity, records the difference and locks the audit"
+   ],
+   "mainFlow": [
+    "1. Admin starts an audit for a location; system creates one line per item in stock with the system quantity",
+    "2. Admin enters counted quantities and may save and resume",
+    "3. Admin clicks Finalize and confirms; system sets each stock level to the counted quantity, records the difference and locks the audit"
+   ],
+   "screens": [
+    "Audit_Overview",
+    "Audit_Start",
+    "Audit_Count",
+    "Audit_Detail"
+   ],
+   "routes": [],
+   "mdlRefs": []
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "StorageLocation",
+   "module": "Inventory",
+   "persistent": true,
+   "sourceOS": "storage_locations",
+   "attributes": [
+    {
+     "name": "Name",
+     "type": "String",
+     "length": 100,
+     "mandatory": true
+    },
+    {
+     "name": "Address",
+     "type": "String",
+     "length": 300,
+     "mandatory": true
+    },
+    {
+     "name": "WarehouseType",
+     "type": "Enumeration",
+     "values": [
+      "ResidentialSpace",
+      "OfficeOrCommercial",
+      "WarehouseWithLoadingBay"
+     ],
+     "mandatory": true
+    },
+    {
+     "name": "SquareFootage",
+     "type": "Integer",
+     "mandatory": false
+    },
+    {
+     "name": "Active",
+     "type": "Boolean",
+     "mandatory": true
+    },
+    {
+     "name": "TotalUnits",
+     "type": "Integer",
+     "mandatory": true
+    }
+   ],
+   "associations": []
+  },
+  {
+   "name": "StockLevel",
+   "module": "Inventory",
+   "persistent": true,
+   "sourceOS": "inventory_items + events",
+   "attributes": [
+    {
+     "name": "Quantity",
+     "type": "Integer",
+     "mandatory": true
+    }
+   ],
+   "associations": [
+    {
+     "name": "StockLevel_StorageLocation",
+     "target": "StorageLocation",
+     "type": "ManyToOne",
+     "owner": "StockLevel"
+    },
+    {
+     "name": "StockLevel_Item",
+     "target": "Catalog.Item",
+     "type": "ManyToOne",
+     "owner": "StockLevel"
+    }
+   ]
+  },
+  {
+   "name": "LineItem",
+   "module": "Inventory",
+   "persistent": true,
+   "sourceOS": "line_items",
+   "attributes": [
+    {
+     "name": "Quantity",
+     "type": "Integer",
+     "mandatory": true
+    }
+   ],
+   "associations": [
+    {
+     "name": "LineItem_Item",
+     "target": "Catalog.Item",
+     "type": "ManyToOne",
+     "owner": "LineItem"
+    },
+    {
+     "name": "LineItem_Donation",
+     "target": "Inbound.Donation",
+     "type": "ManyToOne",
+     "owner": "LineItem"
+    },
+    {
+     "name": "LineItem_Purchase",
+     "target": "Inbound.Purchase",
+     "type": "ManyToOne",
+     "owner": "LineItem"
+    },
+    {
+     "name": "LineItem_Transfer",
+     "target": "Transfer",
+     "type": "ManyToOne",
+     "owner": "LineItem"
+    },
+    {
+     "name": "LineItem_Distribution",
+     "target": "Fulfilment.Distribution",
+     "type": "ManyToOne",
+     "owner": "LineItem"
+    }
+   ]
+  },
+  {
+   "name": "Transfer",
+   "module": "Inventory",
+   "persistent": true,
+   "sourceOS": "transfers",
+   "attributes": [
+    {
+     "name": "TransferDate",
+     "type": "DateTime",
+     "mandatory": true
+    },
+    {
+     "name": "Comment",
+     "type": "String",
+     "length": 500,
+     "mandatory": false
+    },
+    {
+     "name": "Status",
+     "type": "Enumeration",
+     "values": [
+      "Draft",
+      "Completed"
+     ],
+     "mandatory": true
+    }
+   ],
+   "associations": [
+    {
+     "name": "Transfer_From",
+     "target": "StorageLocation",
+     "type": "ManyToOne",
+     "owner": "Transfer"
+    },
+    {
+     "name": "Transfer_To",
+     "target": "StorageLocation",
+     "type": "ManyToOne",
+     "owner": "Transfer"
+    }
+   ]
+  },
+  {
+   "name": "Audit",
+   "module": "Inventory",
+   "persistent": true,
+   "sourceOS": "audits",
+   "attributes": [
+    {
+     "name": "Status",
+     "type": "Enumeration",
+     "values": [
+      "InProgress",
+      "Finalized"
+     ],
+     "mandatory": true
+    },
+    {
+     "name": "StartedAt",
+     "type": "DateTime",
+     "mandatory": true
+    },
+    {
+     "name": "FinalizedAt",
+     "type": "DateTime",
+     "mandatory": false
+    },
+    {
+     "name": "Comment",
+     "type": "String",
+     "length": 500,
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "Audit_StorageLocation",
+     "target": "StorageLocation",
+     "type": "ManyToOne",
+     "owner": "Audit"
+    }
+   ]
+  },
+  {
+   "name": "AuditLine",
+   "module": "Inventory",
+   "persistent": true,
+   "sourceOS": "line_items (Audit) + adjustments",
+   "attributes": [
+    {
+     "name": "SystemQuantity",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "CountedQuantity",
+     "type": "Integer",
+     "mandatory": false
+    },
+    {
+     "name": "Difference",
+     "type": "Integer",
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "AuditLine_Audit",
+     "target": "Audit",
+     "type": "ManyToOne",
+     "owner": "AuditLine"
+    },
+    {
+     "name": "AuditLine_Item",
+     "target": "Catalog.Item",
+     "type": "ManyToOne",
+     "owner": "AuditLine"
+    }
+   ]
+  },
+  {
+   "name": "AuditStart",
+   "module": "Inventory",
+   "persistent": false,
+   "sourceOS": "audits_controller new form",
+   "attributes": [],
+   "associations": [
+    {
+     "name": "AuditStart_StorageLocation",
+     "target": "StorageLocation",
+     "type": "ManyToOne",
+     "owner": "AuditStart"
+    }
+   ]
+  }
+ ],
+ "microflows": [
+  {
+   "name": "SUB_Stock_Change",
+   "module": "Inventory",
+   "purpose": "Add a signed quantity to the stock level of item at location, creating it when absent; refuses to go below zero; keeps Item.OnHandTotal and StorageLocation.TotalUnits in step",
+   "params": [
+    {
+     "name": "Item",
+     "type": "Catalog.Item"
+    },
+    {
+     "name": "Location",
+     "type": "Inventory.StorageLocation"
+    },
+    {
+     "name": "Delta",
+     "type": "Integer"
+    }
+   ],
+   "returns": "Boolean",
+   "pattern": "stock-ledger",
+   "calls": [],
+   "validations": [
+    "Resulting quantity >= 0"
+   ]
+  },
+  {
+   "name": "ACT_Transfer_Complete",
+   "module": "Inventory",
+   "purpose": "Validate and move stock for every line, set Completed",
+   "params": [
+    {
+     "name": "Transfer",
+     "type": "Inventory.Transfer"
+    }
+   ],
+   "returns": "Boolean",
+   "pattern": "check-then-move-stock",
+   "calls": [],
+   "validations": [
+    "From and To set and different",
+    "At least one line",
+    "Line quantity > 0",
+    "Enough stock at From per item"
+   ]
+  },
+  {
+   "name": "ACT_Audit_Start",
+   "module": "Inventory",
+   "purpose": "Create an InProgress audit with one line per stock level at the location",
+   "params": [
+    {
+     "name": "Location",
+     "type": "Inventory.StorageLocation"
+    }
+   ],
+   "returns": "Inventory.Audit",
+   "pattern": "create",
+   "calls": [],
+   "validations": []
+  },
+  {
+   "name": "ACT_Audit_Finalize",
+   "module": "Inventory",
+   "purpose": "Set stock to counted quantity per line, store difference, lock",
+   "params": [
+    {
+     "name": "Audit",
+     "type": "Inventory.Audit"
+    }
+   ],
+   "returns": "Boolean",
+   "pattern": "state-change",
+   "calls": [],
+   "validations": [
+    "Status InProgress",
+    "Every line has a counted quantity >= 0"
+   ]
+  },
+  {
+   "name": "ACT_StorageLocation_Deactivate",
+   "module": "Inventory",
+   "purpose": "Deactivate an empty location",
+   "params": [
+    {
+     "name": "Location",
+     "type": "Inventory.StorageLocation"
+    }
+   ],
+   "returns": "Boolean",
+   "pattern": "state-change",
+   "calls": [],
+   "validations": [
+    "TotalUnits = 0"
+   ]
+  }
+ ],
+ "pages": [
+  {
+   "name": "StorageLocation_Overview",
+   "module": "Inventory",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "Location cards/grid with units",
+   "dataContext": "Inventory.StorageLocation",
+   "sections": [
+    "Grid"
+   ],
+   "actions": [
+    "New",
+    "Open"
+   ]
+  },
+  {
+   "name": "StorageLocation_NewEdit",
+   "module": "Inventory",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "Location form popup",
+   "dataContext": "Inventory.StorageLocation",
+   "sections": [
+    "Form"
+   ],
+   "actions": [
+    "Save",
+    "Cancel"
+   ]
+  },
+  {
+   "name": "StorageLocation_Detail",
+   "module": "Inventory",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "Location with its stock",
+   "dataContext": "Inventory.StorageLocation",
+   "sections": [
+    "Header KPIs",
+    "Stock grid"
+   ],
+   "actions": [
+    "Edit",
+    "Start audit",
+    "New transfer"
+   ]
+  },
+  {
+   "name": "StockLevel_Overview",
+   "module": "Inventory",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "All stock levels with low filter",
+   "dataContext": "Inventory.StockLevel",
+   "sections": [
+    "Filters",
+    "Grid"
+   ],
+   "actions": []
+  },
+  {
+   "name": "Transfer_Overview",
+   "module": "Inventory",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "Transfers list",
+   "dataContext": "Inventory.Transfer",
+   "sections": [
+    "Grid"
+   ],
+   "actions": [
+    "New transfer"
+   ]
+  },
+  {
+   "name": "Transfer_NewEdit",
+   "module": "Inventory",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "Draft transfer with lines",
+   "dataContext": "Inventory.Transfer",
+   "sections": [
+    "From/To",
+    "Lines"
+   ],
+   "actions": [
+    "Add line",
+    "ACT_Transfer_Complete"
+   ]
+  },
+  {
+   "name": "Transfer_Detail",
+   "module": "Inventory",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "Completed transfer read-only",
+   "dataContext": "Inventory.Transfer",
+   "sections": [
+    "Header",
+    "Lines"
+   ],
+   "actions": []
+  },
+  {
+   "name": "Audit_Overview",
+   "module": "Inventory",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "Audits with status badges",
+   "dataContext": "Inventory.Audit",
+   "sections": [
+    "Grid"
+   ],
+   "actions": [
+    "Start audit"
+   ]
+  },
+  {
+   "name": "Audit_Count",
+   "module": "Inventory",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "Count entry for an in-progress audit",
+   "dataContext": "Inventory.Audit",
+   "sections": [
+    "Header",
+    "Count lines"
+   ],
+   "actions": [
+    "Save",
+    "ACT_Audit_Finalize"
+   ]
+  },
+  {
+   "name": "Audit_Detail",
+   "module": "Inventory",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "Finalized audit with differences",
+   "dataContext": "Inventory.Audit",
+   "sections": [
+    "Header",
+    "Lines with difference"
+   ],
+   "actions": []
+  },
+  {
+   "name": "Audit_Start",
+   "module": "Inventory",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "Start audit popup (pick location)",
+   "dataContext": "Inventory.AuditStart",
+   "sections": [
+    "Location"
+   ],
+   "actions": [
+    "ACT_Audit_Start"
+   ]
+  },
+  {
+   "name": "LineItem_NewEdit",
+   "module": "Inventory",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "Item line popup used by donation, purchase, transfer and distribution forms",
+   "dataContext": "Inventory.LineItem",
+   "sections": [
+    "Item",
+    "Quantity"
+   ],
+   "actions": [
+    "Save"
+   ]
+  }
+ ],
+ "integrations": [],
+ "openQuestions": [
+  {
+   "id": "Q-F002-1",
+   "question": "Keep event-sourced inventory?",
+   "status": "Resolved",
+   "answer": "No (auto-mode): direct StockLevel updates in one transaction per document; the event history is migrated as opening balances (Stage 7)"
+  }
+ ],
+ "sourceKB": [
+  "KB_domain.md",
+  "KB_flows.md"
+ ],
+ "provenance": "code-extracted"
+}
