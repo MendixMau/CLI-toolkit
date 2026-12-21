@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PurchaseRequest_Detail — wireframe</title>
+<link rel="stylesheet" href="../ds.css">
+</head>
+<body data-route="purchase-request-detail">
+<div class="wf-contract">
+  <p>Page parameter: PurchaseRequests.PurchaseRequest</p>
+  <p>Reached from: row of PurchaseRequest_Overview; row of PurchaseRequest_MyOverview; row of "Ready to order" on Dashboard; after Submit on PurchaseRequest_NewEdit</p>
+  <p>Drawn as role: Finance — demo_finance, PR-00013 (Approved)</p>
+</div>
+<div class="shell">
+  <nav class="region-sidebar">
+    <div class="app-name">Purchase Requests</div>
+    <a href="Dashboard.html">Dashboard</a>
+    <a href="PurchaseRequest_MyOverview.html">My requests</a>
+    <a class="active" href="PurchaseRequest_Overview.html">All requests</a>
+  </nav>
+  <main class="region-content">
+    <div class="page-header">
+      <h1>PR-00013 Lab server cluster <span class="badge badge-approved">Approved</span> <span class="badge badge-band">Band 3</span></h1>
+      <div class="btn-row">
+        <a class="btn" href="PurchaseRequest_NewEdit.html" data-bind="edit">Edit</a>
+        <a class="btn btn-primary" href="PurchaseRequest_Order.html" data-bind="order">Place order</a>
+        <button class="btn btn-success" data-bind="receive">Confirm receipt</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="form-grid">
+        <div class="form-group"><span class="control-label">Requester</span><div class="form-control-static">J. Jansen</div></div>
+        <div class="form-group"><span class="control-label">Cost centre</span><div class="form-control-static">CC-200 R&amp;D</div></div>
+        <div class="form-group"><span class="control-label">Needed by</span><div class="form-control-static">15 Jan 2027</div></div>
+        <div class="form-group"><span class="control-label">Submitted on</span><div class="form-control-static">05 Dec 2026</div></div>
+        <div class="form-group span-2"><span class="control-label">Justification</span><div class="form-control-static">Current lab servers are out of support; new test programme starts Q1.</div></div>
+        <div class="form-group"><span class="control-label">Supplier suggestion</span><div class="form-control-static">Lenovo</div></div>
+        <div class="form-group"><span class="control-label">Total (EUR)</span><div class="form-control-static"><b>41,250.00</b></div></div>
+      </div>
+      <p class="text-detail">Order block (shown when Ordered/Received): PO number, supplier, ordered on, received on.</p>
+    </div>
+    <div class="card">
+      <h3>Line items</h3>
+      <table class="datagrid">
+        <thead><tr><th>Description</th><th class="hide-phone">Category</th><th class="num">Qty</th><th class="num hide-phone">Unit price</th><th class="num">Line total</th></tr></thead>
+        <tbody>
+          <tr><td>Rack server</td><td class="hide-phone">Hardware</td><td class="num">3</td><td class="num hide-phone">12,500.00</td><td class="num">37,500.00</td></tr>
+          <tr><td>Installation</td><td class="hide-phone">Services</td><td class="num">1</td><td class="num hide-phone">3,750.00</td><td class="num">3,750.00</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Approval history</h3>
+      <ul class="timeline">
+        <li><b>Approver — Approved</b> · A. de Vries · 05 Dec 2026 14:02<br><span class="text-detail">Needed for the test programme.</span></li>
+        <li><b>SeniorApprover — Approved</b> · K. Smit · 06 Dec 2026 09:40<br><span class="text-detail">OK.</span></li>
+        <li><b>Finance — Approved</b> · demo_finance · 07 Dec 2026 11:15<br><span class="text-detail">Within Q1 budget.</span></li>
+      </ul>
+      <div class="empty-state">Empty state: "No decisions yet." (Draft, or Submitted before the first step)</div>
+    </div>
+  </main>
+</div>
+
+<div class="wf-note">
+  <p><b>Data source:</b> root data view = page parameter <code>PurchaseRequest</code>, <code>ReadOnlyStyle: Text</code> (BR-03). Lines: list over <code>LineItem_PurchaseRequest</code>. History: list view over <code>ApprovalDecision_PurchaseRequest</code>, sort DecidedOn asc. Requesters only reach their own (BR-10).</p>
+  <p><b>Role visibility:</b> all roles. Buttons, by role and status:</p>
+  <ul>
+    <li>Edit — owner and Status = Draft → PurchaseRequest_NewEdit(PurchaseRequest)</li>
+    <li>Place order — Finance and Status = Approved → PurchaseRequest_Order(PurchaseRequest) popup → <code>ACT_PurchaseRequest_Order</code></li>
+    <li>Confirm receipt — (owner or Finance) and Status = Ordered → confirm → <code>ACT_PurchaseRequest_Receive</code> (sets Received, ReceivedOn); page refreshes in place</li>
+    <li>Rejected: show RejectionReason under the title; no actions (copy is out of scope)</li>
+  </ul>
+  <p><b>390px:</b> buttons wrap below the title; details one column; lines grid hides Category, Unit price.</p>
+  <table class="bind">
+    <tr><th>Element</th><th>Mendix widget</th><th>Datasource</th><th>Conditional</th></tr>
+    <tr><td>Header fields</td><td>Text (renders as text)</td><td>Title, Status, Band, Requester, CostCenter, NeededBy, SubmittedOn, Justification, SupplierSuggestion, TotalAmount, PONumber, Supplier, OrderedOn, ReceivedOn, RejectionReason</td><td>order block: Status in (Ordered, Received)</td></tr>
+    <tr><td>Line items</td><td>Data grid 2 (read-only)</td><td>LineItem_PurchaseRequest</td><td>—</td></tr>
+    <tr><td>Approval history</td><td>List view</td><td>ApprovalDecision_PurchaseRequest: Step, Decision, Comment, DecidedByName, DecidedOn</td><td>—</td></tr>
+    <tr data-row="edit"><td>Edit</td><td>Action button (show page)</td><td>PurchaseRequest_NewEdit</td><td>owner, Draft</td></tr>
+    <tr data-row="order"><td>Place order</td><td>Action button (show popup)</td><td>PurchaseRequest_Order</td><td>Finance, Approved</td></tr>
+    <tr data-row="receive"><td>Confirm receipt</td><td>Action button (call microflow, confirm)</td><td>ACT_PurchaseRequest_Receive</td><td>owner or Finance, Ordered</td></tr>
+  </table>
+</div>
+</body>
+</html>

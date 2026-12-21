@@ -17,8 +17,8 @@
 # name was the cause; design-audit.js loaded an empty corpus from design/ds.css. The app
 # shipped the framework's default theme. Three readers, three name rules — now one.
 #
-# The JavaScript mirror is resolveDesignCss() in project-tests/e2e/design-audit.js; change both
-# together. Bash 3.2 compatible; grep -o / tr / sed only (macOS, Git Bash, Linux).
+# Upstream also mirrors it as resolveDesignCss() in project-tests/e2e/design-audit.js, which this
+# fork cut with the e2e engine (lean-2). Bash 3.2 compatible; grep -o / tr / sed only (macOS, Git Bash, Linux).
 
 # mxtk_design_css_links <design-system.html> — print each LOCAL stylesheet the page links,
 # resolved against the page's directory, one per line, in document order. Remote (http:, https:,

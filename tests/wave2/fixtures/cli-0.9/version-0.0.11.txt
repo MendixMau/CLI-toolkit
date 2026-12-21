@@ -1,0 +1,2 @@
+mendix 0.0.11-beta (2026-12-15), reading and writing projects as Mendix 11.18.0, MPR v2
+Report problems at https://github.com/mendix/mendix-cli/issues

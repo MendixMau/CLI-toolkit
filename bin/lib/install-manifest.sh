@@ -64,7 +64,7 @@ MXTK_AGENTS_STAGE_BUILD="build-agent.md gate-agent.md test-agent.md review-agent
 # they are the reverse check below being right for the third time. All three read a PROJECT:
 # mdlsource/<phase>/done- prefixes, .claude/loop/verify/<Module>/summary.tsv, docs/BUILD-LOG.md,
 # architecture/build-plan.md. None of them can run from the toolkit clone. Yet:
-#   - close-task.sh — which IS installed — resolves done-drift-check.sh as its own SIBLING
+#   - close-task.sh (cut in lean-2 with claude-hooks/) resolved done-drift-check.sh as its own SIBLING
 #     ("$(dirname "${BASH_SOURCE[0]}")/done-drift-check.sh", :86). In every wired project that
 #     sibling was absent, so the drift backstop skills/iterative-build-loop.md:49 describes as
 #     "surfaced automatically by close-task.sh" surfaced nothing, silently.
@@ -129,13 +129,16 @@ MXTK_AGENTS_STAGE_BUILD="build-agent.md gate-agent.md test-agent.md review-agent
 # runs it per module (informational; see project-bin/mf-canvas-facts.py header).
 # model-scope.py joined on 2026-10-21: it imports mxpatch.py (and through it mxunit_bson.py) from
 # its own directory. It puts back units a write changed only in XPath whitespace (mxcli#1596).
-# mendix-bin.sh joined on 2026-11-25: mendix-gate/-serve, app-run and row source it as their sibling
+# mendix-bin.sh joined on 2026-11-25: mendix-gate/-serve and row source it as their sibling
 # (resolve_mendix_bin, find_project_mpr), so sync must refresh it with them; init already installed it.
 # judge-app.sh, judge-video.js, judge-report.js + judge-report.template.html joined on 2026-12-11 (skills/build-judge.md): the judge
 # agent runs them in the project; the report pair reads its template from its own directory.
+# demo-coverage.js joined on 2026-12-16: the project runs it at Stage 6 (obligation demo-coverage); it requires tests/lib.js.
+# integrity-lib.js joined on 2026-12-21: the project runs it at Stage 6 (obligation integrity; skills/data-integrity-pack.md).
 # _design-css.sh joined on 2026-12-15 (upstream #856): check-design-reaches-app.sh sources it as its
 # sibling (which file is the design system stylesheet); gate-check.sh sources the toolkit copy.
-MXTK_PROJECT_BIN="process-map.js process-map.template.html assemble-prototype.js prototype-route.js check-prototype-links.js _common.sh _design-css.sh _claims.sh look-ledger.sh look-shots.js harness-scan.sh check-root-clean.sh coverage-preflight.sh progress-report.py done-drift-check.sh render-improvement-register.sh check-design-portability.sh check-design-reaches-app.sh check-staged-secrets.sh mendix-serve.sh mendix-gate.sh row.sh app-run.sh mendix-constants.sh mcp-call.py run-settings.scm mendix-linux mendix-container.sh mendix-java.sh mendix-bin.sh mendix-postgres-run.sh judge-app.sh judge-video.js judge-report.js judge-report.template.html"
+# wireframe-pairs.js joined on 2026-12-16 (visual round, module-review.md 4d): the signed-off wireframe beside the built page.
+MXTK_PROJECT_BIN="process-map.js process-map.template.html assemble-prototype.js prototype-route.js check-prototype-links.js _common.sh _design-css.sh _claims.sh look-ledger.sh look-shots.js harness-scan.sh check-root-clean.sh coverage-preflight.sh progress-report.py done-drift-check.sh render-improvement-register.sh check-design-portability.sh check-design-reaches-app.sh check-staged-secrets.sh mendix-serve.sh mendix-gate.sh row.sh mendix-constants.sh mcp-call.py run-settings.scm ui-starter.scm layout-app.scm mendix-linux mendix-container.sh mendix-java.sh mendix-bin.sh mendix-postgres-run.sh judge-app.sh judge-video.js judge-report.js judge-report.template.html demo-coverage.js wireframe-pairs.js warm-app.sh fast-look.sh model-impact.py look-capture.js look-dom-check.js look-tiles.js fast-look-packet.py integrity-lib.js"
 
 # Files in project-bin/ that are deliberately NOT installed into projects. The reverse check
 # below flags anything named by NEITHER list, so a new file in project-bin/ has to be either
@@ -146,7 +149,7 @@ MXTK_PROJECT_BIN="process-map.js process-map.template.html assemble-prototype.js
 # installed because a PROJECT runs it. report-disposition-check.sh is run by gate-check.sh out of
 # the toolkit clone, so a project copy would be a second copy nothing calls — which is how the
 # per-script lists drifted in the first place.
-MXTK_PROJECT_BIN_NOINSTALL="report-disposition-check.sh coverage-check-all.sh ts-sync.sh journeys-lib.js ham-linux.Dockerfile mendixcli-pack.sh"  # mendixcli-pack.sh: installed verbatim by init-project.sh (it finds the toolkit itself: MXTK_ROOT, beside it, or PROJECT.md Toolkit:); kept off this list so sync does not drift-check copies an older init wrote with a baked-in path. journeys-lib.js: init installs it as tests/lib.js. ham-linux.Dockerfile: the image source, built from the toolkit clone. gate-check.sh runs it from the TOOLKIT clone ($TOOLKIT_DIR/project-bin/, gate-check.sh:2149), never from a project copy — installing it would create a second copy nothing calls; coverage-check-all.sh is run by review-module.sh through its _tool lookup (beside it, then the toolkit clone), so a project copy is optional and nothing calls it from bin/; ts-sync.sh is a toolkit-side transplant helper marked UNPROVEN and SUPERSEDED in its header (#381)
+MXTK_PROJECT_BIN_NOINSTALL="report-disposition-check.sh coverage-check-all.sh ts-sync.sh journeys-lib.js ham-linux.Dockerfile _position.sh"  # _position.sh: sourced from the toolkit clone by bin/gate-check.sh, bin/status.sh and bin/lib/entry-mode.sh. journeys-lib.js: init installs it as tests/lib.js. ham-linux.Dockerfile: the image source, built from the toolkit clone. gate-check.sh runs it from the TOOLKIT clone ($TOOLKIT_DIR/project-bin/, gate-check.sh:2149), never from a project copy — installing it would create a second copy nothing calls; coverage-check-all.sh is run by review-module.sh through its _tool lookup (beside it, then the toolkit clone), so a project copy is optional and nothing calls it from bin/; ts-sync.sh is a toolkit-side transplant helper marked UNPROVEN and SUPERSEDED in its header (#381)
 
 # --- Starlark lint rules -----------------------------------------------------------------
 # Copied from toolkit lint-rules/ into <project>/.claude/lint-rules/. Two lists, because the
@@ -205,29 +208,9 @@ MXTK_LINT_RENAMES="conv020_action_user_feedback.star CONV020 mxtk_ux003_action_u
 # delivered or declared undelivered. README.md is documentation, not a rule.
 MXTK_LINT_RULES_NOINSTALL="README.md STOCK-HASHES.txt STOCK-HASHES-BUNDLED.txt"
 
-# --- verification engine ------------------------------------------------------------------
-# Copied from toolkit project-tests/e2e/ into <project>/tests/e2e/. This is the journey-proof
-# engine: the five shipped rungs, the two design rungs, the report pipeline, and their
-# selftests. Unlike MXTK_PROJECT_BIN these are .js into a nested directory, not flat shell
-# scripts into bin/ — which is precisely why they never travelled before. The toolkit has
-# shipped project-bin/verify-module.sh for weeks; verify-module.sh drives journey-runner.js,
-# and journey-runner.js existed in exactly one project. A conductor and no orchestra: on a
-# fresh project the first instrument exits 2 and the whole gate reads as fault.
-#
-# The split is the engine/config line drawn in project.config.template.js. Everything named
-# here must be portable with NO edits; anything that knows the project's name, pages, menu or
-# credentials belongs in that template instead. Two known violations of that line are logged
-# in the commit that added this and are NOT fixed here: helpers.js:473-540 hardcodes one app's
-# AI-assistant widget names (wants a cfg.copilot block), and helpers.js dismissModal uses a
-# literal .mx-name-closeButton.
-#
-# project.config.template.js is listed separately because it is the one file a project is
-# EXPECTED to edit — installing it over an edited copy would silently revert the port.
-MXTK_PROJECT_TESTS="config.js helpers.js settle.js scope-ensure.js otel.js journey-runner.js named-controls.js journey-runner.selftest.js journey-rung4-scope.test.js monkey.js monkey.selftest.js page-audit.js page-audit-rules.js design-audit.js full-app-walkthrough.js report-normalize.js report-render.js review-report.js demo-polish.js demo-polish.selftest.js example.journey.json link-proxy.js exactly-once.js link-proxy.selftest.js"
-MXTK_PROJECT_TESTS_TEMPLATE="project.config.template.js"
-
-# Deliberately not installed. Same contract as the lists above.
-MXTK_PROJECT_TESTS_NOINSTALL=""
+# --- verification engine: cut in lean-2 ------------------------------------------------------
+# project-tests/e2e/ (journey-runner, page-audit, design-audit, …) was installed into 7 of 7 field
+# builds and required by 0 test files; journeys use tests/lib.js (project-bin/journeys-lib.js).
 
 # --- self-check: subsets must cover the whole agent list -------------------------------
 _mxtk_manifest_check() {
@@ -350,41 +333,6 @@ _mxtk_manifest_check_lint() {
 }
 
 
-# --- self-check: the verification engine, both directions ---------------------------------
-# Same forward/reverse pair as project-bin, for the same reason. The reverse half matters more
-# here than anywhere else in this file: the failure that created MXTK_PROJECT_TESTS was a whole
-# directory of instruments that no manifest named, so nothing warned and nothing shipped.
-_mxtk_manifest_check_tests() {
-  local here dir f missing="" unnamed="" p
-  here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-  dir="$here/../../project-tests/e2e"
-  [ -d "$dir" ] || return 0
-  for f in $MXTK_PROJECT_TESTS $MXTK_PROJECT_TESTS_TEMPLATE; do
-    [ -f "$dir/$f" ] || missing="$missing $f"
-  done
-  if [ -n "$missing" ]; then
-    echo "install-manifest.sh: MXTK_PROJECT_TESTS names files not in project-tests/e2e/:" >&2
-    echo "  $missing" >&2
-    echo "  Either add the file or remove the name — a manifest that lies installs nothing." >&2
-    return 1
-  fi
-  for p in "$dir"/*.js; do
-    [ -f "$p" ] || continue
-    f="$(basename "$p")"
-    case " $MXTK_PROJECT_TESTS $MXTK_PROJECT_TESTS_TEMPLATE $MXTK_PROJECT_TESTS_NOINSTALL " in
-      *" $f "*) continue ;;
-    esac
-    unnamed="$unnamed $f"
-  done
-  if [ -n "$unnamed" ]; then
-    echo "install-manifest.sh: project-tests/e2e/ holds file(s) named by NEITHER list:" >&2
-    echo " $unnamed" >&2
-    echo "  They install into no project at all. Add each to MXTK_PROJECT_TESTS, or to" >&2
-    echo "  MXTK_PROJECT_TESTS_NOINSTALL with a reason. This is a warning, not a failure." >&2
-  fi
-  return 0
-}
-
 _mxtk_manifest_check
 _mxtk_manifest_check_bin
 _mxtk_manifest_check_lint
@@ -416,77 +364,6 @@ _mxtk_manifest_check_lint_wiring() {
 }
 _mxtk_manifest_check_lint_wiring
 _mxtk_manifest_check_bin_unnamed
-_mxtk_manifest_check_tests
-
-# --- self-check: the e2e engine is actually WIRED to a caller ------------------------------
-# Exactly the lint-rules wiring failure, one directory over. It WAS live: bin/install-tests.sh
-# shipped the whole journey-proof engine and neither init-project.sh nor sync-project.sh called
-# it (verified 2026-08-19: zero matches in each), so a freshly wired project had no tests/e2e/ at
-# all and every journey rung of verify-module.sh faulted with "not installed" — the harness
-# reporting itself broken.
-#
-# FIXED 2026-08-20: init-project.sh calls it after the crash-net loop, sync-project.sh in its
-# section 4b. Both are the shipped script, not a copy of its loop.
-#
-# NOW A HARD FAILURE, as this comment said it should become "in the same commit that adds the
-# call to both scripts". The reason it was only a warning was that a fatal check would have
-# aborted every script sourcing this manifest — including the installers that had to carry the
-# fix. That is no longer the situation, and the lint-rules twin directly above hard-fails for
-# precisely this reason: the wiring is present, so its ABSENCE is a regression, not a to-do.
-_mxtk_manifest_check_tests_wiring() {
-  _here="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd)"
-  [ -f "$_here/../install-tests.sh" ] || return 0
-  _unwired=""
-  for _c in init-project.sh sync-project.sh; do
-    [ -f "$_here/../$_c" ] || continue
-    grep -q 'install-tests.sh' "$_here/../$_c" || _unwired="$_unwired $_c"
-  done
-  [ -z "$_unwired" ] && return 0
-  echo "install-manifest.sh: the e2e engine is shipped but NOT WIRED into:$_unwired" >&2
-  echo "  Add: \"\$TOOLKIT/bin/install-tests.sh\" \"\$PROJECT_DIR\"" >&2
-  echo "  Until then a wired project has no tests/e2e/ and every journey rung faults." >&2
-  echo "  (Workaround for an existing project: bin/check-requirements.sh --fix)" >&2
-  return 1
-}
-_mxtk_manifest_check_tests_wiring
-
-# --- self-check: every instrument the template DECLARES has a script behind it --------------
-# The third form of the same disease, and the one that stayed invisible longest, because the
-# reference is not in a manifest list at all — it is a `script:` string inside a config template.
-#
-# Measured 2026-08-20. project.config.template.js declared TWO instruments whose scripts have
-# never existed in this repo — `git log --all --diff-filter=A` finds no commit that ever added
-# either `full-app-walkthrough.js` or `mobile-fieldscan.js`. report-normalize.js meanwhile treats
-# `full-app-walkthrough` as a real, expected slot and asserts that no instrument is silently
-# absent. So every project scaffolded from the template inherited a reference to a script nobody
-# wrote, and the harness dutifully reported the APPLICATION at fault for it. A real run against
-# PROJECT-A (a 6-module migration, 611 checks) recorded, verbatim: "tests/e2e/artifacts/findings.json does
-# not exist — the instrument did not run, or ran without writing." Nothing was misconfigured. A
-# sibling project hand-authored its own walkthrough because the toolkit never shipped one.
-#
-# Forward-only, and a HARD failure, for the same reason as _mxtk_manifest_check_bin: a declaration
-# that names a missing file installs nothing and warns nobody. There is no reverse half — a script
-# that exists without being declared is caught by _mxtk_manifest_check_tests above.
-#
-# Commented-out slots are deliberately ignored: commenting one out is how you legitimately park an
-# instrument that has no script yet, and mobile-fieldscan is parked exactly that way today.
-_mxtk_manifest_check_walkthroughs() {
-  _here="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd)"
-  _tpl="$_here/../../project-tests/e2e/$MXTK_PROJECT_TESTS_TEMPLATE"
-  _dir="$_here/../../project-tests/e2e"
-  [ -f "$_tpl" ] || return 0
-  _phantom=""
-  for _s in $(grep -o "^[^/]*script: *'[^']*'" "$_tpl" 2>/dev/null | sed "s/.*script: *'\([^']*\)'.*/\1/"); do
-    [ -f "$_dir/$_s" ] || _phantom="$_phantom $_s"
-  done
-  [ -z "$_phantom" ] && return 0
-  echo "install-manifest.sh: project.config.template.js declares instrument script(s) that do not exist:" >&2
-  echo " $_phantom" >&2
-  echo "  Write the script, or comment the slot out until it exists. A declared-but-missing" >&2
-  echo "  instrument does not read as 'not built yet' — it reports the APPLICATION as faulty." >&2
-  return 1
-}
-_mxtk_manifest_check_walkthroughs
 
 # --- toolkit-owned stubs (check-agent.md) ----------------------------------------------------
 # A template carrying MXTK_OWN_MARKER has no slots a person fills, so is_pure_stub (which keys on

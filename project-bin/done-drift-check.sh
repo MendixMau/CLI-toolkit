@@ -21,7 +21,7 @@
 # USAGE
 #   done-drift-check.sh [project-dir]      # defaults to the git root / cwd
 #
-# Exit 0 always (informational) — wired into close-task.sh's output; never gates a run.
+# Exit 0 always (informational) — was wired into close-task.sh's output (cut in lean-2); run it by hand; never gates a run.
 
 set -uo pipefail
 

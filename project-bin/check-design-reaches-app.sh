@@ -122,7 +122,7 @@ fi
 rel() { case "$1" in "$(pwd)"/*) printf '%s' "${1#"$(pwd)"/}" ;; *) printf '%s' "$1" ;; esac; }
 
 # The design system stylesheet is the CSS design/design-system.html links, else design/ds.css,
-# else design/design-system.css — _design-css.sh, the one rule Stage 3, Stage 5 and design-audit
+# else design/design-system.css — _design-css.sh, the one rule Stage 3 and Stage 5
 # share (#856: a design/_ds.css the showcase linked passed Stage 3 and was never found here, so
 # this obligation stayed owed for a whole build). A copy installed beside no _design-css.sh keeps
 # the old fixed names.

@@ -26,7 +26,7 @@
 #
 # ALIASES. `attended` = steering and `unattended` = auto, accepted in every source (env, the
 # session file, PROJECT.md, --set) under the same parse rules, with one stderr note. Output is
-# always the canonical name, so readers (claude-hooks/hooks/interview-gate.sh) never see an
+# always the canonical name, so readers never see an
 # alias. Why: CLAUDE.md, the runbook and intake Q9 taught `Interview mode: unattended` while
 # this script knew only the three names, so a project that opted in as documented silently
 # ran as steering.

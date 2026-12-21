@@ -1,5 +1,0 @@
-.leakguard-deny
-*.mpr
-mprcontents/
-node_modules/
-.DS_Store

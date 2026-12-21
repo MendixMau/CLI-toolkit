@@ -1,0 +1,25 @@
+ERROR: The project cannot be deployed, because it contains errors.
+ERROR at Catalog, Page 'Kit_NewEdit', Entity (path) of data grid 2 'componentGrid': No access to entity 'Catalog.KitComponent' for user role 'Administrator' (with role 'Admin' in module 'Catalog').
+ERROR at Catalog, Page 'Kit_NewEdit', Columns/1/Attribute of columns (1/2) of data grid 2 'componentGrid': No read access to association 'KitComponent_Item' in entity 'Catalog.KitComponent' for user role 'Administrator' (with role 'Admin' in module 'Catalog').
+ERROR at Catalog, Page 'Kit_NewEdit', Columns/2/Attribute of columns (2/2) of data grid 2 'componentGrid': No read access to attribute 'Quantity' in entity 'Catalog.KitComponent' for user role 'Administrator' (with role 'Admin' in module 'Catalog').
+ERROR at Catalog, Page 'Kit_NewEdit', Value of text template parameter {1} of columns (2/2) of data grid 2 'componentGrid': No read access to attribute 'Quantity' in entity 'Catalog.KitComponent' for user role 'Administrator' (with role 'Admin' in module 'Catalog').
+ERROR at Catalog, Page 'KitComponent_NewEdit', Entity (path) of data view 'componentDataView': No access to entity 'Catalog.KitComponent' for user role 'Administrator' (with role 'Admin' in module 'Catalog').
+ERROR at Catalog, Page 'KitComponent_NewEdit', Entity of combo box 'compItemComboBox': No read access to association 'KitComponent_Item' in entity 'Catalog.KitComponent' for user role 'Administrator' (with role 'Admin' in module 'Catalog').
+ERROR at Catalog, Page 'KitComponent_NewEdit', Value of text box [Quantity]: No read access to attribute 'Quantity' in entity 'Catalog.KitComponent' for user role 'Administrator' (with role 'Admin' in module 'Catalog').
+ERROR at Catalog, Page 'Kit_NewEdit', Entity (path) of data grid 2 'componentGrid': No access to entity 'Catalog.KitComponent' for user role 'BankAdmin' (with role 'Admin' in module 'Catalog').
+ERROR at Catalog, Page 'Kit_NewEdit', Columns/1/Attribute of columns (1/2) of data grid 2 'componentGrid': No read access to association 'KitComponent_Item' in entity 'Catalog.KitComponent' for user role 'BankAdmin' (with role 'Admin' in module 'Catalog').
+ERROR at Catalog, Page 'Kit_NewEdit', Columns/2/Attribute of columns (2/2) of data grid 2 'componentGrid': No read access to attribute 'Quantity' in entity 'Catalog.KitComponent' for user role 'BankAdmin' (with role 'Admin' in module 'Catalog').
+ERROR at Catalog, Page 'Kit_NewEdit', Value of text template parameter {1} of columns (2/2) of data grid 2 'componentGrid': No read access to attribute 'Quantity' in entity 'Catalog.KitComponent' for user role 'BankAdmin' (with role 'Admin' in module 'Catalog').
+ERROR at Catalog, Page 'Kit_NewEdit', Entity (path) of data grid 2 'componentGrid': No access to entity 'Catalog.KitComponent' for user role 'BankStaff' (with role 'User' in module 'Catalog').
+ERROR at Catalog, Page 'Kit_NewEdit', Columns/1/Attribute of columns (1/2) of data grid 2 'componentGrid': No read access to association 'KitComponent_Item' in entity 'Catalog.KitComponent' for user role 'BankStaff' (with role 'User' in module 'Catalog').
+ERROR at Catalog, Page 'Kit_NewEdit', Columns/2/Attribute of columns (2/2) of data grid 2 'componentGrid': No read access to attribute 'Quantity' in entity 'Catalog.KitComponent' for user role 'BankStaff' (with role 'User' in module 'Catalog').
+ERROR at Catalog, Page 'Kit_NewEdit', Value of text template parameter {1} of columns (2/2) of data grid 2 'componentGrid': No read access to attribute 'Quantity' in entity 'Catalog.KitComponent' for user role 'BankStaff' (with role 'User' in module 'Catalog').
+ERROR at Catalog, Page 'KitComponent_NewEdit', Entity (path) of data view 'componentDataView': No access to entity 'Catalog.KitComponent' for user role 'BankAdmin' (with role 'Admin' in module 'Catalog').
+ERROR at Catalog, Page 'KitComponent_NewEdit', Entity of combo box 'compItemComboBox': No read access to association 'KitComponent_Item' in entity 'Catalog.KitComponent' for user role 'BankAdmin' (with role 'Admin' in module 'Catalog').
+ERROR at Catalog, Page 'KitComponent_NewEdit', Value of text box [Quantity]: No read access to attribute 'Quantity' in entity 'Catalog.KitComponent' for user role 'BankAdmin' (with role 'Admin' in module 'Catalog').
+ERROR at Catalog, Page 'KitComponent_NewEdit', Entity (path) of data view 'componentDataView': No access to entity 'Catalog.KitComponent' for user role 'BankStaff' (with role 'User' in module 'Catalog').
+ERROR at Catalog, Page 'KitComponent_NewEdit', Entity of combo box 'compItemComboBox': No read access to association 'KitComponent_Item' in entity 'Catalog.KitComponent' for user role 'BankStaff' (with role 'User' in module 'Catalog').
+ERROR at Catalog, Page 'KitComponent_NewEdit', Value of text box [Quantity]: No read access to attribute 'Quantity' in entity 'Catalog.KitComponent' for user role 'BankStaff' (with role 'User' in module 'Catalog').
+Writing list of app errors...
+ * App errors written to file '/tmp/mendix-gate.L0y3w0/app.errors.json'
+BUILD FAILED

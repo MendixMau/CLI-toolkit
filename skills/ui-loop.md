@@ -165,10 +165,9 @@ what make it cheap. The look then showed that a class set on the page changed no
 not the page, decides the form orientation: the first row of the table below, met on the first attempt.
 
 On Mendix CLI the loop per page is: `read` dry run, `apply`, `(save!)`, `bin/mendix-gate.sh check`, then
-`(start-app! 'keep-data)` through `apply` (the lead's MCP client only, see `dispatching.md`), journey to the page,
-screenshot, four questions. No Mendix CLI equivalent for the old watch loop (`run --local --watch`, hot reload,
-`--watch-compat`) and no Docker reload route: **assume every model change needs the restart** until you have seen a
-specific kind of change reach the screen without one. `(app-status)` says whether the app runs.
+0.x: `(start-app!)`; 11.16.x: `(start-app! 'keep-data)` through `apply` (the lead's MCP client only, see `dispatching.md`), journey to the page,
+screenshot, four questions. No watch loop (`run --local --watch`, `--watch-compat`) and no Docker route: **every
+model change needs a `start-app!`**; on a running 0.x app it reloads in ~7 s (`mendixcli-gotchas.md`). `(app-status)` says whether the app runs.
 
 **A stale runtime looks like a defect.** Before diagnosing any of these right after a save, restart the app
 and re-run once:
@@ -179,7 +178,7 @@ and re-run once:
 - 404s on `dist/...` or `deployment/web/pages/...` after an SCSS or page edit;
 - a microflow that still behaves as before your change.
 
-**Restart only your own app.** `bin/app-run.sh` and `(start-app! 'keep-data)` act on this project's app only; never
+**Restart only your own app.** `mendix app run` and `start-app!` act on this project's app only; never
 stop a process found by name or pattern. If a human may be using the app, say so in chat **before** restarting; the
 trial licence's own 2 to 4 h stop is a restart too. When a human reports "it keeps signing me out", compare the
 runtime log (`(app-log 'error)` and the start lines) with the restart times first. That is a **timing match**; sessions

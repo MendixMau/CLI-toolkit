@@ -20,6 +20,10 @@
 #                                           # (same download the headless container build
 #                                           # uses; cached at ~/.mxcli/mxbuild/).
 #   bin/doctor.sh --install --yes <dir>     # skip the confirmation (unattended/agent runs)
+#                                           # HAM fork (a project without ./mxcli): --install instead offers the
+#                                           # pinned Mendix CLI (Mendix's install script), `mendix toolchain download
+#                                           # <the app's version>` and `mendix agents setup` (after its dry run);
+#                                           # section "Mendix CLI (HAM route)". Same plan-then-consent rule.
 #   bin/doctor.sh --no-docker [<project-dir>] # skip the container-runtime probe (or
 #                                           # MXTK_DOCTOR_SKIP_DOCKER=1). The probe is bounded
 #                                           # anyway: MXTK_DOCKER_PROBE_SECS (default 8) — a
@@ -1075,7 +1079,7 @@ esac
 
 # Mendix CLI (HAM fork): the binary every project-bin script will use, and its version. Resolution is
 # project-bin/mendix-bin.sh (MENDIX_BIN, then ${MENDIX_ENGINE_DIR:-~/Mendix/engine}/mendix-cli/mendix, then PATH, then
-# ~/.local/bin/mendix from the channel installer, ham/INSTALL-CLI.md).
+# ~/.local/bin/mendix from the install script, ham/INSTALL-CLI.md).
 _mb="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../project-bin/mendix-bin.sh"
 if [ -f "$_mb" ]; then
   if _mbl="$(bash "$_mb" 2>&1)"; then ok "$_mbl"; else warn "$_mbl"; fi
@@ -1107,6 +1111,126 @@ elif [ "$_spawn_ms" -gt "${MXTK_SPAWN_WARN_MS:-30}" ]; then
   note "this report names a way around it that needs nobody's permission."
 else
   ok "process start cost: ${_spawn_ms} ms each"
+fi
+
+# --- Mendix CLI (the HAM route): binary, pin, JDK, MxBuild, agents --------------------------------
+# What a Stage 5-7 session on this fork needs, checked in the order it fails: the CLI (MENDIX_BIN, the engine dir, PATH,
+# ~/.local/bin, and the folder the install script and the Studio Pro 11.18 installer unpack to: project-bin/mendix-bin.sh),
+# its version against the kit's pin (MXTK_CLI_PIN 0.9.0-beta; 0.0.11 still works, the scripts branch per version), the
+# JDK of the app (25 for 11.16+), MxBuild for the app's engine (`mendix toolchain list`; on Linux `mendix toolchain
+# download <version>`, 816 MB / 11 s for 11.18.0 on the field box), and the agent setup (`mendix agents setup --dry-run`
+# exits 1 while changes are pending). DENO_NO_UPDATE_CHECK=1: MxBuild 11.18's Deno asks dl.deno.land on every build.
+# MC_ROUTE=0 when the project carries an ./mxcli (the cut mxcli route): then the old --install below runs instead.
+MC_ROUTE=1
+if [ -n "$PROJECT_DIR" ] && { [ -e "$PROJECT_DIR/mxcli" ] || [ -e "$PROJECT_DIR/mxcli.exe" ]; } && [ ! -f "$PROJECT_DIR/bin/mendix-gate.sh" ]; then MC_ROUTE=0; fi
+MC_INSTALL_URL="${MENDIX_CLI_INSTALL_URL:-https://artifacts.rnd.mendix.com/mendix-cli/channels/install.sh}"
+mc_bounded() {  # mc_bounded <secs> <cmd...>: run with a time cap when timeout exists
+  _mcs=$1; shift
+  if command -v timeout >/dev/null 2>&1; then timeout "$_mcs" "$@"; else "$@"; fi
+}
+mc_app_version() {  # the app's Mendix version from its .mpr (_MetaData), else empty
+  _mca=""; for _f in "$PROJECT_DIR"/*.mpr "$PROJECT_DIR"/app/*.mpr "$PROJECT_DIR"/apps/*/*.mpr; do [ -f "$_f" ] && { _mca=$_f; break; }; done
+  [ -n "$_mca" ] || return 0
+  _mcp="$(command -v python3 || command -v python || true)"; [ -n "$_mcp" ] || return 0  # portability-ok: optional probe, degrades to the pin
+  "$_mcp" -c "import sqlite3,sys,os,urllib.request as u
+print(sqlite3.connect('file:'+u.pathname2url(os.path.abspath(sys.argv[1]))+'?mode=ro',uri=True).execute('select _ProductVersion from _MetaData').fetchone()[0])" "$_mca" 2>/dev/null | head -1 | tr -d '\r'
+}
+if [ "$MC_ROUTE" = 1 ] && [ -f "$_mb" ]; then
+  head_ "Mendix CLI (HAM route)"
+  # shellcheck disable=SC1090
+  . "$_mb"; resolve_mendix_bin >/dev/null 2>&1 || true
+  MC_VER=""; MC_NEED_CLI=0; MC_NEED_TC=0; MC_NEED_AGENTS=0
+  if [ -x "$MENDIX" ]; then
+    MC_VER="$(mendix_version)"
+    _mcl="$(readlink "$MENDIX" 2>/dev/null || echo "$MENDIX")"; case "$_mcl" in /*) ;; *) _mcl="$(dirname "$MENDIX")/$_mcl" ;; esac
+    _mcj="$(dirname "$_mcl")/install.json"  # the install script writes it beside the binary; "installer": "studio-pro" from that installer
+    _mcby=""; [ -f "$_mcj" ] && grep -q '"installer": *"studio-pro"' "$_mcj" 2>/dev/null \
+      && _mcby=", installed by the Studio Pro $(sed -n 's/.*"studioProVersion": *"\([^"]*\)".*/\1/p' "$_mcj") installer"
+    case "$MC_VER" in
+      "$MXTK_CLI_PIN") ok "Mendix CLI $MC_VER at $MENDIX ($MENDIX_SRC$_mcby): the kit's pin" ;;
+      0.0.*) warn "Mendix CLI ${MC_VER} at $MENDIX ($MENDIX_SRC): the kit is pinned to $MXTK_CLI_PIN; this one still works (the bin/ scripts branch per version)"
+             MC_NEED_CLI=1 ;;
+      "") warn "Mendix CLI at $MENDIX: version unreadable"; MC_NEED_CLI=1 ;;
+      *) note "Mendix CLI $MC_VER at $MENDIX ($MENDIX_SRC$_mcby); the kit is checked on $MXTK_CLI_PIN" ;;
+    esac
+  else
+    warn "no Mendix CLI found (MENDIX_BIN, ${MENDIX_ENGINE_DIR:-~/Mendix/engine}/mendix-cli, PATH, ~/.local/bin, the installer's folder)"
+    note "install the pinned one: bin/doctor.sh --install ${PROJECT_DIR:-<project>} (prints the plan first), or ham/INSTALL-CLI.md"
+    MC_NEED_CLI=1
+  fi
+  ok "DENO_NO_UPDATE_CHECK=$DENO_NO_UPDATE_CHECK for every kit command (bin/mendix-bin.sh); for your own mendix runs add export DENO_NO_UPDATE_CHECK=1 to your shell profile"
+  # JDK: the app's major (25 for 11.16+, 21 for 11.12).
+  _mcjv="$(mc_app_version)"; _mcjm=25; case "$_mcjv" in 11.12*|10.*|9.*) _mcjm=21 ;; esac
+  if [ -f "$(dirname "$_mb")/mendix-java.sh" ]; then
+    # shellcheck disable=SC1090
+    if ( . "$(dirname "$_mb")/mendix-java.sh"; resolve_java "$_mcjm" >/dev/null 2>&1 ); then
+      ok "JDK $_mcjm found ($( . "$(dirname "$_mb")/mendix-java.sh"; resolve_java "$_mcjm" >/dev/null 2>&1; echo "$JAVA_HOME"))"
+    else
+      warn "no JDK $_mcjm (the app${_mcjv:+ ($_mcjv)} needs it to build and run): ham/INSTALL-CLI.md \"JDK and MxBuild\""
+    fi
+  fi
+  # MxBuild for the app's engine; without an app, the pinned engine.
+  _mceng="${_mcjv:-$MXTK_ENGINE_PIN}"; _mcmin="$(printf '%s' "$_mceng" | cut -d. -f1-2)"
+  if [ -x "$MENDIX" ] && [ "$QUICK" -eq 0 ] && printf '%s' "$MC_VER" | grep -qE '^0\.(9|[1-9][0-9])\.|^[1-9]'; then
+    _mctl="$(mc_bounded 20 "$MENDIX" toolchain list 2>&1 | grep -E "^[a-z]* *$_mcmin[[:space:]]" | head -1)"
+    _mctv="$(printf '%s' "$_mctl" | grep -oE 'toolchain download [0-9.]+' | head -1 | cut -d' ' -f3)"
+    case "$_mctl" in
+      *" none "*) warn "no MxBuild for Mendix $_mcmin: \`$MENDIX toolchain download ${_mctv:-$_mceng}\` (~820 MB) on Linux; Studio Pro $_mcmin on macOS/Windows"; MC_NEED_TC=1 ;;
+      "") note "MxBuild for Mendix $_mcmin: not listed by toolchain list" ;;
+      *) ok "MxBuild for Mendix $_mcmin: $(printf '%s' "$_mctl" | tr -s ' ' | cut -c1-140)" ;;
+    esac
+    [ -n "$_mcjv" ] && mxtk_semver_lt "v$_mcmin.0" "v$MXTK_ENGINE_PIN.0" && note "the app is Mendix $_mcjv; the kit's engine is $MXTK_ENGINE_PIN: bin/mendix-gate.sh upgrade $MXTK_ENGINE_PIN (in-place convert, then the stale CLI cache removed)"
+    # agents setup: the dry run only; exit 1 = changes pending, which --install offers.
+    _mcag="$(mc_bounded 30 "$MENDIX" agents setup --dry-run 2>&1)"; _mcagrc=$?
+    case $_mcagrc in
+      0) ok "mendix agents setup: nothing to change (the MCP server and the mendix skill are set up)" ;;
+      1) note "mendix agents setup --dry-run: $(printf '%s\n' "$_mcag" | grep -E 'changes? to make' | tail -1); --install offers it (it registers the absolute path of this mendix)"
+         MC_NEED_AGENTS=1 ;;
+      *) note "mendix agents setup --dry-run: exit $_mcagrc (not offered)" ;;
+    esac
+  fi
+  if [ "$INSTALL" -eq 1 ]; then
+    # The plan first, then consent (a terminal [y/N], or --yes): never a silent download.
+    _mcos="$(uname -s 2>/dev/null)"
+    _mcstep=0
+    note ""; note "--install plan (Mendix CLI route). Nothing has been downloaded yet:"
+    if [ "$MC_NEED_CLI" = 1 ]; then
+      _mcstep=$((_mcstep + 1))
+      case "$PLATFORM" in
+        gitbash) note "  $_mcstep. Mendix CLI $MXTK_CLI_PIN: run in PowerShell (not from here): & ([scriptblock]::Create((irm ${MC_INSTALL_URL%.sh}.ps1))) -Version $MXTK_CLI_PIN" ;;
+        *) note "  $_mcstep. Mendix CLI $MXTK_CLI_PIN (~190 MB unpacked) -> ${MENDIX_HOME:-~/.local/share/mendix-cli}/cli, linked as ~/.local/bin/mendix"
+           note "     curl -fsSL $MC_INSTALL_URL | sh -s -- --version $MXTK_CLI_PIN --no-modify-path (checks the archive's SHA-256)" ;;
+      esac
+    fi
+    if [ "$MC_NEED_TC" = 1 ]; then
+      _mcstep=$((_mcstep + 1))
+      case "$PLATFORM" in
+        linux|wsl|gitbash) note "  $_mcstep. MxBuild ${_mctv:-$_mceng} (~820 MB download, ~1.6 GB on disk) from cdn.mendix.com: mendix toolchain download ${_mctv:-$_mceng}" ;;
+        *) note "  $_mcstep. MxBuild: none to download on $PLATFORM (the CDN has no macOS MxBuild; install Studio Pro $_mcmin, or bin/mendix-container.sh)"; MC_NEED_TC=0 ;;
+      esac
+    fi
+    [ "$MC_NEED_AGENTS" = 1 ] && { _mcstep=$((_mcstep + 1)); note "  $_mcstep. mendix agents setup (the dry run above lists what it changes; nothing is downloaded)"; }
+    if [ "$_mcstep" = 0 ]; then ok "--install: nothing to do on the Mendix CLI route"
+    else
+      _mcok=0
+      if [ "$ASSUME_YES" -eq 1 ]; then note "  (--yes given: proceeding)"; _mcok=1
+      elif [ -t 0 ]; then printf '        Proceed? [y/N] '; IFS= read -r _mcyn || _mcyn=""; case "$_mcyn" in y|Y|yes|Yes|YES) _mcok=1 ;; esac
+      else warn "--install: no terminal to ask on and no --yes — nothing downloaded"; note "unattended: bin/doctor.sh --install --yes ${PROJECT_DIR:-<project>}"; fi
+      if [ "$_mcok" = 1 ]; then
+        if [ "$MC_NEED_CLI" = 1 ] && [ "$PLATFORM" != gitbash ]; then
+          if command -v curl >/dev/null 2>&1 && curl -fsSL "$MC_INSTALL_URL" | sh -s -- --version "$MXTK_CLI_PIN" --no-modify-path; then
+            resolve_mendix_bin >/dev/null 2>&1 || true; ok "Mendix CLI installed: $MENDIX ($(mendix_version))"
+          else bad "--install: the Mendix CLI install script failed (above); ham/INSTALL-CLI.md has the manual and side-by-side routes"; fi
+        fi
+        if [ "$MC_NEED_TC" = 1 ] && [ -x "$MENDIX" ]; then
+          if "$MENDIX" toolchain download "${_mctv:-$_mceng}"; then ok "MxBuild ${_mctv:-$_mceng} downloaded"; else bad "--install: mendix toolchain download ${_mctv:-$_mceng} failed (exit 13 = the download failed: proxy or network)"; fi
+        fi
+        if [ "$MC_NEED_AGENTS" = 1 ] && [ -x "$MENDIX" ]; then
+          if "$MENDIX" agents setup; then ok "mendix agents setup done"; else warn "mendix agents setup failed (above)"; fi
+        fi
+      fi
+    fi
+  fi
 fi
 
 # --- performance (measured, not just "is it installed") ----------------------------------------------
@@ -1232,8 +1356,7 @@ head_ "Line endings"
 CRLF_HITS=0
 CRLF_FIRST=""
 CRLF_SEEN=0
-for f in "$TOOLKIT_ROOT"/bin/*.sh "$TOOLKIT_ROOT"/bin/lib/*.sh "$TOOLKIT_ROOT"/project-bin/*.sh \
-         "$TOOLKIT_ROOT"/claude-hooks/hooks/*.sh "$TOOLKIT_ROOT"/claude-hooks/bin/*.sh; do
+for f in "$TOOLKIT_ROOT"/bin/*.sh "$TOOLKIT_ROOT"/bin/lib/*.sh "$TOOLKIT_ROOT"/project-bin/*.sh; do
   [ -f "$f" ] || continue
   CRLF_SEEN=$((CRLF_SEEN + 1))
   # Strip CR and compare with the original: any difference means the file carries CRs.
@@ -1287,45 +1410,6 @@ else
   note "git pull inside the toolkit clone restores it (or re-clone the toolkit)."
 fi
 
-fi
-
-# --- installed Claude hooks: copies that call a toolkit script which is gone ------------------
-#
-# install-claude-hooks.sh writes COPIES into ~/.claude/hooks with the toolkit path filled in.
-# When a toolkit update removes a script (bin/questions-report.sh was retired in v1.0), an old
-# copy keeps calling it: the hook still runs but silently loses its output. A warning only,
-# never a failure: the hooks are user-global and optional.
-if [ -d "$HOME/.claude/hooks" ]; then
-  head_ "Installed Claude hooks (~/.claude/hooks)"
-  STALE_HOOKS=0
-  HOOKS_SEEN=0
-  for hf in "$HOME"/.claude/hooks/*.sh; do
-    [ -f "$hf" ] || continue
-    HOOKS_SEEN=$((HOOKS_SEEN + 1))
-    # The toolkit root the installer wrote, e.g. TOOLKIT="/path/to/toolkit".
-    HOOK_ROOT="$(sed -n 's/^[A-Z_]*TOOLKIT[A-Z_]*="\(\/[^"]*\)".*/\1/p' "$hf" | head -1)"
-    HOOK_REFS=""
-    if [ -n "$HOOK_ROOT" ]; then
-      HOOK_REFS="$(grep -oE '[$][{]?[A-Z_]*TOOLKIT[A-Z_]*[}]?/[A-Za-z0-9_./-]+[.](sh|py|js|tsv)' "$hf" 2>/dev/null \
-        | sed -e 's/^[$][{]*[A-Z_]*[}]*//' -e "s|^|$HOOK_ROOT|" | sort -u)"
-    fi
-    HOOK_GONE=""
-    while IFS= read -r ref; do
-      [ -n "$ref" ] || continue
-      [ -e "$ref" ] || HOOK_GONE="$HOOK_GONE ${ref##*/}"
-    done <<EOF_REFS
-$HOOK_REFS
-EOF_REFS
-    if [ -n "$HOOK_GONE" ]; then
-      STALE_HOOKS=$((STALE_HOOKS + 1))
-      warn "installed hook $(basename "$hf") calls a toolkit script that no longer exists:$HOOK_GONE"
-    fi
-  done
-  if [ "$STALE_HOOKS" -gt 0 ]; then
-    note "The installed copy is older than this toolkit. Re-run: $TOOLKIT_ROOT/bin/install-claude-hooks.sh --full"
-  elif [ "$HOOKS_SEEN" -gt 0 ]; then
-    ok "installed hooks only call toolkit scripts that exist"
-  fi
 fi
 
 # --- command line tools ---------------------------------------------------------------------
@@ -1477,7 +1561,7 @@ install_toolchain() {
   fi
 }
 
-if [ "$INSTALL" -eq 1 ]; then
+if [ "$INSTALL" -eq 1 ] && [ "${MC_ROUTE:-0}" = 0 ]; then  # the Mendix CLI route installed above (section "Mendix CLI")
   # What is actually missing? --install covers two tools: the project's ./mxcli (which every
   # MDL session needs anyway) and the mxbuild toolchain (which the gate needs).
   NEED_TOOLCHAIN=1

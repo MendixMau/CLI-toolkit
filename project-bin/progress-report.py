@@ -347,12 +347,21 @@ def load_manifest(toolkit, mode):
             rows.append({"id": c[0], "stage": c[1], "paths": c[2].split("|"), "absence": c[6].strip()})
     return rows
 
+def _has_heading(path, want):
+    """A markdown heading whose text starts with `want` (case-insensitive) then a separator (— – - :): the manifest's `<glob>#<heading>` form."""
+    want = want.lower()
+    for ln in read(path).splitlines():
+        m = re.match(r"#+[ \t]+(.*)", ln)
+        if m and m.group(1).lower().startswith(want) and re.match(r"[ \t]*(—|–|-|:)", m.group(1)[len(want):]): return True
+    return False
+
 def resolve(proj, pattern):
     pattern = pattern.replace("${JOURNEY_DIR}", "journeys")
+    pattern, _, sect = pattern.partition("#")   # artifact-manifest.tsv: a path may name a section of a file
     hits = sorted(glob.glob(os.path.join(proj, pattern)))
     if not hits:
         hits = sorted(glob.glob(os.path.join(proj, "analysis", "*", pattern)))
-    return [h for h in hits if os.path.isfile(h)]
+    return [h for h in hits if os.path.isfile(h) and (not sect or _has_heading(h, sect))]
 
 SELF_OUT = None   # the page being written: it counts as present, or the first render and the next differ
 def collect_artifacts(proj, manifest):
@@ -791,8 +800,8 @@ def session_in_project(path, proj, win=None):
 
 def merge_mains(mains, extra_calls=()):
     """One main thread from every main log. A forked or resumed session leaves logs that share history, so each response
-    (message id), tool call (tool_use id), prompt (uuid), compaction and event time counts once across them, as
-    bin/token-burn.sh does (#877). Within one log nothing changes: counters take the maximum, as scan_transcript does."""
+    (message id), tool call (tool_use id), prompt (uuid), compaction and event time counts once across them
+    (upstream #877). Within one log nothing changes: counters take the maximum, as scan_transcript does."""
     msgs = {}; calls = {}; tools = {}; pids = set(); times = collections.Counter(); comp = collections.Counter(); first = {}
     for m in mains:
         for r in m["msgs"]:
@@ -2345,9 +2354,9 @@ def render(proj, info, gate, manifest, arts, main, agents, rates, bp, an, adv, t
     if L:
         sg = an["sig"]
         nd = [s for s in STAGES[1:6] if not sg.get(s) and not skip_reason(s, info, gate)]; na = [s for s in STAGES[1:6] if not sg.get(s) and skip_reason(s, info, gate)]
-        w("<li><b>Source.</b> The Claude Code session logs of this project on this machine (%d session file(s), %d sub-agent log(s)). Usage is counted once per message id across all session files, taking the maximum of each counter, because the log writes one record per streamed block (same method as the toolkit's token-burn.sh)%s. Synthetic records are skipped. New tokens = input + output + cache write; cache reads are shown apart. Only numbers, timestamps, tool names and sub-agent short descriptions are used; no prompt or message text is copied into this page.</li>" % (args.n_sessions, len(agents),
+        w("<li><b>Source.</b> The Claude Code session logs of this project on this machine (%d session file(s), %d sub-agent log(s)). Usage is counted once per message id across all session files, taking the maximum of each counter, because the log writes one record per streamed block%s. Synthetic records are skipped. New tokens = input + output + cache write; cache reads are shown apart. Only numbers, timestamps, tool names and sub-agent short descriptions are used; no prompt or message text is copied into this page.</li>" % (args.n_sessions, len(agents),
           "; %d response(s) appeared in more than one session file (a forked or resumed session) and were counted once" % main["shared_msgs"] if main.get("shared_msgs") else ""))
-        w("<li><b>Cost.</b> Estimate only: tokens times placeholder list prices (see the token table), not an invoice. Cache write and read are priced separately. Set your own rates with a rates file (same format as token-burn.sh --rates) at .claude/progress-report-rates.txt.</li>")
+        w("<li><b>Cost.</b> Estimate only: tokens times placeholder list prices (see the token table), not an invoice. Cache write and read are priced separately. Set your own rates with a rates file (the same 5 columns as the --rates file) at .claude/progress-report-rates.txt.</li>")
         w("<li><b>Stage windows (approximate).</b> A stage starts at the first signal found, strongest first: a gate-check call for the previous stage in the main thread (any path, flags anywhere, parsed not pattern-matched), then the previous stage's sign-off time in PROJECT.md, then the git commit time of its artifacts (triage, BRD JSON, architecture and design files, build plan), and only then agent description words; P = toolkit-init skill; 0 = first gate-check run; 2 = the first write of the BRD contract comes first. A stage with no signal is shown as boundary not detected. 5 = the first row of the exec log (metrics ledger, else BUILD-LOG) or the timed Stage 4 sign-off, whichever is earlier; only with no exec log rows, the first exec.sh call, a build skill or an mdlsource write in the session log. Windows are made monotonic. Detected starts: %s.</li>" %
           esc(", ".join("%s %s (%s)" % (s, local_hm(sg[s]), BSRC.get(s, "session log")) for s in STAGES if sg.get(s)) or "none") + (" Boundary not detected: %s." % esc(", ".join(nd)) if nd else "") + (" Not applicable here: %s." % esc(", ".join(na)) if na else ""))
         w("<li><b>Attribution.</b> Main-thread requests go to the window they start in. Sub-agents go by description first (Stage N, inventory, extractor, BRD) and by start time otherwise, so a Stage 3 agent started during Stage 4 counts to Stage 3, while work done by the main thread in that window counts to Stage 4. Session time before the project existed is shown as Before Stage P.</li>")

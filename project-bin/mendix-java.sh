@@ -1,11 +1,11 @@
-# project-bin/mendix-java.sh — sourced (". bin/mendix-java.sh") by mendix-gate/-serve/app-run and init-project.
+# project-bin/mendix-java.sh — sourced (". bin/mendix-java.sh") by mendix-gate/-serve and init-project.
 # Sets JAVA_HOME to the JDK the PROJECT needs and puts its bin first on PATH. Mendix 11.16+ apps need Java 25 (check
 # fails CE6208, packaging "System Java 25 is required"); Mendix 11.12 apps need Java 21 (field smoke 2026-12-09, CLI
 # 0.0.7-beta, MENDIX_METAMODEL=11.12: check CE6208 "the project is Java 21", build "no JDK of Java 21 was found").
-# The major: MXTK_JAVA_MAJOR, else `mendix show-java-version` on the project's .mpr (./*.mpr, app/*.mpr, apps/*/*.mpr), else 25.
+# The major: MXTK_JAVA_MAJOR, else `mendix legacy show-java-version` (0.0.11-beta; `show-java-version` before) on the project's .mpr (./*.mpr, app/*.mpr, apps/*/*.mpr), else 25.
 # Order per major N: MENDIX_JAVA_HOME, JAVA_HOME if it is N, JAVA_HOME_N_X64, macOS java_home -v N, /usr/lib/jvm/*N*,
 # ~/.local/share/jdkN, java on PATH. Found none: prints one line naming the install route and returns 2.
-# Producer: mendix-gate/-serve/app-run/init-project source it; init-project.sh copies it to <project>/bin/.
+# Producer: mendix-gate/-serve/init-project source it; init-project.sh copies it to <project>/bin/.
 # MXTK_JAVA_HOME_BIN overrides /usr/libexec/java_home (tests); MXTK_JVM_DIR overrides /usr/lib/jvm (tests).
 _mxj_is() {  # $1 = a JAVA_HOME, $2 = major; true when its java reports that major version
   [ -x "$1/bin/java" ] || return 1
@@ -14,7 +14,7 @@ _mxj_is() {  # $1 = a JAVA_HOME, $2 = major; true when its java reports that maj
 _mxj_is25() { _mxj_is "$1" 25; }
 _mxj_major() {  # the Java major the project needs; 25 when it cannot tell
   if [ -n "${MXTK_JAVA_MAJOR:-}" ]; then echo "$MXTK_JAVA_MAJOR"; return; fi
-  # The caller's $mpr / $root when it has them (gate, serve, app-run run from anywhere), else the current folder.
+  # The caller's $mpr / $root when it has them (gate, serve run from anywhere), else the current folder.
   _m=; for _f in "${MENDIX_PROJECT:-}" "${mpr:-}" "${root:-.}"/*.mpr "${root:-.}"/app/*.mpr ./*.mpr ./app/*.mpr "${root:-.}"/apps/*/*.mpr ./apps/*/*.mpr; do  # apps/<App>/: the first app (multi-app: set MENDIX_PROJECT)
     [ -n "$_f" ] && [ -f "$_f" ] && { _m=$_f; break; }; done
   [ -n "$_m" ] || { echo 25; return; }
@@ -26,6 +26,7 @@ _mxj_major() {  # the Java major the project needs; 25 when it cannot tell
   if command -v "$_bin" >/dev/null 2>&1; then
     # stdout is the bare major ("21"; CR stripped for Git Bash); the rich note on stderr says "A build takes Java 21".
     _v=$("$_bin" show-java-version "$_m" 2>/dev/null | tr -d '\r' | grep -oE '^[0-9]+$' | head -1)
+    [ -n "$_v" ] || _v=$("$_bin" legacy show-java-version "$_m" 2>/dev/null | tr -d '\r' | grep -oE '^[0-9]+$' | head -1)
     if [ -n "$_v" ]; then
       mkdir -p "$(dirname "$_c")" 2>/dev/null && echo "$_v" > "$_c" 2>/dev/null
       echo "$_v"; return
@@ -34,6 +35,9 @@ _mxj_major() {  # the Java major the project needs; 25 when it cannot tell
   echo 25
 }
 resolve_java() {  # $1 = major (default: _mxj_major)
+  # Sourced into the caller's shell: every helper variable is local. A global `d` here was judge-app.sh's run-dir, so
+  # a JDK found by the jvm scan got the release package unzipped into it (3 field builds, 2026-12).
+  local _n _jx jh jb d _hops _l
   _n=${1:-$(_mxj_major)}
   case $_n in ''|*[!0-9]*) _n=25 ;; esac
   if [ -n "${MENDIX_JAVA_HOME:-}" ]; then

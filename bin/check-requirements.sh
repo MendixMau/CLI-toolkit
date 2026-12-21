@@ -8,8 +8,8 @@
 # Skills are read in place from $MXTK_ROOT and never copied. Shell helpers resolve through
 # _common.sh tier 3 (walk up from $PWD for the .mpr, stopping at the project folder) plus verify-module.sh's _tool search
 # (project bin -> script dir -> toolkit), so the shared copy works from inside any wired
-# project. That leaves exactly one thing that must physically exist in the repo: the
-# tests/e2e engine, because node resolves require() paths relative to the file.
+# project. That leaves exactly one thing that must physically exist in the repo: tests/lib.js,
+# because node resolves require() paths relative to the file.
 #
 # So this script mostly REPORTS WHERE EACH REQUIREMENT RESOLVES FROM rather than copying.
 # A requirement satisfied by pointing is not a lesser pass — it is the better one, because
@@ -29,7 +29,7 @@ esac; done
 # The same walk _common.sh tier 3 makes (mxtk_walk_root): a model at the root, under app/ or
 # under apps/<X>/, and never past the project's own folder. This loop used to be a private copy
 # that probed the root only, so on a two-tree or multi-app project it climbed to the first
-# ancestor holding any .mpr, and --fix installed tests/e2e into that folder (#420).
+# ancestor holding any .mpr, and --fix installed into that folder (#420).
 . "$(cd "$(dirname "$0")/.." && pwd)/project-bin/_common.sh" || { echo "cannot load _common.sh" >&2; exit 2; }
 ROOT="$(mxtk_walk_root "$(pwd)")" || ROOT=""
 if [ -z "$ROOT" ] || ! _mxtk_has_model "$ROOT"; then
@@ -73,30 +73,14 @@ else
   ok "shell helpers" "$local_n local, $point_n via toolkit — all resolvable"
 fi
 
-# --- the engine: the one thing that must be in the repo --------------------------------
-E="$ROOT/tests/e2e"; eng_missing=""
-for f in ${MXTK_PROJECT_TESTS:-}; do
-  [ -f "$E/$f" ] || eng_missing="$eng_missing $f"
-done
-if [ -n "$eng_missing" ]; then
-  if [ "$FIX" -eq 1 ]; then
-    "$MXTK_ROOT/bin/install-tests.sh" "$ROOT" >/dev/null 2>&1 \
-      && { ok "e2e engine" "INSTALLED into tests/e2e/"; fixed=$((fixed+1)); } \
-      || gone "e2e engine" "install-tests.sh failed"
-  else
-    gone "e2e engine" "missing:$eng_missing"
-    note "fix: $0 --fix   (or $MXTK_ROOT/bin/install-tests.sh $ROOT)"
-  fi
+# --- the journeys helper: the one thing that must be in the repo -------------------------
+if [ -f "$ROOT/tests/lib.js" ]; then
+  ok "tests/lib.js" "present"
+elif [ "$FIX" -eq 1 ] && mkdir -p "$ROOT/tests" && cp "$MXTK_ROOT/project-bin/journeys-lib.js" "$ROOT/tests/lib.js"; then
+  ok "tests/lib.js" "INSTALLED from project-bin/journeys-lib.js"; fixed=$((fixed+1))
 else
-  ok "e2e engine" "$(echo ${MXTK_PROJECT_TESTS:-} | wc -w | tr -d ' ') files in tests/e2e/"
-fi
-
-# project.config.js is the project's own and is never overwritten — absence is a real gap
-if [ -f "$E/project.config.js" ]; then
-  ok "project.config.js" "present"
-else
-  gone "project.config.js" "absent — the engine cannot know which project this is"
-  note "fix: $MXTK_ROOT/bin/install-tests.sh $ROOT   (installs it from the template)"
+  gone "tests/lib.js" "absent — journeys require it"
+  note "fix: $0 --fix   (copies the toolkit's project-bin/journeys-lib.js)"
 fi
 
 # --- runtime deps -----------------------------------------------------------------------

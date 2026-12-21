@@ -1,0 +1,858 @@
+{
+ "seconds": 0.87,
+ "app": "EssentialsBank",
+ "modules": [
+  "AppShell",
+  "Catalog",
+  "Fulfilment",
+  "Inbound",
+  "Inventory",
+  "MyFirstModule",
+  "Partners"
+ ],
+ "pages": [
+  {
+   "qname": "AppShell.Account_New",
+   "module": "AppShell",
+   "name": "Account_New",
+   "url": "",
+   "params": [
+    {
+     "name": "AccountPasswordData",
+     "entity": "Administration.AccountPasswordData",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "AppShell.Admin"
+   ]
+  },
+  {
+   "qname": "AppShell.User_Overview",
+   "module": "AppShell",
+   "name": "User_Overview",
+   "url": "users",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "AppShell.Admin"
+   ]
+  },
+  {
+   "qname": "Catalog.ItemCategory_NewEdit",
+   "module": "Catalog",
+   "name": "ItemCategory_NewEdit",
+   "url": "",
+   "params": [
+    {
+     "name": "ItemCategory",
+     "entity": "Catalog.ItemCategory",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Catalog.Admin"
+   ]
+  },
+  {
+   "qname": "Catalog.ItemCategory_Overview",
+   "module": "Catalog",
+   "name": "ItemCategory_Overview",
+   "url": "categories",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Catalog.Admin"
+   ]
+  },
+  {
+   "qname": "Catalog.Item_Detail",
+   "module": "Catalog",
+   "name": "Item_Detail",
+   "url": "",
+   "params": [
+    {
+     "name": "Item",
+     "entity": "Catalog.Item",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Catalog.Admin",
+    "Catalog.User"
+   ]
+  },
+  {
+   "qname": "Catalog.Item_NewEdit",
+   "module": "Catalog",
+   "name": "Item_NewEdit",
+   "url": "",
+   "params": [
+    {
+     "name": "Item",
+     "entity": "Catalog.Item",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Catalog.Admin",
+    "Catalog.User"
+   ]
+  },
+  {
+   "qname": "Catalog.Item_Overview",
+   "module": "Catalog",
+   "name": "Item_Overview",
+   "url": "items",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Catalog.Admin",
+    "Catalog.User"
+   ]
+  },
+  {
+   "qname": "Catalog.KitComponent_NewEdit",
+   "module": "Catalog",
+   "name": "KitComponent_NewEdit",
+   "url": "",
+   "params": [
+    {
+     "name": "KitComponent",
+     "entity": "Catalog.KitComponent",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Catalog.Admin",
+    "Catalog.User"
+   ]
+  },
+  {
+   "qname": "Catalog.Kit_Allocate",
+   "module": "Catalog",
+   "name": "Kit_Allocate",
+   "url": "",
+   "params": [
+    {
+     "name": "KitAllocation",
+     "entity": "Catalog.KitAllocation",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Catalog.Admin",
+    "Catalog.User"
+   ]
+  },
+  {
+   "qname": "Catalog.Kit_NewEdit",
+   "module": "Catalog",
+   "name": "Kit_NewEdit",
+   "url": "",
+   "params": [
+    {
+     "name": "Kit",
+     "entity": "Catalog.Item",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Catalog.Admin",
+    "Catalog.User"
+   ]
+  },
+  {
+   "qname": "Catalog.Kit_Overview",
+   "module": "Catalog",
+   "name": "Kit_Overview",
+   "url": "kits",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Catalog.Admin",
+    "Catalog.User"
+   ]
+  },
+  {
+   "qname": "Fulfilment.Dashboard",
+   "module": "Fulfilment",
+   "name": "Dashboard",
+   "url": "dashboard",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Fulfilment.User"
+   ]
+  },
+  {
+   "qname": "Fulfilment.Distribution_Detail",
+   "module": "Fulfilment",
+   "name": "Distribution_Detail",
+   "url": "",
+   "params": [
+    {
+     "name": "Distribution",
+     "entity": "Fulfilment.Distribution",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Fulfilment.User"
+   ]
+  },
+  {
+   "qname": "Fulfilment.Distribution_NewEdit",
+   "module": "Fulfilment",
+   "name": "Distribution_NewEdit",
+   "url": "",
+   "params": [
+    {
+     "name": "Distribution",
+     "entity": "Fulfilment.Distribution",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Fulfilment.User"
+   ]
+  },
+  {
+   "qname": "Fulfilment.Distribution_Overview",
+   "module": "Fulfilment",
+   "name": "Distribution_Overview",
+   "url": "distributions",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Fulfilment.User"
+   ]
+  },
+  {
+   "qname": "Fulfilment.Distribution_PickList",
+   "module": "Fulfilment",
+   "name": "Distribution_PickList",
+   "url": "",
+   "params": [
+    {
+     "name": "Distribution",
+     "entity": "Fulfilment.Distribution",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Fulfilment.User"
+   ]
+  },
+  {
+   "qname": "Inbound.DonationSite_NewEdit",
+   "module": "Inbound",
+   "name": "DonationSite_NewEdit",
+   "url": "",
+   "params": [
+    {
+     "name": "DonationSite",
+     "entity": "Inbound.DonationSite",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Inbound.User"
+   ]
+  },
+  {
+   "qname": "Inbound.Donation_Detail",
+   "module": "Inbound",
+   "name": "Donation_Detail",
+   "url": "",
+   "params": [
+    {
+     "name": "Donation",
+     "entity": "Inbound.Donation",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Inbound.User"
+   ]
+  },
+  {
+   "qname": "Inbound.Donation_NewEdit",
+   "module": "Inbound",
+   "name": "Donation_NewEdit",
+   "url": "",
+   "params": [
+    {
+     "name": "Donation",
+     "entity": "Inbound.Donation",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Inbound.User"
+   ]
+  },
+  {
+   "qname": "Inbound.Donation_Overview",
+   "module": "Inbound",
+   "name": "Donation_Overview",
+   "url": "donations",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Inbound.User"
+   ]
+  },
+  {
+   "qname": "Inbound.Manufacturer_NewEdit",
+   "module": "Inbound",
+   "name": "Manufacturer_NewEdit",
+   "url": "",
+   "params": [
+    {
+     "name": "Manufacturer",
+     "entity": "Inbound.Manufacturer",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Inbound.User"
+   ]
+  },
+  {
+   "qname": "Inbound.ProductDrive_NewEdit",
+   "module": "Inbound",
+   "name": "ProductDrive_NewEdit",
+   "url": "",
+   "params": [
+    {
+     "name": "ProductDrive",
+     "entity": "Inbound.ProductDrive",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Inbound.User"
+   ]
+  },
+  {
+   "qname": "Inbound.Purchase_Detail",
+   "module": "Inbound",
+   "name": "Purchase_Detail",
+   "url": "",
+   "params": [
+    {
+     "name": "Purchase",
+     "entity": "Inbound.Purchase",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Inbound.User"
+   ]
+  },
+  {
+   "qname": "Inbound.Purchase_NewEdit",
+   "module": "Inbound",
+   "name": "Purchase_NewEdit",
+   "url": "",
+   "params": [
+    {
+     "name": "Purchase",
+     "entity": "Inbound.Purchase",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Inbound.User"
+   ]
+  },
+  {
+   "qname": "Inbound.Purchase_Overview",
+   "module": "Inbound",
+   "name": "Purchase_Overview",
+   "url": "purchases",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Inbound.User"
+   ]
+  },
+  {
+   "qname": "Inbound.Sources_Overview",
+   "module": "Inbound",
+   "name": "Sources_Overview",
+   "url": "sources",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Inbound.User"
+   ]
+  },
+  {
+   "qname": "Inbound.Vendor_NewEdit",
+   "module": "Inbound",
+   "name": "Vendor_NewEdit",
+   "url": "",
+   "params": [
+    {
+     "name": "Vendor",
+     "entity": "Inbound.Vendor",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Inbound.User"
+   ]
+  },
+  {
+   "qname": "Inventory.Audit_ConfirmFinalize",
+   "module": "Inventory",
+   "name": "Audit_ConfirmFinalize",
+   "url": "",
+   "params": [
+    {
+     "name": "Audit",
+     "entity": "Inventory.Audit",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Inventory.Admin"
+   ]
+  },
+  {
+   "qname": "Inventory.Audit_Count",
+   "module": "Inventory",
+   "name": "Audit_Count",
+   "url": "",
+   "params": [
+    {
+     "name": "Audit",
+     "entity": "Inventory.Audit",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Inventory.Admin"
+   ]
+  },
+  {
+   "qname": "Inventory.Audit_Detail",
+   "module": "Inventory",
+   "name": "Audit_Detail",
+   "url": "",
+   "params": [
+    {
+     "name": "Audit",
+     "entity": "Inventory.Audit",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Inventory.Admin"
+   ]
+  },
+  {
+   "qname": "Inventory.Audit_Overview",
+   "module": "Inventory",
+   "name": "Audit_Overview",
+   "url": "audits",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Inventory.Admin"
+   ]
+  },
+  {
+   "qname": "Inventory.Audit_Start",
+   "module": "Inventory",
+   "name": "Audit_Start",
+   "url": "",
+   "params": [
+    {
+     "name": "AuditStart",
+     "entity": "Inventory.AuditStart",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Inventory.Admin"
+   ]
+  },
+  {
+   "qname": "Inventory.LineItem_NewEdit",
+   "module": "Inventory",
+   "name": "LineItem_NewEdit",
+   "url": "",
+   "params": [
+    {
+     "name": "LineItem",
+     "entity": "Inventory.LineItem",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Inventory.Admin",
+    "Inventory.User"
+   ]
+  },
+  {
+   "qname": "Inventory.StockLevel_Overview",
+   "module": "Inventory",
+   "name": "StockLevel_Overview",
+   "url": "stock",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Inventory.Admin",
+    "Inventory.User"
+   ]
+  },
+  {
+   "qname": "Inventory.StorageLocation_Detail",
+   "module": "Inventory",
+   "name": "StorageLocation_Detail",
+   "url": "",
+   "params": [
+    {
+     "name": "StorageLocation",
+     "entity": "Inventory.StorageLocation",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Inventory.Admin",
+    "Inventory.User"
+   ]
+  },
+  {
+   "qname": "Inventory.StorageLocation_NewEdit",
+   "module": "Inventory",
+   "name": "StorageLocation_NewEdit",
+   "url": "",
+   "params": [
+    {
+     "name": "StorageLocation",
+     "entity": "Inventory.StorageLocation",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Inventory.Admin",
+    "Inventory.User"
+   ]
+  },
+  {
+   "qname": "Inventory.StorageLocation_Overview",
+   "module": "Inventory",
+   "name": "StorageLocation_Overview",
+   "url": "locations",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Inventory.Admin",
+    "Inventory.User"
+   ]
+  },
+  {
+   "qname": "Inventory.Transfer_Detail",
+   "module": "Inventory",
+   "name": "Transfer_Detail",
+   "url": "",
+   "params": [
+    {
+     "name": "Transfer",
+     "entity": "Inventory.Transfer",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Inventory.Admin",
+    "Inventory.User"
+   ]
+  },
+  {
+   "qname": "Inventory.Transfer_NewEdit",
+   "module": "Inventory",
+   "name": "Transfer_NewEdit",
+   "url": "",
+   "params": [
+    {
+     "name": "Transfer",
+     "entity": "Inventory.Transfer",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Inventory.Admin",
+    "Inventory.User"
+   ]
+  },
+  {
+   "qname": "Inventory.Transfer_Overview",
+   "module": "Inventory",
+   "name": "Transfer_Overview",
+   "url": "transfers",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Inventory.Admin",
+    "Inventory.User"
+   ]
+  },
+  {
+   "qname": "Partners.Partner_Detail",
+   "module": "Partners",
+   "name": "Partner_Detail",
+   "url": "",
+   "params": [
+    {
+     "name": "Partner",
+     "entity": "Partners.Partner",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Partners.Admin",
+    "Partners.User"
+   ]
+  },
+  {
+   "qname": "Partners.Partner_NewEdit",
+   "module": "Partners",
+   "name": "Partner_NewEdit",
+   "url": "",
+   "params": [
+    {
+     "name": "Partner",
+     "entity": "Partners.Partner",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Partners.Admin",
+    "Partners.User"
+   ]
+  },
+  {
+   "qname": "Partners.Partner_Overview",
+   "module": "Partners",
+   "name": "Partner_Overview",
+   "url": "partners",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Partners.Admin",
+    "Partners.User"
+   ]
+  },
+  {
+   "qname": "Partners.Portal_Home",
+   "module": "Partners",
+   "name": "Portal_Home",
+   "url": "my-requests",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Partners.Partner"
+   ]
+  },
+  {
+   "qname": "Partners.Portal_Profile",
+   "module": "Partners",
+   "name": "Portal_Profile",
+   "url": "my-agency",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Partners.Partner"
+   ]
+  },
+  {
+   "qname": "Partners.Portal_RequestDetail",
+   "module": "Partners",
+   "name": "Portal_RequestDetail",
+   "url": "",
+   "params": [
+    {
+     "name": "Request",
+     "entity": "Partners.Request",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Partners.Partner"
+   ]
+  },
+  {
+   "qname": "Partners.Portal_RequestLine",
+   "module": "Partners",
+   "name": "Portal_RequestLine",
+   "url": "",
+   "params": [
+    {
+     "name": "RequestLine",
+     "entity": "Partners.RequestLine",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Partners.Partner"
+   ]
+  },
+  {
+   "qname": "Partners.Portal_RequestNew",
+   "module": "Partners",
+   "name": "Portal_RequestNew",
+   "url": "",
+   "params": [
+    {
+     "name": "Request",
+     "entity": "Partners.Request",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Partners.Partner"
+   ]
+  },
+  {
+   "qname": "Partners.Request_Cancel",
+   "module": "Partners",
+   "name": "Request_Cancel",
+   "url": "",
+   "params": [
+    {
+     "name": "Request",
+     "entity": "Partners.Request",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Partners.Admin",
+    "Partners.User"
+   ]
+  },
+  {
+   "qname": "Partners.Request_Detail",
+   "module": "Partners",
+   "name": "Request_Detail",
+   "url": "",
+   "params": [
+    {
+     "name": "Request",
+     "entity": "Partners.Request",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Partners.Admin",
+    "Partners.User"
+   ]
+  },
+  {
+   "qname": "Partners.Request_Overview",
+   "module": "Partners",
+   "name": "Request_Overview",
+   "url": "requests",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Partners.Admin",
+    "Partners.User"
+   ]
+  }
+ ],
+ "userRoles": {
+  "Administrator": [
+   "System.Administrator",
+   "Administration.Administrator",
+   "MyFirstModule.User",
+   "Catalog.Admin",
+   "Inventory.Admin",
+   "Inbound.User",
+   "Partners.Admin",
+   "Fulfilment.User",
+   "AppShell.Admin"
+  ],
+  "BankAdmin": [
+   "System.User",
+   "Administration.Administrator",
+   "FeedbackModule.User",
+   "Catalog.Admin",
+   "Inventory.Admin",
+   "Inbound.User",
+   "Partners.Admin",
+   "Fulfilment.User",
+   "AppShell.Admin"
+  ],
+  "BankStaff": [
+   "System.User",
+   "Administration.User",
+   "FeedbackModule.User",
+   "Catalog.User",
+   "Inventory.User",
+   "Inbound.User",
+   "Partners.User",
+   "Fulfilment.User"
+  ],
+  "Partner": [
+   "System.User",
+   "Administration.User",
+   "Catalog.PartnerReader",
+   "Inventory.PartnerReader",
+   "Partners.Partner",
+   "Fulfilment.Partner"
+  ]
+ },
+ "demoUsers": {
+  "demo_admin": [
+   "BankAdmin"
+  ],
+  "demo_staff": [
+   "BankStaff"
+  ],
+  "demo_partner": [
+   "Partner"
+  ],
+  "demo_applicant": [
+   "Partner"
+  ]
+ },
+ "defaultUrl": "http://localhost:8693"
+}

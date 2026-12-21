@@ -1,0 +1,3 @@
+Captured 2026-12-16, verbatim: architecture/build-plan.md of the PurchaseRequests lean A/B build (HAM, 1 BRD).
+Shape: one row table (rows 00..17, CR-01..CR-03, FIX 20a..20e), then a "Claims per row" section of plain
+`claims:` blocks under `Row NN` lines. No redaction needed (no local paths).

@@ -4,7 +4,7 @@
 **Purpose:** How to generate a project's `.claude/agents/*.md` subagent definitions so discovery, architecture, Lisp drafting through MCP, post-apply verification, and UI testing are separate agents with separate tool rights — instead of one agent doing everything, including unreviewed writes to the model or unowned interview gates.
 **Upstream:** `bootstrap-project.md` — run that first if the project's `CLAUDE.md` doesn't exist yet or hasn't been checked against Baseline routing; this skill's Step 1 ("read the target project first") depends on that being reliable.
 **Companion skills:** `conversion-runbook.md` (the stage/gate discipline `ba-agent` and `architect-agent` exist to run), `iterative-build-loop.md` (the gate/build/test discipline the build-phase trio makes executable), `query-the-model.md` (the lookup-before-ask rule every agent below follows), `mendixcli-idioms.md`, `mendixcli-gotchas.md`, `test-app.md`, `ui-preflight-pages.md` (mandatory design cross-reference before building any page or snippet)
-**Source:** The build-phase trio (build/gate/test) generalized from three project-specific agents built for a live Mendix project (a Java/Angular analysis project). `ba-agent` and `architect-agent` were added because Stages 0–4 had no owner, which was the mechanical reason interview gates never happened. `review-agent` was added because `module-review.md` stage 4 had no owner either, which was the mechanical reason the LOOK never happened.
+**Source:** where the roles came from is in `agents/README.md` § "Where the roles came from".
 
 ---
 
@@ -26,7 +26,7 @@
 
 ---
 
-**When to dispatch, in what batch, on which tier:** `conversion-runbook.md` §1c is the single source. **How to dispatch** — the four harness defaults to override on every call — is `dispatching.md`. This file is the setup.
+**When to dispatch, in what batch, on which tier:** `conversion-runbook.md` §1c is the single source. **How to dispatch** — the four harness defaults to override on every call, the six-key helper brief, waiting by notification — is `dispatching.md`. This file is the setup; a completed stub keeps its "dispatched helper: skip the session-start ritual" line.
 
 The `model:` line of every completed agent is pinned to the shipped stub at `agents/<name>-agent.md` (never inherited) — see `conversion-runbook.md` §1c for the tiers.
 
@@ -62,7 +62,7 @@ This mirrors `iterative-build-loop.md`'s gate discipline (0 errors + happy path 
 
 ## How to generate these for a new project
 
-1. **Read the target project first**: its `CLAUDE.md`, `ROUTING-MENDIXCLI.md`, and whatever it uses for build verification (`bin/mendix-gate.sh check`, `(diagnostics-of 'M 'error)`), UI testing (Playwright integration, demo users), and business-rule source (BRDs, a requirements doc, or none yet). Don't guess any of this — if the project has no test setup yet, say so instead of inventing one.
+1. **Read the target project first**: its `CLAUDE.md`, `ROUTING-MENDIXCLI.md`, and whatever it uses for build verification (`bin/mendix-gate.sh check`, `(diagnostics 'M 'error)`), UI testing (Playwright integration, demo users), and business-rule source (BRDs, a requirements doc, or none yet). Don't guess any of this — if the project has no test setup yet, say so instead of inventing one.
 1b. **Fill the Domain context block** (ba/architect/build agents) from the Stage-P intake: customer industry, the app's one-sentence purpose, a 5–10 term glossary (source-system name = meaning), the SME, and pointers to where the truth lives (KB/BRD/`PROJECT.md` paths). Keep it *short and pointer-shaped*: the agent should know the customer's **language** and **where the truth lives** — never memorize the truth itself. Use cases, business rules, and open questions stay in `PROJECT.md`/KB/BRDs and are read fresh each run; baking them into the agent file means it silently goes stale as understanding evolves.
 2. **Scaffold all seven stubs** (`bin/init-project.sh`), then **complete the ones whose stage is live**: `ba-agent.md`/`architect-agent.md` at Stage P–4 (discovery/architecture underway), `build-agent.md`/`gate-agent.md`/`test-agent.md`/`review-agent.md` at Stage 5 (`check-agent.md` has no slots: it is ready as installed) (Build) kickoff — adapting the shapes below and substituting every project-specific detail (mpr filename, exact gate commands, skill file names, BRD/spec location, demo user, known gotchas, `PROJECT.md` path) for the real ones you just read. Uncompleted stubs stay inert by design.
    **Paths are centralized in the `## Wiring` block of `CLAUDE.local.md`** — not per-agent. Agents read that block at task start and resolve every path (MPR, briefs, wireframes, design system, gallery, architecture, build plan) from it. At Stage 5 kickoff your job is to confirm the Wiring block is correct and every path in it resolves (the `build-ready` gate checks this), not to fill six placeholders in each agent. This removes the drift risk of six agents each carrying their own path copies.
@@ -73,10 +73,10 @@ This mirrors `iterative-build-loop.md`'s gate discipline (0 errors + happy path 
    stated by *directory*, not by tool: it may write under the project's test directory and the
    journey directory and nowhere else, and the never-apply/never-save rule binds it exactly
    as it binds the others. Nothing fills `{{TEST_DIR}}` for you: set it to the directory the
-   project's specs actually live in (`tests/e2e/` where `install-tests.sh` installed the engine;
+   project's specs actually live in (usually `tests/`, beside `tests/lib.js`;
    check, don't assume). Journeys go to `journeys/` at the project root, never under
    `{{TEST_DIR}}` and never relocated (`fixture-manifest.sh` reads only `journeys/`): a
-   test-agent that wrote them to `tests/e2e/journeys/` left the Stage-6 journey row owed until
+   test-agent that wrote them under `{{TEST_DIR}}` left the Stage-6 journey row owed until
    the project symlinked `journeys/` (#359).
    Do not widen any other agent's tools by analogy — this one is scoped by what it produces.
 4. **Report back** which files you wrote, and flag any assumption you had to make because the project didn't document something (e.g. "assumed the demo user is X — couldn't find one specified, confirm").

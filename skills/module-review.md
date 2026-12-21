@@ -6,6 +6,7 @@ job. Two files meant one of them got skipped — and the one that got skipped wa
 looking. That is how a module ships with 31/31 green checks and a broken grid on screen.
 
 **There is one pass. It has five stages and one report.** Do not split it back apart.
+An `MR-n` tag names the section of `module-review-detail.md` that holds the full incident.
 
 ---
 
@@ -15,7 +16,7 @@ looking. That is how a module ships with 31/31 green checks and a broken grid on
 1. BUILD    build-agent writes the row's Lisp (`scripts/<row>.scm`) on its own branch and
             runs it as a `read` dry run until clean
 2. GATE     lead runs `apply`, merges, `(save!)`, then `bin/mendix-gate.sh check`
-            (`mendix check`, 0 errors) and `(diagnostics-of 'M 'error)`;
+            (`mendix app check`, 0 errors) and `(diagnostics 'M 'error)`;
             gate-agent confirms 0 build errors, review queries clean
 3. PROVE    the mechanical rungs, run from the app: lib.js journeys (`step()`, UI rung, plus
             a Data rung that reads the row back in the UI as a second role) and a positive
@@ -71,13 +72,8 @@ where **every component appears at once, in the real Atlas cascade**, which give
 defect yield per screenshot of any page in the app — and a defect found there is *one* defect, while
 the same defect found page by page is one per page, each diagnosed separately and usually wrongly.
 
-Measured on a 2026-08-26 field run: one look at a gallery that had never been opened surfaced, in
-order, a badge rendering at 7.5px instead of 12px (a stylesheet-wide unit error), a component
-rendering as a full-width bar with its text underneath (a class on the wrong widget carrier),
-white-on-pale-green text (a rule that set `background` and inherited `color`), and a table reading
-"0 to 0 of 0" that led back to a seed microflow silently regressed three scripts earlier. Three of
-the four were invisible to `mendix check`, the review queries and the wireframe comparison, and all four had
-already survived a full module review.
+Failure: one first look at a never-opened gallery found four defects that had all survived a full module
+review, three of them invisible to `mendix app check` and the review queries (2026-08-26; `module-review-detail.md` MR-1).
 
 **If the gallery has no navigation entry, that is finding number one** — record it, wire it, then
 look. A gallery that exists and is unreachable is why this rung is stated as an order and not a
@@ -93,10 +89,7 @@ Derive it from the model, not from the journeys:
 (MCP `read`.)
 
 Every page in that list gets looked at. **A page no journey touches is not out of scope — it is
-the highest-risk page you have**, because nothing has ever exercised it. In the 2026-08-19
-incident the escaped defects were a native Workflow task-detail page (zero coverage since it was
-built, never opened by any journey) and a grid on a module that simply was not run that session.
-Both were invisible to a report that enumerated only what ran.
+the highest-risk page you have**, because nothing has ever exercised it (`module-review-detail.md` MR-2).
 
 Record the page set and its size in the report. `12 of 12 pages reviewed` is a claim.
 `reviewed the module` is not. The headline's N counts pages covered, not pages re-shot this pass;
@@ -108,7 +101,7 @@ each page not covered gets one line, or the obligation reads DENOMINATOR SHORT:
 `PROOF-OF-LOOK: theme.login@1280 = …` and `@390` (`<App>.theme.login` per app) in a `ui-review-*.html`
 report; a final-look report does not count. The obligation FAILs while it is still the stock Atlas
 template (stock image, "mx" `logo.png`): brand it, then shoot it — all four field builds shipped it.
-An ASSUMED `Accepted divergence` releases the module close, not the release: a person confirms it.
+An ASSUMED `Accepted divergence` released the module close, not the release; in a visual-round report it releases nothing (4d).
 
 **Order, not selection.** When `tests/e2e/page-audit.js` has run, open the screenshots in the
 order of `tests/e2e/artifacts/page-audit-look-order.txt`: worst first (fault, then fail, then by
@@ -202,8 +195,8 @@ authoritative first; use the best one available and *say which one you used*:
 | No wireframe, a design system exists | the design system, plus §4c's intent questions | `vs design system` + what had no spec |
 | Neither | **design judgement, unaided — see the rubric below** | `unaided judgement` + the rubric rows that failed |
 
-**1 — Against the wireframe, when one exists.** Serve the design folder (`python3 -m http.server`
-if `file://` is blocked) and screenshot side by side. Compare **structure and intent**: is a
+**1 — Against the wireframe, when one exists.** `bin/wireframe-pairs.js --shots <this LOOK's shots>`
+puts each signed-off wireframe beside the built page at 1280 and 390; open every pair. Compare **structure and intent**: is a
 region missing, is the hierarchy inverted, did an affordance the wireframe implied never get
 built. *A page can have a perfect class sweep and still be the wrong page.* Divergence is not
 automatically a defect — a deliberate improvement is fine — but it is always a **finding to
@@ -213,11 +206,20 @@ state**, so someone can confirm it was deliberate.
 `WIREFRAME-MATCH: <Module>.<Page> = match | diverges: <what> | no wireframe`. `diverges` is for a
 **structural** divergence: a missing region or container, KPIs not as tiles, an inverted hierarchy,
 a missing field. It blocks the module close and the look obligation until a later section says
-`match` or PROJECT.md carries `Accepted divergence <Module>/<Page>: <reason>` (CONFIRMED; ASSUMED
-under `Interview mode: auto`). **Severity never downgrades a structural divergence to a
-non-blocking P2.** *Failure: "P2 Home still diverges from the wireframe: plain text KPIs, no KPI
-tiles, no maintenance/packing/activity lists" sat through several passes and the build shipped as
-RELEASE CANDIDATE.*
+`match`, PROJECT.md carries `Accepted divergence <Module>/<Page>: <reason> — CONFIRMED` (a person),
+or the independent reviewer closes the round at 0/0 with the divergence written (its P3).
+**Severity never downgrades a structural divergence to a non-blocking P2.** *Failure: "P2 Home
+still diverges from the wireframe: plain text KPIs, no KPI tiles, no maintenance/packing/activity
+lists" sat through several passes and the build shipped as RELEASE CANDIDATE.*
+
+**The visual round closes the module** (`bin/lib/visual-round.sh`): a review agent that did not
+build the pages compares each signed-off wireframe with the built page at 1280 and 390, writes the
+verdicts signed `Reviewer: review-agent — did not build <Module>`, and ends with
+`Open totals P1: <n> · P2: <n>`. Fix and re-LOOK until 0 and 0. A report that says the builder
+reviewed it is refused; with no subagent tool, a fresh session reviews (as the judge does). The
+check reads what the report declares; it cannot prove who wrote it. *Failure: X1's lead wrote
+`match` for 11 pages, look PASS; the judge found Detail, ApprovalTask and Edit ignoring their
+wireframes (P1).*
 
 **2 — Against the design system, always**, including on pages that have a wireframe. A page built
 from no design input at all (common with native Mendix Workflow UI, which arrives unstyled) is a
@@ -248,15 +250,11 @@ sentence attached.
 **Row 1 is a visual verdict only — it must never claim the button *works*.** Whether the primary
 action responds to a click is stage 3's wiring sweep (`wiring-sweep.md`), which clicks every
 interactive element and fails one that is present but covered by an overlay; a LOOK verdict citing
-row 1 as proof of clickability is the CSS-declaration fallacy in pointer form. Measured
-consequence (2026-08-23, sibling project): a decorative full-bleed `.card-hero::after` without
-`pointer-events: none` sat over the card's real buttons — every screenshot review passed; only
-clicking found them dead.
+row 1 as proof of clickability is the CSS-declaration fallacy in pointer form. Failure: a
+decorative `::after` overlay sat over a card's real buttons; every screenshot review passed (MR-3).
 
-**Rows 8–9 run on every page, whichever yardstick applies** — they were added after 2026-08-22,
-when a Station page passed its LOOK review with no page title at all, an unstyled default nav bar,
-a field missing outright, and ragged field layout, because the rubric only ever interrogated the
-content region and the reviewer verified layout from CSS, not pixels (see the rule below).
+**Rows 8–9 run on every page, whichever yardstick applies** (2026-08-22: a page with no title, a default
+nav bar and a missing field passed a content-only LOOK; MR-4).
 
 **The pixel rule: a visual verdict cites what the screenshot shows, never what the CSS declares.**
 The 2026-08-22 escape was written as *"fields render in a clean 4-column grid
@@ -274,9 +272,7 @@ page has not been looked at.
 - **Measure text alignment on the glyphs, not the element boxes.** Box centres cannot see text
   offset inside a box: a breadcrumb link with a 44px touch target and its plain-text neighbour
   both centred at y=91 ("aligned") while the link's text sat 12px high. Read the text node's own
-  box: `const r = document.createRange(); r.selectNodeContents(el); r.getBoundingClientRect()`.
-  Glyph centres read 79 vs 91 before the fix and 79/79 after (a card-disbursement
-  requirements-driven build, 2026-09-25).
+  box: `const r = document.createRange(); r.selectNodeContents(el); r.getBoundingClientRect()`. (MR-5)
 - **Capture below the fold.** Atlas often scrolls `.mx-scrollcontainer-center`, not
   `document.body` — find where `scrollHeight > clientHeight` and scroll that.
 
@@ -304,8 +300,8 @@ whether it was actually built** — a confirmed decision silently not executed i
 
 ## Degrade to judgement, never to silence
 
-**The rule itself lives in `skills/degrade-to-judgement.md` — baseline routing, governing, and it
-applies to every pass in the toolkit, not just this one.** In one line: *a missing input changes
+**The rule itself lives in `skills/degrade-to-judgement.md` — governing (on demand since 2026-12-15;
+this section carries it for this pass), and it applies to every pass in the toolkit, not just this one.** In one line: *a missing input changes
 what you assess against, never whether you assess.* Every degraded row carries all three of
 **Named** (which input was missing, by path), **Substituted** (what you assessed against instead),
 **Still a verdict** (per page, per dimension). `UNMEASURED` is legitimate only for a *mechanical*
@@ -316,7 +312,7 @@ second copy of it; when the two disagree, that skill wins.
 
 | Missing / stale | Assess against instead | Report line |
 |---|---|---|
-| No wireframe for a page | design-system specs + the brief's screen intent; if neither, §4d's unaided-judgement rubric | `⚠ No wireframe for <Page> — visual verdict from <design system \| unaided rubric>` |
+| No wireframe for a page | design-system specs + the screen's `interaction-model.md` row; if neither, §4d's unaided-judgement rubric | `⚠ No wireframe for <Page> — visual verdict from <design system \| unaided rubric>` |
 | No design system either | §4d rubric rows 1–9 + Atlas conventions. **Every page still gets a written verdict** | `⚠ No design system — visual verdict is unaided judgement, rubric rows cited` |
 | No StyleGallery | 4e's question survives without it: is any component on this page a hand-rolled version of something the app already builds elsewhere? Compare against sibling pages | `⚠ No StyleGallery — reuse checked against sibling pages, not a gallery` |
 | No module brief | 4c and 4d run unchanged. For 4f, fall back to the BRD, then to the requirements the module was built from, then to the build-plan row | `⚠ No brief for <Module> — intent taken from <BRD \| build plan>; scope may be wider than reviewed` |
@@ -327,10 +323,7 @@ second copy of it; when the two disagree, that skill wins.
 | An instrument faulted (exit 2) rather than being absent | the fault is a **handoff to judgement**, not an exemption: assess that dimension by hand and report both — the fault, and your verdict | `⚠ <instrument> FAULTED — <dimension> assessed by hand instead; see finding <n>` |
 | Something is missing that this table does not list | the same three rules: name it, substitute the best remaining yardstick, still deliver a verdict | `⚠ <what> missing — assessed against <what instead>` |
 
-**The last row is the important one.** This table cannot enumerate every way a project can be
-half-wired. When you meet a gap it does not cover, the answer is never "not applicable" or a
-silent skip — it is to say what is missing and then use your own judgement against the
-requirements and the process, exactly as the named rows do.
+Why the catch-all row matters most (it restates `degrade-to-judgement.md`): `module-review-detail.md` MR-12.
 
 ---
 
@@ -378,8 +371,7 @@ reviewed-page count; every cited file exists and is ≥ 10 KB (a real full-page 
 of KB — a blank render or a placeholder is not); every file newer than the `VALID AT` commit
 (citing a previous review's screenshots fails). **A report that fails any of these is treated
 exactly like no report.** A CSS export, a `getComputedStyle` dump, or a DOM snapshot can never
-satisfy it — which is the point: the 2026-08-22 escape (verdicts written from declared CSS while
-the render was broken) becomes mechanically impossible to repeat, not just prohibited in prose.
+satisfy it (`module-review-detail.md` MR-13).
 A report may carry addenda: each re-look adds its own `VALID AT:` and its own `PROOF-OF-LOOK:`
 lines below it. Each citation is checked against the nearest stamp above it, and the report is
 stale only when the model has been built past its newest stamp (by commit time). Keep earlier
@@ -392,9 +384,8 @@ after `VALID AT` invalidates stage 4 for that module — the module is no longer
 "reviewed as of a model that no longer exists". The check is one command:
 `git log --oneline <valid-at-hash>..HEAD -- <the .mpr> scripts/` — any output
 means re-run stage 4 before citing the report. A theme-only commit (`app/theme/**`) re-owes the
-LOOK too, never the journeys; a theme fix committed with the report is the review's own. Measured consequence, 2026-08-22: a month-old
-green report was cited for a page that several later build sessions had changed underneath it,
-and the page in front of the user matched nothing in the report.
+LOOK too, never the journeys; a theme fix committed with the report is the review's own. (Failure: a month-old green report cited
+for a page rebuilt underneath it; MR-6.)
 
 Three claims that must never be merged:
 
@@ -428,9 +419,8 @@ symptom, and a wireframe-vs-live side-by-side where a wireframe exists.
 **Aggregate same-row failures before writing them up.** When one rubric row fails on most or all
 pages, report it once as a systemic finding with the count in the headline ("0 of 12 pages have
 an H1") and root-cause it to the build default that should have prevented it (`design-spacing.md`
-§3), not as N unrelated per-page P2s. Measured consequence (2026-08-23, sibling project): zero
-`<h1>` app-wide — every heading shipped H2/H3 — read page-by-page as unremarkable notes; nobody
-summed them until a systematic sweep.
+§3), not as N unrelated per-page P2s. (Failure: zero `<h1>` app-wide read
+page-by-page as unremarkable notes; MR-7.)
 
 **A fix found by trial and error faster than the root cause was found is not a closed bug.** Record it
 as unexplained or it will return.
@@ -450,7 +440,7 @@ gets tracked.
 the actual order. Stage 3 green is necessary, not sufficient, and the gap is widest on the
 surfaces built last, which are the ones being demoed.
 
-Then: `(start-app! 'keep-data)` on the merged, saved model, and get an **independent** human look — not the
+Then: the data-keeping start (`mendixcli-gotchas.md`) on the merged, saved model, and get an **independent** human look — not the
 agent that built it, not the agent that reviewed it. That is the one point every source on review
 practice converges on without exception.
 
@@ -476,15 +466,12 @@ last model commit. It is owed as the `final-look` row in `bin/lib/obligations.ts
 - **Reads, beyond stage 4:** every `Displayed fact:` row in `PROJECT.md`, against every page that
   shows the fact (`process-coherence-pass.md` pass 5). Every microflow a later script redefined,
   diffed before and after, to make sure no earlier fix was dropped.
-- **Why mandatory (2026-10-12, a 20-task UX-fix run over three apps):** every task passed its own
-  review and journeys. The final LOOK then found 1 critical and 5 important defects. The critical
-  one was a status fix from task 4 that task 18 had undone on four pages.
+- **Why mandatory:** every task of a 20-task run passed its own review; the final LOOK found a task-4 fix
+  that task 18 had undone on four pages (2026-10-12; MR-8).
 
 ## Defining "acceptable"
 
-Researched 2026-08-13 against DORA, Google's diff-scoped mutation testing, 2026 agentic-review
-gate practice (Tricorder's 90% precision floor; CodeRabbit/Tenki staged trust) and SRE error-budget
-policy. Two structural points: most published gates are **rate-over-a-window** judgements, so
+Two structural points (research provenance: MR-9): most published gates are **rate-over-a-window** judgements, so
 clearing the table once is not "this loop is reliable"; and **nothing grandfathers** — agent output
 is non-deterministic run to run, so a prior pass is not evidence for changed work — the change's
 subject set is re-run, once, by the implementer (`testing-shape.md` §3).
@@ -500,48 +487,22 @@ subject set is re-run, once, by the implementer (`testing-shape.md` §3).
 
 ---
 
-## Validating this loop — seeded-defect pass
+## Validating this loop
 
-**Do not build a disposable sandbox project.** Every defect on file was found the expensive way,
-on real work; what is unmeasured is **recall on the first unprompted pass**, and a sandbox does
-not fix that. It costs 1–3 modules of scaffolding, and one built by someone who knows the loop's
-blind spots will unconsciously build toward them.
-
-Cheaper, same evidence — on a copy of an already-built module:
-
-1. Snapshot one module that has an association, a scaffolded component, ideally something
-   workflow-adjacent.
-2. In a session that will **not** run the review, plant a sealed set of 3–6 defects, one per
-   category this loop claims to catch: dead-wiring button, unreachable workflow/enum terminal
-   state, cross-BRD vocabulary mismatch, silently swallowed error handler, access-rule gap, **an
-   unstyled page**.
-3. Run all five stages blind to the list.
-4. Score **recall** (found / planted) and **precision** (false alarms on defect-free parts).
-5. Low recall names which *stage* is unreliable, cheaply, before trusting the loop unsupervised.
-6. Build sandbox infrastructure only if this reveals a category the real project cannot exercise.
-
-Not yet run. The first team to run it records recall/precision here as the first data point.
+Validating the loop itself (seeded-defect pass on a copy of a built module, never a sandbox project):
+`module-review-detail.md` MR-10.
 
 ---
 
 ## Anti-patterns this loop prevents
 
+The two rows below are stated only here. The other twelve anti-patterns restate rules above; the
+full table is `module-review-detail.md` MR-11.
+
 | Anti-pattern | What goes wrong |
 |---|---|
-| **Reporting stage 3 green as "demo-ready"** | proves specific flows only; says nothing about the pages it never opened or how any of it looks. This is the 2026-08-19 incident |
-| **Reviewing only the pages a journey visited** | the page with no coverage is the one that breaks live |
-| **Skipping a dimension because its artifact is missing** | a skipped check and a passed check look identical in the report. Degrade to judgement, name the substitution |
-| Treating build-clean + "record created" as done | blank fields, unclickable nav, empty grids all pass |
-| Navigating by direct URL instead of clicking | overlay/toggle bugs that swallow clicks are never exercised |
-| Describing a visual symptom without the computed-CSS root cause | "looks weird" produces no fix; the wrong-DOM-level bug survives |
-| Skipping the visual pass when no wireframe exists | degrade loudly against the design system instead |
-| Fixing during the review | half-fixed unverified state |
-| Never checking the StyleGallery | built components rot while pages reimplement them as plain text |
-| Eyeballing classes, a11y or overflow page by page | 4b does it deterministically with a positive control; by hand it degrades after page 20 |
-| Treating a clean `design-audit.js` as "the UI is reviewed" | it cannot see a silent 4xx save, a missing empty-state, or a wireframe region never built |
 | **Closing a CSS finding from the edited file, not the rendered page** | `design/ds.css` is a reference file; only the SCSS on disk that the build compiles into the theme ships. A fix landed in ds.css alone did nothing for a full pass (2026-08-23, sibling project) — and `design-audit.js`'s never-promoted check diffs class *names*, so a property edit to an already-promoted class is invisible to it. The pixel rule applies to fixes, not just verdicts: close only after the changed value is observed rendered live, post-rebuild |
 | **Answering "did we already catch this?" by grepping an old report** | a prior report is a lead, never a verdict: it can only mention defects someone thought to write down, and it may be stale. The answer to "check our reports" is re-running the wireframe-vs-live comparison now, then citing the report as history. 2026-08-22: a text-search for "top bar" found nothing; the actual side-by-side found six findings in one look |
-| **Verdicting the content region and never the shell** | nav chrome, breadcrumb, page title and top spacing are on every screen the user sees; a rubric that stops at the card border ships a page with no H1 and calls it reviewed (rubric rows 8–9 exist because of this) |
 
 ## Related
 

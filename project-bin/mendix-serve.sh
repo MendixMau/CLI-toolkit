@@ -2,9 +2,9 @@
 # bin/mendix-serve.sh start|stop|status|env — this project's Mendix CLI MCP server over HTTP.
 #
 # One server per project, ONE client per server (the server answers a second client with HTTP 409).
-# The server holds the .mpr open for writing: `mendix run-scheme` (writable) on this .mpr is refused while it runs;
-# `mendix check`, `mendix run-scheme --dry-run`, `mendix create-portable-package` and `mendix run-app` still work (they read the
-# SAVED files). Unsaved changes live only in the server: stopping it drops them, so (save!) after every merge.
+# The server (`mendix mcp serve`; `run-mcp-server` before 0.0.11-beta) holds the .mpr open for writing: `mendix script run`
+# (writable) on this .mpr is refused while it runs; `app check`, `script run --dry-run`, `app build` and `app run` still
+# work (they read the SAVED files; the 0.0.7 names are in bin/mendix-bin.sh mendix_cmds). Unsaved changes live only in the server: stopping it drops them, so (save!) after every merge.
 #
 # Port: MENDIX_MCP_PORT, else the port in MENDIX_MCP_URL, else .mendix-port (written by init-project.sh).
 # DEFERS to a server it did not start: when something already answers HTTP on the port (a harness serve.sh, e.g.
@@ -39,7 +39,7 @@ if command -v find_project_mpr >/dev/null 2>&1; then mpr=$(find_project_mpr "$ro
 
 alive() {
   p=$(cat "$pidf" 2>/dev/null) || return 1
-  [ -n "$p" ] && ps -p "$p" -o command= 2>/dev/null | grep -q "run-mcp-server .*--http --port $port" && return 0
+  [ -n "$p" ] && ps -p "$p" -o command= 2>/dev/null | grep -qE "(run-mcp-server|mcp serve) .*--http --port $port" && return 0
   return 1
 }
 external() {  # something answers on the port and it is not ours
@@ -47,10 +47,10 @@ external() {  # something answers on the port and it is not ours
   c=$(curl -s -m 3 -o /dev/null -w '%{http_code}' -X POST "http://127.0.0.1:$port/mcp" -H 'Content-Type: application/json' -d '{}' 2>/dev/null)
   [ -n "$c" ] && [ "$c" != 000 ]
 }
-holder() {  # pid:port of another `mendix run-mcp-server --http` process that serves THIS .mpr (any port), else nothing
-  for hp in $(ps -eo pid=,args= 2>/dev/null | awk '/[r]un-mcp-server .*--http --port/ {print $1}'); do
+holder() {  # pid:port of another `mendix mcp serve --http` (or run-mcp-server) process that serves THIS .mpr (any port), else nothing
+  for hp in $(ps -eo pid=,args= 2>/dev/null | awk '/([r]un-mcp-server|[m]cp serve) .*--http --port/ {print $1}'); do
     [ "$hp" = "$(cat "$pidf" 2>/dev/null)" ] && continue
-    cmd=$(ps -p "$hp" -o command= 2>/dev/null); arg=$(printf %s "$cmd" | sed -nE 's/.*run-mcp-server ([^ -][^ ]*).*/\1/p')
+    cmd=$(ps -p "$hp" -o command= 2>/dev/null); arg=$(printf %s "$cmd" | sed -nE 's/.*(run-mcp-server|mcp serve) ([^ -][^ ]*).*/\2/p')
     hport=$(printf %s "$cmd" | sed -nE 's/.*--port ([0-9]+).*/\1/p')
     case "$arg" in /*) abs=$arg ;; *) cwd=$(lsof -a -p "$hp" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p'); abs="$cwd/$arg" ;; esac
     [ -f "$abs" ] && [ "$(cd "$(dirname "$abs")" && pwd)/$(basename "$abs")" = "$mpr" ] && { echo "$hp:$hport"; return 0; }
@@ -71,12 +71,13 @@ case "${1:-}" in
     mkdir -p "$state"; : > "$log"; chmod 600 "$log"
     case "$MENDIX" in *mendix-linux) ;; *) . "$(dirname "$0")/mendix-java.sh"; resolve_java25 || exit 1 ;; esac  # container mode never uses the host JDK
     cd "$root" || exit 1
+    mendix_cmds 2>/dev/null || true  # MX_MCP; an edited older mendix-bin.sh lacks it: run-mcp-server
     # setsid (Linux; absent on macOS, then nohup alone): a server started from an agent's tool shell died when that
     # shell exited, nohup or not, and status said "not running" (V 11.16.1, cloud Linux). In this non-interactive script
     # the background child is not a group leader, so setsid does not fork and $! stays the server's pid.
     detach=; command -v setsid >/dev/null 2>&1 && detach=setsid
     MENDIX_MCP_TOKEN=$(token) \
-      $detach nohup "$MENDIX" run-mcp-server "$mpr" --http --port "$port" </dev/null >>"$log" 2>&1 &
+      $detach nohup "$MENDIX" ${MX_MCP:-run-mcp-server} "$mpr" --http --port "$port" </dev/null >>"$log" 2>&1 &
     echo $! > "$pidf"
     # A cold first start of 0.0.7-beta (JVM + project load) can take longer than 30 s (field build 2026-12-09).
     i=0; while [ $i -lt "${MENDIX_SERVE_WAIT:-120}" ]; do grep -q "is listening" "$log" && break; alive || break; sleep 1; i=$((i+1)); done

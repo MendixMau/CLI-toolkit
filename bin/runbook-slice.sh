@@ -14,6 +14,9 @@
 # same way bin/bug-lookup.sh turned the bug ledger into a lookup. Sections are found by heading
 # (bin/lib/runbook-span.sh, shared with gate-check.sh), never by line number.
 #
+# Since 2026-12-15 the lead, ba and architect read it too: the runbook's routing row went on demand
+# (0 of 7 field builds needed more than §1b + their stage), so this slice is every role's runbook read.
+#
 # The two extra spans (review of PR #378): gate-agent reports PASS/PENDING/FAIL/WAIVED/MANUAL and
 # needs their exit codes; mdl and gate need "a helper that hits a BRD-touching decision reports it
 # to the lead" (§3b). Neither is in §1b or a stage section. If either anchor is gone the slice

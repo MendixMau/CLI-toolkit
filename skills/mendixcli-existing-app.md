@@ -5,7 +5,8 @@ it did not just create: an existing app, two copies of one being merged, a modul
 **Purpose:** the recipes that worked, and the points where to STOP, when the app already exists. Evidence: probes on
 copies of two small 11.16.1 apps (Requisitions, 9 modules; Shop) and a blank `mendix create-project` app, Linux x64:
 first on CLI 11.16.1 (2026-11-28), re-run on 0.0.7-beta (2026-12-11). Only 0.0.7-beta results are stated. macOS and
-Windows are unrun.
+Windows are unrun. Commands are written in 0.0.11-beta form (`legacy merge`, `app check`); the probes ran them as 0.0.7-beta's
+`merge`, `check`; the 0.0.11 merge-marker result is in `tests/wave2/fixtures/merge-marker/cli-0.0.11/`.
 
 **What this does not make available.** The runbook's *Change an existing app* mode is not ported to this route. What is
 proven is the CLI mechanics below. Not proven: resolving a merge conflict in the CLI (it has no forms for it), an upgrade
@@ -15,51 +16,53 @@ from a really older project (the older versions were faked in the metadata), mac
 
 | Seen | Do |
 |---|---|
-| `mendix merge` exits 2 ("1 conflict left in <MINE>, which keeps mine's side"), or a `modeler-merge-marker` file next to the `.mpr` | STOP. The conflict needs Studio Pro. MINE kept its own value and `mendix check` still says 0 errors, a CLI `(save!)` keeps the marker; `bin/mendix-gate.sh` check and build FAIL while it is there. Hand it to the owner; the way back is the `.mpr` from git plus deleting the marker |
-| `(storage)` says `read-only "Save once to convert this project to 11.12.0 (MPR v2)."` (or 11.17.0), `mendix check` prints `Read-only: Save once …`, a write fails MML5012 `(reason needs-upgrade)` | STOP before any write. The upgrade save is one-way: an owner decision, recorded in PROJECT.md. Show them `(save-plan)` first (it names the units rewritten, the values not carried and the backup folder) |
-| `mendix check` exits 1 "was written by Mendix 11.20.0; Mendix CLI reads projects up to 11.17.0. Pass --force-newer …" (`run-scheme` exit 6) | STOP. A newer project is refused. `--force-newer` opens it read-only and its findings are not trustworthy (the faked 11.20.0 copy showed 11 CE7701 the same app at 11.16.1 does not). Get a CLI that matches |
-| A module import exits 0 and `mendix check` then shows CE7710 / CE8812 / CE0136 | Wrong order: dependencies were missing. Restore the target from git or its copy, then import the dependencies first |
+| `mendix legacy merge` exits 2 ("Conflicts found during merging"; 0.0.7: "1 conflict left in <MINE>, which keeps mine's side"), or a `modeler-merge-marker` file next to the `.mpr` | STOP. The conflict needs Studio Pro. MINE kept its own value and `mendix app check` still says 0 errors, a CLI `(save!)` keeps the marker; `bin/mendix-gate.sh` check and build FAIL while it is there. Hand it to the owner; the way back is the `.mpr` from git plus deleting the marker |
+| `(storage)` says `read-only "Save once to convert this project to 11.12.0 (MPR v2)."` (or 11.17.0), `mendix app check` prints `Read-only: Save once …`, a write fails MML5012 `(reason needs-upgrade)` | STOP before any write. The upgrade save is one-way: an owner decision, recorded in PROJECT.md. Show them `(save-plan)` first (it names the units rewritten, the values not carried and the backup folder) |
+| `mendix app check` exits 1 "was written by Mendix 11.20.0; Mendix CLI reads projects up to 11.17.0. Pass --force-newer …" (`script run` exit 6) | STOP. A newer project is refused. `--force-newer` opens it read-only and its findings are not trustworthy (the faked 11.20.0 copy showed 11 CE7701 the same app at 11.16.1 does not). Get a CLI that matches |
+| A module import exits 0 and `mendix app check` then shows CE7710 / CE8812 / CE0136 | Wrong order: dependencies were missing. Restore the target from git or its copy, then import the dependencies first |
 | `module-import --import-mode update` exits 57 "The merge left N conflicts unresolved, and the project is as it was" | Nothing was written. `--conflict take_mine` / `take_theirs` settles and saves, but check it: both sides adding an attribute to one entity, take_mine kept both attributes and left CE0066 "Entity access is out of date" |
 
 ## Open an existing app cold
 1. The CLI opens a project in the engine of its own version when it holds one: an 11.16.1 app is read and written as
    11.16 (`check` note "read as 11.16.0"), no upgrade. With no matching engine it takes the next newer one it holds,
-   read-only until an upgrade save (a 10.24.0 app opens in 11.12): the STOP row above. `MENDIX_METAMODEL` or
-   `--metamodel` forces an engine (11.17 on an 11.16.1 app: read-only, a save upgrades it).
-2. Start the MCP server **with the project**: `mendix run-mcp-server <App.mpr> --http …` (`bin/mendix-serve.sh` does).
-   A server started without one and `(load-project "<path>/App.mpr" 'App)` in `apply` opened the 11.16.1 app in the
-   11.17 engine, read-only (MML5012 on the first write). `load-project` in `read` is MML1012.
+   read-only until an upgrade save (a 10.24.0 app opens in 11.12): the STOP row above. On 0.0.11 `MENDIX_ENGINE` or
+   `--engine` (0.0.7: `MENDIX_METAMODEL`, `--metamodel`) forces an engine (11.17 on an 11.16.1 app: read-only, a save upgrades it).
+   0.9.0-beta has neither (`--engine` is exit 2, `MENDIX_ENGINE` is ignored): upgrade on purpose with
+   `bin/mendix-gate.sh upgrade <version>` (`app convert --target-version`, then the stale CLI cache removed).
+2. Start the MCP server **with the project**: `mendix mcp serve <App.mpr> --http …` (`bin/mendix-serve.sh` does).
+   A server started without one and `(load-project "<path>/App.mpr" 'App)` (0.0.11: `open-app!`) in `apply` opened the
+   11.16.1 app in the 11.17 engine, read-only (MML5012 on the first write). It in `read` is MML1012.
 3. Read the app with `(modules)`, `(names (documents 'Page 'Module))`, `entity-view`, `page-view`. `name` and
    `entities` are unbound; an unbound name fails the whole script (MML1011) before any write.
-4. Java follows the app (`bin/mendix-java.sh`): `create-portable-package` on a Java 25 app with only Java 21 found exits
+4. Java follows the app (`bin/mendix-java.sh`): `app build` on a Java 25 app with only Java 21 found exits
    9 "The project needs Java 25, and no JDK of Java 25 was found"; an app opened in the 11.12 engine is Java 21, and
    `check` under JDK 25 reports CE6208.
-5. A change, `(save!)`, `mendix check`, `mendix create-portable-package` then work as on a new app (11.16.1 app: 0
+5. A change, `(save!)`, `mendix app check`, `mendix app build` then work as on a new app (11.16.1 app: 0
    errors, BUILD SUCCEEDED with the 11.16.1 toolchain).
 
 ## Version
-- `mendix show-version <App.mpr>` reads the version (`_MetaData._ProductVersion` in the `.mpr`). No documented CLI
+- `mendix legacy show-version <App.mpr>` reads the version (`_MetaData._ProductVersion` in the `.mpr`). No documented CLI
   command sets it.
 - Ask `(storage)` and `(save-plan)` before the first write on any app you did not create.
 
 ## Diff and merge two copies
-- `mendix diff <base.mpr> <mine.mpr> <out.json>` exit 0: the JSON starts with a UTF-8 BOM (Python:
+- `mendix legacy diff <base.mpr> <mine.mpr> <out.json>` exit 0: the JSON starts with a UTF-8 BOM (Python:
   `encoding="utf-8-sig"`); changes are under `unitDifferences`.
-- Close every MCP server on MINE first: an open one makes `mendix merge` exit 129 "already open in another process".
-- `mendix merge -v <base> <mine> <theirs>`, non-overlapping changes: exit 0 "Merged theirs into <MINE>", both sides
+- Close every MCP server on MINE first: an open one makes `mendix legacy merge` exit 129 "already open in another process".
+- `mendix legacy merge -v <base> <mine> <theirs>`, non-overlapping changes: exit 0 "Merged theirs into <MINE>", both sides
   kept, `check` 0 errors. Then run the gate as usual. Same element changed on both sides: exit 2, the STOP row.
 
 ## Move a module from one app to another
-1. Export: `mendix create-module-package <source.mpr> <Module> -d <dir>`. The first argument is the **source project**,
+1. Export: `mendix legacy create-module-package <source.mpr> <Module> -d <dir>`. The first argument is the **source project**,
    whatever the help calls it (an `.mpk` path there is exit 1 "The project file … doesn't exist"). Read the warnings it
    prints: they list every use of another module. That list is the set to import first (skip modules the target
    already has); import each one's own dependencies before it.
-2. Import the dependencies first, then the module: `mendix module-import <dir>/<Module>.mpk <target.mpr>`, one per
-   module, `mendix check` after each. In the probe: Customers, Catalog, then Orders, 0 errors; Orders alone 82 errors.
-3. Map the roles: imported module roles are attached to no user role (CW0029 in `mendix check -w`). Attach them with
+2. Import the dependencies first, then the module: `mendix legacy module-import <dir>/<Module>.mpk <target.mpr>`, one per
+   module, `mendix app check` after each. In the probe: Customers, Catalog, then Orders, 0 errors; Orders alone 82 errors.
+3. Map the roles: imported module roles are attached to no user role (CW0029 in `mendix app check -w`). Attach them with
    `(set-module-roles! (car (find-name "<UserRole>" 'UserRole)) '(<all its module roles>))`, then `(save!)`.
 4. Not carried: navigation, user roles, demo data and after-startup flows of the source app. A package carries one
    module: any module the source uses that the target lacks must be moved separately. Importing a module name that
    exists is exit 47 (hint: `--import-mode replace` or `--module-name`).
-5. An update of a moved module, keeping local changes: `mendix module-import <new.mpk> <target.mpr> --import-mode update
+5. An update of a moved module, keeping local changes: `mendix legacy module-import <new.mpk> <target.mpr> --import-mode update
    --original-mpk <old.mpk> --conflict fail` runs a 3-way merge. Keep the old `.mpk` for it. Conflicts: the STOP row.

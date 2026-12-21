@@ -4,7 +4,7 @@
 # WHY. download-toolchain has no macOS build of MxBuild 11.16.1 (the CDN serves Linux and Windows only), so on a Mac
 # without Studio Pro 11.16.1 the CLI can model but cannot build or start. Container mode runs the Linux CLI and its
 # MxBuild in one long-lived container; bin/mendix (the wrapper) sends every `mendix ...` call into it, so
-# mendix-serve.sh, mendix-gate.sh, app-run.sh and the Makefile work unchanged with MENDIX_BIN=$root/bin/mendix.
+# mendix-serve.sh, mendix-gate.sh and the Makefile work unchanged with MENDIX_BIN=$root/bin/mendix.
 #
 # Paths: ~/Mendix is mounted at the SAME path, so every path the session uses means the same file inside.
 # Ports (bridge network, relays by socat inside the container):

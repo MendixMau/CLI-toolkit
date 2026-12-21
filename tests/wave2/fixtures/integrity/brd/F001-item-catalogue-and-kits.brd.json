@@ -1,0 +1,556 @@
+{
+ "id": "F001",
+ "title": "Item catalogue and kits",
+ "modules": [
+  "Catalog"
+ ],
+ "actors": [
+  "BankAdmin",
+  "BankStaff",
+  "Partner"
+ ],
+ "useCases": [
+  {
+   "id": "UC001",
+   "title": "Browse and search items",
+   "actors": [
+    "BankAdmin",
+    "BankStaff"
+   ],
+   "preconditions": [
+    "User is signed in with one of the listed roles"
+   ],
+   "postconditions": [
+    "Staff filters by name, category or status"
+   ],
+   "mainFlow": [
+    "1. Staff opens Items",
+    "2. System lists active items with category, on-hand total, minimum and a low-stock badge",
+    "3. Staff filters by name, category or status"
+   ],
+   "screens": [
+    "Item_Overview"
+   ],
+   "routes": [],
+   "mdlRefs": []
+  },
+  {
+   "id": "UC002",
+   "title": "Create or edit an item",
+   "actors": [
+    "BankAdmin",
+    "BankStaff"
+   ],
+   "preconditions": [
+    "User is signed in with one of the listed roles"
+   ],
+   "postconditions": [
+    "Staff saves; system validates name present and unique, quantities >= 0, distribution quantity > 0"
+   ],
+   "mainFlow": [
+    "1. Staff clicks New item or an item row",
+    "2. System shows the item form (name, category, value, package size, minimum/recommended on hand, distribution quantity, visible to partners)",
+    "3. Staff saves; system validates name present and unique, quantities >= 0, distribution quantity > 0"
+   ],
+   "screens": [
+    "Item_Overview",
+    "Item_NewEdit"
+   ],
+   "routes": [],
+   "mdlRefs": []
+  },
+  {
+   "id": "UC003",
+   "title": "Deactivate or reactivate an item",
+   "actors": [
+    "BankAdmin"
+   ],
+   "preconditions": [
+    "User is signed in with one of the listed roles"
+   ],
+   "postconditions": [
+    "Item disappears from pickers; Reactivate brings it back"
+   ],
+   "mainFlow": [
+    "1. Admin opens an item",
+    "2. Admin clicks Deactivate; an item with stock or in a kit cannot be deleted, only deactivated",
+    "3. Item disappears from pickers; Reactivate brings it back"
+   ],
+   "screens": [
+    "Item_Detail"
+   ],
+   "routes": [],
+   "mdlRefs": []
+  },
+  {
+   "id": "UC004",
+   "title": "Manage item categories",
+   "actors": [
+    "BankAdmin"
+   ],
+   "preconditions": [
+    "User is signed in with one of the listed roles"
+   ],
+   "postconditions": [
+    "Admin adds or edits a category (name unique, description)"
+   ],
+   "mainFlow": [
+    "1. Admin opens Categories",
+    "2. Admin adds or edits a category (name unique, description)"
+   ],
+   "screens": [
+    "ItemCategory_Overview",
+    "ItemCategory_NewEdit"
+   ],
+   "routes": [],
+   "mdlRefs": []
+  },
+  {
+   "id": "UC005",
+   "title": "Create a kit",
+   "actors": [
+    "BankAdmin",
+    "BankStaff"
+   ],
+   "preconditions": [
+    "User is signed in with one of the listed roles"
+   ],
+   "postconditions": [
+    "System saves the kit as an item marked IsKit"
+   ],
+   "mainFlow": [
+    "1. Staff opens Kits and clicks New kit",
+    "2. Staff names the kit and adds components with quantities (at least one)",
+    "3. System saves the kit as an item marked IsKit"
+   ],
+   "screens": [
+    "Kit_Overview",
+    "Kit_NewEdit",
+    "KitComponent_NewEdit"
+   ],
+   "routes": [],
+   "mdlRefs": []
+  },
+  {
+   "id": "UC006",
+   "title": "Allocate kits at a location",
+   "actors": [
+    "BankAdmin",
+    "BankStaff"
+   ],
+   "preconditions": [
+    "User is signed in with one of the listed roles"
+   ],
+   "postconditions": [
+    "System checks component stock, takes N x component quantity of each component out and adds N kits; refuses with the short item named when stock is insufficient"
+   ],
+   "mainFlow": [
+    "1. Staff opens a kit and clicks Allocate",
+    "2. Staff picks a storage location and a number of kits",
+    "3. System checks component stock, takes N x component quantity of each component out and adds N kits; refuses with the short item named when stock is insufficient"
+   ],
+   "screens": [
+    "Kit_Allocate"
+   ],
+   "routes": [],
+   "mdlRefs": []
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "ItemCategory",
+   "module": "Catalog",
+   "persistent": true,
+   "sourceOS": "item_categories",
+   "attributes": [
+    {
+     "name": "Name",
+     "type": "String",
+     "length": 100,
+     "mandatory": true
+    },
+    {
+     "name": "Description",
+     "type": "String",
+     "length": 500,
+     "mandatory": false
+    }
+   ],
+   "associations": []
+  },
+  {
+   "name": "Item",
+   "module": "Catalog",
+   "persistent": true,
+   "sourceOS": "items",
+   "attributes": [
+    {
+     "name": "Name",
+     "type": "String",
+     "length": 200,
+     "mandatory": true
+    },
+    {
+     "name": "PartnerKey",
+     "type": "String",
+     "length": 100,
+     "mandatory": false
+    },
+    {
+     "name": "Value",
+     "type": "Decimal",
+     "mandatory": false
+    },
+    {
+     "name": "PackageSize",
+     "type": "Integer",
+     "mandatory": false
+    },
+    {
+     "name": "MinimumOnHand",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "RecommendedOnHand",
+     "type": "Integer",
+     "mandatory": false
+    },
+    {
+     "name": "DistributionQuantity",
+     "type": "Integer",
+     "mandatory": false
+    },
+    {
+     "name": "VisibleToPartners",
+     "type": "Boolean",
+     "mandatory": true
+    },
+    {
+     "name": "Active",
+     "type": "Boolean",
+     "mandatory": true
+    },
+    {
+     "name": "IsKit",
+     "type": "Boolean",
+     "mandatory": true
+    },
+    {
+     "name": "AdditionalInfo",
+     "type": "String",
+     "length": 500,
+     "mandatory": false
+    },
+    {
+     "name": "OnHandTotal",
+     "type": "Integer",
+     "mandatory": true
+    }
+   ],
+   "associations": [
+    {
+     "name": "Item_ItemCategory",
+     "target": "ItemCategory",
+     "type": "ManyToOne",
+     "owner": "Item"
+    }
+   ]
+  },
+  {
+   "name": "KitComponent",
+   "module": "Catalog",
+   "persistent": true,
+   "sourceOS": "line_items (itemizable_type=Kit)",
+   "attributes": [
+    {
+     "name": "Quantity",
+     "type": "Integer",
+     "mandatory": true
+    }
+   ],
+   "associations": [
+    {
+     "name": "KitComponent_Kit",
+     "target": "Item",
+     "type": "ManyToOne",
+     "owner": "KitComponent"
+    },
+    {
+     "name": "KitComponent_Item",
+     "target": "Item",
+     "type": "ManyToOne",
+     "owner": "KitComponent"
+    }
+   ]
+  },
+  {
+   "name": "KitAllocation",
+   "module": "Catalog",
+   "persistent": false,
+   "sourceOS": "kits_controller allocations form",
+   "attributes": [
+    {
+     "name": "Count",
+     "type": "Integer",
+     "mandatory": true
+    }
+   ],
+   "associations": [
+    {
+     "name": "KitAllocation_Kit",
+     "target": "Item",
+     "type": "ManyToOne",
+     "owner": "KitAllocation"
+    },
+    {
+     "name": "KitAllocation_StorageLocation",
+     "target": "Inventory.StorageLocation",
+     "type": "ManyToOne",
+     "owner": "KitAllocation"
+    }
+   ]
+  }
+ ],
+ "microflows": [
+  {
+   "name": "ACT_Item_Save",
+   "module": "Catalog",
+   "purpose": "Validate and commit an item",
+   "params": [
+    {
+     "name": "Item",
+     "type": "Catalog.Item"
+    }
+   ],
+   "returns": "Boolean",
+   "pattern": "validate-then-save",
+   "calls": [],
+   "validations": [
+    "Name not empty",
+    "Name unique (case-insensitive)",
+    "MinimumOnHand >= 0",
+    "RecommendedOnHand >= 0 when set",
+    "DistributionQuantity > 0 when set",
+    "PackageSize >= 0 when set"
+   ]
+  },
+  {
+   "name": "ACT_Item_Deactivate",
+   "module": "Catalog",
+   "purpose": "Set Active false; delete is not offered when stock or kit usage exists",
+   "params": [
+    {
+     "name": "Item",
+     "type": "Catalog.Item"
+    }
+   ],
+   "returns": "Nothing",
+   "pattern": "state-change",
+   "calls": [],
+   "validations": []
+  },
+  {
+   "name": "ACT_Kit_Save",
+   "module": "Catalog",
+   "purpose": "Validate kit (>= 1 component, each quantity > 0) and commit with IsKit true",
+   "params": [
+    {
+     "name": "Kit",
+     "type": "Catalog.Item"
+    }
+   ],
+   "returns": "Boolean",
+   "pattern": "validate-then-save",
+   "calls": [],
+   "validations": [
+    "At least one component",
+    "Component quantity > 0",
+    "A kit cannot contain itself"
+   ]
+  },
+  {
+   "name": "ACT_Kit_Allocate",
+   "module": "Catalog",
+   "purpose": "Allocate N kits at a location: subtract components, add kits, one transaction",
+   "params": [
+    {
+     "name": "Kit",
+     "type": "Catalog.Item"
+    },
+    {
+     "name": "Location",
+     "type": "Inventory.StorageLocation"
+    },
+    {
+     "name": "Count",
+     "type": "Integer"
+    }
+   ],
+   "returns": "Boolean",
+   "pattern": "check-then-move-stock",
+   "calls": [],
+   "validations": [
+    "Count > 0",
+    "Enough stock of every component at the location"
+   ]
+  }
+ ],
+ "pages": [
+  {
+   "name": "Item_Overview",
+   "module": "Catalog",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "Searchable item list with on-hand and low-stock badge",
+   "dataContext": "Catalog.Item",
+   "sections": [
+    "Filters",
+    "Data grid"
+   ],
+   "actions": [
+    "New item",
+    "Open"
+   ]
+  },
+  {
+   "name": "Item_NewEdit",
+   "module": "Catalog",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "Item form, popup",
+   "dataContext": "Catalog.Item",
+   "sections": [
+    "Identity",
+    "Stock levels",
+    "Partner settings"
+   ],
+   "actions": [
+    "ACT_Item_Save",
+    "Cancel"
+   ]
+  },
+  {
+   "name": "Item_Detail",
+   "module": "Catalog",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "Item with stock per location and kit usage",
+   "dataContext": "Catalog.Item",
+   "sections": [
+    "Header",
+    "Stock by location",
+    "Used in kits"
+   ],
+   "actions": [
+    "Edit",
+    "Deactivate/Reactivate"
+   ]
+  },
+  {
+   "name": "ItemCategory_Overview",
+   "module": "Catalog",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "Category list",
+   "dataContext": "Catalog.ItemCategory",
+   "sections": [
+    "Data grid"
+   ],
+   "actions": [
+    "New",
+    "Edit"
+   ]
+  },
+  {
+   "name": "ItemCategory_NewEdit",
+   "module": "Catalog",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "Category form, popup",
+   "dataContext": "Catalog.ItemCategory",
+   "sections": [
+    "Form"
+   ],
+   "actions": [
+    "Save",
+    "Cancel"
+   ]
+  },
+  {
+   "name": "Kit_Overview",
+   "module": "Catalog",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "Kits with components summary",
+   "dataContext": "Catalog.Item",
+   "sections": [
+    "Data grid"
+   ],
+   "actions": [
+    "New kit",
+    "Open"
+   ]
+  },
+  {
+   "name": "Kit_NewEdit",
+   "module": "Catalog",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "Kit form with component lines",
+   "dataContext": "Catalog.Item",
+   "sections": [
+    "Kit",
+    "Components"
+   ],
+   "actions": [
+    "ACT_Kit_Save",
+    "Add component"
+   ]
+  },
+  {
+   "name": "Kit_Allocate",
+   "module": "Catalog",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "Allocate kits popup",
+   "dataContext": "Catalog.KitAllocation",
+   "sections": [
+    "Location",
+    "Count"
+   ],
+   "actions": [
+    "ACT_Kit_Allocate"
+   ]
+  },
+  {
+   "name": "KitComponent_NewEdit",
+   "module": "Catalog",
+   "route": "",
+   "layout": "Atlas_Core.Atlas_Default",
+   "purpose": "Kit component popup",
+   "dataContext": "Catalog.KitComponent",
+   "sections": [
+    "Item",
+    "Quantity"
+   ],
+   "actions": [
+    "Save"
+   ]
+  }
+ ],
+ "integrations": [],
+ "openQuestions": [
+  {
+   "id": "Q-F001-1",
+   "question": "Barcode items and request units in scope?",
+   "status": "Resolved",
+   "answer": "No (auto-mode, triage scope): no scanner hardware; units are an optional partner feature"
+  }
+ ],
+ "sourceKB": [
+  "KB_domain.md",
+  "KB_flows.md"
+ ],
+ "provenance": "code-extracted"
+}

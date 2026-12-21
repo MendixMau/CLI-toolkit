@@ -27,7 +27,7 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-if [ "$#" -gt 0 ]; then TARGETS="$*"; else TARGETS="$ROOT/bin $ROOT/project-bin $ROOT/claude-hooks $ROOT/tests"; fi
+if [ "$#" -gt 0 ]; then TARGETS="$*"; else TARGETS="$ROOT/bin $ROOT/project-bin $ROOT/tests"; fi
 
 VIOLATIONS=0
 SCANNED=0
