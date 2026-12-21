@@ -154,7 +154,7 @@ arm). On a running 0.0.11 app `start-app!` reloads (7 s page, 20 s domain, 0.4 s
 | Restart (`start-app!`) | none between rows; one per polish round at module close | once per flow, before that flow's LOOK and journeys | same as balanced |
 | Journeys between restarts | none | only those reaching the pages the flow changed | the journeys of every reached page |
 | LOOK, per page row (a module's first page also at 390) | none | 1280 | 390 and 1280 |
-| Module close | all journeys + the visual round (independent LOOK at 1280 and 390 to 0 P1 / 0 P2, `module-review.md` 4d), polish max 3 rounds | same, max 3 rounds | same, max 5 rounds; full build before every push to a shared remote |
+| Module close | all journeys + the visual round (independent LOOK at 1280 and 390 to 0 P1 / 0 P2, `module-review.md` 4d; `bin/fast-look.sh <Module>`, `fast-look.md`), polish max 3 rounds | same, max 3 rounds | same, max 5 rounds; full build before every push to a shared remote |
 
 `UI polish: <N>% / <R> rounds` in PROJECT.md still overrides the rounds. There is no fidelity score on this route:
 the LOOK is written (`module-review.md`), never a number alone. The full table with its measurements is
