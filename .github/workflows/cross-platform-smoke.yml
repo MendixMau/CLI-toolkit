@@ -1,5 +1,5 @@
-# Cross-platform smoke: the kit on Linux, macOS and Windows (Git Bash), each with Mendix CLI 0.0.7-beta from the release
-# channel, JDK 21 + 25, and one real row built, checked, packaged and started. Until this ran, the kit was field-proven on
+# Cross-platform smoke: the kit on Linux, macOS and Windows (Git Bash), each with Mendix CLI 0.9.0-beta (main's pin,
+# MXTK_CLI_PIN in project-bin/mendix-bin.sh), JDK 21 + 25, and one real row built, checked, packaged and started. Until this ran, the kit was field-proven on
 # Linux cloud containers only. What each leg proves and how to read a failure: ham/CI-CROSS-PLATFORM.md.
 # No secrets: the CLI install, the toolchain download and the Atlas blank app need none; the Marketplace is not used.
 name: cross-platform smoke
@@ -25,13 +25,17 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  MENDIX_CLI_VERSION: 0.0.7-beta
+  MENDIX_CLI_VERSION: 0.9.0-beta
   MENDIX_CLI_BASE: https://artifacts.rnd.mendix.com/mendix-cli
-  # The 0.0.7-beta installers, pinned here (computed 2026-12-15 from <base>/0.0.7-beta/install.{sh,ps1}), not read from
-  # a SHA256SUMS on the same host. A new CLI version needs both lines recomputed.
-  MENDIX_INSTALL_SH_SHA256: e4453b503234eb22c2b6018b0f0edb84faa5bacf2cb7822d73da78c566efeba8
-  MENDIX_INSTALL_PS1_SHA256: 3c195dcffdda63ee57b575dfdbb27e6c4b23621d692280b97f5f1ce445810a0e
-  MENDIX_TOOLCHAIN_VERSION: 11.17.0
+  # The 0.9.0-beta installers, pinned here (computed 2026-12-21 from <base>/0.9.0-beta/install.{sh,ps1}, byte-identical
+  # to <base>/channels/install.{sh,ps1} that day), not read from a SHA256SUMS on the same host. The versioned path is used
+  # so the pin does not break when the channel script moves on; --version/-Version pins the CLI as ham/INSTALL-CLI.md
+  # does. A new CLI version needs both lines recomputed.
+  MENDIX_INSTALL_SH_SHA256: 3371db5b64480de77f4a8559a7bac98fa485723518bed8c2894cb90b4e10f023
+  MENDIX_INSTALL_PS1_SHA256: bc32e9d67d4bb9659e3493d3fee4fa51e89327b8db856e15dd4df6676d91ea88
+  # New apps are Mendix 11.18 (MXTK_ENGINE_PIN); 0.9 needs this MxBuild for them (app build exits 12 without it).
+  MENDIX_TOOLCHAIN_VERSION: 11.18.0
+  DENO_NO_UPDATE_CHECK: "1"   # MxBuild 11.18's Deno otherwise asks dl.deno.land on every build
   MXTK_NO_GUIDE: "1"
   MXTK_NO_REPORT_OPEN: "1"
 
@@ -51,7 +55,7 @@ jobs:
       - uses: actions/checkout@v4
 
       # ---------- 1. toolchain prerequisites ----------
-      - name: JDK 21 and 25 (Temurin; 25 last, so JAVA_HOME is 25 as an 11.17 app needs)
+      - name: JDK 21 and 25 (Temurin; 25 last, so JAVA_HOME is 25 as an 11.18 app needs)
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -119,8 +123,8 @@ jobs:
 
       - name: mendix --version (and the kit's resolver, bin/mendix-bin.sh)
         run: |
-          mendix --version
-          mendix --version | grep -q "$MENDIX_CLI_VERSION" || { echo "FAIL mendix --version is not $MENDIX_CLI_VERSION"; exit 1; }
+          v=$(mendix --version); printf '%s\n' "$v"
+          grep -qF "$MENDIX_CLI_VERSION" <<<"$v" || { echo "FAIL mendix --version is not $MENDIX_CLI_VERSION"; exit 1; }
           sh project-bin/mendix-bin.sh
           echo "PASS mendix $MENDIX_CLI_VERSION on PATH"
 
@@ -135,7 +139,7 @@ jobs:
             ${{ runner.temp }}/mendix-home/toolchains.txt
           key: mxbuild-${{ runner.os }}-${{ runner.arch }}-${{ env.MENDIX_TOOLCHAIN_VERSION }}-cli${{ env.MENDIX_CLI_VERSION }}
 
-      - name: mendix toolchain download 11.17.0
+      - name: mendix toolchain download 11.18.0
         run: |
           set +e
           t0=$(date +%s); mendix toolchain download "$MENDIX_TOOLCHAIN_VERSION"; rc=$?; dt=$(( $(date +%s) - t0 ))
@@ -171,8 +175,8 @@ jobs:
         run: bash tests/xplat/fixture-subset.sh
 
       # ---------- 4. the end-to-end smoke ----------
-      # init a scratch project with a blank 11.17 app, one row (module, entity, page) through mendix run-scheme,
-      # mendix check 0 errors, bin/mendix-gate.sh build release (package build + package start), stop everything.
+      # init a scratch project with a blank 11.18 app, one row (module, entity, page) through mendix script run,
+      # mendix app check 0 errors, bin/mendix-gate.sh build release (package build + package start), stop everything.
       # Runs even when a fixture failed: the two answer different questions.
       - name: End-to-end smoke (tests/xplat/smoke-e2e.sh)
         if: ${{ !cancelled() }}

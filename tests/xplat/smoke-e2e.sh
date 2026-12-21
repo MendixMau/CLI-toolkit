@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # tests/xplat/smoke-e2e.sh [<log-dir>] — the end-to-end smoke of the cross-platform workflow, runnable by hand on any
-# machine with Mendix CLI, a JDK 25, Python 3 and the 11.17 toolchain (ham/CI-CROSS-PLATFORM.md). Modelled on
-# ham/SMOKE-LINUX-0.0.7-beta.md and skills/mendixcli-build-loop.md, but without the MCP server: one row goes through
-# `bin/row.sh apply` (mendix run-scheme), the no-server route of the build loop.
+# machine with Mendix CLI, a JDK 25, Python 3 and the 11.18.0 toolchain (ham/CI-CROSS-PLATFORM.md). Modelled on
+# ham/INSTALL-CLI.md (the 11.18 blank-app smoke) and skills/mendixcli-build-loop.md, but without the MCP server: one row
+# goes through `bin/row.sh apply` (mendix script run), the no-server route of the build loop. Command words come from
+# mendix_cmds (project-bin/mendix-bin.sh), as in the gate; the row's Scheme is written for the pinned CLI (0.9.0-beta).
 #
-#   1 cli      bin/mendix-bin.sh resolves `mendix` and it is $MENDIX_CLI_VERSION (default 0.0.7-beta)
-#   2 init     MXTK_NO_GUIDE=1 bin/init-project.sh <scratch> --blank Smoke   (create-project + blank-app fix)
+#   1 cli      bin/mendix-bin.sh resolves `mendix` and it is $MENDIX_CLI_VERSION (default 0.9.0-beta, MXTK_CLI_PIN)
+#   2 init     MXTK_NO_GUIDE=1 bin/init-project.sh <scratch> --blank Smoke   (app create --target-version 11.18 + blank-app fix)
 #   3 row      scripts/smoke-01.scm (a module, an entity with one attribute, a page) through <scratch>/bin/row.sh apply
-#   4 check    `mendix check <mpr> --gnu --fail-on error` reports 0 errors (the CLI direct, then bin/mendix-gate.sh check)
+#   4 check    `mendix app check <mpr> --gnu --fail-on error` reports 0 errors (the CLI direct, then bin/mendix-gate.sh check)
 #   5 release  <scratch>/bin/mendix-gate.sh build release: GATE build PASS and GATE package start PASS
 #   6 stop     no package runtime left (package.pid), the toolchain's Gradle daemon stopped
 #
@@ -23,7 +24,8 @@ export MXTK_NO_GUIDE=1 MXTK_NO_REPORT_OPEN=1
 export MXTK_LEAKGUARD_DENYFILE="$LOG/leakguard-deny.scratch"
 : > "$LOG/summary.txt"
 STAMP="$LOG/.smoke-start"; : > "$STAMP"   # gate temp dirs newer than this are this run's
-export MENDIX_CLI_VERSION="${MENDIX_CLI_VERSION:-0.0.7-beta}"
+export MENDIX_CLI_VERSION="${MENDIX_CLI_VERSION:-0.9.0-beta}"
+export DENO_NO_UPDATE_CHECK=1   # MxBuild 11.18's Deno otherwise asks dl.deno.land on every build
 failed=0; skip=0
 
 # step <n> <name> <command...>: runs it unless an earlier step failed; output to the log; one SMOKE line.
@@ -43,7 +45,8 @@ step() {
 s_cli() {
   . "$ROOT/project-bin/mendix-bin.sh"
   resolve_mendix_bin_report || return 1
-  "$MENDIX" --version | grep -qF "$MENDIX_CLI_VERSION" || { echo "expected Mendix CLI $MENDIX_CLI_VERSION"; return 1; }
+  v=$(mendix_version); echo "version: ${v:-unreadable}"
+  [ "$v" = "$MENDIX_CLI_VERSION" ] || { echo "expected Mendix CLI $MENDIX_CLI_VERSION, found ${v:-none}"; return 1; }
   "$MENDIX" toolchain list
 }
 
@@ -54,27 +57,34 @@ s_init() {
 
 s_row() {
   mkdir -p "$P/scripts"
+  # 0.9.0-beta: create-page! takes (module page-datum), the `(page Name (layout L) ...)` form `page-view` prints
+  # (`mendix skills show mendix-pages references/constructors.md`); 0.0.7's 5-argument form is MML2003 there.
   cat > "$P/scripts/smoke-01.scm" <<'SCM'
 (import (scheme base) (mendix))
 (create-module! 'SmokeMod)
 (add-entity! (unit 'DomainModel 'SmokeMod) 'Item)
 (add-attributes! 'SmokeMod.Item '((Title String)))
-(create-page! 'SmokeMod 'Item_Overview 'Atlas_Core.Atlas_Default '(title "Items") (dynamic-text 'hello "Smoke test"))
+(create-page! 'SmokeMod
+  '(page SmokeMod.Item_Overview
+     (layout Atlas_Core.Atlas_Default)
+     (title "Items")
+     (placeholder Main (dynamic-text hello "Smoke test" h3))))
 SCM
   ( cd "$P" && sh bin/row.sh apply smoke-01 )   # lint, dry run, run with (save!) last, then the check gate
 }
 
 s_check() {
-  . "$ROOT/project-bin/mendix-bin.sh"; resolve_mendix_bin || return 1
+  . "$ROOT/project-bin/mendix-bin.sh"; resolve_mendix_bin || return 1; mendix_cmds   # MX_CHECK: app check | check
   mpr=$(ls "$P"/app/*.mpr | head -1)
-  # The gate resolves the project's JDK itself; the direct call needs it too (mendix check runs Java for CE6208).
+  # The gate resolves the project's JDK itself; the direct call needs it too (the check runs Java for CE6208).
   # shellcheck disable=SC2034  # root is read by mendix-java.sh (_mxj_major finds the .mpr under it)
   root="$P"; . "$ROOT/project-bin/mendix-java.sh"; resolve_java || return 1
-  out=$("$MENDIX" check "$mpr" --gnu --fail-on error 2>&1); rc=$?; printf '%s\n' "$out"
-  [ $rc -eq 0 ] || { echo "mendix check exit $rc"; return 1; }
+  # shellcheck disable=SC2086  # MX_CHECK is two words on 0.9 ("app check")
+  out=$("$MENDIX" $MX_CHECK "$mpr" --gnu --fail-on error 2>&1); rc=$?; printf '%s\n' "$out"
+  [ $rc -eq 0 ] || { echo "mendix $MX_CHECK exit $rc"; return 1; }
   printf '%s\n' "$out" | grep -E 'diagnostics: 0 errors' || { echo "no '0 errors' summary line"; return 1; }
   g=$(cd "$P" && sh bin/mendix-gate.sh check smoke-01 2>&1); printf '%s\n' "$g"
-  printf '%s\n' "$g" | grep -q '^GATE check PASS'
+  grep -q '^GATE check PASS' <<<"$g"
 }
 
 s_release() {
