@@ -45,6 +45,7 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
 - **Module protection is partial**: a write to an imported module is `MML5008`, exit 64 (report its two remedies; never
   wrap in `allow-marketplace-writes` unasked); a private entity used from another module is only `info CI8487`; a call to
   a private microflow, nothing; `(add-attribute! 'System.User ...)` is accepted (a bug).
+- **A second CLI install gets its own `MENDIX_HOME`**: `toolchains.txt` there is shared, so a side-by-side test changes what the live build uses. (V 11.16.1, 0.9.0-beta)
 - **Linux host (x64 or arm64): JDK 25 is mandatory.** Without it `check` fails `CE6208 ... Java 25` and packaging fails `System Java 25 is required`.
   Fix: `apt-get install openjdk-25-jdk-headless`; the scripts find it through `bin/mendix-java.sh` (the major per app, see Server and sessions). (V 11.16.1 Linux x64, L-18)
 - **Linux host with the native CLI: skip the container.** `MENDIX_BIN=<cli>/mendix`; `mendix-container.sh up` then does nothing. The container route was written for macOS + colima; it is proven on Linux x86_64 only (macOS/colima and arm64 unproven). (V 11.16.1, L-25)

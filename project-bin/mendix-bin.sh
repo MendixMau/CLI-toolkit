@@ -104,11 +104,13 @@ mendix_lock_check() {
   _lp=$(sed -n 's/.*"ProcessId"[[:space:]]*:[[:space:]]*\([0-9][0-9]*\).*/\1/p' "$_lf" | head -1)
   _lm=$(sed -n 's/.*"MachineName"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$_lf" | head -1)
   [ -n "${2:-}" ] && [ "$_lp" = "$2" ] && return 0
-  if [ -n "$_lp" ] && { [ -z "$_lm" ] || [ "${_lm%%.*}" = "$(uname -n 2>/dev/null | cut -d. -f1)" ]; } && ! kill -0 "$_lp" 2>/dev/null; then
+  # machine names compared lower-cased: Studio Pro on Windows writes VM-01, Git Bash's uname -n can say vm-01
+  _lml=$(printf '%s' "${_lm%%.*}" | tr '[:upper:]' '[:lower:]'); _lmh=$(uname -n 2>/dev/null | cut -d. -f1 | tr '[:upper:]' '[:lower:]')
+  if [ -n "$_lp" ] && { [ -z "$_lm" ] || [ "$_lml" = "$_lmh" ]; } && ! kill -0 "$_lp" 2>/dev/null; then
     echo "warning: $_lf names process $_lp, which is not running: a stale lock. Delete it if no Studio Pro has the app open." >&2
     return 0
   fi
-  echo "another writer holds the app: $_lf (process ${_lp:-?} on ${_lm:-?}; Studio Pro or an MCP server this kit did not start). Close the app there (close-app!, or quit Studio Pro), then retry; read-only gates still run." >&2
+  echo "another writer holds the app: $_lf (process ${_lp:-?} on ${_lm:-?}; Studio Pro or an MCP server this kit did not start). Close the app there (close-app!, or quit Studio Pro), then retry; if that process or machine no longer has the app open (a crashed container, another host), the lock is stale: delete $_lf. Read-only gates still run." >&2
   return 1
 }
 # mendix_scm: a filter (stdin to stdout) that puts a kit script, written for 0.0.11-beta, in the form $MENDIX reads.

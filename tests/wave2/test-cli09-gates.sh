@@ -86,6 +86,14 @@ sed -e "s/\"ProcessId\":[0-9]*/\"ProcessId\":999999/" -e "s/\"MachineName\":\"[^
 out="$(lk "$WORK/l/App.mpr")"
 case "$out" in *"stale lock"*"rc=0") ok "L4 lock of a dead process on this machine: warned as stale, allowed (the CLI decides)" ;; *) bad "L4" "$out" ;; esac
 
+sed -e "s/\"ProcessId\":[0-9]*/\"ProcessId\":999999/" -e "s/\"MachineName\":\"[^\"]*\"/\"MachineName\":\"crashed-container-7f3a\"/" "$FX/mpr.lock.json" > "$WORK/l/App.mpr.lock"
+out="$(lk "$WORK/l/App.mpr")"
+case "$out" in *"another writer holds the app"*"on crashed-container-7f3a"*"the lock is stale: delete $WORK/l/App.mpr.lock"*"rc=1") ok "L5 dead pid on another host (a crashed container): refused, and the refusal names the way out (delete the lock)" ;; *) bad "L5" "$out" ;; esac
+uhost="$(printf '%s' "$host" | tr '[:lower:]' '[:upper:]')"
+sed -e "s/\"ProcessId\":[0-9]*/\"ProcessId\":999999/" -e "s/\"MachineName\":\"[^\"]*\"/\"MachineName\":\"$uhost\"/" "$FX/mpr.lock.json" > "$WORK/l/App.mpr.lock"
+out="$(lk "$WORK/l/App.mpr")"
+case "$out" in *"stale lock"*"rc=0") ok "L6 dead pid, machine name differing only in case ($uhost): this machine, stale, allowed" ;; *) bad "L6" "$out" ;; esac
+
 for lay in . app; do
   # T: the testflow gate
   mk "$lay"; out="$(G test Catalog.TEST_F09_Pass)"; rc=$?

@@ -2416,6 +2416,8 @@ for ln in rd(os.path.join(prog, "GATE-LOG.tsv")).splitlines()[1:]:
         continue
     if len(c) >= 3 and c[2].strip().lower() == "test":  # the testflow gate (mendix-gate.sh test) runs the app, writes no model
         continue
+    if len(c) >= 4 and c[3].strip().upper() == "REFUSED":  # a refused write (another writer, check errors) wrote nothing
+        continue
     if c and c[0].strip():
         try:
             t = ts(c[0].strip())

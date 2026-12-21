@@ -84,6 +84,13 @@ else bad "a model row after release should stale" "rc=$RC $OUT"; fi
 d="$(mk testflow)"
 printf '2026-11-09 12:00:00\tCatalog.TEST_F09_Pass\ttest\tPASS\t64\n2026-11-09 12:01:00\tCatalog\ttest\tFAIL\t61\n2026-11-09 12:02:00\tPartners\ttest\tPENDING\t4\n' >> "$d/docs/progress/GATE-LOG.tsv"; verdict "$d"
 [ "$RC" -eq 0 ] && ok "testflow gate rows (0.9 field shapes) do not stale the tests" || bad "test rows should not stale the proof" "rc=$RC $OUT"
+# 2d. a REFUSED write (mendix-gate.sh note "<gate>" REFUSED 0: another writer held <App>.mpr.lock, or check errors before a
+# layout) wrote nothing: it does not stale the tests. Shape from note() (layout/upgrade REFUSED rows), not a field capture.
+d="$(mk refused)"
+printf '2026-11-09 12:00:00\t11.18\tupgrade\tREFUSED\t0\n2026-11-09 12:01:00\tm9\tlayout\tREFUSED\t0\n' >> "$d/docs/progress/GATE-LOG.tsv"; verdict "$d"
+[ "$RC" -eq 0 ] && ok "REFUSED rows (nothing written) do not stale the tests" || bad "REFUSED rows should not stale the proof" "rc=$RC $OUT"
+printf '2026-11-09 12:30:00\t11.18\tupgrade\tPASS\t34\n' >> "$d/docs/progress/GATE-LOG.tsv"; verdict "$d"
+[ "$RC" -eq 1 ] && ok "control: the PASS upgrade after them still stales the tests" || bad "upgrade PASS should stale" "rc=$RC $OUT"
 
 # 3. non-PASS result (newest run of T-02 failed)
 d="$(mk nonpass)"
