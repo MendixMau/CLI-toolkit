@@ -212,6 +212,7 @@ scripts for macOS and Git Bash assumptions (`bin/check-portability.sh`); that is
 - [`skills/build-judge.md`](skills/build-judge.md): the judge and its parity table against the mxcli route
 - [`ROADMAP.md`](ROADMAP.md)
 - Upstream: [mxcli-project-toolkit](https://github.com/MendixMau/mxcli-project-toolkit) and [mxcli](https://github.com/mendixlabs/mxcli)
+- License: [MIT](LICENSE)
 
 ---
 
