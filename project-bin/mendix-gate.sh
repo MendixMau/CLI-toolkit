@@ -39,7 +39,8 @@
 #   etc/configurations/*.conf  the dev MicroflowConstants custom setting removed (B-2: it replaced the constants of
 #                              etc/constants/defaults.conf -> "Could not find value for constant", field round 3); the
 #                              runtime.params.MicroflowConstants { } block of dev overrides emptied, so constants fall
-#                              back to the model defaults and CONSTANTS_* env; DTAPMode D -> P.
+#                              back to the model defaults and CONSTANTS_* env; DTAPMode D -> P; run-settings.scm's dev
+#                              SessionTimeout 60000 / ClusterManagerActionInterval 10000 removed (other values stay).
 #   etc/StudioPro.conf         DTAPMode D -> P (the package template always writes D); the model's MxAdmin and debugger
 #                              passwords removed: the deployment sets RUNTIME_ADMINUSER_PASSWORD, and P mode refuses to
 #                              start without a compliant one.
@@ -87,6 +88,13 @@ PW = re.compile(r'^[ \t]*(?:runtime\.)?(adminUser|debugger)\.password[ \t]*=[ \t
 MFC = re.compile(r'^[ \t]*MicroflowConstants[ \t]*=[ \t]*"')
 BLOCK = re.compile(r'^[ \t]*runtime\.params\.MicroflowConstants[ \t]*\{[ \t]*$')
 KEY = re.compile(r'^[ \t]*"?([^"=]+?)"?[ \t]*=')
+# run-settings.scm's dev session values (a dead browser frees its seat in ~66 s): stripped only at these exact values,
+# so a project's own production SessionTimeout stays. Captured form: `SessionTimeout = "60000"` in runtime.params.
+DEVSESS = re.compile(r'^[ \t]*(?:runtime\.params\.)?"?(SessionTimeout|ClusterManagerActionInterval)"?[ \t]*[=:][ \t]*"?([0-9]+)"?[ \t]*((?:#|//).*)?$')
+DEVVAL = {'SessionTimeout': '60000', 'ClusterManagerActionInterval': '10000'}
+def devsess(ln):
+    m = DEVSESS.match(ln)
+    return m.group(1) + ' ' + m.group(2) if m and DEVVAL[m.group(1)] == m.group(2) else ''
 NONE = '  # no overrides specified, using default values'
 def unq(v):
     v = v.strip()
@@ -100,7 +108,7 @@ def target(name):
 secrets = []; dev_admin = [None]
 def strip(name, text):
     nl = '\r\n' if '\r\n' in text else '\n'
-    out, notes, body, inb, mfc, over, pw, ccp = [], [], [], False, 0, [], [], 0
+    out, notes, body, inb, mfc, over, pw, ccp, dses = [], [], [], False, 0, [], [], 0, []
     for ln in text.splitlines():
         s = ln.strip()
         if inb:
@@ -118,6 +126,7 @@ def strip(name, text):
             out.append(ln); continue
         if BLOCK.match(ln): inb = True; body = []; out.append(ln); continue
         if MFC.match(ln): mfc += 1; continue
+        if devsess(ln): dses.append(devsess(ln)); continue
         m = PW.match(ln)
         if m:
             v = unq(m.group(2)); pw.append(m.group(1))
@@ -139,6 +148,7 @@ def strip(name, text):
     if over: notes.append('%d dev constant override(s) removed (%s)' % (len(over), ', '.join(over)))
     for w in pw: notes.append('%s password removed' % ('admin' if w == 'adminUser' else 'debugger'))
     if ccp: notes.append('client certificate passwords removed')
+    if dses: notes.append('dev session setting(s) removed (%s)' % ', '.join(dses))
     new = nl.join(out) + (nl if text.endswith(('\n', '\r')) else '')
     return new, notes
 def verify(name, text):
@@ -151,6 +161,7 @@ def verify(name, text):
             continue
         if BLOCK.match(ln): inb = True
         elif MFC.match(ln): bad.append('MicroflowConstants setting')
+        elif devsess(ln): bad.append('dev session setting ' + devsess(ln))
         elif PW.match(ln): bad.append('password line')
         elif CCP.match(ln) and unq(CCP.match(ln).group(1)): bad.append('ClientCertificatePasswords')
         elif not s.startswith('#'):
@@ -196,7 +207,7 @@ if left:
 if not results: bad.append('no etc/StudioPro.conf or etc/configurations/*.conf in the package')
 if bad:
     print('release strip FAIL: not production-clean: ' + ', '.join(bad)); sys.exit(1)
-print('release strip: production-clean (DTAPMode P, no dev constant overrides, no admin or debugger password from the model)')
+print('release strip: production-clean (DTAPMode P, no dev constant overrides, no dev session timeout, no admin or debugger password from the model)')
 PYEOF
 }
 

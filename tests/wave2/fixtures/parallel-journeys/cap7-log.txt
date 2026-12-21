@@ -1,0 +1,1 @@
+(log warning "Core" "Maximum number of sessions exceeded! (You are currently using a trial license)" (time "2026-12-21 08:12:40.774")

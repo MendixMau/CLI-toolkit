@@ -1,0 +1,131 @@
+# Parallel journeys under the trial session cap
+**Applies to:** any Mendix CLI project whose journeys run through `tests/lib.js` (`project-bin/journeys-lib.js`) on a
+local runtime with a trial or developer licence (6 sessions).
+**Purpose:** run a module's or the whole app's journeys in lanes at once, in about a third of the sequential time,
+without tripping the licence's session cap, without one lane's data breaking another's assertion, and without a killed
+run locking the app for 10-15 minutes.
+
+**Trigger:** a journey suite takes more than a few minutes; you are about to run journeys "in parallel" or split them
+over processes; a sign-in fails with `Sign in failed.` that the password does not explain; a run was killed and the next
+one cannot sign in.
+
+## The cap, and what it looks like
+
+The runtime log at start says `user limitations: 6 Specified Named` and `separate anonymous users: false`. It counts
+**sessions**, not users, anonymous ones included. The 7th sign-in:
+
+- the login page shows only `Sign in failed.`, and the login POST to `/xas/` answers **HTTP 560**;
+- the runtime log: `WARNING Core: Maximum number of sessions exceeded! (You are currently using a trial license)`;
+- the oldest session is **not** kicked: the six keep working.
+
+A browser that dies without signing out keeps its seat until `SessionTimeout` (10 min, then the 5-minute sweep: 10.5 to
+14 min measured). An explicit sign-out frees it at once, with one exception measured on 11.18: a sign-out sent while
+another tab of the same session still had a request running answered 200 and the runtime kept the session, listed and
+counted (a 5th sign-in was refused beside two such ghosts), until `SessionTimeout`. Seen after a Ctrl-C mid-run (3 of 4
+runs) and at a normal end (3 of 13 runs); the runner names them after the run and lowers the next run's budget.
+
+Count seats with `(app-users)` (live, one name per user however many sessions it holds), never with `(app-status)` or
+`(app-statistics)`: those change only at the sweep.
+
+## The rule: one session per user, lanes in one browser
+
+`tests/lib.js` runs in **tab mode** by default: one browser context (= one session) per user, reused; `login()` opens a
+new tab in it, `logout()` closes the tab. Sessions = distinct users, however many journeys run at once (field: 32 tabs
+over 4 roles held 4 seats, 0 errors). It never opens more than `SESSION_BUDGET` sessions (default **5**: the cap minus
+one seat for a human, a LOOK or a judge on the same runtime): at the budget it signs out the least recently used idle
+user, else it refuses by name. It signs every session out on `stop()`, on a crash, and on SIGINT/SIGTERM.
+`JOURNEY_TABS=0` is the old mode (one context per sign-in, one at a time); the runner then uses one lane.
+
+Failure it prevents (EssentialsBank, 74 journey steps, one runtime, 4 CPUs):
+
+| Run | Sessions | Result |
+|---|---|---|
+| 4 node processes, each its own browser, one context per sign-in (prototype, 11.17) | 7 attempted | T-17 crashed on `Sign in failed.`; a 60 s retry elsewhere |
+| sequential, `JOURNEY_TABS=0 bin/journeys-run.js --lanes 1` (11.18) | 2 | 74/74, 834 s |
+| `bin/journeys-run.js --lanes 4`, tab mode (11.18) | 3 | 74/74, 286-288 s, six runs, no flakes |
+
+A journey that builds its own context (`browser.newContext()` + its own sign-in, a "raw login" for a second user) bypasses
+the budget and the forced sign-out. Route it through `L.login(user)`: in tab mode a second login of the same user is a
+second tab of the same session, which is what "a stale second tab" tests need anyway.
+
+## Tag what each journey touches
+
+`node bin/journeys-run.js` reads `module.exports = { T, TAGS }` from `tests/journeys.js` (the file's own main must be
+guarded by `if (require.main === module)`; the runner refuses a file without it):
+
+```js
+TAGS['T-03'] = { touches: ['stock:Newborn diapers@Main', 'stock:Baby wipes@Main'] };   // shared data it writes or asserts on
+TAGS['T-05'] = { touches: ['stock:Baby wipes@Main'] };   // same key as T-03: same lane, in file order
+TAGS['T-04'] = { lane: 'tampons' };                       // an ordering it relies on (badge before the donation)
+TAGS['T-13'] = { serial: true, touches: ['requests'] };   // reads a global count: after every lane
+TAGS['T-18'] = { touches: [] };                           // its own data only: goes anywhere
+```
+
+- A **key** is anything two journeys share: a seeded record whose stock they assert a delta on, "the first Draft row",
+  "one audit per location", a named request. Journeys that share a key run in one lane, in file order.
+- `serial: true` = it reads a count over all records (a KPI, "no drafts left", "the first Pending request"). Serial
+  journeys run after every lane has finished; serial journeys sharing a key (or with none) run one after another.
+- **Untagged = serial, all in one line.** A suite nobody tagged runs exactly as before.
+- **Order** inside a lane and a tail line is the order of the ids you pass, else file order. Tags carry no order: pass
+  the ids in the order the project's own sequential run used. Field (EssentialsBank, 2026-12-21): T-16 opens the first
+  Pending request and T-15 fulfils three; run in file order (T-13, T-15, T-16) T-16 failed 3 of 3 steps
+  (`request no longer under Pending`) even with one lane. In the project's order (T-16 before T-15): 74/74.
+
+Failures it prevents:
+- untagged, four processes over a contiguous split: 71/74. T-16 asserted `pending KPI 5 -> 5` while T-15, in another
+  lane, fulfilled the request T-16 was about to read (`request 11 no longer under Pending`).
+- a key nobody saw in the code: T-01 (blank name refused) and T-03 (New kit) in different lanes, first 4-lane run 73/74,
+  T-01 read `An item with that name already exists.` An open New kit commits a blank-named item (a kit is an item).
+  Both tagged `item:blank-name`: six runs 74/74. A first FAIL in lanes that the sequential run never shows is a missing
+  key until proven otherwise: find what the two journeys share, tag it, run again.
+
+Data helpers in `tests/lib.js`: `L.uniq(prefix)` (time to the millisecond + the lane's letter: HHMMSS alone collided
+across lanes in the same second); `L.laneItem(pool)` (each lane its own seeded record, `pool[0]` for lane 1 and for a
+plain run); `L.lane()`. The robust form is a journey that creates its own record and asserts on it (create an item,
+donate 100, assert on that item): it needs no key at all.
+
+## Run
+
+```
+node bin/journeys-run.js --plan                 # the lanes and the tail, from the tags and the last measured times
+node bin/journeys-run.js [--lanes N] [ids...]   # default --lanes auto = min(CPUs, free RAM / 700 MB, budget, groups)
+```
+
+Before the run it reads `(app-users)` (one MCP client at a time: nothing else may hold the server) and lowers the budget
+by every user already signed in, then restores the seed snapshot; after the run it names any user still listed. It
+keeps each completed journey's time in `tests/journey-times.json` for the next plan (a crashed one keeps its last good
+time). Results are `tests/lib.js`'s own (`tests/results.jsonl`, the screenshots), so the gates read them unchanged.
+
+## Seed snapshot: every run starts from the same data
+
+Rows the last run made push new records off page 1 of a 20-row grid and drift every "row is listed" check. Make the
+snapshot once, right after the first start on an empty database has seeded the demo data:
+
+```
+python3 bin/mcp-call.py apply '(save-app-data! "seed")'     ; (app-data-snapshots) lists it
+```
+
+The runner then runs `(restore-app-data! "seed")` before every run (14-17 s) when the snapshot exists, and says so when it
+does not. `--no-restore` skips it. `save-app-data!` refuses a name that is taken: `(remove-app-data! "seed")` first to
+replace it (CLI 0.9).
+
+## Leaks: the dev session timeout
+
+`run-settings.scm` writes two dev-only custom settings on the Default configuration, unless the project set its own:
+`SessionTimeout` 60000 and `ClusterManagerActionInterval` 10000. A killed run (`kill -9`: no sign-out at all) then
+gives its seats back in about 69 s instead of 10-15 minutes, and so does a ghost (above). Ctrl-C signs out first. An
+open tab keeps its session alive; an idle tab-mode user whose session expired is signed in again on its next tab. `bin/mendix-gate.sh build release` strips both values from the package (the release strip,
+`tests/wave2/test-release-strip.sh` R19-R21); a project's own production `SessionTimeout` stays.
+
+## Two runtimes (opt-in)
+
+A second copy of the app with its own MCP server, port and database has its own 6 seats and no shared data. Split the
+ids from `--plan` over two runner processes, each with its own `BASE` and `MENDIX_MCP_PORT`, each with its own serial
+tail. Measured: 290 s → 215 s (-26 %) for about 1.0-1.4 GB RAM per extra runtime, a ~40 s warm start and a project copy.
+Worth it for long suites on a box with the RAM; not the default.
+
+## Done when
+
+- `--plan` shows no untagged journey you meant to parallelise, and every shared key you know of is declared.
+- Three runs with `--lanes N` give the same pass count as one sequential run (0 flakes), peak sessions within the budget.
+- `(app-users)` after the run lists nobody the run signed in.

@@ -9,6 +9,8 @@
 #                       check then PASSed in production mode): the golden result, and the positive control
 #   sampleappb-1112-raw    sampleappb (11.12) release package: overrides "Integration.ApiKey" = dev-key and
 #                       "Core.DemoAccounts" = "true", DTAPMode D (R8b derives a copy whose model default is dev-key)
+#   eb-1118-devsession-raw  EssentialsBank (11.18, CLI 0.9) after run-settings.scm wrote the dev SessionTimeout 60000 and
+#                       ClusterManagerActionInterval 10000 custom settings (R19-R21)
 # No CLI, no Java: the strip is Python 3 over the files.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -129,6 +131,19 @@ left=$(find "$WORK/tmp" -name .dev-admin-pw 2>/dev/null)
 [ $rc = 1 ] && has "$out" "release strip FAIL" && ! has "$out" "package start" && [ -z "$left" ] \
   && tail -1 "$WORK/p/docs/progress/GATE-LOG.tsv" | grep -q "release	release-strip	FAIL" \
   && ok "R18 gate FAIL, no start, GATE-LOG release-strip FAIL, no .dev-admin-pw left" || bad "R18 exit $rc" "$out | left: $left"
+
+echo "R19-R21: the dev session settings of run-settings.scm (captured 11.18 package)"
+cp -R "$FX/eb-1118-devsession-raw" "$WORK/eb"; out=$(S "$WORK/eb"); rc=$?
+[ $rc = 0 ] && has "$out" "dev session setting(s) removed (SessionTimeout 60000, ClusterManagerActionInterval 10000)" \
+  && ! grep -qE 'SessionTimeout|ClusterManagerActionInterval' "$WORK/eb/$D" && grep -q '^  DatabaseType = HSQLDB$' "$WORK/eb/$D" \
+  && grep -q '^  DTAPMode = P$' "$WORK/eb/$D" && ok "R19 SessionTimeout 60000 and ClusterManagerActionInterval 10000 removed, the rest of the block kept" || bad "R19 exit $rc" "$out"
+cp -R "$FX/eb-1118-devsession-raw" "$WORK/eb2"; sed -i.bak 's/SessionTimeout = "60000"/SessionTimeout = "1800000"/' "$WORK/eb2/$D"; rm -f "$WORK/eb2/$D.bak"
+out=$(S "$WORK/eb2"); rc=$?
+[ $rc = 0 ] && grep -q '^  SessionTimeout = "1800000"$' "$WORK/eb2/$D" && has "$out" "dev session setting(s) removed (ClusterManagerActionInterval 10000)" \
+  && ok "R20 a project's own SessionTimeout (1800000) stays; only the dev value goes" || bad "R20 exit $rc" "$out"
+cp -R "$FX/eb-1118-devsession-raw" "$WORK/eb3"; printf 'runtime.params.SessionTimeout = 60000\n' >> "$WORK/eb3/$D"
+out=$(S "$WORK/eb3"); rc=$?
+[ $rc = 0 ] && ! grep -q 'SessionTimeout' "$WORK/eb3/$D" && ok "R21 the dotted unquoted form is removed too" || bad "R21 exit $rc" "$out"
 
 echo "SCORE: $P/$((P+F))"
 [ $F = 0 ]
