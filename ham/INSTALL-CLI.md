@@ -1,8 +1,9 @@
 # Installing Mendix CLI
 
 Mendix publishes the install script at `https://artifacts.rnd.mendix.com/mendix-cli/channels/install.sh`
-(`install.ps1` beside it for Windows). A mirror or an internal copy works the same way: set `MENDIX_CLI_INSTALL_URL`
-to it. `project-bin/mendix-bin.sh` finds what you install.
+(`install.ps1` beside it for Windows). `MENDIX_CLI_INSTALL_URL` only changes where install.sh comes from; the script
+then fetches the channel file and the archive from `MENDIX_CLI_BASE_URL` (default `https://artifacts.rnd.mendix.com/mendix-cli`),
+so a mirror sets both, plus `MENDIX_CLI_TOKEN` if it needs one. `project-bin/mendix-bin.sh` finds what you install.
 
 ## Install (macOS, Linux)
 
