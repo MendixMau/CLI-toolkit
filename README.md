@@ -105,7 +105,7 @@ The agent proposes the mode at kickoff, and you confirm it.
 
 ## What you get
 
-Every artifact is a file in your project's git repository. `bin/gate-check.sh` checks that each one exists.
+Every artifact is a file in your project's git repository. `bin/gate-check.sh` reports the ones a stage owes and has not produced yet.
 
 | Artifact | Stage | What it is for |
 |---|---|---|
@@ -132,7 +132,7 @@ Every artifact is a file in your project's git repository. `bin/gate-check.sh` c
   contract, a requirements corpus and a Next.js source. 10 of the 11 were rated demo-ready by an independent reviewer
   or the build judge. The gates ran 978 times; the model check took a median 10 s.
 - **Two open-source Rails apps migrated and rated demo-ready by the independent judge:** EssentialsBank and CasaField,
-  our public demo apps, migrated from the MIT-licensed rubyforgood projects human-essentials and casa.
+  our demo apps, migrated from the MIT-licensed rubyforgood projects human-essentials and casa.
 - **Visual review in about a minute per module** (fast-look, #93): 25 s of capture plus about 40 s of review for a
   13-page module, down from 35 to 50 minutes.
 - **The data-integrity pack caught every serious (P1) defect the judge had found on earlier commits** of the two demo
