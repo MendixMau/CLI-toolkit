@@ -107,7 +107,7 @@ Repeat for each module. This is a list, not a code block. Gates are named, not n
 10. **Access completeness check (mandatory before the happy path):** for every page and microflow built in this phase, verify that the module roles composed by each user role that needs it have access. Read `(security-view)`, `(role-matrix 'Module)` and `(access-view 'Module)`; grant with `(allow! 'M.Page 'M.Role)` (pages and microflows alike) (`mendixcli-idioms.md`). An element with no grants is a gap to fix before proceeding. The demo user is only the login vehicle; the check is on module roles. The build will not catch a missing grant; only the running app reveals it otherwise.
 11. Update the project progress tracker (TIMELOG row, build-plan status) right after Gate: BUILD passes, before the testing steps. A build that passed its gate is progress worth recording even if testing has not run; do not let tracker updates wait on a separate testing pass. The `done-` signal (above) waits for step 15.
 12. Walk the happy path as a non-admin demo user:
-    - `(start-app! 'keep-data)` through apply (lead only), then `curl` one `dist/pages/<Module.Page>.js` for 200. The browser shows the old bundle until the app is rebuilt; a screenshot taken before this check shows stale state.
+    - The data-keeping start (`mendixcli-gotchas.md`) through apply (lead only), then `curl` one `dist/pages/<Module.Page>.js` for 200. The browser shows the old bundle until the app is rebuilt; a screenshot taken before this check shows stale state.
     - Log in as the demo user, not the administrator.
     - **Navigate by clicking the nav item or button, not a direct URL** (`module-review.md` §4c).
     - Fill the minimum required fields, click save or next.

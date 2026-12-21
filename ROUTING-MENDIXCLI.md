@@ -18,7 +18,7 @@ Mendix CLI views used below (MCP `read` unless marked): `(find-name "X" 'Page)`,
 `(page-view 'M.P)`, `(microflow-view 'M.MF)`, `(navigation-view)`, `(security-view)`, `(role-matrix 'M)`, `(access-view 'M)`,
 `(documents 'Page 'M)`, `(review-modules)`, `(review-view 'M)`, `(unused-documents 'M)`, `(naming-view 'M)`, `(module-edges '(M ...))`,
 `(pages-showing 'M.E)`, `(loop-pitfalls 'M.MF)`, `(complex-microflows 'M 25 10)`, `(diagnostics 'M 'error)`; through `apply`:
-`(save!)`, `(start-app! 'keep-data)`, `(app-log 'error)`. These names were checked on rc.10; on 11.16 load the server
+`(save!)`, `(start-app!)` (11.16.x: `(start-app! 'keep-data)`, `mendixcli-gotchas.md`), `(app-log 'error)`. These names were checked on rc.10; on 11.16 load the server
 skill (`mendix-review`, `mendix-project`) before the first use and trust it over this list.
 
 ## 0. The Stage 5-7 core (always)
@@ -59,7 +59,7 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 | A command refused or blocked | skills/agent-permission-friction.md | N |
 | User asks for a change mid-run | skills/change-intake.md | N: CR row in PROJECT.md `## Change log` before touching the model |
 | Applying or proving a CR | skills/change-intake-detail.md | N |
-| Starting a helper or a fix round | skills/dispatching.md | T: Sonnet for row/test/gate helpers, Opus lead and review-agent (agents/); fresh agent, not fork. "One writer per `.mpr` (`exec.sh`)" = one MCP client per server, the lead's; helpers `apply` on their own branch, the lead merges. No `bin/project-facts.sh` or `.mxcli/project-facts.md`: put the MCP server port (`.mendix-port`; it is NOT the app's port) and the app URL (from the `start-app!` result), `bin/` script names and `tests/lib.js` in the brief by hand. "`exec.sh` prints restart needed" / `app-restart.sh` = the lead's `(start-app! 'keep-data)`; a helper never starts or stops the app |
+| Starting a helper or a fix round | skills/dispatching.md | T: Sonnet for row/test/gate helpers, Opus lead and review-agent (agents/); fresh agent, not fork. "One writer per `.mpr` (`exec.sh`)" = one MCP client per server, the lead's; helpers `apply` on their own branch, the lead merges. No `bin/project-facts.sh` or `.mxcli/project-facts.md`: put the MCP server port (`.mendix-port`; it is NOT the app's port) and the app URL (from the `start-app!` result), `bin/` script names and `tests/lib.js` in the brief by hand. "`exec.sh` prints restart needed" / `app-restart.sh` = the lead's data-keeping start (`mendixcli-gotchas.md`); a helper never starts or stops the app |
 | Stage 5 or 6 discipline | bin/runbook-slice.sh | T: no mxcli call. Run `runbook-slice.sh 5` / `6` for the gate rules only. BUILD = helper's Scheme on its branch; GATE = `read` dry run, `apply`, merge, `(save!)`, `bin/mendix-gate.sh check` |
 
 ### Before the first module
@@ -94,15 +94,15 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 | Trigger | File | Class: note / Mendix CLI translation |
 |---|---|---|
 | Gate per row, before the next row | skills/iterative-build-loop.md | T: next row only after this one passes: dry run clean, `apply`, merge, `(save!)`, `bin/mendix-gate.sh check` = `(build ok)`, row's coverage items checked. The `done-` rename = TIMELOG row + `Step <n>` commit. Skip exec.sh, SP reopen. Loop: skills/mendixcli-build-loop.md |
-| After every page row | skills/ui-loop.md | T: `(save!)`, `(start-app! 'keep-data)`, one lib.js `shot()`, four questions. Ignore exec.sh, `--watch`, app-restart.sh |
+| After every page row | skills/ui-loop.md | T: `(save!)`, 0.0.11: `(start-app!)`; 11.16.x: `(start-app! 'keep-data)`, one lib.js `shot()`, four questions. Ignore exec.sh, `--watch`, app-restart.sh |
 
 ### PROVE and RUN rows (testing)
 
 | Trigger | File | Class: note / Mendix CLI translation |
 |---|---|---|
 | Before calling a module tested; re-run after a change | skills/testing-shape.md | T: UI + Data rungs and the false-green register hold. Lane = what the merged branch changed (UI-only vs logic). `mxcli docker/run` = `(start-app!)`. Unit lane: none on Mendix CLI |
-| Seed data needed; pages empty | skills/fixture-seeding.md | T: choose rows by use. Channel = AcceptanceSeed module flow or the UI. `(start-app! 'keep-data)` keeps them. No SQL channel |
-| Setting up the e2e harness | skills/e2e-harness-base.md | T: suite shape and widget discovery hold. Helpers = lib.js. No DB-assertion instrument on Mendix CLI: say so. Stack bring-up: `mxcli docker run/status/reload/down` and `run --local` = the lead's `(start-app! 'keep-data)`, `(app-status)`, `(stop-app!)` (shell fallback `mendix app run`, empty database); a run configuration = `(start-app! 'keep-data '(configuration "Test"))`. `.mxcli/runtime.log` = `(app-log 'error)`. `--hub` tunnel: none, not available on this route. `mxcli test --attach` / `--test-endpoint` / `mxcli test --local` and the MxTest after-startup repair: no unit-test runner, so none of those sections apply (seed and assert with `(run-microflow! 'M.Flow)`, mendixcli-gotchas.md). `alter settings runtime (AfterStartupMicroflow ...)` = `(transform! (ref (settings-part 'RuntimeSettings)) ...)`, server skill `mendix-app`. "A gate build breaks the running client" holds: restart after `bin/mendix-gate.sh build` (gotchas). Scheduled events: see gotchas B-11 |
+| Seed data needed; pages empty | skills/fixture-seeding.md | T: choose rows by use. Channel = AcceptanceSeed module flow or the UI. The data-keeping start (`mendixcli-gotchas.md`) keeps them. No SQL channel |
+| Setting up the e2e harness | skills/e2e-harness-base.md | T: suite shape and widget discovery hold. Helpers = lib.js. No DB-assertion instrument on Mendix CLI: say so. Stack bring-up: `mxcli docker run/status/reload/down` and `run --local` = the lead's data-keeping start (`mendixcli-gotchas.md`), `(app-status)`, `(stop-app!)` (shell fallback `mendix app run`, empty database); a run configuration = `(start-app! '(configuration "Test"))` (11.16.x adds `'keep-data`). `.mxcli/runtime.log` = `(app-log 'error)`. `--hub` tunnel: none, not available on this route. `mxcli test --attach` / `--test-endpoint` / `mxcli test --local` and the MxTest after-startup repair: no unit-test runner, so none of those sections apply (seed and assert with `(run-microflow! 'M.Flow)`, mendixcli-gotchas.md). `alter settings runtime (AfterStartupMicroflow ...)` = `(transform! (ref (settings-part 'RuntimeSettings)) ...)`, server skill `mendix-app`. "A gate build breaks the running client" holds: restart after `bin/mendix-gate.sh build` (gotchas). Scheduled events: see gotchas B-11 |
 | Writing a scenario run | project-bin/journeys-lib.js (project: tests/lib.js) | Mendix CLI: login, xas-checked logout, `step()`, `pickCombo`, `shot` |
 | Proving a module's journey | skills/journey-proof.md | T: claims, named positive controls and verdict rules hold. Runner = lib.js `step()`, not journey-runner.js (spawns `mxcli oql`). Data rung = read the row back in the UI as a second role. No OTel |
 | Writing a journey contract | skills/journey-examples.md | T: use its fields (persona, claim, requirement pointer, control) per scenario; executed by lib.js |
@@ -110,7 +110,7 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 | Beyond the happy path: the final pass only, never per module | skills/unhappy-path-testing.md | T: DESCRIBE = `(page-view)` / `(entity-view)` for required fields and lengths |
 | Every module before done; a click does nothing | skills/wiring-sweep.md | T: `mxcli playwright snapshot/click` = `playwright-cli` or lib.js. Element list from `(page-view 'M.P)`, page set from `(documents 'Page 'M)` |
 | Fuzz net: one case of the final unhappy pass, about 50 actions per role | skills/monkey-test.md | T: rules hold. monkey.js has no mxcli call but needs the toolkit harness's helpers.js/config.js: port the rules to a lib.js script |
-| A grid or list shows empty | skills/empty-widget-triage.md | T: UI / data / security split holds. SHOW SECURITY MATRIX = `(role-matrix 'M)`; DESCRIBE ENTITY = `(entity-view 'M.E)`; rebuild = `(start-app! 'keep-data)`; no OQL count |
+| A grid or list shows empty | skills/empty-widget-triage.md | T: UI / data / security split holds. SHOW SECURITY MATRIX = `(role-matrix 'M)`; DESCRIBE ENTITY = `(entity-view 'M.E)`; rebuild = the data-keeping start (`mendixcli-gotchas.md`); no OQL count |
 | Load test, on request only | skills/load-test.md | N |
 
 ### Module close

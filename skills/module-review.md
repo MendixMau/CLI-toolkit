@@ -440,7 +440,7 @@ gets tracked.
 the actual order. Stage 3 green is necessary, not sufficient, and the gap is widest on the
 surfaces built last, which are the ones being demoed.
 
-Then: `(start-app! 'keep-data)` on the merged, saved model, and get an **independent** human look — not the
+Then: the data-keeping start (`mendixcli-gotchas.md`) on the merged, saved model, and get an **independent** human look — not the
 agent that built it, not the agent that reviewed it. That is the one point every source on review
 practice converges on without exception.
 

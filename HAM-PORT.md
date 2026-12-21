@@ -61,7 +61,8 @@ that no route is left dead.
 
 ## Assumptions (ASSUMED, nobody to ask)
 
-- The normal app start is MCP `(start-app! 'keep-data)` by the lead only, and `mendix run-app` is the fallback. Reason:
+- The normal app start is MCP `(start-app!)` on CLI 0.0.11 (it keeps the data and refuses `'keep-data`, MML2002) or
+  `(start-app! 'keep-data)` on 11.16.x (a bare start empties the database), by the lead only, and `mendix run-app` is the fallback. Reason:
   it keeps the data, reloads fast and returns the URL. `mendix run-app` does a full build on every start and starts
   with an empty database.
 - The gates run on the saved files beside the running server (verified on 11.16.0 for `mendix check`, `lisp run --check`,
@@ -91,7 +92,7 @@ The smoke caught one trap: `add-entity!` needs a symbol name (MML5009). It is no
 ## Not tested, open risks (updated 2026-11-18)
 
 - **Proved on Linux x64, 2026-11-18** (issue #12; table and exact output in `ham/SMOKE-LINUX-11.16.1.md`): Claude Code 2.1.327
-  over `.mcp.json` (read, apply, `(save!)`), `branch!` / `merge! 'check` / `merge!`, `start-app! 'keep-data` (data kept across a
+  over `.mcp.json` (read, apply, `(save!)`), `branch!` / `merge! 'check` / `merge!`, `start-app! 'keep-data` (11.16.1; 0.0.11 keeps data with a bare `(start-app!)`) (data kept across a
   restart, with a control), `run-microflow!`, one Playwright journey with `tests/lib.js`, `mendix-gate.sh check` and `build`.
 - **Still not tested:** macOS (the 2026-11-06 smoke above was the last run there); the page bundle loss after a warm rebuild
   (rc.10) on 11.16; Claude Code **interactive** approval flow of the project server (only `-p` was run); a helper branch with a
