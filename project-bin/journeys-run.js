@@ -135,15 +135,17 @@ function mcp(kind, forms, spawn = cp.spawnSync) {
 // rule of obligation-check.sh _ob_journeys_results_ran: Id column else the first, markdown around a cell ignored).
 // Kind (default journey) and Run are optional columns; a `|` inside a Run cell is written `\|`.
 function planRows(text) {
-  const rows = []; let h = null;
+  const rows = [], bare = x => x.replace(/^[\s`*]+|[\s`*]+$/g, ''); let h = null;
   for (const ln of (text || '').split(/\r?\n/)) {
     if (!/^\s*\|/.test(ln)) { h = null; continue; }
-    const c = ln.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/).map(x => x.trim().replace(/\\\|/g, '|').replace(/^[\s`*]+|[\s`*]+$/g, ''));
-    if (!h) { const l = c.map(x => x.toLowerCase()), m = l.findIndex(x => x === 'module' || x === 'modules'); h = { m, id: Math.max(0, l.indexOf('id')), k: l.indexOf('kind'), r: l.indexOf('run') }; continue; }
-    if (h.m < 0 || /^:?-+:?$/.test(c[h.m] || '')) continue;
-    const run = h.r >= 0 ? c[h.r] || '' : '';
-    if (c[h.id]) rows.push({ id: c[h.id], modules: (c[h.m] || '').split(/[\s,;/]+/).map(x => x.replace(/[`*]/g, '')).filter(Boolean),
-      kind: (h.k >= 0 && c[h.k] ? c[h.k] : 'journey').toLowerCase(), run: /^[-–—]?$/.test(run) ? '' : run });
+    const c = ln.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/).map(x => x.trim().replace(/\\\|/g, '|'));
+    if (!h) { const l = c.map(x => bare(x).toLowerCase()), m = l.findIndex(x => x === 'module' || x === 'modules'); h = { m, id: Math.max(0, l.indexOf('id')), k: l.indexOf('kind'), r: l.indexOf('run') }; continue; }
+    if (h.m < 0 || c.every(x => /^:?-+:?$/.test(x))) continue;   // the separator is dashes in EVERY cell: a stub row's Module cell is `-`
+    // Only with a Kind column is Run a command: an older plan's own "Run" column (a date, a result) is never executed.
+    // Its cell loses its wrapping backticks and nothing else (`bash tests/lock-*` ends on a glob).
+    const run = h.k >= 0 && h.r >= 0 ? (c[h.r] || '').replace(/^(`+)([\s\S]*)\1$/, '$2').trim() : '', id = bare(c[h.id] || '');
+    if (id) rows.push({ id, modules: (c[h.m] || '').split(/[\s,;/]+/).map(x => x.replace(/[`*]/g, '')).filter(Boolean),
+      kind: ((h.k >= 0 && bare(c[h.k] || '').replace(/^[-–—]$/, '')) || 'journey').toLowerCase(), run: /^[-–—]?$/.test(run) ? '' : run });
   }
   return rows;
 }
@@ -171,7 +173,7 @@ async function runProofs(o, rows, module) {
     return rc || (Object.keys(why).length ? 1 : 0);
   }
   const L = harness(); if (!L) { console.error('journeys-run: no tests/lib.js (bin/init-project.sh installs it)'); return 2; }
-  let couldNot = 0;
+  let couldNot = 0; const since = new Date().toISOString();
   if (js.length) { const rc = await main({ ...o, module: '', ids: js.map(r => r.id) }); if (rc === 2) { couldNot = 1; js.forEach(r => { why[r.id] = 'the journeys could not run (above)'; }); } }
   for (const r of cmds) {   // after the journeys and their sign-out: a restart proof ends every session
     const t = Date.now();
@@ -179,7 +181,7 @@ async function runProofs(o, rows, module) {
     const x = cp.spawnSync(process.env.MXTK_BASH || 'bash', ['-c', r.run], { cwd: ROOT, encoding: 'utf8', timeout: Number(process.env.JOURNEY_TIMEOUT_MS || 900000), maxBuffer: 64 * 1024 * 1024 });
     const text = ((x.stdout || '') + (x.stderr || '')).trimEnd(); if (text) console.log(text.split('\n').slice(-20).join('\n'));
     const last = (text.split('\n').pop() || '').trim().slice(0, 200);
-    if (x.status === 0 || x.status === 1) L.record({ row: r.id, scenario: r.kind, step: r.run.slice(0, 200), result: x.status ? 'FAIL' : 'PASS', ...(x.status ? { defect: last } : {}) });
+    if (!x.error && (x.status === 0 || x.status === 1)) L.record({ row: r.id, scenario: r.kind, step: r.run.slice(0, 200), result: x.status ? 'FAIL' : 'PASS', ...(x.status ? { defect: last } : {}) });
     else why[r.id] = (x.error ? String(x.error.message) : 'exit ' + x.status) + (last ? ': ' + last : '');
     L.record({ note: 'proof-time', id: r.id, kind: r.kind, ms: Date.now() - t });
   }
@@ -187,7 +189,7 @@ async function runProofs(o, rows, module) {
   const file = path.join(ROOT, 'tests/results.jsonl'), seen = {};
   for (const ln of (fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '').split('\n')) {
     let x; try { x = JSON.parse(ln); } catch (e) { continue; }
-    if (x.run === L.RUN_ID && /^(PASS|FAIL)$/.test(x.status)) seen[x.id] = seen[x.id] === 'FAIL' ? 'FAIL' : x.status;
+    if ((L.RUN_ID ? x.run === L.RUN_ID : x.t >= since) && /^(PASS|FAIL)$/.test(x.status)) seen[x.id] = seen[x.id] === 'FAIL' ? 'FAIL' : x.status;
   }
   const ran = rows.filter(r => seen[r.id]), notRun = rows.filter(r => !seen[r.id]), red = ran.filter(r => seen[r.id] === 'FAIL');
   const kinds = [...new Set(rows.map(r => r.kind))].map(k => `${k} ${ran.filter(r => r.kind === k).length} of ${rows.filter(r => r.kind === k).length}`);

@@ -454,6 +454,11 @@ _ob_journeys_results_ran() {
       }
       if (match($0, /"module_run" *: *"[^"]+"/)) {
         id = substr($0, RSTART, RLENGTH); sub(/^"module_run" *: *"/, "", id); sub(/"$/, "", id); closed[tolower(id)] = 1
+        # The newest close counts: what it could not run is owed again, whatever an older run did; a later re-run pays it.
+        if (match($0, /"not_run" *: *\[[^]]*\]/)) {
+          s = substr($0, RSTART, RLENGTH); sub(/^[^[]*\[/, "", s); gsub(/[]" ]/, "", s)
+          q = split(s, nrun, ","); for (i = 1; i <= q; i++) delete ran[nrun[i]]
+        }
       }
       next
     }
