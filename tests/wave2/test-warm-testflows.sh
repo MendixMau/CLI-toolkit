@@ -19,7 +19,7 @@ mkdir -p "$WORK/path"; printf '#!/bin/sh\nprintf 200\n' > "$WORK/path/curl"; chm
 # mkp <one|two>: a project, .mpr beside bin/ or under app/. $P/saved names the capture the SAVED model's tests answer.
 mkp() {
   P="$WORK/$1-$RANDOM"; local a="$P"; [ "$1" = two ] && a="$P/app"; mkdir -p "$P/bin" "$a"; MPR="$a/Canary.mpr"
-  printf 'import os, sys\nprint(open(os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/disk").read().strip())\n' > "$P/bin/model-impact.py"
+  printf 'import os, sys\nprint(open(os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/disk", newline="").read().strip())\n' > "$P/bin/model-impact.py"
   echo Desk.TEST_Parcel_Fee > "$P/disk"      # the testflows of the model on disk (the real reader: W17)
   cp "$PB/warm-app.sh" "$P/bin/"; echo v1 > "$MPR"; echo run-tests-pass > "$P/saved"; : > "$P/calls"; echo apps-saved > "$P/apps"
   printf '#!/bin/sh\nexit 0\n' > "$P/bin/mendix-serve.sh"; chmod +x "$P/bin/mendix-serve.sh"
@@ -87,6 +87,14 @@ mkp one; : > "$P/slow"; go Desk
 mkp one; printf 'Desk.TEST_Parcel_Fee\nDesk.TEST_Pulled\nOther.TEST_x\n' > "$P/disk"; go Desk
 [ $rc = 2 ] && [ "$log" = "Desk test FAULT" ] && grep -q '1 of 2 testflows on disk ran; not known to the MCP server: Desk.TEST_Pulled\.' <<<"$out" \
   && ok "W16 a testflow on disk that did not run: exit 2, named, never green" || bad "W16 rc $rc" "$out"
+# The same pull, same testflow names, a changed rule: the start serves the files (field: the server still showed
+# 12.50, the app answered 13.50), so the unchanged list of names must not make it green.
+mkp two; go Desk; a=$rc; echo run-tests-fail > "$P/saved"; echo pulled > "$MPR"; go Desk
+[ "$a$rc" = 01 ] && [ "$(starts)" = 2 ] && [ "$log" = "Desk test FAIL" ] && ok "W18 files changed under the server, same names: reloaded from disk, red" || bad "W18 $a $rc" "$out"
+mkp one; printf 'Desk.TEST_Parcel_Fee\r\n' > "$P/disk"; sed -i.bak 's/\.strip())/.strip(" "), end="")/' "$P/bin/model-impact.py"; go Desk
+"$PY" "$P/bin/model-impact.py" | grep -q "$(printf '\r')" && [ $rc = 0 ] && ok "W19 a list with CRLF line ends (Python on Windows) still matches" || bad "W19 rc $rc" "$out"
+mkp one; echo 'import sys; print("Desk.TEST_x"); sys.exit("no *.mpr with mprcontents/")' > "$P/bin/model-impact.py"; go Desk
+[ $rc = 2 ] && [ "$log" = "Desk test FAULT" ] && grep -q 'could not be listed (no \*.mpr with mprcontents/)' <<<"$out" && ok "W20 a model it cannot list: exit 2, says why" || bad "W20 rc $rc" "$out"
 got="$("$PY" "$PB/model-impact.py" testflows "$FX/model" | tr '\n' ' ')"
 [ "$got" = "Desk.TEST_Label Desk.TEST_Parcel_Fee Desk.TEST_Pulled " ] && ok "W17 model-impact.py lists the 3 testflows of the captured model, not its microflow" || bad "W17" "$got"
 

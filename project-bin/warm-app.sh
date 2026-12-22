@@ -13,9 +13,15 @@
 #           unsaved changes for the same reason. The gate's verdicts and exit codes: 0 PASS (passed >= 1, 0 failed, 0
 #           errors, and every testflow on disk ran: files changed under a running server, a git pull, leave tests it does not
 #           know, and it skipped a red one without a word) · 1 FAIL with each message · 3 PENDING (no testflow ran) · 2 could not run · 4 the server is held.
+#           What the count is for, and what it is not (field, CLI 0.9.0-beta): (start-app!) builds the files on disk, not the
+#           server's memory, so a rule or an assert changed by a pull goes red here although the server still shows the old
+#           one. Only the LIST of testflows comes from its memory: a new one is skipped (counted here), a removed one is
+#           not run. The count proves that each testflow on disk ran, not that every rule has one. `(save!)` is no probe
+#           for this: on such a server with nothing unsaved it answers (saved #t) and writes nothing.
 #           One `test` line in docs/progress/GATE-LOG.tsv, as the gate writes it.
 #   status  exit 0 when the app answers and the stamp matches the files on disk; 3 when stale or down (prints why).
-#   mark    the lead ran (start-app!) through its own MCP client (mcp__mendix__apply): record the stamp for it.
+#   mark    the lead ran (start-app!) through its own MCP client (mcp__mendix__apply): record the stamp for it. The stamp
+#           is taken now, after that start: run it right after, with no save in between, or that save reads as served.
 #   url     print the app's base URL (env BASE, else the URL the last start returned, else the model's Default port).
 #   form    print the start form this CLI takes (see start_form).
 #   down    (stop-app!) and stop the server, only when bin/mendix-serve.sh started it here (end of session).
@@ -149,8 +155,10 @@ case "${1:-}" in
       *) echo "GATE test COULD NOT RUN: (apps) did not say whether the model is saved: $(printf '%s' "$out" | head -c 300)"; test_note FAULT 0; exit 2 ;;
     esac
     "$here/warm-app.sh" up || { rc=$?; [ $rc = 4 ] && held; test_note FAULT 0; exit 2; }
-    disk="$("$PY" "$here/model-impact.py" testflows "$app" 2>&1)" || {
-      echo "GATE test COULD NOT RUN: the testflows on disk could not be listed ($(printf '%s' "$disk" | tail -1 | head -c 200)); use bin/mendix-gate.sh test with no app up"; test_note FAULT 0; exit 2; }
+    mkdir -p "$state"
+    disk="$("$PY" "$here/model-impact.py" testflows "$app" 2>"$state/testflows.err")" || {
+      echo "GATE test COULD NOT RUN: the testflows on disk could not be listed ($(tail -1 "$state/testflows.err" | head -c 200)); use bin/mendix-gate.sh test with no app up"; test_note FAULT 0; exit 2; }
+    disk="${disk//$'\r'/}"   # Python on Windows writes CRLF; a name with a CR matches nothing
     if [ $# -gt 0 ]; then disk="$(for n in "$@"; do printf '%s\n' "$disk" | awk -v n="$n" '$0 == n || index($0, n ".") == 1'; done | LC_ALL=C sort -u)"; fi
     t0=$(date +%s); np=0; nf=0; ne=0; bad=""; ran=""
     for n in "${@:-}"; do
