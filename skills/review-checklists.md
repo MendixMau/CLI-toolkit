@@ -124,7 +124,7 @@ in-build counterpart.
 2. **Missing tests (263).** Every new branch, status or scenario has a test, not the happy path
    alone (both "created" and "already exists"). New UI actions carry a stable test hook (a
    `t-`-style class or name) so journeys can target them. A test that cannot be written yet is
-   named as such, not skipped silently. `testing-shape.md` and `affected-tests.sh` say which
+   named as such, not skipped silently. `testing-shape.md` §3 (the subject set) says which
    tests this change owes.
 3. **Missing metadata (33).** Hand-made changes carry date and author in the annotation; the
    tracked story carries its fix version.

@@ -146,7 +146,7 @@ Never at batch close, after a fix, or because a change "felt wide".
 | A fix to an existing script | Its lane's per-row step; its subject set joins module close. No questions, no re-authoring. |
 | A new script within agreed scope | Same. Extend the suite only for a *behaviour* the coverage checklist doesn't already cover. |
 | A new behaviour / scope change | The coverage checklist changes — the existing drift-sync path. The suite extends with it. |
-| Module done | That module's own journeys, once; its unit tests only if on (`module-review.md` PROVE). |
+| Module done | Every proof TEST-PLAN.md plans for the module, once: `node bin/journeys-run.js --module <M>` (unit tests only if on; `module-review.md` PROVE). |
 | Build complete (developer-declared) | Everything once: all journeys, all unit tests. |
 | Before each later deploy (after feedback) | Everything once again. |
 | The user says "run everything" | Run it, any time. |
