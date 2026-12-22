@@ -43,8 +43,8 @@
 # Usage:
 #   bin/check-staged-secrets.sh            # staged blobs (what the next commit stores)
 #   bin/check-staged-secrets.sh --tree     # every tracked file at HEAD (the "already pushed?" check)
-# Hook it yourself (it is NOT wired into the generated pre-commit):
-#   "$(git rev-parse --show-toplevel)/bin/check-staged-secrets.sh" || exit 1
+# init-project.sh and sync-project.sh install it as the pre-commit hook; with a hook of your own or core.hooksPath, add:
+#   bash "$(git rev-parse --show-toplevel)/bin/check-staged-secrets.sh" || exit 1
 #
 # Exit: 0 clean (or no sources found) · 1 a secret value is in the scanned blobs · 2 not a git repo
 set -u
@@ -154,7 +154,7 @@ if [ "$n" -eq 0 ]; then
 fi
 
 if [ "$MODE" = staged ]; then
-  STAGED="$(git diff --cached --name-only -z --diff-filter=ACMR | tr '\0' '\n' | head -c 1)"
+  STAGED="$(git diff --cached --relative --name-only -z --diff-filter=ACMR | tr '\0' '\n' | head -c 1)"
   if [ -z "$STAGED" ]; then echo "✓ check-staged-secrets: nothing staged ($n value(s) would be checked)."; exit 0; fi
 fi
 hits=0
@@ -163,7 +163,7 @@ while IFS="$(printf '\t')" read -r name value; do
   if [ "$MODE" = tree ]; then
     files="$(git grep -l -F -f "$VF" HEAD 2>/dev/null | sed 's/^HEAD://')"
   else
-    files="$(git diff --cached --name-only -z --diff-filter=ACMR | xargs -0 git --literal-pathspecs grep --cached -l -F -f "$VF" -- 2>/dev/null)"
+    files="$(git diff --cached --relative --name-only -z --diff-filter=ACMR | xargs -0 git --literal-pathspecs grep --cached -l -F -f "$VF" -- 2>/dev/null)"
   fi
   [ -n "$files" ] || continue
   while IFS= read -r f; do
