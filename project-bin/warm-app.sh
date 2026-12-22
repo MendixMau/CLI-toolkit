@@ -1,11 +1,18 @@
 #!/usr/bin/env bash
-# bin/warm-app.sh up|status|mark|url|down — keep ONE warm app for the whole session, restarted only when the model moved.
+# bin/warm-app.sh up|test|status|mark|url|down — keep ONE warm app for the whole session, restarted only when the model moved.
 #
 #   up      start the MCP server if needed (bin/mendix-serve.sh start), then start the app — (start-app!) on CLI 0.x,
 #           (start-app! 'keep-data) on 11.16.x (start_form below) — only when the saved model,
 #           theme, widgets or JS actions changed since the served-model stamp, or the app does not answer. Prints the
 #           `applied` word: reload (page/flow change, ~7 s), restart (domain/security, ~20 s), styling (SCSS, 0.4 s),
 #           or `fresh` (nothing to do, 0 s).
+#   test    [<Module>|<Module.TEST_x>]... — `up`, then the native testflows on the warm app: (run-tests! 'X) per name, or
+#           (run-tests!) for all. Under 1 s when the app is fresh, against ~55 s for `bin/mendix-gate.sh test`, which
+#           builds and starts an app of its own. `up` first is the point: (run-tests!) runs the model the app SERVES, so
+#           on a stale app a rule broken and saved after the last start still read passed (field, CLI 0.9). Refused on
+#           unsaved changes for the same reason. The gate's verdicts and exit codes: 0 PASS (passed >= 1, 0 failed, 0
+#           errors) · 1 FAIL with each message · 3 PENDING (no testflow ran) · 2 could not run · 4 the server is held.
+#           One `test` line in docs/progress/GATE-LOG.tsv, as the gate writes it.
 #   status  exit 0 when the app answers and the stamp matches the files on disk; 3 when stale or down (prints why).
 #   mark    the lead ran (start-app!) through its own MCP client (mcp__mendix__apply): record the stamp for it.
 #   url     print the app's base URL (env BASE, else the URL the last start returned, else the model's Default port).
@@ -75,6 +82,21 @@ write_stamp() {  # <applied> <url> <by>
   printf 'fingerprint=%s\napplied=%s\nurl=%s\nby=%s\nat=%s\n' "$(fingerprint)" "$1" "$2" "$3" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$stamp.tmp" && mv "$stamp.tmp" "$stamp"
 }
 
+# settled <out> <rc>: a call that outlives one request answers `(in-progress ...)`; ask with a read until it finishes.
+settled() {
+  out="$1"; rc="$2"; local i=0
+  while [ "$rc" -eq 0 ] && [ $i -lt 20 ]; do
+    case "$out" in *"(in-progress"*) ;; *) break ;; esac
+    out="$("$PY" "$here/mcp-call.py" read "(app-status)" --app "$name" 2>&1)"; rc=$?; i=$((i+1))
+  done
+}
+# test_note <result> <seconds>: the gate's log line (bin/mendix-gate.sh note()); a `test` line is no model change (gate-check 6).
+test_note() {
+  mkdir -p "$root/docs/progress"; local g="$root/docs/progress/GATE-LOG.tsv"
+  [ -f "$g" ] || printf 'time\trow\tgate\tresult\tseconds\n' > "$g"
+  printf '%s\t%s\ttest\t%s\t%s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "${what:-all}" "$1" "$2" >> "$g"
+}
+
 case "${1:-}" in
   up)
     "$here/mendix-serve.sh" start >/dev/null || { echo "warm-app: bin/mendix-serve.sh start failed" >&2; exit 1; }
@@ -86,11 +108,7 @@ case "${1:-}" in
     out="$("$PY" "$here/mcp-call.py" apply "$form" --app "$name" 2>&1)"; rc=$?
     # A cold start outlives one call: 0.0.11 answers `(in-progress "apply" (elapsed 60))` and keeps going; asking
     # again (a read) waits for it and returns `(job-finished <the start's result>)`. Never resend the start itself.
-    i=0
-    while [ $rc -eq 0 ] && [ $i -lt 20 ]; do
-      case "$out" in *"(in-progress"*) ;; *) break ;; esac
-      out="$("$PY" "$here/mcp-call.py" read "(app-status)" --app "$name" 2>&1)"; rc=$?; i=$((i+1))
-    done
+    settled "$out" "$rc"
     if [ $rc -ne 0 ]; then
       case "$out" in *"HTTP 409"*)
         echo "warm-app: another client (the lead's Claude session) holds the MCP server. Run $form through mcp__mendix__apply, then: bin/warm-app.sh mark" >&2; exit 4 ;; esac
@@ -103,6 +121,29 @@ case "${1:-}" in
       echo "warm-app: $form did not report a running app:" >&2; printf '%s\n' "$out" | sed -E 's/\(sign-in.*//' | head -c 600 >&2; echo >&2; exit 1 ;; esac
     write_stamp "${applied:-unknown}" "${url%/}" warm-app
     echo "warm-app: applied ${applied:-unknown} in $(( $(date +%s) - t0 )) s — $(base_url)" ;;
+  test)
+    shift; what="$*"; sq="'"
+    for n in "$@"; do case "$n" in *[!A-Za-z0-9_.]*|-*|'') echo "warm-app: test takes module or testflow names, not '$n'" >&2; exit 2 ;; esac; done
+    # (apps) prints (unsaved #t) while the server holds changes no (save!) wrote: the app cannot be serving those.
+    if "$here/mendix-serve.sh" status >/dev/null 2>&1; then case "$("$PY" "$here/mcp-call.py" read "(apps)" --app "$name" 2>/dev/null)" in *"(unsaved #t)"*)
+      echo "GATE test REFUSED: the model has unsaved changes and the app runs the saved one: (save!), then test"; test_note REFUSED 0; exit 2 ;; esac; fi
+    "$here/warm-app.sh" up || { rc=$?; [ $rc = 4 ] && echo "warm-app: then run (run-tests! 'Module) through mcp__mendix__apply" >&2; test_note FAULT 0; [ $rc = 4 ] && exit 4; exit 2; }
+    t0=$(date +%s); np=0; nf=0; ne=0; bad=""
+    for n in "${@:-}"; do
+      form="(run-tests!)"; [ -n "$n" ] && form="(run-tests! $sq$n)"
+      out="$("$PY" "$here/mcp-call.py" apply "$form" --app "$name" 2>&1)"; rc=$?; settled "$out" "$rc"
+      sum="$(printf '%s' "$out" | grep -oE '\(summary \(passed [0-9]+\) \(failed [0-9]+\) \(errors [0-9]+\)' | head -1)"
+      if [ "$rc" -ne 0 ] || [ -z "$sum" ]; then
+        echo "GATE test COULD NOT RUN ($form): $(printf '%s' "$out" | head -c 400)"; test_note FAULT $(( $(date +%s) - t0 )); exit 2
+      fi
+      set -- $(printf '%s' "$sum" | grep -oE '[0-9]+'); np=$((np+$1)); nf=$((nf+$2)); ne=$((ne+$3))
+      bad="$bad$(printf '%s' "$out" | grep -oE '\(test [A-Za-z0-9_.]+ \(status (failed|error)[a-z]*\) \(duration-ms [0-9]+\) \(message "([^"\\]|\\.)*"' \
+        | sed -E 's/^\(test ([^ ]+) \(status ([a-z]+)\).*\(message "(.*)"$/  \2 \1: \3/')"$'\n'
+    done
+    t=$(( $(date +%s) - t0 ))
+    if [ $((nf+ne)) -gt 0 ]; then echo "GATE test FAIL: $np passed, $nf failed, $ne errors (${what:-all testflows}, warm app, ${t}s)"; printf '%s' "$bad" | sed '/^$/d'; test_note FAIL "$t"; exit 1; fi
+    if [ "$np" -lt 1 ]; then echo "GATE test PENDING: no testflow ran (${what:-all testflows}); a gate with nothing to run is not green"; test_note PENDING "$t"; exit 3; fi
+    echo "GATE test PASS: $np passed, 0 failed, 0 errors (${what:-all testflows}, warm app, ${t}s)"; test_note PASS "$t" ;;
   status)
     if ! answers; then echo "warm-app: down — nothing answers at $(base_url)/"; exit 3; fi
     if [ "$(field fingerprint)" != "$(fingerprint)" ]; then echo "warm-app: stale — the saved model, theme or widgets changed after the last (start-app!) ($(field at))"; exit 3; fi
@@ -115,5 +156,5 @@ case "${1:-}" in
   down)
     "$PY" "$here/mcp-call.py" apply "(stop-app!)" --app "$name" >/dev/null 2>&1 || true
     "$here/mendix-serve.sh" stop; rm -f "$stamp" ;;
-  *) echo "usage: $0 up [--force]|status|mark [applied]|url|form|down" >&2; exit 2 ;;
+  *) echo "usage: $0 up [--force]|test [<Module>|<Module.TEST_x>]...|status|mark [applied]|url|form|down" >&2; exit 2 ;;
 esac
