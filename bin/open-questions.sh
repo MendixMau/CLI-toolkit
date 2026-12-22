@@ -129,6 +129,7 @@ case "$STAGE" in
   *) echo "Error: stage must be 0-7 (got '$STAGE')." >&2; exit 2 ;;
 esac
 command -v jq >/dev/null 2>&1 || { echo "Error: jq is required." >&2; exit 2; }
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")/lib" && pwd)/jq-lf.sh"  # Windows: jq.exe writes CR LF
 
 # ---------------------------------------------------------------------------
 # Locate the artifacts. Same convention as gate-check.sh: analysis/<name>/knowledge-base/,

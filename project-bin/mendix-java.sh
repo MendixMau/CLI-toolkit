@@ -37,7 +37,7 @@ _mxj_major() {  # the Java major the project needs; 25 when it cannot tell
 resolve_java() {  # $1 = major (default: _mxj_major)
   # Sourced into the caller's shell: every helper variable is local. A global `d` here was judge-app.sh's run-dir, so
   # a JDK found by the jvm scan got the release package unzipped into it (3 field builds, 2026-12).
-  local _n _jx jh jb d _hops _l
+  local _n _jx _jbin jh jb d _hops _l
   _n=${1:-$(_mxj_major)}
   case $_n in ''|*[!0-9]*) _n=25 ;; esac
   if [ -n "${MENDIX_JAVA_HOME:-}" ]; then
@@ -67,7 +67,10 @@ resolve_java() {  # $1 = major (default: _mxj_major)
     echo "mendix: JDK $_n not found (this project needs Java $_n). Install: Debian/Ubuntu 'apt-get install openjdk-$_n-jdk-headless' (no package: unpack https://download.oracle.com/java/$_n/latest/jdk-${_n}_linux-x64_bin.tar.gz to ~/.local/share/jdk$_n) · macOS 'brew install --cask temurin@$_n' · or set MENDIX_JAVA_HOME=<jdk $_n folder>" >&2
     unset JAVA_HOME; return 2
   fi
-  export JAVA_HOME; PATH="$JAVA_HOME/bin:$PATH"; export PATH
+  # Git Bash: JAVA_HOME is often C:\...; its colon would split the PATH entry in two, and bin/start.bat runs PATH's java.
+  _jbin="$JAVA_HOME/bin"
+  case $JAVA_HOME in [A-Za-z]:*) command -v cygpath >/dev/null 2>&1 && _jbin="$(cygpath -u "$JAVA_HOME")/bin" ;; esac
+  export JAVA_HOME; PATH="$_jbin:$PATH"; export PATH
 }
 # The old name, kept for callers and installed project copies: resolves the project's major, not always 25.
 resolve_java25() { resolve_java "$@"; }

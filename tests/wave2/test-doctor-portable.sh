@@ -41,17 +41,24 @@ mkproj() { # <dir> <header>
   mkdir -p "$1/mprcontents" "$1/.claude"; : > "$1/App.mpr"; : > "$1/mprcontents/x"
   { cat "$2"; head -c 4096 /dev/zero; } > "$1/mxcli"; chmod +x "$1/mxcli"
 }
-mkproj "$WORK/mac" "$GOLD/elf-x86_64-exec-header.bin"
+mkproj "$WORK/mac" "$GOLD/elf-x86_64-exec-header.bin"; cp "$WORK/mac/mxcli" "$WORK/mac.orig"
 MXTK_PLATFORM=macos bash "$DOCTOR" --quick "$WORK/mac" > "$WORK/mac.out" 2>&1
 chk "macOS + Linux ./mxcli: FAIL names the cause" "$WORK/mac.out" "is a Linux program, but this computer runs macOS"
 chk "macOS + Linux ./mxcli: remedy in plain words" "$WORK/mac.out" "mv mxcli mxcli.linux"
 chk "macOS + Linux ./mxcli: offers --install" "$WORK/mac.out" "bin/doctor.sh --install"
 grep -q "exit 126\|cannot run (exit" "$WORK/mac.out" && bad "old generic message still shown" || ok "no generic exit-126 message"
-[ -x "$WORK/mac/mxcli" ] && ok "doctor did not move or delete the file" || bad "doctor touched mxcli"
+cmp -s "$WORK/mac/mxcli" "$WORK/mac.orig" && ok "doctor did not move or delete the file" || bad "doctor touched mxcli"
 
 mkproj "$WORK/lin" "$GOLD/macho-amd64-exec-header.bin"
 MXTK_PLATFORM=linux bash "$DOCTOR" --quick "$WORK/lin" > "$WORK/lin.out" 2>&1
 chk "Linux + Mach-O ./mxcli: FAIL names the cause" "$WORK/lin.out" "is a macOS program, but this computer runs Linux"
+
+# The same file without its x bit (Git Bash never reports one for an ELF; a zip or a fresh clone loses it): the cause,
+# not "chmod +x mxcli", which cannot make it run.
+mkproj "$WORK/nox" "$GOLD/elf-x86_64-exec-header.bin"; chmod -x "$WORK/nox/mxcli"
+MXTK_PLATFORM=macos bash "$DOCTOR" --quick "$WORK/nox" > "$WORK/nox.out" 2>&1
+chk "macOS + Linux ./mxcli without the x bit: FAIL names the cause" "$WORK/nox.out" "is a Linux program, but this computer runs macOS"
+grep -q "present but not executable" "$WORK/nox.out" && bad "chmod advice for a foreign build" || ok "no chmod advice for a foreign build"
 
 # --install: sets the foreign file aside before any fetch (no terminal, no --yes = nothing downloaded)
 MXTK_PLATFORM=macos bash "$DOCTOR" --install "$WORK/mac" < /dev/null > "$WORK/inst.out" 2>&1

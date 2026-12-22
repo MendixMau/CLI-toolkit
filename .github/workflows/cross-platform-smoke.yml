@@ -140,18 +140,24 @@ jobs:
           key: mxbuild-${{ runner.os }}-${{ runner.arch }}-${{ env.MENDIX_TOOLCHAIN_VERSION }}-cli${{ env.MENDIX_CLI_VERSION }}
 
       - name: mendix toolchain download 11.18.0
+        id: mxbuild
         run: |
           set +e
-          t0=$(date +%s); mendix toolchain download "$MENDIX_TOOLCHAIN_VERSION"; rc=$?; dt=$(( $(date +%s) - t0 ))
-          mendix toolchain list
-          case $rc in
-            0)  echo "PASS toolchain $MENDIX_TOOLCHAIN_VERSION (${dt}s)" ;;
-            17) echo "FAIL toolchain download: exit 17, not supported on $RUNNER_OS. The build and package start cannot run here; see ham/CI-CROSS-PLATFORM.md"; exit 1 ;;
-            *)  echo "FAIL toolchain download exit $rc (${dt}s)"; exit 1 ;;
-          esac
+          t0=$(date +%s); out=$(mendix toolchain download "$MENDIX_TOOLCHAIN_VERSION" 2>&1); rc=$?; dt=$(( $(date +%s) - t0 ))
+          printf '%s\n' "$out"; mendix toolchain list
+          # macOS only: the CDN publishes no MxBuild for it (exit 12 with this message; 17 = not supported) and a runner has
+          # no Studio Pro. That is a gap, not a pass: a warning annotation here, NOT RUN in the smoke and in the job summary.
+          # Any other failure, or this one on Linux or Windows, is a red leg.
+          if [ "$RUNNER_OS" = macOS ] && { [ $rc -eq 17 ] || { [ $rc -eq 12 ] && grep -q 'CDN has no MxBuild for osx' <<<"$out"; }; }; then
+            echo "::warning title=macOS: release build NOT RUN::No MxBuild $MENDIX_TOOLCHAIN_VERSION for macOS (exit $rc) and no Studio Pro on the runner. The release build and the start of a real package are NOT RUN on macOS; see ham/CI-CROSS-PLATFORM.md"
+            exit 0
+          fi
+          [ $rc -eq 0 ] || { echo "FAIL toolchain download exit $rc (${dt}s)"; exit 1; }
+          echo "PASS toolchain $MENDIX_TOOLCHAIN_VERSION (${dt}s)"
+          echo "have=1" >> "$GITHUB_OUTPUT"
 
       - name: Save the MxBuild toolchain cache
-        if: steps.mxbuild-cache.outputs.cache-hit != 'true'
+        if: steps.mxbuild-cache.outputs.cache-hit != 'true' && steps.mxbuild.outputs.have == '1'
         uses: actions/cache/save@v4
         with:
           path: |
@@ -181,6 +187,11 @@ jobs:
       - name: End-to-end smoke (tests/xplat/smoke-e2e.sh)
         if: ${{ !cancelled() }}
         run: bash tests/xplat/smoke-e2e.sh "$RUNNER_TEMP/smoke-logs"
+
+      - name: Smoke result in the job summary (a NOT RUN shows here, next to the green check)
+        if: always()
+        run: |
+          { echo "### Smoke on ${{ matrix.os }}"; echo '```'; cat "$RUNNER_TEMP/smoke-logs/summary.txt" 2>/dev/null || echo "the smoke did not run"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Leftover processes (java, mendix, gradle) after the smoke
         if: always()

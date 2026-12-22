@@ -653,6 +653,7 @@ fi
 # replaces read "migration (not greenfield)" as greenfield, and stage_waiver() below
 # then excused stages on that label. See bin/lib/entry-mode.sh for why.
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")/lib" && pwd)/entry-mode.sh"
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")/lib" && pwd)/jq-lf.sh"  # Windows: jq.exe writes CR LF
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")/lib" && pwd)/render-fresh.sh"
 # The accepted shape of each parsed format, printed with its FAIL (#821 point 1; bin/lib/format-hints.sh).
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")/lib" && pwd)/format-hints.sh"

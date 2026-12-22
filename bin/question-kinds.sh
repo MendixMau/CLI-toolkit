@@ -92,6 +92,7 @@ done
 }
 [ -d "$PROJECT_DIR" ] || { echo "question-kinds: not a directory: $PROJECT_DIR" >&2; exit 2; }
 command -v jq >/dev/null 2>&1 || { echo "question-kinds: jq is required." >&2; exit 2; }
+. "$HERE/lib/jq-lf.sh"  # Windows: jq.exe writes CR LF
 
 BRD_FILES=$(discover_brds "$PROJECT_DIR")
 BRD_COUNT=$(count_lines "$BRD_FILES")

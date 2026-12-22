@@ -8,14 +8,15 @@
 # part of the variable NAME, and set -u aborts with "LAST_FAIL<byte>: unbound variable" (macOS
 # bash 3.2 did it under en_US.UTF-8 too). bash 5 in a UTF-8 locale never shows it, which is why
 # it shipped. So the runs below use an ISO-8859-1 locale: the first one `locale -a` lists, or a
-# compiled one via LOCPATH (localedef -i en_US -f ISO-8859-1 "$LOCPATH/en_US.ISO-8859-1").
-# No such locale: T1/T2 SKIP (stated, not silent) and T3 still runs.
+# compiled one via LOCPATH, else one this test compiles with localedef. No such locale: T1/T2 SKIP
+# (stated, not silent) and T3 still runs. Until 2026-12-22 every Linux run skipped here, so nobody saw
+# that the fixture had gone stale: macOS has the locale and failed T1/T2 on the entry-mode rule.
 #
 #   T1  latest BUILD-LOG row a fail   -> NEXT "last gate FAILED for: 010-a.mdl — …", no abort
 #   T2  latest row a pass, not done-  -> NEXT "gate-passed but not done-: 010-a.mdl — …", no abort
 #   T3  static guard, any machine: bin/check-portability.sh (same toolkit) flags a bare name
 #       before an em-dash and an ellipsis, passes the braced form, a comment line, a positional
-#       $1 and a `# portability-ok:` line, and the shipped status.sh/constants-audit.sh are clean
+#       $1 and a `# portability-ok:` line, and the shipped status.sh is clean
 #
 # GOLDEN INPUT: PROJECT.md is the real bin/init-project.sh scaffold; the BUILD-LOG row shape is
 # project-bin/exec.sh log_build()'s. gate-check.sh is stubbed silent in the toolkit copy so the
@@ -47,13 +48,17 @@ n="$(printf '%s\n' "$out" | grep -c 'bare \$NAME followed by a non-ASCII')"
 if [ "$rc" -eq 1 ] && [ "$n" -eq 2 ]; then ok "T3a em-dash and ellipsis after a bare name: 2 of 2 flagged"; else bad "T3a want rc 1, 2 hits; got rc $rc, $n" "$out"; fi
 out="$(bash "$PORT" "$W/lint/good" 2>&1)"; rc=$?
 if [ "$rc" -eq 0 ]; then ok "T3b braced, comment, \$1 and portability-ok: not flagged"; else bad "T3b want rc 0, got $rc" "$out"; fi
-mkdir -p "$W/lint/shipped"; cp "$SUT" "$W/lint/shipped/status.sh"
-cp "$SRC/project-bin/constants-audit.sh" "$W/lint/shipped/"
+mkdir -p "$W/lint/shipped"
+cp "$SUT" "$W/lint/shipped/status.sh"  # constants-audit.sh, the other known case, is cut from this fork; tests/run-tests.sh runs the guard over every shipped script
 out="$(bash "$PORT" "$W/lint/shipped" 2>&1)"
-if grep -q 'bare \$NAME' <<<"$out"; then bad "T3c shipped scripts carry a bare name before non-ASCII" "$out"; else ok "T3c status.sh and constants-audit.sh: 0 bare names before non-ASCII"; fi
+if grep -q 'bare \$NAME' <<<"$out"; then bad "T3c status.sh carries a bare name before non-ASCII" "$out"; else ok "T3c status.sh: 0 bare names before non-ASCII"; fi
 
 LOC="$(locale -a 2>/dev/null | grep -iE '^en_US\.ISO-?8859-?1$' | head -1)"
 [ -z "$LOC" ] && [ -n "${LOCPATH:-}" ] && [ -d "$LOCPATH/en_US.ISO-8859-1" ] && LOC=en_US.ISO-8859-1
+if [ -z "$LOC" ] && command -v localedef >/dev/null 2>&1; then
+  mkdir -p "$W/loc"; localedef -i en_US -f ISO-8859-1 "$W/loc/en_US.ISO-8859-1" >/dev/null 2>&1
+  [ -d "$W/loc/en_US.ISO-8859-1" ] && { export LOCPATH="$W/loc"; LOC=en_US.ISO-8859-1; }
+fi
 done_() { echo "-- $PASS passed, $FAIL failed"; [ "$FAIL" -eq 0 ]; exit $?; }
 if [ -z "$LOC" ]; then echo "  SKIP T1-T2: no ISO-8859-1 locale (see header to compile one)"; done_; fi
 # The locale must actually reproduce the trap, or a pass below proves nothing.
@@ -70,6 +75,9 @@ mkproj() {  # mkproj <gate-cell>
   { echo "| when (ISO-8601 local) | script | gate | result | detail |"; echo "|---|---|---|---|---|"; } > "$d/docs/BUILD-LOG.md"
   echo "-- a" > "$d/mdlsource/010-a.mdl"
   echo "| 2026-10-13T10:00:00+0200 | \`010-a.mdl\` | $1 | x | 010-a.mdl |" >> "$d/docs/BUILD-LOG.md"
+  # An undeclared entry mode wins NEXT over both rules under test (bin/status.sh), so declare it.
+  sed -i.bak 's/^\*\*Entry mode:.*/**Entry mode:** requirements-driven/' "$d/PROJECT.md"; rm -f "$d/PROJECT.md.bak"
+  grep -q '^\*\*Entry mode:\*\* requirements-driven' "$d/PROJECT.md" || echo "Entry mode: requirements-driven" >> "$d/PROJECT.md"
   echo "$d"
 }
 PF="$(mkproj fail)"; PP="$(mkproj pass)"

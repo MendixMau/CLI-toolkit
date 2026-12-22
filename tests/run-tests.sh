@@ -237,12 +237,29 @@ echo "jq leaf enumeration — false and null are requirements too"
 # Across four PROJECT-C BRDs that hid 292 requirement leaves, including the
 # `allowedInUrl: false` flags in a deep-link contract.
 echo '{"a":false,"b":true,"c":null}' > "$WORK/leaf.json"
+. "$ROOT/bin/lib/jq-lf.sh"   # as bin/coverage-check.sh does: jq.exe writes CR LF
 LEAVES=$(jq -r 'paths as $p | select(getpath($p)|type|IN("object","array")|not)
                 | "/" + ($p|map(tostring)|join("/"))' "$WORK/leaf.json" | sort | tr '\n' ' ')
 if [ "$LEAVES" = "/a /b /c " ]; then
   PASSED=$((PASSED + 1)); printf '  ok    %-46s\n' "false and null count as leaves"
 else
   FAILED=$((FAILED + 1)); printf '  FAIL  %-46s got: %s\n' "false and null count as leaves" "$LEAVES"
+fi
+# The Windows shape on any machine: a jq that writes CR LF. A leaf claimed in the ledger must still match.
+mkdir -p "$WORK/crlf"; REALJQ="$(type -P jq)"
+cat > "$WORK/crlf/jq" <<EOS
+#!/usr/bin/env bash
+set -o pipefail
+"$REALJQ" "\$@" | tr -d '\r' | sed "s/\$/\$(printf '\\r')/"
+EOS
+chmod +x "$WORK/crlf/jq"
+printf '| pointer | category | reason |\n|---|---|---|\n| /a | meta | x |\n| /b | meta | x |\n| /c | meta | x |\n' > "$WORK/leaf.md"
+OUT="$(OSTYPE=msys PATH="$WORK/crlf:$PATH" bash "$ROOT/bin/coverage-check.sh" "$WORK/leaf.json" "$WORK/leaf.md" 2>&1)"; RC=$?
+if [ "$RC" -eq 0 ]; then
+  PASSED=$((PASSED + 1)); printf '  ok    %-46s\n' "a jq that writes CR LF: 3 of 3 leaves claimed"
+else
+  FAILED=$((FAILED + 1)); printf '  FAIL  %-46s exit=%s\n' "a jq that writes CR LF: leaves not matched" "$RC"
+  printf '%s\n' "$OUT" | sed 's/^/          /' | head -12
 fi
 
 echo
@@ -273,7 +290,8 @@ echo "doctor.sh — the environment probe must run on a machine with nothing ins
 # it must be able to report "you have no Python" while having no Python.
 NOPY="$WORK/nopy"; mkdir -p "$NOPY"
 for c in bash sed grep awk cat cut tr sort head wc find ls basename dirname mkdir rm cmp printf uname git; do
-  p="$(command -v "$c" 2>/dev/null)" && ln -sf "$p" "$NOPY/$c"
+  # A wrapper, not a link: on Git Bash `ln -s` copies, and a copied bash.exe does not find its DLLs.
+  p="$(type -P "$c")" && printf '#!/bin/sh\nexec "%s" "$@"\n' "$p" > "$NOPY/$c" && chmod +x "$NOPY/$c"
 done
 if env -i PATH="$NOPY" HOME="$WORK" bash "$ROOT/bin/doctor.sh" > "$WORK/doc.out" 2>&1; then :; fi
 if grep -q "No working Python 3 found" "$WORK/doc.out"; then
