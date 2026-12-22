@@ -1,0 +1,19 @@
+{"t":"2026-12-22T11:36:32.137Z","run":"2026-12-22T11:36:28.280Z","id":"T-02","status":"PASS","scenario":"register","step":"clerk sees 10.01 kg at fee 12.5"}
+{"t":"2026-12-22T11:36:34.404Z","run":"2026-12-22T11:36:28.280Z","id":"T-01","status":"PASS","scenario":"register","step":"clerk sees 10 kg at fee 5"}
+{"t":"2026-12-22T11:36:34.405Z","run":"2026-12-22T11:36:28.280Z","id":"T-07","status":"PASS","scenario":"register","step":"clerk sees 25 kg at fee 12.5"}
+{"t":"2026-12-22T11:36:34.432Z","run":"2026-12-22T11:36:28.280Z","id":"T-05","status":"PASS","scenario":"register","step":"clerk sees 25 kg at fee 12.5"}
+{"t":"2026-12-22T11:36:34.511Z","run":"2026-12-22T11:36:28.280Z","id":"T-04","status":"PASS","scenario":"register","step":"clerk sees 2 kg at fee 5"}
+{"t":"2026-12-22T11:36:35.452Z","run":"2026-12-22T11:36:28.280Z","id":"T-02","status":"PASS","scenario":"register","step":"viewer reads the parcel back"}
+{"t":"2026-12-22T11:36:37.704Z","run":"2026-12-22T11:36:28.280Z","id":"T-01","status":"PASS","scenario":"register","step":"viewer reads the parcel back"}
+{"t":"2026-12-22T11:36:37.739Z","run":"2026-12-22T11:36:28.280Z","id":"T-05","status":"PASS","scenario":"register","step":"viewer reads the parcel back"}
+{"t":"2026-12-22T11:36:37.804Z","run":"2026-12-22T11:36:28.280Z","id":"T-04","status":"PASS","scenario":"register","step":"viewer reads the parcel back"}
+{"t":"2026-12-22T11:36:37.852Z","run":"2026-12-22T11:36:28.280Z","id":"T-07","status":"PASS","scenario":"register","step":"viewer reads the parcel back"}
+{"t":"2026-12-22T11:36:38.284Z","run":"2026-12-22T11:36:28.280Z","id":"T-03","status":"PASS","scenario":"refusal","step":"an empty code is refused with a message"}
+{"t":"2026-12-22T11:36:40.355Z","run":"2026-12-22T11:36:28.280Z","id":"T-10","status":"PASS","scenario":"register","step":"clerk sees 2 kg at fee 5"}
+{"t":"2026-12-22T11:36:40.542Z","run":"2026-12-22T11:36:28.280Z","id":"T-08","status":"PASS","scenario":"register","step":"clerk sees 2 kg at fee 5"}
+{"t":"2026-12-22T11:36:40.593Z","run":"2026-12-22T11:36:28.280Z","id":"T-06","status":"PASS","scenario":"register","step":"clerk sees 2 kg at fee 5"}
+{"t":"2026-12-22T11:36:40.663Z","run":"2026-12-22T11:36:28.280Z","id":"T-09","status":"PASS","scenario":"register","step":"clerk sees 25 kg at fee 12.5"}
+{"t":"2026-12-22T11:36:42.709Z","run":"2026-12-22T11:36:28.280Z","id":"T-10","status":"PASS","scenario":"register","step":"viewer reads the parcel back"}
+{"t":"2026-12-22T11:36:42.843Z","run":"2026-12-22T11:36:28.280Z","id":"T-08","status":"PASS","scenario":"register","step":"viewer reads the parcel back"}
+{"t":"2026-12-22T11:36:42.916Z","run":"2026-12-22T11:36:28.280Z","id":"T-06","status":"PASS","scenario":"register","step":"viewer reads the parcel back"}
+{"t":"2026-12-22T11:36:42.953Z","run":"2026-12-22T11:36:28.280Z","id":"T-09","status":"PASS","scenario":"register","step":"viewer reads the parcel back"}

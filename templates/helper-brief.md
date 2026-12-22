@@ -23,7 +23,8 @@ matching section.
 
 DONE-CHECK: <the exact command and the line that must come back, or the denominator line the
 output file must start with — e.g. `bin/mendix-gate.sh check <row>` → `0 errors`;
-"<Module> — 15 of 15 pages reviewed at 1280 and 390">
+"<Module> — 15 of 15 pages reviewed at 1280 and 390". A build row's done-check is the check gate, never a full test
+run (skills/mendixcli-build-loop.md § "Test cadence")>
 
 REPORT: <the output file it writes and that file's shape (path, first line, sections), then the
 shape of the final reply — the done-check line verbatim, counts, findings with
