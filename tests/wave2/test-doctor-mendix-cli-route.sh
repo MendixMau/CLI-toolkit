@@ -11,10 +11,10 @@
 # The CLI is a stand-in: --version prints the 0.9.0-beta line, `toolchain list` the 11.18 row of a real 0.9.0-beta
 # `mendix toolchain list` (captured 2026-12-22; its path shortened), `agents setup --dry-run` exits 0. The JDK is a fake
 # under MXTK_JVM_DIR; a fake Java 21 is first on PATH. --install fetches a local tarball (MXTK_JDK_URL=file://...).
-set -u
+set -u; KEEP=${KEEP:-}
 DOCTOR="${1:?usage: $0 bin/doctor.sh}"
 DOCTOR="$(cd "$(dirname "$DOCTOR")" && pwd)/$(basename "$DOCTOR")"
-T="$(mktemp -d "${TMPDIR:-/tmp}/mxtk-doctor-mc.XXXXXX")"; trap 'rm -rf "$T"' EXIT
+T="$(mktemp -d "${TMPDIR:-/tmp}/mxtk-doctor-mc.XXXXXX")"; [ -n "$KEEP" ] || trap 'rm -rf "$T"' EXIT
 export MXTK_LEAKGUARD_DENYFILE="$T/deny" MXTK_NO_GUIDE=1 MXTK_DOCTOR_SKIP_DOCKER=1
 PASS=0; FAIL=0
 ok()   { PASS=$((PASS + 1)); echo "  ok    $*"; }
@@ -26,7 +26,8 @@ cat > "$T/cli/mendix" <<'EOS'
 #!/bin/sh
 case "$1 ${2:-}" in
   "--version "*) echo "Mendix CLI 0.9.0-beta (2026-12-16, 6d45dc98dcaf)" ;;
-  "toolchain list") echo "ok      11.18  Mendix 11.18.0   at ~/.local/share/mendix-cli/toolchain/11.18.0, from ~/.local/share/mendix-cli/toolchains.txt" ;;
+  "toolchain list") if [ "${STUB_TC:-}" = none ]; then echo "warning 11.18  none             Studio Pro doesn't run on this system; run mendix toolchain find, mendix toolchain download 11.18.0 or mendix toolchain set <path>."
+                    else echo "ok      11.18  Mendix 11.18.0   at ~/.local/share/mendix-cli/toolchain/11.18.0, from ~/.local/share/mendix-cli/toolchains.txt"; fi ;;
   "agents setup") exit 0 ;;
   *) exit 2 ;;
 esac
@@ -42,8 +43,8 @@ tar -czf "$T/jdk.tgz" -C "$T/pkg" jdk-25.0.1
 run() {  # run <home> <jvm dir> [doctor args...] -> output file (exit code in <file>.rc)
   h="$1"; j="$2"; shift 2; o="$T/out.$RANDOM"; mkdir -p "$h"
   env -u JAVA_HOME -u MENDIX_JAVA_HOME -u JAVA_HOME_25_X64 -u JAVA_HOME_21_X64 HOME="$h" MXTK_JVM_DIR="$j" \
-    MXTK_JAVA_HOME_BIN=/nonexistent MXTK_PLATFORM=linux MENDIX_BIN="$T/cli/mendix" MXTK_JDK_URL="file://$T/jdk.tgz" \
-    PATH="$T/j21/bin:$PATH" bash "$DOCTOR" "$@" "$T/p" < /dev/null > "$o" 2>&1
+    MXTK_JAVA_HOME_BIN=/nonexistent MXTK_PLATFORM="${PLAT:-linux}" MENDIX_BIN="$T/cli/mendix" MXTK_JDK_URL="file://$T/jdk.tgz" \
+    PATH="${PATH_PRE:+$PATH_PRE:}${J21:-$T/j21/bin}:$PATH" bash "$DOCTOR" "$@" "${PROJ:-$T/p}" < /dev/null > "$o" 2>&1
   echo $? > "$o.rc"; echo "$o"
 }
 
@@ -79,6 +80,31 @@ for w in "mxbuild not found" "WILL BE SKIPPED" "no mxcli in the project root" "n
 done
 has "$O" "JDK 25 found" && ok "working project: JDK 25 found" || fail "working project: JDK line missing"
 has "$O" "  Ready." && [ "$(cat "$O.rc")" = 0 ] && ok "working project: Ready, exit 0" || fail "working project: verdict/exit ($(cat "$O.rc"))"
+
+# 6. an 11.12 app (Java 21): no download offered (Oracle's "latest" has no 21), the by-hand line instead
+mkdir -p "$T/p21/app" "$T/p21/bin"; : > "$T/p21/bin/mendix-gate.sh"; : > "$T/p21/CLAUDE.local.md"
+. "$(dirname "$DOCTOR")/lib/portable.sh"; require_py
+"$PY" -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); c.execute('create table _MetaData (_ProductVersion text)'); c.execute(\"insert into _MetaData values ('11.12.9')\"); c.commit()" "$T/p21/app/Old.mpr"
+mkdir -p "$T/j17/bin"; printf '#!/bin/sh\necho "openjdk version \\"17.0.9\\" 2023-10-17" >&2\n' > "$T/j17/bin/java"; chmod +x "$T/j17/bin/java"  # shadows a host java 21
+O="$(J21="$T/j17/bin" PROJ="$T/p21" run "$T/h6" "$T/nojvm" --install)"
+has "$O" "FAIL  no JDK 21" && has "$O" "apt-get install openjdk-21-jdk-headless" && ok "JDK 21 app: FAIL with the by-hand apt line" || fail "JDK 21 app: no FAIL/apt line"
+has "$O" "JDK 21 (~210 MB" && fail "JDK 21 app: still offers the download" || ok "JDK 21 app: no download in the plan"
+has "$O" "NFTC" && fail "JDK 21 app: NFTC note shown" || ok "JDK 21 app: no NFTC note"
+
+# 7. a tarball that does not unpack (sha256 matches): FAIL, no jdk25 and no partial folder; a retry with a good one works
+echo "not a tarball" > "$T/bad.tgz"; { sha256sum "$T/bad.tgz" 2>/dev/null || shasum -a 256 "$T/bad.tgz"; } | cut -d' ' -f1 > "$T/bad.tgz.sha256"
+cp "$T/jdk.tgz" "$T/jdk.tgz.good"
+cp "$T/bad.tgz" "$T/jdk.tgz"; cp "$T/bad.tgz.sha256" "$T/jdk.tgz.sha256"
+O="$(run "$T/h8" "$T/nojvm" --install --yes)"
+[ ! -e "$T/h8/.local/share/jdk25" ] && [ ! -e "$T/h8/.local/share/jdk25.partial" ] && has "$O" "unpacking the JDK" && ok "broken tarball: FAIL, no jdk25 and no partial folder left" || fail "broken tarball: a folder was left"
+cp "$T/jdk.tgz.good" "$T/jdk.tgz"; { sha256sum "$T/jdk.tgz" 2>/dev/null || shasum -a 256 "$T/jdk.tgz"; } | cut -d' ' -f1 > "$T/jdk.tgz.sha256"
+O="$(run "$T/h8" "$T/nojvm" --install --yes)"
+[ -x "$T/h8/.local/share/jdk25/bin/java" ] && ok "broken tarball: the next --install retries and installs" || fail "broken tarball: retry did not install"
+
+# 8. macOS, no Studio Pro (toolchain none), no running Docker: one WARN that names both ways out
+mkdir -p "$T/mac"; printf '#!/bin/sh\ncase "$1" in -m) echo arm64 ;; *) echo Darwin ;; esac\n' > "$T/mac/uname"; printf '#!/bin/sh\nexit 1\n' > "$T/mac/docker"; chmod +x "$T/mac/uname" "$T/mac/docker"
+O="$(MXTK_DOCTOR_SKIP_DOCKER=0 PLAT=macos STUB_TC=none PATH_PRE="$T/mac" run "$T/h9" "$T/jvm")"
+has "$O" "no Studio Pro 11.18 and no running Docker" && ok "macOS, no Studio Pro, no Docker: WARN names Studio Pro and Docker" || fail "macOS: no Docker warning"
 
 echo "--- $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

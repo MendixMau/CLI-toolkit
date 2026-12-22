@@ -79,8 +79,8 @@
 # (and curl or wget), runs only when asked, and a failed or declined download degrades to the
 # same report you would have had without it.
 #
-# Exit: 0 = ready. 1 = warnings only, the toolkit will mostly work. 2 = something required is
-# missing and a pipeline stage will fail.
+# Exit: 0 = ready (WARN lines included: read them). 2 = something required is missing (a FAIL line)
+# and a pipeline stage will fail. (1 = warnings only, until 2026-12-22.)
 
 set -u
 
@@ -1136,7 +1136,8 @@ mc_jdk_missing() {
   case "$PLATFORM" in
     macos) note "install: brew install --cask temurin@$_mcjm (or Oracle's JDK $_mcjm installer), then re-run doctor" ;;
     gitbash) note "install a JDK $_mcjm (Temurin from adoptium.net or Oracle's installer), then set MENDIX_JAVA_HOME=<its folder>" ;;
-    *) note "install: bin/doctor.sh --install (plans it, then asks), or by hand: ham/INSTALL-CLI.md \"JDK and MxBuild\" (Oracle tarball into ~/.local/share/jdk$_mcjm)" ;;
+    *) if [ "$_mcjm" = 25 ]; then note "install: bin/doctor.sh --install (plans it, then asks), or by hand: ham/INSTALL-CLI.md \"JDK and MxBuild\" (Oracle tarball into ~/.local/share/jdk25)"
+       else note "install by hand: apt-get install openjdk-$_mcjm-jdk-headless (or your distro's JDK $_mcjm), or set MENDIX_JAVA_HOME=<jdk $_mcjm folder>"; fi ;;
   esac
 }
 mc_install_jdk() {  # Oracle's latest JDK <major> for this Linux arch, sha256-checked, into ~/.local/share/jdk<major>
@@ -1150,7 +1151,9 @@ mc_install_jdk() {  # Oracle's latest JDK <major> for this Linux arch, sha256-ch
   _jw="$(tr -dc '0-9a-f' < "$_jt/jdk.sha256" | cut -c1-64)"
   _jg="$( { sha256sum "$_jt/jdk.tgz" 2>/dev/null || shasum -a 256 "$_jt/jdk.tgz"; } | cut -d' ' -f1)"
   if [ -z "$_jw" ] || [ "$_jw" != "$_jg" ]; then bad "--install: the JDK archive's sha256 ($_jg) does not match $_ju.sha256 ($_jw); nothing unpacked"; rm -rf "$_jt"; return 1; fi
-  mkdir -p "$_jd" && tar -xzf "$_jt/jdk.tgz" -C "$_jd" --strip-components=1 || { bad "--install: unpacking the JDK into $_jd failed"; rm -rf "$_jt"; return 1; }
+  # unpacked beside the target, then renamed: a failed tar leaves no half folder that blocks the next --install
+  rm -rf "$_jd.partial"; mkdir -p "$_jd.partial" && tar -xzf "$_jt/jdk.tgz" -C "$_jd.partial" --strip-components=1 && rm -rf "$_jd" && mv "$_jd.partial" "$_jd" \
+    || { bad "--install: unpacking the JDK into $_jd failed"; rm -rf "$_jt" "$_jd.partial"; return 1; }
   rm -rf "$_jt"
 }
 mc_app_version() {  # the app's Mendix version from its .mpr (_MetaData), else empty
@@ -1207,6 +1210,15 @@ if [ "$MC_ROUTE" = 1 ] && [ -f "$_mb" ]; then
       "") note "MxBuild for Mendix $_mcmin: not listed by toolchain list" ;;
       *) ok "MxBuild for Mendix $_mcmin: $(printf '%s' "$_mctl" | tr -s ' ' | cut -c1-140)" ;;
     esac
+    # macOS without Studio Pro has no MxBuild to download: the container mode (bin/mendix-container.sh) is the way
+    # left, and it needs Docker. The mxcli route's container section is skipped here, so check it in this section.
+    if [ "$PLATFORM" = macos ] && [ "$MC_NEED_TC" = 1 ] && [ "$NO_DOCKER" != 1 ]; then
+      if command -v docker >/dev/null 2>&1 && mc_bounded "${MXTK_DOCKER_PROBE_SECS:-8}" docker info >/dev/null 2>&1; then
+        ok "Docker runs: without Studio Pro $_mcmin, build and run in the container mode (bin/mendix-container.sh)"
+      else
+        warn "no Studio Pro $_mcmin and no running Docker: on macOS one of them is needed to build (install Studio Pro $_mcmin, or start Docker Desktop for bin/mendix-container.sh)"
+      fi
+    fi
     [ -n "$_mcjv" ] && mxtk_semver_lt "v$_mcmin.0" "v$MXTK_ENGINE_PIN.0" && note "the app is Mendix $_mcjv; the kit's engine is $MXTK_ENGINE_PIN: bin/mendix-gate.sh upgrade $MXTK_ENGINE_PIN (in-place convert, then the stale CLI cache removed)"
     # agents setup: the dry run only; exit 1 = changes pending, which --install offers.
     _mcag="$(mc_bounded 30 "$MENDIX" agents setup --dry-run 2>&1)"; _mcagrc=$?
@@ -1224,9 +1236,11 @@ if [ "$MC_ROUTE" = 1 ] && [ -f "$_mb" ]; then
     note ""; note "--install plan (Mendix CLI route). Nothing has been downloaded yet:"
     if [ "$MC_NEED_JDK" = 1 ]; then
       case "$PLATFORM" in
-        linux|wsl) _mcstep=$((_mcstep + 1))
-           note "  $_mcstep. JDK $_mcjm (~210 MB download, ~0.4 GB on disk) from download.oracle.com (Oracle's free-to-use build, NFTC) -> ~/.local/share/jdk$_mcjm"
-           note "     checked against the .sha256 beside it; ham/INSTALL-CLI.md \"JDK and MxBuild\" has the same steps by hand" ;;
+        linux|wsl)
+          if [ "$_mcjm" = 25 ]; then _mcstep=$((_mcstep + 1))
+            note "  $_mcstep. JDK 25 (~210 MB download, ~0.4 GB on disk) from download.oracle.com (Oracle's free-to-use build, NFTC) -> ~/.local/share/jdk25"
+            note "     checked against the .sha256 beside it; ham/INSTALL-CLI.md \"JDK and MxBuild\" has the same steps by hand"
+          else mc_jdk_missing; MC_NEED_JDK=0; fi ;;  # Oracle's "latest" URL serves 25, not 21 (404): a JDK 21 is installed by hand
         *) mc_jdk_missing; MC_NEED_JDK=0 ;;  # macOS/Windows: an installer, not a download from here
       esac
     fi

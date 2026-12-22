@@ -24,7 +24,8 @@
 #   Without --blank an existing app is left exactly as it is (a harness arm already ran its blank-fix).
 #   Before the create it checks what the setup needs (the CLI, Python 3, the JDK of the engine) and stops with the fix,
 #   creating nothing. .init-blank.pending marks an app whose setup is not finished: a re-run with --blank finishes it.
-#   An app with neither that marker nor the UI kit (theme/web/_ham-ui-kit.scss) under --blank: init stops and says why.
+#   An app with no marker whose blank fix was never applied (template demo users, security not CheckEverything) under
+#   --blank: init stops and names its app/ folder to delete. Any other existing app is skipped (a note when it has no UI kit).
 #
 # Idempotent: never overwrites a file that exists (bin/ scripts are refreshed only when they still equal a
 # toolkit copy, i.e. were not edited in the project). Existing .mcp.json / settings.json are merged, not replaced.
@@ -134,14 +135,36 @@ elif [ -n "$MPR" ] && [ -n "$BLANK" ] && [ -f "$BLANK_STATE" ]; then
   say "finishing ${MPR#"$PROJECT_DIR"/}: an earlier init created it and stopped before its setup was done"
   blank_preflight; mendix_cmds
   blank_finish
-elif [ -n "$MPR" ] && [ -n "$BLANK" ] && [ ! -e "$(dirname "$MPR")/theme/web/_ham-ui-kit.scss" ]; then
-  # an app with no UI kit marker and no record that init made it: init does not touch an app it did not create
-  echo "init: ${MPR#"$PROJECT_DIR"/} exists but has no UI kit (no theme/web/_ham-ui-kit.scss), and init has no record of creating it." >&2
-  echo "  An init from before 2026-12-22 that stopped (no JDK) leaves exactly this. Fix: delete $(dirname "$MPR") and re-run this command." >&2
-  echo "  To keep the app as it is: run init without --blank (and bin/ui-kit.sh $PROJECT_DIR for the UI kit)." >&2
-  exit 2
 elif [ -n "$MPR" ] && [ -n "$BLANK" ]; then
-  say "skip --blank: ${MPR#"$PROJECT_DIR"/} exists and is set up (UI kit present; left untouched)"
+  # No marker. The UI kit may be absent for good reasons (an app made before the kit, #72 2026-12-16, or one that
+  # removed it), so init refuses only when the blank fix is detectably NOT applied: the template's demo users are still
+  # there, or security is not CheckEverything. That is what an older init leaves when it stopped on the JDK (F-01).
+  _bf=""
+  if [ -x "$MENDIX" ] && { case "$MENDIX" in *mendix-linux) true ;; *) resolve_java25 >/dev/null 2>&1 ;; esac; }; then  # the query runs Java
+    mendix_cmds
+    _bf="$(printf '%s\n' "(import (scheme base) (mendix))" \
+      "(list (property (car (documents 'ProjectSecurity)) 'securityLevel) (length (select (unit 'ProjectSecurity) (selector ProjectSecurity (part demoUsers)))))" \
+      | "$MENDIX" $MX_RUN "$MPR" - --value 2>/dev/null | grep -v '^Picked up' | tail -1 || true)"
+  fi
+  _app_dir="$(dirname "$MPR")"
+  case "$_bf" in
+    "(CheckEverything 0)") _bf=done ;;
+    "("*) _bf=undone ;;
+    *) _bf=unknown ;;
+  esac
+  if [ "$_bf" = undone ] && [ "$_app_dir" != "$PROJECT_DIR" ]; then
+    echo "init: ${MPR#"$PROJECT_DIR"/} exists, but its blank-app setup was never applied (template demo users or security below CheckEverything), and init has no record of creating it." >&2
+    echo "  An init from before 2026-12-22 that stopped on the JDK leaves exactly this. Fix: delete $_app_dir and re-run this command." >&2
+    echo "  To keep the app as it is: run init without --blank." >&2
+    exit 2
+  elif [ "$_bf" = undone ]; then
+    say "skip --blank: ${MPR#"$PROJECT_DIR"/} exists and its blank-app setup is not applied (left untouched): init --blank sets up only an app it creates in app/"
+  elif [ ! -e "$_app_dir/theme/web/_ham-ui-kit.scss" ]; then
+    say "skip --blank: ${MPR#"$PROJECT_DIR"/} exists (left untouched). It has no UI starter kit; to add it: $TOOLKIT_ROOT/bin/ui-kit.sh $PROJECT_DIR"
+    [ "$_bf" = unknown ] && say "  (the blank-app setup could not be checked: no Mendix CLI or JDK here)"
+  else
+    say "skip --blank: ${MPR#"$PROJECT_DIR"/} exists and is set up (UI kit present; left untouched)"
+  fi
 fi
 MPR_REL="${MPR#"$PROJECT_DIR"/}"; [ -n "$MPR_REL" ] || MPR_REL="<app>/<App>.mpr (none yet: run with --blank <AppName> or let the harness create it)"
 APP_NAME="$(basename "${MPR:-App.mpr}" .mpr)"
