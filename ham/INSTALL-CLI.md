@@ -24,6 +24,7 @@ export DENO_NO_UPDATE_CHECK=1             # the kit's scripts set it; MxBuild 11
 then offers `mendix agents setup` once its dry run lists the changes.
 
 - Unpacks to `~/.local/share/mendix-cli/cli` and links `~/.local/bin/mendix`. Needs curl, no admin rights.
+- An old build at `~/Mendix/engine/mendix-cli/mendix` (or `$MENDIX_ENGINE_DIR/mendix-cli/mendix`) still wins over this install: `bin/mendix-bin.sh` tries `MENDIX_BIN`, then that folder, before PATH and `~/.local/bin`. Remove it, or set `MENDIX_BIN`.
 - Update: run it again with the new `--version`. Remove: `curl -fsSL "$MENDIX_CLI_INSTALL_URL" | sh -s -- --uninstall`.
 - Windows: `irm https://artifacts.rnd.mendix.com/mendix-cli/channels/install.ps1 | iex`; to pin,
   `& ([scriptblock]::Create((irm https://artifacts.rnd.mendix.com/mendix-cli/channels/install.ps1))) -Version 0.9.0-beta`.
