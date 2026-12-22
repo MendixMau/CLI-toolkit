@@ -24,7 +24,7 @@
 #   Without --blank an existing app is left exactly as it is (a harness arm already ran its blank-fix).
 #   Before the create it checks what the setup needs (the CLI, Python 3, the JDK of the engine) and stops with the fix,
 #   creating nothing. .init-blank.pending marks an app whose setup is not finished: a re-run with --blank finishes it.
-#   An app with no marker whose blank fix was never applied (template demo users, security not CheckEverything) under
+#   An app with no marker whose blank fix was never applied (security not CheckEverything AND both template users) under
 #   --blank: init stops and names its app/ folder to delete. Any other existing app is skipped (a note when it has no UI kit).
 #
 # Idempotent: never overwrites a file that exists (bin/ scripts are refreshed only when they still equal a
@@ -143,17 +143,21 @@ elif [ -n "$MPR" ] && [ -n "$BLANK" ]; then
   if [ -x "$MENDIX" ] && { case "$MENDIX" in *mendix-linux) true ;; *) resolve_java25 >/dev/null 2>&1 ;; esac; }; then  # the query runs Java
     mendix_cmds
     _bf="$(printf '%s\n' "(import (scheme base) (mendix))" \
-      "(list (property (car (documents 'ProjectSecurity)) 'securityLevel) (length (select (unit 'ProjectSecurity) (selector ProjectSecurity (part demoUsers)))))" \
+      "(list (property (car (documents 'ProjectSecurity)) 'securityLevel) (map (lambda (u) (property u 'userName)) (select (unit 'ProjectSecurity) (selector ProjectSecurity (part demoUsers)))))" \
       | "$MENDIX" $MX_RUN "$MPR" - --value 2>/dev/null | grep -v '^Picked up' | tail -1 || true)"
   fi
   _app_dir="$(dirname "$MPR")"
+  # Half-made only when BOTH hold: security is not CheckEverything AND both template users are still there (an
+  # untouched 0.9 template reads (CheckNothing ("demo_administrator" "demo_user"))). A finished app may have demo users
+  # of its own (add-demo-user!), so a demo user alone proves nothing.
   case "$_bf" in
-    "(CheckEverything 0)") _bf=done ;;
-    "("*) _bf=undone ;;
+    "(CheckEverything "*) _bf=done ;;
+    "("*'"demo_administrator"'*'"demo_user"'*|"("*'"demo_user"'*'"demo_administrator"'*) _bf=undone ;;
+    "("*) _bf=done ;;
     *) _bf=unknown ;;
   esac
   if [ "$_bf" = undone ] && [ "$_app_dir" != "$PROJECT_DIR" ]; then
-    echo "init: ${MPR#"$PROJECT_DIR"/} exists, but its blank-app setup was never applied (template demo users or security below CheckEverything), and init has no record of creating it." >&2
+    echo "init: ${MPR#"$PROJECT_DIR"/} exists, but its blank-app setup was never applied (security below CheckEverything and the template users demo_administrator and demo_user still there), and init has no record of creating it." >&2
     echo "  An init from before 2026-12-22 that stopped on the JDK leaves exactly this. Fix: delete $_app_dir and re-run this command." >&2
     echo "  To keep the app as it is: run init without --blank." >&2
     exit 2

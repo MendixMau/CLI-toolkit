@@ -10,8 +10,8 @@
 # The CLI is a stand-in named `mendix` (so init does look for the JDK; mendix-linux would skip it). Its --help is the
 # 0.9.0-beta command list (as in test-init-blank-engine.sh); `app create` makes <Name>.mpr and theme/web/main.scss;
 # `script run -e` (the blank-app fix) is logged; `script run <mpr> - --value` answers init's blank-fix query (security
-# level, demo-user count) with STUB_SEC (default "(CheckEverything 0)", as a real fixed app answers; a fresh 0.9 template
-# answers "(CheckNothing 2)", both captured 2026-12-22) and ui-kit's error read with "()", and
+# level, demo-user names) with STUB_SEC (default "(CheckEverything ())", as a real fixed app answers; a fresh 0.9 template
+# answers '(CheckNothing ("demo_administrator" "demo_user"))', both captured 2026-12-22) and ui-kit's error read with "()", and
 # `script run <mpr> -` (ui-kit's model half) answers "(saved saved)", or fails when STUB_UIKIT_FAIL=1.
 # JDK: a fake Java 21 is first on PATH (the tester's machine had one); "with JDK" adds a fake JDK 25 under MXTK_JVM_DIR.
 set -uo pipefail
@@ -38,7 +38,7 @@ case "\$1 \${2:-}" in
   "script run")
     case " \$* " in
       *" -e "*) echo fix >> "$WORK/calls"; echo "()" ;;
-      *" - --value "*) in=\$(cat); case "\$in" in *demoUsers*) echo "\${STUB_SEC:-(CheckEverything 0)}" ;; *) echo "()" ;; esac ;;
+      *" - --value "*) in=\$(cat); case "\$in" in *demoUsers*) echo "\${STUB_SEC:-(CheckEverything ())}" ;; *) echo "()" ;; esac ;;
       *" - "*) cat >/dev/null; echo uikit >> "$WORK/calls"; [ "\${STUB_UIKIT_FAIL:-0}" = 1 ] && { echo "error: stand-in ui-kit failure"; exit 1; }; echo "(saved saved)" ;;
     esac ;;
   *) echo "error: unknown command \$1" >&2; exit 2 ;;
@@ -88,7 +88,7 @@ out="$(run "$WORK/jvm")"; rc=$?
 # 5. the tester's exact leftover (an older init stopped on the JDK: an .mpr in app/, no marker, no UI kit, the blank fix
 #    never applied): stops with "delete <the app/ folder>", touches nothing
 rm -rf "$WORK/p" "$WORK/calls"; mkdir -p "$WORK/p/app/theme/web"; : > "$WORK/p/app/Kit.mpr"
-out="$(run "$WORK/jvm" STUB_SEC="(CheckNothing 2)")"; rc=$?
+out="$(run "$WORK/jvm" STUB_SEC='(CheckNothing ("demo_administrator" "demo_user"))')"; rc=$?
 [ "$rc" = 2 ] && case "$out" in *"blank-app setup was never applied"*"delete $WORK/p/app and re-run this command"*) true ;; *) false ;; esac \
   && [ "$(calls fix)" = 0 ] && [ "$(calls uikit)" = 0 ] && ok "unfixed leftover: exit 2, says delete <project>/app and re-run, model untouched" || bad "unfixed leftover: exit $rc" "$out"
 case "$out" in *"skip --blank"*) bad "unfixed leftover: still prints skip --blank" "$out" ;; *) ok "unfixed leftover: no silent skip" ;; esac
@@ -99,6 +99,18 @@ out="$(run "$WORK/jvm")"; rc=$?
 [ "$rc" = 0 ] && case "$out" in *"skip --blank: app/Kit.mpr exists (left untouched). It has no UI starter kit; to add it: "*"bin/ui-kit.sh $WORK/p"*) true ;; *) false ;; esac \
   && [ "$(calls fix)" = 0 ] && [ "$(calls uikit)" = 0 ] && ok "pre-kit app: skip + ui-kit.sh note, exit 0, model untouched" || bad "pre-kit app: exit $rc" "$out"
 
+# 6b. a finished app with a demo user of its own (add-demo-user!) and no kit: skipped with the note, never "delete"
+rm -rf "$WORK/p" "$WORK/calls"; mkdir -p "$WORK/p/app/theme/web"; : > "$WORK/p/app/Kit.mpr"
+out="$(run "$WORK/jvm" STUB_SEC='(CheckEverything ("demo_staff"))')"; rc=$?
+[ "$rc" = 0 ] && case "$out" in *"It has no UI starter kit; to add it: "*) true ;; *) false ;; esac && ! printf '%s' "$out" | grep -qi delete \
+  && ok "finished app with its own demo user, no kit: skip + note" || bad "own demo user: exit $rc" "$out"
+# 6c. a lone template user under CheckEverything, or a level below it with the template users gone: not half-made
+for sec in '(CheckEverything ("demo_administrator" "demo_user"))' '(Prototype ("demo_staff"))'; do
+  rm -rf "$WORK/p" "$WORK/calls"; mkdir -p "$WORK/p/app/theme/web"; : > "$WORK/p/app/Kit.mpr"
+  out="$(run "$WORK/jvm" STUB_SEC="$sec")"; rc=$?
+  [ "$rc" = 0 ] && ! printf '%s' "$out" | grep -qi delete && ok "$sec: skip, not half-made" || bad "$sec: exit $rc" "$out"
+done
+
 # 7. an app that removed the kit on purpose (theme script and index kept, the scss gone): skipped the same way
 rm -rf "$WORK/p" "$WORK/calls"; mkdir -p "$WORK/p/app/theme/web/js"; : > "$WORK/p/app/Kit.mpr"; : > "$WORK/p/app/theme/web/js/ham-phone-nav.js"
 out="$(run "$WORK/jvm")"; rc=$?
@@ -106,7 +118,7 @@ out="$(run "$WORK/jvm")"; rc=$?
   && [ ! -e "$WORK/p/app/theme/web/_ham-ui-kit.scss" ] && [ "$(calls uikit)" = 0 ] && ok "kit removed: skip, kit not put back" || bad "kit removed: exit $rc" "$out"
 
 # 8. root layout (<project>/Kit.mpr): never "delete the project", fixed or not
-for sec in "(CheckNothing 2)" "(CheckEverything 0)"; do
+for sec in '(CheckNothing ("demo_administrator" "demo_user"))' "(CheckEverything ())"; do
   rm -rf "$WORK/p" "$WORK/calls"; mkdir -p "$WORK/p/theme/web"; : > "$WORK/p/Kit.mpr"
   out="$(run "$WORK/jvm" STUB_SEC="$sec")"; rc=$?
   [ "$rc" = 0 ] && case "$out" in *"skip --blank: Kit.mpr exists"*) true ;; *) false ;; esac && ! printf '%s' "$out" | grep -qi 'delete' \
