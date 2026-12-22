@@ -47,14 +47,59 @@ jobs:
           git fetch --no-tags origin "${{ github.base_ref || 'main' }}"
           bin/check-no-client-data.sh
 
-      # The two fixture suites. Added 2026-09-08 after a bisect found both red since 2026-08-20:
-      # two deliberate exit-code changes (PENDING → exit 3, Stage 0 advisory → exit 0) updated
+      # The two fixture suites: this one here, tests/wave2/ in the jobs below. Added 2026-09-08 after a bisect found both
+      # red since 2026-08-20: two deliberate exit-code changes (PENDING → exit 3, Stage 0 advisory → exit 0) updated
       # only the fixtures their authors ran, and nothing here ran the rest — so five stale
       # fixtures and one Mac-only dependency sat red for nineteen days while every PR was green.
-      # run-tests.sh is self-contained (~20 s); run-all.sh drives every wave2 fixture with its
-      # own declared subject (~5 min). Slow is fine; silent is not.
       - name: Guard-script fixtures (tests/run-tests.sh)
         run: bash tests/run-tests.sh
 
-      - name: Gate and instrument fixtures (tests/wave2/run-all.sh)
-        run: bash tests/wave2/run-all.sh
+  # tests/wave2/run-all.sh drives every wave2 fixture with its own declared subject: 10 minutes in one sequence, so it is
+  # split over runners. Separate runners, not background jobs on one: some fixtures use fixed ports, signals and timeouts.
+  # The number of shards is in two places: the matrix and SHARDS.
+  fixtures-shard:
+    name: fixtures ${{ matrix.shard }}/6
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    env:
+      SHARDS: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Gate and instrument fixtures (tests/wave2/run-all.sh --shard)
+        run: |
+          mkdir -p "$RUNNER_TEMP/ran"
+          bash tests/wave2/run-all.sh --shard "${{ matrix.shard }}/$SHARDS" --ran "$RUNNER_TEMP/ran/shard-${{ matrix.shard }}.txt"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fixtures-ran-${{ matrix.shard }}
+          path: ${{ runner.temp }}/ran
+          if-no-files-found: error
+          retention-days: 3
+
+  # The denominator. Six green shards do not say that every fixture ran; this compares their lists with the checkout.
+  fixtures:
+    needs: fixtures-shard
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fixtures-ran-*
+          path: ran
+          merge-multiple: true
+      - name: Every shard green, every fixture ran exactly once
+        run: |
+          bash tests/wave2/run-all.sh --check-ran ran
+          echo "shards: ${{ needs.fixtures-shard.result }}"
+          [ "${{ needs.fixtures-shard.result }}" = success ]
