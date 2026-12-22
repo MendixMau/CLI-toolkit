@@ -13,6 +13,7 @@
 #   P2  the same with no `unzip` on PATH (Git for Windows ships none): unzipped by Python, bin/start still executable
 #   P3  the gate is told to stop (TERM) while the package is starting: runtime and temp dir gone
 #   P4  JAVA_HOME as C:\...: its bin is one PATH entry, not two (bin/start.bat runs PATH's java)
+#   P5  another program took the runtime's port and the runtime exited: the gate FAILs, that program survives
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SUT="${1:-$HERE/../../project-bin/mendix-gate.sh}"; SUT="$(cd "$(dirname "$SUT")" && pwd)/$(basename "$SUT")"
@@ -42,6 +43,16 @@ class H(http.server.BaseHTTPRequestHandler):
 class S(http.server.HTTPServer):
     def server_bind(self):  # HTTPServer's own looks up the host name, which takes seconds on macOS
         self.socket.bind(self.server_address); self.server_name, self.server_port = 'localhost', port
+if os.environ.get('PS_FOREIGN'):  # P5: another program takes the port, then the runtime exits
+    import socket, subprocess
+    n = subprocess.DEVNULL; work = os.environ['PS_WORK']
+    f = subprocess.Popen([sys.executable, '-m', 'http.server', '--bind', '127.0.0.1', str(port)], cwd=work + '/foreign', stdin=n, stdout=n, stderr=n)
+    with open(work + '/foreign.pid', 'w') as fh: fh.write('%d' % f.pid)
+    for _ in range(60):
+        try: socket.create_connection(('127.0.0.1', port), 1).close(); break
+        except OSError: time.sleep(0.5)
+    with open(work + '/ports', 'a') as fh: fh.write('%d\n' % port)
+    os._exit(1)
 s = S(('127.0.0.1', port), H)
 with open(os.environ['PS_WORK'] + '/ports', 'a') as fh: fh.write('%d\n' % port)
 print('starting' if os.environ.get('PS_MUTE') else 'Core: Mendix Runtime successfully started, the application is now available.', flush=True)
@@ -99,6 +110,12 @@ i=0; while [ ! -s "$WORK/ports" ] && [ $i -lt 30 ]; do sleep 1; i=$((i+1)); done
 kill -TERM "$gp" 2>/dev/null; wait "$gp" 2>/dev/null; rc=$?
 l="$(left)"; [ -s "$WORK/ports" ] && [ -z "$l" ] && ok "P3 interrupted while starting (rc $rc): runtime stopped, temp dir deleted" || bad "P3 interrupted (rc $rc): left behind" "$l
 $(cat "$WORK/p3.out")"
+
+mkdir -p "$WORK/foreign"; : > "$WORK/ports"
+out="$(export PS_FOREIGN=1; G sh "$WORK/p/bin/mendix-gate.sh" build release 2>&1)"; rc=$?; q="$(tr -d '\r' < "$WORK/ports")"
+[ "$rc" != 0 ] && [ -n "$q" ] && curl -s -m 5 -o /dev/null "http://127.0.0.1:$q/" && ok "P5 another program on the port: gate rc $rc, that program survives" \
+  || bad "P5 another program on port ${q:-?} (rc $rc): killed, or never started" "$out"
+[ ! -s "$WORK/foreign.pid" ] || "$PY" -c 'import os,sys; os.kill(int(sys.argv[1]), 15)' "$(cat "$WORK/foreign.pid")" 2>/dev/null
 
 if [ $WIN = 1 ]; then jw="$(cygpath -w "$WORK/jdk")"; want="$(cygpath -u "$jw")/bin"; cd "$WORK"
 else  # the same with a stand-in cygpath and a folder that is literally called C:

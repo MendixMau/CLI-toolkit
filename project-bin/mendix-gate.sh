@@ -290,12 +290,7 @@ pkg_stop() {
   [ -n "${pid:-}" ] || return 0
   if is_win; then
     _wp=$(cat "/proc/$pid/winpid" 2>/dev/null); [ -z "$_wp" ] || taskkill //F //T //PID "$_wp" >/dev/null 2>&1
-    # A java.exe that left the tree still listens on this run's own port: stop that one too, by its port.
-    if [ -n "${hp:-}" ] && port_open "$hp"; then
-      for _wp in $(netstat -ano 2>/dev/null | tr -d '\r' | awk -v p=":$hp" 'substr($2, length($2)-length(p)+1) == p && $3 ~ /:0$/ {print $5}' | sort -u); do
-        taskkill //F //T //PID "$_wp" >/dev/null 2>&1
-      done
-    fi
+    # Never by port: another program may have taken it. A runtime that outlives the tree is the caller's WARN.
   fi
   kill "$pid" 2>/dev/null; j=0; while kill -0 "$pid" 2>/dev/null && [ $j -lt 20 ]; do sleep 1; j=$((j+1)); done
   kill -9 "$pid" 2>/dev/null; pid=""

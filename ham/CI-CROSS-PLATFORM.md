@@ -2,8 +2,7 @@
 
 `.github/workflows/cross-platform-smoke.yml` runs the kit on `ubuntu-latest`, `macos-latest` (arm64) and `windows-latest`
 (Git Bash), with Mendix CLI 0.9.0-beta (the kit's pin, `MXTK_CLI_PIN` in `project-bin/mendix-bin.sh`) and MxBuild
-11.18.0 for a blank Mendix 11.18 app (`MXTK_ENGINE_PIN`). Until it runs, the kit is field-proven on Linux cloud
-containers only (`ham/INSTALL-CLI.md`, the 11.18 blank-app smoke). It needs no secrets.
+11.18.0 for a blank Mendix 11.18 app (`MXTK_ENGINE_PIN`). It needs no secrets.
 
 **Status (2026-12-22): all three legs green in run 51026024319** (branch `fix/xplat-first-run`, CLI 0.9.0-beta), with one
 gap that green does not cover: **on macOS the release build and the start of a real package are NOT RUN** (no MxBuild for
@@ -66,7 +65,7 @@ First run on all three systems: 51009411675, on main f5a779ca. Ubuntu passed; wh
 | System | Failure | Cause | Wrong | Now |
 |---|---|---|---|---|
 | Windows | `package start NOT RUN: no unzip` | Git for Windows ships no `unzip` | product | Python's zipfile |
-| Windows | (behind it) start and stop never ran | the stop cannot reach a native java.exe; `JAVA_HOME=C:\...` splits PATH; Python and mendix.exe end lines with CR LF | product | `bin/start.bat`, `taskkill` on the tree and by port, PATH through `cygpath`, CR removed, deletes retried |
+| Windows | (behind it) start and stop never ran | the stop cannot reach a native java.exe; `JAVA_HOME=C:\...` splits PATH; Python and mendix.exe end lines with CR LF | product | `bin/start.bat`, `taskkill` on its own process tree (never by port), PATH through `cygpath`, CR removed, deletes retried |
 | Windows | run-tests "false and null count as leaves" | jq.exe writes CR LF: `coverage-check.sh` matched no leaf at all there | product | `bin/lib/jq-lf.sh` |
 | Windows | run-tests "did not report the missing Python" | Git Bash copies on `ln -s`; a copied bash.exe misses its DLLs | test | wrapper scripts |
 | Windows | test-judge-tools A1 | .conf was not in .gitattributes, so it was checked out with CRLF | product (repo) | LF for every text file |
@@ -80,7 +79,7 @@ Run 51026024319, after the fixes:
 
 | | ubuntu | macOS (arm64, bash 3.2) | Windows (Git Bash) |
 |---|---|---|---|
-| `tests/run-tests.sh` | 28 of 28 | 28 of 28 | 28 of 28 (about 11 min) |
+| `tests/run-tests.sh` | 28 of 28 | 28 of 28 | 28 of 28 (about 13 min) |
 | fixture subset | 9 of 9 | 9 of 9 | 9 of 9 (T1/T2 of the status fixture SKIP: no locale; A4-A7 of the judge fixture NOT RUN) |
 | smoke 1-4 | PASS | PASS | PASS |
 | smoke 5 release | PASS | **NOT RUN** | PASS: build 80 s, package started in production mode, stopped, no java.exe left |
