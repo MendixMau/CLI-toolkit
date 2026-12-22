@@ -98,7 +98,8 @@ jobs:
   # The denominator. Six green shards do not say that every fixture ran; this compares their lists with the checkout.
   fixtures:
     needs: fixtures-shard
-    if: always()
+    # Runs after a failed shard too, but not in a run that a newer push cancelled.
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

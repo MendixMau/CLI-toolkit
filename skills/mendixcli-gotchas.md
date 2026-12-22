@@ -172,7 +172,7 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
   keep at most one enabled for local runs. (rc.2)
 - **Trial runtime licence**: 6 concurrent sessions; Playwright runs that skip sign-out leak them → HTTP 560 at
   sign-in. The journey lib signs out; on 0.0.7-beta the seats survive a data-keeping restart: only an empty-database start
-  (`(stop-app!)`, then `(start-app!)`) frees them (sampleappb). (rc.10)
+  (`(stop-app!)`, then 0.9: `(start-app! 'fresh-data)`; 11.16: `(start-app!)`) frees them (sampleappb). (rc.10)
 - A project-root `package.json` with `"type": "commonjs"` breaks MxBuild's web bundle: keep Playwright in `tests/`
   with its own package.json. (rc.10) A preinstalled Playwright (cloud containers) is used as is: no `npm install`, which
   adds a version whose browsers are not installed (sampleappa); init and sync say which one node resolves.
