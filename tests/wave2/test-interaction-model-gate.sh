@@ -339,6 +339,45 @@ printf '# Interaction model\n\n## Role homes and inbox notes\n\n| Role | Home | 
 OUT="$(run "$P")"
 case "$OUT" in *"FAIL   task F001/UC002"*) ok "a 'Role homes ... inbox' heading is still not an inbox" ;; *) bad "Role homes + inbox heading counted as an inbox: $(imline "$OUT")" ;; esac
 
+echo "== T19: actor-first approval titles are detected; '0 of 0' no longer passes silently =="
+P="$(mkproj t19)"; B="$(base_of "$P")"
+cat > "$B/knowledge-base/brd/F003-requests.brd.json" <<'JSON'
+{ "id": "F003", "actors": ["Reviewer", "Manager"],
+  "useCases": [
+    { "id": "UC01", "title": "Reviewer submits a request" },
+    { "id": "UC02", "title": "Manager approves or rejects a team request" },
+    { "id": "UC03", "title": "Decide a loan request" },
+    { "id": "UC04", "title": "View approval history" }
+  ] }
+JSON
+OUT="$(run "$P")"
+for u in UC02 UC03; do
+  case "$OUT" in *"FAIL   task F003/$u"*) ok "$u demanded (actor-first / mid-title verb)" ;; *) bad "$u missed: $(imline "$OUT")" ;; esac
+done
+for u in UC01 UC04; do
+  case "$OUT" in *"task F003/$u"*) bad "$u demanded an inbox (false positive)" ;; *) ok "$u not demanded" ;; esac
+done
+P="$(mkproj t19b)"; B="$(base_of "$P")"
+printf '{ "id": "F001", "actors": ["Manager", "Reviewer"], "useCases": [ { "id": "UC001", "title": "View order list" } ] }\n' \
+  > "$B/knowledge-base/brd/F001-orders.brd.json"
+OUT="$(run "$P")"
+case "$(imline "$OUT")" in *"0 approval/user-task use cases detected in 1 BRD use cases (confirm none exist)"*) ok "zero-detected summary names what was searched" ;; *) bad "$(imline "$OUT")" ;; esac
+
+echo "== T20: workflow user tasks first, the title match is then assumed covered and counted =="
+P="$(mkproj t20)"; B="$(base_of "$P")"
+cat > "$B/knowledge-base/brd/F001-orders.brd.json" <<'JSON'
+{ "id": "F001", "actors": ["Manager", "Reviewer"],
+  "useCases": [ { "id": "UC001", "title": "Manager approves an order" } ],
+  "workflows": [ { "steps": [ "UserTask ManagerApproval (manager)", "Create user task for the manager",
+                              { "type": "UserTask", "name": "FinanceApproval" } ] } ] }
+JSON
+OUT="$(run "$P")"
+for t in ManagerApproval FinanceApproval; do
+  case "$OUT" in *"FAIL   task F001/$t"*) ok "$t demanded" ;; *) bad "$t not demanded: $(imline "$OUT")" ;; esac
+done
+case "$OUT" in *"task F001/for"*|*"task F001/UC001"*) bad "prose word or title match demanded" ;; *) ok "no prose word, no title match demanded" ;; esac
+case "$(imline "$OUT")" in *"1 approval-titled use case(s) assumed covered by workflow user tasks"*) ok "skipped title matches are counted" ;; *) bad "$(imline "$OUT")" ;; esac
+
 rm -rf "$WORK"
 echo ""
 echo "test-interaction-model-gate: $PASS passed, $FAIL failed"
