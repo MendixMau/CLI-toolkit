@@ -1,4 +1,4 @@
-# HAM toolkit roadmap
+# Mendix Agent Harness roadmap
 
 Release 2026-12-15 ships `main` at `d815c69` ([release note](ham/RELEASE-2026-12-15.md)). What comes next, in order.
 A phase starts when the one before it has evidence, not on a date.

@@ -1,8 +1,8 @@
-# HAM (Mendix CLI) versus the MDL route (mxcli)
+# The Mendix CLI route versus the MDL route (mxcli)
 
 Measured on 2026-12-15. This page compares the two ways this toolkit's Stages 5 to 7 can drive a Mendix model:
 
-- **HAM**, this fork: the vendor **Mendix CLI** (`mendix`), with model changes written in Scheme and sent through the
+- **The Mendix CLI route**, this harness: the vendor **Mendix CLI** (`mendix`) is the engine, with model changes written in Scheme and sent through the
   CLI's MCP server (`read` dry-runs a change, `apply` writes it in one transaction). The field numbers below were
   measured on **0.0.7-beta**. The kit now pins **0.0.11-beta**, which renamed the commands into groups
   (`check` → `app check`, `create-portable-package` → `app build`, `run-app` → `app run`, `run-mcp-server` →
@@ -20,7 +20,7 @@ but at another scope: about 10 modules and an 80-row plan on Mendix 11.16.1, aga
 
 ## Sources
 
-The HAM field builds live in private build repositories. They are named here by letter. Each path is inside that
+The Mendix CLI route's field builds live in private build repositories. They are named here by letter. Each path is inside that
 build's repository, read at the commit given.
 
 | Build | What was built | Mendix | Commit read |
@@ -54,9 +54,9 @@ not in this repository; every audit number it gives here can be re-derived from 
 
 ### Gate times (machine time per gate run)
 
-HAM numbers: every line of the 8 `GATE-LOG.tsv` files above, 978 gate runs.
+Mendix CLI route numbers: every line of the 8 `GATE-LOG.tsv` files above, 978 gate runs.
 
-| Gate | HAM, measured | MDL route, measured | Comparable? |
+| Gate | Mendix CLI route, measured | MDL route, measured | Comparable? |
 |---|---|---|---|
 | Model check after a row | `mendix check`: median **10 s**, p90 14 s, max 23 s (588 runs) | `exec.sh` whole chain (gate, exec, check, lint, score): **~18 s** per exec, 163 execs in ~50 min (#686) | Partly. Same job (refuse a broken row), different machines and chain contents |
 | Full build | MxBuild via `create-portable-package`: median **37 s**, p90 46 s, max 118 s (298 runs) | pre-push `verify-model.sh`, one full mxbuild: **1–2 min** (#686) | Partly. Different apps and machines |
@@ -65,23 +65,23 @@ HAM numbers: every line of the 8 `GATE-LOG.tsv` files above, 978 gate runs.
 | All gates, whole build | 13.5 min (H) to 86 min (D, 5 apps); 5.2 h over 8 builds | ~50 min of `exec.sh` in ~11 h of Stage 5 (#686) | Partly |
 
 On both routes the gates are a small share of the time. #686 put `exec.sh` at about 8% of Stage 5 wall-clock. On
-HAM the largest gate total was build D's 86 minutes, for 5 apps. The audit of 2026-12-11 counted 383 check and build
+the Mendix CLI route the largest gate total was build D's 86 minutes, for 5 apps. The audit of 2026-12-11 counted 383 check and build
 runs and about 2.6 h of gate time across builds A to D at that date. It also found 11 build FAILs and 57 check FAILs
 caught before commit (audit § 4).
 
-**`mendix check` is fast, but it does not see everything.** On HAM, MxBuild found 17 CE0161/CE0117 errors that
+**`mendix check` is fast, but it does not see everything.** On this route, MxBuild found 17 CE0161/CE0117 errors that
 `mendix check` read as 0 (`skills/mendixcli-build-loop.md`, Gates row). V-7 in `ham/VENDOR-ISSUES.md` is the CE1050
 case. So the toolkit runs the 37-second build after every row that writes an access rule or an XPath, not only at
 module close.
 
 ### Time per build-plan row
 
-| | HAM | MDL route |
+| | Mendix CLI route | MDL route |
 |---|---|---|
 | Measured | **Not measured per row.** No build transcripts exist (audit, Limits). What the gate logs show is throughput on the first pass. H: 13 plan rows had their first gate in 28 min (10:18–10:46). C: 12 rows in 14 min (12:08–12:22). Scripts may have been drafted earlier, and by helpers in parallel (A dry-ran all its layer scripts during Stage 4, STATUS row "4 → 5") | **19 min average, 41 min worst**, about 204k tokens per row, 17 row agents (#686, mxcli v0.30.0, Mendix 11.16.1, "high-quality" per-row proof: browser journeys at 390 and 1280 and screenshots on every row). After the Toolkit 2 pipeline modes: **3.25 min** (balanced), 4.65 (high-quality) and 2.05 (high-speed) per row net of module close, one run on one app (Toolkit 2 notes) |
-| Not comparable because | gate-log intervals are not agent time | #686 proved every row in a browser; HAM proves journeys at module close |
+| Not comparable because | gate-log intervals are not agent time | #686 proved every row in a browser; the Mendix CLI route proves journeys at module close |
 
-A large part of the per-row difference is process, not CLI. HAM was built after #686 and does the per-module
+A large part of the per-row difference is process, not CLI. This harness was built after #686 and does the per-module
 proof that #686 recommended. Toolkit 2 then brought the same cadence to the MDL route.
 
 ### Build wall-clock
@@ -96,7 +96,7 @@ proof that #686 recommended. Toolkit 2 then brought the same cadence to the MDL 
 | F | ~7 h, plus a release morning | build F `STATUS.md` |
 | Agent time, one definition | the sum of each build's STATUS time column, first pass plus every later round: A 26 h 11 min, C ≈ 8 h 50 min, E ≈ 13 h 20 min, F ≈ 7 h plus a release morning, H 4 h 10 min; B, D, G not recorded in that form. (`ham/RELEASE-2026-12-15.md` gives 6.7–17.5 h for A–G on another, unstated basis; this page does not use it) | each build's `STATUS.md` |
 | MDL route, #686 | ~11 h of Stage 5 wall-clock for ~50 of 80 rows | issue #686 |
-| MDL route, cook-off run 2 | the mxcli arm (C) was stopped by the user after **10 h 50 min**, at row 121 of 147, with no acceptance test. The HAM arm finished **137 of 137 rows and 12 of 12 acceptance tests in 602 min**. Arm C used 2,878 model calls and 399 M input tokens | `upstream/process/roadmap.md` RM-02 |
+| MDL route, cook-off run 2 | the mxcli arm (C) was stopped by the user after **10 h 50 min**, at row 121 of 147, with no acceptance test. The Mendix CLI arm finished **137 of 137 rows and 12 of 12 acceptance tests in 602 min**. Arm C used 2,878 model calls and 399 M input tokens | `upstream/process/roadmap.md` RM-02 |
 | MDL route, cook-off run 3 | after the fixes (arm D): Test 2 at 12 of 12 in **322 min**, 0.48 scripts per row | `upstream/CHANGELOG.md` (#581 line) |
 | MDL route, plan size | two Stage 4 plans of the same BRDs (137 and 246 rows): about 11 h and about 40 h | `upstream/CHANGELOG.md` (build-plan row line) |
 
@@ -109,23 +109,23 @@ round that came after. The arms also differ:
 - One run per arm.
 
 **The cook-off is the only same-app comparison of whole builds.** (#686 and build B are the same kind of app at
-different scopes, Mendix versions and toolkits; their numbers are not set side by side here for that reason.) It used an earlier HAM harness from before this fork (October 2026),
-not this toolkit release. The MDL arm then got the run-3 fixes. Read it as "HAM finished a 147-row plan in about 10 h
+different scopes, Mendix versions and toolkits; their numbers are not set side by side here for that reason.) It used an earlier harness on the same engine from before this fork (October 2026),
+not this toolkit release. The MDL arm then got the run-3 fixes. Read it as "the Mendix CLI arm finished its 137-row plan in about 10 h
 where the unfixed MDL route did not". It is not a current speed ratio.
 
 ### Cost per build
 
-**Not measured** on HAM. The build repositories hold no token or cost figures, and no transcripts. The MDL route has
+**Not measured** on the Mendix CLI route. The build repositories hold no token or cost figures, and no transcripts. The MDL route has
 token counts for the cook-off arm above (399 M input tokens), and dollar costs only for Stage 0–4 runs on synthetic
 fixtures ($0.64–$1.03 per run, `upstream/process/token-path-ab-2026-09-09.md`). No full-build cost was measured on
 either route in a file this page can cite.
 
-## 2. Richer on HAM
+## 2. Richer on the Mendix CLI route
 
 Each row was checked against `mendix --help` and the subcommand help of 0.0.7-beta on Linux x64, and against the
 skill or field build named. The 0.0.11-beta names come from the verified rename map of PR #90.
 
-| Capability | HAM | MDL route |
+| Capability | Mendix CLI route | MDL route |
 |---|---|---|
 | **Several Mendix versions from one CLI** | One `mendix` holds the 11.12, 11.16 and 11.17 engines and picks the nearest per project (`--engine`, `MENDIX_ENGINE`, `mendix engines`; 0.0.7: `--metamodel`, `MENDIX_METAMODEL`). 0.0.11's default engine is 11.18, which has no downloadable MxBuild yet, so `init-project.sh --blank` uses 11.17. Build B ran on 11.12.8, the rest on 11.17.0 | mxbuild per version through `mxcli setup mxbuild`; not compared further |
 | **Build and run with no Studio Pro or Docker** | `app build` (MxBuild; 0.0.7: `create-portable-package`) and `app run` (`run-app`) on Linux. The release build strips dev settings and dev passwords and starts the package as production. 298 builds and 92 package starts across 8 builds, with no Docker daemon in the build environment (build H, release notes, Waivers) | mxbuild plus a Docker runtime (`mxcli docker`). In cook-off run 2 `docker reload` failed on every call (`upstream/process/roadmap.md` RM-02) |
@@ -135,7 +135,7 @@ skill or field build named. The 0.0.11-beta names come from the verified rename 
 | **The CLI teaches its own forms** | `skills list`, `skills show` and `skills search` (0.0.7: `export-skills`, `show-skill`) serve the CLI's skills, and `agents setup` installs the `mendix` skill; the build loop loads them per row | the toolkit's MDL skills (cut in this fork) |
 | Also in the CLI | `agents setup` (MCP registration for coding agents), `translate`, `export-security-overview`, `dump-mpr`, `module-import`, `create-module-package` (seen on 0.0.7-beta; the mx commands sit under `legacy` on 0.0.11) | partly, through other mxcli commands |
 
-## 3. Missing or weaker on HAM
+## 3. Missing or weaker on the Mendix CLI route
 
 | Gap | What the toolkit does instead | Source |
 |---|---|---|
@@ -169,9 +169,9 @@ Neither CLI decides whether an app is done. These pieces did that in the field b
 
 ## 5. Bottom line
 
-- **Speed.** HAM's gates are cheap: a 10 s check and a 37 s build per row. Its build pass is fast: a 2-module app reached
+- **Speed.** The Mendix CLI route's gates are cheap: a 10 s check and a 37 s build per row. Its build pass is fast: a 2-module app reached
   all-green Stage 6 in about 2 h. That beats the 19 min per row of #686, but #686 is the same kind of app as
-  build B at a larger scope, on an older cadence and a different toolkit. The one same-app run (the cook-off) favoured HAM, against an MDL arm that has since
+  build B at a larger scope, on an older cadence and a different toolkit. The one same-app run (the cook-off) favoured the Mendix CLI route, against an MDL arm that has since
   been fixed. A fair current A/B has not been run.
 - **Time goes after the gates.** Independent review rounds took longer than the first build: ≈ 13.75 h after A's
   first release candidate. More gate speed will not shorten that. Better review bars will.

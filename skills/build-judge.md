@@ -163,7 +163,7 @@ the BRD names = P1. Evidence: one shot per step, `works-<nn>-<role>-<step>.png`.
    has demo users, seed and dev passwords off) on your runtime;
    denominator `N of M` from the line. No line: `NOT RUN: no final-unhappy line in STAGE6-CLOSE.md`.
 
-| Upstream Stage 6 instrument | HAM equivalent | Ran in this build = |
+| Upstream Stage 6 instrument | Mendix CLI equivalent | Ran in this build = |
 |---|---|---|
 | journey-runner.js rungs 1, 4, 5 + named-controls.js | `tests/lib.js` `step()` journeys per TEST-PLAN id, named positive control | newest run per id all PASS; control went red |
 | DB assertions (OQL, rung 2) | read back in the UI as a second role | a step that reads the row as another role |
