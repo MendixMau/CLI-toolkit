@@ -22,6 +22,10 @@
 #   value (11.17, 11.16, 11.12) is kept. An existing app is never re-created or upgraded: the CLI opens it in its own engine.
 #   holds it, and install the UI starter kit (bin/ui-kit.sh: app shell layout, user bar, theme rules, phone nav).
 #   Without --blank an existing app is left exactly as it is (a harness arm already ran its blank-fix).
+#   Before the create it checks what the setup needs (the CLI, Python 3, the JDK of the engine) and stops with the fix,
+#   creating nothing. .init-blank.pending marks an app whose setup is not finished: a re-run with --blank finishes it.
+#   An app with no marker whose blank fix was never applied (security not CheckEverything AND both template users) under
+#   --blank: init stops and names its app/ folder to delete. Any other existing app is skipped (a note when it has no UI kit).
 #
 # Idempotent: never overwrites a file that exists (bin/ scripts are refreshed only when they still equal a
 # toolkit copy, i.e. were not edited in the project). Existing .mcp.json / settings.json are merged, not replaced.
@@ -62,13 +66,61 @@ write_new() { # write_new <file> <label>  (content on stdin; skipped when the fi
 find_mpr() { MENDIX_PROJECT= find_project_mpr "$PROJECT_DIR" 2>/dev/null || true; }  # <root>, app/, then the one apps/<App>/ (project-bin/mendix-bin.sh); MENDIX_PROJECT is ignored here
 
 # ---------- 1. the model: optional blank app, made runnable before any server holds it ----------
+# The blank setup has three steps: create, fix (security, demo users, run settings), UI kit. $BLANK_STATE exists from
+# the create until the UI kit is in, so a re-run after a failure finishes that app instead of skipping it (tester run
+# 2026-12-22 F-01: no JDK stopped init after the create, and the re-run printed "skip --blank" over an app with no
+# AppShell and no UI kit). The prerequisites are checked BEFORE the create, so a missing JDK leaves no app behind.
+BLANK_STATE="$PROJECT_DIR/.init-blank.pending"
+blank_preflight() {  # everything the three steps need; each missing one is named with its fix, then exit 2
+  _pf=0
+  if [ ! -x "$MENDIX" ]; then
+    echo "init: no Mendix CLI (looked at MENDIX_BIN, ${MENDIX_ENGINE_DIR:-~/Mendix/engine}/mendix-cli, PATH, ~/.local/bin). Fix: curl -fsSL https://artifacts.rnd.mendix.com/mendix-cli/channels/install.sh | sh -s -- --version $MXTK_CLI_PIN, then export PATH=\"\$HOME/.local/bin:\$PATH\"" >&2; _pf=1
+  fi
+  resolve_py >/dev/null 2>&1 || { echo "init: no Python 3 interpreter found. Fix: install Python 3 (bin/doctor.sh names the command for this OS), then re-run" >&2; _pf=1; }
+  case "$MENDIX" in *mendix-linux) ;; *)  # container mode never uses the host JDK
+    if [ -n "${1:-}" ]; then _jm=25; case "$1" in 9.*|10.*|11.[0-9]|11.[0-9].*|11.1[0-5]*) _jm=21 ;; esac  # 11.16+ builds on Java 25
+    else _jm="$(MENDIX_PROJECT="$MPR" _mxj_major)"; fi  # a re-run: the app's own major
+    ( resolve_java "$_jm" ) >/dev/null 2>&1 || {
+      echo "init: no JDK $_jm (this app${1:+, Mendix $1,} needs Java $_jm). Fix: bin/doctor.sh --install (plans the JDK, then asks), or by hand:" >&2
+      { ( resolve_java "$_jm" ) 2>&1 >/dev/null || true; } | sed "s/^mendix: /  /" >&2; _pf=1; } ;;
+  esac
+  [ "$_pf" = 0 ] || { echo "init: stopped; nothing was created or changed. Re-run the same command after the fix" >&2; exit 2; }
+}
+blank_finish() {  # fix + UI kit on $MPR; idempotent (a re-run after a failure repeats only what is not done)
+  if ! grep -qx fixed "$BLANK_STATE" 2>/dev/null; then
+    if [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ]; then
+      [ -n "${MENDIX_TOOLCHAIN:-}" ] || [ "$(uname -s)" != Darwin ] || for d in /Applications/*"Studio Pro 11.16"*.app; do [ -d "$d" ] && MENDIX_STUDIO_PRO_ROOT=$d; done  # portability-ok: macOS Studio Pro lookup, Darwin only; elsewhere set MENDIX_TOOLCHAIN or MENDIX_STUDIO_PRO_ROOT
+    fi
+    [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ] || export MENDIX_STUDIO_PRO_ROOT
+    # the template's demo users (demo_administrator/demo_user) carry literal passwords that a commit would publish, and
+    # the build loop's leak scan only greps \$DEMO_PW (pr-lean2 TOOLKIT-FINDINGS 17:10); the build adds its own per session
+    forms="(transform! (car (documents 'ProjectSecurity)) (lambda (root) (with root 'securityLevel 'CheckEverything)))
+(for-each remove-element! (select (unit 'ProjectSecurity) (selector ProjectSecurity (part demoUsers))))
+$(grep -v '^(import' "$TOOLKIT_ROOT/project-bin/run-settings.scm")
+(save!)"
+    case "$MENDIX" in *mendix-linux) ;; *) resolve_java25 || exit 2 ;; esac
+    "$MENDIX" $MX_RUN "$MPR" -e "$forms" > "$PROJECT_DIR/.init-blank.log" 2>&1 \
+      || { echo "init: blank-app fix failed; see .init-blank.log. After the fix, re-run this command: it finishes ${MPR#"$PROJECT_DIR"/}" >&2; exit 2; }
+    rm -f "$PROJECT_DIR/.init-blank.log"; echo fixed >> "$BLANK_STATE"
+    say "blank app made runnable (security CheckEverything, template demo users removed, MicroflowConstants + DB custom settings; HAM-BUGS B-1..B-3)"
+  fi
+  # the UI starter kit (bin/ui-kit.sh): app shell, theme rules and phone nav before the first page is built
+  if MENDIX_BIN="$MENDIX" "$TOOLKIT_ROOT/bin/ui-kit.sh" "$PROJECT_DIR" | sed 's/^ui-kit:/init: ui-kit:/'; then
+    rm -f "$BLANK_STATE"
+  else
+    echo "init: ui-kit failed (above): the app runs, but has no AppShell / UI kit yet. Fix the cause, then re-run this command: it finishes ${MPR#"$PROJECT_DIR"/}" >&2
+  fi
+}
 MPR="$(find_mpr)"
 if [ -z "$MPR" ] && [ -n "$BLANK" ]; then
-  [ -x "$MENDIX" ] || { echo "init: no mendix at $MENDIX (the CLI is expected at \${MENDIX_ENGINE_DIR:-~/Mendix/engine}/mendix-cli/mendix; move it there or set MENDIX_BIN)" >&2; exit 2; }
-  mendix_cmds  # MX_CREATE, MX_RUN: 0.0.11-beta's groups or 0.0.7's flat names (project-bin/mendix-bin.sh)
+  [ -x "$MENDIX" ] && mendix_cmds  # MX_CREATE, MX_RUN: 0.0.11-beta's groups or 0.0.7's flat names (project-bin/mendix-bin.sh)
   set --  # app create's engine: --target-version on 0.9 (MENDIX_ENGINE is not read there), the shell's variable before it
   if [ "${MX_ENGINE_SEL:-env}" = app ]; then
     set -- --target-version "${MX_ENGINE_IGNORED:-$MXTK_ENGINE_PIN}"
+  fi
+  _eng="${MX_ENGINE_IGNORED:-${MENDIX_ENGINE:-${MENDIX_METAMODEL:-$MXTK_ENGINE_PIN}}}"
+  blank_preflight "$_eng"
+  if [ "${MX_ENGINE_SEL:-env}" = app ]; then
     [ -z "${MX_ENGINE_IGNORED:-}" ] || say "app create --target-version $MX_ENGINE_IGNORED (from MENDIX_ENGINE/MENDIX_METAMODEL, which this CLI does not read)"
   elif [ "$MX_FORM" = groups ] && [ -z "${MENDIX_ENGINE:-}" ] && [ -z "${MENDIX_METAMODEL:-}" ]; then
     MENDIX_ENGINE=$MXTK_ENGINE_PIN; export MENDIX_ENGINE
@@ -76,27 +128,47 @@ if [ -z "$MPR" ] && [ -n "$BLANK" ]; then
   fi
   "$MENDIX" $MX_CREATE --app-name "$BLANK" --output-dir "$PROJECT_DIR/app" ${1+"$@"} >/dev/null
   MPR="$(find_mpr)"; [ -n "$MPR" ] || { echo "init: $MX_CREATE made no .mpr" >&2; exit 2; }
+  echo created > "$BLANK_STATE"
   say "created blank app ${MPR#"$PROJECT_DIR"/}"
-  if [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ]; then
-    [ -n "${MENDIX_TOOLCHAIN:-}" ] || [ "$(uname -s)" != Darwin ] || for d in /Applications/*"Studio Pro 11.16"*.app; do [ -d "$d" ] && MENDIX_STUDIO_PRO_ROOT=$d; done  # portability-ok: macOS Studio Pro lookup, Darwin only; elsewhere set MENDIX_TOOLCHAIN or MENDIX_STUDIO_PRO_ROOT
-  fi
-  [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ] || export MENDIX_STUDIO_PRO_ROOT
-  # the template's demo users (demo_administrator/demo_user) carry literal passwords that a commit would publish, and
-  # the build loop's leak scan only greps \$DEMO_PW (pr-lean2 TOOLKIT-FINDINGS 17:10); the build adds its own per session
-  forms="(transform! (car (documents 'ProjectSecurity)) (lambda (root) (with root 'securityLevel 'CheckEverything)))
-(for-each remove-element! (select (unit 'ProjectSecurity) (selector ProjectSecurity (part demoUsers))))
-$(grep -v '^(import' "$TOOLKIT_ROOT/project-bin/run-settings.scm")
-(save!)"
-  case "$MENDIX" in *mendix-linux) ;; *) resolve_java25 || exit 2 ;; esac  # container mode never uses the host JDK
-  "$MENDIX" $MX_RUN "$MPR" -e "$forms" > "$PROJECT_DIR/.init-blank.log" 2>&1 \
-    || { echo "init: blank-app fix failed; see .init-blank.log" >&2; exit 2; }
-  rm -f "$PROJECT_DIR/.init-blank.log"
-  say "blank app made runnable (security CheckEverything, template demo users removed, MicroflowConstants + DB custom settings; HAM-BUGS B-1..B-3)"
-  # the UI starter kit (bin/ui-kit.sh): app shell, theme rules and phone nav before the first page is built
-  MENDIX_BIN="$MENDIX" "$TOOLKIT_ROOT/bin/ui-kit.sh" "$PROJECT_DIR" | sed 's/^ui-kit:/init: ui-kit:/' \
-    || { echo "init: ui-kit failed (above); the app is runnable without it: rerun bin/ui-kit.sh $PROJECT_DIR" >&2; }
+  blank_finish
+elif [ -n "$MPR" ] && [ -n "$BLANK" ] && [ -f "$BLANK_STATE" ]; then
+  say "finishing ${MPR#"$PROJECT_DIR"/}: an earlier init created it and stopped before its setup was done"
+  blank_preflight; mendix_cmds
+  blank_finish
 elif [ -n "$MPR" ] && [ -n "$BLANK" ]; then
-  say "skip --blank: ${MPR#"$PROJECT_DIR"/} exists (left untouched)"
+  # No marker. The UI kit may be absent for good reasons (an app made before the kit, #72 2026-12-16, or one that
+  # removed it), so init refuses only when the blank fix is detectably NOT applied: the template's demo users are still
+  # there, or security is not CheckEverything. That is what an older init leaves when it stopped on the JDK (F-01).
+  _bf=""
+  if [ -x "$MENDIX" ] && { case "$MENDIX" in *mendix-linux) true ;; *) resolve_java25 >/dev/null 2>&1 ;; esac; }; then  # the query runs Java
+    mendix_cmds
+    _bf="$(printf '%s\n' "(import (scheme base) (mendix))" \
+      "(list (property (car (documents 'ProjectSecurity)) 'securityLevel) (map (lambda (u) (property u 'userName)) (select (unit 'ProjectSecurity) (selector ProjectSecurity (part demoUsers)))))" \
+      | "$MENDIX" $MX_RUN "$MPR" - --value 2>/dev/null | grep -v '^Picked up' | tail -1 || true)"
+  fi
+  _app_dir="$(dirname "$MPR")"
+  # Half-made only when BOTH hold: security is not CheckEverything AND both template users are still there (an
+  # untouched 0.9 template reads (CheckNothing ("demo_administrator" "demo_user"))). A finished app may have demo users
+  # of its own (add-demo-user!), so a demo user alone proves nothing.
+  case "$_bf" in
+    "(CheckEverything "*) _bf=done ;;
+    "("*'"demo_administrator"'*'"demo_user"'*|"("*'"demo_user"'*'"demo_administrator"'*) _bf=undone ;;
+    "("*) _bf=done ;;
+    *) _bf=unknown ;;
+  esac
+  if [ "$_bf" = undone ] && [ "$_app_dir" != "$PROJECT_DIR" ]; then
+    echo "init: ${MPR#"$PROJECT_DIR"/} exists, but its blank-app setup was never applied (security below CheckEverything and the template users demo_administrator and demo_user still there), and init has no record of creating it." >&2
+    echo "  An init from before 2026-12-22 that stopped on the JDK leaves exactly this. Fix: delete $_app_dir and re-run this command." >&2
+    echo "  To keep the app as it is: run init without --blank." >&2
+    exit 2
+  elif [ "$_bf" = undone ]; then
+    say "skip --blank: ${MPR#"$PROJECT_DIR"/} exists and its blank-app setup is not applied (left untouched): init --blank sets up only an app it creates in app/"
+  elif [ ! -e "$_app_dir/theme/web/_ham-ui-kit.scss" ]; then
+    say "skip --blank: ${MPR#"$PROJECT_DIR"/} exists (left untouched). It has no UI starter kit; to add it: $TOOLKIT_ROOT/bin/ui-kit.sh $PROJECT_DIR"
+    [ "$_bf" = unknown ] && say "  (the blank-app setup could not be checked: no Mendix CLI or JDK here)"
+  else
+    say "skip --blank: ${MPR#"$PROJECT_DIR"/} exists and is set up (UI kit present; left untouched)"
+  fi
 fi
 MPR_REL="${MPR#"$PROJECT_DIR"/}"; [ -n "$MPR_REL" ] || MPR_REL="<app>/<App>.mpr (none yet: run with --blank <AppName> or let the harness create it)"
 APP_NAME="$(basename "${MPR:-App.mpr}" .mpr)"

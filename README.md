@@ -1,10 +1,215 @@
 # HAM toolkit
 
-> **Mendix CLI fork of mxcli-project-toolkit (from 7d7594b0).** Stages P-4 run as written. Stages 5-7 run on the vendor Mendix CLI 0.9.0-beta and Mendix 11.18 (`mendix`, pinned; install with [`ham/INSTALL-CLI.md`](ham/INSTALL-CLI.md); engines 11.12/11.16/11.17/11.18, new apps on 11.18; MCP `read`/`apply` with Scheme, `mendix app check`, `mendix app build`): follow `skills/mendixcli-build-loop.md` and route with `ROUTING-MENDIXCLI.md`. Every mxcli/MDL/Studio Pro step below Stage 4 is replaced; what was cut and why is in `HAM-PORT.md`.
+[![Checks](https://github.com/MendixMau/ham-toolkit/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/MendixMau/ham-toolkit/actions/workflows/checks.yml)
+
+**HAM is an enterprise harness for AI coding agents that build Mendix apps with the Mendix CLI: from requirements to
+a tested, reviewed app, with gates an agent cannot skip and a record an auditor can open.**
 
 > **Agents: this README is orientation, not the spec.** The executable authority is `skills/conversion-runbook.md`
 > (stages, gates, interview protocol) for Stages P to 4 and `skills/mendixcli-build-loop.md` for Stages 5 to 7.
 > Load those before you produce anything.
+
+## Why a harness, even as models get better
+
+Models change every few months. What an enterprise has to own is the app: who approved the design, which rules the
+build followed, and whether the next change breaks it. A chat transcript answers none of those questions. A harness
+does.
+
+```mermaid
+flowchart LR
+  subgraph SK["Skills and agent repos"]
+    direction TB
+    s1["📄 skill = advice"] --> s2["🤖 the agent decides<br/>whether to follow it"]
+  end
+  subgraph HA["HAM: a harness layer"]
+    direction TB
+    h1["📄 skill = advice"] --> h2["🚦 gate = a check<br/>the agent cannot skip"] --> h3["🗂️ a record in git<br/>an auditor can open"]
+  end
+  SK ~~~ HA
+```
+
+**A skill is advice. A gate is a check the agent cannot skip.** Skills make building cheaper. A harness layer makes
+owning cheaper. HAM gives you three things:
+
+1. **Accountable.** A named person approves the design and the build plan before anything is built. Every decision
+   lands in one register, `PROJECT.md`, marked `CONFIRMED` (a person said so) or `ASSUMED` (a person delegated it).
+2. **Provable.** Every step leaves a record an auditor can open: the register, every gate run, every review report,
+   every model change as a script, all in git.
+3. **Repeatable.** Every app and every change goes through the same steps (analyse, plan, build, validate) and the
+   same gates, whichever model runs it. The agent that builds never grades its own work.
+
+**Learnings are reviewed like code.** A trap found in one build becomes a rule, a fixture or a gate here, through a
+pull request with an independent review, credited in [`CHANGELOG-HAM.md`](CHANGELOG-HAM.md). It is not lost in a
+chat.
+
+**The harness gets leaner as models improve.** A gate that stops catching defects is moved out or removed. The lean
+cut of this fork took the tracked files from 1,423 to 284 and the skills from 151 to 81 ([`LEAN.md`](LEAN.md)). The
+text every session loads has a word budget that `bin/render-routing.sh --check` enforces: a ratchet that is lowered
+as text moves out and never raised ([`CLAUDE.md`](CLAUDE.md), "Always-loaded skill text"). Detail loads only when its
+trigger happens.
+
+## Where it comes from
+
+HAM is the Mendix CLI edition of the open-source
+[mxcli project toolkit](https://github.com/MendixMau/mxcli-project-toolkit), which Mendix partners and teams use
+worldwide to build and migrate apps with AI agents. The process, the gates and the decision register are the same.
+What changed is the build: Stages 5 to 7 run on Mendix's own CLI, which writes the model with Mendix's own engine,
+builds and runs the app with no Studio Pro and no Docker, and covers several Mendix versions from one binary. The
+measured trade-offs are in [HAM versus mxcli](docs/HAM-VS-MXCLI.md); what the fork changed is in
+[`HAM-PORT.md`](HAM-PORT.md).
+
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph AN["Analyse"]
+    direction TB
+    P["P · kickoff<br/>intake"] --> S0["0 · triage ✋"] --> S1["1 · analysis"] --> S2["2 · requirements<br/>BRDs"]
+  end
+  subgraph PL["Plan"]
+    direction TB
+    S3["3 · architecture<br/>and design ✋"] --> S4["4 · build plan ✋"]
+  end
+  subgraph BU["Build"]
+    direction TB
+    S5["5 · build<br/>row by row"]
+  end
+  subgraph VA["Validate"]
+    direction TB
+    S6["6 · test<br/>and judge"] --> S7["7 · release<br/>and cutover ✋"]
+  end
+  AN --> G1{{"gate"}} --> PL --> G2{{"gate +<br/>owner"}} --> BU --> G3{{"gate"}} --> VA --> G4{{"gate +<br/>owner"}} --> APP[("✅ app")]
+  VA -. "learnings:<br/>reviewed like code" .-> KIT["🧰 this toolkit:<br/>rules and gates for<br/>the next project"]
+```
+
+Every stage ends on a mechanical gate, `bin/gate-check.sh <project> <stage>`, that reports `PASS`, `PENDING`,
+`FAIL` or `WAIVED`. ✋ marks an owner gate: the agent asks, waits and records the answer. Nothing before Stage 5
+touches the app's model, because a wrong module boundary is cheaper to fix in a diagram than in a built app.
+
+In Stage 5, each model change is a small script in Scheme (the Mendix CLI's scripting language), sent to the CLI's
+model server. It is dry-run before it is applied, and `mendix app check` plus a full MxBuild compile gate it. Three
+reviewers who did not write the app check it:
+- the **gate** agent runs the scripts;
+- the **review** agent compares every page with its wireframe (the visual review, called LOOK here);
+- the **build judge**, a fresh agent with its own copy of the app, scores UI, architecture, whether it works,
+  testing, a demo video and security, and prints `DEMO-READY` or `NOT DEMO-READY`.
+
+| Start from | Entry mode | Stages |
+|---|---|---|
+| Legacy source code | Migration | P, 0 to 7 |
+| Specs, a slide deck, wireframes or an API contract | Requirements-driven | P, 0 to 6, then release |
+| Just an idea for a real app | Requirements-driven, with the conversation as the source | P, 0 to 6, then release |
+| An idea for a demo | `Build type: poc` | a shorter route ([`skills/poc-build.md`](skills/poc-build.md)) |
+
+The agent proposes the mode at kickoff, and you confirm it.
+
+## What you get
+
+Every artifact is a file in your project's git repository. `bin/gate-check.sh` reports the ones a stage owes and has not produced yet.
+
+| Artifact | Stage | What it is for |
+|---|---|---|
+| `PROJECT.md` | P onward | The decision register: every answer `CONFIRMED` or `ASSUMED`, with who and why |
+| `intake.md` | P | The kickoff questions and their answers |
+| `triage.md` | 0 | Every source file, what is extracted from it and what is not |
+| BRDs (`knowledge-base/brd/*.brd.json`) and their validation report | 2 | Use cases, entities, rules, business invariants, open questions |
+| Architecture blueprint (`architecture/blueprint.html`, `fit-gap.md`) | 3 | Modules, integrations, security, Marketplace fit-gap |
+| Design system and wireframes (`design/design-system.html`, `design/wireframes/`) | 3 | The UI the build is measured against, frozen at sign-off |
+| Build plan (`architecture/build-plan.md`) and coverage ledger | 4 | Ordered rows, a brief per module; every requirement claimed by a row |
+| Row scripts (`scripts/<row>.scm`) | 5 | Every model change as a Scheme script, committed with the model |
+| Gate log (`docs/progress/GATE-LOG.tsv`) | 5 to 6 | Every check and build gate, with its result and time |
+| Journeys and test results (`docs/progress/TEST-PLAN.md`, `tests/results.jsonl`) | 5 to 6 | One journey per requirement, run as every role, per-run results |
+| Visual (LOOK) reports (`design/ui-reviews/`) | 5 to 6 | Each page against its wireframe at desktop and phone width |
+| Integrity report (`docs/progress/integrity.txt`) | 6 | Every write action sent a second time: replays, races, wrong owner |
+| Judge report (`docs/judge/REPORT.html`) | 6 | The independent verdict, with screenshots, video and evidence |
+| Release package and close-out (`docs/progress/STAGE6-CLOSE.md`) | 6 to 7 | A production-clean portable package that starts once as production would, and the proof behind it |
+| Cutover checklist | 7 | Migrations only: data, rollback, who cuts over and when |
+| Dashboard (`index.html`) | every gate run | Gate status per stage and per module, regenerated from the real files |
+
+## Proof so far
+
+- **11 apps in 8 unattended field builds** (9 to 15 December 2026), from a one-line idea, a slide deck with an API
+  contract, a requirements corpus and a Next.js source. 10 of the 11 were rated demo-ready by an independent reviewer
+  or the build judge. The gates ran 978 times; the model check took a median 10 s.
+- **Two open-source Rails apps migrated and rated demo-ready by the independent judge:** EssentialsBank and CasaField,
+  our demo apps, migrated from the MIT-licensed rubyforgood projects human-essentials and casa.
+- **Visual review in about a minute per module** (fast-look, #93): 25 s of capture plus about 40 s of review for a
+  13-page module, down from 35 to 50 minutes.
+- **The data-integrity pack caught every serious (P1) defect the judge had found on earlier commits** of the two demo
+  apps: 5 of 5, including a race and a replayed transfer that every journey and visual review had missed (#95).
+- **Mendix 11.18 LTS on Mendix CLI 0.9.0-beta** (#97), with Mendix testflows as the unit-test gate and the full app
+  check on every row: field-run on a copy of EssentialsBank (check 16 s, build 65 s).
+- **In progress:** journeys run in parallel, about 3x faster.
+
+Honest limits: the CLI is a beta; only Linux x64 is field-proven; an unattended run ends at a release candidate that
+a person confirms; Marketplace modules are added by hand. All of them: [Known limits](#known-limits).
+
+## Take it for a spin
+
+About a minute of typing on Linux x64 (macOS and Windows have install scripts, not field runs yet). What a first
+run needs (measured on a first-time tester run, 2026-12-22):
+
+| Need | |
+|---|---|
+| Disk | about 3 GB free: MxBuild 1.6 GB, JDK 0.4 GB, CLI 0.2 GB, the app and its build output |
+| Download | about 1.1 GB (MxBuild 816 MB, JDK 207 MB, the CLI) |
+| JDK | 25 for Mendix 11.16 and later (21 is not enough). `doctor.sh --install` offers it on Linux |
+| Tools | git, curl, bash, Python 3, Node, and Claude Code signed in. Playwright with Chromium for the journeys |
+| Time | a few minutes to install; about 12 minutes of agent work to a small running app, plus your answers |
+| Questions | about 34 for a small app, 16 of them at kickoff. Each one waits for you |
+| Tokens | from about 40k output, 0.3M cache-write and 9M cache-read tokens (one small app, one session, no reviewers); a build with helper agents and reviewers costs more |
+
+```sh
+curl -fsSL https://artifacts.rnd.mendix.com/mendix-cli/channels/install.sh | sh -s -- --version 0.9.0-beta
+export PATH="$HOME/.local/bin:$PATH"                 # the installer edits your shell profile; this shell needs it now
+git clone https://github.com/MendixMau/ham-toolkit.git ~/Mendix/ham-toolkit
+~/Mendix/ham-toolkit/bin/doctor.sh --install         # JDK 25, MxBuild and agent setup: prints its plan, then asks
+~/Mendix/ham-toolkit/bin/init-project.sh ~/work/my-app --blank MyApp
+cd ~/work/my-app && bin/mendix-serve.sh start && eval "$(bin/mendix-serve.sh env)" && claude
+```
+
+Then, in Claude Code, say where you start:
+
+> *Start the toolkit pipeline. The requirements are in `sources/`.*
+
+or *"Start the toolkit pipeline. I want an app where staff request purchases and a manager approves them."* The
+agent reads the runbook, proposes an entry mode and asks its first gate questions. Step by step, with upgrades and
+pinning: [Quickstart in detail](#quickstart-in-detail).
+
+First time? [`docs/TRY-HAM.md`](docs/TRY-HAM.md) is a short guide: what you need, a first prompt, what to look at.
+
+## We need your input
+
+Take it for a spin on a real app and tell us what broke. Every finding makes the next build better, and the change
+log credits it.
+
+- **An issue.** Open one on [GitHub issues](https://github.com/MendixMau/ham-toolkit/issues): what you ran, what
+  you expected, what happened.
+- **A finding from a build.** Each build keeps a `docs/progress/TOOLKIT-FINDINGS.md`. Its rows become changes here,
+  credited in [`CHANGELOG-HAM.md`](CHANGELOG-HAM.md). `bin/harvest-learnings.sh <project-root>` drafts them at
+  wrap-up.
+- **A pull request.** Read [`CLAUDE.md`](CLAUDE.md) first:
+  - field proof before merge: captured input, both layouts, one cited run;
+  - an independent review before every merge;
+  - scoped tests;
+  - the word budget of the always-loaded skills (`bin/render-routing.sh --check`);
+  - a `CHANGELOG-HAM.md` line in the same commit.
+- **A CLI behaviour.** Re-run it on the pinned CLI and add it to [`skills/mendixcli-gotchas.md`](skills/mendixcli-gotchas.md)
+  with the version it was verified on. If the CLI team should know, add it to `ham/VENDOR-ISSUES.md` with its
+  reproduce steps.
+- **No client data.** Name no client, partner or person, no codename, internal host or real path. The leak guard
+  (`bin/check-no-client-data.sh`) runs on every commit and in CI.
+
+---
+
+## Reference
+
+The detail behind the sections above, then lookup material: the skill routing tables, the context cost, and how
+projects consume the toolkit.
+
+### About this fork
+
+> **Mendix CLI fork of mxcli-project-toolkit (from 7d7594b0).** Stages P-4 run as written. Stages 5-7 run on the vendor Mendix CLI 0.9.0-beta and Mendix 11.18 (`mendix`, pinned; install with [`ham/INSTALL-CLI.md`](ham/INSTALL-CLI.md); engines 11.12/11.16/11.17/11.18, new apps on 11.18; MCP `read`/`apply` with Scheme, `mendix app check`, `mendix app build`): follow `skills/mendixcli-build-loop.md` and route with `ROUTING-MENDIXCLI.md`. Every mxcli/MDL/Studio Pro step below Stage 4 is replaced; what was cut and why is in `HAM-PORT.md`.
 
 **AI coding agents build Mendix apps with the vendor's Mendix CLI, and this toolkit makes the result reviewable.**
 The HAM toolkit takes an app from an idea, a requirements pack or a legacy source to a release package. It gives the
@@ -22,7 +227,7 @@ versions from one binary. The trade-offs are measured in [HAM versus mxcli](docs
 
 Latest release: [**v2026.12.21**](docs/releases/v2026.12.21.md), the release planned for 15 December.
 
-## Quickstart
+### Quickstart in detail
 
 Linux x64 is the proven platform (see [Support matrix](#support-matrix)).
 
@@ -32,6 +237,7 @@ covers the JDK per app version (Java 25 for 11.16 and later, Java 21 for 11.12),
 and upgrading a project from 0.0.11-beta or 0.0.7-beta (`bin/doctor.sh --install` does these steps after printing its plan). Then check:
 
 ```sh
+export PATH="$HOME/.local/bin:$PATH"   # or open a new terminal: the install script adds it to your profile
 mendix --version     # must read 0.9.0-beta
 mendix toolchain list  # MxBuild per engine; 11.18 must not say none
 ```
@@ -46,12 +252,13 @@ git clone https://github.com/MendixMau/ham-toolkit.git ~/Mendix/ham-toolkit
 `init-project.sh` writes:
 - the stage scaffolds (`intake.md`, `triage.md`, `PROJECT.md`);
 - the session wiring (`CLAUDE.local.md`, with the routing table);
-- seven agent stubs (ba, architect, build, gate, test, review, check);
+- eight agent stubs (ba, architect, build, gate, test, review, check, judge);
 - `.mcp.json` for the project's Mendix CLI server, and the Stage 5-7 scripts in `bin/`.
 
 `--blank` creates the app with `mendix app create` (`--target-version 11.18` unless `MENDIX_ENGINE` names another) and makes it
-runnable. Without it an existing `.mpr` is left
-as it is. The script is idempotent.
+runnable. It checks the CLI, Python 3 and the JDK first and creates nothing when one is missing. If a later step
+stops, run the same command again: it finishes that app. Without `--blank` an existing `.mpr` is left as it is. The
+script is idempotent.
 
 **3. Start the model server and your agent in the project folder.**
 
@@ -61,14 +268,14 @@ bin/mendix-serve.sh start && eval "$(bin/mendix-serve.sh env)" && claude
 ```
 
 Then say where you start: *"Start the toolkit pipeline. The requirements are in `sources/`."* The agent reads the
-runbook and proposes an entry mode: migration, requirements-driven or greenfield. It then runs the kickoff interview
+runbook and proposes an entry mode: migration or requirements-driven. It then runs the kickoff interview
 and asks its gate questions. For an unattended run, put `Interview mode: auto` in `PROJECT.md`: every decision is
 recorded `ASSUMED`, and the run ends at a release candidate that a person confirms. In later sessions,
 `~/Mendix/ham-toolkit/bin/status.sh <project-root>` is the first command.
 
 **Upgrade** with `git -C ~/Mendix/ham-toolkit pull`, then `bin/sync-project.sh <project-root>` for each project.
 
-## What a build looks like
+### What a build looks like
 
 | Stage | What happens | Ends on |
 |---|---|---|
@@ -91,7 +298,7 @@ person to confirm. Nothing before Stage 5 touches the model.
 - the **build judge**, a fresh agent with its own runtime, scores UI, architecture, works, testing, a demo video and
   security, and prints `DEMO-READY` or `NOT DEMO-READY`.
 
-## Results so far
+### Results so far
 
 Eight unattended field builds ran between 9 and 15 December 2026, on Linux, with Mendix CLI 0.0.7-beta and
 `Interview mode: auto`. Seven of them produced 11 apps. The eighth (H) rebuilt C with a trimmed toolkit as an A/B
@@ -123,7 +330,7 @@ What the builds taught:
   accepted.
 - **Secrets reach git** unless the scrub runs before every commit.
 
-## HAM versus the MDL route
+### HAM versus the MDL route
 
 | | HAM (Mendix CLI; numbers from 0.0.7-beta) | MDL route (mxcli) |
 |---|---|---|
@@ -142,7 +349,7 @@ What the builds taught:
 Most of these numbers come from different apps and toolkit versions. The full page marks each one, cites its
 source and separates CLI speed from process speed: [docs/HAM-VS-MXCLI.md](docs/HAM-VS-MXCLI.md).
 
-## Known limits
+### Known limits
 
 - **A beta CLI.** The kit pins 0.9.0-beta; the field builds ran on 0.0.7-beta, and 0.9 has a field run on a copy of
   one app, not a field build (`ham/CLI-0.9-DIFF.md`). New apps use 11.18; the field builds ran on 11.17 and 11.12. 18
@@ -169,7 +376,7 @@ source and separates CLI speed from process speed: [docs/HAM-VS-MXCLI.md](docs/H
 - **Text from the upstream toolkit.** Many method skills still name mxcli commands. `ROUTING-MENDIXCLI.md` translates
   them; an untranslated command is not used.
 
-## Support matrix
+### Support matrix
 
 | | Linux x64 | macOS | Windows (Git Bash) |
 |---|---|---|---|
@@ -184,24 +391,7 @@ On macOS, an earlier CLI (0.0.4-beta) was tried on 2026-12-04 for convert, check
 ran there. Nothing has run on Windows. CI checks the
 scripts for macOS and Git Bash assumptions (`bin/check-portability.sh`); that is not a field run.
 
-## How to contribute
-
-- **A finding from a build.** Each field build keeps a `docs/progress/TOOLKIT-FINDINGS.md`. Its rows become changes
-  here, credited in [`CHANGELOG-HAM.md`](CHANGELOG-HAM.md). `bin/harvest-learnings.sh <project-root>` drafts them at
-  wrap-up.
-- **A pull request.** Read [`CLAUDE.md`](CLAUDE.md) first:
-  - field proof before merge: captured input, both layouts, one cited run;
-  - an independent review before every merge;
-  - scoped tests;
-  - the word budget of the always-loaded skills (`bin/render-routing.sh --check`);
-  - a `CHANGELOG-HAM.md` line in the same commit.
-- **A CLI behaviour.** Re-run it on the pinned CLI and add it to [`skills/mendixcli-gotchas.md`](skills/mendixcli-gotchas.md)
-  with the version it was verified on. If the CLI team should know, add it to `ham/VENDOR-ISSUES.md` with its
-  reproduce steps.
-- **No client data.** Name no client, partner or person, no codename, internal host or real path. The leak guard
-  (`bin/check-no-client-data.sh`) runs on every commit and in CI.
-
-## Links
+### Links
 
 - [Release notes v2026.12.21](docs/releases/v2026.12.21.md), [the previous release note](ham/RELEASE-2026-12-15.md),
   and the change log [`CHANGELOG-HAM.md`](CHANGELOG-HAM.md)
@@ -212,12 +402,7 @@ scripts for macOS and Git Bash assumptions (`bin/check-portability.sh`); that is
 - [`skills/build-judge.md`](skills/build-judge.md): the judge and its parity table against the mxcli route
 - [`ROADMAP.md`](ROADMAP.md)
 - Upstream: [mxcli-project-toolkit](https://github.com/MendixMau/mxcli-project-toolkit) and [mxcli](https://github.com/mendixlabs/mxcli)
-
----
-
-## Reference
-
-Lookup material: the skill routing tables, the context cost, and how projects consume the toolkit.
+- License: [MIT](LICENSE)
 
 ### Context cost
 
@@ -391,6 +576,7 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 | Seed data, test data, demo data or fixtures are needed, or pages come up empty — BEFORE a journey run. Explore the data structure, choose rows by use case, scan for reset/delete actions, derive and measure, interview only the residue, never seed from inside the harness | `skills/fixture-seeding.md` |
 | Wording an unhappy case from a case class (required, length, duplicate, cancel, wrong state, backend down, concurrency, empty result, security posture), or a case that must prove something did NOT happen inside a time window | `skills/unhappy-path-reference.md` |
 | A BRD rule the business relies on (never negative, only its own, one open per parent, "set to counted") at Stage 2; and Stage 6 on the final build, before the final unhappy pass: every write action's second request (Back or stale tab after posting, reopen after the final state, a peer of the same role, two sessions at once, a page opened and left), result docs/progress/integrity.txt (integrity obligation) | `skills/data-integrity-pack.md` |
+| A journey suite takes minutes, or you are about to run journeys in parallel or over several processes, or a sign-in says only "Sign in failed." (HTTP 560, trial cap 6 sessions), or a killed run left the app refusing sign-ins: lanes by declared touches, one session per user, session budget 5, seed snapshot, dev session timeout | `skills/parallel-journeys.md` |
 | Running the fuzz/crash net — once, as a case of the final unhappy pass (about 50 actions per role), never per module — and reading the result, which is NOT evidence the app works | `skills/monkey-test.md` |
 | Writing or reading docs/report.json — the append-only contract every instrument writes to and every renderer reads; open BEFORE building a new instrument or a second renderer | `skills/report-schema.md` |
 | Checking whether the whole journey hangs together rather than each piece — finds correctly-built components nothing reaches, which per-element conformance and UI tests both miss | `skills/process-coherence-pass.md` |

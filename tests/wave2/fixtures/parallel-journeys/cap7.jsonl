@@ -1,0 +1,15 @@
+{"n":1,"user":"demo_admin","signedIn":true,"loginHttp":200,"loginMessage":""}
+{"n":2,"user":"demo_staff","signedIn":true,"loginHttp":200,"loginMessage":""}
+{"n":3,"user":"demo_partner","signedIn":true,"loginHttp":200,"loginMessage":""}
+{"n":4,"user":"demo_applicant","signedIn":true,"loginHttp":200,"loginMessage":""}
+{"n":5,"user":"demo_staff","signedIn":true,"loginHttp":200,"loginMessage":""}
+{"n":6,"user":"demo_admin","signedIn":true,"loginHttp":200,"loginMessage":""}
+{"n":7,"user":"demo_partner","signedIn":false,"loginHttp":560,"loginMessage":"Sign in failed."}
+{"appUsers":"(read (dry-run) (revisions 1 1) (value (\"demo_admin\" \"demo_staff\" \"demo_partner\" \"demo_applicant\")))"}
+{"signedOut":true,"logoutHttp":200}
+{"signedOut":true,"logoutHttp":200}
+{"signedOut":true,"logoutHttp":200}
+{"signedOut":true,"logoutHttp":200}
+{"signedOut":true,"logoutHttp":200}
+{"signedOut":true,"logoutHttp":200}
+{"appUsersAfter":"(read (dry-run) (revisions 1 1) (value ()))"}

@@ -37,7 +37,7 @@ Unsure of a name: `(apropos "part")`, then `(describe 'name)`, in one `read`, be
 | a name / qualified name | `(property (element ref) 'name)`, `(qualified-name ref)`, `(names list)` | `name-of` |
 | the document / module above | `(document-of ref)`, `(owner-of ref 'Module)` | `container-of`, `(owner-of ref)` |
 | documents of a kind | `(documents 'Page 'Module)`: type, then a **module name** | a folder ref as 2nd argument, `documents-in` |
-| a folder | `(folder 'Module "Name")`; every `create-…!` (`create-folder!`, `create-page!`, …) returns **one ref** | `(car (create-folder! …))`, `(car (create-page! …))` |
+| a folder | `(folder 'Module "Name")`; every `create-…!` returns **one ref**; `(create-folder! (create-folder! 'M "A") "B")` | `(car (create-…! …))`; `(create-folder! 'M "A/B")` (one folder "A/B") |
 | an element by name below X | `(locate (descendants X) (selector Page (named "Name")))` or `(descendants X (quote Page))` then filter | `element-named` (removed in 11.16.1), `find-element` (low level, 5 args) |
 | one unit (domain model, …) | `(unit 'DomainModel 'Module)` | `units` |
 | a skill's reference file | `(skill 'mendix-pages "references/x.md")` | `skill-reference` |
@@ -59,7 +59,7 @@ Unsure of a name: `(apropos "part")`, then `(describe 'name)`, in one `read`, be
 | to delete an element | `(remove-element! ref)` | `delete!`, `(delete x)`: bound on 0.0.4-beta, but list operations (SRFI 1) that never touch the model |
 | a new snippet | 0.0.4-beta: `(create-snippet! 'Mod 'Name widget …)`, widgets from the constructors, e.g. `(dynamic-text 'hi "Hi")`, plus `(parameter Name Mod.Entity)` per parameter; 11.16: `(create-document! folder '(Pages$Snippet (name "S") (widgets …)))` | `create-snippet!` on 11.16.0 (not bound there; 11.16.1 has it); `(text "…")` as a widget (MML1011 unbound) |
 | a constant's value in the Default configuration | `(set-configuration-value! c 'Mod.Const "1")`, with `c` = `(locate (ref (settings-part 'ConfigurationSettings)) (selector ConfigurationSettings (part configurations) (where (= name 'Default))))` | `set-constant-value!`, `(locate sel)` |
-| whether the app runs | `(app-status)` | parsing a `start-app!` result (older kit text said `application-status`; not in the 11.16.1 API) |
+| whether the app runs | `(app-status)` | parsing a `start-app!` result; `application-status` (not in the 11.16.1 API) |
 | a module as a ref | `(ref 'Module)`, e.g. `(folder 'M "Workflow")` | `module`, `module-named` |
 | the folder a document sits in | `(parent 'M.Doc)` | `(container 'M.Doc)`: that is the page-widget constructor and returns junk without an error |
 | a folder by path | `(folder 'M "Identity/Microflows")`; `(folders 'M)` returns **path strings**, not refs | `car`/`element` on a `folders` result |
@@ -76,7 +76,7 @@ Unsure of a name: `(apropos "part")`, then `(describe 'name)`, in one `read`, be
 | a name on another branch | `(view-branch 'main (list …))` | reading it on the helper's branch |
 | the view for a kind | `(element-type ref)`, then `java-action-view`, `enumeration-view`, `page-view` (snippets too), `(access-view 'Module)` | `microflow-view` on a Java action, `snippet-view`, `security-view` on a microflow |
 | a build check | `(save!) (check-build)` in one `apply` | `check-build` on unsaved changes (MML2005) |
-| a log step | `(6 log Warning "Node" "'msg'")`: enum literals are capitalised | `warning`, `info` |
+| a log step | `(6 log warning "'Node'" "'msg'")`: level lower case, node an expression | `Warning` (MML2002), `"Node"` (CE7805) |
 | a text with a translation | `(list 'Texts$Text (list 'translations (list 'Texts$Translation (list 'languageCode "en_US") (list 'text s))))` | a list of lists for `translations` |
 | a page name in `create-page!` | a symbol: `(create-page! folder 'Vendor_Overview 'Atlas_Core.Atlas_Default …)` | a string |
 | a data source in a widget literal | call `(database-source 'Entity …)` and splice the result in | `'database-source` quoted inside the literal |
@@ -97,10 +97,10 @@ Unsure of a name: `(apropos "part")`, then `(describe 'name)`, in one `read`, be
 | start a workflow from a microflow | `(1 call-workflow M.WF Obj)`, `(result Var)` optional; builds a `WorkflowCallAction` (V 0.0.7-beta, 2026-12-09). 0.0.4-beta: `(action (Microflows$WorkflowCallAction (workflow M.WF) (workflowContextVariable "Obj") (useReturnVariable #f)))` | — |
 | a workflow call-microflow parameter | `(call-microflow "X" (microflow M.WF_X) (parameterMappings (Workflows$MicroflowCallParameterMapping (parameter M.WF_X.Param) (expression "$WorkflowContext"))))` | leaving it out (CE6685) |
 | a nanoflow calling a JavaScript action | 0.0.7-beta: `(1 javascript-action M.JS (p "$x"))` (builds a `JavaScriptActionCallAction`, V 0.0.7-beta dry run, 2026-12-09). 0.0.4-beta: `(action (JavaScriptActionCallAction (errorHandlingType Abort) (javaScriptAction M.JS) (parameterMappings (JavaScriptActionParameterMapping (parameter M.JS.p) (parameterValue (BasicCodeActionParameterValue (argument "$x"))))) (useReturnVariable #f)))` | a `javascript-action` step kind on 0.0.4-beta |
-| a list view's click / page size / columns | `(with (with (list-view ...) 'pageSize 50) 'clickAction (show-page-action 'M.P '(Param (list-row "listName"))))`; `'numberOfColumns 7` | `current-object` as a mapping source (refused) |
+| a list view's click / page size / columns | `(with (with (list-view ...) 'pageSize 50) 'clickAction (show-page-action 'M.P '(Param (list-row listName))))`; `'numberOfColumns 7` | `(list-row "listName")`, `current-object` |
 | show/hide a widget by data | `(with w 'appearance '(Appearance (class "x") (dynamicClasses "if $currentObject/A then '' else 'hidden'")))` | conditional visibility parts by hand |
 | a client refresh with no attribute change | `(6 change Vers (refresh))` | a dummy `set` |
-| a message with a value | `(10 show-message Warning "{1}" "$Fout")`: template, then one expression per placeholder | string concatenation inside the template |
+| a message with a value | `(10 show-message warning "{1}" "$Fout")`: template, one expression per placeholder | `Warning`; concatenation in the template |
 | an XPath that depends on a condition | compute the value first: `(1 create-variable Lim Integer "if $X > 0 then $X else 0") (2 retrieve L (from M.Order) (where "[Amount = $Lim]"))` (V 0.0.7-beta, 2026-12-09) | `if … then … else` inside the XPath: `CE7802 "The XPath constraint ... has a syntax error at offset 10: unexpected token in an expression"` (offset varies) (V 0.0.7-beta, 2026-12-09) |
 | a published REST service | `(create-published-rest-service! 'M '(published-rest-service OrchApi (location "orchestration/v1") (version "1.0.0") (roles M.User) (resource orders (operation Get "{Id}" M.PRS_Order_Get))))`, then in the same apply `(set-microflow! 'M.PRS_Order_Get '<its notation, parameters included>)` per operation microflow, `(for-each remove-element! (select 'M.OrchApi (selector Rest$PublishedRestService (descendant Rest$RestOperationParameter) (where (= name "HttpRequest")))))` and `(allow! 'M.PRS_Order_Get 'M.User)` (CE0106); read `(diagnostics 'M 'error)` back (V 0.0.7-beta, 2026-12-09) | trusting the create: it empties `variableType` on every operation microflow parameter (CE7701 "The required property variableType holds nothing") and publishes `System.HttpRequest` as a query parameter (CE0847) (V 0.0.7-beta, 2026-12-09) |
 | a published REST service's URL | `/<location>/<resource>/...`: `(location "orchestration/v1")` answers at `/orchestration/v1/orders/42` (401 unauthenticated; `/rest/orchestration/v1/...` is 404) (V 0.0.7-beta, 2026-12-09); want `/rest/`: write it into the location | expecting a `/rest/` prefix the runtime does not add |

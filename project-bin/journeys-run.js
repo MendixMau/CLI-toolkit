@@ -1,0 +1,228 @@
+#!/usr/bin/env node
+// journeys-run.js — run the project's journeys in lanes at once, under the licence's session cap. Installed as bin/journeys-run.js.
+//
+//   node bin/journeys-run.js [--lanes N|auto] [--budget 5] [--restore seed | --no-restore] [--plan] [--file tests/journeys.js] [ids...]
+//
+// The journeys file exports its journeys and what each one touches (skills/parallel-journeys.md):
+//   module.exports = { T, TAGS };                 T['T-03'] = async () => { ... }   (guard its own main: require.main === module)
+//   TAGS['T-03'] = { touches: ['stock:Newborn diapers@Main', 'stock:Baby wipes@Main'] };   shared data keys it writes or asserts on
+//   TAGS['T-04'] = { lane: 'tampons' };          same lane as every journey with that lane (an ordering it relies on)
+//   TAGS['T-13'] = { serial: true };             reads a global count: runs alone in the serial tail, after every lane
+//   TAGS['T-18'] = { touches: [] };              touches nothing another journey asserts on: free to go anywhere
+// An UNTAGGED journey runs in the serial tail: a suite nobody tagged runs exactly as before, one journey at a time.
+// Plan: journeys that share a key (or a lane) form one group, in file order; groups are packed into N lanes by their
+// last measured time (tests/journey-times.json, written here; 60 s when unknown); lanes run at once in ONE browser
+// (tests/lib.js tab mode: one session per user), then the tail runs. --lanes auto (the default) = min(CPUs, free RAM /
+// 700 MB, session budget, groups). --plan prints the plan and exits without a browser.
+// Before the run, through bin/mcp-call.py when the server is free (one client at a time): (app-users) warns about seats
+// already held (a leaked session holds one until SessionTimeout) and lowers the budget by them; (restore-app-data! "seed")
+// restores the seed snapshot when (app-data-snapshots) lists it (skills/parallel-journeys.md "Seed snapshot").
+// Results are tests/lib.js's own: step lines in tests/results.jsonl and results-steps.jsonl, screenshots under
+// docs/progress/snapshots/scenarios, one RUN_ID per process; the gates read them unchanged.
+// Exit: 0 every step PASS · 1 a step FAILed or a journey crashed · 2 could not run (no journeys file, refused budget).
+// Producer of its input: the journeys file is written per skills/journey-proof.md (Stage 5); TAGS per parallel-journeys.md.
+'use strict';
+const fs = require('fs'), path = require('path'), os = require('os'), cp = require('child_process');
+const ROOT = path.resolve(process.env.JOURNEYS_ROOT || path.join(__dirname, '..'));
+const CAP = Number(process.env.SESSION_CAP || 6);
+const DEFAULT_MS = 60000;
+
+function parseArgs(argv) {
+  const o = { lanes: 'auto', budget: Number(process.env.SESSION_BUDGET || 5), restore: 'seed', plan: false, file: path.join(ROOT, 'tests/journeys.js'), ids: [] };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--lanes') o.lanes = argv[++i];
+    else if (a === '--budget') o.budget = Number(argv[++i]);
+    else if (a === '--restore') o.restore = argv[++i];
+    else if (a === '--no-restore') o.restore = '';
+    else if (a === '--plan') o.plan = true;
+    else if (a === '--file') o.file = path.resolve(argv[++i]);
+    else if (a.startsWith('--')) throw new Error('unknown option ' + a);
+    else o.ids.push(a);
+  }
+  return o;
+}
+
+// Groups and lanes. ids in file order; tags {id: {touches, lane, serial}}; ms {id: last time}; n lanes. Pure, for the fixture.
+// Phase 1: the tagged, non-serial journeys. Phase 2 (the tail, after every phase-1 lane has finished): the serial and the
+// untagged ones. In either phase, journeys sharing a key (a touches entry, or lane:<name>) are one group, in file order.
+// In the tail a serial journey with no touches shares the key '@tail' (global readers line up), and one untagged journey
+// puts the whole tail in one line: nobody said what it touches.
+function group(list, tags, keysOf) {
+  const parent = {}, find = x => (parent[x] === x ? x : (parent[x] = find(parent[x]))), owner = {};
+  for (const id of list) {
+    parent[id] = id;
+    for (const k of keysOf(id)) { if (owner[k]) parent[find(id)] = find(owner[k]); else owner[k] = id; }
+  }
+  const g = new Map();
+  for (const id of list) { const r = find(id); if (!g.has(r)) g.set(r, []); g.get(r).push(id); }
+  return [...g.values()];
+}
+function pack(groups, ids, w, n) {
+  const gs = groups.map(g => ({ ids: g, ms: g.reduce((s, id) => s + w(id), 0), first: ids.indexOf(g[0]) }));
+  const lanes = Array.from({ length: Math.max(1, Math.min(n, gs.length || 1)) }, () => ({ groups: [], ms: 0 }));
+  for (const g of [...gs].sort((a, b) => b.ms - a.ms || a.first - b.first)) {
+    const l = lanes.reduce((a, b) => (b.ms < a.ms ? b : a)); l.groups.push(g); l.ms += g.ms;
+  }
+  return lanes.filter(l => l.groups.length).map(l => ({ ids: l.groups.sort((a, b) => a.first - b.first).flatMap(g => g.ids), ms: l.ms }));
+}
+function plan(ids, tags, ms, n) {
+  const w = id => ms[id] || DEFAULT_MS;
+  const keys = id => { const t = tags[id] || {}; return [...(t.touches || []), ...(t.lane ? ['lane:' + t.lane] : [])]; };
+  const untagged = ids.filter(id => !tags[id]);
+  const p1 = ids.filter(id => tags[id] && !tags[id].serial), p2 = ids.filter(id => !tags[id] || tags[id].serial);
+  const lanes = pack(group(p1, tags, keys), ids, w, n);
+  const g2 = untagged.length ? (p2.length ? [p2] : []) : group(p2, tags, id => (keys(id).length ? keys(id) : ['@tail']));
+  const tail = pack(g2, ids, w, n);
+  return { lanes, tail, untagged, tailMs: Math.max(0, ...tail.map(l => l.ms)) };
+}
+
+function autoLanes(budget, groups) {
+  const cpus = (os.availableParallelism ? os.availableParallelism() : os.cpus().length) || 1;
+  const ram = Math.floor(os.freemem() / (700 * 1024 * 1024));
+  return { n: Math.max(1, Math.min(cpus, ram, budget, groups || 1)), why: `CPUs ${cpus}, free RAM ${Math.round(os.freemem() / 1048576)} MB / 700, budget ${budget}, groups ${groups}` };
+}
+
+// (app-users) answers the live user NAMES (one per user, however many sessions it holds), captured on CLI 0.9:
+// (read (dry-run) (revisions 1 1) (value ())) when nobody is signed in; the names are the quoted strings after (value.
+// Returns null when the answer is not a result (an error, a 409). (app-status)/(app-statistics) refresh only at the
+// runtime's 5-minute sweep: never count seats with them.
+function parseAppUsers(text) {
+  if (!/\(value\b/.test(text || '') || /\(error\b|MML\d{4}/.test(text)) return null;
+  const v = text.slice(text.indexOf('(value'));
+  return [...v.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map(m => m[1]);
+}
+// (app-data-snapshots), captured on CLI 0.9: (read (dry-run) (revisions 1 1) (value ((snapshot seed (created "2026-12-21T08:07:02Z")))))
+function parseSnapshots(text) {
+  if (!/\(value\b/.test(text || '')) return null;
+  return [...text.matchAll(/\(snapshot\s+"?([^\s"()]+)"?/g)].map(m => m[1]);
+}
+// Python 3 by name: Git Bash maps python3 -> python3.exe for bash, but Node spawns what it is given, so try each name.
+// On Windows a name can exist and still not be Python: the Microsoft Store stub (python3.exe / python.exe in
+// WindowsApps) exits 9009 with "Python was not found"; cmd's "not recognized" is 9009 too; py without a Python 3 says
+// "No suitable Python runtime". Those try the next name; any other exit is mcp-call.py's own answer.
+const NOT_PYTHON = /Python was not found|is not recognized as an internal or external command|No suitable Python runtime|No installed Python|Requested Python version .* not installed/i;
+function mcp(kind, forms, spawn = cp.spawnSync) {
+  const names = process.env.PYTHON ? [[process.env.PYTHON]] : [['python3'], ['python'], ['py', '-3']];
+  const tried = [];
+  for (const [py, ...pre] of names) {
+    const r = spawn(py, [...pre, path.join(__dirname, 'mcp-call.py'), kind, forms], { encoding: 'utf8', timeout: 120000 });
+    const out = (r.stdout || '') + (r.stderr || '') + (r.error ? String(r.error.message) : '');
+    if ((r.error && r.error.code === 'ENOENT') || (r.status !== 0 && (r.status === 9009 || NOT_PYTHON.test(out)))) {
+      tried.push([py, ...pre].join(' ') + (r.error ? ' (not found)' : ` (exit ${r.status}: not Python 3)`)); continue;
+    }
+    return { ok: r.status === 0, out, code: r.status };
+  }
+  return { ok: false, noPython: true, out: 'no Python 3 for bin/mcp-call.py: tried ' + tried.join(', ') + '; set PYTHON to one', code: null };
+}
+
+async function main() {
+  let o; try { o = parseArgs(process.argv.slice(2)); } catch (e) { console.error('journeys-run: ' + e.message); return 2; }
+  if (!fs.existsSync(o.file)) { console.error('journeys-run: no ' + path.relative(ROOT, o.file)); return 2; }
+  const src = fs.readFileSync(o.file, 'utf8');
+  // Requiring a file whose main runs unguarded would start a second, sequential run: refuse before require().
+  if (!/module\.exports\s*=\s*\{[^}]*\bT\b|exports\.T\s*=/.test(src) || !/require\.main\s*===?\s*module/.test(src)) {
+    console.error('journeys-run: ' + path.relative(ROOT, o.file) + ' must export its journeys (module.exports = { T, TAGS }) and guard its own main with `if (require.main === module)`; see skills/parallel-journeys.md');
+    return 2;
+  }
+  const J = require(o.file); const T = J.T || {}, TAGS = J.TAGS || {};
+  const ids = o.ids.length ? o.ids : Object.keys(T);
+  const missing = ids.filter(id => typeof T[id] !== 'function');
+  if (missing.length) { console.error('journeys-run: no journey ' + missing.join(', ')); return 2; }
+  for (const [id, t] of Object.entries(TAGS)) {
+    const extra = Object.keys(t || {}).filter(k => !['touches', 'lane', 'serial'].includes(k));
+    if (extra.length) console.log(`journeys-run: TAGS['${id}'] has unknown key(s) ${extra.join(', ')} (touches, lane, serial)`);
+  }
+  const timesFile = path.join(ROOT, 'tests/journey-times.json');
+  let times = {}; try { times = JSON.parse(fs.readFileSync(timesFile, 'utf8')); } catch (e) { /* first run */ }
+  let budget = o.budget;
+  if (!(budget >= 1)) { console.error('journeys-run: --budget must be >= 1'); return 2; }
+  if (budget > CAP - 1) console.log(`journeys-run: WARN budget ${budget} leaves no spare seat under the licence cap ${CAP} (a human, a LOOK or a judge on this runtime is refused)`);
+  const L = (() => { for (const f of [path.join(ROOT, 'tests/lib.js'), path.join(__dirname, 'journeys-lib.js')]) if (fs.existsSync(f)) return require(f); return null; })();
+  const tabs = !!(L && L.inLane && L.sessions && L.sessions.mode === 'tabs');
+  const probe = plan(ids, TAGS, times, ids.length);
+  let n;
+  if (o.lanes === 'auto') { const a = autoLanes(budget, probe.lanes.length); n = a.n; console.log(`journeys-run: --lanes auto = ${n} (${a.why})`); }
+  else { n = Math.max(1, parseInt(o.lanes, 10) || 1); if (n > budget) { console.log(`journeys-run: --lanes ${n} capped at the session budget ${budget}`); n = budget; } }
+  if (n > 1 && !tabs) {
+    console.log(L && L.inLane ? 'journeys-run: JOURNEY_TABS=0 (one context per sign-in): lanes would multiply sessions past the cap; running 1 lane'
+      : 'journeys-run: tests/lib.js predates tab mode and lanes (compare: diff -u <toolkit>/project-bin/journeys-lib.js tests/lib.js); running 1 lane');
+    n = 1;
+  }
+  const p = plan(ids, TAGS, times, n);
+  const s = ms => Math.round(ms / 1000) + ' s';
+  p.lanes.forEach((l, i) => console.log(`lane ${i + 1}: ${l.ids.join(', ')} (est ${s(l.ms)})`));
+  p.tail.forEach((l, i) => console.log(`tail ${i + 1} (after every lane): ${l.ids.join(', ')} (est ${s(l.ms)})`));
+  if (p.untagged.length) console.log(`untagged (in the tail until tagged): ${p.untagged.join(', ')}`);
+  console.log(`estimate: ${s(Math.max(0, ...p.lanes.map(l => l.ms)) + p.tailMs)}`);
+  if (o.plan) return 0;
+  if (!L) { console.error('journeys-run: no tests/lib.js (bin/init-project.sh installs it)'); return 2; }
+
+  // Seats held before the run, and the seed snapshot. One MCP client at a time: nothing else may use the server now.
+  const u = mcp('read', '(app-users)'); const held = u.ok ? parseAppUsers(u.out) : null;
+  if (held === null) console.log(u.noPython
+    ? `journeys-run: SKIPPED the seat check before the run (${u.out}): sessions other clients hold are not counted; budget stays ${budget}`
+    : 'journeys-run: seat check skipped: (app-users) through bin/mcp-call.py did not answer (' + (u.out.trim().split('\n').pop() || 'exit ' + u.code).slice(0, 160) + ')');
+  else if (held.length) {
+    console.log(`journeys-run: WARN ${held.length} user(s) already signed in before the run (${held.join(', ')}): each holds at least one of the ${CAP} seats. ` +
+      'A leaked session (a killed run, a closed browser) frees after SessionTimeout: ~66 s with run-settings.scm\'s dev values, 10-15 min without.');
+    budget = Math.min(budget, CAP - 1 - held.length);
+    if (budget < 1) { console.error(`journeys-run: REFUSED: no seat left under the cap ${CAP} with one spare; wait for the leaks to expire or sign them out`); return 2; }
+    console.log(`journeys-run: session budget lowered to ${budget}`);
+  } else console.log('journeys-run: (app-users): no user signed in before the run');
+  process.env.SESSION_BUDGET = String(budget); if (L.sessions) L.sessions.budget = budget;
+  if (o.restore) {
+    const sn = mcp('read', '(app-data-snapshots)'); const names = sn.ok ? parseSnapshots(sn.out) : null;
+    if (names && names.includes(o.restore)) {
+      const t = Date.now(); const r = mcp('apply', `(restore-app-data! "${o.restore}")`);
+      if (!r.ok) { console.error('journeys-run: restore of snapshot ' + o.restore + ' failed: ' + r.out.trim().slice(0, 300)); return 2; }
+      console.log(`journeys-run: restored data snapshot "${o.restore}" (${s(Date.now() - t)})`);
+    } else if (sn.noPython) console.log(`journeys-run: SKIPPED the restore of snapshot "${o.restore}" (${sn.out}): running on the data as it is`);
+    else console.log(`journeys-run: no data snapshot "${o.restore}"${names === null ? ' (could not list them)' : ''}: running on the data as it is (skills/parallel-journeys.md "Seed snapshot")`);
+  }
+
+  const JT = Number(process.env.JOURNEY_TIMEOUT_MS || 900000);
+  let aborted = false;   // Ctrl-C / SIGTERM: tests/lib.js signs out and exits; start nothing new meanwhile
+  const runOne = async id => {
+    if (aborted) return;
+    const t = Date.now(); let timer;
+    const guard = new Promise((_, rej) => { if (JT > 0) timer = setTimeout(() => rej(new Error(`timeout: journey ran over ${JT} ms (JOURNEY_TIMEOUT_MS)`)), JT); });
+    let crashed = false;
+    await Promise.race([T[id](), guard]).catch(e => { crashed = true; L.record({ row: id, scenario: 'harness', step: 'crash', result: 'FAIL', defect: String(e && e.message || e).slice(0, 300) }); });
+    clearTimeout(timer); const ms = Date.now() - t;
+    if (!crashed && !aborted) times[id] = ms;   // a crashed or interrupted journey's time would skew the next plan (field: lane est 79 s, ran 345 s)
+    L.record({ note: 'journey-time', id, ms, lane: (L.lane ? L.lane().name : ''), kept: !crashed && !aborted });
+  };
+  const t0 = Date.now(); L.record({ note: 'journeys-run', lanes: p.lanes.map(l => l.ids.join(',')), tail: p.tail.map(l => l.ids.join(',')), budget, mode: L.sessions && L.sessions.mode });
+  const inLane = L.inLane || ((l, fn) => fn());   // an older tests/lib.js: 1 lane, no lane-aware helpers
+  const since = new Date(t0).toISOString();
+  await L.start();   // after it: tests/lib.js's own SIGINT/SIGTERM handlers sign out and exit
+  for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { aborted = true; });
+  try {
+    await Promise.all(p.lanes.map((l, i) => inLane({ name: 'L' + (i + 1), idx: i }, async () => { for (const id of l.ids) await runOne(id); })));
+    await Promise.all(p.tail.map((l, i) => inLane({ name: 'T' + (i + 1), idx: i }, async () => { for (const id of l.ids) await runOne(id); })));
+  } finally {
+    await L.stop();
+    try { fs.writeFileSync(timesFile, JSON.stringify(times, null, 2) + '\n'); } catch (e) { /* read-only tree */ }
+  }
+  const wall = Date.now() - t0;
+  let pass = 0, fail = 0;
+  try {
+    for (const ln of fs.readFileSync(path.join(ROOT, 'tests/results.jsonl'), 'utf8').split('\n')) {
+      let r; try { r = JSON.parse(ln); } catch (e) { continue; }
+      if (L.RUN_ID ? r.run !== L.RUN_ID : !(r.t >= since)) continue;
+      if (r.status === 'PASS') pass++; else if (r.status === 'FAIL') fail++;
+    }
+  } catch (e) { /* no results */ }
+  if (held !== null) {   // every session this run opened was signed out; anything listed now is someone else's, or a leak
+    const a = mcp('read', '(app-users)'); const after = parseAppUsers(a.out);
+    console.log('journeys-run: (app-users) after the run: ' + (after === null ? (a.noPython ? 'SKIPPED (' + a.out + ')' : 'no answer') : after.length ? after.join(', ') + ' (still signed in: another client, or a sign-out the runtime has not applied yet; it frees after SessionTimeout)' : 'nobody signed in'));
+  }
+  const peak = L.sessions ? L.sessions.peak : '?';
+  L.record({ note: 'journeys-run done', wall_ms: wall, pass, fail, peak_sessions: peak, budget });
+  console.log(`journeys-run: ${pass} PASS, ${fail} FAIL, wall ${s(wall)}, ${p.lanes.length} lane(s) + ${p.tail.length} tail line(s), peak sessions ${peak} of budget ${budget}`);
+  return fail ? 1 : (pass ? 0 : 1);
+}
+
+if (require.main === module) main().then(c => { process.exitCode = c; }, e => { console.error('journeys-run: ' + (e && e.stack || e)); process.exitCode = 2; });
+module.exports = { plan, autoLanes, parseAppUsers, parseSnapshots, parseArgs, mcp };

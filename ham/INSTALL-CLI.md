@@ -20,7 +20,7 @@ mendix toolchain download 11.18.0         # Linux: MxBuild for Mendix 11.18 apps
 export DENO_NO_UPDATE_CHECK=1             # the kit's scripts set it; MxBuild 11.18's Deno otherwise asks dl.deno.land
 ```
 
-`bin/doctor.sh --install <project>` does these steps for you after printing its plan (`--yes` for an unattended run),
+`bin/doctor.sh --install <project>` does these steps for you, and on Linux the JDK 25 below, after printing its plan (`--yes` for an unattended run),
 then offers `mendix agents setup` once its dry run lists the changes.
 
 - Unpacks to `~/.local/share/mendix-cli/cli` and links `~/.local/bin/mendix`. Needs curl, no admin rights.
