@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # status.sh — one screen: where this project is, what is done, what is overdue, and the ONE next
 # action. Facts only, condensed from the instruments that already exist (gate-check.sh, the
-# obligation check, coherence-cadence.sh, the doctor receipt, docs/BUILD-LOG.md, PROJECT.md).
+# obligation check, the coherence pass file, the doctor receipt, docs/BUILD-LOG.md, PROJECT.md).
 #
 #   bin/status.sh <project-root>          # the screen
 #   bin/status.sh <project-root> --brief  # the three lines an agent posts in chat, plus a
@@ -220,17 +220,6 @@ else
   DOCTOR="doctor never run here"
 fi
 
-# --- lint gate's last recorded run (project-bin/lint-gate.sh writes this every invocation that
-# reaches a verdict; never docs/BUILD-LOG.md's exec table) -----------------------------------
-LINT_LAST="$PROJECT_DIR/.claude/loop/lint-last.json"
-if [ -f "$LINT_LAST" ]; then
-  LINT_VERDICT="$(grep -m1 '"verdict"' "$LINT_LAST" | sed -E 's/.*"verdict": *"([^"]+)".*/\1/')"
-  LINT_TS="$(grep -m1 '"timestamp"' "$LINT_LAST" | sed -E 's/.*"timestamp": *"([^"]+)".*/\1/')"
-  LINT="lint ${LINT_VERDICT:-?} (${LINT_TS:-unknown time})"
-else
-  LINT="lint gate never recorded here"
-fi
-
 # --- instruments: gate-check (once), coherence cadence --------------------------------------
 # --no-html: a status READ must not rewrite the project dashboard (merge review 2026-09-08 — a
 # probe on a wired project left index.html modified, the same clean-tree trip as doctor receipts).
@@ -263,11 +252,10 @@ esac
 MOD_OPENED="$(printf '%s\n' "$GC" | grep -m1 -E '^Obligation look ' | grep -q 'no module has been opened' && echo 0 || echo '≥1')"
 GC_NEXT="$(printf '%s\n' "$GC" | grep -m1 '^Next up:' | sed 's/^Next up: *//')"
 TK_UPD="$(printf '%s\n' "$GC" | grep -m1 '^Toolkit updates:' | sed 's/^Toolkit updates: *//; s/\..*$//')"
-COH=""
-if [ -x "$PROJECT_DIR/bin/coherence-cadence.sh" ]; then
-  COH_OUT="$(cd "$PROJECT_DIR" && bash bin/coherence-cadence.sh 2>/dev/null | tail -1 | sed -E 's/^ +//')"
-  COH="coherence $COH_OUT"
-fi
+# The last cluster coherence pass, from the file the coherence obligation wants.
+COH="coherence: no pass recorded"
+COH_FILE="$PROJECT_DIR/.claude/loop/coherence/last-cluster-pass.tsv"
+[ -s "$COH_FILE" ] && COH="coherence: last pass $(head -1 "$COH_FILE" | tr -d '\r' | tr '\t' ' ' | cut -c1-80)"
 
 # existing-app-change: a change stream delivered in rounds does not fill the pipeline agent stubs,
 # and "agent slots unfilled: 35 in 6 file(s)" sat in WATCH through four delivered rounds (#301).
@@ -289,7 +277,6 @@ next_action() {
     if [ "${PH_TOTAL:-0}" -gt 0 ]; then echo "complete the agent stubs: $PH_TOTAL unfilled {{...}} slot(s) in $PH_FILES file(s) — bin/sync-project.sh lists them (agent-roles.md)"; return; fi ;;
   esac
   if [ "$UNSYNCED" -gt 0 ]; then echo "ba-agent flushes $UNSYNCED UNSYNCED marker(s) in PROJECT.md — every gate is blocked until then (conversion-runbook.md §3b)"; return; fi
-  case "$COH" in *"DUE"*) echo "run process-coherence-pass.md — the cross-module seam check is due"; return ;; esac   # process-coherence-pass.md
   if [ -n "$LAST_FAIL" ]; then echo "last gate FAILED for: ${LAST_FAIL}— fix and re-exec (docs/BUILD-LOG.md, .mpr-snapshots/last-mxbuild-errors.json)"; return; fi   # iterative-build-loop.md Gate: BUILD
   if [ -n "$DONE_STALL" ]; then echo "$DONE_STALL — done- needs the coverage checklist; run bin/coverage-preflight.sh to see what blocks it (iterative-build-loop.md)"; return; fi
   if [ -n "$NOT_DONE_PASS" ]; then echo "gate-passed but not done-: ${NOT_DONE_PASS}— walk the happy path + coverage checklist, then git mv to done- (iterative-build-loop.md step 13-15)"; return; fi
@@ -408,7 +395,7 @@ printf '%s\n\n' "$TK"
 [ -n "$POS_BANNER" ] && printf '⚠ %s\n\n' "$POS_BANNER"
 [ -n "$ROUND_LINE" ] && printf 'ROUND     %s\n' "$ROUND_LINE"
 printf 'DONE      scripts: %s written, %s gate-pass, %s done-  ·  modules opened: %s%s\n' "$N_SCRIPTS" "$N_PASS" "$N_DONE" "$MOD_OPENED" "${SKELETON:+  ·  skeleton proven $SKELETON}"
-printf 'OVERDUE   %s  ·  %s  ·  %s  ·  UNSYNCED markers: %s  ·  open questions: %s\n' "$DOCTOR" "$LINT" "${COH:-coherence: cadence script not installed}" "$UNSYNCED" "$OPEN_Q"
+printf 'OVERDUE   %s  ·  %s  ·  UNSYNCED markers: %s  ·  open questions: %s\n' "$DOCTOR" "$COH" "$UNSYNCED" "$OPEN_Q"
 [ -n "$MANUAL" ] && printf '          %s (docs/manual-steps.md)\n' "$MANUAL"
 [ -n "$APPMAP" ] && printf '          %s (refresh: bin/app-facts.sh)\n' "$APPMAP"
 [ -n "$OB_PENDING" ] && printf '          obligations pending: %s\n' "$OB_PENDING"
