@@ -1,0 +1,202 @@
+# Cross-platform smoke: the kit on Linux, macOS and Windows (Git Bash), each with Mendix CLI 0.9.0-beta (main's pin,
+# MXTK_CLI_PIN in project-bin/mendix-bin.sh), JDK 21 + 25, and one real row built, checked, packaged and started. Until this ran, the kit was field-proven on
+# Linux cloud containers only. What each leg proves and how to read a failure: ham/CI-CROSS-PLATFORM.md.
+# No secrets: the CLI install, the toolchain download and the Atlas blank app need none; the Marketplace is not used.
+name: cross-platform smoke
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * 1"   # Mondays 04:17 UTC
+  # PRs run the ubuntu leg only (matrix below): macOS minutes bill at 10x, Windows at 2x. The full matrix runs on
+  # workflow_dispatch and the weekly schedule.
+  pull_request:
+    paths:
+      - "bin/**"
+      - "project-bin/**"
+      - "tests/**"
+      - ".github/workflows/cross-platform-smoke.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xplat-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MENDIX_CLI_VERSION: 0.9.0-beta
+  MENDIX_CLI_BASE: https://artifacts.rnd.mendix.com/mendix-cli
+  # The 0.9.0-beta installers, pinned here (computed 2026-12-21 from <base>/0.9.0-beta/install.{sh,ps1}, byte-identical
+  # to <base>/channels/install.{sh,ps1} that day), not read from a SHA256SUMS on the same host. The versioned path is used
+  # so the pin does not break when the channel script moves on; --version/-Version pins the CLI as ham/INSTALL-CLI.md
+  # does. A new CLI version needs both lines recomputed.
+  MENDIX_INSTALL_SH_SHA256: 3371db5b64480de77f4a8559a7bac98fa485723518bed8c2894cb90b4e10f023
+  MENDIX_INSTALL_PS1_SHA256: bc32e9d67d4bb9659e3493d3fee4fa51e89327b8db856e15dd4df6676d91ea88
+  # New apps are Mendix 11.18 (MXTK_ENGINE_PIN); 0.9 needs this MxBuild for them (app build exits 12 without it).
+  MENDIX_TOOLCHAIN_VERSION: 11.18.0
+  DENO_NO_UPDATE_CHECK: "1"   # MxBuild 11.18's Deno otherwise asks dl.deno.land on every build
+  MXTK_NO_GUIDE: "1"
+  MXTK_NO_REPORT_OPEN: "1"
+
+jobs:
+  smoke:
+    name: smoke (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ github.event_name == 'pull_request' && fromJSON('["ubuntu-latest"]') || fromJSON('["ubuntu-latest","macos-latest","windows-latest"]') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash   # Git Bash on Windows: the shell the kit supports there
+    steps:
+      - uses: actions/checkout@v4
+
+      # ---------- 1. toolchain prerequisites ----------
+      - name: JDK 21 and 25 (Temurin; 25 last, so JAVA_HOME is 25 as an 11.18 app needs)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            21
+            25
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: macOS — stock bash 3.2 first on PATH (what `env bash` finds on a Mac without Homebrew bash)
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p "$RUNNER_TEMP/bash32" && ln -sf /bin/bash "$RUNNER_TEMP/bash32/bash"
+          echo "$RUNNER_TEMP/bash32" >> "$GITHUB_PATH"
+
+      - name: Environment report (bash, Java, Node, Python 3)
+        run: |
+          echo "PASS bash $BASH_VERSION ($(command -v bash))"
+          echo "JAVA_HOME=$JAVA_HOME"; "$JAVA_HOME/bin/java" -version 2>&1 | head -1
+          echo "PASS node $(node --version)"
+          py=""
+          for c in python3 python py; do
+            case "$(command -v "$c" 2>/dev/null)" in ''|*WindowsApps*) continue ;; esac
+            "$c" -c 'import sys; sys.exit(0 if sys.version_info[0] == 3 else 1)' 2>/dev/null && { py=$c; break; }
+          done
+          if [ -n "$py" ]; then echo "PASS python 3: $py ($("$py" --version 2>&1))"; else echo "FAIL no Python 3 (python3, python, py)"; exit 1; fi
+
+      - name: MENDIX_HOME in the runner temp dir (one toolchain path to cache on every OS)
+        run: |
+          t="$RUNNER_TEMP"
+          [ "$RUNNER_OS" = Windows ] && t=$(cygpath -m "$RUNNER_TEMP")   # D:/a/_temp: no backslashes for bash globs
+          echo "MENDIX_HOME=$t/mendix-home" >> "$GITHUB_ENV"
+          echo "MENDIX_HOME=$t/mendix-home"
+
+      # ---------- 2. Mendix CLI, pinned, installer checked against the sha256 pinned in env ----------
+      - name: Install Mendix CLI (install.sh, macOS/Linux)
+        if: runner.os != 'Windows'
+        run: |
+          set -e
+          d=$(mktemp -d)
+          curl -fsSL "$MENDIX_CLI_BASE/$MENDIX_CLI_VERSION/install.sh" -o "$d/install.sh"
+          want=$MENDIX_INSTALL_SH_SHA256
+          if command -v sha256sum >/dev/null; then got=$(sha256sum "$d/install.sh" | cut -d' ' -f1); else got=$(shasum -a 256 "$d/install.sh" | cut -d' ' -f1); fi
+          [ -n "$want" ] && [ "$want" = "$got" ] || { echo "FAIL install.sh sha256 $got, pinned is $want"; exit 1; }
+          sh "$d/install.sh" --version "$MENDIX_CLI_VERSION" --no-modify-path
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          echo "PASS Mendix CLI $MENDIX_CLI_VERSION installed (install.sh sha256 matches the pin)"
+
+      - name: Install Mendix CLI (install.ps1, Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $d = Join-Path $env:RUNNER_TEMP "mendix-install"; New-Item -ItemType Directory -Force $d | Out-Null
+          Invoke-WebRequest "$env:MENDIX_CLI_BASE/$env:MENDIX_CLI_VERSION/install.ps1" -OutFile "$d/install.ps1" -UseBasicParsing
+          $want = $env:MENDIX_INSTALL_PS1_SHA256
+          $got = (Get-FileHash -Algorithm SHA256 "$d/install.ps1").Hash.ToLowerInvariant()
+          if (-not $want -or $want -ne $got) { throw "FAIL install.ps1 sha256 $got, pinned is '$want'" }
+          & "$d/install.ps1" -Version $env:MENDIX_CLI_VERSION
+          # install.ps1 puts MENDIX_HOME\cli on the USER PATH in the registry, which no later step reads: hand it on.
+          Join-Path $env:MENDIX_HOME "cli" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+          Write-Host "PASS Mendix CLI $env:MENDIX_CLI_VERSION installed (install.ps1 sha256 matches the pin)"
+
+      - name: mendix --version (and the kit's resolver, bin/mendix-bin.sh)
+        run: |
+          v=$(mendix --version); printf '%s\n' "$v"
+          grep -qF "$MENDIX_CLI_VERSION" <<<"$v" || { echo "FAIL mendix --version is not $MENDIX_CLI_VERSION"; exit 1; }
+          sh project-bin/mendix-bin.sh
+          echo "PASS mendix $MENDIX_CLI_VERSION on PATH"
+
+      # restore + save, not actions/cache: that one saves only when the whole job succeeds, and a red fixture would then
+      # cost every later run the 820 MB download.
+      - name: Restore the MxBuild toolchain cache
+        id: mxbuild-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ${{ runner.temp }}/mendix-home/toolchain
+            ${{ runner.temp }}/mendix-home/toolchains.txt
+          key: mxbuild-${{ runner.os }}-${{ runner.arch }}-${{ env.MENDIX_TOOLCHAIN_VERSION }}-cli${{ env.MENDIX_CLI_VERSION }}
+
+      - name: mendix toolchain download 11.18.0
+        run: |
+          set +e
+          t0=$(date +%s); mendix toolchain download "$MENDIX_TOOLCHAIN_VERSION"; rc=$?; dt=$(( $(date +%s) - t0 ))
+          mendix toolchain list
+          case $rc in
+            0)  echo "PASS toolchain $MENDIX_TOOLCHAIN_VERSION (${dt}s)" ;;
+            17) echo "FAIL toolchain download: exit 17, not supported on $RUNNER_OS. The build and package start cannot run here; see ham/CI-CROSS-PLATFORM.md"; exit 1 ;;
+            *)  echo "FAIL toolchain download exit $rc (${dt}s)"; exit 1 ;;
+          esac
+
+      - name: Save the MxBuild toolchain cache
+        if: steps.mxbuild-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ${{ runner.temp }}/mendix-home/toolchain
+            ${{ runner.temp }}/mendix-home/toolchains.txt
+          key: ${{ steps.mxbuild-cache.outputs.cache-primary-key }}
+
+      # ---------- 3. platform-relevant fixtures ----------
+      # Not the whole wave2 suite on three OSes: checks.yml runs all of it on Linux. The subset and the reason per
+      # fixture are in tests/xplat/fixture-subset.sh. continue-on-error is off: a red fixture is a red leg.
+      - name: Scripts parse under this bash and node (check-scripts.sh)
+        if: ${{ !cancelled() }}
+        run: bin/check-scripts.sh
+
+      - name: Guard-script fixtures (tests/run-tests.sh)
+        if: ${{ !cancelled() }}
+        run: bash tests/run-tests.sh
+
+      - name: Platform fixture subset (tests/xplat/fixture-subset.sh)
+        if: ${{ !cancelled() }}
+        run: bash tests/xplat/fixture-subset.sh
+
+      # ---------- 4. the end-to-end smoke ----------
+      # init a scratch project with a blank 11.18 app, one row (module, entity, page) through mendix script run,
+      # mendix app check 0 errors, bin/mendix-gate.sh build release (package build + package start), stop everything.
+      # Runs even when a fixture failed: the two answer different questions.
+      - name: End-to-end smoke (tests/xplat/smoke-e2e.sh)
+        if: ${{ !cancelled() }}
+        run: bash tests/xplat/smoke-e2e.sh "$RUNNER_TEMP/smoke-logs"
+
+      - name: Leftover processes (java, mendix, gradle) after the smoke
+        if: always()
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then
+            tasklist //FI "IMAGENAME eq java.exe" ; tasklist //FI "IMAGENAME eq mendix.exe"
+          else
+            # shellcheck disable=SC2009  # one listing of every java/mendix process, not a pid lookup
+            ps -A -o pid=,args= | grep -E '[j]ava|[m]endix' | cut -c1-200 || echo "none"
+          fi
+
+      - name: Upload smoke logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-logs-${{ matrix.os }}
+          path: ${{ runner.temp }}/smoke-logs
+          if-no-files-found: warn
+          retention-days: 14
