@@ -144,7 +144,7 @@ function render(j, ev, template) {
   if ((j.notRun || []).length) b.push(`<h2>Not run</h2><ul>${j.notRun.map(x => `<li>${esc(typeof x === 'string' ? x : (x.check + ': ' + x.reason))}</li>`).join('')}</ul>`);
   b.push(`<h2>Parity with the mxcli route (${(j.parity || []).length} instruments)</h2>`);
   if ((j.parity || []).length) {
-    b.push('<div class="scroll"><table><tr><th>Upstream Stage 6 instrument</th><th>HAM equivalent</th><th>Ran in this build</th><th>Evidence</th></tr>');
+    b.push('<div class="scroll"><table><tr><th>Upstream Stage 6 instrument</th><th>Mendix CLI equivalent</th><th>Ran in this build</th><th>Evidence</th></tr>');
     for (const p of j.parity) b.push(`<tr><td>${esc(p.upstream)}</td><td>${esc(p.ham)}</td><td><span class="v r-${cls(p.ran)}">${esc(p.ran)}</span></td><td class="ev">${[].concat(p.evidence || []).map(link).join('')}</td></tr>`);
     b.push('</table></div>');
   } else b.push('<p class="note">No parity table: the testing aspect cannot be graded good without one.</p>');

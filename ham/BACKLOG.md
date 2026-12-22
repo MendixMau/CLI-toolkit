@@ -1,4 +1,4 @@
-# HAM toolkit backlog
+# Mendix Agent Harness backlog
 
 > Folded into the Mendix CLI fork 2026-11-06 from the private ham notes (HAM rc.10 era). Mendix CLI = HAM; `ham-*` files are now `mendixcli-*`. Re-check each claim on 11.16 before relying on it.
 

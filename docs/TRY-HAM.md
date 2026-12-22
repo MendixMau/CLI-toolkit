@@ -1,12 +1,13 @@
-# Try HAM
+# Try Mendix Agent Harness
 
 A short guide for your first run. The times, sizes and question count here were **measured** on a first-time tester
 run (2026-12-22, Linux x64, fresh home folder, a small app). Your own time is not in them: the run's agent answered its
 own questions.
 
-## 1. What HAM is
+## 1. What it is
 
-HAM is an enterprise harness for AI coding agents that build Mendix apps with the Mendix CLI. It gives the agent
+Mendix Agent Harness is the harness layer for AI coding agents that build Mendix apps. The Mendix CLI is the
+engine: it writes, checks, builds and runs the app. The harness sits on top of it. It gives the agent
 gates it cannot skip, keeps a record of every step in git, and stores what each build learns as reviewed rules,
 like code.
 
@@ -14,8 +15,8 @@ like code.
 
 - **A machine:** Linux x64 is the proven platform. macOS and Windows (Git Bash) have install scripts but no field
   run yet ([Support matrix](../README.md#support-matrix)).
-- **An AI coding agent:** Claude Code is the one HAM is tested with. `mendix agents setup` also registers the CLI's
-  MCP server with Codex, Copilot, Gemini and Claude Desktop, but HAM has not been run on those.
+- **An AI coding agent:** Claude Code is the one the harness is tested with. `mendix agents setup` also registers the CLI's
+  MCP server with Codex, Copilot, Gemini and Claude Desktop, but the harness has not been run on those.
 - **JDK 25.** Mendix 11.16 and later build and run on Java 25; JDK 21 is not enough. On Linux,
   `bin/doctor.sh --install` offers it (Oracle's build, checked against its sha256, into `~/.local/share/jdk25`; Ubuntu
   24.04 has no package for it); on macOS and Windows it prints the installer to use. `init-project.sh` checks for it

@@ -1,8 +1,8 @@
-# HAM toolkit
+# Mendix Agent Harness
 
 [![Checks](https://github.com/MendixMau/ham-toolkit/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/MendixMau/ham-toolkit/actions/workflows/checks.yml)
 
-**HAM is an enterprise harness for AI coding agents that build Mendix apps with the Mendix CLI: from requirements to
+**The harness layer for AI coding agents that build Mendix apps. The Mendix CLI is the engine; this toolkit is the harness on top of it: from requirements to
 a tested, reviewed app, with gates an agent cannot skip and a record an auditor can open.**
 
 > **Agents: this README is orientation, not the spec.** The executable authority is `skills/conversion-runbook.md`
@@ -21,7 +21,7 @@ flowchart LR
     direction TB
     s1["📄 skill = advice"] --> s2["🤖 the agent decides<br/>whether to follow it"]
   end
-  subgraph HA["HAM: a harness layer"]
+  subgraph HA["Mendix Agent Harness: a harness layer"]
     direction TB
     h1["📄 skill = advice"] --> h2["🚦 gate = a check<br/>the agent cannot skip"] --> h3["🗂️ a record in git<br/>an auditor can open"]
   end
@@ -29,7 +29,7 @@ flowchart LR
 ```
 
 **A skill is advice. A gate is a check the agent cannot skip.** Skills make building cheaper. A harness layer makes
-owning cheaper. HAM gives you three things:
+owning cheaper. The harness gives you three things:
 
 1. **Accountable.** A named person approves the design and the build plan before anything is built. Every decision
    lands in one register, `PROJECT.md`, marked `CONFIRMED` (a person said so) or `ASSUMED` (a person delegated it).
@@ -50,12 +50,12 @@ trigger happens.
 
 ## Where it comes from
 
-HAM is the Mendix CLI edition of the open-source
+Mendix Agent Harness is the Mendix CLI edition of the open-source
 [mxcli project toolkit](https://github.com/MendixMau/mxcli-project-toolkit), which Mendix partners and teams use
 worldwide to build and migrate apps with AI agents. The process, the gates and the decision register are the same.
 What changed is the build: Stages 5 to 7 run on Mendix's own CLI, which writes the model with Mendix's own engine,
 builds and runs the app with no Studio Pro and no Docker, and covers several Mendix versions from one binary. The
-measured trade-offs are in [HAM versus mxcli](docs/HAM-VS-MXCLI.md); what the fork changed is in
+measured trade-offs are in [Mendix CLI route versus mxcli](docs/HAM-VS-MXCLI.md); what the fork changed is in
 [`HAM-PORT.md`](HAM-PORT.md).
 
 ## How it works
@@ -212,7 +212,7 @@ projects consume the toolkit.
 > **Mendix CLI fork of mxcli-project-toolkit (from 7d7594b0).** Stages P-4 run as written. Stages 5-7 run on the vendor Mendix CLI 0.9.0-beta and Mendix 11.18 (`mendix`, pinned; install with [`ham/INSTALL-CLI.md`](ham/INSTALL-CLI.md); engines 11.12/11.16/11.17/11.18, new apps on 11.18; MCP `read`/`apply` with Scheme, `mendix app check`, `mendix app build`): follow `skills/mendixcli-build-loop.md` and route with `ROUTING-MENDIXCLI.md`. Every mxcli/MDL/Studio Pro step below Stage 4 is replaced; what was cut and why is in `HAM-PORT.md`.
 
 **AI coding agents build Mendix apps with the vendor's Mendix CLI, and this toolkit makes the result reviewable.**
-The HAM toolkit takes an app from an idea, a requirements pack or a legacy source to a release package. It gives the
+The harness takes an app from an idea, a requirements pack or a legacy source to a release package. It gives the
 agent a staged process: kickoff, triage, analysis, requirements, architecture and design, build plan, build, test,
 cutover. Every decision lands in one register, marked `CONFIRMED` or `ASSUMED`. Every stage ends on a mechanical gate,
 and every build ends with reviewers who did not write the app.
@@ -223,7 +223,7 @@ package builds and starts with no Studio Pro and no Docker, and the release pack
 settings, no dev passwords). The toolkit is a fork of the open-source
 [mxcli-project-toolkit](https://github.com/MendixMau/mxcli-project-toolkit), which drives the same process through
 `mxcli` and MDL. Why a fork: the vendor CLI writes the model with Mendix's own engine and covers three Mendix
-versions from one binary. The trade-offs are measured in [HAM versus mxcli](docs/HAM-VS-MXCLI.md).
+versions from one binary. The trade-offs are measured in [Mendix CLI route versus mxcli](docs/HAM-VS-MXCLI.md).
 
 Latest release: [**v2026.12.21**](docs/releases/v2026.12.21.md), the release planned for 15 December.
 
@@ -321,7 +321,7 @@ and re-reviewed demo-ready by the LOOK, but not re-judged. C and D (6 apps) had 
 mechanical Stage 6 line, and each awaits a person's confirmation of its assumed decisions. The gates ran 978 times
 across the 8 builds: `mendix check` (0.0.7-beta) took a median 10 s, MxBuild 37 s. Agent time, as each build's STATUS time column adds up (first pass plus every later round): A 26 h 11 min, of which
 ≈ 13.75 h were review rounds after its first release candidate; C ≈ 8 h 50 min; E ≈ 13 h 20 min; F ≈ 7 h plus a release
-morning; H 4 h 10 min. B, D and G do not record it in that form. Evidence and sources: [HAM versus mxcli](docs/HAM-VS-MXCLI.md#sources).
+morning; H 4 h 10 min. B, D and G do not record it in that form. Evidence and sources: [Mendix CLI route versus mxcli](docs/HAM-VS-MXCLI.md#sources).
 
 What the builds taught:
 - **The judge earns its place.** In H it found a separation-of-duties P1 that every gate, 29 journeys and 5 LOOK
@@ -330,13 +330,13 @@ What the builds taught:
   accepted.
 - **Secrets reach git** unless the scrub runs before every commit.
 
-### HAM versus the MDL route
+### The Mendix CLI route versus the MDL route
 
-| | HAM (Mendix CLI; numbers from 0.0.7-beta) | MDL route (mxcli) |
+| | Mendix CLI route (numbers from 0.0.7-beta) | MDL route (mxcli) |
 |---|---|---|
 | Gate per row | `mendix check` median **10 s**; MxBuild median **37 s** | `exec.sh` chain **~18 s** per exec; full mxbuild 1–2 min. **Partly comparable** (other apps, machines) |
 | Time per build-plan row | not measured per row (no transcripts) | **19 min** average, 41 max (one field run); 2–5 min after its pipeline modes. **Not comparable** |
-| Same-app cook-off | **137/137 rows, 12/12 tests in 602 min** (an earlier HAM harness). **Not comparable** with this release | stopped at row 121 of 147 after 10 h 50 min; 322 min after fixes. **Not comparable** with the current route |
+| Same-app cook-off | **137/137 rows, 12/12 tests in 602 min** (an earlier harness on the same engine). **Not comparable** with this release | stopped at row 121 of 147 after 10 h 50 min; 322 min after fixes. **Not comparable** with the current route |
 | Cost per build | not measured | not measured for a full build |
 | Mendix versions | 11.12, 11.16, 11.17, 11.18 from one binary | per mxbuild version |
 | Build and run | `mendix app build`, `mendix app run`: no Studio Pro, no Docker | mxbuild + Docker runtime |
@@ -395,7 +395,7 @@ scripts for macOS and Git Bash assumptions (`bin/check-portability.sh`); that is
 
 - [Release notes v2026.12.21](docs/releases/v2026.12.21.md), [the previous release note](ham/RELEASE-2026-12-15.md),
   and the change log [`CHANGELOG-HAM.md`](CHANGELOG-HAM.md)
-- [HAM versus mxcli](docs/HAM-VS-MXCLI.md): performance, features, gaps, with sources
+- [Mendix CLI route versus mxcli](docs/HAM-VS-MXCLI.md): performance, features, gaps, with sources
 - [`HAM-PORT.md`](HAM-PORT.md): what the fork changed and cut; [`LEAN.md`](LEAN.md): the lean cut
 - [`ROUTING-MENDIXCLI.md`](ROUTING-MENDIXCLI.md): Stage 5-7 file router; [`ROUTING.md`](ROUTING.md): per-role routing
 - [`skills/mendixcli-build-loop.md`](skills/mendixcli-build-loop.md), [`skills/mendixcli-gotchas.md`](skills/mendixcli-gotchas.md), [`skills/mendixcli-idioms.md`](skills/mendixcli-idioms.md)

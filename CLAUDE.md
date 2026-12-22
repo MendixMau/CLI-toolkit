@@ -1,4 +1,4 @@
-# mxcli-project-toolkit — Claude Context
+# Mendix Agent Harness — Claude Context
 
 > **Mendix CLI fork (branch `ham`, from 7d7594b0).** Stages P-4 run as written. Stages 5-7 run on Mendix CLI 0.9.0-beta (pinned, `ham/INSTALL-CLI.md`; new apps on Mendix 11.18 LTS, existing apps keep their version; MCP `read`/`apply` with Scheme, `mendix app check`, `mendix app build`, `mendix app test`): follow `skills/mendixcli-build-loop.md` and route with `ROUTING-MENDIXCLI.md`. Every mxcli/MDL/Studio Pro step below Stage 4 is replaced; what was cut and why is in `HAM-PORT.md`.
 

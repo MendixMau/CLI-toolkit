@@ -1,5 +1,8 @@
 # HAM port: the Mendix CLI fork of mxcli-project-toolkit
 
+> **Names.** The toolkit is **Mendix Agent Harness**, the harness layer. HAM is the former name of the engine, now Mendix CLI.
+> File, folder and repository names that contain `ham` are unchanged, so existing projects keep working.
+
 Branch `ham` of a local clone of mxcli-project-toolkit, forked at `7d7594b0` (2026-11-05). Caught up with upstream master `80e5a41` on 2026-12-04 and `75d3c932` on 2026-12-15 (see CHANGELOG-HAM.md). The first catch-up's merge commit was lost to a squash merge, so the histories still shared no commit; the 2026-12-15 merge commit has upstream as its second parent, and only a merge that keeps it (not a squash) lets the next sync be an ordinary `git merge`. It has no `origin` and
 is never pushed. The engine for Stages 5 to 7 is **Mendix CLI** (formerly HAM, command `mendix`; pinned to 0.9.0-beta and Mendix 11.18 since 2026-12-21, `ham/CLI-0.9-DIFF.md`; this paragraph describes the 11.16.1 port):
 `~/Mendix/engine/mendix-cli/mendix` (resolved by `project-bin/mendix-bin.sh`: `MENDIX_BIN`, then `MENDIX_ENGINE_DIR` default, then PATH), Java 25. Build and run need
