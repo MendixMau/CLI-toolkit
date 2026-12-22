@@ -30,7 +30,7 @@ Every default below is what the harness does when the call says nothing; what ea
    attempts and any reason it never wrote down. *How the brief covers it:* the review file
    carries the evidence, the diff carries the work, and the implementer's returned report must
    list every choice the brief did not dictate — require that line in every implementer brief.
-   **Every brief that drives the app or its tests also says:** "read `.mxcli/project-facts.md` first" (made by `bin/project-facts.sh --out .mxcli/project-facts.md` just before dispatch: ports, reset and restart scripts, e2e helper libs, secret key names, screenshot folders). It stops each helper re-discovering them.
+   **Every brief that drives the app or its tests also says**, by hand: the MCP server port (`.mendix-port`, not the app's port), the app URL (from the `start-app!` result), the `bin/` script names, `tests/lib.js`; a helper never starts or stops the app.
    Resume only when a finding needs the implementer's unwritten reasoning, and say why in the
    dispatch.
 4. **Coalesce notices per lane; a notice that needs nothing gets no turn of reply.** Dispatch a

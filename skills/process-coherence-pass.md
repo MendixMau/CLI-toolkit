@@ -138,7 +138,13 @@ checkpoints instead:
 `PROJECT.md` of modules proven by `module-review.md` CONFIRM since the last pass, and run this pass when it reaches
 2 (3 at most). The count is prose-only, so write the line "modules since last coherence pass: N" at every CONFIRM;
 that is what stops the moment being forgotten (the shape that took `gate-agent` to 0/21 invocations).
-The count never judges; that stays here. When a pass finishes, reset the line to 0.
+The count never judges; that stays here. When a pass finishes, reset the line to 0 and record it (the
+`coherence` obligation and `status.sh` read this file):
+
+```bash
+mkdir -p .claude/loop/coherence
+printf '%s\t%s\t%s\n' "$(date +%F)" "<modules covered>" "<N> findings" > .claude/loop/coherence/last-cluster-pass.tsv
+```
 
 - **Every N=2–3 modules** (a cluster), not only once at Stage 6. Waiting for the whole app means
   a composition defect planted in module 2 is only found after modules 3–10 have already built on
