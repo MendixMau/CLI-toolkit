@@ -134,6 +134,9 @@ FX="$FX0"; mkp one; echo check-pass > "$P/check"; echo apps-unsaved > "$P/apps";
 mkp one; : > "$P/held"; out="$(bash "$P/bin/warm-app.sh" check 07 2>&1)"; rc=$?
 [ $rc = 4 ] && grep -q "(check-build!) (app-diagnostics 'error 'storage)) through mcp__mendix__apply" <<<"$out" && ok "K8 the server is held: exit 4, names the call to make" || bad "K8 rc $rc" "$out"
 # git replaces the .mpr under the server (field: git checkout, the inode changed; two server saves, it did not).
+# This depends on the server holding the .mpr open: while it does, the old inode stays in use, so the file git puts in
+# its place cannot get the same number. Nothing holds the file here, so K13 writes the new file beside the old one and
+# moves it over: both exist at once, and the numbers differ. An rm and a rewrite could reuse the number and pass wrongly.
 mkp two; echo check-pass > "$P/check"; echo saved-by-the-server >> "$MPR"; out="$(bash "$P/bin/warm-app.sh" check 07 2>&1)"; a=$?
 echo pulled > "$MPR.new"; mv "$MPR.new" "$MPR"; out="$(bash "$P/bin/warm-app.sh" check 07 2>&1)"; rc=$?
 [ "$a$rc" = 02 ] && [ "$(grep -c check-build "$P/calls")" = 1 ] && grep -q 'REFUSED: the model files were replaced under the MCP server' <<<"$out" && ok "K13 a server save passes; a pull under the server is refused, nothing asked" || bad "K13 $a $rc" "$out"

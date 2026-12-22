@@ -85,10 +85,11 @@ jobs:
       - name: Canary (tests/canary/run.sh)
         run: bash tests/canary/run.sh ${{ inputs.measure && '--measure' || '' }} "$RUNNER_TEMP/canary-logs"
 
+      # Also in the job log: the REST API serves that, while the step summary and the artifact need a browser or blob storage.
       - name: Summary
         if: always()
         run: |
-          { echo '```'; cat "$RUNNER_TEMP/canary-logs/summary.txt"; echo; cat "$RUNNER_TEMP/canary-logs/timings.tsv"; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
+          { echo '```'; cat "$RUNNER_TEMP/canary-logs/summary.txt"; echo; cat "$RUNNER_TEMP/canary-logs/timings.tsv"; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY" || true
 
       - uses: actions/upload-artifact@v4
         if: always()
