@@ -1,0 +1,94 @@
+# The canary: a small real app built end to end with the toolkit as it stands on main (tests/canary/run.sh), after every
+# merge that touches the build path. Linux only: the cross-platform smoke covers install, build and package on the three
+# OSes; this one covers the build loop (MCP server, warm app, journeys in lanes, testflows, restart, a planted defect).
+# Not on pull requests: they already run checks.yml and the smoke; run it by hand on a branch with workflow_dispatch.
+name: canary
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "bin/**"
+      - "project-bin/**"
+      - "tests/canary/**"
+      - ".github/workflows/canary.yml"
+  workflow_dispatch:
+    inputs:
+      measure:
+        description: "Also measure reloads, testflows and lanes (about 7 minutes more)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: canary-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The pins of cross-platform-smoke.yml, and its toolchain cache key: change both files together.
+  MENDIX_CLI_VERSION: 0.9.0-beta
+  MENDIX_CLI_BASE: https://artifacts.rnd.mendix.com/mendix-cli
+  MENDIX_INSTALL_SH_SHA256: 3371db5b64480de77f4a8559a7bac98fa485723518bed8c2894cb90b4e10f023
+  MENDIX_TOOLCHAIN_VERSION: 11.18.0
+  PLAYWRIGHT_VERSION: 1.63.0
+
+jobs:
+  canary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Mendix CLI (pinned, installer checked against its sha256)
+        run: |
+          set -e
+          echo "MENDIX_HOME=$RUNNER_TEMP/mendix-home" >> "$GITHUB_ENV"; export MENDIX_HOME="$RUNNER_TEMP/mendix-home"
+          curl -fsSL "$MENDIX_CLI_BASE/$MENDIX_CLI_VERSION/install.sh" -o "$RUNNER_TEMP/install.sh"
+          echo "$MENDIX_INSTALL_SH_SHA256  $RUNNER_TEMP/install.sh" | sha256sum -c -
+          sh "$RUNNER_TEMP/install.sh" --version "$MENDIX_CLI_VERSION" --no-modify-path
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Restore the MxBuild toolchain cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ${{ runner.temp }}/mendix-home/toolchain
+            ${{ runner.temp }}/mendix-home/toolchains.txt
+          key: mxbuild-${{ runner.os }}-${{ runner.arch }}-${{ env.MENDIX_TOOLCHAIN_VERSION }}-cli${{ env.MENDIX_CLI_VERSION }}
+
+      - name: MxBuild 11.18.0 (nothing to download on a cache hit)
+        run: mendix toolchain download "$MENDIX_TOOLCHAIN_VERSION" && mendix toolchain list
+
+      - name: Playwright and Chromium, outside the checkout
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y >/dev/null
+          npm install --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION"
+          npx playwright install --with-deps chromium
+          echo "PLAYWRIGHT_PATH=$RUNNER_TEMP/pw/node_modules/playwright" >> "$GITHUB_ENV"
+
+      - name: Canary (tests/canary/run.sh)
+        run: bash tests/canary/run.sh ${{ inputs.measure && '--measure' || '' }} "$RUNNER_TEMP/canary-logs"
+
+      - name: Summary
+        if: always()
+        run: |
+          { echo '```'; cat "$RUNNER_TEMP/canary-logs/summary.txt"; echo; cat "$RUNNER_TEMP/canary-logs/timings.tsv"; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: canary-logs
+          path: ${{ runner.temp }}/canary-logs
+          if-no-files-found: warn
+          retention-days: 14
