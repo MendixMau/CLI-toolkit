@@ -1,7 +1,8 @@
 # Try HAM
 
-A short guide for your first run. The times and sizes here are **first estimates**: a fresh-install test is running
-now, and this page will change with what it finds.
+A short guide for your first run. The times, sizes and question count here were **measured** on a first-time tester
+run (2026-12-22, Linux x64, fresh home folder, a small app). Your own time is not in them: the run's agent answered its
+own questions.
 
 ## 1. What HAM is
 
@@ -15,21 +16,24 @@ like code.
   run yet ([Support matrix](../README.md#support-matrix)).
 - **An AI coding agent:** Claude Code is the one HAM is tested with. `mendix agents setup` also registers the CLI's
   MCP server with Codex, Copilot, Gemini and Claude Desktop, but HAM has not been run on those.
-- **Tools:** git, curl, Python 3, Node.js (for the Playwright journeys) and JDK 25 (Mendix 11.16 and later).
-  [`ham/INSTALL-CLI.md`](../ham/INSTALL-CLI.md) shows a JDK 25 install for Linux.
-- **Disk:** about 3 GB. The CLI is about 190 MB, MxBuild 11.18 an 820 MB download (about 1.6 GB on disk), plus the
-  JDK and a Playwright browser.
+- **JDK 25.** Mendix 11.16 and later build and run on Java 25; JDK 21 is not enough. Install it before
+  `init-project.sh`: [`ham/INSTALL-CLI.md`](../ham/INSTALL-CLI.md) shows a JDK 25 install for Linux (Ubuntu 24.04 has no
+  package for it).
+- **Tools:** git, curl, Python 3 and Node.js (for the Playwright journeys).
+- **Disk:** about 2.7 GB measured: MxBuild 11.18 1.6 GB (an 816 MB download), the JDK 0.4 GB plus its 0.2 GB archive,
+  the CLI 0.2 GB, then the app and its build output. Keep 3 GB free.
 - **No Docker on Linux.** The CLI builds and runs the app itself, on its built-in database. On macOS there is no
   MxBuild download: install Studio Pro 11.18, or use the container route (`bin/mendix-container.sh`, which does
   need Docker).
 - **A Mendix account** only if you want Marketplace modules: you download those by hand from the Marketplace.
 
-## 3. Install (about 5 minutes)
+## 3. Install (a few minutes)
 
 These are the README's commands, pinned to Mendix CLI 0.9.0-beta:
 
 ```sh
 curl -fsSL https://artifacts.rnd.mendix.com/mendix-cli/channels/install.sh | sh -s -- --version 0.9.0-beta
+export PATH="$HOME/.local/bin:$PATH"                 # the installer edits your shell profile; this shell needs it now
 git clone https://github.com/MendixMau/ham-toolkit.git ~/Mendix/ham-toolkit
 ~/Mendix/ham-toolkit/bin/doctor.sh --install         # MxBuild and agent setup: prints its plan, then asks
 ~/Mendix/ham-toolkit/bin/init-project.sh ~/work/my-app --blank MyApp
@@ -57,9 +61,11 @@ What to expect:
   browser.
 - **The decisions** land in `PROJECT.md`, each marked `CONFIRMED` (you said so) or `ASSUMED` (you delegated it).
 
-**Time (first estimate):** plan 30 to 60 minutes of your own time to get through the questions up to a signed build
-plan. The build and test stages then run on their own for hours: the smallest field build, a 2-module approval app,
-took 4 to 9 hours of agent time.
+**Time (measured):** on the tester run, a small app (one entity, two pages, three microflows, two roles) took
+**11.5 minutes** from opening the README to the app running on `localhost:8080`, and **12 minutes** to its journeys
+passing (2 of 2). The agent asked **about 34 questions**, 16 of them at kickoff, and answered them itself; you answer
+them, and read the design and the build plan, so add your own time (not measured). A bigger app runs for hours: the
+smallest field build, a 2-module approval app, took 4 to 9 hours of agent time.
 
 **Unattended:** put `Interview mode: auto` in `PROJECT.md`. The agent then records every decision as `ASSUMED`, and
 the run ends at a release candidate for a person to confirm.
