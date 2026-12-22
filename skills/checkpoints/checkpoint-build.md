@@ -118,8 +118,9 @@ developer may change any cell in the same answer:
 > at 1280 and one run of the journeys that reach it. The full journey set and the 390 + 1280 LOOK run
 > at module close. Write `affected` in the first row to run touched tests per change;
 > `Pipeline mode: high-quality` runs them per change too.
-> `affected` = what the change touched and its callers (`(usages 'M.Flow)`); `module` = the
-> module's own; `full` = everything once; `none` = skip.
+> `affected` = what the change touched and its callers (`testing-shape.md` §3, the subject set); `module` = every
+> proof the plan gives the module, once (`node bin/journeys-run.js --module <M>`); `full` = everything once
+> (`--module all`); `none` = skip.
 > Build complete = you say the app is ready for UAT or production; I do not declare it alone.
 > Say 'run everything' any time.
 > Unit tests: only flows you name, written while the logic is fresh (writing is not running), a
@@ -128,8 +129,7 @@ developer may change any cell in the same answer:
 
 **Record as:** `PROJECT.md` → `## Test strategy`, the table plus a `Status` column (`CONFIRMED`, or
 `ASSUMED` in auto mode); each named flow goes in its module brief as `Unit flows:` (`- ACT_X: reason`). Unit cells are scopes.
-Lead and helper briefs follow it (`testing-shape.md` §3); no section: these defaults, and gate-check 5 warns.
-Under the table write `Test guard: on`: the test commands then refuse a repeat or unnamed run (`testing-shape.md` §3).
+No section: these defaults. `Test guard: on` under the table refuses repeated test runs (`testing-shape.md` §3).
 Unit is **off** unless `Unit tests default: yes` (absent = no) or a brief lists `Unit flows:`
 (`Unit modules:` / `Unit tests: yes` still flip a whole module); the Unit cell is a scope only.
 At build end ask "full run now?", a confirmation, not a decision.

@@ -13,8 +13,7 @@
 #   MX_M2EE_PASSWORD (admin API, default = MX_ADMIN_PASSWORD), MX_APP_PORT (8080, written as runtime.http.port),
 #   MX_CONF_EXTRA (extra HOCON lines, newline separated). The security level is the MODEL's (init-project --blank sets CheckEverything).
 # A directory is used in place; a zip is unzipped to <zip dir>/<zip name>.run (replaced if present).
-# Start: bin/start in the background, log <package>/log/start.out (0600), waits up to 180 s for HTTP on MX_APP_PORT, and
-# stops waiting when that process has ended.
+# Start: bin/start in the background, log <package>/log/start.out (0600), waits up to 180 s for HTTP on MX_APP_PORT.
 # Exit: 0 started (or --no-start: configured) · 1 started but nothing answered · 2 usage / missing input.
 #
 # Format (read from a real 11.16.1 package, etc/example.conf): HOCON. bin/start loads etc/Default, which includes
@@ -96,7 +95,6 @@ port=${MX_APP_PORT:-8080}; i=0
 while [ $i -lt 180 ]; do
   c=$(curl -s -m 3 -o /dev/null -w '%{http_code}' "http://127.0.0.1:$port/" 2>/dev/null)
   case "$c" in 2??|3??|401|403) echo "mendix-postgres-run: answering on http://127.0.0.1:$port/ (HTTP $c, pid $(cat "$dir/log/start.pid"))"; exit 0 ;; esac
-  kill -0 "$(cat "$dir/log/start.pid" 2>/dev/null)" 2>/dev/null || { why="bin/start ended after $i s"; break; }
   sleep 2; i=$((i+2)); done
-echo "mendix-postgres-run: nothing answered on $port (${why:-waited 180 s}); last log lines:" >&2
+echo "mendix-postgres-run: nothing answered on $port after 180 s; last log lines:" >&2
 tail -15 "$dir/log/start.out" | sed -E 's/((assword|PASSWORD)[ ]*[=:][ ]*)[^ ,)"]+/\1<redacted>/g' >&2; exit 1

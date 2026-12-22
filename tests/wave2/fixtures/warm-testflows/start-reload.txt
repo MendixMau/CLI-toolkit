@@ -1,0 +1,1 @@
+(apply (revisions 1 1) (value (app-started (state running) (url "http://localhost:8080/") (applied reload) (security CheckEverything) (sign-in (administrator "MxAdmin") (demo "canary_clerk") (demo "canary_viewer")))))

@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""model-impact.py — read a Mendix MPR v2 model straight from disk (no Mendix CLI) for bin/fast-look.sh.
+"""model-impact.py — read a Mendix MPR v2 model straight from disk (no Mendix CLI) for bin/fast-look.sh
+and bin/warm-app.sh test.
 
   model-impact.py inventory <app-dir> [--module M[,M2]]      pages to look at, as JSON (stdout)
+  model-impact.py testflows <app-dir>                         the testflows on disk, one qualified name per line
+                                                              (excluded and Marketplace ones left out)
   model-impact.py diff <base-app-dir> <head-app-dir> [--files changed.txt] [--scss-diff scss.diff --scss-root <dir>]
   model-impact.py git <project-root> <base-ref>               diff the working tree against <base-ref>
                                                               (git archive of the base model; changed files and
@@ -195,6 +198,11 @@ def inventory(app, modules=None):
     mods = sorted({u['name'] for u in U.values() if u['type'] == 'Projects$ModuleImpl' and not u['doc'].get('FromAppStore')})
     return dict(seconds=round(time.time() - t0, 2), app=os.path.basename(find_mpr(app))[:-4], modules=mods, pages=pages,
                 userRoles=user_roles, demoUsers=demo, defaultUrl=url)
+
+
+def testflows(app):
+    return sorted(u['qname'] for u in tree(app).values() if u['type'] == 'Microflows$Testflow' and u['hash'] is not None
+                  and not u['doc'].get('Excluded') and not u['appstore'])
 
 
 # ---------- diff ----------
@@ -454,6 +462,8 @@ def main(a):
         mods = None
         if '--module' in a: mods = set(a[a.index('--module') + 1].split(','))
         out = inventory(a[1], mods)
+    elif len(a) >= 2 and a[0] == 'testflows':
+        print('\n'.join(testflows(a[1]))); return 0
     elif len(a) >= 3 and a[0] == 'diff':
         files = []; sd = ''
         if '--files' in a:

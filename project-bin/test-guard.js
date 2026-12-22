@@ -1,13 +1,17 @@
 #!/usr/bin/env node
-// test-guard.js — keeps a build from testing too much. Installed as bin/test-guard.js; used by bin/journeys-run.js and
-// bin/mendix-gate.sh test (skills/testing-shape.md §3 "The test guard"). Also: node bin/test-guard.js report.
-// PROJECT.md: a line `Test guard: on` makes it refuse (exit 3 in the gate, 2 in journeys-run); no line = it only warns;
-// `off` = it does nothing. `Test minutes per row: N` sets the limit (10). When on, it refuses: a run that names neither
-// --row <id> nor --close <Module>; a whole set for a row; a row past its minutes; a test that passed on the same app
-// and test code; a second whole run of one module close (when the first had a PASS); a second run while one is going.
-// --why "<reason>" overrules every refusal and is written down. No log yet, or no model found: nothing counts as passed.
+// test-guard.js — keeps a build from testing too much. Installed as bin/test-guard.js; asked by bin/journeys-run.js and
+// bin/mendix-gate.sh test (skills/testing-shape.md §3 "The test guard"). Also: node bin/test-guard.js report (minutes per row).
+// Works only with a line `Test guard: on` in PROJECT.md. `Test minutes per row: N` sets the limit (10). It refuses:
+//   a test that passed on the same app and test code; a second --module run on the same app and test code (when the first
+//   had a PASS; the red and NOT RUN ids then run by id); a row past its minutes; a run while another is going; a run
+//   that names neither --row <id> nor --module <M>, because its minutes would count for no row. Ids that a --module run
+//   already covered need no name: they are that close's re-run.
+// --why "<reason>" overrules every refusal and is written down. Refused = exit 3 here, 2 from the two callers.
+// It fails open: without that line, a model or this file (or node), tests run as before. Without a log yet it refuses
+// nothing and starts the log.
 // Log: docs/progress/TEST-TIME.tsv (started, row, test, result, seconds, fingerprint, why).
 // Lock: one file in the OS temp dir (MXTK_TEST_LOCK overrides) holding the runner's pid; a dead pid does not hold it.
+// MXTK_TEST_GUARD_PARENT: set by a --module run for the plan's Run commands, which are part of that run: not asked again.
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto');
 const HEAD = 'started\trow\ttest\tresult\tseconds\tfingerprint\twhy\n';
@@ -15,7 +19,7 @@ const lockFile = () => process.env.MXTK_TEST_LOCK || path.join(os.tmpdir(), 'mxt
 const logFile = root => path.join(root, 'docs/progress/TEST-TIME.tsv');
 const read = f => { try { return fs.readFileSync(f, 'utf8'); } catch (e) { return ''; } };
 const rows = root => read(logFile(root)).split(/\r?\n/).slice(1).filter(Boolean).map(l => {
-  const [started, row, test, result, seconds, fp, why] = l.split('\t');
+  const [started, row = '', test = '', result, seconds, fp, why = ''] = l.split('\t');
   return { started, row, test, result, seconds: Number(seconds) || 0, fp, why };
 });
 // Tests that ran together share a start time and count once.
@@ -27,7 +31,7 @@ function used(all, row) {
 function settings(root) {
   const t = read(path.join(root, 'PROJECT.md'));
   const line = label => (t.match(new RegExp('^[ \\t>*-]*' + label + '[ \\t*]*:[ \\t*`]*([A-Za-z0-9]+)', 'im')) || [])[1];
-  return { mode: (line('Test guard') || 'warn').toLowerCase(), minutes: Number(line('Test minutes per row')) || 10 };
+  return { on: /^on$/i.test(line('Test guard') || ''), minutes: Number(line('Test minutes per row')) || 10 };
 }
 // What is under test: the saved model and app sources (of every app of the project) plus the test code.
 // '' = no model found, and then nothing is ever "already passed".
@@ -56,7 +60,7 @@ function fingerprint(root, apps, extra) {
     for (const s of ['theme', 'themesource', 'javasource', 'javascriptsource', 'widgets', 'userlib', 'resources']) walk(path.join(d, s), /./, add);
   }
   if (!model) return '';
-  walk(path.join(root, 'tests'), /\.[cm]?[jt]s$/, add);
+  walk(path.join(root, 'tests'), /\.([cm]?[jt]s|sh|py)$/, add);
   for (const f of extra || []) add(f);
   return h.digest('hex').slice(0, 12);
 }
@@ -75,36 +79,39 @@ function takeLock(pid) {
 }
 const freeLock = pid => { try { if (Number(read(lockFile())) === pid) fs.unlinkSync(lockFile()); } catch (e) { /* gone */ } };
 
-// o: { root, runner: 'journey'|'testflow', names: [], full: bool (the whole set), row, close, why, apps, files, pid }
-// -> { ok, lines: [messages], run: state for end() }
+// o: { root, runner: 'journey'|'testflow', names: [], full: bool (a whole module close), row, module, why, apps, files, pid }
+// -> { ok, lines: [messages], run: state for end(), null = not guarded }
 function begin(o) {
-  const set = settings(o.root);
-  if (set.mode === 'off') return { ok: true, lines: [], run: null };
+  const open = { ok: true, lines: [], run: null }, set = settings(o.root);
+  if (!set.on || process.env.MXTK_TEST_GUARD_PARENT) return open;
+  const fp = fingerprint(o.root, o.apps, o.files);
+  if (!fp) return { ...open, lines: ['test-guard: no model found: this run is not guarded'] };
   const pid = o.pid || process.pid, why = String(o.why || '').replace(/\s+/g, ' ').trim();
-  const row = o.close ? 'close:' + o.close : (o.row || '-');
   const tests = (o.names.length ? o.names : ['*']).map(n => o.runner + ':' + n);
-  const fp = fingerprint(o.root, o.apps, o.files), all = rows(o.root), no = [];
+  const first = !fs.existsSync(logFile(o.root)), all = rows(o.root), no = [];
+  let row = o.module ? 'close:' + o.module.toLowerCase() : (o.row || '-');
+  if (row === '-') { const c = tests.map(t => all.filter(l => l.test === t && l.row.startsWith('close:')).pop()); if (c.every(Boolean)) row = c[0].row; }
   const holder = takeLock(pid);
   if (holder) no.push(`another test run is going (pid ${holder > 0 ? holder : '?'}, ${lockFile()}): wait for it to end`);
-  if (row === '-') no.push('the run names neither its row nor the module it closes: add --row <id> or --close <Module>');
-  else if (!o.close) {
-    if (o.full) no.push(`row ${row} asks for the whole set: a row runs only what its change touches, so name those tests (the whole set runs once, with --close <Module>)`);
-    const u = used(all, row);
-    if (u >= set.minutes * 60) no.push(`row ${row} has used ${Math.floor(u / 60)} minutes of testing, the limit is ${set.minutes}: record an unreliable check as open and move on`);
+  if (row === '-') no.push('the run names neither its row nor the module it closes: add --row <id> or --module <M>');
+  else if (!row.startsWith('close:') && used(all, row) >= set.minutes * 60) {
+    no.push(`row ${row} has used ${Math.floor(used(all, row) / 60)} minutes of testing, the limit is ${set.minutes}: record an unreliable check as open and move on`);
   }
-  if (o.close && o.full) {   // the one whole run of a module close: it repeats what rows ran, on purpose
-    const before = all.find(l => l.row === row && l.result === 'PASS' && l.test.startsWith(o.runner + ':') && String(l.why).startsWith('[full]'));
-    if (before) no.push(`module ${o.close} had its whole run at ${before.started}: run only the tests that failed, by name`);
-  } else if (fp) {
+  if (o.module && o.full) {   // the one full run of a module close: it repeats what rows ran, on purpose
+    const before = all.find(l => l.row === row && l.fp === fp && l.result === 'PASS' && l.test.startsWith(o.runner + ':') && l.why.startsWith('[full]'));
+    if (before) no.push(`module ${o.module} had its full run on this app and test code at ${before.started}: run only what was red or NOT RUN, by id`);
+  } else {
     const done = tests.filter(t => { const l = all.filter(x => x.test === t && x.fp === fp && x.result !== 'NONE').pop(); return l && l.result === 'PASS'; });
     if (done.length) no.push(`already passed on this app and test code: ${done.map(t => t.slice(o.runner.length + 1)).join(', ')}`);
   }
-  const refused = set.mode === 'on' && !why && no.length > 0;
-  const lines = no.map(m => (refused ? 'test-guard: REFUSED: ' : why ? 'test-guard: overruled (--why): ' : 'test-guard: WARN: ') + m);
-  if (refused) lines.push('test-guard: nothing ran. --why "<reason>" overrules this and is written down.');
-  else if (no.length && set.mode !== 'on') lines.push('test-guard: warning only; a line `Test guard: on` in PROJECT.md makes these refusals.');
-  if (refused) { if (!holder) freeLock(pid); return { ok: false, lines, run: null }; }
-  return { ok: true, lines, run: { pid, row, tests, fp, full: !!(o.close && o.full), why, started: new Date().toISOString() } };
+  const refused = !first && !why && no.length > 0;
+  const lines = no.map(m => (refused ? 'test-guard: REFUSED: ' : why ? 'test-guard: overruled (--why): ' : 'test-guard: WARN (no log yet, so not refused): ') + m);
+  if (refused) {
+    lines.push('test-guard: nothing ran. --why "<reason>" overrules this and is written down.');
+    if (!holder) freeLock(pid);
+    return { ok: false, lines, run: null };
+  }
+  return { ok: true, lines, run: { pid, row, tests, fp, full: !!(o.module && o.full), why, started: new Date().toISOString() } };
 }
 // results: 'PASS'|'FAIL'|'NONE' for all, or { name: result }. seconds: the wall time of the run.
 function end(root, run, results, seconds) {
@@ -130,7 +137,7 @@ function main(argv) {
   o.root = path.resolve(o.root); o.pid = Number(o.pid) || process.ppid;
   const state = `${lockFile()}.${o.pid}`;
   if (what === 'begin') {
-    o.full = !o.names.length || (o.names.length === 1 && o.names[0] === o.close);
+    o.full = !o.names.length || (o.names.length === 1 && o.names[0] === o.module);
     const g = begin(o);
     for (const l of g.lines) console.log(l);
     try { fs.writeFileSync(state, JSON.stringify(g.run)); } catch (e) { /* the run goes unlogged */ }
@@ -145,7 +152,7 @@ function main(argv) {
     for (const r of new Set(all.map(l => l.row))) console.log(`${r}\t${(used(all, r) / 60).toFixed(1)} min`);
     return 0;
   }
-  console.error('usage: node bin/test-guard.js report | begin --runner <r> [--row R|--close M] [--why W] [-- names] | end --result PASS|FAIL|NONE --seconds S');
+  console.error('usage: node bin/test-guard.js report | begin --runner <r> [--row R|--module M] [--why W] [-- names] | end --result PASS|FAIL|NONE --seconds S');
   return 2;
 }
 if (require.main === module) process.exitCode = main(process.argv.slice(2));

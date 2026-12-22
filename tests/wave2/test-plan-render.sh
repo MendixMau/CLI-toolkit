@@ -101,7 +101,6 @@ n="$(ls "$d/docs/briefs" | grep -c .)"
 [ "$n" = 20 ] && ok "20 briefs (BUILD/FIX rows and rows with claims)" || bad "expected 20 briefs, got $n"
 mx=0; for f in "$d"/docs/briefs/*.md; do w="$(wc -w < "$f" | tr -d ' ')"; [ "$w" -gt "$mx" ] && mx="$w"; done
 [ "$mx" -le 2000 ] && ok "largest brief $mx words (<= 2,000)" || bad "brief over budget: $mx"
-grep -q 'with `--row 09`; never the whole set' "$d/docs/briefs/09.md" && ok "brief 09 carries its test scope" || bad "brief 09 has no test scope line"
 grep -q '^| ACT_Step_Approve/Reject | — | Approver | Director |' "$d/docs/briefs/09.md" && grep -q '^- UC-03 Submit request: T-02, T-03' "$d/docs/briefs/09.md" \
   && ok "row 09: access cell and tests" || bad "row 09 brief content"
 

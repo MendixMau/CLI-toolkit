@@ -18,7 +18,7 @@
 #          PENDING (exit 3), never green. Exit 1: FAIL with each failed/errored test and its assertion message. Exit 3
 #          (a named testflow does not exist) or any other code: COULD NOT RUN (exit 2). One runtime at a time: the run
 #          uses the configuration's ports (MXTK_TEST_CONFIGURATION names one), so stop the warm app first if they clash.
-#          --row <id> | --close <Module> say what the run is for, --why "<reason>" overrules bin/test-guard.js (header
+#          --row <id> | --module <Module> say what the run is for, --why "<reason>" overrules bin/test-guard.js (header
 #          there; `Test guard: on` in PROJECT.md makes it refuse). A refusal is exit 2 and writes no GATE-LOG row.
 #   upgrade <version>  `mendix app convert --target-version <version> -p` (0.0.11: --to) on the app folder, then deletes
 #          .mendix-cache/cli/cache (after an in-place convert 0.9.0-beta refused writes to the app's own modules as
@@ -58,8 +58,6 @@
 # A script run's exit 0 is never "clean": a saved transaction that adds errors exits 0, and a security gap showed only as
 # a warning in its report (CW8437) while app check and MxBuild found 21 CE2729 errors. The check gate is the full
 # `app check`, after every row (SPIKE-118, 0.9.0-beta).
-# TEST SCOPE: after a PASS of `check <row>` one "row <row> owes" line says which tests the row has to run (by PROJECT.md
-# `Pipeline mode:`), and, from bin/model-impact.py against HEAD, the pages the uncommitted change reaches.
 # MERGE MARKER: check and build FAIL, before the CLI runs, while a `modeler-merge-marker` file sits beside the .mpr
 # the gate resolved (find_project_mpr: ./, app/, apps/<App>/ or MENDIX_PROJECT). `mendix legacy merge` (0.0.7: `merge`) writes that 0-byte
 # file on a conflict it cannot resolve (exit 2, "1 conflict left in MINE, which keeps mine's side"); `mendix check`
@@ -230,12 +228,12 @@ fi
 [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ] || export MENDIX_STUDIO_PRO_ROOT
 if command -v find_project_mpr >/dev/null 2>&1; then mpr=$(find_project_mpr "$root"); else mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr "$root"/app/*.mpr 2>/dev/null | head -1)}; fi  # an older, project-edited mendix-bin.sh lacks find_project_mpr
 what=${1:-}; shift 2>/dev/null
-row="-"; keep=0; run=0; dms="#f"; body=0; tests=""; tcfg=${MXTK_TEST_CONFIGURATION:-}; nextcfg=0; trow=""; tclose=""; twhy=""; val=""
+row="-"; keep=0; run=0; dms="#f"; body=0; tests=""; tcfg=${MXTK_TEST_CONFIGURATION:-}; nextcfg=0; trow=""; tmod=""; twhy=""; val=""
 for a in "$@"; do
   if [ $nextcfg = 1 ]; then tcfg=$a; nextcfg=0; continue; fi
-  case "$val" in row) trow=$a; val=""; continue ;; close) tclose=$a; val=""; continue ;; why) twhy=$a; val=""; continue ;; esac
+  case "$val" in row) trow=$a; val=""; continue ;; module) tmod=$a; val=""; continue ;; why) twhy=$a; val=""; continue ;; esac
   case "$a" in --keep) keep=1 ;; --run) run=1 ;; --domain-models) dms="#t" ;; --body) body=1 ;; --configuration) nextcfg=1 ;;
-    --row|--close|--why) val=${a#--} ;;
+    --row|--module|--why) val=${a#--} ;;
     *) row=$a; tests="$tests $a" ;; esac
 done
 command -v mendix_scm >/dev/null 2>&1 || mendix_scm() { sed 's/(diagnostics /(diagnostics-of /g'; }  # an older mendix-bin.sh: 0.0.7
@@ -256,27 +254,11 @@ merge_marker() {  # merge_marker <gate>: FAIL (one line + a GATE-LOG note) while
   note "$1" FAIL 0; return 1
 }
 
-print_scope() {  # header, "TEST SCOPE". Only for check|all of a named row; it never changes the gate's result.
-  case "$what" in check|all) ;; *) return 0 ;; esac
-  case "$row" in -|*release) return 0 ;; esac
-  case "$(grep -iE '^[[:space:]>*-]*Pipeline mode[[:space:]*]*:' "$root/PROJECT.md" 2>/dev/null | head -1)" in
-    *high-speed*) echo "row $row owes: this check gate only (Pipeline mode high-speed); tests run at module close." ;;
-    *high-quality*) echo "row $row owes: this check gate; for a changed page or flow also the LOOK at 1280 and 390 and the journeys that reach it, once (node bin/journeys-run.js --row $row <ids>). Never the whole set." ;;
-    *) echo "row $row owes: this check gate; a changed page also one LOOK and the journeys that reach it, once (node bin/journeys-run.js --row $row <ids>). Everything else waits for module close." ;;
-  esac
-  [ -f "$(dirname "$0")/model-impact.py" ] && _spy=$(find_py) && git -C "$root" rev-parse --verify -q HEAD >/dev/null 2>&1 || return 0
-  "$_spy" "$(dirname "$0")/model-impact.py" git "$root" HEAD 2>/dev/null | "$_spy" -c 'import json,sys
-d = json.load(sys.stdin); m = d["must_review"]
-if d["full_pass"]: print("  shared change (%s): note it for the module close run; no reason to run everything now" % d["full_pass"][0])
-elif m: print("  pages this change reaches: %s%s" % (", ".join(m[:8]), " and %d more" % (len(m) - 8) if len(m) > 8 else ""))' 2>/dev/null
-  return 0
-}
-
 do_check() {
   merge_marker check || return 1
   t0=$(date +%s); out=$("$MENDIX" ${MX_CHECK:-check} "$mpr" --gnu --fail-on error 2>&1); rc=$?; t=$(( $(date +%s) - t0 ))
   sum=$(echo "$out" | grep -E 'mendix (app )?check: diagnostics|The app contains' | tail -1)
-  if [ $rc -eq 0 ]; then echo "GATE check PASS: $sum"; note check PASS "$t"; print_scope; return 0; fi
+  if [ $rc -eq 0 ]; then echo "GATE check PASS: $sum"; note check PASS "$t"; return 0; fi
   if [ $rc -eq 1 ]; then echo "GATE check FAIL: $sum"; echo "$out" | grep -E ': error: ' | head -40; note check FAIL "$t"; return 1; fi
   echo "GATE check COULD NOT RUN (exit $rc):"; echo "$out" | tail -20; note check FAULT "$t"; return 2
 }
@@ -439,7 +421,7 @@ do_test() {
   guard="$(dirname "$0")/test-guard.js"; gpid=$(cat "/proc/$$/winpid" 2>/dev/null || echo $$)  # winpid: Git Bash, where node sees the Windows pid
   if [ -f "$guard" ] && command -v node >/dev/null 2>&1; then
     # shellcheck disable=SC2086
-    node "$guard" begin --runner testflow --root "$root" --app "$(dirname "$mpr")" --pid "$gpid" ${trow:+--row "$trow"} ${tclose:+--close "$tclose"} ${twhy:+--why "$twhy"} -- $tests
+    node "$guard" begin --runner testflow --root "$root" --app "$(dirname "$mpr")" --pid "$gpid" ${trow:+--row "$trow"} ${tmod:+--module "$tmod"} ${twhy:+--why "$twhy"} -- $tests
     [ $? -ne 3 ] || return 2
   else
     guard=""; grep -qiE '^[[:space:]>*-]*Test guard[[:space:]*]*:[[:space:]*`]*on' "$root/PROJECT.md" 2>/dev/null \
@@ -545,5 +527,5 @@ case "$what" in
   upgrade) do_upgrade ;;
   all) do_check || exit $?; do_build ;;
   layout) do_layout ;;
-  *) echo "usage: $0 check|build|all|layout [<row>] [--keep] [--run] [--domain-models] [--body] | test [<Module>|<Module.TEST_x>]... [--row <id>|--close <Module>] [--why <reason>] [--configuration <name>] | upgrade <version>" >&2; exit 2 ;;
+  *) echo "usage: $0 check|build|all|layout [<row>] [--keep] [--run] [--domain-models] [--body] | test [<Module>|<Module.TEST_x>]... [--row <id>|--module <Module>] [--why <reason>] [--configuration <name>] | upgrade <version>" >&2; exit 2 ;;
 esac
