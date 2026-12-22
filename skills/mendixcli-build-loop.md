@@ -215,7 +215,7 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   `module-review.md` app-wide, with the test-agent and review-agent above. Gate: `bin/gate-check.sh <root> 6`.
   There is no DB assertion instrument on the built-in database: the data rung reads back in the UI as a second role.
   Once before Stage 6 closes, run the journeys after a start on an EMPTY database (a fresh clone, or `(stop-app!)`
-  then `(start-app! 'fresh-data)`; 11.16: a bare `(start-app!)`. On 0.9 a bare start keeps the data): a fresh-clone run found an after-startup flow
+  then `(start-app! 'fresh-data)`, ignored while the app runs; 11.16: a bare `(start-app!)`, which on 0.0.11 and 0.9 keeps the data): a fresh-clone run found an after-startup flow
   that failed there ("The password cannot be empty", exit 101) which every start on the build's own data had hidden.
 - Before any READY line or fix-round close: `learned-ham-runs.md` §4-7; a code or runtime symptom no baseline row explains: `mendixcli-traps.md`.
 - Stage 7 (greenfield = close, migration = cutover decision): `bin/mendix-gate.sh build release --keep` produces the

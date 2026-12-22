@@ -155,7 +155,7 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
   `tools/mfconst-sync.scm` when present), then `(save!)` alone, or the next start exits 104 again.
 - `start-app!` in `run-lisp` on 11.16.0/11.16.1 (B-6): moved to `ham/CLI-0.9-DIFF.md` ("Moved here").
 - **The normal start keeps the data** (lead only). 0.x (0.0.11, 0.9): `(start-app!)` (keeping data is the default; 0.0.11 refuses `'keep-data`,
-  MML2002; 0.9 empties it with `'fresh-data`), answering `applied reload` ~7 s, `restart` ~20 s, `styling` 0.4 s. 11.16.x: `(start-app! 'keep-data)`;
+  MML2002; both empty it with `'fresh-data`, ignored while the app runs), answering `applied reload` ~7 s, `restart` ~20 s, `styling` 0.4 s. 11.16.x: `(start-app! 'keep-data)`;
   a bare `(start-app!)` there empties the database (`ham/SMOKE-LINUX-11.16.1.md`). The first start builds (~10-60 s). It needs the saved project: `(save!)` first. It returned the
   sign-in accounts WITH PASSWORDS on 11.16.0 (on 11.16.1 the result lists only the user names, no passwords: V 11.16.1): summarise the result (URL, applied), never paste it into a file, report or commit.
   `(app-status)`, `(app-log 'error)`, `(stop-app!)`. Run dir and log: `.mendix-cache/cli/run/`. (V 11.16)
@@ -172,7 +172,7 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
   keep at most one enabled for local runs. (rc.2)
 - **Trial runtime licence**: 6 concurrent sessions; Playwright runs that skip sign-out leak them → HTTP 560 at
   sign-in. The journey lib signs out; on 0.0.7-beta the seats survive a data-keeping restart: only an empty-database start
-  (`(stop-app!)`, then 0.9: `(start-app! 'fresh-data)`; 11.16: `(start-app!)`) frees them (sampleappb). (rc.10)
+  (`(stop-app!)`, then 0.0.11 and 0.9: `(start-app! 'fresh-data)`; 11.16: `(start-app!)`) frees them (sampleappb). (rc.10)
 - A project-root `package.json` with `"type": "commonjs"` breaks MxBuild's web bundle: keep Playwright in `tests/`
   with its own package.json. (rc.10) A preinstalled Playwright (cloud containers) is used as is: no `npm install`, which
   adds a version whose browsers are not installed (sampleappa); init and sync say which one node resolves.
