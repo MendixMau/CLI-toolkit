@@ -2336,6 +2336,14 @@ EOF
   fi
 }
 
+# Appended to the Stage 5 line, never a verdict of its own: without the section nothing says what is tested when, and
+# one build tested a row about three times as long as it built it (2026-12-22). Silent when there is no register to read.
+test_strategy_warn() {
+  [ -n "$REGISTER" ] && [ -f "$REGISTER" ] || return 0
+  grep -qiE '^##+[[:space:]]+Test strategy' "$REGISTER" && return 0
+  printf ' · ⚠ WARN: no "## Test strategy" in %s: ask it (skills/checkpoints/checkpoint-build.md) and add "Test guard: on"' "${REGISTER##*/}"
+}
+
 # The one test for "is there a test surface?" — check_stage_6 and the dashboard's Surface
 # column both call it, so the gate and the column cannot disagree about one file (#233).
 # Accepts test-report.html (root or reports/, project or analysis base) OR the harness pair
@@ -4327,7 +4335,7 @@ for stage in "${STAGE_NAMES[@]}"; do
     2) result="$(check_stage_2)" ;;
     3) result="$(check_stage_3)" ;;
     4) result="$(check_stage_4)" ;;
-    5) result="$(check_stage_5)" ;;
+    5) result="$(check_stage_5)$(test_strategy_warn)" ;;
     6) result="$(check_stage_6)" ;;
     7) result="$(check_stage_7)" ;;
     *) result="$(check_stage_manual)" ;;

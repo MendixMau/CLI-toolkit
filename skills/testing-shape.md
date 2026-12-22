@@ -137,6 +137,11 @@ screenshots, the journey report — and **never re-run** what the implementer al
 recorded. A reviewer who doubts an artifact says which claim it fails to prove; that is a finding,
 not a second run.
 
+**The test guard** (`bin/test-guard.js`, asked by `bin/journeys-run.js` and `bin/mendix-gate.sh test`): name each run
+with `--row <id>` or `--close <Module>`. With `Test guard: on` in PROJECT.md it refuses a test that already passed on the
+same app, a whole set for a row, a row past `Test minutes per row:` (10), a second whole run of one module close and a
+second run at once; no line = it warns. `--why "<reason>"` overrules and is logged. `node tests/journeys.js` bypasses it.
+
 **Each project picks what runs when** at CAC-5: PROJECT.md `## Test strategy` (`checkpoint-build.md`;
 defaults `none` per change, `module`, `full`). Unit is off unless named (`Unit modules:`/`Unit flows:`).
 Never at batch close, after a fix, or because a change "felt wide".

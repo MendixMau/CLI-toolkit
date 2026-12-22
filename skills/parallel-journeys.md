@@ -100,7 +100,7 @@ donate 100, assert on that item): it needs no key at all.
 
 ```
 node bin/journeys-run.js --plan                 # the lanes and the tail, from the tags and the last measured times
-node bin/journeys-run.js [--lanes N] [ids...]   # default --lanes auto = min(CPUs, free RAM / 700 MB, budget, groups)
+node bin/journeys-run.js --row <id>|--close <Module> [--lanes N] [ids...]   # default --lanes auto = min(CPUs, free RAM / 700 MB, budget, groups)
 ```
 
 Before the run it reads `(app-users)` (one MCP client at a time: nothing else may hold the server) and lowers the budget

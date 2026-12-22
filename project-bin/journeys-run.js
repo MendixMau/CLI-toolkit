@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // journeys-run.js — run the project's journeys in lanes at once, under the licence's session cap. Installed as bin/journeys-run.js.
 //
-//   node bin/journeys-run.js [--lanes N|auto] [--budget 5] [--restore seed | --no-restore] [--plan] [--file tests/journeys.js] [ids...]
+//   node bin/journeys-run.js [--row <id> | --close <Module>] [--why "<reason>"] [--lanes N|auto] [--budget 5]
+//                            [--restore seed | --no-restore] [--plan] [--file tests/journeys.js] [ids...]
+// bin/test-guard.js decides whether the run is needed (its header); ids given = those only, none = the whole set.
 //
 // The journeys file exports its journeys and what each one touches (skills/parallel-journeys.md):
 //   module.exports = { T, TAGS };                 T['T-03'] = async () => { ... }   (guard its own main: require.main === module)
@@ -37,6 +39,7 @@ function parseArgs(argv) {
     else if (a === '--no-restore') o.restore = '';
     else if (a === '--plan') o.plan = true;
     else if (a === '--file') o.file = path.resolve(argv[++i]);
+    else if (a === '--row' || a === '--close' || a === '--why') o[a.slice(2)] = argv[++i];
     else if (a.startsWith('--')) throw new Error('unknown option ' + a);
     else o.ids.push(a);
   }
@@ -158,6 +161,15 @@ async function main() {
   if (o.plan) return 0;
   if (!L) { console.error('journeys-run: no tests/lib.js (bin/init-project.sh installs it)'); return 2; }
 
+  // Is this run needed (bin/test-guard.js)? Asked before the app is touched. A project without the file runs as before.
+  const G = (() => { try { return require(path.join(__dirname, 'test-guard.js')); } catch (e) { return null; } })();
+  const gate = G ? G.begin({ root: ROOT, runner: 'journey', names: ids, full: !o.ids.length, row: o.row, close: o.close, why: o.why, files: [o.file] }) : { ok: true, lines: [], run: null };
+  for (const line of gate.lines) console.log(line);
+  if (!gate.ok) return 2;
+  const began = Date.now(); let logged = false;
+  const logRun = results => { if (G && !logged) { logged = true; try { G.end(ROOT, gate.run, results, (Date.now() - began) / 1000); } catch (e) { console.log('journeys-run: test-guard log not written: ' + e.message); } } };
+  process.on('exit', () => logRun('NONE'));   // stopped or refused later: the time counts, nothing counts as passed
+
   // Seats held before the run, and the seed snapshot. One MCP client at a time: nothing else may use the server now.
   const u = mcp('read', '(app-users)'); const held = u.ok ? parseAppUsers(u.out) : null;
   if (held === null) console.log(u.noPython
@@ -183,6 +195,7 @@ async function main() {
 
   const JT = Number(process.env.JOURNEY_TIMEOUT_MS || 900000);
   let aborted = false;   // Ctrl-C / SIGTERM: tests/lib.js signs out and exits; start nothing new meanwhile
+  const done = {};   // id -> did not crash
   const runOne = async id => {
     if (aborted) return;
     const t = Date.now(); let timer;
@@ -190,6 +203,7 @@ async function main() {
     let crashed = false;
     await Promise.race([T[id](), guard]).catch(e => { crashed = true; L.record({ row: id, scenario: 'harness', step: 'crash', result: 'FAIL', defect: String(e && e.message || e).slice(0, 300) }); });
     clearTimeout(timer); const ms = Date.now() - t;
+    done[id] = !crashed && !aborted;
     if (!crashed && !aborted) times[id] = ms;   // a crashed or interrupted journey's time would skew the next plan (field: lane est 79 s, ran 345 s)
     L.record({ note: 'journey-time', id, ms, lane: (L.lane ? L.lane().name : ''), kept: !crashed && !aborted });
   };
@@ -206,14 +220,17 @@ async function main() {
     try { fs.writeFileSync(timesFile, JSON.stringify(times, null, 2) + '\n'); } catch (e) { /* read-only tree */ }
   }
   const wall = Date.now() - t0;
-  let pass = 0, fail = 0;
+  let pass = 0, fail = 0; const red = new Set();
   try {
     for (const ln of fs.readFileSync(path.join(ROOT, 'tests/results.jsonl'), 'utf8').split('\n')) {
       let r; try { r = JSON.parse(ln); } catch (e) { continue; }
       if (L.RUN_ID ? r.run !== L.RUN_ID : !(r.t >= since)) continue;
-      if (r.status === 'PASS') pass++; else if (r.status === 'FAIL') fail++;
+      if (r.status === 'PASS') pass++; else if (r.status === 'FAIL') { fail++; red.add(r.id); }
     }
   } catch (e) { /* no results */ }
+  // A FAIL under an id that is no journey of this run cannot be attributed: then no journey counts as passed.
+  const loose = [...red].some(id => !ids.includes(id));
+  logRun(Object.fromEntries(ids.map(id => [id, red.has(id) || done[id] === false ? 'FAIL' : done[id] && !loose && pass ? 'PASS' : 'NONE'])));
   if (held !== null) {   // every session this run opened was signed out; anything listed now is someone else's, or a leak
     const a = mcp('read', '(app-users)'); const after = parseAppUsers(a.out);
     console.log('journeys-run: (app-users) after the run: ' + (after === null ? (a.noPython ? 'SKIPPED (' + a.out + ')' : 'no answer') : after.length ? after.join(', ') + ' (still signed in: another client, or a sign-out the runtime has not applied yet; it frees after SessionTimeout)' : 'nobody signed in'));

@@ -571,7 +571,9 @@ if BRIEFS:
         out = ["# Brief — row %s" % rid, "",
                "Everything this row needs from the plan and the BRDs; read this instead of the whole plan. "
                "Generated from `%s`; re-run `bin/plan-render.sh` after the row table changes." % rel(PLAN), "",
-               "## Row", "", r["hdr"], "|" + "---|" * len(cells(r["hdr"])), r["line"], ""]
+               "## Row", "", r["hdr"], "|" + "---|" * len(cells(r["hdr"])), r["line"], "",
+               "## Tests", "", "This row runs only what its change touches, once, each run with `--row %s`; never the whole set "
+               "(that is the module close, `skills/testing-shape.md` §3)." % rid, ""]
         cl = r["claims"]
         out += ["## Claims (%d pointer(s), %d leaves)" % (len(cl), sum(c["n"] for c in cl)), ""]
         if not cl: out.append("None. A BUILD row names the BRD leaves it discharges (brd-to-build-plan.md Step 5b).")

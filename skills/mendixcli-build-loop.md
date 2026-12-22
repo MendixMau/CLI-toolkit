@@ -157,6 +157,8 @@ arm). On a running 0.x app `start-app!` reloads (7 s page, 20 s domain, 0.4 s SC
 - `mendix app check` after every apply; it catches model errors without a restart.
 - Batch fixes: apply and check all rows of one flow, then one restart and one test pass, never restart per fix.
 - Run only the tests for the flows you touched between restarts; the full browser suite at module close and Stage 6.
+- Every test run names what it is for: `--row <id>` or `--close <Module>` (the test guard, `testing-shape.md` §3).
+  The row's scope is the line `bin/mendix-gate.sh check <row>` prints; a helper brief repeats it, never "all specs".
 
 **Pipeline mode** (PROJECT.md `Pipeline mode:`, intake Q15; no line or an unknown value = `balanced`; env
 `MXTK_PIPELINE_MODE` wins; `bin/status.sh` prints the active mode). It sets how much runs between restarts:
