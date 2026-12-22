@@ -13,7 +13,8 @@
 // (journey 7 of 7, testflow 1 of 1, restart 1 of 2); ...`, names each proof NOT RUN, and exits 1 while there is one
 // (field: a build's "full" run skipped its restart, row-lock and health proofs, which lived in other files, and read
 // green). It appends {t, run, module_run, planned, ran, not_run} to tests/results.jsonl; bin/lib/obligation-check.sh
-// (journeys) reads it when the plan has a Kind column. Once per module close; after a red, run the red ids alone.
+// (journeys) reads it when the plan has a Kind column. Once per module close; after a red, run the red and the NOT RUN
+// ids alone (`node bin/journeys-run.js T-07 T-12`; a planned Run command runs by its id too): the obligation adds them up.
 //
 // The journeys file exports its journeys and what each one touches (skills/parallel-journeys.md):
 //   module.exports = { T, TAGS };                 T['T-03'] = async () => { ... }   (guard its own main: require.main === module)
@@ -154,6 +155,11 @@ async function moduleRun(o) {
   const all = o.module.toLowerCase() === 'all';
   const rows = planRows(fs.readFileSync(planFile, 'utf8')).filter((r, i, a) => (all || r.modules.some(m => m.toLowerCase() === o.module.toLowerCase())) && a.findIndex(x => x.id === r.id) === i);
   if (!rows.length) { console.error(`journeys-run: no TEST-PLAN.md row names ${all ? 'a module' : 'module ' + o.module} (a table with a Module column)`); return 2; }
+  return runProofs(o, rows, all ? 'all' : o.module);
+}
+
+// Runs planned rows, journeys first. module: the name its module_run line and headline carry; '' = a re-run of some ids.
+async function runProofs(o, rows, module) {
   const T = loadJourneys(o, true); if (!T) return 2;
   const why = {};
   const js = rows.filter(r => !r.run && typeof T.T[r.id] === 'function'), cmds = rows.filter(r => r.run);
@@ -185,11 +191,10 @@ async function moduleRun(o) {
   }
   const ran = rows.filter(r => seen[r.id]), notRun = rows.filter(r => !seen[r.id]), red = ran.filter(r => seen[r.id] === 'FAIL');
   const kinds = [...new Set(rows.map(r => r.kind))].map(k => `${k} ${ran.filter(r => r.kind === k).length} of ${rows.filter(r => r.kind === k).length}`);
-  const name = all ? 'all' : o.module;
-  console.log(`module-close ${name}: ${ran.length} of ${rows.length} planned proofs ran (${kinds.join(', ')}); ${ran.length - red.length} PASS, ${red.length} FAIL`);
+  console.log(`${module ? 'module-close ' + module : 're-run'}: ${ran.length} of ${rows.length} planned proofs ran (${kinds.join(', ')}); ${ran.length - red.length} PASS, ${red.length} FAIL`);
   for (const r of notRun) console.log(`  NOT RUN: ${r.id} (${r.kind}): ${why[r.id] || 'it recorded no PASS or FAIL step'}`);
-  if (red.length) console.log(`  red: ${red.map(r => r.id).join(', ')}: fix, then run only these (a fix in shared code: --module again)`);
-  if (!couldNot) fs.appendFileSync(file, JSON.stringify({ t: new Date().toISOString(), run: L.RUN_ID, module_run: name, planned: rows.length, ran: ran.length, not_run: notRun.map(r => r.id) }) + '\n');
+  if (red.length) console.log(`  red: ${red.map(r => r.id).join(', ')}: fix, then run only these ids (a fix in shared code: --module again)`);
+  if (module && !couldNot) fs.appendFileSync(file, JSON.stringify({ t: new Date().toISOString(), run: L.RUN_ID, module_run: module, planned: rows.length, ran: ran.length, not_run: notRun.map(r => r.id) }) + '\n');
   return couldNot ? 2 : (red.length || notRun.length ? 1 : 0);
 }
 
@@ -210,10 +215,14 @@ function loadJourneys(o, optional) {
 async function main(given) {
   let o = given; if (!o) { try { o = parseArgs(process.argv.slice(2)); } catch (e) { console.error('journeys-run: ' + e.message); return 2; } }
   if (o.module) return moduleRun(o);
-  const J = loadJourneys(o); if (!J) return 2;
+  const J = loadJourneys(o, !given && o.ids.length > 0); if (!J) return 2;
   const { T, TAGS } = J;
   const ids = o.ids.length ? o.ids : Object.keys(T);
   const missing = ids.filter(id => typeof T[id] !== 'function');
+  if (missing.length && !given) {   // a planned proof with a Run command, re-run by its id after a red module close
+    const pf = path.join(ROOT, 'docs/progress/TEST-PLAN.md'), rows = planRows(fs.existsSync(pf) ? fs.readFileSync(pf, 'utf8') : '');
+    if (missing.every(id => rows.some(r => r.id === id && r.run))) return runProofs(o, ids.map(id => rows.find(r => r.id === id && r.run) || { id, modules: [], kind: 'journey', run: '' }), '');
+  }
   if (missing.length) { console.error('journeys-run: no journey ' + missing.join(', ')); return 2; }
   for (const [id, t] of Object.entries(TAGS)) {
     const extra = Object.keys(t || {}).filter(k => !['touches', 'lane', 'serial'].includes(k));

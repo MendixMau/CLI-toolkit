@@ -97,7 +97,7 @@ changed page; a row that changes sign-in, access or money also runs the one chec
 once, when the module closes: `node bin/journeys-run.js --module <M>` runs every proof TEST-PLAN.md plans for the
 module, the ones outside `tests/journeys.js` too (its `Run` column), and ends on
 `module-close <M>: N of N planned proofs ran (journey 7 of 7, restart 1 of 1)`; `N < M` or a red is not closed. A red:
-fix, run that id alone; `--module` again only after a fix in shared code (layout, security, shared Java). `--module all`
+fix, run that id alone (`node bin/journeys-run.js T-12`, a `Run` command too); `--module` again only after a fix in shared code (layout, security, shared Java). `--module all`
 once before release. A second green run of an unchanged model proves nothing. Field: one row was built in 35 minutes and tested for 90
 (six full runs started), while the "full" run left out the restart, row-lock and health proofs.
 
