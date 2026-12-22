@@ -22,9 +22,9 @@ mxcli command, `ROUTING-MENDIXCLI.md` gives the translation; a command it does n
 | Row script | `scripts/<row>.scm`, line 1 `(import (scheme base) (mendix))`, no `(save!)`, committed with the row | the project |
 | Gates | `bin/mendix-gate.sh check <row>` (every row, ~15 s; a script run's exit 0 is not clean), `bin/warm-app.sh test <Module>` (testflows, the unit rung, on the warm app: ~2 s with its reload; `mendix-gate.sh test` starts its own app, ~56 s, and cannot run beside a warm one), `bin/mendix-gate.sh build <row>` (MxBuild, ~90 s+; also after EVERY row that writes an access rule or an XPath: `check` read 0 errors where MxBuild found 17 CE0161/CE0117) | log `docs/progress/GATE-LOG.tsv` |
 | Shell route | `bin/row.sh lint|dry|apply|body <row>` | when no server runs |
-| App | 0.x: `(start-app!)`; 11.16.x: `(start-app! 'keep-data)`, through apply (lead only, MCP only); shell fallback `mendix app run <mpr>` | port from the Default configuration |
+| App | One warm app for the session: `bin/warm-app.sh up` after a `(save!)` (page or flow 3 s, domain 12 s, nothing changed 0 s; a cold start is 50 s, so never stop it between rows). When the lead's session holds the server: `(start-app!)` through apply (11.16.x: `(start-app! 'keep-data)`), then `bin/warm-app.sh mark` | port from the Default configuration |
 | Constants | `bin/mendix-constants.sh body` through apply, then `(save!)`, after every constant change or import | uses `tools/mfconst-sync.scm` when the harness put it there |
-| Tests | Playwright in `tests/` with `tests/lib.js` | foreground |
+| Tests | Playwright in `tests/` with `tests/lib.js`, run by `bin/journeys-run.js` in lanes (the default: as many as CPUs, RAM and the session budget allow). Write each journey on data of its own (`L.uniq`) and tag it `TAGS[id] = { touches: [] }` as you write it: an untagged one runs alone (`parallel-journeys.md`) | foreground |
 
 ## Who does what (the measured lesson of the HAM runs)
 

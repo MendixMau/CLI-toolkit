@@ -102,6 +102,8 @@ s_stop() {
   local rc=0 pid=""; [ -d "$P/bin" ] || { rm -rf "$W"; return 0; }
   pid="$(cat "$P/.mendix-serve/server.pid" 2>/dev/null)"
   in_p bash bin/warm-app.sh down
+  # The server gets a TERM and takes a moment to go: 15 s, then it counts as left running.
+  if [ -n "$pid" ]; then for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do kill -0 "$pid" 2>/dev/null || break; sleep 1; done; fi
   if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then echo "LEFT RUNNING: MCP server pid $pid"; rc=1; fi
   c=$(curl -s -m 3 -o /dev/null -w '%{http_code}' http://localhost:8080/ 2>/dev/null); [ "$c" = 000 ] || { echo "LEFT RUNNING: the app still answers on port 8080"; rc=1; }
   if [ "${MXTK_CANARY_KEEP:-0}" = 1 ]; then echo "kept: $P"; else rm -rf "$W"; fi
