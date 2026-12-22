@@ -32,6 +32,14 @@ want "O5 every proof ran, no --module run: PENDING, says so" "$d" '12 of 12 plan
 sed 's/"module_run":"Desk"/"module_run":"all"/' "$FX/close-full.results.jsonl" > "$WORK/all.jsonl"
 d="$(proj all "$FX/TEST-PLAN.md" "$WORK/all.jsonl")"
 want "O6 a --module all run closes the module too" "$d" 'PASS — 1 of 1 discharged'
+# After a short close the missing proof runs alone (no second full run): its lines are the captured T-12 lines.
+{ cat "$FX/close-short.results.jsonl"; grep '"id":"T-12"' "$FX/close-full.results.jsonl"; } > "$WORK/rerun.jsonl"
+d="$(proj rerun "$FX/TEST-PLAN.md" "$WORK/rerun.jsonl")"
+want "O9 a short close plus a re-run of the missing proof: PASS" "$d" 'PASS — 1 of 1 discharged'
+# The newest close counts: a full close, then a short one, is short.
+cat "$FX/close-full.results.jsonl" "$FX/close-short.results.jsonl" > "$WORK/later-short.jsonl"
+d="$(proj latershort "$FX/TEST-PLAN.md" "$WORK/later-short.jsonl")"
+want "O10 a full close followed by a short one: PENDING on what the newest left out" "$d" 'Desk\(11 of 12 planned proofs ran; NOT RUN: T-12/restart\)'
 # The same plan without its Kind column (an existing project's): read as before, one planned test that ran discharges.
 awk -F'|' 'BEGIN{OFS="|"} /^\|/ { $4 = "\001"; $0 = $0; gsub(/\|\001/, "") } { print }' "$FX/TEST-PLAN.md" > "$WORK/nokind.md"
 grep -q 'Kind' "$WORK/nokind.md" && bad "O7 could not derive the plan without Kind"
@@ -72,6 +80,20 @@ p="$(rp usage true)"; go "$p" --module Nope; a=$rc; go "$p" --module Desk T-01; 
 [ "$a$b$c" = 222 ] && ok "R7 an unplanned module, --module with ids, and --module with no name: exit 2" || bad "R7 $a $b $c" "$out"
 go "$p" --module Desk --plan
 [ $rc = 0 ] && grep -q '^then P-01 (restart): true' <<<"$out" && [ ! -e "$p/tests/results.jsonl" ] && ok "R8 --plan lists the commands and runs nothing" || bad "R8 rc $rc" "$out"
+p="$(rp again 'test -e fixed \|\| { echo not yet; exit 2; }')"; go "$p" --module Desk; a=$rc; touch "$p/fixed"; go "$p" P-01
+[ "$a$rc" = 10 ] && grep -q '^re-run: 1 of 1 planned proofs ran (restart 1 of 1); 1 PASS, 0 FAIL' <<<"$out" && [ "$(grep -c module_run "$p/tests/results.jsonl")" = 1 ] \
+  && grep -q 'PASS — 1 of 1' <<<"$(ob "$p")" && ok "R9 the missing command re-run by its id closes the module, with no second --module run" || bad "R9 $a $rc" "$(tail -4 <<<"$out"; ob "$p")"
+go "$p" T-77; [ $rc = 2 ] && ok "R10 an id neither a journey nor a planned command: exit 2, as before" || bad "R10 rc $rc" "$out"
+p="$(rp stub true)"; sed -i.bak 's/| T-03 | Other |/| UC-9 | - |/' "$p/docs/progress/TEST-PLAN.md"; go "$p" --module all
+[ $rc = 1 ] && grep -q '3 of 4 planned proofs ran' <<<"$out" && grep -q 'NOT RUN: UC-9' <<<"$out" && ok "R11 --module all counts a row whose Module cell is '-' (plan-render.sh's stub)" || bad "R11 rc $rc" "$(tail -4 <<<"$out")"
+p="$(rp glob 'ls tests/lock-*')"; : > "$p/tests/lock-a"; go "$p" --module Desk
+[ $rc = 0 ] && ok "R12 a Run cell that ends on * keeps it" || bad "R12 rc $rc" "$(tail -4 <<<"$out")"
+p="$(rp slow 'trap "exit 0" TERM; sleep 30 & wait')"; out="$(cd "$p" && JOURNEY_TIMEOUT_MS=3000 JOURNEYS_ROOT="$p" node "$RUN" --no-restore P-01 2>&1)"; rc=$?
+[ $rc = 1 ] && grep -q 'NOT RUN: P-01 (restart)' <<<"$out" && ok "R13 a command that ran out of time is NOT RUN, whatever it exits" || bad "R13 rc $rc" "$(tail -4 <<<"$out")"
+p="$(rp oldlib true)"; sed -i.bak 's/BASE, U, RUN_ID,/BASE, U,/' "$p/tests/lib.js"; go "$p" --module Desk
+[ $rc = 0 ] && grep -q '3 of 3 planned proofs ran' <<<"$out" && ok "R14 an older tests/lib.js without RUN_ID still counts its run" || bad "R14 rc $rc" "$(tail -4 <<<"$out")"
+p="$(rp nokind 'touch ran-it')"; sed -i.bak 's/| Kind |/| Sort |/' "$p/docs/progress/TEST-PLAN.md"; go "$p" --module Desk
+[ ! -e "$p/ran-it" ] && grep -q 'NOT RUN: P-01' <<<"$out" && ok "R15 without a Kind column no Run cell is executed" || bad "R15 rc $rc" "$(tail -4 <<<"$out")"
 
 echo "passed $PASS, failed $FAIL"
 [ "$FAIL" -eq 0 ]

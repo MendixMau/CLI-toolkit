@@ -13,7 +13,8 @@
 // (journey 7 of 7, testflow 1 of 1, restart 1 of 2); ...`, names each proof NOT RUN, and exits 1 while there is one
 // (field: a build's "full" run skipped its restart, row-lock and health proofs, which lived in other files, and read
 // green). It appends {t, run, module_run, planned, ran, not_run} to tests/results.jsonl; bin/lib/obligation-check.sh
-// (journeys) reads it when the plan has a Kind column. Once per module close; after a red, run the red ids alone.
+// (journeys) reads it when the plan has a Kind column. Once per module close; after a red, run the red and the NOT RUN
+// ids alone (`node bin/journeys-run.js T-07 T-12`; a planned Run command runs by its id too): the obligation adds them up.
 //
 // The journeys file exports its journeys and what each one touches (skills/parallel-journeys.md):
 //   module.exports = { T, TAGS };                 T['T-03'] = async () => { ... }   (guard its own main: require.main === module)
@@ -134,15 +135,17 @@ function mcp(kind, forms, spawn = cp.spawnSync) {
 // rule of obligation-check.sh _ob_journeys_results_ran: Id column else the first, markdown around a cell ignored).
 // Kind (default journey) and Run are optional columns; a `|` inside a Run cell is written `\|`.
 function planRows(text) {
-  const rows = []; let h = null;
+  const rows = [], bare = x => x.replace(/^[\s`*]+|[\s`*]+$/g, ''); let h = null;
   for (const ln of (text || '').split(/\r?\n/)) {
     if (!/^\s*\|/.test(ln)) { h = null; continue; }
-    const c = ln.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/).map(x => x.trim().replace(/\\\|/g, '|').replace(/^[\s`*]+|[\s`*]+$/g, ''));
-    if (!h) { const l = c.map(x => x.toLowerCase()), m = l.findIndex(x => x === 'module' || x === 'modules'); h = { m, id: Math.max(0, l.indexOf('id')), k: l.indexOf('kind'), r: l.indexOf('run') }; continue; }
-    if (h.m < 0 || /^:?-+:?$/.test(c[h.m] || '')) continue;
-    const run = h.r >= 0 ? c[h.r] || '' : '';
-    if (c[h.id]) rows.push({ id: c[h.id], modules: (c[h.m] || '').split(/[\s,;/]+/).map(x => x.replace(/[`*]/g, '')).filter(Boolean),
-      kind: (h.k >= 0 && c[h.k] ? c[h.k] : 'journey').toLowerCase(), run: /^[-–—]?$/.test(run) ? '' : run });
+    const c = ln.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/).map(x => x.trim().replace(/\\\|/g, '|'));
+    if (!h) { const l = c.map(x => bare(x).toLowerCase()), m = l.findIndex(x => x === 'module' || x === 'modules'); h = { m, id: Math.max(0, l.indexOf('id')), k: l.indexOf('kind'), r: l.indexOf('run') }; continue; }
+    if (h.m < 0 || c.every(x => /^:?-+:?$/.test(x))) continue;   // the separator is dashes in EVERY cell: a stub row's Module cell is `-`
+    // Only with a Kind column is Run a command: an older plan's own "Run" column (a date, a result) is never executed.
+    // Its cell loses its wrapping backticks and nothing else (`bash tests/lock-*` ends on a glob).
+    const run = h.k >= 0 && h.r >= 0 ? (c[h.r] || '').replace(/^(`+)([\s\S]*)\1$/, '$2').trim() : '', id = bare(c[h.id] || '');
+    if (id) rows.push({ id, modules: (c[h.m] || '').split(/[\s,;/]+/).map(x => x.replace(/[`*]/g, '')).filter(Boolean),
+      kind: ((h.k >= 0 && bare(c[h.k] || '').replace(/^[-–—]$/, '')) || 'journey').toLowerCase(), run: /^[-–—]?$/.test(run) ? '' : run });
   }
   return rows;
 }
@@ -154,6 +157,11 @@ async function moduleRun(o) {
   const all = o.module.toLowerCase() === 'all';
   const rows = planRows(fs.readFileSync(planFile, 'utf8')).filter((r, i, a) => (all || r.modules.some(m => m.toLowerCase() === o.module.toLowerCase())) && a.findIndex(x => x.id === r.id) === i);
   if (!rows.length) { console.error(`journeys-run: no TEST-PLAN.md row names ${all ? 'a module' : 'module ' + o.module} (a table with a Module column)`); return 2; }
+  return runProofs(o, rows, all ? 'all' : o.module);
+}
+
+// Runs planned rows, journeys first. module: the name its module_run line and headline carry; '' = a re-run of some ids.
+async function runProofs(o, rows, module) {
   const T = loadJourneys(o, true); if (!T) return 2;
   const why = {};
   const js = rows.filter(r => !r.run && typeof T.T[r.id] === 'function'), cmds = rows.filter(r => r.run);
@@ -165,7 +173,7 @@ async function moduleRun(o) {
     return rc || (Object.keys(why).length ? 1 : 0);
   }
   const L = harness(); if (!L) { console.error('journeys-run: no tests/lib.js (bin/init-project.sh installs it)'); return 2; }
-  let couldNot = 0;
+  let couldNot = 0; const since = new Date().toISOString();
   if (js.length) { const rc = await main({ ...o, module: '', ids: js.map(r => r.id) }); if (rc === 2) { couldNot = 1; js.forEach(r => { why[r.id] = 'the journeys could not run (above)'; }); } }
   for (const r of cmds) {   // after the journeys and their sign-out: a restart proof ends every session
     const t = Date.now();
@@ -173,7 +181,7 @@ async function moduleRun(o) {
     const x = cp.spawnSync(process.env.MXTK_BASH || 'bash', ['-c', r.run], { cwd: ROOT, encoding: 'utf8', timeout: Number(process.env.JOURNEY_TIMEOUT_MS || 900000), maxBuffer: 64 * 1024 * 1024 });
     const text = ((x.stdout || '') + (x.stderr || '')).trimEnd(); if (text) console.log(text.split('\n').slice(-20).join('\n'));
     const last = (text.split('\n').pop() || '').trim().slice(0, 200);
-    if (x.status === 0 || x.status === 1) L.record({ row: r.id, scenario: r.kind, step: r.run.slice(0, 200), result: x.status ? 'FAIL' : 'PASS', ...(x.status ? { defect: last } : {}) });
+    if (!x.error && (x.status === 0 || x.status === 1)) L.record({ row: r.id, scenario: r.kind, step: r.run.slice(0, 200), result: x.status ? 'FAIL' : 'PASS', ...(x.status ? { defect: last } : {}) });
     else why[r.id] = (x.error ? String(x.error.message) : 'exit ' + x.status) + (last ? ': ' + last : '');
     L.record({ note: 'proof-time', id: r.id, kind: r.kind, ms: Date.now() - t });
   }
@@ -181,15 +189,14 @@ async function moduleRun(o) {
   const file = path.join(ROOT, 'tests/results.jsonl'), seen = {};
   for (const ln of (fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '').split('\n')) {
     let x; try { x = JSON.parse(ln); } catch (e) { continue; }
-    if (x.run === L.RUN_ID && /^(PASS|FAIL)$/.test(x.status)) seen[x.id] = seen[x.id] === 'FAIL' ? 'FAIL' : x.status;
+    if ((L.RUN_ID ? x.run === L.RUN_ID : x.t >= since) && /^(PASS|FAIL)$/.test(x.status)) seen[x.id] = seen[x.id] === 'FAIL' ? 'FAIL' : x.status;
   }
   const ran = rows.filter(r => seen[r.id]), notRun = rows.filter(r => !seen[r.id]), red = ran.filter(r => seen[r.id] === 'FAIL');
   const kinds = [...new Set(rows.map(r => r.kind))].map(k => `${k} ${ran.filter(r => r.kind === k).length} of ${rows.filter(r => r.kind === k).length}`);
-  const name = all ? 'all' : o.module;
-  console.log(`module-close ${name}: ${ran.length} of ${rows.length} planned proofs ran (${kinds.join(', ')}); ${ran.length - red.length} PASS, ${red.length} FAIL`);
+  console.log(`${module ? 'module-close ' + module : 're-run'}: ${ran.length} of ${rows.length} planned proofs ran (${kinds.join(', ')}); ${ran.length - red.length} PASS, ${red.length} FAIL`);
   for (const r of notRun) console.log(`  NOT RUN: ${r.id} (${r.kind}): ${why[r.id] || 'it recorded no PASS or FAIL step'}`);
-  if (red.length) console.log(`  red: ${red.map(r => r.id).join(', ')}: fix, then run only these (a fix in shared code: --module again)`);
-  if (!couldNot) fs.appendFileSync(file, JSON.stringify({ t: new Date().toISOString(), run: L.RUN_ID, module_run: name, planned: rows.length, ran: ran.length, not_run: notRun.map(r => r.id) }) + '\n');
+  if (red.length) console.log(`  red: ${red.map(r => r.id).join(', ')}: fix, then run only these ids (a fix in shared code: --module again)`);
+  if (module && !couldNot) fs.appendFileSync(file, JSON.stringify({ t: new Date().toISOString(), run: L.RUN_ID, module_run: module, planned: rows.length, ran: ran.length, not_run: notRun.map(r => r.id) }) + '\n');
   return couldNot ? 2 : (red.length || notRun.length ? 1 : 0);
 }
 
@@ -210,10 +217,14 @@ function loadJourneys(o, optional) {
 async function main(given) {
   let o = given; if (!o) { try { o = parseArgs(process.argv.slice(2)); } catch (e) { console.error('journeys-run: ' + e.message); return 2; } }
   if (o.module) return moduleRun(o);
-  const J = loadJourneys(o); if (!J) return 2;
+  const J = loadJourneys(o, !given && o.ids.length > 0); if (!J) return 2;
   const { T, TAGS } = J;
   const ids = o.ids.length ? o.ids : Object.keys(T);
   const missing = ids.filter(id => typeof T[id] !== 'function');
+  if (missing.length && !given) {   // a planned proof with a Run command, re-run by its id after a red module close
+    const pf = path.join(ROOT, 'docs/progress/TEST-PLAN.md'), rows = planRows(fs.existsSync(pf) ? fs.readFileSync(pf, 'utf8') : '');
+    if (missing.every(id => rows.some(r => r.id === id && r.run))) return runProofs(o, ids.map(id => rows.find(r => r.id === id && r.run) || { id, modules: [], kind: 'journey', run: '' }), '');
+  }
   if (missing.length) { console.error('journeys-run: no journey ' + missing.join(', ')); return 2; }
   for (const [id, t] of Object.entries(TAGS)) {
     const extra = Object.keys(t || {}).filter(k => !['touches', 'lane', 'serial'].includes(k));

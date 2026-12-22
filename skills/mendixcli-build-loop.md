@@ -97,7 +97,7 @@ changed page; a row that changes sign-in, access or money also runs the one chec
 once, when the module closes: `node bin/journeys-run.js --module <M>` runs every proof TEST-PLAN.md plans for the
 module, the ones outside `tests/journeys.js` too (its `Run` column), and ends on
 `module-close <M>: N of N planned proofs ran (journey 7 of 7, restart 1 of 1)`; `N < M` or a red is not closed. A red:
-fix, run that id alone; `--module` again only after a fix in shared code (layout, security, shared Java). `--module all`
+fix, run that id alone (`node bin/journeys-run.js T-12`, a `Run` command too); `--module` again only after a fix in shared code (layout, security, shared Java). `--module all`
 once before release. A second green run of an unchanged model proves nothing. Field: one row was built in 35 minutes and tested for 90
 (six full runs started), while the "full" run left out the restart, row-lock and health proofs.
 
@@ -191,7 +191,7 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   now, not after the last module. Unhappy cases are not planned per module: they are one final pass (below).
   Write the tests as ONE table: `| Id | Module | Kind | Run | Requirement | ... |` (a test that spans modules lists them,
   `Packing, Approval`). `Kind`: journey, testflow, restart, lock, health, ...; `Run`: the command of a proof that is not a
-  journey (`bash tests/restart.sh`; exit 0 PASS, 1 FAIL, else NOT RUN), empty for a journey. A proof script with no row is
+  journey (`bash tests/restart.sh`; exit 0 PASS, 1 FAIL, else NOT RUN; a server it starts gets its output redirected, or the run waits on it), empty for a journey. A proof script with no row is
   in no denominator: nobody will say it was skipped. With a `Kind` column the obligation below wants every row run and a `--module` run. The `journeys` obligation (gate-check 5) counts a
   module only through a test id this column gives it and a step line for that id in `tests/results.jsonl` (PASS or
   FAIL; green is Stage 6's question). Without the column every module stays owed:
