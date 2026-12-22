@@ -1,8 +1,8 @@
 # Review checklists — what peer reviewers flag on Mendix changes, ranked by how often
 
 **Applies to:** any mxcli project; reviewing a Mendix change (a branch, an MR, a worktree, the
-last stage's output), whether you made it or someone else did. `change-review.md` is the process
-that sends you here; this file is the standard it applies.
+last stage's output), whether you made it or someone else did.
+This file is the standard a review applies.
 **Purpose:** the review standard, from evidence instead of taste. Every section below is ranked
 by how often real reviewers raised it. Walk the sections the change touches, cite the section
 in each finding.

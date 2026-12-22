@@ -247,3 +247,4 @@ Release v2026.12.21 (2026-12-21, planned for 15 Dec): Mendix CLI 0.0.11-beta rou
 ## v2026.12.22
 
 Release v2026.12.22 (2026-12-22), the first tagged toolkit release: Mendix Agent Harness on Mendix CLI 0.9.0-beta and Mendix 11.18 LTS. Notes: `docs/releases/v2026.12.22.md`.
+2026-12-22 12:00 | gate-check, obligation-check, interaction-model-check, status, poc-build and others | gate truth: a Windows jq.exe CR no longer passes unraised questions; spaced and symlinked project paths are read; actor-first approval use cases count, so a project may newly FAIL Stage 3 (waive with 'Waived artifact interaction-model/<brd>/<use case or task>: <reason>'); status drops the lint line and reads the coherence pass file; orders for absent commands rewritten | each read as green, or named something that does not exist
