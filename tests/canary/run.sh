@@ -8,11 +8,12 @@
 #
 #   1 cli      the pinned Mendix CLI resolves, port 8080 is free, node resolves Playwright
 #   2 init     bin/init-project.sh <scratch> --blank Canary, then tests/canary/project/ copied over it
-#   3 rows     scripts/01..03 through MCP apply, (save!), bin/mendix-gate.sh check each: domain + access, flow + testflow, pages
+#   3 rows     scripts/01..03 through MCP apply, (save!), bin/warm-app.sh check each: domain + access, flow + testflow, pages
 #   4 start    bin/warm-app.sh up (cold), then the seed snapshot
 #   5 close    node bin/journeys-run.js --module Desk: 12 of 12 planned proofs (10 journeys, 1 testflow, 1 restart)
 #   6 gate     bin/lib/obligation-check.sh reads that run: journeys PASS
-#   7 control  the fee rule is broken and saved: `warm-app.sh test` and journey T-02 must both FAIL
+#   7 control  a wrong XPath in an access rule: the row gate must FAIL (`mendix app check` reads 0 errors on it); then the
+#              fee rule is broken and saved: `warm-app.sh test` and journey T-02 must both FAIL
 #   8 repair   the rule is put back: both PASS again on a reload
 #   9 measure  only with --measure: reload times, testflow warm and cold, journeys in 1, 2 and 5 lanes, 3 runs each (~10 min)
 #  10 stop     app and server down, scratch removed (MXTK_CANARY_KEEP=1 keeps it)
@@ -66,7 +67,7 @@ s_rows() {
     body="$(in_p sh bin/row.sh body "$r")" || return 1
     timed "row apply" "$r" apply "${body//@@DEMO_PW@@/$DEMO_PW}" || { echo "row $r: apply failed"; return 1; }
     apply '(save!)' || return 1
-    timed "check gate" "$r" in_p sh bin/mendix-gate.sh check "$r" || return 1
+    timed "row gate (warm-app.sh check)" "$r" in_p bash bin/warm-app.sh check "$r" || return 1
   done
 }
 s_start() { timed "cold start" 1 in_p bash bin/warm-app.sh up && apply '(save-app-data! "seed")'; }
@@ -76,8 +77,13 @@ s_close() {
   [ "$rc" = 0 ] && grep -q '^module-close Desk: 12 of 12 planned proofs ran (journey 10 of 10, testflow 1 of 1, restart 1 of 1); 12 PASS, 0 FAIL' "$LOG/close.out"
 }
 s_gate() { o="$(bash "$ROOT/bin/lib/obligation-check.sh" "$P" 2>&1)"; grep '^Obligation journeys' <<<"$o"; grep -q '^Obligation journeys .*PASS — 1 of 1 discharged' <<<"$o"; }
+viewer() { apply "(revoke! 'Desk.Parcel 'Desk.Viewer) (grant! 'Desk.Parcel 'Desk.Viewer 'read-only $1) (save!)"; }
 fee() { apply "(change-step! 'Desk.SUB_Parcel_Fee 2 '(end \"$1\")) (save!)"; }
 s_control() {
+  viewer "'(xpath \"[System.owner = '[%CurrentUser%]']\")" || return 1
+  timed "row gate, wrong XPath" control in_p bash bin/warm-app.sh check control > "$LOG/xpath.out"; rc=$?; cat "$LOG/xpath.out"
+  [ $rc = 1 ] && grep -q CE0161 "$LOG/xpath.out" || { echo "the row gate did not go red on a wrong XPath (exit $rc)"; return 1; }
+  viewer "" && in_p bash bin/warm-app.sh check control || return 1
   fee 13.50 || return 1
   timed "testflow warm, reload included" control in_p bash bin/warm-app.sh test Desk; rc=$?
   [ $rc = 1 ] || { echo "the testflow gate did not go red on a broken rule (exit $rc)"; return 1; }
@@ -96,6 +102,7 @@ s_measure() {
   done
   for i in 1 2 3; do for n in 1 2 5; do timed "10 journeys, $n lane(s)" $i in_p node bin/journeys-run.js --no-restore --lanes $n || return 1; done; done
   in_p bash bin/warm-app.sh down || return 1
+  for i in 1 2 3; do timed "check gate, no server (mendix-gate.sh check)" $i in_p sh bin/mendix-gate.sh check 03 || return 1; done
   for i in 1 2 3; do timed "testflow cold (mendix-gate.sh test)" $i in_p sh bin/mendix-gate.sh test Desk || return 1; done
   timed "MxBuild (mendix-gate.sh build)" 1 in_p sh bin/mendix-gate.sh build 03
 }

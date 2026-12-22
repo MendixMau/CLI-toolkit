@@ -22,6 +22,7 @@ mkp() {
   printf 'import os, sys\nprint(open(os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/disk", newline="").read().strip())\n' > "$P/bin/model-impact.py"
   echo Desk.TEST_Parcel_Fee > "$P/disk"      # the testflows of the model on disk (the real reader: W17)
   cp "$PB/warm-app.sh" "$P/bin/"; echo v1 > "$MPR"; echo run-tests-pass > "$P/saved"; : > "$P/calls"; echo apps-saved > "$P/apps"
+  mkdir -p "$P/.mendix-serve"; ls -di "$MPR" | awk '{print $1}' > "$P/.mendix-serve/server.mpr"
   printf '#!/bin/sh\nexit 0\n' > "$P/bin/mendix-serve.sh"; chmod +x "$P/bin/mendix-serve.sh"
   cat > "$P/bin/mcp-call.py" <<'PY'
 import os, shutil, sys
@@ -31,12 +32,13 @@ def say(n): sys.stdout.write(open(os.path.join(fx, n + '.txt'), encoding='utf-8'
 rd = lambda n: open(root + '/' + n).read().strip()
 if os.path.exists(root + '/held'): print('error: HTTP 409 already has an agent connected'); sys.exit(2)
 if form == '(apps)': say(rd('apps'))
-elif form == '(app-status)': say('start-reload')     # the answer a slow start gives once it is done
+elif form == '(app-status)': say('check-slow-finished' if os.path.exists(root + '/check') else 'start-reload')     # the answer a slow start gives once it is done
 elif form == '(start-app!)':
     if os.path.exists(root + '/save-during-start'): open(rd('save-during-start'), 'a').write('saved while it was building')
     if os.path.exists(root + '/slow'):
         shutil.copy(root + '/saved', root + '/served'); print('(in-progress "apply" (elapsed 60))'); sys.exit(0)
     shutil.copy(root + '/saved', root + '/served'); say('start-reload')
+elif 'check-build!' in form: n = rd('check'); say(n); sys.exit(0)
 elif form.startswith('(run-tests!'): n = rd('served'); say(n); sys.exit(1 if n == 'run-tests-unknown' else 0)
 else: sys.exit('stub: ' + form)
 PY
@@ -87,8 +89,12 @@ mkp one; : > "$P/slow"; go Desk
 mkp one; printf 'Desk.TEST_Parcel_Fee\nDesk.TEST_Pulled\nOther.TEST_x\n' > "$P/disk"; go Desk
 [ $rc = 2 ] && [ "$log" = "Desk test FAULT" ] && grep -q '1 of 2 testflows on disk ran; not known to the MCP server: Desk.TEST_Pulled\.' <<<"$out" \
   && ok "W16 a testflow on disk that did not run: exit 2, named, never green" || bad "W16 rc $rc" "$out"
-# The same pull, same testflow names, a changed rule: the start serves the files (field: the server still showed
-# 12.50, the app answered 13.50), so the unchanged list of names must not make it green.
+# The same pull, same testflow names, a changed rule: the unchanged list of names must not make it green. The stub ASSUMES
+# that a start serves the files on disk; W18a checks that on the captured run (pull-under-server.txt): the server's own
+# view says 12.50 before and after the start, the test of the served app says 13.5.
+C="$FX/pull-under-server.txt"
+[ "$(grep -c '^(read .*(2 end "12.50")' "$C")" = 2 ] && grep -q '(applied reload)' "$C" && grep -q 'expected 12.50, got 13.5' "$C" \
+  && ok "W18a captured: after a pull the start serves the files, not the server's memory" || bad "W18a" "$(cut -c1-200 "$C")"
 mkp two; go Desk; a=$rc; echo run-tests-fail > "$P/saved"; echo pulled > "$MPR"; go Desk
 [ "$a$rc" = 01 ] && [ "$(starts)" = 2 ] && [ "$log" = "Desk test FAIL" ] && ok "W18 files changed under the server, same names: reloaded from disk, red" || bad "W18 $a $rc" "$out"
 mkp one; printf 'Desk.TEST_Parcel_Fee\r\n' > "$P/disk"; sed -i.bak 's/\.strip())/.strip(" "), end="")/' "$P/bin/model-impact.py"; go Desk
@@ -101,6 +107,39 @@ mkp two; W="$P/app/deployment/web"; mkdir -p "$W/dist"; echo dev > "$W/theme.com
 go Desk; b=$(starts); echo production > "$W/theme.compiled.css"
 st="$(bash "$P/bin/warm-app.sh" status)"; go Desk
 [ "$a$b$(starts)" = 112 ] && grep -q 'stale — another build' <<<"$st" && ok "W21 a build under the running app: stale, reloaded; no build: fresh" || bad "W21 $a $b $(starts)" "$st"
+echo "== warm-app.sh check: the row gate, on captured answers =="
+ck() { mkp "${2:-one}"; echo "$1" > "$P/check"; out="$(bash "$P/bin/warm-app.sh" check 07 2>&1)"; rc=$?; log="$(tail -1 "$P/docs/progress/GATE-LOG.tsv" | cut -f2-4 | tr '\t' ' ')"; }
+for l in one two; do ck check-pass $l; [ $rc = 0 ] && [ "$log" = "07 check PASS" ] && [ "$(starts)" = 0 ] && ok "K1 ($l-tree) clean: exit 0, a check line for the row, the app is not started" || bad "K1 ($l) rc $rc log $log" "$out"; done
+# The two errors `mendix app check` does not report: its captured output says 0 errors on the same model files.
+ck check-ce0161; [ $rc = 1 ] && [ "$log" = "07 check FAIL" ] && grep -q 'FAIL: 1 error(s)' <<<"$out" && grep -q 'CE0161 .*Desk.Parcel.*Error(s) in XPath constraint' <<<"$out" && grep -q 'diagnostics: 0 errors' "$FX/app-check-ce0161.txt" \
+  && ok "K2 a wrong XPath in an access rule is red (app check: 0 errors)" || bad "K2 rc $rc" "$out"
+ck check-java; [ $rc = 1 ] && grep -q 'compile-error "javasource/desk/actions/Label.java" 32 "not a statement"' <<<"$out" && grep -q 'FAIL: 2 error(s)' <<<"$out" && grep -q 'diagnostics: 0 errors' "$FX/app-check-java.txt" \
+  && ok "K3 a Java compile error is red, with file and line, each once (app check: 0 errors)" || bad "K3 rc $rc" "$out"
+ck check-ce0109; [ $rc = 1 ] && grep -q CE0109 <<<"$out" && grep -q CE7823 <<<"$out" && ok "K4 the CLI's own rules count too (CE7823 beside MxBuild's CE0109)" || bad "K4 rc $rc" "$out"
+FX0=$FX; mkdir -p "$WORK/fx"; cp "$FX"/*.txt "$WORK/fx/"
+v() { printf '(apply (revisions 1 1) (value %s))\n' "$2" > "$WORK/fx/$1.txt"; }   # variations on the captured shape
+v odd '((build-checked (passed #t)) ((something-else)))'; v noverdict '(() (something-else))'; v broken '((build-checked (passed #t)) ((diagnostic error CE7601 (broken) #f "A unit cannot be read.")))'
+v crash '((build-checked (passed #f) (error "Bundler unexpectedly quit. The process was killed (exit code 137), likely due to excessive memory usage.")) ())'
+ck check-storage; [ $rc = 1 ] && grep -q 'FAIL: 6 error(s)' <<<"$out" && grep -q 'CE7609' <<<"$out" && grep -q '(passed #t)' "$FX/check-storage.txt" && grep -q 'CE7609' "$FX/app-check-storage.txt" \
+  && ok "K5 a storage error is red although the build passes (a copied enumeration with its inner ids: app check is red too)" || bad "K5 rc $rc" "$out"
+ck check-slow; [ $rc = 0 ] && grep -q '^(app-status)' "$P/calls" && [ "$(grep -c check-build "$P/calls")" = 1 ] && ok "K16 a build over 60 s is waited for, not sent again" || bad "K16 rc $rc" "$out"
+ck check-many; [ $rc = 1 ] && grep -qE 'FAIL: [0-9]+ or more error' <<<"$out" && grep -q 'limit 18000' "$FX/check-many.txt" && ok "K9 an answer cut at 18000 characters keeps its verdict: red, 'or more'" || bad "K9 rc $rc" "$out"
+export FX="$WORK/fx"
+ck broken; [ $rc = 1 ] && grep -q 'CE7601 (broken)' <<<"$out" && ok "K10 an error with no #<ref> place is red" || bad "K10 rc $rc" "$out"
+ck crash; [ $rc = 1 ] && grep -q 'the build failed and named no error in the model' <<<"$out" && grep -q 'exit code 137' <<<"$out" && ok "K11 a build that dies without naming an error is red, and says so" || bad "K11 rc $rc" "$out"
+ck noverdict; [ $rc = 2 ] && ok "K12 no build verdict: exit 2" || bad "K12 rc $rc" "$out"
+ck odd; [ $rc = 2 ] && [ "$log" = "07 check FAULT" ] && ok "K6 a list that is not empty and not understood: exit 2, never green" || bad "K6 rc $rc" "$out"
+FX="$FX0"; mkp one; echo check-pass > "$P/check"; echo apps-unsaved > "$P/apps"; out="$(bash "$P/bin/warm-app.sh" check 07 2>&1)"; rc=$?
+[ $rc = 2 ] && ! grep -q check-build "$P/calls" && ok "K7 unsaved changes: refused" || bad "K7 rc $rc" "$out"
+mkp one; : > "$P/held"; out="$(bash "$P/bin/warm-app.sh" check 07 2>&1)"; rc=$?
+[ $rc = 4 ] && grep -q "(check-build!) (app-diagnostics 'error 'storage)) through mcp__mendix__apply" <<<"$out" && ok "K8 the server is held: exit 4, names the call to make" || bad "K8 rc $rc" "$out"
+# git replaces the .mpr under the server (field: git checkout, the inode changed; two server saves, it did not).
+mkp two; echo check-pass > "$P/check"; echo saved-by-the-server >> "$MPR"; out="$(bash "$P/bin/warm-app.sh" check 07 2>&1)"; a=$?
+echo pulled > "$MPR.new"; mv "$MPR.new" "$MPR"; out="$(bash "$P/bin/warm-app.sh" check 07 2>&1)"; rc=$?
+[ "$a$rc" = 02 ] && [ "$(grep -c check-build "$P/calls")" = 1 ] && grep -q 'REFUSED: the model files were replaced under the MCP server' <<<"$out" && ok "K13 a server save passes; a pull under the server is refused, nothing asked" || bad "K13 $a $rc" "$out"
+rm "$P/.mendix-serve/server.mpr"; out="$(bash "$P/bin/warm-app.sh" check 07 2>&1)"; rc=$?
+[ $rc = 2 ] && grep -q 'did not record which model file' <<<"$out" && ok "K14 no record of what the server loaded: refused, with the way out" || bad "K14 rc $rc" "$out"
+grep -q 'ls -di "$mpr" | awk .* > "$state/server.mpr"' "$PB/mendix-serve.sh" && ok "K15 mendix-serve.sh start records it" || bad "K15"
 got="$("$PY" "$PB/model-impact.py" testflows "$FX/model" | tr '\n' ' ')"
 [ "$got" = "Desk.TEST_Label Desk.TEST_Parcel_Fee Desk.TEST_Pulled " ] && ok "W17 model-impact.py lists the 3 testflows of the captured model, not its microflow" || bad "W17" "$got"
 
