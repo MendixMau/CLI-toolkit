@@ -16,7 +16,7 @@
 #   T2  latest row a pass, not done-  -> NEXT "gate-passed but not done-: 010-a.mdl — …", no abort
 #   T3  static guard, any machine: bin/check-portability.sh (same toolkit) flags a bare name
 #       before an em-dash and an ellipsis, passes the braced form, a comment line, a positional
-#       $1 and a `# portability-ok:` line, and the shipped status.sh/constants-audit.sh are clean
+#       $1 and a `# portability-ok:` line, and the shipped status.sh is clean
 #
 # GOLDEN INPUT: PROJECT.md is the real bin/init-project.sh scaffold; the BUILD-LOG row shape is
 # project-bin/exec.sh log_build()'s. gate-check.sh is stubbed silent in the toolkit copy so the
@@ -49,9 +49,9 @@ if [ "$rc" -eq 1 ] && [ "$n" -eq 2 ]; then ok "T3a em-dash and ellipsis after a 
 out="$(bash "$PORT" "$W/lint/good" 2>&1)"; rc=$?
 if [ "$rc" -eq 0 ]; then ok "T3b braced, comment, \$1 and portability-ok: not flagged"; else bad "T3b want rc 0, got $rc" "$out"; fi
 mkdir -p "$W/lint/shipped"
-cp "$SRC"/bin/*.sh "$SRC"/project-bin/*.sh "$W/lint/shipped/"; cp "$SUT" "$W/lint/shipped/status.sh"  # constants-audit.sh, the other known case, is cut from this fork
+cp "$SUT" "$W/lint/shipped/status.sh"  # constants-audit.sh, the other known case, is cut from this fork; tests/run-tests.sh runs the guard over every shipped script
 out="$(bash "$PORT" "$W/lint/shipped" 2>&1)"
-if grep -q 'bare \$NAME' <<<"$out"; then bad "T3c shipped scripts carry a bare name before non-ASCII" "$out"; else ok "T3c status.sh and the other shipped scripts: 0 bare names before non-ASCII"; fi
+if grep -q 'bare \$NAME' <<<"$out"; then bad "T3c status.sh carries a bare name before non-ASCII" "$out"; else ok "T3c status.sh: 0 bare names before non-ASCII"; fi
 
 LOC="$(locale -a 2>/dev/null | grep -iE '^en_US\.ISO-?8859-?1$' | head -1)"
 [ -z "$LOC" ] && [ -n "${LOCPATH:-}" ] && [ -d "$LOCPATH/en_US.ISO-8859-1" ] && LOC=en_US.ISO-8859-1
