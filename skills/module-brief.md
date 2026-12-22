@@ -85,7 +85,7 @@ A missing pointer target is a gap in *that* document — fix it there, never fil
 |----------|--------|
 | e.g. ACT_Route_Save | `RouteDefinition/Microflows` |
 <!-- Naming the feature groups is an ARCHITECTURE call. One row per document this phase builds; the
-     helper copies the path into the create call and never invents one. A document with no row is
+     helper creates the path folder by folder and never invents one. A document with no row is
      escalated, NOT swept into Common/. -->
 
 ## Build steps  (one row per dispatch — the lead pastes the row and the views of its Reads into the helper prompt)

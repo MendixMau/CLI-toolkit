@@ -146,13 +146,24 @@ a person confirms; Marketplace modules are added by hand. All of them: [Known li
 
 ## Take it for a spin
 
-About a minute of typing on Linux x64 (macOS and Windows have install scripts, not field runs yet). You need git,
-curl and a JDK (25 for Mendix 11.16 and later).
+About a minute of typing on Linux x64 (macOS and Windows have install scripts, not field runs yet). What a first
+run needs (measured on a first-time tester run, 2026-12-22):
+
+| Need | |
+|---|---|
+| Disk | about 3 GB free: MxBuild 1.6 GB, JDK 0.4 GB, CLI 0.2 GB, the app and its build output |
+| Download | about 1.1 GB (MxBuild 816 MB, JDK 207 MB, the CLI) |
+| JDK | 25 for Mendix 11.16 and later (21 is not enough). `doctor.sh --install` offers it on Linux |
+| Tools | git, curl, bash, Python 3, Node, and Claude Code signed in. Playwright with Chromium for the journeys |
+| Time | a few minutes to install; about 12 minutes of agent work to a small running app, plus your answers |
+| Questions | about 34 for a small app, 16 of them at kickoff. Each one waits for you |
+| Tokens | from about 40k output, 0.3M cache-write and 9M cache-read tokens (one small app, one session, no reviewers); a build with helper agents and reviewers costs more |
 
 ```sh
 curl -fsSL https://artifacts.rnd.mendix.com/mendix-cli/channels/install.sh | sh -s -- --version 0.9.0-beta
+export PATH="$HOME/.local/bin:$PATH"                 # the installer edits your shell profile; this shell needs it now
 git clone https://github.com/MendixMau/ham-toolkit.git ~/Mendix/ham-toolkit
-~/Mendix/ham-toolkit/bin/doctor.sh --install         # MxBuild and agent setup: prints its plan, then asks
+~/Mendix/ham-toolkit/bin/doctor.sh --install         # JDK 25, MxBuild and agent setup: prints its plan, then asks
 ~/Mendix/ham-toolkit/bin/init-project.sh ~/work/my-app --blank MyApp
 cd ~/work/my-app && bin/mendix-serve.sh start && eval "$(bin/mendix-serve.sh env)" && claude
 ```
@@ -224,6 +235,7 @@ covers the JDK per app version (Java 25 for 11.16 and later, Java 21 for 11.12),
 and upgrading a project from 0.0.11-beta or 0.0.7-beta (`bin/doctor.sh --install` does these steps after printing its plan). Then check:
 
 ```sh
+export PATH="$HOME/.local/bin:$PATH"   # or open a new terminal: the install script adds it to your profile
 mendix --version     # must read 0.9.0-beta
 mendix toolchain list  # MxBuild per engine; 11.18 must not say none
 ```
@@ -238,12 +250,13 @@ git clone https://github.com/MendixMau/ham-toolkit.git ~/Mendix/ham-toolkit
 `init-project.sh` writes:
 - the stage scaffolds (`intake.md`, `triage.md`, `PROJECT.md`);
 - the session wiring (`CLAUDE.local.md`, with the routing table);
-- seven agent stubs (ba, architect, build, gate, test, review, check);
+- eight agent stubs (ba, architect, build, gate, test, review, check, judge);
 - `.mcp.json` for the project's Mendix CLI server, and the Stage 5-7 scripts in `bin/`.
 
 `--blank` creates the app with `mendix app create` (`--target-version 11.18` unless `MENDIX_ENGINE` names another) and makes it
-runnable. Without it an existing `.mpr` is left
-as it is. The script is idempotent.
+runnable. It checks the CLI, Python 3 and the JDK first and creates nothing when one is missing. If a later step
+stops, run the same command again: it finishes that app. Without `--blank` an existing `.mpr` is left as it is. The
+script is idempotent.
 
 **3. Start the model server and your agent in the project folder.**
 
@@ -253,7 +266,7 @@ bin/mendix-serve.sh start && eval "$(bin/mendix-serve.sh env)" && claude
 ```
 
 Then say where you start: *"Start the toolkit pipeline. The requirements are in `sources/`."* The agent reads the
-runbook and proposes an entry mode: migration, requirements-driven or greenfield. It then runs the kickoff interview
+runbook and proposes an entry mode: migration or requirements-driven. It then runs the kickoff interview
 and asks its gate questions. For an unattended run, put `Interview mode: auto` in `PROJECT.md`: every decision is
 recorded `ASSUMED`, and the run ends at a release candidate that a person confirms. In later sessions,
 `~/Mendix/ham-toolkit/bin/status.sh <project-root>` is the first command.
