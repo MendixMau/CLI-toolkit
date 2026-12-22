@@ -129,7 +129,7 @@ developer may change any cell in the same answer:
 
 **Record as:** `PROJECT.md` → `## Test strategy`, the table plus a `Status` column (`CONFIRMED`, or
 `ASSUMED` in auto mode); each named flow goes in its module brief as `Unit flows:` (`- ACT_X: reason`). Unit cells are scopes.
-No section: these defaults.
+No section: these defaults. `Test guard: on` under the table refuses repeated test runs (`testing-shape.md` §3).
 Unit is **off** unless `Unit tests default: yes` (absent = no) or a brief lists `Unit flows:`
 (`Unit modules:` / `Unit tests: yes` still flip a whole module); the Unit cell is a scope only.
 At build end ask "full run now?", a confirmation, not a decision.

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // journeys-run.js — run the project's journeys in lanes at once, under the licence's session cap. Installed as bin/journeys-run.js.
 //
-//   node bin/journeys-run.js [--lanes N|auto] [--budget 5] [--restore seed | --no-restore] [--plan] [--file tests/journeys.js] [ids...]
+//   node bin/journeys-run.js [--row <id>] [--why "<reason>"] [--lanes N|auto] [--budget 5] [--restore seed | --no-restore]
+//                            [--plan] [--file tests/journeys.js] [ids...]     --row and --why: for bin/test-guard.js (its header)
 //
 //   node bin/journeys-run.js --module <M>|all [--lanes N]   the module-close run: every proof docs/progress/TEST-PLAN.md plans
 //
@@ -50,6 +51,7 @@ function parseArgs(argv) {
     else if (a === '--no-restore') o.restore = '';
     else if (a === '--plan') o.plan = true;
     else if (a === '--module') { o.module = argv[++i] || ''; if (!o.module || o.module.startsWith('--')) throw new Error('--module needs a module name or all'); }
+    else if (a === '--row' || a === '--why') { o[a.slice(2)] = argv[++i] || ''; if (!o[a.slice(2)] || o[a.slice(2)].startsWith('--')) throw new Error(a + ' needs a value'); }
     else if (a === '--file') o.file = path.resolve(argv[++i]);
     else if (a.startsWith('--')) throw new Error('unknown option ' + a);
     else o.ids.push(a);
@@ -160,6 +162,23 @@ async function moduleRun(o) {
   return runProofs(o, rows, all ? 'all' : o.module);
 }
 
+// Is this run needed (bin/test-guard.js)? Asked before the app is touched. null = refused, else a function that logs the
+// verdicts. A project without that file, or a guard that breaks, runs as before.
+function askGuard(o, names, module) {
+  let G, g; try { G = require(path.join(__dirname, 'test-guard.js')); g = G.begin({ root: ROOT, runner: 'journey', names, full: !!module, module, row: o.row, why: o.why, files: [o.file] }); } catch (e) { return () => {}; }
+  for (const line of g.lines) console.log(line);
+  if (!g.ok) return null;
+  const began = Date.now(); let logged = false;
+  const log = seen => {   // seen: {id: PASS|FAIL}. A FAIL under an id outside this run belongs to nobody: then nothing counts as passed.
+    if (logged) return; logged = true;
+    const loose = Object.keys(seen).some(id => seen[id] === 'FAIL' && !names.includes(id));
+    const res = Object.fromEntries(names.map(id => [id, loose && seen[id] === 'PASS' ? 'NONE' : seen[id]]));
+    try { G.end(ROOT, g.run, res, (Date.now() - began) / 1000); } catch (e) { console.log('journeys-run: test-guard log not written: ' + e.message); }
+  };
+  process.on('exit', () => log({}));   // stopped or refused later: the time counts, nothing counts as passed
+  return log;
+}
+
 // Runs planned rows, journeys first. module: the name its module_run line and headline carry; '' = a re-run of some ids.
 async function runProofs(o, rows, module) {
   const T = loadJourneys(o, true); if (!T) return 2;
@@ -173,12 +192,13 @@ async function runProofs(o, rows, module) {
     return rc || (Object.keys(why).length ? 1 : 0);
   }
   const L = harness(); if (!L) { console.error('journeys-run: no tests/lib.js (bin/init-project.sh installs it)'); return 2; }
+  const logRun = askGuard(o, rows.map(r => r.id), module); if (!logRun) return 2;
   let couldNot = 0; const since = new Date().toISOString();
   if (js.length) { const rc = await main({ ...o, module: '', ids: js.map(r => r.id) }); if (rc === 2) { couldNot = 1; js.forEach(r => { why[r.id] = 'the journeys could not run (above)'; }); } }
   for (const r of cmds) {   // after the journeys and their sign-out: a restart proof ends every session
     const t = Date.now();
     console.log(`journeys-run: ${r.id} (${r.kind}): ${r.run}`);
-    const x = cp.spawnSync(process.env.MXTK_BASH || 'bash', ['-c', r.run], { cwd: ROOT, encoding: 'utf8', timeout: Number(process.env.JOURNEY_TIMEOUT_MS || 900000), maxBuffer: 64 * 1024 * 1024 });
+    const x = cp.spawnSync(process.env.MXTK_BASH || 'bash', ['-c', r.run], { cwd: ROOT, env: { ...process.env, MXTK_TEST_GUARD_PARENT: '1' }, encoding: 'utf8', timeout: Number(process.env.JOURNEY_TIMEOUT_MS || 900000), maxBuffer: 64 * 1024 * 1024 });
     const text = ((x.stdout || '') + (x.stderr || '')).trimEnd(); if (text) console.log(text.split('\n').slice(-20).join('\n'));
     const last = (text.split('\n').pop() || '').trim().slice(0, 200);
     if (!x.error && (x.status === 0 || x.status === 1)) L.record({ row: r.id, scenario: r.kind, step: r.run.slice(0, 200), result: x.status ? 'FAIL' : 'PASS', ...(x.status ? { defect: last } : {}) });
@@ -191,6 +211,7 @@ async function runProofs(o, rows, module) {
     let x; try { x = JSON.parse(ln); } catch (e) { continue; }
     if ((L.RUN_ID ? x.run === L.RUN_ID : x.t >= since) && /^(PASS|FAIL)$/.test(x.status)) seen[x.id] = seen[x.id] === 'FAIL' ? 'FAIL' : x.status;
   }
+  logRun(couldNot ? {} : seen);   // the journeys never started: this was no full run, so the guard must allow it again
   const ran = rows.filter(r => seen[r.id]), notRun = rows.filter(r => !seen[r.id]), red = ran.filter(r => seen[r.id] === 'FAIL');
   const kinds = [...new Set(rows.map(r => r.kind))].map(k => `${k} ${ran.filter(r => r.kind === k).length} of ${rows.filter(r => r.kind === k).length}`);
   console.log(`${module ? 'module-close ' + module : 're-run'}: ${ran.length} of ${rows.length} planned proofs ran (${kinds.join(', ')}); ${ran.length - red.length} PASS, ${red.length} FAIL`);
@@ -254,6 +275,7 @@ async function main(given) {
   console.log(`estimate: ${s(Math.max(0, ...p.lanes.map(l => l.ms)) + p.tailMs)}`);
   if (o.plan) return 0;
   if (!L) { console.error('journeys-run: no tests/lib.js (bin/init-project.sh installs it)'); return 2; }
+  const logRun = given ? () => {} : askGuard(o, ids, ''); if (!logRun) return 2;   // given: runProofs asked for the whole run
 
   // Seats held before the run, and the seed snapshot. One MCP client at a time: nothing else may use the server now.
   const u = mcp('read', '(app-users)'); const held = u.ok ? parseAppUsers(u.out) : null;
@@ -303,14 +325,16 @@ async function main(given) {
     try { fs.writeFileSync(timesFile, JSON.stringify(times, null, 2) + '\n'); } catch (e) { /* read-only tree */ }
   }
   const wall = Date.now() - t0;
-  let pass = 0, fail = 0;
+  let pass = 0, fail = 0; const seen = {};
   try {
     for (const ln of fs.readFileSync(path.join(ROOT, 'tests/results.jsonl'), 'utf8').split('\n')) {
       let r; try { r = JSON.parse(ln); } catch (e) { continue; }
       if (L.RUN_ID ? r.run !== L.RUN_ID : !(r.t >= since)) continue;
-      if (r.status === 'PASS') pass++; else if (r.status === 'FAIL') fail++;
+      if (r.status === 'PASS') pass++; else if (r.status === 'FAIL') fail++; else continue;
+      seen[r.id] = seen[r.id] === 'FAIL' ? 'FAIL' : r.status;
     }
   } catch (e) { /* no results */ }
+  logRun(seen);
   if (held !== null) {   // every session this run opened was signed out; anything listed now is someone else's, or a leak
     const a = mcp('read', '(app-users)'); const after = parseAppUsers(a.out);
     console.log('journeys-run: (app-users) after the run: ' + (after === null ? (a.noPython ? 'SKIPPED (' + a.out + ')' : 'no answer') : after.length ? after.join(', ') + ' (still signed in: another client, or a sign-out the runtime has not applied yet; it frees after SessionTimeout)' : 'nobody signed in'));
