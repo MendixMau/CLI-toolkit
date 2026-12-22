@@ -80,9 +80,9 @@ p="$(rp usage true)"; go "$p" --module Nope; a=$rc; go "$p" --module Desk T-01; 
 [ "$a$b$c" = 222 ] && ok "R7 an unplanned module, --module with ids, and --module with no name: exit 2" || bad "R7 $a $b $c" "$out"
 go "$p" --module Desk --plan
 [ $rc = 0 ] && grep -q '^then P-01 (restart): true' <<<"$out" && [ ! -e "$p/tests/results.jsonl" ] && ok "R8 --plan lists the commands and runs nothing" || bad "R8 rc $rc" "$out"
-p="$(rp rerun 'test -e fixed || { echo not yet; exit 2; }')"; go "$p" --module Desk; a=$rc; touch "$p/fixed"; go "$p" P-01
+p="$(rp again 'test -e fixed \|\| { echo not yet; exit 2; }')"; go "$p" --module Desk; a=$rc; touch "$p/fixed"; go "$p" P-01
 [ "$a$rc" = 10 ] && grep -q '^re-run: 1 of 1 planned proofs ran (restart 1 of 1); 1 PASS, 0 FAIL' <<<"$out" && [ "$(grep -c module_run "$p/tests/results.jsonl")" = 1 ] \
-  && ob "$p" | grep -q 'PASS — 1 of 1' && ok "R9 the missing command re-run by its id closes the module, with no second --module run" || bad "R9 $a $rc" "$(tail -4 <<<"$out"; ob "$p")"
+  && grep -q 'PASS — 1 of 1' <<<"$(ob "$p")" && ok "R9 the missing command re-run by its id closes the module, with no second --module run" || bad "R9 $a $rc" "$(tail -4 <<<"$out"; ob "$p")"
 go "$p" T-77; [ $rc = 2 ] && ok "R10 an id neither a journey nor a planned command: exit 2, as before" || bad "R10 rc $rc" "$out"
 p="$(rp stub true)"; sed -i.bak 's/| T-03 | Other |/| UC-9 | - |/' "$p/docs/progress/TEST-PLAN.md"; go "$p" --module all
 [ $rc = 1 ] && grep -q '3 of 4 planned proofs ran' <<<"$out" && grep -q 'NOT RUN: UC-9' <<<"$out" && ok "R11 --module all counts a row whose Module cell is '-' (plan-render.sh's stub)" || bad "R11 rc $rc" "$(tail -4 <<<"$out")"
