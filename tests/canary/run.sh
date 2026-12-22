@@ -14,7 +14,7 @@
 #   6 gate     bin/lib/obligation-check.sh reads that run: journeys PASS
 #   7 control  the fee rule is broken and saved: `warm-app.sh test` and journey T-02 must both FAIL
 #   8 repair   the rule is put back: both PASS again on a reload
-#   9 measure  only with --measure: reload times, testflow warm and cold, journeys in 1, 2 and 5 lanes, 3 runs each (~7 min)
+#   9 measure  only with --measure: reload times, testflow warm and cold, journeys in 1, 2 and 5 lanes, 3 runs each (~10 min)
 #  10 stop     app and server down, scratch removed (MXTK_CANARY_KEEP=1 keeps it)
 #
 # Each step prints `CANARY <n> <step> PASS|FAIL (<s>s)`; output in <log-dir>/<n>-<step>.log, all lines in summary.txt,
@@ -70,6 +70,7 @@ s_rows() {
   done
 }
 s_start() { timed "cold start" 1 in_p bash bin/warm-app.sh up && apply '(save-app-data! "seed")'; }
+mask() { local f; for f in "$LOG"/*.out; do [ -f "$f" ] && sed "s|$DEMO_PW|***|g" "$f" > "$f.m" && mv "$f.m" "$f"; done; }
 s_close() {
   timed "module close, 5 lanes" 1 in_p node bin/journeys-run.js --module Desk --lanes 5 | tee "$LOG/close.out"; rc=${PIPESTATUS[0]}
   [ "$rc" = 0 ] && grep -q '^module-close Desk: 12 of 12 planned proofs ran (journey 10 of 10, testflow 1 of 1, restart 1 of 1); 12 PASS, 0 FAIL' "$LOG/close.out"
@@ -110,6 +111,8 @@ s_stop() {
   return $rc
 }
 
+# Interrupted: stop what this run started, whatever step it was in.
+trap 'trap - INT TERM; echo "CANARY interrupted: stopping the app and the server"; [ -d "$P/.mendix-serve" ] && s_stop || rm -rf "$W"; mask; exit 130' INT TERM
 T0=$(now)
 echo "CANARY on $(uname -s) $(uname -m), $(getconf _NPROCESSORS_ONLN 2>/dev/null || echo '?') CPUs, toolkit $(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo '?'), logs in $LOG" | tee -a "$LOG/summary.txt"
 step 1 cli s_cli
@@ -123,6 +126,6 @@ step 8 repair s_repair
 [ $MEASURE = 1 ] && step 9 measure s_measure
 started=$([ -d "$P/.mendix-serve" ] && echo 1 || echo 0); skip=0
 [ "$started" = 1 ] || s_stop() { rm -rf "$W"; }   # nothing of ours was started: stop and claim nothing
-step 10 stop s_stop
+step 10 stop s_stop; mask
 echo "CANARY result: $failed step(s) failed, $(since "$T0")s in all" | tee -a "$LOG/summary.txt"
 [ "$failed" -eq 0 ]

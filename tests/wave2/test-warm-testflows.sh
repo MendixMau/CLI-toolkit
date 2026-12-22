@@ -95,6 +95,12 @@ mkp one; printf 'Desk.TEST_Parcel_Fee\r\n' > "$P/disk"; sed -i.bak 's/\.strip())
 "$PY" "$P/bin/model-impact.py" | grep -q "$(printf '\r')" && [ $rc = 0 ] && ok "W19 a list with CRLF line ends (Python on Windows) still matches" || bad "W19 rc $rc" "$out"
 mkp one; echo 'import sys; print("Desk.TEST_x"); sys.exit("no *.mpr with mprcontents/")' > "$P/bin/model-impact.py"; go Desk
 [ $rc = 2 ] && [ "$log" = "Desk test FAULT" ] && grep -q 'could not be listed (no \*.mpr with mprcontents/)' <<<"$out" && ok "W20 a model it cannot list: exit 2, says why" || bad "W20 rc $rc" "$out"
+# A build into deployment/web under the running app changes no model file (field: mendix-gate.sh build, then `up` read
+# fresh over the production stylesheet).
+mkp two; W="$P/app/deployment/web"; mkdir -p "$W/dist"; echo dev > "$W/theme.compiled.css"; echo i > "$W/dist/index.js"; go Desk; a=$(starts)
+go Desk; b=$(starts); echo production > "$W/theme.compiled.css"
+st="$(bash "$P/bin/warm-app.sh" status)"; go Desk
+[ "$a$b$(starts)" = 112 ] && grep -q 'stale — another build' <<<"$st" && ok "W21 a build under the running app: stale, reloaded; no build: fresh" || bad "W21 $a $b $(starts)" "$st"
 got="$("$PY" "$PB/model-impact.py" testflows "$FX/model" | tr '\n' ' ')"
 [ "$got" = "Desk.TEST_Label Desk.TEST_Parcel_Fee Desk.TEST_Pulled " ] && ok "W17 model-impact.py lists the 3 testflows of the captured model, not its microflow" || bad "W17" "$got"
 

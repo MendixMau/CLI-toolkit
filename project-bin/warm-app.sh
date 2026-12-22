@@ -71,6 +71,12 @@ for sub in ('mprcontents', 'theme', 'themesource', 'widgets', 'javascriptsource'
 print(h.hexdigest())
 PY
 }
+# web_mark: the content of two files the running app serves from deployment/web. `bin/mendix-gate.sh build` writes that
+# folder under the app (field, CLI 0.9: the production stylesheet in place of the served one; on 11.16 page bundles went
+# missing), and no model file changes with it. Two builds of one model differ here too, so any build under the app, the
+# server's own (check-build!) included, costs one reload (~3 s) at the next `up`.
+web_mark() { cat "$app/deployment/web/theme.compiled.css" "$app/deployment/web/dist/index.js" 2>/dev/null | cksum | tr ' ' -; }
+served() { [ "$(field fingerprint)" = "$(fingerprint)" ] && { [ -z "$(field web)" ] || [ "$(field web)" = "$(web_mark)" ]; }; }
 field() { [ -s "$stamp" ] && sed -n "s/^$1=//p" "$stamp" | head -1; }
 # The data-keeping start depends on the CLI (mendixcli-gotchas.md): 0.x (0.0.7, 0.0.11, 0.9) keeps the data with a bare (start-app!) and
 # 0.0.11 refuses 'keep-data (MML2002); 11.16.x empties the database without 'keep-data (ham/SMOKE-LINUX-11.16.1.md row 6).
@@ -89,7 +95,7 @@ base_url() { local u="${BASE:-$(field url)}"; [ -n "$u" ] || u="$(model_url)"; p
 answers() { local c; c="$(curl -s -m 3 -o /dev/null -w '%{http_code}' "$(base_url)/" 2>/dev/null)"; [ "$c" = 200 ]; }
 write_stamp() {  # <applied> <url> <by> <fingerprint>
   mkdir -p "$state"; umask 077
-  printf 'fingerprint=%s\napplied=%s\nurl=%s\nby=%s\nat=%s\n' "$4" "$1" "$2" "$3" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$stamp.tmp" && mv "$stamp.tmp" "$stamp"
+  printf 'fingerprint=%s\nweb=%s\napplied=%s\nurl=%s\nby=%s\nat=%s\n' "$4" "$(web_mark)" "$1" "$2" "$3" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$stamp.tmp" && mv "$stamp.tmp" "$stamp"
 }
 
 # settled <out> <rc>: a call that outlives one request answers `(in-progress ...)`; ask with a read until it finishes.
@@ -116,7 +122,7 @@ test_note() {
 case "${1:-}" in
   up)
     "$here/mendix-serve.sh" start >/dev/null || { echo "warm-app: bin/mendix-serve.sh start failed" >&2; exit 1; }
-    if [ "${2:-}" != --force ] && answers && [ "$(field fingerprint)" = "$(fingerprint)" ]; then
+    if [ "${2:-}" != --force ] && answers && served; then
       echo "warm-app: fresh — the app serves the saved model ($(base_url)); no start"; exit 0
     fi
     t0=$(date +%s)
@@ -186,6 +192,7 @@ case "${1:-}" in
   status)
     if ! answers; then echo "warm-app: down — nothing answers at $(base_url)/"; exit 3; fi
     if [ "$(field fingerprint)" != "$(fingerprint)" ]; then echo "warm-app: stale — the saved model, theme or widgets changed after the last (start-app!) ($(field at))"; exit 3; fi
+    served || { echo "warm-app: stale — another build (bin/mendix-gate.sh build) rewrote deployment/web under the app after the last (start-app!) ($(field at))"; exit 3; }
     echo "warm-app: fresh — applied $(field applied) at $(field at), $(base_url)"; exit 0 ;;
   mark)
     answers || { echo "warm-app: nothing answers at $(base_url)/ — start the app first" >&2; exit 3; }

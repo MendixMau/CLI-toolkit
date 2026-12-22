@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       measure:
-        description: "Also measure reloads, testflows and lanes (about 7 minutes more)"
+        description: "Also measure reloads, testflows and lanes (about 10 minutes more)"
         type: boolean
         default: false
 
