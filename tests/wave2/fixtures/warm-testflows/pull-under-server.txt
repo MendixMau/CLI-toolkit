@@ -1,0 +1,12 @@
+; the server's own view after the files changed under it
+(read (dry-run) (revisions 2 2) (value (microflow Desk.SUB_Parcel_Fee (parameter Parcel Desk.Parcel) (returns Decimal) (1 decision "$Parcel/Weight != empty and $Parcel/Weight > 10" (true 2) (false 3) (caption "Heavy?")) (2 end "12.50") (3 end "5.00") (more (element Desk.SUB_Parcel_Fee (quote all))))))
+; (save!) with nothing unsaved
+(apply (revisions 2 2) (value (app-saved Canary)) (saved #t))
+; (start-app!)
+(apply (revisions 2 2) (value (app-started (state running) (url "http://localhost:8080/") (applied reload) (security CheckEverything) (sign-in (administrator "MxAdmin") (demo "canary_clerk") (demo "canary_viewer")))))
+; (run-tests! 'Desk.TEST_Parcel_Fee)
+(apply (revisions 2 2) (value (tests-run (summary (passed 0) (failed 1) (errors 0) (duration-ms 12)) (test Desk.TEST_Parcel_Fee (status failed) (duration-ms 12) (message "Heavy: expected 12.50, got 13.5") (assertions (assertion (passed #f) (activity "4db6bf2d-8c0b-46b8-9846-6a2e6ce1d851") (message "Heavy: expected 12.50, got 13.5")))))))
+; the server's view after that start
+(read (dry-run) (revisions 2 2) (value (microflow Desk.SUB_Parcel_Fee (parameter Parcel Desk.Parcel) (returns Decimal) (1 decision "$Parcel/Weight != empty and $Parcel/Weight > 10" (true 2) (false 3) (caption "Heavy?")) (2 end "12.50") (3 end "5.00") (more (element Desk.SUB_Parcel_Fee (quote all))))))
+; (save!) with one unsaved edit
+(apply (revisions 2 3) (errors (error MML5011 save! "The project changed on disk since Mendix CLI read it (the microflow Desk.SUB_Parcel_Fee). Nothing was written. Keep the pending edits, have them reviewed, then reopen the app through its host and redo what is still needed." (reason changed-on-disk) (line 1) (column 54))))

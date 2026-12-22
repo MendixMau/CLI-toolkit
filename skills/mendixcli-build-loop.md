@@ -20,11 +20,11 @@ mxcli command, `ROUTING-MENDIXCLI.md` gives the translation; a command it does n
 | Kit skills | `skills/mendixcli-gotchas.md` (traps, verified status per line), `skills/mendixcli-idioms.md` (forms agents guess wrong) | this toolkit |
 | CLI version | Pinned: 0.9.0-beta, Mendix 11.18 (`bin/mendix-gate.sh upgrade 11.18`); new apps are 11.18 (`init-project.sh --blank`), existing 11.17/11.16/11.12 apps keep their version. A project on 0.0.11 or 0.0.7 keeps working: the bin/ scripts branch per version; the old rename maps are in `ham/CLI-0.9-DIFF.md` | `mendix --version` |
 | Row script | `scripts/<row>.scm`, line 1 `(import (scheme base) (mendix))`, no `(save!)`, committed with the row | the project |
-| Gates | `bin/mendix-gate.sh check <row>` (every row, ~15 s; a script run's exit 0 is not clean), `test <Module>` (testflows, the unit rung), `bin/mendix-gate.sh build <row>` (MxBuild, ~90 s+; also after EVERY row that writes an access rule or an XPath: `check` read 0 errors where MxBuild found 17 CE0161/CE0117) | log `docs/progress/GATE-LOG.tsv` |
-| Shell route | `bin/row.sh lint|dry|apply|body <row>` | when no server runs |
-| App | 0.x: `(start-app!)`; 11.16.x: `(start-app! 'keep-data)`, through apply (lead only, MCP only); shell fallback `mendix app run <mpr>` | port from the Default configuration |
+| Gates | `bin/warm-app.sh check <row>` (every row: MxBuild on the warm server plus the CLI's rules, ~3 s, the first of a session ~45 s; a script run's exit 0 is not clean); after a git pull or checkout: `bin/mendix-serve.sh stop` first; with no server, a CLI without `check-build!` or an app under `apps/<App>/`: `bin/mendix-gate.sh check <row>` (~15 s), which reads neither XPath nor Java, `bin/warm-app.sh test <Module>` (testflows, the unit rung, on the warm app: ~3 s with its reload; `mendix-gate.sh test` starts its own app, ~56 s, and cannot run beside a warm one), `bin/mendix-gate.sh build <row>` (MxBuild, ~90 s+; when: "When MxBuild runs" below) | log `docs/progress/GATE-LOG.tsv` |
+| Shell route | `bin/row.sh lint|dry|apply|body <row>`; `apply` undoes a row that fails the check | when no server runs |
+| App | One warm app for the session: `bin/warm-app.sh up` after a `(save!)` (page or flow 3 s, domain 12 s, nothing changed 0 s; a cold start is 50 s, so never stop it between rows). When the lead's session holds the server: `(start-app!)` through apply (11.16.x: `(start-app! 'keep-data)`), then `bin/warm-app.sh mark` | port from the Default configuration |
 | Constants | `bin/mendix-constants.sh body` through apply, then `(save!)`, after every constant change or import | uses `tools/mfconst-sync.scm` when the harness put it there |
-| Tests | Playwright in `tests/` with `tests/lib.js` | foreground |
+| Tests | Playwright in `tests/` with `tests/lib.js`, run by `bin/journeys-run.js` in lanes (the default: as many as CPUs, RAM and the session budget allow). Write each journey on data of its own (`L.uniq`) and tag it `TAGS[id] = { touches: [] }` as you write it: an untagged one runs alone (`parallel-journeys.md`) | foreground |
 
 ## Who does what (the measured lesson of the HAM runs)
 
@@ -77,7 +77,7 @@ DRY    mcp__mendix__read  script=$(bin/row.sh body <row>)  app=<Name> branch=<b>
 APPLY  mcp__mendix__apply same body, same branch           ends with its own verification views
 MERGE  apply: (merge-branch! 'h-<row> 'check)  then apply: (merge-branch! 'h-<row>)  (lead; skip when written on main)
 SAVE   apply: (save!)                                      ALONE, or as the LAST form: a save before a failing form stays done
-GATE   bin/mendix-gate.sh check <row>                      0 errors, else fix before the next row; + `build <row>` when it wrote an access rule or XPath
+GATE   bin/warm-app.sh check <row>                         0 errors, else fix before the next row (no server: `mendix-gate.sh check`, + `build <row>` when it wrote an access rule, an XPath or Java)
 LOG    one line in docs/progress/METRICS.md (row, start, end, gate, loops); commit at the checkpoint the plan names,
        with the model: git commit -- scripts/<row>.scm app/<App>.mpr app/mprcontents docs/progress/GATE-LOG.tsv;
        -m "Row 04: …" -m "$(bin/row.sh trailer 04)" (Row:/Claims: trailers), or the finding/test id, CR-NN, "no-cr: <reason>"
@@ -90,8 +90,20 @@ Two different fixes for one diagnostic failed: stop, write it in `docs/progress/
 (ASSUMED in PROJECT.md), and go on. Nobody answers questions in an unattended run: take the least risky default,
 write it in `docs/progress/ASSUMPTIONS.md`.
 
+## Test cadence: the check gate per row, one full run per module close
+
+Drop repeats, not kinds of check. A row owes `bin/warm-app.sh check <row>` and what Pipeline mode (below) gives a
+changed page; a row that changes sign-in, access or money also runs the one check that covers it. The full run comes
+once, when the module closes: `node bin/journeys-run.js --module <M>` runs every proof TEST-PLAN.md plans for the
+module, the ones outside `tests/journeys.js` too (its `Run` column), and ends on
+`module-close <M>: N of N planned proofs ran (journey 7 of 7, restart 1 of 1)`; `N < M` or a red is not closed. A red:
+fix, run that id alone (`node bin/journeys-run.js T-12`, a `Run` command too); `--module` again only after a fix in shared code (layout, security, shared Java). `--module all`
+once before release. A second green run of an unchanged model proves nothing. Field: one row was built in 35 minutes and tested for 90
+(six full runs started), while the "full" run left out the restart, row-lock and health proofs.
+
 ## Module close (after the module's last row; `iterative-build-loop.md` steps 10-15)
 
+0. **The one full run**: the test cadence above, on the module's last-row build.
 1. **Access before the happy path**: every page and flow in `(documents 'Page 'M)` / `(documents 'Microflow 'M)` is
    granted to the module roles each user role needs (`(role-matrix 'M)`, `(access-view 'M)`); `check` never flags a missing grant.
 2. **Coverage walk**: each item of the brief's coverage checklist answered with a view; `N of N items` in the close
@@ -116,7 +128,7 @@ template's: `(microflow-view …)`. 3 a page: curl `dist/pages/<Module.Page>.js`
 ## When MxBuild runs
 
 `mendix app check` is a subset of MxBuild. Run `bin/mendix-gate.sh build`:
-after every row that writes an access rule or an XPath (`check` does not parse them: CE0161, CE0117), after every Marketplace import (then `update-widgets!` per module, then the build), after a module's last row,
+after every row that writes an access rule, an XPath or Java and was gated by `mendix-gate.sh check` (it reads none of them: CE0161, CE0117, a Java syntax error passed as 0 errors; `warm-app.sh check` is MxBuild and does), after every Marketplace import (then `update-widgets!` per module, then the build), after a module's last row,
 before the app start a test run depends on (`start-app!` builds too, but its errors arrive as an app failure), and
 at Stage 6 and 7 close. Never `mendix app build` by hand into the project folder or its parent.
 Before a module's last-row build, and once at Stage 6 start before the final build and test runs, the lead runs `bin/mendix-gate.sh layout <row>` (Studio Pro auto layout of the app's own flows, then save and check; with a server: `layout --body` through apply, then `(save!)`). A layout that moved something is a model change: the tests before it are stale, as for any row.
@@ -156,7 +168,7 @@ started in demo mode prints `empty: <role> <page> (<lists>)` per empty list, exi
 arm). On a running 0.x app `start-app!` reloads (7 s page, 20 s domain, 0.4 s SCSS); 11.16 packages and restarts. So:
 - `mendix app check` after every apply; it catches model errors without a restart.
 - Batch fixes: apply and check all rows of one flow, then one restart and one test pass, never restart per fix.
-- Run only the tests for the flows you touched between restarts; the full browser suite at module close and Stage 6.
+- Run only the tests for the flows you touched between restarts ("Test cadence" above).
 
 **Pipeline mode** (PROJECT.md `Pipeline mode:`, intake Q15; no line or an unknown value = `balanced`; env
 `MXTK_PIPELINE_MODE` wins; `bin/status.sh` prints the active mode). It sets how much runs between restarts:
@@ -177,8 +189,10 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
 - Stage 5 start (lead, once, before the first row): write `docs/progress/TEST-PLAN.md` from the BRD with
   `journey-proof.md` (one journey per requirement, a named positive control each, run as every actor). Plan them
   now, not after the last module. Unhappy cases are not planned per module: they are one final pass (below).
-  Write the journeys as ONE table whose header has `Id` and `Module` columns (`| Id | Module | Requirement | ... |`;
-  a test that spans modules lists them, `Packing, Approval`). The `journeys` obligation (gate-check 5) counts a
+  Write the tests as ONE table: `| Id | Module | Kind | Run | Requirement | ... |` (a test that spans modules lists them,
+  `Packing, Approval`). `Kind`: journey, testflow, restart, lock, health, ...; `Run`: the command of a proof that is not a
+  journey (`bash tests/restart.sh`; exit 0 PASS, 1 FAIL, else NOT RUN; a server it starts gets its output redirected, or the run waits on it), empty for a journey. A proof script with no row is
+  in no denominator: nobody will say it was skipped. With a `Kind` column the obligation below wants every row run and a `--module` run. The `journeys` obligation (gate-check 5) counts a
   module only through a test id this column gives it and a step line for that id in `tests/results.jsonl` (PASS or
   FAIL; green is Stage 6's question). Without the column every module stays owed:
   `NO RUN OF THIS MODULE: Core Roster — TEST-PLAN.md has no table with a Module column: add a ...`. A module whose tests have

@@ -10,12 +10,40 @@
 # Each fixture declares its own subject in a `usage:` line; this reads that rather than
 # hardcoding a mapping that would rot the moment a fixture is added.
 #
-# Usage: bash tests/wave2/run-all.sh [-v]
+# Usage: bash tests/wave2/run-all.sh [-v] [--shard <k>/<n> [--ran <file>]] [--list]
+#        bash tests/wave2/run-all.sh --check-ran <dir>
+#
+# --shard k/n   every n-th fixture in name order, starting at the k-th. CI (checks.yml) gives each shard a runner of its
+#               own, so fixtures of different shards share no temp dir, port or HOME; inside a shard they run in sequence.
+# --ran file    append the name of each fixture this run ran.
+# --list        print the names it would run, and stop.
+# --check-ran   compare the files in <dir> (one per shard) with the test-*.sh in this checkout: each fixture exactly once.
+#               A shard that ran nothing, or a fixture no shard took, is red here and nowhere else.
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TOOLKIT="$(cd "$DIR/../.." && pwd)"
-VERBOSE=0
-[ "${1:-}" = "-v" ] && VERBOSE=1
+VERBOSE=0; K=1; N=1; RAN_FILE=""; LIST=0
+die() { echo "run-all: $1" >&2; exit 2; }
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -v) VERBOSE=1 ;;
+    --list) LIST=1 ;;
+    --ran) RAN_FILE="${2:-}"; case "$RAN_FILE" in ''|-*) die "--ran needs a file" ;; esac; shift ;;
+    --shard) [[ "${2:-}" =~ ^([1-9][0-9]*)/([1-9][0-9]*)$ ]] || die "--shard needs <k>/<n>, got '${2:-}'"
+             K="${BASH_REMATCH[1]}"; N="${BASH_REMATCH[2]}"; [ "$K" -le "$N" ] || die "--shard $2: k is above n"; shift ;;
+    --check-ran) [ -d "${2:-}" ] || die "--check-ran needs the directory of the shards' --ran files"
+             ran="$(cat "$2"/* 2>/dev/null | LC_ALL=C sort)"; want="$(cd "$DIR" && ls test-*.sh | LC_ALL=C sort)"
+             if [ "$ran" = "$want" ]; then echo "every fixture ran exactly once: $(printf '%s\n' "$want" | grep -c .) of $(printf '%s\n' "$want" | grep -c .)"; exit 0; fi
+             echo "FAIL  the shards did not run each fixture exactly once (< in the checkout, > in the shards' lists):"
+             diff <(printf '%s\n' "$want") <(printf '%s\n' "$ran"); exit 1 ;;
+    *) die "unknown argument '$1'" ;;
+  esac
+  shift
+done
+FIXTURES=(); i=0
+for t in "$DIR"/test-*.sh; do [ $((i % N)) -eq $((K - 1)) ] && FIXTURES+=("$t"); i=$((i+1)); done
+[ "${#FIXTURES[@]}" -gt 0 ] || die "shard $K/$N holds no fixture"
+if [ "$LIST" = 1 ]; then for t in "${FIXTURES[@]}"; do basename "$t"; done; exit 0; fi
 
 FAILED=0; RAN=0; SKIPPED=0
 
@@ -48,7 +76,8 @@ echo "syntax failures: $syn"
 
 echo ""
 echo "### FIXTURES"
-for t in "$DIR"/test-*.sh; do
+[ "$N" -gt 1 ] && echo "shard $K/$N: ${#FIXTURES[@]} of $i"
+for t in "${FIXTURES[@]}"; do
   name="$(basename "$t")"
 
   # Read the subject out of the fixture's own usage line, e.g.
@@ -58,8 +87,9 @@ for t in "$DIR"/test-*.sh; do
   subj_name=$(grep -iEm1 '^# *usage:' "$t" \
               | grep -oE '[A-Za-z0-9_.-]+\.(sh|md|py)' | grep -v "^${name}$" | head -1 \
               | sed 's|^path-to-||')
-  if [ -z "$subj_name" ]; then
-    # Fall back to the "usage:" line the fixture prints when run with no argument.
+  if [ -z "$subj_name" ] && ! grep -qiE '^# *usage:' "$t"; then
+    # No usage line in the file: fall back to the one the fixture prints when run with no argument. A usage line that
+    # names no script ([toolkit-root]) needs no subject; running it to find that out ran 14 of 65 fixtures twice.
     subj_name=$(bash "$t" 2>&1 </dev/null | grep -oE '/path/to/[A-Za-z0-9_.-]+\.(sh|md)' \
                 | head -1 | sed 's|/path/to/||')
   fi
@@ -82,7 +112,7 @@ for t in "$DIR"/test-*.sh; do
 
   rm -f "$SENTINEL"
   out=$(bash "$t" $subject 2>&1); rc=$?
-  RAN=$((RAN+1))
+  RAN=$((RAN+1)); [ -n "$RAN_FILE" ] && echo "$name" >> "$RAN_FILE"
   if [ -s "$SENTINEL" ]; then
     printf "  FAIL  %-34s scaffolds via init-project.sh without exporting its own MXTK_LEAKGUARD_DENYFILE (run alone it writes %s: %s)\n" \
       "$name" "$ROOT_DENY" "$(grep -v '^#' "$SENTINEL" | tr '\n' ' ')"

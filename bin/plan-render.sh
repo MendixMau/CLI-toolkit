@@ -493,7 +493,7 @@ if ucs and not UC_COMPARABLE:
               "Not comparable: no test row names a use-case id (the tests cite BRDs and rules), so no stubs. "
               "BRDs no test names: %s.\n" % (", ".join(untested_brds) or "none"))))
 elif ucs:
-    hdr = test_hdr or ["Id", "Module", "Requirement", "Actors", "Journey", "Positive control"]
+    hdr = test_hdr or ["Id", "Module", "Kind", "Run", "Requirement", "Actors", "Journey", "Positive control"]
     hl = [clean(h).lower() for h in hdr]
     body = "### Use cases with no test (generated)\n\n"
     if untested:
@@ -506,6 +506,8 @@ elif ucs:
             for i, h in enumerate(hl):
                 if i == 0: cs.append(u["tid"])
                 elif h.startswith("module"): cs.append("-")
+                elif h == "kind": cs.append("journey")
+                elif h == "run": cs.append("-")
                 elif "requirement" in h: cs.append("%s %s (%s)" % (u["id"] or "useCases/" + u["idx"], u["title"], u["brd"]["primary"]))
                 elif "actor" in h or "persona" in h: cs.append(u["actors"] or "-")
                 else: cs.append("TODO")
@@ -514,7 +516,7 @@ elif ucs:
         body += "All %d BRD use cases are named by a test row.\n" % len(ucs)
     blk = block("test-stubs", body)
     if tp_text is None:
-        new = "# TEST-PLAN\n\nOne row per test: `| Id | Module | Requirement | … |`, the Requirement cell naming the BRD use-case ids it proves.\n\n" + blk
+        new = "# TEST-PLAN\n\nOne row per test: `| Id | Module | Kind | Run | Requirement | … |`, the Requirement cell naming the BRD use-case ids it proves.\n\n" + blk
     elif (BEG % "test-stubs") in tp_text:
         new = splice(tp_text, "test-stubs", blk)
     else:

@@ -13,7 +13,7 @@ and the guard for each. Job 2 is why this skill exists; if you shorten it, do no
 | DB/OQL assertion mechanics | `learned-db-assertions.md` (shared toolkit) |
 | The run → fix → re-run loop shape | `qa-loop-goal-pattern.md` (shared toolkit) |
 | Writing and running a unit test: what is worth one, live asserts, a safe run | `unit-test.md` (shared toolkit) |
-| Unit-test syntax and the runner | Native testflows (Mendix 11.18+), run by `bin/mendix-gate.sh test <Module>`: form and exit codes in `mendixcli-gotchas.md`. |
+| Unit-test syntax and the runner | Native testflows (Mendix 11.18+), run by `bin/warm-app.sh test <Module>` on the warm app, or `bin/mendix-gate.sh test <Module>` with no app up: form and exit codes in `mendixcli-gotchas.md`. |
 | Non-pipeline app, à-la-carte assurance | `existing-app-assurance.md` (shared toolkit) |
 | Why a green UI report can still be lying | **§4a below** — merged in, no longer a separate file |
 | The deep five-rung version of "prove it", with per-rung non-vacuity controls | `journey-proof.md` (shared toolkit) |
@@ -36,7 +36,7 @@ and the guard for each. Job 2 is why this skill exists; if you shorten it, do no
 |---|---|---|---|
 | **UI** | Playwright walks the screen | Can a person complete the flow? | **yes** |
 | **Data** | OQL / DB assertion | Did the write actually land? | **yes** |
-| **Unit** | testflows, `bin/mendix-gate.sh test` (none = PENDING) | Is the logic right on its own? | optional |
+| **Unit** | testflows, `bin/warm-app.sh test` (none = PENDING) | Is the logic right on its own? | optional |
 | **Trace** | OpenTelemetry spans; no Mendix CLI equivalent, use `(app-log 'error)` | Which microflow fired, and did any activity error? | not available |
 
 That is the whole vocabulary. **No tiers, no numbers, no depth levels.** If you meet `T0`–`T4` in a build plan, that is the **other**
@@ -146,7 +146,7 @@ Never at batch close, after a fix, or because a change "felt wide".
 | A fix to an existing script | Its lane's per-row step; its subject set joins module close. No questions, no re-authoring. |
 | A new script within agreed scope | Same. Extend the suite only for a *behaviour* the coverage checklist doesn't already cover. |
 | A new behaviour / scope change | The coverage checklist changes — the existing drift-sync path. The suite extends with it. |
-| Module done | That module's own journeys, once; its unit tests only if on (`module-review.md` PROVE). |
+| Module done | Every proof TEST-PLAN.md plans for the module, once: `node bin/journeys-run.js --module <M>` (unit tests only if on; `module-review.md` PROVE). |
 | Build complete (developer-declared) | Everything once: all journeys, all unit tests. |
 | Before each later deploy (after feedback) | Everything once again. |
 | The user says "run everything" | Run it, any time. |
@@ -393,7 +393,7 @@ A data-keeping `start-app!` after every gate build; never probe across one.
 - **No SQL or OQL channel on Mendix CLI.** No Mendix CLI equivalent for the admin/OQL route: the Data rung reads
   the row back in the UI as a second role, or through an AcceptanceSeed module flow. Measure, do not infer.
 
-**Unit tests.** Where Unit is on, `bin/mendix-gate.sh test <Module>` re-runs that module's testflows (PASS needs
+**Unit tests.** Where Unit is on, `bin/warm-app.sh test <Module>` re-runs that module's testflows (PASS needs
 passed >= 1). The lane for a re-run is what the merged branch changed (UI-only vs logic, §3); logic changes are
 proven by journeys plus the Data rung. The §4 unit-runner rows: `testing-shape-detail.md` TS-15.
 
@@ -407,7 +407,7 @@ proven by journeys plus the Data rung. The §4 unit-runner rows: `testing-shape-
 |---|---|
 | UI | Point the landing guard at a page you did not navigate to — it must fail |
 | Data | Run the assertion **before** the action — it must fail on the pre-state |
-| Unit, Trace | Unit: an assert on a wrong value must make `mendix-gate.sh test` FAIL. No OTel on Mendix CLI; the rest: `testing-shape-detail.md` TS-15 |
+| Unit, Trace | Unit: an assert on a wrong value must make `warm-app.sh test` FAIL. No OTel on Mendix CLI; the rest: `testing-shape-detail.md` TS-15 |
 
 Run the control once when the suite is authored, and again whenever an assertion is rewritten.
 
