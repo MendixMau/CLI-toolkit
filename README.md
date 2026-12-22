@@ -225,7 +225,7 @@ settings, no dev passwords). The toolkit is a fork of the open-source
 `mxcli` and MDL. Why a fork: the vendor CLI writes the model with Mendix's own engine and covers three Mendix
 versions from one binary. The trade-offs are measured in [Mendix CLI route versus mxcli](docs/HAM-VS-MXCLI.md).
 
-Latest release: [**v2026.12.22**](docs/releases/v2026.12.22.md), the first tagged release.
+Latest release: [**v2026.12.22**](docs/releases/v2026.12.22.md), the first tagged toolkit release.
 
 ### Quickstart in detail
 
