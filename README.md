@@ -21,7 +21,7 @@ flowchart LR
     direction TB
     s1["📄 skill = advice"] --> s2["🤖 the agent decides<br/>whether to follow it"]
   end
-  subgraph HA["Mendix Agent Harness: a harness layer"]
+  subgraph HA["Mendix Agent Harness"]
     direction TB
     h1["📄 skill = advice"] --> h2["🚦 gate = a check<br/>the agent cannot skip"] --> h3["🗂️ a record in git<br/>an auditor can open"]
   end
