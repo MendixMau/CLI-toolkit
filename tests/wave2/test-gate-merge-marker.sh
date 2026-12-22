@@ -19,7 +19,8 @@ P=0; F=0
 ok()  { P=$((P+1)); echo "  ok   - $1"; }
 bad() { F=$((F+1)); echo "  FAIL - $1"; [ -n "${2:-}" ] && printf '         got: %s\n' "$2" | head -8; }
 has() { printf '%s\n' "$1" | grep -qF -- "$2"; }
-WORK="$(mktemp -d "${TMPDIR:-/tmp}/merge-marker.XXXXXX")"; trap 'rm -rf "$WORK"' EXIT
+# cd + pwd: macOS sets TMPDIR with a trailing slash, and the gate prints its root without the doubled one.
+WORK="$(cd "$(mktemp -d "${TMPDIR:-/tmp}/merge-marker.XXXXXX")" && pwd)"; trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/stub"
 cat > "$WORK/stub/mendix-linux" <<STUB
 #!/bin/sh
