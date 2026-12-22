@@ -2,7 +2,8 @@
 # The canary's restart proof: the parcels in the database survive a stop and a start of the app. Exit 0 PASS, 1 FAIL, 2 could not run.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"; cd "$root" || exit 2
-PY=""; for c in python3 python; do command -v "$c" >/dev/null 2>&1 && { PY=$c; break; }; done
+PY=""; for c in python3 python; do command -v "$c" >/dev/null 2>&1 && "$c" -c 'import sys; sys.exit(0 if sys.version_info[0] == 3 else 1)' 2>/dev/null && { PY=$c; break; }; done  # portability-ok: interpreter probe
+[ -n "$PY" ] || { echo "restart: no Python 3"; exit 2; }
 mcp() { "$PY" bin/mcp-call.py "$@" --app Canary; }
 count() { mcp read '(app-query "SELECT COUNT(*) AS N FROM Desk.Parcel")' | sed -nE 's/.*\("N" "([0-9]+)"\).*/\1/p'; }
 b="$(count)"; [ -n "$b" ] || { echo "restart: could not count parcels before"; exit 2; }

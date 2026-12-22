@@ -12,13 +12,13 @@ Mendix CLI 0.9.0-beta, MxBuild 11.18.0, JDK 25. Medians in seconds of wall time,
 | Serve a domain change | the same | **11.6** restart, data kept | / 11.0, 11.6, 12.6 |
 | Testflows of the module, model just changed | 55 `mendix-gate.sh test` | **3.2** `warm-app.sh test`, reload included | 55.2, 55.2, 55.4 / 3.1, 3.2, 3.3 |
 | Testflows of the module, nothing changed | the same | **0.8** | / 0.8, 0.8, 1.0 |
-| 10 journeys (19 checks) | 51 in one lane | **18** in five lanes, 32 in two | 50.9, 51.1, 51.9 / 18.1, 18.1, 18.2; 31.7, 31.9, 32.2 |
+| 10 journeys (19 checks) | 51 in one lane | **25** with `--lanes auto`, four lanes here (two lanes 32, five lanes 18) | 50.6, 50.9, 51.7 / 24.7, 24.7, 29.2 (two: 31.5, 31.7, 32.0; five: 17.8, 17.9, 18.0) |
 
 For scale: a row's apply through MCP 0.3 to 2.6 s; `mendix-gate.sh check` 10 to 14 s per row while the server runs, now the
 largest fixed cost of a row; `mendix-gate.sh build` 61 s (one run). An earlier three rounds of the journeys, on the same app,
 gave the same numbers: 50 to 51, 31 to 32, 18 to 20.
 
-A whole module close, `node bin/journeys-run.js --module Desk --lanes 5`: 42 to 48 s for 12 of 12 planned proofs (four runs),
+A whole module close, `node bin/journeys-run.js --module Desk --lanes 5`: 42 to 48 s for 12 of 12 planned proofs (five runs),
 the seed restore and a real stop and start of the app included.
 
 ## What changed because of it
@@ -37,11 +37,13 @@ the seed restore and a real stop and start of the app included.
 ## What these numbers do not say
 
 - One small app on one machine. A large model reloads and checks more slowly; the ratio is the finding, not the seconds.
-- The ten journeys share no data. A suite whose journeys share records gains less: 74 checks on a bigger app went from
-  834 s to 286 s (`skills/parallel-journeys.md`).
-- The CPU count is 4: five lanes ran without a failure here, `--lanes auto` picks four.
+- The ten journeys share no data. A suite whose journeys share records has fewer that can run side by side; on one bigger
+  app 74 checks still went from 834 s to 286 s in four lanes (`skills/parallel-journeys.md`).
+- Five lanes beat the default four on these 4 CPUs, with 0 failures in 12 runs: ten equal journeys split evenly over five.
+  That is one small suite, so `--lanes auto` still stops at the number of CPUs.
 - No macOS or Windows run.
-- "Before" is the slower path that the toolkit also had, not a measured build that used it all the time.
+- "The slower path" is another command the toolkit has, not a measured build that used it all the time.
+- The `warm-app.sh test` rows were timed by hand on the same app after its code changed in review; the four-lane runs came after it; the rest is one `--measure` run.
 
 ## Failures the work turned up
 
