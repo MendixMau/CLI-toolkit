@@ -247,3 +247,4 @@ Release v2026.12.21 (2026-12-21, planned for 15 Dec): Mendix CLI 0.0.11-beta rou
 ## v2026.12.22
 
 Release v2026.12.22 (2026-12-22), the first tagged toolkit release: Mendix Agent Harness on Mendix CLI 0.9.0-beta and Mendix 11.18 LTS. Notes: `docs/releases/v2026.12.22.md`.
+2026-12-22 19:21 | skills/mendixcli-idioms.md, mendixcli-gotchas.md | `(check-build)` -> `(check-build!)`; owner rights `ReadOnly`/`ReadWrite` -> `'read-only`/`'read-write` | 0.9.0-beta refuses both forms (MML1011 unbound; grant! MML2002 "rights are 'none, 'read-only or 'read-write"); blank 11.18 app, macOS arm64
