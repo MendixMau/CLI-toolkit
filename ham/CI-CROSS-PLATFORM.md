@@ -1,8 +1,12 @@
 # Cross-platform smoke (Linux, macOS, Windows Git Bash)
 
-`.github/workflows/cross-platform-smoke.yml` runs the kit on `ubuntu-latest`, `macos-15-intel` (x64; arm64 runners had no capacity on 2026-12-22, last green on arm64: run 51026024319) and `windows-latest`
+`.github/workflows/cross-platform-smoke.yml` runs the kit on `ubuntu-latest`, `macos-15-intel` (x64) and `windows-latest`
 (Git Bash), with Mendix CLI 0.9.0-beta (the kit's pin, `MXTK_CLI_PIN` in `project-bin/mendix-bin.sh`) and MxBuild
 11.18.0 for a blank Mendix 11.18 app (`MXTK_ENGINE_PIN`). It needs no secrets.
+
+**Apple silicon is not covered since 2026-12-22.** GitHub gave most `macos-latest` (arm64) jobs that day no runner, so the
+macOS leg is the Intel image. No leg installs or runs the arm64 build of the Mendix CLI, or the kit on Apple silicon; the
+arm64 results below are from run 51026024319, before the switch. Go back to `macos-latest` when runners are available.
 
 **Status (2026-12-22): all three legs green in run 51026024319** (branch `fix/xplat-first-run`, CLI 0.9.0-beta), with one
 gap that green does not cover: **on macOS the release build and the start of a real package are NOT RUN** (no MxBuild for
@@ -74,6 +78,7 @@ First run on all three systems: 51009411675, on main f5a779ca. Ubuntu passed; wh
 | macOS | test-judge-tools A4 | the stand-in said "started", then python's http.server looked up the host name before it listened | test | it says so once it listens |
 | macOS | test-status-bare-var T1/T2 | the fixture had no entry mode, which `status.sh` puts first. Linux skipped T1/T2 for lack of an ISO-8859-1 locale | test | entry mode set; the locale is compiled where `localedef` can |
 | macOS | toolchain exit 12 | no MxBuild for macOS on the CDN | neither | NOT RUN, visible |
+| macOS (Intel) | test-package-start P5 (run 51144197657) | `python -m http.server` looks up the host name before it listens, longer than the gate's 30 s wait | test | the stand-in is a plain `TCPServer` |
 
 Run 51026024319, after the fixes:
 
