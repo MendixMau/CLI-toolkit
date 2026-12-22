@@ -61,6 +61,7 @@ token() { if [ -n "${MENDIX_MCP_TOKEN:-}" ]; then printf %s "$MENDIX_MCP_TOKEN";
 case "${1:-}" in
   start)
     alive && { echo "mendix-serve: already running on $port (pid $(cat "$pidf"))"; exit 0; }
+    rm -f "$state/server.mpr"   # what another tool's server loaded is not known
     external && { echo "mendix-serve: a server not started by this script already answers on $port; deferring to it"; exit 0; }
     h=$(holder) && { echo "mendix-serve: another server (pid ${h%%:*}) already serves this project on port ${h#*:}; deferring to it. Set MENDIX_MCP_URL=http://127.0.0.1:${h#*:}/mcp"; exit 0; }
     [ -x "$MENDIX" ] || { echo "mendix-serve: no mendix at $MENDIX (the CLI is expected at \${MENDIX_ENGINE_DIR:-~/Mendix/engine}/mendix-cli/mendix; move it there or set MENDIX_BIN)" >&2; exit 1; }
@@ -69,6 +70,9 @@ case "${1:-}" in
       (umask 077; mkdir -p "$HOME/.mendix-mcp"; openssl rand -hex 16 > "$tokf")
     fi
     mkdir -p "$state"; : > "$log"; chmod 600 "$log"
+    # Which .mpr file this server loads (its inode). The server saves into that file; git replaces it with a new one, and
+    # the server goes on with the old model: bin/warm-app.sh check compares the two.
+    ls -di "$mpr" | awk '{print $1}' > "$state/server.mpr"
     case "$MENDIX" in *mendix-linux) ;; *) . "$(dirname "$0")/mendix-java.sh"; resolve_java25 || exit 1 ;; esac  # container mode never uses the host JDK
     cd "$root" || exit 1
     mendix_cmds 2>/dev/null || true  # MX_MCP; an edited older mendix-bin.sh lacks it: run-mcp-server
@@ -93,7 +97,7 @@ case "${1:-}" in
       echo "mendix-serve: stopped $p (unsaved model changes are gone)"
     elif external; then echo "mendix-serve: the server on $port was not started here; left running (stop it with its own script)"
     else echo "mendix-serve: not running"; fi
-    rm -f "$pidf"; exit 0 ;;
+    rm -f "$pidf" "$state/server.mpr"; exit 0 ;;
   status)
     if alive; then echo "mendix-serve: running on $port (pid $(cat "$pidf"))"; exit 0; fi
     if external; then echo "mendix-serve: running on $port (external server, not started here)"; exit 0; fi

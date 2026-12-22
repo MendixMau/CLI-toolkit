@@ -1,0 +1,2 @@
+(in-progress "apply" (elapsed 59))
+The script continues on the server. Call read or apply again to wait for its result; no script is run while it is pending.
