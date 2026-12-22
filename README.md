@@ -176,6 +176,8 @@ or *"Start the toolkit pipeline. I want an app where staff request purchases and
 agent reads the runbook, proposes an entry mode and asks its first gate questions. Step by step, with upgrades and
 pinning: [Quickstart in detail](#quickstart-in-detail).
 
+First time? [`docs/TRY-HAM.md`](docs/TRY-HAM.md) is a short guide: what you need, a first prompt, what to look at.
+
 ## We need your input
 
 Take it for a spin on a real app and tell us what broke. Every finding makes the next build better, and the change
