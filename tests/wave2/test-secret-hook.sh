@@ -36,6 +36,16 @@ out="$(sync "$d" --dry-run)"; [ ! -e "$h" ] && case "$out" in *"Would install: t
 out="$(sync "$d")"; [ -x "$h" ] && ok "sync installs the hook" || bad "no hook" "$(printf '%s\n' "$out" | tail -4)"
 refuses "$d" "$d" sync
 b="$(cksum "$h" 2>/dev/null)"; out="$(sync "$d")"; [ -n "$b" ] && [ "$(cksum "$h")" = "$b" ] && case "$out" in *pre-commit*) false ;; *) true ;; esac && ok "a second sync is silent about it" || bad "second sync" "$(printf '%s\n' "$out" | grep pre-commit)"
+# A setting that only looks like a secret by its name: refused, the message says the way out, and that way works.
+url="https://sso$RANDOM.example.test/realm"; printf 'KEYCLOAK_URL=%s\n' "$url" >> "$d/.env"; printf 'sso: %s\n' "$url" > "$d/notes.md"; git -C "$d" add -A
+out="$(git -C "$d" commit -m url 2>&1)"; rc=$?
+[ $rc != 0 ] && case "$out" in *"git rm --cached"*) false ;; *"git restore --staged"*.env.example*) true ;; *) false ;; esac && ok "a non-secret is refused with both ways out" || bad "non-secret (rc $rc)" "$out"
+printf 'KEYCLOAK_URL=%s\n' "$url" > "$d/.env.example"; git -C "$d" add -A
+out="$(git -C "$d" commit -m url 2>&1)" && ok "published in .env.example, it passes" || bad "published value still refused" "$out"
+printf 'token: %s\n' "$FAKE" >> "$d/notes.md"; git -C "$d" add -A
+git -C "$d" commit -m leak >/dev/null 2>&1 && bad "the real secret passes beside a published value" || ok "the real secret is still refused"
+git -C "$d" restore --staged notes.md; git -C "$d" cat-file -e :notes.md && ok "the remedy unstages a tracked file and does not delete it" || bad "restore --staged"
+git -C "$d" checkout -q -- notes.md
 rm "$d/bin/check-staged-secrets.sh"; echo x > "$d/x"; git -C "$d" add -A; git -C "$d" commit -qm x >/dev/null 2>&1 && ok "a checkout without the script can commit" || bad "script absent blocks the commit"
 
 echo "== left alone, one line printed =="

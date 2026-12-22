@@ -175,7 +175,8 @@ EOF2
 done < "$FILT"
 if [ "$hits" -gt 0 ]; then
   echo "✗ check-staged-secrets: $hits secret value(s) in $MODE blobs. Values are not shown."
-  echo "  → Unstage the file (git rm --cached <file>), ignore it, keep the template without the value."
+  echo "  → Unstage the file (git restore --staged <file>), take the value out or ignore the file."
+  echo "  → Not a secret (a URL, a file name)? Put the same KEY=value in .env.example beside that .env: it then counts as published. Never do this for a real secret."
   echo "  → A value that reached a remote or a transcript is spent: rotate it. Removing the commit does not."
   exit 1
 fi
