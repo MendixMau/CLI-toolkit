@@ -24,7 +24,10 @@ P=0; F=0
 ok()  { P=$((P+1)); echo "  ok   - $1"; }
 bad() { F=$((F+1)); echo "  FAIL - $1"; [ -n "${2:-}" ] && printf '%s\n' "$2" | tail -20 | sed 's/^/         | /'; }
 has() { printf '%s\n' "$1" | grep -qF -- "$2"; }
-WORK="$(cd "$(mktemp -d "${TMPDIR:-/tmp}/package-start.XXXXXX")" && pwd)"; trap 'rm -rf "$WORK"' EXIT
+WORK="$(cd "$(mktemp -d "${TMPDIR:-/tmp}/package-start.XXXXXX")" && pwd)"; trap 'foreign_stop; rm -rf "$WORK"' EXIT
+foreign_stop() {  # P5's other program, also when this test is interrupted
+  [ ! -s "$WORK/foreign.pid" ] || "$PY" -c 'import os,sys; os.kill(int(sys.argv[1]), 15)' "$(cat "$WORK/foreign.pid")" 2>/dev/null; rm -f "$WORK/foreign.pid"; }
+trap 'exit 130' INT; trap 'exit 143' TERM
 case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) WIN=1; npath() { cygpath -m "$1"; } ;; *) WIN=0; npath() { printf '%s\n' "$1"; } ;; esac
 
 mkdir -p "$WORK/pkg/bin" "$WORK/stub" "$WORK/jdk/bin" "$WORK/p/bin" "$WORK/p/app/mprcontents" "$WORK/tmp"
@@ -45,8 +48,9 @@ class S(http.server.HTTPServer):
         self.socket.bind(self.server_address); self.server_name, self.server_port = 'localhost', port
 if os.environ.get('PS_FOREIGN'):  # P5: another program takes the port, then the runtime exits
     import socket, subprocess
+    # TCPServer, not `-m http.server`: see S above; the lookup outlasted the gate's 30 s wait on macOS (run 51144197657)
     n = subprocess.DEVNULL; work = os.environ['PS_WORK']
-    f = subprocess.Popen([sys.executable, '-m', 'http.server', '--bind', '127.0.0.1', str(port)], cwd=work + '/foreign', stdin=n, stdout=n, stderr=n)
+    f = subprocess.Popen([sys.executable, '-c', 'import http.server as h, socketserver, sys; socketserver.TCPServer(("127.0.0.1", int(sys.argv[1])), h.SimpleHTTPRequestHandler).serve_forever()', str(port)], cwd=work + '/foreign', stdin=n, stdout=n, stderr=n)
     with open(work + '/foreign.pid', 'w') as fh: fh.write('%d' % f.pid)
     for _ in range(60):
         try: socket.create_connection(('127.0.0.1', port), 1).close(); break
@@ -115,7 +119,7 @@ mkdir -p "$WORK/foreign"; : > "$WORK/ports"
 out="$(export PS_FOREIGN=1; G sh "$WORK/p/bin/mendix-gate.sh" build release 2>&1)"; rc=$?; q="$(tr -d '\r' < "$WORK/ports")"
 [ "$rc" != 0 ] && [ -n "$q" ] && curl -s -m 5 -o /dev/null "http://127.0.0.1:$q/" && ok "P5 another program on the port: gate rc $rc, that program survives" \
   || bad "P5 another program on port ${q:-?} (rc $rc): killed, or never started" "$out"
-[ ! -s "$WORK/foreign.pid" ] || "$PY" -c 'import os,sys; os.kill(int(sys.argv[1]), 15)' "$(cat "$WORK/foreign.pid")" 2>/dev/null
+foreign_stop
 
 if [ $WIN = 1 ]; then jw="$(cygpath -w "$WORK/jdk")"; want="$(cygpath -u "$jw")/bin"; cd "$WORK"
 else  # the same with a stand-in cygpath and a folder that is literally called C:

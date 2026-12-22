@@ -1,6 +1,6 @@
 # Cross-platform smoke (Linux, macOS, Windows Git Bash)
 
-`.github/workflows/cross-platform-smoke.yml` runs the kit on `ubuntu-latest`, `macos-latest` (arm64) and `windows-latest`
+`.github/workflows/cross-platform-smoke.yml` runs the kit on `ubuntu-latest`, `macos-15-intel` (x64; arm64 runners had no capacity on 2026-12-22, last green on arm64: run 51026024319) and `windows-latest`
 (Git Bash), with Mendix CLI 0.9.0-beta (the kit's pin, `MXTK_CLI_PIN` in `project-bin/mendix-bin.sh`) and MxBuild
 11.18.0 for a blank Mendix 11.18 app (`MXTK_ENGINE_PIN`). It needs no secrets.
 
