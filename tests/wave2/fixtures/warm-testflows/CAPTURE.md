@@ -11,5 +11,7 @@ Linux x64, 2026-12-22. The only edit: the scratch folder in `(path ...)` reads `
   `(start-app!)`: passed. This is the false green `warm-app.sh test` exists to prevent; one reload later the same call
   answered `run-tests-fail.txt`.
 - `run-tests-none.txt`: a module without testflows. `run-tests-unknown.txt`: a name that does not exist.
+- `model/`: the units of module Desk's three testflows and one microflow with the folders and module above them, copied
+  untouched from the canary's MPR v2 model, and a `Canary.mpr` whose `Unit` table holds the rows of those units only.
 
 Read by tests/wave2/test-warm-testflows.sh.

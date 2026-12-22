@@ -407,7 +407,7 @@ proven by journeys plus the Data rung. The §4 unit-runner rows: `testing-shape-
 |---|---|
 | UI | Point the landing guard at a page you did not navigate to — it must fail |
 | Data | Run the assertion **before** the action — it must fail on the pre-state |
-| Unit, Trace | Unit: an assert on a wrong value must make `mendix-gate.sh test` FAIL. No OTel on Mendix CLI; the rest: `testing-shape-detail.md` TS-15 |
+| Unit, Trace | Unit: an assert on a wrong value must make `warm-app.sh test` FAIL. No OTel on Mendix CLI; the rest: `testing-shape-detail.md` TS-15 |
 
 Run the control once when the suite is authored, and again whenever an assertion is rewritten.
 

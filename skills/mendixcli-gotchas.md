@@ -40,7 +40,7 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
 - **Testflows are the unit rung**: `bin/warm-app.sh test <Module>` during the build (~2 s with a reload, 0.3 s fresh);
   `bin/mendix-gate.sh test <Module>` (`mendix app test --json`, ~60 s a call) with no app up: beside a warm app it exits
   64, `The runtime port 8080 is already in use`. A bare `(run-tests!)` runs the model the app SERVES: a rule broken and
-  saved after the last start still read `(status passed)`; `warm-app.sh test` reloads first. What a testflow commits
+  saved after the last start still read `(status passed)`; `warm-app.sh test` reloads first. After a git pull under a running MCP server that server keeps its old model (`(save!)` answers MML5011, new testflows are skipped): `bin/mendix-serve.sh stop`, then start again. What a testflow commits
   stays in the warm app's database (82 rows, then 83). (V 0.9.0-beta) Exit 0 with
   `No testflows found in the app` is PENDING, never PASS; exit 3 `The app has no testflow named '...'` is a fault. Form:
   `(create-microflow! 'M '(testflow M.TEST_x (1 assert "1 + 1 = 2" "Expected 2, got {1}" "toString(1 + 1)") (2 end)))`.
