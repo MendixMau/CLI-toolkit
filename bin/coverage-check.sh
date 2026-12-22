@@ -51,6 +51,7 @@ if ! command -v jq >/dev/null 2>&1; then
   echo "coverage-check.sh: jq is required but not found" >&2
   exit 2
 fi
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")/lib" && pwd)/jq-lf.sh"  # Windows: jq.exe writes CR LF
 
 if [[ ! -f "$BRD" ]]; then
   echo "coverage-check.sh: BRD not found: $BRD" >&2
@@ -83,7 +84,7 @@ trap 'rm -rf "$TMPDIR"' EXIT
 jq -r 'paths as $p
        | select(getpath($p) | type | IN("object","array") | not)
        | "/" + ($p | map(tostring) | join("/"))' "$BRD" \
-  | tr -d '\r' | sort -u > "$TMPDIR/leaves.txt"
+  | sort -u > "$TMPDIR/leaves.txt"
 
 LEAF_COUNT=$(wc -l < "$TMPDIR/leaves.txt" | tr -d ' ')
 
@@ -227,7 +228,7 @@ done < "$TMPDIR/rows.tsv"
 #   anything else                                                          -> PHANTOM
 BRD_DIR="$(dirname "$BRD")"
 BRD_BASE="$(basename "$BRD")"; BRD_BASE="${BRD_BASE%.json}"; BRD_BASE="${BRD_BASE%.brd}"
-BRD_IDS=" $BRD_BASE ${BRD_BASE%%-*} $(jq -r '.id? // empty | strings' "$BRD" 2>/dev/null | tr -d '\r' || true) "
+BRD_IDS=" $BRD_BASE ${BRD_BASE%%-*} $(jq -r '.id? // empty | strings' "$BRD" 2>/dev/null || true) "
 : > "$TMPDIR/other_brd.txt"
 brd_is_self() { [[ "$BRD_IDS" == *" $1 "* ]]; }
 brd_is_other() {

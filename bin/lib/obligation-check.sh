@@ -442,6 +442,10 @@ _ob_journeys_ran() {
 # is Stage 6's question (stage6_proof_check), not this one.
 # Why per module (field round 2, 3 builds): the old reading took ANY step line as a run of EVERY module, so
 #   `Obligation journeys PASS — 6 of 6 discharged` printed while two modules had no journey of their own yet.
+# A plan table with a `Kind` column (journey, testflow, restart, lock, health, ...) is held to its own denominator:
+# every id it gives the module has run, and a module-close run (`node bin/journeys-run.js --module <M>`, or `all`; it
+# writes the {module_run} line) exists. Else the reason starts "short:" and names what did not run. Field: a "full"
+# run left out the restart, row-lock and health proofs, and nothing said so. A table without Kind reads as before.
 _ob_journeys_results_ran() {
   local f="$1/tests/results.jsonl" plan="$1/docs/progress/TEST-PLAN.md"
   [ -s "$f" ] || { printf 'no step in tests/results.jsonl'; return 1; }
@@ -453,17 +457,28 @@ _ob_journeys_results_ran() {
         id = substr($0, RSTART, RLENGTH); sub(/^"id" *: *"/, "", id); sub(/"$/, "", id)
         if ($0 ~ /"status" *: *"(PASS|FAIL)"/) ran[id] = 1
       }
+      if (match($0, /"module_run" *: *"[^"]+"/)) {
+        id = substr($0, RSTART, RLENGTH); sub(/^"module_run" *: *"/, "", id); sub(/"$/, "", id); closed[tolower(id)] = 1
+        # The newest close counts: what it could not run is owed again, whatever an older run did; a later re-run pays it.
+        if (match($0, /"not_run" *: *\[[^]]*\]/)) {
+          s = substr($0, RSTART, RLENGTH); sub(/^[^[]*\[/, "", s); gsub(/[]" ]/, "", s)
+          q = split(s, nrun, ","); for (i = 1; i <= q; i++) delete ran[nrun[i]]
+        }
+      }
       next
     }
-    !/^[[:space:]]*\|/ { mc = 0; ic = 0; next }
+    !/^[[:space:]]*\|/ { mc = 0; ic = 0; kc = 0; next }
     {
+      gsub(/\\\|/, "/")   # an escaped pipe inside a cell (a Run command) is not a column
       n = split($0, c, "|")
       if (!mc) {
         for (i = 2; i < n; i++) {
           h = tolower(trim(c[i]))
           if (h == "module" || h == "modules") mc = i
           if (h == "id") ic = i
+          if (h == "kind") kc = i
         }
+        if (!mc) kc = 0
         if (mc) { seen = 1; if (!ic) ic = 2 }
         next
       }
@@ -473,10 +488,22 @@ _ob_journeys_results_ran() {
       # Tokens compared without markdown (`Packing`, **Packing**) and case-insensitively.
       for (j = 1; j <= k; j++) {
         t = ms[j]; gsub(/[`*]/, "", t)
-        if (t != "" && tolower(t) == tolower(mod)) { planned = planned " " tid; if (tid in ran) ok = 1 }
+        if (t != "" && tolower(t) == tolower(mod)) {
+          planned = planned " " tid; if (tid in ran) ok = 1
+          if (kc && !((tid, "k") in cnt)) {
+            cnt[tid, "k"] = 1; np++; kind = tolower(trim(c[kc]))
+            if (tid in ran) nr++; else miss = miss " " tid (kind == "" ? "" : "/" kind)
+          }
+        }
       }
     }
     END {
+      if (np && ok) {
+        if (nr < np) printf "short: %d of %d planned proofs ran; NOT RUN:%s", nr, np, miss
+        else if (!(tolower(mod) in closed) && !("all" in closed)) printf "short: %d of %d planned proofs ran, but one by one: no module-close run", nr, np
+        else exit 0
+        exit 1
+      }
       if (ok) exit 0
       if (!seen) printf "TEST-PLAN.md has no table with a Module column: add a `Module` column to the journeys table (`| Id | Module | ... |`)"
       else if (planned == "") printf "no TEST-PLAN row names this module"
@@ -1333,7 +1360,7 @@ mxtk_obligations_report() {
     case "$ob" in look|final-look|prototype-look) is_look=1 ;; esac
     [ "$ob" = "final-look" ] && needs_stamp=1
     [ "$ob" = "prototype-look" ] && needs_proto=1
-    local total=0 done_n=0 waived_n=0 failed="" incomplete="" noctl="" negv pending="" faulted="" stale="" noproof="" unstamped="" noproto="" norun="" nomap="" nomap_all="" why="" u hit reason stale_at proof_why candidates c newest
+    local total=0 done_n=0 waived_n=0 failed="" incomplete="" noctl="" negv pending="" faulted="" stale="" noproof="" unstamped="" noproto="" norun="" nomap="" nomap_all="" kshort="" why="" u hit reason stale_at proof_why candidates c newest
     local short="" assumed_acc="" stale_ob="$ob" is_login=0 login_file="" nologin="" nowfm="" wfm_n=0 wfm_m=0 diverge="" brief_note="" bf rdy applied
     while IFS= read -r u; do
       [ -n "$u" ] || continue
@@ -1424,6 +1451,7 @@ mxtk_obligations_report() {
           hit="$root/tests/results.jsonl"
         elif [ -z "$newest" ]; then
           case "$why" in
+            short:*) kshort="$kshort $u(${why#short: })" ;;
             planned*|"no TEST-PLAN row"*) nomap="$nomap $u($why)" ;;
             *) nomap="$nomap $u"; nomap_all=" — $why" ;;   # plan-level: said once, not per module
           esac
@@ -1616,6 +1644,8 @@ mxtk_obligations_report() {
       "$ob" "$norun"
     [ -n "$nomap" ] && printf 'Obligation %-10s   NO RUN OF THIS MODULE:%s%s — tests/results.jsonl counts for a module only through a test id the TEST-PLAN.md Module column gives it (mendixcli-build-loop.md, Stage 6)\n' \
       "$ob" "$nomap" "$nomap_all"
+    [ -n "$kshort" ] && printf 'Obligation %-10s   MODULE CLOSE SHORT:%s — run node bin/journeys-run.js --module <Module> once at module close: it runs every proof TEST-PLAN.md plans, the ones outside tests/journeys.js too (mendixcli-build-loop.md, Module close)\n' \
+      "$ob" "$kshort"
     [ -n "$noproof" ] && printf 'Obligation %-10s   NO PROOF-OF-LOOK:%s — the pixel rule, made mechanical (module-review.md stage 5, PROOF-OF-LOOK)\n' \
       "$ob" "$noproof"
   done < "$OBLIGATIONS_TSV"

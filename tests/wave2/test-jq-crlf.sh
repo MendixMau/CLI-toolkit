@@ -24,7 +24,8 @@ printf '# Test project\nToolkit commit: deadbeef\n## Decisions\n| Stage | Decisi
 printf '{"id":"F001","title":"t","modules":["Core"],"useCases":[],"openQuestions":[{"id":"Q1","question":"Is the engine in scope?","status":"Open"}]}\n' \
   > "$TMP/p/analysis/knowledge-base/brd/F001.brd.json"
 
-out="$(PATH="$TMP/crjq:$PATH" "$GATE" --no-html "$TMP/p" 2 2>&1)"; rc=$?
+# OSTYPE=msys: bin/lib/jq-lf.sh drops the CR on Git Bash only, so the run has to look like one.
+out="$(OSTYPE=msys PATH="$TMP/crjq:$PATH" "$GATE" --no-html "$TMP/p" 2 2>&1)"; rc=$?
 [ "$rc" -ne 0 ] && ok "CRLF jq: the stage 2 gate refuses" || bad "CRLF jq: stage 2 gate passed with an unraised question"
 case "$out" in *"Gate BLOCKED: 1 question(s) at stage 2"*) ok "CRLF jq: the refusal names the count" ;;
   *) bad "CRLF jq: no refusal for the unraised question" ;; esac

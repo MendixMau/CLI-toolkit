@@ -136,14 +136,24 @@ if [ -n "$PY" ] && command -v curl >/dev/null && command -v zip >/dev/null; then
   cp "$FX/sampleappb-package-Default.conf" "$WORK/pkg/etc/configurations/Default.conf"
   { echo '#!/bin/sh'
     echo "port=\$(sed -n 's/^runtime.http.port = //p' etc/configurations/Default.conf | tail -1)"
-    echo 'echo "Core: Mendix Runtime successfully started, the application is now available."'
-    printf 'exec "%s" -m http.server "$port" --bind 127.0.0.1\n' "$PY"; } > "$WORK/pkg/bin/start"
+    printf 'exec "%s" server.py "$port"\n' "$PY"; } > "$WORK/pkg/bin/start"
+  # The start line comes once the port is bound, as the runtime writes it. `echo; python -m http.server` wrote it first,
+  # then http.server looked up the machine's name before listening: seconds on macOS, longer than judge-app waits.
+  cat > "$WORK/pkg/server.py" <<'PYEOF'
+import http.server, sys
+class S(http.server.HTTPServer):
+    def server_bind(self):  # without the name lookup
+        self.socket.bind(self.server_address); self.server_name, self.server_port = self.server_address
+s = S(('127.0.0.1', int(sys.argv[1])), http.server.SimpleHTTPRequestHandler)
+print('Core: Mendix Runtime successfully started, the application is now available.', flush=True)
+s.serve_forever()
+PYEOF
   chmod +x "$WORK/pkg/bin/start"; printf '#!/bin/sh\necho "openjdk version \"21.0.1\""\n' > "$WORK/jdk/bin/java"; chmod +x "$WORK/jdk/bin/java"
   (cd "$WORK/pkg" && zip -qr "$WORK/fake.zip" .)
   export MENDIX_JAVA_HOME="$WORK/jdk" MXTK_JAVA_MAJOR=21 JUDGE_APP_WAIT=30
   up() { curl -s -o /dev/null -w '%{http_code}' -m 3 "$(sed -n 's/^BASE=//p' "$1/.judge-app")/" 2>/dev/null; }
-  sh "$P/bin/judge-app.sh" start "$WORK/fake.zip" "$WORK/run1" >/dev/null 2>&1
-  sh "$P/bin/judge-app.sh" start "$WORK/fake.zip" "$WORK/run10" >/dev/null 2>&1
+  sh "$P/bin/judge-app.sh" start "$WORK/fake.zip" "$WORK/run1" > "$WORK/a4.out" 2>&1
+  sh "$P/bin/judge-app.sh" start "$WORK/fake.zip" "$WORK/run10" >> "$WORK/a4.out" 2>&1
   if [ "$(up "$WORK/run1")" = 200 ] && [ "$(up "$WORK/run10")" = 200 ]; then
     sh "$P/bin/judge-app.sh" stop "$WORK/run1" >/dev/null 2>&1
     [ "$(up "$WORK/run1")" != 200 ] && [ "$(up "$WORK/run10")" = 200 ] && ok "A4 stop run1 stops run1 only (run10 still serves)" || bad "A4 run1=$(up "$WORK/run1") run10=$(up "$WORK/run10")"
@@ -165,7 +175,7 @@ if [ -n "$PY" ] && command -v curl >/dev/null && command -v zip >/dev/null; then
     kill "$foreign" 2>/dev/null; mv "$WORK/run10/.judge-app.bak" "$WORK/run10/.judge-app"
     sh "$P/bin/judge-app.sh" stop "$WORK/run10" >/dev/null 2>&1
     [ "$(up "$WORK/run10")" != 200 ] && ok "A6 run10 stops on its own PID" || bad "A6 run10 still up"
-  else bad "A4 stand-in runtimes did not start: run1=$(up "$WORK/run1") run10=$(up "$WORK/run10")"; fi
+  else bad "A4 stand-in runtimes did not start: run1=$(up "$WORK/run1") run10=$(up "$WORK/run10")"; cat "$WORK/a4.out" "$WORK"/run1*/judge-app.log; fi
   unset MENDIX_JAVA_HOME MXTK_JAVA_MAJOR JUDGE_APP_WAIT
   # A7: the JDK found by the /usr/lib/jvm scan (no MENDIX_JAVA_HOME, as a fresh machine has it). resolve_java's loop
   # variable was the global `d`, so start unzipped the package into the JDK folder (3 field builds; the workaround was

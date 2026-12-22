@@ -14,7 +14,9 @@
 #
 # Every step prints `SMOKE <n> <step> PASS|FAIL (<s>s)` and writes its output to <log-dir>/<n>-<step>.log; the
 # summary goes to <log-dir>/summary.txt. Steps 2-5 depend on the one before: after a FAIL the rest print SKIP, and
-# step 6 always runs. Exit 0 only when every step passed. Default <log-dir>: a new mktemp dir.
+# step 6 always runs. Exit 0 only when every step passed, or step 5 is NOT RUN because this Mac has no MxBuild (the CDN
+# has none for macOS and no Studio Pro is installed): that prints NOT RUN with the reason, in the result line too, never
+# PASS. On Linux and Windows a missing MxBuild is a FAIL. Default <log-dir>: a new mktemp dir.
 # The scratch project is a mktemp dir; MXTK_SMOKE_KEEP=1 keeps it.
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -26,7 +28,7 @@ export MXTK_LEAKGUARD_DENYFILE="$LOG/leakguard-deny.scratch"
 STAMP="$LOG/.smoke-start"; : > "$STAMP"   # gate temp dirs newer than this are this run's
 export MENDIX_CLI_VERSION="${MENDIX_CLI_VERSION:-0.9.0-beta}"
 export DENO_NO_UPDATE_CHECK=1   # MxBuild 11.18's Deno otherwise asks dl.deno.land on every build
-failed=0; skip=0
+failed=0; skip=0; notrun=""
 
 # step <n> <name> <command...>: runs it unless an earlier step failed; output to the log; one SMOKE line.
 step() {
@@ -35,6 +37,10 @@ step() {
   t0=$(date +%s); "$@" > "$LOG/$n-$name.log" 2>&1; rc=$?; dt=$(( $(date +%s) - t0 ))
   if [ $rc -eq 0 ]; then
     echo "SMOKE $n $name PASS (${dt}s)" | tee -a "$LOG/summary.txt"
+    grep -E '^(GATE |PASS |FAIL |package start |release strip|SMOKE-NOTE)' "$LOG/$n-$name.log" | sed 's/^/    /'  # what the PASS stands on
+  elif [ $rc -eq 3 ]; then  # a step returns 3 only for a rung this machine cannot run
+    notrun="${notrun:+$notrun, }$n $name"
+    echo "SMOKE $n $name NOT RUN (${dt}s): $(sed -n 's/^NOT RUN: //p' "$LOG/$n-$name.log" | tail -1)" | tee -a "$LOG/summary.txt"
   else
     echo "SMOKE $n $name FAIL (exit $rc, ${dt}s) — log: $LOG/$n-$name.log" | tee -a "$LOG/summary.txt"
     grep -v '^Picked up' "$LOG/$n-$name.log" | tail -30 | sed 's/^/    /'
@@ -90,9 +96,15 @@ s_check() {
 s_release() {
   ( cd "$P" && sh bin/mendix-gate.sh build release ) > "$LOG/5-release.gate" 2>&1; rc=$?
   cat "$LOG/5-release.gate"
+  # Only this Mac shape: the gate's build stopped with exit 12 because there is no MxBuild to run.
+  if [ "$(uname -s)" = Darwin ] && grep -q '^GATE build FAIL (exit 12' "$LOG/5-release.gate" && grep -q 'No MxBuild toolchain is configured' "$LOG/5-release.gate"; then
+    echo "NOT RUN: release build and package start; the Mendix CDN has no MxBuild for macOS and this Mac has no Studio Pro for the app's version"; return 3
+  fi
   grep -q '^GATE build PASS' "$LOG/5-release.gate" || { echo "no GATE build PASS (exit $rc)"; return 1; }
   grep -q '^GATE package start PASS' "$LOG/5-release.gate" || { echo "no GATE package start PASS (exit $rc)"; return 1; }
-  [ $rc -eq 0 ]
+  # Any WARN here is a runtime or file the gate could not clean up: a user would be left with it.
+  if grep -E 'WARN (could not delete|the runtime still answers)|package start WARN' "$LOG/5-release.gate"; then echo "the gate left something behind"; return 1; fi
+  [ $rc -eq 0 ] || return 1
 }
 
 s_stop() {
@@ -128,5 +140,5 @@ step 3 row s_row
 step 4 check s_check
 step 5 release s_release
 skip=0; step 6 stop s_stop
-echo "SMOKE result: $failed step(s) failed" | tee -a "$LOG/summary.txt"
+echo "SMOKE result: $failed step(s) failed${notrun:+; NOT RUN on this machine: $notrun}" | tee -a "$LOG/summary.txt"
 [ "$failed" -eq 0 ]

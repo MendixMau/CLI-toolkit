@@ -118,6 +118,7 @@ function attach(page, who, sink) {
 async function session(who, opts = {}) {
   const login = U[who] || who;
   const pass = opts.password || CREDS[login] || CREDS[who] || process.env.DEMO_PW || '';
+  if (!String(pass).trim()) throw new Error('no password for ' + login + ': set DEMO_PW or INTEGRITY_CREDS; nothing was sent');
   const context = await browser.newContext({ viewport: { width: opts.width || 1280, height: 900 } });
   const page = await context.newPage();
   page.setDefaultTimeout(15000);

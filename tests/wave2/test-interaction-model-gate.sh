@@ -4,6 +4,7 @@
 #   (b) a BRD approval/review/sign-off/user-task use case not named on any line under an Inbox
 #       heading (table row or bullet),
 #   (c) a design/wireframes/*.html without a valid `Page parameter:` line in its wf-contract block;
+# reports MANUAL (never FAIL) for a use case whose approval verb sits only inside the title, and
 # reports MANUAL (never FAIL) for (a) a BRD actor with no "Role homes" row — BRD actors are not
 # the confirmed role model; a `none — <reason>` row covers one;
 # reports the artifact PENDING (artifact-manifest.tsv row `interaction-model`) when it is absent;
@@ -338,6 +339,83 @@ P="$(mkproj t18c)"; B="$(base_of "$P")"
 printf '# Interaction model\n\n## Role homes and inbox notes\n\n| Role | Home | Comes to do |\n|---|---|---|\n| Manager | `Order_Overview` | x |\n| Reviewer | `Review_Inbox` | UC002 Approve order |\n\n%s' "$PAGES" > "$B/design/interaction-model.md"
 OUT="$(run "$P")"
 case "$OUT" in *"FAIL   task F001/UC002"*) ok "a 'Role homes ... inbox' heading is still not an inbox" ;; *) bad "Role homes + inbox heading counted as an inbox: $(imline "$OUT")" ;; esac
+
+echo "== T19: actor-first approval titles are surfaced; '0 of 0' no longer passes silently =="
+P="$(mkproj t19)"; B="$(base_of "$P")"
+cat > "$B/knowledge-base/brd/F003-requests.brd.json" <<'JSON'
+{ "id": "F003", "actors": ["Reviewer", "Manager"],
+  "useCases": [
+    { "id": "UC01", "title": "Reviewer submits a request" },
+    { "id": "UC02", "title": "Manager approves or rejects a team request" },
+    { "id": "UC03", "title": "Decide a loan request" },
+    { "id": "UC04", "title": "View approval history" }
+  ] }
+JSON
+OUT="$(run "$P")"
+for u in UC02 UC03; do
+  case "$OUT" in *"MANUAL task F003/$u "*) ok "$u asked to confirm (actor-first / mid-title verb)" ;; *) bad "$u missed: $(imline "$OUT")" ;; esac
+done
+for u in UC01 UC04; do
+  case "$OUT" in *"task F003/$u"*) bad "$u demanded an inbox (false positive)" ;; *) ok "$u not demanded" ;; esac
+done
+P="$(mkproj t19b)"; B="$(base_of "$P")"
+printf '{ "id": "F001", "actors": ["Manager", "Reviewer"], "useCases": [ { "id": "UC001", "title": "View order list" } ] }\n' \
+  > "$B/knowledge-base/brd/F001-orders.brd.json"
+OUT="$(run "$P")"
+case "$(imline "$OUT")" in *"0 approval/user-task use cases detected in 1 BRD use cases (confirm none exist)"*) ok "zero-detected summary names what was searched" ;; *) bad "$(imline "$OUT")" ;; esac
+
+echo "== T20: workflow user tasks first, the title match is then assumed covered and counted =="
+P="$(mkproj t20)"; B="$(base_of "$P")"
+cat > "$B/knowledge-base/brd/F001-orders.brd.json" <<'JSON'
+{ "id": "F001", "actors": ["Manager", "Reviewer"],
+  "useCases": [ { "id": "UC001", "title": "Manager approves an order" } ],
+  "workflows": [ { "steps": [ "UserTask ManagerApproval (manager)", "Create user task for the manager",
+                              { "type": "UserTask", "name": "FinanceApproval" } ] } ] }
+JSON
+OUT="$(run "$P")"
+for t in ManagerApproval FinanceApproval; do
+  case "$OUT" in *"FAIL   task F001/$t"*) ok "$t demanded" ;; *) bad "$t not demanded: $(imline "$OUT")" ;; esac
+done
+case "$OUT" in *"task F001/for"*|*"task F001/UC001"*) bad "prose word or title match demanded" ;; *) ok "no prose word, no title match demanded" ;; esac
+case "$(imline "$OUT")" in *"1 approval-titled use case(s) assumed covered by workflow user tasks"*) ok "skipped title matches are counted" ;; *) bad "$(imline "$OUT")" ;; esac
+
+echo "== T21: a verb only inside the title is MANUAL 'confirm', never FAIL =="
+P="$(mkproj t21)"; B="$(base_of "$P")"
+cat > "$B/knowledge-base/brd/F004-misc.brd.json" <<'JSON'
+{ "id": "F004", "actors": ["Reviewer", "Manager"],
+  "useCases": [
+    { "id": "UC11", "title": "Customer writes a product review" },
+    { "id": "UC12", "title": "Upload document for review" },
+    { "id": "UC13", "title": "Search reviews" },
+    { "id": "UC14", "title": "View rejects report" },
+    { "id": "UC15", "title": "System rejects a duplicate invoice number" },
+    { "id": "UC16", "title": "Manager approves a leave request" }
+  ] }
+JSON
+OUT="$(run "$P")"
+for u in UC11 UC12 UC13 UC14 UC15 UC16; do
+  case "$OUT" in *"MANUAL task F004/$u "*) ok "$u asked to confirm" ;; *) bad "$u not MANUAL: $(printf '%s\n' "$OUT" | grep "F004/$u ")" ;; esac
+done
+case "$OUT" in *"FAIL   task F004/"*) bad "a wider-only title FAILs: $(imline "$OUT")" ;; *) ok "no wider-only title FAILs" ;; esac
+case "$(stage3 "$OUT")" in *": MANUAL"*) ok "stage 3 is MANUAL" ;; *) bad "stage 3: $(stage3 "$OUT")" ;; esac
+
+echo "== T22: a numeric use-case id reads as an id, not as a BRD that did not parse =="
+P="$(mkproj t22)"; B="$(base_of "$P")"
+printf '{ "id": "F005", "actors": ["Manager"], "useCases": [ { "id": 7, "title": "Approve invoice" } ] }\n' \
+  > "$B/knowledge-base/brd/F005-invoices.brd.json"
+OUT="$(run "$P")"
+case "$OUT" in *"did not parse"*) bad "numeric id: $(imline "$OUT")" ;; *) ok "BRD parsed" ;; esac
+case "$OUT" in *"FAIL   task F005/7 "*) ok "numeric-id approval demanded" ;; *) bad "F005/7 missed: $(imline "$OUT")" ;; esac
+
+echo "== T23: prose holding 'user task <Capital>' names no workflow task =="
+P="$(mkproj t23)"; B="$(base_of "$P")"
+cat > "$B/knowledge-base/brd/F006-flow.brd.json" <<'JSON'
+{ "id": "F006", "actors": ["Manager"],
+  "workflows": [ { "steps": [ "UserTask ManagerApproval (manager)", "Create user task For the manager" ] } ] }
+JSON
+OUT="$(run "$P")"
+case "$OUT" in *"FAIL   task F006/ManagerApproval "*) ok "the named task is demanded" ;; *) bad "ManagerApproval missed: $(imline "$OUT")" ;; esac
+case "$OUT" in *"task F006/For "*) bad "prose word 'For' demanded as a task" ;; *) ok "prose word not demanded" ;; esac
 
 rm -rf "$WORK"
 echo ""

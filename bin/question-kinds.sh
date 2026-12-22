@@ -71,7 +71,6 @@ set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 # shellcheck disable=SC1091
 . "$HERE/lib/discover-brds.sh"
-. "$HERE/lib/portable.sh"   # mxtk_jq: jq without a Windows jq.exe's CR (#946)
 
 PROJECT_DIR="${1:-}"
 shift 2>/dev/null || true
@@ -93,6 +92,7 @@ done
 }
 [ -d "$PROJECT_DIR" ] || { echo "question-kinds: not a directory: $PROJECT_DIR" >&2; exit 2; }
 command -v jq >/dev/null 2>&1 || { echo "question-kinds: jq is required." >&2; exit 2; }
+. "$HERE/lib/jq-lf.sh"  # Windows: jq.exe writes CR LF
 
 BRD_FILES=$(discover_brds "$PROJECT_DIR")
 BRD_COUNT=$(count_lines "$BRD_FILES")
@@ -108,7 +108,7 @@ fi
 # Records: kind \t id \t source \t question
 RECORDS=$(printf '%s\n' "$BRD_FILES" | while IFS= read -r f; do
   [ -n "$f" ] || continue
-  mxtk_jq -r --arg src "$(basename "$f")" '
+  jq -r --arg src "$(basename "$f")" '
     def clean: (. // "") | tostring | gsub("[\t\n\r]"; " ") | gsub("  +"; " ");
     def kindof:
       ((.kind // .questionKind // "") | tostring | ascii_downcase) as $k

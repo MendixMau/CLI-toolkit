@@ -259,10 +259,39 @@ do_check() {
   echo "GATE check COULD NOT RUN (exit $rc):"; echo "$out" | tail -20; note check FAULT "$t"; return 2
 }
 
+# Windows (Git Bash): the package is started with its own bin/start.bat, so the pid is cmd.exe's and the runtime is a
+# native java.exe under it, which `kill` does not reach. taskkill /T takes the whole tree by its Windows pid.
+is_win() { case "$(uname -s 2>/dev/null)" in MINGW*|MSYS*|CYGWIN*) return 0 ;; esac; return 1; }
+port_open() { curl -s -m 3 -o /dev/null "http://127.0.0.1:$1/" 2>/dev/null; }  # anything answers HTTP on the port
+# pkg_unzip <zip> <dir>: `unzip`, else Python's zipfile (Git for Windows ships no unzip), with the Unix modes the zip
+# carries (bin/start is 0755); \\?\ lifts Windows' 260-character path limit.
+pkg_unzip() {
+  if command -v unzip >/dev/null 2>&1; then unzip -q "$1" -d "$2"; return; fi
+  "$py" - "$1" "$2" <<'PYEOF'
+import os, sys, zipfile
+src, dst = sys.argv[1], os.path.abspath(sys.argv[2])
+if os.name == 'nt': dst = '\\\\?\\' + dst
+with zipfile.ZipFile(src) as z:
+    for i in z.infolist():
+        out = z.extract(i, dst); mode = (i.external_attr >> 16) & 0o777
+        if mode and not i.is_dir() and os.name != 'nt': os.chmod(out, mode)
+PYEOF
+}
+# rm_tree <path>...: rm -rf, retried for 10 s: Windows refuses to delete a file a stopping process still holds.
+rm_tree() {
+  _k=0
+  while ! rm -rf "$@" 2>/dev/null && [ $_k -lt 10 ]; do sleep 1; _k=$((_k+1)); done
+  for _r in "$@"; do [ ! -e "$_r" ] || echo "mendix-gate: WARN could not delete $_r (a program still holds a file in it); delete it by hand" >&2; done
+}
+
 # pkg_stop: stop the package runtime started by run_package (TERM, then KILL after 20 s). Safe to call twice.
 pkg_stop() {
   [ -n "${pid:-}" ] || pid=$(cat "${out_dir:-/nonexistent}/package.pid" 2>/dev/null)
   [ -n "${pid:-}" ] || return 0
+  if is_win; then
+    _wp=$(cat "/proc/$pid/winpid" 2>/dev/null); [ -z "$_wp" ] || taskkill //F //T //PID "$_wp" >/dev/null 2>&1
+    # Never by port: another program may have taken it. A runtime that outlives the tree is the caller's WARN.
+  fi
   kill "$pid" 2>/dev/null; j=0; while kill -0 "$pid" 2>/dev/null && [ $j -lt 20 ]; do sleep 1; j=$((j+1)); done
   kill -9 "$pid" 2>/dev/null; pid=""
 }
@@ -272,7 +301,7 @@ pkg_stop() {
 pkg_abort() {
   pkg_stop
   [ -n "${out_dir:-}" ] && case "$out_dir" in "${TMPDIR:-/tmp}"/mendix-gate.*)
-    rm -rf "$out_dir/run" "$out_dir/.dev-admin-pw"; [ "$keep" = 1 ] || rm -rf "$out_dir" ;; esac
+    rm_tree "$out_dir/run" "$out_dir/.dev-admin-pw"; [ "$keep" = 1 ] || rm_tree "$out_dir" ;; esac
 }
 
 # run_package <out_dir> → unzip <out_dir>/app.zip into <out_dir>/run, start it once, report, stop. 0 PASS, 1 FAIL, 3 NOT RUN.
@@ -284,18 +313,18 @@ run_package() {
     . "$(dirname "$0")/mendix-java.sh"; jmaj=$(_mxj_major)
     _mxj_is "$JAVA_HOME" "$jmaj" || { echo "package start NOT RUN: \$JAVA_HOME/bin/java is not Java $jmaj, the project's Java (container mode)"; return 3; } ;;
   esac
-  command -v unzip >/dev/null 2>&1 || { echo "package start NOT RUN: no unzip"; return 3; }
   command -v curl >/dev/null 2>&1 || { echo "package start NOT RUN: no curl"; return 3; }
   trap 'pkg_abort' EXIT; trap 'pkg_abort; trap - EXIT; exit 130' INT; trap 'pkg_abort; trap - EXIT; exit 143' TERM
-  mkdir -p "$d" && unzip -q "$1/app.zip" -d "$d" || { echo "package start NOT RUN: unzip failed"; trap - EXIT INT TERM; return 3; }
+  mkdir -p "$d" && pkg_unzip "$1/app.zip" "$d" || { echo "package start NOT RUN: unzip failed"; trap - EXIT INT TERM; return 3; }
   ports=$("$py" -c 'import socket
 ss=[socket.socket() for _ in range(2)]
 [s.bind(("127.0.0.1",0)) for s in ss]
-print(" ".join(str(s.getsockname()[1]) for s in ss))') || { echo "package start NOT RUN: no free port"; trap - EXIT INT TERM; return 3; }
-  hp=${ports% *}; ap=${ports#* }; pw="Gate-$("$py" -c 'import secrets; print(secrets.token_urlsafe(18))')"
+print(" ".join(str(s.getsockname()[1]) for s in ss), end="")') || { echo "package start NOT RUN: no free port"; trap - EXIT INT TERM; return 3; }
+  # end="" above: Python on Windows ends a print with CR LF, and a CR would end up inside the port and the passwords.
+  hp=${ports% *}; ap=${ports#* }; pw="Gate-$("$py" -c 'import secrets; print(secrets.token_urlsafe(18), end="")')"
   # The production MxAdmin password, as a deployment sets it (RUNTIME_ADMINUSER_PASSWORD): P mode refuses to start
   # without a policy-compliant one (fleetfield 2026-12-15), so upper, lower, digit and symbol are all in it.
-  mx="Mx-$("$py" -c 'import secrets; print(secrets.token_urlsafe(15))')-1a"
+  mx="Mx-$("$py" -c 'import secrets; print(secrets.token_urlsafe(15), end="")')-1a"
   # Inline lines appended to the package's own Default.conf (an include of a separate file is ignored, L-20).
   printf '\n# >>> mendix-gate package start\nruntime.http.port = %s\nadmin.port = %s\nadmin.adminPassword = "%s"\nruntime.params.ApplicationRootUrl = "http://localhost:%s/"\n# <<< mendix-gate package start\n' \
     "$hp" "$ap" "$pw" "$hp" >> "$d/etc/configurations/Default.conf"
@@ -307,7 +336,11 @@ print(" ".join(str(s.getsockname()[1]) for s in ss))') || { echo "package start 
   [ -z "${MXTK_PKG_ENV:-}" ] || [ -f "$MXTK_PKG_ENV" ] || { echo "package start NOT RUN: MXTK_PKG_ENV=$MXTK_PKG_ENV is not a file"; trap - EXIT INT TERM; return 3; }
   ( for v in $(env | sed -n -e 's/^\(CONSTANTS_[A-Za-z0-9_]*\)=.*/\1/p' -e 's/^\(RUNTIME_[A-Za-z0-9_]*\)=.*/\1/p'); do unset "$v"; done
     if [ -n "${MXTK_PKG_ENV:-}" ]; then set -a; . "$MXTK_PKG_ENV"; set +a; fi
-    cd "$d" && M2EE_ADMIN_PASS="$pw" RUNTIME_ADMINUSER_PASSWORD="$mx" nohup bin/start </dev/null >>"$log" 2>&1 & echo $! > "$1/package.pid" )
+    cd "$d" || exit 1; export M2EE_ADMIN_PASS="$pw" RUNTIME_ADMINUSER_PASSWORD="$mx"
+    # exec: the pid is the runtime's own (bash 3.2 keeps a subshell in between, and stopping that leaves the JVM).
+    if is_win; then export MX_LOG_LEVEL="${MX_LOG_LEVEL:-INFO}"; exec cmd.exe //c 'bin\start.bat'; fi  # start.bat has no default level
+    exec nohup bin/start ) </dev/null >>"$log" 2>&1 &
+  echo $! > "$1/package.pid"
   pid=$(cat "$1/package.pid"); i=0; verdict=""
   while [ $i -lt "${MXTK_PKG_WAIT:-240}" ]; do
     grep -q "successfully started" "$log" && { verdict=started; break; }
@@ -322,7 +355,7 @@ print(" ".join(str(s.getsockname()[1]) for s in ss))') || { echo "package start 
     login() { "$py" -c 'import json,sys; print(json.dumps({"action":"login","params":{"username":sys.argv[1],"password":sys.stdin.read()}}))' \
       "$adm" | curl -s -m 10 -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' --data-binary @- "http://127.0.0.1:$hp/xas/" 2>/dev/null; }
     # The admin's name is the model's (dispute Hub: dispute_admin, not MxAdmin); MXTK_ADMIN_USER wins.
-    adm=${MXTK_ADMIN_USER:-$("$MENDIX" ${MX_RUN:-run-$(mendix_lang)} "$mpr" --dry-run --value -e "(property (car (documents 'ProjectSecurity)) 'adminUserName)" 2>/dev/null | sed -n 's/^"\(.*\)"$/\1/p' | head -1)}
+    adm=${MXTK_ADMIN_USER:-$("$MENDIX" ${MX_RUN:-run-$(mendix_lang)} "$mpr" --dry-run --value -e "(property (car (documents 'ProjectSecurity)) 'adminUserName)" 2>/dev/null | tr -d '\r' | sed -n 's/^"\(.*\)"$/\1/p' | head -1)}
     adm=${adm:-MxAdmin}
     genc=$(printf %s "$mx" | login)
     # Defence in depth: RUNTIME_ADMINUSER_PASSWORD already overrides the admin password, so this 401 mostly proves the
@@ -330,6 +363,7 @@ print(" ".join(str(s.getsockname()[1]) for s in ss))') || { echo "package start 
     [ -s "$1/.dev-admin-pw" ] && devc=$(login < "$1/.dev-admin-pw")
   fi
   pkg_stop; trap - EXIT INT TERM; rm -f "$1/.dev-admin-pw"
+  [ "$verdict" != started ] || ! port_open "$hp" || echo "package start WARN: the runtime still answers on port $hp after the stop; stop that java process by hand"
   miss=$(grep -o "Could not find value for constant '[^']*'" "$log" | sort -u | head -5 | tr '\n' ' ')
   # Demo seed: a demo/seed constant that is "true" in the package (defaults.conf; Default.conf holds no override after
   # the strip), or a seed line in the start log ("Demo seed done", "Seeded account ...": sampleappb, fleetfield).
@@ -385,10 +419,10 @@ do_build() {
     if [ $run = 1 ]; then
       t0=$(date +%s); run_package "$out_dir"; prc=$?; t=$(( $(date +%s) - t0 ))
       case $prc in 0) note package-start PASS "$t" ;; 1) note package-start FAIL "$t" ;; *) note package-start NOT-RUN "$t"; prc=0 ;; esac
-      rm -rf "$out_dir/run" "$out_dir/.dev-admin-pw"
+      rm_tree "$out_dir/run" "$out_dir/.dev-admin-pw"
     fi
     [ $run = 1 ] || [ $keep = 0 ] || [ $prc = 1 ] || echo "package start NOT RUN: row '$row' does not end in release (add --run to start it)"
-    if [ $keep = 1 ]; then echo "package: $out_dir/app.zip"; elif [ $prc = 0 ]; then rm -rf "$out_dir"; else rm -f "$out_dir/app.zip"; fi
+    if [ $keep = 1 ]; then echo "package: $out_dir/app.zip"; elif [ $prc = 0 ]; then rm_tree "$out_dir"; else rm -f "$out_dir/app.zip"; fi
     return $prc
   fi
   echo "GATE build FAIL (exit $rc, ${t}s${ej:+, $nerr error(s) in $(basename "$ej")}). Errors:"

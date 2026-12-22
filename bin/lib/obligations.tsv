@@ -60,7 +60,8 @@
 #
 # HAM KIT: on the Mendix CLI route there is no summary.tsv; `journeys` is discharged per module by
 # tests/results.jsonl through the test ids docs/progress/TEST-PLAN.md's Module column maps to that
-# module (_ob_journeys_results_ran; skills/mendixcli-build-loop.md, Stage 6).
+# module (_ob_journeys_results_ran; skills/mendixcli-build-loop.md, Stage 6). A plan table with a Kind column is
+# held to its own denominator: every planned proof ran, in a `journeys-run.js --module` run ("Test cadence" there).
 #
 obligation	performer	scope	match	artifact	denominator	degradable	from-stage	skill	modes
 # look (round 4): the scope also holds theme.login per theme/web/login.html (FAIL while it is the

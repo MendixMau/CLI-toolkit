@@ -1,0 +1,30 @@
+Canary.mpr: note: Mendix 11.18.0, MPR v2, read as 11.18.0.
+Canary.mpr: note: Read the project's files from the project directory.
+Canary.mpr: note: Storage issues:
+Desk.Siza/{030c8c36-3653-4110-878f-3cce80f94703}: error: An element id is in more than one unit. Value: b4ee4b29-43c8-4522-9f8a-51326fe34b9a [CE7609]
+Desk.Siza/{030c8c36-3653-4110-878f-3cce80f94703}: note: fix: Recreate or re-import one of the two documents so their elements no longer share an id.
+Desk.Siza/{54edf7b2-e75f-48bb-b901-be82e001fcce}: error: An element id is in more than one unit. Value: b4ee4b29-43c8-4522-9f8a-51326fe34b9a [CE7609]
+Desk.Siza/{54edf7b2-e75f-48bb-b901-be82e001fcce}: note: fix: Recreate or re-import one of the two documents so their elements no longer share an id.
+Desk.Siza/{92bdae8e-8884-48ed-8708-6be5014ffa29}: error: An element id is in more than one unit. Value: b4ee4b29-43c8-4522-9f8a-51326fe34b9a [CE7609]
+Desk.Siza/{92bdae8e-8884-48ed-8708-6be5014ffa29}: note: fix: Recreate or re-import one of the two documents so their elements no longer share an id.
+Desk.Siza/{b5d50d0f-600a-4136-9c6f-e017c3cd97cd}: error: An element id is in more than one unit. Value: b4ee4b29-43c8-4522-9f8a-51326fe34b9a [CE7609]
+Desk.Siza/{b5d50d0f-600a-4136-9c6f-e017c3cd97cd}: note: fix: Recreate or re-import one of the two documents so their elements no longer share an id.
+Desk.Siza/{e1aee54b-e776-4533-8787-295fb0e995a4}: error: An element id is in more than one unit. Value: b4ee4b29-43c8-4522-9f8a-51326fe34b9a [CE7609]
+Desk.Siza/{e1aee54b-e776-4533-8787-295fb0e995a4}: note: fix: Recreate or re-import one of the two documents so their elements no longer share an id.
+Desk.Siza/{f4142d36-eb49-499b-b263-5fb62167ef9b}: error: An element id is in more than one unit. Value: b4ee4b29-43c8-4522-9f8a-51326fe34b9a [CE7609]
+Desk.Siza/{f4142d36-eb49-499b-b263-5fb62167ef9b}: note: fix: Recreate or re-import one of the two documents so their elements no longer share an id.
+Desk.Size/{030c8c36-3653-4110-878f-3cce80f94703}: error: An element id is in more than one unit. Value: 3328f267-ce38-4549-823b-c2a8f399f346 [CE7609]
+Desk.Size/{030c8c36-3653-4110-878f-3cce80f94703}: note: fix: Recreate or re-import one of the two documents so their elements no longer share an id.
+Desk.Size/{54edf7b2-e75f-48bb-b901-be82e001fcce}: error: An element id is in more than one unit. Value: 3328f267-ce38-4549-823b-c2a8f399f346 [CE7609]
+Desk.Size/{54edf7b2-e75f-48bb-b901-be82e001fcce}: note: fix: Recreate or re-import one of the two documents so their elements no longer share an id.
+Desk.Size/{92bdae8e-8884-48ed-8708-6be5014ffa29}: error: An element id is in more than one unit. Value: 3328f267-ce38-4549-823b-c2a8f399f346 [CE7609]
+Desk.Size/{92bdae8e-8884-48ed-8708-6be5014ffa29}: note: fix: Recreate or re-import one of the two documents so their elements no longer share an id.
+Desk.Size/{b5d50d0f-600a-4136-9c6f-e017c3cd97cd}: error: An element id is in more than one unit. Value: 3328f267-ce38-4549-823b-c2a8f399f346 [CE7609]
+Desk.Size/{b5d50d0f-600a-4136-9c6f-e017c3cd97cd}: note: fix: Recreate or re-import one of the two documents so their elements no longer share an id.
+Desk.Size/{e1aee54b-e776-4533-8787-295fb0e995a4}: error: An element id is in more than one unit. Value: 3328f267-ce38-4549-823b-c2a8f399f346 [CE7609]
+Desk.Size/{e1aee54b-e776-4533-8787-295fb0e995a4}: note: fix: Recreate or re-import one of the two documents so their elements no longer share an id.
+Desk.Size/{f4142d36-eb49-499b-b263-5fb62167ef9b}: error: An element id is in more than one unit. Value: 3328f267-ce38-4549-823b-c2a8f399f346 [CE7609]
+Desk.Size/{f4142d36-eb49-499b-b263-5fb62167ef9b}: note: fix: Recreate or re-import one of the two documents so their elements no longer share an id.
+mendix app check: storage issues: 12 errors, 0 warnings, 0 deprecations, 3 notes (notes not shown; --info shows them).
+Canary.mpr: note: Diagnostics:
+mendix app check: diagnostics: 0 errors, 34 warnings, 0 deprecations, 6 notes (warnings and notes not shown; -w and --info show them).

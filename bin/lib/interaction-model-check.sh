@@ -21,10 +21,13 @@
 #   (b) user tasks every BRD use case whose title STARTS with approve / review / sign-off (after
 #                  an optional id prefix such as "UC001:"), whose title contains "user task", or
 #                  whose `mdlRefs` names a user task — brd-generation.md has no dedicated
-#                  user-task key, and the looser /approv/ flagged "View approval history" — is
-#                  mentioned, by its id or its full title, on any line (table row or bullet)
-#                  under a heading that names "Inbox" (interaction-model.md Step 2), as its
-#                  inbox entry or as a line stating why it needs none;
+#                  user-task key — is mentioned, by its id or its full title, on any line (table
+#                  row or bullet) under a heading that names "Inbox" (interaction-model.md Step 2),
+#                  as its inbox entry or as a line stating why it needs none. A title that holds
+#                  an approval verb only further in (approve(s) / reject(s) / review(s) /
+#                  decide(s) / sign(s) off: "Manager approves or rejects a request", #949, but also
+#                  "Search reviews") and is not mentioned there is MANUAL "confirm", never FAIL:
+#                  the words alone cannot tell the two apart;
 #   (c) wireframes every design/wireframes/*.html carries a `Page parameter:` line inside its
 #                  `wf-contract` block (design-artifacts.md Step 3; the block ends at its own
 #                  closing </div>, nested divs counted) whose value — tags stripped, so
@@ -231,7 +234,7 @@ mxtk_interaction_model_check() {
   local rel="${im#"$root"/}"
 
   # ── (a) and (b): roles and user tasks, from the BRDs ──────────────────────────────────────
-  local brds roles="" tasks="" n_roles=0 n_roles_ok=0 n_roles_open=0 n_tasks=0 n_tasks_ok=0
+  local brds roles="" tasks="" n_ucs=0 n_assumed=0 n_confirm=0 n_roles=0 n_roles_ok=0 n_roles_open=0 n_tasks=0 n_tasks_ok=0
   brds="$(discover_brds "$root")"
   if [ -n "$brds" ]; then
     if ! command -v jq >/dev/null 2>&1; then
@@ -246,13 +249,30 @@ IM_EOF
                  "${files[@]}" 2>/dev/null | awk 'NF && !seen[tolower($0)]++')"; then
         manual="a BRD did not parse as JSON — roles could not be read; cannot evaluate, which is not a pass"
       fi
-      if ! tasks="$(jq -r '. as $b | (.useCases // [])[]
-                 | select(
-                     ((.title // "") | tostring
-                        | test("^\\s*([A-Za-z]*[0-9][A-Za-z0-9._-]*\\s*[:.)-]?\\s+)?(approves?|reviews?|sign[- ]offs?)\\b"; "i")
-                          or test("user ?task"; "i"))
-                     or ([(.mdlRefs // [])[]? | tostring | select(test("user ?task"; "i"))] | length > 0))
-                 | [($b.id // (input_filename | split("/") | last | sub("\\.brd\\.json$"; ""))), (.id // ""), (.title // "")]
+      n_ucs="$(jq -s '[.[] | (.useCases // [])[]] | length' "${files[@]}" 2>/dev/null || echo 0)"
+      # Workflow user tasks first (#949 item 2): a BRD whose top-level `workflows[]` names
+      # "UserTask <Name> (...)" steps (or step objects of type UserTask) owes an inbox entry per
+      # task NAME — that is what an interaction model lists, not use-case ids. Only a BRD with no
+      # workflow user task falls back to the approval-verb title match. brd-generation.md does
+      # not define `workflows`; it is read when present and never required.
+      if ! tasks="$(jq -r '. as $b
+                 | ($b.id // (input_filename | split("/") | last | sub("\\.brd\\.json$"; ""))) as $id
+                 | ([ ($b.workflows // [] | if type == "array" then .[] else empty end
+                      | objects | (.steps // []) | if type == "array" then .[] else empty end
+                      | if type == "string" then (capture("(^|[^A-Za-z])User ?Task\\s+(?<n>[A-Za-z_][A-Za-z0-9_]*)(?=\\s*(\\(|$))"; "i")? | .n | select(test("^[A-Z]")))
+                        elif type == "object" and (((.type // .kind // "") | tostring) | test("^user ?task$"; "i")) then (.name // empty | tostring)
+                        else empty end) ] | unique) as $wt
+                 | ( $wt[] | [$id, "fail", ., "workflow user task " + .] ),
+                   ( ($b.useCases // [])[]
+                     | ((.title // "") | tostring) as $t
+                     | (($t | test("^\\s*([A-Za-z]*[0-9][A-Za-z0-9._-]*\\s*[:.)-]?\\s+)?(approves?|reviews?|sign[- ]offs?)\\b"; "i"))
+                        or ($t | test("user ?task"; "i"))
+                        or ([(.mdlRefs // [])[]? | tostring | select(test("user ?task"; "i"))] | length > 0)) as $sure
+                     | select($sure or ($t | test("\\b(approves?|rejects?|reviews?|decides?|signs?[- ]offs?)\\b"; "i")))
+                     # with workflow user tasks present the title matches are ASSUMED to be those
+                     # tasks — counted and said, never demanded (review of #959)
+                     | [$id, (if ($wt | length) > 0 then "assumed" elif $sure then "fail" else "confirm" end),
+                        ((.id // "") | tostring), $t] )
                  | @tsv' "${files[@]}" 2>/dev/null)"; then
         manual="a BRD did not parse as JSON — user tasks could not be read; cannot evaluate, which is not a pass"
       fi
@@ -279,26 +299,30 @@ IM_EOF
 $roles
 IM_EOF
 
-    local inbox brd_id uc_id title unit
+    local inbox brd_id kind uc_id title unit
     inbox="$(printf '%s\n' "$tables" | awk -F'\t' '$1 == "INBOX" { print $2 }')"
     while IFS= read -r row; do
       [ -n "$row" ] || continue
       brd_id="${row%%$'\t'*}"; row="${row#*$'\t'}"
+      kind="${row%%$'\t'*}"; row="${row#*$'\t'}"
       uc_id="${row%%$'\t'*}"; title="${row#*$'\t'}"
-      n_tasks=$((n_tasks+1))
+      [ "$kind" = assumed ] && { n_assumed=$((n_assumed+1)); continue; }
       found=""
       if [ -n "$inbox" ]; then
         { [ -n "$uc_id" ] && printf '%s\n' "$inbox" | grep -Fqwi -- "$uc_id"; } && found=1
         [ -z "$found" ] && [ -n "$title" ] && printf '%s\n' "$inbox" | grep -Fqi -- "$title" && found=1
       fi
       unit="$brd_id/$uc_id"
-      if [ -n "$found" ]; then n_tasks_ok=$((n_tasks_ok+1))
+      if [ -n "$found" ]; then n_tasks=$((n_tasks+1)); n_tasks_ok=$((n_tasks_ok+1))
       elif r="$(_im_waived "$unit")"; then
-        n_waived=$((n_waived+1))
+        n_tasks=$((n_tasks+1)); n_waived=$((n_waived+1))
         lines="$lines  WAIVED task $unit — $r"$'\n'
+      elif [ "$kind" = confirm ]; then
+        n_confirm=$((n_confirm+1))
+        lines="$lines  MANUAL task $unit \"$title\" — an approval verb inside the title: confirm whether this is an approval task. If it is, name it under an Inbox heading of $rel (interaction-model.md Step 2); if not, add \"$uc_id none — <reason>\" there"$'\n'
       else
-        n_fail=$((n_fail+1))
-        lines="$lines  FAIL   task $unit \"$title\" — not named on any line (row or bullet) under an Inbox heading of $rel (interaction-model.md Step 2)"$'\n'
+        n_tasks=$((n_tasks+1)); n_fail=$((n_fail+1))
+        lines="$lines  FAIL   task $unit \"$title\" — not named on any line (row or bullet) under an Inbox heading of $rel (interaction-model.md Step 2); not an approval task? add \"$uc_id none — <reason>\" under the Inbox heading, or waive it: \"Waived artifact interaction-model/$unit: <reason>\""$'\n'
       fi
     done <<IM_EOF
 $tasks
@@ -350,7 +374,15 @@ IM_EOF
   if [ -n "$manual" ]; then
     counts="roles/user tasks: NOT CHECKED ($manual); $n_wf_ok of $n_wf wireframes carry a valid Page parameter line"
   else
-    counts="$n_roles_ok of $n_roles BRD actors have a Role homes row, $n_tasks_ok of $n_tasks BRD approval/user-task use cases are named under an Inbox heading, $n_wf_ok of $n_wf wireframes carry a valid Page parameter line"
+    local tasks_txt="$n_tasks_ok of $n_tasks BRD approval/user-task use cases (or workflow user tasks) are named under an Inbox heading"
+    # "0 of 0" read as a pass when the detector simply missed every approval (#949): say what
+    # was searched, so a reader can tell "none exist" from "none found".
+    if [ "$n_tasks" -eq 0 ] && [ "$n_confirm" -eq 0 ] && [ "${n_ucs:-0}" -gt 0 ] 2>/dev/null; then
+      tasks_txt="0 approval/user-task use cases detected in $n_ucs BRD use cases (confirm none exist)"
+    fi
+    [ "$n_assumed" -gt 0 ] && tasks_txt="$tasks_txt ($n_assumed approval-titled use case(s) assumed covered by workflow user tasks — confirm)"
+    [ "$n_confirm" -gt 0 ] && tasks_txt="$tasks_txt, $n_confirm use case(s) with an approval verb inside the title to confirm"
+    counts="$n_roles_ok of $n_roles BRD actors have a Role homes row, $tasks_txt, $n_wf_ok of $n_wf wireframes carry a valid Page parameter line"
   fi
   [ "$n_waived" -gt 0 ] && counts="$counts, $n_waived waived"
   MXTK_IM_N_FAIL="$n_fail"
@@ -360,6 +392,8 @@ IM_EOF
     MXTK_IM_STATUS="MANUAL"; MXTK_IM_NOTE="$counts"
   elif [ "$n_roles_open" -gt 0 ]; then
     MXTK_IM_STATUS="MANUAL"; MXTK_IM_NOTE="$n_roles_open BRD actor(s) with no Role homes row — confirm each is a user role or add a 'none — <reason>' row; $counts"
+  elif [ "$n_confirm" -gt 0 ]; then
+    MXTK_IM_STATUS="MANUAL"; MXTK_IM_NOTE="$counts"
   else
     MXTK_IM_NOTE="$counts"
   fi

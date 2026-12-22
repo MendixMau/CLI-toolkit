@@ -1462,20 +1462,12 @@ else
   warn "Toolkit has no project-bin/ — cannot check this project's crash net."
 fi
 
-# --- 4c. Commit-time backstop: the model-verification pre-commit hook ---------------------
-# Same contract as the crash net: missing -> install, present -> leave alone. The hook is a
-# git-local file, so a fresh clone on another machine has no hook until something installs
-# it — this is that something, on the sync every clone is told to run after a toolkit pull.
-if [ "$WIRED" -eq 1 ] && [ -x "$PROJECT_DIR/bin/install-project-hooks.sh" ] \
-   && git -C "$PROJECT_DIR" rev-parse --show-toplevel >/dev/null 2>&1; then
-  if ! "$PROJECT_DIR/bin/install-project-hooks.sh" --check >/dev/null 2>&1; then
-    if [ "$DRY_RUN" -eq 1 ]; then
-      echo "Would install: the project git hooks — model-verification pre-commit, revision notes, restatement-ledger marker (bin/install-project-hooks.sh)"
-    else
-      "$PROJECT_DIR/bin/install-project-hooks.sh" | sed 's/^/   /' || warn "bin/install-project-hooks.sh failed — see above"
-    fi
-    CHANGES=$((CHANGES + 1))
-  fi
+# --- 4c. Commit-time backstop: the staged-secret pre-commit hook --------------------------
+# A hook is git-local, so every fresh clone needs it again. An existing hook or core.hooksPath is left alone.
+if [ "$WIRED" -eq 1 ]; then
+  . "$SCRIPT_DIR/lib/mendix-project-files.sh"
+  _dry=""; [ "$DRY_RUN" -eq 0 ] || _dry=dry
+  if mxtk_secret_hook_ensure "$PROJECT_DIR" "$_dry"; then CHANGES=$((CHANGES + 1)); fi
 fi
 
 # --- 4a. docs/progress/RESUME.md backfill -------------------------------------------------

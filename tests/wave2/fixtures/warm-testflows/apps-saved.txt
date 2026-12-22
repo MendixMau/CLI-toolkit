@@ -1,0 +1,1 @@
+(read (dry-run) (revisions 7 7) (value ((app Canary (current) (path "/work/c1/Canary/app/Canary.mpr") (workspace default) (engine "11.18") (version "11.18.0") (branch main) (unsaved #f)))))

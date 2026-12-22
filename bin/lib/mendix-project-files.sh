@@ -34,6 +34,10 @@
 #                                   `npm install` of the pinned version beside it looked for browsers that were
 #                                   not there (sampleappa build, 2026-12-09 15:30), so the pin is written only
 #                                   where nothing resolves.
+#   mxtk_secret_hook_ensure <dir> [dry]  install bin/check-staged-secrets.sh as the pre-commit hook, only when <dir> is
+#                                   the top of a git repo with no pre-commit hook and no core.hooksPath; else print one
+#                                   line on how to add it (nothing when the hook already names the script). Returns 0
+#                                   installed (dry: would be), 1 nothing written.
 # docs/integrity/capture.jsonl (2026-12-21): raw client requests the integrity pack records; may hold field values (skills/data-integrity-pack.md).
 MXTK_MENDIX_GITIGNORE=".mendix-serve/ .mendix-port node_modules/ test-results/ deployment/ .mendix-cache/ theme-cache/ vendorlib/ *.mpr.lock *.mpr.bak **/javasource/*/proxies/ docs/integrity/capture.jsonl"
 MXTK_PLAYWRIGHT_VERSION="1.63.0"
@@ -80,6 +84,28 @@ mxtk_playwright_found() {
   case "$maj$min" in ''|*[!0-9]*) return 1 ;; esac
   [ "$maj" -gt 1 ] || { [ "$maj" -eq 1 ] && [ "$min" -ge 40 ]; } || return 1
   printf '%s' "$out"
+}
+
+mxtk_secret_hook_ensure() {
+  local d="$1" dry="${2:-}" hooks hook pre
+  [ -f "$d/bin/check-staged-secrets.sh" ] || return 1
+  if ! hooks="$(git -C "$d" rev-parse --git-path hooks 2>/dev/null)"; then
+    echo "no git repository yet, so no commit-time secret check: run git init, then the toolkit's bin/sync-project.sh"; return 1
+  fi
+  case "$hooks" in /*|[A-Za-z]:*) ;; *) hooks="$d/$hooks" ;; esac
+  hook="$hooks/pre-commit"; pre="$(git -C "$d" rev-parse --show-prefix)"
+  grep -q check-staged-secrets "$hook" 2>/dev/null && return 1
+  if [ -n "$pre" ] || [ -e "$hook" ] || [ -L "$hook" ] || git -C "$d" config core.hooksPath >/dev/null; then
+    echo "secrets are not checked at commit time; add to your pre-commit hook: bash \"\$(git rev-parse --show-toplevel)/${pre}bin/check-staged-secrets.sh\" || exit 1"; return 1
+  fi
+  [ -z "$dry" ] || { echo "Would install: the pre-commit hook (bin/check-staged-secrets.sh)"; return 0; }
+  mkdir -p "$hooks" && cat > "$hook" <<'EOF' && chmod +x "$hook" || return 1
+#!/bin/sh
+# Refuse a commit that holds a value from a local secret file (.env, .docker/.env). A branch without the script passes.
+s="$(git rev-parse --show-toplevel)/bin/check-staged-secrets.sh"
+[ ! -f "$s" ] || exec bash "$s"
+EOF
+  echo "installed the pre-commit hook: bin/check-staged-secrets.sh"
 }
 
 mxtk_tests_package_ensure() {
