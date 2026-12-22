@@ -18,5 +18,8 @@ Linux x64, 2026-12-22. The only edit: the scratch folder in `(path ...)` reads `
   only), and with an unknown variable in a flow.
 - `app-check-ce0161.txt`, `app-check-java.txt`: `mendix app check <mpr> --gnu --fail-on error` on those two models: 0 errors,
   exit 0. With `-w -d -b --info` it did not name them either.
+- `pull-under-server.txt`: one run, in order. The fee rule was right (12.50), saved and served; then the model files were
+  replaced on disk by a copy with the rule broken (13.50), as a `git pull` does, with the server left running. The `;` lines
+  naming each call were added by hand; the answers are untouched.
 
 Read by tests/wave2/test-warm-testflows.sh.

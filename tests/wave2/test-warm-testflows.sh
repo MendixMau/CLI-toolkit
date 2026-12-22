@@ -88,8 +88,12 @@ mkp one; : > "$P/slow"; go Desk
 mkp one; printf 'Desk.TEST_Parcel_Fee\nDesk.TEST_Pulled\nOther.TEST_x\n' > "$P/disk"; go Desk
 [ $rc = 2 ] && [ "$log" = "Desk test FAULT" ] && grep -q '1 of 2 testflows on disk ran; not known to the MCP server: Desk.TEST_Pulled\.' <<<"$out" \
   && ok "W16 a testflow on disk that did not run: exit 2, named, never green" || bad "W16 rc $rc" "$out"
-# The same pull, same testflow names, a changed rule: the start serves the files (field: the server still showed
-# 12.50, the app answered 13.50), so the unchanged list of names must not make it green.
+# The same pull, same testflow names, a changed rule: the unchanged list of names must not make it green. The stub ASSUMES
+# that a start serves the files on disk; W18a checks that on the captured run (pull-under-server.txt): the server's own
+# view says 12.50 before and after the start, the test of the served app says 13.5.
+C="$FX/pull-under-server.txt"
+[ "$(grep -c '^(read .*(2 end "12.50")' "$C")" = 2 ] && grep -q '(applied reload)' "$C" && grep -q 'expected 12.50, got 13.5' "$C" \
+  && ok "W18a captured: after a pull the start serves the files, not the server's memory" || bad "W18a" "$(cut -c1-200 "$C")"
 mkp two; go Desk; a=$rc; echo run-tests-fail > "$P/saved"; echo pulled > "$MPR"; go Desk
 [ "$a$rc" = 01 ] && [ "$(starts)" = 2 ] && [ "$log" = "Desk test FAIL" ] && ok "W18 files changed under the server, same names: reloaded from disk, red" || bad "W18 $a $rc" "$out"
 mkp one; printf 'Desk.TEST_Parcel_Fee\r\n' > "$P/disk"; sed -i.bak 's/\.strip())/.strip(" "), end="")/' "$P/bin/model-impact.py"; go Desk
