@@ -223,16 +223,17 @@ const { mcp } = require(process.argv[1]); const calls = [];
 const fake = table => (cmd, args) => { calls.push([cmd, ...args.slice(0, args.length - 3)].join(" ")); return table[cmd]; };
 delete process.env.PYTHON;
 const store = { status: 9009, stdout: "", stderr: "Python was not found; run without arguments to install from the Microsoft Store, or disable this shortcut from Settings > Manage App Execution Aliases.\r\n" };
-const r1 = mcp("read", "(app-users)", fake({ python3: store, python: { error: Object.assign(new Error("spawn python ENOENT"), { code: "ENOENT" }) }, py: { status: 0, stdout: "(read (value ()))", stderr: "" } }));
+const r1 = mcp("read", "(app-users)", fake({ python3: store, python: { error: Object.assign(new Error("spawn python ENOENT"), { code: "ENOENT" }) }, py: { status: 0, stdout: "(read (value ()))", stderr: "" } }));   // portability-ok: a fake spawn table; these names are the subject under test
 const c1 = calls.join("|"); calls.length = 0;
-const r2 = mcp("read", "(app-users)", fake({ python3: store, python: store, py: { status: 103, stdout: "", stderr: "No suitable Python runtime found\r\n" } }));
-const r3 = mcp("read", "(app-users)", fake({ python3: { status: 1, stdout: "", stderr: "mcp-call: connection refused" } }));
-const ok = r1.ok && c1 === "python3|python|py -3" && !r2.ok && r2.noPython && /tried python3 \(exit 9009/.test(r2.out) && /py -3/.test(r2.out) && !r3.ok && !r3.noPython;
+const r2 = mcp("read", "(app-users)", fake({ python3: store, python: store, py: { status: 103, stdout: "", stderr: "No suitable Python runtime found\r\n" } }));   // portability-ok: a fake spawn table; these names are the subject under test
+const r3 = mcp("read", "(app-users)", fake({ python3: { status: 1, stdout: "", stderr: "mcp-call: connection refused" } }));   // portability-ok: a fake spawn table; these names are the subject under test
+const ok = r1.ok && c1 === "python3|python|py -3" && !r2.ok && r2.noPython && /tried python3 \(exit 9009/.test(r2.out) && /py -3/.test(r2.out) && !r3.ok && !r3.noPython;   // portability-ok: a fake spawn table; these names are the subject under test
 process.exit(ok ? 0 : (console.log(JSON.stringify([r1, c1, r2, r3])), 1));' "$RUN" \
-  && ok "J26 python3 = the Store stub (exit 9009) and python missing: py -3 runs it; none a Python 3: named as such; mcp-call.py's own error stays an answer" || bad "J26 mcp python fallback"
+  && ok "J26 python3 = the Store stub (exit 9009) and python missing: py -3 runs it; none a Python 3: named as such; mcp-call.py's own error stays an answer" || bad "J26 mcp python fallback"   // portability-ok: a fake spawn table; these names are the subject under test
 W=$(mkp nopy); mkdir -p "$WORK/nopy-bin"; ln -s "$(command -v node)" "$WORK/nopy-bin/node"
 out=$(cd "$W" && PATH="$WORK/nopy-bin" PYTHON= JOURNEYS_ROOT="$W" STUB_LOG="$WORK/nopy.log" "$WORK/nopy-bin/node" "$RUN" --lanes 1 T-18 2>&1)
-printf '%s\n' "$out" | grep -q 'SKIPPED the seat check before the run (no Python 3 for bin/mcp-call.py: tried python3 (not found)' \
+seat=$(printf '%s\n' "$out" | grep -c 'SKIPPED the seat check before the run (no Python 3 for bin/mcp-call.py: tried python3 (not found)')   # portability-ok: asserts the message that names each interpreter tried
+[ "$seat" -ge 1 ] \
   && printf '%s\n' "$out" | grep -q 'SKIPPED the restore of snapshot "seed"' \
   && ok "J27 no Python at all: the seat check and the restore say SKIPPED, and the run goes on" || bad "J27" "$out"
 
