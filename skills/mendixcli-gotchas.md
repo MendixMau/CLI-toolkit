@@ -37,7 +37,7 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
   `<out>.errors.json`; exit 12 is no MxBuild (`mendix toolchain download 11.18.0`, 816 MB, ~11 s; the 11.17 workaround is
   obsolete). A first build can die `Component Host failed to start within the expected time` (exit 64): the gates retry
   once. `DENO_NO_UPDATE_CHECK=1` (set by `bin/mendix-bin.sh`) did not stop Deno calling dl.deno.land.
-- **Testflows are the unit rung**: `bin/warm-app.sh test <Module>` during the build (~2 s with a reload, 0.3 s fresh);
+- **Testflows are the unit rung**: `bin/warm-app.sh test <Module>` during the build (~3 s with a reload, 1 s fresh);
   `bin/mendix-gate.sh test <Module>` (`mendix app test --json`, ~60 s a call) with no app up: beside a warm app it exits
   64, `The runtime port 8080 is already in use`. A bare `(run-tests!)` runs the model the app SERVES: a rule broken and
   saved after the last start still read `(status passed)`; `warm-app.sh test` reloads first. After a git pull under a running MCP server that server keeps its old model (`(save!)` answers MML5011, new testflows are skipped): `bin/mendix-serve.sh stop`, then start again. What a testflow commits

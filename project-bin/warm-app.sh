@@ -7,7 +7,7 @@
 #           `applied` word: reload (page/flow change, ~7 s), restart (domain/security, ~20 s), styling (SCSS, 0.4 s),
 #           or `fresh` (nothing to do, 0 s).
 #   test    [<Module>|<Module.TEST_x>]... — `up`, then the native testflows on the warm app: (run-tests! 'X) per name, or
-#           (run-tests!) for all. Under 1 s when the app is fresh, against ~55 s for `bin/mendix-gate.sh test`, which
+#           (run-tests!) for all. About 1 s when the app is fresh, 3 s with a reload, against ~55 s for `bin/mendix-gate.sh test`, which
 #           builds and starts an app of its own. `up` first is the point: (run-tests!) runs the model the app SERVES, so
 #           on a stale app a rule broken and saved after the last start still read passed (field, CLI 0.9). Refused on
 #           unsaved changes for the same reason. The gate's verdicts and exit codes: 0 PASS (passed >= 1, 0 failed, 0
