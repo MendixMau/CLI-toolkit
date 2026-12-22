@@ -37,6 +37,7 @@ elif form == '(start-app!)':
     if os.path.exists(root + '/slow'):
         shutil.copy(root + '/saved', root + '/served'); print('(in-progress "apply" (elapsed 60))'); sys.exit(0)
     shutil.copy(root + '/saved', root + '/served'); say('start-reload')
+elif 'check-build!' in form: n = rd('check'); say(n); sys.exit(0)
 elif form.startswith('(run-tests!'): n = rd('served'); say(n); sys.exit(1 if n == 'run-tests-unknown' else 0)
 else: sys.exit('stub: ' + form)
 PY
@@ -101,6 +102,23 @@ mkp two; W="$P/app/deployment/web"; mkdir -p "$W/dist"; echo dev > "$W/theme.com
 go Desk; b=$(starts); echo production > "$W/theme.compiled.css"
 st="$(bash "$P/bin/warm-app.sh" status)"; go Desk
 [ "$a$b$(starts)" = 112 ] && grep -q 'stale — another build' <<<"$st" && ok "W21 a build under the running app: stale, reloaded; no build: fresh" || bad "W21 $a $b $(starts)" "$st"
+echo "== warm-app.sh check: the row gate, on captured answers =="
+ck() { mkp "${2:-one}"; echo "$1" > "$P/check"; out="$(bash "$P/bin/warm-app.sh" check 07 2>&1)"; rc=$?; log="$(tail -1 "$P/docs/progress/GATE-LOG.tsv" | cut -f2-4 | tr '\t' ' ')"; }
+for l in one two; do ck check-pass $l; [ $rc = 0 ] && [ "$log" = "07 check PASS" ] && [ "$(starts)" = 0 ] && ok "K1 ($l-tree) clean: exit 0, a check line for the row, the app is not started" || bad "K1 ($l) rc $rc log $log" "$out"; done
+# The two errors `mendix app check` does not report: its captured output says 0 errors on the same model files.
+ck check-ce0161; [ $rc = 1 ] && [ "$log" = "07 check FAIL" ] && grep -q 'FAIL: 1 error(s)' <<<"$out" && grep -q 'CE0161 .*Desk.Parcel.*Error(s) in XPath constraint' <<<"$out" && grep -q 'diagnostics: 0 errors' "$FX/app-check-ce0161.txt" \
+  && ok "K2 a wrong XPath in an access rule is red (app check: 0 errors)" || bad "K2 rc $rc" "$out"
+ck check-java; [ $rc = 1 ] && grep -q 'compile-error "javasource/desk/actions/Label.java" 32 "not a statement"' <<<"$out" && grep -q 'FAIL: 2 error(s)' <<<"$out" && grep -q 'diagnostics: 0 errors' "$FX/app-check-java.txt" \
+  && ok "K3 a Java compile error is red, with file and line, each once (app check: 0 errors)" || bad "K3 rc $rc" "$out"
+ck check-ce0109; [ $rc = 1 ] && grep -q CE0109 <<<"$out" && grep -q CE7823 <<<"$out" && ok "K4 the CLI's own rules count too (CE7823 beside MxBuild's CE0109)" || bad "K4 rc $rc" "$out"
+sed 's/(passed #f).*/(passed #t)))))/' "$FX/check-ce0109.txt" > "$WORK/cli-only.txt"; FX0=$FX
+mkdir -p "$WORK/fx"; cp "$FX"/*.txt "$WORK/fx/"; cp "$WORK/cli-only.txt" "$WORK/fx/cli-only.txt"; echo '(apply (revisions 1 1) (value (() (something-else))))' > "$WORK/fx/odd.txt"; export FX="$WORK/fx"
+ck cli-only; [ $rc = 1 ] && ok "K5 a CLI error MxBuild passes is red" || bad "K5 rc $rc" "$out"
+ck odd; [ $rc = 2 ] && [ "$log" = "07 check FAULT" ] && ok "K6 an answer without a build verdict: exit 2, never green" || bad "K6 rc $rc" "$out"
+FX="$FX0"; mkp one; echo check-pass > "$P/check"; echo apps-unsaved > "$P/apps"; out="$(bash "$P/bin/warm-app.sh" check 07 2>&1)"; rc=$?
+[ $rc = 2 ] && ! grep -q check-build "$P/calls" && ok "K7 unsaved changes: refused" || bad "K7 rc $rc" "$out"
+mkp one; : > "$P/held"; out="$(bash "$P/bin/warm-app.sh" check 07 2>&1)"; rc=$?
+[ $rc = 4 ] && grep -q "app-diagnostics 'error) (check-build!)) through mcp__mendix__apply" <<<"$out" && ok "K8 the server is held: exit 4, names the call to make" || bad "K8 rc $rc" "$out"
 got="$("$PY" "$PB/model-impact.py" testflows "$FX/model" | tr '\n' ' ')"
 [ "$got" = "Desk.TEST_Label Desk.TEST_Parcel_Fee Desk.TEST_Pulled " ] && ok "W17 model-impact.py lists the 3 testflows of the captured model, not its microflow" || bad "W17" "$got"
 

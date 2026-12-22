@@ -1,11 +1,19 @@
 #!/usr/bin/env bash
-# bin/warm-app.sh up|test|status|mark|url|down — keep ONE warm app for the whole session, restarted only when the model moved.
+# bin/warm-app.sh up|check|test|status|mark|url|down — keep ONE warm app for the whole session, restarted only when the model moved.
 #
 #   up      start the MCP server if needed (bin/mendix-serve.sh start), then start the app — (start-app!) on CLI 0.x,
 #           (start-app! 'keep-data) on 11.16.x (start_form below) — only when the saved model,
 #           theme, widgets or JS actions changed since the served-model stamp, or the app does not answer. Prints the
 #           `applied` word: reload (page/flow change, ~7 s), restart (domain/security, ~20 s), styling (SCSS, 0.4 s),
 #           or `fresh` (nothing to do, 0 s).
+#   check   [<row>] — the row gate on the warm server, one call: (check-build!), MxBuild on the files on disk, and
+#           (app-diagnostics 'error), the CLI's own rules. ~2-4 s after a change (the first call of a session ~45 s: MxBuild
+#           starts), against 8-14 s for `mendix-gate.sh check`, and stricter: `mendix app check` never parses an access rule's
+#           XPath and never compiles Java. Field, CLI 0.9.0-beta: a rule on System.owner of an entity that stores no owner
+#           (CE0161) and a Java syntax error both read `0 errors`, exit 0, at every report level; this went red on both.
+#           PASS needs (passed #t) and no error diagnostic. Exit and GATE-LOG line (`check`) as the gate's: 0 PASS · 1 FAIL ·
+#           2 could not run, or unsaved changes · 4 the server is held. The app does not have to run; one that does reads
+#           stale afterwards (MxBuild wrote deployment/web), so `up` reloads it.
 #   test    [<Module>|<Module.TEST_x>]... — `up`, then the native testflows on the warm app: (run-tests! 'X) per name, or
 #           (run-tests!) for all. About 1 s when the app is fresh, 3 s with a reload, against ~55 s for `bin/mendix-gate.sh test`, which
 #           builds and starts an app of its own. `up` first is the point: (run-tests!) runs the model the app SERVES, so
@@ -108,15 +116,38 @@ settled() {
 }
 # held: `test` cannot reach the server; name what the client that holds it runs, in the order that tests the saved model.
 held() {
+  if [ "$gate" = check ]; then
+    echo "warm-app: another client (the lead's Claude session) holds the MCP server. Run (save!), then (list (app-diagnostics 'error) (check-build!)) through mcp__mendix__apply: clean is an empty list and (build-checked (passed #t))" >&2
+    test_note FAULT 0; exit 4
+  fi
   local f="(run-tests!)"; [ -n "$what" ] && f="(run-tests! '${what%% *})"
   echo "warm-app: another client (the lead's Claude session) holds the MCP server. In this order: (save!), then $(start_form), both through mcp__mendix__apply; bin/warm-app.sh mark in the shell; then $f through mcp__mendix__apply" >&2
   test_note FAULT 0; exit 4
 }
 # test_note <result> <seconds>: the gate's log line (bin/mendix-gate.sh note()); a `test` line is no model change (gate-check 6).
+gate=test
 test_note() {
   mkdir -p "$root/docs/progress"; local g="$root/docs/progress/GATE-LOG.tsv"
   [ -f "$g" ] || printf 'time\trow\tgate\tresult\tseconds\n' > "$g"
-  printf '%s\t%s\ttest\t%s\t%s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "${what:-all}" "$1" "$2" >> "$g"
+  printf '%s\t%s\t%s\t%s\t%s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "${what:-all}" "$gate" "$1" "$2" >> "$g"
+}
+
+# gate_ready: what `check` and `test` need first: no unresolved merge, a server that answers, a model with nothing unsaved.
+gate_ready() {
+  if [ -e "$app/modeler-merge-marker" ]; then
+    echo "GATE $gate FAIL: unresolved merge: $app/modeler-merge-marker exists. Resolve it in Studio Pro, or restore the .mpr from git and delete modeler-merge-marker, then re-run: skills/mendixcli-existing-app.md"
+    test_note FAIL 0; exit 1
+  fi
+  "$here/mendix-serve.sh" start >/dev/null || { echo "GATE $gate COULD NOT RUN: bin/mendix-serve.sh start failed"; test_note FAULT 0; exit 2; }
+  # (apps) prints (unsaved #f), or (unsaved #t) while the server holds changes no (save!) wrote: the app cannot be
+  # serving those. Any other answer is not a yes.
+  out="$("$PY" "$here/mcp-call.py" read "(apps)" --app "$name" 2>&1)"
+  case "$out" in
+    *"HTTP 409"*) held ;;
+    *"(unsaved #t)"*) echo "GATE $gate REFUSED: the model has unsaved changes and the gate reads the saved one: (save!), then again"; test_note REFUSED 0; exit 2 ;;
+    *"(unsaved #f)"*) ;;
+    *) echo "GATE $gate COULD NOT RUN: (apps) did not say whether the model is saved: $(printf '%s' "$out" | head -c 300)"; test_note FAULT 0; exit 2 ;;
+  esac
 }
 
 case "${1:-}" in
@@ -143,23 +174,23 @@ case "${1:-}" in
       echo "warm-app: $form did not report a running app:" >&2; printf '%s\n' "$out" | sed -E 's/\(sign-in.*//' | head -c 600 >&2; echo >&2; exit 1 ;; esac
     write_stamp "${applied:-unknown}" "${url%/}" warm-app "$fp"
     echo "warm-app: applied ${applied:-unknown} in $(( $(date +%s) - t0 )) s — $(base_url)" ;;
+  check)
+    gate=check; what="${2:--}"; gate_ready
+    t0=$(date +%s); out="$("$PY" "$here/mcp-call.py" apply "(list (app-diagnostics 'error) (check-build!))" --app "$name" 2>&1)"; rc=$?; settled "$out" "$rc"
+    t=$(( $(date +%s) - t0 )); case "$out" in *"HTTP 409"*) held ;; esac
+    case "$out" in *"(build-checked (passed #t))"*) built=1 ;; *"(build-checked (passed #f)"*) built=0 ;; *) built="" ;; esac
+    if [ "$rc" -ne 0 ] || [ -z "$built" ]; then echo "GATE check COULD NOT RUN: $(printf '%s' "$out" | head -c 600)"; test_note FAULT "$t"; exit 2; fi
+    errs="$(printf '%s' "$out" | grep -oE '\((diagnostic error [A-Z]+[0-9]+ #<ref [^>]*>[^"]*|compile-error "[^"]*" [0-9]+ |error )"([^"\\]|\\.)*"' | sed -E 's/^\(/  /' | awk '!seen[$0]++')"
+    if [ "$built" = 0 ] || [ -n "$errs" ]; then
+      echo "GATE check FAIL: $(printf '%s\n' "$errs" | grep -cE '^  (diagnostic|compile)-?') error(s) (MxBuild on the warm server + the CLI's rules, ${t}s)"
+      if [ -n "$errs" ]; then printf '%s\n' "$errs" | head -40; else printf '%s' "$out" | head -c 600; echo; fi
+      test_note FAIL "$t"; exit 1
+    fi
+    echo "GATE check PASS: 0 errors (MxBuild on the warm server + the CLI's rules, ${t}s)"; test_note PASS "$t" ;;
   test)
     shift; what="$*"
     for n in "$@"; do case "$n" in *[!A-Za-z0-9_.]*|-*|'') echo "warm-app: test takes module or testflow names, not '$n'" >&2; exit 2 ;; esac; done
-    if [ -e "$app/modeler-merge-marker" ]; then
-      echo "GATE test FAIL: unresolved merge: $app/modeler-merge-marker exists. Resolve it in Studio Pro, or restore the .mpr from git and delete modeler-merge-marker, then re-run: skills/mendixcli-existing-app.md"
-      test_note FAIL 0; exit 1
-    fi
-    "$here/mendix-serve.sh" start >/dev/null || { echo "GATE test COULD NOT RUN: bin/mendix-serve.sh start failed"; test_note FAULT 0; exit 2; }
-    # (apps) prints (unsaved #f), or (unsaved #t) while the server holds changes no (save!) wrote: the app cannot be
-    # serving those. Any other answer is not a yes.
-    out="$("$PY" "$here/mcp-call.py" read "(apps)" --app "$name" 2>&1)"
-    case "$out" in
-      *"HTTP 409"*) held ;;
-      *"(unsaved #t)"*) echo "GATE test REFUSED: the model has unsaved changes and the app runs the saved one: (save!), then test"; test_note REFUSED 0; exit 2 ;;
-      *"(unsaved #f)"*) ;;
-      *) echo "GATE test COULD NOT RUN: (apps) did not say whether the model is saved: $(printf '%s' "$out" | head -c 300)"; test_note FAULT 0; exit 2 ;;
-    esac
+    gate_ready
     "$here/warm-app.sh" up || { rc=$?; [ $rc = 4 ] && held; test_note FAULT 0; exit 2; }
     mkdir -p "$state"
     disk="$("$PY" "$here/model-impact.py" testflows "$app" 2>"$state/testflows.err")" || {
@@ -202,5 +233,5 @@ case "${1:-}" in
   down)
     "$PY" "$here/mcp-call.py" apply "(stop-app!)" --app "$name" >/dev/null 2>&1 || true
     "$here/mendix-serve.sh" stop; rm -f "$stamp" ;;
-  *) echo "usage: $0 up [--force]|test [<Module>|<Module.TEST_x>]...|status|mark [applied]|url|form|down" >&2; exit 2 ;;
+  *) echo "usage: $0 up [--force]|check [<row>]|test [<Module>|<Module.TEST_x>]...|status|mark [applied]|url|form|down" >&2; exit 2 ;;
 esac

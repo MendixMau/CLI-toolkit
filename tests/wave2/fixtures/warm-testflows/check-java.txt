@@ -1,0 +1,1 @@
+(apply (revisions 2 2) (value (() (build-checked (passed #f) (error "An error occurred while compiling Java actions") (compile-error "javasource/desk/actions/Label.java" 32 "not a statement") (compile-error "javasource/desk/actions/Label.java" 32 "';' expected") (compile-error "javasource/desk/actions/Label.java" 32 "not a statement")))))
