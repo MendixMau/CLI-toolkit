@@ -388,7 +388,7 @@ source and separates CLI speed from process speed: [docs/HAM-VS-MXCLI.md](docs/H
 | Mendix 11.16 apps | engine present, earlier smoke on 11.16.1 ([`ham/SMOKE-LINUX-11.16.1.md`](ham/SMOKE-LINUX-11.16.1.md)) | — | — |
 
 On macOS, an earlier CLI (0.0.4-beta) was tried on 2026-12-04 for convert, check and module import only; no build
-ran there. Nothing has run on Windows. CI checks the
+ran there. On 2026-12-22 the smoke test ran on both; see the release notes' Known limits. CI checks the
 scripts for macOS and Git Bash assumptions (`bin/check-portability.sh`); that is not a field run.
 
 ### Links
