@@ -115,7 +115,7 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
 - **`mendix app check` does not check XPath or association paths**: row gates read 0 errors where MxBuild found 17 (CE0161
   `System.owner` without `hasOwner`, CE0117). `bin/mendix-gate.sh build` after every row that writes an access rule or
   XPath; the fix forms: build loop, "When MxBuild runs". (V 0.0.7-beta, 2026-12-09)
-- First `check-build` after new microflows can report a false CE0108/CE0115; a second build with no change is clean.
+- First `check-build!` (`check-build` on 11.16.1 and rc.10) after new microflows can report a false CE0108/CE0115; a second build with no change is clean.
   Rerun once before you fix. (rc.10)
 
 - **Model secrets**: every password a row substitutes (demo users, a REST service account, constant defaults) is model

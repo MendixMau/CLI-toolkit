@@ -42,7 +42,7 @@ Unsure of a name: `(apropos "part")`, then `(describe 'name)`, in one `read`, be
 | one unit (domain model, …) | `(unit 'DomainModel 'Module)` | `units` |
 | a skill's reference file | `(skill 'mendix-pages "references/x.md")` | `skill-reference` |
 | a module's pages / flows | `(page-view 'Module.Page)` per page; `(documents 'Page 'Module)` for the list | `(page-view 'Module)`, `(forms 'Module …)` |
-| every `!` procedure (incl. `merge-branch!`), check-build, start-app! | `apply` (they have effects) | `read` (dry run refuses: MML1012) |
+| every `!` procedure (incl. `merge-branch!`), `check-build!`, start-app! | `apply` (they have effects) | `read` (dry run refuses: MML1012) |
 | a type that two namespaces share | the qualified type: `'Pages$GridSortItem` | `'GridSortItem` |
 | a part only some subtypes have | narrow first: `(is Pages$MicroflowClientAction)` in the selector | the base type's selector |
 | text search / split / join / replace | `string-contains` (index or #f), `string-index`, `string-split`, `string-join`, `string-replace-all` | `string-search-forward`, `format` |
@@ -75,7 +75,7 @@ Unsure of a name: `(apropos "part")`, then `(describe 'name)`, in one `read`, be
 | a name you did not create in this script | `(find-name "AuditLogEntry" 'Entity)` first | guessing the module prefix |
 | a name on another branch | `(view-branch 'main (list …))` | reading it on the helper's branch |
 | the view for a kind | `(element-type ref)`, then `java-action-view`, `enumeration-view`, `page-view` (snippets too), `(access-view 'Module)` | `microflow-view` on a Java action, `snippet-view`, `security-view` on a microflow |
-| a build check | `(save!) (check-build)` in one `apply` | `check-build` on unsaved changes (MML2005) |
+| a build check | `(save!) (check-build!)` in one `apply` (V 0.9.0-beta, 2026-12-21: `(build-checked (passed #t))`) | `(check-build)`: unbound on 0.9.0 (MML1011, "did you mean check-build!?"); `check-build!` on unsaved changes (MML2005) |
 | a log step | `(6 log warning "'Node'" "'msg'")`: level lower case, node an expression | `Warning` (MML2002), `"Node"` (CE7805) |
 | a text with a translation | `(list 'Texts$Text (list 'translations (list 'Texts$Translation (list 'languageCode "en_US") (list 'text s))))` | a list of lists for `translations` |
 | a page name in `create-page!` | a symbol: `(create-page! folder 'Vendor_Overview 'Atlas_Core.Atlas_Default …)` | a string |
@@ -111,7 +111,7 @@ Unsure of a name: `(apropos "part")`, then `(describe 'name)`, in one `read`, be
 | an entity or attribute name | not a reserved word: `Type`, `ChangedBy`, `Owner`, `CreatedDate`… become `ShiftKind`, `EditedBy` | the reserved name (MML5002 at create, after the whole script ran) |
 | a scheduled event | `(create-scheduled-event! 'Mod 'SE_Name 'Mod.MF (minutes-schedule 5) opts…)`: place, name, microflow, schedule; every few hours: `(hours-schedule 6)` | two arguments; `minute-schedule`; `(minutes-schedule 360)`: `check` and MxBuild pass, the runtime exits 101 "multiplier must be a divisor of 60" (`(scheduled-event-view …)` printed the `problem`; sampleappb) |
 | narrowing an access rule | `(revoke! 'M.E 'M.Role)`, then `grant!` the narrow rule; prove with `(role-matrix 'M)` | a second `grant!`: rules add up, the broad one stays (sampleappb row 51) |
-| an owner's edit rights | ReadOnly base + `(members (Field ReadWrite) …)` for the form's fields; delete only under `[Status = 'draft']` | ReadWrite on all members: status, decision and totals became client-writable (sampleappa QA B2) |
+| an owner's edit rights | `'read-only` base + `'(members (Field read-write) …)` for the form's fields (V 0.9.0-beta, 2026-12-21); delete only under `[Status = 'draft']` | `'read-write` on all members: status, decision and totals became client-writable (sampleappa QA B2) |
 | one member in one rule | `transform!` that rule, or grant the member through it | `change-member-access!`: it sets the member in EVERY rule of that role (purchase-requests) |
 | a count, a GUID, a date picker's format | `(n aggregate N Count List)`; the format in the constructor: `(date-picker 'x 'M.E.A "label" '(format DateTime))` | `count()`, `getGUID` in an expression (CE7811 on 11.17); `set-widget! … '(format …)` (no property `format`) (sampleappa) |
 | a grid column as drawn: `1,280.00` right-aligned, unit in the header, `05 Dec 2026` | `set-widget-value!` on the column: `"header" "Total (EUR)"`, `"alignment" "right"`, `"showContentAs" "dynamicText"`, `"dynamicText" "{1}"`; `transform!` its `Pages$ClientTemplate` `parameters` to `(Pages$ClientTemplateParameter (attributeRef (DomainModels$AttributeRef (attribute M.E.A))) (formattingInfo (Pages$FormattingInfo (decimalPrecision 2) (groupDigits #t))))`; dates `(dateFormat Custom) (customDateFormat "dd MMM yyyy")` (V 0.0.7-beta, purchase-requests row 32) | a language change for the format: every `en_US` text empties |
