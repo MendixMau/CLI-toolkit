@@ -1128,6 +1128,31 @@ mc_bounded() {  # mc_bounded <secs> <cmd...>: run with a time cap when timeout e
   _mcs=$1; shift
   if command -v timeout >/dev/null 2>&1; then timeout "$_mcs" "$@"; else "$@"; fi
 }
+mc_jdk_home() {  # mc_jdk_home <major>: prints the JDK's folder (project-bin/mendix-java.sh's lookup), else fails
+  ( . "$(dirname "$_mb")/mendix-java.sh"; resolve_java "$1" >/dev/null 2>&1 && echo "$JAVA_HOME" )
+}
+mc_jdk_missing() {
+  bad "no JDK $_mcjm (the app${_mcjv:+ ($_mcjv)} needs it; init-project.sh --blank, the gate and the app stop without it)"
+  case "$PLATFORM" in
+    macos) note "install: brew install --cask temurin@$_mcjm (or Oracle's JDK $_mcjm installer), then re-run doctor" ;;
+    gitbash) note "install a JDK $_mcjm (Temurin from adoptium.net or Oracle's installer), then set MENDIX_JAVA_HOME=<its folder>" ;;
+    *) note "install: bin/doctor.sh --install (plans it, then asks), or by hand: ham/INSTALL-CLI.md \"JDK and MxBuild\" (Oracle tarball into ~/.local/share/jdk$_mcjm)" ;;
+  esac
+}
+mc_install_jdk() {  # Oracle's latest JDK <major> for this Linux arch, sha256-checked, into ~/.local/share/jdk<major>
+  _ja=x64; case "$(uname -m 2>/dev/null)" in aarch64|arm64) _ja=aarch64 ;; esac
+  _ju="${MXTK_JDK_URL:-https://download.oracle.com/java/$1/latest/jdk-$1_linux-${_ja}_bin.tar.gz}"
+  _jd="$HOME/.local/share/jdk$1"
+  if [ -e "$_jd" ] && [ -n "$(ls -A "$_jd" 2>/dev/null)" ]; then bad "--install: $_jd exists but holds no working JDK $1; move it away, then re-run"; return 1; fi
+  _jt="$(mktemp -d "${TMPDIR:-/tmp}/mxtk-jdk.XXXXXX")" || return 1
+  if ! curl -fsSL -o "$_jt/jdk.tgz" "$_ju" || ! curl -fsSL -o "$_jt/jdk.sha256" "$_ju.sha256"; then
+    bad "--install: the JDK download failed ($_ju): proxy or network"; rm -rf "$_jt"; return 1; fi
+  _jw="$(tr -dc '0-9a-f' < "$_jt/jdk.sha256" | cut -c1-64)"
+  _jg="$( { sha256sum "$_jt/jdk.tgz" 2>/dev/null || shasum -a 256 "$_jt/jdk.tgz"; } | cut -d' ' -f1)"
+  if [ -z "$_jw" ] || [ "$_jw" != "$_jg" ]; then bad "--install: the JDK archive's sha256 ($_jg) does not match $_ju.sha256 ($_jw); nothing unpacked"; rm -rf "$_jt"; return 1; fi
+  mkdir -p "$_jd" && tar -xzf "$_jt/jdk.tgz" -C "$_jd" --strip-components=1 || { bad "--install: unpacking the JDK into $_jd failed"; rm -rf "$_jt"; return 1; }
+  rm -rf "$_jt"
+}
 mc_app_version() {  # the app's Mendix version from its .mpr (_MetaData), else empty
   _mca=""; for _f in "$PROJECT_DIR"/*.mpr "$PROJECT_DIR"/app/*.mpr "$PROJECT_DIR"/apps/*/*.mpr; do [ -f "$_f" ] && { _mca=$_f; break; }; done
   [ -n "$_mca" ] || return 0
@@ -1161,12 +1186,15 @@ if [ "$MC_ROUTE" = 1 ] && [ -f "$_mb" ]; then
   ok "DENO_NO_UPDATE_CHECK=$DENO_NO_UPDATE_CHECK for every kit command (bin/mendix-bin.sh); for your own mendix runs add export DENO_NO_UPDATE_CHECK=1 to your shell profile"
   # JDK: the app's major (25 for 11.16+, 21 for 11.12).
   _mcjv="$(mc_app_version)"; _mcjm=25; case "$_mcjv" in 11.12*|10.*|9.*) _mcjm=21 ;; esac
+  MC_NEED_JDK=0
   if [ -f "$(dirname "$_mb")/mendix-java.sh" ]; then
     # shellcheck disable=SC1090
-    if ( . "$(dirname "$_mb")/mendix-java.sh"; resolve_java "$_mcjm" >/dev/null 2>&1 ); then
-      ok "JDK $_mcjm found ($( . "$(dirname "$_mb")/mendix-java.sh"; resolve_java "$_mcjm" >/dev/null 2>&1; echo "$JAVA_HOME"))"
+    if mc_jdk_home "$_mcjm" >/dev/null; then
+      ok "JDK $_mcjm found ($(mc_jdk_home "$_mcjm"))"
     else
-      warn "no JDK $_mcjm (the app${_mcjv:+ ($_mcjv)} needs it to build and run): ham/INSTALL-CLI.md \"JDK and MxBuild\""
+      # Not "Ready" without it: init --blank, the gate and the app all stop on it (tester run 2026-12-22 F-01/F-02).
+      MC_NEED_JDK=1
+      [ "$INSTALL" -eq 1 ] || mc_jdk_missing
     fi
   fi
   # MxBuild for the app's engine; without an app, the pinned engine.
@@ -1194,6 +1222,14 @@ if [ "$MC_ROUTE" = 1 ] && [ -f "$_mb" ]; then
     _mcos="$(uname -s 2>/dev/null)"
     _mcstep=0
     note ""; note "--install plan (Mendix CLI route). Nothing has been downloaded yet:"
+    if [ "$MC_NEED_JDK" = 1 ]; then
+      case "$PLATFORM" in
+        linux|wsl) _mcstep=$((_mcstep + 1))
+           note "  $_mcstep. JDK $_mcjm (~210 MB download, ~0.4 GB on disk) from download.oracle.com (Oracle's free-to-use build, NFTC) -> ~/.local/share/jdk$_mcjm"
+           note "     checked against the .sha256 beside it; ham/INSTALL-CLI.md \"JDK and MxBuild\" has the same steps by hand" ;;
+        *) mc_jdk_missing; MC_NEED_JDK=0 ;;  # macOS/Windows: an installer, not a download from here
+      esac
+    fi
     if [ "$MC_NEED_CLI" = 1 ]; then
       _mcstep=$((_mcstep + 1))
       case "$PLATFORM" in
@@ -1217,6 +1253,10 @@ if [ "$MC_ROUTE" = 1 ] && [ -f "$_mb" ]; then
       elif [ -t 0 ]; then printf '        Proceed? [y/N] '; IFS= read -r _mcyn || _mcyn=""; case "$_mcyn" in y|Y|yes|Yes|YES) _mcok=1 ;; esac
       else warn "--install: no terminal to ask on and no --yes — nothing downloaded"; note "unattended: bin/doctor.sh --install --yes ${PROJECT_DIR:-<project>}"; fi
       if [ "$_mcok" = 1 ]; then
+        if [ "$MC_NEED_JDK" = 1 ]; then
+          if mc_install_jdk "$_mcjm" && mc_jdk_home "$_mcjm" >/dev/null; then ok "JDK $_mcjm installed: $(mc_jdk_home "$_mcjm")"; MC_NEED_JDK=0
+          else bad "--install: JDK $_mcjm not installed (above); by hand: ham/INSTALL-CLI.md \"JDK and MxBuild\""; MC_NEED_JDK=0; fi
+        fi
         if [ "$MC_NEED_CLI" = 1 ] && [ "$PLATFORM" != gitbash ]; then
           if command -v curl >/dev/null 2>&1 && curl -fsSL "$MC_INSTALL_URL" | sh -s -- --version "$MXTK_CLI_PIN" --no-modify-path; then
             resolve_mendix_bin >/dev/null 2>&1 || true; ok "Mendix CLI installed: $MENDIX ($(mendix_version))"
@@ -1230,6 +1270,7 @@ if [ "$MC_ROUTE" = 1 ] && [ -f "$_mb" ]; then
         fi
       fi
     fi
+    [ "$MC_NEED_JDK" = 1 ] && mc_jdk_missing  # declined, or no terminal and no --yes: still not Ready
   fi
 fi
 
@@ -1297,7 +1338,8 @@ else
   esac
 fi
 ok "$ENV_LANE"
-case "$ENV_LANE" in
+[ "${MC_ROUTE:-0}" = 1 ] && note "Mendix CLI route: the lane changes nothing for bin/mendix-serve.sh and bin/mendix-gate.sh."
+[ "${MC_ROUTE:-0}" = 1 ] || case "$ENV_LANE" in
   cloud)
     note "Ephemeral container: the git remote is the workspace — commit and push at every gate."
     note "Headless: CLI write mode (exec.sh + mxbuild gate); see the app with mxcli run --local --hub."
@@ -1310,7 +1352,7 @@ case "$ENV_LANE" in
   local)
     note "Studio Pro lane: all three write modes (CLI, --mcp, hand-rolled MCP) when SP is installed." ;;
 esac
-note "Agents: record this once in PROJECT.md as 'Environment: $ENV_LANE' — do not ask the user."
+[ "${MC_ROUTE:-0}" = 1 ] || note "Agents: record this once in PROJECT.md as 'Environment: $ENV_LANE' — do not ask the user."
 
 if [ "$QUICK" != 1 ]; then
 # --- python ---------------------------------------------------------------------------------
@@ -1425,14 +1467,17 @@ if [ "$CORE_MISSING" -gt 0 ]; then
   note "macOS — xcode-select --install; Linux — apt install git (coreutils ships with the distro)."
 fi
 
-command -v sqlite3 >/dev/null 2>&1 && ok "sqlite3" || {
-  warn "sqlite3 is missing. project-bin/graph-sweep.sh reads the mxcli catalog with it."
-  note "macOS: preinstalled. Linux: apt install sqlite3. Windows: winget install SQLite.SQLite"; }
+# The mxcli route's catalog reader; the Mendix CLI route does not use sqlite3.
+if [ "${MC_ROUTE:-0}" = 0 ]; then
+  command -v sqlite3 >/dev/null 2>&1 && ok "sqlite3" || {
+    warn "sqlite3 is missing. project-bin/graph-sweep.sh reads the mxcli catalog with it."
+    note "macOS: preinstalled. Linux: apt install sqlite3. Windows: winget install SQLite.SQLite"; }
+fi
 
 command -v shellcheck >/dev/null 2>&1 && ok "shellcheck (optional, for editing toolkit scripts)" \
   || note "shellcheck not installed — only needed if you edit toolkit scripts"
 
-if [ "$QUICK" != 1 ]; then
+if [ "$QUICK" != 1 ] && [ "${MC_ROUTE:-0}" = 0 ]; then  # Studio Pro automation is the mxcli route's
 # --- studio pro -------------------------------------------------------------------------
 
 head_ "Studio Pro automation"
@@ -1460,6 +1505,10 @@ esac
 fi
 
 # --- build toolchain -----------------------------------------------------------------------
+# The mxcli route only (exec.sh's mxbuild gate). The Mendix CLI route checks its MxBuild and JDK in
+# "Mendix CLI (HAM route)" above; this section's warnings were wrong there (tester run 2026-12-22 F-03).
+MXBUILD=""; JAVA_EXE=""
+if [ "${MC_ROUTE:-0}" = 0 ]; then
 
 head_ "Build toolchain (mxbuild model verification)"
 
@@ -1910,6 +1959,8 @@ else
   note "    mxbuild (the same one the container build uses)."
 fi
 
+fi  # build toolchain: mxcli route only
+
 if [ "$QUICK" != 1 ]; then
 # --- node -----------------------------------------------------------------------------------
 
@@ -1927,6 +1978,7 @@ fi
 note "e2e additionally needs a Playwright browser in the project: npx playwright install chromium"
 
 # --- self-verification (container runtime) ---------------------------------------------------
+if [ "${MC_ROUTE:-0}" = 0 ]; then  # the mxcli route's test stack; the Mendix CLI route runs the app itself
 
 head_ "Self-verification stack (container runtime — recommended)"
 
@@ -2077,6 +2129,7 @@ else
   note "shim is needed). Rancher Desktop and colima (macOS) are the other common substitutes."
 fi
 
+fi  # self-verification: mxcli route only
 fi
 
 # --- spawn speed (git bash) -----------------------------------------------------------------
@@ -2155,7 +2208,7 @@ if [ -n "$PROJECT_DIR" ]; then
       note "a brand-new project gets its .mpr from Studio Pro (New app > Blank, saved in this folder)"
       note "or from './mxcli new <Name> --version X.Y.Z --output-dir <empty folder>' — 'mxcli init'"
       note "creates no app. Run 'new' BEFORE 'init': it refuses a folder that is not empty and runs init itself."; }
-    PMXCLI_PROBE="$(find_project_mxcli 2>/dev/null || true)"
+    PMXCLI_PROBE=""; [ "${MC_ROUTE:-0}" = 1 ] || PMXCLI_PROBE="$(find_project_mxcli 2>/dev/null || true)"
     _wf=""; [ -n "$PMXCLI_PROBE" ] && _wf="$(mxtk_mxcli_wrong_format "$PMXCLI_PROBE" 2>/dev/null)"
     if [ -n "$_wf" ]; then
       # #728: `mxcli new` on macOS leaves a Linux ./mxcli. Say so in words, before any probe.
@@ -2181,6 +2234,7 @@ if [ -n "$PROJECT_DIR" ]; then
       note "  bin/doctor.sh --install $PROJECT_DIR      (fetches mxcli.exe; the two coexist)"
       note "  or copy the mxcli.exe you already have on PATH into the project root."
     elif [ -f "$PROJECT_DIR/mxcli" ]; then bad "mxcli is present but not executable — chmod +x mxcli"
+    elif [ "${MC_ROUTE:-0}" = 1 ]; then :  # the Mendix CLI route needs no ./mxcli
     else
       warn "no mxcli in the project root"
       note "bin/doctor.sh --install $PROJECT_DIR fetches the right build for this OS/arch"
@@ -2192,7 +2246,10 @@ if [ -n "$PROJECT_DIR" ]; then
     head_ "Claude Code permissions: $PROJECT_DIR"
     # Only where Claude Code is. Another agent (Codex, Copilot, Cursor, OpenCode, ...) never reads
     # .claude/, so a WARN here sent its user to install hooks that cannot fire (field run 2026-11-16).
-    if ! command -v claude >/dev/null 2>&1 && [ ! -d "$HOME/.claude" ] && [ -z "${MXTK_CLAUDE:-}" ]; then
+    if [ "${MC_ROUTE:-0}" = 1 ]; then
+      # The checks below grep the mxcli route's exec.sh wrapper and its hooks; init-project.sh writes this route's.
+      note "skipped on the Mendix CLI route: init-project.sh writes .claude/settings.json (sync-project.sh refreshes it)"
+    elif ! command -v claude >/dev/null 2>&1 && [ ! -d "$HOME/.claude" ] && [ -z "${MXTK_CLAUDE:-}" ]; then
       note "skipped — Claude Code is not installed on this machine. These checks cover Claude Code only;"
       note "other agents start from AGENTS.md, which mxcli init writes. (MXTK_CLAUDE=1 runs them anyway.)"
     else
@@ -2252,8 +2309,9 @@ if [ -n "$PROJECT_DIR" ]; then
     # Property sets (#295) — see the header above ps_check. A full run checks (read-only);
     # --quick (what exec.sh runs when the mxcli version changes) only compares the receipt
     # with the installed mxcli, so an upgrade surfaces as a WARN at the next exec.
-    head_ "Property sets (Studio Pro merge safety): $PROJECT_DIR"
-    if [ "$QUICK" != 1 ]; then
+    [ "${MC_ROUTE:-0}" = 1 ] || head_ "Property sets (Studio Pro merge safety): $PROJECT_DIR"
+    if [ "${MC_ROUTE:-0}" = 1 ]; then :  # an mxcli repair; the Mendix CLI writes with Mendix's own engine
+    elif [ "$QUICK" != 1 ]; then
       ps_check
     elif [ -n "${MPR:-}" ] && [ -n "${PMXCLI_PROBE:-}" ]; then
       PS_VER="$(ps_version "$PMXCLI_PROBE")"
@@ -2360,7 +2418,7 @@ fi
 
 GATE_SELFTEST_LINE=""
 
-if [ "$QUICK" != 1 ] || [ "$GATE_SELFTEST" = 1 ]; then
+if { [ "$QUICK" != 1 ] && [ "${MC_ROUTE:-0}" = 0 ]; } || [ "$GATE_SELFTEST" = 1 ]; then
 
 head_ "Gate self-test (can the mxbuild gate actually see an error?)"
 
@@ -2619,7 +2677,7 @@ if [ "$FAIL" -gt 0 ]; then
   _vexit=2
 elif [ "$WARN" -gt 0 ]; then
   printf '  Ready. %s warning(s) above — read each one: some are optional, a missing .mpr or CLAUDE.local.md is not.\n' "$WARN"
-  _vexit=1
+  _vexit=0  # Ready is Ready: exit 1 here read as a failure on a working project (tester run 2026-12-22 F-03)
 else
   printf '  Ready.\n'
   _vexit=0
