@@ -62,6 +62,7 @@ set -uo pipefail
 
 _IM_LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
 . "$_IM_LIB_DIR/discover-brds.sh"
+. "$_IM_LIB_DIR/portable.sh"   # mxtk_jq: jq without a Windows jq.exe's CR
 # Reuse the artifact check's register readers (_art_field, _art_adopted_stage, _art_rank) rather
 # than a fourth copy of the "Label: value" parser. Its direct-run guard keeps it inert here.
 type _art_field >/dev/null 2>&1 || . "$_IM_LIB_DIR/artifact-check.sh"
@@ -241,12 +242,12 @@ mxtk_interaction_model_check() {
       while IFS= read -r f; do [ -n "$f" ] && files+=("$f"); done <<IM_EOF
 $brds
 IM_EOF
-      if ! roles="$(jq -r '(.actors // []) | (if type == "array" then .[] else . end)
+      if ! roles="$(mxtk_jq -r '(.actors // []) | (if type == "array" then .[] else . end)
                  | if type == "string" then . elif type == "object" then (.name // empty) else empty end' \
                  "${files[@]}" 2>/dev/null | awk 'NF && !seen[tolower($0)]++')"; then
         manual="a BRD did not parse as JSON — roles could not be read; cannot evaluate, which is not a pass"
       fi
-      if ! tasks="$(jq -r '. as $b | (.useCases // [])[]
+      if ! tasks="$(mxtk_jq -r '. as $b | (.useCases // [])[]
                  | select(
                      ((.title // "") | tostring
                         | test("^\\s*([A-Za-z]*[0-9][A-Za-z0-9._-]*\\s*[:.)-]?\\s+)?(approves?|reviews?|sign[- ]offs?)\\b"; "i")
