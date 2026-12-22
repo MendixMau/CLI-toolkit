@@ -26,6 +26,7 @@ knowledge-base/
 *.mpr.backup
 # captured golden input for tests/wave2/test-fast-look.sh (a real .mpr reduced to a few units; CAPTURE.md)
 !tests/wave2/fixtures/fast-look/model/**/*.mpr
+!tests/wave2/fixtures/warm-testflows/model/*.mpr
 
 # WIP skills + the improvement backlog — machine-local drafts, not ready to publish
 wip/
