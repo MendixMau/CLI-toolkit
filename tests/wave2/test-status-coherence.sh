@@ -24,7 +24,7 @@ HOME="$WORK/home" bash "$TK/bin/init-project.sh" "$P" </dev/null >"$WORK/init.ou
 
 line="$(overdue)"
 case "$line" in "") bad "status printed no OVERDUE line" ;; *"lint gate"*) bad "lint line that nothing can satisfy: $line" ;; *) ok "no lint line" ;; esac
-case "$line" in *"coherence: no pass recorded"*) ok "coherence: no pass recorded" ;; *) bad "coherence part: $line" ;; esac
+case "$line" in *coherence*) bad "coherence shown as overdue on a fresh project: $line" ;; *) ok "no coherence part under OVERDUE on a fresh project" ;; esac
 case "$(coh)" in *"0 of 1 discharged"*) ok "obligation owed before the pass" ;; *) bad "before: $(coh)" ;; esac
 
 # Run the skill's write step as written.

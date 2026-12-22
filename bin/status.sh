@@ -253,7 +253,9 @@ MOD_OPENED="$(printf '%s\n' "$GC" | grep -m1 -E '^Obligation look ' | grep -q 'n
 GC_NEXT="$(printf '%s\n' "$GC" | grep -m1 '^Next up:' | sed 's/^Next up: *//')"
 TK_UPD="$(printf '%s\n' "$GC" | grep -m1 '^Toolkit updates:' | sed 's/^Toolkit updates: *//; s/\..*$//')"
 # The last cluster coherence pass, from the file the coherence obligation wants.
-COH="coherence: no pass recorded"
+# Empty until a pass is recorded: a project that never needed one is not overdue, and an owed one
+# is already named on the "obligations pending" line.
+COH=""
 COH_FILE="$PROJECT_DIR/.claude/loop/coherence/last-cluster-pass.tsv"
 [ -s "$COH_FILE" ] && COH="coherence: last pass $(head -1 "$COH_FILE" | tr -d '\r' | tr '\t' ' ' | cut -c1-80)"
 
@@ -395,7 +397,7 @@ printf '%s\n\n' "$TK"
 [ -n "$POS_BANNER" ] && printf '⚠ %s\n\n' "$POS_BANNER"
 [ -n "$ROUND_LINE" ] && printf 'ROUND     %s\n' "$ROUND_LINE"
 printf 'DONE      scripts: %s written, %s gate-pass, %s done-  ·  modules opened: %s%s\n' "$N_SCRIPTS" "$N_PASS" "$N_DONE" "$MOD_OPENED" "${SKELETON:+  ·  skeleton proven $SKELETON}"
-printf 'OVERDUE   %s  ·  %s  ·  UNSYNCED markers: %s  ·  open questions: %s\n' "$DOCTOR" "$COH" "$UNSYNCED" "$OPEN_Q"
+printf 'OVERDUE   %s%s  ·  UNSYNCED markers: %s  ·  open questions: %s\n' "$DOCTOR" "${COH:+  ·  $COH}" "$UNSYNCED" "$OPEN_Q"
 [ -n "$MANUAL" ] && printf '          %s (docs/manual-steps.md)\n' "$MANUAL"
 [ -n "$APPMAP" ] && printf '          %s (refresh: bin/app-facts.sh)\n' "$APPMAP"
 [ -n "$OB_PENDING" ] && printf '          obligations pending: %s\n' "$OB_PENDING"
