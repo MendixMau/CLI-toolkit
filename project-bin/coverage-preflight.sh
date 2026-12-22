@@ -428,7 +428,7 @@ if [ -d "$LEDGER" ]; then
   brd_keys() {
     local st; st="$(basename "$1" .brd.json)"
     printf '%s\n%s\n' "$st" "${st%%-*}"
-    command -v jq >/dev/null 2>&1 && jq -r '.id? // empty | strings' "$1" 2>/dev/null
+    command -v jq >/dev/null 2>&1 && jq -r '.id? // empty | strings' "$1" 2>/dev/null | tr -d '\r'
     return 0
   }
   NMEAS=0; OTHERS=""
@@ -490,7 +490,7 @@ else
       _meas=""
       for b in $BRDS; do
         bb="$(basename "$b" .brd.json)"; hit=0
-        for id in "$bb" "${bb%%-*}" $(jq -r '.id? // empty | strings' "$b" 2>/dev/null || true); do
+        for id in "$bb" "${bb%%-*}" $(jq -r '.id? // empty | strings' "$b" 2>/dev/null | tr -d '\r'); do
           case "$PREFIXES" in *" $id "*) hit=1; break ;; esac
         done
         if [ "$hit" -eq 1 ]; then _meas="$_meas $b"; else OTHERS="$OTHERS $bb"; fi

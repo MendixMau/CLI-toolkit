@@ -9,6 +9,9 @@
 #
 # `text eol=lf` means: normalise to LF in the repository, and check out LF on every platform,
 # whatever the user's core.autocrlf says. Git Bash and WSL both run LF scripts natively.
+# The default for every file git recognises as text: .py, .js, .scm, .tsv and .conf were not listed, so a Windows clone
+# had them with CRLF (first Windows run, 2026-12-22: a captured Default.conf fixture no longer matched byte for byte).
+*         text=auto eol=lf
 *.sh      text eol=lf
 *.bash    text eol=lf
 *.star    text eol=lf

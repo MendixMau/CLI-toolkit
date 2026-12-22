@@ -51,6 +51,7 @@ if ! command -v jq >/dev/null 2>&1; then
   echo "coverage-check.sh: jq is required but not found" >&2
   exit 2
 fi
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")/lib" && pwd)/jq-lf.sh"  # Windows: jq.exe writes CR LF
 
 if [[ ! -f "$BRD" ]]; then
   echo "coverage-check.sh: BRD not found: $BRD" >&2
