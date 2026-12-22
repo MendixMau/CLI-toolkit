@@ -157,5 +157,91 @@ grep -q '(if (rs-has? "SessionTimeout") '"'"'() (list (rs-setting "SessionTimeou
   && grep -q '(if (rs-has? "ClusterManagerActionInterval") '"'"'() (list (rs-setting "ClusterManagerActionInterval" "10000")))' "$rs" \
   && ok "J19 run-settings.scm writes SessionTimeout 60000 and ClusterManagerActionInterval 10000 unless the project set its own" || bad "J19 run-settings.scm"
 
+echo "== J22-J25: carried-over sessions (fresh, anonymous, expiry) and the LRU race =="
+F=$(mkp fresh); export STUB_LOG="$WORK/fresh.log"
+cat > "$F/fresh.js" <<'JS'
+const L = require('./tests/lib.js');
+(async () => { await L.start(); const out = [];
+  const a = await L.login('admin'); await L.logout(a);
+  const b = await L.login('admin', null, { fresh: true }); out.push('fresh new context ' + (b.context !== a.context) + ', open ' + L.sessions.open);
+  try { await L.login('admin', null, { fresh: true }); out.push('fresh in use: signed in'); } catch (e) { out.push('fresh in use: ' + e.message.split(';')[0]); }
+  await L.logout(b); await L.stop(); out.push('stopped, open ' + L.sessions.open); console.log(out.join('\n')); })();
+JS
+out=$(cd "$F" && node fresh.js 2>&1)
+printf '%s\n' "$out" | grep -q '^fresh new context true, open 1' && printf '%s\n' "$out" | grep -q '^fresh in use: fresh sign-in of demo_admin: 1 journey(s) still use its session' \
+  && printf '%s\n' "$out" | grep -q '^stopped, open 0' && [ "$(grep -c '"ev":"login","user":"demo_admin"' "$STUB_LOG")" = 2 ] \
+  && [ "$(grep -c '"ev":"logout","user":"demo_admin"' "$STUB_LOG")" = 2 ] && ! grep '"ev":"context-close"' "$STUB_LOG" | grep -vq '"stranded":null' \
+  && ok "J22 login(user, pw, {fresh:true}) signs the idle session out first and signs in anew; while a journey uses it, refused by name" || bad "J22" "$out | $(cat "$STUB_LOG")"
+N=$(mkp anon); export STUB_LOG="$WORK/anon.log"
+cat > "$N/anon.js" <<'JS'
+const L = require('./tests/lib.js');
+(async () => { await L.start(); const out = [];
+  const a = await L.login('admin'); a.context._appSignOut(true); await L.logout(a);     // the app's Sign out, anonymous access on
+  const b = await L.login('admin'); out.push('who ' + await b.page.evaluate(() => window.mx.session.getUserName()) + ', open ' + L.sessions.open);
+  await L.logout(b);
+  const c = await L.login('staff'); c.context._appSignOut(false); await L.logout(c);   // anonymous access off: login.html
+  const d = await L.login('staff'); out.push('expired: who ' + await d.page.evaluate(() => window.mx.session.getUserName()) + ', open ' + L.sessions.open);
+  await L.logout(d); await L.stop(); out.push('stopped, open ' + L.sessions.open); console.log(out.join('\n')); })();
+JS
+out=$(cd "$N" && node anon.js 2>&1)
+printf '%s\n' "$out" | grep -q '^who demo_admin, open 1' && printf '%s\n' "$out" | grep -q '^expired: who demo_staff, open 2' && printf '%s\n' "$out" | grep -q '^stopped, open 0' \
+  && grep -q 'the session of demo_admin had turned anonymous' "$N/tests/results-steps.jsonl" && grep -q 'the session of demo_staff had expired' "$N/tests/results-steps.jsonl" \
+  && [ "$(grep -v context-close "$STUB_LOG" | tail -1 | grep -c '"open":0')" = 1 ] \
+  && ok "J23 a reused session that turned anonymous (no mx.session user) or expired (login.html) is signed in again; the runtime ends at 0 seats" || bad "J23" "$out | $(tail -4 "$STUB_LOG")"
+Z=$(mkp lru); export STUB_LOG="$WORK/lru.log"
+cat > "$Z/lru.js" <<'JS'
+const L = require('./tests/lib.js');
+(async () => { await L.start(); const out = [];
+  const a = await L.login('admin'); await L.logout(a); const s = await L.login('staff'); await L.logout(s);   // both idle, admin least recently used
+  const [x, p] = await Promise.all([L.login('admin').catch(e => e), L.login('partner').catch(e => e)]);        // budget 2: partner must evict someone
+  out.push('admin ' + (x instanceof Error ? 'FAILED ' + x.message.split('\n')[0] : 'ok') + ', partner ' + (p instanceof Error ? 'FAILED ' + p.message : 'ok'));
+  await L.stop(); console.log(out.join('\n')); })();
+JS
+out=$(cd "$Z" && SESSION_BUDGET=2 node lru.js 2>&1)
+printf '%s\n' "$out" | grep -q '^admin ok, partner ok' && grep -q 'signing out idle demo_staff to sign in demo_partner' "$Z/tests/results-steps.jsonl" \
+  && ! grep -q 'signing out idle demo_admin' "$Z/tests/results-steps.jsonl" \
+  && ok "J24 LRU race: a user whose login() is under way is not idle; the budget evicts the next idle user (staff), not it" || bad "J24" "$out | $(grep note "$Z/tests/results-steps.jsonl" | tail -3)"
+E=$(mkp expire); export STUB_LOG="$WORK/expire.log"
+cat > "$E/expire.js" <<'JS'
+const L = require('./tests/lib.js');
+(async () => { await L.start(); const out = [];
+  const a = await L.login('admin'), b = await L.login('staff');          // budget 2, both in use
+  a.context._appSignOut(false);                                           // admin's session ends on the runtime
+  const p = L.login('partner').then(() => 'partner ok', e => 'partner refused');   // waits for a seat
+  await new Promise(r => setTimeout(r, 50));
+  const a2 = await L.login('admin').then(() => 'admin ok', e => 'admin refused: ' + e.message.split('.')[0]);
+  out.push(a2 + ', ' + await p + ', peak ' + L.sessions.peak); await L.stop(); console.log(out.join('\n')); })();
+JS
+out=$(cd "$E" && SESSION_BUDGET=2 SEAT_WAIT_MS=1500 STUB_LOGIN_MS=400 node expire.js 2>&1)
+maxopen=$(grep '"ev":"login"' "$STUB_LOG" | grep '"status":200' | sed 's/.*"open":\([0-9]*\).*/\1/' | sort -n | tail -1)
+printf '%s\n' "$out" | grep -q '^admin ok, partner refused, peak 2' && [ "$maxopen" = 2 ] \
+  && ok "J25 a re-sign-in after expiry takes its seat through the budget: a waiting sign-in cannot slip in, the runtime never holds 3 of budget 2" || bad "J25 max open $maxopen" "$out"
+
+echo "== J26-J27: Python on Windows (the Microsoft Store stub exits 9009), and none at all =="
+node -e '
+const { mcp } = require(process.argv[1]); const calls = [];
+const fake = table => (cmd, args) => { calls.push([cmd, ...args.slice(0, args.length - 3)].join(" ")); return table[cmd]; };
+delete process.env.PYTHON;
+const store = { status: 9009, stdout: "", stderr: "Python was not found; run without arguments to install from the Microsoft Store, or disable this shortcut from Settings > Manage App Execution Aliases.\r\n" };
+const r1 = mcp("read", "(app-users)", fake({ python3: store, python: { error: Object.assign(new Error("spawn python ENOENT"), { code: "ENOENT" }) }, py: { status: 0, stdout: "(read (value ()))", stderr: "" } }));
+const c1 = calls.join("|"); calls.length = 0;
+const r2 = mcp("read", "(app-users)", fake({ python3: store, python: store, py: { status: 103, stdout: "", stderr: "No suitable Python runtime found\r\n" } }));
+const r3 = mcp("read", "(app-users)", fake({ python3: { status: 1, stdout: "", stderr: "mcp-call: connection refused" } }));
+const ok = r1.ok && c1 === "python3|python|py -3" && !r2.ok && r2.noPython && /tried python3 \(exit 9009/.test(r2.out) && /py -3/.test(r2.out) && !r3.ok && !r3.noPython;
+process.exit(ok ? 0 : (console.log(JSON.stringify([r1, c1, r2, r3])), 1));' "$RUN" \
+  && ok "J26 python3 = the Store stub (exit 9009) and python missing: py -3 runs it; none a Python 3: named as such; mcp-call.py's own error stays an answer" || bad "J26 mcp python fallback"
+W=$(mkp nopy); mkdir -p "$WORK/nopy-bin"; ln -s "$(command -v node)" "$WORK/nopy-bin/node"
+out=$(cd "$W" && PATH="$WORK/nopy-bin" PYTHON= JOURNEYS_ROOT="$W" STUB_LOG="$WORK/nopy.log" "$WORK/nopy-bin/node" "$RUN" --lanes 1 T-18 2>&1)
+printf '%s\n' "$out" | grep -q 'SKIPPED the seat check before the run (no Python 3 for bin/mcp-call.py: tried python3 (not found)' \
+  && printf '%s\n' "$out" | grep -q 'SKIPPED the restore of snapshot "seed"' \
+  && ok "J27 no Python at all: the seat check and the restore say SKIPPED, and the run goes on" || bad "J27" "$out"
+
+echo "== J28: sync names a tests/lib.js without tab mode =="
+S="$WORK/sync"; mkdir -p "$S/bin" "$S/tests"; cp "$TK/project-bin/mendix-serve.sh" "$S/bin/"; printf '# PROJECT.md\n' > "$S/PROJECT.md"
+printf '// a tests/lib.js installed before tab mode\n// INTEGRITY_CAPTURE\n' > "$S/tests/lib.js"
+bash "$TK/bin/sync-project.sh" "$S" --dry-run > "$WORK/sync.txt" 2>&1; w1=$(grep -c 'tests/lib.js has no tab mode (JOURNEY_TABS)' "$WORK/sync.txt")
+cp "$TK/project-bin/journeys-lib.js" "$S/tests/lib.js"; bash "$TK/bin/sync-project.sh" "$S" --dry-run > "$WORK/sync.txt" 2>&1; w2=$(grep -c 'no tab mode' "$WORK/sync.txt")
+[ "$w1" = 1 ] && [ "$w2" = 0 ] && ok "J28 sync warns when tests/lib.js predates tab mode (naming the copy), and not on a current one" || bad "J28 warned $w1 / $w2"
+
 echo "SCORE: $PASS/$((PASS+FAIL))"
 [ $FAIL = 0 ]

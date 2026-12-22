@@ -98,13 +98,22 @@ function parseSnapshots(text) {
   return [...text.matchAll(/\(snapshot\s+"?([^\s"()]+)"?/g)].map(m => m[1]);
 }
 // Python 3 by name: Git Bash maps python3 -> python3.exe for bash, but Node spawns what it is given, so try each name.
-function mcp(kind, forms) {
-  for (const py of [process.env.PYTHON, 'python3', 'python', 'py'].filter(Boolean)) {
-    const r = cp.spawnSync(py, [path.join(__dirname, 'mcp-call.py'), kind, forms], { encoding: 'utf8', timeout: 120000 });
-    if (r.error && r.error.code === 'ENOENT') continue;
-    return { ok: r.status === 0, out: (r.stdout || '') + (r.stderr || '') + (r.error ? String(r.error.message) : ''), code: r.status };
+// On Windows a name can exist and still not be Python: the Microsoft Store stub (python3.exe / python.exe in
+// WindowsApps) exits 9009 with "Python was not found"; cmd's "not recognized" is 9009 too; py without a Python 3 says
+// "No suitable Python runtime". Those try the next name; any other exit is mcp-call.py's own answer.
+const NOT_PYTHON = /Python was not found|is not recognized as an internal or external command|No suitable Python runtime|No installed Python|Requested Python version .* not installed/i;
+function mcp(kind, forms, spawn = cp.spawnSync) {
+  const names = process.env.PYTHON ? [[process.env.PYTHON]] : [['python3'], ['python'], ['py', '-3']];
+  const tried = [];
+  for (const [py, ...pre] of names) {
+    const r = spawn(py, [...pre, path.join(__dirname, 'mcp-call.py'), kind, forms], { encoding: 'utf8', timeout: 120000 });
+    const out = (r.stdout || '') + (r.stderr || '') + (r.error ? String(r.error.message) : '');
+    if ((r.error && r.error.code === 'ENOENT') || (r.status !== 0 && (r.status === 9009 || NOT_PYTHON.test(out)))) {
+      tried.push([py, ...pre].join(' ') + (r.error ? ' (not found)' : ` (exit ${r.status}: not Python 3)`)); continue;
+    }
+    return { ok: r.status === 0, out, code: r.status };
   }
-  return { ok: false, out: 'no Python 3 (python3, python, py) for bin/mcp-call.py', code: null };
+  return { ok: false, noPython: true, out: 'no Python 3 for bin/mcp-call.py: tried ' + tried.join(', ') + '; set PYTHON to one', code: null };
 }
 
 async function main() {
@@ -151,7 +160,9 @@ async function main() {
 
   // Seats held before the run, and the seed snapshot. One MCP client at a time: nothing else may use the server now.
   const u = mcp('read', '(app-users)'); const held = u.ok ? parseAppUsers(u.out) : null;
-  if (held === null) console.log('journeys-run: seat check skipped: (app-users) through bin/mcp-call.py did not answer (' + (u.out.trim().split('\n').pop() || 'exit ' + u.code).slice(0, 160) + ')');
+  if (held === null) console.log(u.noPython
+    ? `journeys-run: SKIPPED the seat check before the run (${u.out}): sessions other clients hold are not counted; budget stays ${budget}`
+    : 'journeys-run: seat check skipped: (app-users) through bin/mcp-call.py did not answer (' + (u.out.trim().split('\n').pop() || 'exit ' + u.code).slice(0, 160) + ')');
   else if (held.length) {
     console.log(`journeys-run: WARN ${held.length} user(s) already signed in before the run (${held.join(', ')}): each holds at least one of the ${CAP} seats. ` +
       'A leaked session (a killed run, a closed browser) frees after SessionTimeout: ~66 s with run-settings.scm\'s dev values, 10-15 min without.');
@@ -166,7 +177,8 @@ async function main() {
       const t = Date.now(); const r = mcp('apply', `(restore-app-data! "${o.restore}")`);
       if (!r.ok) { console.error('journeys-run: restore of snapshot ' + o.restore + ' failed: ' + r.out.trim().slice(0, 300)); return 2; }
       console.log(`journeys-run: restored data snapshot "${o.restore}" (${s(Date.now() - t)})`);
-    } else console.log(`journeys-run: no data snapshot "${o.restore}"${names === null ? ' (could not list them)' : ''}: running on the data as it is (skills/parallel-journeys.md "Seed snapshot")`);
+    } else if (sn.noPython) console.log(`journeys-run: SKIPPED the restore of snapshot "${o.restore}" (${sn.out}): running on the data as it is`);
+    else console.log(`journeys-run: no data snapshot "${o.restore}"${names === null ? ' (could not list them)' : ''}: running on the data as it is (skills/parallel-journeys.md "Seed snapshot")`);
   }
 
   const JT = Number(process.env.JOURNEY_TIMEOUT_MS || 900000);
@@ -203,8 +215,8 @@ async function main() {
     }
   } catch (e) { /* no results */ }
   if (held !== null) {   // every session this run opened was signed out; anything listed now is someone else's, or a leak
-    const after = parseAppUsers(mcp('read', '(app-users)').out);
-    console.log('journeys-run: (app-users) after the run: ' + (after === null ? 'no answer' : after.length ? after.join(', ') + ' (still signed in: another client, or a sign-out the runtime has not applied yet; it frees after SessionTimeout)' : 'nobody signed in'));
+    const a = mcp('read', '(app-users)'); const after = parseAppUsers(a.out);
+    console.log('journeys-run: (app-users) after the run: ' + (after === null ? (a.noPython ? 'SKIPPED (' + a.out + ')' : 'no answer') : after.length ? after.join(', ') + ' (still signed in: another client, or a sign-out the runtime has not applied yet; it frees after SessionTimeout)' : 'nobody signed in'));
   }
   const peak = L.sessions ? L.sessions.peak : '?';
   L.record({ note: 'journeys-run done', wall_ms: wall, pass, fail, peak_sessions: peak, budget });
@@ -213,4 +225,4 @@ async function main() {
 }
 
 if (require.main === module) main().then(c => { process.exitCode = c; }, e => { console.error('journeys-run: ' + (e && e.stack || e)); process.exitCode = 2; });
-module.exports = { plan, autoLanes, parseAppUsers, parseSnapshots, parseArgs };
+module.exports = { plan, autoLanes, parseAppUsers, parseSnapshots, parseArgs, mcp };

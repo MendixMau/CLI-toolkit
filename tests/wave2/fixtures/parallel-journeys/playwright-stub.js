@@ -3,6 +3,9 @@
 // gives are the ones captured on the field run (CAPTURE.md, cap7.jsonl): sign-in 200 while fewer than STUB_CAP (6)
 // sessions are open, else HTTP 560 and "Sign in failed." in #loginMessage with the oldest session kept; the logout POST
 // answers 200 and frees the seat at once. Every sign-in, sign-out and context close goes to STUB_LOG as one JSON line.
+// Test hooks (not Playwright): context._appSignOut(anon) is the app's own Sign out (anon: anonymous access on, so the
+// client lands on an anonymous session that holds a seat; else on login.html); STUB_LOGIN_MS slows every sign-in.
+// mx.session in page.evaluate answers like the client: the user name, '' (isGuest) for an anonymous session.
 'use strict';
 const fs = require('fs');
 const LOG = process.env.STUB_LOG;
@@ -25,6 +28,8 @@ class Page {
   async fill(sel, v) { this.fields[sel] = v; }
   async click(sel) {
     if (sel !== '#loginButton') return;
+    if (process.env.STUB_LOGIN_MS) await new Promise(r => setTimeout(r, Number(process.env.STUB_LOGIN_MS)));
+    if (this.ctx.anon) { open--; this.ctx.anon = false; this.ctx.session = null; }   // the sign-in replaces the anonymous session
     const user = this.fields['#usernameInput'], ok = open < CAP, status = ok ? 200 : 560;
     if (ok) { open++; this.ctx.session = user; this._url = origin(this._url) + '/p/home'; this.msg = ''; } else this.msg = 'Sign in failed.';
     log({ ev: 'login', user, status, open });
@@ -39,9 +44,10 @@ class Page {
   async waitForTimeout(ms) { await new Promise(r => setTimeout(r, Math.min(ms, 5))); }
   async textContent(sel) { return sel === '#loginMessage' ? this.msg : (this.msg || 'EssentialsBank'); }
   async evaluate(fn) {
+    if (/mx\.session/.test(String(fn))) return this.ctx.anon ? '' : this.ctx.session;
     if (!/mx\.logout/.test(String(fn))) return null;
     const user = this.ctx.session;
-    if (user) { open--; this.ctx.session = null; }
+    if (user) { open--; this.ctx.session = null; this.ctx.anon = false; }
     log({ ev: 'logout', user: user || null, open });
     this._emit(new Resp(origin(this._url) + '/xas/', '{"action":"logout","params":{}}', 200));
     return null;
@@ -49,7 +55,12 @@ class Page {
   async screenshot() {} async close() {} async setViewportSize() {} async reload() {}
 }
 class Context {
-  constructor() { this.session = null; this.aborted = false; }
+  constructor() { this.session = null; this.aborted = false; this.anon = false; }
+  _appSignOut(anon) {
+    if (this.session && !this.anon) open--;
+    this.session = anon ? '(anonymous)' : null; this.anon = !!anon; if (anon) open++;
+    log({ ev: 'app-signout', anon: !!anon, open });
+  }
   async newPage() { return new Page(this); }
   async route() { this.aborted = true; }
   async close() { log({ ev: 'context-close', stranded: this.session }); }

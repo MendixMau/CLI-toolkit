@@ -36,6 +36,17 @@ one seat for a human, a LOOK or a judge on the same runtime): at the budget it s
 user, else it refuses by name. It signs every session out on `stop()`, on a crash, and on SIGINT/SIGTERM.
 `JOURNEY_TABS=0` is the old mode (one context per sign-in, one at a time); the runner then uses one lane.
 
+**A role user's session carries over from one journey to the next** (`logout()` only closes the tab), which the old
+mode never did. Use `L.login(user, pw, { fresh: true })`, which signs that user's session out first, in a journey that:
+- blocks the user, changes its role or rights, or signs out through the app's own Sign out, and in the journey after it;
+- asserts what a new session shows (a first-login page, a session-scoped default, a cleared filter).
+
+A reused session that expired (`login.html`) or turned anonymous (no `mx.session` user: the app's Sign out with
+anonymous access on) is signed in again on its next tab; a role change on a live session is not visible to the
+harness, so that case needs `fresh`. `fresh` waits for the user's other journeys to finish, then refuses by name: run
+the journeys that change a user serially. Failure it prevents (found in review, not yet seen on a field run): a journey blocks
+a user; the next journey's `login()` of that user reuses the old session, and a "blocked user is refused" check passes.
+
 Failure it prevents (EssentialsBank, 74 journey steps, one runtime, 4 CPUs):
 
 | Run | Sessions | Result |
@@ -65,7 +76,8 @@ TAGS['T-18'] = { touches: [] };                           // its own data only: 
   "one audit per location", a named request. Journeys that share a key run in one lane, in file order.
 - `serial: true` = it reads a count over all records (a KPI, "no drafts left", "the first Pending request"). Serial
   journeys run after every lane has finished; serial journeys sharing a key (or with none) run one after another.
-- **Untagged = serial, all in one line.** A suite nobody tagged runs exactly as before.
+- **Untagged = serial, all in one line**, in the order of the old run. It is not exactly the old run: sessions carry
+  over between journeys (above); `JOURNEY_TABS=0` is the old run.
 - **Order** inside a lane and a tail line is the order of the ids you pass, else file order. Tags carry no order: pass
   the ids in the order the project's own sequential run used. Field (EssentialsBank, 2026-12-21): T-16 opens the first
   Pending request and T-15 fulfils three; run in file order (T-13, T-15, T-16) T-16 failed 3 of 3 steps
@@ -113,7 +125,9 @@ replace it (CLI 0.9).
 
 `run-settings.scm` writes two dev-only custom settings on the Default configuration, unless the project set its own:
 `SessionTimeout` 60000 and `ClusterManagerActionInterval` 10000. A killed run (`kill -9`: no sign-out at all) then
-gives its seats back in about 69 s instead of 10-15 minutes, and so does a ghost (above). Ctrl-C signs out first. An
+gives its seats back in about 69 s instead of 10-15 minutes, and so does a ghost (above). Ctrl-C signs out first on
+macOS and Linux; on Windows that is not guaranteed (a console Ctrl-C, or a terminal that kills node.exe outright, may
+skip the handler), so there the dev `SessionTimeout` is what bounds the leak: about 69 s. An
 open tab keeps its session alive; an idle tab-mode user whose session expired is signed in again on its next tab. `bin/mendix-gate.sh build release` strips both values from the package (the release strip,
 `tests/wave2/test-release-strip.sh` R19-R21); a project's own production `SessionTimeout` stays.
 
