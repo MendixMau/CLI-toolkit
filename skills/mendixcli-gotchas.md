@@ -253,11 +253,11 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
   `mendix script run --dry-run --value -e "(microflow-view 'M.F)"`), and reads the start log for the after-startup's own log
   lines after every start. (V 11.16, arm H fix round 1)
 
-## Found on Linux x64 (smoke run 2026-11-18, 11.16.1; learnings L-19..L-23)
+## Found on Linux x64 (smoke run 2026-11-18, 11.16.1; L-n: `ham/SMOKE-LINUX-11.16.1.md`)
 
 - `(set-security-level! 'Off)` fails `MML2002`; it wants the lowercase symbol `'off`. (V 11.16.1, L-22)
 - A demo-user password under 12 characters fails `CW8465`: use 12+. `bin/mendix-postgres-run.sh` refuses a short `MX_ADMIN_PASSWORD` for the same reason. (V 11.16.1, L-22)
-- The trial licence caps concurrent sessions; the app answers HTTP `402` once the cap is hit: restart the runtime, do not retry in a loop. (V 11.16.1, L-22)
+- Trial session cap: HTTP `402` once it is hit; only an empty-database start frees the seats (Trial runtime licence, above), never retry in a loop. (V 11.16.1, L-22)
 - `app build` (`create-portable-package`) refuses an output file that exists: `bin/mendix-gate.sh build` uses a fresh `mktemp` dir; delete or rename the file when calling it by hand. (V 11.16.1, L-21)
 - Stop the MCP server before `app check`, `app run` or packaging when the same `.mpr` is involved: the single-opener rule holds on 11.16.1 (`bin/mendix-serve.sh stop`; save first). (V 11.16.1, L-23)
 - `app run` is HSQLDB only; it ignores `MX_*` / `MXRUNTIME_*` database settings. For PostgreSQL package with `app build`, then `bin/mendix-postgres-run.sh <app.zip>`. Never `include file("etc/Default")` in `Default.conf`: silently ignored (no logs, no admin user, errors `560` / "Security level should be set to CHECKEVERYTHING"). (V 11.16.1, L-19/L-20; the helper ran a blank app on PostgreSQL 16 on Linux x64: login page and admin login worked; persistence across a restart: see the next row)
