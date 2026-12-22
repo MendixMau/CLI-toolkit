@@ -211,7 +211,7 @@ async function runProofs(o, rows, module) {
     let x; try { x = JSON.parse(ln); } catch (e) { continue; }
     if ((L.RUN_ID ? x.run === L.RUN_ID : x.t >= since) && /^(PASS|FAIL)$/.test(x.status)) seen[x.id] = seen[x.id] === 'FAIL' ? 'FAIL' : x.status;
   }
-  logRun(seen);
+  logRun(couldNot ? {} : seen);   // the journeys never started: this was no full run, so the guard must allow it again
   const ran = rows.filter(r => seen[r.id]), notRun = rows.filter(r => !seen[r.id]), red = ran.filter(r => seen[r.id] === 'FAIL');
   const kinds = [...new Set(rows.map(r => r.kind))].map(k => `${k} ${ran.filter(r => r.kind === k).length} of ${rows.filter(r => r.kind === k).length}`);
   console.log(`${module ? 'module-close ' + module : 're-run'}: ${ran.length} of ${rows.length} planned proofs ran (${kinds.join(', ')}); ${ran.length - red.length} PASS, ${red.length} FAIL`);

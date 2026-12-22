@@ -236,6 +236,7 @@ for a in "$@"; do
     --row|--module|--why) val=${a#--} ;;
     *) row=$a; tests="$tests $a" ;; esac
 done
+[ -z "$val" ] || { echo "mendix-gate: --$val needs a value" >&2; exit 2; }
 command -v mendix_scm >/dev/null 2>&1 || mendix_scm() { sed 's/(diagnostics /(diagnostics-of /g'; }  # an older mendix-bin.sh: 0.0.7
 layout_scm() { sed "s|@@DOMAIN_MODELS@@|$dms|" "$(dirname "$0")/layout-app.scm" | mendix_scm; }
 if [ "$what" = layout ] && [ $body = 1 ]; then layout_scm | grep -v '^(import'; exit $?; fi  # the script for MCP apply

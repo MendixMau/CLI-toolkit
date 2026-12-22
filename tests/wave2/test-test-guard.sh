@@ -76,6 +76,12 @@ echo v2 > "$P/mprcontents/unit"; J --module Shop
 [ "$rc" = 0 ] && says '3 PASS, 0 FAIL' && ok "M5 after a model change the full run is allowed again" || bad "M5 exit $rc" "$out"
 n="$(L | grep -c .)"; J --module Shop --plan; [ "$rc" = 0 ] && [ "$(L | grep -c .)" = "$n" ] && ok "M6 --plan asks nothing and logs nothing" || bad "M6 exit $rc" "$out"
 
+echo v3 > "$P/mprcontents/unit"; J --module Shop --budget 0; a=$rc; o1="$out"; J --module Shop
+[ "$a" = 2 ] && printf '%s\n' "$o1" | grep -q '^journeys-run: P-01 (restart)' && [ "$rc" = 0 ] && ! says REFUSED && says '3 PASS, 0 FAIL' && ok "M7 journeys that cannot start, with a Run proof that passes: the same --module is allowed again" || bad "M7 exit $a/$rc" "$o1
+$out"
+printf '{ "admin": "other" }\n' > "$P/tests/users.json"; J --module Shop
+[ "$rc" != 2 ] && ! says REFUSED && ok "M8 a changed tests/users.json counts as a change" || bad "M8 exit $rc" "$out"
+
 echo "== F: red tests, locks, no model =="
 mkp red; on; log0; sed 's/return true; });/return !require("fs").existsSync("red"); });/' "$P/tests/journeys.js" > "$P/j" && mv "$P/j" "$P/tests/journeys.js"
 : > "$P/red"; J --row 1 T-03; a=$rc; J --row 1 T-03
@@ -120,6 +126,8 @@ printf '# project\n' > "$P/PROJECT.md"; n="$(L | grep -c .)"; G test Shop.TEST_F
 on; mkdir -p "$WORK/nonode"; for d in /usr/bin /bin; do for t in "$d"/*; do case "${t##*/}" in node|nodejs) ;; *) ln -s "$t" "$WORK/nonode/" 2>/dev/null ;; esac; done; done
 p0="$PATH"; PATH="$WORK/nonode"; G test Shop.TEST_F09_Pass; command -v node >/dev/null 2>&1 && nn=1 || nn=0; PATH="$p0"
 [ "$nn" = 0 ] && [ "$rc" = 0 ] && says 'test-guard: NOT RUN' && says 'GATE test PASS' && ok "G6 no node: the testflows run, and it says so" || bad "G6 exit $rc, node found $nn" "$out"
+
+n=$(calls); G test Shop.TEST_F09_Pass --row; [ "$rc" = 2 ] && says '--row needs a value' && [ "$(calls)" = "$n" ] && ok "G7 --row without a value: exit 2, nothing runs" || bad "G7 exit $rc" "$out"
 
 echo "== D: install list =="
 ( . "$TK/bin/lib/install-manifest.sh"; case " $MXTK_PROJECT_BIN " in *" test-guard.js "*) exit 0 ;; *) exit 1 ;; esac ) && ok "D1 test-guard.js is installed into projects" || bad "D1 not in MXTK_PROJECT_BIN"

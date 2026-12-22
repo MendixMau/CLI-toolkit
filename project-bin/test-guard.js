@@ -57,10 +57,10 @@ function fingerprint(root, apps, extra) {
     if (!mprs.length) continue;
     if (fs.existsSync(path.join(d, 'mprcontents'))) walk(path.join(d, 'mprcontents'), /./, f => { model += add(f); });
     else for (const m of mprs) model += add(path.join(d, m));
-    for (const s of ['theme', 'themesource', 'javasource', 'javascriptsource', 'widgets', 'userlib', 'resources']) walk(path.join(d, s), /./, add);
+    for (const s of ['theme', 'themesource', 'javasource', 'javascriptsource', 'widgets', 'userlib', 'vendorlib', 'resources']) walk(path.join(d, s), /./, add);
   }
   if (!model) return '';
-  walk(path.join(root, 'tests'), /\.([cm]?[jt]s|sh|py)$/, add);
+  walk(path.join(root, 'tests'), /^users\.json$|\.([cm]?[jt]s|sh|py)$/, add);
   for (const f of extra || []) add(f);
   return h.digest('hex').slice(0, 12);
 }
