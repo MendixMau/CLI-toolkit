@@ -1797,6 +1797,12 @@ if [ "$WIRED" -eq 1 ] && [ -f "$PROJECT_DIR/bin/mendix-serve.sh" ]; then
     warn "tests/lib.js has no INTEGRITY_CAPTURE hook: the Stage 6 integrity pack (skills/data-integrity-pack.md) captures nothing from your journeys. Copy the two-line hook from login() of the toolkit's journey library into yours:" \
          "diff -u $SCRIPT_DIR/../project-bin/journeys-lib.js $PROJECT_DIR/tests/lib.js"
   fi
+  # Tab mode, the session budget and the forced sign-out ride tests/lib.js too (journeys-lib.js JOURNEY_TABS,
+  # skills/parallel-journeys.md). A copy without them runs bin/journeys-run.js in one lane. Name it; never overwrite.
+  if [ -f "$PROJECT_DIR/tests/lib.js" ] && ! grep -q "JOURNEY_TABS" "$PROJECT_DIR/tests/lib.js" 2>/dev/null; then
+    warn "tests/lib.js has no tab mode (JOURNEY_TABS): bin/journeys-run.js runs one lane, with no session budget and no sign-out on Ctrl-C (skills/parallel-journeys.md). Copy the toolkit's journey library over yours, then re-apply your own additions:" \
+         "diff -u $SCRIPT_DIR/../project-bin/journeys-lib.js $PROJECT_DIR/tests/lib.js"
+  fi
   if [ ! -e "$PROJECT_DIR/tests/package.json" ]; then
     if [ "$DRY_RUN" -eq 1 ]; then
       if _pw="$(mxtk_playwright_found "$PROJECT_DIR")"; then echo "Would use: the preinstalled playwright ${_pw%% *} (${_pw#* }) — no tests/package.json"

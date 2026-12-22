@@ -1,0 +1,7 @@
+lane 1: T-01, T-03, T-05, T-17, T-11 (est 153 s)
+lane 2: T-18 (est 151 s)
+lane 3: SKEL, T-06, T-20 (est 161 s)
+lane 4: T-02, T-04, T-07, T-08, T-09, T-10, T-14, T-12 (est 166 s)
+tail 1 (after every lane): T-16, T-13, T-15 (est 127 s)
+tail 2 (after every lane): T-19 (est 74 s)
+estimate: 293 s

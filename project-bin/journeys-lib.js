@@ -19,8 +19,47 @@ const RESULTS_JSONL = path.join(ROOT, 'tests', 'results.jsonl');
 const RUN_ID = new Date().toISOString();
 const U = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'users.json'), 'utf8')); } catch { return {}; } })();
 let browser;
-const sessions = { open: 0 };
-async function start() { browser = await pw().chromium.launch({ args: ['--use-mock-keychain', '--password-store=basic'] }); return browser; }
+// ---- Sessions. A trial licence caps a runtime at 6 sessions (anonymous ones included); the 7th sign-in reads
+// "Sign in failed." (HTTP 560; runtime log: "Maximum number of sessions exceeded! (You are currently using a trial
+// license)") and the oldest session is NOT kicked. A browser that dies without signing out keeps its seat until the
+// runtime's SessionTimeout (10 min + a 5-min sweep by default; ~66 s with run-settings.scm's dev values).
+// TAB MODE (default; JOURNEY_TABS=0 is the old mode): one browser context = one session per user, reused; login() opens
+// a new tab in it and logout() closes the tab. Sessions = distinct users, however many journeys run at once (field:
+// 32 tabs over 4 roles held 4 seats). A runtime-made user (not in tests/users.json) is signed out when its last tab
+// closes; role users at stop(). So a role user's session CARRIES OVER between journeys: a journey that needs a new
+// session (it blocks the user, changes its role, or clicks the app's own Sign out first) signs in with
+// login(user, pw, { fresh: true }), which signs the user's session out first. A reused session that has expired
+// (login.html) or turned anonymous (no mx.session user: the app's Sign out with anonymous access on) is signed in again.
+// SESSION_BUDGET (default 5: the cap minus one spare seat for a human, a LOOK or a judge)
+// is never exceeded: an idle user's session is signed out to make room, else the sign-in is refused, named.
+// Every exit path signs out: stop(), a crash, SIGINT, SIGTERM (skills/parallel-journeys.md).
+const TABS = process.env.JOURNEY_TABS !== '0';
+const SESSION_BUDGET = Math.max(1, Number(process.env.SESSION_BUDGET || 5));
+const SEAT_WAIT_MS = Number(process.env.SEAT_WAIT_MS || 60000);
+const sessions = { open: 0, pending: 0, peak: 0, budget: SESSION_BUDGET, mode: TABS ? 'tabs' : 'contexts' };
+const live = new Set();          // old mode: {page, context} signed in and not yet signed out
+const ctxs = new Map();          // tab mode: login name -> {name, context, refs, used, pw, first, ready}
+const ROLE_LOGINS = new Set(Object.values(U));
+const { AsyncLocalStorage } = require('async_hooks');
+const laneStore = new AsyncLocalStorage();
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let closing = false;             // stop() is signing out: journeys still in flight may not sign in again or sign out alone
+async function start() {
+  closing = false;
+  // handleSIG*: false — Playwright's own handlers close the browser on Ctrl-C before ours can sign out (field: SIGINT
+  // exited in 0.17 s with 0 sign-outs and the seats held ~65 s); ours signs out, then closes the browser.
+  browser = await pw().chromium.launch({ args: ['--use-mock-keychain', '--password-store=basic'], handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false });
+  if (!start.hooked) {             // forced sign-out on SIGINT / SIGTERM / a crash: a dead run must not strand seats
+    start.hooked = true;
+    const bail = (why, code) => { if (bail.on) return; bail.on = true;
+      try { record({ note: why + ': signing out ' + sessions.open + ' session(s) before exit' }); } catch (e) { /* exiting */ }
+      bounded(stop(), 3 * CLOSE_TIMEOUT_MS, 'sign-out on ' + why).catch(() => {}).finally(() => process.exit(code)); };
+    process.on('SIGINT', () => bail('SIGINT', 130));
+    process.on('SIGTERM', () => bail('SIGTERM', 143));
+    process.on('uncaughtException', e => { console.error(e); bail('uncaught exception', 1); });
+  }
+  return browser;
+}
 // Hard bounds on teardown: a finished run hung 25 min in its final logout until killed (exit 143) with every
 // step already recorded PASS (field round 4, sampleappa). Closing must never outlive the results.
 const CLOSE_TIMEOUT_MS = Number(process.env.CLOSE_TIMEOUT_MS || 20000);
@@ -29,46 +68,212 @@ function bounded(p, ms, what) {
   return Promise.race([p, new Promise((_, rej) => { t = setTimeout(() => rej(new Error(`timeout: ${what} ran over ${ms} ms`)), ms); })])
     .finally(() => clearTimeout(t));
 }
-async function stop() { if (browser) await bounded(browser.close(), CLOSE_TIMEOUT_MS, 'browser close').catch(e => record({ note: String(e.message) })); }
+// One stop at a time: a second stop() (the runner's finally, while the SIGINT handler's is still signing out) waits
+// for the first instead of closing the browser under it (field: 2 of 3 sign-outs cut off, seats held ~70 s).
+let stopping = null;
+function stop() {
+  if (!stopping) stopping = (async () => {
+    closing = true;
+    for (const s of [...live]) await logout(s).catch(() => {});
+    for (const c of [...ctxs.values()]) { ctxs.delete(c.name); if (c.context) await signOut(c.context, c.name); }
+    if (browser) { const b = browser; browser = null; await bounded(b.close(), CLOSE_TIMEOUT_MS, 'browser close').catch(e => record({ note: String(e.message) })); }
+  })().finally(() => { stopping = null; });
+  return stopping;
+}
 async function settle(page, ms = 800) {
   await page.waitForLoadState('networkidle').catch(() => {});
   await page.waitForFunction(() => !document.querySelector('.mx-progress'), null, { timeout: 15000 }).catch(() => {});
   await page.waitForTimeout(ms);
 }
-async function login(user, pw) {   // pw: only for a user created at runtime; never written anywhere
-  if (sessions.open > 0) throw new Error('harness rule: one session at a time; sign out first');
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+async function newTab(context, user) {
   const page = await context.newPage();
   page.setDefaultTimeout(12000);
   page.on('dialog', d => d.accept().catch(() => {}));
   // INTEGRITY_CAPTURE=1: record every request this page sends for the data-integrity pack (skills/data-integrity-pack.md).
   if (process.env.INTEGRITY_CAPTURE) { try { require(path.join(ROOT, 'bin', 'integrity-lib.js')).attach(page, user); } catch (e) { record({ note: 'INTEGRITY_CAPTURE: ' + e.message }); } }
+  return page;
+}
+// A seat under SESSION_BUDGET, or a named refusal. Tab mode first signs out the least recently used idle user.
+async function takeSeat(name) {
+  const until = Date.now() + SEAT_WAIT_MS;
+  for (;;) {
+    if (sessions.open + sessions.pending < sessions.budget) { sessions.pending++; return; }
+    const idle = [...ctxs.values()].filter(c => c.name !== name && c.refs === 0 && c.context && !c.first).sort((a, b) => a.used - b.used)[0];
+    if (idle) { ctxs.delete(idle.name); record({ note: 'session budget ' + sessions.budget + ' reached: signing out idle ' + idle.name + ' to sign in ' + name }); await signOut(idle.context, idle.name); continue; }
+    if (Date.now() > until) {
+      const who = (TABS ? [...ctxs.keys()] : [...live].map(s => s.user)).filter(k => k !== name).join(', ');
+      throw new Error(`session budget: ${sessions.open} of ${sessions.budget} sessions open (${who}) and none idle; refused to sign in ${name}. ` +
+        'Fewer lanes, or SESSION_BUDGET up to the licence cap minus one (trial cap 6)');
+    }
+    await sleep(250);
+  }
+}
+async function signIn(page, name, pw, count = true) {   // count=false: the sign-in replaces a session already counted
   for (let attempt = 0; attempt < 2; attempt++) {
     await page.goto(BASE + '/login.html', { waitUntil: 'networkidle' });
-    await page.fill('#usernameInput', U[user] || user);
+    await page.fill('#usernameInput', name);
     await page.fill('#passwordInput', pw || process.env.DEMO_PW || '');
+    const answer = page.waitForResponse(r => r.url().includes('/xas/') && (r.request().postData() || '').includes('"action":"login"'), { timeout: 20000 }).catch(() => null);
     await page.click('#loginButton');
     try {
       await page.waitForURL(u => !String(u).includes('login.html'), { timeout: 20000 });
-      sessions.open++;
+      if (count) { sessions.open++; sessions.peak = Math.max(sessions.peak, sessions.open); }
       await settle(page, 1500);
-      return { context, page };
+      return;
     } catch (e) {
+      const res = await answer; const code = res ? res.status() : 0;
       const body = await page.textContent('body').catch(() => '');
       const said = await page.textContent('#loginMessage', { timeout: 2000 }).catch(() => '');   // the refusal itself, which a branded page can push past 200 chars
-      if (/maximum number of sessions|sign in failed|does not allow more users/i.test(said + ' ' + body) && attempt === 0) {
-        record({ note: 'Login refused ("Sign in failed" on page; runtime log shows LicenseUtil.onNewSession = session limit); waited 60 s, retry once', user });
-        await page.waitForTimeout(60000); continue;
+      const cap = code === 560 || /maximum number of sessions|does not allow more users/i.test(said + ' ' + body);
+      if ((cap || /sign in failed/i.test(said + ' ' + body)) && attempt === 0) {
+        record({ note: cap ? `Login refused: licence session cap (HTTP ${code}; runtime log "Maximum number of sessions exceeded!"); ${sessions.open} open here, the rest are other clients or leaks; waited 60 s, retry once`
+          : 'Login refused ("Sign in failed" on page); waited 60 s, retry once', user: name });
+        await page.waitForTimeout(Number(process.env.LOGIN_RETRY_MS || 60000)); continue;
       }
-      throw new Error('login failed for ' + user + ': ' + ((said ? said + ' | ' : '') + (body || '')).replace(/\s+/g, ' ').slice(0, 200));
+      throw new Error('login failed for ' + name + (cap ? ' (licence session cap, HTTP ' + code + ')' : '') + ': ' + ((said ? said + ' | ' : '') + (body || '')).replace(/\s+/g, ' ').slice(0, 200));
     }
   }
 }
+// opts.fresh (tab mode): sign the user's existing session out first, so this journey starts on a new session. Use it
+// in a journey that blocks the user, changes its role or rights, or signs out through the app, and in the journey after
+// one that did. The old mode signs in afresh every time anyway.
+async function login(user, pw, opts = {}) {   // pw: only for a user created at runtime; never written anywhere
+  const name = U[user] || user;
+  if (closing) throw new Error('run is stopping (sign-out of every session in progress): no new sign-in for ' + name);
+  if (TABS) { if (opts.fresh) await dropUser(name); return tabLogin(name, pw, user); }
+  if (sessions.open > 0) throw new Error('harness rule: one session at a time; sign out first');
+  await takeSeat(name);
+  let context;
+  try {
+    context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await newTab(context, user);   // INTEGRITY_CAPTURE's `who` stays what the journey passed (a role key)
+    await signIn(page, name, pw);
+    const s = { context, page, user: name }; live.add(s); return s;
+  } catch (e) { if (context) await bounded(context.close(), CLOSE_TIMEOUT_MS, 'context close').catch(() => {}); throw e; }
+  finally { sessions.pending--; }
+}
+// fresh: sign out the user's session once no journey uses it (waits up to SEAT_WAIT_MS, then refuses by name).
+async function dropUser(name) {
+  const until = Date.now() + SEAT_WAIT_MS;
+  for (;;) {
+    const c = ctxs.get(name);
+    if (!c) return;
+    await (c.ready || Promise.resolve()).catch(() => {});
+    if (ctxs.get(name) !== c) continue;
+    if (c.refs === 0) {
+      ctxs.delete(name); record({ note: 'fresh sign-in: signing out the session of ' + name + ' first', user: name });
+      await signOut(c.context, name); return;
+    }
+    if (Date.now() > until) throw new Error(`fresh sign-in of ${name}: ${c.refs} journey(s) still use its session; refused. ` +
+      'Run the journeys of this user that change it serially (TAGS serial, or one touches key)');
+    await sleep(250);
+  }
+}
+// Who the tab's session belongs to: the login name, '' for an anonymous session, null when the client cannot tell.
+async function sessionUser(page) {
+  return page.evaluate(() => { const s = window.mx && window.mx.session; if (!s) return null;
+    try { if (typeof s.isGuest === 'function' && s.isGuest()) return ''; return typeof s.getUserName === 'function' ? (s.getUserName() || '') : null; } catch (e) { return null; } })
+    .catch(() => null);
+}
+async function tabLogin(name, pw, user) {
+  let c = ctxs.get(name);
+  if (!c) {
+    c = { name, refs: 0, used: Date.now(), pw, first: null, context: null };
+    ctxs.set(name, c);
+    c.ready = (async () => {
+      try { await takeSeat(name); } catch (e) { ctxs.delete(name); throw e; }
+      try {
+        c.context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+        c.first = await newTab(c.context, user);
+        await signIn(c.first, name, pw);
+      } catch (e) { ctxs.delete(name); if (c.context) await bounded(c.context.close(), CLOSE_TIMEOUT_MS, 'context close').catch(() => {}); throw e; }
+      finally { sessions.pending--; }
+    })();
+  }
+  // refs before the await: awaiting c.ready yields, and another lane's takeSeat() must not see this user idle and sign
+  // it out under the journey that is about to use it (an LRU race).
+  c.refs++; c.used = Date.now();
+  let page;
+  try {
+    await c.ready;
+    if (ctxs.get(name) !== c) throw new Error('tab mode: the session of ' + name + ' was signed out while this journey signed in');
+    if (c.first) { page = c.first; c.first = null; }       // the sign-in tab serves the first journey
+    else {
+      page = await newTab(c.context, user);
+      await page.goto(BASE + '/', { waitUntil: 'networkidle' }); await settle(page, 1500);
+      await revive(c, page, user);
+    }
+  } catch (e) {
+    c.refs--;
+    if (page) await bounded(page.close(), CLOSE_TIMEOUT_MS, 'tab close').catch(() => {});
+    throw e;
+  }
+  return { context: c.context, page, user: name };
+}
+// A reused session that is no longer this user's: expired (login.html; its seat is free, so the new sign-in takes one
+// through takeSeat) or anonymous (the app's own Sign out with anonymous access on; the anonymous session holds the seat
+// and the sign-in replaces it). One re-sign-in per user at a time; the other tabs wait for it and reload.
+async function revive(c, page, user) {
+  const expired = /login\.html/.test(page.url());
+  const who = expired ? null : await sessionUser(page);
+  if (!expired && (who === null || who.toLowerCase() === c.name.toLowerCase())) return;
+  if (c.reauth) { await c.reauth; await page.goto(BASE + '/', { waitUntil: 'networkidle' }); await settle(page, 1500); return; }
+  c.reauth = (async () => {
+    record({ note: 'tab mode: the session of ' + c.name + (expired ? ' had expired' : who === '' ? ' had turned anonymous (signed out through the app)' : ' belongs to ' + who) + '; signing in again', user: c.name });
+    if (!expired) { await signIn(page, c.name, c.pw, false); return; }
+    sessions.open--;
+    try {
+      await takeSeat(c.name);
+      try { await signIn(page, c.name, c.pw); } finally { sessions.pending--; }
+    } catch (e) {   // no session and no seat counted: drop the context, so stop() does not count its sign-out again
+      if (ctxs.get(c.name) === c) ctxs.delete(c.name);
+      await bounded(c.context.close(), CLOSE_TIMEOUT_MS, 'context close').catch(() => {});
+      throw e;
+    }
+  })().finally(() => { c.reauth = null; });
+  await c.reauth;
+}
+// The real sign-out: logout POST answered 200, then every further request blocked (mx.logout() reloads index.html,
+// which would open a NEW anonymous session: a seat), then the context closes. Never close a context without it.
+// Closes the user's other tabs first, so a journey still in flight (stop() on SIGINT) sends nothing more on the session
+// being signed out. Known limit, measured: a sign-out sent while one of those tabs had a request running answered 200
+// and yet the runtime kept the session (listed by (app-users), counted by the cap) until SessionTimeout.
+async function signOut(context, name) {
+  let page;
+  try { await bounded((async () => {
+    for (const p of (context.pages ? context.pages() : [])) await p.close().catch(() => {});
+    page = await context.newPage();
+    await page.goto(BASE + '/', { waitUntil: 'networkidle' }).catch(() => {});
+    await settle(page, 800);
+    if (/login\.html/.test(page.url())) { sessions.open--; record({ note: 'sign-out: the session of ' + name + ' had already ended' }); return; }
+    const done = page.waitForResponse(r => r.url().includes('/xas/') && (r.request().postData() || '').includes('"action":"logout"'), { timeout: 10000 });
+    await page.evaluate(() => { window.mx.logout(); });
+    const res = await done;
+    await context.route('**/*', route => route.abort()).catch(() => {});
+    if (res.status() !== 200) throw new Error('logout POST answered ' + res.status());
+    sessions.open--;
+  })(), 2 * CLOSE_TIMEOUT_MS, 'logout'); } catch (e) {
+    record({ note: 'LOGOUT NOT CONFIRMED (session may be stranded): ' + name + ': ' + String(e.message).split('\n')[0] });
+  } finally {
+    await bounded(context.close(), CLOSE_TIMEOUT_MS, 'context close').catch(() => {});
+  }
+}
 // Sign out and PROVE the server accepted the logout before the context closes; a context closed without that
-// strands a server session (trial licence: 6 seats). Throws if the logout cannot be confirmed.
+// strands a server session (trial licence: 6 seats). Old mode throws if the logout cannot be confirmed.
+// Tab mode: closes the tab; the session stays for the user's next journey (signed out at stop()): a role change or a
+// block made in this journey is still on it then. A journey that needs a new session uses login(user, pw, { fresh: true }).
 async function logout(s) {
   if (!s) return;
   const { page, context } = s;
+  const c = TABS && [...ctxs.values()].find(x => x.context === context);
+  if (TABS && (closing || !c)) { await bounded(page.close(), CLOSE_TIMEOUT_MS, 'tab close').catch(() => {}); return; }   // stop() owns every sign-out now; or the session was already signed out (fresh, budget, a failed re-sign-in)
+  if (c) {
+    await bounded(page.close(), CLOSE_TIMEOUT_MS, 'tab close').catch(() => {});
+    c.refs--; c.used = Date.now();
+    if (c.refs <= 0 && !ROLE_LOGINS.has(c.name)) { ctxs.delete(c.name); await signOut(c.context, c.name); }   // a runtime-made user: done
+    return;
+  }
+  for (const x of live) if (x.context === context) live.delete(x);
   try { await bounded((async () => {
     if (/login\.html/.test(page.url())) {             // a 403 or similar dropped us on login.html: go back in first
       await page.goto(BASE + '/', { waitUntil: 'networkidle' }).catch(() => {});
@@ -90,6 +295,18 @@ async function logout(s) {
     await bounded(context.close(), CLOSE_TIMEOUT_MS, 'context close').catch(() => {});
   }
 }
+// ---- Lanes (bin/journeys-run.js --lanes N runs lanes of journeys at once in one browser). Data helpers that keep
+// lanes apart: uniq() names carry the lane letter and milliseconds (HHMMSS alone collided across lanes in the same
+// second); laneItem(pool) gives each lane its own seeded record to assert deltas on (lane 1 and a plain run get pool[0]).
+function inLane(lane, fn) { return laneStore.run(lane, fn); }
+function lane() { return laneStore.getStore() || { name: '', idx: 0 }; }
+let uniqSeq = 0;
+function uniq(prefix = '') {
+  const d = new Date(), p = (n, w = 2) => String(n).padStart(w, '0');
+  return prefix + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + p(d.getMilliseconds(), 3)
+    + String.fromCharCode(97 + (lane().idx % 26)) + (++uniqSeq).toString(36);
+}
+function laneItem(pool) { return pool[lane().idx % pool.length]; }
 async function shot(page, name) {
   const file = path.join(SHOTS, name + TAG + '.png');
   await page.screenshot({ path: file, fullPage: true });
@@ -178,4 +395,4 @@ async function step(row, scenario, name, page, fn) {
   record({ row, scenario, step: name, result: ok ? 'PASS' : 'FAIL', evidence: ev, defect });
   return ok;
 }
-module.exports = { BASE, U, start, stop, login, logout, shot, record, loadState, saveState, goto, settle, errors, pickCombo, menu, atWidth, step, closeDialogs, SHOTS };
+module.exports = { BASE, U, RUN_ID, sessions, browser: () => browser, inLane, lane, uniq, laneItem, start, stop, login, logout, shot, record, loadState, saveState, goto, settle, errors, pickCombo, menu, atWidth, step, closeDialogs, SHOTS };
