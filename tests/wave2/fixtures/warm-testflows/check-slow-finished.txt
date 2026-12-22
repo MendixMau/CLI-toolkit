@@ -1,0 +1,2 @@
+(job-finished (apply (revisions 0 0) (value ((build-checked (passed #t)) ()))))
+The earlier script has ended. The script of this call was not run: send it again.

@@ -7,11 +7,13 @@
 #           `applied` word: reload (page/flow change, ~7 s), restart (domain/security, ~20 s), styling (SCSS, 0.4 s),
 #           or `fresh` (nothing to do, 0 s).
 #   check   [<row>] — the row gate on the warm server, one call: (check-build!), MxBuild on the files on disk, and
-#           (app-diagnostics 'error), the CLI's own rules. ~2-4 s after a change (the first call of a session ~45 s: MxBuild
+#           (app-diagnostics 'error 'storage), the CLI's own rules and its storage errors. ~2-4 s after a change (the first call of a session ~45 s: MxBuild
 #           starts), against 8-14 s for `mendix-gate.sh check`, and stricter: `mendix app check` never parses an access rule's
 #           XPath and never compiles Java. Field, CLI 0.9.0-beta: a rule on System.owner of an entity that stores no owner
 #           (CE0161) and a Java syntax error both read `0 errors`, exit 0, at every report level; this went red on both.
-#           PASS needs (passed #t) and no error diagnostic. Exit and GATE-LOG line (`check`) as the gate's: 0 PASS · 1 FAIL ·
+#           PASS needs exactly (passed #t) and an empty list. Refused after a git pull or checkout under the running server,
+#           which would go on checking the old model (bin/mendix-serve.sh stop, then again); a .mpr overwritten in place
+#           (cp) is not noticed. A CLI without check-build!, or an app under apps/<App>/: use bin/mendix-gate.sh. Exit and GATE-LOG line (`check`) as the gate's: 0 PASS · 1 FAIL ·
 #           2 could not run, or unsaved changes · 4 the server is held. The app does not have to run; one that does reads
 #           stale afterwards (MxBuild wrote deployment/web), so `up` reloads it.
 #   test    [<Module>|<Module.TEST_x>]... — `up`, then the native testflows on the warm app: (run-tests! 'X) per name, or
@@ -117,7 +119,7 @@ settled() {
 # held: `test` cannot reach the server; name what the client that holds it runs, in the order that tests the saved model.
 held() {
   if [ "$gate" = check ]; then
-    echo "warm-app: another client (the lead's Claude session) holds the MCP server. Run (save!), then (list (app-diagnostics 'error) (check-build!)) through mcp__mendix__apply: clean is an empty list and (build-checked (passed #t))" >&2
+    echo "warm-app: another client (the lead's Claude session) holds the MCP server. Run (save!), then $CHECK through mcp__mendix__apply: clean is exactly ((build-checked (passed #t)) ()). After a git pull or checkout under that server use bin/mendix-gate.sh check" >&2
     test_note FAULT 0; exit 4
   fi
   local f="(run-tests!)"; [ -n "$what" ] && f="(run-tests! '${what%% *})"
@@ -126,6 +128,9 @@ held() {
 }
 # test_note <result> <seconds>: the gate's log line (bin/mendix-gate.sh note()); a `test` line is no model change (gate-check 6).
 gate=test
+# The build first: an answer over 18000 characters is cut at its end, and the build verdict must not be what goes. 'storage:
+# damaged units (a copied document with its inner ids kept: CE7609), which `mendix app check` reports and a build passes.
+CHECK="(list (check-build!) (app-diagnostics 'error 'storage))"
 test_note() {
   mkdir -p "$root/docs/progress"; local g="$root/docs/progress/GATE-LOG.tsv"
   [ -f "$g" ] || printf 'time\trow\tgate\tresult\tseconds\n' > "$g"
@@ -176,17 +181,30 @@ case "${1:-}" in
     echo "warm-app: applied ${applied:-unknown} in $(( $(date +%s) - t0 )) s — $(base_url)" ;;
   check)
     gate=check; what="${2:--}"; gate_ready
-    t0=$(date +%s); out="$("$PY" "$here/mcp-call.py" apply "(list (app-diagnostics 'error) (check-build!))" --app "$name" 2>&1)"; rc=$?; settled "$out" "$rc"
-    t=$(( $(date +%s) - t0 )); case "$out" in *"HTTP 409"*) held ;; esac
-    case "$out" in *"(build-checked (passed #t))"*) built=1 ;; *"(build-checked (passed #f)"*) built=0 ;; *) built="" ;; esac
-    if [ "$rc" -ne 0 ] || [ -z "$built" ]; then echo "GATE check COULD NOT RUN: $(printf '%s' "$out" | head -c 600)"; test_note FAULT "$t"; exit 2; fi
-    errs="$(printf '%s' "$out" | grep -oE '\((diagnostic error [A-Z]+[0-9]+ #<ref [^>]*>[^"]*|compile-error "[^"]*" [0-9]+ |error )"([^"\\]|\\.)*"' | sed -E 's/^\(/  /' | awk '!seen[$0]++')"
-    if [ "$built" = 0 ] || [ -n "$errs" ]; then
-      echo "GATE check FAIL: $(printf '%s\n' "$errs" | grep -cE '^  (diagnostic|compile)-?') error(s) (MxBuild on the warm server + the CLI's rules, ${t}s)"
-      if [ -n "$errs" ]; then printf '%s\n' "$errs" | head -40; else printf '%s' "$out" | head -c 600; echo; fi
-      test_note FAIL "$t"; exit 1
+    # The CLI's rules read the server's memory. After a pull or a checkout that is the old model, and it answered clean on
+    # errors `mendix app check` finds in the files. The server writes its saves into the .mpr it opened; git puts a new file
+    # in its place, so another inode than the one bin/mendix-serve.sh recorded means the server is behind.
+    loaded="$(cat "$state/server.mpr" 2>/dev/null)"; now="$(ls -di "$mpr" | awk '{print $1}')"
+    if [ -z "$loaded" ] || [ "$loaded" != "$now" ]; then
+      [ -n "$loaded" ] && why="the model files were replaced under the MCP server (a git pull, a checkout), which still holds the old model" \
+        || why="bin/mendix-serve.sh did not record which model file this server loaded (started by an older copy, or by another tool)"
+      echo "GATE check REFUSED: $why. bin/mendix-serve.sh stop, then again; or bin/mendix-gate.sh check"; test_note REFUSED 0; exit 2
     fi
-    echo "GATE check PASS: 0 errors (MxBuild on the warm server + the CLI's rules, ${t}s)"; test_note PASS "$t" ;;
+    t0=$(date +%s); out="$("$PY" "$here/mcp-call.py" apply "$CHECK" --app "$name" 2>&1)"; rc=$?; settled "$out" "$rc"
+    t=$(( $(date +%s) - t0 )); case "$out" in *"HTTP 409"*) held ;; esac
+    # PASS is one literal answer: built, and an empty list. An error of a shape nobody foresaw is then not a pass.
+    case "$out" in
+      *"((build-checked (passed #t)) ())"*) [ "$rc" -eq 0 ] && { echo "GATE check PASS: 0 errors (MxBuild on the warm server + the CLI's rules, ${t}s)"; test_note PASS "$t"; exit 0; } ;;
+      *"(build-checked (passed #f)"*|*"(build-checked (passed #t))"*"(diagnostic error "*)
+        errs="$(printf '%s' "$out" | grep -oE '\((diagnostic error [A-Z]+[0-9]+ [^"]*|compile-error "[^"]*" [0-9]+ |error )"([^"\\]|\\.)*"' | sed -E 's/^\(/  /' | awk '!seen[$0]++')"
+        n="$(printf '%s\n' "$errs" | grep -cE '^  (diagnostic error|compile-error) ')"
+        case "$out" in *"(truncated "*|*"(cut (limit"*) n="$n or more" ;; esac
+        [ "$n" = 0 ] && n="the build failed and named no error in the model:" || n="$n error(s)"
+        echo "GATE check FAIL: $n (MxBuild on the warm server + the CLI's rules, ${t}s)"
+        if [ -n "$errs" ]; then printf '%s\n' "$errs" | head -40; else printf '%s' "$out" | head -c 600; echo; fi
+        test_note FAIL "$t"; exit 1 ;;
+    esac
+    echo "GATE check COULD NOT RUN: $(printf '%s' "$out" | head -c 600)"; test_note FAULT "$t"; exit 2 ;;
   test)
     shift; what="$*"
     for n in "$@"; do case "$n" in *[!A-Za-z0-9_.]*|-*|'') echo "warm-app: test takes module or testflow names, not '$n'" >&2; exit 2 ;; esac; done
