@@ -109,10 +109,12 @@ async function takeSeat(name) {
   }
 }
 async function signIn(page, name, pw, count = true) {   // count=false: the sign-in replaces a session already counted
+  const pass = String(pw || process.env.DEMO_PW || '');
+  if (!pass.trim()) throw new Error('no password for ' + name + ': set DEMO_PW; nothing was sent');   // a blank one costs failed sign-ins and can block the user
   for (let attempt = 0; attempt < 2; attempt++) {
     await page.goto(BASE + '/login.html', { waitUntil: 'networkidle' });
     await page.fill('#usernameInput', name);
-    await page.fill('#passwordInput', pw || process.env.DEMO_PW || '');
+    await page.fill('#passwordInput', pass);
     const answer = page.waitForResponse(r => r.url().includes('/xas/') && (r.request().postData() || '').includes('"action":"login"'), { timeout: 20000 }).catch(() => null);
     await page.click('#loginButton');
     try {
