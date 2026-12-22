@@ -1631,12 +1631,13 @@ if [ "$INSTALL" -eq 1 ] && [ "${MC_ROUTE:-0}" = 0 ]; then  # the Mendix CLI rout
   if [ -n "$MXBUILD" ] && [ -x "$MXBUILD" ] && probe_runs "$MXBUILD"; then NEED_TOOLCHAIN=0; fi
   NEED_MXCLI=0; WRONG_MXCLI=""
   PMXCLI="$(find_project_mxcli 2>/dev/null || true)"
-  if [ -n "$PROJECT_DIR" ] && [ -z "$PMXCLI" ]; then
-    NEED_MXCLI=1
-  elif [ -n "$PMXCLI" ] && _wf="$(mxtk_mxcli_wrong_format "$PMXCLI" 2>/dev/null)"; then
+  _wm="${PMXCLI:-${PROJECT_DIR:+$PROJECT_DIR/mxcli}}"  # looked at without its x bit too: chmod cannot help a foreign build
+  if [ -f "$_wm" ] && _wf="$(mxtk_mxcli_wrong_format "$_wm" 2>/dev/null)"; then
     # #728: a foreign-OS ./mxcli is as good as none. The fetch below sets it aside first, never overwrites.
-    NEED_MXCLI=1; WRONG_MXCLI="$PMXCLI"; PMXCLI=""
+    NEED_MXCLI=1; WRONG_MXCLI="$_wm"; PMXCLI=""
     note "--install: $WRONG_MXCLI is a $_wf-format program built for another OS; it will be kept as $(basename "$WRONG_MXCLI").$_wf and the right build fetched."
+  elif [ -n "$PROJECT_DIR" ] && [ -z "$PMXCLI" ]; then
+    NEED_MXCLI=1
   fi
 
   TOOLCHAIN_SKIP=""
@@ -1660,7 +1661,7 @@ if [ "$INSTALL" -eq 1 ] && [ "${MC_ROUTE:-0}" = 0 ]; then  # the Mendix CLI rout
     note "--install: $PROJECT_DIR/mxcli is the Linux build (the Dev Container's) — fine, leave it."
     note "Git Bash needs mxcli.exe next to it; fetching that now, the two coexist."
     NEED_MXCLI=1; PMXCLI=""
-  elif [ -f "$PROJECT_DIR/mxcli" ] && [ ! -x "$PROJECT_DIR/mxcli" ] && [ "$PLATFORM" != gitbash ]; then
+  elif [ -f "$PROJECT_DIR/mxcli" ] && [ ! -x "$PROJECT_DIR/mxcli" ] && [ -z "$WRONG_MXCLI" ] && [ "$PLATFORM" != gitbash ]; then
     bad "--install: mxcli in $PROJECT_DIR is present but not executable — chmod +x mxcli, re-run."
   else
     # The release assets follow one naming scheme (verified against the published releases,
@@ -2223,6 +2224,9 @@ if [ -n "$PROJECT_DIR" ]; then
       note "or from './mxcli new <Name> --version X.Y.Z --output-dir <empty folder>' — 'mxcli init'"
       note "creates no app. Run 'new' BEFORE 'init': it refuses a folder that is not empty and runs init itself."; }
     PMXCLI_PROBE=""; [ "${MC_ROUTE:-0}" = 1 ] || PMXCLI_PROBE="$(find_project_mxcli 2>/dev/null || true)"
+    # Also a file without its x bit: "chmod +x" is no remedy for a program built for another OS.
+    [ -n "$PMXCLI_PROBE" ] || [ "${MC_ROUTE:-0}" = 1 ] || [ ! -f "$PROJECT_DIR/mxcli" ] \
+      || ! mxtk_mxcli_wrong_format "$PROJECT_DIR/mxcli" >/dev/null 2>&1 || PMXCLI_PROBE="$PROJECT_DIR/mxcli"
     _wf=""; [ -n "$PMXCLI_PROBE" ] && _wf="$(mxtk_mxcli_wrong_format "$PMXCLI_PROBE" 2>/dev/null)"
     if [ -n "$_wf" ]; then
       # #728: `mxcli new` on macOS leaves a Linux ./mxcli. Say so in words, before any probe.
