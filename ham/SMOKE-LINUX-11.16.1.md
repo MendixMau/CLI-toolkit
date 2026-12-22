@@ -22,6 +22,24 @@ sign-in passwords never printed).
 
 Not run: interactive Claude Code approval of the project server; `merge!` with a conflict; `app-run.sh`; macOS.
 
+## Learnings L-16..L-25
+
+The ids that `skills/mendixcli-gotchas.md` and `project-bin/mendix-postgres-run.sh` cite. **V** = verified in this run,
+**U** = claimed, not verified here. Salvaged from the learnings record of PR #13; kept as recorded on 11.16.1.
+
+| # | Learning | Status |
+|---|---|---|
+| L-16 | Linux CLI release zip verifies (sha256 matches SHA256SUMS); `download-toolchain 11.16.1` = 820 MB download, 1.6 GB on disk, 33 s. | V |
+| L-17 | MCP works on Linux: `run-mcp-server <mpr> --http --port <p>` with `MENDIX_MCP_TOKEN`; tools `read`/`apply`; entity, microflows, published REST, page, security applied first time, <0.1 s per call. stdio not tested; Claude Code over `.mcp.json`: step 2 above. | V |
+| L-18 | JDK 25 is a hard prerequisite: check fails `CE6208 ... Java 25`, packaging fails `System Java 25 is required`. Linux fix: `apt-get install openjdk-25-jdk-headless`. | V |
+| L-19 | `run-app` ignores `MX_*` / `MXRUNTIME_*` DB settings and always uses HSQLDB. PostgreSQL worked only by editing `etc/configurations/Default.conf` in the unzipped portable package and running `bin/start`. | V |
+| L-20 | `include file("etc/Default")` in the package config is silently ignored (no logs, no admin user; errors `560`, "Security level should be set to CHECKEVERYTHING"). | V |
+| L-21 | `create-portable-package` refuses an existing output file; package 372 MB, 41-43 s. `mendix check` 1.4 s on a small app. | V |
+| L-22 | `set-security-level!` wants lowercase `'off` (else `MML2002`); demo passwords need 12+ characters (`CW8465`); the trial licence caps sessions (`402`). | V |
+| L-23 | The single-opener rule holds on 11.16.1: stop the MCP server before `check`, `run-app` and packaging (step 10 above saw both gates pass beside a server on a saved model: when in doubt, stop it). | V |
+| L-24 | `start-app!` / `run-microflow!` through MCP were not exercised in the first pass; superseded by steps 5 and 11 above. | U, then V |
+| L-25 | `mendix-container.sh` / `mendix-linux` assume macOS + arm64 (colima, fixed IP); on Linux bypass them with `MENDIX_BIN` pointing at the CLI. | V |
+
 ## Raw log
 
 The log joins several runs, named by the `===` lines. The `revisions` counters restart whenever the MCP server restarts (runs A/C share one server; later runs started a new one). Sections are in the order they were run.

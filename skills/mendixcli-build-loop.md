@@ -203,6 +203,7 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   Once before Stage 6 closes, run the journeys after a start on an EMPTY database (a fresh clone, or `(stop-app!)`
   then `(start-app!)`; a plain start while the app runs keeps the data): a fresh-clone run found an after-startup flow
   that failed there ("The password cannot be empty", exit 101) which every start on the build's own data had hidden.
+- Before any READY line or fix-round close: `learned-ham-runs.md` §4-7; a code or runtime symptom no baseline row explains: `mendixcli-traps.md`.
 - Stage 7 (greenfield = close, migration = cutover decision): `bin/mendix-gate.sh build release --keep` produces the
   portable package outside the project (path printed), makes it production-clean (DTAPMode P, no dev constant
   overrides, no model admin or debugger password) and starts it once as production would: record `GATE package start
