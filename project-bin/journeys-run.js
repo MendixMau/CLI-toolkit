@@ -3,6 +3,19 @@
 //
 //   node bin/journeys-run.js [--lanes N|auto] [--budget 5] [--restore seed | --no-restore] [--plan] [--file tests/journeys.js] [ids...]
 //
+//   node bin/journeys-run.js --module <M>|all [--lanes N]   the module-close run: every proof docs/progress/TEST-PLAN.md plans
+//
+// --module reads the plan, not the journeys file, for what is owed: each row whose Module cell names <M> (`all`: every
+// row) is one planned proof. A row with a command in its `Run` cell (a testflow gate, a restart, a row-lock race, a
+// health check: anything outside tests/journeys.js) runs after the journeys, one at a time, from the project root:
+// exit 0 = PASS, 1 = FAIL, any other exit = NOT RUN with its last line (mendix-gate.sh test: 3 = no testflow). A row
+// without one is the journey with its id. It ends on a denominator, `module-close <M>: 9 of 10 planned proofs ran
+// (journey 7 of 7, testflow 1 of 1, restart 1 of 2); ...`, names each proof NOT RUN, and exits 1 while there is one
+// (field: a build's "full" run skipped its restart, row-lock and health proofs, which lived in other files, and read
+// green). It appends {t, run, module_run, planned, ran, not_run} to tests/results.jsonl; bin/lib/obligation-check.sh
+// (journeys) reads it when the plan has a Kind column. Once per module close; after a red, run the red and the NOT RUN
+// ids alone (`node bin/journeys-run.js T-07 T-12`; a planned Run command runs by its id too): the obligation adds them up.
+//
 // The journeys file exports its journeys and what each one touches (skills/parallel-journeys.md):
 //   module.exports = { T, TAGS };                 T['T-03'] = async () => { ... }   (guard its own main: require.main === module)
 //   TAGS['T-03'] = { touches: ['stock:Newborn diapers@Main', 'stock:Baby wipes@Main'] };   shared data keys it writes or asserts on
@@ -28,7 +41,7 @@ const CAP = Number(process.env.SESSION_CAP || 6);
 const DEFAULT_MS = 60000;
 
 function parseArgs(argv) {
-  const o = { lanes: 'auto', budget: Number(process.env.SESSION_BUDGET || 5), restore: 'seed', plan: false, file: path.join(ROOT, 'tests/journeys.js'), ids: [] };
+  const o = { lanes: 'auto', budget: Number(process.env.SESSION_BUDGET || 5), restore: 'seed', plan: false, module: '', file: path.join(ROOT, 'tests/journeys.js'), ids: [] };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--lanes') o.lanes = argv[++i];
@@ -36,10 +49,12 @@ function parseArgs(argv) {
     else if (a === '--restore') o.restore = argv[++i];
     else if (a === '--no-restore') o.restore = '';
     else if (a === '--plan') o.plan = true;
+    else if (a === '--module') { o.module = argv[++i] || ''; if (!o.module || o.module.startsWith('--')) throw new Error('--module needs a module name or all'); }
     else if (a === '--file') o.file = path.resolve(argv[++i]);
     else if (a.startsWith('--')) throw new Error('unknown option ' + a);
     else o.ids.push(a);
   }
+  if (o.module && o.ids.length) throw new Error('--module takes its ids from TEST-PLAN.md: pass --module or ids, not both');
   return o;
 }
 
@@ -116,18 +131,100 @@ function mcp(kind, forms, spawn = cp.spawnSync) {
   return { ok: false, noPython: true, out: 'no Python 3 for bin/mcp-call.py: tried ' + tried.join(', ') + '; set PYTHON to one', code: null };
 }
 
-async function main() {
-  let o; try { o = parseArgs(process.argv.slice(2)); } catch (e) { console.error('journeys-run: ' + e.message); return 2; }
-  if (!fs.existsSync(o.file)) { console.error('journeys-run: no ' + path.relative(ROOT, o.file)); return 2; }
+// The planned proofs in TEST-PLAN.md: [{id, modules, kind, run}]. A table counts when its header has a Module column (the
+// rule of obligation-check.sh _ob_journeys_results_ran: Id column else the first, markdown around a cell ignored).
+// Kind (default journey) and Run are optional columns; a `|` inside a Run cell is written `\|`.
+function planRows(text) {
+  const rows = [], bare = x => x.replace(/^[\s`*]+|[\s`*]+$/g, ''); let h = null;
+  for (const ln of (text || '').split(/\r?\n/)) {
+    if (!/^\s*\|/.test(ln)) { h = null; continue; }
+    const c = ln.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/).map(x => x.trim().replace(/\\\|/g, '|'));
+    if (!h) { const l = c.map(x => bare(x).toLowerCase()), m = l.findIndex(x => x === 'module' || x === 'modules'); h = { m, id: Math.max(0, l.indexOf('id')), k: l.indexOf('kind'), r: l.indexOf('run') }; continue; }
+    if (h.m < 0 || c.every(x => /^:?-+:?$/.test(x))) continue;   // the separator is dashes in EVERY cell: a stub row's Module cell is `-`
+    // Only with a Kind column is Run a command: an older plan's own "Run" column (a date, a result) is never executed.
+    // Its cell loses its wrapping backticks and nothing else (`bash tests/lock-*` ends on a glob).
+    const run = h.k >= 0 && h.r >= 0 ? (c[h.r] || '').replace(/^(`+)([\s\S]*)\1$/, '$2').trim() : '', id = bare(c[h.id] || '');
+    if (id) rows.push({ id, modules: (c[h.m] || '').split(/[\s,;/]+/).map(x => x.replace(/[`*]/g, '')).filter(Boolean),
+      kind: ((h.k >= 0 && bare(c[h.k] || '').replace(/^[-–—]$/, '')) || 'journey').toLowerCase(), run: /^[-–—]?$/.test(run) ? '' : run });
+  }
+  return rows;
+}
+
+// --module: the module-close run (header).
+async function moduleRun(o) {
+  const planFile = path.join(ROOT, 'docs/progress/TEST-PLAN.md');
+  if (!fs.existsSync(planFile)) { console.error('journeys-run: no docs/progress/TEST-PLAN.md: --module runs what the plan names'); return 2; }
+  const all = o.module.toLowerCase() === 'all';
+  const rows = planRows(fs.readFileSync(planFile, 'utf8')).filter((r, i, a) => (all || r.modules.some(m => m.toLowerCase() === o.module.toLowerCase())) && a.findIndex(x => x.id === r.id) === i);
+  if (!rows.length) { console.error(`journeys-run: no TEST-PLAN.md row names ${all ? 'a module' : 'module ' + o.module} (a table with a Module column)`); return 2; }
+  return runProofs(o, rows, all ? 'all' : o.module);
+}
+
+// Runs planned rows, journeys first. module: the name its module_run line and headline carry; '' = a re-run of some ids.
+async function runProofs(o, rows, module) {
+  const T = loadJourneys(o, true); if (!T) return 2;
+  const why = {};
+  const js = rows.filter(r => !r.run && typeof T.T[r.id] === 'function'), cmds = rows.filter(r => r.run);
+  for (const r of rows) if (!r.run && !js.includes(r)) why[r.id] = 'no journey of that id in ' + path.relative(ROOT, o.file) + ' and no command in its Run cell';
+  if (o.plan) {
+    let rc = 0; if (js.length) rc = await main({ ...o, module: '', ids: js.map(r => r.id) });
+    cmds.forEach(r => console.log(`then ${r.id} (${r.kind}): ${r.run}`));
+    for (const id of Object.keys(why)) console.log(`NOT RUNNABLE ${id}: ${why[id]}`);
+    return rc || (Object.keys(why).length ? 1 : 0);
+  }
+  const L = harness(); if (!L) { console.error('journeys-run: no tests/lib.js (bin/init-project.sh installs it)'); return 2; }
+  let couldNot = 0; const since = new Date().toISOString();
+  if (js.length) { const rc = await main({ ...o, module: '', ids: js.map(r => r.id) }); if (rc === 2) { couldNot = 1; js.forEach(r => { why[r.id] = 'the journeys could not run (above)'; }); } }
+  for (const r of cmds) {   // after the journeys and their sign-out: a restart proof ends every session
+    const t = Date.now();
+    console.log(`journeys-run: ${r.id} (${r.kind}): ${r.run}`);
+    const x = cp.spawnSync(process.env.MXTK_BASH || 'bash', ['-c', r.run], { cwd: ROOT, encoding: 'utf8', timeout: Number(process.env.JOURNEY_TIMEOUT_MS || 900000), maxBuffer: 64 * 1024 * 1024 });
+    const text = ((x.stdout || '') + (x.stderr || '')).trimEnd(); if (text) console.log(text.split('\n').slice(-20).join('\n'));
+    const last = (text.split('\n').pop() || '').trim().slice(0, 200);
+    if (!x.error && (x.status === 0 || x.status === 1)) L.record({ row: r.id, scenario: r.kind, step: r.run.slice(0, 200), result: x.status ? 'FAIL' : 'PASS', ...(x.status ? { defect: last } : {}) });
+    else why[r.id] = (x.error ? String(x.error.message) : 'exit ' + x.status) + (last ? ': ' + last : '');
+    L.record({ note: 'proof-time', id: r.id, kind: r.kind, ms: Date.now() - t });
+  }
+  // What ran is what left a step line in this process's run: a journey that recorded no step proved nothing.
+  const file = path.join(ROOT, 'tests/results.jsonl'), seen = {};
+  for (const ln of (fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '').split('\n')) {
+    let x; try { x = JSON.parse(ln); } catch (e) { continue; }
+    if ((L.RUN_ID ? x.run === L.RUN_ID : x.t >= since) && /^(PASS|FAIL)$/.test(x.status)) seen[x.id] = seen[x.id] === 'FAIL' ? 'FAIL' : x.status;
+  }
+  const ran = rows.filter(r => seen[r.id]), notRun = rows.filter(r => !seen[r.id]), red = ran.filter(r => seen[r.id] === 'FAIL');
+  const kinds = [...new Set(rows.map(r => r.kind))].map(k => `${k} ${ran.filter(r => r.kind === k).length} of ${rows.filter(r => r.kind === k).length}`);
+  console.log(`${module ? 'module-close ' + module : 're-run'}: ${ran.length} of ${rows.length} planned proofs ran (${kinds.join(', ')}); ${ran.length - red.length} PASS, ${red.length} FAIL`);
+  for (const r of notRun) console.log(`  NOT RUN: ${r.id} (${r.kind}): ${why[r.id] || 'it recorded no PASS or FAIL step'}`);
+  if (red.length) console.log(`  red: ${red.map(r => r.id).join(', ')}: fix, then run only these ids (a fix in shared code: --module again)`);
+  if (module && !couldNot) fs.appendFileSync(file, JSON.stringify({ t: new Date().toISOString(), run: L.RUN_ID, module_run: module, planned: rows.length, ran: ran.length, not_run: notRun.map(r => r.id) }) + '\n');
+  return couldNot ? 2 : (red.length || notRun.length ? 1 : 0);
+}
+
+const harness = () => { for (const f of [path.join(ROOT, 'tests/lib.js'), path.join(__dirname, 'journeys-lib.js')]) if (fs.existsSync(f)) return require(f); return null; };
+// The journeys file's {T, TAGS}, or null after saying why not. optional: a missing file is no journeys (--module).
+function loadJourneys(o, optional) {
+  if (optional && !fs.existsSync(o.file)) return { T: {}, TAGS: {} };
+  if (!fs.existsSync(o.file)) { console.error('journeys-run: no ' + path.relative(ROOT, o.file)); return null; }
   const src = fs.readFileSync(o.file, 'utf8');
   // Requiring a file whose main runs unguarded would start a second, sequential run: refuse before require().
   if (!/module\.exports\s*=\s*\{[^}]*\bT\b|exports\.T\s*=/.test(src) || !/require\.main\s*===?\s*module/.test(src)) {
     console.error('journeys-run: ' + path.relative(ROOT, o.file) + ' must export its journeys (module.exports = { T, TAGS }) and guard its own main with `if (require.main === module)`; see skills/parallel-journeys.md');
-    return 2;
+    return null;
   }
-  const J = require(o.file); const T = J.T || {}, TAGS = J.TAGS || {};
+  const J = require(o.file); return { T: J.T || {}, TAGS: J.TAGS || {} };
+}
+
+async function main(given) {
+  let o = given; if (!o) { try { o = parseArgs(process.argv.slice(2)); } catch (e) { console.error('journeys-run: ' + e.message); return 2; } }
+  if (o.module) return moduleRun(o);
+  const J = loadJourneys(o, !given && o.ids.length > 0); if (!J) return 2;
+  const { T, TAGS } = J;
   const ids = o.ids.length ? o.ids : Object.keys(T);
   const missing = ids.filter(id => typeof T[id] !== 'function');
+  if (missing.length && !given) {   // a planned proof with a Run command, re-run by its id after a red module close
+    const pf = path.join(ROOT, 'docs/progress/TEST-PLAN.md'), rows = planRows(fs.existsSync(pf) ? fs.readFileSync(pf, 'utf8') : '');
+    if (missing.every(id => rows.some(r => r.id === id && r.run))) return runProofs(o, ids.map(id => rows.find(r => r.id === id && r.run) || { id, modules: [], kind: 'journey', run: '' }), '');
+  }
   if (missing.length) { console.error('journeys-run: no journey ' + missing.join(', ')); return 2; }
   for (const [id, t] of Object.entries(TAGS)) {
     const extra = Object.keys(t || {}).filter(k => !['touches', 'lane', 'serial'].includes(k));
@@ -138,7 +235,7 @@ async function main() {
   let budget = o.budget;
   if (!(budget >= 1)) { console.error('journeys-run: --budget must be >= 1'); return 2; }
   if (budget > CAP - 1) console.log(`journeys-run: WARN budget ${budget} leaves no spare seat under the licence cap ${CAP} (a human, a LOOK or a judge on this runtime is refused)`);
-  const L = (() => { for (const f of [path.join(ROOT, 'tests/lib.js'), path.join(__dirname, 'journeys-lib.js')]) if (fs.existsSync(f)) return require(f); return null; })();
+  const L = harness();
   const tabs = !!(L && L.inLane && L.sessions && L.sessions.mode === 'tabs');
   const probe = plan(ids, TAGS, times, ids.length);
   let n;
@@ -225,4 +322,4 @@ async function main() {
 }
 
 if (require.main === module) main().then(c => { process.exitCode = c; }, e => { console.error('journeys-run: ' + (e && e.stack || e)); process.exitCode = 2; });
-module.exports = { plan, autoLanes, parseAppUsers, parseSnapshots, parseArgs, mcp };
+module.exports = { plan, planRows, autoLanes, parseAppUsers, parseSnapshots, parseArgs, mcp };
