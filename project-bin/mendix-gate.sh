@@ -18,6 +18,8 @@
 #          PENDING (exit 3), never green. Exit 1: FAIL with each failed/errored test and its assertion message. Exit 3
 #          (a named testflow does not exist) or any other code: COULD NOT RUN (exit 2). One runtime at a time: the run
 #          uses the configuration's ports (MXTK_TEST_CONFIGURATION names one), so stop the warm app first if they clash.
+#          --row <id> | --module <Module> say what the run is for, --why "<reason>" overrules bin/test-guard.js (header
+#          there; `Test guard: on` in PROJECT.md makes it refuse). A refusal is exit 2 and writes no GATE-LOG row.
 #   upgrade <version>  `mendix app convert --target-version <version> -p` (0.0.11: --to) on the app folder, then deletes
 #          .mendix-cache/cli/cache (after an in-place convert 0.9.0-beta refused writes to the app's own modules as
 #          "imported", MML5008, until it was gone), then the check gate. A WRITE: refused while a server or another
@@ -226,12 +228,15 @@ fi
 [ -z "${MENDIX_STUDIO_PRO_ROOT:-}" ] || export MENDIX_STUDIO_PRO_ROOT
 if command -v find_project_mpr >/dev/null 2>&1; then mpr=$(find_project_mpr "$root"); else mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr "$root"/app/*.mpr 2>/dev/null | head -1)}; fi  # an older, project-edited mendix-bin.sh lacks find_project_mpr
 what=${1:-}; shift 2>/dev/null
-row="-"; keep=0; run=0; dms="#f"; body=0; tests=""; tcfg=${MXTK_TEST_CONFIGURATION:-}; nextcfg=0
+row="-"; keep=0; run=0; dms="#f"; body=0; tests=""; tcfg=${MXTK_TEST_CONFIGURATION:-}; nextcfg=0; trow=""; tmod=""; twhy=""; val=""
 for a in "$@"; do
   if [ $nextcfg = 1 ]; then tcfg=$a; nextcfg=0; continue; fi
+  case "$val" in row) trow=$a; val=""; continue ;; module) tmod=$a; val=""; continue ;; why) twhy=$a; val=""; continue ;; esac
   case "$a" in --keep) keep=1 ;; --run) run=1 ;; --domain-models) dms="#t" ;; --body) body=1 ;; --configuration) nextcfg=1 ;;
+    --row|--module|--why) val=${a#--} ;;
     *) row=$a; tests="$tests $a" ;; esac
 done
+[ -z "$val" ] || { echo "mendix-gate: --$val needs a value" >&2; exit 2; }
 command -v mendix_scm >/dev/null 2>&1 || mendix_scm() { sed 's/(diagnostics /(diagnostics-of /g'; }  # an older mendix-bin.sh: 0.0.7
 layout_scm() { sed "s|@@DOMAIN_MODELS@@|$dms|" "$(dirname "$0")/layout-app.scm" | mendix_scm; }
 if [ "$what" = layout ] && [ $body = 1 ]; then layout_scm | grep -v '^(import'; exit $?; fi  # the script for MCP apply
@@ -448,6 +453,15 @@ lock_ok() {
 do_test() {
   merge_marker test || return 1
   [ -n "${MX_TEST:-}" ] || { echo "GATE test COULD NOT RUN: this Mendix CLI has no app test (0.0.11-beta or later runs native testflows)"; note test FAULT 0; return 2; }
+  guard="$(dirname "$0")/test-guard.js"; gpid=$(cat "/proc/$$/winpid" 2>/dev/null || echo $$)  # winpid: Git Bash, where node sees the Windows pid
+  if [ -f "$guard" ] && command -v node >/dev/null 2>&1; then
+    # shellcheck disable=SC2086
+    node "$guard" begin --runner testflow --root "$root" --app "$(dirname "$mpr")" --pid "$gpid" ${trow:+--row "$trow"} ${tmod:+--module "$tmod"} ${twhy:+--why "$twhy"} -- $tests
+    [ $? -ne 3 ] || return 2
+  else
+    guard=""; grep -qiE '^[[:space:]>*-]*Test guard[[:space:]*]*:[[:space:]*`]*on' "$root/PROJECT.md" 2>/dev/null \
+      && echo "test-guard: NOT RUN (no bin/test-guard.js or no node): the testflows run unguarded"  # said only to a project that asked for it
+  fi
   out_dir=$(mktemp -d "${TMPDIR:-/tmp}/mendix-gate.XXXXXX") || return 2
   t0=$(date +%s); i=0
   while :; do
@@ -459,6 +473,8 @@ do_test() {
   t=$(( $(date +%s) - t0 ))
   j="$out_dir/tests.json"; num() { grep -oE "\"$1\"[[:space:]]*:[[:space:]]*[0-9]+" "$j" 2>/dev/null | head -1 | grep -oE '[0-9]+$'; }
   np=$(num passed); nf=$(num failed); ne=$(num errors); np=${np:-0}; nf=${nf:-0}; ne=${ne:-0}
+  res=NONE; [ $rc = 1 ] && res=FAIL; [ $rc = 0 ] && [ "$np" -ge 1 ] && [ "$nf" -eq 0 ] && [ "$ne" -eq 0 ] && res=PASS
+  [ -z "$guard" ] || node "$guard" end --root "$root" --pid "$gpid" --result "$res" --seconds "$t"
   what="${tests# }"; what=${what:-all testflows}
   case $rc in
     0) if [ "$np" -ge 1 ] && [ "$nf" -eq 0 ] && [ "$ne" -eq 0 ]; then
@@ -546,5 +562,5 @@ case "$what" in
   upgrade) do_upgrade ;;
   all) do_check || exit $?; do_build ;;
   layout) do_layout ;;
-  *) echo "usage: $0 check|build|all|layout [<row>] [--keep] [--run] [--domain-models] [--body] | test [<Module>|<Module.TEST_x>]... [--configuration <name>] | upgrade <version>" >&2; exit 2 ;;
+  *) echo "usage: $0 check|build|all|layout [<row>] [--keep] [--run] [--domain-models] [--body] | test [<Module>|<Module.TEST_x>]... [--row <id>|--module <Module>] [--why <reason>] [--configuration <name>] | upgrade <version>" >&2; exit 2 ;;
 esac
