@@ -18,7 +18,11 @@
 #          Exit 0 is not "clean": a change that opens a security gap is only a warning there (CW8437) while app check
 #          finds the CE2729 errors it causes; the check gate after apply is the verdict (0.9.0-beta, SPIKE-118).
 #   apply  lint + dry + run with (save!) last + bin/mendix-gate.sh check <row>   (no server only; refused while another
-#          writer holds <App>.mpr.lock, e.g. Studio Pro: the CLI would refuse the save with exit 7)
+#          writer holds <App>.mpr.lock, e.g. Studio Pro: the CLI would refuse the save with exit 7).
+#          A failed check puts the .mpr and mprcontents/ back as they were before the save, from a copy, never from git
+#          (other uncommitted work stays); a check that could not run (2) keeps the save. ROW_KEEP=1 keeps a failed row
+#          too: a repair of several rows on a model that already had errors. Not done under a live server, which keeps
+#          its own model in memory: a restore beneath it splits the two (0.9.0-beta: the next (save!) is MML5011).
 #   body   print the script without its import line, for the MCP tools
 #   trailer  print the commit trailers of the row, from the build plan: `Row: <row>` and `Claims: <pointers>` (its
 #          claims: block, read by _claims.sh). Commit the row with them, so row -> commit -> claims is a git query:
@@ -32,10 +36,22 @@
 root=$(cd "$(dirname "$0")/.." && pwd)
 . "$(dirname "$0")/mendix-bin.sh"; resolve_mendix_bin || true
 case "${1:-}" in lint|dry|apply) [ -x "$MENDIX" ] && { mendix_cmds 2>/dev/null || L=$(mendix_lang 2>/dev/null || echo lisp); } ;; esac  # MX_RUN/MX_LINT
+# save_model/restore_model: the .mpr and its mprcontents/ (absent in the one-file format), to and from $keep.
+save_model() {
+  keep=$(mktemp -d "${TMPDIR:-/tmp}/row-before.XXXXXX") && cp -p "$mpr" "$keep/model.mpr" || return 1
+  [ ! -d "$(dirname "$mpr")/mprcontents" ] || cp -pR "$(dirname "$mpr")/mprcontents" "$keep/mprcontents"
+}
+restore_model() {
+  _mc="$(dirname "$mpr")/mprcontents"
+  if [ -d "$keep/mprcontents" ]; then  # copy beside it first, so a full disk leaves the model whole
+    cp -pR "$keep/mprcontents" "$_mc.row$$" && rm -rf "$_mc" && mv "$_mc.row$$" "$_mc" || return 1
+  fi
+  cp -p "$keep/model.mpr" "$mpr"
+}
 RUN=${MX_RUN:-run-${L:-lisp}}; LINT=${MX_LINT:-check-${L:-lisp}}
 if command -v find_project_mpr >/dev/null 2>&1; then mpr=$(find_project_mpr "$root"); else mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr "$root"/app/*.mpr 2>/dev/null | head -1)}; fi  # an older, project-edited mendix-bin.sh lacks find_project_mpr
 what=${1:-}; r=${2:-}
-[ -n "$what" ] && [ -n "$r" ] || { sed -n '2,31p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+[ -n "$what" ] && [ -n "$r" ] || { sed -n '2,35p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 if [ "$what" = trailer ]; then
   plan="$root/architecture/build-plan.md"
   [ -f "$plan" ] || { echo "row: no $plan; no trailer" >&2; exit 1; }
@@ -71,12 +87,24 @@ case "$what" in
     if command -v mendix_lock_check >/dev/null 2>&1 && ! mendix_lock_check "$mpr"; then echo "row: nothing applied" >&2; exit 2; fi
     "$MENDIX" $LINT "$f" --mpr-file "$mpr" || exit 1
     "$MENDIX" $RUN "$mpr" "$f" --dry-run --output-limit 72000 || { echo "row: dry run failed; nothing applied" >&2; exit 1; }
-    tmp=$(mktemp "${TMPDIR:-/tmp}/row.XXXXXX") || exit 2
+    save_model || { echo "row: cannot copy the model before the save; nothing applied" >&2; rm -rf "$keep"; exit 2; }
+    tmp=$(mktemp "${TMPDIR:-/tmp}/row.XXXXXX") || { rm -rf "$keep"; exit 2; }
     { cat "$f"; echo; echo "(save!)"; } > "$tmp"
     "$MENDIX" $RUN "$mpr" "$tmp" --output-limit 72000; rc=$?; rm -f "$tmp"
+    [ $rc -eq 0 ] || rm -rf "$keep"
     [ $rc -ne 7 ] || { echo "row: another writer holds the app (exit 7: Studio Pro or an MCP server); nothing saved" >&2; exit 2; }
     [ $rc -eq 0 ] || { echo "row: run failed (exit $rc); nothing saved" >&2; exit 1; }
-    "$root/bin/mendix-gate.sh" check "$r" || exit 1
+    "$root/bin/mendix-gate.sh" check "$r"; rc=$?
+    if [ $rc -eq 1 ] && [ "${ROW_KEEP:-0}" != 1 ]; then
+      if "$root/bin/mendix-serve.sh" status >/dev/null 2>&1 || { command -v mendix_lock_check >/dev/null 2>&1 && ! mendix_lock_check "$mpr"; }; then
+        echo "row: check failed, and the app was opened meanwhile: NOT put back. Close it, then copy model.mpr and mprcontents/ back from $keep" >&2; exit 1
+      fi
+      restore_model || { echo "row: check failed and the model could not be put back; the copy from before the save is $keep" >&2; exit 1; }
+      rm -rf "$keep"; echo "row: check failed; the model is back as it was before this row (ROW_KEEP=1 keeps a failed row)" >&2; exit 1
+    fi
+    rm -rf "$keep"
+    [ $rc -ne 1 ] || { echo "row: check failed; the row stays saved (ROW_KEEP=1)" >&2; exit 1; }
+    [ $rc -eq 0 ] || { echo "row: the check could not run; the row is saved, not checked: run bin/mendix-gate.sh check $r" >&2; exit 2; }
     echo "row: commit with the row's trailers: git commit -m \"Row $r: ...\" -m \"\$(bin/row.sh trailer $r)\" -- <paths>" ;;
   *) echo "usage: $0 lint|dry|apply|body|trailer <row>" >&2; exit 2 ;;
 esac
