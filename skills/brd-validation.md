@@ -143,7 +143,7 @@ be clobbered by a later `node run.js 3` — the fresh scaffold goes to
 ### 7. Negative claims and unearned numbers
 
 Two claim shapes that read as findings and are not, from the 2026-09-02 post-mortem
-(`process/post-mortem-inverted-evidence-2026-09-02.md`), where each one was hit at least twice:
+(`upstream/process/post-mortem-inverted-evidence-2026-09-02.md`), where each one was hit at least twice:
 
 - **A negative claim** — `notImplemented`, "unrecoverable", "does not exist", "enforces nothing",
   "no row for station X". Accept it only when it names **what was searched** (which files, which

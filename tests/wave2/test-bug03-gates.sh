@@ -27,7 +27,7 @@ bad() { FAIL=$((FAIL+1)); printf '  FAIL %s\n' "$1"; }
 # no-ops here and only the content checks are under test.
 mkproj() {
   d="$WORK/$1"; mkdir -p "$d/knowledge-base/brd" "$d/knowledge-base/reports"
-  printf 'Toolkit commit: none\n\n| Stage | Decision | Status | Notes |\n|---|---|---|---|\n' > "$d/PROJECT.md"
+  printf 'Toolkit commit: none\nWaived artifact process-map: this fixture is not about the map (test-process-map-owed.sh is)\n\n| Stage | Decision | Status | Notes |\n|---|---|---|---|\n' > "$d/PROJECT.md"
   # A minimal BRD of the documented shape (brd-generation.md: modules[], useCases[]). It was `{}`
   # until Stage 2 started asking brd-report.sh which sections each BRD owes (2026-11-05).
   printf '{"id":"F001","modules":["Core"],"useCases":[]}\n' > "$d/knowledge-base/brd/F001.brd.json"

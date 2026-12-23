@@ -2,9 +2,9 @@
 
 **Applies to:** Mendix CLI 11.16; every module before it is called done, whether it was just built (runs as part of
 `module-review.md` stage 3 PROVE, a rung alongside UI/Data) or already exists and is being
-audited (runs as part of `existing-app-assurance.md` Track B, step 5).
+audited (runs as part of `upstream/skills/existing-app-assurance.md` Track B, step 5).
 **Instrument:** `playwright-cli snapshot` + `click`, driven by hand or by an agent — no new
-harness file. This is a driving procedure over the Playwright CLI (or `tests/e2e/helpers.js`), not a
+harness file. This is a driving procedure over the Playwright CLI (or `tests/lib.js`), not a
 bespoke script. The kit does not install `playwright-cli`: when `command -v playwright-cli` finds nothing, do the same
 steps in a short script on `tests/lib.js` (Playwright Node API, `:visible` locators). Per
 `skills-over-scripts.md`: run this by hand at least twice before any part of it becomes code, and
@@ -128,6 +128,6 @@ When S < N, write one line per element not swept, or the obligation reads DENOMI
   it) at the per-element grain.
 - `skills/module-review.md` — stage 3 (PROVE) is where this rung runs; stage 4 (LOOK) §4c is
   where judgement on an ambiguous PASS (right target vs. merely *a* target) gets made.
-- `tests/e2e/helpers.js` and the `playwright-cli` help: the command reference, session management, and selector rules
+- `tests/lib.js` and the `playwright-cli` help: the command reference, session management, and selector rules
   this pass is built on. This skill adds no new tooling on top of them.
 - `skills/skills-over-scripts.md` — why the verdict table lives in prose and not in a script
