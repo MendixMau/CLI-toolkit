@@ -11,6 +11,8 @@
 #          Exit 0 with a zip is not enough: a non-zero exit (0.9 says 9 for "MxBuild failed", its help says 64) or
 #          MxBuild's <out>.errors.json listing an error is FAIL. "Component Host failed to start" (MxBuild 11.18.0's
 #          web-extension host, seen on a first build) is retried once.
+#          Not a release and no --run: bin/warm-build.py first, a kept MxBuild that skips the ~30 s each new MxBuild
+#          idles. It can only PASS; whatever else it meets, this gate builds cold and that decides. MXTK_WARM_BUILD=0: off.
 #   all    check, then build.
 #   test [<Module>|<Module.TEST_x>]... [--configuration <name>]  the unit rung: `mendix app test <mpr> ... --json`
 #          (native testflows, Mendix 11.18+; builds and starts the app, ~55 s a call, so name a module, not each test).
@@ -434,7 +436,16 @@ do_build() {
   merge_marker build || return 1
   out_dir=$(mktemp -d "${TMPDIR:-/tmp}/mendix-gate.XXXXXX") || return 2
   case "$out_dir/" in "$root"/*|"$(dirname "$root")/") echo "mendix-gate: refusing an output dir in or next to the project" >&2; return 2 ;; esac
-  t0=$(date +%s); "$MENDIX" ${MX_BUILD:-create-portable-package} "$mpr" -o "$out_dir/app.zip" > "$out_dir/build.log" 2>&1; rc=$?
+  t0=$(date +%s); rc=3; how=
+  if [ "${MXTK_WARM_BUILD:-1}" != 0 ] && [ -f "$root/bin/warm-build.py" ] && [ "$(basename "$MENDIX")" != mendix-linux ]; then
+    case "$(uname -s)" in Linux|Darwin) if _py=$(find_py); then
+      if [ $run = 1 ]; then "$_py" "$root/bin/warm-build.py" stop "$mpr"  # a release package is built cold, with the memory free
+      else MENDIX="$MENDIX" "$_py" "$root/bin/warm-build.py" "$mpr" "$out_dir/app.zip" > "$out_dir/build.log" 2>&1; rc=$?
+        if [ $rc -eq 0 ]; then how=", kept MxBuild"; else sed -n 's/^warm-build: /mendix-gate: building cold: /p' "$out_dir/build.log" | cut -c1-400; fi
+      fi; fi ;;
+    esac
+  fi
+  [ $rc -eq 0 ] || { "$MENDIX" ${MX_BUILD:-create-portable-package} "$mpr" -o "$out_dir/app.zip" > "$out_dir/build.log" 2>&1; rc=$?; }
   if [ $rc -ne 0 ] && grep -q 'Component Host failed to start' "$out_dir/build.log"; then
     echo "mendix-gate: MxBuild's Component Host did not start (exit $rc); retrying once (first-build flake, MxBuild 11.18.0)"
     mv "$out_dir/build.log" "$out_dir/build-1.log"; rm -f "${out_dir:?}/app.zip" "${out_dir:?}"/*.errors.json
@@ -446,7 +457,7 @@ do_build() {
   ej=$(ls "$out_dir"/*.errors.json 2>/dev/null | head -1); nerr=0
   [ -n "$ej" ] && nerr=$(grep -cE '"severity"[[:space:]]*:[[:space:]]*"Error"' "$ej")
   if [ $rc -eq 0 ] && [ -s "$out_dir/app.zip" ] && [ "$nerr" -eq 0 ]; then
-    echo "GATE build PASS (${t}s)"; note build PASS "$t"
+    echo "GATE build PASS (${t}s$how)"; note build PASS "$t"
     prc=0
     if [ $keep = 1 ] || [ $run = 1 ]; then
       if [ $run = 1 ]; then release_strip "$out_dir/app.zip" "$out_dir/.dev-admin-pw"; else release_strip "$out_dir/app.zip"; fi
