@@ -1,5 +1,5 @@
 #!/bin/sh
-# bin/mendix-serve.sh start|stop|status|env — this project's Mendix CLI MCP server over HTTP.
+# bin/mendix-serve.sh start|stop|status|env|mcp — this project's Mendix CLI MCP server over HTTP.
 #
 # One server per project, ONE client per server (the server answers a second client with HTTP 409).
 # The server (`mendix mcp serve`; `run-mcp-server` before 0.0.11-beta) holds the .mpr open for writing: `mendix script run`
@@ -11,14 +11,21 @@
 # arm H on 7363), start is a no-op, status says running (exit 0), stop leaves it alone. Only a server this script
 # started (its pid file) is ever stopped. Token: MENDIX_MCP_TOKEN if set, else the
 # file ~/.mendix-mcp/<project dir name>.token (0600, made on first start). The token never goes to stdout.
-# .mcp.json reads ${MENDIX_MCP_URL} and ${MENDIX_MCP_TOKEN} from the environment, so start Claude Code with:
-#   eval "$(bin/mendix-serve.sh env)" && claude
+# mcp: the stdio MCP server .mcp.json names (Claude Code starts it; needs sh and Python 3 on PATH). It lists the tools with
+# no server up, and the first tool call runs `start` here: no env, no manual step (#30; bin/mcp-call.py stdio).
+# env: export lines for a client that speaks HTTP, e.g. a project whose .mcp.json still reads ${MENDIX_MCP_URL}.
 #
 # Exit codes: start 0 listening (or already), 1 did not start · stop 0 · status 0 running, 3 not running · 2 usage.
 # Fixes for earlier runs: status is an exit code, never a word to grep (a grep for "running" matched "not running");
 # the server is started as ONE backgrounded simple command with every fd redirected, so no subshell keeps the
 # caller's pipe open (a `( cd && nohup … & )` start hung `| tail` for 5 minutes).
 root=$(cd "$(dirname "$0")/.." && pwd)
+if [ "${1:-}" = mcp ]; then  # before the port check: the bridge gives a fresh clone its .mendix-port
+  for py in "${PYTHON:-}" python3 python; do  # portability-ok: interpreter probe
+    [ -n "$py" ] && "$py" -c 'import sys; sys.exit(sys.version_info[0] != 3)' >/dev/null 2>&1 && exec "$py" "$root/bin/mcp-call.py" stdio
+  done
+  echo "mendix-serve: no Python 3 for the MCP bridge" >&2; exit 1
+fi
 name=$(basename "$root")
 . "$(dirname "$0")/mendix-bin.sh"; resolve_mendix_bin || true
 case "$MENDIX" in *mendix-linux) MENDIX_STUDIO_PRO_ROOT=container ;; esac  # container mode: MxBuild lives in the container
@@ -112,5 +119,5 @@ case "${1:-}" in
       # later client got 401 (field smoke 2026-12-09). Make the token here; start reuses it.
       [ -s "$tokf" ] || (umask 077; mkdir -p "$HOME/.mendix-mcp"; openssl rand -hex 16 > "$tokf")
       echo "export MENDIX_MCP_TOKEN=\$(cat '$tokf')"; fi ;;
-  *) echo "usage: $0 start|stop|status|env" >&2; exit 2 ;;
+  *) echo "usage: $0 start|stop|status|env|mcp" >&2; exit 2 ;;
 esac

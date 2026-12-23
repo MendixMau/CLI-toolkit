@@ -1,0 +1,156 @@
+#!/usr/bin/env bash
+# Usage: bash tests/wave2/test-mcp-bridge.sh [path-to-bin/init-project.sh]
+#
+# First-run blockers #28, #30 and #34 in a project that init-project.sh writes:
+#   #28 settings.json denies force pushes and no plain push; an earlier init's plain-push deny is dropped.
+#   #30 .mcp.json's `mendix` entry, run exactly as written with no MENDIX_MCP_* set and no .mendix-port (a fresh cloud
+#       clone), answers initialize and tools/list without starting the project's server, starts it on the first
+#       tools/call, and closes its server session after every call (one client seat). An earlier init's http entry is
+#       replaced, a hand-written one kept.
+#   #34 on Linux init downloads the MxBuild `toolchain list` names, says so first; --no-toolchain, MENDIX_TOOLCHAIN and a
+#       present MxBuild skip it; a failed download is a warning and init still exits 0.
+# The CLI is a stand-in. Its `toolchain list` lines and its initialize / tools/list answers follow the real 0.9.0-beta
+# (captured 2026-12-23, tool descriptions shortened); its HTTP server refuses a second session with 409 as the real one.
+set -uo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+INIT="${1:-$HERE/../../bin/init-project.sh}"
+[ -f "$INIT" ] || { echo "SKIP: subject not found at $INIT"; exit 0; }
+PY="$(command -v python3 || command -v python)" || { echo "SKIP: no Python 3"; exit 0; }  # portability-ok: test host probe
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/mcp-bridge.XXXXXX")"
+trap '[ ! -x "$WORK/p/bin/mendix-serve.sh" ] || run_env sh "$WORK/p/bin/mendix-serve.sh" stop >/dev/null 2>&1; rm -rf "$WORK"' EXIT
+P=0; F=0
+ok()  { P=$((P+1)); echo "  ok   - $1"; }
+bad() { F=$((F+1)); echo "  FAIL - $1"; [ -n "${2:-}" ] && printf '         got: %s\n' "$2" | head -8; }
+mkdir -p "$WORK/cli" "$WORK/home" "$WORK/jdk/bin"
+printf '#!/bin/sh\necho "openjdk version \\"25.0.1\\" 2025-10-21" >&2\n' > "$WORK/jdk/bin/java"; cp "$WORK/jdk/bin/java" "$WORK/jdk/bin/javac"; chmod +x "$WORK/jdk/bin/"*
+
+cat > "$WORK/cli/server.py" <<'STUB'
+import http.server, json, os, sys
+TOOLS = {"tools": [{"name": n, "inputSchema": {"type": "object", "properties": {"script": {"type": "string"}, "app": {"type": "string"}}}} for n in ("read", "apply")]}
+def answer(m, where):
+    if m["method"] == "initialize":
+        r = {"protocolVersion": "2025-06-18", "capabilities": {"tools": {}}, "serverInfo": {"name": "mendix", "version": "0.9.0-beta"}}
+    elif m["method"] == "tools/list": r = TOOLS
+    else: r = {"content": [{"type": "text", "text": "%s ran %s" % (where, m["params"]["arguments"]["script"])}]}
+    return json.dumps({"jsonrpc": "2.0", "id": m["id"], "result": r})
+if "--http" not in sys.argv:
+    for l in sys.stdin:
+        m = json.loads(l)
+        if "id" in m: print(answer(m, "appless"), flush=True)
+    sys.exit()
+seat = []
+class H(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def out(self, code, body="", sid=None):
+        self.send_response(code); b = body.encode()
+        if sid: self.send_header("Mcp-Session-Id", sid)
+        self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+    def do_DELETE(self): seat.clear(); self.out(200)
+    def do_POST(self):
+        m = json.loads(self.rfile.read(int(self.headers["Content-Length"])) or b"{}")
+        if self.headers.get("Authorization") != "Bearer " + os.environ["MENDIX_MCP_TOKEN"]: return self.out(401, "no")
+        if m.get("method") == "initialize":
+            if seat: return self.out(409, "already has an agent connected")
+            seat.append(1); return self.out(200, answer(m, "app"), "s1")
+        if "id" not in m: return self.out(202)
+        note = json.dumps({"jsonrpc": "2.0", "method": "notifications/progress", "params": {"progress": 1}})
+        self.out(200, "data: %s\n\ndata: %s\n\n" % (note, answer(m, "app")))
+s = http.server.ThreadingHTTPServer(("127.0.0.1", int(sys.argv[sys.argv.index("--port") + 1])), H)
+print("Mendix MCP server is listening", flush=True); s.serve_forever()
+STUB
+cat > "$WORK/cli/mendix" <<STUB
+#!/bin/sh
+out=\$(printf '%s\n' "\$@" | awk 'p{print;exit} /^--output-dir\$/{p=1}'); name=\$(printf '%s\n' "\$@" | awk 'p{print;exit} /^--app-name\$/{p=1}')
+case "\$1 \${2:-}" in
+  "--help "*) printf '  app create           Create a new Mendix project\n  script run           Run a Scheme script against an app as one run\n  update               Update Mendix CLI to the latest release on its channel\n' ;;
+  "--version "*) echo "Mendix CLI 0.9.0-beta (2026-12-16, 6d45dc98dcaf)" ;;
+  "app create") mkdir -p "\$out"; "$PY" -c 'import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); c.execute("create table _MetaData(_ProductVersion text)"); c.execute("insert into _MetaData values(\"11.18.0\")"); c.commit()' "\$out/\$name.mpr" ;;
+  "script run") case " \$* " in *" - "*) cat >/dev/null ;; esac; echo "()" ;;
+  "legacy "*) echo 25 ;;
+  "toolchain list")
+    echo "warning 11.17  none             Studio Pro doesn't run on this system; run mendix toolchain find, mendix toolchain download 11.17.1 or mendix toolchain set <path>."
+    if [ -e "$WORK/have-tc" ]; then echo "ok      11.18  Mendix 11.18.0   at $WORK/toolchain/11.18.0, from $WORK/toolchains.txt"
+    else echo "warning 11.18  none             Studio Pro doesn't run on this system; run mendix toolchain find, mendix toolchain download 11.18.0 or mendix toolchain set <path>."; fi ;;
+  "toolchain download") echo "\$3" >> "$WORK/downloads"; exit \${STUB_DL_RC:-0} ;;
+  "mcp serve") echo "\$*" >> "$WORK/serves"; exec "$PY" "$WORK/cli/server.py" "\$@" ;;
+  *) echo "error: unknown command \$1" >&2; exit 2 ;;
+esac
+STUB
+chmod +x "$WORK/cli/mendix"
+run_env() { env -u MENDIX_MCP_URL -u MENDIX_MCP_PORT -u MENDIX_MCP_TOKEN -u MENDIX_ENGINE -u MENDIX_METAMODEL -u MENDIX_TOOLCHAIN -u MENDIX_STUDIO_PRO_ROOT \
+  -u MENDIX_PROJECT HOME="$WORK/home" MENDIX_JAVA_HOME="$WORK/jdk" MENDIX_BIN="$WORK/cli/mendix" "$@"; }
+init() { run_env "$@" </dev/null 2>&1; }
+fresh() { rm -rf "$WORK/$1" "$WORK/downloads"; mkdir -p "$WORK/$1"; }
+
+echo "#34 MxBuild"
+if [ "$(uname -s)" = Linux ]; then
+  fresh p; out="$(init bash "$INIT" "$WORK/p" --blank Kit)"; rc=$?
+  [ "$rc" = 0 ] && [ "$(cat "$WORK/downloads" 2>/dev/null)" = 11.18.0 ] && ok "no MxBuild: init downloads the app's 11.18.0, once" || bad "download" "rc=$rc $(cat "$WORK/downloads" 2>/dev/null) $out"
+  case "$out" in *"downloading MxBuild 11.18.0"*"820 MB"*"--no-toolchain"*"is ready"*) ok "the size and the opt-out are said first" ;; *) bad "announcement" "$out" ;; esac
+  rm -f "$WORK/downloads"; out="$(init bash "$INIT" "$WORK/p" --no-toolchain)"
+  [ ! -e "$WORK/downloads" ] && case "$out" in *"toolchain download 11.18.0"*) true ;; *) false ;; esac && ok "--no-toolchain: nothing downloaded, the command is named" || bad "--no-toolchain" "$out"
+  init MENDIX_TOOLCHAIN=/x bash "$INIT" "$WORK/p" >/dev/null; [ ! -e "$WORK/downloads" ] && ok "MENDIX_TOOLCHAIN set: skipped" || bad "MENDIX_TOOLCHAIN"
+  touch "$WORK/have-tc"; init bash "$INIT" "$WORK/p" >/dev/null; [ ! -e "$WORK/downloads" ] && ok "MxBuild present: skipped" || bad "present"
+  rm "$WORK/have-tc"; out="$(init STUB_DL_RC=13 bash "$INIT" "$WORK/p")"; rc=$?
+  [ "$rc" = 0 ] && case "$out" in *"WARNING: the MxBuild download failed (exit 13"*"init: done."*) true ;; *) false ;; esac && ok "failed download: a warning, init finishes with 0" || bad "failed download" "rc=$rc $out"
+else
+  fresh p; init bash "$INIT" "$WORK/p" --blank Kit >/dev/null; [ ! -e "$WORK/downloads" ] && ok "not Linux: no download" || bad "not Linux"
+fi
+
+echo "#28 pushes"
+denies() { "$PY" -c 'import json,sys; print("\n".join(d for d in json.load(open(sys.argv[1]))["permissions"]["deny"] if "push" in d))' "$1/.claude/settings.json" | tr -d '\r'; }
+want='Bash(git push*--force*)
+Bash(git push* -f*)'
+[ "$(denies "$WORK/p")" = "$want" ] && ok "only force pushes are denied" || bad "denies" "$(denies "$WORK/p")"
+fresh q; mkdir "$WORK/q/.claude"; echo '{"permissions":{"deny":["Bash(git push:*)"]}}' > "$WORK/q/.claude/settings.json"
+echo '{"mcpServers":{"mendix":{"type":"http","url":"${MENDIX_MCP_URL}","headers":{"Authorization":"Bearer ${MENDIX_MCP_TOKEN}"}}}}' > "$WORK/q/.mcp.json"
+init bash "$INIT" "$WORK/q" >/dev/null
+[ "$(denies "$WORK/q")" = "$want" ] && ok "an earlier init's plain-push deny is dropped" || bad "old deny" "$(denies "$WORK/q")"
+grep -q 'Never\*\*: `git push`' "$WORK/p/CLAUDE.local.md" && bad "CLAUDE.local.md still forbids every push" || ok "the agent rule forbids force pushes, not every push"
+
+echo "#30 .mcp.json"
+grep -q MENDIX_MCP_URL "$WORK/q/.mcp.json" && bad "an earlier init's http entry stayed" || ok "an earlier init's http entry is replaced"
+fresh r; echo '{"mcpServers":{"mendix":{"type":"http","url":"http://127.0.0.1:9/mcp"}}}' > "$WORK/r/.mcp.json"
+init bash "$INIT" "$WORK/r" >/dev/null; grep -q '127.0.0.1:9' "$WORK/r/.mcp.json" && ok "a hand-written entry is kept" || bad "hand-written entry"
+rm -f "$WORK/p/.mendix-port" "$WORK/serves"
+cat > "$WORK/client.py" <<'CLIENT'
+import json, os, re, subprocess, sys
+p, serves = sys.argv[1:]
+e = json.load(open(p + "/.mcp.json"))["mcpServers"]["mendix"]
+exp = lambda s: re.sub(r"\$\{(\w+):-([^}]*)\}", lambda m: os.environ.get(m[1]) or m[2], s)
+c = subprocess.Popen([exp(e["command"])] + [exp(a) for a in e["args"]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, cwd=p)
+def ask(i, method, params={}):
+    c.stdin.write((json.dumps({"jsonrpc": "2.0", "id": i, "method": method, "params": params}) + "\n").encode()); c.stdin.flush()
+    notes = 0
+    while True:
+        m = json.loads(c.stdout.readline())
+        if m.get("id") == i: return m, notes
+        notes += 1
+http = lambda: open(serves).read().count("--http") if os.path.exists(serves) else 0
+print("discover", ask("probe", "server/discover", {"_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28"}})[0].get("error", {}).get("code"))
+print("init", ask(0, "initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "t", "version": "1"}})[0]["result"]["serverInfo"]["name"])
+c.stdin.write(b'{"jsonrpc":"2.0","method":"notifications/initialized"}\n')
+print("tools", ",".join(t["name"] for t in ask(1, "tools/list")[0]["result"]["tools"]), "servers", http())
+for i in (2, 3):
+    m, n = ask(i, "tools/call", {"name": "read", "arguments": {"script": "(apps)"}})
+    print("call", m["result"]["content"][0]["text"], "notes", n, "servers", http())
+r = subprocess.run([sys.executable, p + "/bin/mcp-call.py", "read", "(x)"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+print("script", r.returncode, r.stdout.decode().strip())
+c.stdin.close(); print("exit", c.wait(20))
+CLIENT
+out="$(run_env CLAUDE_PROJECT_DIR="$WORK/p" "$PY" "$WORK/client.py" "$WORK/p" "$WORK/serves" 2>&1 | tr -d '\r')"
+has() { case "$out" in *"$1"*) ok "$2" ;; *) bad "$2" "$out" ;; esac; }
+has "discover -32601" "Claude Code's session-less probe is refused, so it falls back to initialize"
+has "init mendix" "no env, no port, no server: the entry answers initialize"
+has "tools read,apply servers 0" "read and apply are listed before any project server runs (no .mpr lock)"
+has "call app ran (apps) notes 1 servers 1" "the first call starts the server and runs there; progress is passed on"
+[ "$(printf '%s\n' "$out" | grep -c 'servers 1')" = 2 ] && ok "the second call reuses that server" || bad "reuse" "$out"
+has "script 0 app ran (x)" "bin/mcp-call.py works beside the open bridge (no 409)"
+has "exit 0" "the bridge ends when the client closes stdin"
+[ -s "$WORK/p/.mendix-port" ] && ok "a fresh clone gets its .mendix-port" || bad ".mendix-port"
+run_env sh "$WORK/p/bin/mendix-serve.sh" stop >/dev/null 2>&1; mv "$WORK/p/app/Kit.mpr" "$WORK/Kit.away"
+out="$(printf '%s\n' '{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"read","arguments":{"script":"(x)"}}}' | run_env sh "$WORK/p/bin/mendix-serve.sh" mcp 2>/dev/null)"
+case "$out" in *'"isError": true'*"no .mpr in"*) ok "no app: the call answers with the reason, the bridge stays up" ;; *) bad "no app" "$out" ;; esac
+
+echo "test-mcp-bridge: $P passed, $F failed"
+[ "$F" -eq 0 ]
