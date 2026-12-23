@@ -125,7 +125,8 @@ SCM
   "$MENDIX" $MX_RUN "$m" "$c/run.scm" >/dev/null || return 1
   # shellcheck disable=SC2086
   set=$("$MENDIX" $MX_RUN "$m" "$c/read.scm" 2>&1)
-  grep -qF 'secrets-left-empty (Sec.ClientSecret Sec.OnlyHere)' <<<"$out" || { echo "the two secret constants are not named"; return 1; }
+  # The CLI lists the constants in no fixed order.
+  grep -qE 'secrets-left-empty \((Sec\.ClientSecret Sec\.OnlyHere|Sec\.OnlyHere Sec\.ClientSecret)\)' <<<"$out" || { echo "the two secret constants are not named"; return 1; }
   grep -qF 'plain-value' <<<"$set" || { echo "the plain constant's value is not in MicroflowConstants"; return 1; }
   case "$out$set" in *smoke-s3cr3t*) echo "the secret's value was copied or printed"; return 1 ;; esac
   echo "PASS run-settings.scm: 2 secret constants named and left empty, 1 plain value written"
