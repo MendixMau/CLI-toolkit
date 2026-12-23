@@ -4,10 +4,11 @@
 # mendix-merge.sh names what `mendix legacy merge` lost, also after the merge marker was deleted. The CLI stand-in replays
 # real 0.9.0-beta output (fixtures/mendix-merge/CAPTURE.md): each stand-in .mpr holds the name of its captured dump, and
 # `legacy merge` puts the captured result in MINE with the exit code and marker the CLI gave.
-#   C   control: with the marker gone, mendix-gate.sh check PASSes on the merge that lost a role mapping
+#   C   control: after a hand merge with the marker gone, mendix-gate.sh check PASSes on the lost role mapping
 #   per layout (single tree, .mpr under app/; both in a folder with a space):
 #   L   loss: exit 1, both lost items named, the mapping's FIX form, MINE's own removal not reported, MINE's copy whole
 #   V   verify of that result with the marker deleted: still 1; of the repaired one: 0
+#   G   marker deleted: mendix-gate.sh check FAILs on mendix-merge-pending until verify exits 0
 #   N   clean merge, with a mapping THEIRS removed on purpose: 0
 #   S   both sides set one property: 1, BOTH; --accept <key>: 0
 #   F   could not: merge exit 129, a dump that fails, a dump that is no JSON, a marker already there: 2, never 0
@@ -46,6 +47,7 @@ mk() {  # mk <case> <dir of the .mpr>: a project with MINE, and BASE and THEIRS 
   echo base > "$WORK/o/base/App.mpr"; echo "$1-theirs" > "$WORK/o/theirs/App.mpr"; echo "$1-mine" > "$WORK/o/before.mpr"
 }
 B="$WORK/o/base/App.mpr"; T="$WORK/o/theirs/App.mpr"; O="$WORK/o/before.mpr"
+gate() { sh "$WORK/my app/bin/mendix-gate.sh" check r1 >/dev/null 2>&1; g=$?; }
 M() { out=$(sh "$WORK/my app/bin/mendix-merge.sh" "$@" 2>&1); rc=$?; }
 MAP="LOST 06b6f31f THEIRS project security > user role 'User': moduleRoles ModB.Clerk added, not in the result"
 
@@ -53,7 +55,7 @@ grep -q '^mendix app check: diagnostics: 0 errors' "$FX/loss-check.txt" && grep 
   && ok "captures: the merge had a conflict, app check said 0 errors" || bad "captures"
 mk loss .; echo loss-result > "$ad/App.mpr"
 out=$(sh "$WORK/my app/bin/mendix-gate.sh" check r1 2>&1); rc=$?
-[ $rc = 0 ] && ok "C control: marker gone, mendix-gate.sh check PASSes on the lossy merge" || bad "C (rc $rc)" "$out"
+[ $rc = 0 ] && ok "C control: hand merge, marker gone, mendix-gate.sh check PASSes on the lossy merge" || bad "C (rc $rc)" "$out"
 
 for lay in . app; do
   mk loss "$lay"; M "$B" "$ad/App.mpr" "$T"
@@ -65,12 +67,15 @@ for lay in . app; do
   k=$(ls -d "$ad"/.mendix-cache/merge-before.*/ 2>/dev/null | head -1)
   [ -n "$k" ] && [ "$(cat "$k/App.mpr")" = loss-mine ] && [ -f "$k/mprcontents/u.mxunit" ] && ! ls -d "$ad"/.mendix-cache/merge-work.* >/dev/null 2>&1 \
     && ok "$lay L5 MINE from before is kept with its mprcontents, the dumps are gone" || bad "$lay L5" "$(ls -R "$ad/.mendix-cache" 2>&1)"
-  rm -f "$ad/modeler-merge-marker"; M verify "$B" "$O" "$T" "$ad/App.mpr"
+  rm -f "$ad/modeler-merge-marker"; gate
+  [ $g = 1 ] && [ -s "$ad/mendix-merge-pending" ] && ok "$lay G1 marker deleted: the gate still FAILs" || bad "$lay G1 (gate $g)"
+  M verify "$B" "$O" "$T" "$ad/App.mpr"
   [ $rc = 1 ] && has "$out" "$MAP" && ok "$lay V1 marker deleted: verify still exits 1 and names it" || bad "$lay V1 (rc $rc)" "$out"
   echo loss-repaired > "$ad/App.mpr"; M verify "$B" "$O" "$T" "$ad/App.mpr"
   [ $rc = 0 ] && has "$out" "MERGE VERIFIED" && ok "$lay V2 repaired: 0" || bad "$lay V2 (rc $rc)" "$out"
+  gate; [ $g = 0 ] && [ ! -e "$ad/mendix-merge-pending" ] && ok "$lay G2 verify's 0 clears it: the gate PASSes" || bad "$lay G2 (gate $g)"
   mk clean "$lay"; M "$B" "$ad/App.mpr" "$T"
-  [ $rc = 0 ] && has "$out" "MERGE PASS" && ! has "$out" LOST && ok "$lay N clean merge, THEIRS' own removal applied: 0" || bad "$lay N (rc $rc)" "$out"
+  [ $rc = 0 ] && has "$out" "MERGE PASS" && ! has "$out" LOST && [ ! -e "$ad/mendix-merge-pending" ] && ok "$lay N clean merge, THEIRS' own removal applied: 0" || bad "$lay N (rc $rc)" "$out"
   mk same "$lay"; M "$B" "$ad/App.mpr" "$T"; key=$(printf '%s\n' "$out" | awk '/^LOST .* BOTH /{print $2}')
   [ $rc = 1 ] && [ -n "$key" ] && has "$out" "constant 'Note': defaultValue changed, MINE changed it too" && ok "$lay S1 same property: 1, BOTH" || bad "$lay S1 (rc $rc)" "$out"
   M verify --accept "$key" "$B" "$O" "$T" "$ad/App.mpr"
@@ -79,9 +84,12 @@ done
 
 mk loss app
 export MERGE_RC=129; M "$B" "$ad/App.mpr" "$T"; unset MERGE_RC
-[ $rc = 2 ] && has "$out" "COULD NOT MERGE" && ok "F1 merge exit 129: 2" || bad "F1 (rc $rc)" "$out"
+[ $rc = 2 ] && has "$out" "COULD NOT MERGE" && [ ! -e "$ad/mendix-merge-pending" ] && ok "F1 merge exit 129: 2, no merge left open" || bad "F1 (rc $rc)" "$out"
 export DUMP_BAD=loss-theirs; M verify "$B" "$O" "$T" "$ad/App.mpr"; unset DUMP_BAD
 [ $rc = 2 ] && has "$out" "COULD NOT COMPARE" && ok "F2 a dump fails: 2" || bad "F2 (rc $rc)" "$out"
+export DUMP_BAD=loss-result; M "$B" "$ad/App.mpr" "$T"; unset DUMP_BAD; rm -f "$ad/modeler-merge-marker"; gate
+[ $rc = 2 ] && [ $g = 1 ] && ok "F2b merged but not compared: 2, the gate FAILs" || bad "F2b (rc $rc, gate $g)" "$out"
+rm -f "$ad/mendix-merge-pending"; echo loss-mine > "$ad/App.mpr"
 export DUMP_CUT=loss-theirs; M verify "$B" "$O" "$T" "$ad/App.mpr"; unset DUMP_CUT
 [ $rc = 2 ] && has "$out" "COULD NOT COMPARE" && ok "F3 a dump cut short: 2" || bad "F3 (rc $rc)" "$out"
 : > "$ad/modeler-merge-marker"; M "$B" "$ad/App.mpr" "$T"

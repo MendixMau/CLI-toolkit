@@ -16,7 +16,7 @@ from a really older project (the older versions were faked in the metadata), mac
 
 | Seen | Do |
 |---|---|
-| `bin/mendix-merge.sh` exits 1 (`LOST` lines), `mendix legacy merge` exits 2 ("Conflicts found during merging"; 0.0.7: "1 conflict left in <MINE>, which keeps mine's side"), or a `modeler-merge-marker` file next to the `.mpr` | STOP. MINE kept its own value, or its whole document: a role mapping of THEIRS can be gone with no line that says so. `mendix app check` still says 0 errors, a CLI `(save!)` keeps the marker; `bin/mendix-gate.sh` check and build FAIL while it is there. It is gitignored, so deleting it, a commit or a fresh clone turns every gate green over the loss: `bin/mendix-merge.sh verify` first (below). A `BOTH` item is the owner's choice; the way back is the copy the script printed |
+| `bin/mendix-merge.sh` exits 1 (`LOST` lines), `mendix legacy merge` exits 2 ("Conflicts found during merging"; 0.0.7: "1 conflict left in <MINE>, which keeps mine's side"), or a `modeler-merge-marker` file next to the `.mpr` | STOP. MINE kept its own value, or its whole document: a role mapping of THEIRS can be gone with no line that says so. `mendix app check` still says 0 errors, a CLI `(save!)` keeps the marker; `bin/mendix-gate.sh` check and build FAIL while it is there. `bin/mendix-merge.sh verify` first (below). A `BOTH` item is the owner's choice; the way back is the copy the script printed |
 | `(storage)` says `read-only "Save once to convert this project to 11.12.0 (MPR v2)."` (or 11.17.0), `mendix app check` prints `Read-only: Save once …`, a write fails MML5012 `(reason needs-upgrade)` | STOP before any write. The upgrade save is one-way: an owner decision, recorded in PROJECT.md. Show them `(save-plan)` first (it names the units rewritten, the values not carried and the backup folder) |
 | `mendix app check` exits 1 "was written by Mendix 11.20.0; Mendix CLI reads projects up to 11.17.0. Pass --force-newer …" (`script run` exit 6) | STOP. A newer project is refused. `--force-newer` opens it read-only and its findings are not trustworthy (the faked 11.20.0 copy showed 11 CE7701 the same app at 11.16.1 does not). Get a CLI that matches |
 | A module import exits 0 and `mendix app check` then shows CE7710 / CE8812 / CE0136 | Wrong order: dependencies were missing. Restore the target from git or its copy, then import the dependencies first |
@@ -54,8 +54,14 @@ from a really older project (the older versions were faked in the metadata), mac
   STOP row, with each lost item. Exit 2: it could not merge or compare; that is not a pass.
   Failure it names: both sides map a new module role to `User`; the merge keeps MINE's app security, `app check` says 0
   errors, and THEIRS' people cannot open their module (`LOST … user role 'User': moduleRoles ModB.Clerk added, not in the result`).
-- After a STOP, re-apply the LOST items (`FIX` lines are Scheme forms), then run the `verify` line it printed until it exits 0. Only then
-  delete `modeler-merge-marker`, run the gate and commit. `--accept <key>` is for an item the owner gave up.
+- **After a merge by hand, a green gate proves nothing.** The CLI's `modeler-merge-marker` is in the app's `.gitignore`: a commit, a
+  fresh clone or a delete drops it, and `bin/mendix-gate.sh` then PASSes with THEIRS' changes gone. `bin/mendix-merge.sh` leaves
+  `mendix-merge-pending` beside the `.mpr` instead, which git does show; check, build and test FAIL until `verify` exits 0
+  and clears it.
+- After a STOP, re-apply the LOST items (`mendix script run <mpr> -e` with the `FIX` forms, the MCP server or Studio Pro; not
+  `bin/row.sh apply`, whose gate fails here and undoes the row), then run the `verify` line it printed until it exits 0. Only then
+  delete `modeler-merge-marker`, run the gate and commit. `--accept <key>` is for an item the owner gave up. Going back
+  instead: put the printed copy of MINE and its `mprcontents/` back, and delete both files.
 - A merge someone else made, or one whose marker is gone: `bin/mendix-merge.sh verify <base> <mine-before> <theirs> <merged>`, the first
   three from git, before further edits.
 - What merges clean (0.9.0-beta, blank apps): different modules, a menu item each, an entity or attribute each, a new

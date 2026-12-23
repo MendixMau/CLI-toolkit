@@ -250,6 +250,11 @@ mkdir -p "$root/docs/progress"; glog="$root/docs/progress/GATE-LOG.tsv"
 note() { printf '%s\t%s\t%s\t%s\t%s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$row" "$1" "$2" "$3" >> "$glog"; }
 
 merge_marker() {  # merge_marker <gate>: FAIL (one line + a GATE-LOG note) while the .mpr's dir holds the marker
+  # mendix-merge-pending: bin/mendix-merge.sh (the only writer) found a loss or did not finish; the CLI's own marker is gitignored
+  if [ -e "$(dirname "$mpr")/mendix-merge-pending" ]; then
+    echo "GATE $1 FAIL: unresolved merge: $(dirname "$mpr")/mendix-merge-pending exists. Run the bin/mendix-merge.sh verify line it printed (exit 0 clears it), or put MINE's copy back and delete the file: skills/mendixcli-existing-app.md"
+    note "$1" FAIL 0; return 1
+  fi
   [ -e "$(dirname "$mpr")/modeler-merge-marker" ] || return 0
   echo "GATE $1 FAIL: unresolved merge: $(dirname "$mpr")/modeler-merge-marker exists (mendix merge left a conflict that mendix check cannot see). Resolve it in Studio Pro, or restore the .mpr from git and delete modeler-merge-marker, then re-run: skills/mendixcli-existing-app.md"
   note "$1" FAIL 0; return 1

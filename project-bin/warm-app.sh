@@ -139,6 +139,10 @@ test_note() {
 
 # gate_ready: what `check` and `test` need first: no unresolved merge, a server that answers, a model with nothing unsaved.
 gate_ready() {
+  if [ -e "$app/mendix-merge-pending" ]; then
+    echo "GATE $gate FAIL: unresolved merge: $app/mendix-merge-pending exists. Run the bin/mendix-merge.sh verify line it printed (exit 0 clears it), or put MINE's copy back and delete the file: skills/mendixcli-existing-app.md"
+    test_note FAIL 0; exit 1
+  fi
   if [ -e "$app/modeler-merge-marker" ]; then
     echo "GATE $gate FAIL: unresolved merge: $app/modeler-merge-marker exists. Resolve it in Studio Pro, or restore the .mpr from git and delete modeler-merge-marker, then re-run: skills/mendixcli-existing-app.md"
     test_note FAIL 0; exit 1

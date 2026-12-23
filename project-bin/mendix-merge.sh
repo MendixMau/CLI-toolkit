@@ -9,6 +9,9 @@
 # clone lose it.
 #   merge   copies MINE (.mpr + mprcontents/) to <MINE's folder>/.mendix-cache/merge-before.*/ first and leaves it there:
 #           it is the way back, and the <mine-before> of `verify`. Then merges, then compares.
+#   While something is lost or not compared, a file `mendix-merge-pending` stands beside the result; mendix-gate.sh and warm-app.sh
+#   FAIL on it. Unlike the CLI's marker it is not gitignored, so it survives a commit. A merge or `verify` that exits 0 clears
+#   it. Only this script writes it: after a hand merge nothing remembers the loss.
 #   verify  only compares (reads, writes no model): a result merged earlier or elsewhere, marker or no marker. Run it before
 #           further edits of the merged app: a later edit of something a side changed reads as a loss.
 # Compared on `dump-mpr` of the four models, element by element: each addition, removal and changed property since
@@ -19,8 +22,11 @@
 # Exit: 0 nothing lost, and the merge reported no conflict (verify: nothing lost) · 1 STOP: something is lost, or the merge
 #       reported a conflict · 2 could not merge or could not compare (never read it as clean).
 # Named by: skills/mendixcli-existing-app.md, "Diff and merge two copies" (every merge goes through this script).
-# Run on Mendix CLI 0.9.0-beta, 0.0.11-beta and 0.0.7-beta, Linux x64, blank apps only, no real project yet: the merge took 4.5 s,
-# the comparison 11 s on top (tests/wave2/fixtures/mendix-merge/CAPTURE.md). macOS and Git Bash are unrun.
+# Field run 2026-12-23, a copy of a private multi-module app (Mendix 11.18, 16 modules, 1205 units, 36 MB), CLI 0.9.0-beta, Linux x64:
+# 36 and 41 changes with no overlap but a role mapping on one user role: exit 1, that mapping named and nothing else;
+# marker deleted: verify 1, gate FAIL; the FIX form applied: verify 0, app check 0 errors. The same without the mappings:
+# exit 0, no false loss. Merge 6 s, comparison 22 s on top (blank app: 4.5 s and 11 s, also on 0.0.11 and 0.0.7;
+# tests/wave2/fixtures/mendix-merge/CAPTURE.md). macOS and Git Bash are unrun.
 . "$(dirname "$0")/mendix-bin.sh"
 die() { echo "mendix-merge: $*" >&2; exit 2; }
 usage() { sed -n '2,3p' "$0" | sed 's/^# /usage: /' >&2; exit 2; }
@@ -49,16 +55,17 @@ mkdir -p "$rdir/.mendix-cache" || die "cannot write in $rdir"
 work=$(mktemp -d "$rdir/.mendix-cache/merge-work.XXXXXX") || die "cannot write in $rdir/.mendix-cache"
 trap 'rm -rf "$work"' EXIT; trap 'exit 2' HUP INT TERM
 
-mrc=0; before=$mine
+mrc=0; before=$mine; pend="$rdir/mendix-merge-pending"
 if [ $mode = merge ]; then
-  [ ! -e "$rdir/modeler-merge-marker" ] || die "$rdir/modeler-merge-marker: MINE still holds an unresolved merge; finish that one first. Nothing merged"
+  for f in "$pend" "$rdir/modeler-merge-marker"; do [ ! -e "$f" ] || die "$f: MINE still holds an unresolved merge; finish that one first. Nothing merged"; done
   mendix_lock_check "$mine" || die "nothing merged"
   keep=$(mktemp -d "$rdir/.mendix-cache/merge-before.XXXXXX") && before="$keep/$(basename "$mine")" && cp -p "$mine" "$before" \
     && { [ ! -d "$rdir/mprcontents" ] || cp -pR "$rdir/mprcontents" "$keep/mprcontents"; } || die "cannot copy MINE; nothing merged"
   echo "MINE as it was before the merge: $before"
+  echo "bin/mendix-merge.sh merged into $(basename "$mine"), not verified yet: skills/mendixcli-existing-app.md" > "$pend" || die "cannot write $pend; nothing merged"
   "$MENDIX" ${MX_LEGACY:-} merge "$base" "$mine" "$theirs" > "$work/merge.txt" 2>&1; mrc=$?
   tr -d '\r' < "$work/merge.txt"
-  case $mrc in 0|2) ;; *) die "COULD NOT MERGE (mendix merge exit $mrc). MINE's copy from before is $before" ;; esac
+  case $mrc in 0|2) ;; *) rm -f "$pend"; die "COULD NOT MERGE (mendix merge exit $mrc). MINE's copy from before is $before" ;; esac
 fi
 
 again="$0 verify '$base' '$before' '$theirs' '$res'"
@@ -200,9 +207,10 @@ PYEOF
 crc=$?
 case $crc in 0|1) ;; *) die "COULD NOT COMPARE. Retry: $again" ;; esac
 if [ $crc -eq 1 ]; then
-  echo "MERGE STOP: $res lacks the LOST items above, whatever mendix app check says. Re-apply each (the FIX lines, a script row, or Studio Pro), let the owner choose for BOTH, or go back to $before. Then: $again (after verify, --accept <key>,... for what the owner gave up). Do not commit or delete modeler-merge-marker before that exits 0."
+  echo "MERGE STOP: $res lacks the LOST items above, whatever mendix app check says. Re-apply each (mendix ${MX_RUN:-script run} <mpr> -e with the FIX forms, the MCP server, or Studio Pro; not bin/row.sh apply, whose gate fails until this is done and undoes it) and let the owner choose for BOTH, or copy $before and its mprcontents back and delete $pend. Then: $again (after verify, --accept <key>,... for what the owner gave up). Do not commit or delete modeler-merge-marker before that exits 0."
   exit 1
 fi
+rm -f "$pend"
 if [ $mrc -eq 2 ]; then
   echo "MERGE STOP: mendix merge reported a conflict, but every change is in $res. Look at it in Studio Pro, or with the owner's word delete $rdir/modeler-merge-marker, then run bin/mendix-gate.sh check."
   exit 1
