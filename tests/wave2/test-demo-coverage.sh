@@ -75,6 +75,29 @@ for case in "402|The current license does not allow more users to sign in.|block
 done
 head -1 "$WORK/out.txt" | grep -q ' of 3 roles' && ok "the refused role still counts in the role denominator" || bad "head: $(head -1 "$WORK/out.txt")"
 
+echo "== D7: coverage counts only on a proven fresh start =="
+# The base address and lists are the captured run's; results.jsonl is the captured canary run (fixtures/module-close).
+MCR="$(dirname "$FX")/module-close/close-full.results.jsonl"
+node - "$DC" "$WORK" "$MCR" "$WORK/req.json" > "$WORK/d7.txt" 2>&1 <<'EOF'
+const [dc, work, results, reqFile] = process.argv.slice(2), fs = require('fs'), path = require('path');
+const { freshness, render } = require(dc), run = JSON.parse(fs.readFileSync(reqFile, 'utf8'));
+const recs = fs.readFileSync(results, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)).filter(r => r.status);
+const ts = recs.map(r => Date.parse(r.t)), iso = n => new Date(n).toISOString();
+const before = iso(Math.min(...ts) - 1000), after = iso(Math.max(...ts) + 1000), now = Math.max(...ts) + 60000;
+const rd = path.join(work, 'rd'); fs.mkdirSync(rd);
+fs.writeFileSync(path.join(rd, '.judge-app'), `BASE=http://localhost:41001\nHTTP_PORT=41001\nSTARTED=${after}\n`);
+const t = (name, f, code, re) => { const r = render({ ...run, fresh: f }); console.log((r.code === code && re.test(r.text) ? 'ok ' : 'bad ') + name + (r.code === code && re.test(r.text) ? '' : ': ' + r.code + ' ' + r.text.split('\n')[2])); };
+t('no --started: NOT PROVEN, exit 1', freshness('', run.base, results, now), 1, /NOT proven fresh[\s\S]*fresh start: NOT PROVEN — no --started[\s\S]*RESULT: FAIL/);
+t(`tests ran after the start: NOT PROVEN, names all ${recs.length}`, freshness(before, run.base, results, now), 1, new RegExp('NOT PROVEN — ' + recs.length + ' test step'));
+t('started after the last test: yes, exit 0', freshness(after, run.base, results, now), 0, /fresh start: yes[\s\S]*RESULT: PASS/);
+t('a judge-app.sh run-dir gives the time', freshness(rd, 'http://localhost:41001', results, now), 0, /fresh start: yes — started .*judge-app\.sh/);
+t('a run-dir of another app: NOT PROVEN', freshness(rd, 'http://localhost:41999', results, now), 1, /is not the one started there/);
+t('a word instead of a time: NOT PROVEN', freshness('yes', run.base, results, now), 1, /neither a judge-app\.sh run-dir nor an ISO time/);
+fs.writeFileSync(path.join(work, 'notfresh.txt'), render({ ...run, fresh: freshness('', run.base, results, now) }).text);
+EOF
+[ "$(grep -c '^ok ' "$WORK/d7.txt")" = 6 ] || bad "D7 $(grep -v '^ok ' "$WORK/d7.txt" | head -3)"
+while IFS= read -r l; do case "$l" in ok*) ok "D7 ${l#ok }" ;; esac; done < "$WORK/d7.txt"
+
 echo "== D5: countLists on the captured page HTML =="
 { node - "$DC" "$FX/html" <<'EOF'
 const [dc, dir] = process.argv.slice(2);
@@ -124,6 +147,8 @@ l="$(line)"; case "$l" in *"(1 waived)"*) ok "O5 waived with a reason: not owed 
 render "$WORK/nd.json" >/dev/null; cp "$WORK/out.txt" "$P/docs/progress/demo-coverage.txt"; rm -f "$P/PROJECT.md"
 printf '# PROJECT.md\n\nEntry mode: requirements-driven\n' > "$P/PROJECT.md"
 l="$(line)"; case "$l" in *FAIL*"RESULT: FAIL"*) ok "O6 a page NOT DONE, no empty list (RESULT: FAIL): FAIL, not a false PASS" ;; *) bad "O6 expected FAIL: $l" ;; esac
+cp "$WORK/notfresh.txt" "$P/docs/progress/demo-coverage.txt"
+l="$(line)"; case "$l" in *FAIL*"fresh start: NOT PROVEN"*) ok "O6b every list filled but the start not proven fresh: FAIL, and says why" ;; *) bad "O6b expected FAIL: $l" ;; esac
 D=' (derived by gate-check on 2026-12-16; re-run it rather than editing this line).'
 for st in 3 5; do
   printf '# PROJECT.md\n\nEntry mode: requirements-driven\n\n## Current stage\n\n**Stage %s — Build**, in progress%s\n' "$st" "$D" > "$P/PROJECT.md"

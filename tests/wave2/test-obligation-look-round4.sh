@@ -137,7 +137,7 @@ shot "$P/design/ui-reviews/shots/login-390.png"
 report "$P" "<p>WIREFRAME-MATCH: Core.Home = match</p><p>theme.login (signed out)</p><p>PROOF-OF-LOOK: theme.login@1280 = shots/login-1280.png</p><p>PROOF-OF-LOOK: theme.login@390 = shots/login-390.png</p>"; O="$(ob "$P")"
 case "$(row "$O" look)" in *PASS*"2 of 2"*) ok "L5 shots at 1280 and 390: discharged" ;; *) bad "L5" "$(row "$O" look)" ;; esac
 
-# L6: a FAULT on a module must not hide the owed sign-in unit (Dispute read "0 of 10", naming none).
+# L6: a FAULT on a module must not hide the owed sign-in unit (SampleAppE read "0 of 10", naming none).
 P="$(mkp l6)"; cp "$FX/login-sampleappb.html" "$P/theme/web/login.html"; report "$P" "$DIV"; O="$(ob "$P")"
 case "$(rows "$O" look)" in *FAULT*"ALSO NOT DONE: theme.login"*"SIGN-IN PAGE OWED: theme.login"*) ok "L6 FAULT still names the owed theme.login unit and its remedy" ;; *) bad "L6" "$(rows "$O" look)" ;; esac
 
@@ -177,8 +177,8 @@ O="$(ob "$P")"
 case "$(row "$O" brief)" in *FAULT*"1 of 2 discharged"*"BUILT WITHOUT A BRIEF: Packing(1 row script(s) applied, no brief)"*) ok "B1 SampleAppA shape: Core's brief (pack box open) PASS, Packing built without one FAULT" ;; *) bad "B1" "$(rows "$O" brief)" ;; esac
 rm -f "$P/scripts/08-packing-domain.scm"; O="$(ob "$P")"
 case "$(row "$O" brief)" in *PENDING*"NOT DONE: Packing"*) ok "B2 no rows applied yet: PENDING" ;; *) bad "B2" "$(rows "$O" brief)" ;; esac
-{ echo "# Module Brief — Packing"; echo; cat "$FX/brief-dispute-CardOps.md"; } > "$P/architecture/modules/Packing/module-brief.md"; O="$(ob "$P")"
-case "$(rows "$O" brief)" in *"READY-CHECK OPEN: Packing(6 of 8 Ready-check boxes ticked"*) ok "B3 Dispute's open folder-plan box: not ready" ;; *) bad "B3" "$(rows "$O" brief)" ;; esac
+{ echo "# Module Brief — Packing"; echo; cat "$FX/brief-sampleappe-CardOps.md"; } > "$P/architecture/modules/Packing/module-brief.md"; O="$(ob "$P")"
+case "$(rows "$O" brief)" in *"READY-CHECK OPEN: Packing(6 of 8 Ready-check boxes ticked"*) ok "B3 SampleAppE's open folder-plan box: not ready" ;; *) bad "B3" "$(rows "$O" brief)" ;; esac
 rm -f "$P/architecture/modules/Packing/module-brief.md"
 printf '# Build plan\n\n## Module brief — Packing\n\n' > "$P/architecture/build-plan.md"; cat "$FX/brief-sampleappa-Core.md" >> "$P/architecture/build-plan.md"; O="$(ob "$P")"
 case "$(row "$O" brief)" in *PASS*"2 of 2"*) ok "B4 a '## Module brief — <M>' section in build-plan.md counts" ;; *) bad "B4" "$(rows "$O" brief)" ;; esac

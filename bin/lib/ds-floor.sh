@@ -11,14 +11,14 @@
 # = Stage 3 is being decided now = owed. A token edited in Stage 5, or an uncommitted ds.css, changes
 # nothing about which projects owe it: the file's own date is never read.
 #
-# FIELD EVIDENCE (Dec 2026, 13 builds measured). The judge rated KYB and PlantOps UI good; the fast
+# FIELD EVIDENCE (Dec 2026, 13 builds measured). The judge rated KYB and SampleAppD UI good; the fast
 # builds whose pages ignored their wireframes (X1, EquipmentLoans) had a design system of 51-77 lines.
 # Lines are not the point; what was missing was: status colours as fg/bg pairs (X1 had one colour per
 # status, so badges were text), and any rule for numbers in a grid (no right-aligned amounts anywhere,
 # so every grid read 30000 left-aligned). Measured with this script's groups (colours, status tokens,
-# spacing, type, table rules, numeric alignment) on the committed ds.css of 13 builds: kyb, plantops,
-# fleetfield, pr-lean2, purchase-requests (its Stage 3 file, unchanged since) and purchase-requests-lean
-# pass; x1-nobar fails status; x4-lean, x4-lean2, x3-uikit, sampleappa, dispute and sampleappb
+# spacing, type, table rules, numeric alignment) on the committed ds.css of 13 builds: kyb, sampleappd,
+# sampleappc, pr-lean2, purchase-requests (its Stage 3 file, unchanged since) and purchase-requests-lean
+# pass; x1-nobar fails status; x4-lean, x4-lean2, x3-uikit, sampleappa, sampleappe and sampleappb
 # fail numeric alignment (tests/wave2/fixtures/ds-floor/CAPTURE.md).
 #
 # Groups and floors (a token counts by its value or by its use, so a project's own naming is free):

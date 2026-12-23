@@ -54,6 +54,9 @@ P2, and P1 when it is a role's main task page (X1 judge J-01: request detail, ap
 two-column cards and line-item table). P1 also when a role cannot complete its task. Failure it prevents: the same
 stock grid filed P1 by one judge and P2 by two others (X2, 2026-12-16), so the UI grade flipped on the severity call.
 
+**Rubric against spec.** Where a person CONFIRMED in `PROJECT.md` that the spec wins over a line here, grade by that
+decision and cite it. An undecided conflict is graded by this rubric and named as one in the finding.
+
 **Aspect grade** (the renderer enforces the ceiling; the judge may grade lower, never higher):
 
 | Grade | Ceiling rule |
@@ -65,6 +68,35 @@ stock grid filed P1 by one judge and P2 by two others (X2, 2026-12-16), so the U
 
 **Verdict (owner's bar): DEMO-READY = all six aspects at least good AND 0 P1.** Anything else is
 NOT DEMO-READY, with the blocking findings listed first. An aspect not judged is NOT DEMO-READY (unmeasured).
+
+## The pre-judge gate (the lead's, before release, video or polish)
+
+**Real incident (2026-12-23).** A build reported "all green" and made a demo video; only then did a judge ask the
+questions below. Video excellent; works, UI and testing poor; REJECT with 3 P1: the documented start left 38 of 54 lists
+empty, a stock sign-in page the spec asked for broke this rubric, and three checks behind "all green" were failing.
+
+**When the plan is written** (Stage 4, `brd-to-build-plan.md` Step 5): compare each of the six aspects below, and any
+rubric the project was given, with the BRDs and the spec. A line on which they disagree is a decision row in
+`PROJECT.md`, asked like any other. End with the line `Rubric vs spec: 6 of 6 aspects compared, <k> conflicts` in `PROJECT.md`.
+Failure: the spec named the identity provider's own sign-in page, UI check 3 calls a stock page P1, and nobody saw it.
+
+**After the final unhappy pass**, agents that did not build the app (test-agent, review-agent) do this, in this order:
+1. Start the release package with the command the README documents, on an **empty** database.
+2. Before any test: `node bin/demo-coverage.js --started <run-dir of judge-app.sh, or the ISO time of the start>`. 0 lists
+   empty without a reason in `tests/demo-coverage-skip.tsv`. Tests fill lists, so a count after them proves nothing.
+3. **works** (aspect 3): main-process steps done as the real role, of steps.
+4. **ui** (aspect 1, checks 1 to 3): pages without a P1, of pages built.
+5. **testing** (aspect 4, checks 1 to 3): `node bin/journeys-run.js --module all`, then the role probes and the race:
+   checks passed, of checks.
+
+Write one line in `docs/progress/STAGE6-CLOSE.md` (one per app in a multi-app project):
+`pre-judge: works 9 of 9, ui 20 of 20, testing 3 of 3, 0 P1, commit 1a2b3c4`
+Any shortfall: fix, rebuild, start again at 1. Enforced: `gate-check.sh <project> 6` holds Stage 6 without the line, fails
+it when the app changed after that commit, and counts every TEST-PLAN suite itself; `bin/judge-video.js` refuses to record.
+The judge treats the line as a claim (rule 1) and repeats the work.
+
+**"All green" needs its counts.** A status claim quotes N/N per test-plan suite (the `Kind` column) from the run on the
+release commit. Wrong: `Tests: all green`. Right: `Tests: all green: journey 29/29, restart 1/1, lock 2/2 (1a2b3c4)`.
 
 ## Before you start: your own runtime
 
@@ -139,7 +171,7 @@ UI check 1 read PASS at "1280/900/390" while the 900 px compare sat in `notRun`.
 
 ### 3. Does it work (`works`)
 **Demo data first**: as each role on the seeded runtime, every inbox, list and dashboard panel its menu opens has
-items (`project-bin/demo-coverage.js`, installed as `bin/demo-coverage.js`, where the project has it; else count by hand, N of M pages). Each empty
+items (`project-bin/demo-coverage.js --started <run-dir>`, installed as `bin/demo-coverage.js`, where the project has it; else count by hand, N of M pages). Count right after the start, before any journey runs. Each empty
 list = P1 in `works` unless `tests/demo-coverage-skip.tsv` gives a reason; the report or counts are the evidence.
 Failure: the CFO's empty inbox graded the UI poor (pr-lean2 judge 4).
 Pick the **main business process** from the BRDs/use cases (write which and why). Run it start to finish on the
@@ -186,6 +218,7 @@ the BRD names = P1. Evidence: one shot per step, `works-<nn>-<role>-<step>.png`.
 | demo-polish.js | `bin/judge-video.js` | `docs/judge/video/` |
 
 ### 5. Demo video (`video`)
+Last of the six to run: write `judge.json` with its `commit` and `ui`, `works` and `testing` graded first, or the recorder may refuse.
 Write `docs/judge/video/script.json` (format: header of `bin/judge-video.js`): the main process as each key role,
 one take per role, plus one unhappy take. Run `node bin/judge-video.js docs/judge/video/script.json`. It writes
 `<take>.webm`, an `.mp4` when ffmpeg exists (else says so) and `video.json` with steps done of steps planned per

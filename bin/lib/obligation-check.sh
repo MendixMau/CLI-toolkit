@@ -23,7 +23,7 @@
 #            positive control row FINDING). Counted in the roll-up; never changes an exit code.
 #   WAIVED   the register says this one is out of scope, with a reason
 #   ADOPTED  the project joined the pipeline above this obligation's stage
-#   NOT YET DUE  final-look, demo-coverage and integrity only: gate-check's derived Current stage has not reached its from-stage
+#   NOT YET DUE  final-look, demo-coverage, integrity and resume only: gate-check's derived Current stage has not reached its from-stage
 #   N/A      this project is not running the pipeline at all (a-la-carte; existing-app-assurance.md)
 #   ADVISORY must-haves only: the register says `Must-haves: advisory` (written once by
 #            sync-project.sh for a project already past Stage 5); shown, never counted
@@ -274,9 +274,166 @@ _ob_modules() {
 # an app owes nothing for modules nobody is building. The ledger and the scripts name only pages
 # this change wrote (review of #787).
 #
+# HAM KIT (#40): the Mendix CLI route writes neither of the first two. Its build scripts are the row
+# scripts scripts/*.scm, so `(create-page! ...)` there is read before the *.mdl statements
+# (_ob_scm_pages). Those pages also count when a planned scope exists: a module this build gave a page
+# and no brief is owed by name (_ob_modules only sees briefs).
+#
 # Sets _OB_BUILT_PAGES (Module.Page lines, unique) and _OB_BUILT_SRC (where they came from), or
 # _OB_BUILT_SRC="" with _OB_BUILT_MPR=1 when a model exists but no source could count its pages.
 # _OB_BUILT_SCRIPTS is the number of *.mdl build scripts found (build evidence, see below).
+# _ob_scm_pages <root> → sets _OB_SCM_PAGES (Module.Page lines) from the row scripts in scripts/*.scm (root,
+# app/, apps/*/). The last statement on a page decides, in script order (9-x before 10-x), so a removed page is
+# not owed; text in a string or a comment (; and #| |#) is no statement. What it saw and could not place is said
+# out loud, never dropped:
+#   _OB_SCM_UNRES   words for a page whose module, name or document type the script computes
+#   _OB_SCM_SUB     scripts under scripts/<dir>/ that create pages; those folders held drafts in the field builds
+# Forms, from the field builds' scripts (names invented; tests/wave2/fixtures/scm-pages/):
+#   (create-page! 'Shop 'Home …)                       (create-page! (folder 'Catalog "…") 'Item_Edit …)
+#   (define fp (create-folder! f "Pages")) … (create-page! fp 'Line_Edit …)
+#   (create-page! cpg '(page ItemOverview …))          (create-list-page! 'Catalog.Item … '(name Item_Overview))
+#   (copy-document! 'Catalog.Item_Overview (car (filter (lambda (m) (eq? (qualified-name m) 'Shop)) (modules))) "Items")
+#   (create-document! fp '(Pages$Page (name "Home") …))
+#   (remove-element! 'Shop.Home), (remove-element! 'MyFirstModule), (rename! (ref 'Shop.Home 'Page) "Start")
+# A copied document counts as a page when its source is one, its source is named like one, or a script uses the
+# copy as one; else it is a word in _OB_SCM_UNRES.
+# Cost: linear in the script text. No statement is searched for further than 12 lines past its first.
+_OB_SCM_PAGES=""; _OB_SCM_UNRES=""; _OB_SCM_SUB=""; _OB_SCM_DONE=""
+_ob_scm_pages() {
+  local root="$1" t f out
+  [ "$_OB_SCM_DONE" = "$root" ] && return 0
+  _OB_SCM_DONE="$root"; _OB_SCM_PAGES=""; _OB_SCM_UNRES=""; _OB_SCM_SUB=""
+  local files=()
+  for t in "$root" "$root/app" "$root"/apps/*; do
+    [ -d "$t/scripts" ] || continue
+    while IFS= read -r f; do [ -s "$f" ] && files+=("$f"); done <<< "$(
+      for f in "$t"/scripts/*.scm; do printf '%s\n' "$f"; done | LC_ALL=C awk '
+        { n = $0; sub(/^.*\//, "", n); k = ""
+          while (match(n, /[0-9]+/)) { d = substr(n, RSTART, RLENGTH); while (length(d) < 12) d = "0" d
+            k = k substr(n, 1, RSTART - 1) d; n = substr(n, RSTART + RLENGTH) }
+          print k n "\t" $0 }' | LC_ALL=C sort | cut -f2-)"
+    f="$(find "$t/scripts" -mindepth 2 -name '*.scm' -type f -exec grep -lE '^[^;]*\((create-page!|create-list-page!|copy-document!|create-document!)' {} + 2>/dev/null | sed "s#^$t/##" | LC_ALL=C sort)"
+    [ -n "$f" ] && _OB_SCM_SUB="$_OB_SCM_SUB${_OB_SCM_SUB:+$'\n'}$f"
+  done
+  [ "${#files[@]}" -gt 0 ] || return 0
+  out="$(LC_ALL=C awk '
+    function trim(s) { sub(/^[ \t]+/, "", s); return s }
+    function word(s) { return match(s, /^[A-Za-z0-9_]+/) ? substr(s, 1, RLENGTH) : "" }
+    # the rest of s after its first expression (a token or a balanced list; strings hold no parens here)
+    function after(s,   d, p) {
+      if (substr(s, 1, 1) != "(") { sub(/^[^ \t()]+/, "", s); return trim(s) }
+      while (match(s, /[()]/)) { p = substr(s, RSTART, 1); s = substr(s, RSTART + 1); if (p == "(") d++; else if (--d == 0) return trim(s) }
+      return ""
+    }
+    # (… (qualified-name m) (quote X) …): the module picked by name out of (modules)
+    function picked(s,   e) {
+      e = substr(s, 1, length(s) - length(after(s)))
+      return match(e, /\(qualified-name [^ ()]+\)[ \t]+\047[A-Za-z0-9_]+/) ? substr(e, RSTART + index(substr(e, RSTART), "\047"), RSTART + RLENGTH - RSTART - index(substr(e, RSTART), "\047")) : ""
+    }
+    # the module a container expression names: a quoted module, a folder in it, or a variable holding one
+    function container(s,   v) {
+      s = trim(s)
+      while (match(s, /^\((create-folder!|folder|ref)[ \t]+/)) s = trim(substr(s, RLENGTH + 1))
+      if (substr(s, 1, 1) == "\047") return word(substr(s, 2))
+      if (substr(s, 1, 1) == "(") return picked(s)
+      if (match(s, /^[^ \t()]+/)) { v = substr(s, 1, RLENGTH); if (v in V) return V[v] }
+      return ""
+    }
+    # a name argument: a quoted symbol or a string
+    function named(s) { return s ~ /^[\047"]/ ? word(substr(s, 2)) : "" }
+    function more(i, rest,   j) { for (j = i + 1; j <= i + 12 && j <= nl; j++) { if (RAW[j]) { T[j] = code(T[j]); RAW[j] = 0 } rest = rest " " T[j] } return trim(rest) }
+    function put(m, n, what) { if (m != "" && n != "") st[m "." n] = "owe"; else unres[n != "" ? n : what ":" short] = 1 }
+    function flush(   i, s, rest, m, n, k, a, src, carry) {
+      split("", V); short = file; sub(/^.*\//, "", short); carry = ""
+      for (i = 1; i <= nl; i++) {
+        if (carry == "" && RAW[i]) continue
+        s = carry T[i]; carry = ""
+        if (!any(s)) continue
+        if (s ~ /\(define[ \t]+[^ \t()]+[ \t]*$/) { carry = s " "; continue }
+        while (match(s, KW)) {
+          k = substr(s, RSTART, RLENGTH); rest = substr(s, RSTART + RLENGTH); s = rest
+          if (k ~ /^\(create-page!/) {
+            rest = more(i, rest); m = container(rest); rest = after(rest)
+            if (match(rest, /^[\047\140]\(page[ \t]+/)) n = word(substr(rest, RLENGTH + 1)); else n = named(rest)
+            put(m, n, "computed-name")
+          } else if (k ~ /^\(create-list-page!/) {
+            rest = more(i, rest); if (substr(rest, 1, 1) != "\047") { put("", "", "list-page"); continue }
+            m = word(substr(rest, 2)); n = word(substr(rest, length(m) + 3))
+            if (match(rest, /\(name[ \t]+/)) n = word(substr(rest, RSTART + RLENGTH)); else n = n "_list_page"
+            put(m, n, "list-page")
+          } else if (k ~ /^\(copy-document!/) {
+            rest = more(i, rest); src = ""; if (match(rest, /^\047[A-Za-z0-9_]+\.[A-Za-z0-9_]+/)) src = substr(rest, 2, RLENGTH - 1)
+            rest = after(rest); m = container(rest); n = named(after(rest))
+            if (m == "" || n == "") put(m, n, "copy-document!")
+            else if (st[src] == "owe" || src ~ /_(Overview|NewEdit|New|Edit|View|Details?|List|Select|Home|Page)$/) put(m, n)
+            else copy[m "." n] = 1
+          } else if (k ~ /^\(create-document!/) {
+            rest = more(i, rest); m = container(rest); rest = after(rest)
+            if (rest !~ /^[\047\140]\(/) { put("", "", "create-document!"); continue }
+            if (rest !~ /^[\047\140]\(Pages\$Page[ \t]/) continue
+            n = ""; if (match(rest, /\(name[ \t]+"?/)) n = word(substr(rest, RSTART + RLENGTH))
+            put(m, n, "create-document!")
+          } else if (k ~ /^\(remove-element!/ || k ~ /^\(rename!/) {
+            rest = more(i, rest); sub(/^\(ref[ \t]+/, "", rest)
+            if (k ~ /remove/ && substr(rest, 1, 1) == "(") { m = picked(rest); rest = "" }
+            else { if (substr(rest, 1, 1) != "\047") continue; m = word(substr(rest, 2)); rest = substr(rest, length(m) + 2) }
+            if (m == "") continue
+            if (k ~ /remove/ && rest !~ /^\./) { for (a in st) if (index(a, m ".") == 1) st[a] = "drop"; continue }
+            n = word(substr(rest, 2)); if (!((m "." n) in st) || st[m "." n] != "owe") continue
+            if (k ~ /remove/) { st[m "." n] = "drop"; continue }
+            if (match(rest, /^[^"]*"[A-Za-z0-9_]+"/)) { a = substr(rest, 1, RLENGTH - 1); sub(/^[^"]*"/, "", a); st[m "." n] = "drop"; st[m "." a] = "owe" }
+          } else if (k ~ /^\(define[ \t]/) {
+            n = k; sub(/^\(define[ \t]+/, "", n); m = n; sub(/[ \t].*$/, "", n)
+            if (k ~ /\(car$/) { m = picked("(car" more(i, rest)); if (m != "") V[n] = m; else delete V[n] }
+            else { sub(/^.*\047/, "", m); V[n] = m }
+          } else { n = k; sub(/[ \t].*$/, "", n); m = container(more(i, rest)); if (m != "") V[n] = m; else delete V[n] }
+        }
+      }
+      nl = 0; str = 0; blk = 0; split("", RAW)
+    }
+    # may the line hold a statement? index(), because every regex pass costs seconds per 10 MB on macOS awk
+    function any(l) { return index(l, "(create-") || index(l, "folder") || index(l, "(define") || index(l, "copy-document!") || index(l, "remove-element!") || index(l, "(rename!") }
+    # the line as code: comments out, strings kept without parens and quotes
+    function code(l,   o, c, x) {
+      o = ""
+      while (l != "") {
+        if (blk) { if (!match(l, /\|#|#\|/)) return o; if (substr(l, RSTART, 1) == "|") blk--; else blk++; l = substr(l, RSTART + 2); continue }
+        if (str) { if (match(l, /^([^"\\]|\\.)*"/)) { x = substr(l, 1, RLENGTH); l = substr(l, RLENGTH + 1); str = 0 } else { x = l; l = "" }
+          gsub(/[()\047\140]/, " ", x); o = o x; continue }
+        if (!match(l, /[";]|#\||#\\/)) return o l
+        c = substr(l, RSTART, 1); o = o substr(l, 1, RSTART - 1)
+        if (c == ";") return o
+        if (c == "\"") { o = o "\""; str = 1; l = substr(l, RSTART + 1); continue }
+        if (substr(l, RSTART + 1, 1) == "|") blk = 1; else { l = substr(l, RSTART + 3); continue }
+        l = substr(l, RSTART + 2)
+      }
+      return o
+    }
+    BEGIN { KW = "[^ \t()]+[ \t]+\\((create-folder!|folder)[ \t]|\\(define[ \t]+[^ \t()]+[ \t]+(\047[A-Za-z0-9_]+|\\(car)|\\((create-page!|create-list-page!|copy-document!|create-document!|remove-element!|rename!)([ \t]|$)" }
+    FNR == 1 { flush(); file = FILENAME }
+    { l = $0; nl++; RAW[nl] = 0; if (substr(l, length(l)) == "\r") l = substr(l, 1, length(l) - 1)
+      # a line that names no statement and leaves no string or comment open is only cleaned when a statement above reads on into it
+      if (str || blk || any(l) || index(l, ";") || index(l, "\\") || index(l, "#|")) l = code(l)
+      else if (index(l, "\"")) { if (split(l, Q, "\"") % 2) RAW[nl] = 1; else l = code(l) }
+      T[nl] = l
+      if (index(l, "\047")) R[++nr] = l }
+    END { flush()
+      for (n in unres) left += (n !~ /:/)
+      for (n in copy) left++
+      # a computed container still says its module where a script names Module.Page; a copy its type where one uses it as a page
+      if (left) for (i = 1; i <= nr; i++) { s = R[i]
+        while (match(s, /[^ \t(]*[ \t]*\047[A-Za-z0-9_]+\.[A-Za-z0-9_]+/)) { a = substr(s, RSTART, RLENGTH); s = substr(s, RSTART + RLENGTH)
+          k = a; sub(/[ \t]*\047.*$/, "", k); sub(/^[^\047]*\047/, "", a); n = a; sub(/^[^.]*\./, "", n)
+          if (n in unres) { st[a] = "owe"; gone[n] = 1 }
+          if ((a in copy) && k ~ /^(allow-page!|show-page-action|set-home-page!)$/) { st[a] = "owe"; delete copy[a] } } }
+      for (n in unres) if (!(n in gone)) print "?\t" n
+      for (n in copy) print "?\t" n "(copy)"
+      for (a in st) if (st[a] == "owe") print a }' "${files[@]}" 2>/dev/null | LC_ALL=C sort -u)"
+  _OB_SCM_PAGES="$(printf '%s\n' "$out" | grep -v '^?' | sed '/^$/d')"
+  _OB_SCM_UNRES="$(printf '%s\n' "$out" | sed -n 's/^?[[:space:]]*//p' | tr '\n' ' ' | sed 's/ $//')"
+  return 0
+}
+
 _OB_BUILT_PAGES=""; _OB_BUILT_SRC=""; _OB_BUILT_MPR=0; _OB_BUILT_DONE=""; _OB_BUILT_SCRIPTS=0; _OB_BUILT_ROOTS=""
 _ob_built_pages() {
   local root="$1" mode="${2:-}" t f roots
@@ -294,6 +451,10 @@ _ob_built_pages() {
   done
   _OB_BUILT_PAGES="$(printf '%s' "$_OB_BUILT_PAGES" | sed '/^$/d' | LC_ALL=C sort -u)"
   if [ -n "$_OB_BUILT_PAGES" ]; then _OB_BUILT_SRC=".claude/loop/look/owed.tsv"; return 0; fi
+
+  # HAM KIT (#40): the pages the row scripts create
+  _ob_scm_pages "$root"
+  if [ -n "$_OB_SCM_PAGES" ]; then _OB_BUILT_PAGES="$_OB_SCM_PAGES"; _OB_BUILT_SRC="create-page! in scripts/*.scm"; return 0; fi
 
   # 2. page statements in *.mdl scripts. Pruned: VCS, dependencies, Mendix build output and the
   # toolkit's own loop state — none of them is a build script, and deployment/ can be huge.
@@ -358,6 +519,11 @@ _ob_built_scope() {
     { t += $1; m++; o = o (m > 1 ? ", " : "") $2 " " $1 }
     END { printf "%d page(s) built in %d module(s) (%s)", t, m, o }')"
 }
+
+# _ob_first <n> — stdin lines as "a, b, c", at most n of them, then "+k more".
+_ob_first() { awk -v n="$1" 'NR <= n { o = o (NR > 1 ? ", " : "") $0 } END { if (NR > n) o = o ", +" (NR - n) " more"; print o }'; }
+# _ob_pages_in <pages> <modules> → the Module.Page lines whose module is in the list.
+_ob_pages_in() { printf '%s\n' "$1" | awk -F. -v u="$(printf '%s' "$2" | tr '\n' ' ')" 'BEGIN { n = split(u, a, " "); for (i = 1; i <= n; i++) M[a[i]] = 1 } $1 in M'; }
 
 # Does the artifact exist for this unit? Echoes the file that discharges it, or nothing.
 _ob_find() {
@@ -554,9 +720,9 @@ _ob_negative_verdict() {
       if [ "${e:-0}" -gt 0 ]; then
         printf 'FAIL:%s empty list line(s), first: %s' "$e" "$(grep -m1 '^empty: ' "$2" | cut -c8-100)"; return 0
       fi
-      # No empty list, but the report itself says FAIL (a page or role NOT DONE): the mark says no.
+      # No empty list, but the report itself says FAIL (a page or role NOT DONE, a start not proven fresh): the mark says no.
       grep -q '^RESULT: FAIL' "$2" 2>/dev/null || return 1
-      printf 'FAIL:RESULT: FAIL with no empty list, first: %s' "$(grep -m1 '^NOT DONE: ' "$2" | cut -c11-100)"
+      printf 'FAIL:RESULT: FAIL with no empty list, first: %s' "$(grep -m1 -E '^(NOT DONE: |fresh start: NOT PROVEN)' "$2" | sed 's/^NOT DONE: //' | cut -c1-100)"
       return 0 ;;
     integrity)  # project-bin/integrity-lib.js: `fail: <action> <case> — <why>` per failed case; line 1 also counts invariants
       local f k n
@@ -678,8 +844,31 @@ _ob_denom_shortfall() {
 # or rebase, a shallow clone), the order of the stamps cannot be measured, so the last stamp in
 # the file is returned, as before: picking an older resolvable stamp instead would report STALE
 # on a report this checker cannot actually date (review of #321).
+#
+# A STAMP, NOT A MENTION (L19). Reports also talk about stamps: "<h2>Resolved since VALID AT 1a2b3c4</h2>",
+# "Replaces the round-2 report (VALID AT 1a2b3c4)", "was valid at 1a2b3c4". Every one was read as a stamp and
+# the newest hash won, so an old review quoting a newer commit read as current. A stamp (forms measured over the
+# field builds' reports) is one of:
+#   VALID AT: <hash>   with the colon, at the start of a line, after a tag, or after a separator (· . , | *)
+#   VALID AT <hash>    without it, in the same places, and nothing after the hash on that line or in that tag
+#                      (what integrity-lib.js and demo-coverage.js write)
+# In a report that holds a stamp, _ob_stamped prints the mentions as "VALID-AT", which no reader below matches.
+# A report with only mentions is left as it is: unread, it would never go stale, which is quieter, not stricter.
+# final-look, which must be stamped, asks _ob_has_stamp.
+_ob_mark_stamps() {
+  tr -d '\r' < "$1" 2>/dev/null | LC_ALL=C sed -E \
+    -e 's/(^|[^[:alnum:][:space:](`"'"'"'])([[:space:]]*)VALID[[:space:]]+AT:[[:space:]]*([0-9a-fA-F]{7,40})([^[:alnum:]]|$)/\1\2@@STAMP@@\3\4/g' \
+    -e 's/(^|>)([[:space:]]*)[Vv][Aa][Ll][Ii][Dd][[:space:]]+[Aa][Tt]:[[:space:]]*([0-9a-fA-F]{7,40})([^[:alnum:]]|$)/\1\2@@STAMP@@\3\4/g' \
+    -e 's/(^|[^[:alnum:][:space:](`"'"'"'])([[:space:]]*)VALID[[:space:]]+AT[[:space:]]+([0-9a-fA-F]{7,40})([[:space:]]*(<|$))/\1\2@@STAMP@@\3\4/g'
+}
+_ob_has_stamp() { [ "$(_ob_mark_stamps "$1" | grep -c '@@STAMP@@')" -gt 0 ]; }
+_ob_stamped() {
+  if _ob_has_stamp "$1"; then
+    _ob_mark_stamps "$1" | LC_ALL=C sed -E -e 's/([Vv][Aa][Ll][Ii][Dd])[[:space:]]+([Aa][Tt])/\1-\2/g' -e 's/@@STAMP@@/VALID AT: /g'
+  else tr -d '\r' < "$1" 2>/dev/null; fi
+}
 _ob_valid_at_stamps() {
-  tr -d '\r' < "$1" 2>/dev/null \
+  _ob_stamped "$1" \
     | grep -oiE 'VALID[[:space:]]+AT:?[[:space:]]*[0-9a-f]{7,40}' \
     | grep -oiE '[0-9a-f]{7,40}$'
 }
@@ -817,7 +1006,7 @@ _ob_look_proof_broken() {
   # grep -o emits matches left to right within a line, lines in order: a minified one-line
   # report sections the same way as a pretty-printed one.
   local tokens
-  tokens="$(tr -d '\r' < "$hit" | grep -oiE 'VALID[[:space:]]+AT:?[[:space:]]*[0-9a-f]{7,40}|PROOF-OF-LOOK:[[:space:]]*[^=<]+=[[:space:]]*[^<>[:space:]]+')"
+  tokens="$(_ob_stamped "$hit" | grep -oiE 'VALID[[:space:]]+AT:?[[:space:]]*[0-9a-f]{7,40}|PROOF-OF-LOOK:[[:space:]]*[^=<]+=[[:space:]]*[^<>[:space:]]+')"
   entries="$(printf '%s\n' "$tokens" | grep -E '^PROOF-OF-LOOK:' || true)"
   if [ -z "$entries" ]; then
     printf 'no PROOF-OF-LOOK citations — verdicts with no screenshot on disk are a CSS review'
@@ -920,13 +1109,78 @@ _ob_build_evidence() {
 # (the same adoption rule as PROOF-OF-LOOK: never retro-brick an older dated report).
 _OB_WFM_SINCE="2026-12-10"
 
-# _ob_has_wireframes <root> → 0 when design/wireframes/*.html exists in either layout.
+# SUPPLIED PROTOTYPES (#42). A spec can arrive with its own clickable prototypes; design-artifacts.md Step 2a
+# makes that folder the wireframe set through design/wireframes/PAGE-MAP.tsv (<Page><TAB><path>, the path
+# relative to design/wireframes/, an optional #/route). Nothing looked for the folder, so the row read N/A and
+# a field build made 65 pages without opening one supplied file.
+# _ob_supplied_protos <root> → "<dir relative to root>/ (<n> html)" per folder, comma-separated, that holds html
+# and is named prototype(s) or mockup(s), a suffix allowed (prototypes-v2): at the root, in app/, design/ or docs/,
+# or anywhere two levels into sources/; nothing when there is none.
+# -mindepth 1: a project root that is itself named prototype-x is not a supplied folder.
+_OB_PROTO_RE='([Pp]rototypes?|[Mm]ockups?)([-_ ][^/]*)?'
+_ob_proto_dirs() {
+  local d a
+  for a in "$1" "$1/app"; do
+    for d in "$a" "$a/design" "$a/docs"; do [ -d "$d" ] && find -L "$d" -mindepth 1 -maxdepth 1 -type d \( -iname 'prototype*' -o -iname 'mockup*' \); done
+    [ -d "$a/sources" ] && find -L "$a/sources" -mindepth 1 -maxdepth 3 -type d \( -iname 'prototype*' -o -iname 'mockup*' \)
+  done | grep -iE "/$_OB_PROTO_RE\$"
+}
+_ob_supplied_protos() {
+  local root="$1" d n dirs out=""
+  dirs="$(_ob_proto_dirs "$root" 2>/dev/null)"
+  while IFS= read -r d; do
+    [ -n "$d" ] || continue
+    n="$(find -L "$d" -type f -iname '*.htm*' -size +0c 2>/dev/null | wc -l | tr -d ' ')"
+    [ "${n:-0}" -gt 0 ] && out="$out${out:+, }${d#"$root"/}/ ($n html)"
+  done <<< "$dirs"
+  printf '%s' "$out"
+}
+# _ob_proto_mapped <root> → "N of M supplied html file(s) have a page in PAGE-MAP.tsv; none for: a, b". A file is
+# its path inside the prototype folder, so one linked or versioned in a second folder counts once. Stated, never
+# owed: an index or a descoped screen has no page.
+_ob_proto_mapped() {
+  local root="$1" d all map none m k
+  all="$(_ob_proto_dirs "$root" 2>/dev/null | while IFS= read -r d; do (cd "$d" && find -L . -type f -iname '*.htm*' -size +0c); done | sed 's#^\./##' | LC_ALL=C sort -u)"
+  map="$(cat "$root/design/wireframes/PAGE-MAP.tsv" "$root/app/design/wireframes/PAGE-MAP.tsv" 2>/dev/null | tr -d '\r' | grep -v '^#' | cut -f2 \
+    | sed -E -e 's/#.*$//' -e 's/^[[:space:]]+//' -e 's/[[:space:]]+$//' | grep -E "(^|/)$_OB_PROTO_RE/" | sed -E "s#^(.*/)?$_OB_PROTO_RE/##" | LC_ALL=C sort -u)"
+  none="$(printf '%s\n' "$all" | grep -vxF -- "$map" || true)"
+  m="$(printf '%s\n' "$all" | sed '/^$/d' | wc -l | tr -d ' ')"; k="$(printf '%s\n' "$none" | sed '/^$/d' | wc -l | tr -d ' ')"
+  printf '%s of %s supplied html file(s) have a page in PAGE-MAP.tsv' "$((m - k))" "$m"
+  [ "$k" -gt 0 ] && printf '; none for: %s' "$(printf '%s\n' "$none" | _ob_first 10)"
+  return 0
+}
+# _ob_page_map <root> → _OB_PM_N rows whose file is on disk, _OB_PM_SUP of those inside a supplied folder (_OB_PROTO_RE),
+# _OB_PM_ONLY of those with no drawn design/wireframes/<Page>.html beside them,
+# _OB_PM_BAD " <Page>(<path>)" per row whose file is not there.
+_OB_PM_N=0; _OB_PM_SUP=0; _OB_PM_ONLY=0; _OB_PM_BAD=""
+_ob_page_map() {
+  local root="$1" d page path rest rows re="(^|/)$_OB_PROTO_RE/"
+  _OB_PM_N=0; _OB_PM_SUP=0; _OB_PM_ONLY=0; _OB_PM_BAD=""
+  for d in "$root/design/wireframes" "$root/app/design/wireframes"; do
+    [ -s "$d/PAGE-MAP.tsv" ] || continue
+    rows="$(tr -d '\r' < "$d/PAGE-MAP.tsv")"
+    while IFS=$'\t' read -r page path rest; do
+      path="${path%%#*}"; path="${path#"${path%%[![:space:]]*}"}"; path="${path%"${path##*[![:space:]]}"}"
+      case "$page" in ''|'#'*|[Pp]age|[Pp]age[Nn]ame) continue ;; esac
+      if [ -n "$path" ] && [ -s "$d/$path" ]; then
+        _OB_PM_N=$((_OB_PM_N+1))
+        if [[ "$path" =~ $re ]]; then _OB_PM_SUP=$((_OB_PM_SUP+1))
+          [ -s "$d/$page.html" ] || _OB_PM_ONLY=$((_OB_PM_ONLY+1)); fi
+      else _OB_PM_BAD="$_OB_PM_BAD $page(${path:-no file})"; fi
+    done <<< "$rows"
+    return 0
+  done
+  return 0
+}
+
+# _ob_has_wireframes <root> → 0 when design/wireframes/*.html exists in either layout, or PAGE-MAP.tsv maps
+# at least one page to a supplied prototype on disk (then that file is the page's wireframe).
 _ob_has_wireframes() {
   local f
   for f in "$1"/design/wireframes/*.html "$1"/app/design/wireframes/*.html; do
     [ -s "$f" ] && return 0
   done
-  return 1
+  _ob_page_map "$1"; [ "$_OB_PM_SUP" -gt 0 ]
 }
 
 # _ob_interview_auto <register> → 0 when `Interview mode: auto` (alias unattended).
@@ -963,6 +1217,13 @@ _ob_divergence_accepted() {
   return 1
 }
 
+# HTML entities in a reason quoted from a report, as text (L20: `KPI&#x27;s &amp; tiles` was printed raw).
+_ob_unescape() {
+  sed -e 's/&nbsp;/ /g; s/&quot;/"/g; s/&#34;/"/g; s/&apos;/'"'"'/g; s/&#0*39;/'"'"'/g; s/&#[xX]27;/'"'"'/g' \
+      -e 's/&mdash;/—/g; s/&ndash;/–/g; s/&middot;/·/g; s/&times;/×/g; s/&rarr;/→/g; s/&hellip;/…/g' \
+      -e 's/&lt;/</g; s/&gt;/>/g; s/&amp;/\&/g'
+}
+
 # _ob_wfm <root> <register> <report> <Module> → sets
 #   _OB_WFM_M      pages of the module the report looked at (distinct PROOF-OF-LOOK pages)
 #   _OB_WFM_N      of those, match / no wireframe / accepted divergence
@@ -987,7 +1248,7 @@ _ob_wfm() {
   local cdate; cdate="$(git -C "$root" log -1 --format=%cs -- "${hit#"$root"/}" 2>/dev/null)"
   if [ -z "$fdate" ] || { [ -n "$cdate" ] && [[ "$fdate" < "$cdate" ]]; }; then fdate="$cdate"; fi
   if [ -n "$fdate" ] && [[ "$fdate" < "$_OB_WFM_SINCE" ]]; then return 1; fi
-  tokens="$(tr -d '\r' < "$hit" | grep -oiE 'VALID[[:space:]]+AT:?[[:space:]]*[0-9a-f]{7,40}|PROOF-OF-LOOK:[[:space:]]*[A-Za-z0-9_]+\.[A-Za-z0-9_]+|WIREFRAME-MATCH:[[:space:]]*[A-Za-z0-9_]+\.[A-Za-z0-9_]+[[:space:]]*=[^<]*')"
+  tokens="$(_ob_stamped "$hit" | grep -oiE 'VALID[[:space:]]+AT:?[[:space:]]*[0-9a-f]{7,40}|PROOF-OF-LOOK:[[:space:]]*[A-Za-z0-9_]+\.[A-Za-z0-9_]+|WIREFRAME-MATCH:[[:space:]]*[A-Za-z0-9_]+\.[A-Za-z0-9_]+[[:space:]]*=[^<]*')"
   pages="$(printf '%s\n' "$tokens" | sed -n 's/^PROOF-OF-LOOK:[[:space:]]*//p' | awk -F. -v m="$mod" '$1==m' | LC_ALL=C sort -u)"
   [ -n "$pages" ] || return 1
   # The visual round (bin/lib/visual-round.sh): independent verdicts, 0/0 exit, the frozen yardstick.
@@ -1031,7 +1292,7 @@ _ob_wfm() {
         if [ "$vr" = 1 ] && [ "$tot" = "0 0" ]; then _OB_WFM_N=$((_OB_WFM_N+1))
         elif _ob_divergence_accepted "$reg" "${p%%.*}" "${p#*.}" && { [ "$vr" = 0 ] || [ "$_OB_ACC_ASSUMED" = 0 ]; }; then _OB_WFM_N=$((_OB_WFM_N+1))
           [ "$_OB_ACC_ASSUMED" = 1 ] && _OB_WFM_ASSUMED="$_OB_WFM_ASSUMED $p"
-        else what="${v#*:}"; what="$(printf '%s' "$what" | sed 's/^[[:space:]]*//' | cut -c1-80)"
+        else what="${v#*:}"; what="$(printf '%s' "$what" | _ob_unescape | sed 's/^[[:space:]]*//' | cut -c1-80)"
              _OB_WFM_BAD="$_OB_WFM_BAD $p(${what:-diverges})"; fi ;;
       *) _OB_WFM_NOMARK="$_OB_WFM_NOMARK $p" ;;   # an unreadable value is no mark
     esac
@@ -1118,7 +1379,7 @@ _ob_login_shots() {
 
 # THE MODULE BRIEF (round 4). Stage 4 owes the FIRST module's brief; the rest are written just in
 # time. In 3 of 4 field builds only the first one was ever written (SampleAppA 1 of 6,
-# SampleAppB 1 of 6, Purchase Requests 1 of 2; Dispute 5 of 5), and the QA's worst findings
+# SampleAppB 1 of 6, Purchase Requests 1 of 2; SampleAppE 5 of 5), and the QA's worst findings
 # (no four-eyes approval, operators writing status, swap integrity) sat in exactly the modules with
 # no brief. The brief now holds what nothing else does: validation, golden-path data effects, the
 # folder plan and build steps (access lives in the plan, journeys in TEST-PLAN.md).
@@ -1178,7 +1439,8 @@ _ob_module_applied() {
 # false BUILT WITHOUT A BRIEF FAULT). Upstream #896 reads mdlsource/*.mdl
 # through BUILD-LOG.md; this route has neither. Template and Marketplace modules are left out (upstream's
 # list): writing a demo user or a home page there does not make them the build's modules.
-# Golden input: the scripts/ folders of sampleappa, purchase-requests and dispute-orchestration (2026-12).
+# Golden input: the scripts/ folders of sampleappa, purchase-requests and sampleappe (2026-12).
+_OB_TEMPLATE_MODULES='System|Administration|Atlas_Core|Atlas_Web_Content|Atlas_UI_Resources|MxModelReflection|CommunityCommons|Encryption|NanoflowCommons|WebActions|DeepLink|MxTest|StyleGallery|MyFirstModule|DataWidgets|FeedbackModule'
 _ob_scm_modules() {
   local root="$1" t
   for t in "$root" "$root/app" "$root"/apps/*; do
@@ -1186,7 +1448,7 @@ _ob_scm_modules() {
     cat "$t"/scripts/*.scm 2>/dev/null
   done | sed 's/;.*//' | grep -oE "\((create-module!|add-entity!)[[:space:]]+'[A-Za-z_][A-Za-z0-9_]*|\(domain[[:space:]]+[A-Za-z_][A-Za-z0-9_]*" \
     | sed -E "s/^\(((create-module!|add-entity!)[[:space:]]+'|domain[[:space:]]+)//" \
-    | grep -vxE 'System|Administration|Atlas_Core|Atlas_Web_Content|Atlas_UI_Resources|MxModelReflection|CommunityCommons|Encryption|NanoflowCommons|WebActions|DeepLink|MxTest|StyleGallery|MyFirstModule|DataWidgets|FeedbackModule' \
+    | grep -vxE "$_OB_TEMPLATE_MODULES" \
     | LC_ALL=C sort -u
   return 0
 }
@@ -1248,7 +1510,22 @@ mxtk_obligations_report() {
       build_ev="$(_ob_build_evidence "$current_rank" || true)"
     fi
   fi
-  local ob performer scope match artifact denom degradable from_stage skill
+  # HAM KIT (#40): a module the row scripts gave a page is owed whatever was planned; _ob_modules only
+  # sees briefs. No page scripts, or every page module planned: nothing changes.
+  local unplanned="" unplanned_said="" page_mods
+  _ob_scm_pages "$root"
+  if [ -n "$_OB_SCM_PAGES" ] && [ "$floor" = 0 ]; then
+    page_mods="$(printf '%s\n' "$_OB_SCM_PAGES" | cut -d. -f1 | LC_ALL=C sort -u)"
+    unplanned="$(printf '%s\n' "$page_mods" | grep -vxF -- "$modules" || true)"
+    [ -n "$unplanned" ] && modules="$(printf '%s\n%s\n' "$modules" "$unplanned" | LC_ALL=C sort -u)"
+  fi
+  # What the count cannot see, on the line that rests on it.
+  local unseen="a page applied without a script (through MCP) is not seen here" unread=""
+  [ -n "$_OB_SCM_UNRES" ] && unread="the script computes the module, name or type of: $_OB_SCM_UNRES"
+  [ -n "$_OB_SCM_SUB" ] && unread="${unread:+$unread; }only scripts/*.scm is read, page statements also in: $(printf '%s\n' "$_OB_SCM_SUB" | _ob_first 10)"
+  # existing-app-change never takes the FAULT (above): the NOTE line says what was not read.
+  [ -z "$modules" ] && [ -n "$_OB_SCM_UNRES" ] && [ "$mode" != "existing-app-change" ] && build_ev="create-page! with a module the script computes: $_OB_SCM_UNRES"
+  local ob performer scope match artifact denom degradable from_stage skill reason
   local _ob_fh=""   # format-hint ids owed by a FAULT (#821 point 1, bin/lib/format-hints.sh)
 
   # Stage limit (#583): rows owed from a stage AFTER the one asked about are not evaluated —
@@ -1286,7 +1563,7 @@ mxtk_obligations_report() {
     # (review of #321).
     # demo-coverage (2026-12-16) is the second such row: it is run on the release package, so it is due at Stage 6 only.
     # integrity (2026-12-21) is the third: the data-integrity pack runs on the final build (skills/data-integrity-pack.md).
-    if { [ "$ob" = "final-look" ] || [ "$ob" = "demo-coverage" ] || [ "$ob" = "integrity" ]; } && [ "$from_rank" -gt "$current_rank" ]; then
+    if { [ "$ob" = "final-look" ] || [ "$ob" = "demo-coverage" ] || [ "$ob" = "integrity" ] || [ "$ob" = "resume" ]; } && [ "$from_rank" -gt "$current_rank" ]; then
       if [ "${MXTK_OB_DEFER_FINAL:-}" = 1 ]; then
         # gate-check re-reads this row once its own stage gates have run (MXTK_OB_FINAL_NYD).
         printf 'Obligation %-10s NOT YET DUE by the register'"'"'s Current stage (%s) — re-read below against this run'"'"'s stage gates (%s)\n' \
@@ -1300,11 +1577,50 @@ mxtk_obligations_report() {
       continue
     fi
 
+    # resume (#44): the handoff the next session reads first. Presence proves nothing, init-project.sh writes the
+    # file, so the scaffold's own sentence (resume-template.sh) is the test. No file: the project removed it, which
+    # the template allows. A stage the register does not say, on a project with no row script yet, is no close.
+    if [ "$ob" = "resume" ]; then
+      local rf="$root/$artifact" rw=""
+      if rw="$(_ob_waiver "$reg" "$ob" project)"; then
+        printf 'Obligation %-10s WAIVED — %s (%s)\n' "$ob" "$rw" "$skill"
+      elif [ ! -f "$rf" ]; then
+        printf 'Obligation %-10s N/A — no %s in this project (%s)\n' "$ob" "$artifact" "$skill"
+      elif [ -s "$rf" ] && ! grep -q 'No session has closed the loop in this project yet' "$rf"; then
+        printf 'Obligation %-10s PASS — %s was written by a session (%s)\n' "$ob" "$artifact" "$skill"
+      elif [ "$current_rank" = 99 ] && [ -z "$(ls "$root"/scripts/*.scm "$root"/app/scripts/*.scm "$root"/apps/*/scripts/*.scm 2>/dev/null | head -1)" ]; then
+        printf 'Obligation %-10s NOT YET DUE — owed from stage %s; no row script exists yet (%s)\n' "$ob" "$from_stage" "$skill"
+      else
+        printf 'Obligation %-10s PENDING — %s is still the empty scaffold: the next session starts with no handoff. Overwrite it at close: where we are, next actions, open items (%s)\n' "$ob" "$artifact" "$skill"
+        MXTK_OB_N_PENDING=$((MXTK_OB_N_PENDING+1)); [ "$MXTK_OB_STATUS" = "PASS" ] && MXTK_OB_STATUS="PENDING"
+        MXTK_OB_OPEN="$MXTK_OB_OPEN${MXTK_OB_OPEN:+, }$ob PENDING"
+      fi
+      continue
+    fi
+
     # prototype-look with no wireframes at all: nothing was designed to look at, so N/A — a Stage 5+
     # project with no UI must not carry an owed pass it cannot perform. Wireframes but no assembled
     # prototype is OWED, not N/A (round 4): all four field builds drew wireframes, none assembled
     # them, the row read N/A, and the wireframes themselves were never judged.
-    if [ "$ob" = "prototype-look" ] && [ ! -s "$root/design/prototype.html" ] && [ ! -s "$root/app/design/prototype.html" ]; then
+    # Supplied prototypes come first (#42): their page map is owed whatever else was drawn; with the map there
+    # and nothing assembled, the row is the LOOK over the supplied files (Step 2a.5), with no PROTOTYPE-SHA to state.
+    local sup="" sup_only=0
+    if [ "$ob" = "prototype-look" ]; then
+      sup="$(_ob_supplied_protos "$root")"
+      if [ -n "$sup" ] && ! _ob_waiver "$reg" "$ob" page-map >/dev/null; then
+        _ob_page_map "$root"
+        if [ "$_OB_PM_SUP" -eq 0 ] || [ -n "$_OB_PM_BAD" ]; then
+          printf 'Obligation %-10s PENDING — supplied prototypes in %s, %s; NOT DONE: page-map — they are the design target: one row <Page><TAB><path> per page in design/wireframes/PAGE-MAP.tsv (design-artifacts.md Step 2a), or --waive prototype-look/page-map --reason "..." (%s)\n' \
+            "$ob" "$sup" "$( [ -n "$_OB_PM_BAD" ] && printf 'PAGE-MAP.tsv rows with no such file:%s' "$_OB_PM_BAD" || printf 'no page mapped to them')" "$skill"
+          MXTK_OB_N_PENDING=$((MXTK_OB_N_PENDING+1)); [ "$MXTK_OB_STATUS" = "PASS" ] && MXTK_OB_STATUS="PENDING"
+          MXTK_OB_OPEN="$MXTK_OB_OPEN${MXTK_OB_OPEN:+, }$ob PENDING"
+          continue
+        fi
+        printf 'Obligation %-10s   PAGE MAP: %s (%s)\n' "$ob" "$(_ob_proto_mapped "$root")" "$skill"
+        [ -s "$root/design/prototype.html" ] || [ -s "$root/app/design/prototype.html" ] || sup_only=1
+      fi
+    fi
+    if [ "$ob" = "prototype-look" ] && [ "$sup_only" = 0 ] && [ ! -s "$root/design/prototype.html" ] && [ ! -s "$root/app/design/prototype.html" ]; then
       if _ob_has_wireframes "$root" && ! _ob_waiver "$reg" "$ob" project >/dev/null; then
         printf 'Obligation %-10s PENDING — 0 of 1 discharged; NOT DONE: project — design/wireframes/ holds wireframes but no design/prototype.html was assembled: run node project-bin/assemble-prototype.js design, then LOOK at it (design-artifacts.md Step 3d) — owner: %s-agent, governed by %s\n' \
           "$ob" "$performer" "$skill"
@@ -1323,29 +1639,48 @@ mxtk_obligations_report() {
       module)  units="$modules"
                # brief (upstream #896): also every module a row script wrote, briefed or not; a module
                # with no architecture/modules/<M>/ directory was otherwise never owed one.
-               [ "$ob" = brief ] && units="$(printf '%s\n%s\n' "$modules" "$(_ob_scm_modules "$root")" | sed '/^$/d' | LC_ALL=C sort -u)"
+               # A page put in a template module owes its LOOK, not a brief for that module.
+               [ "$ob" = brief ] && units="$(printf '%s\n%s\n%s\n' "$(_ob_modules "$root")" \
+                 "$(printf '%s\n' "$modules" | grep -vxE "$_OB_TEMPLATE_MODULES")" "$(_ob_scm_modules "$root")" | sed '/^$/d' | LC_ALL=C sort -u)"
                # The sign-in page joins the LOOK scope (round 4): one unit per theme/web/login.html.
                local _ob_login=""
                if [ "$ob" = "look" ]; then
                  _ob_login="$(_ob_login_units "$root")"
                  [ -n "$_ob_login" ] && units="$units"$'\n'"$(printf '%s\n' "$_ob_login" | cut -f1)"
                fi ;;
-      cluster|project) units="$scope" ;;
+      cluster) units="$scope"
+               # No cluster of one (L10): gate-check's closing-rows rule and brd-to-build-plan.md owe a coherence
+               # row from two modules up. A mark that exists, or a waiver, is read as before; 0 modules counted
+               # is "could not count", so it stays owed.
+               local n_mod; n_mod="$(printf '%s\n%s\n' "$modules" "$(_ob_scm_modules "$root")" | sed '/^$/d' | LC_ALL=C sort -u | wc -l | tr -d ' ')"
+               if [ "$n_mod" = 1 ] && [ ! -s "$root/$artifact" ] && ! _ob_waiver "$reg" "$ob" cluster >/dev/null; then
+                 printf 'Obligation %-10s N/A — one module (%s): owed from two modules up (%s)\n' "$ob" "$(printf '%s\n%s\n' "$modules" "$(_ob_scm_modules "$root")" | sed '/^$/d' | head -1)" "$skill"
+                 continue
+               fi ;;
+      project) units="$scope" ;;
       *) printf 'Obligation %-10s FAULT — unknown scope "%s" in %s\n' "$ob" "$scope" "$OBLIGATIONS_TSV"
          MXTK_OB_STATUS="FAULT"; continue ;;
     esac
 
     if [ -z "$units" ]; then
-      if [ "$scope" = "module" ] && [ -n "$build_ev" ]; then
+      if [ "$scope" = "module" ] && [ -n "$build_ev" ] && reason="$(_ob_waiver "$reg" "$ob" -)"; then
+        printf 'Obligation %-10s WAIVED — %s (%s)\n' "$ob" "$reason" "$skill"
+      elif [ "$scope" = "module" ] && [ -n "$build_ev" ]; then
         # The model has been built on (build_ev) and nothing could count its pages: "could not
         # measure" is FAULT, never "0 pages built". Counted once for all module rows, not per row.
-        printf 'Obligation %-10s FAULT — no module brief or verify run, and the built pages could not be counted (no look ledger, no page statements in *.mdl, no .claude/loop/page-scope.json) though the model has been built on (%s); run bin/page-scope.sh (%s)\n' "$ob" "$build_ev" "$skill"
+        printf 'Obligation %-10s FAULT — no module brief or verify run, and the built pages could not be counted (no readable create-page! in scripts/*.scm, no look ledger, no page statements in *.mdl, no .claude/loop/page-scope.json) though the model has been built on (%s); write architecture/modules/<Module>/module-brief.md for each module that holds pages, or --waive the row (%s)\n' "$ob" "$build_ev" "$skill"
         if [ "$floor_fault_counted" = 0 ]; then
           MXTK_OB_STATUS="FAULT"; MXTK_OB_N_FAULT=$((MXTK_OB_N_FAULT+1)); floor_fault_counted=1
         fi
       else
         # "no module has been opened" is parsed by bin/status.sh (MOD_OPENED): keep that phrase.
         printf 'Obligation %-10s PASS — no module has been opened for work yet; nothing owed (%s)\n' "$ob" "$skill"
+        if [ -z "$unplanned_said" ] && [ "$_OB_BUILT_MPR" = 1 ]; then
+          unplanned_said=1; printf 'Obligation %-10s   NOTE — counted from briefs and scripts: %s%s\n' "$ob" "$unseen" "${unread:+; $unread}"
+        fi
+      fi
+      if [ -n "$unread" ] && [ -z "$unplanned_said" ]; then
+        unplanned_said=1; printf 'Obligation %-10s   NOTE — page(s) not counted: %s\n' "$ob" "$unread"
       fi
       continue
     fi
@@ -1359,7 +1694,7 @@ mxtk_obligations_report() {
     local is_look=0 needs_stamp=0 needs_proto=0
     case "$ob" in look|final-look|prototype-look) is_look=1 ;; esac
     [ "$ob" = "final-look" ] && needs_stamp=1
-    [ "$ob" = "prototype-look" ] && needs_proto=1
+    [ "$ob" = "prototype-look" ] && [ "$sup_only" = 0 ] && needs_proto=1
     local total=0 done_n=0 waived_n=0 failed="" incomplete="" noctl="" negv pending="" faulted="" stale="" noproof="" unstamped="" noproto="" norun="" nomap="" nomap_all="" kshort="" why="" u hit reason stale_at proof_why candidates c newest
     local short="" assumed_acc="" stale_ob="$ob" is_login=0 login_file="" nologin="" nowfm="" wfm_n=0 wfm_m=0 diverge="" brief_note="" bf rdy applied
     while IFS= read -r u; do
@@ -1375,7 +1710,7 @@ mxtk_obligations_report() {
         applied="$(_ob_module_applied "$root" "$u")"
         if bf="$(_ob_brief_file "$root" "$u")"; then
           # Written after the build began? A note, not a verdict: a late brief still carries the access
-          # table and the test plan (Dispute's four later briefs say "written after the build").
+          # table and the test plan (SampleAppE's four later briefs say "written after the build").
           if [ -n "$applied" ] && [ "${bf##*/}" = module-brief.md ] && git -C "$root" rev-parse --git-dir >/dev/null 2>&1; then
             local _bt _at _f
             _bt="$(git -C "$root" log --diff-filter=A --format=%ct -1 -- "${bf#"$root"/}" 2>/dev/null)"
@@ -1435,7 +1770,7 @@ mxtk_obligations_report() {
         # skeleton keeps its own reading of N < M (INCOMPLETE, _ob_negative_verdict).
         if [ "$denom" = "yes" ] && [ "$ob" != skeleton ] && _ob_denom_shortfall "$c" "$ob" >/dev/null; then continue; fi
         if [ "$ob" = "journeys" ] && ! _ob_journeys_ran "$c"; then continue; fi
-        if [ "$needs_stamp" = 1 ] && [ -z "$(_ob_valid_at_stamps "$c")" ]; then continue; fi
+        if [ "$needs_stamp" = 1 ] && ! _ob_has_stamp "$c"; then continue; fi
         if [ "$needs_proto" = 1 ] && [ -z "$(_ob_proto_stamp "$c")" ]; then continue; fi
         if [ "$needs_proto" = 1 ] && _ob_proto_stale "$root" "$c" >/dev/null; then continue; fi
         if [ "$is_look" = 1 ] && _ob_look_proof_broken "$root" "$c" >/dev/null; then continue; fi
@@ -1496,7 +1831,7 @@ mxtk_obligations_report() {
           why="$why; and $(grep -c '^fail: ' "$newest" | tr -d ' ') FAIL, first: $(grep -m1 '^fail: ' "$newest" | cut -c7-110)"
         fi
         short="$short $u($why)"
-      elif [ "$needs_stamp" = 1 ] && [ -z "$(_ob_valid_at_stamps "$newest")" ]; then
+      elif [ "$needs_stamp" = 1 ] && ! _ob_has_stamp "$newest"; then
         unstamped="$unstamped $u"
       elif [ "$needs_proto" = 1 ] && [ -z "$(_ob_proto_stamp "$newest")" ]; then
         noproto="$noproto $u"
@@ -1569,7 +1904,7 @@ mxtk_obligations_report() {
       printf 'Obligation %-10s FAULT — %d of %d discharged%s; %s (%s)\n' \
         "$ob" "$done_n" "$scoped" "$tail" "$why_bits" "$skill"
       MXTK_OB_STATUS="FAULT"; MXTK_OB_N_FAULT=$((MXTK_OB_N_FAULT+1)); _ob_v=FAULT
-      # Units still owed must not vanish behind the FAULT either (Dispute read "0 of 10" naming none).
+      # Units still owed must not vanish behind the FAULT either (SampleAppE read "0 of 10" naming none).
       if [ -n "$pending" ]; then
         printf 'Obligation %-10s   ALSO NOT DONE:%s\n' "$ob" "$pending"
         MXTK_OB_N_PENDING=$((MXTK_OB_N_PENDING+1))
@@ -1594,6 +1929,23 @@ mxtk_obligations_report() {
     if [ "$floor" = 1 ] && [ "$scope" = "module" ]; then
       printf 'Obligation %-10s   OWED BY WHAT WAS BUILT: %s, %d of %d module(s) discharged — no module brief or verify run exists, so the scope is the modules that hold pages (source: %s)\n' \
         "$ob" "$_OB_BUILT_SUMMARY" "$done_n" "$scoped" "$_OB_BUILT_SRC"
+    fi
+    # The pages themselves, by name, once per run (#40): under the first module row.
+    if [ "$scope" = module ] && [ -z "$unplanned_said" ]; then
+      unplanned_said=1
+      if [ "$floor" = 1 ]; then
+        printf 'Obligation %-10s   PAGES: %s (%s)\n' "$ob" "$(printf '%s\n' "$_OB_BUILT_PAGES" | _ob_first 40)" "$unseen"
+      elif [ -n "$unplanned" ]; then
+        # A template module's page (Administration.Account_Overview) owes the module rows, never a brief.
+        local un_own un_tpl
+        un_own="$(printf '%s\n' "$unplanned" | grep -vxE "$_OB_TEMPLATE_MODULES" || true)"
+        un_tpl="$(printf '%s\n' "$unplanned" | grep -xE "$_OB_TEMPLATE_MODULES" || true)"
+        [ -n "$un_own" ] && printf 'Obligation %-10s   PAGES WITHOUT A MODULE BRIEF: %s — created by scripts/*.scm in a module with no architecture/modules/<Module>/ folder, so it owes every module row: write its brief (skills/module-brief.md), or --waive <row>/<Module> --reason "..." (%s)\n' \
+          "$ob" "$(_ob_pages_in "$_OB_SCM_PAGES" "$un_own" | _ob_first 40)" "$unseen"
+        [ -n "$un_tpl" ] && printf 'Obligation %-10s   PAGES IN A TEMPLATE MODULE: %s — created by scripts/*.scm: LOOK/journeys owed; no brief owed; or --waive <row>/<Module> --reason "..." (%s)\n' \
+          "$ob" "$(_ob_pages_in "$_OB_SCM_PAGES" "$un_tpl" | _ob_first 40)" "$unseen"
+      fi
+      [ -n "$unread" ] && printf 'Obligation %-10s   NOTE — page(s) not counted: %s\n' "$ob" "$unread"
     fi
     # Printed under whichever verdict won: a stale unit is counted in NOT DONE above, and this
     # line says WHY it is owed again rather than letting it read as never-reviewed.

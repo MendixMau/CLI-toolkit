@@ -1,0 +1,15 @@
+(import (scheme base) (mendix))
+;; Row 20: one list page.
+(define sdom (folder 'Shop "Domain"))
+(define sops (create-folder! (folder 'Shop "Main") "Microflows"))
+(define spg (create-folder! (create-folder! 'Shop "Main") "Pages"))
+(create-page! spg '(page TicketOverview (layout Atlas_Core.Atlas_Default) (title "Tickets")
+  (placeholder Main (container ctMain (dynamic-text txTitle "Tickets" h1)))))
+(define grid (add-pluggable-widget! (widget 'Shop.TicketOverview 'ctMain) data-grid-id 'mainGrid))
+(set-widget-value! grid "datasource" (database-source 'Shop.Ticket))
+(define pgs (create-folder! (folder 'Shop "Queue") "Pages"))
+(define (sym . s) (string->symbol (apply string-append s)))
+(define (tile n label) `(container ,(sym "ct" n) (dynamic-text ,(sym "txL" n) ,label)))
+(create-page! pgs `(page TicketQueue (layout Shop.Layout_Main) (title "Queue")
+  (placeholder Main
+    (container ctHead (dynamic-text txTitle "Queue" h1) (dynamic-text txSub "Some text; with a semicolon." paragraph))

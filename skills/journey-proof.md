@@ -53,6 +53,10 @@ step that carries the context.
 4. Positive control: tap a card for a different date and the assertion must go red.
 5. A journey that has to reach a page no user taps to (an admin deep link) says so in its header and is not counted
    toward the requirement it names.
+6. For a form that validates, one step goes straight from the edited field to the button: trigger the message, `fill` a
+   valid value, then `click({ delay: 100 })` with no Tab, blur or other click between, and assert the effect. No retry.
+   The delay is a finger's press: a plain `click()` can finish before the page moves and pass blind.
+   Failure: the message closed on blur, Reject moved up and the first click landed on nothing; every journey pressed Tab first.
 
 ---
 

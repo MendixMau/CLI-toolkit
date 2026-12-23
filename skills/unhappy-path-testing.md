@@ -20,7 +20,7 @@ paths find defects only when each case asks a *specific* question that a require
 Without a requirement, a result cannot be judged. The case then records behaviour and the
 defect hides in plain sight.
 
-## The final pass: THE unhappy test (whole app, release package, last step of Stage 6)
+## The final pass: THE unhappy test (whole app, release package, last step of Stage 6 but the pre-judge gate)
 
 Once, after the module proofs and the release build and before the judge (`build-judge.md`), run one pass over
 **all modules together on the release package**, started fresh (empty database, no env file beyond the documented
@@ -44,6 +44,9 @@ Cases, each a matrix row (`F-<n>`) that cites a requirement or house rule, each 
 8. Delete on a child row removes that row only.
 9. The package's `Default.conf` has demo users, seed and dev passwords off.
 10. `monkey-test.md`, seeded, about 50 random actions per role (one case per role).
+11. Two or more approval steps: one user who holds both roles (create one) decides step 1, then tries step 2 from the
+    inbox and through the client API; both refused. Positive control: a second person decides step 2. With one user
+    per role this passes blind (29 journeys and 14 unhappy cases missed one person approving twice).
 
 A P1 found here is fixed, the package rebuilt, and the whole pass run again before the judge. The result is one line
 in `docs/progress/STAGE6-CLOSE.md`; gate-check 6 is PENDING without it and FAILs it without a denominator:
