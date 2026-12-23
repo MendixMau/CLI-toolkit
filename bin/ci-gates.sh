@@ -30,9 +30,9 @@
 # without a BUILD-LOG row, and a summary nobody committed. It reads files, never the .mpr: no Mendix
 # runtime, no mxcli. It runs in seconds (three gate-check stage queries at most).
 #
-# Producer for every consumer (CLAUDE.md "Shipping an instrument" rule 5): look-summary.tsv is written by
-# `bin/look-ledger.sh summary --write` (skills/close-the-loop.md step 6; no hook runs it since lean-2 cut
-# ready.sh and close-task.sh). ready.log has NO producer since lean-2: a project only has one from before.
+# Producer for every consumer (CLAUDE.md "Shipping an instrument" rule 5): look-summary.tsv has no
+# producer on the Mendix CLI route since exec.sh was cut: only a project built before then keeps one
+# (`bin/look-ledger.sh summary --write` rewrites it from that project's ledger). ready.log has NO producer since lean-2: a project only has one from before.
 # BUILD-LOG rows were written by exec.sh (mxcli route only); the register by the gates.
 
 set -u
