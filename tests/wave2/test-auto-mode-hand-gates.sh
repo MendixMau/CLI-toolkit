@@ -27,6 +27,7 @@ mkproj() {
   d="$WORK/$1"; mkdir -p "$d/architecture/modules/Orders" "$d/design/wireframes" "$d/knowledge-base/brd" "$d/ui-reviews"
   printf '{"id":"F001","modules":["Orders"],"useCases":[]}\n' > "$d/knowledge-base/brd/F001.brd.json"
   { echo "# PROJECT.md — fixture"; echo "Toolkit commit: none"; echo "Entry mode: requirements-driven"
+    echo "Waived artifact process-map: this fixture is not about the map (test-process-map-owed.sh is)"
     [ -n "$2" ] && echo "Interview mode: $2"
     printf '\n## Decisions\n\n| Stage | Decision | Status | Notes |\n|---|---|---|---|\n'
     echo "$3"; echo "$4"; } > "$d/PROJECT.md"
@@ -141,6 +142,10 @@ case "$O" in *"NOT YET DUE — owed from stage 6; the register's Current stage i
 case "$O" in *"Obligation final-look (re-read at this run's Stage 6) PENDING"*) ok "final-look re-read at this run's Stage 6: PENDING" ;; *) bad "no final-look re-read" "$(printf '%s\n' "$O" | grep final-look)" ;; esac
 case "$O" in *"NOT A RELEASE CANDIDATE"*"final-look PENDING"*) ok "the RC line names final-look PENDING, not NOT-YET-DUE" ;; *) bad "RC line" "$(printf '%s\n' "$O" | grep 'RELEASE CANDIDATE')" ;; esac
 mv "$P/PROJECT.md.keep" "$P/PROJECT.md"
+# Only the process map owed (Stage 3 is not waived here): no candidate, the line says why, and final-look is still re-read.
+sed -i.bak '/^Waived artifact process-map:/d; /^Waived obligation final-look:/d' "$P/PROJECT.md"; rm -f "$P/PROJECT.md.bak"; O="$(run "$P")"
+case "$O" in *"NOT A RELEASE CANDIDATE — the process map is still owed (Stage 3 "*"final-look PENDING"*) ok "an owed process map holds the RC line back, next to the owed pass" ;; *) bad "RC line with the map owed" "$(printf '%s\n' "$O" | grep 'RELEASE CANDIDATE')" ;; esac
+printf '%s\n' "Waived artifact process-map: fixture" "Waived obligation final-look: fixture" >> "$P/PROJECT.md"
 # The same register with Stage 2 no longer waived: no BRD validation, Stage 2 PENDING → no candidate.
 sed -i.bak '/^Waived stage 2:/d' "$P/PROJECT.md"; rm -f "$P/PROJECT.md.bak"; O="$(run "$P")"
 case "$(line "$O" 2)" in *PENDING*) ok "Stage 2 PENDING with its waiver removed" ;; *) bad "Stage 2: $(line "$O" 2)" ;; esac

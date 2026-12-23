@@ -1203,6 +1203,8 @@ check_stage_2() {
           fl_note="; no facts lock for $nbrd BRDs (bin/facts-lock.sh <project> build, then resolve)"
         fi
       fi
+      local pm_gap; pm_gap="$(process_map_gap 2)"
+      if [ -n "$pm_gap" ]; then echo "PENDING|$pm_gap · the BRDs themselves pass: Stop condition reads \"$first\"${req:+; $req}$fl_note"; return; fi
       echo "PASS|brd/*.brd.json present, Stop condition reads \"$first\"${req:+; $req}$fl_note" ;;
     *)
       echo "FAIL|'## Stop condition' in $validation reads \"$first\" — it must START with \"Clean\"; a report that merely contains the word (\"NOT clean, 14 findings\") is not a clean stop" ;;
@@ -1220,6 +1222,39 @@ artifact_waived() {
   r="$(reg_field "waived artifact $1" 2>/dev/null)" || return 1
   [ -n "$r" ] || return 1
   printf '%s' "$r"
+}
+
+# process_map_gap <2|3> — what the project still owes of its process map (skills/process-map.md) at
+# that stage, or nothing. The text always starts "process map owed", which the position code reads.
+#
+# WHY (2026-12-23). The map was opt-in, so its absence was one word in an "on offer" line: a
+# requirements-driven field build reached Stage 6 with no process-model.json and nobody noticed.
+# Absent is PENDING, never FAIL; a map that is there and older than its sources still FAILs (check_stage_3).
+# Stage 2 owes the drawn map, not only the model: brd-report.sh writes the iframe only when
+# process-map.js built it, and a note otherwise.
+# Not owed: Build type: poc, existing-app-change and a-la-carte (manifest modes), a stage below the
+# adoption point, a waived stage, `Waived artifact process-map: <reason>` (one line, both stages).
+process_map_gap() {
+  local st="$1" model html
+  [ "$BUILD_TYPE" = poc ] && return 0
+  case "$ENTRY_MODE" in existing-app-change|a-la-carte) return 0 ;; esac
+  [ -n "$ADOPTED_AT" ] && [ "$(stage_rank "$st")" -lt "$(stage_rank "$ADOPTED_AT")" ] && return 0
+  case " $WAIVED_LIST" in *" $st "*) return 0 ;; esac
+  artifact_waived process-map >/dev/null && return 0
+  local out="or excuse it: gate-check.sh <project> --waive artifact/process-map --reason \"...\" (register line \`Waived artifact process-map: <reason>\`)"
+  model="$(resolve_artifact_nonempty "design/process-model.json")"
+  if [ -z "$model" ]; then
+    if [ "$st" = 2 ]; then echo "process map owed (pass 1): no design/process-model.json — write it and anchor the questions (skills/process-map.md Steps 1-3), then run bin/brd-report.sh <project>; $out"
+    else echo "process map owed: no design/process-model.json — write it and anchor the questions (skills/process-map.md Steps 1-3), then run node bin/process-map.js build; $out"; fi
+    return 0
+  fi
+  if [ "$st" = 2 ]; then
+    grep -qF '<iframe id="pm-frame"' "$PROJECT_DIR/analysis/brd-report.html" 2>/dev/null && return 0
+    echo "process map owed (pass 1): ${model#"$PROJECT_DIR"/} exists but analysis/brd-report.html does not show its map — run bin/brd-report.sh <project> (the page says why when the model does not build); $out"
+  else
+    html="$(dirname "$model")/process-map.html"
+    [ -s "$html" ] || echo "process map owed: ${model#"$PROJECT_DIR"/} exists but design/process-map.html does not — run node bin/process-map.js build (skills/process-map.md Step 4); $out"
+  fi
 }
 
 # stage2_brd_required <brd-dir> → "" (nothing to say), "FAIL|…", or a short note for the PASS line.
@@ -1771,6 +1806,7 @@ check_stage_3() {
     if [ -z "$wf_hit" ] && [ -n "$wireframes_dir" ] && [ -n "$(find "$wireframes_dir" -name '*.html' -type f -print -quit 2>/dev/null)" ]; then
       note="$note; design/wireframes holds only zero-byte .html"
     fi
+    local pm_owed; pm_owed="$(process_map_gap 3)"; [ -n "$pm_owed" ] && note="$note; also $pm_owed"
     echo "PENDING|missing:${missing:- none} | present:${present:- none}${note} (design-artifacts.md Step 3 wants one wireframe per screen; architecture-blueprint.md Step 7 the blueprint render)"
     return
   fi
@@ -1867,24 +1903,22 @@ check_stage_3() {
       return
     fi
   done
-  # The process map (skills/process-map.md) is optional, but once its model exists the
-  # render must be current: a reviewer signs off on what the map shows, so a map older than
-  # its model, its anchors or a wireframe (the thumbnails) shows the wrong process. Same rule as blueprint.html above.
-  local pb_model pb_html pb_src
+  # The process map: absent is PENDING (process_map_gap, read below once nothing is wrong), but a
+  # reviewer signs off on what the map shows, so a map older than its model, its anchors or a
+  # wireframe (the thumbnails) shows the wrong process and FAILs. Same rule as blueprint.html above.
+  local pb_model pb_html pb_src pm_gap
   pb_model="$(resolve_artifact_nonempty "design/process-model.json")"
   if [ -n "$pb_model" ]; then
     pb_html="$(dirname "$pb_model")/process-map.html"
-    if [ ! -s "$pb_html" ]; then
-      echo "FAIL|design/process-model.json exists but design/process-map.html does not; render it (process-map.md Step 4: process-map.js build)"
-      return
-    fi
     for pb_src in "$pb_model" "$(dirname "$pb_model")/question-anchors.json" "$(dirname "$pb_model")"/wireframes/*.html; do
-      if [ -f "$pb_src" ] && mxtk_render_is_stale "$pb_html" "$pb_src"; then
+      if [ -s "$pb_html" ] && [ -f "$pb_src" ] && mxtk_render_is_stale "$pb_html" "$pb_src"; then
         echo "FAIL|design/process-map.html is older than $(basename "$pb_src"): stale render at a sign-off gate; regenerate (process-map.md Step 4)"
         return
       fi
     done
   fi
+  # Said on every verdict below (the ✋ FAIL and MANUAL carry it in the note); it only replaces a PASS.
+  pm_gap="$(process_map_gap 3)"
   # The interaction-model facts (#291), computed once before the stage loop and printed under
   # "Interaction model (stage 3 facts)". PENDING (no artifact yet — the Artifacts block reports
   # that) and ADOPTED/WAIVED leave this verdict alone; a finding is something examined and wrong.
@@ -1896,13 +1930,15 @@ check_stage_3() {
   fi
   if reg_unavailable; then reg_unavailable_note; return; fi
   if has_confirmed_decision 3; then
-    if [ "${MXTK_IM_STATUS:-}" = "MANUAL" ]; then echo "MANUAL|interaction model: ${MXTK_IM_NOTE}$wf_note"; return; fi
+    if [ "${MXTK_IM_STATUS:-}" = "MANUAL" ]; then echo "MANUAL|interaction model: ${MXTK_IM_NOTE}${pm_gap:+; $pm_gap}$wf_note"; return; fi
+    if [ -n "$pm_gap" ]; then echo "PENDING|$pm_gap · the other Stage 3 artifacts and the sign-off are there$wf_note"; return; fi
     echo "PASS|fit-gap, blueprint render, design system, wireframes present and a Stage-3 CONFIRMED decision is in $REGISTER$wf_note"
   elif interview_mode_is_auto && has_auto_assumed_decision 3; then
-    if [ "${MXTK_IM_STATUS:-}" = "MANUAL" ]; then echo "MANUAL|interaction model: ${MXTK_IM_NOTE}$wf_note"; return; fi
+    if [ "${MXTK_IM_STATUS:-}" = "MANUAL" ]; then echo "MANUAL|interaction model: ${MXTK_IM_NOTE}${pm_gap:+; $pm_gap}$wf_note"; return; fi
+    if [ -n "$pm_gap" ]; then echo "PENDING|$pm_gap · the other Stage 3 artifacts and the sign-off are there$wf_note"; return; fi
     echo "PASS|fit-gap, blueprint render, design system, wireframes present and a Stage-3 decision is ASSUMED by auto-mode in $REGISTER (Interview mode: auto) — a human confirms it before release$wf_note"
   else
-    echo "FAIL|artifacts exist but ${REGISTER:-PROJECT.md} has no Stage-3 CONFIRMED decision — ✋ gate: artifacts without an interview don't pass$(auto_assumed_hint 3)"
+    echo "FAIL|artifacts exist but ${REGISTER:-PROJECT.md} has no Stage-3 CONFIRMED decision — ✋ gate: artifacts without an interview don't pass$(auto_assumed_hint 3)${pm_gap:+; also $pm_gap}"
   fi
 }
 
@@ -3227,6 +3263,8 @@ stage_surface_status() {
     # progress-report.html replaced build-plan.html; a project that still has the old page keeps
     # its Surface green (the file is never deleted, so it must not read as missing).
     if [ "$pat" = "progress-report.html" ] && [ -e "$PROJECT_DIR/architecture/build-plan.html" ]; then continue; fi
+    # A map the project does not owe (waived, adopted, poc) is not a missing surface.
+    [ "$pat" = "process-map.html" ] && [ -z "$(process_map_gap 3)" ] && continue
     # SURFACE_BASES, not just the project root. §2's Surface cells are inconsistent about
     # paths: some carry one ("architecture/blueprint.html", "docs/report.json") and some name
     # the file bare ("design-system.html", "build-plan.html", "test-report.html"). A bare cell
@@ -3281,7 +3319,7 @@ stage_protocol_paths() {
     P)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/grill-mode.md skills/agent-roles.md skills/dispatching.md skills/platform-link.md skills/bootstrap-project.md" ;;
     0)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-scope.md skills/small-project-tier.md skills/microflow-loop-antipatterns.md skills/qa-loop-goal-pattern.md skills/gate-check-file-locations.md skills/source-triage.md skills/image-transcription.md skills/document-discovery.md" ;;
     1)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-extraction.md skills/dispatching.md skills/small-project-tier.md skills/image-transcription.md skills/document-discovery.md skills/kb-generation.md" ;;
-    2)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-brd.md skills/checkpoints/checkpoint-architecture.md skills/dispatching.md skills/small-project-tier.md skills/brd-generation.md skills/brd-validation.md skills/data-integrity-pack.md skills/image-transcription.md skills/kb-generation.md" ;;
+    2)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-brd.md skills/checkpoints/checkpoint-architecture.md skills/dispatching.md skills/small-project-tier.md skills/brd-generation.md skills/brd-validation.md skills/process-map.md skills/data-integrity-pack.md skills/image-transcription.md skills/kb-generation.md" ;;
     3)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-design.md skills/dispatching.md skills/small-project-tier.md skills/architecture-blueprint.md skills/marketplace-catalogue.md skills/design-artifacts.md skills/process-map.md skills/interaction-model.md skills/brd-to-build-plan.md skills/learned-multilingual-app.md skills/workflow-structure-rules.md skills/mendix-service-seam.md" ;;
     4)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-build.md skills/agent-roles.md skills/dispatching.md skills/small-project-tier.md skills/module-brief.md skills/module-folder-convention.md skills/brd-to-build-plan.md skills/coverage-ledger.md skills/workflow-structure-rules.md skills/rest-integration-first-time-right.md skills/learned-constants-and-secrets.md skills/mendixcli-existing-app.md" ;;
     5|build-ready) echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/dispatching.md skills/module-brief.md skills/module-folder-convention.md skills/microflow-preflight.md skills/ui-preflight-pages.md skills/design-spacing.md skills/learned-stylegallery.md skills/ui-loop.md skills/module-review.md skills/module-review-detail.md skills/fast-look.md skills/review-checklists.md skills/testing-shape.md skills/testing-shape-detail.md skills/journey-proof-detail.md skills/microflow-loop-antipatterns.md skills/marketplace-catalogue.md skills/iterative-build-loop.md skills/learned-multilingual-app.md skills/fixture-seeding.md skills/journey-proof.md skills/parallel-journeys.md skills/e2e-locators-that-lie.md skills/report-schema.md skills/process-coherence-pass.md skills/improvement-register.md skills/journey-examples.md skills/wiring-sweep.md skills/must-haves.md skills/workflow-structure-rules.md skills/rest-integration-first-time-right.md skills/empty-widget-triage.md skills/learned-sidebar-collapse-icons.md skills/learned-popup-navigation.md skills/learned-popup-feedback-pattern.md skills/learned-css-that-never-applied.md skills/security-is-not-a-later-script.md skills/test-result-audit.md skills/finding-disposition.md skills/walking-skeleton.md skills/learned-constants-and-secrets.md skills/learned-ham-runs.md skills/mendixcli-traps.md skills/mendixcli-build-loop.md skills/mendixcli-gotchas.md skills/mendixcli-app-rules.md skills/mendixcli-idioms.md skills/mendixcli-existing-app.md skills/mendix-service-seam.md skills/load-test.md skills/platform-link.md" ;;
@@ -4498,8 +4536,8 @@ if ! reg_unavailable; then
 fi
 AUTO_HAND_IDS="$(printf '%s' "$AUTO_HAND" | tr '\n' ',' | sed 's/,/, /g')"
 FH_QUEUE=""   # format-hint ids owed by this run's FAILs, printed once after the stage list
-RC_PRIOR_BAD=""; RC_S1=""; RC_S2=""
-case "${P_STATUS:-}" in PENDING|FAIL) RC_PRIOR_BAD="P" ;; esac
+RC_PRIOR_BAD=""; RC_PRIOR_POS=""; MAP_OWED=""; RC_S1=""; RC_S2=""
+case "${P_STATUS:-}" in PENDING|FAIL) RC_PRIOR_BAD="P"; RC_PRIOR_POS="P" ;; esac
 for stage in "${STAGE_NAMES[@]}"; do
   case "$stage" in
     0) result="$(check_stage_0)" ;;
@@ -4533,7 +4571,7 @@ for stage in "${STAGE_NAMES[@]}"; do
   # "Current stage in PROJECT.md: Stage 6". When this run's gates put the project at Stage 6 or
   # later (P-5 all PASS/WAIVED/MANUAL and Stage 6 not PENDING — the derivation the readout below
   # uses), the final-look row is evaluated again at that stage, before the RELEASE CANDIDATE line.
-  if [ "$stage" = "6" ] && [ "${MXTK_OB_FINAL_NYD:-}" = 1 ] && [ -z "$RC_PRIOR_BAD" ] && { [ "$status" != PENDING ] || [ -n "$_fu_pend" ]; } \
+  if [ "$stage" = "6" ] && [ "${MXTK_OB_FINAL_NYD:-}" = 1 ] && [ -z "$RC_PRIOR_POS" ] && { [ "$status" != PENDING ] || [ -n "$_fu_pend" ]; } \
      && type mxtk_obligations_report >/dev/null 2>&1; then
     _fl_tsv="$(mktemp "${TMPDIR:-/tmp}/finallook.XXXXXX")"
     awk -F'\t' '$1=="final-look" || $1=="demo-coverage" || $1=="integrity" || $1=="resume"' "$OBLIGATIONS_TSV" > "$_fl_tsv"   # the NOT YET DUE rows
@@ -4569,6 +4607,8 @@ for stage in "${STAGE_NAMES[@]}"; do
         RC6="Stage 6: RELEASE CANDIDATE (auto-mode) — all Stage 6 checks PASS; $AUTO_HAND_N ✋ decision(s) await a person: $AUTO_HAND_IDS (verdict stays FAIL until each is confirmed or overturned)"
       fi
     fi
+    { [ "$status" = "PASS" ] || [ -n "$_fu_pend" ]; } && [ -z "$RC_PRIOR_POS" ] && [ -n "$MAP_OWED" ] \
+      && RC6="Stage 6: NOT A RELEASE CANDIDATE — the process map is still owed (Stage$MAP_OWED above says what to run, or how to excuse it)${MXTK_OB_OPEN:+, and obligation(s) are still owed: $MXTK_OB_OPEN}"
     note="$AUTO_HAND_N hand-gate decision(s) assumed by auto-mode and not yet confirmed: $AUTO_HAND_IDS — nothing ships until a person confirms or overturns each (any status, consentBy a person; interview-protocol.md §\"What \`auto\` obliges you to do\") · underlying check: $status — $note"
     status="FAIL"
   fi
@@ -4584,6 +4624,11 @@ for stage in "${STAGE_NAMES[@]}"; do
     note="APPROVED OVER A FAILING GATE — Stage $stage is approved in $(basename "${REGISTER:-PROJECT.md}"), but: $note"
     APPROVED_OVER_FAIL="${APPROVED_OVER_FAIL:+$APPROVED_OVER_FAIL, }Stage $stage"
   fi
+  # A process map owed on its own (process_map_gap) keeps its stage PENDING and blocks RELEASE CANDIDATE,
+  # but it is not a position: a built project must not read as back at Stage 2, which would switch its
+  # Stage 6 obligations to NOT YET DUE.
+  case "$stage:$status:$note" in [23]:PENDING:"process map owed"*) MAP_OWED="$MAP_OWED $stage" ;;
+    [0-5]:PENDING:*|[0-5]:FAIL:*) RC_PRIOR_POS="$RC_PRIOR_POS $stage" ;; esac
   # Stages before 6 that are still owed: the RELEASE CANDIDATE line is printed only when there are none.
   case "$stage:$status" in [0-5]:PENDING|[0-5]:FAIL) RC_PRIOR_BAD="$RC_PRIOR_BAD $stage" ;; esac
   [ "$stage" = 1 ] && RC_S1="$status"
@@ -4710,6 +4755,8 @@ if [ -n "$NEXT_UP" ]; then
   tbl_get "$NEXT_UP" "$STAGE_TITLES_TBL" || TBL_VALUE="Kickoff"
   if [ "$NEXT_UP_STATUS" = "FAIL" ]; then
     printf "Next up: Stage %s (%s) — listed under 'needs attention' above.\n" "$NEXT_UP" "$TBL_VALUE"
+  elif case " $MAP_OWED " in *" $NEXT_UP "*) true ;; *) false ;; esac; then
+    printf "Next up: Stage %s (%s) — its process map is owed (skills/process-map.md); the rest of the stage passes.\n" "$NEXT_UP" "$TBL_VALUE"
   else
     printf "Next up: Stage %s (%s) — nothing there yet, which is not a failure.\n" "$NEXT_UP" "$TBL_VALUE"
   fi
@@ -4918,10 +4965,13 @@ _req_norm="$REQUESTED_STAGE"
 if { [ "$WRITE_HTML" = "1" ] || [ "$_single_query" = "1" ]; } && [ -n "$REGISTER" ] && [ -f "$REGISTER" ] \
    && grep -q '^## Current stage' "$REGISTER"; then
   _cur=""; _cur_status=""; _passed=""; _manual=""; _prev=""; _prev_status=""; _req_status=""
+  _mapowed=""; tbl_get 4 "$RESULTS_TBL" || TBL_VALUE=""; _s4="$TBL_VALUE"
   for _s in P "${STAGE_NAMES[@]}"; do
     if [ "$_s" = "P" ]; then _st="${P_STATUS:-PENDING}"
     else tbl_get "$_s" "$RESULTS_TBL" || TBL_VALUE="PENDING"; _st="$TBL_VALUE"; fi
     [ "$_s" = "$_req_norm" ] && _req_status="$_st"
+    # Only the process map is owed and Stage 4 has begun: name it, do not move the position back.
+    case "$_s4: $MAP_OWED " in PENDING:*|:*) ;; *" $_s "*) _mapowed="$_mapowed${_mapowed:+, }$_s"; continue ;; esac
     case "$_st" in
       PASS|WAIVED) _passed="$_passed${_passed:+, }$_s" ;;
       MANUAL)      _manual="$_manual${_manual:+, }$_s" ;;
@@ -4935,6 +4985,7 @@ if { [ "$WRITE_HTML" = "1" ] || [ "$_single_query" = "1" ]; } && [ -n "$REGISTER
     _prev="$_s"; _prev_status="$_st"
   done
   if [ -z "$_cur" ] && [ "$_prev_status" = "MANUAL" ]; then _cur="$_prev"; _cur_status="MANUAL"; fi
+  [ -z "$_cur" ] && [ -n "$_mapowed" ] && { _cur=7; _cur_status=PENDING; }   # never "All gates passed" over an owed map
   if [ -z "$_cur" ]; then
     _line="**All gates passed** — through Stage 7 (Cutover)"
   else
@@ -4949,6 +5000,7 @@ if { [ "$WRITE_HTML" = "1" ] || [ "$_single_query" = "1" ]; } && [ -n "$REGISTER
   fi
   _line="$_line — gates passed: ${_passed:-none yet}"
   [ -n "$_manual" ] && _line="$_line · manual: $_manual"
+  [ -n "$_mapowed" ] && _line="$_line · process map owed: $_mapowed"
   # "· last exec <date>" (#767): the newest docs/BUILD-LOG.md row this readout saw. Read back by
   # mxtk_stage_stale_note below and in status.sh, so a build that keeps exec-ing after its last
   # gate-check run is told its readout is stale. Inside the parenthesis on purpose: status.sh,
@@ -5277,6 +5329,14 @@ if [ -n "$REQUESTED_STAGE" ]; then
   # ASKED about still does not pass — you asked, and the honest answer is no — but a caller can
   # now tell "nothing has been done here" (3) from "something is wrong here" (1), which is the
   # difference between a project that is early and a project that is broken.
+  # Everything else in the stage is there: waiving the whole stage is the wrong advice.
+  case "$requested_status:$requested_note" in PENDING:"process map owed"*)
+    echo "" >&2
+    echo "Stage $REQUESTED_STAGE PENDING, only the process map is missing: $requested_note" >&2
+    plain_words >&2
+    enforce_open_questions "$REQUESTED_STAGE"   # unraised questions still block (exit 1): the map must not hide them
+    exit 3 ;;
+  esac
   if [ "$requested_status" = "PENDING" ]; then
     echo "" >&2
     echo "Stage $REQUESTED_STAGE NOT STARTED: $requested_note" >&2
