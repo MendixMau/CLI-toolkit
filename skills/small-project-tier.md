@@ -5,7 +5,7 @@ is at or under the bounds below, or whenever the user says the app is small — 
 tool, one module, a form and a list.
 
 **Purpose:** Stop a small app paying the full pipeline's fixed artifact cost. Measured in the
-token-path A/B (`process/token-path-ab-2026-09-09.md`, conclusion 5): a **3-file corpus produced
+token-path A/B (`upstream/process/token-path-ab-2026-09-09.md`, conclusion 5): a **3-file corpus produced
 30k words of Stage 0–4 artifacts; a 200-file corpus produced 44–58k.** The artifact *set* was
 the cost, not the source. This tier keeps every gate and every interview and bounds what each
 gate reads — it never removes a thing a gate reads.

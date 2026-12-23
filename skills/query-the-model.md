@@ -47,7 +47,7 @@ where the higher is silent.
    The weakest tier, and the one most often treated as a peer of tier 1.
 
 Written down because of the 2026-09-02 post-mortem
-(`process/post-mortem-inverted-evidence-2026-09-02.md`): a project's data request recorded the
+(`upstream/process/post-mortem-inverted-evidence-2026-09-02.md`): a project's data request recorded the
 production database as "unrecoverable"; a `.bak` sat in the source folder the whole time and
 restored in an afternoon. Queried, it overturned five architecture decisions — a sequential
 chain of 15 steps was a 7-leg parallel split, a table said to "enforce nothing" held 175 live

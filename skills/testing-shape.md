@@ -14,7 +14,7 @@ and the guard for each. Job 2 is why this skill exists; if you shorten it, do no
 | The run → fix → re-run loop shape | `qa-loop-goal-pattern.md` (shared toolkit) |
 | Writing and running a unit test: what is worth one, live asserts, a safe run | `unit-test.md` (shared toolkit) |
 | Unit-test syntax and the runner | Native testflows (Mendix 11.18+), run by `bin/warm-app.sh test <Module>` on the warm app, or `bin/mendix-gate.sh test <Module>` with no app up: form and exit codes in `mendixcli-gotchas.md`. |
-| Non-pipeline app, à-la-carte assurance | `existing-app-assurance.md` (shared toolkit) |
+| Non-pipeline app, à-la-carte assurance | No route in this fork: `query-the-model.md`, then `module-review.md` |
 | Why a green UI report can still be lying | **§4a below** — merged in, no longer a separate file |
 | The deep five-rung version of "prove it", with per-rung non-vacuity controls | `journey-proof.md` (shared toolkit) |
 | Unhappy paths: one light final pass on the release package, never per module — requirement-cited cases, house-rules fallback for UNSPECIFIED, GAP counts with a denominator | `unhappy-path-testing.md` (shared toolkit) |
@@ -372,9 +372,7 @@ scratch-copy test run): skip them. If unsure of a form, load server skill `mendi
 
 **Do not trust a remembered port.** Measured 2026-08-06: the app binds the port the run reports, not the one
 an old log line mentions. A suite that hardcodes `APP_PORT ||= '8081'` hits a dead port and it looks exactly like
-"the app is broken". **Do not hardcode and do not remember: measure.** `bin/test-stack-up.sh` (if the project has
-it) resolves the port, proves the thing answering is *this project's* Mendix, and publishes the answer to
-`.claude/loop/stack.env` for every consumer to read; otherwise read the URL from the `(start-app!)` result
+"the app is broken". **Do not hardcode and do not remember: measure.** Read the URL from the `(start-app!)` result
 with `(assq 'url (cdr r))`.
 
 **Scheduled events may be off in a local run.** On the old engine's local run the runtime log read

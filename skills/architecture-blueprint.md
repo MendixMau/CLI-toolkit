@@ -337,7 +337,7 @@ how the same question ends up with two answers:
 | OI-1 | Unresolved BRD `openQuestions` | Decision needed | who decides, by when |
 | OI-2 | Cross-module associations | Scripted via mxcli (BUG-02 fixed v0.13.0) | which module's script creates each, scheduled in which build step |
 | OI-3 | Marketplace "Buy" decisions | Dependency | confirmed / deferred |
-| OI-4 | mxcli known bugs on this app's shape | Handoff | see `bug-logs/mxcli-bugs.md` |
+| OI-4 | Mendix CLI known traps on this app's shape | Handoff | see `skills/mendixcli-gotchas.md` |
 | OI-5 | Behavior changes vs. source | Faithful-rebuild risk | documented + signed off |
 
 **Number these rows `OI-n`, never a bare `1`, `2`, `3`.** `bin/gate-check.sh` reads the first
@@ -386,7 +386,7 @@ An integration between two Mendix apps (one publishes, the other consumes) also 
 
 The Stage-3 `✋` gate is reviewed by a person, and raw Mermaid in markdown is a poor review surface. Generate `architecture/blueprint.html` from the markdown so the architecture track arrives at the checkpoint the same way the design track does (`design-system.html`, `wireframes/*.html`) — one system, one look.
 
-- **Style:** copy the `:root` token block + base styles from the shared CSS shell (`toolkit-guide.html`; once `design/ds.css` exists, its tokens supersede — same rule as every stage surface).
+- **Style:** copy the `:root` token block + base styles from the shared CSS shell (the `:root` block in `bin/brd-report.sh`; once `design/ds.css` exists, its tokens supersede — same rule as every stage surface).
 - **Banner at the top:** `Generated from blueprint.md — do not edit; regenerate after changing the markdown.` Include the generation date.
 - **Content:** the layer + wiring diagrams, **the workflow diagram (Step 3b), agent-wiring diagram (Step 3c), and/or cross-persona journey diagrams + journey list (Step 3d) when each was produced** — omit a section entirely when its step didn't call for it, never render an empty placeholder (Step 3d's single-persona note, if that's what the markdown records, renders as that one line) — a module summary table (linking `modules/<Name>/definition.md`), the fit-gap table, and Step 5's dependency/open-issue rows from `PROJECT.md`. It renders what the markdown says; it introduces nothing new.
 - **Mermaid:** embed each diagram's source in `<pre class="mermaid">` with mermaid.js; if the review must work fully offline, pre-render to inline SVG (`npx @mermaid-js/mermaid-cli`) instead. Either way the markdown's Mermaid stays canonical.

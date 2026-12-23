@@ -34,7 +34,7 @@ node examples/validate-journeys.js --brd <brdDir> journeys/*.journey.json      #
 
 ## Read this before the field table
 
-**Everything below was read out of `tests/e2e/journey-runner.js`.** Where the runner does not
+**Everything below was read out of `upstream/project-tests/e2e/journey-runner.js`.** Where the runner does not
 consume a field, it is documented as *not read* rather than described from the spec — because a
 field that appears in a real journey and is ignored by the engine is a finding, not an example.
 
@@ -154,7 +154,7 @@ row means "the walk did not get there", never "not applicable".
 | `offline` / `online` | — | `context.setOffline(true / false)`: the browser leaves or rejoins the network; the page is not touched and nothing settles. A journey still offline at its end is put back online, and if it walked every step it gets `setup … back online at the end INVALID` (add the `online` step). The sign-out always goes online first. A legacy `wait` whose `label` names `context.setOffline(true\|false)` is honoured, with a WARN asking for the verb. |
 | anything else | — | throws `unknown action` → step `FAIL`. |
 
-Every action also reads `settleMs` (a fixed wait *after* the action; when absent the runner waits until the page is idle — no progress bar, DOM still — via `tests/e2e/settle.js`, and `SETTLE_MODE=fixed` restores the old 1200) and `label`
+Every action also reads `settleMs` (a fixed wait *after* the action; when absent the runner waits until the page is idle — no progress bar, DOM still — via `upstream/project-tests/e2e/settle.js`, and `SETTLE_MODE=fixed` restores the old 1200) and `label`
 (**display only** — the walk narrates `Click "Submit for approval"` while keeping `.mx-name-btnSubmit`
 for whoever has to fix it). `widget` is a bare Mendix widget name; the runner prepends `.mx-name-`.
 
@@ -385,5 +385,5 @@ The three example journeys **have never been executed.** There is no app behind
 `Procurement.PurchaseRequest`. They are validated statically — they parse, and they pass all 16 rules
 in `validate-journeys.js` (19 since #150), whose own `--selftest` shows each of those rules going red on a
 deliberately broken input. Everything stated about runner behaviour was read out of
-`tests/e2e/journey-runner.js`, `helpers.js` and `otel.js`; anything that could not be settled by
+`upstream/project-tests/e2e/journey-runner.js`, `helpers.js` and `otel.js`; anything that could not be settled by
 reading is marked *not verified* rather than guessed.

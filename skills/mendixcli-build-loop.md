@@ -248,7 +248,7 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
 
 ## Not on this path (cut from the fork, do not look for them)
 
-mxcli, MDL, `bin/exec.sh`, `mdlsource/`, `mxcli check/lint/describe/docker/run/oql/test`, `.mxcli/`, catalog.db,
+mxcli, MDL, `exec.sh`, `mdlsource/`, `mxcli check/lint/describe/docker/run/oql/test`, `.mxcli/`, catalog.db,
 Studio Pro live edit or reopen, `snapshot-mpr.sh`/`restore-mpr.sh` (git is the history; an apply is one transaction),
-`learned-mdl-preflight.md`, `bin/mdl-rules.sh`, the MDL cookbooks, `bug-logs/mxcli-bugs.md`. A skill that still
+`learned-mdl-preflight.md`, `mdl-rules.sh`, the MDL cookbooks, `mxcli-bugs.md`. A skill that still
 mentions one of them: follow its method, ignore that command, use the translation in `ROUTING-MENDIXCLI.md`.

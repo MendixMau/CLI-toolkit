@@ -19,23 +19,16 @@ So the harness **asserts** the precondition and faults. A separate, approved ste
 ## The flow
 
 ```
-1. DERIVE   what the journeys declare they need            bin/fixture-manifest.sh
-2. MEASURE  what the running app actually has              (same script — it probes via OQL)
-3. CLASSIFY the gap, by cause and by owner                 (same script)
+1. DERIVE   what the journeys declare they need            (by hand: their seeds)
+2. MEASURE  what the running app actually has              (open each page as its role)
+3. CLASSIFY the gap, by cause and by owner
 4. INTERVIEW only the residue that is genuinely undecidable   ← the human gate
 5. SEED     via the right channel per element                 ← needs approval, every time
 6. VERIFY   by re-running the journeys' own seeds[].sql
 ```
 
-Steps 1–3 are one read-only command. Run it before asking anyone anything.
-
-```bash
-bin/fixture-manifest.sh              # 0 = sufficient · 1 = short · 2 = could not measure
-```
-
-Run it from the project root. The path is `bin/` — the toolkit's own copy lives in `project-bin/`,
-which is the *install source*, not where a wired project runs it from. Pointing at `project-bin/`
-runs the template instead of your project's installed copy, or nothing at all.
+Steps 1–3 are read-only. Do them before asking anyone anything. (Upstream has one command for
+them, `upstream/project-bin/fixture-manifest.sh`; it reads through OQL and is cut in this fork.)
 
 ## 1–3. Derive and measure — do not interview for what is already written down
 
@@ -280,7 +273,7 @@ before trusting a green manifest.
 - [ ] Every enum value a page filters on has >= 1 row (V of V values).
 - [ ] Every role's landing page opened once and non-empty (R of R roles).
 - [ ] Destructive actions listed (D found, D run last or on a copy; "none found" is a legal count).
-- [ ] `bin/fixture-manifest.sh` exits 0; a second run of the seed changes no row count.
+- [ ] Every declared seed is present (S of S); a second run of the seed changes no row count.
 
 ## Related
 
