@@ -23,7 +23,7 @@
 | 12 | Data clean at hand-over: no journey or test leftovers on the main screen | Random-named test rows under the designed screen |
 | 13 | Every region the design shows (wireframe, prototype or design-system page) is on the built page: count regions per page, `K of K present`, each missing one named | Field run: dashboard tiles, status tiles and the side navigation absent from screens whose prototypes showed them; 78 pages built, 0 reviewed |
 
-Row 3: `System.owner` cannot be set from a microflow; give the entity an association to `System.User`, filter on it `= '[%CurrentUser%]'`, seed that (`bin/bug-lookup.sh owner` first).
+Row 3: `System.owner` cannot be set from a microflow; give the entity an association to `System.User`, filter on it `= '[%CurrentUser%]'`, seed that (CE0117: `mendixcli-gotchas.md`).
 Row 13 with no design supplied: the yardstick is the module brief or the use case; write `13 NOT DONE — no design to count against` only when neither exists.
 
 ## The mark

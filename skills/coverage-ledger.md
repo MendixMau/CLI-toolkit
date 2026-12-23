@@ -14,8 +14,8 @@
 
 ## Where the ledger lives
 
-Four path shapes exist in real projects. All four are read by `project-bin/conformance-check.sh`
-and `project-bin/coverage-preflight.sh`; the per-module file is canonical.
+Four path shapes exist in real projects. All four are read by `project-bin/coverage-preflight.sh`
+(and by upstream's conformance check, not in this fork); the per-module file is canonical.
 
 | Path | When | Status |
 |---|---|---|
@@ -91,13 +91,13 @@ rather than inventing acceptance commands.
 **Derive from the BRD and the build plan only. Never reverse-derive a requirement from the live
 model or from shipped code.** A ledger records what was *decided*; a ledger reconstructed from what
 happens to exist inverts that meaning and turns every bug into a requirement. This is
-`process/improvement-plan-e2e-reporting.md` Finding 3 option 2, considered and rejected, and
+`upstream/process/improvement-plan-e2e-reporting.md` Finding 3 option 2, considered and rejected, and
 `skills/report-schema.md` says the same thing from the other end: a requirement pointer must never
 be synthesized.
 
 ### Reading this on an existing-app audit
 
-If you arrived here from `existing-app-assurance.md` — a Mendix app you already have, no pipeline,
+If you arrived here from `upstream/skills/existing-app-assurance.md` — a Mendix app you already have, no pipeline,
 no BRD, no stages — level 4 is your normal, permanent state, and it is not a defect. There is no
 spec to trace the app back to because the app was never produced from one; it is audited against
 itself. The instruments that carry real signal for that entry mode are the journeys, the wiring
@@ -321,7 +321,7 @@ checkable rather than merely claimed:
 > the model, e.g. `` `DESCRIBE PAGE Orders.Order_List` ``. Where it is not, write the prose test a
 > human applies. Never a restatement of the row's title.
 
-`project-bin/conformance-check.sh` reads exactly this: it re-runs the backticked command from the
+`upstream/project-bin/conformance-check.sh` (here: do it by hand) reads exactly this: it re-runs the backticked command from the
 ledger's `acceptance` column against the live `.mpr` and compares the result with the stored
 `status` (OK / STALE / UNDERSTATED). Rows whose acceptance cell is prose are counted, not run —
 that is the `prose-only` number in its output. An ellipsis or an operand-less fragment

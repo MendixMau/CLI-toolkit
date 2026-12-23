@@ -220,7 +220,7 @@ need no build-plan row of their own.
 
 ### Keys the scaffolders add that the block above does not show
 
-Verified against `pipelines/*/pipeline/generators/brd-mappers/`. These are real, they are on
+Verified against `upstream/pipelines/*/pipeline/generators/brd-mappers/`. These are real, they are on
 every scaffolded BRD, and they were missing from this document — which is part of why readers
 of BRDs kept guessing at the shape.
 

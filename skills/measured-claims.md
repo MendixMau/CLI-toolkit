@@ -184,7 +184,7 @@ DELETE FROM "system$session";
 
 Then fix the cause before re-running: a hand-written script that signs in without the harness
 (`bin/harness-scan.sh` lists them) should call
-`tests/e2e/helpers.js` `login()`/`logout()`, or go through `journey-runner.js`.
+`tests/lib.js` `login()`/`logout()`, or go through `bin/journeys-run.js`.
 
 ---
 

@@ -17,7 +17,7 @@ the page-header scaffold every page starts with), `oneshot-page-structure-patter
 Not needed for pure microflow/domain/security writes.
 
 **This file works only when its full text is in the drafting context.** Measured (A/B, 5 reps
-per arm on the same page, 2026-08-31, `process/preflight-skill-baseline-2026-08-31.md`): with
+per arm on the same page, 2026-08-31, `upstream/process/preflight-skill-baseline-2026-08-31.md`): with
 this file inlined in the drafting agent's context, 5/5 reps chose the correct layout shell,
 5/5 opened with an H1, 0/5 wrote an inline style or invented a class; without it, 0/5, 2/5 and
 3/5+1/5 respectively, the field defects. The failed field run *cited this file by name* while
@@ -136,7 +136,7 @@ path) — that file is the mark that discharges the `design-reaches-app` obligat
 `bin/lib/obligations.tsv`; without it the pass reads as never performed.
 
 (2026-09-09 field build: 0 of 35 framework knobs bound and 0 of 20 component classes built,
-while `mx check`, lint and e2e stayed green. Full story: `process/baseline-incident-history.md` § UI1.)
+while `mx check`, lint and e2e stayed green. Full story: `upstream/process/baseline-incident-history.md` § UI1.)
 
 If there is no build yet, say so in the report block — "binding UNPROVEN, no build" is a legal
 answer and silence is not.
@@ -164,7 +164,7 @@ components *its* design system has, under its own numbering. From the real listi
 document(s) whose component matches what you are building (a KPI-tile file for stat tiles, a grid
 file for list overviews, the home/scaffold page for page structure) and note in your report
 which pages and snippets you read and which you rejected. (If the gallery has an AI copilot / chat frame
-snippet, it is the *frame* only; for the working chat surface read `skills/mendix-agent-ui.md`.)
+snippet, it is the *frame* only; for the working chat surface read `upstream/skills/mendix-agent-ui.md`.)
 
 Read the **full page** with `(page-view 'StyleGallery.X)` and use it as the canonical pattern to copy container nesting, widget
 naming conventions, and `class:` values from. If no gallery document matches, note this and fall back to
@@ -222,7 +222,7 @@ of ten**.
 3. Read the page back with `(page-view 'M.P)` and compare the page column, the layout and
    one H1 title against the wireframe by hand.
 
-No Mendix CLI equivalent: `bin/check-page-shell.sh` and `project-bin/page-fidelity.js` read
+No Mendix CLI equivalent: `check-page-shell.sh` and `page-fidelity.js` read
 old-engine page scripts, which Mendix CLI projects do not have. Skip them, say `NOT RUN, no page script`
 in the report block, and do the comparison in point 3. A shell mismatch (layout or page column
 wrong) is repaired by re-pointing the page's layout with the `mendix-pages` forms; load the
