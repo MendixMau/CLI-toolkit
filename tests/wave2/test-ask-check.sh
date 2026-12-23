@@ -4,7 +4,8 @@
 # A question left in prose holds the turn once, a second stop always passes, a turn that used the picker is never held, and
 # a report is left alone. Payloads and transcripts in fixtures/ask-check/ are captures (2026-12-23) from Claude Code 2.1.357
 # (interactive), Codex 0.180.0, Gemini CLI 0.74.1 and Copilot CLI 1.0.129 (the last three against a local mock model); the
-# transcripts keep the user/assistant lines only, each as written. Then the wiring: init, sync, opt-out, uninstall.
+# transcripts keep the user/assistant lines only, each as written.
+# How the hook gets into a project: test-ask-check-wiring.sh.
 set -uo pipefail
 CHECK="${1:?usage: test-ask-check.sh /path/to/project-bin/ask-check.sh}"
 TK="$(cd "$(dirname "$CHECK")/.." && pwd)"; FX="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/fixtures/ask-check"
@@ -89,39 +90,6 @@ for bad in '' 'not json' '[]' '{"hook_event_name":"Stop"}' '{"hook_event_name":"
   case "$out" in *decision*) out=held ;; *) out=passed ;; esac; is "input '$bad'" "$rc $out" "0 passed"
 done
 mkdir -p "$WORK/nopy"; cp "$CHECK" "$WORK/nopy/"; echo '{}' | bash "$WORK/nopy/ask-check.sh" stop 2>/dev/null; is "no ask-check.py beside it" "$?" 0
-
-echo "== wiring, .mpr under app/, a space in the path =="
-d="$WORK/my proj"; mkdir -p "$d/app"; : > "$d/app/Demo.mpr"
-bash "$TK/bin/init-project.sh" "$d" > "$WORK/init.log" 2>&1; is "init tells the person it will wait" "$(grep -c 'nothing is broken when it waits' "$WORK/init.log")" 1
-cmds() { "$PY" - "$d" "$1" "$2" <<'P'
-import json, os, sys
-p = os.path.join(sys.argv[1], sys.argv[2])
-g = json.load(open(p, encoding="utf-8")).get("hooks", {}).get(sys.argv[3], []) if os.path.exists(p) else []
-print("\n".join(h["command"] for x in g for h in x["hooks"] if "ask-check" in h["command"]))
-P
-}
-n() { cmds "$1" "$2" | grep -c ask-check; }
-is "one hook each: Claude Stop, Notification, Codex, Gemini" "$(n .claude/settings.json Stop) $(n .claude/settings.json Notification) $(n .codex/hooks.json Stop) $(n .gemini/settings.json AfterAgent)" "1 1 1 1"
-c="$(cmds .claude/settings.json Stop | tr -d '\r')"
-is "the installed command holds a prose question, from another cwd" "$(cd "$WORK" && pay claude-stop.json "$T1" "$real" | CLAUDE_PROJECT_DIR="$d" sh -c "$c" | grep -c '"block"')" 1
-c="$(cmds .codex/hooks.json Stop | tr -d '\r')"
-is "the Codex command, from the project root and from a folder below it" "$(cd "$d" && pay codex-first.json | sh -c "$c" | grep -c '"block"') $(cd "$d/app" && pay codex-first.json | sh -c "$c" | grep -c '"block"')" "1 1"
-is "the Codex command where no project is above it: passes" "$(cd "$WORK" && pay codex-first.json | sh -c "$c"; echo "rc $?")" "rc 0"
-# an older project: scaffolded before the hooks existed
-"$PY" - "$d" <<'P'
-import json, os, sys
-for rel, ev in ((".claude/settings.json", ("Stop", "Notification")), (".gemini/settings.json", ("AfterAgent",))):
-    p = os.path.join(sys.argv[1], rel); s = json.load(open(p, encoding="utf-8"))
-    for e in ev: del s["hooks"][e]
-    json.dump(s, open(p, "w", encoding="utf-8"), indent=2)
-P
-rm "$d/.codex/hooks.json" "$d/bin/ask-check.sh" "$d/bin/ask-check.py"
-bash "$TK/bin/sync-project.sh" "$d" > "$WORK/sync.log" 2>&1
-is "sync brings an older project all of it" "$(ls "$d/bin" | grep -c '^ask-check') $(n .claude/settings.json Stop) $(n .claude/settings.json Notification) $(n .codex/hooks.json Stop) $(n .gemini/settings.json AfterAgent)" "2 1 1 1 1"
-bash "$TK/bin/sync-project.sh" "$d" > "$WORK/sync2.log" 2>&1; is "a second sync adds nothing" "$(grep -cE '(Added|Created|Updated|Installed|Missing).*ask-check' "$WORK/sync2.log") $(n .codex/hooks.json Stop)" "0 1"
-bash "$TK/bin/install-harness-permissions.sh" "$d" --uninstall >/dev/null 2>&1; is "--uninstall takes the Claude Code hooks out" "$(n .claude/settings.json Stop) $(n .claude/settings.json Notification)" "0 0"
-rm "$d/.codex/hooks.json"; mkdir -p "$d/.mxtk"; : > "$d/.mxtk/no-hook-repair"
-bash "$TK/bin/sync-project.sh" "$d" >/dev/null 2>&1; is ".mxtk/no-hook-repair keeps them out" "$(n .claude/settings.json Stop) $(n .codex/hooks.json Stop)" "0 0"
 
 echo; echo "test-ask-check: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]
