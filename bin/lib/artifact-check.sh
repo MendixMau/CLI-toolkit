@@ -414,6 +414,8 @@ mxtk_artifacts_report() {
     # An optional artifact is never position evidence: a swimlane sketched early must not
     # make a whole stage's mandatory artifacts owed.
     [ "$absence" = "optin" ] && continue
+    # Nor is the process map: built early (its script needs no wireframe) it would make all of Stage 3 owed at Stage 2.
+    [ "$id" = "process-map" ] && continue
     _art_find "$root" "$paths"
     [ -n "$ART_HIT" ] && present_rank="$r"
   done < "$ARTIFACT_TSV"

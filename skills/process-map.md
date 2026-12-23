@@ -2,9 +2,10 @@
 **Name:** this is the app's business process, drawn from its BRDs. It is not the progress report, which shows the toolkit's own stages.
 **Applies to:** migration, requirements-driven build and existing-app change. Two passes: a draft at Stage 2 close (processes and question pins, no screens yet), the full map at Stage 3 once the wireframes exist.
 **Requires:** Node 18 or later (no packages). Windows: Git Bash, same commands.
+**Required** for migration and requirements-driven projects: the Stage 2 gate is PENDING until `analysis/brd-report.html` shows the pass-1 map, the Stage 3 gate until `design/process-map.html` exists. Not owed below an `--adopt` point, for `Build type: poc`, or for an existing-app change (there it stays useful, on request).
 **Purpose:** Draw one swimlane map per business process. Each step sits in the lane of the person or system that does it, shows the wireframe it happens on, says what the system does between screens, and carries a pin for every open question and ASSUMED decision about that moment. A reviewer who cannot place "Should a rejected order go back to draft?" in a list of sixty can answer it on the map.
 **Upstream:** BRDs (Stage 2, mandatory: `useCases`, `openQuestions`, `pages`); `design/wireframes/*.html` (`design-artifacts.md` Step 3, mandatory at Stage 3); the `PROJECT.md` decisions table (every checkpoint); optionally a consolidated questions file the project already keeps.
-**Downstream:** `checkpoints/checkpoint-architecture.md` (CAC-3 shows pass 1); `checkpoints/checkpoint-design.md` (CAC-4 uses it; pass 2 is walked at the Stage 3 gate); `bin/gate-check.sh` check_stage_3 (fails a map older than its model, anchors or wireframes); `journey-proof.md` (a process on the map is a journey to prove).
+**Downstream:** `checkpoints/checkpoint-architecture.md` (CAC-3 shows pass 1); `checkpoints/checkpoint-design.md` (CAC-4 uses it; pass 2 is walked at the Stage 3 gate); `bin/gate-check.sh` process_map_gap (Stages 2 and 3 PENDING without it) and check_stage_3 (fails a map older than its model, anchors or wireframes); `journey-proof.md` (a process on the map is a journey to prove).
 **Companion:** `architecture-blueprint.md` Step 3d (journey diagrams; the map is the screen-level version of the same picture and discharges the optional `swimlanes` artifact); `assemble-prototype` (the map links each step into `design/prototype.html` when it exists).
 **Source:** field run on a requirements-driven rebuild POC, 2026-10-16. The reviewer said of the question list: "I really don't understand where in the process they fit." Result there: 9 processes, 73 steps, 102 pinnable items, 48 placed mechanically, 54 by review, 19 of those in a whole-app bucket, 0 unplaced.
 
@@ -14,16 +15,10 @@
 
 Two passes over one model. The hand work (Steps 1 to 3) happens once, at Stage 2 close; Stage 3 only re-runs the script.
 
-- **Pass 1, Stage 2 close.** Right after the BRDs validate and the open questions are consolidated, before they are raised with the user. Author the model and the anchors, build the map. With no wireframes in `design/wireframes/`, `validate` allows a step to name a screen that is not drawn yet (shown as a label with "No wireframe yet") or to have no `page`; a step in a role lane is still a person step (a solid card), only steps in system lanes or marked `kind: system` are dashed automatic cards. As soon as one wireframe exists the strict rules apply again. This is the moment the reviewer has to answer the questions, so this is when they need to see where each one fits. The draft is also input for Stage 3: the processes and lanes feed module boundaries (`modularize-domain.md`), the journeys (`architecture-blueprint.md` Step 3d) and the screen list (`design-artifacts.md`).
+- **Pass 1, Stage 2 close.** Right after the BRDs validate and the open questions are consolidated, before they are raised with the user. Author the model and the anchors, then run `bin/brd-report.sh <project>`, which draws the map at the top of `analysis/brd-report.html` (`build` is for pass 2). With no wireframes in `design/wireframes/`, `validate` allows a step to name a screen that is not drawn yet (shown as a label with "No wireframe yet") or to have no `page`; a step in a role lane is still a person step (a solid card), only steps in system lanes or marked `kind: system` are dashed automatic cards. As soon as one wireframe exists the strict rules apply again. This is the moment the reviewer has to answer the questions, so this is when they need to see where each one fits. The draft is also input for Stage 3: the processes and lanes feed module boundaries (`modularize-domain.md`), the journeys (`architecture-blueprint.md` Step 3d) and the screen list (`design-artifacts.md`).
 - **Pass 2, Stage 3.** After the wireframes, set `page` on any step that gained a screen, re-run `anchor` for new questions and `build`. No re-authoring. The Stage-3 gate checks this pass (map present and not older than its model, its anchors or any wireframe).
 
-Do it when any of these hold:
-
-- the BRDs carry more than about ten open questions, or the register more than about ten ASSUMED decisions;
-- more than one role touches the same record (an approval, a hand-over, a queue);
-- the reviewer is a business owner, not a builder.
-
-Skip it for a one-screen app or a project whose questions are all closed. Record the skip as one line in `PROJECT.md`.
+A small app gets a small map: one process and a handful of steps is a complete model. Only the user can excuse it (a one-screen app, say), with a reason, once for both stages: `bin/gate-check.sh <project> --waive artifact/process-map --reason "..."` writes `Waived artifact process-map: <reason>` into `PROJECT.md`. Until 2026-12-23 the map was optional, and a field build reached Stage 6 without one before anybody noticed.
 
 ## Where the map shows up
 

@@ -23,7 +23,7 @@ Pull from validated `F{NNN}.brd.json` files:
 - Entities used by 3+ BRDs (Common module candidates)
 - BRDs with no cross-module dependencies (independent)
 - Resolved open questions that affect architecture (e.g. auth strategy, data ownership)
-- Many questions: draft `process-map.md` (pass 1); CAC-3 shows it at the top of `analysis/brd-report.html`
+- The process map (`process-map.md` pass 1, required): CAC-3 shows it at the top of `analysis/brd-report.html`
 
 ## What's Next
 
@@ -131,8 +131,8 @@ question, recommended options first, derived from the BRDs the same way Q3's sig
 > - Workflow design — one state diagram per process: states, transitions, who moves it, SLA
 >   *(recommended whenever Q3's workflow half found signals — under option B it is the only
 >   picture of the lifecycle anywhere)*
-> - Swimlanes — who does what per process, one lane per role *(recommended when the BRDs
->   carry more than one persona)*
+> - Swimlanes as a separate Mermaid document *(rarely: the required process map already draws
+>   one lane per role)*
 > - Sequence diagrams — per integration or agent call: caller, microflow, external system,
 >   sync/async, timeout, fallback *(recommended whenever Q3's agent-wiring half found signals)*
 > - Entity diagram across modules (ERD) *(recommended when Q2 fired — shared entities)*
