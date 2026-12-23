@@ -16,9 +16,9 @@
 #   3. bin/*.sh, bin/*.js        — installed toolkit scripts that differ from the toolkit's
 #                                  shipped copy (a local patch that never traveled)
 #   4. .claude/loop/metrics-ledger.tsv — build metrics, anonymised (<project>-metrics.md)
-#   5. docs/bugs.jsonl           — bugs logged with bin/file-bugs.sh --add and not filed yet: counted
-#                                  and pointed at file-bugs.sh, never drafted here (that lane redacts;
-#                                  this one would copy raw client text into the public inbox). #647:
+#   5. docs/bugs.jsonl           — an upstream project's bug log, rows not filed yet: counted, never drafted here
+#                                  (this lane would copy raw client text into the public inbox). Its filing script,
+#                                  bin/file-bugs.sh, is cut in this fork: a person moves a row to FINDINGS.md (6). #647:
 #                                  13 such rows were reported as "Nothing to harvest".
 #
 #   6. docs/progress/FINDINGS.md, CHANGELOG-HAM.md — the Mendix CLI build loop's traps and self-heal lines
@@ -339,12 +339,12 @@ if [ -f "$PROJECT_DIR/docs/bugs.jsonl" ]; then
     | awk '/"status"[[:space:]]*:[[:space:]]*"open"/ || !/"status"[[:space:]]*:/ { c++ } END { print c + 0 }')"
   BUGS_BUNDLED="$(grep -E '^[[:space:]]*\{' "$PROJECT_DIR/docs/bugs.jsonl" 2>/dev/null | grep -cE '"status"[[:space:]]*:[[:space:]]*"bundled"')"
   if [ "${BUGS_BUNDLED:-0}" -gt 0 ] 2>/dev/null; then
-    echo "  bugs.jsonl: $BUGS_BUNDLED bug(s) bundled, not yet filed (file-bugs.sh --bundle: mail the toolkit-bugs-*.md file, or --file PBUG-NN)."
+    echo "  bugs.jsonl: $BUGS_BUNDLED bug(s) bundled, not yet filed: mail the toolkit-bugs-*.md file to the maintainer."
   fi
 fi
 if [ "${BUGS_OPEN:-0}" -gt 0 ] 2>/dev/null; then
   echo "  bugs.jsonl: $BUGS_OPEN logged bug(s) not filed yet — not drafted here (raw rows are not redacted)."
-  echo "    Review and file them: bin/file-bugs.sh --project \"$PROJECT_DIR\" (dry run), then --links or --auto."
+  echo "    This fork has no filing script: copy what still matters to docs/progress/FINDINGS.md without client names, then re-run this."
 else
   BUGS_OPEN=0
   [ "${BUGS_BUNDLED:-0}" -gt 0 ] 2>/dev/null || echo "  bugs.jsonl: no unfiled bugs (or no docs/bugs.jsonl)"
@@ -352,8 +352,8 @@ fi
 
 echo ""
 if [ "$WROTE" -eq 0 ] && [ "$BUGS_OPEN" -gt 0 ]; then
-  echo "No inbox files drafted, but $BUGS_OPEN logged bug(s) wait in docs/bugs.jsonl — file them with"
-  echo "bin/file-bugs.sh (above); that is their lane, not contrib/inbox."
+  echo "No inbox files drafted, but $BUGS_OPEN logged bug(s) wait in docs/bugs.jsonl: copy what still matters"
+  echo "to docs/progress/FINDINGS.md (above), then re-run this script."
 elif [ "$WROTE" -gt 0 ]; then
   echo "$WROTE inbox file(s) drafted in $INBOX."
   echo "REVIEW EACH FOR CLIENT DATA (names, codenames, real paths — genericize), then:"

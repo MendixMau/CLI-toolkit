@@ -252,7 +252,7 @@ def render_changes(w, chg, bp):
     w("</table></div></div></section>")
 
 def load_bugs(proj, tk):
-    """docs/bugs.jsonl (bin/file-bugs.sh) for the Bugs tab. The rows are shown as logged; the file buttons come only from
+    """docs/bugs.jsonl (written by upstream's bin/file-bugs.sh, cut in this fork) for the Bugs tab. The rows are shown as logged; the file buttons come only from
     file-bugs.py --json, which redacts each bug and refuses without a deny list, so this page never builds a public URL
     itself and never posts anything. The --json run makes no network call."""
     path = os.path.join(proj, "docs", "bugs.jsonl"); out = {"rows": [], "links": {}, "note": "", "path": path, "proj": proj, "cmd": ""}
@@ -269,6 +269,8 @@ def load_bugs(proj, tk):
     if not fb:
         out["note"] = "File buttons need the toolkit's bin/lib/file-bugs.py. Point to the toolkit clone with MXTK_TOOLKIT_DIR=<path> in ~/.mxcli-toolkit.env or pass --toolkit."; return out
     out["cmd"] = os.path.join(os.path.dirname(os.path.dirname(fb)), "file-bugs.sh")
+    if not os.path.isfile(out["cmd"]):   # this fork ships no filing script: no button for a command that is not there
+        out["cmd"] = ""; out["note"] = "this toolkit has no filing script. Copy what still matters to docs/progress/FINDINGS.md without client names, then run the toolkit's bin/harvest-learnings.sh."; return out
     try:
         import subprocess
         p = subprocess.run([sys.executable, "-I", fb, "--project", proj, "--json"], capture_output=True, text=True, timeout=30)
@@ -283,14 +285,10 @@ def render_bugs(w, bugs):
     """Bugs tab: the project's tool bugs (mxcli or toolkit). An open bug gets buttons that copy its file-bugs.sh
     command (one per repo); the person runs it, which files through gh after a y/N."""
     rows = bugs["rows"]
-    w("<div id=bugs-part><h2 id=bugs>Encountered bugs or limitations</h2><div class=sub>Problems in mxcli or the toolkit hit in this project, from docs/bugs.jsonl. Add one with "
-      "<code>bin/file-bugs.sh --add --target mxcli|toolkit --title T --repro R --expected E --actual A</code>. A button copies the filing command. Run it in your "
-      "terminal (or in Claude Code after <code>!</code>): it removes project names, paths and secrets, shows the text and likely duplicates, asks y/N, "
-      "then files with <code>gh issue create</code>. Nothing is posted from this page. No GitHub CLI or account (for example on "
-      "Team Server only)? Nothing breaks: the bug stays here, open, with its workaround, and <code>--links</code> prints a pre-filled link to "
-      "hand to someone who has an account.</div>")
+    w("<div id=bugs-part><h2 id=bugs>Encountered bugs or limitations</h2><div class=sub>Problems in mxcli or the toolkit hit in this project, from docs/bugs.jsonl. New ones go to "
+      "<code>docs/progress/FINDINGS.md</code>; the toolkit's <code>bin/harvest-learnings.sh</code> drafts them for the toolkit. Nothing is posted from this page.</div>")
     if not rows:
-        w("<div class=card>No bugs logged in this project. When a session hits or works around a bug in mxcli or the toolkit, log it first, then file it from here.</div></div>"); return
+        w("<div class=card>No bugs logged in this project. When a session hits or works around a bug in Mendix CLI or the toolkit, write it in docs/progress/FINDINGS.md.</div></div>"); return
     n = collections.Counter(r.get("status", "open") for r in rows)
     w("<div class=card><div class=hd><b>%d bug(s): %d open, %d bundled, %d filed, %d fixed</b></div>" % (len(rows), n["open"], n["bundled"], n["filed"], n["fixed"]))
     if bugs["note"]: w("<p class='note stale'>No file buttons: %s</p>" % esc(bugs["note"]))

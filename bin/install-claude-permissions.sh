@@ -247,19 +247,16 @@ DENY=(
   "Edit(/.claude/loop/security-accepted.tsv)"
 )
 # `security-check.sh --approve` / `--accept` / `--accept-file` record that a role may see or do
-# something: a person's decision, like `file-bugs.sh --file`. An agent runs the plain check; it never
+# something: a person's decision, like filing a bug in public. An agent runs the plain check; it never
 # approves its own change. The three `Edit(...)` entries stop the Edit/Write tools from changing the
 # approved copy, the checksum log and the accepted list directly. There is no earlier Edit/Write deny
 # in this script; the form follows its `Edit(/**)` allow (`/` anchors at the project root). A Bash
 # redirect or `cp` cannot be denied without also denying `cat`, so a hand-copied approval is caught
 # by the checksum security-check.sh verifies on every run, and by review of the files in git.
 # This is a guard rail, not a lock.
-# `file-bugs.sh --auto` is deliberately NOT denied, and needs no rule of its own: the per-script
-# `Bash($TOOLKIT_ROOT/bin/file-bugs.sh *)` allow rules above already allow it. It posts only in a project whose PROJECT.md has the person's line
-# `Bug filing: auto`, only rows that pass the redaction scan, and never without a deny list —
-# that line, not a y/N an agent could type into a pty, is the gate. --file/--all stay denied.
-# `--import` (the maintainer filing a mailed bundle with their own gh, no opt-in line) is denied
-# too, --dry-run included: a deny rule is a glob with no negation, so it cannot spare the dry run.
+# The six `file-bugs` entries: bin/file-bugs.sh, which filed bugs as public issues, is cut in this fork (HAM-PORT.md), but
+# its engine bin/lib/file-bugs.py is still here, and a machine can carry an upstream clone beside this one. Posting in
+# public stays a person's decision, so the denies stay.
 # The writers of the three decision scripts allowed above (#782): `--set <value>` and `--clear`
 # are their only state-changing arguments (there is no `--set=` form; anything else reads). Every
 # profile gets these, `wrappers` included. They carry no machine path, so they are shared. One
