@@ -2226,6 +2226,14 @@ stage4_closing_rows() {
   [ "$ncoh" -lt "$need" ] && why="${why:+$why; }$ncoh of $need coherence-pass row(s) for $n modules"
   grep -qE -- 'gate-check\.sh[^|]*[[:space:]]5([^0-9]|$)' <<<"$last" \
     || why="${why:+$why; }the last numbered row is not \`gate-check.sh <project> 5\`"
+  # Demo video, demo polish and judge rows come after a `pre-judge` row (build-judge.md "The pre-judge gate").
+  # BUILD and BRIEF rows are skipped: an app may itself have a Video entity.
+  local early
+  early="$(printf '%s\n' "$rows" | grep -vE '\|[[:space:]]*`?(BRIEF|BUILD)`?[[:space:]]*\|' | awk -F'|' '
+    { l = tolower($0) }
+    l ~ /pre-judge/ { exit }
+    l ~ /judge-video|demo video|demo[- ]polish|judge-agent|build-judge/ { gsub(/[ \t]/, "", $2); print $2; exit }')"
+  [ -z "$early" ] || why="${why:+$why; }row $early (demo video, polish or judge) has no \`pre-judge\` row before it"
   if [ -n "$why" ]; then
     echo "FAIL|build-plan.md is missing its closing rows (brd-to-build-plan.md, \"three closing rows\"): $why — add them; nothing that walks the plan does a step it does not list"
   else
@@ -2362,20 +2370,95 @@ test_surface_hit() {
 #  2. App rules 1, 8, 9 each have a line "app-rule <n>: PASS <evidence>" or "app-rule <n>: N/A <reason>" in STAGE6-CLOSE.md.
 #  3. A line "app-rule <n>: partial ..." (any rule, STAGE6-CLOSE.md or TEST-PLAN.md) fails unless DECISIONS.md has a
 #     dated line "YYYY-MM-DD ... ACCEPTED-RISK: ... rule <n> ...".
+# stage6_proof_check <close> prejudge: the pre-judge gate instead (build-judge.md "The pre-judge gate"), run after the
+# final unhappy pass. Real incident (2026-12-23): the judge's works, UI and testing questions first ran after the demo
+# video was made, 38 of 54 lists were empty on the documented start, and "all green" hid three failing checks.
+# Prints "OK|<suite n/n, ...>" when it passes. Producers: STAGE6-CLOSE.md's pre-judge line (the same skill section),
+# TEST-PLAN.md (Stage 5 start), tests/results.jsonl (tests/lib.js), demo-coverage.txt (bin/demo-coverage.js).
 stage6_proof_check() {
   local close="$1" py
   . "$TOOLKIT_DIR/bin/lib/portable.sh"
   py="$(resolve_py)" || { echo "PENDING|Stage 6 proof not read (no Python 3 found — cannot evaluate, which is not a pass)"; return; }
-  "$py" - "$(native_path "$close")" "$(native_path "$PROJECT_DIR/docs/progress")" "$(native_path "$PROJECT_DIR/tests/results.jsonl")" <<'PYEOF'
-import sys, re, json, os
+  "$py" - "$(native_path "$close")" "$(native_path "$PROJECT_DIR/docs/progress")" "$(native_path "$PROJECT_DIR/tests/results.jsonl")" "${2:-}" "$(native_path "${REGISTER:-}")" <<'PYEOF'
+import sys, re, json, os, subprocess
 from datetime import datetime
-close, prog, results = sys.argv[1:4]
+close, prog, results, mode, register = sys.argv[1:6]
 def out(kind, msg):
     print(kind + "|" + msg)
     sys.exit(0)
 def rd(path):
     return open(path, encoding="utf-8", errors="replace").read() if os.path.isfile(path) else ""
 text = rd(close)
+root = os.path.dirname(os.path.dirname(prog))
+
+# --- the pre-judge gate, first half: the line, the rubric comparison, the fresh start, the status claims
+def plan_kinds():
+    """{test id: kind} of TEST-PLAN.md, the table rule of bin/journeys-run.js planRows: a Module column makes it count."""
+    kinds, h = {}, None
+    bare = lambda x: x.strip(" \t`*")
+    for ln in rd(os.path.join(prog, "TEST-PLAN.md")).splitlines():
+        if not ln.lstrip().startswith("|"):
+            h = None
+            continue
+        c = [x.strip() for x in re.split(r"(?<!\\)\|", re.sub(r"(?<!\\)\|$", "", ln.strip()[1:]))]
+        if h is None:
+            h = [bare(x).lower() for x in c]
+            continue
+        if not ("module" in h or "modules" in h) or all(re.match(r":?-+:?$", x) for x in c):
+            continue
+        cell = lambda name, dflt="": bare(c[h.index(name)]) if name in h and h.index(name) < len(c) else dflt
+        tid = cell("id") if "id" in h else bare(c[0])
+        if tid:
+            kinds.setdefault(tid, (cell("kind").strip("-\u2013\u2014") or "journey").lower())
+    return kinds
+
+if mode == "prejudge":
+    form = "'pre-judge: works N of N, ui N of N, testing N of N, 0 P1, commit <sha>'"
+    todo = " (skills/build-judge.md \"The pre-judge gate\")"
+    lines = [l.strip() for l in text.splitlines() if re.match(r"\s*(?:[-*]\s*)?pre-judge\s*:", l)]
+    if not lines:
+        out("PENDING", "no pre-judge line in docs/progress/STAGE6-CLOSE.md: ask the judge's works, UI and testing questions on a fresh "
+            "documented start before any video, polish or release row, then add " + form + todo)
+    if not re.search(r"^\W*Rubric vs spec:\W*6 of 6 aspects compared, \d+ conflict", rd(register), re.M | re.I):
+        out("PENDING", "no 'Rubric vs spec: 6 of 6 aspects compared, <k> conflicts' line in PROJECT.md: compare the judge rubric with "
+            "the BRDs and record each conflict as a decision" + todo)
+    for l in lines:
+        m = re.search(r"works (\d+) of (\d+), ui (\d+) of (\d+), testing (\d+) of (\d+), (\d+) P1, commit ([0-9a-f]{7,40})\b", l)
+        if not m:
+            out("FAIL", "not " + form + ": " + l)
+        n = [int(x) for x in m.groups()[:7]]
+        short = ["%s %d of %d" % (a, n[i], n[i + 1]) for a, i in (("works", 0), ("ui", 2), ("testing", 4)) if n[i] != n[i + 1] or n[i] < 1]
+        if short or n[6]:
+            out("FAIL", "the pre-judge gate did not pass (%s): fix, then run it again on a new fresh start" % ", ".join(short + (["%d P1 open" % n[6]] if n[6] else [])))
+        g = subprocess.run(["git", "-C", root, "diff", "--name-only", "--relative", m.group(8), "HEAD"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        if g.returncode:
+            out("FAIL", "the pre-judge commit %s is not in this repository" % m.group(8))
+        app = [f for f in g.stdout.decode("utf-8", "replace").splitlines()
+               if not re.match(r"(docs|design|tests|architecture|analysis)/", f)
+               and re.search(r"\.mpr$|(^|/)(mprcontents|theme|themesource|javasource|javascriptsource|widgets|userlib|resources)/", f)]
+        if app:
+            out("FAIL", "the app changed after the pre-judge commit %s (%d files, first %s): run the pre-judge gate again on the release commit" % (m.group(8), len(app), app[0]))
+    cov = rd(os.path.join(prog, "demo-coverage.txt"))
+    if cov and not re.search(r"^fresh start: yes", cov, re.M):
+        out("FAIL", "docs/progress/demo-coverage.txt was not measured on a proven fresh start: restart as documented on an empty database, run "
+            "'node bin/demo-coverage.js --started <run-dir or ISO time>' before any test, and explain each list that stays empty in tests/demo-coverage-skip.tsv")
+    kinds = plan_kinds()
+    if not kinds:
+        out("PENDING", "no test suite to count: docs/progress/TEST-PLAN.md has no table with a Module column")
+    # A status claim without its denominator. Read: status*.md and resume.md (project root, docs/progress) and the close file.
+    claim = re.compile(r"\ball\s+(?:[\w-]+\s+){0,2}?(?:(?:are|is)\s+)?(?:green|pass(?:es|ed|ing)?)\b|\beverything\s+(?:is\s+)?(?:green|pass(?:es|ed|ing)?)\b", re.I)
+    bad = []
+    for d in (root, prog):
+        for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+            if not re.match(r"(status.*|resume|stage6-close)\.md$", f, re.I):
+                continue
+            for i, l in enumerate(rd(os.path.join(d, f)).splitlines(), 1):
+                pairs = re.findall(r"\b(\d+)\s*(?:/|of)\s*(\d+)\b", l)
+                if (claim.search(l) and not re.search(r"\b(not|never|no|until|unless|once|when|before|if)\b", l, re.I)
+                        and not (pairs and all(a == b and int(a) for a, b in pairs))):
+                    bad.append("%s:%d: %s" % (os.path.relpath(os.path.join(d, f), root).replace(os.sep, "/"), i, l.strip()[:80]))
+    if bad:
+        out("FAIL", "%d 'all green' claim(s) without N/N per test-plan suite: %s. Quote the suite counts, or remove the claim" % (len(bad), "; ".join(bad[:3])))
 
 # --- rules 1, 8, 9 and partial rows
 row_re = re.compile(r"^\s*(?:[-*]\s*)?app-rule[ -]?(\d+)\s*:\s*(.*)$", re.I)
@@ -2397,7 +2480,7 @@ def accepted(n):
             return True
     return False
 bad = sorted(n for n in partial if not accepted(n))
-if bad:
+if bad and mode != "prejudge":
     out("FAIL", "app rule(s) %s marked 'partial' in STAGE6-CLOSE.md or TEST-PLAN.md without an accepted risk. "
         "Either finish the rule and change the line to 'app-rule N: PASS <test id and result>', or add a line to "
         "docs/progress/DECISIONS.md like '2026-11-09 ACCEPTED-RISK: app rule N <what is missing and why it is acceptable>'"
@@ -2411,6 +2494,8 @@ for n in (1, 8, 9):
         continue
     else:
         badstatus.append(n)
+if mode == "prejudge":   # the plain call already judged the rule rows
+    bad = badstatus = missing = []
 if badstatus:
     out("FAIL", "app-rule line(s) %s in STAGE6-CLOSE.md are not 'PASS <evidence>' or 'N/A <reason, 10+ characters>'. "
         "Run the PROOF row of that rule in skills/mendixcli-app-rules.md against the final build, then write 'app-rule N: PASS <test id and result>'"
@@ -2427,6 +2512,8 @@ if missing:
 # never worse). Only that one line is skipped: its continuation lines (wrapped text under it) are still read, as before.
 kept = "\n".join(l for l in text.splitlines() if not re.match(r"\s*(?:[-*]\s*)?unhappy-path-testing\s*:", l))
 ids = sorted(set(re.findall(r"\bT-\d+\b", kept)) or set(re.findall(r"\bT-\d+\b", text)), key=lambda x: int(x[2:]))
+if mode == "prejudge":   # every planned test, not only the ids the close file chose to name
+    ids = list(kinds)
 if not ids:
     out("FAIL", "STAGE6-CLOSE.md names no test id. Name the tests behind each proof line by TEST-PLAN id, written out one by one "
         "(T-01, T-02, ... not a range), so the gate can check each against tests/results.jsonl")
@@ -2495,6 +2582,14 @@ for i in ids:
     if last_change is not None and max(x["_ts"] for x in newest) < last_change:
         problems.append("%s: last PASS is older than the last model change or gate run in GATE-LOG.tsv (%s; release build rows not counted): re-run it against the final build"
                         % (i, datetime.fromtimestamp(last_change).strftime("%Y-%m-%d %H:%M:%S")))
+if mode == "prejudge":
+    red = set(i for i in ids if any(p.startswith((i + ": ", i + " has no record")) for p in problems))
+    suites = ", ".join("%s %d/%d" % (k, sum(1 for i in ids if kinds[i] == k and i not in red), sum(1 for i in ids if kinds[i] == k))
+                       for k in dict.fromkeys(kinds.values()))
+    if not problems:
+        out("OK", suites)
+    out("FAIL", "not all green, suites on the release build: %s. %s%s. Run 'node bin/journeys-run.js --module all'"
+        % (suites, "; ".join(problems[:4]), "; and %d more" % (len(problems) - 4) if len(problems) > 4 else ""))
 if problems:
     out("FAIL", "Stage 6 proof is not a run of the final build. " + "; ".join(problems)
         + ". Order: last bin/mendix-gate.sh build, restart the app, run the named tests, then this gate")
@@ -2575,6 +2670,13 @@ EOF_FU
       echo "FAIL|final-unhappy line(s) in docs/progress/STAGE6-CLOSE.md:${fu_bad#;}"
       return
     fi
+    # The pre-judge gate, after the unhappy pass because a fix there rebuilds the package.
+    local pj; pj="$(stage6_proof_check "$close" prejudge)"
+    case "$pj" in
+      OK\|*) echo "PASS|pre-judge gate passed; suites on the release build: ${pj#OK|}; module-review report present"; return ;;
+      "") echo "PENDING|pre-judge gate not evaluated (its check ended without a verdict), which is not a pass"; return ;;
+      *) echo "$pj"; return ;;
+    esac
   fi
   echo "PASS|test surface (test-report.html, or docs/verification/report.html + docs/report.json) + module-review report both present"
 }
@@ -4341,10 +4443,13 @@ for stage in "${STAGE_NAMES[@]}"; do
   # its own stamp, but nothing ships on it. After the waiver on purpose: a stage waiver does not
   # excuse an unconfirmed decision.
   RC6=""; FL_REREAD=""
-  # A missing final-unhappy line (the last Stage 6 step, check_stage_6) is PENDING, but it must not outrank the
+  # A missing final-unhappy line or pre-judge proof (the last Stage 6 steps, check_stage_6) is PENDING, but it must not outrank the
   # auto-mode FAIL below or skip the final-look re-read: those ran on every field build before the line existed.
   _fu_pend=""
-  [ "$stage" = "6" ] && [ "$status" = PENDING ] && case "$note" in "no final-unhappy line"*) _fu_pend=1 ;; esac
+  [ "$stage" = "6" ] && [ "$status" = PENDING ] && case "$note" in
+    "no final-unhappy line"*) _fu_pend="the final-unhappy line is missing from docs/progress/STAGE6-CLOSE.md" ;;
+    "no pre-judge line"*|"no 'Rubric vs spec:"*|"no test suite to count"*|"pre-judge gate not evaluated"*) _fu_pend="the pre-judge gate has not passed (${note%%:*})" ;;
+  esac
   # final-look re-read (round 4, composition review). The obligation check ran before the stage
   # gates, against the register's Current stage line, which only a full run rewrites, at its end:
   # SampleAppA and Dispute printed "final-look NOT YET DUE — the register's Current stage is 5" above
@@ -4380,9 +4485,9 @@ for stage in "${STAGE_NAMES[@]}"; do
     if { [ "$status" = "PASS" ] || [ -n "$_fu_pend" ]; } && [ -z "$RC_PRIOR_BAD" ] && [ "$_rc_ledger_ok" = 1 ]; then
       if [ -n "${MXTK_OB_OPEN:-}" ]; then
         RC6="Stage 6: NOT A RELEASE CANDIDATE — the Stage 6 checks pass, but obligation(s) are still owed: $MXTK_OB_OPEN (the Obligation lines above say what each needs)"
-        [ -n "$_fu_pend" ] && RC6="Stage 6: NOT A RELEASE CANDIDATE — the final-unhappy line is missing from docs/progress/STAGE6-CLOSE.md, and obligation(s) are still owed: $MXTK_OB_OPEN (the Obligation lines above say what each needs)"
+        [ -n "$_fu_pend" ] && RC6="Stage 6: NOT A RELEASE CANDIDATE — $_fu_pend, and obligation(s) are still owed: $MXTK_OB_OPEN (the Obligation lines above say what each needs)"
       elif [ -n "$_fu_pend" ]; then
-        RC6="Stage 6: NOT A RELEASE CANDIDATE — the other Stage 6 checks pass, but the final-unhappy line is missing from docs/progress/STAGE6-CLOSE.md (skills/unhappy-path-testing.md \"The final pass\")"
+        RC6="Stage 6: NOT A RELEASE CANDIDATE — the other Stage 6 checks pass, but $_fu_pend (the last two Stage 6 steps, skills/mendixcli-build-loop.md)"
       else
         RC6="Stage 6: RELEASE CANDIDATE (auto-mode) — all Stage 6 checks PASS; $AUTO_HAND_N ✋ decision(s) await a person: $AUTO_HAND_IDS (verdict stays FAIL until each is confirmed or overturned)"
       fi

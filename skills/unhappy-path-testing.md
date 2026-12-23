@@ -20,7 +20,7 @@ paths find defects only when each case asks a *specific* question that a require
 Without a requirement, a result cannot be judged. The case then records behaviour and the
 defect hides in plain sight.
 
-## The final pass: THE unhappy test (whole app, release package, last step of Stage 6)
+## The final pass: THE unhappy test (whole app, release package, last step of Stage 6 but the pre-judge gate)
 
 Once, after the module proofs and the release build and before the judge (`build-judge.md`), run one pass over
 **all modules together on the release package**, started fresh (empty database, no env file beyond the documented

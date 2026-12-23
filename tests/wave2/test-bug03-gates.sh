@@ -275,6 +275,14 @@ printf '# Orders brief\n' > "$P/architecture/modules/Orders/module-brief.md"   #
 V="$(verdict "$P" 4)"
 case "$V" in *PASS*'3 of 3 modules'*) ok "a plan with every closing row passes; a numbered question table after it is not a step" ;;
              *) bad "false red on a complete plan: $V" ;; esac
+# Demo video, polish and judge rows come after a pre-judge row (build-judge.md, incident 2026-12-23).
+cp "$P/architecture/build-plan.md" "$P/plan.keep"
+vrow() { awk -v r="$1" '/gate-check.sh <project> 5/ { printf "%s", r } { print }' "$P/plan.keep" > "$P/architecture/build-plan.md"; V="$(verdict "$P" 4)"; }
+VIDEO='| 90 | HARNESS | bin/judge-video.js, the demo video | | | none | |\n'; PJ='| 89 | HARNESS | pre-judge gate, build-judge.md | | | none | |\n'
+vrow "$VIDEO"; case "$V" in *FAIL*'row 90 (demo video, polish or judge) has no'*) ok "a demo video row with no pre-judge row before it FAILs Stage 4" ;; *) bad "video row before the pre-judge gate accepted: $V" ;; esac
+vrow "$VIDEO$PJ"; case "$V" in *FAIL*'row 90 (demo video'*) ok "a pre-judge row after the video row does not count" ;; *) bad "pre-judge row after the video accepted: $V" ;; esac
+vrow "$PJ$VIDEO"; case "$V" in *PASS*'3 of 3 modules'*) ok "control: pre-judge row first, then the video, passes" ;; *) bad "pre-judge row first refused: $V" ;; esac
+mv "$P/plan.keep" "$P/architecture/build-plan.md"
 sed -i.bak 's/gate-check.sh <project> 5/gate-check.sh <project> 3/' "$P/architecture/build-plan.md"
 V="$(verdict "$P" 4)"
 case "$V" in *FAIL*'last numbered row'*) ok "a final gate row for the wrong stage is not the closing row" ;;

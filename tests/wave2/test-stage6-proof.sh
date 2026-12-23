@@ -18,6 +18,7 @@ bad() { FAIL=$((FAIL+1)); echo "  FAIL - $1"; [ -n "${2:-}" ] && echo "         
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/stage6-proof.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 
+g() { local d="$1"; shift; git -C "$d" -c user.name=t -c user.email=t@example.invalid -c commit.gpgsign=false -c core.autocrlf=false "$@"; }
 # mk <name>: a Mendix CLI project at Stage 6 with a clean, fresh proof. Variants edit it afterwards.
 # GATE-LOG last row 2026-11-09 10:00:00 local; results at 2026-11-09 11:00:00 local, so fresh.
 mk() {
@@ -25,7 +26,7 @@ mk() {
   mkdir -p "$d/bin" "$d/docs/progress" "$d/tests" "$d/ui-reviews"
   : > "$d/bin/mendix-gate.sh"
   echo x > "$d/test-report.html"; echo x > "$d/ui-reviews/ui-review-2026-11-09.html"
-  printf '# Project\n' > "$d/PROJECT.md"
+  printf '# Project\n\nRubric vs spec: 6 of 6 aspects compared, 0 conflicts\n' > "$d/PROJECT.md"
   mkdir -p "$d/analysis"
   printf '# SME questions\n\n| ID | Question | Status |\n|---|---|---|\n' > "$d/analysis/sme-questions.md"
   printf 'time\trow\tgate\tresult\tseconds\n2026-11-09 09:00:00\tR1\tcheck\tPASS\t2\n2026-11-09 10:00:00\tfinal\tbuild\tPASS\t90\n' > "$d/docs/progress/GATE-LOG.tsv"
@@ -44,6 +45,10 @@ app-rule 8: PASS Default config demo mode off, no keys (grep, 0 hits)
 app-rule 9: PASS 6 indexes for 6 XPath filter attributes on list pages
 final-unhappy: 41 of 44 cases, 3 defects, package app.zip
 EOF
+  printf '| Id | Module | Kind | Run |\n|---|---|---|---|\n| T-01 | Orders | journey |  |\n| T-02 | Orders | lock | `bash tests/lock.sh` |\n' > "$d/docs/progress/TEST-PLAN.md"
+  mkdir -p "$d/app"; echo model > "$d/app/App.mpr"
+  g "$d" init -q; g "$d" add -A; g "$d" commit -qm release
+  printf 'pre-judge: works 9 of 9, ui 20 of 20, testing 3 of 3, 0 P1, commit %s\n' "$(g "$d" rev-parse --short HEAD)" >> "$d/docs/progress/STAGE6-CLOSE.md"
   echo "$d"
 }
 # verdict <dir>: the final "Stage 6 ..." line of the gate, plus its exit code in $RC.
@@ -173,6 +178,7 @@ sed -i.bak 's/^final-unhappy: 9 cases, 1 defect/final-unhappy: 8 of 9 cases, 1 d
 automode() {
   printf '# Project
 Interview mode: auto
+Rubric vs spec: 6 of 6 aspects compared, 0 conflicts
 
 ## Decisions
 
@@ -201,6 +207,40 @@ d="$(mk oldunhappy)"; dropuh "$d"; printf 'unhappy-path-testing: 14/14 cases PAS
 printf 'journey-proof: also T-07\n' >> "$d/docs/progress/STAGE6-CLOSE.md"; verdict "$d"
 if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'T-07 has no record'; then ok "control: the same id on another proof line is still checked"
 else bad "id on journey-proof line should still be checked" "rc=$RC $OUT"; fi
+
+# 10. The pre-judge gate (build-judge.md): held without its line, failed on a shortfall, a changed app, a short suite, an
+# unproven fresh start or an "all green" with no counts. The plan and results of 10e/10f are captured (fixtures/module-close).
+MC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/fixtures/module-close"
+expect() {  # expect <label> <rc> <text>
+  if [ "$RC" -eq "$2" ] && printf '%s' "$FULL" | grep -qF -- "$3"; then ok "$1"; else bad "$1" "rc=$RC $OUT"; fi
+}
+setpj() { sed -i.bak "s/^pre-judge: .*/$2/" "$1/docs/progress/STAGE6-CLOSE.md"; rm -f "$1/docs/progress/STAGE6-CLOSE.md.bak"; }
+d="$(mk pj)"; verdict "$d"; expect "10a control: the gate passes and prints the suites it counted" 0 'journey 1/1, lock 1/1'
+sha="$(g "$d" rev-parse --short HEAD)"
+setpj "$d" ""; verdict "$d"; expect "10b no pre-judge line: pending" 3 'no pre-judge line'
+automode "$d"; verdict "$d"; expect "10b auto mode without the line: stays FAIL" 1 'underlying check: PENDING — no pre-judge line'
+d="$(mk pjnorubric)"; printf '# Project\n' > "$d/PROJECT.md"; verdict "$d"; expect "10c rubric never compared with the spec: pending" 3 "no 'Rubric vs spec"
+d="$(mk pjshort)"; sha="$(g "$d" rev-parse --short HEAD)"
+setpj "$d" "pre-judge: works 9 of 9, ui 16 of 20, testing 3 of 3, 0 P1, commit $sha"; verdict "$d"; expect "10d ui 16 of 20 fails" 1 'ui 16 of 20'
+setpj "$d" "pre-judge: works 9 of 9, ui 20 of 20, testing 3 of 3, 1 P1, commit $sha"; verdict "$d"; expect "10d an open P1 fails" 1 '1 P1 open'
+setpj "$d" "pre-judge: all green, commit $sha"; verdict "$d"; expect "10d a line without counts fails" 1 "not 'pre-judge: works N of N"
+# captured: 10 journeys + a testflow + a restart proof; the restart proof could not run in close-short (11 of 12)
+suite() {
+  cp "$MC/TEST-PLAN.md" "$1/docs/progress/TEST-PLAN.md"; cp "$MC/$2.results.jsonl" "$1/tests/results.jsonl"
+  sed -i.bak 's/T-01, T-02/T-01, T-03/' "$1/docs/progress/STAGE6-CLOSE.md"; rm -f "$1/docs/progress/STAGE6-CLOSE.md.bak"
+}
+d="$(mk pjsuiteshort)"; suite "$d" close-short; verdict "$d"
+expect "10e captured run, restart proof never ran and no proof line names it: fails with the suite counts" 1 'journey 10/10, testflow 1/1, restart 0/1'
+d="$(mk pjsuitefull)"; suite "$d" close-full; verdict "$d"; expect "10f control: the captured full run passes" 0 'journey 10/10, testflow 1/1, restart 1/1'
+d="$(mk pjchanged)"; echo changed > "$d/app/App.mpr"; g "$d" commit -qam fix; verdict "$d"; expect "10g app changed after the pre-judge commit: fails" 1 'the app changed after the pre-judge commit'
+d="$(mk pjdocs)"; echo note > "$d/docs/progress/note.md"; g "$d" add -A; g "$d" commit -qm docs; verdict "$d"; expect "10g control: a docs commit after it passes" 0 'pre-judge gate passed'
+d="$(mk pjclaim)"; printf 'Tests: all green\n' > "$d/status.md"; verdict "$d"; expect "10h 'all green' without counts in status.md fails" 1 'status.md:1: Tests: all green'
+printf 'Tests: all green: journey 1/1, lock 1/1\nNot all green yet on 11-08\n' > "$d/status.md"; verdict "$d"; expect "10h control: with counts, or negated, passes" 0 'pre-judge gate passed'
+printf 'All tests pass: journey 26/29\n' > "$d/status.md"; verdict "$d"; expect "10h 'all pass' over 26/29 fails" 1 'All tests pass: journey 26/29'
+d="$(mk pjcov)"; cp "$MC/../demo-coverage/pr-lean2.txt" "$d/docs/progress/demo-coverage.txt"; verdict "$d"; expect "10i captured coverage report with no fresh-start proof fails" 1 'not measured on a proven fresh start'
+sed -i.bak '2i\
+fresh start: yes — started 2026-12-16T10:00:00Z (time given by the caller), 0 test steps since
+' "$d/docs/progress/demo-coverage.txt"; verdict "$d"; expect "10i control: with the proof line the gate passes (empty lists stay the obligation's)" 0 'pre-judge gate passed'
 
 echo ""
 echo "SCORE: $PASS/$((PASS+FAIL))"

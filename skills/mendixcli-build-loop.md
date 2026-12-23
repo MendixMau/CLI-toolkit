@@ -160,7 +160,7 @@ at the next app start. Other substituted secrets: gotchas, "Model secrets". `(se
 and dashboard panel its menu opens. Write the seed from the role list: per role, records in each status it works on
 and at least one per approval band, each waiting at the step that role decides (pr-lean2's CFO had an empty inbox:
 no seeded request over 25,000, judge P1). Proof at Stage 6: `node bin/demo-coverage.js` on the release package
-started in demo mode prints `empty: <role> <page> (<lists>)` per empty list, exits 1, and writes
+started in demo mode, with `--started <run-dir or ISO time>` and before any test runs (tests fill lists), prints `empty: <role> <page> (<lists>)` per empty list, exits 1, and writes
 `docs/progress/demo-coverage.txt` (obligation `demo-coverage`). Empty on purpose: a `role<TAB>page<TAB>reason` line in
 `tests/demo-coverage-skip.tsv`; no demo at all: `--waive demo-coverage --reason "..."`.
 
@@ -232,10 +232,14 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   Strip client names and local paths from the draft, then hand it to triage; without this step the traps stay in the project.
 - **Integrity pack** (final build, before the final unhappy pass): `skills/data-integrity-pack.md`; the `integrity`
   obligation reads line 1 of `docs/progress/integrity.txt`: `N of N write actions covered; K of K invariants asserted; 0 FAIL`.
-- **Final unhappy pass** (last Stage 6 step: after the module proofs and the release build, before the judge): the
+- **Final unhappy pass** (last but one Stage 6 step: after the module proofs and the release build, before the judge): the
   only unhappy and monkey testing, never per module. `unhappy-path-testing.md` § "The final pass": about 10 cases, one
   per failure class, monkey about 50 actions per role, about 30 minutes; P1 = fix, rebuild, re-run. Line
   `final-unhappy: <pass> of <total> cases, <defects> defects, package <name>` in STAGE6-CLOSE.md (gate-check 6 PENDING without it).
+- **Pre-judge gate** (after the final unhappy pass; before any release, demo video or polish row): the judge's works, UI and
+  testing questions on a fresh documented start, by agents that did not build it: `build-judge.md` § "The pre-judge gate".
+  gate-check 6 is PENDING without its `pre-judge:` line in STAGE6-CLOSE.md. Never write "all green" without N/N per
+  TEST-PLAN suite from the run on the release commit (field: "all green" over 3 failing checks, found by the judge).
 - **The judge.** After the release build (RELEASE CANDIDATE or package start PASS), start a fresh `judge-agent`
   (`skills/build-judge.md`) with only the repository and release commit, the role users and the password source, and
   the reference build when there is one (`JUDGE_REFERENCE=<repo@commit>`, its UI check 5).
