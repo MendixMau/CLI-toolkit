@@ -4,7 +4,8 @@
 // sessions are open, else HTTP 560 and "Sign in failed." in #loginMessage with the oldest session kept; the logout POST
 // answers 200 and frees the seat at once. Every sign-in, sign-out and context close goes to STUB_LOG as one JSON line.
 // Test hooks (not Playwright): context._appSignOut(anon) is the app's own Sign out (anon: anonymous access on, so the
-// client lands on an anonymous session that holds a seat; else on login.html); STUB_LOGIN_MS slows every sign-in.
+// client lands on an anonymous session that holds a seat; else on login.html); STUB_LOGIN_MS slows every sign-in,
+// STUB_LOGOUT_MS every sign-out (STUB_LOGOUT_MS_<user>: that user's).
 // mx.session in page.evaluate answers like the client: the user name, '' (isGuest) for an anonymous session.
 'use strict';
 const fs = require('fs');
@@ -28,6 +29,7 @@ class Page {
   async fill(sel, v) { this.fields[sel] = v; }
   async click(sel) {
     if (sel !== '#loginButton') return;
+    log({ ev: 'login-sent', user: this.fields['#usernameInput'] });   // from here the runtime may give the seat, whatever the client does
     if (process.env.STUB_LOGIN_MS) await new Promise(r => setTimeout(r, Number(process.env.STUB_LOGIN_MS)));
     if (this.ctx.anon) { open--; this.ctx.anon = false; this.ctx.session = null; }   // the sign-in replaces the anonymous session
     const user = this.fields['#usernameInput'], ok = open < CAP, status = ok ? 200 : 560;
@@ -46,6 +48,8 @@ class Page {
   async evaluate(fn) {
     if (/mx\.session/.test(String(fn))) return this.ctx.anon ? '' : this.ctx.session;
     if (!/mx\.logout/.test(String(fn))) return null;
+    const slow = Number(process.env['STUB_LOGOUT_MS_' + this.ctx.session] || process.env.STUB_LOGOUT_MS || 0);
+    if (slow) { await new Promise(r => setTimeout(r, slow)); if (dead) throw new Error('Target page, context or browser has been closed'); }
     const user = this.ctx.session;
     if (user) { open--; this.ctx.session = null; this.ctx.anon = false; }
     log({ ev: 'logout', user: user || null, open });
