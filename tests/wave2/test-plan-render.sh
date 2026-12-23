@@ -15,6 +15,8 @@
 #   T8  a plan with no claims: --adopt refuses ("not comparable") and leaves the 9-row hand ledger untouched; its tests
 #       cite BRDs, never a use-case id: no stubs (plain run included), the BRD no test names (F009) is reported
 #   T9  two-tree layout (app/ holds the .mpr): identical output — the instrument reads only architecture/, docs/, analysis/
+#   T10 feature-prefixed ids (invented BRDs, written here): F002-UC01 in a BRD and in a test row are one id; it never counts
+#       for UC01 of F001; a bare UC01 that both BRDs have is credited to none and named as ambiguous
 set -uo pipefail
 
 SUT="${1:?usage: test-plan-render.sh /path/to/bin/plan-render.sh}"
@@ -135,6 +137,46 @@ echo "== T9: two-tree layout =="
 d1="$TMP/l1"; d2="$TMP/l2"; mk single-brd "$d1"; mk single-brd "$d2"; mkdir -p "$d2/app"; : > "$d2/app/App.mpr"
 bash "$SUT" "$d1" --adopt >/dev/null 2>&1; bash "$SUT" "$d2" --adopt >/dev/null 2>&1; rm -rf "${d2:?}/app"
 diff -r "$d1" "$d2" >/dev/null && ok "same output with the .mpr under app/" || bad "layouts differ"
+
+echo "== T10: feature-prefixed use-case ids =="
+d="$TMP/pfx"; mkdir -p "$d/analysis/knowledge-base/brd" "$d/architecture" "$d/docs/progress"
+brd() {  # brd <F id> <use-case id>...: an invented BRD with those use cases
+  local id="$1" s="" u; shift
+  for u in "$@"; do s="$s${s:+,}{\"id\":\"$u\",\"title\":\"Do $u\"}"; done
+  printf '{"id":"%s","useCases":[%s]}\n' "$id" "$s" > "$d/analysis/knowledge-base/brd/$id-demo.brd.json"
+}
+brd F001 UC01 UC02 UC03 UC04
+brd F002 F002-UC01 F002-UC02 F002-UC04
+printf '| # | Kind | Step | Produces |\n|---|---|---|---|\n| 01 | BUILD | Demo | Demo.ACT_Do |\n\nclaims:\n  F001/useCases/* (8)\n' > "$d/architecture/build-plan.md"
+tplan() {  # tplan <requirement cell of T-02>
+  printf '| Id | Module | Requirement |\n|---|---|---|\n| T-01 | Demo | F002-UC01, UC02, F002-UC04 |\n| T-02 | Demo | %s |\n| T-03 | Demo | F001-UC03 |\n' "$1" > "$d/docs/progress/TEST-PLAN.md"
+}
+unt() { printf '%s\n' "$out" | awk '/use cases with no test:/ { on = 1; next } on && /^    T-/ { printf "%s ", $1 }'; }
+tplan 'UC01'; out="$(bash "$SUT" "$d" --no-briefs 2>&1)"
+printf '%s\n' "$out" | grep -q '^    T-F002-' && bad "a prefixed use case reads as untested" "$out" || ok "F002-UC01, UC02, F002-UC04 cover F002's own use cases"
+[ "$(unt)" = "T-UC01 T-UC02 T-UC04 " ] && ok "F001's UC01, UC02 and UC04 stay untested (no false green from F002)" || bad "untested: $(unt)" "$out"
+printf '%s\n' "$out" | grep -q 'ambiguous: T-02 names UC01, a use case of F001 and F002; credited to none' && ok "a bare UC01 that two BRDs have is named as ambiguous" || bad "no ambiguous line" "$out"
+tplan 'F001-UC01'; out="$(bash "$SUT" "$d" --no-briefs 2>&1)"
+[ "$(unt)" = "T-UC02 T-UC04 " ] && ! printf '%s' "$out" | grep -q 'ambiguous:' && ok "F001-UC01 covers UC01 of F001, stub retired" || bad "untested: $(unt)" "$out"
+tplan 'rule 4 of F001: UC01'; out="$(bash "$SUT" "$d" --no-briefs 2>&1)"
+[ "$(unt)" = "T-UC02 T-UC04 " ] && ok "a bare UC01 in a row that names one BRD counts for that BRD" || bad "untested: $(unt)" "$out"
+tplan 'F002-UC01, UC03'; out="$(bash "$SUT" "$d" --no-briefs 2>&1)"
+printf '%s\n' "$out" | grep -q 'ambiguous: T-02 names UC03, a use case of F001; credited to none, write F001-UC03' && ok "UC03 after F002-UC01, which F002 lacks, is not silently F001's" || bad "carried feature without that use case" "$out"
+tplan 'F002-UC02; F001 rule 3, UC01'; out="$(bash "$SUT" "$d" --no-briefs 2>&1)"
+[ "$(unt)" = "T-UC02 T-UC04 " ] && ok "F002-UC02; F001 rule 3, UC01: UC01 is F001's, the BRD named last" || bad "a BRD named between two mentions: $(unt)" "$out"
+tplan 'F002-UC02, UC01 Do it (F001)'; out="$(bash "$SUT" "$d" --no-briefs 2>&1)"
+printf '%s\n' "$out" | grep -q 'ambiguous: T-02 names UC01, a use case of F001 and F002' && ok "F002-UC02, UC01 (F001): ambiguous" || bad "a BRD in brackets behind the mention" "$out"
+tplan 'F002 | UC03'; sed '/^| T-03 /d' "$d/docs/progress/TEST-PLAN.md" > "$TMP/tp" && cp "$TMP/tp" "$d/docs/progress/TEST-PLAN.md"; out="$(bash "$SUT" "$d" --no-briefs 2>&1)"
+[ "$(unt)" = "T-UC01 T-UC02 T-UC03 T-UC04 " ] && printf '%s\n' "$out" | grep -q 'ambiguous: T-02 names UC03, a use case of F001; credited to none' \
+  && ok "| F002 | UC03 |, which only F001 has: ambiguous, not F001's" || bad "a row naming only another BRD: $(unt)" "$out"
+printf '| Id | Module | Requirement |\n|---|---|---|\n| T-01 | Demo | F009-UC01 |\n' > "$d/docs/progress/TEST-PLAN.md"; out="$(bash "$SUT" "$d" --no-briefs 2>&1)"
+printf '%s\n' "$out" | grep -q 'unknown use cases (no BRD has them): T-01 names F009-UC01' && ! printf '%s' "$out" | grep -q 'names a use-case id (tests cite' \
+  && ok "F009-UC01, which no BRD has, is named as unknown" || bad "unknown id" "$out"
+d="$TMP/num"; mkdir -p "$d/analysis/knowledge-base/brd" "$d/architecture" "$d/docs/progress"   # files 01-orders, 02-cards: 01 is no feature word
+for n in 01-orders 02-cards; do printf '{"useCases":[{"id":"UC01","title":"a"},{"id":"UC02","title":"b"}]}\n' > "$d/analysis/knowledge-base/brd/$n.brd.json"; done
+printf '| # | Kind | Step | Produces |\n|---|---|---|---|\n| 01 | BUILD | Demo | Demo.ACT_Do |\n\nclaims:\n  01/useCases/* (4)\n' > "$d/architecture/build-plan.md"
+tplan '02-cards: UC-01, UC-02'; sed '/^| T-0[13] /d' "$d/docs/progress/TEST-PLAN.md" > "$TMP/tp" && cp "$TMP/tp" "$d/docs/progress/TEST-PLAN.md"; out="$(bash "$SUT" "$d" --no-briefs 2>&1)"
+[ "$(unt)" = "T-01-orders-UC01 T-01-orders-UC02 " ] && ! printf '%s' "$out" | grep -q 'ambiguous:' && ok "02-cards: UC-01, UC-02 covers those two of 02-cards" || bad "a BRD id that is a number: $(unt)" "$out"
 
 echo
 echo "plan-render: $PASS passed, $FAIL failed"

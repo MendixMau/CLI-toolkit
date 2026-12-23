@@ -9,7 +9,8 @@
 # COULD NOT RUN on a check that cannot run; refused on check errors; FAIL on a run that left errors; refused while a
 # server holds the project or on a merge marker.
 # Live part (MENDIX_LIVE=1 and a mendix CLI): a fresh blank app, the gate's layout, the template microflow's positions,
-# mendix check at 0 errors, a re-run that changes no file and writes no GATE-LOG row, and an app with errors refused with nothing saved. ~60 s.
+# mendix check at 0 errors, a re-run that changes no file and writes no GATE-LOG row, and an app with errors refused with nothing saved, and an app with a module
+# imported from the command line. ~90 s.
 set -uo pipefail
 TK="${1:-$(cd "$(dirname "$0")/../.." && pwd)}"
 [ -f "$TK/project-bin/layout-app.scm" ] || TK="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -23,8 +24,11 @@ bad() { FAIL=$((FAIL+1)); printf '  FAIL %s\n' "$1"; }
 # A1: the script is well-formed, app-owned only, domain models opt-in, and holds no (save!)
 bal="$(sed 's/;.*$//' "$S" | tr -cd '()' | awk '{o=gsub(/\(/,"");c=gsub(/\)/,""); print o-c}')"
 [ "$bal" = 0 ] && ok "A1 layout-app.scm parentheses balance" || bad "A1 parentheses off by $bal"
-grep -q "(not (property m 'fromAppStore))" "$S" && grep -q "(not (eq? (qualified-name m) 'System))" "$S" \
+grep -q "((property m 'fromAppStore) 'marketplace)" "$S" && grep -q "((eq? (qualified-name m) 'System) 'system)" "$S" \
   && ok "A1 own modules only: not fromAppStore, not System" || bad "A1 no Marketplace/System filter"
+grep -q "(property settings 'importState #f) 'Imported) 'imported)" "$S" && grep -q "((not settings) 'protected)" "$S" && grep -q "(property m 'moduleSettings #f)" "$S" \
+  && ok "A1 an imported module without the Marketplace mark and a protected module are left out (MML5008)" || bad "A1 imported/protected modules reach layout-microflow!"
+grep -q "(cons 'skipped la-skipped) (cons 'modules la-own-modules)" "$S" && ok "A1 the result names every module skipped and laid out" || bad "A1 skipped modules are not named"
 for k in Microflows\$Microflow Microflows\$Nanoflow Microflows\$Rule; do
   grep -qF "$k" "$S" && ok "A1 lays out $k" || bad "A1 $k missing"
 done
@@ -170,6 +174,24 @@ out="$(AL_BUILD="$F11/build-no-toolchain.txt" G11 build n7)"; rc=$?
 mk app; AL_CHECK="$FX/check-fleetfield-after.txt" AL_RUN="$FX/run-blank-first.txt" G layout n6 >/dev/null
 grep -q "(length (diagnostics-of m 'error))" "$WORK/stdin.scm" && ok "A7 0.0.7 gets (diagnostics-of m 'error)" || bad "A7 0.0.7 script: $(grep -o '(diagnostics[^ ]* m' "$WORK/stdin.scm")"
 
+# A8: captured on 0.9.0-beta (fixtures/auto-layout/cli-0.9): one imported module ended the old run; now it is skipped by name
+F09="$FX/cli-0.9"
+mk app; out="$(AL_CHECK="$F11/check-after.txt" AL_RUN="$F09/run-imported-module-old-script.txt" G11 layout q1)"; rc=$?
+[ "$rc" = 1 ] && case "$out" in *MML5008*"GATE layout FAIL"*) true ;; *) false ;; esac \
+  && ok "A8 the captured refusal is a FAIL that shows MML5008" || bad "A8 refusal (rc $rc): $out"
+for k in "imported PartsLib" "protected GuardLib"; do
+  mk app; out="$(AL_CHECK="$F11/check-after.txt" AL_RUN="$F09/run-${k%% *}-module-skipped.txt" G11 layout q2)"; rc=$?
+  [ "$rc" = 0 ] && case "$out" in *"GATE layout PASS: (flows 1)"*"(skipped ($k)"*"(modules MyFirstModule)"*"; saved"*) true ;; *) false ;; esac \
+    && ok "A8 the gate line names ($k) as skipped and MyFirstModule as laid out" || bad "A8 $k (rc $rc): $out"
+done
+mk app; out="$(AL_CHECK="$F11/check-after.txt" AL_RUN="$F09/run-all-own-modules-imported.txt" G11 layout q3)"; rc=$?
+[ "$rc" = 0 ] && case "$out" in *PASS*) false ;; *"layout: SKIP (nothing laid out"*"(imported MyFirstModule)"*) true ;; *) false ;; esac \
+  && [ "$(wc -l < "$WORK/p/docs/progress/GATE-LOG.tsv")" -le 1 ] \
+  && ok "A8 every own module marked imported: SKIP that names it, exit 0, never PASS" || bad "A8 empty (modules) (rc $rc): $out"
+mk app; out="$(AL_CHECK="$F11/check-after.txt" AL_RUN="$F09/run-own-module-no-flows.txt" G11 layout q4)"; rc=$?
+[ "$rc" = 0 ] && case "$out" in *"layout: PASS (no change): (flows 0)"*"(modules MyFirstModule)"*) true ;; *) false ;; esac \
+  && ok "A8 an own module without flows: still PASS (no change)" || bad "A8 no flows (rc $rc): $out"
+
 # L (live, opt-in)
 if [ "${MENDIX_LIVE:-0}" = 1 ]; then
   . "$TK/project-bin/mendix-bin.sh"; resolve_mendix_bin || true
@@ -197,6 +219,14 @@ if [ "${MENDIX_LIVE:-0}" = 1 ]; then
     p="$("$MENDIX" $MX_RUN "$E/app/ErrKit.mpr" -e "$pos" -n --value 2>&1 | grep -v '^Picked up' | tail -1)"
     [ "$rc" = 1 ] && case "$out" in *"GATE layout REFUSED"*) true ;; *) false ;; esac && case "$p" in *"(StartEvent -88 199)"*) true ;; *) false ;; esac \
       && ok "L4 app with errors: REFUSED, nothing moved" || bad "L4 (rc $rc) $out / $p"
+    # L5: the template module of a second app, imported as PartsLib from the command line (0.9: no Marketplace mark, imported)
+    I="$WORK/imp"; lv "$I" LayoutKit; lv "$WORK/src" PartsKit
+    if "$MENDIX" legacy create-module-package "$WORK/src/app/PartsKit.mpr" MyFirstModule >/dev/null 2>&1 \
+       && "$MENDIX" legacy module-import --module-name PartsLib "$WORK/src/app/MyFirstModule.mpk" "$I/app/LayoutKit.mpr" >/dev/null 2>&1; then
+      out="$(MENDIX_BIN="$MENDIX" "$I/bin/mendix-gate.sh" layout imp 2>&1)"; rc=$?
+      [ "$rc" = 0 ] && case "$out" in *"GATE layout PASS: (flows 1)"*"(skipped (imported PartsLib)"*"(modules MyFirstModule)"*"GATE check PASS"*) true ;; *) false ;; esac \
+        && ok "L5 an imported module without the Marketplace mark: own flow laid out, PartsLib skipped by name" || bad "L5 (rc $rc): $out"
+    else ok "L5 skipped (this CLI has no legacy create-module-package/module-import)"; fi
   else ok "L skipped (MENDIX_LIVE=1 but no mendix CLI)"; fi
 fi
 

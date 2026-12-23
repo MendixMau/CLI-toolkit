@@ -36,7 +36,12 @@
 #   2. test-stubs   TEST-PLAN.md: one stub row per BRD use case that no test row names. The stub id is the use-case
 #                   id with `T-` in front (UC012 -> T-UC012; UC-F002-01 -> T-UC-F002-01). Existing tests are never
 #                   touched; a test outside the block that names the use-case id retires its stub on the next run.
-#                   This is the requirement -> test gap report.
+#                   This is the requirement -> test gap report. `F002-UC01` names that use case of F002 only, however
+#                   the BRD writes it (`UC01` or `F002-UC01`), and `F002-UC02, UC03` in one cell reads UC03 as F002's.
+#                   A bare `UC01` counts for the last BRD named before it in its cell; else for the one BRD that has
+#                   it, unless the row names only other BRDs; two BRDs have it: for the one the row names. When that
+#                   cannot be told it is credited to none and printed as `ambiguous:`. An `F009-UC01` no BRD has is
+#                   printed as unknown.
 #   3. briefs       docs/briefs/<row>.md, one per BUILD/FIX row or row with claims: the row, its claims, the access
 #                   cells naming what it produces, the tests naming its use cases, and the BRD fragments it claims —
 #                   capped at 2,000 words (fragments past the cap are listed with the jq line that prints them).
@@ -174,9 +179,19 @@ for b in brds:
         ucs.append(dict(brd=b, idx=str(i), id=uid, title=(u.get("title") or u.get("name") or "").strip(),
                         actors=", ".join(a for a in (u.get("actors") or []) if isinstance(a, str))))
 
+# ---- use-case ids: one reading for the BRD side and the test side.
+# `F002-UC01` in a BRD and `F002-UC01` in a test row are the same id, and so are `UC01` inside BRD F002 and `F002-UC01`.
+# An id is therefore read as (feature, UC part): the feature is what stands before `UC`, else the BRD that holds it.
 def ukey(s):
     return ".".join(str(int(t)) if t.isdigit() else t for t in re.findall(r"[A-Z]+|\d+", s.upper()))
-for u in ucs: u["key"] = ukey(u["id"]) if u["id"] else None
+UCPART = re.compile(r"(?<![A-Za-z])UC(?![A-Za-z])", re.I)
+for u in ucs:
+    u["key"] = ukey(u["id"]) if u["id"] else None
+    m = UCPART.search(u["id"]) if u["id"] else None
+    u["feat"] = ukey(u["id"][:m.start()]) if m else ""          # "" = the id names no feature
+    u["part"] = ukey(u["id"][m.start():]) if m else u["key"]
+    u["holder"] = {ukey(i) for i in u["brd"]["ids"]}
+FEATURES = {u["feat"] for u in ucs if u["feat"]} | {ukey(i) for b in brds for i in b["ids"]}
 keycount = {}
 for u in ucs:
     if u["key"]: keycount[u["key"]] = keycount.get(u["key"], 0) + 1
@@ -303,19 +318,60 @@ for ln in outside(tp_text, "test-stubs").splitlines():
 
 MENTION = re.compile(r"UC[-_]?[A-Za-z0-9]*(?:[-_.][A-Za-z0-9]+)*")
 RANGE = re.compile(r"UC[-_]?0*(\d+)\s*(?:\.\.|–|-|to)\s*(?:UC[-_]?)?0*(\d+)")
-by_key = {}
+PREFIX = re.compile(r"(?<![A-Za-z0-9])([A-Za-z][A-Za-z0-9]*(?:[-_]?\d+)?)[-_ /:.(]{0,2}$")   # the word right before a mention: F002-UC01, F002 UC01
+# A feature named as a word in a row: a BRD id holding a letter and a digit (the 01 of 01-orders would match inside UC-01),
+# or an F<n> no BRD has. A plain word id ("Orders") is left
+# out: it stands in Module cells without naming a BRD.
+FEATWORD = re.compile(r"(?<![A-Za-z0-9])(?:%s)(?![A-Za-z0-9])" % "|".join(
+    [re.escape(i) for i in sorted({i for b in brds for i in b["ids"] if re.search(r"\d", i) and re.search(r"[A-Za-z]", i)}, key=len, reverse=True)] + [r"F\d+"]))
+by_part = {}
 for u in ucs:
-    if u["key"]: by_key.setdefault(u["key"], []).append(u)
+    if u["part"]: by_part.setdefault(u["part"], []).append(u)
 for u in ucs: u["tests"] = []
+names_word = lambda i, ln: re.search(r"(?<![A-Za-z0-9])%s(?![A-Za-z0-9])" % re.escape(i), ln)
+
+def resolve(part, feat, carried, other, ln):
+    """(use cases a mention names, the ones it could mean when that cannot be told). feat = the feature written before
+    it; carried = the last feature named before it in the same cell (`F002-UC02, UC03`); other = one in brackets behind it."""
+    cand = by_part.get(part, [])
+    def of(f): return [u for u in cand if u["feat"] == f] or [u for u in cand if f in u["holder"]]
+    if feat: return of(feat), []                                 # F002-UC01 is never UC01 of another feature
+    if carried and other and not set(map(id, of(carried))) & set(map(id, of(other))): return [], cand   # `F002-UC02, UC01 (F001)`
+    if carried: return of(carried), ([] if of(carried) else cand)   # `F002-UC02, UC05` and F002 has no UC05: cannot be told
+    if len(cand) <= 1:                                           # one BRD has it: unless the row names only other BRDs
+        row = {ukey(w) for w in FEATWORD.findall(ln)}
+        return ([], cand) if cand and row and not row & (cand[0]["holder"] | {cand[0]["feat"]}) else (cand, [])
+    named = [u for u in cand if any(names_word(i, ln) for i in u["brd"]["ids"])]
+    return (named, []) if len({u["brd"]["primary"] for u in named}) == 1 else ([], cand)
+
+ambiguous = []   # (test id, UC as written, use cases it could mean)
+unknown = []     # "T-02 names F009-UC01": a feature-prefixed id no BRD has
 for tid, ln in tests:
-    keys = {ukey(m.group(0)) for m in MENTION.finditer(ln)}
-    for m in RANGE.finditer(ln):
-        a, z = int(m.group(1)), int(m.group(2))
-        if a < z <= a + 50: keys |= {"UC.%d" % k for k in range(a, z + 1)}
-    for k in keys:
-        for u in by_key.get(k, []):
-            if u["clash"] and u["brd"]["primary"] not in ln: continue
-            if tid not in u["tests"]: u["tests"].append(tid)
+    for cell_text in cells(ln):
+        carried, last = "", 0
+        words = [(m.start(), ukey(m.group(0))) for m in FEATWORD.finditer(cell_text)]
+        found = [(m.start(), m.group(0), [ukey(m.group(0))]) for m in MENTION.finditer(cell_text)]
+        for m in RANGE.finditer(cell_text):
+            a, z = int(m.group(1)), int(m.group(2))
+            if a < z <= a + 50: found.append((m.start(), m.group(0), ["UC.%d" % k for k in range(a, z + 1)]))
+        found.sort(key=lambda f: f[0])
+        for pos, txt, parts in found:
+            for s, w in words:
+                if last <= s < pos: carried = w
+            last = pos
+            end = pos + len(txt); nxt = min([f[0] for f in found if f[0] >= end] or [len(cell_text)])
+            other = next((w for s, w in words if end <= s < nxt and cell_text[s - 1] == "("), "")
+            pm = PREFIX.search(cell_text[:pos])
+            feat = ukey(pm.group(1)) if pm else ""
+            if feat not in FEATURES and not re.match(r"F\.\d+$", feat): feat = ""
+            if feat: carried = feat
+            for part in parts:
+                hit, maybe = resolve(part, feat, carried, other, ln)
+                if feat and not hit and re.search(r"\d", txt) and "%s names %s-%s" % (tid, pm.group(1), txt) not in unknown:
+                    unknown.append("%s names %s-%s" % (tid, pm.group(1), txt))
+                for u in hit:
+                    if tid not in u["tests"]: u["tests"].append(tid)
+                if maybe and (tid, txt) not in [(t, x) for t, x, _ in ambiguous]: ambiguous.append((tid, txt, maybe))
 untested = [u for u in ucs if not u["tests"]]
 # BRD-level citations ("F002 confirm (rule 4)"): a test row naming a BRD id as a word covers that BRD, not a use case.
 brd_tests = {}
@@ -326,7 +382,8 @@ untested_brds = [b["primary"] for b in brds if not brd_tests[b["primary"]]
                  and not any(u["tests"] for u in ucs if u["brd"] is b)]   # named by BRD id, or through a use case
 # Not comparable: tests exist but not one names a use-case id. Then a use case with no test id is a citation style, not
 # a gap, and 55 TODO stubs would be noise (sampleappa field run): report the BRDs no test names instead, write no stubs.
-UC_COMPARABLE = not (tests and ucs and not any(u["tests"] for u in ucs))
+# An ambiguous mention is a use-case id: those tests stay comparable, so the ambiguity is reported.
+UC_COMPARABLE = not (tests and ucs and not ambiguous and not any(u["tests"] for u in ucs))
 def acceptance(u):
     if u["tests"]: return ", ".join(u["tests"])
     if UC_COMPARABLE: return "NO TEST"
@@ -644,11 +701,17 @@ for b, nl, ncl, ne, nw, nwc, ncls, bad, mism in ledger_stats:
 print("  use cases: %d · claimed by no row: %d%s" % (len(ucs), len(unclaimed_uc),
       " (" + ", ".join(u["id"] or u["tid"] for u in unclaimed_uc[:15]) + ")" if unclaimed_uc else ""))
 if not UC_COMPARABLE:
-    print("  tests: %d test row(s) · use cases: not comparable — no test row names a use-case id (tests cite BRDs and rules); no stubs written" % len(tests))
+    print("  tests: %d test row(s) · use cases: not comparable — %s; no stubs written" % (len(tests),
+          "no test row names a use-case id a BRD has" if unknown else "no test row names a use-case id (tests cite BRDs and rules)"))
     print("  BRDs no test names: %d of %d%s" % (len(untested_brds), len(brds), " (" + ", ".join(untested_brds) + ")" if untested_brds else ""))
 else:
     print("  tests: %d test row(s) · use cases with no test: %d of %d" % (len(tests), len(untested), len(ucs)))
+    for tid, txt, maybe in ambiguous[:20]:
+        print("  ambiguous: %s names %s, a use case of %s; credited to none, write %s-%s" % (tid, txt,
+              " and ".join(sorted({u["brd"]["primary"] for u in maybe})), sorted({u["brd"]["primary"] for u in maybe})[0], txt))
+    if len(ambiguous) > 20: print("  ambiguous: %d more" % (len(ambiguous) - 20))
     if untested_brds: print("  BRDs no test names: %d of %d (%s)" % (len(untested_brds), len(brds), ", ".join(untested_brds)))
+if unknown: print("  unknown use cases (no BRD has them): %s%s" % ("; ".join(unknown[:20]), " …" if len(unknown) > 20 else ""))
 for u in (untested if UC_COMPARABLE else []): print("    %s  %s %s (%s)" % (u["tid"], u["id"] or "useCases/" + u["idx"], u["title"], u["brd"]["primary"]))
 if BRIEFS: print("  briefs: %d under docs/briefs/ · largest %d words%s" % (nbrief, maxw, " · over %d: %s" % (BUDGET, ", ".join(over)) if over else ""))
 for n in notes: print("  " + n)
