@@ -1,7 +1,7 @@
 # Skill: finding-disposition — no report ends without a disposition
 
 **Applies to:** every skill that produces a report from a test/review run — currently
-`module-review.md` (end of Stage 4/5), `existing-app-assurance.md` Track B (end of the run), and
+`module-review.md` (end of Stage 4/5), `upstream/skills/existing-app-assurance.md` Track B (end of the run), and
 `e2e-evidence-report.md` (after publishing). Any future report-producing skill should link here
 too, rather than re-deriving this step.
 
@@ -36,7 +36,7 @@ only in an HTML report nobody reopens is a finding that stops existing the momen
 | What you found | Disposition |
 |---|---|
 | **The harness itself is broken or blind** — a script faults for a reason that isn't the app's fault (wrong `stat` flags, a hardcoded persona, a selector that no longer matches, a check that can't tell partial-read from clean) | Fix it now, in the same cycle, per `skills-over-scripts.md` § "The harness updates itself, in the same cycle, not after" — **if** the fix is small and low-risk (the toolkit script itself, not the app). Then file what was wrong and what changed via `close-the-loop.md`'s routing table (usually `docs/improvement-register.md` as a `(harness)`/`other` row, or the toolkit skill itself if the fix generalizes), so the fix has a record. |
-| **The app has a real defect** — blank render, crash, wrong data, bad layout, missing validation, a reuse gap | **Never fix inline during a review/audit pass** — `module-review.md`'s "Diagnostic only" rule and `existing-app-assurance.md`'s "read-only by default" rule both still apply; this skill does not override either. Route it through `close-the-loop.md` to `docs/improvement-register.md`, detailed enough for a cold `mdl-agent` pickup (see below), and ask the user which P1/P2s to send into the build loop now versus leave logged. |
+| **The app has a real defect** — blank render, crash, wrong data, bad layout, missing validation, a reuse gap | **Never fix inline during a review/audit pass** — `module-review.md`'s "Diagnostic only" rule and `upstream/skills/existing-app-assurance.md`'s "read-only by default" rule both still apply; this skill does not override either. Route it through `close-the-loop.md` to `docs/improvement-register.md`, detailed enough for a cold `mdl-agent` pickup (see below), and ask the user which P1/P2s to send into the build loop now versus leave logged. |
 
 Do not blur these. A harness fix is tooling hygiene you're trusted to do without asking (it changes
 no app behavior). A product fix is app behavior and needs the user's go-ahead —
@@ -123,5 +123,5 @@ The script does not decide whether a finding matters or how to fix it — that s
 - `skills/skills-over-scripts.md` § "The harness updates itself, in the same cycle, not after" —
   governs the harness-fix half of the table above
 - `skills/module-review.md` § "Diagnostic only" — governs the product-fix half
-- `skills/existing-app-assurance.md` — Track B's "read-only by default" ground rule, unchanged
+- `upstream/skills/existing-app-assurance.md` — Track B's "read-only by default" ground rule, unchanged
 - `project-bin/report-disposition-check.sh` — the mechanical backstop described above

@@ -53,7 +53,7 @@ was used.
 
 ## Three real instances from one session
 
-Full narratives: `process/baseline-incident-history.md` § TO1.
+Full narratives: `upstream/process/baseline-incident-history.md` § TO1.
 
 ### 1. "All your work is gone": read during a write
 
@@ -206,7 +206,7 @@ measuring**, and replaces it with a constant 0. A failing gate reads as passing.
 It is worse than a plain wrong answer, because the failure mode is *biased toward green*. You will
 never see a spurious failure from this; you will only ever see spurious success.
 
-Three real instances from that session: `process/baseline-incident-history.md` § TO2.
+Three real instances from that session: `upstream/process/baseline-incident-history.md` § TO2.
 
 **THE RULE: measure the exit code on an unpiped run.**
 
@@ -265,7 +265,7 @@ six-arm probe graded by `mx check` passed all six arms, all broken the same way.
 
 > A control that cannot distinguish your arms will confirm whichever hypothesis you brought.
 
-Full story: `process/baseline-incident-history.md` § TO3.
+Full story: `upstream/process/baseline-incident-history.md` § TO3.
 
 ## The rule
 

@@ -42,7 +42,9 @@
 # in GATE-LOG.tsv that names a script in scripts/, or a commit that changed the .mpr together with one), PROJECT.md with
 # `Adopted at stage: 5` or later, `Waived stage 4: <reason>`, `Build type: poc`, or an existing-app or a-la-carte entry
 # mode. `lint` and `dry` write nothing and always run. No toolkit clone found, or no verdict from it: one warning, and it
-# goes on. The MCP route is covered through `body`; a raw mcp__mendix__apply that skips `row.sh body` is not.
+# goes on. `plan` (no row) runs this guard alone: bin/mcp-call.py asks it before a raw apply that changes the model, so
+# mcp__mendix__apply is covered too when .mcp.json starts `mendix-serve.sh mcp`. Not covered, no script of ours is in between:
+# a client on the HTTP server itself, `mendix script run` by hand, Studio Pro. gate-check.sh names those afterwards (brief).
 # Exit: 0 ok · 1 the script or the gate failed · 2 could not run, or refused.
 root=$(cd "$(dirname "$0")/.." && pwd)
 . "$(dirname "$0")/mendix-bin.sh"; resolve_mendix_bin || true
@@ -128,7 +130,7 @@ plan_guard() {
       echo "There is no PROJECT.md. Run this first; the commands below write to it:"
       echo "  \"$tk/bin/init-project.sh\" \"$root\""
     fi
-    echo "Fix: do Stages 0-4 (skills/conversion-runbook.md in the toolkit), run this until it passes, then run row.sh again:"
+    echo "Fix: do Stages 0-4 (skills/conversion-runbook.md in the toolkit), run this until it passes, then try again:"
     echo "  \"$tk/bin/gate-check.sh\" \"$root\" build-ready"
     if [ "${2:-}|${3:-}" = "none|none" ]; then
       echo "No entry mode is declared yet. Ask the user, then (a demo is --mode poc, which owes no plan):"
@@ -141,6 +143,7 @@ plan_guard() {
   } >&2
   return 1
 }
+[ "${1:-}" != plan ] || { r="an apply without a row"; plan_guard || exit 2; exit 0; }
 RUN=${MX_RUN:-run-${L:-lisp}}; LINT=${MX_LINT:-check-${L:-lisp}}
 if command -v find_project_mpr >/dev/null 2>&1; then mpr=$(find_project_mpr "$root"); else mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr "$root"/app/*.mpr 2>/dev/null | head -1)}; fi  # an older, project-edited mendix-bin.sh lacks find_project_mpr
 what=${1:-}; r=${2:-}

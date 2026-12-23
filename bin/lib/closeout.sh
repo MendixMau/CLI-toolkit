@@ -186,6 +186,7 @@ _co_plain_artifact() {
     improvement-register|improvement-register-html) echo "the findings register" ;;
     report-json|verification-html) echo "the test report" ;;
     workflow-design) echo "the process diagrams (states, and who moves them)" ;;
+    process-map) echo "the process map (who does what step by step, with each open question on its step)" ;;
     swimlanes) echo "swimlane diagrams (who does what, per process)" ;;
     sequence-diagrams) echo "sequence diagrams for integrations and agent calls" ;;
     erd) echo "the entity diagram across modules" ;;
@@ -203,8 +204,8 @@ _co_plain_gate_needs() {
     P) echo "every kickoff question answered, or marked as something we could not verify and how we would" ;;
     0) echo "a signed triage sheet — you agreed what we take from the source and how" ;;
     1) echo "the extraction report written, every source file accounted for, and the extraction's quality score at or above its threshold where one was scored (the scope conversation is yours to have; no script checks it)" ;;
-    2) echo "every requirement document validated clean, and every question the pipeline raised put to you in chat" ;;
-    3) echo "the architecture and the design produced, and you said yes to the module split, the buy/build/stub calls, the roles, and the look" ;;
+    2) echo "every requirement document validated clean, the process map drawn, and every question the pipeline raised put to you in chat" ;;
+    3) echo "the architecture, the design and the process map produced, and you said yes to the module split, the buy/build/stub calls, the roles, and the look" ;;
     4) echo "a build plan you approved, with every requirement claimed by a build step and every earlier decision mapped to one" ;;
     5) echo "every build script through its gates, and every module reviewed with the numbers stated (pages reviewed of pages that exist)" ;;
     6) echo "the end-to-end tests passing, the app-wide review with zero open showstoppers, and the numbers stated" ;;
