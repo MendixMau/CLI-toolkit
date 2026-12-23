@@ -56,7 +56,7 @@ mk() { cp -Rp "$WORK/_base" "$WORK/$1"; echo "$WORK/$1"; }
 verdict() {
   local out; out="$(bash "$SUT" "$1" 6 2>&1)"; RC=$?
   OUT="$(printf '%s\n' "$out" | grep -E '^Stage 6 (PASSED|FAILED|NOT STARTED|PENDING)|^Why, specifically|^- ' | tr '\n' ' ')"
-  FULL="$out"
+  FULL="$out"   # read it with <<<"$FULL": `printf | grep -q` under pipefail fails now and then when grep quits first (SIGPIPE)
 }
 
 # --- helpers the cases share ---
@@ -77,7 +77,7 @@ Rubric vs spec: 6 of 6 aspects compared, 0 conflicts
 dropuh() { grep -v '^unhappy-path-testing:' "$1/docs/progress/STAGE6-CLOSE.md" > "$1/x"; mv "$1/x" "$1/docs/progress/STAGE6-CLOSE.md"; }
 MC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/fixtures/module-close"
 expect() {  # expect <label> <rc> <text>
-  if [ "$RC" -eq "$2" ] && printf '%s' "$FULL" | grep -qF -- "$3"; then ok "$1"; else bad "$1" "rc=$RC $OUT"; fi
+  if [ "$RC" -eq "$2" ] && grep -qF -- "$3" <<<"$FULL"; then ok "$1"; else bad "$1" "rc=$RC $OUT"; fi
 }
 setpj() { sed -i.bak "s/^pre-judge: .*/$2/" "$1/docs/progress/STAGE6-CLOSE.md"; rm -f "$1/docs/progress/STAGE6-CLOSE.md.bak"; }
 # captured: 10 journeys + a testflow + a restart proof; the restart proof could not run in close-short (11 of 12)
@@ -97,7 +97,7 @@ d="$(mk clean)"; verdict "$d"
 case_stale() {
 # 2. stale result: model changed after the tests ran
 d="$(mk stale)"; printf '2026-11-09 12:30:00\tfix\tbuild\tPASS\t90\n' >> "$d/docs/progress/GATE-LOG.tsv"; verdict "$d"
-if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'older than the last model change' && printf '%s' "$FULL" | grep -q 're-run it against the final build'; then
+if [ "$RC" -eq 1 ] && grep -q 'older than the last model change' <<<"$FULL" && grep -q 're-run it against the final build' <<<"$FULL"; then
   ok "result older than the last GATE-LOG row fails and says what to do"
 else bad "stale result should fail with a re-run instruction" "rc=$RC $OUT"; fi
 }
@@ -116,7 +116,7 @@ printf '2026-11-09 12:00:00\trelease\tbuild\tPASS\t118\n2026-11-09 12:01:00\trel
 printf '2026-11-09 12:03:00\trelease\trelease-strip\tPASS\t0\n2026-11-09 12:04:00\tCardOps:release\trelease-strip\tFAIL\t0\n' >> "$d/docs/progress/GATE-LOG.tsv"; verdict "$d"
 [ "$RC" -eq 0 ] && ok "release-strip rows do not stale the tests" || bad "release-strip rows should not stale the proof" "rc=$RC $OUT"
 printf '2026-11-09 12:30:00\tcore-04\tcheck\tPASS\t7\n' >> "$d/docs/progress/GATE-LOG.tsv"; verdict "$d"
-if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'older than the last model change'; then ok "a check row after the release build still stales them"
+if [ "$RC" -eq 1 ] && grep -q 'older than the last model change' <<<"$FULL"; then ok "a check row after the release build still stales them"
 else bad "a model row after release should stale" "rc=$RC $OUT"; fi
 }
 
@@ -143,7 +143,7 @@ case_nonpass() {
 # 3. non-PASS result (newest run of T-02 failed)
 d="$(mk nonpass)"
 printf '{"t":"%s","run":"r2","id":"T-02","status":"FAIL"}\n' "$ts2" >> "$d/tests/results.jsonl"; verdict "$d"
-if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'T-02: last run is FAIL, not PASS'; then ok "non-PASS last result fails"
+if [ "$RC" -eq 1 ] && grep -q 'T-02: last run is FAIL, not PASS' <<<"$FULL"; then ok "non-PASS last result fails"
 else bad "non-PASS result should fail" "rc=$RC $OUT"; fi
 }
 
@@ -165,20 +165,20 @@ printf '{"t":"%s","run":"r1","id":"T-01","status":"FAIL"}\n' "$ts2" >> "$d/tests
 case_unrecorded() {
 # 4. named test with no record, and no results file at all
 d="$(mk unrecorded)"; printf 'journey-proof: 3 journeys PASS (T-01, T-02, T-03)\n' >> "$d/docs/progress/STAGE6-CLOSE.md"; verdict "$d"
-if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'T-03 has no record'; then ok "named test without a result fails"
+if [ "$RC" -eq 1 ] && grep -q 'T-03 has no record' <<<"$FULL"; then ok "named test without a result fails"
 else bad "unrecorded test should fail" "rc=$RC $OUT"; fi
 }
 
 case_noresults() {
 d="$(mk noresults)"; rm "$d/tests/results.jsonl"; verdict "$d"
-if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'tests/results.jsonl does not exist'; then ok "missing results.jsonl fails"
+if [ "$RC" -eq 1 ] && grep -q 'tests/results.jsonl does not exist' <<<"$FULL"; then ok "missing results.jsonl fails"
 else bad "missing results.jsonl should fail" "rc=$RC $OUT"; fi
 }
 
 case_partial() {
 # 5. partial rule without and with ACCEPTED-RISK
 d="$(mk partial)"; sed -i.bak 's/^app-rule 9: .*/app-rule 9: partial 2 of 47 entities indexed/' "$d/docs/progress/STAGE6-CLOSE.md"; rm -f "$d/docs/progress/STAGE6-CLOSE.md.bak"; verdict "$d"
-if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q "rule(s) 9 marked 'partial'" && printf '%s' "$FULL" | grep -q 'ACCEPTED-RISK'; then
+if [ "$RC" -eq 1 ] && grep -q "rule(s) 9 marked 'partial'" <<<"$FULL" && grep -q 'ACCEPTED-RISK' <<<"$FULL"; then
   ok "partial rule without ACCEPTED-RISK fails and shows the line to add"
 else bad "partial rule should fail" "rc=$RC $OUT"; fi
 printf '# Decisions\n2026-11-09 ACCEPTED-RISK: app rule 9 only 2 of 47 entities indexed, list pages are small in the pilot\n' > "$d/docs/progress/DECISIONS.md"; verdict "$d"
@@ -192,7 +192,7 @@ printf '# Decisions\n2026-11-09 ACCEPTED-RISK: app rule 8 is another rule\n' > "
 case_norow() {
 # 6. rules 1, 8, 9 are gate rows: a missing row is pending, a bare status word fails
 d="$(mk norow)"; grep -v '^app-rule 8:' "$d/docs/progress/STAGE6-CLOSE.md" > "$d/x" && mv "$d/x" "$d/docs/progress/STAGE6-CLOSE.md"; verdict "$d"
-if [ "$RC" -eq 3 ] && printf '%s' "$FULL" | grep -q 'app-rule 8'; then ok "missing app-rule 8 row holds the gate (pending)"
+if [ "$RC" -eq 3 ] && grep -q 'app-rule 8' <<<"$FULL"; then ok "missing app-rule 8 row holds the gate (pending)"
 else bad "missing rule row should pend" "rc=$RC $OUT"; fi
 }
 
@@ -212,14 +212,14 @@ case_nofinal() {
 # field run on copies of ham-build-sampleappa, -purchase-requests, -sampleappb and -sampleappe printed
 # this PENDING); the line itself is new, so its accepted form is the one the skill prints.
 d="$(mk nofinal)"; drop_fu "$d"; verdict "$d"
-if [ "$RC" -eq 3 ] && printf '%s' "$FULL" | grep -q 'no final-unhappy line' && printf '%s' "$FULL" | grep -q '<pass> of <total> cases'; then
+if [ "$RC" -eq 3 ] && grep -q 'no final-unhappy line' <<<"$FULL" && grep -q '<pass> of <total> cases' <<<"$FULL"; then
   ok "missing final-unhappy line holds the gate (pending) and shows the line to add"
 else bad "missing final-unhappy line should pend" "rc=$RC $OUT"; fi
 }
 
 case_finalnoden() {
 d="$(mk finalnoden)"; drop_fu "$d"; printf 'final-unhappy: 41 cases PASS, 3 defects, package app.zip\n' >> "$d/docs/progress/STAGE6-CLOSE.md"; verdict "$d"
-if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'without its denominator'; then ok "final-unhappy line without a denominator fails"
+if [ "$RC" -eq 1 ] && grep -q 'without its denominator' <<<"$FULL"; then ok "final-unhappy line without a denominator fails"
 else bad "final-unhappy without denominator should fail" "rc=$RC $OUT"; fi
 }
 
@@ -247,7 +247,7 @@ case_finalmulti() {
 # Multi-app (apps/<App>/): one line per app; every line must parse, not only the last.
 d="$(mk finalmulti)"; drop_fu "$d"
 printf 'final-unhappy: 12 of 12 cases, 0 defects, package Hub/app.zip\nfinal-unhappy: 9 cases, 1 defect, package Inbox/app.zip\nfinal-unhappy: 20 of 21 cases, 1 defect, package Cases/app.zip\n' >> "$d/docs/progress/STAGE6-CLOSE.md"; verdict "$d"
-if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'Inbox/app.zip'; then ok "one bad line among three fails and is named"
+if [ "$RC" -eq 1 ] && grep -q 'Inbox/app.zip' <<<"$FULL"; then ok "one bad line among three fails and is named"
 else bad "a bad line that is not the last should fail" "rc=$RC $OUT"; fi
 sed -i.bak 's/^final-unhappy: 9 cases, 1 defect/final-unhappy: 8 of 9 cases, 1 defect/' "$d/docs/progress/STAGE6-CLOSE.md"; rm -f "$d/docs/progress/STAGE6-CLOSE.md.bak"; verdict "$d"
 [ "$RC" -eq 0 ] && ok "three well-formed per-app lines pass" || bad "three good lines should pass" "rc=$RC $OUT"
@@ -257,15 +257,15 @@ case_automiss() {
 # 8. auto mode (review of PR #64): a missing final-unhappy line must not turn the auto-mode FAIL into a PENDING.
 # Field builds (SampleAppA, SampleAppE, ...) are unattended runs whose Stage 6 read FAIL, rc 1, with ✋ decisions waiting.
 d="$(mk automiss)"; automode "$d"; drop_fu "$d"; verdict "$d"
-if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'hand-gate decision' && printf '%s' "$FULL" | grep -q 'underlying check: PENDING — no final-unhappy line' \
-   && ! printf '%s\n' "$FULL" | grep -q 'Stage 6.*nothing there yet'; then
+if [ "$RC" -eq 1 ] && grep -q 'hand-gate decision' <<<"$FULL" && grep -q 'underlying check: PENDING — no final-unhappy line' <<<"$FULL" \
+   && ! grep -q 'Stage 6.*nothing there yet' <<<"$FULL"; then
   ok "auto mode, line missing: Stage 6 stays FAIL (rc 1), names the missing line underneath"
 else bad "auto mode with the line missing should stay FAIL rc 1" "rc=$RC $OUT"; fi
 }
 
 case_autohas() {
 d="$(mk autohas)"; automode "$d"; verdict "$d"
-if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'underlying check: PASS'; then ok "control: auto mode with the line, FAIL on the decisions only (underlying PASS)"
+if [ "$RC" -eq 1 ] && grep -q 'underlying check: PASS' <<<"$FULL"; then ok "control: auto mode with the line, FAIL on the decisions only (underlying PASS)"
 else bad "auto mode control" "rc=$RC $OUT"; fi
 }
 
@@ -281,7 +281,7 @@ case_oldunhappy() {
 d="$(mk oldunhappy)"; dropuh "$d"; printf 'unhappy-path-testing: 14/14 cases PASS (T-02, T-07)\n' >> "$d/docs/progress/STAGE6-CLOSE.md"; verdict "$d"
 [ "$RC" -eq 0 ] && ok "older unhappy-path-testing line naming an unrecorded id is ignored" || bad "old unhappy line should be ignored" "rc=$RC $OUT"
 printf 'journey-proof: also T-07\n' >> "$d/docs/progress/STAGE6-CLOSE.md"; verdict "$d"
-if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'T-07 has no record'; then ok "control: the same id on another proof line is still checked"
+if [ "$RC" -eq 1 ] && grep -q 'T-07 has no record' <<<"$FULL"; then ok "control: the same id on another proof line is still checked"
 else bad "id on journey-proof line should still be checked" "rc=$RC $OUT"; fi
 }
 
@@ -316,7 +316,7 @@ d="$(mk pjsuitefull)"; suite "$d" close-full; verdict "$d"; expect "10f control:
 printf '\n| Id | Test | Command |\n|---|---|---|\n| T-101 | Seven journeys | `node tests/journeys-e2e.js` |\n' >> "$d/docs/progress/TEST-PLAN.md"; verdict "$d"
 expect "10f a planned test in a table with no Module column, never run: fails and is counted" 1 'restart 1/1, other 0/1. T-101 has no record'
 expect "10f the remedy fits: journeys-run.js does not read that table" 1 'add the row to the Module table, or record that id through tests/lib.js'
-printf '%s' "$FULL" | grep -q "Run 'node bin/journeys-run.js" && bad "10f journeys-run.js advised for a table it does not read" || ok "10f journeys-run.js is not advised for it"
+grep -q "Run 'node bin/journeys-run.js" <<<"$FULL" && bad "10f journeys-run.js advised for a table it does not read" || ok "10f journeys-run.js is not advised for it"
 }
 
 case_pjna() {
