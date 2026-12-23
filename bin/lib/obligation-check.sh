@@ -1358,7 +1358,7 @@ _ob_login_stock() {
      && ! grep -qE '\.loginpage-image' "$f" 2>/dev/null \
      && ! grep -rqs --include='*.scss' --include='*.css' 'loginpage-image' "$d" \
      && ! { [ -d "$d/../../themesource" ] && find "$d/../../themesource" -path '*/web/*' \( -name '*.scss' -o -name '*.css' \) \
-              ! -path '*/themesource/atlas_*' -print 2>/dev/null | xargs grep -ls 'loginpage-image' 2>/dev/null | grep -q .; }; then
+              ! -path '*/themesource/atlas_*' -exec grep -ls 'loginpage-image' {} + 2>/dev/null | grep -q .; }; then
     why="stock Atlas image (loginpage-image, not restyled in login.html, theme/web or a project themesource module)"
   fi
   if grep -qE 'src="(\./)?logo\.png"' "$f" 2>/dev/null && [ -s "$d/logo.png" ] \

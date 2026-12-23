@@ -46,9 +46,12 @@ fi
 
 shopt -s nullglob
 brds=()
+_ifs="$IFS"; IFS=                             # still globs, but never splits a path that holds a space
 for arg in "$@"; do
+  if [ -f "$arg" ]; then brds+=("$arg"); continue; fi
   for f in $arg; do brds+=("$f"); done      # each argument is a path or a glob
 done
+IFS="$_ifs"
 shopt -u nullglob
 if [ "${#brds[@]}" -eq 0 ]; then
   echo "coverage-check-all: no BRDs matched: $*" >&2
