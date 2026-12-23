@@ -12,7 +12,7 @@
 #                          [--waive <stage|obligation[/module]|source/<file>|marketplace/<Name>> --reason "..."]
 #                          <project-dir> [stage]
 #   - With a stage-number, additionally exits non-zero if that specific stage's check fails.
-#   - Without one, evaluates and reports all stages, exits 0 regardless (informational run).
+#   - Without one, evaluates and reports all stages; exits 1 when something above says FAIL (list at the end of this file).
 #   - --html forces the dashboard write; --no-html suppresses it. Neither changes any verdict.
 #   - --ack-protocol shows what protocol changed, offers the diff, and records the new toolkit
 #     commit in the decision register + docs/BUILD-LOG.md. Interactive only (see below).
@@ -50,8 +50,8 @@
 #   FAIL    — something IS there and it is wrong, or a ✋ gate has artifacts but no sign-off.
 #   WAIVED  — declared out of scope for this project, in writing, with a reason.
 #   MANUAL  — not machine-checkable; a human must paste the evidence.
-# Exit codes on a stage query: PASS/WAIVED 0, FAIL 1, MANUAL 2, PENDING 3. An informational
-# run (no stage argument) still exits 0 regardless — it is a status report, not a verdict.
+# Exit codes on a stage query: PASS/WAIVED 0, FAIL 1, MANUAL 2, PENDING 3. A run with no stage
+# argument: 1 on a FAIL, else 0 (#40).
 
 set -uo pipefail
 
@@ -2293,6 +2293,36 @@ stage4_closing_rows() {
 # (skills/close-the-loop.md step 6; ready.sh and close-task.sh were cut in lean-2); its `unseen` rows are judged exactly like OWED ledger rows below, so PROOF-OF-LOOK
 # citations and waivers still clear them. MXTK_LOOK_MODULE=<Module> scopes the check to one module
 # (bin/ready.sh --module); unset, nothing changes.
+# stage5_look_by_module: Stage 5 with no look ledger (#40). Only exec.sh wrote that ledger, so on the Mendix CLI route
+# Stage 5 read MANUAL whatever was built (field: 65 page scripts, 0 reviews, no FAIL anywhere). The pages come from the row
+# scripts, the reviews from the look obligation judged above, per module: a page fails while its module has no valid LOOK.
+stage5_look_by_module() {
+  local pages page n=0 open="" n_open=0 rest w pw=""
+  pages="$(printf '%s\n%s\n' "${_OB_SCM_PAGES:-}" "${_OB_BUILT_PAGES:-}" | sed '/^$/d' | LC_ALL=C sort -u)"
+  [ -n "${MXTK_LOOK_MODULE:-}" ] && pages="$(printf '%s\n' "$pages" | awk -F. -v m="$MXTK_LOOK_MODULE" '$1 == m')"
+  { [ -n "$pages" ] && [ "${MXTK_OB_LOOK_READ:-}" = 1 ]; } || { check_stage_manual; return; }
+  [ -n "$REGISTER" ] && grep -q 'Waived obligation look/[A-Za-z0-9_]*\.' "$REGISTER" 2>/dev/null && pw=1   # one read, not one per page
+  while IFS= read -r page; do
+    n=$((n+1))
+    case "$MXTK_OB_LOOK_OK " in *" ${page%%.*} "*) continue ;; esac
+    [ -n "$pw" ] && _ob_waiver "$REGISTER" look "$page" >/dev/null && continue
+    n_open=$((n_open+1)); open="$open$page"$'\n'
+  done <<< "$pages"
+  open="$(printf '%s' "$open" | _ob_first 8)"
+  rest="$(printf '%s' "${MXTK_OB_OPEN:-}" | tr ',' '\n' | grep -E '^ *(sweep|journeys|must-haves|brief) ' | sed 's/^ *//' | paste -s -d, - | sed 's/,/, /g')"
+  rest="${rest:+; also open: $rest}"
+  if [ "$n_open" = 0 ]; then
+    echo "MANUAL|look: all $n built page(s) are in a module with a valid LOOK report or a waiver$rest; the rest of Stage 5 is manual"
+  elif [ "$BUILD_TYPE" = poc ]; then
+    echo "MANUAL|look: $n_open of $n built page(s) are in a module with no valid LOOK report: $open; MANUAL, not FAIL, under Build type: poc (skills/poc-build.md steps 7-8 own the LOOK)"
+  elif w="$(stage_waiver 5)" && [ "${w%%|*}" != noreason ]; then
+    # A review nobody made is absence, which `--waive 5` and `--adopt 6` cover; they never cover a FAIL (waiver_applies).
+    echo "PENDING|look: $n_open of $n built page(s) are in a module with no valid LOOK report: $open"
+  else
+    echo "FAIL|look: $n_open of $n built page(s) are in a module with no valid LOOK report: $open$rest — the 'Obligation look' lines above say why per module; do the LOOK (skills/module-review.md), or --waive look/<Module> --reason \"...\""
+  fi
+}
+
 check_stage_5() {
   local owed="$PROJECT_DIR/.claude/loop/look/owed.tsv" rows="" proofs="" n=0 n_seen=0 n_proof=0 n_waived=0
   local unseen="" n_unseen=0 st page epoch mod rep line shot f sz mt src=""
@@ -2319,7 +2349,7 @@ check_stage_5() {
     echo "FAIL|look: structural divergence(s) from the wireframe, not fixed or accepted:$_dv — fix the page and re-LOOK, or record 'Accepted divergence <Module>/<Page>: <reason>' in PROJECT.md (CONFIRMED; ASSUMED under Interview mode: auto) — module-review.md 4d"
     return
   fi
-  [ -n "$rows" ] || { check_stage_manual; return; }
+  [ -n "$rows" ] || { stage5_look_by_module; return; }
 
   # PROOF-OF-LOOK citations, once: "Module.Page<TAB>shot-mtime" per citation with a real shot.
   for rep in "$PROJECT_DIR"/design/ui-reviews/ui-review-*.html; do
@@ -5309,6 +5339,25 @@ if [ -n "$REQUESTED_STAGE" ]; then
   enforce_open_questions "$REQUESTED_STAGE"
   echo ""
   plain_words
+fi
+
+# A FULL RUN FAILS WHEN IT PRINTED A FAIL (#40). It exited 0 whatever it found, so a script or CI that reads the exit code saw
+# green over a red stage. The same things that fail a stage query count: Stage P and 2-7, BRD drift, unraised questions, the
+# source ledger (unless Stages 1 and 2 are waived) and unfiled report findings. Not counted: Stages 0 and 1 (advisory), and
+# work that is only pending, owed or manual, so a young project is not red for being young.
+if [ -z "$REQUESTED_STAGE" ]; then
+  _bad=""
+  [ "$P_STATUS" = FAIL ] && _bad="Stage P"
+  for _st in 2 3 4 5 6 7; do tbl_get "$_st" "$RESULTS_TBL" && [ "$TBL_VALUE" = FAIL ] && _bad="${_bad:+$_bad, }Stage $_st"; done
+  [ "$DRIFT_STATUS" = FAIL ] && _bad="${_bad:+$_bad, }BRD drift"
+  [ "$OQ_STATUS" = FAIL ] && _bad="${_bad:+$_bad, }open questions"
+  [ "$LEDGER_STATUS" = FAIL ] && ! { [ "$RC_S1" = WAIVED ] && [ "$RC_S2" = WAIVED ]; } && _bad="${_bad:+$_bad, }source ledger"
+  [ "$DISP_STATUS" = FAIL ] && _bad="${_bad:+$_bad, }report disposition"
+  [ "$SYNC_BLOCKING" = 1 ] && _bad="${_bad:+$_bad, }protocol staleness (--strict-protocol)"
+  if [ -n "$_bad" ]; then
+    echo "Exit 1, FAIL above on: $_bad. (Until 2026-12-23 a run without a stage always exited 0.)" >&2
+    exit 1
+  fi
 fi
 
 exit 0

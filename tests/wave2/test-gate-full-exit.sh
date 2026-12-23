@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Usage: bash tests/wave2/test-gate-full-exit.sh bin/gate-check.sh
+#
+# #40: a gate-check run without a stage exits 1 when it printed a FAIL, and Stage 5 is judged from the built pages and the
+# LOOK reports when there is no look ledger. Input: fixtures/scm-pages/ (captured statement forms, see its CAPTURE.md).
+#   X1  exit code: a young project 0 · Stage P 1 · a blocking stage 1 · pending work 0 · BRD drift 1 · a waived stage 0
+#   X2  a stage query keeps its codes, --closeout its 0, and status.sh and ci-gates.sh still answer
+#   X3  Stage 5: no page, unreviewed, partly reviewed, reviewed, waived by module and by page, poc
+#   X4  rows gated without a script on disk: "could not be counted", never "nothing owed"
+set -uo pipefail
+GC="$(cd "$(dirname "${1:?usage: test-gate-full-exit.sh /path/to/bin/gate-check.sh}")" && pwd)/gate-check.sh"
+BIN="$(dirname "$GC")"; FX="$(cd "$(dirname "$0")" && pwd)/fixtures/scm-pages"
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/full exit.XXXXXX")"; trap 'rm -rf "$WORK"' EXIT
+export MXTK_NO_FETCH=1 MXTK_NO_GUIDE=1; unset MXTK_SKIP_GATES MXTK_STRICT_PROTOCOL
+PASS=0; FAIL=0
+ok()  { PASS=$((PASS+1)); printf '  ok   %s\n' "$1"; }
+bad() { FAIL=$((FAIL+1)); printf '  FAIL %s\n' "$1"; [ -n "${2:-}" ] && printf '%s\n' "$2" | cut -c1-500 | sed 's/^/       /'; }
+has() { case "$2" in *"$3"*) ok "$1" ;; *) bad "$1: wanted \"$3\"" "$2" ;; esac; }
+mk() { P="$WORK/$1"; mkdir -p "$P/scripts" "$P/design/ui-reviews"; printf '# R\n\nEntry mode: requirements-driven\nWaived stage P: fixture\n' > "$P/PROJECT.md"; }
+run() { O="$(bash "$GC" --no-html "$P" ${1:+"$1"} 2>"$WORK/err")"; RC=$?; E="$(cat "$WORK/err")"; S5="$(printf '%s\n' "$O" | grep '^Stage 5 ')"; }
+rc() { [ "$RC" = "$2" ] && ok "$1: exit $2" || bad "$1: exit $RC, wanted $2" "$E"; }
+
+echo "== X1 exit code of a full run =="
+mk young; run; rc "nothing built, stages pending" 0; [ -z "$(printf '%s' "$E" | grep 'Exit 1')" ] && ok "and says nothing about an exit" || bad "young" "$E"
+sed -i.bak '/^Waived stage P/d' "$P/PROJECT.md"; printf '# Intake\n\n## 1. Entry mode\n\n_Not yet asked._\n' > "$P/intake.md"; run
+has "setup: Stage P fails" "$O" "Stage P (Kickoff): FAIL"; rc "Stage P FAIL" 1; has "the reason is named" "$E" "FAIL above on: Stage P."
+mk drift; printf '\n## Decisions\n\n| Stage | Decision | Status |\n|---|---|---|\n| 2 | Price is per item [sync: brd.json UNSYNCED] | CONFIRMED |\n' >> "$P/PROJECT.md"; run
+has "setup: drift fails" "$O" "Drift (BRD sync): FAIL"; rc "BRD drift" 1; has "drift is named" "$E" "BRD drift"
+mk built; cp "$FX"/[0-4]*.scm "$P/scripts/"; run; rc "7 built pages, no LOOK" 1; has "Stage 5 is named" "$E" "Stage 5"
+printf 'Waived stage 5: reviewed elsewhere\n' >> "$P/PROJECT.md"; run; rc "the same with Stage 5 waived" 0
+has "and it says WAIVED" "$S5" "WAIVED"
+sed -i.bak 's/^Waived stage 5.*/Adopted at stage: 6 — build was done before/' "$P/PROJECT.md"; run; rc "the same, adopted at Stage 6" 0
+sed -i.bak '/^Adopted at stage/d' "$P/PROJECT.md"
+
+echo "== X2 other callers =="
+run 5; rc "stage query 5" 1; run 3; rc "stage query 3, pending" 3
+bash "$GC" --closeout "$P" 5 >/dev/null 2>&1; RC=$?; rc "--closeout" 0
+V="$(bash "$BIN/status.sh" "$P" 2>&1)"; RC=$?; rc "status.sh" 0; has "status.sh names the failing stage" "$V" "Stage 5 — look:"
+printf '\n## Current stage\n\n**Stage 5 — Build**, in progress — gates passed: P (derived by gate-check on 2026-12-23)\n' >> "$P/PROJECT.md"
+V="$(bash "$BIN/ci-gates.sh" "$P" 2>&1)"; has "ci-gates.sh: Stage 5 in progress is a warning, not a failure" "$V" "WARN  stage  Stage 5 is in progress and its gate FAILs"
+sed -i.bak '/^## Current stage/,$d' "$P/PROJECT.md"
+
+echo "== X3 Stage 5 from the built pages =="
+run; has "all pages by count and name" "$S5" "FAIL"; has "count" "$S5" "look: 7 of 7 built page(s) are in a module with no valid LOOK report: Base.Home, "
+head -c 20000 /dev/zero | tr '\0' 'x' > "$P/design/ui-reviews/s.png"
+rep() { printf '<p>%s: %s of %s pages</p>\n<pre>\n' "$1" "$2" "$2" > "$P/design/ui-reviews/ui-review-2026-12-20-$1.html"; shift 2
+  local f="$P/design/ui-reviews/ui-review-2026-12-20-${1%%.*}.html" p; for p in "$@"; do printf 'PROOF-OF-LOOK: %s = s.png\n' "$p"; done >> "$f"; echo '</pre>' >> "$f"; }
+rep Orders 2 Orders.Line_Edit Orders.Order_Edit; run; has "one module reviewed" "$S5" "look: 5 of 7 built page(s)"
+case "$S5" in *Orders.*) bad "a reviewed module is still listed" "$S5" ;; *) ok "the reviewed module's pages are gone" ;; esac
+printf 'Waived obligation look/Catalog: seen by the client\nWaived obligation look/Base.Home: static page\n' >> "$P/PROJECT.md"; run
+has "a module waiver and a page waiver both count" "$S5" "look: 2 of 7 built page(s)"
+rep Shop 2 Shop.TicketOverview Shop.TicketQueue; run
+has "all reviewed or waived: MANUAL" "$S5" "MANUAL"; has "what is still open is named" "$S5" "also open: sweep PENDING, journeys PENDING"; rc "and the full run" 0
+mk nopage; run; has "no page built: MANUAL as before" "$S5" "not file-existence-checkable"
+mk poc; cp "$FX"/[0-4]*.scm "$P/scripts/"; echo 'Build type: poc' >> "$P/PROJECT.md"; run
+has "poc: MANUAL with the count" "$S5" "MANUAL · "; has "poc count" "$S5" "look: 7 of 7 built page(s)"
+
+echo "== X4 gated rows, no script on disk =="
+for lay in "" app/; do
+  mk "gone${lay%/}"; mkdir -p "$P/$lay" "$P/docs/progress"; echo x > "$P/${lay}App.mpr"
+  printf 'time\trow\tgate\tresult\tseconds\n2026-12-20 10:00:00\tbaseline\tcheck\tPASS\t8\n' > "$P/docs/progress/GATE-LOG.tsv"; run
+  has "[${lay:-/}] a check of the blank app is no row" "$(printf '%s\n' "$O" | grep '^Obligation sweep ')" "nothing owed"
+  printf '2026-12-20 11:00:00\t04-pages\tcheck\tPASS\t8\r\n' >> "$P/docs/progress/GATE-LOG.tsv"; run
+  has "[${lay:-/}] a gated row is" "$(printf '%s\n' "$O" | grep '^Obligation sweep ')" "FAULT — no module brief or verify run, and the built pages could not be counted"
+done
+
+echo "gate-full-exit: $PASS passed, $FAIL failed"; [ "$FAIL" -eq 0 ]
