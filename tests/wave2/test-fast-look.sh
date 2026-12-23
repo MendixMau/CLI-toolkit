@@ -144,6 +144,7 @@ case "$(look "$P")" in *PASS*) ok "U4 the look obligation accepts 12 of 13 with 
 
 echo "== P: rotation keeps every run a report cites =="
 P="$(mkp r-prune)"; mkdir -p "$P/bin" "$P/mprcontents"; cp "$PB/fast-look.sh" "$P/bin/"
+rm -rf "$P/design/ui-reviews/fast-look/Inventory-run"  # mkp's own run is dated now: from 2026-12-23 on it pushed a dated run out
 for i in 1 2 3 4 5; do mkdir -p "$P/design/ui-reviews/fast-look/Inventory-2026122$i-000000"; touch -t "2026122${i}0000" "$P/design/ui-reviews/fast-look/Inventory-2026122$i-000000"; done
 printf '<pre>VALID AT: abc1234\nPROOF-OF-LOOK: Inventory.Audit_Overview@1280 = fast-look/Inventory-20261221-000000/shots/admin/Inventory/Audit_Overview-1280.png</pre>\n' > "$P/design/ui-reviews/ui-review-Inventory-fast-2026-12-21.html"
 bash "$P/bin/fast-look.sh" prune Inventory >/dev/null 2>&1
