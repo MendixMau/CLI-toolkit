@@ -10,7 +10,8 @@
 #   #34 on Linux init downloads the MxBuild `toolchain list` names, says so first; --no-toolchain, MENDIX_TOOLCHAIN and a
 #       present MxBuild skip it; a failed download is a warning and init still exits 0.
 # The CLI is a stand-in. Its `toolchain list` lines and its initialize / tools/list answers follow the real 0.9.0-beta
-# (captured 2026-12-23, tool descriptions shortened); its HTTP server refuses a second session with 409 as the real one.
+# (captured 2026-12-23, tool descriptions shortened); its HTTP server refuses a second session with 409, stricter
+# than 0.9.0-beta (which accepts it) and as earlier versions did, so a session left open fails here.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 INIT="${1:-$HERE/../../bin/init-project.sh}"
@@ -148,6 +149,10 @@ has "call app ran (apps) notes 1 servers 1" "the first call starts the server an
 has "script 0 app ran (x)" "bin/mcp-call.py works beside the open bridge (no 409)"
 has "exit 0" "the bridge ends when the client closes stdin"
 [ -s "$WORK/p/.mendix-port" ] && ok "a fresh clone gets its .mendix-port" || bad ".mendix-port"
+port="$(cat "$WORK/p/.mendix-port")"; echo 1 > "$WORK/p/.mendix-port"
+out="$(printf '%s\n' '{"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"read","arguments":{"script":"(y)"}}}' | run_env sh "$WORK/p/bin/mendix-serve.sh" mcp 2>/dev/null)"
+case "$out" in *"app ran (y)"*) [ "$(grep -c -- --http "$WORK/serves")" = 1 ] && ok "a server that has this app on another port is used, none is started" || bad "second server" "$(cat "$WORK/serves")" ;; *) bad "server on another port" "$out" ;; esac
+echo "$port" > "$WORK/p/.mendix-port"
 run_env sh "$WORK/p/bin/mendix-serve.sh" stop >/dev/null 2>&1; mv "$WORK/p/app/Kit.mpr" "$WORK/Kit.away"
 out="$(printf '%s\n' '{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"read","arguments":{"script":"(x)"}}}' | run_env sh "$WORK/p/bin/mendix-serve.sh" mcp 2>/dev/null)"
 case "$out" in *'"isError": true'*"no .mpr in"*) ok "no app: the call answers with the reason, the bridge stays up" ;; *) bad "no app" "$out" ;; esac

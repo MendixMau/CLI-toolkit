@@ -54,9 +54,9 @@ external() {  # something answers on the port and it is not ours
   c=$(curl -s -m 3 -o /dev/null -w '%{http_code}' -X POST "http://127.0.0.1:$port/mcp" -H 'Content-Type: application/json' -d '{}' 2>/dev/null)
   [ -n "$c" ] && [ "$c" != 000 ]
 }
-holder() {  # pid:port of another `mendix mcp serve --http` (or run-mcp-server) process that serves THIS .mpr (any port), else nothing
+holder() {  # pid:port of another `mendix mcp serve --http` (or run-mcp-server) process that serves THIS .mpr (any port), else nothing.
+  # Called after `alive` said no, so this script's own pid here is a server on another port (.mendix-port changed): it counts.
   for hp in $(ps -eo pid=,args= 2>/dev/null | awk '/([r]un-mcp-server|[m]cp serve) .*--http --port/ {print $1}'); do
-    [ "$hp" = "$(cat "$pidf" 2>/dev/null)" ] && continue
     cmd=$(ps -p "$hp" -o command= 2>/dev/null); arg=$(printf %s "$cmd" | sed -nE 's/.*(run-mcp-server|mcp serve) ([^ -][^ ]*).*/\2/p')
     hport=$(printf %s "$cmd" | sed -nE 's/.*--port ([0-9]+).*/\1/p')
     case "$arg" in /*) abs=$arg ;; *) cwd=$(lsof -a -p "$hp" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p'); abs="$cwd/$arg" ;; esac

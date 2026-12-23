@@ -19,13 +19,14 @@ Usage:
       Claude Code reads .mcp.json once, at start, when no HTTP server is up and no MENDIX_MCP_URL is set (every cloud
       session). This bridge needs neither. It lists the tools from a short app-less `mendix mcp serve`, so opening a
       session takes no .mpr lock; the first tool call starts (or reuses) the project's server through mendix-serve.sh.
-      Each call opens and closes its own server session, so row/warm-app/mcp-call scripts are not refused with 409.
+      Each call opens and closes its own server session, so a client that dies leaves none open. (0.9.0-beta accepts a
+      second client beside an open one, checked 2026-12-23; earlier versions answered it with 409.)
 Env: MENDIX_MCP_URL, MENDIX_MCP_TOKEN. Unset, they resolve as bin/mendix-serve.sh does: port from
 MENDIX_MCP_PORT, else <project>/.mendix-port; token from ~/.mendix-mcp/<project dir name>.token. <project> is
 the folder above this script. No `eval "$(bin/mendix-serve.sh env)"` needed (field round 4, #30).
 Exit: 0 call ok (tool result not an error) · 1 tool reported an error · 2 transport/protocol failure.
 """
-import json, os, queue, signal, socket, subprocess, sys, threading, time, urllib.request, urllib.error
+import json, os, queue, re, signal, socket, subprocess, sys, threading, time, urllib.request, urllib.error
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -177,6 +178,7 @@ class Bridge:
 
     def start(self):
         """Start (or find) the project's server with mendix-serve.sh; raises with its own words when it did not."""
+        global URL
         if not URL.startswith(("http://127.0.0.1:", "http://localhost:")):
             raise CallError(0, "mcp-call: MENDIX_MCP_URL=%s does not answer" % URL)
         r = subprocess.run(["sh", os.path.join(ROOT, "bin", "mendix-serve.sh"), "start"], stdin=subprocess.DEVNULL,
@@ -184,6 +186,9 @@ class Bridge:
         text = r.stdout.decode("utf-8", "replace").strip()
         sys.stderr.write(text + "\n")
         resolve()
+        held = re.search(r"MENDIX_MCP_URL=(\S+)", text)
+        if held:  # a server on another port has this .mpr (.mendix-port changed): mendix-serve.sh defers to it and names it
+            URL = held.group(1)
         return text
 
     def answer(self, msg):
@@ -217,7 +222,7 @@ class Bridge:
                 self.send({"jsonrpc": "2.0", "id": msg["id"], "error": {"code": -32603, "message": "mcp-call: %r" % e}})
 
     def stop(self, *_):
-        self.close()  # an open session would answer every later client with 409
+        self.close()  # before 0.9.0 an open session answered every later client with 409
         os._exit(0)
 
     def run(self):
