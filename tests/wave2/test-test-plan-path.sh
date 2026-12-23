@@ -46,6 +46,12 @@ echo "== both files: the new path wins, no NOTE =="
 p="$(mk both . "$NEW")"; mkdir -p "$p/architecture"; sed 's/| Desk/| Elsewhere/' "$MC/TEST-PLAN.md" > "$p/architecture/test-plan.md"
 A="$(art "$p" test-plan-ids)"; has "artifact row" "$A" "$p/$NEW"; hasnt "quiet" "$A" NOTE; has "obligation" "$(ob "$p")" "PASS — 1 of 1"
 
+echo "== an empty file at the new path is a FAULT, not a plan =="
+for old in - architecture/test-plan.md; do
+  p="$(mk "empty $(basename "$old")" . "$old")"; : > "$p/$NEW"; printf 'Adopted at stage: 5\n' >> "$p/PROJECT.md"
+  has "empty TEST-PLAN.md, plan at old path: $old" "$(art "$p" test-plan-ids)" "FAULT — $p/$NEW exists but is EMPTY"
+done
+
 echo "== prose at an old path is not the plan Stage 5 owes =="
 printf '# Test plan\n\nWe will test the approval journey.\n\n| Risk | Answer |\n|---|---|\n| Id mix-up | review |\n' > "$WORK/prose.md"
 p="$(mk prose . architecture/test-plan.md "$WORK/prose.md")"; mkdir -p "$p/design/ui-reviews"; echo x > "$p/design/ui-reviews/ui-review-2026-12-23.html"

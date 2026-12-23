@@ -350,8 +350,8 @@ _art_find() {
     done
     if [ -n "$newest_hit" ]; then ART_HIT="$newest_hit${sect:+ (section \"$sect\")}"; return 0; fi
   done
-  # The test plan at a path used before 2026-12-23 (test-plan.sh): only with test rows in it, as its readers take it.
-  if [ "$2" = "$MXTK_TEST_PLAN" ] && f="$(mxtk_test_plan_file "$root")"; then ART_HIT="$root/$f"; fi
+  # The test plan at a path used before 2026-12-23 (test-plan.sh): only with test rows in it, as its readers take it. An empty file at the new path stays the FAULT it is.
+  if [ -z "$ART_EMPTY" ] && [ "$2" = "$MXTK_TEST_PLAN" ] && f="$(mxtk_test_plan_file "$root")"; then ART_HIT="$root/$f"; fi
   return 0
 }
 
