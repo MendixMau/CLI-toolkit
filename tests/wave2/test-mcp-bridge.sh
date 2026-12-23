@@ -17,7 +17,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 INIT="${1:-$HERE/../../bin/init-project.sh}"
 [ -f "$INIT" ] || { echo "SKIP: subject not found at $INIT"; exit 0; }
 PY="$(command -v python3 || command -v python)" || { echo "SKIP: no Python 3"; exit 0; }  # portability-ok: test host probe
-WORK="$(mktemp -d "${TMPDIR:-/tmp}/mcp-bridge.XXXXXX")"
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/mcp bridge.XXXXXX")"   # a space, as in "My Project" (test-path-spaces.sh)
 trap '[ ! -x "$WORK/p/bin/mendix-serve.sh" ] || run_env sh "$WORK/p/bin/mendix-serve.sh" stop >/dev/null 2>&1; rm -rf "$WORK"' EXIT
 P=0; F=0
 ok()  { P=$((P+1)); echo "  ok   - $1"; }

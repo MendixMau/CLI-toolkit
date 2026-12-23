@@ -66,7 +66,7 @@ wait_listening() {  # until this script's server listens; 1 when it is gone or M
 holder() {  # pid:port of another `mendix mcp serve --http` (or run-mcp-server) process that serves THIS .mpr (any port), else nothing.
   # Called after `alive` said no, so this script's own pid here is a server on another port (.mendix-port changed): it counts.
   for hp in $(ps -eo pid=,args= 2>/dev/null | awk '/([r]un-mcp-server|[m]cp serve) .*--http --port/ {print $1}'); do
-    cmd=$(ps -p "$hp" -o command= 2>/dev/null); arg=$(printf %s "$cmd" | sed -nE 's/.*(run-mcp-server|mcp serve) ([^ -][^ ]*).*/\2/p')
+    cmd=$(ps -p "$hp" -o command= 2>/dev/null); arg=$(printf %s "$cmd" | sed -nE 's/.*(run-mcp-server|mcp serve) ([^ -].*) --http .*/\2/p')  # up to --http: the path may hold a space
     hport=$(printf %s "$cmd" | sed -nE 's/.*--port ([0-9]+).*/\1/p')
     case "$arg" in /*) abs=$arg ;; *) cwd=$(lsof -a -p "$hp" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p'); abs="$cwd/$arg" ;; esac
     [ -f "$abs" ] && [ "$(cd "$(dirname "$abs")" && pwd)/$(basename "$abs")" = "$mpr" ] && { echo "$hp:$hport"; return 0; }

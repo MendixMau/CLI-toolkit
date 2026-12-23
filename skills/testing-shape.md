@@ -12,7 +12,7 @@ and the guard for each. Job 2 is why this skill exists; if you shorten it, do no
 | Playwright harness setup, widget discovery, suite structure | `e2e-harness-base.md` (shared toolkit) |
 | DB/OQL assertion mechanics | `learned-db-assertions.md` (shared toolkit) |
 | The run → fix → re-run loop shape | `qa-loop-goal-pattern.md` (shared toolkit) |
-| Writing and running a unit test: what is worth one, live asserts, a safe run | `unit-test.md` (shared toolkit) |
+| What is worth a unit test, and how one can be green while broken | `testing-shape-detail.md` TS-15 |
 | Unit-test syntax and the runner | Native testflows (Mendix 11.18+), run by `bin/warm-app.sh test <Module>` on the warm app, or `bin/mendix-gate.sh test <Module>` with no app up: form and exit codes in `mendixcli-gotchas.md`. |
 | Non-pipeline app, à-la-carte assurance | `existing-app-assurance.md` (shared toolkit) |
 | Why a green UI report can still be lying | **§4a below** — merged in, no longer a separate file |
@@ -255,7 +255,7 @@ A `TS-n` tag names the section of `testing-shape-detail.md` that holds that row'
 | **Data** | "No items found" has **five** distinct causes and looks identical for all five | Measure with an instrument; never infer the cause from the empty state |
 | **Data** | **A flow that commits, tested only through what the screen shows right after the action**: the page reads the in-memory object, so it passes with the `commit` deleted (a seeded `commit` removal went undetected by the existing test and by two agent runs, 2026-11) | Read the row back from a **fresh load**: reload the overview, or open it as a second role, and assert the new value there. Do not read back inside the same page session. A requirement that says "stored" owes this check even if the flow as written has no `commit` |
 | **Data/Unit** | **Only the happy value and the last case's values were tried**: a condition weakened to accept a whitespace-only string passed every test (2026-11) | §3a: one baseline plus one change per decision, cap 8 per flow, the dropped cases listed under `skipped:` |
-| **Unit/Trace, no runner on Mendix CLI** | Three rows for a project that has a unit runner or OTel (first test dropped, expectation forms dropped, a caught error leaves the span `OK`) | `testing-shape-detail.md` TS-15 |
+| **Unit/Trace** | Three rows, for testflows and for a project with OTel (first test dropped, expectation forms dropped, a caught error leaves the span `OK`) | `testing-shape-detail.md` TS-15 |
 | **Unit** | A microflow passes in isolation but no button calls it, or the caller passes different args | Assert the **caller path** exists, not just the microflow |
 | **Trace** | `[].every()` is `true` — assertions pass on **zero spans** | Assert the span set is **non-empty first**, then assert over it. Also check the action wasn't a no-op: navigating to the page you are already on fires nothing. |
 | **all** | A local start can have **scheduled events off**, so a job-driven feature never runs under test and its journey passes vacuously or fails for the wrong reason (2026-09-26, Mendix 11.13.0) | Look for the "Scheduling ..." line in `(app-log)`; if absent the timer part is INVALID. §5, "Scheduled events may be off" |
