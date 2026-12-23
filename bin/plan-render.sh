@@ -319,10 +319,11 @@ for ln in outside(tp_text, "test-stubs").splitlines():
 MENTION = re.compile(r"UC[-_]?[A-Za-z0-9]*(?:[-_.][A-Za-z0-9]+)*")
 RANGE = re.compile(r"UC[-_]?0*(\d+)\s*(?:\.\.|–|-|to)\s*(?:UC[-_]?)?0*(\d+)")
 PREFIX = re.compile(r"(?<![A-Za-z0-9])([A-Za-z][A-Za-z0-9]*(?:[-_]?\d+)?)[-_ /:.(]{0,2}$")   # the word right before a mention: F002-UC01, F002 UC01
-# A feature named as a word in a row: a BRD id holding a digit, or an F<n> no BRD has. A plain word id ("Orders") is left
+# A feature named as a word in a row: a BRD id holding a letter and a digit (the 01 of 01-orders would match inside UC-01),
+# or an F<n> no BRD has. A plain word id ("Orders") is left
 # out: it stands in Module cells without naming a BRD.
 FEATWORD = re.compile(r"(?<![A-Za-z0-9])(?:%s)(?![A-Za-z0-9])" % "|".join(
-    [re.escape(i) for i in sorted({i for b in brds for i in b["ids"] if re.search(r"\d", i)}, key=len, reverse=True)] + [r"F\d+"]))
+    [re.escape(i) for i in sorted({i for b in brds for i in b["ids"] if re.search(r"\d", i) and re.search(r"[A-Za-z]", i)}, key=len, reverse=True)] + [r"F\d+"]))
 by_part = {}
 for u in ucs:
     if u["part"]: by_part.setdefault(u["part"], []).append(u)

@@ -172,6 +172,11 @@ tplan 'F002 | UC03'; sed '/^| T-03 /d' "$d/docs/progress/TEST-PLAN.md" > "$TMP/t
 printf '| Id | Module | Requirement |\n|---|---|---|\n| T-01 | Demo | F009-UC01 |\n' > "$d/docs/progress/TEST-PLAN.md"; out="$(bash "$SUT" "$d" --no-briefs 2>&1)"
 printf '%s\n' "$out" | grep -q 'unknown use cases (no BRD has them): T-01 names F009-UC01' && ! printf '%s' "$out" | grep -q 'names a use-case id (tests cite' \
   && ok "F009-UC01, which no BRD has, is named as unknown" || bad "unknown id" "$out"
+d="$TMP/num"; mkdir -p "$d/analysis/knowledge-base/brd" "$d/architecture" "$d/docs/progress"   # files 01-orders, 02-cards: 01 is no feature word
+for n in 01-orders 02-cards; do printf '{"useCases":[{"id":"UC01","title":"a"},{"id":"UC02","title":"b"}]}\n' > "$d/analysis/knowledge-base/brd/$n.brd.json"; done
+printf '| # | Kind | Step | Produces |\n|---|---|---|---|\n| 01 | BUILD | Demo | Demo.ACT_Do |\n\nclaims:\n  01/useCases/* (4)\n' > "$d/architecture/build-plan.md"
+tplan '02-cards: UC-01, UC-02'; sed '/^| T-0[13] /d' "$d/docs/progress/TEST-PLAN.md" > "$TMP/tp" && cp "$TMP/tp" "$d/docs/progress/TEST-PLAN.md"; out="$(bash "$SUT" "$d" --no-briefs 2>&1)"
+[ "$(unt)" = "T-01-orders-UC01 T-01-orders-UC02 " ] && ! printf '%s' "$out" | grep -q 'ambiguous:' && ok "02-cards: UC-01, UC-02 covers those two of 02-cards" || bad "a BRD id that is a number: $(unt)" "$out"
 
 echo
 echo "plan-render: $PASS passed, $FAIL failed"
