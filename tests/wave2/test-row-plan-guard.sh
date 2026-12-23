@@ -46,8 +46,11 @@ case "$err" in *"init-project.sh"*) bad "G1 names init although PROJECT.md exist
 row apply; [ $rc = 2 ] && case "$err" in *"row: REFUSED"*) true ;; *) false ;; esac && ok "G1 apply refused" || bad "G1 apply (rc $rc)" "$err"
 for v in lint dry; do row $v; case "$err" in *REFUSED*) bad "G1 $v refused" "$err" ;; *"no mendix at"*) ok "G1 $v is not refused" ;; *) bad "G1 $v" "$err" ;; esac; done
 
+row plan ""; [ $rc = 2 ] && [ ! -s "$WORK/out" ] && case "$err" in "row: REFUSED:"*) true ;; *) false ;; esac && ok "G1 plan, the check bin/mcp-call.py asks: refused, exit 2" || bad "G1 plan (rc $rc)" "$err"
+
 echo "== G2: each printed command clears it =="
 mk; bash "$TK/bin/kickoff.sh" "$P" --mode poc --by tester > /dev/null 2>&1; allowed "G2 kickoff --mode poc"
+row plan ""; [ $rc = 0 ] && [ -z "$err" ] && [ ! -s "$WORK/out" ] && ok "G2 plan: exit 0, silent" || bad "G2 plan (rc $rc)" "$err"
 mk; bash "$TK/bin/gate-check.sh" "$P" --waive 4 --reason "trial" > /dev/null 2>&1; allowed "G2 --waive 4 --reason"
 row apply; case "$err" in *"no mendix at"*) ok "G2 apply passes the guard too" ;; *) bad "G2 apply" "$err" ;; esac
 mk; bash "$TK/bin/gate-check.sh" "$P" --adopt 5 --reason "build under way" > /dev/null 2>&1; allowed "G2 --adopt 5 --reason"
