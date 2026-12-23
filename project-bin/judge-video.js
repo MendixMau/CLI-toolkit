@@ -95,8 +95,8 @@ function notYet(root, scriptFile) {
   const rd = f => { try { return fs.readFileSync(f, 'utf8'); } catch (e) { return ''; } }, reg = rd(path.join(root, 'PROJECT.md'));
   if (!fs.existsSync(path.join(root, 'bin', 'mendix-gate.sh')) || (/^\W*(Build type|Entry mode):\W*poc\b/im.test(reg) && !/^\W*Build type:.*\bfull\b/im.test(reg))) return '';
   const lines = rd(path.join(root, 'docs/progress/STAGE6-CLOSE.md')).split(/\r?\n/).filter(l => /^\s*([-*]\s*)?pre-judge\s*:/.test(l));
-  // The app this line judged is the app of HEAD: same path rule as gate-check.sh app_moved().
-  const moved = sha => { let out; try { out = execFileSync('git', ['-C', root, 'diff', '--name-only', '--relative', sha, 'HEAD', '--'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 28 }); }
+  // The app this line judged is the app in the working tree: same path rule as gate-check.sh app_moved().
+  const moved = sha => { let out; try { out = execFileSync('git', ['-C', root, 'diff', '--name-only', '--relative', sha, '--'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 28 }); }
     catch (e) { return `its commit ${sha} is not in this repository (a shallow clone? git fetch --unshallow)`; }
     const f = out.split('\n').find(x => !/^(docs|design|tests|architecture|analysis)\//.test(x) && /\.mpr$|(^|\/)(mprcontents|theme|themesource|javasource|javascriptsource|widgets|userlib|resources)\//.test(x));
     return f ? `the app was rebuilt since its commit ${sha} (${f}): run the pre-judge gate again` : ''; };

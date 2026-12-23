@@ -209,7 +209,7 @@ if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'T-07 has no record'; then o
 else bad "id on journey-proof line should still be checked" "rc=$RC $OUT"; fi
 
 # 10. The pre-judge gate (build-judge.md): held without its line, failed on a shortfall, a changed app, a short suite, an
-# unproven fresh start or an "all green" with no counts. The plan and results of 10e/10f are captured (fixtures/module-close).
+# unproven fresh start; an "all green" with no counts is a WARN. The plan and results of 10e/10f are captured (fixtures/module-close).
 MC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/fixtures/module-close"
 expect() {  # expect <label> <rc> <text>
   if [ "$RC" -eq "$2" ] && printf '%s' "$FULL" | grep -qF -- "$3"; then ok "$1"; else bad "$1" "rc=$RC $OUT"; fi
@@ -245,22 +245,30 @@ integ() { INTEGRITY_ROOT="$1" node -e 'const I=require(process.argv[1]);I.invari
 d="$(mk pjinteg)"; printf '| INV-5 | Orders | integrity |  |\n' >> "$d/docs/progress/TEST-PLAN.md"; verdict "$d"; expect "10k a planned invariant never run: fails" 1 'INV-5 has no record'
 integ "$d" fail; verdict "$d"; expect "10k its integrity result is read: a FAIL fails" 1 'integrity 0/1. INV-5: last run is FAIL'
 integ "$d" pass; verdict "$d"; expect "10k and the re-run that passes counts" 0 'lock 1/1, integrity 1/1'
-d="$(mk pjchanged)"; echo changed > "$d/app/App.mpr"; g "$d" commit -qam fix; verdict "$d"; expect "10g app changed after the pre-judge commit: fails" 1 'the app changed after the pre-judge commit'
+# The file is append-only: a result of before the last model change (GATE-LOG, 2026-11-09) neither fails nor proves.
+IR="$d/docs/integrity/results.jsonl"; old() { sed -E "s/\"t\":\"[^\"]*\"/\"t\":\"2026-11-0$1T08:00:00.000Z\"/; s/\"case\":/\"action\":\"Orders.ACT_Old$1\",\"case\":/"; }
+head -1 "$IR" | old 1 > "$IR.x"; tail -1 "$IR" >> "$IR.x"; cp "$IR.x" "$IR"; rm "$IR.x"
+grep -c '"pass":false.*' "$IR" | grep -qx 1 && grep -q 'ACT_Old1' "$IR" && ok "10k fixture: one old FAIL of a since-renamed action, one new PASS" || bad "10k fixture" "$(cat "$IR")"
+verdict "$d"; expect "10k an old FAIL of a renamed action, all re-run and passing: passes" 0 'lock 1/1, integrity 1/1'
+tail -1 "$IR" | old 2 > "$IR.x"; mv "$IR.x" "$IR"; verdict "$d"; expect "10k only a PASS from before the last model change: not run" 1 'integrity 0/1. INV-5 has no record in docs/integrity/results.jsonl since'
+d="$(mk pjchanged)"; echo changed > "$d/app/App.mpr"; verdict "$d"; expect "10g the .mpr changed and not committed: fails" 1 'the app changed after the pre-judge commit'
+g "$d" commit -qam fix; verdict "$d"; expect "10g app changed after the pre-judge commit: fails" 1 'the app changed after the pre-judge commit'
 setpj "$d" "pre-judge: works 9 of 9, ui 20 of 20, testing 3 of 3, 0 P1, commit 1a2b3c4"; verdict "$d"; expect "10g unknown pre-judge commit: fails and says how to deepen the clone" 1 "commit 1a2b3c4 is not in this repository (a shallow clone? 'git fetch --unshallow')"
 d="$(mk pjdocs)"; echo note > "$d/docs/progress/note.md"; g "$d" add -A; g "$d" commit -qm docs; verdict "$d"; expect "10g control: a docs commit after it passes" 0 'pre-judge gate passed'
-d="$(mk pjclaim)"; printf 'Tests: all green\n' > "$d/status.md"; verdict "$d"; expect "10h 'all green' without counts in status.md fails" 1 'status.md:1: Tests: all green'
+d="$(mk pjclaim)"; printf 'Tests: all green\n' > "$d/status.md"; verdict "$d"; expect "10h 'all green' without counts, all suites N/N: passes with a WARN" 0 "WARN 1 'all green' claim(s) without N/N per test-plan suite: status.md:1: Tests: all green"
 # Captured: the status line of a cook-off build at its Stage 6 close (2026-12-23), 3 of 100 planned tests failing.
-printf '**Now (2026-12-23, 04:25 UTC):** Stages P, 0, 2, 3 and 4 pass; Stage 1 is waived as the runbook prescribes. Stage 5, the build, is done. Stage 6: every test on the release packages is green (`docs/progress/STAGE6-CLOSE.md`).\n' > "$d/status.md"; verdict "$d"; expect "10h the captured 'every test ... is green' fails" 1 "'all green' claim(s) without N/N"
+printf '**Now (2026-12-23, 04:25 UTC):** Stages P, 0, 2, 3 and 4 pass; Stage 1 is waived as the runbook prescribes. Stage 5, the build, is done. Stage 6: every test on the release packages is green (`docs/progress/STAGE6-CLOSE.md`).\n' > "$d/status.md"; verdict "$d"; expect "10h the captured 'every test ... is green' is named" 0 "WARN 1 'all green' claim(s) without N/N"
 printf 'Tests: all green: journey 1/1, lock 1/1\nNot all green yet on 11-08\n' > "$d/status.md"; verdict "$d"; expect "10h control: with counts, or negated, passes" 0 'pre-judge gate passed'
-printf 'All tests pass: journey 26/29\n' > "$d/status.md"; verdict "$d"; expect "10h 'all pass' over 26/29 fails" 1 'All tests pass: journey 26/29'
-while IFS= read -r l; do printf '%s\n' "$l" > "$d/status.md"; verdict "$d"; expect "10h claim: $l" 1 "'all green' claim(s) without N/N"; done <<'EOF'
+printf 'All tests pass: journey 26/29\n' > "$d/status.md"; verdict "$d"; expect "10h 'all pass' over 26/29 is named" 0 'All tests pass: journey 26/29'
+while IFS= read -r l; do printf '%s\n' "$l" > "$d/status.md"; verdict "$d"; expect "10h claim: $l" 0 "WARN 1 'all green' claim(s) without N/N"; done <<'EOF'
 All tests green, no failures.
 Everything passes, no open defects
 All green; 3 defects open before release.
 12/23: all green
 Stage 6 of 6: all tests are **green**
 EOF
-while IFS= read -r l; do printf '%s\n' "$l" > "$d/status.md"; verdict "$d"; expect "10h no claim, or counted: $l" 0 'pre-judge gate passed'; done <<'EOF'
+while IFS= read -r l; do printf '%s\n' "$l" > "$d/status.md"; verdict "$d"; expect "10h no claim, or counted: $l" 0 'pre-judge gate passed'
+  case "$FULL" in *"claim(s)"*) bad "10h read as a claim: $l" "$OUT" ;; esac; done <<'EOF'
 12/23: all green: journey 1/1, lock 1/1
 Stage 5 of 6: all tests green: journey 1/1, lock 1/1
 All pages use the green brand accent
@@ -268,6 +276,14 @@ All pages in the review pass are listed below
 The video waits until all tests pass
 Full Platform run: all specs pass except session 193 of 197
 EOF
+# Goals and headings (re-review of #129, 2026-12-23): whatever the wording check makes of them, they never fail the gate.
+while IFS= read -r l; do printf '%s\n' "$l" > "$d/status.md"; verdict "$d"; expect "10h never blocks: $l" 0 'pre-judge gate passed'; done <<'EOF'
+Goal: all tests green
+Next: rerun the two reds, get all tests green
+All green badges use the token
+EOF
+d="$(mk pjclaimshort)"; suite "$d" close-short; printf 'Tests: all green\n' > "$d/status.md"; verdict "$d"
+expect "10h a short suite fails, on the count" 1 'restart 0/1'; expect "10h and that FAIL names the claim" 1 "Also 1 'all green' claim(s) without N/N per test-plan suite: status.md:1: Tests: all green"
 d="$(mk pjcov)"; cp "$MC/../demo-coverage/pr-lean2.txt" "$d/docs/progress/demo-coverage.txt"; verdict "$d"; expect "10i captured coverage report with no fresh-start proof fails" 1 'not measured on a proven fresh start'
 sed -i.bak '2i\
 fresh start: yes — started 2026-12-16T10:00:00Z (time given by the caller), 0 test steps since

@@ -2406,8 +2406,8 @@ root = os.path.dirname(os.path.dirname(prog))
 
 # --- the pre-judge gate, first half: the line, the rubric comparison, the fresh start, the status claims
 def app_moved(sha, what, again):
-    """FAIL when <sha> is unknown here, or app files changed between it and HEAD (same path rule as bin/judge-video.js)."""
-    g = subprocess.run(["git", "-C", root, "diff", "--name-only", "--relative", sha, "HEAD", "--"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    """FAIL when <sha> is unknown here, or app files changed since, uncommitted edits included (same path rule as bin/judge-video.js)."""
+    g = subprocess.run(["git", "-C", root, "diff", "--name-only", "--relative", sha, "--"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     if g.returncode:
         out("FAIL", "%s commit %s is not in this repository (a shallow clone? 'git fetch --unshallow'); otherwise %s" % (what, sha, again))
     app = [f for f in g.stdout.decode("utf-8", "replace").splitlines()
@@ -2423,7 +2423,8 @@ def jsonl(path):
         except ValueError:
             continue
     return [x for x in r if isinstance(x, dict)]
-# bin/integrity-lib.js records {t, action, invariant, case, pass} here, no test id: the last result per case counts.
+# bin/integrity-lib.js records {t, action, invariant, case, pass} here, no test id. The file is append-only: the last
+# result per case counts, and only since the last model change (an older one may be of a renamed or removed action).
 integrity = {}
 for r in jsonl(os.path.join(root, "docs", "integrity", "results.jsonl")):
     if "pass" in r:
@@ -2495,7 +2496,7 @@ if mode == "prejudge":
     negated = re.compile(r"\b(?:not|never|until|unless|once|when|before|if)\s+(?:yet\s+)?$", re.I)
     # Not counts: "Stage 5 of 6", and a date (2026-12-23, or 12/23 at the start of the line or after on|since|at|by).
     nocount = re.compile(r"\b(?:stage|step|row|phase)s?\s+\d+\s*(?:/|of)\s*\d+|\b\d+[-/]\d+[-/]\d+\b|(?:^\W*|\b(?:on|since|at|by)\s+)(?:(?:0?[1-9]|1[0-2])/(?:[12]\d|3[01]|0?[1-9])|(?:[12]\d|3[01]|0?[1-9])/(?:0?[1-9]|1[0-2]))\b(?!\s*/)", re.I)
-    bad = []
+    claims = []
     for d in (root, prog):
         for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
             if not re.match(r"(status.*|resume|stage6-close)\.md$", f, re.I):
@@ -2504,9 +2505,9 @@ if mode == "prejudge":
                 t = re.sub(r"[*`]", "", l)
                 pairs = re.findall(r"\b(\d+)\s*(?:/|of)\s*(\d+)\b", nocount.sub(" ", t))
                 if any(not negated.search(t[:m.start()]) for m in claim.finditer(t)) and not (pairs and all(a == b and int(a) for a, b in pairs)):
-                    bad.append("%s:%d: %s" % (os.path.relpath(os.path.join(d, f), root).replace(os.sep, "/"), i, l.strip()[:80]))
-    if bad:
-        out("FAIL", "%d 'all green' claim(s) without N/N per test-plan suite: %s. Quote the suite counts, or remove the claim" % (len(bad), "; ".join(bad[:3])))
+                    claims.append("%s:%d: %s" % (os.path.relpath(os.path.join(d, f), root).replace(os.sep, "/"), i, l.strip()[:80]))
+    # Wording never fails the gate by itself ("Goal: all tests green" is no claim): it is printed with the suite counts below.
+    claims = "%d 'all green' claim(s) without N/N per test-plan suite: %s. Quote the suite counts, or remove the claim" % (len(claims), "; ".join(claims[:3])) if claims else ""
 
 # --- rules 1, 8, 9 and partial rows
 row_re = re.compile(r"^\s*(?:[-*]\s*)?app-rule[ -]?(\d+)\s*:\s*(.*)$", re.I)
@@ -2572,7 +2573,7 @@ recs = jsonl(results)
 if mode == "prejudge":   # a planned invariant id reads its own integrity results, a planned row of Kind integrity all of them
     for i in ids:
         if i in invariants or kinds[i] == "integrity":
-            recs += [{"t": r.get("t"), "run": "integrity", "id": i, "status": "PASS" if r["pass"] is True else "FAIL"}
+            recs += [{"t": r.get("t"), "run": "integrity", "integrity": True, "id": i, "status": "PASS" if r["pass"] is True else "FAIL"}
                      for r in integrity.values() if i not in invariants or str(r.get("invariant")) == i]
 def ts(v):
     v = str(v).replace("Z", "+00:00")
@@ -2615,9 +2616,12 @@ for i in ids:
                 r["_ts"] = ts(r.get("t") or r.get("time"))
             except ValueError:
                 continue
+            if r.get("integrity") is True and last_change is not None and r["_ts"] < last_change:
+                continue
             mine.append(r)
     if not mine:
-        problems.append("%s has no record in tests/results.jsonl: run it" % i)
+        problems.append("%s has no record in %s: run it" % (i, "docs/integrity/results.jsonl since the last model change or gate run in GATE-LOG.tsv"
+                        if mode == "prejudge" and (i in invariants or kinds[i] == "integrity") else "tests/results.jsonl"))
         continue
     runs = {}
     for r in mine:
@@ -2635,11 +2639,13 @@ if mode == "prejudge":
     suites = ", ".join("%s %d/%d" % (k, sum(1 for i in ids if kinds[i] == k and i not in red), sum(1 for i in ids if kinds[i] == k))
                        for k in dict.fromkeys(kinds.values())) + (", %d N/A" % len(na) if na else "")
     if not problems:
-        out("OK", suites)
+        out("OK", suites + ("; WARN " + claims if claims else ""))
     fix = [] if red and red <= loose else ["Run 'node bin/journeys-run.js --module all'"]
     if red & loose:
         fix.append("%s: planned in a table with no Module column, which journeys-run.js does not read: add the row to the Module table, "
                    "or record that id through tests/lib.js" % ", ".join([i for i in ids if i in red & loose][:4]))
+    if claims:
+        fix.append("Also " + claims)
     out("FAIL", "not all green, suites on the release build: %s. %s%s. %s"
         % (suites, "; ".join(problems[:4]), "; and %d more" % (len(problems) - 4) if len(problems) > 4 else "", ". ".join(fix)))
 if problems:
