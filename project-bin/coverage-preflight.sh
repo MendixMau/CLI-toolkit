@@ -450,7 +450,8 @@ if [ -d "$LEDGER" ]; then
   if [ -z "$ARG_BRD" ] && [ -z "${BRD_FILE:-}" ]; then
     for l in "$LEDGER"/*.md; do
       lid="$(basename "$l" .md)"; hit=0
-      for b in $BRDS; do brd_keys "$b" | grep -qxF -- "$lid" && { hit=1; break; }; done
+      # No pipe into grep -q: it exits at the first match, and under pipefail the writer's SIGPIPE then reads as "no match".
+      for b in $BRDS; do keys="$(brd_keys "$b")"; grep -qxF -- "$lid" <<<"$keys" && { hit=1; break; }; done
       [ "$hit" -eq 1 ] || ORPHANS="$ORPHANS $lid"
     done
   fi
@@ -485,7 +486,7 @@ else
         if (tolower(f) == "pointer" || f ~ /^:?-+:?$/ || f == "") next
         sub(/[ \t]*\([0-9]+\)[ \t]*$/, "", f)
         n = split(f, tok, ","); for (i = 1; i <= n; i++) print trim(tok[i]) }' "$LEDGER")"
-    if [ -n "$PTRS" ] && ! printf '%s\n' "$PTRS" | grep -q '^/'; then
+    if [ -n "$PTRS" ] && ! grep -q '^/' <<<"$PTRS"; then
       PREFIXES=" $(printf '%s\n' "$PTRS" | sed 's|/.*||' | sort -u | tr '\n' ' ') "
       _meas=""
       for b in $BRDS; do
