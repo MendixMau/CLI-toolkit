@@ -8,13 +8,15 @@ request.
 Exit 0: <out.zip> is there and MxBuild said Success. ANYTHING else (no toolchain, not enough memory, another build on
 this server, a problem in the model, a crash): exit 3, one line why, no <out.zip>. The gate then builds cold, so only a cold build
 ever FAILs a row, and a release package is always built cold.
+Busy (a killed gate left its build running), or no answer in MXTK_WARM_BUILD_TIMEOUT (240) s: the server is stopped, and
+gone, BEFORE that exit 3. The cold build never shares deployment/ with it, and the next build gets a new server.
 
 One server per app, on 127.0.0.1. Its keeper (`_keep`) holds an open lock on .mendix-serve/mxbuild.lock while it lives, and stops
 the server after MXTK_WARM_BUILD_IDLE (1800) s without a build, on `stop`, or when the app folder is gone. No process is
 ever looked up by name or by a stored pid.
 Linux and macOS. MXTK_WARM_BUILD=0 turns it off (the gate reads it). MXTK_WARM_BUILD_MB (2500): free memory a NEW
 server needs, Linux only."""
-import json, os, signal, socket, sqlite3, subprocess, sys, time, urllib.error, urllib.request
+import http.client, json, os, signal, socket, sqlite3, subprocess, sys, time, urllib.error, urllib.request
 
 class Cold(Exception): pass
 
@@ -47,6 +49,10 @@ def post(port, body, timeout):
         with op.open(r, timeout=timeout) as a: return a.read().decode('utf-8', 'replace')
     except urllib.error.HTTPError as e: return e.read().decode('utf-8', 'replace')
 
+def group(srv, sig):
+    try: os.killpg(srv.pid, sig)
+    except (ProcessLookupError, PermissionError): pass  # all gone (macOS says the second for a group of zombies)
+
 def keep(mpr, exe, java):
     """Detached: owns the server from start to stop."""
     p = paths(mpr); lock = held(p['lock'])
@@ -59,7 +65,8 @@ def keep(mpr, exe, java):
     idle = float(os.environ.get('MXTK_WARM_BUILD_IDLE') or 1800)
     with open(p['log'], 'w') as log:
         srv = subprocess.Popen([exe, '--serve', '--host=127.0.0.1', '--port=%d' % port, '--java-home=' + java,
-                                '--java-exe-path=' + os.path.join(java, 'bin', 'java')], stdin=subprocess.DEVNULL, stdout=log, stderr=log)
+                                '--java-exe-path=' + os.path.join(java, 'bin', 'java')], stdin=subprocess.DEVNULL, stdout=log, stderr=log,
+                               start_new_session=True)  # a group of its own, so its helpers go with it
     try:
         with open(p['json'] + '.new', 'w') as f: json.dump({'port': port, 'exe': exe, 'java': java}, f)
         os.replace(p['json'] + '.new', p['json'])
@@ -72,9 +79,10 @@ def keep(mpr, exe, java):
             time.sleep(1)
     except OSError: pass  # the app folder was deleted under us
     finally:
-        srv.terminate()
+        group(srv, signal.SIGTERM)
         try: srv.wait(15)
-        except subprocess.TimeoutExpired: srv.kill(); srv.wait()
+        except subprocess.TimeoutExpired: pass
+        group(srv, signal.SIGKILL); srv.wait()
         for k in ('json', 'stop'):
             if os.path.exists(p[k]): os.remove(p[k])
 
@@ -122,11 +130,15 @@ def build(mpr, out):
         if time.time() > end: raise Cold('the kept MxBuild did not start in 60 s, see ' + p['log'])
         time.sleep(0.2)
     # mdaFilePath is the output of every target; MxBuild's help text only calls it 'output'
-    answer = post(st['port'], {'target': 'PortableAppPackage', 'projectFilePath': mpr, 'mdaFilePath': out}, 600)
+    wait = float(os.environ.get('MXTK_WARM_BUILD_TIMEOUT') or 240)
+    try: answer = post(st['port'], {'target': 'PortableAppPackage', 'projectFilePath': mpr, 'mdaFilePath': out}, wait)
+    except (OSError, http.client.HTTPException) as e:  # timed out, or the connection was lost
+        stop(p); raise Cold('no answer from the kept MxBuild (%s), stopped it' % (str(e) or type(e).__name__))
     open(p['used'], 'w').close()
     try: a = json.loads(answer)
     except ValueError: a = None
     if not isinstance(a, dict): raise Cold('MxBuild answered something else: ' + answer[:200])
+    if a.get('status') == 'Busy': stop(p); raise Cold('the kept MxBuild was still busy with an earlier build, stopped it')
     if a.get('status') != 'Success' or not os.path.exists(out) or not os.path.getsize(out):
         raise Cold('the kept MxBuild said %s: %s' % (a.get('status'), ' '.join(str(a.get('message') or a.get('problems') or 'no package').split())[:300]))
 

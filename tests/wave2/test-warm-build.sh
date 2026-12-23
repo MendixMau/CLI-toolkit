@@ -3,13 +3,16 @@
 #
 # bin/warm-build.py behind `mendix-gate.sh build`: a kept MxBuild may only make a green build faster. The stand-in
 # MxBuild answers as 11.18.0 does (tests need no toolchain); the stand-in CLI builds "cold". The word in App.word is
-# the model: good, bad (a problem in both), warm-lies (the server answers nonsense), warm-dies (it exits mid-build).
+# the model: good, bad (a problem in both), warm-lies (the server answers nonsense), warm-dies (it exits mid-build),
+# warm-busy, warm-hangs.
 #   W1 first build and a second one: both on the kept server, one server started, the second sees the CHANGED model
 #   W2 a broken model FAILs, by the cold build; repaired it PASSes on the kept server again
 #   W3 nonsense, or a server that dies in the build: cold decides, PASS, and the next build starts a new server
 #   W4 a release row stops the server and is built cold        W5 MXTK_WARM_BUILD=0: cold, no server
 #   W6 another build holds the server: cold                    W7 idle: the server stops itself
 #   W8 no memory for a server: cold                            W9 the keeper is told to stop (TERM): no server stays
+#   W10 the server says Busy (a killed gate's build still runs), W11 it hangs: it is gone before the cold build starts,
+#       cold decides, and the next build gets a new server
 set -uo pipefail
 PB="$(cd "${1:-$(dirname "$0")/../../project-bin}" && pwd)"
 case "$(uname -s)" in Linux|Darwin) ;; *) echo "SKIP: a kept MxBuild is Linux and macOS only (the gate builds cold here)"; exit 0 ;; esac
@@ -26,7 +29,7 @@ PYEOF
 printf '#!/bin/sh\necho "openjdk version \\"25.0.1\\"" >&2\n' > "$W/jdk/bin/java"
 cat > "$W/tc/modeler/mxbuild" <<PYEOF
 #!$(command -v "$PY")
-import http.server, json, os, sys
+import http.server, json, os, sys, time
 port = int([a for a in sys.argv if a.startswith('--port=')][0][7:]); W = '$W'
 open(W + '/servers', 'a').write('%d %d\n' % (os.getpid(), port))
 class H(http.server.BaseHTTPRequestHandler):
@@ -35,8 +38,10 @@ class H(http.server.BaseHTTPRequestHandler):
         q = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
         word = open(os.path.join(os.path.dirname(q['projectFilePath']), 'App.word')).read().strip()
         if word == 'warm-dies': os._exit(1)
+        if word == 'warm-hangs': time.sleep(60)
         if word == 'bad': a = {'problems': [{'severity': 'Error', 'name': 'CE0117'}], 'status': 'Failure'}
         elif not q.get('mdaFilePath'): a = {'status': 'Failure', 'message': "The output should be specified for target 'portable-app-package'."}  # captured
+        elif word == 'warm-busy': a = {'status': 'Busy'}
         elif word == 'warm-lies': a = 'Success'
         else: open(q['mdaFilePath'], 'w').write('warm ' + word); a = {'problems': [], 'status': 'Success'}
         b = json.dumps(a).encode(); self.send_response(200); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
@@ -50,7 +55,8 @@ case "\$*" in
 esac
 for a do o=\$a; done
 case "\$*" in *app.zip*) ;; *) exit 0 ;; esac
-echo cold >> "$W/colds"; w=\$(cat "$A/App.word")
+"$PY" -c 'import socket,sys; socket.create_connection(("127.0.0.1", int(sys.argv[1])), 2)' "\$(tail -1 "$W/servers" | cut -d' ' -f2)" 2>/dev/null && s=up || s=gone
+echo "cold, server \$s" >> "$W/colds"; w=\$(cat "$A/App.word")
 [ "\$w" = bad ] && { echo 'error CE0117: broken'; exit 9; }
 echo "cold \$w" > "\$o"
 STUB
@@ -84,4 +90,10 @@ gate good9 11 MXTK_WARM_BUILD_IDLE=2; t "W7 kept server again" '[ "$pkg" = "warm
 gone && ok "W7 idle: the server stopped itself" || bad "W7 idle: still up"
 gate good10 12; k="$(ps -eo pid,args | grep "warm-build.py _keep $A/" | grep -v grep | awk '{print $1}')"; kill "$k"
 gone && [ "$pkg" = "warm good10" ] && ok "W9 keeper stopped by TERM: no server stays" || bad "W9 server still up, or no keeper ('$k')"
+for c in "W10 Busy:warm-busy" "W11 hangs:warm-hangs"; do
+  gate good11 13; n=$servers; s0=$(date +%s)
+  gate "${c#*:}" 14 MXTK_WARM_BUILD_TIMEOUT=2; s1=$(( $(date +%s) - s0 ))
+  t "${c%:*}: server gone, then cold decides" 'green && [ "$pkg" = "cold ${c#*:}" ] && [ "$(cat "$W/colds")" = "cold, server gone" ] && [ $servers = $n ] && [ $s1 -lt 30 ]'
+  gate good12 15; t "${c%:*}: next build, a new server" 'green && [ "$pkg" = "warm good12" ] && [ $colds = 0 ] && [ $servers = $((n+1)) ]'
+done
 echo "PASS=$P FAIL=$F"; [ "$F" = 0 ]
