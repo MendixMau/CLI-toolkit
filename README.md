@@ -169,8 +169,9 @@ cd ~/work/my-app && claude
 ```
 
 The last line starts Claude Code. Any other coding tool works the same way: `AGENTS.md` in the project is the entry
-point for Codex, Copilot, Cursor, Gemini CLI, Windsurf and Aider, and init writes the Mendix MCP server into each tool's
-own config (not Windsurf, not Aider: those use `bin/mcp-call.py`).
+point for Codex, Copilot, Cursor, Gemini CLI, OpenCode, Kilo Code, Cline, Roo/Zoo Code, Windsurf and Aider, and init writes
+the Mendix MCP server into each tool's own config (not Windsurf, Aider or Cline: those use `bin/mcp-call.py`). What was
+run on a tool other than Claude Code, and what was not: [`docs/harness-field-run-2026-12.md`](docs/harness-field-run-2026-12.md).
 
 Then, in your coding tool, say where you start:
 

@@ -416,7 +416,7 @@ _h="$(mxtk_hooks_ensure "$PROJECT_DIR" || true)"; [ -z "$_h" ] || printf '%s\n' 
 "$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR" | sed 's/^/init: /' \
   || echo "init: WARNING: the wiring for other coding tools did not finish. Re-run: $SCRIPT_DIR/wire-agents.sh $PROJECT_DIR" >&2
 if _po="$("$SCRIPT_DIR/install-harness-permissions.sh" "$PROJECT_DIR" 2>&1)"; then
-  say "allow-lists for bin/ scripts: Claude Code, Codex, VS Code, Gemini CLI ($(printf '%s\n' "$_po" | sed -n 's/^permission profile: /Claude Code profile /p'); undo: bin/install-harness-permissions.sh <project> --uninstall)"
+  say "allow-lists for bin/ scripts: Claude Code, Codex, VS Code, Gemini CLI, OpenCode, Kilo Code ($(printf '%s\n' "$_po" | sed -n 's/^permission profile: /Claude Code profile /p'); undo: bin/install-harness-permissions.sh <project> --uninstall)"
 else
   echo "init: WARNING: the allow-lists did not fully install. Re-run: $SCRIPT_DIR/install-harness-permissions.sh $PROJECT_DIR" >&2
   printf '%s\n' "$_po" | tail -5 >&2

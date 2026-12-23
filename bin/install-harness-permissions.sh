@@ -35,6 +35,15 @@
 #             command under that setting (io.py confirm_ask, explicit_yes_required), so no gate would run.
 #   cursor    no write. The CLI's .cursor/cli.json allows by first word only, so `python3 bin/mcp-call.py`
 #             would mean all of python3, and users report that a project list hides their own global one.
+#   opencode  opencode.json, `permission`, which Kilo Code reads too (checked: OpenCode 1.19.6, Kilo 7.11.2). The
+#             last matching pattern wins, a chained command is judged part by part, and a deny holds under --auto.
+#             The key is `bash*`, a wildcard for the `bash` tool: an object under `bash` replaces a person's own
+#             global `"bash": "ask"`, and every other command would then run without a prompt. OpenCode 2 (not
+#             released) renames the tool to `shell` and will need another key. A commit message with ` -n ` in it
+#             is refused too: these patterns know no quotes.
+#   cline     no write: auto-approve is a per-person switch, without a command list.
+#   roo, zoo  no write: `roo-cline.` / `zoo-code.allowedCommands` in .vscode/settings.json would replace a
+#             person's own list instead of adding to it.
 #   windsurf, continue   no write: the allow-list is a per-person setting.
 #
 # Usage:
@@ -161,7 +170,10 @@ priority = 200
 # The same flags further along: git push origin main --force, git commit -m "..." --no-verify
 [[rule]]
 toolName = "run_shell_command"
-commandRegex = 'git (push .*--force|push [^"]* -f[\s"]|commit .*--no-verify|commit [^"]* -n[\s"])'
+# One or two quoted messages are stepped over: a flag after them counts, a flag inside does not. Spelled out, because
+# Gemini CLI drops a rule whose regex repeats a group ("Unsafe regex pattern"), and then nothing is refused.
+# Known miss: -n after a message that itself ends on an escaped quote ("say \"hi\"") asks instead of being refused.
+commandRegex = '''git (push .*--force|push [^"]* -f[\s"]|commit .*--no-verify|commit [^"']* -n[\s"]|commit [^"']*(\\"[^"]*[^"\\]\\"|'[^']*')[^"']* -n[\s"]|commit [^"']*(\\"[^"]*[^"\\]\\"|'[^']*')[^"']*(\\"[^"]*[^"\\]\\"|'[^']*')[^"']* -n[\s"])'''
 decision = "deny"
 priority = 200
 RULES
@@ -274,7 +286,65 @@ else
   echo "No file written: Aider asks before each shell command, and has no list to change that."
 fi
 
-echo "=== cursor / windsurf / continue ==="
+echo "=== opencode / kilo ==="
+"$PY" - "$PROJECT_DIR" "$MODE" "$CMDS" <<'PY' || { ec=$?; [ "$ec" -gt "$RC" ] && RC=$ec; }
+import json, os, re, sys
+
+root, mode, cmds = sys.argv[1:]
+f, KEY = os.path.join(root, "opencode.json"), "bash*"
+# "x *" also matches a bare x. Ours are recognised by shape and value, so nothing has to record what was added.
+want = {c + " *": "allow" for c in cmds.splitlines() if c.strip()}
+DENY = ("git push *--force*", "git push -f *", "git push * -f *", "git commit *--no-verify*", "git commit -n *", "git commit * -n *", "pkill *", "killall *")
+want.update({k: "deny" for k in DENY})
+OURS = re.compile(r"(\./|bash )?bin/[A-Za-z0-9._-]+\.sh \*|(\./|python3 )?bin/mcp-call\.py \*")  # portability-ok: a permission entry
+
+
+def by_hand(why):
+    print("NOTE: %s; left as is. The entries are in bin/install-harness-permissions.sh of the toolkit." % why)
+    sys.exit(0)
+
+
+raw = ""
+if os.path.exists(os.path.join(root, "opencode.jsonc")): by_hand("opencode.jsonc is yours")
+if os.path.exists(f):
+    with open(f, encoding="utf-8") as h: raw = h.read()
+try: d = json.loads(raw) if raw.strip() else {}
+except ValueError: d = None
+if not isinstance(d, dict): by_hand("opencode.json is not plain JSON (comments?)")
+perm = d.get("permission", {})
+if isinstance(perm, str): perm = {"*": perm}
+if not isinstance(perm, dict): by_hand("`permission` in opencode.json is not an object")
+if mode != "uninstall" and "deny" in (perm.get("*"), perm.get("bash")): by_hand("opencode.json denies every command")
+rules = perm.get(KEY, {})
+if not isinstance(rules, dict): by_hand("`permission.%s` in opencode.json is not an object" % KEY)
+own = perm["bash"] if isinstance(perm.get("bash"), dict) else {}  # a person's rule for the same pattern, spelled with or without " *"
+want = {k: v for k, v in want.items() if v == "deny" or (k not in own and k[:-2] not in own)}
+missing = [k for k in want if k not in rules]
+stale = [k for k, v in rules.items() if v == "allow" and OURS.fullmatch(k) and k not in want]
+
+if mode == "check":
+    # One line: a project from before this section misses all of them, and sync prints this output.
+    if missing or stale:
+        print("opencode.json: %d rules missing (%d of them refuse rules), %d outdated" % (len(missing), sum(want[k] == "deny" for k in missing), len(stale)))
+        sys.exit(1)
+    print("All %d opencode.json entries present" % len(want)); sys.exit(0)
+if mode == "uninstall":
+    gone = [k for k, v in rules.items() if (v == "allow" and OURS.fullmatch(k)) or (v == "deny" and k in DENY)]
+    add = {}
+else: gone, add = stale, {k: want[k] for k in missing}
+if not gone and not add: print("opencode.json: nothing to do"); sys.exit(0)
+rules = {**{k: v for k, v in rules.items() if k not in gone}, **add}
+if rules: perm[KEY] = rules
+else: perm.pop(KEY, None)
+if perm: d["permission"] = perm
+else: d.pop("permission", None)
+if not raw: d = {"$schema": "https://opencode.ai/config.json", **d}
+with open(f, "w", encoding="utf-8") as h: h.write(json.dumps(d, indent=2, ensure_ascii=False) + "\n")
+print("opencode.json: %d added, %d removed" % (len(add), len(gone)))
+PY
+
+echo "=== cursor / cline / roo / windsurf / continue ==="
 echo "No file written: allow bin/*.sh and bin/mcp-call.py in the tool's own settings when it asks."
+echo "Cline's CLI runs a prompt with every command approved and has no refuse list: start it with --auto-approve false."
 
 exit "$RC"
