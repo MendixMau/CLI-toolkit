@@ -57,5 +57,44 @@ out="$(HOME="$WORK/home" bash "$TK/bin/sync-project.sh" "$Q" </dev/null 2>&1)"
 row="$(grep '^| Project MPR |' "$Q/CLAUDE.local.md" 2>/dev/null)"
 [ "$row" = '| Project MPR | `Model.mpr` | The model file |' ] && ok "| Project MPR | \`Model.mpr\` |" || bad "Project MPR row is: $row"
 
+echo "== T4: mendix-serve.sh start sees the server that already has a spaced model open (.mpr at the root and under app/) =="
+printf '#!/bin/sh\nsleep 60; :\n' > "$WORK/mendix"; chmod +x "$WORK/mendix"
+for lay in "" app/; do
+  A="$WORK/serve${lay:+2}/My App"; mkdir -p "$A/bin" "$A/$lay"; : > "$A/${lay}Kit.mpr"; echo 65531 > "$A/.mendix-port"
+  cp "$TK"/project-bin/mendix-serve.sh "$TK"/project-bin/mendix-bin.sh "$TK"/project-bin/_common.sh "$A/bin/"
+  sh "$WORK/mendix" mcp serve "$A/${lay}Kit.mpr" --http --port 65532 >/dev/null 2>&1 & srv=$!
+  sleep 1
+  out="$(HOME="$WORK/home" MENDIX_BIN=/nonexistent sh "$A/bin/mendix-serve.sh" start 2>&1)"
+  has "${lay:-root }Kit.mpr: defers, no second server" "$out" "(pid $srv) already serves this project on port 65532"
+  pkill -P "$srv" 2>/dev/null; kill "$srv" 2>/dev/null; wait "$srv" 2>/dev/null
+done
+
+echo "== T5: container mode names its container without the space, the same in both scripts =="
+mkdir -p "$WORK/stub"; printf '#!/bin/sh\necho "$*" >> "%s"\n' "$WORK/docker.log" > "$WORK/stub/docker"; chmod +x "$WORK/stub/docker"
+cp "$TK"/project-bin/mendix-container.sh "$TK"/project-bin/mendix-linux "$A/bin/"
+out="$(PATH="$WORK/stub:$PATH" sh "$A/bin/mendix-container.sh" down; PATH="$WORK/stub:$PATH" sh "$A/bin/mendix-linux" x 2>&1)"
+has "mendix-container.sh: ham-My-App" "$(cat "$WORK/docker.log")" "rm -f ham-My-App"
+has "mendix-linux: ham-My-App" "$out" "container ham-My-App is not running"
+
+echo "== T6: ci-gates.sh counts the build scripts of a spaced project (root and per app) =="
+C="$WORK/ci/My Project"; mkdir -p "$C/mdlsource" "$C/apps/Shop/mdlsource"; : > "$C/apps/Shop/Shop.mpr"
+echo x > "$C/mdlsource/1.mdl"; echo x > "$C/apps/Shop/mdlsource/2.mdl"; printf '# PROJECT.md\n\nToolkit commit: none\n' > "$C/PROJECT.md"
+out="$(HOME="$WORK/home" bash "$TK/bin/ci-gates.sh" "$C" 2>&1 </dev/null)"
+has "both scripts seen before Stage 4" "$out" "2 build script(s) in mdlsource/ dirs"
+
+if command -v jq >/dev/null 2>&1; then
+  echo "== T7: coverage scripts given a BRD in a spaced folder, as a path and as a glob =="
+  V="$WORK/cov/My Project"; mkdir -p "$V/architecture" "$V/analysis/Old App/brd" "$V/bin"
+  printf '{"id":"F001"}\n' > "$V/analysis/Old App/brd/F001.brd.json"
+  printf '%s\n' '| pointer | type | title | slice | writeMode | acceptance | status |' '|---|---|---|---|---|---|---|' \
+    '| /id | leaf | row 2 | 1 | exec | row 2 | not built |' | tee "$V/architecture/F001.md" > "$V/architecture/coverage-ledger.md"
+  for a in "$V/analysis/Old App/brd/F001.brd.json" "$V/analysis/Old App/brd/*.brd.json"; do
+    out="$(MXTK_ROOT="$TK" bash "$TK/project-bin/coverage-check-all.sh" "$V/architecture" "$a" 2>&1)"
+    has "coverage-check-all: ${a##*/}" "$out" "F001: CLEAN"
+  done
+  out="$(cd "$V" && PROJECT_ROOT="$V" MXTK_ROOT="$TK" bash "$TK/project-bin/coverage-preflight.sh" --summary 2>&1)"; rc=$?
+  [ "$rc" = 0 ] && ok "coverage-preflight: the BRD is found and measured" || bad "coverage-preflight: exit $rc: $(printf '%s' "$out" | tail -2)"
+fi
+
 echo "pass=$PASS fail=$FAIL"
 [ "$FAIL" -eq 0 ]
