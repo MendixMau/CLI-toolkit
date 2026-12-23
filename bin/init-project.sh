@@ -398,7 +398,7 @@ mxtk_gitignore_ensure "$gi" ".env" "# Local secrets — never committed" ".env" 
 for l in .claude/settings.local.json .claude/.mxtk-permissions-added-local.json "*.bak-permissions-install" "*.bak-autoapprove-install" .mxtk/; do
   mxtk_gitignore_ensure "$gi" "$l" "$l" || true
 done
-_h="$(mxtk_secret_hook_ensure "$PROJECT_DIR" || true)"; [ -z "$_h" ] || say "$_h"
+_h="$(mxtk_hooks_ensure "$PROJECT_DIR" || true)"; [ -z "$_h" ] || printf '%s\n' "$_h" | sed 's/^/init: /'
 
 # ---------- 6b. every coding tool, not only Claude Code ----------
 # After .mcp.json (the MCP configs are translated from it) and bin/ (the allow-lists name the scripts in it).

@@ -47,6 +47,12 @@ a lead that only dispatches is the bottleneck. So:
   never a `sleep`/`pgrep` loop. Background helpers need `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` in
   `.claude/settings.json` (init-project sets it) or headless runs kill them 10 minutes after the lead's last turn.
 
+**A tool without subagents** (or one you do not trust with them): be the lead, one role at a time. Before you act as the
+builder, tester or gate, read `agents/<role>-agent.md`; build the rows in plan order, no helper branches. The review runs
+in a fresh session that gets the plan and the app, not your account of them. Git checks the model in every tool:
+`bin/commit-guard.sh` refuses a commit whose check fails and a push after a failed build. `MODEL_UNVERIFIED_OK=1`
+passes it once; say so in the chat.
+
 Read `mendixcli-app-rules.md` with this file at Stage 5 start: its BUILD lines go into the row scripts of every
 flow that changes shared state, uses REST, works offline or shows a calendar.
 

@@ -1457,12 +1457,12 @@ else
   warn "Toolkit has no project-bin/ — cannot check this project's crash net."
 fi
 
-# --- 4c. Commit-time backstop: the staged-secret pre-commit hook --------------------------
-# A hook is git-local, so every fresh clone needs it again. An existing hook or core.hooksPath is left alone.
+# --- 4c. Git hooks: pre-commit (secrets, model check) and pre-push (last full build) -------
+# Hooks are git-local, so every fresh clone needs them again. An existing hook is kept and runs first; core.hooksPath is left alone.
 if [ "$WIRED" -eq 1 ]; then
   . "$SCRIPT_DIR/lib/mendix-project-files.sh"
   _dry=""; [ "$DRY_RUN" -eq 0 ] || _dry=dry
-  if mxtk_secret_hook_ensure "$PROJECT_DIR" "$_dry"; then CHANGES=$((CHANGES + 1)); fi
+  if mxtk_hooks_ensure "$PROJECT_DIR" "$_dry"; then CHANGES=$((CHANGES + 1)); fi
 fi
 
 # --- 4a. docs/progress/RESUME.md backfill -------------------------------------------------
