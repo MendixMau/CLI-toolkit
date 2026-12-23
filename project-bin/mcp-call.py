@@ -20,7 +20,7 @@ Usage:
       session). This bridge needs neither. It lists the tools from a short app-less `mendix mcp serve`, so opening a
       session takes no .mpr lock; the first tool call starts (or reuses) the project's server through mendix-serve.sh.
       Each call opens and closes its own server session, so a client that dies leaves none open. (0.9.0-beta accepts a
-      second client beside an open one, checked 2026-12-23; earlier versions answered it with 409.)
+      second client beside an open one, checked 2026-12-23; CLI 11.16.x answered it with 409.)
 Env: MENDIX_MCP_URL, MENDIX_MCP_TOKEN. Unset, they resolve as bin/mendix-serve.sh does: port from
 MENDIX_MCP_PORT, else <project>/.mendix-port; token from ~/.mendix-mcp/<project dir name>.token. <project> is
 the folder above this script. No `eval "$(bin/mendix-serve.sh env)"` needed (field round 4, #30).
@@ -222,7 +222,7 @@ class Bridge:
                 self.send({"jsonrpc": "2.0", "id": msg["id"], "error": {"code": -32603, "message": "mcp-call: %r" % e}})
 
     def stop(self, *_):
-        self.close()  # before 0.9.0 an open session answered every later client with 409
+        self.close()  # on CLI 11.16.x an open session answered every later client with 409
         os._exit(0)
 
     def run(self):

@@ -60,7 +60,7 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 | A command refused or blocked | skills/agent-permission-friction.md | N |
 | User asks for a change mid-run | skills/change-intake.md | N: CR row in PROJECT.md `## Change log` before touching the model |
 | Applying or proving a CR | skills/change-intake-detail.md | N |
-| Starting a helper or a fix round | skills/dispatching.md | T: Sonnet for row/test/gate helpers, Opus lead and review-agent (agents/); fresh agent, not fork. "One writer per `.mpr` (`exec.sh`)" = one MCP client per server, the lead's; helpers `apply` on their own branch, the lead merges. No `bin/project-facts.sh` or `.mxcli/project-facts.md`: put the MCP server port (`.mendix-port`; it is NOT the app's port) and the app URL (from the `start-app!` result), `bin/` script names and `tests/lib.js` in the brief by hand. "`exec.sh` prints restart needed" / `app-restart.sh` = the lead's data-keeping start (`mendixcli-gotchas.md`); a helper never starts or stops the app |
+| Starting a helper or a fix round | skills/dispatching.md | T: Sonnet for row/test/gate helpers, Opus lead and review-agent (agents/); fresh agent, not fork. "One writer per `.mpr` (`exec.sh`)" = one writer on main, the lead; helpers `apply` on their own branch, the lead merges. No `bin/project-facts.sh` or `.mxcli/project-facts.md`: put the MCP server port (`.mendix-port`; it is NOT the app's port) and the app URL (from the `start-app!` result), `bin/` script names and `tests/lib.js` in the brief by hand. "`exec.sh` prints restart needed" / `app-restart.sh` = the lead's data-keeping start (`mendixcli-gotchas.md`); a helper never starts or stops the app |
 | Stage 5 or 6 discipline | bin/runbook-slice.sh | T: no mxcli call. Run `runbook-slice.sh 5` / `6` for the gate rules only. BUILD = helper's Scheme on its branch; GATE = `read` dry run, `apply`, merge, `(save!)`, `bin/mendix-gate.sh check` |
 
 ### Before the first module
@@ -152,5 +152,5 @@ Do not look for a cut file; a skill that still names one: follow its method, use
 
 The agents in `agents/` are the Mendix CLI versions (build-agent replaces mdl-agent). Their bodies follow the arm-B
 rewrite: a build helper writes Scheme on its own branch, `read` dry run until clean, `apply`, never merges, never saves,
-never starts the app; the test helper never calls `start-app!` (one MCP client per server, the lead's). ba-agent and
+never starts the app; the test helper never calls `start-app!` (one writer on main, the lead). ba-agent and
 architect-agent are Stage 2-4 roles and unchanged apart from a banner.
