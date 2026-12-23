@@ -88,7 +88,7 @@ P  Kickoff        → intake + workspace scaffold
 3  Architecture ✋ → module boundaries, buy-vs-build, security, NFRs, branding
 4  Build Plan ✋   → numbered, dependency-ordered script plan
 5  Build          → working modules, gated (CE-error-free ≠ done)
-6  Test           → Playwright journeys + the build judge
+6  Test           → Playwright journeys + data integrity (DB) checks + the build judge
 7  Cutover ✋      → legacy data decision, rollback plan (migrations only)
 ```
 
