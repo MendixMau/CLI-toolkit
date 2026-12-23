@@ -40,8 +40,11 @@ git clone https://github.com/MendixMau/ham-toolkit.git ~/Mendix/ham-toolkit
 ~/Mendix/ham-toolkit/bin/doctor.sh --install         # JDK 25, MxBuild and agent setup: prints its plan, then asks
 ~/Mendix/ham-toolkit/bin/init-project.sh ~/work/my-app --blank MyApp
 cd ~/work/my-app && git init -q                      # init does not make a git repository; the records live in git
-bin/mendix-serve.sh start && eval "$(bin/mendix-serve.sh env)" && claude
+claude                                               # approve the project's mendix MCP server when it asks
 ```
+
+On Linux, `init-project.sh` downloads MxBuild itself when `doctor.sh` did not (~820 MB, once per machine; `--no-toolchain`
+skips it).
 
 `mendix --version` should then read `0.9.0-beta`. On Windows, install the CLI with the PowerShell line in
 [`ham/INSTALL-CLI.md`](../ham/INSTALL-CLI.md); `~/Mendix/ham-toolkit/bin/doctor.sh` prints it too. Run

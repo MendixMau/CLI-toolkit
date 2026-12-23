@@ -165,7 +165,7 @@ export PATH="$HOME/.local/bin:$PATH"                 # the installer edits your 
 git clone https://github.com/MendixMau/ham-toolkit.git ~/Mendix/ham-toolkit
 ~/Mendix/ham-toolkit/bin/doctor.sh --install         # JDK 25, MxBuild and agent setup: prints its plan, then asks
 ~/Mendix/ham-toolkit/bin/init-project.sh ~/work/my-app --blank MyApp
-cd ~/work/my-app && bin/mendix-serve.sh start && eval "$(bin/mendix-serve.sh env)" && claude
+cd ~/work/my-app && claude
 ```
 
 Then, in Claude Code, say where you start:
@@ -260,12 +260,17 @@ runnable. It checks the CLI, Python 3 and the JDK first and creates nothing when
 stops, run the same command again: it finishes that app. Without `--blank` an existing `.mpr` is left as it is. The
 script is idempotent.
 
-**3. Start the model server and your agent in the project folder.**
+On Linux it also downloads MxBuild for the app's engine when the machine has none (~820 MB, once per machine;
+`--no-toolchain` skips it).
+
+**3. Start your agent in the project folder.**
 
 ```sh
-cd ~/work/my-app
-bin/mendix-serve.sh start && eval "$(bin/mendix-serve.sh env)" && claude
+cd ~/work/my-app && claude
 ```
+
+Approve the project's `mendix` MCP server when Claude Code asks. It starts the model server on the first tool call, in
+a cloud session too. That server keeps the app open for writing: `bin/mendix-serve.sh stop` before you open it in Studio Pro.
 
 Then say where you start: *"Start the toolkit pipeline. The requirements are in `sources/`."* The agent reads the
 runbook and proposes an entry mode: migration or requirements-driven. It then runs the kickoff interview

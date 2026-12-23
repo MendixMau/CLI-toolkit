@@ -1,18 +1,24 @@
 #!/usr/bin/env bash
-# bin/init-project.sh <project-root> [--blank <AppName>] [--ignore-sources|--track-sources]
+# bin/init-project.sh <project-root> [--blank <AppName>] [--ignore-sources|--track-sources] [--no-toolchain]
 #
 # Wires a project to THIS toolkit (the Mendix CLI fork, branch `ham`). Replaces the mxcli init: no `mxcli init`,
 # no wire-agents.sh, no .mxcli/. Writes:
 #   intake.md, triage.md, PROJECT.md, docs/progress/RESUME.md   Stage P-0 scaffolds (same templates as upstream)
 #   CLAUDE.local.md            Wiring block + routing: runbook for P-4, Mendix CLI build loop for 5-7, baseline table
 #   .claude/agents/*.md        ba, architect (Stages P-4), build, gate, test (Sonnet), review (Opus), check (Haiku); placeholders filled
-#   .claude/settings.json      denies (push, pkill, secrets reads, toolkit edits, --no-verify) + BG wait ceiling 0
-#   .mcp.json                  server `mendix`: http, ${MENDIX_MCP_URL}, Authorization: Bearer ${MENDIX_MCP_TOKEN}
+#   .claude/settings.json      denies (force-push, pkill, secrets reads, toolkit edits, --no-verify) + BG wait ceiling 0
+#   .mcp.json                  server `mendix`: stdio, `bin/mendix-serve.sh mcp`, which starts the project's server on the first
+#                              tool call, so a cloud session gets the tools too (#30). An entry exactly as an earlier init
+#                              wrote it (http, ${MENDIX_MCP_URL}) is replaced; any other `mendix` entry is left as is
 #   .mendix-port               a free local port for bin/mendix-serve.sh (only when no server/URL is given)
 #   bin/                       every project-bin file in MXTK_PROJECT_BIN (bin/lib/install-manifest.sh, the list
 #                              sync-project.sh installs from): mendix-serve.sh, mendix-gate.sh, row.sh, mcp-call.py, the
 #                              judge and demo-coverage instruments, the container mode (mendix-linux, mendix-container.sh) …
 #   tests/lib.js, scripts/, .gitignore lines
+# MxBuild (#34): on Linux, when the project has an app and the CLI has no MxBuild for its engine, `mendix toolchain
+#   download <version>` (~820 MB, 1.6 GB on disk, once per machine), said before it starts. Skipped with --no-toolchain,
+#   when MENDIX_TOOLCHAIN or MENDIX_STUDIO_PRO_ROOT is set, in container mode, and on macOS and Windows (Studio Pro builds
+#   there; the CDN has no macOS MxBuild). A failed download is a warning: Stages P-4 need no MxBuild.
 # --blank <AppName>: when the project has no .mpr, `mendix app create` into app/, then make it runnable
 #   (security CheckEverything + run-settings.scm, HAM-BUGS B-1..B-3) with `mendix script run` (mendix_cmds) BEFORE any server
 #   Engine: new apps are Mendix $MXTK_ENGINE_PIN (11.18, the version the kit's blank-app smoke and the 0.9 field run used),
@@ -45,12 +51,13 @@ TOOLKIT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 . "$SCRIPT_DIR/lib/change-log.sh"
 
 usage() { sed -n '2,3p' "$0" | sed 's/^# //'; }
-PROJECT_DIR=""; BLANK=""; SOURCES_MODE="ignore"
+PROJECT_DIR=""; BLANK=""; SOURCES_MODE="ignore"; TOOLCHAIN=1
 while [ $# -gt 0 ]; do
   case "$1" in
     --blank) BLANK="${2:?--blank needs an app name}"; shift ;;
     --ignore-sources) SOURCES_MODE="ignore" ;;
     --track-sources) SOURCES_MODE="track" ;;
+    --no-toolchain) TOOLCHAIN=0 ;;
     -h|--help) usage; exit 0 ;;
     -*) echo "Unknown option: $1" >&2; usage >&2; exit 1 ;;
     *) [ -z "$PROJECT_DIR" ] || { echo "Unexpected extra argument: $1" >&2; exit 1; }; PROJECT_DIR="$1" ;;
@@ -246,7 +253,7 @@ EOF
 | Toolkit commit | see \`PROJECT.md\` \`Toolkit commit:\` | |
 | Project MPR | \`$MPR_REL\` | MCP \`project\` argument = \`$APP_NAME\` |
 | Mendix CLI | \`$MENDIX\` | full path, always; \`mendix help <cmd>\` |
-| MCP server | \`.mcp.json\` server \`mendix\` → tools \`mcp__mendix__read\` (dry run), \`mcp__mendix__apply\` (one transaction) | \`bin/mendix-serve.sh start|stop|status|env\`; defers to a server already on the port. **Cloud session, or any session started before \`eval "\$(bin/mendix-serve.sh env)"\`** (\`mendix\` reports INVALID_CONFIG, no \`mcp__mendix__*\` tools): \`bin/mcp-call.py read|apply '<forms>'\` — it reads \`.mendix-port\` and the token file itself |
+| MCP server | \`.mcp.json\` server \`mendix\` → tools \`mcp__mendix__read\` (dry run), \`mcp__mendix__apply\` (one transaction) | The first tool call starts the server, in a cloud session too; by hand \`bin/mendix-serve.sh start|stop|status\`; defers to a server already on the port. **No \`mcp__mendix__*\` tools in this session** (it started before the project was set up): \`bin/mendix-serve.sh start\`, then \`bin/mcp-call.py read|apply '<forms>'\` — the same server and forms, \`(start-app!)\` included |
 | Row scripts | \`scripts/<row>.scm\` | line 1 \`(import (scheme base) (mendix))\`, no \`(save!)\` |
 | Gates | \`bin/mendix-gate.sh check|build|all <row>\` | log \`docs/progress/GATE-LOG.tsv\` |
 | Tests | \`tests/\` with \`tests/lib.js\` (Playwright) | foreground |
@@ -335,12 +342,14 @@ else:
               "Edit(~/Mendix/mxcli-project-toolkit/**)"]:
         if d not in deny: deny.append(d)
     json.dump(s, open(p, "w"), indent=2); print("init: .claude/settings.json (env + denies merged)")
+# The entry init wrote before #30: nothing sets its variables before a cloud session starts, so it never connected there.
+OLD = {"type": "http", "url": "${MENDIX_MCP_URL}", "headers": {"Authorization": "Bearer ${MENDIX_MCP_TOKEN}"}}
 p = os.path.join(root, ".mcp.json"); m = load(p) if os.path.exists(p) else {}
 if m is None: print("init: skip .mcp.json (not valid JSON, left as is)")
-elif "mendix" in m.get("mcpServers", {}): print("init: skip .mcp.json (server mendix already defined)")
+elif m.get("mcpServers", {}).get("mendix", OLD) != OLD: print("init: skip .mcp.json (server mendix already defined)")
 else:
-    m.setdefault("mcpServers", {})["mendix"] = {"type": "http", "url": "${MENDIX_MCP_URL}",
-        "headers": {"Authorization": "Bearer ${MENDIX_MCP_TOKEN}"}}
+    m.setdefault("mcpServers", {})["mendix"] = {"type": "stdio", "command": "sh",
+        "args": ["${CLAUDE_PROJECT_DIR:-.}/bin/mendix-serve.sh", "mcp"]}
     json.dump(m, open(p, "w"), indent=2); print("init: .mcp.json (server mendix)")
 PY
 # .mendix-port, the .gitignore list and tests/package.json: one writer each, shared with sync-project.sh.
@@ -383,4 +392,26 @@ done
 # The demo password itself is DEMO_PW in the session environment only (mendixcli-build-loop.md, "Demo passwords").
 mxtk_gitignore_ensure "$gi" ".env" "# Local secrets — never committed" ".env" || true
 _h="$(mxtk_hooks_ensure "$PROJECT_DIR" || true)"; [ -z "$_h" ] || printf '%s\n' "$_h" | sed 's/^/init: /'
-say "done. Next: ${NEXT_PW}bin/mendix-serve.sh start && eval \"\$(bin/mendix-serve.sh env)\", then start Claude Code in $PROJECT_DIR (a cloud session that is already running: use bin/mcp-call.py read/apply)"
+
+# ---------- 7. MxBuild for the app's engine (Linux) ----------
+# Last, so a slow or refused download leaves a complete project. The gate's first build failed without it (#34).
+toolchain_ensure() {
+  [ -n "$MPR" ] && [ -x "$MENDIX" ] && [ "$(uname -s)" = Linux ] || return 0
+  case "$MENDIX" in *mendix-linux) return 0 ;; esac  # container mode: MxBuild lives in the container
+  [ -z "${MENDIX_TOOLCHAIN:-}${MENDIX_STUDIO_PRO_ROOT:-}" ] || return 0
+  . "$TOOLKIT_ROOT/bin/lib/mendix-toolchain.sh"
+  local v line
+  v="$(mxtk_mpr_version "$PY" "$MPR" || true)"; [ -n "$v" ] || return 0
+  line="$(mxtk_toolchain_line "$(printf '%s' "$v" | cut -d. -f1-2)")"
+  mxtk_toolchain_missing "$line" || return 0
+  v="$(mxtk_toolchain_version "$line")"; [ -n "$v" ] || return 0
+  if [ "$TOOLCHAIN" = 0 ]; then
+    say "no MxBuild for Mendix $v (--no-toolchain): before the first build gate, run $MENDIX toolchain download $v (~820 MB)"; return 0
+  fi
+  say "downloading MxBuild $v, once per machine: ~820 MB, 1.6 GB on disk in ${MENDIX_HOME:-~/.local/share/mendix-cli}/toolchain (skip it with --no-toolchain)"
+  local rc=0; "$MENDIX" toolchain download "$v" || rc=$?
+  if [ "$rc" = 0 ]; then say "MxBuild $v is ready"
+  else echo "init: WARNING: the MxBuild download failed (exit $rc; 13 = proxy or network, 17 = no build for this platform). The project is complete, but bin/mendix-gate.sh build fails until this works: $MENDIX toolchain download $v" >&2; fi
+}
+toolchain_ensure
+say "done. Next: ${NEXT_PW}start Claude Code in $PROJECT_DIR and approve the project's mendix MCP server (it starts by itself on the first tool call; a session that is already running does not see it: use bin/mendix-serve.sh start, then bin/mcp-call.py read/apply)"
