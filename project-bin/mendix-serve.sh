@@ -49,10 +49,19 @@ alive() {
   [ -n "$p" ] && ps -p "$p" -o command= 2>/dev/null | grep -qE "(run-mcp-server|mcp serve) .*--http --port $port" && return 0
   return 1
 }
-external() {  # something answers on the port and it is not ours
-  alive && return 1
+answers() {  # something speaks HTTP on the port
   c=$(curl -s -m 3 -o /dev/null -w '%{http_code}' -X POST "http://127.0.0.1:$port/mcp" -H 'Content-Type: application/json' -d '{}' 2>/dev/null)
   [ -n "$c" ] && [ "$c" != 000 ]
+}
+external() { ! alive && answers; }  # something answers on the port and it is not ours
+wait_listening() {  # until this script's server listens; 1 when it is gone or MENDIX_SERVE_WAIT is over
+  # A cold first start of 0.0.7-beta (JVM + project load) can take longer than 30 s (field build 2026-12-09).
+  # kill -0, not `alive`: right after the fork ps can still show the forking shell, and the wait ended with "did not
+  # start" while the server came up (review of #132: 1 fixture run in 9).
+  i=0; while [ $i -lt "${MENDIX_SERVE_WAIT:-120}" ]; do
+    grep -q "is listening" "$log" 2>/dev/null && return 0
+    kill -0 "$(cat "$pidf" 2>/dev/null)" 2>/dev/null || return 1
+    sleep 1; i=$((i+1)); done; return 1
 }
 holder() {  # pid:port of another `mendix mcp serve --http` (or run-mcp-server) process that serves THIS .mpr (any port), else nothing.
   # Called after `alive` said no, so this script's own pid here is a server on another port (.mendix-port changed): it counts.
@@ -67,7 +76,10 @@ token() { if [ -n "${MENDIX_MCP_TOKEN:-}" ]; then printf %s "$MENDIX_MCP_TOKEN";
 
 case "${1:-}" in
   start)
-    alive && { echo "mendix-serve: already running on $port (pid $(cat "$pidf"))"; exit 0; }
+    if alive; then  # maybe still loading, started by another call: wait, so the caller can connect
+      answers || wait_listening || { echo "mendix-serve: pid $(cat "$pidf") runs but does not answer on $port; see $log" >&2; exit 1; }
+      echo "mendix-serve: already running on $port (pid $(cat "$pidf"))"; exit 0
+    fi
     rm -f "$state/server.mpr"   # what another tool's server loaded is not known
     external && { echo "mendix-serve: a server not started by this script already answers on $port; deferring to it"; exit 0; }
     h=$(holder) && { echo "mendix-serve: another server (pid ${h%%:*}) already serves this project on port ${h#*:}; deferring to it. Set MENDIX_MCP_URL=http://127.0.0.1:${h#*:}/mcp"; exit 0; }
@@ -90,9 +102,7 @@ case "${1:-}" in
     MENDIX_MCP_TOKEN=$(token) \
       $detach nohup "$MENDIX" ${MX_MCP:-run-mcp-server} "$mpr" --http --port "$port" </dev/null >>"$log" 2>&1 &
     echo $! > "$pidf"
-    # A cold first start of 0.0.7-beta (JVM + project load) can take longer than 30 s (field build 2026-12-09).
-    i=0; while [ $i -lt "${MENDIX_SERVE_WAIT:-120}" ]; do grep -q "is listening" "$log" && break; alive || break; sleep 1; i=$((i+1)); done
-    if grep -q "is listening" "$log"; then
+    if wait_listening; then
       echo "mendix-serve: listening on http://127.0.0.1:$port/mcp (pid $(cat "$pidf")), toolchain ${MENDIX_STUDIO_PRO_ROOT:-auto}"
       exit 0
     fi

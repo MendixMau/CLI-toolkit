@@ -73,7 +73,7 @@ case "\$1 \${2:-}" in
     if [ -e "$WORK/have-tc" ]; then echo "ok      11.18  Mendix 11.18.0   at $WORK/toolchain/11.18.0, from $WORK/toolchains.txt"
     else echo "warning 11.18  none             Studio Pro doesn't run on this system; run mendix toolchain find, mendix toolchain download 11.18.0 or mendix toolchain set <path>."; fi ;;
   "toolchain download") echo "\$3" >> "$WORK/downloads"; exit \${STUB_DL_RC:-0} ;;
-  "mcp serve") echo "\$*" >> "$WORK/serves"; exec "$PY" "$WORK/cli/server.py" "\$@" ;;
+  "mcp serve") echo "\$*" >> "$WORK/serves"; [ -z "\${STUB_DIE:-}" ] || { echo "error: stub died"; exit 1; }; [ -z "\${STUB_SLOW:-}" ] || sleep "\$STUB_SLOW"; exec "$PY" "$WORK/cli/server.py" "\$@" ;;
   *) echo "error: unknown command \$1" >&2; exit 2 ;;
 esac
 STUB
@@ -153,9 +153,23 @@ port="$(cat "$WORK/p/.mendix-port")"; echo 1 > "$WORK/p/.mendix-port"
 out="$(printf '%s\n' '{"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"read","arguments":{"script":"(y)"}}}' | run_env sh "$WORK/p/bin/mendix-serve.sh" mcp 2>/dev/null)"
 case "$out" in *"app ran (y)"*) [ "$(grep -c -- --http "$WORK/serves")" = 1 ] && ok "a server that has this app on another port is used, none is started" || bad "second server" "$(cat "$WORK/serves")" ;; *) bad "server on another port" "$out" ;; esac
 echo "$port" > "$WORK/p/.mendix-port"
-run_env sh "$WORK/p/bin/mendix-serve.sh" stop >/dev/null 2>&1; mv "$WORK/p/app/Kit.mpr" "$WORK/Kit.away"
-out="$(printf '%s\n' '{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"read","arguments":{"script":"(x)"}}}' | run_env sh "$WORK/p/bin/mendix-serve.sh" mcp 2>/dev/null)"
-case "$out" in *'"isError": true'*"no .mpr in"*) ok "no app: the call answers with the reason, the bridge stays up" ;; *) bad "no app" "$out" ;; esac
+serve() { run_env sh "$WORK/p/bin/mendix-serve.sh" "$@" 2>&1; }
+serve stop >/dev/null
+# Right after the fork `ps` can still name the forking shell, not the CLI: this ps says so for the first two looks.
+mkdir -p "$WORK/shim"; printf '#!/bin/sh\ncase " $* " in *" -p "*) if [ -s "%s" ]; then sed -i.bak 1d "%s"; echo "sh bin/mendix-serve.sh start"; exit 0; fi ;; esac\nexec "%s" "$@"\n' "$WORK/looks" "$WORK/looks" "$(command -v ps)" > "$WORK/shim/ps"; chmod +x "$WORK/shim/ps"
+printf '1\n2\n' > "$WORK/looks"; out="$(PATH="$WORK/shim:$PATH" STUB_SLOW=1 serve start)"; rc=$?
+[ "$rc" = 0 ] && case "$out" in *"listening on"*) true ;; *) false ;; esac && ok "start waits while ps still shows the forking shell" || bad "start right after the fork" "rc=$rc $out"
+rm -f "$WORK/looks"; serve stop >/dev/null
+STUB_SLOW=3 serve start >/dev/null & sleep 1; out="$(serve start)"; code="$(curl -s -m 3 -o /dev/null -w '%{http_code}' -X POST "http://127.0.0.1:$port/mcp" -d '{}')"; wait
+case "$out:$code" in *"already running"*:401) ok "a second start returns when the server answers, not before" ;; *) bad "second start" "$out / HTTP $code" ;; esac
+serve stop >/dev/null; t=$(date +%s); out="$(STUB_DIE=1 serve start)"; rc=$?; t=$(( $(date +%s) - t ))
+[ "$rc" = 1 ] && [ "$t" -lt 15 ] && ok "a server that dies is reported at once, not after the full wait" || bad "dead server" "rc=$rc after ${t}s $out"
+mv "$WORK/p/app/Kit.mpr" "$WORK/Kit.away"
+out="$(printf '%s\n' '{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"read","arguments":{"script":"(x)"}}}' '{"jsonrpc":"2.0","id":9,"method":"tools/list"}' | run_env sh "$WORK/p/bin/mendix-serve.sh" mcp 2>/dev/null)"
+case "$out" in *'"isError": true'*"no .mpr in"*'"id": 9'*'"tools"'*) ok "no app: the call answers with the reason, the bridge stays up" ;; *) bad "no app" "$out" ;; esac
+mv "$WORK/Kit.away" "$WORK/p/Kit.mpr"
+out="$(printf '%s\n' '{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"read","arguments":{"script":"(z)"}}}' | run_env sh "$WORK/p/bin/mendix-serve.sh" mcp 2>/dev/null)"
+case "$out" in *"app ran (z)"*) ok "an .mpr in the project root is served too" ;; *) bad "root .mpr" "$out" ;; esac
 
 echo "test-mcp-bridge: $P passed, $F failed"
 [ "$F" -eq 0 ]

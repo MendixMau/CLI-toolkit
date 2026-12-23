@@ -43,7 +43,7 @@ cd ~/work/my-app && git init -q                      # init does not make a git 
 claude                                               # approve the project's mendix MCP server when it asks
 ```
 
-On Linux, `init-project.sh` downloads MxBuild itself when `doctor.sh` did not (816 MB, once per machine; `--no-toolchain`
+On Linux, `init-project.sh` downloads MxBuild itself when `doctor.sh` did not (~820 MB, once per machine; `--no-toolchain`
 skips it).
 
 `mendix --version` should then read `0.9.0-beta`. On Windows, install the CLI with the PowerShell line in
