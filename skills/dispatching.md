@@ -114,7 +114,8 @@ notes and instruction chain: disable the skills and plugins a project does not u
 
 **Independent look before READY (unattended).** Under `Interview mode: auto`, a module is not
 closed without `docs/progress/look-reviews/look-review-<Module>.md` from an agent that did
-not build the pages. Dispatch a fresh reviewer, never the builder resumed. Its brief carries only
+not build the pages. Dispatch a fresh reviewer, never the builder resumed; one per module, all at once
+(`fast-look.md` § "Many modules at once"). Its brief carries only
 pairs: each page's screenshot and its target (wireframe, or the mapped prototype screen), never the
 builder's verdict, notes or fidelity score. It writes `Reviewer:` and `Builder:` (different names),
 `Reviewed: <UTC ISO time>`, then a table `| Page | Screenshot | Target | Score | Note |`, one row

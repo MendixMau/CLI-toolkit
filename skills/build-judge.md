@@ -82,7 +82,9 @@ NOT DEMO-READY, with the blocking findings listed first. An aspect not judged is
 - Journeys run the way the project documents them. When they need an unseeded database, `judge-app.sh start` again
   on the same run-dir (a second fresh start); run them there first, then seed. Say in `evidence.log` which start
   each result came from. `bin/judge-app.sh stop <run-dir>` at the end.
-- Model reads: `bin/mendix-serve.sh start` in your copy, then `python3 bin/mcp-call.py read '<forms>'` (one call,
+- Model reads: in your copy `unset MENDIX_MCP_URL MENDIX_MCP_TOKEN; export MENDIX_MCP_PORT=<free port>`,
+  `bin/mendix-serve.sh start` (it must say `listening`, not `deferring`), never the `mcp__mendix__read` tool: that and an
+  inherited URL read the lead's live model, not your commit. Then `python3 bin/mcp-call.py read '<forms>'` (one call,
   closes its session). Load `(skill 'mendix-review)` once. Forms: `skills/mendixcli-idioms.md`; never a form ending
   in `!`. No server possible: say `NOT RUN: model reads` and grade architecture from the scripts at most fair.
 - Make `docs/judge/{shots,video}` and `docs/judge/evidence.log` in the copy. The package cannot be built or started:
@@ -229,3 +231,9 @@ All under `docs/judge/` in the judged copy:
 On NOT DEMO-READY the lead routes each P1 and P2 back into the build loop as findings (the judge never fixes
 anything), rebuilds the release, and starts a **new** fresh judge: a judge that saw its own earlier report grades
 the fix it hoped for.
+
+**While the judge runs, the judged commit stays frozen**: no `(save!)`, merge or model or theme commit on main. The lead may
+work off the leftover P3s meanwhile, on one server branch (`(create-branch! 'h-polish)`, applies with that branch) with
+their scripts committed, because the branch is lost when the server stops. NOT DEMO-READY: merge it with the judge's P1
+and P2 as one batch. DEMO-READY: ship the judged package; the branch waits for the next release, because merging it
+makes a commit nobody judged (new release build, final LOOK and judge).

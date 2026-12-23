@@ -15,7 +15,7 @@ mxcli command, `ROUTING-MENDIXCLI.md` gives the translation; a command it does n
 | Piece | What | Where |
 |---|---|---|
 | CLI | `$MENDIX_ENGINE_DIR/mendix-cli/mendix`, default `~/Mendix/engine/mendix-cli/mendix` (resolved by `bin/mendix-bin.sh`: `MENDIX_BIN`, engine dir, PATH, installer folder) | `mendix help <cmd>` |
-| MCP server | `bin/mendix-serve.sh start|stop|status|env` (defers to a server already on the port, e.g. the harness's for arm H on 7363); tools `mcp__mendix__read` (dry run, dropped branch), `mcp__mendix__apply` (one transaction) | one per project, one client |
+| MCP server | `bin/mendix-serve.sh start|stop|status|env` (defers to a server already on the port, e.g. the harness's for arm H on 7363); tools `mcp__mendix__read` (dry run, dropped branch), `mcp__mendix__apply` (one transaction) | one per project |
 | Server skills | `(skill 'mendix)` first, then the domain skill a row needs (`mendix-domain-model`, `-microflows`, `-pages`, `-ui-design`, `-security`, `-workflows`, `-integrations`, `-app-run`, `-app-testing`, `-review`, `-project`). Load each once per conversation. Do not copy their text into files. | the server |
 | Kit skills | `skills/mendixcli-gotchas.md` (traps, verified status per line), `skills/mendixcli-idioms.md` (forms agents guess wrong) | this toolkit |
 | CLI version | Pinned: 0.9.0-beta, Mendix 11.18 (`bin/mendix-gate.sh upgrade 11.18`); new apps are 11.18 (`init-project.sh --blank`), existing 11.17/11.16/11.12 apps keep their version. A project on 0.0.11 or 0.0.7 keeps working: the bin/ scripts branch per version; the old rename maps are in `ham/CLI-0.9-DIFF.md` | `mendix --version` |
@@ -37,7 +37,7 @@ a lead that only dispatches is the bottleneck. So:
 - Side work only goes to `build-agent` (Sonnet): a page whose Reads exist, a seed flow, a set of independent pages.
   Each helper gets a branch made by the lead (`(create-branch! 'h-<row>)` in an apply from main) and a `dispatching.md`
   brief: the row, the views it reads (pasted in without MCP), the gotchas lines that bear on it, ≤ 3 skills, the
-  done-check. Two helpers at most at once; never on the same module document.
+  done-check. Two build helpers at most at once (reviewers do not count); never on the same module document.
 - A helper that changes an EXISTING flow is told to edit its current view, never to rewrite it from memory or an old
   script; before the merge the lead compares old and new step counts of each replaced flow (mendixcli-gotchas,
   "set-microflow! drops every step").
@@ -108,7 +108,8 @@ once before release. A second green run of an unchanged model proves nothing. Fi
    granted to the module roles each user role needs (`(role-matrix 'M)`, `(access-view 'M)`); `check` never flags a missing grant.
 2. **Coverage walk**: each item of the brief's coverage checklist answered with a view; `N of N items` in the close
    note, an open item is a sub-task.
-3. **LOOK** at 390 and 1280: `bin/fast-look.sh <Module>` (`fast-look.md`), judged by review-agent (`module-review.md` 4d).
+3. **LOOK** at 390 and 1280: `bin/fast-look.sh <Module>` (`fast-look.md`), judged by review-agent (`module-review.md` 4d); several
+   modules owed: all at once (same file, "Many modules at once").
 4. **Ledger**: flip the module's `coverage-ledger` status cells to `built` for what the walk found, and its plan rows
    (field: 259 of 259 SampleAppA ledger rows still read CLAIMED at release).
 5. **Counts, not a score**: `bin/mendix-gate.sh check` (`mendix app check`) warnings and open security findings before → after, this module only (never a
@@ -212,7 +213,8 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   Stage 6 still FAIL by design: the rule is `interview-protocol.md` → "`✋` gates under `auto`".
 - Stage 6: `testing-shape.md`, `journey-proof.md`, the PROOF rows of `mendixcli-app-rules.md`
   (race script, both parties, offline reload, calendar months and feeds, backend down, acting user from the session), `wiring-sweep.md`,
-  `module-review.md` app-wide, with the test-agent and review-agent above. Gate: `bin/gate-check.sh <root> 6`.
+  `module-review.md` app-wide, one fresh review-agent per module at once on one frozen commit, one fix batch per round,
+  with a stop rule (`fast-look.md` § "Many modules at once"). Gate: `bin/gate-check.sh <root> 6`.
   There is no DB assertion instrument on the built-in database: the data rung reads back in the UI as a second role.
   Once before Stage 6 closes, run the journeys after a start on an EMPTY database (a fresh clone, or `(stop-app!)`
   then `(start-app! 'fresh-data)`, ignored while the app runs; 11.16: a bare `(start-app!)`, which on 0.0.11 and 0.9 keeps the data): a fresh-clone run found an after-startup flow
@@ -239,8 +241,8 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
 - **The judge.** After the release build (RELEASE CANDIDATE or package start PASS), start a fresh `judge-agent`
   (`skills/build-judge.md`) with only the repository and release commit, the role users and the password source, and
   the reference build when there is one (`JUDGE_REFERENCE=<repo@commit>`, its UI check 5).
-  The build is not done until its verdict line reads DEMO-READY; route its P1 and P2 back as findings, then judge
-  again with a new agent.
+  The build is not done until its verdict line reads DEMO-READY; route its P1 and P2 back as one fix batch, then judge
+  again with a new agent. While it runs, P3 fixes go on a server branch, never main (`build-judge.md`, end).
 
 ## Not on this path (cut from the fork, do not look for them)
 

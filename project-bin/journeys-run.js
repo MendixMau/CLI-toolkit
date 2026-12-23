@@ -28,7 +28,7 @@
 // last measured time (tests/journey-times.json, written here; 60 s when unknown); lanes run at once in ONE browser
 // (tests/lib.js tab mode: one session per user), then the tail runs. --lanes auto (the default) = min(CPUs, free RAM /
 // 700 MB, session budget, groups). --plan prints the plan and exits without a browser.
-// Before the run, through bin/mcp-call.py when the server is free (one client at a time): (app-users) warns about seats
+// Before the run, through bin/mcp-call.py (CLI 11.16.x: only when no other client holds the server): (app-users) warns about seats
 // already held (a leaked session holds one until SessionTimeout) and lowers the budget by them; (restore-app-data! "seed")
 // restores the seed snapshot when (app-data-snapshots) lists it (skills/parallel-journeys.md "Seed snapshot").
 // Results are tests/lib.js's own: step lines in tests/results.jsonl and results-steps.jsonl, screenshots under
@@ -277,7 +277,7 @@ async function main(given) {
   if (!L) { console.error('journeys-run: no tests/lib.js (bin/init-project.sh installs it)'); return 2; }
   const logRun = given ? () => {} : askGuard(o, ids, ''); if (!logRun) return 2;   // given: runProofs asked for the whole run
 
-  // Seats held before the run, and the seed snapshot. One MCP client at a time: nothing else may use the server now.
+  // Seats held before the run, and the seed snapshot. CLI 11.16.x serves one MCP client at a time; a held server is SKIPPED below.
   const u = mcp('read', '(app-users)'); const held = u.ok ? parseAppUsers(u.out) : null;
   if (held === null) console.log(u.noPython
     ? `journeys-run: SKIPPED the seat check before the run (${u.out}): sessions other clients hold are not counted; budget stays ${budget}`

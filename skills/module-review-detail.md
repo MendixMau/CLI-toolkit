@@ -123,3 +123,17 @@ requirements and the process, exactly as the named rows do.
 A CSS export, a `getComputedStyle` dump or a DOM snapshot can never satisfy the PROOF-OF-LOOK check,
 which is the point: the 2026-08-22 escape (verdicts written from declared CSS while the render was
 broken) becomes mechanically impossible to repeat, not just prohibited in prose.
+
+## MR-14 (intro) — Why one skill and not two
+
+**Replaces** `module-completion-loop.md` and `ui-review-loop.md`, which were two skills for one
+job. Two files meant one of them got skipped — and the one that got skipped was always the
+looking. That is how a module ships with 31/31 green checks and a broken grid on screen.
+
+## MR-15 (stage 5) — Two remarks behind stage 5's rules
+
+Pages off the click path: That page can have had zero coverage since it was built and no report will
+ever mention it, because reports enumerate what ran, not what exists.
+
+The independent human look: That is the one point every source on review practice converges on
+without exception.

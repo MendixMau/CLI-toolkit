@@ -245,7 +245,7 @@ Report the denominator: `12 of 12 pages reviewed`, never "reviewed the module".
 1. `bin/verify-module.sh <Module>` results — read them, do not re-run them.
 2. **Then look**, page by page, per module-review.md §4c/§4d/§4e. Navigate via the nav menu or a
    button, never a direct URL.
-3. Write the report to `design/ui-reviews/ui-review-<YYYY-MM-DD>.html` and append every P1/P2 to
+3. Write the report to `design/ui-reviews/ui-review-<YYYY-MM-DD>-<Module>.html` and append every P1/P2 to
    `docs/improvement-register.md`.
 
 ## When an input is missing, you assess anyway

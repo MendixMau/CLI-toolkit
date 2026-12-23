@@ -82,7 +82,7 @@ BRDs (`analysis/knowledge-base/brd/*.brd.json` or the project's equivalent) are 
 ## Safety nets (all replaced by the transaction model)
 
 - Snapshot and restore of the project files, and recovery from model-file corruption: No Mendix CLI equivalent. An `apply` is one transaction (all or nothing) and git is the history. Commit at the checkpoint the plan names; a failed row is fixed by a new script, never by restoring a copy. Do not make ad-hoc `.mpr` backup copies.
-- Pre-write guards (uncommitted-model, editor-lock, concurrent-writer): No Mendix CLI equivalent. One MCP server per project serves one client; `mendixcli-gotchas.md` ("Server and sessions") says what to do when two sessions meet.
+- Pre-write guards (uncommitted-model, editor-lock, concurrent-writer): No Mendix CLI equivalent. One MCP server per project; several clients may read it at once, exactly one writes main (`mendixcli-gotchas.md`, "Server and sessions").
 - A gate that cannot run (missing JDK, MxBuild failure to start): stop and report, run `bin/doctor.sh`. Never mark a row done on an unverified gate.
 - Committing after a row: name the paths, never `git add -A`. Read `git status --short` first, then add the project files the row wrote (`scripts/<row>.scm`, the project directory the save wrote, `javasource/`, `javascriptsource/`, `theme/` when they exist). A commit that carries the script but not everything the save wrote is an inconsistent checkout.
 

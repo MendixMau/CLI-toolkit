@@ -61,16 +61,16 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
 
 - **A cloud session that is already running never gets the `mendix` MCP tools** (#30): `.mcp.json` is read when Claude Code
   starts, before `bin/mendix-serve.sh start`. Use `python3 bin/mcp-call.py read|apply '<forms>' --project <App>` from the shell,
-  the data-keeping start included; it reads `.mendix-port` and the token file itself (no `eval`) and closes its session, so
-  the next call is not refused with 409 (V 0.0.7-beta, 2026-12-09).
+  the data-keeping start included; it reads `.mendix-port` and the token file itself (no `eval`) (V 0.0.7-beta, 2026-12-09).
 - **An 11.12 app needs JDK 21** (CE6208, "needs Java 21"); 11.16+ needs 25. `bin/mendix-java.sh` reads
   `mendix show-java-version` and picks it (V 0.0.7-beta, 2026-12-09).
 
-- **The MCP server serves ONE client.** A client that leaves without an HTTP DELETE of its session blocks the
-  server: every later client gets HTTP 409 "already has an agent connected". Claude Code closes its session; a curl
-  probe does not. Script probes only through `bin/mcp-call.py` (always DELETEs), and only when no Claude session is
-  connected. Fix for a stuck server: `bin/mendix-serve.sh stop && bin/mendix-serve.sh start` (unsaved changes lost,
-  so save after every merge). (V 11.16)
+- **The MCP server serves several clients at once** (V 0.9.0-beta: 12 read together; clients that left unclosed blocked
+  nobody). They share one live model: an unsaved apply on main is in everyone's next read, branch work is not.
+  CLI 11.16.x served ONE: HTTP 409 for the rest while a client is connected or left without a DELETE (`bin/mcp-call.py`
+  sends it). Fix: `bin/mendix-serve.sh stop`, then `start` (unsaved changes lost, so save after every merge).
+- **An exported `MENDIX_MCP_URL` beats a second checkout's own server**: `bin/mcp-call.py` there read the lead's unsaved
+  model. Unset it first (`build-judge.md`, "Before you start"). (V 0.9.0-beta)
 - **The server holds the project open for writing.** While it runs, a writable `mendix script run` on the .mpr fails
   "already open in another process (PID)". These still work, on the SAVED files: `mendix app check`, `script run --dry-run`,
   `app build`, `app run` (11.16.0 verified; on 11.16.1 `mendix-gate.sh check` and `build` both PASSED beside a live server and a running app, saved model, Linux 2026-11-18, but L-23 below says stop the server: when in doubt stop it). So the gates (`bin/mendix-gate.sh`) and the context pack run beside the

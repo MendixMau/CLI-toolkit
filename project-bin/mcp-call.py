@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """mcp-call.py — one scripted call to a running `mendix mcp serve --http` server (run-mcp-server before 0.0.11-beta), then close the session.
 
-WHY. The server serves ONE client at a time, and a client that leaves without an HTTP DELETE blocks it:
-every later client (Claude Code included) gets 409 "already has an agent connected" until the server is
+WHY. CLI 11.16.x served ONE client at a time, and a client that left without an HTTP DELETE blocked it:
+every later client (Claude Code included) got 409 "already has an agent connected" until the server was
 restarted, which drops unsaved model changes. This script always sends the DELETE, also on an error.
+CLI 0.0.7-beta and later serve several clients at once (measured to 0.9.0-beta), a Claude Code session included.
 
-Use it only when no Claude Code session is connected to the server (smoke tests, a shell-only probe).
 Inside an agent session use the MCP tools mcp__mendix__read / mcp__mendix__apply instead.
 
 Usage:
