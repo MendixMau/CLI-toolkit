@@ -3,10 +3,11 @@
 #
 # #40: a gate-check run without a stage exits 1 when it printed a FAIL, and Stage 5 is judged from the built pages and the
 # LOOK reports when there is no look ledger. Input: fixtures/scm-pages/ (captured statement forms, see its CAPTURE.md).
-#   X1  exit code: a young project 0 · Stage P 1 · a blocking stage 1 · pending work 0 · BRD drift 1 · a waived stage 0
+#   X1  exit code: a young project 0 · a fresh init 0 · Stage P 1 · a blocking stage 1 · pending work 0 · BRD drift 1 · a waived stage 0
 #   X2  a stage query keeps its codes, --closeout its 0, and status.sh and ci-gates.sh still answer
 #   X3  Stage 5: no page, unreviewed, partly reviewed, reviewed, waived by module and by page, poc
 #   X4  rows gated without a script on disk: "could not be counted", never "nothing owed"
+#   X5  progress-report.py: a gate-check exit of 1, 2 or 3 is a verdict, not a failed tool call
 set -uo pipefail
 GC="$(cd "$(dirname "${1:?usage: test-gate-full-exit.sh /path/to/bin/gate-check.sh}")" && pwd)/gate-check.sh"
 BIN="$(dirname "$GC")"; FX="$(cd "$(dirname "$0")" && pwd)/fixtures/scm-pages"
@@ -22,8 +23,12 @@ rc() { [ "$RC" = "$2" ] && ok "$1: exit $2" || bad "$1: exit $RC, wanted $2" "$E
 
 echo "== X1 exit code of a full run =="
 mk young; run; rc "nothing built, stages pending" 0; [ -z "$(printf '%s' "$E" | grep 'Exit 1')" ] && ok "and says nothing about an exit" || bad "young" "$E"
-sed -i.bak '/^Waived stage P/d' "$P/PROJECT.md"; printf '# Intake\n\n## 1. Entry mode\n\n_Not yet asked._\n' > "$P/intake.md"; run
+sed -i.bak '/^Waived stage P/d' "$P/PROJECT.md"; printf '# Intake\n\n## 1. Entry mode\n\nAnswered (CONFIRMED): migration\n\n## 2. Stakes\n\n_Not yet asked._\n' > "$P/intake.md"; run
 has "setup: Stage P fails" "$O" "Stage P (Kickoff): FAIL"; rc "Stage P FAIL" 1; has "the reason is named" "$E" "FAIL above on: Stage P."
+P="$WORK/fresh"; mkdir -p "$P"; bash "$BIN/init-project.sh" "$P" --no-toolchain >"$WORK/init" 2>&1 || bad "init" "$(tail -5 "$WORK/init")"; run
+has "setup: a fresh scaffold prints Stage P FAIL" "$O" "Stage P (Kickoff): FAIL"; rc "a project fresh from init" 0; run P; rc "its stage query P" 1
+awk '/^_Not yet asked\._/ && !d { print "Answered (CONFIRMED): migration"; d=1; next } { print }' "$P/intake.md" > "$WORK/i" && cp "$WORK/i" "$P/intake.md"; run
+rc "kickoff begun, 1 question answered" 1; has "Stage P is named" "$E" "Stage P"
 mk drift; printf '\n## Decisions\n\n| Stage | Decision | Status |\n|---|---|---|\n| 2 | Price is per item [sync: brd.json UNSYNCED] | CONFIRMED |\n' >> "$P/PROJECT.md"; run
 has "setup: drift fails" "$O" "Drift (BRD sync): FAIL"; rc "BRD drift" 1; has "drift is named" "$E" "BRD drift"
 mk built; cp "$FX"/[0-4]*.scm "$P/scripts/"; run; rc "7 built pages, no LOOK" 1; has "Stage 5 is named" "$E" "Stage 5"
@@ -63,5 +68,22 @@ for lay in "" app/; do
   printf '2026-12-20 11:00:00\t04-pages\tcheck\tPASS\t8\r\n' >> "$P/docs/progress/GATE-LOG.tsv"; run
   has "[${lay:-/}] a gated row is" "$(printf '%s\n' "$O" | grep '^Obligation sweep ')" "FAULT — no module brief or verify run, and the built pages could not be counted"
 done
+
+echo "== X5 progress-report: a gate verdict is not a failed tool call =="
+. "$BIN/lib/portable.sh"; require_py
+cat > "$WORK/flags.py" <<'PYEOF'
+import json, sys
+sys.path.insert(0, sys.argv[1])
+pr = __import__("progress-report")
+cases = [("bash tk/bin/gate-check.sh .", "Exit code 1\nStage P"), ("bash tk/bin/gate-check.sh . 5", "Exit code 2\nx"), ("bash tk/bin/gate-check.sh . 3", "Exit code 3\nx"),
+         ("bash tk/bin/gate-check.sh .", "Exit code 127\nnot found"), ("bash tk/bin/gate-check.sh .", "The user doesn't want to proceed"), ("bin/doctor.sh", "Exit code 1\nx")]
+with open("s.jsonl", "w") as f:
+    for i, (cmd, out) in enumerate(cases):
+        f.write(json.dumps({"type": "assistant", "timestamp": "2026-12-23T10:00:00Z", "message": {"id": "m%d" % i, "model": "m", "content": [{"type": "tool_use", "id": "t%d" % i, "name": "Bash", "input": {"command": cmd}}]}}) + "\n")
+        f.write(json.dumps({"type": "user", "timestamp": "2026-12-23T10:00:05Z", "message": {"content": [{"type": "tool_result", "tool_use_id": "t%d" % i, "is_error": True, "content": out}]}}) + "\n")
+print(" ".join(str(int(c["err"])) for c in pr.scan_transcript("s.jsonl", True)["calls"]))
+PYEOF
+V="$(cd "$WORK" && PYTHONDONTWRITEBYTECODE=1 "$PY" flags.py "$BIN/../project-bin")"
+[ "$V" = "0 0 0 1 1 1" ] && ok "gate exits 1, 2, 3 are verdicts; a missing script, a refused call and doctor stay failures" || bad "progress-report err flags" "$V"
 
 echo "gate-full-exit: $PASS passed, $FAIL failed"; [ "$FAIL" -eq 0 ]

@@ -908,6 +908,14 @@ check_stage_P() {
   fi
 }
 
+# True while the kickoff has not begun: every question in intake.md still holds the scaffold's own "_Not yet asked._" line.
+# Read by the full run's exit code only; the printed verdict stays FAIL and `gate-check <p> P` still exits 1.
+intake_untouched() {
+  local f; f="$(resolve_stage_file "intake.md")"
+  [ -f "$f" ] && awk '/^##[ \t]/ { n++; open=1; next } open && /^_Not yet asked\._/ { m++; open=0 }
+    END { exit !(n > 0 && n == m) }' "$f"
+}
+
 # True when a 'Confirmed by:' value is an obvious "not yet" (#620): `_pending_`, TBD, n/a, a
 # lone dash or question mark — markdown emphasis and surrounding punctuation stripped, case
 # ignored. A whole-value match only, so "pending legal review, confirmed in chat" still passes.
@@ -4181,9 +4189,10 @@ printf "Open questions (raised?): %s — %s\n" "$OQ_STATUS" "$OQ_NOTE"
 # absent row renders green. The declarative form lives in bin/lib/obligations.tsv; read its
 # header for why, and bin/lib/install-manifest.sh's for the pattern it copies.
 #
-# INFORMATIONAL here, not blocking: the verify loop is optional on small projects, a module can
-# legitimately have no pages (an integration module), and a project that joined at Stage 5 owes
-# nothing below its adoption point. What must not happen is silence. Stage 6 still blocks.
+# INFORMATIONAL here, not blocking, except the look row: stage5_look_by_module FAILs Stage 5 on
+# it. The verify loop is optional on small projects, a module can legitimately have
+# no pages (an integration module), and a project that joined at Stage 5 owes nothing
+# below its adoption point. What must not happen is silence. Stage 6 still blocks.
 # Rows for stages after the requested one are not evaluated (#583); see the two libs.
 case "$REQUESTED_STAGE" in P|p|[0-7]) export MXTK_ROWS_UPTO="$REQUESTED_STAGE" ;; *) unset MXTK_ROWS_UPTO ;; esac
 if [ -r "$TOOLKIT_DIR/bin/lib/obligation-check.sh" ]; then
@@ -4566,7 +4575,8 @@ for stage in "${STAGE_NAMES[@]}"; do
   if [ "$stage" = "6" ] && [ "${MXTK_OB_FINAL_NYD:-}" = 1 ] && [ -z "$RC_PRIOR_BAD" ] && { [ "$status" != PENDING ] || [ -n "$_fu_pend" ]; } \
      && type mxtk_obligations_report >/dev/null 2>&1; then
     _fl_tsv="$(mktemp "${TMPDIR:-/tmp}/finallook.XXXXXX")"
-    awk -F'\t' '$1=="final-look" || $1=="demo-coverage" || $1=="integrity" || $1=="resume"' "$OBLIGATIONS_TSV" > "$_fl_tsv"   # the NOT YET DUE rows
+    # resume only when it was not judged above already (#44)
+    awk -F'\t' -v r="${MXTK_OB_RESUME_NYD:-}" '$1=="final-look" || $1=="demo-coverage" || $1=="integrity" || (r != "" && $1=="resume")' "$OBLIGATIONS_TSV" > "$_fl_tsv"   # the NOT YET DUE rows
     FL_REREAD="$(OBLIGATIONS_TSV="$_fl_tsv" MXTK_CURRENT_STAGE=6 MXTK_OB_DEFER_FINAL= MXTK_ROWS_UPTO= \
                  mxtk_obligations_report "$PROJECT_DIR" "$REGISTER"
                  printf '\n@@FL@@%s@@%s@@%s@@%s' "$MXTK_OB_OPEN" "$MXTK_OB_N_PENDING" "$MXTK_OB_N_FAULT" "$MXTK_OB_N_FAIL")"
@@ -5343,11 +5353,11 @@ fi
 
 # A FULL RUN FAILS WHEN IT PRINTED A FAIL (#40). It exited 0 whatever it found, so a script or CI that reads the exit code saw
 # green over a red stage. The same things that fail a stage query count: Stage P and 2-7, BRD drift, unraised questions, the
-# source ledger (unless Stages 1 and 2 are waived) and unfiled report findings. Not counted: Stages 0 and 1 (advisory), and
-# work that is only pending, owed or manual, so a young project is not red for being young.
+# source ledger (unless Stages 1 and 2 are waived) and unfiled report findings. Not counted: Stages 0 and 1 (advisory), Stage P
+# while the intake is the untouched scaffold, and work that is only pending, owed or manual: a young project is not red for it.
 if [ -z "$REQUESTED_STAGE" ]; then
   _bad=""
-  [ "$P_STATUS" = FAIL ] && _bad="Stage P"
+  [ "$P_STATUS" = FAIL ] && ! intake_untouched && _bad="Stage P"
   for _st in 2 3 4 5 6 7; do tbl_get "$_st" "$RESULTS_TBL" && [ "$TBL_VALUE" = FAIL ] && _bad="${_bad:+$_bad, }Stage $_st"; done
   [ "$DRIFT_STATUS" = FAIL ] && _bad="${_bad:+$_bad, }BRD drift"
   [ "$OQ_STATUS" = FAIL ] && _bad="${_bad:+$_bad, }open questions"

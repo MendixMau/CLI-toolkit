@@ -2,7 +2,7 @@
 # bin/init-project.sh <project-root> [--blank <AppName>] [--ignore-sources|--track-sources] [--no-toolchain]
 #
 # Wires a project to THIS toolkit (the Mendix CLI fork, branch `ham`). Replaces the mxcli init: no `mxcli init`,
-# no wire-agents.sh, no .mxcli/. Writes:
+# no .mxcli/. Writes:
 #   intake.md, triage.md, PROJECT.md, docs/progress/RESUME.md   Stage P-0 scaffolds (same templates as upstream)
 #   CLAUDE.local.md            Wiring block + routing: runbook for P-4, Mendix CLI build loop for 5-7, baseline table
 #   .claude/agents/*.md        ba, architect (Stages P-4), build, gate, test (Sonnet), review (Opus), check (Haiku); placeholders filled
@@ -15,6 +15,8 @@
 #                              sync-project.sh installs from): mendix-serve.sh, mendix-gate.sh, row.sh, mcp-call.py, the
 #                              judge and demo-coverage instruments, the container mode (mendix-linux, mendix-container.sh) …
 #   tests/lib.js, scripts/, .gitignore lines
+#   AGENTS.md + one pointer and one MCP config per coding tool (bin/wire-agents.sh), and each tool's allow-list for the
+#                              project's bin/ scripts (bin/install-harness-permissions.sh, profile from PROJECT.md)
 # MxBuild (#34): on Linux, when the project has an app and the CLI has no MxBuild for its engine, `mendix toolchain
 #   download <version>` (~820 MB, 1.6 GB on disk, once per machine), said before it starts. Skipped with --no-toolchain,
 #   when MENDIX_TOOLCHAIN or MENDIX_STUDIO_PRO_ROOT is set, in container mode, and on macOS and Windows (Studio Pro builds
@@ -277,7 +279,7 @@ $(mxtk_ritual_new "$TOOLKIT_ROOT")
    \`$TOOLKIT_ROOT/skills/mendixcli-app-rules.md\` (build rules + Stage 6 proofs),
    \`$TOOLKIT_ROOT/skills/mendixcli-idioms.md\` (forms agents guess wrong), and route every other skill with
    \`$TOOLKIT_ROOT/ROUTING-MENDIXCLI.md\`. A skill that still names mxcli/MDL/exec.sh/Studio Pro: keep its method,
-   use the translation there.
+   use the translation there. A path written `upstream/<path>` is not in this kit: read it on GitHub if you need it, never run it here.
 3. **Server skills**: \`(skill 'mendix)\` first through \`mcp__mendix__read\`, then the domain skill the row needs
    (\`mendix-domain-model\`, \`mendix-microflows\`, \`mendix-pages\`, \`mendix-security\`, ...). Never copy them into files.
 4. **Roles**: the lead (Opus, this session) keeps the critical path, merges, saves (\`(save!)\` alone or last),
@@ -331,6 +333,7 @@ def load(p):
 p = os.path.join(root, ".claude", "settings.json"); s = load(p) if os.path.exists(p) else {}
 if s is None: print("init: skip .claude/settings.json (not valid JSON, left as is)")
 else:
+    was = json.dumps(s)
     s.setdefault("env", {}).setdefault("CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS", "0")
     deny = s.setdefault("permissions", {}).setdefault("deny", [])
     # A plain-push deny blocked every cloud session from delivering its outcome branch (#28): deny force-push only,
@@ -341,7 +344,7 @@ else:
               *[f"Edit(/{tk}/{d}/**)" for d in ("skills", "agents", "bin", "project-bin", "ham")],  # //abs = absolute path in Claude Code permission rules; Edit() covers every file-editing tool; Write() rules are warned about and never matched (Claude Code 2.1.327)
               "Edit(~/Mendix/mxcli-project-toolkit/**)"]:
         if d not in deny: deny.append(d)
-    json.dump(s, open(p, "w"), indent=2); print("init: .claude/settings.json (env + denies merged)")
+    if json.dumps(s) != was: json.dump(s, open(p, "w"), indent=2); print("init: .claude/settings.json (env + denies merged)")
 # The entry init wrote before #30: nothing sets its variables before a cloud session starts, so it never connected there.
 OLD = {"type": "http", "url": "${MENDIX_MCP_URL}", "headers": {"Authorization": "Bearer ${MENDIX_MCP_TOKEN}"}}
 p = os.path.join(root, ".mcp.json"); m = load(p) if os.path.exists(p) else {}
@@ -391,7 +394,22 @@ done
 # .env (any local secret a person keeps there) never reaches git (upstream #893; same line sync-project.sh adds).
 # The demo password itself is DEMO_PW in the session environment only (mendixcli-build-loop.md, "Demo passwords").
 mxtk_gitignore_ensure "$gi" ".env" "# Local secrets — never committed" ".env" || true
+# Per-machine allow-list: it holds this machine's toolkit path.
+for l in .claude/settings.local.json .claude/.mxtk-permissions-added-local.json "*.bak-permissions-install" "*.bak-autoapprove-install" .mxtk/; do
+  mxtk_gitignore_ensure "$gi" "$l" "$l" || true
+done
 _h="$(mxtk_hooks_ensure "$PROJECT_DIR" || true)"; [ -z "$_h" ] || printf '%s\n' "$_h" | sed 's/^/init: /'
+
+# ---------- 6b. every coding tool, not only Claude Code ----------
+# After .mcp.json (the MCP configs are translated from it) and bin/ (the allow-lists name the scripts in it).
+"$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR" | sed 's/^/init: /' \
+  || echo "init: WARNING: the wiring for other coding tools did not finish. Re-run: $SCRIPT_DIR/wire-agents.sh $PROJECT_DIR" >&2
+if _po="$("$SCRIPT_DIR/install-harness-permissions.sh" "$PROJECT_DIR" 2>&1)"; then
+  say "allow-lists for bin/ scripts: Claude Code, Codex, VS Code, Gemini CLI ($(printf '%s\n' "$_po" | sed -n 's/^permission profile: /Claude Code profile /p'); undo: bin/install-harness-permissions.sh <project> --uninstall)"
+else
+  echo "init: WARNING: the allow-lists did not fully install. Re-run: $SCRIPT_DIR/install-harness-permissions.sh $PROJECT_DIR" >&2
+  printf '%s\n' "$_po" | tail -5 >&2
+fi
 
 # ---------- 7. MxBuild for the app's engine (Linux) ----------
 # Last, so a slow or refused download leaves a complete project. The gate's first build failed without it (#34).
@@ -414,4 +432,4 @@ toolchain_ensure() {
   else echo "init: WARNING: the MxBuild download failed (exit $rc; 13 = proxy or network, 17 = no build for this platform). The project is complete, but bin/mendix-gate.sh build fails until this works: $MENDIX toolchain download $v" >&2; fi
 }
 toolchain_ensure
-say "done. Next: ${NEXT_PW}start Claude Code in $PROJECT_DIR and approve the project's mendix MCP server (it starts by itself on the first tool call; a session that is already running does not see it: use bin/mendix-serve.sh start, then bin/mcp-call.py read/apply)"
+say "done. Next: ${NEXT_PW}open $PROJECT_DIR in your coding tool (AGENTS.md is the entry point for all of them) and approve the project's mendix MCP server if it asks (it starts by itself on the first tool call; a session that is already running does not see it: use bin/mendix-serve.sh start, then bin/mcp-call.py read/apply)"

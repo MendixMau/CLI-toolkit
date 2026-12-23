@@ -5,9 +5,8 @@
 # repo have already drifted twice.
 #
 # WHY A STARTER FILE EXISTS AT ALL
-# bin/wire-agents.sh stamps the same first instruction into all six generated entry points
-# (CLAUDE.md, AGENTS.md, .github/copilot-instructions.md, .cursorrules, .windsurfrules,
-# .aider.conf.yml): "Read docs/progress/RESUME.md first, and nothing else yet." Nothing in the
+# bin/wire-agents.sh stamps the same first instruction into the generated AGENTS.md
+# (every other tool's file points there): "Read docs/progress/RESUME.md first, and nothing else yet." Nothing in the
 # init path created docs/ — the only writers were project-bin/close-task.sh and the (since cut)
 # checkpoint hook, both of which fire at close-the-loop time, i.e. AFTER the first
 # session ends. And the same instruction block explicitly closes off the obvious fallback ("Do
@@ -59,7 +58,7 @@ done through \`docs/progress/STAGE6-CLOSE.md\` and the gate results.
    That verdict, not this file, is the answer to "where are we".
 2. **If it reports Stage P:** run the kickoff interview against \`intake.md\`. Ask Q16 (which kind of
    build) FIRST; on POC follow \`$toolkit/skills/poc-build.md\` and do not ask the rest. Otherwise
-   Q1 is the entry mode (migration / requirements-driven / change an existing app; an idea for a real
+   Q1 is the entry mode (migration / requirements-driven; an idea for a real
    app is requirements-driven, a demo is the POC build) and it decides everything after.
    Every question is asked in chat and the turn then ENDS and waits —
    \`$toolkit/skills/interview-protocol.md\` §3. Record each answer in \`PROJECT.md\` as

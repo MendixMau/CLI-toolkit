@@ -496,6 +496,7 @@ def scan_transcript(path, is_main=False, clip=None):
                         txt = txt if isinstance(txt, str) else ""
                         head_ = txt[:300]; c_["t1"] = ts; c_["rchars"] = len(txt)
                         c_["err"] = bool(b.get("is_error")) or bool(re.match(r"\s*Exit code:?\s*[1-9]", head_))
+                        if c_["script"] == "gate-check.sh" and re.match(r"\s*Exit code:?\s*[123]\b", head_): c_["err"] = False   # a verdict (FAIL, MANUAL, PENDING), not a broken tool
                         c_["timeout"] = bool(re.search(r"(?i)timed out", head_)) and c_["name"] != "Read"
                         c_["killed"] = bool(re.search(r"\[killed\]|was killed|Terminated", head_)) and c_["name"] != "Read"
             if t != "assistant": continue

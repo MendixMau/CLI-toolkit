@@ -31,5 +31,15 @@ esac
 head -8 "$ROOT/skills/review-checklists.md" | grep -q 'change-review' \
   && bad "review-checklists.md points to change-review.md, which does not exist" || ok "review-checklists.md has no change-review pointer"
 
+# The scan itself (#35): green on this repo; a cut path or a cut bare name is red, its upstream/ form is not.
+bash "$ROOT/bin/check-dead-links.sh" >/dev/null 2>&1 && ok "check-dead-links.sh: no missing file" || bad "check-dead-links.sh is red"
+T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
+sed -n '/upstream\/process\//p' "$ROOT/skills/conversion-runbook.md" > "$T/up.md"; sed 's|upstream/||g' "$T/up.md" > "$T/cut.md"
+echo 'read `existing-app-change.md`' > "$T/bare.md"
+[ -s "$T/up.md" ] && bash "$ROOT/bin/check-dead-links.sh" "$T/up.md" >/dev/null 2>&1 && ok "upstream/<path> passes" || bad "upstream/<path> passes"
+for f in cut bare; do
+  bash "$ROOT/bin/check-dead-links.sh" "$T/$f.md" >/dev/null 2>&1; [ $? = 1 ] && ok "$f citation is red" || bad "$f citation is red"
+done
+
 echo "pass=$PASS fail=$FAIL"
 [ "$FAIL" -eq 0 ]
