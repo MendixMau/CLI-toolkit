@@ -32,7 +32,9 @@ let browser;
 // (login.html) or turned anonymous (no mx.session user: the app's Sign out with anonymous access on) is signed in again.
 // SESSION_BUDGET (default 5: the cap minus one spare seat for a human, a LOOK or a judge)
 // is never exceeded: an idle user's session is signed out to make room, else the sign-in is refused, named.
-// Every exit path signs out: stop(), a crash, SIGINT, SIGTERM (skills/parallel-journeys.md).
+// Every exit path signs out before the browser closes: stop(), a thrown error, process.exit(), SIGINT, SIGTERM, SIGHUP
+// (skills/parallel-journeys.md). They share one promise: stop() is one run however many paths call it, and a session has
+// one sign-out (leaving), which stop() awaits too when a journey started it.
 const TABS = process.env.JOURNEY_TABS !== '0';
 const SESSION_BUDGET = Math.max(1, Number(process.env.SESSION_BUDGET || 5));
 const SEAT_WAIT_MS = Number(process.env.SEAT_WAIT_MS || 60000);
@@ -44,6 +46,9 @@ const { AsyncLocalStorage } = require('async_hooks');
 const laneStore = new AsyncLocalStorage();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let closing = false;             // stop() is signing out: journeys still in flight may not sign in again or sign out alone
+const signingIn = new Set();     // sign-ins whose answer is not in yet: each may hold a seat the moment it answers
+const leaving = new Map();       // context -> its one sign-out in flight
+const STOPPING = 'run is stopping (sign-out of every session in progress): no new sign-in for ';
 async function start() {
   closing = false;
   // handleSIG*: false — Playwright's own handlers close the browser on Ctrl-C before ours can sign out (field: SIGINT
@@ -53,10 +58,18 @@ async function start() {
     start.hooked = true;
     const bail = (why, code) => { if (bail.on) return; bail.on = true;
       try { record({ note: why + ': signing out ' + sessions.open + ' session(s) before exit' }); } catch (e) { /* exiting */ }
-      bounded(stop(), 3 * CLOSE_TIMEOUT_MS, 'sign-out on ' + why).catch(() => {}).finally(() => process.exit(code)); };
+      bounded(stop(), 5 * CLOSE_TIMEOUT_MS, 'sign-out on ' + why).catch(() => {}).finally(() => { bail.exiting = true; process.exit(code); }); };
     process.on('SIGINT', () => bail('SIGINT', 130));
     process.on('SIGTERM', () => bail('SIGTERM', 143));
+    process.on('SIGHUP', () => bail('SIGHUP', 129));     // the terminal closed
     process.on('uncaughtException', e => { console.error(e); bail('uncaught exception', 1); });
+    // A journeys file whose catch ends in process.exit(1) without stop() kept its seats (field: Mendix 11.18, 1 of 1).
+    // With a session open, the exit waits for the sign-out; the code after the call still runs, but cannot sign in.
+    const exit = process.exit.bind(process);
+    process.exit = code => {
+      if (bail.exiting || !(sessions.open || signingIn.size || leaving.size)) return exit(code);
+      bail('process.exit(' + (code === undefined ? '' : code) + ')', code === undefined ? process.exitCode : code);
+    };
   }
   return browser;
 }
@@ -74,8 +87,13 @@ let stopping = null;
 function stop() {
   if (!stopping) stopping = (async () => {
     closing = true;
-    for (const s of [...live]) await logout(s).catch(() => {});
-    for (const c of [...ctxs.values()]) { ctxs.delete(c.name); if (c.context) await signOut(c.context, c.name); }
+    // A sign-in already sent takes its seat when it answers: wait for it, or the sign-out below runs on a session that is
+    // not there yet and the seat stays (field: SIGINT 30 ms after the login POST, seat held). One not sent yet gives up.
+    if (signingIn.size) { await bounded(Promise.allSettled([...signingIn]), CLOSE_TIMEOUT_MS, 'sign-in in flight').catch(e => record({ note: String(e.message) })); await sleep(0); }
+    // All at once: one sign-out that hangs may not use up the time of the others.
+    const all = [...live].map(s => logout(s).catch(() => {}));
+    for (const c of [...ctxs.values()]) { ctxs.delete(c.name); if (c.context) all.push(signOut(c.context, c.name)); }
+    await Promise.all([...all, ...[...leaving.values()].map(p => p.catch(() => {}))]);
     if (browser) { const b = browser; browser = null; await bounded(b.close(), CLOSE_TIMEOUT_MS, 'browser close').catch(e => record({ note: String(e.message) })); }
   })().finally(() => { stopping = null; });
   return stopping;
@@ -108,19 +126,22 @@ async function takeSeat(name) {
     await sleep(250);
   }
 }
-async function signIn(page, name, pw, count = true) {   // count=false: the sign-in replaces a session already counted
+function signIn(...a) { const p = doSignIn(...a); signingIn.add(p); p.finally(() => signingIn.delete(p)).catch(() => {}); return p; }
+async function doSignIn(page, name, pw, count = true) {   // count=false: the sign-in replaces a session already counted
   const pass = String(pw || process.env.DEMO_PW || '');
   if (!pass.trim()) throw new Error('no password for ' + name + ': set DEMO_PW; nothing was sent');   // a blank one costs failed sign-ins and can block the user
   for (let attempt = 0; attempt < 2; attempt++) {
+    if (closing) throw new Error(STOPPING + name);
     await page.goto(BASE + '/login.html', { waitUntil: 'networkidle' });
     await page.fill('#usernameInput', name);
     await page.fill('#passwordInput', pass);
+    if (closing) throw new Error(STOPPING + name);   // nothing sent yet, so no seat
     const answer = page.waitForResponse(r => r.url().includes('/xas/') && (r.request().postData() || '').includes('"action":"login"'), { timeout: 20000 }).catch(() => null);
     await page.click('#loginButton');
     try {
       await page.waitForURL(u => !String(u).includes('login.html'), { timeout: 20000 });
       if (count) { sessions.open++; sessions.peak = Math.max(sessions.peak, sessions.open); }
-      await settle(page, 1500);
+      await settle(page, 1500);   // also when stop() waits for this sign-in: signed out with its first requests still running, the runtime can keep the session
       return;
     } catch (e) {
       const res = await answer; const code = res ? res.status() : 0;
@@ -130,7 +151,8 @@ async function signIn(page, name, pw, count = true) {   // count=false: the sign
       if ((cap || /sign in failed/i.test(said + ' ' + body)) && attempt === 0) {
         record({ note: cap ? `Login refused: licence session cap (HTTP ${code}; runtime log "Maximum number of sessions exceeded!"); ${sessions.open} open here, the rest are other clients or leaks; waited 60 s, retry once`
           : 'Login refused ("Sign in failed" on page); waited 60 s, retry once', user: name });
-        await page.waitForTimeout(Number(process.env.LOGIN_RETRY_MS || 60000)); continue;
+        for (const until = Date.now() + Number(process.env.LOGIN_RETRY_MS || 60000); !closing && Date.now() < until;) await sleep(250);
+        continue;
       }
       throw new Error('login failed for ' + name + (cap ? ' (licence session cap, HTTP ' + code + ')' : '') + ': ' + ((said ? said + ' | ' : '') + (body || '')).replace(/\s+/g, ' ').slice(0, 200));
     }
@@ -141,7 +163,7 @@ async function signIn(page, name, pw, count = true) {   // count=false: the sign
 // one that did. The old mode signs in afresh every time anyway.
 async function login(user, pw, opts = {}) {   // pw: only for a user created at runtime; never written anywhere
   const name = U[user] || user;
-  if (closing) throw new Error('run is stopping (sign-out of every session in progress): no new sign-in for ' + name);
+  if (closing) throw new Error(STOPPING + name);
   if (TABS) { if (opts.fresh) await dropUser(name); return tabLogin(name, pw, user); }
   if (sessions.open > 0) throw new Error('harness rule: one session at a time; sign out first');
   await takeSeat(name);
@@ -240,7 +262,13 @@ async function revive(c, page, user) {
 // Closes the user's other tabs first, so a journey still in flight (stop() on SIGINT) sends nothing more on the session
 // being signed out. Known limit, measured: a sign-out sent while one of those tabs had a request running answered 200
 // and yet the runtime kept the session (listed by (app-users), counted by the cap) until SessionTimeout.
-async function signOut(context, name) {
+function signOut(context, name) { return once(context, () => doSignOut(context, name)); }
+// One sign-out per session: a second caller gets the promise of the first, and stop() awaits those a journey started.
+function once(context, fn) {
+  if (!leaving.has(context)) leaving.set(context, fn().finally(() => leaving.delete(context)));
+  return leaving.get(context);
+}
+async function doSignOut(context, name) {
   let page;
   try { await bounded((async () => {
     for (const p of (context.pages ? context.pages() : [])) await p.close().catch(() => {});
@@ -275,6 +303,9 @@ async function logout(s) {
     if (c.refs <= 0 && !ROLE_LOGINS.has(c.name)) { ctxs.delete(c.name); await signOut(c.context, c.name); }   // a runtime-made user: done
     return;
   }
+  return once(context, () => doLogout(s));
+}
+async function doLogout({ page, context }) {   // the old mode's sign-out
   for (const x of live) if (x.context === context) live.delete(x);
   try { await bounded((async () => {
     if (/login\.html/.test(page.url())) {             // a 403 or similar dropped us on login.html: go back in first
@@ -314,21 +345,52 @@ async function shot(page, name) {
   await page.screenshot({ path: file, fullPage: true });
   return path.relative(ROOT, file);
 }
+// The server side of an error dialog. From Mendix 11.18 an unexpected error's dialog says only "An error occurred, please
+// contact your system administrator." and, in its footer, "Error ID: 91211df1"; the app log's line of that error starts
+// with the same ID and names the microflow and the step. A message the app itself shows has no ID, nor has an older app.
+// The log: the one the CLI's start writes, <app>/.mendix-cache/cli/run/runtime.log (what (app-log) reads; emptied at each
+// start), or $MXTK_RUNTIME_LOG. Read from disk: no MCP call, so it works while another client holds the server.
+const errorIdIn = text => (/\bError ID: ([A-Za-z0-9]{6,16})\b/.exec(text || '') || [])[1] || '';
+const rel = f => path.relative(ROOT, f).split(path.sep).join('/');
+function appLogs() {
+  if (process.env.MXTK_RUNTIME_LOG) return [process.env.MXTK_RUNTIME_LOG];
+  let apps = []; try { apps = fs.readdirSync(path.join(ROOT, 'apps')).map(d => path.join(ROOT, 'apps', d)); } catch (e) { /* one app */ }
+  const dirs = [path.join(ROOT, 'app'), ROOT, ...apps];
+  return dirs.map(d => path.join(d, '.mendix-cache', 'cli', 'run', 'runtime.log')).filter(f => fs.existsSync(f));
+}
+// {file, text}: the log entry of that ID, up to its stack trace (the message can span lines; the step is on its last one).
+function logOfError(id) {
+  for (const file of appLogs()) {
+    let lines; try {   // the last 4 MB: a log grows for as long as the app runs
+      const fd = fs.openSync(file, 'r');
+      try { const size = fs.fstatSync(fd).size, n = Math.min(size, 4 << 20), b = Buffer.alloc(n); fs.readSync(fd, b, 0, n, size - n); lines = b.toString('utf8').split(/\r?\n/); }
+      finally { fs.closeSync(fd); }
+    } catch (e) { continue; }
+    const i = lines.findIndex(l => l.includes('[Error ID: ' + id + ']')); if (i < 0) continue;
+    let n = i + 1; while (n < lines.length && n < i + 12 && !/^(\d{4}-\d\d-\d\d |Advanced stacktrace)/.test(lines[n])) n++;
+    return { file: rel(file), text: lines.slice(i, n).join('\n').trim().slice(0, 1500) };
+  }
+  return null;
+}
 function record(r) {
   const t = new Date().toISOString();
+  const id = r.result === 'FAIL' ? r.errorId || errorIdIn(r.defect) : '', hit = id && logOfError(id);
+  if (id) r = { ...r, errorId: id, ...(hit ? { errorLog: hit.text } : {}) };
   fs.appendFileSync(RESULTS, JSON.stringify({ t, ...r }) + '\n');
   if (r.row !== undefined && r.result !== undefined) {   // a step result: feeds the Stage 6 gate
     fs.mkdirSync(path.dirname(RESULTS_JSONL), { recursive: true });
     fs.appendFileSync(RESULTS_JSONL, JSON.stringify({ t, run: RUN_ID, id: String(r.row), status: r.result, scenario: r.scenario, step: r.step }) + '\n');
   }
   console.log(JSON.stringify(r));
+  if (hit) console.log(`  Error ID ${id} in ${hit.file}:\n    ` + hit.text.replace(/\n/g, '\n    '));
+  else if (id) console.log(`  Error ID ${id}: not in ${appLogs().map(rel).join(', ') || 'an app log on disk (none under app/.mendix-cache/cli/run; set MXTK_RUNTIME_LOG)'}; read (app-log 'error)`);
 }
 function loadState() { try { return JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch { return {}; } }
 function saveState(s) { fs.writeFileSync(STATE, JSON.stringify(s, null, 2)); }
 async function goto(page, route) { await page.goto(BASE + '/p/' + route, { waitUntil: 'networkidle' }); await settle(page, 1200); }
-// Visible Mendix error/validation text on the page, if any.
+// Visible Mendix error/validation text on the page, if any. An error dialog's ID is in its footer, not in its body.
 async function errors(page) {
-  return page.evaluate(() => [...document.querySelectorAll('.alert-danger, .mx-validation-message, .modal-dialog .mx-dialog-body, .mx-dialog-body, .alert')]
+  return page.evaluate(() => [...document.querySelectorAll('.alert-danger, .mx-validation-message, .modal-dialog .mx-dialog-body, .mx-dialog-body, .mx-dialog-footer-note, .alert')]
     .filter(e => e.offsetParent !== null).map(e => e.innerText.trim()).filter(Boolean).join(' | ')).catch(() => '');
 }
 async function closeDialogs(page) {
@@ -395,12 +457,12 @@ function withTimeout(p, ms, name) {
     .finally(() => clearTimeout(t));
 }
 async function step(row, scenario, name, page, fn) {
-  let ok = false, defect = '', ev = '';
+  let ok = false, defect = '', ev = '', errorId = '';
   try { const r = await withTimeout(fn(), STEP_TIMEOUT_MS, name); ok = r !== false && typeof r !== 'string'; if (typeof r === 'string') defect = r; }   // a returned string is a defect: FAIL. Return booleans: `(ok && obj.kind) || 'msg'` returns obj.kind when all is right, a false FAIL (sampleappe T-01, defect "Fraud")
   catch (e) { defect = String(e.message).split('\n')[0].slice(0, 300); }
-  if (!ok || !defect) { const er = page ? await errors(page) : ''; if (!ok && er) defect = (defect ? defect + ' | UI: ' : 'UI: ') + er.slice(0, 300); }
+  if (!ok || !defect) { const er = page ? await errors(page) : ''; if (!ok) errorId = errorIdIn(er); if (!ok && er) defect = (defect ? defect + ' | UI: ' : 'UI: ') + er.slice(0, 300); }
   if (page) ev = await shot(page, `${row}-${scenario}-${name}-${ok ? 'pass' : 'fail'}`).catch(() => '');
-  record({ row, scenario, step: name, result: ok ? 'PASS' : 'FAIL', evidence: ev, defect });
+  record({ row, scenario, step: name, result: ok ? 'PASS' : 'FAIL', evidence: ev, defect, ...(errorId ? { errorId } : {}) });
   return ok;
 }
 module.exports = { BASE, U, RUN_ID, sessions, browser: () => browser, inLane, lane, uniq, laneItem, start, stop, login, logout, shot, record, loadState, saveState, goto, settle, errors, pickCombo, menu, atWidth, step, closeDialogs, SHOTS };

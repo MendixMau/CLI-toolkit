@@ -404,7 +404,7 @@ never fired in requirements-driven mode — `upstream/process/baseline-incident-
 | `WAIVED` | Declared out of scope for this project, in the register, with a reason. | 0 |
 | `MANUAL` | Not machine-checkable; paste the stage's own evidence. | 2 |
 
-An informational run (no stage argument) exits 0 whatever it finds — it is a status report.
+A run with no stage argument exits 1 when anything but Stage 0 or 1 says `FAIL`, else 0: pending and manual work is not a failure.
 
 **Not every project starts at Stage P, and the ones that don't are not behind.** A project that
 wires the toolkit in mid-build, or whose entry mode does not run a stage, would otherwise carry a
