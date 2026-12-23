@@ -10,3 +10,5 @@ accepted, so a package made by `create-microflow!` does not show the refusal).
 | run-imported-module-old-script.txt | LayoutKit + `mendix legacy module-import --module-name PartsLib MyFirstModule.mpk` (PartsLib: fromAppStore #f, importState Imported) | the script before 2026-12-23: MML5008, the whole run ended, nothing laid out |
 | run-imported-module-skipped.txt | the same app | the script now: own flow laid out, `(skipped (imported PartsLib) ...)`, `(saved #t)` |
 | run-protected-module-skipped.txt | LayoutKit + the same module as `GuardLib.mxmodule`, `import-module!` | a protected module has no ModuleSettings unit; `(skipped (protected GuardLib) ...)`. The old script ended here too: "The module 'GuardLib' is a protected module and can't be changed." |
+| run-all-own-modules-imported.txt | LayoutKit with MyFirstModule's importState set to Imported | `(flows 0)`, empty `(modules)`: the gate says SKIP, not PASS |
+| run-own-module-no-flows.txt | LayoutKit without MyFirstLogic | `(flows 0)` with `(modules MyFirstModule)`: nothing to do, PASS (no change) |

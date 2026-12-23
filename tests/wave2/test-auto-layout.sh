@@ -184,6 +184,13 @@ for k in "imported PartsLib" "protected GuardLib"; do
   [ "$rc" = 0 ] && case "$out" in *"GATE layout PASS: (flows 1)"*"(skipped ($k)"*"(modules MyFirstModule)"*"; saved"*) true ;; *) false ;; esac \
     && ok "A8 the gate line names ($k) as skipped and MyFirstModule as laid out" || bad "A8 $k (rc $rc): $out"
 done
+mk app; out="$(AL_CHECK="$F11/check-after.txt" AL_RUN="$F09/run-all-own-modules-imported.txt" G11 layout q3)"; rc=$?
+[ "$rc" = 0 ] && case "$out" in *PASS*) false ;; *"layout: SKIP (nothing laid out"*"(imported MyFirstModule)"*) true ;; *) false ;; esac \
+  && [ "$(wc -l < "$WORK/p/docs/progress/GATE-LOG.tsv")" -le 1 ] \
+  && ok "A8 every own module marked imported: SKIP that names it, exit 0, never PASS" || bad "A8 empty (modules) (rc $rc): $out"
+mk app; out="$(AL_CHECK="$F11/check-after.txt" AL_RUN="$F09/run-own-module-no-flows.txt" G11 layout q4)"; rc=$?
+[ "$rc" = 0 ] && case "$out" in *"layout: PASS (no change): (flows 0)"*"(modules MyFirstModule)"*) true ;; *) false ;; esac \
+  && ok "A8 an own module without flows: still PASS (no change)" || bad "A8 no flows (rc $rc): $out"
 
 # L (live, opt-in)
 if [ "${MENDIX_LIVE:-0}" = 1 ]; then

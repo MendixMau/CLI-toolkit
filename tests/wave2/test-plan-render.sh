@@ -162,6 +162,16 @@ tplan 'rule 4 of F001: UC01'; out="$(bash "$SUT" "$d" --no-briefs 2>&1)"
 [ "$(unt)" = "T-UC02 T-UC04 " ] && ok "a bare UC01 in a row that names one BRD counts for that BRD" || bad "untested: $(unt)" "$out"
 tplan 'F002-UC01, UC03'; out="$(bash "$SUT" "$d" --no-briefs 2>&1)"
 printf '%s\n' "$out" | grep -q 'ambiguous: T-02 names UC03, a use case of F001; credited to none, write F001-UC03' && ok "UC03 after F002-UC01, which F002 lacks, is not silently F001's" || bad "carried feature without that use case" "$out"
+tplan 'F002-UC02; F001 rule 3, UC01'; out="$(bash "$SUT" "$d" --no-briefs 2>&1)"
+[ "$(unt)" = "T-UC02 T-UC04 " ] && ok "F002-UC02; F001 rule 3, UC01: UC01 is F001's, the BRD named last" || bad "a BRD named between two mentions: $(unt)" "$out"
+tplan 'F002-UC02, UC01 Do it (F001)'; out="$(bash "$SUT" "$d" --no-briefs 2>&1)"
+printf '%s\n' "$out" | grep -q 'ambiguous: T-02 names UC01, a use case of F001 and F002' && ok "F002-UC02, UC01 (F001): ambiguous" || bad "a BRD in brackets behind the mention" "$out"
+tplan 'F002 | UC03'; sed '/^| T-03 /d' "$d/docs/progress/TEST-PLAN.md" > "$TMP/tp" && cp "$TMP/tp" "$d/docs/progress/TEST-PLAN.md"; out="$(bash "$SUT" "$d" --no-briefs 2>&1)"
+[ "$(unt)" = "T-UC01 T-UC02 T-UC03 T-UC04 " ] && printf '%s\n' "$out" | grep -q 'ambiguous: T-02 names UC03, a use case of F001; credited to none' \
+  && ok "| F002 | UC03 |, which only F001 has: ambiguous, not F001's" || bad "a row naming only another BRD: $(unt)" "$out"
+printf '| Id | Module | Requirement |\n|---|---|---|\n| T-01 | Demo | F009-UC01 |\n' > "$d/docs/progress/TEST-PLAN.md"; out="$(bash "$SUT" "$d" --no-briefs 2>&1)"
+printf '%s\n' "$out" | grep -q 'unknown use cases (no BRD has them): T-01 names F009-UC01' && ! printf '%s' "$out" | grep -q 'names a use-case id (tests cite' \
+  && ok "F009-UC01, which no BRD has, is named as unknown" || bad "unknown id" "$out"
 
 echo
 echo "plan-render: $PASS passed, $FAIL failed"
