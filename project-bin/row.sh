@@ -66,11 +66,14 @@ step() {
   { echo "== $_n: exit $_rc"; cat "$_o"; echo; } >> "$log" 2>/dev/null || { cat "$_o"; rm -f "$_o"; return $_rc; }  # no log: print it all
   # a run answers on one line: (run ... (errors (error MML…)) (diagnostic warning CW… …)); a lint prints `error MML…  file:line`
   _d=$(tr -d '\r' < "$_o" | awk '{ gsub(/\((diagnostic|error) /, "\n&"); print }' | grep -E '^\((diagnostic (error|warning)|error) |^(error|warning)[: ]')
+  _e=$(printf '%s\n' "$_d" | grep -E '^\((diagnostic error|error) |^error[: ]')  # errors first: 40 warnings must not push one out
+  [ -z "$_e" ] || _d=$(printf '%s\n' "$_e"; printf '%s\n' "$_d" | grep -vE '^\((diagnostic error|error) |^error[: ]')
   echo "row: $_n: $([ $_rc -eq 0 ] && echo ok || echo "FAILED (exit $_rc)")"
   if [ -n "$_d" ]; then
     printf '%s\n' "$_d" | cut -c1-300 | head -40; _k=$(printf '%s\n' "$_d" | wc -l | tr -d ' ')
     [ "$_k" -le 40 ] || echo "row: ... and $((_k - 40)) more"
-  elif [ $_rc -ne 0 ]; then tail -c 2000 "$_o"; fi
+  fi
+  [ $_rc -eq 0 ] || [ -n "$_e" ] || tail -c 2000 "$_o"  # failed with no error line of a known form, e.g. a Java exception after a warning
   rm -f "$_o"; return $_rc
 }
 # rows_applied: 0 when this project already has an applied row (header, PLAN BEFORE BUILD).

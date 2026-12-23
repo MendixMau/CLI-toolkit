@@ -68,6 +68,12 @@ for w in "row: dry run: FAILED (exit 64)" "(diagnostic error CE7823 " "(diagnost
 done
 case "$(cat "$lg")" in *"$(cat "$CAP")"*) ok "the log holds the whole answer" ;; *) bad "log incomplete" "$(head -c 300 "$lg")" ;; esac
 mk ""; out="$(run)"; case "$out" in *"row: lint: ok"*"row: dry run: ok"*"row: apply and save: ok"*"GATE check PASS"*) ok "a clean row: one line per step" ;; *) bad "clean row" "$out" ;; esac
+{ echo 'warning: x'; echo 'Exception: boom'; } > "$TMP/warn.txt"
+mk ""; out="$(run STUB_DRY_OUT="$TMP/warn.txt")"; rc=$?
+[ $rc = 1 ] && case "$out" in *"warning: x"*"Exception: boom"*) true ;; *) false ;; esac && ok "a failure of unknown form after a warning is printed" || bad "unknown failure hidden (rc $rc)" "$out"
+{ i=0; while [ $i -lt 45 ]; do echo "warning: w$i"; i=$((i+1)); done; echo 'error: late'; } > "$TMP/many.txt"
+mk ""; out="$(run STUB_DRY_OUT="$TMP/many.txt")"
+case "$out" in *"error: late"*"warning: w0"*"row: ... and 6 more"*) ok "an error after 45 warnings is listed first" ;; *) bad "error behind the 40-line cap" "$out" ;; esac
 mk ""; echo file > "$P/.mendix-serve"; out="$(run STUB_DRY_OUT="$CAP")"; rc=$?
 [ $rc = 1 ] && [ "${#out}" -gt 10000 ] && ok "no log possible: everything is printed" || bad "no log (rc $rc, ${#out} characters)"
 
