@@ -266,6 +266,7 @@ Stage 5 of 6: all tests green: journey 1/1, lock 1/1
 All pages use the green brand accent
 All pages in the review pass are listed below
 The video waits until all tests pass
+Full Platform run: all specs pass except session 193 of 197
 EOF
 d="$(mk pjcov)"; cp "$MC/../demo-coverage/pr-lean2.txt" "$d/docs/progress/demo-coverage.txt"; verdict "$d"; expect "10i captured coverage report with no fresh-start proof fails" 1 'not measured on a proven fresh start'
 sed -i.bak '2i\

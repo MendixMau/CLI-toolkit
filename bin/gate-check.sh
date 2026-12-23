@@ -2489,7 +2489,7 @@ if mode == "prejudge":
     # A status claim without its denominator. Read: status*.md and resume.md (project root, docs/progress) and the close file.
     # Field shape (a cook-off build, 2026-12-23): "every test on the release packages is green", 3 of 100 planned tests failing.
     # A claim is a bare "all green / everything passes", or "all|every <tests, suites, checks...> [on ...] [is] green|pass".
-    ok = r"(?:green|pass(?:es|ed|ing)?)\b"
+    ok = r"(?:green|pass(?:es|ed|ing)?)\b(?!\s+(?:except|apart from)\b)"   # "all specs pass except X" names its failure
     claim = re.compile(r"\b(?:(?:all|everything)\s+(?:(?:is|are|now)\s+){0,2}" + ok + r"|(?:all|every)\s+(?:[\w-]+\s+){0,2}?(?:tests?|suites?|checks?|journeys?|specs?|testflows?|probes?|gates?)\s+"
                        r"(?:(?:on|in|of|for|at|from|against)\s+(?:[\w.-]+\s+){1,5}?)?(?:(?:is|are|now|still|again|have|has)\s+){0,2}" + ok + r"(?!\s+(?:is|are)\b))", re.I)
     negated = re.compile(r"\b(?:not|never|until|unless|once|when|before|if)\s+(?:yet\s+)?$", re.I)
