@@ -3,7 +3,7 @@
 #
 # Denominator equality (upstream #898): a mark whose first "N of M" has N < M does not discharge its
 # obligation unless it lists exactly M − N `NOT DONE: <reason>` lines. Before, any "N of M" passed:
-# SampleAppB's sweeps ("10 of 30 interactive elements swept") and Dispute's design-reaches-app
+# SampleAppB's sweeps ("10 of 30 interactive elements swept") and SampleAppE's design-reaches-app
 # ("7 of 14 brand tokens seen") discharged their rows. Captured input: fixtures/denominator-equality/
 # (CAPTURE.md). Positive control: on 88b8de28 (before this rule) D1, D3, D4 and D5b fail. D9-D11 (upstream
 # #898 rules: N > M, the knobs measurement) fail on a0fb1119; D10 and D12 guard rules it already had.
@@ -41,7 +41,7 @@ for i in $(seq 1 3000); do echo "<p>padding line $i of the captured report body<
 O="$(ob "$P")"
 case "$(row "$O" sweep)" in *"Core(6 of 7 — 1 short)"*) ok "D3 Committee review head: 6 of 7 read past <style>, long file" ;; *) bad "D3" "$(row "$O" sweep)" ;; esac
 P="$(mkp d4 "$FX/pt-sweep-Core.md")"; cp "$FX/do-design-reaches-app.md" "$P/docs/design-reaches-app.md"; O="$(ob "$P")"
-case "$(row "$O" design-reaches-app)" in *FAULT*"project(7 of 14 — 7 short)"*) ok "D4 Dispute '7 of 14 brand tokens': FAULT" ;; *) bad "D4" "$(row "$O" design-reaches-app)" ;; esac
+case "$(row "$O" design-reaches-app)" in *FAULT*"project(7 of 14 — 7 short)"*) ok "D4 SampleAppE '7 of 14 brand tokens': FAULT" ;; *) bad "D4" "$(row "$O" design-reaches-app)" ;; esac
 P="$(mkp d5 "$FX/rc-sweep-Dossier.md")"
 printf '\nNOT DONE: checkbox group — monkey-test scope (wiring-sweep.md)\n' >> "$P/.claude/loop/sweep/Core/sweep.md"; O="$(ob "$P")"
 case "$(row "$O" sweep)" in *PASS*) ok "D5a '1 of 2' plus exactly one NOT DONE: <reason> line: PASS" ;; *) bad "D5a" "$(row "$O" sweep)" ;; esac

@@ -64,8 +64,8 @@ printf '{"devDependencies":{"playwright":"1.63.0"}}\n' > "$d/tests/package.json"
 out="$(MXTK_NODE="$WORK/node-pw" bash "$SYNC" "$d" 2>&1)"
 case "$out" in *"pins playwright 1.63.0; node already resolves the preinstalled 1.56.1"*) ok "a committed pin beside a preinstalled one: skip npm install" ;; *) bad "no pin note" ;; esac
 
-echo "blanket app-folder line (captured dispute .gitignore): warned with the line to delete, never edited"
-d="$(clone blanket)"; cp "$FX/dispute-blanket.gitignore" "$d/.gitignore"
+echo "blanket app-folder line (captured sampleappe .gitignore): warned with the line to delete, never edited"
+d="$(clone blanket)"; cp "$FX/sampleappe-blanket.gitignore" "$d/.gitignore"
 mkdir -p "$d/apps/Hub/mprcontents" "$d/apps/Hub/deployment" "$d/apps/Hub/javasource/hub/proxies" "$d/apps/Hub/vendorlib"
 touch "$d/apps/Hub/Hub.mpr" "$d/apps/Hub/mprcontents/a.mxunit" "$d/apps/Hub/deployment/x" "$d/apps/Hub/Hub.mpr.lock" \
       "$d/apps/Hub/javasource/hub/proxies/P.java" "$d/apps/Hub/vendorlib/v.jar"

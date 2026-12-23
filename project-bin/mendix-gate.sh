@@ -49,7 +49,7 @@
 #                              start without a compliant one.
 # Why: 3 of 4 builds (2026-12-15) shipped DTAPMode D packages with DemoSeedOnStart = "true" overrides; a judge signed
 # in as MxAdmin with the 1-character dev password. The dev runtime keeps them (run-settings.scm, B-3): only the
-# package is stripped. Shared with PlantOps' strip (3fc404f) and KYB's leak check (a removed value still in etc/ WARNs).
+# package is stripped. Shared with SampleAppD's strip (3fc404f) and KYB's leak check (a removed value still in etc/ WARNs).
 #
 # Both read the saved files, so they work while bin/mendix-serve.sh holds the project. (save!) first: an unsaved
 # change is not gated. Every run appends one line to docs/progress/GATE-LOG.tsv (time, row, gate, result, seconds).
@@ -241,7 +241,7 @@ done
 command -v mendix_scm >/dev/null 2>&1 || mendix_scm() { sed 's/(diagnostics /(diagnostics-of /g'; }  # an older mendix-bin.sh: 0.0.7
 layout_scm() { sed "s|@@DOMAIN_MODELS@@|$dms|" "$(dirname "$0")/layout-app.scm" | mendix_scm; }
 if [ "$what" = layout ] && [ $body = 1 ]; then layout_scm | grep -v '^(import'; exit $?; fi  # the script for MCP apply
-# Any row ending in "release" starts the package: a multi-app GATE-LOG names `Hub:release` (field round 4, dispute
+# Any row ending in "release" starts the package: a multi-app GATE-LOG names `Hub:release` (field round 4, sampleappe
 # build: the start silently did not run and "GATE build PASS" read like a full release gate).
 case "$row" in *release) run=1 ;; esac
 [ -x "$MENDIX" ] || { echo "mendix-gate: no mendix at $MENDIX (the CLI is expected at \${MENDIX_ENGINE_DIR:-~/Mendix/engine}/mendix-cli/mendix; move it there or set MENDIX_BIN)" >&2; exit 2; }
@@ -334,7 +334,7 @@ print(" ".join(str(s.getsockname()[1]) for s in ss), end="")') || { echo "packag
   # end="" above: Python on Windows ends a print with CR LF, and a CR would end up inside the port and the passwords.
   hp=${ports% *}; ap=${ports#* }; pw="Gate-$("$py" -c 'import secrets; print(secrets.token_urlsafe(18), end="")')"
   # The production MxAdmin password, as a deployment sets it (RUNTIME_ADMINUSER_PASSWORD): P mode refuses to start
-  # without a policy-compliant one (fleetfield 2026-12-15), so upper, lower, digit and symbol are all in it.
+  # without a policy-compliant one (sampleappc 2026-12-15), so upper, lower, digit and symbol are all in it.
   mx="Mx-$("$py" -c 'import secrets; print(secrets.token_urlsafe(15), end="")')-1a"
   # Inline lines appended to the package's own Default.conf (an include of a separate file is ignored, L-20).
   printf '\n# >>> mendix-gate package start\nruntime.http.port = %s\nadmin.port = %s\nadmin.adminPassword = "%s"\nruntime.params.ApplicationRootUrl = "http://localhost:%s/"\n# <<< mendix-gate package start\n' \
@@ -343,7 +343,7 @@ print(" ".join(str(s.getsockname()[1]) for s in ss), end="")') || { echo "packag
   # Started as production would be: no CONSTANTS_*/RUNTIME_* from this shell (a CONSTANTS_..._DEMOSEEDONSTART=true
   # left in the shell would seed), only the generated MxAdmin password and MXTK_PKG_ENV, a file of the production
   # CONSTANTS_<MODULE>_<NAME>=value lines (sourced, never printed): P mode enforces the password policy, so a service
-  # account an after-startup flow creates from a CHANGE-ME default stops the start (dispute Hub, 2026-12-15).
+  # account an after-startup flow creates from a CHANGE-ME default stops the start (sampleappe Hub, 2026-12-15).
   [ -z "${MXTK_PKG_ENV:-}" ] || [ -f "$MXTK_PKG_ENV" ] || { echo "package start NOT RUN: MXTK_PKG_ENV=$MXTK_PKG_ENV is not a file"; trap - EXIT INT TERM; return 3; }
   ( for v in $(env | sed -n -e 's/^\(CONSTANTS_[A-Za-z0-9_]*\)=.*/\1/p' -e 's/^\(RUNTIME_[A-Za-z0-9_]*\)=.*/\1/p'); do unset "$v"; done
     if [ -n "${MXTK_PKG_ENV:-}" ]; then set -a; . "$MXTK_PKG_ENV"; set +a; fi
@@ -365,7 +365,7 @@ print(" ".join(str(s.getsockname()[1]) for s in ss), end="")') || { echo "packag
     dbg=$(curl -s -m 10 -o /dev/null -w '%{http_code}' "http://127.0.0.1:$hp/debugger/" 2>/dev/null)
     login() { "$py" -c 'import json,sys; print(json.dumps({"action":"login","params":{"username":sys.argv[1],"password":sys.stdin.read()}}))' \
       "$adm" | curl -s -m 10 -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' --data-binary @- "http://127.0.0.1:$hp/xas/" 2>/dev/null; }
-    # The admin's name is the model's (dispute Hub: dispute_admin, not MxAdmin); MXTK_ADMIN_USER wins.
+    # The admin's name is the model's (sampleappe Hub: sampleappe_admin, not MxAdmin); MXTK_ADMIN_USER wins.
     adm=${MXTK_ADMIN_USER:-$("$MENDIX" ${MX_RUN:-run-$(mendix_lang)} "$mpr" --dry-run --value -e "(property (car (documents 'ProjectSecurity)) 'adminUserName)" 2>/dev/null | tr -d '\r' | sed -n 's/^"\(.*\)"$/\1/p' | head -1)}
     adm=${adm:-MxAdmin}
     genc=$(printf %s "$mx" | login)
@@ -377,7 +377,7 @@ print(" ".join(str(s.getsockname()[1]) for s in ss), end="")') || { echo "packag
   [ "$verdict" != started ] || ! port_open "$hp" || echo "package start WARN: the runtime still answers on port $hp after the stop; stop that java process by hand"
   miss=$(grep -o "Could not find value for constant '[^']*'" "$log" | sort -u | head -5 | tr '\n' ' ')
   # Demo seed: a demo/seed constant that is "true" in the package (defaults.conf; Default.conf holds no override after
-  # the strip), or a seed line in the start log ("Demo seed done", "Seeded account ...": sampleappb, fleetfield).
+  # the strip), or a seed line in the start log ("Demo seed done", "Seeded account ...": sampleappb, sampleappc).
   seedc=$(cat "$d/etc/constants/defaults.conf" "$d/etc/configurations/Default.conf" 2>/dev/null \
     | grep -iE '^[[:space:]]*"?[A-Za-z0-9_.]*(demo|seed)[A-Za-z0-9_.]*"?[[:space:]]*=[[:space:]]*"?true"?[[:space:]]*$' | sed -E 's/^[[:space:]]*"?([^"= ]+).*/\1/' | tr '\n' ' ')
   [ -z "${MXTK_PKG_ENV:-}" ] || seedc="$seedc$(grep -ioE '^(export[[:space:]]+)?CONSTANTS_[A-Z0-9_]*(DEMO|SEED)[A-Z0-9_]*=["'"'"']?true' "$MXTK_PKG_ENV" | sed -E 's/^(export[[:space:]]+)?//; s/=.*/ (MXTK_PKG_ENV)/' | tr '\n' ' ')"
