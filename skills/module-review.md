@@ -119,7 +119,7 @@ page gets a short gap-fill journey (the first steps of a journey that gets there
 
 ### 4b. Run the mechanical sweep first, then look at what it cannot see
 
-1. `bin/check-design-reaches-app.sh design/ds.css deployment/web/theme.compiled.css`: names of design-system classes in the built theme.
+1. `bin/check-design-reaches-app.sh` (no arguments: it finds both stylesheets). Exit 0 is not a pass: "clean, 1 warning" was printed with 1 of 9 classes built. Report its `classes arrived N of M` and name the absent classes.
 2. `bin/fast-look.sh <Module>` (`fast-look.md`): its dom-check measures overflow and clipped text at every width it shoots.
 3. The model side: `(review-view 'M)`, `(unused-documents 'M)` and `(naming-view 'M)` (server skill `mendix-review`).
 
@@ -131,7 +131,7 @@ it is deterministic, and it does not get bored on page 40.
 | Classes in `design/ds.css` never promoted to the deployed theme | 1 |
 | Invented classes; raw `class` where a sanctioned `designProperty` exists | nothing: UNMEASURED |
 | Accessibility — axe serious/critical, landmarks | nothing: UNMEASURED; one `h1` you count by hand |
-| Horizontal overflow | 2; UNMEASURED when the LOOK ran without it |
+| Horizontal overflow | 2, at the widths it shot (default 1280, 900, 390: state them); UNMEASURED when the LOOK ran without it |
 | **Everything below in 4c/4d/4e** | **you** |
 
 **Guard, partial reads:** a content-slot child of an object-list item can be missing from a page

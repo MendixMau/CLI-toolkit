@@ -56,7 +56,7 @@ must follow the content hierarchy, strictly increasing outward:
 
 These three `spacing-outer-bottom*` classes are the only raw spacing classes this skill
 prescribes (#152) — any other hand-written `spacing-*` class is a finding, a duplicate of the
-**Spacing** design property. No instrument reads this: the LOOK judges it (`module-review.md` 4b).
+**Spacing** design property. No instrument reads this, so report it UNMEASURED (`module-review.md` 4b).
 
 Three rules that follow from it:
 

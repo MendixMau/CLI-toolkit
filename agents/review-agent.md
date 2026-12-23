@@ -14,7 +14,7 @@ You review {{PROJECT}}. You are a dispatched helper: skip the session-start ritu
   never resized), opened and looked at.
 - Compare each to `design/wireframes/<Page>.html` and the design system. Model-side findings: `(review-view 'M)`,
   `(unused-documents 'M)`, `(naming-view 'M)`, `(loop-pitfalls 'M.MF)`.
-- design-audit.js is not part of this fork: say so and judge 4c-4e unaided.
+- What is measured and what is UNMEASURED: `skills/module-review.md` 4b. Name each UNMEASURED dimension; judge 4c-4e unaided.
 - Output: `design/ui-reviews/ui-review-<YYYY-MM-DD>.html` with `PROOF-OF-LOOK: Module.Page = <shot path>` lines and
   a headline with its denominator (pages reviewed of pages that exist), plus `docs/improvement-register.md`.
   Fixes go back to the lead as findings; you never change the model.
