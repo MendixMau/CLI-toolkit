@@ -335,12 +335,13 @@ async function closeDialogs(page) {
   const btn = page.locator('.modal-dialog button:has-text("OK"), .mx-dialog button:has-text("OK")');
   if (await btn.count()) { await btn.first().click().catch(() => {}); await page.waitForTimeout(400); }
 }
-// Pick an option in a Mendix Combo box widget by visible text.
+// Pick an option in a Mendix Combo box widget by visible text. Visible matches only: a hidden copy of the widget (a tab,
+// the page under a popup) comes first in the DOM, and `.first()` then waited on it until the timeout.
 async function pickCombo(page, widgetName, text) {
-  const w = page.locator('.mx-name-' + widgetName).first();
-  await w.locator('input, .widget-combobox-input-container, [role="combobox"]').first().click();
+  const w = page.locator('.mx-name-' + widgetName);
+  await w.locator('input:visible, .widget-combobox-input-container:visible, [role="combobox"]:visible').first().click();
   await page.waitForTimeout(600);
-  const opt = page.locator('.widget-combobox-menu-list li, [role="option"]').filter({ hasText: text }).first();
+  const opt = page.locator('.widget-combobox-menu-list li:visible, [role="option"]:visible').filter({ hasText: text }).first();
   await opt.click({ timeout: 8000 });
   await page.waitForTimeout(500);
 }

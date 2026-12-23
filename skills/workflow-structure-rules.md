@@ -233,13 +233,17 @@ cancellation as an interrupting event sub-process (§3). Before flagging a missi
 | the assignee is **data on the record**, not a rule ("the person nominated on the request", "whoever the requester picked") | **either** a targeting microflow returning the nominee as a one-element list (proven, §11), **or** no targeting + an *On created* workflow event handler. See "Assignment carried in data" below |
 | nothing is said | **ask** — `interview-protocol.md`. The MCP team's default is "no targeting, never guess"; in this toolkit the silence is a gate question, and *no targeting* is the recorded `ASSUMED` answer only when the user says "you decide" |
 
-Two rules that do not depend on the mechanism:
+Three rules that do not depend on the mechanism:
 
 - **An empty targeting result fails the instance.** XPath or microflow returning zero users or
   groups is a runtime error, not an unassigned task. Every user task needs an error handler —
   a *change workflow state* (abort / restart / recovery) plus a log line — or a targeting
   expression that provably cannot be empty (an `or` with the Administrator role is the toolkit's
   usual guard).
+- **Two or more approval steps need different people**, unless the owner decides otherwise (record it).
+  Store each decider on the context object; every later step's targeting leaves out the requester **and** those
+  deciders, and the decision microflow refuses `$currentUser` if they are one (targeting is a snapshot).
+  Failure: step 2 left out only the requester, so a line manager who was also in Finance approved both steps.
 - Prefer **group** targeting for team work: membership is evaluated live, user targeting is
   snapshotted at task creation. Turn on *auto-assign when targeting yields one user* where the
   logic guarantees exactly one.
@@ -431,6 +435,7 @@ prevent.
 | 10 | Constructs checked against §11 and marked *written by a Mendix CLI form* or *no form found* | N of N constructs used; every construct with no form is a build-plan checklist row |
 | 12 | Called microflows exposed as workflow actions (the workflow editor's toolbox). No Mendix CLI equivalent: skip the exposure marker, and take the called-microflow list from `(usages 'M.MF)` | N of N called microflows that are **not** `SUB_` prefixed |
 | 11 | **If the source is a BPMN/swimlane diagram:** pools counted, lanes carried into row 5's targeting, and every element screened against §13 | N pools = N workflows; N of N source elements screened; every NOT-SUPPORTED element has a `fit-gap.md` row. *"Source is not a process diagram"* is a legal entry |
+| 13 | Later approval steps that exclude the requester and every earlier decider, in targeting **and** in the decision microflow (§6) | N of N later approval steps; a recorded owner decision that one person may do both is a legal entry |
 
 A workflow going into a build plan with row 10 unfilled is the omission this file exists to stop:
 the model builds, `mx check` is green, and a construct the requirements asked for is simply not

@@ -5,7 +5,8 @@
 audited (runs as part of `existing-app-assurance.md` Track B, step 5).
 **Instrument:** `playwright-cli snapshot` + `click`, driven by hand or by an agent — no new
 harness file. This is a driving procedure over the Playwright CLI (or `tests/e2e/helpers.js`), not a
-bespoke script. No Mendix CLI equivalent for the old `mxcli playwright` wrapper: call `playwright-cli` directly. Per
+bespoke script. The kit does not install `playwright-cli`: when `command -v playwright-cli` finds nothing, do the same
+steps in a short script on `tests/lib.js` (Playwright Node API, `:visible` locators). Per
 `skills-over-scripts.md`: run this by hand at least twice before any part of it becomes code, and
 even then only the fact-fetching part (snapshot + click + observe) ever could — the verdict on an
 ambiguous case stays a judgement call, made here, not automated.
@@ -67,6 +68,8 @@ visits it.
    e. Return to the pre-click page (back-navigate or re-`goto`) before testing the next ref, so
       each click is judged independently — a modal left open from element N must not become
       element N+1's baseline.
+      Leave a popup page with its own Cancel or close button, never Escape: Escape closes the whole popup page,
+      and its remaining elements then read as dead (a combo box and a Save button did).
 4. Cover every page in `module-review.md` §4a's page set — the one derived from the model, not
    from which pages a journey happens to visit. Same denominator discipline: `14 of 14 elements on
    <Page> swept` is a claim, "checked a few buttons" is not.
