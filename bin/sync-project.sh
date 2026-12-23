@@ -1540,7 +1540,7 @@ fi
 # ── Per-harness auto-run allow-list: report only, never write ────────────────────────────
 # install-harness-permissions.sh merges the safe-wrapper allow-list into every harness's own
 # file (Claude's .claude/settings.json + settings.local.json, Copilot's .vscode/settings.json,
-# Codex's .codex/rules/) at scaffold time (init-project.sh). A project scaffolded before that
+# Codex's .codex/rules/, OpenCode's and Kilo's opencode.json) at scaffold time (init-project.sh). A project scaffolded before that
 # call existed, or one whose file was hand-edited since, can silently fall out of sync — and
 # unlike the entry points above, there is no safe way to REPAIR this from
 # sync-project.sh itself: writing to any of these files here would race a live agent session
@@ -1556,7 +1556,7 @@ if [ "$WIRED" -eq 1 ] && [ -x "$SCRIPT_DIR/install-harness-permissions.sh" ]; th
      && ! "$SCRIPT_DIR/install-claude-permissions.sh" "$PROJECT_DIR" --consent-check >/dev/null 2>&1; then
     :
   elif ! _PERM_OUT="$("$SCRIPT_DIR/install-harness-permissions.sh" "$PROJECT_DIR" --check 2>&1)"; then
-    warn "$PROJECT_DIR installed the permission profile but is missing per-harness auto-run allow-list entries for the project's bin/ scripts — those harnesses will prompt on every one of those calls. Re-run:" \
+    warn "$PROJECT_DIR installed the permission profile but has missing or outdated permission rules for one or more coding tools (listed below). A missing allow rule means a prompt on every call; a missing refuse rule means a force-push or --no-verify is not stopped. Re-run:" \
          "$SCRIPT_DIR/install-harness-permissions.sh $PROJECT_DIR"
     echo "$_PERM_OUT" | sed 's/^/   /'
   fi

@@ -18,7 +18,7 @@ is()  { [ "$2" = "$3" ] && ok "$1" || bad "$1" "want: $3
 got:  $2"; }
 js()  { "$PY" -c 'import json,sys; d=json.load(open(sys.argv[1],encoding="utf-8")); print(json.dumps(eval(sys.argv[2])))' "$1" "$2" | tr -d '\r'; }
 sums() { (cd "$1" && find . -type f ! -path './.git/*' ! -name '*.bak-*' -exec cksum {} + | sort -k3); }
-FILES="AGENTS.md CLAUDE.md .github/copilot-instructions.md .cursor/rules/ham.mdc .windsurf/rules/ham.md .aider.conf.yml .gemini/settings.json .vscode/mcp.json .cursor/mcp.json .codex/config.toml"
+FILES="AGENTS.md CLAUDE.md .github/copilot-instructions.md .cursor/rules/ham.mdc .windsurf/rules/ham.md .aider.conf.yml .gemini/settings.json .vscode/mcp.json .cursor/mcp.json .codex/config.toml .clinerules/ham.md .roo/mcp.json opencode.json"
 PERMS=".codex/rules/ham.rules .gemini/policies/ham.toml .vscode/settings.json .claude/settings.json"
 
 for layout in root app; do
@@ -47,6 +47,8 @@ HTTP='{"mcpServers":{"mendix":{"type":"http","url":"${MENDIX_MCP_URL}","headers"
 p="$WORK/mcp"; mkdir -p "$p"; printf '%s' "$HTTP" > "$p/.mcp.json"; bash "$WIRE" "$p" >/dev/null
 is "http: VS Code spelling" "$(js "$p/.vscode/mcp.json" 'd["servers"]["mendix"]["url"]')" '"${env:MENDIX_MCP_URL}"'
 is "http: Gemini spelling" "$(js "$p/.gemini/settings.json" 'd["mcpServers"]["mendix"]["httpUrl"]')" '"${MENDIX_MCP_URL}"'
+is "http: OpenCode and Kilo spelling" "$(js "$p/opencode.json" '[d["mcp"]["mendix"][k] for k in ("type","url")]+[d["mcp"]["mendix"]["headers"]["Authorization"]]')" '["remote", "{env:MENDIX_MCP_URL}", "Bearer {env:MENDIX_MCP_TOKEN}"]'
+is "http: Roo spelling" "$(js "$p/.roo/mcp.json" '[d["mcpServers"]["mendix"][k] for k in ("type","url")]')" '["streamable-http", "${env:MENDIX_MCP_URL}"]'
 grep -q '^\[mcp_servers' "$p/.codex/config.toml" && bad "http: Codex got a URL it cannot expand" || ok "http: Codex gets the instruction, not a broken server"
 printf '%s' "$STDIO" > "$p/.mcp.json"
 bash "$WIRE" "$p" --check >/dev/null; is "a changed .mcp.json makes --check exit 1" "$?" 1
@@ -54,6 +56,8 @@ bash "$WIRE" "$p" >/dev/null
 is "stdio: VS Code" "$(js "$p/.vscode/mcp.json" 'd["servers"]["mendix"]["args"]')" '["${workspaceFolder}/bin/mendix-serve.sh", "mcp"]'
 is "stdio: Cursor" "$(js "$p/.cursor/mcp.json" 'd["mcpServers"]["mendix"]["args"][0]')" '"${workspaceFolder}/bin/mendix-serve.sh"'
 is "stdio: Gemini" "$(js "$p/.gemini/settings.json" 'd["mcpServers"]["mendix"]')" '{"command": "sh", "args": ["bin/mendix-serve.sh", "mcp"]}'
+is "stdio: OpenCode and Kilo" "$(js "$p/opencode.json" 'd["mcp"]["mendix"]')" '{"type": "local", "command": ["sh", "bin/mendix-serve.sh", "mcp"], "enabled": true, "timeout": 600000}'
+is "stdio: Roo" "$(js "$p/.roo/mcp.json" 'd["mcpServers"]["mendix"]')" '{"type": "stdio", "command": "sh", "args": ["bin/mendix-serve.sh", "mcp"], "timeout": 600}'
 grep -qx 'args = \["bin/mendix-serve.sh", "mcp"\]' "$p/.codex/config.toml" && ok "stdio: Codex" || bad "stdio: Codex" "$(cat "$p/.codex/config.toml")"
 
 echo "== what a person wrote stays =="
@@ -75,6 +79,11 @@ is "a CRLF file stays CRLF" "$(grep -vc $'\r$' "$h/AGENTS.md")" 0
 grep -q mxcli "$h/.cursorrules" && bad "an upstream stamp still names mxcli" || ok "an upstream stamp is replaced"
 is "text round the upstream stamp kept" "$(sed -n '1p;$p' "$h/.cursorrules" | tr '\n' ' ')" "old mine "
 bash "$WIRE" "$h" --check >/dev/null && ok "a NOTE alone does not fail --check" || bad "--check after a NOTE" "$(bash "$WIRE" "$h" --check)"
+
+o="$WORK/own"; mkdir -p "$o"; printf '%s' "$STDIO" > "$o/.mcp.json"; printf 'Our Cline rule.\n' > "$o/.clinerules"; printf '{ // ours\n}\n' > "$o/opencode.jsonc"
+out="$(bash "$WIRE" "$o")"; bash "$TK/bin/install-harness-permissions.sh" "$o" >/dev/null 2>&1
+is "a plain-file .clinerules gets the block, its text stays" "$(head -1 "$o/.clinerules") $(grep -c 'Read `AGENTS.md`' "$o/.clinerules")" "Our Cline rule. 1"
+is "opencode.jsonc: left alone, named, no second config beside it" "$(tr '\n' ' ' < "$o/opencode.jsonc")$(printf '%s\n' "$out" | grep -c '^NOTE.*opencode.jsonc') $(ls "$o/opencode.json" 2>/dev/null)" "{ // ours } 1 "
 
 l="$WORK/link"; mkdir -p "$l"; printf '%s' "$STDIO" > "$l/.mcp.json"; printf 'Ours.\n' > "$l/CLAUDE.md"
 if ln -s CLAUDE.md "$l/AGENTS.md" 2>/dev/null && [ -L "$l/AGENTS.md" ]; then
@@ -110,12 +119,52 @@ is "Codex: forbidden rules" "$(grep -c 'decision = "forbidden")$' "$R") $(grep -
 G="$d/.gemini/policies/ham.toml"
 is "Gemini: deny outranks allow" "$(grep -E '^(decision|priority)' "$G" | tr '\n' ' ')" 'decision = "allow" priority = 100 decision = "deny" priority = 200 decision = "deny" priority = 200 '
 for c in 'git push --force' 'git push -f' 'git commit --no-verify' pkill killall; do grep '^commandPrefix = \["git' "$G" | grep -qF "\"$c\"" && ok "Gemini denies: $c" || bad "Gemini denies: $c"; done
+# Gemini CLI's own test: a "(" with a quantifier inside, then a repeated ")". It drops such a rule without a word.
+rx="$(grep '^commandRegex' "$G" | sed "s/^[^']*'''//; s/'''[^']*$//")"
+gem() { "$PY" - "$rx" "$1" <<'E'
+import json, re, sys
+rx, cmd = sys.argv[1:]
+if len(rx) > 2048 or re.search(r"\([^)]*[*+?{][^\n\r]*\)[*+?{]", rx): print("rule dropped"); sys.exit()
+print(bool(re.search('"command":"(?:%s)' % rx, json.dumps({"command": cmd}, separators=(",", ":")))))
+E
+}
+for c in 'git commit -m "x" -n' "git commit -m 'x' -n" 'git commit -m x -n' "git commit -m \"it's\" -n -- a" 'git commit -m "a" -m "b" -n' 'git commit -m "x" --no-verify' 'git push origin main --force' 'git push origin -f'; do is "Gemini refuses: $c" "$(gem "$c")" True; done
+for c in 'git commit -m "fix the -n flag"' "git commit -m 'fix the -n flag'" 'git commit -m "x" -- a-n' 'git push -u origin main'; do is "Gemini leaves alone: $c" "$(gem "$c")" False; done
+
+O="$d/opencode.json"; B='d["permission"]["bash*"]'
+# oc <command>: the last matching pattern wins, as in OpenCode; " *" at the end also matches no argument.
+oc() { "$PY" - "$O" "$1" <<'E'
+import json, re, sys
+hit = "none"
+for k, v in json.load(open(sys.argv[1], encoding="utf-8"))["permission"]["bash*"].items():
+    r = re.escape(k).replace(r"\*", ".*")
+    if r.endswith(r"\ .*"): r = r[:-4] + "( .*)?"
+    if re.fullmatch(r, sys.argv[2], re.S): hit = v
+print(hit)
+E
+}
+for c in 'git push --force' 'git push origin main --force-with-lease' 'git push -f' 'git push origin -f' 'git commit --no-verify -m x' 'git commit -n -m x' 'git commit -m "x" -n' 'pkill node' killall; do is "OpenCode denies: $c" "$(oc "$c")" deny; done
+for c in 'bin/mendix-gate.sh check 3' 'bash bin/row.sh' 'python3 bin/mcp-call.py read x'; do is "OpenCode allows: $c" "$(oc "$c")" allow; done  # portability-ok: a command string under test
+for c in 'git push -u origin main' 'git commit -m x' 'python3 other.py'; do is "OpenCode has no rule for: $c" "$(oc "$c")" none; done  # portability-ok: a command string under test
+is "OpenCode: our key is bash*, so a person's own bash is never replaced" "$(js "$O" 'sorted(d["permission"])')" '["bash*"]'
+if command -v opencode >/dev/null 2>&1; then
+  (cd "$d" && opencode debug config < /dev/null > "$WORK/oc.json" 2>/dev/null)
+  is "the opencode CLI loads both" "$(js "$WORK/oc.json" '[list(d["mcp"]), d["permission"]["bash*"]["git push -f *"]]')" '[["mendix"], "deny"]'
+else echo "  skip OpenCode load check (no opencode CLI here)"; fi
 is "Claude Code: the MCP tools" "$(js "$d/.claude/settings.json" 'sorted(r for r in d["permissions"]["allow"] if r.startswith("mcp__"))')" '["mcp__mendix__apply", "mcp__mendix__read"]'
 printf '{"chat.tools.terminal.autoApprove":{"OLD":true,"bin/row.sh":false}}' > "$VS"; printf '["OLD"]' > "$d/.vscode/.mxtk-autoapprove-added.json"
 bash "$TK/bin/install-harness-permissions.sh" "$d" --check >/dev/null 2>&1; is "--check sees an outdated key" "$?" 1
+"$PY" - "$O" <<'E'
+import json, sys
+d = json.load(open(sys.argv[1], encoding="utf-8")); p = d["permission"]; p["bash"] = {"bin/row.sh": "ask"}
+p["bash*"] = {"bin/gone.sh *": "allow", "make *": "allow"}; d["theme"] = "x"; json.dump(d, open(sys.argv[1], "w", encoding="utf-8"))
+E
+out="$(bash "$TK/bin/install-harness-permissions.sh" "$d" --check 2>&1)"
+is "--check names an outdated and a missing OpenCode entry" "$(printf '%s\n' "$out" | grep -c '^Outdated in opencode.json: bin/gone.sh') $(printf '%s\n' "$out" | grep -c '^Missing in opencode.json: pkill')" "1 1"
 bash "$TK/bin/install-harness-permissions.sh" "$d" >/dev/null 2>&1
 is "our old key goes, a person's false stays" "$(js "$VS" "['OLD' in $K, $K['bin/row.sh'], $K['./bin/row.sh']]")" '[false, false, true]'
 bash "$TK/bin/install-harness-permissions.sh" "$d" --check >/dev/null 2>&1; is "then --check passes" "$?" 0
+is "OpenCode: a person's rules stay and ours give way" "$(js "$O" "[d['permission']['bash'], $B['make *'], 'bin/gone.sh *' in $B, 'bin/row.sh *' in $B, './bin/row.sh *' in $B, d['theme']]")" '[{"bin/row.sh": "ask"}, "allow", false, false, true, "x"]'
 grep -q yes-always "$d/.aider.conf.yml" && bad "yes-always makes Aider refuse shell commands" || ok "Aider gets no yes-always"
 if command -v codex >/dev/null 2>&1; then
   v="$(codex execpolicy check --rules "$d/.codex/rules/ham.rules" bin/mendix-gate.sh check 3 2>/dev/null)$(codex execpolicy check --rules "$d/.codex/rules/ham.rules" python3 other.py 2>/dev/null)"  # portability-ok: a command string under test
@@ -129,6 +178,9 @@ if command -v codex >/dev/null 2>&1; then
 else echo "  skip Codex rule check (no codex CLI here)"; fi
 bash "$TK/bin/install-harness-permissions.sh" "$d" --uninstall >/dev/null 2>&1
 is "--uninstall removes the false keys and both rule files" "$(js "$VS" "[k for k in $K if k[0]=='/']") $(ls "$R" "$G" 2>/dev/null | wc -l | tr -d ' ')" "[] 0"
+is "--uninstall leaves the person's OpenCode rules and the MCP server" "$(js "$O" '[d["permission"] == {"bash": {"bin/row.sh": "ask"}, "bash*": {"make *": "allow"}}, list(d["mcp"])]')" '[true, ["mendix"]]'
+printf '{"permission":"ask"}' > "$O"; bash "$TK/bin/install-harness-permissions.sh" "$d" >/dev/null 2>&1
+is "OpenCode: a blanket ask stays first, so ours are read after it" "$(js "$O" '[list(d["permission"]), d["permission"]["*"]]')" '[["*", "bash*"], "ask"]'
 
 echo; echo "test-wire-agents: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

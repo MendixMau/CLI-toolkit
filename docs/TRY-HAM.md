@@ -16,7 +16,8 @@ like code.
 - **A machine:** Linux x64 is the proven platform. macOS and Windows (Git Bash) have install scripts but no field
   run yet ([Support matrix](../README.md#support-matrix)).
 - **An AI coding agent:** Claude Code is the one the harness is tested with. `mendix agents setup` also registers the CLI's
-  MCP server with Codex, Copilot, Gemini and Claude Desktop, but the harness has not been run on those.
+  MCP server with Codex, Copilot, Gemini and Claude Desktop, but no model has run the harness on
+  those ([what was checked](harness-field-run-2026-12.md)).
 - **JDK 25.** Mendix 11.16 and later build and run on Java 25; JDK 21 is not enough. On Linux,
   `bin/doctor.sh --install` offers it (Oracle's build, checked against its sha256, into `~/.local/share/jdk25`; Ubuntu
   24.04 has no package for it); on macOS and Windows it prints the installer to use. `init-project.sh` checks for it
