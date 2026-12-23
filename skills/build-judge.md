@@ -216,7 +216,7 @@ the BRD names = P1. Evidence: one shot per step, `works-<nn>-<role>-<step>.png`.
 | demo-polish.js | `bin/judge-video.js` | `docs/judge/video/` |
 
 ### 5. Demo video (`video`)
-Last of the six to run: write `judge.json` with `ui`, `works` and `testing` graded first, or the recorder may refuse.
+Last of the six to run: write `judge.json` with its `commit` and `ui`, `works` and `testing` graded first, or the recorder may refuse.
 Write `docs/judge/video/script.json` (format: header of `bin/judge-video.js`): the main process as each key role,
 one take per role, plus one unhappy take. Run `node bin/judge-video.js docs/judge/video/script.json`. It writes
 `<take>.webm`, an `.mp4` when ffmpeg exists (else says so) and `video.json` with steps done of steps planned per

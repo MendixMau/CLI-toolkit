@@ -2393,7 +2393,8 @@ root = os.path.dirname(os.path.dirname(prog))
 
 # --- the pre-judge gate, first half: the line, the rubric comparison, the fresh start, the status claims
 def plan_kinds():
-    """{test id: kind} of TEST-PLAN.md, the table rule of bin/journeys-run.js planRows: a Module column makes it count."""
+    """{test id: kind} of TEST-PLAN.md: tables with a Module column (bin/journeys-run.js planRows), and T- ids of a table
+    with an Id column only, kind "other" (field build, 2026-12-23: 13 of 101 planned tests stood in such a table)."""
     kinds, h = {}, None
     bare = lambda x: x.strip(" \t`*")
     for ln in rd(os.path.join(prog, "TEST-PLAN.md")).splitlines():
@@ -2404,12 +2405,13 @@ def plan_kinds():
         if h is None:
             h = [bare(x).lower() for x in c]
             continue
-        if not ("module" in h or "modules" in h) or all(re.match(r":?-+:?$", x) for x in c):
+        mod = "module" in h or "modules" in h
+        if not (mod or "id" in h) or all(re.match(r":?-+:?$", x) for x in c):
             continue
         cell = lambda name, dflt="": bare(c[h.index(name)]) if name in h and h.index(name) < len(c) else dflt
         tid = cell("id") if "id" in h else bare(c[0])
-        if tid:
-            kinds.setdefault(tid, (cell("kind").strip("-\u2013\u2014") or "journey").lower())
+        if tid and (mod or tid.startswith("T-")):
+            kinds.setdefault(tid, (cell("kind").strip("-\u2013\u2014") or ("journey" if mod else "other")).lower())
     return kinds
 
 if mode == "prejudge":
@@ -2444,9 +2446,10 @@ if mode == "prejudge":
             "'node bin/demo-coverage.js --started <run-dir or ISO time>' before any test, and explain each list that stays empty in tests/demo-coverage-skip.tsv")
     kinds = plan_kinds()
     if not kinds:
-        out("PENDING", "no test suite to count: docs/progress/TEST-PLAN.md has no table with a Module column")
+        out("PENDING", "no test suite to count: docs/progress/TEST-PLAN.md has no table with a Module or an Id column")
     # A status claim without its denominator. Read: status*.md and resume.md (project root, docs/progress) and the close file.
-    claim = re.compile(r"\ball\s+(?:[\w-]+\s+){0,2}?(?:(?:are|is)\s+)?(?:green|pass(?:es|ed|ing)?)\b|\beverything\s+(?:is\s+)?(?:green|pass(?:es|ed|ing)?)\b", re.I)
+    # Field shape (a cook-off build, 2026-12-23): "every test on the release packages is green", 3 of 100 planned tests failing.
+    claim = re.compile(r"\b(?:all|every|everything)\s+(?:[\w-]+\s+){0,6}?(?:green|pass(?:es|ed|ing)?)\b", re.I)
     bad = []
     for d in (root, prog):
         for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
@@ -2454,7 +2457,7 @@ if mode == "prejudge":
                 continue
             for i, l in enumerate(rd(os.path.join(d, f)).splitlines(), 1):
                 pairs = re.findall(r"\b(\d+)\s*(?:/|of)\s*(\d+)\b", l)
-                if (claim.search(l) and not re.search(r"\b(not|never|no|until|unless|once|when|before|if)\b", l, re.I)
+                if (claim.search(l) and not re.search(r"\b(not|never|no|until|unless|once|when|before|if|except)\b", l, re.I)
                         and not (pairs and all(a == b and int(a) for a, b in pairs))):
                     bad.append("%s:%d: %s" % (os.path.relpath(os.path.join(d, f), root).replace(os.sep, "/"), i, l.strip()[:80]))
     if bad:

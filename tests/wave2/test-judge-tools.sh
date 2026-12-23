@@ -115,7 +115,12 @@ case "$rc:$out" in 2:*REFUSED*"no pre-judge line"*) ok "V4 no pre-judge line: re
 node "$VP/bin/judge-video.js" "$VP/docs/judge/video/script.json" --validate >/dev/null 2>&1 && ok "V4 --validate is not refused" || bad "V4 --validate refused"
 printf 'pre-judge: works 9 of 9, ui 16 of 20, testing 3 of 3, 0 P1, commit 1a2b3c4\n' > "$VP/docs/progress/STAGE6-CLOSE.md"; is "V4 ui 16 of 20: refused" "the pre-judge line in"
 printf 'pre-judge: works 9 of 9, ui 20 of 20, testing 3 of 3, 0 P1, commit 1a2b3c4\n' > "$VP/docs/progress/STAGE6-CLOSE.md"; is "V4 control: a passing line may record" "may record"
-rm "$VP/docs/progress/STAGE6-CLOSE.md"; cp "$FX/sampleappa.judge.json" "$VP/docs/judge/judge.json"; is "V4 the judge, ui/works/testing graded (captured judge.json): may record" "may record"
+rm "$VP/docs/progress/STAGE6-CLOSE.md"; cp "$FX/sampleappa.judge.json" "$VP/docs/judge/judge.json"
+vg() { git -C "$VP" -c user.name=t -c user.email=t@t -c commit.gpgsign=false "$@"; }
+vg init -q; vg add -A; vg commit -qm release
+is "V4 an older judge's report (captured judge.json) merged into the build: refused" "no pre-judge line"
+node -e 'const fs=require("fs"),f=process.argv[1],j=JSON.parse(fs.readFileSync(f,"utf8"));j.commit=process.argv[2];fs.writeFileSync(f,JSON.stringify(j))' "$VP/docs/judge/judge.json" "$(vg rev-parse HEAD)"
+is "V4 the judge of this commit, ui/works/testing graded: may record" "may record"
 rm "$VP/docs/judge/judge.json"; printf '# P\n\nBuild type: poc\n' > "$VP/PROJECT.md"; is "V4 a POC has no Stage 6 gate: may record" "may record"
 
 # A1: the port/password block is written once and replaced on a second write; the package's own lines stay.

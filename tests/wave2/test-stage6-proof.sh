@@ -18,7 +18,7 @@ bad() { FAIL=$((FAIL+1)); echo "  FAIL - $1"; [ -n "${2:-}" ] && echo "         
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/stage6-proof.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 
-g() { local d="$1"; shift; git -C "$d" -c user.name=t -c user.email=t@example.invalid -c commit.gpgsign=false -c core.autocrlf=false "$@"; }
+g() { local d="$1"; shift; git -C "$d" -c user.name=t -c user.email=t@t -c commit.gpgsign=false -c core.autocrlf=false "$@"; }
 # mk <name>: a Mendix CLI project at Stage 6 with a clean, fresh proof. Variants edit it afterwards.
 # GATE-LOG last row 2026-11-09 10:00:00 local; results at 2026-11-09 11:00:00 local, so fresh.
 mk() {
@@ -232,9 +232,14 @@ suite() {
 d="$(mk pjsuiteshort)"; suite "$d" close-short; verdict "$d"
 expect "10e captured run, restart proof never ran and no proof line names it: fails with the suite counts" 1 'journey 10/10, testflow 1/1, restart 0/1'
 d="$(mk pjsuitefull)"; suite "$d" close-full; verdict "$d"; expect "10f control: the captured full run passes" 0 'journey 10/10, testflow 1/1, restart 1/1'
+# The header of a field plan's second table (cook-off build, 2026-12-23): its tests count too, though it has no Module column.
+printf '\n| Id | Test | Command |\n|---|---|---|\n| T-101 | Seven journeys | `node tests/journeys-e2e.js` |\n' >> "$d/docs/progress/TEST-PLAN.md"; verdict "$d"
+expect "10f a planned test in a table with no Module column, never run: fails and is counted" 1 'restart 1/1, other 0/1. T-101 has no record'
 d="$(mk pjchanged)"; echo changed > "$d/app/App.mpr"; g "$d" commit -qam fix; verdict "$d"; expect "10g app changed after the pre-judge commit: fails" 1 'the app changed after the pre-judge commit'
 d="$(mk pjdocs)"; echo note > "$d/docs/progress/note.md"; g "$d" add -A; g "$d" commit -qm docs; verdict "$d"; expect "10g control: a docs commit after it passes" 0 'pre-judge gate passed'
 d="$(mk pjclaim)"; printf 'Tests: all green\n' > "$d/status.md"; verdict "$d"; expect "10h 'all green' without counts in status.md fails" 1 'status.md:1: Tests: all green'
+# Captured: the status line of a cook-off build at its Stage 6 close (2026-12-23), 3 of 100 planned tests failing.
+printf '**Now (2026-12-23, 04:25 UTC):** Stages P, 0, 2, 3 and 4 pass; Stage 1 is waived as the runbook prescribes. Stage 5, the build, is done. Stage 6: every test on the release packages is green (`docs/progress/STAGE6-CLOSE.md`).\n' > "$d/status.md"; verdict "$d"; expect "10h the captured 'every test ... is green' fails" 1 "'all green' claim(s) without N/N"
 printf 'Tests: all green: journey 1/1, lock 1/1\nNot all green yet on 11-08\n' > "$d/status.md"; verdict "$d"; expect "10h control: with counts, or negated, passes" 0 'pre-judge gate passed'
 printf 'All tests pass: journey 26/29\n' > "$d/status.md"; verdict "$d"; expect "10h 'all pass' over 26/29 fails" 1 'All tests pass: journey 26/29'
 d="$(mk pjcov)"; cp "$MC/../demo-coverage/pr-lean2.txt" "$d/docs/progress/demo-coverage.txt"; verdict "$d"; expect "10i captured coverage report with no fresh-start proof fails" 1 'not measured on a proven fresh start'
