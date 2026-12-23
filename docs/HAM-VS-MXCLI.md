@@ -175,5 +175,5 @@ Neither CLI decides whether an app is done. These pieces did that in the field b
   been fixed. A fair current A/B has not been run.
 - **Time goes after the gates.** Independent review rounds took longer than the first build: ≈ 13.75 h after A's
   first release candidate. More gate speed will not shorten that. Better review bars will.
-- **Gaps that matter for a real project:** Marketplace by hand, no lint, no unit-test runner, HSQLDB for `app run`, a
+- **Gaps that matter for a real project:** Marketplace by hand, no lint, HSQLDB for `app run`, a
   beta CLI (field-proven on 0.0.7-beta, smoke-tested on the pinned 0.0.11-beta), and only Linux field-proven.

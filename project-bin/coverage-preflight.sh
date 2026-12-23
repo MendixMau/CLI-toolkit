@@ -226,6 +226,9 @@ CLAIMS_DIAG_FILE="$TMPD/claims-diag.tsv"
 LEDGER="$(find_ledger || true)"
 BRDS="$(find_brds)"
 PLANS="$(find_plans)"
+# Both are one path per line, and are only ever split on the newline: a BRD_FILE under "My Project"
+# split on its space and the engine was handed "Project/..." ("BRD not found").
+NL=$'\n'; IFS="$NL"
 NBRD=0; [ -n "$BRDS" ] && NBRD=$(printf '%s\n' "$BRDS" | grep -c .)
 CLAIMS=""
 : > "$CLAIMS_DIAG_FILE"
@@ -431,7 +434,7 @@ if [ -d "$LEDGER" ]; then
     command -v jq >/dev/null 2>&1 && jq -r '.id? // empty | strings' "$1" 2>/dev/null | tr -d '\r'
     return 0
   }
-  NMEAS=0; OTHERS=""
+  NMEAS=0; OTHERS=""; NOTHERS=0
   for b in $BRDS; do
     bid="$(basename "$b" .brd.json)"; lf=""
     for k in $(brd_keys "$b"); do [ -f "$LEDGER/$k.md" ] && { lf="$LEDGER/$k.md"; break; }; done
@@ -440,10 +443,9 @@ if [ -d "$LEDGER" ]; then
       # shellcheck disable=SC2086
       "$ENGINE" $ENGINE_ARGS "$b" "$lf" || raise_rc $?
     else
-      OTHERS="$OTHERS $bid"
+      OTHERS="$OTHERS $bid"; NOTHERS=$((NOTHERS + 1))
     fi
   done
-  NOTHERS=0; [ -n "$OTHERS" ] && NOTHERS=$(printf '%s\n' $OTHERS | grep -c .)
   # A ledger file named after no BRD is only knowable when every BRD was discovered — with a
   # single BRD passed in, the directory's other files are simply not this run's business.
   ORPHANS=""
@@ -475,7 +477,7 @@ else
   # project-wide ledger, and so is a per-module one whose prefixes name no BRD (the engine then
   # reports them PHANTOM). Leaves of a shared BRD that another module claims still read
   # UNCLAIMED here: judging across all ledgers is a separate decision (#543 option 2).
-  SCOPED=0; MEAS_BRDS="$BRDS"; OTHERS=""
+  SCOPED=0; MEAS_BRDS="$BRDS"; OTHERS=""; NOTHERS=0
   if [ -n "$MODULE" ] && { [ "$LEDGER" = "$LEDGER_CANON" ] || [ "$LEDGER" = "$LEDGER_FLAT" ]; } && [ "$NBRD" -gt 1 ]; then
     PTRS="$(awk '
       function trim(s) { gsub(/[\140]/, "", s); gsub(/^[ \t]+|[ \t]+$/, "", s); return s }
@@ -493,7 +495,7 @@ else
         for id in "$bb" "${bb%%-*}" $(jq -r '.id? // empty | strings' "$b" 2>/dev/null | tr -d '\r'); do
           case "$PREFIXES" in *" $id "*) hit=1; break ;; esac
         done
-        if [ "$hit" -eq 1 ]; then _meas="$_meas $b"; else OTHERS="$OTHERS $bb"; fi
+        if [ "$hit" -eq 1 ]; then _meas="$_meas${_meas:+$NL}$b"; else OTHERS="$OTHERS $bb"; NOTHERS=$((NOTHERS + 1)); fi
       done
       [ -n "$_meas" ] && { SCOPED=1; MEAS_BRDS="$_meas"; }
     fi
@@ -506,7 +508,6 @@ else
     "$ENGINE" $ENGINE_ARGS "$b" "$LEDGER" || raise_rc $?
   done
   if [ "$SCOPED" -eq 1 ]; then
-    NOTHERS=0; [ -n "$OTHERS" ] && NOTHERS=$(printf '%s\n' $OTHERS | grep -c .)
     echo ""
     echo "  module ledger: $NMEAS of $NBRD BRD(s) measured against $LEDGER (the BRDs its pointers name);"
     echo "  $NOTHERS BRD(s) it does not claim (another module's, not measured):${OTHERS:- none}"

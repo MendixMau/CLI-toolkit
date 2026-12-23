@@ -234,7 +234,8 @@ integrity	test	project	path	docs/progress/integrity.txt	yes	no	6	skills/data-int
 prototype-look	review	project	names	design/ui-reviews/prototype-look-*.html	yes	yes	3	skills/design-artifacts.md	migration,requirements,existing-app-change
 
 # resume (#44): docs/progress/RESUME.md is scaffolded at init and overwritten by the closing session; two field
-# builds finished with the scaffold in place. PENDING while it still holds the scaffold's sentence, from Stage 6.
+# builds finished with the scaffold in place. PENDING while it still holds the scaffold's sentence, from Stage 6
+# or once docs/progress/STAGE6-CLOSE.md exists, whatever the readout says.
 resume	build	project	path	docs/progress/RESUME.md	no	no	6	skills/close-the-loop.md	migration,requirements,existing-app-change
 
 # must-haves owes, per module, the ticked list in skills/must-haves.md: the build-type-independent

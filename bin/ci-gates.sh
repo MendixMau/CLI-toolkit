@@ -153,16 +153,19 @@ execs=0
 # Script dirs: mdlsource/ at the root, plus one per app in a multi-app project (apps/<App>/mdlsource/,
 # through the multi-app resolver mxtk_apps when this toolkit has it, else the apps/*/ glob). A field
 # copy kept all 234 of its scripts per app, and the root-only count said 0.
-dirs="$ROOT/mdlsource"
+# An array: a project path with a space split into non-dirs, and the count read 0 ("no model work").
+dirs=("$ROOT/mdlsource")
 appdirs="$( ( PROJECT_ROOT="$ROOT"; . "$TOOLKIT_ROOT/project-bin/_common.sh" >/dev/null 2>&1
               type mxtk_apps >/dev/null 2>&1 && mxtk_apps "$ROOT" 2>/dev/null | cut -f2 ) < /dev/null 2>/dev/null )"
 if [ -n "$appdirs" ]; then
-  for m in $appdirs; do case "$m" in /*) d="${m%/*}" ;; *) d="$ROOT/${m%/*}" ;; esac; dirs="$dirs $d/mdlsource"; done
+  while IFS= read -r m; do case "$m" in /*) d="${m%/*}" ;; *) d="$ROOT/${m%/*}" ;; esac; dirs+=("$d/mdlsource"); done <<EOF
+$appdirs
+EOF
 else
-  for d in "$ROOT"/apps/*/mdlsource; do [ -d "$d" ] && dirs="$dirs $d"; done
+  for d in "$ROOT"/apps/*/mdlsource; do [ -d "$d" ] && dirs+=("$d"); done
 fi
 scripts=0
-for d in $dirs; do
+for d in "${dirs[@]}"; do
   [ -d "$d" ] || continue
   scripts=$((scripts + $(find "$d" -name '*.mdl' ! -path '*/gallery/*' 2>/dev/null | wc -l | tr -d ' ')))
 done

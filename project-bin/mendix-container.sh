@@ -22,7 +22,7 @@
 #      .mendix-port, MENDIX_CONTAINER_OUT (default "5433 8185 8081 8091"), MENDIX_LINUX_CLI, MENDIX_LINUX_HOME.
 # Exit: up 0 running · down 0 · status 0 running, 3 not · 2 usage.
 root=$(cd "$(dirname "$0")/.." && pwd)
-name=$(basename "$root")
+name=$(basename "$root" | LC_ALL=C tr -c 'A-Za-z0-9_.\n-' '-')  # Docker refuses a name with a space ("My App" -> ham-My-App); same rule in mendix-linux
 c=${MENDIX_CONTAINER:-ham-$name}
 os=$(uname -s)
 E=${MENDIX_ENGINE_DIR:-$HOME/Mendix/engine}
