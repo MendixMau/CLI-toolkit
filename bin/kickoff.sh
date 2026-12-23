@@ -32,8 +32,9 @@
 # runbook.md → Entry Modes, "Mode changes are decisions"), recorded by a person, not a re-run.
 # (init-project.sh's `Build type: full` default line is not a declaration: it is replaced.)
 #
-# --answers <file>: one answer per line, `Q<N>: <text>` or `<N>: <text>` (N = 2-8, 10-15; Q1, Q9 and
-# Q16 come from the flags); blank lines and #-comments ignored.
+# --answers <file>: one answer per line, `Q<N>: <text>` or `<N>: <text>` (N = 2-8, 10, 12-15; Q1, Q9 and
+# Q16 come from the flags; Q11 is retired, taken only for an older intake that still asks it); blank lines and
+# #-comments ignored.
 #
 # Exit: 0 written (or nothing to change) · 2 usage: an unknown flag or value, with the accepted list,
 #       or no init-project.sh scaffold · 3 refused: it would change a declared mode.
@@ -83,7 +84,8 @@ case "$BY" in *"|"*|*"("*|*")"*) die2 "--by must not contain '|', '(' or ')' (it
 
 case "$MODE" in
   poc) ENTRY="poc" ;; requirements-driven) ENTRY="requirements-driven" ;; migration) ENTRY="migration" ;;
-  change) ENTRY="Change an existing app" ;;   # verbatim, as intake Q1 asks it to be recorded
+  change) ENTRY="Change an existing app"      # still written for an older project; intake Q1 no longer offers it
+    echo "kickoff: --mode change is not ported to this fork: use requirements-driven, scoped to the change (skills/mendixcli-existing-app.md)" >&2 ;;
 esac
 TODAY="$(date -u +%Y-%m-%d)"
 
@@ -97,8 +99,9 @@ if [ -n "$ANSWERS" ]; then
       n="${BASH_REMATCH[1]}"; v="${BASH_REMATCH[2]}"; n=$((10#$n))
       case "$n" in
         1|9|16) die2 "--answers line '$line': Q$n is set by $( [ "$n" = 1 ] && echo --mode || { [ "$n" = 9 ] && echo --interview || echo --build-type; } )" ;;
-        2|3|4|5|6|7|8|10|11|12|13|14|15) eval "ANS_$n=\$v" ;;
-        *) die2 "--answers line '$line': no intake question $n (questions 2-8 and 10-15)" ;;
+        11) grep -q '^## 11\. ' "$INTAKE" || die2 "--answers line '$line': question 11 (exec approval) is retired; delete the line"; ANS_11="$v" ;;
+        2|3|4|5|6|7|8|10|12|13|14|15) eval "ANS_$n=\$v" ;;
+        *) die2 "--answers line '$line': no intake question $n (questions 2-8, 10 and 12-15)" ;;
       esac
     else
       die2 "--answers line not understood: '$line' — write 'Q<N>: <answer>'"
@@ -296,6 +299,7 @@ default_for() {
 }
 UNASKED=""
 for n in 2 3 4 5 6 7 8 10 11 12 13 14 15; do
+  [ "$n" != 11 ] || grep -q '^## 11\. ' "$TMP/intake" || continue   # retired; an older intake may still ask it
   eval "a=\${ANS_$n:-}"
   if [ -n "$a" ]; then mark "$n" "$ANS: $a" 1; continue; fi
   if [ "$BUILD" = poc ]; then mark "$n" "$POC_MARK" 0; continue; fi
