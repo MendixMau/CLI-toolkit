@@ -187,8 +187,9 @@ cancellation as an interrupting event sub-process (§3). Before flagging a missi
 as often as needed, or not at all, so the order of the flow no longer enforces a business rule. Before
 you use one, write the invariants down (who may act, four-eyes, which outcomes are allowed in which
 state) and enforce each one in the task logic or its access rules, not in the shape. It is off by default
-(a Studio Pro preference; with it off, a model that holds one gives consistency errors), and it is not
-tried on the Mendix CLI: probe the form and a build before a design depends on it. Sources:
+(a Studio Pro preference; with it off, Studio Pro reports consistency errors on a model that holds one). On
+the Mendix CLI route nobody has tried it, and it is unknown whether `mendix app check` or MxBuild reports
+the same errors: probe the form, the check and a build before a design depends on it. Sources:
 [release notes](https://docs.mendix.com/releasenotes/studio-pro/11.18/),
 [Ad-Hoc Sub-Processes](https://docs.mendix.com/refguide/workflow-ad-hoc-sub-processes/).
 

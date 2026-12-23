@@ -114,8 +114,9 @@ Run it at Stage 3 against the **drawn** diagram, and again at Stage 5 against th
 **Row 11 decides how many workflows exist, so do it first.** One pool is one workflow — a
 three-pool source built as one workflow is a different application. A lane is a targeting
 statement, not a picture: carry its name into row 5 as the requirement sentence. Elements Mendix
-cannot express at all (event-based and complex gateways, embedded/transaction/ad-hoc subprocesses,
-terminate end, multiple events) are `fit-gap.md` redesigns at Stage 3, never approximations at
+cannot express at all (event-based and complex gateways, embedded/transaction subprocesses,
+ad-hoc subprocesses before Mendix 11.18 (beta from there, `workflow-structure-rules.md` §4), terminate
+end, multiple events) are `fit-gap.md` redesigns at Stage 3, never approximations at
 build time — §13 has the table and the two that cost most.
 
 **Row 5 is the one that bites, so read §6 before you fill it.** If the assignee is *data on the
