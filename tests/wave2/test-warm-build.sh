@@ -12,7 +12,9 @@
 #   W6 another build holds the server: cold                    W7 idle: the server stops itself
 #   W8 no memory for a server: cold                            W9 the keeper is told to stop (TERM): no server stays
 #   W10 the server says Busy (a killed gate's build still runs), W11 it hangs: it is gone before the cold build starts,
-#       cold decides, and the next build gets a new server
+#       cold decides, and the next build gets a new server   W12 a bad idle time: cold at once
+#   W13 it writes a package and says Failure: cold decides    W14 the app moves to another Mendix version, or JAVA_HOME
+#       changes: the old server goes, a new one starts with the right MxBuild and Java
 set -uo pipefail
 PB="$(cd "${1:-$(dirname "$0")/../../project-bin}" && pwd)"
 case "$(uname -s)" in Linux|Darwin) ;; *) echo "SKIP: a kept MxBuild is Linux and macOS only (the gate builds cold here)"; exit 0 ;; esac
@@ -31,7 +33,7 @@ cat > "$W/tc/modeler/mxbuild" <<PYEOF
 #!$(command -v "$PY")
 import http.server, json, os, sys, time
 port = int([a for a in sys.argv if a.startswith('--port=')][0][7:]); W = '$W'
-open(W + '/servers', 'a').write('%d %d\n' % (os.getpid(), port))
+open(W + '/servers', 'a').write('%d %d %s %s\n' % (os.getpid(), port, sys.argv[0], [a for a in sys.argv if a.startswith('--java-home=')][0][12:]))
 class H(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_POST(self):
@@ -42,6 +44,7 @@ class H(http.server.BaseHTTPRequestHandler):
         if word == 'bad': a = {'problems': [{'severity': 'Error', 'name': 'CE0117'}], 'status': 'Failure'}
         elif not q.get('mdaFilePath'): a = {'status': 'Failure', 'message': "The output should be specified for target 'portable-app-package'."}  # captured
         elif word == 'warm-busy': a = {'status': 'Busy'}
+        elif word == 'warm-fails': open(q['mdaFilePath'], 'w').write('warm half'); a = {'status': 'Failure', 'message': 'stopped half way'}
         elif word == 'warm-lies': a = 'Success'
         else: open(q['mdaFilePath'], 'w').write('warm ' + word); a = {'problems': [], 'status': 'Success'}
         b = json.dumps(a).encode(); self.send_response(200); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
@@ -51,7 +54,7 @@ cat > "$W/stub/mendix" <<STUB
 #!/bin/sh
 case "\$*" in
   --help) echo "  app build   Build a package"; echo "  app check   Check"; exit 0 ;;
-  "toolchain list"*) echo "warning 11.17  none  not here"; echo "ok      11.18  Mendix 11.18.0   at $W/tc, from $W/toolchains.txt"; exit 0 ;;
+  "toolchain list"*) echo "warning 11.17  none  not here"; echo "ok      11.18  Mendix 11.18.0   at $W/tc, from $W/toolchains.txt"; echo "ok      11.19  Mendix 11.19.0   at $W/tc2, from $W/toolchains.txt"; exit 0 ;;
 esac
 for a do o=\$a; done
 case "\$*" in *app.zip*) ;; *) exit 0 ;; esac
@@ -60,7 +63,7 @@ echo "cold, server \$s" >> "$W/colds"; w=\$(cat "$A/App.word")
 [ "\$w" = bad ] && { echo 'error CE0117: broken'; exit 9; }
 echo "cold \$w" > "\$o"
 STUB
-chmod +x "$W/jdk/bin/java" "$W/tc/modeler/mxbuild" "$W/stub/mendix"
+chmod +x "$W/jdk/bin/java" "$W/tc/modeler/mxbuild" "$W/stub/mendix"; cp -Rp "$W/tc" "$W/tc2"; cp -Rp "$W/jdk" "$W/jdk2"
 green() { grep -q "^GATE build PASS" <<<"$out"; }  # not rc: the release strip refuses these stand-in packages
 gate() {  # gate <word> <row> [VAR=x]...: sets out, rc, pkg (what the package holds), colds, servers
   echo "$1" > "$A/App.word"; row=$2; shift 2; : > "$W/colds"
@@ -97,4 +100,11 @@ for c in "W10 Busy:warm-busy" "W11 hangs:warm-hangs"; do
   t "${c%:*}: server gone, then cold decides" 'green && [ "$pkg" = "cold ${c#*:}" ] && [ "$(cat "$W/colds")" = "cold, server gone" ] && [ $servers = $n ] && [ $s1 -lt 30 ]'
   gate good12 15; t "${c%:*}: next build, a new server" 'green && [ "$pkg" = "warm good12" ] && [ $colds = 0 ] && [ $servers = $((n+1)) ]'
 done
+gate warm-fails 16; t "W13 package written, but Failure: cold decides" 'green && [ "$pkg" = "cold warm-fails" ] && grep -q "building cold: .*stopped half way" <<<"$out"'
+gate good13 17; n=$servers; old="$(tail -1 "$W/servers" | cut -d' ' -f1)"
+now() { [ "$(tail -1 "$W/servers" | cut -d' ' -f3-)" = "$1" ] && ! kill -0 "$old" 2>/dev/null; }  # what the newest server runs on, and the one before is gone
+"$PY" -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); c.execute(\"update _MetaData set _ProductVersion='11.19.0'\"); c.commit()" "$A/App.mpr"
+gate good14 18; t "W14 other Mendix version: a new server, on that MxBuild" 'green && [ "$pkg" = "warm good14" ] && [ $servers = $((n+1)) ] && now "$W/tc2/modeler/mxbuild $W/jdk"'
+old="$(tail -1 "$W/servers" | cut -d' ' -f1)"
+gate good15 19 JAVA_HOME="$W/jdk2"; t "W14 other JAVA_HOME: a new server, on that Java" 'green && [ "$pkg" = "warm good15" ] && [ $servers = $((n+2)) ] && now "$W/tc2/modeler/mxbuild $W/jdk2"'
 echo "PASS=$P FAIL=$F"; [ "$F" = 0 ]
