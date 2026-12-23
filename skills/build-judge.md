@@ -269,4 +269,4 @@ the fix it hoped for.
 work off the leftover P3s meanwhile, on one server branch (`(create-branch! 'h-polish)`, applies with that branch) with
 their scripts committed, because the branch is lost when the server stops. NOT DEMO-READY: merge it with the judge's P1
 and P2 as one batch. DEMO-READY: ship the judged package; the branch waits for the next release, because merging it
-makes a commit nobody judged (new release build, final LOOK and judge).
+makes a commit nobody judged (new release build, final LOOK, pre-judge gate and judge).

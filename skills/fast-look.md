@@ -99,7 +99,9 @@ review rounds run one after another, each with its own build, restart and suite.
    for each, and the joined `final-look-<date>.html` (every part's `Reviewer:` and proof lines verbatim, the shell's too, one
    `VALID AT`, the summed `Open totals` last). A first wave that met those conditions and ended at 0 and 0 is already that
    pass. A P1 or P2 it finds: the next round if R allows, else as step 7.
-9. **The judge** comes after it. Its verdicts do not count in R: each NOT DEMO-READY is one batch, step 6 once, step 8, a new judge.
+9. **The pre-judge gate** (`build-judge.md`) on the same commit, by agents that did not build the app; **then the judge**. Neither
+   counts in R: each pre-judge shortfall or NOT DEMO-READY is one batch, step 6 once, step 8, the pre-judge gate again (Stage 6
+   fails when the app changed after its commit), a new judge.
 10. **Log** in `docs/progress/METRICS.md`: `review-tail: freeze <UTC>, RC <UTC>, DEMO-READY <UTC>, rounds <n>, judges <n>,
     reviewers <n>, P1/P2 per round <a/b, c/d>`. That this saves hours is an estimate until a build logs it (hours after RC, rounds).
 
