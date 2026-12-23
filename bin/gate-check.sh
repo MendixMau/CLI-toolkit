@@ -2589,7 +2589,7 @@ last_change = None
 # repo) packages and starts the model it is given; it writes nothing to the model. Its build and
 # package-start rows are not a model change, so they do not make the tests before them stale.
 # Every model change is followed by a check row of its own (mendixcli-build-loop.md: check after
-# EVERY row), and those still count. Field: SampleAppA and Dispute re-ran full suites only because
+# EVERY row), and those still count. Field: SampleAppA and SampleAppE re-ran full suites only because
 # the release build's row was newer than the tests.
 release_re = re.compile(r"^(?:[^:\s]+:)?release$", re.I)
 for ln in rd(os.path.join(prog, "GATE-LOG.tsv")).splitlines()[1:]:
@@ -4510,7 +4510,7 @@ for stage in "${STAGE_NAMES[@]}"; do
   esac
   # final-look re-read (round 4, composition review). The obligation check ran before the stage
   # gates, against the register's Current stage line, which only a full run rewrites, at its end:
-  # SampleAppA and Dispute printed "final-look NOT YET DUE — the register's Current stage is 5" above
+  # SampleAppA and SampleAppE printed "final-look NOT YET DUE — the register's Current stage is 5" above
   # "Current stage in PROJECT.md: Stage 6". When this run's gates put the project at Stage 6 or
   # later (P-5 all PASS/WAIVED/MANUAL and Stage 6 not PENDING — the derivation the readout below
   # uses), the final-look row is evaluated again at that stage, before the RELEASE CANDIDATE line.

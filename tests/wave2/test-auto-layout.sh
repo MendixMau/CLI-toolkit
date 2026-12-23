@@ -43,11 +43,11 @@ grep -q 'at Stage 6 start before the final build and test runs, the lead runs `b
 grep -q 'layout-microflow!.*layout-domain-model!.*MML5002' "$TK/skills/mendixcli-idioms.md" && ok "A2 idiom row: both procedures + the Marketplace refusal" || bad "A2 no idiom row"
 
 # A3: the captures say what the gate relies on
-grep -q '(saved saved)' "$FX/run-blank-first.txt" && grep -q '(saved saved)' "$FX/run-fleetfield-rerun.txt" \
+grep -q '(saved saved)' "$FX/run-blank-first.txt" && grep -q '(saved saved)' "$FX/run-sampleappc-rerun.txt" \
   && ok "A3 captured PASS runs end in (saved saved)" || bad "A3 captures lack (saved saved)"
 grep -q 'not-saved' "$FX/run-errors-not-saved.txt" && ! grep -q '(saved ' "$FX/run-errors-not-saved.txt" \
   && ok "A3 captured run with errors: not-saved, no (saved ...)" || bad "A3 error capture"
-grep -q '(revisions 0 0)' "$FX/run-fleetfield-rerun.txt" && ok "A3 captured re-run changed nothing (idempotent)" || bad "A3 re-run capture changed something"
+grep -q '(revisions 0 0)' "$FX/run-sampleappc-rerun.txt" && ok "A3 captured re-run changed nothing (idempotent)" || bad "A3 re-run capture changed something"
 b="$(tr -cd '(' < "$FX/positions-ACT_Posting_Retry-before.txt" | wc -c)"; a="$(tr -cd '(' < "$FX/positions-ACT_Posting_Retry-after.txt" | wc -c)"
 [ "$a" = "$b" ] && ! cmp -s "$FX/positions-ACT_Posting_Retry-before.txt" "$FX/positions-ACT_Posting_Retry-after.txt" \
   && ok "A3 ACT_Posting_Retry: same $((b-1)) objects, new positions" || bad "A3 positions capture ($b vs $a)"
@@ -74,7 +74,7 @@ G() { MENDIX_BIN="$WORK/stub/mendix-linux" AL_DIR="$WORK" sh "$WORK/p/bin/mendix
 
 for lay in . app; do
   mk "$lay"
-  out="$(AL_CHECK="$FX/check-fleetfield-after.txt" AL_RUN="$FX/run-blank-first.txt" G layout m1)"; rc=$?
+  out="$(AL_CHECK="$FX/check-sampleappc-after.txt" AL_RUN="$FX/run-blank-first.txt" G layout m1)"; rc=$?
   [ "$rc" = 0 ] && case "$out" in *"GATE layout PASS: (flows 1) (domain-models 0) (errors ())"*"; saved"*"GATE check PASS"*) true ;; *) false ;; esac \
     && ok "A4[$lay] layout PASS, result named, saved, then check" || bad "A4[$lay] PASS path (rc $rc): $out"
   grep -q $'m1\tlayout\tPASS' "$WORK/p/docs/progress/GATE-LOG.tsv" && ok "A4[$lay] GATE-LOG has the layout line" || bad "A4[$lay] no GATE-LOG line"
@@ -82,13 +82,13 @@ for lay in . app; do
     && ok "A4[$lay] the run saves only without errors; domain models off by default" || bad "A4[$lay] run script: $(tail -2 "$WORK/stdin.scm")"
 
   mk "$lay"
-  out="$(AL_CHECK="$FX/check-fleetfield-after.txt" AL_RUN="$FX/run-fleetfield-rerun.txt" G layout m1b)"; rc=$?
+  out="$(AL_CHECK="$FX/check-sampleappc-after.txt" AL_RUN="$FX/run-sampleappc-rerun.txt" G layout m1b)"; rc=$?
   [ "$rc" = 0 ] && [ -e "$WORK/ran" ] && [ "$(wc -l < "$WORK/p/docs/progress/GATE-LOG.tsv")" -le 1 ] && case "$out" in *"layout: PASS (no change)"*) true ;; *) false ;; esac \
     && case "$out" in *"GATE check"*) false ;; *) true ;; esac \
     && ok "A4[$lay] (revisions 0 0): PASS (no change), no check, no GATE-LOG row (Stage 6 proofs stay fresh)" || bad "A4[$lay] no-change (rc $rc): $out"
 
   mk "$lay"
-  out="$(AL_CHECK="$FX/check-fleetfield-after.txt" AL_RUN="$FX/run-unbound.txt" G layout m1c)"; rc=$?
+  out="$(AL_CHECK="$FX/check-sampleappc-after.txt" AL_RUN="$FX/run-unbound.txt" G layout m1c)"; rc=$?
   [ "$rc" = 0 ] && [ "$(wc -l < "$WORK/p/docs/progress/GATE-LOG.tsv")" -le 1 ] && case "$out" in *"layout: SKIP (needs Mendix CLI 0.0.7-beta+"*) true ;; *) false ;; esac \
     && ok "A4[$lay] CLI without layout-microflow!: SKIP, exit 0, no GATE-LOG row" || bad "A4[$lay] unbound (rc $rc): $out"
 
@@ -97,23 +97,23 @@ for lay in . app; do
   [ "$rc" = 2 ] && [ ! -e "$WORK/ran" ] && case "$out" in *"GATE layout COULD NOT RUN"*) true ;; *) false ;; esac \
     && ok "A4[$lay] check could not open the model: COULD NOT RUN, exit 2, not 'errors'" || bad "A4[$lay] could-not-run (rc $rc): $out"
   mk "$lay"
-  out="$(AL_CHECK="$FX/check-fleetfield-after.txt" AL_CHECK_RC=2 AL_RUN="$FX/run-blank-first.txt" G layout m1e)"; rc=$?
+  out="$(AL_CHECK="$FX/check-sampleappc-after.txt" AL_CHECK_RC=2 AL_RUN="$FX/run-blank-first.txt" G layout m1e)"; rc=$?
   [ "$rc" = 2 ] && [ ! -e "$WORK/ran" ] && case "$out" in *"COULD NOT RUN: mendix check exit 2"*) true ;; *) false ;; esac \
     && ok "A4[$lay] check exit 2: COULD NOT RUN, exit 2" || bad "A4[$lay] check exit 2 (rc $rc): $out"
 
   mk "$lay"
-  out="$(AL_CHECK="$FX/check-errors.txt" AL_CHECK_RC=1 AL_RUN="$FX/run-fleetfield-rerun.txt" G layout m2)"; rc=$?
+  out="$(AL_CHECK="$FX/check-errors.txt" AL_CHECK_RC=1 AL_RUN="$FX/run-sampleappc-rerun.txt" G layout m2)"; rc=$?
   [ "$rc" = 1 ] && [ ! -e "$WORK/ran" ] && case "$out" in *"GATE layout REFUSED"*"nothing applied"*) true ;; *) false ;; esac \
     && ok "A4[$lay] check errors before: REFUSED, no run, exit 1" || bad "A4[$lay] refusal (rc $rc): $out"
 
   mk "$lay"
-  out="$(AL_CHECK="$FX/check-fleetfield-after.txt" AL_RUN="$FX/run-errors-not-saved.txt" G layout m3)"; rc=$?
+  out="$(AL_CHECK="$FX/check-sampleappc-after.txt" AL_RUN="$FX/run-errors-not-saved.txt" G layout m3)"; rc=$?
   [ "$rc" = 1 ] && case "$out" in *"GATE layout FAIL"*"nothing saved"*) true ;; *) false ;; esac \
     && ok "A4[$lay] a run that left errors: FAIL, exit 1" || bad "A4[$lay] not-saved path (rc $rc): $out"
 done
 
 mk app; printf '#!/bin/sh\nexit 0\n' > "$WORK/p/bin/mendix-serve.sh"
-out="$(AL_CHECK="$FX/check-fleetfield-after.txt" AL_RUN="$FX/run-fleetfield-rerun.txt" G layout m4)"; rc=$?
+out="$(AL_CHECK="$FX/check-sampleappc-after.txt" AL_RUN="$FX/run-sampleappc-rerun.txt" G layout m4)"; rc=$?
 [ "$rc" = 2 ] && [ ! -e "$WORK/ran" ] && case "$out" in *"MCP server holds the project"*"layout --body"*) true ;; *) false ;; esac \
   && ok "A5 server holds the project: exit 2, points to layout --body, no run" || bad "A5 server (rc $rc): $out"
 out="$(G layout --body)"
@@ -122,7 +122,7 @@ case "$out" in *"(define la-domain-models #f)"*) ok "A5 --body: domain models of
 case "$(G layout --body --domain-models)" in *"(define la-domain-models #t)"*) ok "A5 --body --domain-models: on" ;; *) bad "A5 --domain-models" ;; esac
 
 mk app; : > "$WORK/p/app/modeler-merge-marker"
-out="$(AL_CHECK="$FX/check-fleetfield-after.txt" AL_RUN="$FX/run-fleetfield-rerun.txt" G layout m5)"; rc=$?
+out="$(AL_CHECK="$FX/check-sampleappc-after.txt" AL_RUN="$FX/run-sampleappc-rerun.txt" G layout m5)"; rc=$?
 [ "$rc" = 1 ] && [ ! -e "$WORK/ran" ] && case "$out" in *"GATE layout FAIL: unresolved merge"*) true ;; *) false ;; esac \
   && ok "A6 merge marker: FAIL before any run" || bad "A6 merge marker (rc $rc): $out"
 
@@ -171,7 +171,7 @@ out="$(AL_BUILD="$F11/build-no-toolchain.txt" G11 build n7)"; rc=$?
   && ! printf '%s\n' "$out" | grep -qE 'MENDIX_ENGINE=11.17|no MxBuild 11.18.0' \
   && ok "A7 0.0.11 build without MxBuild: hint names 11.18.0, 11.17.1 for 11.17 apps and the 11.17.0 refusal, no 11.17 workaround" || bad "A7 build hint (rc $rc): $out"
 # the 0.0.7 stand-in above got the 0.0.7 name: the shell rewrote (diagnostics m ...) to (diagnostics-of m ...)
-mk app; AL_CHECK="$FX/check-fleetfield-after.txt" AL_RUN="$FX/run-blank-first.txt" G layout n6 >/dev/null
+mk app; AL_CHECK="$FX/check-sampleappc-after.txt" AL_RUN="$FX/run-blank-first.txt" G layout n6 >/dev/null
 grep -q "(length (diagnostics-of m 'error))" "$WORK/stdin.scm" && ok "A7 0.0.7 gets (diagnostics-of m 'error)" || bad "A7 0.0.7 script: $(grep -o '(diagnostics[^ ]* m' "$WORK/stdin.scm")"
 
 # A8: captured on 0.9.0-beta (fixtures/auto-layout/cli-0.9): one imported module ended the old run; now it is skipped by name
