@@ -160,5 +160,7 @@ the three states apart, where an empty result cannot (2026-09-16, an app-replace
 
 - `rest-between-mendix-apps.md` (if present in the project): when both ends are your own Mendix apps, the
   contract, consumer honesty (stale, "as of", one owner per fact) and the cross-app test ladder
+- `learned-constants-and-secrets.md` Step 1: the call needs Basic or OAuth 2.0. From Mendix 11.18 the
+  Authentication document (beta) defines it once, and its secrets stay out of committed files
 - `mendixcli-idioms.md`, `mendixcli-gotchas.md`: forms and traps for the calls above
 - `tool-output-is-not-ground-truth.md`: why the runtime test, not a view, is the oracle
