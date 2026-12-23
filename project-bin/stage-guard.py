@@ -143,7 +143,7 @@ class Shell:
 
     def wide(self, paths, base):
         """The paths that take in the whole project. Exclusions with nothing else beside them do: git starts from every file."""
-        if all(re.match(r":(!|\^|\([^)]*\bexclude\b)", p) for p in paths): return paths
+        if all(re.match(r":[/!^]*[!^]|:\([^)]*\bexclude\b", p) for p in paths): return paths
         return [p for p in paths if self.everything(p, base)]
 
     def staged(self, base, paths):
