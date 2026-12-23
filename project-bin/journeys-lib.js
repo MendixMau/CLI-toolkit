@@ -345,21 +345,52 @@ async function shot(page, name) {
   await page.screenshot({ path: file, fullPage: true });
   return path.relative(ROOT, file);
 }
+// The server side of an error dialog. From Mendix 11.18 an unexpected error's dialog says only "An error occurred, please
+// contact your system administrator." and, in its footer, "Error ID: 91211df1"; the app log's line of that error starts
+// with the same ID and names the microflow and the step. A message the app itself shows has no ID, nor has an older app.
+// The log: the one the CLI's start writes, <app>/.mendix-cache/cli/run/runtime.log (what (app-log) reads; emptied at each
+// start), or $MXTK_RUNTIME_LOG. Read from disk: no MCP call, so it works while another client holds the server.
+const errorIdIn = text => (/\bError ID: ([A-Za-z0-9]{6,16})\b/.exec(text || '') || [])[1] || '';
+const rel = f => path.relative(ROOT, f).split(path.sep).join('/');
+function appLogs() {
+  if (process.env.MXTK_RUNTIME_LOG) return [process.env.MXTK_RUNTIME_LOG];
+  let apps = []; try { apps = fs.readdirSync(path.join(ROOT, 'apps')).map(d => path.join(ROOT, 'apps', d)); } catch (e) { /* one app */ }
+  const dirs = [path.join(ROOT, 'app'), ROOT, ...apps];
+  return dirs.map(d => path.join(d, '.mendix-cache', 'cli', 'run', 'runtime.log')).filter(f => fs.existsSync(f));
+}
+// {file, text}: the log entry of that ID, up to its stack trace (the message can span lines; the step is on its last one).
+function logOfError(id) {
+  for (const file of appLogs()) {
+    let lines; try {   // the last 4 MB: a log grows for as long as the app runs
+      const fd = fs.openSync(file, 'r');
+      try { const size = fs.fstatSync(fd).size, n = Math.min(size, 4 << 20), b = Buffer.alloc(n); fs.readSync(fd, b, 0, n, size - n); lines = b.toString('utf8').split(/\r?\n/); }
+      finally { fs.closeSync(fd); }
+    } catch (e) { continue; }
+    const i = lines.findIndex(l => l.includes('[Error ID: ' + id + ']')); if (i < 0) continue;
+    let n = i + 1; while (n < lines.length && n < i + 12 && !/^(\d{4}-\d\d-\d\d |Advanced stacktrace)/.test(lines[n])) n++;
+    return { file: rel(file), text: lines.slice(i, n).join('\n').trim().slice(0, 1500) };
+  }
+  return null;
+}
 function record(r) {
   const t = new Date().toISOString();
+  const id = r.result === 'FAIL' ? r.errorId || errorIdIn(r.defect) : '', hit = id && logOfError(id);
+  if (id) r = { ...r, errorId: id, ...(hit ? { errorLog: hit.text } : {}) };
   fs.appendFileSync(RESULTS, JSON.stringify({ t, ...r }) + '\n');
   if (r.row !== undefined && r.result !== undefined) {   // a step result: feeds the Stage 6 gate
     fs.mkdirSync(path.dirname(RESULTS_JSONL), { recursive: true });
     fs.appendFileSync(RESULTS_JSONL, JSON.stringify({ t, run: RUN_ID, id: String(r.row), status: r.result, scenario: r.scenario, step: r.step }) + '\n');
   }
   console.log(JSON.stringify(r));
+  if (hit) console.log(`  Error ID ${id} in ${hit.file}:\n    ` + hit.text.replace(/\n/g, '\n    '));
+  else if (id) console.log(`  Error ID ${id}: not in ${appLogs().map(rel).join(', ') || 'an app log on disk (none under app/.mendix-cache/cli/run; set MXTK_RUNTIME_LOG)'}; read (app-log 'error)`);
 }
 function loadState() { try { return JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch { return {}; } }
 function saveState(s) { fs.writeFileSync(STATE, JSON.stringify(s, null, 2)); }
 async function goto(page, route) { await page.goto(BASE + '/p/' + route, { waitUntil: 'networkidle' }); await settle(page, 1200); }
-// Visible Mendix error/validation text on the page, if any.
+// Visible Mendix error/validation text on the page, if any. An error dialog's ID is in its footer, not in its body.
 async function errors(page) {
-  return page.evaluate(() => [...document.querySelectorAll('.alert-danger, .mx-validation-message, .modal-dialog .mx-dialog-body, .mx-dialog-body, .alert')]
+  return page.evaluate(() => [...document.querySelectorAll('.alert-danger, .mx-validation-message, .modal-dialog .mx-dialog-body, .mx-dialog-body, .mx-dialog-footer-note, .alert')]
     .filter(e => e.offsetParent !== null).map(e => e.innerText.trim()).filter(Boolean).join(' | ')).catch(() => '');
 }
 async function closeDialogs(page) {
@@ -426,12 +457,12 @@ function withTimeout(p, ms, name) {
     .finally(() => clearTimeout(t));
 }
 async function step(row, scenario, name, page, fn) {
-  let ok = false, defect = '', ev = '';
+  let ok = false, defect = '', ev = '', errorId = '';
   try { const r = await withTimeout(fn(), STEP_TIMEOUT_MS, name); ok = r !== false && typeof r !== 'string'; if (typeof r === 'string') defect = r; }   // a returned string is a defect: FAIL. Return booleans: `(ok && obj.kind) || 'msg'` returns obj.kind when all is right, a false FAIL (sampleappe T-01, defect "Fraud")
   catch (e) { defect = String(e.message).split('\n')[0].slice(0, 300); }
-  if (!ok || !defect) { const er = page ? await errors(page) : ''; if (!ok && er) defect = (defect ? defect + ' | UI: ' : 'UI: ') + er.slice(0, 300); }
+  if (!ok || !defect) { const er = page ? await errors(page) : ''; if (!ok) errorId = errorIdIn(er); if (!ok && er) defect = (defect ? defect + ' | UI: ' : 'UI: ') + er.slice(0, 300); }
   if (page) ev = await shot(page, `${row}-${scenario}-${name}-${ok ? 'pass' : 'fail'}`).catch(() => '');
-  record({ row, scenario, step: name, result: ok ? 'PASS' : 'FAIL', evidence: ev, defect });
+  record({ row, scenario, step: name, result: ok ? 'PASS' : 'FAIL', evidence: ev, defect, ...(errorId ? { errorId } : {}) });
   return ok;
 }
 module.exports = { BASE, U, RUN_ID, sessions, browser: () => browser, inLane, lane, uniq, laneItem, start, stop, login, logout, shot, record, loadState, saveState, goto, settle, errors, pickCombo, menu, atWidth, step, closeDialogs, SHOTS };
