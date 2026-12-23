@@ -76,11 +76,17 @@ grep -q mxcli "$h/.cursorrules" && bad "an upstream stamp still names mxcli" || 
 is "text round the upstream stamp kept" "$(sed -n '1p;$p' "$h/.cursorrules" | tr '\n' ' ')" "old mine "
 bash "$WIRE" "$h" --check >/dev/null && ok "a NOTE alone does not fail --check" || bad "--check after a NOTE" "$(bash "$WIRE" "$h" --check)"
 
+l="$WORK/link"; mkdir -p "$l"; printf '%s' "$STDIO" > "$l/.mcp.json"; printf 'Ours.\n' > "$l/CLAUDE.md"
+if ln -s CLAUDE.md "$l/AGENTS.md" 2>/dev/null && [ -L "$l/AGENTS.md" ]; then
+  out="$(bash "$WIRE" "$l")"; bash "$WIRE" "$l" --check >/dev/null
+  is "AGENTS.md linked to CLAUDE.md: one block, no self-import, named" "$? $(grep -c 'Start here' "$l/CLAUDE.md") $(grep -c '^@AGENTS.md' "$l/CLAUDE.md") $(printf '%s\n' "$out" | grep -c 'is a symlink')" "0 1 0 1"
+fi
+
 echo "== --check and repair =="
-sed 's/one client at a time/ten clients/' "$d/AGENTS.md" > "$WORK/x"; { cat "$WORK/x"; echo "Below the block."; } > "$d/AGENTS.md"
+sed 's/One server per app/ten clients/' "$d/AGENTS.md" > "$WORK/x"; { cat "$WORK/x"; echo "Below the block."; } > "$d/AGENTS.md"
 out="$(bash "$WIRE" "$d" --check)"; rc=$?; is "a changed block: exit 1, named" "$rc $(printf '%s\n' "$out" | grep -c '^stale: AGENTS.md')" "1 1"
 bash "$WIRE" "$d" --dry-run >/dev/null; grep -q 'ten clients' "$d/AGENTS.md" && ok "--dry-run writes nothing" || bad "--dry-run wrote"
-bash "$WIRE" "$d" >/dev/null; is "only the block is replaced" "$(grep -c 'one client at a time' "$d/AGENTS.md") $(tail -1 "$d/AGENTS.md")" "1 Below the block."
+bash "$WIRE" "$d" >/dev/null; is "only the block is replaced" "$(grep -c 'One server per app' "$d/AGENTS.md") $(tail -1 "$d/AGENTS.md")" "1 Below the block."
 rm "$d/.cursor/rules/ham.mdc" "$d/.codex/config.toml"
 bash "$WIRE" "$d" --check >/dev/null; is "missing files: exit 1" "$?" 1
 out="$(bash "$TK/bin/sync-project.sh" "$d" 2>&1)"; [ -s "$d/.cursor/rules/ham.mdc" ] && [ -s "$d/.codex/config.toml" ] && ok "sync restores them" || bad "sync" "$(printf '%s\n' "$out" | tail -8)"

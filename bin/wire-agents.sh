@@ -5,7 +5,9 @@
 # Aider had no instructions and no Mendix MCP server.
 #
 # WHAT IT WRITES, all committed and path-relative (an absolute machine path belongs in CLAUDE.local.md only):
-#   AGENTS.md                         THE entry file. Read as is by Codex, Cursor, Copilot (VS Code, CLI), Windsurf, others
+#   AGENTS.md                         THE entry file. Read as is by Codex, Cursor, Copilot (VS Code, CLI), Windsurf, others.
+#                                     Self-contained and a real file: Perplexity's agent reads nothing else, expands no
+#                                     @import and skips a symlink (its docs repo on GitHub; not run here, no config written)
 #   CLAUDE.md                         `@AGENTS.md`: Claude Code skips AGENTS.md when a CLAUDE.md or CLAUDE.local.md exists
 #   .github/copilot-instructions.md   pointer
 #   .cursor/rules/ham.mdc             pointer, alwaysApply
@@ -72,8 +74,10 @@ machine? Run `bin/sync-project.sh <this project>` from a clone of the toolkit, o
 - **Model writes** go only through the `mendix` MCP server's `read` / `apply` tools; `{PY3} bin/mcp-call.py read|apply
   '<forms>'` (after `bin/mendix-serve.sh start`) when your tool has no MCP or did not load the server; or
   `bin/row.sh apply <row>` when no server runs. Never edit a `.mpr` or `mprcontents/` file directly.
-- **The MCP server takes one client at a time.** HTTP 409 means another session or tool holds it: let that one finish or
-  close it. Do not start a second server on the same app.
+- **One server per app.** Never start a second one on the same `.mpr`; stop it (`bin/mendix-serve.sh stop`, after a save)
+  before you open the app in Studio Pro.
+- **No local MCP servers in your tool** (Perplexity takes remote ones only; Aider has none): the shell route above does the
+  same work.
 - **After every row**: `bin/mendix-gate.sh check <row>`. Not 0 errors: fix it before the next row.
 - **Before you call a stage done**: `<toolkit>/bin/gate-check.sh . <stage>` and `<toolkit>/bin/open-questions.sh .`. A
   PENDING or FAIL means stop and say so; it is never "done except for".
@@ -115,6 +119,8 @@ def put(rel, old, new, what):
 
 def text(rel, body, head="", md=True, only_marked=False):
     """One marker block in a text file. head: what a new file starts with, before the block."""
+    if rel != "AGENTS.md" and os.path.exists(path(rel)) and os.path.exists(path("AGENTS.md")) and os.path.samefile(path(rel), path("AGENTS.md")):
+        return  # a symlink to AGENTS.md (or the other way round) needs no pointer; one would overwrite the block
     o, c = ("<!-- ", " -->") if md else ("# ", "")
     block = "%s%s: %s%s\n%s\n%s%s%s" % (o, START, WHO, c, body, o, END, c)
     old = read(rel)
@@ -229,6 +235,7 @@ if not isinstance(SERVER, dict) or not ("url" in SERVER or "command" in SERVER):
 
 # --- instructions -------------------------------------------------------------------------------------------------------
 text("AGENTS.md", AGENTS, "# Agent instructions\n\n")
+if os.path.islink(path("AGENTS.md")): note("AGENTS.md is a symlink, and some tools (Perplexity) skip those. Make it a real file.")
 text("CLAUDE.md", "@AGENTS.md")
 text(".github/copilot-instructions.md", POINTER)
 text(".cursor/rules/ham.mdc", POINTER, "---\ndescription: Project entry point\nalwaysApply: true\n---\n")
