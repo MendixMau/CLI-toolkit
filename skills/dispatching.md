@@ -62,6 +62,15 @@ it reads the helper's report or the tail of its output file. In headless (`-p`) 
 `until …; do sleep`, no `pgrep`/`ps`/`ls` checks between notices. Cost: the lean-2 lead spent 263 of
 505 minutes (52%) waiting in 43 poll calls, and each call re-read 370–470k cached tokens.
 
+**A run you must wait for in the foreground** (a helper has no lead's notice to wake it), in one tool call with
+timeout 600000 and a new log for each run: `<cmd> > <log> 2>&1 & bin/wait-for.sh <log> --pid $! --done '<its last line>' --stall 300`.
+It returns when the run ends, dies or goes quiet; `RUNNING` names the pid: call it again. Exit 0 means ended,
+not passed: read the verdict, never chain with `&&`. No `sleep N`, no loop that only greps.
+
+**"Agent … is waiting for permission"**: a chat message does not answer the prompt. Tell the user once. If the step
+is not needed, or your own permitted tools may do it, stop the helper (TaskStop) and do that. Never get a refused
+step done another way. Cost: a helper waited 71 minutes in an unattended session until the lead did just this.
+
 **Keep the lead's context for conclusions.** A log, transcript, screenshot set or full test output
 goes to a helper (or a `check-agent`) that writes its conclusion to a file; the lead reads the
 conclusion. The lead reads files by range (`grep -n` first, then `sed -n a,bp` or Read with
