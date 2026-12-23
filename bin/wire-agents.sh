@@ -15,6 +15,12 @@
 #   .aider.conf.yml                   read: [AGENTS.md]
 #   .gemini/settings.json             context.fileName; mcpServers.mendix
 #   .vscode/mcp.json, .cursor/mcp.json, .codex/config.toml    the mendix MCP server
+#   .codex/hooks.json (Stop), .gemini/settings.json (AfterAgent)    bin/ask-check.sh, when the project has it: a question
+#                                     asked in prose goes back once, to be asked with the picker or as numbered options.
+#                                     Each tool asks its user to trust a new hook first. Copilot CLI takes the Claude Code
+#                                     hook from .claude/settings.json. Not wired: Windsurf (its end-of-turn hook cannot
+#                                     hold the turn), Aider (no hook), Cursor (its `stop` hook gets no message text; not
+#                                     run here). .mxtk/no-hook-repair keeps both hooks out
 #
 # ONE MCP DEFINITION: the `mendix` entry in the project's .mcp.json (init writes it; Claude Code and Copilot CLI read it).
 # Every other config is translated from it. To change the server, change it there and re-run this script.
@@ -82,8 +88,8 @@ machine? Run `bin/sync-project.sh <this project>` from a clone of the toolkit, o
 - **Before you call a stage done**: `<toolkit>/bin/gate-check.sh . <stage>` and `<toolkit>/bin/open-questions.sh .`. A
   PENDING or FAIL means stop and say so; it is never "done except for".
 - **Gate questions go to the user in the chat**: with your tool's question picker if it has one (`AskUserQuestion` in
-  Claude Code), otherwise as numbered markdown options with "something else" last. Then end your turn and wait. Never
-  answer your own question (`<toolkit>/skills/interview-protocol.md` §3).
+  Claude Code), otherwise as numbered markdown options with "something else" last. End with
+  `⏸ Waiting for you — <the question in one line>`, then end your turn and wait. Never answer your own question (`<toolkit>/skills/interview-protocol.md` §3).
 - **No subagents in your tool?** Play the roles yourself, one at a time: read `<toolkit>/agents/<role>-agent.md` before
   you act in that role. Do the review in a fresh session, not in the one that built.
 - **No new `.md` or `.html` in the project root**: use `docs/`, `architecture/`, `analysis/` or `design/`.
@@ -230,6 +236,18 @@ def gemini_settings(d):
     if SERVER: server(d, ".gemini/settings.json", "mcpServers", gemini)
 
 
+def ask_hook(event, arg, **more):
+    """bin/ask-check.sh at the end of a turn. A hook already naming the script is kept as it is."""
+    def change(d):
+        hooks = d.setdefault("hooks", {})
+        groups = hooks.setdefault(event, []) if isinstance(hooks, dict) else None
+        if not isinstance(groups, list): note("`hooks` in the %s file is not the expected shape; add bin/ask-check.sh by hand." % event); return
+        if "bin/ask-check.sh" not in json.dumps(groups):
+            groups.append({"hooks": [dict({"type": "command", "command": "bash bin/ask-check.sh " + arg}, **more)]})
+    return change
+
+
+ASK = os.path.exists(path("bin/ask-check.sh")) and not os.path.exists(path(".mxtk/no-hook-repair"))
 SERVER = ((load(".mcp.json")[1] or {}).get("mcpServers") or {}).get("mendix")
 if not isinstance(SERVER, dict) or not ("url" in SERVER or "command" in SERVER):
     SERVER = None
@@ -254,6 +272,9 @@ else:
 
 # --- MCP ----------------------------------------------------------------------------------------------------------------
 json_file(".gemini/settings.json", gemini_settings, "context.fileName AGENTS.md, mendix MCP server")
+if ASK:
+    json_file(".gemini/settings.json", ask_hook("AfterAgent", "stop", name="ask-check"), "ask-check hook")
+    json_file(".codex/hooks.json", ask_hook("Stop", "stop"), "ask-check hook")
 if SERVER:
     json_file(".vscode/mcp.json", lambda d: server(d, ".vscode/mcp.json", "servers", ide), "mendix MCP server")
     json_file(".cursor/mcp.json", lambda d: server(d, ".cursor/mcp.json", "mcpServers", ide), "mendix MCP server")

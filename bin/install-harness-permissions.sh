@@ -101,7 +101,7 @@ allowed_cmds() {
   for f in "$PROJECT_DIR"/bin/*.sh; do
     [ -f "$f" ] || continue
     n="${f##*/}"
-    case "$n" in _*|exec.sh|*[!A-Za-z0-9._-]*) continue ;; esac
+    case "$n" in _*|ask-check.sh|exec.sh|*[!A-Za-z0-9._-]*) continue ;; esac
     for p in "bin/" "./bin/" "bash bin/"; do printf '%s\n' "$p$n"; done
   done
   [ ! -f "$PROJECT_DIR/bin/mcp-call.py" ] || printf '%s\n' "bin/mcp-call.py" "./bin/mcp-call.py" "python3 bin/mcp-call.py"  # portability-ok: a permission entry, not an interpreter call

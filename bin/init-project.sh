@@ -432,4 +432,5 @@ toolchain_ensure() {
   else echo "init: WARNING: the MxBuild download failed (exit $rc; 13 = proxy or network, 17 = no build for this platform). The project is complete, but bin/mendix-gate.sh build fails until this works: $MENDIX toolchain download $v" >&2; fi
 }
 toolchain_ensure
+say "good to know: the agent stops at a few decision points and waits for your answer; nothing is broken when it waits (look for \"⏸ Waiting for you\")"
 say "done. Next: ${NEXT_PW}open $PROJECT_DIR in your coding tool (AGENTS.md is the entry point for all of them) and approve the project's mendix MCP server if it asks (it starts by itself on the first tool call; a session that is already running does not see it: use bin/mendix-serve.sh start, then bin/mcp-call.py read/apply)"

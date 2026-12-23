@@ -207,6 +207,7 @@ interest. Not all 74 either. One batch, scoped to the gate you are trying to pas
 (`--stage N`), grouped so related questions are decided together.
 
 Then **end the turn**. Do not ask and keep working. Do not ask and assume in the same message.
+The last line of an ask in the chat is `⏸ Waiting for you — <the question in one line>`, so nobody takes a waiting session for a stuck one.
 
 **`user-only` questions do not go in the batch.** A batch is answerable in one pass — often with
 a single "approve all as recommended" — and that is exactly what must not happen to a question
