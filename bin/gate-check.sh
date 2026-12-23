@@ -4536,7 +4536,8 @@ for stage in "${STAGE_NAMES[@]}"; do
   if [ "$stage" = "6" ] && [ "${MXTK_OB_FINAL_NYD:-}" = 1 ] && [ -z "$RC_PRIOR_BAD" ] && { [ "$status" != PENDING ] || [ -n "$_fu_pend" ]; } \
      && type mxtk_obligations_report >/dev/null 2>&1; then
     _fl_tsv="$(mktemp "${TMPDIR:-/tmp}/finallook.XXXXXX")"
-    awk -F'\t' '$1=="final-look" || $1=="demo-coverage" || $1=="integrity" || $1=="resume"' "$OBLIGATIONS_TSV" > "$_fl_tsv"   # the NOT YET DUE rows
+    # resume only when it was not judged above already (#44)
+    awk -F'\t' -v r="${MXTK_OB_RESUME_NYD:-}" '$1=="final-look" || $1=="demo-coverage" || $1=="integrity" || (r != "" && $1=="resume")' "$OBLIGATIONS_TSV" > "$_fl_tsv"   # the NOT YET DUE rows
     FL_REREAD="$(OBLIGATIONS_TSV="$_fl_tsv" MXTK_CURRENT_STAGE=6 MXTK_OB_DEFER_FINAL= MXTK_ROWS_UPTO= \
                  mxtk_obligations_report "$PROJECT_DIR" "$REGISTER"
                  printf '\n@@FL@@%s@@%s@@%s@@%s' "$MXTK_OB_OPEN" "$MXTK_OB_N_PENDING" "$MXTK_OB_N_FAULT" "$MXTK_OB_N_FAIL")"

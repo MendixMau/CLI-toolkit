@@ -140,6 +140,17 @@ O="$(run "$P")"
 case "$O" in *"NOT YET DUE — owed from stage 6; the register's Current stage is 5"*) bad "final-look still judged at the register's stale Stage 5" ;; *) ok "final-look not judged at the register's stale 'Stage 5' line (SampleAppA's real line)" ;; esac
 case "$O" in *"Obligation final-look (re-read at this run's Stage 6) PENDING"*) ok "final-look re-read at this run's Stage 6: PENDING" ;; *) bad "no final-look re-read" "$(printf '%s\n' "$O" | grep final-look)" ;; esac
 case "$O" in *"NOT A RELEASE CANDIDATE"*"final-look PENDING"*) ok "the RC line names final-look PENDING, not NOT-YET-DUE" ;; *) bad "RC line" "$(printf '%s\n' "$O" | grep 'RELEASE CANDIDATE')" ;; esac
+# resume (#44): one verdict, whether it is judged at once (close file there) or at the re-read; status.sh reads both.
+sed -i.bak '/^Waived obligation resume:/d' "$P/PROJECT.md"; rm -f "$P/PROJECT.md.bak"; mkdir -p "$P/docs/progress"; C="$P/docs/progress/STAGE6-CLOSE.md"
+( . "$(dirname "$GATE")/lib/resume-template.sh"; mxtk_resume_template /tk ) > "$P/docs/progress/RESUME.md"
+for w in "with a close file" "without one"; do
+  if [ "$w" = "without one" ]; then [ ! -f "$C" ] || mv "$C" "$C.keep"; else [ -f "$C" ] || { echo '# close' > "$C"; made=1; }; fi
+  O="$(run "$P")"; n="$(printf '%s\n' "$O" | grep -c '^Obligation resume .*PENDING')"
+  [ "$n" = 1 ] && ok "resume $w: one PENDING line" || bad "resume $w: $n PENDING lines" "$(printf '%s\n' "$O" | grep '^Obligation resume')"
+done
+V="$(MXTK_NO_FETCH=1 bash "$(dirname "$GATE")/status.sh" "$P" 2>&1 | grep 'obligations pending')"
+case "$V" in *"(re-read"*) bad "status.sh shows the re-read note as a verdict" "$V" ;; *"final-look: PENDING"*) ok "status.sh names a re-read obligation by its verdict" ;; *) bad "status.sh" "$V" ;; esac
+[ -n "${made:-}" ] || mv "$C.keep" "$C"; rm -f "$C.keep" "$P/docs/progress/RESUME.md"
 mv "$P/PROJECT.md.keep" "$P/PROJECT.md"
 # The same register with Stage 2 no longer waived: no BRD validation, Stage 2 PENDING → no candidate.
 sed -i.bak '/^Waived stage 2:/d' "$P/PROJECT.md"; rm -f "$P/PROJECT.md.bak"; O="$(run "$P")"

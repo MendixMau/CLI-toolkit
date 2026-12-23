@@ -23,7 +23,7 @@
 set -uo pipefail
 GATE="${1:?usage: test-gate-s4cov-cache.sh /path/to/gate-check.sh}"
 GATE="$(cd "$(dirname "$GATE")" && pwd)/$(basename "$GATE")"   # T10 runs from another cwd
-WORK="$(mktemp -d "${TMPDIR:-/tmp}/s4cov.XXXXXX")"
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/s4 cov.XXXXXX")"   # a space, as in "My Project" (test-path-spaces.sh)
 trap 'rm -rf "$WORK"' EXIT
 PASS=0; FAIL=0
 ok()  { PASS=$((PASS+1)); printf '  ok   %s\n' "$1"; }

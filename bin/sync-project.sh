@@ -586,6 +586,8 @@ elif [ -n "$INTAKE" ]; then
     # Q1 is matched by its number and "Entry mode" prefix, not its text: its heading changed when
     # greenfield was retired, and a text match appended a second Q1 (review of #55, F4).
     case "$_q" in "Entry mode:"*) grep -q '^## 1\. Entry mode' "$INTAKE" && continue ;; esac
+    # Q13's heading said "no unit-test lane" until 2026-12-23 (#10): same rule, matched by its prefix.
+    case "$_q" in "Unit tests: project default"*) grep -q '^## [0-9]*\. Unit tests: project default' "$INTAKE" && continue ;; esac
     if ! grep -Fxq -- "$_q" <<<"$(sed -n 's/^## [0-9][0-9]*\. //p' "$INTAKE")"; then
       MISSING_Q="$MISSING_Q$_q
 "
