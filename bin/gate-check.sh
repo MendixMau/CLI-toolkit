@@ -908,12 +908,15 @@ check_stage_P() {
   fi
 }
 
-# True while the kickoff has not begun: every question in intake.md still holds the scaffold's own "_Not yet asked._" line.
+# True while the kickoff has not begun: every question in intake.md still holds the scaffold's own "_Not yet asked._" line
+# and none holds an answer line, by check_stage_P's own test (an answer typed below the placeholder counts as begun).
 # Read by the full run's exit code only; the printed verdict stays FAIL and `gate-check <p> P` still exits 1.
 intake_untouched() {
   local f; f="$(resolve_stage_file "intake.md")"
   [ -f "$f" ] && awk '/^##[ \t]/ { n++; open=1; next } open && /^_Not yet asked\._/ { m++; open=0 }
-    END { exit !(n > 0 && n == m) }' "$f"
+    n { l=$0; gsub(/^[ \t>*_-]+/,"",l); gsub(/\*/,"",l); l=tolower(l)
+      if (l ~ /^(answered|answer|a|decision|assumed)[ \t]*(\([^)]*\))?[ \t]*:/ || (l ~ /^unverified/ && l ~ /how to verify/)) ans=1 }
+    END { exit !(n > 0 && n == m && !ans) }' "$f"
 }
 
 # True when a 'Confirmed by:' value is an obvious "not yet" (#620): `_pending_`, TBD, n/a, a

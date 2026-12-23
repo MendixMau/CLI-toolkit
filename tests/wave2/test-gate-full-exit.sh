@@ -27,6 +27,11 @@ sed -i.bak '/^Waived stage P/d' "$P/PROJECT.md"; printf '# Intake\n\n## 1. Entry
 has "setup: Stage P fails" "$O" "Stage P (Kickoff): FAIL"; rc "Stage P FAIL" 1; has "the reason is named" "$E" "FAIL above on: Stage P."
 P="$WORK/fresh"; mkdir -p "$P"; bash "$BIN/init-project.sh" "$P" --no-toolchain >"$WORK/init" 2>&1 || bad "init" "$(tail -5 "$WORK/init")"; run
 has "setup: a fresh scaffold prints Stage P FAIL" "$O" "Stage P (Kickoff): FAIL"; rc "a project fresh from init" 0; run P; rc "its stage query P" 1
+cp "$P/intake.md" "$WORK/i0"
+awk '{ print } /^_Not yet asked\._/ && !d { print "\nAnswered (CONFIRMED): x"; d=1 }' "$WORK/i0" > "$P/intake.md"; run
+[ "$(grep -c '^_Not yet asked\._' "$P/intake.md")" = "$(grep -c '^_Not yet asked\._' "$WORK/i0")" ] && ok "setup: every placeholder is still there" || bad "setup: placeholder lost"
+rc "1 question answered below its placeholder" 1; has "and Stage P is named" "$E" "Stage P"
+cp "$WORK/i0" "$P/intake.md"
 awk '/^_Not yet asked\._/ && !d { print "Answered (CONFIRMED): migration"; d=1; next } { print }' "$P/intake.md" > "$WORK/i" && cp "$WORK/i" "$P/intake.md"; run
 rc "kickoff begun, 1 question answered" 1; has "Stage P is named" "$E" "Stage P"
 mk drift; printf '\n## Decisions\n\n| Stage | Decision | Status |\n|---|---|---|\n| 2 | Price is per item [sync: brd.json UNSYNCED] | CONFIRMED |\n' >> "$P/PROJECT.md"; run
@@ -76,7 +81,8 @@ import json, sys
 sys.path.insert(0, sys.argv[1])
 pr = __import__("progress-report")
 cases = [("bash tk/bin/gate-check.sh .", "Exit code 1\nStage P"), ("bash tk/bin/gate-check.sh . 5", "Exit code 2\nx"), ("bash tk/bin/gate-check.sh . 3", "Exit code 3\nx"),
-         ("bash tk/bin/gate-check.sh .", "Exit code 127\nnot found"), ("bash tk/bin/gate-check.sh .", "The user doesn't want to proceed"), ("bin/doctor.sh", "Exit code 1\nx")]
+         ("bash tk/bin/gate-check.sh .", "Exit code 127\nnot found"), ("bash tk/bin/gate-check.sh .", "The user doesn't want to proceed"), ("bin/doctor.sh", "Exit code 1\nx"),
+         ("bash tk/bin/gate-check.sh . 9", "Exit code 2\nError: unknown stage '9'.")]
 with open("s.jsonl", "w") as f:
     for i, (cmd, out) in enumerate(cases):
         f.write(json.dumps({"type": "assistant", "timestamp": "2026-12-23T10:00:00Z", "message": {"id": "m%d" % i, "model": "m", "content": [{"type": "tool_use", "id": "t%d" % i, "name": "Bash", "input": {"command": cmd}}]}}) + "\n")
@@ -84,6 +90,6 @@ with open("s.jsonl", "w") as f:
 print(" ".join(str(int(c["err"])) for c in pr.scan_transcript("s.jsonl", True)["calls"]))
 PYEOF
 V="$(cd "$WORK" && PYTHONDONTWRITEBYTECODE=1 "$PY" flags.py "$BIN/../project-bin")"
-[ "$V" = "0 0 0 1 1 1" ] && ok "gate exits 1, 2, 3 are verdicts; a missing script, a refused call and doctor stay failures" || bad "progress-report err flags" "$V"
+[ "$V" = "0 0 0 1 1 1 1" ] && ok "gate exits 1, 2, 3 are verdicts; a missing script, a usage error, a refused call and doctor stay failures" || bad "progress-report err flags" "$V"
 
 echo "gate-full-exit: $PASS passed, $FAIL failed"; [ "$FAIL" -eq 0 ]
