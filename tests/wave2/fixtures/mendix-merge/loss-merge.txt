@@ -1,0 +1,7 @@
+Checking MPR Versions.
+Complete.
+Converting MPRs
+Complete.
+Merging MPRs.
+Conflicts found during merging. Please resolve them by opening the project in Studio Pro.
+Complete.

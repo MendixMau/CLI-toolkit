@@ -6,7 +6,7 @@ it did not just create: an existing app, two copies of one being merged, a modul
 copies of two small 11.16.1 apps (Requisitions, 9 modules; Shop) and a blank `mendix create-project` app, Linux x64:
 first on CLI 11.16.1 (2026-11-28), re-run on 0.0.7-beta (2026-12-11). Only 0.0.7-beta results are stated. macOS and
 Windows are unrun. Commands are written in 0.0.11-beta form (`legacy merge`, `app check`); the probes ran them as 0.0.7-beta's
-`merge`, `check`; the 0.0.11 merge-marker result is in `tests/wave2/fixtures/merge-marker/cli-0.0.11/`.
+`merge`, `check`; `bin/mendix-merge.sh` was run on 0.0.7, 0.0.11 and 0.9.0-beta; the 0.0.11 merge-marker result is in `tests/wave2/fixtures/merge-marker/cli-0.0.11/`.
 
 **What this does not make available.** The runbook's *Change an existing app* mode is not ported to this route. What is
 proven is the CLI mechanics below. Not proven: resolving a merge conflict in the CLI (it has no forms for it), an upgrade
@@ -16,7 +16,7 @@ from a really older project (the older versions were faked in the metadata), mac
 
 | Seen | Do |
 |---|---|
-| `mendix legacy merge` exits 2 ("Conflicts found during merging"; 0.0.7: "1 conflict left in <MINE>, which keeps mine's side"), or a `modeler-merge-marker` file next to the `.mpr` | STOP. The conflict needs Studio Pro. MINE kept its own value and `mendix app check` still says 0 errors, a CLI `(save!)` keeps the marker; `bin/mendix-gate.sh` check and build FAIL while it is there. Hand it to the owner; the way back is the `.mpr` from git plus deleting the marker |
+| `bin/mendix-merge.sh` exits 1 (`LOST` lines), `mendix legacy merge` exits 2 ("Conflicts found during merging"; 0.0.7: "1 conflict left in <MINE>, which keeps mine's side"), or a `modeler-merge-marker` file next to the `.mpr` | STOP. MINE kept its own value, or its whole document: a role mapping of THEIRS can be gone with no line that says so. `mendix app check` still says 0 errors, a CLI `(save!)` keeps the marker; `bin/mendix-gate.sh` check and build FAIL while it is there. `bin/mendix-merge.sh verify` first (below). A `BOTH` item is the owner's choice; the way back is the copy the script printed |
 | `(storage)` says `read-only "Save once to convert this project to 11.12.0 (MPR v2)."` (or 11.17.0), `mendix app check` prints `Read-only: Save once …`, a write fails MML5012 `(reason needs-upgrade)` | STOP before any write. The upgrade save is one-way: an owner decision, recorded in PROJECT.md. Show them `(save-plan)` first (it names the units rewritten, the values not carried and the backup folder) |
 | `mendix app check` exits 1 "was written by Mendix 11.20.0; Mendix CLI reads projects up to 11.17.0. Pass --force-newer …" (`script run` exit 6) | STOP. A newer project is refused. `--force-newer` opens it read-only and its findings are not trustworthy (the faked 11.20.0 copy showed 11 CE7701 the same app at 11.16.1 does not). Get a CLI that matches |
 | A module import exits 0 and `mendix app check` then shows CE7710 / CE8812 / CE0136 | Wrong order: dependencies were missing. Restore the target from git or its copy, then import the dependencies first |
@@ -49,8 +49,29 @@ from a really older project (the older versions were faked in the metadata), mac
 - `mendix legacy diff <base.mpr> <mine.mpr> <out.json>` exit 0: the JSON starts with a UTF-8 BOM (Python:
   `encoding="utf-8-sig"`); changes are under `unitDifferences`.
 - Close every MCP server on MINE first: an open one makes `mendix legacy merge` exit 129 "already open in another process".
-- `mendix legacy merge -v <base> <mine> <theirs>`, non-overlapping changes: exit 0 "Merged theirs into <MINE>", both sides
-  kept, `check` 0 errors. Then run the gate as usual. Same element changed on both sides: exit 2, the STOP row.
+- **Every merge goes through `bin/mendix-merge.sh <base.mpr> <mine.mpr> <theirs.mpr>`**, never `mendix legacy merge` by hand: it
+  keeps a copy of MINE, merges, and compares the result with all three. Exit 0: nothing lost, run the gate. Exit 1: the
+  STOP row, with each lost item. Exit 2: it could not merge or compare; that is not a pass. `MINE CHANGED` with it: the merge
+  broke off while writing; put the kept copy back.
+  Failure it names: both sides map a new module role to `User`; the merge keeps MINE's app security, `app check` says 0
+  errors, and THEIRS' people cannot open their module (`LOST … user role 'User': moduleRoles ModB.Clerk added, not in the result`).
+- **After a merge by hand, a green gate proves nothing.** The CLI's `modeler-merge-marker` is in the app's `.gitignore`: a commit, a
+  fresh clone or a delete drops it, and `bin/mendix-gate.sh` then PASSes with THEIRS' changes gone. `bin/mendix-merge.sh` leaves
+  `mendix-merge-pending` beside the `.mpr` instead, which git does show and which holds the `verify` line; check, build and test
+  FAIL until `verify` exits 0 and clears it.
+- After a STOP, re-apply the LOST items (`mendix script run <mpr> -e` with the `FIX` forms, the MCP server or Studio Pro; not
+  `bin/row.sh apply`, whose gate fails here and undoes the row), then run the `verify` line it printed until it exits 0. Only then
+  delete `modeler-merge-marker`, run the gate and commit. `--accept <key>` is for an item the owner gave up, or a `CONFLICT` line (the CLI
+  reported a conflict the comparison cannot place) somebody looked at. Going back
+  instead: put the printed copy of MINE and its `mprcontents/` back, and delete both files.
+- A merge someone else made, or one whose marker is gone: `bin/mendix-merge.sh verify <base> <mine-before> <theirs> <merged>`, the first
+  three from git, before further edits.
+- What merges clean (0.9.0-beta, blank apps): different modules, a menu item each, an entity or attribute each, a new
+  user role each, a reorder on one side. What does not: both sides changing one property, reordering one list (enumeration
+  values), adding to one enumeration, or the module roles of one user role. One side
+  deletes a document the other changed: exit 129, nothing written.
+- Not compared: the place of an added item, and the order of lists of names. "Nothing lost" does not cover those.
+- Files beside the model (`javasource/`, `themesource/`, `widgets/`) are not merged: that is git's part.
 
 ## Move a module from one app to another
 1. Export: `mendix legacy create-module-package <source.mpr> <Module> -d <dir>`. The first argument is the **source project**,
