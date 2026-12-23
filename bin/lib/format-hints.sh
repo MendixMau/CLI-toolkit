@@ -31,7 +31,7 @@ mxtk_format_hint() {
   case "$1" in
     intake) cat <<'EOF'
   Accepted shape — intake.md (Stage P): every '## N.' section carries ONE marker line, at the start of a line:
-      ## 1. Entry mode: migration, requirements-driven, or change an existing app?
+      ## 1. Entry mode: migration or requirements-driven?
       Answered (CONFIRMED): requirements-driven
       ## 7. Is an SME available — who, and at what cadence?
       Unverified — how to verify: ask the sponsor at the Stage 0 checkpoint

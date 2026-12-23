@@ -91,15 +91,20 @@ mkp; ko "$P" --mode poc --by "the sponsor"
 
 echo "-- K4: steering, then --answers"
 mkp; ko "$P" --mode requirements-driven --build-type full --interview steering --by "the sponsor"
-[ "$rc" = 0 ] && case "$out" in *"Still to ask in chat (Interview mode: steering): Q2 Q3 Q4 Q5 Q6 Q7 Q8 Q10 Q11 Q12 Q13 Q14 Q15"*) true ;; *) false ;; esac \
-  && ok "K4 steering: the 13 unasked questions are listed, none invented" || bad "K4 unasked listed" "$(printf '%s\n' "$out" | tail -3)"
+[ "$rc" = 0 ] && case "$out" in *"Still to ask in chat (Interview mode: steering): Q2 Q3 Q4 Q5 Q6 Q7 Q8 Q10 Q12 Q13 Q14 Q15"*) true ;; *) false ;; esac \
+  && ok "K4 steering: the 12 unasked questions are listed, none invented" || bad "K4 unasked listed" "$(printf '%s\n' "$out" | tail -3)"
 gcP "$P" && bad "K4 Stage P must still FAIL with questions unasked" || ok "K4 Stage P stays FAIL until they are answered"
-{ echo "# answers given in chat"; for n in 2 3 4 5 6 7 8 10 11 12 13 14 15; do echo "Q$n: answer $n | from chat"; done; } > "$WORK/answers"
+{ echo "# answers given in chat"; for n in 2 3 4 5 6 7 8 10 12 13 14 15; do echo "Q$n: answer $n | from chat"; done; } > "$WORK/answers"
 ko "$P" --mode requirements-driven --build-type full --interview steering --by "the sponsor" --answers "$WORK/answers"
 [ "$rc" = 0 ] && gcP "$P" && ok "K4 --answers: Stage P PASS" || bad "K4 --answers Stage P" "rc=$rc $(printf '%s\n' "$out" | tail -2)"
 grep -qx 'Answered (CONFIRMED by the sponsor): answer 12 | from chat' <<<"$(sec "$P" 12)" && ok "K4 each answer written verbatim" || bad "K4 verbatim" "$(sec "$P" 12 | head -3)"
 printf 'Q1: migration\n' > "$WORK/bad-answers"; ko "$P" --mode requirements-driven --interview steering --answers "$WORK/bad-answers"
 [ "$rc" = 2 ] && ok "K4 Q1 in --answers refused (it is --mode)" || bad "K4 Q1 refused" "rc=$rc"
+printf 'Q11: auto\n' > "$WORK/bad-answers"; ko "$P" --mode requirements-driven --interview steering --answers "$WORK/bad-answers"
+[ "$rc" = 2 ] && case "$out" in *retired*) true ;; *) false ;; esac && ok "K4 retired Q11 refused, saying so" || bad "K4 Q11 refused" "rc=$rc $out"
+printf '\n## 11. Exec approval: `auto` (default) or `ask`?\n\n_Not yet asked._\n' >> "$P/intake.md"
+ko "$P" --mode requirements-driven --build-type full --interview steering --by "the sponsor" --answers "$WORK/bad-answers"
+[ "$rc" = 0 ] && gcP "$P" && ok "K4 an older intake that still asks Q11 can be answered" || bad "K4 older intake Q11" "rc=$rc $out"
 
 echo "-- K5: a declared mode is not changed by a re-run"
 cp -R "$WORK/k2-after1" "$WORK/k5"; P="$WORK/k5"; cp -R "$P" "$WORK/k5-before"

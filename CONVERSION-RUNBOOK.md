@@ -4,15 +4,16 @@ This is the thin front door. The executable detail lives in **`skills/conversion
 
 **STOP before the first model script.** Requirements-driven does not mean "straight to Stage 5": Stages 0–4 (triage, BRDs, architecture, wireframes and design system, build plan) run first in every mode but a demo (`Build type: poc`). Run `bin/gate-check.sh <project-root> build-ready` until it passes. The project's `bin/row.sh` refuses `apply` and `body` for the first script until then, and names what is missing. The MCP route is covered when the script comes from `bin/row.sh body <row>`; a raw `mcp__mendix__apply` that skips it is not. *Failure: a four-app build read only this page, wrote no BRD, design or plan, and its first commit held the project setup and the first build code.*
 
-**Prefer a visual walkthrough?** Open **`toolkit-guide.html`** in a browser (`open toolkit-guide.html`) — the same journey as a guided page, including the "something went wrong" section. *Agents:* open it for the user only under the first-touch rule in `CLAUDE.md` (sentinel `<project-root>/.claude/.guide-shown` absent), never once per session.
+**First time?** Read [`docs/TRY-HAM.md`](docs/TRY-HAM.md): what you need, the install, a first prompt, what to look at.
 
 ---
 
 ## How to start
 
 ```bash
-git clone https://github.com/MendixMau/mxcli-project-toolkit.git ~/Mendix/mxcli-project-toolkit
-~/Mendix/mxcli-project-toolkit/bin/init-project.sh <project-root>
+git clone https://github.com/MendixMau/ham-toolkit.git ~/Mendix/ham-toolkit
+~/Mendix/ham-toolkit/bin/doctor.sh --install     # Mendix CLI, JDK 25, MxBuild: prints its plan, then asks
+~/Mendix/ham-toolkit/bin/init-project.sh <project-root> --blank <AppName>
 ```
 
 `<project-root>` is your project's own folder (usually its git repo) — scaffolding, analysis output, architecture, and the `.mpr` all live **inside** it. Never create a sibling `analysis/<project>/` next to the project.
@@ -25,7 +26,7 @@ Then open your agent (Claude Code or equivalent) in `<project-root>` and say wha
 | Requirements/specs only, no code | Requirements-driven | P, 1–6 |
 | Just an idea — a real app | Requirements-driven, the conversation as the source | P, 0–6 |
 | Just an idea — a demo | `Build type: poc` (`skills/poc-build.md`) | its own steps 1–9 |
-| A live Mendix app you are changing | Change an existing app | P, 0–6 per change |
+| A live Mendix app you are changing | Requirements-driven, scoped to the change (`skills/mendixcli-existing-app.md` first) | P, 0–6 |
 
 ## Running unattended — the kick-off brief
 
@@ -56,26 +57,17 @@ builds, whose briefs said in effect what the lines above say, followed the stage
 
 You do not pick an environment; `bin/doctor.sh` detects it from where the session started, and
 the agent records it once in `PROJECT.md` (`Environment: cloud | devcontainer | local |
-local-linux`). Every stage runs **headless** — the build gate is `mxbuild`, `mxcli new` creates
-the app, `mxcli run --local` serves it, Playwright and OQL test it — so Studio Pro is never on
-the critical path and the lane only changes *how you see the app* and *which write modes exist*:
+local-linux`). Every stage runs **headless**: the Mendix CLI creates, checks, builds and runs the
+app, and Playwright tests it. Studio Pro is never on the critical path.
 
-| Where the chat started | Detected lane | What that means for you |
-|---|---|---|
-| **Claude Code on the web / mobile** | `cloud` — the default when you have nothing installed | Nothing to install. The container is ephemeral, so the agent commits and pushes at every gate. You see the app through a preview URL (`mxcli run --hub`). Setup: `skills/cloud-dev-environment.md` (cut in this fork). Network policy must allow `cdn.mendix.com`; GitHub Releases too, or build `mxcli` from source when Releases 403s (the skill has the recipe) — `hub.mxcli.org` for the preview. |
-| **Terminal Claude Code in a VS Code devcontainer / Codespaces** | `devcontainer` | Same headless lane as cloud, on your own disk — nothing ephemeral, no network policy to negotiate. |
-| **Terminal Claude Code on your Mac or Windows machine** | `local` | Everything above, plus the two write modes that need Studio Pro open (`--mcp`, hand-rolled MCP) and the Studio-Pro-only operations (`ALTER SETTINGS`, security level). Windows: Git Bash — `README.md` → *Platform support*. |
-
-**The default is simply where you are.** Start there; the lanes are not exclusive. A model built
-in the cloud opens in any Studio Pro later (`skills/handoff-to-studio-pro.md`) (cut in this fork), and a local
-project can be pushed and continued from the web. The agent may mention the other lanes when one
-would help (a preview link for a stakeholder, a Studio Pro session for UI polish) — it does not
-ask you to choose up front.
+| Where the chat started | What that means for you |
+|---|---|
+| **Linux x64**, a terminal or a cloud session | The proven lane. `init-project.sh` downloads MxBuild. A cloud container is ephemeral, so the agent commits and pushes at every gate; its network policy must allow `artifacts.rnd.mendix.com`, `cdn.mendix.com` and `download.oracle.com` (the JDK). |
+| **macOS or Windows (Git Bash)** | Scripts exist, no field run yet: `README.md` → *Support matrix*. macOS has no MxBuild download: Studio Pro 11.18 or `bin/mendix-container.sh`. |
 
 **Agents:** never conclude "this cannot be built here" from the absence of Studio Pro — run
-`bin/doctor.sh` and let the detected lane decide (real misfire, 2026-09-03: a cloud session read
-the then local-first front door and announced Stages 5–7 impossible in the container, before
-`mxcli run --local` was even probed).
+`bin/doctor.sh` and let the detected lane decide (real misfire, 2026-09-03: a cloud session
+announced Stages 5–7 impossible in its container before probing).
 
 ## What to expect
 
@@ -96,7 +88,7 @@ P  Kickoff        → intake + workspace scaffold
 3  Architecture ✋ → module boundaries, buy-vs-build, security, NFRs, branding
 4  Build Plan ✋   → numbered, dependency-ordered script plan
 5  Build          → working modules, gated (CE-error-free ≠ done)
-6  Test           → Playwright + DB assertions
+6  Test           → Playwright journeys + data integrity (DB) checks + the build judge
 7  Cutover ✋      → legacy data decision, rollback plan (migrations only)
 ```
 
