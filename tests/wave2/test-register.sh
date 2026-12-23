@@ -14,7 +14,7 @@
 #   - adding a --hand ASSUMED row raises gate-check's ✋ count by 1, confirming it lowers it by 1,
 #     and confirming one captured ✋ row lowers it by 1 more; --all --hand takes it to 0;
 #   - CONFIRMED is refused for --by auto-mode / claude / build-agent; an ambiguous pattern is refused.
-# Plus: 57 non-person --by values refused (roles, models with versions, bots, symbols, spec, "the brief", "docs/brief", one
+# Plus: 65 non-person --by values refused (roles, models with versions, bots, symbols, spec, "the brief", "docs/brief", one
 # letter) while "J. Smith", "Dr. Jansen", "Talbot", "Claude Monet" and a CJK name are accepted; confirming
 # an already-CONFIRMED row is exit 0 by text and by line id; a register with no "| Stage |" table is
 # refused (exit 2) rather than written after its Change-log table; a line id naming
@@ -115,6 +115,7 @@ for who in "brief §4" "BUILD-BRIEF.md" "the brief" "docs/brief" notes.txt answe
            assistant subagent copilot gpt-4o GPT opus sonnet claude-opus Claude "Claude Code" "claude-opus-4-5" renovate-bot \
            "github-actions[bot]" "GitHub Copilot" "Opus 4" "Opus 4.5" "Sonnet 4" "Haiku 4.5" Opus-4 Sonnet-4.5 "Claude AI" claude.ai \
            "Claude (AI)" Gemini "OpenAI Codex" claude3 Sonnet4 opus4 chatgpt4 ClaudeCode "Anthropic Claude" \
+           ClaudeAI ClaudeBot claudecode4 Anthropic2 haiku3 gemini2 codex2 copilot2 \
            "—" "–" "🤖" "Claude 🤖" me x Q auto-mode build-agent; do
   "$REGSH" add "$P" --stage 2 --decision "Fixture: by $who" --confirmed --by "$who" >/dev/null 2>&1; r1=$?
   "$REGSH" confirm "$P" --all --by "$who" >/dev/null 2>&1; r2=$?
@@ -158,7 +159,7 @@ P="$WORK/headed"; mkdir -p "$P"
 printf '# PROJECT\n\n## Decisions\n\n| # | Decision | Status |\n|---|---|---|\n| 1 | x | CONFIRMED |\n' > "$P/PROJECT.md"
 out="$(says "$P")"; r=$?
 case "$r $out" in "2 "*"run bin/sync-project.sh"*) bad "heading without a Stage table still sent to sync-project.sh: $out" ;;
-  "2 "*"Edit it by hand"*) ok "'## Decisions' without a Stage table: exit 2, the remedy is a hand edit, not sync-project.sh" ;;
+  "2 "*"Edit it by hand"*"match the separator line, and put each row's stage"*) ok "'## Decisions' without a Stage table: exit 2, the remedy is a hand edit, not sync-project.sh" ;;
   *) bad "headed register: exit $r, $out" ;; esac
 printf '# PROJECT\n\n## Decisions\n\n| Stage | Decision | Status | Notes |\n' > "$P/PROJECT.md"
 out="$(says "$P")"; r=$?

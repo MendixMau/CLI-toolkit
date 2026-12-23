@@ -35,6 +35,7 @@
 # system, none / n/a / unknown / tbd, one letter, or spec, orchestrator, or a document reference
 # ("brief §4", "the brief", "docs/brief", *.md / .txt / .json, any "/" or "§"). A dot alone is
 # fine: "J. Smith" and "Dr. Jansen" are names; so is any non-Latin name (a CJK name), but not a symbol ("—", "🤖").
+# A handle with digits right after "claude", or naming the company, is refused too: use the plain name.
 # (Field: five registers carry "| CONFIRMED | brief §4 |" — a CONFIRMED nobody can trace to a person.)
 # It cannot prove a human; it is a guard against obvious non-persons, and it covers THIS WRITER
 # ONLY. A direct edit of PROJECT.md can still write a CONFIRMED row, or a consentBy that is not
@@ -64,7 +65,7 @@ usage() { sed -n '3,9p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 die2() { echo "register: $1" >&2; exit 2; }
 
 CMD="${1:-}"; [ $# -gt 0 ] && shift
-case "$CMD" in add|confirm|list) ;; -h|--help) sed -n '2,56p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;; *) usage ;; esac
+case "$CMD" in add|confirm|list) ;; -h|--help) sed -n '2,57p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;; *) usage ;; esac
 
 PROJECT=""; SEL=""; STAGE=""; DECISION=""; STATUS=""; BY=""; REJECTED=""; COST=""; NOTE=""
 HAND=0; DRY=0; ALL=0; ONLY_ASSUMED=0
@@ -82,7 +83,7 @@ while [ $# -gt 0 ]; do
     --hand)      HAND=1; shift ;;
     --all)       ALL=1; shift ;;
     --dry-run)   DRY=1; shift ;;
-    -h|--help)   sed -n '2,56p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help)   sed -n '2,57p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*)          die2 "unknown option '$1' (see bin/register.sh --help)" ;;
     *)           if [ -z "$PROJECT" ]; then PROJECT="$1"
                  elif [ "$CMD" = confirm ] && [ -z "$SEL" ]; then SEL="$1"
@@ -119,7 +120,7 @@ person_ok() {
   # "Claude Code", "claude.ai", "Claude (AI)", "gpt-4o" are not. w = the ASCII words, one space either side.
   local w; w=" $(printf '%s' "$n" | LC_ALL=C tr -c 'a-z0-9' ' ' | tr -s ' ' | sed 's/^ //; s/ $//') "
   case "$w" in *" bot "*|*" copilot "*|*" chatgpt "*|*" gpt "*|*" gpt"[0-9]*|*" llm "*|*" opus "*|*" sonnet "*|*" haiku "*|\
-               *" gemini "*|*" codex "*|*" anthropic "*|*" claudecode "*) return 1 ;; esac
+               *" gemini "*|*" codex "*|*" anthropic "*|*" anthropic"[0-9]*|*" claudecode "*|*" claudecode"[0-9]*|*" claudeai "*|*" claudebot "*) return 1 ;; esac
   # a version glued on ("claude3", "Sonnet4", "opus4", "chatgpt4"): still a model, not a name fragment
   case "$w" in *" claude"[0-9]*|*" sonnet"[0-9]*|*" opus"[0-9]*|*" haiku"[0-9]*|*" chatgpt"[0-9]*|*" gemini"[0-9]*|*" codex"[0-9]*|*" copilot"[0-9]*) return 1 ;; esac
   case "$w" in " claude "|" ai "|*" claude "[0-9]*|*" claude ai "*|*" claude code "*) return 1 ;; esac   # " claude " alone: "Claude 🤖"
@@ -155,7 +156,7 @@ if ! awk -F'|' '{ h = tolower($2); gsub(/^[ \t]+|[ \t]+$/, "", h) } h == "stage"
   # sync-project.sh appends the table only to <project>/PROJECT.md, and only when it has no
   # "## Decisions" heading (mxtk_register_missing): elsewhere it changes nothing, so do not name it.
   if grep -qE '^##[[:space:]]+Decisions' "$REGISTER"; then
-    fix="its '## Decisions' section has no such table, and sync-project.sh leaves an existing section alone. Edit it by hand: change its table's header to that one (first column Stage), or with no table there add that header and a '|---|---|---|---|' line below it"
+    fix="its '## Decisions' section has no such table, and sync-project.sh leaves an existing section alone. Edit it by hand: change its table's header to that one (first column Stage), match the separator line, and put each row's stage in that column; or with no table there add that header and a '|---|---|---|---|' line below it"
   elif [ "$REGISTER" = "$PROJECT/PROJECT.md" ]; then
     fix="run bin/sync-project.sh $PROJECT (it appends the register sections)"
   else
