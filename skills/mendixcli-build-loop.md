@@ -137,6 +137,9 @@ template's: `(microflow-view …)`. 3 a page: curl `dist/pages/<Module.Page>.js`
 after every row that writes an access rule, an XPath or Java and was gated by `mendix-gate.sh check` (it reads none of them: CE0161, CE0117, a Java syntax error passed as 0 errors; `warm-app.sh check` is MxBuild and does), after every Marketplace import (then `update-widgets!` per module, then the build), after a module's last row,
 before the app start a test run depends on (`start-app!` builds too, but its errors arrive as an app failure), and
 at Stage 6 and 7 close. Never `mendix app build` by hand into the project folder or its parent.
+A build that is not a release and has no `--run` goes through a kept MxBuild (`bin/warm-build.py`, Linux and macOS): the first costs
+as much as a cold build, the next skip the ~30 s every new MxBuild idles. It can only PASS; a problem of any kind is built again,
+cold, and that result counts. It stops itself after 30 minutes without a build, and before a release build.
 Before a module's last-row build, and once at Stage 6 start before the final build and test runs, the lead runs `bin/mendix-gate.sh layout <row>` (Studio Pro auto layout of the app's own flows, then save and check; with a server: `layout --body` through apply, then `(save!)`). A layout that moved something is a model change: the tests before it are stale, as for any row.
 The two `check` misses seen so far (field, 0.0.7-beta: row gates 0 errors, first MxBuild 17): CE0161 `System.owner` in
 an access rule or retrieve XPath on an entity that does not store its owner (`hasOwner` #f, the default); set it on
