@@ -57,6 +57,7 @@ s_cli() {
 }
 s_init() {
   bash "$ROOT/bin/init-project.sh" "$P" --blank Canary || return 1
+  echo "Waived stage 4: canary, its rows are fixed and have no plan" >> "$P/PROJECT.md"   # row.sh refuses a first script without a plan
   cp -R "$HERE/project/." "$P/" && mkdir -p "$P/architecture/modules/Desk"
   in_p node -e 'const p = require(process.env.PLAYWRIGHT_PATH || "playwright"); console.log("playwright: " + p.chromium.executablePath())' \
     || { echo "node resolves no Playwright from the project: set PLAYWRIGHT_PATH"; return 1; }
