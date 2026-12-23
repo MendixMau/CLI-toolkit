@@ -68,6 +68,14 @@ printf '<p>Final LOOK: 1 of 1 pages, 1 of 1 roles</p>\nVALID AT: %s\n%s\n' "$OLD
 l="$(line)"
 case "$l" in *PENDING*) ok "stale final LOOK is PENDING" ;; *) bad "expected PENDING, got: $l" ;; esac
 [ "$(stale)" -gt 0 ] && ok "STALE line names it" || bad "no STALE line for final-look"
+# Upstream #995: the STALE line names the commit that made it stale (short sha + subject), not only a count.
+sl() { "$OBCHECK" "$P" 2>&1 | grep -E '^Obligation final-look .*STALE' | head -1; }
+l="$(sl)"; case "$l" in *"1 model/theme commit(s) since, newest $NEW two)"*) ok "STALE line names the staling commit ($NEW two)" ;; *) bad "STALE line does not name the commit: $l" ;; esac
+# A theme commit counts for a look, so it is named too; a later docs commit is neither counted nor named.
+mkdir -p "$P/theme/web" "$P/docs"; echo x > "$P/theme/web/main.scss"; git -C "$P" add theme; git -C "$P" commit -qm "restyle the header"; TH="$(git -C "$P" rev-parse --short HEAD)"
+echo x > "$P/docs/n.md"; git -C "$P" add docs; git -C "$P" commit -qm "notes only"
+l="$(sl)"; case "$l" in *"2 model/theme commit(s) since, newest $TH restyle the header)"*) ok "a newer theme commit is the one named, a docs commit is not" ;; *) bad "theme commit not named: $l" ;; esac
+git -C "$P" reset -q --hard "$NEW"
 
 echo "== T6: stamped at HEAD, denominator, but no PROOF-OF-LOOK line -> FAULT =="
 printf '<p>Final LOOK: 1 of 1 pages, 1 of 1 roles</p>\nVALID AT: %s\n' "$NEW" > "$REP"

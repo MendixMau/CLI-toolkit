@@ -2017,6 +2017,11 @@ stage4_content() {
   unset -f _s4_add
   r="$(stage4_literal_passwords "$plan" "$arch")"
   [ -n "$r" ] && notes="${notes:+$notes; }$r"
+  r="$(stage4_shell_rows "$plan")"
+  if [ -n "$r" ]; then
+    if w="$(artifact_waived build-plan-shell)"; then notes="${notes:+$notes; }build-plan-shell finding waived — $w"
+    else notes="${notes:+$notes; }$r"; fi
+  fi
   if [ -n "$why" ]; then
     echo "FAIL|$why — fix the plan/ledger/brief, or excuse one: gate-check.sh <project> --waive artifact/<id> --reason \"...\" (ids: build-plan, module-brief, wireframes, coverage-ledger)${notes:+ ($notes)}"
   else
@@ -2046,6 +2051,24 @@ stage4_literal_passwords() {
     [ "${n:-0}" -gt 0 ] && hits="${hits:+$hits, }$(basename "$f") ($n)"
   done
   [ -n "$hits" ] && printf 'literal password in %s — the plan names the variable (DEMO_PW), the value lives only in the session environment (mendixcli-build-loop.md, Demo passwords)' "$hits"
+  return 0
+}
+
+# stage4_shell_rows <build-plan.md> → a NOTE (never a FAIL), or nothing: the plan has BUILD rows, but none that
+# names the app scaffold, the roles and demo users, or the navigation (upstream #995: three scripts nobody had planned).
+# A NOTE because a FAIL would flip plans that are already approved. A grant is not proof of the second one: here grants
+# sit in every module row (brd-to-build-plan.md Step 6), the role rows are what goes missing. Only the
+# Step and Produces cells are read: a skill name in the Skills cell (security-is-not-a-later-script.md) is no row. A plan
+# with no BUILD row is not judged. Excused by `Waived artifact build-plan-shell: <reason>`.
+stage4_shell_rows() {
+  local rows miss=""
+  rows="$(tr -d '\r' < "$1" | grep -E '^\|[[:space:]]*`?[0-9]+[A-Za-z.]*`?[[:space:]]*\|' | grep -E '\|[[:space:]]*`?BUILD`?[[:space:]]*\|' \
+          | awk -F'|' '{ print $4, $5 }')"
+  [ -n "$rows" ] || return 0
+  grep -qiE 'scaffold|app[- ]shell' <<<"$rows" || miss="scaffold"
+  grep -qiE 'security|(^|[^a-z])roles?([^a-z]|$)|demo user' <<<"$rows" || miss="${miss:+$miss, }roles and demo users"
+  grep -qiE 'navigation|(^|[^a-z])(menu|nav)([^a-z]|$)' <<<"$rows" || miss="${miss:+$miss, }navigation"
+  [ -n "$miss" ] && printf 'no BUILD row for: %s (each is a row of the plan, brd-to-build-plan.md "Script 00"; add it, or excuse it: gate-check.sh <project> --waive artifact/build-plan-shell --reason "...")' "$miss"
   return 0
 }
 
@@ -3361,7 +3384,7 @@ stage_protocol_paths() {
     0)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-scope.md skills/small-project-tier.md skills/microflow-loop-antipatterns.md skills/qa-loop-goal-pattern.md skills/gate-check-file-locations.md skills/source-triage.md skills/image-transcription.md skills/document-discovery.md" ;;
     1)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-extraction.md skills/dispatching.md skills/small-project-tier.md skills/image-transcription.md skills/document-discovery.md skills/kb-generation.md" ;;
     2)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-brd.md skills/checkpoints/checkpoint-architecture.md skills/dispatching.md skills/small-project-tier.md skills/brd-generation.md skills/brd-validation.md skills/process-map.md skills/data-integrity-pack.md skills/image-transcription.md skills/kb-generation.md" ;;
-    3)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-design.md skills/dispatching.md skills/small-project-tier.md skills/architecture-blueprint.md skills/marketplace-catalogue.md skills/design-artifacts.md skills/process-map.md skills/interaction-model.md skills/brd-to-build-plan.md skills/learned-multilingual-app.md skills/workflow-structure-rules.md skills/mendix-service-seam.md" ;;
+    3)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-design.md skills/dispatching.md skills/small-project-tier.md skills/architecture-blueprint.md skills/marketplace-catalogue.md skills/design-artifacts.md skills/process-map.md skills/screen-brief.md skills/interaction-model.md skills/brd-to-build-plan.md skills/learned-multilingual-app.md skills/workflow-structure-rules.md skills/mendix-service-seam.md" ;;
     4)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-build.md skills/agent-roles.md skills/dispatching.md skills/small-project-tier.md skills/module-brief.md skills/module-folder-convention.md skills/brd-to-build-plan.md skills/coverage-ledger.md skills/workflow-structure-rules.md skills/rest-integration-first-time-right.md skills/learned-constants-and-secrets.md skills/mendixcli-existing-app.md" ;;
     5|build-ready) echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/dispatching.md skills/module-brief.md skills/module-folder-convention.md skills/microflow-preflight.md skills/ui-preflight-pages.md skills/design-spacing.md skills/learned-stylegallery.md skills/ui-loop.md skills/module-review.md skills/module-review-detail.md skills/fast-look.md skills/review-checklists.md skills/testing-shape.md skills/testing-shape-detail.md skills/journey-proof-detail.md skills/microflow-loop-antipatterns.md skills/marketplace-catalogue.md skills/iterative-build-loop.md skills/learned-multilingual-app.md skills/fixture-seeding.md skills/journey-proof.md skills/parallel-journeys.md skills/e2e-locators-that-lie.md skills/report-schema.md skills/process-coherence-pass.md skills/improvement-register.md skills/journey-examples.md skills/wiring-sweep.md skills/must-haves.md skills/workflow-structure-rules.md skills/rest-integration-first-time-right.md skills/empty-widget-triage.md skills/learned-sidebar-collapse-icons.md skills/learned-popup-navigation.md skills/learned-popup-feedback-pattern.md skills/learned-css-that-never-applied.md skills/security-is-not-a-later-script.md skills/test-result-audit.md skills/finding-disposition.md skills/walking-skeleton.md skills/learned-constants-and-secrets.md skills/learned-ham-runs.md skills/mendixcli-traps.md skills/mendixcli-build-loop.md skills/mendixcli-gotchas.md skills/mendixcli-app-rules.md skills/mendixcli-idioms.md skills/mendixcli-existing-app.md skills/mendix-service-seam.md skills/load-test.md skills/platform-link.md" ;;
     6)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-cutover.md skills/dispatching.md skills/module-review.md skills/module-review-detail.md skills/fast-look.md skills/review-checklists.md skills/testing-shape.md skills/testing-shape-detail.md skills/journey-proof-detail.md skills/microflow-loop-antipatterns.md skills/qa-loop-goal-pattern.md skills/learned-multilingual-app.md skills/e2e-harness-base.md skills/fixture-seeding.md skills/journey-proof.md skills/unhappy-path-testing.md skills/unhappy-path-reference.md skills/data-integrity-pack.md skills/parallel-journeys.md skills/monkey-test.md skills/e2e-locators-that-lie.md skills/report-schema.md skills/process-coherence-pass.md skills/e2e-evidence-report.md skills/build-judge.md skills/improvement-register.md skills/journey-examples.md skills/wiring-sweep.md skills/must-haves.md skills/workflow-structure-rules.md skills/empty-widget-triage.md skills/learned-css-that-never-applied.md skills/test-result-audit.md skills/finding-disposition.md skills/learned-constants-and-secrets.md skills/learned-ham-runs.md skills/mendixcli-traps.md skills/mendixcli-build-loop.md skills/mendixcli-gotchas.md skills/mendixcli-app-rules.md skills/mendixcli-idioms.md skills/mendixcli-existing-app.md skills/load-test.md skills/platform-link.md" ;;
