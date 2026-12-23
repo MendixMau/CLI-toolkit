@@ -1,7 +1,7 @@
 # Skill: test-result-audit — did the testing itself hold up, not just get filed
 
 **Applies to:** the end of any build+test cycle that produces `docs/report.json` —
-`module-review.md` Stage 4/5, `existing-app-assurance.md` Track B, a `verify-module.sh` run, or
+`module-review.md` Stage 4/5, `upstream/skills/existing-app-assurance.md` Track B, a `verify-module.sh` run, or
 any future instrument that writes into the same structured report.
 
 **Status:** a judgement pass, run automatically at the end of each build+test cycle, one level up
@@ -83,11 +83,11 @@ ls analysis/*/knowledge-base/brd/*.brd.json 2>/dev/null
 ```
 
 **Name what you have before judging anything.** This project (the worked example here) is Track B
-(`existing-app-assurance.md`) — no BRD, no module-brief pipeline was ever run against it, so both
+(`upstream/skills/existing-app-assurance.md`) — no BRD, no module-brief pipeline was ever run against it, so both
 `ls` calls above legitimately return nothing. **That is not a reason to skip this skill; it changes
 what "coverage" means to judge against.** With no BRD/module-brief to check test scope against,
 judge coverage against the model itself instead: `SHOW PAGES IN <Module>` / `SHOW MICROFLOWS IN
-<Module>` (the same per-action inventory `existing-app-assurance.md` Track B step 2 already
+<Module>` (the same per-action inventory `upstream/skills/existing-app-assurance.md` Track B step 2 already
 requires) is the closest thing to a requirements artifact this entry mode has, and the audit should
 say exactly that — "no BRD/module-brief exists (Track B); coverage judged against
 `SHOW PAGES`/`SHOW MICROFLOWS` output instead" — rather than silently treating "no requirements
@@ -136,7 +136,7 @@ the same way; the inventory cross-reference catches that class too.
 (`DESCRIBE USER ROLE <Role>`, or `SHOW USER ROLES`) against which personas the report's `run.target`
 / `checks[].detail` actually exercised. A role with a materially different module-role bundle from
 every persona a journey covers is untested surface, not a redundant duplicate — the same rule
-`existing-app-assurance.md` Track B step 2 already states for actions, applied here to personas.
+`upstream/skills/existing-app-assurance.md` Track B step 2 already states for actions, applied here to personas.
 
 **d. Unreached modules/pages, restated with their own denominator.** Don't just cite the report's
 top-line pass/fail/fault tally — state, in the audit's own words, "N of M pages reviewed, N of M
@@ -163,7 +163,7 @@ exactly these three:
   happened to exist. A stitched total is reported as stitched, with the run ids, never as the
   verdict.
 A report that does not give one of these numbers fails that question; say which.
-An INVALID run has two causes outside the app (#278, field run 2026-10-12): a demo account locked out by failed logins from a runner started with its password variable unset, and the trial licence's session cap filled by hung runner shells from earlier retries (`bin/test-stack-up.sh` lists the ones this project tracked; `--reap` stops them). Name which, re-run after the lockout window or the reap, and never count either as FAIL.
+An INVALID run has two causes outside the app (#278, field run 2026-10-12): a demo account locked out by failed logins from a runner started with its password variable unset, and the trial licence's session cap filled by hung runner shells from earlier retries (`bin/harness-scan.sh` lists the scripts that sign in by hand; stop only shells you started). Name which, re-run after the lockout window or the stop, and never count either as FAIL.
 
 ### 3. Produce a written critique — not a rubber stamp
 
@@ -188,7 +188,7 @@ Every real finding from step 2 — confirmed or still-suspected — is filed to
 description, suspected fix class, disposition). **This skill produces zero new report artifacts.**
 Its output is: register rows for what it found, plus the written critique from step 3 posted in
 chat (or appended to whatever HTML surface the triggering skill already produces — `test-report.html`
-for `existing-app-assurance.md` Track B, the module-review report for Stage 4/5) — never a second
+for `upstream/skills/existing-app-assurance.md` Track B, the module-review report for Stage 4/5) — never a second
 JSON/HTML file that competes with `docs/report.json` as a second source of truth.
 
 A suspected-but-unconfirmed finding (2b's "would need to be checked live") still gets a register row
@@ -226,7 +226,7 @@ other "should I keep going" moment this toolkit gates.
 - `skills/report-schema.md` — the `docs/report.json` contract this skill reads (`checks[]`,
   `instruments[]`, `nextSteps[]`) — read it first if the shape of any field above is unclear
 - `skills/close-the-loop.md` — the routing table every finding from this pass goes through
-- `skills/existing-app-assurance.md` — Track B, where "no BRD/module-brief exists" is the normal
+- `upstream/skills/existing-app-assurance.md` — Track B, where "no BRD/module-brief exists" is the normal
   case this skill's step 1 has to handle explicitly rather than skip
 - `skills/module-review.md` — the denominator discipline (2d) this skill borrows rather than
   reinventing

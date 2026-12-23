@@ -19,23 +19,16 @@ So the harness **asserts** the precondition and faults. A separate, approved ste
 ## The flow
 
 ```
-1. DERIVE   what the journeys declare they need            bin/fixture-manifest.sh
-2. MEASURE  what the running app actually has              (same script — it probes via OQL)
-3. CLASSIFY the gap, by cause and by owner                 (same script)
+1. DERIVE   what the journeys declare they need            (by hand: their seeds)
+2. MEASURE  what the running app actually has              (open each page as its role)
+3. CLASSIFY the gap, by cause and by owner
 4. INTERVIEW only the residue that is genuinely undecidable   ← the human gate
 5. SEED     via the right channel per element                 ← needs approval, every time
 6. VERIFY   by re-running the journeys' own seeds[].sql
 ```
 
-Steps 1–3 are one read-only command. Run it before asking anyone anything.
-
-```bash
-bin/fixture-manifest.sh              # 0 = sufficient · 1 = short · 2 = could not measure
-```
-
-Run it from the project root. The path is `bin/` — the toolkit's own copy lives in `project-bin/`,
-which is the *install source*, not where a wired project runs it from. Pointing at `project-bin/`
-runs the template instead of your project's installed copy, or nothing at all.
+Steps 1–3 are read-only. Do them before asking anyone anything. (Upstream has one command for
+them, `upstream/project-bin/fixture-manifest.sh`; it reads through OQL and is cut in this fork.)
 
 ## 1–3. Derive and measure — do not interview for what is already written down
 
@@ -192,7 +185,7 @@ Every write here is a model or database write. **Get approval before each one.**
 
 Re-run every `seeds[].sql` and require a non-empty result. This is nearly free and correct by
 construction: the journey has already declared what it needs, so there is no second definition to
-drift. `fixture-manifest.sh` exiting 0 **is** the verification.
+drift. Every `seeds[].sql` returns >= 1 row (S of S): that count **is** the verification.
 
 An unverified seed is the same false-green class the whole verification mode exists to retire.
 
@@ -269,10 +262,15 @@ run "done" because it beat the empty one.
 
 ## Non-vacuity
 
-`fixture-manifest.sh` carries three mutants, one per section it judges — an absent account, a seed
-that returns zero rows, and a malformed seed query — plus a fault arm (admin API unreachable) that
-must exit 2 rather than 1. A section with no mutant reports **fault**, not pass. Run the controls
-before trusting a green manifest.
+Before trusting a full count, show that each check can fail. By hand, once per section (3 of 3):
+
+1. **Accounts:** look up a login name that does not exist. It must read missing.
+2. **Seeds, no rows:** run one `seeds[].sql` with a key no row has. It must count as not seeded.
+3. **Seeds, broken query:** run one with a misspelled column. It must read as an error, never as
+   "0 rows" or as seeded.
+
+If the database or the app cannot be reached, the result is **fault** (could not check), not "seed
+missing". A section with no control reports **fault**, not pass.
 
 ## Done when (denominators)
 
@@ -280,7 +278,7 @@ before trusting a green manifest.
 - [ ] Every enum value a page filters on has >= 1 row (V of V values).
 - [ ] Every role's landing page opened once and non-empty (R of R roles).
 - [ ] Destructive actions listed (D found, D run last or on a copy; "none found" is a legal count).
-- [ ] `bin/fixture-manifest.sh` exits 0; a second run of the seed changes no row count.
+- [ ] Every declared seed is present (S of S); a second run of the seed changes no row count.
 
 ## Related
 

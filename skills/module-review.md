@@ -103,7 +103,7 @@ report; a final-look report does not count. The obligation FAILs while it is sti
 template (stock image, "mx" `logo.png`): brand it, then shoot it — all four field builds shipped it.
 An ASSUMED `Accepted divergence` released the module close, not the release; in a visual-round report it releases nothing (4d).
 
-**Order, not selection.** When `tests/e2e/page-audit.js` has run, open the screenshots in the
+**Order, not selection.** When `upstream/project-tests/e2e/page-audit.js` has run, open the screenshots in the
 order of `tests/e2e/artifacts/page-audit-look-order.txt`: worst first (fault, then fail, then by
 P1/P2/P3 finding count), so attention is freshest where the rules already found trouble. The file
 lists **all N pages**, its header says so, and the denominator does not change. A page at the

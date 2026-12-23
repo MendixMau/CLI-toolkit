@@ -92,7 +92,7 @@ detected") so a later reviewer sees it was checked, not missed.
 > "Found [N] workflow-shaped requirements (approval/escalation/SLA language) in [BRDs]. How should
 > these map to Mendix?"
 > - A) Native Mendix Workflow for the human-approval parts, microflows for automated transitions
->   *(recommended)* — flags the module's build brief to read `learned-workflow-patterns.md` first
+>   *(recommended)* — flags the module's build brief to read `workflow-structure-rules.md` first
 > - B) Microflows only — simpler, no Workflow module dependency; the lifecycle lives in a status
 >   enum plus transition microflows
 > - C) Flag for manual review — decide per process
@@ -109,7 +109,7 @@ role-gated lifecycle built under option B with no picture of it anywhere in the 
 > scoped integration point?"
 > - A) Yes — document which module/microflow calls the agent, sync/async, timeout/fallback, and
 >   produce an agent-wiring diagram (`architecture-blueprint.md` Step 3c), and flag the module's
->   build brief to read `skills/mendix-agents.md` first — an agent is runtime data, not a model
+>   build brief to read `upstream/skills/mendix-agents.md` first — an agent is runtime data, not a model
 >   document, so none of it is declarable in MDL and mxbuild stays green when it is wrong
 > - B) No — just terminology in a user story, not a real integration
 > - C) Not yet — flag as an open question, decide once the integration is scoped

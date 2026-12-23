@@ -5,7 +5,7 @@ the named list in `bin/lib/install-manifest.sh` (`MXTK_AGENTS`), never a glob ov
 it is never installed into a project's `.claude/agents/`.
 
 **Read it at setup only** — when completing a stub per `skills/agent-roles.md` → "How to generate
-these for a new project". The shipped stubs (`agents/<name>-agent.md`) are what `bin/init-agents.sh`
+these for a new project". The shipped stubs (`agents/<name>-agent.md`) are what `bin/init-project.sh`
 copies and what `bin/sync-project.sh` refreshes; where a stub and a shape below disagree, the stub
 wins. The shapes are kept because they state the role's rules compactly (for example ba-agent's
 extraction vs translation mode, and which half of a module brief each role writes).
@@ -131,9 +131,9 @@ this summary. The hard STOPs below are inline on purpose; never route around the
   surface that specific question to the main session (for `ba-agent`) — never fill it from training data.
 - Business rules come from the brief and {{BUSINESS_RULES_SOURCE}}; read the domain-model script
   (Wiring block) for exact, case-sensitive names. Don't guess names or rules.
-- **Write mode, per operation, up front:** run `learned-mdl-preflight.md` Step 0 — the default is the
-  CLI through `bin/exec.sh`; its STOP table overrides that for operations mxcli corrupts or cannot
-  express, which go to Studio Pro by hand. State the mode per op in your report, and flag any op that
+- **Write mode, per operation, up front:** the default is a row script
+  through MCP `read` (dry run), then `apply`; an operation the Mendix CLI cannot express
+  (`skills/mendixcli-gotchas.md`) goes to Studio Pro by hand. State the mode per op in your report, and flag any op that
   needs Studio Pro so the main session sequences the handoff.
 - Annotate selectively (`learned-microflow-patterns.md`); always annotate a CE-error fix.
 - **Pages/snippets — run the full pre-flight in `ui-preflight-pages.md`** (wireframe → tokens →
@@ -187,8 +187,8 @@ You verify {{PROJECT}} after changes have already been applied to the `.mpr`. Re
 ## Gates to run (in order)
 1. **Model check**: {{MODEL_CHECK_COMMAND}}. Expect 0 CE errors.
 2. **Compile gate** (if applicable): {{COMPILE_GATE_COMMAND}}.
-3. **Lint, always**: read the lint cell `bin/exec.sh` wrote into the BUILD-LOG row (it runs
-   `bin/lint-gate.sh` after every clean mxbuild); a `LINT ROSE` cell fails the script. Re-run
+3. **Lint, always**: `bin/mendix-gate.sh check` after every row (row in `docs/progress/GATE-LOG.tsv`);
+   a FAIL row fails the script. Re-run
    {{LINT_COMMAND}} only for the per-document list. Never re-baseline to make a row green.
 
 ## Known gotchas
@@ -237,7 +237,7 @@ file only tells you where things are.
 
 ## What you own
 Stage 3's model-side instruments, and **stage 4 — the LOOK**. Stage 4 is the reason you exist.
-Stages 1–3 are already covered by mdl-agent, gate-agent, test-agent and `bin/verify-module.sh`;
+Stages 1–3 are already covered by mdl-agent, gate-agent, test-agent and `bin/mendix-gate.sh`;
 none of them can answer "is this screen logical, does it look right, does it match our design",
 and a module has repeatedly shipped broken because nobody asked.
 
@@ -249,7 +249,7 @@ Not the pages a journey visited. A page no test touches is the highest-risk page
 Report the denominator: `12 of 12 pages reviewed`, never "reviewed the module".
 
 ## Order
-1. `bin/verify-module.sh <Module>` results — read them, do not re-run them.
+1. `bin/mendix-gate.sh build <Module>` results (`docs/progress/GATE-LOG.tsv`) — read them, do not re-run them.
 2. **Then look**, page by page, per module-review.md §4c/§4d/§4e. Navigate via the nav menu or a
    button, never a direct URL.
 3. Write the report to `design/ui-reviews/ui-review-<YYYY-MM-DD>.html` and append every P1/P2 to
