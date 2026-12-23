@@ -12,6 +12,11 @@
 # `python3 bin/mcp-call.py`. Never a wildcard over bin/, never an absolute path: these files are
 # committed. A script installed later is missing until this runs again; --check names it.
 #
+# WHAT IS REFUSED: force-push, `git commit --no-verify`, pkill, killall, as in the deny list init writes for
+# Claude Code. How far each tool can go differs: Codex matches the start of a command only, so a flag after the
+# remote's name or after the commit message gets past it; VS Code can only make a command ask, not refuse it.
+# The rule in AGENTS.md is what covers the rest.
+#
 # PER TOOL (checked 2026-12-23 against the vendors' docs source, codex-cli 0.180.0 and Gemini CLI 0.74.1):
 #   claude    delegates to bin/install-claude-permissions.sh (settings.json / settings.local.json).
 #   codex     .codex/rules/ham.rules, one prefix_rule list. A prefix matches with any arguments. Codex
@@ -130,6 +135,13 @@ for first in sorted({r[0] for r in rows if len(r) == 2}):
     alts = [r[1] for r in rows if len(r) == 2 and r[0] == first]
     print("prefix_rule(pattern = [%s, [\n%s\n]], decision = \"allow\")" % (json.dumps(first), ",\n".join("  " + json.dumps(c) for c in alts)))
 '
+  cat <<'RULES'
+# Never, also when you would approve it. A prefix is all Codex can match, so a flag further along is not caught here.
+prefix_rule(pattern = ["git", "push", ["--force", "-f", "--force-with-lease"]], decision = "forbidden")
+prefix_rule(pattern = ["git", "push", "origin", ["--force", "-f", "--force-with-lease"]], decision = "forbidden")
+prefix_rule(pattern = ["git", "commit", ["--no-verify", "-n"]], decision = "forbidden")
+prefix_rule(pattern = [["pkill", "killall"]], decision = "forbidden")
+RULES
 } | tr -d '\r' > "${TMPDIR:-/tmp}/ham-rules.$$"
 rules_file .codex/rules/ham.rules < "${TMPDIR:-/tmp}/ham-rules.$$"; rm -f "${TMPDIR:-/tmp}/ham-rules.$$"
 
@@ -140,6 +152,19 @@ echo "=== gemini ==="
   echo "[[rule]]"; echo 'toolName = "run_shell_command"'; echo "commandPrefix = ["
   printf '%s\n' "$CMDS" | sed '/^$/d; s/.*/  "&",/'
   echo "]"; echo 'decision = "allow"'; echo "priority = 100"
+  cat <<'RULES'
+[[rule]]
+toolName = "run_shell_command"
+commandPrefix = ["git push --force", "git push -f", "git push --force-with-lease", "git commit --no-verify", "git commit -n", "pkill", "killall"]
+decision = "deny"
+priority = 200
+# The same flags further along: git push origin main --force, git commit -m "..." --no-verify
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = 'git (push .*--force|push [^"]* -f[\s"]|commit .*--no-verify|commit [^"]* -n[\s"])'
+decision = "deny"
+priority = 200
+RULES
 } > "${TMPDIR:-/tmp}/ham-policy.$$"
 rules_file .gemini/policies/ham.toml < "${TMPDIR:-/tmp}/ham-policy.$$"; rm -f "${TMPDIR:-/tmp}/ham-policy.$$"
 
@@ -152,6 +177,11 @@ import json, os, shutil, sys
 
 settings_path, sidecar_path, mode, cmds = sys.argv[1:]
 entries = {c: True for c in cmds.splitlines() if c.strip()}
+# false = always ask, whatever else is allowed. VS Code has no "never".
+entries.update({k: False for k in (
+    r"/^git\b.*\spush\s(.*\s)?(--force\S*|-f)(\s|$)/",
+    r"/^git\b.*\scommit\s(.*\s)?(--no-verify|-n)(\s|$)/",
+    r"/^(pkill|killall)\b/")})
 KEY = "chat.tools.terminal.autoApprove"
 
 
@@ -222,7 +252,7 @@ if newly_added or stale:
     for k in stale:
         del approve[k]
     for k in newly_added:
-        approve[k] = True
+        approve[k] = entries[k]
     write_json(settings_path, d)
     write_json(sidecar_path, sorted((added - set(stale)) | set(newly_added)))
     print("%s in %s: %d added, %d outdated removed" % (KEY, settings_path, len(newly_added), len(stale)))

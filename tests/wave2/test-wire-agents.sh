@@ -94,7 +94,22 @@ out="$(bash "$TK/bin/sync-project.sh" "$d" 2>&1)"; case "$out" in *"wiring block
 
 echo "== allow-lists =="
 VS="$d/.vscode/settings.json"; K='d["chat.tools.terminal.autoApprove"]'
-is "VS Code: a script is allowed by prefix, no regex key" "$(js "$VS" "[$K['bin/mendix-gate.sh'], $K['python3 bin/mcp-call.py'], [k for k in $K if k[0]=='/']]")" '[true, true, []]'  # portability-ok: a settings key
+is "VS Code: a script is allowed by prefix, no regex allows" "$(js "$VS" "[$K['bin/mendix-gate.sh'], $K['python3 bin/mcp-call.py'], [k for k in $K if k[0]=='/' and $K[k]]]")" '[true, true, []]'  # portability-ok: a settings key
+# asks <command>: does a false regex key match it?
+asks() { "$PY" - "$VS" "$1" <<'E'
+import json, re, sys
+d = json.load(open(sys.argv[1]))["chat.tools.terminal.autoApprove"]
+print(any(re.search(k[1:-1], sys.argv[2]) for k, v in d.items() if k[0] == "/" and v is False))
+E
+}
+for c in "git push --force" "git push -f origin main" "git push origin main --force-with-lease" "git commit --no-verify -m x" "git commit -m x -n" "pkill node" "killall java"; do is "VS Code asks: $c" "$(asks "$c")" True; done
+for c in "git push -u origin main" "git push --follow-tags" "git commit -m x" "bin/mendix-gate.sh check 3"; do is "VS Code leaves alone: $c" "$(asks "$c")" False; done
+is "VS Code: the sidecar records the false keys, so --uninstall removes them" "$(js "$d/.vscode/.mxtk-autoapprove-added.json" 'len([k for k in d if k[0]=="/"])')" 3
+R="$d/.codex/rules/ham.rules"
+is "Codex: forbidden rules" "$(grep -c 'decision = "forbidden")$' "$R") $(grep -c '"git", "push", \["--force"' "$R") $(grep -c '"git", "commit", \["--no-verify"' "$R") $(grep -c '"pkill", "killall"' "$R")" "4 1 1 1"
+G="$d/.gemini/policies/ham.toml"
+is "Gemini: deny outranks allow" "$(grep -E '^(decision|priority)' "$G" | tr '\n' ' ')" 'decision = "allow" priority = 100 decision = "deny" priority = 200 decision = "deny" priority = 200 '
+for c in 'git push --force' 'git push -f' 'git commit --no-verify' pkill killall; do grep '^commandPrefix = \["git' "$G" | grep -qF "\"$c\"" && ok "Gemini denies: $c" || bad "Gemini denies: $c"; done
 is "Claude Code: the MCP tools" "$(js "$d/.claude/settings.json" 'sorted(r for r in d["permissions"]["allow"] if r.startswith("mcp__"))')" '["mcp__mendix__apply", "mcp__mendix__read"]'
 printf '{"chat.tools.terminal.autoApprove":{"OLD":true,"bin/row.sh":false}}' > "$VS"; printf '["OLD"]' > "$d/.vscode/.mxtk-autoapprove-added.json"
 bash "$TK/bin/install-harness-permissions.sh" "$d" --check >/dev/null 2>&1; is "--check sees an outdated key" "$?" 1
@@ -105,7 +120,15 @@ grep -q yes-always "$d/.aider.conf.yml" && bad "yes-always makes Aider refuse sh
 if command -v codex >/dev/null 2>&1; then
   v="$(codex execpolicy check --rules "$d/.codex/rules/ham.rules" bin/mendix-gate.sh check 3 2>/dev/null)$(codex execpolicy check --rules "$d/.codex/rules/ham.rules" python3 other.py 2>/dev/null)"  # portability-ok: a command string under test
   case "$v" in *'"decision":"allow"}{"matchedRules":[]}') ok "Codex: the gate with arguments is allowed, other Python is not" ;; *) bad "Codex rules" "$v" ;; esac
+  dec() { codex execpolicy check --rules "$R" "$@" 2>/dev/null | js /dev/stdin 'd.get("decision")'; }
+  is "Codex: git push --force origin main" "$(dec git push --force origin main)" '"forbidden"'
+  is "Codex: git push origin -f" "$(dec git push origin -f)" '"forbidden"'
+  is "Codex: git commit --no-verify" "$(dec git commit --no-verify -m x)" '"forbidden"'
+  is "Codex: pkill" "$(dec pkill node)" '"forbidden"'
+  is "Codex: a plain push still asks" "$(dec git push origin main)" null
 else echo "  skip Codex rule check (no codex CLI here)"; fi
+bash "$TK/bin/install-harness-permissions.sh" "$d" --uninstall >/dev/null 2>&1
+is "--uninstall removes the false keys and both rule files" "$(js "$VS" "[k for k in $K if k[0]=='/']") $(ls "$R" "$G" 2>/dev/null | wc -l | tr -d ' ')" "[] 0"
 
 echo; echo "test-wire-agents: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

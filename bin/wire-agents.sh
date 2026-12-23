@@ -81,12 +81,14 @@ machine? Run `bin/sync-project.sh <this project>` from a clone of the toolkit, o
 - **After every row**: `bin/mendix-gate.sh check <row>`. Not 0 errors: fix it before the next row.
 - **Before you call a stage done**: `<toolkit>/bin/gate-check.sh . <stage>` and `<toolkit>/bin/open-questions.sh .`. A
   PENDING or FAIL means stop and say so; it is never "done except for".
-- **Gate questions go to the user in the chat**, as numbered markdown options with "something else" last. Then end your
-  turn and wait. Never answer your own question (`<toolkit>/skills/interview-protocol.md` §3).
+- **Gate questions go to the user in the chat**: with your tool's question picker if it has one (`AskUserQuestion` in
+  Claude Code), otherwise as numbered markdown options with "something else" last. Then end your turn and wait. Never
+  answer your own question (`<toolkit>/skills/interview-protocol.md` §3).
 - **No subagents in your tool?** Play the roles yourself, one at a time: read `<toolkit>/agents/<role>-agent.md` before
   you act in that role. Do the review in a fresh session, not in the one that built.
 - **No new `.md` or `.html` in the project root**: use `docs/`, `architecture/`, `analysis/` or `design/`.
-- **Never** force-push, commit with `--no-verify`, print the MCP token or a password, or edit the toolkit.""".replace("{PY3}", "python3")  # portability-ok: text a person or agent types, not a call
+- **Never** force-push, commit with `--no-verify`, print the MCP token or a password, or edit the toolkit.
+  Your tool's own deny list does not catch every spelling of these; the rule holds anyway.""".replace("{PY3}", "python3")  # portability-ok: text a person or agent types, not a call
 POINTER = """Read `AGENTS.md` in the project root before you do anything else, and follow it. It is the only instruction file that is
 kept up to date; this file is a pointer to it, not a copy."""
 START, END = "mxtk:wiring:start", "mxtk:wiring:end"
