@@ -59,6 +59,19 @@ mkdir -p "$n/.mxtk"; touch "$n/.mxtk/no-hook-repair"; out="$(bash "$TK/bin/sync-
 case "$out" in *", stage-guard, "*) bad ".mxtk/no-hook-repair is ignored" "$out" ;; *) is ".mxtk/no-hook-repair: silent, nothing written" "$(hooks "$n")" 0 ;; esac
 
 echo "== off, and out =="
+C="$TK/bin/install-claude-permissions.sh"; rm "$n/.mxtk/no-hook-repair"; bash "$C" "$n" --hooks-only >/dev/null 2>&1; drop "$n"
+bash "$C" "$n" --hooks-only --check >/dev/null 2>&1; is "only this hook is missing: the check says so" "$?" 1
+printf '\n- **Stage guard:** off, one person works here\n' >> "$n/PROJECT.md"
+bash "$C" "$n" --hooks-only --check >/dev/null 2>&1; is "with the PROJECT.md line it is not missing" "$?" 0
+out="$(bash "$TK/bin/sync-project.sh" "$n" 2>&1)"
+case "$out" in *"one of the toolkit's hooks"*|*"stage-guard refuses"*) bad "sync still warns" "$out" ;; *) is "and sync neither warns nor adds it" "$(hooks "$n")" 0 ;; esac
+"$PY" - "$n/.claude/settings.json" <<'E'
+import json, sys
+d = json.load(open(sys.argv[1], encoding="utf-8")); del d["hooks"]
+open(sys.argv[1], "w", encoding="utf-8", newline="\n").write(json.dumps(d, indent=2, ensure_ascii=False) + "\n")
+E
+out="$(bash "$TK/bin/sync-project.sh" "$n" 2>&1)"
+case "$out" in *", stage-guard"*|*"git add -A' or a commit"*) bad "the warning about the other hooks names it" "$out" ;; *"(session-check, look-ledger seen)"*) ok "the other hooks missing: the warning leaves this one out" ;; *) bad "no warning about the other hooks" "$out" ;; esac
 printf '\nStage guard: off, one person works here\n' >> "$d/PROJECT.md"
 H="$TK/bin/install-harness-permissions.sh"
 bash "$H" "$d" --check >/dev/null 2>&1; is "--check sees rules that should be gone" "$?" 1

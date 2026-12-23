@@ -6,12 +6,14 @@
 #
 # REFUSED, in the project's own git index only:
 #   git add -A | --all | .       without a narrower path (`.` counts when it is the project folder or the repository root)
-#   git commit -a | -am          always
+#   git commit -a | -am          always; so is a path that is the whole project (`git commit -- .`, `:/`)
 #   git commit without paths     when files are staged that this same command did not stage. `-i <paths>` counts as none.
-# NEVER REFUSED: git commit -- <paths>, git add <paths>, git restore --staged, git reset, git stash (the ways out); the
-#   first commit of a new repository; a commit that ends a merge, cherry-pick, revert or rebase, where git takes no paths;
+# THE WAY OUT: git add -- <your paths> && git commit -m "..." -- <your paths>. It leaves another session's files staged.
+# ALSO NEVER REFUSED: git restore --staged, git reset, git stash. They are for your own files: this hook does not check whose
+#   they touch, and the rule stays never to unstage or stash another session's work.
+# NOT ITS BUSINESS: the first commit of a new repository; a commit that ends a merge, cherry-pick, revert or rebase, where git takes no paths;
 #   another repository, a worktree or a GIT_INDEX_FILE (each has an index of its own).
-# KNOWN MISSES: `git add -u`, `git add *`, a command inside `bash -c`, `eval`, `$( )`, `timeout` or a script file, a folder or path it
+# KNOWN MISSES: `git add -u`, `git add *`, `git commit -- *`, a command inside `bash -c`, `eval`, `$( )`, `timeout` or a script file, a folder or path it
 #   cannot work out. Then it lets the command through: a guard rail, not a lock. It cannot know that files staged in an
 #   earlier command are your own; naming the paths is the fix there too.
 #

@@ -325,6 +325,11 @@ STAGE_HOOK='f="${CLAUDE_PROJECT_DIR:-.}/bin/stage-guard.sh"; [ ! -f "$f" ] || ba
 HOOKS="SessionStart		$SESSION_HOOK	$SESSION_HOOK_OLD
 PreToolUse	Bash	$STAGE_HOOK
 PostToolUse	Read	$LOOK_HOOK	$LOOK_HOOK_OLD"
+# A project that switched the stage guard off (the same test as in project-bin/stage-guard.sh) is not missing its hook, and
+# does not get it. A hook already there stays: it reads the same line. --uninstall still looks for it.
+if [ "$MODE" != uninstall ] && grep -qsiE '^[-*>[:space:]]*Stage guard\**:[*[:space:]]*off([^[:alnum:]]|$)' "$PROJECT_DIR/PROJECT.md"; then
+  HOOKS="$(printf '%s\n' "$HOOKS" | grep -v '^PreToolUse')"
+fi
 
 require_py
 

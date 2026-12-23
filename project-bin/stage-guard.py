@@ -136,7 +136,8 @@ class Shell:
         return os.path.realpath(os.path.join(base, os.path.expanduser(p)))
 
     def everything(self, p, base):
-        if p in (":/", ":", ":(top)"): return True
+        if p == ":": return True
+        if p.startswith((":/", ":(top)")): p, base = re.sub(r"^:(/|\(top\))/*", "", p) or ".", self.top
         p = self.path(p, base)
         return p is not None and p in (root, self.top)
 
@@ -195,7 +196,12 @@ class Shell:
         if opts & {"--staged", "-S"} and paths: self.took(paths, base)
 
     def git_stash(self, args, base):
-        if not args or args[0] in ("push", "save") or args[0].startswith("-"): self.clean = True
+        if args[:1] in (["pop"], ["apply"]): self.clean = False; return  # brings new files back staged
+        if args and args[0] not in ("push", "save") and not args[0].startswith("-"): return
+        opts, paths = options(args[1:] if args and not args[0].startswith("-") else args, "m")
+        if opts & {"-k", "--keep-index", "-p", "--patch"}: return  # the index stays as it was, or may
+        if paths and args[0] != "save": self.took(paths, base)  # only these leave the index; after `save` it is a message
+        else: self.clean = True
 
     def git_merge(self, args, base): self.clean = True  # git itself wants an index without other work here
     git_cherry_pick = git_revert = git_rebase = git_pull = git_merge
@@ -206,7 +212,10 @@ class Shell:
         ending = [n for n in ("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge", "rebase-apply") if os.path.exists(os.path.join(self.index, n))]
         if opts & {"-a", "--all"}:
             raise Refused("`git commit -a` takes every changed file in the project, another session's too.\n" +
-                          ("To end this merge: git add -- <the files you resolved>, then git commit without -a." if ending else COMMIT))
+                          (MERGE if ending else COMMIT))
+        wide = [p for p in paths if self.everything(p, base)]
+        if wide:
+            raise Refused("`git commit -- %s` takes every changed file in the project, another session's too.\n" % wide[0] + (MERGE if ending else COMMIT))
         if (paths and not opts & {"-i", "--include"}) or ending or self.clean: return
         if "--amend" in opts and opts & {"-o", "--only"}: return  # changes the message only
         others = self.staged(root, [])
@@ -220,6 +229,7 @@ class Shell:
                           % (len(names), ", ".join(names[:5]), ", ..." if len(names) > 5 else "") + COMMIT)
 
 
+MERGE = "To end this merge: git add -- <the files you resolved>, then git commit without -a or paths."
 COMMIT = ('Name your files: git commit -m "..." -- <paths>   (a new file first needs: git add -- <path>)\n'
           "Leave what you did not stage as it is: another session may be working on it.")
 ADD = ('Stage your own files and commit them in one go: git add -- <paths> && git commit -m "..." -- <paths>\n'

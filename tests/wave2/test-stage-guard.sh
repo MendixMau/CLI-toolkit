@@ -35,12 +35,15 @@ for layout in . app; do
   echo "== .mpr in $layout =="
   g init -q; go 'git add -A && git commit -m "first commit"'
   g add -A; g commit -qm base; echo b >> "$P/a.md"
-  for c in 'git add -A' 'git add --all' 'git add .' 'git add :/' 'git -C "$PWD/." add -A' 'cd docs && git add -A' 'git status; git add -A; git commit -m x' 'if true; then git add -A; fi' 'git commit -am x' 'git commit -qam "x y"' 'git commit -a --amend --no-edit'; do no "$c"; done
-  for c in 'git add a.md' 'git add -A docs' 'cd docs && git add .' 'git add -n .' 'git commit -m "no git add -A here"' 'git add a.md && git commit -m x' 'git log -3'; do go "$c"; done
+  for c in 'git add -A' 'git add --all' 'git add .' 'git add :/' 'git -C "$PWD/." add -A' 'cd docs && git add -A' 'git status; git add -A; git commit -m x' 'if true; then git add -A; fi' 'git commit -am x' 'git commit -qam "x y"' 'git commit -a --amend --no-edit' 'git commit -m x -- .' 'git commit -m x :/' 'git commit -m x -- a.md ":(top)"' 'git commit -m x -- "$PWD"' 'cd docs && git commit -m x ..' 'git commit -i -m x .'; do no "$c"; done
+  for c in 'git add a.md' 'git add -A docs' 'cd docs && git add .' 'git add -n .' 'git commit -m "no git add -A here"' 'git add a.md && git commit -m x' 'cd docs && git commit -m x -- .' 'git commit -m x :/docs' 'git log -3'; do go "$c"; done
   # Another session has staged a file.
   echo t > "$P/theirs.md"; g add theirs.md
   no 'git commit -m x'; case "$err" in *theirs.md*'git commit -m "..." -- <paths>'*) ok "it names the file and the way out" ;; *) bad "message" "$err" ;; esac
   no 'git add a.md && git commit -m x'; no 'git commit --amend --no-edit'; no 'git commit -i -m x -- a.md'; no 'git reset --soft HEAD && git commit -m x'
+  for c in 'git stash -k' 'git stash --keep-index' 'git stash push -kq' 'git stash push -- a.md' 'git stash -p' 'git stash list' 'git stash; git stash pop'; do no "$c && git commit -m x"; done
+  for c in 'git stash' 'git stash -u' 'git stash push -m "my work"' 'git stash save my work' 'git stash --staged' 'git stash push -- theirs.md'; do go "$c && git commit -m x"; done
+  no 'git add $FILES; git commit -m x; git add -A'; case "$err" in *"stages every"*) ok "a path it cannot work out: the commit passes, and it reads on" ;; *) bad "unknown path" "$err" ;; esac
   for c in 'git commit -m x -- a.md' 'git commit -m x a.md' 'git add a.md && git commit -m "x" -- a.md' 'git restore --staged theirs.md' 'git restore --staged .' 'git reset' 'git stash' 'git restore --staged theirs.md; git commit -m x' 'git reset -q; git add a.md; git commit -m x' 'git add theirs.md a.md; git commit -m x' 'git commit --amend --only -m x' 'git commit --dry-run' 'GIT_INDEX_FILE=/tmp/i git commit -m x' 'git add $FILES; git commit -m x'; do go "$c"; done
   # The advice works: the commit takes the named file and leaves the other one staged.
   g commit -qm x -- a.md; [ "$(g show --name-only --format= HEAD)" = a.md ] && [ "$(g diff --cached --name-only)" = theirs.md ] && ok "a commit by path leaves the other session's file staged" || bad "advice" "$(g status --short)"

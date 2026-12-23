@@ -30,7 +30,7 @@ They render the same way and they are not the same thing.
 
 **A message that starts with `stage-guard:` is neither.** The project's own hook (`bin/stage-guard.sh`) stopped
 `git add -A`, `git commit -a` or a commit without paths. Do what the message says, once: `git commit -m "..." -- <paths>`.
-Never unstage or commit the other files it names. A person can switch it off with a line in `PROJECT.md`, `Stage guard: off,
+Never unstage, stash or commit the other files it names; the hook does not stop `git reset` or `git stash`, this rule does. A person can switch it off with a line in `PROJECT.md`, `Stage guard: off,
 <reason>`; an agent does not write that line on its own.
 
 **Get this wrong in the safe direction:** if you cannot tell, assume classifier and reshape the
