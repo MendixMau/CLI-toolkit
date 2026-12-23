@@ -377,6 +377,13 @@ harness. This is the *moment*; the shape is Step 1's column and the detail is TE
 > added — re-run the gate after any change to this skill, because an approved plan is not
 > reopened by anything else.
 
+> **RULE: a demo video, demo polish or judge row comes after a `pre-judge` row**, a `HARNESS` row whose Step names
+> `build-judge.md` § "The pre-judge gate" and whose Pass is its line in `STAGE6-CLOSE.md`, N of N each. No such rows in the
+> plan: no `pre-judge` row needed here, Stage 6 still asks for it. `gate-check.sh <project> 4` fails a plan with the order
+> wrong (a warning once the build has started). While writing the row, compare that rubric with the BRDs (same section): each conflict is a decision row, and
+> `PROJECT.md` gets `Rubric vs spec: 6 of 6 aspects compared, <k> conflicts`.
+> Failure (2026-12-23): the judge's questions stood in the last row, after the video; 3 P1 surfaced when the build was "done".
+
 **Why the closing rows are rows, not a step in the build loop (an unattended field build,
 2026-09-27).** A 137-row plan was built unattended to DONE. The full e2e suite showed 62 pass and
 0 fail, and a time-and-outage run proved the escalation and ERP paths. The project looked finished.

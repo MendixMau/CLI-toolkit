@@ -2,7 +2,7 @@
 // demo-coverage.js — on a fresh demo start, does every role see items in every list its menu opens?
 // (skills/mendixcli-build-loop.md "Demo data per role"; obligation `demo-coverage` in bin/lib/obligations.tsv.)
 //
-//   BASE=http://localhost:<port> DEMO_PW=... node bin/demo-coverage.js [--users anna,mark,hannah] [--out <txt>]
+//   BASE=http://localhost:<port> DEMO_PW=... node bin/demo-coverage.js --started <run-dir|ISO time> [--users anna,mark,hannah] [--out <txt>]
 //   node bin/demo-coverage.js --from docs/progress/demo-coverage.json      re-render a saved run, opens no browser
 //
 // Per role (tests/users.json keys, {"role": "login"}, or --users): sign in through tests/lib.js (password from
@@ -19,6 +19,10 @@
 // Writes docs/progress/demo-coverage.txt (first line: "<n> of <m> menu pages checked ..." and VALID AT <commit>)
 // and the raw counts beside it as demo-coverage.json. Exit: 0 every list has items · 1 an empty list or a NOT DONE
 // page · 2 could not run (no roles, no Playwright, no lib).
+// --started: when the documented start came up on an EMPTY database: the run-dir of bin/judge-app.sh (its state file has
+// the time and the address), or the ISO time of the start the README documents. A test step recorded in
+// tests/results.jsonl since then, or no --started, prints `fresh start: NOT PROVEN — <why>` and RESULT: FAIL: tests fill
+// lists. Failure (2026-12-23): coverage counted after the journeys read full; the documented start left 38 of 54 empty.
 // Producer of the fresh demo start: the project's documented demo start (DemoMode constant, seed) on the release
 // package, Stage 6 (bin/judge-app.sh start <app.zip> <run-dir> --env <file> starts one on its own database).
 'use strict';
@@ -101,7 +105,29 @@ function readSkips(file) {
   return { skips, bad };
 }
 
-// render(run, skips) -> {text, code}. run = {base, at, commit, roles: [{role, login, signedIn, why, pages: [{page, lists, why}]}]}
+// freshness(started, base, resultsFile, now) -> {started, source, tests, why}. why = the reason it is not proven, else ''.
+function freshness(started, base, resultsFile, now) {
+  const f = { started: '', source: '', tests: 0, why: '' }, port = u => (String(u).match(/:(\d+)\/?$/) || [])[1];
+  if (!started) return { ...f, why: 'no --started <run-dir or ISO time>: nobody said when the documented start came up' };
+  f.started = started; f.source = 'time given by the caller';
+  const state = path.join(started, '.judge-app');
+  if (fs.existsSync(state)) {
+    const kv = Object.fromEntries(fs.readFileSync(state, 'utf8').split(/\r?\n/).filter(l => l.includes('=')).map(l => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
+    f.started = kv.STARTED || ''; f.source = 'bin/judge-app.sh, empty database';
+    if (port(kv.BASE) !== port(base)) f.why = `the app counted (${base}) is not the one started there (${kv.BASE})`;
+  }
+  const t0 = /^\d{4}-\d\d-\d\dT/.test(f.started) ? Date.parse(f.started) : NaN;
+  if (isNaN(t0) || t0 > now) return { ...f, why: `--started ${started} is neither a judge-app.sh run-dir nor an ISO time in the past` };
+  let txt = ''; try { txt = fs.readFileSync(resultsFile, 'utf8'); } catch (e) { /* no test ran yet */ }
+  for (const ln of txt.split('\n')) {
+    let r; try { r = JSON.parse(ln); } catch (e) { continue; }
+    if (r && /^(PASS|FAIL)$/.test(r.status) && Date.parse(r.t) >= t0) f.tests++;
+  }
+  if (f.tests && !f.why) f.why = `${f.tests} test step(s) ran since the start at ${f.started}: restart on an empty database and count first`;
+  return f;
+}
+
+// render(run, skips) -> {text, code}. run = {base, at, commit, fresh (absent in a run saved before 2026-12-23), roles: [{role, login, signedIn, why, pages: [{page, lists, why}]}]}
 function render(run, sk) {
   const skips = (sk && sk.skips) || [], bad = (sk && sk.bad) || [];
   const allowed = (role, page, list) => skips.find(s => (s.role === '*' || s.role === role)
@@ -138,8 +164,10 @@ function render(run, sk) {
   }
   for (const b of bad) lines.push(`skip line ignored (needs role<TAB>page<TAB>reason): ${b}`);
   const nRoles = (run.roles || []).length;
-  const pass = !nEmpty && checked === total && total > 0;
-  const head = `demo-coverage: ${checked} of ${total} menu pages checked as ${rolesOk} of ${nRoles} roles on a fresh demo start; `
+  const fr = run.fresh, stale = !!(fr && fr.why);
+  if (fr) lines.unshift(stale ? `fresh start: NOT PROVEN — ${fr.why}` : `fresh start: yes — started ${fr.started} (${fr.source}), 0 test steps since`);
+  const pass = !nEmpty && checked === total && total > 0 && !stale;
+  const head = `demo-coverage: ${checked} of ${total} menu pages checked as ${rolesOk} of ${nRoles} roles on ${stale ? 'a start NOT proven fresh' : 'a fresh demo start'}; `
     + `${nEmpty} empty of ${nLists} lists. VALID AT ${run.commit || 'unknown'}`;
   const text = [head, `base: ${run.base || '?'} · run: ${run.at || '?'}`, ...lines, ...detail,
     `RESULT: ${pass ? 'PASS' : 'FAIL'}${nEmpty ? ` — ${nEmpty} empty list(s): seed them (build loop "Demo data per role") or add a reasoned line to tests/demo-coverage-skip.tsv` : ''}`].join('\n') + '\n';
@@ -189,7 +217,7 @@ async function collect(L, roles, U) {
 
 async function main() {
   const argv = process.argv.slice(2), opt = {};
-  for (let i = 0; i < argv.length; i++) { const m = argv[i].match(/^--(users|out|from|skip)$/); if (m) opt[m[1]] = argv[++i]; }
+  for (let i = 0; i < argv.length; i++) { const m = argv[i].match(/^--(users|out|from|skip|started)$/); if (m) opt[m[1]] = argv[++i]; }
   const ROOT = path.resolve(__dirname, '..');
   const out = path.resolve(opt.out || path.join(ROOT, 'docs/progress/demo-coverage.txt'));
   const skipFile = opt.skip || path.join(ROOT, 'tests/demo-coverage-skip.tsv');
@@ -204,7 +232,9 @@ async function main() {
     const roles = opt.users ? opt.users.split(',').map(s => s.trim()).filter(Boolean) : Object.keys(U);
     if (!roles.length) { console.error('demo-coverage: no roles: fill tests/users.json ({"role": "login"}) or pass --users a,b,c'); return 2; }
     if (!process.env.DEMO_PW) { console.error('demo-coverage: DEMO_PW is not set (the demo password, from the environment only)'); return 2; }
-    try { run = await collect(L, roles, U); } catch (e) { console.error('demo-coverage: could not run: ' + String(e.message).split('\n')[0]); return 2; }
+    const fresh = freshness(opt.started, L.BASE, path.join(ROOT, 'tests/results.jsonl'), Date.now());
+    if (fresh.why) console.error('demo-coverage: this run will not count, fresh start NOT PROVEN: ' + fresh.why);
+    try { run = await collect(L, roles, U); run.fresh = fresh; } catch (e) { console.error('demo-coverage: could not run: ' + String(e.message).split('\n')[0]); return 2; }
     try { run.commit = require('child_process').execFileSync('git', ['-C', ROOT, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch (e) { run.commit = ''; }
     fs.mkdirSync(path.dirname(out), { recursive: true });
     fs.writeFileSync(out.replace(/\.txt$/, '') + '.json', JSON.stringify(run, null, 2) + '\n');
@@ -217,4 +247,4 @@ async function main() {
 }
 
 if (require.main === module) main().then(c => process.exit(c), e => { console.error('demo-coverage: ' + e.message); process.exit(2); });
-module.exports = { countLists, menuCaptions, render, readSkips };
+module.exports = { countLists, menuCaptions, render, readSkips, freshness };

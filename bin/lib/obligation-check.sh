@@ -554,9 +554,9 @@ _ob_negative_verdict() {
       if [ "${e:-0}" -gt 0 ]; then
         printf 'FAIL:%s empty list line(s), first: %s' "$e" "$(grep -m1 '^empty: ' "$2" | cut -c8-100)"; return 0
       fi
-      # No empty list, but the report itself says FAIL (a page or role NOT DONE): the mark says no.
+      # No empty list, but the report itself says FAIL (a page or role NOT DONE, a start not proven fresh): the mark says no.
       grep -q '^RESULT: FAIL' "$2" 2>/dev/null || return 1
-      printf 'FAIL:RESULT: FAIL with no empty list, first: %s' "$(grep -m1 '^NOT DONE: ' "$2" | cut -c11-100)"
+      printf 'FAIL:RESULT: FAIL with no empty list, first: %s' "$(grep -m1 -E '^(NOT DONE: |fresh start: NOT PROVEN)' "$2" | sed 's/^NOT DONE: //' | cut -c1-100)"
       return 0 ;;
     integrity)  # project-bin/integrity-lib.js: `fail: <action> <case> — <why>` per failed case; line 1 also counts invariants
       local f k n
