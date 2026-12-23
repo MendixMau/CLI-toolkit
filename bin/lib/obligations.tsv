@@ -226,7 +226,7 @@ integrity	test	project	path	docs/progress/integrity.txt	yes	no	6	skills/data-int
 # Denominator: "N of M screen-widths" (screens x the four widths, 390/360/320/1280) on the first
 # line, one PROOF-OF-LOOK citation per screen-width (the LOOK pixel rule), and a PROTOTYPE-SHA
 # stamp: the sha256 assemble-prototype.js prints. A re-assembled prototype has a new hash, so the
-# LOOK is owed again — a v1 LOOK cannot discharge v2. A supplied prototype(s)/ folder (root, app/, sources/)
+# LOOK is owed again — a v1 LOOK cannot discharge v2. A supplied prototypes or mockups folder (root, app/, design/, docs/, sources/)
 # first owes design/wireframes/PAGE-MAP.tsv (#42; Step 2a); waiver unit page-map. With no wireframes and no design/prototype.html
 # the row reads N/A (a project with no UI owes no prototype LOOK). Wireframes that were never
 # assembled read PENDING (round 4, 2026-12-10): all four field builds drew wireframes, none ran

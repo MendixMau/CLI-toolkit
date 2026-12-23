@@ -1,22 +1,17 @@
-(define f (create-folder! 'PurchaseRequests "Requests"))
+(define f (create-folder! 'Orders "Main"))
 (define fp (create-folder! f "Pages"))
 (define fm (create-folder! f "Microflows"))
-(create-page! fp 'LineItem_NewEdit 'Atlas_Core.PopupLayout
-  '(title "Line item")
-  '(parameter LineItem PurchaseRequests.LineItem)
+(create-page! fp 'Line_Edit 'Atlas_Core.PopupLayout
+  '(title "Line")
+  '(parameter Line Orders.Line)
   (layout-grid 'lineGrid
     (layout-grid-row
       (layout-grid-column 12
-        (data-view 'lineItemDataView (parameter-source "LineItem" 'PurchaseRequests.LineItem)
-          (text-box 'descriptionTextBox 'PurchaseRequests.LineItem.Description "Description")
-          (radio-buttons 'categoryRadio 'PurchaseRequests.LineItem.Category)
-          (text-box 'quantityTextBox 'PurchaseRequests.LineItem.Quantity "Quantity")
-          (text-box 'unitPriceTextBox 'PurchaseRequests.LineItem.UnitPrice "Unit price (EUR)")
+        (data-view 'lineDataView (parameter-source "Line" 'Orders.Line)
+          (text-box 'textTextBox 'Orders.Line.Text "Text")
           'footer
-          (action-button 'saveLineButton "Save" (microflow-action 'PurchaseRequests.ACT_LineItem_Save '(LineItem (page-parameter "LineItem"))) 'Primary)
-          (action-button 'deleteLineButton "Delete" (microflow-action 'PurchaseRequests.ACT_LineItem_Delete '(LineItem (page-parameter "LineItem"))) 'Danger)
-          (action-button 'cancelLineButton "Cancel" (cancel-action)))))))
+          (action-button 'deleteLineButton "Delete" (microflow-action 'Orders.ACT_Line_Delete '(Line (page-parameter "Line"))) 'Danger))))))
 
-(create-page! fp 'PurchaseRequest_NewEdit 'Atlas_Core.Atlas_Default
-  '(title "Purchase request")
-  '(parameter PurchaseRequest PurchaseRequests.PurchaseRequest)
+(create-page! fp 'Order_Edit 'Atlas_Core.Atlas_Default
+  '(title "Order")
+  '(parameter Order Orders.Order)

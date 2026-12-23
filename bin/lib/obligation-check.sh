@@ -283,83 +283,151 @@ _ob_modules() {
 # _OB_BUILT_SRC="" with _OB_BUILT_MPR=1 when a model exists but no source could count its pages.
 # _OB_BUILT_SCRIPTS is the number of *.mdl build scripts found (build evidence, see below).
 # _ob_scm_pages <root> → sets _OB_SCM_PAGES (Module.Page lines) from the row scripts in scripts/*.scm (root,
-# app/, apps/*/; the last statement on a page in path order decides, so a removed page is not owed) and
-# _OB_SCM_UNRES ("<page or script>" words) for a create-page! whose module or name the script computes: said
-# out loud, never dropped. Forms, from the field builds' scripts (tests/wave2/fixtures/scm-pages/):
-#   (create-page! 'Core 'Home …)                       (create-page! (folder 'MasterData "…") 'CostCenter_NewEdit …)
-#   (define fp (create-folder! f "Pages")) … (create-page! fp 'LineItem_NewEdit …)
-#   (create-page! cpg '(page CardOverview …))          (create-list-page! 'MasterData.CostCenter … '(name CostCenter_Overview))
-#   (remove-element! 'Core.Home), (remove-element! 'MyFirstModule), (rename! (ref 'Core.Home 'Page) "Start")
-_OB_SCM_PAGES=""; _OB_SCM_UNRES=""; _OB_SCM_DONE=""
+# app/, apps/*/). The last statement on a page decides, in script order (9-x before 10-x), so a removed page is
+# not owed; text in a string or a comment (; and #| |#) is no statement. What it saw and could not place is said
+# out loud, never dropped:
+#   _OB_SCM_UNRES   words for a page whose module, name or document type the script computes
+#   _OB_SCM_SUB     scripts under scripts/<dir>/ that create pages; those folders held drafts in the field builds
+# Forms, from the field builds' scripts (names invented; tests/wave2/fixtures/scm-pages/):
+#   (create-page! 'Shop 'Home …)                       (create-page! (folder 'Catalog "…") 'Item_Edit …)
+#   (define fp (create-folder! f "Pages")) … (create-page! fp 'Line_Edit …)
+#   (create-page! cpg '(page ItemOverview …))          (create-list-page! 'Catalog.Item … '(name Item_Overview))
+#   (copy-document! 'Catalog.Item_Overview (car (filter (lambda (m) (eq? (qualified-name m) 'Shop)) (modules))) "Items")
+#   (create-document! fp '(Pages$Page (name "Home") …))
+#   (remove-element! 'Shop.Home), (remove-element! 'MyFirstModule), (rename! (ref 'Shop.Home 'Page) "Start")
+# A copied document counts as a page when its source is one, its source is named like one, or a script uses the
+# copy as one; else it is a word in _OB_SCM_UNRES.
+# Cost: linear in the script text. No statement is searched for further than 12 lines past its first.
+_OB_SCM_PAGES=""; _OB_SCM_UNRES=""; _OB_SCM_SUB=""; _OB_SCM_DONE=""
 _ob_scm_pages() {
   local root="$1" t f out
   [ "$_OB_SCM_DONE" = "$root" ] && return 0
-  _OB_SCM_DONE="$root"; _OB_SCM_PAGES=""; _OB_SCM_UNRES=""
+  _OB_SCM_DONE="$root"; _OB_SCM_PAGES=""; _OB_SCM_UNRES=""; _OB_SCM_SUB=""
   local files=()
   for t in "$root" "$root/app" "$root"/apps/*; do
-    for f in "$t"/scripts/*.scm; do [ -s "$f" ] && files+=("$f"); done
+    [ -d "$t/scripts" ] || continue
+    while IFS= read -r f; do [ -s "$f" ] && files+=("$f"); done <<< "$(
+      for f in "$t"/scripts/*.scm; do printf '%s\n' "$f"; done | LC_ALL=C awk '
+        { n = $0; sub(/^.*\//, "", n); k = ""
+          while (match(n, /[0-9]+/)) { d = substr(n, RSTART, RLENGTH); while (length(d) < 12) d = "0" d
+            k = k substr(n, 1, RSTART - 1) d; n = substr(n, RSTART + RLENGTH) }
+          print k n "\t" $0 }' | LC_ALL=C sort | cut -f2-)"
+    f="$(find "$t/scripts" -mindepth 2 -name '*.scm' -type f -exec grep -lE '^[^;]*\((create-page!|create-list-page!|copy-document!|create-document!)' {} + 2>/dev/null | sed "s#^$t/##" | LC_ALL=C sort)"
+    [ -n "$f" ] && _OB_SCM_SUB="$_OB_SCM_SUB${_OB_SCM_SUB:+$'\n'}$f"
   done
   [ "${#files[@]}" -gt 0 ] || return 0
   out="$(LC_ALL=C awk '
-    function trim(s) { sub(/^[ \t\n]+/, "", s); return s }
+    function trim(s) { sub(/^[ \t]+/, "", s); return s }
     function word(s) { return match(s, /^[A-Za-z0-9_]+/) ? substr(s, 1, RLENGTH) : "" }
-    # the rest of s after its first expression (a token or a balanced list)
-    function after(s,   i, c, d, q) {
-      if (substr(s, 1, 1) != "(") { sub(/^[^ \t\n()]+/, "", s); return trim(s) }
-      for (i = 1; i <= length(s); i++) {
-        c = substr(s, i, 1)
-        if (c == "\"") q = !q
-        else if (!q && c == "(") d++
-        else if (!q && c == ")" && --d == 0) return trim(substr(s, i + 1))
-      }
+    # the rest of s after its first expression (a token or a balanced list; strings hold no parens here)
+    function after(s,   d, p) {
+      if (substr(s, 1, 1) != "(") { sub(/^[^ \t()]+/, "", s); return trim(s) }
+      while (match(s, /[()]/)) { p = substr(s, RSTART, 1); s = substr(s, RSTART + 1); if (p == "(") d++; else if (--d == 0) return trim(s) }
       return ""
+    }
+    # (… (qualified-name m) (quote X) …): the module picked by name out of (modules)
+    function picked(s,   e) {
+      e = substr(s, 1, length(s) - length(after(s)))
+      return match(e, /\(qualified-name [^ ()]+\)[ \t]+\047[A-Za-z0-9_]+/) ? substr(e, RSTART + index(substr(e, RSTART), "\047"), RSTART + RLENGTH - RSTART - index(substr(e, RSTART), "\047")) : ""
     }
     # the module a container expression names: a quoted module, a folder in it, or a variable holding one
     function container(s,   v) {
       s = trim(s)
-      while (match(s, /^\((create-folder!|folder|ref)[ \t\n]+/)) s = trim(substr(s, RLENGTH + 1))
+      while (match(s, /^\((create-folder!|folder|ref)[ \t]+/)) s = trim(substr(s, RLENGTH + 1))
       if (substr(s, 1, 1) == "\047") return word(substr(s, 2))
-      if (match(s, /^[^ \t\n()]+/)) { v = substr(s, 1, RLENGTH); if (v in V) return V[v] }
+      if (substr(s, 1, 1) == "(") return picked(s)
+      if (match(s, /^[^ \t()]+/)) { v = substr(s, 1, RLENGTH); if (v in V) return V[v] }
       return ""
     }
-    function flush(   s, rest, m, n, k, a, short) {
-      s = txt; txt = ""; split("", V); short = file; sub(/^.*\//, "", short)
-      while (match(s, /[^ \t\n()]+[ \t\n]+\((create-folder!|folder)[ \t\n]|define[ \t]+[^ \t\n()]+[ \t\n]+\047[A-Za-z0-9_]+|\(create-page![ \t\n]+|\(create-list-page![ \t\n]+|\(remove-element![ \t\n]+|\(rename![ \t\n]+/)) {
-        k = substr(s, RSTART, RLENGTH); rest = substr(s, RSTART + RLENGTH); s = rest
-        if (k ~ /^\(create-page!/) {
-          rest = trim(rest); m = container(rest); rest = after(rest); n = ""
-          if (match(rest, /^[\047\140]\(page[ \t\n]+/)) n = word(substr(rest, RLENGTH + 1))
-          else if (rest ~ /^[\047"]/) n = word(substr(rest, 2))
-          if (n != "" && m != "") st[m "." n] = "owe"
-          else unres[n != "" ? n : "computed-name:" short] = 1
-        } else if (k ~ /^\(create-list-page!/) {
-          rest = trim(rest); if (substr(rest, 1, 1) != "\047") { unres["list-page:" short] = 1; continue }
-          m = word(substr(rest, 2)); n = word(substr(rest, length(m) + 3))
-          rest = substr(rest, 1, 600)
-          if (match(rest, /\(name[ \t\n]+/)) n = word(substr(rest, RSTART + RLENGTH)); else n = n "_list_page"
-          st[m "." n] = "owe"
-        } else if (k ~ /^\(remove-element!/ || k ~ /^\(rename!/) {
-          sub(/^\(ref[ \t\n]+/, "", rest); if (substr(rest, 1, 1) != "\047") continue
-          m = word(substr(rest, 2)); rest = substr(rest, length(m) + 2)
-          if (k ~ /remove/ && rest !~ /^\./) { for (a in st) if (index(a, m ".") == 1) st[a] = "drop"; continue }
-          n = word(substr(rest, 2)); if (!((m "." n) in st) || st[m "." n] != "owe") continue
-          if (k ~ /remove/) { st[m "." n] = "drop"; continue }
-          if (match(rest, /^[^"\n]*"[A-Za-z0-9_]+"/)) { a = substr(rest, 1, RLENGTH - 1); sub(/^[^"]*"/, "", a); st[m "." n] = "drop"; st[m "." a] = "owe" }
-        } else if (k ~ /^define[ \t]/) { n = k; sub(/^define[ \t]+/, "", n); m = n; sub(/[ \t\n].*$/, "", n); sub(/^.*\047/, "", m); V[n] = m }
-        else { n = k; sub(/[ \t\n].*$/, "", n); m = container(rest); if (m != "") V[n] = m; else delete V[n] }
+    # a name argument: a quoted symbol or a string
+    function named(s) { return s ~ /^[\047"]/ ? word(substr(s, 2)) : "" }
+    function more(i, rest,   j) { for (j = i + 1; j <= i + 12 && j <= nl; j++) { if (RAW[j]) { T[j] = code(T[j]); RAW[j] = 0 } rest = rest " " T[j] } return trim(rest) }
+    function put(m, n, what) { if (m != "" && n != "") st[m "." n] = "owe"; else unres[n != "" ? n : what ":" short] = 1 }
+    function flush(   i, s, rest, m, n, k, a, src, carry) {
+      split("", V); short = file; sub(/^.*\//, "", short); carry = ""
+      for (i = 1; i <= nl; i++) {
+        if (carry == "" && RAW[i]) continue
+        s = carry T[i]; carry = ""
+        if (!any(s)) continue
+        if (s ~ /\(define[ \t]+[^ \t()]+[ \t]*$/) { carry = s " "; continue }
+        while (match(s, KW)) {
+          k = substr(s, RSTART, RLENGTH); rest = substr(s, RSTART + RLENGTH); s = rest
+          if (k ~ /^\(create-page!/) {
+            rest = more(i, rest); m = container(rest); rest = after(rest)
+            if (match(rest, /^[\047\140]\(page[ \t]+/)) n = word(substr(rest, RLENGTH + 1)); else n = named(rest)
+            put(m, n, "computed-name")
+          } else if (k ~ /^\(create-list-page!/) {
+            rest = more(i, rest); if (substr(rest, 1, 1) != "\047") { put("", "", "list-page"); continue }
+            m = word(substr(rest, 2)); n = word(substr(rest, length(m) + 3))
+            if (match(rest, /\(name[ \t]+/)) n = word(substr(rest, RSTART + RLENGTH)); else n = n "_list_page"
+            put(m, n, "list-page")
+          } else if (k ~ /^\(copy-document!/) {
+            rest = more(i, rest); src = ""; if (match(rest, /^\047[A-Za-z0-9_]+\.[A-Za-z0-9_]+/)) src = substr(rest, 2, RLENGTH - 1)
+            rest = after(rest); m = container(rest); n = named(after(rest))
+            if (m == "" || n == "") put(m, n, "copy-document!")
+            else if (st[src] == "owe" || src ~ /_(Overview|NewEdit|New|Edit|View|Details?|List|Select|Home|Page)$/) put(m, n)
+            else copy[m "." n] = 1
+          } else if (k ~ /^\(create-document!/) {
+            rest = more(i, rest); m = container(rest); rest = after(rest)
+            if (rest !~ /^[\047\140]\(/) { put("", "", "create-document!"); continue }
+            if (rest !~ /^[\047\140]\(Pages\$Page[ \t]/) continue
+            n = ""; if (match(rest, /\(name[ \t]+"?/)) n = word(substr(rest, RSTART + RLENGTH))
+            put(m, n, "create-document!")
+          } else if (k ~ /^\(remove-element!/ || k ~ /^\(rename!/) {
+            rest = more(i, rest); sub(/^\(ref[ \t]+/, "", rest)
+            if (k ~ /remove/ && substr(rest, 1, 1) == "(") { m = picked(rest); rest = "" }
+            else { if (substr(rest, 1, 1) != "\047") continue; m = word(substr(rest, 2)); rest = substr(rest, length(m) + 2) }
+            if (m == "") continue
+            if (k ~ /remove/ && rest !~ /^\./) { for (a in st) if (index(a, m ".") == 1) st[a] = "drop"; continue }
+            n = word(substr(rest, 2)); if (!((m "." n) in st) || st[m "." n] != "owe") continue
+            if (k ~ /remove/) { st[m "." n] = "drop"; continue }
+            if (match(rest, /^[^"]*"[A-Za-z0-9_]+"/)) { a = substr(rest, 1, RLENGTH - 1); sub(/^[^"]*"/, "", a); st[m "." n] = "drop"; st[m "." a] = "owe" }
+          } else if (k ~ /^\(define[ \t]/) {
+            n = k; sub(/^\(define[ \t]+/, "", n); m = n; sub(/[ \t].*$/, "", n)
+            if (k ~ /\(car$/) { m = picked("(car" more(i, rest)); if (m != "") V[n] = m; else delete V[n] }
+            else { sub(/^.*\047/, "", m); V[n] = m }
+          } else { n = k; sub(/[ \t].*$/, "", n); m = container(more(i, rest)); if (m != "") V[n] = m; else delete V[n] }
+        }
       }
+      nl = 0; str = 0; blk = 0; split("", RAW)
     }
+    # may the line hold a statement? index(), because every regex pass costs seconds per 10 MB on macOS awk
+    function any(l) { return index(l, "(create-") || index(l, "folder") || index(l, "(define") || index(l, "copy-document!") || index(l, "remove-element!") || index(l, "(rename!") }
+    # the line as code: comments out, strings kept without parens and quotes
+    function code(l,   o, c, x) {
+      o = ""
+      while (l != "") {
+        if (blk) { if (!match(l, /\|#|#\|/)) return o; if (substr(l, RSTART, 1) == "|") blk--; else blk++; l = substr(l, RSTART + 2); continue }
+        if (str) { if (match(l, /^([^"\\]|\\.)*"/)) { x = substr(l, 1, RLENGTH); l = substr(l, RLENGTH + 1); str = 0 } else { x = l; l = "" }
+          gsub(/[()\047\140]/, " ", x); o = o x; continue }
+        if (!match(l, /[";]|#\||#\\/)) return o l
+        c = substr(l, RSTART, 1); o = o substr(l, 1, RSTART - 1)
+        if (c == ";") return o
+        if (c == "\"") { o = o "\""; str = 1; l = substr(l, RSTART + 1); continue }
+        if (substr(l, RSTART + 1, 1) == "|") blk = 1; else { l = substr(l, RSTART + 3); continue }
+        l = substr(l, RSTART + 2)
+      }
+      return o
+    }
+    BEGIN { KW = "[^ \t()]+[ \t]+\\((create-folder!|folder)[ \t]|\\(define[ \t]+[^ \t()]+[ \t]+(\047[A-Za-z0-9_]+|\\(car)|\\((create-page!|create-list-page!|copy-document!|create-document!|remove-element!|rename!)([ \t]|$)" }
     FNR == 1 { flush(); file = FILENAME }
-    { sub(/\r$/, ""); l = $0
-      if (l ~ /^[ \t]*;/) next
-      if (index(l, ";")) { q = 0; for (i = 1; i <= length(l); i++) { c = substr(l, i, 1)
-          if (c == "\"" && substr(l, i - 1, 1) != "\\") q = !q
-          else if (c == ";" && !q) { l = substr(l, 1, i - 1); break } } }
-      txt = txt l "\n"; if (l ~ /\047[A-Za-z0-9_]+\.[A-Za-z0-9_]/) refs = refs l "\n" }
+    { l = $0; nl++; RAW[nl] = 0; if (substr(l, length(l)) == "\r") l = substr(l, 1, length(l) - 1)
+      # a line that names no statement and leaves no string or comment open is only cleaned when a statement above reads on into it
+      if (str || blk || any(l) || index(l, ";") || index(l, "\\") || index(l, "#|")) l = code(l)
+      else if (index(l, "\"")) { if (split(l, Q, "\"") % 2) RAW[nl] = 1; else l = code(l) }
+      T[nl] = l
+      if (index(l, "\047")) R[++nr] = l }
     END { flush()
-      # a page whose container is computed still says its module where a later line names it as Module.Page
-      for (n in unres) { if (n !~ /:/ && match(refs, "\047[A-Za-z0-9_]+\\." n "[^A-Za-z0-9_]")) st[substr(refs, RSTART + 1, RLENGTH - 2)] = "owe"
-        else print "?\t" n }
+      for (n in unres) left += (n !~ /:/)
+      for (n in copy) left++
+      # a computed container still says its module where a script names Module.Page; a copy its type where one uses it as a page
+      if (left) for (i = 1; i <= nr; i++) { s = R[i]
+        while (match(s, /[^ \t(]*[ \t]*\047[A-Za-z0-9_]+\.[A-Za-z0-9_]+/)) { a = substr(s, RSTART, RLENGTH); s = substr(s, RSTART + RLENGTH)
+          k = a; sub(/[ \t]*\047.*$/, "", k); sub(/^[^\047]*\047/, "", a); n = a; sub(/^[^.]*\./, "", n)
+          if (n in unres) { st[a] = "owe"; gone[n] = 1 }
+          if ((a in copy) && k ~ /^(allow-page!|show-page-action|set-home-page!)$/) { st[a] = "owe"; delete copy[a] } } }
+      for (n in unres) if (!(n in gone)) print "?\t" n
+      for (n in copy) print "?\t" n "(copy)"
       for (a in st) if (st[a] == "owe") print a }' "${files[@]}" 2>/dev/null | LC_ALL=C sort -u)"
   _OB_SCM_PAGES="$(printf '%s\n' "$out" | grep -v '^?' | sed '/^$/d')"
   _OB_SCM_UNRES="$(printf '%s\n' "$out" | sed -n 's/^?[[:space:]]*//p' | tr '\n' ' ' | sed 's/ $//')"
@@ -1043,29 +1111,47 @@ _OB_WFM_SINCE="2026-12-10"
 # makes that folder the wireframe set through design/wireframes/PAGE-MAP.tsv (<Page><TAB><path>, the path
 # relative to design/wireframes/, an optional #/route). Nothing looked for the folder, so the row read N/A and
 # a field build made 65 pages without opening one supplied file.
-# _ob_supplied_protos <root> → "<dir relative to root> (<n> html)" of the first folder named prototype(s) that
-# holds html, at the root, app/ or anywhere two levels into sources/; nothing when there is none.
+# _ob_supplied_protos <root> → "<dir relative to root>/ (<n> html)" per folder, comma-separated, that holds html
+# and is named prototype(s) or mockup(s), a suffix allowed (prototypes-v2): at the root, in app/, design/ or docs/,
+# or anywhere two levels into sources/; nothing when there is none.
+_OB_PROTO_RE='([Pp]rototypes?|[Mm]ockups?)([-_ ][^/]*)?'
 _ob_proto_dirs() {
-  local d
-  for d in "$1" "$1/app"; do [ -d "$d" ] && find -L "$d" -maxdepth 1 -type d -iname 'prototype*'; done
-  for d in "$1/sources" "$1/app/sources"; do [ -d "$d" ] && find -L "$d" -maxdepth 3 -type d -iname 'prototype*'; done
+  local d a
+  for a in "$1" "$1/app"; do
+    for d in "$a" "$a/design" "$a/docs"; do [ -d "$d" ] && find -L "$d" -maxdepth 1 -type d \( -iname 'prototype*' -o -iname 'mockup*' \); done
+    [ -d "$a/sources" ] && find -L "$a/sources" -maxdepth 3 -type d \( -iname 'prototype*' -o -iname 'mockup*' \)
+  done | grep -iE "/$_OB_PROTO_RE\$"
 }
 _ob_supplied_protos() {
-  local root="$1" d n dirs
-  dirs="$(_ob_proto_dirs "$root" 2>/dev/null | grep -iE '/prototypes?$')"
+  local root="$1" d n dirs out=""
+  dirs="$(_ob_proto_dirs "$root" 2>/dev/null)"
   while IFS= read -r d; do
     [ -n "$d" ] || continue
     n="$(find -L "$d" -type f -iname '*.htm*' -size +0c 2>/dev/null | wc -l | tr -d ' ')"
-    [ "${n:-0}" -gt 0 ] && { printf '%s/ (%s html)' "${d#"$root"/}" "$n"; return 0; }
+    [ "${n:-0}" -gt 0 ] && out="$out${out:+, }${d#"$root"/}/ ($n html)"
   done <<< "$dirs"
+  printf '%s' "$out"
+}
+# _ob_proto_mapped <root> → "N of M supplied html file(s) have a page in PAGE-MAP.tsv; none for: a, b". A file is
+# its path inside the prototype folder, so one linked or versioned in a second folder counts once. Stated, never
+# owed: an index or a descoped screen has no page.
+_ob_proto_mapped() {
+  local root="$1" d all map none m k
+  all="$(_ob_proto_dirs "$root" 2>/dev/null | while IFS= read -r d; do (cd "$d" && find -L . -type f -iname '*.htm*' -size +0c); done | sed 's#^\./##' | LC_ALL=C sort -u)"
+  map="$(cat "$root/design/wireframes/PAGE-MAP.tsv" "$root/app/design/wireframes/PAGE-MAP.tsv" 2>/dev/null | tr -d '\r' | grep -v '^#' | cut -f2 \
+    | sed -E -e 's/#.*$//' -e 's/^[[:space:]]+//' -e 's/[[:space:]]+$//' | grep -E "(^|/)$_OB_PROTO_RE/" | sed -E "s#^(.*/)?$_OB_PROTO_RE/##" | LC_ALL=C sort -u)"
+  none="$(printf '%s\n' "$all" | grep -vxF -- "$map" || true)"
+  m="$(printf '%s\n' "$all" | sed '/^$/d' | wc -l | tr -d ' ')"; k="$(printf '%s\n' "$none" | sed '/^$/d' | wc -l | tr -d ' ')"
+  printf '%s of %s supplied html file(s) have a page in PAGE-MAP.tsv' "$((m - k))" "$m"
+  [ "$k" -gt 0 ] && printf '; none for: %s' "$(printf '%s\n' "$none" | _ob_first 10)"
   return 0
 }
-# _ob_page_map <root> → _OB_PM_N rows whose file is on disk, _OB_PM_SUP of those inside a prototype(s)/ folder,
+# _ob_page_map <root> → _OB_PM_N rows whose file is on disk, _OB_PM_SUP of those inside a supplied folder (_OB_PROTO_RE),
 # _OB_PM_ONLY of those with no drawn design/wireframes/<Page>.html beside them,
 # _OB_PM_BAD " <Page>(<path>)" per row whose file is not there.
 _OB_PM_N=0; _OB_PM_SUP=0; _OB_PM_ONLY=0; _OB_PM_BAD=""
 _ob_page_map() {
-  local root="$1" d page path rest rows
+  local root="$1" d page path rest rows re="(^|/)$_OB_PROTO_RE/"
   _OB_PM_N=0; _OB_PM_SUP=0; _OB_PM_ONLY=0; _OB_PM_BAD=""
   for d in "$root/design/wireframes" "$root/app/design/wireframes"; do
     [ -s "$d/PAGE-MAP.tsv" ] || continue
@@ -1075,8 +1161,8 @@ _ob_page_map() {
       case "$page" in ''|'#'*|[Pp]age|[Pp]age[Nn]ame) continue ;; esac
       if [ -n "$path" ] && [ -s "$d/$path" ]; then
         _OB_PM_N=$((_OB_PM_N+1))
-        case "/$path" in */[Pp]rototype/*|*/[Pp]rototypes/*) _OB_PM_SUP=$((_OB_PM_SUP+1))
-          [ -s "$d/$page.html" ] || _OB_PM_ONLY=$((_OB_PM_ONLY+1)) ;; esac
+        if [[ "$path" =~ $re ]]; then _OB_PM_SUP=$((_OB_PM_SUP+1))
+          [ -s "$d/$page.html" ] || _OB_PM_ONLY=$((_OB_PM_ONLY+1)); fi
       else _OB_PM_BAD="$_OB_PM_BAD $page(${path:-no file})"; fi
     done <<< "$rows"
     return 0
@@ -1430,8 +1516,13 @@ mxtk_obligations_report() {
     unplanned="$(printf '%s\n' "$page_mods" | grep -vxF -- "$modules" || true)"
     [ -n "$unplanned" ] && modules="$(printf '%s\n%s\n' "$modules" "$unplanned" | LC_ALL=C sort -u)"
   fi
-  [ -z "$modules" ] && [ -n "$_OB_SCM_UNRES" ] && build_ev="create-page! with a module the script computes: $_OB_SCM_UNRES"
-  local ob performer scope match artifact denom degradable from_stage skill
+  # What the count cannot see, on the line that rests on it.
+  local unseen="a page applied without a script (through MCP) is not seen here" unread=""
+  [ -n "$_OB_SCM_UNRES" ] && unread="the script computes the module, name or type of: $_OB_SCM_UNRES"
+  [ -n "$_OB_SCM_SUB" ] && unread="${unread:+$unread; }only scripts/*.scm is read, page statements also in: $(printf '%s\n' "$_OB_SCM_SUB" | _ob_first 10)"
+  # existing-app-change never takes the FAULT (above): the NOTE line says what was not read.
+  [ -z "$modules" ] && [ -n "$_OB_SCM_UNRES" ] && [ "$mode" != "existing-app-change" ] && build_ev="create-page! with a module the script computes: $_OB_SCM_UNRES"
+  local ob performer scope match artifact denom degradable from_stage skill reason
   local _ob_fh=""   # format-hint ids owed by a FAULT (#821 point 1, bin/lib/format-hints.sh)
 
   # Stage limit (#583): rows owed from a stage AFTER the one asked about are not evaluated —
@@ -1522,6 +1613,7 @@ mxtk_obligations_report() {
           MXTK_OB_OPEN="$MXTK_OB_OPEN${MXTK_OB_OPEN:+, }$ob PENDING"
           continue
         fi
+        printf 'Obligation %-10s   PAGE MAP: %s (%s)\n' "$ob" "$(_ob_proto_mapped "$root")" "$skill"
         [ -s "$root/design/prototype.html" ] || [ -s "$root/app/design/prototype.html" ] || sup_only=1
       fi
     fi
@@ -1568,7 +1660,9 @@ mxtk_obligations_report() {
     esac
 
     if [ -z "$units" ]; then
-      if [ "$scope" = "module" ] && [ -n "$build_ev" ]; then
+      if [ "$scope" = "module" ] && [ -n "$build_ev" ] && reason="$(_ob_waiver "$reg" "$ob" -)"; then
+        printf 'Obligation %-10s WAIVED — %s (%s)\n' "$ob" "$reason" "$skill"
+      elif [ "$scope" = "module" ] && [ -n "$build_ev" ]; then
         # The model has been built on (build_ev) and nothing could count its pages: "could not
         # measure" is FAULT, never "0 pages built". Counted once for all module rows, not per row.
         printf 'Obligation %-10s FAULT — no module brief or verify run, and the built pages could not be counted (no readable create-page! in scripts/*.scm, no look ledger, no page statements in *.mdl, no .claude/loop/page-scope.json) though the model has been built on (%s); write architecture/modules/<Module>/module-brief.md for each module that holds pages, or --waive the row (%s)\n' "$ob" "$build_ev" "$skill"
@@ -1578,6 +1672,12 @@ mxtk_obligations_report() {
       else
         # "no module has been opened" is parsed by bin/status.sh (MOD_OPENED): keep that phrase.
         printf 'Obligation %-10s PASS — no module has been opened for work yet; nothing owed (%s)\n' "$ob" "$skill"
+        if [ -z "$unplanned_said" ] && [ "$_OB_BUILT_MPR" = 1 ]; then
+          unplanned_said=1; printf 'Obligation %-10s   NOTE — counted from briefs and scripts: %s%s\n' "$ob" "$unseen" "${unread:+; $unread}"
+        fi
+      fi
+      if [ -n "$unread" ] && [ -z "$unplanned_said" ]; then
+        unplanned_said=1; printf 'Obligation %-10s   NOTE — page(s) not counted: %s\n' "$ob" "$unread"
       fi
       continue
     fi
@@ -1831,12 +1931,12 @@ mxtk_obligations_report() {
     if [ "$scope" = module ] && [ -z "$unplanned_said" ]; then
       unplanned_said=1
       if [ "$floor" = 1 ]; then
-        printf 'Obligation %-10s   PAGES: %s\n' "$ob" "$(printf '%s\n' "$_OB_BUILT_PAGES" | _ob_first 40)"
+        printf 'Obligation %-10s   PAGES: %s (%s)\n' "$ob" "$(printf '%s\n' "$_OB_BUILT_PAGES" | _ob_first 40)" "$unseen"
       elif [ -n "$unplanned" ]; then
-        printf 'Obligation %-10s   PAGES WITHOUT A MODULE BRIEF: %s — created by scripts/*.scm in a module with no architecture/modules/<Module>/ folder, so it owes every module row: write its brief (skills/module-brief.md), or --waive <row>/<Module> --reason "..."\n' \
-          "$ob" "$(printf '%s\n' "$_OB_SCM_PAGES" | awk -F. -v u="$(printf '%s' "$unplanned" | tr '\n' ' ')" 'BEGIN { n = split(u, a, " "); for (i = 1; i <= n; i++) M[a[i]] = 1 } $1 in M' | _ob_first 40)"
+        printf 'Obligation %-10s   PAGES WITHOUT A MODULE BRIEF: %s — created by scripts/*.scm in a module with no architecture/modules/<Module>/ folder, so it owes every module row: write its brief (skills/module-brief.md), or --waive <row>/<Module> --reason "..." (%s)\n' \
+          "$ob" "$(printf '%s\n' "$_OB_SCM_PAGES" | awk -F. -v u="$(printf '%s' "$unplanned" | tr '\n' ' ')" 'BEGIN { n = split(u, a, " "); for (i = 1; i <= n; i++) M[a[i]] = 1 } $1 in M' | _ob_first 40)" "$unseen"
       fi
-      [ -n "$_OB_SCM_UNRES" ] && printf 'Obligation %-10s   NOTE — page(s) not counted, the script computes their module or name: %s\n' "$ob" "$_OB_SCM_UNRES"
+      [ -n "$unread" ] && printf 'Obligation %-10s   NOTE — page(s) not counted: %s\n' "$ob" "$unread"
     fi
     # Printed under whichever verdict won: a stale unit is counted in NOT DONE above, and this
     # line says WHY it is owed again rather than letting it read as never-reviewed.

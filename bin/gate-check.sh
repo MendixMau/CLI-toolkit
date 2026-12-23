@@ -4439,7 +4439,7 @@ for stage in "${STAGE_NAMES[@]}"; do
   tbl_add NOTES_TBL "$stage" "$note"
   tbl_get "$stage" "$STAGE_TITLES_TBL" || TBL_VALUE="(untitled stage)"
   printf "Stage %s (%s): %s%s — %s\n" "$stage" "$TBL_VALUE" "$status" "$(stage_surface_suffix "$stage")" "$note"
-  [ -n "$FL_REREAD" ] && printf '%s\n' "$FL_REREAD" | sed '/^$/d; s/^Obligation final-look /Obligation final-look (re-read at this run'"'"'s Stage 6) /; s/^Obligation demo-coverage /Obligation demo-coverage (re-read at this run'"'"'s Stage 6) /; s/^Obligation integrity /Obligation integrity (re-read at this run'"'"'s Stage 6) /'
+  [ -n "$FL_REREAD" ] && printf '%s\n' "$FL_REREAD" | sed '/^$/d; s/^Obligation final-look /Obligation final-look (re-read at this run'"'"'s Stage 6) /; s/^Obligation demo-coverage /Obligation demo-coverage (re-read at this run'"'"'s Stage 6) /; s/^Obligation integrity /Obligation integrity (re-read at this run'"'"'s Stage 6) /; s/^Obligation resume     /Obligation resume (re-read at this run'"'"'s Stage 6) /'
   [ -n "$RC6" ] && printf '%s\n' "$RC6"
   # A FAIL on a format this script parses owes the reader its whole accepted shape (#821 point 1).
   if [ "$status" = FAIL ]; then

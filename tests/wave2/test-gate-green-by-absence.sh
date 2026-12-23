@@ -4,7 +4,7 @@
 # test-gate-green-by-absence.sh — the obligation, artifact and stage lines that read green, or nothing at
 # all, because the thing they look for was never made (#40, #42, #44, L19), and the false alarms next to
 # them (L10, L20, L24, L28).
-# Input: fixtures/scm-pages/ holds row scripts captured from private builds (CAPTURE.md).
+# Input: fixtures/scm-pages/ holds statement forms captured from private builds, names invented (CAPTURE.md).
 set -uo pipefail
 GC="$(cd "$(dirname "${1:?usage: test-gate-green-by-absence.sh /path/to/bin/gate-check.sh}")" && pwd)/gate-check.sh"
 OB="$(dirname "$GC")/lib/obligation-check.sh"; ART="$(dirname "$GC")/lib/artifact-check.sh"
@@ -22,36 +22,60 @@ ob() { bash "$OB" "$P" 2>&1; }
 row() { printf '%s\n' "$1" | grep "^Obligation $2 "; }
 
 echo "== #40: pages come from the row scripts =="
-mkp built; cp "$FX"/*.scm "$P/scripts/"
+mkp built; cp "$FX"/[0-4]*.scm "$P/scripts/"
 O="$(ob)"
 for r in look sweep journeys must-haves; do
   l="$(row "$O" "$r")"
   has "$r is owed, no brief exists" "$l" "PENDING — 0 of 4 discharged"
   hasnt "$r does not say nothing is owed" "$l" "nothing owed"
 done
-has "the modules are named" "$(row "$O" look)" "CardOps Core MasterData PurchaseRequests"
-has "every page by name" "$O" "PAGES: CardOps.CardOverview, CardOps.CardTaskQueue, Core.Home, MasterData.CostCenter_NewEdit, MasterData.CostCenter_Overview, PurchaseRequests.LineItem_NewEdit, PurchaseRequests.PurchaseRequest_NewEdit"
+has "the modules are named" "$(row "$O" look)" "Base Catalog Orders Shop"
+has "every page by name" "$O" "PAGES: Base.Home, Catalog.Item_Edit, Catalog.Item_Overview, Orders.Line_Edit, Orders.Order_Edit, Shop.TicketOverview, Shop.TicketQueue"
 
-mkdir -p "$P/architecture/modules/Core" "$P/architecture/modules/MasterData" "$P/architecture/modules/CardOps"
+mkdir -p "$P/architecture/modules/Base" "$P/architecture/modules/Catalog" "$P/architecture/modules/Shop"
 O="$(ob)"
-has "a module with pages and no brief is owed beside the briefed ones" "$(row "$O" sweep)" "0 of 4 discharged; NOT DONE: CardOps Core MasterData PurchaseRequests"
-has "only the unbriefed module's pages are listed" "$O" "PAGES WITHOUT A MODULE BRIEF: PurchaseRequests.LineItem_NewEdit, PurchaseRequests.PurchaseRequest_NewEdit —"
-printf 'Waived obligation look/PurchaseRequests: seen by the client\n' >> "$P/PROJECT.md"
-hasnt "a waiver takes the module off the row" "$(row "$(ob)" look | grep PENDING)" "PurchaseRequests"
+has "a module with pages and no brief is owed beside the briefed ones" "$(row "$O" sweep)" "0 of 4 discharged; NOT DONE: Base Catalog Orders Shop"
+has "only the unbriefed module's pages are listed" "$O" "PAGES WITHOUT A MODULE BRIEF: Orders.Line_Edit, Orders.Order_Edit —"
+printf 'Waived obligation look/Orders: seen by the client\n' >> "$P/PROJECT.md"
+hasnt "a waiver takes the module off the row" "$(row "$(ob)" look | grep PENDING)" "Orders"
 
 mkp crlf; mkdir -p "$P/apps/Shop/scripts"; sed 's/$/\r/' "$FX/20-page-sexpr.scm" > "$P/apps/Shop/scripts/20.scm"
-has "apps/<App>/scripts with CR LF" "$(ob)" "PAGES: CardOps.CardOverview, CardOps.CardTaskQueue"
+has "apps/<App>/scripts with CR LF" "$(ob)" "PAGES: Shop.TicketOverview, Shop.TicketQueue"
 
 mkp gone; cp "$FX/45-module-name-and-removal.scm" "$P/scripts/45.scm"
-printf "; (create-page! 'Core 'Commented 'L)\n(remove-element! 'Core.Home)\n" > "$P/scripts/50.scm"
+printf "; (create-page! 'Core 'Commented 'L)\n(remove-element! 'Base.Home)\n" > "$P/scripts/50.scm"
 has "a page removed later, or only in a comment, is not owed" "$(row "$(ob)" look)" "nothing owed"
 printf "(define (mk mod n) (create-page! mod n 'L))\n" > "$P/scripts/60.scm"
 has "a page the script computes is said, never green" "$(row "$(ob)" look)" "FAULT — no module brief"
 printf "(create-page! 'Core 'Start 'L)\n" > "$P/scripts/70.scm"
-has "and noted beside the counted ones" "$(ob)" "NOTE — page(s) not counted, the script computes their module or name: computed-name:60.scm"
+has "and noted beside the counted ones" "$(ob)" "NOTE — page(s) not counted: the script computes the module, name or type of: computed-name:60.scm"
+
+printf 'Waived obligation look: no pages of ours\n' >> "$P/PROJECT.md"; mv "$P/scripts/45.scm" "$P/scripts/70.scm" "$WORK/"
+has "that FAULT can be waived, as the line says" "$(row "$(ob)" look)" "WAIVED — no pages of ours"
+has "for the waived row only" "$(row "$(ob)" sweep)" "FAULT — no module brief"
+sed -i.bak 's/requirements-driven/existing-app-change/' "$P/PROJECT.md"
+O="$(ob)"; hasnt "existing-app-change never takes it" "$(row "$O" sweep)" "FAULT"
+has "but says what it did not read" "$O" "page(s) not counted: the script computes"
+mv "$WORK/45.scm" "$WORK/70.scm" "$P/scripts/"
+
+echo "== #40: copied and other documents, script folders, comments, order =="
+mkp copies; cp "$FX/08-folder-variable.scm" "$FX/60-copies.scm" "$P/scripts/"
+has "copies of a page count, a new layout does not" "$(ob)" "PAGES: Base.Users_Overview, Orders.Line_Edit, Orders.Order_Copy, Orders.Order_Edit, Orders.People_Overview ("
+printf "(copy-document! 'Orders.SUB_A 'Orders 'SUB_B)\n(copy-document! 'Orders.Thing 'Orders 'Other)\n(allow-page! 'Orders.Other 'Orders.User)\n" > "$P/scripts/61.scm"
+printf "(create-document! 'Orders '(Pages\$Page (name \"Made\") (widgets)))\n(create-document! 'Orders tree)\n" > "$P/scripts/62.scm"
+O="$(ob)"; has "a copy used as a page, and create-document! of a page" "$O" "Orders.Made, Orders.Order_Copy, Orders.Order_Edit, Orders.Other, Orders.People_Overview ("
+has "a copy or document of unknown type is said" "$O" "module, name or type of: Orders.SUB_B(copy) create-document!:62.scm"
+mkdir -p "$P/scripts/draft"; printf "(create-page! 'Orders 'Draft 'L)\n" > "$P/scripts/draft/1.scm"; printf "(list 1)\n" > "$P/scripts/draft/2.scm"
+O="$(ob)"; has "scripts/<dir>/ is not counted, and named" "$O" "only scripts/*.scm is read, page statements also in: scripts/draft/1.scm"
+hasnt "a folder script without pages is not named" "$O" "draft/2.scm"
+has "MCP is named as unseen" "$O" "(a page applied without a script (through MCP) is not seen here)"
+mkp text
+printf "#| (create-page! 'Base 'InBlock 'L)\n #| nested |# (create-page! 'Base 'StillIn 'L)\n|# (create-page! 'Base 'After 'L)\n(note \"(create-page! 'Base 'InString 'L)\n  (create-page! 'Base 'InLongString 'L)\")\n(create-page! 'Base\n  'Split 'L)\n" > "$P/scripts/1.scm"
+printf "(create-page! 'Base 'Old 'L)\n" > "$P/scripts/9-old.scm"; printf "(remove-element! 'Base.Old)\n" > "$P/scripts/10-drop.scm"
+has "no page from a comment or a string; 10-x comes after 9-x" "$(ob)" "PAGES: Base.After, Base.Split ("
 
 echo "== L10: coherence is owed from two modules up =="
-O="$(ob)"; has "one module: N/A" "$(row "$O" coherence)" "N/A — one module (Core)"
+O="$(ob)"; has "one module: N/A" "$(row "$O" coherence)" "N/A — one module (Base)"
 P="$WORK/built"; has "four modules: owed" "$(row "$(ob)" coherence)" "PENDING — 0 of 1"
 
 echo "== L19: a mention of a stamp is not a stamp =="
@@ -91,6 +115,13 @@ has "mapped: the LOOK over the supplied files is what is left" "$(row "$(ob)" pr
 head -c 20000 /dev/zero | tr '\0' 'x' > "$P/design/ui-reviews/s.png"
 printf '<p>Prototype LOOK: 1 of 1 screen-widths</p>\nPROOF-OF-LOOK: Orders.List@390 = s.png\n' > "$P/design/ui-reviews/prototype-look-2026-12-01.html"
 has "which a report discharges, with no assembled page to hash" "$(row "$(ob)" prototype-look)" "PASS"
+mkdir -p "$P/sources/spec/prototypes/misc"; echo x > "$P/sources/spec/prototypes/misc/b.html"
+has "N of M supplied files mapped, the rest named" "$(ob)" "PAGE MAP: 1 of 2 supplied html file(s) have a page in PAGE-MAP.tsv; none for: misc/b.html"
+for d in prototypes-v2 mockups design/prototypes docs/prototypes; do
+  mkp "sup-${d//\//-}"; mkdir -p "$P/$d"; echo x > "$P/$d/a.html"
+  has "$d is found" "$(row "$(ob)" prototype-look)" "PENDING — supplied prototypes in $d/ (1 html)"
+done
+P="$WORK/proto"
 rm "$P/design/wireframes/PAGE-MAP.tsv"; printf 'Waived obligation prototype-look/page-map: the folder is an old idea\n' >> "$P/PROJECT.md"
 has "the map can be waived" "$(row "$(ob)" prototype-look)" "N/A"
 mkp noproto; mkdir -p "$P/prototypes"; echo notes > "$P/prototypes/README.md"
@@ -106,6 +137,8 @@ has "at Stage 6: owed" "$(row "$(MXTK_CURRENT_STAGE=6 ob)" resume)" "PENDING"
 printf '# RESUME.md\n\nStage 6 closed; next: the demo.\n' > "$P/docs/progress/RESUME.md"
 has "written: PASS" "$(row "$(MXTK_CURRENT_STAGE=6 ob)" resume)" "PASS"
 rm "$P/docs/progress/RESUME.md"; has "no file: N/A" "$(row "$(MXTK_CURRENT_STAGE=6 ob)" resume)" "N/A"
+
+has "the re-read line says so" "$(grep 'FL_REREAD" | sed' "$GC")" "Obligation resume (re-read at this run"
 
 echo "== L20: entities in a quoted reason =="
 mkp ent; mkdir -p "$P/architecture/modules/Core" "$P/design/wireframes"; echo x > "$P/design/wireframes/Core.Home.html"
