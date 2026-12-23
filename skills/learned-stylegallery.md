@@ -49,8 +49,8 @@ in `main.scss`; any fix that changes the design contract lands in both files in 
 commit** — and the finding closes only after the changed value is observed rendered live,
 post-rebuild (`module-review.md`, pixel rule). Measured consequence (2026-08-23, sibling
 project): a styling fix "landed" in `ds.css`, silently did nothing, and survived a full review
-pass; a second pass was needed to move it to `main.scss`. `design-audit.js`'s never-promoted
-check will not save you here — it diffs class *names*, so a property edit to an
+pass; a second pass was needed to move it to `main.scss`. `check-design-reaches-app.sh`
+will not save you here — it compares class *names*, so a property edit to an
 already-promoted class is invisible to it.
 
 **⛔ A palette or theme-token step does NOT perform the port.** Whatever writes the *palette tokens*
@@ -157,15 +157,11 @@ block** for classes that are not `ds.css` tokens/components and not throwaway an
 is a candidate for real, page-specific layout CSS that belongs in `main.scss` alongside the ds.css
 port, scoped to that page/module rather than promoted into the shared design system.
 
-**Caveat about `design-audit.js`'s rung 6 "wireframe-chrome" check:** as of this writing, its
-classifier buckets *any* class that's in a wireframe but not in `ds.css`/the theme as "wireframe-
-only chrome that must never reach a real page" (`design-audit.js`, cut in lean-2 — see the
-`classifyClasses` function, `CHROME_NAME` regex and its `wfAll` fallback branch). That's the right
-call for genuine annotation markup, but it does not distinguish that from a real, page-specific
-layout class like `.detail-grid` — a finding there can read as "strip this class from the page"
-when the actual fix is "add this class's rule to the theme." Don't blindly delete a flagged class
-without checking which case it is; a code fix to that classifier (splitting the two cases) is
-flagged inline in the source but not yet made — see the `// TODO` comment at `classifyClasses`.
+**A class that is in a wireframe but not in `ds.css` or the theme is not automatically wireframe-only chrome.**
+Genuine annotation markup must never reach a real page, but a real, page-specific layout class like
+`.detail-grid` looks the same from its name, and its fix is the opposite: add the class's rule to the
+theme. Don't blindly delete such a class without checking which case it is. No instrument in this fork
+sorts the two (`design-audit.js`, cut in lean-2, put both in one bucket): the LOOK decides per class.
 
 ---
 

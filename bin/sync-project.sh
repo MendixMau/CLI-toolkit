@@ -1303,8 +1303,6 @@ fi
 # Empty output means "no specific fix to name" — the generic diff-stat warning still fires.
 known_fix_note() {
   case "$1" in
-    verify-module.sh)
-      echo "bin/verify-module.sh is missing the design-audit wiring fix (toolkit, 2026-08-21) — wires tests/e2e/design-audit.js (rungs 6-7, UI/a11y) into the composed pass as an informational, non-gating rung — and/or the page-scope wiring fix (F-042, 2026-08-28), which generates .claude/loop/page-scope.json right before the audit reads it; before that fix the scope file's producer was wired into no step and the audit measured against a stale or missing denominator. Recommended upgrade." ;;
     model-stamp.sh)
       # Keyed on GIT_WORK_TREE: the fixed script pins it (with GIT_DIR/GIT_INDEX_FILE) before
       # any git call; a copy without it is the pre-fix one (#162, #236).

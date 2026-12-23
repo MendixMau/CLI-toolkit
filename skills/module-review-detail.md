@@ -104,8 +104,8 @@ Not yet run. The first team to run it records recall/precision here as the first
 | Skipping the visual pass when no wireframe exists | degrade loudly against the design system instead |
 | Fixing during the review | half-fixed unverified state |
 | Never checking the StyleGallery | built components rot while pages reimplement them as plain text |
-| Eyeballing classes, a11y or overflow page by page | 4b does it deterministically with a positive control; by hand it degrades after page 20 |
-| Treating a clean `design-audit.js` as "the UI is reviewed" | it cannot see a silent 4xx save, a missing empty-state, or a wireframe region never built |
+| Eyeballing classes, a11y or overflow page by page | 4b's instruments do their part deterministically; the rest is reported UNMEASURED, because by hand it degrades after page 20 |
+| Treating a clean mechanical check (dom-check, `check-design-reaches-app.sh`) as "the UI is reviewed" | it cannot see a silent 4xx save, a missing empty-state, or a wireframe region never built |
 | **Verdicting the content region and never the shell** | nav chrome, breadcrumb, page title and top spacing are on every screen the user sees; a rubric that stops at the card border ships a page with no H1 and calls it reviewed (rubric rows 8–9 exist because of this) |
 
 ## MR-12 (Degrade to judgement) — The note on the catch-all row

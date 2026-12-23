@@ -18,8 +18,8 @@ problem. Expect the same on any project that grew its instruments one at a time.
 
 > **Scope note, and it is load-bearing.** The journey ships **five rungs and seven mutants**
 > (`journey-proof.md`; rungs 3 and 4 each carry two mutants). Rungs 6 and 7 in this schema are
-> fields written by a **separate** instrument (`design-audit.js`) that has not yet been watched
-> going red on real work. This file defines where their output *lands* when that instrument is
+> fields written by a **separate** instrument (`design-audit.js`, cut from this fork; an older project may still hold
+> it) that has not yet been watched going red on real work. This file defines where their output *lands* when that instrument is
 > present. It does not promote them. **Do not cite rung 6 or rung 7 in a gate, a module brief, or
 > a completion claim.**
 
@@ -350,9 +350,10 @@ answer six questions, in this order, per persona.
 | 6 | Does it reflect general **design practice**? | `page.rung7[]` — *separate instrument, see the scope note* |
 
 "UI test" in questions 5 and 6 means *does the screen look the way we said it would*. It is not a
-unit test, and a green unit suite says nothing about either. **Questions 5 and 6 are answered only
-when `design-audit.js` is installed, and its answers are not gate-citable** (scope note, top).
-When it is absent, say so as its own finding rather than silently absorbing its scope.
+unit test, and a green unit suite says nothing about either. **Nothing in this fork fills
+those two fields** (scope note, top): the independent LOOK answers questions 5 and 6 (`module-review.md`
+4d), and the report says the fields are UNMEASURED rather than silently absorbing their scope. In an
+older project that still holds `design-audit.js`, its answers are not gate-citable.
 
 ## `checks[]` is DERIVED from `walks[]`
 

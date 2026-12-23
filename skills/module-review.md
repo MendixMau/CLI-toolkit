@@ -119,24 +119,19 @@ page gets a short gap-fill journey (the first steps of a journey that gets there
 
 ### 4b. Run the mechanical sweep first, then look at what it cannot see
 
-```bash
-node tests/e2e/design-audit.js               # live app
-node tests/e2e/design-audit.js --static-only # app down: model+CSS only
-```
+1. `bin/check-design-reaches-app.sh design/ds.css deployment/web/theme.compiled.css`: names of design-system classes in the built theme.
+2. `bin/fast-look.sh <Module>` (`fast-look.md`): its dom-check measures overflow and clipped text at every width it shoots.
+3. The model side: `(review-view 'M)`, `(unused-documents 'M)` and `(naming-view 'M)` (server skill `mendix-review`).
 
-On Mendix CLI `design-audit.js` is absent. See the degrade table: 4c to 4e run unaided and the
-four dimensions below are reported UNMEASURED. The model-side part of the sweep is
-`(review-view 'M)`, `(unused-documents 'M)` and `(naming-view 'M)` (server skill `mendix-review`).
+Where an instrument and your eye overlap, **the instrument wins**: it reads every page in one sweep,
+it is deterministic, and it does not get bored on page 40.
 
-Where the program and your eye overlap, **the program wins**: it reads every page in one sweep,
-it is deterministic, it carries a positive control, and it does not get bored on page 40.
-
-| Dimension | Owner |
+| Dimension | Measured by |
 |---|---|
-| Invented classes; classes in `design/ds.css` never promoted to the deployed theme | `design-audit.js` |
-| Raw `class` where a sanctioned `designProperty` exists | `design-audit.js` |
-| Accessibility — axe serious/critical, one `h1`, landmarks | `design-audit.js` |
-| Horizontal overflow at three widths | `design-audit.js` |
+| Classes in `design/ds.css` never promoted to the deployed theme | 1 |
+| Invented classes; raw `class` where a sanctioned `designProperty` exists | nothing: UNMEASURED |
+| Accessibility — axe serious/critical, landmarks | nothing: UNMEASURED; one `h1` you count by hand |
+| Horizontal overflow | 2; UNMEASURED when the LOOK ran without it |
 | **Everything below in 4c/4d/4e** | **you** |
 
 **Guard, partial reads:** a content-slot child of an object-list item can be missing from a page
@@ -145,9 +140,8 @@ view, so a DataGrid2 inside an Accordion can read as an empty group and a sweep 
 whose view does not show what the screenshot shows must be reviewed by hand and must never be
 reported as a clean mechanical pass.
 
-**If `design-audit.js` is not installed**, say so as its own finding and run 4c–4e unaided — but
-do not silently absorb its scope. Four dimensions are then UNMEASURED for every page, and a
-report that does not say so is the false green this stage exists to prevent.
+**Do not silently absorb what nothing measured.** 4c–4e run unaided; name each UNMEASURED dimension for
+every page. A report that does not say so is the false green this stage exists to prevent.
 
 ### 4c. Is it logical? — the question nothing else asks
 
@@ -317,7 +311,7 @@ second copy of it; when the two disagree, that skill wins.
 | No StyleGallery | 4e's question survives without it: is any component on this page a hand-rolled version of something the app already builds elsewhere? Compare against sibling pages | `⚠ No StyleGallery — reuse checked against sibling pages, not a gallery` |
 | No module brief | 4c and 4d run unchanged. For 4f, fall back to the BRD, then to the requirements the module was built from, then to the build-plan row | `⚠ No brief for <Module> — intent taken from <BRD \| build plan>; scope may be wider than reviewed` |
 | Wireframe older than the page's last build script | compare anyway, flag as possibly stale | `⚠ <Page>.html older than build — divergence may be intentional` |
-| No `design-audit.js` (always, on Mendix CLI) | 4c–4e unaided. Class promotion, axe-level a11y, structure and overflow are genuinely UNMEASURED — say so per page; do **not** claim them from eyeballing. **Exception: the one-h1 check degrades to hand, never to UNMEASURED** — count headings per page while taking the row-8 screenshot (one DOM query); that judgement was available the whole time | `⚠ No design-audit.js — class promotion, a11y, structure, overflow UNMEASURED on every page (h1 count checked by hand)` |
+| No instrument for a mechanical dimension (4b) | 4c–4e unaided. Invented classes, axe-level a11y and structure are UNMEASURED, as are class promotion and overflow when 4b's instrument did not run — say so per page; do **not** claim them from eyeballing. **Exception: the one-h1 check degrades to hand, never to UNMEASURED** — count headings per page while taking the row-8 screenshot (one DOM query); that judgement was available the whole time | `⚠ No instrument — invented classes, a11y, structure[, class promotion][, overflow] UNMEASURED on every page (h1 count checked by hand)` |
 | Page whose `(page-view)` does not show what the screenshot shows (partial read) | review that page fully by hand | `⚠ <Page> partially read: its clean sweep did not look at the whole page` |
 | Project not wired to the toolkit | run this skill ad hoc, from the running app + whatever requirements exist | `⚠ Project not wired — run bin/sync-project.sh; finding #0` |
 | An instrument faulted (exit 2) rather than being absent | the fault is a **handoff to judgement**, not an exemption: assess that dimension by hand and report both — the fault, and your verdict | `⚠ <instrument> FAULTED — <dimension> assessed by hand instead; see finding <n>` |
@@ -481,7 +475,7 @@ subject set is re-run, once, by the implementer (`testing-shape.md` §3).
 | Build (2) | 0 build errors (`bin/mendix-gate.sh check`), 0 unaddressed review findings above the project's bar. A **newly authored** review rule runs advisory-only for its first pass | any error; "warnings are fine" on a rule the project enabled; a day-one rule blocking with no false-positive check |
 | Prove (3) | every declared scenario passes with a landing-guard-verified pass; every write has a Data assertion (read back in the UI) or a documented reason it does not apply; after any change the implementer re-runs its subject set once and the reviewer verifies that artifact (`testing-shape.md` §3) | green UI with no landing guard; trusting a stale pass on since-changed code; a reviewer re-running what the implementer already ran and recorded |
 | Monkey (final pass, not per module) | zero unhandled crashes in the final unhappy pass's monkey case (`unhappy-path-testing.md`, about 50 actions per role) — a legitimate flat bar, crash-on-input being unambiguous | a crash dismissed as "edge case"; a monkey run cited as evidence a module works |
-| **Look (4)** | **every page in 4a's set reviewed, each with a written answer to 4c's questions and a 4d visual verdict naming its yardstick (wireframe / design system / unaided rubric); every degradation named, substituted and still carrying a verdict; every verdict's evidence a screenshot, not a CSS declaration; the report stamped `VALID AT` a commit and carrying a `PROOF-OF-LOOK:` citation per page, each pointing at a real capture file on disk** | **sampling the pages a journey happened to visit; "looked fine"; a clean `design-audit.js` reported as "the UI is reviewed"; a missing wireframe or uninstalled instrument treated as a reason to skip a page rather than to change yardstick; a layout claim proven by `getComputedStyle` instead of pixels; citing a report the module has been built past** |
+| **Look (4)** | **every page in 4a's set reviewed, each with a written answer to 4c's questions and a 4d visual verdict naming its yardstick (wireframe / design system / unaided rubric); every degradation named, substituted and still carrying a verdict; every verdict's evidence a screenshot, not a CSS declaration; the report stamped `VALID AT` a commit and carrying a `PROOF-OF-LOOK:` citation per page, each pointing at a real capture file on disk** | **sampling the pages a journey happened to visit; "looked fine"; a clean mechanical check reported as "the UI is reviewed"; a missing wireframe or uninstalled instrument treated as a reason to skip a page rather than to change yardstick; a layout claim proven by `getComputedStyle` instead of pixels; citing a report the module has been built past** |
 | Confirm (5) | an independent human looked at the running app; the denominator is in the headline | the agent self-certifying; citing an earlier control run as if it still applies |
 | Loop bound | a declared max retry count per module; escalate to a human on hitting it regardless of pass/fail | indefinite silent retries; declaring victory without surfacing how many attempts it took |
 
@@ -501,7 +495,7 @@ full table is `module-review-detail.md` MR-11.
 
 | Anti-pattern | What goes wrong |
 |---|---|
-| **Closing a CSS finding from the edited file, not the rendered page** | `design/ds.css` is a reference file; only the SCSS on disk that the build compiles into the theme ships. A fix landed in ds.css alone did nothing for a full pass (2026-08-23, sibling project) — and `design-audit.js`'s never-promoted check diffs class *names*, so a property edit to an already-promoted class is invisible to it. The pixel rule applies to fixes, not just verdicts: close only after the changed value is observed rendered live, post-rebuild |
+| **Closing a CSS finding from the edited file, not the rendered page** | `design/ds.css` is a reference file; only the SCSS on disk that the build compiles into the theme ships. A fix landed in ds.css alone did nothing for a full pass (2026-08-23, sibling project) — and `check-design-reaches-app.sh` compares class *names*, so a property edit to an already-promoted class is invisible to it. The pixel rule applies to fixes, not just verdicts: close only after the changed value is observed rendered live, post-rebuild |
 | **Answering "did we already catch this?" by grepping an old report** | a prior report is a lead, never a verdict: it can only mention defects someone thought to write down, and it may be stale. The answer to "check our reports" is re-running the wireframe-vs-live comparison now, then citing the report as history. 2026-08-22: a text-search for "top bar" found nothing; the actual side-by-side found six findings in one look |
 
 ## Related
