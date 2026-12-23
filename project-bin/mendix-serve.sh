@@ -1,5 +1,5 @@
 #!/bin/sh
-# bin/mendix-serve.sh start|stop|status|env — this project's Mendix CLI MCP server over HTTP.
+# bin/mendix-serve.sh start|stop|status|env|mcp — this project's Mendix CLI MCP server over HTTP.
 #
 # One server per project. Several clients at once on CLI 0.0.7-beta and later (measured to 0.9.0-beta); 11.16.x answered a second one with HTTP 409.
 # The server (`mendix mcp serve`; `run-mcp-server` before 0.0.11-beta) holds the .mpr open for writing: `mendix script run`
@@ -11,14 +11,21 @@
 # arm H on 7363), start is a no-op, status says running (exit 0), stop leaves it alone. Only a server this script
 # started (its pid file) is ever stopped. Token: MENDIX_MCP_TOKEN if set, else the
 # file ~/.mendix-mcp/<project dir name>.token (0600, made on first start). The token never goes to stdout.
-# .mcp.json reads ${MENDIX_MCP_URL} and ${MENDIX_MCP_TOKEN} from the environment, so start Claude Code with:
-#   eval "$(bin/mendix-serve.sh env)" && claude
+# mcp: the stdio MCP server .mcp.json names (Claude Code starts it; needs sh and Python 3 on PATH). It lists the tools with
+# no server up, and the first tool call runs `start` here: no env, no manual step (#30; bin/mcp-call.py stdio).
+# env: export lines for a client that speaks HTTP, e.g. a project whose .mcp.json still reads ${MENDIX_MCP_URL}.
 #
 # Exit codes: start 0 listening (or already), 1 did not start · stop 0 · status 0 running, 3 not running · 2 usage.
 # Fixes for earlier runs: status is an exit code, never a word to grep (a grep for "running" matched "not running");
 # the server is started as ONE backgrounded simple command with every fd redirected, so no subshell keeps the
 # caller's pipe open (a `( cd && nohup … & )` start hung `| tail` for 5 minutes).
 root=$(cd "$(dirname "$0")/.." && pwd)
+if [ "${1:-}" = mcp ]; then  # before the port check: the bridge gives a fresh clone its .mendix-port
+  for py in "${PYTHON:-}" python3 python; do  # portability-ok: interpreter probe
+    [ -n "$py" ] && "$py" -c 'import sys; sys.exit(sys.version_info[0] != 3)' >/dev/null 2>&1 && exec "$py" "$root/bin/mcp-call.py" stdio
+  done
+  echo "mendix-serve: no Python 3 for the MCP bridge" >&2; exit 1
+fi
 name=$(basename "$root")
 . "$(dirname "$0")/mendix-bin.sh"; resolve_mendix_bin || true
 case "$MENDIX" in *mendix-linux) MENDIX_STUDIO_PRO_ROOT=container ;; esac  # container mode: MxBuild lives in the container
@@ -42,14 +49,23 @@ alive() {
   [ -n "$p" ] && ps -p "$p" -o command= 2>/dev/null | grep -qE "(run-mcp-server|mcp serve) .*--http --port $port" && return 0
   return 1
 }
-external() {  # something answers on the port and it is not ours
-  alive && return 1
+answers() {  # something speaks HTTP on the port
   c=$(curl -s -m 3 -o /dev/null -w '%{http_code}' -X POST "http://127.0.0.1:$port/mcp" -H 'Content-Type: application/json' -d '{}' 2>/dev/null)
   [ -n "$c" ] && [ "$c" != 000 ]
 }
-holder() {  # pid:port of another `mendix mcp serve --http` (or run-mcp-server) process that serves THIS .mpr (any port), else nothing
+external() { ! alive && answers; }  # something answers on the port and it is not ours
+wait_listening() {  # until this script's server listens; 1 when it is gone or MENDIX_SERVE_WAIT is over
+  # A cold first start of 0.0.7-beta (JVM + project load) can take longer than 30 s (field build 2026-12-09).
+  # kill -0, not `alive`: right after the fork ps can still show the forking shell, and the wait ended with "did not
+  # start" while the server came up (review of #132: 1 fixture run in 9).
+  i=0; while [ $i -lt "${MENDIX_SERVE_WAIT:-120}" ]; do
+    grep -q "is listening" "$log" 2>/dev/null && return 0
+    kill -0 "$(cat "$pidf" 2>/dev/null)" 2>/dev/null || return 1
+    sleep 1; i=$((i+1)); done; return 1
+}
+holder() {  # pid:port of another `mendix mcp serve --http` (or run-mcp-server) process that serves THIS .mpr (any port), else nothing.
+  # Called after `alive` said no, so this script's own pid here is a server on another port (.mendix-port changed): it counts.
   for hp in $(ps -eo pid=,args= 2>/dev/null | awk '/([r]un-mcp-server|[m]cp serve) .*--http --port/ {print $1}'); do
-    [ "$hp" = "$(cat "$pidf" 2>/dev/null)" ] && continue
     cmd=$(ps -p "$hp" -o command= 2>/dev/null); arg=$(printf %s "$cmd" | sed -nE 's/.*(run-mcp-server|mcp serve) ([^ -][^ ]*).*/\2/p')
     hport=$(printf %s "$cmd" | sed -nE 's/.*--port ([0-9]+).*/\1/p')
     case "$arg" in /*) abs=$arg ;; *) cwd=$(lsof -a -p "$hp" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p'); abs="$cwd/$arg" ;; esac
@@ -60,7 +76,10 @@ token() { if [ -n "${MENDIX_MCP_TOKEN:-}" ]; then printf %s "$MENDIX_MCP_TOKEN";
 
 case "${1:-}" in
   start)
-    alive && { echo "mendix-serve: already running on $port (pid $(cat "$pidf"))"; exit 0; }
+    if alive; then  # maybe still loading, started by another call: wait, so the caller can connect
+      answers || wait_listening || { echo "mendix-serve: pid $(cat "$pidf") runs but does not answer on $port; see $log" >&2; exit 1; }
+      echo "mendix-serve: already running on $port (pid $(cat "$pidf"))"; exit 0
+    fi
     rm -f "$state/server.mpr"   # what another tool's server loaded is not known
     external && { echo "mendix-serve: a server not started by this script already answers on $port; deferring to it"; exit 0; }
     h=$(holder) && { echo "mendix-serve: another server (pid ${h%%:*}) already serves this project on port ${h#*:}; deferring to it. Set MENDIX_MCP_URL=http://127.0.0.1:${h#*:}/mcp"; exit 0; }
@@ -83,9 +102,7 @@ case "${1:-}" in
     MENDIX_MCP_TOKEN=$(token) \
       $detach nohup "$MENDIX" ${MX_MCP:-run-mcp-server} "$mpr" --http --port "$port" </dev/null >>"$log" 2>&1 &
     echo $! > "$pidf"
-    # A cold first start of 0.0.7-beta (JVM + project load) can take longer than 30 s (field build 2026-12-09).
-    i=0; while [ $i -lt "${MENDIX_SERVE_WAIT:-120}" ]; do grep -q "is listening" "$log" && break; alive || break; sleep 1; i=$((i+1)); done
-    if grep -q "is listening" "$log"; then
+    if wait_listening; then
       echo "mendix-serve: listening on http://127.0.0.1:$port/mcp (pid $(cat "$pidf")), toolchain ${MENDIX_STUDIO_PRO_ROOT:-auto}"
       exit 0
     fi
@@ -112,5 +129,5 @@ case "${1:-}" in
       # later client got 401 (field smoke 2026-12-09). Make the token here; start reuses it.
       [ -s "$tokf" ] || (umask 077; mkdir -p "$HOME/.mendix-mcp"; openssl rand -hex 16 > "$tokf")
       echo "export MENDIX_MCP_TOKEN=\$(cat '$tokf')"; fi ;;
-  *) echo "usage: $0 start|stop|status|env" >&2; exit 2 ;;
+  *) echo "usage: $0 start|stop|status|env|mcp" >&2; exit 2 ;;
 esac

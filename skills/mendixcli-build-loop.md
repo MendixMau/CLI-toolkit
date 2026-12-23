@@ -15,7 +15,7 @@ mxcli command, `ROUTING-MENDIXCLI.md` gives the translation; a command it does n
 | Piece | What | Where |
 |---|---|---|
 | CLI | `$MENDIX_ENGINE_DIR/mendix-cli/mendix`, default `~/Mendix/engine/mendix-cli/mendix` (resolved by `bin/mendix-bin.sh`: `MENDIX_BIN`, engine dir, PATH, installer folder) | `mendix help <cmd>` |
-| MCP server | `bin/mendix-serve.sh start|stop|status|env` (defers to a server already on the port, e.g. the harness's for arm H on 7363); tools `mcp__mendix__read` (dry run, dropped branch), `mcp__mendix__apply` (one transaction) | one per project |
+| MCP server | starts on the first tool call; `bin/mendix-serve.sh start|stop|status` (defers to a server already on the port, e.g. the harness's for arm H on 7363); tools `mcp__mendix__read` (dry run, dropped branch), `mcp__mendix__apply` (one transaction) | one per project |
 | Server skills | `(skill 'mendix)` first, then the domain skill a row needs (`mendix-domain-model`, `-microflows`, `-pages`, `-ui-design`, `-security`, `-workflows`, `-integrations`, `-app-run`, `-app-testing`, `-review`, `-project`). Load each once per conversation. Do not copy their text into files. | the server |
 | Kit skills | `skills/mendixcli-gotchas.md` (traps, verified status per line), `skills/mendixcli-idioms.md` (forms agents guess wrong) | this toolkit |
 | CLI version | Pinned: 0.9.0-beta, Mendix 11.18 (`bin/mendix-gate.sh upgrade 11.18`); new apps are 11.18 (`init-project.sh --blank`), existing 11.17/11.16/11.12 apps keep their version. A project on 0.0.11 or 0.0.7 keeps working: the bin/ scripts branch per version; the old rename maps are in `ham/CLI-0.9-DIFF.md` | `mendix --version` |
@@ -46,6 +46,12 @@ a lead that only dispatches is the bottleneck. So:
 - While a background helper runs, the lead builds the next critical-path row, then waits on the completion notice,
   never a `sleep`/`pgrep` loop. Background helpers need `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` in
   `.claude/settings.json` (init-project sets it) or headless runs kill them 10 minutes after the lead's last turn.
+
+**A tool without subagents** (or one you do not trust with them): be the lead, one role at a time. Before you act as the
+builder, tester or gate, read `agents/<role>-agent.md`; build the rows in plan order, no helper branches. The review runs
+in a fresh session that gets the plan and the app, not your account of them. Git checks the model in every tool:
+`bin/commit-guard.sh` refuses a commit whose check fails and a push after a failed build. `MODEL_UNVERIFIED_OK=1`
+passes it once; say so in the chat.
 
 Read `mendixcli-app-rules.md` with this file at Stage 5 start: its BUILD lines go into the row scripts of every
 flow that changes shared state, uses REST, works offline or shows a calendar.

@@ -13,6 +13,13 @@ extraction vs translation mode, and which half of a module brief each role write
 Moved out of `skills/agent-roles.md` (2026-10-13; verbatim except the `model:` lines, which now name the tier and defer to the stub that pins it) so the always-on baseline does not carry
 setup-time text every session (CLAUDE.md skill-authoring rule 6).
 
+## In a tool without subagents
+
+`.claude/agents/` is a Claude Code folder. Any other tool plays the same roles by reading the shipped stub
+(`agents/<role>-agent.md`) before acting in that role: skip the frontmatter (`model:`, `tools:`), keep the rules, and
+write the report the stub asks for before you change roles. The one role that must not share a session with the
+builder is `review-agent`: start a fresh session for it (`skills/mendixcli-build-loop.md`, "Who does what").
+
 ## Where the roles came from
 
 Moved from the head of `skills/agent-roles.md` (2026-12-16).
