@@ -143,11 +143,11 @@ still prompt. Record it as `Permission profile:` in PROJECT.md, then run
 `bin/install-harness-permissions.sh <project> --profile <answer>`; `bin/doctor.sh <project>`
 shows what is in effect.
 
-## 13. Unit tests: project default `no` (default; this Mendix CLI fork has no unit-test lane, journeys prove behaviour) or `yes`?
+## 13. Unit tests: project default `no` (default; journeys prove behaviour) or `yes` (native testflows, Mendix 11.18+)?
 
 _Not yet asked._ How to verify: ask the user; default is `no`. Every module already gets UI
-journeys and data assertions. Unit tests cost a closed Studio Pro and a snapshot per run, and
-agents ran them everywhere when no default was set (toolkit issue #274). With `no`, a module
+journeys and data assertions. Agents ran unit tests everywhere when no default was set
+(toolkit issue #274). With `no`, a module
 still flips to `yes` in its brief when it has calculation, mapping or date/money logic, calls Java or REST, or had a bug fixed in that flow (`testing-shape.md` §2). Record it as
 `Unit tests default:` in PROJECT.md.
 

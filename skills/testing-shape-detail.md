@@ -102,7 +102,7 @@ Every downstream step then reports as a feature failure. Measured 2026-08-31 on 
 
 Moved 2026-12-16 (lean baseline trim, second pass). Mendix CLI has no OTel and no container route; since
 0.9.0-beta and Mendix 11.18 it has a unit runner (native testflows, `bin/mendix-gate.sh test`), so the Unit text
-below applies again. It stays verbatim.
+below applies again (its guards were rewritten for testflows, #10).
 
 **From §2 (who chooses the optional parts):**
 
@@ -120,8 +120,8 @@ below applies again. It stays verbatim.
 
 | Part | How it goes green while broken | Guard — required, not advisory |
 |---|---|---|
-| **Unit** | **A unit runner can silently drop the first test** when the file opens with a header comment. The count looks plausible and nothing warns (2026-08-05, old engine). | No Mendix CLI equivalent (no unit runner). If a project has one: compare the listed count against the file's test count before trusting a run. |
-| **Unit** | **Expectation forms other than plain equality can be dropped silently** — `length(...)`, `!= empty`, `> 0` parsed to no visible assertion, 8 of 14 tests in the only file in existence (2026-08-05, old engine). | No Mendix CLI equivalent. If a project has a unit runner: write every expectation as plain equality and confirm each test lists its expectation. |
+| **Unit** | **A unit runner can silently drop the first test** when the file opens with a header comment. The count looks plausible and nothing warns (2026-08-05, old engine). | Testflows are model documents, not lines in a file, so the header-comment case is gone. The count check stays: compare the names the run prints with the module's `TEST_` testflows. No testflows is PENDING, never green. |
+| **Unit** | **Expectation forms other than plain equality can be dropped silently** — `length(...)`, `!= empty`, `> 0` parsed to no visible assertion, 8 of 14 tests in the only file in existence (2026-08-05, old engine). | A testflow's `assert` holds its own expression, so nothing is parsed away. Still run the control under §6 below once per new testflow: a wrong expected value must fail. |
 | **Trace** | A caught error leaves the microflow span `OK` while its activities are `ERROR`: the handler swallowed a real failure, and a page renders fine over a dead integration while both a UI check and a microflow-status check lie | Assert at **activity** granularity, not microflow granularity |
 
 **From §5 (the stack is up):**
@@ -147,5 +147,5 @@ below applies again. It stays verbatim.
 
 | Part | Cheap positive control |
 |---|---|
-| Unit | Change an expected value to a wrong one: it must fail. No Mendix CLI equivalent for the unit runner; applies only if a unit runner exists in the project. |
+| Unit | Change an expected value to a wrong one: it must fail. Run it with `bin/warm-app.sh test <Module.TEST_x>`, then put the value back. |
 | Trace | Assert on a microflow that did not run: it must fail, *not* pass vacuously on an empty span set. No Mendix CLI equivalent for OTel; applies only where a trace exists. |
