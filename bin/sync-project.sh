@@ -1003,8 +1003,10 @@ if [ -f "$PROJECT_DIR/PROJECT.md" ] && ! grep -qiE '^[*_ >-]*Acceptance claims:'
                for s in "$(_ob_current_stage "$PROJECT_DIR/PROJECT.md")" "$(_ob_adopted_stage "$PROJECT_DIR/PROJECT.md" || true)"; do
                  case "$s" in (6|7) echo "advisory — at stage $s before this rule existed (skills/coverage-ledger.md; change to \`bound\` to owe it)"; exit 0 ;; esac
                done
-               pl=""; for f in "$PROJECT_DIR/architecture/build-plan.md" "$PROJECT_DIR/app/architecture/build-plan.md"; do [ -f "$f" ] && pl="$f"; done
-               if [ -n "$pl" ] && [ -z "$(mxtk_extract_claims_tsv "$pl" 2>/dev/null)" ]; then
+               pl=""; cl=""   # tr: _claims.sh does not read a bare pointer that ends in CR
+               for f in "$PROJECT_DIR/architecture/build-plan.md" "$PROJECT_DIR/app/architecture/build-plan.md"; do
+                 [ -f "$f" ] && { pl="$f"; cl="$cl$(tr -d '\r' < "$f" | mxtk_extract_claims_tsv - 2>/dev/null)"; }; done
+               if [ -n "$pl" ] && [ -z "$cl" ]; then
                  echo "advisory — the build plan has no \`claims:\` (written before the convention; change to \`bound\` to owe it)"; exit 0
                fi
                done_m="$(for f in "$PROJECT_DIR/tests/results.jsonl" "$PROJECT_DIR/app/tests/results.jsonl"; do

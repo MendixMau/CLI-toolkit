@@ -25,8 +25,8 @@
 #   ADOPTED  the project joined the pipeline above this obligation's stage
 #   NOT YET DUE  final-look, demo-coverage, integrity and resume only: gate-check's derived Current stage has not reached its from-stage
 #   N/A      this project is not running the pipeline at all (a-la-carte; existing-app-assurance.md)
-#   ADVISORY must-haves only: the register says `Must-haves: advisory` (written once by
-#            sync-project.sh for a project already past Stage 5); shown, never counted
+#   ADVISORY must-haves and acceptance only: the register says `Must-haves: advisory` / `Acceptance claims: advisory`
+#            (written once by sync-project.sh, e.g. for a project already past Stage 5); shown, never counted
 
 set -uo pipefail
 
@@ -41,8 +41,9 @@ OBLIGATIONS_TSV="${OBLIGATIONS_TSV:-$_OB_LIB_DIR/obligations.tsv}"
 # shellcheck source=visual-round.sh
 [ -r "$_OB_LIB_DIR/visual-round.sh" ] && . "$_OB_LIB_DIR/visual-round.sh"
 
+# Not when it is already loaded: acceptance-check.sh run directly sources this file, and sourcing it back would recurse.
 # shellcheck source=acceptance-check.sh
-[ -r "$_OB_LIB_DIR/acceptance-check.sh" ] && . "$_OB_LIB_DIR/acceptance-check.sh"
+type mxtk_acceptance_row >/dev/null 2>&1 || [ ! -r "$_OB_LIB_DIR/acceptance-check.sh" ] || . "$_OB_LIB_DIR/acceptance-check.sh"
 
 # Skills in the `verify` group that deliberately owe no per-module artifact. The reverse check
 # warns about any verify-group skill NOT named by an obligation; anything listed here is an
@@ -1636,7 +1637,7 @@ mxtk_obligations_report() {
         MXTK_AC_VERDICT=FAULT; MXTK_AC_FAIL=""
       else
         _ob_register_norm "$reg"
-        mxtk_acceptance_row "$root" "$_OB_REG_NORM" "$(_ob_written_modules "$root")" "$skill"
+        mxtk_acceptance_row "$root" "$_OB_REG_NORM" "$(_ob_written_modules "$root")" "$skill" "$(_ob_current_stage "$reg")"
       fi
       case "$MXTK_AC_VERDICT" in
         FAIL)    MXTK_OB_N_FAIL=$((MXTK_OB_N_FAIL+1)); MXTK_OB_STATUS="FAIL"; MXTK_OB_ACCEPT="$MXTK_AC_FAIL" ;;

@@ -16,7 +16,8 @@
 # WHEN. FAIL for a module this build has written (scripts/*.scm, built pages, a verify run or a --module journeys run);
 # PENDING before that. A criterion belongs to the module whose ledger or plan row claims it, else to its BRD's `modules`.
 # Existing projects, one register line written once by sync-project.sh:
-#   Acceptance claims: bound                                        every module owes it (no line = bound)
+#   Acceptance claims: bound                                        every module owes it (no line = the same, except at a
+#                                                                   gate-derived Current stage of 6 or 7: advisory)
 #   Acceptance claims: bound — closed before this rule: A, B        A and B are counted apart, never owed
 #   Acceptance claims: advisory — <reason>                          shown, never owed
 #
@@ -183,10 +184,10 @@ mxtk_acceptance_scan() {
   rm -rf "$t"
 }
 
-# mxtk_acceptance_row <root> <register lines> <built modules> <skill> — the obligation line. Sets MXTK_AC_VERDICT
+# mxtk_acceptance_row <root> <register lines> <built modules> <skill> [current stage] — the obligation line. Sets MXTK_AC_VERDICT
 # (PASS|PENDING|FAIL|FAULT|"") and MXTK_AC_FAIL (one phrase for gate-check's Stage 5) for the caller.
 mxtk_acceptance_row() {
-  local root="$1" reg="$2" built="$3" skill="$4" out rc adv plan="" b sum v
+  local root="$1" reg="$2" built="$3" skill="$4" stage="${5:-}" out rc adv plan="" b sum v
   MXTK_AC_VERDICT=""; MXTK_AC_FAIL=""
   out="$(mxtk_acceptance_scan "$root" "$reg" "$built")"; rc=$?
   if [ "$rc" -ne 0 ]; then
@@ -203,6 +204,12 @@ mxtk_acceptance_row() {
   if [ -n "$adv" ]; then
     printf 'Obligation %-10s ADVISORY — %s — register: Acceptance claims: %s (%s)\n' acceptance "$sum" "$adv" "$skill"; return 0
   fi
+  # No line yet (toolkit pulled, sync not run) and already past Stage 5: what sync-project.sh would write, so nothing turns red.
+  case "$stage" in 6|7)
+    if ! printf '%s\n' "$reg" | grep -q '^acceptance claims'; then
+      printf 'Obligation %-10s ADVISORY — %s — no Acceptance claims: line and Current stage is %s; write `Acceptance claims: bound` in PROJECT.md to owe it (%s)\n' acceptance "$sum" "$stage" "$skill"; return 0
+    fi ;;
+  esac
   v="$(printf '%s\n' "$out" | awk -F'\t' '{ s[$1] = 1 } END { print ("FAIL" in s) ? "FAIL" : (("LATER" in s) ? "PENDING" : (("OK" in s) ? "PASS" : (("WAIVED" in s) ? "WAIVED" : "ADOPTED"))) }')"
   if [ "$v" = PENDING ] && [ -z "$plan" ]; then
     printf 'Obligation %-10s NOT YET DUE — no architecture/build-plan.md yet; %s (%s)\n' acceptance "$sum" "$skill"; return 0

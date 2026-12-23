@@ -4265,8 +4265,8 @@ printf "Open questions (raised?): %s — %s\n" "$OQ_STATUS" "$OQ_NOTE"
 # absent row renders green. The declarative form lives in bin/lib/obligations.tsv; read its
 # header for why, and bin/lib/install-manifest.sh's for the pattern it copies.
 #
-# INFORMATIONAL here, not blocking, except the look row: stage5_look_by_module FAILs Stage 5 on
-# it. The verify loop is optional on small projects, a module can legitimately have
+# INFORMATIONAL here, not blocking, except two rows that FAIL Stage 5: look (stage5_look_by_module)
+# and acceptance (check_stage_5, through MXTK_OB_ACCEPT). The verify loop is optional on small projects, a module can legitimately have
 # no pages (an integration module), and a project that joined at Stage 5 owes nothing
 # below its adoption point. What must not happen is silence. Stage 6 still blocks.
 # Rows for stages after the requested one are not evaluated (#583); see the two libs.

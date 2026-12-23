@@ -80,6 +80,15 @@ printf "(create-module! 'PurchaseRequests)\n" > "$P/scripts/07-pr.scm"
 has "W7 ... and FAILs once it is built" "$(row)" "OPEN in PurchaseRequests, 22:"
 proj adv; sed -i.bak 's/^Acceptance claims:.*/Acceptance claims: advisory — past Stage 5/' "$P/PROJECT.md"
 has "W8 advisory: shown, not owed" "$(row)" "ADVISORY — acceptance criteria claimed exactly: 0 of 25"
+for s in 5 6 7; do proj "nl$s"; printf 'Entry mode: requirements-driven\n\n## Current stage\n**Stage %s — x** (derived by gate-check, 2026-12-01)\n' $s > "$P/PROJECT.md"
+  w="ADVISORY — acceptance criteria claimed exactly: 0 of 25"; [ $s = 5 ] && w="FAIL — acceptance criteria"
+  has "W9 no register line at Current stage $s" "$(row)" "$w"; done
+printf 'Acceptance claims: bound\n' >> "$P/PROJECT.md"
+has "W10 an explicit bound still owes at stage 7" "$(row)" "FAIL — acceptance criteria"
+proj abs; for s in "$TK/bin/lib/acceptance-check.sh" bin/lib/acceptance-check.sh; do
+  o="$(cd "$TK" && bash "$s" "$P" 2>&1)"; rc=$?
+  [ "$rc" = 0 ] && ok "R1 run directly (${s%%bin/*}bin/...): exit 0" || bad "R1 rc $rc" "$o"
+  has "R2 ... lists the criteria" "$o" "acceptance criteria claimed exactly: 0 of 25; open: 25"; done
 
 echo "== L: the two-tree layout, a one-BRD project, broken input =="
 proj two; mkdir "$P/app"; mv "$P/scripts" "$P/app/"; : > "$P/app/App.mpr"
@@ -100,6 +109,10 @@ o="$(bash "$TK/bin/coverage-check.sh" "$B" "$L")"; rc=$?
 [ "$rc" = 0 ] && [ "$(grep -c "$AC" "$L")" = 3 ] && ok "E1 wildcard plus exact: clean, exit 0" || bad "E1 rc $rc" "$o"
 printf '\n| pointer | category | reason |\n|---|---|---|\n| /useCases/0/%s/0 | deferred(slice-2) | later |\n' $AC >> "$L"
 o="$(bash "$TK/bin/coverage-check.sh" "$B" "$L")"; has "E2 two exact claims of one criterion: DOUBLE-CLAIMED 1" "$o" "DOUBLE-CLAIMED:1"
+proj eng2; claim_exact; bash "$TK/bin/plan-render.sh" "$P" --adopt --no-briefs > /dev/null 2>&1
+L="$P/architecture/modules/MasterData/coverage-ledger/F001-master-data.md"
+printf '\n| pointer | category | reason |\n|---|---|---|\n| /useCases/0/%s/* (2) | deferred(slice-2) | later |\n' $AC >> "$L"
+o="$(bash "$TK/bin/coverage-check.sh" "$B" "$L")"; has "E3 one exact claim and two wildcards: both criteria DOUBLE-CLAIMED" "$o" "DOUBLE-CLAIMED:2"
 
 echo "== G, S: gate-check.sh Stage 5, --waive and sync-project.sh =="
 proj gate; cp -R "$P" "$WORK/gate2"
@@ -107,11 +120,12 @@ proj gate; cp -R "$P" "$WORK/gate2"
 ( P="$WORK/gate2"; for x in useCases/0/$AC/0 useCases/0/$AC/1 useCases/1; do bash "$GATE" "$P" --waive "acceptance/F001/$x" --reason "owner: phase 2" >> "$WORK/g2" 2>&1; done
   bash "$GATE" "$P" 5 > "$WORK/g3" 2>&1; echo "rc=$?" >> "$WORK/g3" ) &
 sync_case() { bash "$TK/bin/sync-project.sh" "$WORK/$1" </dev/null > "$WORK/$1.out" 2>&1; }
-for c in s-open s-past s-closed s-noclaims; do proj $c; sed -i.bak '/^Acceptance claims/d' "$P/PROJECT.md"; done
+for c in s-open s-past s-closed s-noclaims s-crlf; do proj $c; sed -i.bak '/^Acceptance claims/d' "$P/PROJECT.md"; done
 printf 'Adopted at stage: 6 — live\n' >> "$WORK/s-past/PROJECT.md"
 mkdir "$WORK/s-closed/tests"; printf '{"t":"x","module_run":"MasterData","not_run":[]}\n' > "$WORK/s-closed/tests/results.jsonl"
 sed -i.bak '/claims:/d; /^  F00/d' "$WORK/s-noclaims/architecture/build-plan.md"
-for c in s-open s-past s-closed s-noclaims; do sync_case $c & done
+awk '{ printf "%s\r\n", $0 }' "$WORK/s-open/architecture/build-plan.md" > "$WORK/s-crlf/architecture/build-plan.md"
+for c in s-open s-past s-closed s-noclaims s-crlf; do sync_case $c & done
 wait
 o="$(grep '^Stage 5' "$WORK/g1")"; has "G1 Stage 5 FAILs on a built module" "$o" "FAIL"; has "G2 ... and names the criteria" "$o" "3 of 25 acceptance criteria not claimed one by one"
 has "G3 ... exit 1" "$(tail -1 "$WORK/g1")" "rc=1"
@@ -122,6 +136,7 @@ line() { grep '^Acceptance claims:' "$WORK/$1/PROJECT.md"; }
 has "S2 past Stage 5: advisory" "$(line s-past)" "advisory — at stage 6"
 [ "$(line s-closed)" = "Acceptance claims: bound — closed before this rule: MasterData" ] && ok "S3 a module with a close run is named" || bad "S3" "$(line s-closed)"
 has "S4 a plan with no claims: at all: advisory" "$(line s-noclaims)" "advisory — the build plan has no"
+[ "$(line s-crlf)" = "Acceptance claims: bound" ] && ok "S6 a CR LF plan with claims: bound" || bad "S6" "$(line s-crlf)"
 sync_case s-closed; [ "$(line s-closed | wc -l | tr -d ' ')" = 1 ] && ok "S5 a second sync adds nothing" || bad "S5" "$(line s-closed)"
 
 echo "passed $PASS, failed $FAIL"
