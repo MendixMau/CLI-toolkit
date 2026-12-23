@@ -36,7 +36,7 @@ First user: arm H of the first build experiment (night of 2026-11-05).
 | `project-bin/mendixcli-pack.sh` (from ham-pack.sh) | Per-row context pack: brief, the server views and the inlined idioms. 0 of 7 builds used it (cut in this fork) |
 | `project-bin/journeys-lib.js` (from ham journeys/lib.js) | Playwright helpers. Installed as `tests/lib.js` |
 | agents: `build-agent` replaces `mdl-agent`; new `gate-agent`, `test-agent` (Sonnet) and `review-agent` (Opus) | Measured lesson: the lead lost 287 of about 500 minutes waiting on helpers. So the lead keeps the critical path, and Sonnet helpers do side work on their own branch and never merge, save or start the app |
-| `bin/init-project.sh` rewritten | No `mxcli init` and no wire-agents. Writes the scaffolds, CLAUDE.local.md, the 6 agents (placeholders filled), settings.json (merged denies + BG wait 0), .mcp.json (`mendix`, `${MENDIX_MCP_URL}`, Bearer `${MENDIX_MCP_TOKEN}`, merged), .mendix-port, bin/, tests/lib.js, scripts/, .gitignore. `--blank <App>` creates and fixes a blank app. Idempotent |
+| `bin/init-project.sh` rewritten | No `mxcli init`; other coding tools are wired by this fork's own `bin/wire-agents.sh` (2026-12-23). Writes the scaffolds, CLAUDE.local.md, the 6 agents (placeholders filled), settings.json (merged denies + BG wait 0), .mcp.json (`mendix`, `${MENDIX_MCP_URL}`, Bearer `${MENDIX_MCP_TOKEN}`, merged), .mendix-port, bin/, tests/lib.js, scripts/, .gitignore. `--blank <App>` creates and fixes a blank app. Idempotent |
 | `bin/gate-check.sh` | build-ready checks for build-agent (not mdl-agent) and for the Mendix CLI script net (not snapshot/exec). The Stage 4 close row accepts `bin/mendix-gate.sh build <Module>`. The stage map is re-rendered |
 | `bin/lib/skill-routing.tsv`, `bin/render-routing.sh` | Rows for cut files removed, agent token `mdl` became `build`, 3 new skills routed. README and ROUTING.md re-rendered |
 | `ham/DB-PERSISTENCE.md`, `ham/BACKLOG.md` | Folded in from the private ham notes as reference (rc.10 era, re-check before use) |
@@ -58,7 +58,7 @@ that no route is left dead.
   reload, coherence-cadence, build-plan-status, affected-tests, metrics-ledger/trend, script-owners, model-scope,
   model-stamp, install-project-hooks, module-close, review-module, session-check, close-task, fixture-manifest, and
   the mxpatch/mxunit/wf-*/mf-canvas python helpers.
-- **bin:** exec-approval, mdl-rules, mdl-scan, bug-lookup, file-bugs, run-hub, wire-agents, init-agents, and the
+- **bin:** exec-approval, mdl-rules, mdl-scan, bug-lookup, file-bugs, run-hub, the mxcli wire-agents, init-agents, and the
   bug-logs/mxcli-bugs.md ledger (cut in this fork).
 - Kept although it names mxcli: `conversion-runbook.md`, with banners on Stage 5, 6, 7 and §4.
 - Merged from upstream but inert on this route (catch-up 2026-12-15; do not cite them as active): the

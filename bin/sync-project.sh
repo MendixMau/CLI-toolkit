@@ -83,9 +83,6 @@ AGENTS="$MXTK_AGENTS"
 . "$SCRIPT_DIR/lib/change-log.sh"
 . "$SCRIPT_DIR/lib/register-skeleton.sh"
 
-# Item 3 of wire-agents.sh's stamped block, the one text shared with the in-place repair step
-# below (5c) — see that file's header for why it is not typed twice.
-. "$SCRIPT_DIR/lib/wiring-item3.sh"
 # slim_claude_md: moves a pre-v0.22 mxcli init CLAUDE.md's reference sections out of context.
 . "$SCRIPT_DIR/lib/slim-claude-md.sh"
 
@@ -1505,154 +1502,36 @@ fi
 # --- 4b. Verification engine (tests/e2e/): cut in lean-2. A project's existing tests/e2e/ is left
 # alone; nothing installs or refreshes it. Journeys run on tests/lib.js.
 
-# ── Agent entry points ───────────────────────────────────────────────────────────────────
-# Same story as the lint rules directly BELOW, for the same reason: `mxcli init` regenerates
-# AGENTS.md, CLAUDE.md and the per-tool pointer files, dropping the block that routes an agent
-# to RESUME.md. Without this call the wiring only ever reached projects created AFTER it
-# existed — and the projects most likely to be opened in Copilot or Cursor are the ones already
-# in flight, not the ones scaffolded today. PROJECT-C sat unwired for exactly that reason.
-#
-# Safe by construction, matching this script's contract: wire-agents.sh preserves every file
-# that already exists, backs up to .mxtk-backup/, and reports what it suppressed rather than
-# adopting it. It is a no-op on a project that is already wired.
-#
-# Gated on WIRED like the two blocks above, so a mistyped path cannot scatter tool config into
-# an unrelated directory.
-#
-# ASK BEFORE ACTING. wire-agents.sh calls `mxcli init`, which REGENERATES the entry points and
-# then restores the preserved originals from .mxtk-backup/ — so every invocation leaves another
-# timestamped backup set behind, whether or not anything needed doing. Calling it unconditionally
-# made this script's own claim above ("no-op on a project that is already wired") false: four new
-# files in .mxtk-backup/ per sync, forever, on a project where nothing had changed. `--check`
-# writes nothing and exits non-zero only when wiring is actually missing, so it is the cheap
-# question to ask first. Found 2026-08-19 by syncing one project four times and counting.
-if [ "$WIRED" -eq 1 ] && [ -x "$SCRIPT_DIR/wire-agents.sh" ]; then
-  if "$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR" --check >/dev/null 2>&1; then
-    :   # already wired — say nothing and touch nothing
-  elif [ "$DRY_RUN" -eq 1 ]; then
-    echo "Would run: bin/wire-agents.sh $PROJECT_DIR  (entry points are missing the wiring block)"
-  elif ! "$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR"; then
-    warn "Agent wiring did not complete. Everything else in this sync stands; re-run:"
-    warn "  $SCRIPT_DIR/wire-agents.sh $PROJECT_DIR"
-  fi
-fi
-
-# ── Exec approval knob: repair item 3 in place where wiring already exists ────────────────
-#
-# WHY (2026-09-15, user complaint: "I'm going a bit insane of claude keeping to asking me if
-# they can run an exec mdl"). bin/exec-approval.sh gives item 3 above a switch (ask|auto), but
-# the block just above only re-runs wire-agents.sh when a stamped file is MISSING its marker —
-# `wire-agents.sh --check` tests has_mark(), never the CONTENT inside it — so a project wired
-# before this fix carries the old "without asking the user first — every time" sentence
-# through every future sync, forever, even though wire-agents.sh's own comment says the block
-# "is replaced wholesale on every re-run" (true only if something re-runs it, which nothing
-# did for a project already past the has_mark check).
-#
-# Does NOT call wire-agents.sh: that runs `mxcli init` and gives up silently ("mxcli not
-# found ... Skipping generation") on a machine where the binary is not yet installed — exactly
-# the kind of machine most likely to be mid-sync right after a fresh clone, which would make
-# this fix depend on the one thing it must not depend on. A plain text rewrite has no such
-# dependency, so it fixes the wording whether or not mxcli is on this machine.
-#
-# Same shape as 2e above: match each item 3's boundary by literal PREFIX (index(), never a
-# backslashed regex through an awk -v value — a `-v` value passed through gawk's escape
-# processing is what turned "^\\|" into "^|" and clobbered a whole file in CI, 2026-09-12;
-# bin/check-portability.sh's rule. The replacement text has no backslashes in it either way).
-# Bounded by the line that starts item 4, so items 1, 2, 5 and everything outside the range
-# are untouched. Runs over every file wire-agents.sh itself stamps, in both its formats — the
-# item-3 text itself is shared with wire-agents.sh via bin/lib/wiring-item3.sh, sourced above.
-#
-# TWO WORDINGS TO CATCH (2026-09-16). This block has already had to chase item 3 twice: the
-# pre-2026-09-15 wording ("without asking the user first — every time", prefix "3. **Never
-# run") and the 2026-09-15 wording that introduced the knob but still defaulted it to `ask`
-# ("3. **Before any ...", containing the literal phrase "`ask` (the default)"). The new,
-# 2026-09-16 text also starts "3. **" but with a different, unique prefix ("3. **Exec approval
-# defaults"), so a plain prefix match can no longer tell "still says ask is default" apart from
-# "already rewritten" — hence the optional 5th `needle` arg: when given, the block between
-# start and end must contain it or nothing is rewritten. The needle is exactly the phrase the
-# rewrite removes, so a second sync run is a true no-op.
-_ea_rewrite_item3() {   # $1=file  $2=start-prefix  $3=end-prefix  $4=replacement text  $5=needle (optional)
-  f="$1"; start="$2"; endp="$3"; repl="$4"; needle="${5:-}"
-  grep -q "mxtk:wiring:start" "$f" 2>/dev/null || return 1
-  grep -qF -- "$start" "$f" 2>/dev/null || return 1
-  if [ -n "$needle" ]; then
-    # Word-wrapped prose can split the needle phrase across two lines (this file's own item 3
-    # text does exactly that: "`ask` (the" / "default) ->"), so the block is flattened to a
-    # single space-normalised line before the literal search — a line-by-line grep would miss
-    # a wrapped phrase and silently never repair it.
-    _blk="$(awk -v start="$start" -v endp="$endp" '
-      BEGIN { skip = 0 }
-      { if (skip) { if (index($0, endp) == 1) { exit }; print; next }
-        if (index($0, start) == 1) { print; skip = 1 } }
-    ' "$f" | tr '\n' ' ' | tr -s ' ')"
-    grep -qF -- "$needle" <<<"$_blk" || return 1
-  fi
-  [ "$DRY_RUN" -eq 1 ] && return 0
-  _tmp="$(mktemp "${TMPDIR:-/tmp}/eaitem3.XXXXXX")" || return 2
-  _rf="$(mktemp "${TMPDIR:-/tmp}/eaitem3r.XXXXXX")" || { rm -f "$_tmp"; return 2; }
-  # BSD awk (stock macOS) rejects a newline inside -v ("awk: newline in string"), so the
-  # replacement text is streamed from a file, as the Q9 repair does. Return 2 (not 0) when awk
-  # fails so the caller warns instead of reporting a rewrite that never happened.
-  printf '%s\n' "$repl" > "$_rf" || { rm -f "$_tmp" "$_rf"; return 2; }
-  if awk -v start="$start" -v endp="$endp" -v rf="$_rf" '
-    BEGIN { skip = 0 }
-    { if (skip) { if (index($0, endp) == 1) { skip = 0 } else { next } }
-      if (!skip && index($0, start) == 1) {
-        while ((getline l < rf) > 0) print l
-        close(rf); skip = 1; next }
-      print }
-  ' "$f" > "$_tmp" && [ -s "$_tmp" ]; then
-    cat "$_tmp" > "$f"
-    rm -f "$_tmp" "$_rf"
-    return 0
-  fi
-  rm -f "$_tmp" "$_rf"
-  return 2
-}
-# Report one item-3 rewrite attempt: $1=rc of _ea_rewrite_item3  $2=label  $3=dry text  $4=done text
-_ea_report_item3() {
-  case "$1" in
-    0) if [ "$DRY_RUN" -eq 1 ]; then echo "Would rewrite: $2 item 3 — $3"
-       else echo "Rewrote: $2 item 3 — $4"; fi
-       CHANGES=$((CHANGES + 1)) ;;
-    2) warn "$2 item 3 rewrite FAILED (awk error or temp file); file left unchanged." "Re-run sync, or edit item 3 by hand." ;;
-  esac
-}
-_ea_try_item3() {   # $1=file $2=label $3=md/hash text $4=prefix of "3. **"  — tries both wordings
-  _p="$4"; _rc=0
-  _ea_rewrite_item3 "$1" "${_p}3. **Never run" "${_p}4. **" "$3" || _rc=$?
-  if [ "$_rc" -ne 1 ]; then
-    _ea_report_item3 "$_rc" "$2" "carries the old \"without asking the user first — every time\" wording" "the old \"without asking the user first — every time\" wording is now the exec-approval knob (bin/exec-approval.sh)."
-    return
-  fi
-  _rc=0
-  _ea_rewrite_item3 "$1" "${_p}3. **Before any" "${_p}4. **" "$3" '`ask` (the default)' || _rc=$?
-  _ea_report_item3 "$_rc" "$2" "still says \`ask\` is the default; exec approval now defaults to \`auto\`" "flipped from \"\`ask\` (the default)\" wording to auto-default (bin/exec-approval.sh)."
-}
+# ── Coding-tool entry points and MCP configs ─────────────────────────────────────────────
+# bin/wire-agents.sh: AGENTS.md, one pointer and one MCP config per tool. --check compares content and writes nothing, so
+# ask it first; a wired project prints nothing but the NOTEs, which only a person can settle. Projects scaffolded before
+# 2026-12-23 get the files here. It replaces its own marker block only, an upstream (mxcli) stamp included.
 if [ "$WIRED" -eq 1 ]; then
-  _EA_NEW3_MD="$(wiring_item3_md "$TOOLKIT_ROOT")"
-  _EA_NEW3_HASH="$(wiring_item3_hash "$TOOLKIT_ROOT")"
-  for rel in AGENTS.md CLAUDE.md .github/copilot-instructions.md .cursorrules .windsurfrules; do
-    f="$PROJECT_DIR/$rel"
-    [ -f "$f" ] || continue
-    _ea_try_item3 "$f" "$rel" "$_EA_NEW3_MD" ""
-  done
-  f="$PROJECT_DIR/.aider.conf.yml"
-  [ -f "$f" ] && _ea_try_item3 "$f" ".aider.conf.yml" "$_EA_NEW3_HASH" "# "
+  if _wa="$("$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR" --check 2>&1)"; then
+    printf '%s\n' "$_wa" | grep '^NOTE: ' || true
+  elif [ "$DRY_RUN" -eq 1 ]; then
+    "$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR" --dry-run || true
+    CHANGES=$((CHANGES + 1))
+  elif "$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR"; then
+    CHANGES=$((CHANGES + 1))
+  else
+    warn "the wiring for other coding tools did not finish. Everything else in this sync stands; re-run:" \
+         "$SCRIPT_DIR/wire-agents.sh $PROJECT_DIR"
+  fi
 fi
 
 # ── Per-harness auto-run allow-list: report only, never write ────────────────────────────
 # install-harness-permissions.sh merges the safe-wrapper allow-list into every harness's own
 # file (Claude's .claude/settings.json + settings.local.json, Copilot's .vscode/settings.json,
-# Aider's .aider.conf.yml) at scaffold time (init-project.sh). A project scaffolded before that
+# Codex's .codex/rules/) at scaffold time (init-project.sh). A project scaffolded before that
 # call existed, or one whose file was hand-edited since, can silently fall out of sync — and
-# unlike the exec-approval item-3 rewrite above, there is no safe way to REPAIR this from
+# unlike the entry points above, there is no safe way to REPAIR this from
 # sync-project.sh itself: writing to any of these files here would race a live agent session
 # reading the same file. So this only runs --check and reports what's missing, same as the
 # wire-agents --check probe above; the fix is the one-line re-run this prints. ONE exception,
 # below: the two Claude Code hook lines, repaired only in a project that installed the profile.
-# HAM fork: this init writes denies only, never the allow-list, so a project that never ran the
-# installer is not "missing" anything; the advisory runs only where the profile was installed
+# HAM fork: an init before 2026-12-23 wrote denies only, never the allow-list, so a project that never
+# ran the installer is not "missing" anything; the advisory runs only where the profile was installed
 # (--consent-check). Before, every fresh clone got ~80 lines of allow advice incl. bin/exec.sh and
 # ./mxcli, both cut from this fork (field round 4, purchase-requests and sampleappe builds).
 if [ "$WIRED" -eq 1 ] && [ -x "$SCRIPT_DIR/install-harness-permissions.sh" ]; then
@@ -1821,13 +1700,6 @@ fi
 # not only a first install — `mxcli init` reverts these rules on its own, so re-running sync
 # is the documented way to get a project's lint back after anyone re-inits it.
 #
-# THIS MUST RUN AFTER THE WIRING BLOCK ABOVE, not before it. Three toolkit rules
-# (conv010_act_microflow_content, data_change_microflows, entity_business_key) also ship with
-# mxcli, so the `mxcli init` inside wire-agents.sh overwrites them with its stock versions.
-# Installed first, they were reverted seconds later by this same script, and the next sync
-# dutifully "restored" them again — 3 artifacts reported updated on every run, forever, with
-# the project never actually converging. Same fix as cdec1c4 made in init-project.sh, which
-# never travelled to this file. Found 2026-08-19.
 if [ "$WIRED" -eq 1 ]; then
   mxtk_install_lint_rules "$(cd "$SCRIPT_DIR/.." && pwd)" "$PROJECT_DIR" "$DRY_RUN" "$UPGRADE_LINT"
   CHANGES=$((CHANGES + ${MXTK_LINT_CHANGES:-0}))

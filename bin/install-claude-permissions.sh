@@ -208,6 +208,9 @@ ENTRIES_SHARED=()
 while IFS= read -r _r; do [ -n "$_r" ] && ENTRIES_SHARED+=( "$_r" ); done <<EOF_RULES
 $(_script_rules "$PROJECT_DIR/bin" "./bin/" "bin/" "bash bin/")
 EOF_RULES
+# The model route itself: the mendix MCP tools, and the same calls from the shell.
+ENTRIES_SHARED+=( "mcp__mendix__read" "mcp__mendix__apply" )
+[ ! -f "$PROJECT_DIR/bin/mcp-call.py" ] || ENTRIES_SHARED+=( "Bash(python3 bin/mcp-call.py *)" "Bash(bin/mcp-call.py *)" "Bash(./bin/mcp-call.py *)" )  # portability-ok: permission-rule strings, not interpreter calls
 # LOCAL: embeds $TOOLKIT_ROOT, an absolute path under this machine's home directory — per-machine
 # only, never committed. See the header note above. exec.sh is the project's copy, not this one.
 ENTRIES_LOCAL=()
@@ -300,7 +303,9 @@ if [ "$PROFILE" = full ]; then
   ENTRIES_LOCAL+=( "Bash" "Edit" "Read" "WebFetch" "WebSearch" )
 fi
 
-SESSION_HOOK="bash bin/session-check.sh || true"
+# This fork ships no session-check.sh, so the hook is silent where the file is absent (init installs it since 2026-12-23).
+SESSION_HOOK="[ ! -f bin/session-check.sh ] || bash bin/session-check.sh || true"
+SESSION_HOOK_OLD="bash bin/session-check.sh || true"
 # The look hook runs from the project root, not from the cwd of whoever did the Read (#446). The
 # old form, `bash bin/look-ledger.sh seen || true`, exited 127 from any other cwd (a subagent in
 # a private copy, a shell in app/javasource) and `|| true` hid it: 30 pages owed, 1 seen.
@@ -310,7 +315,7 @@ SESSION_HOOK="bash bin/session-check.sh || true"
 LOOK_HOOK='d="${CLAUDE_PROJECT_DIR:-$PWD}"; l="$d/.claude/loop/look/hook.log"; w() { grep -qsF "$1" "$l" && return 0; if [ -d "$d/.claude" ] && mkdir -p "${l%/*}" && printf "%s\t%s\n" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" >> "$l"; then echo "look hook: $1 (logged once to $l)" >&2; else echo "look hook: $1" >&2; fi; }; if [ -f "$d/bin/look-ledger.sh" ]; then (cd "$d" && PROJECT_ROOT="$PWD" bash bin/look-ledger.sh seen) || w "bin/look-ledger.sh seen failed (exit $?)"; else w "no bin/look-ledger.sh under $d"; fi; exit 0'
 LOOK_HOOK_OLD="bash bin/look-ledger.sh seen || true"
 # event <TAB> matcher ("" = none) <TAB> command [<TAB> older form this replaces in place], one per line.
-HOOKS="SessionStart		$SESSION_HOOK
+HOOKS="SessionStart		$SESSION_HOOK	$SESSION_HOOK_OLD
 PostToolUse	Read	$LOOK_HOOK	$LOOK_HOOK_OLD"
 
 require_py
