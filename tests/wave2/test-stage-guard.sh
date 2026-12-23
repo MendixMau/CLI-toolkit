@@ -35,8 +35,8 @@ for layout in . app; do
   echo "== .mpr in $layout =="
   g init -q; go 'git add -A && git commit -m "first commit"'
   g add -A; g commit -qm base; echo b >> "$P/a.md"
-  for c in 'git add -A' 'git add --all' 'git add .' 'git add :/' 'git -C "$PWD/." add -A' 'cd docs && git add -A' 'git status; git add -A; git commit -m x' 'if true; then git add -A; fi' 'git commit -am x' 'git commit -qam "x y"' 'git commit -a --amend --no-edit' 'git commit -m x -- .' 'git commit -m x :/' 'git commit -m x -- a.md ":(top)"' 'git commit -m x -- "$PWD"' 'cd docs && git commit -m x ..' 'git commit -i -m x .'; do no "$c"; done
-  for c in 'git add a.md' 'git add -A docs' 'cd docs && git add .' 'git add -n .' 'git commit -m "no git add -A here"' 'git add a.md && git commit -m x' 'cd docs && git commit -m x -- .' 'git commit -m x :/docs' 'git log -3'; do go "$c"; done
+  for c in 'git add -A' 'git add --all' 'git add .' 'git add :/' 'git -C "$PWD/." add -A' 'cd docs && git add -A' 'git status; git add -A; git commit -m x' 'if true; then git add -A; fi' 'git commit -am x' 'git commit -qam "x y"' 'git commit -a --amend --no-edit' 'git commit -m x -- .' 'git commit -m x :/' 'git commit -m x -- a.md ":(top)"' 'git commit -m x -- "$PWD"' 'cd docs && git commit -m x ..' 'git commit -i -m x .' 'git commit -m x -- ":!a.md"' 'cd docs && git commit -m x ":^x"' 'git commit -m x -- ":(top,exclude)x" ":!a.md"' 'git add -A ":!x"' 'git add ":(exclude)x"'; do no "$c"; done
+  for c in 'git add a.md' 'git add -A docs' 'cd docs && git add .' 'git add -n .' 'git commit -m "no git add -A here"' 'git add a.md && git commit -m x' 'cd docs && git commit -m x -- .' 'git commit -m x :/docs' 'git commit -m x -- docs ":!docs/d.md"' 'git add -A docs ":!docs/d.md"' 'git log -3'; do go "$c"; done
   # Another session has staged a file.
   echo t > "$P/theirs.md"; g add theirs.md
   no 'git commit -m x'; case "$err" in *theirs.md*'git commit -m "..." -- <paths>'*) ok "it names the file and the way out" ;; *) bad "message" "$err" ;; esac

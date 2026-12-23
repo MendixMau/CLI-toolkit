@@ -141,6 +141,11 @@ class Shell:
         p = self.path(p, base)
         return p is not None and p in (root, self.top)
 
+    def wide(self, paths, base):
+        """The paths that take in the whole project. Exclusions with nothing else beside them do: git starts from every file."""
+        if all(re.match(r":(!|\^|\([^)]*\bexclude\b)", p) for p in paths): return paths
+        return [p for p in paths if self.everything(p, base)]
+
     def staged(self, base, paths):
         out = git(base, "diff", "--cached", "--name-only", "--no-renames", "-z", *(["--", *paths] if paths else []))
         return None if out is None else set(filter(None, out.split("\0")))
@@ -174,7 +179,7 @@ class Shell:
     def git_add(self, args, base):
         opts, paths = options(args)
         if opts & {"-n", "--dry-run"}: return
-        wide = [p for p in paths if self.everything(p, base)]
+        wide = self.wide(paths, base)
         if (wide or (not paths and opts & {"-A", "--all", "--no-ignore-removal"})) and git(root, "rev-parse", "-q", "--verify", "HEAD"):
             raise Refused("`git add %s` stages every change in the project, another session's too.\n" % (wide[0] if wide else "-A") + ADD)
         if paths: self.took(paths, base)
@@ -213,7 +218,7 @@ class Shell:
         if opts & {"-a", "--all"}:
             raise Refused("`git commit -a` takes every changed file in the project, another session's too.\n" +
                           (MERGE if ending else COMMIT))
-        wide = [p for p in paths if self.everything(p, base)]
+        wide = self.wide(paths, base)
         if wide:
             raise Refused("`git commit -- %s` takes every changed file in the project, another session's too.\n" % wide[0] + (MERGE if ending else COMMIT))
         if (paths and not opts & {"-i", "--include"}) or ending or self.clean: return
