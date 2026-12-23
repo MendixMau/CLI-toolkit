@@ -32,7 +32,7 @@ jobs:
       - name: Routing tables in sync with skill-routing.tsv (render-routing.sh --check)
         run: bin/render-routing.sh --check
 
-      - name: Front-door docs name no missing file (check-dead-links.sh)
+      - name: Docs, skills, agents and templates name no missing file (check-dead-links.sh)
         run: bin/check-dead-links.sh
 
       - name: No macOS-only assumptions reintroduced (check-portability.sh)
