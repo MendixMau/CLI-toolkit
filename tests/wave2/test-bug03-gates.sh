@@ -282,6 +282,20 @@ VIDEO='| 90 | HARNESS | bin/judge-video.js, the demo video | | | none | |\n'; PJ
 vrow "$VIDEO"; case "$V" in *FAIL*'row 90 (demo video, polish or judge) has no'*) ok "a demo video row with no pre-judge row before it FAILs Stage 4" ;; *) bad "video row before the pre-judge gate accepted: $V" ;; esac
 vrow "$VIDEO$PJ"; case "$V" in *FAIL*'row 90 (demo video'*) ok "a pre-judge row after the video row does not count" ;; *) bad "pre-judge row after the video accepted: $V" ;; esac
 vrow "$PJ$VIDEO"; case "$V" in *PASS*'3 of 3 modules'*) ok "control: pre-judge row first, then the video, passes" ;; *) bad "pre-judge row first refused: $V" ;; esac
+# What a row RUNS counts, not what it mentions. Rows 93 and 94: Step text of a cook-off build plan (2026-12-23).
+UNH='| 87 | HARNESS | Final unhappy pass (unhappy-path-testing.md), before the judge (build-judge.md) | | | none | |\n'
+PJ2='| 89 | HARNESS | `skills/build-judge.md` § "The pre-judge gate" | | | none | |\n'
+R93='| 93 | HARNESS | Final unhappy pass on the packages, about 10 cases, one per failure class, and about 50 monkey actions per role | The `final-unhappy` line in STAGE6-CLOSE.md | 92 | none | |\n'
+R94='| 94 | HARNESS | Ask the parent session for the final look and a fresh judge on the release commit; fix findings, then ask again | `design/ui-reviews/final-look-*.html` and the judge verdict | 93 | `skills/build-judge.md` | not built |\n'
+vrow "$UNH$PJ2${R94/| 93 |/| |}"; case "$V" in *PASS*'3 of 3 modules'*) ok "an unhappy row that says 'before the judge' is not a judge row" ;; *) bad "false FAIL on a correct plan: $V" ;; esac
+vrow "$R93$R94"; case "$V" in *FAIL*'row 94 (demo video'*) ok "the captured judge row with no pre-judge row FAILs, on row 94" ;; *) bad "captured judge row: $V" ;; esac
+vrow '| 88 | HARNESS | Seed the demo data, before the pre-judge gate | | | none | |\n'"$VIDEO"; case "$V" in *FAIL*'row 90 (demo video'*) ok "a row that only mentions the pre-judge gate is not one" ;; *) bad "a mention of the pre-judge gate counted as the row: $V" ;; esac
+# A project whose build has started keeps its Stage 4 PASS after a sync, with a warning.
+mkdir -p "$P/docs/progress"; printf 'time\trow\tgate\tresult\tseconds\n' > "$P/docs/progress/GATE-LOG.tsv"
+vrow "$VIDEO"; case "$V" in *FAIL*'row 90 (demo video'*) ok "a gate log with only its header is not a started build" ;; *) bad "empty gate log: $V" ;; esac
+printf '2026-11-09 09:00:00\tR1\tcheck\tPASS\t2\n' >> "$P/docs/progress/GATE-LOG.tsv"
+vrow "$VIDEO"; case "$V" in *PASS*'WARN row 90 (demo video'*) ok "build started: the row order is a warning, Stage 4 stays PASS" ;; *) bad "started build flipped: $V" ;; esac
+rm -r "$P/docs/progress"
 mv "$P/plan.keep" "$P/architecture/build-plan.md"
 sed -i.bak 's/gate-check.sh <project> 5/gate-check.sh <project> 3/' "$P/architecture/build-plan.md"
 V="$(verdict "$P" 4)"

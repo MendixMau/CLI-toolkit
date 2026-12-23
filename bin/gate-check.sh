@@ -2227,17 +2227,30 @@ stage4_closing_rows() {
   grep -qE -- 'gate-check\.sh[^|]*[[:space:]]5([^0-9]|$)' <<<"$last" \
     || why="${why:+$why; }the last numbered row is not \`gate-check.sh <project> 5\`"
   # Demo video, demo polish and judge rows come after a `pre-judge` row (build-judge.md "The pre-judge gate").
-  # BUILD and BRIEF rows are skipped: an app may itself have a Video entity.
-  local early
-  early="$(printf '%s\n' "$rows" | grep -vE '\|[[:space:]]*`?(BRIEF|BUILD)`?[[:space:]]*\|' | awk -F'|' '
-    { l = tolower($0) }
-    l ~ /pre-judge/ { exit }
-    l ~ /judge-video|demo video|demo[- ]polish|judge-agent|build-judge/ { gsub(/[ \t]/, "", $2); print $2; exit }')"
-  [ -z "$early" ] || why="${why:+$why; }row $early (demo video, polish or judge) has no \`pre-judge\` row before it"
+  # Read is what the row RUNS: its Step cell (the one after Kind), without "before the judge", "after the pre-judge gate"
+  # and the like, first match wins. BUILD and BRIEF rows are skipped: an app may itself have a Video entity.
+  local early order=""
+  early="$(printf '%s\n' "$rows" | awk -F'|' '
+    { k = 0; for (i = 3; i < NF && !k; i++) { c = $i; gsub(/[ \t`]/, "", c); if (c ~ /^(BRIEF|BUILD|PROVE|RUN|HARNESS)$/) { k = i; kind = c } }
+      if (k && kind ~ /^B/) next
+      s = tolower(k ? $(k + 1) : $3)
+      gsub(/(before|after|until|ahead of) (the |a |any )?(final |fresh )?(pre-judge|judge|build-judge|demo|video)[^,;]*|for (the |a )?pre-judge[^,;]*/, "", s)
+      gsub(/build-judge(\.md)?[^a-z]*(the )?pre-judge/, "pre-judge", s)
+      pj = match(s, /pre-judge/)
+      jd = match(s, /judge-video|demo video|demo[- ]polish|judge-agent|build-judge|(fresh|independent|final|full|the) judge([^-a-z\047]|$)|^[^a-z]*judge([^-a-z\047]|$)/)
+      if (pj && (!jd || pj < jd)) exit
+      if (jd) { gsub(/[ \t]/, "", $2); print $2; exit } }')"
+  [ -z "$early" ] || order="row $early (demo video, polish or judge) has no \`pre-judge\` row before it"
+  # Enforced until the build starts. A plan approved before this rule must not turn a passed Stage 4 red after a sync:
+  # with a gate or exec row logged it is a warning, and Stage 6 asks for the pre-judge gate itself.
+  if [ -n "$order" ] && { grep -qE '^[0-9]{4}-' "$PROJECT_DIR/docs/progress/GATE-LOG.tsv" 2>/dev/null \
+       || grep -qE '^\| *[0-9]{4}-[0-9]{2}-[0-9]{2}' "$PROJECT_DIR/docs/BUILD-LOG.md" 2>/dev/null; }; then
+    order="; WARN $order (the build has started, so not a failure here: add it now, Stage 6 needs it)"
+  elif [ -n "$order" ]; then why="${why:+$why; }$order"; order=""; fi
   if [ -n "$why" ]; then
     echo "FAIL|build-plan.md is missing its closing rows (brd-to-build-plan.md, \"three closing rows\"): $why — add them; nothing that walks the plan does a step it does not list"
   else
-    echo "OK|closing rows for $n of $n modules, $ncoh coherence row(s), final gate row"
+    echo "OK|closing rows for $n of $n modules, $ncoh coherence row(s), final gate row$order"
   fi
 }
 
@@ -2392,10 +2405,35 @@ text = rd(close)
 root = os.path.dirname(os.path.dirname(prog))
 
 # --- the pre-judge gate, first half: the line, the rubric comparison, the fresh start, the status claims
+def app_moved(sha, what, again):
+    """FAIL when <sha> is unknown here, or app files changed between it and HEAD (same path rule as bin/judge-video.js)."""
+    g = subprocess.run(["git", "-C", root, "diff", "--name-only", "--relative", sha, "HEAD", "--"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if g.returncode:
+        out("FAIL", "%s commit %s is not in this repository (a shallow clone? 'git fetch --unshallow'); otherwise %s" % (what, sha, again))
+    app = [f for f in g.stdout.decode("utf-8", "replace").splitlines()
+           if not re.match(r"(docs|design|tests|architecture|analysis)/", f)
+           and re.search(r"\.mpr$|(^|/)(mprcontents|theme|themesource|javasource|javascriptsource|widgets|userlib|resources)/", f)]
+    if app:
+        out("FAIL", "the app changed after %s commit %s (%d files, first %s): %s" % (what, sha, len(app), app[0], again))
+def jsonl(path):
+    r = []
+    for ln in rd(path).splitlines():
+        try:
+            r.append(json.loads(ln))
+        except ValueError:
+            continue
+    return [x for x in r if isinstance(x, dict)]
+# bin/integrity-lib.js records {t, action, invariant, case, pass} here, no test id: the last result per case counts.
+integrity = {}
+for r in jsonl(os.path.join(root, "docs", "integrity", "results.jsonl")):
+    if "pass" in r:
+        integrity[tuple(str(r.get(k)) for k in ("action", "invariant", "case", "who", "name"))] = r
+invariants = set(str(r["invariant"]) for r in integrity.values() if r.get("invariant"))
+na, loose = set(), set()
 def plan_kinds():
     """{test id: kind} of TEST-PLAN.md: tables with a Module column (bin/journeys-run.js planRows), and T- ids of a table
     with an Id column only, kind "other" (field build, 2026-12-23: 13 of 101 planned tests stood in such a table)."""
-    kinds, h = {}, None
+    kinds, h = {}, None   # rows marked "N/A <reason>" (mendixcli-app-rules.md) are left out and counted in na
     bare = lambda x: x.strip(" \t`*")
     for ln in rd(os.path.join(prog, "TEST-PLAN.md")).splitlines():
         if not ln.lstrip().startswith("|"):
@@ -2410,7 +2448,12 @@ def plan_kinds():
             continue
         cell = lambda name, dflt="": bare(c[h.index(name)]) if name in h and h.index(name) < len(c) else dflt
         tid = cell("id") if "id" in h else bare(c[0])
-        if tid and (mod or tid.startswith("T-")):
+        if tid and (mod or tid.startswith("T-") or tid in invariants):
+            if any(re.match(r"N/A\b\W*\w.{4,}", bare(x), re.I) for x in (c[1:2] + [cell("kind"), cell("status"), cell("result"), cell("run")])):
+                na.add(tid)
+                continue
+            if not mod:
+                loose.add(tid)
             kinds.setdefault(tid, (cell("kind").strip("-\u2013\u2014") or ("journey" if mod else "other")).lower())
     return kinds
 
@@ -2432,33 +2475,35 @@ if mode == "prejudge":
         short = ["%s %d of %d" % (a, n[i], n[i + 1]) for a, i in (("works", 0), ("ui", 2), ("testing", 4)) if n[i] != n[i + 1] or n[i] < 1]
         if short or n[6]:
             out("FAIL", "the pre-judge gate did not pass (%s): fix, then run it again on a new fresh start" % ", ".join(short + (["%d P1 open" % n[6]] if n[6] else [])))
-        g = subprocess.run(["git", "-C", root, "diff", "--name-only", "--relative", m.group(8), "HEAD"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        if g.returncode:
-            out("FAIL", "the pre-judge commit %s is not in this repository" % m.group(8))
-        app = [f for f in g.stdout.decode("utf-8", "replace").splitlines()
-               if not re.match(r"(docs|design|tests|architecture|analysis)/", f)
-               and re.search(r"\.mpr$|(^|/)(mprcontents|theme|themesource|javasource|javascriptsource|widgets|userlib|resources)/", f)]
-        if app:
-            out("FAIL", "the app changed after the pre-judge commit %s (%d files, first %s): run the pre-judge gate again on the release commit" % (m.group(8), len(app), app[0]))
+        app_moved(m.group(8), "the pre-judge", "run the pre-judge gate again on the release commit")
     cov = rd(os.path.join(prog, "demo-coverage.txt"))
     if cov and not re.search(r"^fresh start: yes", cov, re.M):
         out("FAIL", "docs/progress/demo-coverage.txt was not measured on a proven fresh start: restart as documented on an empty database, run "
             "'node bin/demo-coverage.js --started <run-dir or ISO time>' before any test, and explain each list that stays empty in tests/demo-coverage-skip.tsv")
+    if cov:
+        m = re.search(r"VALID AT (\w+)", cov)
+        app_moved(m.group(1) if m else "(none)", "the demo-coverage.txt VALID AT", "measure it again: 'node bin/demo-coverage.js --started ...' on a fresh start of the release build")
     kinds = plan_kinds()
     if not kinds:
         out("PENDING", "no test suite to count: docs/progress/TEST-PLAN.md has no table with a Module or an Id column")
     # A status claim without its denominator. Read: status*.md and resume.md (project root, docs/progress) and the close file.
     # Field shape (a cook-off build, 2026-12-23): "every test on the release packages is green", 3 of 100 planned tests failing.
-    claim = re.compile(r"\b(?:all|every|everything)\s+(?:[\w-]+\s+){0,6}?(?:green|pass(?:es|ed|ing)?)\b", re.I)
+    # A claim is a bare "all green / everything passes", or "all|every <tests, suites, checks...> [on ...] [is] green|pass".
+    ok = r"(?:green|pass(?:es|ed|ing)?)\b"
+    claim = re.compile(r"\b(?:(?:all|everything)\s+(?:(?:is|are|now)\s+){0,2}" + ok + r"|(?:all|every)\s+(?:[\w-]+\s+){0,2}?(?:tests?|suites?|checks?|journeys?|specs?|testflows?|probes?|gates?)\s+"
+                       r"(?:(?:on|in|of|for|at|from|against)\s+(?:[\w.-]+\s+){1,5}?)?(?:(?:is|are|now|still|again|have|has)\s+){0,2}" + ok + r"(?!\s+(?:is|are)\b))", re.I)
+    negated = re.compile(r"\b(?:not|never|until|unless|once|when|before|if)\s+(?:yet\s+)?$", re.I)
+    # Not counts: "Stage 5 of 6", and a date (2026-12-23, or 12/23 at the start of the line or after on|since|at|by).
+    nocount = re.compile(r"\b(?:stage|step|row|phase)s?\s+\d+\s*(?:/|of)\s*\d+|\b\d+[-/]\d+[-/]\d+\b|(?:^\W*|\b(?:on|since|at|by)\s+)(?:(?:0?[1-9]|1[0-2])/(?:[12]\d|3[01]|0?[1-9])|(?:[12]\d|3[01]|0?[1-9])/(?:0?[1-9]|1[0-2]))\b(?!\s*/)", re.I)
     bad = []
     for d in (root, prog):
         for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
             if not re.match(r"(status.*|resume|stage6-close)\.md$", f, re.I):
                 continue
             for i, l in enumerate(rd(os.path.join(d, f)).splitlines(), 1):
-                pairs = re.findall(r"\b(\d+)\s*(?:/|of)\s*(\d+)\b", l)
-                if (claim.search(l) and not re.search(r"\b(not|never|no|until|unless|once|when|before|if|except)\b", l, re.I)
-                        and not (pairs and all(a == b and int(a) for a, b in pairs))):
+                t = re.sub(r"[*`]", "", l)
+                pairs = re.findall(r"\b(\d+)\s*(?:/|of)\s*(\d+)\b", nocount.sub(" ", t))
+                if any(not negated.search(t[:m.start()]) for m in claim.finditer(t)) and not (pairs and all(a == b and int(a) for a, b in pairs)):
                     bad.append("%s:%d: %s" % (os.path.relpath(os.path.join(d, f), root).replace(os.sep, "/"), i, l.strip()[:80]))
     if bad:
         out("FAIL", "%d 'all green' claim(s) without N/N per test-plan suite: %s. Quote the suite counts, or remove the claim" % (len(bad), "; ".join(bad[:3])))
@@ -2520,15 +2565,15 @@ if mode == "prejudge":   # every planned test, not only the ids the close file c
 if not ids:
     out("FAIL", "STAGE6-CLOSE.md names no test id. Name the tests behind each proof line by TEST-PLAN id, written out one by one "
         "(T-01, T-02, ... not a range), so the gate can check each against tests/results.jsonl")
-if not os.path.isfile(results):
+if not os.path.isfile(results) and not (mode == "prejudge" and integrity):
     out("FAIL", "tests/results.jsonl does not exist. Run the Stage 6 tests against the final build through tests/lib.js "
         "(record() appends {t, run, id, status} per step), then re-run this gate")
-recs = []
-for ln in rd(results).splitlines():
-    try:
-        recs.append(json.loads(ln))
-    except ValueError:
-        continue
+recs = jsonl(results)
+if mode == "prejudge":   # a planned invariant id reads its own integrity results, a planned row of Kind integrity all of them
+    for i in ids:
+        if i in invariants or kinds[i] == "integrity":
+            recs += [{"t": r.get("t"), "run": "integrity", "id": i, "status": "PASS" if r["pass"] is True else "FAIL"}
+                     for r in integrity.values() if i not in invariants or str(r.get("invariant")) == i]
 def ts(v):
     v = str(v).replace("Z", "+00:00")
     try:
@@ -2588,11 +2633,15 @@ for i in ids:
 if mode == "prejudge":
     red = set(i for i in ids if any(p.startswith((i + ": ", i + " has no record")) for p in problems))
     suites = ", ".join("%s %d/%d" % (k, sum(1 for i in ids if kinds[i] == k and i not in red), sum(1 for i in ids if kinds[i] == k))
-                       for k in dict.fromkeys(kinds.values()))
+                       for k in dict.fromkeys(kinds.values())) + (", %d N/A" % len(na) if na else "")
     if not problems:
         out("OK", suites)
-    out("FAIL", "not all green, suites on the release build: %s. %s%s. Run 'node bin/journeys-run.js --module all'"
-        % (suites, "; ".join(problems[:4]), "; and %d more" % (len(problems) - 4) if len(problems) > 4 else ""))
+    fix = [] if red and red <= loose else ["Run 'node bin/journeys-run.js --module all'"]
+    if red & loose:
+        fix.append("%s: planned in a table with no Module column, which journeys-run.js does not read: add the row to the Module table, "
+                   "or record that id through tests/lib.js" % ", ".join([i for i in ids if i in red & loose][:4]))
+    out("FAIL", "not all green, suites on the release build: %s. %s%s. %s"
+        % (suites, "; ".join(problems[:4]), "; and %d more" % (len(problems) - 4) if len(problems) > 4 else "", ". ".join(fix)))
 if problems:
     out("FAIL", "Stage 6 proof is not a run of the final build. " + "; ".join(problems)
         + ". Order: last bin/mendix-gate.sh build, restart the app, run the named tests, then this gate")

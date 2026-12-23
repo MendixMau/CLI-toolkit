@@ -10,7 +10,8 @@
 //   {base, ffmpeg, takes:[{name, user, steps, done, status, failedStep, error, logout, webm, webmBytes, mp4, mp4Bytes}]}
 //   logout: "confirmed" or "NOT CONFIRMED (...)" (a session may be left on the server: check before the next run)
 // Refuses to record (exit 2) before the pre-judge gate passed (skills/build-judge.md "The pre-judge gate"): in a project
-// with bin/mendix-gate.sh, not `Build type: poc`, it needs a passing `pre-judge:` line in docs/progress/STAGE6-CLOSE.md,
+// with bin/mendix-gate.sh, not `Build type: poc`, it needs a passing `pre-judge:` line in docs/progress/STAGE6-CLOSE.md
+// whose commit is in this repository with no app change since,
 // or, for the judge, docs/judge/judge.json of this very commit with ui, works and testing graded (an older judge's
 // report merged into the build unlocks nothing). --validate is never refused.
 // Exit: 0 every take finished · 1 a take stopped at a step (its video is still saved) · 2 bad script or no Playwright.
@@ -52,7 +53,7 @@ function parseArgs(argv) {
     if (x === '--out') a.out = argv[++i];
     else if (x === '--base') a.base = argv[++i];
     else if (x === '--validate') a.validate = true;
-    else if (x === '-h' || x === '--help') { console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 37).map(l => l.replace(/^\/\/ ?/, '')).join('\n')); process.exit(0); }
+    else if (x === '-h' || x === '--help') { console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 38).map(l => l.replace(/^\/\/ ?/, '')).join('\n')); process.exit(0); }
     else if (!a.script) a.script = x;
     else die('unexpected argument: ' + x);
   }
@@ -94,13 +95,19 @@ function notYet(root, scriptFile) {
   const rd = f => { try { return fs.readFileSync(f, 'utf8'); } catch (e) { return ''; } }, reg = rd(path.join(root, 'PROJECT.md'));
   if (!fs.existsSync(path.join(root, 'bin', 'mendix-gate.sh')) || (/^\W*(Build type|Entry mode):\W*poc\b/im.test(reg) && !/^\W*Build type:.*\bfull\b/im.test(reg))) return '';
   const lines = rd(path.join(root, 'docs/progress/STAGE6-CLOSE.md')).split(/\r?\n/).filter(l => /^\s*([-*]\s*)?pre-judge\s*:/.test(l));
-  const passed = l => { const m = l.match(/works (\d+) of (\d+), ui (\d+) of (\d+), testing (\d+) of (\d+), 0 P1, commit [0-9a-f]{7,40}\b/);
-    return !!m && [1, 3, 5].every(i => m[i] === m[i + 1] && Number(m[i]) > 0); };
+  // The app this line judged is the app of HEAD: same path rule as gate-check.sh app_moved().
+  const moved = sha => { let out; try { out = execFileSync('git', ['-C', root, 'diff', '--name-only', '--relative', sha, 'HEAD', '--'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 28 }); }
+    catch (e) { return `its commit ${sha} is not in this repository (a shallow clone? git fetch --unshallow)`; }
+    const f = out.split('\n').find(x => !/^(docs|design|tests|architecture|analysis)\//.test(x) && /\.mpr$|(^|\/)(mprcontents|theme|themesource|javasource|javascriptsource|widgets|userlib|resources)\//.test(x));
+    return f ? `the app was rebuilt since its commit ${sha} (${f}): run the pre-judge gate again` : ''; };
+  let stale = '';
+  const passed = l => { const m = l.match(/works (\d+) of (\d+), ui (\d+) of (\d+), testing (\d+) of (\d+), 0 P1, commit ([0-9a-f]{7,40})\b/);
+    return !!m && [1, 3, 5].every(i => m[i] === m[i + 1] && Number(m[i]) > 0) && !(stale = stale || moved(m[7])); };
   if (lines.length && lines.every(passed)) return '';
   let j = null; try { j = JSON.parse(rd(path.join(path.dirname(path.resolve(scriptFile)), '..', 'judge.json'))); } catch (e) { /* not the judge */ }
   let head = ''; try { head = execFileSync('git', ['-C', root, 'rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch (e) { /* no git */ }
   if (j && /^[0-9a-f]{7,40}$/.test(j.commit || '') && head.startsWith(j.commit) && ['ui', 'works', 'testing'].every(id => (j.aspects || []).some(a => a.id === id && a.grade))) return '';
-  return (lines.length ? 'the pre-judge line in docs/progress/STAGE6-CLOSE.md does not pass: ' + lines.find(l => !passed(l)).trim() : 'no pre-judge line in docs/progress/STAGE6-CLOSE.md')
+  return (lines.length ? 'the pre-judge line in docs/progress/STAGE6-CLOSE.md does not pass: ' + (stale || lines.find(l => !passed(l)).trim()) : 'no pre-judge line in docs/progress/STAGE6-CLOSE.md')
     + '. The video comes last: prove works, UI and testing on a fresh start first (skills/build-judge.md "The pre-judge gate"); the judge grades those three in judge.json first';
 }
 

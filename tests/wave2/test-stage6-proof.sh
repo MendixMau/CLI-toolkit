@@ -235,17 +235,45 @@ d="$(mk pjsuitefull)"; suite "$d" close-full; verdict "$d"; expect "10f control:
 # The header of a field plan's second table (cook-off build, 2026-12-23): its tests count too, though it has no Module column.
 printf '\n| Id | Test | Command |\n|---|---|---|\n| T-101 | Seven journeys | `node tests/journeys-e2e.js` |\n' >> "$d/docs/progress/TEST-PLAN.md"; verdict "$d"
 expect "10f a planned test in a table with no Module column, never run: fails and is counted" 1 'restart 1/1, other 0/1. T-101 has no record'
+expect "10f the remedy fits: journeys-run.js does not read that table" 1 'add the row to the Module table, or record that id through tests/lib.js'
+printf '%s' "$FULL" | grep -q "Run 'node bin/journeys-run.js" && bad "10f journeys-run.js advised for a table it does not read" || ok "10f journeys-run.js is not advised for it"
+# N/A rows: the shape mendixcli-app-rules.md asks for, cell text captured (fixtures/merged-brief/TEST-PLAN.md).
+d="$(mk pjna)"; printf '| T-03 | Orders | N/A — online-only web app (R-22 phone = responsive web) |  |\n' >> "$d/docs/progress/TEST-PLAN.md"; verdict "$d"; expect "10j an N/A row with its reason is not owed, and is counted" 0 'journey 1/1, lock 1/1, 1 N/A'
+printf '| T-04 | Orders | N/A |  |\n' >> "$d/docs/progress/TEST-PLAN.md"; verdict "$d"; expect "10j N/A without a reason is still owed" 1 'T-04 has no record'
+# Integrity runs: record() of project-bin/integrity-lib.js writes these lines, to its own file, with no test id.
+integ() { INTEGRITY_ROOT="$1" node -e 'const I=require(process.argv[1]);I.invariant("INV-5",process.argv[2]==="pass","fixture")' "$(cd "$(dirname "$SUT")/.." && pwd)/project-bin/integrity-lib.js" "$2" >/dev/null; }
+d="$(mk pjinteg)"; printf '| INV-5 | Orders | integrity |  |\n' >> "$d/docs/progress/TEST-PLAN.md"; verdict "$d"; expect "10k a planned invariant never run: fails" 1 'INV-5 has no record'
+integ "$d" fail; verdict "$d"; expect "10k its integrity result is read: a FAIL fails" 1 'integrity 0/1. INV-5: last run is FAIL'
+integ "$d" pass; verdict "$d"; expect "10k and the re-run that passes counts" 0 'lock 1/1, integrity 1/1'
 d="$(mk pjchanged)"; echo changed > "$d/app/App.mpr"; g "$d" commit -qam fix; verdict "$d"; expect "10g app changed after the pre-judge commit: fails" 1 'the app changed after the pre-judge commit'
+setpj "$d" "pre-judge: works 9 of 9, ui 20 of 20, testing 3 of 3, 0 P1, commit 1a2b3c4"; verdict "$d"; expect "10g unknown pre-judge commit: fails and says how to deepen the clone" 1 "commit 1a2b3c4 is not in this repository (a shallow clone? 'git fetch --unshallow')"
 d="$(mk pjdocs)"; echo note > "$d/docs/progress/note.md"; g "$d" add -A; g "$d" commit -qm docs; verdict "$d"; expect "10g control: a docs commit after it passes" 0 'pre-judge gate passed'
 d="$(mk pjclaim)"; printf 'Tests: all green\n' > "$d/status.md"; verdict "$d"; expect "10h 'all green' without counts in status.md fails" 1 'status.md:1: Tests: all green'
 # Captured: the status line of a cook-off build at its Stage 6 close (2026-12-23), 3 of 100 planned tests failing.
 printf '**Now (2026-12-23, 04:25 UTC):** Stages P, 0, 2, 3 and 4 pass; Stage 1 is waived as the runbook prescribes. Stage 5, the build, is done. Stage 6: every test on the release packages is green (`docs/progress/STAGE6-CLOSE.md`).\n' > "$d/status.md"; verdict "$d"; expect "10h the captured 'every test ... is green' fails" 1 "'all green' claim(s) without N/N"
 printf 'Tests: all green: journey 1/1, lock 1/1\nNot all green yet on 11-08\n' > "$d/status.md"; verdict "$d"; expect "10h control: with counts, or negated, passes" 0 'pre-judge gate passed'
 printf 'All tests pass: journey 26/29\n' > "$d/status.md"; verdict "$d"; expect "10h 'all pass' over 26/29 fails" 1 'All tests pass: journey 26/29'
+while IFS= read -r l; do printf '%s\n' "$l" > "$d/status.md"; verdict "$d"; expect "10h claim: $l" 1 "'all green' claim(s) without N/N"; done <<'EOF'
+All tests green, no failures.
+Everything passes, no open defects
+All green; 3 defects open before release.
+12/23: all green
+Stage 6 of 6: all tests are **green**
+EOF
+while IFS= read -r l; do printf '%s\n' "$l" > "$d/status.md"; verdict "$d"; expect "10h no claim, or counted: $l" 0 'pre-judge gate passed'; done <<'EOF'
+12/23: all green: journey 1/1, lock 1/1
+Stage 5 of 6: all tests green: journey 1/1, lock 1/1
+All pages use the green brand accent
+All pages in the review pass are listed below
+The video waits until all tests pass
+EOF
 d="$(mk pjcov)"; cp "$MC/../demo-coverage/pr-lean2.txt" "$d/docs/progress/demo-coverage.txt"; verdict "$d"; expect "10i captured coverage report with no fresh-start proof fails" 1 'not measured on a proven fresh start'
 sed -i.bak '2i\
 fresh start: yes — started 2026-12-16T10:00:00Z (time given by the caller), 0 test steps since
-' "$d/docs/progress/demo-coverage.txt"; verdict "$d"; expect "10i control: with the proof line the gate passes (empty lists stay the obligation's)" 0 'pre-judge gate passed'
+' "$d/docs/progress/demo-coverage.txt"; verdict "$d"; expect "10i its VALID AT commit is not in this repository: fails" 1 'the demo-coverage.txt VALID AT commit 15caaf1 is not in this repository'
+sed -i.bak "s/VALID AT 15caaf1/VALID AT $(g "$d" rev-parse --short HEAD)/" "$d/docs/progress/demo-coverage.txt"; verdict "$d"; expect "10i control: measured on this build, the gate passes (empty lists stay the obligation's)" 0 'pre-judge gate passed'
+echo changed > "$d/app/App.mpr"; g "$d" commit -qam fix; setpj "$d" "pre-judge: works 9 of 9, ui 20 of 20, testing 3 of 3, 0 P1, commit $(g "$d" rev-parse --short HEAD)"
+verdict "$d"; expect "10i app changed since the coverage report: fails" 1 'the app changed after the demo-coverage.txt VALID AT commit'
 
 echo ""
 echo "SCORE: $PASS/$((PASS+FAIL))"
