@@ -1,0 +1,5 @@
+(copy-document! 'Administration.Account_Overview 'Orders 'People_Overview)
+(copy-document! 'Administration.Account_Overview (car (filter (lambda (m) (eq? (qualified-name m) 'Base)) (modules))) "Users_Overview")
+(copy-document! 'Orders.Order_Edit (folder 'Orders "Main/Pages") "Order_Copy")
+(define lpg (create-folder! 'Shop "Layouts"))
+(create-document! lpg '(Pages$Layout (name "Layout_Main") (content (Pages$WebLayoutContent (layoutType Responsive)))))
