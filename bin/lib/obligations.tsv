@@ -22,7 +22,7 @@
 #   1 obligation   stable id, used in waiver lines
 #   2 performer    which agent owes it (agents/<performer>-agent.md)
 #   3 scope        module   — once per module that has been opened for work
-#                  cluster  — once per 2-3 proven modules (coherence-cadence.sh's cadence)
+#                  cluster  — once per 2-3 proven modules (coherence-cadence.sh's cadence); N/A for one module
 #                  project  — once for the whole project
 #   4 match        path  — artifact is a literal path; <Module> is substituted
 #                  names — artifact is a glob; the file must MENTION the module by name.
@@ -57,6 +57,7 @@
 # Stage-1 artifacts, and an app that predates the toolkit does not owe anything for modules
 # nobody is building. Scope resolves against modules OPENED FOR WORK, never modules in the MPR.
 # An obligation is owed by the pass you are performing now, never by the app's history.
+# A module the row scripts (scripts/*.scm) gave a page is opened for work, brief or no brief (#40).
 #
 # HAM KIT: on the Mendix CLI route there is no summary.tsv; `journeys` is discharged per module by
 # tests/results.jsonl through the test ids docs/progress/TEST-PLAN.md's Module column maps to that
@@ -225,11 +226,16 @@ integrity	test	project	path	docs/progress/integrity.txt	yes	no	6	skills/data-int
 # Denominator: "N of M screen-widths" (screens x the four widths, 390/360/320/1280) on the first
 # line, one PROOF-OF-LOOK citation per screen-width (the LOOK pixel rule), and a PROTOTYPE-SHA
 # stamp: the sha256 assemble-prototype.js prints. A re-assembled prototype has a new hash, so the
-# LOOK is owed again — a v1 LOOK cannot discharge v2. With no wireframes and no design/prototype.html
+# LOOK is owed again — a v1 LOOK cannot discharge v2. A supplied prototype(s)/ folder (root, app/, sources/)
+# first owes design/wireframes/PAGE-MAP.tsv (#42; Step 2a); waiver unit page-map. With no wireframes and no design/prototype.html
 # the row reads N/A (a project with no UI owes no prototype LOOK). Wireframes that were never
 # assembled read PENDING (round 4, 2026-12-10): all four field builds drew wireframes, none ran
 # assemble-prototype.js, the row read N/A, and the wireframes were never judged.
 prototype-look	review	project	names	design/ui-reviews/prototype-look-*.html	yes	yes	3	skills/design-artifacts.md	migration,requirements,existing-app-change
+
+# resume (#44): docs/progress/RESUME.md is scaffolded at init and overwritten by the closing session; two field
+# builds finished with the scaffold in place. PENDING while it still holds the scaffold's sentence, from Stage 6.
+resume	build	project	path	docs/progress/RESUME.md	no	no	6	skills/close-the-loop.md	migration,requirements,existing-app-change
 
 # must-haves owes, per module, the ticked list in skills/must-haves.md: the build-type-independent
 # floor (empty states, friendly refusals, active nav on first landing, no silent list cap, 1280 and

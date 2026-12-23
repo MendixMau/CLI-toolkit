@@ -1,0 +1,124 @@
+#!/usr/bin/env bash
+# Usage: bash tests/wave2/test-gate-green-by-absence.sh [path-to-gate-check.sh]
+#
+# test-gate-green-by-absence.sh — the obligation, artifact and stage lines that read green, or nothing at
+# all, because the thing they look for was never made (#40, #42, #44, L19), and the false alarms next to
+# them (L10, L20, L24, L28).
+# Input: fixtures/scm-pages/ holds row scripts captured from private builds (CAPTURE.md).
+set -uo pipefail
+GC="$(cd "$(dirname "${1:?usage: test-gate-green-by-absence.sh /path/to/bin/gate-check.sh}")" && pwd)/gate-check.sh"
+OB="$(dirname "$GC")/lib/obligation-check.sh"; ART="$(dirname "$GC")/lib/artifact-check.sh"
+FX="$(cd "$(dirname "$0")" && pwd)/fixtures/scm-pages"
+[ -r "$OB" ] || { echo "no obligation-check.sh at $OB"; exit 2; }
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/green-absence.XXXXXX")"
+trap '[ -n "${KEEP:-}" ] || rm -rf "$WORK"' EXIT
+PASS=0; FAIL=0
+ok()  { PASS=$((PASS+1)); printf '  ok   %s\n' "$1"; }
+bad() { FAIL=$((FAIL+1)); printf '  FAIL %s\n' "$1"; }
+has() { case "$2" in *"$3"*) ok "$1" ;; *) bad "$1: wanted \"$3\" in: $(printf '%s' "$2" | cut -c1-400)" ;; esac; }
+hasnt() { case "$2" in *"$3"*) bad "$1: \"$3\" in: $(printf '%s' "$2" | cut -c1-400)" ;; *) ok "$1" ;; esac; }
+mkp() { mkdir -p "$WORK/$1/scripts" "$WORK/$1/design/ui-reviews"; printf '# R\n\nEntry mode: requirements-driven\n' > "$WORK/$1/PROJECT.md"; P="$WORK/$1"; }
+ob() { bash "$OB" "$P" 2>&1; }
+row() { printf '%s\n' "$1" | grep "^Obligation $2 "; }
+
+echo "== #40: pages come from the row scripts =="
+mkp built; cp "$FX"/*.scm "$P/scripts/"
+O="$(ob)"
+for r in look sweep journeys must-haves; do
+  l="$(row "$O" "$r")"
+  has "$r is owed, no brief exists" "$l" "PENDING — 0 of 4 discharged"
+  hasnt "$r does not say nothing is owed" "$l" "nothing owed"
+done
+has "the modules are named" "$(row "$O" look)" "CardOps Core MasterData PurchaseRequests"
+has "every page by name" "$O" "PAGES: CardOps.CardOverview, CardOps.CardTaskQueue, Core.Home, MasterData.CostCenter_NewEdit, MasterData.CostCenter_Overview, PurchaseRequests.LineItem_NewEdit, PurchaseRequests.PurchaseRequest_NewEdit"
+
+mkdir -p "$P/architecture/modules/Core" "$P/architecture/modules/MasterData" "$P/architecture/modules/CardOps"
+O="$(ob)"
+has "a module with pages and no brief is owed beside the briefed ones" "$(row "$O" sweep)" "0 of 4 discharged; NOT DONE: CardOps Core MasterData PurchaseRequests"
+has "only the unbriefed module's pages are listed" "$O" "PAGES WITHOUT A MODULE BRIEF: PurchaseRequests.LineItem_NewEdit, PurchaseRequests.PurchaseRequest_NewEdit —"
+printf 'Waived obligation look/PurchaseRequests: seen by the client\n' >> "$P/PROJECT.md"
+hasnt "a waiver takes the module off the row" "$(row "$(ob)" look | grep PENDING)" "PurchaseRequests"
+
+mkp crlf; mkdir -p "$P/apps/Shop/scripts"; sed 's/$/\r/' "$FX/20-page-sexpr.scm" > "$P/apps/Shop/scripts/20.scm"
+has "apps/<App>/scripts with CR LF" "$(ob)" "PAGES: CardOps.CardOverview, CardOps.CardTaskQueue"
+
+mkp gone; cp "$FX/45-module-name-and-removal.scm" "$P/scripts/45.scm"
+printf "; (create-page! 'Core 'Commented 'L)\n(remove-element! 'Core.Home)\n" > "$P/scripts/50.scm"
+has "a page removed later, or only in a comment, is not owed" "$(row "$(ob)" look)" "nothing owed"
+printf "(define (mk mod n) (create-page! mod n 'L))\n" > "$P/scripts/60.scm"
+has "a page the script computes is said, never green" "$(row "$(ob)" look)" "FAULT — no module brief"
+printf "(create-page! 'Core 'Start 'L)\n" > "$P/scripts/70.scm"
+has "and noted beside the counted ones" "$(ob)" "NOTE — page(s) not counted, the script computes their module or name: computed-name:60.scm"
+
+echo "== L10: coherence is owed from two modules up =="
+O="$(ob)"; has "one module: N/A" "$(row "$O" coherence)" "N/A — one module (Core)"
+P="$WORK/built"; has "four modules: owed" "$(row "$(ob)" coherence)" "PENDING — 0 of 1"
+
+echo "== L19: a mention of a stamp is not a stamp =="
+mkp stamp; mkdir -p "$P/architecture/modules/Core"; REP="$P/design/ui-reviews/ui-review-2026-01-01.html"
+git -C "$P" init -q . ; git -C "$P" config user.email t@t; git -C "$P" config user.name t
+echo a > "$P/a.mpr"; git -C "$P" add -A; git -C "$P" commit -qm one; OLD="$(git -C "$P" rev-parse --short HEAD)"
+echo b > "$P/a.mpr"; git -C "$P" commit -qam two; NEW="$(git -C "$P" rev-parse --short HEAD)"
+stale() { printf '<p>Core: 1 of 1 pages reviewed</p>\n%b\n' "$1" > "$REP"; row "$(ob)" look | grep -c STALE; }
+while IFS='|' read -r want name text; do
+  text="${text//OLD/$OLD}"; text="${text//NEW/$NEW}"
+  [ "$(stale "$text")" = "$want" ] && ok "$name" || bad "$name (STALE lines: wanted $want): $text"
+done <<'T'
+1|prose "was valid at" does not renew an old review|<p>VALID AT: OLD</p>\n<p>The page was valid at NEW too.</p>
+1|"Resolved since VALID AT" heading|<pre>VALID AT: OLD\n</pre><h2>Resolved since VALID AT NEW</h2>
+1|"(VALID AT …)" of another report|<p>VALID AT: OLD</p><p><small>Replaces the round-2 report (VALID AT NEW, shots in x)</small></p>
+1|a sentence that starts with it|<p>VALID AT: OLD</p>\nVALID AT NEW the page still had no title.
+0|stamp on its own line|VALID AT: OLD\nVALID AT: NEW
+0|stamp at the end of a heading|<h1>Core · 1 of 1 pages · 1280 + 390 · VALID AT: NEW</h1>
+0|stamp with a remark after it|<pre>VALID AT: NEW (row 62; the running app)</pre>
+0|stamp without the colon, alone in its tag|<p>VALID AT: OLD</p><p>VALID AT NEW</p>
+0|stamp without the colon at the end of a line|<p>VALID AT: OLD</p>\n0 empty of 34 lists. VALID AT NEW
+0|bold stamp|<p>VALID AT: OLD</p>\n**VALID AT: NEW**
+1|only a mention: still dated by it, as before|<p>Checked, valid at OLD that day.</p>
+T
+printf '<p>Final LOOK: 1 of 1 pages</p>\n<p>It was valid at %s.</p>\n' "$NEW" > "$P/design/ui-reviews/final-look-2026-01-01.html"
+has "a final LOOK with only a mention has no stamp" "$(row "$(ob)" final-look)" "NO VALID AT"
+
+echo "== #42: a supplied prototypes folder owes its page map =="
+mkp proto; mkdir -p "$P/sources/spec/prototypes/orders"; echo '<html>x</html>' > "$P/sources/spec/prototypes/orders/list.html"
+l="$(row "$(ob)" prototype-look)"
+has "found, by name and count" "$l" "PENDING — supplied prototypes in sources/spec/prototypes/ (1 html)"
+has "names the map" "$l" "design/wireframes/PAGE-MAP.tsv"
+mkdir -p "$P/design/wireframes"; printf '# Page\tfile\nOrders.List\t../../sources/spec/prototypes/orders/gone.html\r\n' > "$P/design/wireframes/PAGE-MAP.tsv"
+has "a row whose file is not there" "$(row "$(ob)" prototype-look)" "no such file: Orders.List(../../sources/spec/prototypes/orders/gone.html)"
+printf 'Orders.List\t../../sources/spec/prototypes/orders/list.html#/x\r\n' > "$P/design/wireframes/PAGE-MAP.tsv"
+has "mapped: the LOOK over the supplied files is what is left" "$(row "$(ob)" prototype-look)" "PENDING — 0 of 1 discharged; NOT DONE: project"
+head -c 20000 /dev/zero | tr '\0' 'x' > "$P/design/ui-reviews/s.png"
+printf '<p>Prototype LOOK: 1 of 1 screen-widths</p>\nPROOF-OF-LOOK: Orders.List@390 = s.png\n' > "$P/design/ui-reviews/prototype-look-2026-12-01.html"
+has "which a report discharges, with no assembled page to hash" "$(row "$(ob)" prototype-look)" "PASS"
+rm "$P/design/wireframes/PAGE-MAP.tsv"; printf 'Waived obligation prototype-look/page-map: the folder is an old idea\n' >> "$P/PROJECT.md"
+has "the map can be waived" "$(row "$(ob)" prototype-look)" "N/A"
+mkp noproto; mkdir -p "$P/prototypes"; echo notes > "$P/prototypes/README.md"
+has "a folder with no html is no prototype" "$(row "$(ob)" prototype-look)" "N/A"
+
+echo "== #44: the empty RESUME.md =="
+mkp resume; mkdir -p "$P/docs/progress"; cp "$FX/45-module-name-and-removal.scm" "$P/scripts/45.scm"
+( . "$(dirname "$OB")/resume-template.sh"; mxtk_resume_template /tk ) > "$P/docs/progress/RESUME.md"
+has "scaffold in place: owed" "$(row "$(ob)" resume)" "PENDING — docs/progress/RESUME.md is still the empty scaffold"
+printf '\n## Current stage\n\n**Stage 5 — Build** (derived by gate-check on 2026-12-01)\n' >> "$P/PROJECT.md"
+has "at Stage 5: not yet" "$(row "$(ob)" resume)" "NOT YET DUE"
+has "at Stage 6: owed" "$(row "$(MXTK_CURRENT_STAGE=6 ob)" resume)" "PENDING"
+printf '# RESUME.md\n\nStage 6 closed; next: the demo.\n' > "$P/docs/progress/RESUME.md"
+has "written: PASS" "$(row "$(MXTK_CURRENT_STAGE=6 ob)" resume)" "PASS"
+rm "$P/docs/progress/RESUME.md"; has "no file: N/A" "$(row "$(MXTK_CURRENT_STAGE=6 ob)" resume)" "N/A"
+
+echo "== L20: entities in a quoted reason =="
+mkp ent; mkdir -p "$P/architecture/modules/Core" "$P/design/wireframes"; echo x > "$P/design/wireframes/Core.Home.html"
+head -c 20000 /dev/zero | tr '\0' 'x' > "$P/design/ui-reviews/s.png"
+printf '<p>Core: 1 of 1 pages</p><pre>PROOF-OF-LOOK: Core.Home = s.png\nWIREFRAME-MATCH: Core.Home = diverges: KPI&#x27;s &amp; tiles &quot;gone&quot;</pre>\n' > "$P/design/ui-reviews/ui-review-2026-12-11-Core.html"
+has "printed as text" "$(row "$(ob)" look)" "KPI's & tiles \"gone\""
+
+echo "== L24: the journeys this route writes =="
+mkp jour; mkdir -p "$P/tests"; echo '// T-01' > "$P/tests/journeys.js"
+has "tests/journeys.js is the artifact" "$(bash "$ART" "$P" 2>&1 | grep '^Artifact journeys ')" "PRESENT"
+
+echo "== L28: Stage 6 does not ask for docs/report.json =="
+echo '<html>t</html>' > "$P/test-report.html"; echo '<html>r</html>' > "$P/design/ui-reviews/ui-review-2026-01-01.html"
+hasnt "neither missing nor required" "$(MXTK_NO_FETCH=1 bash "$GC" --no-html "$P" 2>&1 | grep '^Stage 6 ')" "docs/report.json"
+
+echo ""; echo "$PASS ok, $FAIL failed"; [ "$FAIL" -eq 0 ]

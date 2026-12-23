@@ -920,6 +920,16 @@ _signoff_is_not_yet() {
   return 1
 }
 
+# A supplied prototype folder, said while the sources are being triaged (#42); the obligation row
+# prototype-look owes the page map.
+stage0_proto_note() {
+  local d
+  type _ob_supplied_protos >/dev/null 2>&1 || return 0
+  d="$(_ob_supplied_protos "$PROJECT_DIR")"
+  [ -n "$d" ] && printf '; supplied prototypes in %s are the design target: map every page to its file at Stage 3 (design-artifacts.md Step 2a)' "$d"
+  return 0
+}
+
 check_stage_0() {
   # MERGE NOTE: bug02 supplies the resolver (root-first resolve_artifact grades the abandoned
   # copy on a nested-layout project), bug03 supplies the anchored sign-off test. They touch
@@ -973,12 +983,12 @@ check_stage_0() {
     # auto-mode ASSUMED decision. It passes only under Interview mode: auto, is listed in the
     # "confirm before release" line (auto_hand_pending), and Stage 6 FAILs until a person confirms.
     if interview_mode_is_auto; then
-      echo "PASS|triage.md signed off by auto-mode (Interview mode: auto): \"$signer\" — ASSUMED; a human confirms it before release [$f]"
+      echo "PASS|triage.md signed off by auto-mode (Interview mode: auto): \"$signer\" — ASSUMED; a human confirms it before release [$f]$(stage0_proto_note)"
     else
       echo "FAIL|triage.md is signed off by auto-mode (\"$signer\"), which passes only under Interview mode: auto — ask the user, then replace it with what they said ($f, ## Sign-off)"
     fi
   else
-    echo "PASS|triage.md signed off by \"$signer\" [$f]"
+    echo "PASS|triage.md signed off by \"$signer\" [$f]$(stage0_proto_note)"
   fi
 }
 
@@ -1735,6 +1745,11 @@ check_stage_3() {
   wf_hit=""
   if [ -n "$wireframes_dir" ]; then
     wf_hit="$(find "$wireframes_dir" -name '*.html' -type f -size +0c -print -quit 2>/dev/null)"
+    # Supplied prototypes mapped in PAGE-MAP.tsv are the wireframes (design-artifacts.md Step 2a, #42).
+    if type _ob_page_map >/dev/null 2>&1; then
+      _ob_page_map "$PROJECT_DIR"
+      [ -z "$wf_hit" ] && [ "$_OB_PM_SUP" -gt 0 ] && wf_hit="$wireframes_dir/PAGE-MAP.tsv"
+    fi
   fi
 
   local missing="" present=""
@@ -1833,6 +1848,7 @@ check_stage_3() {
       wf_count=0
       if [ -n "$wireframes_dir" ]; then
         wf_count=$(find "$wireframes_dir" -name '*.html' -type f -size +0c 2>/dev/null | wc -l | tr -d ' ')
+        wf_count=$((wf_count + ${_OB_PM_ONLY:-0}))   # a page mapped to a supplied prototype has its wireframe
       fi
       required=$((screen_count - reuse_count))
       [ "$required" -lt 0 ] && required=0
@@ -2518,7 +2534,7 @@ check_stage_6() {
     review_ok=1
   fi
   if [ -z "$test_ok" ]; then
-    echo "PENDING|no test surface yet — need test-report.html (project root or reports/), or docs/verification/report.html + docs/report.json (verify-module.sh's render rung)"
+    echo "PENDING|no test surface yet — need test-report.html (project root or reports/)"
     return
   fi
   # MASTER c2349a39 (#719) reads docs/report.json here (verify-module's verdicts). Left out: the kit's Stage 6 proof is
@@ -2576,7 +2592,7 @@ EOF_FU
       return
     fi
   fi
-  echo "PASS|test surface (test-report.html, or docs/verification/report.html + docs/report.json) + module-review report both present"
+  echo "PASS|test surface (test-report.html) + module-review report both present"
 }
 
 check_stage_7() {
@@ -3045,6 +3061,9 @@ stage_surface_status() {
     # test-report.html is answered by the same function check_stage_6 uses (#233), so the
     # harness report pair also discharges it.
     if [ "$pat" = "test-report.html" ] && test_surface_hit; then continue; fi
+    # docs/report.json (L28): the runbook cell still names it, verify-module.sh wrote it, and nothing on the
+    # Mendix CLI route does. Present it was one half of the older surface test_surface_hit still accepts.
+    [ "$pat" = "docs/report.json" ] && continue
     # progress-report.html replaced build-plan.html; a project that still has the old page keeps
     # its Surface green (the file is never deleted, so it must not read as missing).
     if [ "$pat" = "progress-report.html" ] && [ -e "$PROJECT_DIR/architecture/build-plan.html" ]; then continue; fi
@@ -4354,7 +4373,7 @@ for stage in "${STAGE_NAMES[@]}"; do
   if [ "$stage" = "6" ] && [ "${MXTK_OB_FINAL_NYD:-}" = 1 ] && [ -z "$RC_PRIOR_BAD" ] && { [ "$status" != PENDING ] || [ -n "$_fu_pend" ]; } \
      && type mxtk_obligations_report >/dev/null 2>&1; then
     _fl_tsv="$(mktemp "${TMPDIR:-/tmp}/finallook.XXXXXX")"
-    awk -F'\t' '$1=="final-look" || $1=="demo-coverage" || $1=="integrity"' "$OBLIGATIONS_TSV" > "$_fl_tsv"   # the NOT YET DUE rows
+    awk -F'\t' '$1=="final-look" || $1=="demo-coverage" || $1=="integrity" || $1=="resume"' "$OBLIGATIONS_TSV" > "$_fl_tsv"   # the NOT YET DUE rows
     FL_REREAD="$(OBLIGATIONS_TSV="$_fl_tsv" MXTK_CURRENT_STAGE=6 MXTK_OB_DEFER_FINAL= MXTK_ROWS_UPTO= \
                  mxtk_obligations_report "$PROJECT_DIR" "$REGISTER"
                  printf '\n@@FL@@%s@@%s@@%s@@%s' "$MXTK_OB_OPEN" "$MXTK_OB_N_PENDING" "$MXTK_OB_N_FAULT" "$MXTK_OB_N_FAIL")"
@@ -4363,7 +4382,7 @@ for stage in "${STAGE_NAMES[@]}"; do
     _fl_open="${_fl_tail%%@@*}"; _fl_tail="${_fl_tail#*@@}"
     MXTK_OB_N_PENDING=$(( ${MXTK_OB_N_PENDING:-0} + ${_fl_tail%%@@*} )); _fl_tail="${_fl_tail#*@@}"
     MXTK_OB_N_FAULT=$(( ${MXTK_OB_N_FAULT:-0} + ${_fl_tail%%@@*} )); MXTK_OB_N_FAIL=$(( ${MXTK_OB_N_FAIL:-0} + ${_fl_tail#*@@} ))
-    MXTK_OB_OPEN="$(printf '%s' "$MXTK_OB_OPEN" | sed 's/\(, \)\{0,1\}final-look NOT-YET-DUE//; s/\(, \)\{0,1\}demo-coverage NOT-YET-DUE//; s/\(, \)\{0,1\}integrity NOT-YET-DUE//; s/^, //')"
+    MXTK_OB_OPEN="$(printf '%s' "$MXTK_OB_OPEN" | sed 's/\(, \)\{0,1\}final-look NOT-YET-DUE//; s/\(, \)\{0,1\}demo-coverage NOT-YET-DUE//; s/\(, \)\{0,1\}integrity NOT-YET-DUE//; s/\(, \)\{0,1\}resume NOT-YET-DUE//; s/^, //')"
     [ -n "$_fl_open" ] && MXTK_OB_OPEN="$MXTK_OB_OPEN${MXTK_OB_OPEN:+, }$_fl_open"
   fi
   if [ "$stage" = "6" ] && [ "$AUTO_HAND_N" -gt 0 ] && { [ "$status" = "PASS" ] || [ "$status" = "WAIVED" ] || [ -n "$_fu_pend" ]; }; then

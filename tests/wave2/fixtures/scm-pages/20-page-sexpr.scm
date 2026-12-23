@@ -1,0 +1,16 @@
+(import (scheme base) (mendix))
+;; Row 03: thin slice: one entity with its read rule, one seeded card, one list page.
+(define cdom (folder 'CardOps "Domain"))
+(define cops (create-folder! (folder 'CardOps "Ops") "Microflows"))
+(define cpg (create-folder! (create-folder! 'CardOps "Cards") "Pages"))
+(create-page! cpg '(page CardOverview (layout Atlas_Core.Atlas_Default) (title "Card Overview")
+  (placeholder Main (container ctCards (dynamic-text txTitle "Card Overview" h1)))))
+(define grid (add-pluggable-widget! (widget 'CardOps.CardOverview 'ctCards) data-grid-id 'cardGrid))
+(set-widget-value! grid "datasource" (database-source 'CardOps.Card))
+(define pgs (create-folder! (folder 'CardOps "Tasks") "Pages"))
+(define (sym . s) (string->symbol (apply string-append s)))
+(define (tile n label value foot) `(container ,(sym "ct" n) (dynamic-text ,(sym "txL" n) ,label) (dynamic-text ,(sym "txV" n) "{1}" ,value) (dynamic-text ,(sym "txF" n) ,foot)))
+(create-page! pgs `(page CardTaskQueue (layout Platform.Layout_Workspace) (title "Card Task Queue")
+  (placeholder Main
+    (container ctHead (dynamic-text txTitle "Card Task Queue" h1) (dynamic-text txSub "Cards blocked for a dispute, waiting for your reissue decision. Most urgent first." paragraph))
+    (data-view dvCounts (microflow-source CardOps.DS_Queue_Counts)
