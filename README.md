@@ -225,7 +225,7 @@ settings, no dev passwords). The toolkit is a fork of the open-source
 `mxcli` and MDL. Why a fork: the vendor CLI writes the model with Mendix's own engine and covers three Mendix
 versions from one binary. The trade-offs are measured in [Mendix CLI route versus mxcli](docs/HAM-VS-MXCLI.md).
 
-Latest release: [**v2026.12.22**](docs/releases/v2026.12.22.md), the first tagged toolkit release.
+Latest release: [**v2026.12.23**](docs/releases/v2026.12.23.md), the first tagged toolkit release.
 
 ### Quickstart in detail
 
@@ -393,7 +393,7 @@ scripts for macOS and Git Bash assumptions (`bin/check-portability.sh`); that is
 
 ### Links
 
-- [Release notes v2026.12.22](docs/releases/v2026.12.22.md), [the previous release note](ham/RELEASE-2026-12-15.md),
+- [Release notes v2026.12.23](docs/releases/v2026.12.23.md), [the previous release note](ham/RELEASE-2026-12-15.md),
   and the change log [`CHANGELOG-HAM.md`](CHANGELOG-HAM.md)
 - [Mendix CLI route versus mxcli](docs/HAM-VS-MXCLI.md): performance, features, gaps, with sources
 - [`HAM-PORT.md`](HAM-PORT.md): what the fork changed and cut; [`LEAN.md`](LEAN.md): the lean cut

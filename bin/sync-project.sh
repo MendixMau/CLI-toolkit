@@ -1652,7 +1652,7 @@ fi
 # HAM fork: this init writes denies only, never the allow-list, so a project that never ran the
 # installer is not "missing" anything; the advisory runs only where the profile was installed
 # (--consent-check). Before, every fresh clone got ~80 lines of allow advice incl. bin/exec.sh and
-# ./mxcli, both cut from this fork (field round 4, purchase-requests and dispute builds).
+# ./mxcli, both cut from this fork (field round 4, purchase-requests and sampleappe builds).
 if [ "$WIRED" -eq 1 ] && [ -x "$SCRIPT_DIR/install-harness-permissions.sh" ]; then
   if [ -x "$SCRIPT_DIR/install-claude-permissions.sh" ] \
      && ! "$SCRIPT_DIR/install-claude-permissions.sh" "$PROJECT_DIR" --consent-check >/dev/null 2>&1; then
@@ -1753,7 +1753,7 @@ if [ "$WIRED" -eq 1 ] && [ -f "$PROJECT_DIR/bin/mendix-serve.sh" ]; then
     else warn "could not create .mendix-port; write a free port number into it, or export MENDIX_MCP_PORT."; fi
     CHANGES=$((CHANGES + 1))
   fi
-  # A blanket app-folder line (app/, apps/) hides the models from a clone (field round 4, dispute build: `apps/`
+  # A blanket app-folder line (app/, apps/) hides the models from a clone (field round 4, sampleappe build: `apps/`
   # beside the granular lines, a clone had scripts and no .mpr). WARN only, with the line to delete; never edit
   # it (app/ may be its own repo, and un-ignoring exposes secret-bearing models). Opt-out: `# mxtk: keep` above.
   _bl="$(mxtk_gitignore_blanket "$PROJECT_DIR" | tr '\n' ' ')"; _bl="${_bl% }"
@@ -1776,7 +1776,7 @@ if [ "$WIRED" -eq 1 ] && [ -f "$PROJECT_DIR/bin/mendix-serve.sh" ]; then
   fi
   # tests/lib.js is installed once by init and never refreshed (it is the project's to extend). A copy made
   # before 5e8d04b1 carries another project's identity (BASE :8090, example.com users, -CP-2 files), and
-  # nothing said so (field round 4, dispute build: scaffolded 21 min before the fix). Name it; never overwrite.
+  # nothing said so (field round 4, sampleappe build: scaffolded 21 min before the fix). Name it; never overwrite.
   if [ -f "$PROJECT_DIR/tests/lib.js" ] && grep -qE "localhost:8090|-CP-2|procurement@example\.com" "$PROJECT_DIR/tests/lib.js" 2>/dev/null; then
     warn "tests/lib.js is the pre-2026-12-09 journey library: BASE :8090, another project's users, -CP-2 file names. Compare and take the generic one (users from tests/users.json, BASE from the app):" \
          "diff -u $SCRIPT_DIR/../project-bin/journeys-lib.js $PROJECT_DIR/tests/lib.js"

@@ -5,7 +5,7 @@
 # journeys could not resolve Playwright).
 #
 #   MXTK_MENDIX_GITIGNORE           the .gitignore entries. Granular on purpose, never the app folder itself
-#                                   (field round 4: the dispute build had a blanket `apps/` line, so a clone
+#                                   (field round 4: the sampleappe build had a blanket `apps/` line, so a clone
 #                                   had scripts and no models). A pattern with no inner slash matches at every
 #                                   depth, so one line covers the root, app/ and apps/<App>/ layouts;
 #                                   javasource proxies need `**/` for the same reason.
