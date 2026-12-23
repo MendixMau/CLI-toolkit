@@ -640,7 +640,7 @@ the looking. Both files are now tombstones pointing here. Five stages, one repor
 5. CONFIRM  one report, explicit denominator, a human look, then next module
 ```
 
-`bin/mendix-gate.sh build <Module>` is the module-close gate; report
+`bin/mendix-gate.sh build <Module>` is the module-close gate (`<Module>` only labels the row: it builds the whole app); report
 **"instrument faulted"** apart from **"feature failed"**. It does not perform stage 4, and a green
 run buys no exemption from it — per `skills-over-scripts.md`, judgement lives in the skill and code
 only fetches facts a reader cannot.
