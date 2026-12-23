@@ -83,6 +83,6 @@ Start the app once per session and keep the server up. Speed experiments E1, E2,
   one; `unlabeled`, `reqNoMark`, `console` and `http` have no proven positive yet. Expect a few false flags on a new app.
 - A page state the recipe never reaches (a message after Submit) is not shot: add a recipe step.
 - A trial runtime has 6 sessions: the capture signs every role out and checks the logout answered 200.
-- Tiles hide a wireframe's `.wf-contract` and `.wf-notes` only; a project that names its contract table otherwise sees
+- Tiles hide a wireframe's `.wf-contract`, `.wf-notes` and `.wf-state` only; a project that names its contract table otherwise sees
   it in the tile (EssentialsBank's yellow table did show).
 - The 409 path (the lead's Claude session holds the server, then `bin/warm-app.sh mark`) is written from E1, not field-run.

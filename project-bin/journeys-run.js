@@ -31,6 +31,9 @@
 // Before the run, through bin/mcp-call.py when the server is free (one client at a time): (app-users) warns about seats
 // already held (a leaked session holds one until SessionTimeout) and lowers the budget by them; (restore-app-data! "seed")
 // restores the seed snapshot when (app-data-snapshots) lists it (skills/parallel-journeys.md "Seed snapshot").
+// A run estimated at 3 minutes or more also gets the app's uptime from the log its start writes (appUptime below): a trial
+// runtime stops itself 2 to 4 hours after its start, so a run that would end past 2 hours is named before it begins. A
+// warning, never a refusal; --plan prints it too.
 // Results are tests/lib.js's own: step lines in tests/results.jsonl and results-steps.jsonl, screenshots under
 // docs/progress/snapshots/scenarios, one RUN_ID per process; the gates read them unchanged.
 // Exit: 0 every step PASS · 1 a step FAILed or a journey crashed · 2 could not run (no journeys file, refused budget).
@@ -131,6 +134,42 @@ function mcp(kind, forms, spawn = cp.spawnSync) {
     return { ok: r.status === 0, out, code: r.status };
   }
   return { ok: false, noPython: true, out: 'no Python 3 for bin/mcp-call.py: tried ' + tried.join(', ') + '; set PYTHON to one', code: null };
+}
+
+// How long the running app has been up, from the log the CLI's start writes: <app>/.mendix-cache/cli/run/runtime.log, or
+// $MXTK_RUNTIME_LOG. The CLI empties it at every start and restart; a reload (a page or flow change) leaves both the log
+// and the trial clock running. bin/warm-app.sh's stamp cannot say this: it is written after a reload too. Log times are the
+// runtime's local time, UTC in a container on any host: the newest line's time against the file's own mtime gives the
+// difference, in quarter hours. {file, up (minutes), trial}, or null: no log, no start in it, or a runtime that shut down.
+function appUptime(root = ROOT, now = Date.now()) {
+  let apps = []; try { apps = fs.readdirSync(path.join(root, 'apps')).map(d => path.join(root, 'apps', d)); } catch (e) { /* one app */ }
+  const files = process.env.MXTK_RUNTIME_LOG ? [process.env.MXTK_RUNTIME_LOG]
+    : [path.join(root, 'app'), root, ...apps].map(d => path.join(d, '.mendix-cache', 'cli', 'run', 'runtime.log'));
+  const found = [];
+  for (const file of files) {
+    try {
+      const { size, mtimeMs } = fs.statSync(file), part = 4 << 20, fd = fs.openSync(file, 'r');   // the start is at the head, the newest line at the end
+      const read = from => { const b = Buffer.alloc(Math.min(size, part)); fs.readSync(fd, b, 0, b.length, from); return b.toString('utf8'); };
+      let head, tail; try { head = read(0); tail = size > part ? read(size - part) : head; } finally { fs.closeSync(fd); }
+      const stamp = /^(\d{4}-\d\d-\d\d) (\d\d:\d\d:\d\d)\.\d+ /gm, ms = m => new Date(m[1] + 'T' + m[2]).getTime();
+      const start = [...head.matchAll(/^(\d{4}-\d\d-\d\d) (\d\d:\d\d:\d\d)\.\d+ INFO - Core: Mendix Runtime successfully started/gm)].pop(), last = [...tail.matchAll(stamp)].pop();
+      if (!start || !last || /INFO - Core: Mendix Runtime is now shut down/.test(tail)) continue;
+      const zone = Math.round((mtimeMs - ms(last)) / 900000) * 900000;
+      found.push({ file: path.relative(root, file).split(path.sep).join('/'), up: Math.max(0, Math.round((now - ms(start) - zone) / 60000)), trial: /started using a trial license/.test(head) });
+    } catch (e) { /* no log here */ }
+  }
+  return found.sort((a, b) => b.up - a.up)[0] || null;
+}
+// The line to print before a run of estMs, or ''.
+const LONG_MS = 3 * 60000, TRIAL_SAFE_MIN = 120;
+function uptimeNote(u, estMs) {
+  if (estMs < LONG_MS) return '';
+  if (!u) return 'app uptime not checked: no running app in app/.mendix-cache/cli/run/runtime.log (set MXTK_RUNTIME_LOG for an app started another way)';
+  const est = Math.ceil(estMs / 60000);
+  if (!u.trial || u.up + est <= TRIAL_SAFE_MIN) return '';
+  return `WARN the app has been up ${u.up} min (${u.file}) and this run takes about ${est} min: a trial runtime stops itself 2 to 4 hours after its start, and the journeys after that read as failures. ` +
+    (est > TRIAL_SAFE_MIN ? 'No fresh start covers that: split the run by ids, or use more lanes.'
+      : 'Start it afresh first (the data stays): (stop-app!) through bin/mcp-call.py apply, then bin/warm-app.sh up. A reload does not reset the clock.');
 }
 
 // The planned proofs in TEST-PLAN.md: [{id, modules, kind, run}]. A table counts when its header has a Module column (the
@@ -272,7 +311,9 @@ async function main(given) {
   p.lanes.forEach((l, i) => console.log(`lane ${i + 1}: ${l.ids.join(', ')} (est ${s(l.ms)})`));
   p.tail.forEach((l, i) => console.log(`tail ${i + 1} (after every lane): ${l.ids.join(', ')} (est ${s(l.ms)})`));
   if (p.untagged.length) console.log(`untagged (in the tail until tagged): ${p.untagged.join(', ')}`);
-  console.log(`estimate: ${s(Math.max(0, ...p.lanes.map(l => l.ms)) + p.tailMs)}`);
+  const est = Math.max(0, ...p.lanes.map(l => l.ms)) + p.tailMs;
+  console.log(`estimate: ${s(est)}`);
+  const note = uptimeNote(est < LONG_MS ? null : appUptime(), est); if (note) console.log('journeys-run: ' + note);
   if (o.plan) return 0;
   if (!L) { console.error('journeys-run: no tests/lib.js (bin/init-project.sh installs it)'); return 2; }
   const logRun = given ? () => {} : askGuard(o, ids, ''); if (!logRun) return 2;   // given: runProofs asked for the whole run
@@ -346,4 +387,4 @@ async function main(given) {
 }
 
 if (require.main === module) main().then(c => { process.exitCode = c; }, e => { console.error('journeys-run: ' + (e && e.stack || e)); process.exitCode = 2; });
-module.exports = { plan, planRows, autoLanes, parseAppUsers, parseSnapshots, parseArgs, mcp };
+module.exports = { plan, planRows, autoLanes, appUptime, uptimeNote, parseAppUsers, parseSnapshots, parseArgs, mcp };

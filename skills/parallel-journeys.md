@@ -33,7 +33,9 @@ Count seats with `(app-users)` (live, one name per user however many sessions it
 new tab in it, `logout()` closes the tab. Sessions = distinct users, however many journeys run at once (field: 32 tabs
 over 4 roles held 4 seats, 0 errors). It never opens more than `SESSION_BUDGET` sessions (default **5**: the cap minus
 one seat for a human, a LOOK or a judge on the same runtime): at the budget it signs out the least recently used idle
-user, else it refuses by name. It signs every session out on `stop()`, on a crash, and on SIGINT/SIGTERM.
+user, else it refuses by name. It signs every session out on `stop()`, on a thrown error, on `process.exit()` and on
+SIGINT/SIGTERM/SIGHUP, before the browser closes and with one sign-out per session. It first waits for a sign-in already
+sent. Failure it prevents (11.18): Ctrl-C 30 ms after the login POST found 0 sessions to sign out and left the seat held.
 `JOURNEY_TABS=0` is the old mode (one context per sign-in, one at a time); the runner then uses one lane.
 
 **A role user's session carries over from one journey to the next** (`logout()` only closes the tab), which the old

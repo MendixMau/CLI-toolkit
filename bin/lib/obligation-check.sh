@@ -1092,6 +1092,11 @@ _ob_build_evidence() {
       && { printf 'exec rows in %s' "${f#"$t"/}"; return 0; }
   done
   [ "${_OB_BUILT_SCRIPTS:-0}" -gt 0 ] && { printf '%s *.mdl script(s) with no page statement' "$_OB_BUILT_SCRIPTS"; return 0; }
+  # HAM KIT (#40): gated rows of an app whose changes left no script. A row id has a digit; `baseline` or `-` is no row.
+  for t in $_OB_BUILT_ROOTS; do
+    f="$(tr -d '\r' < "$t/docs/progress/GATE-LOG.tsv" 2>/dev/null | awk -F'\t' '$4 == "PASS" && $3 != "test" && $2 ~ /[0-9]/ && !s[$2]++ { n++ } END { print n+0 }')"
+    [ "$f" = 0 ] || { printf '%s gated row(s) in docs/progress/GATE-LOG.tsv' "$f"; return 0; }
+  done
   [ "$cur_rank" -ge 6 ] && [ "$cur_rank" -lt 99 ] && { printf 'derived Current stage is 5 or later'; return 0; }
   return 1
 }
@@ -1467,6 +1472,7 @@ mxtk_obligations_report() {
   # Counts for the run summary. The verdict lines are printed here, far above the
   # summary a reader actually quotes; without these the summary said "0 need
   # attention" over three passes nobody had performed.
+  MXTK_OB_LOOK_OK=""; MXTK_OB_LOOK_READ=""   # look: " <Module> ..." reviewed or waived, and 1 once the row was judged (gate-check's Stage 5)
   MXTK_OB_N_PENDING=0; MXTK_OB_N_FAULT=0; MXTK_OB_N_FAIL=0
   # Round 4: what is still open, for gate-check's RELEASE CANDIDATE line ("<row> <VERDICT>" per row
   # that is PENDING (STALE included), FAULT, FAIL or NOT YET DUE), and the structural wireframe
@@ -1703,13 +1709,14 @@ mxtk_obligations_report() {
     case "$ob" in look|final-look|prototype-look) is_look=1 ;; esac
     [ "$ob" = "final-look" ] && needs_stamp=1
     [ "$ob" = "prototype-look" ] && [ "$sup_only" = 0 ] && needs_proto=1
+    [ "$ob" = look ] && MXTK_OB_LOOK_READ=1
     local total=0 done_n=0 waived_n=0 failed="" incomplete="" noctl="" negv pending="" faulted="" stale="" noproof="" unstamped="" noproto="" norun="" nomap="" nomap_all="" kshort="" why="" u hit reason stale_at proof_why candidates c newest
     local short="" assumed_acc="" stale_ob="$ob" is_login=0 login_file="" nologin="" nowfm="" wfm_n=0 wfm_m=0 diverge="" brief_note="" bf rdy applied
     while IFS= read -r u; do
       [ -n "$u" ] || continue
       total=$((total+1))
       if reason="$(_ob_waiver "$reg" "$ob" "$u")"; then
-        waived_n=$((waived_n+1)); continue
+        waived_n=$((waived_n+1)); [ "$ob" = look ] && MXTK_OB_LOOK_OK="$MXTK_OB_LOOK_OK $u"; continue
       fi
       # brief (round 4): a module-brief.md, or a `## Module brief — <M>` section in the build plan,
       # with its Ready-check ticked. No brief while row scripts already wrote the module = FAULT:
@@ -1821,7 +1828,7 @@ mxtk_obligations_report() {
         else
           [ "$ob" = "look" ] && [ "$is_login" = 0 ] && [ "$_OB_WFM_M" -gt 0 ] 2>/dev/null \
             && { wfm_n=$((wfm_n+_OB_WFM_N)); wfm_m=$((wfm_m+_OB_WFM_M)); assumed_acc="$assumed_acc$_OB_WFM_ASSUMED"; }
-          done_n=$((done_n+1))
+          done_n=$((done_n+1)); [ "$ob" = look ] && MXTK_OB_LOOK_OK="$MXTK_OB_LOOK_OK $u"
           # HAM KIT: tests/results.jsonl has no positive-control row; the control check reads summary.tsv only.
           [ "$ob" = "journeys" ] && [ "${hit##*/}" != results.jsonl ] && _ob_control_unrecorded "$hit" && noctl="$noctl $u"
         fi

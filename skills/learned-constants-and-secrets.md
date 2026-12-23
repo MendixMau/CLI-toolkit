@@ -52,6 +52,15 @@ What varies by environment, in practice (this is the list to sweep for, not a ta
 | Identity | mail-from address, environment name shown in the header, support URL | not secret |
 | Behaviour | batch size, page size, timeouts, retry counts, feature toggles | not secret |
 
+**From Mendix 11.18 (beta): the Authentication document.** It defines once how the app authenticates to
+an external service (Basic or OAuth 2.0); microflows use it through the Get Authentication Data activity,
+and Java actions and connectors can use it too. On 11.18+, prefer it to credentials assembled in each
+integration, and keep its secret values in the channels below, never in a committed file. The activity's
+result holds the password or access token: do not log, show or store it. Not tried on the Mendix CLI:
+check that it has a form for the document before you plan a row on it. Sources:
+[release notes](https://docs.mendix.com/releasenotes/studio-pro/11.18/),
+[Get Authentication Data](https://docs.mendix.com/refguide/get-authentication-data/).
+
 ---
 
 ## Step 2 — The five channels, and which one wins
