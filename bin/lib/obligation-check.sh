@@ -1466,7 +1466,7 @@ mxtk_obligations_report() {
   # Round 4: what is still open, for gate-check's RELEASE CANDIDATE line ("<row> <VERDICT>" per row
   # that is PENDING (STALE included), FAULT, FAIL or NOT YET DUE), and the structural wireframe
   # divergences nobody fixed or accepted, for its Stage 5 module close.
-  MXTK_OB_OPEN=""; MXTK_OB_DIVERGE=""; MXTK_OB_FINAL_NYD=""
+  MXTK_OB_OPEN=""; MXTK_OB_DIVERGE=""; MXTK_OB_FINAL_NYD=""; MXTK_OB_RESUME_NYD=""
 
   if [ ! -f "$OBLIGATIONS_TSV" ]; then
     # The table is the thing this check IS. Missing table is a fault in the check, and it says so
@@ -1563,7 +1563,10 @@ mxtk_obligations_report() {
     # (review of #321).
     # demo-coverage (2026-12-16) is the second such row: it is run on the release package, so it is due at Stage 6 only.
     # integrity (2026-12-21) is the third: the data-integrity pack runs on the final build (skills/data-integrity-pack.md).
-    if { [ "$ob" = "final-look" ] || [ "$ob" = "demo-coverage" ] || [ "$ob" = "integrity" ] || [ "$ob" = "resume" ]; } && [ "$from_rank" -gt "$current_rank" ]; then
+    # resume (#44) does not wait for the readout once a Stage 6 close file exists: the build was closed, and an
+    # earlier stage left red keeps the readout at 5 for good, so the empty handoff was never named.
+    if { [ "$ob" = "final-look" ] || [ "$ob" = "demo-coverage" ] || [ "$ob" = "integrity" ] \
+         || { [ "$ob" = "resume" ] && [ ! -s "$root/docs/progress/STAGE6-CLOSE.md" ]; }; } && [ "$from_rank" -gt "$current_rank" ]; then
       if [ "${MXTK_OB_DEFER_FINAL:-}" = 1 ]; then
         # gate-check re-reads this row once its own stage gates have run (MXTK_OB_FINAL_NYD).
         printf 'Obligation %-10s NOT YET DUE by the register'"'"'s Current stage (%s) — re-read below against this run'"'"'s stage gates (%s)\n' \
@@ -1572,7 +1575,7 @@ mxtk_obligations_report() {
         printf 'Obligation %-10s NOT YET DUE — owed from stage %s; the register'"'"'s Current stage is %s (%s)\n' \
           "$ob" "$from_stage" "$current" "$skill"
       fi
-      MXTK_OB_FINAL_NYD=1
+      MXTK_OB_FINAL_NYD=1; [ "$ob" = "resume" ] && MXTK_OB_RESUME_NYD=1
       _ob_waiver "$reg" "$ob" project >/dev/null || MXTK_OB_OPEN="$MXTK_OB_OPEN${MXTK_OB_OPEN:+, }$ob NOT-YET-DUE"
       continue
     fi
