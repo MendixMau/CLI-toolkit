@@ -95,6 +95,8 @@ machine? Run `bin/sync-project.sh <this project>` from a clone of the toolkit, o
 - **No subagents in your tool?** Play the roles yourself, one at a time: read `<toolkit>/agents/<role>-agent.md` before
   you act in that role. Do the review in a fresh session, not in the one that built.
 - **No new `.md` or `.html` in the project root**: use `docs/`, `architecture/`, `analysis/` or `design/`.
+- **Name your files when you commit**: `git add -- <paths> && git commit -m "..." -- <paths>`. Never `git add -A`: another
+  session may have work in this folder.
 - **Never** force-push, commit with `--no-verify`, print the MCP token or a password, or edit the toolkit.
   Your tool's own deny list does not catch every spelling of these; the rule holds anyway.""".replace("{PY3}", "python3")  # portability-ok: text a person or agent types, not a call
 POINTER = """Read `AGENTS.md` in the project root before you do anything else, and follow it. It is the only instruction file that is
