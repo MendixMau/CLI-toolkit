@@ -145,5 +145,66 @@ cp -R "$FX/eb-1118-devsession-raw" "$WORK/eb3"; printf 'runtime.params.SessionTi
 out=$(S "$WORK/eb3"); rc=$?
 [ $rc = 0 ] && ! grep -q 'SessionTimeout' "$WORK/eb3/$D" && ok "R21 the dotted unquoted form is removed too" || bad "R21 exit $rc" "$out"
 
+echo "R22-R24: the zip path copies every entry it does not rewrite as its compressed bytes (no re-deflating of the runtime)"
+"$PY" - "$FX/pr-1117-raw" "$WORK/raw.zip" <<'PY'
+import os, sys, zipfile
+class Pipe:  # not seekable: zipfile then writes a data descriptor after each entry, as streaming packagers do
+    def __init__(self, f): self.f = f
+    def write(self, b): return self.f.write(b)
+    def flush(self): self.f.flush()
+src = sys.argv[1]; body = b''.join(b'line %d of the runtime\n' % (i * i) for i in range(20000))
+with open(sys.argv[2], 'wb') as fh, zipfile.ZipFile(Pipe(fh), 'w', zipfile.ZIP_DEFLATED, compresslevel=1) as zf:
+    zf.writestr('lib/runtime/first.jar', body)
+    for dp, _, fs in os.walk(src):
+        for f in sorted(fs):
+            p = os.path.join(dp, f); zf.write(p, os.path.relpath(p, src).replace(os.sep, '/'))
+    d = zipfile.ZipInfo('lib/empty/'); d.external_attr = 0o40755 << 16; zf.writestr(d, b'')
+    s = zipfile.ZipInfo('bin/start'); s.external_attr = 0o100755 << 16; zf.writestr(s, b'#!/bin/sh\n')  # stored, executable
+    zf.writestr('web/caf\u00e9.txt', body[:5000]); zf.writestr('model/last.mdp', body[::-1])
+with zipfile.ZipFile(sys.argv[2]) as z: at = [i.header_offset + 7 for i in z.infolist()]; cd = z.start_dir
+with open(sys.argv[2], 'r+b') as fh:  # MxBuild sets the UTF-8 name flag (bit 11) on every entry, in both headers
+    raw = bytearray(fh.read())
+    for _ in range(len(at)):
+        assert raw[cd:cd + 4] == b'PK\x01\x02'; at.append(cd + 9)
+        cd += 46 + sum(int.from_bytes(raw[cd + k:cd + k + 2], 'little') for k in (28, 30, 32))
+    for k in at: raw[k] |= 8
+    fh.seek(0); fh.write(raw)
+PY
+cp "$WORK/raw.zip" "$WORK/raw0.zip"; out=$(S "$WORK/raw.zip"); rc=$?
+cat > "$WORK/compare.py" <<'PY'
+import struct, sys, zipfile
+def packed(path, z, i):
+    with open(path, 'rb') as f:
+        f.seek(i.header_offset + 26); n, e = struct.unpack('<HH', f.read(4)); f.seek(n + e, 1); return f.read(i.compress_size)
+a, b = zipfile.ZipFile(sys.argv[1]), zipfile.ZipFile(sys.argv[2])
+assert b.testzip() is None, 'testzip'
+assert sorted(a.namelist()) == sorted(b.namelist()), 'names'
+for j in b.infolist():
+    with open(sys.argv[2], 'rb') as f: f.seek(j.header_offset + 6); assert struct.unpack('<H', f.read(2))[0] == j.flag_bits, 'flags differ ' + j.filename
+for i in a.infolist():
+    j = b.getinfo(i.filename)
+    assert (i.external_attr, i.date_time) == (j.external_attr, j.date_time), 'attributes ' + i.filename
+    if not i.filename.startswith('etc/'):
+        assert a.read(i) == b.read(j) and packed(sys.argv[1], a, i) == packed(sys.argv[2], b, j), 'recompressed ' + i.filename
+for n in ('etc/configurations/Default.conf', 'etc/StudioPro.conf'):
+    assert b.read(n) == open(sys.argv[3] + '/' + n, 'rb').read(), n
+assert b'fixture-dev-admin-pw' not in open(sys.argv[2], 'rb').read(), 'password bytes left'
+PY
+err=$("$PY" "$WORK/compare.py" "$WORK/raw0.zip" "$WORK/raw.zip" "$FX/pr-1117-stripped" 2>&1)
+[ $rc = 0 ] && [ -z "$err" ] && ok "R22 untouched entries keep their compressed bytes, mode and date; confs stripped; every CRC good" || bad "R22 exit $rc" "$out $err"
+if command -v unzip >/dev/null 2>&1; then
+  err=$(unzip -tq "$WORK/raw.zip" 2>&1) && ok "R23 unzip reads the result without a warning (UTF-8 flag on every name as MxBuild sets it, data descriptors, UTF-8 name, stored entry)" || bad "R23" "$err"
+else echo "  skip - R23 no unzip"; fi
+"$PY" - "$WORK/raw0.zip" "$WORK/broken.zip" <<'PY'
+import sys, zipfile
+raw = bytearray(open(sys.argv[1], 'rb').read())
+with zipfile.ZipFile(sys.argv[1]) as z: i = z.getinfo('bin/start')
+raw[i.header_offset + 30 + len(i.filename) + 3] ^= 1  # one bit of a stored file: only its CRC can tell
+open(sys.argv[2], 'wb').write(raw)
+PY
+cp "$WORK/broken.zip" "$WORK/broken0.zip"; out=$(S "$WORK/broken.zip"); rc=$?
+[ $rc = 1 ] && has "$out" "release strip FAIL: the package is damaged" && ! has "$out" "production-clean (" && cmp -s "$WORK/broken.zip" "$WORK/broken0.zip" && [ ! -e "$WORK/broken.zip.tmp" ] \
+  && ok "R24 one flipped bit in a file the strip only copies: FAIL, the package left as it was" || bad "R24 exit $rc" "$out"
+
 echo "SCORE: $P/$((P+F))"
 [ $F = 0 ]

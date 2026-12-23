@@ -34,7 +34,8 @@
 #          compliant RUNTIME_ADMINUSER_PASSWORD), one PASS/FAIL line each: started and / answers 200 with every constant
 #          resolved; /debugger/ 404; no demo/seed constant true and no seed line in the log; the generated MxAdmin
 #          password signs in (200, positive control) and the model's dev one gets 401. Then it is stopped. No Java or no
-#          Python: "package start NOT RUN: <why>" and the gate result stands on the build alone. MXTK_PKG_WAIT (240) s.
+#          Python: "package start NOT RUN: <why>" and the gate result stands on the build alone; a package that does not
+#          unzip cleanly is a FAIL. MXTK_PKG_WAIT (240) s.
 #          MXTK_PKG_ENV=<file>: the production CONSTANTS_<MODULE>_<NAME>=value lines, as a deployment would set them.
 #
 # RELEASE STRIP. A build with --keep or --run (so `build release`) makes the package production-clean
@@ -183,15 +184,40 @@ if os.path.isdir(src):
         if new != files[rel]:
             with open(os.path.join(src, rel), 'w', encoding='utf-8', newline='') as fh: fh.write(new)
 elif zipfile.is_zipfile(src):
+    # Every entry the strip does not rewrite is copied as its compressed bytes. Inflating and deflating the whole
+    # package again (400 MB, nearly all of it the Mendix runtime) cost about 18 s of CPU on every kept build.
     tmp = src + '.tmp'; results = {}
-    with zipfile.ZipFile(src) as zin, zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED) as zout:
-        for info in zin.infolist():
-            data = zin.read(info.filename)
-            if target(info.filename):
-                text = data.decode('utf-8'); new, notes = strip(info.filename, text)
-                results[info.filename] = (new, notes); data = new.encode('utf-8')
-            elif info.filename.replace('\\', '/').startswith('etc/'): etc[info.filename] = data.decode('utf-8', 'replace')
-            zout.writestr(info, data)
+    with zipfile.ZipFile(src) as zin, open(src, 'rb') as raw, zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED) as zout:
+        infos = sorted(zin.infolist(), key=lambda i: i.header_offset)
+        ends = [i.header_offset for i in infos[1:]] + [zin.start_dir]  # up to the next entry: takes a data descriptor along
+        for info, end in zip(infos, ends):
+            start = info.header_offset; hit = target(info.filename)
+            if hit or info.filename.replace('\\', '/').startswith('etc/'):
+                data = zin.read(info.filename)
+                if hit:
+                    text = data.decode('utf-8'); new, notes = strip(info.filename, text)
+                    results[info.filename] = (new, notes); data = new.encode('utf-8')
+                else: etc[info.filename] = data.decode('utf-8', 'replace')
+                zout.writestr(info, data); continue
+            if not info.filename.isascii() and not info.flag_bits & 0x800:  # its name is re-encoded: the header must follow
+                zout.writestr(info, zin.read(info.filename)); continue
+            raw.seek(start); left = end - start; info.header_offset = zout.start_dir; zout.fp.seek(zout.start_dir)
+            while left:
+                buf = raw.read(min(left, 1 << 20))
+                if not buf: raise zipfile.BadZipFile('package ends inside ' + info.filename)
+                zout.fp.write(buf); left -= len(buf)
+            zout.start_dir = zout.fp.tell(); zout.filelist.append(info); zout.NameToInfo[info.filename] = info
+    # MxBuild flags every name as UTF-8 (bit 11), zipfile only the non-ASCII ones in the directory it writes: the copied
+    # headers follow the directory, else unzip exits 1. Then every entry is read once: a damaged one must fail here.
+    try:
+        with open(tmp, 'r+b') as fh, zipfile.ZipFile(fh) as z:
+            for i in z.infolist():
+                fh.seek(i.header_offset + 7); b = fh.read(1)[0]; w = b & ~8 | i.flag_bits >> 8 & 8
+                if w != b: fh.seek(i.header_offset + 7); fh.write(bytes([w]))
+            broken = z.testzip()
+    except Exception as e: broken = '%s: %s' % (type(e).__name__, e)
+    if broken:
+        os.remove(tmp); print('release strip FAIL: the package is damaged (%s); it is left as it was built' % broken); sys.exit(1)
     shutil.move(tmp, src)
 else:
     print('release strip FAIL: %s is neither a package zip nor an unzipped package dir' % src); sys.exit(1)
@@ -326,7 +352,7 @@ run_package() {
   esac
   command -v curl >/dev/null 2>&1 || { echo "package start NOT RUN: no curl"; return 3; }
   trap 'pkg_abort' EXIT; trap 'pkg_abort; trap - EXIT; exit 130' INT; trap 'pkg_abort; trap - EXIT; exit 143' TERM
-  mkdir -p "$d" && pkg_unzip "$1/app.zip" "$d" || { echo "package start NOT RUN: unzip failed"; trap - EXIT INT TERM; return 3; }
+  mkdir -p "$d" && pkg_unzip "$1/app.zip" "$d" || { echo "GATE package start FAIL: the built package does not unzip cleanly"; trap - EXIT INT TERM; return 1; }
   ports=$("$py" -c 'import socket
 ss=[socket.socket() for _ in range(2)]
 [s.bind(("127.0.0.1",0)) for s in ss]

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# bin/init-project.sh <project-root> [--blank <AppName>] [--ignore-sources|--track-sources] [--no-toolchain]
+# bin/init-project.sh <project-root> [--blank <AppName>] [--ignore-sources|--track-sources] [--no-toolchain] [--repoint]
 #
 # Wires a project to THIS toolkit (the Mendix CLI fork, branch `ham`). Replaces the mxcli init: no `mxcli init`,
 # no .mxcli/. Writes:
@@ -17,6 +17,8 @@
 #   tests/lib.js, scripts/, .gitignore lines
 #   AGENTS.md + one pointer and one MCP config per coding tool (bin/wire-agents.sh), and each tool's allow-list for the
 #                              project's bin/ scripts (bin/install-harness-permissions.sh, profile from PROJECT.md)
+# --repoint: this project was set up from another clone of the kit; rewrite that path to this one (bin/lib/repoint.sh).
+#   Without it, init only says that the project points elsewhere.
 # MxBuild (#34): on Linux, when the project has an app and the CLI has no MxBuild for its engine, `mendix toolchain
 #   download <version>` (~820 MB, 1.6 GB on disk, once per machine), said before it starts. Skipped with --no-toolchain,
 #   when MENDIX_TOOLCHAIN or MENDIX_STUDIO_PRO_ROOT is set, in container mode, and on macOS and Windows (Studio Pro builds
@@ -53,13 +55,14 @@ TOOLKIT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 . "$SCRIPT_DIR/lib/change-log.sh"
 
 usage() { sed -n '2,3p' "$0" | sed 's/^# //'; }
-PROJECT_DIR=""; BLANK=""; SOURCES_MODE="ignore"; TOOLCHAIN=1
+PROJECT_DIR=""; BLANK=""; SOURCES_MODE="ignore"; TOOLCHAIN=1; REPOINT=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --blank) BLANK="${2:?--blank needs an app name}"; shift ;;
     --ignore-sources) SOURCES_MODE="ignore" ;;
     --track-sources) SOURCES_MODE="track" ;;
     --no-toolchain) TOOLCHAIN=0 ;;
+    --repoint) REPOINT=1 ;;
     -h|--help) usage; exit 0 ;;
     -*) echo "Unknown option: $1" >&2; usage >&2; exit 1 ;;
     *) [ -z "$PROJECT_DIR" ] || { echo "Unexpected extra argument: $1" >&2; exit 1; }; PROJECT_DIR="$1" ;;
@@ -279,7 +282,7 @@ $(mxtk_ritual_new "$TOOLKIT_ROOT")
    \`$TOOLKIT_ROOT/skills/mendixcli-app-rules.md\` (build rules + Stage 6 proofs),
    \`$TOOLKIT_ROOT/skills/mendixcli-idioms.md\` (forms agents guess wrong), and route every other skill with
    \`$TOOLKIT_ROOT/ROUTING-MENDIXCLI.md\`. A skill that still names mxcli/MDL/exec.sh/Studio Pro: keep its method,
-   use the translation there. A path written `upstream/<path>` is not in this kit: read it on GitHub if you need it, never run it here.
+   use the translation there. A path written \`upstream/<path>\` is not in this kit: read it on GitHub if you need it, never run it here.
 3. **Server skills**: \`(skill 'mendix)\` first through \`mcp__mendix__read\`, then the domain skill the row needs
    (\`mendix-domain-model\`, \`mendix-microflows\`, \`mendix-pages\`, \`mendix-security\`, ...). Never copy them into files.
 4. **Roles**: the lead (Opus, this session) keeps the critical path, merges, saves (\`(save!)\` alone or last),
@@ -299,6 +302,13 @@ $(mxtk_ritual_new "$TOOLKIT_ROOT")
 EOF
   routing_claude_local_block "$TOOLKIT_ROOT"
 } | write_new "$PROJECT_DIR/CLAUDE.local.md" CLAUDE.local.md
+
+# Another clone's path in this project: before the agents and settings steps, so those add nothing twice.
+. "$SCRIPT_DIR/lib/repoint.sh"
+if _rp_old="$(mxtk_repoint_check "$PROJECT_DIR" "$TOOLKIT_ROOT")"; then
+  if [ "$REPOINT" = 1 ]; then require_py; mxtk_repoint_apply "$PROJECT_DIR" "$_rp_old" "$TOOLKIT_ROOT" | sed 's/^/init: /'
+  else say "NOTE: this project points at another toolkit clone ($_rp_old), not at $TOOLKIT_ROOT: its skills and hooks come from there. Re-run with --repoint to switch it to this one."; fi
+elif [ "$REPOINT" = 1 ]; then say "--repoint: nothing to do, CLAUDE.local.md names no other toolkit clone"; fi
 
 # ---------- 4. agents ----------
 fill() {
@@ -344,6 +354,7 @@ else:
               *[f"Edit(/{tk}/{d}/**)" for d in ("skills", "agents", "bin", "project-bin", "ham")],  # //abs = absolute path in Claude Code permission rules; Edit() covers every file-editing tool; Write() rules are warned about and never matched (Claude Code 2.1.327)
               "Edit(~/Mendix/mxcli-project-toolkit/**)"]:
         if d not in deny: deny.append(d)
+    deny[:] = dict.fromkeys(deny)   # --repoint can turn an old clone's rule into one that is already there
     if json.dumps(s) != was: json.dump(s, open(p, "w"), indent=2); print("init: .claude/settings.json (env + denies merged)")
 # The entry init wrote before #30: nothing sets its variables before a cloud session starts, so it never connected there.
 OLD = {"type": "http", "url": "${MENDIX_MCP_URL}", "headers": {"Authorization": "Bearer ${MENDIX_MCP_TOKEN}"}}

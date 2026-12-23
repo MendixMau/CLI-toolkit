@@ -1,0 +1,22 @@
+2026-12-23 15:14:30.427 INFO - Core: Application model has been updated, application is now available.
+2026-12-23 15:14:35.403 ERROR - Connector: [Error ID: 91211df1] An error has occurred while handling the request. [User id '8444249301319889' with session id '7128246b-XXXX-XXXX-XXXX-XXXXXXXX5543' and roles 'Clerk']: Failed to evaluate expression, error occurred on line 1, character 1
+parseInteger('not a number')
+^
+	at Desk.ACT_Boom (CreateOrChangeVariable : 'Create Integer/Long variable')
+
+Advanced stacktrace:
+  com.mendix.modules.microflowengine.MicroflowException: Failed to evaluate expression, error occurred on line 1, character 1
+parseInteger('not a number')
+^
+    at Desk.ACT_Boom (CreateOrChangeVariable : 'Create Integer/Long variable')
+    at com.mendix.languages.mxexpressions.MxExpressionImpl.evaluate(MxExpressionImpl.scala:41)
+  com.mendix.languages.expressions.ExpressionException: For input string: "not a number"
+    at com.mendix.languages.expressions.Expr.evaluate(Expr.scala:16)
+  java.lang.NumberFormatException: For input string: "not a number"
+    at java.base/java.lang.NumberFormatException.forInputString(NumberFormatException.java:67)
+2026-12-23 15:14:35.410 ERROR - Client: An error occurred while executing an action of Desk.Parcel_Edit.boomButton: Internal server error
+Error: An error occurred while executing an action of Desk.Parcel_Edit.boomButton: Internal server error
+    at http://localhost:8080/dist/chunks/b15a7cac9f7a566a.js:1:7344
+    at eb (http://localhost:8080/dist/chunks/51dc9f9a35940707.js:1:167304)
+    at r (http://localhost:8080/dist/chunks/51dc9f9a35940707.js:1:167036)
+    at k (http://localhost:8080/dist/chunks/51dc9f9a35940707.js:1:11379)

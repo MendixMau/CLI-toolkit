@@ -12,7 +12,7 @@
 #                          [--waive <stage|obligation[/module]|source/<file>|marketplace/<Name>> --reason "..."]
 #                          <project-dir> [stage]
 #   - With a stage-number, additionally exits non-zero if that specific stage's check fails.
-#   - Without one, evaluates and reports all stages, exits 0 regardless (informational run).
+#   - Without one, evaluates and reports all stages; exits 1 when something above says FAIL (list at the end of this file).
 #   - --html forces the dashboard write; --no-html suppresses it. Neither changes any verdict.
 #   - --ack-protocol shows what protocol changed, offers the diff, and records the new toolkit
 #     commit in the decision register + docs/BUILD-LOG.md. Interactive only (see below).
@@ -50,8 +50,8 @@
 #   FAIL    — something IS there and it is wrong, or a ✋ gate has artifacts but no sign-off.
 #   WAIVED  — declared out of scope for this project, in writing, with a reason.
 #   MANUAL  — not machine-checkable; a human must paste the evidence.
-# Exit codes on a stage query: PASS/WAIVED 0, FAIL 1, MANUAL 2, PENDING 3. An informational
-# run (no stage argument) still exits 0 regardless — it is a status report, not a verdict.
+# Exit codes on a stage query: PASS/WAIVED 0, FAIL 1, MANUAL 2, PENDING 3. A run with no stage
+# argument: 1 on a FAIL, else 0 (#40).
 
 set -uo pipefail
 
@@ -906,6 +906,17 @@ check_stage_P() {
   else
     echo "FAIL|unanswered section(s) in $f: $bad — each '## ' section needs a line STARTING with 'Answered:' (Answer:/A:/Decision:/Assumed: also accepted, and a qualifier such as 'Answered (CONFIRMED):' is fine), or 'Unverified — how to verify: …'$hint"
   fi
+}
+
+# True while the kickoff has not begun: every question in intake.md still holds the scaffold's own "_Not yet asked._" line
+# and none holds an answer line, by check_stage_P's own test (an answer typed below the placeholder counts as begun).
+# Read by the full run's exit code only; the printed verdict stays FAIL and `gate-check <p> P` still exits 1.
+intake_untouched() {
+  local f; f="$(resolve_stage_file "intake.md")"
+  [ -f "$f" ] && awk '/^##[ \t]/ { n++; open=1; next } open && /^_Not yet asked\._/ { m++; open=0 }
+    n { l=$0; gsub(/^[ \t>*_-]+/,"",l); gsub(/\*/,"",l); l=tolower(l)
+      if (l ~ /^(answered|answer|a|decision|assumed)[ \t]*(\([^)]*\))?[ \t]*:/ || (l ~ /^unverified/ && l ~ /how to verify/)) ans=1 }
+    END { exit !(n > 0 && n == m && !ans) }' "$f"
 }
 
 # True when a 'Confirmed by:' value is an obvious "not yet" (#620): `_pending_`, TBD, n/a, a
@@ -2006,6 +2017,11 @@ stage4_content() {
   unset -f _s4_add
   r="$(stage4_literal_passwords "$plan" "$arch")"
   [ -n "$r" ] && notes="${notes:+$notes; }$r"
+  r="$(stage4_shell_rows "$plan")"
+  if [ -n "$r" ]; then
+    if w="$(artifact_waived build-plan-shell)"; then notes="${notes:+$notes; }build-plan-shell finding waived — $w"
+    else notes="${notes:+$notes; }$r"; fi
+  fi
   if [ -n "$why" ]; then
     echo "FAIL|$why — fix the plan/ledger/brief, or excuse one: gate-check.sh <project> --waive artifact/<id> --reason \"...\" (ids: build-plan, module-brief, wireframes, coverage-ledger)${notes:+ ($notes)}"
   else
@@ -2035,6 +2051,24 @@ stage4_literal_passwords() {
     [ "${n:-0}" -gt 0 ] && hits="${hits:+$hits, }$(basename "$f") ($n)"
   done
   [ -n "$hits" ] && printf 'literal password in %s — the plan names the variable (DEMO_PW), the value lives only in the session environment (mendixcli-build-loop.md, Demo passwords)' "$hits"
+  return 0
+}
+
+# stage4_shell_rows <build-plan.md> → a NOTE (never a FAIL), or nothing: the plan has BUILD rows, but none that
+# names the app scaffold, the roles and demo users, or the navigation (upstream #995: three scripts nobody had planned).
+# A NOTE because a FAIL would flip plans that are already approved. A grant is not proof of the second one: here grants
+# sit in every module row (brd-to-build-plan.md Step 6), the role rows are what goes missing. Only the
+# Step and Produces cells are read: a skill name in the Skills cell (security-is-not-a-later-script.md) is no row. A plan
+# with no BUILD row is not judged. Excused by `Waived artifact build-plan-shell: <reason>`.
+stage4_shell_rows() {
+  local rows miss=""
+  rows="$(tr -d '\r' < "$1" | grep -E '^\|[[:space:]]*`?[0-9]+[A-Za-z.]*`?[[:space:]]*\|' | grep -E '\|[[:space:]]*`?BUILD`?[[:space:]]*\|' \
+          | awk -F'|' '{ print $4, $5 }')"
+  [ -n "$rows" ] || return 0
+  grep -qiE 'scaffold|app[- ]shell' <<<"$rows" || miss="scaffold"
+  grep -qiE 'security|(^|[^a-z])roles?([^a-z]|$)|demo user' <<<"$rows" || miss="${miss:+$miss, }roles and demo users"
+  grep -qiE 'navigation|(^|[^a-z])(menu|nav)([^a-z]|$)' <<<"$rows" || miss="${miss:+$miss, }navigation"
+  [ -n "$miss" ] && printf 'no BUILD row for: %s (each is a row of the plan, brd-to-build-plan.md "Script 00"; add it, or excuse it: gate-check.sh <project> --waive artifact/build-plan-shell --reason "...")' "$miss"
   return 0
 }
 
@@ -2329,6 +2363,36 @@ stage4_closing_rows() {
 # (skills/close-the-loop.md step 6; ready.sh and close-task.sh were cut in lean-2); its `unseen` rows are judged exactly like OWED ledger rows below, so PROOF-OF-LOOK
 # citations and waivers still clear them. MXTK_LOOK_MODULE=<Module> scopes the check to one module
 # (bin/ready.sh --module); unset, nothing changes.
+# stage5_look_by_module: Stage 5 with no look ledger (#40). Only exec.sh wrote that ledger, so on the Mendix CLI route
+# Stage 5 read MANUAL whatever was built (field: 65 page scripts, 0 reviews, no FAIL anywhere). The pages come from the row
+# scripts, the reviews from the look obligation judged above, per module: a page fails while its module has no valid LOOK.
+stage5_look_by_module() {
+  local pages page n=0 open="" n_open=0 rest w pw=""
+  pages="$(printf '%s\n%s\n' "${_OB_SCM_PAGES:-}" "${_OB_BUILT_PAGES:-}" | sed '/^$/d' | LC_ALL=C sort -u)"
+  [ -n "${MXTK_LOOK_MODULE:-}" ] && pages="$(printf '%s\n' "$pages" | awk -F. -v m="$MXTK_LOOK_MODULE" '$1 == m')"
+  { [ -n "$pages" ] && [ "${MXTK_OB_LOOK_READ:-}" = 1 ]; } || { check_stage_manual; return; }
+  [ -n "$REGISTER" ] && grep -q 'Waived obligation look/[A-Za-z0-9_]*\.' "$REGISTER" 2>/dev/null && pw=1   # one read, not one per page
+  while IFS= read -r page; do
+    n=$((n+1))
+    case "$MXTK_OB_LOOK_OK " in *" ${page%%.*} "*) continue ;; esac
+    [ -n "$pw" ] && _ob_waiver "$REGISTER" look "$page" >/dev/null && continue
+    n_open=$((n_open+1)); open="$open$page"$'\n'
+  done <<< "$pages"
+  open="$(printf '%s' "$open" | _ob_first 8)"
+  rest="$(printf '%s' "${MXTK_OB_OPEN:-}" | tr ',' '\n' | grep -E '^ *(sweep|journeys|must-haves|brief) ' | sed 's/^ *//' | paste -s -d, - | sed 's/,/, /g')"
+  rest="${rest:+; also open: $rest}"
+  if [ "$n_open" = 0 ]; then
+    echo "MANUAL|look: all $n built page(s) are in a module with a valid LOOK report or a waiver$rest; the rest of Stage 5 is manual"
+  elif [ "$BUILD_TYPE" = poc ]; then
+    echo "MANUAL|look: $n_open of $n built page(s) are in a module with no valid LOOK report: $open; MANUAL, not FAIL, under Build type: poc (skills/poc-build.md steps 7-8 own the LOOK)"
+  elif w="$(stage_waiver 5)" && [ "${w%%|*}" != noreason ]; then
+    # A review nobody made is absence, which `--waive 5` and `--adopt 6` cover; they never cover a FAIL (waiver_applies).
+    echo "PENDING|look: $n_open of $n built page(s) are in a module with no valid LOOK report: $open"
+  else
+    echo "FAIL|look: $n_open of $n built page(s) are in a module with no valid LOOK report: $open$rest — the 'Obligation look' lines above say why per module; do the LOOK (skills/module-review.md), or --waive look/<Module> --reason \"...\""
+  fi
+}
+
 check_stage_5() {
   local owed="$PROJECT_DIR/.claude/loop/look/owed.tsv" rows="" proofs="" n=0 n_seen=0 n_proof=0 n_waived=0
   local unseen="" n_unseen=0 st page epoch mod rep line shot f sz mt src=""
@@ -2355,7 +2419,7 @@ check_stage_5() {
     echo "FAIL|look: structural divergence(s) from the wireframe, not fixed or accepted:$_dv — fix the page and re-LOOK, or record 'Accepted divergence <Module>/<Page>: <reason>' in PROJECT.md (CONFIRMED; ASSUMED under Interview mode: auto) — module-review.md 4d"
     return
   fi
-  [ -n "$rows" ] || { check_stage_manual; return; }
+  [ -n "$rows" ] || { stage5_look_by_module; return; }
 
   # PROOF-OF-LOOK citations, once: "Module.Page<TAB>shot-mtime" per citation with a real shot.
   for rep in "$PROJECT_DIR"/design/ui-reviews/ui-review-*.html; do
@@ -3320,7 +3384,7 @@ stage_protocol_paths() {
     0)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-scope.md skills/small-project-tier.md skills/microflow-loop-antipatterns.md skills/qa-loop-goal-pattern.md skills/gate-check-file-locations.md skills/source-triage.md skills/image-transcription.md skills/document-discovery.md" ;;
     1)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-extraction.md skills/dispatching.md skills/small-project-tier.md skills/image-transcription.md skills/document-discovery.md skills/kb-generation.md" ;;
     2)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-brd.md skills/checkpoints/checkpoint-architecture.md skills/dispatching.md skills/small-project-tier.md skills/brd-generation.md skills/brd-validation.md skills/process-map.md skills/data-integrity-pack.md skills/image-transcription.md skills/kb-generation.md" ;;
-    3)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-design.md skills/dispatching.md skills/small-project-tier.md skills/architecture-blueprint.md skills/marketplace-catalogue.md skills/design-artifacts.md skills/process-map.md skills/interaction-model.md skills/brd-to-build-plan.md skills/learned-multilingual-app.md skills/workflow-structure-rules.md skills/mendix-service-seam.md" ;;
+    3)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-design.md skills/dispatching.md skills/small-project-tier.md skills/architecture-blueprint.md skills/marketplace-catalogue.md skills/design-artifacts.md skills/process-map.md skills/screen-brief.md skills/interaction-model.md skills/brd-to-build-plan.md skills/learned-multilingual-app.md skills/workflow-structure-rules.md skills/mendix-service-seam.md" ;;
     4)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-build.md skills/agent-roles.md skills/dispatching.md skills/small-project-tier.md skills/module-brief.md skills/module-folder-convention.md skills/brd-to-build-plan.md skills/coverage-ledger.md skills/workflow-structure-rules.md skills/rest-integration-first-time-right.md skills/learned-constants-and-secrets.md skills/mendixcli-existing-app.md" ;;
     5|build-ready) echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/dispatching.md skills/module-brief.md skills/module-folder-convention.md skills/microflow-preflight.md skills/ui-preflight-pages.md skills/design-spacing.md skills/learned-stylegallery.md skills/ui-loop.md skills/module-review.md skills/module-review-detail.md skills/fast-look.md skills/review-checklists.md skills/testing-shape.md skills/testing-shape-detail.md skills/journey-proof-detail.md skills/microflow-loop-antipatterns.md skills/marketplace-catalogue.md skills/iterative-build-loop.md skills/learned-multilingual-app.md skills/fixture-seeding.md skills/journey-proof.md skills/parallel-journeys.md skills/e2e-locators-that-lie.md skills/report-schema.md skills/process-coherence-pass.md skills/improvement-register.md skills/journey-examples.md skills/wiring-sweep.md skills/must-haves.md skills/workflow-structure-rules.md skills/rest-integration-first-time-right.md skills/empty-widget-triage.md skills/learned-sidebar-collapse-icons.md skills/learned-popup-navigation.md skills/learned-popup-feedback-pattern.md skills/learned-css-that-never-applied.md skills/security-is-not-a-later-script.md skills/test-result-audit.md skills/finding-disposition.md skills/walking-skeleton.md skills/learned-constants-and-secrets.md skills/learned-ham-runs.md skills/mendixcli-traps.md skills/mendixcli-build-loop.md skills/mendixcli-gotchas.md skills/mendixcli-app-rules.md skills/mendixcli-idioms.md skills/mendixcli-existing-app.md skills/mendix-service-seam.md skills/load-test.md skills/platform-link.md" ;;
     6)  echo "skills/interview-protocol.md skills/interview-protocol-detail.md skills/change-intake.md skills/change-intake-detail.md skills/grill-mode.md skills/checkpoints/checkpoint-template.md skills/checkpoints/checkpoint-cutover.md skills/dispatching.md skills/module-review.md skills/module-review-detail.md skills/fast-look.md skills/review-checklists.md skills/testing-shape.md skills/testing-shape-detail.md skills/journey-proof-detail.md skills/microflow-loop-antipatterns.md skills/qa-loop-goal-pattern.md skills/learned-multilingual-app.md skills/e2e-harness-base.md skills/fixture-seeding.md skills/journey-proof.md skills/unhappy-path-testing.md skills/unhappy-path-reference.md skills/data-integrity-pack.md skills/parallel-journeys.md skills/monkey-test.md skills/e2e-locators-that-lie.md skills/report-schema.md skills/process-coherence-pass.md skills/e2e-evidence-report.md skills/build-judge.md skills/improvement-register.md skills/journey-examples.md skills/wiring-sweep.md skills/must-haves.md skills/workflow-structure-rules.md skills/empty-widget-triage.md skills/learned-css-that-never-applied.md skills/test-result-audit.md skills/finding-disposition.md skills/learned-constants-and-secrets.md skills/learned-ham-runs.md skills/mendixcli-traps.md skills/mendixcli-build-loop.md skills/mendixcli-gotchas.md skills/mendixcli-app-rules.md skills/mendixcli-idioms.md skills/mendixcli-existing-app.md skills/load-test.md skills/platform-link.md" ;;
@@ -4189,9 +4253,10 @@ printf "Open questions (raised?): %s — %s\n" "$OQ_STATUS" "$OQ_NOTE"
 # absent row renders green. The declarative form lives in bin/lib/obligations.tsv; read its
 # header for why, and bin/lib/install-manifest.sh's for the pattern it copies.
 #
-# INFORMATIONAL here, not blocking: the verify loop is optional on small projects, a module can
-# legitimately have no pages (an integration module), and a project that joined at Stage 5 owes
-# nothing below its adoption point. What must not happen is silence. Stage 6 still blocks.
+# INFORMATIONAL here, not blocking, except the look row: stage5_look_by_module FAILs Stage 5 on
+# it. The verify loop is optional on small projects, a module can legitimately have
+# no pages (an integration module), and a project that joined at Stage 5 owes nothing
+# below its adoption point. What must not happen is silence. Stage 6 still blocks.
 # Rows for stages after the requested one are not evaluated (#583); see the two libs.
 case "$REQUESTED_STAGE" in P|p|[0-7]) export MXTK_ROWS_UPTO="$REQUESTED_STAGE" ;; *) unset MXTK_ROWS_UPTO ;; esac
 if [ -r "$TOOLKIT_DIR/bin/lib/obligation-check.sh" ]; then
@@ -5371,6 +5436,25 @@ if [ -n "$REQUESTED_STAGE" ]; then
   enforce_open_questions "$REQUESTED_STAGE"
   echo ""
   plain_words
+fi
+
+# A FULL RUN FAILS WHEN IT PRINTED A FAIL (#40). It exited 0 whatever it found, so a script or CI that reads the exit code saw
+# green over a red stage. The same things that fail a stage query count: Stage P and 2-7, BRD drift, unraised questions, the
+# source ledger (unless Stages 1 and 2 are waived) and unfiled report findings. Not counted: Stages 0 and 1 (advisory), Stage P
+# while the intake is the untouched scaffold, and work that is only pending, owed or manual: a young project is not red for it.
+if [ -z "$REQUESTED_STAGE" ]; then
+  _bad=""
+  [ "$P_STATUS" = FAIL ] && ! intake_untouched && _bad="Stage P"
+  for _st in 2 3 4 5 6 7; do tbl_get "$_st" "$RESULTS_TBL" && [ "$TBL_VALUE" = FAIL ] && _bad="${_bad:+$_bad, }Stage $_st"; done
+  [ "$DRIFT_STATUS" = FAIL ] && _bad="${_bad:+$_bad, }BRD drift"
+  [ "$OQ_STATUS" = FAIL ] && _bad="${_bad:+$_bad, }open questions"
+  [ "$LEDGER_STATUS" = FAIL ] && ! { [ "$RC_S1" = WAIVED ] && [ "$RC_S2" = WAIVED ]; } && _bad="${_bad:+$_bad, }source ledger"
+  [ "$DISP_STATUS" = FAIL ] && _bad="${_bad:+$_bad, }report disposition"
+  [ "$SYNC_BLOCKING" = 1 ] && _bad="${_bad:+$_bad, }protocol staleness (--strict-protocol)"
+  if [ -n "$_bad" ]; then
+    echo "Exit 1, FAIL above on: $_bad. (Until 2026-12-23 a run without a stage always exited 0.)" >&2
+    exit 1
+  fi
 fi
 
 exit 0

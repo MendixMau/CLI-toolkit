@@ -154,7 +154,7 @@ printf 'Skeleton proven: 5 of 5 rows. VALID AT: %s\n' "$h" > "$P/docs/skeleton-p
 git -C "$P" add -A && git -C "$P" commit -qm report; O="$(ob "$P")"
 case "$(row "$O" look)" in *PASS*) ok "T0 current before the theme change" ;; *) bad "T0" "$(row "$O" look)" ;; esac
 echo '.x{}' > "$P/theme/web/main.scss"; git -C "$P" add -A && git -C "$P" commit -qm theme; O="$(ob "$P")"
-case "$(rows "$O" look)" in *"STALE: Core(valid-at $h, 1 model/theme commit(s) since)"*) ok "T1 theme-only commit: look STALE" ;; *) bad "T1" "$(rows "$O" look)" ;; esac
+case "$(rows "$O" look)" in *"STALE: Core(valid-at $h, 1 model/theme commit(s) since, newest "*")"*) ok "T1 theme-only commit: look STALE, commit named" ;; *) bad "T1" "$(rows "$O" look)" ;; esac
 case "$(row "$O" skeleton)" in *PASS*) ok "T2 the same commit leaves the skeleton proof current" ;; *) bad "T2" "$(row "$O" skeleton)" ;; esac
 # The review's own fix: a theme change committed WITH the report is what the report shot.
 P="$(mkp t3)"; report "$P" "<p>WIREFRAME-MATCH: Core.Home = match</p>"; echo '.y{}' > "$P/theme/web/main.scss"

@@ -821,7 +821,7 @@ _ob_denom_shortfall() {
   return 0
 }
 
-# _ob_stale <project-root> <artifact>  → prints "<hash>+<n>" and returns 0 if the mark has
+# _ob_stale <project-root> <artifact>  → prints "<hash>+<n>+<newest sha>" and returns 0 if the mark has
 # expired; returns 1 if current, unstamped, or unmeasurable.
 #
 # A review artifact may stamp the commit it was true at: "VALID AT: <short-hash>"
@@ -894,7 +894,7 @@ _ob_newest_stamp() {
 # stayed current; SampleAppA's CSS-only row 41 read STALE only because the same commit also carried
 # a constants re-sync of the .mpr. A theme change never re-owes journeys: that row is not stamped.
 _ob_stale() {
-  local root="$1" hit="$2" ob="${3:-}" hash n
+  local root="$1" hit="$2" ob="${3:-}" hash n set
   hash="$(_ob_newest_stamp "$root" "$hit")"
   [ -n "$hash" ] || return 1
   git -C "$root" cat-file -e "${hash}^{commit}" 2>/dev/null || return 1
@@ -913,12 +913,13 @@ _ob_stale() {
                 END { if (h != "" && (login || other)) print h }')"
       rc="$(git -C "$root" log --format=%H "${hash}..HEAD" -- "$rel" 2>/dev/null)"
       [ -n "$rc" ] && tc="$(printf '%s\n' "$tc" | grep -vxF -f <(printf '%s\n' "$rc"))"
-      n="$(printf '%s\n%s\n' "$mc" "$tc" | sed '/^$/d' | LC_ALL=C sort -u | wc -l | tr -d ' ')" ;;
+      set="$(printf '%s\n%s\n' "$mc" "$tc" | sed '/^$/d' | LC_ALL=C sort -u)" ;;
     *)
-      n="$(git -C "$root" log --oneline "${hash}..HEAD" -- '*.mpr' mdlsource mprcontents '*/mprcontents/*' 2>/dev/null | wc -l | tr -d ' ')" ;;
+      set="$(git -C "$root" log --format=%H "${hash}..HEAD" -- '*.mpr' mdlsource mprcontents '*/mprcontents/*' 2>/dev/null)" ;;
   esac
-  [ "${n:-0}" -gt 0 ] || return 1
-  printf '%s+%s' "$hash" "$n"
+  [ -n "$set" ] || return 1
+  n="$(printf '%s\n' "$set" | wc -l | tr -d ' ')"
+  printf '%s+%s+%s' "$hash" "$n" "$(git -C "$root" rev-list "${hash}..HEAD" 2>/dev/null | grep -m1 -xF -f <(printf '%s\n' "$set"))"
   return 0
 }
 
@@ -940,6 +941,10 @@ _ob_proto_sha() {
   fi
   printf '%s' "$_OB_PROTO_SHA"
 }
+# _ob_commit_name <project-root> <sha> → "<short sha> <subject>": which commit made a mark stale (upstream #995). Cut to
+# 60 characters and to printable ones, so a subject cannot break the one-line verdict.
+_ob_commit_name() { git -C "$1" log -1 --format='%h %s' "$2" 2>/dev/null | LC_ALL=C tr -cd '[:print:]' | cut -c1-60; }
+
 # _ob_proto_stamp <report> → the report's "PROTOTYPE-SHA: <hex>" stamp (the FIRST one — the headline, right after the first line per design-artifacts.md Step 3 — wins; a later sentence quoting the LOOK it replaces never decides, #922), or nothing.
 _ob_proto_stamp() {
   tr -d '\r' < "$1" 2>/dev/null | grep -oiE 'PROTOTYPE-SHA:?[[:space:]]*[0-9a-f]{8,64}' | head -1 | grep -oiE '[0-9a-f]{8,64}$' | tr 'A-F' 'a-f'
@@ -1087,6 +1092,11 @@ _ob_build_evidence() {
       && { printf 'exec rows in %s' "${f#"$t"/}"; return 0; }
   done
   [ "${_OB_BUILT_SCRIPTS:-0}" -gt 0 ] && { printf '%s *.mdl script(s) with no page statement' "$_OB_BUILT_SCRIPTS"; return 0; }
+  # HAM KIT (#40): gated rows of an app whose changes left no script. A row id has a digit; `baseline` or `-` is no row.
+  for t in $_OB_BUILT_ROOTS; do
+    f="$(tr -d '\r' < "$t/docs/progress/GATE-LOG.tsv" 2>/dev/null | awk -F'\t' '$4 == "PASS" && $3 != "test" && $2 ~ /[0-9]/ && !s[$2]++ { n++ } END { print n+0 }')"
+    [ "$f" = 0 ] || { printf '%s gated row(s) in docs/progress/GATE-LOG.tsv' "$f"; return 0; }
+  done
   [ "$cur_rank" -ge 6 ] && [ "$cur_rank" -lt 99 ] && { printf 'derived Current stage is 5 or later'; return 0; }
   return 1
 }
@@ -1462,6 +1472,7 @@ mxtk_obligations_report() {
   # Counts for the run summary. The verdict lines are printed here, far above the
   # summary a reader actually quotes; without these the summary said "0 need
   # attention" over three passes nobody had performed.
+  MXTK_OB_LOOK_OK=""; MXTK_OB_LOOK_READ=""   # look: " <Module> ..." reviewed or waived, and 1 once the row was judged (gate-check's Stage 5)
   MXTK_OB_N_PENDING=0; MXTK_OB_N_FAULT=0; MXTK_OB_N_FAIL=0
   # Round 4: what is still open, for gate-check's RELEASE CANDIDATE line ("<row> <VERDICT>" per row
   # that is PENDING (STALE included), FAULT, FAIL or NOT YET DUE), and the structural wireframe
@@ -1698,13 +1709,14 @@ mxtk_obligations_report() {
     case "$ob" in look|final-look|prototype-look) is_look=1 ;; esac
     [ "$ob" = "final-look" ] && needs_stamp=1
     [ "$ob" = "prototype-look" ] && [ "$sup_only" = 0 ] && needs_proto=1
+    [ "$ob" = look ] && MXTK_OB_LOOK_READ=1
     local total=0 done_n=0 waived_n=0 failed="" incomplete="" noctl="" negv pending="" faulted="" stale="" noproof="" unstamped="" noproto="" norun="" nomap="" nomap_all="" kshort="" why="" u hit reason stale_at proof_why candidates c newest
     local short="" assumed_acc="" stale_ob="$ob" is_login=0 login_file="" nologin="" nowfm="" wfm_n=0 wfm_m=0 diverge="" brief_note="" bf rdy applied
     while IFS= read -r u; do
       [ -n "$u" ] || continue
       total=$((total+1))
       if reason="$(_ob_waiver "$reg" "$ob" "$u")"; then
-        waived_n=$((waived_n+1)); continue
+        waived_n=$((waived_n+1)); [ "$ob" = look ] && MXTK_OB_LOOK_OK="$MXTK_OB_LOOK_OK $u"; continue
       fi
       # brief (round 4): a module-brief.md, or a `## Module brief — <M>` section in the build plan,
       # with its Ready-check ticked. No brief while row scripts already wrote the module = FAULT:
@@ -1816,7 +1828,7 @@ mxtk_obligations_report() {
         else
           [ "$ob" = "look" ] && [ "$is_login" = 0 ] && [ "$_OB_WFM_M" -gt 0 ] 2>/dev/null \
             && { wfm_n=$((wfm_n+_OB_WFM_N)); wfm_m=$((wfm_m+_OB_WFM_M)); assumed_acc="$assumed_acc$_OB_WFM_ASSUMED"; }
-          done_n=$((done_n+1))
+          done_n=$((done_n+1)); [ "$ob" = look ] && MXTK_OB_LOOK_OK="$MXTK_OB_LOOK_OK $u"
           # HAM KIT: tests/results.jsonl has no positive-control row; the control check reads summary.tsv only.
           [ "$ob" = "journeys" ] && [ "${hit##*/}" != results.jsonl ] && _ob_control_unrecorded "$hit" && noctl="$noctl $u"
         fi
@@ -1856,7 +1868,7 @@ mxtk_obligations_report() {
         # A stamped mark the model has been built past is not a mark — the pass is owed again.
         pending="$pending $u"
         case "$ob" in look|final-look) _ob_what="model/theme" ;; *) _ob_what="model" ;; esac
-        stale="$stale $u(valid-at ${stale_at%%+*}, ${stale_at##*+} $_ob_what commit(s) since)"
+        stale="$stale $u(valid-at ${stale_at%%+*}, $(cut -d+ -f2 <<<"$stale_at") $_ob_what commit(s) since, newest $(_ob_commit_name "$root" "${stale_at##*+}"))"
       else
         pending="$pending $u"
       fi

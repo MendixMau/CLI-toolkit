@@ -19,3 +19,19 @@ MxBuild 11.18.0, JDK 25, Linux x64, 4 CPUs), runtime on 8521/8531, HSQLDB, demo 
 
 Only `playwright-stub.js` is written by hand: a test double that answers sign-in and sign-out the way `cap7.jsonl` shows
 (200 below the cap, 560 and `Sign in failed.` at it, logout 200 frees the seat at once).
+
+## Seats left by an exit path (2026-12-23)
+
+Measured on the canary app (tests/canary/project, CLI 0.9.0-beta, runtime 11.18.0, Linux x64), `(app-users)` read right after
+each exit; `playwright-stub.js` models these with STUB_LOGIN_MS and STUB_LOGOUT_MS, read by `test-journeys-signout.sh`.
+
+| Exit path | tests/lib.js before | with the shared sign-out |
+|---|---|---|
+| SIGINT 30 ms after the login POST | seat held, 41 s to exit | 0 of 10 held |
+| SIGTERM 300 ms into a runtime-made user's own sign-out | seat held | 0 of 2 held |
+| a throw, whose catch calls `process.exit(1)` | seat held | 0 of 2 held |
+| SIGHUP | seat held | 0 of 2 held |
+| SIGINT with two sessions open (control) | 0 held | 0 of 2 held |
+
+An earlier form that signed out right after the login answered, without letting the first page settle, held a seat in 1 of
+10 runs: the ghost of `skills/parallel-journeys.md` "The cap" (a sign-out beside a running request).
