@@ -14,7 +14,7 @@
 #   - adding a --hand ASSUMED row raises gate-check's ✋ count by 1, confirming it lowers it by 1,
 #     and confirming one captured ✋ row lowers it by 1 more; --all --hand takes it to 0;
 #   - CONFIRMED is refused for --by auto-mode / claude / build-agent; an ambiguous pattern is refused.
-# Plus: 51 non-person --by values refused (roles, models with versions, bots, symbols, spec, "the brief", "docs/brief", one
+# Plus: 65 non-person --by values refused (roles, models with versions, bots, symbols, spec, "the brief", "docs/brief", one
 # letter) while "J. Smith", "Dr. Jansen", "Talbot", "Claude Monet" and a CJK name are accepted; confirming
 # an already-CONFIRMED row is exit 0 by text and by line id; a register with no "| Stage |" table is
 # refused (exit 2) rather than written after its Change-log table; a line id naming
@@ -114,7 +114,9 @@ refused=""; let_through=""
 for who in "brief §4" "BUILD-BRIEF.md" "the brief" "docs/brief" notes.txt answers.json spec orchestrator ba architect mdl gate test review build builder lead \
            assistant subagent copilot gpt-4o GPT opus sonnet claude-opus Claude "Claude Code" "claude-opus-4-5" renovate-bot \
            "github-actions[bot]" "GitHub Copilot" "Opus 4" "Opus 4.5" "Sonnet 4" "Haiku 4.5" Opus-4 Sonnet-4.5 "Claude AI" claude.ai \
-           "Claude (AI)" Gemini "OpenAI Codex" "—" "–" "🤖" "Claude 🤖" me x Q auto-mode build-agent; do
+           "Claude (AI)" Gemini "OpenAI Codex" claude3 Sonnet4 opus4 chatgpt4 ClaudeCode "Anthropic Claude" \
+           ClaudeAI ClaudeBot claudecode4 Anthropic2 haiku3 gemini2 codex2 copilot2 \
+           "—" "–" "🤖" "Claude 🤖" me x Q auto-mode build-agent; do
   "$REGSH" add "$P" --stage 2 --decision "Fixture: by $who" --confirmed --by "$who" >/dev/null 2>&1; r1=$?
   "$REGSH" confirm "$P" --all --by "$who" >/dev/null 2>&1; r2=$?
   if [ "$r1$r2" = 33 ]; then refused="$refused."; else let_through="$let_through '$who'($r1/$r2)"; fi
@@ -123,7 +125,7 @@ done
   || bad "let through:$let_through"
 # whole words only (review of the upstream port): bot/model fragments inside a name, and non-Latin names, are people
 CJK="$(printf '\346\235\216\346\230\216')"; ACC="$(printf '\303\230deg\303\245rd')"   # built at runtime: no literal name in the file (leak guard)
-for who in "Alex Example" "J. Smith" "Dr. Jansen" Talbot Abbot "Claude Monet" "$CJK" "$ACC"; do
+for who in "Alex Example" "J. Smith" "Dr. Jansen" Talbot Abbot "Claude Monet" "Claude Example" "Claudette Example" "$CJK" "$ACC"; do
   "$REGSH" add "$P" --stage 2 --decision "Fixture: by $who" --confirmed --by "$who" >/dev/null 2>&1 \
     && ok "'$who' is accepted as a person" || bad "'$who' refused"
 done
@@ -150,6 +152,24 @@ out="$("$REGSH" add "$P" --stage 1 --decision "Fixture: nowhere" --confirmed --b
 case "$out" in *"no Decisions table"*) t=1 ;; *) t=0 ;; esac
 [ "$r1$r2$t" = 221 ] && cmp -s "$WORK/nohdr.snap" "$P/PROJECT.md" && ok "add and list exit 2 naming the missing Decisions table; nothing written" \
   || bad "no-header register: exits $r1/$r2, message: $out"
+# The remedy must work: sync-project.sh fixes a register without a "## Decisions" heading, and only that one.
+says() { "$REGSH" add "$1" --stage 1 --decision "Fixture: remedy" --confirmed --by "Alex Example" 2>&1; }
+case "$out" in *"run bin/sync-project.sh"*) ok "no '## Decisions' heading: the remedy is sync-project.sh" ;; *) bad "remedy without a heading: $out" ;; esac
+P="$WORK/headed"; mkdir -p "$P"
+printf '# PROJECT\n\n## Decisions\n\n| # | Decision | Status |\n|---|---|---|\n| 1 | x | CONFIRMED |\n' > "$P/PROJECT.md"
+out="$(says "$P")"; r=$?
+case "$r $out" in "2 "*"run bin/sync-project.sh"*) bad "heading without a Stage table still sent to sync-project.sh: $out" ;;
+  "2 "*"Edit it by hand"*"match the separator line, and put each row's stage"*) ok "'## Decisions' without a Stage table: exit 2, the remedy is a hand edit, not sync-project.sh" ;;
+  *) bad "headed register: exit $r, $out" ;; esac
+printf '# PROJECT\n\n## Decisions\n\n| Stage | Decision | Status | Notes |\n' > "$P/PROJECT.md"
+out="$(says "$P")"; r=$?
+case "$r $out" in "2 "*"directly below its header"*) ok "header without a separator: exit 2, names the missing line" ;; *) bad "no separator: exit $r, $out" ;; esac
+printf '|---|---|---|---|\n' >> "$P/PROJECT.md"
+says "$P" >/dev/null && grep -q 'Fixture: remedy' "$P/PROJECT.md" && ok "with that header and line in place, add works" || bad "the remedy as printed does not fix it"
+P="$WORK/nohdr2"; mkdir -p "$P/analysis/app"; cp "$WORK/nohdr.snap" "$P/analysis/app/PROJECT.md"
+out="$(says "$P")"; r=$?
+case "$r $out" in "2 "*"run bin/sync-project.sh"*) bad "two-tree register sent to sync-project.sh, which only edits the root one: $out" ;;
+  "2 "*"by hand"*) ok "two-tree register without the section: the remedy is a hand edit" ;; *) bad "two-tree, no heading: exit $r, $out" ;; esac
 
 echo "== a line id naming another file =="
 P="$WORK/other"; mkdir -p "$P"; cp "$FIX/sampleappb.PROJECT.md" "$P/PROJECT.md"

@@ -720,9 +720,9 @@ _ob_negative_verdict() {
       if [ "${e:-0}" -gt 0 ]; then
         printf 'FAIL:%s empty list line(s), first: %s' "$e" "$(grep -m1 '^empty: ' "$2" | cut -c8-100)"; return 0
       fi
-      # No empty list, but the report itself says FAIL (a page or role NOT DONE): the mark says no.
+      # No empty list, but the report itself says FAIL (a page or role NOT DONE, a start not proven fresh): the mark says no.
       grep -q '^RESULT: FAIL' "$2" 2>/dev/null || return 1
-      printf 'FAIL:RESULT: FAIL with no empty list, first: %s' "$(grep -m1 '^NOT DONE: ' "$2" | cut -c11-100)"
+      printf 'FAIL:RESULT: FAIL with no empty list, first: %s' "$(grep -m1 -E '^(NOT DONE: |fresh start: NOT PROVEN)' "$2" | sed 's/^NOT DONE: //' | cut -c1-100)"
       return 0 ;;
     integrity)  # project-bin/integrity-lib.js: `fail: <action> <case> — <why>` per failed case; line 1 also counts invariants
       local f k n
@@ -1379,7 +1379,7 @@ _ob_login_shots() {
 
 # THE MODULE BRIEF (round 4). Stage 4 owes the FIRST module's brief; the rest are written just in
 # time. In 3 of 4 field builds only the first one was ever written (SampleAppA 1 of 6,
-# SampleAppB 1 of 6, Purchase Requests 1 of 2; Dispute 5 of 5), and the QA's worst findings
+# SampleAppB 1 of 6, Purchase Requests 1 of 2; SampleAppE 5 of 5), and the QA's worst findings
 # (no four-eyes approval, operators writing status, swap integrity) sat in exactly the modules with
 # no brief. The brief now holds what nothing else does: validation, golden-path data effects, the
 # folder plan and build steps (access lives in the plan, journeys in TEST-PLAN.md).
@@ -1439,7 +1439,7 @@ _ob_module_applied() {
 # false BUILT WITHOUT A BRIEF FAULT). Upstream #896 reads mdlsource/*.mdl
 # through BUILD-LOG.md; this route has neither. Template and Marketplace modules are left out (upstream's
 # list): writing a demo user or a home page there does not make them the build's modules.
-# Golden input: the scripts/ folders of sampleappa, purchase-requests and dispute-orchestration (2026-12).
+# Golden input: the scripts/ folders of sampleappa, purchase-requests and sampleappe (2026-12).
 _OB_TEMPLATE_MODULES='System|Administration|Atlas_Core|Atlas_Web_Content|Atlas_UI_Resources|MxModelReflection|CommunityCommons|Encryption|NanoflowCommons|WebActions|DeepLink|MxTest|StyleGallery|MyFirstModule|DataWidgets|FeedbackModule'
 _ob_scm_modules() {
   local root="$1" t
@@ -1710,7 +1710,7 @@ mxtk_obligations_report() {
         applied="$(_ob_module_applied "$root" "$u")"
         if bf="$(_ob_brief_file "$root" "$u")"; then
           # Written after the build began? A note, not a verdict: a late brief still carries the access
-          # table and the test plan (Dispute's four later briefs say "written after the build").
+          # table and the test plan (SampleAppE's four later briefs say "written after the build").
           if [ -n "$applied" ] && [ "${bf##*/}" = module-brief.md ] && git -C "$root" rev-parse --git-dir >/dev/null 2>&1; then
             local _bt _at _f
             _bt="$(git -C "$root" log --diff-filter=A --format=%ct -1 -- "${bf#"$root"/}" 2>/dev/null)"
@@ -1904,7 +1904,7 @@ mxtk_obligations_report() {
       printf 'Obligation %-10s FAULT — %d of %d discharged%s; %s (%s)\n' \
         "$ob" "$done_n" "$scoped" "$tail" "$why_bits" "$skill"
       MXTK_OB_STATUS="FAULT"; MXTK_OB_N_FAULT=$((MXTK_OB_N_FAULT+1)); _ob_v=FAULT
-      # Units still owed must not vanish behind the FAULT either (Dispute read "0 of 10" naming none).
+      # Units still owed must not vanish behind the FAULT either (SampleAppE read "0 of 10" naming none).
       if [ -n "$pending" ]; then
         printf 'Obligation %-10s   ALSO NOT DONE:%s\n' "$ob" "$pending"
         MXTK_OB_N_PENDING=$((MXTK_OB_N_PENDING+1))

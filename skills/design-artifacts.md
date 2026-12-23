@@ -199,7 +199,7 @@ lines: at least 8 colour tokens; status colours as foreground and background for
 (EUR)"), dates `dd MMM yyyy`, grouped 2-decimal amounts (build forms: `mendixcli-idioms.md`). Owed
 when Stage 3 is signed off on/after 2026-12-16. *Failure: X1's 55-line ds.css had one colour per
 status and no numeric rule; its grids shipped `30000` left-aligned and status as text. KYB and
-PlantOps, rated good, pass the floor.*
+SampleAppD, rated good, pass the floor.*
 
 ---
 

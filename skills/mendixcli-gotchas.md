@@ -124,7 +124,7 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
 
 - **Model secrets**: every password a row substitutes (demo users, a REST service account, constant defaults) is model
   content and is committed with `app/`; `(set-demo-users! #f)` leaves it (sampleappa: 10 commits). Before committing the
-  app folder: real values out, `CHANGE-ME-*` placeholders in, grep proves 0 hits (dispute: 17 hits in 5 models, then a
+  app folder: real values out, `CHANGE-ME-*` placeholders in, grep proves 0 hits (sampleappe: 17 hits in 5 models, then a
   scrubbed snapshot). Build loop, "Demo passwords". (V 0.0.7-beta)
 - **The template's `adminPassword` is a placeholder only**: the real MxAdmin password is `runtime.adminUser.password` per
   environment (sampleappa: runtime value 200, model value 401; V 11.17). A literal in ProjectSecurity ships to every deployment.
@@ -184,9 +184,9 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
   after one more run): a flat count proves nothing then; read the newest trace (`(app-trace 1)`) right after the step.
 - **Demo users do not exist in a release package** (DTAPMode P after the gate's strip, HSQLDB): journeys and the demo
   walkthrough there need real accounts, e.g. created by the admin (sampleappb). (V 0.0.7-beta)
-- **A REST Basic-auth service user has `WebServiceUser` false** (API role only): with true, every call is 401 (dispute).
+- **A REST Basic-auth service user has `WebServiceUser` false** (API role only): with true, every call is 401 (sampleappe).
 - **Anonymous access + the template home page**: an anonymous API role makes "Welcome to your homepage" the landing page
-  at `/` (dispute: 4 of 5 apps). Make the default home page the sign-in, or not viewable by the anonymous role.
+  at `/` (sampleappe: 4 of 5 apps). Make the default home page the sign-in, or not viewable by the anonymous role.
 
 ## Building
 

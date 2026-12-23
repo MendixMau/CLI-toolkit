@@ -335,12 +335,18 @@ async function closeDialogs(page) {
   const btn = page.locator('.modal-dialog button:has-text("OK"), .mx-dialog button:has-text("OK")');
   if (await btn.count()) { await btn.first().click().catch(() => {}); await page.waitForTimeout(400); }
 }
-// Pick an option in a Mendix Combo box widget by visible text.
+// Pick an option in a Mendix Combo box widget by visible text. Looks in the open dialog when there is one (the page under
+// a popup stays visible but covered), takes the first visible widget of that name, and clicks only inside it: a read-only
+// Combo box times out instead of the next row's being picked. The widget renders its menu inside itself.
 async function pickCombo(page, widgetName, text) {
-  const w = page.locator('.mx-name-' + widgetName).first();
-  await w.locator('input, .widget-combobox-input-container, [role="combobox"]').first().click();
+  // Re-evaluated while waiting: the page counts only once no dialog is open, so a popup still closing is waited out and
+  // one still rendering never falls through to the page behind it.
+  const w = page.locator('.modal-dialog:visible').last().locator('.mx-name-' + widgetName)
+    .or(page.locator('body:not(:has(.modal-dialog:visible)) .mx-name-' + widgetName))
+    .filter({ has: page.locator(':visible') }).first();
+  await w.locator('input:visible, .widget-combobox-input-container:visible, [role="combobox"]:visible').first().click();
   await page.waitForTimeout(600);
-  const opt = page.locator('.widget-combobox-menu-list li, [role="option"]').filter({ hasText: text }).first();
+  const opt = w.locator('.widget-combobox-menu-list li:visible, [role="option"]:visible').filter({ hasText: text }).first();
   await opt.click({ timeout: 8000 });
   await page.waitForTimeout(500);
 }
@@ -390,7 +396,7 @@ function withTimeout(p, ms, name) {
 }
 async function step(row, scenario, name, page, fn) {
   let ok = false, defect = '', ev = '';
-  try { const r = await withTimeout(fn(), STEP_TIMEOUT_MS, name); ok = r !== false && typeof r !== 'string'; if (typeof r === 'string') defect = r; }   // a returned string is a defect: FAIL. Return booleans: `(ok && obj.kind) || 'msg'` returns obj.kind when all is right, a false FAIL (dispute T-01, defect "Fraud")
+  try { const r = await withTimeout(fn(), STEP_TIMEOUT_MS, name); ok = r !== false && typeof r !== 'string'; if (typeof r === 'string') defect = r; }   // a returned string is a defect: FAIL. Return booleans: `(ok && obj.kind) || 'msg'` returns obj.kind when all is right, a false FAIL (sampleappe T-01, defect "Fraud")
   catch (e) { defect = String(e.message).split('\n')[0].slice(0, 300); }
   if (!ok || !defect) { const er = page ? await errors(page) : ''; if (!ok && er) defect = (defect ? defect + ' | UI: ' : 'UI: ') + er.slice(0, 300); }
   if (page) ev = await shot(page, `${row}-${scenario}-${name}-${ok ? 'pass' : 'fail'}`).catch(() => '');

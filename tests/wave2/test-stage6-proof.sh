@@ -18,6 +18,7 @@ bad() { FAIL=$((FAIL+1)); echo "  FAIL - $1"; [ -n "${2:-}" ] && echo "         
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/stage6-proof.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 
+g() { local d="$1"; shift; git -C "$d" -c user.name=t -c user.email=t@t -c commit.gpgsign=false -c core.autocrlf=false "$@"; }
 # mk <name>: a Mendix CLI project at Stage 6 with a clean, fresh proof. Variants edit it afterwards.
 # GATE-LOG last row 2026-11-09 10:00:00 local; results at 2026-11-09 11:00:00 local, so fresh.
 mk() {
@@ -25,7 +26,7 @@ mk() {
   mkdir -p "$d/bin" "$d/docs/progress" "$d/tests" "$d/ui-reviews"
   : > "$d/bin/mendix-gate.sh"
   echo x > "$d/test-report.html"; echo x > "$d/ui-reviews/ui-review-2026-11-09.html"
-  printf '# Project\n' > "$d/PROJECT.md"
+  printf '# Project\n\nRubric vs spec: 6 of 6 aspects compared, 0 conflicts\n' > "$d/PROJECT.md"
   mkdir -p "$d/analysis"
   printf '# SME questions\n\n| ID | Question | Status |\n|---|---|---|\n' > "$d/analysis/sme-questions.md"
   printf 'time\trow\tgate\tresult\tseconds\n2026-11-09 09:00:00\tR1\tcheck\tPASS\t2\n2026-11-09 10:00:00\tfinal\tbuild\tPASS\t90\n' > "$d/docs/progress/GATE-LOG.tsv"
@@ -44,6 +45,10 @@ app-rule 8: PASS Default config demo mode off, no keys (grep, 0 hits)
 app-rule 9: PASS 6 indexes for 6 XPath filter attributes on list pages
 final-unhappy: 41 of 44 cases, 3 defects, package app.zip
 EOF
+  printf '| Id | Module | Kind | Run |\n|---|---|---|---|\n| T-01 | Orders | journey |  |\n| T-02 | Orders | lock | `bash tests/lock.sh` |\n' > "$d/docs/progress/TEST-PLAN.md"
+  mkdir -p "$d/app"; echo model > "$d/app/App.mpr"
+  g "$d" init -q; g "$d" add -A; g "$d" commit -qm release
+  printf 'pre-judge: works 9 of 9, ui 20 of 20, testing 3 of 3, 0 P1, commit %s\n' "$(g "$d" rev-parse --short HEAD)" >> "$d/docs/progress/STAGE6-CLOSE.md"
   echo "$d"
 }
 # verdict <dir>: the final "Stage 6 ..." line of the gate, plus its exit code in $RC.
@@ -66,11 +71,11 @@ else bad "stale result should fail with a re-run instruction" "rc=$RC $OUT"; fi
 # 2b. round 4: the release build's own rows change no model and must not stale the tests before them.
 # Row label, gate and result columns are captured from field GATE-LOGs (ham-build-sampleappa
 # docs/progress/GATE-LOG.tsv: `release build PASS 118`, `release package-start PASS 21`;
-# ham-build-dispute-orchestration: `CardOps:release build PASS 31`); only the times are moved onto
+# ham-build-sampleappe: `CardOps:release build PASS 31`); only the times are moved onto
 # this fixture's timeline (after the 11:00 results).
 d="$(mk release)"
 printf '2026-11-09 12:00:00\trelease\tbuild\tPASS\t118\n2026-11-09 12:01:00\trelease\tpackage-start\tPASS\t21\n2026-11-09 12:02:00\tCardOps:release\tbuild\tPASS\t31\n' >> "$d/docs/progress/GATE-LOG.tsv"; verdict "$d"
-[ "$RC" -eq 0 ] && ok "release build/package-start rows (SampleAppA, Dispute shapes) do not stale the tests" || bad "release rows should not stale the proof" "rc=$RC $OUT"
+[ "$RC" -eq 0 ] && ok "release build/package-start rows (SampleAppA, SampleAppE shapes) do not stale the tests" || bad "release rows should not stale the proof" "rc=$RC $OUT"
 # `build release` also notes its strip (project-bin/mendix-gate.sh: `note release-strip PASS 0`); no field
 # GATE-LOG has one yet, so this row is that note() format, not a capture.
 printf '2026-11-09 12:03:00\trelease\trelease-strip\tPASS\t0\n2026-11-09 12:04:00\tCardOps:release\trelease-strip\tFAIL\t0\n' >> "$d/docs/progress/GATE-LOG.tsv"; verdict "$d"
@@ -141,7 +146,7 @@ d="$(mk na)"; sed -i.bak 's/^app-rule 9: .*/app-rule 9: N\/A no list pages with 
 
 # 7. final whole-app unhappy pass (unhappy-path-testing.md "The final pass"): absent = PENDING, no denominator = FAIL.
 # The other lines of this close file are the shape of the 7 field builds' STAGE6-CLOSE.md (none had the line yet: the
-# field run on copies of ham-build-sampleappa, -purchase-requests, -sampleappb and -dispute-orchestration printed
+# field run on copies of ham-build-sampleappa, -purchase-requests, -sampleappb and -sampleappe printed
 # this PENDING); the line itself is new, so its accepted form is the one the skill prints.
 drop_fu() { grep -v '^final-unhappy:' "$1/docs/progress/STAGE6-CLOSE.md" > "$1/x"; mv "$1/x" "$1/docs/progress/STAGE6-CLOSE.md"; }
 d="$(mk nofinal)"; drop_fu "$d"; verdict "$d"
@@ -162,17 +167,18 @@ d="$(mk finaltemplate)"; drop_fu "$d"; printf 'final-unhappy: 41 of 44 cases, 3 
 [ "$RC" -eq 1 ] && ok "final-unhappy line with the template's <name> left in fails" || bad "template <name> should fail" "rc=$RC $OUT"
 # Multi-app (apps/<App>/): one line per app; every line must parse, not only the last.
 d="$(mk finalmulti)"; drop_fu "$d"
-printf 'final-unhappy: 12 of 12 cases, 0 defects, package Hub/app.zip\nfinal-unhappy: 9 cases, 1 defect, package Inbox/app.zip\nfinal-unhappy: 20 of 21 cases, 1 defect, package Disputes/app.zip\n' >> "$d/docs/progress/STAGE6-CLOSE.md"; verdict "$d"
+printf 'final-unhappy: 12 of 12 cases, 0 defects, package Hub/app.zip\nfinal-unhappy: 9 cases, 1 defect, package Inbox/app.zip\nfinal-unhappy: 20 of 21 cases, 1 defect, package Cases/app.zip\n' >> "$d/docs/progress/STAGE6-CLOSE.md"; verdict "$d"
 if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'Inbox/app.zip'; then ok "one bad line among three fails and is named"
 else bad "a bad line that is not the last should fail" "rc=$RC $OUT"; fi
 sed -i.bak 's/^final-unhappy: 9 cases, 1 defect/final-unhappy: 8 of 9 cases, 1 defect/' "$d/docs/progress/STAGE6-CLOSE.md"; rm -f "$d/docs/progress/STAGE6-CLOSE.md.bak"; verdict "$d"
 [ "$RC" -eq 0 ] && ok "three well-formed per-app lines pass" || bad "three good lines should pass" "rc=$RC $OUT"
 
 # 8. auto mode (review of PR #64): a missing final-unhappy line must not turn the auto-mode FAIL into a PENDING.
-# Field builds (SampleAppA, Dispute, ...) are unattended runs whose Stage 6 read FAIL, rc 1, with ✋ decisions waiting.
+# Field builds (SampleAppA, SampleAppE, ...) are unattended runs whose Stage 6 read FAIL, rc 1, with ✋ decisions waiting.
 automode() {
   printf '# Project
 Interview mode: auto
+Rubric vs spec: 6 of 6 aspects compared, 0 conflicts
 
 ## Decisions
 
@@ -201,6 +207,90 @@ d="$(mk oldunhappy)"; dropuh "$d"; printf 'unhappy-path-testing: 14/14 cases PAS
 printf 'journey-proof: also T-07\n' >> "$d/docs/progress/STAGE6-CLOSE.md"; verdict "$d"
 if [ "$RC" -eq 1 ] && printf '%s' "$FULL" | grep -q 'T-07 has no record'; then ok "control: the same id on another proof line is still checked"
 else bad "id on journey-proof line should still be checked" "rc=$RC $OUT"; fi
+
+# 10. The pre-judge gate (build-judge.md): held without its line, failed on a shortfall, a changed app, a short suite, an
+# unproven fresh start; an "all green" with no counts is a WARN. The plan and results of 10e/10f are captured (fixtures/module-close).
+MC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/fixtures/module-close"
+expect() {  # expect <label> <rc> <text>
+  if [ "$RC" -eq "$2" ] && printf '%s' "$FULL" | grep -qF -- "$3"; then ok "$1"; else bad "$1" "rc=$RC $OUT"; fi
+}
+setpj() { sed -i.bak "s/^pre-judge: .*/$2/" "$1/docs/progress/STAGE6-CLOSE.md"; rm -f "$1/docs/progress/STAGE6-CLOSE.md.bak"; }
+d="$(mk pj)"; verdict "$d"; expect "10a control: the gate passes and prints the suites it counted" 0 'journey 1/1, lock 1/1'
+sha="$(g "$d" rev-parse --short HEAD)"
+setpj "$d" ""; verdict "$d"; expect "10b no pre-judge line: pending" 3 'no pre-judge line'
+automode "$d"; verdict "$d"; expect "10b auto mode without the line: stays FAIL" 1 'underlying check: PENDING — no pre-judge line'
+d="$(mk pjnorubric)"; printf '# Project\n' > "$d/PROJECT.md"; verdict "$d"; expect "10c rubric never compared with the spec: pending" 3 "no 'Rubric vs spec"
+d="$(mk pjshort)"; sha="$(g "$d" rev-parse --short HEAD)"
+setpj "$d" "pre-judge: works 9 of 9, ui 16 of 20, testing 3 of 3, 0 P1, commit $sha"; verdict "$d"; expect "10d ui 16 of 20 fails" 1 'ui 16 of 20'
+setpj "$d" "pre-judge: works 9 of 9, ui 20 of 20, testing 3 of 3, 1 P1, commit $sha"; verdict "$d"; expect "10d an open P1 fails" 1 '1 P1 open'
+setpj "$d" "pre-judge: all green, commit $sha"; verdict "$d"; expect "10d a line without counts fails" 1 "not 'pre-judge: works N of N"
+# captured: 10 journeys + a testflow + a restart proof; the restart proof could not run in close-short (11 of 12)
+suite() {
+  cp "$MC/TEST-PLAN.md" "$1/docs/progress/TEST-PLAN.md"; cp "$MC/$2.results.jsonl" "$1/tests/results.jsonl"
+  sed -i.bak 's/T-01, T-02/T-01, T-03/' "$1/docs/progress/STAGE6-CLOSE.md"; rm -f "$1/docs/progress/STAGE6-CLOSE.md.bak"
+}
+d="$(mk pjsuiteshort)"; suite "$d" close-short; verdict "$d"
+expect "10e captured run, restart proof never ran and no proof line names it: fails with the suite counts" 1 'journey 10/10, testflow 1/1, restart 0/1'
+d="$(mk pjsuitefull)"; suite "$d" close-full; verdict "$d"; expect "10f control: the captured full run passes" 0 'journey 10/10, testflow 1/1, restart 1/1'
+# The header of a field plan's second table (cook-off build, 2026-12-23): its tests count too, though it has no Module column.
+printf '\n| Id | Test | Command |\n|---|---|---|\n| T-101 | Seven journeys | `node tests/journeys-e2e.js` |\n' >> "$d/docs/progress/TEST-PLAN.md"; verdict "$d"
+expect "10f a planned test in a table with no Module column, never run: fails and is counted" 1 'restart 1/1, other 0/1. T-101 has no record'
+expect "10f the remedy fits: journeys-run.js does not read that table" 1 'add the row to the Module table, or record that id through tests/lib.js'
+printf '%s' "$FULL" | grep -q "Run 'node bin/journeys-run.js" && bad "10f journeys-run.js advised for a table it does not read" || ok "10f journeys-run.js is not advised for it"
+# N/A rows: the shape mendixcli-app-rules.md asks for, cell text captured (fixtures/merged-brief/TEST-PLAN.md).
+d="$(mk pjna)"; printf '| T-03 | Orders | N/A — online-only web app (R-22 phone = responsive web) |  |\n' >> "$d/docs/progress/TEST-PLAN.md"; verdict "$d"; expect "10j an N/A row with its reason is not owed, and is counted" 0 'journey 1/1, lock 1/1, 1 N/A'
+printf '| T-04 | Orders | N/A |  |\n' >> "$d/docs/progress/TEST-PLAN.md"; verdict "$d"; expect "10j N/A without a reason is still owed" 1 'T-04 has no record'
+# Integrity runs: record() of project-bin/integrity-lib.js writes these lines, to its own file, with no test id.
+integ() { INTEGRITY_ROOT="$1" node -e 'const I=require(process.argv[1]);I.invariant("INV-5",process.argv[2]==="pass","fixture")' "$(cd "$(dirname "$SUT")/.." && pwd)/project-bin/integrity-lib.js" "$2" >/dev/null; }
+d="$(mk pjinteg)"; printf '| INV-5 | Orders | integrity |  |\n' >> "$d/docs/progress/TEST-PLAN.md"; verdict "$d"; expect "10k a planned invariant never run: fails" 1 'INV-5 has no record'
+integ "$d" fail; verdict "$d"; expect "10k its integrity result is read: a FAIL fails" 1 'integrity 0/1. INV-5: last run is FAIL'
+integ "$d" pass; verdict "$d"; expect "10k and the re-run that passes counts" 0 'lock 1/1, integrity 1/1'
+# The file is append-only: a result of before the last model change (GATE-LOG, 2026-11-09) neither fails nor proves.
+IR="$d/docs/integrity/results.jsonl"; old() { sed -E "s/\"t\":\"[^\"]*\"/\"t\":\"2026-11-0$1T08:00:00.000Z\"/; s/\"case\":/\"action\":\"Orders.ACT_Old$1\",\"case\":/"; }
+head -1 "$IR" | old 1 > "$IR.x"; tail -1 "$IR" >> "$IR.x"; cp "$IR.x" "$IR"; rm "$IR.x"
+grep -c '"pass":false.*' "$IR" | grep -qx 1 && grep -q 'ACT_Old1' "$IR" && ok "10k fixture: one old FAIL of a since-renamed action, one new PASS" || bad "10k fixture" "$(cat "$IR")"
+verdict "$d"; expect "10k an old FAIL of a renamed action, all re-run and passing: passes" 0 'lock 1/1, integrity 1/1'
+tail -1 "$IR" | old 2 > "$IR.x"; mv "$IR.x" "$IR"; verdict "$d"; expect "10k only a PASS from before the last model change: not run" 1 'integrity 0/1. INV-5 has no record in docs/integrity/results.jsonl since'
+d="$(mk pjchanged)"; echo changed > "$d/app/App.mpr"; verdict "$d"; expect "10g the .mpr changed and not committed: fails" 1 'the app changed after the pre-judge commit'
+g "$d" commit -qam fix; verdict "$d"; expect "10g app changed after the pre-judge commit: fails" 1 'the app changed after the pre-judge commit'
+setpj "$d" "pre-judge: works 9 of 9, ui 20 of 20, testing 3 of 3, 0 P1, commit 1a2b3c4"; verdict "$d"; expect "10g unknown pre-judge commit: fails and says how to deepen the clone" 1 "commit 1a2b3c4 is not in this repository (a shallow clone? 'git fetch --unshallow')"
+d="$(mk pjdocs)"; echo note > "$d/docs/progress/note.md"; g "$d" add -A; g "$d" commit -qm docs; verdict "$d"; expect "10g control: a docs commit after it passes" 0 'pre-judge gate passed'
+d="$(mk pjclaim)"; printf 'Tests: all green\n' > "$d/status.md"; verdict "$d"; expect "10h 'all green' without counts, all suites N/N: passes with a WARN" 0 "WARN 1 'all green' claim(s) without N/N per test-plan suite: status.md:1: Tests: all green"
+# Captured: the status line of a cook-off build at its Stage 6 close (2026-12-23), 3 of 100 planned tests failing.
+printf '**Now (2026-12-23, 04:25 UTC):** Stages P, 0, 2, 3 and 4 pass; Stage 1 is waived as the runbook prescribes. Stage 5, the build, is done. Stage 6: every test on the release packages is green (`docs/progress/STAGE6-CLOSE.md`).\n' > "$d/status.md"; verdict "$d"; expect "10h the captured 'every test ... is green' is named" 0 "WARN 1 'all green' claim(s) without N/N"
+printf 'Tests: all green: journey 1/1, lock 1/1\nNot all green yet on 11-08\n' > "$d/status.md"; verdict "$d"; expect "10h control: with counts, or negated, passes" 0 'pre-judge gate passed'
+printf 'All tests pass: journey 26/29\n' > "$d/status.md"; verdict "$d"; expect "10h 'all pass' over 26/29 is named" 0 'All tests pass: journey 26/29'
+while IFS= read -r l; do printf '%s\n' "$l" > "$d/status.md"; verdict "$d"; expect "10h claim: $l" 0 "WARN 1 'all green' claim(s) without N/N"; done <<'EOF'
+All tests green, no failures.
+Everything passes, no open defects
+All green; 3 defects open before release.
+12/23: all green
+Stage 6 of 6: all tests are **green**
+EOF
+while IFS= read -r l; do printf '%s\n' "$l" > "$d/status.md"; verdict "$d"; expect "10h no claim, or counted: $l" 0 'pre-judge gate passed'
+  case "$FULL" in *"claim(s)"*) bad "10h read as a claim: $l" "$OUT" ;; esac; done <<'EOF'
+12/23: all green: journey 1/1, lock 1/1
+Stage 5 of 6: all tests green: journey 1/1, lock 1/1
+All pages use the green brand accent
+All pages in the review pass are listed below
+The video waits until all tests pass
+Full Platform run: all specs pass except session 193 of 197
+EOF
+# Goals and headings (re-review of #129, 2026-12-23): whatever the wording check makes of them, they never fail the gate.
+while IFS= read -r l; do printf '%s\n' "$l" > "$d/status.md"; verdict "$d"; expect "10h never blocks: $l" 0 'pre-judge gate passed'; done <<'EOF'
+Goal: all tests green
+Next: rerun the two reds, get all tests green
+All green badges use the token
+EOF
+d="$(mk pjclaimshort)"; suite "$d" close-short; printf 'Tests: all green\n' > "$d/status.md"; verdict "$d"
+expect "10h a short suite fails, on the count" 1 'restart 0/1'; expect "10h and that FAIL names the claim" 1 "Also 1 'all green' claim(s) without N/N per test-plan suite: status.md:1: Tests: all green"
+d="$(mk pjcov)"; cp "$MC/../demo-coverage/pr-lean2.txt" "$d/docs/progress/demo-coverage.txt"; verdict "$d"; expect "10i captured coverage report with no fresh-start proof fails" 1 'not measured on a proven fresh start'
+sed -i.bak '2i\
+fresh start: yes — started 2026-12-16T10:00:00Z (time given by the caller), 0 test steps since
+' "$d/docs/progress/demo-coverage.txt"; verdict "$d"; expect "10i its VALID AT commit is not in this repository: fails" 1 'the demo-coverage.txt VALID AT commit 15caaf1 is not in this repository'
+sed -i.bak "s/VALID AT 15caaf1/VALID AT $(g "$d" rev-parse --short HEAD)/" "$d/docs/progress/demo-coverage.txt"; verdict "$d"; expect "10i control: measured on this build, the gate passes (empty lists stay the obligation's)" 0 'pre-judge gate passed'
+echo changed > "$d/app/App.mpr"; g "$d" commit -qam fix; setpj "$d" "pre-judge: works 9 of 9, ui 20 of 20, testing 3 of 3, 0 P1, commit $(g "$d" rev-parse --short HEAD)"
+verdict "$d"; expect "10i app changed since the coverage report: fails" 1 'the app changed after the demo-coverage.txt VALID AT commit'
 
 echo ""
 echo "SCORE: $PASS/$((PASS+FAIL))"

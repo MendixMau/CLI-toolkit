@@ -424,7 +424,7 @@ if [ -d "$LEDGER" ]; then
   # A BRD's ledger may be named after its file stem (F001-master-data), the stem's id part (F001) or
   # its "id" — the names coverage-check.sh itself accepts as the BRD's own (brd_is_self). The id
   # form was refused as "named after a BRD id that does not exist" in three of four field builds
-  # (field round 4: sampleappa, purchase-requests, dispute; the header even said <BRDID>.md).
+  # (field round 4: sampleappa, purchase-requests, sampleappe; the header even said <BRDID>.md).
   brd_keys() {
     local st; st="$(basename "$1" .brd.json)"
     printf '%s\n%s\n' "$st" "${st%%-*}"

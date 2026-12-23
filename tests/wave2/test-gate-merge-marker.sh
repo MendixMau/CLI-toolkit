@@ -57,6 +57,13 @@ for lay in . app apps/Hub multi; do
   done
   out=$(G all r1 2>&1); rc=$?
   [ $rc = 1 ] && ! has "$out" "GATE build" && ok "$lay: all stops at the check FAIL" || bad "$lay all (rc $rc)" "$out"
+  echo "not verified yet" > "$ad/mendix-merge-pending"; mv "$ad/modeler-merge-marker" "$WORK/held"  # bin/mendix-merge.sh's own note, the marker lost in a commit
+  for g in check build; do
+    out=$(G $g r1 2>&1); rc=$?
+    [ $rc = 1 ] && has "$out" "GATE $g FAIL: unresolved merge: $ad/mendix-merge-pending" && [ "$(printf '%s\n' "$out" | grep -c .)" = 1 ] \
+      && ok "$lay: mendix-merge-pending without the marker → $g FAIL in one line" || bad "$lay pending $g (rc $rc)" "$out"
+  done
+  rm "$ad/mendix-merge-pending"; mv "$WORK/held" "$ad/modeler-merge-marker"
   if [ "$lay" = multi ]; then
     rm "$ad/modeler-merge-marker"; cp "$FX/modeler-merge-marker" "$WORK/p/apps/Hub/"
     out=$(G check r1 2>&1); rc=$?

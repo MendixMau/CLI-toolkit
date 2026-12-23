@@ -105,6 +105,29 @@ node -e 'const fs=require("fs");const s=JSON.parse(fs.readFileSync(process.argv[
 out="$(node "$VID" "$WORK/pw.json" --validate 2>&1)"
 case "$out" in *Secret-Value-For-Fixture*) bad "V3 password printed" ;; *) ok "V3 password not printed" ;; esac
 
+# V4: no video before the pre-judge gate (build-judge.md). The refusal comes before Playwright is even looked up.
+VP="$WORK/vp"; mkdir -p "$VP/bin" "$VP/docs/progress" "$VP/docs/judge/video"; cp "$VID" "$VP/bin/"; : > "$VP/bin/mendix-gate.sh"
+cp "$FX/sampleappa.video-script.json" "$VP/docs/judge/video/script.json"
+may() { node -e 'const p=require("path"),v=require(process.argv[1]+"/bin/judge-video.js");process.stdout.write(v.notYet(process.argv[1],p.join(process.argv[1],"docs/judge/video/script.json"))||"may record")' "$VP"; }
+is() { case "$(may)" in "$2"*) ok "$1" ;; *) bad "$1: $(may)" ;; esac; }
+out="$(node "$VP/bin/judge-video.js" "$VP/docs/judge/video/script.json" 2>&1)"; rc=$?
+case "$rc:$out" in 2:*REFUSED*"no pre-judge line"*) ok "V4 no pre-judge line: refused, exit 2" ;; *) bad "V4 rc=$rc $out" ;; esac
+node "$VP/bin/judge-video.js" "$VP/docs/judge/video/script.json" --validate >/dev/null 2>&1 && ok "V4 --validate is not refused" || bad "V4 --validate refused"
+printf 'pre-judge: works 9 of 9, ui 16 of 20, testing 3 of 3, 0 P1, commit 1a2b3c4\n' > "$VP/docs/progress/STAGE6-CLOSE.md"; is "V4 ui 16 of 20: refused" "the pre-judge line in"
+printf 'pre-judge: works 9 of 9, ui 20 of 20, testing 3 of 3, 0 P1, commit 1a2b3c4\n' > "$VP/docs/progress/STAGE6-CLOSE.md"; is "V4 a commit this repository does not have: refused, says how to deepen" "the pre-judge line in docs/progress/STAGE6-CLOSE.md does not pass: its commit 1a2b3c4 is not in this repository (a shallow clone? git fetch --unshallow)"
+vg() { git -C "$VP" -c user.name=t -c user.email=t@t -c commit.gpgsign=false "$@"; }
+mkdir -p "$VP/app"; echo model > "$VP/app/App.mpr"; vg init -q; vg add -A; vg commit -qm release
+printf 'pre-judge: works 9 of 9, ui 20 of 20, testing 3 of 3, 0 P1, commit %s\n' "$(vg rev-parse --short HEAD)" > "$VP/docs/progress/STAGE6-CLOSE.md"
+vg add -A; vg commit -qm docs; is "V4 control: a passing line on the release commit, docs committed since, may record" "may record"
+echo changed > "$VP/app/App.mpr"; is "V4 app changed and not committed: refused" "the pre-judge line in docs/progress/STAGE6-CLOSE.md does not pass: the app was rebuilt since"
+vg commit -qam fix; is "V4 app rebuilt since the pre-judge: refused" "the pre-judge line in docs/progress/STAGE6-CLOSE.md does not pass: the app was rebuilt since"
+rm "$VP/docs/progress/STAGE6-CLOSE.md"; cp "$FX/sampleappa.judge.json" "$VP/docs/judge/judge.json"
+vg add -A; vg commit -qm merged
+is "V4 an older judge's report (captured judge.json) merged into the build: refused" "no pre-judge line"
+node -e 'const fs=require("fs"),f=process.argv[1],j=JSON.parse(fs.readFileSync(f,"utf8"));j.commit=process.argv[2];fs.writeFileSync(f,JSON.stringify(j))' "$VP/docs/judge/judge.json" "$(vg rev-parse HEAD)"
+is "V4 the judge of this commit, ui/works/testing graded: may record" "may record"
+rm "$VP/docs/judge/judge.json"; printf '# P\n\nBuild type: poc\n' > "$VP/PROJECT.md"; is "V4 a POC has no Stage 6 gate: may record" "may record"
+
 # A1: the port/password block is written once and replaced on a second write; the package's own lines stay.
 APP="$TK/project-bin/judge-app.sh"
 cp "$FX/sampleappb-package-Default.conf" "$WORK/Default.conf"

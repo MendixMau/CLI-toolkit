@@ -1,6 +1,6 @@
 7 of 14 brand tokens seen in the running app (computed styles, 5 of 5 apps, 2026-12-09 15:20 UTC) — sidebar PASS, body background PASS, primary button FAIL (darkened)
 
-# Does the design reach the app — card dispute orchestration (5 apps)
+# Does the design reach the app — card sampleappe (5 apps)
 
 Yardstick: `design/brand.md` (palette 11 tokens + typography: font family, body size + radius = 14). The brand is written
 into each app's `theme/web/custom-variables.scss` by `bin/apply-theme.sh` (block appended at line ~606, `:root` CSS custom

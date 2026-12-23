@@ -82,6 +82,8 @@ mkp one; echo run-tests-none > "$P/apps"; go Desk
 [ $rc = 2 ] && [ "$log" = "Desk test FAULT" ] && ! grep -q run-tests "$P/calls" && ok "W13 (apps) that does not say saved is not a yes: exit 2" || bad "W13 rc $rc log $log" "$out"
 mkp two; : > "$P/app/modeler-merge-marker"; go Desk
 [ $rc = 1 ] && [ "$log" = "Desk test FAIL" ] && [ ! -s "$P/calls" ] && ok "W14 an unresolved merge: FAIL, nothing run" || bad "W14 rc $rc" "$out"
+mkp two; : > "$P/app/mendix-merge-pending"; go Desk
+[ $rc = 1 ] && [ "$log" = "Desk test FAIL" ] && [ ! -s "$P/calls" ] && ok "W14b bin/mendix-merge.sh's open merge: FAIL, nothing run" || bad "W14b rc $rc" "$out"
 mkp one; : > "$P/slow"; go Desk
 [ $rc = 0 ] && [ "$(starts)" = 1 ] && grep -q '^(app-status)' "$P/calls" && ok "W15 a start that answers (in-progress ...) is waited for, not sent again" || bad "W15 rc $rc starts $(starts)" "$out"
 # A git pull under a running server: the server does not know a testflow the files hold, and ran the others (field: a

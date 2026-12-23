@@ -365,6 +365,25 @@ keeps mine's side of each; hint: open the project in Studio Pro to resolve them"
 exits 0 with "0 errors". (The same merge without overlapping changes exits 0, "Merged theirs into …", with both sides
 kept.)
 
+**0.9.0-beta (2026-12-23): still present**, and it loses more than the conflicting value. On copies of a blank 11.18 app, `mendix
+legacy merge base/Shop.mpr mine/Shop.mpr theirs/Shop.mpr`:
+
+| Both sides | Exit | Result |
+|---|---|---|
+| add a module of their own | 0 | both kept |
+| add a menu item to the Responsive menu | 0 | both kept |
+| map a new module role to the user role `User` | 2 | ProjectSecurity stays mine: theirs' mapping is gone |
+| the same, and theirs also sets the security level and adds a user role | 2 | those two are gone as well, though mine never touched them |
+| set the default of one constant | 2 | mine's value |
+| mine removes a constant, theirs changes its default | 129 | "Unit … can't be stored in Documents of …: the container … doesn't hold it in Documents. Nothing was written." |
+
+The output names no lost item ("Conflicts found during merging. Please resolve them by opening the project in Studio Pro."); `-v`
+gives the unit's id and "ManualResolutionRequired". `mendix app check` exits 0 with 0 errors after each exit 2. The marker is still
+written, but the blank app's `.gitignore` lists it, so a commit drops it. 0.9 has `(conflict-values element property)`
+and `(resolve-conflict! element property side)`; `(conflict-values 'MyFirstModule.Note 'defaultValue)` answers `#f` on such a
+result, while the `.mpr` still records the conflict (`Unit.ContentsConflicts`). Our workaround: `project-bin/mendix-merge.sh`
+compares the result with the three inputs and names what is missing.
+
 **Expected.** Is this intended? Could the merge leave the model in a state that `mendix check` reports (for example
 while the marker file exists), or could the CLI offer forms to resolve a conflict, such as keep mine, keep theirs?
 

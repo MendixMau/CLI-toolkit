@@ -4,7 +4,7 @@
 # The Stage 3 design-system floor (bin/lib/ds-floor.sh): token groups, not lines, on captured ds.css
 # files (fixtures/ds-floor/CAPTURE.md), owed by the register's Stage 3 sign-off date, never by the
 # file's own date.
-#   D1-D3  groups: x1-nobar fails status colours, x4-lean2 numeric alignment; kyb, plantops, pr pass
+#   D1-D3  groups: x1-nobar fails status colours, x4-lean2 numeric alignment; kyb, sampleappd, pr pass
 #   D4-D8  Stage 3 gate: owed when not signed off yet or signed off on/after the rule date; a project
 #          signed off before it is not owed, even after a token edit in Stage 5; the waiver works
 # Positive control: D4 FAILs Stage 3 on a design system that passes Stage 3 on main.
@@ -24,7 +24,7 @@ echo "== D1-D3: token groups on captured design systems =="
 dsf() { local d="$WORK/ds-$1"; mkdir -p "$d"; cp "$FX/$1.ds.css" "$d/ds.css"; bash "$TK/bin/lib/ds-floor.sh" "$d"; }
 case "$(dsf x1-nobar)" in FAIL*"status-colours(4 of 6"*) ok "D1 x1-nobar: status colours 4 of 6" ;; *) bad "D1" "$(dsf x1-nobar)" ;; esac
 case "$(dsf x4-lean2)" in FAIL*"numeric-alignment"*) ok "D2 x4-lean2: no numeric alignment rule" ;; *) bad "D2" "$(dsf x4-lean2)" ;; esac
-for b in kyb plantops purchase-requests; do case "$(dsf $b)" in PASS*) ok "D3 $b passes" ;; *) bad "D3 $b" "$(dsf $b)" ;; esac; done
+for b in kyb sampleappd purchase-requests; do case "$(dsf $b)" in PASS*) ok "D3 $b passes" ;; *) bad "D3 $b" "$(dsf $b)" ;; esac; done
 
 echo "== D4-D8: the Stage 3 gate, owed by the sign-off =="
 # mk <name> <ds.css> [register rows file]: a Stage 3 project with every artifact present.

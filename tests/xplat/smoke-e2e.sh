@@ -58,6 +58,7 @@ s_cli() {
 
 s_init() {
   bash "$ROOT/bin/init-project.sh" "$P" --blank Smoke || return 1
+  echo "Waived stage 4: smoke test, one row and no plan" >> "$P/PROJECT.md"   # row.sh refuses a first script without a plan
   ls "$P"/app/*.mpr && [ -x "$P/bin/row.sh" ] && [ -x "$P/bin/mendix-gate.sh" ]
 }
 
