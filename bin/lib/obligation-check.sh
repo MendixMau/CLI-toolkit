@@ -522,6 +522,8 @@ _ob_built_scope() {
 
 # _ob_first <n> — stdin lines as "a, b, c", at most n of them, then "+k more".
 _ob_first() { awk -v n="$1" 'NR <= n { o = o (NR > 1 ? ", " : "") $0 } END { if (NR > n) o = o ", +" (NR - n) " more"; print o }'; }
+# _ob_pages_in <pages> <modules> → the Module.Page lines whose module is in the list.
+_ob_pages_in() { printf '%s\n' "$1" | awk -F. -v u="$(printf '%s' "$2" | tr '\n' ' ')" 'BEGIN { n = split(u, a, " "); for (i = 1; i <= n; i++) M[a[i]] = 1 } $1 in M'; }
 
 # Does the artifact exist for this unit? Echoes the file that discharges it, or nothing.
 _ob_find() {
@@ -1114,12 +1116,13 @@ _OB_WFM_SINCE="2026-12-10"
 # _ob_supplied_protos <root> → "<dir relative to root>/ (<n> html)" per folder, comma-separated, that holds html
 # and is named prototype(s) or mockup(s), a suffix allowed (prototypes-v2): at the root, in app/, design/ or docs/,
 # or anywhere two levels into sources/; nothing when there is none.
+# -mindepth 1: a project root that is itself named prototype-x is not a supplied folder.
 _OB_PROTO_RE='([Pp]rototypes?|[Mm]ockups?)([-_ ][^/]*)?'
 _ob_proto_dirs() {
   local d a
   for a in "$1" "$1/app"; do
-    for d in "$a" "$a/design" "$a/docs"; do [ -d "$d" ] && find -L "$d" -maxdepth 1 -type d \( -iname 'prototype*' -o -iname 'mockup*' \); done
-    [ -d "$a/sources" ] && find -L "$a/sources" -maxdepth 3 -type d \( -iname 'prototype*' -o -iname 'mockup*' \)
+    for d in "$a" "$a/design" "$a/docs"; do [ -d "$d" ] && find -L "$d" -mindepth 1 -maxdepth 1 -type d \( -iname 'prototype*' -o -iname 'mockup*' \); done
+    [ -d "$a/sources" ] && find -L "$a/sources" -mindepth 1 -maxdepth 3 -type d \( -iname 'prototype*' -o -iname 'mockup*' \)
   done | grep -iE "/$_OB_PROTO_RE\$"
 }
 _ob_supplied_protos() {
@@ -1933,8 +1936,14 @@ mxtk_obligations_report() {
       if [ "$floor" = 1 ]; then
         printf 'Obligation %-10s   PAGES: %s (%s)\n' "$ob" "$(printf '%s\n' "$_OB_BUILT_PAGES" | _ob_first 40)" "$unseen"
       elif [ -n "$unplanned" ]; then
-        printf 'Obligation %-10s   PAGES WITHOUT A MODULE BRIEF: %s — created by scripts/*.scm in a module with no architecture/modules/<Module>/ folder, so it owes every module row: write its brief (skills/module-brief.md), or --waive <row>/<Module> --reason "..." (%s)\n' \
-          "$ob" "$(printf '%s\n' "$_OB_SCM_PAGES" | awk -F. -v u="$(printf '%s' "$unplanned" | tr '\n' ' ')" 'BEGIN { n = split(u, a, " "); for (i = 1; i <= n; i++) M[a[i]] = 1 } $1 in M' | _ob_first 40)" "$unseen"
+        # A template module's page (Administration.Account_Overview) owes the module rows, never a brief.
+        local un_own un_tpl
+        un_own="$(printf '%s\n' "$unplanned" | grep -vxE "$_OB_TEMPLATE_MODULES" || true)"
+        un_tpl="$(printf '%s\n' "$unplanned" | grep -xE "$_OB_TEMPLATE_MODULES" || true)"
+        [ -n "$un_own" ] && printf 'Obligation %-10s   PAGES WITHOUT A MODULE BRIEF: %s — created by scripts/*.scm in a module with no architecture/modules/<Module>/ folder, so it owes every module row: write its brief (skills/module-brief.md), or --waive <row>/<Module> --reason "..." (%s)\n' \
+          "$ob" "$(_ob_pages_in "$_OB_SCM_PAGES" "$un_own" | _ob_first 40)" "$unseen"
+        [ -n "$un_tpl" ] && printf 'Obligation %-10s   PAGES IN A TEMPLATE MODULE: %s — created by scripts/*.scm: LOOK/journeys owed; no brief owed; or --waive <row>/<Module> --reason "..." (%s)\n' \
+          "$ob" "$(_ob_pages_in "$_OB_SCM_PAGES" "$un_tpl" | _ob_first 40)" "$unseen"
       fi
       [ -n "$unread" ] && printf 'Obligation %-10s   NOTE — page(s) not counted: %s\n' "$ob" "$unread"
     fi

@@ -36,6 +36,10 @@ mkdir -p "$P/architecture/modules/Base" "$P/architecture/modules/Catalog" "$P/ar
 O="$(ob)"
 has "a module with pages and no brief is owed beside the briefed ones" "$(row "$O" sweep)" "0 of 4 discharged; NOT DONE: Base Catalog Orders Shop"
 has "only the unbriefed module's pages are listed" "$O" "PAGES WITHOUT A MODULE BRIEF: Orders.Line_Edit, Orders.Order_Edit —"
+printf "(create-page! 'Administration 'Account_Overview 'L)\n" > "$P/scripts/99.scm"; O="$(ob)"
+has "a template module's page is not told to write a brief" "$O" "PAGES IN A TEMPLATE MODULE: Administration.Account_Overview — created by scripts/*.scm: LOOK/journeys owed; no brief owed"
+has "nor listed among the unbriefed" "$O" "PAGES WITHOUT A MODULE BRIEF: Orders.Line_Edit, Orders.Order_Edit —"
+rm "$P/scripts/99.scm"
 printf 'Waived obligation look/Orders: seen by the client\n' >> "$P/PROJECT.md"
 hasnt "a waiver takes the module off the row" "$(row "$(ob)" look | grep PENDING)" "Orders"
 
@@ -126,6 +130,9 @@ rm "$P/design/wireframes/PAGE-MAP.tsv"; printf 'Waived obligation prototype-look
 has "the map can be waived" "$(row "$(ob)" prototype-look)" "N/A"
 mkp noproto; mkdir -p "$P/prototypes"; echo notes > "$P/prototypes/README.md"
 has "a folder with no html is no prototype" "$(row "$(ob)" prototype-look)" "N/A"
+
+mkp prototype-x; mkdir -p "$P/docs"; echo x > "$P/docs/guide.html"
+has "a project directory named prototype-x is not itself a supplied prototype" "$(row "$(ob)" prototype-look)" "N/A"
 
 echo "== #44: the empty RESUME.md =="
 mkp resume; mkdir -p "$P/docs/progress"; cp "$FX/45-module-name-and-removal.scm" "$P/scripts/45.scm"
