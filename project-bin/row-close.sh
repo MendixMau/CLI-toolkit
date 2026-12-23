@@ -12,7 +12,7 @@
 #             name, nothing else: never `git add -A`, and what others have staged stays staged and out of the commit.
 # <what> is --note, else the plan's Produces cell. -m adds a paragraph (a CR id, an attribution line); repeat it for more.
 #
-# <row> is the plan's id, or the name of one of its scripts.
+# <row> is the plan's id, or the name of one of its scripts (refused when more than one row lists that script).
 #   bin/row-close.sh 04 scripts/04.scm app/App.mpr app/mprcontents docs/progress/GATE-LOG.tsv
 #
 # RUN IT AGAIN: a row that is closed and committed changes nothing, exit 0; with a new --note it gets one more TIMELOG line,
@@ -91,16 +91,17 @@ if [ -f "$plan" ]; then
         if (!pr && h ~ /^produce/) pr = i }
       next }
     id && kd && bare(c[id]) != "" {
-      hit = same(bare(c[id]), r); if (!hit && alt != "") next
+      hit = same(bare(c[id]), r)
       step = c[sp]; list = ""
       while (match(step, /[A-Za-z0-9._\/-]+\.scm/)) { s = substr(step, RSTART, RLENGTH - 4); sub(/^.*\//, "", s); list = list " " s; step = substr(step, RSTART + RLENGTH) }
       if (!hit && index(list " ", " " r " ") == 0) next   # `01-ticket`, a script of row 01, is that row
       w = bare(c[pr ? pr : sp]); gsub(/\001\001/, "|", w); gsub(/[`*]/, "", w)
       o = bare(c[id]) "\n" NR "\n" (st && st < n ? st : 0) "\n" (st && st < n ? bare(c[st]) : "") "\n" bare(c[kd]) "\n" w "\n" list
-      if (hit) { alt = o; exit }
-      alt = o }
-    END { if (alt != "") print alt }' > "$tmp/row"
+      if (hit) { alt = o; many = 0; exit }
+      many++; ids = ids (ids == "" ? "" : ", ") bare(c[id]); alt = o }
+    END { if (many > 1) print "\n" ids; else if (alt != "") print alt }' > "$tmp/row"
   { IFS= read -r pid; IFS= read -r line; IFS= read -r col; IFS= read -r state; IFS= read -r kind; IFS= read -r what; IFS= read -r scripts; } < "$tmp/row"
+  [ -n "$pid" ] || [ -z "$line" ] || refuse "$row is a script of more than one row: $line" "Close it by its row id."
   [ -n "$line" ] || refuse "it is not a row of $plan (| # | Kind | Step | ... | State |)" "Add the row to the plan first."
   row="$pid"   # the plan's spelling: `4` closes row 04
 fi
@@ -257,7 +258,7 @@ g ls-files --others --exclude-standard -- "${all[@]}" > "$tmp/new"
 lit=(); for p in "${all[@]}"; do lit+=(":(literal)$p"); done   # not --literal-pathspecs: git hands that on to the hooks, whose own globs then match nothing
 args=(-m "$subject" -m "$trailer"); for e in ${extra[@]+"${extra[@]}"}; do args+=(-m "$e"); done   # -m last: an attribution line stays a git trailer
 if { [ ! -s "$tmp/new" ] || each_new add -N; } > "$tmp/out" 2>&1 && git commit -q "${args[@]}" -- "${lit[@]}" >> "$tmp/out" 2>&1; then
-  cat "$tmp/out"; echo "row-close: row $row closed, commit $(git rev-parse --short HEAD), $(git show --name-only --format= HEAD | grep -c .) file(s)"; exit 0
+  cat "$tmp/out"; echo "row-close: $([ "$added" = 1 ] && echo "note on row $row added" || echo "row $row closed"), commit $(git rev-parse --short HEAD), $(git show --name-only --format= HEAD | grep -c .) file(s)"; exit 0
 fi
 undo; cat "$tmp/out" >&2
 echo "row-close: git did not commit (above); the log and the plan are back as they were, row $row is not closed. Fix that and run it again." >&2; exit 1

@@ -97,8 +97,12 @@ rc_ 03 scripts/03-domain.scm $model $GL; t "a check after an older build: the me
 git -C "$d" reset -q --soft HEAD~1; rc_ 03 scripts/03-domain.scm $model $GL
 t "logged and marked but never committed: this run commits it" eval '[ $rc = 0 ] && has "row 03 closed, commit" && [ "$(grep -c "^| 03 " "$d/docs/progress/TIMELOG.md")" = 1 ] && [ -z "$(git -C "$d" status --porcelain)" ]'
 work 05-masterdata; rc_ 03 --note "Module done: 3 of 3 pages" scripts/05-masterdata.scm
-t "a new --note on a closed row: one more TIMELOG line, committed alone, next row's work left out" eval '[ $rc = 0 ] && grep -q "Module done: 3 of 3 pages |$" "$d/docs/progress/TIMELOG.md" && [ "$(files)" = "docs/progress/TIMELOG.md " ] && [ "$(grep -c "^| 03 " "$d/docs/progress/METRICS.md")" = 1 ]'
+t "a new --note on a closed row: one more TIMELOG line, committed alone, next row's work left out" eval '[ $rc = 0 ] && has "note on row 03 added, commit" && ! has "row 03 closed" && grep -q "Module done: 3 of 3 pages |$" "$d/docs/progress/TIMELOG.md" && [ "$(files)" = "docs/progress/TIMELOG.md " ] && [ "$(grep -c "^| 03 " "$d/docs/progress/METRICS.md")" = 1 ]'
 s="$(snap)"; rc_ 03 --note "Module done: 3 of 3 pages"; t "the same note again: nothing changed" eval '[ $rc = 0 ] && has "nothing changed" && [ "$(snap)" = "$s" ]'
+mk shared app; replan awk '{ print } /^\| 03 / { sub(/^\| 03 /, "| 03b "); print }'; git -C "$d" commit -qam plan; work 03-domain; gate 03-domain; s="$(snap)"
+rc_ 03-domain scripts/03-domain.scm $model $GL; t "a script two open rows list: refused by its name, both rows named, neither marked" eval '[ $rc = 1 ] && has "more than one row: 03, 03b" && has "by its row id" && [ "$(state 03)$(state 03b)" = " not built  not built " ] && [ "$(snap)" = "$s" ]'
+rc_ 03b scripts/03-domain.scm $model $GL; t "by its row id: that row closes, the other stays open" eval '[ $rc = 0 ] && [ "$(state 03)$(state 03b)" = " not built  built " ]'
+s="$(snap)"; rc_ 03-domain --note late; t "one of them closed: still refused, no note lands anywhere" eval '[ $rc = 1 ] && has "more than one row" && [ "$(snap)" = "$s" ]'
 echo "== rows without a gate, unknown rows, paths =="
 rc_ 04; t "a PROVE row without a result: refused" eval '[ $rc = 1 ] && has "a PROVE row has no gate run" && has "--note"'
 rc_ 04 --note "5 of 5 roles | matrix"; t "with it: closed; a | in the note stays one cell" eval '[ $rc = 0 ] && [ "$(state 04)" = " built " ] && grep -qF "| PROVE | 5 of 5 roles \\| matrix |" "$d/docs/progress/TIMELOG.md"'
