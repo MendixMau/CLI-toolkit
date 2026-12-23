@@ -34,11 +34,12 @@
 # fails (verified on 11.16, 2026-11-05: an apply of add-entity!, save!, then a failing form left the entity saved).
 # PLAN BEFORE BUILD (issue #41: a build of four apps went from init to the first model code with no plan, design or brief):
 # `apply` and `body` refuse the FIRST model script (exit 2, nothing on stdout) until `gate-check.sh <p> build-ready`
-# passes. That gate runs live here, so files written by hand count. Never refused: a project with an applied row (a PASS
+# passes. That gate runs live here, so files written by hand count; its last PASS (.mpr-snapshots/.build-ready-pass) is
+# reused until a file or folder in the project, or the gate itself, is newer (plan_stamp_ok). Never refused: a project with an applied row (a PASS
 # in GATE-LOG.tsv that names a script in scripts/, or a commit that changed the .mpr together with one), PROJECT.md with
 # `Adopted at stage: 5` or later, `Waived stage 4: <reason>`, `Build type: poc`, or an existing-app or a-la-carte entry
 # mode. `lint` and `dry` write nothing and always run. No toolkit clone found, or no verdict from it: one warning, and it
-# goes on. NOT covered: a script typed straight into mcp__mendix__apply, which never passes this file.
+# goes on. The MCP route is covered through `body`; a raw mcp__mendix__apply that skips `row.sh body` is not.
 # Exit: 0 ok · 1 the script or the gate failed · 2 could not run, or refused.
 root=$(cd "$(dirname "$0")/.." && pwd)
 . "$(dirname "$0")/mendix-bin.sh"; resolve_mendix_bin || true
@@ -59,9 +60,12 @@ restore_model() {
 rows_applied() {
   _gl="$root/docs/progress/GATE-LOG.tsv"
   if [ -f "$_gl" ]; then  # field logs: `Hub:hub-01-module` for hub-01-module.scm, `01` and `core-04` for 01-core.scm, 04-pages.scm
-    for _id in $(awk -F'\t' 'NR > 1 && $3 != "test" && $4 == "PASS" { sub(/^.*:/, "", $2); if ($2 !~ /^[A-Za-z0-9._-]*[0-9][A-Za-z0-9._-]*$/ || s[$2]++) next
+    for _id in $(awk -F'\t' 'NR > 1 && $3 != "test" && $4 == "PASS" { sub(/^.*:/, "", $2); if ($2 !~ /^[A-Za-z0-9._-]+$/ || s[$2]++) next
       print $2; if (sub(/^.*-/, "", $2) && $2 ~ /^[0-9]/) print $2 }' "$_gl"); do
-      for _sf in "$root/scripts/$_id".scm "$root/scripts/$_id"[!A-Za-z0-9]*.scm "$root"/scripts/*/"$_id".scm "$root"/scripts/*/"$_id"[!A-Za-z0-9]*.scm; do [ -f "$_sf" ] && return 0; done
+      for _d in "$root/scripts" "$root"/scripts/*/; do for _p in "" done-; do  # done-: the rename done-drift-check.sh asks for
+        [ -f "$_d/$_p$_id.scm" ] && return 0
+        case "$_id" in *[0-9]*) for _sf in "$_d/$_p$_id"[!A-Za-z0-9]*.scm; do [ -f "$_sf" ] && return 0; done ;; esac
+      done; done
     done
   fi
   git -C "$root" log --name-status --format=tformat:@ -- '*.mpr' '*.scm' 2>/dev/null | awk '
@@ -69,6 +73,16 @@ rows_applied() {
     /^M.*\.mpr"?$/ { m = 1 }  /^[AMR].*scripts\/.*\.scm"?$/ { s = 1 }
     m && s { f = 1 }
     END { exit !f }'
+}
+# plan_stamp_ok: 0 when gate-check.sh's last build-ready PASS still holds: nothing it could read (every file and folder but
+# git, the model, build output, row scripts and gate logs) nor the gate itself is newer than its stamp. A folder's time
+# moves when a file in it is added or deleted. An unrelated newer file only costs one more gate run.
+plan_stamp_ok() {
+  _st="$root/.mpr-snapshots/.build-ready-pass"; [ -f "$_st" ] || return 1
+  [ -z "$(find "$tk/bin/gate-check.sh" "$tk/bin/lib" -newer "$_st" -print 2>/dev/null | head -1)" ] || return 1
+  [ -z "$(find "$root" \( -name .git -o -name .mpr-snapshots -o -name node_modules -o -name mprcontents -o -name .mendix-cache \
+    -o -name theme-cache -o -name deployment -o -path "$root/scripts" -o -path "$root/docs/progress" \) -prune \
+    -o ! -name '*.mpr' ! -name '*.lock' -newer "$_st" -print 2>/dev/null | head -1)" ]
 }
 # plan_guard: 0 = go on; 1 = refused, with one message on stderr.
 plan_guard() {
@@ -78,21 +92,30 @@ plan_guard() {
   if [ ! -f "$tk/bin/gate-check.sh" ] || [ ! -f "$tk/project-bin/_position.sh" ]; then
     echo "row: warning: plan not checked, no toolkit clone found (set MXTK_ROOT, or the 'Toolkit root' row in CLAUDE.local.md)" >&2; return 0
   fi
-  pos=$(bash -c '. "$1/project-bin/_position.sh" && mxtk_pos_read "$2" && echo "$POS_BUILD ${POS_ENTRY:-none} ${POS_ADOPTED:-none} $POS_WAIVED4"' _ "$tk" "$root" 2>/dev/null)
-  set -- $pos  # $1 build type, $2 entry mode, $3 adopted at, $4 stage 4 waived
+  # the register gate-check.sh would write to: PROJECT.md, or analysis/<name>/PROJECT.md in a project without one
+  pos=$(bash -c '. "$1/project-bin/_position.sh"; d=$2; [ -f "$d/PROJECT.md" ] || { . "$1/bin/lib/decision-register.sh"; mxtk_register_locate "$d"; case "$REGISTER" in */PROJECT.md) d=${REGISTER%/*} ;; esac; }
+    mxtk_pos_read "$d" && echo "$POS_BUILD ${POS_ENTRY:-none} ${POS_ADOPTED:-none} $POS_WAIVED4 $POS_REG"' _ "$tk" "$root" 2>/dev/null)
+  set -- $pos  # $1 build type, $2 entry mode, $3 adopted at, $4 stage 4 waived, $5 a register exists
   case "${1:-}|${2:-}|${3:-}|${4:-}" in "poc|"*|*"|existing-app-change|"*|*"|a-la-carte|"*|*"|"[567]"|"*|*"|1") return 0 ;; esac
+  [ "${5:-}" = 1 ] && plan_stamp_ok && return 0
   bro=$(bash "$tk/bin/gate-check.sh" --no-html "$root" build-ready 2>&1); brc=$?
   case "$bro" in *"BUILD-READY: "*) ;; *) echo "row: warning: plan not checked, gate-check.sh gave no build-ready verdict (exit $brc)" >&2; return 0 ;; esac
   [ $brc -ne 0 ] || return 0
   {
-    echo "row: REFUSED: '$r' would be the first model script of this project, and it is not build-ready. Missing:"
+    echo "row: REFUSED: no applied row found in this project ('$r' would be the first), and it is not build-ready. Missing:"
     printf '%s\n' "$bro" | grep -E '^ *✗|^Gate (BLOCKED|NOT EVALUATED)'
+    if [ "${5:-}" = 0 ]; then
+      echo "There is no PROJECT.md. Run this first; the commands below write to it:"
+      echo "  \"$tk/bin/init-project.sh\" \"$root\""
+    fi
     echo "Fix: do Stages 0-4 (skills/conversion-runbook.md in the toolkit), run this until it passes, then run row.sh again:"
     echo "  \"$tk/bin/gate-check.sh\" \"$root\" build-ready"
     if [ "${2:-}|${3:-}" = "none|none" ]; then
       echo "No entry mode is declared yet. Ask the user, then (a demo is --mode poc, which owes no plan):"
       echo "  \"$tk/bin/kickoff.sh\" \"$root\" --mode <poc|requirements-driven|migration|change> --by <name>"
     fi
+    echo "Or, when this build is already under way (rows applied that the logs and git do not show), record that:"
+    echo "  \"$tk/bin/gate-check.sh\" \"$root\" --adopt 5 --reason \"<what is built>\""
     echo "Or, when the user decides to build without a plan, record that in PROJECT.md:"
     echo "  \"$tk/bin/gate-check.sh\" \"$root\" --waive 4 --reason \"<why>\""
   } >&2
@@ -101,7 +124,7 @@ plan_guard() {
 RUN=${MX_RUN:-run-${L:-lisp}}; LINT=${MX_LINT:-check-${L:-lisp}}
 if command -v find_project_mpr >/dev/null 2>&1; then mpr=$(find_project_mpr "$root"); else mpr=${MENDIX_PROJECT:-$(ls "$root"/*.mpr "$root"/app/*.mpr 2>/dev/null | head -1)}; fi  # an older, project-edited mendix-bin.sh lacks find_project_mpr
 what=${1:-}; r=${2:-}
-[ -n "$what" ] && [ -n "$r" ] || { sed -n '2,42p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+[ -n "$what" ] && [ -n "$r" ] || { sed -n '2,43p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 if [ "$what" = trailer ]; then
   plan="$root/architecture/build-plan.md"
   [ -f "$plan" ] || { echo "row: no $plan; no trailer" >&2; exit 1; }
