@@ -183,6 +183,15 @@ Naming: `ESP_<Purpose>`.
 "End the workflow from inside a branch" is not expressible; end the branch and model global
 cancellation as an interrupting event sub-process (§3). Before flagging a missing split, read the workflow back (server skill `mendix-workflows`).
 
+**Ad-hoc sub-process (public beta, from Mendix 11.18).** Its activities run independently, in any order,
+as often as needed, or not at all, so the order of the flow no longer enforces a business rule. Before
+you use one, write the invariants down (who may act, four-eyes, which outcomes are allowed in which
+state) and enforce each one in the task logic or its access rules, not in the shape. It is off by default
+(a Studio Pro preference; with it off, a model that holds one gives consistency errors), and it is not
+tried on the Mendix CLI: probe the form and a build before a design depends on it. Sources:
+[release notes](https://docs.mendix.com/releasenotes/studio-pro/11.18/),
+[Ad-Hoc Sub-Processes](https://docs.mendix.com/refguide/workflow-ad-hoc-sub-processes/).
+
 ## 5. Outcomes
 
 - A single- or multi-user task always has **≥ 1** outcome; a parallel split **≥ 2**. A request
@@ -504,7 +513,8 @@ between people, this decides how many workflows exist and who each task targets.
 | Data object / input / output / store | **Workaround**: domain entity + workflow parameter | the context entity |
 | **Event-based gateway** | **NOT SUPPORTED** | redesign |
 | **Complex gateway** | **NOT SUPPORTED** | redesign |
-| **Embedded / transaction / ad-hoc subprocess** | **NOT SUPPORTED** | redesign |
+| **Embedded / transaction subprocess** | **NOT SUPPORTED** | redesign |
+| **Ad-hoc subprocess** | **Beta from Mendix 11.18**; before that **NOT SUPPORTED** | write the invariants first (§4), else redesign |
 | **Terminate end event** | **NOT SUPPORTED** | redesign. The platform's own statement of the hole §4 describes |
 | **Multiple / multiple-parallel events** (all variants) | **NOT SUPPORTED** | redesign |
 | **Group artifact** | **NOT SUPPORTED** | drop; it carries no behaviour |
