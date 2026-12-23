@@ -114,8 +114,10 @@ READY = {"jsonrpc": "2.0", "method": "notifications/initialized"}
 
 
 # Forms with a `!` that do not change the app's model. Saving, undoing and merging stay allowed: work that is there must not be lost.
-NOT_MODEL = set("""set! save! undo! redo! checkpoint! create-branch! use-branch! merge-branch! delete-branch! open-app! use-app!
-close-app! start-app! stop-app! run-tests! run-microflow! check-build! save-app-data! restore-app-data!""".split())
+# branch! and merge! are the names before Mendix CLI 0.0.11.
+NOT_MODEL = set("""set! save! undo! redo! checkpoint! create-branch! branch! use-branch! merge-branch! merge! delete-branch! open-app! use-app!
+close-app! start-app! stop-app! run-tests! run-microflow! check-build! save-app-data! restore-app-data! remove-app-data!
+export-package!""".split())
 plan_ok = False
 
 
