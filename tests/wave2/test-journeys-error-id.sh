@@ -42,7 +42,7 @@ run() {
   out="$(cd "$P" && node run.js 2>&1)"
 }
 field() { node -e 'const r = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8").trim().split("\n").pop()); const v = r[process.argv[2]]; console.log(v === undefined ? "(none)" : v)' "$P/tests/results-steps.jsonl" "$1"; }
-D="$FX/dialog-11.18.html"; LOGD="$FX/runtime-dialog.log"
+D="$FX/dialog-11.18.html"; LOGD="$FX/runtime-dialog.log.txt"
 sed 's#<span class="mx-dialog-footer-note"[^>]*>[^<]*</span>##' "$D" > "$WORK/no-id.html"
 grep -q 'Error ID' "$WORK/no-id.html" && bad "E0 the fixture without an ID still has one"
 
@@ -59,10 +59,10 @@ printf '%s\n' "$out" | grep -q '^  Error ID 91211df1 in .mendix-cache/cli/run/ru
 
 echo "== E4-E6: the right entry, and none =="
 sed 's/91211df1/4568dfff/' "$D" > "$WORK/second.html"
-run two app "$FX/runtime-two-errors.log" "$WORK/second.html" "return false;"
+run two app "$FX/runtime-two-errors.log.txt" "$WORK/second.html" "return false;"
 printf '%s\n' "$out" | grep -q '^    2026-12-23 15:27:14.146 ERROR - Connector: \[Error ID: 4568dfff\]' && ! printf '%s\n' "$out" | grep -q '5e905e40' \
   && ok "E4 two errors in the log: only the entry of this dialog's ID" || bad "E4" "$out"
-run other app "$FX/runtime-two-errors.log" "$D" "return false;"
+run other app "$FX/runtime-two-errors.log.txt" "$D" "return false;"
 printf '%s\n' "$out" | grep -q "^  Error ID 91211df1: not in app/.mendix-cache/cli/run/runtime.log; read (app-log 'error)" && [ "$(field errorLog)" = "(none)" ] \
   && ok "E5 an ID the log does not hold (the app was started again): says so and names the file" || bad "E5" "$out"
 run nolog - "" "$D" "return false;"
