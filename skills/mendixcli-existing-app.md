@@ -51,22 +51,26 @@ from a really older project (the older versions were faked in the metadata), mac
 - Close every MCP server on MINE first: an open one makes `mendix legacy merge` exit 129 "already open in another process".
 - **Every merge goes through `bin/mendix-merge.sh <base.mpr> <mine.mpr> <theirs.mpr>`**, never `mendix legacy merge` by hand: it
   keeps a copy of MINE, merges, and compares the result with all three. Exit 0: nothing lost, run the gate. Exit 1: the
-  STOP row, with each lost item. Exit 2: it could not merge or compare; that is not a pass.
+  STOP row, with each lost item. Exit 2: it could not merge or compare; that is not a pass. `MINE CHANGED` with it: the merge
+  broke off while writing; put the kept copy back.
   Failure it names: both sides map a new module role to `User`; the merge keeps MINE's app security, `app check` says 0
   errors, and THEIRS' people cannot open their module (`LOST … user role 'User': moduleRoles ModB.Clerk added, not in the result`).
 - **After a merge by hand, a green gate proves nothing.** The CLI's `modeler-merge-marker` is in the app's `.gitignore`: a commit, a
   fresh clone or a delete drops it, and `bin/mendix-gate.sh` then PASSes with THEIRS' changes gone. `bin/mendix-merge.sh` leaves
-  `mendix-merge-pending` beside the `.mpr` instead, which git does show; check, build and test FAIL until `verify` exits 0
-  and clears it.
+  `mendix-merge-pending` beside the `.mpr` instead, which git does show and which holds the `verify` line; check, build and test
+  FAIL until `verify` exits 0 and clears it.
 - After a STOP, re-apply the LOST items (`mendix script run <mpr> -e` with the `FIX` forms, the MCP server or Studio Pro; not
   `bin/row.sh apply`, whose gate fails here and undoes the row), then run the `verify` line it printed until it exits 0. Only then
-  delete `modeler-merge-marker`, run the gate and commit. `--accept <key>` is for an item the owner gave up. Going back
+  delete `modeler-merge-marker`, run the gate and commit. `--accept <key>` is for an item the owner gave up, or a `CONFLICT` line (the CLI
+  reported a conflict the comparison cannot place) somebody looked at. Going back
   instead: put the printed copy of MINE and its `mprcontents/` back, and delete both files.
 - A merge someone else made, or one whose marker is gone: `bin/mendix-merge.sh verify <base> <mine-before> <theirs> <merged>`, the first
   three from git, before further edits.
 - What merges clean (0.9.0-beta, blank apps): different modules, a menu item each, an entity or attribute each, a new
-  user role each. What does not: both sides changing one property, or the module roles of one user role. One side
+  user role each, a reorder on one side. What does not: both sides changing one property, reordering one list (enumeration
+  values), adding to one enumeration, or the module roles of one user role. One side
   deletes a document the other changed: exit 129, nothing written.
+- Not compared: the place of an added item, and the order of lists of names. "Nothing lost" does not cover those.
 - Files beside the model (`javasource/`, `themesource/`, `widgets/`) are not merged: that is git's part.
 
 ## Move a module from one app to another
