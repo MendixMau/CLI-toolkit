@@ -195,9 +195,8 @@ The symptom is easy to see. **Where the fix goes is not, and the instinct is usu
 | Sections flush together, no page title, off-scale gaps | The spacing scale and page scaffold | The **page**. `design-spacing.md` §2–3. |
 | Referenced class exists nowhere at all | — | Either: invent the rule, or the class name is a typo. Decide which; do not delete a class that the wireframe genuinely specifies. |
 
-**Warning on `design-audit.js`:** its `rung6/wireframe-chrome` finding cannot yet tell genuinely
-wireframe-only annotation markup apart from real page layout CSS that was never ported. Its wording
-reads as *"delete this class"*; for row 1 above the correct fix is the opposite. Check which case
+**Warning:** no instrument tells wireframe-only annotation markup apart from real page layout CSS
+that was never ported. The instinct is *"delete this class"*; for row 1 above the correct fix is the opposite. Check which case
 you have before acting on it.
 
 ---

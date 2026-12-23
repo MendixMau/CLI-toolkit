@@ -249,7 +249,7 @@ Report the denominator: `12 of 12 pages reviewed`, never "reviewed the module".
    `docs/improvement-register.md`.
 
 ## When an input is missing, you assess anyway
-A missing wireframe, an absent design system, an uninstalled `design-audit.js`, a module with no
+A missing wireframe, an absent design system, a dimension no instrument measures, a module with no
 brief — none of these is permission to skip a page. Follow module-review.md's
 **"Degrade to judgement, never to silence"** table: name what is missing, name what you assessed
 against instead, and still deliver a verdict per page. Reduced fidelity is reported as reduced

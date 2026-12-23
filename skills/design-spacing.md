@@ -55,9 +55,8 @@ must follow the content hierarchy, strictly increasing outward:
 | Page padding (content vs viewport/layout edges) | 24px | the layout's `-layout` spacing; do not double it with an extra wrapper |
 
 These three `spacing-outer-bottom*` classes are the only raw spacing classes this skill
-prescribes, and `design-audit.js` rung 7 exempts exactly them (#152) — any other hand-written
-`spacing-*` class still fails there as a duplicate of the **Spacing** design property. Adding a
-class to this table means adding it to `SKILL_PRESCRIBED` in that file, in the same commit.
+prescribes (#152) — any other hand-written `spacing-*` class is a finding, a duplicate of the
+**Spacing** design property. No instrument reads this, so report it UNMEASURED (`module-review.md` 4b).
 
 Three rules that follow from it:
 
@@ -110,8 +109,8 @@ container ctnPageHead (Class: 'page-head spacing-outer-bottom-large') {
   and a section that is not a page are text. An ancestor still open underneath is reached with
   close page, not `SHOW_PAGE`: `examples/stylegallery/mdlsource/gallery/18-breadcrumbs.mdl`.
   A stepper says per step whether it is navigable.
-- Exactly one `RenderMode: H1` per page — it is also the a11y "one h1" check in
-  `design-audit.js`. Section titles are H2/H3, never a bare `dynamictext` at body size.
+- Exactly one `RenderMode: H1` per page — it is also the a11y "one h1" check,
+  counted by hand in the LOOK. Section titles are H2/H3, never a bare `dynamictext` at body size.
 - Use the project design system's header component/class (`.page-head` or equivalent) when one
   exists; the Atlas fallback is the scaffold above with only stock classes.
 - Popups/dialogs are exempt from the crumb, not from **needing a title somewhere** — but that

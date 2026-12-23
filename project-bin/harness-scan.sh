@@ -12,9 +12,8 @@
 # Nothing told either agent the harness existed. This scan is that pointer.
 #
 # WHAT IT READS. Every *.js / *.mjs / *.cjs / *.ts file under tests/, e2e/ and acceptance/ in the
-# project root, minus node_modules/, artifacts/, and the toolkit's own engine files installed in
-# tests/e2e/ (MXTK_PROJECT_TESTS in the toolkit's bin/lib/install-manifest.sh — those ARE the
-# harness). A file "signs in" when it opens login.html, fills #usernameInput, or posts the xas
+# project root, minus node_modules/, artifacts/, and the e2e engine files an older toolkit installed in
+# tests/e2e/ (this fork cut that engine and installs none; a project from before may still hold them). A file "signs in" when it opens login.html, fills #usernameInput, or posts the xas
 # `login` action. A file "uses the harness" when it requires helpers.js or journey-runner.js.
 #
 # WHAT IT REPORTS, per hand-rolled file that signs in:
@@ -41,8 +40,8 @@ esac
 . "$(dirname "${BASH_SOURCE[0]}")/_common.sh"
 ROOT="${PROJECT_ROOT:-$(pwd)}"
 
-# The engine files the toolkit installs into tests/e2e/ — kept in step with install-manifest.sh's
-# MXTK_PROJECT_TESTS. A name missing here is only a false NOTE on the toolkit's own file.
+# The e2e engine files an older toolkit installed into tests/e2e/ (none are installed now). They are left out of the scan;
+# a name missing here is only a false NOTE on such a leftover file.
 ENGINE=" config.js helpers.js settle.js otel.js journey-runner.js named-controls.js journey-runner.selftest.js journey-rung4-scope.test.js monkey.js monkey.selftest.js page-audit.js page-audit-rules.js design-audit.js full-app-walkthrough.js report-normalize.js report-render.js review-report.js demo-polish.js demo-polish.selftest.js scope-ensure.js project.config.js project.config.template.js link-proxy.js exactly-once.js link-proxy.selftest.js "
 
 files=()

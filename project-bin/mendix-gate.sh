@@ -27,7 +27,8 @@
 #   layout [--domain-models]  Studio Pro's auto layout (bin/layout-app.scm) on every microflow/nanoflow/rule of the app's own
 #          modules, then (save!) and check. A WRITE: the lead only, at module close and at Stage 6 start; refused on check
 #          errors and while bin/mendix-serve.sh holds the project (then: layout --body through apply, (save!), check).
-#          No change: no GATE-LOG row (Stage 6 proofs stay fresh). No layout-microflow! in this CLI: SKIP, exit 0.
+#          No change: no GATE-LOG row (Stage 6 proofs stay fresh). No layout-microflow! in this CLI, or no own module to
+#          lay out (all marked imported): SKIP, exit 0.
 #   build release | build <App>:release | build ... --run   also START the package once, the way production would
 #          (unzipped in the same temp dir, its own free ports, no CONSTANTS_*/RUNTIME_* from the shell, a generated
 #          compliant RUNTIME_ADMINUSER_PASSWORD), one PASS/FAIL line each: started and / answers 200 with every constant
@@ -552,6 +553,9 @@ do_layout() {
   # the result before the save's value: " #<unspecified>" on 0.0.7-beta, " (app-saved <App>)" on 0.0.11-beta
   res=$(echo "$out" | grep -oE '\(flows [0-9]*\) \(domain-models [0-9]*\) \(errors .*\)\) (#|\(app-saved)' | sed -E 's/\) (#|\(app-saved)$//' | tail -1)
   case "$out" in
+    # no own module at all: every one is marked imported or protected, so nothing was laid out. Never a PASS; exit 0 like the
+    # other SKIP, because an app that holds only imported modules has nothing to fix.
+    *"(modules)) "*"(saved "*) echo "layout: SKIP (nothing laid out: the app has no own module to lay out. One of yours under (imported ...)? Turn its Imported module toggle off, after asking): ${res:-no result} (${t}s); no GATE-LOG row" ;;
     # the save trailer: (saved saved) on 0.0.7-beta, (saved #t) on 0.0.11-beta
     *"(revisions 0 0)"*"(saved saved)"*|*"(revisions 0 0)"*"(saved #t)"*) echo "layout: PASS (no change): ${res:-nothing moved} (${t}s); nothing written, no check, no GATE-LOG row" ;;
     *"(saved saved)"*|*"(saved #t)"*) echo "GATE layout PASS: ${res:-laid out} (${t}s); saved"; note layout PASS "$t"; do_check ;;
