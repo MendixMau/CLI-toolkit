@@ -32,6 +32,8 @@ case "$V" in *PASS*"build-plan-shell finding waived"*) case "$V" in *"$NOTE"*) b
 V="$(plan notfail '')"; case "$V" in *PASS*) ok "S5 the note never turns Stage 4 into a FAIL" ;; *) bad "S5: $V" ;; esac
 V="$(plan grants '| 2 | BUILD | scripts/11-orders-access.scm with its grants | | | none | |\n')"
 case "$V" in *"$NOTE scaffold, roles and demo users, navigation"*) ok "S6 a module row with grants does not stand in for the roles row" ;; *) bad "S6: $V" ;; esac
+V="$(plan skills '| 2 | BUILD | 00 project scaffold | | | none | |\n| 3 | BUILD | scripts/12-orders-pages.scm | Orders_Overview | 1 | security-is-not-a-later-script.md, learned-popup-navigation.md | |\n')"
+case "$V" in *PASS*"$NOTE roles and demo users, navigation"*) ok "S8 a skill name in the Skills cell does not stand in for a row" ;; *) bad "S8: $V" ;; esac
 # Captured plans of real Mendix CLI builds: each has the three rows under its own names (nav item, demo admin, ...).
 FX="$(cd "$(dirname "$0")" && pwd)/fixtures"; n=0
 for f in "$FX"/cr-model-commits/build-plan.md "$FX"/merged-brief/build-plan.md "$FX"/plan-render/*/architecture/build-plan.md; do

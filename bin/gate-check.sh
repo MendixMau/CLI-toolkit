@@ -2046,11 +2046,13 @@ stage4_literal_passwords() {
 # stage4_shell_rows <build-plan.md> → a NOTE (never a FAIL), or nothing: the plan has BUILD rows, but none that
 # names the app scaffold, the roles and demo users, or the navigation (upstream #995: three scripts nobody had planned).
 # A NOTE because a FAIL would flip plans that are already approved. A grant is not proof of the second one: here grants
-# sit in every module row (brd-to-build-plan.md Step 6), the role rows are what goes missing. A plan with no BUILD row is
-# not judged. Excused by `Waived artifact build-plan-shell: <reason>`.
+# sit in every module row (brd-to-build-plan.md Step 6), the role rows are what goes missing. Only the
+# Step and Produces cells are read: a skill name in the Skills cell (security-is-not-a-later-script.md) is no row. A plan
+# with no BUILD row is not judged. Excused by `Waived artifact build-plan-shell: <reason>`.
 stage4_shell_rows() {
   local rows miss=""
-  rows="$(tr -d '\r' < "$1" | grep -E '^\|[[:space:]]*`?[0-9]+[A-Za-z.]*`?[[:space:]]*\|' | grep -E '\|[[:space:]]*`?BUILD`?[[:space:]]*\|')"
+  rows="$(tr -d '\r' < "$1" | grep -E '^\|[[:space:]]*`?[0-9]+[A-Za-z.]*`?[[:space:]]*\|' | grep -E '\|[[:space:]]*`?BUILD`?[[:space:]]*\|' \
+          | awk -F'|' '{ print $4, $5 }')"
   [ -n "$rows" ] || return 0
   grep -qiE 'scaffold|app[- ]shell' <<<"$rows" || miss="scaffold"
   grep -qiE 'security|(^|[^a-z])roles?([^a-z]|$)|demo user' <<<"$rows" || miss="${miss:+$miss, }roles and demo users"

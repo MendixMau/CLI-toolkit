@@ -821,7 +821,7 @@ _ob_denom_shortfall() {
   return 0
 }
 
-# _ob_stale <project-root> <artifact>  → prints "<hash>+<n>" and returns 0 if the mark has
+# _ob_stale <project-root> <artifact>  → prints "<hash>+<n>+<newest sha>" and returns 0 if the mark has
 # expired; returns 1 if current, unstamped, or unmeasurable.
 #
 # A review artifact may stamp the commit it was true at: "VALID AT: <short-hash>"
