@@ -140,12 +140,36 @@ has "before the plan, Stage 2 is the position" "$(grep '^\*\*' "$P/PROJECT.md" |
 has "Next up names the map" "$OUT" "Next up: Stage 2 (Requirements"
 }
 
-# Each section has its own projects, so they run side by side (four at a time); the output keeps their order.
+manual() {
+echo "== Stage 3 MANUAL (an approval to confirm): the debt is still named, and holds a release candidate =="
+local r="" s D="$TOOLKIT/tests/wave2/fixtures/ds-floor/purchase-requests.ds.css"
+for s in P 0 1 2 4 5; do r="$r
+Waived stage $s: x"; done
+for s in $(awk -F'\t' '!/^#/ && NF>=9 && $1!="obligation" {print $1}' "$TOOLKIT/bin/lib/obligations.tsv"); do r="$r
+Waived obligation $s: x"; done
+proj manual root "$RD
+Interview mode: auto$r"
+sed -i.bak 's/^| 3 | Module structure.*/| 3 | One module, Orders | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-23T10:00Z |/' "$P/PROJECT.md"
+jedit "$P/analysis/knowledge-base/brd/F001-orders.brd.json" 'j.useCases=[{id:"UC16",title:"Manager approves a leave request",actors:["Manager"],mainFlow:["Do it"],acceptanceCriteria:["It is done"]}]'
+cp "$D" "$P/design/ds.css"; rm "$P/design/wireframes/"*
+printf '<html><div class="wf-contract">\n  <p>Page parameter: none — list page</p>\n  <p>Reached from: menu</p>\n</div></html>\n' > "$P/design/wireframes/Leave_Overview.html"
+printf '# Interaction model\n\n## Role homes\n\n| Role | Home page |\n|---|---|\n| Manager | `Leave_Overview` |\n\n## Inboxes\n\n| Task | Role |\n|---|---|\n' > "$P/design/interaction-model.md"
+mkdir -p "$P/ui-reviews"; echo x > "$P/test-report.html"; echo x > "$P/ui-reviews/ui-review-2026-12-23.html"
+OUT="$(bash "$GATE" --html "$P" 2>&1)"; CUR="$(grep '^\*\*' "$P/PROJECT.md" | head -1)"
+has "Stage 3 is MANUAL" "$(line 3)" "MANUAL — interaction model"; has "its line names the map" "$(line 3)" "process map owed"
+has "Current stage: manual and owed" "$CUR" "manual: 3, 5"; has "the debt" "$CUR" "process map owed: 3"
+has "auto mode: not a candidate" "$OUT" "NOT A RELEASE CANDIDATE — the process map is still owed (Stage 3 "
+hasnt "no candidate line" "$OUT" "Stage 6: RELEASE CANDIDATE"
+echo "Waived artifact process-map: x" >> "$P/PROJECT.md"; gate
+has "control: map excused, the same project is a candidate" "$OUT" "Stage 6: RELEASE CANDIDATE"
+}
+
+# Each section has its own projects, so they run side by side (at most five at a time); the output keeps their order.
 run() { "$@" > "$TMP/out.$1.${2:-}" 2>&1 & }
 run layout root; run layout app; run broken; run unsigned; wait
-run waived; run adopted; run modes; run position; wait
+run waived; run adopted; run modes; run position; run manual; wait
 cat "$TMP"/out.*; PASS="$(cat "$TMP"/out.* | grep -c '^  ok ')"; FAIL="$(cat "$TMP"/out.* | grep -c '^  FAIL ')"
 # A section that died early prints fewer lines, never a FAIL: the count is part of the check.
-[ $((PASS+FAIL)) -eq 60 ] || { FAIL=$((FAIL+1)); echo "  FAIL ran $((PASS+FAIL-1)) checks, expected 60"; }
+[ $((PASS+FAIL)) -eq 67 ] || { FAIL=$((FAIL+1)); echo "  FAIL ran $((PASS+FAIL-1)) checks, expected 67"; }
 printf '\n%s: %d ok, %d FAIL\n' "$(basename "$0")" "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]

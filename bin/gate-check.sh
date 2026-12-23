@@ -4628,7 +4628,8 @@ for stage in "${STAGE_NAMES[@]}"; do
   # A process map owed on its own (process_map_gap) keeps its stage PENDING and blocks RELEASE CANDIDATE,
   # but it is not a position: a built project must not read as back at Stage 2, which would switch its
   # Stage 6 obligations to NOT YET DUE.
-  case "$stage:$status:$note" in [23]:PENDING:"process map owed"*) MAP_OWED="$MAP_OWED $stage" ;;
+  # A MANUAL Stage 3 (interaction items to confirm) carries the same debt in its note.
+  case "$stage:$status:$note" in [23]:PENDING:"process map owed"*|[23]:MANUAL:*"process map owed"*) MAP_OWED="$MAP_OWED $stage" ;;
     [0-5]:PENDING:*|[0-5]:FAIL:*) RC_PRIOR_POS="$RC_PRIOR_POS $stage" ;; esac
   # Stages before 6 that are still owed: the RELEASE CANDIDATE line is printed only when there are none.
   case "$stage:$status" in [0-5]:PENDING|[0-5]:FAIL) RC_PRIOR_BAD="$RC_PRIOR_BAD $stage" ;; esac
@@ -4971,8 +4972,8 @@ if { [ "$WRITE_HTML" = "1" ] || [ "$_single_query" = "1" ]; } && [ -n "$REGISTER
     if [ "$_s" = "P" ]; then _st="${P_STATUS:-PENDING}"
     else tbl_get "$_s" "$RESULTS_TBL" || TBL_VALUE="PENDING"; _st="$TBL_VALUE"; fi
     [ "$_s" = "$_req_norm" ] && _req_status="$_st"
-    # Only the process map is owed and Stage 4 has begun: name it, do not move the position back.
-    case "$_s4: $MAP_OWED " in PENDING:*|:*) ;; *" $_s "*) _mapowed="$_mapowed${_mapowed:+, }$_s"; continue ;; esac
+    # The process map is owed and Stage 4 has begun: name it, do not move the position back. A MANUAL stage stays in `manual:` too.
+    case "$_s4: $MAP_OWED " in PENDING:*|:*) ;; *" $_s "*) _mapowed="$_mapowed${_mapowed:+, }$_s"; [ "$_st" = MANUAL ] || continue ;; esac
     case "$_st" in
       PASS|WAIVED) _passed="$_passed${_passed:+, }$_s" ;;
       MANUAL)      _manual="$_manual${_manual:+, }$_s" ;;
