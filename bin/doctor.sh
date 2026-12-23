@@ -2269,7 +2269,7 @@ if [ -n "$PROJECT_DIR" ]; then
       note "skipped on the Mendix CLI route: init-project.sh writes .claude/settings.json (sync-project.sh refreshes it)"
     elif ! command -v claude >/dev/null 2>&1 && [ ! -d "$HOME/.claude" ] && [ -z "${MXTK_CLAUDE:-}" ]; then
       note "skipped — Claude Code is not installed on this machine. These checks cover Claude Code only;"
-      note "other agents start from AGENTS.md, which mxcli init writes. (MXTK_CLAUDE=1 runs them anyway.)"
+      note "other tools start from AGENTS.md, which bin/wire-agents.sh writes. (MXTK_CLAUDE=1 runs them anyway.)"
     else
     PERM_PROFILE="$("$TOOLKIT_ROOT/bin/permission-profile.sh" "$PROJECT_DIR" 2>/dev/null)"
     PERM_FROM="$("$TOOLKIT_ROOT/bin/permission-profile.sh" "$PROJECT_DIR" --explain 2>/dev/null | sed -n 's/^from: //p')"
@@ -2277,7 +2277,7 @@ if [ -n "$PROJECT_DIR" ]; then
     PSET="$PROJECT_DIR/.claude/settings.json"
     PLOCAL="$PROJECT_DIR/.claude/settings.local.json"
     PERM_GAP=""
-    grep -qF '"Bash(./bin/exec.sh *)"' "$PSET" 2>/dev/null || PERM_GAP="the safe-wrapper entries"  # #780 spelling
+    grep -qF '"Bash(./bin/mendix-gate.sh *)"' "$PSET" 2>/dev/null || PERM_GAP="the safe-wrapper entries"  # #780 spelling
     case "$PERM_PROFILE" in
       project|full) grep -qF '"Edit(/**)"' "$PSET" 2>/dev/null || PERM_GAP="${PERM_GAP:-the project-folder entries}" ;;
     esac
