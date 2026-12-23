@@ -29,7 +29,6 @@ mxtk_reg_current_stage() { # mxtk_reg_current_stage <"Toolkit commit: ..." line>
 **Stage P — Kickoff**, in progress.
 
 ${1}
-Exec approval: auto
 Permission profile: project
 Unit tests default: no
 Gate mode: check
