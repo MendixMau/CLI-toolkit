@@ -5,9 +5,8 @@
 # repo have already drifted twice.
 #
 # WHY A STARTER FILE EXISTS AT ALL
-# bin/wire-agents.sh stamps the same first instruction into all six generated entry points
-# (CLAUDE.md, AGENTS.md, .github/copilot-instructions.md, .cursorrules, .windsurfrules,
-# .aider.conf.yml): "Read docs/progress/RESUME.md first, and nothing else yet." Nothing in the
+# bin/wire-agents.sh stamps the same first instruction into the generated AGENTS.md
+# (every other tool's file points there): "Read docs/progress/RESUME.md first, and nothing else yet." Nothing in the
 # init path created docs/ — the only writers were project-bin/close-task.sh and the (since cut)
 # checkpoint hook, both of which fire at close-the-loop time, i.e. AFTER the first
 # session ends. And the same instruction block explicitly closes off the obvious fallback ("Do

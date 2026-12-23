@@ -168,7 +168,11 @@ git clone https://github.com/MendixMau/ham-toolkit.git ~/Mendix/ham-toolkit
 cd ~/work/my-app && bin/mendix-serve.sh start && eval "$(bin/mendix-serve.sh env)" && claude
 ```
 
-Then, in Claude Code, say where you start:
+The last line starts Claude Code. Any other coding tool works the same way: `AGENTS.md` in the project is the entry
+point for Codex, Copilot, Cursor, Gemini CLI, Windsurf and Aider, and init writes the Mendix MCP server into each tool's
+own config (not Windsurf, not Aider: those use `bin/mcp-call.py`).
+
+Then, in your coding tool, say where you start:
 
 > *Start the toolkit pipeline. The requirements are in `sources/`.*
 

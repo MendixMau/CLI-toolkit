@@ -80,9 +80,9 @@ Each project scaffolded with `bin/init-project.sh` gets the **Baseline routing**
 ## Writing in this toolkit — generic first
 
 **Authoring rule. This section governs work *on* this repo. It is not shipped guidance:
-consuming projects load their own generated `CLAUDE.local.md`, and the per-tool files
-(`AGENTS.md`, `.github/copilot-instructions.md`, `.cursorrules`, `.windsurfrules`) are
-POINTERS, never copies — see `project-bin/check-root-clean.sh`.**
+consuming projects load their own generated `AGENTS.md` and `CLAUDE.local.md`, and the per-tool files
+(`CLAUDE.md`, `.github/copilot-instructions.md`, `.cursor/rules/ham.mdc`, `.windsurf/rules/ham.md`) are
+POINTERS to `AGENTS.md`, never copies — `bin/wire-agents.sh` writes them all.**
 
 > **Build it generic. Source-specific work stops at the extractor. Everything downstream of
 > the BRD must work for any input — extracted code, documents, SME interview, or requirements

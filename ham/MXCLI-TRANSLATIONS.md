@@ -61,7 +61,7 @@ a skill that still names one: follow its method, use the translation above.
   `docs/progress/FINDINGS.md` and a gotchas line.
 - Studio Pro and Docker: mpr-corruption-and-sp-load-errors, restart-sp-reopen-and-hang-detection,
   scriptable-sp-verification, learned-local-db-confusion, snapshot/restore-mpr.
-- The mxcli wiring: bin/wire-agents.sh, bin/init-agents.sh (agents are installed by bin/init-project.sh).
+- The mxcli wiring: bin/init-agents.sh (agents are installed by bin/init-project.sh).
 
 - Lean kit (branch kit-lean): migration and existing-app skills, company brain, demo video, multi-app, GenAI agent skills,
   tests/ except the HAM-relevant fixtures, bug-logs, pipelines, evals, contrib. See LEAN.md. Rows for them are gone from the tables above.
