@@ -303,8 +303,8 @@ inner padding (Atlas `spacing-inner-*-large`, or the project design system's she
 `Style: 'margin-top: NNpx'`, which is off-scale and forbidden by `design-spacing.md`;
 (3) exactly one `RenderMode: H1`, on the page head.
 
-**`(diagnostics 'M 'error)` anytime; `apply` only through the lead's one MCP client.** One server
-per project, one writer: helpers dry-run with `read` on their own branch and never `apply` onto main.
+**`(diagnostics 'M 'error)` anytime; `apply` only by the lead.** One server per project,
+several readers, one writer: helpers dry-run with `read` on their own branch and never `apply` onto main.
 
 ---
 

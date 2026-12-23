@@ -245,8 +245,8 @@ Report the denominator: `12 of 12 pages reviewed`, never "reviewed the module".
 1. `bin/verify-module.sh <Module>` results — read them, do not re-run them.
 2. **Then look**, page by page, per module-review.md §4c/§4d/§4e. Navigate via the nav menu or a
    button, never a direct URL.
-3. Write the report to `design/ui-reviews/ui-review-<YYYY-MM-DD>-<Module>.html` and append every P1/P2 to
-   `docs/improvement-register.md`.
+3. Write the report to `design/ui-reviews/ui-review-<YYYY-MM-DD>-<Module>.html`. The lead, not you,
+   adds its P1 and P2 rows to `docs/improvement-register.md`.
 
 ## When an input is missing, you assess anyway
 A missing wireframe, an absent design system, a dimension no instrument measures, a module with no

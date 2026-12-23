@@ -104,7 +104,8 @@ node bin/journeys-run.js --module <M>|all       # module close: every proof TEST
 node bin/journeys-run.js [--lanes N] [ids...]   # default --lanes auto = min(CPUs, free RAM / 700 MB, budget, groups)
 ```
 
-Before the run it reads `(app-users)` (one MCP client at a time: nothing else may hold the server) and lowers the budget
+Never while reviewers look at the same app (`fast-look.md`, "Many modules at once"): it resets and writes their data.
+Before the run it reads `(app-users)` (CLI 11.16.x: only when no other client holds the server) and lowers the budget
 by every user already signed in, then restores the seed snapshot; after the run it names any user still listed. It
 keeps each completed journey's time in `tests/journey-times.json` for the next plan (a crashed one keeps its last good
 time). Results are `tests/lib.js`'s own (`tests/results.jsonl`, the screenshots), so the gates read them unchanged.

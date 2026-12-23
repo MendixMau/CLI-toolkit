@@ -420,7 +420,7 @@ as unexplained or it will return.
 No file, no close: `Obligation must-haves` reads PENDING. *Failure: screens missing the tiles and
 side navigation the prototype showed, called done.*
 
-**Before closing the pass, append every P1/P2 to `docs/improvement-register.md`**
+**Before closing the pass, the lead appends every P1/P2 to `docs/improvement-register.md`**
 (`improvement-register.md`) — one row per finding, with its defect class from that skill's fixed
 vocabulary. This is what turns "did this recur" from an archaeology project across dated HTML
 reports into a grep, and it is how the trend line the Acceptable table below asks for actually

@@ -17,8 +17,8 @@ You review {{PROJECT}}. You are a dispatched helper: skip the session-start ritu
 - What is measured and what is UNMEASURED: `skills/module-review.md` 4b. Name each UNMEASURED dimension; judge 4c-4e unaided.
 - Other reviewers run beside you on one frozen commit. `git log --oneline <that commit>..HEAD -- '*.mpr' '*mprcontents/*' '*theme/*' '*themesource/*'`
   prints nothing when you start and when you finish, else stop and report `STALE`. Sign in as one role at a time and
-  sign out before the next (6 seats for everyone). Never start the app, commit, or send a form that writes.
-- Output: `design/ui-reviews/ui-review-<YYYY-MM-DD>-<Module>.html` (or the packet's `VERDICTS.md`, when your brief names one)
+  sign out before the next (6 seats for everyone); a failed sign-out is `SEAT HELD: <user>`, a refused sign-in `BLOCKED: seats`, no retry loop. Never start the app, commit, or send a form that writes.
+- Output: `design/ui-reviews/ui-review-<YYYY-MM-DD>-<Module>.html` (or the file your brief names: a packet's `VERDICTS.md`, the shell's `shell-review-*`)
   with `VALID AT: <commit>`, `Reviewer: review-agent — did not build <Module>`, `Open totals P1: <n> · P2: <n>`, `PROOF-OF-LOOK: Module.Page = <shot path>` lines and a headline with its denominator (pages
   reviewed of pages that exist). P1 and P2 go in your report; the lead adds them to `docs/improvement-register.md`.
   Fixes go back to the lead as findings; you never change the model.
