@@ -2,6 +2,8 @@
 
 This is the thin front door. The executable detail lives in **`skills/conversion-runbook.md`** — the stage matrix, the interview protocol every gate runs, and the done-checklist. This file only tells you how to start and what to expect.
 
+**STOP before the first model script.** Requirements-driven does not mean "straight to Stage 5": Stages 0–4 (triage, BRDs, architecture, wireframes and design system, build plan) run first in every mode but a demo (`Build type: poc`). Run `bin/gate-check.sh <project-root> build-ready` until it passes. The project's `bin/row.sh` refuses `apply` and `body` for the first script until then, and names what is missing. A script typed straight into `mcp__mendix__apply` is not caught: take it from `bin/row.sh body <row>`. *Failure: a four-app build read only this page, wrote no BRD, design or plan, and its first commit held the project setup and the first build code.*
+
 **Prefer a visual walkthrough?** Open **`toolkit-guide.html`** in a browser (`open toolkit-guide.html`) — the same journey as a guided page, including the "something went wrong" section. *Agents:* open it for the user only under the first-touch rule in `CLAUDE.md` (sentinel `<project-root>/.claude/.guide-shown` absent), never once per session.
 
 ---
