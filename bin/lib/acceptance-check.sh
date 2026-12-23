@@ -1,0 +1,231 @@
+#!/usr/bin/env bash
+# acceptance-check.sh — is every acceptance criterion claimed one by one, each with a named test?
+#
+# WHY. A counted wildcard (`useCases/0/* (16)`) is a valid claim of a use case and says nothing about its acceptance
+# criteria. Field, a build with three parallel module builds: the ledger said "built", two shell criteria were missing,
+# and nobody saw it until the first bar was reported. plan-render.sh printed the warning; no gate read it.
+#
+# THE RULE. Every leaf under an `acceptanceCriteria` key of a BRD owes BOTH, by its exact pointer:
+#   claim  its own line in a build-plan `claims:` block, or its own BUILDABLE row in a coverage ledger (all four shapes)
+#   test   a test that names the pointer: a row of docs/progress/TEST-PLAN.md (not plan-render's generated stubs), or a
+#          line of code under tests/ (a comment does not count). Whoever wrote it: this check writes no mark of its own.
+# or a register line with a reason: `Waived obligation acceptance/F001/useCases/0/acceptanceCriteria/2: <reason>`
+# (`gate-check.sh <project> --waive acceptance/<pointer> --reason "..."`; also /<Module>, /F001/useCases/0, or nothing).
+# Wildcards stay valid for every other leaf, and next to the exact lines (bin/coverage-check.sh: the exact claim wins).
+#
+# WHEN. FAIL for a module this build has written (scripts/*.scm, built pages, a verify run or a --module journeys run);
+# PENDING before that. A criterion belongs to the module whose ledger or plan row claims it, else to its BRD's `modules`.
+# Existing projects, one register line written once by sync-project.sh:
+#   Acceptance claims: bound                                        every module owes it (no line = bound)
+#   Acceptance claims: bound — closed before this rule: A, B        A and B are counted apart, never owed
+#   Acceptance claims: advisory — <reason>                          shown, never owed
+#
+# INPUTS, each from a mandatory step: *.brd.json (Stage 2), architecture/build-plan.md and the ledgers (Stage 4),
+# docs/progress/TEST-PLAN.md (Stage 5 start). The project root and <root>/app are both read.
+#
+# Sourced by obligation-check.sh (row `acceptance`). Run directly to list every open criterion with its text, uncapped:
+#   bash bin/lib/acceptance-check.sh <project>
+# Cost: one jq over all BRDs and one awk over the rest, whatever the plan's size. Bash 3.2, jq, awk; read-only.
+
+_AC_LIB="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+type discover_brds >/dev/null 2>&1 || . "$_AC_LIB/discover-brds.sh"
+type mxtk_extract_claims_tsv >/dev/null 2>&1 || . "$_AC_LIB/../../project-bin/_claims.sh"
+. "$_AC_LIB/jq-lf.sh"
+
+# _ac_brds <root> → every BRD, in discover-brds.sh's places and in analysis/*/brd/ (coverage-preflight.sh reads both).
+_ac_brds() {
+  local f
+  { discover_brds "$1"; for f in "$1"/analysis/*/brd/*.brd.json; do [ -f "$f" ] && printf '%s\n' "$f"; done; } | LC_ALL=C sort -u
+}
+# _ac_ledgers <root> → "<Module or ->TAB<file>", all four shapes (skills/coverage-ledger.md).
+_ac_ledgers() {
+  local b f m
+  for b in "$1" "$1/app"; do
+    [ -f "$b/architecture/coverage-ledger.md" ] && printf -- '-\t%s\n' "$b/architecture/coverage-ledger.md"
+    for f in "$b"/architecture/modules/*/coverage-ledger/*.md "$b"/architecture/modules/*/coverage-ledger.md \
+             "$b"/architecture/modules/*-coverage-ledger.md; do
+      [ -f "$f" ] || continue
+      m="${f#"$b"/architecture/modules/}"; m="${m%%/*}"; m="${m%-coverage-ledger.md}"
+      printf '%s\t%s\n' "$m" "$f"
+    done
+  done
+}
+# _ac_test_lines <root> → "<name>TAB<line>" for each line that names a criterion: TEST-PLAN rows outside the generated
+# block, and code lines under tests/. Results, reports and node_modules are not tests.
+_ac_test_lines() {
+  local b
+  for b in "$1" "$1/app"; do
+    [ -f "$b/docs/progress/TEST-PLAN.md" ] && awk '
+      /plan-render:test-stubs BEGIN/ { s = 1 } /plan-render:test-stubs END/ { s = 0; next }
+      !s && /^[ \t]*\|/ && /acceptanceCriteria/ { split($0, c, "|"); id = c[2]; gsub(/[`* \t]/, "", id); if (id != "") print id "\t" $0 }
+    ' "$b/docs/progress/TEST-PLAN.md"
+    [ -d "$b/tests" ] && find "$b/tests" -name node_modules -prune -o -type f \
+        \( -name '*.js' -o -name '*.mjs' -o -name '*.cjs' -o -name '*.ts' -o -name '*.scm' -o -name '*.sh' -o -name '*.py' \) \
+        -exec grep -H 'acceptanceCriteria' {} + 2>/dev/null \
+      | awk -v pre="$1/" '{ i = index(substr($0, length(pre) + 1), ":") + length(pre); f = substr($0, length(pre) + 1, i - length(pre) - 1)
+          t = substr($0, i + 1); if (t ~ /^[ \t]*(\/\/|\/?\*|#|;)/) next
+          id = f; if (match(t, /T-[A-Za-z0-9][A-Za-z0-9._-]*/)) id = substr(t, RSTART, RLENGTH); print id "\t" t }'
+  done
+  return 0
+}
+
+# mxtk_acceptance_scan <root> <register-lines "key<TAB>value", key lowercased> <built modules, one per line>
+# Prints one TSV line per criterion:  STATE  modules  pointer  why  tests  text
+#   STATE  OK | WAIVED | CLOSED (module closed before the rule) | FAIL (owed now) | LATER (its module is not built yet)
+# rc 0 scanned (no lines = no acceptanceCriteria anywhere) · 2 could not read (reason on stdout)
+mxtk_acceptance_scan() {
+  local root="$1" reg="$2" built="$3" brds t rc b m f
+  brds="$(_ac_brds "$root")"; [ -n "$brds" ] || return 0
+  # A project whose BRDs never use the key stops here, before jq.
+  ( set -f; IFS=$'\n'; grep -l '"acceptanceCriteria"' $brds ) >/dev/null 2>&1 || return 0
+  command -v jq >/dev/null 2>&1 || { echo "jq not found"; return 2; }
+  t="$(mktemp -d "${TMPDIR:-/tmp}/acceptance.XXXXXX")" || { echo "no temp dir"; return 2; }
+  ( set -f; IFS=$'\n'
+    # shellcheck disable=SC2086
+    jq -r '(input_filename | sub(".*[/\\\\]"; "") | sub("\\.brd\\.json$"; "")) as $stem | . as $d
+      | def s: tostring | gsub("[\t\r\n]"; " ");
+        ([$stem, ($stem | split("-")[0]), ($d.id? // empty | strings)] | unique | join(",")) as $ids
+      | ([$d.modules?, $d.module?] | flatten | map(if type == "object" then .name else . end | strings) | unique | join(",")) as $mods
+      | paths as $p | select(any($p[]; . == "acceptanceCriteria"))
+      | select(getpath($p) | type | IN("object", "array") | not)
+      | [$stem, $ids, $mods, "/" + ($p | map(tostring) | join("/")), (getpath($p) | s)[0:90]] | join("\t")' $brds > "$t/leaves" 2> "$t/err" )
+  rc=$?
+  if [ "$rc" -ne 0 ]; then echo "a BRD could not be read ($(head -1 "$t/err" | cut -c1-160))"; rm -rf "$t"; return 2; fi
+  {
+    for b in "$root" "$root/app"; do
+      [ -f "$b/architecture/build-plan.md" ] || continue
+      tr -d '\r' < "$b/architecture/build-plan.md" > "$t/plan"   # _claims.sh does not read a bare pointer that ends in CR
+      mxtk_extract_claims_tsv "$t/plan" 2>/dev/null \
+        | awk -F'\t' '{ print "P\t-\t-\t" $5 "\t" $4 }'
+    done
+    _ac_ledgers "$root" | while IFS=$'\t' read -r m f; do
+      b="${f##*/}"
+      # The tables of coverage-check.sh: a header whose first cell is "pointer", 7 columns BUILDABLE, 3 NON-BUILDABLE.
+      awk -v m="$m" -v s="${b%.md}" '
+        { t = $0; sub(/\r$/, "", t); gsub(/^[ \t]+|[ \t]+$/, "", t) }
+        t !~ /^\|.*\|$/ { k = ""; next }
+        { gsub(/\\\|/, "/", t); sub(/^\|/, "", t); sub(/\|$/, "", t); n = split(t, c, "|"); p = c[1]; gsub(/[`]/, "", p); gsub(/^[ \t]+|[ \t]+$/, "", p) }
+        tolower(p) == "pointer" { k = (n == 7 ? "L" : (n == 3 ? "N" : "")); next }
+        k != "" && p !~ /^:?-+:?$/ { sub(/[ \t]*\([0-9]+\)$/, "", p); q = split(p, a, ","); for (i = 1; i <= q; i++) { sub(/[ \t]*\([0-9]+\)[ \t]*$/, "", a[i]); print k "\t" m "\t" s "\t" a[i] "\t" } }
+      ' "$f"
+    done
+  } > "$t/claims"
+  _ac_test_lines "$root" > "$t/tests"
+  printf '%s\n' "$reg" | grep -E '^(waived obligation acceptance|acceptance claims)' > "$t/reg"
+  printf '%s\n' "$built" > "$t/built"
+  LC_ALL=C awk -F'\t' '
+    function trim(x) { gsub(/^[ \t]+|[ \t]+$/, "", x); return x }
+    # brd(<id>, <path>, <module>, <ledger file stem>) → the one BRD a pointer means, "" when none or not one.
+    # A bare /pointer means the BRD its ledger file is named after, else the only BRD holding that path (of its module).
+    function brd(id, path, mod, stem,    i, hit, n, mh, mn) {
+      if (id != "") return (id in byid) ? byid[id] : ""
+      if (stem in byid) return byid[stem]
+      for (i = 1; i <= nb; i++) if ((B[i], path) in node) { hit = B[i]; n++; if ((B[i], tolower(mod)) in inmod) { mh = B[i]; mn++ } }
+      return n == 1 ? hit : (mn == 1 ? mh : "")
+    }
+    function split_ptr(p) { ID = ""; if (p !~ /^\//) { ID = p; sub(/\/.*/, "", ID); p = substr(p, length(ID) + 1) } return p }
+    function words(s, b,    i, n, a, o) {   # the modules of BRD b that a plan row names as a word
+      n = split(mods[b], a, ","); for (i = 1; i <= n; i++) if (s ~ ("(^|[^A-Za-z0-9_])" a[i] "([^A-Za-z0-9_]|$)")) o = o (o == "" ? "" : ",") a[i]
+      return o }
+    # waiver(<leaf>, <modules>, <BRD>) → the reason: for the pointer, any element above it, its BRD, all its modules, or all
+    function up(p) { while (p != "") { if (p in W) return W[p]; if (!sub(/\/[^\/]*$/, "", p)) return "" } return "" }
+    function waiver(leaf, own, b,    i, n, a, r) {
+      if ("" in W) return W[""]
+      n = split(ids[b], a, ","); for (i = 1; i <= n; i++) if ((r = up(tolower(a[i] leaf))) != "") return r
+      if (nb == 1 && (r = up(substr(tolower(leaf), 2))) != "") return r
+      n = split(own, a, ","); r = ""
+      for (i = 1; i <= n; i++) { if (!(tolower(a[i]) in W)) return ""; r = W[tolower(a[i])] }
+      return r }
+    pass == 1 { b = $1; if (!(b in ids)) { B[++nb] = b; ids[b] = $2; mods[b] = $3
+                  n = split($2, a, ","); for (i = 1; i <= n; i++) { if (!(a[i] in byid)) byid[a[i]] = b; else if (byid[a[i]] != b) byid[a[i]] = "" }
+                  pid[b] = b; for (i = 1; i <= n; i++) if (a[i] ~ /^F[0-9]+$/) pid[b] = a[i]
+                  n = split($3, a, ","); for (i = 1; i <= n; i++) inmod[b, tolower(a[i])] = 1 }
+                L[++nl] = b; P[nl] = $4; T[nl] = $5; p = $4; while (p != "") { node[b, p] = 1; sub(/\/[^\/]*$/, "", p) } next }
+    pass == 2 { gsub(/\r/, ""); p = split_ptr(trim($4)); w = sub(/\/\*$/, "", p); if (p ~ /\*/) next
+                b = brd(ID, p, $2, $3); if (b == "") { if (p ~ /acceptanceCriteria/) vague[p] = 1; next }
+                own = $2 == "-" ? words($5, b) : $2
+                if ($1 == "N") { led[b, p] = 1; next }
+                if (!w) exact[b, p] = 1; else wild[b, p] = 1
+                if (own != "" && ($2 != "-" || !((b, p) in owner))) owner[b, p] = own
+                next }
+    pass == 3 { s = $0; sub(/^[^\t]*\t/, "", s)          # every whole pointer token on the line, with or without a BRD id
+                while (match(s, /[A-Za-z0-9_.-]*\/[A-Za-z0-9_.\/-]*acceptanceCriteria[A-Za-z0-9_.\/-]*/)) {
+                  p = substr(s, RSTART, RLENGTH); nx = substr(s, RSTART + RLENGTH, 1); s = substr(s, RSTART + RLENGTH)
+                  if (nx == "*") continue
+                  sub(/[.\/-]+$/, "", p); p = split_ptr(p); b = brd(ID, p, "", "")
+                  if (b != "" && !((b, p, $1) in tseen)) { tseen[b, p, $1] = 1; test[b, p] = test[b, p] (test[b, p] == "" ? "" : ", ") $1 } }
+                next }
+    pass == 4 { if ($1 ~ /^acceptance claims/) { v = $2; if (tolower(v) ~ /closed before this rule:/) { sub(/^.*[Rr]ule:/, "", v)
+                    n = split(v, a, /[ \t]*[,;][ \t]*/); for (i = 1; i <= n; i++) closed[tolower(trim(a[i]))] = 1 } next }
+                k = $1; sub(/^waived obligation acceptance/, "", k); if (k != "" && k !~ /^\//) next
+                gsub(/^\/+|\/+$/, "", k); W[k] = $2; next }
+    { if ($0 != "") { built[tolower($0)] = 1; anybuilt = 1 } }
+    END {
+      for (i = 1; i <= nl; i++) {
+        b = L[i]; p = P[i]; own = via = ledg = why = ""
+        for (q = p; q != ""; ) {                          # the pointer itself, then every element above it
+          if (own == "" && (b, q) in owner) own = owner[b, q]
+          if (via == "" && (b, q) in wild) via = pid[b] q "/*"
+          if ((b, q) in led) ledg = 1
+          if (!sub(/\/[^\/]*$/, "", q)) q = "" }
+        if (own == "") own = mods[b]
+        ex = (b, p) in exact; ts = test[b, p]
+        if (!ex) why = via != "" ? "only through " via : (ledg ? "NON-BUILDABLE in the ledger, no register waiver" : \
+                       (p in vague ? "a pointer without a BRD id, and several BRDs have it" : "claimed by no row"))
+        if (ts == "") why = why (why == "" ? "" : "; ") "no test names it"
+        n = split(own, a, ","); due = n ? ("all" in built) : anybuilt; cl = n
+        for (j = 1; j <= n; j++) { if (tolower(a[j]) in built) due = 1; if (!(tolower(a[j]) in closed)) cl = 0 }
+        w = waiver(p, own, b)
+        st = w != "" ? "WAIVED" : (cl ? "CLOSED" : (why == "" ? "OK" : (due ? "FAIL" : "LATER")))
+        print st "\t" (own == "" ? "-" : own) "\t" pid[b] p "\t" (w != "" ? w : why) "\t" (ex ? 1 : 0) "\t" (ts == "" ? "-" : ts) "\t" T[i]
+      } }
+  ' pass=1 "$t/leaves" pass=2 "$t/claims" pass=3 "$t/tests" pass=4 "$t/reg" pass=5 "$t/built"
+  rm -rf "$t"
+}
+
+# mxtk_acceptance_row <root> <register lines> <built modules> <skill> — the obligation line. Sets MXTK_AC_VERDICT
+# (PASS|PENDING|FAIL|FAULT|"") and MXTK_AC_FAIL (one phrase for gate-check's Stage 5) for the caller.
+mxtk_acceptance_row() {
+  local root="$1" reg="$2" built="$3" skill="$4" out rc adv plan="" b sum v
+  MXTK_AC_VERDICT=""; MXTK_AC_FAIL=""
+  out="$(mxtk_acceptance_scan "$root" "$reg" "$built")"; rc=$?
+  if [ "$rc" -ne 0 ]; then
+    printf 'Obligation %-10s FAULT — cannot evaluate, which is not a pass: %s (%s)\n' acceptance "$out" "$skill"; MXTK_AC_VERDICT=FAULT; return 0
+  fi
+  if [ -z "$out" ]; then
+    printf 'Obligation %-10s N/A — 0 acceptance criteria: no BRD has an acceptanceCriteria list (postconditions are not read here) (%s)\n' acceptance "$skill"; return 0
+  fi
+  for b in "$root" "$root/app"; do [ -f "$b/architecture/build-plan.md" ] && plan=1; done
+  sum="$(printf '%s\n' "$out" | awk -F'\t' '{ n[$1]++; if ($5) e++; if ($6 != "-") t++; if ($5 && $6 != "-") k++ } END {
+    printf "acceptance criteria claimed exactly: %d of %d; named by a test: %d of %d; both: %d", e, NR, t, NR, k
+    if (n["WAIVED"]) printf "; %d waived in the register", n["WAIVED"]; if (n["CLOSED"]) printf "; %d in modules closed before this rule", n["CLOSED"] }')"
+  adv="$(printf '%s\n' "$reg" | awk -F'\t' '$1 == "acceptance claims" && tolower($2) ~ /^advisory/ { print $2; exit }')"
+  if [ -n "$adv" ]; then
+    printf 'Obligation %-10s ADVISORY — %s — register: Acceptance claims: %s (%s)\n' acceptance "$sum" "$adv" "$skill"; return 0
+  fi
+  v="$(printf '%s\n' "$out" | awk -F'\t' '{ s[$1] = 1 } END { print ("FAIL" in s) ? "FAIL" : (("LATER" in s) ? "PENDING" : (("OK" in s) ? "PASS" : (("WAIVED" in s) ? "WAIVED" : "ADOPTED"))) }')"
+  if [ "$v" = PENDING ] && [ -z "$plan" ]; then
+    printf 'Obligation %-10s NOT YET DUE — no architecture/build-plan.md yet; %s (%s)\n' acceptance "$sum" "$skill"; return 0
+  fi
+  printf 'Obligation %-10s %s — %s (%s)\n' acceptance "$v" "$sum" "$skill"
+  case "$v" in PASS) MXTK_AC_VERDICT=PASS; return 0 ;; FAIL|PENDING) MXTK_AC_VERDICT="$v" ;; *) return 0 ;; esac
+  printf '%s\n' "$out" | awk -F'\t' -v cap="${COVERAGE_CHECK_CAP:-40}" '
+    $1 != "FAIL" && $1 != "LATER" { next }
+    { k = ($1 == "FAIL" ? "OPEN" : "OPEN, module not built yet") " in " $2; if (!(k in n)) o[++m] = k; n[k]++; if (++all <= cap) l[k] = l[k] "\n      " $3 " (" $4 ")" }
+    END { for (i = 1; i <= m; i++) printf "Obligation %-10s   %s, %d:%s\n", "acceptance", o[i], n[o[i]], l[o[i]]
+          if (all > cap) printf "      ... %d more, capped at %d\n", all - cap, cap }'
+  printf 'Obligation %-10s   FIX: give each its own line under its plan row'"'"'s claims: (the wildcard may stay), then name it in the TEST-PLAN.md row that proves it; or --waive acceptance/<pointer> --reason "...". Full list with the text: bash bin/lib/acceptance-check.sh <project>\n' acceptance
+  [ "$v" = FAIL ] && MXTK_AC_FAIL="$(printf '%s\n' "$out" | awk -F'\t' '$1 == "FAIL" { n++; if (n <= 4) l = l (n > 1 ? ", " : "") $3 } END { printf "%d of %d acceptance criteria not claimed one by one with a named test: %s%s", n, NR, l, (n > 4 ? ", +" n - 4 " more" : "") }')"
+  return 0
+}
+
+if [ "${BASH_SOURCE[0]:-$0}" = "$0" ]; then
+  set -uo pipefail
+  [ -d "${1:-}" ] || { echo "usage: bash bin/lib/acceptance-check.sh <project>" >&2; exit 2; }
+  . "$_AC_LIB/obligation-check.sh"
+  _ob_register_norm "$1/PROJECT.md"; _ob_scm_pages "$1"
+  _ac_out="$(mxtk_acceptance_scan "$1" "$_OB_REG_NORM" "$(_ob_written_modules "$1")")" || { echo "FAULT: $_ac_out" >&2; exit 2; }
+  [ -n "$_ac_out" ] || { echo "0 acceptance criteria: no BRD has an acceptanceCriteria list"; exit 0; }
+  printf '%s\n' "$_ac_out" | awk -F'\t' '$1 == "FAIL" || $1 == "LATER" { print $3 "\t" $2 "\t" $4 "\t" $7; n++ } $5 { e++ }
+    END { printf "acceptance criteria claimed exactly: %d of %d; open: %d\n", e, NR, n }'
+fi

@@ -1,0 +1,128 @@
+#!/usr/bin/env bash
+# Usage: bash tests/wave2/test-acceptance-one-by-one.sh [path-to-gate-check.sh]
+#
+# Acceptance criteria are claimed one by one, each with a named test (bin/lib/acceptance-check.sh, obligation row
+# `acceptance`, Stage 5 of gate-check.sh), and an exact claim beside a wildcard is no double claim (bin/coverage-check.sh).
+# Golden input is CAPTURED: the plan, ledgers, BRDs and TEST-PLAN of a five-BRD field build whose 25 criteria were claimed
+# through wildcards only (fixtures/plan-render/per-brd-dirs, see its CAPTURE.md). Positive control: on the toolkit before
+# this rule every A, E, G and S case fails (no acceptance row, DOUBLE-CLAIMED 2, no register line).
+set -uo pipefail
+TK="$(cd "$(dirname "$0")/../.." && pwd)"
+case "${1:-}" in */bin/gate-check.sh|bin/gate-check.sh) TK="$(cd "$(dirname "$1")/.." && pwd)" ;; esac
+FX="$(cd "$(dirname "$0")" && pwd)/fixtures/plan-render"
+OB="$TK/bin/lib/obligation-check.sh"; GATE="$TK/bin/gate-check.sh"
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/ac one.XXXXXX")"; trap '[ -n "${KEEP:-}" ] || rm -rf "$WORK"' EXIT   # a space, as in "My Project"
+export HOME="$WORK/home" MXTK_NO_FETCH=1 MXTK_NO_GUIDE=1 MXTK_LEAKGUARD_DENYFILE="$WORK/deny"; mkdir -p "$HOME"
+PASS=0; FAIL=0
+ok()  { PASS=$((PASS+1)); printf '  ok   %s\n' "$1"; }
+bad() { FAIL=$((FAIL+1)); printf '  FAIL %s\n' "$1"; [ -n "${2:-}" ] && printf '%s\n' "$2" | head -8 | sed 's/^/         got: /'; return 0; }
+has() { case "$2" in *"$3"*) ok "$1" ;; *) bad "$1: wanted '$3'" "$2" ;; esac; }
+hasnt() { case "$2" in *"$3"*) bad "$1: did not want '$3'" "$2" ;; *) ok "$1" ;; esac; }
+
+# proj <name> [case] → $P, the captured build with MasterData written by a row script and PurchaseRequests not yet
+proj() {
+  P="$WORK/$1"; mkdir -p "$P/analysis/idea/knowledge-base" "$P/scripts"
+  cp -R "$FX/${2:-per-brd-dirs}/architecture" "$FX/${2:-per-brd-dirs}/docs" "$P/"; cp -R "$FX/${2:-per-brd-dirs}/brd" "$P/analysis/idea/knowledge-base/"
+  printf 'Entry mode: requirements-driven\nAcceptance claims: bound\n' > "$P/PROJECT.md"
+  printf "(create-module! 'MasterData)\n" > "$P/scripts/03-costcenter.scm"
+}
+row() { bash "$OB" "$P" 2>/dev/null | awk '/^Obligation /{ on = ($2 == "acceptance") } on'; }
+AC="acceptanceCriteria"
+# claim_exact: the three MasterData criteria as their own claims, beside the wildcards the plan already has
+claim_exact() {
+  awk -v ac="$AC" '{ print } $1 == "F001/useCases/0/*" { for (i = 0; i < 3; i++) print "  F001/useCases/" (i == 2 ? 1 : 0) "/" ac "/" (i == 2 ? 0 : i) }' \
+    "$P/architecture/build-plan.md" > "$WORK/plan" && cp "$WORK/plan" "$P/architecture/build-plan.md"
+  [ "$(grep -c "$AC" "$P/architecture/build-plan.md")" = 3 ] || bad "fixture: the claims were not inserted"
+}
+name_tests() { printf '\n| id | Module | Requirement |\n|---|---|---|\n| T-31 | MasterData | F001/useCases/0/%s/0, F001/useCases/0/%s/1 |\n| T-32 | MasterData | `F001/useCases/1/%s/0` |\n' $AC $AC $AC >> "$P/docs/progress/TEST-PLAN.md"; }
+
+echo "== A: the obligation row =="
+proj wild; o="$(row)"
+has "A1 wildcards only, module built: FAIL with the denominator" "$o" "FAIL — acceptance criteria claimed exactly: 0 of 25; named by a test: 0 of 25"
+has "A2 each open pointer is listed with its reason" "$o" "F001/useCases/1/$AC/0 (only through F001/useCases/1/*; no test names it)"
+has "A3 a module not built yet is listed apart" "$o" "OPEN, module not built yet in PurchaseRequests, 22:"
+rm "$P/scripts/03-costcenter.scm"; o="$(row)"
+has "A4 nothing built yet: PENDING, not FAIL" "$o" "PENDING — acceptance criteria claimed exactly: 0 of 25"
+proj exact; claim_exact; o="$(row)"
+has "A5 claimed exactly, no test names them: still FAIL" "$o" "F001/useCases/0/$AC/0 (no test names it)"
+name_tests; o="$(row)"
+has "A6 exact claim and named test: MasterData is no longer open" "$o" "PENDING — acceptance criteria claimed exactly: 3 of 25; named by a test: 3 of 25; both: 3"
+hasnt "A7 ... and none of its criteria is listed" "$o" "F001/"
+printf 'Waived obligation acceptance/PurchaseRequests: phase 2, owner decision\n' >> "$P/PROJECT.md"; o="$(row)"
+has "A8 the rest waived by module: PASS, and the waived count is said" "$o" "PASS — acceptance criteria claimed exactly: 3 of 25; named by a test: 3 of 25; both: 3; 22 waived in the register"
+proj testonly; name_tests; o="$(row)"
+has "A9 a test without an exact claim: still FAIL" "$o" "F001/useCases/0/$AC/0 (only through F001/useCases/0/*)"
+proj code; claim_exact; mkdir "$P/tests"
+printf "// F001/useCases/0/$AC/0\njourney('T-08', 'F001/useCases/0/$AC/1', run);\n" > "$P/tests/journeys.js"; o="$(row)"
+has "A10 a test in tests/ counts, a comment does not" "$o" "MasterData, 2:"
+hasnt "A11 ... the criterion the code names is closed" "$o" "F001/useCases/0/$AC/1 ("
+proj stub; claim_exact
+printf '\n<!-- plan-render:test-stubs BEGIN -->\n| T-X | - | F001/useCases/0/%s/0 |\n<!-- plan-render:test-stubs END -->\n' $AC >> "$P/docs/progress/TEST-PLAN.md"
+has "A12 a generated stub is not a test" "$(row)" "F001/useCases/0/$AC/0 (no test names it)"
+proj ledger; f="$P/architecture/modules/MasterData/coverage-ledger/F001-master-data.md"
+awk -v ac="$AC" '{ print } index($0, "| `/useCases/0/* (12)`") == 1 { print "| `/useCases/0/" ac "/0` | leaf | x | 1 | row 3 | T-08 | built |" }' "$f" > "$WORK/led" && cp "$WORK/led" "$f"
+has "A13 an exact ledger row is a claim too (bare pointer, per-BRD file)" "$(row)" "claimed exactly: 1 of 25"
+proj table2; printf '\n| pointer | category | reason |\n|---|---|---|\n| /useCases/0/%s/0 | interpretation | said so |\n' $AC >> "$P/architecture/modules/MasterData/coverage-ledger/F001-master-data.md"
+has "A14 a NON-BUILDABLE ledger row does not excuse a criterion" "$(row)" "claimed exactly: 0 of 25"
+
+echo "== W: waivers, adoption, sync's register line =="
+proj w1; printf 'Waived obligation acceptance/F001/useCases/0/%s/1: rule dropped by the owner\n' $AC >> "$P/PROJECT.md"; o="$(row)"
+has "W1 one pointer waived: counted, the other two still open" "$o" "MasterData, 2:"
+has "W2 ... the count is said" "$o" "1 waived in the register"
+printf 'Waived obligation acceptance/F001/useCases/1:\n' >> "$P/PROJECT.md"
+has "W3 a waiver without a reason is no waiver" "$(row)" "MasterData, 2:"
+printf 'Waived obligation acceptance: prototype only\n' >> "$P/PROJECT.md"
+has "W4 the whole row waived: WAIVED, never PASS" "$(row)" "WAIVED — acceptance criteria claimed exactly: 0 of 25"
+for s in 5 6; do proj "ad$s"; printf 'Adopted at stage: %s — joined late\n' $s >> "$P/PROJECT.md"; has "W5 adopted at $s: ADOPTED" "$(row)" "ADOPTED — project joined at stage $s"; done
+proj closed; sed -i.bak 's/^Acceptance claims:.*/Acceptance claims: bound — closed before this rule: MasterData/' "$P/PROJECT.md"; o="$(row)"
+has "W6 a module closed before the rule is counted apart, the open one is still owed" "$o" "PENDING — acceptance criteria claimed exactly: 0 of 25; named by a test: 0 of 25; both: 0; 3 in modules closed before this rule"
+printf "(create-module! 'PurchaseRequests)\n" > "$P/scripts/07-pr.scm"
+has "W7 ... and FAILs once it is built" "$(row)" "OPEN in PurchaseRequests, 22:"
+proj adv; sed -i.bak 's/^Acceptance claims:.*/Acceptance claims: advisory — past Stage 5/' "$P/PROJECT.md"
+has "W8 advisory: shown, not owed" "$(row)" "ADVISORY — acceptance criteria claimed exactly: 0 of 25"
+
+echo "== L: the two-tree layout, a one-BRD project, broken input =="
+proj two; mkdir "$P/app"; mv "$P/scripts" "$P/app/"; : > "$P/app/App.mpr"
+has "L1 the model under app/: FAIL" "$(row)" "OPEN in MasterData, 3:"
+mv "$P/architecture" "$P/docs" "$P/app/"; P0="$P"; P="$P/app"; claim_exact; name_tests; P="$P0"
+has "L2 plan and tests under app/ too: read there" "$(row)" "PENDING — acceptance criteria claimed exactly: 3 of 25"
+proj one single-brd
+has "L3 BRDs without acceptanceCriteria: N/A, with a zero" "$(row)" "N/A — 0 acceptance criteria"
+proj broken; echo '{"useCases":[{"acceptanceCriteria":["x"' > "$P/analysis/idea/knowledge-base/brd/F009-x.brd.json"
+has "L4 an unreadable BRD: FAULT, never a pass" "$(row)" "FAULT — cannot evaluate"
+proj crlf; claim_exact; name_tests; for f in "$P/architecture/build-plan.md" "$P/docs/progress/TEST-PLAN.md" "$P/PROJECT.md"; do awk '{ printf "%s\r\n", $0 }' "$f" > "$WORK/cr" && cp "$WORK/cr" "$f"; done
+has "L5 CR LF files read the same" "$(row)" "claimed exactly: 3 of 25; named by a test: 3 of 25"
+
+echo "== E: the engine takes the exact claim beside the wildcard =="
+proj eng; claim_exact; bash "$TK/bin/plan-render.sh" "$P" --adopt --no-briefs > /dev/null 2>&1
+B="$P/analysis/idea/knowledge-base/brd/F001-master-data.brd.json"; L="$P/architecture/modules/MasterData/coverage-ledger/F001-master-data.md"
+o="$(bash "$TK/bin/coverage-check.sh" "$B" "$L")"; rc=$?
+[ "$rc" = 0 ] && [ "$(grep -c "$AC" "$L")" = 3 ] && ok "E1 wildcard plus exact: clean, exit 0" || bad "E1 rc $rc" "$o"
+printf '\n| pointer | category | reason |\n|---|---|---|\n| /useCases/0/%s/0 | deferred(slice-2) | later |\n' $AC >> "$L"
+o="$(bash "$TK/bin/coverage-check.sh" "$B" "$L")"; has "E2 two exact claims of one criterion: DOUBLE-CLAIMED 1" "$o" "DOUBLE-CLAIMED:1"
+
+echo "== G, S: gate-check.sh Stage 5, --waive and sync-project.sh =="
+proj gate; cp -R "$P" "$WORK/gate2"
+( bash "$GATE" "$P" 5 > "$WORK/g1" 2>&1; echo "rc=$?" >> "$WORK/g1" ) &
+( P="$WORK/gate2"; for x in useCases/0/$AC/0 useCases/0/$AC/1 useCases/1; do bash "$GATE" "$P" --waive "acceptance/F001/$x" --reason "owner: phase 2" >> "$WORK/g2" 2>&1; done
+  bash "$GATE" "$P" 5 > "$WORK/g3" 2>&1; echo "rc=$?" >> "$WORK/g3" ) &
+sync_case() { bash "$TK/bin/sync-project.sh" "$WORK/$1" </dev/null > "$WORK/$1.out" 2>&1; }
+for c in s-open s-past s-closed s-noclaims; do proj $c; sed -i.bak '/^Acceptance claims/d' "$P/PROJECT.md"; done
+printf 'Adopted at stage: 6 — live\n' >> "$WORK/s-past/PROJECT.md"
+mkdir "$WORK/s-closed/tests"; printf '{"t":"x","module_run":"MasterData","not_run":[]}\n' > "$WORK/s-closed/tests/results.jsonl"
+sed -i.bak '/claims:/d; /^  F00/d' "$WORK/s-noclaims/architecture/build-plan.md"
+for c in s-open s-past s-closed s-noclaims; do sync_case $c & done
+wait
+o="$(grep '^Stage 5' "$WORK/g1")"; has "G1 Stage 5 FAILs on a built module" "$o" "FAIL"; has "G2 ... and names the criteria" "$o" "3 of 25 acceptance criteria not claimed one by one"
+has "G3 ... exit 1" "$(tail -1 "$WORK/g1")" "rc=1"
+has "G4 --waive takes a pointer" "$(cat "$WORK/g2")" "Waived obligation acceptance/F001/useCases/0/$AC/0: owner: phase 2"
+hasnt "G5 waived: the acceptance finding is gone from Stage 5" "$(grep '^Stage 5' "$WORK/g3")" "acceptance criteria"
+line() { grep '^Acceptance claims:' "$WORK/$1/PROJECT.md"; }
+[ "$(line s-open)" = "Acceptance claims: bound" ] && ok "S1 an open project: bound" || bad "S1" "$(line s-open)"
+has "S2 past Stage 5: advisory" "$(line s-past)" "advisory — at stage 6"
+[ "$(line s-closed)" = "Acceptance claims: bound — closed before this rule: MasterData" ] && ok "S3 a module with a close run is named" || bad "S3" "$(line s-closed)"
+has "S4 a plan with no claims: at all: advisory" "$(line s-noclaims)" "advisory — the build plan has no"
+sync_case s-closed; [ "$(line s-closed | wc -l | tr -d ' ')" = 1 ] && ok "S5 a second sync adds nothing" || bad "S5" "$(line s-closed)"
+
+echo "passed $PASS, failed $FAIL"
+[ "$FAIL" -eq 0 ]

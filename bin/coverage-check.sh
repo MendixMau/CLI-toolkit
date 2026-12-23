@@ -348,6 +348,19 @@ comm -23 "$TMPDIR/leaves.txt" "$TMPDIR/claims_sorted_u.txt" > "$TMPDIR/unclaimed
 comm -13 "$TMPDIR/leaves.txt" "$TMPDIR/claims_sorted_u.txt" > "$TMPDIR/phantom_bare.txt"
 sort "$TMPDIR/claims_all.txt" | uniq -d > "$TMPDIR/double_claimed.txt"
 
+# An acceptance criterion claimed by its own pointer next to a wildcard over its element is one claim, not two: the
+# exact claim wins. bin/lib/acceptance-check.sh asks for those lines, and a plan that keeps `/useCases/0/* (16)` beside
+# them must not fail here for doing so. Two exact claims of one criterion are still DOUBLE-CLAIMED.
+if grep '/acceptanceCriteria' "$TMPDIR/double_claimed.txt" >/dev/null; then
+  cat "$TMPDIR/claims_buildable_raw.txt" "$TMPDIR/claims_ledgered_raw.txt" | tr ',' '\n' | awk -v ids="$BRD_IDS" '
+    /\/acceptanceCriteria/ && !/\*/ { gsub(/^[ \t]+|[ \t]*(\([0-9]+\))*[ \t]*$/, "")
+      if ($0 !~ /^\//) { id = $0; sub(/\/.*/, "", id); if (!index(ids, " " id " ")) next; $0 = substr($0, length(id) + 1) }
+      n[$0]++ }
+    END { for (p in n) if (n[p] == 1) print p }' | sort > "$TMPDIR/exact_criteria.txt"
+  comm -23 "$TMPDIR/double_claimed.txt" "$TMPDIR/exact_criteria.txt" > "$TMPDIR/double_kept.txt"
+  mv "$TMPDIR/double_kept.txt" "$TMPDIR/double_claimed.txt"
+fi
+
 # combine bare phantoms with wildcard phantoms and malformed wildcards
 cat "$TMPDIR/phantom_bare.txt" "$TMPDIR/phantom_wildcard.txt" "$TMPDIR/malformed_wildcard.txt" \
   | sort -u > "$TMPDIR/phantom_all.txt"

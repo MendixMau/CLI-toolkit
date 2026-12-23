@@ -41,6 +41,9 @@ OBLIGATIONS_TSV="${OBLIGATIONS_TSV:-$_OB_LIB_DIR/obligations.tsv}"
 # shellcheck source=visual-round.sh
 [ -r "$_OB_LIB_DIR/visual-round.sh" ] && . "$_OB_LIB_DIR/visual-round.sh"
 
+# shellcheck source=acceptance-check.sh
+[ -r "$_OB_LIB_DIR/acceptance-check.sh" ] && . "$_OB_LIB_DIR/acceptance-check.sh"
+
 # Skills in the `verify` group that deliberately owe no per-module artifact. The reverse check
 # warns about any verify-group skill NOT named by an obligation; anything listed here is an
 # accepted absence WITH ITS REASON, exactly like MXTK_PROJECT_BIN_NOINSTALL in
@@ -1463,6 +1466,20 @@ _ob_scm_modules() {
   return 0
 }
 
+# _ob_written_modules <root> → the modules this build has written or run, one per line: row scripts, their pages (or the
+# floor's), a verify run, a --module journeys run ("all" = every module). Call after _ob_scm_pages.
+_ob_written_modules() {
+  local root="$1" t
+  { _ob_scm_modules "$root"
+    printf '%s\n%s\n' "$(printf '%s\n' "$_OB_SCM_PAGES" | cut -d. -f1)" "$_OB_BUILT_MODS"
+    for t in "$root/.claude/loop/verify"/*/; do [ -d "$t" ] && basename "$t"; done
+    for t in "$root/tests/results.jsonl" "$root/app/tests/results.jsonl"; do
+      [ -s "$t" ] && sed -n 's/.*"module_run" *: *"\([^"]*\)".*/\1/p' "$t"
+    done
+  } | sed '/^$/d' | LC_ALL=C sort -u
+  return 0
+}
+
 # ── the forward check ───────────────────────────────────────────────────────
 # mxtk_obligations_report <project-dir> [register-path]
 # Prints one line per obligation. Sets MXTK_OB_STATUS to the worst verdict seen.
@@ -1477,7 +1494,7 @@ mxtk_obligations_report() {
   # Round 4: what is still open, for gate-check's RELEASE CANDIDATE line ("<row> <VERDICT>" per row
   # that is PENDING (STALE included), FAULT, FAIL or NOT YET DUE), and the structural wireframe
   # divergences nobody fixed or accepted, for its Stage 5 module close.
-  MXTK_OB_OPEN=""; MXTK_OB_DIVERGE=""; MXTK_OB_FINAL_NYD=""; MXTK_OB_RESUME_NYD=""
+  MXTK_OB_OPEN=""; MXTK_OB_DIVERGE=""; MXTK_OB_FINAL_NYD=""; MXTK_OB_RESUME_NYD=""; MXTK_OB_ACCEPT=""
 
   if [ ! -f "$OBLIGATIONS_TSV" ]; then
     # The table is the thing this check IS. Missing table is a fault in the check, and it says so
@@ -1609,6 +1626,25 @@ mxtk_obligations_report() {
         MXTK_OB_N_PENDING=$((MXTK_OB_N_PENDING+1)); [ "$MXTK_OB_STATUS" = "PASS" ] && MXTK_OB_STATUS="PENDING"
         MXTK_OB_OPEN="$MXTK_OB_OPEN${MXTK_OB_OPEN:+, }$ob PENDING"
       fi
+      continue
+    fi
+
+    # acceptance: judged per criterion, not per mark file (bin/lib/acceptance-check.sh holds the rule).
+    if [ "$ob" = "acceptance" ]; then
+      if ! type mxtk_acceptance_row >/dev/null 2>&1; then
+        printf 'Obligation %-10s FAULT — bin/lib/acceptance-check.sh is missing: cannot evaluate, which is not a pass (%s)\n' "$ob" "$skill"
+        MXTK_AC_VERDICT=FAULT; MXTK_AC_FAIL=""
+      else
+        _ob_register_norm "$reg"
+        mxtk_acceptance_row "$root" "$_OB_REG_NORM" "$(_ob_written_modules "$root")" "$skill"
+      fi
+      case "$MXTK_AC_VERDICT" in
+        FAIL)    MXTK_OB_N_FAIL=$((MXTK_OB_N_FAIL+1)); MXTK_OB_STATUS="FAIL"; MXTK_OB_ACCEPT="$MXTK_AC_FAIL" ;;
+        FAULT)   MXTK_OB_N_FAULT=$((MXTK_OB_N_FAULT+1)); MXTK_OB_STATUS="FAULT" ;;
+        PENDING) MXTK_OB_N_PENDING=$((MXTK_OB_N_PENDING+1)); [ "$MXTK_OB_STATUS" = "PASS" ] && MXTK_OB_STATUS="PENDING" ;;
+        *) continue ;;
+      esac
+      MXTK_OB_OPEN="$MXTK_OB_OPEN${MXTK_OB_OPEN:+, }$ob $MXTK_AC_VERDICT"
       continue
     fi
 
