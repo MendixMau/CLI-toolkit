@@ -339,9 +339,11 @@ async function closeDialogs(page) {
 // a popup stays visible but covered), takes the first visible widget of that name, and clicks only inside it: a read-only
 // Combo box times out instead of the next row's being picked. The widget renders its menu inside itself.
 async function pickCombo(page, widgetName, text) {
-  const dialogs = page.locator('.modal-dialog:visible');
-  const scope = await dialogs.count() ? dialogs.last() : page;
-  const w = scope.locator('.mx-name-' + widgetName).filter({ has: page.locator(':visible') }).first();
+  // Re-evaluated while waiting: the page counts only once no dialog is open, so a popup still closing is waited out and
+  // one still rendering never falls through to the page behind it.
+  const w = page.locator('.modal-dialog:visible').last().locator('.mx-name-' + widgetName)
+    .or(page.locator('body:not(:has(.modal-dialog:visible)) .mx-name-' + widgetName))
+    .filter({ has: page.locator(':visible') }).first();
   await w.locator('input:visible, .widget-combobox-input-container:visible, [role="combobox"]:visible').first().click();
   await page.waitForTimeout(600);
   const opt = w.locator('.widget-combobox-menu-list li:visible, [role="option"]:visible').filter({ hasText: text }).first();

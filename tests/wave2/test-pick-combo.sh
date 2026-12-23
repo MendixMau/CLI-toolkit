@@ -8,7 +8,7 @@
 set -uo pipefail
 TK="${1:-$(cd "$(dirname "$0")/../.." && pwd)}"
 [ -f "$TK/project-bin/journeys-lib.js" ] || TK="$(cd "$(dirname "$0")/../.." && pwd)"
-command -v node >/dev/null 2>&1 || { echo "SCORE: SKIPPED, 0 of 8 cases ran (no node)"; exit 0; }
+command -v node >/dev/null 2>&1 || { echo "SCORE: SKIPPED, 0 of 12 cases ran (no node)"; exit 0; }
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/pickcombo.XXXXXX")"; trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/tests"; cp "$TK/project-bin/journeys-lib.js" "$WORK/tests/lib.js"
 cat > "$WORK/tests/run.js" <<'JS'
@@ -19,6 +19,9 @@ const combo = (name, id, opts, wrap = '') => `<div class="mx-name-${name}" style
   <div class="widget-combobox-input-container form-control" onclick="document.getElementById('m${id}').style.visibility='visible'"><input role="combobox"></div>
   <div id="m${id}" class="widget-combobox-menu" style="visibility:hidden"><ul class="widget-combobox-menu-list" role="listbox">
   ${opts.map(o => `<li class="widget-combobox-item" role="option" onclick="document.getElementById('out').textContent='${id}=${o}'">${o}</li>`).join('')}</ul></div></div></div>`;
+// An open popup over the page; script runs with `d` = its element.
+const popup = (h, script = '') => `<div class="modal-dialog mx-window mx-window-active" role="dialog" style="position:fixed;inset:0;background:#fff">${h}</div>
+  <script>{ const d = [...document.querySelectorAll('.modal-dialog')].pop(); ${script} }</script>`;
 const hidden = h => `<div style="display:none">${h}</div>`;
 const out = '<p id="out">nothing picked</p>';
 const cases = [
@@ -31,6 +34,11 @@ const cases = [
   ['P6 a disabled first row: refused, the next row is not picked', combo('dept', 'row1', ['Finance']).replace('<input ', '<input disabled ').replace(/ onclick="document.getElementById\('mrow1[^"]*"/, '') + combo('dept', 'row2', ['Finance']), 'refused'],
   ['P7 a read-only first row shown as text: refused, the next row is not picked', '<div class="mx-name-dept"><div class="widget-combobox"><div class="widget-combobox-input-container widget-combobox-input-container-disabled form-control-static">Sales</div></div></div>' + combo('dept', 'row2', ['Finance']), 'refused'],
   ['P8 a first row with no input at all: refused, the next row is not picked', '<div class="mx-name-dept"><div class="form-control-static">Sales</div></div>' + combo('dept', 'row2', ['Finance']), 'refused'],
+  ['P9 a popup without the widget still closing: waited out, then the page', combo('dept', 'page', ['Finance']) + popup('Saving', 'setTimeout(() => d.remove(), 300)'), 'page=Finance'],
+  ['P10 a popup open but not rendered yet: its widget, not the page behind it', combo('dept', 'page', ['Finance']) +
+    popup(combo('dept', 'late', ['Finance']), 'const c = d.firstElementChild; c.remove(); setTimeout(() => d.append(c), 500)'), 'late=Finance'],
+  ['P11 an open popup that never holds the widget: refused', combo('dept', 'page', ['Finance']) + popup('Other'), 'refused'],
+  ['P12 two popups: the top one', popup(combo('dept', 'low', ['Finance'])) + popup(combo('dept', 'top', ['Finance'])), 'top=Finance'],
 ];
 (async () => {
   let b; try { b = await pw.chromium.launch(); } catch (e) { console.log('SKIP: no chromium'); return; }
@@ -47,7 +55,7 @@ const cases = [
 JS
 out="$(cd "$WORK" && node tests/run.js 2>&1)"; printf '%s\n' "$out"
 # run-all.sh prints this line after "ok": it must say that nothing ran (CI installs no Playwright).
-case "$out" in SKIP*) echo "SCORE: SKIPPED, 0 of 8 cases ran (${out#SKIP: })"; exit 0 ;; esac
+case "$out" in SKIP*) echo "SCORE: SKIPPED, 0 of 12 cases ran (${out#SKIP: })"; exit 0 ;; esac
 n=$(printf '%s\n' "$out" | grep -c '^ok ')
-echo "SCORE: $n/8"
-[ "$n" = 8 ]
+echo "SCORE: $n/12"
+[ "$n" = 12 ]
