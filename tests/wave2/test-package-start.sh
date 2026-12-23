@@ -13,6 +13,7 @@
 #   P2  the same with no `unzip` on PATH (Git for Windows ships none): unzipped by Python, bin/start still executable
 #   P3  the gate is told to stop (TERM) while the package is starting: runtime and temp dir gone
 #   P4  JAVA_HOME as C:\...: its bin is one PATH entry, not two (bin/start.bat runs PATH's java)
+#   P6  the built package does not unzip: the gate FAILs (it said NOT RUN and exited 0)
 #   P5  another program took the runtime's port and the runtime exited: the gate FAILs, that program survives
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -120,6 +121,13 @@ out="$(export PS_FOREIGN=1; G sh "$WORK/p/bin/mendix-gate.sh" build release 2>&1
 [ "$rc" != 0 ] && [ -n "$q" ] && curl -s -m 5 -o /dev/null "http://127.0.0.1:$q/" && ok "P5 another program on the port: gate rc $rc, that program survives" \
   || bad "P5 another program on port ${q:-?} (rc $rc): killed, or never started" "$out"
 foreign_stop
+
+if command -v unzip >/dev/null 2>&1; then
+  mkdir -p "$WORK/nounzip"; printf '#!/bin/sh\nexit 1\n' > "$WORK/nounzip/unzip"; chmod +x "$WORK/nounzip/unzip"; : > "$WORK/ports"
+  out="$(G PATH="$WORK/nounzip:$PATH" sh "$WORK/p/bin/mendix-gate.sh" build release 2>&1)"; rc=$?
+  [ "$rc" = 1 ] && has "$out" "GATE package start FAIL" && [ ! -s "$WORK/ports" ] && ok "P6 the package does not unzip: gate rc 1" || bad "P6 the package does not unzip (rc $rc)" "$out"
+  rm -rf "$WORK/tmp"/*
+else echo "  skip - P6 no unzip"; fi
 
 if [ $WIN = 1 ]; then jw="$(cygpath -w "$WORK/jdk")"; want="$(cygpath -u "$jw")/bin"; cd "$WORK"
 else  # the same with a stand-in cygpath and a folder that is literally called C:
