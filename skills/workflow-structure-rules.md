@@ -241,10 +241,13 @@ Three rules that do not depend on the mechanism:
   expression that provably cannot be empty (an `or` with the Administrator role is the toolkit's
   usual guard).
 - **Two or more approval steps need different people**, unless the owner decides otherwise (record it).
-  Store each decider on the context object; every later step's targeting leaves out the requester **and** those
-  deciders, and the decision microflow refuses `$currentUser` if they are one (targeting is a snapshot).
+  Store each decider on the context object. Every later step targets **users** (a group cannot leave out one member)
+  and excludes the requester **and** those deciders; the decision microflow refuses `$currentUser` if they are one.
+  Keep the exclusion outside the `or` guard, else an Administrator who decided step 1 gets step 2 back:
+  `[(System.UserRoles = '[%UserRole_Finance%]' or System.UserRoles = '[%UserRole_Administrator%]') and id != $WorkflowContext/M.Req_Requester and id != $WorkflowContext/M.Req_Step1Decider]`
+  (V 0.9.0-beta `app check`, 2026-12-23; not run). It can now find nobody, so step 2 still needs the error handler.
   Failure: step 2 left out only the requester, so a line manager who was also in Finance approved both steps.
-- Prefer **group** targeting for team work: membership is evaluated live, user targeting is
+- Prefer **group** targeting for team work (not for a later approval step, above): membership is evaluated live, user targeting is
   snapshotted at task creation. Turn on *auto-assign when targeting yields one user* where the
   logic guarantees exactly one.
 

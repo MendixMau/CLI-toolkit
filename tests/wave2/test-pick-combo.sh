@@ -2,13 +2,13 @@
 # Usage: bash tests/wave2/test-pick-combo.sh [toolkit-root]
 #
 # journeys-lib.js pickCombo clicks the VISIBLE copy of a Combo box and a visible option (skills/e2e-locators-that-lie.md
-# rule 1). It took the first match in the DOM: with a hidden copy first (another tab, the page under a popup) the step
+# rule 1), in the open popup when there is one, and never another row's. It took the first match in the DOM: with a hidden copy first (another tab, the page under a popup) the step
 # waited on it until the timeout. The markup follows the class names and roles the Combo box widget renders
 # (com.mendix.widget.web.Combobox, 11.18 blank app). Needs Playwright and Chromium: SKIP without them, never a pass.
 set -uo pipefail
 TK="${1:-$(cd "$(dirname "$0")/../.." && pwd)}"
 [ -f "$TK/project-bin/journeys-lib.js" ] || TK="$(cd "$(dirname "$0")/../.." && pwd)"
-command -v node >/dev/null 2>&1 || { echo "SKIP: no node"; echo "SCORE: 0/0 nothing to test"; exit 0; }
+command -v node >/dev/null 2>&1 || { echo "SCORE: SKIPPED, 0 of 8 cases ran (no node)"; exit 0; }
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/pickcombo.XXXXXX")"; trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/tests"; cp "$TK/project-bin/journeys-lib.js" "$WORK/tests/lib.js"
 cat > "$WORK/tests/run.js" <<'JS'
@@ -26,13 +26,19 @@ const cases = [
   ['P2 a hidden copy of the widget comes first', hidden(combo('dept', 'old', ['Sales', 'Finance'])) + combo('dept', 'new', ['Sales', 'Finance']), 'new=Finance'],
   ['P3 a closed menu of another Combo box holds the same option', combo('other', 'x', ['Finance']) + combo('dept', 'b', ['Sales', 'Finance']), 'b=Finance'],
   ['P4 a widget wrapper without a box of its own', combo('dept', 'c', ['Sales', 'Finance'], 'display:contents'), 'c=Finance'],
+  ['P5 the same widget on the page under an open popup, still visible', combo('dept', 'page', ['Sales', 'Finance']) +
+    `<div style="position:fixed;inset:0;background:#0008"></div><div class="modal-dialog mx-window mx-window-active" role="dialog" style="position:fixed;top:0;left:0;background:#fff">${combo('dept', 'popup', ['Sales', 'Finance'])}</div>`, 'popup=Finance'],
+  ['P6 a disabled first row: refused, the next row is not picked', combo('dept', 'row1', ['Finance']).replace('<input ', '<input disabled ').replace(/ onclick="document.getElementById\('mrow1[^"]*"/, '') + combo('dept', 'row2', ['Finance']), 'refused'],
+  ['P7 a read-only first row shown as text: refused, the next row is not picked', '<div class="mx-name-dept"><div class="widget-combobox"><div class="widget-combobox-input-container widget-combobox-input-container-disabled form-control-static">Sales</div></div></div>' + combo('dept', 'row2', ['Finance']), 'refused'],
+  ['P8 a first row with no input at all: refused, the next row is not picked', '<div class="mx-name-dept"><div class="form-control-static">Sales</div></div>' + combo('dept', 'row2', ['Finance']), 'refused'],
 ];
 (async () => {
   let b; try { b = await pw.chromium.launch(); } catch (e) { console.log('SKIP: no chromium'); return; }
   for (const [name, html, want] of cases) {
     const page = await b.newPage(); page.setDefaultTimeout(1500);
     await page.setContent(html + out);
-    let got; try { await pickCombo(page, 'dept', 'Finance'); got = await page.textContent('#out'); } catch (e) { got = String(e.message).split('\n')[0]; }
+    let got; try { await pickCombo(page, 'dept', 'Finance'); got = await page.textContent('#out'); } catch (e) { got = String(e.message).split('\n')[0];
+      if (want === 'refused' && await page.textContent('#out') === 'nothing picked') got = 'refused'; }
     console.log((got === want ? 'ok   ' : 'FAIL ') + name + (got === want ? '' : ' -> ' + got));
     await page.close();
   }
@@ -40,7 +46,8 @@ const cases = [
 })();
 JS
 out="$(cd "$WORK" && node tests/run.js 2>&1)"; printf '%s\n' "$out"
-case "$out" in SKIP*) echo "SCORE: 0/0 nothing to test"; exit 0 ;; esac
+# run-all.sh prints this line after "ok": it must say that nothing ran (CI installs no Playwright).
+case "$out" in SKIP*) echo "SCORE: SKIPPED, 0 of 8 cases ran (${out#SKIP: })"; exit 0 ;; esac
 n=$(printf '%s\n' "$out" | grep -c '^ok ')
-echo "SCORE: $n/4"
-[ "$n" = 4 ]
+echo "SCORE: $n/8"
+[ "$n" = 8 ]

@@ -335,13 +335,16 @@ async function closeDialogs(page) {
   const btn = page.locator('.modal-dialog button:has-text("OK"), .mx-dialog button:has-text("OK")');
   if (await btn.count()) { await btn.first().click().catch(() => {}); await page.waitForTimeout(400); }
 }
-// Pick an option in a Mendix Combo box widget by visible text. Visible matches only: a hidden copy of the widget (a tab,
-// the page under a popup) comes first in the DOM, and `.first()` then waited on it until the timeout.
+// Pick an option in a Mendix Combo box widget by visible text. Looks in the open dialog when there is one (the page under
+// a popup stays visible but covered), takes the first visible widget of that name, and clicks only inside it: a read-only
+// Combo box times out instead of the next row's being picked. The widget renders its menu inside itself.
 async function pickCombo(page, widgetName, text) {
-  const w = page.locator('.mx-name-' + widgetName);
+  const dialogs = page.locator('.modal-dialog:visible');
+  const scope = await dialogs.count() ? dialogs.last() : page;
+  const w = scope.locator('.mx-name-' + widgetName).filter({ has: page.locator(':visible') }).first();
   await w.locator('input:visible, .widget-combobox-input-container:visible, [role="combobox"]:visible').first().click();
   await page.waitForTimeout(600);
-  const opt = page.locator('.widget-combobox-menu-list li:visible, [role="option"]:visible').filter({ hasText: text }).first();
+  const opt = w.locator('.widget-combobox-menu-list li:visible, [role="option"]:visible').filter({ hasText: text }).first();
   await opt.click({ timeout: 8000 });
   await page.waitForTimeout(500);
 }
