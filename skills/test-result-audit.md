@@ -211,7 +211,7 @@ other "should I keep going" moment this toolkit gates.
 ## What this skill is not
 
 - **Not a re-run of the tests.** It reads the finished report; it does not re-execute journeys,
-  `design-audit.js`, or `verify-module.sh`. If the report itself looks stale (older than the code
+  the LOOK, or a gate. If the report itself looks stale (older than the code
   it claims to describe), that staleness is itself a finding under 2b/2d, not a reason to silently
   re-run anything.
 - **Not a replacement for `finding-disposition.md`.** That skill's job (did the report's *own*

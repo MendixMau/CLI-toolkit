@@ -63,7 +63,7 @@ An instrument that exits 2 has said *I could not measure this*. It has not said 
 does not matter today*. Assess it by hand and report **both**: the fault, and your verdict.
 
 ```
-⚠ design-audit.js FAULTED (exit 2) — class promotion and overflow UNMEASURED;
+⚠ bin/fast-look.sh FAULTED (exit 2) — overflow and clipped text UNMEASURED;
   layout and hierarchy assessed by hand, rubric rows 2 and 4 — see finding 7
 ```
 

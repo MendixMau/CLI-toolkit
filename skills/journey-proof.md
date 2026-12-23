@@ -24,12 +24,12 @@ journey; it also lists the places where this spec and the runner currently disag
 **What is shipped here: rungs 1–5 only.** Every rung, mutant, trap and pipeline stage below has been
 run on real work and watched going red. That is the whole of the claim.
 
-> **Rungs 6 and 7 — UI/design quality (`design-audit.js`) — are deliberately NOT part of this
-> skill.** Do not cite rungs 6–7 in a gate, a module brief or a report as though they were available here
+> **Rungs 6 and 7 — UI/design quality (`design-audit.js`, cut from this fork) — are NOT part of this
+> skill.** The LOOK judges that. Do not cite rungs 6–7 in a gate, a module brief or a report as though they were available here
 > (why: `journey-proof-detail.md` JP-1).
 >
 > So: **five rungs, seven mutants** (rung 3 and rung 4 each carry two). "Rung 6/7" in a
-> `design-audit` artifact refers to that separate instrument, not to a sixth and seventh rung of the
+> older `design-audit` artifact is not a sixth and seventh rung of the
 > journey. Do **not** merge them into one 1–7 table.
 
 ---

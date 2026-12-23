@@ -173,7 +173,7 @@ and the showcase reflect it immediately. See `learned-stylegallery.md` for the f
 architecture, three-tier token naming, and SCSS porting rules.
 
 **Every check reads the stylesheet `design-system.html` links**, falling back to `design/ds.css`
-(`project-bin/_design-css.sh`: Stage 3/5, `check-design-reaches-app.sh`, `design-audit.js`).
+(`project-bin/_design-css.sh`: Stage 3/5, `check-design-reaches-app.sh`).
 Keep that link pointing at a file that exists. Stage 3 names a non-default file in its verdict and
 warns when nothing resolves. (#856: `design/_ds.css` passed Stage 3 while the obligation looked only
 for `ds.css` and stayed owed all build.)

@@ -339,7 +339,7 @@ Every row is one of five kinds, sharing one numbering and one dependency graph. 
   `apply`. A suite that suddenly fails after a tool change is surfacing findings its assertions never
   made before: treat those as bugs found, not regressions introduced.
 - **`RUN`** — start the app (data-keeping start, `mendixcli-gotchas.md`), walk the happy path as a demo user.
-- **`HARNESS`** — invoke a named harness or skill (`journey-runner.js`, `design-audit.js`, …).
+- **`HARNESS`** — invoke a named harness or skill (`bin/journeys-run.js`, `bin/fast-look.sh`, …).
 
 **There is no `LOOK` kind, on purpose.** A look at a page is a `HARNESS` row whose Step names the
 LOOK pass (`module-review.md` stage 4, as in the module-close row below). Whether the look
