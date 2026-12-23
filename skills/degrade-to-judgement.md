@@ -94,5 +94,5 @@ And then fix the documentation in the same turn — `skills-over-scripts.md` §
 
 - `skills/module-review.md` §4 — the worked per-dimension degradation table for the visual pass
 - `skills/e2e-evidence-report.md` — the denominator rule a degraded report must still satisfy
-- `skills/harness-architecture.md` — fault vs fail; an instrument may fault, never fail
+- `upstream/skills/harness-architecture.md` — fault vs fail; an instrument may fault, never fail
 - `skills/skills-over-scripts.md` — governing rule on where judgement lives

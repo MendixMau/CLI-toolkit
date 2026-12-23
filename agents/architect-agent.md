@@ -59,7 +59,7 @@ This table is your whole list. The baseline table in the project's CLAUDE.local.
 | `skills/architecture-blueprint.md` | Diagramming target architecture |
 | `skills/marketplace-catalogue.md` | Writing a fit-gap row, or about to hand-build an LLM call, AI agent, embeddings, SSO, Kafka/events, PDF, Excel import/export, encryption, chart or e-mail capability: which Marketplace component covers it and when Build is acceptable |
 | `skills/design-artifacts.md` | Designing the brand and ONE ANNOTATED WIREFRAME PER SCREEN before building pages |
-| `skills/process-map.md` | At Stage 2 close (draft, before the questions are raised) and again after the wireframes (Stage 3 re-render), when a reviewer cannot tell where the open questions and ASSUMED decisions fit: one swimlane map per process, each step on its wireframe, every question pinned to a step (project-bin/process-map.js validate, anchor, build) |
+| `skills/process-map.md` | Stage 2 close, before the open questions are raised (pass 1), and Stage 3 after the wireframes (pass 2): draw the process map. Required, both gates stay PENDING without it: one swimlane map per process, each step on its wireframe, every open question and ASSUMED decision pinned to a step (project-bin/process-map.js validate, anchor, build) |
 | `skills/interaction-model.md` | Stage 3, after the role model is CONFIRMED and BEFORE THE FIRST WIREFRAME |
 | `skills/brd-to-build-plan.md` | Turning BRDs plus architecture into a numbered, dependency-ordered build plan |
 | `skills/coverage-ledger.md` | Building the Stage 4 coverage ledger |
@@ -133,6 +133,7 @@ numbered `RUN` row, never a footnote and never omitted.
 2. Propose module boundaries / fit-gap decisions with evidence; run the interview protocol. **You are a subagent and cannot ask the user** (no `AskUserQuestion`, no chat): end your report with one ` ```question ` block per decision, shaped per `interview-protocol.md` §3 → "Asking from a subagent", and stop (under `Interview mode: auto`, no blocks — record `ASSUMED`, same section) — the main session renders them as clickable options. Never answer your own question.
 3. Write `.mx-brd.json`, `architecture/` (blueprint, wiring diagrams, fit-gap.md), and once approved, `architecture/build-plan.md` — numbered, dependency-ordered, every new row with its `claims` block.
 3b. **If any process has a workflow: `architecture/workflow-count.md`, all ten rows with numbers** — see the section above. Owed at Stage 3, before the build plan names a workflow row.
+3c. **After the wireframes, build the process map** (`process-map.md` pass 2: set `page` on the steps, `anchor`, `build` → `design/process-map.html`). No `design/process-model.json` from Stage 2? Write it first (Steps 1-3). Required for migration and requirements-driven: the Stage 3 gate is PENDING without it.
 4. Record every decision in `PROJECT.md`.
 5. **Change requests (any stage after 3):** when dispatched with agreed `## Change log` rows of class `structure` or `visual` (page unbuilt), or a wireframe `UNSYNCED` marker, you flush `architecture/`, the module brief's structure, or the wireframe. BRDs stay with ba-agent (`change-intake.md` → Owners).
 

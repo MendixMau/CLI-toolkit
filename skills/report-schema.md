@@ -87,7 +87,7 @@ any real project. The **Deriving the values** section says where each one actual
       "database": "HSQLDB default"
     },
     "reproduce": {
-      "command": "node tests/e2e/journey-runner.js journeys/Procurement.journey.json",
+      "command": "node bin/journeys-run.js --module Procurement",
       "seeds": { "supplierCode": "SUP-0001", "requestId": "PR-0042" },
       "monkeySeed": null
     },
@@ -204,7 +204,7 @@ literal copied from another project's report is a fabricated measurement.
 | `project.toolkitCommit` | The `Toolkit commit:` line in `PROJECT.md` (kept fresh by the session-start ritual), or `git -C <toolkit> rev-parse --short HEAD`. |
 | `project.gitCommit` / `branch` | `git rev-parse --short HEAD` / `git branch --show-current` in the project root. |
 | `run.env.baseUrl` | Host + `APP_PORT` from `.claude/loop/stack.env`, **with the ownership check below**. Never a literal port. There is no default port you may assume. |
-| `run.env.user` | The identity the harness actually authenticated as (`TEST_USER`, resolved by `tests/e2e/config.js`) — **not** the journey's `persona` field, which is a label the runner never authenticates with. When they differ, that difference is itself a finding. |
+| `run.env.user` | The identity the harness actually authenticated as (`TEST_USER`, resolved by `upstream/project-tests/e2e/config.js`) — **not** the journey's `persona` field, which is a label the runner never authenticates with. When they differ, that difference is itself a finding. |
 | `run.env.userFallbackUsed` | `true` whenever the harness fell back from the intended user to an admin identity. A silent admin degrade bypasses exactly the role grants the run exists to test. |
 | `checks[].module` | A module name from `SHOW MODULES`. An **empty Source column = first-party** (so is one reading only "Protected AddOn/Solution", mxcli v0.28+: an export level, not an origin); any other value is a marketplace/imported module and is not yours to report on. |
 | `checks[].detail` selectors | `.mx-name-<widgetName>`, where `<widgetName>` is read from `DESCRIBE PAGE <Module>.<Page>` — or from a widget dump of the live page (`e2e-harness-base.md` step 1). **Never invented, never carried between projects.** |
@@ -499,11 +499,11 @@ so every report to date was silent about which application it measured. That wen
 to measured the day a harness was pointed at a port another project's app was serving on, and
 reported normally.
 
-`tests/e2e/config.js` resolves them:
+`upstream/project-tests/e2e/config.js` resolves them:
 
 | Value | Means | Basis |
 |---|---|---|
-| `verified` | a container published this port **and** its compose `working_dir` label is this project — the one identity claim that cannot be true of two projects at once; or a live `mxcli run --local` whose `.mxcli/run-local.json`, beside this project's `.mpr`, names the port (`APP_SOURCE=run-local`) | `APP_OWNERSHIP=verified` in `.claude/loop/stack.env`, written by `bin/test-stack-up.sh` |
+| `verified` | a container published this port **and** its compose `working_dir` label is this project — the one identity claim that cannot be true of two projects at once; or a live `mxcli run --local` whose `.mxcli/run-local.json`, beside this project's `.mpr`, names the port (`APP_SOURCE=run-local`) | `APP_OWNERSHIP=verified` in `.claude/loop/stack.env`, written by `upstream/project-bin/test-stack-up.sh` |
 | `asserted` | an operator said so and nothing checked | an `APP_PORT` env var, or the project's deployment config |
 | `unknown` | a Mendix answered and nothing more | a guess, or a `stack.env` predating the marker |
 
@@ -584,7 +584,7 @@ Present on **every** check whose verdict is not `pass`. Absent on a pass (there 
   "action":       "Before re-running, verify the collector end to end: (1) curl …",
   "actionKind":   "harness",  // journey | harness | model | design | ledger | infra | unknown
   "needsApproval": false,     // true ⇒ the action is a MENDIX MODEL write; approval rule applies
-  "where":        "tests/e2e/otel.js"   // the file / page / microflow to open
+  "where":        "upstream/project-tests/e2e/otel.js"   // the file / page / microflow to open
 }
 ```
 
@@ -707,7 +707,7 @@ signal. **If you add an instrument, make its `instruments[].name` and its
 it, and the `missing` fault reason appends it:
 
 > `tests/e2e/artifacts/findings.json` does not exist — the instrument did not run, or ran
-> without writing. `node tests/e2e/full-app-walkthrough.js` writes it; until it does, nothing
+> without writing. `node upstream/project-tests/e2e/full-app-walkthrough.js` writes it; until it does, nothing
 > in this report is evidence about what it would have measured.
 
 Same house style as `bin/gate-check.sh:577`: name where it looked **and** what produces it.

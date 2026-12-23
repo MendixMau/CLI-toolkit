@@ -8,7 +8,7 @@ OData/REST from one Mendix app and consuming it as external entities and REST ca
 publishing its core over OData and REST to a slice app on 11.13 (*core run*), then the slice's
 modules deleted from the monolith, which reads the slice back (*strangled run*). Error texts below
 are verbatim from those runs; their captures are not committed to the toolkit. Results:
-`pipelines/mendix-mpr/README.md` → "Field runs".
+`upstream/pipelines/mendix-mpr/README.md` → "Field runs".
 
 **Not this skill:** a third-party REST API with JSON structures and mappings →
 `rest-integration-first-time-right.md`. Where to cut an app → `decompose-app.md`.
@@ -84,8 +84,8 @@ version overwrites the contract every environment sees — bump and redeploy
 (https://support.mendix.com/hc/en-us/articles/28518124661532).
 *Anti (observed once on mxcli v0.28, on a copy of mxcli's public `testdata/testapp-views` model; not field-run):* `impact`/`refs` do not see OData exposure — an attribute a published
 service exposes reports "no references found", and removing it passes `check` and `exec` while the
-service still advertises it. Grep the published service before removing or renaming a member, or run
-`bin/contract-check.sh check`, which catches both (BREAKING, VIOLATION, DANGLING, BROKEN consumer).
+service still advertises it. Grep the published service before removing or renaming a member
+(the contract check script is cut in this fork).
 Rolling a version out across several apps: `multi-app-release.md`.
 
 **P11 Secrets.** Basic-auth password only in each app's machine-local constant store (one secret,
