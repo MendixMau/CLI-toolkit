@@ -39,31 +39,31 @@ warned() { [ $rc = 0 ] && printf '%s\n' "$out" | grep -qE "^journeys-run: WARN t
 quiet() { [ $rc = 0 ] && printf '%s\n' "$out" | grep -q '^estimate: ' && ! printf '%s\n' "$out" | grep -qE 'uptime|has been up'; }
 
 echo "== U1-U4: the 2-hour line, both layouts =="
-proj late app; node "$WORK/move.js" "$FX/runtime-trial.log" "$LOGF" 110 0; plan
+proj late app; node "$WORK/move.js" "$FX/runtime-trial.log.txt" "$LOGF" 110 0; plan
 warned '1(09|10|11)' 'app/.mendix-cache/cli/run/runtime.log' && printf '%s\n' "$out" | grep -q '(stop-app!).*bin/warm-app.sh up' && ok "U1 up 110 min + a 20 min run: warned, with the restart that keeps the data" || bad "U1 exit $rc" "$out"
 plan T-01; quiet && ok "U2 the same app, a 1 min run: nothing" || bad "U2 exit $rc" "$out"
-proj early app; node "$WORK/move.js" "$FX/runtime-trial.log" "$LOGF" 90 0; plan
+proj early app; node "$WORK/move.js" "$FX/runtime-trial.log.txt" "$LOGF" 90 0; plan
 quiet && ok "U3 up 90 min + 20 min: ends inside 2 hours, nothing" || bad "U3 exit $rc" "$out"
-proj root .; node "$WORK/move.js" "$FX/runtime-trial.log" "$LOGF" 150 45; plan
+proj root .; node "$WORK/move.js" "$FX/runtime-trial.log.txt" "$LOGF" 150 45; plan
 warned '1(49|50|51)' '.mendix-cache/cli/run/runtime.log' && ok "U4 the .mpr in the project root, last log line 45 min old: up 150 min" || bad "U4 exit $rc" "$out"
 
 echo "== U5-U6: the time zone of the log =="
-proj sgt app; TZ=Asia/Singapore node "$WORK/move.js" "$FX/runtime-trial.log" "$LOGF" 110 0
+proj sgt app; TZ=Asia/Singapore node "$WORK/move.js" "$FX/runtime-trial.log.txt" "$LOGF" 110 0
 out="$(TZ=Asia/Singapore JOURNEYS_ROOT="$P" node "$TK/project-bin/journeys-run.js" --plan --lanes 1 2>&1)"; rc=$?
 warned '1(09|10|11)' 'app/.*' && ok "U5 the log in the machine's own zone (+08:00)" || bad "U5 exit $rc" "$out"
-proj container app; node "$WORK/move.js" "$FX/runtime-trial.log" "$LOGF" 110 7 utc
+proj container app; node "$WORK/move.js" "$FX/runtime-trial.log.txt" "$LOGF" 110 7 utc
 out="$(TZ=America/New_York JOURNEYS_ROOT="$P" node "$TK/project-bin/journeys-run.js" --plan --lanes 1 2>&1)"; rc=$?
 warned '1(09|10|11)' 'app/.*' && ok "U6 a UTC log (container) on a machine at -05:00: still 110 min, not 5 hours off" || bad "U6 exit $rc" "$out"
 
 echo "== U7-U10: licensed, stopped, none, too long for any start =="
-proj licensed app; grep -v 'started using a trial license' "$FX/runtime-trial.log" > "$WORK/lic.log"; node "$WORK/move.js" "$WORK/lic.log" "$LOGF" 600 0; plan
+proj licensed app; grep -v 'started using a trial license' "$FX/runtime-trial.log.txt" > "$WORK/lic.log"; node "$WORK/move.js" "$WORK/lic.log" "$LOGF" 600 0; plan
 quiet && ok "U7 a runtime with a licence (the capture without its trial WARNING): nothing after 10 hours" || bad "U7 exit $rc" "$out"
-proj stopped app; cat "$FX/runtime-trial.log" "$FX/runtime-shutdown.log" > "$WORK/down.log"; node "$WORK/move.js" "$WORK/down.log" "$LOGF" 200 0; plan
+proj stopped app; cat "$FX/runtime-trial.log.txt" "$FX/runtime-shutdown.log.txt" > "$WORK/down.log"; node "$WORK/move.js" "$WORK/down.log" "$LOGF" 200 0; plan
 [ $rc = 0 ] && ! printf '%s\n' "$out" | grep -q 'has been up' && printf '%s\n' "$out" | grep -q '^journeys-run: app uptime not checked' && ok "U8 a log that ends in a shutdown is not an app that is up: not checked, said so" || bad "U8 exit $rc" "$out"
 proj none app; plan; a="$out"; plan T-01
 printf '%s\n' "$a" | grep -q '^journeys-run: app uptime not checked: no running app' && quiet && ok "U9 no log: a long run says it was not checked, a short one says nothing" || bad "U9" "$a"
 
-proj long app; node "$WORK/move.js" "$FX/runtime-trial.log" "$LOGF" 5 0
+proj long app; node "$WORK/move.js" "$FX/runtime-trial.log.txt" "$LOGF" 5 0
 node -e 'const t = {}; for (let i = 1; i <= 20; i++) t["T-" + String(i).padStart(2, "0")] = 390000; require("fs").writeFileSync(process.argv[1], JSON.stringify(t))' "$P/tests/journey-times.json"; plan
 printf '%s\n' "$out" | grep -q 'takes about 130 min.*split the run' && ! printf '%s\n' "$out" | grep -q 'stop-app' && ok "U10 a run longer than 2 hours by itself: split it, a restart does not help" || bad "U10 exit $rc" "$out"
 

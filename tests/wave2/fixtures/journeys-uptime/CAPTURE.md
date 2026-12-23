@@ -5,8 +5,8 @@ app (Mendix CLI 0.9.0-beta, runtime 11.18.0, Linux x64), whole lines, nothing ed
 
 | File | What |
 |---|---|
-| `runtime-trial.log` | a start with no licence, from the licence block to "Container start took", then a reload 18 s later ("Application model has been updated"), which writes no second start line |
-| `runtime-shutdown.log` | the end of the log after `(stop-app!)`, "Mendix Runtime is now shut down" last |
+| `runtime-trial.log.txt` | a start with no licence, from the licence block to "Container start took", then a reload 18 s later ("Application model has been updated"), which writes no second start line |
+| `runtime-shutdown.log.txt` | the end of the log after `(stop-app!)`, "Mendix Runtime is now shut down" last |
 
 The test moves the times: every stamp shifts by one amount, so the start lies N minutes back, and the file's mtime becomes
 the time of its newest line. NOT captured (no licence here): a licensed runtime's log. The test derives it by deleting the

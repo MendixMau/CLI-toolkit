@@ -1,0 +1,12 @@
+2026-12-23 15:31:57.600 INFO - M2EE: Executing admin command 'create_admin_user'.
+[rtlauncher:container$] INFO Container start took 8824. Ready to accept admin requests.
+2026-12-23 15:31:57.983 INFO - M2EE: Runtime shutdown requested.
+2026-12-23 15:31:57.987 INFO - Core: Mendix Runtime is shutting down now...
+2026-12-23 15:31:57.987 INFO - Core: No before-shutdown-action defined.
+2026-12-23 15:31:57.992 INFO - TaskQueue: Shutting down task queue 'System.MendixWorkflows-WorkflowExecution'.
+2026-12-23 15:31:57.992 INFO - TaskQueue: Shutting down task queue 'System.MendixWorkflows-DefaultTaskExecution'.
+2026-12-23 15:31:57.992 INFO - TaskQueue: Shutting down task queue 'System.ScheduledEventsQueue'.
+2026-12-23 15:31:57.993 INFO - TaskQueue: Rescheduling running tasks for expired XAS instance 'b349f2b9-b978-4275-96e6-98194b2aa76c'.
+2026-12-23 15:31:58.039 INFO - Core: Shutting down ConnectionBus...
+2026-12-23 15:31:58.202 INFO - Core: ConnectionBus shut down.
+2026-12-23 15:31:58.229 INFO - Core: Mendix Runtime is now shut down.

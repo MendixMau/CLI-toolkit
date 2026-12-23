@@ -1,0 +1,58 @@
+2026-12-23 15:14:11.717 INFO - Core: Initializing license subsystem.
+Dec 23, 2026 3:14:11 PM java.util.prefs.FileSystemPreferences setupUserRoot
+INFO: Created user preferences directory.
+2026-12-23 15:14:11.740 INFO - LicenseService: PredefinedLicenseService, clear license: This license:
+- is a developer license: true
+- has concurrent user restrictions: true
+- license type: Unspecified
+- runtime mode: Unspecified
+- company: 
+- separate anonymous users: false
+- expiration date: Unspecified
+- components: 
+- products: Map()
+- user limitations: 6 Specified Named
+2026-12-23 15:14:11.740 WARNING - LicenseService: The runtime has been started using a trial license, the framework will be terminated when the maximum time is exceeded!
+2026-12-23 15:14:11.740 INFO - Core: Initialized license.
+2026-12-23 15:14:11.967 INFO - TaskQueue: Initializing task queue manager with configuration: System.MendixWorkflows-WorkflowExecution(cc8b48dd-2c7e-4aa0-a614-3c683349cb72) -> Parallelism: 5 (node local), System.MendixWorkflows-DefaultTaskExecution(9d554d4e-7cf8-4a35-9504-a9f600f28e41) -> Parallelism: 3 (node local), System.ScheduledEventsQueue(59651013-f9bc-4fc1-b435-276439b07899) -> Parallelism: 10 (node local).
+2026-12-23 15:14:11.986 INFO - ML Engine: ML Engine is initialized.
+2026-12-23 15:14:11.986 INFO - Workflow Engine: Initializing Workflow Engine...
+2026-12-23 15:14:12.077 INFO - Workflow Engine: Workflow Engine is initialized.
+2026-12-23 15:14:12.098 INFO - Core: No after-startup-action defined.
+2026-12-23 15:14:12.098 INFO - Core: Scheduling all periodic actions.
+2026-12-23 15:14:12.131 INFO - Core: Scheduling all cluster management actions. It will: cleanup expired sessions from the database; populate missing file document sizes; cleanup orphaned files; cleanup leftover unreferenced file entries; cleanup old scheduled event information from the database; cleanup old processed tasks from the database.
+2026-12-23 15:14:12.140 INFO - Core: Scheduled all periodic actions. It will: expire sessions; cleanup expired nodes; rate limiter clean up; cleanup unreferenced files
+2026-12-23 15:14:12.149 INFO - Core: Synchronizing scheduled events: None
+2026-12-23 15:14:12.177 INFO - ActionManager: Scheduling ClusterManagement-CleanupProcessedTasks to run every 10000 milliseconds, starting at 2026-12-23 15:14:21 (UTC)
+2026-12-23 15:14:12.204 INFO - ActionManager: Scheduling ClusterManagement-CleanupBackgroundJobs to run every 10000 milliseconds, starting at 2026-12-23 15:14:13 (UTC)
+2026-12-23 15:14:12.206 INFO - ActionManager: Scheduling ClusterManagement-CleanupTmpDocuments to run every 10000 milliseconds, starting at 2026-12-23 15:14:13 (UTC)
+2026-12-23 15:14:12.213 INFO - ActionManager: Scheduling ClusterManagement-CleanupScheduledEvents to run every 10000 milliseconds, starting at 2026-12-23 15:14:19 (UTC)
+2026-12-23 15:14:12.215 INFO - ActionManager: Scheduling ClusterManagement-CleanupUnreferencedFiles to run every 10000 milliseconds, starting at 2026-12-23 15:14:18 (UTC)
+2026-12-23 15:14:12.217 INFO - ActionManager: Scheduling ClusterManagement-CleanupExpiredTokens to run every 10000 milliseconds, starting at 2026-12-23 15:14:13 (UTC)
+2026-12-23 15:14:12.218 INFO - ActionManager: Scheduling ClusterManagement-CleanupSessions to run every 10000 milliseconds, starting at 2026-12-23 15:14:13 (UTC)
+2026-12-23 15:14:12.220 INFO - ActionManager: Scheduling ClusterManagement-PopulateFileDocumentSizes to run every 10000 milliseconds, starting at 2026-12-23 15:14:14 (UTC)
+2026-12-23 15:14:12.222 INFO - ActionManager: Scheduling ClusterManagement-CleanupOrphanedFiles to run every 10000 milliseconds, starting at 2026-12-23 15:14:16 (UTC)
+2026-12-23 15:14:12.223 INFO - ActionManager: Scheduling ClusterManagement-CleanupSynchronizationHistory to run every 10000 milliseconds, starting at 2026-12-23 15:14:13 (UTC)
+2026-12-23 15:14:12.225 INFO - ActionManager: Scheduling ClusterManagement-CleanupOfflineGUIDs to run every 10000 milliseconds, starting at 2026-12-23 15:14:13 (UTC)
+2026-12-23 15:14:12.227 INFO - ActionManager: Scheduling ClusterManagement-UnblockUsers to run every 5 minutes, starting at 2026-12-23 15:14:17 (UTC)
+2026-12-23 15:14:12.228 INFO - ActionManager: Scheduling ClusterManagement-CleanupOfflineSyncHistory to run every 10000 milliseconds, starting at 2026-12-23 15:14:13 (UTC)
+2026-12-23 15:14:12.230 INFO - ActionManager: Scheduling ClusterManagement-CacheClusterStatistics to run every 10 minutes, starting at 2026-12-23 15:14:17 (UTC)
+2026-12-23 15:14:12.237 INFO - Core: Synchronized scheduled events.
+2026-12-23 15:14:12.238 INFO - TaskQueue: Checking whether there are tasks owned by missing nodes.
+2026-12-23 15:14:12.257 INFO - Change Data Capture Publisher: Skip starting Event Streams Change Observer
+2026-12-23 15:14:12.268 INFO - Connector: Added request handler '' with class 'com.mendix.webui.requesthandling.ResourceRequestHandler'
+2026-12-23 15:14:12.353 INFO - Connector: Added request handler 'xas/' with class 'com.mendix.webui.requesthandling.ClientRequestHandler'
+2026-12-23 15:14:12.358 INFO - Connector: Added request handler 'file' with class 'com.mendix.webui.requesthandling.FileRequestHandler'
+2026-12-23 15:14:12.360 INFO - Connector: Added request handler 'p/' with class 'com.mendix.webui.requesthandling.PageUrlRequestHandler'
+2026-12-23 15:14:12.362 INFO - Connector: Added request handler 'manifest.webmanifest' with class 'com.mendix.webui.requesthandling.WebAppManifestHandler'
+2026-12-23 15:14:12.405 INFO - M2EE: Added WebSocket endpoint '/mxdevtools/' with class 'com.mendix.webui.requesthandling.DevtoolsEndpoint'
+2026-12-23 15:14:12.421 INFO - Core: Mendix Runtime successfully started, the application is now available.
+2026-12-23 15:14:12.461 INFO - M2EE: Executing admin command 'create_admin_user'.
+[rtlauncher:container$] INFO Container start took 8069. Ready to accept admin requests.
+2026-12-23 15:14:30.315 INFO - Core: Updating application model...
+2026-12-23 15:14:30.316 WARNING - Configuration: Using derived value for SessionManagement.SessionKeepAliveUpdate.Interval (3333 ms) based on ClusterManager.ActionInterval, as the default would exceed the maximum of half of the ClusterManagerActionInterval or exceed SessionTimeout.
+2026-12-23 15:14:30.388 INFO - Core: Using runtime version '11.18.0' for model version '11.18.0'
+2026-12-23 15:14:30.391 INFO - Core: The default timezone code is empty. UTC will be used instead.
+2026-12-23 15:14:30.414 INFO - Workflow Engine: Reinitializing Workflow Engine...
+2026-12-23 15:14:30.419 INFO - Workflow Engine: Workflow Engine is reinitialized.
+2026-12-23 15:14:30.427 INFO - Core: Application model has been updated, application is now available.
