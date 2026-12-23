@@ -415,7 +415,7 @@ _h="$(mxtk_hooks_ensure "$PROJECT_DIR" || true)"; [ -z "$_h" ] || printf '%s\n' 
 # After .mcp.json (the MCP configs are translated from it) and bin/ (the allow-lists name the scripts in it).
 # Allow-lists first: they are the consent wire-agents.sh looks for before it writes the Codex and Gemini CLI hooks.
 if _po="$("$SCRIPT_DIR/install-harness-permissions.sh" "$PROJECT_DIR" 2>&1)"; then
-  say "allow-lists for bin/ scripts: Claude Code, Codex, VS Code, Gemini CLI ($(printf '%s\n' "$_po" | sed -n 's/^permission profile: /Claude Code profile /p'); undo: bin/install-harness-permissions.sh <project> --uninstall)"
+  say "allow-lists for bin/ scripts: Claude Code, Codex, VS Code, Gemini CLI, OpenCode, Kilo Code ($(printf '%s\n' "$_po" | sed -n 's/^permission profile: /Claude Code profile /p'); undo: bin/install-harness-permissions.sh <project> --uninstall)"
 else
   echo "init: WARNING: the allow-lists did not fully install. Re-run: $SCRIPT_DIR/install-harness-permissions.sh $PROJECT_DIR" >&2
   printf '%s\n' "$_po" | tail -5 >&2

@@ -1,17 +1,19 @@
 #!/usr/bin/env bash
 # wire-agents.sh — give every coding tool the same way into a project (init-project.sh and sync-project.sh call it).
 #
-# WHY. Init wrote CLAUDE.local.md and .claude/ only, so a project opened in Codex, Copilot, Cursor, Gemini CLI, Windsurf or
-# Aider had no instructions and no Mendix MCP server.
+# WHY. Init wrote CLAUDE.local.md and .claude/ only, so a project opened in any other tool (Codex, Copilot, Cursor, ...)
+# had no instructions and no Mendix MCP server.
 #
 # WHAT IT WRITES, all committed and path-relative (an absolute machine path belongs in CLAUDE.local.md only):
-#   AGENTS.md                         THE entry file. Read as is by Codex, Cursor, Copilot (VS Code, CLI), Windsurf, others.
+#   AGENTS.md                         THE entry file. Read as is by Codex, Cursor, Copilot (VS Code, CLI), Windsurf,
+#                                     OpenCode, Kilo Code, Cline, Roo Code, Zoo Code, others.
 #                                     Self-contained and a real file: Perplexity's agent reads nothing else, expands no
 #                                     @import and skips a symlink (its docs repo on GitHub; not run here, no config written)
 #   CLAUDE.md                         `@AGENTS.md`: Claude Code skips AGENTS.md when a CLAUDE.md or CLAUDE.local.md exists
 #   .github/copilot-instructions.md   pointer
 #   .cursor/rules/ham.mdc             pointer, alwaysApply
 #   .windsurf/rules/ham.md            pointer, trigger: always_on (Devin Desktop still reads this folder, as a fallback)
+#   .clinerules/ham.md                pointer (Cline). Where .clinerules is one plain file, the older form: a block in it
 #   .aider.conf.yml                   read: [AGENTS.md]
 #   .gemini/settings.json             context.fileName; mcpServers.mendix
 #   .vscode/mcp.json, .cursor/mcp.json, .codex/config.toml    the mendix MCP server
@@ -24,6 +26,10 @@
 #                                     CONSENT, as for the Claude Code hooks: written only where the project installed the
 #                                     permission profile (install-claude-permissions.sh --consent-check; init installs it).
 #                                     Without it: a WARN with the --hooks command. .mxtk/no-hook-repair: neither
+#   opencode.json                     mcp.mendix. OpenCode reads it, and so does Kilo Code, which is built on OpenCode
+#   .roo/mcp.json                     the mendix MCP server, for Roo Code and its community successor Zoo Code
+# Cline keeps MCP servers per person only (~/.cline/data/settings/cline_mcp_settings.json), so nothing is written for it:
+# add the server there once, or use bin/mcp-call.py.
 #
 # ONE MCP DEFINITION: the `mendix` entry in the project's .mcp.json (init writes it; Claude Code and Copilot CLI read it).
 # Every other config is translated from it. To change the server, change it there and re-run this script.
@@ -41,6 +47,8 @@
 # Conventions checked 2026-12-23: Claude Code, VS Code, Copilot CLI, Gemini CLI and Aider in the vendors' own docs source;
 # Codex in its source and with codex-cli 0.180.0; Cursor and Windsurf through search extracts of their docs only (the
 # sites were not reachable). Windsurf's project-level MCP file (.devin/mcp_config.json) is therefore not written.
+# OpenCode 1.19.6 and Kilo Code 7.11.2: docs source, and `debug config` of both CLIs on a scaffolded project. Cline: docs
+# source. Roo Code (its extension was shut down on 2026-05-15) and Zoo Code 3.104.1: extension source only.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -223,6 +231,26 @@ def codex(d):
     return "\n".join(out)
 
 
+def opencode(d):  # Kilo Code too. `timeout` (ms) also covers a tool call; the default 5 s is shorter than an app start
+    d = subst(copy.deepcopy(d), "", lambda n: "{env:%s}" % n)
+    if "url" in d: out = {"type": "remote", "url": d["url"], "headers": d.get("headers", {})}
+    else:
+        out = {"type": "local", "command": [d["command"], *d.get("args", [])]}
+        if d.get("env"): out["environment"] = d["env"]
+    return {**out, "enabled": True, "timeout": 600000}
+
+
+def roo(d):  # Roo Code and Zoo Code: a relative path runs from the workspace folder; seconds, at most 3600
+    d = subst(copy.deepcopy(d), "", lambda n: "${env:%s}" % n)
+    d["type"] = "streamable-http" if "url" in d else "stdio"
+    return {**d, "timeout": 600}
+
+
+def opencode_mcp(d):
+    if not d: d["$schema"] = "https://opencode.ai/config.json"
+    server(d, "opencode.json", "mcp", opencode)
+
+
 def server(d, rel, key, tr):
     cur = d.get(key, {})
     if not isinstance(cur, dict): note("%s: `%s` is not an object; add the mendix server by hand." % (rel, key)); return
@@ -305,6 +333,7 @@ text("CLAUDE.md", "@AGENTS.md")
 text(".github/copilot-instructions.md", POINTER)
 text(".cursor/rules/ham.mdc", POINTER, "---\ndescription: Project entry point\nalwaysApply: true\n---\n")
 text(".windsurf/rules/ham.md", POINTER, "---\ntrigger: always_on\n---\n")
+text(".clinerules" if os.path.isfile(path(".clinerules")) else ".clinerules/ham.md", POINTER)
 for old_rule in (".cursorrules", ".windsurfrules"):  # an upstream-wired project: its block still names mxcli
     text(old_rule, POINTER, only_marked=True)
 
@@ -328,6 +357,9 @@ elif hooks_mode == "warn":
 if SERVER:
     json_file(".vscode/mcp.json", lambda d: server(d, ".vscode/mcp.json", "servers", ide), "mendix MCP server")
     json_file(".cursor/mcp.json", lambda d: server(d, ".cursor/mcp.json", "mcpServers", ide), "mendix MCP server")
+    json_file(".roo/mcp.json", lambda d: server(d, ".roo/mcp.json", "mcpServers", roo), "mendix MCP server")
+    if os.path.exists(path("opencode.jsonc")): note("opencode.jsonc is yours; left as is. Add by hand: \"mcp\": {\"mendix\": %s}" % json.dumps(opencode(SERVER)))
+    else: json_file("opencode.json", opencode_mcp, "mendix MCP server")
     raw = read(".codex/config.toml") or ""
     outside = re.sub(r"(?ms)^# %s.*?^# %s[^\n]*\n?" % (START, END), "", raw)
     if re.search(r"(?m)^\s*\[\s*mcp_servers\s*\.\s*\"?mendix\"?\s*[.\]]", outside):

@@ -254,7 +254,7 @@ Only (1)'s rendering is tool-specific:
 | Claude Code, main session | `AskUserQuestion` — clickable options, structured answers; up to 4 questions per call, the tool adds "Other" itself. Also paste the batch as chat text so it survives compaction. |
 | Claude Code subagent (any harness's subagent) | Cannot ask. Ends its report with question blocks (below); the main session renders them. |
 | Codex CLI | `request_user_input`, offered in Plan mode only; in Default mode, numbered markdown. |
-| Gemini CLI, Copilot CLI, Copilot in VS Code | The picker: `ask_user`, `ask_user`, `askQuestions`. Not in your tool list: numbered markdown. |
+| Gemini CLI, Copilot CLI, Copilot in VS Code, OpenCode, Kilo Code, Cline | The picker: `ask_user`, `ask_user`, `askQuestions`, `question`, `question`, `ask_question`. Not in your tool list: numbered markdown. |
 | Cursor | The clarifying-question picker in Plan Mode; in Agent mode not reliably offered — numbered markdown. (Checked 2026-11-05, [plan mode](https://cursor.com/blog/plan-mode), [forum](https://forum.cursor.com/t/interactive-multiple-choice-prompts-for-agent-decisions/152809).) |
 | Windsurf, Continue, Aider, Kiro, anything else | Plain numbered markdown in the chat — `1.` / `2.` / `3. Something else — tell me`. Then stop. |
 
