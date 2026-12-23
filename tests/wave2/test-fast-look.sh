@@ -22,7 +22,7 @@ FX="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/fixtures/fast-look"
 PY=""; for c in python3 python; do command -v "$c" >/dev/null 2>&1 && "$c" -c 'import sys; sys.exit(0 if sys.version_info[0] == 3 else 1)' 2>/dev/null && { PY="$c"; break; }; done  # portability-ok: interpreter probe
 [ -n "$PY" ] || { echo "SKIP: no Python 3"; exit 0; }
 command -v git >/dev/null 2>&1 || { echo "SKIP: no git"; exit 0; }
-WORK="$(mktemp -d "${TMPDIR:-/tmp}/fast-look.XXXXXX")"
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/fast look.XXXXXX")"   # a space, as in "My Project" (test-path-spaces.sh)
 trap '[ -n "${KEEP:-}" ] || rm -rf "$WORK"' EXIT
 PASS=0; FAIL=0
 ok()  { PASS=$((PASS+1)); printf '  ok   %s\n' "$1"; }
@@ -136,7 +136,7 @@ case "$out" in *refused*"Inventory.Transfer_Detail not looked at (needs Transfer
 printf 'Waived obligation look/Inventory.Transfer_Detail: read-only detail, covered by the journeys T-07 shots\n' >> "$P/PROJECT.md"
 git -C "$P" commit -qam "waive one page"; h="$(git -C "$P" rev-parse --short HEAD)"
 sed -i.bak -E "s/\"commit\": \"[0-9a-f]+\"/\"commit\": \"$h\"/" "$run/meta.json"; rm -f "$run/meta.json.bak"; sleep 1
-for f in $(find "$run/shots" -name '*.png'); do touch "$f"; done
+find "$run/shots" -name '*.png' -exec touch {} +
 out="$(rep "$P")"; f="$P/design/ui-reviews/ui-review-Inventory-fast-2026-12-21.html"
 case "$out" in *'"pages": 12, "of": 13'*) ok "U2 waived: the report is written, 12 of 13" ;; *) bad "U2" "$out" ;; esac
 grep -q 'NOT DONE: Inventory.Transfer_Detail — waived in the register' "$f" 2>/dev/null && ok "U3 the waived page has its NOT DONE line" || bad "U3" "$(grep -o 'NOT DONE[^<]*' "$f" 2>/dev/null)"

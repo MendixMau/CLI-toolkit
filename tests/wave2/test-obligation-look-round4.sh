@@ -24,7 +24,7 @@ esac
 [ -r "$OBCHECK" ] || { echo "no obligation-check.sh at $OBCHECK"; exit 2; }
 FX="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/fixtures/look-round4"
 command -v git >/dev/null 2>&1 || { echo "SKIP: no git"; exit 0; }
-WORK="$(mktemp -d "${TMPDIR:-/tmp}/look-r4.XXXXXX")"
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/look r4.XXXXXX")"   # a space, as in "My Project" (test-path-spaces.sh)
 trap '[ -n "${KEEP:-}" ] || rm -rf "$WORK"' EXIT
 PASS=0; FAIL=0
 ok()  { PASS=$((PASS+1)); printf '  ok   %s\n' "$1"; }
