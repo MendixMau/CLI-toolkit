@@ -52,7 +52,8 @@ In Cline "ran" means the command reached git or the shell and failed there, beca
 
 ## Gemini CLI: the commit rule
 
-Twenty commands were put through the real policy engine. The old rule judged 7 wrong, among them `git commit -m "x" -n`,
+Twenty commands were put through the real policy engine; the verdicts on the new rule are committed in
+`tests/wave2/fixtures/gemini-policy/engine-verdicts.tsv`, and the fixture replays all twenty against the shipped rule. The old rule, checked by hand in the same engine and not kept as a capture, judged 7 wrong, among them `git commit -m "x" -n`,
 which it let through to a prompt. The new rule judges 1 wrong: `-n` after a message that itself ends on an escaped quote
 asks instead of being refused. The engine also silently drops a rule whose pattern repeats a group, so a first version of
 the fix refused nothing at all; the fixture now checks for that.

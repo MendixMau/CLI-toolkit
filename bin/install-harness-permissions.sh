@@ -323,9 +323,10 @@ missing = [k for k in want if k not in rules]
 stale = [k for k, v in rules.items() if v == "allow" and OURS.fullmatch(k) and k not in want]
 
 if mode == "check":
-    for k in missing: print("Missing in opencode.json: " + k)
-    for k in stale: print("Outdated in opencode.json: " + k)
-    if missing or stale: sys.exit(1)
+    # One line: a project from before this section misses all of them, and sync prints this output.
+    if missing or stale:
+        print("opencode.json: %d rules missing (%d of them refuse rules), %d outdated" % (len(missing), sum(want[k] == "deny" for k in missing), len(stale)))
+        sys.exit(1)
     print("All %d opencode.json entries present" % len(want)); sys.exit(0)
 if mode == "uninstall":
     gone = [k for k, v in rules.items() if (v == "allow" and OURS.fullmatch(k)) or (v == "deny" and k in DENY)]
