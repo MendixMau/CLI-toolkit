@@ -1160,13 +1160,13 @@ mc_app_version() {  # the app's Mendix version from its .mpr (_MetaData), else e
   _mca=""; for _f in "$PROJECT_DIR"/*.mpr "$PROJECT_DIR"/app/*.mpr "$PROJECT_DIR"/apps/*/*.mpr; do [ -f "$_f" ] && { _mca=$_f; break; }; done
   [ -n "$_mca" ] || return 0
   _mcp="$(command -v python3 || command -v python || true)"; [ -n "$_mcp" ] || return 0  # portability-ok: optional probe, degrades to the pin
-  "$_mcp" -c "import sqlite3,sys,os,urllib.request as u
-print(sqlite3.connect('file:'+u.pathname2url(os.path.abspath(sys.argv[1]))+'?mode=ro',uri=True).execute('select _ProductVersion from _MetaData').fetchone()[0])" "$_mca" 2>/dev/null | head -1 | tr -d '\r'
+  mxtk_mpr_version "$_mcp" "$_mca"
 }
 if [ "$MC_ROUTE" = 1 ] && [ -f "$_mb" ]; then
   head_ "Mendix CLI (HAM route)"
   # shellcheck disable=SC1090
   . "$_mb"; resolve_mendix_bin >/dev/null 2>&1 || true
+  . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/mendix-toolchain.sh"
   MC_VER=""; MC_NEED_CLI=0; MC_NEED_TC=0; MC_NEED_AGENTS=0
   if [ -x "$MENDIX" ]; then
     MC_VER="$(mendix_version)"
@@ -1203,8 +1203,8 @@ if [ "$MC_ROUTE" = 1 ] && [ -f "$_mb" ]; then
   # MxBuild for the app's engine; without an app, the pinned engine.
   _mceng="${_mcjv:-$MXTK_ENGINE_PIN}"; _mcmin="$(printf '%s' "$_mceng" | cut -d. -f1-2)"
   if [ -x "$MENDIX" ] && [ "$QUICK" -eq 0 ] && printf '%s' "$MC_VER" | grep -qE '^0\.(9|[1-9][0-9])\.|^[1-9]'; then
-    _mctl="$(mc_bounded 20 "$MENDIX" toolchain list 2>&1 | grep -E "^[a-z]* *$_mcmin[[:space:]]" | head -1)"
-    _mctv="$(printf '%s' "$_mctl" | grep -oE 'toolchain download [0-9.]+' | head -1 | cut -d' ' -f3)"
+    _mctl="$(mxtk_toolchain_line "$_mcmin" mc_bounded 20)"
+    _mctv="$(mxtk_toolchain_version "$_mctl")"
     case "$_mctl" in
       *" none "*) warn "no MxBuild for Mendix $_mcmin: \`$MENDIX toolchain download ${_mctv:-$_mceng}\` (~820 MB) on Linux; Studio Pro $_mcmin on macOS/Windows"; MC_NEED_TC=1 ;;
       "") note "MxBuild for Mendix $_mcmin: not listed by toolchain list" ;;
