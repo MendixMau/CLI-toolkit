@@ -3,7 +3,7 @@
 // independent reviewer of the visual round (skills/module-review.md 4d; bin/lib/visual-round.sh).
 //
 //   node bin/wireframe-pairs.js --shots <dir> [--root .] [--out design/ui-reviews/wireframe-pairs]
-//                               [--freeze <commit>] [--widths 1280,390] [--hide ".wf-contract,.wf-notes"]
+//                               [--freeze <commit>] [--widths 1280,390] [--hide ".wf-contract,.wf-notes,.wf-state"]
 //
 // The wireframes come from the SIGNED-OFF set, never the working tree: --freeze, else the register's
 // `Wireframes frozen: <commit>` (design-artifacts.md; the look obligation reads the same line), else the first
@@ -24,7 +24,7 @@ const os = require('os');
 const { execFileSync } = require('child_process');
 const { createRequire } = require('module');
 
-const opt = { root: '.', out: 'design/ui-reviews/wireframe-pairs', widths: '1280,390', hide: '.wf-contract,.wf-notes' };
+const opt = { root: '.', out: 'design/ui-reviews/wireframe-pairs', widths: '1280,390', hide: '.wf-contract,.wf-notes,.wf-state' };
 const av = process.argv.slice(2);
 for (let i = 0; i < av.length; i++) {
   const m = /^--(root|shots|out|freeze|widths|hide)$/.exec(av[i]);

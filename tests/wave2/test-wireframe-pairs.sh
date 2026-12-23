@@ -6,6 +6,7 @@
 #   P4     pair images at 1280 and 390, built shots named <Page>-<w>.png or <Module>.<Page>@<w>.png
 #   P5     drawn from the frozen set (first model commit; a register `Wireframes frozen:` line wins),
 #          not from a wireframe edited after it
+#   P7     states drawn as .wf-state blocks (screen-brief.md) are annotation: left out of the pair image by default
 # SKIP without Node + Playwright.
 set -uo pipefail
 JS="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/project-bin/wireframe-pairs.js}"
@@ -39,6 +40,14 @@ first="$(git -C "$P" rev-parse --short HEAD~1)"; printf 'Wireframes frozen: %s\n
 out="$(cd "$P" && node "$JS" --shots shots 2>&1)"
 grep -q "wireframes from $first (register)" "$P/design/ui-reviews/wireframe-pairs/index.html" \
   && ok "P6 a register 'Wireframes frozen:' line is the freeze point" || bad "P6" "$(head -3 "$P/design/ui-reviews/wireframe-pairs/index.html")"
+
+sed 's#</body>#<div class="wf-state" data-state="empty" style="height:400px;background:red">Nothing yet</div></body>#' "$FX/Catalogue.c46ef5f.html" > "$P/design/wireframes/Catalogue.html"
+grep -q wf-state "$P/design/wireframes/Catalogue.html" || bad "P7 fixture: no </body> to add the state to"
+git -C "$P" add design/wireframes && git -C "$P" commit -qm state; printf 'Wireframes frozen: %s\n' "$(git -C "$P" rev-parse --short HEAD)" > "$P/PROJECT.md"
+pair() { rm -rf "$P/design/ui-reviews"; (cd "$P" && node "$JS" --shots shots "${@:2}" >/dev/null 2>&1); cp "$P/design/ui-reviews/wireframe-pairs/Catalogue-1280.png" "$WORK/$1.png"; }
+pair default; pair hidden --hide .wf-contract,.wf-notes,.wf-state; pair shown --hide .wf-contract,.wf-notes
+cmp -s "$WORK/hidden.png" "$WORK/shown.png" && bad "P7 fixture: the state block is not visible when shown"
+cmp -s "$WORK/default.png" "$WORK/hidden.png" && ok "P7 a drawn .wf-state block is left out of the pair image by default" || bad "P7 the state block shows in the pair image"
 
 echo
 echo "passed: $PASS  failed: $FAIL"
