@@ -109,6 +109,7 @@ def state(p):
 def build(mpr, out):
     java = os.environ.get('JAVA_HOME') or ''
     if not os.access(os.path.join(java, 'bin', 'java'), os.X_OK): raise Cold('no JAVA_HOME')
+    float(os.environ.get('MXTK_WARM_BUILD_IDLE') or 0)  # the keeper reads it: a bad value stops here, not there, unseen, after 60 s
     exe = modeler(mpr); p = paths(mpr); os.makedirs(os.path.dirname(p['lock']), exist_ok=True)
     busy = held(p['busy'])
     if not busy: raise Cold('another build uses the kept MxBuild')

@@ -86,6 +86,7 @@ gate good6 release; up && still=1 || still=0
 t "W4 release row: server stopped, cold build" '[ "$colds" = 1 ] && [ $still = 0 ] && ! grep -q "kept MxBuild" <<<"$out"'
 gate good7 09 MXTK_WARM_BUILD=0; t "W5 MXTK_WARM_BUILD=0: cold, no server" 'green && [ "$pkg" = "cold good7" ] && [ $servers = 2 ]'
 if [ -r /proc/meminfo ]; then gate good8 10 MXTK_WARM_BUILD_MB=99999999; t "W8 no memory: cold, no server" 'green && [ "$pkg" = "cold good8" ] && [ $servers = 2 ]'; fi
+s0=$SECONDS; gate good11 14 MXTK_WARM_BUILD_IDLE=30m; t "W12 idle time is no number: cold at once, no server" 'green && [ "$pkg" = "cold good11" ] && [ $servers = 2 ] && [ $((SECONDS - s0)) -lt 40 ]'
 gate good9 11 MXTK_WARM_BUILD_IDLE=2; t "W7 kept server again" '[ "$pkg" = "warm good9" ] && [ $servers = 3 ]'
 gone && ok "W7 idle: the server stopped itself" || bad "W7 idle: still up"
 gate good10 12; k="$(ps -eo pid,args | grep "warm-build.py _keep $A/" | grep -v grep | awk '{print $1}')"; kill "$k"
