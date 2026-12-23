@@ -119,7 +119,7 @@ page gets a short gap-fill journey (the first steps of a journey that gets there
 
 ### 4b. Run the mechanical sweep first, then look at what it cannot see
 
-1. `bin/check-design-reaches-app.sh` (no arguments: it finds both stylesheets). Exit 0 is not a pass: "clean, 1 warning" was printed with 1 of 9 classes built. Report its `classes arrived N of M` and name the absent classes.
+1. `bin/check-design-reaches-app.sh` (no arguments: it finds both stylesheets). Exit 0 is not a pass: "clean, 1 warning" was printed with 1 of 9 classes built. Report its `classes arrived N of M` and name the absent classes (it lists at most 6).
 2. `bin/fast-look.sh <Module>` (`fast-look.md`): its dom-check measures overflow and clipped text at every width it shoots.
 3. The model side: `(review-view 'M)`, `(unused-documents 'M)` and `(naming-view 'M)` (server skill `mendix-review`).
 
