@@ -152,7 +152,8 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
   **Who fixes it:** in a harness arm (arm H) the harness `blank-fix.sh` already did 1-4: do NOT redo it. A project
   made by `bin/init-project.sh --blank` gets 1-3 from init. **What you do:** after every constant change and every
   Marketplace import, send `bin/mendix-constants.sh body` through `apply` (it uses the harness
-  `tools/mfconst-sync.scm` when present), then `(save!)` alone, or the next start exits 104 again.
+  `tools/mfconst-sync.scm` when present), then `(save!)` alone, or the next start exits 104 again. It names secret and
+  private constants (`secrets-left-empty`) and never copies their value; 0.9 still gives the app the real one.
 - `start-app!` in `run-lisp` on 11.16.0/11.16.1 (B-6): moved to `ham/CLI-0.9-DIFF.md` ("Moved here").
 - **The normal start keeps the data** (lead only). 0.x (0.0.11, 0.9): `(start-app!)` (keeping data is the default; 0.0.11 refuses `'keep-data`,
   MML2002; both empty it with `'fresh-data`, ignored while the app runs), answering `applied reload` ~7 s, `restart` ~20 s, `styling` 0.4 s. 11.16.x: `(start-app! 'keep-data)`;
