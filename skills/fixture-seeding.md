@@ -185,7 +185,7 @@ Every write here is a model or database write. **Get approval before each one.**
 
 Re-run every `seeds[].sql` and require a non-empty result. This is nearly free and correct by
 construction: the journey has already declared what it needs, so there is no second definition to
-drift. `fixture-manifest.sh` exiting 0 **is** the verification.
+drift. Every `seeds[].sql` returns >= 1 row (S of S): that count **is** the verification.
 
 An unverified seed is the same false-green class the whole verification mode exists to retire.
 
@@ -262,10 +262,15 @@ run "done" because it beat the empty one.
 
 ## Non-vacuity
 
-`fixture-manifest.sh` carries three mutants, one per section it judges — an absent account, a seed
-that returns zero rows, and a malformed seed query — plus a fault arm (admin API unreachable) that
-must exit 2 rather than 1. A section with no mutant reports **fault**, not pass. Run the controls
-before trusting a green manifest.
+Before trusting a full count, show that each check can fail. By hand, once per section (3 of 3):
+
+1. **Accounts:** look up a login name that does not exist. It must read missing.
+2. **Seeds, no rows:** run one `seeds[].sql` with a key no row has. It must count as not seeded.
+3. **Seeds, broken query:** run one with a misspelled column. It must read as an error, never as
+   "0 rows" or as seeded.
+
+If the database or the app cannot be reached, the result is **fault** (could not check), not "seed
+missing". A section with no control reports **fault**, not pass.
 
 ## Done when (denominators)
 

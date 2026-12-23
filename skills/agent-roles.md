@@ -75,7 +75,7 @@ This mirrors `iterative-build-loop.md`'s gate discipline (0 errors + happy path 
    as it binds the others. Nothing fills `{{TEST_DIR}}` for you: set it to the directory the
    project's specs actually live in (usually `tests/`, beside `tests/lib.js`;
    check, don't assume). Journeys go to `journeys/` at the project root, never under
-   `{{TEST_DIR}}` and never relocated (`fixture-manifest.sh` reads only `journeys/`): a
+   `{{TEST_DIR}}` and never relocated (`bin/check-requirements.sh` reads only `journeys/`): a
    test-agent that wrote them under `{{TEST_DIR}}` left the Stage-6 journey row owed until
    the project symlinked `journeys/` (#359).
    Do not widen any other agent's tools by analogy — this one is scoped by what it produces.
