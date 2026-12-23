@@ -63,7 +63,7 @@ it reads the helper's report or the tail of its output file. In headless (`-p`) 
 505 minutes (52%) waiting in 43 poll calls, and each call re-read 370–470k cached tokens.
 
 **A run you must wait for in the foreground** (a helper has no lead's notice to wake it), in one tool call with
-timeout 600000 and a new log for each run: `<cmd> > <log> 2>&1 & bin/wait-for.sh <log> --pid $! --done '<its last line>' --stall 300`.
+timeout 600000 and a new log for each run: `nohup <cmd> > <log> 2>&1 & bin/wait-for.sh <log> --pid $! --done-text '<its last line>' --stall 300`.
 It returns when the run ends, dies or goes quiet; `RUNNING` names the pid: call it again. Exit 0 means ended,
 not passed: read the verdict, never chain with `&&`. No `sleep N`, no loop that only greps.
 

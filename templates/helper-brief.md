@@ -19,7 +19,7 @@ SKILLS (at most 3, each with its section):
 - skills/<file>.md § <heading>
 - skills/<file>.md § <heading>
 Wait for a run, in one call (tool timeout 600000), never `sleep N`:
-`<cmd> > <new log> 2>&1 & bin/wait-for.sh <log> --pid $! --done '<its last line>' --stall 300`
+`nohup <cmd> > <new log> 2>&1 & bin/wait-for.sh <log> --pid $! --done-text '<its last line>' --stall 300`
 A failure you cannot explain may send you to `skills/mendixcli-gotchas.md`; open only the
 matching section.
 

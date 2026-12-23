@@ -6,12 +6,14 @@
 #   W1  the end line comes after 3 s: DONE, exit 0, well before the limit
 #   W2  the run dies without its end line: ENDED, exit 3, well before the limit (a grep loop sits out its limit here)
 #   W3  the run writes its end line and is gone at once: DONE, not ENDED
+#       and the same when the run does both between the wait's two looks, so the pid must be checked first
 #   W4  --pid alone: ENDED, exit 0
 #   W5  a log that stops growing: STALLED, exit 4; a log that never appears: STALLED, exit 4
 #       and the same with a live pid when --stall is given (a run that hangs)
 #   W6  a log that keeps growing is not a stall; a quiet log with a live pid is not one either: RUNNING, exit 5 at the limit
 #   W7  a run that ended but was not reaped counts as ended
 #   W8  usage errors exit 2 at once: no log, neither --pid nor --done, a bad number, a bad regex, a limit above 590
+#   W10 --done-text is plain text: an end line with ( ) is found; as a --done regex the same line is not
 #   W9  --help prints the header comment and no code
 set -uo pipefail
 SUT="${1:?usage: test-wait-for.sh /path/to/project-bin/wait-for.sh}"
@@ -34,6 +36,12 @@ t "W1 end line" 0 "^DONE" 12 w1.log --pid "$p" --done '^ALL DONE' --limit 40
 t "W2 dies without its end line" 3 "^ENDED" 12 w2.log --pid "$p" --done '^ALL DONE' --limit 40
 ( echo "ALL DONE" ) > w3.log & p=$!; wait "$p"
 t "W3 end line, already gone" 0 "^DONE" 5 w3.log --pid "$p" --done '^ALL DONE' --limit 40
+# A grep that finds nothing in w3b.log, and before it returns the run writes its end line and is gone.
+mkdir shim; real="$(command -v grep)"
+printf '%s\n' '#!/usr/bin/env bash' "\"$real\" \"\$@\"; rc=\$?" \
+  'case " $* " in *" w3b.log "*) if [ ! -e hit ]; then : > hit; echo "ALL DONE" >> w3b.log; kill "$(cat w3b.pid)"; sleep 1; fi ;; esac' 'exit $rc' > shim/grep
+chmod +x shim/grep; echo start > w3b.log; sleep 30 & p=$!; PIDS+=("$p"); echo "$p" > w3b.pid
+PATH="$TMP/shim:$PATH" t "W3 end line and gone between two looks" 0 "^DONE" 12 w3b.log --pid "$p" --done '^ALL DONE' --limit 20
 ( sleep 2 ) > w4.log & p=$!; PIDS+=("$p")
 t "W4 pid alone" 0 "^ENDED" 12 w4.log --pid "$p" --limit 40
 echo start > w5.log
@@ -50,6 +58,11 @@ if [ -d /proc/self ]; then
   if ps -o stat= -p "$p" 2>/dev/null | grep -q Z; then t "W7 ended, not reaped" 3 "^ENDED" 6 w5.log --pid "$p" --done '^ALL DONE' --limit 20
   else echo "  skip W7: this machine reaped the process"; fi
 else echo "  skip W7: no /proc here"; fi
+echo "OK (1 passed)" > w10.log; ( : ) & p=$!; wait "$p"
+t "W10 plain text with brackets" 0 "^DONE" 5 w10.log --pid "$p" --done-text 'OK (1 passed)' --limit 10
+t "W10 the same as a regex" 3 "^ENDED" 5 w10.log --pid "$p" --done 'OK (1 passed)' --limit 10
+t "W10 text that is no valid regex" 0 "^DONE" 5 w10.log --pid "$p" --done-text '(1' --limit 10
+t "W8 two end lines" 2 "one end line" 2 w10.log --done x --done-text y
 t "W8 no log" 2 "usage" 2 --done x
 t "W8 nothing that can end it" 2 "usage" 2 w5.log
 t "W8 bad number" 2 "usage" 2 w5.log --done x --limit 10m
