@@ -87,12 +87,14 @@ if [ $mode = merge ]; then
   { echo "bin/mendix-merge.sh merged into $(basename "$mine"), not verified yet (skills/mendixcli-existing-app.md). In the project folder:"
     echo "verify: bin/mendix-merge.sh verify $(rel "$base" BASE) $(rel "$before" 'MINE before the merge') $(rel "$theirs" THEIRS) $(rel "$res" MERGED)"
     echo "A name in <> lies outside the project; without .mendix-cache/ (a fresh clone) take MINE from before the merge out of git."
+    echo "conflicts: not listed yet"  # a comparison that ends replaces this by one 'conflict <document id>' line for each it cannot place
   } > "$pend" || die "cannot write $pend"
   "$MENDIX" ${MX_LEGACY:-} merge "$base" "$mine" "$theirs" > "$work/merge.txt" 2>&1; mrc=$?
   tr -d '\r' < "$work/merge.txt"
   case $mrc in 0|2) ;; *) die "COULD NOT MERGE (mendix merge exit $mrc)" ;; esac
   # exit 2 is a conflict, and on a CLI that lacks the command "wrong arguments": then MINE is untouched and has no marker
   [ $mrc -eq 0 ] || [ -e "$rdir/modeler-merge-marker" ] || ! unchanged || die "COULD NOT MERGE (mendix merge exit 2, no conflict written)"
+  echo "merge exit $mrc" >> "$pend" || die "cannot write $pend"
   phase=
 fi
 
@@ -170,7 +172,9 @@ def where(X, k):
         if e.type.startswith('Projects$Module'): parts.append("module '%s'" % e.name); break
         c = e.vals['(place)']
     return ' > '.join(reversed(parts))
-UNORDERED = set('objects flows entities associations crossAssociations accessRules memberAccesses moduleRoles userRoles demoUsers '
+# each parameter mapping names its parameter, each design (and widget) property its key: their place says nothing
+UNORDERED = set('designProperties properties parameterMappings '
+                'objects flows entities associations crossAssociations accessRules memberAccesses moduleRoles userRoles demoUsers '
                 'annotations translations configurations constantValues'.split())
 def order(L, A):                                 # the ids of list L; an item under a new id gets the id A has for the same text
     ids, new = {x['$ID'] for x in L}, {x['$ID'] for x in A}
@@ -273,16 +277,25 @@ def recorded():
         try: rows = c.execute("select UnitID from Unit where coalesce(ContentsConflicts, '') <> '' or coalesce(TreeConflict, 0) <> 0").fetchall()
         finally: c.close()
         return {str(uuid.UUID(bytes_le=bytes(u))) for u, in rows}
-    except (OSError, ValueError, TypeError, sqlite3.Error): return set()
+    except (OSError, ValueError, TypeError, sqlite3.Error): return None
 try:
     with open(pend, encoding='utf-8') as f: noted = f.read().splitlines()
 except OSError: noted = None
 if how == 'merge0': conflicts = set()
-elif how == 'merge2': conflicts = {u for u in recorded() if u not in hit} or (set() if lost else {'?'})
+elif how == 'merge2': conflicts = {u for u in recorded() or () if u not in hit} or (set() if lost else {'?'})
+elif noted is not None and 'conflicts: not listed yet' in noted:  # the merge's own comparison did not end: ask the .mpr
+    if 'merge exit 0' in noted: conflicts = set()
+    else:
+        rec = recorded()
+        if not rec:
+            print('COULD NOT COMPARE: the merge ended with a conflict or broke off before the comparison, and the .mpr does not say where. Put MINE back and merge again'); sys.exit(2)
+        conflicts = {u for u in rec if u not in hit}
 elif noted is not None: conflicts = {l.split()[1] for l in noted if l.startswith('conflict ')}
-else: conflicts = {u for u in recorded() if u not in hit} or ({'?'} if how == 'marker' and not lost else set())
-if how == 'merge2' and conflicts:
-    with open(pend, 'a', encoding='utf-8', newline='\n') as f: f.write(''.join('conflict %s\n' % u for u in sorted(conflicts)))
+else: conflicts = {u for u in recorded() or () if u not in hit} or ({'?'} if how == 'marker' and not lost else set())
+if noted is not None and 'conflicts: not listed yet' in noted:
+    with open(os.path.join(work, 'pending'), 'w', encoding='utf-8', newline='\n') as f:
+        f.write(''.join(l + '\n' for l in [l for l in noted if l != 'conflicts: not listed yet'] + ['conflict ' + u for u in sorted(conflicts)]))
+    os.replace(os.path.join(work, 'pending'), pend)
 for u in sorted(conflicts):
     at = where(R, (u, u)) if (u, u) in R else 'a document the .mpr does not name'
     if noted is None and how == 'verify': notes.append('the .mpr records a merge conflict in %s, and nothing is missing there by this comparison: look at it if nobody has' % at); continue

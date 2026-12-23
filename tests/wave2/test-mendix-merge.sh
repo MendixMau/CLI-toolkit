@@ -15,6 +15,7 @@
 #   U   a conflict the comparison cannot place (role names reordered by both): 1 and pending until its key is accepted
 #   K   the CLI killed while it writes: pending stays and MINE CHANGED is said; MINE untouched (killed before, an interrupt,
 #       exit 2 without a conflict, an older mendix-bin.sh): nothing pending
+#   I   the comparison broken off after a conflict: verify still names it (1), or 2 when the .mpr cannot say; never 0
 #   D   the pending file holds the verify line and no absolute path; BASE given as THEIRS clears nothing; a failed copy goes
 #   F   could not: merge exit 129, a dump that fails, a dump that is no JSON, a marker already there: 2, never 0
 #   R   CR LF output (mendix.exe): the same verdicts
@@ -125,6 +126,18 @@ n=0; while [ ! -e "$SLOW" ] && [ $n -lt 100 ]; do sleep 0.1; n=$((n+1)); done; k
 [ $rc = 2 ] && [ ! -e "$ad/mendix-merge-pending" ] && [ -z "$(ls "$ad/.mendix-cache")" ] && ok "K3 interrupted, MINE untouched: nothing pending, no leftovers" || bad "K3 (rc $rc)" "$(ls -A "$ad" "$ad/.mendix-cache")"
 mk loss app; sed 's/^mendix_cmds()/old_cmds()/' "$PB/mendix-bin.sh" > "$WORK/my app/bin/mendix-bin.sh"; M "$B" "$ad/App.mpr" "$T"
 [ $rc = 2 ] && [ ! -e "$ad/mendix-merge-pending" ] && ok "K4 an older mendix-bin.sh: 2, nothing pending" || bad "K4 (rc $rc)" "$out"
+
+# I: the comparison is broken off after a merge that exited 2: verify asks the .mpr for the conflict, or stays at 2
+mk names app; export DUMP_BAD=names-theirs; M "$B" "$ad/App.mpr" "$T"; unset DUMP_BAD; r0=$rc; rm -f "$ad/modeler-merge-marker"
+cp "$ad/App.mpr" "$WORK/held.mpr"; echo unreadable > "$ad/App.mpr"; M verify "$B" "$O" "$T" "$ad/App.mpr"
+[ $r0 = 2 ] && [ $rc = 2 ] && [ -e "$ad/mendix-merge-pending" ] && ok "I1 broken off, conflicts unreadable: 2, still pending" || bad "I1 (rc $r0, $rc)" "$out"
+cp "$WORK/held.mpr" "$ad/App.mpr"
+for n in 1 2; do M verify "$B" "$O" "$T" "$ad/App.mpr"
+  [ $rc = 1 ] && has "$out" "CONFLICT " && [ -e "$ad/mendix-merge-pending" ] && ok "I2.$n broken off: verify names the conflict, 1, still pending" || bad "I2.$n (rc $rc)" "$out"; done
+key=$(printf '%s\n' "$out" | awk '/^CONFLICT /{print $2}'); M verify --accept "$key" "$B" "$O" "$T" "$ad/App.mpr"
+[ $rc = 0 ] && [ ! -e "$ad/mendix-merge-pending" ] && ok "I3 its key accepted: 0" || bad "I3 (rc $rc)" "$out"
+mk clean app; export DUMP_BAD=clean-theirs; M "$B" "$ad/App.mpr" "$T"; unset DUMP_BAD; M verify "$B" "$O" "$T" "$ad/App.mpr"
+[ $rc = 0 ] && [ ! -e "$ad/mendix-merge-pending" ] && ok "I4 the same after a clean merge: 0" || bad "I4 (rc $rc)" "$out"
 
 mk loss app; mkdir "$WORK/my app/o"; cp "$B" "$WORK/my app/o/base.mpr"; M "$WORK/my app/o/base.mpr" "$ad/App.mpr" "$T"; pf=$(cat "$ad/mendix-merge-pending")
 has "$pf" "verify: bin/mendix-merge.sh verify 'o/base.mpr' 'app/.mendix-cache/merge-before." && has "$pf" "'app/App.mpr'" && ! has "$pf" "$WORK" \
