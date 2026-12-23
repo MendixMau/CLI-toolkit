@@ -11,7 +11,7 @@
 // wireframe gets a grey "no wireframe" box, never a silent gap.
 // Wireframes come from the SIGNED-OFF set, as bin/wireframe-pairs.js reads them: --freeze, else PROJECT.md
 // `Wireframes frozen: <commit>`, else the first commit that touched a .mpr, else the working tree; matched to the page
-// by name (case, _ and - ignored); `.wf-contract, .wf-notes` hidden.
+// by name (case, _ and - ignored); `.wf-contract, .wf-notes, .wf-state` hidden.
 // Built with the same Playwright the capture uses (an HTML page per tile, screenshotted): no Pillow, runs wherever
 // look-capture.js runs. Producer of what it reads: look-capture.js (results.jsonl, shots/); consumer of what it
 // writes: bin/fast-look-packet.py (tiles/INDEX.json) and the reviewer. Exit 0 · 2 bad input / no Playwright.
@@ -74,7 +74,7 @@ if (wd) {
     const k = norm(name); if (!wfIndex[k]) return null;
     const f = path.join(OUT, 'wf', `${name}-${w}.png`); if (fs.existsSync(f)) return f;
     const base = pathToFileURL(path.join(ROOT, wd)).href + '/';
-    const html = wfIndex[k]().replace(/<head([^>]*)>/i, `<head$1><base href="${base}"><style>.wf-contract,.wf-notes{display:none!important}</style>`);
+    const html = wfIndex[k]().replace(/<head([^>]*)>/i, `<head$1><base href="${base}"><style>.wf-contract,.wf-notes,.wf-state{display:none!important}</style>`);
     const tmp = path.join(OUT, 'wf', `.${name}-${w}.html`); fs.writeFileSync(tmp, html);
     await page.setViewportSize({ width: w, height: 900 }); await page.goto(pathToFileURL(tmp).href, { waitUntil: 'load' }).catch(() => {});
     await page.screenshot({ path: f, fullPage: true }); fs.rmSync(tmp, { force: true }); return f;
