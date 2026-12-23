@@ -94,7 +94,7 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 
 | Trigger | File | Class: note / Mendix CLI translation |
 |---|---|---|
-| Gate per row, before the next row | skills/iterative-build-loop.md | T: next row only after this one passes: dry run clean, `apply`, merge, `(save!)`, `bin/mendix-gate.sh check` = `(build ok)`, row's coverage items checked. The `done-` rename = TIMELOG row + `Step <n>` commit. Skip exec.sh, SP reopen. Loop: skills/mendixcli-build-loop.md |
+| Gate per row, before the next row | skills/iterative-build-loop.md | T: next row only after this one passes: dry run clean, `apply`, merge, `(save!)`, `bin/mendix-gate.sh check` = `(build ok)`, row's coverage items checked. The `done-` rename = `bin/row-close.sh <row> <paths>`. Skip exec.sh, SP reopen. Loop: skills/mendixcli-build-loop.md |
 | After every page row | skills/ui-loop.md | T: `(save!)`, 0.x: `(start-app!)`; 11.16.x: `(start-app! 'keep-data)`, one lib.js `shot()`, four questions. Ignore exec.sh, `--watch`, app-restart.sh |
 
 ### PROVE and RUN rows (testing)
