@@ -1674,6 +1674,11 @@ if [ "$WIRED" -eq 1 ] && [ -f "$PROJECT_DIR/bin/mendix-serve.sh" ]; then
     warn "tests/lib.js has no tab mode (JOURNEY_TABS): bin/journeys-run.js runs one lane, with no session budget and no sign-out on Ctrl-C (skills/parallel-journeys.md). Copy the toolkit's journey library over yours, then re-apply your own additions:" \
          "diff -u $SCRIPT_DIR/../project-bin/journeys-lib.js $PROJECT_DIR/tests/lib.js"
   fi
+  # The sign-out that covers a sign-in in flight and process.exit() (journeys-lib.js signingIn, 2026-12-23).
+  if grep -q "JOURNEY_TABS" "$PROJECT_DIR/tests/lib.js" 2>/dev/null && ! grep -q "signingIn" "$PROJECT_DIR/tests/lib.js" 2>/dev/null; then
+    warn "tests/lib.js can leave a licence seat held: a Ctrl-C during a sign-in, or a process.exit() without stop(), exits without signing out (skills/parallel-journeys.md). Compare and take the new stop(), signIn() and signOut():" \
+         "diff -u $SCRIPT_DIR/../project-bin/journeys-lib.js $PROJECT_DIR/tests/lib.js"
+  fi
   if [ ! -e "$PROJECT_DIR/tests/package.json" ]; then
     if [ "$DRY_RUN" -eq 1 ]; then
       if _pw="$(mxtk_playwright_found "$PROJECT_DIR")"; then echo "Would use: the preinstalled playwright ${_pw%% *} (${_pw#* }) — no tests/package.json"
