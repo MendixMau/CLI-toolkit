@@ -52,9 +52,12 @@ is "a picker or approval on screen: the title says so" "$(pay claude-permission.
 echo "== Codex, Gemini CLI, Copilot CLI =="
 is "Codex: prose held" "$(pay codex-first.json | verdict stop)" block
 is "Codex: numbered options with the waiting line pass" "$(pay codex-second.json | verdict stop) $(pay codex-second.json stop_hook_active=false | verdict stop)" "quiet quiet"
+is "Codex: prose again on the second stop: passes, with the banner" "$(pay codex-first.json stop_hook_active=true | verdict stop)" say
 is "Gemini: prose denied, its spelling of block" "$(pay gemini-first.json | verdict stop)" deny
+is "Gemini: prose again on the second stop: passes, with the banner" "$(pay gemini-first.json stop_hook_active=true | verdict stop)" say
 is "Gemini: the second stop passes" "$(pay gemini-second.json | verdict stop)" quiet
 EV="$(tr_ "$FX/copilot-events.jsonl")"
+is "Copilot: prose again on the second stop: passes, with the banner" "$(pay copilot-first.json "$EV" stop_hook_active=true | verdict stop)" say
 is "Copilot: the text comes from events.jsonl" "$(pay copilot-first.json "$EV" | verdict stop)" block
 is "Copilot: the second stop reads the second message" "$(pay copilot-second.json "$EV" | verdict stop)" quiet
 is "Copilot: this stop is not in the file yet, so an older message is not used" "$(pay copilot-first.json "$EV" 'timestamp="2027-01-01T00:00:00.000Z"' | verdict stop)" quiet
@@ -73,6 +76,10 @@ no "a question in a code block" 'Added the prompt:\n\n```\nWhich one do you want
 no "a question in a quote or in quotation marks" 'The skill says "should I go on?".\n\n> Which one do you want?'
 no "a heading" '## What changed for you?\n\nThe hook.'
 no "numbered next steps" 'Next steps:\n\n1. Merge\n2. Tag'
+no "the waiting line, quoted in backticks" 'An ask ends with `⏸ Waiting for you — <the question>` now.'
+no "the waiting line, quoted at the start of a line" '`⏸ Waiting for you — <the question>`\n\nis the new last line.'
+no "the waiting line inside a sentence" 'The title shows ⏸ Waiting for you — <question> when idle.'
+yes "the waiting line in bold" '1. A\n2. B\n\n**⏸ Waiting for you — which one?**'
 no "an offer" 'Done. If you want it shorter, tell me which part to cut.'
 no "a table" 'Done.\n\n| Do you use it? | yes |\n|---|---|'
 
@@ -98,7 +105,8 @@ is "one hook each: Claude Stop, Notification, Codex, Gemini" "$(n .claude/settin
 c="$(cmds .claude/settings.json Stop | tr -d '\r')"
 is "the installed command holds a prose question, from another cwd" "$(cd "$WORK" && pay claude-stop.json "$T1" "$real" | CLAUDE_PROJECT_DIR="$d" sh -c "$c" | grep -c '"block"')" 1
 c="$(cmds .codex/hooks.json Stop | tr -d '\r')"
-is "the Codex command, from the project root" "$(cd "$d" && pay codex-first.json | sh -c "$c" | grep -c '"block"')" 1
+is "the Codex command, from the project root and from a folder below it" "$(cd "$d" && pay codex-first.json | sh -c "$c" | grep -c '"block"') $(cd "$d/app" && pay codex-first.json | sh -c "$c" | grep -c '"block"')" "1 1"
+is "the Codex command where no project is above it: passes" "$(cd "$WORK" && pay codex-first.json | sh -c "$c"; echo "rc $?")" "rc 0"
 # an older project: scaffolded before the hooks existed
 "$PY" - "$d" <<'P'
 import json, os, sys

@@ -236,14 +236,19 @@ def gemini_settings(d):
     if SERVER: server(d, ".gemini/settings.json", "mcpServers", gemini)
 
 
-def ask_hook(event, arg, **more):
+# Codex runs a project hook from the folder it was started in, which may be below the project: look upwards for the script.
+CODEX_ASK = ("sh -c 'd=$PWD; while [ -n \"$d\" ] && [ ! -f \"$d/bin/ask-check.sh\" ]; do p=${d%/*}; [ \"$p\" != \"$d\" ] || p=; d=$p; done; "
+             "if [ -n \"$d\" ]; then exec bash \"$d/bin/ask-check.sh\" stop; else cat >/dev/null; fi'")
+
+
+def ask_hook(event, command, **more):
     """bin/ask-check.sh at the end of a turn. A hook already naming the script is kept as it is."""
     def change(d):
         hooks = d.setdefault("hooks", {})
         groups = hooks.setdefault(event, []) if isinstance(hooks, dict) else None
         if not isinstance(groups, list): note("`hooks` in the %s file is not the expected shape; add bin/ask-check.sh by hand." % event); return
         if "bin/ask-check.sh" not in json.dumps(groups):
-            groups.append({"hooks": [dict({"type": "command", "command": "bash bin/ask-check.sh " + arg}, **more)]})
+            groups.append({"hooks": [dict({"type": "command", "command": command}, **more)]})
     return change
 
 
@@ -273,8 +278,8 @@ else:
 # --- MCP ----------------------------------------------------------------------------------------------------------------
 json_file(".gemini/settings.json", gemini_settings, "context.fileName AGENTS.md, mendix MCP server")
 if ASK:
-    json_file(".gemini/settings.json", ask_hook("AfterAgent", "stop", name="ask-check"), "ask-check hook")
-    json_file(".codex/hooks.json", ask_hook("Stop", "stop"), "ask-check hook")
+    json_file(".gemini/settings.json", ask_hook("AfterAgent", "bash bin/ask-check.sh stop", name="ask-check"), "ask-check hook")
+    json_file(".codex/hooks.json", ask_hook("Stop", CODEX_ASK, commandWindows="bash bin/ask-check.sh stop"), "ask-check hook")
 if SERVER:
     json_file(".vscode/mcp.json", lambda d: server(d, ".vscode/mcp.json", "servers", ide), "mendix MCP server")
     json_file(".cursor/mcp.json", lambda d: server(d, ".cursor/mcp.json", "mcpServers", ide), "mendix MCP server")

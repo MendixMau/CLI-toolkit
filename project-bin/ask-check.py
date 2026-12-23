@@ -40,15 +40,21 @@ def sentences(block):
     return out
 
 
+def waiting(bs):
+    """What follows a line that starts with the waiting mark, or None. A report that quotes the mark is not waiting."""
+    m = re.search(r"(?m)^[ \t]*[*_]{0,3}" + PAUSE + r"[*_]{0,3}[ \t\u2014:-]*([^\n]*)", "\n".join(bs))
+    return re.sub(r"[*_`]", "", m.group(1)).strip() if m else None
+
+
 def is_q(s): return bool(re.search(r"[?\uff1f][\s)\]\"'.\u2019\u201d]*$", s))
 
 
 def asks(text):
     """The question the message leaves with the user, or ''."""
-    m = re.search(re.escape(PAUSE) + r"[\s\u2014:-]*([^\n]*)", re.sub(r"(?ms)^[ \t]*```.*?^[ \t]*```", "", text))
-    if m: return re.sub(r"[*_`]", "", m.group(1)).strip() or "a question"
     bs = blocks(text)
     if not bs: return ""
+    w = waiting(bs)
+    if w is not None: return w or "a question"
     # The options and the line above or below them are one ask, however many blank lines are between them.
     first_opt = len(bs)
     while first_opt > 0 and len(bs) - first_opt < 12 and (OPTION.match(bs[first_opt - 1]) or (
@@ -130,18 +136,19 @@ def stop(d):
     ev, path = d.get("hook_event_name"), d.get("transcript_path") or ""
     claude = False
     if ev == "AfterAgent": text = d.get("prompt_response")                      # Gemini CLI
-    elif ev == "Stop" and "turn_id" in d: text = d.get("last_assistant_message")  # Codex
+    elif ev == "Stop" and "turn_id" in d and "prompt_id" not in d: text = d.get("last_assistant_message")  # Codex
     elif ev == "Stop" and "last_assistant_message" in d: text, claude = d["last_assistant_message"], True
     elif ev == "Stop" and "stop_reason" in d: text = copilot_last(path, d.get("timestamp"))
     else: return None
     q = asks(text or "")
     if not q: return None
+    said = waiting(blocks(text)) is not None
     if claude and os.environ.get("CLAUDE_CODE_ENTRYPOINT") == "sdk-cli": return None  # claude -p: no picker, nobody there
     if d.get("stop_hook_active"):  # held once already, by this hook or another one: never again in the same turn
-        return None if PAUSE in text else {"systemMessage": banner(q)}
+        return None if said else {"systemMessage": banner(q)}
     if claude:
         return None if turn_picker(path) else {"decision": "block", "reason": CLAUDE}
-    if numbered(text): return None if PAUSE in text else {"systemMessage": banner(q)}
+    if numbered(text): return None if said else {"systemMessage": banner(q)}
     return {"decision": "deny" if ev == "AfterAgent" else "block", "reason": OTHER}
 
 
