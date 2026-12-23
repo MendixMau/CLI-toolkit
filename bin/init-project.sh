@@ -391,7 +391,7 @@ done
 # .env (any local secret a person keeps there) never reaches git (upstream #893; same line sync-project.sh adds).
 # The demo password itself is DEMO_PW in the session environment only (mendixcli-build-loop.md, "Demo passwords").
 mxtk_gitignore_ensure "$gi" ".env" "# Local secrets — never committed" ".env" || true
-_h="$(mxtk_secret_hook_ensure "$PROJECT_DIR" || true)"; [ -z "$_h" ] || say "$_h"
+_h="$(mxtk_hooks_ensure "$PROJECT_DIR" || true)"; [ -z "$_h" ] || printf '%s\n' "$_h" | sed 's/^/init: /'
 
 # ---------- 7. MxBuild for the app's engine (Linux) ----------
 # Last, so a slow or refused download leaves a complete project. The gate's first build failed without it (#34).
