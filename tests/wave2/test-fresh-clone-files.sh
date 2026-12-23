@@ -46,6 +46,9 @@ port="$(cat "$d/.mendix-port")"; printf '{"devDependencies":{"playwright":"9.9.9
 bash "$SYNC" "$d" >/dev/null 2>&1
 [ "$(cat "$d/.mendix-port")" = "$port" ] && ok "second sync keeps the port" || bad "port changed on re-run"
 [ "$(grep -cx 'theme-cache/' "$d/.gitignore")" = 1 ] && ok "second sync does not re-add theme-cache/" || bad "theme-cache/ duplicated"
+[ "$(grep -cx '/.claude/loop/' "$d/.gitignore")" = 1 ] && git -C "$d" check-ignore -q .claude/loop/look/owed.tsv && ok "/.claude/loop/ added once and git ignores a ledger in it" || bad "/.claude/loop/: $(grep -c 'claude/loop' "$d/.gitignore") line(s)"
+mkdir "$WORK/init"; for _ in 1 2; do bash "$TK/bin/init-project.sh" "$WORK/init" --no-toolchain </dev/null >/dev/null 2>&1; done
+[ "$(grep -cx '/.claude/loop/' "$WORK/init/.gitignore")" = 1 ] && ok "init writes /.claude/loop/, and a re-run does not repeat it" || bad "init: /.claude/loop/ missing or repeated"
 grep -q '9.9.9' "$d/tests/package.json" && ok "an existing tests/package.json is never overwritten" || bad "package.json overwritten"
 
 d="$(clone crlf crlf)"; bash "$SYNC" "$d" >/dev/null 2>&1
