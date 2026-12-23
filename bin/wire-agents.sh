@@ -20,7 +20,10 @@
 #                                     Each tool asks its user to trust a new hook first. Copilot CLI takes the Claude Code
 #                                     hook from .claude/settings.json. Not wired: Windsurf (its end-of-turn hook cannot
 #                                     hold the turn), Aider (no hook), Cursor (its `stop` hook gets no message text; not
-#                                     run here). .mxtk/no-hook-repair keeps both hooks out
+#                                     run here).
+#                                     CONSENT, as for the Claude Code hooks: written only where the project installed the
+#                                     permission profile (install-claude-permissions.sh --consent-check; init installs it).
+#                                     Without it: a WARN with the --hooks command. .mxtk/no-hook-repair: neither
 #
 # ONE MCP DEFINITION: the `mendix` entry in the project's .mcp.json (init writes it; Claude Code and Copilot CLI read it).
 # Every other config is translated from it. To change the server, change it there and re-run this script.
@@ -28,10 +31,12 @@
 # NEVER OVERWRITES. Text files: only the lines between mxtk:wiring:start and mxtk:wiring:end are ours; a file without them
 # gets the block appended. JSON files are merged. An entry somebody edited is kept and named in a NOTE.
 #
-# Usage: bin/wire-agents.sh <project-dir> [--check | --dry-run]
+# Usage: bin/wire-agents.sh <project-dir> [--check | --dry-run] [--hooks | --remove-hooks]
 #   --check    write nothing; exit 1 when a file or a block is missing or stale (the block's content is compared)
 #   --dry-run  print what would change, exit 0
-# A NOTE is something only a person can settle. It never changes the exit code.
+#   --hooks    a person asked for the two hooks: write them without the profile, also over .mxtk/no-hook-repair
+#   --remove-hooks  take out the hook lines this script wrote, nothing else (install-harness-permissions.sh --uninstall)
+# A NOTE is something only a person can settle. It never changes the exit code; nor does the WARN about the hooks.
 #
 # Conventions checked 2026-12-23: Claude Code, VS Code, Copilot CLI, Gemini CLI and Aider in the vendors' own docs source;
 # Codex in its source and with codex-cli 0.180.0; Cursor and Windsurf through search extracts of their docs only (the
@@ -42,12 +47,14 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck disable=SC1091
 . "$SCRIPT_DIR/lib/portable.sh"
 
-usage() { echo "Usage: bin/wire-agents.sh <project-dir> [--check | --dry-run]"; }
-PROJECT_DIR=""; MODE=write
+usage() { echo "Usage: bin/wire-agents.sh <project-dir> [--check | --dry-run] [--hooks | --remove-hooks]"; }
+PROJECT_DIR=""; MODE=write; HOOKS=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --check) MODE=check ;;
     --dry-run) MODE=dry ;;
+    --hooks) HOOKS=write ;;
+    --remove-hooks) HOOKS=remove ;;
     -h|--help) usage; exit 0 ;;
     -*) echo "wire-agents.sh: unknown option: $1" >&2; usage >&2; exit 2 ;;
     *) [ -z "$PROJECT_DIR" ] || { usage >&2; exit 2; }; PROJECT_DIR="$1" ;;
@@ -57,11 +64,20 @@ done
 [ -d "$PROJECT_DIR" ] || { echo "wire-agents.sh: not a directory: $PROJECT_DIR" >&2; exit 2; }
 PROJECT_DIR="$(cd "$PROJECT_DIR" && pwd)"
 
+if [ "$HOOKS" = write ] && [ ! -f "$PROJECT_DIR/bin/ask-check.sh" ]; then
+  echo "wire-agents.sh: $PROJECT_DIR has no bin/ask-check.sh yet; run $SCRIPT_DIR/sync-project.sh on it first." >&2; exit 2
+fi
+if [ -z "$HOOKS" ]; then
+  if [ ! -f "$PROJECT_DIR/bin/ask-check.sh" ] || [ -f "$PROJECT_DIR/.mxtk/no-hook-repair" ]; then HOOKS=off
+  elif "$SCRIPT_DIR/install-claude-permissions.sh" "$PROJECT_DIR" --consent-check >/dev/null 2>&1; then HOOKS=write
+  else HOOKS=warn; fi
+fi
+
 require_py
-PYTHONUTF8=1 "$PY" - "$(native_path "$PROJECT_DIR")" "$MODE" <<'PY'
+PYTHONUTF8=1 "$PY" - "$(native_path "$PROJECT_DIR")" "$MODE" "$HOOKS" "$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR" <<'PY'
 import copy, json, os, re, sys
 
-root, mode = sys.argv[1:]
+root, mode, hooks_mode, me, shown_root = sys.argv[1:]
 AGENTS = """## Start here (any coding tool, every session)
 
 This file is the one entry point; every other instruction file here points to it. `<toolkit>` below is the "Toolkit root"
@@ -252,7 +268,31 @@ def ask_hook(event, command, **more):
     return change
 
 
-ASK = os.path.exists(path("bin/ask-check.sh")) and not os.path.exists(path(".mxtk/no-hook-repair"))
+def unhook(event, command):
+    """Take out the line ask_hook wrote. One a person edited stays."""
+    def change(d):
+        hooks = d.get("hooks")
+        if not isinstance(hooks, dict) or not isinstance(hooks.get(event), list): return
+        for g in hooks[event]:
+            if isinstance(g, dict) and isinstance(g.get("hooks"), list):
+                g["hooks"] = [h for h in g["hooks"] if not (isinstance(h, dict) and h.get("command") == command)]
+        hooks[event] = [g for g in hooks[event] if not (isinstance(g, dict) and g.get("hooks") == [])]
+        if not hooks[event]: del hooks[event]
+        if not hooks: del d["hooks"]
+    return change
+
+
+GEMINI_ASK = "bash bin/ask-check.sh stop"
+HOOK_FILES = ((".gemini/settings.json", "AfterAgent", GEMINI_ASK, {"name": "ask-check"}),
+              (".codex/hooks.json", "Stop", CODEX_ASK, {"commandWindows": GEMINI_ASK}))
+if hooks_mode == "remove":
+    for rel, event, command, _ in HOOK_FILES:
+        if "bin/ask-check.sh" not in (read(rel) or ""): continue
+        json_file(rel, unhook(event, command), "ask-check hook taken out")
+        if mode == "write" and "bin/ask-check.sh" in read(rel): note("%s: its ask-check hook was edited by hand, kept." % rel)
+        if mode == "write" and rel == ".codex/hooks.json" and load(rel)[1] == {}: os.remove(path(rel))
+    sys.exit(0)
+
 SERVER = ((load(".mcp.json")[1] or {}).get("mcpServers") or {}).get("mendix")
 if not isinstance(SERVER, dict) or not ("url" in SERVER or "command" in SERVER):
     SERVER = None
@@ -277,9 +317,14 @@ else:
 
 # --- MCP ----------------------------------------------------------------------------------------------------------------
 json_file(".gemini/settings.json", gemini_settings, "context.fileName AGENTS.md, mendix MCP server")
-if ASK:
-    json_file(".gemini/settings.json", ask_hook("AfterAgent", "bash bin/ask-check.sh stop", name="ask-check"), "ask-check hook")
-    json_file(".codex/hooks.json", ask_hook("Stop", CODEX_ASK, commandWindows="bash bin/ask-check.sh stop"), "ask-check hook")
+if hooks_mode == "write":
+    for rel, event, command, more in HOOK_FILES: json_file(rel, ask_hook(event, command, **more), "ask-check hook")
+elif hooks_mode == "warn":
+    lack = [rel for rel, *_ in HOOK_FILES if "bin/ask-check.sh" not in (read(rel) or "")]
+    if lack:
+        print("WARN: %s: no ask-check hook, and this project has not installed the permission profile, so it was not added. "
+              "Without it a question asked in prose is not caught in Codex or Gemini CLI. To add just the hooks: %s \"%s\" --hooks   "
+              "(to stop this warning: touch \"%s/.mxtk/no-hook-repair\")" % (" and ".join(lack), me, shown_root, shown_root))
 if SERVER:
     json_file(".vscode/mcp.json", lambda d: server(d, ".vscode/mcp.json", "servers", ide), "mendix MCP server")
     json_file(".cursor/mcp.json", lambda d: server(d, ".cursor/mcp.json", "mcpServers", ide), "mendix MCP server")

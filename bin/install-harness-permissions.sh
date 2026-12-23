@@ -168,6 +168,9 @@ RULES
 } > "${TMPDIR:-/tmp}/ham-policy.$$"
 rules_file .gemini/policies/ham.toml < "${TMPDIR:-/tmp}/ham-policy.$$"; rm -f "${TMPDIR:-/tmp}/ham-policy.$$"
 
+# The ask-check hooks bin/wire-agents.sh wrote for these two. Install and --check are its job.
+[ "$MODE" != uninstall ] || "$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR" --remove-hooks || RC=1
+
 echo "=== copilot ==="
 VSCODE_SETTINGS="$PROJECT_DIR/.vscode/settings.json"
 COPILOT_SIDECAR="$PROJECT_DIR/.vscode/.mxtk-autoapprove-added.json"

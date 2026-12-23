@@ -1527,14 +1527,17 @@ if [ "$WIRED" -eq 1 ]; then
   if _wa="$("$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR" --check 2>&1)"; then
     printf '%s\n' "$_wa" | grep '^NOTE: ' || true
   elif [ "$DRY_RUN" -eq 1 ]; then
-    "$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR" --dry-run || true
+    "$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR" --dry-run | sed '/^WARN: /d' || true
     CHANGES=$((CHANGES + 1))
-  elif "$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR"; then
+  elif "$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR" | sed '/^WARN: /d'; then
     CHANGES=$((CHANGES + 1))
   else
     warn "the wiring for other coding tools did not finish. Everything else in this sync stands; re-run:" \
          "$SCRIPT_DIR/wire-agents.sh $PROJECT_DIR"
   fi
+  # The Codex and Gemini CLI hooks follow the same consent as the Claude Code ones below: no profile, a WARN only.
+  _wa="$(printf '%s\n' "$_wa" | sed -n 's/^WARN: //p')"
+  [ -z "$_wa" ] || warn "$_wa"
 fi
 
 # ── Per-harness auto-run allow-list: report only, never write ────────────────────────────
