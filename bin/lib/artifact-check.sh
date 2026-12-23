@@ -65,6 +65,7 @@ set -uo pipefail
 
 _ART_LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
 . "$_ART_LIB_DIR/entry-mode.sh"
+. "$_ART_LIB_DIR/test-plan.sh"
 ARTIFACT_TSV="${ARTIFACT_TSV:-$_ART_LIB_DIR/artifact-manifest.tsv}"
 
 # ── helpers ─────────────────────────────────────────────────────────────────
@@ -349,6 +350,8 @@ _art_find() {
     done
     if [ -n "$newest_hit" ]; then ART_HIT="$newest_hit${sect:+ (section \"$sect\")}"; return 0; fi
   done
+  # The test plan at a path used before 2026-12-23 (test-plan.sh): only with test rows in it, as its readers take it.
+  if [ "$2" = "$MXTK_TEST_PLAN" ] && f="$(mxtk_test_plan_file "$root")"; then ART_HIT="$root/$f"; fi
   return 0
 }
 
@@ -416,6 +419,8 @@ mxtk_artifacts_report() {
     [ "$absence" = "optin" ] && continue
     # Nor is the process map: built early (its script needs no wireframe) it would make all of Stage 3 owed at Stage 2.
     [ "$id" = "process-map" ] && continue
+    # Nor is the test plan: the Stage 4 opt-in `test-plan` is the same file, begun early.
+    [ "$id" = "test-plan-ids" ] && continue
     _art_find "$root" "$paths"
     [ -n "$ART_HIT" ] && present_rank="$r"
   done < "$ARTIFACT_TSV"
@@ -477,8 +482,11 @@ mxtk_artifacts_report() {
     fi
 
     _art_find "$root" "$paths"
+    local note=""
     if [ -n "$ART_HIT" ]; then
-      printf 'Artifact %-24s PRESENT — %s\n' "$id" "$ART_HIT"
+      case "$id:$ART_HIT" in test-plan*:*/"$MXTK_TEST_PLAN") ;; test-plan*:*)
+        note=" (NOTE: old path, still read; move it to $MXTK_TEST_PLAN, the one the gates name)" ;; esac
+      printf 'Artifact %-24s PRESENT — %s%s\n' "$id" "$ART_HIT" "$note"
       continue
     fi
     if [ -n "$ART_EMPTY" ]; then

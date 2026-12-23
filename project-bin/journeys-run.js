@@ -191,10 +191,20 @@ function planRows(text) {
   return rows;
 }
 
+// docs/progress/TEST-PLAN.md, else a plan with test rows at one of the two paths used before 2026-12-23 (the rule of the
+// toolkit's bin/lib/test-plan.sh, with planRows as the test for rows). '' = none.
+function planPath() {
+  const now = 'docs/progress/TEST-PLAN.md'; if (fs.existsSync(path.join(ROOT, now))) return path.join(ROOT, now);
+  const old = ['architecture/test-plan.md', 'docs/test-plan.md'].find(p => fs.existsSync(path.join(ROOT, p)) && planRows(fs.readFileSync(path.join(ROOT, p), 'utf8')).length);
+  if (!old) return '';
+  console.log(`journeys-run: NOTE: the test plan is at the old path ${old}, still read; move it to ${now}`);
+  return path.join(ROOT, old);
+}
+
 // --module: the module-close run (header).
 async function moduleRun(o) {
-  const planFile = path.join(ROOT, 'docs/progress/TEST-PLAN.md');
-  if (!fs.existsSync(planFile)) { console.error('journeys-run: no docs/progress/TEST-PLAN.md: --module runs what the plan names'); return 2; }
+  const planFile = planPath();
+  if (!planFile) { console.error('journeys-run: no docs/progress/TEST-PLAN.md: --module runs what the plan names'); return 2; }
   const all = o.module.toLowerCase() === 'all';
   const rows = planRows(fs.readFileSync(planFile, 'utf8')).filter((r, i, a) => (all || r.modules.some(m => m.toLowerCase() === o.module.toLowerCase())) && a.findIndex(x => x.id === r.id) === i);
   if (!rows.length) { console.error(`journeys-run: no TEST-PLAN.md row names ${all ? 'a module' : 'module ' + o.module} (a table with a Module column)`); return 2; }
@@ -282,7 +292,7 @@ async function main(given) {
   const ids = o.ids.length ? o.ids : Object.keys(T);
   const missing = ids.filter(id => typeof T[id] !== 'function');
   if (missing.length && !given) {   // a planned proof with a Run command, re-run by its id after a red module close
-    const pf = path.join(ROOT, 'docs/progress/TEST-PLAN.md'), rows = planRows(fs.existsSync(pf) ? fs.readFileSync(pf, 'utf8') : '');
+    const pf = planPath(), rows = planRows(pf ? fs.readFileSync(pf, 'utf8') : '');
     if (missing.every(id => rows.some(r => r.id === id && r.run))) return runProofs(o, ids.map(id => rows.find(r => r.id === id && r.run) || { id, modules: [], kind: 'journey', run: '' }), '');
   }
   if (missing.length) { console.error('journeys-run: no journey ' + missing.join(', ')); return 2; }

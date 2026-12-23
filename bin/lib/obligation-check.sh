@@ -38,6 +38,7 @@ OBLIGATIONS_TSV="${OBLIGATIONS_TSV:-$_OB_LIB_DIR/obligations.tsv}"
 # functions (its direct-invocation block is guarded), and gate-check.sh sources it anyway.
 # shellcheck source=artifact-check.sh
 [ -r "$_OB_LIB_DIR/artifact-check.sh" ] && . "$_OB_LIB_DIR/artifact-check.sh"
+. "$_OB_LIB_DIR/test-plan.sh"
 # shellcheck source=visual-round.sh
 [ -r "$_OB_LIB_DIR/visual-round.sh" ] && . "$_OB_LIB_DIR/visual-round.sh"
 
@@ -602,7 +603,7 @@ _ob_journeys_ran() {
 # HAM KIT (Mendix CLI route): there is no verify-module.sh and no summary.tsv. journeys-lib.js record() appends
 # one line per STEP to tests/results.jsonl: {t, run, id, status, scenario, step}. Same #709 rule as above: a file
 # that only proves the runner started does not count, and note-only lines (no id, no status) are nothing.
-# The module map is the plan's own: the table in docs/progress/TEST-PLAN.md whose header has a `Module` column
+# The module map is the plan's own: the table in docs/progress/TEST-PLAN.md (an old path: test-plan.sh) whose header has a `Module` column
 # (cell may list several: `Packing, Approval`); the test id is the `Id` column, else the first. A module is
 # discharged when at least one of ITS test ids has a step line with status PASS or FAIL. Whether it went green
 # is Stage 6's question (stage6_proof_check), not this one.
@@ -613,9 +614,10 @@ _ob_journeys_ran() {
 # writes the {module_run} line) exists. Else the reason starts "short:" and names what did not run. Field: a "full"
 # run left out the restart, row-lock and health proofs, and nothing said so. A table without Kind reads as before.
 _ob_journeys_results_ran() {
-  local f="$1/tests/results.jsonl" plan="$1/docs/progress/TEST-PLAN.md"
+  local f="$1/tests/results.jsonl" plan
   [ -s "$f" ] || { printf 'no step in tests/results.jsonl'; return 1; }
-  [ -f "$plan" ] || { printf 'no docs/progress/TEST-PLAN.md to map tests to modules'; return 1; }
+  plan="$(mxtk_test_plan_file "$1")" || { printf 'no docs/progress/TEST-PLAN.md to map tests to modules'; return 1; }
+  plan="$1/$plan"
   awk -v mod="$2" '
     function trim(s) { gsub(/^[[:space:]`*]+|[[:space:]`*]+$/, "", s); return s }
     FNR == NR {
