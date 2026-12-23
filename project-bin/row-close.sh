@@ -12,9 +12,11 @@
 #             name, nothing else: never `git add -A`, and what others have staged stays staged and out of the commit.
 # <what> is --note, else the plan's Produces cell. -m adds a paragraph (a CR id, an attribution line); repeat it for more.
 #
+# <row> is the plan's id, or the name of one of its scripts.
 #   bin/row-close.sh 04 scripts/04.scm app/App.mpr app/mprcontents docs/progress/GATE-LOG.tsv
 #
-# RUN IT AGAIN: a row that is closed and committed changes nothing, exit 0. A half-closed one (State set by hand, a line
+# RUN IT AGAIN: a row that is closed and committed changes nothing, exit 0; with a new --note it gets one more TIMELOG line,
+# committed alone. A half-closed one (State set by hand, a line
 # missing) gets only what is missing. A commit that fails (a hook refused it) puts the three files back, so nothing says
 # `built` that is not in git. To close a reopened row again, set its State back to `partial` first.
 #
@@ -88,11 +90,16 @@ if [ -f "$plan" ]; then
         if (!sp && h ~ /^step/) sp = i
         if (!pr && h ~ /^produce/) pr = i }
       next }
-    id && kd && same(bare(c[id]), r) {
+    id && kd && bare(c[id]) != "" {
+      hit = same(bare(c[id]), r); if (!hit && alt != "") next
       step = c[sp]; list = ""
       while (match(step, /[A-Za-z0-9._\/-]+\.scm/)) { s = substr(step, RSTART, RLENGTH - 4); sub(/^.*\//, "", s); list = list " " s; step = substr(step, RSTART + RLENGTH) }
+      if (!hit && index(list " ", " " r " ") == 0) next   # `01-ticket`, a script of row 01, is that row
       w = bare(c[pr ? pr : sp]); gsub(/\001\001/, "|", w); gsub(/[`*]/, "", w)
-      print bare(c[id]); print NR; print (st && st < n ? st : 0); print (st && st < n ? bare(c[st]) : ""); print bare(c[kd]); print w; print list; exit }' > "$tmp/row"
+      o = bare(c[id]) "\n" NR "\n" (st && st < n ? st : 0) "\n" (st && st < n ? bare(c[st]) : "") "\n" bare(c[kd]) "\n" w "\n" list
+      if (hit) { alt = o; exit }
+      alt = o }
+    END { if (alt != "") print alt }' > "$tmp/row"
   { IFS= read -r pid; IFS= read -r line; IFS= read -r col; IFS= read -r state; IFS= read -r kind; IFS= read -r what; IFS= read -r scripts; } < "$tmp/row"
   [ -n "$line" ] || refuse "it is not a row of $plan (| # | Kind | Step | ... | State |)" "Add the row to the plan first."
   row="$pid"   # the plan's spelling: `4` closes row 04
@@ -117,18 +124,17 @@ if [ -f "$glog" ]; then
       else if (!n && (index(id, r "-") == 1 || index(id, r "_") == 1 || same(lead, r))) how = "script"
       if (how == "") next
       if (!(id in runs)) { ids[++k] = id; first[id] = $1 }
-      runs[id]++; last[id] = $1; m[id] = how; res[id, $3] = $4 }
-    END { for (i = 1; i <= k; i++) { d = ids[i]; print d "\t" first[d] "\t" last[d] "\t" runs[d] "\t" (((d, "check") in res) ? res[d, "check"] : "-") "\t" (((d, "build") in res) ? res[d, "build"] : "-") "\t" m[d] } }' > "$tmp/gate"
+      runs[id]++; last[id] = $1; kind[id] = $3; m[id] = how; res[id, $3] = $4 }
+    END { for (i = 1; i <= k; i++) { d = ids[i]; print d "\t" first[d] "\t" last[d] "\t" runs[d] "\t" (((d, "check") in res) ? res[d, "check"] : "-") "\t" (((d, "build") in res) ? res[d, "build"] : "-") "\t" m[d] "\t" kind[d] } }' > "$tmp/gate"
 else : > "$tmp/gate"; fi
 newest="$(cat "$glog" 2>/dev/null | tr -d '\r' | awk -F'\t' '($3 == "check" || $3 == "build") && $1 ~ /^[0-9]+-/ { r = $1 "\t" $2 "\t" $3 "\t" $4 } END { print r }')"
 check="bin/warm-app.sh check $row   (no server: bin/mendix-gate.sh check $row)"
 gate="-"; loops=0; end="$(date '+%Y-%m-%d %H:%M:%S')"; first=""
 if [ -s "$tmp/gate" ]; then
-  while IFS=$'\t' read -r id f l n c b _; do
+  while IFS=$'\t' read -r id f l n c b _ k; do
     for pair in "check:$c" "build:$b"; do case "${pair#*:}" in -|PASS) ;; *) refuse "its newest ${pair%%:*} (log id $id) is ${pair#*:}" "Fix it and run: $([ "${pair%%:*}" = build ] && echo "bin/mendix-gate.sh build $id" || echo "$check")" ;; esac; done
     loops=$((loops + n)); [ -n "$first" ] && [[ ! "$f" < "$first" ]] || first="$f"
-    [ "$gate" != "-" ] && [[ ! "$l" > "$end" ]] || end="$l"
-    gate="$([ "$b" = PASS ] && echo "build PASS" || echo "check PASS")"
+    [ "$gate" != "-" ] && [[ ! "$l" > "$end" ]] || { end="$l"; gate="$k PASS"; }
   done < "$tmp/gate"
   if ! cut -f7 "$tmp/gate" | grep -qx row; then for s in $scripts; do
     cut -f1 "$tmp/gate" | grep -qxF -- "$s" || refuse "its script $s.scm has no gate run in $glog" "Run: bin/warm-app.sh check $s   (no server: bin/mendix-gate.sh check $s)"
@@ -146,8 +152,9 @@ has_line() { [ -f "$1" ] && tr -d '\r' < "$1" | awk -F'|' -v r="$row" -v e="$end
   function t(s) { gsub(/^[ \t`*]+|[ \t`*]+$/, "", s); return s }
   /^[ \t]*\|/ && (t($2) == r || (t($2) ~ /^[0-9]+$/ && r ~ /^[0-9]+$/ && t($2) + 0 == r + 0)) && (b == 1 || index($0, "| " e " |")) { f = 1; exit }
   END { exit !f }'; }
+has_note() { [ -f "$tlog" ] && tr -d '\r' < "$tlog" | N="| $(cell "$what") |" awk -v r="| $row |" 'index($0, r) == 1 && index($0, ENVIRON["N"]) { f = 1; exit } END { exit !f }'; }
 TH='| Row | End | Kind | What |'; MH='| Row | Start | End | Gate | Loops |'
-write=(); do_t=0; do_m=0; do_p=0
+write=(); do_t=0; do_m=0; do_p=0; added=0
 has_line "$tlog" || { do_t=1; write+=("$tlog"); }
 has_line "$mlog" || { do_m=1; write+=("$mlog"); }
 if [ -n "$line" ] && [ "$built" = 0 ]; then
@@ -156,15 +163,17 @@ fi
 [ -n "$line" ] || echo "row-close: NOTE: no $plan, so there is no row to mark"
 pend=0; for p in ${named[@]+"${named[@]}"} "$tlog" "$mlog" "$plan"; do [ ! -e "$p" ] && [ -z "$(g ls-files -- "$p" | head -1)" ] || ! dirty "$p" || pend=1; done
 if [ "${#write[@]}" = 0 ] && { [ "$pend" = 0 ] || [ -n "$(g log -1 --format=%H --grep="^Row: $row\$" 2>/dev/null)" ]; }; then
-  echo "row-close: row $row is already closed; nothing changed"
+  # A new --note on a closed row (the module-done result) is one more line in the time log, committed alone.
+  if [ -n "$note" ] && ! has_note; then added=1; do_t=1; write=("$tlog"); named=(); end="$(date '+%Y-%m-%d %H:%M:%S')"; echo "row-close: row $row is already closed; adding the note"
+  else echo "row-close: row $row is already closed; nothing changed"; fi
   [ "$pend" = 0 ] || echo "row-close: NOTE: some of these paths have changes that are not committed. Reopening the row? Set its State to 'partial' in $plan, gate it, close it again."
-  exit 0
+  [ "$added" = 1 ] || exit 0
 fi
 
 # --- the model: checked as it is on disk, and in the commit
 models() { for m in *.mpr app/*.mpr apps/*/*.mpr; do [ ! -f "$m" ] || echo "$m"; done; }
 want=(); left=()
-if [ "$gate" != "-" ]; then
+if [ "$gate" != "-" ] && [ "$added" = 0 ]; then
   while IFS= read -r m; do want+=("$m"); [ ! -d "$(dirname "$m")/mprcontents" ] || { d="$(dirname "$m")/mprcontents"; want+=("${d#./}"); }; done < <(models)
   for s in "$row" $scripts $(cut -f1 "$tmp/gate"); do for f in "scripts/$s.scm" scripts/*/"$s.scm"; do [ ! -f "$f" ] || want+=("$f"); done; done
   # A model file newer than the newest gate of any row was never checked (bin/commit-guard.sh reads the log the same way).
@@ -180,7 +189,8 @@ if [ "$gate" != "-" ]; then
       [ -z "${ROW_CLOSE_CHECKED:-}" ] && [ "$(models | wc -l)" -eq 1 ] && [ -f "$self/mendix-gate.sh" ] || refuse "$why" "Run: $check"
       echo "row-close: $why, running bin/mendix-gate.sh check $row"
       sh "$self/mendix-gate.sh" check "$row" 2>&1 </dev/null | tail -30
-      cd "$from" && ROW_CLOSE_CHECKED=1 exec bash "$self/row-close.sh" "${asked[@]}"
+      cd "$from" || exit 2
+      ROW_CLOSE_CHECKED=1 exec bash "$self/row-close.sh" "${asked[@]}"
     done
   fi
   seen=" "
@@ -195,10 +205,11 @@ if [ "${#left[@]}" -gt 0 ]; then
 fi
 
 all=(); for p in "$tlog" "$mlog" "$plan"; do
+  [ "$added" = 0 ] || [ "$p" = "$tlog" ] || continue
   if git check-ignore -q -- "$p" 2>/dev/null; then echo "row-close: NOTE: git ignores $p; it is not in the commit"; continue; fi
   case " ${write[*]+"${write[*]}"} " in *" $p "*) all+=("$p") ;; *) [ ! -f "$p" ] || ! dirty "$p" || all+=("$p") ;; esac; done
 all+=(${named[@]+"${named[@]}"})
-if dirty "$glog" && ! inside "$glog"; then echo "row-close: NOTE: $glog has the proof of this gate and is not in the commit; name it too"; fi
+if [ "$added" = 0 ] && dirty "$glog" && ! inside "$glog"; then echo "row-close: NOTE: $glog has the proof of this gate and is not in the commit; name it too"; fi
 subject="$(printf 'Row %s: %s' "$row" "$what" | awk '{ if (length($0) > 100) { $0 = substr($0, 1, 97); sub(/ [^ ]*$/, ""); $0 = $0 "..." } print }')"
 trailer="Row: $row"
 [ -z "$line" ] || [ ! -f "$self/row.sh" ] || trailer="$(sh "$self/row.sh" trailer "$row" 2>/dev/null)" || trailer="Row: $row"

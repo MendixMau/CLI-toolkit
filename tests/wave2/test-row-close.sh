@@ -65,6 +65,7 @@ Claims: /" && has "Co-Authored-By: A"'
   t "metrics: start, end, gate and loops from the gate log" grep -qE '^\| 03 \| 20[0-9: -]+ \| 20[0-9: -]+ \| check PASS \| 1 \|$' "$d/docs/progress/METRICS.md"
   s="$(snap)"; rc_ 03 scripts/03-domain.scm $model $GL
   t "again: exit 0, nothing changed" eval '[ $rc = 0 ] && has "already closed; nothing changed" && [ "$(snap)" = "$s" ]'
+  rc_ 03-domain; t "the script's name is its row (what row.sh apply prints)" eval '[ $rc = 0 ] && has "row 03 is already closed"'
   work 05-masterdata; rc_ 3; t "again after the next row moved the model, spelled 3: the same" eval '[ $rc = 0 ] && has "row 03 is already closed"'
 
   echo "== .mpr in $A: refusals write nothing =="
@@ -86,6 +87,18 @@ t "dry run: says it would, runs nothing" eval '[ $rc = 0 ] && has "would run bin
 sleep 1.1; rc_ 03 scripts/03-domain.scm $model $GL
 t "one check, then closed in the same call, two loops" eval '[ $rc = 0 ] && has "row 03 closed" && grep -q "| check PASS | 2 |$" "$d/docs/progress/METRICS.md"'
 d="$WORK/p app"
+echo "== each gate guard on its own, a build before the check, a half-closed row, a note on a closed one =="
+mk guards app; work 03-domain; echo 1 > "$RC_RC"; gate 03; echo 0 > "$RC_RC"; gate 05; s="$(snap)"; rc_ 03 scripts/03-domain.scm $model $GL
+t "this row's check failed, another row's PASS is newer: refused" eval '[ $rc = 1 ] && has "its newest check (log id 03) is FAIL" && [ "$(snap)" = "$s" ]'
+gate 03; echo 1 > "$RC_RC"; gate 05; echo 0 > "$RC_RC"; rc_ 03 scripts/03-domain.scm $model $GL
+t "this row passed, another row's FAIL is newer: refused" eval '[ $rc = 1 ] && has "(check of row 05) is FAIL" && [ "$(snap)" = "$s" ]'
+awk -F'\t' 'BEGIN { OFS = "\t" } NR == 1 { print; next } NR == 2 { $1 = "2026-12-01 10:00:00"; $3 = "build"; $4 = "PASS"; print }' "$d/$GL" > "$WORK/gl2"; cp "$WORK/gl2" "$d/$GL"; gate 03
+rc_ 03 scripts/03-domain.scm $model $GL; t "a check after an older build: the metrics name the newest, check" eval '[ $rc = 0 ] && grep -q "| check PASS | 2 |$" "$d/docs/progress/METRICS.md"'
+git -C "$d" reset -q --soft HEAD~1; rc_ 03 scripts/03-domain.scm $model $GL
+t "logged and marked but never committed: this run commits it" eval '[ $rc = 0 ] && has "row 03 closed, commit" && [ "$(grep -c "^| 03 " "$d/docs/progress/TIMELOG.md")" = 1 ] && [ -z "$(git -C "$d" status --porcelain)" ]'
+work 05-masterdata; rc_ 03 --note "Module done: 3 of 3 pages" scripts/05-masterdata.scm
+t "a new --note on a closed row: one more TIMELOG line, committed alone, next row's work left out" eval '[ $rc = 0 ] && grep -q "Module done: 3 of 3 pages |$" "$d/docs/progress/TIMELOG.md" && [ "$(files)" = "docs/progress/TIMELOG.md " ] && [ "$(grep -c "^| 03 " "$d/docs/progress/METRICS.md")" = 1 ]'
+s="$(snap)"; rc_ 03 --note "Module done: 3 of 3 pages"; t "the same note again: nothing changed" eval '[ $rc = 0 ] && has "nothing changed" && [ "$(snap)" = "$s" ]'
 echo "== rows without a gate, unknown rows, paths =="
 rc_ 04; t "a PROVE row without a result: refused" eval '[ $rc = 1 ] && has "a PROVE row has no gate run" && has "--note"'
 rc_ 04 --note "5 of 5 roles | matrix"; t "with it: closed; a | in the note stays one cell" eval '[ $rc = 0 ] && [ "$(state 04)" = " built " ] && grep -qF "| PROVE | 5 of 5 roles \\| matrix |" "$d/docs/progress/TIMELOG.md"'
