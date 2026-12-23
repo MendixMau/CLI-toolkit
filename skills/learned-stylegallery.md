@@ -269,7 +269,7 @@ every snippet, so it is its own last row.
 | `scripts/gallery-15-data-grid.scm` | Data grid snippet | |
 | `scripts/gallery-16-process-stepper.scm` | Process stepper snippet | |
 | `scripts/gallery-17-dialog-toast.scm` | Dialog / toast snippet | |
-| `scripts/gallery-19-ai-copilot.scm` | AI copilot / chat snippet (if applicable) | Frame only: `skills/mendix-agent-ui.md` for the live surface |
+| `scripts/gallery-19-ai-copilot.scm` | AI copilot / chat snippet (if applicable) | Frame only: `upstream/skills/mendix-agent-ui.md` for the live surface |
 | `scripts/gallery-90-home.scm` | Home page assembling all snippets as snippet calls | **Last**: snippet references must exist |
 
 **Hard constraint:** build `gallery-90-home` last, after every snippet row 11 to 19 has passed its

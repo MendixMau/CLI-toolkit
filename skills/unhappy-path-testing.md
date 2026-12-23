@@ -115,7 +115,7 @@ Decisions ("fix, or accept as designed?"); do not fix them unasked.
 
 ## Running and reporting
 
-- One spec for the final pass (`tests/e2e/unhappy/final.js`), one runner that writes
+- One spec for the final pass (`tests/final-unhappy.js`), one runner that writes
   `results.json` with an ID, status, the cite, the observed behaviour, and a screenshot path per
   case.
 - The report headline is counts **with the denominator**: `27/45 PASS, 5 GAP, 6 GAP-HOUSE,

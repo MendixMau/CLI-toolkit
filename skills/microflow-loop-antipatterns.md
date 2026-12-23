@@ -1,12 +1,12 @@
 # Skill: microflow-loop-antipatterns — what a loop body may and may not do
 
-**Use when:** writing section 4 of an app dossier (`skills/app-analysis.md`), reviewing a
+**Use when:** writing section 4 of an app dossier (`upstream/skills/app-analysis.md`), reviewing a
 microflow that iterates, or diagnosing a runtime that is slow or dies under load.
 
 **Applies to:** Mendix CLI 11.16.
 **Inputs:** per microflow, `(loop-pitfalls 'M.MF)` and `(microflow-view 'M.MF)` through MCP `read`;
 `(complex-microflows 'M 25 10)` to pick the microflows worth opening first. The view output is the evidence;
-every finding cites the microflow and the activity. No Mendix CLI equivalent for `bin/app-facts.sh` and its
+every finding cites the microflow and the activity. No Mendix CLI equivalent for upstream's app-facts script and its
 `loops.json`: keep the list of microflows you checked in the section itself.
 
 **Origin.** The pattern names come from a production support case on a large Mendix runtime
@@ -124,7 +124,7 @@ a loop". `LOOP_COMMIT_DEFERRED` is "a save inside a loop". A hand-written sectio
 
 ## How to write the section
 
-One table, sorted worst first by the severity score in `skills/app-analysis.md` (pattern class
+One table, sorted worst first by the severity score in `upstream/skills/app-analysis.md` (pattern class
 + scheduled reach + amplifiers, under the amplifier ceiling), which puts an enabled-scheduled
 row above the same pattern in a quiet module. Columns: severity, finding id, microflow, module, pattern, evidence
 (`M.MF`, activity), scheduled events, disposition ref. No Mendix CLI equivalent for `bin/app-report.sh`'s independent scoring: have a second reader check the highest rows. Below the table, one paragraph on the shape: how many loop microflows, how many with
@@ -166,6 +166,6 @@ Keep the reading honest:
 
 ## Related
 
-`skills/app-analysis.md` (owner), `skills/module-dependency-review.md`,
-`skills/existing-app-change.md` (a slice that touches a listed microflow inherits its
+`upstream/skills/app-analysis.md` (owner), `upstream/skills/module-dependency-review.md`,
+`upstream/skills/existing-app-change.md` (a slice that touches a listed microflow inherits its
 finding), `skills/microflow-preflight.md` (the pre-write check for loop bodies).

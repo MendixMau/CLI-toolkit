@@ -79,7 +79,7 @@ something that reads like completeness.
 ## Reuse rule
 
 Never re-derive selectors, login helpers, or navigation clicks for the walkthrough. Pull them from
-the project's own already-proven e2e harness (e.g. this project's `tests/e2e/common.sh`:
+the project's own already-proven e2e harness (e.g. that project's `common.sh`:
 `login_as`, `nav_click`, `click_widget`, `oql`). A hand-rolled selector in the "pretty report"
 script is a second, unaudited path to the same UI — exactly the kind of drift `testing-shape.md`
 warns against elsewhere in the harness.

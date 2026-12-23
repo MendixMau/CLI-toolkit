@@ -1,7 +1,7 @@
 # Manual Studio Pro steps — <change or round name>
 
 <!-- Copy to docs/manual-steps.md in the project. Template: templates/manual-steps.md in the toolkit;
-     the rules are in skills/existing-app-change.md → "Edits mxcli cannot make".
+     what the CLI cannot write is in skills/mendixcli-gotchas.md.
 
      bin/status.sh counts this file: every line that starts "- [ ] Done" is a PENDING step, every
      "- [x] Done" a done one. One such line per step, nothing else in the file starts that way.
@@ -11,9 +11,8 @@
 MDL script creates (a new attribute, a new microflow) names that script under *Depends on*, and that
 script is applied first.
 
-**A step done by patch is still an exec.** If a step is done by a Python/BSON patch instead of by
-hand, it runs as `./bin/exec.sh --patch <script>` — the snapshot, the mxbuild gate and the BUILD-LOG
-row are the evidence, and a patch run any other way has none. Record the BUILD-LOG date on the Done line.
+**A step the CLI can do after all is a row.** Run it through `bin/row.sh` and MCP `apply`, never as a
+Python/BSON patch: the gate row in `docs/progress/GATE-LOG.tsv` is the evidence. Record its date on the Done line.
 
 ---
 
@@ -36,5 +35,5 @@ row are the evidence, and a patch run any other way has none. Record the BUILD-L
   4. Join both branches into the existing merge before `Commit order`.
 - **Check (a person can run this in the app):** as `Buyer`, submit an order of 300 → the order shows
   "Waiting for second approver". Submit one of 200 → it does not.
-- [ ] Done — by hand (commit `<sha>`) / by patch (`./bin/exec.sh --patch <script>`, BUILD-LOG row `<date>`)
+- [ ] Done — by hand (commit `<sha>`) / by row (`scripts/<row>.scm`, GATE-LOG row `<date>`)
 ```
