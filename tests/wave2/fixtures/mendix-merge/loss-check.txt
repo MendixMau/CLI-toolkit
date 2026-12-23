@@ -1,0 +1,6 @@
+Shop.mpr: note: Mendix 11.18.0, MPR v2, read as 11.18.0.
+Shop.mpr: note: Read the project's files from the project directory.
+Shop.mpr: note: Storage issues:
+mendix app check: storage issues: 0 errors, 1 warning, 0 deprecations, 3 notes (warnings and notes not shown; -w and --info show them).
+Shop.mpr: note: Diagnostics:
+mendix app check: diagnostics: 0 errors, 22 warnings, 0 deprecations, 3 notes (warnings and notes not shown; -w and --info show them).
