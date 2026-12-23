@@ -82,6 +82,8 @@ fit-gap, and hand-wrote in Java an LLM call the GenAI modules provide.
 
 `Permission profile:` in PROJECT.md (intake Q12, `bin/permission-profile.sh`) sets what runs
 without a prompt — a different knob from interview mode, never derived from it.
+Whatever the profile, still say in chat what you are about to do before a drop with data in it,
+a security-level change or a cross-module move.
 **Never set the knob yourself to dodge a block** — only the user flips it.
 
 ---
@@ -233,8 +235,8 @@ it survives in the transcript.
 points here rather than restating it.**
 
 `AskUserQuestion` is a Claude Code **built-in harness tool**. It is not a package, not an MCP
-server, not a skill, and there is nothing to install. Of the other harnesses, Codex CLI and Cursor have a picker only in a
-planning mode; Copilot, Windsurf, Continue, Aider and Kiro have none and no way to add one.
+server, not a skill, and there is nothing to install. The other tools `bin/wire-agents.sh` wires are
+first-class consumers of this toolkit; some have a picker of their own (table below), some have none.
 
 So separate the *invariant* from its *rendering*. Three things hold on every agent:
 
@@ -250,9 +252,10 @@ Only (1)'s rendering is tool-specific:
 |---|---|
 | Claude Code, main session | `AskUserQuestion` — clickable options, structured answers; up to 4 questions per call, the tool adds "Other" itself. Also paste the batch as chat text so it survives compaction. |
 | Claude Code subagent (any harness's subagent) | Cannot ask. Ends its report with question blocks (below); the main session renders them. |
-| Codex CLI | `request_user_input` in Plan/Pair mode (1–3 questions, 2–3 options, plus "Other"); in any other mode, numbered markdown. (Checked 2026-11-05, [Codex protocol](https://codex-sdk.hexdocs.pm/Codex.Protocol.RequestUserInput.md).) |
+| Codex CLI | `request_user_input`, offered in Plan mode only; in Default mode, numbered markdown. |
+| Gemini CLI, Copilot CLI, Copilot in VS Code | The picker: `ask_user`, `ask_user`, `askQuestions`. Not in your tool list: numbered markdown. |
 | Cursor | The clarifying-question picker in Plan Mode; in Agent mode not reliably offered — numbered markdown. (Checked 2026-11-05, [plan mode](https://cursor.com/blog/plan-mode), [forum](https://forum.cursor.com/t/interactive-multiple-choice-prompts-for-agent-decisions/152809).) |
-| Copilot, Windsurf, Continue, Aider, Kiro, anything else | Plain numbered markdown in the chat — `1.` / `2.` / `3. Something else — tell me`. Then stop. |
+| Windsurf, Continue, Aider, Kiro, anything else | Plain numbered markdown in the chat — `1.` / `2.` / `3. Something else — tell me`. Then stop. |
 
 Both satisfy the protocol. **Neither is optional**; the *end-the-turn* half is not tool-specific at all
 (why it is dropped first: `interview-protocol-detail.md` IP-4).

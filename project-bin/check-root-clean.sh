@@ -22,8 +22,8 @@ cd "$PROJECT_ROOT" || { echo "cannot cd to project root" >&2; exit 1; }
 # by design. Two scripts disagreed once: gate-check wrote it, this script failed on it. Allowlisting
 # is the pragmatic resolution — it is gitignored, so it never lands in a commit.
 #
-# AGENTS.md is allowed as a POINTER to CLAUDE.md, never as a copy: two copies of the instructions
-# drift, and the one the agent reads is whichever its harness happens to prefer.
+# AGENTS.md is the one entry file for every coding tool and CLAUDE.md is a pointer to it (the toolkit's
+# bin/wire-agents.sh), never a copy: two copies drift, and the one the agent reads is whichever its tool prefers.
 #
 # intake.md and triage.md are allowed because the toolkit itself puts them there: init-project.sh
 # scaffolds intake.md at the root, and bin/lib/artifact-manifest.tsv (read by gate-check.sh) owes
