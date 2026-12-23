@@ -12,5 +12,5 @@
 (define (tile n label value foot) `(container ,(sym "ct" n) (dynamic-text ,(sym "txL" n) ,label) (dynamic-text ,(sym "txV" n) "{1}" ,value) (dynamic-text ,(sym "txF" n) ,foot)))
 (create-page! pgs `(page CardTaskQueue (layout Platform.Layout_Workspace) (title "Card Task Queue")
   (placeholder Main
-    (container ctHead (dynamic-text txTitle "Card Task Queue" h1) (dynamic-text txSub "Cards blocked for a dispute, waiting for your reissue decision. Most urgent first." paragraph))
+    (container ctHead (dynamic-text txTitle "Card Task Queue" h1) (dynamic-text txSub "Open tasks. Most urgent first." paragraph))
     (data-view dvCounts (microflow-source CardOps.DS_Queue_Counts)

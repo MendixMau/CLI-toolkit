@@ -1,7 +1,7 @@
 # scm-pages — captured inputs
 
 Row scripts copied 2026-12-23 from three private builds on the Mendix CLI route, whole lines, cut to the page
-statements and what they refer to. Nothing in the .scm files is hand-written.
+statements and what they refer to. Nothing in the .scm files is hand-written, except one subtitle text made neutral.
 
 | File | Form it holds | Pages |
 |---|---|---|
