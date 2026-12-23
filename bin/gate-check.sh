@@ -5022,7 +5022,9 @@ fi
 # query about some other, unrelated stage stays read-only, same as before. Adopt/waive lines
 # stay the human's authority; this line is what they and the artifacts add up to. A MANUAL
 # stage (Build) holds the position until a later stage has something in it — the script
-# cannot certify Build done, and must not skip it on nothing.
+# cannot certify Build done, and must not skip it on nothing. A WAIVED stage is nothing in that sense, and it is listed
+# as `waived:`, never under `gates passed:`: a POC project right after kickoff (Stage P passed, 0-4, 6 and 7 waived by the
+# mode, no model) read "All gates passed — through Stage 7 — gates passed: P, 0, 1, 2, 3, 4, 6, 7" (field, 2026-12-23).
 _single_query=0
 if [ "$WRITE_HTML" != "1" ] && [ -n "$REQUESTED_STAGE" ] && [ "$CLOSEOUT" != "1" ]; then
   _single_query=1
@@ -5031,7 +5033,7 @@ _req_norm="$REQUESTED_STAGE"
 [ "$_req_norm" = "p" ] && _req_norm="P"
 if { [ "$WRITE_HTML" = "1" ] || [ "$_single_query" = "1" ]; } && [ -n "$REGISTER" ] && [ -f "$REGISTER" ] \
    && grep -q '^## Current stage' "$REGISTER"; then
-  _cur=""; _cur_status=""; _passed=""; _manual=""; _prev=""; _prev_status=""; _req_status=""
+  _cur=""; _cur_status=""; _passed=""; _waivedl=""; _manual=""; _prev=""; _prev_status=""; _req_status=""
   _mapowed=""; tbl_get 4 "$RESULTS_TBL" || TBL_VALUE=""; _s4="$TBL_VALUE"
   for _s in P "${STAGE_NAMES[@]}"; do
     if [ "$_s" = "P" ]; then _st="${P_STATUS:-PENDING}"
@@ -5040,7 +5042,8 @@ if { [ "$WRITE_HTML" = "1" ] || [ "$_single_query" = "1" ]; } && [ -n "$REGISTER
     # The process map is owed and Stage 4 has begun: name it, do not move the position back. A MANUAL stage stays in `manual:` too.
     case "$_s4: $MAP_OWED " in PENDING:*|:*) ;; *" $_s "*) _mapowed="$_mapowed${_mapowed:+, }$_s"; [ "$_st" = MANUAL ] || continue ;; esac
     case "$_st" in
-      PASS|WAIVED) _passed="$_passed${_passed:+, }$_s" ;;
+      PASS)        _passed="$_passed${_passed:+, }$_s" ;;
+      WAIVED)      _waivedl="$_waivedl${_waivedl:+, }$_s"; [ "$_prev_status" = MANUAL ] && continue ;;
       MANUAL)      _manual="$_manual${_manual:+, }$_s" ;;
       *) if [ "$_st" != "FAIL" ] && [ "$_prev_status" = "MANUAL" ]; then
            _cur="$_prev"; _cur_status="MANUAL"
@@ -5060,13 +5063,19 @@ if { [ "$WRITE_HTML" = "1" ] || [ "$_single_query" = "1" ]; } && [ -n "$REGISTER
     else tbl_get "$_cur" "$STAGE_TITLES_TBL" || TBL_VALUE="(untitled stage)"; _title="$TBL_VALUE"; fi
     case "$_cur_status" in
       FAIL)   _how="needs attention" ;;
-      MANUAL) _how="in progress (manual gate: its verdict is a Decisions row, not a file)" ;;
+      MANUAL) _how="in progress (manual gate: its verdict is a Decisions row, not a file)"
+        # Stage 5 with no build row anywhere: neither log has a dated line, so nothing was built yet.
+        if [ "$_cur" = 5 ] && ! grep -qE '^[0-9]{4}-' "$PROJECT_DIR/docs/progress/GATE-LOG.tsv" 2>/dev/null \
+           && ! grep -qE '^\| *[0-9]{4}-[0-9]{2}-[0-9]{2}' "$BUILD_LOG" 2>/dev/null; then
+          _how="PENDING: nothing built yet (no gate run in docs/progress/GATE-LOG.tsv)"
+        fi ;;
       *)      _how="in progress" ;;
     esac
     _line="**Stage $_cur — $_title**, $_how"
   fi
   _line="$_line — gates passed: ${_passed:-none yet}"
   [ -n "$_manual" ] && _line="$_line · manual: $_manual"
+  [ -n "$_waivedl" ] && _line="$_line · waived: $_waivedl"
   [ -n "$_mapowed" ] && _line="$_line · process map owed: $_mapowed"
   # "· last exec <date>" (#767): the newest docs/BUILD-LOG.md row this readout saw. Read back by
   # mxtk_stage_stale_note below and in status.sh, so a build that keeps exec-ing after its last
