@@ -17,7 +17,7 @@ cat > "$TMP/cli/mendix-linux" <<'E2'
 case "$1 ${2:-}" in
   "--help "*) printf '  script run           Run a script\n  update               Update\n' ;;
   "script check") exit 0 ;;
-  "script run") case " $* " in *" --dry-run "*) exit 0 ;; esac
+  "script run") case " $* " in *" --dry-run "*) [ -z "${STUB_DRY_OUT:-}" ] || { cat "$STUB_DRY_OUT"; exit 64; }; exit 0 ;; esac
     [ "${STUB_RUN:-0}" = 0 ] || exit "$STUB_RUN"
     echo row >> "$3"; d=$(dirname "$3")/mprcontents
     if [ -d "$d" ]; then echo row >> "$d/aa/one.mxunit"; echo row > "$d/aa/new.mxunit"; fi ;;
@@ -56,6 +56,20 @@ mk ""; run STUB_RUN=5 >/dev/null; [ -z "$(ls "$TMP/tmp" | grep '^row')" ] && ok 
 mk ""; out="$(run STUB_CHECK=1 STUB_LOCK=1)"; rc=$?; k="$(ls -d "$TMP"/tmp/row-before.* 2>/dev/null)"
 [ $rc = 1 ] && [ -f "$A/mprcontents/aa/new.mxunit" ] && [ "$(cat "$k/model.mpr" 2>/dev/null)" = "$(printf 'base\nmine')" ] \
   && case "$out" in *"NOT put back"*"$k"*) true ;; *) false ;; esac && ok "app opened by another writer during the check: files left alone, the copy named" || bad "opened meanwhile (rc $rc)" "$out"
+
+echo "== output (#45) =="
+CAP="$(cd "$(dirname "$0")" && pwd)/fixtures/row-output/dry-run-2-errors.txt"
+mk ""; before="$(snap)"; out="$(run STUB_DRY_OUT="$CAP")"; rc=$?; lg="$P/.mendix-serve/row-r1.log"
+[ $rc = 1 ] && [ "$(snap)" = "$before" ] && [ "${#out}" -lt 2500 ] && [ "$(wc -c < "$CAP")" -gt 10000 ] \
+  && ok "failed dry run: ${#out} characters printed of $(wc -c < "$CAP" | tr -d ' ')" || bad "dry run output (rc $rc, ${#out} characters)" "$(printf '%s' "$out" | cut -c1-300)"
+for w in "row: dry run: FAILED (exit 64)" "(diagnostic error CE7823 " "(diagnostic error CE0109 " "(diagnostic warning CW0094 " \
+         "the script would add 2 new errors" "row: full output: .mendix-serve/row-r1.log"; do
+  case "$out" in *"$w"*) ok "names: $w" ;; *) bad "does not name: $w" "$(printf '%s' "$out" | cut -c1-300)" ;; esac
+done
+case "$(cat "$lg")" in *"$(cat "$CAP")"*) ok "the log holds the whole answer" ;; *) bad "log incomplete" "$(head -c 300 "$lg")" ;; esac
+mk ""; out="$(run)"; case "$out" in *"row: lint: ok"*"row: dry run: ok"*"row: apply and save: ok"*"GATE check PASS"*) ok "a clean row: one line per step" ;; *) bad "clean row" "$out" ;; esac
+mk ""; echo file > "$P/.mendix-serve"; out="$(run STUB_DRY_OUT="$CAP")"; rc=$?
+[ $rc = 1 ] && [ "${#out}" -gt 10000 ] && ok "no log possible: everything is printed" || bad "no log (rc $rc, ${#out} characters)"
 
 echo "row-restore: $PASS passed, $FAIL failed"
 [ "$FAIL" = 0 ]
