@@ -36,7 +36,7 @@ default. `DENO_NO_UPDATE_CHECK=1` is set as the kit's scripts set it: MxBuild 11
 ### The fixture subset
 
 `checks.yml` already runs the whole wave2 suite on Linux on every PR. Three OSes of it would cost about 15 minutes a
-leg for fixtures whose logic does not depend on the OS. `tests/xplat/fixture-subset.sh` runs the nine that drive
+leg for fixtures whose logic does not depend on the OS. `tests/xplat/fixture-subset.sh` runs the ten that drive
 OS-sensitive code: `test-fresh-clone-files` (init + sync on a fresh clone), `test-gate-merge-marker` (the Stage 5-7
 gate script), `test-package-start` (`build release` after the build: unzip, start, stop, clean up, with a stand-in
 package, so macOS runs that part too), `test-stage6-proof` (gate-check.sh's main path: register parsing, stat/date fallbacks, dashboard write),
