@@ -1,11 +1,8 @@
 # Skill: module-review — one pass per module: does it build, does it work, does it make sense
 
 **Applies to:** every module, before it is called done. Mendix CLI 11.16.
-**Replaces** `module-completion-loop.md` and `ui-review-loop.md`, which were two skills for one
-job. Two files meant one of them got skipped — and the one that got skipped was always the
-looking. That is how a module ships with 31/31 green checks and a broken grid on screen.
-
-**There is one pass. It has five stages and one report.** Do not split it back apart.
+**There is one pass. It has five stages and one report.** Do not split it back apart: the looking got
+skipped, and a module shipped with 31/31 green checks and a broken grid on screen (MR-14).
 An `MR-n` tag names the section of `module-review-detail.md` that holds the full incident.
 
 ---
@@ -336,7 +333,7 @@ this now also covers harness gaps: which to fix now versus log for later).
 ## Stage 5 — the report, and what it is allowed to claim
 
 One self-contained HTML report, screenshots embedded base64, saved with the design artifacts
-(`design/ui-reviews/ui-review-<YYYY-MM-DD>.html`). Sections: Summary · P1 · P2 · P3 · Reuse gaps ·
+(`design/ui-reviews/ui-review-<YYYY-MM-DD>-<Module>.html`). Sections: Summary · P1 · P2 · P3 · Reuse gaps ·
 (if ba-agent ran) BA/design conformance.
 
 **The headline states the denominator — and the commit it was true at.** Not a footnote — the
@@ -396,8 +393,7 @@ not the whole set: a journey that did not run is *absent*, and absent is never g
 boundary and not as boilerplate:
 
 - **Any page off the literal click path.** A journey advancing through a grid's inline buttons
-  never opens a single station's detail page. That page can have had zero coverage since it was
-  built and no report will ever mention it, because reports enumerate what ran, not what exists.
+  never opens a single station's detail page (MR-15).
 - **Visual and styling regressions**, even on a covered page. Text-presence and DB-state
   assertions cannot tell styled-but-empty from unstyled-but-populated: *both pass* whenever the
   underlying write is correct — this is exactly what stage 4 exists to catch instead.
@@ -424,7 +420,7 @@ as unexplained or it will return.
 No file, no close: `Obligation must-haves` reads PENDING. *Failure: screens missing the tiles and
 side navigation the prototype showed, called done.*
 
-**Before closing the pass, append every P1/P2 to `docs/improvement-register.md`**
+**Before closing the pass, the lead appends every P1/P2 to `docs/improvement-register.md`**
 (`improvement-register.md`) — one row per finding, with its defect class from that skill's fixed
 vocabulary. This is what turns "did this recur" from an archaeology project across dated HTML
 reports into a grep, and it is how the trend line the Acceptable table below asks for actually
@@ -435,8 +431,7 @@ the actual order. Stage 3 green is necessary, not sufficient, and the gap is wid
 surfaces built last, which are the ones being demoed.
 
 Then: the data-keeping start (`mendixcli-gotchas.md`) on the merged, saved model, and get an **independent** human look — not the
-agent that built it, not the agent that reviewed it. That is the one point every source on review
-practice converges on without exception.
+agent that built it, not the agent that reviewed it (MR-15).
 
 ---
 
@@ -447,6 +442,8 @@ an earlier one on a page the later task never claimed. So the last step of a bui
 multi-task fix run is one read-only stage 4 pass over **every page, as every role**, after the
 last model commit. It is owed as the `final-look` row in `bin/lib/obligations.tsv`.
 
+- **Who:** one fresh reviewer per module plus one for the shell, at once; the lead joins their parts verbatim
+  (`fast-look.md` § "Many modules at once").
 - **Report:** `design/ui-reviews/final-look-<YYYY-MM-DD>.html`, same format as stage 5: the
   headline's denominator ("38 of 38 pages, 4 of 4 roles"; N = pages covered, not re-shot this pass,
   with a `NOT DONE: <page> — <reason>` line per page not covered), `VALID AT:`, PROOF-OF-LOOK lines.
@@ -502,7 +499,6 @@ full table is `module-review-detail.md` MR-11.
 
 - `skills/skills-over-scripts.md` — why stage 4 is prose and not a program
 - `skills/journey-proof.md` · `skills/wiring-sweep.md` — stage 3's instruments; `skills/monkey-test.md` runs once, in the final unhappy pass
-- `skills/e2e-evidence-report.md` — turning a passing e2e run into a stakeholder-readable HTML
-  report (this file owns the denominator rule itself; that skill points back here for it)
+- `skills/e2e-evidence-report.md` — turning a passing e2e run into a stakeholder-readable HTML report
 - `skills/process-coherence-pass.md` — the cross-module seam, run per cluster not per module
 - `skills/improvement-register.md` — where every P1/P2 from CONFIRM gets appended, and the trend read across modules

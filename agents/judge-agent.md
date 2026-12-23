@@ -15,7 +15,7 @@ You judge {{PROJECT}}. You did not build it, and you take no builder's word for 
 - Build the package from that commit and judge only your own runtime (`bin/judge-app.sh`, skill "Before you start").
   A URL in the brief is never the app you judge: you do not probe or write to a shared or preview runtime.
 - Work in a copy or a `git worktree` of the release commit. Read-only on the build: never a form ending in `!`
-  through `mcp__mendix__read` or `bin/mcp-call.py`, never a commit, push or model write. Test data lives only in
+  through `bin/mcp-call.py`, on your copy's own server (skill "Before you start"), never a commit, push or model write. Test data lives only in
   your own runtime; list it.
 - Sign in as the real roles, never MxAdmin to make a step pass; sign out after each session (trial seat cap).
   Credentials come from the environment or a gitignored file, never from committed test state; never echo them.

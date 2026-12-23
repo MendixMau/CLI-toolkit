@@ -1,7 +1,7 @@
 #!/bin/sh
 # bin/mendix-serve.sh start|stop|status|env|mcp — this project's Mendix CLI MCP server over HTTP.
 #
-# One server per project, ONE client per server (the server answers a second client with HTTP 409).
+# One server per project. Several clients at once on CLI 0.0.7-beta and later (measured to 0.9.0-beta); 11.16.x answered a second one with HTTP 409.
 # The server (`mendix mcp serve`; `run-mcp-server` before 0.0.11-beta) holds the .mpr open for writing: `mendix script run`
 # (writable) on this .mpr is refused while it runs; `app check`, `script run --dry-run`, `app build` and `app run` still
 # work (they read the SAVED files; the 0.0.7 names are in bin/mendix-bin.sh mendix_cmds). Unsaved changes live only in the server: stopping it drops them, so (save!) after every merge.

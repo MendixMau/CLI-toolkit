@@ -48,7 +48,7 @@
 # the applied word, the URL, the time. It never holds a password: the (start-app!) result can carry sign-in
 # credentials, so only its url and applied words are read from it, and it is never printed.
 #
-# ONE CLIENT PER SERVER. When the lead's Claude session holds the MCP server, mcp-call.py gets HTTP 409: `up` then exits
+# HTTP 409 (CLI 11.16.x, one client per server; later CLIs serve several): the lead's Claude session holds the server. `up` then exits
 # 4 and says to run (start-app!) through mcp__mendix__apply, then `bin/warm-app.sh mark`. A reviewer never restarts the app.
 # Exit: 0 ok · 1 the app did not start · 2 usage / no model · 3 stale or down (status) · 4 the server is held by another client.
 set -u
