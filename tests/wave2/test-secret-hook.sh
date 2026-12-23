@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Usage: bash tests/wave2/test-secret-hook.sh /path/to/bin/sync-project.sh
 #
-# sync-project.sh and init-project.sh install bin/check-staged-secrets.sh as the pre-commit hook, only where the project
-# has none and no core.hooksPath. A staged .env value is refused, a clean commit passes, an existing hook is untouched.
+# sync-project.sh and init-project.sh install a pre-commit hook that runs bin/check-staged-secrets.sh (through
+# bin/commit-guard.sh). A staged .env value is refused, a clean commit passes; an existing hook runs first; core.hooksPath
+# and a project in a subfolder get one line instead of a hook. The model checks: test-commit-guard.sh.
 # The fake secret is made at run time, so no scanner flags this file.
 set -uo pipefail
 SYNC="${1:?usage: test-secret-hook.sh /path/to/bin/sync-project.sh}"
@@ -17,7 +18,7 @@ bad() { FAIL=$((FAIL+1)); printf '  FAIL %s\n' "$1"; [ -n "${2:-}" ] && printf '
 FAKE="fake$(od -An -N9 -tx1 /dev/urandom | tr -d ' \n')"
 
 proj() {  # proj <dir>: an adopted project with the script and a local secret
-  mkdir -p "$1/bin"; cp "$TK/project-bin/check-staged-secrets.sh" "$TK/project-bin/_common.sh" "$TK/project-bin/mendix-serve.sh" "$1/bin/"
+  mkdir -p "$1/bin"; cp "$TK/project-bin/check-staged-secrets.sh" "$TK/project-bin/commit-guard.sh" "$TK/project-bin/_common.sh" "$TK/project-bin/mendix-serve.sh" "$1/bin/"
   printf '# PROJECT.md\n' > "$1/PROJECT.md"; printf '.env\n' > "$1/.gitignore"; printf 'API_TOKEN=%s\n' "$FAKE" > "$1/.env"
 }
 sync() { bash "$SYNC" "$@" 2>&1; }
@@ -46,21 +47,20 @@ printf 'token: %s\n' "$FAKE" >> "$d/notes.md"; git -C "$d" add -A
 git -C "$d" commit -m leak >/dev/null 2>&1 && bad "the real secret passes beside a published value" || ok "the real secret is still refused"
 git -C "$d" restore --staged notes.md; git -C "$d" cat-file -e :notes.md && ok "the remedy unstages a tracked file and does not delete it" || bad "restore --staged"
 git -C "$d" checkout -q -- notes.md
-rm "$d/bin/check-staged-secrets.sh"; echo x > "$d/x"; git -C "$d" add -A; git -C "$d" commit -qm x >/dev/null 2>&1 && ok "a checkout without the script can commit" || bad "script absent blocks the commit"
+rm "$d/bin/check-staged-secrets.sh" "$d/bin/commit-guard.sh"; echo x > "$d/x"; git -C "$d" add -A; git -C "$d" commit -qm x >/dev/null 2>&1 && ok "a checkout without the script can commit" || bad "script absent blocks the commit"
 
 echo "== left alone, one line printed =="
-for how in hook hookspath subfolder nogit; do
+for how in hookspath subfolder nogit; do
   d="$WORK/$how"; proj "$d"; top="$d"; pre=""
   case $how in
-    hook) git -C "$d" init -q; mkdir -p "$d/.git/hooks"; printf '#!/bin/sh\nexit 0\n' > "$d/.git/hooks/pre-commit" ;;
     hookspath) git -C "$d" init -q; git -C "$d" config core.hooksPath .husky ;;
     subfolder) top="$WORK/mono"; mkdir "$top"; mv "$d" "$top/sub"; d="$top/sub"; pre=sub/; git -C "$top" init -q ;;
   esac
   hk="$top/.git/hooks/pre-commit"; b="$(cat "$hk" 2>/dev/null)"; out="$(sync "$d")"
-  line="$(printf '%s\n' "$out" | grep -c -e "${pre}bin/check-staged-secrets.sh\\\\*\" || exit 1" -e 'no commit-time secret check')"
+  line="$(printf '%s\n' "$out" | grep -c -e "${pre}bin/commit-guard.sh\\\\*\" pre-commit || exit 1" -e 'no check at commit time')"
   [ "$(cat "$hk" 2>/dev/null)" = "$b" ] && [ ! -e "$d/.husky/pre-commit" ] && [ "$line" = 1 ] && ok "$how: nothing written, one line" || bad "$how: $line line(s)" "$(printf '%s\n' "$out" | grep -i secret)"
   if [ $how = subfolder ]; then  # the printed line works: paths are taken from the project folder
-    printf '#!/bin/sh\n%s\n' "$(printf '%s\n' "$out" | sed -n 's/.*pre-commit hook: //p')" > "$hk"; chmod +x "$hk"; refuses "$top" "$d" "printed line, project in a subfolder"
+    printf '#!/bin/sh\n%s\n' "$(printf '%s\n' "$out" | sed -n 's/.*pre-commit hook: //p' | head -1)" > "$hk"; chmod +x "$hk"; refuses "$top" "$d" "printed line, project in a subfolder"
   fi
 done
 

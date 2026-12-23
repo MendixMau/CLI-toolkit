@@ -34,10 +34,10 @@
 #                                   `npm install` of the pinned version beside it looked for browsers that were
 #                                   not there (sampleappa build, 2026-12-09 15:30), so the pin is written only
 #                                   where nothing resolves.
-#   mxtk_secret_hook_ensure <dir> [dry]  install bin/check-staged-secrets.sh as the pre-commit hook, only when <dir> is
-#                                   the top of a git repo with no pre-commit hook and no core.hooksPath; else print one
-#                                   line on how to add it (nothing when the hook already names the script). Returns 0
-#                                   installed (dry: would be), 1 nothing written.
+#   mxtk_hooks_ensure <dir> [dry]   install .git/hooks/pre-commit and pre-push, two stubs that call bin/commit-guard.sh, only
+#                                   when <dir> is the top of a git repo without core.hooksPath. A hook that was there is
+#                                   kept as <hook>.pre-mxtk and runs first. Else print how to add the calls (nothing when
+#                                   they are there). Returns 0 written (dry: would be), 1 nothing written.
 # docs/integrity/capture.jsonl (2026-12-21): raw client requests the integrity pack records; may hold field values (skills/data-integrity-pack.md).
 MXTK_MENDIX_GITIGNORE=".mendix-serve/ .mendix-port node_modules/ test-results/ deployment/ .mendix-cache/ theme-cache/ vendorlib/ *.mpr.lock *.mpr.bak **/javasource/*/proxies/ docs/integrity/capture.jsonl"
 MXTK_PLAYWRIGHT_VERSION="1.63.0"
@@ -86,26 +86,58 @@ mxtk_playwright_found() {
   printf '%s' "$out"
 }
 
-mxtk_secret_hook_ensure() {
-  local d="$1" dry="${2:-}" hooks hook pre
-  [ -f "$d/bin/check-staged-secrets.sh" ] || return 1
-  if ! hooks="$(git -C "$d" rev-parse --git-path hooks 2>/dev/null)"; then
-    echo "no git repository yet, so no commit-time secret check: run git init, then the toolkit's bin/sync-project.sh"; return 1
-  fi
-  case "$hooks" in /*|[A-Za-z]:*) ;; *) hooks="$d/$hooks" ;; esac
-  hook="$hooks/pre-commit"; pre="$(git -C "$d" rev-parse --show-prefix)"
-  grep -q check-staged-secrets "$hook" 2>/dev/null && return 1
-  if [ -n "$pre" ] || [ -e "$hook" ] || [ -L "$hook" ] || git -C "$d" config core.hooksPath >/dev/null; then
-    echo "secrets are not checked at commit time; add to your pre-commit hook: bash \"\$(git rev-parse --show-toplevel)/${pre}bin/check-staged-secrets.sh\" || exit 1"; return 1
-  fi
-  [ -z "$dry" ] || { echo "Would install: the pre-commit hook (bin/check-staged-secrets.sh)"; return 0; }
-  mkdir -p "$hooks" && cat > "$hook" <<'EOF' && chmod +x "$hook" || return 1
+mxtk_hook_stub() {  # <hook>  -> the stub's text. The branch checked out may have no guard script: then nothing is checked.
+  local in='' feed=''
+  [ "$1" != pre-push ] || { in='in="$(cat)"'; feed='printf "%s\n" "$in" | '; }  # git gives pre-push the refs on stdin, once
+  cat <<EOF
 #!/bin/sh
+# Calls bin/commit-guard.sh. Written by the toolkit's sync-project.sh; a hook that was here before is $1.pre-mxtk, run first.
+$in
+h="\$(dirname "\$0")/$1.pre-mxtk"
+[ ! -x "\$h" ] || ${feed}"\$h" "\$@" || exit 1
+s="\$(git rev-parse --show-toplevel)/bin/commit-guard.sh"
+[ ! -f "\$s" ] || ${feed}bash "\$s" $1
+EOF
+}
+
+# The pre-commit hook this function's predecessor wrote (until 2026-12-23): ours, so replaced and not chained.
+MXTK_OLD_SECRET_HOOK='#!/bin/sh
 # Refuse a commit that holds a value from a local secret file (.env, .docker/.env). A branch without the script passes.
 s="$(git rev-parse --show-toplevel)/bin/check-staged-secrets.sh"
-[ ! -f "$s" ] || exec bash "$s"
-EOF
-  echo "installed the pre-commit hook: bin/check-staged-secrets.sh"
+[ ! -f "$s" ] || exec bash "$s"'
+
+mxtk_hooks_ensure() {
+  local d="$1" dry="${2:-}" hooks pre h f why wrote=1 miss=""
+  [ -f "$d/bin/commit-guard.sh" ] || return 1
+  if ! hooks="$(git -C "$d" rev-parse --git-path hooks 2>/dev/null)"; then
+    echo "no git repository yet, so no check at commit time: run git init, then the toolkit's bin/sync-project.sh"; return 1
+  fi
+  case "$hooks" in /*|[A-Za-z]:*) ;; *) hooks="$d/$hooks" ;; esac
+  pre="$(git -C "$d" rev-parse --show-prefix)"; why=""
+  [ -z "$pre" ] || why="this project is a subfolder of its git repository"
+  ! git -C "$d" config core.hooksPath >/dev/null || why="core.hooksPath is set ($(git -C "$d" config core.hooksPath))"
+  for h in pre-commit pre-push; do
+    f="$hooks/$h"
+    if grep -q 'commit-guard\.sh' "$f" 2>/dev/null; then
+      { [ -n "$why" ] || [ "$(cat "$f")" = "$(mxtk_hook_stub $h)" ] || ! grep -q '^# Calls bin/commit-guard.sh' "$f"; } && continue
+    elif [ -n "$why" ]; then miss="$miss $h"; continue
+    elif [ -e "$f" ] || [ -L "$f" ]; then
+      if [ "$(cat "$f" 2>/dev/null)" != "$MXTK_OLD_SECRET_HOOK" ]; then
+        if [ -e "$f.pre-mxtk" ] || [ -L "$f.pre-mxtk" ]; then
+          echo "$h: both $h and $h.pre-mxtk hold a hook that is not ours; left as is. Merge them into $h.pre-mxtk, delete $h, then sync again"; continue
+        fi
+        [ -n "$dry" ] || mv "$f" "$f.pre-mxtk" || continue
+        echo "$h: the hook that was there ${dry:+would be }kept as $h.pre-mxtk and run first"
+      fi
+    fi
+    wrote=0
+    if [ -n "$dry" ]; then echo "Would install: the $h hook (bin/commit-guard.sh)"; continue; fi
+    mkdir -p "$hooks" && mxtk_hook_stub $h > "$f" && chmod +x "$f" && echo "installed the $h hook: bin/commit-guard.sh"
+  done
+  for h in $miss; do
+    echo "$why, so the $h check was not installed; add to that repository's $h hook: bash \"\$(git rev-parse --show-toplevel)/${pre}bin/commit-guard.sh\" $h || exit 1"
+  done
+  return $wrote
 }
 
 mxtk_tests_package_ensure() {
