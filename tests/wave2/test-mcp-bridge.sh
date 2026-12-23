@@ -171,5 +171,28 @@ mv "$WORK/Kit.away" "$WORK/p/Kit.mpr"
 out="$(printf '%s\n' '{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"read","arguments":{"script":"(z)"}}}' | run_env sh "$WORK/p/bin/mendix-serve.sh" mcp 2>/dev/null)"
 case "$out" in *"app ran (z)"*) ok "an .mpr in the project root is served too" ;; *) bad "root .mpr" "$out" ;; esac
 
+echo "#41 a raw apply before build-ready"
+call() { printf '{"jsonrpc":"2.0","id":%s,"method":"tools/call","params":{"name":"%s","arguments":{"script":"%s"}}}\n' "$1" "$2" "$3"; }
+bridge() { run_env MXTK_NO_FETCH=1 sh "$WORK/p/bin/mendix-serve.sh" mcp 2>"$WORK/bridge.err" | tr -d '\r'; }
+script() { out="$(run_env MXTK_NO_FETCH=1 "$PY" "$WORK/p/bin/mcp-call.py" "$@" 2>&1)"; rc=$?; }
+ans() { printf '%s\n' "$out" | grep "\"id\": $1,"; }
+is() { case "$(ans "$1")" in *"$2"*) ok "$3" ;; *) bad "$3" "$(ans "$1" | cut -c1-600)" ;; esac; }
+serve stop >/dev/null; n0="$(grep -c -- --http "$WORK/serves")"
+out="$(call 1 apply "(create-module! 'X)" | bridge)"
+is 1 '"isError": true' "refused as a tool error"; is 1 "row: REFUSED: no applied row found" "in the words of row.sh"; is 1 "build-ready" "naming the way out"
+[ "$(grep -c -- --http "$WORK/serves")" = "$n0" ] && ok "no server was started for it" || bad "a server was started"
+out="$( { call 2 read "(create-module! 'X)"; call 3 apply "(start-app!)"; call 4 apply "(note \\\"(create-module! 'X)\\\") (save!)"; call 5 apply "(define f add-entity!) (f 'X)"; } | bridge)"
+is 2 "app ran (create-module!" "a dry run goes"; is 3 "app ran (start-app!)" "starting the app goes"; is 4 "app ran (note" "saving goes, a name inside a string is no change"; is 5 "row: REFUSED" "a change under another name is refused"
+serve start >/dev/null
+script apply "(create-module! 'X)"; [ "$rc" = 2 ] && case "$out" in "row: REFUSED"*"Nothing was applied."*) true ;; *) false ;; esac && ok "bin/mcp-call.py apply: refused, exit 2" || bad "script apply (rc $rc)" "$out"
+mv "$WORK/p/bin/row.sh" "$WORK/row.away"; script apply "(create-module! 'X)"
+[ "$rc" = 0 ] && case "$out" in *"warning: plan not checked"*"app ran"*) true ;; *) false ;; esac && ok "no bin/row.sh: a warning, it goes" || bad "no row.sh (rc $rc)" "$out"
+printf '#!/bin/sh\necho "usage: row.sh lint|dry|apply|body <row>" >&2; exit 2\n' > "$WORK/p/bin/row.sh"; script apply "(create-module! 'X)"
+[ "$rc" = 0 ] && ok "a row.sh without the plan check: it goes" || bad "older row.sh (rc $rc)" "$out"
+mv "$WORK/row.away" "$WORK/p/bin/row.sh"
+: > "$WORK/live"; { call 6 apply "(create-module! 'X)"; i=0; until grep -q '"id": 6' "$WORK/live" || [ $i -ge 120 ]; do sleep 1; i=$((i+1)); done; bash "$(dirname "$INIT")/gate-check.sh" "$WORK/p" --waive 4 --reason trial >/dev/null 2>&1; call 7 apply "(create-module! 'X)"; } | run_env MXTK_NO_FETCH=1 sh "$WORK/p/bin/mendix-serve.sh" mcp > "$WORK/live" 2>/dev/null; out="$(tr -d '\r' < "$WORK/live")"  # no pipe after it: tr would hold the answer back
+is 6 "row: REFUSED" "refused before the waiver"; is 7 "app ran (create-module! 'X)" "and allowed after it, in the same session"
+serve stop >/dev/null
+
 echo "test-mcp-bridge: $P passed, $F failed"
 [ "$F" -eq 0 ]
