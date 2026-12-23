@@ -821,7 +821,7 @@ _ob_denom_shortfall() {
   return 0
 }
 
-# _ob_stale <project-root> <artifact>  → prints "<hash>+<n>" and returns 0 if the mark has
+# _ob_stale <project-root> <artifact>  → prints "<hash>+<n>+<newest sha>" and returns 0 if the mark has
 # expired; returns 1 if current, unstamped, or unmeasurable.
 #
 # A review artifact may stamp the commit it was true at: "VALID AT: <short-hash>"
@@ -894,7 +894,7 @@ _ob_newest_stamp() {
 # stayed current; SampleAppA's CSS-only row 41 read STALE only because the same commit also carried
 # a constants re-sync of the .mpr. A theme change never re-owes journeys: that row is not stamped.
 _ob_stale() {
-  local root="$1" hit="$2" ob="${3:-}" hash n
+  local root="$1" hit="$2" ob="${3:-}" hash n set
   hash="$(_ob_newest_stamp "$root" "$hit")"
   [ -n "$hash" ] || return 1
   git -C "$root" cat-file -e "${hash}^{commit}" 2>/dev/null || return 1
@@ -913,12 +913,13 @@ _ob_stale() {
                 END { if (h != "" && (login || other)) print h }')"
       rc="$(git -C "$root" log --format=%H "${hash}..HEAD" -- "$rel" 2>/dev/null)"
       [ -n "$rc" ] && tc="$(printf '%s\n' "$tc" | grep -vxF -f <(printf '%s\n' "$rc"))"
-      n="$(printf '%s\n%s\n' "$mc" "$tc" | sed '/^$/d' | LC_ALL=C sort -u | wc -l | tr -d ' ')" ;;
+      set="$(printf '%s\n%s\n' "$mc" "$tc" | sed '/^$/d' | LC_ALL=C sort -u)" ;;
     *)
-      n="$(git -C "$root" log --oneline "${hash}..HEAD" -- '*.mpr' mdlsource mprcontents '*/mprcontents/*' 2>/dev/null | wc -l | tr -d ' ')" ;;
+      set="$(git -C "$root" log --format=%H "${hash}..HEAD" -- '*.mpr' mdlsource mprcontents '*/mprcontents/*' 2>/dev/null)" ;;
   esac
-  [ "${n:-0}" -gt 0 ] || return 1
-  printf '%s+%s' "$hash" "$n"
+  [ -n "$set" ] || return 1
+  n="$(printf '%s\n' "$set" | wc -l | tr -d ' ')"
+  printf '%s+%s+%s' "$hash" "$n" "$(git -C "$root" rev-list "${hash}..HEAD" 2>/dev/null | grep -m1 -xF -f <(printf '%s\n' "$set"))"
   return 0
 }
 
@@ -940,6 +941,10 @@ _ob_proto_sha() {
   fi
   printf '%s' "$_OB_PROTO_SHA"
 }
+# _ob_commit_name <project-root> <sha> → "<short sha> <subject>": which commit made a mark stale (upstream #995). Cut to
+# 60 characters and to printable ones, so a subject cannot break the one-line verdict.
+_ob_commit_name() { git -C "$1" log -1 --format='%h %s' "$2" 2>/dev/null | LC_ALL=C tr -cd '[:print:]' | cut -c1-60; }
+
 # _ob_proto_stamp <report> → the report's "PROTOTYPE-SHA: <hex>" stamp (the FIRST one — the headline, right after the first line per design-artifacts.md Step 3 — wins; a later sentence quoting the LOOK it replaces never decides, #922), or nothing.
 _ob_proto_stamp() {
   tr -d '\r' < "$1" 2>/dev/null | grep -oiE 'PROTOTYPE-SHA:?[[:space:]]*[0-9a-f]{8,64}' | head -1 | grep -oiE '[0-9a-f]{8,64}$' | tr 'A-F' 'a-f'
@@ -1863,7 +1868,7 @@ mxtk_obligations_report() {
         # A stamped mark the model has been built past is not a mark — the pass is owed again.
         pending="$pending $u"
         case "$ob" in look|final-look) _ob_what="model/theme" ;; *) _ob_what="model" ;; esac
-        stale="$stale $u(valid-at ${stale_at%%+*}, ${stale_at##*+} $_ob_what commit(s) since)"
+        stale="$stale $u(valid-at ${stale_at%%+*}, $(cut -d+ -f2 <<<"$stale_at") $_ob_what commit(s) since, newest $(_ob_commit_name "$root" "${stale_at##*+}"))"
       else
         pending="$pending $u"
       fi

@@ -2017,6 +2017,11 @@ stage4_content() {
   unset -f _s4_add
   r="$(stage4_literal_passwords "$plan" "$arch")"
   [ -n "$r" ] && notes="${notes:+$notes; }$r"
+  r="$(stage4_shell_rows "$plan")"
+  if [ -n "$r" ]; then
+    if w="$(artifact_waived build-plan-shell)"; then notes="${notes:+$notes; }build-plan-shell finding waived — $w"
+    else notes="${notes:+$notes; }$r"; fi
+  fi
   if [ -n "$why" ]; then
     echo "FAIL|$why — fix the plan/ledger/brief, or excuse one: gate-check.sh <project> --waive artifact/<id> --reason \"...\" (ids: build-plan, module-brief, wireframes, coverage-ledger)${notes:+ ($notes)}"
   else
@@ -2046,6 +2051,24 @@ stage4_literal_passwords() {
     [ "${n:-0}" -gt 0 ] && hits="${hits:+$hits, }$(basename "$f") ($n)"
   done
   [ -n "$hits" ] && printf 'literal password in %s — the plan names the variable (DEMO_PW), the value lives only in the session environment (mendixcli-build-loop.md, Demo passwords)' "$hits"
+  return 0
+}
+
+# stage4_shell_rows <build-plan.md> → a NOTE (never a FAIL), or nothing: the plan has BUILD rows, but none that
+# names the app scaffold, the roles and demo users, or the navigation (upstream #995: three scripts nobody had planned).
+# A NOTE because a FAIL would flip plans that are already approved. A grant is not proof of the second one: here grants
+# sit in every module row (brd-to-build-plan.md Step 6), the role rows are what goes missing. Only the
+# Step and Produces cells are read: a skill name in the Skills cell (security-is-not-a-later-script.md) is no row. A plan
+# with no BUILD row is not judged. Excused by `Waived artifact build-plan-shell: <reason>`.
+stage4_shell_rows() {
+  local rows miss=""
+  rows="$(tr -d '\r' < "$1" | grep -E '^\|[[:space:]]*`?[0-9]+[A-Za-z.]*`?[[:space:]]*\|' | grep -E '\|[[:space:]]*`?BUILD`?[[:space:]]*\|' \
+          | awk -F'|' '{ print $4, $5 }')"
+  [ -n "$rows" ] || return 0
+  grep -qiE 'scaffold|app[- ]shell' <<<"$rows" || miss="scaffold"
+  grep -qiE 'security|(^|[^a-z])roles?([^a-z]|$)|demo user' <<<"$rows" || miss="${miss:+$miss, }roles and demo users"
+  grep -qiE 'navigation|(^|[^a-z])(menu|nav)([^a-z]|$)' <<<"$rows" || miss="${miss:+$miss, }navigation"
+  [ -n "$miss" ] && printf 'no BUILD row for: %s (each is a row of the plan, brd-to-build-plan.md "Script 00"; add it, or excuse it: gate-check.sh <project> --waive artifact/build-plan-shell --reason "...")' "$miss"
   return 0
 }
 
