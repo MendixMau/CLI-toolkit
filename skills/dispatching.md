@@ -87,14 +87,11 @@ Done when: the batch names its N drafts; each of the 4 shared parts (access gran
 theme/SCSS, seed data) has 1 named owner; there is 1 writer per `.mpr`.
 
 **App restarts: the implementer restarts its own app, through one script only.** Write this into
-every implementer brief: "When `exec.sh` prints `restart needed`, or `unknown — restart if
-behaviour looks stale` and it does, run `./bin/app-restart.sh` yourself and carry on; never
-stop or start an app another way (no `pkill`, no second `run --local`) or touch another lane's
-app." The helper stops only the pid that `run --local` recorded for that project and refuses
-otherwise (`ui-loop.md` § "What watch picks up"). Why the old lead-only rule went: `process/baseline-incident-history.md` § DP1. If the
-helper refuses (exit 3), the app does not come back (exit 1), a process it did not record
-holds the app or admin port (exit 4, nothing started; the recorded app may already be stopped), or the stop left a live
-MxTest after-startup in place (exit 5, nothing started), the implementer reports
+every implementer brief: "After a model change, or when
+behaviour looks stale, run `bin/warm-app.sh up` yourself and carry on; never
+stop or start an app another way (no `pkill`, no second server) or touch another lane's
+app." It restarts only when the saved model moved. Why the old lead-only rule went: `upstream/process/baseline-incident-history.md` § DP1. If the
+app does not come back (exit 1), or another client holds the server (exit 4, nothing started), the implementer reports
 `BLOCKED NEEDS_RESTART` with its output, as before.
 
 **STOP: a per-row brief carries only the per-row checks of the project's `Pipeline mode:`**

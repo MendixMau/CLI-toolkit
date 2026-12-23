@@ -10,7 +10,7 @@
 ## When to Use This Skill
 
 - Starting a migration from a new or unfamiliar source stack
-- Deciding whether to reuse an existing pipeline (`pipelines/outsystems/`, `pipelines/java-angular/`, `pipelines/node-express-react/`) or build a new one for this source shape
+- Deciding whether to reuse an existing pipeline (`upstream/pipelines/outsystems/`, `upstream/pipelines/java-angular/`, `upstream/pipelines/node-express-react/`) or build a new one for this source shape
 - The source app is large enough that "migrate everything at once" feels risky, or big enough that even module-level decomposition (`modularize-domain.md`) might not be sufficient
 - You're about to run `node run.js 3` (BRD scaffolding) on a stack nobody has validated extraction quality for yet
 
@@ -33,7 +33,7 @@ un-inventoried. Added files re-enter through `init --refresh` — never through 
 > **A claim that another document already handled a file is a claim to verify, not an
 > answer.** Failure: *"the .pptx … was already used as triage input"* closed an intake question;
 > the triage never named the deck, its 22 diagrams went unread for two months, and a `CONFIRMED`
-> architecture decision was reversed (2026-09-02, `process/baseline-incident-history.md` §ST1). The right form is the ledger's:
+> architecture decision was reversed (2026-09-02, `upstream/process/baseline-incident-history.md` §ST1). The right form is the ledger's:
 > **name the artifact, and let the gate grep it.** A text read of a deck is not the deck — a
 > 25-slide, 22-image container is consumed when the disposition says `--pages 25 --media 22`.
 
@@ -77,7 +77,7 @@ file" was never the manual-only path it forbids — that rule is about *structur
 exports), where a human skim demonstrably drops the tail. Nothing here lets a codebase, a schema
 or a data export past without an extractor.
 
-**Field evidence (2026-09-07, `process/baseline-incident-history.md` §ST3):** the export parser corrected the spec written about
+**Field evidence (2026-09-07, `upstream/process/baseline-incident-history.md` §ST3):** the export parser corrected the spec written about
 it (53 stored columns against 128–175 documented); a regex classifier over the spec's prose scored
 ~50% precision and recall and was deleted the same day — the agent's plain read was better.
 
@@ -107,11 +107,11 @@ So: **document discovery is unconditional; extractors are conditional on there b
 
 **This skill owns the rule; the runbook defers here.** Failure: the runbook once said `N/A` for
 requirements-driven flatly, and following it would have left a data export unparsed — the parser
-that later corrected the spec (`process/baseline-incident-history.md` §ST4).
+that later corrected the spec (`upstream/process/baseline-incident-history.md` §ST4).
 
 | Signal | Lean toward |
 |---|---|
-| Source platform already covered by `pipelines/outsystems/`, `pipelines/java-angular/`, or `pipelines/node-express-react/` **and its layout assumptions actually match this source** (check the pipeline's own README/companion skill — e.g. `source-node-express-react.md`'s layout table — before assuming "same stack name" means "reuse cleanly") | **Reuse existing pipeline** — run Phase 2 as documented. |
+| Source platform already covered by `upstream/pipelines/outsystems/`, `upstream/pipelines/java-angular/`, or `upstream/pipelines/node-express-react/` **and its layout assumptions actually match this source** (check the pipeline's own README/companion skill — e.g. `source-node-express-react.md`'s layout table — before assuming "same stack name" means "reuse cleanly") | **Reuse existing pipeline** — run Phase 2 as documented. |
 | Source platform matches nothing in `migration-pipeline.md` 1.1's platform table, or matches a pipeline whose layout assumptions don't fit this source (e.g. `node-express-react`'s regex passes assume a specific directory layout the current source doesn't use) | **Build new pipeline** (or extend the closest existing one) — validate it against hand-built ground truth per `qa-loop-goal-pattern.md` before trusting its output, regardless of app size. |
 | Extractable structure that is **not** application source — a DB schema, table dump, ORM model, OpenAPI/GraphQL contract, or entity/field tables in a spec — and no pipeline reads that shape | **Build new** — and expect it to be small. A reader that turns a schema into entities and associations is a fraction of a full stack extractor, and it is the thing that stops the domain model being re-typed out of prose. Same validation rule: ground truth first. |
 

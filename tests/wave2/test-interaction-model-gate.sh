@@ -77,6 +77,7 @@ mkproj() {
 JSON
   cat > "$d/PROJECT.md" <<'MD'
 # PROJECT.md — fixture
+Waived artifact process-map: this fixture is not about the map (test-process-map-owed.sh is)
 Toolkit commit: none
 Entry mode: requirements-driven
 

@@ -13,7 +13,7 @@ Pull from `.mx-brd.json` and source KB screens:
 - Key user flows (group screens by journey: auth, main feature, settings, etc.)
 - Source layout patterns (sidebar, top nav, card grid, list-detail, modal forms)
 - Screens with no direct Atlas widget equivalent (flag)
-- `process-map.md`, if drawn: walk questions by step; pass 2 at the Stage 3 gate
+- The process map (`analysis/brd-report.html`): walk questions by step. After the wireframes, build `design/process-map.html` (`process-map.md` pass 2); the Stage 3 gate is PENDING without it
 
 ## What's Next
 
