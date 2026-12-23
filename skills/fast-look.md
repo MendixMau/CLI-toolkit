@@ -79,7 +79,8 @@ review rounds run one after another, each with its own build, restart and suite.
      `PROOF-OF-LOOK: theme.login@1280` and `@390`. No module name anywhere in it.
 4. **Seats:** the trial runtime has 6 per running app, one per signed-in session; keep 1 spare. Reading a packet takes none. A
    reviewer that drives the app holds one role at a time and signs out before the next. After the capture and before each
-   dispatch, `(app-users)`: at most 5 minus the names it lists may drive. The shell and the largest modules go first;
+   dispatch, `(app-users)`. It lists a name once, however many sessions that user has (three reviewers signed in
+   as one role user count as one name), so: free seats = 5 − reviewers now driving − listed names no reviewer uses. The shell and the largest modules go first;
    the others wait, and are dispatched as reports come in, after a new `(app-users)`.
    - A sign-out that failed: the reviewer reports `SEAT HELD: <user>`; it frees after `SessionTimeout` (10-15 minutes).
    - A refused sign-in (560, 402, `Maximum number of sessions exceeded` in the log): no retry loop. The reviewer returns what
