@@ -5,7 +5,7 @@
 # Stopping this process (TERM/INT/HUP, as mendix-serve.sh stop does) stops the command inside the container too:
 # killing a plain `docker exec` client would leave the server running in the container.
 root=$(cd "$(dirname "$0")/.." && pwd)
-c=${MENDIX_CONTAINER:-ham-$(basename "$root")}
+c=${MENDIX_CONTAINER:-ham-$(basename "$root" | LC_ALL=C tr -c 'A-Za-z0-9_.\n-' '-')}  # as mendix-container.sh names it
 [ "$(docker inspect -f '{{.State.Running}}' "$c" 2>/dev/null)" = true ] || {
   echo "mendix-linux: container $c is not running; start it with bin/mendix-container.sh up" >&2; exit 125; }
 case "$PWD/" in "$HOME/Mendix/"*) wd=$PWD ;; *) wd=$root ;; esac
