@@ -73,7 +73,7 @@ After a script that creates or changes a page:
    - **Would you put this in front of the customer tomorrow?** If not, one sentence why.
    - **Reachable?** Click to the page through the built navigation as that role. A `/p/` deep
      link that works while the menu does not is a defect the screenshot cannot show.
-4. **Score it when a wireframe exists** — `node project-bin/page-fidelity.js` for the page. The
+4. **Score it when a wireframe exists** — upstream only (`upstream/project-bin/page-fidelity.js`; here compare by hand, last section). The
    row it appends to `docs/PAGE-FIDELITY.tsv` is the score of record (target ≥80%) and the
    `fidelity` obligation reads it; a page nobody scored is a page nobody checked, however the
    screenshot looked. The number prints as `text-match`: identifier overlap, blind to placement,

@@ -2,7 +2,7 @@
 
 **Applies to:** the final unhappy pass (`unhappy-path-testing.md` § "The final pass"): once, on the release
 package, about 50 random actions per role, one case per role. Not a per-module Stage 6 requirement (2026-12-15).
-**Instrument:** a seeded `tests/lib.js` script that follows the rules below (the old `tests/e2e/monkey.js` engine was cut in lean-2); it fetches facts only — this file holds every judgement.
+**Instrument:** a seeded `tests/lib.js` script that follows the rules below (the old `monkey.js` engine was cut in lean-2); it fetches facts only — this file holds every judgement.
 **Runs after** the module's journeys pass. Never before: a monkey run against a broken
 module reports the breakage as a crash and buries the real finding.
 

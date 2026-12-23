@@ -5,8 +5,8 @@
 # reads first (CLAUDE.md, README.md, CONVERSION-RUNBOOK.md, ROUTING.md, HAM-PORT.md) kept sending it to
 # them: bug-logs/mxcli-bugs.md, bin/exec.sh, bin/bug-lookup.sh, skills/existing-app-change.md.
 #
-# Usage: bin/check-dead-links.sh [file ...]   default: the front-door docs above, docs/TRY-HAM.md, the intake template
-#        and the stage runbook
+# Usage: bin/check-dead-links.sh [file ...]   default: the front-door docs above, docs/TRY-HAM.md, the intake template,
+#        and every .md under skills/ agents/ templates/ ham/ (#35), except ham/MXCLI-TRANSLATIONS.md (a cut table)
 # Exit:  0 every cited path exists · 1 at least one is missing (each printed as file:line path) · 2 bad invocation
 #
 # A token is a path under bin/ project-bin/ project-tests/ skills/ tests/ templates/ pipelines/ process/
@@ -33,7 +33,8 @@ if [ $# -gt 0 ]; then
 fi
 cd "$ROOT" || exit 2
 if [ ${#FILES[@]} -eq 0 ]; then
-  FILES=(CLAUDE.md README.md CONVERSION-RUNBOOK.md ROUTING.md HAM-PORT.md docs/TRY-HAM.md bin/lib/intake-template.sh skills/conversion-runbook.md)
+  FILES=(CLAUDE.md README.md CONVERSION-RUNBOOK.md ROUTING.md HAM-PORT.md docs/TRY-HAM.md bin/lib/intake-template.sh)
+  while IFS= read -r f; do FILES+=("$f"); done < <(find skills agents templates ham -name '*.md' ! -name MXCLI-TRANSLATIONS.md | sort)
 fi
 for f in "${FILES[@]}"; do [ -f "$f" ] || { echo "check-dead-links: no such file: $f" >&2; exit 2; }; done
 "$PY" -I - "${FILES[@]}" <<'PY'

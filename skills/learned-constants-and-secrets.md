@@ -145,7 +145,7 @@ esac
 ```
 
 Three rules hold wherever the token is used, and they are why a project keeps **one** wrapper
-script (that project's `bin/platform/mx-platform.sh`) rather than an ad-hoc helper per session:
+script (that project's `mx-platform.sh`) rather than an ad-hoc helper per session:
 
 1. **Never in argv** — `ps` shows it to every process on the machine.
 2. **Never in the remote URL** — git writes that verbatim into `.git/config` and every reflog entry.
