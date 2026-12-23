@@ -25,9 +25,11 @@
 #     while it is still an untouched scaffold, and otherwise KEEPS it. Same contract as the
 #     agent stubs below, not the intake one — a triage document has no per-question unit to
 #     append to.
-#   - agent stubs: refreshes only PURE stubs (still carry the STUB marker and at least one
-#     {{PLACEHOLDER}} — i.e. nobody completed them). Completed agents are never touched;
-#     they get a "review against current template" note instead.
+#   - agent stubs: refreshes a stub (STUB marker + at least one {{PLACEHOLDER}}) only when it
+#     is byte-for-byte a template version the toolkit shipped (bin/lib/past-stock.sh). A stub
+#     with local edits — a changed model:/effort: line, a half-filled slot list — is kept and
+#     reported (#914). Completed agents are never touched; they get a "review against current
+#     template" note instead.
 #   - CLAUDE.md baseline routing: report-only (merging prose is an LLM job — see
 #     bootstrap-project.md audit mode).
 #   - CLAUDE.md written by mxcli init before v0.22: its command tables, lint list, skills
@@ -90,6 +92,8 @@ AGENTS="$MXTK_AGENTS"
 # refresh a stale bin/ copy without a flag. See the file's header.
 . "$SCRIPT_DIR/lib/past-stock.sh"
 TK_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+# _mxtk_slots: the line-joining placeholder scan is_pure_stub() uses (#926).
+. "$SCRIPT_DIR/lib/placeholders.sh"
 
 # copy_kind <toolkit-rel-path> <src> <dst> — classify a project copy that exists:
 #   "same", "stock:<date>" (an unedited older toolkit version), or "edited".
@@ -112,10 +116,16 @@ copy_kind() {
 # `{{[A-Z_]*[^}]*}}`, was judged a pure stub, and was overwritten with the 4.6 KB template.
 # Measured: this would have destroyed ~33 KB of finished agent files in one project.
 # bin/gate-check.sh's build-ready placeholder scan already carries the same exclusion.
+#
+# The slot scan joins lines first (_mxtk_slots, bin/lib/placeholders.sh): a per-line grep missed
+# a slot whose hint wraps over several lines (#926). "Is a stub" no longer means
+# "safe to overwrite" — section 2 also proves the file is a shipped template version (#914).
 is_pure_stub() {
   local f="$1"
   grep -q "STUB GENERATED" "$f" || return 1
-  grep -q -- '{{[A-Z_]*[^}]*}}' <<<"$(sed 's/{{DOUBLE_BRACE}}//g' "$f")"
+  local slots
+  slots="$(_mxtk_slots "$f")"
+  [ -n "$slots" ]
 }
 
 DIFF_COMPLETED=0
@@ -293,11 +303,12 @@ if [ -n "$ONLY_BIN" ]; then
         ob_plan="$ob_plan refresh:$s"; continue
       fi
       if [ -n "$ob_hold" ] && [ "$NO_REFRESH" -eq 0 ]; then
-        echo "⚠️  bin/$s is an unedited toolkit copy of ${kind#stock:}, NOT refreshed: bin/$ob_hold is" >&2
+        echo "⚠️  OUTDATED (unedited): bin/$s is an older toolkit copy of ${kind#stock:}, NOT refreshed: bin/$ob_hold is" >&2
         echo "   locally edited and $s depends on it. Accept both together: $0 $PROJECT_DIR --upgrade-bin all" >&2
         echo "   Scoped: $0 $PROJECT_DIR --only-bin $ob_hold --only-bin $s --upgrade-bin $ob_hold --upgrade-bin $s" >&2
       else
-        echo "Refused: bin/$s is an unedited toolkit copy of ${kind#stock:} and --no-refresh keeps it." >&2
+        echo "Refused: OUTDATED (unedited): bin/$s is an older toolkit copy of ${kind#stock:} and --no-refresh keeps it." >&2
+        echo "   Upgrade it (nothing local to lose): $0 $PROJECT_DIR --only-bin $s --upgrade-bin $s" >&2
       fi
     else
       echo "Refused: bin/$s is LOCALLY MODIFIED. See what differs:  diff -u $src $dst" >&2
@@ -710,11 +721,18 @@ if [ -d "$AGENT_DIR" ]; then
       echo "${DRY:-}Created: .claude/agents/$a (new since this project was scaffolded)"
       CHANGES=$((CHANGES + 1))
     elif is_pure_stub "$dst"; then
-      # Pure stub, never completed — safe to refresh with the current template.
-      if ! sed "s/{{PROJECT}}/$PROJECT_NAME/g" "$src" | cmp -s - "$dst"; then
+      # A stub — but "still has a slot" does not mean "nobody touched it" (#914): a hand-set
+      # model:/effort: line or a half-filled slot list keeps both the banner and a slot, and the
+      # old test overwrote that work on every run. Refresh only a file that is byte-for-byte a
+      # template version the toolkit shipped; anything else is the project's and is kept.
+      if sed "s/{{PROJECT}}/$PROJECT_NAME/g" "$src" | cmp -s - "$dst"; then
+        :
+      elif _stub_when="$(mxtk_past_stock_rendered "$TK_ROOT" "agents/$a" "$dst" "$PROJECT_NAME")"; then
         sed "s/{{PROJECT}}/$PROJECT_NAME/g" "$src" | w_to "$dst"
-        echo "${DRY:-}Refreshed: .claude/agents/$a (was an untouched stub; template has changed)"
+        echo "${DRY:-}Refreshed: .claude/agents/$a (unedited stub from the toolkit of $_stub_when; differs from the current template)"
         CHANGES=$((CHANGES + 1))
+      else
+        echo "Kept: .claude/agents/$a is a stub that is not provably an unedited template version (local edits, or toolkit history unavailable: a zip or shallow clone) — not refreshed; delete it and re-run sync to take the current template"
       fi
     elif grep -q "$MXTK_OWN_MARKER" "$src" && grep -q "$MXTK_OWN_MARKER" "$dst" \
          && { mxtk_own_unchanged "$AGENT_DIR" "$a" \
@@ -758,7 +776,6 @@ fi
 # Name the slots still unfilled (#211). Informational, not a warning: a stub is MEANT to stay
 # unfilled until its stage starts (agent-roles.md), so --strict must not fail an early-stage
 # project on it. What it must not be is invisible — bin/status.sh carries the same count.
-. "$SCRIPT_DIR/lib/placeholders.sh"
 _ph="$(mxtk_placeholders "$AGENT_DIR"/*.md "$PROJECT_DIR/CLAUDE.local.md")"
 if [ -n "$_ph" ]; then
   echo "Unfilled agent slots: $(mxtk_placeholder_total "$AGENT_DIR"/*.md "$PROJECT_DIR/CLAUDE.local.md") — complete each stub when its stage starts (agent-roles.md):"
@@ -1432,11 +1449,11 @@ elif [ -d "$CRASHNET_SRC" ]; then
         CHANGES=$((CHANGES + 1))
       elif [ "${kind#stock:}" != "$kind" ]; then
         if [ -n "$BIN_HOLD" ]; then
-          warn "bin/$s is an unedited toolkit copy of ${kind#stock:}, NOT refreshed: bin/$BIN_HOLD is" \
+          warn "OUTDATED (unedited): bin/$s is an older toolkit copy of ${kind#stock:}, NOT refreshed: bin/$BIN_HOLD is" \
                "locally edited and $s depends on it. Accept both together: $0 $PROJECT_DIR --upgrade-bin all"
         else
-          warn "bin/$s is an unedited toolkit copy of ${kind#stock:} (--no-refresh kept it)." \
-               "Refresh: $0 $PROJECT_DIR"
+          warn "OUTDATED (unedited): bin/$s is an older toolkit copy of ${kind#stock:} (--no-refresh kept it)." \
+               "Upgrade it (nothing local to lose): $0 $PROJECT_DIR --upgrade-bin $s"
         fi
       else
         warn "bin/$s is LOCALLY MODIFIED (+$add lines here / -$del lines only in the template)." \
