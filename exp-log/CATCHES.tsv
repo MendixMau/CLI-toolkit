@@ -5,5 +5,7 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-24T18:43:48Z	journey K-2	a second upload on the same screen never finished	serious	989ecb0
 2026-12-24T18:43:48Z	look	role choices on Members broke inside the words	minor	989ecb0
 2026-12-24T18:45:33Z	journey K-6	media search without any criterion listed every file instead of being refused	medium	989ecb0
-2026-12-24T19:00:59Z	look	the Remove choice on Members ran out of its card at 1280	medium	next
-2026-12-24T19:00:59Z	run contract	the package did not start: a development settings line hid its constants	serious	next
+2026-12-24T19:00:59Z	look	the Remove choice on Members ran out of its card at 1280	medium	92b9764
+2026-12-24T19:00:59Z	run contract	the package did not start: a development settings line hid its constants	serious	92b9764
+2026-12-24T19:06:45Z	look 390	the current item of the weblog menu was out of view on phones for the last items	minor	next
+2026-12-24T19:09:00Z	look	Delete directory was offered on the default media directory	minor	next

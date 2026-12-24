@@ -77,7 +77,7 @@ html,body{background:var(--mxt-paper);color:var(--mxt-ink);font:15px/1.5 var(--m
 @media(max-width:760px){
   .fw-top{padding:8px 16px;gap:4px 14px;flex-wrap:wrap} .fw-space{display:none} .fw-top .fw-brand{flex:1 1 100%}
   .fw-reader{padding:20px 16px} .fw-shell .fw-reader .fw-h1{font-size:28px} .fw-main{padding:20px 16px} .fw-cols,.fw-two,.fw-body{grid-template-columns:minmax(0,1fr)}
-  .fw-body{min-height:0} .fw-body>.mx-dataview{border-right:0;border-bottom:1px solid var(--mxt-line)} .fw-side{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;padding:8px 12px;gap:4px;align-items:center} .fw-shell .fw-side h3,.btn.fw-navhandle,.fw-shell .fw-side .fw-navname{display:none} .btn.fw-navlink{white-space:nowrap;flex:none}
+  .fw-body{min-height:0} .fw-body>.mx-dataview{border-right:0;border-bottom:1px solid var(--mxt-line)} .fw-side{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;padding:8px 12px;gap:4px;align-items:center} .fw-shell .fw-side h3,.btn.fw-navhandle,.fw-shell .fw-side .fw-navname{display:none} .btn.fw-navlink{white-space:nowrap;flex:none} .btn.fw-navlink.fw-on{order:-1}
   .fw-head{display:none} .fw-tr{grid-template-columns:minmax(0,1fr);gap:4px} .fw-acts{justify-content:flex-start}
   .btn.fw-btn{min-height:40px} .btn.fw-btn.fw-s{min-height:34px}
 }
