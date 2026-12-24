@@ -13,3 +13,5 @@ time	row	gate	result	seconds
 2026-12-24 18:16:53	11-admin	check	PASS	4
 2026-12-24 18:17:59	12-seed	check	PASS	3
 2026-12-24 18:18:11	12-seed	check	PASS	4
+2026-12-24 18:20:00	21-navigation	check	FAIL	2
+2026-12-24 18:21:16	21-navigation	check	PASS	4
