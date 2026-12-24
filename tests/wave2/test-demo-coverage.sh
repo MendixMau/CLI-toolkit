@@ -5,9 +5,9 @@
 # each demo role on a fresh demo start and counts the items of every list its menu opens; the `demo-coverage` row in
 # bin/lib/obligations.tsv owes its report at Stage 6 and reads an `empty:` line as the mark saying no.
 # Golden input is CAPTURED (fixtures/demo-coverage/CAPTURE.md): the raw counts and reports of two field runs (pr-lean2
-# and x4-lean2 release packages on their own runtimes) and the page HTML of six of those pages. D1-D4 re-render the
+# and x4-lean2 release packages on their own runtimes) and the page HTML of six of those pages, plus two pages of list views from an 11.18.0 app (mx1118-*). D1-D4 re-render the
 # captured counts (no browser); D5 counts the captured HTML in Chromium when Playwright resolves (PLAYWRIGHT_PATH or
-# `require('playwright')`), else says SKIP; D6 only the http402 licence text reads `blocked: … licence session limit`, "Sign in failed." reads reason unknown, a wrong password neither; O1-O5 run bin/lib/obligation-check.sh on a scratch project.
+# `require('playwright')`), else says SKIP (it also runs look-dom-check.js's emptyList on the filled 11.18 page); D6 only the http402 licence text reads `blocked: … licence session limit`, "Sign in failed." reads reason unknown, a wrong password neither; O1-O5 run bin/lib/obligation-check.sh on a scratch project.
 set -uo pipefail
 TK="${1:-$(cd "$(dirname "$0")/../.." && pwd)}"
 [ -f "$TK/project-bin/demo-coverage.js" ] || TK="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -99,13 +99,15 @@ EOF
 while IFS= read -r l; do case "$l" in ok*) ok "D7 ${l#ok }" ;; esac; done < "$WORK/d7.txt"
 
 echo "== D5: countLists on the captured page HTML =="
-{ node - "$DC" "$FX/html" <<'EOF'
-const [dc, dir] = process.argv.slice(2);
+{ node - "$DC" "$FX/html" "$TK/project-bin/look-dom-check.js" <<'EOF'
+const [dc, dir, look] = process.argv.slice(2);
 let pw; try { pw = require(process.env.PLAYWRIGHT_PATH || 'playwright'); } catch (e) { console.log('SKIP'); process.exit(0); }
 const { countLists } = require(dc); const fs = require('fs');
 const want = { 'pr-lean2-hannah-Dashboard': 'recentGrid=0 waitingGrid=0', 'pr-lean2-hannah-Approvals': 'inboxGrid=0',
-  'pr-lean2-anna-Dashboard': 'recentGrid=4', 'pr-lean2-alex-Dashboard': '', 'x4-lean2-ivy.desk-Deskqueue': 'handOutList=0 onLoanList=0',
-  'x4-lean2-emma.employee-Myloans': 'loanRequestDataGrid=2' };   // the counts the live field runs recorded for these pages
+  'pr-lean2-anna-Dashboard': 'recentGrid=4', 'pr-lean2-alex-Dashboard': '', 'x4-lean2-ivy.desk-Deskqueue': 'handOutList=1 onLoanList=1',
+  'x4-lean2-emma.employee-Myloans': 'loanRequestDataGrid=2',
+  'mx1118-Filled': 'currentUserList=1 shortTextList=1 oneRowList=1 manyRowList=2 pagedList=1 nestedList=2',
+  'mx1118-Empty': 'currentUserList=1 emptyList=0 nestedEmptyList=2' };   // grids: as the field runs recorded; list views: the <li> rows in the capture (CAPTURE.md)
 (async () => {
   let b; try { b = await pw.chromium.launch(); } catch (e) { console.log('SKIP'); return; }
   const p = await b.newPage();
@@ -115,6 +117,11 @@ const want = { 'pr-lean2-hannah-Dashboard': 'recentGrid=0 waitingGrid=0', 'pr-le
     const got = (await p.evaluate(countLists)).map(l => l.name + '=' + l.items).join(' ');
     console.log((got === w ? 'ok ' : 'bad ') + f + ': ' + got + (got === w ? '' : ' (want ' + w + ')'));
   }
+  // the LOOK's emptyList flag reads the same rows: a filled list whose rows hold one character is not empty
+  const { CHECK } = require(look);
+  await p.setContent(fs.readFileSync(dir + '/mx1118-Filled.html', 'utf8'));
+  const r = await p.evaluate(CHECK, { width: 1440 }), flags = r.flags.emptyList || [];
+  console.log((r.words && !flags.length ? 'ok ' : 'bad ') + `look-dom-check on mx1118-Filled: ${r.words} words read, emptyList: ` + (flags.join(' ') || 'none'));
   await b.close();
 })();
 EOF
