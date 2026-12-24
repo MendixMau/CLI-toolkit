@@ -1,6 +1,6 @@
 # Judge report: Lost & Found Desk
 
-Tested on 24 Dec 2026 (UTC), 18:45 to 19:15, on the running app built from this bundle (Mendix CLI 0.9.0-beta, JDK 25, MxBuild 11.18.0).
+Tested on 24 Dec 2026 (UTC), 18:45 to 19:13, on the running app built from this bundle (Mendix CLI 0.9.0-beta, JDK 25, MxBuild 11.18.0).
 
 ## Verdict: accepted
 
