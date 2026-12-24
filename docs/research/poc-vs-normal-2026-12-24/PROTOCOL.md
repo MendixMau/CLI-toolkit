@@ -141,3 +141,8 @@ None since the first build started.
 
 Correction before any build started (2026-12-24, 17:22 UTC): the toolkit pin was written with a wrong last digit and named no
 commit; it now has the full hash of `main` at the freeze.
+- 2026-12-24 17:29 UTC, small/normal: the session's permission check refused the toolkit's installer (`bin/doctor.sh --install --yes`)
+  before any build work; the same command was allowed in small/poc. The session waits for a person to approve it. It is not
+  replaced by a new session, because that would only sidestep the check. Rule, set before any result is known and the same for every
+  cell: time spent waiting for a person's approval of a tool call is reported on its own line and is left out of the build time
+  and of the time limit.
