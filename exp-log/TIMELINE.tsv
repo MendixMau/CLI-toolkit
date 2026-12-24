@@ -3,3 +3,5 @@ start	end	step	note
 2026-12-24T17:33:00Z	2026-12-24T17:33:10Z	poc 0-1 inputs+questions	spec listed, prepared answers written, questions posted in chat, recorded ASSUMED
 2026-12-24T17:36:00Z	2026-12-24T17:35:53Z	poc 2-4 design	design system, 18 wireframes, prototype, buildability 0 unchecked, approval by prepared rule
 2026-12-24T17:45:00Z	2026-12-24T17:43:30Z	poc 5 security + logic	module LostFound: 11 stored entities, access rules, 50 microflows (rows 01-03)
+2026-12-24T17:49:00Z	2026-12-24T17:51:30Z	poc 6-7 theme+pages	19 pages, theme port, app runs on the warm server, first look
+2026-12-24T17:51:00Z	2026-12-24T17:58:23Z	run contract	run/start.sh, stop.sh, first READY; look round 1 fixed (row 08)

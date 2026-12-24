@@ -12,9 +12,19 @@
 .region-topbar .mx-button.btn.mx-name-signOutButton { background: transparent; border: 1px solid rgba(255, 255, 255, .6); color: #fff; min-height: 36px; }
 .region-topbar .mx-button.btn.mx-name-signOutButton:hover { background: rgba(255, 255, 255, .15); color: #fff; }
 .region-sidebar { border-right: 1px solid var(--mxt-line); box-shadow: none !important; }
-// first landing after sign-in: the address is still "/", so Mendix marks no menu item; the start page is the only page without one
-.region-sidebar:not(:has(a.active)) .mx-navigationtree li:first-child > a { background: var(--mxt-accent-soft); color: var(--mxt-accent-strong); }
-.region-sidebar .mx-navigationtree a.active { font-weight: 600; }
+// the active menu item follows the page that is shown (first landing, an address, a detail page), not the last click
+.region-sidebar .mx-navigationtree li.active > a, .region-sidebar .mx-navigationtree li > a.active { background: transparent; color: var(--mxt-ink); font-weight: 400; }
+.region-sidebar .mx-navigationtree li > a:hover { background: var(--mxt-accent-soft); }
+@mixin lf-current($address, $marks) {
+  @each $m in $marks {
+    body:has(.mx-name-#{$m}) .region-sidebar .mx-navigationtree li > a[href$="/#{$address}"] { background: var(--mxt-accent-soft); color: var(--mxt-accent-strong); font-weight: 600; }
+  }
+}
+@include lf-current(start, (tiles));
+@include lf-current(found-items, (itemGrid, foundPlaceValue, foundPlaceInput, daysValue));
+@include lf-current(loss-reports, (reportGrid, contactValue, contactInput));
+@include lf-current(due-for-disposal, (disposalGrid));
+@include lf-current(categories, (categoryGrid));
 
 // page
 .lf-page { max-width: 1240px; padding: var(--mxt-space-6); }
@@ -35,7 +45,7 @@
 .widget-datagrid .mx-button.btn { min-height: 36px; margin-right: var(--mxt-space-2); }
 
 // start tiles
-.lf-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--mxt-space-4); }
+.lf-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: var(--mxt-space-4); }
 .lf-tile { display: flex; flex-direction: column; gap: var(--mxt-space-1); height: 100%; background: var(--mxt-surface); border: 1px solid var(--mxt-line); border-radius: var(--mxt-radius); padding: var(--mxt-space-4); box-shadow: var(--mxt-shadow); cursor: pointer; }
 .lf-tile:hover, .lf-tile:focus-visible { border-color: var(--mxt-accent); box-shadow: 0 0 0 1px var(--mxt-accent); }
 .lf-tile-count { font-size: var(--mxt-fs-2xl); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; }
@@ -62,6 +72,10 @@
 .lf-filter > .mx-button { flex: 0 0 auto; align-self: flex-end; }
 .mx-checkbox input[type="checkbox"]::before, .mx-checkbox input[type="checkbox"], .mx-radiobuttons input[type="radio"]::before { border-color: var(--mxt-line-strong) !important; }
 .lf-filter .form-group, .lf-checks .form-group { margin-bottom: 0; padding: 0; }
+// check box and its words on one line at every width
+.mx-checkbox.form-group { display: flex; flex-direction: row; align-items: flex-start; gap: var(--mxt-space-2); }
+.mx-checkbox.form-group > .control-label { order: 2; flex: 0 1 auto; width: auto; max-width: none; margin: 0; padding: 0; }
+.mx-checkbox.form-group > :not(.control-label):not(.mx-validation-message) { order: 1; flex: 0 0 18px; width: 18px; height: 18px; margin: 2px 0 0; padding: 0; }
 .lf-checks { display: flex; flex-wrap: wrap; gap: 0 var(--mxt-space-6); margin-bottom: var(--mxt-space-3); }
 .lf-grid .widget-datagrid-grid .th { font-size: var(--mxt-fs-xs); color: var(--mxt-ink-soft); }
 .lf-grid .widget-datagrid-grid .td { font-size: var(--mxt-fs-sm); }
@@ -97,10 +111,16 @@
 .lf-event { font-weight: 600; }
 
 // forms
-.lf-card .form-group { margin-bottom: var(--mxt-space-4); }
+// a field message has its place below the input, so a message that comes or goes moves nothing: otherwise the button moves
+// away between press and release when a corrected field loses focus, and the click is lost
+.lf-card .form-group, .modal-dialog .form-group, .mx-window-body .form-group { position: relative; margin-bottom: 0; padding-bottom: var(--mxt-space-6); }
+.lf-card .lf-filter .form-group, .lf-card .lf-checks .form-group { padding-bottom: 0; }
 .form-control, .widget-combobox .widget-combobox-input-container { min-height: 44px; border-color: var(--mxt-line-strong); }
 .form-group .control-label { font-weight: 600; font-size: var(--mxt-fs-sm); color: var(--mxt-ink); }
-.mx-validation-message.alert { background: none; border: 0; padding: var(--mxt-space-1) 0 0; margin: 0; color: var(--mxt-danger-fg); font-size: var(--mxt-fs-sm); }
+.mx-validation-message.alert { position: absolute; left: 0; bottom: var(--mxt-space-1); background: none; border: 0; padding: 0; margin: 0; line-height: 18px; color: var(--mxt-danger-fg); font-size: var(--mxt-fs-sm); }
+.widget-combobox { position: relative; }
+.widget-combobox .mx-validation-message.alert, .widget-combobox + .mx-validation-message.alert { bottom: -20px; white-space: nowrap; }
+.widget-combobox .widget-combobox-input-container { align-items: center; }
 .lf-alert { background: var(--mxt-danger-bg); color: var(--mxt-danger-fg); border-left: 4px solid var(--mxt-danger-fg); border-radius: var(--mxt-radius); padding: var(--mxt-space-3) var(--mxt-space-4); margin: 0 0 var(--mxt-space-4); }
 .lf-alert .mx-text { color: inherit; }
 .lf-fee { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: var(--mxt-space-4); align-items: end; margin-bottom: var(--mxt-space-6); }
@@ -111,5 +131,54 @@
   .lf-page { padding: var(--mxt-space-4); }
   .lf-card { padding: var(--mxt-space-4); }
   .lf-fee { grid-template-columns: 1fr; }
+  .lf-card .form-group, .modal-dialog .form-group, .mx-window-body .form-group { padding-bottom: 42px; }
+  .mx-validation-message.alert { bottom: auto; top: calc(100% - 40px); }
+  .widget-combobox .mx-validation-message.alert { top: 100%; white-space: normal; }
   .region-topbar .mx-name-staffLabel { display: none; }
+}
+
+.lf-plainlist .mx-listview-empty, .lf-left .mx-listview-empty { display: none; }
+.lf-grid .td:first-child .td-text { white-space: nowrap; }
+
+// sign-in
+.lf-login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: var(--mxt-space-4); background: var(--mxt-bg); border-top: 8px solid var(--mxt-accent-strong); }
+.lf-login-card { width: 100%; max-width: 420px; background: var(--mxt-surface); border: 1px solid var(--mxt-line); border-radius: var(--mxt-radius); box-shadow: var(--mxt-shadow); padding: var(--mxt-space-8); }
+.lf-login-card h1 { font-size: var(--mxt-fs-xl); font-weight: 600; margin: 0; }
+.lf-login-card .lf-sub { margin: var(--mxt-space-1) 0 var(--mxt-space-6); }
+.lf-login-card .form-group { margin-bottom: var(--mxt-space-4); }
+.lf-login-card .form-group { display: block; }
+.lf-login-card .form-group .control-label { display: block; float: none; width: 100%; padding: 0; margin-bottom: var(--mxt-space-1); }
+.lf-login-card .form-group .form-control { width: 100%; }
+#loginMessage:empty { display: none; }
+.lf-login-card .lf-alert a { color: inherit; text-decoration: underline; }
+.lf-login-card .btn { width: 100%; min-height: 44px; font-weight: 600; }
+
+// dialogs
+.modal-dialog .modal-body, .mx-window-body { padding: var(--mxt-space-4) var(--mxt-space-6) var(--mxt-space-6); }
+.modal-dialog .mx-dataview h3, .mx-window-body h3 { font-size: var(--mxt-fs-lg); font-weight: 600; margin: 0 0 var(--mxt-space-2); }
+.modal-dialog p, .mx-window-body p { margin-bottom: var(--mxt-space-4); }
+
+// loss report: the found item under the facts
+.lf-card > .lf-fact { margin-bottom: var(--mxt-space-4); }
+.lf-card .lf-plainlist .mx-listview-item, .lf-card .lf-plainlist li { border: 0 !important; padding: 0; background: none; }
+// a dialog is as high as its content; Mendix measures it before narrow text has wrapped
+.modal-dialog.mx-window { height: auto !important; max-width: calc(100vw - 32px); }
+.modal-dialog.mx-window > .modal-content { height: auto !important; max-height: calc(100vh - 48px); }
+.modal-dialog.mx-window .mx-dataview-content { overflow: visible; }
+
+// tablet at the counter (768): a narrow menu rail with labels, so the list shows every column without scrolling
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .mx-scrollcontainer:has(> .region-sidebar) { --toggleable-sidebar-width: 88px !important; }
+  .mx-scrollcontainer > .region-sidebar { --sidebar-size: 88px !important; width: 88px !important; }
+  .region-sidebar .mx-navigationtree li > a { flex-direction: column; justify-content: center; align-items: center; gap: 2px; padding: var(--mxt-space-2) 2px !important; height: auto; min-height: 60px; font-size: var(--mxt-fs-xs); line-height: 1.25; text-align: center; white-space: normal; }
+  .region-sidebar .mx-navigationtree li > a .mx-icon-lined { margin: 0 !important; }
+  .region-sidebar .mx-navigationtree, .region-sidebar .mx-navigationtree .navbar-inner, .region-sidebar .mx-navigationtree ul, .region-sidebar .mx-navigationtree li { padding-left: 2px !important; padding-right: 2px !important; margin-left: 0 !important; margin-right: 0 !important; }
+  .region-topbar .mx-name-sidebarToggle3 { display: none; }
+  .lf-page { padding: var(--mxt-space-4); }
+  .lf-card { padding: var(--mxt-space-4); }
+  .lf-grid.widget-datagrid .widget-datagrid-grid { width: 100%; min-width: 0; }
+  .lf-grid.widget-datagrid .td, .lf-grid.widget-datagrid .th { min-width: 0; max-width: none; padding-left: 6px !important; padding-right: 6px !important; }
+  .lf-grid.widget-datagrid .th .column-header { padding: 0; }
+  .lf-grid.widget-datagrid .th .column-header svg { display: none; }
+  .lf-grid.widget-datagrid .td .td-text { overflow-wrap: break-word; }
 }

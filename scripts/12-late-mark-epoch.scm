@@ -1,0 +1,10 @@
+(import (scheme base) (mendix))
+;; Row 12: the browser shifts a stored date by its own zone, a number it leaves alone. KeepUntilEpoch follows KeepUntil on every commit.
+(add-attributes! 'LostFound.Item '((KeepUntilEpoch Long (default "0"))))
+(for-each (lambda (r) (change-member-access! 'LostFound.Item r 'KeepUntilEpoch 'read-only)) '(LostFound.Agent LostFound.Clerk))
+(create-microflow! (folder 'LostFound "Items") '(microflow BCO_Item (parameter Item LostFound.Item) (returns Boolean)
+  (1 change Item (set LostFound.Item.KeepUntilEpoch "dateTimeToEpoch($Item/KeepUntil)"))
+  (2 end "true")))
+(add-event-handler! 'LostFound.Item 'before 'commit 'LostFound.BCO_Item)
+(set-widget-value! (car (reverse (grid-columns (widget 'LostFound.Item_Overview 'itemGrid)))) "columnClass" "if $currentObject/State = LostFound.ENUM_ItemState.Stored and dateTimeToEpoch([%CurrentDateTime%]) - $currentObject/KeepUntilEpoch >= 86400000 then 'lf-late' else ''")
+(list (role-matrix 'LostFound) (diagnostics 'LostFound 'error))

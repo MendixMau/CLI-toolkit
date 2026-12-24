@@ -20,3 +20,5 @@ sources/
 *.bak-autoapprove-install
 .mxtk/
 .claude/.mxtk-permissions-added.json
+run/.work/
+run/logs/

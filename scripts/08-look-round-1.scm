@@ -1,0 +1,10 @@
+(import (scheme base) (mendix))
+;; Row 08, look round 1: no message box after a success (the page shows the new state, the history line and the next step), money with two decimals
+(define flows (filter (lambda (m) (pair? (select m (selector Microflow (descendant Microflows$ShowMessageAction))))) (documents 'Microflow 'LostFound)))
+(for-each (lambda (m)
+    (for-each (lambda (a) (remove-step! m (parent a))) (select m (selector Microflow (descendant Microflows$ShowMessageAction)))))
+  flows)
+(define fee-col (car (filter (lambda (c) (equal? "right" (property (widget-value c "alignment") 'primitiveValue))) (reverse (grid-columns (widget 'LostFound.Category_Overview 'categoryGrid))))))
+(set-widget-value! fee-col "showContentAs" "dynamicText")
+(set-widget-value! fee-col "dynamicText" "{1}" '(format LostFound.Category.BaseFee (decimal-precision 2)))
+(list (map qualified-name flows) (length (select 'LostFound (selector Module (descendant Microflows$ShowMessageAction)))) (microflow-view 'LostFound.ACT_Item_Receive) (diagnostics 'LostFound 'error))

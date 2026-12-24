@@ -1,0 +1,12 @@
+(import (scheme base) (mendix))
+;; Row 09, journey run 1: a changed search text or filter re-reads the list
+(create-microflow! (folder 'LostFound "Items") '(microflow ACT_ItemFilter_Apply (parameter ItemFilter LostFound.ItemFilter) (1 change ItemFilter (refresh)) (2 end)))
+(create-microflow! (folder 'LostFound "Reports") '(microflow ACT_ReportFilter_Apply (parameter ReportFilter LostFound.ReportFilter) (1 change ReportFilter (refresh)) (2 end)))
+(for-each (lambda (m) (allow! m '(LostFound.Agent LostFound.Clerk LostFound.Supervisor))) '(LostFound.ACT_ItemFilter_Apply LostFound.ACT_ReportFilter_Apply))
+(define item-apply (microflow-action 'LostFound.ACT_ItemFilter_Apply '(ItemFilter (list-row filterView))))
+(define report-apply (microflow-action 'LostFound.ACT_ReportFilter_Apply '(ReportFilter (list-row filterView))))
+(for-each (lambda (n) (set-widget! (widget 'LostFound.Item_Overview n) (list 'onChangeAction item-apply))) '(searchInput overdueCheck toMyDeskCheck))
+(for-each (lambda (n) (set-widget-value! (widget 'LostFound.Item_Overview n) "onChangeEvent" item-apply)) '(stateFilter categoryFilter deskFilter))
+(set-widget! (widget 'LostFound.Report_Overview 'searchInput) (list 'onChangeAction report-apply))
+(set-widget-value! (widget 'LostFound.Report_Overview 'stateFilter) "onChangeEvent" report-apply)
+(diagnostics 'LostFound 'error)
