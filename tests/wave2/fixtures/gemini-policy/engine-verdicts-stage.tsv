@@ -1,0 +1,21 @@
+# @google/gemini-cli-core 0.74.1, PolicyEngine.check on run_shell_command, 2026-12-23; load errors: 0; debug lines left out
+# columns: wanted (allow = no deny), engine verdict, command as JSON. The rule judged:
+# commandRegex = '''git (add (-A|--all|\.|-A \.|--all \.)"|commit (--all|-[qsv]*a[qsvm]*)[\s"])'''
+deny	deny	"git add -A"
+deny	deny	"git add --all"
+deny	deny	"git add ."
+deny	deny	"git add -A ."
+deny	deny	"git add -A; git commit -qm \"Speed trial report\""
+deny	deny	"cd app && git add -A && git commit -m x"
+deny	deny	"git commit -am \"x\""
+deny	deny	"git commit -qam \"Report: exact stop time\""
+deny	deny	"git commit -a"
+deny	deny	"git commit --all -m x"
+allow	ask_user	"git add -A app scripts docs tests"
+allow	ask_user	"git add ./a.md"
+allow	ask_user	"git add .gitignore README.md app"
+allow	ask_user	"git add -- a.md && git commit -m \"x\" -- a.md"
+allow	ask_user	"git commit --amend --no-edit"
+allow	ask_user	"git commit -m \"never git add -A\" -- a.md"
+allow	ask_user	"git commit -q -m \"use -a here\""
+allow	ask_user	"git restore --staged ."
