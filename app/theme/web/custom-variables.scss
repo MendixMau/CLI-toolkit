@@ -1,23 +1,65 @@
 // Theme options
 $brand-logo: false;
-$font-family-import: false;
+$font-family-import: "./resources/fonts/open-sans/open-sans.css";
 $form-input-style: default;
 $btn-bordered: false; // Default value false, set to true if you want this effect
 
+// design tokens, the same names and values as design/ds.css
+:root {
+  --brand: #0f5c63;
+  --brand-dark: #0a454b;
+  --brand-soft: #e3f0f1;
+  --ink: #17242b;
+  --ink-2: #4a5b64;
+  --line: #d6dee2;
+  --control: #75868f;
+  --surface: #ffffff;
+  --canvas: #f3f6f7;
+  --focus: #1b7f89;
+  --neutral-bg: #eef2f4;
+  --neutral-fg: #3d4d56;
+  --info-bg: #dfecfa;
+  --info-fg: #1a4b84;
+  --success-bg: #dcf1e3;
+  --success-fg: #1c5e36;
+  --warning-bg: #fdf0cf;
+  --warning-fg: #7a4a06;
+  --danger-bg: #fbe1df;
+  --danger-fg: #8f1f17;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --text-xl: 26px;
+  --text-score: 44px;
+  --radius: 8px;
+  --radius-pill: 999px;
+  --shadow: 0 1px 2px rgba(23,36,43,.08);
+  --tap: 48px;
+  --font: "Open Sans",system-ui,sans-serif;
+}
+
 :root {
   /* Brand Colors */
-  --brand-primary: #0f5c63;
-  --brand-success: #1c5e36;
-  --brand-warning: #7a4a06;
-  --brand-danger: #8f1f17;
+  --brand-primary: var(--brand);
+  --brand-success: var(--success-fg);
+  --brand-warning: var(--warning-fg);
+  --brand-danger: var(--danger-fg);
   --brand-default: color-mix(in srgb, var(--brand-primary) 10%, #e7e7e9);
   --gray: #B8BABF;
-  --font-color-default: #17242b;
-  --bg-color: #f3f6f7;
-  --topbar-bg: #0f5c63;
-  --sidebar-bg: #0a454b;
-  --border-color-default: #d6dee2;
-  --font-size-default: 16px;
+  --font-color-default: var(--ink);
+  --bg-color: var(--canvas);
+  --topbar-bg: var(--brand);
+  --sidebar-bg: var(--brand-dark);
+  --border-color-default: var(--line);
+  --font-size-default: var(--text-md);
+  --font-family-base: var(--font);
 
 //   /* Hover Color Variants */
 //   --brand-default-hover: var(--brand-default-100);

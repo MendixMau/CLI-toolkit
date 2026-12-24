@@ -65,7 +65,7 @@ flow ACT_Sample_Save(Form Inspections.SampleForm)
     change S ProductName=$Product; TestType=$Form/TestType; TakenAt=$Form/TakenAt !commit !refresh
   change I !refresh
   close-page
-flow ACT_Sample_HandIn(Sample Inspections.Sample)
+flow ACT_Sample_HandIn(Sample Inspections.Sample, View Inspections.SampleView)
   roles Inspector Lead
   // no Mutex here: a slow laboratory must not stop others
   call S:Inspections.Sample = Inspections.SUB_Sample_LockRow Sample=$Sample
@@ -78,7 +78,8 @@ flow ACT_Sample_HandIn(Sample Inspections.Sample)
     May := $Mine and $I/State = #InspectionState.InProgress
   elif $S/State = #SampleState.Failed
     May := ($Mine or $Lead) and ($I/State = #InspectionState.InProgress or $I/State = #InspectionState.Submitted)
-  if not($May)
+  // what the screen showed: a second press, or a second user, must not hand in the outcome of the first press again
+  if not($May) or $View/Seen != getKey($S/State) + ' ' + $S/RequestId
     call Core.SUB_SayChanged
     return
   if $S/State = #SampleState.Rejected
@@ -116,7 +117,7 @@ flow DS_SampleView(Sample Inspections.Sample) : Inspections.SampleView
   var HandIn Boolean = (($S/State = #SampleState.NewSample or $S/State = #SampleState.Rejected) and $Mine and $Prog) or ($S/State = #SampleState.Failed and ($Mine or $Lead) and $Live)
   var Title String = if $S/State = #SampleState.NewSample then 'Next: hand the sample in' else if $S/State = #SampleState.Sent then 'The laboratory is testing' else if $S/State = #SampleState.Retry then 'The app tries again by itself' else if $S/State = #SampleState.Failed then 'Next: hand the sample in again' else if $S/State = #SampleState.Rejected then 'Next: correct the sample and hand it in again' else if $S/State = #SampleState.Completed then 'The result is in: ' + (if $S/Result = empty then '' else getKey($S/Result)) else 'This sample is cancelled'
   var Detail String = if $S/State = #SampleState.NewSample then 'The inspection cannot be submitted while a sample is new.' else if $S/State = #SampleState.Sent then 'The result comes with the next synchronisation.' else if $S/State = #SampleState.Retry then 'Attempt ' + toString($S/Attempts) + ' of 4 failed. Synchronise to try now.' else if $S/State = #SampleState.Failed then 'Four attempts failed.' else if $S/State = #SampleState.Rejected then (if $S/LastError = empty then '' else $S/LastError) else if $S/State = #SampleState.Cancelled then (if $S/CancelReason = empty then '' else $S/CancelReason) else (if $S/Result = #SampleResult.FAIL then 'It takes 10 points off the final score.' else 'It does not change the score.')
-  create F = Inspections.SampleView SampleView_Sample=$S; CanHandIn=$HandIn; CanCorrect=($S/State = #SampleState.NewSample or $S/State = #SampleState.Rejected) and $Mine and $Prog; CanCancel=($S/State = #SampleState.NewSample or $S/State = #SampleState.Retry or $S/State = #SampleState.Failed or $S/State = #SampleState.Rejected) and ($Mine or $Lead) and $Live; NextTitle=$Title; NextDetail=$Detail; HandInCaption=if $S/State = #SampleState.NewSample then 'Hand in' else 'Hand in again'
+  create F = Inspections.SampleView SampleView_Sample=$S; Seen=getKey($S/State) + ' ' + $S/RequestId; CanHandIn=$HandIn; CanCorrect=($S/State = #SampleState.NewSample or $S/State = #SampleState.Rejected) and $Mine and $Prog; CanCancel=($S/State = #SampleState.NewSample or $S/State = #SampleState.Retry or $S/State = #SampleState.Failed or $S/State = #SampleState.Rejected) and ($Mine or $Lead) and $Live; NextTitle=$Title; NextDetail=$Detail; HandInCaption=if $S/State = #SampleState.NewSample then 'Hand in' else 'Hand in again'
   return $F
 folder Inspections Laboratory
 flow DS_Sample_Now(Sample Inspections.Sample) : Inspections.Sample

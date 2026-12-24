@@ -22,4 +22,9 @@ F='Core.EstablishmentForm.'
 o+=p.out(p.dv(pp(('Form','Core.EstablishmentForm')),p.t('{1}',TX('Title'),mode='h2',name='heading'),f'(text-box nameBox {F}Name "Name")',f'(text-box addressBox {F}Address "Address")',f'(combo-box typeBox {F}EstType (label "Type"))',f'(radio-buttons riskBox {F}RiskClass "Risk class")',f'(radio-buttons sizeBox {F}Size "Size")',foot=[p.btn('Save',mf('Core.ACT_Establishment_Save',Form=PP('Form')),'primary'),p.btn('Cancel',CLOSE)]))
 p=Page('Core.ContactLink_Edit','Establishments','Link a contact',[('Form','Core.ContactLinkForm')],['Admin'],popup=True)
 o+=p.out(p.dv(pp(('Form','Core.ContactLinkForm')),p.t('Link a contact',mode='h2',name='heading'),p.t('{1}',TX('EstablishmentLabel'),cls='sp-sub'),'(combo-box contactBox Core.ContactLinkForm_Contact Core.UserProfile.FullName (label "Business contact"))',foot=[p.btn('Link',mf('Core.ACT_ContactLink_Save',Form=PP('Form')),'primary'),p.btn('Cancel',CLOSE)]))
+o+=f'''(define distf (add-pluggable-widget! (widget-value (widget 'Core.Establishment_Overview 'establishmentGrid) "filtersPlaceholder") "com.mendix.widget.web.datagridtextfilter.DatagridTextFilter" 'districtFilter))
+(set-widget-value! distf "attrChoice" "linked")
+(set-widget-value! distf "placeholder" "District")
+'''
+o+=pa('(add-widget-object! (widget-value distf "attributes"))','attribute',DIS)+'\n'
 print(o)

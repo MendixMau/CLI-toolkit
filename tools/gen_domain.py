@@ -102,7 +102,7 @@ ents=[
  ent('SampleForm',[('Title',t200),('ProductName','String unlimited'),('TestType','E:'+I+'ENUM_TestType'),('TakenAt','date')],1),
  ent('ExtensionForm',[('RequestedDeadline','date'),('Reason','String unlimited'),('Hint',L)],1),
  ent('InspectionView',[('Title','String 500'),('Subtitle','String 500'),('NextTitle',L),('NextDetail',L),('AnsweredCount','int0'),('QuestionCount','int0'),('ScoreLabel',t200),('ScoreText',t200),('RatingText',t200),('ScoreNote',L)]+[(x,'bool') for x in('CanStart','CanSubmit','CanApprove','CanReturn','CanCancel','CanPlan','CanSample','CanAnswer','CanPenalty','ShowScore','ShowSamples','ShowPenalty','ShowPeople','ShowActions','ShowChecklist','ForContact')],1),
- ent('SampleView',[('NextTitle',L),('NextDetail',L)]+[(x,'bool') for x in('CanHandIn','CanCorrect','CanCancel')]+[('HandInCaption',t200)],1),
+ ent('SampleView',[('NextTitle',L),('NextDetail',L)]+[(x,'bool') for x in('CanHandIn','CanCorrect','CanCancel')]+[('HandInCaption',t200),('Seen',t200)],1),
  ent('ActionView',[('NextTitle',L),('NextDetail',L)]+[(x,'bool') for x in('CanReport','CanVerify','CanAsk','CanDecide','HasRequest','ShowDecider')],1),
  ent('ChecklistView',[('NextTitle',L),('NextDetail',L),('CanEdit','bool'),('CanActivate','bool'),('CanStartDraft','bool')],1),
  ent('LabAnswer',[('HttpStatus','Integer'),('Outcome','E:'+I+'ENUM_LabOutcome'),('LabReference',t200),('Detail','String unlimited'),('LastSequence','Long')],1),

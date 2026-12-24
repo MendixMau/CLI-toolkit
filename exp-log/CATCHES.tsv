@@ -3,3 +3,8 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-24T18:06:22Z	LOOK Core	date entry shows m/d/yyyy, ambiguous	medium	pending
 2026-12-24T18:06:22Z	LOOK Core	pop-up content touches the window edge	minor	pending
 2026-12-24T18:23:39Z	journey T-02	a detail page reopened after somebody else's change shows the cached old record	serious	pending
+2026-12-24T18:56:04Z	rules review	the next-step text told inspectors and contacts that a Draft or Proposed penalty exists (BR-03)	serious	pending
+2026-12-24T18:56:04Z	rules review	a second Hand in press after a rejection made a second call with a new request id (BR-51)	serious	pending
+2026-12-24T18:56:04Z	rules review	establishments list had no district filter (SC-03)	medium	pending
+2026-12-24T18:56:04Z	rules review	removing a checklist question could not notice somebody else's change (BR-50)	medium	pending
+2026-12-24T18:59:45Z	journey T-05	the date entry of a holiday refused yyyy-MM-dd and expected m/d/yyyy: the page missed an earlier fix	serious	pending

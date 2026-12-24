@@ -108,6 +108,7 @@
 (put-flow! 'Inspections "Laboratory" 'Inspections.ACT_Sample_HandIn
   '(microflow Inspections.ACT_Sample_HandIn
     (parameter Sample Inspections.Sample)
+    (parameter View Inspections.SampleView)
     (1 call Inspections.SUB_Sample_LockRow (Sample "$Sample") (result S))
     (2 retrieve I0 (over S Inspections.Sample_Inspection))
     (3 retrieve I (from Inspections.Inspection) (where "[id = $I0]") (first))
@@ -119,7 +120,7 @@
     (10 decision "$S/State = Inspections.ENUM_SampleState.Failed" (true 11) (false 7))
     (11 change-variable May "($Mine or $Lead) and ($I/State = Inspections.ENUM_InspectionState.InProgress or $I/State = Inspections.ENUM_InspectionState.Submitted)" (goto 7))
     (7 merge)
-    (13 decision "not($May)" (true 14) (false 12))
+    (13 decision "not($May) or $View/Seen != getKey($S/State) + ' ' + $S/RequestId" (true 14) (false 12))
     (14 call Core.SUB_SayChanged)
     (15 end)
     (12 merge)
@@ -171,7 +172,7 @@
     (7 create-variable HandIn Boolean "(($S/State = Inspections.ENUM_SampleState.NewSample or $S/State = Inspections.ENUM_SampleState.Rejected) and $Mine and $Prog) or ($S/State = Inspections.ENUM_SampleState.Failed and ($Mine or $Lead) and $Live)")
     (8 create-variable Title String "if $S/State = Inspections.ENUM_SampleState.NewSample then 'Next: hand the sample in' else if $S/State = Inspections.ENUM_SampleState.Sent then 'The laboratory is testing' else if $S/State = Inspections.ENUM_SampleState.Retry then 'The app tries again by itself' else if $S/State = Inspections.ENUM_SampleState.Failed then 'Next: hand the sample in again' else if $S/State = Inspections.ENUM_SampleState.Rejected then 'Next: correct the sample and hand it in again' else if $S/State = Inspections.ENUM_SampleState.Completed then 'The result is in: ' + (if $S/Result = empty then '' else getKey($S/Result)) else 'This sample is cancelled'")
     (9 create-variable Detail String "if $S/State = Inspections.ENUM_SampleState.NewSample then 'The inspection cannot be submitted while a sample is new.' else if $S/State = Inspections.ENUM_SampleState.Sent then 'The result comes with the next synchronisation.' else if $S/State = Inspections.ENUM_SampleState.Retry then 'Attempt ' + toString($S/Attempts) + ' of 4 failed. Synchronise to try now.' else if $S/State = Inspections.ENUM_SampleState.Failed then 'Four attempts failed.' else if $S/State = Inspections.ENUM_SampleState.Rejected then (if $S/LastError = empty then '' else $S/LastError) else if $S/State = Inspections.ENUM_SampleState.Cancelled then (if $S/CancelReason = empty then '' else $S/CancelReason) else (if $S/Result = Inspections.ENUM_SampleResult.FAIL then 'It takes 10 points off the final score.' else 'It does not change the score.')")
-    (10 create F Inspections.SampleView (set Inspections.SampleView_Sample "$S") (set Inspections.SampleView.CanHandIn "$HandIn") (set Inspections.SampleView.CanCorrect "($S/State = Inspections.ENUM_SampleState.NewSample or $S/State = Inspections.ENUM_SampleState.Rejected) and $Mine and $Prog") (set Inspections.SampleView.CanCancel "($S/State = Inspections.ENUM_SampleState.NewSample or $S/State = Inspections.ENUM_SampleState.Retry or $S/State = Inspections.ENUM_SampleState.Failed or $S/State = Inspections.ENUM_SampleState.Rejected) and ($Mine or $Lead) and $Live") (set Inspections.SampleView.NextTitle "$Title") (set Inspections.SampleView.NextDetail "$Detail") (set Inspections.SampleView.HandInCaption "if $S/State = Inspections.ENUM_SampleState.NewSample then 'Hand in' else 'Hand in again'"))
+    (10 create F Inspections.SampleView (set Inspections.SampleView_Sample "$S") (set Inspections.SampleView.Seen "getKey($S/State) + ' ' + $S/RequestId") (set Inspections.SampleView.CanHandIn "$HandIn") (set Inspections.SampleView.CanCorrect "($S/State = Inspections.ENUM_SampleState.NewSample or $S/State = Inspections.ENUM_SampleState.Rejected) and $Mine and $Prog") (set Inspections.SampleView.CanCancel "($S/State = Inspections.ENUM_SampleState.NewSample or $S/State = Inspections.ENUM_SampleState.Retry or $S/State = Inspections.ENUM_SampleState.Failed or $S/State = Inspections.ENUM_SampleState.Rejected) and ($Mine or $Lead) and $Live") (set Inspections.SampleView.NextTitle "$Title") (set Inspections.SampleView.NextDetail "$Detail") (set Inspections.SampleView.HandInCaption "if $S/State = Inspections.ENUM_SampleState.NewSample then 'Hand in' else 'Hand in again'"))
     (11 end "$F")))
 (set-allowed-roles! 'Inspections.DS_SampleView '(Inspections.Inspector Inspections.Lead Inspections.Legal Inspections.Auditor))
 (put-flow! 'Inspections "Laboratory" 'Inspections.DS_Sample_Now

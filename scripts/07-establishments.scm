@@ -290,6 +290,10 @@
 (for-each (lambda (d) (transform! d (lambda (x) (with x 'labelWidth 0)))) (select 'Core.ContactLink_Edit (selector Pages$Page (descendant Pages$DataView))))
 (for-each (lambda (d) (transform! d (lambda (x) (with x 'formattingInfo (list 'Pages$FormattingInfo '(dateFormat Custom) (list 'customDateFormat (if (string-contains (symbol->string (string->symbol (property d 'name))) "Time") "yyyy-MM-dd HH:mm" "yyyy-MM-dd"))))))) (select 'Core.ContactLink_Edit (selector Pages$Page (descendant Pages$DatePicker))))
 (set-allowed-roles! (ref 'Core.ContactLink_Edit 'Page) '(Core.Admin))
+(define distf (add-pluggable-widget! (widget-value (widget 'Core.Establishment_Overview 'establishmentGrid) "filtersPlaceholder") "com.mendix.widget.web.datagridtextfilter.DatagridTextFilter" 'districtFilter))
+(set-widget-value! distf "attrChoice" "linked")
+(set-widget-value! distf "placeholder" "District")
+(path-attr! (add-widget-object! (widget-value distf "attributes")) "attribute" '((Core.Establishment_District Core.District)) 'Core.District.Name)
 
 
 (list 'errors (map (lambda (m) (length (diagnostics m 'error))) '(Core Inspections Enforcement)))

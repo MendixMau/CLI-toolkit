@@ -360,5 +360,6 @@
    "id": "BR-52",
    "sourceRef": "sources/SPEC.md BR-52"
   }
- ]
+ ],
+ "businessInvariants": []
 }

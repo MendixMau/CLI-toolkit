@@ -186,5 +186,6 @@
    "id": "BR-26",
    "sourceRef": "sources/SPEC.md BR-26"
   }
- ]
+ ],
+ "businessInvariants": []
 }

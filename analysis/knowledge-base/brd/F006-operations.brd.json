@@ -227,5 +227,6 @@
    "id": "BR-51",
    "sourceRef": "sources/SPEC.md BR-51"
   }
- ]
+ ],
+ "businessInvariants": []
 }

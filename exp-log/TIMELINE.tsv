@@ -4,3 +4,9 @@ start	end	step	note
 2026-12-24T17:42:04Z	2026-12-24T17:51:03Z	stage 2	6 BRDs, 65 criteria, process map; gate PASS
 2026-12-24T17:44:46Z	2026-12-24T17:51:03Z	stage 3	31 wireframes, design system, blueprint, fit-gap; gate PASS, prototype LOOK by a reviewer running
 2026-12-24T17:48:30Z	2026-12-24T17:51:03Z	stage 4	36-row plan, coverage 0 unclaimed, brief Core; gate PASS
+2026-12-24T17:51:03Z	2026-12-24T18:06:00Z	stage 5 Core	rows 01-10 and Core pages; check gate 0 errors; looks
+2026-12-24T18:06:00Z	2026-12-24T18:15:21Z	stage 5 Inspections, Enforcement	rows 13-29, testflows 4 of 4; check gate 0 errors
+2026-12-24T18:18:00Z	2026-12-24T18:42:00Z	journeys, first runs	26 journeys written and run; stale detail page fixed
+2026-12-24T18:43:00Z	2026-12-24T18:49:30Z	journeys on fresh data	T-39 T-34 T-36 T-01: 33 PASS, 0 FAIL
+2026-12-24T18:43:30Z	2026-12-24T18:48:00Z	rules and security review	independent agent, 6 findings, 0 false
+2026-12-24T18:48:00Z	2026-12-24T18:51:00Z	review fixes	4 app faults fixed, check gate 0 errors

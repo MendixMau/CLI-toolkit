@@ -127,23 +127,26 @@ flow ACT_Question_Save(Form Inspections.QuestionForm)
   change V LastEditedBy=$Actor !commit !refresh
   call Core.SUB_Audit Kind=#RecordKind.ChecklistVersion; Number=toString($V/VersionNo); EventName='Draft changed'; OldState=''; NewState=''; Detail=(if $Q0 = empty then 'Added ' else 'Changed ') + $Code
   close-page
-flow ACT_Question_Remove(Question Inspections.Question)
+flow ACT_Question_Remove(Form Inspections.QuestionForm)
   roles Admin
   call Core.SUB_Lock
   call Admin = Inspections.SUB_IsAdmin
   call Actor = Core.SUB_Actor
-  db Q = Inspections.Question[id = $Question] first
-  if $Q = empty or not($Admin)
+  // the form holds the version that was read when it opened
+  rel Q0 = $Form/QuestionForm_Question
+  db Q = Inspections.Question[id = $Q0] first
+  if $Q0 = empty or $Q = empty or not($Admin)
     call Core.SUB_SayChanged
     return
   rel V0 = $Q/Question_ChecklistVersion
   db V = Inspections.ChecklistVersion[id = $V0] first
-  if $V/State != #ChecklistState.Draft or $Q/Version != $Question/Version
+  if $V/State != #ChecklistState.Draft or $Q/Version != $Form/BaseVersion
     call Core.SUB_SayChanged
     return
   call Core.SUB_Audit Kind=#RecordKind.ChecklistVersion; Number=toString($V/VersionNo); EventName='Draft changed'; OldState=''; NewState=''; Detail='Removed ' + $Q/Code
   delete Q (refresh)
   change V LastEditedBy=$Actor !commit !refresh
+  close-page
 folder Inspections Checklists
 flow DS_ChecklistVersion_Now(ChecklistVersion Inspections.ChecklistVersion) : Inspections.ChecklistVersion
   roles Auditor Admin

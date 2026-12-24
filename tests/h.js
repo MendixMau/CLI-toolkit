@@ -27,6 +27,8 @@ const options = async (p, w) => { const x = (await scope(p)).locator(`.mx-name-$
 const text = async p => (await scope(p)).innerText();
 const body = p => p.locator('.sp-page').first().innerText();
 const menu = async (p, c) => { await L.closeDialogs(p).catch(() => {}); await L.menu(p, c); await idle(p); };
+// rows that match re, read again for up to 6 seconds until every one satisfies the filter (a grid shows its old rows while it filters)
+const filtered = async (p, re, ok_) => { let t = []; for (let i = 0; i < 20; i++) { t = await rows(p, re).allInnerTexts(); if (t.length && t.every(ok_)) break; await p.waitForTimeout(300); } return t; };
 const rows = (p, t) => p.locator('.widget-datagrid [role=row]:visible, .sp-row:visible').filter({ hasText: t });
 const row = async (p, t) => { const r = rows(p, t).first(); await r.waitFor(); if (await r.locator('[role=gridcell]').count()) await r.locator('[role=gridcell]').first().click(); else await r.click(); await idle(p); };
 const search = async (p, w, v) => { const i = p.locator(`.mx-name-${w} input`).first(); await i.fill(v); await p.waitForTimeout(900); await idle(p); };
@@ -80,4 +82,4 @@ async function made(name, { nc = {}, upto = 'Approved', lead = 'celia', insp = [
 }
 async function audit(p, number, who) { await menu(p, 'Audit trail'); await search(p, 'auditGridSearch', number); return rows(p, number).allInnerTexts().then(a => a.map(x => x.replace(/\s*\n\s*/g, ' | '))); }
 async function daily(p, date) { await menu(p, 'Daily processing'); await fill(p, 'processingBox', iso(date)); await click(p, 'Run daily processing'); await p.locator('.mx-name-resultPart').waitFor(); return { overdue: +await tile(p, 'Actions became overdue'), lapsed: +await tile(p, 'Extension requests lapsed'), late: +await tile(p, 'Penalties became late'), planned: +await tile(p, 'Inspections planned') }; }
-module.exports = { NORTH, TOMAS, L, MOCK, day, iso, show, isWork, toWork, addWork, T, W0, ok, eq, has, hasNot, idle, btn, click, canSee, fill, val, radio, pick, options, text, body, menu, rows, row, search, msg, refused, field, badge, kv, tile, next, mock, as, bye, byeAll, newEstablishment, openEst, plan, numberOf, openInsp, openAction, openPenalty, answer, addSample, made, audit, daily, scope };
+module.exports = { filtered, NORTH, TOMAS, L, MOCK, day, iso, show, isWork, toWork, addWork, T, W0, ok, eq, has, hasNot, idle, btn, click, canSee, fill, val, radio, pick, options, text, body, menu, rows, row, search, msg, refused, field, badge, kv, tile, next, mock, as, bye, byeAll, newEstablishment, openEst, plan, numberOf, openInsp, openAction, openPenalty, answer, addSample, made, audit, daily, scope };

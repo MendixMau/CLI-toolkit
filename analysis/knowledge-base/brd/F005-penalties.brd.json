@@ -158,5 +158,37 @@
    "id": "BR-39",
    "sourceRef": "sources/SPEC.md BR-39"
   }
+ ],
+ "businessInvariants": [
+  {
+   "id": "INV-5",
+   "rule": "An inspection has at most one penalty that is not Cancelled",
+   "kind": "unique",
+   "entity": "Inspections.Penalty",
+   "writeActions": [
+    {
+     "action": "Enforcement.ACT_Penalty_Create",
+     "effect": "delta"
+    }
+   ],
+   "where": "State != 'Cancelled'",
+   "per": "Inspections.Penalty_Inspection"
+  },
+  {
+   "id": "INV-6",
+   "rule": "A Settled or Cancelled penalty never changes",
+   "kind": "final-state",
+   "entity": "Inspections.Penalty",
+   "writeActions": [
+    {
+     "action": "Enforcement.ACT_Penalty_Settle",
+     "effect": "delta"
+    }
+   ],
+   "finalStates": [
+    "Settled",
+    "Cancelled"
+   ]
+  }
  ]
 }

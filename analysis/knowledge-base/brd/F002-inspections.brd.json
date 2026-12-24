@@ -301,5 +301,55 @@
    "id": "BR-24",
    "sourceRef": "sources/SPEC.md BR-24"
   }
+ ],
+ "businessInvariants": [
+  {
+   "id": "INV-1",
+   "rule": "An establishment has at most one inspection that is Planned, In progress or Submitted (BR-10)",
+   "kind": "unique",
+   "entity": "Inspections.Inspection",
+   "writeActions": [
+    {
+     "action": "Inspections.ACT_Plan_Save",
+     "effect": "delta"
+    },
+    {
+     "action": "Inspections.ACT_Inspection_Approve",
+     "effect": "delta"
+    },
+    {
+     "action": "Enforcement.ACT_Daily_Run",
+     "effect": "delta"
+    }
+   ],
+   "where": "State = 'Planned' or State = 'InProgress' or State = 'Submitted'",
+   "per": "Inspections.Inspection_Establishment"
+  },
+  {
+   "id": "INV-2",
+   "rule": "At most one checklist version is Active",
+   "kind": "unique",
+   "entity": "Inspections.ChecklistVersion",
+   "writeActions": [
+    {
+     "action": "Inspections.ACT_Checklist_Activate",
+     "effect": "delta"
+    }
+   ],
+   "where": "State = 'Active'"
+  },
+  {
+   "id": "INV-3",
+   "rule": "At most one checklist version is a Draft",
+   "kind": "unique",
+   "entity": "Inspections.ChecklistVersion",
+   "writeActions": [
+    {
+     "action": "Inspections.ACT_Checklist_StartDraft",
+     "effect": "delta"
+    }
+   ],
+   "where": "State = 'Draft'"
+  }
  ]
 }

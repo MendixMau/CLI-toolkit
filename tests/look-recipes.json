@@ -1,0 +1,20 @@
+{ "dateFormat": "\\b\\d{1,2}/\\d{1,2}/\\d{4}\\b",
+  "pages": {
+    "Core.Conflict_Declare": { "roles": ["tomas"], "steps": [ {"go": "conflicts"}, {"click": "btnDeclareAConflict"} ] },
+    "Core.Conflict_End": { "roles": ["wanda"], "steps": [ {"go": "conflicts"}, {"click": "endConflict"} ] },
+    "Core.ContactLink_Edit": { "roles": ["wanda"], "steps": [ {"go": "establishments"}, {"row": ["establishmentGrid", "E-002"]}, {"click": "btnLinkAContact"} ] },
+    "Core.Establishment_Edit": { "roles": ["amara"], "steps": [ {"go": "establishments"}, {"click": "btnNewEstablishment"} ] },
+    "Core.Establishment_View": { "steps": [ {"go": "establishments"}, {"first": "establishmentGrid"} ] },
+    "Enforcement.Penalty_Edit": { "roles": ["fenna"], "steps": [ {"go": "inspections"}, {"row": ["inspectionGrid", "I-0004"]}, {"click": "createPenalty"} ] },
+    "Enforcement.Penalty_View": { "steps": [ {"go": "penalties"}, {"first": "penaltyGrid"} ] },
+    "Enforcement.Penalty_Settle": { "roles": ["fenna"], "steps": [ {"go": "penalties"}, {"row": ["penaltyGrid", "P-0003"]}, {"click": "btnSettle"} ] },
+    "Inspections.Action_View": { "steps": [ {"go": "actions"}, {"first": "actionGrid"} ] },
+    "Inspections.Extension_Ask": { "roles": ["oliver"], "steps": [ {"go": "actions"}, {"row": ["actionGrid", "A-0005"]}, {"click": "btnAskForAnExtension"} ] },
+    "Inspections.Checklist_View": { "steps": [ {"go": "checklists"}, {"first": "versionGrid"} ] },
+    "Inspections.Question_Edit": { "roles": ["wanda"], "steps": [ {"go": "checklists"}, {"row": ["versionGrid", "Draft"]}, {"click": "btnAddQuestion"} ] },
+    "Inspections.Inspection_Plan": { "roles": ["amara"], "steps": [ {"go": "inspections"}, {"click": "btnPlanInspection"} ] },
+    "Inspections.Inspection_View": { "steps": [ {"go": "inspections"}, {"first": "inspectionGrid"} ] },
+    "Inspections.Reason_Popup": { "roles": ["celia"], "steps": [ {"go": "inspections"}, {"row": ["inspectionGrid", "I-0007"]}, {"click": "btnReturn"} ] },
+    "Inspections.Sample_Edit": { "roles": ["tomas"], "steps": [ {"go": "inspections"}, {"row": ["inspectionGrid", "I-0008"]}, {"click": "btnAddSample"} ] },
+    "Inspections.Sample_View": { "roles": ["tomas", "celia", "selma"], "steps": [ {"go": "inspections"}, {"row": ["inspectionGrid", "I-0008"]}, {"first": "sampleGrid"} ] }
+  } }

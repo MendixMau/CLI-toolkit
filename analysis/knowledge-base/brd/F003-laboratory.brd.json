@@ -167,5 +167,19 @@
    "id": "BR-34",
    "sourceRef": "sources/SPEC.md BR-34"
   }
+ ],
+ "businessInvariants": [
+  {
+   "id": "INV-4",
+   "rule": "A sample is handed in once per press; every call for one hand-in carries one request id (BR-51)",
+   "kind": "custom",
+   "entity": "Inspections.Sample",
+   "writeActions": [
+    {
+     "action": "Inspections.ACT_Sample_HandIn",
+     "effect": "delta"
+    }
+   ]
+  }
  ]
 }
