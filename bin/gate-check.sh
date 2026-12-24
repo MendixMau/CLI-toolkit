@@ -2517,13 +2517,16 @@ test_surface_hit() {
 # Prints "OK|<suite n/n, ...>" when it passes. Producers: STAGE6-CLOSE.md's pre-judge line (the same skill section),
 # TEST-PLAN.md (Stage 5 start), tests/results.jsonl (tests/lib.js), demo-coverage.txt (bin/demo-coverage.js).
 stage6_proof_check() {
-  local close="$1" py
+  local close="$1" py plan
   . "$TOOLKIT_DIR/bin/lib/portable.sh"
+  . "$TOOLKIT_DIR/bin/lib/test-plan.sh"
+  plan="$(mxtk_test_plan_file "$PROJECT_DIR")" || plan="$MXTK_TEST_PLAN"
   py="$(resolve_py)" || { echo "PENDING|Stage 6 proof not read (no Python 3 found — cannot evaluate, which is not a pass)"; return; }
-  "$py" - "$(native_path "$close")" "$(native_path "$PROJECT_DIR/docs/progress")" "$(native_path "$PROJECT_DIR/tests/results.jsonl")" "${2:-}" "$(native_path "${REGISTER:-}")" <<'PYEOF'
+  "$py" - "$(native_path "$close")" "$(native_path "$PROJECT_DIR/docs/progress")" "$(native_path "$PROJECT_DIR/tests/results.jsonl")" "${2:-}" "$(native_path "${REGISTER:-}")" \
+    "$(native_path "$PROJECT_DIR/$plan")" <<'PYEOF'
 import sys, re, json, os, subprocess
 from datetime import datetime
-close, prog, results, mode, register = sys.argv[1:6]
+close, prog, results, mode, register, plan = sys.argv[1:7]
 def out(kind, msg):
     print(kind + "|" + msg)
     sys.exit(0)
@@ -2564,7 +2567,7 @@ def plan_kinds():
     with an Id column only, kind "other" (field build, 2026-12-23: 13 of 101 planned tests stood in such a table)."""
     kinds, h = {}, None   # rows marked "N/A <reason>" (mendixcli-app-rules.md) are left out and counted in na
     bare = lambda x: x.strip(" \t`*")
-    for ln in rd(os.path.join(prog, "TEST-PLAN.md")).splitlines():
+    for ln in rd(plan).splitlines():
         if not ln.lstrip().startswith("|"):
             h = None
             continue
@@ -2645,7 +2648,7 @@ for ln in text.splitlines():
     if m:
         rows[int(m.group(1))] = m.group(2).strip()
 partial = {n for n, v in rows.items() if re.match(r"partial", v, re.I)}
-for ln in rd(os.path.join(prog, "TEST-PLAN.md")).splitlines():
+for ln in rd(plan).splitlines():
     m = row_re.match(ln)
     if m and re.match(r"partial", m.group(2).strip(), re.I):
         partial.add(int(m.group(1)))
