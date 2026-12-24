@@ -36,8 +36,8 @@ function countLists() {
       return [...body.querySelectorAll('[role=row]')].filter(r => r.closest('.widget-datagrid') === c
         && !r.querySelector('[role=columnheader]') && r.querySelector('[role=gridcell]')).length;
     }],
-    ['listview', '.mx-listview', c => [...c.querySelectorAll('.mx-listview-item')].filter(i => i.closest('.mx-listview') === c
-      && !/empty/.test(i.className)).length],
+    // rows are <li class="mx-name-index-N"> straight under the list's own <ul>; an empty list renders one li.mx-listview-empty
+    ['listview', '.mx-listview', c => c.querySelectorAll(':scope > ul > li:not(.mx-listview-empty)').length],
     ['gallery', '.widget-gallery', c => [...c.querySelectorAll('.widget-gallery-item')].filter(i => i.closest('.widget-gallery') === c).length],
     ['templategrid', '.mx-templategrid', c => [...c.querySelectorAll('.mx-templategrid-item')].filter(i => i.closest('.mx-templategrid') === c).length],
     ['datagrid-classic', '.mx-datagrid', c => [...c.querySelectorAll('tbody tr')].filter(r => r.closest('.mx-datagrid') === c

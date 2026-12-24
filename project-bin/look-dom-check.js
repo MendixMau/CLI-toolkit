@@ -61,7 +61,7 @@ function CHECK(arg) {
 
   // 2 overflow / clipped text
   const leaves = visAll.filter(e => e.children.length === 0 && e.textContent.trim());
-  const cells = visAll.filter(e => e.matches('.td, .th, [role="gridcell"], [role="columnheader"], td, th, .mx-listview-item, .badge, .label'));
+  const cells = visAll.filter(e => e.matches('.td, .th, [role="gridcell"], [role="columnheader"], td, th, .mx-listview > ul > li:not(.mx-listview-empty), .badge, .label'));
   for (const e of new Set([...leaves, ...cells])) {
     const cs = getComputedStyle(e);
     if (e.matches('input, textarea, select')) continue;
@@ -121,7 +121,7 @@ function CHECK(arg) {
   // 6 empty lists without empty-state text
   for (const g of visAll.filter(e => e.matches('.widget-datagrid, .mx-datagrid, .mx-listview, .mx-templategrid, table'))) {
     if (g.parentElement && g.parentElement.closest('.widget-datagrid, .mx-datagrid, .mx-listview')) continue;
-    const rows = g.querySelectorAll('.widget-datagrid-grid-body .tr, .mx-listview-item, tbody tr, .mx-templategrid-item, [role="row"]:not(:first-child)');
+    const rows = g.querySelectorAll('.widget-datagrid-grid-body .tr, .mx-listview > ul > li:not(.mx-listview-empty), tbody tr, .mx-templategrid-item, [role="row"]:not(:first-child)');
     const realRows = [...rows].filter(r => r.textContent.trim() && !r.matches('.mx-listview-empty, .empty-placeholder') && !r.querySelector('.empty-placeholder'));
     if (realRows.length) continue;
     const empty = g.querySelector('.empty-placeholder, .mx-listview-empty, .widget-datagrid-empty, td.mx-datagrid-data-wrapper');
