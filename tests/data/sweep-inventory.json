@@ -1,0 +1,610 @@
+[
+ {
+  "page": "Platform.UserEdit",
+  "module": "Platform",
+  "url": "",
+  "buttons": [
+   "cancelButton",
+   "entriesButton",
+   "newEntryButton",
+   "saveButton",
+   "settingsButton"
+  ]
+ },
+ {
+  "page": "Platform.UserAdmin",
+  "module": "Platform",
+  "url": "admin/users",
+  "buttons": [
+   "createUserButton",
+   "filterButton",
+   "openUser"
+  ]
+ },
+ {
+  "page": "Platform.Activate",
+  "module": "Platform",
+  "url": "activate",
+  "buttons": [
+   "activateButton",
+   "activatedSignIn"
+  ]
+ },
+ {
+  "page": "Platform.SiteSettings_Edit",
+  "module": "Platform",
+  "url": "admin/configuration",
+  "buttons": [
+   "saveButton"
+  ]
+ },
+ {
+  "page": "Platform.ActivateLink",
+  "module": "Platform",
+  "url": "activation/{Code}",
+  "buttons": [
+   "activateButton",
+   "activatedSignIn"
+  ]
+ },
+ {
+  "page": "Platform.Profile",
+  "module": "Platform",
+  "url": "profile",
+  "buttons": [
+   "cancelButton",
+   "saveButton"
+  ]
+ },
+ {
+  "page": "Platform.Register",
+  "module": "Platform",
+  "url": "register",
+  "buttons": [
+   "cancelButton",
+   "registerButton"
+  ]
+ },
+ {
+  "page": "Platform.WouldBeSent_Overview",
+  "module": "Platform",
+  "url": "admin/would-be-sent",
+  "buttons": []
+ },
+ {
+  "page": "Platform.Welcome",
+  "module": "Platform",
+  "url": "",
+  "buttons": [
+   "welcomeActivate",
+   "welcomeSignIn"
+  ]
+ },
+ {
+  "page": "Weblogs.BookmarkEdit",
+  "module": "Weblogs",
+  "url": "",
+  "buttons": [
+   "cancelButton",
+   "saveButton"
+  ]
+ },
+ {
+  "page": "Weblogs.TemplateEdit",
+  "module": "Weblogs",
+  "url": "",
+  "buttons": [
+   "doneButton",
+   "saveButton"
+  ]
+ },
+ {
+  "page": "Weblogs.Templates",
+  "module": "Weblogs",
+  "url": "manage/{Weblog/Handle}/templates",
+  "buttons": [
+   "addButton",
+   "openTemplate",
+   "removeButton"
+  ]
+ },
+ {
+  "page": "Weblogs.Members",
+  "module": "Weblogs",
+  "url": "manage/{Weblog/Handle}/members",
+  "buttons": [
+   "inviteButton",
+   "saveButton"
+  ]
+ },
+ {
+  "page": "Weblogs.Bookmarks",
+  "module": "Weblogs",
+  "url": "manage/{Weblog/Handle}/blogroll",
+  "buttons": [
+   "addLinkButton",
+   "deleteFolderButton",
+   "deleteLinksButton",
+   "editLink",
+   "importButton",
+   "moveButton",
+   "newFolderButton",
+   "renameButton",
+   "switchButton"
+  ]
+ },
+ {
+  "page": "Weblogs.MemberResign",
+  "module": "Weblogs",
+  "url": "",
+  "buttons": [
+   "cancelButton",
+   "resignConfirm"
+  ]
+ },
+ {
+  "page": "Weblogs.PingTargets",
+  "module": "Weblogs",
+  "url": "admin/ping-targets",
+  "buttons": [
+   "addTargetButton",
+   "disableButton",
+   "editButton",
+   "enableButton",
+   "removeButton"
+  ]
+ },
+ {
+  "page": "Weblogs.MainMenu",
+  "module": "Weblogs",
+  "url": "menu",
+  "buttons": [
+   "acceptButton",
+   "commentsButton",
+   "createWeblogButton",
+   "declineButton",
+   "entriesButton",
+   "newEntryButton",
+   "profileButton",
+   "resignButton",
+   "serverAdminButton",
+   "settingsButton",
+   "themeButton"
+  ]
+ },
+ {
+  "page": "Weblogs.PingTargetEdit",
+  "module": "Weblogs",
+  "url": "",
+  "buttons": [
+   "cancelButton",
+   "saveButton"
+  ]
+ },
+ {
+  "page": "Weblogs.WeblogRemove",
+  "module": "Weblogs",
+  "url": "",
+  "buttons": [
+   "cancelButton",
+   "removeConfirm"
+  ]
+ },
+ {
+  "page": "Weblogs.WeblogSettings",
+  "module": "Weblogs",
+  "url": "manage/{Weblog/Handle}/settings",
+  "buttons": [
+   "removeButton",
+   "saveButton"
+  ]
+ },
+ {
+  "page": "Weblogs.BookmarksImport",
+  "module": "Weblogs",
+  "url": "manage/{Weblog/Handle}/blogroll-import",
+  "buttons": [
+   "cancelButton",
+   "importButton"
+  ]
+ },
+ {
+  "page": "Weblogs.Pings",
+  "module": "Weblogs",
+  "url": "manage/{Weblog/Handle}/pings",
+  "buttons": [
+   "disableButton",
+   "enableButton",
+   "sendButton"
+  ]
+ },
+ {
+  "page": "Weblogs.MembersInvite",
+  "module": "Weblogs",
+  "url": "",
+  "buttons": [
+   "cancelButton",
+   "findButton",
+   "pickUser",
+   "sendButton"
+  ]
+ },
+ {
+  "page": "Weblogs.ThemeEdit",
+  "module": "Weblogs",
+  "url": "manage/{Weblog/Handle}/theme",
+  "buttons": [
+   "updateButton"
+  ]
+ },
+ {
+  "page": "Weblogs.StylesheetEdit",
+  "module": "Weblogs",
+  "url": "manage/{Weblog/Handle}/stylesheet",
+  "buttons": [
+   "copyButton",
+   "deleteButton",
+   "revertButton",
+   "saveButton"
+  ]
+ },
+ {
+  "page": "Weblogs.Maintenance",
+  "module": "Weblogs",
+  "url": "manage/{Weblog/Handle}/maintenance",
+  "buttons": [
+   "resetButton"
+  ]
+ },
+ {
+  "page": "Weblogs.FolderEdit",
+  "module": "Weblogs",
+  "url": "",
+  "buttons": [
+   "cancelButton",
+   "saveButton"
+  ]
+ },
+ {
+  "page": "Weblogs.WeblogCreate",
+  "module": "Weblogs",
+  "url": "create-weblog",
+  "buttons": [
+   "cancelButton",
+   "createButton"
+  ]
+ },
+ {
+  "page": "Entries.CategoryRemove",
+  "module": "Entries",
+  "url": "",
+  "buttons": [
+   "cancelButton",
+   "removeConfirm"
+  ]
+ },
+ {
+  "page": "Entries.Categories",
+  "module": "Entries",
+  "url": "manage/{Weblog/Handle}/categories",
+  "buttons": [
+   "addCategoryButton",
+   "editButton",
+   "removeButton"
+  ]
+ },
+ {
+  "page": "Entries.EntryComments",
+  "module": "Entries",
+  "url": "manage/{Weblog/Handle}/entry/{Anchor}/comments",
+  "buttons": [
+   "approveButton",
+   "deleteButton",
+   "disapproveButton",
+   "editButton",
+   "entryButton",
+   "filterButton",
+   "newerButton",
+   "olderButton",
+   "spamButton",
+   "unspamButton"
+  ]
+ },
+ {
+  "page": "Entries.CommentEdit",
+  "module": "Entries",
+  "url": "",
+  "buttons": [
+   "cancelButton",
+   "saveButton"
+  ]
+ },
+ {
+  "page": "Entries.CategoryEdit",
+  "module": "Entries",
+  "url": "",
+  "buttons": [
+   "cancelButton",
+   "saveButton"
+  ]
+ },
+ {
+  "page": "Entries.MediaFileEdit",
+  "module": "Entries",
+  "url": "",
+  "buttons": [
+   "cancelButton",
+   "saveButton"
+  ]
+ },
+ {
+  "page": "Entries.MediaFiles",
+  "module": "Entries",
+  "url": "manage/{Weblog/Handle}/media",
+  "buttons": [
+   "addFileButton",
+   "createFolderButton",
+   "deleteFilesButton",
+   "deleteFolderButton",
+   "moveButton",
+   "nextButton",
+   "openFile",
+   "previousButton",
+   "resetButton",
+   "searchButton",
+   "showButton"
+  ]
+ },
+ {
+  "page": "Entries.Comments",
+  "module": "Entries",
+  "url": "manage/{Weblog/Handle}/comments",
+  "buttons": [
+   "approveButton",
+   "deleteButton",
+   "disapproveButton",
+   "editButton",
+   "entryButton",
+   "filterButton",
+   "newerButton",
+   "olderButton",
+   "spamButton",
+   "unspamButton"
+  ]
+ },
+ {
+  "page": "Entries.MediaFileAdd",
+  "module": "Entries",
+  "url": "manage/{Weblog/Handle}/media-add",
+  "buttons": [
+   "cancelButton",
+   "uploadButton"
+  ]
+ },
+ {
+  "page": "Entries.EntryEdit",
+  "module": "Entries",
+  "url": "manage/{Weblog/Handle}/entry/{Anchor}",
+  "buttons": [
+   "boldButton",
+   "commentsButton",
+   "deleteButton",
+   "draftButton",
+   "italicButton",
+   "linkButton",
+   "listButton",
+   "openDraft",
+   "openPending",
+   "openPublished",
+   "openScheduled",
+   "paragraphButton",
+   "postButton",
+   "submitButton",
+   "viewButton"
+  ]
+ },
+ {
+  "page": "Entries.SiteComments",
+  "module": "Entries",
+  "url": "admin/comments",
+  "buttons": [
+   "approveButton",
+   "deleteButton",
+   "disapproveButton",
+   "editButton",
+   "entryButton",
+   "filterButton",
+   "newerButton",
+   "olderButton",
+   "spamButton",
+   "unspamButton"
+  ]
+ },
+ {
+  "page": "Entries.Entries",
+  "module": "Entries",
+  "url": "manage/{Weblog/Handle}/entries",
+  "buttons": [
+   "deleteButton",
+   "filterButton",
+   "newEntryButton",
+   "newerButton",
+   "olderButton",
+   "openEntry"
+  ]
+ },
+ {
+  "page": "Reader.SearchResults",
+  "module": "Reader",
+  "url": "search/{Handle}/{Query}",
+  "buttons": [
+   "inWeblogLink",
+   "moreLink",
+   "newerButton",
+   "notFoundHome",
+   "olderButton",
+   "searchButton",
+   "titleLink",
+   "weblogLink"
+  ]
+ },
+ {
+  "page": "Reader.ScheduledTasks",
+  "module": "Reader",
+  "url": "admin/tasks",
+  "buttons": [
+   "pingsButton",
+   "publishButton",
+   "resetButton"
+  ]
+ },
+ {
+  "page": "Reader.CategoryView",
+  "module": "Reader",
+  "url": "weblog/{Handle}/category/{Category}",
+  "buttons": [
+   "allLink",
+   "categoryLink",
+   "moreLink",
+   "newerButton",
+   "notFoundHome",
+   "olderButton",
+   "openCategory",
+   "openTag",
+   "searchButton",
+   "titleLink"
+  ]
+ },
+ {
+  "page": "Reader.EntryView",
+  "module": "Reader",
+  "url": "entry/{Handle}/{Anchor}",
+  "buttons": [
+   "categoryLink",
+   "commentButton",
+   "notFoundHome",
+   "weblogLink"
+  ]
+ },
+ {
+  "page": "Reader.WeblogHome",
+  "module": "Reader",
+  "url": "weblog/{Handle}",
+  "buttons": [
+   "allLink",
+   "categoryLink",
+   "moreLink",
+   "newerButton",
+   "notFoundHome",
+   "olderButton",
+   "openCategory",
+   "openTag",
+   "searchButton",
+   "titleLink"
+  ]
+ },
+ {
+  "page": "Reader.Home",
+  "module": "Reader",
+  "url": "home",
+  "buttons": [
+   "menuButton",
+   "newerButton",
+   "olderButton",
+   "openHot",
+   "openWeblog",
+   "p_titleLink",
+   "p_weblogLink",
+   "registerButton",
+   "searchButton",
+   "signInButton",
+   "titleLink",
+   "weblogLink"
+  ]
+ },
+ {
+  "page": "Reader.TagView",
+  "module": "Reader",
+  "url": "weblog/{Handle}/tag/{Tag}",
+  "buttons": [
+   "allLink",
+   "categoryLink",
+   "moreLink",
+   "newerButton",
+   "notFoundHome",
+   "olderButton",
+   "openCategory",
+   "openTag",
+   "searchButton",
+   "titleLink"
+  ]
+ },
+ {
+  "page": "Planet.PlanetGroups",
+  "module": "Planet",
+  "url": "admin/planet-groups",
+  "buttons": [
+   "defaultGroupButton",
+   "deleteButton",
+   "editButton",
+   "newGroupButton",
+   "openGroup"
+  ]
+ },
+ {
+  "page": "Planet.PlanetGroupEdit",
+  "module": "Planet",
+  "url": "",
+  "buttons": [
+   "addFeedButton",
+   "cancelButton",
+   "removeButton",
+   "saveButton"
+  ]
+ },
+ {
+  "page": "Weblogs.SNIP_WeblogNav",
+  "module": "Weblogs",
+  "url": "manage/harbourlight/settings",
+  "buttons": [
+   "navBookmarks",
+   "navCategories",
+   "navComments",
+   "navEntries",
+   "navMaintenance",
+   "navMediaFiles",
+   "navMembers",
+   "navNew",
+   "navPings",
+   "navSettings",
+   "navStylesheet",
+   "navTemplates",
+   "navTheme"
+  ]
+ },
+ {
+  "page": "Platform.SNIP_AdminNav",
+  "module": "Platform",
+  "url": "admin/configuration",
+  "buttons": [
+   "navPingTargets",
+   "navPlanet",
+   "navSent",
+   "navSiteComments",
+   "navSiteSettings",
+   "navTasks",
+   "navUsers"
+  ]
+ },
+ {
+  "page": "Platform.SNIP_TopBar",
+  "module": "Platform",
+  "url": "menu",
+  "buttons": [
+   "homeLink",
+   "menuLink",
+   "signInButton",
+   "signOutLink"
+  ]
+ }
+]

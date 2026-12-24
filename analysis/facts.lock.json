@@ -226,6 +226,14 @@
         ],
         "type": "String"
       },
+      "commentwindow.value": {
+        "canonical": "CommentWindow.Value",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ],
+        "type": "String"
+      },
       "demostate.loadedon": {
         "canonical": "DemoState.LoadedOn",
         "declared": true,
@@ -256,7 +264,7 @@
         "sources": [
           "F004-entries.brd.json"
         ],
-        "type": "Integer"
+        "type": "Enumeration:CommentWindow"
       },
       "entry.createdon": {
         "canonical": "Entry.CreatedOn",
@@ -984,7 +992,7 @@
         "sources": [
           "F003-weblogs-members.brd.json"
         ],
-        "type": "Integer"
+        "type": "Enumeration:CommentWindow"
       },
       "weblog.editortheme": {
         "canonical": "Weblog.EditorTheme",
@@ -1400,6 +1408,15 @@
           "F006-comments.brd.json"
         ]
       },
+      "commentwindow": {
+        "canonical": "CommentWindow",
+        "declared": true,
+        "module": "Weblogs",
+        "sources": [
+          "F003-weblogs-members.brd.json",
+          "F004-entries.brd.json"
+        ]
+      },
       "demostate": {
         "canonical": "DemoState",
         "declared": true,
@@ -1652,6 +1669,62 @@
         "declared": true,
         "sources": [
           "F006-comments.brd.json"
+        ]
+      },
+      "commentwindow.days14": {
+        "canonical": "CommentWindow.Days14",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ]
+      },
+      "commentwindow.days3": {
+        "canonical": "CommentWindow.Days3",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ]
+      },
+      "commentwindow.days30": {
+        "canonical": "CommentWindow.Days30",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ]
+      },
+      "commentwindow.days60": {
+        "canonical": "CommentWindow.Days60",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ]
+      },
+      "commentwindow.days7": {
+        "canonical": "CommentWindow.Days7",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ]
+      },
+      "commentwindow.days90": {
+        "canonical": "CommentWindow.Days90",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ]
+      },
+      "commentwindow.notallowed": {
+        "canonical": "CommentWindow.NotAllowed",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ]
+      },
+      "commentwindow.unlimited": {
+        "canonical": "CommentWindow.Unlimited",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
         ]
       },
       "entrystate.draft": {
@@ -2078,6 +2151,6 @@
       }
     }
   },
-  "frozenAt": "2026-12-24T17:55:41Z",
+  "frozenAt": "2026-12-24T20:19:04Z",
   "version": 1
 }
