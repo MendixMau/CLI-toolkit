@@ -8,3 +8,4 @@ start	end	step	note
 2026-12-24T17:52:34Z	2026-12-24T18:00:24Z	rows 02-06 business rules	about 75 microflows, 4 Java actions, REST mappings; gate PASS
 2026-12-24T18:00:24Z	2026-12-24T18:08:58Z	rows 07-08 pages	35 pages, page flows, menu, home pages
 2026-12-24T18:17:31Z	2026-12-24T18:17:59Z	journey demo	first run
+2026-12-24T18:37:30Z	2026-12-24T18:39:20Z	journey demo	against the copy started with run/start.sh

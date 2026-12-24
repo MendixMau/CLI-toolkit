@@ -35,10 +35,12 @@ if [ ! -x "$PKG/bin/start" ] || [ "$(cat "$RUN/built" 2>/dev/null || true)" != "
   # The built files in app/ change nothing in git, but they may touch the sum: take it again.
   (cd "$ROOT/app" && find . \( -name deployment -o -name .mendix-cache -o -name theme-cache -o -name releases -o -name proxies -o -name vendorlib \) -prune -o -type f ! -name '*.lock' ! -name '*.bak' -print0 | LC_ALL=C sort -z | xargs -0 sha1sum | sha1sum | cut -d' ' -f1) > "$RUN/built"
 fi
+# The development setting MicroflowConstants would replace the constants of the package, and pages would not open.
+conf="$PKG/etc/configurations/Default.conf"; grep -v '^ *MicroflowConstants *= *"' "$conf" > "$conf.new"; mv "$conf.new" "$conf"
 # --- data
 [ $KEEP = 1 ] && [ ! -f "$RUN/data-complete" ] && KEEP=0
 [ $KEEP = 1 ] || { rm -rf "$DATA" "$RUN/data-complete"; }
-mkdir -p "$DATA"; rm -rf "$PKG/app/data"; ln -s "$DATA" "$PKG/app/data"
+mkdir -p "$DATA/files" "$DATA/database" "$DATA/tmp"; rm -rf "$PKG/app/data"; ln -s "$DATA" "$PKG/app/data"
 # --- start. No password in a file: the technical accounts get a random one for this run only.
 rnd() { od -An -N18 -tx1 /dev/urandom | tr -d ' \n'; }
 export RUNTIME_ADMINUSER_PASSWORD="Aa1!$(rnd)" ADMIN_ADMINPASSWORD="Aa1!$(rnd)" RUNTIME_DEBUGGER_PASSWORD="Aa1!$(rnd)"
