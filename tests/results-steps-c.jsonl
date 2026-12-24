@@ -1,6 +1,0 @@
-{"t":"2026-12-24T18:37:00.403Z","row":"T-08","scenario":"list","step":"rows are newest first and cannot be changed (F002/2/0)","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-08-list-rows are newest first and cannot be changed (F002/2/0)-pass-c.png","defect":""}
-{"t":"2026-12-24T18:37:00.410Z","row":"T-08","scenario":"journey","step":"ends without a crash","result":"PASS","evidence":"","defect":""}
-{"t":"2026-12-24T18:41:11.988Z","row":"T-16","scenario":"invite","step":"one pending row and one mail; other names refused (F003/5/0)","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-16-invite-one pending row and one mail; other names refused (F003/5/0)-pass-c.png","defect":""}
-{"t":"2026-12-24T18:41:12.004Z","row":"T-16","scenario":"journey","step":"ends without a crash","result":"PASS","evidence":"","defect":""}
-{"t":"2026-12-24T18:41:30.389Z","row":"T-18","scenario":"reset","step":"the hit count of today is shown and reset for this weblog only (F003/7/0)","result":"FAIL","evidence":"docs/progress/snapshots/scenarios/T-18-reset-the hit count of today is shown and reset for this weblog only (F003/7/0)-fail-c.png","defect":"not true: counted: Hits today: 0"}
-{"t":"2026-12-24T18:41:30.393Z","row":"T-18","scenario":"journey","step":"ends without a crash","result":"PASS","evidence":"","defect":""}

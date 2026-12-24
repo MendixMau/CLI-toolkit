@@ -26,6 +26,8 @@
 | Weblogs.ParseOpml | Flattens the outlines of an OPML file of any depth; an import mapping has a fixed depth. |
 | Entries.InspectFile | Content type by extension, size, width and height of an upload; the platform keeps none of them. |
 | Entries.TypeAllowed | Extension and content type rules of the upload settings. |
+| Platform.SplitWords | Splits a text at white space and commas; expressions cannot split. |
+| Entries.CopyUpload | Moves the bytes of an upload into the media file record; the platform copies no contents between two file entities. |
 | DemoData.DemoPassword | Reads DEMO_PW from the environment of the start script, so that no password is stored in the model or in a settings file. |
 | DemoData.MakeFile | Makes the demo pictures and the demo text file. |
 

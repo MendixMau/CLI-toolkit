@@ -74,6 +74,12 @@ A = [
 		o.setValue(getContext(), "ContentType", type); o.setValue(getContext(), "SizeBytes", o.getValue(getContext(), "Size")); o.setValue(getContext(), "Width", w); o.setValue(getContext(), "Height", h);
 		return true;'''),
  ('Entries', 'TypeAllowed', 'FileName:String ContentType:String Allowed:String Forbidden:String', 'Boolean', 'Extension and content type rules of the upload settings.', FW, 'return Fw.typeAllowed(this.FileName, this.ContentType, this.Allowed, this.Forbidden);'),
+ ('Platform', 'SplitWords', 'Text:String', 'List=Platform.Word', 'Splits a text at white space and commas; expressions cannot split.', CORE + OBJ + 'import java.util.*;\n', '''List<IMendixObject> out = new ArrayList<>();
+		for (String w : (this.Text == null ? "" : this.Text).split("[\\s,]+")) if (!w.isEmpty()) { IMendixObject o = Core.instantiate(getContext(), "Platform.Word"); o.setValue(getContext(), "Value", w); out.add(o); }
+		return out;'''),
+ ('Entries', 'CopyUpload', 'Upload:Object=Entries.UploadFile File:Object=Entries.MediaFile', 'Boolean', 'Moves the bytes of an upload into the media file record; the platform copies no contents between two file entities.', CORE + OBJ, '''IMendixObject o = this.File.getMendixObject(); String n = this.Upload.getMendixObject().getValue(getContext(), "Name");
+		try (java.io.InputStream in = Core.getFileDocumentContent(getContext(), this.Upload.getMendixObject())) { Core.storeFileDocumentContent(getContext(), o, n, in); }
+		return true;'''),
  ('DemoData', 'DemoPassword', '', 'String', 'Reads DEMO_PW from the environment of the start script, so that no password is stored in the model or in a settings file.', '', 'return System.getenv("DEMO_PW");'),
  ('DemoData', 'MakeFile', 'File:Object=Entries.MediaFile Text:String Width:Integer Height:Integer', 'Boolean', 'Makes the demo pictures and the demo text file.', CORE + OBJ, '''IMendixObject o = this.File.getMendixObject(); String n = o.getValue(getContext(), "Name"); byte[] data;
 		if (this.Width == null || this.Width == 0) data = this.Text.getBytes(java.nio.charset.StandardCharsets.UTF_8);

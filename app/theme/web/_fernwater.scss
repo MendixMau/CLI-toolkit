@@ -100,3 +100,7 @@ body.fw-login { background: var(--fw-paper); min-height: 100vh; display: flex; a
 .fw-alert-text:empty { display: none; } .mx-dataview:has(> .mx-dataview-content > .fw-alert-text:empty) { display: none; } .mx-listview-empty { color: var(--fw-ink-2); padding: 14px 16px; } .fw-choices { max-height: 220px; overflow: auto; border: 1px solid var(--fw-line); border-radius: var(--fw-radius); padding: 4px 12px; margin: 10px 0 16px !important; }
 .fw-switch .mx-listview > ul, .mx-listview.fw-switch > ul { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .mx-name-menuList .mx-listview-empty, .mx-name-inviteList .mx-listview-empty { display: none; }
+.fw-main .mx-textbox, .fw-main .mx-textarea, .fw-page .mx-textbox, .fw-page .mx-textarea { display: block; width: 100%; min-width: 0; } .fw-main .mx-textbox .form-control, .fw-main .mx-textarea .form-control, .fw-main input.form-control, .fw-main textarea.form-control { width: 100%; max-width: 100%; min-width: 0; }
+.fw-filter > * { min-width: 0; } .fw-rail .mx-name-updatedText, .fw-rail .mx-name-addressText { display: block; margin: 6px 0; overflow-wrap: anywhere; } .fw-rail .fw-actions { margin-top: 12px; }
+.fw-text > .control-label, .fw-text label { display: none; }
+.fw-main:has(.mx-name-accessText) > *:not(.mx-name-accessView):not(.mx-name-pageHeading) { display: none; }

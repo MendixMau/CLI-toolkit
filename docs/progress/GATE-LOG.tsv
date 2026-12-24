@@ -9,3 +9,5 @@ time	row	gate	result	seconds
 2026-12-24 18:28:39	11-weblogs	check	PASS	5
 2026-12-24 18:33:53	14-weblogparts	check	PASS	5
 2026-12-24 18:35:28	14b-accessnote	check	PASS	4
+2026-12-24 18:46:58	21-entries	check	FAIL	5
+2026-12-24 18:47:19	21-entries	check	PASS	5

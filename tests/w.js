@@ -4,8 +4,11 @@ const PW = process.env.DEMO_PW;
 const n = x => '.mx-name-' + x;
 const vis = (p, x) => p.locator(n(x)).locator('visible=true');
 const wait = (p, ms = 500) => p.waitForTimeout(ms);
-async function idle(p) { await wait(p, 150); await p.waitForLoadState('networkidle').catch(() => {}); await p.waitForFunction(() => !document.querySelector('.mx-progress'), null, { timeout: 15000 }).catch(() => {}); await wait(p, 200); }
-async function go(p, route) { await p.goto(L.BASE + '/p/' + route); await p.waitForSelector('.fw-main,.fw-page,.fw-reader,.mx-page', { timeout: 15000 }).catch(() => {}); await idle(p); await wait(p, 300); }
+// quiet: no request to the runtime in flight for 120 ms and no progress bar
+const flight = new WeakMap();
+function watch(p) { if (flight.has(p)) return flight.get(p); const f = { n: 0, last: Date.now() }; flight.set(p, f); const on = r => /\/xas\/|\/file/.test(r.url()); p.on('request', r => { if (on(r)) { f.n++; f.last = Date.now(); } }); const off = r => { if (on(r)) { f.n = Math.max(0, f.n - 1); f.last = Date.now(); } }; p.on('requestfinished', off); p.on('requestfailed', off); return f; }
+async function idle(p) { const f = watch(p); await wait(p, 120); for (let i = 0; i < 300; i++) { if (f.n === 0 && Date.now() - f.last > 120 && !await p.locator('.mx-progress').count()) break; await wait(p, 40); } await wait(p, 60); }
+async function go(p, route) { watch(p); await p.goto(L.BASE + '/p/' + route); await p.waitForSelector('.fw-main,.fw-page,.fw-reader,.mx-page', { timeout: 15000 }).catch(() => {}); await idle(p); }
 async function fill(p, x, v) { const f = p.locator(`${n(x)} input, ${n(x)} textarea`).locator('visible=true').last(); await f.fill(String(v)); await f.press('Tab'); await wait(p, 60); }
 async function val(p, x) { return p.locator(`${n(x)} input, ${n(x)} textarea`).locator('visible=true').last().inputValue(); }
 async function tick(p, x, on = true, scope = p) { const f = scope.locator(`${n(x)} input[type=checkbox]`).first(); if (await f.isChecked() !== on) await f.click(); await wait(p, 80); }
@@ -19,7 +22,7 @@ const err = p => text(p, 'errorText');
 const row = (p, list, t) => p.locator(`${n(list)} li`).filter({ hasText: t }).first();
 const rows = (p, list) => p.locator(`${n(list)} li`).locator('visible=true').allInnerTexts().then(a => a.map(s => s.replace(/\s+/g, ' ').trim()).filter(s => s && s !== 'No items found'));
 async function combo(p, x, t) { const c = p.locator(n(x)).locator('visible=true').last(); await c.locator('.widget-combobox-down-arrow, input').last().click(); await wait(p, 250); await p.locator('.widget-combobox-menu li, [role=option]').filter({ hasText: t }).locator('visible=true').first().click(); await wait(p, 250); }
-async function options(p, x) { const c = p.locator(n(x)).locator('visible=true').last(); await c.locator('.widget-combobox-down-arrow, input').last().click(); await wait(p, 300); const o = await p.locator('[role=option]').locator('visible=true').allInnerTexts(); await p.keyboard.press('Escape'); await wait(p, 150); return o.map(s => s.trim()); }
+async function options(p, x) { const c = p.locator(n(x)).locator('visible=true').last(); await c.locator('.widget-combobox-down-arrow, input').last().click(); await wait(p, 300); const o = await p.locator('[role=option]').locator('visible=true').allInnerTexts(); await c.locator('.widget-combobox-down-arrow, input').last().click(); await wait(p, 150); return o.map(s => s.trim()); }
 // text of the open message box (information, warning, confirmation); closes it with OK or the named button
 async function box(p, button) { const d = p.locator('.mx-dialog, .modal-dialog, [role=dialog], [role=alertdialog]').filter({ hasNot: p.locator('.fw-dialog') }).locator('visible=true').last(); await d.waitFor({ timeout: 6000 }).catch(() => {}); if (!await d.count()) return ''; const t = (await d.innerText()).replace(/\s+/g, ' '); const b = button ? d.getByRole('button', { name: button, exact: true }) : d.locator('.btn-primary, button').last(); await b.last().click().catch(() => {}); await idle(p); return t; }
 async function sure(p, x, button, scope) { await click(p, x, scope || p); return box(p, button); }
