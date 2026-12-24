@@ -29,7 +29,7 @@
     "Admin"
    ],
    "screens": [
-    "Home"
+    "Establishment_Overview"
    ],
    "mainFlow": [
     "1. Opens the app and signs in",
@@ -291,10 +291,6 @@
   },
   {
    "name": "Holiday_Overview",
-   "module": "Core"
-  },
-  {
-   "name": "Home",
    "module": "Core"
   }
  ],

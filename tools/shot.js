@@ -1,0 +1,2 @@
+// node tools/shot.js <outdir> <width> <file...>
+const {chromium}=require('playwright');const path=require('path');(async()=>{const [out,w,...fs]=process.argv.slice(2);const b=await chromium.launch();const p=await b.newPage({viewport:{width:+w,height:900}});for(const f of fs){await p.goto('file://'+path.resolve(f));await p.addStyleTag({content:'.wf-contract,.wf-state,table.bind{display:none}'});await p.screenshot({path:`${out}/${path.basename(f,'.html')}-${w}.png`,fullPage:true})}await b.close()})()

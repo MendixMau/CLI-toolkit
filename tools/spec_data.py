@@ -3,7 +3,7 @@ I,L,G,C,A,Z='Inspector','Lead','Legal','Contact','Auditor','Admin'
 ALL=[I,L,G,C,A,Z]
 BRDS=[
 dict(id='F001',slug='core',title='Establishments, contacts, conflicts, administration, audit',module='Core',uc=[
- ('UC-00','Sign in and see only the own part',ALL,['Home'],[
+ ('UC-00','Sign in and see only the own part',ALL,['Establishment_Overview'],[
   ('BR-03: each role sees exactly the establishments of its line; a contact without links sees none','T-01'),
   ('BR-04: a page or record outside the role cannot be opened by its address and is in no list, choice or count','T-01')]),
  ('UC-02','Add and change establishments',[L],['Establishment_Overview','Establishment_View','Establishment_Edit'],[
@@ -71,7 +71,7 @@ dict(id='F004',slug='actions',title='Corrective actions and extensions',module='
   ('BR-03: a contact sees Approved and Closed results, non-compliant answers, actions, requests and Approved, Late or Settled penalties of linked establishments; no samples, conflicts or approver names','T-20')]),
  ('UC-14','Report a corrective action as done',[C],['Action_View','Reason_Popup'],[
   ('State table 5.3: Open or Overdue becomes Reported with a mandatory note; a Pending request lapses','T-18')]),
- ('UC-15','Verify or reject a reported action',[I,L],['Action_View','Reason_Popup'],[
+ ('UC-15','Verify or reject a reported action',[I,L],['Action_Overview','Action_View','Reason_Popup'],[
   ('State table 5.3: verify, or reject with a reason, back to Open up to the deadline day and to Overdue after it','T-18')]),
  ('UC-16','Ask for an extension',[C],['Action_View','Extension_Ask'],[
   ('BR-25: once per action, Open, Major or Minor, not past the deadline; a working day at most 10 working days later; reason mandatory','T-19')]),

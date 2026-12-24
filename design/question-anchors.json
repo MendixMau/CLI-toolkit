@@ -144,6 +144,110 @@
       ],
       "basis": "Applies to the whole app",
       "fingerprint": "Extraction scope: in = all 52 rules, 25 use cases, 15 screens, demo data, run co"
+    },
+    {
+      "id": "D3-01",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "App structure"
+        }
+      ],
+      "basis": "Applies to the whole app",
+      "fingerprint": "✋ One app, three modules: Core, Inspections, Enforcement; no workflow; no Market"
+    },
+    {
+      "id": "D3-02",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "App structure"
+        }
+      ],
+      "basis": "Applies to the whole app",
+      "fingerprint": "✋ Role model: six user roles, one module role each per module; entities read-onl"
+    },
+    {
+      "id": "D3-03",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "App structure"
+        }
+      ],
+      "basis": "Applies to the whole app",
+      "fingerprint": "✋ Volumes and NFR: hundreds of establishments, thousands of inspections, tens of"
+    },
+    {
+      "id": "D3-04",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "App structure"
+        }
+      ],
+      "basis": "Applies to the whole app",
+      "fingerprint": "✋ Integration: LabLink for real, base URL in Settings, Java call with a 5-second"
+    },
+    {
+      "id": "D3-05",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "App structure"
+        }
+      ],
+      "basis": "Applies to the whole app",
+      "fingerprint": "✋ Look: calm enterprise, teal accent, Atlas base, sidebar; no logo or brand supp"
+    },
+    {
+      "id": "D4-01",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "Build plan"
+        }
+      ],
+      "basis": "Applies to the whole app",
+      "fingerprint": "✋ Build plan: 36 rows, 23 BUILD rows for 28 use cases, Core then Inspections the"
+    },
+    {
+      "id": "D4-02",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "Build plan"
+        }
+      ],
+      "basis": "Applies to the whole app",
+      "fingerprint": "✋ Acceptance per module: every acceptance criterion of its BRDs has a named test"
+    },
+    {
+      "id": "D4-03",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "Build plan"
+        }
+      ],
+      "basis": "Applies to the whole app",
+      "fingerprint": "✋ Environment: one, run/start.sh on Linux with the built-in database; no Postgre"
     }
   ]
 }

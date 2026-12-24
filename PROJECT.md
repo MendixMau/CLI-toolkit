@@ -5,7 +5,7 @@ Every gate decision lands here as `CONFIRMED` or `ASSUMED`, never silently decid
 
 ## Current stage
 
-**Stage 3 — Architecture & Design**, in progress — gates passed: P, 0, 2 · waived: 1 (derived by gate-check on 2026-12-24; re-run it rather than editing this line).
+**Stage 3 — Architecture & Design**, needs attention — gates passed: P, 0, 2 · waived: 1 (derived by gate-check on 2026-12-24; re-run it rather than editing this line).
 
 Toolkit commit: 7c642598
 Build type: full
@@ -45,6 +45,14 @@ Postcondition claims: bound
 | P | Interview mode: auto | CONFIRMED | kickoff (bin/kickoff.sh) — consentBy: coordinator-prepared · consentAt: 2026-12-24 |
 | 0 | ✋ Scope: the whole specification in one app, ordered establishments, inspections, laboratory, actions, penalties, operations; no extraction pipeline (text-native corpus) | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:41:36Z; rejected: a first slice only. Cost if wrong: re-ordering of modules |
 | 1 | Extraction scope: in = all 52 rules, 25 use cases, 15 screens, demo data, run contract; out = what SPEC §1 names not in scope and the mock's /control calls | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:42:03Z; rejected: narrowing to the core chain |
+| 3 | ✋ One app, three modules: Core, Inspections, Enforcement; no workflow; no Marketplace module | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:49:28Z; rejected: one module per capability (six). Cost if wrong: moving documents between modules |
+| 3 | ✋ Role model: six user roles, one module role each per module; entities read-only for the client with XPath rows; forms on non-persistent objects | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:49:28Z; rejected: writable entities with validation rules. Cost if wrong: rework of forms |
+| 3 | ✋ Volumes and NFR: hundreds of establishments, thousands of inspections, tens of users; one Mutex row serialises state changes | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:49:28Z; rejected: a lock per record. Cost if wrong: a busier service waits longer on writes |
+| 3 | ✋ Integration: LabLink for real, base URL in Settings, Java call with a 5-second deadline, tested against the supplied mock | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:49:28Z; rejected: Mendix REST call with import mapping. Cost if wrong: one Java action to rewrite |
+| 3 | ✋ Look: calm enterprise, teal accent, Atlas base, sidebar; no logo or brand supplied | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:49:28Z; rejected: Atlas defaults. Cost if wrong: one theme partial |
+| 4 | ✋ Build plan: 36 rows, 23 BUILD rows for 28 use cases, Core then Inspections then Enforcement | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:50:19Z; rejected: domain-only first release. Cost if wrong: re-ordering of rows |
+| 4 | ✋ Acceptance per module: every acceptance criterion of its BRDs has a named test that passes on the running app | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:50:19Z; rejected: 0 errors in the model check. Cost if wrong: more test time |
+| 4 | ✋ Environment: one, run/start.sh on Linux with the built-in database; no PostgreSQL | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:50:19Z; rejected: PostgreSQL package route (no database server allowed). Cost if wrong: a start-script change |
 
 ## Change log
 

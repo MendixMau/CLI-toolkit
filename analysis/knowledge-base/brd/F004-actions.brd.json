@@ -64,6 +64,7 @@
     "Lead"
    ],
    "screens": [
+    "Action_Overview",
     "Action_View",
     "Reason_Popup"
    ],
@@ -138,6 +139,10 @@
   }
  ],
  "pages": [
+  {
+   "name": "Action_Overview",
+   "module": "Inspections"
+  },
   {
    "name": "Action_View",
    "module": "Inspections"
