@@ -69,6 +69,7 @@ TK="$(cd "$HERE/.." && pwd)"
 . "$HERE/lib/discover-brds.sh"
 # shellcheck disable=SC1091
 . "$HERE/lib/portable.sh"
+. "$HERE/lib/test-plan.sh"
 # shellcheck disable=SC1091
 . "$TK/project-bin/_claims.sh"
 
@@ -97,6 +98,8 @@ require_py
 
 TMPD="$(mktemp -d "${TMPDIR:-/tmp}/plan-render.XXXXXX")" || exit 2
 trap 'rm -rf "$TMPD"' EXIT
+TEST_PLAN="$(mxtk_test_plan_file "$PROJECT_DIR")" || TEST_PLAN="$MXTK_TEST_PLAN"
+[ "$TEST_PLAN" = "$MXTK_TEST_PLAN" ] || echo "plan-render: NOTE: the test plan is at the old path $TEST_PLAN, used there; move it to $MXTK_TEST_PLAN" >&2
 mxtk_extract_claims_tsv "$PLAN" > "$TMPD/claims.tsv" 2> "$TMPD/claims-diag.tsv"
 
 # Every path goes through native_path, one line at a time: MSYS converts only the first line of a multi-line env
@@ -104,7 +107,7 @@ mxtk_extract_claims_tsv "$PLAN" > "$TMPD/claims.tsv" 2> "$TMPD/claims-diag.tsv"
 NATIVE_BRDS="$(printf '%s\n' "$BRD_FILES" | while IFS= read -r _f; do [ -n "$_f" ] && native_path "$_f"; done)"
 PROJECT_DIR="$(native_path "$PROJECT_DIR")" PLAN="$(native_path "$PLAN")" BRD_FILES="$NATIVE_BRDS" \
 CLAIMS_TSV="$(native_path "$TMPD/claims.tsv")" CLAIMS_DIAG="$(native_path "$TMPD/claims-diag.tsv")" \
-PAIRS="$(native_path "$TMPD/pairs.tsv")" \
+PAIRS="$(native_path "$TMPD/pairs.tsv")" TEST_PLAN="$TEST_PLAN" \
 CHECK="$CHECK" ADOPT="$ADOPT" BRIEFS="$BRIEFS" "$PY" - <<'PY'
 import json, os, re, sys
 
@@ -302,7 +305,7 @@ def outside(text, name):
     i = text.find(BEG % name); j = text.find(END % name)
     return text if i < 0 or j < 0 else text[:i] + text[j + len(END % name):]
 
-tp_path = os.path.join(P, "docs", "progress", "TEST-PLAN.md")
+tp_path = os.path.join(P, *os.environ["TEST_PLAN"].split("/"))
 tp_text = read(tp_path)
 tests, test_hdr = [], None
 hdr_seen = None

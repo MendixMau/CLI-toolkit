@@ -992,6 +992,31 @@ if [ -f "$PROJECT_DIR/PROJECT.md" ] && ! grep -qiE '^[*_ >-]*Must-haves:' "$PROJ
   CHANGES=$((CHANGES + 1))
 fi
 
+# --- 2b1a3. PROJECT.md: one-time `Acceptance claims:` line (the acceptance obligation) -------------
+# Same contract as Must-haves above, decided once, on the first sync after the rule landed: past Stage 5, or a build plan
+# with no `claims:` at all (written before the convention, an accepted state) = advisory. Everyone else is bound, with the
+# modules that already had their module-close run named, so work that was finished is not re-opened. A project with a plan
+# and no close run has nothing to exempt: its built modules are owed from now on.
+if [ -f "$PROJECT_DIR/PROJECT.md" ] && ! grep -qiE '^[*_ >-]*Acceptance claims:' "$PROJECT_DIR/PROJECT.md" \
+   && [ -r "$TOOLKIT_ROOT/bin/lib/obligation-check.sh" ]; then
+  _ac_line="$( . "$TOOLKIT_ROOT/bin/lib/obligation-check.sh"
+               for s in "$(_ob_current_stage "$PROJECT_DIR/PROJECT.md")" "$(_ob_adopted_stage "$PROJECT_DIR/PROJECT.md" || true)"; do
+                 case "$s" in (6|7) echo "advisory — at stage $s before this rule existed (skills/coverage-ledger.md; change to \`bound\` to owe it)"; exit 0 ;; esac
+               done
+               pl=""; cl=""   # tr: _claims.sh does not read a bare pointer that ends in CR
+               for f in "$PROJECT_DIR/architecture/build-plan.md" "$PROJECT_DIR/app/architecture/build-plan.md"; do
+                 [ -f "$f" ] && { pl="$f"; cl="$cl$(tr -d '\r' < "$f" | mxtk_extract_claims_tsv - 2>/dev/null)"; }; done
+               if [ -n "$pl" ] && [ -z "$cl" ]; then
+                 echo "advisory — the build plan has no \`claims:\` (written before the convention; change to \`bound\` to owe it)"; exit 0
+               fi
+               done_m="$(for f in "$PROJECT_DIR/tests/results.jsonl" "$PROJECT_DIR/app/tests/results.jsonl"; do
+                   [ -s "$f" ] && sed -n 's/.*"module_run" *: *"\([^"]*\)".*/\1/p' "$f"; done | grep -vix all | LC_ALL=C sort -u | paste -s -d, - | sed 's/,/, /g')"
+               echo "bound${done_m:+ — closed before this rule: $done_m}" )"
+  printf '\nAcceptance claims: %s\n' "$_ac_line" | w_app "$PROJECT_DIR/PROJECT.md"
+  echo "${DRY:-}Updated: PROJECT.md — Acceptance claims: $_ac_line. Bound: each BRD acceptance criterion of a built module owes its own claims: line and a test that names it, or Stage 5 FAILs."
+  CHANGES=$((CHANGES + 1))
+fi
+
 # --- 2b1b. PROJECT.md: say out loud what a missing `Pipeline mode:` line means (#686) --------
 # No line = balanced (project-bin/_common.sh mxtk_pipeline_mode), which moved journeys, the
 # 390 + 1280 LOOK and the pre-push full build from per row to module close. Report only: the
@@ -1527,14 +1552,17 @@ if [ "$WIRED" -eq 1 ]; then
   if _wa="$("$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR" --check 2>&1)"; then
     printf '%s\n' "$_wa" | grep '^NOTE: ' || true
   elif [ "$DRY_RUN" -eq 1 ]; then
-    "$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR" --dry-run || true
+    "$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR" --dry-run | sed '/^WARN: /d' || true
     CHANGES=$((CHANGES + 1))
-  elif "$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR"; then
+  elif "$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR" | sed '/^WARN: /d'; then
     CHANGES=$((CHANGES + 1))
   else
     warn "the wiring for other coding tools did not finish. Everything else in this sync stands; re-run:" \
          "$SCRIPT_DIR/wire-agents.sh $PROJECT_DIR"
   fi
+  # The Codex and Gemini CLI hooks follow the same consent as the Claude Code ones below: no profile, a WARN only.
+  _wa="$(printf '%s\n' "$_wa" | sed -n 's/^WARN: //p')"
+  [ -z "$_wa" ] || warn "$_wa"
 fi
 
 # ── Per-harness auto-run allow-list: report only, never write ────────────────────────────
@@ -1546,7 +1574,7 @@ fi
 # sync-project.sh itself: writing to any of these files here would race a live agent session
 # reading the same file. So this only runs --check and reports what's missing, same as the
 # wire-agents --check probe above; the fix is the one-line re-run this prints. ONE exception,
-# below: the two Claude Code hook lines, repaired only in a project that installed the profile.
+# below: the Claude Code hook lines, repaired only in a project that installed the profile.
 # HAM fork: an init before 2026-12-23 wrote denies only, never the allow-list, so a project that never
 # ran the installer is not "missing" anything; the advisory runs only where the profile was installed
 # (--consent-check). Before, every fresh clone got ~80 lines of allow advice incl. bin/exec.sh and
@@ -1560,7 +1588,7 @@ if [ "$WIRED" -eq 1 ] && [ -x "$SCRIPT_DIR/install-harness-permissions.sh" ]; th
          "$SCRIPT_DIR/install-harness-permissions.sh $PROJECT_DIR"
     echo "$_PERM_OUT" | sed 's/^/   /'
   fi
-  # The two hooks (SessionStart session-check, PostToolUse look-ledger seen). Without the
+  # The hooks (SessionStart session-check, PostToolUse look-ledger seen, Stop and Notification ask-check). Without the
   # look-ledger hook seen.tsv stays empty and the owed-LOOK count reads "0 seen" for pages that
   # were looked at (field: a lab project, 22 of 31 pages had screenshots, ledger said 0 seen).
   #
@@ -1574,17 +1602,17 @@ if [ "$WIRED" -eq 1 ] && [ -x "$SCRIPT_DIR/install-harness-permissions.sh" ]; th
   if [ -x "$SCRIPT_DIR/install-claude-permissions.sh" ] && [ ! -f "$PROJECT_DIR/.mxtk/no-hook-repair" ] \
      && ! "$SCRIPT_DIR/install-claude-permissions.sh" "$PROJECT_DIR" --hooks-only --check >/dev/null 2>&1; then
     if ! "$SCRIPT_DIR/install-claude-permissions.sh" "$PROJECT_DIR" --consent-check >/dev/null 2>&1; then
-      warn "the project's .claude/settings.json has no look-ledger / session-check hook, and this project has not installed the permission profile, so sync did not add them. The look ledger reads 0 seen without the look hook. To add just the two hooks:" \
+      warn "the project's .claude/settings.json lacks one of the toolkit's hooks (session-check, look-ledger seen, ask-check), and this project has not installed the permission profile, so sync did not add them. Without them the look ledger reads 0 seen and a question asked in prose is not caught. To add just the hooks:" \
            "$_HOOKS_CMD" \
            "(to stop this warning: touch $PROJECT_DIR/.mxtk/no-hook-repair)"
     elif [ "$DRY_RUN" -eq 1 ]; then
-      echo "Would add: Claude Code hooks (session-check, look-ledger seen) to .claude/settings.json"
+      echo "Would add: Claude Code hooks (session-check, look-ledger seen, ask-check) to .claude/settings.json"
       CHANGES=$((CHANGES + 1))
     elif "$SCRIPT_DIR/install-claude-permissions.sh" "$PROJECT_DIR" --hooks-only >/dev/null 2>&1; then
-      echo "Added: Claude Code hooks (session-check, look-ledger seen) to .claude/settings.json (it was missing them; the look ledger read 0 seen without it). Opt out: touch $PROJECT_DIR/.mxtk/no-hook-repair"
+      echo "Added: Claude Code hooks (session-check, look-ledger seen, ask-check) to .claude/settings.json (one or more were missing). ask-check holds a turn once when it asks you something in prose instead of with clickable options. Opt out: touch $PROJECT_DIR/.mxtk/no-hook-repair"
       CHANGES=$((CHANGES + 1))
     else
-      warn "could not add the Claude Code hooks to $PROJECT_DIR/.claude/settings.json (hand-formatted or invalid JSON; it was not touched). Add the two hook lines yourself, or run:" \
+      warn "could not add the Claude Code hooks to $PROJECT_DIR/.claude/settings.json (hand-formatted or invalid JSON; it was not touched). Add the hook lines yourself, or run:" \
            "$_HOOKS_CMD"
     fi
   fi
