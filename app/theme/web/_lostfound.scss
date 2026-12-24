@@ -1,0 +1,189 @@
+// Lost & Found Desk: the design system (design/ds.css) on Mendix's own markup. Tokens are set in custom-variables.scss.
+
+@font-face { font-family: "Open Sans"; font-weight: 400; font-style: normal; font-display: swap; src: url("/resources/fonts/open-sans/OpenSans-Regular.woff") format("woff"); }
+@font-face { font-family: "Open Sans"; font-weight: 600; font-style: normal; font-display: swap; src: url("/resources/fonts/open-sans/OpenSans-SemiBold.woff") format("woff"); }
+@font-face { font-family: "Open Sans"; font-weight: 700; font-style: normal; font-display: swap; src: url("/resources/fonts/open-sans/OpenSans-Bold.woff") format("woff"); }
+
+// shell
+.region-topbar .mx-name-staffList, .region-topbar .mx-name-staffList > ul, .region-topbar .mx-name-staffList > ul > li { display: inline-flex; align-items: center; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; list-style: none; }
+.region-topbar .mx-name-staffList .mx-listview-empty, .region-topbar .mx-name-staffList .mx-listview-loadMore { display: none; }
+.region-topbar .mx-name-staffLabel { color: #fff; margin-right: var(--mxt-space-4); white-space: nowrap; }
+.region-topbar .topbar-content { display: flex; align-items: center; justify-content: flex-end; }
+.region-topbar .mx-button.btn.mx-name-signOutButton { background: transparent; border: 1px solid rgba(255, 255, 255, .6); color: #fff; min-height: 36px; }
+.region-topbar .mx-button.btn.mx-name-signOutButton:hover { background: rgba(255, 255, 255, .15); color: #fff; }
+.region-sidebar { border-right: 1px solid var(--mxt-line); box-shadow: none !important; }
+// the active menu item follows the page that is shown (first landing, an address, a detail page), not the last click
+.region-sidebar .mx-navigationtree li.active > a, .region-sidebar .mx-navigationtree li > a.active { background: transparent; color: var(--mxt-ink); font-weight: 400; }
+.region-sidebar .mx-navigationtree li > a:hover { background: var(--mxt-accent-soft); }
+@mixin lf-current($address, $marks) {
+  @each $m in $marks {
+    body:has(.mx-name-#{$m}) .region-sidebar .mx-navigationtree li > a[href$="/#{$address}"] { background: var(--mxt-accent-soft); color: var(--mxt-accent-strong); font-weight: 600; }
+  }
+}
+@include lf-current(start, (tiles));
+@include lf-current(found-items, (itemGrid, foundPlaceValue, foundPlaceInput, daysValue));
+@include lf-current(loss-reports, (reportGrid, contactValue, contactInput));
+@include lf-current(due-for-disposal, (disposalGrid));
+@include lf-current(categories, (categoryGrid));
+
+// page
+.lf-page { max-width: 1240px; padding: var(--mxt-space-6); }
+.lf-page.lf-page-narrow { max-width: 808px; }
+.lf-page h1 { font-size: var(--mxt-fs-xl); line-height: 1.25; margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.lf-page h2 { font-size: var(--mxt-fs-lg); line-height: 1.3; margin: 0 0 var(--mxt-space-3); font-weight: 600; }
+.lf-pagehead { display: flex; flex-wrap: wrap; gap: var(--mxt-space-3) var(--mxt-space-4); align-items: center; justify-content: space-between; margin-bottom: var(--mxt-space-6); }
+.lf-sub { color: var(--mxt-ink-soft); font-size: var(--mxt-fs-sm); margin: 0; }
+.lf-card { background: var(--mxt-surface); border: 1px solid var(--mxt-line); border-radius: var(--mxt-radius); box-shadow: var(--mxt-shadow); padding: var(--mxt-space-6); margin-bottom: var(--mxt-space-6); }
+.lf-actions { display: flex; flex-wrap: wrap; gap: var(--mxt-space-2); }
+
+// buttons: 44 px, for a finger on the tablet
+.mx-button.btn { min-height: 44px; padding: 0 var(--mxt-space-4); font-weight: 600; border-radius: var(--mxt-radius); margin: 0; }
+.mx-button.btn.btn-default { background: var(--mxt-surface); color: var(--mxt-ink); border: 1px solid var(--mxt-line-strong); }
+.mx-button.btn.btn-default:hover { background: var(--mxt-accent-soft); border-color: var(--mxt-accent); }
+.mx-button.btn.btn-danger { background: var(--mxt-danger-fg); border-color: var(--mxt-danger-fg); color: #fff; }
+.mx-button.btn.lf-main { background: var(--mxt-accent); border: 1px solid var(--mxt-accent); color: #fff; }
+.mx-button.btn.lf-main:hover { background: var(--mxt-accent-strong); color: #fff; }
+.mx-button.btn.btn-primary.lf-quiet { background: var(--mxt-surface); color: var(--mxt-ink); border: 1px solid var(--mxt-line-strong); }
+.mx-button.btn.lf-link { min-height: 0; padding: 0; border: 0; background: none; color: var(--mxt-accent); text-decoration: underline; }
+.widget-datagrid .mx-button.btn { min-height: 36px; margin-right: var(--mxt-space-2); }
+
+// start tiles
+.lf-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: var(--mxt-space-4); }
+.lf-tile { display: flex; flex-direction: column; gap: var(--mxt-space-1); height: 100%; background: var(--mxt-surface); border: 1px solid var(--mxt-line); border-radius: var(--mxt-radius); padding: var(--mxt-space-4); box-shadow: var(--mxt-shadow); cursor: pointer; }
+.lf-tile:hover, .lf-tile:focus-visible { border-color: var(--mxt-accent); box-shadow: 0 0 0 1px var(--mxt-accent); }
+.lf-tile-count { font-size: var(--mxt-fs-2xl); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.lf-tile-label { font-weight: 600; }
+.lf-tile-alert .lf-tile-count { color: var(--mxt-danger-fg); }
+
+// states
+%lf-pill { display: inline-block; padding: 2px 10px; border-radius: var(--mxt-radius-pill); font-size: var(--mxt-fs-xs); font-weight: 600; line-height: 20px; white-space: nowrap; background: var(--mxt-muted-bg); color: var(--mxt-muted-fg); }
+.lf-badge { @extend %lf-pill; }
+.widget-datagrid .td.lf-badge-cell .td-text { @extend %lf-pill; }
+@mixin lf-state($key, $tone) {
+  .lf-badge.lf-st-#{$key}, .widget-datagrid .td.lf-badge-cell.lf-st-#{$key} .td-text { background: var(--mxt-#{$tone}-bg); color: var(--mxt-#{$tone}-fg); }
+}
+@include lf-state(Stored, info); @include lf-state(Open, info);
+@include lf-state(Reserved, warn); @include lf-state(Matched, warn);
+@include lf-state(InTransit, transit); @include lf-state(Returned, ok);
+@include lf-state(Disposed, muted); @include lf-state(Withdrawn, muted);
+.lf-late, .widget-datagrid .td.lf-late .td-text { color: var(--mxt-danger-fg); font-weight: 600; }
+
+// lists
+.lf-filter { display: flex; flex-wrap: wrap; gap: var(--mxt-space-3); align-items: flex-end; margin-bottom: var(--mxt-space-2); }
+.lf-filter > * { flex: 1 1 170px; min-width: 0; }
+.lf-filter > .lf-search { flex: 2 1 280px; }
+.lf-filter > .mx-button { flex: 0 0 auto; align-self: flex-end; }
+.mx-checkbox input[type="checkbox"]::before, .mx-checkbox input[type="checkbox"], .mx-radiobuttons input[type="radio"]::before { border-color: var(--mxt-line-strong) !important; }
+.lf-filter .form-group, .lf-checks .form-group { margin-bottom: 0; padding: 0; }
+// check box and its words on one line at every width
+.mx-checkbox.form-group { display: flex; flex-direction: row; align-items: flex-start; gap: var(--mxt-space-2); }
+.mx-checkbox.form-group > .control-label { order: 2; flex: 0 1 auto; width: auto; max-width: none; margin: 0; padding: 0; }
+.mx-checkbox.form-group > :not(.control-label):not(.mx-validation-message) { order: 1; flex: 0 0 18px; width: 18px; height: 18px; margin: 2px 0 0; padding: 0; }
+.lf-checks { display: flex; flex-wrap: wrap; gap: 0 var(--mxt-space-6); margin-bottom: var(--mxt-space-3); }
+.lf-grid .widget-datagrid-grid .th { font-size: var(--mxt-fs-xs); color: var(--mxt-ink-soft); }
+.lf-grid .widget-datagrid-grid .td { font-size: var(--mxt-fs-sm); }
+.lf-grid .widget-datagrid-grid .td .mx-text { font-size: var(--mxt-fs-sm); }
+.lf-grid .td.align-column-right, .lf-grid .num { text-align: right; font-variant-numeric: tabular-nums; }
+.lf-grid .clickable .td { cursor: pointer; }
+.lf-grid .clickable:hover .td { background: var(--mxt-accent-soft); }
+.lf-grid .empty-placeholder, .lf-grid .widget-datagrid-empty { padding: var(--mxt-space-8); text-align: center; color: var(--mxt-ink-soft); }
+
+// item page: state, keep-until date and next step together
+.lf-hero { display: grid; grid-template-columns: 1fr 1fr; gap: var(--mxt-space-6); }
+.lf-number { display: block; font-variant-numeric: tabular-nums; color: var(--mxt-ink-soft); font-weight: 600; font-size: var(--mxt-fs-sm); }
+.lf-hero .lf-badge { margin: var(--mxt-space-2) 0 var(--mxt-space-4); font-size: var(--mxt-fs-sm); }
+.lf-keeprow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--mxt-space-2); }
+.lf-keeprow .lf-fact-label { flex: 1 0 100%; }
+.lf-keep { font-size: var(--mxt-fs-lg); font-weight: 600; }
+.lf-keep-hint { color: var(--mxt-ink-soft); }
+.lf-keep-hint.lf-late { color: var(--mxt-danger-fg); }
+.lf-next { background: var(--mxt-accent-soft); border-left: 4px solid var(--mxt-accent); border-radius: var(--mxt-radius); padding: var(--mxt-space-4) var(--mxt-space-6); }
+.lf-next-title { font-size: var(--mxt-fs-xs); font-weight: 600; color: var(--mxt-accent-strong); margin: 0; }
+.lf-next-text { font-size: var(--mxt-fs-lg); font-weight: 600; line-height: 1.4; margin: 0 0 var(--mxt-space-3); }
+.lf-cols { display: grid; grid-template-columns: 3fr 2fr; gap: var(--mxt-space-6); align-items: start; }
+.lf-left { min-width: 0; }
+.lf-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--mxt-space-4); margin-bottom: var(--mxt-space-4); }
+.lf-fact { min-width: 0; }
+.lf-fact-label { display: block; font-size: var(--mxt-fs-xs); color: var(--mxt-ink-soft); }
+.lf-fact-value { display: block; overflow-wrap: anywhere; }
+.lf-long { white-space: pre-line; }
+.lf-timeline .mx-listview, .lf-left .mx-listview, .lf-plainlist { margin: 0; padding: 0; }
+.lf-timeline .mx-listview > ul > li, .lf-left .mx-listview > ul > li, .lf-plainlist > ul > li { border: 0; background: none; padding: 0; margin: 0; box-shadow: none; }
+.lf-timeline .mx-listview > ul > li { border-left: 2px solid var(--mxt-line); padding: 0 0 var(--mxt-space-4) var(--mxt-space-4); position: relative; margin-left: 5px; }
+.lf-timeline .mx-listview > ul > li::before { content: ""; position: absolute; left: -6px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--mxt-accent); }
+.lf-event { font-weight: 600; }
+
+// forms
+// a field message has its place below the input, so a message that comes or goes moves nothing: otherwise the button moves
+// away between press and release when a corrected field loses focus, and the click is lost
+.lf-card .form-group, .modal-dialog .form-group, .mx-window-body .form-group { position: relative; margin-bottom: 0; padding-bottom: var(--mxt-space-6); }
+.lf-card .lf-filter .form-group, .lf-card .lf-checks .form-group { padding-bottom: 0; }
+.form-control, .widget-combobox .widget-combobox-input-container { min-height: 44px; border-color: var(--mxt-line-strong); }
+.form-group .control-label { font-weight: 600; font-size: var(--mxt-fs-sm); color: var(--mxt-ink); }
+.mx-validation-message.alert { position: absolute; left: 0; bottom: var(--mxt-space-1); background: none; border: 0; padding: 0; margin: 0; line-height: 18px; color: var(--mxt-danger-fg); font-size: var(--mxt-fs-sm); }
+.widget-combobox { position: relative; }
+.widget-combobox .mx-validation-message.alert, .widget-combobox + .mx-validation-message.alert { bottom: -20px; white-space: nowrap; }
+.widget-combobox .widget-combobox-input-container { align-items: center; }
+.lf-alert { background: var(--mxt-danger-bg); color: var(--mxt-danger-fg); border-left: 4px solid var(--mxt-danger-fg); border-radius: var(--mxt-radius); padding: var(--mxt-space-3) var(--mxt-space-4); margin: 0 0 var(--mxt-space-4); }
+.lf-alert .mx-text { color: inherit; }
+.lf-fee { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: var(--mxt-space-4); align-items: end; margin-bottom: var(--mxt-space-6); }
+.lf-fee-amount { font-size: var(--mxt-fs-2xl); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; }
+
+@media (max-width: 900px) { .lf-hero, .lf-cols { grid-template-columns: 1fr; } .lf-cols { gap: 0; } }
+@media (max-width: 767.98px) {
+  .lf-page { padding: var(--mxt-space-4); }
+  .lf-card { padding: var(--mxt-space-4); }
+  .lf-fee { grid-template-columns: 1fr; }
+  .lf-card .form-group, .modal-dialog .form-group, .mx-window-body .form-group { padding-bottom: 42px; }
+  .mx-validation-message.alert { bottom: auto; top: calc(100% - 40px); }
+  .widget-combobox .mx-validation-message.alert { top: 100%; white-space: normal; }
+  .region-topbar .mx-name-staffLabel { display: none; }
+}
+
+.lf-plainlist .mx-listview-empty, .lf-left .mx-listview-empty { display: none; }
+.lf-grid .td:first-child .td-text { white-space: nowrap; }
+
+// sign-in
+.lf-login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: var(--mxt-space-4); background: var(--mxt-bg); border-top: 8px solid var(--mxt-accent-strong); }
+.lf-login-card { width: 100%; max-width: 420px; background: var(--mxt-surface); border: 1px solid var(--mxt-line); border-radius: var(--mxt-radius); box-shadow: var(--mxt-shadow); padding: var(--mxt-space-8); }
+.lf-login-card h1 { font-size: var(--mxt-fs-xl); font-weight: 600; margin: 0; }
+.lf-login-card .lf-sub { margin: var(--mxt-space-1) 0 var(--mxt-space-6); }
+.lf-login-card .form-group { margin-bottom: var(--mxt-space-4); }
+.lf-login-card .form-group { display: block; }
+.lf-login-card .form-group .control-label { display: block; float: none; width: 100%; padding: 0; margin-bottom: var(--mxt-space-1); }
+.lf-login-card .form-group .form-control { width: 100%; }
+#loginMessage:empty { display: none; }
+.lf-login-card .lf-alert a { color: inherit; text-decoration: underline; }
+.lf-login-card .btn { width: 100%; min-height: 44px; font-weight: 600; }
+
+// dialogs
+.modal-dialog .modal-body, .mx-window-body { padding: var(--mxt-space-4) var(--mxt-space-6) var(--mxt-space-6); }
+.modal-dialog .mx-dataview h3, .mx-window-body h3 { font-size: var(--mxt-fs-lg); font-weight: 600; margin: 0 0 var(--mxt-space-2); }
+.modal-dialog p, .mx-window-body p { margin-bottom: var(--mxt-space-4); }
+
+// loss report: the found item under the facts
+.lf-card > .lf-fact { margin-bottom: var(--mxt-space-4); }
+.lf-card .lf-plainlist .mx-listview-item, .lf-card .lf-plainlist li { border: 0 !important; padding: 0; background: none; }
+// a dialog is as high as its content; Mendix measures it before narrow text has wrapped
+.modal-dialog.mx-window { height: auto !important; max-width: calc(100vw - 32px); }
+.modal-dialog.mx-window > .modal-content { height: auto !important; max-height: calc(100vh - 48px); }
+.modal-dialog.mx-window .mx-dataview-content { overflow: visible; }
+
+// tablet at the counter (768): a narrow menu rail with labels, so the list shows every column without scrolling
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .mx-scrollcontainer:has(> .region-sidebar) { --toggleable-sidebar-width: 88px !important; }
+  .mx-scrollcontainer > .region-sidebar { --sidebar-size: 88px !important; width: 88px !important; }
+  .region-sidebar .mx-navigationtree li > a { flex-direction: column; justify-content: center; align-items: center; gap: 2px; padding: var(--mxt-space-2) 2px !important; height: auto; min-height: 60px; font-size: var(--mxt-fs-xs); line-height: 1.25; text-align: center; white-space: normal; }
+  .region-sidebar .mx-navigationtree li > a .mx-icon-lined { margin: 0 !important; }
+  .region-sidebar *:has(> .mx-navigationtree), .region-sidebar .mx-navigationtree, .region-sidebar .mx-navigationtree .navbar-inner, .region-sidebar .mx-navigationtree ul, .region-sidebar .mx-navigationtree li { padding: 0 !important; margin: 0 !important; width: 100%; }
+  .region-sidebar .mx-navigationtree li > a { white-space: normal !important; overflow: visible !important; margin: 4px 4px 8px !important; height: auto !important; }
+  .widget-datagrid .td.lf-badge-cell .td-text { padding: 2px 6px; }
+  .region-topbar .mx-name-sidebarToggle3 { display: none; }
+  .lf-page { padding: var(--mxt-space-4); }
+  .lf-card { padding: var(--mxt-space-4); }
+  .lf-grid.widget-datagrid .widget-datagrid-grid { width: 100%; min-width: 0; }
+  .lf-grid.widget-datagrid .td, .lf-grid.widget-datagrid .th { min-width: 0; max-width: none; padding-left: 6px !important; padding-right: 6px !important; }
+  .lf-grid.widget-datagrid .th .column-header { padding: 0; }
+  .lf-grid.widget-datagrid .th .column-header svg { display: none; }
+  .lf-grid.widget-datagrid .td .td-text { overflow-wrap: break-word; }
+}
