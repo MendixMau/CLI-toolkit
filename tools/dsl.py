@@ -6,6 +6,7 @@ ASSOC={}    # assoc -> (parent, child)
 RET={}      # microflow/java -> return type
 PARAMS={}
 def x(s):
+    s=re.sub(r"substringBefore\((\$\w+), ' '\)",r"substring(\1, 0, find(\1, ' '))",s); s=re.sub(r"substringAfter\((\$\w+), ' '\)",r"substring(\1, find(\1, ' ') + 1)",s)
     s=re.sub(r"(?<![.\w'])("+'|'.join(sorted(ASSOC,key=len,reverse=True) or ['~'])+r")(?!\w)",r'Blog.\1',s)
     s=re.sub(r"/("+'|'.join(sorted(ENT,key=len,reverse=True) or ['~'])+r")(?=[/\[\]\s=)]|$)",r'/Blog.\1',s)
     return re.sub(r"(?<![.\w'/$@])("+'|'.join(ENUMS)+r")\.(?=[A-Z])",r'Blog.\1.',s)
@@ -40,7 +41,7 @@ def COUNT(v,l): return st('count',v,l)
 def SHOW(p,**kw): return st('show',p,kw)
 def CLOSE(): return st('close')
 def LOG(t,*a): return st('log',t,a)
-def RAW(s,**vars): return st('raw',s,vars)
+def RAW(s,**vars): return st('raw',re.sub(r'"((?:[^"\\]|\\.)*)"',lambda m:'"'+x(m[1])+'"',s),vars)
 def BREAK(): return st('break')
 def CONT(): return st('continue')
 class C:

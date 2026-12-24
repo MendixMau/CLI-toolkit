@@ -6,3 +6,4 @@ start	end	step	note
 2026-12-24T17:48:40Z	2026-12-24T17:51:48Z	step2-4-design	design system, 39 wireframes, prototype, buildability 835/835 by kind, approved by the prepared rule
 2026-12-24T17:52:30Z	2026-12-24T17:59:40Z	spikes	page URLs with text parameters, list refresh, combo box, anonymous, session cap, package start tried in a scratch copy
 2026-12-24T18:00:00Z	2026-12-24T18:07:57Z	rows-01-04	domain+access, Java actions, shared rules, reader; gate 0 errors
+2026-12-24T18:07:40Z	2026-12-24T18:18:11Z	rows-05-12	accounts, entries, comments, categories, blogroll, media, design, settings, admin, tasks, seed; every row gated with MxBuild, 0 errors

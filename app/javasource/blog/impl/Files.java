@@ -51,6 +51,11 @@ public final class Files {
 		try (InputStream in = Core.getFileDocumentContent(c, file)) { return in == null ? 0L : in.transferTo(java.io.OutputStream.nullOutputStream()); }
 	}
 
+	public static boolean copy(IContext c, IMendixObject from, IMendixObject to) throws Exception {
+		try (InputStream in = Core.getFileDocumentContent(c, from)) { Core.storeFileDocumentContent(c, to, (String) to.getValue(c, "Name"), in); }
+		return true;
+	}
+
 	public static boolean writeText(IContext c, IMendixObject file, String value) throws Exception {
 		String name = (String) file.getValue(c, "Name");
 		Core.storeFileDocumentContent(c, file, name, new ByteArrayInputStream(value.getBytes(StandardCharsets.UTF_8)));

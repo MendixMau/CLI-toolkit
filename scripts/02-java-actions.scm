@@ -51,6 +51,8 @@
 (transform! 'Blog.DrawPicture (lambda (x) (with x 'documentation "Draws a simple picture (demo data).")))
 (create-java-action! (folder 'Blog "Java") '(java-action Blog.FileLength (parameters (File (Object System.FileDocument))) (returns Integer)))
 (transform! 'Blog.FileLength (lambda (x) (with x 'documentation "The platform fills the size attribute later, the limits need it at once.")))
+(create-java-action! (folder 'Blog "Java") '(java-action Blog.CopyContents (parameters (File (Object System.FileDocument)) (Target (Object System.FileDocument))) (returns Boolean)))
+(transform! 'Blog.CopyContents (lambda (x) (with x 'documentation "Copies the contents of a file document; there is no activity for it.")))
 (create-java-action! (folder 'Blog "Java") '(java-action Blog.ImportOpml (parameters (File (Object System.FileDocument)) (Folder (Object Blog.WeblogBookmarkFolder))) (returns String)))
 (transform! 'Blog.ImportOpml (lambda (x) (with x 'documentation "Reads OPML of any depth, which an import mapping cannot; creates the bookmarks and returns the problem, or empty.")))
 (filter (lambda (d) (equal? (cadr d) 'error)) (diagnostics 'Blog))

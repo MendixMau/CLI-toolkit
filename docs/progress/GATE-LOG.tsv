@@ -2,3 +2,14 @@ time	row	gate	result	seconds
 2026-12-24 17:52:08	commit	check	PASS	9
 2026-12-24 18:05:06	02-java-actions	check	PASS	50
 2026-12-24 18:07:40	04-reader	check	PASS	8
+2026-12-24 18:10:12	06-entries	check	PASS	7
+2026-12-24 18:10:27	06-entries	check	PASS	5
+2026-12-24 18:12:25	07-comments	check	FAIL	4
+2026-12-24 18:12:35	07-comments	check	PASS	6
+2026-12-24 18:14:39	08-media	check	PASS	6
+2026-12-24 18:14:42	09-design	check	PASS	3
+2026-12-24 18:15:31	09-design	check	PASS	6
+2026-12-24 18:15:35	10-settings	check	PASS	3
+2026-12-24 18:16:53	11-admin	check	PASS	4
+2026-12-24 18:17:59	12-seed	check	PASS	3
+2026-12-24 18:18:11	12-seed	check	PASS	4
