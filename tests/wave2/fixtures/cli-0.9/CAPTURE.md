@@ -9,6 +9,7 @@ hand-written except this file and `test-unknown.txt`'s single line, copied from 
 | `version-0.0.11.txt` | `mendix --version` (0.0.11-beta) | the pinned 0.0.11 install on the same box |
 | `help.txt`, `help-0.0.11.txt` | `mendix --help` | SPIKE-118 transcripts `01-help-09.txt`, `01-help-0011.txt` |
 | `check-pass.txt` | `mendix app check <EssentialsBank.mpr> --gnu --fail-on error`, exit 0 | field copy of EssentialsBank 2db486e after `mendix-gate.sh upgrade 11.18` |
+| `check-lint.txt` | `mendix app check <App.mpr> -b -w --info --fail-on error --module-names Orders,Catalog`, exit 0 | a private build, 2026-12-24, macOS; app and module names replaced |
 | `build-fail.errors.json` | MxBuild's `<out>.errors.json` from `mendix-gate.sh build` (`app build` exit 9), 21 `Error` of 51 problems | field copy, KitComponent's access rules removed (SPIKE-118 E4) |
 | `build-fail-log-tail.txt` | the last 25 lines of that build's log (`BUILD FAILED`) | same run |
 | `build-no-toolchain.txt` | `app build` with an empty `MENDIX_HOME`, exit 12 | field copy |

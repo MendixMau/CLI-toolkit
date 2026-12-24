@@ -116,6 +116,8 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
   form in `mendixcli-idioms.md`. The service answers at `/<location>/...`, no `/rest/` added. (V 0.0.7-beta, 2026-12-09)
 - **The CLI's checks are not MxBuild's.** CE0117, CE2729, CE0495 were caught only by an MxBuild build. That is why
   `bin/mendix-gate.sh build` runs at module close and before every test start. (rc.10)
+- **`mendix app check -b --gnu` drops every best-practice finding** without a word (V 0.9.0-beta: 3 MXP006 without `--gnu`, 0 with it), and
+  `--module-names <typo>` answers "no errors", exit 0. Use `bin/mendix-gate.sh lint <Module>`, which avoids both.
 - **`mendix app check` does not check XPath, association paths or Java**, at any report level (V 0.9.0-beta: CE0161 and a Java syntax error, 0 errors, exit 0): gate rows with `bin/warm-app.sh check` (MxBuild on the warm server). Its row gates read 0 errors where MxBuild found 17 (CE0161
   `System.owner` without `hasOwner`, CE0117). Gated by `bin/mendix-gate.sh check` instead, such a row
   also owes `bin/mendix-gate.sh build`; the fix forms: build loop, "When MxBuild runs". (V 0.0.7-beta, 2026-12-09)

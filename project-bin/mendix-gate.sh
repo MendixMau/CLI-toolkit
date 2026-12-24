@@ -14,6 +14,11 @@
 #          Not a release and no --run: bin/warm-build.py first, a kept MxBuild that skips the ~30 s each new MxBuild
 #          idles. It can only PASS; whatever else it meets, this gate builds cold and that decides. MXTK_WARM_BUILD=0: off.
 #   all    check, then build.
+#   lint <Module>...  the CLI's warnings, notes and best-practice findings (MXP, MXS), which `check` counts but never shows.
+#          At module close. Advisory: prints the count per code, writes every finding to docs/progress/lint-<Module>.txt,
+#          exit 0 with findings, no GATE-LOG row (a newer row would make the Stage 6 proofs stale). Never with --gnu: 0.9.0-beta
+#          then drops the best-practice findings without a word. A module name the project does not hold is exit 2, because the
+#          CLI answers "no errors" for it, exit 0. Exit 1: an error-level finding. A CLI without --best-practice: SKIP.
 #   test [<Module>|<Module.TEST_x>]... [--configuration <name>]  the unit rung: `mendix app test <mpr> ... --json`
 #          (native testflows, Mendix 11.18+; builds and starts the app, ~55 s a call, so name a module, not each test).
 #          PASS only on exit 0 AND passed >= 1 with 0 failed/errors. No testflows ("No testflows found", exit 0) is
@@ -296,6 +301,22 @@ do_check() {
   if [ $rc -eq 0 ]; then echo "GATE check PASS: $sum"; note check PASS "$t"; return 0; fi
   if [ $rc -eq 1 ]; then echo "GATE check FAIL: $sum"; echo "$out" | grep -E ': error: ' | head -40; note check FAIL "$t"; return 1; fi
   echo "GATE check COULD NOT RUN (exit $rc):"; echo "$out" | tail -20; note check FAULT "$t"; return 2
+}
+
+do_lint() {  # the module names are in $tests
+  [ -n "$tests" ] || { echo "usage: $0 lint <Module>...  (your own modules, not the Marketplace ones)" >&2; return 2; }
+  for m in $tests; do
+    grep -rqaF -- "$m" "$mpr" "$(dirname "$mpr")/mprcontents" 2>/dev/null || { echo "GATE lint COULD NOT RUN: no module named $m in $(basename "$mpr") (the CLI would report it as clean)"; return 2; }
+  done
+  "$MENDIX" ${MX_CHECK:-check} --help 2>&1 | grep -q -- '--best-practice' || { echo "lint: SKIP (this Mendix CLI has no --best-practice)"; return 0; }
+  names=$(echo $tests | tr ' ' ','); rep="$root/docs/progress/lint-$(echo $tests | tr ' ' '+').txt"
+  t0=$(date +%s); "$MENDIX" ${MX_CHECK:-check} "$mpr" -b -w --info --fail-on error --module-names "$names" > "$rep" 2>&1; rc=$?; t=$(( $(date +%s) - t0 ))
+  sum=$(grep -E -- "--module-names" "$rep" | tail -1 | sed 's/  (only.*//')
+  { [ $rc -le 1 ] && [ -n "$sum" ]; } || { echo "GATE lint COULD NOT RUN (exit $rc):"; tail -20 "$rep"; return 2; }
+  echo "GATE lint $names: $sum (${t}s)"
+  grep -oE '^(error|warning|deprecation|info) +[A-Z]+[0-9]+' "$rep" | tr -s ' ' | sort | uniq -c | sort -rn
+  echo "every finding: ${rep#"$root"/}"
+  return $rc
 }
 
 # Windows (Git Bash): the package is started with its own bin/start.bat, so the pid is cmd.exe's and the runtime is a
@@ -608,5 +629,6 @@ case "$what" in
   upgrade) do_upgrade ;;
   all) do_check || exit $?; do_build ;;
   layout) do_layout ;;
-  *) echo "usage: $0 check|build|all|layout [<row>] [--keep] [--run] [--domain-models] [--body] | test [<Module>|<Module.TEST_x>]... [--row <id>|--module <Module>] [--why <reason>] [--configuration <name>] | upgrade <version>" >&2; exit 2 ;;
+  lint) do_lint ;;
+  *) echo "usage: $0 check|build|all|layout [<row>] [--keep] [--run] [--domain-models] [--body] | test [<Module>|<Module.TEST_x>]... [--row <id>|--module <Module>] [--why <reason>] [--configuration <name>] | lint <Module>... | upgrade <version>" >&2; exit 2 ;;
 esac

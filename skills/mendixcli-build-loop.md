@@ -116,8 +116,10 @@ once before release. A second green run of an unchanged model proves nothing. Fi
    note, an open item is a sub-task.
 3. **LOOK** at 390 and 1280: `bin/fast-look.sh <Module>` (`fast-look.md`), judged by review-agent (`module-review.md` 4d).
 4. **Ledger**: flip the module's `coverage-ledger` status cells to `built` for what the walk found (field: 259 of 259 SampleAppA ledger rows still read CLAIMED at release).
-5. **Counts, not a score**: `bin/mendix-gate.sh check` (`mendix app check`) warnings and open security findings before → after, this module only (never a
-   loader or import module); a cleared security finding is fixed only once the journey over that flow passes again.
+5. **Lint, counts not a score**: `bin/mendix-gate.sh lint <Module>` lists the warnings, notes and best-practice findings the row
+   gate hides, this module only (never a loader or import module). Fix each warning and each `MXP`/`MXS`, or write why not in
+   `docs/progress/FINDINGS.md`; notes are advice. Fixes go in before step 0's full run. A cleared security finding is fixed
+   only once the journey over that flow passes again.
 
 ## The walking skeleton (Stage 5 start, before the first module)
 
