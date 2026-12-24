@@ -348,12 +348,12 @@ comm -23 "$TMPDIR/leaves.txt" "$TMPDIR/claims_sorted_u.txt" > "$TMPDIR/unclaimed
 comm -13 "$TMPDIR/leaves.txt" "$TMPDIR/claims_sorted_u.txt" > "$TMPDIR/phantom_bare.txt"
 sort "$TMPDIR/claims_all.txt" | uniq -d > "$TMPDIR/double_claimed.txt"
 
-# An acceptance criterion claimed by its own pointer next to a wildcard over its element is one claim, not two: the
-# exact claim wins. bin/lib/acceptance-check.sh asks for those lines, and a plan that keeps `/useCases/0/* (16)` beside
+# An acceptance criterion (a leaf of `acceptanceCriteria` or `postconditions`) claimed by its own pointer next to a
+# wildcard over its element is one claim, not two: the exact claim wins. bin/lib/acceptance-check.sh asks for those lines, and a plan that keeps `/useCases/0/* (16)` beside
 # them must not fail here for doing so. Two exact claims, or two wildcards over it, are still DOUBLE-CLAIMED.
-if grep '/acceptanceCriteria' "$TMPDIR/double_claimed.txt" >/dev/null; then
+if grep -E '/(acceptanceCriteria|postconditions)' "$TMPDIR/double_claimed.txt" >/dev/null; then
   cat "$TMPDIR/claims_buildable_raw.txt" "$TMPDIR/claims_ledgered_raw.txt" | tr ',' '\n' | awk -v ids="$BRD_IDS" '
-    /\/acceptanceCriteria/ && !/\*/ { gsub(/^[ \t]+|[ \t]*(\([0-9]+\))*[ \t]*$/, "")
+    /\/(acceptanceCriteria|postconditions)/ && !/\*/ { gsub(/^[ \t]+|[ \t]*(\([0-9]+\))*[ \t]*$/, "")
       if ($0 !~ /^\//) { id = $0; sub(/\/.*/, "", id); if (!index(ids, " " id " ")) next; $0 = substr($0, length(id) + 1) }
       n[$0]++ }
     END { for (p in n) if (n[p] == 1) print p }' | sort > "$TMPDIR/exact_once.txt"

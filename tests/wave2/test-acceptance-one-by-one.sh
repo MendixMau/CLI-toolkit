@@ -27,7 +27,7 @@ proj() {
   printf "(create-module! 'MasterData)\n" > "$P/scripts/03-costcenter.scm"
 }
 row() { bash "$OB" "$P" 2>/dev/null | awk '/^Obligation /{ on = ($2 == "acceptance") } on'; }
-AC="acceptanceCriteria"
+AC="acceptanceCriteria"; PC="postconditions"
 # claim_exact: the three MasterData criteria as their own claims, beside the wildcards the plan already has
 claim_exact() {
   awk -v ac="$AC" '{ print } $1 == "F001/useCases/0/*" { for (i = 0; i < 3; i++) print "  F001/useCases/" (i == 2 ? 1 : 0) "/" ac "/" (i == 2 ? 0 : i) }' \
@@ -96,11 +96,54 @@ has "L1 the model under app/: FAIL" "$(row)" "OPEN in MasterData, 3:"
 mv "$P/architecture" "$P/docs" "$P/app/"; P0="$P"; P="$P/app"; claim_exact; name_tests; P="$P0"
 has "L2 plan and tests under app/ too: read there" "$(row)" "PENDING — acceptance criteria claimed exactly: 3 of 25"
 proj one single-brd
-has "L3 BRDs without acceptanceCriteria: N/A, with a zero" "$(row)" "N/A — 0 acceptance criteria"
+has "L3 a one-BRD project whose use cases have postconditions only: each is owed" "$(row)" "PENDING — acceptance criteria claimed exactly: 0 of 20 (20 of them postconditions)"
+jq 'del(.useCases[].postconditions)' "$P/analysis/idea/knowledge-base/brd/"*.brd.json > "$WORK/b" && cp "$WORK/b" "$(ls "$P/analysis/idea/knowledge-base/brd/"*.brd.json)"
+has "L3b BRDs with neither key: N/A, with a zero" "$(row)" "N/A — 0 acceptance criteria"
+proj oldpath; claim_exact; name_tests; mv "$P/docs/progress/TEST-PLAN.md" "$P/architecture/test-plan.md"
+has "L6 a test plan at an old path is read" "$(row)" "claimed exactly: 3 of 25; named by a test: 3 of 25"
 proj broken; echo '{"useCases":[{"acceptanceCriteria":["x"' > "$P/analysis/idea/knowledge-base/brd/F009-x.brd.json"
 has "L4 an unreadable BRD: FAULT, never a pass" "$(row)" "FAULT — cannot evaluate"
 proj crlf; claim_exact; name_tests; for f in "$P/architecture/build-plan.md" "$P/docs/progress/TEST-PLAN.md" "$P/PROJECT.md"; do awk '{ printf "%s\r\n", $0 }' "$f" > "$WORK/cr" && cp "$WORK/cr" "$f"; done
 has "L5 CR LF files read the same" "$(row)" "claimed exactly: 3 of 25; named by a test: 3 of 25"
+
+echo "== P: postconditions are owed like acceptanceCriteria (captured: 20 use cases, 1 postcondition each) =="
+# pproj <name> [register line...] → the one-BRD capture with its module built and these lines in the register
+pproj() { proj "$1" single-brd; printf "(create-module! 'PurchaseRequests)\n" > "$P/scripts/03-costcenter.scm"; shift
+  printf 'Entry mode: requirements-driven\n' > "$P/PROJECT.md"; for l in "$@"; do printf '%s\n' "$l" >> "$P/PROJECT.md"; done; }
+pc_claim() { awk -v pc="$PC" '{ print } !d && /\/useCases\/0\/\*/ { print "  /useCases/0/" pc "/0"; d = 1 }' "$P/architecture/build-plan.md" > "$WORK/plan" && cp "$WORK/plan" "$P/architecture/build-plan.md"
+  [ "$(grep -c "$PC" "$P/architecture/build-plan.md")" = 1 ] || bad "fixture: the postcondition claim was not inserted"; }
+pc_test() { printf '\n| id | Module | Requirement |\n|---|---|---|\n| T-41 | PurchaseRequests | F001/useCases/0/%s/0 |\n' $PC >> "$P/docs/progress/TEST-PLAN.md"; }
+POWED="claimed exactly: 0 of 20 (20 of them postconditions)"
+pproj p1 "Acceptance claims: bound" "Postcondition claims: bound"; o="$(row)"
+has "P1 claimed through wildcards only, module built: FAIL" "$o" "FAIL — acceptance criteria $POWED"
+has "P2 ... the pointer is listed with its reason" "$o" "F001/useCases/0/$PC/0 (only through F001/useCases/0/*; no test names it)"
+pc_claim; has "P3 claimed exactly, no test: still open" "$(row)" "F001/useCases/0/$PC/0 (no test names it)"
+pc_test; o="$(row)"; has "P4 claim and test close it" "$o" "in PurchaseRequests, 19:"; hasnt "P5 ... it is no longer listed" "$o" "F001/useCases/0/"
+printf 'Waived obligation acceptance/F001/useCases/1/%s/0: owner decision\n' $PC >> "$P/PROJECT.md"
+has "P6 a waiver takes the pointer" "$(row)" "1 waived in the register"
+pproj p7 "Acceptance claims: bound" "Postcondition claims: advisory — before the rule"
+has "P7 advisory for postconditions only: shown, not owed" "$(row)" "ADVISORY — acceptance criteria $POWED"
+pproj p8 "Acceptance claims: advisory — live since May"
+has "P8 no line of its own: an advisory Acceptance claims: line holds" "$(row)" "ADVISORY — acceptance criteria"
+pproj p9 "Acceptance claims: bound — closed before this rule: PurchaseRequests"
+has "P9 ... and so do its closed modules" "$(row)" "ADOPTED — "
+pproj p10 "Acceptance claims: advisory — live since May" "Postcondition claims: bound"
+has "P10 its own line wins" "$(row)" "FAIL — acceptance criteria $POWED"
+pproj p11 "Acceptance claims: bound" "" "## Current stage" "**Stage 6 — x** (derived by gate-check, 2026-12-01)"
+has "P11 no line of its own at Current stage 6: advisory" "$(row)" "ADVISORY — acceptance criteria"
+proj both; jq '.useCases[0].postconditions = ["The cost center is stored"]' "$P/analysis/idea/knowledge-base/brd/F001-master-data.brd.json" > "$WORK/b" && cp "$WORK/b" "$P/analysis/idea/knowledge-base/brd/F001-master-data.brd.json"
+printf 'Postcondition claims: advisory — before the rule\n' >> "$P/PROJECT.md"; o="$(row)"
+has "P12 a use case with both keys: the acceptanceCriteria stay owed" "$o" "OPEN in MasterData, 3:"
+has "P13 ... and the advisory postcondition is counted apart" "$o" "1 advisory, not owed (register: Postcondition claims: advisory"
+
+echo "== V: advisory needs a reason =="
+for x in "advisory" "advisory —" "Advisory - "; do proj v; sed -i.bak "s/^Acceptance claims:.*/Acceptance claims: $x/" "$P/PROJECT.md"; o="$(row)"
+  has "V1 '$x' without a reason: still owed" "$o" "FAIL — acceptance criteria claimed exactly: 0 of 25"
+  has "V2 ... and the row says how to fix it" "$o" 'write `Acceptance claims: advisory — <reason>`'; done
+pproj v3 "Acceptance claims: bound" "Postcondition claims: advisory"; o="$(row)"
+has "V3 the same for Postcondition claims:" "$o" "FAIL — "; has "V4 ... named" "$o" '`Postcondition claims: advisory` has no reason'
+proj v5; sed -i.bak 's/^Acceptance claims:.*/Acceptance claims: advisory: demo only/' "$P/PROJECT.md"
+has "V5 a reason after a colon is a reason" "$(row)" "ADVISORY — "
 
 echo "== E: the engine takes the exact claim beside the wildcard =="
 proj eng; claim_exact; bash "$TK/bin/plan-render.sh" "$P" --adopt --no-briefs > /dev/null 2>&1
@@ -114,18 +157,26 @@ L="$P/architecture/modules/MasterData/coverage-ledger/F001-master-data.md"
 printf '\n| pointer | category | reason |\n|---|---|---|\n| /useCases/0/%s/* (2) | deferred(slice-2) | later |\n' $AC >> "$L"
 o="$(bash "$TK/bin/coverage-check.sh" "$B" "$L")"; has "E3 one exact claim and two wildcards: both criteria DOUBLE-CLAIMED" "$o" "DOUBLE-CLAIMED:2"
 
+proj eng3; B="$P/analysis/idea/knowledge-base/brd/F001-master-data.brd.json"; jq '.useCases[0].postconditions = ["Stored"]' "$B" > "$WORK/b" && cp "$WORK/b" "$B"
+L="$WORK/pc-ledger.md"
+printf '| pointer | kind | a | n | b | t | status |\n|---|---|---|---|---|---|---|\n| `/useCases/0/*` | x | x | 1 | r | T | built |\n| `/useCases/0/%s/0` | leaf | x | 1 | r | T | built |\n' $PC > "$L"
+o="$(bash "$TK/bin/coverage-check.sh" "$B" "$L")"; has "E4 a postcondition claimed exactly beside its wildcard: no double claim" "$o" "DOUBLE-CLAIMED:0"
+
 echo "== G, S: gate-check.sh Stage 5, --waive and sync-project.sh =="
 proj gate; cp -R "$P" "$WORK/gate2"
 ( bash "$GATE" "$P" 5 > "$WORK/g1" 2>&1; echo "rc=$?" >> "$WORK/g1" ) &
 ( P="$WORK/gate2"; for x in useCases/0/$AC/0 useCases/0/$AC/1 useCases/1; do bash "$GATE" "$P" --waive "acceptance/F001/$x" --reason "owner: phase 2" >> "$WORK/g2" 2>&1; done
   bash "$GATE" "$P" 5 > "$WORK/g3" 2>&1; echo "rc=$?" >> "$WORK/g3" ) &
 sync_case() { bash "$TK/bin/sync-project.sh" "$WORK/$1" </dev/null > "$WORK/$1.out" 2>&1; }
-for c in s-open s-past s-closed s-noclaims s-crlf; do proj $c; sed -i.bak '/^Acceptance claims/d' "$P/PROJECT.md"; done
+for c in s-open s-past s-closed s-noclaims s-crlf s-synced s-syncadv s-synccl; do proj $c; sed -i.bak '/^Acceptance claims/d' "$P/PROJECT.md"; done
 printf 'Adopted at stage: 6 — live\n' >> "$WORK/s-past/PROJECT.md"
 mkdir "$WORK/s-closed/tests"; printf '{"t":"x","module_run":"MasterData","not_run":[]}\n' > "$WORK/s-closed/tests/results.jsonl"
 sed -i.bak '/claims:/d; /^  F00/d' "$WORK/s-noclaims/architecture/build-plan.md"
 awk '{ printf "%s\r\n", $0 }' "$WORK/s-open/architecture/build-plan.md" > "$WORK/s-crlf/architecture/build-plan.md"
-for c in s-open s-past s-closed s-noclaims s-crlf; do sync_case $c & done
+printf 'Acceptance claims: bound\n' >> "$WORK/s-synced/PROJECT.md"; printf 'Acceptance claims: advisory — live\n' >> "$WORK/s-syncadv/PROJECT.md"
+printf 'Acceptance claims: bound — closed before this rule: Old\n' >> "$WORK/s-synccl/PROJECT.md"
+mkdir "$WORK/s-synccl/tests"; cp "$WORK/s-closed/tests/results.jsonl" "$WORK/s-synccl/tests/"
+for c in s-open s-past s-closed s-noclaims s-crlf s-synced s-syncadv s-synccl; do sync_case $c & done
 wait
 o="$(grep '^Stage 5' "$WORK/g1")"; has "G1 Stage 5 FAILs on a built module" "$o" "FAIL"; has "G2 ... and names the criteria" "$o" "3 of 25 acceptance criteria not claimed one by one"
 has "G3 ... exit 1" "$(tail -1 "$WORK/g1")" "rc=1"
@@ -138,6 +189,16 @@ has "S2 past Stage 5: advisory" "$(line s-past)" "advisory — at stage 6"
 has "S4 a plan with no claims: at all: advisory" "$(line s-noclaims)" "advisory — the build plan has no"
 [ "$(line s-crlf)" = "Acceptance claims: bound" ] && ok "S6 a CR LF plan with claims: bound" || bad "S6" "$(line s-crlf)"
 sync_case s-closed; [ "$(line s-closed | wc -l | tr -d ' ')" = 1 ] && ok "S5 a second sync adds nothing" || bad "S5" "$(line s-closed)"
+
+pline() { grep '^Postcondition claims:' "$WORK/$1/PROJECT.md"; }
+is() { [ "$2" = "$3" ] && ok "$1" || bad "$1: wanted '$3'" "$2"; }
+is "S7 the postcondition line, open project: bound" "$(pline s-open)" "Postcondition claims: bound"
+is "S8 synced for acceptance before: it gets its own line" "$(pline s-synced)" "Postcondition claims: bound"
+is "S9 ... with the closed modules of both the first line and the runs" "$(pline s-synccl)" "Postcondition claims: bound — closed before this rule: MasterData, Old"
+is "S10 ... and the first line is left alone" "$(line s-synccl)" "Acceptance claims: bound — closed before this rule: Old"
+has "S11 an advisory acceptance line carries over" "$(pline s-syncadv)" "advisory — as the Acceptance claims: line"
+has "S12 past Stage 5: advisory" "$(pline s-past)" "advisory — at stage 6"
+is "S13 a second sync adds nothing" "$(pline s-closed | wc -l | tr -d ' ')" 1
 
 echo "passed $PASS, failed $FAIL"
 [ "$FAIL" -eq 0 ]

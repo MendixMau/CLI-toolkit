@@ -992,30 +992,38 @@ if [ -f "$PROJECT_DIR/PROJECT.md" ] && ! grep -qiE '^[*_ >-]*Must-haves:' "$PROJ
   CHANGES=$((CHANGES + 1))
 fi
 
-# --- 2b1a3. PROJECT.md: one-time `Acceptance claims:` line (the acceptance obligation) -------------
-# Same contract as Must-haves above, decided once, on the first sync after the rule landed: past Stage 5, or a build plan
-# with no `claims:` at all (written before the convention, an accepted state) = advisory. Everyone else is bound, with the
-# modules that already had their module-close run named, so work that was finished is not re-opened. A project with a plan
-# and no close run has nothing to exempt: its built modules are owed from now on.
-if [ -f "$PROJECT_DIR/PROJECT.md" ] && ! grep -qiE '^[*_ >-]*Acceptance claims:' "$PROJECT_DIR/PROJECT.md" \
-   && [ -r "$TOOLKIT_ROOT/bin/lib/obligation-check.sh" ]; then
+# --- 2b1a3. PROJECT.md: one-time `Acceptance claims:` and `Postcondition claims:` lines (the acceptance obligation) ---
+# Same contract as Must-haves above, each decided once, on the first sync after its rule landed: past Stage 5, or a build
+# plan with no `claims:` at all (written before the convention, an accepted state) = advisory. Everyone else is bound, with
+# the modules that already had their module-close run named, so work that was finished is not re-opened. A project with a
+# plan and no close run has nothing to exempt: its built modules are owed from now on. Two lines, because a project that
+# synced the first rule already has its first line; the second takes over an advisory and the closed modules from it.
+for _ac_key in "Acceptance claims" "Postcondition claims"; do
+  [ -f "$PROJECT_DIR/PROJECT.md" ] && ! grep -qiE "^[*_ >-]*$_ac_key:" "$PROJECT_DIR/PROJECT.md" \
+    && [ -r "$TOOLKIT_ROOT/bin/lib/obligation-check.sh" ] || continue
   _ac_line="$( . "$TOOLKIT_ROOT/bin/lib/obligation-check.sh"
                for s in "$(_ob_current_stage "$PROJECT_DIR/PROJECT.md")" "$(_ob_adopted_stage "$PROJECT_DIR/PROJECT.md" || true)"; do
                  case "$s" in (6|7) echo "advisory — at stage $s before this rule existed (skills/coverage-ledger.md; change to \`bound\` to owe it)"; exit 0 ;; esac
                done
+               _ob_register_norm "$PROJECT_DIR/PROJECT.md"
+               first="$(_ac_modes "$_OB_REG_NORM" "" | head -1)"      # the Acceptance claims: line, read by the gate's own reader
+               case "$first" in *"	ADVISORY	"*) echo "advisory — as the Acceptance claims: line (skills/coverage-ledger.md; change to \`bound\` to owe it)"; exit 0 ;; esac
                pl=""; cl=""   # tr: _claims.sh does not read a bare pointer that ends in CR
                for f in "$PROJECT_DIR/architecture/build-plan.md" "$PROJECT_DIR/app/architecture/build-plan.md"; do
                  [ -f "$f" ] && { pl="$f"; cl="$cl$(tr -d '\r' < "$f" | mxtk_extract_claims_tsv - 2>/dev/null)"; }; done
                if [ -n "$pl" ] && [ -z "$cl" ]; then
                  echo "advisory — the build plan has no \`claims:\` (written before the convention; change to \`bound\` to owe it)"; exit 0
                fi
-               done_m="$(for f in "$PROJECT_DIR/tests/results.jsonl" "$PROJECT_DIR/app/tests/results.jsonl"; do
-                   [ -s "$f" ] && sed -n 's/.*"module_run" *: *"\([^"]*\)".*/\1/p' "$f"; done | grep -vix all | LC_ALL=C sort -u | paste -s -d, - | sed 's/,/, /g')"
+               done_m="$({ for f in "$PROJECT_DIR/tests/results.jsonl" "$PROJECT_DIR/app/tests/results.jsonl"; do
+                     [ -s "$f" ] && sed -n 's/.*"module_run" *: *"\([^"]*\)".*/\1/p' "$f"; done
+                   printf '%s\n' "$first" | cut -f4 | tr ',;' '\n\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//;/^$/d'
+                 } | grep -vix all | LC_ALL=C sort -u | paste -s -d, - | sed 's/,/, /g')"
                echo "bound${done_m:+ — closed before this rule: $done_m}" )"
-  printf '\nAcceptance claims: %s\n' "$_ac_line" | w_app "$PROJECT_DIR/PROJECT.md"
-  echo "${DRY:-}Updated: PROJECT.md — Acceptance claims: $_ac_line. Bound: each BRD acceptance criterion of a built module owes its own claims: line and a test that names it, or Stage 5 FAILs."
+  printf '\n%s: %s\n' "$_ac_key" "$_ac_line" | w_app "$PROJECT_DIR/PROJECT.md"
+  case "$_ac_key" in Post*) _ac_what="postcondition" ;; *) _ac_what="acceptance criterion" ;; esac
+  echo "${DRY:-}Updated: PROJECT.md — $_ac_key: $_ac_line. Bound: each BRD $_ac_what of a built module owes its own claims: line and a test that names it, or Stage 5 FAILs."
   CHANGES=$((CHANGES + 1))
-fi
+done
 
 # --- 2b1b. PROJECT.md: say out loud what a missing `Pipeline mode:` line means (#686) --------
 # No line = balanced (project-bin/_common.sh mxtk_pipeline_mode), which moved journeys, the

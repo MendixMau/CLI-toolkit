@@ -224,7 +224,7 @@ different, more actionable finding than no `claims:` block existing at all (issu
 - A bare pointer claims exactly that leaf: `/pages/0/buildComposition/rowClick`
 - A buildable wildcard sits below one element: `/microflows/3/* (12)`, never `/microflows/* (715)` over 48 microflows — that ties no single microflow to a row, and `coverage-check.sh` reports it SECTION-WIDE (#641). A whole section that is not built is a NON-BUILDABLE row with a reason.
 - `/a/b/* (N)` claims every leaf under that path AND **asserts the count is N**. If the BRD later gains an 8th grid column, the count mismatch fails the check. A wildcard without a count is rejected — an uncounted wildcard is a silent absorber of new requirements.
-- **Acceptance criteria are claimed one by one.** Each leaf under `acceptanceCriteria` owes its own bare line in the row's
+- **Acceptance criteria are claimed one by one.** Each leaf under `acceptanceCriteria` or `postconditions` owes its own bare line in the row's
   `claims:` (or its own BUILDABLE ledger row) and a test that names the pointer: a `TEST-PLAN.md` row, or code under `tests/`.
   The wildcard over the use case may stay, with its count; the exact line wins and is no DOUBLE-CLAIMED. A criterion nobody
   will build needs a register line: `gate-check.sh <project> --waive acceptance/F001/useCases/0/acceptanceCriteria/2 --reason "..."`
