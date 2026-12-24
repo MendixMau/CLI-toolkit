@@ -1,5 +1,5 @@
 (put-page! 'Core "Audit" 'Core.Audit_Overview '(page Core.Audit_Overview (layout AppShell.App_Layout) (title "Audit trail")
- (placeholder Main (container pageRoot (class "sp-page")
+ (placeholder Main (container pageRoot (class "sp-page sp-on-audit-trail sp-p-Audit_Overview")
 (container spHead (class "sp-head")
  (container spTitles (class "sp-titles")
  (dynamic-text heading "Audit trail" h1)

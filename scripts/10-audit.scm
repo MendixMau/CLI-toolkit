@@ -8,7 +8,7 @@
   (for-each (lambda (r) (transform! r (lambda (d) (with d 'entityRef (list 'DomainModels$IndirectEntityRef (cons 'steps (map (lambda (s) (list 'DomainModels$EntityRefStep (list 'association (car s)) (list 'destinationEntity (cadr s)))) steps)))))))
     (select (widget-value obj key) (selector CustomWidgets$WidgetValue (part attributeRef)))))
 (put-page! 'Core "Audit" 'Core.Audit_Overview '(page Core.Audit_Overview (layout AppShell.App_Layout) (title "Audit trail")
- (placeholder Main (container pageRoot (class "sp-page")
+ (placeholder Main (container pageRoot (class "sp-page sp-on-audit-trail sp-p-Audit_Overview")
 (container spHead (class "sp-head")
  (container spTitles (class "sp-titles")
  (dynamic-text heading "Audit trail" h1)

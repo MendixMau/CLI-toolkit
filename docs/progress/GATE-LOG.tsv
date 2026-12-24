@@ -12,3 +12,7 @@ time	row	gate	result	seconds
 2026-12-24 19:02:46	layout	check	PASS	5
 2026-12-24 19:04:14	topbar	check	PASS	5
 2026-12-24 19:06:55	look-fixes	check	PASS	6
+2026-12-24 19:15:37	release	build	PASS	66
+2026-12-24 19:15:39	release	release-strip	PASS	0
+2026-12-24 19:16:07	release	package-start	FAIL	28
+2026-12-24 19:17:36	look-round-1	check	PASS	6

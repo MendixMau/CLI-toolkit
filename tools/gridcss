@@ -1,0 +1,5 @@
+#!/bin/bash
+# tools/gridcss : writes app/theme/web/_grids.scss (column headings for the phone cards, the menu item of each page) from the page scripts
+cd "$(dirname "$0")/.."; export GRIDCSS=$(mktemp); for f in flows/*-pages.py; do python3 "$f" > /dev/null || exit 1; done
+{ echo '// written by tools/gridcss from flows/*-pages.py'; echo '@media (max-width: 767.98px) {'; sort -u "$GRIDCSS"; echo '}'
+  for m in establishments conflicts holidays settings audit-trail inspections laboratory actions checklists my-establishments penalties daily-processing dashboard start; do echo ".mx-page:has(.sp-on-$m) .region-sidebar .mx-navigationtree .navbar-inner > ul > li > a[href\$=\"/p/$m\"],"; done; echo '.sp-on-nothing { background: var(--sp-active) !important; box-shadow: inset 4px 0 0 #fff; font-weight: 700; }'; } > app/theme/web/_grids.scss; rm -f "$GRIDCSS"; grep -c content app/theme/web/_grids.scss

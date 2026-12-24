@@ -1,0 +1,136 @@
+// written by tools/gridcss from flows/*-pages.py
+@media (max-width: 767.98px) {
+  .sp-p-Action_Overview .mx-name-actionGrid .td:nth-child(1)::before { content: "Number"; }
+  .sp-p-Action_Overview .mx-name-actionGrid .td:nth-child(2)::before { content: "Establishment"; }
+  .sp-p-Action_Overview .mx-name-actionGrid .td:nth-child(3)::before { content: "Description"; }
+  .sp-p-Action_Overview .mx-name-actionGrid .td:nth-child(4)::before { content: "Severity"; }
+  .sp-p-Action_Overview .mx-name-actionGrid .td:nth-child(5)::before { content: "Deadline"; }
+  .sp-p-Action_Overview .mx-name-actionGrid .td:nth-child(6)::before { content: "State"; }
+  .sp-p-Audit_Overview .mx-name-auditGrid .td:nth-child(1)::before { content: "Time (UTC)"; }
+  .sp-p-Audit_Overview .mx-name-auditGrid .td:nth-child(2)::before { content: "User"; }
+  .sp-p-Audit_Overview .mx-name-auditGrid .td:nth-child(3)::before { content: "Record"; }
+  .sp-p-Audit_Overview .mx-name-auditGrid .td:nth-child(4)::before { content: "Number"; }
+  .sp-p-Audit_Overview .mx-name-auditGrid .td:nth-child(5)::before { content: "Event"; }
+  .sp-p-Audit_Overview .mx-name-auditGrid .td:nth-child(6)::before { content: "Old state"; }
+  .sp-p-Audit_Overview .mx-name-auditGrid .td:nth-child(7)::before { content: "New state"; }
+  .sp-p-Audit_Overview .mx-name-auditGrid .td:nth-child(8)::before { content: "Detail"; }
+  .sp-p-Checklist_Overview .mx-name-versionGrid .td:nth-child(1)::before { content: "Version"; }
+  .sp-p-Checklist_Overview .mx-name-versionGrid .td:nth-child(2)::before { content: "State"; }
+  .sp-p-Checklist_Overview .mx-name-versionGrid .td:nth-child(3)::before { content: "Last edited by"; }
+  .sp-p-Checklist_Overview .mx-name-versionGrid .td:nth-child(4)::before { content: "Activated by"; }
+  .sp-p-Checklist_Overview .mx-name-versionGrid .td:nth-child(5)::before { content: "Activated on"; }
+  .sp-p-Checklist_View .mx-name-editGrid .td:nth-child(1)::before { content: "Order"; }
+  .sp-p-Checklist_View .mx-name-editGrid .td:nth-child(2)::before { content: "Code"; }
+  .sp-p-Checklist_View .mx-name-editGrid .td:nth-child(3)::before { content: "Question"; }
+  .sp-p-Checklist_View .mx-name-editGrid .td:nth-child(4)::before { content: "Severity"; }
+  .sp-p-Checklist_View .mx-name-editGrid .td:nth-child(5)::before { content: "Points"; }
+  .sp-p-Checklist_View .mx-name-readGrid .td:nth-child(1)::before { content: "Order"; }
+  .sp-p-Checklist_View .mx-name-readGrid .td:nth-child(2)::before { content: "Code"; }
+  .sp-p-Checklist_View .mx-name-readGrid .td:nth-child(3)::before { content: "Question"; }
+  .sp-p-Checklist_View .mx-name-readGrid .td:nth-child(4)::before { content: "Severity"; }
+  .sp-p-Checklist_View .mx-name-readGrid .td:nth-child(5)::before { content: "Points"; }
+  .sp-p-Conflict_Overview .mx-name-conflictGrid .td:nth-child(1)::before { content: "Establishment"; }
+  .sp-p-Conflict_Overview .mx-name-conflictGrid .td:nth-child(2)::before { content: "User"; }
+  .sp-p-Conflict_Overview .mx-name-conflictGrid .td:nth-child(3)::before { content: "Reason"; }
+  .sp-p-Conflict_Overview .mx-name-conflictGrid .td:nth-child(4)::before { content: "Since"; }
+  .sp-p-Conflict_Overview .mx-name-conflictGrid .td:nth-child(5)::before { content: "Ended"; }
+  .sp-p-Conflict_Overview .mx-name-conflictGrid .td:nth-child(6)::before { content: "End reason"; }
+  .sp-p-Conflict_Overview .mx-name-conflictGrid .td:nth-child(7)::before { content: "State"; }
+  .sp-p-Establishment_Overview .mx-name-establishmentGrid .td:nth-child(1)::before { content: "Code"; }
+  .sp-p-Establishment_Overview .mx-name-establishmentGrid .td:nth-child(2)::before { content: "Name"; }
+  .sp-p-Establishment_Overview .mx-name-establishmentGrid .td:nth-child(3)::before { content: "District"; }
+  .sp-p-Establishment_Overview .mx-name-establishmentGrid .td:nth-child(4)::before { content: "Risk class"; }
+  .sp-p-Establishment_Overview .mx-name-establishmentGrid .td:nth-child(5)::before { content: "Rating"; }
+  .sp-p-Establishment_Overview .mx-name-establishmentGrid .td:nth-child(6)::before { content: "Next due date"; }
+  .sp-p-Establishment_View .mx-name-contactGrid .td:nth-child(1)::before { content: "Contact"; }
+  .sp-p-Establishment_View .mx-name-contactGrid .td:nth-child(2)::before { content: "User name"; }
+  .sp-p-Holiday_Overview .mx-name-holidayGrid .td:nth-child(1)::before { content: "Date"; }
+  .sp-p-Holiday_Overview .mx-name-holidayGrid .td:nth-child(2)::before { content: "Name"; }
+  .sp-p-Home .mx-name-drafts .td:nth-child(1)::before { content: "Number"; }
+  .sp-p-Home .mx-name-drafts .td:nth-child(2)::before { content: "Establishment"; }
+  .sp-p-Home .mx-name-drafts .td:nth-child(3)::before { content: "Amount (EUR)"; }
+  .sp-p-Home .mx-name-drafts .td:nth-child(4)::before { content: "Returned because"; }
+  .sp-p-Home .mx-name-myActions .td:nth-child(1)::before { content: "Deadline"; }
+  .sp-p-Home .mx-name-myActions .td:nth-child(2)::before { content: "Number"; }
+  .sp-p-Home .mx-name-myActions .td:nth-child(3)::before { content: "Establishment"; }
+  .sp-p-Home .mx-name-myActions .td:nth-child(4)::before { content: "Description"; }
+  .sp-p-Home .mx-name-myActions .td:nth-child(5)::before { content: "Severity"; }
+  .sp-p-Home .mx-name-myInspections .td:nth-child(1)::before { content: "Planned"; }
+  .sp-p-Home .mx-name-myInspections .td:nth-child(2)::before { content: "Number"; }
+  .sp-p-Home .mx-name-myInspections .td:nth-child(3)::before { content: "Establishment"; }
+  .sp-p-Home .mx-name-myInspections .td:nth-child(4)::before { content: "Type"; }
+  .sp-p-Home .mx-name-myInspections .td:nth-child(5)::before { content: "State"; }
+  .sp-p-Home .mx-name-proposed .td:nth-child(1)::before { content: "Number"; }
+  .sp-p-Home .mx-name-proposed .td:nth-child(2)::before { content: "Establishment"; }
+  .sp-p-Home .mx-name-proposed .td:nth-child(3)::before { content: "Amount (EUR)"; }
+  .sp-p-Home .mx-name-proposed .td:nth-child(4)::before { content: "Proposed by"; }
+  .sp-p-Home .mx-name-requests .td:nth-child(1)::before { content: "Requested deadline"; }
+  .sp-p-Home .mx-name-requests .td:nth-child(2)::before { content: "Action"; }
+  .sp-p-Home .mx-name-requests .td:nth-child(3)::before { content: "Establishment"; }
+  .sp-p-Home .mx-name-requests .td:nth-child(4)::before { content: "Description"; }
+  .sp-p-Home .mx-name-requests .td:nth-child(5)::before { content: "Reason"; }
+  .sp-p-Home .mx-name-submitted .td:nth-child(1)::before { content: "Submitted (UTC)"; }
+  .sp-p-Home .mx-name-submitted .td:nth-child(2)::before { content: "Number"; }
+  .sp-p-Home .mx-name-submitted .td:nth-child(3)::before { content: "Establishment"; }
+  .sp-p-Home .mx-name-submitted .td:nth-child(4)::before { content: "Inspector"; }
+  .sp-p-Home .mx-name-submitted .td:nth-child(5)::before { content: "Final score"; }
+  .sp-p-Home .mx-name-submitted .td:nth-child(6)::before { content: "Rating"; }
+  .sp-p-Home .mx-name-toSecond .td:nth-child(1)::before { content: "Number"; }
+  .sp-p-Home .mx-name-toSecond .td:nth-child(2)::before { content: "Establishment"; }
+  .sp-p-Home .mx-name-toSecond .td:nth-child(3)::before { content: "Amount (EUR)"; }
+  .sp-p-Home .mx-name-unassigned .td:nth-child(1)::before { content: "Planned"; }
+  .sp-p-Home .mx-name-unassigned .td:nth-child(2)::before { content: "Number"; }
+  .sp-p-Home .mx-name-unassigned .td:nth-child(3)::before { content: "Establishment"; }
+  .sp-p-Home .mx-name-unassigned .td:nth-child(4)::before { content: "Type"; }
+  .sp-p-Inspection_Overview .mx-name-inspectionGrid .td:nth-child(1)::before { content: "Number"; }
+  .sp-p-Inspection_Overview .mx-name-inspectionGrid .td:nth-child(2)::before { content: "Establishment"; }
+  .sp-p-Inspection_Overview .mx-name-inspectionGrid .td:nth-child(3)::before { content: "Type"; }
+  .sp-p-Inspection_Overview .mx-name-inspectionGrid .td:nth-child(4)::before { content: "State"; }
+  .sp-p-Inspection_Overview .mx-name-inspectionGrid .td:nth-child(5)::before { content: "Planned"; }
+  .sp-p-Inspection_Overview .mx-name-inspectionGrid .td:nth-child(6)::before { content: "Inspector"; }
+  .sp-p-Inspection_Overview .mx-name-inspectionGrid .td:nth-child(7)::before { content: "Final score"; }
+  .sp-p-Inspection_Overview .mx-name-inspectionGrid .td:nth-child(8)::before { content: "Rating"; }
+  .sp-p-Inspection_View .mx-name-actionGrid .td:nth-child(1)::before { content: "Number"; }
+  .sp-p-Inspection_View .mx-name-actionGrid .td:nth-child(2)::before { content: "Description"; }
+  .sp-p-Inspection_View .mx-name-actionGrid .td:nth-child(3)::before { content: "Severity"; }
+  .sp-p-Inspection_View .mx-name-actionGrid .td:nth-child(4)::before { content: "Deadline"; }
+  .sp-p-Inspection_View .mx-name-actionGrid .td:nth-child(5)::before { content: "State"; }
+  .sp-p-Inspection_View .mx-name-sampleGrid .td:nth-child(1)::before { content: "Number"; }
+  .sp-p-Inspection_View .mx-name-sampleGrid .td:nth-child(2)::before { content: "Product"; }
+  .sp-p-Inspection_View .mx-name-sampleGrid .td:nth-child(3)::before { content: "Test"; }
+  .sp-p-Inspection_View .mx-name-sampleGrid .td:nth-child(4)::before { content: "State"; }
+  .sp-p-Inspection_View .mx-name-sampleGrid .td:nth-child(5)::before { content: "Result"; }
+  .sp-p-LabLog_Overview .mx-name-logGrid .td:nth-child(1)::before { content: "Time (UTC)"; }
+  .sp-p-LabLog_Overview .mx-name-logGrid .td:nth-child(2)::before { content: "Call"; }
+  .sp-p-LabLog_Overview .mx-name-logGrid .td:nth-child(3)::before { content: "Sample"; }
+  .sp-p-LabLog_Overview .mx-name-logGrid .td:nth-child(4)::before { content: "Attempt"; }
+  .sp-p-LabLog_Overview .mx-name-logGrid .td:nth-child(5)::before { content: "Outcome"; }
+  .sp-p-LabLog_Overview .mx-name-logGrid .td:nth-child(6)::before { content: "HTTP status"; }
+  .sp-p-LabLog_Overview .mx-name-logGrid .td:nth-child(7)::before { content: "Detail"; }
+  .sp-p-Penalty_Overview .mx-name-penaltyGrid .td:nth-child(1)::before { content: "Number"; }
+  .sp-p-Penalty_Overview .mx-name-penaltyGrid .td:nth-child(2)::before { content: "Establishment"; }
+  .sp-p-Penalty_Overview .mx-name-penaltyGrid .td:nth-child(3)::before { content: "State"; }
+  .sp-p-Penalty_Overview .mx-name-penaltyGrid .td:nth-child(4)::before { content: "Amount (EUR)"; }
+  .sp-p-Penalty_Overview .mx-name-penaltyGrid .td:nth-child(5)::before { content: "Due date"; }
+  .sp-p-Sample_View .mx-name-logGrid .td:nth-child(1)::before { content: "Time (UTC)"; }
+  .sp-p-Sample_View .mx-name-logGrid .td:nth-child(2)::before { content: "Call"; }
+  .sp-p-Sample_View .mx-name-logGrid .td:nth-child(3)::before { content: "Attempt"; }
+  .sp-p-Sample_View .mx-name-logGrid .td:nth-child(4)::before { content: "Outcome"; }
+  .sp-p-Sample_View .mx-name-logGrid .td:nth-child(5)::before { content: "HTTP status"; }
+  .sp-p-Sample_View .mx-name-logGrid .td:nth-child(6)::before { content: "Detail"; }
+}
+.mx-page:has(.sp-on-establishments) .region-sidebar .mx-navigationtree .navbar-inner > ul > li > a[href$="/p/establishments"],
+.mx-page:has(.sp-on-conflicts) .region-sidebar .mx-navigationtree .navbar-inner > ul > li > a[href$="/p/conflicts"],
+.mx-page:has(.sp-on-holidays) .region-sidebar .mx-navigationtree .navbar-inner > ul > li > a[href$="/p/holidays"],
+.mx-page:has(.sp-on-settings) .region-sidebar .mx-navigationtree .navbar-inner > ul > li > a[href$="/p/settings"],
+.mx-page:has(.sp-on-audit-trail) .region-sidebar .mx-navigationtree .navbar-inner > ul > li > a[href$="/p/audit-trail"],
+.mx-page:has(.sp-on-inspections) .region-sidebar .mx-navigationtree .navbar-inner > ul > li > a[href$="/p/inspections"],
+.mx-page:has(.sp-on-laboratory) .region-sidebar .mx-navigationtree .navbar-inner > ul > li > a[href$="/p/laboratory"],
+.mx-page:has(.sp-on-actions) .region-sidebar .mx-navigationtree .navbar-inner > ul > li > a[href$="/p/actions"],
+.mx-page:has(.sp-on-checklists) .region-sidebar .mx-navigationtree .navbar-inner > ul > li > a[href$="/p/checklists"],
+.mx-page:has(.sp-on-my-establishments) .region-sidebar .mx-navigationtree .navbar-inner > ul > li > a[href$="/p/my-establishments"],
+.mx-page:has(.sp-on-penalties) .region-sidebar .mx-navigationtree .navbar-inner > ul > li > a[href$="/p/penalties"],
+.mx-page:has(.sp-on-daily-processing) .region-sidebar .mx-navigationtree .navbar-inner > ul > li > a[href$="/p/daily-processing"],
+.mx-page:has(.sp-on-dashboard) .region-sidebar .mx-navigationtree .navbar-inner > ul > li > a[href$="/p/dashboard"],
+.mx-page:has(.sp-on-start) .region-sidebar .mx-navigationtree .navbar-inner > ul > li > a[href$="/p/start"],
+.sp-on-nothing { background: var(--sp-active) !important; box-shadow: inset 4px 0 0 #fff; font-weight: 700; }
