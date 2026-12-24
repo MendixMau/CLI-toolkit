@@ -1,0 +1,6578 @@
+{
+ "generated_by": "bin/integrity-plan.sh",
+ "package": "run/work/fernwater.zip",
+ "brds": [
+  "F001-accounts.brd.json",
+  "F002-site-administration.brd.json",
+  "F003-weblogs-members.brd.json",
+  "F004-entries.brd.json",
+  "F005-categories.brd.json",
+  "F006-comments.brd.json",
+  "F007-reader.brd.json",
+  "F008-media.brd.json",
+  "F009-blogroll.brd.json",
+  "F010-themes.brd.json",
+  "F011-pings.brd.json",
+  "F012-planet.brd.json",
+  "F013-demo-and-operation.brd.json"
+ ],
+ "modules": [
+  "DemoData",
+  "Entries",
+  "Planet",
+  "Platform",
+  "Reader",
+  "Weblogs"
+ ],
+ "writeActions": [
+  {
+   "action": "Entries.ACT_Category_AskRemove",
+   "type": "callMicroflow",
+   "params": {
+    "Row": "Entries.CategoryRow"
+   },
+   "opIds": [
+    "gIWvKzhViVuW/xX2oVUBUA"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Entries.Categories.removeButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Entries.ACT_Category_New",
+   "type": "callMicroflow",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "opIds": [
+    "WYuSRQW1lF+syOiGGoiNCw"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Entries.Categories.addCategoryButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Entries.ACT_Category_Open",
+   "type": "callMicroflow",
+   "params": {
+    "Row": "Entries.CategoryRow"
+   },
+   "opIds": [
+    "JWXiObujf1C/3h6J4lj+Tg"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Entries.Categories.editButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Entries.ACT_Category_Remove",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Entries.CategoryRemoveForm"
+   },
+   "opIds": [
+    "mgjmuJuttlOrhARSca6zeg"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Entries.CategoryRemove.removeConfirm"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Entries.ACT_Category_Save",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Entries.CategoryForm"
+   },
+   "opIds": [
+    "dNnOKG4+0lCfH+UiOVezFg"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Entries.CategoryEdit.saveButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Entries.ACT_Comment_Approve",
+   "type": "callMicroflow",
+   "params": {
+    "Row": "Entries.CommentRow"
+   },
+   "opIds": [
+    "+vZtpDaozleqQGfeQeI5HQ"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Entries.ACT_Comment_Delete",
+   "type": "callMicroflow",
+   "params": {
+    "Row": "Entries.CommentRow"
+   },
+   "opIds": [
+    "XRgPiIITL1+DYCr8bWifvg"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Entries.ACT_Comment_Disapprove",
+   "type": "callMicroflow",
+   "params": {
+    "Row": "Entries.CommentRow"
+   },
+   "opIds": [
+    "hMW3rOUZZ160QBI9zaRWJw"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Entries.ACT_Comment_Edit",
+   "type": "callMicroflow",
+   "params": {
+    "Row": "Entries.CommentRow"
+   },
+   "opIds": [
+    "GxprcmEFoVOpgaI69K+e8A"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Entries.ACT_Comment_Save",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Entries.CommentForm"
+   },
+   "opIds": [
+    "5kWrtwTSrlez0J2T1gTdNw"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Entries.CommentEdit.saveButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Entries.ACT_Comment_Spam",
+   "type": "callMicroflow",
+   "params": {
+    "Row": "Entries.CommentRow"
+   },
+   "opIds": [
+    "teftkgfR+lq+SdzXO0Nv9w"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Entries.ACT_Comments_Filter",
+   "type": "callMicroflow",
+   "params": {
+    "Filter": "Entries.CommentFilter"
+   },
+   "opIds": [
+    "Je9dtyzMHlqik/m/ehUSZQ"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Entries.ACT_Comments_Newer",
+   "type": "callMicroflow",
+   "params": {
+    "Filter": "Entries.CommentFilter"
+   },
+   "opIds": [
+    "ufZR7L45lFWQ87mgydJXHg"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Entries.ACT_Comments_Older",
+   "type": "callMicroflow",
+   "params": {
+    "Filter": "Entries.CommentFilter"
+   },
+   "opIds": [
+    "ZOFtSGpkSlqql18p/HcCNA"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Entries.ACT_Entries_Filter",
+   "type": "callMicroflow",
+   "params": {
+    "Filter": "Entries.EntryFilter"
+   },
+   "opIds": [
+    "FW+dyf8zyVa/8HEBQy0lFA"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Entries.Entries.filterButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Entries.ACT_Entries_Newer",
+   "type": "callMicroflow",
+   "params": {
+    "Filter": "Entries.EntryFilter"
+   },
+   "opIds": [
+    "XvBgX0pJllOfFZBCGlB91g"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Entries.Entries.newerButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Entries.ACT_Entries_Older",
+   "type": "callMicroflow",
+   "params": {
+    "Filter": "Entries.EntryFilter"
+   },
+   "opIds": [
+    "pMs0H0yvUVq1cFVJPwwrkg"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Entries.Entries.olderButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Entries.ACT_EntryComments_Open",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Entries.EntryForm"
+   },
+   "opIds": [
+    "wCoWEx5/UF+ucvNx8hh2Sw"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Entries.EntryEdit.commentsButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Entries.ACT_EntryRow_Delete",
+   "type": "callMicroflow",
+   "params": {
+    "Row": "Entries.EntryRow"
+   },
+   "opIds": [
+    "Fk3L3la7NVa0JJe7mjbIjA"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Entries.Entries.deleteButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Entries.ACT_EntryRow_Open",
+   "type": "callMicroflow",
+   "params": {
+    "Row": "Entries.EntryRow"
+   },
+   "opIds": [
+    "zxkUt6zbv1mpx3A0IX0osg"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Entries.Entries.openEntry"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Entries.ACT_Entry_Delete",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Entries.EntryForm"
+   },
+   "opIds": [
+    "m8/etnlto1eBBap1BywwTA"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Entries.EntryEdit.deleteButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Entries.ACT_Entry_New",
+   "type": "callMicroflow",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "opIds": [
+    "Br54bF1VEFOEfqmWiRus6Q"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Entries.Entries.newEntryButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Entries.ACT_Entry_Post",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Entries.EntryForm"
+   },
+   "opIds": [
+    "qYBs678jM1uwnTv1A5jvOg"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Entries.EntryEdit.postButton",
+    "Entries.EntryEdit.submitButton"
+   ],
+   "cases": [
+    "replay",
+    "race"
+   ]
+  },
+  {
+   "action": "Entries.ACT_Entry_SaveDraft",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Entries.EntryForm"
+   },
+   "opIds": [
+    "t8nn7D56sFSNk5lvK3OKQg"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Entries.EntryEdit.draftButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Entries.ACT_Folder_Create",
+   "type": "callMicroflow",
+   "params": {
+    "View": "Entries.MediaView"
+   },
+   "opIds": [
+    "C2qYVc4QHFipmcYFAXzmWw"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Entries.MediaFiles.createFolderButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Entries.ACT_MediaFolder_Delete",
+   "type": "callMicroflow",
+   "params": {
+    "View": "Entries.MediaView"
+   },
+   "opIds": [
+    "ZV44Rllb7VChUf4u+loQiQ"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Entries.MediaFiles.deleteFolderButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Entries.ACT_Media_Delete",
+   "type": "callMicroflow",
+   "params": {
+    "View": "Entries.MediaView"
+   },
+   "opIds": [
+    "43QhdjqaF1CqZ8UzZ6FOxQ"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Entries.MediaFiles.deleteFilesButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Entries.ACT_Media_Move",
+   "type": "callMicroflow",
+   "params": {
+    "View": "Entries.MediaView"
+   },
+   "opIds": [
+    "zfqQdAMw/Fu+gHx1OqsgwQ"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Entries.MediaFiles.moveButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Entries.ACT_Media_Next",
+   "type": "callMicroflow",
+   "params": {
+    "View": "Entries.MediaView"
+   },
+   "opIds": [
+    "tVbON4aVWV6LfBKg+J12+g"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Entries.MediaFiles.nextButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Entries.ACT_Media_Open",
+   "type": "callMicroflow",
+   "params": {
+    "Row": "Entries.MediaRow"
+   },
+   "opIds": [
+    "qOBSjLhO8lGhZbHqM7am5Q"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Entries.MediaFiles.openFile"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Entries.ACT_Media_Previous",
+   "type": "callMicroflow",
+   "params": {
+    "View": "Entries.MediaView"
+   },
+   "opIds": [
+    "TzMNpwUnNV6L403TH+Xgtg"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Entries.MediaFiles.previousButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Entries.ACT_Media_Save",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Entries.MediaForm"
+   },
+   "opIds": [
+    "lq/fXGEB9FytPDyjDX/Iig"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Entries.MediaFileEdit.saveButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Entries.ACT_Media_Search",
+   "type": "callMicroflow",
+   "params": {
+    "View": "Entries.MediaView"
+   },
+   "opIds": [
+    "fa9kXDVRTV6R0dJEq+kM4g"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Entries.MediaFiles.searchButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Entries.ACT_Media_Show",
+   "type": "callMicroflow",
+   "params": {
+    "View": "Entries.MediaView"
+   },
+   "opIds": [
+    "5I//wnKciF6FKXWy5ZsmGQ"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Entries.MediaFiles.resetButton",
+    "Entries.MediaFiles.showButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Entries.ACT_Media_Upload",
+   "type": "callMicroflow",
+   "params": {
+    "Upload": "Entries.UploadFile",
+    "Weblog": "Weblogs.Weblog"
+   },
+   "opIds": [
+    "EOof3GMsD1e3my2UuSi3mg"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Entries.MediaFileAdd.uploadButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Entries.ACT_Side_Open",
+   "type": "callMicroflow",
+   "params": {
+    "Row": "Entries.SideRow",
+    "Weblog": "Weblogs.Weblog"
+   },
+   "opIds": [
+    "PQ/nyPh02l6tfwYACUWCng"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Entries.EntryEdit.openDraft",
+    "Entries.EntryEdit.openPending",
+    "Entries.EntryEdit.openPublished",
+    "Entries.EntryEdit.openScheduled"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Planet.ACT_Group_Delete",
+   "type": "callMicroflow",
+   "params": {
+    "Row": "Planet.GroupRow"
+   },
+   "opIds": [
+    "AXEIbpIRclyKC3wpXvIhqA"
+   ],
+   "roles": [
+    "Administrator"
+   ],
+   "widgets": [
+    "Planet.PlanetGroups.deleteButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Planet.ACT_Group_New",
+   "type": "callMicroflow",
+   "params": {},
+   "opIds": [
+    "lRkzc1snKF2HNo/DJqzLZQ"
+   ],
+   "roles": [
+    "Administrator"
+   ],
+   "widgets": [
+    "Planet.PlanetGroups.newGroupButton"
+   ],
+   "cases": [
+    "open"
+   ]
+  },
+  {
+   "action": "Planet.ACT_Group_Open",
+   "type": "callMicroflow",
+   "params": {
+    "Row": "Planet.GroupRow"
+   },
+   "opIds": [
+    "RAWB+K2evlmEnHFXJleMsg"
+   ],
+   "roles": [
+    "Administrator"
+   ],
+   "widgets": [
+    "Planet.PlanetGroups.editButton",
+    "Planet.PlanetGroups.openGroup"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Planet.ACT_Group_OpenDefault",
+   "type": "callMicroflow",
+   "params": {},
+   "opIds": [
+    "hFG2bjSa31S1U6AXVSwq6g"
+   ],
+   "roles": [
+    "Administrator"
+   ],
+   "widgets": [
+    "Planet.PlanetGroups.defaultGroupButton"
+   ],
+   "cases": [
+    "open"
+   ]
+  },
+  {
+   "action": "Planet.ACT_Group_Save",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Planet.GroupForm"
+   },
+   "opIds": [
+    "/XmBkpxYplyYcutos5pEyw"
+   ],
+   "roles": [
+    "Administrator"
+   ],
+   "widgets": [
+    "Planet.PlanetGroupEdit.saveButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Planet.ACT_Subscription_Add",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Planet.GroupForm"
+   },
+   "opIds": [
+    "IqYvKjATI1SRJO4MFkW4TQ"
+   ],
+   "roles": [
+    "Administrator"
+   ],
+   "widgets": [
+    "Planet.PlanetGroupEdit.addFeedButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Planet.ACT_Subscription_Remove",
+   "type": "callMicroflow",
+   "params": {
+    "Row": "Planet.SubscriptionRow"
+   },
+   "opIds": [
+    "khJ4kzs391W1mqJmDdG9+g"
+   ],
+   "roles": [
+    "Administrator"
+   ],
+   "widgets": [
+    "Planet.PlanetGroupEdit.removeButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Platform.ACT_Account_Activate",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Platform.ActivateForm"
+   },
+   "opIds": [
+    "sM+Da3lAhVyHqLSG7zmkqA"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ],
+   "widgets": [
+    "Platform.Activate.activateButton",
+    "Platform.ActivateLink.activateButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Platform.ACT_Profile_Save",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Platform.ProfileForm"
+   },
+   "opIds": [
+    "yoZIWdqf0FWIBJl3obNsLA"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Platform.Profile.saveButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Platform.ACT_Register_Save",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Platform.RegisterForm"
+   },
+   "opIds": [
+    "vnZVfNGOZliAXmG+RqQTuA"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ],
+   "widgets": [
+    "Platform.Register.registerButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Platform.ACT_SiteSettings_Save",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Platform.SettingsForm"
+   },
+   "opIds": [
+    "pYYQRiNmkliQtgib319M+w"
+   ],
+   "roles": [
+    "Administrator"
+   ],
+   "widgets": [
+    "Platform.SiteSettings_Edit.saveButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Platform.ACT_UserAdmin_Save",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Platform.UserForm"
+   },
+   "opIds": [
+    "djUKgv5Q51qHaqsDIQ83jA"
+   ],
+   "roles": [
+    "Administrator"
+   ],
+   "widgets": [
+    "Platform.UserEdit.saveButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Platform.ACT_UserSearch_Apply",
+   "type": "callMicroflow",
+   "params": {
+    "Search": "Platform.UserSearch"
+   },
+   "opIds": [
+    "+K9Wslel6V6FT1bA28eZIg"
+   ],
+   "roles": [
+    "Administrator"
+   ],
+   "widgets": [
+    "Platform.UserAdmin.filterButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Platform.ACT_User_New",
+   "type": "callMicroflow",
+   "params": {},
+   "opIds": [
+    "UxLSV3tvO12tNjFIfkAMYg"
+   ],
+   "roles": [
+    "Administrator"
+   ],
+   "widgets": [
+    "Platform.UserAdmin.createUserButton"
+   ],
+   "cases": [
+    "open"
+   ]
+  },
+  {
+   "action": "Platform.ACT_User_Open",
+   "type": "callMicroflow",
+   "params": {
+    "Row": "Platform.UserRow"
+   },
+   "opIds": [
+    "K94eIDjYElSYsEecyvQ7gw"
+   ],
+   "roles": [
+    "Administrator"
+   ],
+   "widgets": [
+    "Platform.UserAdmin.openUser"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Reader.ACT_Blog_Home",
+   "type": "callMicroflow",
+   "params": {
+    "View": "Reader.BlogView"
+   },
+   "opIds": [
+    "762wJAtwu1qAlYL9qMfCVQ"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ],
+   "widgets": [],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Reader.ACT_Blog_Newer",
+   "type": "callMicroflow",
+   "params": {
+    "View": "Reader.BlogView"
+   },
+   "opIds": [
+    "NWVzcnVQZVGbZ8QSjOry6A"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ],
+   "widgets": [],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Reader.ACT_Blog_Older",
+   "type": "callMicroflow",
+   "params": {
+    "View": "Reader.BlogView"
+   },
+   "opIds": [
+    "ajf/Ycetq1iTz55Et5boTQ"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ],
+   "widgets": [],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Reader.ACT_Blog_Search",
+   "type": "callMicroflow",
+   "params": {
+    "View": "Reader.BlogView"
+   },
+   "opIds": [
+    "lGj+fI0jZlWESOm2Xi90MA"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ],
+   "widgets": [],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Reader.ACT_Card_Category",
+   "type": "callMicroflow",
+   "params": {
+    "Card": "Reader.Card"
+   },
+   "opIds": [
+    "XT5veaTA61yxNQQ+sRIdCw"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ],
+   "widgets": [
+    "Reader.EntryView.categoryLink"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Reader.ACT_Card_Open",
+   "type": "callMicroflow",
+   "params": {
+    "Card": "Reader.Card"
+   },
+   "opIds": [
+    "lLD4Vthu5Ved3FZwdBTjsQ"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ],
+   "widgets": [
+    "Reader.Home.p_titleLink",
+    "Reader.Home.titleLink",
+    "Reader.SearchResults.moreLink",
+    "Reader.SearchResults.titleLink"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Reader.ACT_Card_Weblog",
+   "type": "callMicroflow",
+   "params": {
+    "Card": "Reader.Card"
+   },
+   "opIds": [
+    "v5/P3N9d5lm+GKaRViZxgA"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ],
+   "widgets": [
+    "Reader.EntryView.weblogLink",
+    "Reader.Home.p_weblogLink",
+    "Reader.Home.weblogLink",
+    "Reader.SearchResults.weblogLink"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Reader.ACT_Category_Show",
+   "type": "callMicroflow",
+   "params": {
+    "Item": "Reader.LinkItem"
+   },
+   "opIds": [
+    "y00LNEB1f1KSO/H92MNp0A"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ],
+   "widgets": [],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Reader.ACT_Comment_Post",
+   "type": "callMicroflow",
+   "params": {
+    "Page": "Reader.EntryPage"
+   },
+   "opIds": [
+    "kk99yJqa8lqPFgMz9Z3G1g"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ],
+   "widgets": [
+    "Reader.EntryView.commentButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Reader.ACT_Home_Newer",
+   "type": "callMicroflow",
+   "params": {
+    "View": "Reader.HomeView"
+   },
+   "opIds": [
+    "NbNM8jGTXF6gDzzIGsmKEg"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ],
+   "widgets": [
+    "Reader.Home.newerButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Reader.ACT_Home_Older",
+   "type": "callMicroflow",
+   "params": {
+    "View": "Reader.HomeView"
+   },
+   "opIds": [
+    "ZcNVk0tDUFSUcH8/IHJg/w"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ],
+   "widgets": [
+    "Reader.Home.olderButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Reader.ACT_Home_Search",
+   "type": "callMicroflow",
+   "params": {
+    "View": "Reader.HomeView"
+   },
+   "opIds": [
+    "yOhrnee1llmF4wZCI+jvHA"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ],
+   "widgets": [
+    "Reader.Home.searchButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Reader.ACT_Search_Again",
+   "type": "callMicroflow",
+   "params": {
+    "View": "Reader.SearchView"
+   },
+   "opIds": [
+    "/a+MVrOcF1y0fo8aL//GCQ"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ],
+   "widgets": [
+    "Reader.SearchResults.searchButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Reader.ACT_Search_Newer",
+   "type": "callMicroflow",
+   "params": {
+    "View": "Reader.SearchView"
+   },
+   "opIds": [
+    "IrxdqJc4qFC12UZAydv6ZA"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ],
+   "widgets": [
+    "Reader.SearchResults.newerButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Reader.ACT_Search_Older",
+   "type": "callMicroflow",
+   "params": {
+    "View": "Reader.SearchView"
+   },
+   "opIds": [
+    "7efavyVXcFiNCtBCOFKnkA"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ],
+   "widgets": [
+    "Reader.SearchResults.olderButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Reader.ACT_Search_Weblog",
+   "type": "callMicroflow",
+   "params": {
+    "View": "Reader.SearchView"
+   },
+   "opIds": [
+    "yIYcbBsN0FWg7239KRxE9w"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ],
+   "widgets": [
+    "Reader.SearchResults.inWeblogLink"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Reader.ACT_Tag_Show",
+   "type": "callMicroflow",
+   "params": {
+    "Item": "Reader.LinkItem"
+   },
+   "opIds": [
+    "3Mxvn4GhZV2122iRL9t+2A"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ],
+   "widgets": [],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Reader.ACT_Task_Pings",
+   "type": "callMicroflow",
+   "params": {},
+   "opIds": [
+    "bNaqmQQixl23FcUJek14EA"
+   ],
+   "roles": [
+    "Administrator"
+   ],
+   "widgets": [
+    "Reader.ScheduledTasks.pingsButton"
+   ],
+   "cases": [
+    "open"
+   ]
+  },
+  {
+   "action": "Reader.ACT_Task_Publish",
+   "type": "callMicroflow",
+   "params": {},
+   "opIds": [
+    "x7V2orHSnV+VwVxl00AhlA"
+   ],
+   "roles": [
+    "Administrator"
+   ],
+   "widgets": [
+    "Reader.ScheduledTasks.publishButton"
+   ],
+   "cases": [
+    "open"
+   ]
+  },
+  {
+   "action": "Reader.ACT_Task_ResetHits",
+   "type": "callMicroflow",
+   "params": {},
+   "opIds": [
+    "IEY2c8uJS1WoZxmAlewA2Q"
+   ],
+   "roles": [
+    "Administrator"
+   ],
+   "widgets": [
+    "Reader.ScheduledTasks.resetButton"
+   ],
+   "cases": [
+    "open"
+   ]
+  },
+  {
+   "action": "Reader.ACT_WeblogCard_Open",
+   "type": "callMicroflow",
+   "params": {
+    "Card": "Reader.WeblogCard"
+   },
+   "opIds": [
+    "yxX4tvZ3uVyWKm0ZFWT01g"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ],
+   "widgets": [
+    "Reader.Home.openHot",
+    "Reader.Home.openWeblog"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_AutoPing_Disable",
+   "type": "callMicroflow",
+   "params": {
+    "Row": "Weblogs.PingRow"
+   },
+   "opIds": [
+    "0Mk2vjlylVKJJa+KSg0OeA"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.Pings.disableButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_AutoPing_Enable",
+   "type": "callMicroflow",
+   "params": {
+    "Row": "Weblogs.PingRow"
+   },
+   "opIds": [
+    "KjeGHZxnj1ShH5uI6yV8vQ"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.Pings.enableButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Bookmark_New",
+   "type": "callMicroflow",
+   "params": {
+    "View": "Weblogs.BlogrollView"
+   },
+   "opIds": [
+    "MPgBWsu0Hl+BK++XPfPo4g"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.Bookmarks.addLinkButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Bookmark_Open",
+   "type": "callMicroflow",
+   "params": {
+    "Row": "Weblogs.LinkRow",
+    "View": "Weblogs.BlogrollView"
+   },
+   "opIds": [
+    "cXnHLPZruVqDIUWnmu2CTA"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.Bookmarks.editLink"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Bookmark_Save",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Weblogs.BookmarkForm"
+   },
+   "opIds": [
+    "km6sX+8UhVOm7WvxyOdp7w"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.BookmarkEdit.saveButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Bookmarks_Delete",
+   "type": "callMicroflow",
+   "params": {
+    "View": "Weblogs.BlogrollView"
+   },
+   "opIds": [
+    "0OElVJBO41yYgL61C7/0sQ"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.Bookmarks.deleteLinksButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Bookmarks_Move",
+   "type": "callMicroflow",
+   "params": {
+    "View": "Weblogs.BlogrollView"
+   },
+   "opIds": [
+    "PqDaZLHTNFSRgqGn9fYnrQ"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.Bookmarks.moveButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Folder_Delete",
+   "type": "callMicroflow",
+   "params": {
+    "View": "Weblogs.BlogrollView"
+   },
+   "opIds": [
+    "2Ld2qCf7k12jFKIqnMSCeg"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.Bookmarks.deleteFolderButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Folder_New",
+   "type": "callMicroflow",
+   "params": {
+    "View": "Weblogs.BlogrollView"
+   },
+   "opIds": [
+    "4yBFUTLm1lmZ+IV5Wo4Tow"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.Bookmarks.newFolderButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Folder_Rename",
+   "type": "callMicroflow",
+   "params": {
+    "View": "Weblogs.BlogrollView"
+   },
+   "opIds": [
+    "Ibrc3IDyiFWwgguNbx2Eig"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.Bookmarks.renameButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Folder_Save",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Weblogs.FolderForm"
+   },
+   "opIds": [
+    "Dtfn3lEyY1Oek7i66beA2A"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.FolderEdit.saveButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Folder_Switch",
+   "type": "callMicroflow",
+   "params": {
+    "Row": "Weblogs.FolderRow",
+    "View": "Weblogs.BlogrollView"
+   },
+   "opIds": [
+    "SV9F9VnbMlSpyWc7e0BL1A"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.Bookmarks.switchButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_HitCount_Reset",
+   "type": "callMicroflow",
+   "params": {
+    "Weblog": "Weblogs.Weblog",
+    "View": "Weblogs.MaintenanceView"
+   },
+   "opIds": [
+    "i25RpzM/T1SJ7U18D001sQ"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.Maintenance.resetButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Invitation_Accept",
+   "type": "callMicroflow",
+   "params": {
+    "InviteRow": "Weblogs.InviteRow"
+   },
+   "opIds": [
+    "nmck7iwE8lm/wJNn2xolsQ"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.MainMenu.acceptButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Invitation_Decline",
+   "type": "callMicroflow",
+   "params": {
+    "InviteRow": "Weblogs.InviteRow"
+   },
+   "opIds": [
+    "gpXUDUFWwFGcSMCRAlSZ5g"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.MainMenu.declineButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Invite_Find",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Weblogs.InviteForm"
+   },
+   "opIds": [
+    "sSPLkCc8rleVKFtTn/6GZg"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.MembersInvite.findButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Invite_Open",
+   "type": "callMicroflow",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "opIds": [
+    "Fs/Urd5cC1u9nCfjX9jumg"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.Members.inviteButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Invite_Pick",
+   "type": "callMicroflow",
+   "params": {
+    "Choice": "Weblogs.UserChoice",
+    "Form": "Weblogs.InviteForm"
+   },
+   "opIds": [
+    "q2GeCfhpxlC6eVvWvn/Q7g"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.MembersInvite.pickUser"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Invite_Send",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Weblogs.InviteForm"
+   },
+   "opIds": [
+    "hviwzwi0BFC9rK4DEPEUeg"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.MembersInvite.sendButton"
+   ],
+   "cases": [
+    "replay",
+    "race"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Member_Resign",
+   "type": "callMicroflow",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "opIds": [
+    "mj0RPqZYvlG3iUPLlXoRAA"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.MemberResign.resignConfirm"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Members_Save",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Weblogs.MembersForm"
+   },
+   "opIds": [
+    "e76UK0svQ1uQUUa9GgRqew"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.Members.saveButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Menu_Comments",
+   "type": "callMicroflow",
+   "params": {
+    "Row": "Weblogs.MenuRow"
+   },
+   "opIds": [
+    "P36Jf1GkCl60rf6iB8yzWA"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.MainMenu.commentsButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Menu_Entries",
+   "type": "callMicroflow",
+   "params": {
+    "Row": "Weblogs.MenuRow"
+   },
+   "opIds": [
+    "KYJrO8iMkl+G9bKlMsTFTA"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Platform.UserEdit.shell",
+    "Weblogs.MainMenu.entriesButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Menu_NewEntry",
+   "type": "callMicroflow",
+   "params": {
+    "Row": "Weblogs.MenuRow"
+   },
+   "opIds": [
+    "4qAbnIhcO1SdX4QNjc+e3g"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Platform.UserEdit.shell",
+    "Weblogs.MainMenu.newEntryButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Menu_Resign",
+   "type": "callMicroflow",
+   "params": {
+    "Row": "Weblogs.MenuRow"
+   },
+   "opIds": [
+    "mYrPrE+6Dl2XmM2OoiF+Ng"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.MainMenu.resignButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Menu_ServerAdmin",
+   "type": "callMicroflow",
+   "params": {},
+   "opIds": [
+    "7OqbAD4FdlShjtQxT8QThw"
+   ],
+   "roles": [
+    "Administrator"
+   ],
+   "widgets": [
+    "Weblogs.MainMenu.serverAdminButton"
+   ],
+   "cases": [
+    "open"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Menu_Settings",
+   "type": "callMicroflow",
+   "params": {
+    "Row": "Weblogs.MenuRow"
+   },
+   "opIds": [
+    "1exLpxJL0FO/7wRIHc9cKg"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Platform.UserEdit.shell",
+    "Weblogs.MainMenu.settingsButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Menu_Theme",
+   "type": "callMicroflow",
+   "params": {
+    "Row": "Weblogs.MenuRow"
+   },
+   "opIds": [
+    "ozUAAfNA4Vyr5ynnReuvFQ"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.MainMenu.themeButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Opml_Import",
+   "type": "callMicroflow",
+   "params": {
+    "File": "Weblogs.OpmlFile",
+    "Weblog": "Weblogs.Weblog"
+   },
+   "opIds": [
+    "WidDW6X98FunjVFnUckEDQ"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.BookmarksImport.importButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_PingTarget_New",
+   "type": "callMicroflow",
+   "params": {},
+   "opIds": [
+    "m1GoxfqHkVm/NV8+57Zluw"
+   ],
+   "roles": [
+    "Administrator"
+   ],
+   "widgets": [
+    "Weblogs.PingTargets.addTargetButton"
+   ],
+   "cases": [
+    "open"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_PingTarget_Open",
+   "type": "callMicroflow",
+   "params": {
+    "Target": "Weblogs.PingTarget"
+   },
+   "opIds": [
+    "dsp0hrHHi1eB4bg9tqw8vw"
+   ],
+   "roles": [
+    "Administrator"
+   ],
+   "widgets": [
+    "Weblogs.PingTargets.editButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_PingTarget_Remove",
+   "type": "callMicroflow",
+   "params": {
+    "Target": "Weblogs.PingTarget"
+   },
+   "opIds": [
+    "JQGrImMa/1ifFtzkOH+pAw"
+   ],
+   "roles": [
+    "Administrator"
+   ],
+   "widgets": [
+    "Weblogs.PingTargets.removeButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_PingTarget_Save",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Weblogs.PingTargetForm"
+   },
+   "opIds": [
+    "Fb0m02jVoFOf/yONsypdsQ"
+   ],
+   "roles": [
+    "Administrator"
+   ],
+   "widgets": [
+    "Weblogs.PingTargetEdit.saveButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_PingTarget_Switch",
+   "type": "callMicroflow",
+   "params": {
+    "Target": "Weblogs.PingTarget"
+   },
+   "opIds": [
+    "qFt6zhAEPlq9WMwfc8ClFQ"
+   ],
+   "roles": [
+    "Administrator"
+   ],
+   "widgets": [
+    "Weblogs.PingTargets.disableButton",
+    "Weblogs.PingTargets.enableButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Ping_SendNow",
+   "type": "callMicroflow",
+   "params": {
+    "Row": "Weblogs.PingRow"
+   },
+   "opIds": [
+    "Wpjqz7tqXFeVwcU9sZe/0A"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.Pings.sendButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Stylesheet_Copy",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Weblogs.StylesheetForm"
+   },
+   "opIds": [
+    "dorsHIC2t1K21BeoGfl9/Q"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.StylesheetEdit.copyButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Stylesheet_Delete",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Weblogs.StylesheetForm"
+   },
+   "opIds": [
+    "HqNNt1qAulCv24gxlsSEpg"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.StylesheetEdit.deleteButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Stylesheet_Revert",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Weblogs.StylesheetForm"
+   },
+   "opIds": [
+    "FlvqONcs6FyO22uLh0Yyvg"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.StylesheetEdit.revertButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Stylesheet_Save",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Weblogs.StylesheetForm"
+   },
+   "opIds": [
+    "jgy2SrP6O1ClGmHJlAT6dA"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.StylesheetEdit.saveButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Template_Add",
+   "type": "callMicroflow",
+   "params": {
+    "View": "Weblogs.TemplatesView"
+   },
+   "opIds": [
+    "jjK9fvsqflm4udw52UKaEQ"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.Templates.addButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Template_Open",
+   "type": "callMicroflow",
+   "params": {
+    "Row": "Weblogs.TemplateRow"
+   },
+   "opIds": [
+    "xg5mfwxDFlmUgHKfznLB1Q"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.Templates.openTemplate"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Template_Remove",
+   "type": "callMicroflow",
+   "params": {
+    "Row": "Weblogs.TemplateRow"
+   },
+   "opIds": [
+    "AuCAubEUZF+win8U29Anvw"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.Templates.removeButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Template_Save",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Weblogs.TemplateForm"
+   },
+   "opIds": [
+    "+t/1g9eyylW51TW49pgQmw"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.TemplateEdit.saveButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Theme_Update",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Weblogs.ThemeForm"
+   },
+   "opIds": [
+    "4Kc2fCYHqF2xH7CnnQ0TXA"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.ThemeEdit.updateButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_WeblogSettings_Save",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Weblogs.SettingsForm"
+   },
+   "opIds": [
+    "mGrIE4bA5laqPoSDPqAZzA"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.WeblogSettings.saveButton"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Weblog_Create",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Weblogs.CreateForm"
+   },
+   "opIds": [
+    "RQDHPhrdqFuMPal0MGycuw"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.WeblogCreate.createButton"
+   ],
+   "cases": [
+    "replay",
+    "race"
+   ]
+  },
+  {
+   "action": "Weblogs.ACT_Weblog_Remove",
+   "type": "callMicroflow",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "opIds": [
+    "CRU50iA3u1CeeSB5Hikvew"
+   ],
+   "roles": [
+    "Administrator",
+    "Editor"
+   ],
+   "widgets": [
+    "Weblogs.WeblogRemove.removeConfirm"
+   ],
+   "cases": [
+    "replay"
+   ]
+  }
+ ],
+ "invariants": [
+  {
+   "id": "INV-1",
+   "rule": "A weblog always has at least one confirmed Admin",
+   "kind": "custom",
+   "entity": "Weblogs.Membership",
+   "attribute": null,
+   "min": null,
+   "max": null,
+   "where": null,
+   "per": null,
+   "ownerAttribute": null,
+   "ownerRoles": [],
+   "finalStates": [],
+   "writeActions": [
+    {
+     "action": "Weblogs.ACT_Members_Save",
+     "effect": "set"
+    },
+    {
+     "action": "Weblogs.ACT_Member_Resign",
+     "effect": "set"
+    }
+   ],
+   "decision": null,
+   "brd": "F003-weblogs-members.brd.json"
+  },
+  {
+   "id": "INV-2",
+   "rule": "One membership per user and weblog",
+   "kind": "unique",
+   "entity": "Weblogs.Membership",
+   "attribute": null,
+   "min": null,
+   "max": null,
+   "where": "",
+   "per": "Weblogs.Membership_Weblog",
+   "ownerAttribute": null,
+   "ownerRoles": [],
+   "finalStates": [],
+   "writeActions": [
+    {
+     "action": "Weblogs.ACT_Invite_Send",
+     "effect": "set"
+    },
+    {
+     "action": "Weblogs.ACT_Weblog_Create",
+     "effect": "set"
+    }
+   ],
+   "decision": null,
+   "brd": "F003-weblogs-members.brd.json"
+  },
+  {
+   "id": "INV-3",
+   "rule": "An anchor is unique within its weblog",
+   "kind": "unique",
+   "entity": "Entries.Entry",
+   "attribute": null,
+   "min": null,
+   "max": null,
+   "where": "",
+   "per": "Entries.Entry_Weblog",
+   "ownerAttribute": null,
+   "ownerRoles": [],
+   "finalStates": [],
+   "writeActions": [
+    {
+     "action": "Entries.ACT_Entry_Post",
+     "effect": "set"
+    }
+   ],
+   "decision": null,
+   "brd": "F004-entries.brd.json"
+  }
+ ],
+ "decisionsNeeded": [],
+ "advisories": [],
+ "brdProblems": [],
+ "skipModules": [
+  "Administration",
+  "Atlas_Core",
+  "Atlas_Web_Content",
+  "CommunityCommons",
+  "DataWidgets",
+  "Encryption",
+  "FeedbackModule",
+  "NanoflowCommons",
+  "System",
+  "WebActions"
+ ],
+ "operations": {
+  "wdXQDgDDDFmQWhL0HPoN6g": {
+   "t": "rollback",
+   "name": "rollback:FeedbackModule.Feedback",
+   "params": {
+    "Objects": "[FeedbackModule.Feedback]"
+   },
+   "widget": "FeedbackModule.ShareFeedback.layoutGrid1",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "XWqcMOGrXluKT7zO5ZT2iw": {
+   "t": "rollback",
+   "name": "rollback:Administration.Account",
+   "params": {
+    "Objects": "[Administration.Account]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "M9cbKQ8ZGFeGOzFioEXIxA": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_WeblogContext",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Weblogs.SNIP_WeblogNav.navView",
+   "roles": []
+  },
+  "VZhFhhe35VuFSxxuPCIngA": {
+   "t": "callMicroflow",
+   "name": "Administration.ShowPasswordForm",
+   "params": {
+    "Account": "Administration.Account"
+   },
+   "widget": "Administration.Account_Edit.microflowTrigger1",
+   "roles": []
+  },
+  "omZ4HVyEkV2dyY1f2csj4w": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Platform.Register.localeInput",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "cXnHLPZruVqDIUWnmu2CTA": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Bookmark_Open",
+   "params": {
+    "Row": "Weblogs.LinkRow",
+    "View": "Weblogs.BlogrollView"
+   },
+   "widget": "Weblogs.Bookmarks.editLink",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "kk99yJqa8lqPFgMz9Z3G1g": {
+   "t": "callMicroflow",
+   "name": "Reader.ACT_Comment_Post",
+   "params": {
+    "Page": "Reader.EntryPage"
+   },
+   "widget": "Reader.EntryView.commentButton",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "0Alb5inFf1+iJSbiwt8PJw": {
+   "t": "rollback",
+   "name": "rollback:Weblogs.Weblog",
+   "params": {
+    "Objects": "[Weblogs.Weblog]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "1exLpxJL0FO/7wRIHc9cKg": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Menu_Settings",
+   "params": {
+    "Row": "Weblogs.MenuRow"
+   },
+   "widget": "Platform.UserEdit.shell,Weblogs.MainMenu.settingsButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "lCAhDqGmKFmX1In3pANrag": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_MenuRows",
+   "params": {},
+   "widget": "Weblogs.MainMenu.menuList",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "TzMNpwUnNV6L403TH+Xgtg": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_Media_Previous",
+   "params": {
+    "View": "Entries.MediaView"
+   },
+   "widget": "Entries.MediaFiles.previousButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "CdDIoneDTFCO//j5esW33w": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_WeblogContext",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Weblogs.SNIP_WeblogNav.navView",
+   "roles": []
+  },
+  "4yBFUTLm1lmZ+IV5Wo4Tow": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Folder_New",
+   "params": {
+    "View": "Weblogs.BlogrollView"
+   },
+   "widget": "Weblogs.Bookmarks.newFolderButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "L6GXzjJF4VyFUgMQ6ms6qQ": {
+   "t": "retrieveByMicroflow",
+   "name": "Entries.DS_EntryRows",
+   "params": {
+    "Filter": "Entries.EntryFilter"
+   },
+   "widget": "Entries.Entries.entryList",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "Wzha+fXlEl63CNf1COdc6Q": {
+   "t": "rollback",
+   "name": "rollback:Weblogs.MenuView",
+   "params": {
+    "Objects": "[Weblogs.MenuView]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "ZQkgH2WvBVShZ2YyDoyHAg": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Administration.ScheduledEvents.dataGrid21",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "F5EeM/7GiFGVtDGBMv+0oQ": {
+   "t": "retrieveByMicroflow",
+   "name": "Entries.DS_SideRows",
+   "params": {
+    "Form": "Entries.EntryForm",
+    "State": "#Entries.EntryState"
+   },
+   "widget": "Entries.EntryEdit.listPending",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "e76UK0svQ1uQUUa9GgRqew": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Members_Save",
+   "params": {
+    "Form": "Weblogs.MembersForm"
+   },
+   "widget": "Weblogs.Members.saveButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "xGi4x3i08FOngeIiAtFG6A": {
+   "t": "rollback",
+   "name": "rollback:Reader.SearchView",
+   "params": {
+    "Objects": "[Reader.SearchView]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "lgNe6bvd2lqToTVt5rOchw": {
+   "t": "rollback",
+   "name": "rollback:Platform.UserSearch",
+   "params": {
+    "Objects": "[Platform.UserSearch]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "pMs0H0yvUVq1cFVJPwwrkg": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_Entries_Older",
+   "params": {
+    "Filter": "Entries.EntryFilter"
+   },
+   "widget": "Entries.Entries.olderButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "WxaHEqxlaVGsf75gGfHBOw": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_AccessNote",
+   "params": {
+    "Weblog": "Weblogs.Weblog",
+    "NeededRole": "#Weblogs.MemberRole"
+   },
+   "widget": "Entries.Comments.accessView",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "zc3/1dR+6VS11u/RIcvF4Q": {
+   "t": "callMicroflow",
+   "name": "FeedbackModule.PopulateUserAttributes",
+   "params": {
+    "Feedback": "FeedbackModule.Feedback"
+   },
+   "widget": "",
+   "roles": []
+  },
+  "Je9dtyzMHlqik/m/ehUSZQ": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_Comments_Filter",
+   "params": {
+    "Filter": "Entries.CommentFilter"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "km6sX+8UhVOm7WvxyOdp7w": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Bookmark_Save",
+   "params": {
+    "Form": "Weblogs.BookmarkForm"
+   },
+   "widget": "Weblogs.BookmarkEdit.saveButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "eozDoaoAUF6raymUNxGfSw": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {
+    "CurrentObject": "Administration.AccountPasswordData"
+   },
+   "widget": "Administration.Account_New.dataView1",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "d6tH2ypnUlSp+3kQtlLj6w": {
+   "t": "callMicroflow",
+   "name": "Administration.ChangeMyPassword",
+   "params": {
+    "AccountPasswordData": "Administration.AccountPasswordData"
+   },
+   "widget": "Administration.ChangeMyPasswordForm.microflowButton1",
+   "roles": []
+  },
+  "NWI/SbCgN161LVttASUCrQ": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_WeblogContext",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Weblogs.SNIP_WeblogNav.navView",
+   "roles": []
+  },
+  "wq/SdaquQFmvgpw2zlp1gw": {
+   "t": "retrieveByMicroflow",
+   "name": "Platform.DS_Activate",
+   "params": {
+    "Code": "String"
+   },
+   "widget": "Platform.ActivateLink.activateForm",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "SUoOUmRf71SHQz7nRazhdw": {
+   "t": "retrieveByMicroflow",
+   "name": "Reader.DS_HomeView",
+   "params": {},
+   "widget": "Reader.Home.homeView",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "t8nn7D56sFSNk5lvK3OKQg": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_Entry_SaveDraft",
+   "params": {
+    "Form": "Entries.EntryForm"
+   },
+   "widget": "Entries.EntryEdit.draftButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "f/DEmhagQlmvoLCd2XLtPA": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_OpmlFile",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Weblogs.BookmarksImport.importForm",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "H9W8iUOvTl6+Sf8K64uwgg": {
+   "t": "retrieveByMicroflow",
+   "name": "Platform.DS_UserSearch",
+   "params": {},
+   "widget": "Platform.UserAdmin.searchView",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "x34iMnYWBVOZYmtBMxvHog": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_TemplateRows",
+   "params": {
+    "View": "Weblogs.TemplatesView"
+   },
+   "widget": "Weblogs.Templates.templateList",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "9CIzYL1JDFWl3EnHi0bzSA": {
+   "t": "retrieveByMicroflow",
+   "name": "Entries.DS_CommentRows",
+   "params": {
+    "Filter": "Entries.CommentFilter"
+   },
+   "widget": "Entries.SNIP_Comments.commentList",
+   "roles": []
+  },
+  "/bA8B8gEL1u3zK+ieam8iw": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_WeblogContext",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Weblogs.SNIP_WeblogNav.navView",
+   "roles": []
+  },
+  "pB695v+xcFeJA2Ox5KIdgg": {
+   "t": "rollback",
+   "name": "rollback:Entries.MediaForm",
+   "params": {
+    "Objects": "[Entries.MediaForm]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "uV41f85FM1KxfcQ9w01Aog": {
+   "t": "retrieveByMicroflow",
+   "name": "Reader.DS_BlogCards",
+   "params": {
+    "View": "Reader.BlogView"
+   },
+   "widget": "Reader.SNIP_Blog.entryList",
+   "roles": []
+  },
+  "zWLyTvl0BFazwmEBc9V2xw": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_WeblogContext",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Weblogs.SNIP_WeblogNav.navView",
+   "roles": []
+  },
+  "dorsHIC2t1K21BeoGfl9/Q": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Stylesheet_Copy",
+   "params": {
+    "Form": "Weblogs.StylesheetForm"
+   },
+   "widget": "Weblogs.StylesheetEdit.copyButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "dBncHvhRZlKhfnUyeSnmDQ": {
+   "t": "retrieveByMicroflow",
+   "name": "Platform.DS_Activate",
+   "params": {
+    "Code": "String"
+   },
+   "widget": "Platform.Activate.activateForm",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "hRWUW8Rq41ixhmvtZq3Xpg": {
+   "t": "callMicroflow",
+   "name": "Administration.NewAccount",
+   "params": {},
+   "widget": "Administration.Account_Overview.actionButton1",
+   "roles": []
+  },
+  "5kWrtwTSrlez0J2T1gTdNw": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_Comment_Save",
+   "params": {
+    "Form": "Entries.CommentForm"
+   },
+   "widget": "Entries.CommentEdit.saveButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "IZbvkVelvlSezhC5Qh8t7g": {
+   "t": "rollback",
+   "name": "rollback:Weblogs.WeblogContext",
+   "params": {
+    "Objects": "[Weblogs.WeblogContext]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "BJU5bnyNPFGYSX2utaYHdA": {
+   "t": "rollback",
+   "name": "rollback:Weblogs.WeblogContext",
+   "params": {
+    "Objects": "[Weblogs.WeblogContext]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "43QhdjqaF1CqZ8UzZ6FOxQ": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_Media_Delete",
+   "params": {
+    "View": "Entries.MediaView"
+   },
+   "widget": "Entries.MediaFiles.deleteFilesButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "6qohEU/eIFu3DV4RALYZXg": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_WeblogContext",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Weblogs.SNIP_WeblogNav.navView",
+   "roles": []
+  },
+  "ZOFtSGpkSlqql18p/HcCNA": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_Comments_Older",
+   "params": {
+    "Filter": "Entries.CommentFilter"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "Ibrc3IDyiFWwgguNbx2Eig": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Folder_Rename",
+   "params": {
+    "View": "Weblogs.BlogrollView"
+   },
+   "widget": "Weblogs.Bookmarks.renameButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "OkeMz2fJZ1arzjwMdOcw2w": {
+   "t": "retrieveByMicroflow",
+   "name": "Reader.DS_BlogView",
+   "params": {
+    "Handle": "String",
+    "Category": "String",
+    "Tag": "String"
+   },
+   "widget": "Reader.TagView.blogSource",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "tQDKGLW4kleJgNieeGkSiw": {
+   "t": "retrieveByMicroflow",
+   "name": "Planet.DS_SubscriptionRows",
+   "params": {
+    "Form": "Planet.GroupForm"
+   },
+   "widget": "Planet.PlanetGroupEdit.feedList",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "frHomnS0/1KmQjj+0cG/7w": {
+   "t": "rollback",
+   "name": "rollback:Administration.AccountPasswordData",
+   "params": {
+    "Objects": "[Administration.AccountPasswordData]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "k5w9EUmcyFSyps5vdNji0g": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Administration.Account_Edit.comboBox3",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "IOY4Q5jmBF2hz0uCwH4WEg": {
+   "t": "rollback",
+   "name": "rollback:Planet.GroupForm",
+   "params": {
+    "Objects": "[Planet.GroupForm]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "bnCCnop+NFySXr2eLO5ZOQ": {
+   "t": "rollback",
+   "name": "rollback:Weblogs.WeblogContext",
+   "params": {
+    "Objects": "[Weblogs.WeblogContext]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "Fs/Urd5cC1u9nCfjX9jumg": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Invite_Open",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Weblogs.Members.inviteButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "JQGrImMa/1ifFtzkOH+pAw": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_PingTarget_Remove",
+   "params": {
+    "Target": "Weblogs.PingTarget"
+   },
+   "widget": "Weblogs.PingTargets.removeButton",
+   "roles": [
+    "Administrator"
+   ]
+  },
+  "3sM4YUZVuFiNKx9yT1LLvg": {
+   "t": "retrieveByMicroflow",
+   "name": "Entries.DS_CategoryTargets",
+   "params": {
+    "Form": "Entries.CategoryRemoveForm"
+   },
+   "widget": "Entries.CategoryRemove.targetInput",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "cg5sVIblr1+J8+VWAI9XGw": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_BlogrollView",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Weblogs.Bookmarks.blogrollView",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "GRIqoRRTPlysp05SY+E4Eg": {
+   "t": "retrieveByMicroflow",
+   "name": "Reader.DS_BlogLinks",
+   "params": {
+    "View": "Reader.BlogView"
+   },
+   "widget": "Reader.SNIP_Blog.linkList",
+   "roles": []
+  },
+  "d694J2jlrVuHozqZC+bM9Q": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_WeblogContext",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Weblogs.SNIP_WeblogNav.navView",
+   "roles": []
+  },
+  "1G3151/TDV+4scalojm5SA": {
+   "t": "retrieveByMicroflow",
+   "name": "Entries.DS_SideRows",
+   "params": {
+    "Form": "Entries.EntryForm",
+    "State": "#Entries.EntryState"
+   },
+   "widget": "Entries.EntryEdit.listPublished",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "1kmCT5HEoVaz52Q30zbCuA": {
+   "t": "rollback",
+   "name": "rollback:Weblogs.WeblogContext",
+   "params": {
+    "Objects": "[Weblogs.WeblogContext]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "kPBngPeqYVifGKS/ma8jlw": {
+   "t": "retrieveByMicroflow",
+   "name": "Entries.DS_EditorCategories",
+   "params": {
+    "Form": "Entries.EntryForm"
+   },
+   "widget": "Entries.EntryEdit.categoryInput",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "7efavyVXcFiNCtBCOFKnkA": {
+   "t": "callMicroflow",
+   "name": "Reader.ACT_Search_Older",
+   "params": {
+    "View": "Reader.SearchView"
+   },
+   "widget": "Reader.SearchResults.olderButton",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "sJvOfnPGWVqcR+br//mcoQ": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Administration.RuntimeInstances.dataGrid21",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "y5KAEzTkrl2oNAKygMIhew": {
+   "t": "rollback",
+   "name": "rollback:Reader.TasksView",
+   "params": {
+    "Objects": "[Reader.TasksView]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "6b3Rt7CXkV+v0/3pB5zX1g": {
+   "t": "rollback",
+   "name": "rollback:Weblogs.WeblogContext",
+   "params": {
+    "Objects": "[Weblogs.WeblogContext]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "FCEjD5gWfVyT9vKtyIkEug": {
+   "t": "rollback",
+   "name": "rollback:Administration.Account",
+   "params": {
+    "Objects": "[Administration.Account]"
+   },
+   "widget": "Administration.MyAccount.cancelButton1",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "2Ld2qCf7k12jFKIqnMSCeg": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Folder_Delete",
+   "params": {
+    "View": "Weblogs.BlogrollView"
+   },
+   "widget": "Weblogs.Bookmarks.deleteFolderButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "AgU5xfAN7FCZTLiG25Ha6w": {
+   "t": "retrieveByMicroflow",
+   "name": "Reader.DS_BlogLinks",
+   "params": {
+    "View": "Reader.BlogView"
+   },
+   "widget": "Reader.SNIP_Blog.linkList",
+   "roles": []
+  },
+  "PqDaZLHTNFSRgqGn9fYnrQ": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Bookmarks_Move",
+   "params": {
+    "View": "Weblogs.BlogrollView"
+   },
+   "widget": "Weblogs.Bookmarks.moveButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "KYJrO8iMkl+G9bKlMsTFTA": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Menu_Entries",
+   "params": {
+    "Row": "Weblogs.MenuRow"
+   },
+   "widget": "Platform.UserEdit.shell,Weblogs.MainMenu.entriesButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "aVO6w0Zr51mVMBlcTy1xnA": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_UserWeblogs",
+   "params": {
+    "UserForm": "Platform.UserForm"
+   },
+   "widget": "Weblogs.SNIP_UserWeblogs.menuList",
+   "roles": []
+  },
+  "pC45tvHwylCnU2pwd16Ktg": {
+   "t": "rollback",
+   "name": "rollback:Weblogs.WeblogContext",
+   "params": {
+    "Objects": "[Weblogs.WeblogContext]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "wSHrhvVWklqQvcWXoxVQ3w": {
+   "t": "retrieveByMicroflow",
+   "name": "Entries.DS_CommentFilter_Site",
+   "params": {},
+   "widget": "Entries.SiteComments.commentFilter",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "GMubgMg4DlWica3O4/AuBA": {
+   "t": "rollback",
+   "name": "rollback:Entries.CommentForm",
+   "params": {
+    "Objects": "[Entries.CommentForm]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "fRSQjA4hW1iRIX9XsE5Snw": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Administration.Account_New.comboBox3",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "gIWvKzhViVuW/xX2oVUBUA": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_Category_AskRemove",
+   "params": {
+    "Row": "Entries.CategoryRow"
+   },
+   "widget": "Entries.Categories.removeButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "tOCS2Q0cJle0fztXrwncXQ": {
+   "t": "rollback",
+   "name": "rollback:Entries.CategoryForm",
+   "params": {
+    "Objects": "[Entries.CategoryForm]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "+7HUPyNIfFqs+Ug/acbr2w": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Weblogs.WeblogCreate.localeInput",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "kT8fWPduLV2NY0jjon8Q0Q": {
+   "t": "retrieveByMicroflow",
+   "name": "Entries.DS_FormFolders",
+   "params": {
+    "Form": "Entries.MediaForm"
+   },
+   "widget": "Entries.MediaFileEdit.folderInput",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "RQDHPhrdqFuMPal0MGycuw": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Weblog_Create",
+   "params": {
+    "Form": "Weblogs.CreateForm"
+   },
+   "widget": "Weblogs.WeblogCreate.createButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "gNNiM6R8slyAxbcAC6Ujpg": {
+   "t": "retrieveByMicroflow",
+   "name": "Reader.DS_EntryPage",
+   "params": {
+    "Handle": "String",
+    "Anchor": "String"
+   },
+   "widget": "Reader.EntryView.entryPage",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "lr0Ws5Sh6V2lw/7/Wlpguw": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_AccessNote",
+   "params": {
+    "Weblog": "Weblogs.Weblog",
+    "NeededRole": "#Weblogs.MemberRole"
+   },
+   "widget": "Entries.EntryComments.accessView",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "409I7q2y7F+UppKG12r6rg": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_MainMenu",
+   "params": {},
+   "widget": "Weblogs.MainMenu.menuView",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "WRMXCrkEaVytXIiQhIwFrg": {
+   "t": "rollback",
+   "name": "rollback:Administration.Account",
+   "params": {
+    "Objects": "[Administration.Account]"
+   },
+   "widget": "Administration.Account_Edit.cancelButton1",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "TRkMKieCWVi0234nuj67Hg": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_AccessNote",
+   "params": {
+    "Weblog": "Weblogs.Weblog",
+    "NeededRole": "#Weblogs.MemberRole"
+   },
+   "widget": "Weblogs.Pings.accessView",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "762wJAtwu1qAlYL9qMfCVQ": {
+   "t": "callMicroflow",
+   "name": "Reader.ACT_Blog_Home",
+   "params": {
+    "View": "Reader.BlogView"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "2QOeTOuiuVO2XrWQu9011Q": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Platform.UserEdit.localeInput",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "Tu8UB02z7VCzgAKFlbdGBw": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_AccessNote",
+   "params": {
+    "Weblog": "Weblogs.Weblog",
+    "NeededRole": "#Weblogs.MemberRole"
+   },
+   "widget": "Entries.MediaFiles.accessView",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "s/tJENTGb1+jJfX2z768aw": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_AccessNote",
+   "params": {
+    "Weblog": "Weblogs.Weblog",
+    "NeededRole": "#Weblogs.MemberRole"
+   },
+   "widget": "Weblogs.Members.accessView",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "dsp0hrHHi1eB4bg9tqw8vw": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_PingTarget_Open",
+   "params": {
+    "Target": "Weblogs.PingTarget"
+   },
+   "widget": "Weblogs.PingTargets.editButton",
+   "roles": [
+    "Administrator"
+   ]
+  },
+  "jgy2SrP6O1ClGmHJlAT6dA": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Stylesheet_Save",
+   "params": {
+    "Form": "Weblogs.StylesheetForm"
+   },
+   "widget": "Weblogs.StylesheetEdit.saveButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "8Ef/K9ivvVeCMkTaAPxebQ": {
+   "t": "retrieveByMicroflow",
+   "name": "Reader.DS_BlogCategories",
+   "params": {
+    "View": "Reader.BlogView"
+   },
+   "widget": "Reader.SNIP_Blog.categoryList",
+   "roles": []
+  },
+  "2mCxUiYEr1uUU9FSWWgq6g": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_MembersForm",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Weblogs.Members.membersForm",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "wCoWEx5/UF+ucvNx8hh2Sw": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_EntryComments_Open",
+   "params": {
+    "Form": "Entries.EntryForm"
+   },
+   "widget": "Entries.EntryEdit.commentsButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "v5/P3N9d5lm+GKaRViZxgA": {
+   "t": "callMicroflow",
+   "name": "Reader.ACT_Card_Weblog",
+   "params": {
+    "Card": "Reader.Card"
+   },
+   "widget": "Reader.EntryView.weblogLink,Reader.Home.p_weblogLink,Reader.Home.weblogLink,Reader.SearchResults.weblogLink",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "Y6WT+bsL3FmCRH/sE5wxRA": {
+   "t": "rollback",
+   "name": "rollback:Platform.ProfileForm",
+   "params": {
+    "Objects": "[Platform.ProfileForm]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "5mo1Ii+fHlSPR2lhriZL7Q": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_UserChoices",
+   "params": {
+    "Form": "Weblogs.InviteForm"
+   },
+   "widget": "Weblogs.MembersInvite.choiceList",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "8/I57E7yQ1O/Lh1ZYOuBag": {
+   "t": "rollback",
+   "name": "rollback:Administration.AccountPasswordData",
+   "params": {
+    "Objects": "[Administration.AccountPasswordData]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "EPnHhsM7vFO0/t2bwh5lTA": {
+   "t": "rollback",
+   "name": "rollback:Platform.ActivateForm",
+   "params": {
+    "Objects": "[Platform.ActivateForm]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "yoZIWdqf0FWIBJl3obNsLA": {
+   "t": "callMicroflow",
+   "name": "Platform.ACT_Profile_Save",
+   "params": {
+    "Form": "Platform.ProfileForm"
+   },
+   "widget": "Platform.Profile.saveButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "FHJ1859Qplu590mOPR6hJA": {
+   "t": "rollback",
+   "name": "rollback:Reader.HomeView",
+   "params": {
+    "Objects": "[Reader.HomeView]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "lq/fXGEB9FytPDyjDX/Iig": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_Media_Save",
+   "params": {
+    "Form": "Entries.MediaForm"
+   },
+   "widget": "Entries.MediaFileEdit.saveButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "UwMFkglZo1GF0I1YP22g4g": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Administration.MyAccount.comboBox3",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "gx6X/XjvgVCOZgT8itYPEQ": {
+   "t": "callMicroflow",
+   "name": "FeedbackModule.VAL_Feedback",
+   "params": {
+    "Feedback": "FeedbackModule.Feedback"
+   },
+   "widget": "FeedbackModule.ShareFeedback.layoutGrid1",
+   "roles": []
+  },
+  "Ci73yOTmj16acH5wkiWfOQ": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_WeblogContext",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Weblogs.SNIP_WeblogNav.navView",
+   "roles": []
+  },
+  "CRU50iA3u1CeeSB5Hikvew": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Weblog_Remove",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Weblogs.WeblogRemove.removeConfirm",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "yIYcbBsN0FWg7239KRxE9w": {
+   "t": "callMicroflow",
+   "name": "Reader.ACT_Search_Weblog",
+   "params": {
+    "View": "Reader.SearchView"
+   },
+   "widget": "Reader.SearchResults.inWeblogLink",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "JrgS/iKVTFmNG1zd3XKi1A": {
+   "t": "rollback",
+   "name": "rollback:Administration.AccountPasswordData",
+   "params": {
+    "Objects": "[Administration.AccountPasswordData]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "ajf/Ycetq1iTz55Et5boTQ": {
+   "t": "callMicroflow",
+   "name": "Reader.ACT_Blog_Older",
+   "params": {
+    "View": "Reader.BlogView"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "pYYQRiNmkliQtgib319M+w": {
+   "t": "callMicroflow",
+   "name": "Platform.ACT_SiteSettings_Save",
+   "params": {
+    "Form": "Platform.SettingsForm"
+   },
+   "widget": "Platform.SiteSettings_Edit.saveButton",
+   "roles": [
+    "Administrator"
+   ]
+  },
+  "TYNTPQmdtlaol7kJx4x2yg": {
+   "t": "rollback",
+   "name": "rollback:Administration.AccountPasswordData",
+   "params": {
+    "Objects": "[Administration.AccountPasswordData]"
+   },
+   "widget": "Administration.Account_New.cancelButton1",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "H0lCLA6Bk1mIG/NSTWQHJw": {
+   "t": "rollback",
+   "name": "rollback:Weblogs.WeblogContext",
+   "params": {
+    "Objects": "[Weblogs.WeblogContext]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "kVhiM0lK+1e1SLb70FeABQ": {
+   "t": "rollback",
+   "name": "rollback:",
+   "params": {
+    "Objects": "[]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "nrQ+n/YSi1el2tVKonYrdQ": {
+   "t": "rollback",
+   "name": "rollback:Weblogs.WeblogContext",
+   "params": {
+    "Objects": "[Weblogs.WeblogContext]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "x7V2orHSnV+VwVxl00AhlA": {
+   "t": "callMicroflow",
+   "name": "Reader.ACT_Task_Publish",
+   "params": {},
+   "widget": "Reader.ScheduledTasks.publishButton",
+   "roles": [
+    "Administrator"
+   ]
+  },
+  "IrxdqJc4qFC12UZAydv6ZA": {
+   "t": "callMicroflow",
+   "name": "Reader.ACT_Search_Newer",
+   "params": {
+    "View": "Reader.SearchView"
+   },
+   "widget": "Reader.SearchResults.newerButton",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "hFG2bjSa31S1U6AXVSwq6g": {
+   "t": "callMicroflow",
+   "name": "Planet.ACT_Group_OpenDefault",
+   "params": {},
+   "widget": "Planet.PlanetGroups.defaultGroupButton",
+   "roles": [
+    "Administrator"
+   ]
+  },
+  "C0eFlk6rmFm68n7A8h3YfQ": {
+   "t": "rollback",
+   "name": "rollback:Platform.RegisterForm",
+   "params": {
+    "Objects": "[Platform.RegisterForm]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "ufZR7L45lFWQ87mgydJXHg": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_Comments_Newer",
+   "params": {
+    "Filter": "Entries.CommentFilter"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "XRgPiIITL1+DYCr8bWifvg": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_Comment_Delete",
+   "params": {
+    "Row": "Entries.CommentRow"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "SvMFwmcJDVyFJxRN5W6Siw": {
+   "t": "retrieveByMicroflow",
+   "name": "Entries.DS_EntryFilter",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Entries.Entries.entryFilter",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "snOoHCyPmFeanc840MFCcw": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_LinkRows",
+   "params": {
+    "View": "Weblogs.BlogrollView"
+   },
+   "widget": "Weblogs.Bookmarks.linkList",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "txeAYZTJsVW8OTS+6irUmA": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Administration.Account_New.comboBox1",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "o6Xia47pg1uN0OC3JYOtdg": {
+   "t": "rollback",
+   "name": "rollback:Entries.CommentFilter",
+   "params": {
+    "Objects": "[Entries.CommentFilter]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "55glpTI8m1euM6CSsyoG+A": {
+   "t": "retrieveByMicroflow",
+   "name": "Entries.DS_MediaRows",
+   "params": {
+    "View": "Entries.MediaView"
+   },
+   "widget": "Entries.MediaFiles.mediaList",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "4Ucb+dTnCFaa6RB7XVySKw": {
+   "t": "retrieveByMicroflow",
+   "name": "Reader.DS_BlogTags",
+   "params": {
+    "View": "Reader.BlogView"
+   },
+   "widget": "Reader.SNIP_Blog.tagList",
+   "roles": []
+  },
+  "Fk3L3la7NVa0JJe7mjbIjA": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_EntryRow_Delete",
+   "params": {
+    "Row": "Entries.EntryRow"
+   },
+   "widget": "Entries.Entries.deleteButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "lot5ZhMZQ1e8A3JWsJc3NQ": {
+   "t": "retrieveByMicroflow",
+   "name": "Entries.DS_CategoryRows",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Entries.Categories.categoryList",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "vnZVfNGOZliAXmG+RqQTuA": {
+   "t": "callMicroflow",
+   "name": "Platform.ACT_Register_Save",
+   "params": {
+    "Form": "Platform.RegisterForm"
+   },
+   "widget": "Platform.Register.registerButton",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "AuCAubEUZF+win8U29Anvw": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Template_Remove",
+   "params": {
+    "Row": "Weblogs.TemplateRow"
+   },
+   "widget": "Weblogs.Templates.removeButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "KjeGHZxnj1ShH5uI6yV8vQ": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_AutoPing_Enable",
+   "params": {
+    "Row": "Weblogs.PingRow"
+   },
+   "widget": "Weblogs.Pings.enableButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "fbJBB0c4UVCyapm0Pp5HBw": {
+   "t": "retrieveByMicroflow",
+   "name": "Entries.DS_MediaView",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Entries.MediaFiles.mediaView",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "Gf03OkaLIVGc8miLda4oBA": {
+   "t": "callMicroflow",
+   "name": "Administration.ChangePassword",
+   "params": {
+    "AccountPasswordData": "Administration.AccountPasswordData"
+   },
+   "widget": "Administration.ChangePasswordForm.microflowButton1",
+   "roles": []
+  },
+  "OXn9C74091eHzd/eWXjIqA": {
+   "t": "commit",
+   "name": "commit:FeedbackModule.Feedback",
+   "params": {
+    "Objects": "[FeedbackModule.Feedback]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "XCXkv6vTOlWYzEJ18VVg7g": {
+   "t": "rollback",
+   "name": "rollback:Platform.ActivateForm",
+   "params": {
+    "Objects": "[Platform.ActivateForm]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "c75L3uhd/VenqZJUdGPm3A": {
+   "t": "commit",
+   "name": "commit:FeedbackModule.Feedback",
+   "params": {
+    "Objects": "[FeedbackModule.Feedback]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "m8/etnlto1eBBap1BywwTA": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_Entry_Delete",
+   "params": {
+    "Form": "Entries.EntryForm"
+   },
+   "widget": "Entries.EntryEdit.deleteButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "TKhTdZ2DfVO7ee+GrlU1ug": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Weblogs.PingTargets.targetList",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "LjX5zdEkWV6TsZKpHH3cvA": {
+   "t": "retrieveByMicroflow",
+   "name": "Entries.DS_EntryForm",
+   "params": {
+    "Weblog": "Weblogs.Weblog",
+    "Anchor": "String"
+   },
+   "widget": "Entries.EntryEdit.entryForm",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "wcH9PXToZlq2wQMYQERZww": {
+   "t": "retrieveByMicroflow",
+   "name": "Entries.DS_CommentFilter",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Entries.Comments.commentFilter",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "P36Jf1GkCl60rf6iB8yzWA": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Menu_Comments",
+   "params": {
+    "Row": "Weblogs.MenuRow"
+   },
+   "widget": "Weblogs.MainMenu.commentsButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "mGrIE4bA5laqPoSDPqAZzA": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_WeblogSettings_Save",
+   "params": {
+    "Form": "Weblogs.SettingsForm"
+   },
+   "widget": "Weblogs.WeblogSettings.saveButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "zxkUt6zbv1mpx3A0IX0osg": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_EntryRow_Open",
+   "params": {
+    "Row": "Entries.EntryRow"
+   },
+   "widget": "Entries.Entries.openEntry",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "/a+MVrOcF1y0fo8aL//GCQ": {
+   "t": "callMicroflow",
+   "name": "Reader.ACT_Search_Again",
+   "params": {
+    "View": "Reader.SearchView"
+   },
+   "widget": "Reader.SearchResults.searchButton",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "1NTVc+IbnVeNSXXyG+w2yQ": {
+   "t": "retrieveByMicroflow",
+   "name": "Entries.DS_FilterCategories",
+   "params": {
+    "Filter": "Entries.EntryFilter"
+   },
+   "widget": "Entries.Entries.categoryInput",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "WidDW6X98FunjVFnUckEDQ": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Opml_Import",
+   "params": {
+    "File": "Weblogs.OpmlFile",
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Weblogs.BookmarksImport.importButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "3EPiQty4ZFqfIsy1HDs3Pg": {
+   "t": "retrieveByMicroflow",
+   "name": "Reader.DS_BlogCategories",
+   "params": {
+    "View": "Reader.BlogView"
+   },
+   "widget": "Reader.SNIP_Blog.categoryList",
+   "roles": []
+  },
+  "Tc2ZSRH1l1isK8rf2oDqoA": {
+   "t": "retrieveByMicroflow",
+   "name": "Reader.DS_EntryCard",
+   "params": {
+    "Page": "Reader.EntryPage"
+   },
+   "widget": "Reader.EntryView.cardView",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "XT5veaTA61yxNQQ+sRIdCw": {
+   "t": "callMicroflow",
+   "name": "Reader.ACT_Card_Category",
+   "params": {
+    "Card": "Reader.Card"
+   },
+   "widget": "Reader.EntryView.categoryLink",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "XT9FIuk7p1OcUS2GbLD+1A": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_AccessNote",
+   "params": {
+    "Weblog": "Weblogs.Weblog",
+    "NeededRole": "#Weblogs.MemberRole"
+   },
+   "widget": "Weblogs.WeblogSettings.accessView",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "vpUbwQoHBlm/efMW636e2Q": {
+   "t": "rollback",
+   "name": "rollback:Weblogs.WeblogContext",
+   "params": {
+    "Objects": "[Weblogs.WeblogContext]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "mYrPrE+6Dl2XmM2OoiF+Ng": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Menu_Resign",
+   "params": {
+    "Row": "Weblogs.MenuRow"
+   },
+   "widget": "Weblogs.MainMenu.resignButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "3Mxvn4GhZV2122iRL9t+2A": {
+   "t": "callMicroflow",
+   "name": "Reader.ACT_Tag_Show",
+   "params": {
+    "Item": "Reader.LinkItem"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "1wmcWQDEwVOFhlbT+ItofQ": {
+   "t": "rollback",
+   "name": "rollback:Weblogs.WeblogContext",
+   "params": {
+    "Objects": "[Weblogs.WeblogContext]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "HqNNt1qAulCv24gxlsSEpg": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Stylesheet_Delete",
+   "params": {
+    "Form": "Weblogs.StylesheetForm"
+   },
+   "widget": "Weblogs.StylesheetEdit.deleteButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "5I//wnKciF6FKXWy5ZsmGQ": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_Media_Show",
+   "params": {
+    "View": "Entries.MediaView"
+   },
+   "widget": "Entries.MediaFiles.resetButton,Entries.MediaFiles.showButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "lGj+fI0jZlWESOm2Xi90MA": {
+   "t": "callMicroflow",
+   "name": "Reader.ACT_Blog_Search",
+   "params": {
+    "View": "Reader.BlogView"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "PQ/nyPh02l6tfwYACUWCng": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_Side_Open",
+   "params": {
+    "Row": "Entries.SideRow",
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Entries.EntryEdit.openDraft,Entries.EntryEdit.openPending,Entries.EntryEdit.openPublished,Entries.EntryEdit.openScheduled",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "khJ4kzs391W1mqJmDdG9+g": {
+   "t": "callMicroflow",
+   "name": "Planet.ACT_Subscription_Remove",
+   "params": {
+    "Row": "Planet.SubscriptionRow"
+   },
+   "widget": "Planet.PlanetGroupEdit.removeButton",
+   "roles": [
+    "Administrator"
+   ]
+  },
+  "Lh6Y5fjdxFCmPf2S90Bzow": {
+   "t": "retrieveByMicroflow",
+   "name": "Reader.DS_BlogCards",
+   "params": {
+    "View": "Reader.BlogView"
+   },
+   "widget": "Reader.SNIP_Blog.entryList",
+   "roles": []
+  },
+  "OagLGZpX2FmFAPsHSeFieQ": {
+   "t": "rollback",
+   "name": "rollback:Reader.BlogView",
+   "params": {
+    "Objects": "[Reader.BlogView]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "EegSCnSIPFayJEli0FwRAw": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_AccessNote",
+   "params": {
+    "Weblog": "Weblogs.Weblog",
+    "NeededRole": "#Weblogs.MemberRole"
+   },
+   "widget": "Entries.EntryEdit.accessView",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "K94eIDjYElSYsEecyvQ7gw": {
+   "t": "callMicroflow",
+   "name": "Platform.ACT_User_Open",
+   "params": {
+    "Row": "Platform.UserRow"
+   },
+   "widget": "Platform.UserAdmin.openUser",
+   "roles": [
+    "Administrator"
+   ]
+  },
+  "sM+Da3lAhVyHqLSG7zmkqA": {
+   "t": "callMicroflow",
+   "name": "Platform.ACT_Account_Activate",
+   "params": {
+    "Form": "Platform.ActivateForm"
+   },
+   "widget": "Platform.Activate.activateButton,Platform.ActivateLink.activateButton",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "WYuSRQW1lF+syOiGGoiNCw": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_Category_New",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Entries.Categories.addCategoryButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "SV9F9VnbMlSpyWc7e0BL1A": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Folder_Switch",
+   "params": {
+    "Row": "Weblogs.FolderRow",
+    "View": "Weblogs.BlogrollView"
+   },
+   "widget": "Weblogs.Bookmarks.switchButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "4qAbnIhcO1SdX4QNjc+e3g": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Menu_NewEntry",
+   "params": {
+    "Row": "Weblogs.MenuRow"
+   },
+   "widget": "Platform.UserEdit.shell,Weblogs.MainMenu.newEntryButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "/fnE9PEnuVCmbcphnB6iCg": {
+   "t": "retrieveByMicroflow",
+   "name": "Entries.DS_CommentRows",
+   "params": {
+    "Filter": "Entries.CommentFilter"
+   },
+   "widget": "Entries.SNIP_Comments.commentList",
+   "roles": []
+  },
+  "ZLWEqm8inVWm6aHZ/jREiA": {
+   "t": "retrieveByMicroflow",
+   "name": "Entries.DS_CommentRows",
+   "params": {
+    "Filter": "Entries.CommentFilter"
+   },
+   "widget": "Entries.SNIP_Comments.commentList",
+   "roles": []
+  },
+  "CGwDW6raTFiaXVj+AICRTA": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Platform.Profile.localeInput",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "RAWB+K2evlmEnHFXJleMsg": {
+   "t": "callMicroflow",
+   "name": "Planet.ACT_Group_Open",
+   "params": {
+    "Row": "Planet.GroupRow"
+   },
+   "widget": "Planet.PlanetGroups.editButton,Planet.PlanetGroups.openGroup",
+   "roles": [
+    "Administrator"
+   ]
+  },
+  "Z5I/BIT+P1qoLcJ4ifVD8A": {
+   "t": "rollback",
+   "name": "rollback:Reader.EntryPage",
+   "params": {
+    "Objects": "[Reader.EntryPage]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "qFt6zhAEPlq9WMwfc8ClFQ": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_PingTarget_Switch",
+   "params": {
+    "Target": "Weblogs.PingTarget"
+   },
+   "widget": "Weblogs.PingTargets.disableButton,Weblogs.PingTargets.enableButton",
+   "roles": [
+    "Administrator"
+   ]
+  },
+  "XcPk+GEO/FqAZtDAxT76mQ": {
+   "t": "rollback",
+   "name": "rollback:Platform.TopBar",
+   "params": {
+    "Objects": "[Platform.TopBar]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "r/XglL0F11uswGgFnBdT0Q": {
+   "t": "rollback",
+   "name": "rollback:Weblogs.WeblogContext",
+   "params": {
+    "Objects": "[Weblogs.WeblogContext]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "BmApKZ4u6VGq3zt5M4IIlw": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_AccessNote",
+   "params": {
+    "Weblog": "Weblogs.Weblog",
+    "NeededRole": "#Weblogs.MemberRole"
+   },
+   "widget": "Entries.Entries.accessView",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "FG9URNc2SFin4iZjKFsi4Q": {
+   "t": "retrieveByMicroflow",
+   "name": "Entries.DS_SideRows",
+   "params": {
+    "Form": "Entries.EntryForm",
+    "State": "#Entries.EntryState"
+   },
+   "widget": "Entries.EntryEdit.listScheduled",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "XpQYPBhCClSdFePX2eyBwQ": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Weblogs.WeblogCreate.themeInput",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "1z3MowebcVKZA8+nwUjV0g": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_SettingsForm",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Weblogs.WeblogSettings.settingsForm",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "UxLSV3tvO12tNjFIfkAMYg": {
+   "t": "callMicroflow",
+   "name": "Platform.ACT_User_New",
+   "params": {},
+   "widget": "Platform.UserAdmin.createUserButton",
+   "roles": [
+    "Administrator"
+   ]
+  },
+  "bZu1KQGu91ac5FPQ67R1nA": {
+   "t": "callMicroflow",
+   "name": "Administration.SaveNewAccount",
+   "params": {
+    "AccountPasswordData": "Administration.AccountPasswordData"
+   },
+   "widget": "Administration.Account_New.microflowButton1",
+   "roles": []
+  },
+  "FZ/PDoYdOVarptAwZ446ng": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_WeblogContext",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Weblogs.SNIP_WeblogNav.navView",
+   "roles": []
+  },
+  "IqYvKjATI1SRJO4MFkW4TQ": {
+   "t": "callMicroflow",
+   "name": "Planet.ACT_Subscription_Add",
+   "params": {
+    "Form": "Planet.GroupForm"
+   },
+   "widget": "Planet.PlanetGroupEdit.addFeedButton",
+   "roles": [
+    "Administrator"
+   ]
+  },
+  "xg5mfwxDFlmUgHKfznLB1Q": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Template_Open",
+   "params": {
+    "Row": "Weblogs.TemplateRow"
+   },
+   "widget": "Weblogs.Templates.openTemplate",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "teftkgfR+lq+SdzXO0Nv9w": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_Comment_Spam",
+   "params": {
+    "Row": "Entries.CommentRow"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "8Ca6Eqd9C1eCLpekqZneGQ": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_Maintenance",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Weblogs.Maintenance.maintenanceView",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "dYaJq41TIlCbi6zYprcmXw": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_WeblogContext",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Weblogs.SNIP_WeblogNav.navView",
+   "roles": []
+  },
+  "hviwzwi0BFC9rK4DEPEUeg": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Invite_Send",
+   "params": {
+    "Form": "Weblogs.InviteForm"
+   },
+   "widget": "Weblogs.MembersInvite.sendButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "F9a0uxW9J12OQRDhHPABYA": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_WeblogContext",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Weblogs.SNIP_WeblogNav.navView",
+   "roles": []
+  },
+  "EOof3GMsD1e3my2UuSi3mg": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_Media_Upload",
+   "params": {
+    "Upload": "Entries.UploadFile",
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Entries.MediaFileAdd.uploadButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "Dtfn3lEyY1Oek7i66beA2A": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Folder_Save",
+   "params": {
+    "Form": "Weblogs.FolderForm"
+   },
+   "widget": "Weblogs.FolderEdit.saveButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "Hhq9CP3zMFGPvf/EcjEctQ": {
+   "t": "retrieveByMicroflow",
+   "name": "Reader.DS_CommentViews",
+   "params": {
+    "Page": "Reader.EntryPage"
+   },
+   "widget": "Reader.EntryView.commentViews",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "EJTHLxvBnlSX7nh0A1REkw": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_CreateForm",
+   "params": {},
+   "widget": "Weblogs.WeblogCreate.createForm",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "MXJ865nYd1C/+TzFI2uJOQ": {
+   "t": "rollback",
+   "name": "rollback:Weblogs.WeblogContext",
+   "params": {
+    "Objects": "[Weblogs.WeblogContext]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "sp/oWRijQVitvKN/jDf8AQ": {
+   "t": "rollback",
+   "name": "rollback:Weblogs.WeblogContext",
+   "params": {
+    "Objects": "[Weblogs.WeblogContext]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "0e1A/ogEG1Cq1lQsKNM0dg": {
+   "t": "rollback",
+   "name": "rollback:Weblogs.CreateForm",
+   "params": {
+    "Objects": "[Weblogs.CreateForm]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "3wyWlBl8S1WjblHnChdZSA": {
+   "t": "callMicroflow",
+   "name": "Administration.NewWebServiceAccount",
+   "params": {},
+   "widget": "Administration.Account_Overview.actionButton2",
+   "roles": []
+  },
+  "eiVIDp9JwluHSg5caUxesQ": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Administration.Account_Edit.comboBox2",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "qipGPiLLWVaD9emOJTzgmA": {
+   "t": "rollback",
+   "name": "rollback:Platform.TopBar",
+   "params": {
+    "Objects": "[Platform.TopBar]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "m1GoxfqHkVm/NV8+57Zluw": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_PingTarget_New",
+   "params": {},
+   "widget": "Weblogs.PingTargets.addTargetButton",
+   "roles": [
+    "Administrator"
+   ]
+  },
+  "HIkid88YR1OEZ3hQKzI0wA": {
+   "t": "retrieveByMicroflow",
+   "name": "Entries.DS_SideRows",
+   "params": {
+    "Form": "Entries.EntryForm",
+    "State": "#Entries.EntryState"
+   },
+   "widget": "Entries.EntryEdit.listDraft",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "0Mk2vjlylVKJJa+KSg0OeA": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_AutoPing_Disable",
+   "params": {
+    "Row": "Weblogs.PingRow"
+   },
+   "widget": "Weblogs.Pings.disableButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "mj0RPqZYvlG3iUPLlXoRAA": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Member_Resign",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Weblogs.MemberResign.resignConfirm",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "CfLwjVuapFazdNwy6VIQDw": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_WeblogContext",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Weblogs.SNIP_WeblogNav.navView",
+   "roles": []
+  },
+  "yOhrnee1llmF4wZCI+jvHA": {
+   "t": "callMicroflow",
+   "name": "Reader.ACT_Home_Search",
+   "params": {
+    "View": "Reader.HomeView"
+   },
+   "widget": "Reader.Home.searchButton",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "zz2rojjd912bN5ovMbpW6A": {
+   "t": "retrieveByMicroflow",
+   "name": "Reader.DS_BlogCategories",
+   "params": {
+    "View": "Reader.BlogView"
+   },
+   "widget": "Reader.SNIP_Blog.categoryList",
+   "roles": []
+  },
+  "i25RpzM/T1SJ7U18D001sQ": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_HitCount_Reset",
+   "params": {
+    "Weblog": "Weblogs.Weblog",
+    "View": "Weblogs.MaintenanceView"
+   },
+   "widget": "Weblogs.Maintenance.resetButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "MrcqScDUTlaTS24U5yslgw": {
+   "t": "retrieveByMicroflow",
+   "name": "Reader.DS_BlogView",
+   "params": {
+    "Handle": "String",
+    "Category": "String",
+    "Tag": "String"
+   },
+   "widget": "Reader.WeblogHome.blogSource",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "tOq+JgMZgFOBgx5xSsHwkg": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_WeblogContext",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Weblogs.SNIP_WeblogNav.navView",
+   "roles": []
+  },
+  "bNaqmQQixl23FcUJek14EA": {
+   "t": "callMicroflow",
+   "name": "Reader.ACT_Task_Pings",
+   "params": {},
+   "widget": "Reader.ScheduledTasks.pingsButton",
+   "roles": [
+    "Administrator"
+   ]
+  },
+  "GxprcmEFoVOpgaI69K+e8A": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_Comment_Edit",
+   "params": {
+    "Row": "Entries.CommentRow"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "q1g0fkpxSliUlNpFuLTjIQ": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_Categories_Form",
+   "params": {
+    "Form": "Weblogs.SettingsForm"
+   },
+   "widget": "Weblogs.WeblogSettings.categoryInput",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "ozUAAfNA4Vyr5ynnReuvFQ": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Menu_Theme",
+   "params": {
+    "Row": "Weblogs.MenuRow"
+   },
+   "widget": "Weblogs.MainMenu.themeButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "BpHpp+C6w1qqx0Mr5FoGZA": {
+   "t": "commit",
+   "name": "commit:Administration.Account",
+   "params": {
+    "Objects": "[Administration.Account]"
+   },
+   "widget": "Administration.Account_Edit.saveButton1",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "lRkzc1snKF2HNo/DJqzLZQ": {
+   "t": "callMicroflow",
+   "name": "Planet.ACT_Group_New",
+   "params": {},
+   "widget": "Planet.PlanetGroups.newGroupButton",
+   "roles": [
+    "Administrator"
+   ]
+  },
+  "/oat/nqUrlibTtx5o5kPVA": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_DesignNote",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Weblogs.StylesheetEdit.accessView",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "yPIXLjRMKlydEEzJYDZoZA": {
+   "t": "rollback",
+   "name": "rollback:Administration.AccountPasswordData",
+   "params": {
+    "Objects": "[Administration.AccountPasswordData]"
+   },
+   "widget": "Administration.ChangeMyPasswordForm.cancelButton1",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "BAW446sIxFSzeWvvAquupA": {
+   "t": "rollback",
+   "name": "rollback:Entries.CategoryRemoveForm",
+   "params": {
+    "Objects": "[Entries.CategoryRemoveForm]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "bstmaIL6X1G1SEHTYHjSOg": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_MemberRows",
+   "params": {
+    "Form": "Weblogs.MembersForm"
+   },
+   "widget": "Weblogs.Members.memberList",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "AXEIbpIRclyKC3wpXvIhqA": {
+   "t": "callMicroflow",
+   "name": "Planet.ACT_Group_Delete",
+   "params": {
+    "Row": "Planet.GroupRow"
+   },
+   "widget": "Planet.PlanetGroups.deleteButton",
+   "roles": [
+    "Administrator"
+   ]
+  },
+  "BOzJYt4DW1i1MsCBNevnig": {
+   "t": "retrieveByMicroflow",
+   "name": "Entries.DS_MediaFolders",
+   "params": {
+    "View": "Entries.MediaView"
+   },
+   "widget": "Entries.MediaFiles.folderInput",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "AY9EH3tWy1aKtyyVto3uEw": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_WeblogContext",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Weblogs.SNIP_WeblogNav.navView",
+   "roles": []
+  },
+  "gpXUDUFWwFGcSMCRAlSZ5g": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Invitation_Decline",
+   "params": {
+    "InviteRow": "Weblogs.InviteRow"
+   },
+   "widget": "Weblogs.MainMenu.declineButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "jjK9fvsqflm4udw52UKaEQ": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Template_Add",
+   "params": {
+    "View": "Weblogs.TemplatesView"
+   },
+   "widget": "Weblogs.Templates.addButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "V/1lWZucq1KTEimxqo4YUw": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Platform.UserEdit.zoneInput",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "qOBSjLhO8lGhZbHqM7am5Q": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_Media_Open",
+   "params": {
+    "Row": "Entries.MediaRow"
+   },
+   "widget": "Entries.MediaFiles.openFile",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "mR9jCCGWoFuLXei3Ou0iRQ": {
+   "t": "rollback",
+   "name": "rollback:Weblogs.WeblogContext",
+   "params": {
+    "Objects": "[Weblogs.WeblogContext]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "XvBgX0pJllOfFZBCGlB91g": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_Entries_Newer",
+   "params": {
+    "Filter": "Entries.EntryFilter"
+   },
+   "widget": "Entries.Entries.newerButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "c7heFuW2qVOnos7zRti1JA": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Administration.Account_New.comboBox2",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "i6coedMOr1Kk++Ccw7UuaQ": {
+   "t": "retrieveByMicroflow",
+   "name": "Platform.DS_UserRows",
+   "params": {
+    "Search": "Platform.UserSearch"
+   },
+   "widget": "Platform.UserAdmin.userList",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "i2w5SWpC512SAAXY7mnE6Q": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Platform.Profile.zoneInput",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "D7LU2HNQg1WMghcQEINmhw": {
+   "t": "retrieveByMicroflow",
+   "name": "Platform.DS_Register",
+   "params": {},
+   "widget": "Platform.Register.registerForm",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "uj4m1wJukFS0NjINCJ5EbQ": {
+   "t": "retrieveByMicroflow",
+   "name": "Reader.DS_HotWeblogs",
+   "params": {},
+   "widget": "Reader.Home.hotList",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "8fdf6sHrE1ODfTKgk+wUtA": {
+   "t": "callMicroflow",
+   "name": "FeedbackModule.SUB_Feedback_SendToServer",
+   "params": {
+    "Feedback": "FeedbackModule.Feedback"
+   },
+   "widget": "FeedbackModule.ShareFeedback.layoutGrid1",
+   "roles": []
+  },
+  "FlvqONcs6FyO22uLh0Yyvg": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Stylesheet_Revert",
+   "params": {
+    "Form": "Weblogs.StylesheetForm"
+   },
+   "widget": "Weblogs.StylesheetEdit.revertButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "t+aOZwADflC4J6GSkG8Fcw": {
+   "t": "rollback",
+   "name": "rollback:",
+   "params": {
+    "Objects": "[]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "sSPLkCc8rleVKFtTn/6GZg": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Invite_Find",
+   "params": {
+    "Form": "Weblogs.InviteForm"
+   },
+   "widget": "Weblogs.MembersInvite.findButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "eChgry72dFiPP2mBW6YAwA": {
+   "t": "rollback",
+   "name": "rollback:Platform.RegisterForm",
+   "params": {
+    "Objects": "[Platform.RegisterForm]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "+K9Wslel6V6FT1bA28eZIg": {
+   "t": "callMicroflow",
+   "name": "Platform.ACT_UserSearch_Apply",
+   "params": {
+    "Search": "Platform.UserSearch"
+   },
+   "widget": "Platform.UserAdmin.filterButton",
+   "roles": [
+    "Administrator"
+   ]
+  },
+  "C2qYVc4QHFipmcYFAXzmWw": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_Folder_Create",
+   "params": {
+    "View": "Entries.MediaView"
+   },
+   "widget": "Entries.MediaFiles.createFolderButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "+vZtpDaozleqQGfeQeI5HQ": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_Comment_Approve",
+   "params": {
+    "Row": "Entries.CommentRow"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "+t/1g9eyylW51TW49pgQmw": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Template_Save",
+   "params": {
+    "Form": "Weblogs.TemplateForm"
+   },
+   "widget": "Weblogs.TemplateEdit.saveButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "agK91T7lo1GaaIy3HGKJWw": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_AccessNote",
+   "params": {
+    "Weblog": "Weblogs.Weblog",
+    "NeededRole": "#Weblogs.MemberRole"
+   },
+   "widget": "Entries.MediaFileAdd.accessView",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "kNX62FZ1j1Ok5p4DSEN9Qw": {
+   "t": "retrieveByMicroflow",
+   "name": "Reader.DS_BlogLinks",
+   "params": {
+    "View": "Reader.BlogView"
+   },
+   "widget": "Reader.SNIP_Blog.linkList",
+   "roles": []
+  },
+  "/OghA7HyL1S94SUbIIJRyQ": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Administration.Account_Edit.comboBox4",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "ZcNVk0tDUFSUcH8/IHJg/w": {
+   "t": "callMicroflow",
+   "name": "Reader.ACT_Home_Older",
+   "params": {
+    "View": "Reader.HomeView"
+   },
+   "widget": "Reader.Home.olderButton",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "NbNM8jGTXF6gDzzIGsmKEg": {
+   "t": "callMicroflow",
+   "name": "Reader.ACT_Home_Newer",
+   "params": {
+    "View": "Reader.HomeView"
+   },
+   "widget": "Reader.Home.newerButton",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "Y7rIrjKxfFGJ2JakJS10cw": {
+   "t": "rollback",
+   "name": "rollback:Weblogs.PingTargetForm",
+   "params": {
+    "Objects": "[Weblogs.PingTargetForm]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "ZV44Rllb7VChUf4u+loQiQ": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_MediaFolder_Delete",
+   "params": {
+    "View": "Entries.MediaView"
+   },
+   "widget": "Entries.MediaFiles.deleteFolderButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "/wrfWcJ6YFqtPU0GevWSsg": {
+   "t": "retrieveByMicroflow",
+   "name": "Entries.DS_UploadFile",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Entries.MediaFileAdd.uploadForm",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "92sbEp7WTl2Ta1Qg0xrDhg": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Weblogs.WeblogCreate.zoneInput",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "3TBsQ38afVm03JJ7PYmn9Q": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_WeblogContext",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Weblogs.SNIP_WeblogNav.navView",
+   "roles": []
+  },
+  "/k1MCwjOhVuo6WcOVruadA": {
+   "t": "rollback",
+   "name": "rollback:Weblogs.Weblog",
+   "params": {
+    "Objects": "[Weblogs.Weblog]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "mgjmuJuttlOrhARSca6zeg": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_Category_Remove",
+   "params": {
+    "Form": "Entries.CategoryRemoveForm"
+   },
+   "widget": "Entries.CategoryRemove.removeConfirm",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "1VgXj+uSw1uf44oL8xikHw": {
+   "t": "rollback",
+   "name": "rollback:",
+   "params": {
+    "Objects": "[]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "vWnAJdE2GFSY9HXuwjBZvg": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Weblogs.WeblogSettings.zoneInput",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "sOpNnJ1EoFedESlOOtIoJg": {
+   "t": "retrieveByMicroflow",
+   "name": "Platform.DS_TopBar",
+   "params": {},
+   "widget": "Platform.SNIP_TopBar.topBarView",
+   "roles": []
+  },
+  "IJrNIkewJ12swyXz7VMN4Q": {
+   "t": "rollback",
+   "name": "rollback:Weblogs.WeblogContext",
+   "params": {
+    "Objects": "[Weblogs.WeblogContext]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "bA5Nn+OsCFKAvuYnE5Stbg": {
+   "t": "retrieveByMicroflow",
+   "name": "Entries.DS_MediaFolders",
+   "params": {
+    "View": "Entries.MediaView"
+   },
+   "widget": "Entries.MediaFiles.targetInput",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "MPgBWsu0Hl+BK++XPfPo4g": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Bookmark_New",
+   "params": {
+    "View": "Weblogs.BlogrollView"
+   },
+   "widget": "Weblogs.Bookmarks.addLinkButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "QXVNqxS6NVGbhBCCC/WkAg": {
+   "t": "retrieveByMicroflow",
+   "name": "Entries.DS_CommentFilter_Entry",
+   "params": {
+    "Weblog": "Weblogs.Weblog",
+    "Anchor": "String"
+   },
+   "widget": "Entries.EntryComments.commentFilter",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "F5C1uKgDelyYCOJjparBbw": {
+   "t": "retrieveByMicroflow",
+   "name": "Entries.DS_UploadFolders",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Entries.MediaFileAdd.folderInput",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "42yyE05LblC1cW3epDDRoA": {
+   "t": "rollback",
+   "name": "rollback:Weblogs.BookmarkForm",
+   "params": {
+    "Objects": "[Weblogs.BookmarkForm]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "AvTXZt+vYFiTl0nHfa1vfg": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Platform.Register.zoneInput",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "yr684CrQO16JCH4DKYkm6w": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_StylesheetForm",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Weblogs.StylesheetEdit.styleForm",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "vc4Crj88EV+PFTWHlYUgvA": {
+   "t": "retrieveByMicroflow",
+   "name": "Reader.DS_PinnedCards",
+   "params": {},
+   "widget": "Reader.Home.pinnedList",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "U+U2TrXR0VKhthbjXV+tiw": {
+   "t": "rollback",
+   "name": "rollback:Administration.AccountPasswordData",
+   "params": {
+    "Objects": "[Administration.AccountPasswordData]"
+   },
+   "widget": "Administration.ChangePasswordForm.cancelButton1",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "nClyOtl6el+6qV0PnJ2jIg": {
+   "t": "retrieveByMicroflow",
+   "name": "Reader.DS_SearchCards",
+   "params": {
+    "View": "Reader.SearchView"
+   },
+   "widget": "Reader.SearchResults.resultList",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "mjnx04JFbFOj4VQecflQDQ": {
+   "t": "rollback",
+   "name": "rollback:Reader.BlogView",
+   "params": {
+    "Objects": "[Reader.BlogView]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "3YHpKosJNFqyu5kjvzSCBg": {
+   "t": "rollback",
+   "name": "rollback:Weblogs.WeblogContext",
+   "params": {
+    "Objects": "[Weblogs.WeblogContext]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "tVbON4aVWV6LfBKg+J12+g": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_Media_Next",
+   "params": {
+    "View": "Entries.MediaView"
+   },
+   "widget": "Entries.MediaFiles.nextButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "NWVzcnVQZVGbZ8QSjOry6A": {
+   "t": "callMicroflow",
+   "name": "Reader.ACT_Blog_Newer",
+   "params": {
+    "View": "Reader.BlogView"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "OxIO5xviQl+ZJTCd1jMGAQ": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Platform.WouldBeSent_Overview.sentList",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "5PF6BhFUClaqSMEbnSytyw": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_WeblogContext",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Weblogs.SNIP_WeblogNav.navView",
+   "roles": []
+  },
+  "zfqQdAMw/Fu+gHx1OqsgwQ": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_Media_Move",
+   "params": {
+    "View": "Entries.MediaView"
+   },
+   "widget": "Entries.MediaFiles.moveButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "/HflHf88cF+HZrj1VIS3SA": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Administration.ActiveSessions.dataGrid21",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "Qxevr2e0/FapLNbkTh+rrA": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_FolderRows",
+   "params": {
+    "View": "Weblogs.BlogrollView"
+   },
+   "widget": "Weblogs.Bookmarks.folderList",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "CwDagI/XwlOxAshLGCz++Q": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_TemplatesView",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Weblogs.Templates.templatesView",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "yxX4tvZ3uVyWKm0ZFWT01g": {
+   "t": "callMicroflow",
+   "name": "Reader.ACT_WeblogCard_Open",
+   "params": {
+    "Card": "Reader.WeblogCard"
+   },
+   "widget": "Reader.Home.openHot,Reader.Home.openWeblog",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "f0D7wiOegF6couGPhHV5Dg": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_AccessNote",
+   "params": {
+    "Weblog": "Weblogs.Weblog",
+    "NeededRole": "#Weblogs.MemberRole"
+   },
+   "widget": "Entries.Categories.accessView",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "z4Xj8EgkDlC59Ux2rC2TjQ": {
+   "t": "retrieveByMicroflow",
+   "name": "Reader.DS_BlogView",
+   "params": {
+    "Handle": "String",
+    "Category": "String",
+    "Tag": "String"
+   },
+   "widget": "Reader.CategoryView.blogSource",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "lLD4Vthu5Ved3FZwdBTjsQ": {
+   "t": "callMicroflow",
+   "name": "Reader.ACT_Card_Open",
+   "params": {
+    "Card": "Reader.Card"
+   },
+   "widget": "Reader.Home.p_titleLink,Reader.Home.titleLink,Reader.SearchResults.moreLink,Reader.SearchResults.titleLink",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "Z3uTYCbL6Va9ufCcusCnBQ": {
+   "t": "rollback",
+   "name": "rollback:",
+   "params": {
+    "Objects": "[]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "Br54bF1VEFOEfqmWiRus6Q": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_Entry_New",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Entries.Entries.newEntryButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "Myfoo0mOTFqhQwhxxHYzBA": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Weblogs.ThemeEdit.themeInput",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "Fb0m02jVoFOf/yONsypdsQ": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_PingTarget_Save",
+   "params": {
+    "Form": "Weblogs.PingTargetForm"
+   },
+   "widget": "Weblogs.PingTargetEdit.saveButton",
+   "roles": [
+    "Administrator"
+   ]
+  },
+  "k0VN6xpfgF+5L0Aky/jV+g": {
+   "t": "retrieveByMicroflow",
+   "name": "Reader.DS_BlogTags",
+   "params": {
+    "View": "Reader.BlogView"
+   },
+   "widget": "Reader.SNIP_Blog.tagList",
+   "roles": []
+  },
+  "djUKgv5Q51qHaqsDIQ83jA": {
+   "t": "callMicroflow",
+   "name": "Platform.ACT_UserAdmin_Save",
+   "params": {
+    "Form": "Platform.UserForm"
+   },
+   "widget": "Platform.UserEdit.saveButton",
+   "roles": [
+    "Administrator"
+   ]
+  },
+  "EpqI7MO7glqZ2Eolh4EKjA": {
+   "t": "delete",
+   "name": "delete:System.Session",
+   "params": {
+    "Objects": "[System.Session]"
+   },
+   "widget": "Administration.ActiveSessions.actionButton1",
+   "roles": [
+    "Administrator"
+   ]
+  },
+  "e30FWsy6EVW7MEuW/rOIog": {
+   "t": "rollback",
+   "name": "rollback:Weblogs.FolderForm",
+   "params": {
+    "Objects": "[Weblogs.FolderForm]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "dVQHqL86/1GG2iETygtu6w": {
+   "t": "callMicroflow",
+   "name": "Administration.ShowMyPasswordForm",
+   "params": {
+    "Account": "Administration.Account"
+   },
+   "widget": "Administration.MyAccount.microflowTrigger1",
+   "roles": []
+  },
+  "4Kc2fCYHqF2xH7CnnQ0TXA": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Theme_Update",
+   "params": {
+    "Form": "Weblogs.ThemeForm"
+   },
+   "widget": "Weblogs.ThemeEdit.updateButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "tXF5YQtLSVurMqrD9kj6hQ": {
+   "t": "rollback",
+   "name": "rollback:Weblogs.WeblogContext",
+   "params": {
+    "Objects": "[Weblogs.WeblogContext]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "qz6+wJqDBlW0gpXVV/yxdQ": {
+   "t": "retrieveByMicroflow",
+   "name": "Reader.DS_BlogCards",
+   "params": {
+    "View": "Reader.BlogView"
+   },
+   "widget": "Reader.SNIP_Blog.entryList",
+   "roles": []
+  },
+  "fI7NcOVEhVuo010x7i13XA": {
+   "t": "retrieveByMicroflow",
+   "name": "Reader.DS_HomeCards",
+   "params": {
+    "View": "Reader.HomeView"
+   },
+   "widget": "Reader.Home.recentList",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "meca49h461qV25M0DFmR6Q": {
+   "t": "retrieveByMicroflow",
+   "name": "Reader.DS_BlogTags",
+   "params": {
+    "View": "Reader.BlogView"
+   },
+   "widget": "Reader.SNIP_Blog.tagList",
+   "roles": []
+  },
+  "RdnMEIYZ9l+UrCPTMUfp0w": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_WeblogContext",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Weblogs.SNIP_WeblogNav.navView",
+   "roles": []
+  },
+  "O7j0gJDF+FGjryFm4rJsVg": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_AccessNote",
+   "params": {
+    "Weblog": "Weblogs.Weblog",
+    "NeededRole": "#Weblogs.MemberRole"
+   },
+   "widget": "Weblogs.BookmarksImport.accessView",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "AeKDJ9g8WVm2jNWpByMybA": {
+   "t": "rollback",
+   "name": "rollback:Platform.TopBar",
+   "params": {
+    "Objects": "[Platform.TopBar]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "QU3SRl7yiVOpkF/+7QsrOQ": {
+   "t": "rollback",
+   "name": "rollback:Weblogs.WeblogContext",
+   "params": {
+    "Objects": "[Weblogs.WeblogContext]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "dNnOKG4+0lCfH+UiOVezFg": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_Category_Save",
+   "params": {
+    "Form": "Entries.CategoryForm"
+   },
+   "widget": "Entries.CategoryEdit.saveButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "Wpjqz7tqXFeVwcU9sZe/0A": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Ping_SendNow",
+   "params": {
+    "Row": "Weblogs.PingRow"
+   },
+   "widget": "Weblogs.Pings.sendButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "rtPzGV1kWFiscVaet6/JOA": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_PingRows",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Weblogs.Pings.pingList",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "IEY2c8uJS1WoZxmAlewA2Q": {
+   "t": "callMicroflow",
+   "name": "Reader.ACT_Task_ResetHits",
+   "params": {},
+   "widget": "Reader.ScheduledTasks.resetButton",
+   "roles": [
+    "Administrator"
+   ]
+  },
+  "bLPg4nlfP129cFEQYtBXYQ": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Weblogs.WeblogSettings.localeInput",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "a28j2lC80FehhtIl8p9gnQ": {
+   "t": "retrieveByMicroflow",
+   "name": "Reader.DS_Directory",
+   "params": {},
+   "widget": "Reader.Home.directoryList",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "v+QTSkAqe1CNWwuoFhtcsQ": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_DesignNote",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Weblogs.ThemeEdit.accessView",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "m4YjkjCygFyvXtMR36TVCw": {
+   "t": "rollback",
+   "name": "rollback:FeedbackModule.ResponseHelper",
+   "params": {
+    "Objects": "[FeedbackModule.ResponseHelper]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "TUNtfant4VCka3GrArYdFA": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_InviteRows",
+   "params": {},
+   "widget": "Weblogs.MainMenu.inviteList",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "7OqbAD4FdlShjtQxT8QThw": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Menu_ServerAdmin",
+   "params": {},
+   "widget": "Weblogs.MainMenu.serverAdminButton",
+   "roles": [
+    "Administrator"
+   ]
+  },
+  "fa9kXDVRTV6R0dJEq+kM4g": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_Media_Search",
+   "params": {
+    "View": "Entries.MediaView"
+   },
+   "widget": "Entries.MediaFiles.searchButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "qYBs678jM1uwnTv1A5jvOg": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_Entry_Post",
+   "params": {
+    "Form": "Entries.EntryForm"
+   },
+   "widget": "Entries.EntryEdit.postButton,Entries.EntryEdit.submitButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "x9kN2bD9PVqRmiXLcJBA8g": {
+   "t": "rollback",
+   "name": "rollback:Platform.UserForm",
+   "params": {
+    "Objects": "[Platform.UserForm]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "NGIVajoAC12m+w7ePtomuQ": {
+   "t": "commit",
+   "name": "commit:Administration.Account",
+   "params": {
+    "Objects": "[Administration.Account]"
+   },
+   "widget": "Administration.MyAccount.saveButton1",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "q2GeCfhpxlC6eVvWvn/Q7g": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Invite_Pick",
+   "params": {
+    "Choice": "Weblogs.UserChoice",
+    "Form": "Weblogs.InviteForm"
+   },
+   "widget": "Weblogs.MembersInvite.pickUser",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "S4Jum4ypGl6qW3VyiSTZgA": {
+   "t": "retrieveByMicroflow",
+   "name": "Platform.DS_SiteSettings",
+   "params": {},
+   "widget": "Platform.SiteSettings_Edit.settingsForm",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "XH7mtpv9mFGM6fj2t0Lgug": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_DesignNote",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Weblogs.Templates.accessView",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "nmck7iwE8lm/wJNn2xolsQ": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Invitation_Accept",
+   "params": {
+    "InviteRow": "Weblogs.InviteRow"
+   },
+   "widget": "Weblogs.MainMenu.acceptButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "6UQ/aFU8qVCu+ttKTPn4Dw": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Administration.Account_Overview.dataGrid21",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "cU+lhYU65Fe9mfIt5zGaLA": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_WeblogContext",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Weblogs.SNIP_WeblogNav.navView",
+   "roles": []
+  },
+  "BY0TNf7BU1SaR96G9se2vg": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Atlas_Core.LanguageSelectorWidget.languageSelector1",
+   "roles": []
+  },
+  "/XmBkpxYplyYcutos5pEyw": {
+   "t": "callMicroflow",
+   "name": "Planet.ACT_Group_Save",
+   "params": {
+    "Form": "Planet.GroupForm"
+   },
+   "widget": "Planet.PlanetGroupEdit.saveButton",
+   "roles": [
+    "Administrator"
+   ]
+  },
+  "y00LNEB1f1KSO/H92MNp0A": {
+   "t": "callMicroflow",
+   "name": "Reader.ACT_Category_Show",
+   "params": {
+    "Item": "Reader.LinkItem"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "VPSB5cgwDV2tTbVt7UDOmw": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_AccessNote",
+   "params": {
+    "Weblog": "Weblogs.Weblog",
+    "NeededRole": "#Weblogs.MemberRole"
+   },
+   "widget": "Weblogs.Bookmarks.accessView",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "C+64Gkjwx1Kx4/KUSx537Q": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_ThemeForm",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Weblogs.ThemeEdit.themeForm",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "oPgt3ypBelahDSSpsCdkfw": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Atlas_Core.LanguageSelectorWidget.languageSelector1",
+   "roles": []
+  },
+  "JWXiObujf1C/3h6J4lj+Tg": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_Category_Open",
+   "params": {
+    "Row": "Entries.CategoryRow"
+   },
+   "widget": "Entries.Categories.editButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "00bDldgfF1q7M/Q6+GvhRg": {
+   "t": "retrieveByMicroflow",
+   "name": "Reader.DS_SearchView",
+   "params": {
+    "Handle": "String",
+    "Query": "String"
+   },
+   "widget": "Reader.SearchResults.searchView",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "FW+dyf8zyVa/8HEBQy0lFA": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_Entries_Filter",
+   "params": {
+    "Filter": "Entries.EntryFilter"
+   },
+   "widget": "Entries.Entries.filterButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "dkijcY8091y6dENaPn14sg": {
+   "t": "retrieveByMicroflow",
+   "name": "Platform.DS_Profile",
+   "params": {},
+   "widget": "Platform.Profile.profileForm",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "iDQOVWKpwFGwasqWtZc7CQ": {
+   "t": "rollback",
+   "name": "rollback:Platform.SettingsForm",
+   "params": {
+    "Objects": "[Platform.SettingsForm]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "VcmXyLl7dl+rNwQ9oYJ31g": {
+   "t": "retrieveByMicroflow",
+   "name": "Planet.DS_GroupRows",
+   "params": {},
+   "widget": "Planet.PlanetGroups.groupList",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "v6HMzKBWO1mjYpXU1zdrZg": {
+   "t": "delete",
+   "name": "delete:Administration.Account",
+   "params": {
+    "Objects": "[Administration.Account]"
+   },
+   "widget": "Administration.Account_Overview.actionButton4",
+   "roles": []
+  },
+  "ZUl9Q9Yzz12aPbuJqtRyiA": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_AccessNote",
+   "params": {
+    "Weblog": "Weblogs.Weblog",
+    "NeededRole": "#Weblogs.MemberRole"
+   },
+   "widget": "Weblogs.Maintenance.accessView",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "b6xA0doKJ1yAmnc21drGng": {
+   "t": "rollback",
+   "name": "rollback:",
+   "params": {
+    "Objects": "[]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "hMW3rOUZZ160QBI9zaRWJw": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_Comment_Disapprove",
+   "params": {
+    "Row": "Entries.CommentRow"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "93eA//LEElmdKyGoTiH6gQ": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_FolderTargets",
+   "params": {
+    "View": "Weblogs.BlogrollView"
+   },
+   "widget": "Weblogs.Bookmarks.targetInput",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "0OElVJBO41yYgL61C7/0sQ": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Bookmarks_Delete",
+   "params": {
+    "View": "Weblogs.BlogrollView"
+   },
+   "widget": "Weblogs.Bookmarks.deleteLinksButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "3tVMqvCUjFOA69Cve8Xa5Q": {
+   "t": "retrieveByMicroflow",
+   "name": "Reader.DS_TasksView",
+   "params": {},
+   "widget": "Reader.ScheduledTasks.tasksView",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "yMVLiZS0iFWHPGRWqSHaeQ": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Atlas_Core.LanguageSelectorWidget.languageSelector1",
+   "roles": []
+  },
+  "2WGP90RBtluqpR9H/bGkbQ": {
+   "t": "rollback",
+   "name": "rollback:Administration.Account",
+   "params": {
+    "Objects": "[Administration.Account]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "sucd0JPRdVWdNk1A3hXM3A": {
+   "t": "rollback",
+   "name": "rollback:Reader.BlogView",
+   "params": {
+    "Objects": "[Reader.BlogView]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  }
+ }
+}

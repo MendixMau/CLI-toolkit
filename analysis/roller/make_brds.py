@@ -133,7 +133,7 @@ F('F004', 'entries', 'Writing, reviewing, scheduling and finding entries', [N], 
  [('ACT_Entry_SaveDraft', 'Stores as draft'), ('ACT_Entry_Post', 'Publishes, schedules or submits'), ('SUB_Entry_Save', 'The one place that stores an entry'), ('SUB_Entry_MayWrite', 'WeblogEntry.hasWritePermissions'), ('ACT_Entry_Delete', 'Deletes an entry'), ('SUB_Entries_PublishDue', 'The scheduled publish task'), ('DS_Entries_List', 'Filtered page of entries')],
  [(N, 'EntryEdit', 'Editor with state, publication time and side lists'), (N, 'Entries', 'Filtered list')],
  ['Weblog last modified changes only when the saved entry is Published'],
- [{'id': 'INV-3', 'rule': 'An anchor is unique within its weblog', 'kind': 'unique', 'entity': 'Entries.Entry', 'where': '', 'per': 'Entries.Entry_Weblog', 'writeActions': [{'action': 'Entries.SUB_Entry_Save', 'effect': 'set'}]}])
+ [{'id': 'INV-3', 'rule': 'An anchor is unique within its weblog', 'kind': 'unique', 'entity': 'Entries.Entry', 'where': '', 'per': 'Entries.Entry_Weblog', 'writeActions': [{'action': 'Entries.ACT_Entry_Post', 'effect': 'set'}]}])
 
 F('F005', 'categories', 'Categories of a weblog', [N, W], ['KB_entries'], [
  UC('Maintain categories', ', '.join([MA, AU]), 'Open Categories | Add or edit in the dialog | Save', [

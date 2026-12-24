@@ -404,7 +404,7 @@
    "per": "Entries.Entry_Weblog",
    "writeActions": [
     {
-     "action": "Entries.SUB_Entry_Save",
+     "action": "Entries.ACT_Entry_Post",
      "effect": "set"
     }
    ]

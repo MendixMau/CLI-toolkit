@@ -1,0 +1,398 @@
+INTEGRITY: 74 of 119 write actions covered; 0 of 3 invariants asserted; 1 FAIL — RESULT: FAIL
+VALID AT bf0dd4e
+run: 2026-12-24T20:51:18.170Z, 161 s, 347 case result(s); plan docs/integrity/plan.json (119 write actions, 3 invariants)
+fail: Reader.ACT_Task_Pings open — opening it and leaving without saving changed data: Platform.WouldBeSent_Overview.sentList 32->39; Platform.WouldBeSent 32->39; Platform.WouldBeSent.BccAddress= 30->37; Platform.WouldBeSent.Subject=Comment: Mail entry 5-
+owed: invariant INV-1 (custom) — not asserted: A weblog always has at least one confirmed Admin
+owed: invariant INV-2 (unique) — not asserted: One membership per user and weblog
+owed: invariant INV-3 (unique) — not asserted: An anchor is unique within its weblog
+owed: Entries.ACT_Category_Open — replay (Entries.Categories.editButton)
+owed: Entries.ACT_Comments_Newer — replay (no page widget)
+owed: Entries.ACT_Comments_Older — replay (no page widget)
+owed: Entries.ACT_Entries_Newer — replay (Entries.Entries.newerButton)
+owed: Entries.ACT_Entries_Older — replay (Entries.Entries.olderButton)
+owed: Entries.ACT_EntryComments_Open — replay (Entries.EntryEdit.commentsButton)
+owed: Entries.ACT_EntryRow_Open — replay (Entries.Entries.openEntry)
+owed: Entries.ACT_Entry_Delete — replay (Entries.EntryEdit.deleteButton)
+owed: Entries.ACT_Entry_New — replay (Entries.Entries.newEntryButton)
+owed: Entries.ACT_Entry_Post — replay, race (Entries.EntryEdit.postButton Entries.EntryEdit.submitButton)
+owed: Entries.ACT_Entry_SaveDraft — replay (Entries.EntryEdit.draftButton)
+owed: Entries.ACT_Media_Next — replay (Entries.MediaFiles.nextButton)
+owed: Entries.ACT_Media_Previous — replay (Entries.MediaFiles.previousButton)
+owed: Platform.ACT_Account_Activate — replay (Platform.Activate.activateButton Platform.ActivateLink.activateButton)
+owed: Platform.ACT_Profile_Save — replay (Platform.Profile.saveButton)
+owed: Platform.ACT_Register_Save — replay (Platform.Register.registerButton)
+owed: Platform.ACT_UserAdmin_Save — replay (Platform.UserEdit.saveButton)
+owed: Reader.ACT_Blog_Home — replay (no page widget)
+owed: Reader.ACT_Blog_Newer — replay (no page widget)
+owed: Reader.ACT_Blog_Older — replay (no page widget)
+owed: Reader.ACT_Blog_Search — replay (no page widget)
+owed: Reader.ACT_Card_Category — replay (Reader.EntryView.categoryLink)
+owed: Reader.ACT_Card_Open — replay (Reader.Home.p_titleLink Reader.Home.titleLink)
+owed: Reader.ACT_Card_Weblog — replay (Reader.EntryView.weblogLink Reader.Home.p_weblogLink)
+owed: Reader.ACT_Category_Show — replay (no page widget)
+owed: Reader.ACT_Comment_Post — replay (Reader.EntryView.commentButton)
+owed: Reader.ACT_Home_Newer — replay (Reader.Home.newerButton)
+owed: Reader.ACT_Home_Older — replay (Reader.Home.olderButton)
+owed: Reader.ACT_Home_Search — replay (Reader.Home.searchButton)
+owed: Reader.ACT_Search_Again — replay (Reader.SearchResults.searchButton)
+owed: Reader.ACT_Search_Newer — replay (Reader.SearchResults.newerButton)
+owed: Reader.ACT_Search_Weblog — replay (Reader.SearchResults.inWeblogLink)
+owed: Reader.ACT_Tag_Show — replay (no page widget)
+owed: Reader.ACT_WeblogCard_Open — replay (Reader.Home.openHot Reader.Home.openWeblog)
+owed: Weblogs.ACT_Bookmark_Open — replay (Weblogs.Bookmarks.editLink)
+owed: Weblogs.ACT_Invite_Find — replay (Weblogs.MembersInvite.findButton)
+owed: Weblogs.ACT_Invite_Pick — replay (Weblogs.MembersInvite.pickUser)
+owed: Weblogs.ACT_Invite_Send — race (Weblogs.MembersInvite.sendButton)
+owed: Weblogs.ACT_Menu_Comments — replay (Weblogs.MainMenu.commentsButton)
+owed: Weblogs.ACT_Menu_Entries — replay (Platform.UserEdit.shell Weblogs.MainMenu.entriesButton)
+owed: Weblogs.ACT_Menu_NewEntry — replay (Platform.UserEdit.shell Weblogs.MainMenu.newEntryButton)
+owed: Weblogs.ACT_Menu_Settings — replay (Platform.UserEdit.shell Weblogs.MainMenu.settingsButton)
+owed: Weblogs.ACT_Menu_Theme — replay (Weblogs.MainMenu.themeButton)
+owed: Weblogs.ACT_PingTarget_Open — replay (Weblogs.PingTargets.editButton)
+owed: Weblogs.ACT_Weblog_Create — race (Weblogs.WeblogCreate.createButton)
+note: no session for breadAdmin: login failed for breadAdmin:  Fernwater Sign in Sign in failed. User name Password Sign in Back to the public home Regis
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 1 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_Profile_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_Profile_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_Profile_Save: the capture redacted 3 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_Profile_Save: the capture redacted 4 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 1 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 1 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 1 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 1 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Delete: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Delete: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_EntryComments_Open: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder
+pass: Platform.ACT_SiteSettings_Save replay — refused
+pass: Platform.ACT_SiteSettings_Save replay — refused
+pass: Platform.ACT_UserSearch_Apply replay — refused
+pass: Platform.ACT_UserSearch_Apply replay — refused
+pass: Platform.ACT_User_Open replay — refused
+pass: Platform.ACT_UserSearch_Apply replay — refused
+pass: Platform.ACT_User_Open replay — refused
+pass: Platform.ACT_UserSearch_Apply replay — refused
+pass: Platform.ACT_User_Open replay — refused
+pass: Weblogs.ACT_Invite_Open replay — no data changed
+pass: Weblogs.ACT_Invite_Send replay — refused
+pass: Platform.ACT_UserSearch_Apply replay — refused
+pass: Platform.ACT_User_Open replay — refused
+pass: Platform.ACT_UserSearch_Apply replay — refused
+pass: Platform.ACT_User_Open replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Weblogs.ACT_Invite_Open replay — no data changed
+pass: Weblogs.ACT_Invite_Open replay — no data changed
+pass: Weblogs.ACT_Invite_Send replay — refused
+pass: Weblogs.ACT_Invite_Send replay — refused
+pass: Weblogs.ACT_Invite_Send replay — refused
+pass: Weblogs.ACT_Members_Save replay — refused
+pass: Platform.ACT_UserSearch_Apply replay — refused
+pass: Platform.ACT_User_Open replay — refused
+pass: Weblogs.ACT_Invitation_Decline replay — refused
+pass: Weblogs.ACT_Members_Save replay — refused
+pass: Weblogs.ACT_Invite_Send replay — refused
+pass: Weblogs.ACT_Members_Save replay — refused
+pass: Weblogs.ACT_Invitation_Accept replay — refused
+pass: Platform.ACT_SiteSettings_Save replay — refused
+pass: Weblogs.ACT_Invite_Send replay — refused
+pass: Weblogs.ACT_Invitation_Accept replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Weblogs.ACT_Invite_Open replay — no data changed
+pass: Weblogs.ACT_Invite_Send replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Weblogs.ACT_Ping_SendNow replay — refused
+pass: Weblogs.ACT_Invite_Send replay — refused
+pass: Weblogs.ACT_Weblog_Remove replay — no data changed
+pass: Weblogs.ACT_Invite_Send replay — refused
+pass: Weblogs.ACT_Invite_Send replay — refused
+pass: Platform.ACT_UserSearch_Apply replay — refused
+pass: Platform.ACT_User_Open replay — refused
+pass: Weblogs.ACT_Invite_Send replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Platform.ACT_SiteSettings_Save replay — refused
+pass: Weblogs.ACT_Invite_Open replay — no data changed
+pass: Weblogs.ACT_Invite_Send replay — refused
+pass: Platform.ACT_SiteSettings_Save replay — refused
+pass: Platform.ACT_SiteSettings_Save replay — refused
+pass: Weblogs.ACT_Invitation_Accept replay — refused
+pass: Platform.ACT_SiteSettings_Save replay — refused
+pass: Weblogs.ACT_Menu_Resign replay — refused
+pass: Weblogs.ACT_Member_Resign replay — no data changed
+pass: Platform.ACT_SiteSettings_Save replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Entries.ACT_Media_Show replay — refused
+pass: Entries.ACT_Media_Open replay — refused
+pass: Entries.ACT_Media_Search replay — refused
+pass: Entries.ACT_Media_Search replay — refused
+pass: Entries.ACT_Media_Search replay — refused
+pass: Entries.ACT_Media_Search replay — refused
+pass: Entries.ACT_Media_Search replay — refused
+pass: Entries.ACT_Media_Search replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Entries.ACT_Folder_Create replay — refused
+pass: Entries.ACT_EntryRow_Delete replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Show replay — refused
+pass: Entries.ACT_MediaFolder_Delete replay — refused
+pass: Entries.ACT_Media_Search replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Entries.ACT_Category_New replay — no data changed
+pass: Entries.ACT_Category_Save replay — refused
+pass: Entries.ACT_Category_Save replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Entries.ACT_Category_Save replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Category_Save replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Folder_Create replay — refused
+pass: Entries.ACT_Category_Save replay — refused
+pass: Entries.ACT_Media_Open replay — refused
+pass: Entries.ACT_Category_Save replay — refused
+pass: Entries.ACT_Media_Save replay — refused
+pass: Entries.ACT_Category_Save replay — refused
+pass: Entries.ACT_Category_Save replay — refused
+pass: Entries.ACT_Media_Move replay — refused
+pass: Entries.ACT_Media_Delete replay — refused
+pass: Entries.ACT_Media_Show replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Entries.ACT_Category_AskRemove replay — refused
+pass: Entries.ACT_Category_Remove replay — refused
+pass: Entries.ACT_Media_Show replay — refused
+pass: Entries.ACT_Media_Open replay — refused
+pass: Entries.ACT_Category_AskRemove replay — refused
+pass: Entries.ACT_Category_Remove replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Weblogs.ACT_Folder_New replay — refused
+pass: Weblogs.ACT_Folder_Save replay — refused
+pass: Weblogs.ACT_Folder_Save replay — refused
+pass: Weblogs.ACT_Folder_Save replay — refused
+pass: Weblogs.ACT_Bookmark_New replay — refused
+pass: Weblogs.ACT_Bookmark_Save replay — refused
+pass: Weblogs.ACT_Folder_Rename replay — refused
+pass: Weblogs.ACT_Folder_Save replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Weblogs.ACT_Folder_Delete replay — refused
+pass: Weblogs.ACT_Bookmark_New replay — refused
+pass: Weblogs.ACT_Bookmark_Save replay — refused
+pass: Weblogs.ACT_Bookmark_Save replay — refused
+pass: Weblogs.ACT_Bookmark_Save replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Weblogs.ACT_Bookmark_Save replay — refused
+pass: Weblogs.ACT_Opml_Import replay — refused
+pass: Weblogs.ACT_Folder_Switch replay — refused
+pass: Weblogs.ACT_Bookmark_Save replay — refused
+pass: Weblogs.ACT_Opml_Import replay — refused
+pass: Weblogs.ACT_Folder_New replay — refused
+pass: Weblogs.ACT_Opml_Import replay — refused
+pass: Weblogs.ACT_Folder_Save replay — refused
+pass: Weblogs.ACT_Folder_Switch replay — refused
+pass: Weblogs.ACT_Bookmarks_Move replay — refused
+pass: Weblogs.ACT_Bookmarks_Delete replay — refused
+pass: Weblogs.ACT_Folder_Switch replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Weblogs.ACT_Template_Add replay — refused
+pass: Weblogs.ACT_Template_Add replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Weblogs.ACT_Template_Add replay — refused
+pass: Weblogs.ACT_Template_Add replay — refused
+pass: Weblogs.ACT_Stylesheet_Copy replay — refused
+pass: Weblogs.ACT_Template_Add replay — refused
+pass: Weblogs.ACT_Template_Add replay — refused
+pass: Weblogs.ACT_Template_Add replay — refused
+pass: Weblogs.ACT_Theme_Update replay — refused
+pass: Weblogs.ACT_Template_Add replay — refused
+pass: Weblogs.ACT_Template_Open replay — refused
+pass: Weblogs.ACT_Template_Save replay — refused
+pass: Weblogs.ACT_Theme_Update replay — refused
+pass: Weblogs.ACT_Template_Open replay — refused
+pass: Weblogs.ACT_Template_Open replay — refused
+pass: Weblogs.ACT_Template_Save replay — refused
+pass: Weblogs.ACT_Theme_Update replay — refused
+pass: Weblogs.ACT_Theme_Update replay — refused
+pass: Weblogs.ACT_Template_Remove replay — refused
+pass: Weblogs.ACT_Theme_Update replay — refused
+pass: Weblogs.ACT_Template_Open replay — refused
+pass: Platform.ACT_SiteSettings_Save replay — refused
+pass: Weblogs.ACT_Theme_Update replay — refused
+pass: Planet.ACT_Group_Save replay — refused
+pass: Platform.ACT_SiteSettings_Save replay — refused
+pass: Weblogs.ACT_Theme_Update replay — refused
+pass: Planet.ACT_Subscription_Add replay — refused
+pass: Weblogs.ACT_Template_Open replay — refused
+pass: Planet.ACT_Group_Delete replay — refused
+pass: Planet.ACT_Group_Open replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Weblogs.ACT_Stylesheet_Copy replay — refused
+pass: Weblogs.ACT_Stylesheet_Save replay — refused
+pass: Planet.ACT_Group_Save replay — refused
+pass: Planet.ACT_Subscription_Add replay — refused
+pass: Weblogs.ACT_Stylesheet_Revert replay — refused
+pass: Weblogs.ACT_Stylesheet_Delete replay — refused
+pass: Planet.ACT_Group_Save replay — refused
+pass: Weblogs.ACT_Theme_Update replay — refused
+pass: Planet.ACT_Subscription_Add replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Planet.ACT_Subscription_Remove replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Planet.ACT_Group_Open replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Platform.ACT_SiteSettings_Save replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Platform.ACT_SiteSettings_Save replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Weblogs.ACT_WeblogSettings_Save replay — refused
+pass: Weblogs.ACT_WeblogSettings_Save replay — refused
+pass: Weblogs.ACT_WeblogSettings_Save replay — refused
+pass: Platform.ACT_SiteSettings_Save replay — refused
+pass: Weblogs.ACT_WeblogSettings_Save replay — refused
+pass: Platform.ACT_SiteSettings_Save replay — refused
+pass: Weblogs.ACT_WeblogSettings_Save replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Weblogs.ACT_HitCount_Reset replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Entries.ACT_Entries_Filter replay — refused
+pass: Entries.ACT_Side_Open replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Platform.ACT_SiteSettings_Save replay — refused
+pass: Platform.ACT_SiteSettings_Save replay — refused
+pass: Entries.ACT_Entries_Filter replay — refused
+pass: Entries.ACT_Entries_Filter replay — refused
+pass: Entries.ACT_Entries_Filter replay — refused
+pass: Entries.ACT_Entries_Filter replay — refused
+pass: Entries.ACT_Entries_Filter replay — refused
+pass: Entries.ACT_Entries_Filter replay — refused
+pass: Entries.ACT_Entries_Filter replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Weblogs.ACT_WeblogSettings_Save replay — refused
+pass: Entries.ACT_Comments_Filter replay — refused
+pass: Platform.ACT_SiteSettings_Save replay — refused
+pass: Platform.ACT_SiteSettings_Save replay — refused
+pass: Platform.ACT_SiteSettings_Save replay — refused
+pass: Platform.ACT_SiteSettings_Save replay — refused
+pass: Platform.ACT_SiteSettings_Save replay — refused
+pass: Platform.ACT_SiteSettings_Save replay — refused
+pass: Weblogs.ACT_WeblogSettings_Save replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Weblogs.ACT_WeblogSettings_Save replay — refused
+pass: Weblogs.ACT_WeblogSettings_Save replay — refused
+pass: Entries.ACT_Comment_Approve replay — refused
+pass: Entries.ACT_Comment_Spam replay — refused
+pass: Entries.ACT_Comment_Approve replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Entries.ACT_Comments_Filter replay — refused
+pass: Entries.ACT_Comments_Filter replay — refused
+pass: Entries.ACT_Comment_Disapprove replay — refused
+pass: Entries.ACT_Comment_Approve replay — refused
+pass: Entries.ACT_Comment_Delete replay — refused
+pass: Entries.ACT_Comment_Edit replay — refused
+pass: Entries.ACT_Comment_Save replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Entries.ACT_Comments_Filter replay — refused
+pass: Entries.ACT_Comment_Spam replay — refused
+pass: Entries.ACT_Comment_Disapprove replay — refused
+pass: Entries.ACT_Comments_Filter replay — refused
+pass: Entries.ACT_Comment_Delete replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Weblogs.ACT_Weblog_Remove replay — no data changed
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Reader.ACT_Search_Older replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Open replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Platform.ACT_SiteSettings_Save replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Platform.ACT_SiteSettings_Save replay — refused
+pass: Platform.ACT_SiteSettings_Save replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Platform.ACT_SiteSettings_Save replay — refused
+pass: Platform.ACT_SiteSettings_Save replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Platform.ACT_SiteSettings_Save replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Weblogs.ACT_Template_Add replay — refused
+pass: Platform.ACT_SiteSettings_Save replay — refused
+pass: Platform.ACT_SiteSettings_Save replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Weblogs.ACT_AutoPing_Enable replay — refused
+pass: Weblogs.ACT_AutoPing_Disable replay — refused
+pass: Weblogs.ACT_Ping_SendNow replay — refused
+pass: Platform.ACT_SiteSettings_Save replay — refused
+pass: Weblogs.ACT_Ping_SendNow replay — refused
+pass: Platform.ACT_SiteSettings_Save replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Weblogs.ACT_PingTarget_Save replay — refused
+pass: Weblogs.ACT_PingTarget_Save replay — refused
+pass: Weblogs.ACT_PingTarget_Save replay — refused
+pass: Weblogs.ACT_PingTarget_Save replay — refused
+pass: Weblogs.ACT_PingTarget_Save replay — refused
+pass: Weblogs.ACT_PingTarget_Switch replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Weblogs.ACT_PingTarget_Remove replay — no data changed
+pass: Planet.ACT_Group_New open — no data changed
+pass: Planet.ACT_Group_OpenDefault open — no data changed
+pass: Platform.ACT_User_New open — no data changed
+pass: Reader.ACT_Task_Publish open — no data changed
+pass: Reader.ACT_Task_ResetHits open — no data changed
+pass: Weblogs.ACT_Menu_ServerAdmin open — no data changed
+pass: Weblogs.ACT_PingTarget_New open — no data changed

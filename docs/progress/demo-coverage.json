@@ -1,0 +1,121 @@
+{
+  "base": "http://localhost:8080",
+  "at": "2026-12-24T20:30:38.587Z",
+  "roles": [
+    {
+      "role": "admin",
+      "login": "adminada",
+      "signedIn": true,
+      "pages": [
+        {
+          "page": "(home)",
+          "url": "http://localhost:8080/p/menu",
+          "lists": [
+            {
+              "name": "menuList",
+              "kind": "listview",
+              "items": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "admin2",
+      "login": "adminolu",
+      "signedIn": true,
+      "pages": [
+        {
+          "page": "(home)",
+          "url": "http://localhost:8080/p/menu",
+          "lists": [
+            {
+              "name": "menuList",
+              "kind": "listview",
+              "items": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "harbourAdmin",
+      "login": "nora",
+      "signedIn": true,
+      "pages": [
+        {
+          "page": "(home)",
+          "url": "http://localhost:8080/p/menu",
+          "lists": [
+            {
+              "name": "menuList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "author",
+      "login": "timo",
+      "signedIn": true,
+      "pages": [
+        {
+          "page": "(home)",
+          "url": "http://localhost:8080/p/menu",
+          "lists": [
+            {
+              "name": "menuList",
+              "kind": "listview",
+              "items": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "limited",
+      "login": "lena",
+      "signedIn": true,
+      "pages": [
+        {
+          "page": "(home)",
+          "url": "http://localhost:8080/p/menu",
+          "lists": [
+            {
+              "name": "menuList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "breadAdmin",
+      "login": "bram",
+      "signedIn": true,
+      "pages": [
+        {
+          "page": "(home)",
+          "url": "http://localhost:8080/p/menu",
+          "lists": [
+            {
+              "name": "menuList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "fresh": {
+    "started": "2026-12-24T20:29:16Z",
+    "source": "time given by the caller",
+    "tests": 0,
+    "why": ""
+  },
+  "commit": "bf0dd4e"
+}

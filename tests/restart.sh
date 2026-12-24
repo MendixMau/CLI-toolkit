@@ -4,7 +4,7 @@
 root=$(cd "$(dirname "$0")/.." && pwd); copy=$(mktemp -d "${TMPDIR:-/tmp}/fernwater-copy-XXXXXX"); bad=0
 DEMO_BEFORE=${DEMO_PW:-}; own=0; if [ -f "$root/run/work/pids" ]; then own=1; "$root/run/stop.sh" > /dev/null; fi   # the app of this folder makes room and comes back at the end
 (exec 3<>/dev/tcp/127.0.0.1/8080) 2>/dev/null && { echo "NOT RUN: port 8080 is used by a program this test did not start"; exit 2; }
-back() { [ $own = 0 ] || "$root/run/start.sh" --keep-data > /dev/null; }
+back() { cd "$root" || return; [ $own = 0 ] || "$root/run/start.sh" --keep-data > /dev/null; }
 say() { echo "$(date -u +%T) $*"; }; no() { say "FAIL $*"; bad=1; }
 (cd "$root" && git ls-files -z app bin run RUN.md | tar --null -T - -cf -) | tar -xf - -C "$copy" || exit 1
 cd "$copy" || exit 1
