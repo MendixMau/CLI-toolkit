@@ -10,4 +10,5 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           set +e
+          head -2 /etc/os-release; mkdir --version | head -1; echo 'RUN 1 '; bash race.sh
           for i in $(seq 1 25); do bash tests/wave2/test-stage6-proof.sh bin/gate-check.sh > o.txt 2>&1; rc=$?; echo "RUN $i rc=$rc $(tail -1 o.txt)"; [ $rc = 0 ] || { grep -A60 -E '^ *FAIL|error|line [0-9]+:' o.txt | cut -c1-900 | head -90; break; }; done; true
