@@ -2360,8 +2360,8 @@ stage4_closing_rows() {
 #
 # A checkout without the ledger (#T3, two field runs 2026-11): .claude/loop/ is git-ignored, so a
 # copy of the repo has no owed.tsv and used to stay MANUAL over a build with 0 of ~78 pages looked
-# at. docs/progress/look-summary.tsv is the TRACKED summary `look-ledger.sh summary --write` writes
-# (skills/close-the-loop.md step 6; ready.sh and close-task.sh were cut in lean-2); its `unseen` rows are judged exactly like OWED ledger rows below, so PROOF-OF-LOOK
+# at. docs/progress/look-summary.tsv is the TRACKED summary of it, with no producer on the Mendix CLI
+# route since exec.sh was cut: only a project built before then keeps one. Its `unseen` rows are judged exactly like OWED ledger rows below, so PROOF-OF-LOOK
 # citations and waivers still clear them. MXTK_LOOK_MODULE=<Module> scopes the check to one module
 # (bin/ready.sh --module); unset, nothing changes.
 # stage5_look_by_module: Stage 5 with no look ledger (#40). Only exec.sh wrote that ledger, so on the Mendix CLI route
@@ -2481,7 +2481,7 @@ EOF
     # The "look: N of M ... never looked at ... — screenshot" wording is what bin/ready.sh parses.
     echo "MANUAL|look: $n_unseen of $n built page(s)${scope:+ in $scope} never looked at since their last build$src: $unseen — screenshot each and compare it to its wireframe; MANUAL, not FAIL, under Build type: poc (skills/poc-build.md steps 7-8 own the LOOK)"
   elif [ "$n_unseen" -gt 0 ]; then
-    echo "FAIL|look: $n_unseen of $n built page(s)${scope:+ in $scope} never looked at since their last build$src: $unseen — screenshot each, open the PNG (a file name containing the page name, or the journey screenshot bin/look-ledger.sh shots lists), compare it to its wireframe (skills/ui-loop.md); or --waive look/<Module> --reason \"...\""
+    echo "FAIL|look: $n_unseen of $n built page(s)${scope:+ in $scope} never looked at since their last build$src: $unseen — screenshot each, open the PNG (a file name containing the page name, or a journey run's own screenshot of the page), compare it to its wireframe (skills/ui-loop.md); or --waive look/<Module> --reason \"...\""
   else
     echo "MANUAL|look: $n of $n built page(s)${scope:+ in $scope} accounted for ($how)$src; the rest of Stage 5 is manual"
   fi
