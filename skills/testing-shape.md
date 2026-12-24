@@ -377,9 +377,9 @@ with `(assq 'url (cdr r))`.
 
 **Scheduled events may be off in a local run.** On the old engine's local run the runtime log read
 "Synchronizing scheduled events: None", so job-driven behaviour was never exercised and a journey over it could
-only pass vacuously or fail for the wrong reason (2026-09-26, Mendix 11.13.0). No Mendix CLI equivalent known for
-switching scheduled events on: read `(app-log)` for the "Scheduling ..." line, and if it is absent say so on the
-row (INVALID for the timer part), never a pass. Keep journeys that count rows exactly on a start where no timer
+only pass vacuously or fail for the wrong reason (2026-09-26, Mendix 11.13.0). A new event is off unless it
+was made with `'enabled` (`mendixcli-idioms.md`, scheduled event). Read `(app-log)` for `Scheduling <Module.Event>`;
+`NOT scheduling <Module.Event>` or no line means it did not run: switch it on, else say so on the row (INVALID for the timer part), never a pass. Keep journeys that count rows exactly on a start where no timer
 moves the data.
 
 **A gate build while the app serves can break the running client.** A deploy-target build rewrites
