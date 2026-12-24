@@ -1,0 +1,14 @@
+.mendix-serve/
+.mendix-port
+node_modules/
+test-results/
+deployment/
+.mendix-cache/
+theme-cache/
+vendorlib/
+*.mpr.lock
+*.mpr.bak
+**/javasource/*/proxies/
+.env
+/.mpr-snapshots/
+run/.work/
