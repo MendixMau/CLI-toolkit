@@ -16,5 +16,6 @@ want_p = set(re.findall(r'`([\w.]+)`', scope.split('## 6. Server settings')[1].s
 dims = {}
 for n, want, have in (('entities', set(want_e) - new, ents), ('screens', want_s, screens), ('actions', want_a, acts), ('settings', want_p, sets)):
     miss = sorted(want - have); dims[n] = {'expected': len(want), 'found': len(want) - len(miss), 'missing': miss, 'score': round(100 * (len(want) - len(miss)) / len(want), 1)}
-o = {'overall': min(d['score'] for d in dims.values()), 'threshold': 95, 'dimensions': dims, 'method': 'names in MIGRATION-SCOPE.md against extracted names'}
+score = min(d['score'] for d in dims.values())
+o = {'overallScore': score, 'threshold': 95, 'passed': score >= 95, 'dimensions': dims, 'method': 'names in MIGRATION-SCOPE.md against extracted names'}
 json.dump(o, open(R + '/extraction-quality.json', 'w'), indent=1); print(json.dumps(o, indent=1))

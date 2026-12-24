@@ -1,3 +1,4 @@
 start	end	step	note
 2026-12-24T17:43:15Z	2026-12-24T17:43:50Z	install	toolkit 7c64259, Mendix CLI 0.9.0-beta, JDK 25, MxBuild 11.18.0
 2026-12-24T17:43:50Z	2026-12-24T17:46:15Z	Stage P and 0	kickoff, triage, scope decisions; gates P and 0 PASS
+2026-12-24T17:46:15Z	2026-12-24T17:52:24Z	Stage 1	extractor, 10 rule digests by 7 readers, ledger 1240/1240; gate 1 PASS

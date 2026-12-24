@@ -1,6 +1,7 @@
 {
- "overall": 100.0,
+ "overallScore": 100.0,
  "threshold": 95,
+ "passed": true,
  "dimensions": {
   "entities": {
    "expected": 23,

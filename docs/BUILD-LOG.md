@@ -29,3 +29,25 @@
 2026-12-24T17:47:48Z  SOURCE-WAIVED roller/app/src/main/java/META-INF/* reason: Installer, upgrader, build metadata, other languages and feed templates: MIGRATION-SCOPE.md 4.4
 2026-12-24T17:47:48Z  SOURCE-WAIVED roller/app/src/main/resources/ApplicationResources_* reason: Installer, upgrader, build metadata, other languages and feed templates: MIGRATION-SCOPE.md 4.4
 2026-12-24T17:47:48Z  SOURCE-WAIVED roller/app/src/main/webapp/WEB-INF/velocity/templates/* reason: Installer, upgrader, build metadata, other languages and feed templates: MIGRATION-SCOPE.md 4.4
+2026-12-24T17:52:10Z  SOURCE-WAIVED roller/app/src/main/java/*/package-info.java reason: Package documentation without rules
+2026-12-24T17:52:11Z  SOURCE-WAIVED roller/CONTRIBUTING.md reason: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+2026-12-24T17:52:11Z  SOURCE-WAIVED roller/Dockerfile reason: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+2026-12-24T17:52:11Z  SOURCE-WAIVED roller/LICENSE.txt reason: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+2026-12-24T17:52:11Z  SOURCE-WAIVED roller/NOTICE.txt reason: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+2026-12-24T17:52:11Z  SOURCE-WAIVED roller/doap_roller.rdf reason: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+2026-12-24T17:52:11Z  SOURCE-WAIVED roller/docker-compose.yml reason: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+2026-12-24T17:52:11Z  SOURCE-WAIVED roller/nbactions.xml reason: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+2026-12-24T17:52:11Z  SOURCE-WAIVED roller/pom.xml reason: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+2026-12-24T17:52:11Z  SOURCE-WAIVED roller/version-rules.xml reason: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+2026-12-24T17:52:11Z  SOURCE-WAIVED roller/app/*.xml reason: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+2026-12-24T17:52:11Z  SOURCE-WAIVED roller/app/src/main/resources/log4j2.xml reason: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+2026-12-24T17:52:12Z  SOURCE-WAIVED roller/app/src/main/resources/propono.properties reason: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+2026-12-24T17:52:12Z  SOURCE-WAIVED roller/app/src/main/resources/rome.properties reason: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+2026-12-24T17:52:12Z  SOURCE-WAIVED roller/app/src/main/resources/org/apache/roller/planet/config/* reason: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+2026-12-24T17:52:12Z  SOURCE-WAIVED roller/app/src/main/webapp/favicon.ico reason: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+2026-12-24T17:52:12Z  SOURCE-WAIVED roller/app/src/main/webapp/index.jsp reason: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+2026-12-24T17:52:12Z  SOURCE-WAIVED roller/app/src/main/webapp/robots.txt reason: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+2026-12-24T17:52:12Z  SOURCE-WAIVED roller/app/src/main/webapp/WEB-INF/* reason: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+2026-12-24T17:52:12Z  SOURCE-WAIVED roller/app/src/main/resources/org/apache/roller/weblogger/business/plugins/entry/smileys.properties reason: Text plugins, sample page, theme images and scripts, the parts of the frontpage theme that scope 5.1 does not name: out of scope
+2026-12-24T17:52:12Z  SOURCE-WAIVED roller/app/src/main/resources/themes/* reason: Text plugins, sample page, theme images and scripts, the parts of the frontpage theme that scope 5.1 does not name: out of scope
+2026-12-24T17:52:12Z  SOURCE-WAIVED roller/app/src/main/webapp/themes/* reason: Text plugins, sample page, theme images and scripts, the parts of the frontpage theme that scope 5.1 does not name: out of scope

@@ -5,7 +5,7 @@ Every gate decision lands here as `CONFIRMED` or `ASSUMED`, never silently decid
 
 ## Current stage
 
-**Stage 1 — Analysis**, in progress — gates passed: P, 0 (derived by gate-check on 2026-12-24; re-run it rather than editing this line).
+**Stage 2 — Requirements**, in progress — gates passed: P, 0, 1 (derived by gate-check on 2026-12-24; re-run it rather than editing this line).
 
 Toolkit commit: 7c642598
 Build type: full
@@ -46,6 +46,22 @@ Postcondition claims: bound
 | 0 | ✋ Scope: the whole of MIGRATION-SCOPE.md in one build, ordered accounts/admin, weblogs, entries, comments+reader, blogroll/media/themes/pings, planet; section 4.4 is out | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:46:14Z; rejected: a first slice only. Cost if wrong: nothing dropped, order only |
 | 0 | ✋ Extraction: build a small new extractor (analysis/roller/extract.py) plus rule digests per area read from the source | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:46:14Z; rejected: reuse a shipped pipeline (none reads Struts 2 + JPA ORM). Cost if wrong: low, reversible |
 | 0 | One Mendix app | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:46:14Z; rejected: several apps. Cost if wrong: low |
+| 1 | Extraction scope: exactly MIGRATION-SCOPE.md sections 3 to 7; section 4.4 is out | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:52:14Z; rejected: extract the whole server. Cost if wrong: low |
+| 2 | Blank inner lines in a banned words list: follow the source, they match every comment (scope 1.2); the save message counts the rules | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:52:14Z; rejected: ignore blank lines. Cost if wrong: a user who types a blank line gets every comment marked as spam, as in the source |
+| 2 | Invalid regex in the site's banned words list: the save is accepted, a comment is then refused with a message that names the list | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:52:15Z; rejected: refuse the save. Cost if wrong: low |
+| 2 | Comment of only spaces is accepted; only the empty text is refused; a line break counts as 2 characters towards 1000 | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:52:15Z; rejected: refuse blanks. Cost if wrong: low |
+| 2 | Entry title is stored plain and escaped only to make the anchor (Fish & chips gives fish-amp-chips) | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:52:15Z; rejected: store escaped text. Cost if wrong: none visible |
+| 2 | Entries list keeps its category filter on page 2 and lists an entry once when two tags match | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:52:15Z; rejected: copy the two source defects. Cost if wrong: low |
+| 2 | Removing the weblog's default category or one in use needs a target; the last category cannot be removed | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:52:15Z; rejected: allow removal without a target. Cost if wrong: low |
+| 2 | Search removes HTML tags before it looks for words | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:52:15Z; rejected: tag names are words. Cost if wrong: low |
+| 2 | Time zone or locale longer than 20 characters is refused on create weblog, profile and user admin, accepted on register and settings, as in the source | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:52:15Z; rejected: accept everywhere. Cost if wrong: low |
+| 2 | Usernames, weblog handles compare without case for uniqueness | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:52:15Z; rejected: exact compare. Cost if wrong: none, scope 7 |
+| 2 | Media search has previous and next pages of 10; replacing a file's content is not offered (no control in the source); content types up to 255 characters | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:52:15Z; rejected: first 10 only, 50 characters. Cost if wrong: low |
+| 2 | Blogroll URLs must pass the stricter rule of the source's screen; the OPML import link is offered | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:52:15Z; rejected: server rule only. Cost if wrong: low |
+| 2 | Adding a template refuses a duplicate name or link; an import overwrites a record with the same name | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:52:15Z; rejected: allow duplicates. Cost if wrong: low |
+| 2 | Creating a planet group with an existing handle updates that group's title, as in the source; handle all is refused; 32 characters at most | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:52:15Z; rejected: refuse duplicates. Cost if wrong: low |
+| 2 | A comment's web address links whatever stands in the place of the name (scope 5.1) | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:52:15Z; rejected: link only a given name. Cost if wrong: low |
+| 2 | Accept and decline work on a pending invitation only; resign counts only other enabled confirmed Admins | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:52:15Z; rejected: as the source, any permission. Cost if wrong: low |
 
 ## Change log
 
@@ -189,3 +205,91 @@ Waived source roller/app/src/main/resources/ApplicationResources_*: Installer, u
 ## Toolkit position
 
 Waived source roller/app/src/main/webapp/WEB-INF/velocity/templates/*: Installer, upgrader, build metadata, other languages and feed templates: MIGRATION-SCOPE.md 4.4
+
+## Toolkit position
+
+Waived source roller/app/src/main/java/*/package-info.java: Package documentation without rules
+
+## Toolkit position
+
+Waived source roller/CONTRIBUTING.md: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+
+## Toolkit position
+
+Waived source roller/Dockerfile: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+
+## Toolkit position
+
+Waived source roller/LICENSE.txt: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+
+## Toolkit position
+
+Waived source roller/NOTICE.txt: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+
+## Toolkit position
+
+Waived source roller/doap_roller.rdf: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+
+## Toolkit position
+
+Waived source roller/docker-compose.yml: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+
+## Toolkit position
+
+Waived source roller/nbactions.xml: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+
+## Toolkit position
+
+Waived source roller/pom.xml: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+
+## Toolkit position
+
+Waived source roller/version-rules.xml: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+
+## Toolkit position
+
+Waived source roller/app/*.xml: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+
+## Toolkit position
+
+Waived source roller/app/src/main/resources/log4j2.xml: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+
+## Toolkit position
+
+Waived source roller/app/src/main/resources/propono.properties: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+
+## Toolkit position
+
+Waived source roller/app/src/main/resources/rome.properties: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+
+## Toolkit position
+
+Waived source roller/app/src/main/resources/org/apache/roller/planet/config/*: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+
+## Toolkit position
+
+Waived source roller/app/src/main/webapp/favicon.ico: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+
+## Toolkit position
+
+Waived source roller/app/src/main/webapp/index.jsp: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+
+## Toolkit position
+
+Waived source roller/app/src/main/webapp/robots.txt: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+
+## Toolkit position
+
+Waived source roller/app/src/main/webapp/WEB-INF/*: Build, server, tag library and logging configuration, or planetConfig (out of scope, MIGRATION-SCOPE.md 4.4)
+
+## Toolkit position
+
+Waived source roller/app/src/main/resources/org/apache/roller/weblogger/business/plugins/entry/smileys.properties: Text plugins, sample page, theme images and scripts, the parts of the frontpage theme that scope 5.1 does not name: out of scope
+
+## Toolkit position
+
+Waived source roller/app/src/main/resources/themes/*: Text plugins, sample page, theme images and scripts, the parts of the frontpage theme that scope 5.1 does not name: out of scope
+
+## Toolkit position
+
+Waived source roller/app/src/main/webapp/themes/*: Text plugins, sample page, theme images and scripts, the parts of the frontpage theme that scope 5.1 does not name: out of scope
