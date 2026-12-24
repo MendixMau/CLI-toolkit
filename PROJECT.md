@@ -50,6 +50,23 @@ Postcondition claims: bound
 | 1 | Screen to impress: entry editor | ASSUMED (prepared answers) | sources/README.md "Design answers" |
 | 4 | Prototype approved: 39 pages, 45 of 45 scope screens covered, 0 unchecked elements, 6 deviations (design/BUILDABILITY.md) | ASSUMED (prepared answers) | rule in answers/PREPARED.md · 2026-12-24 |
 | 5 | Security level Production; anonymous readers on; stored records have no client access rules, every write goes through a microflow that checks the right | ASSUMED (prepared answers) | said in chat before the change |
+| 5 | Password rule: only "not empty", as sources/MIGRATION-SCOPE.md 5.7 asks; a real server needs a stricter one | ASSUMED (prepared answers) | scripts/26-app.scm |
+| 5 | No client-side demo users of the platform: the accounts come from the demo data, password from DEMO_PW at start | ASSUMED (prepared answers) | scripts/12-seed.scm |
+
+## Security check
+
+Shown for approval: the rights per role below. **Approval: OPEN.** Nobody answers during this build, and an agent never approves.
+
+| Subject | What is set |
+|---|---|
+| Level | Production. Visitors without an account have the role Anonymous |
+| Stored records | No role can read or change a stored record of the app directly, except the three kinds in the next row |
+| Direct read | Media file (name and content) for Author and Admin of its weblog and for administrators; list of time zones and of locales for everyone; an upload in progress for its owner |
+| Screens | 6 pages for everyone, 29 for signed-in users, 11 for administrators (pop-ups included) |
+| Actions | 34 microflows for everyone, 130 for signed-in users, 40 for administrators; 82 helpers that no role can call. Each action for signed-in users checks the right on the weblog again |
+| Passwords | None in the repository. The administrator password of the platform is random at each start |
+
+Source: `(role-matrix 'Blog)` and `(access-view 'Blog)` on 2026-12-24. Cross-user refusals are in the journey: B-3, G-4, J-6, K-8, L-2, L-3, L-4, L-9.
 
 ## Change log
 
@@ -65,4 +82,4 @@ Feedback and change requests, one row each, written BEFORE any edit (`skills/cha
 
 ## Assumptions (ASSUMED, unresolved)
 
-None yet.
+All decisions marked ASSUMED above wait for the person who asked for this app.

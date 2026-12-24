@@ -54,7 +54,7 @@ html,body{background:var(--mxt-paper);color:var(--mxt-ink);font:15px/1.5 var(--m
 .fw-shell .form-control,.modal-body .form-control,.fw-shell .widget-combobox .form-control{border:1px solid #c5cfcb;border-radius:6px;padding:8px 10px;font:15px/1.5 var(--mxt-sans);background:#fff;color:var(--mxt-ink);box-shadow:none;min-height:40px;height:auto;width:100%;max-width:none}
 .fw-shell .mx-checkbox input,.modal-body .mx-checkbox input{margin:0;flex:none}
 .fw-shell .form-control:focus,.modal-body .form-control:focus{border-color:var(--mxt-accent);outline:2px solid var(--mxt-accent-soft)}
-.fw-shell .fw-big .form-control{font:22px/1.4 var(--mxt-serif)} .fw-shell .fw-write textarea.form-control{min-height:340px;font:17px/1.65 var(--mxt-serif)} .fw-shell .fw-code textarea.form-control{font:13px/1.6 ui-monospace,Menlo,Consolas,monospace}
+.fw-shell .fw-big .form-control{font:22px/1.4 var(--mxt-serif)} .fw-shell .fw-write textarea.form-control{min-height:340px;font:17px/1.65 var(--mxt-serif)} .fw-shell .fw-code textarea.form-control{min-height:420px;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace}
 .fw-shell .mx-checkbox.form-group,.modal-body .mx-checkbox.form-group{display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:flex-start;align-items:center;gap:8px;margin:0 0 10px} .fw-shell .mx-checkbox.form-group>.control-label{font-size:15px;color:var(--mxt-ink);margin:0} .fw-shell .mx-checkbox.form-group>div{width:auto}
 .fw-shell .fw-hint{margin-bottom:8px} .form-group+.fw-hint{margin-top:-8px;margin-bottom:14px}
 .fw-shell .fw-question{font-weight:600;margin:4px 0 8px} .fw-shell .fw-row .fw-hint{margin:0}
@@ -66,7 +66,7 @@ html,body{background:var(--mxt-paper);color:var(--mxt-ink);font:15px/1.5 var(--m
 // tables as lists
 .fw-tr{display:grid;gap:12px;padding:10px 0;border-bottom:1px solid var(--mxt-line);align-items:start} .fw-td{min-width:0;overflow-wrap:anywhere} .fw-shell .fw-th{font-size:13px;color:var(--mxt-muted);font-weight:600} .fw-head{padding-top:0}
 .fw-acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end} .fw-td .form-group{margin:0!important} .fw-tr+.fw-listbox{margin-bottom:12px}
-.fw-t-entries{grid-template-columns:84px minmax(0,2fr) minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,.9fr) 130px} .fw-t-2{grid-template-columns:minmax(0,1fr) 120px} .fw-t-members{grid-template-columns:minmax(0,1.2fr) 90px 340px} .fw-shell .mx-radiogroup{display:flex;flex-wrap:wrap;gap:4px 18px} .fw-shell .mx-radiogroup .radio{margin:0;padding:0;display:flex;align-items:center;gap:6px;min-width:0} .fw-shell .mx-radiogroup .radio label{white-space:nowrap;margin:0;padding:0} .fw-t-members .form-group>.control-label{position:absolute;clip:rect(0 0 0 0);height:1px;width:1px;overflow:hidden}
+.fw-t-entries{grid-template-columns:84px minmax(0,2fr) minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,.9fr) 130px} .fw-t-2{grid-template-columns:minmax(0,1fr) 120px} .fw-t-members{grid-template-columns:minmax(0,1fr) 90px 430px} .fw-shell .mx-radiogroup{display:flex;flex-wrap:wrap;gap:4px 18px} .fw-shell .mx-radiogroup .radio{margin:0;padding:0;display:flex;align-items:center;gap:6px;min-width:0} .fw-shell .mx-radiogroup .radio label{white-space:nowrap;margin:0;padding:0} .fw-t-members .form-group>.control-label{position:absolute;clip:rect(0 0 0 0);height:1px;width:1px;overflow:hidden}
 .fw-t-3{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(200px,1.2fr)} .fw-t-4{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,.8fr) 220px} .fw-t-links{grid-template-columns:90px minmax(0,1fr) minmax(0,1.6fr) 70px}
 .fw-pager{margin-top:14px}
 // reading
@@ -83,3 +83,4 @@ html,body{background:var(--mxt-paper);color:var(--mxt-ink);font:15px/1.5 var(--m
 }
 // sign-in page (theme/web/login.html)
 .fw-login{max-width:420px;margin:0 auto;padding:48px 24px} .fw-login h1{font:600 34px/1.2 var(--mxt-serif);margin:0 0 4px} .fw-login p{color:var(--mxt-muted)} .fw-login .form-group{display:block;margin:0 0 14px} .fw-login .form-group label{float:none;width:auto;padding:0;font-weight:400;font-size:13px;color:var(--mxt-muted);display:block;margin:0 0 4px} .fw-login .form-control{width:100%;border:1px solid #c5cfcb;border-radius:6px;padding:8px 10px;font:15px/1.5 var(--mxt-sans);height:auto} .fw-login .fw-foot a{color:var(--mxt-accent);margin-right:16px} .fw-login .alert:empty{display:none}
+.fw-full{max-width:520px;margin:80px auto;padding:0 24px;color:var(--mxt-ink)} .fw-full h1{font:600 28px/1.2 var(--mxt-serif)}
