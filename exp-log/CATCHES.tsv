@@ -1,1 +1,5 @@
 time	step	fault	severity	commit-that-fixed-it
+2026-12-24T18:20:00Z	Stage 5 row 5b	sign-in link in the bar did nothing (open-link action does not reach login.html)	serious	row 5b
+2026-12-24T18:38:00Z	Stage 5 row 14 look	empty red error bar on every weblog screen	medium	row 14b
+2026-12-24T18:30:00Z	Stage 5 row 11 look	combo boxes overlapped in two-column rows	minor	row 14b
+2026-12-24T19:05:00Z	journey T-12	No items found shown beside the no-weblog invitation	minor	row 14b

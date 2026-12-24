@@ -5,3 +5,7 @@ time	row	gate	result	seconds
 2026-12-24 18:13:30	04-shell	check	PASS	5
 2026-12-24 18:16:50	05-demo	check	PASS	47
 2026-12-24 18:18:47	05b-signin	check	PASS	5
+2026-12-24 18:24:07	06-platform	check	PASS	3
+2026-12-24 18:28:39	11-weblogs	check	PASS	5
+2026-12-24 18:33:53	14-weblogparts	check	PASS	5
+2026-12-24 18:35:28	14b-accessnote	check	PASS	4
