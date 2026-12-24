@@ -13,3 +13,5 @@ start	end	step	note
 2026-12-24T20:27:00Z	2026-12-24T20:28:30Z	Release build gate	build, strip, package start in production mode PASS
 2026-12-24T20:31:20Z	2026-12-24T20:45:10Z	Module-close run all, on the release package	journeys 109 of 109 steps PASS, restart PASS; T-132 and T-133 not run (app not brought back by the test), run again after
 2026-12-24T20:54:35Z	2026-12-24T21:12:10Z	journeys all on release package	module-close all: 52 of 52 planned proofs ran (journey 49 of 49, restart 1 of 1, limit 1 of 1, race 1 of 1); 52 PASS, 0 FAIL
+2026-12-24T21:12:16Z	2026-12-24T21:23:52Z	Integrity pack	INTEGRITY: 81 of 119 write actions covered; 3 of 3 invariants asserted; 0 FAIL — RESULT: INCOMPLETE
+2026-12-24T21:23:58Z	2026-12-24T21:30:38Z	Unhappy pass on the package (row 45)	38 steps PASS, 0 FAIL

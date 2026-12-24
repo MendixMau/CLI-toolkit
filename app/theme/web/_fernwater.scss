@@ -138,3 +138,4 @@ body.fw-login { flex-direction: column; } .fw-login-brand { font: 600 26px/1.2 v
   .fw-cols-sent .mx-name-fromText::before { content: "From: "; } .fw-cols-sent .mx-name-toText::before { content: "To: "; } .fw-cols-sent .mx-name-ccText:not(:empty)::before { content: "Cc: "; } .fw-cols-sent .mx-name-bccText:not(:empty)::before { content: "Bcc: "; }
   .fw-cols-entries .mx-name-publishedText:not(:empty)::before { content: "Published "; } .fw-cols-entries .mx-name-updatedText:not(:empty)::before { content: "Updated "; } .fw-cols-entries .mx-name-publishedText, .fw-cols-entries .mx-name-updatedText { display: block; }
 }
+@media (max-width: 800px) { .fw-topbar .fw-wide { display: none !important; } }

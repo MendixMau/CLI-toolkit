@@ -601,8 +601,11 @@
   "module": "Platform",
   "url": "menu",
   "buttons": [
+   "adminLink",
    "homeLink",
    "menuLink",
+   "profileLink",
+   "registerLink",
    "signInButton",
    "signOutLink"
   ]

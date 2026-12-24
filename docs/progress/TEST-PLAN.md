@@ -56,6 +56,7 @@ One journey per use case, run as every actor it names. Unhappy cases across the 
 | T-131 | DemoData | restart | `bash tests/restart.sh` | F013-UC001 Start with the demo data: F013/useCases/0/acceptanceCriteria/0, F013/useCases/0/acceptanceCriteria/1, F013/useCases/0/acceptanceCriteria/2 | Operator | the allowed role does the same action in the same run |
 | T-132 | Platform | limit | `node tests/seats.js` | More browsers than the 6 sessions of a runtime without licence; sources/README.md run contract, NFR availability | Reader without account, Signed-in user | the first signed-in page still works at the end |
 | T-133 | Weblogs | race | `node tests/unhappy.js T-133` | App rule 1: F003/useCases/1/acceptanceCriteria/1, F004/useCases/0/acceptanceCriteria/4, F006/useCases/1/acceptanceCriteria/1 | Site administrator (two at once) | one of the two gets it each time |
+| T-134 | Platform, Weblogs, Entries, Reader, Planet | empty | `node tests/empty.js` | Must-haves 2, 10 and 11: F003/useCases/0/acceptanceCriteria/0, F004/useCases/5/acceptanceCriteria/0, F007/useCases/3/acceptanceCriteria/0 | New user, Reader without account, Site administrator | the same lists with demo data are filled (docs/progress/demo-coverage.txt) |
 
 ## App rules
 
