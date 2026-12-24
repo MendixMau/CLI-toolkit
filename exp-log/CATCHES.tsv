@@ -3,3 +3,5 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-24T18:38:00Z	Stage 5 row 14 look	empty red error bar on every weblog screen	medium	row 14b
 2026-12-24T18:30:00Z	Stage 5 row 11 look	combo boxes overlapped in two-column rows	minor	row 14b
 2026-12-24T19:05:00Z	journey T-12	No items found shown beside the no-weblog invitation	minor	row 14b
+2026-12-24T18:59:41Z	journey T-84	ticks of files moved before still counted: deleting one file also deleted the moved ones	serious	row 26b
+2026-12-24T19:07:04Z	journey T-72	tag counts of the weblog page one too high for tags used twice	medium	row 30b

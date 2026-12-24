@@ -74,7 +74,7 @@
 (define (text-page! module spec url . names)
   (put-page! module spec)
   (add-texts! (cadr spec) url names))
-(define (add-texts! page url names) (transform! (ref page 'Page) (lambda (p) (with p 'parameters (append (property p 'parameters) (map (lambda (n) `(Pages$PageParameter (name ,n) (parameterType (DataTypes$StringType)) (isRequired #t))) names)) 'url url))))
+(define (add-texts! page url names) (transform! (ref page 'Page) (lambda (p) (with p 'parameters (append (or (property p 'parameters) '()) (map (lambda (n) `(Pages$PageParameter (name ,n) (parameterType (DataTypes$StringType)) (isRequired #t))) names)) 'url url))))
 ;; only a member with the needed weblog role (or a site administrator) gets past this; binds $MayUse
 (define (weblog-only needed otherwise . steps) `((call Weblogs.SUB_Weblog_Check (Weblog "$Weblog") (NeededRole ,(string-append "Weblogs.MemberRole." needed)) (result MayUse)) (if "$MayUse" (then ,@steps) (else ,otherwise))))
 (define no-access '(show-message warning "You have no access to this." (non-blocking)))
