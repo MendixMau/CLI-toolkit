@@ -25,8 +25,8 @@
 #   ADOPTED  the project joined the pipeline above this obligation's stage
 #   NOT YET DUE  final-look, demo-coverage, integrity and resume only: gate-check's derived Current stage has not reached its from-stage
 #   N/A      this project is not running the pipeline at all (a-la-carte; existing-app-assurance.md)
-#   ADVISORY must-haves only: the register says `Must-haves: advisory` (written once by
-#            sync-project.sh for a project already past Stage 5); shown, never counted
+#   ADVISORY must-haves and acceptance only: the register says `Must-haves: advisory` / `Acceptance claims: advisory`
+#            (written once by sync-project.sh, e.g. for a project already past Stage 5); shown, never counted
 
 set -uo pipefail
 
@@ -38,8 +38,13 @@ OBLIGATIONS_TSV="${OBLIGATIONS_TSV:-$_OB_LIB_DIR/obligations.tsv}"
 # functions (its direct-invocation block is guarded), and gate-check.sh sources it anyway.
 # shellcheck source=artifact-check.sh
 [ -r "$_OB_LIB_DIR/artifact-check.sh" ] && . "$_OB_LIB_DIR/artifact-check.sh"
+. "$_OB_LIB_DIR/test-plan.sh"
 # shellcheck source=visual-round.sh
 [ -r "$_OB_LIB_DIR/visual-round.sh" ] && . "$_OB_LIB_DIR/visual-round.sh"
+
+# Not when it is already loaded: acceptance-check.sh run directly sources this file, and sourcing it back would recurse.
+# shellcheck source=acceptance-check.sh
+type mxtk_acceptance_row >/dev/null 2>&1 || [ ! -r "$_OB_LIB_DIR/acceptance-check.sh" ] || . "$_OB_LIB_DIR/acceptance-check.sh"
 
 # Skills in the `verify` group that deliberately owe no per-module artifact. The reverse check
 # warns about any verify-group skill NOT named by an obligation; anything listed here is an
@@ -602,7 +607,7 @@ _ob_journeys_ran() {
 # HAM KIT (Mendix CLI route): there is no verify-module.sh and no summary.tsv. journeys-lib.js record() appends
 # one line per STEP to tests/results.jsonl: {t, run, id, status, scenario, step}. Same #709 rule as above: a file
 # that only proves the runner started does not count, and note-only lines (no id, no status) are nothing.
-# The module map is the plan's own: the table in docs/progress/TEST-PLAN.md whose header has a `Module` column
+# The module map is the plan's own: the table in docs/progress/TEST-PLAN.md (an old path: test-plan.sh) whose header has a `Module` column
 # (cell may list several: `Packing, Approval`); the test id is the `Id` column, else the first. A module is
 # discharged when at least one of ITS test ids has a step line with status PASS or FAIL. Whether it went green
 # is Stage 6's question (stage6_proof_check), not this one.
@@ -613,9 +618,10 @@ _ob_journeys_ran() {
 # writes the {module_run} line) exists. Else the reason starts "short:" and names what did not run. Field: a "full"
 # run left out the restart, row-lock and health proofs, and nothing said so. A table without Kind reads as before.
 _ob_journeys_results_ran() {
-  local f="$1/tests/results.jsonl" plan="$1/docs/progress/TEST-PLAN.md"
+  local f="$1/tests/results.jsonl" plan
   [ -s "$f" ] || { printf 'no step in tests/results.jsonl'; return 1; }
-  [ -f "$plan" ] || { printf 'no docs/progress/TEST-PLAN.md to map tests to modules'; return 1; }
+  plan="$(mxtk_test_plan_file "$1")" || { printf 'no docs/progress/TEST-PLAN.md to map tests to modules'; return 1; }
+  plan="$1/$plan"
   awk -v mod="$2" '
     function trim(s) { gsub(/^[[:space:]`*]+|[[:space:]`*]+$/, "", s); return s }
     FNR == NR {
@@ -1463,6 +1469,20 @@ _ob_scm_modules() {
   return 0
 }
 
+# _ob_written_modules <root> → the modules this build has written or run, one per line: row scripts, their pages (or the
+# floor's), a verify run, a --module journeys run ("all" = every module). Call after _ob_scm_pages.
+_ob_written_modules() {
+  local root="$1" t
+  { _ob_scm_modules "$root"
+    printf '%s\n%s\n' "$(printf '%s\n' "$_OB_SCM_PAGES" | cut -d. -f1)" "$_OB_BUILT_MODS"
+    for t in "$root/.claude/loop/verify"/*/; do [ -d "$t" ] && basename "$t"; done
+    for t in "$root/tests/results.jsonl" "$root/app/tests/results.jsonl"; do
+      [ -s "$t" ] && sed -n 's/.*"module_run" *: *"\([^"]*\)".*/\1/p' "$t"
+    done
+  } | sed '/^$/d' | LC_ALL=C sort -u
+  return 0
+}
+
 # ── the forward check ───────────────────────────────────────────────────────
 # mxtk_obligations_report <project-dir> [register-path]
 # Prints one line per obligation. Sets MXTK_OB_STATUS to the worst verdict seen.
@@ -1477,7 +1497,7 @@ mxtk_obligations_report() {
   # Round 4: what is still open, for gate-check's RELEASE CANDIDATE line ("<row> <VERDICT>" per row
   # that is PENDING (STALE included), FAULT, FAIL or NOT YET DUE), and the structural wireframe
   # divergences nobody fixed or accepted, for its Stage 5 module close.
-  MXTK_OB_OPEN=""; MXTK_OB_DIVERGE=""; MXTK_OB_FINAL_NYD=""; MXTK_OB_RESUME_NYD=""
+  MXTK_OB_OPEN=""; MXTK_OB_DIVERGE=""; MXTK_OB_FINAL_NYD=""; MXTK_OB_RESUME_NYD=""; MXTK_OB_ACCEPT=""
 
   if [ ! -f "$OBLIGATIONS_TSV" ]; then
     # The table is the thing this check IS. Missing table is a fault in the check, and it says so
@@ -1609,6 +1629,25 @@ mxtk_obligations_report() {
         MXTK_OB_N_PENDING=$((MXTK_OB_N_PENDING+1)); [ "$MXTK_OB_STATUS" = "PASS" ] && MXTK_OB_STATUS="PENDING"
         MXTK_OB_OPEN="$MXTK_OB_OPEN${MXTK_OB_OPEN:+, }$ob PENDING"
       fi
+      continue
+    fi
+
+    # acceptance: judged per criterion, not per mark file (bin/lib/acceptance-check.sh holds the rule).
+    if [ "$ob" = "acceptance" ]; then
+      if ! type mxtk_acceptance_row >/dev/null 2>&1; then
+        printf 'Obligation %-10s FAULT — bin/lib/acceptance-check.sh is missing: cannot evaluate, which is not a pass (%s)\n' "$ob" "$skill"
+        MXTK_AC_VERDICT=FAULT; MXTK_AC_FAIL=""
+      else
+        _ob_register_norm "$reg"
+        mxtk_acceptance_row "$root" "$_OB_REG_NORM" "$(_ob_written_modules "$root")" "$skill" "$(_ob_current_stage "$reg")"
+      fi
+      case "$MXTK_AC_VERDICT" in
+        FAIL)    MXTK_OB_N_FAIL=$((MXTK_OB_N_FAIL+1)); MXTK_OB_STATUS="FAIL"; MXTK_OB_ACCEPT="$MXTK_AC_FAIL" ;;
+        FAULT)   MXTK_OB_N_FAULT=$((MXTK_OB_N_FAULT+1)); MXTK_OB_STATUS="FAULT" ;;
+        PENDING) MXTK_OB_N_PENDING=$((MXTK_OB_N_PENDING+1)); [ "$MXTK_OB_STATUS" = "PASS" ] && MXTK_OB_STATUS="PENDING" ;;
+        *) continue ;;
+      esac
+      MXTK_OB_OPEN="$MXTK_OB_OPEN${MXTK_OB_OPEN:+, }$ob $MXTK_AC_VERDICT"
       continue
     fi
 
