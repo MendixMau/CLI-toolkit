@@ -1,0 +1,180 @@
+// SafePlate theme: the port of design/ds.css. Tokens first, then the Atlas knobs bound to them, then the sp- components.
+:root {
+  --mxt-accent: #1f5f63; --mxt-accent-dark: #174a4d; --mxt-accent-soft: #e6f0f0;
+  --mxt-ink: #1f2a37; --mxt-ink-soft: #566373; --mxt-line: #dbe1e8; --mxt-surface: #ffffff; --mxt-canvas: #f5f7f9;
+  --mxt-ok: #1f7a4d; --mxt-ok-soft: #e3f4ea; --mxt-warn: #8a5a00; --mxt-warn-soft: #fdf1d6; --mxt-bad: #a32a2a; --mxt-bad-soft: #fbe6e6; --mxt-info: #285a8f; --mxt-info-soft: #e4eef8;
+  --mxt-radius: 10px; --mxt-touch: 48px; --mxt-font: "Open Sans", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+  --brand-primary: var(--mxt-accent); --brand-success: var(--mxt-ok); --brand-warning: var(--mxt-warn); --brand-danger: var(--mxt-bad);
+  --font-family-base: var(--mxt-font); --font-size-default: 15px; --font-color-default: var(--mxt-ink); --font-color-header: var(--mxt-ink); --font-color-detail: var(--mxt-ink-soft);
+  --bg-color: var(--mxt-canvas); --bg-color-secondary: var(--mxt-surface); --border-color-default: var(--mxt-line);
+  --link-color: var(--mxt-accent); --link-hover-color: var(--mxt-accent-dark);
+  --topbar-bg: var(--mxt-surface); --topbar-border-color: var(--mxt-line); --sidebar-bg: var(--mxt-surface); --font-color-contrast: #ffffff;
+  --navigation-color: var(--mxt-ink-soft); --navigation-color-hover: var(--mxt-ink); --navigation-color-active: var(--mxt-accent-dark);
+  --navigation-bg: var(--mxt-surface); --navigation-bg-hover: var(--mxt-canvas); --navigation-bg-active: var(--mxt-accent-soft);
+  --navsidebar-bg: var(--mxt-surface); --navsidebar-bg-hover: var(--mxt-canvas); --navsidebar-bg-active: var(--mxt-accent-soft);
+  --navsidebar-color: var(--mxt-ink-soft); --navsidebar-color-hover: var(--mxt-ink); --navsidebar-color-active: var(--mxt-accent-dark);
+  --btn-primary-bg: var(--mxt-accent); --btn-primary-border-color: var(--mxt-accent); --btn-primary-color: #ffffff;
+  --btn-default-border-color: #b8c2cd; --form-input-border-color: #b8c2cd; --form-input-border-focus-color: var(--mxt-accent); --form-label-weight: 600;
+}
+body { background: var(--mxt-canvas); color: var(--mxt-ink); font-family: var(--mxt-font); }
+
+// ---- shell
+.region-topbar { background: var(--mxt-surface); border-bottom: 1px solid var(--mxt-line); }
+.region-topbar .mx-name-brandText { color: var(--mxt-accent-dark); font-size: 18px; font-weight: 700; }
+.region-topbar .mx-name-currentUserName { color: var(--mxt-ink-soft); }
+.region-topbar .toggle-btn, .region-topbar .toggle-btn * { color: var(--mxt-ink-soft) !important; }
+.region-topbar .mx-name-signOutButton { background: var(--mxt-surface); color: var(--mxt-ink); border: 1px solid #b8c2cd; border-radius: 8px; }
+.region-sidebar { border-right: 1px solid var(--mxt-line); background: var(--mxt-surface); }
+.region-sidebar .mx-navigationtree ul li a { border-radius: 8px; margin: 2px 8px; color: var(--mxt-ink-soft); }
+.region-sidebar .mx-navigationtree ul li a.active:not([aria-current]) { background: none !important; color: var(--mxt-ink-soft) !important; }
+.region-sidebar .mx-navigationtree ul li a[aria-current="page"] { background: var(--mxt-accent-soft); color: var(--mxt-accent-dark); font-weight: 600; }
+.region-content { background: var(--mxt-canvas); }
+@media (max-width: 767.98px) { .region-topbar .mx-name-brandText { display: none; }
+  .region-topbar .mx-name-currentUserName { display: inline !important; font-size: 12px; white-space: normal !important; margin-right: 8px !important; } }
+
+// ---- page
+.mx-placeholder > .sp-page { width: 100%; }
+.sp-page { max-width: 1240px; margin: 0 auto; padding: 24px; }
+.sp-page h1, .sp-popup h1 { font-size: 26px; line-height: 1.25; margin: 0; }
+.sp-popup h1 { font-size: 21px; margin-bottom: 8px; }
+.sp-page h2 { font-size: 17px; margin: 0 0 12px; }
+.sp-page h3 { font-size: 14px; margin: 18px 0 4px; color: var(--mxt-ink-soft); }
+.sp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.sp-headtext { flex: 1 1 320px; min-width: 0; }
+.sp-sub, .sp-hint { color: var(--mxt-ink-soft); }
+.sp-hint { font-size: 13px; display: block; }
+.sp-card > .sp-sub { display: block; margin-bottom: 12px; }
+.sp-popup .sp-sub { display: block; margin-bottom: 14px; }
+.sp-subline { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+.sp-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.sp-actions:empty { display: none; }
+.btn.sp-btn { min-height: 44px; border-radius: 8px; font-weight: 600; padding: 10px 16px; margin: 0; white-space: normal; }
+.btn.sp-btn.btn-default { background: var(--mxt-surface); color: var(--mxt-ink); border: 1px solid #b8c2cd; }
+.btn.sp-btn.btn-default:hover { background: var(--mxt-canvas); }
+.btn.sp-btn.btn-primary { background: var(--mxt-accent); border-color: var(--mxt-accent); color: #fff; }
+.btn.sp-btn.btn-primary:hover { background: var(--mxt-accent-dark); }
+.btn.sp-btn.btn-danger { background: var(--mxt-surface); color: var(--mxt-bad); border: 1px solid var(--mxt-bad); }
+.btn.sp-btn.btn-danger:hover { background: var(--mxt-bad-soft); }
+.widget-datagrid .btn.sp-btn { min-height: 36px; padding: 6px 12px; margin-right: 6px; }
+.sp-card { background: var(--mxt-surface); border: 1px solid var(--mxt-line); border-radius: var(--mxt-radius); padding: 20px; margin-bottom: 20px; }
+.sp-cardhead { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 8px; }
+.sp-tasks { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+.sp-tasks .sp-card { margin: 0; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.sp-tasks .sp-card .btn { margin-top: auto; }
+.sp-next { border-left: 4px solid var(--mxt-accent); background: var(--mxt-accent-soft); border-radius: 8px; padding: 14px 18px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.sp-nexttext { flex: 1 1 240px; }
+.sp-label { display: block; color: var(--mxt-ink-soft); font-size: 13px; }
+.sp-nextvalue { font-weight: 700; font-size: 16px; }
+.sp-inspection .sp-sticky { position: sticky; top: 0; z-index: 20; background: var(--mxt-canvas); padding-top: 4px; }
+.sp-facts, .sp-facts > .mx-dataview > .mx-dataview-content { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
+.sp-facts > .mx-dataview { grid-column: 1 / -1; }
+.sp-value { font-weight: 600; overflow-wrap: anywhere; }
+.sp-value[data-empty] { font-size: 0; }
+.sp-value[data-empty]::after { content: "-"; font-size: 15px; color: var(--mxt-ink-soft); }
+.sp-strong { font-size: 18px; }
+.sp-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; margin-bottom: 20px; align-items: stretch; }
+.sp-tiles .mx-dataview, .sp-tiles .mx-dataview-content { display: contents; }
+.sp-tile { background: var(--mxt-surface); border: 1px solid var(--mxt-line); border-radius: var(--mxt-radius); padding: 16px; height: 100%; }
+.sp-card .sp-tiles { margin-bottom: 0; }
+.sp-number { display: block; font-size: 26px; font-weight: 700; line-height: 1.3; }
+.sp-tile-text .sp-number { font-size: 18px; line-height: 1.6; }
+.sp-alert { background: var(--mxt-bad-soft); color: var(--mxt-bad); border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; font-weight: 600; }
+.sp-success { background: var(--mxt-ok-soft); color: var(--mxt-ok); border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; font-weight: 600; }
+.sp-notice { background: var(--mxt-warn-soft); color: var(--mxt-warn); border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; font-weight: 600; }
+.sp-empty { color: var(--mxt-ink-soft); padding: 16px; text-align: center; margin: 0; }
+.sp-filterbar { max-width: 360px; }
+
+// ---- checklist: big targets, one hand
+.mx-name-answerList > ul > li, .sp-list > ul > li, .sp-list-establishments > ul > li { background: none; border: 0; padding: 0; }
+.sp-question { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 16px; align-items: center; padding: 14px 0; border-top: 1px solid var(--mxt-line); }
+.mx-name-answerList > ul > li:first-child .sp-question { border-top: 0; }
+.sp-code { font-weight: 700; margin-right: 8px; }
+.sp-questionname { font-weight: 600; }
+.sp-answers { display: flex; gap: 8px; }
+.btn.sp-answer { min-height: 52px; min-width: 112px; border-radius: 8px; border: 1px solid #b8c2cd; background: var(--mxt-surface); color: var(--mxt-ink); font-weight: 600; margin: 0; white-space: normal; }
+.btn.sp-answer.sp-yes.sp-chosen { background: var(--mxt-ok); border-color: var(--mxt-ok); color: #fff; }
+.btn.sp-answer.sp-no.sp-chosen { background: var(--mxt-bad); border-color: var(--mxt-bad); color: #fff; }
+.btn.sp-answer.sp-na.sp-chosen { background: var(--mxt-ink-soft); border-color: var(--mxt-ink-soft); color: #fff; }
+.sp-remark, .sp-question > .sp-alert { grid-column: 1 / -1; margin: 0; }
+.sp-remark { overflow-wrap: anywhere; }
+
+// ---- lists of a business contact
+.sp-line { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 0; border-top: 1px solid var(--mxt-line); }
+.sp-linetext { flex: 1 1 200px; min-width: 0; }
+.sp-linetitle { font-weight: 600; display: block; overflow-wrap: anywhere; }
+.sp-lineend { display: flex; gap: 10px; align-items: center; }
+.sp-ratingbox { text-align: right; }
+@mixin sp-empty-text($class, $text) { .#{$class} > .mx-listview-empty, .#{$class} > ul > .mx-listview-empty, .#{$class} .mx-listview-empty { font-size: 0; padding: 8px 0; text-align: left; } .#{$class} .mx-listview-empty::after { content: $text; font-size: 14px; color: var(--mxt-ink-soft); } }
+@include sp-empty-text(sp-list-establishments, "No establishment is linked to you. Ask the Harrowmere Food Safety Service to link you.");
+@include sp-empty-text(sp-list-actions, "No open actions.");
+@include sp-empty-text(sp-list-allactions, "No corrective actions.");
+@include sp-empty-text(sp-list-penalties, "No penalties.");
+@include sp-empty-text(sp-list-results, "No inspection results yet.");
+@include sp-empty-text(sp-list-answers, "Everything was in order.");
+.sp-list-requests .mx-listview-empty { display: none; }
+
+// ---- grids
+.sp-page .mx-name-settingView .form-group, .mx-name-processingView .form-group { max-width: 560px; }
+.sp-card .sp-tiles-small { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.widget-datagrid .th { color: var(--mxt-ink-soft); font-size: 13px; }
+.widget-datagrid .sp-clickable { cursor: pointer; }
+.widget-datagrid .sp-clickable:hover .td { background: var(--mxt-accent-soft); }
+.widget-datagrid .td.sp-key .td-text { font-weight: 700; color: var(--mxt-accent); }
+.widget-datagrid .header-filters, .widget-datagrid .widget-datagrid-header { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+.widget-datagrid .header-filters > *, .widget-datagrid .widget-datagrid-header > * { flex: 1 1 200px; max-width: 360px; }
+.widget-datagrid .td.ham-badge-cell .td-text, .widget-datagrid .td.sp-key .td-text { white-space: nowrap; }
+.widget-datagrid .th .column-header { padding-right: 4px; }
+.widget-datagrid .td.ham-badge-cell .td-text:empty { display: none; }
+.widget-datagrid .td.ham-status-none .td-text { display: none; }
+
+// ---- states: one tone each
+@include ham-status(Planned, info); @include ham-status(InProgress, accent); @include ham-status(Submitted, warning); @include ham-status(Approved, success); @include ham-status(Closed, neutral); @include ham-status(Cancelled, muted);
+@include ham-status(NewSample, info); @include ham-status(Sent, accent); @include ham-status(Retry, warning); @include ham-status(Failed, danger); @include ham-status(Rejected, danger); @include ham-status(Completed, success);
+@include ham-status(Open, info); @include ham-status(Overdue, danger); @include ham-status(Reported, warning); @include ham-status(Verified, success);
+@include ham-status(Pending, warning); @include ham-status(Granted, success); @include ham-status(Refused, danger); @include ham-status(Lapsed, muted);
+@include ham-status(Draft, warning); @include ham-status(Proposed, info); @include ham-status(AwaitingSecondApproval, accent); @include ham-status(Late, danger); @include ham-status(Settled, success);
+@include ham-status(Active, success); @include ham-status(Retired, muted);
+@include ham-status(PASS, success); @include ham-status(FAIL, danger); @include ham-status(Accepted, success); @include ham-status(TechnicalFailure, danger); @include ham-status(Processed, success); @include ham-status(Duplicate, muted); @include ham-status(Ignored, muted);
+@include ham-status(A, success); @include ham-status(B, success); @include ham-status(C, warning); @include ham-status(D, danger);
+@include ham-status(Critical, danger); @include ham-status(Major, warning); @include ham-status(Minor, neutral);
+@include ham-status(Compliant, success); @include ham-status(NonCompliant, danger); @include ham-status(NotApplicable, muted);
+
+// ---- pop-ups and forms: the heading inside the form names the record, so the window caption is not shown twice
+.mx-window .modal-header h4, .mx-window .modal-header .modal-title, .mx-window .mx-window-caption { visibility: hidden; }
+.mx-window .modal-header { border: 0; padding-bottom: 0; background: var(--mxt-surface); min-height: 0; }
+.mx-window .modal-body, .mx-window .modal-content { background: var(--mxt-surface); border-radius: 12px; }
+.mx-window .modal-body .mx-placeholder, .mx-window .modal-body .region-content, .mx-window .modal-body .mx-scrollcontainer-center, .mx-window .modal-body > * { background: transparent; }
+.mx-window .modal-body { padding: 0 20px 20px; }
+.sp-popup .sp-hint { margin: -8px 0 14px; }
+.modal-dialog.mx-window { max-width: calc(100vw - 24px); }
+.sp-popup { padding: 4px; }
+.mx-dataview-controls { background: none; border: 0; padding: 12px 0 0; }
+.form-control { min-height: 44px; }
+
+// ---- narrow screens
+@media (max-width: 900px) {
+  .sp-question { grid-template-columns: minmax(0, 1fr); }
+  .btn.sp-answer { flex: 1; min-width: 0; }
+}
+@media (max-width: 767.98px) {
+  .sp-page { padding: 16px; }
+  .sp-page h1 { font-size: 22px; }
+  .sp-card { padding: 16px; }
+  .sp-tiles, .sp-tiles.sp-tiles-four { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .sp-tile { padding: 12px; }
+  .sp-ratingbox { text-align: left; }
+  .sp-ratingbox .ham-badge { margin: 0; }
+  .sp-actions, .sp-actions .btn.sp-btn { width: 100%; }
+  .sp-inspection .sp-sticky { position: static; }
+  .mx-dataview-controls .btn { flex: 1 1 100%; }
+}
+
+// ---- sign-in page
+.sp-login { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--mxt-canvas); padding: 16px; }
+.sp-login .loginpage-formwrapper { background: var(--mxt-surface); border: 1px solid var(--mxt-line); border-radius: 12px; padding: 32px; width: 100%; max-width: 420px; box-shadow: 0 12px 40px rgba(31, 42, 55, .08); }
+.sp-login h1 { color: var(--mxt-accent-dark); font-size: 28px; margin: 0; }
+.sp-login p { color: var(--mxt-ink-soft); }
+.sp-login .btn { width: 100%; min-height: 48px; background: var(--mxt-accent); border-color: var(--mxt-accent); color: #fff; font-weight: 600; border-radius: 8px; }
+.sp-login .glyphicon { display: none; }
+.sp-login .loginpage-form .alert:empty { display: none; }
