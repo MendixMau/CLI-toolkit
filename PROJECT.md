@@ -46,6 +46,7 @@ Postcondition claims: bound
 | 3 | Prototype or design: none; design direction calm enterprise, one accent, side navigation (kit shell) | ASSUMED | prepared answers, 2026-12-24 |
 | 3 | Users and device: clerks 1366 px and 768 px touch, agents and supervisors 1440 px, no phone use; the screen to impress is Item_Detail (SC-03) | ASSUMED | prepared answers, 2026-12-24 |
 | 5 | Sign-in: stand-in (demo users), real SSO not built | ASSUMED | prepared answers, 2026-12-24 |
+| 4 | Prototype approved: design/prototype.html, buildability 59 elements, 0 unchecked, 4 deviations (design/buildability.md), 10 of 10 use cases have a wireframe | ASSUMED | prepared approval rule (answers/PREPARED.md), 2026-12-24 |
 
 ## Change log
 

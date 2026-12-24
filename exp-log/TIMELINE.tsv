@@ -1,3 +1,4 @@
 start	end	step	note
 2026-12-24T17:28:57Z	2026-12-24T17:30:29Z	install	toolkit clone, doctor --install, MxBuild 11.18.0, init-project --blank LostFound, kickoff --mode poc
 2026-12-24T17:33:00Z	2026-12-24T17:33:10Z	poc 0-1 inputs+questions	spec listed, prepared answers written, questions posted in chat, recorded ASSUMED
+2026-12-24T17:36:00Z	2026-12-24T17:35:53Z	poc 2-4 design	design system, 18 wireframes, prototype, buildability 0 unchecked, approval by prepared rule
