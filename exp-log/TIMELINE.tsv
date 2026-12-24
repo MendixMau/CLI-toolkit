@@ -8,3 +8,5 @@ start	end	step	note
 2026-12-24T18:04:41Z	2026-12-24T18:41:45Z	Stage 5 rows 2-18	Platform and Weblogs screens and flows; row gates PASS; journeys T-01..T-18 first runs
 2026-12-24T18:41:45Z	2026-12-24T19:26:00Z	Stage 5 rows 20-40	Entries, Reader, Planet, seats guard; row gates PASS
 2026-12-24T19:27:00Z	2026-12-24T19:36:00Z	Journeys full run 1	105 PASS, 4 FAIL of 109 steps; the 4 were faults of the journeys
+2026-12-24T19:40:00Z	2026-12-24T20:07:00Z	Run contract proof	copy with app bin run RUN.md: start, keep-data, second start, stop; 13 users, records, kept entry
+2026-12-24T20:08:32Z	2026-12-24T20:09:40Z	LOOK capture	49 pages, 194 shots, 0 timeouts; two independent reviewers started

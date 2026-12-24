@@ -2,7 +2,7 @@
 const w = require('../w.js'); const { go, fill, val, tick, ticked, radio, click, has, text, body, err, row, rows, combo, options, box, sure, all, mails, makeUser, makeWeblog, step, login, logout, guest, wait } = w;
 const { set } = require('./platform.js'); const T = {}, TAGS = {}; module.exports = { T, TAGS };
 const id = s => w.uniq(s).toLowerCase().replace(/[^a-z0-9]/g, ''); const m = (h, x) => 'manage/' + h + '/' + x;
-const day = n => { const d = new Date(Date.now() + n * 864e5); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}/${d.getUTCFullYear()}`; };
+const day = n => { const d = new Date(Date.now() + n * 864e5); return String(d.getUTCDate()).padStart(2, '0') + ' ' + d.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' }) + ' ' + d.getUTCFullYear(); };
 const mon = n => { const d = new Date(Date.now() + n * 864e5); return String(d.getUTCDate()).padStart(2, '0') + ' ' + d.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' }) + ' ' + d.getUTCFullYear(); };
 async function write(p, h, o, button) { if (o.anchor) await go(p, m(h, 'entry/' + o.anchor)); else if (!o.stay) await go(p, m(h, 'entry/-')); if ('title' in o) await fill(p, 'titleInput', o.title); if ('text' in o) await fill(p, 'textInput', o.text); if ('summary' in o) await fill(p, 'summaryInput', o.summary); if ('tags' in o) await fill(p, 'tagsInput', o.tags); if ('day' in o) await fill(p, 'dayInput', o.day); if ('time' in o) await fill(p, 'timeInput', o.time); if (o.category) await combo(p, 'categoryInput', o.category); if (o.days) await combo(p, 'daysInput', o.days); await click(p, button || 'postButton'); const e = await err(p); return e ? 'ERR ' + e : box(p); }
 module.exports.write = write;
