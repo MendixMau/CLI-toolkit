@@ -407,7 +407,7 @@ claims:
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 36 | RUN | `gate-check.sh . 5` | 0 PENDING | 35 | none | not built |
+| 36 | RUN | `gate-check.sh . 5` | 0 PENDING | 35 | none | built |
 
 ## Role-to-access table
 

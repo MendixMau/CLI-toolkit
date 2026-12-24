@@ -26,3 +26,11 @@ One row per finding of a review pass; append only.
 | 2026-12-24 | Enforcement | integrity pack | other | P2 | Cancelling a draft penalty had no journey | fixed same session: T-30 |
 | 2026-12-24 | All | design check | reuse-gap | P3 | 29 of 39 design classes are not in the app under their own name | accepted: each has a counterpart, docs/design-reaches-app.md |
 | 2026-12-24 | All | final look | other | P3 | 32 polish points: row numbers not drawn as links, plain-text ratings, wrapped headings, badge colours | accepted for this release; listed in design/ui-reviews/final-look-2026-12-24.html |
+| 2026-12-24 | Core | pre-judge tester | vocabulary-mismatch | P3 | An empty list read "No Inspection_View-penalty."; a draft penalty with a motivation still asked for one | fixed same session |
+| 2026-12-24 | Enforcement | journey T-35 | other | P2 | The district list of the dashboard offered only the chosen district | fixed same session |
+| 2026-12-24 | Inspections | judge J-01 | other | P2 | Reasons accept 2000 characters, the specification allows 200 | open: found at the time limit |
+| 2026-12-24 | Core | judge J-02 | other | P2 | District filter on a second line at 1280 px | open |
+| 2026-12-24 | All | judge J-03 | other | P2 | Amounts without a thousands separator | decision in PROJECT.md, a person confirms |
+| 2026-12-24 | Core | judge J-04 | other | P2 | No index on four filtered attributes | open |
+| 2026-12-24 | Enforcement | judge J-05, J-06 | other | P2 | Retrieve in the loop of the export, commit in the loop of daily processing | accepted: docs/progress/FINDINGS.md |
+| 2026-12-24 | All | judge J-07 to J-09 | other | P3 | Empty starter module, date entry format, no security headers | open |

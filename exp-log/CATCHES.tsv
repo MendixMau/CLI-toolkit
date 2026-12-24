@@ -17,3 +17,4 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-24T21:13:47Z	pre-judge tester	an empty list read 'No Inspection_View-penalty.'	minor	fd513a4
 2026-12-24T21:13:47Z	pre-judge tester	a draft penalty with a motivation still asked for one	minor	fd513a4
 2026-12-24T21:13:47Z	journey T-35	the district list of the dashboard offered only the chosen district	medium	fd513a4
+2026-12-24T23:10:00Z	judge	reasons accept 2000 characters, the specification allows 200 (section 3)	medium	open

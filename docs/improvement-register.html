@@ -31,34 +31,34 @@
 <body>
 <h1>ham-toolkit — Improvement Register</h1>
 <div class="subtitle">The across-runs findings view (skills/improvement-register.md). This page counts and displays; the judgement — what counts as a finding, when one may close, what a recurring class means — stays in the skill.</div>
-<div class="banner"><b>Generated from docs/improvement-register.md — do not edit; regenerate after the register changes.</b> Generated 2026-12-24 20:21 UTC by bin/render-improvement-register.sh.</div>
-<h2>Counts — 22 finding(s) parsed</h2>
+<div class="banner"><b>Generated from docs/improvement-register.md — do not edit; regenerate after the register changes.</b> Generated 2026-12-24 23:06 UTC by bin/render-improvement-register.sh.</div>
+<h2>Counts — 30 finding(s) parsed</h2>
 <div class="counts">
 <table><tr><th>Disposition read</th><th>Count</th></tr>
-<tr><td><span class="status open">OPEN</span></td><td>5</td></tr>
-<tr><td><span class="status closed">CLOSED</span></td><td>17</td></tr>
+<tr><td><span class="status open">OPEN</span></td><td>11</td></tr>
+<tr><td><span class="status closed">CLOSED</span></td><td>19</td></tr>
 </table>
 <table><tr><th>Severity</th><th>Count</th></tr>
-<tr><td>P2</td><td>14</td></tr>
+<tr><td>P2</td><td>20</td></tr>
+<tr><td>P3</td><td>6</td></tr>
 <tr><td>P1</td><td>4</td></tr>
-<tr><td>P3</td><td>4</td></tr>
 </table>
 <table><tr><th>Defect class</th><th>Count</th></tr>
-<tr><td>other</td><td>15</td></tr>
+<tr><td>other</td><td>22</td></tr>
 <tr><td>unstyled-page</td><td>3</td></tr>
+<tr><td>vocabulary-mismatch</td><td>2</td></tr>
 <tr><td>access-rule-gap</td><td>1</td></tr>
 <tr><td>swallowed-error</td><td>1</td></tr>
-<tr><td>vocabulary-mismatch</td><td>1</td></tr>
 <tr><td>reuse-gap</td><td>1</td></tr>
 </table>
 </div>
 <div class="muted" style="margin-top:8px;max-width:1200px;">“Closed” here is the skill's own trend grep — a disposition containing <i>fixed</i> or <i>resolved</i> — not a verdict; the raw disposition text is in the table below. The trend read itself (3+ rows in one defect class is a process finding) is performed per the skill, not by this page.</div>
 <h2>Trend — opened vs closed over time</h2>
 <table><tr><th>Date</th><th>Opened</th><th>Closed (read)</th><th>Cumulative open</th><th></th></tr>
-<tr><td>2026-12-24</td><td>22</td><td>17</td><td>5</td><td><span class="bar" style="width:140px"></span> <span class="bar c" style="width:108px"></span></td></tr>
+<tr><td>2026-12-24</td><td>30</td><td>19</td><td>11</td><td><span class="bar" style="width:140px"></span> <span class="bar c" style="width:88px"></span></td></tr>
 </table>
 <div class="muted" style="margin-top:6px;">A row is counted “closed” on its own (opening) date when its disposition already reads fixed/resolved — the register is append-only, so a later fix arrives as a new row, which is when the close shows up here.</div>
-<h2>Findings — all 22 row(s)</h2>
+<h2>Findings — all 30 row(s)</h2>
 <table><tr><th>Id</th><th>Date</th><th>Module/Cluster</th><th>Source pass</th><th>Defect class</th><th>Severity</th><th>Finding</th><th>Disposition</th></tr>
 <tr><td>1</td><td>2026-12-24</td><td>Prototype</td><td>prototype-look</td><td>other</td><td>P1</td><td>Buttons of every state and role were drawn at once</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed same session</span></td></tr>
 <tr><td>2</td><td>2026-12-24</td><td>Prototype</td><td>prototype-look</td><td>other</td><td>P2</td><td>Control borders under 3:1, small buttons 36 px</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed same session</span></td></tr>
@@ -82,6 +82,14 @@
 <tr><td>20</td><td>2026-12-24</td><td>Enforcement</td><td>integrity pack</td><td>other</td><td>P2</td><td>Cancelling a draft penalty had no journey</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed same session: T-30</span></td></tr>
 <tr><td>21</td><td>2026-12-24</td><td>All</td><td>design check</td><td>reuse-gap</td><td>P3</td><td>29 of 39 design classes are not in the app under their own name</td><td><span class="status open">OPEN</span> <span class="muted">accepted: each has a counterpart, docs/design-reaches-app.md</span></td></tr>
 <tr><td>22</td><td>2026-12-24</td><td>All</td><td>final look</td><td>other</td><td>P3</td><td>32 polish points: row numbers not drawn as links, plain-text ratings, wrapped headings, badge colours</td><td><span class="status open">OPEN</span> <span class="muted">accepted for this release; listed in design/ui-reviews/final-look-2026-12-24.html</span></td></tr>
+<tr><td>23</td><td>2026-12-24</td><td>Core</td><td>pre-judge tester</td><td>vocabulary-mismatch</td><td>P3</td><td>An empty list read &quot;No Inspection_View-penalty.&quot;; a draft penalty with a motivation still asked for one</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed same session</span></td></tr>
+<tr><td>24</td><td>2026-12-24</td><td>Enforcement</td><td>journey T-35</td><td>other</td><td>P2</td><td>The district list of the dashboard offered only the chosen district</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed same session</span></td></tr>
+<tr><td>25</td><td>2026-12-24</td><td>Inspections</td><td>judge J-01</td><td>other</td><td>P2</td><td>Reasons accept 2000 characters, the specification allows 200</td><td><span class="status open">OPEN</span> <span class="muted">open: found at the time limit</span></td></tr>
+<tr><td>26</td><td>2026-12-24</td><td>Core</td><td>judge J-02</td><td>other</td><td>P2</td><td>District filter on a second line at 1280 px</td><td><span class="status open">OPEN</span> <span class="muted">open</span></td></tr>
+<tr><td>27</td><td>2026-12-24</td><td>All</td><td>judge J-03</td><td>other</td><td>P2</td><td>Amounts without a thousands separator</td><td><span class="status open">OPEN</span> <span class="muted">decision in PROJECT.md, a person confirms</span></td></tr>
+<tr><td>28</td><td>2026-12-24</td><td>Core</td><td>judge J-04</td><td>other</td><td>P2</td><td>No index on four filtered attributes</td><td><span class="status open">OPEN</span> <span class="muted">open</span></td></tr>
+<tr><td>29</td><td>2026-12-24</td><td>Enforcement</td><td>judge J-05, J-06</td><td>other</td><td>P2</td><td>Retrieve in the loop of the export, commit in the loop of daily processing</td><td><span class="status open">OPEN</span> <span class="muted">accepted: docs/progress/FINDINGS.md</span></td></tr>
+<tr><td>30</td><td>2026-12-24</td><td>All</td><td>judge J-07 to J-09</td><td>other</td><td>P3</td><td>Empty starter module, date entry format, no security headers</td><td><span class="status open">OPEN</span> <span class="muted">open</span></td></tr>
 </table>
 <div class="footer">
 Rendered from <code>docs/improvement-register.md</code>. The register is append-only and stays the authority —

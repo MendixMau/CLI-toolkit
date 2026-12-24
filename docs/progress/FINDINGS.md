@@ -23,3 +23,9 @@ MXP003/MXP007 (an attribute without index is sorted or filtered): kept, thousand
 - `(list-row <data view>)` is the way to pass the object of a data view to a microflow action.
 - `New` is a reserved name for an enumeration value: use another name with the caption "New".
 - A date picker follows the browser language unless its format is set; a helper that sets it must be run again for pages made before it.
+
+## Test harness
+
+- `LOGOUT` of the journey library can leave a seat until the session time ends; people signing in and out by hand do not see it (12 of 12 users in 30 s).
+- Do not edit a shell script while it runs: bash reads it piece by piece.
+- Daily processing commits each action and penalty in its loop on purpose: each change and its audit line belong together, and one run touches few records.
