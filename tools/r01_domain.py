@@ -107,7 +107,7 @@ ADM=['PingTargetForm','ConfigForm','UserRow','GroupRow','GroupForm','SentRow','T
 for n,e in E.items():
     if e['p']: continue
     r="'(Blog.Reader Blog.Editor)" if n in PUB else ("'Blog.SiteAdmin" if n in ADM else "'Blog.Editor")
-    ro=[k for k in e['attrs'] if k in('RecId','Handle','Allowed','SiteAdmin','CanPost','CanAdmin','IsSaved','Html','Address','SumCode')]
+    ro=[k for k in e['attrs'] if not(k=='Handle' and n in('WeblogForm','GroupForm')) and k in('RecId','Handle','Allowed','SiteAdmin','CanPost','CanAdmin','IsSaved','Html','Address','SumCode')]
     t+=f"(grant! 'Blog.{n} {r} 'read-write"+(f" '(members {' '.join(f'({k} read-only)' for k in ro)})" if ro else '')+")\n"
 t+="(grant! 'Blog.TimeZoneRef '(Blog.Reader Blog.Editor) 'read-only)\n(grant! 'Blog.LocaleRef '(Blog.Reader Blog.Editor) 'read-only)\n"
 t+="""(grant! 'Blog.UploadedFile 'Blog.Editor 'read-write 'create-anywhere '(xpath "[Blog.UploadedFile_Account = '[%CurrentUser%]']"))

@@ -1,0 +1,85 @@
+// Fernwater design system in the app. Tokens carry the names of design/ds.css.
+:root{
+  --mxt-ink:#1f2a2e; --mxt-muted:#5a686d; --mxt-line:#dde4e1; --mxt-paper:#f6f8f6; --mxt-card:#ffffff;
+  --mxt-accent:#2b6a65; --mxt-accent-dark:#1f524e; --mxt-accent-soft:#e5f0ee;
+  --mxt-draft:#5a686d; --mxt-draft-bg:#eceff0; --mxt-pending:#805300; --mxt-pending-bg:#fcf0d9;
+  --mxt-ok:#22663f; --mxt-ok-bg:#e2f2e8; --mxt-sched:#2a5b8f; --mxt-sched-bg:#e4edf8;
+  --mxt-bad:#9b352b; --mxt-bad-bg:#fbe8e6;
+  --mxt-radius:8px; --mxt-gap:16px;
+  --mxt-sans:"Open Sans","Segoe UI",system-ui,sans-serif; --mxt-serif:Charter,"Iowan Old Style",Georgia,serif;
+  --brand-primary:var(--mxt-accent); --font-family-base:var(--mxt-sans); --bg-color:var(--mxt-paper); --font-color-default:var(--mxt-ink); --link-color:var(--mxt-accent);
+}
+html,body{background:var(--mxt-paper);color:var(--mxt-ink);font:15px/1.5 var(--mxt-sans)}
+.mx-demouserswitcher{display:none!important}
+.fw-shell{min-height:100vh;background:var(--mxt-paper)}
+.fw-shell .mx-text,.modal-body .mx-text{color:inherit;margin:0} .fw-shell p{margin:0}
+.fw-shell .mx-dataview,.fw-shell .mx-dataview-content{padding:0;margin:0;background:none}
+.fw-shell .mx-listview,.fw-shell .mx-listview>ul,.fw-shell .mx-listview>ul>li,.fw-shell .mx-listview-item{padding:0;margin:0;border:0;background:none;list-style:none;box-shadow:none}
+.fw-shell .mx-listview-empty,.fw-shell .mx-listview .mx-listview-loadMore{display:none}
+.fw-shell .fw-empty{color:var(--mxt-muted);padding:12px 0;display:none} .fw-shell .fw-listbox:not(:has(.mx-listview-item)):not(:has(.mx-listview li:not(.mx-listview-empty)))>.fw-empty{display:block}
+.fw-shell .fw-h1{font:600 26px/1.25 var(--mxt-sans);margin:0 0 4px;color:var(--mxt-ink)} .fw-shell .fw-h2{font:600 18px/1.35 var(--mxt-sans);margin:0 0 12px;color:var(--mxt-ink)} .fw-shell .fw-row .fw-h2{margin:0}
+.fw-shell .fw-h3{font:600 13px/1.4 var(--mxt-sans);margin:20px 0 4px;color:var(--mxt-muted)} .fw-shell .fw-col>.fw-h3:first-child{margin-top:0}
+.fw-shell .fw-sub{color:var(--mxt-muted);margin:0 0 20px} .fw-shell .fw-hint,.modal-body .fw-hint{font-size:13px;color:var(--mxt-muted);overflow-wrap:anywhere}
+.fw-shell .fw-strong{font-weight:600} .fw-shell .fw-meta{font-size:13px;color:var(--mxt-muted);margin:0 0 10px} .fw-shell .fw-pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 10px}
+.fw-shell .fw-h1:has(+.fw-card),.fw-shell .fw-h1:has(+.mx-dataview){margin-bottom:16px}
+// top bar
+.fw-top{min-height:56px;background:var(--mxt-card);border-bottom:1px solid var(--mxt-line);display:flex;align-items:center;gap:20px;padding:0 24px}
+.fw-space{flex:1} .fw-shell .fw-user{color:var(--mxt-muted);font-size:13px}
+.btn.fw-brand,.btn.fw-toplink,.btn.fw-link,.btn.fw-navlink,.btn.fw-title-link,.btn.fw-tag{background:none;border:0;padding:0;margin:0;box-shadow:none;color:var(--mxt-accent);font:inherit;text-align:left;white-space:normal;overflow-wrap:anywhere;line-height:inherit;height:auto;min-height:0;border-radius:4px;display:inline-block;max-width:100%}
+.btn.fw-toplink{white-space:nowrap;padding:6px 0} .btn.fw-brand{font:600 18px var(--mxt-serif);color:var(--mxt-ink);white-space:nowrap}
+.btn.fw-link:hover,.btn.fw-toplink:hover,.btn.fw-title-link:hover,.btn.fw-link:focus,.btn.fw-toplink:focus{background:none;color:var(--mxt-accent-dark);text-decoration:underline}
+.btn:focus-visible{outline:2px solid var(--mxt-accent);outline-offset:2px}
+.btn.fw-link.fw-on{font-weight:600;color:var(--mxt-ink)}
+// buttons
+.btn.fw-btn{border:1px solid #c5cfcb;background:var(--mxt-card);color:var(--mxt-ink);border-radius:6px;padding:7px 14px;margin:0;font:600 14px/1.45 var(--mxt-sans);box-shadow:none;height:auto;min-height:0}
+.btn.fw-btn:hover{background:var(--mxt-accent-soft);color:var(--mxt-ink);border-color:var(--mxt-accent)}
+.btn.fw-btn.fw-p{background:var(--mxt-accent);border-color:var(--mxt-accent);color:#fff} .btn.fw-btn.fw-p:hover{background:var(--mxt-accent-dark);color:#fff}
+.btn.fw-btn.fw-d{color:var(--mxt-bad)} .btn.fw-btn.fw-d:hover{background:var(--mxt-bad-bg);border-color:var(--mxt-bad);color:var(--mxt-bad)}
+.btn.fw-btn.fw-s{padding:3px 9px;font-size:13px}
+// frames
+.fw-body{display:grid;grid-template-columns:224px minmax(0,1fr);min-height:calc(100vh - 56px)}
+.fw-body>.mx-dataview{background:var(--mxt-card);border-right:1px solid var(--mxt-line)} .fw-side{padding:20px 12px;display:flex;flex-direction:column}
+.fw-shell .fw-side .fw-navname{padding:0 12px 2px;font:600 16px var(--mxt-serif);overflow-wrap:anywhere} .btn.fw-navhandle{padding:0 12px 6px;font-size:13px}
+.fw-shell .fw-side h3{font:600 13px var(--mxt-sans);color:var(--mxt-muted);padding:14px 12px 4px;margin:0}
+.btn.fw-navlink{display:block;padding:7px 12px;border-radius:6px;color:var(--mxt-ink)} .btn.fw-navlink:hover{background:var(--mxt-paper);color:var(--mxt-ink)} .btn.fw-navlink.fw-on{background:var(--mxt-accent-soft);color:var(--mxt-accent-dark);font-weight:600}
+.fw-main{padding:28px 32px;max-width:1160px;min-width:0} .fw-narrow{margin:0 auto;max-width:1040px}
+.fw-reader{max-width:1040px;margin:0 auto;padding:32px 24px} .fw-shell .fw-reader .fw-h1{font:600 34px/1.2 var(--mxt-serif)}
+.fw-card{background:var(--mxt-card);border:1px solid var(--mxt-line);border-radius:var(--mxt-radius);padding:20px;margin:0 0 var(--mxt-gap);min-width:0}
+.fw-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 12px;min-width:0} .fw-card>.fw-row:last-child{margin-bottom:0} .fw-row.fw-end{align-items:flex-end} .fw-row.fw-end .form-group{margin:0;min-width:200px} .fw-actions{margin-bottom:16px}
+.fw-cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px} .fw-col{min-width:0} .fw-two{display:grid;grid-template-columns:1fr 1fr;gap:0 16px} .fw-two>*{min-width:0}
+.fw-item{padding:4px 0} .fw-foot{margin-top:16px}
+// fields
+.fw-shell .form-group,.modal-body .form-group{display:block;margin:0 0 14px;padding:0} .fw-shell .form-group>.control-label,.modal-body .form-group>.control-label{font-size:13px;font-weight:400;color:var(--mxt-muted);padding:0;margin:0 0 4px;text-align:left;width:auto;max-width:none;display:block}
+.fw-shell .form-group>div,.modal-body .form-group>div{padding:0;width:100%;max-width:none}
+.fw-shell .form-control,.modal-body .form-control,.fw-shell .widget-combobox .form-control{border:1px solid #c5cfcb;border-radius:6px;padding:8px 10px;font:15px/1.5 var(--mxt-sans);background:#fff;color:var(--mxt-ink);box-shadow:none;min-height:40px;height:auto;width:100%;max-width:none}
+.fw-shell .mx-checkbox input,.modal-body .mx-checkbox input{margin:0;flex:none}
+.fw-shell .form-control:focus,.modal-body .form-control:focus{border-color:var(--mxt-accent);outline:2px solid var(--mxt-accent-soft)}
+.fw-shell .fw-big .form-control{font:22px/1.4 var(--mxt-serif)} .fw-shell .fw-write textarea.form-control{min-height:340px;font:17px/1.65 var(--mxt-serif)} .fw-shell .fw-code textarea.form-control{font:13px/1.6 ui-monospace,Menlo,Consolas,monospace}
+.fw-shell .mx-checkbox.form-group,.modal-body .mx-checkbox.form-group{display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:flex-start;align-items:center;gap:8px;margin:0 0 10px} .fw-shell .mx-checkbox.form-group>.control-label{font-size:15px;color:var(--mxt-ink);margin:0} .fw-shell .mx-checkbox.form-group>div{width:auto}
+.fw-shell .fw-hint{margin-bottom:8px} .form-group+.fw-hint{margin-top:-8px;margin-bottom:14px}
+.fw-shell .fw-question{font-weight:600;margin:4px 0 8px} .fw-shell .fw-row .fw-hint{margin:0}
+// states and messages
+.fw-shell .fw-st{display:inline-block;border-radius:4px;padding:1px 8px;font-size:12px;font-weight:600;background:var(--mxt-draft-bg);color:var(--mxt-draft);white-space:nowrap}
+.fw-shell .fw-st-pub{background:var(--mxt-ok-bg);color:var(--mxt-ok)} .fw-shell .fw-st-pen{background:var(--mxt-pending-bg);color:var(--mxt-pending)} .fw-shell .fw-st-sch{background:var(--mxt-sched-bg);color:var(--mxt-sched)} .fw-shell .fw-st-bad{background:var(--mxt-bad-bg);color:var(--mxt-bad)}
+.fw-shell .fw-msg,.modal-body .fw-msg{border-radius:6px;padding:10px 14px;margin:0 0 14px;background:var(--mxt-ok-bg);color:var(--mxt-ok);white-space:pre-wrap;overflow-wrap:anywhere} .fw-shell .fw-msg-no,.modal-body .fw-msg-no{background:var(--mxt-bad-bg);color:var(--mxt-bad)}
+.fw-shell .fw-msg{position:sticky;top:8px;z-index:20;box-shadow:0 2px 8px rgba(31,42,46,.12)}
+// tables as lists
+.fw-tr{display:grid;gap:12px;padding:10px 0;border-bottom:1px solid var(--mxt-line);align-items:start} .fw-td{min-width:0;overflow-wrap:anywhere} .fw-shell .fw-th{font-size:13px;color:var(--mxt-muted);font-weight:600} .fw-head{padding-top:0}
+.fw-acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end} .fw-td .form-group{margin:0!important} .fw-tr+.fw-listbox{margin-bottom:12px}
+.fw-t-entries{grid-template-columns:84px minmax(0,2fr) minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,.9fr) 130px} .fw-t-2{grid-template-columns:minmax(0,1fr) 120px} .fw-t-members{grid-template-columns:minmax(0,1.2fr) 90px 340px} .fw-shell .mx-radiobuttons label,.fw-shell .mx-radiogroup label{white-space:nowrap;margin-right:16px} .fw-t-members .form-group>.control-label{position:absolute;clip:rect(0 0 0 0);height:1px;width:1px;overflow:hidden}
+.fw-t-3{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(200px,1.2fr)} .fw-t-4{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,.8fr) 220px} .fw-t-links{grid-template-columns:90px minmax(0,1fr) minmax(0,1.6fr) 70px}
+.fw-pager{margin-top:14px}
+// reading
+.fw-entry{padding:16px 0;border-bottom:1px solid var(--mxt-line)} .btn.fw-title-link{font:600 22px/1.3 var(--mxt-serif);color:var(--mxt-ink)} .fw-shell .fw-text{font:18px/1.65 var(--mxt-serif);max-width:68ch;overflow-wrap:anywhere;margin:0 0 10px} .fw-text p{margin:0 0 12px} .fw-text img{max-width:100%;height:auto}
+.fw-tags>ul{display:flex;flex-wrap:wrap;gap:6px} .btn.fw-tag{border:1px solid var(--mxt-line);padding:1px 8px;font-size:13px}
+.fw-media>ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px;margin-bottom:16px!important} .fw-file{border:1px solid var(--mxt-line);border-radius:var(--mxt-radius);padding:12px;height:100%} .fw-thumb{background:var(--mxt-accent-soft);border-radius:6px;margin-bottom:8px;display:flex;align-items:center;justify-content:center;min-height:110px;max-width:240px} .fw-thumb img{max-width:100%;max-height:150px}
+.modal-dialog{max-width:calc(100vw - 24px)} .modal-body{color:var(--mxt-ink)}
+@media(max-width:760px){
+  .fw-top{padding:8px 16px;gap:4px 14px;flex-wrap:wrap} .fw-space{display:none} .fw-top .fw-brand{flex:1 1 100%}
+  .fw-reader{padding:20px 16px} .fw-shell .fw-reader .fw-h1{font-size:28px} .fw-main{padding:20px 16px} .fw-cols,.fw-two,.fw-body{grid-template-columns:minmax(0,1fr)}
+  .fw-body{min-height:0} .fw-body>.mx-dataview{border-right:0;border-bottom:1px solid var(--mxt-line)} .fw-side{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;padding:8px 12px;gap:4px;align-items:center} .fw-shell .fw-side h3,.btn.fw-navhandle,.fw-shell .fw-side .fw-navname{display:none} .btn.fw-navlink{white-space:nowrap;flex:none}
+  .fw-head{display:none} .fw-tr{grid-template-columns:minmax(0,1fr);gap:4px} .fw-acts{justify-content:flex-start}
+  .btn.fw-btn{min-height:40px} .btn.fw-btn.fw-s{min-height:34px}
+}
+// sign-in page (theme/web/login.html)
+.fw-login{max-width:420px;margin:0 auto;padding:48px 24px} .fw-login h1{font:600 34px/1.2 var(--mxt-serif);margin:0 0 4px} .fw-login p{color:var(--mxt-muted)} .fw-login .form-group{display:block;margin:0 0 14px} .fw-login .form-group label{float:none;width:auto;padding:0;font-weight:400;font-size:13px;color:var(--mxt-muted);display:block;margin:0 0 4px} .fw-login .form-control{width:100%;border:1px solid #c5cfcb;border-radius:6px;padding:8px 10px;font:15px/1.5 var(--mxt-sans);height:auto} .fw-login .fw-foot a{color:var(--mxt-accent);margin-right:16px} .fw-login .alert:empty{display:none}

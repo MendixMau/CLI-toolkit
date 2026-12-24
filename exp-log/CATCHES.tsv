@@ -1,1 +1,7 @@
 time	step	fault	severity	commit-that-fixed-it
+2026-12-24T18:33:55Z	journey D-/L-steps	Limited member was shown empty Published and Scheduled lists on the entry editor	minor	next
+2026-12-24T18:33:55Z	look	message after Publish was above the visible part of the entry editor	medium	next
+2026-12-24T18:38:18Z	journey C-1	the Handle field was read-only on the forms for a new weblog and a planet group, so neither could be made	serious	next
+2026-12-24T18:43:48Z	journey K-2	a second upload on the same screen never finished	serious	next
+2026-12-24T18:43:48Z	look	role choices on Members broke inside the words	minor	next
+2026-12-24T18:45:33Z	journey K-6	media search without any criterion listed every file instead of being refused	medium	next

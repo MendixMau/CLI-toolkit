@@ -63,8 +63,10 @@ def msg(e,ok=True):
 def page(name,url,params,roles,title,body,layout='Shell',cls='',popup=False):
     ps=' '.join(f'(parameter {p} {t})' for p,t in params)
     spec=f"(page {name} (layout Blog.{layout}) {ps} (title {q(title)}) (placeholder Main {body}))" if not popup else f"(page {name} (layout Atlas_Core.PopupLayout) {ps} (title {q(title)}) (placeholder Main {body}))"
-    strs=[p for p,t in params if t=='String']
-    t=f"(define (put-{name}) (if (pair? (find-name {q('Blog.'+name)} 'Page)) (set-page! 'Blog.{name} '{spec}) (create-page! 'Blog '{spec})))\n(put-{name})\n"
+    strs=[p for p,t in params if t=='String']; again=spec
+    for p in strs: again=again.replace(f'(parameter {p} String)',f'(parameter {p} Blog.SiteView)',1)
+    prep=f"(transform! 'Blog.{name} (lambda (p) (with p 'url \"\"))) (for-each (lambda (p) (if (memq (string->symbol (property p 'name)) '({' '.join(strs)})) (transform! p (lambda (x) (with x 'parameterType '(DataTypes$ObjectType (entity Blog.SiteView))))))) (descendants 'Blog.{name} 'Pages$PageParameter)) "
+    t=f"(define (put-{name}) (if (pair? (find-name {q('Blog.'+name)} 'Page)) (begin {prep}(set-page! 'Blog.{name} '{again[:again.index('(placeholder Main')]}(placeholder Main))) (set-page! 'Blog.{name} '{again})) (create-page! 'Blog '{spec})))\n(put-{name})\n"
     if strs: t+=f"(for-each (lambda (p) (if (memq (string->symbol (property p 'name)) '({' '.join(strs)})) (transform! p (lambda (x) (with x 'parameterType '(DataTypes$StringType)))))) (descendants 'Blog.{name} 'Pages$PageParameter))\n"
     t+='\n'.join(P_.post)+'\n'
     t+=f"(for-each (lambda (d) (transform! d (lambda (x) (with x 'labelWidth 0)))) (descendants 'Blog.{name} 'Pages$DataView))\n(for-each (lambda (d) (transform! d (lambda (x) (with (with x 'pageSize 1000) 'editable #t)))) (descendants 'Blog.{name} 'Pages$ListView))\n"

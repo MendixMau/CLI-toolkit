@@ -8,3 +8,5 @@ start	end	step	note
 2026-12-24T18:00:00Z	2026-12-24T18:07:57Z	rows-01-04	domain+access, Java actions, shared rules, reader; gate 0 errors
 2026-12-24T18:07:40Z	2026-12-24T18:18:11Z	rows-05-12	accounts, entries, comments, categories, blogroll, media, design, settings, admin, tasks, seed; every row gated with MxBuild, 0 errors
 2026-12-24T18:18:30Z	2026-12-24T18:25:30Z	rows-20-25	shell, navigation bars, 39 pages and 8 pop-ups from the wireframes; every row gated, 0 errors
+2026-12-24T18:25:30Z	2026-12-24T18:31:30Z	theme	sign-in page, theme, first start of the app, first look at 1280 and 390, fixes
+2026-12-24T18:31:30Z	2026-12-24T18:48:57Z	journey-first-runs	8 test areas written and run; faults fixed in rows 27 to 31
