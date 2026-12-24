@@ -329,6 +329,7 @@ fi
 if [ -n "$UNASKED" ]; then
   echo "Still to ask in chat (Interview mode: ${IVIEW:-not stated, so steering}):$UNASKED — record each answer in intake.md, or put them in a file and re-run with --answers <file>."
 fi
+[ "$IVIEW" = auto ] || echo "Tell the user: the agent stops at a few decision points and waits for your answer; nothing is broken when it waits (look for \"⏸ Waiting for you\")."
 GC_OUT="$(bash "$TOOLKIT_DIR/bin/gate-check.sh" --no-html "$PROJECT" P 2>&1)"; GC_RC=$?
 echo "Stage P: $(printf '%s\n' "$GC_OUT" | grep -m1 '^Stage P ' | sed 's/^Stage P ([^)]*): //' | cut -c1-200) (bin/gate-check.sh $PROJECT P exit $GC_RC)"
 exit 0
