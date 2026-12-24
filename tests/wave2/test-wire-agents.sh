@@ -113,14 +113,14 @@ E
 }
 for c in "git push --force" "git push -f origin main" "git push origin main --force-with-lease" "git commit --no-verify -m x" "git commit -m x -n" "pkill node" "killall java"; do is "VS Code asks: $c" "$(asks "$c")" True; done
 for c in "git push -u origin main" "git push --follow-tags" "git commit -m x" "bin/mendix-gate.sh check 3"; do is "VS Code leaves alone: $c" "$(asks "$c")" False; done
-is "VS Code: the sidecar records the false keys, so --uninstall removes them" "$(js "$d/.vscode/.mxtk-autoapprove-added.json" 'len([k for k in d if k[0]=="/"])')" 3
+is "VS Code: the sidecar records the false keys, so --uninstall removes them" "$(js "$d/.vscode/.mxtk-autoapprove-added.json" 'len([k for k in d if k[0]=="/"])')" 5
 R="$d/.codex/rules/ham.rules"
 is "Codex: forbidden rules" "$(grep -c 'decision = "forbidden")$' "$R") $(grep -c '"git", "push", \["--force"' "$R") $(grep -c '"git", "commit", \["--no-verify"' "$R") $(grep -c '"pkill", "killall"' "$R")" "4 1 1 1"
 G="$d/.gemini/policies/ham.toml"
-is "Gemini: deny outranks allow" "$(grep -E '^(decision|priority)' "$G" | tr '\n' ' ')" 'decision = "allow" priority = 100 decision = "deny" priority = 200 decision = "deny" priority = 200 '
+is "Gemini: deny outranks allow" "$(grep -E '^(decision|priority)' "$G" | tr '\n' ' ')" 'decision = "allow" priority = 100 decision = "deny" priority = 200 decision = "deny" priority = 200 decision = "deny" priority = 200 '
 for c in 'git push --force' 'git push -f' 'git commit --no-verify' pkill killall; do grep '^commandPrefix = \["git' "$G" | grep -qF "\"$c\"" && ok "Gemini denies: $c" || bad "Gemini denies: $c"; done
 # Gemini CLI's own test: a "(" with a quantifier inside, then a repeated ")". It drops such a rule without a word.
-rx="$(grep '^commandRegex' "$G" | sed "s/^[^']*'''//; s/'''[^']*$//")"
+rx="$(grep '^commandRegex' "$G" | sed -n 1p | sed "s/^[^']*'''//; s/'''[^']*$//")"
 pre="$(grep '^commandPrefix = \["git' "$G" | sed 's/^commandPrefix = //')"
 gem() { "$PY" - "$rx" "$1" "$pre" <<'E'
 import json, re, sys
@@ -132,7 +132,7 @@ E
 }
 # The verdicts are captured from Gemini CLI's own policy engine, for exactly this rule: a changed rule needs a new capture.
 V="$TK/tests/wave2/fixtures/gemini-policy/engine-verdicts.tsv"
-is "Gemini: the captured verdicts are for the rule we ship" "$(grep -cxF "# $(grep '^commandRegex' "$G")" "$V")" 1
+is "Gemini: the captured verdicts are for the rule we ship" "$(grep -cxF "# $(grep '^commandRegex' "$G" | sed -n 1p)" "$V")" 1
 n=0
 while IFS="$(printf '\t')" read -r _ verdict cmd; do
   n=$((n+1)); [ "$verdict" = deny ] && w=True || w=False
@@ -141,7 +141,6 @@ done <<EOF
 $(grep -v '^#' "$V")
 EOF
 is "Gemini: every captured command was replayed" "$n" 20
-
 O="$d/opencode.json"; B='d["permission"]["bash*"]'
 # oc <command>: the last matching pattern wins, as in OpenCode; " *" at the end also matches no argument.
 oc() { "$PY" - "$O" "$1" <<'E'
@@ -154,6 +153,23 @@ for k, v in json.load(open(sys.argv[1], encoding="utf-8"))["permission"]["bash*"
 print(hit)
 E
 }
+# The second rule, git add -A and git commit -a: the same check against its own capture.
+V="$TK/tests/wave2/fixtures/gemini-policy/engine-verdicts-stage.tsv"; pre='[]'; n=0
+rx="$(grep '^commandRegex' "$G" | sed -n 2p | sed "s/^[^']*'''//; s/'''[^']*$//")"
+is "Gemini: that capture is for the rule we ship" "$(grep -cxF "# $(grep '^commandRegex' "$G" | sed -n 2p)" "$V")" 1
+while IFS="$(printf '\t')" read -r _ verdict cmd; do
+  n=$((n+1)); [ "$verdict" = deny ] && w=True || w=False; cmd="$("$PY" -c 'import json,sys; sys.stdout.write(json.loads(sys.argv[1]))' "$cmd")"
+  # Each engine judges the parts of a chain on their own; here they are cut apart by hand.
+  parts="$(printf '%s\n' "$cmd" | awk '{ gsub(/ && |; /, "\n"); print }')"; got=False; denies=0
+  while IFS= read -r part; do [ "$(gem "$part")" = True ] && got=True; [ "$(oc "$part")" = deny ] && denies=1; done <<P
+$parts
+P
+  is "Gemini, as the engine judged: $cmd" "$got" "$w"; is "OpenCode, as its CLI judged: $cmd" "$denies" "$([ "$w" = True ] && echo 1 || echo 0)"
+done <<EOF
+$(grep -v '^#' "$V")
+EOF
+is "every captured command was replayed" "$n" 18
+
 for c in 'git push --force' 'git push origin main --force-with-lease' 'git push -f' 'git push origin -f' 'git commit --no-verify -m x' 'git commit -n -m x' 'git commit -m "x" -n' 'pkill node' killall; do is "OpenCode denies: $c" "$(oc "$c")" deny; done
 for c in 'bin/mendix-gate.sh check 3' 'bash bin/row.sh' 'python3 bin/mcp-call.py read x'; do is "OpenCode allows: $c" "$(oc "$c")" allow; done  # portability-ok: a command string under test
 for c in 'git push -u origin main' 'git commit -m x' 'python3 other.py'; do is "OpenCode has no rule for: $c" "$(oc "$c")" none; done  # portability-ok: a command string under test
@@ -171,7 +187,7 @@ d = json.load(open(sys.argv[1], encoding="utf-8")); p = d["permission"]; p["bash
 p["bash*"] = {"bin/gone.sh *": "allow", "make *": "allow"}; d["theme"] = "x"; json.dump(d, open(sys.argv[1], "w", encoding="utf-8"))
 E
 out="$(bash "$TK/bin/install-harness-permissions.sh" "$d" --check 2>&1)"
-is "--check sums up the OpenCode entries in one line" "$(printf '%s\n' "$out" | grep 'opencode.json' | sed 's/: [0-9]* rules/: N rules/')" "opencode.json: N rules missing (8 of them refuse rules), 1 outdated"
+is "--check sums up the OpenCode entries in one line" "$(printf '%s\n' "$out" | grep 'opencode.json' | sed 's/: [0-9]* rules/: N rules/')" "opencode.json: N rules missing (17 of them refuse rules), 1 outdated"
 bash "$TK/bin/install-harness-permissions.sh" "$d" >/dev/null 2>&1
 is "our old key goes, a person's false stays" "$(js "$VS" "['OLD' in $K, $K['bin/row.sh'], $K['./bin/row.sh']]")" '[false, false, true]'
 bash "$TK/bin/install-harness-permissions.sh" "$d" --check >/dev/null 2>&1; is "then --check passes" "$?" 0
