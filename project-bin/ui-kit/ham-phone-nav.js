@@ -1,5 +1,6 @@
 // ham-phone-nav.js — HAM UI starter kit (project-bin/ui-kit, installed into theme/web/js by bin/ui-kit.sh).
-// At phone width (< 768 px) the app layout's sidebar starts CLOSED and closes again after a menu choice. The layout
+// At phone width (< 768 px) the app layout's sidebar starts CLOSED and closes again after a menu choice (a
+// tap on a menu GROUP only opens or closes its submenu, so the sidebar stays open for the next tap). The layout
 // keeps ShrinkContentInitiallyOpen so desktop shows labels; Atlas has no per-width initial state, so the layout's own
 // toggle is clicked once after load (keeps the client's state consistent; CSS alone cannot tell "opened at load" from
 // "opened by the user"). Field: pr-lean2 LOOK L-02/L-24/L-25 (2026-12-15); same defect in 6 more builds.
@@ -41,8 +42,10 @@
     if (!closedOnce && isOpen() && toggle()) { closedOnce = true; toggle().click(); setTimeout(function () { obs.disconnect(); }, 1500); }
   });
   obs.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+  // A group carries aria-expanded (NavigationTree.js, MenuBar.js, 11.18); the classes on its li are the fallback.
+  function isGroup(a) { return a.hasAttribute('aria-expanded') || a.parentElement.matches('.mx-navigationtree-has-items, .dropdown'); }
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('.region-sidebar a, .region-sidebar [role="menuitem"]');
-    if (a && isOpen() && toggle()) setTimeout(function () { if (isOpen()) toggle().click(); }, 300);
+    if (a && !isGroup(a) && isOpen() && toggle()) setTimeout(function () { if (isOpen()) toggle().click(); }, 300);
   }, true);
 })();

@@ -1,0 +1,17 @@
+{"case":"load","width":390,"open":false,"px":0,"group":"false","childTappable":false,"title":"Kit App - Homepage"}
+{"case":"sidebar opened","width":390,"open":true,"px":240,"group":"false","childTappable":false,"title":"Kit App - Homepage"}
+{"case":"group tapped","width":390,"open":true,"px":240,"group":"true","childTappable":true,"title":"Kit App - Homepage"}
+{"case":"child item tapped","width":390,"open":false,"px":0,"group":"true","childTappable":false,"title":"Kit App - All requests"}
+{"case":"group tapped on its caret","width":390,"open":true,"px":240,"group":"false","childTappable":false,"title":"Kit App - All requests"}
+{"case":"open group tapped again","width":390,"open":true,"px":240,"group":"true","childTappable":true,"title":"Kit App - All requests"}
+{"case":"top-level item tapped","width":390,"open":false,"px":0,"group":"true","childTappable":false,"title":"Kit App - All requests"}
+{"case":"load","width":767,"open":false,"px":0,"group":"false","childTappable":false,"title":"Kit App - Homepage"}
+{"case":"sidebar opened","width":767,"open":true,"px":240,"group":"false","childTappable":false,"title":"Kit App - Homepage"}
+{"case":"group tapped","width":767,"open":true,"px":240,"group":"true","childTappable":true,"title":"Kit App - Homepage"}
+{"case":"child item tapped","width":767,"open":false,"px":0,"group":"true","childTappable":false,"title":"Kit App - All requests"}
+{"case":"group tapped on its caret","width":767,"open":true,"px":240,"group":"false","childTappable":false,"title":"Kit App - All requests"}
+{"case":"open group tapped again","width":767,"open":true,"px":240,"group":"true","childTappable":true,"title":"Kit App - All requests"}
+{"case":"top-level item tapped","width":767,"open":false,"px":0,"group":"true","childTappable":false,"title":"Kit App - All requests"}
+{"case":"load","width":1440,"open":true,"px":240,"group":"false","childTappable":false,"title":"Kit App - Homepage"}
+{"case":"group tapped","width":1440,"open":true,"px":240,"group":"true","childTappable":true,"title":"Kit App - Homepage"}
+{"case":"child item tapped","width":1440,"open":true,"px":240,"group":"true","childTappable":true,"title":"Kit App - All requests"}
