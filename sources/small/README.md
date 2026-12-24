@@ -1,4 +1,4 @@
-# Lost & Found Desk (small app)
+# Lost & Found Desk
 
 ## What this is
 
