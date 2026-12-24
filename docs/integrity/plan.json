@@ -1,0 +1,4171 @@
+{
+ "generated_by": "bin/integrity-plan.sh",
+ "package": "app.zip",
+ "brds": [
+  "F001-core.brd.json",
+  "F002-inspections.brd.json",
+  "F003-laboratory.brd.json",
+  "F004-actions.brd.json",
+  "F005-penalties.brd.json",
+  "F006-operations.brd.json"
+ ],
+ "modules": [
+  "Core",
+  "Enforcement",
+  "Inspections"
+ ],
+ "writeActions": [
+  {
+   "action": "Core.ACT_Conflict_Declare",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Core.ConflictForm"
+   },
+   "opIds": [
+    "FGdwr8cDR1iK4v2RHr1gUg"
+   ],
+   "roles": [
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ],
+   "widgets": [
+    "Core.Conflict_Declare.btnDeclare"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Core.ACT_Conflict_End",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Core.ConflictForm"
+   },
+   "opIds": [
+    "3fhMajirwFG2PlY0znErEg"
+   ],
+   "roles": [
+    "FoodAdministrator"
+   ],
+   "widgets": [
+    "Core.Conflict_End.btnEndConflict"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Core.ACT_Conflict_EndForm",
+   "type": "callMicroflow",
+   "params": {
+    "Conflict": "Core.Conflict"
+   },
+   "opIds": [
+    "//l7I0gdvVSI3yTfbH2wRQ"
+   ],
+   "roles": [
+    "FoodAdministrator"
+   ],
+   "widgets": [
+    "Core.Conflict_Overview.endConflict"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Core.ACT_Conflict_New",
+   "type": "callMicroflow",
+   "params": {},
+   "opIds": [
+    "CravDLBTW1SjNqU5s7VeBQ"
+   ],
+   "roles": [
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ],
+   "widgets": [
+    "Core.Conflict_Overview.btnDeclareAConflict"
+   ],
+   "cases": [
+    "open"
+   ]
+  },
+  {
+   "action": "Core.ACT_ContactLink_New",
+   "type": "callMicroflow",
+   "params": {
+    "Establishment": "Core.Establishment"
+   },
+   "opIds": [
+    "8TUvfbNXFle3HQJlRxmk0g"
+   ],
+   "roles": [
+    "FoodAdministrator"
+   ],
+   "widgets": [
+    "Core.Establishment_View.btnLinkAContact"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Core.ACT_ContactLink_Remove",
+   "type": "callMicroflow",
+   "params": {
+    "ContactLink": "Core.ContactLink"
+   },
+   "opIds": [
+    "A2vyd5YYc16jvzdVXVawbA"
+   ],
+   "roles": [
+    "FoodAdministrator"
+   ],
+   "widgets": [
+    "Core.Establishment_View.removeLink"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Core.ACT_ContactLink_Save",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Core.ContactLinkForm"
+   },
+   "opIds": [
+    "/5ocBjqZP1ar4JdaWDVKWw"
+   ],
+   "roles": [
+    "FoodAdministrator"
+   ],
+   "widgets": [
+    "Core.ContactLink_Edit.btnLink"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Core.ACT_Establishment_Change",
+   "type": "callMicroflow",
+   "params": {
+    "Establishment": "Core.Establishment"
+   },
+   "opIds": [
+    "DYXmbQUolFK2HuFiQOj4vA"
+   ],
+   "roles": [
+    "TeamLead"
+   ],
+   "widgets": [
+    "Core.Establishment_View.btnChange"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Core.ACT_Establishment_New",
+   "type": "callMicroflow",
+   "params": {},
+   "opIds": [
+    "tuVPMqYnoVSKtPFrQIRk0g"
+   ],
+   "roles": [
+    "TeamLead"
+   ],
+   "widgets": [
+    "Core.Establishment_Overview.btnNewEstablishment"
+   ],
+   "cases": [
+    "open"
+   ]
+  },
+  {
+   "action": "Core.ACT_Establishment_Save",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Core.EstablishmentForm"
+   },
+   "opIds": [
+    "3ApJQDGCHVK2XaqvJ0OgVA"
+   ],
+   "roles": [
+    "TeamLead"
+   ],
+   "widgets": [
+    "Core.Establishment_Edit.btnSave"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Core.ACT_Holiday_Add",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Core.HolidayForm"
+   },
+   "opIds": [
+    "stP5lMz6T1azC3ZRVJksTg"
+   ],
+   "roles": [
+    "FoodAdministrator"
+   ],
+   "widgets": [
+    "Core.Holiday_Overview.btnAddHoliday"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Core.ACT_Holiday_Remove",
+   "type": "callMicroflow",
+   "params": {
+    "Holiday": "Core.Holiday"
+   },
+   "opIds": [
+    "W36ro5URpl22IpKi5HBgag"
+   ],
+   "roles": [
+    "FoodAdministrator"
+   ],
+   "widgets": [
+    "Core.Holiday_Overview.removeHoliday"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Core.ACT_Settings_Save",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Core.SettingsForm"
+   },
+   "opIds": [
+    "qo99/fTx7FCULNYshHSGSw"
+   ],
+   "roles": [
+    "FoodAdministrator"
+   ],
+   "widgets": [
+    "Core.Admin_Settings.btnSaveSettings"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Enforcement.ACT_Daily_Run",
+   "type": "callMicroflow",
+   "params": {
+    "DailyRun": "Enforcement.DailyRun"
+   },
+   "opIds": [
+    "1sT+ME2TFlaeMvJvFsSaBA"
+   ],
+   "roles": [
+    "FoodAdministrator"
+   ],
+   "widgets": [
+    "Enforcement.DailyProcessing.btnRunDailyProcessing"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Enforcement.ACT_Dashboard_Filter",
+   "type": "callMicroflow",
+   "params": {
+    "DashboardView": "Enforcement.DashboardView"
+   },
+   "opIds": [
+    "KRihNwNEqV+QBoFSctIbww"
+   ],
+   "roles": [
+    "Auditor"
+   ],
+   "widgets": [
+    "Enforcement.Dashboard.districtBox"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Enforcement.ACT_Export",
+   "type": "callMicroflow",
+   "params": {
+    "ExportFilter": "Enforcement.ExportFilter"
+   },
+   "opIds": [
+    "jeckon149FSMadSzzhfzsw"
+   ],
+   "roles": [
+    "Auditor",
+    "TeamLead"
+   ],
+   "widgets": [
+    "Inspections.Inspection_Overview.exportCsv"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Enforcement.ACT_PenaltyReason_Confirm",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Inspections.ReasonForm"
+   },
+   "opIds": [
+    "0TJdSavWXV6dg7pIgE7brA"
+   ],
+   "roles": [
+    "LegalOfficer",
+    "TeamLead"
+   ],
+   "widgets": [
+    "Inspections.Reason_Popup.confirmPenalty"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Enforcement.ACT_Penalty_Approve",
+   "type": "callMicroflow",
+   "params": {
+    "Penalty": "Inspections.Penalty"
+   },
+   "opIds": [
+    "eI/BW6t7eF6k1HSwR9Ov3g"
+   ],
+   "roles": [
+    "LegalOfficer",
+    "TeamLead"
+   ],
+   "widgets": [
+    "Enforcement.Penalty_View.btnApprove"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Enforcement.ACT_Penalty_Cancel",
+   "type": "callMicroflow",
+   "params": {
+    "Penalty": "Inspections.Penalty"
+   },
+   "opIds": [
+    "HfDjgNYGrFiqHk3qEztLpA"
+   ],
+   "roles": [
+    "LegalOfficer"
+   ],
+   "widgets": [
+    "Enforcement.Penalty_View.btnCancelPenalty"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Enforcement.ACT_Penalty_ChangeForm",
+   "type": "callMicroflow",
+   "params": {
+    "Penalty": "Inspections.Penalty"
+   },
+   "opIds": [
+    "ow+qVv/joFuzZNz1KOTbPw"
+   ],
+   "roles": [
+    "LegalOfficer"
+   ],
+   "widgets": [
+    "Enforcement.Penalty_View.btnChange"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Enforcement.ACT_Penalty_Create",
+   "type": "callMicroflow",
+   "params": {
+    "Inspection": "Inspections.Inspection"
+   },
+   "opIds": [
+    "7rrhcSW2qVqES7lb+KBIbw"
+   ],
+   "roles": [
+    "LegalOfficer"
+   ],
+   "widgets": [
+    "Inspections.Inspection_View.createPenalty"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Enforcement.ACT_Penalty_Propose",
+   "type": "callMicroflow",
+   "params": {
+    "Penalty": "Inspections.Penalty"
+   },
+   "opIds": [
+    "hpKfTWgPyFi2TBNrF3N80A"
+   ],
+   "roles": [
+    "LegalOfficer"
+   ],
+   "widgets": [
+    "Enforcement.Penalty_View.btnPropose"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Enforcement.ACT_Penalty_ReturnForm",
+   "type": "callMicroflow",
+   "params": {
+    "Penalty": "Inspections.Penalty"
+   },
+   "opIds": [
+    "GE0KWFJd51qIw+JFuN2gJQ"
+   ],
+   "roles": [
+    "LegalOfficer",
+    "TeamLead"
+   ],
+   "widgets": [
+    "Enforcement.Penalty_View.btnReturn"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Enforcement.ACT_Penalty_Save",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Enforcement.PenaltyForm"
+   },
+   "opIds": [
+    "qG4IAoeTMFyZav/pJJWCwg"
+   ],
+   "roles": [
+    "LegalOfficer"
+   ],
+   "widgets": [
+    "Enforcement.Penalty_Edit.btnSave"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Enforcement.ACT_Penalty_Settle",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Enforcement.PenaltyForm"
+   },
+   "opIds": [
+    "4iteoThyXVudvpuuSrJvjg"
+   ],
+   "roles": [
+    "LegalOfficer"
+   ],
+   "widgets": [
+    "Enforcement.Penalty_Settle.btnSettle"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Enforcement.ACT_Penalty_SettleForm",
+   "type": "callMicroflow",
+   "params": {
+    "Penalty": "Inspections.Penalty"
+   },
+   "opIds": [
+    "ny0Q4L3qWFud5sY4vsPWlg"
+   ],
+   "roles": [
+    "LegalOfficer"
+   ],
+   "widgets": [
+    "Enforcement.Penalty_View.btnSettle"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Enforcement.ACT_Penalty_WithdrawForm",
+   "type": "callMicroflow",
+   "params": {
+    "Penalty": "Inspections.Penalty"
+   },
+   "opIds": [
+    "/N5mCplBhlWTsR4Um6JK+g"
+   ],
+   "roles": [
+    "LegalOfficer"
+   ],
+   "widgets": [
+    "Enforcement.Penalty_View.btnWithdraw"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Enforcement.ACT_Request_Open",
+   "type": "callMicroflow",
+   "params": {
+    "ExtensionRequest": "Inspections.ExtensionRequest"
+   },
+   "opIds": [
+    "7yRLa80aUVyW7ZoH0J+ENw"
+   ],
+   "roles": [
+    "TeamLead"
+   ],
+   "widgets": [
+    "Enforcement.Home.requests"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Inspections.ACT_Action_RejectForm",
+   "type": "callMicroflow",
+   "params": {
+    "CorrectiveAction": "Inspections.CorrectiveAction"
+   },
+   "opIds": [
+    "+lFqswodOFqemwC+GtsoYw"
+   ],
+   "roles": [
+    "Inspector",
+    "TeamLead"
+   ],
+   "widgets": [
+    "Inspections.Action_View.btnReject"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Inspections.ACT_Action_ReportForm",
+   "type": "callMicroflow",
+   "params": {
+    "CorrectiveAction": "Inspections.CorrectiveAction"
+   },
+   "opIds": [
+    "zi51SPgOV1S39vGWAl3waw"
+   ],
+   "roles": [
+    "BusinessContact"
+   ],
+   "widgets": [
+    "Inspections.Action_View.btnReportDone"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Inspections.ACT_Action_Verify",
+   "type": "callMicroflow",
+   "params": {
+    "CorrectiveAction": "Inspections.CorrectiveAction"
+   },
+   "opIds": [
+    "JI1kx4OtalOq8RiaQjpPVA"
+   ],
+   "roles": [
+    "Inspector",
+    "TeamLead"
+   ],
+   "widgets": [
+    "Inspections.Action_View.btnVerify"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Inspections.ACT_Answer_Compliant",
+   "type": "callMicroflow",
+   "params": {
+    "Answer": "Inspections.Answer"
+   },
+   "opIds": [
+    "Rd6rWMO9nl64VRnJ4YKBRw"
+   ],
+   "roles": [
+    "Inspector"
+   ],
+   "widgets": [
+    "Inspections.Inspection_View.ansOk"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Inspections.ACT_Answer_NonCompliant",
+   "type": "callMicroflow",
+   "params": {
+    "Answer": "Inspections.Answer"
+   },
+   "opIds": [
+    "Dr4Hff2H61yQDe4hUTpHmg"
+   ],
+   "roles": [
+    "Inspector"
+   ],
+   "widgets": [
+    "Inspections.Inspection_View.ansNo"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Inspections.ACT_Answer_NotApplicable",
+   "type": "callMicroflow",
+   "params": {
+    "Answer": "Inspections.Answer"
+   },
+   "opIds": [
+    "y4J4IcPGOV+mAfquhyNjdA"
+   ],
+   "roles": [
+    "Inspector"
+   ],
+   "widgets": [
+    "Inspections.Inspection_View.ansNa"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Inspections.ACT_Answer_SaveRemark",
+   "type": "callMicroflow",
+   "params": {
+    "Answer": "Inspections.Answer"
+   },
+   "opIds": [
+    "ctCoRJA+oVKRmpf6xo4czA"
+   ],
+   "roles": [
+    "Inspector"
+   ],
+   "widgets": [
+    "Inspections.Inspection_View.remarkBox"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Inspections.ACT_Checklist_Activate",
+   "type": "callMicroflow",
+   "params": {
+    "ChecklistVersion": "Inspections.ChecklistVersion"
+   },
+   "opIds": [
+    "Gs2/QSXyWFOk7NvcxQ2B1Q"
+   ],
+   "roles": [
+    "FoodAdministrator"
+   ],
+   "widgets": [
+    "Inspections.Checklist_View.btnActivate"
+   ],
+   "cases": [
+    "replay",
+    "race"
+   ]
+  },
+  {
+   "action": "Inspections.ACT_Checklist_StartDraft",
+   "type": "callMicroflow",
+   "params": {},
+   "opIds": [
+    "4blsk9Mb9Vu2XxcD5qQpHA"
+   ],
+   "roles": [
+    "FoodAdministrator"
+   ],
+   "widgets": [
+    "Inspections.Checklist_Overview.btnStartADraft"
+   ],
+   "cases": [
+    "open",
+    "race"
+   ]
+  },
+  {
+   "action": "Inspections.ACT_Extension_Grant",
+   "type": "callMicroflow",
+   "params": {
+    "CorrectiveAction": "Inspections.CorrectiveAction"
+   },
+   "opIds": [
+    "3q0nl8Ve4VKWuid8rrzh6A"
+   ],
+   "roles": [
+    "TeamLead"
+   ],
+   "widgets": [
+    "Inspections.Action_View.btnGrant"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Inspections.ACT_Extension_New",
+   "type": "callMicroflow",
+   "params": {
+    "CorrectiveAction": "Inspections.CorrectiveAction"
+   },
+   "opIds": [
+    "Zz4xVGQhoFqfUMYmZLtL6Q"
+   ],
+   "roles": [
+    "BusinessContact"
+   ],
+   "widgets": [
+    "Inspections.Action_View.btnAskForAnExtension"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Inspections.ACT_Extension_RefuseForm",
+   "type": "callMicroflow",
+   "params": {
+    "CorrectiveAction": "Inspections.CorrectiveAction"
+   },
+   "opIds": [
+    "vRBjqlMnNFG+OhYbNWyZuA"
+   ],
+   "roles": [
+    "TeamLead"
+   ],
+   "widgets": [
+    "Inspections.Action_View.btnRefuse"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Inspections.ACT_Extension_Send",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Inspections.ExtensionForm"
+   },
+   "opIds": [
+    "WNy0bQj0aVqBYqmA0YNqbg"
+   ],
+   "roles": [
+    "BusinessContact"
+   ],
+   "widgets": [
+    "Inspections.Extension_Ask.btnSendRequest"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Inspections.ACT_Inspection_Approve",
+   "type": "callMicroflow",
+   "params": {
+    "Inspection": "Inspections.Inspection"
+   },
+   "opIds": [
+    "Ei6YAEmXtVef8r7EEFty1A"
+   ],
+   "roles": [
+    "TeamLead"
+   ],
+   "widgets": [
+    "Inspections.Inspection_View.btnApprove"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Inspections.ACT_Inspection_CancelForm",
+   "type": "callMicroflow",
+   "params": {
+    "Inspection": "Inspections.Inspection"
+   },
+   "opIds": [
+    "rQhJ4MoA1l20jMR5fZ/G+g"
+   ],
+   "roles": [
+    "TeamLead"
+   ],
+   "widgets": [
+    "Inspections.Inspection_View.btnCancelInspection"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Inspections.ACT_Inspection_ReturnForm",
+   "type": "callMicroflow",
+   "params": {
+    "Inspection": "Inspections.Inspection"
+   },
+   "opIds": [
+    "uhjHHy48m12iAcZNOxPTOg"
+   ],
+   "roles": [
+    "TeamLead"
+   ],
+   "widgets": [
+    "Inspections.Inspection_View.btnReturn"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Inspections.ACT_Inspection_Start",
+   "type": "callMicroflow",
+   "params": {
+    "Inspection": "Inspections.Inspection"
+   },
+   "opIds": [
+    "t8zDmrKhmlWaBvQKigLmnA"
+   ],
+   "roles": [
+    "Inspector"
+   ],
+   "widgets": [
+    "Inspections.Inspection_View.btnStartInspection"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Inspections.ACT_Inspection_Submit",
+   "type": "callMicroflow",
+   "params": {
+    "Inspection": "Inspections.Inspection"
+   },
+   "opIds": [
+    "pRm9q+5hil2TpcK7nWYjeg"
+   ],
+   "roles": [
+    "Inspector"
+   ],
+   "widgets": [
+    "Inspections.Inspection_View.btnSubmit"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Inspections.ACT_Plan_Change",
+   "type": "callMicroflow",
+   "params": {
+    "Inspection": "Inspections.Inspection"
+   },
+   "opIds": [
+    "CI0b9CkF01KbFLENalaAXQ"
+   ],
+   "roles": [
+    "TeamLead"
+   ],
+   "widgets": [
+    "Inspections.Inspection_View.btnRescheduleOrAssign"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Inspections.ACT_Plan_ForEstablishment",
+   "type": "callMicroflow",
+   "params": {
+    "Establishment": "Core.Establishment"
+   },
+   "opIds": [
+    "5vhPEhNdZlm3+P6v5VsIcg"
+   ],
+   "roles": [
+    "TeamLead"
+   ],
+   "widgets": [
+    "Core.Establishment_View.planHere"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Inspections.ACT_Plan_New",
+   "type": "callMicroflow",
+   "params": {},
+   "opIds": [
+    "/c9+J95tyVeJ/T3ByQYgOA"
+   ],
+   "roles": [
+    "TeamLead"
+   ],
+   "widgets": [
+    "Inspections.Inspection_Overview.btnPlanInspection"
+   ],
+   "cases": [
+    "open"
+   ]
+  },
+  {
+   "action": "Inspections.ACT_Plan_Save",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Inspections.PlanForm"
+   },
+   "opIds": [
+    "wMocCI4R5V2V8LkJobi0bQ"
+   ],
+   "roles": [
+    "TeamLead"
+   ],
+   "widgets": [
+    "Inspections.Inspection_Plan.btnSave"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Inspections.ACT_Question_Change",
+   "type": "callMicroflow",
+   "params": {
+    "Question": "Inspections.Question"
+   },
+   "opIds": [
+    "t7mjKA7uCFK4RkxHUDQy5g"
+   ],
+   "roles": [
+    "FoodAdministrator"
+   ],
+   "widgets": [
+    "Inspections.Checklist_View.changeQuestion"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Inspections.ACT_Question_New",
+   "type": "callMicroflow",
+   "params": {
+    "ChecklistVersion": "Inspections.ChecklistVersion"
+   },
+   "opIds": [
+    "c5yFviDxAlu0QjP2H9sDSA"
+   ],
+   "roles": [
+    "FoodAdministrator"
+   ],
+   "widgets": [
+    "Inspections.Checklist_View.btnAddQuestion"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Inspections.ACT_Question_Remove",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Inspections.QuestionForm"
+   },
+   "opIds": [
+    "WsdR75+omVOptXx95Rn8mA"
+   ],
+   "roles": [
+    "FoodAdministrator"
+   ],
+   "widgets": [
+    "Inspections.Question_Edit.btnRemoveQuestion"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Inspections.ACT_Question_Save",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Inspections.QuestionForm"
+   },
+   "opIds": [
+    "XkH1WPOJ6VO1Ut3OPwKVLQ"
+   ],
+   "roles": [
+    "FoodAdministrator"
+   ],
+   "widgets": [
+    "Inspections.Question_Edit.btnSave"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Inspections.ACT_Reason_Confirm",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Inspections.ReasonForm"
+   },
+   "opIds": [
+    "N/qDmBMeVl6ACK27pvuwtg"
+   ],
+   "roles": [
+    "BusinessContact",
+    "Inspector",
+    "TeamLead"
+   ],
+   "widgets": [
+    "Inspections.Reason_Popup.btnConfirm"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Inspections.ACT_Sample_CancelForm",
+   "type": "callMicroflow",
+   "params": {
+    "Sample": "Inspections.Sample"
+   },
+   "opIds": [
+    "gB8RewDQhVifmr+goP36MQ"
+   ],
+   "roles": [
+    "Inspector",
+    "TeamLead"
+   ],
+   "widgets": [
+    "Inspections.Sample_View.btnCancelSample"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Inspections.ACT_Sample_Correct",
+   "type": "callMicroflow",
+   "params": {
+    "Sample": "Inspections.Sample"
+   },
+   "opIds": [
+    "77yXdEY3vF2rczee2jb4ag"
+   ],
+   "roles": [
+    "Inspector"
+   ],
+   "widgets": [
+    "Inspections.Sample_View.btnCorrect"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Inspections.ACT_Sample_HandIn",
+   "type": "callMicroflow",
+   "params": {
+    "Sample": "Inspections.Sample",
+    "View": "Inspections.SampleView"
+   },
+   "opIds": [
+    "NQ/uTsUDrlK29TYnHuXhrA"
+   ],
+   "roles": [
+    "Inspector",
+    "TeamLead"
+   ],
+   "widgets": [
+    "Inspections.Sample_View.btnHandIn",
+    "Inspections.Sample_View.btnHandInAgain"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Inspections.ACT_Sample_New",
+   "type": "callMicroflow",
+   "params": {
+    "Inspection": "Inspections.Inspection"
+   },
+   "opIds": [
+    "ambS+pfJY1amsTNVaC8JwQ"
+   ],
+   "roles": [
+    "Inspector"
+   ],
+   "widgets": [
+    "Inspections.Inspection_View.btnAddSample"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Inspections.ACT_Sample_Save",
+   "type": "callMicroflow",
+   "params": {
+    "Form": "Inspections.SampleForm"
+   },
+   "opIds": [
+    "jK5Ju5flnFKRYqr6yx9Cqw"
+   ],
+   "roles": [
+    "Inspector"
+   ],
+   "widgets": [
+    "Inspections.Sample_Edit.btnSave"
+   ],
+   "cases": [
+    "replay"
+   ]
+  },
+  {
+   "action": "Inspections.ACT_Sync",
+   "type": "callMicroflow",
+   "params": {},
+   "opIds": [
+    "5eLkn6eDb1mNKMmCPx2DJw"
+   ],
+   "roles": [
+    "FoodAdministrator",
+    "Inspector",
+    "TeamLead"
+   ],
+   "widgets": [
+    "Inspections.LabLog_Overview.btnSynchroniseWithLaboratory",
+    "Inspections.Sample_View.btnSynchroniseWithLaboratory"
+   ],
+   "cases": [
+    "open"
+   ]
+  }
+ ],
+ "invariants": [
+  {
+   "id": "INV-1",
+   "rule": "An establishment has at most one inspection that is Planned, In progress or Submitted (BR-10)",
+   "kind": "custom",
+   "entity": "Inspections.Inspection",
+   "attribute": null,
+   "min": null,
+   "max": null,
+   "where": null,
+   "per": null,
+   "ownerAttribute": null,
+   "ownerRoles": [],
+   "finalStates": [],
+   "writeActions": [
+    {
+     "action": "Inspections.ACT_Plan_Save",
+     "effect": "delta"
+    },
+    {
+     "action": "Inspections.ACT_Inspection_Approve",
+     "effect": "delta"
+    },
+    {
+     "action": "Enforcement.ACT_Daily_Run",
+     "effect": "delta"
+    }
+   ],
+   "decision": null,
+   "brd": "F002-inspections.brd.json"
+  },
+  {
+   "id": "INV-2",
+   "rule": "At most one checklist version is Active",
+   "kind": "unique",
+   "entity": "Inspections.ChecklistVersion",
+   "attribute": null,
+   "min": null,
+   "max": null,
+   "where": {
+    "State": "Active"
+   },
+   "per": null,
+   "ownerAttribute": null,
+   "ownerRoles": [],
+   "finalStates": [],
+   "writeActions": [
+    {
+     "action": "Inspections.ACT_Checklist_Activate",
+     "effect": "delta"
+    }
+   ],
+   "decision": null,
+   "brd": "F002-inspections.brd.json"
+  },
+  {
+   "id": "INV-3",
+   "rule": "At most one checklist version is a Draft",
+   "kind": "unique",
+   "entity": "Inspections.ChecklistVersion",
+   "attribute": null,
+   "min": null,
+   "max": null,
+   "where": {
+    "State": "Draft"
+   },
+   "per": null,
+   "ownerAttribute": null,
+   "ownerRoles": [],
+   "finalStates": [],
+   "writeActions": [
+    {
+     "action": "Inspections.ACT_Checklist_StartDraft",
+     "effect": "delta"
+    }
+   ],
+   "decision": null,
+   "brd": "F002-inspections.brd.json"
+  },
+  {
+   "id": "INV-4",
+   "rule": "A sample is handed in once per press; every call for one hand-in carries one request id (BR-51)",
+   "kind": "custom",
+   "entity": "Inspections.Sample",
+   "attribute": null,
+   "min": null,
+   "max": null,
+   "where": null,
+   "per": null,
+   "ownerAttribute": null,
+   "ownerRoles": [],
+   "finalStates": [],
+   "writeActions": [
+    {
+     "action": "Inspections.ACT_Sample_HandIn",
+     "effect": "delta"
+    }
+   ],
+   "decision": null,
+   "brd": "F003-laboratory.brd.json"
+  },
+  {
+   "id": "INV-5",
+   "rule": "An inspection has at most one penalty that is not Cancelled",
+   "kind": "custom",
+   "entity": "Inspections.Penalty",
+   "attribute": null,
+   "min": null,
+   "max": null,
+   "where": null,
+   "per": null,
+   "ownerAttribute": null,
+   "ownerRoles": [],
+   "finalStates": [],
+   "writeActions": [
+    {
+     "action": "Enforcement.ACT_Penalty_Create",
+     "effect": "delta"
+    }
+   ],
+   "decision": null,
+   "brd": "F005-penalties.brd.json"
+  },
+  {
+   "id": "INV-6",
+   "rule": "A Settled or Cancelled penalty never changes",
+   "kind": "final-state",
+   "entity": "Inspections.Penalty",
+   "attribute": null,
+   "min": null,
+   "max": null,
+   "where": null,
+   "per": null,
+   "ownerAttribute": null,
+   "ownerRoles": [],
+   "finalStates": [
+    "Settled",
+    "Cancelled"
+   ],
+   "writeActions": [
+    {
+     "action": "Enforcement.ACT_Penalty_Settle",
+     "effect": "delta"
+    }
+   ],
+   "decision": null,
+   "brd": "F005-penalties.brd.json"
+  }
+ ],
+ "decisionsNeeded": [],
+ "advisories": [],
+ "brdProblems": [],
+ "skipModules": [
+  "Administration",
+  "Atlas_Core",
+  "Atlas_Web_Content",
+  "CommunityCommons",
+  "DataWidgets",
+  "Encryption",
+  "FeedbackModule",
+  "NanoflowCommons",
+  "System",
+  "WebActions"
+ ],
+ "operations": {
+  "2YYN6SLUxFWwDJ2GTlvojQ": {
+   "t": "retrieveByMicroflow",
+   "name": "Inspections.DS_SampleView",
+   "params": {
+    "Sample": "Inspections.Sample"
+   },
+   "widget": "Inspections.Sample_View.sampleView",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "D/lOcSsSXF6b4DTVqYSItA": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Core.Establishment_Overview.establishmentGrid",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "wMocCI4R5V2V8LkJobi0bQ": {
+   "t": "callMicroflow",
+   "name": "Inspections.ACT_Plan_Save",
+   "params": {
+    "Form": "Inspections.PlanForm"
+   },
+   "widget": "Inspections.Inspection_Plan.btnSave",
+   "roles": [
+    "TeamLead"
+   ]
+  },
+  "2usRKO9XsF+NetG+jcrk9g": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Enforcement.Home.myActions",
+   "roles": [
+    "Inspector"
+   ]
+  },
+  "/N5mCplBhlWTsR4Um6JK+g": {
+   "t": "callMicroflow",
+   "name": "Enforcement.ACT_Penalty_WithdrawForm",
+   "params": {
+    "Penalty": "Inspections.Penalty"
+   },
+   "widget": "Enforcement.Penalty_View.btnWithdraw",
+   "roles": [
+    "LegalOfficer"
+   ]
+  },
+  "ow+qVv/joFuzZNz1KOTbPw": {
+   "t": "callMicroflow",
+   "name": "Enforcement.ACT_Penalty_ChangeForm",
+   "params": {
+    "Penalty": "Inspections.Penalty"
+   },
+   "widget": "Enforcement.Penalty_View.btnChange",
+   "roles": [
+    "LegalOfficer"
+   ]
+  },
+  "ME0M+ik+tFuHsaHyBqTjLg": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {
+    "ChecklistVersion": "Inspections.ChecklistVersion"
+   },
+   "widget": "Inspections.Checklist_View.editGrid",
+   "roles": [
+    "FoodAdministrator"
+   ]
+  },
+  "+A4Rrmt78l623LXt1MSZFw": {
+   "t": "retrieveByMicroflow",
+   "name": "Inspections.DS_ChecklistVersion_Now",
+   "params": {
+    "ChecklistVersion": "Inspections.ChecklistVersion"
+   },
+   "widget": "Inspections.Checklist_View.versionData",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "t7mjKA7uCFK4RkxHUDQy5g": {
+   "t": "callMicroflow",
+   "name": "Inspections.ACT_Question_Change",
+   "params": {
+    "Question": "Inspections.Question"
+   },
+   "widget": "Inspections.Checklist_View.changeQuestion",
+   "roles": [
+    "FoodAdministrator"
+   ]
+  },
+  "HOGJWKkIGlm28sRI890FwA": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Administration.Account_Edit.comboBox3",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "qo99/fTx7FCULNYshHSGSw": {
+   "t": "callMicroflow",
+   "name": "Core.ACT_Settings_Save",
+   "params": {
+    "Form": "Core.SettingsForm"
+   },
+   "widget": "Core.Admin_Settings.btnSaveSettings",
+   "roles": [
+    "FoodAdministrator"
+   ]
+  },
+  "nSWiSd5rYlKRlOgkzIbRsw": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Enforcement.Home.submitted",
+   "roles": [
+    "TeamLead"
+   ]
+  },
+  "RWXZaqlK+VmeW+15IWvfMQ": {
+   "t": "rollback",
+   "name": "rollback:",
+   "params": {
+    "Objects": "[]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "NACnmZFMFVWRbRB1sWmRLA": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {
+    "Inspection": "Inspections.Inspection"
+   },
+   "widget": "Inspections.Inspection_View.answerReadList",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "Quj1Ndt3OF2ip/uZnKGd3g": {
+   "t": "rollback",
+   "name": "rollback:",
+   "params": {
+    "Objects": "[]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "dPmm79ynL1OSfi6PxCfxwg": {
+   "t": "retrieveByMicroflow",
+   "name": "Enforcement.DS_HomeView",
+   "params": {},
+   "widget": "Enforcement.Home.homeView",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "b7wENIk7eFCBIIMKayhdWA": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Administration.Account_New.comboBox1",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "mDx7Pxx6rF6ABkAUs8mpzQ": {
+   "t": "retrieveByMicroflow",
+   "name": "Core.DS_HolidayForm",
+   "params": {},
+   "widget": "Core.Holiday_Overview.holidayForm",
+   "roles": [
+    "FoodAdministrator"
+   ]
+  },
+  "Z6+GW4HD81ax7ASIU0ZRCw": {
+   "t": "retrieveByMicroflow",
+   "name": "Enforcement.DS_PenaltyView",
+   "params": {
+    "Penalty": "Inspections.Penalty"
+   },
+   "widget": "Enforcement.Penalty_View.formulaView",
+   "roles": [
+    "Auditor",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "Rd6rWMO9nl64VRnJ4YKBRw": {
+   "t": "callMicroflow",
+   "name": "Inspections.ACT_Answer_Compliant",
+   "params": {
+    "Answer": "Inspections.Answer"
+   },
+   "widget": "Inspections.Inspection_View.ansOk",
+   "roles": [
+    "Inspector"
+   ]
+  },
+  "HfDjgNYGrFiqHk3qEztLpA": {
+   "t": "callMicroflow",
+   "name": "Enforcement.ACT_Penalty_Cancel",
+   "params": {
+    "Penalty": "Inspections.Penalty"
+   },
+   "widget": "Enforcement.Penalty_View.btnCancelPenalty",
+   "roles": [
+    "LegalOfficer"
+   ]
+  },
+  "GGc1CtYJuFCqhQE6ZF7H/w": {
+   "t": "rollback",
+   "name": "rollback:Inspections.ReasonForm",
+   "params": {
+    "Objects": "[Inspections.ReasonForm]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "0TJdSavWXV6dg7pIgE7brA": {
+   "t": "callMicroflow",
+   "name": "Enforcement.ACT_PenaltyReason_Confirm",
+   "params": {
+    "Form": "Inspections.ReasonForm"
+   },
+   "widget": "Inspections.Reason_Popup.confirmPenalty",
+   "roles": [
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "XESFZPkRQFOHVIPNdaW6wA": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {
+    "Inspection": "Inspections.Inspection"
+   },
+   "widget": "Inspections.Inspection_View.actionGrid",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "jzt3WmisPFGpjew8zER/zQ": {
+   "t": "retrieveByMicroflow",
+   "name": "Enforcement.DS_PenaltyView",
+   "params": {
+    "Penalty": "Inspections.Penalty"
+   },
+   "widget": "Enforcement.Penalty_View.penaltyView",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "Dr4Hff2H61yQDe4hUTpHmg": {
+   "t": "callMicroflow",
+   "name": "Inspections.ACT_Answer_NonCompliant",
+   "params": {
+    "Answer": "Inspections.Answer"
+   },
+   "widget": "Inspections.Inspection_View.ansNo",
+   "roles": [
+    "Inspector"
+   ]
+  },
+  "NJaA1x9x7FqCcF6qS9bN1Q": {
+   "t": "rollback",
+   "name": "rollback:",
+   "params": {
+    "Objects": "[]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "H+kkyQulmFWuShw4vNH/kg": {
+   "t": "rollback",
+   "name": "rollback:",
+   "params": {
+    "Objects": "[]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "pRutsjwvSVu5GxWJ0KKOrA": {
+   "t": "callMicroflow",
+   "name": "FeedbackModule.VAL_Feedback",
+   "params": {
+    "Feedback": "FeedbackModule.Feedback"
+   },
+   "widget": "FeedbackModule.ShareFeedback.layoutGrid1",
+   "roles": [
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "Mvrb1bSZsF6X9CVxx2s2Rw": {
+   "t": "rollback",
+   "name": "rollback:Inspections.Penalty",
+   "params": {
+    "Objects": "[Inspections.Penalty]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "rQhJ4MoA1l20jMR5fZ/G+g": {
+   "t": "callMicroflow",
+   "name": "Inspections.ACT_Inspection_CancelForm",
+   "params": {
+    "Inspection": "Inspections.Inspection"
+   },
+   "widget": "Inspections.Inspection_View.btnCancelInspection",
+   "roles": [
+    "TeamLead"
+   ]
+  },
+  "NWSjn5qtvViQeI3LZCKsCQ": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Administration.ScheduledEvents.dataGrid21",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "CI0b9CkF01KbFLENalaAXQ": {
+   "t": "callMicroflow",
+   "name": "Inspections.ACT_Plan_Change",
+   "params": {
+    "Inspection": "Inspections.Inspection"
+   },
+   "widget": "Inspections.Inspection_View.btnRescheduleOrAssign",
+   "roles": [
+    "TeamLead"
+   ]
+  },
+  "7yRLa80aUVyW7ZoH0J+ENw": {
+   "t": "callMicroflow",
+   "name": "Enforcement.ACT_Request_Open",
+   "params": {
+    "ExtensionRequest": "Inspections.ExtensionRequest"
+   },
+   "widget": "Enforcement.Home.requests",
+   "roles": [
+    "TeamLead"
+   ]
+  },
+  "7cNFRwt791SyCJMaHWvEYg": {
+   "t": "rollback",
+   "name": "rollback:Administration.Account",
+   "params": {
+    "Objects": "[Administration.Account]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "PU0WYuIuI1mc41jtHX6JQw": {
+   "t": "callMicroflow",
+   "name": "Administration.ShowMyPasswordForm",
+   "params": {
+    "Account": "Administration.Account"
+   },
+   "widget": "Administration.MyAccount.microflowTrigger1",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "+lFqswodOFqemwC+GtsoYw": {
+   "t": "callMicroflow",
+   "name": "Inspections.ACT_Action_RejectForm",
+   "params": {
+    "CorrectiveAction": "Inspections.CorrectiveAction"
+   },
+   "widget": "Inspections.Action_View.btnReject",
+   "roles": [
+    "Inspector",
+    "TeamLead"
+   ]
+  },
+  "wbYpc48/olemN7hgVug1tg": {
+   "t": "rollback",
+   "name": "rollback:Administration.Account",
+   "params": {
+    "Objects": "[Administration.Account]"
+   },
+   "widget": "Administration.Account_Edit.cancelButton1",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "bIt3E103C1SScoYfe84Q8g": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Inspections.MyEstablishments.establishmentList",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "mZ7+b3rO4V2TmKhZ3fpnzQ": {
+   "t": "retrieveByMicroflow",
+   "name": "Enforcement.DS_DailyRun",
+   "params": {},
+   "widget": "Enforcement.DailyProcessing.runView",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "y4J4IcPGOV+mAfquhyNjdA": {
+   "t": "callMicroflow",
+   "name": "Inspections.ACT_Answer_NotApplicable",
+   "params": {
+    "Answer": "Inspections.Answer"
+   },
+   "widget": "Inspections.Inspection_View.ansNa",
+   "roles": [
+    "Inspector"
+   ]
+  },
+  "LLEdQWtyWFapeBOzAzul+g": {
+   "t": "rollback",
+   "name": "rollback:Core.Establishment",
+   "params": {
+    "Objects": "[Core.Establishment]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "Zz4xVGQhoFqfUMYmZLtL6Q": {
+   "t": "callMicroflow",
+   "name": "Inspections.ACT_Extension_New",
+   "params": {
+    "CorrectiveAction": "Inspections.CorrectiveAction"
+   },
+   "widget": "Inspections.Action_View.btnAskForAnExtension",
+   "roles": [
+    "BusinessContact"
+   ]
+  },
+  "lZywdYoOwFOMxv60rGiOdQ": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Inspections.Inspection_Plan.establishmentBox",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "9w+jVKypHlWejdzb7MI8iw": {
+   "t": "rollback",
+   "name": "rollback:",
+   "params": {
+    "Objects": "[]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "4ajmkeepd1SvkakqKiMMuw": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Administration.Account_New.comboBox3",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "6p49HgZnfl+WcJszXG8Wrw": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Inspections.LabLog_Overview.logGrid",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "tuVPMqYnoVSKtPFrQIRk0g": {
+   "t": "callMicroflow",
+   "name": "Core.ACT_Establishment_New",
+   "params": {},
+   "widget": "Core.Establishment_Overview.btnNewEstablishment",
+   "roles": [
+    "TeamLead"
+   ]
+  },
+  "ZKTh0/ZLJluAHBPZzvJ4pQ": {
+   "t": "rollback",
+   "name": "rollback:Inspections.InspectionView",
+   "params": {
+    "Objects": "[Inspections.InspectionView]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "l24QhdFoaVCuxwwnM4Z+mA": {
+   "t": "rollback",
+   "name": "rollback:Enforcement.PenaltyForm",
+   "params": {
+    "Objects": "[Enforcement.PenaltyForm]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "TSh/kfI3hF+8STijqiZnTQ": {
+   "t": "rollback",
+   "name": "rollback:Enforcement.HomeView",
+   "params": {
+    "Objects": "[Enforcement.HomeView]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "JSyHtAU0dlqyHoXLdK6G0Q": {
+   "t": "rollback",
+   "name": "rollback:",
+   "params": {
+    "Objects": "[]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "XqdOnlz6iFGU1/CcsYDYIg": {
+   "t": "callMicroflow",
+   "name": "Administration.ChangeMyPassword",
+   "params": {
+    "AccountPasswordData": "Administration.AccountPasswordData"
+   },
+   "widget": "Administration.ChangeMyPasswordForm.microflowButton1",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "DYXmbQUolFK2HuFiQOj4vA": {
+   "t": "callMicroflow",
+   "name": "Core.ACT_Establishment_Change",
+   "params": {
+    "Establishment": "Core.Establishment"
+   },
+   "widget": "Core.Establishment_View.btnChange",
+   "roles": [
+    "TeamLead"
+   ]
+  },
+  "AebKik2M1VWZ374xyLkGxg": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {
+    "CurrentObject": "Inspections.ActionView"
+   },
+   "widget": "Inspections.Action_View.requestView",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "yhAMwPxiPFOxegVbjo1NVw": {
+   "t": "retrieveByMicroflow",
+   "name": "Inspections.DS_ActionView",
+   "params": {
+    "CorrectiveAction": "Inspections.CorrectiveAction"
+   },
+   "widget": "Inspections.Action_View.actionView",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "SqwE580Y8F+fRnfWqW/GZg": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Enforcement.Home.myInspections",
+   "roles": [
+    "Inspector"
+   ]
+  },
+  "LQRHHIpPIFWHW1l+zw4Ypw": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Enforcement.Home.drafts",
+   "roles": [
+    "LegalOfficer"
+   ]
+  },
+  "mmHcZCLG2FejEyX/REr5Xg": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {
+    "Inspection": "Inspections.Inspection"
+   },
+   "widget": "Inspections.Inspection_View.penalty",
+   "roles": [
+    "Auditor",
+    "BusinessContact",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "3q0nl8Ve4VKWuid8rrzh6A": {
+   "t": "callMicroflow",
+   "name": "Inspections.ACT_Extension_Grant",
+   "params": {
+    "CorrectiveAction": "Inspections.CorrectiveAction"
+   },
+   "widget": "Inspections.Action_View.btnGrant",
+   "roles": [
+    "TeamLead"
+   ]
+  },
+  "mXukd1wApF67/r9IRFBgsA": {
+   "t": "rollback",
+   "name": "rollback:",
+   "params": {
+    "Objects": "[]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "D0mMHMkNY1yRPsmgSU4vag": {
+   "t": "rollback",
+   "name": "rollback:Core.EstablishmentForm",
+   "params": {
+    "Objects": "[Core.EstablishmentForm]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "O0ITpthyO1KYL+a7GS4kaQ": {
+   "t": "rollback",
+   "name": "rollback:Core.ContactLinkForm",
+   "params": {
+    "Objects": "[Core.ContactLinkForm]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "GZqFcUISvl+GjVsC04xOoA": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {
+    "CurrentObject": "Core.Establishment"
+   },
+   "widget": "Inspections.MyEstablishments.resultList",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "jK5Ju5flnFKRYqr6yx9Cqw": {
+   "t": "callMicroflow",
+   "name": "Inspections.ACT_Sample_Save",
+   "params": {
+    "Form": "Inspections.SampleForm"
+   },
+   "widget": "Inspections.Sample_Edit.btnSave",
+   "roles": [
+    "Inspector"
+   ]
+  },
+  "kvp3vo6LIF6APyvXbUuKow": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Atlas_Core.LanguageSelectorWidget.languageSelector1",
+   "roles": []
+  },
+  "gB8RewDQhVifmr+goP36MQ": {
+   "t": "callMicroflow",
+   "name": "Inspections.ACT_Sample_CancelForm",
+   "params": {
+    "Sample": "Inspections.Sample"
+   },
+   "widget": "Inspections.Sample_View.btnCancelSample",
+   "roles": [
+    "Inspector",
+    "TeamLead"
+   ]
+  },
+  "JI1kx4OtalOq8RiaQjpPVA": {
+   "t": "callMicroflow",
+   "name": "Inspections.ACT_Action_Verify",
+   "params": {
+    "CorrectiveAction": "Inspections.CorrectiveAction"
+   },
+   "widget": "Inspections.Action_View.btnVerify",
+   "roles": [
+    "Inspector",
+    "TeamLead"
+   ]
+  },
+  "HFITIyppgF6yE1UjEE4Llg": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Inspections.Inspection_Overview.inspectionGrid",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "2vf/zyFVR1i5g4wzvNva/A": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Inspections.Action_Overview.actionGrid",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "3fhMajirwFG2PlY0znErEg": {
+   "t": "callMicroflow",
+   "name": "Core.ACT_Conflict_End",
+   "params": {
+    "Form": "Core.ConflictForm"
+   },
+   "widget": "Core.Conflict_End.btnEndConflict",
+   "roles": [
+    "FoodAdministrator"
+   ]
+  },
+  "plkBbtgd61CFOgJL41DQQw": {
+   "t": "retrieveByMicroflow",
+   "name": "Inspections.DS_Inspection_Now",
+   "params": {
+    "Inspection": "Inspections.Inspection"
+   },
+   "widget": "Inspections.Inspection_View.detailView",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "Hld5qkCfiFuPjN3myNa/5g": {
+   "t": "commit",
+   "name": "commit:Administration.Account",
+   "params": {
+    "Objects": "[Administration.Account]"
+   },
+   "widget": "Administration.Account_Edit.saveButton1",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "E1BSuzkYAFGteS1F9GA1Aw": {
+   "t": "callMicroflow",
+   "name": "Administration.SaveNewAccount",
+   "params": {
+    "AccountPasswordData": "Administration.AccountPasswordData"
+   },
+   "widget": "Administration.Account_New.microflowButton1",
+   "roles": [
+    "Administrator"
+   ]
+  },
+  "XoAHpe6gTFGhnQzt5MY9uw": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {
+    "Inspection": "Inspections.Inspection"
+   },
+   "widget": "Inspections.Inspection_View.sampleGrid",
+   "roles": [
+    "Auditor",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "ZEn04xlcHVqXAiH52ZzCmQ": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Atlas_Core.LanguageSelectorWidget.languageSelector1",
+   "roles": []
+  },
+  "cXtAaUxw41mtKVLNigPRXg": {
+   "t": "rollback",
+   "name": "rollback:",
+   "params": {
+    "Objects": "[]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "8LsZIbl/t1amOGuraBzfjA": {
+   "t": "rollback",
+   "name": "rollback:Administration.AccountPasswordData",
+   "params": {
+    "Objects": "[Administration.AccountPasswordData]"
+   },
+   "widget": "Administration.ChangePasswordForm.cancelButton1",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "UMnUA6e8klCHn7hWUjNsbA": {
+   "t": "rollback",
+   "name": "rollback:Inspections.SampleForm",
+   "params": {
+    "Objects": "[Inspections.SampleForm]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "jeckon149FSMadSzzhfzsw": {
+   "t": "callMicroflow",
+   "name": "Enforcement.ACT_Export",
+   "params": {
+    "ExportFilter": "Enforcement.ExportFilter"
+   },
+   "widget": "Inspections.Inspection_Overview.exportCsv",
+   "roles": [
+    "Auditor",
+    "TeamLead"
+   ]
+  },
+  "H0srO872SVOEuVH9WkF97Q": {
+   "t": "callMicroflow",
+   "name": "FeedbackModule.PopulateUserAttributes",
+   "params": {
+    "Feedback": "FeedbackModule.Feedback"
+   },
+   "widget": "",
+   "roles": [
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "JpmzY+kdFFe0ltnrF1Z1Ew": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Core.Audit_Overview.auditGrid",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "8TUvfbNXFle3HQJlRxmk0g": {
+   "t": "callMicroflow",
+   "name": "Core.ACT_ContactLink_New",
+   "params": {
+    "Establishment": "Core.Establishment"
+   },
+   "widget": "Core.Establishment_View.btnLinkAContact",
+   "roles": [
+    "FoodAdministrator"
+   ]
+  },
+  "TXiLcM+uN1ucjvC2j3aoNQ": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Enforcement.Home.proposed",
+   "roles": [
+    "LegalOfficer"
+   ]
+  },
+  "Png14W6dzVGIyKHkAQ7R+g": {
+   "t": "rollback",
+   "name": "rollback:Administration.AccountPasswordData",
+   "params": {
+    "Objects": "[Administration.AccountPasswordData]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "4blsk9Mb9Vu2XxcD5qQpHA": {
+   "t": "callMicroflow",
+   "name": "Inspections.ACT_Checklist_StartDraft",
+   "params": {},
+   "widget": "Inspections.Checklist_Overview.btnStartADraft",
+   "roles": [
+    "FoodAdministrator"
+   ]
+  },
+  "6JnNT01IIF+5OgaMv00a/Q": {
+   "t": "rollback",
+   "name": "rollback:Core.ConflictForm",
+   "params": {
+    "Objects": "[Core.ConflictForm]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "uhjHHy48m12iAcZNOxPTOg": {
+   "t": "callMicroflow",
+   "name": "Inspections.ACT_Inspection_ReturnForm",
+   "params": {
+    "Inspection": "Inspections.Inspection"
+   },
+   "widget": "Inspections.Inspection_View.btnReturn",
+   "roles": [
+    "TeamLead"
+   ]
+  },
+  "N/qDmBMeVl6ACK27pvuwtg": {
+   "t": "callMicroflow",
+   "name": "Inspections.ACT_Reason_Confirm",
+   "params": {
+    "Form": "Inspections.ReasonForm"
+   },
+   "widget": "Inspections.Reason_Popup.btnConfirm",
+   "roles": [
+    "BusinessContact",
+    "Inspector",
+    "TeamLead"
+   ]
+  },
+  "IpMJ7oPbvV+YhjtsRy5VoA": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Administration.ActiveSessions.dataGrid21",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "huDTUSgVxlCn3wqaC5rxdg": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Enforcement.Home.requests",
+   "roles": [
+    "TeamLead"
+   ]
+  },
+  "wLn/L4NUilu5ZQEkVpZLcg": {
+   "t": "rollback",
+   "name": "rollback:Administration.AccountPasswordData",
+   "params": {
+    "Objects": "[Administration.AccountPasswordData]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "U2HEdbpQW1KA0W+DCIalRA": {
+   "t": "commit",
+   "name": "commit:FeedbackModule.Feedback",
+   "params": {
+    "Objects": "[FeedbackModule.Feedback]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "WNy0bQj0aVqBYqmA0YNqbg": {
+   "t": "callMicroflow",
+   "name": "Inspections.ACT_Extension_Send",
+   "params": {
+    "Form": "Inspections.ExtensionForm"
+   },
+   "widget": "Inspections.Extension_Ask.btnSendRequest",
+   "roles": [
+    "BusinessContact"
+   ]
+  },
+  "4qSlhcbGgla1cN0rSrtLYw": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {
+    "Establishment": "Core.Establishment"
+   },
+   "widget": "Core.Establishment_View.inspections",
+   "roles": [
+    "Auditor",
+    "BusinessContact",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "ambS+pfJY1amsTNVaC8JwQ": {
+   "t": "callMicroflow",
+   "name": "Inspections.ACT_Sample_New",
+   "params": {
+    "Inspection": "Inspections.Inspection"
+   },
+   "widget": "Inspections.Inspection_View.btnAddSample",
+   "roles": [
+    "Inspector"
+   ]
+  },
+  "vf+WABz8916ZnHH9scc87A": {
+   "t": "delete",
+   "name": "delete:System.Session",
+   "params": {
+    "Objects": "[System.Session]"
+   },
+   "widget": "Administration.ActiveSessions.actionButton1",
+   "roles": [
+    "Administrator"
+   ]
+  },
+  "JdWn5qvhA1OvbG3w2LfbUg": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Administration.Account_Edit.comboBox4",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "4iteoThyXVudvpuuSrJvjg": {
+   "t": "callMicroflow",
+   "name": "Enforcement.ACT_Penalty_Settle",
+   "params": {
+    "Form": "Enforcement.PenaltyForm"
+   },
+   "widget": "Enforcement.Penalty_Settle.btnSettle",
+   "roles": [
+    "LegalOfficer"
+   ]
+  },
+  "qwJFyfYVI1KK9DHzIMVGfQ": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Administration.Account_New.comboBox2",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "7L15el9sgFOY5SQlGE4DIw": {
+   "t": "rollback",
+   "name": "rollback:Inspections.ChecklistVersion",
+   "params": {
+    "Objects": "[Inspections.ChecklistVersion]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "0OzYX8v7rVuQKxCYrIDpkQ": {
+   "t": "callMicroflow",
+   "name": "Administration.ShowPasswordForm",
+   "params": {
+    "Account": "Administration.Account"
+   },
+   "widget": "Administration.Account_Edit.microflowTrigger1",
+   "roles": [
+    "Administrator"
+   ]
+  },
+  "Ve68XhjCzluRzRN+jxhuoQ": {
+   "t": "callMicroflow",
+   "name": "FeedbackModule.SUB_Feedback_SendToServer",
+   "params": {
+    "Feedback": "FeedbackModule.Feedback"
+   },
+   "widget": "FeedbackModule.ShareFeedback.layoutGrid1",
+   "roles": [
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "oiL4MfJrtFar1SWZEjZfNw": {
+   "t": "retrieveByMicroflow",
+   "name": "Core.DS_EstablishmentFlags",
+   "params": {
+    "Establishment": "Core.Establishment"
+   },
+   "widget": "Core.Establishment_View.flagsMain",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "1sT+ME2TFlaeMvJvFsSaBA": {
+   "t": "callMicroflow",
+   "name": "Enforcement.ACT_Daily_Run",
+   "params": {
+    "DailyRun": "Enforcement.DailyRun"
+   },
+   "widget": "Enforcement.DailyProcessing.btnRunDailyProcessing",
+   "roles": [
+    "FoodAdministrator"
+   ]
+  },
+  "6OyZVSVHcli8fXnp3Dv69g": {
+   "t": "rollback",
+   "name": "rollback:Inspections.QuestionForm",
+   "params": {
+    "Objects": "[Inspections.QuestionForm]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "yJ9jcttV8FeZgc+9nudarg": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {
+    "CurrentObject": "Administration.AccountPasswordData"
+   },
+   "widget": "Administration.Account_New.dataView1",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "kQn2XTSy612/YIhpPl/1fw": {
+   "t": "rollback",
+   "name": "rollback:Inspections.ChecklistView",
+   "params": {
+    "Objects": "[Inspections.ChecklistView]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "D1qq0UG/1FW6P5x3CinU/g": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {
+    "Establishment": "Core.Establishment"
+   },
+   "widget": "Core.Establishment_View.contactGrid",
+   "roles": [
+    "Auditor",
+    "FoodAdministrator",
+    "TeamLead"
+   ]
+  },
+  "xi94IAAvIl+pWHzBVv38iA": {
+   "t": "rollback",
+   "name": "rollback:Inspections.PlanForm",
+   "params": {
+    "Objects": "[Inspections.PlanForm]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "K1KGneTrEFaM6pJYR0/uqg": {
+   "t": "rollback",
+   "name": "rollback:Administration.Account",
+   "params": {
+    "Objects": "[Administration.Account]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "FU+/wr/TjVSawmRNFyHLbA": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Inspections.Inspection_Plan.inspectorBox",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "hpKfTWgPyFi2TBNrF3N80A": {
+   "t": "callMicroflow",
+   "name": "Enforcement.ACT_Penalty_Propose",
+   "params": {
+    "Penalty": "Inspections.Penalty"
+   },
+   "widget": "Enforcement.Penalty_View.btnPropose",
+   "roles": [
+    "LegalOfficer"
+   ]
+  },
+  "80zC7BahuFq0tImSCWeu/A": {
+   "t": "rollback",
+   "name": "rollback:Core.ConflictForm",
+   "params": {
+    "Objects": "[Core.ConflictForm]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "cH+HyXXTKF+GnHRc8Y04+A": {
+   "t": "commit",
+   "name": "commit:FeedbackModule.Feedback",
+   "params": {
+    "Objects": "[FeedbackModule.Feedback]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "X0gFB7e40FCN9ViWGnhauQ": {
+   "t": "rollback",
+   "name": "rollback:Administration.AccountPasswordData",
+   "params": {
+    "Objects": "[Administration.AccountPasswordData]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "Wz3FhPz1H1uwbHYchoP0rA": {
+   "t": "rollback",
+   "name": "rollback:Administration.Account",
+   "params": {
+    "Objects": "[Administration.Account]"
+   },
+   "widget": "Administration.MyAccount.cancelButton1",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "Ei6YAEmXtVef8r7EEFty1A": {
+   "t": "callMicroflow",
+   "name": "Inspections.ACT_Inspection_Approve",
+   "params": {
+    "Inspection": "Inspections.Inspection"
+   },
+   "widget": "Inspections.Inspection_View.btnApprove",
+   "roles": [
+    "TeamLead"
+   ]
+  },
+  "0UGHTLoqiFitLmyn81S3pg": {
+   "t": "rollback",
+   "name": "rollback:Core.SettingsForm",
+   "params": {
+    "Objects": "[Core.SettingsForm]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "zi51SPgOV1S39vGWAl3waw": {
+   "t": "callMicroflow",
+   "name": "Inspections.ACT_Action_ReportForm",
+   "params": {
+    "CorrectiveAction": "Inspections.CorrectiveAction"
+   },
+   "widget": "Inspections.Action_View.btnReportDone",
+   "roles": [
+    "BusinessContact"
+   ]
+  },
+  "wKGmDmroM1S16P3b72jLuQ": {
+   "t": "retrieveByMicroflow",
+   "name": "Inspections.DS_ContactNote",
+   "params": {},
+   "widget": "Inspections.MyEstablishments.noteView",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "TUPxFSXqXVKS1ojruJkCsg": {
+   "t": "rollback",
+   "name": "rollback:Administration.AccountPasswordData",
+   "params": {
+    "Objects": "[Administration.AccountPasswordData]"
+   },
+   "widget": "Administration.Account_New.cancelButton1",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "7rrhcSW2qVqES7lb+KBIbw": {
+   "t": "callMicroflow",
+   "name": "Enforcement.ACT_Penalty_Create",
+   "params": {
+    "Inspection": "Inspections.Inspection"
+   },
+   "widget": "Inspections.Inspection_View.createPenalty",
+   "roles": [
+    "LegalOfficer"
+   ]
+  },
+  "qG4IAoeTMFyZav/pJJWCwg": {
+   "t": "callMicroflow",
+   "name": "Enforcement.ACT_Penalty_Save",
+   "params": {
+    "Form": "Enforcement.PenaltyForm"
+   },
+   "widget": "Enforcement.Penalty_Edit.btnSave",
+   "roles": [
+    "LegalOfficer"
+   ]
+  },
+  "hzKZOVSvi1SNB/v2ThMI/A": {
+   "t": "rollback",
+   "name": "rollback:",
+   "params": {
+    "Objects": "[]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "v8xPGDu7klubIDOc4uqO/w": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Enforcement.Dashboard.districtBox",
+   "roles": [
+    "Auditor"
+   ]
+  },
+  "A2vyd5YYc16jvzdVXVawbA": {
+   "t": "callMicroflow",
+   "name": "Core.ACT_ContactLink_Remove",
+   "params": {
+    "ContactLink": "Core.ContactLink"
+   },
+   "widget": "Core.Establishment_View.removeLink",
+   "roles": [
+    "FoodAdministrator"
+   ]
+  },
+  "MHRuF6zc+1avhA19q3warQ": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Enforcement.Home.unassigned",
+   "roles": [
+    "TeamLead"
+   ]
+  },
+  "ny0Q4L3qWFud5sY4vsPWlg": {
+   "t": "callMicroflow",
+   "name": "Enforcement.ACT_Penalty_SettleForm",
+   "params": {
+    "Penalty": "Inspections.Penalty"
+   },
+   "widget": "Enforcement.Penalty_View.btnSettle",
+   "roles": [
+    "LegalOfficer"
+   ]
+  },
+  "npZSRrQwjlCSEfLatoQW9w": {
+   "t": "retrieveByMicroflow",
+   "name": "Enforcement.DS_Penalty_Now",
+   "params": {
+    "Penalty": "Inspections.Penalty"
+   },
+   "widget": "Enforcement.Penalty_View.penaltyData",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "W36ro5URpl22IpKi5HBgag": {
+   "t": "callMicroflow",
+   "name": "Core.ACT_Holiday_Remove",
+   "params": {
+    "Holiday": "Core.Holiday"
+   },
+   "widget": "Core.Holiday_Overview.removeHoliday",
+   "roles": [
+    "FoodAdministrator"
+   ]
+  },
+  "tsZgwCBFbVSynAvhDRV//Q": {
+   "t": "callMicroflow",
+   "name": "Administration.NewAccount",
+   "params": {},
+   "widget": "Administration.Account_Overview.actionButton1",
+   "roles": [
+    "Administrator"
+   ]
+  },
+  "ESDQB2kR0l+pWdUtK6fy3Q": {
+   "t": "rollback",
+   "name": "rollback:Enforcement.PenaltyForm",
+   "params": {
+    "Objects": "[Enforcement.PenaltyForm]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "gqwGxafRG1ij6bKYUP5XKQ": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {
+    "CurrentObject": "Core.Establishment"
+   },
+   "widget": "Inspections.MyEstablishments.todoList",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "SDbea3Hpllyr0YF/y9spcQ": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Core.ContactLink_Edit.contactBox",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "CravDLBTW1SjNqU5s7VeBQ": {
+   "t": "callMicroflow",
+   "name": "Core.ACT_Conflict_New",
+   "params": {},
+   "widget": "Core.Conflict_Overview.btnDeclareAConflict",
+   "roles": [
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "cEx4qGNzt1yagY2fnPhrlw": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {
+    "ChecklistVersion": "Inspections.ChecklistVersion"
+   },
+   "widget": "Inspections.Checklist_View.readGrid",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "77yXdEY3vF2rczee2jb4ag": {
+   "t": "callMicroflow",
+   "name": "Inspections.ACT_Sample_Correct",
+   "params": {
+    "Sample": "Inspections.Sample"
+   },
+   "widget": "Inspections.Sample_View.btnCorrect",
+   "roles": [
+    "Inspector"
+   ]
+  },
+  "zQmXCtkMqVmXrgYlyq//nA": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "AppShell.SNIP_UserBar.currentRoleList",
+   "roles": []
+  },
+  "M2S2FGAW41mk7pEFGFtOdA": {
+   "t": "rollback",
+   "name": "rollback:Inspections.CorrectiveAction",
+   "params": {
+    "Objects": "[Inspections.CorrectiveAction]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "dPTLDFcn/Fel1Ic/KY4ZNA": {
+   "t": "retrieveByMicroflow",
+   "name": "Inspections.DS_ChecklistList",
+   "params": {},
+   "widget": "Inspections.Checklist_Overview.listView",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "KRihNwNEqV+QBoFSctIbww": {
+   "t": "callMicroflow",
+   "name": "Enforcement.ACT_Dashboard_Filter",
+   "params": {
+    "DashboardView": "Enforcement.DashboardView"
+   },
+   "widget": "Enforcement.Dashboard.districtBox",
+   "roles": [
+    "Auditor"
+   ]
+  },
+  "luzyQfBrQV6fSgl52wuiHA": {
+   "t": "rollback",
+   "name": "rollback:Inspections.Sample",
+   "params": {
+    "Objects": "[Inspections.Sample]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "ctjEEksZX1Op/Z59/PfA9Q": {
+   "t": "callMicroflow",
+   "name": "Administration.NewWebServiceAccount",
+   "params": {},
+   "widget": "Administration.Account_Overview.actionButton2",
+   "roles": [
+    "Administrator"
+   ]
+  },
+  "kfx9TMM4rVSa6sRn5fWYHA": {
+   "t": "retrieveByMicroflow",
+   "name": "Core.DS_EstablishmentFlags",
+   "params": {
+    "Establishment": "Core.Establishment"
+   },
+   "widget": "Core.Establishment_View.flagsTop",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "U5/glTEmBl6KwctYc9Ux/g": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {
+    "Inspection": "Inspections.Inspection"
+   },
+   "widget": "Inspections.Inspection_View.answerList",
+   "roles": [
+    "Inspector"
+   ]
+  },
+  "y3nDznWBUVaNGxED4za1Zw": {
+   "t": "rollback",
+   "name": "rollback:FeedbackModule.ResponseHelper",
+   "params": {
+    "Objects": "[FeedbackModule.ResponseHelper]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "LgK4/9v62Fe2HqQciir9uw": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Enforcement.Home.toSecond",
+   "roles": [
+    "TeamLead"
+   ]
+  },
+  "NQ/uTsUDrlK29TYnHuXhrA": {
+   "t": "callMicroflow",
+   "name": "Inspections.ACT_Sample_HandIn",
+   "params": {
+    "Sample": "Inspections.Sample",
+    "View": "Inspections.SampleView"
+   },
+   "widget": "Inspections.Sample_View.btnHandIn,Inspections.Sample_View.btnHandInAgain",
+   "roles": [
+    "Inspector",
+    "TeamLead"
+   ]
+  },
+  "vRBjqlMnNFG+OhYbNWyZuA": {
+   "t": "callMicroflow",
+   "name": "Inspections.ACT_Extension_RefuseForm",
+   "params": {
+    "CorrectiveAction": "Inspections.CorrectiveAction"
+   },
+   "widget": "Inspections.Action_View.btnRefuse",
+   "roles": [
+    "TeamLead"
+   ]
+  },
+  "yY7xsbnrSVG/tmZnzpVBiQ": {
+   "t": "retrieveByMicroflow",
+   "name": "Enforcement.DS_ExportFilter",
+   "params": {},
+   "widget": "Inspections.Inspection_Overview.exportView",
+   "roles": [
+    "Auditor",
+    "TeamLead"
+   ]
+  },
+  "9k8rivxdhVmuWaqjWP//Pg": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Administration.MyAccount.comboBox3",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "MRJsEBOo+Vu5D2abl1hKbA": {
+   "t": "rollback",
+   "name": "rollback:",
+   "params": {
+    "Objects": "[]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "gSTBQ/LNz1+oUu2IgG7FLg": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Atlas_Core.LanguageSelectorWidget.languageSelector1",
+   "roles": []
+  },
+  "F8X2Xxe/yV2PppILBbcgTg": {
+   "t": "rollback",
+   "name": "rollback:",
+   "params": {
+    "Objects": "[]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "J2odktHDYlS9jTYhC67Weg": {
+   "t": "delete",
+   "name": "delete:Administration.Account",
+   "params": {
+    "Objects": "[Administration.Account]"
+   },
+   "widget": "Administration.Account_Overview.actionButton4",
+   "roles": [
+    "Administrator"
+   ]
+  },
+  "p+HLu4FKoFqk5K4VZf7CGA": {
+   "t": "commit",
+   "name": "commit:Administration.Account",
+   "params": {
+    "Objects": "[Administration.Account]"
+   },
+   "widget": "Administration.MyAccount.saveButton1",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "WsdR75+omVOptXx95Rn8mA": {
+   "t": "callMicroflow",
+   "name": "Inspections.ACT_Question_Remove",
+   "params": {
+    "Form": "Inspections.QuestionForm"
+   },
+   "widget": "Inspections.Question_Edit.btnRemoveQuestion",
+   "roles": [
+    "FoodAdministrator"
+   ]
+  },
+  "5eLkn6eDb1mNKMmCPx2DJw": {
+   "t": "callMicroflow",
+   "name": "Inspections.ACT_Sync",
+   "params": {},
+   "widget": "Inspections.LabLog_Overview.btnSynchroniseWithLaboratory,Inspections.Sample_View.btnSynchroniseWithLaboratory",
+   "roles": [
+    "FoodAdministrator",
+    "Inspector",
+    "TeamLead"
+   ]
+  },
+  "BMghDBuAZ1eW+18x6xKXxg": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Core.Conflict_Declare.establishmentBox",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "eI/BW6t7eF6k1HSwR9Ov3g": {
+   "t": "callMicroflow",
+   "name": "Enforcement.ACT_Penalty_Approve",
+   "params": {
+    "Penalty": "Inspections.Penalty"
+   },
+   "widget": "Enforcement.Penalty_View.btnApprove",
+   "roles": [
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "ToheHhs6v1izDxwaW/W32A": {
+   "t": "rollback",
+   "name": "rollback:",
+   "params": {
+    "Objects": "[]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "rTSa22Emtly5kuxaXji4xA": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Inspections.Checklist_Overview.versionGrid",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "bK9cy3mIjlShvA8i1u+7KQ": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "AppShell.SNIP_UserBar.currentUserList",
+   "roles": []
+  },
+  "YNkSZtwPSVWVfg6uK71aPw": {
+   "t": "callMicroflow",
+   "name": "Administration.ChangePassword",
+   "params": {
+    "AccountPasswordData": "Administration.AccountPasswordData"
+   },
+   "widget": "Administration.ChangePasswordForm.microflowButton1",
+   "roles": [
+    "Administrator"
+   ]
+  },
+  "qcnaeokp3Fe8awxCzzQG+g": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {
+    "CurrentObject": "Core.Establishment"
+   },
+   "widget": "Inspections.MyEstablishments.penaltyList",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "GW/PxNGKcV2mzzUnR1Arcw": {
+   "t": "rollback",
+   "name": "rollback:FeedbackModule.Feedback",
+   "params": {
+    "Objects": "[FeedbackModule.Feedback]"
+   },
+   "widget": "FeedbackModule.ShareFeedback.layoutGrid1",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "Sy9l99PQTlmYmcbylKPzBw": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Enforcement.Penalty_Overview.penaltyGrid",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "6y9/1WIgdFyqM+M2s7E61A": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Core.Conflict_Overview.conflictGrid",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "raSPsOpqC1OiZ4Qo1rtfXQ": {
+   "t": "rollback",
+   "name": "rollback:Enforcement.DailyRun",
+   "params": {
+    "Objects": "[Enforcement.DailyRun]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "zejwJ9n34FOAwP3nCuodPQ": {
+   "t": "retrieveByMicroflow",
+   "name": "Inspections.DS_Inspection_Now",
+   "params": {
+    "Inspection": "Inspections.Inspection"
+   },
+   "widget": "Inspections.Inspection_View.stateView",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "5vhPEhNdZlm3+P6v5VsIcg": {
+   "t": "callMicroflow",
+   "name": "Inspections.ACT_Plan_ForEstablishment",
+   "params": {
+    "Establishment": "Core.Establishment"
+   },
+   "widget": "Core.Establishment_View.planHere",
+   "roles": [
+    "TeamLead"
+   ]
+  },
+  "c5yFviDxAlu0QjP2H9sDSA": {
+   "t": "callMicroflow",
+   "name": "Inspections.ACT_Question_New",
+   "params": {
+    "ChecklistVersion": "Inspections.ChecklistVersion"
+   },
+   "widget": "Inspections.Checklist_View.btnAddQuestion",
+   "roles": [
+    "FoodAdministrator"
+   ]
+  },
+  "HjjnSGjrx1KgEdL4trRw7g": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Administration.Account_Edit.comboBox2",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "/5ocBjqZP1ar4JdaWDVKWw": {
+   "t": "callMicroflow",
+   "name": "Core.ACT_ContactLink_Save",
+   "params": {
+    "Form": "Core.ContactLinkForm"
+   },
+   "widget": "Core.ContactLink_Edit.btnLink",
+   "roles": [
+    "FoodAdministrator"
+   ]
+  },
+  "yU1SJAvV0VuT4z6g2xHf1g": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {
+    "Sample": "Inspections.Sample"
+   },
+   "widget": "Inspections.Sample_View.logGrid",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "//l7I0gdvVSI3yTfbH2wRQ": {
+   "t": "callMicroflow",
+   "name": "Core.ACT_Conflict_EndForm",
+   "params": {
+    "Conflict": "Core.Conflict"
+   },
+   "widget": "Core.Conflict_Overview.endConflict",
+   "roles": [
+    "FoodAdministrator"
+   ]
+  },
+  "cIgHIvV1SFuOC3H1P/MRqQ": {
+   "t": "retrieveByMicroflow",
+   "name": "Core.DS_SettingsForm",
+   "params": {},
+   "widget": "Core.Admin_Settings.settingsForm",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "6PROgQP8TVSNHxyAoFnGOg": {
+   "t": "retrieveByMicroflow",
+   "name": "Enforcement.DS_Dashboard",
+   "params": {},
+   "widget": "Enforcement.Dashboard.dashboardView",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "OR/8K6bBQV+P2r/uGxVSlQ": {
+   "t": "rollback",
+   "name": "rollback:Inspections.ExtensionForm",
+   "params": {
+    "Objects": "[Inspections.ExtensionForm]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "3ApJQDGCHVK2XaqvJ0OgVA": {
+   "t": "callMicroflow",
+   "name": "Core.ACT_Establishment_Save",
+   "params": {
+    "Form": "Core.EstablishmentForm"
+   },
+   "widget": "Core.Establishment_Edit.btnSave",
+   "roles": [
+    "TeamLead"
+   ]
+  },
+  "0bsjPNbNRlq6VxTrVOAXGQ": {
+   "t": "retrieveByMicroflow",
+   "name": "Inspections.DS_Sample_Now",
+   "params": {
+    "Sample": "Inspections.Sample"
+   },
+   "widget": "Inspections.Sample_View.sampleData",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "gM+qotYFX1KlMPScU0hc5g": {
+   "t": "rollback",
+   "name": "rollback:Enforcement.ExportFilter",
+   "params": {
+    "Objects": "[Enforcement.ExportFilter]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "amt20+eFO1C5j/Jy5OPrDg": {
+   "t": "rollback",
+   "name": "rollback:Enforcement.DashboardView",
+   "params": {
+    "Objects": "[Enforcement.DashboardView]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "ZoLOVwiBy1+cdSm0Jssu8g": {
+   "t": "retrieveByMicroflow",
+   "name": "Inspections.DS_CorrectiveAction_Now",
+   "params": {
+    "CorrectiveAction": "Inspections.CorrectiveAction"
+   },
+   "widget": "Inspections.Action_View.actionData",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "GE0KWFJd51qIw+JFuN2gJQ": {
+   "t": "callMicroflow",
+   "name": "Enforcement.ACT_Penalty_ReturnForm",
+   "params": {
+    "Penalty": "Inspections.Penalty"
+   },
+   "widget": "Enforcement.Penalty_View.btnReturn",
+   "roles": [
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "69O6okbohluShIn1aOvq3A": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Administration.RuntimeInstances.dataGrid21",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "ctCoRJA+oVKRmpf6xo4czA": {
+   "t": "callMicroflow",
+   "name": "Inspections.ACT_Answer_SaveRemark",
+   "params": {
+    "Answer": "Inspections.Answer"
+   },
+   "widget": "Inspections.Inspection_View.remarkBox",
+   "roles": [
+    "Inspector"
+   ]
+  },
+  "t8zDmrKhmlWaBvQKigLmnA": {
+   "t": "callMicroflow",
+   "name": "Inspections.ACT_Inspection_Start",
+   "params": {
+    "Inspection": "Inspections.Inspection"
+   },
+   "widget": "Inspections.Inspection_View.btnStartInspection",
+   "roles": [
+    "Inspector"
+   ]
+  },
+  "FGdwr8cDR1iK4v2RHr1gUg": {
+   "t": "callMicroflow",
+   "name": "Core.ACT_Conflict_Declare",
+   "params": {
+    "Form": "Core.ConflictForm"
+   },
+   "widget": "Core.Conflict_Declare.btnDeclare",
+   "roles": [
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "KYA0n1TgUV+ukGSaGdhAYA": {
+   "t": "rollback",
+   "name": "rollback:Administration.AccountPasswordData",
+   "params": {
+    "Objects": "[Administration.AccountPasswordData]"
+   },
+   "widget": "Administration.ChangeMyPasswordForm.cancelButton1",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "uTap1h5gxFy6kWlZ5+jUbQ": {
+   "t": "retrieveByMicroflow",
+   "name": "Core.DS_Establishment_Now",
+   "params": {
+    "Establishment": "Core.Establishment"
+   },
+   "widget": "Core.Establishment_View.dv",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "xnioLJXM2lS4XN4Stg+hZQ": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Core.Holiday_Overview.holidayGrid",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "yAnf+/3piFK8ItybmzkDuQ": {
+   "t": "rollback",
+   "name": "rollback:Core.PageFlags",
+   "params": {
+    "Objects": "[Core.PageFlags]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "Gs2/QSXyWFOk7NvcxQ2B1Q": {
+   "t": "callMicroflow",
+   "name": "Inspections.ACT_Checklist_Activate",
+   "params": {
+    "ChecklistVersion": "Inspections.ChecklistVersion"
+   },
+   "widget": "Inspections.Checklist_View.btnActivate",
+   "roles": [
+    "FoodAdministrator"
+   ]
+  },
+  "XkH1WPOJ6VO1Ut3OPwKVLQ": {
+   "t": "callMicroflow",
+   "name": "Inspections.ACT_Question_Save",
+   "params": {
+    "Form": "Inspections.QuestionForm"
+   },
+   "widget": "Inspections.Question_Edit.btnSave",
+   "roles": [
+    "FoodAdministrator"
+   ]
+  },
+  "stP5lMz6T1azC3ZRVJksTg": {
+   "t": "callMicroflow",
+   "name": "Core.ACT_Holiday_Add",
+   "params": {
+    "Form": "Core.HolidayForm"
+   },
+   "widget": "Core.Holiday_Overview.btnAddHoliday",
+   "roles": [
+    "FoodAdministrator"
+   ]
+  },
+  "jAbEbESfHF+2FbpzzhFgZg": {
+   "t": "rollback",
+   "name": "rollback:Core.HolidayForm",
+   "params": {
+    "Objects": "[Core.HolidayForm]"
+   },
+   "widget": "",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "IMUkSO44wFmh62Yp8HqASQ": {
+   "t": "retrieve",
+   "name": "retrieve:",
+   "params": {},
+   "widget": "Administration.Account_Overview.dataGrid21",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "j9VB8QBTV1GDN+z23xb79w": {
+   "t": "retrieveByMicroflow",
+   "name": "Inspections.DS_InspectionView",
+   "params": {
+    "Inspection": "Inspections.Inspection"
+   },
+   "widget": "Inspections.Inspection_View.inspectionView",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "/c9+J95tyVeJ/T3ByQYgOA": {
+   "t": "callMicroflow",
+   "name": "Inspections.ACT_Plan_New",
+   "params": {},
+   "widget": "Inspections.Inspection_Overview.btnPlanInspection",
+   "roles": [
+    "TeamLead"
+   ]
+  },
+  "Gv23FhoQxl6oTB0VL0p4+g": {
+   "t": "retrieveByMicroflow",
+   "name": "Inspections.DS_ChecklistView",
+   "params": {
+    "ChecklistVersion": "Inspections.ChecklistVersion"
+   },
+   "widget": "Inspections.Checklist_View.versionView",
+   "roles": [
+    "Administrator",
+    "Auditor",
+    "BusinessContact",
+    "FoodAdministrator",
+    "Inspector",
+    "LegalOfficer",
+    "TeamLead"
+   ]
+  },
+  "pRm9q+5hil2TpcK7nWYjeg": {
+   "t": "callMicroflow",
+   "name": "Inspections.ACT_Inspection_Submit",
+   "params": {
+    "Inspection": "Inspections.Inspection"
+   },
+   "widget": "Inspections.Inspection_View.btnSubmit",
+   "roles": [
+    "Inspector"
+   ]
+  }
+ }
+}

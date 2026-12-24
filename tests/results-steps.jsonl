@@ -603,3 +603,64 @@
 {"t":"2026-12-24T19:34:51.474Z","note":"session budget 5 reached: signing out idle lead.celia to sign in inspector.ravi"}
 {"t":"2026-12-24T19:35:13.685Z","row":"T-01","scenario":"T-01","step":"addresses of ravi","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-01-T-01-addresses of ravi-pass.png","defect":""}
 {"t":"2026-12-24T19:35:13.691Z","note":"session budget 5 reached: signing out idle legal.fenna to sign in lead.amara"}
+{"t":"2026-12-24T19:35:34.269Z","row":"T-01","scenario":"T-01","step":"addresses of amara","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-01-T-01-addresses of amara-pass.png","defect":""}
+{"t":"2026-12-24T19:35:34.277Z","note":"session budget 5 reached: signing out idle legal.hugo to sign in legal.fenna"}
+{"t":"2026-12-24T19:35:56.302Z","row":"T-01","scenario":"T-01","step":"addresses of fenna","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-01-T-01-addresses of fenna-pass.png","defect":""}
+{"t":"2026-12-24T19:35:56.312Z","note":"session budget 5 reached: signing out idle inspector.ravi to sign in contact.petra"}
+{"t":"2026-12-24T19:36:19.195Z","row":"T-01","scenario":"T-01","step":"addresses of petra","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-01-T-01-addresses of petra-pass.png","defect":""}
+{"t":"2026-12-24T19:36:19.201Z","note":"session budget 5 reached: signing out idle lead.amara to sign in admin.wanda"}
+{"t":"2026-12-24T19:36:39.007Z","row":"T-01","scenario":"T-01","step":"addresses of wanda","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-01-T-01-addresses of wanda-pass.png","defect":""}
+{"t":"2026-12-24T19:36:39.011Z","note":"session budget 5 reached: signing out idle legal.fenna to sign in auditor.viktor"}
+{"t":"2026-12-24T19:36:56.328Z","row":"T-01","scenario":"T-01","step":"addresses of viktor","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-01-T-01-addresses of viktor-pass.png","defect":""}
+{"t":"2026-12-24T19:36:56.333Z","note":"journey-time","id":"T-01","ms":217421,"lane":"T1","kept":true}
+{"t":"2026-12-24T19:36:58.331Z","note":"journeys-run done","wall_ms":219518,"pass":15,"fail":0,"peak_sessions":5,"budget":5}
+{"t":"2026-12-24T19:36:58.346Z","row":"T-01","scenario":"journey","step":"bash tests/fresh.sh T-01","result":"PASS"}
+{"t":"2026-12-24T19:36:58.346Z","note":"proof-time","id":"T-01","kind":"journey","ms":238285}
+{"t":"2026-12-24T19:37:12.228Z","note":"journeys-run","lanes":[],"tail":["T-33"],"budget":5,"mode":"tabs"}
+{"t":"2026-12-24T19:37:20.114Z","row":"T-33","scenario":"T-33","step":"date checked","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-33-T-33-date checked-pass.png","defect":""}
+{"t":"2026-12-24T19:37:22.157Z","row":"T-33","scenario":"T-33","step":"first run on the demo day","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-33-T-33-first run on the demo day-pass.png","defect":""}
+{"t":"2026-12-24T19:37:24.211Z","row":"T-33","scenario":"T-33","step":"again changes nothing","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-33-T-33-again changes nothing-pass.png","defect":""}
+{"t":"2026-12-24T19:37:38.209Z","row":"T-33","scenario":"T-33","step":"what it did","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-33-T-33-what it did-pass.png","defect":""}
+{"t":"2026-12-24T19:37:42.242Z","row":"T-33","scenario":"T-33","step":"ahead","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-33-T-33-ahead-pass.png","defect":""}
+{"t":"2026-12-24T19:37:42.252Z","note":"journey-time","id":"T-33","ms":29845,"lane":"T1","kept":true}
+{"t":"2026-12-24T19:37:44.265Z","note":"journeys-run done","wall_ms":31939,"pass":5,"fail":0,"peak_sessions":2,"budget":5}
+{"t":"2026-12-24T19:37:44.274Z","row":"T-33","scenario":"journey","step":"bash tests/fresh.sh T-33","result":"PASS"}
+{"t":"2026-12-24T19:37:44.274Z","note":"proof-time","id":"T-33","kind":"journey","ms":45928}
+{"t":"2026-12-24T19:37:59.168Z","note":"journeys-run","lanes":[],"tail":["T-34"],"budget":5,"mode":"tabs"}
+{"t":"2026-12-24T19:38:05.294Z","row":"T-34","scenario":"T-34","step":"all districts","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-34-T-34-all districts-pass.png","defect":""}
+{"t":"2026-12-24T19:38:07.308Z","row":"T-34","scenario":"T-34","step":"filter North","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-34-T-34-filter North-pass.png","defect":""}
+{"t":"2026-12-24T19:38:12.685Z","row":"T-34","scenario":"T-34","step":"conflict does not count","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-34-T-34-conflict does not count-pass.png","defect":""}
+{"t":"2026-12-24T19:38:18.385Z","row":"T-34","scenario":"T-34","step":"others have none","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-34-T-34-others have none-pass.png","defect":""}
+{"t":"2026-12-24T19:38:18.401Z","note":"journey-time","id":"T-34","ms":19065,"lane":"T1","kept":true}
+{"t":"2026-12-24T19:38:20.584Z","note":"journeys-run done","wall_ms":21311,"pass":4,"fail":0,"peak_sessions":3,"budget":5}
+{"t":"2026-12-24T19:38:20.594Z","row":"T-34","scenario":"journey","step":"bash tests/fresh.sh T-34","result":"PASS"}
+{"t":"2026-12-24T19:38:20.595Z","note":"proof-time","id":"T-34","kind":"journey","ms":36321}
+{"t":"2026-12-24T19:38:32.667Z","note":"journeys-run","lanes":[],"tail":["T-36"],"budget":5,"mode":"tabs"}
+{"t":"2026-12-24T19:38:38.842Z","row":"T-36","scenario":"T-36","step":"start ravi","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-36-T-36-start ravi-pass.png","defect":""}
+{"t":"2026-12-24T19:38:44.520Z","row":"T-36","scenario":"T-36","step":"start amara","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-36-T-36-start amara-pass.png","defect":""}
+{"t":"2026-12-24T19:38:49.978Z","row":"T-36","scenario":"T-36","step":"start fenna","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-36-T-36-start fenna-pass.png","defect":""}
+{"t":"2026-12-24T19:38:55.289Z","row":"T-36","scenario":"T-36","step":"start wanda","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-36-T-36-start wanda-pass.png","defect":""}
+{"t":"2026-12-24T19:39:00.707Z","row":"T-36","scenario":"T-36","step":"start tomas","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-36-T-36-start tomas-pass.png","defect":""}
+{"t":"2026-12-24T19:39:00.710Z","note":"session budget 5 reached: signing out idle inspector.ravi to sign in lead.celia"}
+{"t":"2026-12-24T19:39:06.655Z","row":"T-36","scenario":"T-36","step":"lead opens a submitted one","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-36-T-36-lead opens a submitted one-pass.png","defect":""}
+{"t":"2026-12-24T19:39:06.655Z","note":"session budget 5 reached: signing out idle lead.amara to sign in contact.quinn"}
+{"t":"2026-12-24T19:39:12.108Z","row":"T-36","scenario":"T-36","step":"contact without links","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-36-T-36-contact without links-pass.png","defect":""}
+{"t":"2026-12-24T19:39:12.109Z","note":"session budget 5 reached: signing out idle legal.fenna to sign in legal.hugo"}
+{"t":"2026-12-24T19:39:19.469Z","row":"T-36","scenario":"T-36","step":"proposed for the other officer","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-36-T-36-proposed for the other officer-pass.png","defect":""}
+{"t":"2026-12-24T19:39:19.482Z","note":"journey-time","id":"T-36","ms":46655,"lane":"T1","kept":true}
+{"t":"2026-12-24T19:39:21.704Z","note":"journeys-run done","wall_ms":48947,"pass":8,"fail":0,"peak_sessions":5,"budget":5}
+{"t":"2026-12-24T19:39:21.714Z","row":"T-36","scenario":"journey","step":"bash tests/fresh.sh T-36","result":"PASS"}
+{"t":"2026-12-24T19:39:21.714Z","note":"proof-time","id":"T-36","kind":"journey","ms":61119}
+{"t":"2026-12-24T19:42:51.060Z","row":"T-37","scenario":"restart","step":"bash tests/restart.sh","result":"PASS"}
+{"t":"2026-12-24T19:42:51.060Z","note":"proof-time","id":"T-37","kind":"restart","ms":209346}
+{"t":"2026-12-24T19:43:03.449Z","note":"journeys-run","lanes":[],"tail":["T-39"],"budget":5,"mode":"tabs"}
+{"t":"2026-12-24T19:43:09.532Z","row":"T-39","scenario":"T-39","step":"establishments","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-39-T-39-establishments-pass.png","defect":""}
+{"t":"2026-12-24T19:43:10.999Z","row":"T-39","scenario":"T-39","step":"inspections","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-39-T-39-inspections-pass.png","defect":""}
+{"t":"2026-12-24T19:43:15.867Z","row":"T-39","scenario":"T-39","step":"actions and request","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-39-T-39-actions and request-pass.png","defect":""}
+{"t":"2026-12-24T19:43:20.741Z","row":"T-39","scenario":"T-39","step":"penalties","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-39-T-39-penalties-pass.png","defect":""}
+{"t":"2026-12-24T19:43:22.192Z","row":"T-39","scenario":"T-39","step":"one audit line","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-39-T-39-one audit line-pass.png","defect":""}
+{"t":"2026-12-24T19:43:26.438Z","row":"T-39","scenario":"T-39","step":"log empty, conflicts, versions","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-39-T-39-log empty, conflicts, versions-pass.png","defect":""}
+{"t":"2026-12-24T19:43:26.442Z","note":"journey-time","id":"T-39","ms":22820,"lane":"T1","kept":true}
+{"t":"2026-12-24T19:43:28.269Z","note":"journeys-run done","wall_ms":24746,"pass":6,"fail":0,"peak_sessions":1,"budget":5}
+{"t":"2026-12-24T19:43:28.275Z","row":"T-39","scenario":"journey","step":"bash tests/fresh.sh T-39","result":"PASS"}
+{"t":"2026-12-24T19:43:28.275Z","note":"proof-time","id":"T-39","kind":"journey","ms":37215}

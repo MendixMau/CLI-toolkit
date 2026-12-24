@@ -186,3 +186,5 @@ body, .mx-page { background: var(--sp-canvas); }
   .widget-datagrid .widget-datagrid-grid-body .td:has([class*="Empty"]) { grid-column: 1 / -1; }
   .widget-datagrid .widget-datagrid-grid-body .td:has([class*="Empty"])::before { display: none; }
 }
+.sp-p-Admin_Settings .sp-card .btn { margin-top: 16px; }
+.sp-p-Penalty_View .sp-kv { margin-top: 12px; }

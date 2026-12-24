@@ -370,3 +370,39 @@
 {"t":"2026-12-24T19:34:43.117Z","run":"2026-12-24T19:33:15.171Z","id":"T-01","status":"PASS","scenario":"T-01","step":"rows of fenna"}
 {"t":"2026-12-24T19:34:51.470Z","run":"2026-12-24T19:33:15.171Z","id":"T-01","status":"PASS","scenario":"T-01","step":"rows of hugo"}
 {"t":"2026-12-24T19:35:13.685Z","run":"2026-12-24T19:33:15.171Z","id":"T-01","status":"PASS","scenario":"T-01","step":"addresses of ravi"}
+{"t":"2026-12-24T19:35:34.269Z","run":"2026-12-24T19:33:15.171Z","id":"T-01","status":"PASS","scenario":"T-01","step":"addresses of amara"}
+{"t":"2026-12-24T19:35:56.302Z","run":"2026-12-24T19:33:15.171Z","id":"T-01","status":"PASS","scenario":"T-01","step":"addresses of fenna"}
+{"t":"2026-12-24T19:36:19.195Z","run":"2026-12-24T19:33:15.171Z","id":"T-01","status":"PASS","scenario":"T-01","step":"addresses of petra"}
+{"t":"2026-12-24T19:36:39.007Z","run":"2026-12-24T19:33:15.171Z","id":"T-01","status":"PASS","scenario":"T-01","step":"addresses of wanda"}
+{"t":"2026-12-24T19:36:56.328Z","run":"2026-12-24T19:33:15.171Z","id":"T-01","status":"PASS","scenario":"T-01","step":"addresses of viktor"}
+{"t":"2026-12-24T19:36:58.346Z","run":"2026-12-24T19:31:25.857Z","id":"T-01","status":"PASS","scenario":"journey","step":"bash tests/fresh.sh T-01"}
+{"t":"2026-12-24T19:37:20.114Z","run":"2026-12-24T19:37:12.089Z","id":"T-33","status":"PASS","scenario":"T-33","step":"date checked"}
+{"t":"2026-12-24T19:37:22.157Z","run":"2026-12-24T19:37:12.089Z","id":"T-33","status":"PASS","scenario":"T-33","step":"first run on the demo day"}
+{"t":"2026-12-24T19:37:24.211Z","run":"2026-12-24T19:37:12.089Z","id":"T-33","status":"PASS","scenario":"T-33","step":"again changes nothing"}
+{"t":"2026-12-24T19:37:38.209Z","run":"2026-12-24T19:37:12.089Z","id":"T-33","status":"PASS","scenario":"T-33","step":"what it did"}
+{"t":"2026-12-24T19:37:42.242Z","run":"2026-12-24T19:37:12.089Z","id":"T-33","status":"PASS","scenario":"T-33","step":"ahead"}
+{"t":"2026-12-24T19:37:44.274Z","run":"2026-12-24T19:31:25.857Z","id":"T-33","status":"PASS","scenario":"journey","step":"bash tests/fresh.sh T-33"}
+{"t":"2026-12-24T19:38:05.294Z","run":"2026-12-24T19:37:59.037Z","id":"T-34","status":"PASS","scenario":"T-34","step":"all districts"}
+{"t":"2026-12-24T19:38:07.308Z","run":"2026-12-24T19:37:59.037Z","id":"T-34","status":"PASS","scenario":"T-34","step":"filter North"}
+{"t":"2026-12-24T19:38:12.685Z","run":"2026-12-24T19:37:59.037Z","id":"T-34","status":"PASS","scenario":"T-34","step":"conflict does not count"}
+{"t":"2026-12-24T19:38:18.385Z","run":"2026-12-24T19:37:59.037Z","id":"T-34","status":"PASS","scenario":"T-34","step":"others have none"}
+{"t":"2026-12-24T19:38:20.594Z","run":"2026-12-24T19:31:25.857Z","id":"T-34","status":"PASS","scenario":"journey","step":"bash tests/fresh.sh T-34"}
+{"t":"2026-12-24T19:38:38.842Z","run":"2026-12-24T19:38:32.555Z","id":"T-36","status":"PASS","scenario":"T-36","step":"start ravi"}
+{"t":"2026-12-24T19:38:44.520Z","run":"2026-12-24T19:38:32.555Z","id":"T-36","status":"PASS","scenario":"T-36","step":"start amara"}
+{"t":"2026-12-24T19:38:49.978Z","run":"2026-12-24T19:38:32.555Z","id":"T-36","status":"PASS","scenario":"T-36","step":"start fenna"}
+{"t":"2026-12-24T19:38:55.289Z","run":"2026-12-24T19:38:32.555Z","id":"T-36","status":"PASS","scenario":"T-36","step":"start wanda"}
+{"t":"2026-12-24T19:39:00.707Z","run":"2026-12-24T19:38:32.555Z","id":"T-36","status":"PASS","scenario":"T-36","step":"start tomas"}
+{"t":"2026-12-24T19:39:06.655Z","run":"2026-12-24T19:38:32.555Z","id":"T-36","status":"PASS","scenario":"T-36","step":"lead opens a submitted one"}
+{"t":"2026-12-24T19:39:12.108Z","run":"2026-12-24T19:38:32.555Z","id":"T-36","status":"PASS","scenario":"T-36","step":"contact without links"}
+{"t":"2026-12-24T19:39:19.469Z","run":"2026-12-24T19:38:32.555Z","id":"T-36","status":"PASS","scenario":"T-36","step":"proposed for the other officer"}
+{"t":"2026-12-24T19:39:21.714Z","run":"2026-12-24T19:31:25.857Z","id":"T-36","status":"PASS","scenario":"journey","step":"bash tests/fresh.sh T-36"}
+{"t":"2026-12-24T19:42:51.000Z","run":"restart","id":"T-37","row":"T-37","step":"run contract","status":"PASS"}
+{"t":"2026-12-24T19:42:51.060Z","run":"2026-12-24T19:31:25.857Z","id":"T-37","status":"PASS","scenario":"restart","step":"bash tests/restart.sh"}
+{"t":"2026-12-24T19:43:09.532Z","run":"2026-12-24T19:43:03.336Z","id":"T-39","status":"PASS","scenario":"T-39","step":"establishments"}
+{"t":"2026-12-24T19:43:10.999Z","run":"2026-12-24T19:43:03.336Z","id":"T-39","status":"PASS","scenario":"T-39","step":"inspections"}
+{"t":"2026-12-24T19:43:15.867Z","run":"2026-12-24T19:43:03.336Z","id":"T-39","status":"PASS","scenario":"T-39","step":"actions and request"}
+{"t":"2026-12-24T19:43:20.741Z","run":"2026-12-24T19:43:03.336Z","id":"T-39","status":"PASS","scenario":"T-39","step":"penalties"}
+{"t":"2026-12-24T19:43:22.192Z","run":"2026-12-24T19:43:03.336Z","id":"T-39","status":"PASS","scenario":"T-39","step":"one audit line"}
+{"t":"2026-12-24T19:43:26.438Z","run":"2026-12-24T19:43:03.336Z","id":"T-39","status":"PASS","scenario":"T-39","step":"log empty, conflicts, versions"}
+{"t":"2026-12-24T19:43:28.275Z","run":"2026-12-24T19:31:25.857Z","id":"T-39","status":"PASS","scenario":"journey","step":"bash tests/fresh.sh T-39"}
+{"t":"2026-12-24T19:43:28.276Z","run":"2026-12-24T19:31:25.857Z","module_run":"all","planned":27,"ran":14,"not_run":["T-05","T-06","T-11","T-14","T-15","T-18","T-19","T-20","T-30","T-31","T-32","T-35","T-38"]}
