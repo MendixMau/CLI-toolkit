@@ -9,7 +9,7 @@ and `bin/gate-check.sh . 6` of the toolkit; that verdict, not this file, is the 
 ## How to work on it
 
 - Start as a user: `RUN.md`. Start for building: `bin/mendix-serve.sh start`, `bin/warm-app.sh up` (same port 8080: stop the other one first).
-- Row scripts: `scripts/src/<row>.scm` with `scripts/src/prelude.scm` in front makes `scripts/<row>.scm`. Rows 02 to 47 are applied; a next change is a new row.
+- Row scripts: `scripts/src/<row>.scm` with `scripts/src/prelude.scm` in front makes `scripts/<row>.scm`. Rows 02 to 49 are applied; a next change is a new row.
 - Tests: `docs/progress/TEST-PLAN.md`. All: `node bin/journeys-run.js --module all --no-restore`. Final unhappy pass: `node tests/unhappy.js`.
   Buttons: `node tests/sweep.js tests/data/sweep-inventory.json`, then `python3 scripts/sweep-marks.py /tmp/sweep-out.json`.
 - The runtime without a licence has 6 sessions: run one test program at a time.

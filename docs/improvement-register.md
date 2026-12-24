@@ -33,4 +33,6 @@
 | 2026-12-24 | Entries | design/ui-reviews/fast-look/all-20261224-213712 | design | P3 | Time 00:00:00 while the date is empty; File without a label; Published without a date at 390 | fixed: row 48 |
 | 2026-12-24 | Platform | design/ui-reviews/fast-look/all-20261224-213712 | design | P3 | Page after registration: Sign in was the main button before the activation | fixed: row 48 |
 | 2026-12-24 | Platform | design/ui-reviews/fast-look/all-20261224-213712 | design | P3 | Error box of the platform at the seventh signed-in session (runtime without licence) | accepted: limit of the runtime, named in RUN.md; a licence removes it; the capture signed in six roles at once |
-| 2026-12-24 | Reader | design/ui-reviews/fast-look/all-20261224-213712 | design | P3 | Sign in and Register stand in the bar and under the title | accepted: F007.0.2 asks for them on the home |
+| 2026-12-24 | Reader | design/ui-reviews/fast-look/all-20261224-213712 | design | P3 | Sign in and Register stand in the bar and under the title | fixed: row 49 |
+| 2026-12-24 | Platform | docs/progress/STAGE6-CLOSE.md | works | P1 | Pre-judge: from the sign-in page the visitor is thrown back to the page before | fixed: 278d477, T-132 |
+| 2026-12-24 | Platform | docs/progress/STAGE6-CLOSE.md | works | P3 | Pre-judge: activation link, subject of the spam mail, create page when switched off, not-found page | fixed: row 49, T-01, T-62 |

@@ -31,29 +31,30 @@
 <body>
 <h1>ham-toolkit — Improvement Register</h1>
 <div class="subtitle">The across-runs findings view (skills/improvement-register.md). This page counts and displays; the judgement — what counts as a finding, when one may close, what a recurring class means — stays in the skill.</div>
-<div class="banner"><b>Generated from docs/improvement-register.md — do not edit; regenerate after the register changes.</b> Generated 2026-12-24 21:07 UTC by bin/render-improvement-register.sh.</div>
-<h2>Counts — 27 finding(s) parsed</h2>
+<div class="banner"><b>Generated from docs/improvement-register.md — do not edit; regenerate after the register changes.</b> Generated 2026-12-24 23:13 UTC by bin/render-improvement-register.sh.</div>
+<h2>Counts — 34 finding(s) parsed</h2>
 <div class="counts">
 <table><tr><th>Disposition read</th><th>Count</th></tr>
-<tr><td><span class="status open">OPEN</span></td><td>4</td></tr>
-<tr><td><span class="status closed">CLOSED</span></td><td>23</td></tr>
+<tr><td><span class="status open">OPEN</span></td><td>5</td></tr>
+<tr><td><span class="status closed">CLOSED</span></td><td>29</td></tr>
 </table>
 <table><tr><th>Severity</th><th>Count</th></tr>
+<tr><td>P3</td><td>16</td></tr>
 <tr><td>P2</td><td>14</td></tr>
-<tr><td>P3</td><td>10</td></tr>
-<tr><td>P1</td><td>3</td></tr>
+<tr><td>P1</td><td>4</td></tr>
 </table>
 <table><tr><th>Defect class</th><th>Count</th></tr>
-<tr><td>design</td><td>27</td></tr>
+<tr><td>design</td><td>32</td></tr>
+<tr><td>works</td><td>2</td></tr>
 </table>
 </div>
 <div class="muted" style="margin-top:8px;max-width:1200px;">“Closed” here is the skill's own trend grep — a disposition containing <i>fixed</i> or <i>resolved</i> — not a verdict; the raw disposition text is in the table below. The trend read itself (3+ rows in one defect class is a process finding) is performed per the skill, not by this page.</div>
 <h2>Trend — opened vs closed over time</h2>
 <table><tr><th>Date</th><th>Opened</th><th>Closed (read)</th><th>Cumulative open</th><th></th></tr>
-<tr><td>2026-12-24</td><td>27</td><td>23</td><td>4</td><td><span class="bar" style="width:140px"></span> <span class="bar c" style="width:119px"></span></td></tr>
+<tr><td>2026-12-24</td><td>34</td><td>29</td><td>5</td><td><span class="bar" style="width:140px"></span> <span class="bar c" style="width:119px"></span></td></tr>
 </table>
 <div class="muted" style="margin-top:6px;">A row is counted “closed” on its own (opening) date when its disposition already reads fixed/resolved — the register is append-only, so a later fix arrives as a new row, which is when the close shows up here.</div>
-<h2>Findings — all 27 row(s)</h2>
+<h2>Findings — all 34 row(s)</h2>
 <table><tr><th>Id</th><th>Date</th><th>Module/Cluster</th><th>Source pass</th><th>Defect class</th><th>Severity</th><th>Finding</th><th>Disposition</th></tr>
 <tr><td>1</td><td>2026-12-24</td><td>Weblogs</td><td>design/ui-reviews/prototype-look-2026-12-24.html</td><td>design</td><td>P1</td><td>Members: roles drawn as plain text; build a choice Admin, Author, Limited, Remove per row with one Save</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: row 11-weblogs, Members page, journey T-15</span></td></tr>
 <tr><td>2</td><td>2026-12-24</td><td>Entries</td><td>design/ui-reviews/prototype-look-2026-12-24.html</td><td>design</td><td>P1</td><td>EntryEdit shows no Submit for review for a Limited member</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: row 21-entries, journey T-42</span></td></tr>
@@ -82,6 +83,13 @@
 <tr><td>25</td><td>2026-12-24</td><td>Platform</td><td>design/ui-reviews/fast-look/all-20261224-201526/Platform/VERDICTS.md</td><td>design</td><td>P3</td><td>User without weblogs: a bare No items found; phone width: From and To without a name</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: row 46 theme</span></td></tr>
 <tr><td>26</td><td>2026-12-24</td><td>Entries</td><td>design/ui-reviews/fast-look/all-20261224-201526/Entries/VERDICTS.md</td><td>design</td><td>P3</td><td>File name as the title of the media dialog; size in KB; select box beside the name</td><td><span class="status open">OPEN</span> <span class="muted">accepted: same facts and actions, the page is used from 1280 pixels</span></td></tr>
 <tr><td>27</td><td>2026-12-24</td><td>Weblogs</td><td>design/ui-reviews/fast-look/all-20261224-201526/Weblogs/VERDICTS.md</td><td>design</td><td>P3</td><td>The list of users to invite offers someone who is already a member</td><td><span class="status open">OPEN</span> <span class="muted">accepted: as in the source; sending is refused with a message</span></td></tr>
+<tr><td>28</td><td>2026-12-24</td><td>app-wide</td><td>design/ui-reviews/fast-look/all-20261224-213712</td><td>design</td><td>P3</td><td>Small gaps, a stray line on the main menu, combo values in grey, uneven file cards, phone sizes of links and check boxes</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: row 48 theme</span></td></tr>
+<tr><td>29</td><td>2026-12-24</td><td>Entries</td><td>design/ui-reviews/fast-look/all-20261224-213712</td><td>design</td><td>P3</td><td>Time 00:00:00 while the date is empty; File without a label; Published without a date at 390</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: row 48</span></td></tr>
+<tr><td>30</td><td>2026-12-24</td><td>Platform</td><td>design/ui-reviews/fast-look/all-20261224-213712</td><td>design</td><td>P3</td><td>Page after registration: Sign in was the main button before the activation</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: row 48</span></td></tr>
+<tr><td>31</td><td>2026-12-24</td><td>Platform</td><td>design/ui-reviews/fast-look/all-20261224-213712</td><td>design</td><td>P3</td><td>Error box of the platform at the seventh signed-in session (runtime without licence)</td><td><span class="status open">OPEN</span> <span class="muted">accepted: limit of the runtime, named in RUN.md; a licence removes it; the capture signed in six roles at once</span></td></tr>
+<tr><td>32</td><td>2026-12-24</td><td>Reader</td><td>design/ui-reviews/fast-look/all-20261224-213712</td><td>design</td><td>P3</td><td>Sign in and Register stand in the bar and under the title</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: row 49</span></td></tr>
+<tr><td>33</td><td>2026-12-24</td><td>Platform</td><td>docs/progress/STAGE6-CLOSE.md</td><td>works</td><td>P1</td><td>Pre-judge: from the sign-in page the visitor is thrown back to the page before</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: 278d477, T-132</span></td></tr>
+<tr><td>34</td><td>2026-12-24</td><td>Platform</td><td>docs/progress/STAGE6-CLOSE.md</td><td>works</td><td>P3</td><td>Pre-judge: activation link, subject of the spam mail, create page when switched off, not-found page</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: row 49, T-01, T-62</span></td></tr>
 </table>
 <div class="footer">
 Rendered from <code>docs/improvement-register.md</code>. The register is append-only and stays the authority —
