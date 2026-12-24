@@ -55,7 +55,7 @@ runtime {
     ApplicationRootUrl = "$URL/"
     ScheduledEventExecution = ALL
     SessionTimeout = "1200000"
-    ClusterManagerActionInterval = "10000"
+    ClusterManagerActionInterval = "300000"
   }
 }
 C

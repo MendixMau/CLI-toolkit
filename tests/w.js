@@ -14,7 +14,8 @@ async function val(p, x) { return p.locator(`${n(x)} input, ${n(x)} textarea`).l
 async function tick(p, x, on = true, scope = p) { const f = scope.locator(`${n(x)} input[type=checkbox]`).first(); if (await f.isChecked() !== on) await f.click(); await wait(p, 80); }
 async function ticked(p, x) { return p.locator(`${n(x)} input[type=checkbox]`).first().isChecked(); }
 async function radio(p, x, label, scope = p) { await scope.locator(n(x)).getByText(label, { exact: true }).last().click(); await wait(p, 100); }
-async function click(p, x, scope = p) { await scope.locator(n(x)).locator('visible=true').last().click({ delay: 60 }); await idle(p); }
+const CLICKS = require('path').join(__dirname, 'results-clicks.jsonl');
+async function click(p, x, scope = p) { try { require('fs').appendFileSync(CLICKS, JSON.stringify({ u: new URL(p.url()).pathname, x }) + '\n'); } catch (e) { /* a log only */ } await scope.locator(n(x)).locator('visible=true').last().click({ delay: 60 }); await idle(p); }
 async function has(p, x, scope = p) { return await scope.locator(n(x)).locator('visible=true').count() > 0; }
 async function text(p, x) { const l = vis(p, x); return await l.count() ? (await l.last().innerText()).trim() : ''; }
 async function body(p) { return (await p.innerText('body')).replace(/\s+/g, ' '); }

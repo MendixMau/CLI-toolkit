@@ -51,7 +51,7 @@
      `(if "$Account != empty" (then ,(option 'Platform.ZoneOption "$Account/TimeZoneId") ,(option 'Platform.LocaleOption "$Account/LocaleCode") (retrieve AdminRole (from System.UserRole) (where "[System.UserRoles = $Account][Name = 'Administrator']") (first))
         (new Form Platform.UserForm (UserName "$Account/Name") (ScreenName "$Account/ScreenName") (FullName "$Account/FullName") (Email "$Account/Email") (IsEnabled "$Account/Active") (IsAdministrator "$AdminRole != empty") (Platform.UserForm_ZoneOption "$Zone") (Platform.UserForm_LocaleOption "$LocaleChoice") (Platform.UserForm_Account "$Account"))
         (show-page Platform.UserEdit (UserForm "$Form"))) (else ,(warn "Specified user not found.")))))
-  (apply mf 'ACT_UserAdmin_Save '((Form Platform.UserForm)) #f (admin-only '(return) '(retrieve Zone (over Form Platform.UserForm_ZoneOption)) '(retrieve LocaleChoice (over Form Platform.UserForm_LocaleOption))
+  (apply mf 'ACT_UserAdmin_Save '((Form Platform.UserForm)) #f (admin-only '(return) '(call Platform.SUB_Site_Lock) '(retrieve Zone (over Form Platform.UserForm_ZoneOption)) '(retrieve LocaleChoice (over Form Platform.UserForm_LocaleOption))
      '(call Platform.SUB_Profile_Problems (ScreenName "$Form/ScreenName") (FullName "$Form/FullName") (Email "$Form/Email") (ZoneCode "if $Zone = empty then '' else $Zone/Code") (LocaleCode "if $LocaleChoice = empty then '' else $LocaleChoice/Code") (result Problems))
      '(create-variable AllProblems String "$Problems")
      '(if "$Problems = '' and $Form/IsNew" (then (call Platform.SUB_UserName_Problem (UserName "$Form/UserName") (result NameProblem)) (change-variable AllProblems "$NameProblem + (if $Form/Password = empty or $Form/Password = '' then 'You must specify a password. ' else '')")))
@@ -70,7 +70,7 @@
 (flows! 'Platform "Accounts"
   (mf 'DS_Register '() 'Platform.RegisterForm '(call Platform.SUB_Settings_Get (result Settings)) '(retrieve AnyEnabled (from Platform.Account) (where "[Active = true()]") (first)) (option 'Platform.ZoneOption "'UTC'") (option 'Platform.LocaleOption "'en_US'")
      '(new Form Platform.RegisterForm (IsClosed "not($Settings/RegistrationEnabled) and $AnyEnabled != empty") (Platform.RegisterForm_ZoneOption "$Zone") (Platform.RegisterForm_LocaleOption "$LocaleChoice")) '(return "$Form"))
-  (mf 'ACT_Register_Save '((Form Platform.RegisterForm)) #f '(call Platform.SUB_Settings_Get (result Settings)) '(retrieve AnyEnabled (from Platform.Account) (where "[Active = true()]") (first))
+  (mf 'ACT_Register_Save '((Form Platform.RegisterForm)) #f '(call Platform.SUB_Settings_Get (result Settings)) '(call Platform.SUB_Site_Lock) '(retrieve AnyEnabled (from Platform.Account) (where "[Active = true()]") (first))
      '(if "not($Settings/RegistrationEnabled) and $AnyEnabled != empty" (then (upd Form Platform.RegisterForm (IsClosed "true") (refresh)) (return)))
      '(retrieve Zone (over Form Platform.RegisterForm_ZoneOption)) '(retrieve LocaleChoice (over Form Platform.RegisterForm_LocaleOption))
      '(java-action Platform.IsEmail (Value "$Form/Email") (Kind "'form'") (result IsEmailOk)) '(call Platform.SUB_UserName_Problem (UserName "$Form/UserName") (result NameProblem))
