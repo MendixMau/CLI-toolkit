@@ -1,0 +1,5 @@
+#!/bin/bash
+# tools/all : rebuild every row from 07 on, in the order that keeps parts later rows add to earlier pages
+cd "$(dirname "$0")/.."
+for r in "13-checklists 13" "14-planning 14" "15-inspecting 15" "16-approval 16" "17-laboratory 17" "18-synchronise 18" "19-actions 19" "20-extensions 20" "24-penalties 24" "07-establishments 07" "08-conflicts 08" "09-administration 09" "10-audit 10" "21-inspection-pages 21" "25-penalty-approval 25" "22-my-establishments 22" "26-daily 26" "27-dashboard 27" "28-export 28" "29-home-navigation 29"; do set -- $r
+ if [ -z "$ONLY" ] || [[ " $ONLY " == *" $2 "* ]]; then o=$(tools/mk $r 2>&1) || { echo "$r"; echo "$o" | cut -c1-1500; [ -n "$KEEP" ] || exit 1; }; fi; done; echo all applied

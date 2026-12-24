@@ -116,6 +116,13 @@
     (9 call Enforcement.SUB_Amount (BaseAmount "100") (SizeFactor "1.0") (Repeats "false") (OverdueDays "30") (AdjustmentPct "0") (result E))
     (10 assert "$E = 130" "the delay stops at 1.30")
     (11 end)))
+(put-flow! 'Enforcement "Penalties" 'Enforcement.DS_Penalty_Now
+  '(microflow Enforcement.DS_Penalty_Now
+    (parameter Penalty Inspections.Penalty)
+    (returns Inspections.Penalty)
+    (1 retrieve X (from Inspections.Penalty) (where "[id = $Penalty]") (first))
+    (2 end "$X")))
+(set-allowed-roles! 'Enforcement.DS_Penalty_Now '(Enforcement.Lead Enforcement.Legal Enforcement.Contact Enforcement.Auditor))
 (put-page! 'Enforcement "Penalties" 'Enforcement.Penalty_Overview '(page Enforcement.Penalty_Overview (layout AppShell.App_Layout) (title "Penalties")
  (placeholder Main (container pageRoot (class "sp-page")
 (container spHead (class "sp-head")
@@ -163,7 +170,7 @@
 (transform! (ref 'Enforcement.Penalty_Overview 'Page) (lambda (p) (with p 'url "penalties")))
 (put-page! 'Enforcement "Penalties" 'Enforcement.Penalty_View '(page Enforcement.Penalty_View (layout AppShell.App_Layout) (parameter Penalty Inspections.Penalty) (title "Penalty")
  (placeholder Main (container pageRoot (class "sp-page")
-(data-view penaltyData (parameter-source Penalty Inspections.Penalty)
+(data-view penaltyData (microflow-source Enforcement.DS_Penalty_Now (Penalty (page-parameter Penalty)))
  (container spHead (class "sp-head")
  (container spTitles (class "sp-titles")
  (action-button btnBack "Back" (close-page-action) default (class "sp-back"))

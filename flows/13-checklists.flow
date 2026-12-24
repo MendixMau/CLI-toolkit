@@ -144,3 +144,9 @@ flow ACT_Question_Remove(Question Inspections.Question)
   call Core.SUB_Audit Kind=#RecordKind.ChecklistVersion; Number=toString($V/VersionNo); EventName='Draft changed'; OldState=''; NewState=''; Detail='Removed ' + $Q/Code
   delete Q (refresh)
   change V LastEditedBy=$Actor !commit !refresh
+folder Inspections Checklists
+flow DS_ChecklistVersion_Now(ChecklistVersion Inspections.ChecklistVersion) : Inspections.ChecklistVersion
+  roles Auditor Admin
+  // reads the record anew: the client keeps an old copy of a page parameter
+  db X = Inspections.ChecklistVersion[id = $ChecklistVersion] first
+  return $X

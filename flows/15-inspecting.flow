@@ -161,3 +161,9 @@ test TEST_Score()
   assert "$R4 = Core.ENUM_Rating.C" "55.0 is C"
   call R5 = Inspections.SUB_Rating FinalScore=54.9; HasCritical=true; FailedSamples=2
   assert "$R5 = Core.ENUM_Rating.D" "54.9 is D"
+folder Inspections Inspecting
+flow DS_Inspection_Now(Inspection Inspections.Inspection) : Inspections.Inspection
+  roles Inspector Lead Legal Contact Auditor
+  // reads the record anew: the client keeps an old copy of a page parameter
+  db X = Inspections.Inspection[id = $Inspection] first
+  return $X

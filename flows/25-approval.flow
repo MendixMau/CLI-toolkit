@@ -87,3 +87,9 @@ test TEST_Amount()
   assert "$D = 2437" "2,436.75 is EUR 2,437, got {1}" "toString($D)"
   call E:Integer = Enforcement.SUB_Amount BaseAmount=100; SizeFactor=1.0; Repeats=false; OverdueDays=30; AdjustmentPct=0
   assert "$E = 130" "the delay stops at 1.30"
+folder Enforcement Penalties
+flow DS_Penalty_Now(Penalty Inspections.Penalty) : Inspections.Penalty
+  roles Lead Legal Contact Auditor
+  // reads the record anew: the client keeps an old copy of a page parameter
+  db X = Inspections.Penalty[id = $Penalty] first
+  return $X

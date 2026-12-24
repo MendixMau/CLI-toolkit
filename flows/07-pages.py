@@ -7,7 +7,7 @@ o+=p.out(p.c('sp-head',p.c('sp-titles',p.t('Establishments',mode='h1',name='head
  p.c('sp-card',p.grid(E,[('Code','Code'),('Name','Name','w2'),('District',DIS),('Risk class','RiskClass'),('Rating','CurrentRating','badge none=Not rated'),('Next due date','NextDueDate','date')],sort=['Code'],click=click('Core.Establishment_View',Establishment='@ROW'),empty='No establishment matches.',search=('Search code or name',['Code','Name']),drops=[('Rating','CurrentRating'),('Risk class','RiskClass')],name='establishmentGrid')))
 p=Page('Core.Establishment_View','Establishments','Establishment',[('Establishment',E)],['Inspector','Lead','Legal','Contact','Auditor','Admin'])
 IE='Inspections.Inspection'
-o+=p.out(p.dv(pp(('Establishment',E)),
+o+=p.out(p.dv(mfs('Core.DS_Establishment_Now',Establishment=PP('Establishment')),
  p.c('sp-head',p.c('sp-titles',p.btn('Back',CLOSE,cls='sp-back'),p.t('{1} {2}',TX('Code'),TX('Name'),mode='h1',name='heading'),p.t('{1}',TX('Address'),cls='sp-sub')),
   p.dv(mfs('Core.DS_EstablishmentFlags',Establishment=PP('Establishment')),p.c('sp-bar',p.btn('Change',mf('Core.ACT_Establishment_Change',Establishment=PP('Establishment')),vis='$currentObject/MayChange',to=['Lead'])),name='flagsTop',cls='sp-inline')),
  p.c('sp-card',p.kv(('Type',EN('EstType')),('Risk class',EN('RiskClass')),('Size',EN('Size')),('Current rating',"if $currentObject/CurrentRating = empty then 'Not rated' else getCaption($currentObject/CurrentRating)"),('Next due date',D('NextDueDate'))))),

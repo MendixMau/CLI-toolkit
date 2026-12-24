@@ -2,6 +2,7 @@
 (define (fld m n) (if (member n (folders m)) (folder m n) (create-folder! m n)))
 (define (put-flow! m f qn spec) (if (exists? qn) (set-microflow! qn spec) (create-microflow! (fld m f) spec)))
 (define (put-page! m f qn spec) (if (exists? qn) (set-page! qn spec) (create-page! (fld m f) spec)))
+(define (widget-named? p n) (pair? (filter (lambda (w) (eq? (string->symbol (property w 'name)) n)) (select p (selector Pages$Page (descendant Pages$ActionButton))))))
 (define (path-attr! obj key steps attr)
   (set-widget-value! obj key attr)
   (for-each (lambda (r) (transform! r (lambda (d) (with d 'entityRef (list 'DomainModels$IndirectEntityRef (cons 'steps (map (lambda (s) (list 'DomainModels$EntityRefStep (list 'association (car s)) (list 'destinationEntity (cadr s)))) steps)))))))
@@ -173,4 +174,11 @@
     (10 create F Inspections.SampleView (set Inspections.SampleView_Sample "$S") (set Inspections.SampleView.CanHandIn "$HandIn") (set Inspections.SampleView.CanCorrect "($S/State = Inspections.ENUM_SampleState.NewSample or $S/State = Inspections.ENUM_SampleState.Rejected) and $Mine and $Prog") (set Inspections.SampleView.CanCancel "($S/State = Inspections.ENUM_SampleState.NewSample or $S/State = Inspections.ENUM_SampleState.Retry or $S/State = Inspections.ENUM_SampleState.Failed or $S/State = Inspections.ENUM_SampleState.Rejected) and ($Mine or $Lead) and $Live") (set Inspections.SampleView.NextTitle "$Title") (set Inspections.SampleView.NextDetail "$Detail") (set Inspections.SampleView.HandInCaption "if $S/State = Inspections.ENUM_SampleState.NewSample then 'Hand in' else 'Hand in again'"))
     (11 end "$F")))
 (set-allowed-roles! 'Inspections.DS_SampleView '(Inspections.Inspector Inspections.Lead Inspections.Legal Inspections.Auditor))
+(put-flow! 'Inspections "Laboratory" 'Inspections.DS_Sample_Now
+  '(microflow Inspections.DS_Sample_Now
+    (parameter Sample Inspections.Sample)
+    (returns Inspections.Sample)
+    (1 retrieve X (from Inspections.Sample) (where "[id = $Sample]") (first))
+    (2 end "$X")))
+(set-allowed-roles! 'Inspections.DS_Sample_Now '(Inspections.Inspector Inspections.Lead Inspections.Legal Inspections.Auditor))
 (list 'errors (map (lambda (m) (length (diagnostics m 'error))) '(Core Inspections Enforcement)))

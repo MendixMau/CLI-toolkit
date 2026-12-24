@@ -2,6 +2,7 @@
 (define (fld m n) (if (member n (folders m)) (folder m n) (create-folder! m n)))
 (define (put-flow! m f qn spec) (if (exists? qn) (set-microflow! qn spec) (create-microflow! (fld m f) spec)))
 (define (put-page! m f qn spec) (if (exists? qn) (set-page! qn spec) (create-page! (fld m f) spec)))
+(define (widget-named? p n) (pair? (filter (lambda (w) (eq? (string->symbol (property w 'name)) n)) (select p (selector Pages$Page (descendant Pages$ActionButton))))))
 (define (path-attr! obj key steps attr)
   (set-widget-value! obj key attr)
   (for-each (lambda (r) (transform! r (lambda (d) (with d 'entityRef (list 'DomainModels$IndirectEntityRef (cons 'steps (map (lambda (s) (list 'DomainModels$EntityRefStep (list 'association (car s)) (list 'destinationEntity (cadr s)))) steps)))))))
@@ -241,4 +242,11 @@
     (17 call Inspections.SUB_Rating (FinalScore "54.9") (HasCritical "true") (FailedSamples "2") (result R5))
     (18 assert "$R5 = Core.ENUM_Rating.D" "54.9 is D")
     (19 end)))
+(put-flow! 'Inspections "Inspecting" 'Inspections.DS_Inspection_Now
+  '(microflow Inspections.DS_Inspection_Now
+    (parameter Inspection Inspections.Inspection)
+    (returns Inspections.Inspection)
+    (1 retrieve X (from Inspections.Inspection) (where "[id = $Inspection]") (first))
+    (2 end "$X")))
+(set-allowed-roles! 'Inspections.DS_Inspection_Now '(Inspections.Inspector Inspections.Lead Inspections.Legal Inspections.Contact Inspections.Auditor))
 (list 'errors (map (lambda (m) (length (diagnostics m 'error))) '(Core Inspections Enforcement)))

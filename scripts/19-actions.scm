@@ -2,6 +2,7 @@
 (define (fld m n) (if (member n (folders m)) (folder m n) (create-folder! m n)))
 (define (put-flow! m f qn spec) (if (exists? qn) (set-microflow! qn spec) (create-microflow! (fld m f) spec)))
 (define (put-page! m f qn spec) (if (exists? qn) (set-page! qn spec) (create-page! (fld m f) spec)))
+(define (widget-named? p n) (pair? (filter (lambda (w) (eq? (string->symbol (property w 'name)) n)) (select p (selector Pages$Page (descendant Pages$ActionButton))))))
 (define (path-attr! obj key steps attr)
   (set-widget-value! obj key attr)
   (for-each (lambda (r) (transform! r (lambda (d) (with d 'entityRef (list 'DomainModels$IndirectEntityRef (cons 'steps (map (lambda (s) (list 'DomainModels$EntityRefStep (list 'association (car s)) (list 'destinationEntity (cadr s)))) steps)))))))
@@ -112,4 +113,11 @@
     (11 call Inspections.SUB_CloseIfDone (Inspection "$I"))
     (12 end)))
 (set-allowed-roles! 'Inspections.ACT_Action_Verify '(Inspections.Inspector Inspections.Lead))
+(put-flow! 'Inspections "Actions" 'Inspections.DS_CorrectiveAction_Now
+  '(microflow Inspections.DS_CorrectiveAction_Now
+    (parameter CorrectiveAction Inspections.CorrectiveAction)
+    (returns Inspections.CorrectiveAction)
+    (1 retrieve X (from Inspections.CorrectiveAction) (where "[id = $CorrectiveAction]") (first))
+    (2 end "$X")))
+(set-allowed-roles! 'Inspections.DS_CorrectiveAction_Now '(Inspections.Inspector Inspections.Lead Inspections.Legal Inspections.Contact Inspections.Auditor))
 (list 'errors (map (lambda (m) (length (diagnostics m 'error))) '(Core Inspections Enforcement)))

@@ -9,7 +9,7 @@ p=Page(X+'Penalty_View','Penalties','Penalty',[('Penalty',P_)],R); A=PP('Penalty
 def b(cap,flow,v,style='default',to=['Legal']): return p.btn(cap,mf(X+flow,Penalty=A),style,vis='$currentObject/'+v,to=to)
 nxt=p.c('sp-next',p.c('sp-nexttext',p.t('{1}',"if $currentObject/NextTitle = empty then '' else $currentObject/NextTitle",cls='sp-nexttitle',name='nextTitle'),p.t('{1}',"if $currentObject/NextDetail = empty then '' else $currentObject/NextDetail",cls='sp-sub',name='nextDetail')),
  p.c('sp-bar',b('Approve','ACT_Penalty_Approve','CanApprove','primary',['Lead','Legal']),b('Return','ACT_Penalty_ReturnForm','CanReturn',to=['Lead','Legal']),b('Propose','ACT_Penalty_Propose','CanPropose','primary'),b('Change','ACT_Penalty_ChangeForm','CanChange'),b('Withdraw','ACT_Penalty_WithdrawForm','CanWithdraw'),b('Settle','ACT_Penalty_SettleForm','CanSettle','primary'),b('Cancel penalty','ACT_Penalty_Cancel','CanCancel','danger')),name='nextStep')
-o+=p.out(p.dv(pp(('Penalty',P_)),
+o+=p.out(p.dv(mfs(X+'DS_Penalty_Now',Penalty=PP('Penalty')),
  p.c('sp-head',p.c('sp-titles',p.btn('Back',CLOSE,cls='sp-back'),p.t('Penalty {1}',TX('Number'),mode='h1',name='heading'),p.t('Inspection {1}, {2}',f'$currentObject/{I}Penalty_Inspection/{IE}/Number',f'$currentObject/{I}Penalty_Inspection/{IE}/{I}Inspection_Establishment/Core.Establishment/Name',cls='sp-sub')),p.badge('State')),
  p.dv(mfs(X+'DS_PenaltyView',Penalty=A),nxt,name='penaltyView'),
  p.c('sp-card',p.kv(('Amount (EUR)',N('Amount')),('Due date',D('DueDate')),('Late surcharge (EUR)',N('LateSurcharge')),('Amount due (EUR)',N('AmountDue')))),

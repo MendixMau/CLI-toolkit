@@ -71,3 +71,9 @@ flow ACT_Action_Verify(CorrectiveAction Inspections.CorrectiveAction)
   call Core.SUB_Audit Kind=#RecordKind.CorrectiveAction; Number=$A/Number; EventName='Verified'; OldState='Reported'; NewState='Verified'; Detail=''
   rel I = $A/CorrectiveAction_Inspection
   call Inspections.SUB_CloseIfDone Inspection=$I
+folder Inspections Actions
+flow DS_CorrectiveAction_Now(CorrectiveAction Inspections.CorrectiveAction) : Inspections.CorrectiveAction
+  roles Inspector Lead Legal Contact Auditor
+  // reads the record anew: the client keeps an old copy of a page parameter
+  db X = Inspections.CorrectiveAction[id = $CorrectiveAction] first
+  return $X

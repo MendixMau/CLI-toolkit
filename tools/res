@@ -1,0 +1,15 @@
+#!/bin/bash
+# tools/res [log] : PASS count and the failures of a journey log
+python3 - "${1:-/tmp/j1.log}" <<'P'
+import json,sys
+n=0
+for l in open(sys.argv[1]):
+    l=l.strip()
+    if l.startswith('{'):
+        try: d=json.loads(l)
+        except Exception: continue
+        if d.get('result')=='PASS': n+=1
+        elif d.get('result')=='FAIL': print('FAIL',d['row'],'|',d['step'],'|',(d.get('defect')or'')[:300])
+    elif l.startswith('journeys-run:') and ('PASS' in l or 'refus' in l) or l=='done': print(l[:250])
+print(n,'PASS')
+P

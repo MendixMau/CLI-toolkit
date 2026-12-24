@@ -100,3 +100,9 @@ flow ACT_ContactLink_Remove(ContactLink Core.ContactLink)
   call Core.SUB_Audit Kind=#RecordKind.ContactLink; Number=$E/Code; EventName='Removed'; OldState=''; NewState=''; Detail=$L/ContactUserName
   delete L (refresh)
   change E !refresh
+folder Core Establishments
+flow DS_Establishment_Now(Establishment Core.Establishment) : Core.Establishment
+  roles Inspector Lead Legal Contact Auditor Admin
+  // reads the record anew: the client keeps an old copy of a page parameter
+  db X = Core.Establishment[id = $Establishment] first
+  return $X

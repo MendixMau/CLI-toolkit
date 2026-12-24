@@ -45,7 +45,7 @@
 (transform! (ref 'Enforcement.Penalty_Overview 'Page) (lambda (p) (with p 'url "penalties")))
 (put-page! 'Enforcement "Penalties" 'Enforcement.Penalty_View '(page Enforcement.Penalty_View (layout AppShell.App_Layout) (parameter Penalty Inspections.Penalty) (title "Penalty")
  (placeholder Main (container pageRoot (class "sp-page")
-(data-view penaltyData (parameter-source Penalty Inspections.Penalty)
+(data-view penaltyData (microflow-source Enforcement.DS_Penalty_Now (Penalty (page-parameter Penalty)))
  (container spHead (class "sp-head")
  (container spTitles (class "sp-titles")
  (action-button btnBack "Back" (close-page-action) default (class "sp-back"))
