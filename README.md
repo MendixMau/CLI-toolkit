@@ -205,7 +205,8 @@ log credits it.
   - a `CHANGELOG-HAM.md` line in the same commit.
 - **A CLI behaviour.** Re-run it on the pinned CLI and add it to [`skills/mendixcli-gotchas.md`](skills/mendixcli-gotchas.md)
   with the version it was verified on. If the CLI team should know, add it to `ham/VENDOR-ISSUES.md` with its
-  reproduce steps.
+  reproduce steps. Mendix's public tracker is <https://github.com/mendix/mendix-cli/issues>: search it first; a person
+  decides what to file there.
 - **No client data.** Name no client, partner or person, no codename, internal host or real path. The leak guard
   (`bin/check-no-client-data.sh`) runs on every commit and in CI.
 
@@ -358,7 +359,7 @@ What the builds taught:
 | Marketplace | **by hand** (no search or download) | `mxcli marketplace` |
 | Lint, unit tests | `bin/mendix-gate.sh lint <Module>` (the CLI's warnings and best practices, at module close); native testflows (`bin/mendix-gate.sh test`, 11.18+) | `mxcli lint`, `mxcli test` |
 | Page-audit, trace and DB-assertion rungs | **none**: LOOK, UI read-back | yes |
-| Runtime DB | HSQLDB (`app run`); PostgreSQL via the package | Docker + PostgreSQL |
+| Runtime DB | HSQLDB by default; PostgreSQL through a run configuration or the package | Docker + PostgreSQL |
 
 Most of these numbers come from different apps and toolkit versions. The full page marks each one, cites its
 source and separates CLI speed from process speed: [docs/HAM-VS-MXCLI.md](docs/HAM-VS-MXCLI.md).
@@ -367,10 +368,10 @@ source and separates CLI speed from process speed: [docs/HAM-VS-MXCLI.md](docs/H
 
 - **A beta CLI.** The kit pins 0.9.0-beta; the field builds ran on 0.0.7-beta, and 0.9 has a field run on a copy of
   one app, not a field build (`ham/CLI-0.9-DIFF.md`). New apps use 11.18; the field builds ran on 11.17 and 11.12. 18
-  observations for the CLI team (16 still present on 0.0.7-beta, not yet re-run on 0.0.11) are in
-  [`ham/VENDOR-ISSUES.md`](ham/VENDOR-ISSUES.md). The ones that shape the build:
-  - `mendix app check` misses some MxBuild-only errors;
-  - a merge with a conflict passes `app check` (seen again on 0.0.11);
+  observations for the CLI team, re-run on 0.9.0-beta (4 fixed, 4 changed, 10 still present), are in
+  [`ham/VENDOR-ISSUES.md`](ham/VENDOR-ISSUES.md); Mendix's public tracker is <https://github.com/mendix/mendix-cli/issues>. The ones that shape the build:
+  - `mendix app check` misses some MxBuild-only errors (`System.owner` in an XPath, CE1050, Java);
+  - a merge with a conflict passes `app check` (still so on 0.9);
   - `module-import` with missing dependencies exits 0;
   - traces cap at the newest 50.
 - **An unattended run ends at a release candidate.** A person confirms the assumed decisions before a formal release.
@@ -378,14 +379,16 @@ source and separates CLI speed from process speed: [docs/HAM-VS-MXCLI.md](docs/H
   wireframe-match rule exist for this.
 - **Secrets reached git or a package in at least 4 builds** ([`ham/RELEASE-2026-12-15.md`](ham/RELEASE-2026-12-15.md)). Prevention is a gotcha, a pre-commit scrub and a release build that
   strips dev settings and dev passwords from the package; git itself has no hard gate yet.
-- **Marketplace modules are downloaded by hand.** There is no custom lint rule set, no OTel trace rung, and no
+- **Marketplace modules are downloaded by hand**, or by script from the Marketplace API with your own access token; the CLI has no download. There is no custom lint rule set, no OTel trace rung, and no
   port of the design audit.
-- **`app run` is HSQLDB only.** The field builds ran on HSQLDB.
+- **PostgreSQL has a probe, not a field build.** On 0.9 `app run` and `(start-app!)` use PostgreSQL through a run
+  configuration ([`skills/mendixcli-gotchas.md`](skills/mendixcli-gotchas.md)); the field builds ran on HSQLDB. Data snapshots and `'fresh-data` do nothing on
+  PostgreSQL, though they report success.
 - **A startup flow that creates accounts from a placeholder constant fails the release package start** unless an
   `MXTK_PKG_ENV` file supplies the production constants: the package starts as production now.
 - **One app per project.** Several apps in one system work (build D), but the toolkit has no multi-app support on
   this route.
-- **The JDK follows the app version.** 11.16 and later (incl. 11.17, 11.18) need JDK 25 (CE6208 in Studio Pro without it); 11.12 apps need
+- **The JDK follows the app's own Java setting.** New 11.18 apps are set to 25 (CE6208 without it); 11.12 apps need
   JDK 21.
 - **Text from the upstream toolkit.** Many method skills still name mxcli commands. `ROUTING-MENDIXCLI.md` translates
   them; an untranslated command is not used.

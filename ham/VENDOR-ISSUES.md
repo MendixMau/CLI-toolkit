@@ -5,13 +5,20 @@ working on one model. These are the places where we got stuck. Each item says wh
 what we expected. We first met each point on Mendix CLI 11.16.1 (2026-11-28); every reproduce step below was then
 re-run on **Mendix CLI 0.0.7-beta** (`mendix --version`: "mendix 0.0.7-beta (2026-12-08), reading and writing projects
 as Mendix 11.17.0, MPR v2"), Linux x64, on 2026-12-11, with Scheme forms, and the output quoted is from that run. The
-Status column says what that re-run showed: **still present**, **changed** (still present, with different output
-or a partial fix) or **fixed** (listed at the end, under "Fixed since 11.16.1"). Some are requests for a feature, some
+status columns say what each re-run showed: **still present**, **changed** (still present, with different output
+or a partial fix) or **fixed**. The 0.9.0-beta column is a re-run of 2026-12-24 on blank Mendix 11.18 apps, Linux x64: 4 fixed, 4 changed,
+10 still present. Items whose status moved have a "0.9.0-beta" note at their end; **[C §n]** cites the report
+`C-check-runtime-merge.md` in
+`docs/research/cli-matrix-2026-12-24/` on branch `research/cli-matrix-2026-12-24`. Some are requests for a feature, some
 are questions about intended behaviour, and some are a mismatch between a skill text (`mendix export-skills`, 0.0.7-beta)
 and what the CLI did. Where a point was our own mistake, the item says so.
 V-16 to V-18 are the exception to "a blank app": they were re-run on copies of two small 11.16.1 apps of our own
 (Requisitions, Shop) and on blank apps; their reproduce steps are written for a blank app and copies of it.
 We have not changed the CLI or its skills; where we worked around a point in our own scripts, the item says how.
+
+**Where to report.** Mendix's public tracker is <https://github.com/mendix/mendix-cli/issues>. This file is our own list; nothing in it
+is filed there automatically. Search the tracker first and re-run the reproduce step on the newest CLI; a person then decides
+what to file, with no customer name and no customer model in it.
 
 "A blank app" is one made with `mendix create-project --app-name Shop --output-dir app`, made startable (security level
 CheckEverything, the classic custom settings for constants and the built-in database), and loaded in the MCP server
@@ -19,26 +26,26 @@ CheckEverything, the classic custom settings for constants and the built-in data
 `JAVA_HOME` (and `PATH`) pointing at a Java 25. V-6, V-7, V-10 and V-14 were run with the same forms through
 `mendix run-scheme` on a fresh copy of `create-project`'s app (security level Off), no server holding it. Skill paths are the Mendix CLI skills (`mendix-project/SKILL.md` and so on).
 
-| # | Kind | Title | 0.0.7-beta |
-|---|---|---|---|
-| V-1 | Request | A view of what a branch changed, and the point it was made at | still present |
-| V-2 | Request | A view that lists the claims on a branch | still present |
-| V-3 | Doc mismatch | `exists?` on a name an entity shares with a module role | still present |
-| V-4 | Question | `property` on a qualified-name symbol answers `#f` for a set property | still present |
-| V-5 | Request | A `microflow-action` source for a primitive parameter | still present |
-| V-6 | Question | `rename!` of the administrator user role leaves `adminUserRoleName` behind | still present |
-| V-7 | Request | Could `mendix check` report CE1050 as MxBuild does? | still present |
-| V-8 | Request | A warning for a decision that compares a number that can be empty | still present |
-| V-9 | Question | Is a reload by `(start-app!)` meant to re-read `constants.json`? | still present |
-| V-10 | Doc mismatch | A data view's name in a visibility expression is in scope only inside nested contexts | still present |
-| V-11 | Question | What `(unsaved N)` in `(projects)` counts on a branch | changed |
-| V-12 | Doc mismatch | Definitions are kept per client name and agent name, not per connection | still present |
-| V-13 | Request | A way to delete or replace a data snapshot | still present |
-| V-14 | Doc mismatch | `DeleteMeIfNoReferences` without its message: an error, not an empty message | still present |
-| V-15 | Request | A trace query by time or after a given trace (and is the 50-trace window intended?) | still present |
-| V-16 | Question | `mendix merge` with a conflict leaves a model that `mendix check` passes | still present |
-| V-17 | Doc mismatch | `create-module-package`: the first argument is the source project | changed |
-| V-18 | Request | `module-import` of a module whose dependencies are missing exits 0 | still present |
+| # | Kind | Title | 0.0.7-beta | 0.9.0-beta |
+|---|---|---|---|---|
+| V-1 | Request | A view of what a branch changed, and the point it was made at | still present | still present |
+| V-2 | Request | A view that lists the claims on a branch | still present | **fixed** |
+| V-3 | Doc mismatch | `exists?` on a name an entity shares with a module role | still present | changed |
+| V-4 | Question | `property` on a qualified-name symbol answers `#f` for a set property | still present | still present |
+| V-5 | Request | A `microflow-action` source for a primitive parameter | still present | **fixed** |
+| V-6 | Question | `rename!` of the administrator user role leaves `adminUserRoleName` behind | still present | **fixed** |
+| V-7 | Request | Could `mendix check` report CE1050 as MxBuild does? | still present | still present |
+| V-8 | Request | A warning for a decision that compares a number that can be empty | still present | still present |
+| V-9 | Question | Is a reload by `(start-app!)` meant to re-read `constants.json`? | still present | still present |
+| V-10 | Doc mismatch | A data view's name in a visibility expression is in scope only inside nested contexts | still present | still present |
+| V-11 | Question | What `(unsaved N)` in `(projects)` counts on a branch | changed | changed |
+| V-12 | Doc mismatch | Definitions are kept per client name and agent name, not per connection | still present | still present |
+| V-13 | Request | A way to delete or replace a data snapshot | still present | **fixed** |
+| V-14 | Doc mismatch | `DeleteMeIfNoReferences` without its message: an error, not an empty message | still present | changed |
+| V-15 | Request | A trace query by time or after a given trace (and is the 50-trace window intended?) | still present | changed |
+| V-16 | Question | `mendix merge` with a conflict leaves a model that `mendix check` passes | still present | still present |
+| V-17 | Doc mismatch | `create-module-package`: the first argument is the source project | changed | still present |
+| V-18 | Request | `module-import` of a module whose dependencies are missing exits 0 | still present | still present |
 
 ## V-1 · Request · A view of what a branch changed, and the point it was made at
 
@@ -77,6 +84,8 @@ the claim.
 
 **Expected.** The claimed documents in `(branches)` (or another view), so a lead can see them before a merge.
 
+**0.9.0-beta (2026-12-24): fixed.** `(claims)` lists the claims of the current branch; `(branches)` still does not [C §11].
+
 ## V-3 · Doc mismatch · `exists?` on a name an entity shares with a module role
 
 **Skill text.** `mendix-project/references/several-agents.md`, "Writes that are safe to repeat":
@@ -98,6 +107,9 @@ Customers.Customer (ModuleRole), Customers.Customer (Entity); pass the type, as 
 
 **Expected.** Either `exists?` refuses an ambiguous name with a message like `element`'s, or the example uses a typed
 reference.
+
+**0.9.0-beta (2026-12-24): changed.** Same answers (`#t`, then `#f` once both exist), but `exists?` is now documented as "exactly one
+element", so the guarded create still misleads [C §11].
 
 ## V-4 · Question · `property` on a qualified-name symbol answers `#f` for a set property
 
@@ -149,6 +161,8 @@ variable, and the mappings printed by `page-view`. What worked instead: a `trans
 `Pages$MicroflowParameterMapping` with `(variable (Pages$PageVariable (localVariable …)))` to the action's
 `microflowSettings`.
 
+**0.9.0-beta (2026-12-24): fixed.** `(expression "5000")` is accepted as a source, and `page-view` prints the mapping [C §11].
+
 ## V-6 · Question · `rename!` of the administrator user role leaves `adminUserRoleName` behind
 
 **Skill text.** `mendix-security/SKILL.md`: "`(rename! 'Clerk "OrderClerk")` renames a user role … the references
@@ -174,6 +188,8 @@ the CLI's own warnings; `--gnu -w` shows it either way).
 **Question.** Is `adminUserRoleName` meant to follow the rename? If not, one line in the skill would help. And could
 the stale name be reported at the rename itself, since nothing shows it while security is Off?
 
+**0.9.0-beta (2026-12-24): fixed.** `adminUserRoleName` follows the rename; no CW8561 at Production [C §11].
+
 ## V-7 · Request · Could `mendix check` report CE1050 as MxBuild does?
 
 **What we saw.** A create-object step that sets `System.owner` passed `mendix check` with 0 errors; MxBuild then
@@ -190,6 +206,9 @@ exits 9, BUILD FAILED, with "CE1050 MyFirstModule.Microflow 'SEED', Member 'Syst
 'Create Customer (System.owner)': Unknown association 'System.owner'."
 
 **Request.** Could `mendix check` (or the `apply` diagnostics) report CE1050, so the error shows before the build?
+
+**0.9.0-beta (2026-12-24): still present.** Same result for a create that sets `System.owner`. Two neighbours of it pass too: `System.owner`
+in a retrieve or access-rule XPath without `hasOwner` (MxBuild: CE0161), and a Java syntax error [C §1].
 
 ## V-8 · Request · A warning for a decision that compares a number that can be empty
 
@@ -278,6 +297,8 @@ Changed since 11.16.1: the `(revisions a b)` envelope of the branch writes now a
 **Question.** If `unsaved` counts the saved line by design, could the skill say so, or could `(projects)` or
 `(branches)` show a branch's own step count?
 
+**0.9.0-beta (2026-12-24): changed.** A branch with changes now shows `(unsaved #f)`, and the docs say `(revision)` counts main only [C §11].
+
 ## V-12 · Doc mismatch · Definitions are kept per client name and agent name, not per connection
 
 **Skill text.** `mendix/SKILL.md`: "Definitions last for the connection and are shared with other agents on it" (and
@@ -308,6 +329,9 @@ app-database-changes save-app-data! restore-app-data!)`: no delete form.
 
 **Expected.** A form to delete a snapshot, or a `'replace` option on `save-app-data!`.
 
+**0.9.0-beta (2026-12-24): fixed.** `(remove-app-data! 'clean)` answers `(app-data-removed clean)` and frees the name. New: on PostgreSQL,
+`save-app-data!` and `restore-app-data!` report success and leave the data as it was [C §4].
+
 ## V-14 · Doc mismatch · `DeleteMeIfNoReferences` without its message: an error, not an empty message
 
 **Skill text.** `mendix-domain-model/references/associations.md`: "`DeleteMeIfNoReferences` refuses while linked and
@@ -332,6 +356,10 @@ the error is resolved and `mendix check` answers 0 errors.
 **Expected.** The skill saying the message is required (CE8541), with that `transform!` form beside the cascade
 example. Could the `apply` also refuse, or not save, a change that leaves an error the runtime cannot load?
 
+**0.9.0-beta (2026-12-24): changed.** The change is still written with CE8541, but a new form takes the message:
+`'(child-delete-behavior delete-me-if-no-references "text")`. The CE8541 advice prints `'(childDeleteBehavior ...)`, which
+`change-association!` refuses (MML2002) [C §9, §11].
+
 ## V-15 · Request · A trace query by time or after a given trace (and is the 50-trace window intended?)
 
 **What we saw.** `(app-trace N)` returns at most the newest 50 traces, whatever N is, so once 50 traces exist, a
@@ -345,6 +373,8 @@ of `DEMO_Check` in `(app-trace 100)` is 50; run it once more, and the count is s
 
 **Expected.** A form such as `(app-trace 'since <trace id or time>)` that returns the traces after a given one. Is
 the 50-trace cap intended? If so, could the skill say so?
+
+**0.9.0-beta (2026-12-24): changed.** Still 50 at most, now documented; still no "since" query [C §11].
 
 ## V-16 · Question · `mendix merge` with a conflict leaves a model that `mendix check` passes
 
@@ -386,6 +416,9 @@ compares the result with the three inputs and names what is missing.
 
 **Expected.** Is this intended? Could the merge leave the model in a state that `mendix check` reports (for example
 while the marker file exists), or could the CLI offer forms to resolve a conflict, such as keep mine, keep theirs?
+
+**2026-12-24:** `(resolve-conflict! 'M.Note 'defaultValue 'theirs)` is refused too, MML5016 "has no merge conflict". The CLI's own
+`git-merge.md` now says that check can pass after exit 2 and to trust the exit code [C §2].
 
 ## V-17 · Doc mismatch · `create-module-package`: the first argument is the source project
 

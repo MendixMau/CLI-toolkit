@@ -15,15 +15,15 @@ mxcli command, `ROUTING-MENDIXCLI.md` gives the translation; a command it does n
 | Piece | What | Where |
 |---|---|---|
 | CLI | `$MENDIX_ENGINE_DIR/mendix-cli/mendix`, default `~/Mendix/engine/mendix-cli/mendix` (resolved by `bin/mendix-bin.sh`: `MENDIX_BIN`, engine dir, PATH, installer folder) | `mendix help <cmd>` |
-| MCP server | starts on the first tool call; `bin/mendix-serve.sh start|stop|status` (defers to a server already on the port, e.g. the harness's for arm H on 7363); tools `mcp__mendix__read` (dry run, dropped branch), `mcp__mendix__apply` (one transaction) | one per project, one client |
+| MCP server | starts on the first tool call; `bin/mendix-serve.sh start|stop|status` (defers to a server already on the port, e.g. the harness's for arm H on 7363); tools `mcp__mendix__read` (dry run, dropped branch), `mcp__mendix__apply` (one transaction) | one per project; several clients on 0.9, one before it (gotchas, Server and sessions) |
 | Server skills | `(skill 'mendix)` first, then the domain skill a row needs (`mendix-domain-model`, `-microflows`, `-pages`, `-ui-design`, `-security`, `-workflows`, `-integrations`, `-app-run`, `-app-testing`, `-review`, `-project`). Load each once per conversation. Do not copy their text into files. | the server |
 | Kit skills | `skills/mendixcli-gotchas.md` (traps, verified status per line), `skills/mendixcli-idioms.md` (forms agents guess wrong) | this toolkit |
 | CLI version | Pinned: 0.9.0-beta, Mendix 11.18 (`bin/mendix-gate.sh upgrade 11.18`); new apps are 11.18 (`init-project.sh --blank`), existing 11.17/11.16/11.12 apps keep their version. A project on 0.0.11 or 0.0.7 keeps working: the bin/ scripts branch per version; the old rename maps are in `ham/CLI-0.9-DIFF.md` | `mendix --version` |
 | Row script | `scripts/<row>.scm`, line 1 `(import (scheme base) (mendix))`, no `(save!)`, committed with the row | the project |
-| Gates | `bin/warm-app.sh check <row>` (every row: MxBuild on the warm server plus the CLI's rules, ~3 s, the first of a session ~45 s; a script run's exit 0 is not clean); after a git pull or checkout: `bin/mendix-serve.sh stop` first; with no server, a CLI without `check-build!` or an app under `apps/<App>/`: `bin/mendix-gate.sh check <row>` (~15 s), which reads neither XPath nor Java, `bin/warm-app.sh test <Module>` (testflows, the unit rung, on the warm app: ~3 s with its reload; `mendix-gate.sh test` starts its own app, ~56 s, and cannot run beside a warm one), `bin/mendix-gate.sh build <row>` (MxBuild, ~90 s+; when: "When MxBuild runs" below) | log `docs/progress/GATE-LOG.tsv` |
+| Gates | `bin/warm-app.sh check <row>` (every row: MxBuild on the warm server plus the CLI's rules, ~3 s, the first of a session ~45 s; a script run's exit 0 is not clean); after a git pull or checkout: `bin/mendix-serve.sh stop` first; with no server, a CLI without `check-build!` or an app under `apps/<App>/`: `bin/mendix-gate.sh check <row>` (~15 s), which misses `System.owner` in an XPath, CE1050 and Java, `bin/warm-app.sh test <Module>` (testflows, the unit rung, on the warm app: ~3 s with its reload; `mendix-gate.sh test` starts its own app, ~56 s, and cannot run beside a warm one), `bin/mendix-gate.sh build <row>` (MxBuild, ~90 s+; when: "When MxBuild runs" below) | log `docs/progress/GATE-LOG.tsv` |
 | Shell route | `bin/row.sh lint|dry|apply|body <row>`; `apply` undoes a row that fails the check | when no server runs |
 | App | One warm app for the session: `bin/warm-app.sh up` after a `(save!)` (page or flow 3 s, domain 12 s, nothing changed 0 s; a cold start is 50 s, so never stop it between rows). When the lead's session holds the server: `(start-app!)` through apply (11.16.x: `(start-app! 'keep-data)`), then `bin/warm-app.sh mark` | port from the Default configuration |
-| Constants | `bin/mendix-constants.sh body` through apply, then `(save!)`, after every constant change or import | uses `tools/mfconst-sync.scm` when the harness put it there |
+| Constants | `bin/mendix-constants.sh body` through apply, then `(save!)`, after every constant change or import: 11.16 and 11.17 apps only; a blank 11.18 app on 0.9 needs no sync (gotchas, Running the app) | uses `tools/mfconst-sync.scm` when the harness put it there |
 | Tests | Playwright in `tests/` with `tests/lib.js`, run by `bin/journeys-run.js` in lanes (the default: as many as CPUs, RAM and the session budget allow). Write each journey on data of its own (`L.uniq`) and tag it `TAGS[id] = { touches: [] }` as you write it: an untagged one runs alone (`parallel-journeys.md`) | foreground |
 
 ## Who does what (the measured lesson of the HAM runs)
@@ -135,7 +135,7 @@ template's: `(microflow-view …)`. 3 a page: curl `dist/pages/<Module.Page>.js`
 ## When MxBuild runs
 
 `mendix app check` is a subset of MxBuild. Run `bin/mendix-gate.sh build`:
-after every row that writes an access rule, an XPath or Java and was gated by `mendix-gate.sh check` (it reads none of them: CE0161, CE0117, a Java syntax error passed as 0 errors; `warm-app.sh check` is MxBuild and does), after every Marketplace import (then `update-widgets!` per module, then the build), after a module's last row,
+after every row that writes an access rule, an XPath or Java and was gated by `mendix-gate.sh check` (it misses part of each: `System.owner` CE0161, CE1050, a Java syntax error, and CE0117 on 0.0.7, passed as 0 errors; `warm-app.sh check` is MxBuild and does not), after every Marketplace import (then `update-widgets!` per module, then the build), after a module's last row,
 before the app start a test run depends on (`start-app!` builds too, but its errors arrive as an app failure), and
 at Stage 6 and 7 close. Never `mendix app build` by hand into the project folder or its parent.
 A build that is not a release and has no `--run` goes through a kept MxBuild (`bin/warm-build.py`, Linux and macOS): the first costs
@@ -153,7 +153,7 @@ expression stepping object, association, attribute (`$It/M.Item_Sku/Code`): retr
 When a page row's LOOK is due (Pipeline mode, below): save, start (App row), curl one `dist/pages/<Module.Page>.js` (200, else the
 page-bundle cycle in the gotchas), one `shot()`, open the PNG, the four questions of `ui-loop.md`. Summarise a
 `start-app!` result (URL, `applied`); it carries sign-in passwords. `(app-log 'error)` before guessing at a failure.
-A constant added or a module imported: `bin/mendix-constants.sh body` through apply, `(save!)` alone, start (B-2).
+A constant added or a module imported: `(save!)`, start. On an 11.16 or 11.17 app first `bin/mendix-constants.sh body` through apply (B-2).
 
 **Demo passwords** (app rule 8). One per session, in the environment only, 12+ characters (CW8465):
 `export DEMO_PW="$(python3 -c 'import secrets; print("Demo-" + secrets.token_urlsafe(12) + "-7q")')"` (the tail: the blank
