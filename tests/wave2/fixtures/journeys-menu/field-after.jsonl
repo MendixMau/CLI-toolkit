@@ -1,0 +1,7 @@
+{"case":"closed group","width":1440,"item":"Supplier list","result":"ok","open":true,"px":240,"toggles":0,"links":["Administration","Supplier list"],"title":"All requests"}
+{"case":"top-level item","width":1440,"item":"All requests","result":"ok","open":true,"px":240,"toggles":0,"links":["All requests"],"title":"All requests"}
+{"case":"collapsed rail, closed group","width":1440,"item":"Archive","result":"ok","open":true,"px":240,"toggles":1,"links":["Reports","Archive"],"title":"All requests"}
+{"case":"no such item","width":1440,"item":"Nope","result":"menu: no visible, uncovered menu item \"Nope\"","open":true,"px":240,"toggles":0,"links":[],"title":"Welcome to your homepage"}
+{"case":"phone, top-level item","width":390,"item":"Approvals","result":"ok","open":false,"px":0,"toggles":2,"links":["Approvals"],"title":"All requests"}
+{"case":"phone, closed group","width":390,"item":"Supplier list","result":"ok","open":false,"px":0,"toggles":4,"links":["Administration","Supplier list"],"title":"All requests"}
+{"case":"top bar page, menu bar submenu","width":1440,"item":"Cost centres","result":"ok","open":true,"px":240,"toggles":0,"links":["Administration","Cost centres"],"title":"All requests"}
