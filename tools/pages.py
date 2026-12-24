@@ -42,7 +42,7 @@ def en(e,a,l,vis=None): return field('radio-buttons',e,a,l,vis=vis)
 def cb(e,a,l,vis=None): # enumeration as combo box
     n=nm('in '+a); post(f"(set-widget-value! (widget 'Blog.{CUR} '{n}) \"clearable\" \"false\")"); return f"(combo-box {n} {A(e,a)} (label {q(l)}){tail(None,vis)})"
 def choice(e,l,dv,ds=None,assoc=None,vis=None):
-    assoc=assoc or e+'_Choice'; n=nm('pick '+l); ds=ds or 'DS_Choices_'+e; p='Ctx' if e=='PageContext' else 'Form'
+    assoc=assoc or e+'_Choice'; n=nm('pick '+l); ds=ds or ('DS_Choices' if e=='PageContext' else 'DS_Choices_'+e); p='Ctx' if e=='PageContext' else 'Form'
     post(f"(set-widget-value! (widget 'Blog.{CUR} '{n}) \"optionsSourceAssociationDataSource\" (microflow-source 'Blog.{ds} '({p} (list-row {dv}))))\n(set-widget-value! (widget 'Blog.{CUR} '{n}) \"optionsSourceAssociationCaptionAttribute\" 'Blog.Choice.Label)\n(set-widget-value! (widget 'Blog.{CUR} '{n}) \"clearable\" \"false\")")
     return f"(combo-box {n} Blog.{assoc} Blog.Choice.Label (label {q(l)}){tail(None,vis)})"
 def refcb(e,what,l):
@@ -55,8 +55,8 @@ def html(e,a,cls,vis=None,tpl='{1}',more=()):
     n=nm('html '+a); post(f"(set-widget-value! (widget 'Blog.{CUR} '{n}) \"tagContentMode\" \"innerHTML\")\n(set-widget-value! (widget 'Blog.{CUR} '{n}) \"tagContentHTML\" {q(tpl)} '{A(e,a)} {' '.join(chr(39)+A(e,m) for m in more)})")
     return f"(widget CustomWidget {n} \"com.mendix.widget.web.htmlelement.HTMLElement\"{tail(cls,vis)})"
 def upload(name='upload'):
-    n=nm('file field'); post(f"(transform! (widget 'Blog.{CUR} '{n}) (lambda (x) (with (with x 'type 'Upload) 'maxFileSize 25)))\n(set-widget! (widget 'Blog.{CUR} '{n}) '(label \"File\"))")
-    return f"(widget Pages$FileManager {n})"
+    n=nm('upload box'); post(f"(add-widget! (widget 'Blog.{CUR} '{n}) '(Pages$FileManager (name \"fileField\") (appearance (Appearance)) (type Upload) (maxFileSize 25)))\n(set-widget! (widget 'Blog.{CUR} 'fileField) '(label \"File\"))")
+    return f"(container {n})"
 def msg(e,ok=True): 
     g="$currentObject/Message != empty and $currentObject/Message != ''"
     return (txt('{1}',A(e,'Message'),cls='fw-msg',vis=g+' and $currentObject/MessageOk',name='messageOk') if ok else '')+' '+txt('{1}',A(e,'Message'),cls='fw-msg fw-msg-no',vis=g+(' and not($currentObject/MessageOk)' if ok else ''),name='messageProblem')
@@ -64,7 +64,7 @@ def page(name,url,params,roles,title,body,layout='Shell',cls='',popup=False):
     ps=' '.join(f'(parameter {p} {t})' for p,t in params)
     spec=f"(page {name} (layout Blog.{layout}) {ps} (title {q(title)}) (placeholder Main {body}))" if not popup else f"(page {name} (layout Atlas_Core.PopupLayout) {ps} (title {q(title)}) (placeholder Main {body}))"
     strs=[p for p,t in params if t=='String']
-    t=f"(define (put-{name}) (if (find-name {q(name)} 'Page) (set-page! 'Blog.{name} '{spec}) (create-page! 'Blog '{spec})))\n(put-{name})\n"
+    t=f"(define (put-{name}) (if (pair? (find-name {q('Blog.'+name)} 'Page)) (set-page! 'Blog.{name} '{spec}) (create-page! 'Blog '{spec})))\n(put-{name})\n"
     if strs: t+=f"(for-each (lambda (p) (if (memq (string->symbol (property p 'name)) '({' '.join(strs)})) (transform! p (lambda (x) (with x 'parameterType '(DataTypes$StringType)))))) (descendants 'Blog.{name} 'Pages$PageParameter))\n"
     t+='\n'.join(P_.post)+'\n'
     t+=f"(for-each (lambda (d) (transform! d (lambda (x) (with x 'labelWidth 0)))) (descendants 'Blog.{name} 'Pages$DataView))\n(for-each (lambda (d) (transform! d (lambda (x) (with (with x 'pageSize 1000) 'editable #t)))) (descendants 'Blog.{name} 'Pages$ListView))\n"
