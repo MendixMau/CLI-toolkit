@@ -1,2 +1,5 @@
 time	row	gate	result	seconds
 2026-12-24 17:48:11	commit	check	PASS	10
+2026-12-24 18:07:59	02-domain	check	PASS	57
+2026-12-24 18:11:38	03-shared	check	PASS	7
+2026-12-24 18:13:30	04-shell	check	PASS	5

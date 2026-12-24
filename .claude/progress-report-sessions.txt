@@ -1,0 +1,1 @@
+# scanned=1798135402	root=/home/user/ham-toolkit	rules=share=0.25;calls=20	progress-report session cache: verdict, mtime, size, path, details. Safe to delete.
