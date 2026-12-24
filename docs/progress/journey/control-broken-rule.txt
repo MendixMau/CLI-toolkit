@@ -1,0 +1,14 @@
+PASS	D-1	entry refused: no title, no text, bad time
+PASS	D-2	draft saved, keeps its fields, listed under drafts
+PASS	D-3	publish: anchor from the title, permalink, readable, script does not run
+PASS	D-4	second entry with the same title gets another anchor; double click makes one record
+PASS	D-5	scheduled: later publication time; permalink not found
+PASS	D-6	title with HTML characters is shown as typed
+PASS	D-7	entries filter: state, tag, category, text, dates
+PASS	L-1	Limited: own menu, submit for review makes Pending and a mail
+FAIL	L-2	Limited cannot open a published entry by its address, nor other screens
+	      does not show Not found; message: (none)
+PASS	L-3	an entry of another weblog does not open through this one
+PASS	L-4	Author has no administration of the weblog
+PASS	D-8	delete own test entries, from the list and from the editor
+# 11 of 12 steps pass

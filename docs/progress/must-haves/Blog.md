@@ -7,7 +7,7 @@ Blog · 13 of 13 rows ticked or NOT DONE with a reason · pages 38 of 38
 5 TICKED: menu item of the present page is marked on a deep link (screenshots of every writing and administration page, each opened by its address); at 390 it moves to the front
 6 TICKED: Newer and Older on the weblog home, search, entries, comments, users, media search, would be sent. By the scope: 25 entries on the public home, 20 per list beside the editor
 7 TICKED: 38 pages at 1280 and at 390, no page wider than the screen
-8 TICKED: journey run 1 and run 2 on the same database (`docs/progress/journey/`)
+8 TICKED: run 1 warm and run 2 after a cold restart on the same database, 85 of 85 steps each (`docs/progress/journey/`). A run that is interrupted halfway leaves settings behind; start fresh then
 9 TICKED: no demo-user switcher: the app has no platform demo users, and the theme hides the switcher
 10 TICKED: journey B-2 to C-4: a user registers with no data, makes a weblog, invites, removes it
 11 TICKED: seen: no invitations, no weblogs (greta, new user), no entries match, no comments match, no links, no files, no templates, no users found, no subscriptions, nothing found. NOT REACHABLE with the demo data: no weblogs, no recent entries, no visits, no ping targets, nothing sent, no members

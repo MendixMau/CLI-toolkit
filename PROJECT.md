@@ -5,7 +5,7 @@ Every gate decision lands here as `CONFIRMED` or `ASSUMED`, never silently decid
 
 ## Current stage
 
-**Stage 5 — Build**, PENDING: nothing built yet (no gate run in docs/progress/GATE-LOG.tsv) — gates passed: P · manual: 5 · waived: 0, 1, 2, 3, 4, 6, 7 (derived by gate-check on 2026-12-24; re-run it rather than editing this line).
+**Stage 5 — Build**, in progress (manual gate: its verdict is a Decisions row, not a file) — gates passed: P · manual: 5 · waived: 0, 1, 2, 3, 4, 6, 7 (derived by gate-check on 2026-12-24; re-run it rather than editing this line).
 
 Toolkit commit: 7c642598
 Build type: poc

@@ -15,3 +15,5 @@ start	end	step	note
 2026-12-24T19:07:00Z	2026-12-24T19:13:53Z	hand-over+self-review	8 hand-over documents, wireframe comparison, logic read against the rules; Open button and theme choice fixed
 2026-12-24T19:22:20Z	2026-12-24T19:26:10Z	journey run 1, first try	71 of 74: sign-in refused, my session-limit check and the test helper held the seats; not a fault of the app; helper fixed, run started again
 2026-12-24T19:34:00Z	2026-12-24T19:42:11Z	journey hang	J-2 stalled twice in the browser; 128 repeats of the same actions without a stall, cause not found, step limit of 60 s added
+2026-12-24T19:38:00Z	2026-12-24T19:57:40Z	journey proof	run 1 warm 85 of 85, run 2 cold on kept data 85 of 85, control run fails at the changed step L-2
+2026-12-24T19:57:40Z	2026-12-24T19:57:40Z	close	run contract edge cases, secrets search clean, design tokens 22 of 22, records

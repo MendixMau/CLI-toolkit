@@ -62,3 +62,43 @@ PASS	L-3	an entry of another weblog does not open through this one
 PASS	L-4	Author has no administration of the weblog
 PASS	D-8	delete own test entries, from the list and from the editor
 # 12 of 12 steps pass
+== a4-comments
+PASS	G-0	two comments posted on a moderated weblog
+PASS	G-1	approve, disapprove, spam and edit the text
+PASS	G-2	filter on state, text and date; comments of one entry
+PASS	G-3	reader shows both approved comments, oldest first
+PASS	G-4	comments of another weblog are not reachable; a Limited member has none
+PASS	G-5	site-wide: spam, not spam gives Disapproved, delete, no editing
+PASS	N2-1	would be sent: moderation mail, approval mail, review mail, invitation; newest first
+# 7 of 7 steps pass
+== a5-links-categories
+PASS	E-1	category refused: no name, HTML characters, in use
+PASS	E-2	category added last, edited, removed without question of a target
+PASS	E-3	category in use needs a target; the entries move
+PASS	F-1	folder: name in use whatever the case, default stays
+PASS	F-2	link: address needed and valid, name in use, saved, moved, deleted with its folder
+PASS	F-3	folder renamed and deleted
+PASS	F-4	OPML import: bad file refused, good file makes a folder with nested links
+# 7 of 7 steps pass
+== a8-admin
+PASS	L1-1	administrator lands on an empty main menu with Administration
+PASS	L1-2	settings: one bad value and nothing is saved
+PASS	L1-3	registration off: refused at once
+PASS	L1-4	activation by e-mail: account waits, code from the mail opens it
+PASS	L1-5	weblog creation and custom themes off
+PASS	L2-1	user list and filter
+PASS	L2-2	create user: characters, in use, password; then edit
+PASS	L2-3	own administrator role stays; weblogs of a user with links
+PASS	L4-1	ping target: refused address, saved, switched, sent, removed
+PASS	T-1	planet: reserved handle, group, subscriptions
+PASS	P-1	tasks: ping queue filled by publishing, suspended, processed; hit count
+PASS	L-9	an editor opens no administration screen
+# 12 of 12 steps pass
+== a9-mails
+PASS	M5-1	comment with a web address: the name is a link
+PASS	M5-2	mails: one to the author of the entry, one to those who asked, in Bcc
+PASS	D-9	publication time of a scheduled entry set to the past: published; its tags count
+PASS	M7-1	disabled author: name stays, commenting works, no mail to the author
+PASS	M5-3	all comments of the test runs deleted
+# 5 of 5 steps pass
+RESULT PASS: 85 of 85 steps pass, 214 s
