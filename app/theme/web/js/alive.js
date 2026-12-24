@@ -33,11 +33,7 @@
   var place = read('fw-place'), ended = read('fw-ended'), back = read('fw-back');
   try { var x = new XMLHttpRequest(); x.open('GET', url(), false); x.send(); ended = ended || x.getResponseHeader('X-Seat') === 'ended'; } catch (e) { /* the app reports a server that is away */ }
   save('fw-ended', null); save('fw-back', null);
-  if (ended && !login && !back && location.pathname.indexOf('/p/') === 0) {  // the app will go to the root for a new session: come back to this address
-    if (!place || place.path !== location.pathname) save('fw-place', place = { path: location.pathname, draft: {} });
-    save('fw-ended', true);
-  }
-  var leaving = ended && place && !login && !back && location.pathname !== place.path && /^\/(index\.html)?$/.test(location.pathname);
+  var leaving = ended && place && !login && !back && /^\/(index\.html)?$/.test(location.pathname) && location.hash.indexOf('#/') !== 0;  // a link opened by its address loads as /#/page and finds its way itself
   if (leaving) goBack(place.path);
   if (back && place && place.draft && Object.keys(place.draft).length) restore(place.draft);
   function beat() {
