@@ -13,3 +13,5 @@ start	end	step	note
 2026-12-24T18:46:30Z	2026-12-24T18:55:00Z	run-contract	run/start.sh, run/stop.sh, RUN.md; first package start failed on constants, fixed
 2026-12-24T18:55:00Z	2026-12-24T19:07:00Z	journey+look	full journey 80 of 80 on a clean copy, mails, time zones, automatic publishing, all pages at 1280 and 390
 2026-12-24T19:07:00Z	2026-12-24T19:13:53Z	hand-over+self-review	8 hand-over documents, wireframe comparison, logic read against the rules; Open button and theme choice fixed
+2026-12-24T19:22:20Z	2026-12-24T19:26:10Z	journey run 1, first try	71 of 74: sign-in refused, my session-limit check and the test helper held the seats; not a fault of the app; helper fixed, run started again
+2026-12-24T19:34:00Z	2026-12-24T19:42:11Z	journey hang	J-2 stalled twice in the browser; 128 repeats of the same actions without a stall, cause not found, step limit of 60 s added

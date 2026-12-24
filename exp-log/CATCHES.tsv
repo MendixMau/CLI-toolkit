@@ -11,6 +11,6 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-24T19:09:00Z	look	Delete directory was offered on the default media directory	minor	cdf1d86
 2026-12-24T19:13:53Z	wireframe comparison	Edit file had no Open button	minor	ef2e29b
 2026-12-24T19:13:53Z	self-review against ThemeEdit.jsp	the shared theme to import could not be seen or chosen after choosing a custom theme	medium	ef2e29b
-2026-12-24T19:19:11Z	look	template and stylesheet text boxes showed only two lines	medium	next
-2026-12-24T19:19:11Z	look	name and description of a stylesheet template looked editable but were not saved	medium	next
-2026-12-24T19:19:11Z	look	a visitor above the session limit saw an empty page	medium	next
+2026-12-24T19:19:11Z	look	template and stylesheet text boxes showed only two lines	medium	7822dbb
+2026-12-24T19:19:11Z	look	name and description of a stylesheet template looked editable but were not saved	medium	7822dbb
+2026-12-24T19:19:11Z	look	a visitor above the session limit saw an empty page	medium	7822dbb

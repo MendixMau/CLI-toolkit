@@ -1,0 +1,64 @@
+== a7-design
+PASS	J-1	shared theme, own stylesheet, revert, delete
+PASS	J-2	choosing the other shared theme takes the own stylesheet away
+PASS	J-3	custom theme imports the templates; required ones cannot be deleted
+PASS	J-4	template added, name in use, edited, deleted
+PASS	J-5	custom stylesheet can be edited
+PASS	J-6	a template of another weblog does not open
+PASS	J-7	back to the shared theme Basic
+# 7 of 7 steps pass
+== a1-reader
+PASS	R1-1	public home: name, weblogs newest first, entries newest first
+PASS	R2-1	weblog home: 3 per page, older and newer
+PASS	R2-2	category and tag filter, tag counts
+PASS	R3-1	entry page: text, facts, approved comments only
+PASS	R3-2	comments closed: after 7 days, not allowed, weblog off
+PASS	R3-3	draft, scheduled, unknown entry and weblog: not found, nothing revealed
+PASS	M1-1	comment refused: e-mail, address, empty text, wrong answer; the form keeps the text
+PASS	M4-1	comment accepted, shown as plain text, new question; no name shows the host
+PASS	M4-2	spam: weblog word, site word, too long; not shown
+PASS	M4-3	moderated weblog: comment waits
+PASS	S-1	search: whole words, any case, title text and comment, not summary, scoped
+PASS	S-2	search boxes on home and weblog
+PASS	A-1	anonymous reaches no writing or administration screen
+# 13 of 13 steps pass
+== a6-media
+PASS	K-1	directory: no name, in use, slash; created
+PASS	K-2	upload: no file, forbidden type, then two files; thumbnail and size
+PASS	K-3	file greater than the limit is refused
+PASS	K-4	open a file
+PASS	K-5	edit: name in use refused, saved, replaced, moved
+PASS	K-6	search: nothing given, by name, tag, size, type
+PASS	K-7	move and delete selected, delete directory
+PASS	K-8	a file of another weblog does not open
+# 8 of 8 steps pass
+== a3-accounts
+PASS	B-1	register refused: name with other characters, in use whatever the case, passwords differ, empty password, bad e-mail
+PASS	B-2	register, sign in, empty main menu
+PASS	B-3	user without data: no weblog of others, no administration
+PASS	B-5	profile: user name fixed, passwords differ, empty screen name, saved
+PASS	C-1	create weblog refused: handle characters, handle in use, no name
+PASS	C-2	create weblog with a double click makes one, with defaults
+PASS	H-1	the only Admin cannot resign
+PASS	H-2	members: invite unknown, disabled, pick, twice; member; mail row
+PASS	H-3	pending member has no rights; accept gives them
+PASS	H-4	change a role; own role refused; member taken away
+PASS	H-5	resign
+PASS	H-6	decline an invitation
+PASS	C-3	settings: limit of entries, bad banned words rule, inactive switches comments off
+PASS	C-4	remove the weblog
+# 14 of 14 steps pass
+== a2-entries
+PASS	D-1	entry refused: no title, no text, bad time
+PASS	D-2	draft saved, keeps its fields, listed under drafts
+PASS	D-3	publish: anchor from the title, permalink, readable, script does not run
+PASS	D-4	second entry with the same title gets another anchor; double click makes one record
+PASS	D-5	scheduled: later publication time; permalink not found
+PASS	D-6	title with HTML characters is shown as typed
+PASS	D-7	entries filter: state, tag, category, text, dates
+PASS	L-1	Limited: own menu, submit for review makes Pending and a mail
+PASS	L-2	Limited cannot open a published entry by its address, nor other screens
+PASS	L-3	an entry of another weblog does not open through this one
+PASS	L-4	Author has no administration of the weblog
+PASS	D-8	delete own test entries, from the list and from the editor
+# 12 of 12 steps pass
