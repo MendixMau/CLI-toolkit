@@ -2393,7 +2393,19 @@ stage5_look_by_module() {
   fi
 }
 
+# Stage 5 = the LOOK (stage5_look) and the acceptance criteria claimed one by one (MXTK_OB_ACCEPT, set by the obligation
+# row above; empty when adopted, waived or advisory). Like the LOOK: PENDING under `Waived stage 5`, MANUAL for a poc.
 check_stage_5() {
+  local r a="${MXTK_OB_ACCEPT:-}" w
+  r="$(stage5_look)"
+  [ -n "$a" ] && [ "$BUILD_TYPE" != poc ] || { printf '%s\n' "$r"; return; }
+  a="$a — the 'Obligation acceptance' lines above list them and the fix"
+  case "$r" in
+    FAIL\|*) echo "$r; $a" ;;
+    *) if w="$(stage_waiver 5)" && [ "${w%%|*}" != noreason ]; then echo "PENDING|$a"; else echo "FAIL|$a; ${r#*|}"; fi ;;
+  esac
+}
+stage5_look() {
   local owed="$PROJECT_DIR/.claude/loop/look/owed.tsv" rows="" proofs="" n=0 n_seen=0 n_proof=0 n_waived=0
   local unseen="" n_unseen=0 st page epoch mod rep line shot f sz mt src=""
   local summ="$PROJECT_DIR/docs/progress/look-summary.tsv" scope="${MXTK_LOOK_MODULE:-}"
@@ -4256,8 +4268,8 @@ printf "Open questions (raised?): %s — %s\n" "$OQ_STATUS" "$OQ_NOTE"
 # absent row renders green. The declarative form lives in bin/lib/obligations.tsv; read its
 # header for why, and bin/lib/install-manifest.sh's for the pattern it copies.
 #
-# INFORMATIONAL here, not blocking, except the look row: stage5_look_by_module FAILs Stage 5 on
-# it. The verify loop is optional on small projects, a module can legitimately have
+# INFORMATIONAL here, not blocking, except two rows that FAIL Stage 5: look (stage5_look_by_module)
+# and acceptance (check_stage_5, through MXTK_OB_ACCEPT). The verify loop is optional on small projects, a module can legitimately have
 # no pages (an integration module), and a project that joined at Stage 5 owes nothing
 # below its adoption point. What must not happen is silence. Stage 6 still blocks.
 # Rows for stages after the requested one are not evaluated (#583); see the two libs.
