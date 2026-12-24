@@ -211,7 +211,7 @@ A referenced page or microflow that does not exist makes the dry run fail. Patte
 
 ### Stub architecture
 
-External integrations that are not built yet get a boolean constant gate, `CONST_STUB_<Integration> = true`. The stub branch holds hardcoded or DTO-bound values that make the UI look complete. A stub banner with nothing below it is invisible in demos: always render at least one data field beneath it. Mark each stub with the row that replaces it (`[STUB: row 44 replaces this section]`). After a constant change, `bin/mendix-constants.sh body` through apply, then `(save!)` alone.
+External integrations that are not built yet get a boolean constant gate, `CONST_STUB_<Integration> = true`. The stub branch holds hardcoded or DTO-bound values that make the UI look complete. A stub banner with nothing below it is invisible in demos: always render at least one data field beneath it. Mark each stub with the row that replaces it (`[STUB: row 44 replaces this section]`). After a constant change, `(save!)` alone; on 11.16 and 11.17 only, `bin/mendix-constants.sh body` through apply first.
 
 ### Superseding a page (repoint every caller, then retire the old one)
 

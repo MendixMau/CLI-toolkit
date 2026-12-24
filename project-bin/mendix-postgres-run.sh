@@ -1,7 +1,7 @@
 #!/bin/sh
 # bin/mendix-postgres-run.sh <package.zip|unzipped-dir> [--no-start] — run a portable package against PostgreSQL.
 #
-# WHY. `mendix app run` (run-app before 0.0.11) is HSQLDB only: it ignores MX_* / MXRUNTIME_* database settings (L-19). The route that works is
+# WHY. `mendix app run` (run-app before 0.0.11) ignores MX_* / MXRUNTIME_* database settings (L-19, 11.16.1; 0.9 takes a run configuration, mendixcli-gotchas.md). A release package runs from
 # the package from `app build` (create-portable-package): write its etc/configurations/Default.conf, then run bin/start.
 # The values are written INLINE into Default.conf. An `include file(...)` of YOUR OWN file added to the package config
 # was silently ignored in the smoke run (no logs, no admin user, errors 560 / "Security level should be set to

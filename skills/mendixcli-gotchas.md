@@ -11,8 +11,10 @@ Status per line: **V 11.16** = reproduced on Mendix CLI 11.16.0 + Studio Pro 11.
 **B-n** = entry n of `HAM-BUGS.md` (the night log kept outside this repo, with proof). A trap that a release
 fixes is deleted here, with a line in CHANGELOG-HAM.md. Ported from
 the author's private ham-gotchas notes and the example-app HAM run findings.
-**[A §n], [B §n], [C §n]** = section n of the 2026-12-24 probe of 0.9.0-beta on Mendix 11.18, Linux x64: files `A-docs-and-releases.md`,
-`B-model-authoring.md`, `C-check-runtime-merge.md` in `docs/research/cli-matrix-2026-12-24/` on branch `research/cli-matrix-2026-12-24`.
+**[A §n], [B §n], [C §n]** = section n of the 2026-12-24 probe of 0.9.0-beta on Mendix 11.18, Linux x64, pinned at commit 9347531e:
+[A](https://github.com/MendixMau/ham-toolkit/blob/9347531e/docs/research/cli-matrix-2026-12-24/A-docs-and-releases.md),
+[B](https://github.com/MendixMau/ham-toolkit/blob/9347531e/docs/research/cli-matrix-2026-12-24/B-model-authoring.md),
+[C](https://github.com/MendixMau/ham-toolkit/blob/9347531e/docs/research/cli-matrix-2026-12-24/C-check-runtime-merge.md).
 A CLI defect not listed here: search Mendix's public tracker, <https://github.com/mendix/mendix-cli/issues>, and add it to
 `ham/VENDOR-ISSUES.md`; a person decides whether to file it there (public: no customer names, no model content).
 
@@ -120,7 +122,8 @@ A CLI defect not listed here: search Mendix's public tracker, <https://github.co
   **Import dependencies first and check after every import**: one with missing dependencies exits 0 with no warning, on both
   routes, and only `app check` shows the CE7710s ([C §3]); UserCommons alone leaves 18 errors, it needs CommunityCommons.
   Then `(update-widgets! 'Module)` per module (named; `#f` = nothing to do) and `(update-design-properties! 'Module)`
-  (clears CE6087), then `(save!)`: 0 errors. `check` reports CE0463 and CE6087 since 11.16.1; keep `bin/mendix-gate.sh build`.
+  (clears CE6087), then `(save!)`: 0 errors. `check` reports CE0463 and CE6087 since 11.16.1 (11.16.0 showed 0 errors
+  while MxBuild had 61 CE0463); keep `bin/mendix-gate.sh build`.
 - **Module update**: `(import-module! "new.mpk" 'update "old.mpk" '(marketplace (version "...")))` needs the old package and keeps your
   own changes to the module; `'replace` drops them; no mode on a module that is there is `MML5007` ([B §4]).
 - **`CE8739 Widget ID ... already occurred` after a widget import**: the import keeps the file name, so `Badge-3.2.3.mpk` lands beside
@@ -172,9 +175,10 @@ A CLI defect not listed here: search Mendix's public tracker, <https://github.co
   text that is now stale]). A new or changed constant, or a `set-configuration-value!`, is read at the next start, and an older
   synced copy does not win ([B §7]; also seen on a raw 11.12.9 app).
   **11.16 and 11.17 apps were not re-tested: keep the old route there** (V 11.16.0): exit 111 "Security level should be set
-  to CHECKEVERYTHING" (B-1): set it (above); exit 104 "Missing microflow constant definitions" (B-2): after every constant
+  to CHECKEVERYTHING" (B-1): set it (above); exit 104 "Missing microflow constant definitions" (B-2): that runtime reads constants
+  only from the Default configuration's custom setting `MicroflowConstants`, not the `Application.Constants` key the CLI writes, so after every constant
   change and Marketplace import send `bin/mendix-constants.sh body` through `apply`, then `(save!)` alone; exit 101 "No
-  database type defined" (B-3): custom settings `DTAPMode` D, `DatabaseType` HSQLDB, `DatabaseName`, `ApplicationRootUrl`. The script names
+  database type defined" (B-3): once custom settings exist, the dotted DB keys are ignored, so set the custom settings `DTAPMode` D, `DatabaseType` HSQLDB, `DatabaseName`, `ApplicationRootUrl`. The script names
   secret and private constants (`secrets-left-empty`) and never copies their value. (`mendix-gate.sh build release` strips the
   synced setting from the package; that package was not part of the 2026-12-24 probe.)
 - **`init-project.sh --blank` still writes those settings** (plus short session timeouts, which free trial seats). Dev only: the package

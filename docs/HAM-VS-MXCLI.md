@@ -9,8 +9,10 @@ Measured on 2026-12-15. This page compares the two ways this toolkit's Stages 5 
   `mcp serve`; the full map is in `ham/INSTALL-CLI.md` § Upgrading), and 0.9 keeps those names. 0.9 has a field run on a
   copy of one app (`ham/CLI-0.9-DIFF.md`), not a field build. Command names below are 0.9's, with 0.0.7's in brackets
   where a number was measured with it.
-  **[A §n], [B §n], [C §n]** cite the 2026-12-24 probe of 0.9.0-beta: the three reports in
-  `docs/research/cli-matrix-2026-12-24/` on branch `research/cli-matrix-2026-12-24`.
+  **[A §n], [B §n], [C §n]** cite the 2026-12-24 probe of 0.9.0-beta: the reports
+  [A](https://github.com/MendixMau/ham-toolkit/blob/9347531e/docs/research/cli-matrix-2026-12-24/A-docs-and-releases.md),
+  [B](https://github.com/MendixMau/ham-toolkit/blob/9347531e/docs/research/cli-matrix-2026-12-24/B-model-authoring.md) and
+  [C](https://github.com/MendixMau/ham-toolkit/blob/9347531e/docs/research/cli-matrix-2026-12-24/C-check-runtime-merge.md), pinned at commit 9347531e.
 - **The MDL route**: the upstream `mxcli-project-toolkit` on the open-source `mxcli` (MDL scripts, `exec.sh`, Docker
   runtime). It is not run in this fork; its numbers come from the upstream repository.
 

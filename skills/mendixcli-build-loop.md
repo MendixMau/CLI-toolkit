@@ -135,7 +135,7 @@ template's: `(microflow-view …)`. 3 a page: curl `dist/pages/<Module.Page>.js`
 ## When MxBuild runs
 
 `mendix app check` is a subset of MxBuild. Run `bin/mendix-gate.sh build`:
-after every row that writes an access rule, an XPath or Java and was gated by `mendix-gate.sh check` (it misses part of each: `System.owner` CE0161, CE1050, a Java syntax error, and CE0117 on 0.0.7, passed as 0 errors; `warm-app.sh check` is MxBuild and does not), after every Marketplace import (then `update-widgets!` per module, then the build), after a module's last row,
+after every row that writes an access rule, an XPath or Java and was gated by `mendix-gate.sh check` (it misses part of each: `System.owner` CE0161, CE1050, a Java syntax error, and CE0117 on 0.0.7, passed as 0 errors; `warm-app.sh check` is MxBuild and catches them), after every Marketplace import (then `update-widgets!` per module, then the build), after a module's last row,
 before the app start a test run depends on (`start-app!` builds too, but its errors arrive as an app failure), and
 at Stage 6 and 7 close. Never `mendix app build` by hand into the project folder or its parent.
 A build that is not a release and has no `--run` goes through a kept MxBuild (`bin/warm-build.py`, Linux and macOS): the first costs
