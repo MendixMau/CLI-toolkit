@@ -339,12 +339,13 @@ if [ -f "$PROJECT_DIR/docs/bugs.jsonl" ]; then
     | awk '/"status"[[:space:]]*:[[:space:]]*"open"/ || !/"status"[[:space:]]*:/ { c++ } END { print c + 0 }')"
   BUGS_BUNDLED="$(grep -E '^[[:space:]]*\{' "$PROJECT_DIR/docs/bugs.jsonl" 2>/dev/null | grep -cE '"status"[[:space:]]*:[[:space:]]*"bundled"')"
   if [ "${BUGS_BUNDLED:-0}" -gt 0 ] 2>/dev/null; then
-    echo "  bugs.jsonl: $BUGS_BUNDLED bug(s) bundled, not yet filed: mail the toolkit-bugs-*.md file to the maintainer."
+    echo "  bugs.jsonl: $BUGS_BUNDLED bug(s) bundled, not yet filed: mail the toolkit-bugs-*.md file to the maintainer, then set the row's \"status\" to \"filed\"."
   fi
 fi
 if [ "${BUGS_OPEN:-0}" -gt 0 ] 2>/dev/null; then
   echo "  bugs.jsonl: $BUGS_OPEN logged bug(s) not filed yet — not drafted here (raw rows are not redacted)."
-  echo "    This fork has no filing script: copy what still matters to docs/progress/FINDINGS.md without client names, then re-run this."
+  echo "    This fork has no filing script: copy what still matters to docs/progress/FINDINGS.md without client names,"
+  echo "    then set the row's \"status\" to \"filed\" in docs/bugs.jsonl and re-run this."
 else
   BUGS_OPEN=0
   [ "${BUGS_BUNDLED:-0}" -gt 0 ] 2>/dev/null || echo "  bugs.jsonl: no unfiled bugs (or no docs/bugs.jsonl)"
@@ -353,7 +354,7 @@ fi
 echo ""
 if [ "$WROTE" -eq 0 ] && [ "$BUGS_OPEN" -gt 0 ]; then
   echo "No inbox files drafted, but $BUGS_OPEN logged bug(s) wait in docs/bugs.jsonl: copy what still matters"
-  echo "to docs/progress/FINDINGS.md (above), then re-run this script."
+  echo "to docs/progress/FINDINGS.md, set the row's \"status\" to \"filed\" (above), then re-run this script."
 elif [ "$WROTE" -gt 0 ]; then
   echo "$WROTE inbox file(s) drafted in $INBOX."
   echo "REVIEW EACH FOR CLIENT DATA (names, codenames, real paths — genericize), then:"

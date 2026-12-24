@@ -26,6 +26,8 @@
 #       files byte-identical (review of #55, F3); init's own default line is still replaced (K2, K4)
 #   K6  --mode change records `Change an existing app`, which the shared tokeniser reads as
 #       existing-app-change
+#   K10 an empty POC project after kickoff + a full gate run: Current stage is Stage 5 PENDING, never "All gates passed";
+#       the progress report does not count waived stages as progress
 set -uo pipefail
 
 TK="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -88,6 +90,27 @@ grep -q '^Stage 1 (Analysis): WAIVED.* not owed (mode: Build type: poc)' <<<"$g"
 mkp; ko "$P" --mode poc --by "the sponsor"
 [ "$rc" = 0 ] && gcP "$P" && grep -qx 'Unverified — how to verify: not asked, POC build (Build type: poc, skills/poc-build.md); ask it if the build continues as a full build' <<<"$(sec "$P" 9)" \
   && ok "K3 --mode poc without --interview: Q9 gets the POC marker, Stage P PASS" || bad "K3 poc without --interview" "rc=$rc $(sec "$P" 9 | head -3)"
+
+# K10: the empty POC project after kickoff (field, 2026-12-23: "All gates passed — through Stage 7", with no model).
+echo "-- K10: an empty project after kickoff is PENDING, not passed"
+mkp; ko "$P" --mode poc --by "PM"; bash "$TK/bin/gate-check.sh" "$P" >/dev/null 2>&1
+cur() { awk '/^## Current stage/ { f = 1; next } f && /^\*\*/ { print; exit }' "$P/PROJECT.md"; }
+l="$(cur)"
+case "$l" in "**Stage 5 — Build**, PENDING: nothing built yet"*"gates passed: P · manual: 5 · waived: 0, 1, 2, 3, 4, 6, 7 ("*) ok "K10 POC: Stage 5 PENDING, only P passed, the waived stages named" ;; *) bad "K10 POC current stage" "$l" ;; esac
+case "$(bash "$TK/bin/status.sh" "$P" 2>&1)" in *"Stage 5 — Build, PENDING: nothing built yet"*) ok "K10 status.sh shows Stage 5 PENDING" ;; *) bad "K10 status.sh does not show Stage 5 PENDING" ;; esac
+. "$TK/bin/lib/portable.sh"
+if R="$(resolve_py)"; then
+  "$R" "$TK/project-bin/progress-report.py" "$P" --toolkit "$TK" --no-log --out "$WORK/k10.html" >/dev/null 2>&1
+  o="$(grep -oE 'Overall progress [0-9]+%' "$WORK/k10.html" 2>/dev/null)"
+  cp -R "$P" "$WORK/k10nohtml"; rm -f "$WORK/k10nohtml/index.html"
+  "$R" "$TK/project-bin/progress-report.py" "$WORK/k10nohtml" --toolkit "$TK" --no-log --out "$WORK/k10b.html" >/dev/null 2>&1
+  grep -q 'Overall progress 50%' "$WORK/k10b.html" 2>/dev/null && ok "K10 progress report without index.html: waived stages read from the Current stage line" || bad "K10 progress report without index.html" "$(grep -oE 'Overall progress [0-9]+%' "$WORK/k10b.html" 2>/dev/null)"
+  [ "$o" = "Overall progress 50%" ] && ok "K10 progress report: 50% (Kickoff of Kickoff and Build), waived stages left out" || bad "K10 progress report" "${o:-no line}"
+else echo "  NOT RUN - K10 progress report: no Python 3"; fi
+# control: one gate row and the build is in progress; a real release build row is not needed
+mkdir -p "$P/docs/progress"; printf 'time\trow\tgate\tresult\tseconds\n2026-12-23 10:00:00\tR1\tcheck\tPASS\t2\n' > "$P/docs/progress/GATE-LOG.tsv"
+bash "$TK/bin/gate-check.sh" "$P" >/dev/null 2>&1; l="$(cur)"
+case "$l" in "**Stage 5 — Build**, in progress (manual gate"*) ok "K10 control: a gate row in GATE-LOG.tsv makes it in progress" ;; *) bad "K10 control" "$l" ;; esac
 
 echo "-- K4: steering, then --answers"
 mkp; ko "$P" --mode requirements-driven --build-type full --interview steering --by "the sponsor"
