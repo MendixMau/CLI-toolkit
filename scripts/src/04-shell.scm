@@ -1,5 +1,4 @@
 ;; Row 3 and 4: layout, top bar, navigation snippets, first reader page; the template's samples go
-(define module-of-row 'Platform)
 (copy-layout! 'Atlas_Core.Atlas_TopBar 'Platform 'AppLayout '(without sidebarToggle3 layoutGrid2 snippetCall1 navigationTree1))
 (add-domain! '(domain Platform (entities (TopBar (attributes (SiteName String unlimited) (UserName String 255) (IsSignedIn Boolean) (IsSiteAdmin Boolean) (IsRegistrationOpen Boolean)) (persistable #f)))))
 (create-microflow! (folder 'Platform "Common") '(microflow DS_TopBar (returns Platform.TopBar)

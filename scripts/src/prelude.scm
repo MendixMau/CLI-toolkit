@@ -26,6 +26,8 @@
 (define (put-page! module spec) (let ((n (cadr spec))) (if (exists? n) (set-page! (ref n 'Page) spec) (create-page! module spec))))
 (define (put-snippet! module spec) (let ((n (cadr spec))) (if (exists? n) (set-page! (ref n 'Snippet) spec) (create-snippet! module spec))))
 (define (url! page u) (transform! (ref page 'Page) (lambda (p) (with p 'url u))))
-(define (put-flow! place spec) (let ((n (sym module-of-row "." (cadr spec)))) (if (exists? n) (set-microflow! n spec) (create-microflow! place spec))))
+;; (flows! 'Module "Folder" spec ...): creates or restates microflows in a folder of the module
+(define (folder! m f) (if (memv #t (map (lambda (x) (equal? x f)) (folders m))) (folder m f) (create-folder! m f)))
+(define (flows! m f . specs) (let ((place (folder! m f))) (for-each (lambda (spec) (let ((n (sym m "." (cadr spec)))) (if (exists? n) (set-microflow! n spec) (create-microflow! place spec)))) specs)))
 (define (errors . modules) (map (lambda (m) (diagnostics m 'error)) modules))
 ;; ---- row ----

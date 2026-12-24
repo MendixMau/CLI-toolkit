@@ -74,6 +74,7 @@ A = [
 		o.setValue(getContext(), "ContentType", type); o.setValue(getContext(), "SizeBytes", o.getValue(getContext(), "Size")); o.setValue(getContext(), "Width", w); o.setValue(getContext(), "Height", h);
 		return true;'''),
  ('Entries', 'TypeAllowed', 'FileName:String ContentType:String Allowed:String Forbidden:String', 'Boolean', 'Extension and content type rules of the upload settings.', FW, 'return Fw.typeAllowed(this.FileName, this.ContentType, this.Allowed, this.Forbidden);'),
+ ('DemoData', 'DemoPassword', '', 'String', 'Reads DEMO_PW from the environment of the start script, so that no password is stored in the model or in a settings file.', '', 'return System.getenv("DEMO_PW");'),
  ('DemoData', 'MakeFile', 'File:Object=Entries.MediaFile Text:String Width:Integer Height:Integer', 'Boolean', 'Makes the demo pictures and the demo text file.', CORE + OBJ, '''IMendixObject o = this.File.getMendixObject(); String n = o.getValue(getContext(), "Name"); byte[] data;
 		if (this.Width == null || this.Width == 0) data = this.Text.getBytes(java.nio.charset.StandardCharsets.UTF_8);
 		else {
