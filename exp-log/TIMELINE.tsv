@@ -1,0 +1,6 @@
+start	end	step	note
+2026-12-24T17:43:08Z	2026-12-24T17:44:06Z	install	CLI 0.9.0-beta + JDK 25 by doctor --install --yes; read toolkit docs and sources README/SCOPE
+2026-12-24T17:44:06Z	2026-12-24T17:44:49Z	scaffold	init-project --blank + kickoff poc
+2026-12-24T17:45:00Z	2026-12-24T17:47:47Z	step0-inputs	toolkit skills read; Roller source read, rules listed in docs/RULES.md
+2026-12-24T17:48:00Z	2026-12-24T17:49:42Z	step1-design-questions	asked in chat, answered from answers/PREPARED.md
+2026-12-24T17:48:40Z	2026-12-24T17:51:48Z	step2-4-design	design system, 39 wireframes, prototype, buildability 835/835 by kind, approved by the prepared rule
