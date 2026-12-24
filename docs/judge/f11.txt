@@ -1,0 +1,4 @@
+24 Dec 2026 22:12:45 | legal.hugo | Penalty | P-0004 | First approval | Proposed | Approved | Amount 972
+24 Dec 2026 22:09:54 | legal.fenna | Penalty | P-0004 | Proposed | Draft | Proposed | Amount 972
+24 Dec 2026 22:09:53 | legal.fenna | Penalty | P-0004 | Changed | Draft | Draft | Adjustment 20% (Hard case), amount 972
+24 Dec 2026 22:09:52 | legal.fenna | Penalty | P-0004 | Created | Draft | I-0004, amount 810

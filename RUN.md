@@ -24,5 +24,8 @@ when done. A browser closed without signing out gives its place back after about
 - A refused action says why, or says that the record has changed, and shows the present state.
 - A penalty in Draft or Proposed is not mentioned to inspectors and contacts, also not indirectly.
 
-**Known not to work.** Nothing that the tests found is still open. Not tested: PostgreSQL or any database other than the built-in
-one, more than six users at the same time, other browsers than Chromium.
+**Known not to work, or not tested**
+- Reasons for return, cancellation, rejection, refusal and the end of a conflict accept up to 2000 characters; the
+  specification allows 200.
+- Not tested: the 02:00 daily run and the 10-minute synchronisation started by the clock (their buttons were), a database
+  other than the built-in one, more than six users at the same time, browsers other than Chromium.

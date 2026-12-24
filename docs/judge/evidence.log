@@ -1,0 +1,84 @@
+# judge evidence, commit 74e0395419c64e25bbfc3bb742388d2cbfec21cf
+start 1: run/start.sh, empty db, 2026-12-24T21:32:30.000Z, READY after ~95 s
+{"note":"session budget 5 reached: signing out idle inspector.ravi to sign in lead.bjorn"}
+{"note":"session budget 5 reached: signing out idle inspector.elke to sign in lead.celia"}
+{"note":"session budget 5 reached: signing out idle inspector.tomas to sign in lead.dario"}
+# anonymous
+/ 200 1762 
+/index.html 200 1762 
+/rest/ 404 0 
+/rest-doc/ 404 0 
+/odata/ 404 0 
+/odata-doc/ 404 0 
+/api/ 404 0 
+/ws/ 404 0 
+/ws-doc/ 404 0 
+/openapi.json 404 0 
+/p/dashboard 301 0 http://localhost:8080/#/dashboard
+/debugger/ 404 0 
+/xas/ 401 0 
+{} 401
+{"result":"Invalid session, please login"} 401
+# sign in
+MxAdmin:1 401
+MxAdmin:x 401
+inspector.ravi:1 401
+inspector.ravi:inspector.ravi 401
+admin port from own host 8090: 200
+HTTP/1.1 200 OK
+Date: Thu, 24 Dec 2026 21:51:48 GMT
+Content-Type: text/html;charset=utf-8
+Expires: Wed, 24 Dec 2025 21:51:48 GMT
+Last-Modified: Thu, 24 Dec 2026 21:33:14 GMT
+Content-Length: 1762
+
+HTTP/1.1 200 OK
+Date: Thu, 24 Dec 2026 21:51:49 GMT
+Content-Type: text/html;charset=utf-8
+Expires: Wed, 24 Dec 2025 21:51:49 GMT
+Last-Modified: Thu, 24 Dec 2026 21:33:14 GMT
+Content-Length: 3465
+
+judge-app: started http://localhost:45879 (process group 4636, package sha256 c9447a4ce42caa7b9268eab6639b5f73bfe00322e9b243ed4964dac42a5584ff); state /tmp/claude-0/s/839740732849/scratchpad/runC/.judge-app
+no DEMO_PW: inspector.ravi 401
+no DEMO_PW: inspector.ravi 401
+no DEMO_PW: admin.wanda 401
+no DEMO_PW: admin.wanda 401
+no DEMO_PW: MxAdmin 401
+no DEMO_PW: MxAdmin 401
+control, run A with DEMO_PW: inspector.ravi 200
+judge-app: stopped process group 4636
+journeys run 1 21:50: interrupted at 60 s by SIGINT of another session on the machine (its own cleanup); no app defect; run again
+22:08:27 inspector.ravi login 200 logout 200 /login.html
+22:08:30 inspector.elke login 200 logout 200 /login.html
+22:08:34 inspector.tomas login 200 logout 200 /login.html
+22:08:38 inspector.yuna login 200 logout 200 /login.html
+22:08:42 lead.amara login 200 logout 200 /login.html
+22:08:45 lead.bjorn login 200 logout 200 /login.html
+22:08:49 lead.celia login 200 logout 200 /login.html
+22:08:53 legal.fenna login 200 logout 200 /login.html
+22:08:57 legal.hugo login 200 logout 200 /login.html
+== modules, diagnostics
+(read (dry-run) (revisions 0 0) (value (#<ref Administration> #<ref FeedbackModule> #<ref Enforcement> #<ref WebActions> #<ref Inspections> #<ref Core> #<ref AppShell> #<ref NanoflowCommons> #<ref DataWidgets> #<ref MyFirstModule> #<ref Atlas_Core> #<ref Atlas_Web_Content> #<ref System>)))
+(read (dry-run) (revisions 0 0) (value ()))
+(read (dry-run) (revisions 0 0) (value ()))
+diagnostics error: Core 0, Inspections 0, Enforcement 0
+== package conf
+# Constants configuration
+runtime.params.MicroflowConstants {
+  DTAPMode = P
+  SessionTimeout = 180000
+    DTAPMode = P
+    ScheduledEventExecution = "SPECIFIED"
+    MyScheduledEvents = "Enforcement.SCE_Daily,Inspections.SCE_Sync"
+    ClientCertificatePasswords = ""
+  # MxAdmin password (updates admin password when set)
+  # Debugger password (enables debugger when set)
+== secrets
+literal DEMO_PW in tree: 0, in history: 0 (git grep -F, git log -S)
+== runs
+A: run/start.sh empty db 21:32 (coverage, look, journeys run 2 and rerun of T-15, T-18)
+B: judge-app.sh, same model and conf, fresh each time: works walkthrough; probes; T-39 T-34 T-36 T-01 T-33 (FRESH=1); video. C: unhappy pass
+T-15 and T-18 failed in run 2 at sign-in only: trial seats full on the judge's runtime (HTTP 560, seats left behind by the interrupted run or the test tabs). Alone at 22:10: 13 of 13 steps PASS. Seats: nine users one after the other sign in and out with the app's button, 9 of 9 (above)
+F-10 hugo failed the same way (seat cap), PASS when repeated. F-11 PASS in the pass; repeated after the monkey run it read Approved: the audit trail shows legal.hugo, the other officer, approved P-0004 (f11.txt), which is allowed
+Test data made by the judge stands only in the runtimes A, B, C

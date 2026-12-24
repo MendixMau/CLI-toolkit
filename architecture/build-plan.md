@@ -58,7 +58,7 @@ claims:
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 05 | PROVE | docs/skeleton-proof.md | walking skeleton 7 of 7 | 04 | walking-skeleton.md | partial |
+| 05 | PROVE | docs/skeleton-proof.md | walking skeleton 7 of 7 | 04 | walking-skeleton.md | built |
 
 ### Phase 2 — Core
 
@@ -135,7 +135,7 @@ claims:
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 11 | HARNESS | `bin/mendix-gate.sh build Core`, then LOOK + CONFIRM (module-review.md) | no FAULT; N of N pages reviewed | 07, 08, 09, 10 | module-review.md | not built |
+| 11 | HARNESS | `bin/mendix-gate.sh build Core`, then LOOK + CONFIRM (module-review.md) | no FAULT; N of N pages reviewed | 07, 08, 09, 10 | module-review.md | built |
 
 ### Phase 3 — Inspections
 
@@ -284,7 +284,7 @@ claims:
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 22 | HARNESS | `bin/mendix-gate.sh build Inspections`, then LOOK + CONFIRM (module-review.md) | no FAULT; N of N pages reviewed | 13, 18, 20, 21 | module-review.md | not built |
+| 22 | HARNESS | `bin/mendix-gate.sh build Inspections`, then LOOK + CONFIRM (module-review.md) | no FAULT; N of N pages reviewed | 13, 18, 20, 21 | module-review.md | built |
 
 ### Phase 4 — Enforcement
 
@@ -373,7 +373,7 @@ claims:
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 30 | BUILD | scripts/30-demo-data.scm, run/start.sh, run/stop.sh, RUN.md | demo data and run contract (F006:UC-27) | 29 | fixture-seeding.md | partial |
+| 30 | BUILD | scripts/30-demo-data.scm, run/start.sh, run/stop.sh, RUN.md | demo data and run contract (F006:UC-27) | 29 | fixture-seeding.md | built |
 
 claims:
   F006/useCases/4/title
@@ -385,25 +385,25 @@ claims:
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 31 | HARNESS | `bin/mendix-gate.sh build Enforcement`, then LOOK + CONFIRM (module-review.md) | no FAULT; N of N pages reviewed | 26, 27, 28, 30 | module-review.md | not built |
+| 31 | HARNESS | `bin/mendix-gate.sh build Enforcement`, then LOOK + CONFIRM (module-review.md) | no FAULT; N of N pages reviewed | 26, 27, 28, 30 | module-review.md | built |
 
 ### Phase 5 — Prove the whole
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 32 | HARNESS | process-coherence-pass.md over Core, Inspections, Enforcement | the chains J1 to J3 hold | 31 | process-coherence-pass.md | not built |
+| 32 | HARNESS | process-coherence-pass.md over Core, Inspections, Enforcement | the chains J1 to J3 hold | 31 | process-coherence-pass.md | built |
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 33 | HARNESS | `node bin/journeys-run.js --module all` | every planned proof ran, 0 FAIL | 32 | journey-proof.md | not built |
+| 33 | HARNESS | `node bin/journeys-run.js --module all` | every planned proof ran, 0 FAIL | 32 | journey-proof.md | built |
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 34 | HARNESS | build-judge.md § "The pre-judge gate" | its line in STAGE6-CLOSE.md, N of N each | 33 | build-judge.md | not built |
+| 34 | HARNESS | build-judge.md § "The pre-judge gate" | its line in STAGE6-CLOSE.md, N of N each | 33 | build-judge.md | built |
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 35 | HARNESS | the build judge (`skills/build-judge.md`), a fresh agent | verdict DEMO-READY | 34 | build-judge.md | not built |
+| 35 | HARNESS | the build judge (`skills/build-judge.md`), a fresh agent | verdict DEMO-READY | 34 | build-judge.md | built |
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|

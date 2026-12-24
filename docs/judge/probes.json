@@ -1,0 +1,68 @@
+[
+ {
+  "id": "A1",
+  "name": "approve inspection I-0007 sent by inspector, lead of another district, auditor; control: its lead",
+  "r": "PASS",
+  "why": "tomas 560, amara 200, selma 560, petra 560; control celia 200"
+ },
+ {
+  "id": "A2",
+  "name": "approve penalty P-0002 sent by the proposer, a lead, the auditor; control: the other legal officer",
+  "r": "PASS",
+  "why": "fenna 200, celia 200, selma 560, oliver 560; control hugo 200"
+ },
+ {
+  "id": "A3",
+  "name": "synchronise sent by a legal officer; control: a lead",
+  "r": "PASS",
+  "why": "fenna 560, control 200"
+ },
+ {
+  "id": "A5",
+  "name": "direct reads by xpath as a contact; control: the auditor",
+  "r": "PASS",
+  "why": "petra {\"Conflict\":560,\"Sample\":560,\"Penalty\":560,\"Inspection\":560,\"UserProfile\":560,\"AuditLine\":560,\"User\":560,\"Settings\":560} ; ravi {\"Conflict\":560,\"Sample\":560,\"Penalty\":560,\"Inspection\":560,\"UserProfile\":560,\"AuditLine\":560,\"User\":560,\"Settings\":560} ; wanda {\"Conflict\":560,\"Sample\":560,\"Penalty\":560,\"Inspection\":560,\"UserProfile\":560,\"AuditLine\":560,\"User\":560,\"Settings\":560} ; selma {\"Conflict\":560,\"Sample\":560,\"Penalty\":560,\"Inspection\":560,\"UserProfile\":560,\"AuditLine\":560,\"User\":560,\"Settings\":560}"
+ },
+ {
+  "id": "R1",
+  "name": "race: two leads approve one inspection at the same moment",
+  "r": "PASS",
+  "why": "second lead reads: × Warning This record has changed since you opened it, or you may no longer do this. Nothing was saved. Open the record again to see how it is now. OK"
+ },
+ {
+  "id": "R2",
+  "name": "race: a contact reports one action done in two tabs",
+  "r": "PASS",
+  "why": ""
+ },
+ {
+  "id": "S1",
+  "name": "SPEC 3: a reason that is no long text has at most 200 characters",
+  "r": "FAIL",
+  "why": "a return reason of 201 characters is accepted, state In progress"
+ },
+ {
+  "id": "U1",
+  "name": "phone: extension form at 390 px",
+  "r": "PASS",
+  "why": ""
+ },
+ {
+  "id": "A4",
+  "name": "write of a state by commit; control: the inspector writes the remark of an own answer",
+  "r": "PASS",
+  "why": "State 560,560,560,560,560, answer value 560 {\"type\":\"exception\",\"result\":560,\"errorId\":\"c700f252\"}, control remark 560 {\"type\":\"exception\",\"result\":560,\"errorId\":\"aa5fcb96\"}"
+ },
+ {
+  "id": "A6",
+  "name": "the auditor list requests sent by other roles; control: the auditor",
+  "r": "PASS",
+  "why": "{\"selma\":{\"Inspections\":{\"ExportFilter\":1,\"Inspection\":13,\"Establishment\":8},\"Conflicts of interest\":{\"Conflict\":3,\"Establishment\":3},\"Penalties\":{\"Penalty\":3,\"Inspection\":3,\"Establishment\":3},\"Audit trail\":{\"AuditLine\":19},\"Settings\":{\"SettingsForm\":1},\"Corrective actions\":{\"CorrectiveAction\":13,\"Inspection\":6,\"Establishment\":5},\"Establishments\":{\"Establishment\":9,\"District\":2}},\"petra\":{\"Inspections\":{\"http560\":1,\"Inspection\":5,\"Establishment\":3},\"Conflicts of interest\":{},\"Penalties\":{\"Penalty\":2,\"Inspection\":2,\"Establishment\":2},\"Audit trail\":{},\"Settings\":{\"http560\":1},\"Corrective actions\":{\"CorrectiveAction\":8,\"Inspection\":3,\"Establishment\":2},\"Establishments\":{\"Establishment\":3,\"District\":2}},\"ravi\":{\"Inspections\":{\"http560\":1,\"Inspection\":5,\"Establishment\":3},\"Conflicts of interest\":{},\"Penalties\":{},\"Audit trail\":{},\"Settings\":{\"http560\":1},\"Corrective actions\":{\"CorrectiveAction\":5,\"Inspection\":2,\"Establishment\":1},\"Establishments\":{\"Establishment\":4,\"District\":1}},\"wanda\":{\"Inspections\":{\"http560\":1},\"Conflicts of interest\":{\"Conflict\":3,\"Establishment\":3},\"Penalties\":{},\"Audit trail\":{\"AuditLine\":4},\"Settings\":{\"SettingsForm\":1},\"Corrective actions\":{},\"Establishments\":{\"Establishment\":9,\"District\":2}},\"celia\":{\"Inspections\":{\"ExportFilter\":1,\"Inspection\":7,\"Establishment\":5},\"Conflicts of interest\":{},\"Penalties\":{\"Penalty\":2,\"Inspection\":2,\"Establishment\":2},\"Audit trail\":{},\"Settings\":{\"http560\":1},\"Corrective actions\":{\"CorrectiveAction\":8,\"Inspection\":4,\"Establishment\":4},\"Establishments\":{\"Establishment\":5,\"District\":1}}}"
+ },
+ {
+  "id": "A7",
+  "name": "the real remark request with extra changes (answer value, inspection state) put in; control: the request as it is",
+  "r": "PASS",
+  "why": "control 200 remark now \"Judge control two\", forged 560 {\"errorId\":\"1e36c166\",\"result\":560,\"type\":\"exception\"}"
+ }
+]
