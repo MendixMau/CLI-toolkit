@@ -571,7 +571,7 @@ claims:
   /pages/0/buildComposition/rightPanel
 ```
 
-Three rules, all of them from `coverage-ledger.md` §"Expansion rules" — that skill is the authority
+Four rules, all of them from `coverage-ledger.md` §"Expansion rules" — that skill is the authority
 on the format and on how the pointers are checked; this step only makes writing them part of
 authoring a row:
 
@@ -579,6 +579,8 @@ authoring a row:
 - A wildcard **must carry a count**: `/a/b/* (N)`. An uncounted wildcard silently absorbs every
   requirement added to the BRD after the plan was written, which is the same failure again.
 - Claiming a container is not a claim. Leaves and counted wildcards only.
+- Each acceptance criterion gets its own line (`/useCases/0/acceptanceCriteria/2`), also under a wildcard, and a test that
+  names it; a wildcard alone FAILs Stage 5 once the module is built.
 
 ### Accepted forms
 
@@ -635,9 +637,10 @@ against a built app, which is expensive, and the value is in the rows still to b
 If you edit an existing plan to **add** a row, that new row carries `claims`. The rows around it
 stay as they are; a plan may legitimately be half-claimed for the rest of its life.
 
-### Nothing blocks on this
+### Nothing blocks on this, except the acceptance criteria
 
-This step adds no gate, no exit code, and no script that refuses. It changes no existing check —
+Acceptance criteria not claimed one by one FAIL Stage 5 (`coverage-ledger.md`; `Acceptance claims:` in PROJECT.md says who
+owes it; `sync-project.sh` writes `advisory` for a plan with no `claims:`). Beyond that, this step adds no gate, no exit code, and no script that refuses. It changes no existing check —
 `coverage-ledger.md`'s Stage 4 verdicts are exactly as they were. It is authoring guidance, and at
 most an advisory note in chat ("rows 7–9 are new and carry no claims — want me to add them?"). A
 surprising new blocker in a shared toolkit gets switched off, and then the guidance is gone too.
