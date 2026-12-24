@@ -1007,7 +1007,7 @@ for _ac_key in "Acceptance claims" "Postcondition claims"; do
                done
                _ob_register_norm "$PROJECT_DIR/PROJECT.md"
                first="$(_ac_modes "$_OB_REG_NORM" "" | head -1)"      # the Acceptance claims: line, read by the gate's own reader
-               case "$first" in *"	ADVISORY	"*) echo "advisory — as the Acceptance claims: line (skills/coverage-ledger.md; change to \`bound\` to owe it)"; exit 0 ;; esac
+               case "$first" in (*"	ADVISORY	"*) echo "advisory — as the Acceptance claims: line (skills/coverage-ledger.md; change to \`bound\` to owe it)"; exit 0 ;; esac
                pl=""; cl=""   # tr: _claims.sh does not read a bare pointer that ends in CR
                for f in "$PROJECT_DIR/architecture/build-plan.md" "$PROJECT_DIR/app/architecture/build-plan.md"; do
                  [ -f "$f" ] && { pl="$f"; cl="$cl$(tr -d '\r' < "$f" | mxtk_extract_claims_tsv - 2>/dev/null)"; }; done
