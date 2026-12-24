@@ -41,6 +41,9 @@
 .mx-button.btn.btn-default { background: var(--mxt-surface); color: var(--mxt-ink); border: 1px solid var(--mxt-line-strong); }
 .mx-button.btn.btn-default:hover { background: var(--mxt-accent-soft); border-color: var(--mxt-accent); }
 .mx-button.btn.btn-danger { background: var(--mxt-danger-fg); border-color: var(--mxt-danger-fg); color: #fff; }
+.mx-button.btn.lf-main { background: var(--mxt-accent); border: 1px solid var(--mxt-accent); color: #fff; }
+.mx-button.btn.lf-main:hover { background: var(--mxt-accent-strong); color: #fff; }
+.mx-button.btn.btn-primary.lf-quiet { background: var(--mxt-surface); color: var(--mxt-ink); border: 1px solid var(--mxt-line-strong); }
 .mx-button.btn.lf-link { min-height: 0; padding: 0; border: 0; background: none; color: var(--mxt-accent); text-decoration: underline; }
 .widget-datagrid .mx-button.btn { min-height: 36px; margin-right: var(--mxt-space-2); }
 
@@ -126,7 +129,7 @@
 .lf-fee { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: var(--mxt-space-4); align-items: end; margin-bottom: var(--mxt-space-6); }
 .lf-fee-amount { font-size: var(--mxt-fs-2xl); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; }
 
-@media (max-width: 900px) { .lf-hero, .lf-cols { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .lf-hero, .lf-cols { grid-template-columns: 1fr; } .lf-cols { gap: 0; } }
 @media (max-width: 767.98px) {
   .lf-page { padding: var(--mxt-space-4); }
   .lf-card { padding: var(--mxt-space-4); }
@@ -172,7 +175,9 @@
   .mx-scrollcontainer > .region-sidebar { --sidebar-size: 88px !important; width: 88px !important; }
   .region-sidebar .mx-navigationtree li > a { flex-direction: column; justify-content: center; align-items: center; gap: 2px; padding: var(--mxt-space-2) 2px !important; height: auto; min-height: 60px; font-size: var(--mxt-fs-xs); line-height: 1.25; text-align: center; white-space: normal; }
   .region-sidebar .mx-navigationtree li > a .mx-icon-lined { margin: 0 !important; }
-  .region-sidebar .mx-navigationtree, .region-sidebar .mx-navigationtree .navbar-inner, .region-sidebar .mx-navigationtree ul, .region-sidebar .mx-navigationtree li { padding-left: 2px !important; padding-right: 2px !important; margin-left: 0 !important; margin-right: 0 !important; }
+  .region-sidebar *:has(> .mx-navigationtree), .region-sidebar .mx-navigationtree, .region-sidebar .mx-navigationtree .navbar-inner, .region-sidebar .mx-navigationtree ul, .region-sidebar .mx-navigationtree li { padding: 0 !important; margin: 0 !important; width: 100%; }
+  .region-sidebar .mx-navigationtree li > a { white-space: normal !important; overflow: visible !important; margin: 4px 4px 8px !important; height: auto !important; }
+  .widget-datagrid .td.lf-badge-cell .td-text { padding: 2px 6px; }
   .region-topbar .mx-name-sidebarToggle3 { display: none; }
   .lf-page { padding: var(--mxt-space-4); }
   .lf-card { padding: var(--mxt-space-4); }

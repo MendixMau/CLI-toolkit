@@ -1,18 +1,22 @@
 time	step	fault	severity	commit
 2026-12-24T17:50:34Z	first look	start page and item list failed for every user: role had no read right on its own desk link (Staff_Desk) used in the in-transit filter	serious	1d668d6
-2026-12-24T17:52:16Z	look round 1	success messages opened a box over the page that blocked the next button	medium	B
-2026-12-24T17:52:16Z	look round 1	dialogs had no inner padding, content touched the edge	medium	B
-2026-12-24T17:52:16Z	look round 1	base fee in the category list without two decimals (4 instead of 4.00)	minor	B
-2026-12-24T17:52:16Z	look round 1	date input showed an ambiguous format (12/24/2026)	medium	B
-2026-12-24T17:52:16Z	look round 1	no active menu item on the first page after sign-in	minor	B
-2026-12-24T18:02:01Z	journey run 1	Save or Confirm click lost after correcting a marked field: the field message disappears on blur and moves the button	serious	C
-2026-12-24T18:02:01Z	journey run 1	search text and filters did not re-read the list	serious	C
-2026-12-24T18:08:03Z	look round 2	message of a combo box drawn over the input	medium	D
-2026-12-24T18:08:03Z	look round 2	wrong menu item active on a page opened by its address	medium	D
-2026-12-24T18:08:03Z	look round 2	stock Mendix sign-in page with photo and logo	medium	D
-2026-12-24T18:08:03Z	look round 2	loss report without an item shows No items found	minor	D
-2026-12-24T18:08:03Z	look round 2	item numbers wrap and start tiles break 4+1 at 1280	minor	D
-2026-12-24T18:11:22Z	look round 2 (390)	dialog buttons clipped below the fold at 390	medium	D
-2026-12-24T18:11:22Z	look round 2 (390)	field message drawn over its label at 390; check box labels on their own line	medium	D
-2026-12-24T18:13:51Z	time zone probe	red keep-until mark a day early in a browser east of UTC	medium	D
-2026-12-24T18:13:51Z	look at 768	found items list on the tablet hid state and keep-until date to the right	medium	D
+2026-12-24T17:52:16Z	look round 1	success messages opened a box over the page that blocked the next button	medium	65dcfd1
+2026-12-24T17:52:16Z	look round 1	dialogs had no inner padding, content touched the edge	medium	65dcfd1
+2026-12-24T17:52:16Z	look round 1	base fee in the category list without two decimals (4 instead of 4.00)	minor	65dcfd1
+2026-12-24T17:52:16Z	look round 1	date input showed an ambiguous format (12/24/2026)	medium	65dcfd1
+2026-12-24T17:52:16Z	look round 1	no active menu item on the first page after sign-in	minor	65dcfd1
+2026-12-24T18:02:01Z	journey run 1	Save or Confirm click lost after correcting a marked field: the field message disappears on blur and moves the button	serious	65dcfd1
+2026-12-24T18:02:01Z	journey run 1	search text and filters did not re-read the list	serious	65dcfd1
+2026-12-24T18:08:03Z	look round 2	message of a combo box drawn over the input	medium	65dcfd1
+2026-12-24T18:08:03Z	look round 2	wrong menu item active on a page opened by its address	medium	65dcfd1
+2026-12-24T18:08:03Z	look round 2	stock Mendix sign-in page with photo and logo	medium	65dcfd1
+2026-12-24T18:08:03Z	look round 2	loss report without an item shows No items found	minor	65dcfd1
+2026-12-24T18:08:03Z	look round 2	item numbers wrap and start tiles break 4+1 at 1280	minor	65dcfd1
+2026-12-24T18:11:22Z	look round 2 (390)	dialog buttons clipped below the fold at 390	medium	65dcfd1
+2026-12-24T18:11:22Z	look round 2 (390)	field message drawn over its label at 390; check box labels on their own line	medium	65dcfd1
+2026-12-24T18:13:51Z	time zone probe	red keep-until mark a day early in a browser east of UTC	medium	65dcfd1
+2026-12-24T18:13:51Z	look at 768	found items list on the tablet hid state and keep-until date to the right	medium	65dcfd1
+2026-12-24T18:20:47Z	journey run 2	abandoned sessions held a trial-licence seat for over 2 minutes and blocked sign-in; now about 90 seconds	medium	E
+2026-12-24T18:32:37Z	look round 3	tablet menu labels clipped	minor	F
+2026-12-24T18:32:37Z	look round 3	highlighted button did not match the next step for valuable and overdue items	medium	F
+2026-12-24T18:32:37Z	look round 3	state badge touches the next column at 768	minor	F

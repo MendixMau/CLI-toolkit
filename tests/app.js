@@ -26,7 +26,7 @@ function track(page) {
 // the app's own Sign out button: a closed browser keeps its seat, and the trial licence has six
 async function logout(page) {
   page.quiet = true;
-  await page.goto(BASE + '/p/start').catch(() => {}); await page.locator('.mx-name-signOutButton').click();
+  await page.goto(BASE + '/p/start').catch(() => {}); await page.locator('.mx-name-signOutButton').waitFor(); await settle(page); await page.locator('.mx-name-signOutButton').click();
   await page.waitForURL(/login/, { timeout: 8000 });
   await page.context().close();
 }

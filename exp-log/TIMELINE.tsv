@@ -5,3 +5,9 @@ start	end	step	note
 2026-12-24T17:45:00Z	2026-12-24T17:43:30Z	poc 5 security + logic	module LostFound: 11 stored entities, access rules, 50 microflows (rows 01-03)
 2026-12-24T17:49:00Z	2026-12-24T17:51:30Z	poc 6-7 theme+pages	19 pages, theme port, app runs on the warm server, first look
 2026-12-24T17:51:00Z	2026-12-24T17:58:23Z	run contract	run/start.sh, stop.sh, first READY; look round 1 fixed (row 08)
+2026-12-24T18:16:39Z	2026-12-24T18:17:59Z	journey run 1 (package, fresh data)	journey: 36 of 36 steps passed in 80 s
+2026-12-24T18:18:00Z	2026-12-24T18:19:08Z	journey run 2 (after --keep-data restart, used data)	journey: 15 of 17 steps passed in 38 s
+2026-12-24T18:19:08Z	2026-12-24T18:19:40Z	journey broken control	journey: 0 of 2 steps passed in 33 s; fails at J03 as intended
+2026-12-24T18:24:52Z	2026-12-24T18:26:19Z	journey run 1 (fresh data)	journey: 36 of 36 steps passed in 87 s
+2026-12-24T18:26:29Z	2026-12-24T18:27:55Z	journey run 2 (after --keep-data restart)	journey: 36 of 36 steps passed in 86 s
+2026-12-24T18:27:55Z	2026-12-24T18:29:20Z	journey broken control	journey: 20 of 21 steps passed in 85 s; must fail at J03
