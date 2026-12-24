@@ -71,7 +71,7 @@ d = json.load(open(sys.argv[1], encoding="utf-8")); del d["hooks"]
 open(sys.argv[1], "w", encoding="utf-8", newline="\n").write(json.dumps(d, indent=2, ensure_ascii=False) + "\n")
 E
 out="$(bash "$TK/bin/sync-project.sh" "$n" 2>&1)"
-case "$out" in *", stage-guard"*|*"git add -A' or a commit"*) bad "the warning about the other hooks names it" "$out" ;; *"(session-check, look-ledger seen, ask-check)"*) ok "the other hooks missing: the warning leaves this one out" ;; *) bad "no warning about the other hooks" "$out" ;; esac
+case "$out" in *", stage-guard"*|*"git add -A' or a commit"*) bad "the warning about the other hooks names it" "$out" ;; *"(session-check, ask-check)"*) ok "the other hooks missing: the warning leaves this one out" ;; *) bad "no warning about the other hooks" "$out" ;; esac
 printf '\nStage guard: off, one person works here\n' >> "$d/PROJECT.md"
 H="$TK/bin/install-harness-permissions.sh"
 bash "$H" "$d" --check >/dev/null 2>&1; is "--check sees rules that should be gone" "$?" 1
