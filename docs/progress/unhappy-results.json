@@ -1,0 +1,102 @@
+{
+ "t": "2026-12-24T21:28:36.875Z",
+ "seed": 20261224,
+ "res": [
+  {
+   "id": "F-1",
+   "name": "blank, spaces, wrong format, too long",
+   "r": "PASS",
+   "why": ""
+  },
+  {
+   "id": "F-2",
+   "name": "double submit of a new inspection counts once",
+   "r": "PASS",
+   "why": ""
+  },
+  {
+   "id": "F-3",
+   "name": "wrong role sends the request of the right role",
+   "r": "PASS",
+   "why": "auditor 560, proposer 200, control 200"
+  },
+  {
+   "id": "F-4",
+   "name": "stale second tab",
+   "r": "PASS",
+   "why": ""
+  },
+  {
+   "id": "F-5",
+   "name": "back after submit, then again",
+   "r": "PASS",
+   "why": ""
+  },
+  {
+   "id": "F-6",
+   "name": "address of a page the role may not open",
+   "r": "PASS",
+   "why": ""
+  },
+  {
+   "id": "F-7",
+   "name": "390 px: home and main page of each role",
+   "r": "PASS",
+   "why": "12 pages"
+  },
+  {
+   "id": "F-8",
+   "name": "removing a child row removes that row only",
+   "r": "PASS",
+   "why": ""
+  },
+  {
+   "id": "F-9",
+   "name": "the package holds no password and no development setting",
+   "r": "PASS",
+   "why": ""
+  },
+  {
+   "id": "F-10 ravi",
+   "name": "monkey",
+   "r": "PASS",
+   "why": "seed 20261224, 50 actions"
+  },
+  {
+   "id": "F-10 bjorn",
+   "name": "monkey",
+   "r": "PASS",
+   "why": "seed 20261224, 50 actions"
+  },
+  {
+   "id": "F-10 hugo",
+   "name": "monkey",
+   "r": "PASS",
+   "why": "seed 20261224, 50 actions"
+  },
+  {
+   "id": "F-10 petra",
+   "name": "monkey",
+   "r": "PASS",
+   "why": "seed 20261224, 50 actions"
+  },
+  {
+   "id": "F-10 viktor",
+   "name": "monkey",
+   "r": "PASS",
+   "why": "seed 20261224, 50 actions"
+  },
+  {
+   "id": "F-10 zeno",
+   "name": "monkey",
+   "r": "PASS",
+   "why": "seed 20261224, 50 actions"
+  },
+  {
+   "id": "F-11",
+   "name": "one user cannot give both approvals",
+   "r": "PASS",
+   "why": "P-0004"
+  }
+ ]
+}

@@ -5,7 +5,7 @@ Every gate decision lands here as `CONFIRMED` or `ASSUMED`, never silently decid
 
 ## Current stage
 
-**Stage 3 — Architecture & Design**, needs attention — gates passed: P, 0, 2 · waived: 1 (derived by gate-check on 2026-12-24; re-run it rather than editing this line).
+**Stage 6 — Test**, release checks (set by the lead on 2026-12-24; gate-check derives it from the files).
 
 Toolkit commit: 7c642598
 Build type: full

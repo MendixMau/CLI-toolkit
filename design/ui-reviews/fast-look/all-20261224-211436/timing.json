@@ -1,0 +1,48 @@
+{
+ "n": 6,
+ "widths": [
+  1280,
+  390
+ ],
+ "roles": [
+  "tomas",
+  "celia",
+  "fenna",
+  "petra",
+  "selma",
+  "wanda"
+ ],
+ "rolesSkipped": [],
+ "pages": 32,
+ "units": 79,
+ "visits": 156,
+ "timeouts": 0,
+ "fails": 0,
+ "norecipe": [
+  "MyFirstModule.Home_Web"
+ ],
+ "noRole": [],
+ "unknown": [],
+ "logins": {
+  "tomas": "signed-in",
+  "celia": "signed-in",
+  "fenna": "signed-in",
+  "petra": "signed-in",
+  "selma": "signed-in",
+  "wanda": "signed-in"
+ },
+ "signedOut": [
+  "tomas:200",
+  "celia:200",
+  "fenna:200",
+  "petra:200",
+  "selma:200",
+  "wanda:200"
+ ],
+ "launchMs": 53,
+ "loginMs": 6273,
+ "captureMs": 30329,
+ "totalMs": 40161,
+ "loadavg": "4.12 2.19 1.72",
+ "at": "2026-12-24T21:15:17.536Z"
+}

@@ -1,0 +1,53 @@
+{
+ "commit": "fd513a4",
+ "dirty": false,
+ "widths": [
+  1280,
+  390
+ ],
+ "roles": [
+  "tomas",
+  "celia",
+  "fenna",
+  "petra",
+  "selma",
+  "wanda"
+ ],
+ "pages": [
+  "Core.Admin_Settings",
+  "Core.Audit_Overview",
+  "Core.Conflict_Declare",
+  "Core.Conflict_End",
+  "Core.Conflict_Overview",
+  "Core.ContactLink_Edit",
+  "Core.Establishment_Edit",
+  "Core.Establishment_Overview",
+  "Core.Establishment_View",
+  "Core.Holiday_Overview",
+  "Enforcement.DailyProcessing",
+  "Enforcement.Dashboard",
+  "Enforcement.Home",
+  "Enforcement.Penalty_Edit",
+  "Enforcement.Penalty_Overview",
+  "Enforcement.Penalty_Settle",
+  "Enforcement.Penalty_View",
+  "Inspections.Action_Overview",
+  "Inspections.Action_View",
+  "Inspections.Checklist_Overview",
+  "Inspections.Checklist_View",
+  "Inspections.Extension_Ask",
+  "Inspections.Inspection_Overview",
+  "Inspections.Inspection_Plan",
+  "Inspections.Inspection_View",
+  "Inspections.LabLog_Overview",
+  "Inspections.MyEstablishments",
+  "Inspections.Question_Edit",
+  "Inspections.Reason_Popup",
+  "Inspections.Sample_Edit",
+  "Inspections.Sample_View",
+  "MyFirstModule.Home_Web"
+ ],
+ "changed": false,
+ "target": "--all",
+ "at": "2026-12-24T21:14:37"
+}
