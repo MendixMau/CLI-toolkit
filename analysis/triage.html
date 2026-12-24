@@ -1,0 +1,90 @@
+<title>Source triage — ham-toolkit</title>
+<style>
+  :root {
+    --bg:#f6f7f9; --panel:#ffffff; --fg:#11141a; --muted:#5b6472; --line:#e0e4ea;
+    --accent:#3b5bdb; --todo-bg:#fdf0d5; --todo-fg:#7a4b00; --todo-line:#d9a441;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg:#101319; --panel:#171b22; --fg:#e6e9ef; --muted:#939cab; --line:#272d37;
+      --accent:#7b95f0; --todo-bg:#3a2c12; --todo-fg:#e7c07a; --todo-line:#8a6a2a;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg:#101319; --panel:#171b22; --fg:#e6e9ef; --muted:#939cab; --line:#272d37;
+    --accent:#7b95f0; --todo-bg:#3a2c12; --todo-fg:#e7c07a; --todo-line:#8a6a2a;
+  }
+  * { box-sizing:border-box; }
+  body { background:var(--bg); color:var(--fg); margin:0; padding:3rem 1.25rem 4rem;
+         font:15px/1.6 ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+         font-variant-numeric:tabular-nums; }
+  main { max-width:62rem; margin:0 auto; }
+  .eyebrow { font-size:.7rem; text-transform:uppercase; letter-spacing:.14em; font-weight:700;
+              color:var(--muted); margin:0 0 .5rem; }
+  h1 { font-size:1.75rem; line-height:1.15; letter-spacing:-.02em; margin:0 0 .4rem;
+        text-wrap:balance; }
+  h2 { font-size:.78rem; text-transform:uppercase; letter-spacing:.12em; font-weight:700;
+        margin:2.75rem 0 .75rem; color:var(--muted); }
+  h3 { font-size:1rem; margin:1.75rem 0 .5rem; }
+  h4 { font-size:.92rem; margin:1.25rem 0 .4rem; color:var(--muted); }
+  p { margin:0 0 .9rem; max-width:52rem; }
+  ul { margin:0 0 1rem; padding-left:1.15rem; max-width:52rem; }
+  li { margin:.25rem 0; }
+  hr { border:0; border-top:1px solid var(--line); margin:2.25rem 0; }
+  table { width:100%; border-collapse:collapse; font-size:.88rem; margin:0 0 1rem;
+           background:var(--panel); }
+  .scroll { overflow-x:auto; }
+  th { text-align:left; font-size:.68rem; text-transform:uppercase; letter-spacing:.1em;
+        font-weight:700; color:var(--muted); border-bottom:1px solid var(--line);
+        padding:.5rem .7rem; white-space:nowrap; }
+  td { border-bottom:1px solid var(--line); padding:.7rem; vertical-align:top; }
+  code { font-size:.85em; background:var(--panel); border:1px solid var(--line);
+          border-radius:3px; padding:.05rem .3rem; }
+  .todo { background:var(--todo-bg); color:var(--todo-fg); border:1px dashed var(--todo-line);
+           border-radius:3px; padding:.05rem .35rem; font-size:.85em; }
+  .banner { border-left:3px solid var(--accent); background:var(--panel); border-radius:0 3px 3px 0;
+             padding:.9rem 1.1rem; margin:0 0 2rem; color:var(--muted); font-size:.88rem; }
+  .banner p { margin:0; }
+  footer { margin-top:3rem; padding-top:1.1rem; border-top:1px solid var(--line);
+            color:var(--muted); font-size:.8rem; max-width:46rem; }
+</style>
+<main>
+  <p class="eyebrow">Stage 0 · source triage</p>
+  <div class="banner">
+    <p>Rendered 2026-12-24 from <code>/home/user/ham-toolkit/triage.md</code>. This page is a view of that file and
+       nothing else — it does not check, score or approve anything in it. The verdict on Stage 0
+       comes from <code>bin/gate-check.sh ham-toolkit 0</code>, which asks one question: has a
+       human signed this off. Dashed boxes are placeholders still in the source.</p>
+  </div>
+  <h1>Source Triage: Fernwater Blogs (Apache Roller 6.1.3)</h1>
+  <p>Stage 0 deliverable. Rendered by <code>bin/triage-report.sh</code> to <code>analysis/triage.html</code>.</p>
+  <h2>Extraction Approach</h2>
+  <div class="scroll"><table><thead><tr><th>Decision</th><th>Chosen?</th><th>Which pipeline / what has to be built</th></tr></thead><tbody><tr><td><strong>Reuse existing pipeline</strong></td><td>no</td><td>none of the shipped pipelines reads Struts 2 actions, JPA ORM XML and JSP</td></tr><tr><td><strong>Build new pipeline</strong></td><td>yes</td><td><code>analysis/roller/extract.py</code>: entities from <code>*.orm.xml</code>, actions and allowed methods from <code>struts.xml</code>, permissions from the action classes, screens from the JSP files, settings from <code>runtimeConfigDefs.xml</code>, validation files; ground truth: the 39 screens, 26 entities and 20 settings that MIGRATION-SCOPE.md counts</td></tr></tbody></table></div>
+  <p>Reasoning: the source is structured (XML mappings, one action class per screen), so a small extractor gives the denominators; the rules inside the methods are then read per area into knowledge-base files with source references.</p>
+  <p>Who chose it, and when: auto-mode, 2026-12-24, recorded in PROJECT.md.</p>
+  <h2>Business Capability Map</h2>
+  <div class="scroll"><table><thead><tr><th>Business capability</th><th>Source components</th><th>Rough size (entities/screens)</th><th>Owner / team (if known)</th></tr></thead><tbody><tr><td>Accounts and sign-in</td><td>core/Login, Register, Profile; admin/UserAdmin, UserEdit; JPAUserManagerImpl</td><td>2 entities, 6 screens</td><td>unknown</td></tr><tr><td>Server administration</td><td>admin/GlobalConfig, JPAPropertiesManagerImpl, new Scheduled tasks and Would be sent pages, MailUtil</td><td>2 entities, 3 screens</td><td>unknown</td></tr><tr><td>Weblogs and members</td><td>core/CreateWeblog, MainMenu; editor/WeblogConfig, WeblogRemove, Members, MembersInvite, MemberResign, Maintenance; JPAWeblogManagerImpl</td><td>3 entities, 8 screens</td><td>unknown</td></tr><tr><td>Entries and categories</td><td>editor/EntryEdit, Entries, EntryRemove, Categories, CategoryEdit, CategoryRemove; JPAWeblogEntryManagerImpl; ScheduledEntriesTask</td><td>4 entities, 6 screens</td><td>unknown</td></tr><tr><td>Comments and spam</td><td>editor/Comments, admin/GlobalCommentManagement, CommentServlet, comment validators, Bannedwordslist</td><td>1 entity, 2 screens</td><td>unknown</td></tr><tr><td>Public reader and search</td><td>PageServlet, SearchServlet, pagers, themes basic and frontpage</td><td>0 entities, 4 screens</td><td>unknown</td></tr><tr><td>Media files</td><td>editor/MediaFile*, FileContentManagerImpl, JPAMediaFileManagerImpl</td><td>3 entities, 3 screens</td><td>unknown</td></tr><tr><td>Blogroll</td><td>editor/Bookmarks, BookmarkEdit, FolderEdit, BookmarksImport; JPABookmarkManagerImpl</td><td>2 entities, 4 screens</td><td>unknown</td></tr><tr><td>Themes and templates</td><td>editor/ThemeEdit, StylesheetEdit, Templates, TemplateEdit; ThemeManagerImpl</td><td>3 entities, 4 screens</td><td>unknown</td></tr><tr><td>Pings</td><td>editor/Pings, admin/PingTargets, PingTargetEdit; business/pings</td><td>3 entities, 3 screens</td><td>unknown</td></tr><tr><td>Planet administration</td><td>planet/ui/PlanetGroups, PlanetGroupSubs</td><td>3 entities, 2 screens</td><td>unknown</td></tr></tbody></table></div>
+  <h2>Coverage Matrix</h2>
+  <div class="scroll"><table><thead><tr><th>Capability</th><th>Extractable?</th><th>Mapper -&gt; BRD?</th><th>Reliable?</th><th>Verdict</th></tr></thead><tbody><tr><td>Accounts and sign-in</td><td>Yes: actions, validation, ORM</td><td>No, rules read per method</td><td>Yes, counted against scope</td><td><strong>Extract-only</strong></td></tr><tr><td>Server administration</td><td>Yes: runtimeConfigDefs.xml</td><td>No</td><td>Yes, 20 of 20 settings</td><td><strong>Extract-only</strong></td></tr><tr><td>Weblogs and members</td><td>Yes</td><td>No</td><td>Yes</td><td><strong>Extract-only</strong></td></tr><tr><td>Entries and categories</td><td>Yes</td><td>No</td><td>Yes</td><td><strong>Extract-only</strong></td></tr><tr><td>Comments and spam</td><td>Yes</td><td>No</td><td>Yes</td><td><strong>Extract-only</strong></td></tr><tr><td>Public reader and search</td><td>Partly: servlets and Velocity macros</td><td>No</td><td>Read by hand against scope 5.1</td><td><strong>Manual</strong></td></tr><tr><td>Media files</td><td>Yes</td><td>No</td><td>Yes</td><td><strong>Extract-only</strong></td></tr><tr><td>Blogroll</td><td>Yes</td><td>No</td><td>Yes</td><td><strong>Extract-only</strong></td></tr><tr><td>Themes and templates</td><td>Yes: theme.xml</td><td>No</td><td>Yes</td><td><strong>Extract-only</strong></td></tr><tr><td>Pings</td><td>Yes</td><td>No</td><td>Yes</td><td><strong>Extract-only</strong></td></tr><tr><td>Planet administration</td><td>Yes</td><td>No</td><td>Yes</td><td><strong>Extract-only</strong></td></tr></tbody></table></div>
+  <h2>Recommended Scope Subset</h2>
+  <p>The whole scope is built; the order follows the dependencies.</p>
+  <ul>
+  <li>Accounts and sign-in, Server administration -&gt; yes -&gt; first, everything needs users, settings and the &quot;would be sent&quot; store</li>
+  <li>Weblogs and members -&gt; yes -&gt; second, owns the permission check every writing screen uses</li>
+  <li>Entries and categories -&gt; yes -&gt; third, holds the screen to impress</li>
+  <li>Comments and spam, Public reader and search -&gt; yes -&gt; fourth, need published entries</li>
+  <li>Blogroll, Media files, Themes and templates, Pings -&gt; yes -&gt; fifth, hang under a weblog</li>
+  <li>Planet administration -&gt; yes -&gt; last, independent</li>
+  </ul>
+  <h2>Architecture Scale Flag</h2>
+  <div class="scroll"><table><thead><tr><th>Trigger</th><th>Fired?</th><th>Evidence</th></tr></thead><tbody><tr><td>Capabilities with clearly independent release cadences, ownership, or security/regulatory domains</td><td>no</td><td>one server, one team, one database</td></tr><tr><td>In-scope entity/screen count large enough that <code>modularize-domain.md</code> would still land on 8–10+ modules after its own merge criteria</td><td>no</td><td>26 entities, 45 screens, about 6 modules</td></tr></tbody></table></div>
+  <p>Verdict: No concern, one app.</p>
+  <h2>Sign-off</h2>
+  <p>Confirmed by: auto-mode (kickoff by coordinator-prepared; scope fixed by sources/MIGRATION-SCOPE.md) on 2026-12-24</p>
+  <footer>
+    The reasoning behind every section here lives in <code>skills/source-triage.md</code>; the
+    fill-in-me source is scaffolded by <code>bin/init-project.sh</code> from
+    <code>bin/lib/triage-template.sh</code>. Edit <code>triage.md</code> and re-run
+    <code>bin/triage-report.sh</code> — never edit this page.
+  </footer>
+</main>

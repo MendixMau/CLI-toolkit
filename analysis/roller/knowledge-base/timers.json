@@ -1,0 +1,62 @@
+[
+ {
+  "name": "ScheduledEntriesTask",
+  "module": "tasks",
+  "class": "org.apache.roller.weblogger.business.runnable.ScheduledEntriesTask",
+  "settings": {
+   "tasks.ScheduledEntriesTask.class": "org.apache.roller.weblogger.business.runnable.ScheduledEntriesTask",
+   "tasks.ScheduledEntriesTask.startTime": "immediate",
+   "tasks.ScheduledEntriesTask.interval": "1",
+   "tasks.ScheduledEntriesTask.leaseTime": "30"
+  },
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/roller.properties"
+ },
+ {
+  "name": "ResetHitCountsTask",
+  "module": "tasks",
+  "class": "org.apache.roller.weblogger.business.runnable.ResetHitCountsTask",
+  "settings": {
+   "tasks.ResetHitCountsTask.class": "org.apache.roller.weblogger.business.runnable.ResetHitCountsTask",
+   "tasks.ResetHitCountsTask.startTime": "startOfDay",
+   "tasks.ResetHitCountsTask.interval": "1440",
+   "tasks.ResetHitCountsTask.leaseTime": "30"
+  },
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/roller.properties"
+ },
+ {
+  "name": "PingQueueTask",
+  "module": "tasks",
+  "class": "org.apache.roller.weblogger.business.pings.PingQueueTask",
+  "settings": {
+   "tasks.PingQueueTask.class": "org.apache.roller.weblogger.business.pings.PingQueueTask",
+   "tasks.PingQueueTask.startTime": "immediate",
+   "tasks.PingQueueTask.interval": "5",
+   "tasks.PingQueueTask.leaseTime": "30"
+  },
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/roller.properties"
+ },
+ {
+  "name": "SyncWebsitesTask",
+  "module": "tasks",
+  "class": "org.apache.roller.weblogger.planet.tasks.SyncWebsitesTask",
+  "settings": {
+   "tasks.SyncWebsitesTask.class": "org.apache.roller.weblogger.planet.tasks.SyncWebsitesTask",
+   "tasks.SyncWebsitesTask.startTime": "startOfDay",
+   "tasks.SyncWebsitesTask.interval": "1440",
+   "tasks.SyncWebsitesTask.leaseTime": "30"
+  },
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/roller.properties"
+ },
+ {
+  "name": "RefreshRollerPlanetTask",
+  "module": "tasks",
+  "class": "org.apache.roller.weblogger.planet.tasks.RefreshRollerPlanetTask",
+  "settings": {
+   "tasks.RefreshRollerPlanetTask.class": "org.apache.roller.weblogger.planet.tasks.RefreshRollerPlanetTask",
+   "tasks.RefreshRollerPlanetTask.startTime": "startOfHour",
+   "tasks.RefreshRollerPlanetTask.interval": "60",
+   "tasks.RefreshRollerPlanetTask.leaseTime": "30"
+  },
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/roller.properties"
+ }
+]

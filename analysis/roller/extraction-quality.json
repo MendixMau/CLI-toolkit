@@ -1,0 +1,31 @@
+{
+ "overall": 100.0,
+ "threshold": 95,
+ "dimensions": {
+  "entities": {
+   "expected": 23,
+   "found": 23,
+   "missing": [],
+   "score": 100.0
+  },
+  "screens": {
+   "expected": 44,
+   "found": 44,
+   "missing": [],
+   "score": 100.0
+  },
+  "actions": {
+   "expected": 45,
+   "found": 45,
+   "missing": [],
+   "score": 100.0
+  },
+  "settings": {
+   "expected": 20,
+   "found": 20,
+   "missing": [],
+   "score": 100.0
+  }
+ },
+ "method": "names in MIGRATION-SCOPE.md against extracted names"
+}

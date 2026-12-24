@@ -1,0 +1,2210 @@
+[
+ {
+  "name": "CacheInfo",
+  "module": "admin",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "cache"
+   ]
+  ],
+  "conditions": [
+   "#cache != null && !#cache.value.isEmpty"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/admin/CacheInfo.jsp"
+ },
+ {
+  "name": "GlobalConfig",
+  "module": "admin",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "select",
+    "%{#pd.name}"
+   ],
+   [
+    "textfield",
+    "%{#pd.name}"
+   ],
+   [
+    "textarea",
+    "%{#pd.name}"
+   ],
+   [
+    "checkbox",
+    "%{#pd.name}"
+   ],
+   [
+    "checkbox",
+    "%{#pd.name}"
+   ],
+   [
+    "textfield",
+    "%{#pd.name}"
+   ]
+  ],
+  "conditions": [
+   "#pd.name == 'users.comments.plugins'",
+   "properties[#pd.name].value == 'true'",
+   "properties[#pd.name].value != 'true'"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/admin/GlobalConfig.jsp"
+ },
+ {
+  "name": "PingTargets",
+  "module": "admin",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "pingTargetId"
+   ],
+   [
+    "hidden",
+    "bean.id"
+   ],
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "actionName"
+   ],
+   [
+    "textfield",
+    "bean.name"
+   ],
+   [
+    "textfield",
+    "bean.pingUrl"
+   ],
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "weblog"
+   ]
+  ],
+  "conditions": [
+   "#pingTarget.autoEnabled",
+   "#pingTarget.autoEnabled",
+   "actionName == 'commonPingTargetEdit'"
+  ],
+  "submits": [
+   "commonPingTargets!delete"
+  ],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/admin/PingTargets.jsp"
+ },
+ {
+  "name": "PlanetConfig",
+  "module": "admin",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "textfield",
+    "%{#pd.name}"
+   ],
+   [
+    "textarea",
+    "%{#pd.name}"
+   ],
+   [
+    "checkbox",
+    "%{#pd.name}"
+   ],
+   [
+    "checkbox",
+    "%{#pd.name}"
+   ],
+   [
+    "textfield",
+    "%{#pd.name}"
+   ]
+  ],
+  "conditions": [
+   "#pd.type == 'string'",
+   "properties[#pd.name].value == 'true'",
+   "properties[#pd.name].value != 'true'"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/admin/PlanetConfig.jsp"
+ },
+ {
+  "name": "PlanetGroupSidebar",
+  "module": "admin",
+  "fields": [],
+  "conditions": [],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/admin/PlanetGroupSidebar.jsp"
+ },
+ {
+  "name": "PlanetGroupSubs",
+  "module": "admin",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "group.id"
+   ],
+   [
+    "textfield",
+    "group.title"
+   ],
+   [
+    "textfield",
+    "group.handle"
+   ],
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "group.handle"
+   ]
+  ],
+  "conditions": [
+   "groupHandle == 'all'",
+   "createNew",
+   "groupHandle != 'all'",
+   "createNew",
+   "createNew",
+   "!createNew",
+   "%{subscriptions.isEmpty()}",
+   "groupHandle == 'all'"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/admin/PlanetGroupSubs.jsp"
+ },
+ {
+  "name": "PlanetGroupSubsSidebar",
+  "module": "admin",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "group.handle"
+   ],
+   [
+    "textfield",
+    "subUrl"
+   ]
+  ],
+  "conditions": [
+   "!createNew"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/admin/PlanetGroupSubsSidebar.jsp"
+ },
+ {
+  "name": "PlanetGroups",
+  "module": "admin",
+  "fields": [],
+  "conditions": [
+   "%{!groups.isEmpty()}"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/admin/PlanetGroups.jsp"
+ },
+ {
+  "name": "UserAdmin",
+  "module": "admin",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "textfield",
+    "bean.userName"
+   ]
+  ],
+  "conditions": [
+   "authMethod != 'LDAP'"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/admin/UserAdmin.jsp"
+ },
+ {
+  "name": "UserEdit",
+  "module": "admin",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "bean.id"
+   ],
+   [
+    "textfield",
+    "bean.userName"
+   ],
+   [
+    "textfield",
+    "bean.userName"
+   ],
+   [
+    "textfield",
+    "bean.screenName"
+   ],
+   [
+    "textfield",
+    "bean.fullName"
+   ],
+   [
+    "password",
+    "bean.password"
+   ],
+   [
+    "textfield",
+    "bean.openIdUrl"
+   ],
+   [
+    "textfield",
+    "bean.emailAddress"
+   ],
+   [
+    "select",
+    "bean.locale"
+   ],
+   [
+    "select",
+    "bean.timeZone"
+   ],
+   [
+    "checkbox",
+    "bean.enabled"
+   ],
+   [
+    "checkbox",
+    "bean.administrator"
+   ]
+  ],
+  "conditions": [
+   "actionName == 'createUser'",
+   "actionName == 'createUser'",
+   "authMethod == 'DB_OPENID'",
+   "actionName == 'modifyUser'",
+   "actionName == 'modifyUser'",
+   "authMethod == 'ROLLERDB' || authMethod == 'DB_OPENID'",
+   "authMethod == 'OPENID' || authMethod == 'DB_OPENID'",
+   "actionName == 'modifyUser'",
+   "permissions != null && !permissions.isEmpty() > 0",
+   "actionName == 'createUser'"
+  ],
+  "submits": [
+   "createUser!save",
+   "createUser!cancel",
+   "modifyUser!save",
+   "modifyUser!cancel"
+  ],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/admin/UserEdit.jsp"
+ },
+ {
+  "name": "CreateDatabase",
+  "module": "core",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ]
+  ],
+  "conditions": [
+   "error"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/core/CreateDatabase.jsp"
+ },
+ {
+  "name": "CreateWeblog",
+  "module": "core",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "textfield",
+    "bean.name"
+   ],
+   [
+    "textfield",
+    "bean.handle"
+   ],
+   [
+    "textfield",
+    "bean.emailAddress"
+   ],
+   [
+    "select",
+    "bean.locale"
+   ],
+   [
+    "select",
+    "bean.timeZone"
+   ],
+   [
+    "select",
+    "bean.theme"
+   ]
+  ],
+  "conditions": [
+   "bean.handle != null",
+   "bean.theme == null"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/core/CreateWeblog.jsp"
+ },
+ {
+  "name": "DatabaseError",
+  "module": "core",
+  "fields": [],
+  "conditions": [],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/core/DatabaseError.jsp"
+ },
+ {
+  "name": "GenericError",
+  "module": "core",
+  "fields": [],
+  "conditions": [],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/core/GenericError.jsp"
+ },
+ {
+  "name": "Login-css",
+  "module": "core",
+  "fields": [],
+  "conditions": [],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/core/Login-css.jsp"
+ },
+ {
+  "name": "Login",
+  "module": "core",
+  "fields": [],
+  "conditions": [
+   "authMethod == 'OPENID' || authMethod == 'DB_OPENID'",
+   "authMethod != 'OPENID'",
+   "authMethod == 'DB_OPENID'",
+   "authMethod == 'OPENID' || authMethod == 'DB_OPENID'",
+   "authMethod != 'OPENID'"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/core/Login.jsp"
+ },
+ {
+  "name": "MainMenu",
+  "module": "core",
+  "fields": [],
+  "conditions": [
+   "existingPermissions.isEmpty && pendingPermissions.isEmpty",
+   "! existingPermissions.isEmpty",
+   "getProp('themes.customtheme.allowed')",
+   "#perms.weblog.editorTheme == 'custom'"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/core/MainMenu.jsp"
+ },
+ {
+  "name": "MainMenuSidebar",
+  "module": "core",
+  "fields": [],
+  "conditions": [
+   "getBooleanProp('webservices.enableAtomPub') && getProp('webservices.atomPubAuth') == 'oauth'",
+   "getBooleanProp('site.allowUserWeblogCreation') && (getBooleanProp('groupblogging.enabled') || (existingPermissions.isEmpty && pendingPermissions.isEmpty))",
+   "userIsAdmin"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/core/MainMenuSidebar.jsp"
+ },
+ {
+  "name": "OAuthAuthorize",
+  "module": "core",
+  "fields": [],
+  "conditions": [],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/core/OAuthAuthorize.jsp"
+ },
+ {
+  "name": "OAuthKeys",
+  "module": "core",
+  "fields": [],
+  "conditions": [
+   "siteWideConsumer"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/core/OAuthKeys.jsp"
+ },
+ {
+  "name": "Profile",
+  "module": "core",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "textfield",
+    "bean.userName"
+   ],
+   [
+    "textfield",
+    "bean.screenName"
+   ],
+   [
+    "textfield",
+    "bean.fullName"
+   ],
+   [
+    "textfield",
+    "bean.emailAddress"
+   ],
+   [
+    "password",
+    "bean.passwordText"
+   ],
+   [
+    "password",
+    "bean.passwordConfirm"
+   ],
+   [
+    "hidden",
+    "bean.password"
+   ],
+   [
+    "textfield",
+    "bean.openIdUrl"
+   ],
+   [
+    "select",
+    "bean.locale"
+   ],
+   [
+    "select",
+    "bean.timeZone"
+   ]
+  ],
+  "conditions": [
+   "authMethod == 'DB_OPENID'",
+   "authMethod == 'ROLLERDB' || authMethod == 'DB_OPENID'",
+   "authMethod == 'OPENID' || authMethod == 'DB_OPENID'"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/core/Profile.jsp"
+ },
+ {
+  "name": "Register",
+  "module": "core",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "bean.id"
+   ],
+   [
+    "textfield",
+    "bean.userName"
+   ],
+   [
+    "textfield",
+    "bean.screenName"
+   ],
+   [
+    "textfield",
+    "bean.fullName"
+   ],
+   [
+    "textfield",
+    "bean.emailAddress"
+   ],
+   [
+    "password",
+    "bean.passwordText"
+   ],
+   [
+    "password",
+    "bean.passwordConfirm"
+   ],
+   [
+    "hidden",
+    "bean.password"
+   ],
+   [
+    "hidden",
+    "bean.passwordText"
+   ],
+   [
+    "hidden",
+    "bean.passwordConfirm"
+   ],
+   [
+    "textfield",
+    "bean.openIdUrl"
+   ],
+   [
+    "select",
+    "bean.locale"
+   ],
+   [
+    "select",
+    "bean.timeZone"
+   ]
+  ],
+  "conditions": [
+   "authMethod == 'LDAP'",
+   "authMethod != 'LDAP'",
+   "authMethod == 'ROLLERDB'",
+   "authMethod == 'DB_OPENID'",
+   "authMethod == 'OPENID'",
+   "authMethod == 'ROLLERDB' || authMethod == 'DB_OPENID'",
+   "authMethod == 'OPENID' || authMethod == 'DB_OPENID'"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/core/Register.jsp"
+ },
+ {
+  "name": "Setup",
+  "module": "core",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "select",
+    "frontpageBlog"
+   ],
+   [
+    "checkbox",
+    "aggregated"
+   ]
+  ],
+  "conditions": [
+   "userCount > 0",
+   "userCount == 0",
+   "blogCount > 0",
+   "userCount > 0 && blogCount == 0",
+   "blogCount > 0"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/core/Setup.jsp"
+ },
+ {
+  "name": "UnknownError",
+  "module": "core",
+  "fields": [],
+  "conditions": [],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/core/UnknownError.jsp"
+ },
+ {
+  "name": "UpgradeDatabase",
+  "module": "core",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "salt"
+   ]
+  ],
+  "conditions": [
+   "error"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/core/UpgradeDatabase.jsp"
+ },
+ {
+  "name": "Welcome",
+  "module": "core",
+  "fields": [],
+  "conditions": [
+   "activationStatus == null"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/core/Welcome.jsp"
+ },
+ {
+  "name": "Bookmarks",
+  "module": "editor",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "weblog"
+   ],
+   [
+    "hidden",
+    "folderId"
+   ],
+   [
+    "select",
+    "viewFolderId"
+   ],
+   [
+    "select",
+    "targetFolderId"
+   ],
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "actionName"
+   ],
+   [
+    "hidden",
+    "weblog"
+   ],
+   [
+    "hidden",
+    "bean.id"
+   ],
+   [
+    "hidden",
+    "action:folderEdit!save"
+   ],
+   [
+    "textfield",
+    "bean.name"
+   ],
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "weblog"
+   ],
+   [
+    "hidden",
+    "folderId"
+   ],
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "weblog"
+   ],
+   [
+    "hidden",
+    "folderId"
+   ],
+   [
+    "hidden",
+    "bean.id"
+   ],
+   [
+    "textfield",
+    "bean.name"
+   ],
+   [
+    "textfield",
+    "bean.url"
+   ],
+   [
+    "textfield",
+    "bean.feedUrl"
+   ],
+   [
+    "textfield",
+    "bean.description"
+   ],
+   [
+    "textfield",
+    "bean.image"
+   ]
+  ],
+  "conditions": [
+   "folder.name == 'default'",
+   "folder.name == 'default'",
+   "folder.name != 'default'",
+   "folder.bookmarks.size > 0",
+   "#bookmark.url != null",
+   "!allFolders.isEmpty && folder.bookmarks.size > 0",
+   "folder.bookmarks.size > 0",
+   "folder.name != 'default'",
+   "actionName == 'bookmarkEdit'"
+  ],
+  "submits": [
+   "bookmarks!move",
+   "bookmarks!deleteFolder"
+  ],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/Bookmarks.jsp"
+ },
+ {
+  "name": "BookmarksImport",
+  "module": "editor",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "weblog"
+   ],
+   [
+    "file",
+    "opmlFile"
+   ]
+  ],
+  "conditions": [],
+  "submits": [
+   "bookmarks"
+  ],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/BookmarksImport.jsp"
+ },
+ {
+  "name": "BookmarksSidebar",
+  "module": "editor",
+  "fields": [],
+  "conditions": [],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/BookmarksSidebar.jsp"
+ },
+ {
+  "name": "Categories",
+  "module": "editor",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "weblog"
+   ],
+   [
+    "hidden",
+    "categoryId"
+   ],
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "weblog"
+   ],
+   [
+    "hidden",
+    "bean.id"
+   ],
+   [
+    "hidden",
+    "action:categoryEdit!save"
+   ],
+   [
+    "textfield",
+    "bean.name"
+   ],
+   [
+    "textfield",
+    "bean.description"
+   ],
+   [
+    "textfield",
+    "bean.image"
+   ],
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "weblog"
+   ],
+   [
+    "hidden",
+    "removeId"
+   ],
+   [
+    "select",
+    "targetCategoryId"
+   ]
+  ],
+  "conditions": [
+   "AllCategories != null && !AllCategories.isEmpty",
+   "AllCategories.size() > 1"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/Categories.jsp"
+ },
+ {
+  "name": "CategoriesSidebar",
+  "module": "editor",
+  "fields": [],
+  "conditions": [],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/CategoriesSidebar.jsp"
+ },
+ {
+  "name": "Comments",
+  "module": "editor",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "bean.ids"
+   ],
+   [
+    "hidden",
+    "bean.startDateString"
+   ],
+   [
+    "hidden",
+    "bean.endDateString"
+   ],
+   [
+    "hidden",
+    "bean.entryId"
+   ],
+   [
+    "hidden",
+    "bean.searchString"
+   ],
+   [
+    "hidden",
+    "bean.approvedString"
+   ],
+   [
+    "hidden",
+    "weblog"
+   ],
+   [
+    "hidden",
+    "bean.offset"
+   ],
+   [
+    "hidden",
+    "bean.count"
+   ],
+   [
+    "hidden",
+    "bean.pendingString"
+   ]
+  ],
+  "conditions": [
+   "actionName == 'comments'",
+   "actionName == 'comments'",
+   "bean.entryId != null && !bean.entryId.equals('') ",
+   "pager.items.isEmpty",
+   "actionName == 'comments'",
+   "actionName == 'comments'",
+   "firstComment.postTime != null",
+   "lastComment.postTime != null",
+   "pager.prevLink != null",
+   "pager.nextLink != null",
+   "bulkDeleteCount > 0",
+   "actionName == 'comments'",
+   "actionName == 'comments'",
+   "actionName == 'comments'",
+   "#comment.status.name() == 'SPAM'",
+   "#comment.email != null && #comment.name != null",
+   "#comment.url != null && !#comment.url.equals('')",
+   "#comment.content.length() > 1000",
+   "actionName == 'comments'",
+   "pager.prevLink != null",
+   "pager.nextLink != null",
+   "pager.items != null"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/Comments.jsp"
+ },
+ {
+  "name": "CommentsSidebar",
+  "module": "editor",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "weblog"
+   ],
+   [
+    "textfield",
+    "bean.searchString"
+   ],
+   [
+    "textfield",
+    "bean.startDateString"
+   ],
+   [
+    "textfield",
+    "bean.endDateString"
+   ],
+   [
+    "radio",
+    "bean.approvedString"
+   ]
+  ],
+  "conditions": [
+   "actionName == 'comments'"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/CommentsSidebar.jsp"
+ },
+ {
+  "name": "Entries",
+  "module": "editor",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "weblog"
+   ],
+   [
+    "hidden",
+    "removeId"
+   ]
+  ],
+  "conditions": [
+   "pager.prevLink != null",
+   "pager.nextLink != null",
+   "#post.status.name() == 'DRAFT'",
+   "#post.pubTime != null",
+   "#post.updateTime != null",
+   "#post.status.name() == 'PUBLISHED'",
+   "pager.prevLink != null",
+   "pager.nextLink != null",
+   "pager.items.isEmpty"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/Entries.jsp"
+ },
+ {
+  "name": "EntriesSidebar",
+  "module": "editor",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "weblog"
+   ],
+   [
+    "select",
+    "bean.categoryName"
+   ],
+   [
+    "textfield",
+    "bean.tagsAsString"
+   ],
+   [
+    "textfield",
+    "bean.text"
+   ],
+   [
+    "textfield",
+    "bean.startDateString"
+   ],
+   [
+    "textfield",
+    "bean.endDateString"
+   ],
+   [
+    "radio",
+    "bean.status"
+   ],
+   [
+    "radio",
+    "bean.sortBy"
+   ]
+  ],
+  "conditions": [],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/EntriesSidebar.jsp"
+ },
+ {
+  "name": "EntryEdit",
+  "module": "editor",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "weblog"
+   ],
+   [
+    "hidden",
+    "bean.status"
+   ],
+   [
+    "hidden",
+    "bean.id"
+   ],
+   [
+    "textfield",
+    "bean.title"
+   ],
+   [
+    "textfield",
+    "bean.tagsAsString"
+   ],
+   [
+    "select",
+    "bean.categoryId"
+   ],
+   [
+    "select",
+    "bean.locale"
+   ],
+   [
+    "hidden",
+    "bean.locale"
+   ],
+   [
+    "select",
+    "bean.hours"
+   ],
+   [
+    "select",
+    "bean.minutes"
+   ],
+   [
+    "select",
+    "bean.seconds"
+   ],
+   [
+    "textfield",
+    "bean.dateString"
+   ],
+   [
+    "select",
+    "bean.commentDays"
+   ],
+   [
+    "checkbox",
+    "bean.rightToLeft"
+   ],
+   [
+    "checkbox",
+    "bean.pinnedToMain"
+   ],
+   [
+    "textfield",
+    "bean.searchDescription"
+   ],
+   [
+    "textfield",
+    "bean.enclosureURL"
+   ],
+   [
+    "textfield",
+    "trackbackUrl"
+   ],
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "weblog"
+   ],
+   [
+    "hidden",
+    "removeId"
+   ]
+  ],
+  "conditions": [
+   "actionName == 'entryEdit'",
+   "actionName == 'entryEdit'",
+   "actionName == 'entryEdit'",
+   "bean.published",
+   "actionWeblog.enableMultiLang",
+   "bean.published",
+   "!entryPlugins.isEmpty",
+   "authenticatedUser.hasGlobalPermission('admin')",
+   "actionName == 'entryEdit'",
+   "!bean.enclosureURL.isEmpty()",
+   "actionName == 'entryEdit'",
+   "userAnAuthor",
+   "actionName == 'entryEdit'",
+   "actionName == 'entryEdit' && userAnAuthor"
+  ],
+  "submits": [
+   "%{#mainAction}!saveDraft",
+   "%{#mainAction}!publish",
+   "%{#mainAction}!publish",
+   "entryEdit!trackback"
+  ],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/EntryEdit.jsp"
+ },
+ {
+  "name": "EntryEditor",
+  "module": "editor",
+  "fields": [
+   [
+    "textarea",
+    "bean.text"
+   ],
+   [
+    "textarea",
+    "bean.summary"
+   ]
+  ],
+  "conditions": [
+   "editor.id == 'editor-text.jsp'"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/EntryEditor.jsp"
+ },
+ {
+  "name": "EntrySidebar",
+  "module": "editor",
+  "fields": [],
+  "conditions": [
+   "bean.commentCount > 0",
+   "#pendingEntries.isEmpty",
+   "#draftEntries.isEmpty",
+   "userAnAuthor",
+   "#pubEntries.isEmpty",
+   "#schedEntries.isEmpty"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/EntrySidebar.jsp"
+ },
+ {
+  "name": "Maintenance",
+  "module": "editor",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "weblog"
+   ]
+  ],
+  "conditions": [
+   "getBooleanProp('search.enabled')"
+  ],
+  "submits": [
+   "maintenance!flushCache",
+   "maintenance!index",
+   "maintenance!reset"
+  ],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/Maintenance.jsp"
+ },
+ {
+  "name": "MediaFileAdd",
+  "module": "editor",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "weblog"
+   ],
+   [
+    "hidden",
+    "directoryName"
+   ],
+   [
+    "textfield",
+    "bean.name"
+   ],
+   [
+    "textarea",
+    "bean.description"
+   ],
+   [
+    "textarea",
+    "bean.copyrightText"
+   ],
+   [
+    "textfield",
+    "bean.tagsAsString"
+   ],
+   [
+    "select",
+    "bean.directoryId"
+   ],
+   [
+    "checkbox",
+    "bean.sharedForGallery"
+   ],
+   [
+    "file",
+    "uploadedFiles"
+   ],
+   [
+    "file",
+    "uploadedFiles"
+   ],
+   [
+    "file",
+    "uploadedFiles"
+   ],
+   [
+    "file",
+    "uploadedFiles"
+   ],
+   [
+    "file",
+    "uploadedFiles"
+   ]
+  ],
+  "conditions": [],
+  "submits": [
+   "mediaFileAdd!save",
+   "mediaFileAdd!cancel"
+  ],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/MediaFileAdd.jsp"
+ },
+ {
+  "name": "MediaFileAddExternalInclude",
+  "module": "editor",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "textfield",
+    "url"
+   ],
+   [
+    "textfield",
+    "title"
+   ]
+  ],
+  "conditions": [],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/MediaFileAddExternalInclude.jsp"
+ },
+ {
+  "name": "MediaFileAddSuccess",
+  "module": "editor",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "weblog"
+   ],
+   [
+    "hidden",
+    "bean.enclosureURL"
+   ]
+  ],
+  "conditions": [
+   "newImages.size() > 0",
+   "newFiles.size() > 0"
+  ],
+  "submits": [
+   "entryAddWithMediaFile"
+  ],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/MediaFileAddSuccess.jsp"
+ },
+ {
+  "name": "MediaFileAddSuccessInclude",
+  "module": "editor",
+  "fields": [],
+  "conditions": [
+   "contentTypeImage"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/MediaFileAddSuccessInclude.jsp"
+ },
+ {
+  "name": "MediaFileEdit",
+  "module": "editor",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "weblog"
+   ],
+   [
+    "hidden",
+    "mediaFileId"
+   ],
+   [
+    "hidden",
+    "bean.permalink"
+   ],
+   [
+    "textfield",
+    "bean.name"
+   ],
+   [
+    "textarea",
+    "bean.description"
+   ],
+   [
+    "textfield",
+    "bean.tagsAsString"
+   ],
+   [
+    "textfield",
+    "bean.copyrightText"
+   ],
+   [
+    "select",
+    "bean.directoryId"
+   ],
+   [
+    "checkbox",
+    "bean.sharedForGallery"
+   ],
+   [
+    "textfield",
+    "bean.originalPath"
+   ]
+  ],
+  "conditions": [
+   "bean.isImage",
+   "bean.isImage",
+   "getBooleanProp('mediafile.originalPathEdit.enabled')"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/MediaFileEdit.jsp"
+ },
+ {
+  "name": "MediaFileEditSuccess",
+  "module": "editor",
+  "fields": [],
+  "conditions": [],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/MediaFileEditSuccess.jsp"
+ },
+ {
+  "name": "MediaFileImageChooser",
+  "module": "editor",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "weblog"
+   ],
+   [
+    "select",
+    "directoryId"
+   ]
+  ],
+  "conditions": [
+   "childFiles || allDirectories",
+   "!allDirectories.isEmpty",
+   "childFiles.size() == 0",
+   "childFiles.size() > 0",
+   "#mediaFile.imageFile"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/MediaFileImageChooser.jsp"
+ },
+ {
+  "name": "MediaFileImageDimension",
+  "module": "editor",
+  "fields": [],
+  "conditions": [],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/MediaFileImageDimension.jsp"
+ },
+ {
+  "name": "MediaFileSidebar",
+  "module": "editor",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "weblog"
+   ],
+   [
+    "textfield",
+    "bean.name"
+   ],
+   [
+    "select",
+    "bean.type"
+   ],
+   [
+    "select",
+    "bean.sizeFilterType"
+   ],
+   [
+    "textfield",
+    "bean.size"
+   ],
+   [
+    "select",
+    "bean.sizeUnit"
+   ],
+   [
+    "textfield",
+    "bean.tags"
+   ]
+  ],
+  "conditions": [
+   "actionName.equals('mediaFileAdd')",
+   "!pager",
+   "pager"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/MediaFileSidebar.jsp"
+ },
+ {
+  "name": "MediaFileView",
+  "module": "editor",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "weblog"
+   ],
+   [
+    "hidden",
+    "directoryId"
+   ],
+   [
+    "hidden",
+    "newDirectoryName"
+   ],
+   [
+    "select",
+    "viewDirectoryId"
+   ],
+   [
+    "select",
+    "sortBy"
+   ],
+   [
+    "select",
+    "selectedDirectory"
+   ]
+  ],
+  "conditions": [
+   "pager.items.size() > 0",
+   "!bean.name.isEmpty()",
+   "bean.size > 0",
+   "!bean.type.isEmpty()",
+   "!bean.tags.isEmpty()",
+   "childFiles || (pager && pager.items.size() > 0)",
+   "!allDirectories.isEmpty",
+   "!pager",
+   "childFiles.size() ==0",
+   "#mediaFile.imageFile",
+   "#mediaFile.imageFile",
+   "(!pager && childFiles.size() > 0) || (pager && pager.items.size() > 0) || (currentDirectory.name != 'default' && !pager)",
+   "(!pager && childFiles.size() > 0) || (pager && pager.items.size() > 0)",
+   "currentDirectory.name != 'default' && !pager"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/MediaFileView.jsp"
+ },
+ {
+  "name": "MediaFileViewLight",
+  "module": "editor",
+  "fields": [],
+  "conditions": [
+   "(!#dirStatus.last) || (#dirStatus.last && childFiles.size() > 0)",
+   "!#fileStatus.last"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/MediaFileViewLight.jsp"
+ },
+ {
+  "name": "MemberResign",
+  "module": "editor",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "weblog"
+   ]
+  ],
+  "conditions": [],
+  "submits": [
+   "menu"
+  ],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/MemberResign.jsp"
+ },
+ {
+  "name": "Members",
+  "module": "editor",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "weblog"
+   ]
+  ],
+  "conditions": [
+   "#perm.pending"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/Members.jsp"
+ },
+ {
+  "name": "MembersInvite",
+  "module": "editor",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "weblog"
+   ]
+  ],
+  "conditions": [],
+  "submits": [
+   "invite!cancel"
+  ],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/MembersInvite.jsp"
+ },
+ {
+  "name": "MembersSidebar",
+  "module": "editor",
+  "fields": [],
+  "conditions": [],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/MembersSidebar.jsp"
+ },
+ {
+  "name": "Pings",
+  "module": "editor",
+  "fields": [],
+  "conditions": [
+   "#rowstatus.odd == true",
+   "pingStatus[#pingTarget.id]",
+   "pingStatus[#pingTarget.id]"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/Pings.jsp"
+ },
+ {
+  "name": "StylesheetEdit",
+  "module": "editor",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "weblog"
+   ],
+   [
+    "textarea",
+    "contentsStandard"
+   ],
+   [
+    "textarea",
+    "contentsMobile"
+   ],
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "weblog"
+   ]
+  ],
+  "conditions": [
+   "template != null",
+   "contentsMobile != null",
+   "contentsMobile != null",
+   "!customTheme",
+   "sharedThemeStylesheet",
+   "sharedThemeStylesheet",
+   "%{sharedThemeStylesheet}"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/StylesheetEdit.jsp"
+ },
+ {
+  "name": "TemplateEdit",
+  "module": "editor",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "weblog"
+   ],
+   [
+    "hidden",
+    "bean.id"
+   ],
+   [
+    "hidden",
+    "bean.type"
+   ],
+   [
+    "textfield",
+    "bean.name"
+   ],
+   [
+    "textfield",
+    "bean.name"
+   ],
+   [
+    "textfield",
+    "bean.action"
+   ],
+   [
+    "textfield",
+    "bean.link"
+   ],
+   [
+    "textarea",
+    "bean.description"
+   ],
+   [
+    "textarea",
+    "bean.description"
+   ],
+   [
+    "textarea",
+    "bean.contentsStandard"
+   ],
+   [
+    "textarea",
+    "bean.contentsMobile"
+   ],
+   [
+    "select",
+    "bean.templateLanguage"
+   ],
+   [
+    "checkbox",
+    "bean.hidden"
+   ],
+   [
+    "checkbox",
+    "bean.navbar"
+   ],
+   [
+    "checkbox",
+    "bean.autoContentType"
+   ],
+   [
+    "textfield",
+    "bean.manualContentType"
+   ]
+  ],
+  "conditions": [
+   "template.required",
+   "template.required || bean.mobile",
+   "!template.required && template.custom",
+   "template.link != null",
+   "template.required",
+   "bean.contentsMobile != null",
+   "bean.contentsMobile != null",
+   "template.custom"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/TemplateEdit.jsp"
+ },
+ {
+  "name": "Templates",
+  "module": "editor",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "weblog"
+   ],
+   [
+    "hidden",
+    "removeId"
+   ]
+  ],
+  "conditions": [
+   "actionWeblog.editorTheme != 'custom'",
+   "!templates.isEmpty",
+   "! #p.hidden",
+   "!#p.required || !customTheme"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/Templates.jsp"
+ },
+ {
+  "name": "TemplatesSidebar",
+  "module": "editor",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "weblog"
+   ],
+   [
+    "textfield",
+    "newTmplName"
+   ],
+   [
+    "select",
+    "newTmplAction"
+   ]
+  ],
+  "conditions": [
+   "!availableActions.isEmpty"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/TemplatesSidebar.jsp"
+ },
+ {
+  "name": "ThemeEdit",
+  "module": "editor",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "weblog"
+   ],
+   [
+    "select",
+    "selectedThemeId"
+   ],
+   [
+    "hidden",
+    "importTheme"
+   ],
+   [
+    "checkbox",
+    "importTheme"
+   ]
+  ],
+  "conditions": [
+   "!customTheme",
+   "customTheme",
+   "%{sharedThemeCustomStylesheet}",
+   "firstCustomization",
+   "customTheme"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/ThemeEdit.jsp"
+ },
+ {
+  "name": "WeblogConfig",
+  "module": "editor",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "weblog"
+   ],
+   [
+    "textfield",
+    "bean.name"
+   ],
+   [
+    "textfield",
+    "bean.tagline"
+   ],
+   [
+    "textfield",
+    "bean.icon"
+   ],
+   [
+    "textarea",
+    "bean.about"
+   ],
+   [
+    "textfield",
+    "bean.emailAddress"
+   ],
+   [
+    "select",
+    "bean.editorPage"
+   ],
+   [
+    "textfield",
+    "bean.entryDisplayCount"
+   ],
+   [
+    "checkbox",
+    "bean.active"
+   ],
+   [
+    "select",
+    "bean.locale"
+   ],
+   [
+    "select",
+    "bean.timeZone"
+   ],
+   [
+    "checkbox",
+    "bean.enableMultiLang"
+   ],
+   [
+    "checkbox",
+    "bean.showAllLangs"
+   ],
+   [
+    "checkbox",
+    "bean.allowComments"
+   ],
+   [
+    "checkbox",
+    "bean.emailComments"
+   ],
+   [
+    "checkbox",
+    "bean.moderateComments"
+   ],
+   [
+    "select",
+    "bean.defaultCommentDays"
+   ],
+   [
+    "checkbox",
+    "bean.defaultAllowComments"
+   ],
+   [
+    "checkbox",
+    "bean.applyCommentDefaults"
+   ],
+   [
+    "select",
+    "bean.bloggerCategoryId"
+   ],
+   [
+    "checkbox",
+    "bean.enableBloggerApi"
+   ],
+   [
+    "hidden",
+    "defaultPlugins"
+   ],
+   [
+    "textarea",
+    "bean.bannedwordslist"
+   ],
+   [
+    "textarea",
+    "bean.analyticsCode"
+   ],
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "weblog"
+   ]
+  ],
+  "conditions": [
+   "getBooleanProp('users.comments.emailnotify')",
+   "!getBooleanProp('users.moderation.required')",
+   "!pluginsList.isEmpty",
+   "getBooleanProp('analytics.code.override.allowed')"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/WeblogConfig.jsp"
+ },
+ {
+  "name": "WeblogRemoveConfirm",
+  "module": "editor",
+  "fields": [
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "weblog"
+   ],
+   [
+    "hidden",
+    "salt"
+   ],
+   [
+    "hidden",
+    "weblog"
+   ]
+  ],
+  "conditions": [],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/editor/WeblogRemoveConfirm.jsp"
+ },
+ {
+  "name": "taglibs-struts2",
+  "module": "jsps",
+  "fields": [],
+  "conditions": [],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/taglibs-struts2.jsp"
+ },
+ {
+  "name": "banner",
+  "module": "tiles",
+  "fields": [],
+  "conditions": [],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/tiles/banner.jsp"
+ },
+ {
+  "name": "bannerInstallation",
+  "module": "tiles",
+  "fields": [],
+  "conditions": [],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/tiles/bannerInstallation.jsp"
+ },
+ {
+  "name": "bannerStatus",
+  "module": "tiles",
+  "fields": [],
+  "conditions": [
+   "actionWeblog != null",
+   "#tabMenu != null",
+   "actionWeblog == null",
+   "#tabMenu != null",
+   "authenticatedUser != null",
+   "getBooleanProp('users.registration.enabled') && getProp('authentication.method') != 'ldap'"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/tiles/bannerStatus.jsp"
+ },
+ {
+  "name": "css-checkboxlistFix",
+  "module": "tiles",
+  "fields": [],
+  "conditions": [],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/tiles/css-checkboxlistFix.jsp"
+ },
+ {
+  "name": "css-nosidebar",
+  "module": "tiles",
+  "fields": [],
+  "conditions": [],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/tiles/css-nosidebar.jsp"
+ },
+ {
+  "name": "css-sidebar",
+  "module": "tiles",
+  "fields": [],
+  "conditions": [],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/tiles/css-sidebar.jsp"
+ },
+ {
+  "name": "empty",
+  "module": "tiles",
+  "fields": [],
+  "conditions": [],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/tiles/empty.jsp"
+ },
+ {
+  "name": "footer",
+  "module": "tiles",
+  "fields": [],
+  "conditions": [],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/tiles/footer.jsp"
+ },
+ {
+  "name": "head",
+  "module": "tiles",
+  "fields": [],
+  "conditions": [],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/tiles/head.jsp"
+ },
+ {
+  "name": "menu",
+  "module": "tiles",
+  "fields": [],
+  "conditions": [
+   "#tabMenu != null"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/tiles/menu.jsp"
+ },
+ {
+  "name": "messages",
+  "module": "tiles",
+  "fields": [],
+  "conditions": [
+   "!actionMessages.isEmpty",
+   "!actionErrors.isEmpty || !fieldErrors.isEmpty"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/tiles/messages.jsp"
+ },
+ {
+  "name": "search",
+  "module": "tiles",
+  "fields": [],
+  "conditions": [],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/tiles/search.jsp"
+ },
+ {
+  "name": "tiles-errorpage",
+  "module": "tiles",
+  "fields": [],
+  "conditions": [],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/tiles/tiles-errorpage.jsp"
+ },
+ {
+  "name": "tiles-installpage",
+  "module": "tiles",
+  "fields": [],
+  "conditions": [],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/tiles/tiles-installpage.jsp"
+ },
+ {
+  "name": "tiles-loginpage",
+  "module": "tiles",
+  "fields": [],
+  "conditions": [],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/tiles/tiles-loginpage.jsp"
+ },
+ {
+  "name": "tiles-mainmenupage",
+  "module": "tiles",
+  "fields": [],
+  "conditions": [],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/tiles/tiles-mainmenupage.jsp"
+ },
+ {
+  "name": "tiles-popuppage",
+  "module": "tiles",
+  "fields": [],
+  "conditions": [],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/tiles/tiles-popuppage.jsp"
+ },
+ {
+  "name": "tiles-simple-tabbedpage",
+  "module": "tiles",
+  "fields": [],
+  "conditions": [],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/tiles/tiles-simple-tabbedpage.jsp"
+ },
+ {
+  "name": "tiles-simplepage",
+  "module": "tiles",
+  "fields": [],
+  "conditions": [],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/tiles/tiles-simplepage.jsp"
+ },
+ {
+  "name": "tiles-tabbedpage",
+  "module": "tiles",
+  "fields": [],
+  "conditions": [
+   "authenticatedUser != null || actionWeblog != null"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/tiles/tiles-tabbedpage.jsp"
+ },
+ {
+  "name": "userStatus",
+  "module": "tiles",
+  "fields": [],
+  "conditions": [
+   "authenticatedUser != null",
+   "actionWeblog != null"
+  ],
+  "submits": [],
+  "source": "roller/app/src/main/webapp/WEB-INF/jsps/tiles/userStatus.jsp"
+ }
+]

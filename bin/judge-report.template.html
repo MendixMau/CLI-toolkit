@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build judge — {{APP}}</title>
+<!-- Template for bin/judge-report.js (skills/build-judge.md). The renderer replaces {{APP}} and the JUDGE:BODY
+     comment; everything else is the shared shell. Tokens: the toolkit's stage-surface set (as in bin/brd-report.sh);
+     a project with design/design-system.html may restyle, never drop, the verdict colours. -->
+<style>
+  :root {
+    --bg: #f8fafc; --surface: #ffffff; --ink: #1e293b; --ink-soft: #64748b; --ink-faint: #94a3b8;
+    --line: #e2e8f0; --accent: #0f4c81;
+    --pass-bg: #dcfce7; --pass-ink: #166534; --fail-bg: #fee2e2; --fail-ink: #991b1b;
+    --warn-bg: #fef3c7; --warn-ink: #92400e;
+    --radius: 10px;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --mono: ui-monospace, 'SF Mono', Menlo, monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font); background: var(--bg); color: var(--ink); line-height: 1.55; padding: 40px 16px 80px; }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+  h1 { font-size: 28px; letter-spacing: -0.02em; }
+  h2 { font-size: 19px; margin: 40px 0 12px; letter-spacing: -0.01em; }
+  p { margin: 8px 0; }
+  .lede { color: var(--ink-soft); font-size: 15px; margin-top: 8px; }
+  code, .mono { font-family: var(--mono); font-size: 12.5px; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; background: var(--surface); border: 1px solid var(--line);
+          border-radius: var(--radius); overflow: hidden; font-size: 13.5px; }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--ink); color: #e2e8f0; font-weight: 600; font-size: 12px; }
+  tr:last-child td { border-bottom: none; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .verdict { margin: 24px 0; padding: 18px 22px; border-radius: var(--radius); font-size: 20px; font-weight: 700; }
+  .verdict small { display: block; font-size: 13px; font-weight: 400; margin-top: 4px; }
+  .verdict-pass { background: var(--pass-bg); color: var(--pass-ink); border: 1px solid var(--pass-ink); }
+  .verdict-fail { background: var(--fail-bg); color: var(--fail-ink); border: 1px solid var(--fail-ink); }
+  .v { display: inline-block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+       padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+  .g-excellent, .g-good, .r-pass, .r-yes { background: var(--pass-bg); color: var(--pass-ink); }
+  .g-fair, .s-P2, .r-not-run, .r-n-a, .r-partial { background: var(--warn-bg); color: var(--warn-ink); }
+  .g-poor, .s-P1, .r-fail, .r-no { background: var(--fail-bg); color: var(--fail-ink); }
+  .s-P3, .g-unmeasured { background: #eef2f7; color: var(--ink-soft); }
+  .note { font-size: 12.5px; color: var(--warn-ink); }
+  .ev a { display: inline-block; margin-right: 8px; font-family: var(--mono); font-size: 12px; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .shots figure { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; }
+  .shots img { width: 100%; height: auto; display: block; border-radius: 6px; }
+  .shots figcaption { font-family: var(--mono); font-size: 11px; color: var(--ink-soft); margin-top: 6px; word-break: break-all; }
+  video { width: 100%; max-width: 640px; border-radius: var(--radius); border: 1px solid var(--line); background: #000; }
+  .videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<!--JUDGE:BODY-->
+</div>
+</body>
+</html>

@@ -1,0 +1,1887 @@
+[
+ {
+  "name": "Planet",
+  "module": "planet",
+  "attributes": [
+   {
+    "name": "id",
+    "column": "id",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   },
+   {
+    "name": "title",
+    "column": "title",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "description",
+    "column": "description",
+    "nullable": "true",
+    "sqlType": "of"
+   },
+   {
+    "name": "handle",
+    "column": "handle",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   }
+  ],
+  "associations": [
+   {
+    "name": "groups",
+    "kind": "one-to-many",
+    "target": "org.apache.roller.planet.pojos.PlanetGroup",
+    "cascade": [
+     "cascade-all"
+    ]
+   }
+  ],
+  "namedQueries": [
+   "Planet.getAll",
+   "Planet.getByHandle"
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/planet/pojos/Planet.orm.xml"
+ },
+ {
+  "name": "PlanetGroup",
+  "module": "planet",
+  "attributes": [
+   {
+    "name": "id",
+    "column": "id",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   },
+   {
+    "name": "categoryRestriction",
+    "column": "cat_restriction",
+    "nullable": "true",
+    "sqlType": "$db.TEXT_SQL_TYPE"
+   },
+   {
+    "name": "description",
+    "column": "description",
+    "nullable": "true",
+    "sqlType": "of"
+   },
+   {
+    "name": "handle",
+    "column": "handle",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "maxFeedEntries",
+    "column": "max_feed_entries",
+    "nullable": "true",
+    "sqlType": "integer"
+   },
+   {
+    "name": "maxPageEntries",
+    "column": "max_page_entries",
+    "nullable": "true",
+    "sqlType": "integer"
+   },
+   {
+    "name": "title",
+    "column": "title",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   }
+  ],
+  "associations": [
+   {
+    "name": "planet",
+    "kind": "many-to-one",
+    "target": "org.apache.roller.planet.pojos.Planet",
+    "cascade": []
+   },
+   {
+    "name": "subscriptions",
+    "kind": "many-to-many",
+    "target": "org.apache.roller.planet.pojos.Subscription",
+    "cascade": []
+   }
+  ],
+  "namedQueries": [
+   "PlanetGroup.getByHandle",
+   "PlanetGroup.getByPlanetAndHandle",
+   "PlanetGroup.getByPlanet",
+   "PlanetGroup.getWithPlanetNull",
+   "PlanetGroup.getAll"
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/planet/pojos/PlanetGroup.orm.xml"
+ },
+ {
+  "name": "RuntimeConfigProperty",
+  "module": "planet",
+  "attributes": [
+   {
+    "name": "name",
+    "column": "name",
+    "nullable": "true",
+    "sqlType": "of"
+   },
+   {
+    "name": "value",
+    "column": "value",
+    "nullable": "true",
+    "sqlType": "$db.TEXT_SQL_TYPE"
+   }
+  ],
+  "associations": [],
+  "namedQueries": [
+   "RuntimeConfigProperty.getAll"
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/planet/pojos/RuntimeConfigProperty.orm.xml"
+ },
+ {
+  "name": "Subscription",
+  "module": "planet",
+  "attributes": [
+   {
+    "name": "id",
+    "column": "id",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   },
+   {
+    "name": "feedURL",
+    "column": "feed_url",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "lastUpdated",
+    "column": "last_updated",
+    "nullable": "true",
+    "sqlType": "$db.TIMESTAMP_SQL_TYPE"
+   },
+   {
+    "name": "siteURL",
+    "column": "site_url",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "title",
+    "column": "title",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "author",
+    "column": "author",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "inboundlinks",
+    "column": "inbound_links",
+    "nullable": "true",
+    "sqlType": "integer"
+   },
+   {
+    "name": "inboundblogs",
+    "column": "inbound_blogs",
+    "nullable": "true",
+    "sqlType": "integer"
+   }
+  ],
+  "associations": [
+   {
+    "name": "entries",
+    "kind": "one-to-many",
+    "target": "org.apache.roller.planet.pojos.SubscriptionEntry",
+    "cascade": [
+     "cascade-all"
+    ]
+   },
+   {
+    "name": "groups",
+    "kind": "many-to-many",
+    "target": "org.apache.roller.planet.pojos.PlanetGroup",
+    "cascade": []
+   }
+  ],
+  "namedQueries": [
+   "Subscription.getAll",
+   "Subscription.getAllOrderByFeedURL",
+   "Subscription.getAllOrderByInboundBlogsDesc",
+   "Subscription.getByGroupOrderByInboundBlogsDesc",
+   "Subscription.getByFeedURL"
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/planet/pojos/Subscription.orm.xml"
+ },
+ {
+  "name": "SubscriptionEntry",
+  "module": "planet",
+  "attributes": [
+   {
+    "name": "id",
+    "column": "id",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   },
+   {
+    "name": "categoriesString",
+    "column": "categories",
+    "nullable": "true",
+    "sqlType": "$db.TEXT_SQL_TYPE"
+   },
+   {
+    "name": "author",
+    "column": "author",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "text",
+    "column": "content",
+    "nullable": "true",
+    "sqlType": "$db.TEXT_SQL_TYPE"
+   },
+   {
+    "name": "guid",
+    "column": "guid",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "handle",
+    "column": "handle",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "pubTime",
+    "column": "published",
+    "nullable": "true",
+    "sqlType": "$db.TIMESTAMP_SQL_TYPE"
+   },
+   {
+    "name": "permalink",
+    "column": "permalink",
+    "nullable": "true",
+    "sqlType": "$db.TEXT_SQL_TYPE"
+   },
+   {
+    "name": "title",
+    "column": "title",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "updateTime",
+    "column": "updated",
+    "nullable": "true",
+    "sqlType": "$db.TIMESTAMP_SQL_TYPE"
+   }
+  ],
+  "associations": [
+   {
+    "name": "subscription",
+    "kind": "many-to-one",
+    "target": "org.apache.roller.planet.pojos.Subscription",
+    "cascade": []
+   }
+  ],
+  "namedQueries": [
+   "SubscriptionEntry.getByFeedURL",
+   "SubscriptionEntry.getByGroup&EndDateOrderByPubTimeDesc",
+   "SubscriptionEntry.getByGroup&EndDate&StartDateOrderByPubTimeDesc",
+   "SubscriptionEntry.getBySubscription"
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/planet/pojos/SubscriptionEntry.orm.xml"
+ },
+ {
+  "name": "AutoPing",
+  "module": "weblogger",
+  "attributes": [
+   {
+    "name": "id",
+    "column": "id",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   }
+  ],
+  "associations": [
+   {
+    "name": "pingTarget",
+    "kind": "many-to-one",
+    "target": "org.apache.roller.weblogger.pojos.PingTarget",
+    "cascade": []
+   },
+   {
+    "name": "website",
+    "kind": "many-to-one",
+    "target": "org.apache.roller.weblogger.pojos.Weblog",
+    "cascade": []
+   }
+  ],
+  "namedQueries": [
+   "AutoPing.getAll",
+   "AutoPing.getByPingTarget",
+   "AutoPing.getByWebsite",
+   "AutoPing.removeByPingTarget",
+   "AutoPing.removeByPingTarget&Website",
+   "AutoPing.removeAll"
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/pojos/AutoPing.orm.xml"
+ },
+ {
+  "name": "CustomTemplateRendition",
+  "module": "weblogger",
+  "attributes": [
+   {
+    "name": "id",
+    "column": "id",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   },
+   {
+    "name": "template",
+    "column": "template",
+    "nullable": "false",
+    "sqlType": "that"
+   },
+   {
+    "name": "type",
+    "column": "type",
+    "nullable": "false",
+    "sqlType": null
+   },
+   {
+    "name": "templateLanguage",
+    "column": "templatelang",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   }
+  ],
+  "associations": [
+   {
+    "name": "weblogTemplate",
+    "kind": "many-to-one",
+    "target": "org.apache.roller.weblogger.pojos.WeblogTemplate",
+    "cascade": []
+   }
+  ],
+  "namedQueries": [],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/pojos/CustomTemplateRendition.orm.xml"
+ },
+ {
+  "name": "MediaFile",
+  "module": "weblogger",
+  "attributes": [
+   {
+    "name": "id",
+    "column": "id",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   },
+   {
+    "name": "name",
+    "column": "name",
+    "nullable": "false",
+    "sqlType": "of"
+   },
+   {
+    "name": "width",
+    "column": "width",
+    "nullable": "true",
+    "sqlType": "integer"
+   },
+   {
+    "name": "height",
+    "column": "height",
+    "nullable": "true",
+    "sqlType": "integer"
+   },
+   {
+    "name": "originalPath",
+    "column": "origpath",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "description",
+    "column": "description",
+    "nullable": "true",
+    "sqlType": "of"
+   },
+   {
+    "name": "contentType",
+    "column": "content_type",
+    "nullable": "false",
+    "sqlType": "varchar(48)"
+   },
+   {
+    "name": "copyrightText",
+    "column": "copyright_text",
+    "nullable": "true",
+    "sqlType": "varchar(1023)"
+   },
+   {
+    "name": "length",
+    "column": "size_in_bytes",
+    "nullable": "true",
+    "sqlType": "integer"
+   },
+   {
+    "name": "dateUploaded",
+    "column": "date_uploaded",
+    "nullable": "true",
+    "sqlType": "$db.TIMESTAMP_SQL_TYPE"
+   },
+   {
+    "name": "lastUpdated",
+    "column": "last_updated",
+    "nullable": "true",
+    "sqlType": "$db.TIMESTAMP_SQL_TYPE"
+   },
+   {
+    "name": "sharedForGallery",
+    "column": "is_public",
+    "nullable": "false",
+    "sqlType": "$db.BOOLEAN_SQL_TYPE_FALSE"
+   },
+   {
+    "name": "creatorUserName",
+    "column": "creator",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   }
+  ],
+  "associations": [
+   {
+    "name": "directory",
+    "kind": "many-to-one",
+    "target": "org.apache.roller.weblogger.pojos.MediaFileDirectory",
+    "cascade": []
+   },
+   {
+    "name": "weblog",
+    "kind": "many-to-one",
+    "target": "org.apache.roller.weblogger.pojos.Weblog",
+    "cascade": []
+   },
+   {
+    "name": "tags",
+    "kind": "one-to-many",
+    "target": "org.apache.roller.weblogger.pojos.MediaFileTag",
+    "cascade": [
+     "cascade-persist",
+     "cascade-remove"
+    ]
+   }
+  ],
+  "namedQueries": [
+   "MediaFile.getByWeblogAndOrigpath"
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/pojos/MediaFile.orm.xml"
+ },
+ {
+  "name": "MediaFileDirectory",
+  "module": "weblogger",
+  "attributes": [
+   {
+    "name": "id",
+    "column": "id",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   },
+   {
+    "name": "name",
+    "column": "name",
+    "nullable": "false",
+    "sqlType": "of"
+   },
+   {
+    "name": "description",
+    "column": "description",
+    "nullable": "true",
+    "sqlType": "of"
+   }
+  ],
+  "associations": [
+   {
+    "name": "weblog",
+    "kind": "many-to-one",
+    "target": "org.apache.roller.weblogger.pojos.Weblog",
+    "cascade": []
+   },
+   {
+    "name": "mediaFiles",
+    "kind": "one-to-many",
+    "target": "org.apache.roller.weblogger.pojos.MediaFile",
+    "cascade": [
+     "cascade-persist",
+     "cascade-remove"
+    ]
+   }
+  ],
+  "namedQueries": [
+   "MediaFileDirectory.getByWeblog",
+   "MediaFileDirectory.getByWeblogAndName"
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/pojos/MediaFileDirectory.orm.xml"
+ },
+ {
+  "name": "MediaFileTag",
+  "module": "weblogger",
+  "attributes": [
+   {
+    "name": "id",
+    "column": "id",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   },
+   {
+    "name": "name",
+    "column": "name",
+    "nullable": "false",
+    "sqlType": "of"
+   }
+  ],
+  "associations": [
+   {
+    "name": "mediaFile",
+    "kind": "many-to-one",
+    "target": "org.apache.roller.weblogger.pojos.MediaFile",
+    "cascade": []
+   }
+  ],
+  "namedQueries": [
+   "MediaFileTag.getByMediaFile"
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/pojos/MediaFileTag.orm.xml"
+ },
+ {
+  "name": "OAuthAccessorRecord",
+  "module": "weblogger",
+  "attributes": [
+   {
+    "name": "consumerKey",
+    "column": "consumerkey",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   },
+   {
+    "name": "requestToken",
+    "column": "requesttoken",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   },
+   {
+    "name": "accessToken",
+    "column": "accesstoken",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   },
+   {
+    "name": "tokenSecret",
+    "column": "tokensecret",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   },
+   {
+    "name": "created",
+    "column": "created",
+    "nullable": "true",
+    "sqlType": "$db.TIMESTAMP_SQL_TYPE"
+   },
+   {
+    "name": "updated",
+    "column": "updated",
+    "nullable": "true",
+    "sqlType": "$db.TIMESTAMP_SQL_TYPE"
+   },
+   {
+    "name": "authorized",
+    "column": "authorized",
+    "nullable": "true",
+    "sqlType": "$db.BOOLEAN_SQL_TYPE_FALSE"
+   },
+   {
+    "name": "userName",
+    "column": "username",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   }
+  ],
+  "associations": [],
+  "namedQueries": [
+   "OAuthAccessorRecord.getByKey",
+   "OAuthAccessorRecord.getByToken",
+   "OAuthAccessorRecord.getByUserName"
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/pojos/OAuthAccessorRecord.orm.xml"
+ },
+ {
+  "name": "OAuthConsumerRecord",
+  "module": "weblogger",
+  "attributes": [
+   {
+    "name": "consumerKey",
+    "column": "consumerkey",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   },
+   {
+    "name": "consumerSecret",
+    "column": "consumersecret",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   },
+   {
+    "name": "userName",
+    "column": "username",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   }
+  ],
+  "associations": [],
+  "namedQueries": [
+   "OAuthConsumerRecord.getByConsumerKey",
+   "OAuthConsumerRecord.getByUsername",
+   "OAuthConsumerRecord.getSiteWideConsumer"
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/pojos/OAuthConsumerRecord.orm.xml"
+ },
+ {
+  "name": "ObjectPermission",
+  "module": "weblogger",
+  "attributes": [
+   {
+    "name": "id",
+    "column": "id",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   },
+   {
+    "name": "objectId",
+    "column": "objectid",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   },
+   {
+    "name": "userName",
+    "column": "username",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "actions",
+    "column": "actions",
+    "nullable": "true",
+    "sqlType": "permitted"
+   },
+   {
+    "name": "pending",
+    "column": "pending",
+    "nullable": "true",
+    "sqlType": "$db.BOOLEAN_SQL_TYPE_TRUE"
+   },
+   {
+    "name": "dateCreated",
+    "column": "datecreated",
+    "nullable": "true",
+    "sqlType": "$db.TIMESTAMP_SQL_TYPE"
+   }
+  ],
+  "associations": [],
+  "namedQueries": [],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/pojos/ObjectPermission.orm.xml"
+ },
+ {
+  "name": "PingQueueEntry",
+  "module": "weblogger",
+  "attributes": [
+   {
+    "name": "id",
+    "column": "id",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   },
+   {
+    "name": "entryTime",
+    "column": "entrytime",
+    "nullable": "true",
+    "sqlType": "$db.TIMESTAMP_SQL_TYPE"
+   },
+   {
+    "name": "attempts",
+    "column": "attempts",
+    "nullable": "true",
+    "sqlType": "that"
+   }
+  ],
+  "associations": [
+   {
+    "name": "pingTarget",
+    "kind": "many-to-one",
+    "target": "org.apache.roller.weblogger.pojos.PingTarget",
+    "cascade": []
+   },
+   {
+    "name": "website",
+    "kind": "many-to-one",
+    "target": "org.apache.roller.weblogger.pojos.Weblog",
+    "cascade": []
+   }
+  ],
+  "namedQueries": [
+   "PingQueueEntry.getAllOrderByEntryTime",
+   "PingQueueEntry.getByPingTarget&Website",
+   "PingQueueEntry.getByWebsite",
+   "PingQueueEntry.removeByPingTarget"
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/pojos/PingQueueEntry.orm.xml"
+ },
+ {
+  "name": "PingTarget",
+  "module": "weblogger",
+  "attributes": [
+   {
+    "name": "id",
+    "column": "id",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   },
+   {
+    "name": "name",
+    "column": "name",
+    "nullable": "true",
+    "sqlType": "of"
+   },
+   {
+    "name": "pingUrl",
+    "column": "pingurl",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "conditionCode",
+    "column": "conditioncode",
+    "nullable": "true",
+    "sqlType": "integer"
+   },
+   {
+    "name": "lastSuccess",
+    "column": "lastsuccess",
+    "nullable": "true",
+    "sqlType": "$db.TIMESTAMP_SQL_TYPE"
+   },
+   {
+    "name": "autoEnabled",
+    "column": "autoenabled",
+    "nullable": "true",
+    "sqlType": "$db.BOOLEAN_SQL_TYPE_FALSE"
+   }
+  ],
+  "associations": [],
+  "namedQueries": [
+   "PingTarget.getPingTargetsOrderByName"
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/pojos/PingTarget.orm.xml"
+ },
+ {
+  "name": "RuntimeConfigProperty",
+  "module": "weblogger",
+  "attributes": [
+   {
+    "name": "name",
+    "column": "name",
+    "nullable": "true",
+    "sqlType": "of"
+   },
+   {
+    "name": "value",
+    "column": "value",
+    "nullable": "true",
+    "sqlType": "$db.TEXT_SQL_TYPE"
+   }
+  ],
+  "associations": [],
+  "namedQueries": [
+   "RuntimeConfigProperty.getAll"
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/pojos/RuntimeConfigProperty.orm.xml"
+ },
+ {
+  "name": "TaskLock",
+  "module": "weblogger",
+  "attributes": [
+   {
+    "name": "id",
+    "column": "id",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   },
+   {
+    "name": "name",
+    "column": "name",
+    "nullable": "true",
+    "sqlType": "of"
+   },
+   {
+    "name": "timeAcquired",
+    "column": "timeacquired",
+    "nullable": "true",
+    "sqlType": "$db.TIMESTAMP_SQL_TYPE_NULL"
+   },
+   {
+    "name": "lastRun",
+    "column": "lastrun",
+    "nullable": "true",
+    "sqlType": "$db.TIMESTAMP_SQL_TYPE_NULL"
+   },
+   {
+    "name": "timeLeased",
+    "column": "timeleased",
+    "nullable": "true",
+    "sqlType": "integer"
+   },
+   {
+    "name": "clientId",
+    "column": "client",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   }
+  ],
+  "associations": [],
+  "namedQueries": [
+   "TaskLock.getByName",
+   "TaskLock.updateClient&Timeacquired&Timeleased&LastRunByName&Timeacquired",
+   "TaskLock.updateTimeLeasedByName&Client"
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/pojos/TaskLock.orm.xml"
+ },
+ {
+  "name": "User",
+  "module": "weblogger",
+  "attributes": [
+   {
+    "name": "id",
+    "column": "id",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   },
+   {
+    "name": "enabled",
+    "column": "isenabled",
+    "nullable": "true",
+    "sqlType": "$db.BOOLEAN_SQL_TYPE_TRUE"
+   },
+   {
+    "name": "userName",
+    "column": "username",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "screenName",
+    "column": "screenname",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "activationCode",
+    "column": "activationcode",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   },
+   {
+    "name": "password",
+    "column": "passphrase",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "openIdUrl",
+    "column": "openid_url",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "fullName",
+    "column": "fullname",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "emailAddress",
+    "column": "emailaddress",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "dateCreated",
+    "column": "datecreated",
+    "nullable": "true",
+    "sqlType": "$db.TIMESTAMP_SQL_TYPE"
+   },
+   {
+    "name": "locale",
+    "column": "locale",
+    "nullable": "true",
+    "sqlType": "varchar(20)"
+   },
+   {
+    "name": "timeZone",
+    "column": "timeZone",
+    "nullable": "true",
+    "sqlType": null
+   }
+  ],
+  "associations": [],
+  "namedQueries": [
+   "User.getAll",
+   "User.getByEnabled",
+   "User.getUserByActivationCode",
+   "User.getByEnabled&EndDateOrderByStartDateDesc",
+   "User.getByEnabled&EndDate&StartDateOrderByStartDateDesc",
+   "User.getByEnabled&UserNameOrEmailAddressStartsWith",
+   "User.getByEndDateOrderByStartDateDesc",
+   "User.getByUserName",
+   "User.getByUserName&Enabled",
+   "User.getByOpenIdUrl",
+   "User.getByUserNameOrEmailAddressStartsWith",
+   "User.getByUserNameOrderByUserName",
+   "User.getByEndDate&StartDateOrderByStartDateDesc",
+   "User.getCountByUserNameLike",
+   "User.getCountEnabledDistinct"
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/pojos/User.orm.xml"
+ },
+ {
+  "name": "UserRole",
+  "module": "weblogger",
+  "attributes": [
+   {
+    "name": "id",
+    "column": "id",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   },
+   {
+    "name": "userName",
+    "column": "username",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "role",
+    "column": "rolename",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   }
+  ],
+  "associations": [],
+  "namedQueries": [
+   "UserRole.getByUserName",
+   "UserRole.getByUserNameAndRole"
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/pojos/UserRole.orm.xml"
+ },
+ {
+  "name": "Weblog",
+  "module": "weblogger",
+  "attributes": [
+   {
+    "name": "id",
+    "column": "id",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   },
+   {
+    "name": "handle",
+    "column": "handle",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "about",
+    "column": "about",
+    "nullable": "true",
+    "sqlType": "change"
+   },
+   {
+    "name": "iconPath",
+    "column": "icon",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "name",
+    "column": "name",
+    "nullable": "true",
+    "sqlType": "of"
+   },
+   {
+    "name": "tagline",
+    "column": "tagline",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "enableBloggerApi",
+    "column": "enablebloggerapi",
+    "nullable": "true",
+    "sqlType": "$db.BOOLEAN_SQL_TYPE_FALSE"
+   },
+   {
+    "name": "editorPage",
+    "column": "editorpage",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "bannedwordslist",
+    "column": "bannedwordslist",
+    "nullable": "true",
+    "sqlType": "$db.TEXT_SQL_TYPE"
+   },
+   {
+    "name": "analyticsCode",
+    "column": "analyticscode",
+    "nullable": "true",
+    "sqlType": "$db.TEXT_SQL_TYPE"
+   },
+   {
+    "name": "allowComments",
+    "column": "allowcomments",
+    "nullable": "true",
+    "sqlType": "$db.BOOLEAN_SQL_TYPE_TRUE"
+   },
+   {
+    "name": "defaultAllowComments",
+    "column": "defaultallowcomments",
+    "nullable": "true",
+    "sqlType": "$db.BOOLEAN_SQL_TYPE_TRUE"
+   },
+   {
+    "name": "defaultCommentDays",
+    "column": "defaultcommentdays",
+    "nullable": "true",
+    "sqlType": "integer"
+   },
+   {
+    "name": "moderateComments",
+    "column": "commentmod",
+    "nullable": "true",
+    "sqlType": "$db.BOOLEAN_SQL_TYPE_FALSE"
+   },
+   {
+    "name": "emailComments",
+    "column": "emailcomments",
+    "nullable": "true",
+    "sqlType": "$db.BOOLEAN_SQL_TYPE_FALSE"
+   },
+   {
+    "name": "emailAddress",
+    "column": "emailaddress",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "editorTheme",
+    "column": "editortheme",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "locale",
+    "column": "locale",
+    "nullable": "true",
+    "sqlType": "varchar(20)"
+   },
+   {
+    "name": "timeZone",
+    "column": "timeZone",
+    "nullable": "true",
+    "sqlType": null
+   },
+   {
+    "name": "dateCreated",
+    "column": "datecreated",
+    "nullable": "true",
+    "sqlType": "$db.TIMESTAMP_SQL_TYPE"
+   },
+   {
+    "name": "defaultPlugins",
+    "column": "defaultplugins",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "entryDisplayCount",
+    "column": "displaycnt",
+    "nullable": "true",
+    "sqlType": "integer"
+   },
+   {
+    "name": "visible",
+    "column": "visible",
+    "nullable": "true",
+    "sqlType": "$db.BOOLEAN_SQL_TYPE_TRUE"
+   },
+   {
+    "name": "active",
+    "column": "isactive",
+    "nullable": "true",
+    "sqlType": "$db.BOOLEAN_SQL_TYPE_TRUE"
+   },
+   {
+    "name": "creatorUserName",
+    "column": "creator",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "lastModified",
+    "column": "lastmodified",
+    "nullable": "true",
+    "sqlType": "$db.TIMESTAMP_SQL_TYPE"
+   },
+   {
+    "name": "enableMultiLang",
+    "column": "enablemultilang",
+    "nullable": "true",
+    "sqlType": "$db.BOOLEAN_SQL_TYPE_FALSE"
+   },
+   {
+    "name": "showAllLangs",
+    "column": "showalllangs",
+    "nullable": "true",
+    "sqlType": "$db.BOOLEAN_SQL_TYPE_TRUE"
+   }
+  ],
+  "associations": [
+   {
+    "name": "bloggerCategory",
+    "kind": "many-to-one",
+    "target": "org.apache.roller.weblogger.pojos.WeblogCategory",
+    "cascade": []
+   },
+   {
+    "name": "weblogCategories",
+    "kind": "one-to-many",
+    "target": "org.apache.roller.weblogger.pojos.WeblogCategory",
+    "cascade": [
+     "cascade-remove"
+    ]
+   },
+   {
+    "name": "bookmarkFolders",
+    "kind": "one-to-many",
+    "target": "org.apache.roller.weblogger.pojos.WeblogBookmarkFolder",
+    "cascade": [
+     "cascade-persist",
+     "cascade-remove"
+    ]
+   },
+   {
+    "name": "mediaFileDirectories",
+    "kind": "one-to-many",
+    "target": "org.apache.roller.weblogger.pojos.MediaFileDirectory",
+    "cascade": [
+     "cascade-persist",
+     "cascade-remove"
+    ]
+   }
+  ],
+  "namedQueries": [
+   "Weblog.getByHandle",
+   "Weblog.getByLetterOrderByHandle",
+   "Weblog.getCountAllDistinct",
+   "Weblog.getCountByHandleLike"
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/pojos/Weblog.orm.xml"
+ },
+ {
+  "name": "WeblogBookmark",
+  "module": "weblogger",
+  "attributes": [
+   {
+    "name": "id",
+    "column": "id",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   },
+   {
+    "name": "name",
+    "column": "name",
+    "nullable": "true",
+    "sqlType": "of"
+   },
+   {
+    "name": "description",
+    "column": "description",
+    "nullable": "true",
+    "sqlType": "of"
+   },
+   {
+    "name": "url",
+    "column": "url",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "priority",
+    "column": "priority",
+    "nullable": "true",
+    "sqlType": "integer"
+   },
+   {
+    "name": "image",
+    "column": "image",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "feedUrl",
+    "column": "feedurl",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   }
+  ],
+  "associations": [
+   {
+    "name": "folder",
+    "kind": "many-to-one",
+    "target": "org.apache.roller.weblogger.pojos.WeblogBookmarkFolder",
+    "cascade": [
+     "cascade-persist",
+     "cascade-merge",
+     "cascade-refresh"
+    ]
+   }
+  ],
+  "namedQueries": [
+   "BookmarkData.getByFolder"
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/pojos/WeblogBookmark.orm.xml"
+ },
+ {
+  "name": "WeblogBookmarkFolder",
+  "module": "weblogger",
+  "attributes": [
+   {
+    "name": "id",
+    "column": "id",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   },
+   {
+    "name": "name",
+    "column": "name",
+    "nullable": "true",
+    "sqlType": "of"
+   }
+  ],
+  "associations": [
+   {
+    "name": "weblog",
+    "kind": "many-to-one",
+    "target": "org.apache.roller.weblogger.pojos.Weblog",
+    "cascade": []
+   },
+   {
+    "name": "bookmarks",
+    "kind": "one-to-many",
+    "target": "org.apache.roller.weblogger.pojos.WeblogBookmark",
+    "cascade": [
+     "cascade-persist",
+     "cascade-remove"
+    ]
+   }
+  ],
+  "namedQueries": [
+   "WeblogBookmarkFolder.getByWebsite",
+   "WeblogBookmarkFolder.getByWebsite&Name"
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/pojos/WeblogBookmarkFolder.orm.xml"
+ },
+ {
+  "name": "WeblogCategory",
+  "module": "weblogger",
+  "attributes": [
+   {
+    "name": "id",
+    "column": "id",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   },
+   {
+    "name": "name",
+    "column": "name",
+    "nullable": "true",
+    "sqlType": "of"
+   },
+   {
+    "name": "description",
+    "column": "description",
+    "nullable": "true",
+    "sqlType": "of"
+   },
+   {
+    "name": "image",
+    "column": "image",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "position",
+    "column": "position",
+    "nullable": "true",
+    "sqlType": "integer"
+   }
+  ],
+  "associations": [
+   {
+    "name": "weblog",
+    "kind": "many-to-one",
+    "target": "org.apache.roller.weblogger.pojos.Weblog",
+    "cascade": []
+   }
+  ],
+  "namedQueries": [
+   "WeblogCategory.getByWeblog",
+   "WeblogCategory.getByWeblog&Name",
+   "WeblogCategory.removeByWeblog"
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/pojos/WeblogCategory.orm.xml"
+ },
+ {
+  "name": "WeblogEntry",
+  "module": "weblogger",
+  "attributes": [
+   {
+    "name": "id",
+    "column": "id",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   },
+   {
+    "name": "title",
+    "column": "title",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "summary",
+    "column": "summary",
+    "nullable": "true",
+    "sqlType": "$db.TEXT_SQL_TYPE"
+   },
+   {
+    "name": "text",
+    "column": "text",
+    "nullable": "true",
+    "sqlType": "$db.TEXT_SQL_TYPE"
+   },
+   {
+    "name": "searchDescription",
+    "column": "search_description",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "contentType",
+    "column": "content_type",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   },
+   {
+    "name": "contentSrc",
+    "column": "content_src",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "anchor",
+    "column": "anchor",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "pubTime",
+    "column": "pubtime",
+    "nullable": "true",
+    "sqlType": "$db.TIMESTAMP_SQL_TYPE_NULL"
+   },
+   {
+    "name": "updateTime",
+    "column": "updatetime",
+    "nullable": "true",
+    "sqlType": "$db.TIMESTAMP_SQL_TYPE"
+   },
+   {
+    "name": "status",
+    "column": "status",
+    "nullable": "true",
+    "sqlType": "varchar(20)"
+   },
+   {
+    "name": "link",
+    "column": "link",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "plugins",
+    "column": "plugins",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "allowComments",
+    "column": "allowcomments",
+    "nullable": "true",
+    "sqlType": "$db.BOOLEAN_SQL_TYPE_TRUE"
+   },
+   {
+    "name": "commentDays",
+    "column": "commentdays",
+    "nullable": "true",
+    "sqlType": "integer"
+   },
+   {
+    "name": "rightToLeft",
+    "column": "righttoleft",
+    "nullable": "true",
+    "sqlType": null
+   },
+   {
+    "name": "pinnedToMain",
+    "column": "pinnedtomain",
+    "nullable": "true",
+    "sqlType": "$db.BOOLEAN_SQL_TYPE_FALSE"
+   },
+   {
+    "name": "locale",
+    "column": "locale",
+    "nullable": "true",
+    "sqlType": "varchar(20)"
+   },
+   {
+    "name": "creatorUserName",
+    "column": "creator",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   }
+  ],
+  "associations": [
+   {
+    "name": "category",
+    "kind": "many-to-one",
+    "target": "org.apache.roller.weblogger.pojos.WeblogCategory",
+    "cascade": []
+   },
+   {
+    "name": "website",
+    "kind": "many-to-one",
+    "target": "org.apache.roller.weblogger.pojos.Weblog",
+    "cascade": []
+   },
+   {
+    "name": "entryAttributes",
+    "kind": "one-to-many",
+    "target": "org.apache.roller.weblogger.pojos.WeblogEntryAttribute",
+    "cascade": [
+     "cascade-persist",
+     "cascade-remove"
+    ]
+   },
+   {
+    "name": "tags",
+    "kind": "one-to-many",
+    "target": "org.apache.roller.weblogger.pojos.WeblogEntryTag",
+    "cascade": [
+     "cascade-persist",
+     "cascade-remove"
+    ]
+   }
+  ],
+  "namedQueries": [
+   "WeblogEntry.getByCategory",
+   "WeblogEntry.getByPinnedToMain&statusOrderByPubTimeDesc",
+   "WeblogEntry.getByWebsite&AnchorOrderByPubTimeDesc",
+   "WeblogEntry.getByWebsite&Anchor",
+   "WeblogEntry.getByWebsite",
+   "WeblogEntry.getCountDistinctByStatus",
+   "WeblogEntry.getCountDistinctByStatus&Website",
+   "WeblogEntry.updateAllowComments&CommentDaysByWebsite"
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/pojos/WeblogEntry.orm.xml"
+ },
+ {
+  "name": "WeblogEntryAttribute",
+  "module": "weblogger",
+  "attributes": [
+   {
+    "name": "id",
+    "column": "id",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   },
+   {
+    "name": "name",
+    "column": "name",
+    "nullable": "true",
+    "sqlType": "of"
+   },
+   {
+    "name": "value",
+    "column": "value",
+    "nullable": "true",
+    "sqlType": "$db.TEXT_SQL_TYPE"
+   }
+  ],
+  "associations": [
+   {
+    "name": "entry",
+    "kind": "many-to-one",
+    "target": "org.apache.roller.weblogger.pojos.WeblogEntry",
+    "cascade": []
+   }
+  ],
+  "namedQueries": [],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/pojos/WeblogEntryAttribute.orm.xml"
+ },
+ {
+  "name": "WeblogEntryComment",
+  "module": "weblogger",
+  "attributes": [
+   {
+    "name": "id",
+    "column": "id",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   },
+   {
+    "name": "name",
+    "column": "name",
+    "nullable": "true",
+    "sqlType": "of"
+   },
+   {
+    "name": "email",
+    "column": "email",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "url",
+    "column": "url",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "content",
+    "column": "content",
+    "nullable": "true",
+    "sqlType": "$db.TEXT_SQL_TYPE"
+   },
+   {
+    "name": "postTime",
+    "column": "posttime",
+    "nullable": "true",
+    "sqlType": "$db.TIMESTAMP_SQL_TYPE"
+   },
+   {
+    "name": "status",
+    "column": "status",
+    "nullable": "true",
+    "sqlType": "varchar(20)"
+   },
+   {
+    "name": "notify",
+    "column": "notify",
+    "nullable": "true",
+    "sqlType": "$db.BOOLEAN_SQL_TYPE_FALSE"
+   },
+   {
+    "name": "remoteHost",
+    "column": "remotehost",
+    "nullable": "true",
+    "sqlType": "varchar(128)"
+   },
+   {
+    "name": "referrer",
+    "column": "referrer",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "userAgent",
+    "column": "useragent",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "plugins",
+    "column": "plugins",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "contentType",
+    "column": "contenttype",
+    "nullable": "true",
+    "sqlType": "varchar(128)"
+   }
+  ],
+  "associations": [
+   {
+    "name": "weblogEntry",
+    "kind": "many-to-one",
+    "target": "org.apache.roller.weblogger.pojos.WeblogEntry",
+    "cascade": []
+   }
+  ],
+  "namedQueries": [
+   "WeblogEntryComment.getCountAllDistinctByStatus",
+   "WeblogEntryComment.getCountDistinctByWebsite&Status",
+   "WeblogEntryComment.getMostCommentedWebsiteByEndDate",
+   "WeblogEntryComment.getMostCommentedWebsiteByEndDate&StartDate",
+   "WeblogEntryComment.getMostCommentedWeblogEntryByEndDate",
+   "WeblogEntryComment.getMostCommentedWeblogEntryByEndDate&StartDate",
+   "WeblogEntryComment.getMostCommentedWeblogEntryByWebsite&EndDate",
+   "WeblogEntryComment.getMostCommentedWeblogEntryByWebsite&EndDate&StartDate"
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/pojos/WeblogEntryComment.orm.xml"
+ },
+ {
+  "name": "WeblogEntryTag",
+  "module": "weblogger",
+  "attributes": [
+   {
+    "name": "id",
+    "column": "id",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   },
+   {
+    "name": "name",
+    "column": "name",
+    "nullable": "true",
+    "sqlType": "of"
+   },
+   {
+    "name": "time",
+    "column": "time",
+    "nullable": "true",
+    "sqlType": "and"
+   },
+   {
+    "name": "creatorUserName",
+    "column": "creator",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   }
+  ],
+  "associations": [
+   {
+    "name": "weblog",
+    "kind": "many-to-one",
+    "target": "org.apache.roller.weblogger.pojos.Weblog",
+    "cascade": []
+   },
+   {
+    "name": "weblogEntry",
+    "kind": "many-to-one",
+    "target": "org.apache.roller.weblogger.pojos.WeblogEntry",
+    "cascade": []
+   }
+  ],
+  "namedQueries": [
+   "WeblogEntryTag.getByWeblog"
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/pojos/WeblogEntryTag.orm.xml"
+ },
+ {
+  "name": "WeblogEntryTagAggregate",
+  "module": "weblogger",
+  "attributes": [
+   {
+    "name": "id",
+    "column": "id",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   },
+   {
+    "name": "name",
+    "column": "name",
+    "nullable": "true",
+    "sqlType": "of"
+   },
+   {
+    "name": "lastUsed",
+    "column": "lastused",
+    "nullable": "true",
+    "sqlType": "$db.TIMESTAMP_SQL_TYPE"
+   },
+   {
+    "name": "total",
+    "column": "total",
+    "nullable": "true",
+    "sqlType": "integer"
+   }
+  ],
+  "associations": [
+   {
+    "name": "weblog",
+    "kind": "many-to-one",
+    "target": "org.apache.roller.weblogger.pojos.Weblog",
+    "cascade": []
+   }
+  ],
+  "namedQueries": [
+   "WeblogEntryTagAggregate.getByName&WebsiteOrderByLastUsedDesc",
+   "WeblogEntryTagAggregate.getPopularTagsByWebsite",
+   "WeblogEntryTagAggregate.getPopularTagsByWebsite&StartDate",
+   "WeblogEntryTagAggregate.removeByTotalLessEqual",
+   "WeblogEntryTagAggregate.removeByWeblog",
+   "WeblogEntryTagAggregate.getByName&WebsiteNullOrderByLastUsedDesc",
+   "WeblogEntryTagAggregate.getPopularTagsByWebsiteNull",
+   "WeblogEntryTagAggregate.getPopularTagsByWebsiteNull&StartDate"
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/pojos/WeblogEntryTagAggregate.orm.xml"
+ },
+ {
+  "name": "WeblogHitCount",
+  "module": "weblogger",
+  "attributes": [
+   {
+    "name": "id",
+    "column": "id",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   },
+   {
+    "name": "dailyHits",
+    "column": "dailyhits",
+    "nullable": "true",
+    "sqlType": "integer"
+   }
+  ],
+  "associations": [
+   {
+    "name": "weblog",
+    "kind": "many-to-one",
+    "target": "org.apache.roller.weblogger.pojos.Weblog",
+    "cascade": []
+   }
+  ],
+  "namedQueries": [
+   "WeblogHitCount.getByWeblog",
+   "WeblogHitCount.getByWeblogEnabledTrueAndActiveTrue&DailyHitsGreaterThenZero&WeblogLastModifiedGreaterOrderByDailyHitsDesc",
+   "WeblogHitCount.updateDailyHitCountZero"
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/pojos/WeblogHitCount.orm.xml"
+ },
+ {
+  "name": "WeblogPermission",
+  "module": "weblogger",
+  "attributes": [],
+  "associations": [],
+  "namedQueries": [
+   "WeblogPermission.getByUserName",
+   "WeblogPermission.getByUserName&Pending",
+   "WeblogPermission.getByWeblogId",
+   "WeblogPermission.getByWeblogId&Pending",
+   "WeblogPermission.getByWeblogIdIncludingPending",
+   "WeblogPermission.getByUserName&WeblogId",
+   "WeblogPermission.getByUserName&WeblogIdIncludingPending"
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/pojos/WeblogPermission.orm.xml"
+ },
+ {
+  "name": "WeblogTemplate",
+  "module": "weblogger",
+  "attributes": [
+   {
+    "name": "id",
+    "column": "id",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   },
+   {
+    "name": "name",
+    "column": "name",
+    "nullable": "true",
+    "sqlType": "of"
+   },
+   {
+    "name": "description",
+    "column": "description",
+    "nullable": "true",
+    "sqlType": "of"
+   },
+   {
+    "name": "action",
+    "column": "action",
+    "nullable": "true",
+    "sqlType": null
+   },
+   {
+    "name": "link",
+    "column": "link",
+    "nullable": "true",
+    "sqlType": "varchar(255)"
+   },
+   {
+    "name": "lastModified",
+    "column": "updatetime",
+    "nullable": "true",
+    "sqlType": "$db.TIMESTAMP_SQL_TYPE"
+   },
+   {
+    "name": "navbar",
+    "column": "navbar",
+    "nullable": "true",
+    "sqlType": "$db.BOOLEAN_SQL_TYPE_FALSE"
+   },
+   {
+    "name": "hidden",
+    "column": "hidden",
+    "nullable": "true",
+    "sqlType": "$db.BOOLEAN_SQL_TYPE_FALSE"
+   },
+   {
+    "name": "outputContentType",
+    "column": "outputtype",
+    "nullable": "true",
+    "sqlType": "varchar(48)"
+   }
+  ],
+  "associations": [
+   {
+    "name": "weblog",
+    "kind": "many-to-one",
+    "target": "org.apache.roller.weblogger.pojos.Weblog",
+    "cascade": []
+   },
+   {
+    "name": "templateRenditions",
+    "kind": "one-to-many",
+    "target": "org.apache.roller.weblogger.pojos.CustomTemplateRendition",
+    "cascade": [
+     "cascade-all"
+    ]
+   }
+  ],
+  "namedQueries": [
+   "WeblogTemplate.getByWeblog",
+   "WeblogTemplate.getByWeblogOrderByName",
+   "WeblogTemplate.getByWeblog&Link",
+   "WeblogTemplate.getByAction",
+   "WeblogTemplate.getByWeblog&Name"
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/pojos/WeblogTemplate.orm.xml"
+ }
+]

@@ -1,0 +1,274 @@
+[
+ {
+  "name": "site.name",
+  "module": "settings",
+  "type": "string",
+  "default-value": "Roller Site",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "site.shortName",
+  "module": "settings",
+  "type": "string",
+  "default-value": "Front Page",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "site.description",
+  "module": "settings",
+  "type": "text",
+  "default-value": "A default install of the Roller Weblogger open source blog server",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "site.frontpage.weblog.handle",
+  "module": "settings",
+  "type": "string",
+  "default-value": "",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "site.frontpage.weblog.aggregated",
+  "module": "settings",
+  "type": "boolean",
+  "default-value": "false",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "site.adminemail",
+  "module": "settings",
+  "type": "string",
+  "default-value": "",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "site.absoluteurl",
+  "module": "settings",
+  "type": "string",
+  "default-value": "",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "pings.suspendPingProcessing",
+  "module": "settings",
+  "type": "boolean",
+  "default-value": "false",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "users.registration.enabled",
+  "module": "settings",
+  "type": "boolean",
+  "default-value": "false",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "user.account.email.activation",
+  "module": "settings",
+  "type": "boolean",
+  "default-value": "false",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "users.registration.url",
+  "module": "settings",
+  "type": "string",
+  "default-value": "",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "site.allowUserWeblogCreation",
+  "module": "settings",
+  "type": "boolean",
+  "default-value": "true",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "users.editor.pages",
+  "module": "settings",
+  "type": "text",
+  "default-value": "editor-text.jsp,editor-summernote.jsp",
+  "rows": "3",
+  "cols": "40",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "webservices.enableXmlRpc",
+  "module": "settings",
+  "type": "boolean",
+  "default-value": "false",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "webservices.enableAtomPub",
+  "module": "settings",
+  "type": "boolean",
+  "default-value": "false",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "webservices.atomPubAuth",
+  "module": "settings",
+  "type": "string",
+  "default-value": "basic",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "site.pages.maxEntries",
+  "module": "settings",
+  "type": "integer",
+  "default-value": "30",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "site.newsfeeds.defaultEntries",
+  "module": "settings",
+  "type": "integer",
+  "default-value": "30",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "site.newsfeeds.styledFeeds",
+  "module": "settings",
+  "type": "boolean",
+  "default-value": "true",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "users.comments.enabled",
+  "module": "settings",
+  "type": "boolean",
+  "default-value": "true",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "comments.ignoreSpam.enabled",
+  "module": "settings",
+  "type": "boolean",
+  "default-value": "false",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "users.trackbacks.enabled",
+  "module": "settings",
+  "type": "boolean",
+  "default-value": "true",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "trackbacks.ignoreSpam.enabled",
+  "module": "settings",
+  "type": "boolean",
+  "default-value": "true",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "users.comments.htmlenabled",
+  "module": "settings",
+  "type": "boolean",
+  "default-value": "false",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "users.comments.plugins",
+  "module": "settings",
+  "type": "string",
+  "default-value": "HTMLSubset",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "users.comments.emailnotify",
+  "module": "settings",
+  "type": "boolean",
+  "default-value": "false",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "users.moderation.required",
+  "module": "settings",
+  "type": "boolean",
+  "default-value": "false",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "site.trackbackVerification.enabled",
+  "module": "settings",
+  "type": "boolean",
+  "default-value": "false",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "uploads.enabled",
+  "module": "settings",
+  "type": "boolean",
+  "default-value": "true",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "uploads.types.allowed",
+  "module": "settings",
+  "type": "string",
+  "default-value": "",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "uploads.types.forbid",
+  "module": "settings",
+  "type": "string",
+  "default-value": "exe",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "uploads.file.maxsize",
+  "module": "settings",
+  "type": "float",
+  "default-value": "2.00",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "uploads.dir.maxsize",
+  "module": "settings",
+  "type": "float",
+  "default-value": "20.00",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "users.themes.path",
+  "module": "settings",
+  "type": "string",
+  "default-value": "/themes",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "themes.customtheme.allowed",
+  "module": "settings",
+  "type": "boolean",
+  "default-value": "true",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "spam.bannedwordslist",
+  "module": "settings",
+  "type": "text",
+  "default-value": "",
+  "rows": "7",
+  "cols": "40",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "analytics.default.tracking.code",
+  "module": "settings",
+  "type": "text",
+  "default-value": "",
+  "rows": "10",
+  "cols": "70",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ },
+ {
+  "name": "analytics.code.override.allowed",
+  "module": "settings",
+  "type": "boolean",
+  "default-value": "true",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/runtimeConfigDefs.xml"
+ }
+]

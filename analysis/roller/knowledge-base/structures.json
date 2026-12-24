@@ -1,0 +1,661 @@
+[
+ {
+  "name": "UserEdit-validation.xml",
+  "module": "validation",
+  "fields": [
+   {
+    "field": "bean.screenName",
+    "validators": [
+     {
+      "type": "requiredstring",
+      "params": {},
+      "message": "Register.error.screenNameNull"
+     },
+     {
+      "type": "stringlength",
+      "params": {
+       "maxLength": "255"
+      },
+      "message": "Register.error.screenNameSize"
+     }
+    ]
+   },
+   {
+    "field": "bean.fullName",
+    "validators": [
+     {
+      "type": "requiredstring",
+      "params": {},
+      "message": "Register.error.fullNameNull"
+     },
+     {
+      "type": "stringlength",
+      "params": {
+       "maxLength": "255"
+      },
+      "message": "Register.error.fullNameSize"
+     }
+    ]
+   },
+   {
+    "field": "bean.emailAddress",
+    "validators": [
+     {
+      "type": "requiredstring",
+      "params": {},
+      "message": "Register.error.emailAddressNull"
+     },
+     {
+      "type": "stringlength",
+      "params": {
+       "maxLength": "255"
+      },
+      "message": "Register.error.emailAddressSize"
+     },
+     {
+      "type": "email",
+      "params": {},
+      "message": "Register.error.emailAddressBad"
+     }
+    ]
+   },
+   {
+    "field": "bean.locale",
+    "validators": [
+     {
+      "type": "requiredstring",
+      "params": {},
+      "message": "Register.error.localeNull"
+     },
+     {
+      "type": "stringlength",
+      "params": {
+       "maxLength": "20"
+      },
+      "message": "Register.error.localeSize"
+     }
+    ]
+   },
+   {
+    "field": "bean.timeZone",
+    "validators": [
+     {
+      "type": "requiredstring",
+      "params": {},
+      "message": "Register.error.timeZoneNull"
+     },
+     {
+      "type": "stringlength",
+      "params": {
+       "maxLength": "20"
+      },
+      "message": "Register.error.timeZoneSize"
+     }
+    ]
+   }
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/ui/struts2/admin/UserEdit-validation.xml"
+ },
+ {
+  "name": "CreateWeblog-validation.xml",
+  "module": "validation",
+  "fields": [
+   {
+    "field": "bean.handle",
+    "validators": [
+     {
+      "type": "requiredstring",
+      "params": {},
+      "message": "CreateWeblog.error.handleNull"
+     },
+     {
+      "type": "stringlength",
+      "params": {
+       "maxLength": "255"
+      },
+      "message": "CreateWeblog.error.handleSize"
+     }
+    ]
+   },
+   {
+    "field": "bean.name",
+    "validators": [
+     {
+      "type": "requiredstring",
+      "params": {},
+      "message": "CreateWeblog.error.nameNull"
+     },
+     {
+      "type": "stringlength",
+      "params": {
+       "maxLength": "255"
+      },
+      "message": "CreateWeblog.error.nameSize"
+     }
+    ]
+   },
+   {
+    "field": "bean.description",
+    "validators": [
+     {
+      "type": "stringlength",
+      "params": {
+       "maxLength": "255"
+      },
+      "message": "CreateWeblog.error.descriptionSize"
+     }
+    ]
+   },
+   {
+    "field": "bean.emailAddress",
+    "validators": [
+     {
+      "type": "requiredstring",
+      "params": {},
+      "message": "CreateWeblog.error.emailAddressNull"
+     },
+     {
+      "type": "stringlength",
+      "params": {
+       "maxLength": "255"
+      },
+      "message": "CreateWeblog.error.emailAddressSize"
+     },
+     {
+      "type": "email",
+      "params": {},
+      "message": "CreateWeblog.error.emailAddressBad"
+     }
+    ]
+   },
+   {
+    "field": "bean.locale",
+    "validators": [
+     {
+      "type": "requiredstring",
+      "params": {},
+      "message": "CreateWeblog.error.localeNull"
+     },
+     {
+      "type": "stringlength",
+      "params": {
+       "maxLength": "20"
+      },
+      "message": "CreateWeblog.error.localeSize"
+     }
+    ]
+   },
+   {
+    "field": "bean.timeZone",
+    "validators": [
+     {
+      "type": "requiredstring",
+      "params": {},
+      "message": "CreateWeblog.error.timeZoneNull"
+     },
+     {
+      "type": "stringlength",
+      "params": {
+       "maxLength": "20"
+      },
+      "message": "CreateWeblog.error.timeZoneSize"
+     }
+    ]
+   }
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/ui/struts2/core/CreateWeblog-validation.xml"
+ },
+ {
+  "name": "Profile-validation.xml",
+  "module": "validation",
+  "fields": [
+   {
+    "field": "bean.screenName",
+    "validators": [
+     {
+      "type": "requiredstring",
+      "params": {},
+      "message": "Register.error.screenNameNull"
+     },
+     {
+      "type": "stringlength",
+      "params": {
+       "maxLength": "255"
+      },
+      "message": "Register.error.screenNameSize"
+     }
+    ]
+   },
+   {
+    "field": "bean.fullName",
+    "validators": [
+     {
+      "type": "requiredstring",
+      "params": {},
+      "message": "Register.error.fullNameNull"
+     },
+     {
+      "type": "stringlength",
+      "params": {
+       "maxLength": "255"
+      },
+      "message": "Register.error.fullNameSize"
+     }
+    ]
+   },
+   {
+    "field": "bean.emailAddress",
+    "validators": [
+     {
+      "type": "requiredstring",
+      "params": {},
+      "message": "Register.error.emailAddressNull"
+     },
+     {
+      "type": "stringlength",
+      "params": {
+       "maxLength": "255"
+      },
+      "message": "Register.error.emailAddressSize"
+     },
+     {
+      "type": "email",
+      "params": {},
+      "message": "Register.error.emailAddressBad"
+     }
+    ]
+   },
+   {
+    "field": "bean.locale",
+    "validators": [
+     {
+      "type": "requiredstring",
+      "params": {},
+      "message": "Register.error.localeNull"
+     },
+     {
+      "type": "stringlength",
+      "params": {
+       "maxLength": "20"
+      },
+      "message": "Register.error.localeSize"
+     }
+    ]
+   },
+   {
+    "field": "bean.timeZone",
+    "validators": [
+     {
+      "type": "requiredstring",
+      "params": {},
+      "message": "Register.error.timeZoneNull"
+     },
+     {
+      "type": "stringlength",
+      "params": {
+       "maxLength": "20"
+      },
+      "message": "Register.error.timeZoneSize"
+     }
+    ]
+   }
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/ui/struts2/core/Profile-validation.xml"
+ },
+ {
+  "name": "Register-validation.xml",
+  "module": "validation",
+  "fields": [
+   {
+    "field": "bean.emailAddress",
+    "validators": [
+     {
+      "type": "email",
+      "params": {},
+      "message": "CreateWeblog.error.emailAddressBad"
+     }
+    ]
+   }
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/ui/struts2/core/Register-validation.xml"
+ },
+ {
+  "name": "BookmarkEdit-validation.xml",
+  "module": "validation",
+  "fields": [
+   {
+    "field": "bean.name",
+    "validators": [
+     {
+      "type": "requiredstring",
+      "params": {},
+      "message": "Bookmark.error.nameNull"
+     },
+     {
+      "type": "stringlength",
+      "params": {
+       "maxLength": "255"
+      },
+      "message": "Bookmark.error.nameSize"
+     }
+    ]
+   },
+   {
+    "field": "bean.description",
+    "validators": [
+     {
+      "type": "stringlength",
+      "params": {
+       "maxLength": "255"
+      },
+      "message": "Bookmark.error.descriptionSize"
+     }
+    ]
+   },
+   {
+    "field": "bean.url",
+    "validators": [
+     {
+      "type": "requiredstring",
+      "params": {},
+      "message": "Bookmark.error.urlNull"
+     },
+     {
+      "type": "url",
+      "params": {},
+      "message": "Bookmark.error.urlBad"
+     }
+    ]
+   },
+   {
+    "field": "bean.image",
+    "validators": [
+     {
+      "type": "url",
+      "params": {},
+      "message": "Bookmark.error.imageBad"
+     }
+    ]
+   },
+   {
+    "field": "bean.feedUrl",
+    "validators": [
+     {
+      "type": "url",
+      "params": {},
+      "message": "Bookmark.error.feedUrlBad"
+     }
+    ]
+   }
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/ui/struts2/editor/BookmarkEdit-validation.xml"
+ },
+ {
+  "name": "CategoryEdit-validation.xml",
+  "module": "validation",
+  "fields": [
+   {
+    "field": "bean.name",
+    "validators": [
+     {
+      "type": "requiredstring",
+      "params": {},
+      "message": "Category.error.nameNull"
+     },
+     {
+      "type": "stringlength",
+      "params": {
+       "maxLength": "255"
+      },
+      "message": "Category.error.nameSize"
+     }
+    ]
+   },
+   {
+    "field": "bean.description",
+    "validators": [
+     {
+      "type": "stringlength",
+      "params": {
+       "maxLength": "255"
+      },
+      "message": "Category.error.descriptionSize"
+     }
+    ]
+   },
+   {
+    "field": "bean.image",
+    "validators": [
+     {
+      "type": "url",
+      "params": {},
+      "message": "Category.error.imageBad"
+     }
+    ]
+   }
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/ui/struts2/editor/CategoryEdit-validation.xml"
+ },
+ {
+  "name": "EntryEdit-validation.xml",
+  "module": "validation",
+  "fields": [
+   {
+    "field": "bean.title",
+    "validators": [
+     {
+      "type": "requiredstring",
+      "params": {},
+      "message": "Entry.error.titleNull"
+     },
+     {
+      "type": "stringlength",
+      "params": {
+       "maxLength": "255"
+      },
+      "message": "Entry.error.titleSize"
+     }
+    ]
+   },
+   {
+    "field": "bean.locale",
+    "validators": [
+     {
+      "type": "requiredstring",
+      "params": {},
+      "message": "Entry.error.localeNull"
+     }
+    ]
+   },
+   {
+    "field": "bean.categoryId",
+    "validators": [
+     {
+      "type": "requiredstring",
+      "params": {},
+      "message": "Entry.error.categoryNull"
+     }
+    ]
+   },
+   {
+    "field": "bean.text",
+    "validators": [
+     {
+      "type": "requiredstring",
+      "params": {},
+      "message": "Entry.error.textNull"
+     }
+    ]
+   }
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/ui/struts2/editor/EntryEdit-validation.xml"
+ },
+ {
+  "name": "FolderEdit-validation.xml",
+  "module": "validation",
+  "fields": [
+   {
+    "field": "bean.name",
+    "validators": [
+     {
+      "type": "requiredstring",
+      "params": {},
+      "message": "Folder.error.nameNull"
+     },
+     {
+      "type": "stringlength",
+      "params": {
+       "maxLength": "255"
+      },
+      "message": "Folder.error.nameSize"
+     }
+    ]
+   }
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/ui/struts2/editor/FolderEdit-validation.xml"
+ },
+ {
+  "name": "MediaFileEdit-validation.xml",
+  "module": "validation",
+  "fields": [
+   {
+    "field": "bean.name",
+    "validators": [
+     {
+      "type": "requiredstring",
+      "params": {},
+      "message": "MediaFile.error.nameNull"
+     },
+     {
+      "type": "stringlength",
+      "params": {
+       "maxLength": "255"
+      },
+      "message": "MediaFile.error.nameSize"
+     }
+    ]
+   },
+   {
+    "field": "bean.description",
+    "validators": [
+     {
+      "type": "stringlength",
+      "params": {
+       "maxLength": "255"
+      },
+      "message": "MediaFile.error.descriptionSize"
+     }
+    ]
+   },
+   {
+    "field": "bean.copyrightText",
+    "validators": [
+     {
+      "type": "stringlength",
+      "params": {
+       "maxLength": "1023"
+      },
+      "message": "MediaFile.error.copyrightTextSize"
+     }
+    ]
+   }
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/ui/struts2/editor/MediaFileEdit-validation.xml"
+ },
+ {
+  "name": "TemplateEdit-validation.xml",
+  "module": "validation",
+  "fields": [
+   {
+    "field": "bean.name",
+    "validators": [
+     {
+      "type": "requiredstring",
+      "params": {},
+      "message": "Template.error.nameNull"
+     },
+     {
+      "type": "stringlength",
+      "params": {
+       "maxLength": "255"
+      },
+      "message": "Template.error.nameSize"
+     }
+    ]
+   },
+   {
+    "field": "bean.link",
+    "validators": [
+     {
+      "type": "stringlength",
+      "params": {
+       "maxLength": "255"
+      },
+      "message": "Template.error.linkSize"
+     }
+    ]
+   },
+   {
+    "field": "bean.description",
+    "validators": [
+     {
+      "type": "stringlength",
+      "params": {
+       "maxLength": "255"
+      },
+      "message": "Template.error.descriptionSize"
+     }
+    ]
+   }
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/ui/struts2/editor/TemplateEdit-validation.xml"
+ },
+ {
+  "name": "WeblogConfig-validation.xml",
+  "module": "validation",
+  "fields": [
+   {
+    "field": "bean.name",
+    "validators": [
+     {
+      "type": "requiredstring",
+      "params": {},
+      "message": "WeblogConfig.error.nameNull"
+     },
+     {
+      "type": "stringlength",
+      "params": {
+       "maxLength": "255"
+      },
+      "message": "WeblogConfig.error.nameSize"
+     }
+    ]
+   },
+   {
+    "field": "bean.description",
+    "validators": [
+     {
+      "type": "stringlength",
+      "params": {
+       "maxLength": "255"
+      },
+      "message": "WeblogConfig.error.descriptionSize"
+     }
+    ]
+   },
+   {
+    "field": "bean.analyticsCode",
+    "validators": [
+     {
+      "type": "stringlength",
+      "params": {
+       "maxLength": "1200"
+      },
+      "message": "WeblogConfig.error.analyticsCodeSize"
+     }
+    ]
+   }
+  ],
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/ui/struts2/editor/WeblogConfig-validation.xml"
+ }
+]

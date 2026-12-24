@@ -1,0 +1,14 @@
+[
+ {
+  "name": "role.action.editor",
+  "module": "security",
+  "actions": "login,comment,weblog",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/roller.properties"
+ },
+ {
+  "name": "role.action.admin",
+  "module": "security",
+  "actions": "login,comment,weblog,admin",
+  "source": "roller/app/src/main/resources/org/apache/roller/weblogger/config/roller.properties"
+ }
+]

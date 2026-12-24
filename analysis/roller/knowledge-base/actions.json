@@ -1,0 +1,886 @@
+[
+ {
+  "name": "home",
+  "module": "weblogger",
+  "class": "",
+  "allowedMethods": [],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "success": "/"
+  },
+  "source": "roller/app/src/main/resources/struts.xml"
+ },
+ {
+  "name": "login-redirect",
+  "module": "weblogger",
+  "class": "",
+  "allowedMethods": [],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "success": "/roller-ui/login-redirect.jsp"
+  },
+  "source": "roller/app/src/main/resources/struts.xml"
+ },
+ {
+  "name": "logout",
+  "module": "weblogger",
+  "class": "",
+  "allowedMethods": [],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "success": "/roller-ui/logout-redirect.jsp"
+  },
+  "source": "roller/app/src/main/resources/struts.xml"
+ },
+ {
+  "name": "setup",
+  "module": "weblogger",
+  "class": "Setup",
+  "allowedMethods": [
+   "activate,execute,save"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "success": ".Setup",
+   "home": "home"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Setup.java"
+ },
+ {
+  "name": "login",
+  "module": "weblogger",
+  "class": "Login",
+  "allowedMethods": [
+   "execute"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "success": ".Login"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Login.java"
+ },
+ {
+  "name": "register",
+  "module": "weblogger",
+  "class": "Register",
+  "allowedMethods": [
+   "activate,execute,save"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "input": ".Register",
+   "disabled": ".GenericError",
+   "success": ".Welcome"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Register.java"
+ },
+ {
+  "name": "profile",
+  "module": "weblogger",
+  "class": "Profile",
+  "allowedMethods": [
+   "execute,save"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "input": ".Profile",
+   "cancel": "menu",
+   "success": ".MainMenu"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Profile.java"
+ },
+ {
+  "name": "oauthKeys",
+  "module": "weblogger",
+  "class": "OAuthKeys",
+  "allowedMethods": [
+   "execute"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "success": ".OAuthKeys"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/OAuthKeys.java"
+ },
+ {
+  "name": "oauthAuthorize",
+  "module": "weblogger",
+  "class": "OAuthAuthorize",
+  "allowedMethods": [
+   "execute"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "success": ".OAuthAuthorize"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/OAuthAuthorize.java"
+ },
+ {
+  "name": "createWeblog",
+  "module": "weblogger",
+  "class": "CreateWeblog",
+  "allowedMethods": [
+   "cancel,execute,save"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "input": ".CreateWeblog",
+   "disabled": ".GenericError",
+   "success": "menu"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/CreateWeblog.java"
+ },
+ {
+  "name": "menu",
+  "module": "weblogger",
+  "class": "MainMenu",
+  "allowedMethods": [
+   "accept,decline,execute"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "success": ".MainMenu"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/MainMenu.java"
+ },
+ {
+  "name": "install",
+  "module": "weblogger-install",
+  "class": "Install",
+  "allowedMethods": [
+   "execute,create,upgrade,bootstrap"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "database_error": ".DatabaseError",
+   "create_database": ".CreateDatabase",
+   "upgrade_database": ".UpgradeDatabase",
+   "bootstrap": ".Bootstrap",
+   "success": ""
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/core/Install.java"
+ },
+ {
+  "name": "globalConfig",
+  "module": "weblogger-admin",
+  "class": "GlobalConfig",
+  "allowedMethods": [
+   "execute,save"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "return Collections.singletonList(GlobalPermission.ADMIN);",
+  "results": {
+   "success": ".GlobalConfig",
+   "error": ".GlobalConfig"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/GlobalConfig.java"
+ },
+ {
+  "name": "userAdmin",
+  "module": "weblogger-admin",
+  "class": "UserAdmin",
+  "allowedMethods": [
+   "edit,execute"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "return Collections.singletonList(GlobalPermission.ADMIN);",
+  "results": {
+   "success": ".UserAdmin",
+   "error": ".UserAdmin",
+   "input": ".UserAdmin",
+   "edit": ""
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserAdmin.java"
+ },
+ {
+  "name": "createUser",
+  "module": "weblogger-admin",
+  "class": "UserEdit",
+  "allowedMethods": [
+   "execute,firstSave,save"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "return Collections.singletonList(GlobalPermission.ADMIN);",
+  "results": {
+   "input": ".UserEdit",
+   "success": ".UserAdmin",
+   "cancel": ""
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java"
+ },
+ {
+  "name": "modifyUser",
+  "module": "weblogger-admin",
+  "class": "UserEdit",
+  "allowedMethods": [
+   "execute,firstSave,save"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "return Collections.singletonList(GlobalPermission.ADMIN);",
+  "results": {
+   "input": ".UserEdit",
+   "error": "userAdmin",
+   "cancel": "",
+   "success": ".UserAdmin"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/UserEdit.java"
+ },
+ {
+  "name": "globalCommentManagement",
+  "module": "weblogger-admin",
+  "class": "GlobalCommentManagement",
+  "allowedMethods": [
+   "execute,delete,query,update"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "return Collections.singletonList(GlobalPermission.ADMIN);",
+  "results": {
+   "list": ".GlobalCommentManagement"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/GlobalCommentManagement.java"
+ },
+ {
+  "name": "commonPingTargets",
+  "module": "weblogger-admin",
+  "class": "PingTargets",
+  "allowedMethods": [
+   "delete,deleteConfirm,disable,enable,execute"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "list": ".PingTargets",
+   "confirm": ".PingTargetConfirm"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/PingTargets.java"
+ },
+ {
+  "name": "commonPingTargetAdd",
+  "module": "weblogger-admin",
+  "class": "PingTargetEdit",
+  "allowedMethods": [
+   "execute"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "input": ".PingTargetEdit",
+   "success": "commonPingTargets"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/PingTargetEdit.java"
+ },
+ {
+  "name": "commonPingTargetEdit",
+  "module": "weblogger-admin",
+  "class": "PingTargetEdit",
+  "allowedMethods": [
+   "execute"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "input": ".PingTargetEdit",
+   "success": "commonPingTargets",
+   "error": "commonPingTargets"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/PingTargetEdit.java"
+ },
+ {
+  "name": "cacheInfo",
+  "module": "weblogger-admin",
+  "class": "CacheInfo",
+  "allowedMethods": [
+   "execute,clear"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "return Collections.singletonList(GlobalPermission.ADMIN);",
+  "results": {
+   "success": ".CacheInfo"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/admin/CacheInfo.java"
+ },
+ {
+  "name": "planetConfig",
+  "module": "weblogger-admin",
+  "class": "PlanetConfig",
+  "allowedMethods": [
+   "execute,save"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "return Collections.singletonList(GlobalPermission.ADMIN);",
+  "results": {
+   "input": ".PlanetConfig"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/planet/ui/PlanetConfig.java"
+ },
+ {
+  "name": "planetGroupSubs",
+  "module": "weblogger-admin",
+  "class": "PlanetGroupSubs",
+  "allowedMethods": [
+   "execute,deleteSubscription,saveGroup,saveSubscription"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "return Collections.singletonList(GlobalPermission.ADMIN);",
+  "results": {
+   "list": ".PlanetGroupSubs"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/planet/ui/PlanetGroupSubs.java"
+ },
+ {
+  "name": "planetGroups",
+  "module": "weblogger-admin",
+  "class": "PlanetGroups",
+  "allowedMethods": [
+   "delete,execute"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "list": ".PlanetGroups"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/planet/ui/PlanetGroups.java"
+ },
+ {
+  "name": "mediaFileAdd",
+  "module": "weblogger-authoring",
+  "class": "MediaFileAdd",
+  "allowedMethods": [
+   "execute,save"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "input": ".MediaFileAdd",
+   "success": ".MediaFileAddSuccess",
+   "error": ".MediaFileAdd",
+   "cancel": ""
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MediaFileAdd.java"
+ },
+ {
+  "name": "mediaFileEdit",
+  "module": "weblogger-authoring",
+  "class": "MediaFileEdit",
+  "allowedMethods": [
+   "execute,save"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "input": ".MediaFileEdit",
+   "success": ".MediaFileEditSuccess"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MediaFileEdit.java"
+ },
+ {
+  "name": "mediaFileAddExternalInclude",
+  "module": "weblogger-authoring",
+  "class": "MediaFileEdit",
+  "allowedMethods": [
+   "execute,save"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "input": ".MediaFileAddExternalInclude",
+   "success": ".MediaFileAddExternalInclude",
+   "error": ".MediaFileAddExternalInclude"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MediaFileEdit.java"
+ },
+ {
+  "name": "mediaFileView",
+  "module": "weblogger-authoring",
+  "class": "MediaFileView",
+  "allowedMethods": [
+   "\n                delete,execute,createNewDirectory,deleteFolder,deleteSelected,fetchDirectoryContentLight,includeInGallery,moveSelected,search,view\n            "
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "success": ".MediaFileView",
+   "success.json": "/WEB-INF/jsps/editor/MediaFileViewLight.jsp"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MediaFileView.java"
+ },
+ {
+  "name": "mediaFileImageDim",
+  "module": "weblogger-authoring",
+  "class": "MediaFileImageDim",
+  "allowedMethods": [
+   "execute"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "success": ".MediaFileImageDimension"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MediaFileImageDim.java"
+ },
+ {
+  "name": "entryAddWithMediaFile",
+  "module": "weblogger-authoring",
+  "class": "EntryAddWithMediaFile",
+  "allowedMethods": [
+   "execute"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "success": "entryAdd"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/EntryAddWithMediaFile.java"
+ },
+ {
+  "name": "entryAdd",
+  "module": "weblogger-authoring",
+  "class": "EntryEdit",
+  "allowedMethods": [
+   "execute,firstSave,publish,saveDraft,trackback"
+  ],
+  "weblogPermission": "return Collections.singletonList(WeblogPermission.EDIT_DRAFT);",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "input": ".EntryEdit",
+   "success": ""
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/EntryEdit.java"
+ },
+ {
+  "name": "entryEdit",
+  "module": "weblogger-authoring",
+  "class": "EntryEdit",
+  "allowedMethods": [
+   "execute,firstSave,publish,saveDraft,trackback"
+  ],
+  "weblogPermission": "return Collections.singletonList(WeblogPermission.EDIT_DRAFT);",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "input": ".EntryEdit",
+   "error": ""
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/EntryEdit.java"
+ },
+ {
+  "name": "entryRemove",
+  "module": "weblogger-authoring",
+  "class": "EntryRemove",
+  "allowedMethods": [
+   "execute,remove"
+  ],
+  "weblogPermission": "return Collections.singletonList(WeblogPermission.EDIT_DRAFT);",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "input": ".EntryRemove",
+   "error": "",
+   "success": "entryAdd"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/EntryRemove.java"
+ },
+ {
+  "name": "entryRemoveViaList",
+  "module": "weblogger-authoring",
+  "class": "EntryRemove",
+  "allowedMethods": [
+   "execute,remove"
+  ],
+  "weblogPermission": "return Collections.singletonList(WeblogPermission.EDIT_DRAFT);",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "input": ".EntryRemove",
+   "error": "",
+   "success": "entries"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/EntryRemove.java"
+ },
+ {
+  "name": "entries",
+  "module": "weblogger-authoring",
+  "class": "Entries",
+  "allowedMethods": [
+   "execute"
+  ],
+  "weblogPermission": "return Collections.singletonList(WeblogPermission.POST);",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "list": ".Entries"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/Entries.java"
+ },
+ {
+  "name": "comments",
+  "module": "weblogger-authoring",
+  "class": "Comments",
+  "allowedMethods": [
+   "delete,execute,query,update"
+  ],
+  "weblogPermission": "return Collections.singletonList(WeblogPermission.POST);",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "list": ".Comments"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/Comments.java"
+ },
+ {
+  "name": "categories",
+  "module": "weblogger-authoring",
+  "class": "Categories",
+  "allowedMethods": [
+   "execute,move"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "list": ".Categories"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/Categories.java"
+ },
+ {
+  "name": "categoryAdd",
+  "module": "weblogger-authoring",
+  "class": "CategoryEdit",
+  "allowedMethods": [
+   "execute,save"
+  ],
+  "weblogPermission": "return Collections.singletonList(WeblogPermission.POST);",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "input": ".CategoryEdit",
+   "success": "categories",
+   "error": "categories"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/CategoryEdit.java"
+ },
+ {
+  "name": "categoryEdit",
+  "module": "weblogger-authoring",
+  "class": "CategoryEdit",
+  "allowedMethods": [
+   "execute,save"
+  ],
+  "weblogPermission": "return Collections.singletonList(WeblogPermission.POST);",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "input": ".CategoryEdit",
+   "success": "categories",
+   "cancel": ""
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/CategoryEdit.java"
+ },
+ {
+  "name": "categoryRemove",
+  "module": "weblogger-authoring",
+  "class": "CategoryRemove",
+  "allowedMethods": [
+   "execute,remove"
+  ],
+  "weblogPermission": "return Collections.singletonList(WeblogPermission.POST);",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "input": ".CategoryRemove",
+   "cancel": "",
+   "success": "categories"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/CategoryRemove.java"
+ },
+ {
+  "name": "bookmarks",
+  "module": "weblogger-authoring",
+  "class": "Bookmarks",
+  "allowedMethods": [
+   "delete,deleteFolder,execute,folderCreated,move,view"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "list": ".Bookmarks"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/Bookmarks.java"
+ },
+ {
+  "name": "bookmarkAdd",
+  "module": "weblogger-authoring",
+  "class": "BookmarkEdit",
+  "allowedMethods": [
+   "execute,save"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "input": ".BookmarkEdit",
+   "success": "bookmarks",
+   "error": "bookmarks"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/BookmarkEdit.java"
+ },
+ {
+  "name": "bookmarkEdit",
+  "module": "weblogger-authoring",
+  "class": "BookmarkEdit",
+  "allowedMethods": [
+   "execute,save"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "input": ".BookmarkEdit",
+   "success": "bookmarks",
+   "cancel": "",
+   "error": "bookmarkEdit"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/BookmarkEdit.java"
+ },
+ {
+  "name": "bookmarksImport",
+  "module": "weblogger-authoring",
+  "class": "BookmarksImport",
+  "allowedMethods": [
+   "execute,save"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "input": ".BookmarksImport",
+   "success": "bookmarks"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/BookmarksImport.java"
+ },
+ {
+  "name": "folderAdd",
+  "module": "weblogger-authoring",
+  "class": "FolderEdit",
+  "allowedMethods": [
+   "execute,save"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "input": ".FolderEdit",
+   "success": "",
+   "error": "bookmarks"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/FolderEdit.java"
+ },
+ {
+  "name": "folderEdit",
+  "module": "weblogger-authoring",
+  "class": "FolderEdit",
+  "allowedMethods": [
+   "execute,save"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "input": ".FolderEdit",
+   "success": "bookmarks",
+   "cancel": "",
+   "error": "bookmarks"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/FolderEdit.java"
+ },
+ {
+  "name": "weblogConfig",
+  "module": "weblogger-authoring",
+  "class": "WeblogConfig",
+  "allowedMethods": [
+   "execute,save"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "input": ".WeblogConfig"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/WeblogConfig.java"
+ },
+ {
+  "name": "weblogRemove",
+  "module": "weblogger-authoring",
+  "class": "WeblogRemove",
+  "allowedMethods": [
+   "execute,remove"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "confirm": ".WeblogRemoveConfirm",
+   "success": ""
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/WeblogRemove.java"
+ },
+ {
+  "name": "themeEdit",
+  "module": "weblogger-authoring",
+  "class": "ThemeEdit",
+  "allowedMethods": [
+   "execute,save"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "input": ".ThemeEdit"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/ThemeEdit.java"
+ },
+ {
+  "name": "stylesheetEdit",
+  "module": "weblogger-authoring",
+  "class": "StylesheetEdit",
+  "allowedMethods": [
+   "copyStylesheet,delete,execute,revert,save"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "input": ".StylesheetEdit"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/StylesheetEdit.java"
+ },
+ {
+  "name": "templates",
+  "module": "weblogger-authoring",
+  "class": "Templates",
+  "allowedMethods": [
+   "add,remove,execute"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "list": ".Templates"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/Templates.java"
+ },
+ {
+  "name": "templateEdit",
+  "module": "weblogger-authoring",
+  "class": "TemplateEdit",
+  "allowedMethods": [
+   "execute,save"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "list": "templates",
+   "input": ".TemplateEdit"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/TemplateEdit.java"
+ },
+ {
+  "name": "members",
+  "module": "weblogger-authoring",
+  "class": "Members",
+  "allowedMethods": [
+   "execute,save"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "list": ".Members"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/Members.java"
+ },
+ {
+  "name": "invite",
+  "module": "weblogger-authoring",
+  "class": "MembersInvite",
+  "allowedMethods": [
+   "execute,save"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "input": ".MembersInvite",
+   "success": "members",
+   "cancel": ""
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MembersInvite.java"
+ },
+ {
+  "name": "memberResign",
+  "module": "weblogger-authoring",
+  "class": "MemberResign",
+  "allowedMethods": [
+   "execute,resign"
+  ],
+  "weblogPermission": "return Collections.singletonList(WeblogPermission.EDIT_DRAFT);",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "input": ".MemberResign",
+   "error": "",
+   "success": ""
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MemberResign.java"
+ },
+ {
+  "name": "pings",
+  "module": "weblogger-authoring",
+  "class": "Pings",
+  "allowedMethods": [
+   "disable,enable,execute,pingNow"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "list": ".Pings"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/Pings.java"
+ },
+ {
+  "name": "maintenance",
+  "module": "weblogger-authoring",
+  "class": "Maintenance",
+  "allowedMethods": [
+   "execute,flushCache,reset"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "success": ".Maintenance"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/Maintenance.java"
+ },
+ {
+  "name": "mediaFileAdd",
+  "module": "weblogger-authoring-overlay",
+  "class": "MediaFileAdd",
+  "allowedMethods": [
+   "execute,save"
+  ],
+  "weblogPermission": "default (UIAction)",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "input": ".MediaFileAddInclude",
+   "success": ".MediaFileAddSuccessInclude",
+   "error": ".MediaFileAddInclude"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MediaFileAdd.java"
+ },
+ {
+  "name": "mediaFileImageChooser",
+  "module": "weblogger-authoring-overlay",
+  "class": "MediaFileImageChooser",
+  "allowedMethods": [
+   "execute,save"
+  ],
+  "weblogPermission": "return Collections.singletonList(WeblogPermission.EDIT_DRAFT);",
+  "globalPermission": "default (UIAction)",
+  "results": {
+   "input": ".MediaFileImageChooser",
+   "error": ".MediaFileImageChooser",
+   "success": ".MediaFileImageChooser"
+  },
+  "source": "roller/app/src/main/java/org/apache/roller/weblogger/ui/struts2/editor/MediaFileImageChooser.java"
+ }
+]
