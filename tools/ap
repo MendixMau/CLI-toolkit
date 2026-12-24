@@ -1,0 +1,14 @@
+#!/bin/bash
+# tools/ap <row> : apply a row script on the server, save, print errors only
+cd "$(dirname "$0")/.."; r=$(ls scripts/$1*.scm | head -1); L=.mendix-serve/ap-$1.log; mkdir -p .mendix-serve
+bin/row.sh body "$(basename $r .scm)" > .mendix-serve/body.scm || exit 2
+LIM=400000 tools/mx a "@.mendix-serve/body.scm" > $L 2>&1; rc=$?
+if [ $rc != 0 ]; then echo "APPLY FAILED"; head -c ${N:-2500} $L; exit 1; fi
+python3 - "$L" <<'P'
+import re,sys
+t=open(sys.argv[1]).read(); d=t[t.find('(diagnostics'):] if '(diagnostics' in t else ''
+e=re.findall(r'\(diagnostic error .{0,900}',d,re.S); print('applied; new errors:',len(e)); [print('-',x[:600]) for x in e[:12]]
+i=t.find("(errors "); print(t[i:i+200] if i>0 else '')
+sys.exit(1 if e else 0)
+P
+[ $? = 0 ] && tools/mx a "(save!)" | tail -c 200

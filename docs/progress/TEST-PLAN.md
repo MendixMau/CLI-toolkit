@@ -32,11 +32,5 @@ One journey per group of requirements, run on the running app as every actor nam
 | T-38 | Inspections, Enforcement | journey |  | Two presses at once: F006-UC-27 | F006/useCases/4/acceptanceCriteria/2 |
 | T-39 | Enforcement | journey |  | Demo data exactly as listed: F006-UC-27 | F006/useCases/4/acceptanceCriteria/0 |
 
-<!-- plan-render:test-stubs BEGIN (bin/plan-render.sh; generated, edits inside are overwritten) -->
-### Use cases with no test (generated)
-
-All 28 BRD use cases are named by a test row.
-<!-- plan-render:test-stubs END -->
-
 Unit rung (testflows, `bin/warm-app.sh test <Module>`): U-01 working days, U-02 score and rating, U-03 next due date, U-04 penalty amount with the examples of BR-17, BR-18, BR-22, BR-36.
 App rules: 4 (offline) N/A, the specification asks for none; 5 (calendar) N/A, no calendar page, dates across a year in U-01 and U-03.
