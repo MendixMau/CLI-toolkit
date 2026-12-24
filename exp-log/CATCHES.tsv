@@ -16,7 +16,7 @@ time	step	fault	severity	commit
 2026-12-24T18:11:22Z	look round 2 (390)	field message drawn over its label at 390; check box labels on their own line	medium	65dcfd1
 2026-12-24T18:13:51Z	time zone probe	red keep-until mark a day early in a browser east of UTC	medium	65dcfd1
 2026-12-24T18:13:51Z	look at 768	found items list on the tablet hid state and keep-until date to the right	medium	65dcfd1
-2026-12-24T18:20:47Z	journey run 2	abandoned sessions held a trial-licence seat for over 2 minutes and blocked sign-in; now about 90 seconds	medium	E
-2026-12-24T18:32:37Z	look round 3	tablet menu labels clipped	minor	F
-2026-12-24T18:32:37Z	look round 3	highlighted button did not match the next step for valuable and overdue items	medium	F
-2026-12-24T18:32:37Z	look round 3	state badge touches the next column at 768	minor	F
+2026-12-24T18:20:47Z	journey run 2	abandoned sessions held a trial-licence seat for over 2 minutes and blocked sign-in; now about 90 seconds	medium	156b8ae
+2026-12-24T18:32:37Z	look round 3	tablet menu labels clipped	minor	156b8ae
+2026-12-24T18:32:37Z	look round 3	highlighted button did not match the next step for valuable and overdue items	medium	156b8ae
+2026-12-24T18:32:37Z	look round 3	state badge touches the next column at 768	minor	156b8ae

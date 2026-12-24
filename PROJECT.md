@@ -41,6 +41,7 @@ Postcondition claims: bound
 | Stage | Decision | Status | Notes |
 |---|---|---|---|
 | P | Entry mode: poc | CONFIRMED | kickoff (bin/kickoff.sh) — consentBy: coordinator-prepared · consentAt: 2026-12-24 |
+| 6 | Access rules (docs/progress/ACCESS.md) | PENDING | awaits a person's approval |
 | P | Build type: poc | CONFIRMED | kickoff (bin/kickoff.sh) — consentBy: coordinator-prepared · consentAt: 2026-12-24 |
 | 1 | Size: 11 entities, 10 pages, 3 roles, over the measured POC size (3/5/2); build the full app as POC | ASSUMED | prepared answers (answers/PREPARED.md), 2026-12-24 |
 | 3 | Prototype or design: none; design direction calm enterprise, one accent, side navigation (kit shell) | ASSUMED | prepared answers, 2026-12-24 |

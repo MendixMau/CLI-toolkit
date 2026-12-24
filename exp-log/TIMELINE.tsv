@@ -11,3 +11,7 @@ start	end	step	note
 2026-12-24T18:24:52Z	2026-12-24T18:26:19Z	journey run 1 (fresh data)	journey: 36 of 36 steps passed in 87 s
 2026-12-24T18:26:29Z	2026-12-24T18:27:55Z	journey run 2 (after --keep-data restart)	journey: 36 of 36 steps passed in 86 s
 2026-12-24T18:27:55Z	2026-12-24T18:29:20Z	journey broken control	journey: 20 of 21 steps passed in 85 s; must fail at J03
+2026-12-24T18:36:20Z	2026-12-24T18:37:47Z	final build, journey run 1 (independent copy, fresh)	journey: 36 of 36 steps passed in 87 s
+2026-12-24T18:37:58Z	2026-12-24T18:39:25Z	final build, journey run 2 (after --keep-data)	journey: 36 of 36 steps passed in 87 s
+2026-12-24T18:39:25Z	2026-12-24T18:40:49Z	final build, broken control	journey: 20 of 21 steps passed in 85 s; fails at J03 as intended
+2026-12-24T18:41:00Z	2026-12-24T18:44:18Z	poc 8-9 final looks + hand-over	52 screenshots, must-haves, access list, hand-over documents, awkward password start
