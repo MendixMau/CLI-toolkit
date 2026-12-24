@@ -1,0 +1,2 @@
+2026-12-24T17:28:50Z	2026-12-24T17:29:35Z	read sources, clone toolkit	sources read; toolkit at 7c642598
+2026-12-24T17:29:35Z	2026-12-24T17:29:35Z	install	NOT RUN: bin/doctor.sh --install --yes was refused by the session's permission check; Mendix CLI, JDK 25 and MxBuild absent; init-project.sh --blank cannot start
