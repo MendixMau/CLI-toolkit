@@ -414,26 +414,54 @@ async function pickCombo(page, widgetName, text) {
 }
 // Open a menu item by its caption. Atlas layouts render menu entries more than once (sidebar tree, collapsed rail, top
 // bar copy), so `locator(text).first()` can hit a hidden or covered copy and time out: pr-lean2 T-01, and three judge
-// videos in a row on purchase-requests-lean. This clicks the copy that is visible and on top at its centre; at phone
-// width it opens the sidebar first (the UI kit starts it closed). Returns the caption clicked; throws when none is.
+// videos in a row on purchase-requests-lean. This clicks the copy that is visible and on top at its centre. None is:
+// it opens the item's closed group (navigation tree, menu bar submenu), or the sidebar when the sidebar itself is closed
+// (phone width, where the UI kit starts it closed, or a collapsed rail), and looks again. An open sidebar is never
+// toggled: until 2026-12-24 an item in a closed group collapsed the desktop sidebar (240 to 48 px) and was then not found.
+// Returns the caption clicked; throws when none is.
+// menuTarget runs in the page on one copy of the item: the copy itself ('item') or the outermost closed group it sits in
+// ('group'), when that is visible and on top; else null. A group in a closed sidebar waits until the sidebar is open.
+function menuTarget(el, want) {
+  let t = el;
+  if (want === 'group') {
+    const bar = el.closest('.mx-scrollcontainer-toggleable');
+    if (bar && !bar.parentElement.classList.contains('mx-scrollcontainer-open')) return null;
+    t = null;
+    for (let li = el.parentElement.closest('li'); li; li = li.parentElement.closest('li')) {
+      const head = [...li.children].find(c => c !== el && c.matches('a, [role="menuitem"], [role="treeitem"]'));
+      if (head && (head.getAttribute('aria-expanded') === 'false' || li.matches('.mx-navigationtree-collapsed, .dropdown:not(.open)'))) t = head;
+    }
+  }
+  if (!t || getComputedStyle(t).visibility === 'hidden') return null;
+  let r = t.getBoundingClientRect(); if (!r.width || !r.height) return null;
+  if (r.bottom > innerHeight || r.top < 0) { t.scrollIntoView({ block: 'center', inline: 'nearest' }); r = t.getBoundingClientRect(); }
+  const at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+  return at && (t.contains(at) || at.contains(t)) ? t : null;
+}
 async function menu(page, caption) {
   const esc = caption.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const items = page.locator('.region-sidebar a, .region-topbar a, .mx-navigationtree a, .mx-menubar a, .mx-navbar a, [role="menuitem"]')
     .filter({ hasText: new RegExp('^\\s*' + esc + '\\s*$') });
-  const onTop = async () => {
+  const find = async want => {
     for (let i = 0; i < await items.count(); i++) {
-      const it = items.nth(i);
-      if (!(await it.isVisible().catch(() => false))) continue;
-      const hit = await it.evaluate(el => { const r = el.getBoundingClientRect(); if (!r.width || !r.height) return false;
-        const at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !!at && (el.contains(at) || at.contains(el)); });
-      if (hit) return it;
+      const t = (await items.nth(i).evaluateHandle(menuTarget, want)).asElement();
+      if (t) return want === 'item' ? items.nth(i) : t;   // a locator finds the item again when the menu re-renders
     }
     return null;
   };
-  let it = await onTop();
-  if (!it) {   // phone width: the sidebar is closed; open it with the layout's own toggle
-    const toggle = page.locator('.mx-name-sidebarToggle3, .toggle-btn').first();
-    if (await toggle.isVisible().catch(() => false)) { await toggle.click(); await page.waitForTimeout(500); it = await onTop(); }
+  // The sidebar this toggle controls (aria-controls when it has it, else the page's first one) is closed.
+  const toggle = page.locator('.mx-name-sidebarToggle3, .toggle-btn').first();
+  const sidebarClosed = () => toggle.evaluate(b => {
+    const bar = document.getElementById(b.getAttribute('aria-controls') || '') || document.querySelector('.mx-scrollcontainer-toggleable');
+    return bar ? !bar.parentElement.classList.contains('mx-scrollcontainer-open') : !document.querySelector('.mx-scrollcontainer-open');
+  });
+  let it = await find('item');
+  // At most one sidebar and one group per level each round; the UI kit closes a phone sidebar again after a tap on a group.
+  for (let tries = 0; !it && tries < 6; tries++) {
+    const next = await find('group') || (await toggle.isVisible().catch(() => false) && await sidebarClosed() ? toggle : null);
+    if (!next) break;
+    await next.click(); await page.waitForTimeout(next === toggle ? 500 : 800);
+    it = await find('item');
   }
   if (!it) throw new Error(`menu: no visible, uncovered menu item "${caption}"`);
   await it.click();
