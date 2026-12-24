@@ -144,6 +144,16 @@ pproj v3 "Acceptance claims: bound" "Postcondition claims: advisory"; o="$(row)"
 has "V3 the same for Postcondition claims:" "$o" "FAIL — "; has "V4 ... named" "$o" '`Postcondition claims: advisory` has no reason'
 proj v5; sed -i.bak 's/^Acceptance claims:.*/Acceptance claims: advisory: demo only/' "$P/PROJECT.md"
 has "V5 a reason after a colon is a reason" "$(row)" "ADVISORY — "
+pproj v6 "Acceptance claims: advisory" "Postcondition claims: bound"
+has "V6 a reasonless line is named also when no BRD has its key" "$(row)" '`Acceptance claims: advisory` has no reason'
+
+echo "== N: a project that has not synced since the postconditions rule =="
+NEW="postconditions are owed since 2026-12-24 (#179)"
+pproj n1 "Acceptance claims: bound"; o="$(row)"
+has "N1 no line yet: still FAIL" "$o" "FAIL — "; has "N2 ... it says the rule is new" "$o" "$NEW"; has "N3 ... and what to run" "$o" "run bin/sync-project.sh"
+bash "$TK/bin/sync-project.sh" "$P" </dev/null > /dev/null 2>&1; hasnt "N4 after the sync it is not said" "$(row)" "$NEW"
+pproj n5 "Acceptance claims: bound"; rm "$P/scripts/03-costcenter.scm"; hasnt "N5 nor before anything is owed" "$(row)" "$NEW"
+proj n6; hasnt "N6 nor when no BRD has postconditions" "$(row)" "$NEW"
 
 echo "== E: the engine takes the exact claim beside the wildcard =="
 proj eng; claim_exact; bash "$TK/bin/plan-render.sh" "$P" --adopt --no-briefs > /dev/null 2>&1

@@ -75,11 +75,11 @@ _ac_test_lines() {
 }
 
 # _ac_modes <register lines> <current stage> → per key, "a" (acceptanceCriteria) and "p" (postconditions):
-#   key  BOUND|ADVISORY  why it is advisory  modules closed before the rule  a note to print
+#   key  BOUND|ADVISORY  why it is advisory  modules closed before the rule  a note to print  a note for a FAIL
 _ac_modes() {
   printf '%s\n' "$1" | LC_ALL=C awk -F'\t' -v stage="${2:-}" '
-    function out(k, name,    s, from, r, c, note) {
-      s = "bound"; from = name; c = note = ""
+    function out(k, name,    s, from, r, c, note, new) {
+      s = "bound"; from = name; c = note = new = ""
       if (k in v) s = v[k]
       else if (k == "p" && ("a" in v) && (tolower(v["a"]) ~ /^advisory/ || stage !~ /^[67]$/)) { s = v["a"]; from = "Acceptance claims" }
       else if (stage ~ /^[67]$/) { print k "\tADVISORY\tno " name ": line and Current stage is " stage "; write `" name ": bound` in PROJECT.md to owe it\t\t"; return }
@@ -88,7 +88,8 @@ _ac_modes() {
         if (r != "") { print k "\tADVISORY\tregister: " from ": " s "\t\t"; return }
         note = "`" from ": advisory` has no reason, so it does not count; write `" from ": advisory — <reason>`" }
       if (tolower(s) ~ /closed before this rule:/) { c = s; sub(/^.*[Rr]ule:/, "", c) }
-      print k "\tBOUND\t\t" c "\t" note }
+      if (k == "p" && !(k in v)) new = "postconditions are owed since 2026-12-24 (#179) and PROJECT.md has no `" name ":` line yet; run bin/sync-project.sh <project>: it writes the line and exempts the modules already closed"
+      print k "\tBOUND\t\t" c "\t" note "\t" new }
     $1 == "acceptance claims" && !("a" in v) { v["a"] = $2 }
     $1 == "postcondition claims" && !("p" in v) { v["p"] = $2 }
     END { out("a", "Acceptance claims"); out("p", "Postcondition claims") }'
@@ -213,7 +214,7 @@ mxtk_acceptance_scan() {
 # mxtk_acceptance_row <root> <register lines> <built modules> <skill> [current stage] — the obligation line. Sets MXTK_AC_VERDICT
 # (PASS|PENDING|FAIL|FAULT|"") and MXTK_AC_FAIL (one phrase for gate-check's Stage 5) for the caller.
 mxtk_acceptance_row() {
-  local root="$1" reg="$2" built="$3" skill="$4" stage="${5:-}" out rc modes adv plan="" b sum v
+  local root="$1" reg="$2" built="$3" skill="$4" stage="${5:-}" out rc modes notes adv plan="" b sum v
   MXTK_AC_VERDICT=""; MXTK_AC_FAIL=""
   out="$(mxtk_acceptance_scan "$root" "$reg" "$built" "$stage")"; rc=$?
   if [ "$rc" -ne 0 ]; then
@@ -226,8 +227,10 @@ mxtk_acceptance_row() {
   sum="$(printf '%s\n' "$out" | awk -F'\t' '{ n[$1]++; if ($5) e++; if ($6 != "-") t++; if ($5 && $6 != "-") k++; if ($3 !~ /\/acceptanceCriteria(\/|$)/) p++ } END {
     printf "acceptance criteria claimed exactly: %d of %d%s; named by a test: %d of %d; both: %d", e, NR, (p ? " (" p " of them postconditions)" : ""), t, NR, k
     if (n["WAIVED"]) printf "; %d waived in the register", n["WAIVED"]; if (n["CLOSED"]) printf "; %d in modules closed before this rule", n["CLOSED"] }')"
-  # Why the criteria that are not owed are not owed, and an `advisory` that gives no reason: only for keys the BRDs have.
-  modes="$(_ac_modes "$reg" "$stage" | awk -F'\t' -v has="$(printf '%s\n' "$out" | awk -F'\t' '{ print ($3 ~ /\/acceptanceCriteria(\/|$)/ ? "a" : "p") }' | sort -u | tr -d '\n')" 'index(has, $1)')"
+  # Why the criteria that are not owed are not owed: only for keys the BRDs have. An `advisory` without a reason is always said.
+  modes="$(_ac_modes "$reg" "$stage")"
+  notes="$(printf '%s\n' "$modes" | cut -f5)"
+  modes="$(printf '%s\n' "$modes" | awk -F'\t' -v has="$(printf '%s\n' "$out" | awk -F'\t' '{ print ($3 ~ /\/acceptanceCriteria(\/|$)/ ? "a" : "p") }' | sort -u | tr -d '\n')" 'index(has, $1)')"
   adv="$(printf '%s\n' "$modes" | awk -F'\t' '$3 != "" && !($3 in s) { s[$3] = 1; o = o (o == "" ? "" : "; ") $3 } END { print o }')"
   v="$(printf '%s\n' "$out" | awk -F'\t' '{ s[$1] = 1 } END { print ("FAIL" in s) ? "FAIL" : (("LATER" in s) ? "PENDING" : (("OK" in s) ? "PASS" : (("WAIVED" in s) ? "WAIVED" : (("ADVISORY" in s) ? "ADVISORY" : "ADOPTED")))) }')"
   [ -z "$adv" ] || case "$v" in
@@ -238,7 +241,10 @@ mxtk_acceptance_row() {
     printf 'Obligation %-10s NOT YET DUE — no architecture/build-plan.md yet; %s (%s)\n' acceptance "$sum" "$skill"; return 0
   fi
   printf 'Obligation %-10s %s — %s (%s)\n' acceptance "$v" "$sum" "$skill"
-  printf '%s\n' "$modes" | awk -F'\t' '$5 != "" && !($5 in s) { s[$5] = 1; printf "Obligation %-10s   NOTE: %s\n", "acceptance", $5 }'
+  # The postconditions rule is new to a project that has not synced since: say so where it turns Stage 5 red.
+  [ "$v" != FAIL ] || notes="$notes
+$(printf '%s\n' "$modes" | cut -f6)"
+  printf '%s\n' "$notes" | awk '$0 != "" && !($0 in s) { s[$0] = 1; printf "Obligation %-10s   NOTE: %s\n", "acceptance", $0 }'
   case "$v" in PASS) MXTK_AC_VERDICT=PASS; return 0 ;; FAIL|PENDING) MXTK_AC_VERDICT="$v" ;; *) return 0 ;; esac
   printf '%s\n' "$out" | awk -F'\t' -v cap="${COVERAGE_CHECK_CAP:-40}" '
     $1 != "FAIL" && $1 != "LATER" { next }
