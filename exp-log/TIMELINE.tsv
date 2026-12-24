@@ -10,3 +10,5 @@ start	end	step	note
 2026-12-24T18:43:00Z	2026-12-24T18:49:30Z	journeys on fresh data	T-39 T-34 T-36 T-01: 33 PASS, 0 FAIL
 2026-12-24T18:43:30Z	2026-12-24T18:48:00Z	rules and security review	independent agent, 6 findings, 0 false
 2026-12-24T18:48:00Z	2026-12-24T18:51:00Z	review fixes	4 app faults fixed, check gate 0 errors
+2026-12-24T19:15:00Z	2026-12-24T19:24:11Z	wiring sweep	6 roles, every page
+2026-12-24T19:23:00Z	2026-12-24T19:29:03Z	run contract proof	clean copy: 8 of 8, start 81 s

@@ -1,0 +1,287 @@
+[
+ {
+  "page": "menu",
+  "key": "Dashboard",
+  "verdict": "PASS"
+ },
+ {
+  "page": "menu",
+  "key": "Inspections",
+  "verdict": "PASS"
+ },
+ {
+  "page": "menu",
+  "key": "Corrective actions",
+  "verdict": "PASS"
+ },
+ {
+  "page": "menu",
+  "key": "Penalties",
+  "verdict": "PASS"
+ },
+ {
+  "page": "menu",
+  "key": "Establishments",
+  "verdict": "PASS"
+ },
+ {
+  "page": "menu",
+  "key": "Checklists",
+  "verdict": "PASS"
+ },
+ {
+  "page": "menu",
+  "key": "Conflicts of interest",
+  "verdict": "PASS"
+ },
+ {
+  "page": "menu",
+  "key": "Laboratory",
+  "verdict": "PASS"
+ },
+ {
+  "page": "menu",
+  "key": "Holidays",
+  "verdict": "PASS"
+ },
+ {
+  "page": "menu",
+  "key": "Settings",
+  "verdict": "PASS"
+ },
+ {
+  "page": "menu",
+  "key": "Audit trail",
+  "verdict": "PASS"
+ },
+ {
+  "page": "Core.Establishment_Overview",
+  "key": "establishmentGridSearch|",
+  "text": "",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Core.Establishment_Overview",
+  "key": "districtFilter|",
+  "text": "",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Core.Establishment_Overview",
+  "key": "establishmentGrid|",
+  "text": "E-001",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Core.Conflict_Overview",
+  "key": "conflictGridSearch|",
+  "text": "",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Core.Holiday_Overview",
+  "key": "(page)",
+  "verdict": "NO ACCESS"
+ },
+ {
+  "page": "Core.Admin_Settings",
+  "key": "(page)",
+  "verdict": "NO ACCESS"
+ },
+ {
+  "page": "Core.Audit_Overview",
+  "key": "auditGridSearch|",
+  "text": "",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Core.Audit_Overview",
+  "key": "auditUserFilter|",
+  "text": "",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Inspections.Inspection_Overview",
+  "key": "fromBox|Show date picker",
+  "text": "Show date picker",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Inspections.Inspection_Overview",
+  "key": "toBox|Show date picker",
+  "text": "Show date picker",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Inspections.Inspection_Overview",
+  "key": "exportCsv|Export CSV",
+  "text": "Export CSV",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "request"
+ },
+ {
+  "page": "Inspections.Inspection_Overview",
+  "key": "inspectionGridSearch|",
+  "text": "",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Inspections.Inspection_Overview",
+  "key": "inspectorFilter|",
+  "text": "",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Inspections.Inspection_Overview",
+  "key": "inspectionGrid|",
+  "text": "I-0010",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Inspections.Action_Overview",
+  "key": "actionGridSearch|",
+  "text": "",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Inspections.Action_Overview",
+  "key": "actionGrid|",
+  "text": "A-0001",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Inspections.Checklist_Overview",
+  "key": "versionGrid|",
+  "text": "3",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Inspections.LabLog_Overview",
+  "key": "logGridSearch|",
+  "text": "",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Inspections.MyEstablishments",
+  "key": "(page)",
+  "verdict": "NO ACCESS"
+ },
+ {
+  "page": "Enforcement.Home",
+  "key": "(page)",
+  "verdict": "NO ACCESS"
+ },
+ {
+  "page": "Enforcement.Dashboard",
+  "key": "(page)",
+  "verdict": "NO ACCESS"
+ },
+ {
+  "page": "Enforcement.DailyProcessing",
+  "key": "(page)",
+  "verdict": "NO ACCESS"
+ },
+ {
+  "page": "Enforcement.Penalty_Overview",
+  "key": "penaltyGridSearch|",
+  "text": "",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Enforcement.Penalty_Overview",
+  "key": "penaltyGrid|",
+  "text": "P-0004",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Core.Establishment_View",
+  "key": "btnBack|Back",
+  "text": "Back",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Core.Establishment_View",
+  "key": "inspections|",
+  "text": "I-0006",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Enforcement.Penalty_View",
+  "key": "btnBack|Back",
+  "text": "Back",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Inspections.Action_View",
+  "key": "btnBack|Back",
+  "text": "Back",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Inspections.Checklist_View",
+  "key": "btnBack|Back",
+  "text": "Back",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Inspections.Inspection_View",
+  "key": "btnBack|Back",
+  "text": "Back",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Inspections.Sample_View",
+  "key": "btnBack|Back",
+  "text": "Back",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ }
+]

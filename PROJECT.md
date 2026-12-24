@@ -54,6 +54,12 @@ Postcondition claims: bound
 | 4 | ✋ Build plan: 36 rows, 23 BUILD rows for 28 use cases, Core then Inspections then Enforcement | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:50:19Z; rejected: domain-only first release. Cost if wrong: re-ordering of rows |
 | 4 | ✋ Acceptance per module: every acceptance criterion of its BRDs has a named test that passes on the running app | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:50:19Z; rejected: 0 errors in the model check. Cost if wrong: more test time |
 | 4 | ✋ Environment: one, run/start.sh on Linux with the built-in database; no PostgreSQL | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:50:19Z; rejected: PostgreSQL package route (no database server allowed). Cost if wrong: a start-script change |
+| 5 | Date entry fields read yyyy-mm-dd, shown dates read 24 Dec 2026 | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T19:26:00Z; rejected: one format for both. Typed entry must be short and mean one thing in every country; the field shows its format and has a calendar. Accepted divergence, all pages with a date field: intentional. Cost if wrong: one line in tools/pg.py |
+| 5 | On a phone a table is drawn as cards, each value under its heading; the wireframes scroll sideways | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T19:26:00Z; rejected: sideways scrolling, which hid the state and the buttons. Cost if wrong: one block of the theme |
+| 5 | A checklist question is removed from its Change window, not from the list | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T19:26:00Z; rejected: a button per row, which cannot see a change by somebody else. Cost if wrong: one button |
+| 5 | Demo inspections with a score show a submission time of 15:00 UTC on the inspection day; the sources give none | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T19:26:00Z; rejected: an empty time. Cost if wrong: one line of the demo data |
+| 5 | Rubric conflict: the judge wants no empty list per role; the sources fix the demo data and name a contact with no data at all | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T19:28:00Z; rejected: extra demo records. The sources win; each empty list gets its reason in tests/demo-coverage-skip.tsv. Cost if wrong: extra demo records |
+| 5 | Rubric conflict: amounts are whole euros without a thousands separator, as in the sources | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T19:26:00Z; rejected: 2,437. Cost if wrong: one format |
 
 ## Change log
 
@@ -77,3 +83,6 @@ Feedback and change requests, one row each, written BEFORE any edit (`skills/cha
 ## Toolkit position
 
 Waived stage 1: text-native corpus: read whole into KB.md, no extractor applies
+
+Skeleton proven 2026-12-24: 7 of 7 steps, docs/skeleton-proof.md
+Rubric vs spec: 6 of 6 aspects compared, 2 conflicts

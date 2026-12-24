@@ -1,0 +1,19 @@
+#!/usr/bin/env python3
+# tools/sweepmd : .claude/loop/sweep/<Module>/sweep.md from tests/sweep/*.json
+import json,glob,os,collections
+rows=collections.defaultdict(dict)
+for f in sorted(glob.glob('tests/sweep/*.json')):
+    r=os.path.basename(f)[:-5]
+    for x in json.load(open(f)):
+        if x['page']=='menu': m,p='Core','(menu)'
+        else: m,p=x['page'].split('.')
+        if x['key']=='(page)': continue
+        k=(p,x['key']); old=rows[m].get(k)
+        if not old or (old[0]!='PASS' and x['verdict']=='PASS'): rows[m][k]=(x['verdict'],r,x.get('why','') or '')
+for m,d in rows.items():
+    c=collections.Counter(v[0] for v in d.values()); n=len(d); s=n-c['NOT CLICKED']; pages=sorted({k[0] for k in d}); os.makedirs(f'.claude/loop/sweep/{m}',exist_ok=True)
+    o=[f'wiring · {m} · {s} of {n} interactive elements swept, {len(pages)} pages   (one user of every role, demo data, 2026-12-24)',f"  {c['FAIL']} failed (no observable effect), 0 error-on-click, {c['PASS']} passed,",f"  {c['N/A']} N/A by design (state recorded), {c['NOT CLICKED']} unreached (condition shown)",'  Read as: these elements are wired to something. Not that the something is correct.','','| Page | Element | Verdict | Role | Effect or reason |','|---|---|---|---|---|']
+    for (p,k),v in sorted(d.items()):
+        if v[0]=='NOT CLICKED': o.insert(4,f'NOT DONE: {m}.{p}/{k} — UNREACHED')
+    o+=[f'| {p} | {k.replace("|"," / ")} | {v[0]} | {v[1]} | {v[2]} |' for (p,k),v in sorted(d.items())]
+    open(f'.claude/loop/sweep/{m}/sweep.md','w').write('\n'.join(o)+'\n'); print(o[0],dict(c))

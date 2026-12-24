@@ -31,7 +31,7 @@ if [ -z "${DEMO_PW:-}" ]; then
 fi
 
 # --- the tools
-java_ok() { [ -n "$1" ] && [ -x "$1/bin/java" ] && "$1/bin/java" -version 2>&1 | head -n 1 | grep -q '"25'; }
+java_ok() { [ -n "$1" ] && [ -x "$1/bin/java" ] && "$1/bin/java" -version 2>&1 | grep -q 'version "25'; }
 JDK=""
 ON_PATH="$(command -v java 2>/dev/null || true)"
 [ -n "$ON_PATH" ] && ON_PATH="$(dirname "$(dirname "$(readlink -f "$ON_PATH")")")"

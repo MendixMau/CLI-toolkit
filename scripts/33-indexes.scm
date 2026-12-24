@@ -1,0 +1,7 @@
+(import (scheme base) (mendix))
+;; attributes that a list sorts or filters on (lint MXP003, MXP007)
+(add-index! 'Inspections.ExtensionRequest 'RequestedDeadline)
+(add-index! 'Inspections.Inspection 'SubmittedAt)
+(add-index! 'Inspections.Question 'Code)
+(add-index! 'Inspections.Sample 'HandedInAt)
+(list 'errors (map (lambda (m) (length (diagnostics m 'error))) '(Core Inspections Enforcement)))

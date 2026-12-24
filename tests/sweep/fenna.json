@@ -1,0 +1,318 @@
+[
+ {
+  "page": "menu",
+  "key": "Start",
+  "verdict": "PASS"
+ },
+ {
+  "page": "menu",
+  "key": "Inspections",
+  "verdict": "PASS"
+ },
+ {
+  "page": "menu",
+  "key": "Corrective actions",
+  "verdict": "PASS"
+ },
+ {
+  "page": "menu",
+  "key": "Penalties",
+  "verdict": "PASS"
+ },
+ {
+  "page": "menu",
+  "key": "Establishments",
+  "verdict": "PASS"
+ },
+ {
+  "page": "menu",
+  "key": "Conflicts of interest",
+  "verdict": "PASS"
+ },
+ {
+  "page": "Core.Establishment_Overview",
+  "key": "establishmentGridSearch|",
+  "text": "",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Core.Establishment_Overview",
+  "key": "districtFilter|",
+  "text": "",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Core.Establishment_Overview",
+  "key": "establishmentGrid|",
+  "text": "E-001",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Core.Conflict_Overview",
+  "key": "btnDeclareAConflict|Declare a conflict",
+  "text": "Declare a conflict",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Core.Conflict_Overview",
+  "key": "conflictGridSearch|",
+  "text": "",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Core.Holiday_Overview",
+  "key": "(page)",
+  "verdict": "NO ACCESS"
+ },
+ {
+  "page": "Core.Admin_Settings",
+  "key": "(page)",
+  "verdict": "NO ACCESS"
+ },
+ {
+  "page": "Core.Audit_Overview",
+  "key": "(page)",
+  "verdict": "NO ACCESS"
+ },
+ {
+  "page": "Inspections.Inspection_Overview",
+  "key": "inspectionGridSearch|",
+  "text": "",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Inspections.Inspection_Overview",
+  "key": "inspectorFilter|",
+  "text": "",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Inspections.Inspection_Overview",
+  "key": "inspectionGrid|",
+  "text": "I-0010",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Inspections.Action_Overview",
+  "key": "actionGridSearch|",
+  "text": "",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Inspections.Action_Overview",
+  "key": "actionGrid|",
+  "text": "A-0001",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Inspections.Checklist_Overview",
+  "key": "(page)",
+  "verdict": "NO ACCESS"
+ },
+ {
+  "page": "Inspections.LabLog_Overview",
+  "key": "(page)",
+  "verdict": "NO ACCESS"
+ },
+ {
+  "page": "Inspections.MyEstablishments",
+  "key": "(page)",
+  "verdict": "NO ACCESS"
+ },
+ {
+  "page": "Enforcement.Home",
+  "key": "drafts|",
+  "text": "P-0004",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Enforcement.Home",
+  "key": "proposed|",
+  "text": "P-0002",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Enforcement.Dashboard",
+  "key": "(page)",
+  "verdict": "NO ACCESS"
+ },
+ {
+  "page": "Enforcement.DailyProcessing",
+  "key": "(page)",
+  "verdict": "NO ACCESS"
+ },
+ {
+  "page": "Enforcement.Penalty_Overview",
+  "key": "penaltyGridSearch|",
+  "text": "",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Enforcement.Penalty_Overview",
+  "key": "penaltyGrid|",
+  "text": "P-0004",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Core.Establishment_View",
+  "key": "btnBack|Back",
+  "text": "Back",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Enforcement.Penalty_Edit",
+  "key": "|×",
+  "text": "×",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Enforcement.Penalty_Edit",
+  "key": "btnSave|Save",
+  "text": "Save",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Enforcement.Penalty_Edit",
+  "key": "btnCancel|Cancel",
+  "text": "Cancel",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Enforcement.Penalty_View",
+  "key": "btnBack|Back",
+  "text": "Back",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Enforcement.Penalty_View",
+  "key": "btnPropose|Propose",
+  "text": "Propose",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Enforcement.Penalty_View",
+  "key": "btnChange|Change",
+  "text": "Change",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Enforcement.Penalty_View",
+  "key": "btnCancelPenalty|Cancel penalty",
+  "text": "Cancel penalty",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Enforcement.Penalty_Settle",
+  "key": "|×",
+  "text": "×",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Enforcement.Penalty_Settle",
+  "key": "settledBox|Show date picker",
+  "text": "Show date picker",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Enforcement.Penalty_Settle",
+  "key": "btnSettle|Settle",
+  "text": "Settle",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Enforcement.Penalty_Settle",
+  "key": "btnCancel|Cancel",
+  "text": "Cancel",
+  "disabled": false,
+  "verdict": "NOT CLICKED",
+  "why": "locator.click: Timeout 4000ms exceeded."
+ },
+ {
+  "page": "Inspections.Action_View",
+  "key": "btnBack|Back",
+  "text": "Back",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Inspections.Checklist_View",
+  "key": "(page)",
+  "verdict": "NOT REACHED",
+  "why": "locator.click: Timeout 4000ms exceeded."
+ },
+ {
+  "page": "Inspections.Inspection_View",
+  "key": "btnBack|Back",
+  "text": "Back",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Inspections.Inspection_View",
+  "key": "actionGrid|",
+  "text": "A-0008",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Inspections.Inspection_View",
+  "key": "penalty|",
+  "text": "P-0003",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ }
+]

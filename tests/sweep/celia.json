@@ -1,0 +1,411 @@
+[
+ {
+  "page": "menu",
+  "key": "Start",
+  "verdict": "PASS"
+ },
+ {
+  "page": "menu",
+  "key": "Dashboard",
+  "verdict": "PASS"
+ },
+ {
+  "page": "menu",
+  "key": "Inspections",
+  "verdict": "PASS"
+ },
+ {
+  "page": "menu",
+  "key": "Corrective actions",
+  "verdict": "PASS"
+ },
+ {
+  "page": "menu",
+  "key": "Penalties",
+  "verdict": "PASS"
+ },
+ {
+  "page": "menu",
+  "key": "Establishments",
+  "verdict": "PASS"
+ },
+ {
+  "page": "menu",
+  "key": "Conflicts of interest",
+  "verdict": "PASS"
+ },
+ {
+  "page": "menu",
+  "key": "Laboratory",
+  "verdict": "PASS"
+ },
+ {
+  "page": "Core.Establishment_Overview",
+  "key": "btnNewEstablishment|New establishment",
+  "text": "New establishment",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Core.Establishment_Overview",
+  "key": "establishmentGridSearch|",
+  "text": "",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Core.Establishment_Overview",
+  "key": "districtFilter|",
+  "text": "",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Core.Establishment_Overview",
+  "key": "establishmentGrid|",
+  "text": "E-004",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Core.Conflict_Overview",
+  "key": "btnDeclareAConflict|Declare a conflict",
+  "text": "Declare a conflict",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Core.Conflict_Overview",
+  "key": "conflictGridSearch|",
+  "text": "",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Core.Holiday_Overview",
+  "key": "(page)",
+  "verdict": "NO ACCESS"
+ },
+ {
+  "page": "Core.Admin_Settings",
+  "key": "(page)",
+  "verdict": "NO ACCESS"
+ },
+ {
+  "page": "Core.Audit_Overview",
+  "key": "(page)",
+  "verdict": "NO ACCESS"
+ },
+ {
+  "page": "Inspections.Inspection_Overview",
+  "key": "btnPlanInspection|Plan inspection",
+  "text": "Plan inspection",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Inspections.Inspection_Overview",
+  "key": "fromBox|Show date picker",
+  "text": "Show date picker",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Inspections.Inspection_Overview",
+  "key": "toBox|Show date picker",
+  "text": "Show date picker",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Inspections.Inspection_Overview",
+  "key": "exportCsv|Export CSV",
+  "text": "Export CSV",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "request"
+ },
+ {
+  "page": "Inspections.Inspection_Overview",
+  "key": "inspectionGridSearch|",
+  "text": "",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Inspections.Inspection_Overview",
+  "key": "inspectorFilter|",
+  "text": "",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Inspections.Inspection_Overview",
+  "key": "inspectionGrid|",
+  "text": "I-0010",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Inspections.Action_Overview",
+  "key": "actionGridSearch|",
+  "text": "",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Inspections.Action_Overview",
+  "key": "actionGrid|",
+  "text": "A-0008",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Inspections.Checklist_Overview",
+  "key": "(page)",
+  "verdict": "NO ACCESS"
+ },
+ {
+  "page": "Inspections.LabLog_Overview",
+  "key": "btnSynchroniseWithLaboratory|Synchronise with laboratory",
+  "text": "Synchronise with laboratory",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Inspections.LabLog_Overview",
+  "key": "logGridSearch|",
+  "text": "",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Inspections.MyEstablishments",
+  "key": "(page)",
+  "verdict": "NO ACCESS"
+ },
+ {
+  "page": "Enforcement.Home",
+  "key": "submitted|",
+  "text": "23 Dec 2026 15:00:00",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Enforcement.Dashboard",
+  "key": "(page)",
+  "verdict": "NO ACCESS"
+ },
+ {
+  "page": "Enforcement.DailyProcessing",
+  "key": "(page)",
+  "verdict": "NO ACCESS"
+ },
+ {
+  "page": "Enforcement.Penalty_Overview",
+  "key": "penaltyGridSearch|",
+  "text": "",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Enforcement.Penalty_Overview",
+  "key": "penaltyGrid|",
+  "text": "P-0003",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Core.Establishment_Edit",
+  "key": "|×",
+  "text": "×",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Core.Establishment_Edit",
+  "key": "btnSave|Save",
+  "text": "Save",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Core.Establishment_Edit",
+  "key": "btnCancel|Cancel",
+  "text": "Cancel",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Core.Establishment_View",
+  "key": "btnBack|Back",
+  "text": "Back",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Core.Establishment_View",
+  "key": "btnChange|Change",
+  "text": "Change",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Core.Establishment_View",
+  "key": "planHere|Plan inspection",
+  "text": "Plan inspection",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Core.Establishment_View",
+  "key": "inspections|",
+  "text": "I-0007",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Enforcement.Penalty_View",
+  "key": "btnBack|Back",
+  "text": "Back",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Inspections.Action_View",
+  "key": "btnBack|Back",
+  "text": "Back",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Inspections.Checklist_View",
+  "key": "(page)",
+  "verdict": "NOT REACHED",
+  "why": "locator.click: Timeout 4000ms exceeded."
+ },
+ {
+  "page": "Inspections.Inspection_Plan",
+  "key": "|×",
+  "text": "×",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Inspections.Inspection_Plan",
+  "key": "plannedBox|Show date picker",
+  "text": "Show date picker",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Inspections.Inspection_Plan",
+  "key": "btnSave|Save",
+  "text": "Save",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Inspections.Inspection_Plan",
+  "key": "btnCancel|Cancel",
+  "text": "Cancel",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Inspections.Inspection_View",
+  "key": "btnBack|Back",
+  "text": "Back",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Inspections.Inspection_View",
+  "key": "actionGrid|",
+  "text": "A-0008",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Inspections.Inspection_View",
+  "key": "penalty|",
+  "text": "P-0003",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Inspections.Reason_Popup",
+  "key": "|×",
+  "text": "×",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Inspections.Reason_Popup",
+  "key": "btnConfirm|Confirm",
+  "text": "Confirm",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Inspections.Reason_Popup",
+  "key": "btnCancel|Cancel",
+  "text": "Cancel",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Inspections.Sample_View",
+  "key": "btnBack|Back",
+  "text": "Back",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Inspections.Sample_View",
+  "key": "btnSynchroniseWithLaboratory|Synchronise with laboratory",
+  "text": "Synchronise with laboratory",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ }
+]

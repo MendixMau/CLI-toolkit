@@ -440,3 +440,34 @@
 {"t":"2026-12-24T19:00:31.940Z","row":"T-03","scenario":"T-03","step":"remove","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-03-T-03-remove-pass.png","defect":""}
 {"t":"2026-12-24T19:00:31.946Z","note":"journey-time","id":"T-03","ms":21371,"lane":"L1","kept":true}
 {"t":"2026-12-24T19:00:42.057Z","row":"T-05","scenario":"T-05","step":"holiday add, twice, remove","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-05-T-05-holiday add, twice, remove-pass.png","defect":""}
+{"t":"2026-12-24T19:00:50.076Z","row":"T-05","scenario":"T-05","step":"no working day for planning","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-05-T-05-no working day for planning-pass.png","defect":""}
+{"t":"2026-12-24T19:00:50.489Z","row":"T-05","scenario":"T-05","step":"remove","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-05-T-05-remove-pass.png","defect":""}
+{"t":"2026-12-24T19:00:53.592Z","row":"T-05","scenario":"T-05","step":"limits","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-05-T-05-limits-pass.png","defect":""}
+{"t":"2026-12-24T19:00:57.928Z","row":"T-05","scenario":"T-05","step":"stale settings refused","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-05-T-05-stale settings refused-pass.png","defect":""}
+{"t":"2026-12-24T19:01:04.756Z","row":"T-05","scenario":"T-05","step":"auditor reads only","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-05-T-05-auditor reads only-pass.png","defect":""}
+{"t":"2026-12-24T19:01:04.778Z","note":"journey-time","id":"T-05","ms":32831,"lane":"T1","kept":true}
+{"t":"2026-12-24T19:01:33.423Z","row":"T-06","scenario":"T-06","step":"filters","result":"FAIL","evidence":"docs/progress/snapshots/scenarios/T-06-T-06-filters-fail.png","defect":"kind filter"}
+{"t":"2026-12-24T19:01:35.046Z","row":"T-06","scenario":"T-06","step":"newest first","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-06-T-06-newest first-pass.png","defect":""}
+{"t":"2026-12-24T19:01:43.089Z","row":"T-06","scenario":"T-06","step":"administrator sees no inspection lines","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-06-T-06-administrator sees no inspection lines-pass.png","defect":""}
+{"t":"2026-12-24T19:01:43.093Z","note":"journey-time","id":"T-06","ms":38315,"lane":"T1","kept":true}
+{"t":"2026-12-24T19:01:43.094Z","note":"session budget 5 reached: signing out idle contact.quinn to sign in lead.celia"}
+{"t":"2026-12-24T19:01:44.577Z","note":"sign-out: the session of contact.quinn had already ended"}
+{"t":"2026-12-24T19:01:57.371Z","note":"session budget 5 reached: signing out idle admin.zeno to sign in inspector.yuna"}
+{"t":"2026-12-24T19:02:10.907Z","note":"session budget 5 reached: signing out idle lead.amara to sign in lead.dario"}
+{"t":"2026-12-24T19:02:12.383Z","note":"sign-out: the session of lead.amara had already ended"}
+{"t":"2026-12-24T19:02:29.019Z","row":"T-38","scenario":"T-38","step":"two leads approve at once","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-38-T-38-two leads approve at once-pass.png","defect":""}
+{"t":"2026-12-24T19:02:45.688Z","row":"T-38","scenario":"T-38","step":"double press plans one","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-38-T-38-double press plans one-pass.png","defect":""}
+{"t":"2026-12-24T19:02:45.688Z","note":"session budget 5 reached: signing out idle auditor.viktor to sign in auditor.selma"}
+{"t":"2026-12-24T19:02:47.203Z","note":"sign-out: the session of auditor.viktor had already ended"}
+{"t":"2026-12-24T19:02:53.541Z","row":"T-38","scenario":"T-38","step":"one line each","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-38-T-38-one line each-pass.png","defect":""}
+{"t":"2026-12-24T19:03:24.519Z","row":"T-38","scenario":"T-38","step":"hand in twice","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-38-T-38-hand in twice-pass.png","defect":""}
+{"t":"2026-12-24T19:03:49.654Z","row":"T-38","scenario":"T-38","step":"hand in twice, rejected","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-38-T-38-hand in twice, rejected-pass.png","defect":""}
+{"t":"2026-12-24T19:03:58.744Z","row":"T-38","scenario":"T-38","step":"double press saves one sample","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-38-T-38-double press saves one sample-pass.png","defect":""}
+{"t":"2026-12-24T19:04:09.438Z","row":"T-38","scenario":"T-38","step":"double press saves one establishment","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-38-T-38-double press saves one establishment-pass.png","defect":""}
+{"t":"2026-12-24T19:04:09.446Z","note":"journey-time","id":"T-38","ms":146352,"lane":"T1","kept":true}
+{"t":"2026-12-24T19:04:11.211Z","note":"sign-out: the session of admin.wanda had already ended"}
+{"t":"2026-12-24T19:04:11.330Z","note":"sign-out: the session of auditor.selma had already ended"}
+{"t":"2026-12-24T19:04:11.350Z","note":"sign-out: the session of lead.dario had already ended"}
+{"t":"2026-12-24T19:04:14.237Z","note":"journeys-run done","wall_ms":241182,"pass":19,"fail":1,"peak_sessions":5,"budget":5}
+{"t":"2026-12-24T19:16:22.883Z","note":"sign-out: the session of legal.fenna had already ended"}
+{"t":"2026-12-24T19:18:40.106Z","note":"sign-out: the session of contact.petra had already ended"}

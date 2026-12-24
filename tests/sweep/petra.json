@@ -1,0 +1,194 @@
+[
+ {
+  "page": "menu",
+  "key": "My establishments",
+  "verdict": "PASS"
+ },
+ {
+  "page": "menu",
+  "key": "Corrective actions",
+  "verdict": "PASS"
+ },
+ {
+  "page": "menu",
+  "key": "Penalties",
+  "verdict": "PASS"
+ },
+ {
+  "page": "Core.Establishment_Overview",
+  "key": "(page)",
+  "verdict": "NO ACCESS"
+ },
+ {
+  "page": "Core.Conflict_Overview",
+  "key": "(page)",
+  "verdict": "NO ACCESS"
+ },
+ {
+  "page": "Core.Holiday_Overview",
+  "key": "(page)",
+  "verdict": "NO ACCESS"
+ },
+ {
+  "page": "Core.Admin_Settings",
+  "key": "(page)",
+  "verdict": "NO ACCESS"
+ },
+ {
+  "page": "Core.Audit_Overview",
+  "key": "(page)",
+  "verdict": "NO ACCESS"
+ },
+ {
+  "page": "Inspections.Inspection_Overview",
+  "key": "(page)",
+  "verdict": "NO ACCESS"
+ },
+ {
+  "page": "Inspections.Action_Overview",
+  "key": "actionGridSearch|",
+  "text": "",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Inspections.Action_Overview",
+  "key": "actionGrid|",
+  "text": "A-0001",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Inspections.Checklist_Overview",
+  "key": "(page)",
+  "verdict": "NO ACCESS"
+ },
+ {
+  "page": "Inspections.LabLog_Overview",
+  "key": "(page)",
+  "verdict": "NO ACCESS"
+ },
+ {
+  "page": "Inspections.MyEstablishments",
+  "key": "spRow|",
+  "text": "A-0002 Chilled food is kept at a safe te",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Inspections.MyEstablishments",
+  "key": "spRow2|",
+  "text": "I-0004 of 04 Dec 2026",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Inspections.MyEstablishments",
+  "key": "spRow3|",
+  "text": "P-0001: EUR 600",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Enforcement.Home",
+  "key": "(page)",
+  "verdict": "NO ACCESS"
+ },
+ {
+  "page": "Enforcement.Dashboard",
+  "key": "(page)",
+  "verdict": "NO ACCESS"
+ },
+ {
+  "page": "Enforcement.DailyProcessing",
+  "key": "(page)",
+  "verdict": "NO ACCESS"
+ },
+ {
+  "page": "Enforcement.Penalty_Overview",
+  "key": "penaltyGridSearch|",
+  "text": "",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Enforcement.Penalty_Overview",
+  "key": "penaltyGrid|",
+  "text": "P-0003",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Core.Establishment_View",
+  "key": "(page)",
+  "verdict": "NOT REACHED",
+  "why": "locator.click: Timeout 4000ms exceeded."
+ },
+ {
+  "page": "Enforcement.Penalty_View",
+  "key": "btnBack|Back",
+  "text": "Back",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Inspections.Action_View",
+  "key": "btnBack|Back",
+  "text": "Back",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Inspections.Extension_Ask",
+  "key": "|×",
+  "text": "×",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Inspections.Extension_Ask",
+  "key": "deadlineBox|Show date picker",
+  "text": "Show date picker",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Inspections.Extension_Ask",
+  "key": "btnSendRequest|Send request",
+  "text": "Send request",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page+request"
+ },
+ {
+  "page": "Inspections.Extension_Ask",
+  "key": "btnCancel|Cancel",
+  "text": "Cancel",
+  "disabled": false,
+  "verdict": "PASS",
+  "why": "page"
+ },
+ {
+  "page": "Inspections.Checklist_View",
+  "key": "(page)",
+  "verdict": "NOT REACHED",
+  "why": "locator.click: Timeout 4000ms exceeded."
+ },
+ {
+  "page": "Inspections.Inspection_View",
+  "key": "(page)",
+  "verdict": "NOT REACHED",
+  "why": "locator.click: Timeout 4000ms exceeded."
+ }
+]
