@@ -71,6 +71,14 @@ Wireframes frozen: a726f3b
 | 3 | ✋ Design direction: calm enterprise per README.md; own light design system design/ds.css, no dark mode, no brand guideline supplied | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:59:46Z; rejected: Atlas defaults. Cost if wrong: low, tokens only |
 | 3 | Accessibility target: WCAG AA contrast, labels and focus; nobody supplied a standard | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:59:46Z; rejected: no target. Cost if wrong: low |
 | 4 | ✋ Build plan: 28 BUILD rows for 50 use cases, order Platform, Weblogs, Entries, Reader, Planet; done = every acceptance criterion tested and LOOK without P1 or P2; target run/start.sh with the built-in database | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T18:03:21Z; rejected: one row per page (47). Cost if wrong: low |
+| 5 | Unlicensed runtime, six sessions: sessions of closed browsers end after 13 seconds and the longest waiting visitor makes room when a seventh person comes; a signed-in user with an open page is never ended | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T20:56:21Z; rejected: the default of ten minutes, which locks people out. Cost if wrong: low, a licence removes the limit |
+| 5 | No warning on leaving the editor with unsaved text; no tag suggestions while typing | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T20:56:21Z; rejected: a script around the client. Cost if wrong: medium for the warning, low for the suggestions; both are named in the final report |
+| 5 | Preview of an entry is not built: it belongs to the public rendering that scope section 4.4 leaves out | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T20:56:21Z; rejected: a draft view for editors. Cost if wrong: medium |
+| 4 | Judge rubric against the spec, three conflicts: (1) the rubric calls anonymous access to business entities a P1, the spec asks for a public site: visitors read only published entries and approved comments; (2) the rubric wants a package without demo accounts, run/start.sh must give an app with demo data: the accounts come from the first start and the package itself has no built-in password; (3) the rubric looks at 390 pixels on every page, sources/README.md sets the management pages at 1280: they must work at 390 without loss, not look the same | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T20:56:21Z; rejected: following the rubric over the sources. Cost if wrong: low |
+
+Rubric vs spec: 6 of 6 aspects compared, 3 conflicts
+
+Skeleton proven 2026-12-24: 7 of 7 steps, docs/skeleton-proof.md
 
 ## Change log
 

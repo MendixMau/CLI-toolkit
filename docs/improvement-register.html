@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<!-- generated-by: mxcli-project-toolkit/project-bin/render-improvement-register.sh -->
+<title>ham-toolkit — Improvement Register</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f8fafc; color: #1e293b; padding: 32px 40px; }
+  h1 { font-size: 22px; margin-bottom: 4px; }
+  h2 { font-size: 15px; margin: 28px 0 8px; }
+  .banner { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 20px; max-width: 1200px; }
+  .subtitle { color: #64748b; font-size: 13px; margin-bottom: 16px; }
+  table { border-collapse: collapse; width: 100%; max-width: 1200px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; }
+  th, td { text-align: left; padding: 8px 12px; font-size: 13px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+  th { background: #1e293b; color: #e2e8f0; font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+  .counts { display: flex; gap: 24px; flex-wrap: wrap; }
+  .counts table { width: auto; min-width: 220px; }
+  .status { font-weight: 700; padding: 2px 10px; border-radius: 999px; font-size: 11px; display: inline-block; white-space: nowrap; }
+  .closed { background: #dcfce7; color: #166534; }
+  .open   { background: #ffedd5; color: #9a3412; }
+  .warn   { background: #fee2e2; color: #991b1b; }
+  .bar    { display: inline-block; height: 10px; background: #94a3b8; vertical-align: middle; border-radius: 2px; }
+  .bar.c  { background: #16a34a; }
+  .muted  { color: #64748b; font-size: 12px; }
+  .footer { margin-top: 20px; font-size: 11px; color: #94a3b8; max-width: 1200px; }
+  code { background: #f1f5f9; padding: 1px 4px; border-radius: 3px; font-size: 12px; }
+</style>
+</head>
+<body>
+<h1>ham-toolkit — Improvement Register</h1>
+<div class="subtitle">The across-runs findings view (skills/improvement-register.md). This page counts and displays; the judgement — what counts as a finding, when one may close, what a recurring class means — stays in the skill.</div>
+<div class="banner"><b>Generated from docs/improvement-register.md — do not edit; regenerate after the register changes.</b> Generated 2026-12-24 21:07 UTC by bin/render-improvement-register.sh.</div>
+<h2>Counts — 27 finding(s) parsed</h2>
+<div class="counts">
+<table><tr><th>Disposition read</th><th>Count</th></tr>
+<tr><td><span class="status open">OPEN</span></td><td>4</td></tr>
+<tr><td><span class="status closed">CLOSED</span></td><td>23</td></tr>
+</table>
+<table><tr><th>Severity</th><th>Count</th></tr>
+<tr><td>P2</td><td>14</td></tr>
+<tr><td>P3</td><td>10</td></tr>
+<tr><td>P1</td><td>3</td></tr>
+</table>
+<table><tr><th>Defect class</th><th>Count</th></tr>
+<tr><td>design</td><td>27</td></tr>
+</table>
+</div>
+<div class="muted" style="margin-top:8px;max-width:1200px;">“Closed” here is the skill's own trend grep — a disposition containing <i>fixed</i> or <i>resolved</i> — not a verdict; the raw disposition text is in the table below. The trend read itself (3+ rows in one defect class is a process finding) is performed per the skill, not by this page.</div>
+<h2>Trend — opened vs closed over time</h2>
+<table><tr><th>Date</th><th>Opened</th><th>Closed (read)</th><th>Cumulative open</th><th></th></tr>
+<tr><td>2026-12-24</td><td>27</td><td>23</td><td>4</td><td><span class="bar" style="width:140px"></span> <span class="bar c" style="width:119px"></span></td></tr>
+</table>
+<div class="muted" style="margin-top:6px;">A row is counted “closed” on its own (opening) date when its disposition already reads fixed/resolved — the register is append-only, so a later fix arrives as a new row, which is when the close shows up here.</div>
+<h2>Findings — all 27 row(s)</h2>
+<table><tr><th>Id</th><th>Date</th><th>Module/Cluster</th><th>Source pass</th><th>Defect class</th><th>Severity</th><th>Finding</th><th>Disposition</th></tr>
+<tr><td>1</td><td>2026-12-24</td><td>Weblogs</td><td>design/ui-reviews/prototype-look-2026-12-24.html</td><td>design</td><td>P1</td><td>Members: roles drawn as plain text; build a choice Admin, Author, Limited, Remove per row with one Save</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: row 11-weblogs, Members page, journey T-15</span></td></tr>
+<tr><td>2</td><td>2026-12-24</td><td>Entries</td><td>design/ui-reviews/prototype-look-2026-12-24.html</td><td>design</td><td>P1</td><td>EntryEdit shows no Submit for review for a Limited member</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: row 21-entries, journey T-42</span></td></tr>
+<tr><td>3</td><td>2026-12-24</td><td>Platform</td><td>design/ui-reviews/prototype-look-2026-12-24.html</td><td>design</td><td>P1</td><td>Administration links, pinned box, side menu and card actions must follow the role; no Resign for the only Admin</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: rows 04, 11, 21; journeys T-11, T-17, T-41</span></td></tr>
+<tr><td>4</td><td>2026-12-24</td><td>app-wide</td><td>design/ui-reviews/prototype-look-2026-12-24.html</td><td>design</td><td>P2</td><td>Every delete and remove asks for confirmation</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: confirm! on every delete and remove; journeys T-45, T-82, T-91, T-112</span></td></tr>
+<tr><td>5</td><td>2026-12-24</td><td>app-wide</td><td>design/ui-reviews/prototype-look-2026-12-24.html</td><td>design</td><td>P2</td><td>Radio buttons stand beside their labels</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: theme</span></td></tr>
+<tr><td>6</td><td>2026-12-24</td><td>Reader</td><td>design/ui-reviews/prototype-look-2026-12-24.html</td><td>design</td><td>P2</td><td>EntryView: build the real closed state, not the designer note</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: row 30-reader, journey T-61</span></td></tr>
+<tr><td>7</td><td>2026-12-24</td><td>Entries</td><td>design/ui-reviews/prototype-look-2026-12-24.html</td><td>design</td><td>P2</td><td>EntryEdit: Preview button, toolbar directly above the text, time empty while the date is empty</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed except Preview: preview is out of scope (KB_entries section 2); row 21-entries</span></td></tr>
+<tr><td>8</td><td>2026-12-24</td><td>Reader</td><td>design/ui-reviews/prototype-look-2026-12-24.html</td><td>design</td><td>P2</td><td>Home lists all active weblogs and hot weblogs; page size from the settings; blogroll entries are links; list links 44 px high at 390</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: row 30-reader, journeys T-71, T-72, T-76</span></td></tr>
+<tr><td>9</td><td>2026-12-24</td><td>Entries</td><td>design/ui-reviews/fast-look/all-20261224-200832/Entries/VERDICTS.md</td><td>design</td><td>P2</td><td>Entries: Sort by cut to Update ti...</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: row 43</span></td></tr>
+<tr><td>10</td><td>2026-12-24</td><td>Entries</td><td>design/ui-reviews/fast-look/all-20261224-201526/Entries/VERDICTS.md</td><td>design</td><td>P2</td><td>EntryEdit: address broken in the middle of a word</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: row 44</span></td></tr>
+<tr><td>11</td><td>2026-12-24</td><td>Entries</td><td>design/ui-reviews/fast-look/all-20261224-200832/Entries/VERDICTS.md</td><td>design</td><td>P2</td><td>Date pickers in another format than the page (5 pages)</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: row 43</span></td></tr>
+<tr><td>12</td><td>2026-12-24</td><td>Reader</td><td>design/ui-reviews/fast-look/all-20261224-200832/Reader/VERDICTS.md</td><td>design</td><td>P2</td><td>ScheduledTasks: buttons glued to the sentence</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: row 43 theme</span></td></tr>
+<tr><td>13</td><td>2026-12-24</td><td>Platform</td><td>design/ui-reviews/fast-look/all-20261224-200832/Platform/VERDICTS.md</td><td>design</td><td>P2</td><td>WouldBeSent: message text cut to one letter, later an address broken in the To column</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: rows 43, 44 theme</span></td></tr>
+<tr><td>14</td><td>2026-12-24</td><td>Platform</td><td>design/ui-reviews/fast-look/all-20261224-200832/Platform/VERDICTS.md</td><td>design</td><td>P2</td><td>Short name of the site not shown in the bar</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: row 43</span></td></tr>
+<tr><td>15</td><td>2026-12-24</td><td>Weblogs</td><td>design/ui-reviews/fast-look/all-20261224-200832/Weblogs/VERDICTS.md</td><td>design</td><td>P2</td><td>BookmarksImport: hint and label run together</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: row 43 theme</span></td></tr>
+<tr><td>16</td><td>2026-12-24</td><td>Weblogs</td><td>design/ui-reviews/fast-look/all-20261224-200832/Weblogs/VERDICTS.md</td><td>design</td><td>P2</td><td>WeblogRemove at 390: buttons cut off</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: row 43 theme</span></td></tr>
+<tr><td>17</td><td>2026-12-24</td><td>theme.login</td><td>design/ui-reviews/fast-look/all-20261224-200832</td><td>design</td><td>P2</td><td>No Register on the sign-in page</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: row 43</span></td></tr>
+<tr><td>18</td><td>2026-12-24</td><td>app-wide</td><td>design/ui-reviews/fast-look/all-20261224-200832</td><td>design</td><td>P3</td><td>Required fields without a mark</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: row 43 theme</span></td></tr>
+<tr><td>19</td><td>2026-12-24</td><td>Entries</td><td>design/ui-reviews/fast-look/all-20261224-200832/Entries/VERDICTS.md</td><td>design</td><td>P3</td><td>Phone width: Save and Cancel of the media dialog below the edge, reached by scrolling</td><td><span class="status open">OPEN</span> <span class="muted">accepted: this page is used from 1280 pixels (sources/README.md, design answers)</span></td></tr>
+<tr><td>20</td><td>2026-12-24</td><td>Reader</td><td>design/ui-reviews/fast-look/all-20261224-200832/Reader/VERDICTS.md</td><td>design</td><td>P3</td><td>ScheduledTasks: three cards where the wireframe has one table</td><td><span class="status open">OPEN</span> <span class="muted">accepted: same facts and actions</span></td></tr>
+<tr><td>21</td><td>2026-12-24</td><td>Entries</td><td>design/ui-reviews/fast-look/all-20261224-201526/Entries/VERDICTS.md</td><td>design</td><td>P3</td><td>Comments: Delete alone on a second line in each row; labels Text and Move the contents to; category filter without Any; long column title</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: row 46</span></td></tr>
+<tr><td>22</td><td>2026-12-24</td><td>Entries</td><td>design/ui-reviews/fast-look/all-20261224-201526/Entries/VERDICTS.md</td><td>design</td><td>P3</td><td>Phone width: published and updated dates without a label; list lines under intro sentences too tight</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: row 46 theme</span></td></tr>
+<tr><td>23</td><td>2026-12-24</td><td>Reader</td><td>design/ui-reviews/fast-look/all-20261224-201526/Reader/VERDICTS.md</td><td>design</td><td>P3</td><td>Search boxes say only Search; Older; search button not primary; answer box starts with 0; ping queue card does not say that it never runs by itself</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: row 46</span></td></tr>
+<tr><td>24</td><td>2026-12-24</td><td>Planet</td><td>design/ui-reviews/fast-look/all-20261224-201526/Planet/VERDICTS.md</td><td>design</td><td>P3</td><td>Edit and Delete stacked in the row</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: row 46 theme</span></td></tr>
+<tr><td>25</td><td>2026-12-24</td><td>Platform</td><td>design/ui-reviews/fast-look/all-20261224-201526/Platform/VERDICTS.md</td><td>design</td><td>P3</td><td>User without weblogs: a bare No items found; phone width: From and To without a name</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: row 46 theme</span></td></tr>
+<tr><td>26</td><td>2026-12-24</td><td>Entries</td><td>design/ui-reviews/fast-look/all-20261224-201526/Entries/VERDICTS.md</td><td>design</td><td>P3</td><td>File name as the title of the media dialog; size in KB; select box beside the name</td><td><span class="status open">OPEN</span> <span class="muted">accepted: same facts and actions, the page is used from 1280 pixels</span></td></tr>
+<tr><td>27</td><td>2026-12-24</td><td>Weblogs</td><td>design/ui-reviews/fast-look/all-20261224-201526/Weblogs/VERDICTS.md</td><td>design</td><td>P3</td><td>The list of users to invite offers someone who is already a member</td><td><span class="status open">OPEN</span> <span class="muted">accepted: as in the source; sending is refused with a message</span></td></tr>
+</table>
+<div class="footer">
+Rendered from <code>docs/improvement-register.md</code>. The register is append-only and stays the authority —
+this page is a disposable render. Regenerate: <code>bin/render-improvement-register.sh</code>.
+</div>
+</body>
+</html>

@@ -1,6 +1,6 @@
 // The integrity cases the pack cannot replay by itself: requests of visitors, requests with a password or a one-time key, races and the three invariants.
 // Each write is done once on its page, the same request is sent again, and what an administrator sees is counted before and after.
-const w = require('./w.js'); const { go, fill, val, click, rows, row, text, err, box, radio, login, logout, guest, wait, makeUser, makeWeblog, mails } = w; const { write } = require('./j/entries.js');
+const w = require('./w.js'); const { go, fill, val, click, rows, row, text, err, box, radio, login, logout, guest, wait, makeUser, makeWeblog, mails } = w; const { write } = require('./j/entries.js'); const { set } = require('./j/platform.js');
 const id = s => w.uniq(s).toLowerCase().replace(/[^a-z0-9]/g, ''); const m = (h, x) => 'manage/' + h + '/' + x;
 module.exports = async (I, ctx) => {
   // the runtime has six seats: the pack's other sessions step aside meanwhile
@@ -15,7 +15,8 @@ module.exports = async (I, ctx) => {
   const g = await guest(), v = g.page; const comments = async () => { await go(p, m(h, 'comments')); return [(await rows(p, 'commentList')).length, await sent()]; };
   await twice(v, 'Reader.ACT_Comment_Post', async () => { await go(v, `entry/${h}/once-post`); const s = (await text(v, 'questionText')).match(/(\d+)\s*\+\s*(\d+)/); await fill(v, 'commentEmailInput', 'i@example.net'); await fill(v, 'commentTextInput', 'Once'); await fill(v, 'commentAnswerInput', +s[1] + +s[2]); await click(v, 'commentButton'); }, comments);
   const u = id('iu'); const users = async () => { await go(p, 'admin/users'); await fill(p, 'searchInput', 'iu'); await click(p, 'filterButton'); return rows(p, 'userList'); };
-  await twice(v, 'Platform.ACT_Register_Save', async () => { await go(v, 'register'); for (const [x, y] of [['userNameInput', u], ['screenNameInput', 'I'], ['fullNameInput', 'I'], ['emailInput', u + '@example.org'], ['passwordInput', w.PW], ['confirmInput', w.PW]]) await fill(v, x, y); await click(v, 'registerButton'); }, users); await g.close();
+  const old = (await set(p, { RegistrationEnabledBox: true, EmailActivationBox: false })).before;
+  await twice(v, 'Platform.ACT_Register_Save', async () => { await go(v, 'register'); for (const [x, y] of [['userNameInput', u], ['screenNameInput', 'I'], ['fullNameInput', 'I'], ['emailInput', u + '@example.org'], ['passwordInput', w.PW], ['confirmInput', w.PW]]) await fill(v, x, y); await click(v, 'registerButton'); }, users); await set(p, old); await g.close();
   await twice(q, 'Platform.ACT_UserAdmin_Save', () => makeUser(q, u + 'b'), users);
   await twice(q, 'Platform.ACT_Profile_Save', async () => { await go(q, 'profile'); await click(q, 'saveButton'); await box(q); }, users);
   await twice(q, 'Entries.ACT_Entry_Delete', async () => { await go(q, m(h, 'entry/once-draft')); await click(q, 'deleteButton'); await box(q, 'Delete'); await box(q); }, entries);

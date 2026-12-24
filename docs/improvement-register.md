@@ -10,15 +10,22 @@
 | 2026-12-24 | Reader | design/ui-reviews/prototype-look-2026-12-24.html | design | P2 | EntryView: build the real closed state, not the designer note | fixed: row 30-reader, journey T-61 |
 | 2026-12-24 | Entries | design/ui-reviews/prototype-look-2026-12-24.html | design | P2 | EntryEdit: Preview button, toolbar directly above the text, time empty while the date is empty | fixed except Preview: preview is out of scope (KB_entries section 2); row 21-entries |
 | 2026-12-24 | Reader | design/ui-reviews/prototype-look-2026-12-24.html | design | P2 | Home lists all active weblogs and hot weblogs; page size from the settings; blogroll entries are links; list links 44 px high at 390 | fixed: row 30-reader, journeys T-71, T-72, T-76 |
-| 2026-12-24 | Entries | design/ui-reviews/ui-review-2026-12-24.html | design | P2 | Entries: Sort by cut to Update ti... | fixed: row 43 |
-| 2026-12-24 | Entries | design/ui-reviews/ui-review-2026-12-24.html | design | P2 | EntryEdit: address broken in the middle of a word | fixed: row 44 |
-| 2026-12-24 | Entries | design/ui-reviews/ui-review-2026-12-24.html | design | P2 | Date pickers in another format than the page (5 pages) | fixed: row 43 |
-| 2026-12-24 | Reader | design/ui-reviews/ui-review-2026-12-24.html | design | P2 | ScheduledTasks: buttons glued to the sentence | fixed: row 43 theme |
-| 2026-12-24 | Platform | design/ui-reviews/ui-review-2026-12-24.html | design | P2 | WouldBeSent: message text cut to one letter, later an address broken in the To column | fixed: rows 43, 44 theme |
-| 2026-12-24 | Platform | design/ui-reviews/ui-review-2026-12-24.html | design | P2 | Short name of the site not shown in the bar | fixed: row 43 |
-| 2026-12-24 | Weblogs | design/ui-reviews/ui-review-2026-12-24.html | design | P2 | BookmarksImport: hint and label run together | fixed: row 43 theme |
-| 2026-12-24 | Weblogs | design/ui-reviews/ui-review-2026-12-24.html | design | P2 | WeblogRemove at 390: buttons cut off | fixed: row 43 theme |
-| 2026-12-24 | theme.login | design/ui-reviews/ui-review-2026-12-24.html | design | P2 | No Register on the sign-in page | fixed: row 43 |
-| 2026-12-24 | app-wide | design/ui-reviews/ui-review-2026-12-24.html | design | P3 | Required fields without a mark | fixed: row 43 theme |
-| 2026-12-24 | Entries | design/ui-reviews/ui-review-2026-12-24.html | design | P3 | Phone width: Save and Cancel of the media dialog below the edge, reached by scrolling | accepted: this page is used from 1280 pixels (sources/README.md, design answers) |
-| 2026-12-24 | Reader | design/ui-reviews/ui-review-2026-12-24.html | design | P3 | ScheduledTasks: three cards where the wireframe has one table | accepted: same facts and actions |
+| 2026-12-24 | Entries | design/ui-reviews/fast-look/all-20261224-200832/Entries/VERDICTS.md | design | P2 | Entries: Sort by cut to Update ti... | fixed: row 43 |
+| 2026-12-24 | Entries | design/ui-reviews/fast-look/all-20261224-201526/Entries/VERDICTS.md | design | P2 | EntryEdit: address broken in the middle of a word | fixed: row 44 |
+| 2026-12-24 | Entries | design/ui-reviews/fast-look/all-20261224-200832/Entries/VERDICTS.md | design | P2 | Date pickers in another format than the page (5 pages) | fixed: row 43 |
+| 2026-12-24 | Reader | design/ui-reviews/fast-look/all-20261224-200832/Reader/VERDICTS.md | design | P2 | ScheduledTasks: buttons glued to the sentence | fixed: row 43 theme |
+| 2026-12-24 | Platform | design/ui-reviews/fast-look/all-20261224-200832/Platform/VERDICTS.md | design | P2 | WouldBeSent: message text cut to one letter, later an address broken in the To column | fixed: rows 43, 44 theme |
+| 2026-12-24 | Platform | design/ui-reviews/fast-look/all-20261224-200832/Platform/VERDICTS.md | design | P2 | Short name of the site not shown in the bar | fixed: row 43 |
+| 2026-12-24 | Weblogs | design/ui-reviews/fast-look/all-20261224-200832/Weblogs/VERDICTS.md | design | P2 | BookmarksImport: hint and label run together | fixed: row 43 theme |
+| 2026-12-24 | Weblogs | design/ui-reviews/fast-look/all-20261224-200832/Weblogs/VERDICTS.md | design | P2 | WeblogRemove at 390: buttons cut off | fixed: row 43 theme |
+| 2026-12-24 | theme.login | design/ui-reviews/fast-look/all-20261224-200832 | design | P2 | No Register on the sign-in page | fixed: row 43 |
+| 2026-12-24 | app-wide | design/ui-reviews/fast-look/all-20261224-200832 | design | P3 | Required fields without a mark | fixed: row 43 theme |
+| 2026-12-24 | Entries | design/ui-reviews/fast-look/all-20261224-200832/Entries/VERDICTS.md | design | P3 | Phone width: Save and Cancel of the media dialog below the edge, reached by scrolling | accepted: this page is used from 1280 pixels (sources/README.md, design answers) |
+| 2026-12-24 | Reader | design/ui-reviews/fast-look/all-20261224-200832/Reader/VERDICTS.md | design | P3 | ScheduledTasks: three cards where the wireframe has one table | accepted: same facts and actions |
+| 2026-12-24 | Entries | design/ui-reviews/fast-look/all-20261224-201526/Entries/VERDICTS.md | design | P3 | Comments: Delete alone on a second line in each row; labels Text and Move the contents to; category filter without Any; long column title | fixed: row 46 |
+| 2026-12-24 | Entries | design/ui-reviews/fast-look/all-20261224-201526/Entries/VERDICTS.md | design | P3 | Phone width: published and updated dates without a label; list lines under intro sentences too tight | fixed: row 46 theme |
+| 2026-12-24 | Reader | design/ui-reviews/fast-look/all-20261224-201526/Reader/VERDICTS.md | design | P3 | Search boxes say only Search; Older; search button not primary; answer box starts with 0; ping queue card does not say that it never runs by itself | fixed: row 46 |
+| 2026-12-24 | Planet | design/ui-reviews/fast-look/all-20261224-201526/Planet/VERDICTS.md | design | P3 | Edit and Delete stacked in the row | fixed: row 46 theme |
+| 2026-12-24 | Platform | design/ui-reviews/fast-look/all-20261224-201526/Platform/VERDICTS.md | design | P3 | User without weblogs: a bare No items found; phone width: From and To without a name | fixed: row 46 theme |
+| 2026-12-24 | Entries | design/ui-reviews/fast-look/all-20261224-201526/Entries/VERDICTS.md | design | P3 | File name as the title of the media dialog; size in KB; select box beside the name | accepted: same facts and actions, the page is used from 1280 pixels |
+| 2026-12-24 | Weblogs | design/ui-reviews/fast-look/all-20261224-201526/Weblogs/VERDICTS.md | design | P3 | The list of users to invite offers someone who is already a member | accepted: as in the source; sending is refused with a message |
