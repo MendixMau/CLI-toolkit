@@ -115,5 +115,5 @@ body, .mx-page { background: var(--sp-canvas); }
 .loginpage-form .btn { width: 100%; background: var(--brand-primary); border-color: var(--brand-primary); color: #fff; }
 
 // menu: the highlight does not touch the words, and marks the page with a bar as in the design
-.mx-navigationtree .navbar-inner li > a { padding-left: 16px; padding-right: 12px; border-left: 4px solid transparent; border-radius: 6px; }
-.mx-navigationtree .navbar-inner li > a.active, .mx-navigationtree .navbar-inner li.active > a { border-left-color: #fff; font-weight: 700; }
+.mx-page .region-sidebar .mx-navigationtree .navbar-inner > ul > li > a { padding: 8px 12px 8px 16px !important; border: 0; border-radius: 6px; }
+.mx-page .region-sidebar .mx-navigationtree .navbar-inner > ul > li > a.active { box-shadow: inset 4px 0 0 #fff; font-weight: 700; }

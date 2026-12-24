@@ -193,7 +193,7 @@ j('T-35', null, async st => {
   let v = await as('selma'); await st('auditor gets all, audited', v, async () => { const t = await dl(v); has(t, 'I-0007'); await menu(v, 'Audit trail'); ok(await rows(v, 'CSV exported').count() >= 4, 'audit lines'); });
 });
 j('T-06', null, async st => {
-  let v = await as('viktor'), w = await as('wanda');
+  await H.made(L.uniq('Audited Cafe '), { upto: 'Planned' }); let v = await as('viktor'), w = await as('wanda');
   await st('filters', v, async () => { await menu(v, 'Audit trail'); await search(v, 'auditUserFilter', 'admin.wanda'); const t = await H.filtered(v, /20\d\d/, x => x.includes('admin.wanda')); ok(t.length > 0 && t.every(x => x.includes('admin.wanda')), 'user filter'); await search(v, 'auditUserFilter', ''); await pick(v, 'auditGridRecordKindFilter', 'Inspection').catch(async () => { await v.locator('.mx-name-auditGridRecordKindFilter').first().click(); await v.getByRole('option', { name: 'Inspection', exact: true }).click(); }); await idle(v, 900); const u = await H.filtered(v, /20\d\d/, x => x.includes('Inspection')); ok(u.length && u.every(x => x.includes('Inspection')), 'kind filter'); });
   await st('newest first', v, async () => { await v.reload(); await idle(v, 900); const t = (await rows(v, /20\d\d/).allInnerTexts()).map(x => Date.parse(x.slice(0, 20) + ' UTC')); eq(t.every((x, i) => !i || t[i - 1] >= x), true, 'order'); });
   await st('administrator sees no inspection lines', w, async () => { eq((await H.audit(w, 'I-00')).length, 0, 'inspection lines'); eq((await H.audit(w, 'A-00')).length, 0, 'action lines'); ok((await H.audit(w, 'E-0')).length > 0, 'establishment lines'); });
