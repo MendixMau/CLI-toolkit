@@ -22,6 +22,9 @@
 //   gridScroll   PROVEN    a data grid wider than its box with a NAMED column header past the edge
 //   errorText    PROVEN    visible widget error text, 'null', 'undefined'
 //   offViewport  (< 768 px) a visible leaf outside the viewport, not in a sideways scroller or the off-canvas nav
+//   escapeNav    PROVEN    (>= 768 px) Escape with no popup open closes the open sidebar; its own function, called by
+//                          bin/look-capture.js after the shot because it presses a key. Fix: theme/web/js/ham-phone-nav.js
+//                          from the UI kit (<toolkit>/bin/ui-kit.sh <project-root> --no-model), then rebuild
 //   unlabeled, reqNoMark, console, http   UNPROVEN (no positive case in either field build)
 // Producer of what it reads: the live page; consumer of its output: bin/fast-look-packet.py (flags grouped by check
 // and page) and the reviewer brief.
@@ -199,4 +202,19 @@ async function run(page, width, opts) {
   if (st.http.length) r.flags.http = [...new Set(st.http)].slice(0, 8);
   return r;
 }
-module.exports = { attach, begin, run, CHECK };
+// Presses Escape once on a page whose sidebar is open beside the content and says when the sidebar is gone after it
+// (null = fine or not applicable). The sidebar is opened again, so the next width is shot as the page loads.
+async function escapeNav(page, width) {
+  if (width < 768) return null;
+  const px = () => page.evaluate(() => new Promise(res => requestAnimationFrame(() => requestAnimationFrame(() => {
+    const e = document.querySelector('.mx-scrollcontainer-shrink > .mx-scrollcontainer-toggleable');
+    res({ open: !!e && e.parentElement.classList.contains('mx-scrollcontainer-open'), px: e ? Math.round(e.getBoundingClientRect().width) : 0,
+      dialog: !!document.querySelector('.modal-dialog') }); }))));
+  const a = await px(); if (!a.open || a.dialog) return null;
+  await page.keyboard.press('Escape');
+  const b = await px(); if (b.open) return null;
+  await page.evaluate(() => { const e = document.querySelector('.mx-scrollcontainer-shrink > .mx-scrollcontainer-toggleable');
+    const t = e && document.querySelector(`[aria-controls="${e.id}"]`); if (t) t.click(); });
+  return `Escape closes the sidebar (${a.px} px before); fix: <toolkit>/bin/ui-kit.sh <project-root> --no-model, then rebuild`;
+}
+module.exports = { attach, begin, run, escapeNav, CHECK };

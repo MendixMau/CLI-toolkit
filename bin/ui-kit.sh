@@ -7,7 +7,7 @@
 #   model  project-bin/ui-starter.scm: AppShell.App_Layout (sidebar open on desktop), AppShell.SNIP_UserBar (user + Sign
 #          out), pages on the Atlas layouts moved onto it, an icon per menu item; then (save!)
 # init-project.sh --blank runs it once (model included, before any server holds the project). Idempotent: a theme file
-# that exists is left alone (an index.html of the app's own only gains the script line); the model part makes only what
+# that exists is left alone (except an unedited older ham-phone-nav.js, which is updated; an index.html of the app's own only gains the script line); the model part makes only what
 # is missing. --no-model: theme only, e.g. while an MCP server holds the project; then send bin/ui-starter.scm through
 # apply with @@APP_TITLE@@ and @@VIA_KIT@@ (#f) substituted and its import line removed (sed ... | grep -v '^(import'; bin/row.sh body reads
 # scripts/<row>.scm only), and (save!) in its own apply only when the result's (errors) list is empty.
@@ -46,7 +46,13 @@ else cp "$KIT/_ham-ui-kit.scss" "$WEB/_ham-ui-kit.scss"; say "created theme/web/
 if grep -qE '^@import "ham-ui-kit";' "$WEB/main.scss" 2>/dev/null; then :; else
   printf '@import "ham-ui-kit";\n' >> "$WEB/main.scss"; say "main.scss imports ham-ui-kit (app partials go after it)"; fi
 mkdir -p "$WEB/js"
-if [ -e "$WEB/js/ham-phone-nav.js" ]; then :; else cp "$KIT/ham-phone-nav.js" "$WEB/js/ham-phone-nav.js"; say "created theme/web/js/ham-phone-nav.js"; fi
+# a copy nobody edited (the 2026-12 release, before the Escape guard) is refreshed; an edited one is kept, and said
+if [ -e "$WEB/js/ham-phone-nav.js" ]; then
+  if cmp -s "$KIT/ham-phone-nav.js" "$WEB/js/ham-phone-nav.js"; then :
+  elif [ "$(tr -d '\r' < "$WEB/js/ham-phone-nav.js" | cksum)" = "3229571578 1503" ]; then
+    cp "$KIT/ham-phone-nav.js" "$WEB/js/ham-phone-nav.js"; say "updated theme/web/js/ham-phone-nav.js (Escape keeps the desktop sidebar open); rebuild the app"
+  else say "keep theme/web/js/ham-phone-nav.js (differs from the toolkit copy: without its Escape block, Escape closes the desktop sidebar)"; fi
+else cp "$KIT/ham-phone-nav.js" "$WEB/js/ham-phone-nav.js"; say "created theme/web/js/ham-phone-nav.js"; fi
 if [ ! -e "$WEB/index.html" ]; then
   sed "s|@@APP_TITLE@@|$TITLE|" "$KIT/index.html" > "$WEB/index.html"; say "created theme/web/index.html (title \"$TITLE\", phone nav)"
 elif ! grep -q 'ham-phone-nav.js' "$WEB/index.html"; then

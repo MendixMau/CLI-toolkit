@@ -22,7 +22,7 @@ is named and styled correctly, and passes every mechanical class/a11y sweep — 
 when clicked, or navigates somewhere with no logic behind it.
 
 Nothing else in the toolkit catches this exhaustively:
-- The LOOK's dom-check (`look-dom-check.js`) reads layout and text, never interaction — it cannot see a click do
+- The LOOK's dom-check (`look-dom-check.js`) reads layout and text, no interaction but one Escape — it cannot see a click do
   nothing.
 - `journey-proof.md` only exercises the clicks a *declared* journey happens to walk — and by
   definition, a dead affordance is one nobody wrote a journey through, because nobody knew it was
