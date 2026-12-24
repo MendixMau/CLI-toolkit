@@ -22,7 +22,8 @@ test-judge-tools.sh|.|node judge-report.js / judge-video.js: Node on this OS, pa
 test-kickoff.sh|bin/kickoff.sh|in-place PROJECT.md edits (the sed -i / awk rewrite class)
 test-doctor-portable.sh|bin/doctor.sh|doctor process-start timing and the wrong-OS binary probe (#711, #728)
 test-case-in-subst.sh|bin/check-portability.sh|bash 3.2 parse rule (macOS /bin/bash) enforced by the portability guard
-test-status-bare-var.sh|bin/status.sh|$VAR followed by an em-dash under set -u (macOS bash 3.2 locale bug #467)'
+test-status-bare-var.sh|bin/status.sh|$VAR followed by an em-dash under set -u (macOS bash 3.2 locale bug #467)
+test-ask-check.sh|project-bin/ask-check.sh|the end-of-turn hook: finding Python, a transcript path in JSON, UTF-8 in and out'
 
 pass=0; fail=0; total=$(printf '%s\n' "$SUBSET" | grep -c .)
 while IFS='|' read -r t subj why; do
@@ -34,11 +35,11 @@ while IFS='|' read -r t subj why; do
   last=$(printf '%s\n' "$out" | grep -E 'PASS=|ok,|passed|FAIL' | tail -1)
   if [ "$rc" -eq 0 ]; then echo "PASS  $t (${dt}s) ${last}"; pass=$((pass+1))
   else
-    echo "FAIL  $t rc=$rc (${dt}s): $why"; printf '%s\n' "$out" | tail -60 | sed 's/^/      /'; fail=$((fail+1))
+    echo "FAIL  $t rc=$rc (${dt}s): $why"; { grep -A1 -E '^ *(FAIL|bad)' <<<"$out" | head -40; echo '--- last 60 lines:'; tail -60 <<<"$out"; } | sed 's/^/      /'; fail=$((fail+1))
   fi
 done <<EOF
 $SUBSET
 EOF
 echo "fixture subset: $pass of $total passed, $fail failed"
 # Denominator equality: every listed fixture must have run and passed, not merely "no FAIL seen".
-[ "$fail" -eq 0 ] && [ "$pass" -eq "$total" ] && [ "$total" -eq 9 ]
+[ "$fail" -eq 0 ] && [ "$pass" -eq "$total" ] && [ "$total" -eq 10 ]
