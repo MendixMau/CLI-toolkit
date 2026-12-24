@@ -13,3 +13,7 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-24T20:13:49Z	LOOK round 2	phone cards of inspections and penalties inside other pages had no headings	medium	9020af4
 2026-12-24T20:13:49Z	LOOK round 1	tables cut off on a phone, buttons and states out of view	medium	9020af4
 2026-12-24T20:13:49Z	LOOK round 1	a sentence read 'a Home-second approval'	minor	9020af4
+2026-12-24T20:43:12Z	release gate	the package refused to start without DEMO_PW	medium	972f04e
+2026-12-24T21:13:47Z	pre-judge tester	an empty list read 'No Inspection_View-penalty.'	minor	pending
+2026-12-24T21:13:47Z	pre-judge tester	a draft penalty with a motivation still asked for one	minor	pending
+2026-12-24T21:13:47Z	journey T-35	the district list of the dashboard offered only the chosen district	medium	pending

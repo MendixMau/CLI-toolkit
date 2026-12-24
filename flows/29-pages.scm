@@ -97,6 +97,7 @@
 (set-allowed-roles! (ref 'Enforcement.Dashboard 'Page) '(Enforcement.Lead Enforcement.Auditor))
 (transform! (ref 'Enforcement.Dashboard 'Page) (lambda (p) (with p 'url "dashboard")))
 (set-widget-value! (widget 'Enforcement.Dashboard 'districtBox) "emptyOptionText" "All districts")
+(set-widget-value! (widget 'Enforcement.Dashboard 'districtBox) "filterType" "none")
 (set-widget-value! (widget 'Enforcement.Dashboard 'districtBox) "onChangeEvent" (microflow-action 'Enforcement.ACT_Dashboard_Filter))
 (put-page! 'Enforcement "Start" 'Enforcement.Home '(page Enforcement.Home (layout AppShell.App_Layout) (title "Start")
  (placeholder Main (container pageRoot (class "sp-page sp-on-start sp-p-Home")

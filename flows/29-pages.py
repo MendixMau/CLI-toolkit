@@ -14,6 +14,7 @@ o+=p.out(p.dv(mfs(X+'DS_Dashboard'),
  p.t('Inspections per state',mode='h2'),p.c('sp-tiles',tile('Planned',N('NPlanned')),tile('In progress',N('NInProgress')),tile('Submitted',N('NSubmitted')),tile('Approved',N('NApproved')),tile('Closed',N('NClosed')),tile('Cancelled',N('NCancelled'))),
  p.t('Establishments per rating',mode='h2'),p.c('sp-tiles',tile('A',N('RatedA')),tile('B',N('RatedB')),tile('C',N('RatedC')),tile('D',N('RatedD')),tile('Not rated',N('NotRated'))),name='dashboardView'))
 o+=f'''(set-widget-value! (widget '{X}Dashboard 'districtBox) "emptyOptionText" "All districts")
+(set-widget-value! (widget '{X}Dashboard 'districtBox) "filterType" "none")
 (set-widget-value! (widget '{X}Dashboard 'districtBox) "onChangeEvent" (microflow-action '{X}ACT_Dashboard_Filter))
 '''
 # home

@@ -32,3 +32,10 @@ time	row	gate	result	seconds
 2026-12-24 20:16:44	release	release-strip	PASS	0
 2026-12-24 20:17:12	release	package-start	FAIL	28
 2026-12-24 20:39:27	production-start	check	PASS	3
+2026-12-24 20:40:37	Core	build	PASS	63
+2026-12-24 20:41:02	Inspections	build	PASS	24
+2026-12-24 20:41:26	Enforcement	build	PASS	23
+2026-12-24 20:42:36	release	build	PASS	68
+2026-12-24 20:42:38	release	release-strip	PASS	0
+2026-12-24 20:43:00	release	package-start	PASS	22
+2026-12-24 21:13:47	prejudge-fixes	check	PASS	3

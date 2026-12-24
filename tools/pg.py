@@ -73,7 +73,7 @@ class Page:
         for cap,a in drops:
             f=f'{g}{a}Filter'
             o.append(f'(define {f} (add-pluggable-widget! {g}fp "com.mendix.widget.web.datagriddropdownfilter.DatagridDropdownFilter" \'{f}))\n(set-widget-value! {f} "attrChoice" "linked")\n(set-widget-value! {f} "attr" \'{q(a)})\n(set-widget-value! {f} "emptyOptionCaption" "{cap}: any")\n(set-widget-value! {f} "emptySelectionCaption" "{cap}: any")')
-        pf=s.qn.split('.')[1]+'-'; s.post.append(re.sub(r"(?<!['\w-])(?<!list-row )"+g+r'(c\d+|cb|fp|Search|\w*Filter)?\b(?!Holder)',lambda m:pf+m[0],'\n'.join(o))); return f'(container {h} (class "sp-grid"))'
+        pf=s.qn.split('.')[1]+'-'; PT=r"(?<!['\w-])(?<!list-row )"+g+r'(c\d+|cb|fp|Search|\w*Filter)?\b(?!Holder)'; s.post.append(''.join(x if k%2 else re.sub(PT,lambda m:pf+m[0],x) for k,x in enumerate(re.split(r'("(?:[^"\\]|\\.)*")','\n'.join(o))))); return f'(container {h} (class "sp-grid"))'
     def out(s,*body):
         lay='Atlas_Core.PopupLayout' if s.popup else 'AppShell.App_Layout'
         r=f"(put-page! '{s.m} \"{s.folder}\" '{s.qn} '(page {s.qn} (layout {lay})"+''.join(f' (parameter {a} {b})' for a,b in s.params)+f' (title "{s.title}")\n (placeholder Main (container pageRoot (class "sp-page{" sp-popup" if s.popup else " sp-on-"+menu_of(s.qn)+" sp-p-"+s.qn.split(".")[1]}")\n'+'\n'.join(body)+'))))\n'

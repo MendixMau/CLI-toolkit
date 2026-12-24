@@ -171,7 +171,7 @@
 (set-widget-value! Inspection_View-penalty "showPagingButtons" "auto")
 (set-widget-value! Inspection_View-penalty "onClick" (show-page-action 'Enforcement.Penalty_View '(Penalty (list-row penalty))))
 (set-widget-value! Inspection_View-penalty "showEmptyPlaceholder" "custom")
-(set-widget-value! Inspection_View-penalty "emptyPlaceholder" (dynamic-text 'penaltyEmpty "No Inspection_View-penalty." 'paragraph))
+(set-widget-value! Inspection_View-penalty "emptyPlaceholder" (dynamic-text 'penaltyEmpty "No penalty." 'paragraph))
 (if (not (widget-named? 'Inspections.Inspection_View 'createPenalty)) (add-widget! (widget 'Inspections.Inspection_View 'createPenaltyHolder) (action-button 'createPenalty "Create penalty" (microflow-action 'Enforcement.ACT_Penalty_Create '(Inspection (page-parameter Inspection))) 'primary)))
 (if (not (widget-named? 'Inspections.Reason_Popup 'confirmPenalty)) (add-widget! (widget 'Inspections.Reason_Popup (string->symbol (property (car (select 'Inspections.Reason_Popup (selector Pages$Page (descendant Pages$DataView)))) 'name))) (action-button 'confirmPenalty "Confirm" (microflow-action 'Enforcement.ACT_PenaltyReason_Confirm '(Form (page-parameter Form))) 'primary) 'footer))
 (set-widget! (widget 'Inspections.Reason_Popup 'confirmPenalty) '(visible "$currentObject/ForPenalty") '(visible-to Inspections.Lead Inspections.Legal))
