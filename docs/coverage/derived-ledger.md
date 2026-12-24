@@ -34,7 +34,8 @@ Sources:
 | F003/domainEntities/0/* (69) | derived | acceptance: `mendix app check` 0 errors; role-matrix shows no create, change or delete right on a persistent entity | - | - | - | derived |
 | F003/domainEntities/1/* (19) | derived | acceptance: `mendix app check` 0 errors; role-matrix shows no create, change or delete right on a persistent entity | - | - | - | derived |
 | F003/domainEntities/2/* (10) | derived | acceptance: `mendix app check` 0 errors; role-matrix shows no create, change or delete right on a persistent entity | - | - | - | derived |
-| F003/domainEntities/3/* (11) | derived | acceptance: `mendix app check` 0 errors; role-matrix shows no create, change or delete right on a persistent entity | - | - | - | derived |
+| F003/domainEntities/3/* (15) | derived | acceptance: `mendix app check` 0 errors; role-matrix shows no create, change or delete right on a persistent entity | - | - | - | derived |
+| F003/domainEntities/4/* (11) | derived | acceptance: `mendix app check` 0 errors; role-matrix shows no create, change or delete right on a persistent entity | - | - | - | derived |
 | F004/domainEntities/0/* (57) | derived | acceptance: `mendix app check` 0 errors; role-matrix shows no create, change or delete right on a persistent entity | - | - | - | derived |
 | F004/domainEntities/1/* (11) | derived | acceptance: `mendix app check` 0 errors; role-matrix shows no create, change or delete right on a persistent entity | - | - | - | derived |
 | F004/domainEntities/2/* (14) | derived | acceptance: `mendix app check` 0 errors; role-matrix shows no create, change or delete right on a persistent entity | - | - | - | derived |

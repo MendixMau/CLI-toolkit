@@ -45,7 +45,7 @@ public final class Seats extends RequestHandler {
 	private static boolean visitor(ISession s) { return s.getUserRolesNames().contains("Guest"); }
 	private static void end(ISession s) { ENDED.put(s.getId(), System.currentTimeMillis()); Core.logout(s); BEAT.remove(s.getId()); PAGE.remove(s.getId()); HIDDEN.remove(s.getId()); }
 
-	/** ends silent sessions when five or more are in use, then the longest waiting visitors until one seat is free */
+	/** from five sessions on: ends silent visitors, then as far as a seat is needed silent signed-in users and the longest waiting visitors */
 	public static void free(ISession own) { free(own, LIMIT - 1); }
 	private static synchronized void free(ISession own, int keep) {
 		List<ISession> all = sessions(); long now = System.currentTimeMillis(); int total = all.size();
@@ -57,7 +57,7 @@ public final class Seats extends RequestHandler {
 		all.sort(Comparator.comparing((ISession s) -> BEAT.getOrDefault(s.getId(), now)));
 		for (Iterator<ISession> i = all.iterator(); i.hasNext();) {
 			ISession s = i.next();
-			if (now - BEAT.getOrDefault(s.getId(), now) > (HIDDEN.contains(s.getId()) ? SILENT_HIDDEN : SILENT)) { end(s); i.remove(); total--; }
+			if ((visitor(s) || total > keep) && now - BEAT.getOrDefault(s.getId(), now) > (HIDDEN.contains(s.getId()) ? SILENT_HIDDEN : SILENT)) { end(s); i.remove(); total--; }
 		}
 		all.sort(Comparator.comparing((ISession s) -> PAGE.getOrDefault(s.getId(), now)));
 		for (ISession s : all) if (total > keep && visitor(s) && (keep < LIMIT - 1 || now - PAGE.getOrDefault(s.getId(), now) > VISITOR)) { end(s); total--; }
