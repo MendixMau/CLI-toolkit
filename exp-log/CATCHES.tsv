@@ -2,9 +2,11 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-24T18:20:00Z	Stage 5 row 5b	sign-in link in the bar did nothing (open-link action does not reach login.html)	serious	row 5b
 2026-12-24T18:38:00Z	Stage 5 row 14 look	empty red error bar on every weblog screen	medium	row 14b
 2026-12-24T18:30:00Z	Stage 5 row 11 look	combo boxes overlapped in two-column rows	minor	row 14b
-2026-12-24T19:05:00Z	journey T-12	No items found shown beside the no-weblog invitation	minor	row 14b
+2026-12-24T18:41:45Z	journey T-12	No items found shown beside the no-weblog invitation	minor	row 14b
 2026-12-24T18:59:41Z	journey T-84	ticks of files moved before still counted: deleting one file also deleted the moved ones	serious	row 26b
 2026-12-24T19:07:04Z	journey T-72	tag counts of the weblog page one too high for tags used twice	medium	row 30b
 2026-12-24T19:12:38Z	journey T-93	every OPML import failed at run time (proxy class of System.FileDocument missing)	serious	row 14d
 2026-12-24T19:12:38Z	journey T-104	with custom themes off the design screens showed a dead form without a reason	minor	row 14c
 2026-12-24T19:34:49Z	runtime log after the full journey run	refused comments screen raised a server error in the log	minor	row 41b
+2026-12-24T20:00:02Z	T-132 seats test	the seventh browser got an error page: the unlicensed runtime stops at 6 sessions and closed browsers held theirs	serious	Seats.java, alive.js
+2026-12-24T20:00:02Z	T-131 restart proof	the package did not start: emptied data folder missed its sub folders, included settings were not read	serious	run/start.sh

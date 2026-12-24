@@ -237,8 +237,9 @@
     },
     {
      "name": "CommentDays",
-     "type": "Integer",
-     "mandatory": false
+     "type": "Enumeration",
+     "mandatory": false,
+     "enumeration": "Weblogs.CommentWindow"
     },
     {
      "name": "PinnedToMain",

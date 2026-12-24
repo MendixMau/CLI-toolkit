@@ -312,8 +312,9 @@
     },
     {
      "name": "DefaultCommentDays",
-     "type": "Integer",
-     "mandatory": false
+     "type": "Enumeration",
+     "mandatory": false,
+     "enumeration": "Weblogs.CommentWindow"
     },
     {
      "name": "ModerateComments",
@@ -402,6 +403,30 @@
     "Admin",
     "Author",
     "Limited"
+   ],
+   "attributes": [
+    {
+     "name": "Value",
+     "type": "String",
+     "mandatory": true
+    }
+   ],
+   "associations": []
+  },
+  {
+   "name": "CommentWindow",
+   "module": "Weblogs",
+   "mendixType": "Enumeration",
+   "persistent": false,
+   "values": [
+    "NotAllowed",
+    "Unlimited",
+    "Days3",
+    "Days7",
+    "Days14",
+    "Days30",
+    "Days60",
+    "Days90"
    ],
    "attributes": [
     {

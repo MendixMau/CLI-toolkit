@@ -11,7 +11,7 @@ def attrs(mod, s):
         if not a: continue
         n, _, t = a.partition(':'); t = t or 'String'
         d = {'name': n.strip().rstrip('*'), 'type': t.strip(), 'mandatory': n.strip().endswith('*')}
-        if t.startswith('Enum '): d['type'] = 'Enumeration'; d['enumeration'] = mod + '.' + t[5:].strip()
+        if t.startswith('Enum '): d['type'] = 'Enumeration'; d['enumeration'] = ('Weblogs' if t[5:].strip() == 'CommentWindow' else mod) + '.' + t[5:].strip()
         out.append(d)
     return out
 def E(mod, name, a, assoc=(), src=None, persistent=True):
@@ -96,8 +96,8 @@ F('F003', 'weblogs-members', 'Weblogs, members, invitations and hit counts', [W,
   'Maintenance shows the hit count of today and resets it to 0 for this weblog only'], 'Maintenance'),
  UC('Keep weblog screens closed for others', ED, 'Open a weblog screen by its address without the needed permission', [
   'A user without the needed role on the weblog gets no data and changes nothing on any weblog screen: Limited only the entry editor, Author also entries, comments, categories and media files, Admin everything; a site administrator passes everywhere'], 'WeblogSettings')],
- [E(W, 'Weblog', 'Handle*, Name*, Tagline, About, Icon, EmailAddress, LocaleCode, TimeZoneId, EditorTheme, IsActive:Boolean, AllowComments:Boolean, DefaultAllowComments:Boolean, DefaultCommentDays:Integer, ModerateComments:Boolean, EmailComments:Boolean, EntriesPerPage:Integer, BannedWords, CreatorName, CreatedOn:DateTime, LastModified:DateTime', [f'{W}.Category:Weblog_DefaultCategory']),
-  E(W, 'Membership', 'Role*:Enum MemberRole, IsPending:Boolean', [f'{W}.Weblog', f'{P}.Account'], 'WeblogPermission'), EN(W, 'MemberRole', 'Admin Author Limited'),
+ [E(W, 'Weblog', 'Handle*, Name*, Tagline, About, Icon, EmailAddress, LocaleCode, TimeZoneId, EditorTheme, IsActive:Boolean, AllowComments:Boolean, DefaultAllowComments:Boolean, DefaultCommentDays:Enum CommentWindow, ModerateComments:Boolean, EmailComments:Boolean, EntriesPerPage:Integer, BannedWords, CreatorName, CreatedOn:DateTime, LastModified:DateTime', [f'{W}.Category:Weblog_DefaultCategory']),
+  E(W, 'Membership', 'Role*:Enum MemberRole, IsPending:Boolean', [f'{W}.Weblog', f'{P}.Account'], 'WeblogPermission'), EN(W, 'MemberRole', 'Admin Author Limited'), EN(W, 'CommentWindow', 'NotAllowed Unlimited Days3 Days7 Days14 Days30 Days60 Days90'),
   E(W, 'HitCount', 'DailyHits:Integer', [f'{W}.Weblog'], 'WeblogHitCount')],
  [('SUB_Weblog_Check', 'The one permission check: weblog, needed role, current user'), ('ACT_Weblog_Create', 'Creates a weblog with its standard content'), ('ACT_WeblogSettings_Save', 'Checks and stores the settings'), ('ACT_Weblog_Remove', 'Removes a weblog with everything'), ('ACT_Members_Save', 'Role changes and removals in one step'), ('ACT_Invite_Send', 'Stores an invitation with its mail row'), ('ACT_Member_Resign', 'Ends the own membership'), ('ACT_Invitation_Accept', 'Accepts'), ('ACT_Invitation_Decline', 'Declines'), ('ACT_HitCount_Reset', 'Sets the count to 0')],
  [(W, 'MainMenu', 'Weblogs and invitations'), (W, 'WeblogCreate', 'Create form'), (W, 'WeblogSettings', 'Settings form'), (W, 'WeblogRemove', 'Removal question'), (W, 'Members', 'Members and roles'), (W, 'MembersInvite', 'Invite form'), (W, 'MemberResign', 'Resign question'), (W, 'Maintenance', 'Hit count')],
@@ -127,7 +127,7 @@ F('F004', 'entries', 'Writing, reviewing, scheduling and finding entries', [N], 
  UC('Find entries', ', '.join([MA, AU]), 'Open Entries | Filter by category, tags, text, dates, status | Sort | Page', [
   'Entries are filtered by category, any of the tags, text in title, summary or text, publication dates in the time zone of the weblog, and status, combined with and; sorted by update time or publication time, newest first, 30 per page',
   'A Limited member cannot open the entries list'], 'Entries')],
- [E(N, 'Entry', 'Title*, Anchor*, Text*, Summary, SearchDescription, State*:Enum EntryState, PublishedAt:DateTime, UpdatedAt:DateTime, CreatedOn:DateTime, AllowComments:Boolean, CommentDays:Integer, PinnedToMain:Boolean, LocaleCode', [f'{W}.Weblog', f'{W}.Category', f'{P}.Account:Entry_Creator'], 'WeblogEntry'),
+ [E(N, 'Entry', 'Title*, Anchor*, Text*, Summary, SearchDescription, State*:Enum EntryState, PublishedAt:DateTime, UpdatedAt:DateTime, CreatedOn:DateTime, AllowComments:Boolean, CommentDays:Enum CommentWindow, PinnedToMain:Boolean, LocaleCode', [f'{W}.Weblog', f'{W}.Category', f'{P}.Account:Entry_Creator'], 'WeblogEntry'),
   EN(N, 'EntryState', 'Draft Pending Scheduled Published'), E(N, 'EntryTag', 'Name*, CreatedOn:DateTime', [f'{N}.Entry'], 'WeblogEntryTag'),
   E(N, 'TagCount', 'Name, Total:Integer', [], 'WeblogEntryTagAggregate', persistent=False)],
  [('ACT_Entry_SaveDraft', 'Stores as draft'), ('ACT_Entry_Post', 'Publishes, schedules or submits'), ('SUB_Entry_Save', 'The one place that stores an entry'), ('SUB_Entry_MayWrite', 'WeblogEntry.hasWritePermissions'), ('ACT_Entry_Delete', 'Deletes an entry'), ('SUB_Entries_PublishDue', 'The scheduled publish task'), ('DS_Entries_List', 'Filtered page of entries')],

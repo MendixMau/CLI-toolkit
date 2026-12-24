@@ -1,4 +1,5 @@
 // restart.js fresh|kept|fresh-again : the records of sources/README.md and the changes of a user, seen in the browser
+process.env.SESSION_BUDGET = process.env.SESSION_BUDGET || '3';
 const w = require('./w.js'); const { go, fill, val, click, has, text, body, rows, row, box, login, logout } = w; const mode = process.argv[2]; const bad = []; const ok = (n, v) => { if (!v) bad.push(n); };
 (async () => { await w.start(); const a = await login('admin'), p = a.page;
   if (mode === 'kept') { await go(p, 'manage/harbourlight/entry/kept-over-the-restart'); ok('entry made before the stop', await val(p, 'textInput').catch(() => '') === 'Written before the stop'); await go(p, 'admin/users'); ok('users not doubled', (await rows(p, 'userList')).length === 13); }

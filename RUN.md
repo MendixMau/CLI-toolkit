@@ -18,9 +18,9 @@ Log files, all in `run/work/` (not in git): `app.log` (runtime; the run before i
 ## Known limits
 
 - **Without a Mendix licence the runtime allows 6 sessions at a time**, visitors without account included. The app makes
-  room by itself: when the limit is near it ends the sessions of visitors that asked for no page in the last 30 seconds, and older sessions of the same user;
-  their next click opens the page in a new session. With 6 signed-in browsers open at once, a seventh gets
-  "Sign in failed" until one signs out or has been closed for a minute or two.
+  room by itself: it ends the sessions of closed browsers after about 13 seconds, and when all six are in use those of
+  the longest waiting visitors, whose next click then only reloads the page. The session of a signed-in user whose page
+  is open is never ended; with five or six of them open at once, a further sign-in gets "Sign in failed".
 - **Without a licence the runtime stops itself after a few hours.** The start script restarts it on the same data; the app
   is away for about 20 seconds and signed-in users sign in again.
 - Mail and pings are never sent: the administrator reads them under **Would be sent**.

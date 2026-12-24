@@ -82,20 +82,7 @@ A = [
 		return true;'''),
  ('Entries', 'FileAddress', 'File:Object=Entries.MediaFile', 'String', 'Address under which the runtime serves a stored file to those who may read it; expressions cannot read the id of an object.', OBJ, '''IMendixObject o = this.File.getMendixObject(); java.util.Date d = o.getChangedDate(getContext());
 		return "/file?guid=" + o.getId().toLong() + "&changedDate=" + (d == null ? 0 : d.getTime());'''),
- ('Platform', 'FreeSeats', '', 'Boolean', 'Ends the longest idle sessions when the runtime is about to reach its limit of 6 (no licence), visitors without account first, so that the next visitor gets a page instead of an error.', CORE + 'import com.mendix.systemwideinterfaces.core.ISession;\nimport java.util.*;\n', '''List<ISession> all = new ArrayList<>(); long now = System.currentTimeMillis();
-		UUID own = getContext().getSession() == null ? null : getContext().getSession().getId(); boolean atStart = own == null && SEEN.isEmpty();
-		for (ISession s : Core.getActiveSessions()) if (!s.isSystemSession()) { all.add(s); SEEN.putIfAbsent(s.getId(), now); }
-		if (own != null) SEEN.put(own, now);
-		int total = all.size(); SEEN.keySet().retainAll(all.stream().map(ISession::getId).collect(java.util.stream.Collectors.toSet()));
-		all.removeIf(s -> s.getId().equals(own));
-		all.sort(Comparator.comparing((ISession s) -> SEEN.getOrDefault(s.getId(), now)));
-		for (boolean guests : new boolean[] { true, false }) for (ISession s : all) {
-			if (s.getUserRolesNames().contains("Guest") != guests) continue;
-			long idle = now - SEEN.getOrDefault(s.getId(), now);
-			if (atStart && guests || (guests ? (total >= 5 && idle > 30000 || total >= 6 && idle > 2000) : (total >= 6 && (idle > 300000 || idle > 10000 && all.stream().anyMatch(o -> o != s && o.getUserName().equals(s.getUserName()) && SEEN.getOrDefault(o.getId(), now) > SEEN.getOrDefault(s.getId(), now)))))) { Core.logout(s); total--; }
-		}
-		return true;''', '''/** when each session last asked for a page; the time the runtime reports is always now */
-	private static final Map<UUID, Long> SEEN = new java.util.concurrent.ConcurrentHashMap<>();'''),
+ ('Platform', 'FreeSeats', '', 'Boolean', 'Keeps one of the 6 sessions of a runtime without licence free: ends sessions of closed browsers, then the longest waiting visitors (platform.util.Seats).', '', 'platform.util.Seats.register(); platform.util.Seats.page(getContext().getSession() == null || getContext().getSession().isSystemSession() ? null : getContext().getSession()); return true;'),
  ('DemoData', 'DemoPassword', '', 'String', 'Reads DEMO_PW from the environment of the start script, so that no password is stored in the model or in a settings file.', '', 'return System.getenv("DEMO_PW");'),
  ('DemoData', 'MakeFile', 'File:Object=Entries.MediaFile Text:String Width:Integer Height:Integer', 'Boolean', 'Makes the demo pictures and the demo text file.', CORE + OBJ, '''IMendixObject o = this.File.getMendixObject(); String n = o.getValue(getContext(), "Name"); byte[] data;
 		if (this.Width == null || this.Width == 0) data = this.Text.getBytes(java.nio.charset.StandardCharsets.UTF_8);

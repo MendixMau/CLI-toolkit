@@ -36,11 +36,15 @@ if [ ! -d "$PKG" ] || [ "$zip" -nt "$PKG/.unpacked" ]; then
   rm -rf "$PKG"; mv "$WORK/new" "$PKG"; touch "$PKG/.unpacked"
 fi
 [ $keep = 1 ] && [ -f "$WORK/data-loaded" ] || { rm -rf "$PKG/app/data" "$WORK/data-loaded"; mkdir -p "$PKG/app/data"; }
+mkdir -p "$PKG/app/data/files" "$PKG/app/data/database" "$PKG/app/data/model-upload" "$PKG/app/data/tmp" "$PKG/app/tmp"
 
+reasons() { grep -vE '^[[:space:]]+at |^Picked up' "$LOG" | tail -15 | cut -c1-300 >&2; }
 # settings of this run; the two passwords of the runtime itself are random and never shown
 secret() { head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n'; }
 ( umask 077; cat > "$WORK/fernwater.conf" ) <<C
-include file("$PKG/etc/Default")
+include file("$PKG/etc/StudioPro.conf")
+include file("$PKG/etc/constants/defaults.conf")
+include file("$PKG/etc/configurations/Default.conf")
 admin { addresses = [ localhost ], port = 8090, adminPassword = "Aa1!$(secret)", monitoringPassword = "Aa1!$(secret)" }
 runtime {
   http { port = 8080, addresses = [ "*" ] }
@@ -50,7 +54,7 @@ runtime {
     DTAPMode = P
     ApplicationRootUrl = "$URL/"
     ScheduledEventExecution = ALL
-    SessionTimeout = "90000"
+    SessionTimeout = "1200000"
     ClusterManagerActionInterval = "10000"
   }
 }
@@ -60,10 +64,10 @@ nohup bash "$ROOT/run/supervise.sh" "$WORK" > /dev/null 2>&1 < /dev/null &
 super=$!; { echo "supervisor $super"; } > "$PIDS"
 for i in $(seq 1 180); do
   if answers; then
-    grep -q "Demo data: ready" "$LOG" || { tail -30 "$LOG" >&2; stop_app; fail "the demo data was not loaded; see run/work/app.log"; }
+    grep -q "Demo data: ready" "$LOG" || { reasons; stop_app; fail "the demo data was not loaded; see run/work/app.log"; }
     touch "$WORK/data-loaded"; echo READY; exit 0
   fi
-  kill -0 "$super" 2>/dev/null || { tail -30 "$LOG" >&2; rm -f "$PIDS"; fail "the app ended while starting; see run/work/app.log"; }
+  kill -0 "$super" 2>/dev/null || { reasons; rm -f "$PIDS"; fail "the app ended while starting; see run/work/app.log"; }
   sleep 1
 done
-tail -30 "$LOG" >&2; stop_app; fail "the app did not answer within three minutes; see run/work/app.log"
+reasons; stop_app; fail "the app did not answer within three minutes; see run/work/app.log"

@@ -29,19 +29,7 @@ public class FreeSeats extends UserAction<java.lang.Boolean>
 	public java.lang.Boolean executeAction() throws Exception
 	{
 		// BEGIN USER CODE
-		List<ISession> all = new ArrayList<>(); long now = System.currentTimeMillis();
-		UUID own = getContext().getSession() == null ? null : getContext().getSession().getId(); boolean atStart = own == null && SEEN.isEmpty();
-		for (ISession s : Core.getActiveSessions()) if (!s.isSystemSession()) { all.add(s); SEEN.putIfAbsent(s.getId(), now); }
-		if (own != null) SEEN.put(own, now);
-		int total = all.size(); SEEN.keySet().retainAll(all.stream().map(ISession::getId).collect(java.util.stream.Collectors.toSet()));
-		all.removeIf(s -> s.getId().equals(own));
-		all.sort(Comparator.comparing((ISession s) -> SEEN.getOrDefault(s.getId(), now)));
-		for (boolean guests : new boolean[] { true, false }) for (ISession s : all) {
-			if (s.getUserRolesNames().contains("Guest") != guests) continue;
-			long idle = now - SEEN.getOrDefault(s.getId(), now);
-			if (atStart && guests || (guests ? (total >= 5 && idle > 30000 || total >= 6 && idle > 2000) : (total >= 6 && (idle > 300000 || idle > 10000 && all.stream().anyMatch(o -> o != s && o.getUserName().equals(s.getUserName()) && SEEN.getOrDefault(o.getId(), now) > SEEN.getOrDefault(s.getId(), now)))))) { Core.logout(s); total--; }
-		}
-		return true;
+		platform.util.Seats.register(); platform.util.Seats.page(getContext().getSession() == null || getContext().getSession().isSystemSession() ? null : getContext().getSession()); return true;
 		// END USER CODE
 	}
 
@@ -56,7 +44,6 @@ public class FreeSeats extends UserAction<java.lang.Boolean>
 	}
 
 	// BEGIN EXTRA CODE
-	/** when each session last asked for a page; the time the runtime reports is always now */
-	private static final Map<UUID, Long> SEEN = new java.util.concurrent.ConcurrentHashMap<>();
+	
 	// END EXTRA CODE
 }

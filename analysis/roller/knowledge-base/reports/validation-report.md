@@ -1,6 +1,6 @@
 # BRD validation report
 
-Checked: 13 BRDs, 50 use cases, 110 acceptance criteria, 32 entities and enumerations, 46 screens, 68 microflows (script `analysis/roller/check_brds.py`).
+Checked: 13 BRDs, 50 use cases, 110 acceptance criteria, 33 entities and enumerations, 46 screens, 68 microflows (script `analysis/roller/check_brds.py`).
 
 | Check | Result |
 |---|---|
