@@ -416,14 +416,15 @@ _h="$(mxtk_hooks_ensure "$PROJECT_DIR" || true)"; [ -z "$_h" ] || printf '%s\n' 
 
 # ---------- 6b. every coding tool, not only Claude Code ----------
 # After .mcp.json (the MCP configs are translated from it) and bin/ (the allow-lists name the scripts in it).
-"$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR" | sed 's/^/init: /' \
-  || echo "init: WARNING: the wiring for other coding tools did not finish. Re-run: $SCRIPT_DIR/wire-agents.sh $PROJECT_DIR" >&2
+# Allow-lists first: they are the consent wire-agents.sh looks for before it writes the Codex and Gemini CLI hooks.
 if _po="$("$SCRIPT_DIR/install-harness-permissions.sh" "$PROJECT_DIR" 2>&1)"; then
   say "allow-lists for bin/ scripts: Claude Code, Codex, VS Code, Gemini CLI, OpenCode, Kilo Code ($(printf '%s\n' "$_po" | sed -n 's/^permission profile: /Claude Code profile /p'); undo: bin/install-harness-permissions.sh <project> --uninstall)"
 else
   echo "init: WARNING: the allow-lists did not fully install. Re-run: $SCRIPT_DIR/install-harness-permissions.sh $PROJECT_DIR" >&2
   printf '%s\n' "$_po" | tail -5 >&2
 fi
+"$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR" | sed 's/^/init: /' \
+  || echo "init: WARNING: the wiring for other coding tools did not finish. Re-run: $SCRIPT_DIR/wire-agents.sh $PROJECT_DIR" >&2
 
 # ---------- 7. MxBuild for the app's engine (Linux) ----------
 # Last, so a slow or refused download leaves a complete project. The gate's first build failed without it (#34).
@@ -446,4 +447,5 @@ toolchain_ensure() {
   else echo "init: WARNING: the MxBuild download failed (exit $rc; 13 = proxy or network, 17 = no build for this platform). The project is complete, but bin/mendix-gate.sh build fails until this works: $MENDIX toolchain download $v" >&2; fi
 }
 toolchain_ensure
+say "good to know: the agent stops at a few decision points and waits for your answer; nothing is broken when it waits (look for \"⏸ Waiting for you\")"
 say "done. Next: ${NEXT_PW}open $PROJECT_DIR in your coding tool (AGENTS.md is the entry point for all of them) and approve the project's mendix MCP server if it asks (it starts by itself on the first tool call; a session that is already running does not see it: use bin/mendix-serve.sh start, then bin/mcp-call.py read/apply)"
