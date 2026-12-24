@@ -399,8 +399,8 @@ verdict "$d"; expect "10i app changed since the coverage report: fails" 1 'the a
 # --- run every case_* function, a few at a time ---
 # One gate run is about 330 process starts: 0.7 s on Linux, 10 s on Git Bash. Run one after the other, the cases took 16-21
 # minutes of the Windows smoke job's 45 (2026-12-23). Each case has its own project directory and shares nothing, so
-# JOBS workers take the next free case each. The claim is bash's own `set -C` (O_EXCL), bash 3.2-safe. Not `mkdir`: on the
-# Ubuntu CI runner two workers sometimes both got the first case, and its project was edited twice (1 run in 30).
+# JOBS workers take the next free case each. The claim is bash's own `set -C` (O_EXCL), bash 3.2-safe. Not `mkdir`: the
+# Ubuntu CI runner's (uutils coreutils 0.10.0) let two of 4 workers through in 26 to 646 of 3000 rounds, `set -C` in none.
 # The list is read from this file and compared with the functions defined, so a new case cannot be left off it; a case that ends without its count
 # (a crash, a typo) is a FAIL, never a silent gap.
 JOBS="${MXTK_FIXTURE_JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo "${NUMBER_OF_PROCESSORS:-2}")}"

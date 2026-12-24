@@ -57,12 +57,13 @@
 # that says at the top of every session whether the model on disk is verified, whether the
 # mxbuild gate can run here, and whether the installed guard scripts are stale. It never blocks.
 #
-# THE SECOND HOOK (2026-10-02): `bin/look-ledger.sh seen`, run from $CLAUDE_PROJECT_DIR (#446,
-# see LOOK_HOOK below), on PostToolUse, matcher `Read`. Two unattended builds built every page and never opened a screenshot of one; nothing
-# could tell, because the only record of a LOOK was a report nobody had to write. This hook
-# writes one ledger row per image the agent actually opens, and gate-check.sh's Stage 5 check
-# joins it against the pages bin/exec.sh built. It ignores every non-image Read, never blocks,
-# and exits 0 even when look-ledger.sh is not installed yet (it logs that once).
+# THE LOOK HOOK, no longer installed (2026-12-23): `bin/look-ledger.sh seen` on PostToolUse(Read) wrote a row per opened
+# image, joined against the pages bin/exec.sh built. This fork has no exec.sh, so there was nothing to join. A project that
+# has the hook keeps it (its ledger is still read); --uninstall still removes it, which is why LOOK_HOOK is below.
+#
+# THE HOOK THAT REFUSES (2026-12-23): `bin/stage-guard.sh` on PreToolUse, matcher `Bash`. It stops `git add -A`,
+# `git commit -a` and a commit without paths that would take files another session staged. Rules, known misses and the
+# PROJECT.md line that switches it off: project-bin/stage-guard.sh. Does nothing where the script is absent.
 #
 # THE ASK HOOKS (2026-12-23): `bin/ask-check.sh stop` on Stop and `notify` on Notification. Stop holds a turn ONCE when its
 # last message asks the user something in prose and AskUserQuestion was not used; notify puts "Waiting for you" in the
@@ -202,8 +203,9 @@ _script_rules() {  # $1 = directory, $2... = prefixes ("./bin/", "bash bin/", ..
     # exec-approval.sh, interview-mode.sh and permission-profile.sh ARE allowed: their plain read
     # runs before every exec (#782). Their writers, `--set` and `--clear`, prompt through the
     # DECISION_ASK rules below; an ask rule beats an allow rule, a bare `Bash` included.
+    # stage-guard.sh: Claude Code runs it as a hook, never the agent, so no rule (and no "missing" line in sync).
     # ask-check.sh: the tool runs it as a hook, never the agent, so no rule (and no "missing" line in sync).
-    case "$n" in _*|ask-check.sh|init-project.sh|install-claude-permissions.sh|install-harness-permissions.sh) continue ;; esac
+    case "$n" in _*|ask-check.sh|stage-guard.sh|init-project.sh|install-claude-permissions.sh|install-harness-permissions.sh) continue ;; esac
     for p in "$@"; do printf '%s\n' "Bash($p$n *)"; done
   done
 }
@@ -252,19 +254,16 @@ DENY=(
   "Edit(/.claude/loop/security-accepted.tsv)"
 )
 # `security-check.sh --approve` / `--accept` / `--accept-file` record that a role may see or do
-# something: a person's decision, like `file-bugs.sh --file`. An agent runs the plain check; it never
+# something: a person's decision, like filing a bug in public. An agent runs the plain check; it never
 # approves its own change. The three `Edit(...)` entries stop the Edit/Write tools from changing the
 # approved copy, the checksum log and the accepted list directly. There is no earlier Edit/Write deny
 # in this script; the form follows its `Edit(/**)` allow (`/` anchors at the project root). A Bash
 # redirect or `cp` cannot be denied without also denying `cat`, so a hand-copied approval is caught
 # by the checksum security-check.sh verifies on every run, and by review of the files in git.
 # This is a guard rail, not a lock.
-# `file-bugs.sh --auto` is deliberately NOT denied, and needs no rule of its own: the per-script
-# `Bash($TOOLKIT_ROOT/bin/file-bugs.sh *)` allow rules above already allow it. It posts only in a project whose PROJECT.md has the person's line
-# `Bug filing: auto`, only rows that pass the redaction scan, and never without a deny list —
-# that line, not a y/N an agent could type into a pty, is the gate. --file/--all stay denied.
-# `--import` (the maintainer filing a mailed bundle with their own gh, no opt-in line) is denied
-# too, --dry-run included: a deny rule is a glob with no negation, so it cannot spare the dry run.
+# The six `file-bugs` entries: bin/file-bugs.sh, which filed bugs as public issues, is cut in this fork (HAM-PORT.md), but
+# its engine bin/lib/file-bugs.py is still here, and a machine can carry an upstream clone beside this one. Posting in
+# public stays a person's decision, so the denies stay.
 # The writers of the three decision scripts allowed above (#782): `--set <value>` and `--clear`
 # are their only state-changing arguments (there is no `--set=` form; anything else reads). Every
 # profile gets these, `wrappers` included. They carry no machine path, so they are shared. One
@@ -319,13 +318,22 @@ SESSION_HOOK_OLD="bash bin/session-check.sh || true"
 # run is logged ONCE per distinct message to .claude/loop/look/hook.log and printed to stderr.
 LOOK_HOOK='d="${CLAUDE_PROJECT_DIR:-$PWD}"; l="$d/.claude/loop/look/hook.log"; w() { grep -qsF "$1" "$l" && return 0; if [ -d "$d/.claude" ] && mkdir -p "${l%/*}" && printf "%s\t%s\n" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" >> "$l"; then echo "look hook: $1 (logged once to $l)" >&2; else echo "look hook: $1" >&2; fi; }; if [ -f "$d/bin/look-ledger.sh" ]; then (cd "$d" && PROJECT_ROOT="$PWD" bash bin/look-ledger.sh seen) || w "bin/look-ledger.sh seen failed (exit $?)"; else w "no bin/look-ledger.sh under $d"; fi; exit 0'
 LOOK_HOOK_OLD="bash bin/look-ledger.sh seen || true"
+# From the project root whatever the cwd, like the look hook.
+STAGE_HOOK='f="${CLAUDE_PROJECT_DIR:-.}/bin/stage-guard.sh"; [ ! -f "$f" ] || bash "$f"'
 # From the project root whatever the cwd, like the look hook. Copilot CLI runs the Stop one too: it reads this file.
 ASK_HOOK='f="${CLAUDE_PROJECT_DIR:-.}/bin/ask-check.sh"; [ ! -f "$f" ] || bash "$f"'
 # event <TAB> matcher ("" = none) <TAB> command [<TAB> older form this replaces in place], one per line.
 HOOKS="SessionStart		$SESSION_HOOK	$SESSION_HOOK_OLD
-PostToolUse	Read	$LOOK_HOOK	$LOOK_HOOK_OLD
+PreToolUse	Bash	$STAGE_HOOK
 Stop		$ASK_HOOK stop
 Notification	idle_prompt|permission_prompt	$ASK_HOOK notify"
+# A project that switched the stage guard off (the same test as in project-bin/stage-guard.sh) is not missing its hook, and
+# does not get it. A hook already there stays: it reads the same line. --uninstall still looks for it.
+if [ "$MODE" != uninstall ] && grep -qsiE '^[-*>[:space:]]*Stage guard\**:[*[:space:]]*off([^[:alnum:]]|$)' "$PROJECT_DIR/PROJECT.md"; then
+  HOOKS="$(printf '%s\n' "$HOOKS" | grep -v '^PreToolUse')"
+fi
+[ "$MODE" != uninstall ] || HOOKS="$HOOKS
+PostToolUse	Read	$LOOK_HOOK	$LOOK_HOOK_OLD"   # not installed any more, still taken out
 
 require_py
 

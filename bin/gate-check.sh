@@ -157,12 +157,13 @@ if [ "$CLOSEOUT" = "1" ]; then
   trap 'rc=$?; if [ -n "$CLOSEOUT_LOG" ] && [ -f "$CLOSEOUT_LOG" ]; then exec 1>&3 2>&4; cat "$CLOSEOUT_LOG" >&2; rm -f "$CLOSEOUT_LOG"; fi; exit $rc' EXIT
 fi
 
-# Bugs logged but not filed (docs/bugs.jsonl, bin/file-bugs.sh): one line on a full run and at
+# Bugs logged but not filed (docs/bugs.jsonl, an upstream project's log; the script that filed them, bin/file-bugs.sh,
+# is cut in this fork, HAM-PORT.md): one line on a full run and at
 # --closeout, never on a stage query, never a verdict, never an exit code (CLAUDE.md guard rule 7:
 # a reminder must not block). A finding about the toolkit or mxcli that stays in the project's
 # log reaches nobody — 8 real toolkit findings sat in one project's FINDINGS.md that way. A row
-# counts as open when its status is "open" or it has none (file-bugs.py's own default); a "bundled"
-# row (file-bugs.sh --bundle: mailed to the maintainer) is counted on its own line, not yet filed either.
+# counts as open when its status is "open" or it has none (bin/lib/file-bugs.py's own default); a "bundled"
+# row (mailed to the maintainer from upstream) is counted on its own line, not yet filed either.
 bugs_unfiled_line() {
   local f="$PROJECT_DIR/docs/bugs.jsonl" n b
   [ -f "$f" ] || return 0
@@ -170,10 +171,10 @@ bugs_unfiled_line() {
        | awk '/"status"[[:space:]]*:[[:space:]]*"open"/ || !/"status"[[:space:]]*:/ { c++ } END { print c + 0 }')"
   b="$(grep -E '^[[:space:]]*\{' "$f" 2>/dev/null | grep -cE '"status"[[:space:]]*:[[:space:]]*"bundled"')"
   if [ "${n:-0}" -gt 0 ] 2>/dev/null; then
-    echo "note: $n toolkit/mxcli bug(s) logged but not filed — run bin/file-bugs.sh --auto (or --links)"
+    echo "note: $n toolkit/mxcli bug(s) logged but not filed — this fork has no filing script: copy what still matters to docs/progress/FINDINGS.md without client names, then set the row's \"status\" to \"filed\" in docs/bugs.jsonl (clears this note) and run the toolkit's bin/harvest-learnings.sh (skills/checkpoints/checkpoint-cutover.md)"
   fi
   if [ "${b:-0}" -gt 0 ] 2>/dev/null; then
-    echo "note: $b toolkit/mxcli bug(s) bundled, not yet filed — mail the toolkit-bugs-*.md file, or file one with bin/file-bugs.sh --file PBUG-NN (or --links)"
+    echo "note: $b toolkit/mxcli bug(s) bundled, not yet filed — mail the toolkit-bugs-*.md file to the maintainer, then set the row's \"status\" to \"filed\" in docs/bugs.jsonl"
   fi
   return 0
 }
@@ -2359,8 +2360,8 @@ stage4_closing_rows() {
 #
 # A checkout without the ledger (#T3, two field runs 2026-11): .claude/loop/ is git-ignored, so a
 # copy of the repo has no owed.tsv and used to stay MANUAL over a build with 0 of ~78 pages looked
-# at. docs/progress/look-summary.tsv is the TRACKED summary `look-ledger.sh summary --write` writes
-# (skills/close-the-loop.md step 6; ready.sh and close-task.sh were cut in lean-2); its `unseen` rows are judged exactly like OWED ledger rows below, so PROOF-OF-LOOK
+# at. docs/progress/look-summary.tsv is the TRACKED summary of it, with no producer on the Mendix CLI
+# route since exec.sh was cut: only a project built before then keeps one. Its `unseen` rows are judged exactly like OWED ledger rows below, so PROOF-OF-LOOK
 # citations and waivers still clear them. MXTK_LOOK_MODULE=<Module> scopes the check to one module
 # (bin/ready.sh --module); unset, nothing changes.
 # stage5_look_by_module: Stage 5 with no look ledger (#40). Only exec.sh wrote that ledger, so on the Mendix CLI route
@@ -2480,7 +2481,7 @@ EOF
     # The "look: N of M ... never looked at ... — screenshot" wording is what bin/ready.sh parses.
     echo "MANUAL|look: $n_unseen of $n built page(s)${scope:+ in $scope} never looked at since their last build$src: $unseen — screenshot each and compare it to its wireframe; MANUAL, not FAIL, under Build type: poc (skills/poc-build.md steps 7-8 own the LOOK)"
   elif [ "$n_unseen" -gt 0 ]; then
-    echo "FAIL|look: $n_unseen of $n built page(s)${scope:+ in $scope} never looked at since their last build$src: $unseen — screenshot each, open the PNG (a file name containing the page name, or the journey screenshot bin/look-ledger.sh shots lists), compare it to its wireframe (skills/ui-loop.md); or --waive look/<Module> --reason \"...\""
+    echo "FAIL|look: $n_unseen of $n built page(s)${scope:+ in $scope} never looked at since their last build$src: $unseen — screenshot each, open the PNG (a file name containing the page name, or a journey run's own screenshot of the page), compare it to its wireframe (skills/ui-loop.md); or --waive look/<Module> --reason \"...\""
   else
     echo "MANUAL|look: $n of $n built page(s)${scope:+ in $scope} accounted for ($how)$src; the rest of Stage 5 is manual"
   fi

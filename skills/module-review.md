@@ -54,10 +54,9 @@ where fidelity is unmeasured the LOOK alone decides. After R rounds, log the gap
 `design/ui-reviews/` and move on: reported at the gate, not blocking. T and R come from PROJECT.md
 `Pipeline mode:` (balanced, the default: 85% / 3; `iterative-build-loop.md`, Pipeline mode).
 **Re-shoot only what a polish round changed.** The first LOOK covers every page. From round 2 on,
-`bin/look-ledger.sh reshoot <Module>` lists the pages built after their last seen LOOK (plus every
-page when a layout, snippet or stylesheet changed after it) and prints `K of N page(s) to re-shoot`;
-the other N-K are SEEN at their last build and are not re-shot. `NOT MEASURED` means no owed row
-exists: run the full LOOK. The report keeps its headline `N of N pages reviewed` and adds an
+list the pages whose row scripts changed since the report's `VALID AT` commit (plus every page when a
+layout, snippet or stylesheet changed) and state `K of N page(s) to re-shoot`; the other N-K are not
+re-shot. Cannot tell what changed: run the full LOOK. The report keeps its headline `N of N pages reviewed` and adds an
 addendum for the K re-shot pages; the obligation still closes against N. Failure it prevents: 7
 polish rounds each re-shooting all pages while each round touched 1 or 2.
 
@@ -112,8 +111,7 @@ clean" is exactly the "looked fine" this stage exists to refuse.
 
 **A journey run's screenshots are the LOOK's screenshots.** Map each reached step's PNG to the one page
 whose widgets it landed on, and list every owed page as `OPEN` (open that PNG; cite it in `PROOF-OF-LOOK`) or
-`UNREACHED`. No Mendix CLI equivalent of `bin/look-ledger.sh`: keep the list by hand next to the page set from
-4a. The line `owed N = A OPEN + B UNREACHED` is the denominator: no owed page is in neither list. An `UNREACHED`
+`UNREACHED`. Keep the list by hand next to the page set from 4a. The line `owed N = A OPEN + B UNREACHED` is the denominator: no owed page is in neither list. An `UNREACHED`
 page gets a short gap-fill journey (the first steps of a journey that gets there, ending on a step whose
 `ui.ready` is a widget of the page); do not re-shoot the `OPEN` ones.
 

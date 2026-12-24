@@ -50,4 +50,13 @@ ng="$(ls "$INBOX"/*-gotchas*.md 2>/dev/null | wc -l | tr -d ' ')"
 [ "$ng" = 2 ] && ok "2 projects, same day: 2 gotchas drafts" || bad "expected 2 gotchas drafts, found $ng"
 grep -q 'sample trap number 1\*\*' "$D" && ok "first project's entries survive the second harvest" || bad "first project's draft was overwritten"
 grep -lq '^- \*\*Widget cache: survives restart\*\*' "$INBOX"/*-gotchas*.md && ok "date-only heading keeps its text up to the colon" || bad "date strip over-matched or entry missing"
+# --- docs/bugs.jsonl: the note says how to clear it, and doing that clears it, in the gate and here (review of #176).
+# The rows are hand-written: this fork has no filing script, and no project log with rows was at hand to capture.
+T="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"; B="$PROJ2/docs/bugs.jsonl"; printf '# Project\n' > "$PROJ2/PROJECT.md"
+notes() { { bash "$H" "$PROJ2" --to "$INBOX"; bash "$T/bin/gate-check.sh" --no-html "$PROJ2"; } 2>&1 </dev/null | grep -E 'not filed|not yet filed|wait in docs/bugs.jsonl'; }
+printf '{"id":"PBUG-01","title":"a","status":"open"}\n{"id":"PBUG-02","title":"b","status": "bundled"}\n' > "$B"; o="$(notes)"
+[ "$(grep -c 'bug(s)' <<<"$o")" -ge 4 ] && ok "an open and a bundled row are noted by the gate and by harvest" || bad "bug notes missing: $o"
+grep -q '"status" to "filed" in docs/bugs.jsonl' <<<"$o" && ok "the note says how to clear it" || bad "the note does not say how to clear it"
+sed 's/"open"/"filed"/;s/"bundled"/"filed"/' "$B" > "$B.x" && mv "$B.x" "$B"; o="$(notes)"
+[ -z "$o" ] && ok "with status filed, neither prints the note" || bad "the note stays after filed: $o"
 echo "pass=$((checks-fail)) fail=$fail"; [ "$fail" = 0 ]

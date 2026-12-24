@@ -204,6 +204,6 @@ case "$what" in
     rm -rf "$keep"
     [ $rc -ne 1 ] || { echo "row: check failed; the row stays saved (ROW_KEEP=1)" >&2; exit 1; }
     [ $rc -eq 0 ] || { echo "row: the check could not run; the row is saved, not checked: run bin/mendix-gate.sh check $r" >&2; exit 2; }
-    echo "row: commit with the row's trailers: git commit -m \"Row $r: ...\" -m \"\$(bin/row.sh trailer $r)\" -- <paths>" ;;
+    echo "row: log, mark and commit it: bin/row-close.sh $r scripts/$r.scm ${mpr#"$root"/} <what else it wrote>" ;;
   *) echo "usage: $0 lint|dry|apply|body|trailer <row>" >&2; exit 2 ;;
 esac
