@@ -1,0 +1,41 @@
+ravi	Conflicts of interest/conflictGrid	demo data fixed by sources/README.md: the sources declare three conflicts, of elke, bjorn and hugo; everybody else sees only the own ones
+ravi	Laboratory/logGrid	demo data fixed by sources/README.md: the log holds real calls; the sources give no log line, and the first synchronisation makes one
+elke	Start (home)/myInspections	demo data fixed by sources/README.md: the sources give this inspector no Planned or In progress inspection
+elke	Start (home)/myActions	demo data fixed by sources/README.md: the only Reported action of the sources, A-0004, belongs to ravi
+elke	Laboratory/logGrid	demo data fixed by sources/README.md: the log holds real calls; the sources give no log line, and the first synchronisation makes one
+tomas	Start (home)/myActions	demo data fixed by sources/README.md: the only Reported action of the sources, A-0004, belongs to ravi
+tomas	Conflicts of interest/conflictGrid	demo data fixed by sources/README.md: the sources declare three conflicts, of elke, bjorn and hugo; everybody else sees only the own ones
+tomas	Laboratory/logGrid	demo data fixed by sources/README.md: the log holds real calls; the sources give no log line, and the first synchronisation makes one
+yuna	Start (home)/myInspections	demo data fixed by sources/README.md: the sources give this inspector no Planned or In progress inspection
+yuna	Start (home)/myActions	demo data fixed by sources/README.md: the only Reported action of the sources, A-0004, belongs to ravi
+yuna	Conflicts of interest/conflictGrid	demo data fixed by sources/README.md: the sources declare three conflicts, of elke, bjorn and hugo; everybody else sees only the own ones
+yuna	Laboratory/logGrid	demo data fixed by sources/README.md: the log holds real calls; the sources give no log line, and the first synchronisation makes one
+amara	Start (home)/submitted	demo data fixed by sources/README.md: the only Submitted inspection of the sources, I-0007, is in the district South
+amara	Start (home)/toSecond	demo data fixed by sources/README.md: the sources have no penalty Awaiting second approval
+amara	Conflicts of interest/conflictGrid	demo data fixed by sources/README.md: the sources declare three conflicts, of elke, bjorn and hugo; everybody else sees only the own ones
+amara	Laboratory/logGrid	demo data fixed by sources/README.md: the log holds real calls; the sources give no log line, and the first synchronisation makes one
+bjorn	Start (home)/submitted	demo data fixed by sources/README.md: the only Submitted inspection of the sources, I-0007, is in the district South
+bjorn	Start (home)/toSecond	demo data fixed by sources/README.md: the sources have no penalty Awaiting second approval
+bjorn	Laboratory/logGrid	demo data fixed by sources/README.md: the log holds real calls; the sources give no log line, and the first synchronisation makes one
+celia	Start (home)/unassigned	demo data fixed by sources/README.md: the only inspection without inspector, I-0005, is in the district North
+celia	Start (home)/requests	demo data fixed by sources/README.md: the only Pending request, for A-0003, is in the district North
+celia	Start (home)/toSecond	demo data fixed by sources/README.md: the sources have no penalty Awaiting second approval
+celia	Conflicts of interest/conflictGrid	demo data fixed by sources/README.md: the sources declare three conflicts, of elke, bjorn and hugo; everybody else sees only the own ones
+celia	Laboratory/logGrid	demo data fixed by sources/README.md: the log holds real calls; the sources give no log line, and the first synchronisation makes one
+dario	Start (home)/unassigned	demo data fixed by sources/README.md: the only inspection without inspector, I-0005, is in the district North
+dario	Start (home)/requests	demo data fixed by sources/README.md: the only Pending request, for A-0003, is in the district North
+dario	Start (home)/toSecond	demo data fixed by sources/README.md: the sources have no penalty Awaiting second approval
+dario	Conflicts of interest/conflictGrid	demo data fixed by sources/README.md: the sources declare three conflicts, of elke, bjorn and hugo; everybody else sees only the own ones
+dario	Laboratory/logGrid	demo data fixed by sources/README.md: the log holds real calls; the sources give no log line, and the first synchronisation makes one
+fenna	Start (home)/drafts	demo data fixed by sources/README.md: the sources have no penalty in Draft
+fenna	Conflicts of interest/conflictGrid	demo data fixed by sources/README.md: the sources declare three conflicts, of elke, bjorn and hugo; everybody else sees only the own ones
+hugo	Start (home)/drafts	demo data fixed by sources/README.md: the sources have no penalty in Draft
+oliver	Corrective actions/actionGrid	demo data fixed by sources/README.md: the establishments of this contact have no corrective action in the sources
+oliver	Penalties/penaltyGrid	demo data fixed by sources/README.md: the establishments of this contact have no penalty in the sources
+quinn	My establishments (home)/establishmentList	demo data fixed by sources/README.md: quinn has no data at all
+quinn	Corrective actions/actionGrid	demo data fixed by sources/README.md: quinn has no data at all
+quinn	Penalties/penaltyGrid	demo data fixed by sources/README.md: quinn has no data at all
+selma	Laboratory/logGrid	demo data fixed by sources/README.md: the log holds real calls; the sources give no log line, and the first synchronisation makes one
+viktor	Laboratory/logGrid	demo data fixed by sources/README.md: the log holds real calls; the sources give no log line, and the first synchronisation makes one
+wanda	Laboratory/logGrid	demo data fixed by sources/README.md: the log holds real calls; the sources give no log line, and the first synchronisation makes one
+zeno	Laboratory/logGrid	demo data fixed by sources/README.md: the log holds real calls; the sources give no log line, and the first synchronisation makes one

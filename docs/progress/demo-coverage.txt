@@ -1,0 +1,162 @@
+demo-coverage: 117 of 117 menu pages checked as 17 of 17 roles on a fresh demo start; 0 empty of 355 lists. VALID AT 971032c
+base: http://localhost:55673 · run: 2026-12-24T20:18:38.716Z
+fresh start: yes — started 2026-12-24T20:18:17Z (bin/judge-app.sh, empty database), 0 test steps since
+allowed-empty: ravi (inspector.ravi) Conflicts of interest (conflictGrid) — demo data fixed by sources/README.md: the sources declare three conflicts, of elke, bjorn and hugo; everybody else sees only the own ones
+allowed-empty: ravi (inspector.ravi) Laboratory (logGrid) — demo data fixed by sources/README.md: the log holds real calls; the sources give no log line, and the first synchronisation makes one
+allowed-empty: elke (inspector.elke) Start (home) (myInspections) — demo data fixed by sources/README.md: the sources give this inspector no Planned or In progress inspection
+allowed-empty: elke (inspector.elke) Start (home) (myActions) — demo data fixed by sources/README.md: the only Reported action of the sources, A-0004, belongs to ravi
+allowed-empty: elke (inspector.elke) Laboratory (logGrid) — demo data fixed by sources/README.md: the log holds real calls; the sources give no log line, and the first synchronisation makes one
+allowed-empty: tomas (inspector.tomas) Start (home) (myActions) — demo data fixed by sources/README.md: the only Reported action of the sources, A-0004, belongs to ravi
+allowed-empty: tomas (inspector.tomas) Conflicts of interest (conflictGrid) — demo data fixed by sources/README.md: the sources declare three conflicts, of elke, bjorn and hugo; everybody else sees only the own ones
+allowed-empty: tomas (inspector.tomas) Laboratory (logGrid) — demo data fixed by sources/README.md: the log holds real calls; the sources give no log line, and the first synchronisation makes one
+allowed-empty: yuna (inspector.yuna) Start (home) (myInspections) — demo data fixed by sources/README.md: the sources give this inspector no Planned or In progress inspection
+allowed-empty: yuna (inspector.yuna) Start (home) (myActions) — demo data fixed by sources/README.md: the only Reported action of the sources, A-0004, belongs to ravi
+allowed-empty: yuna (inspector.yuna) Conflicts of interest (conflictGrid) — demo data fixed by sources/README.md: the sources declare three conflicts, of elke, bjorn and hugo; everybody else sees only the own ones
+allowed-empty: yuna (inspector.yuna) Laboratory (logGrid) — demo data fixed by sources/README.md: the log holds real calls; the sources give no log line, and the first synchronisation makes one
+allowed-empty: amara (lead.amara) Start (home) (submitted) — demo data fixed by sources/README.md: the only Submitted inspection of the sources, I-0007, is in the district South
+allowed-empty: amara (lead.amara) Start (home) (toSecond) — demo data fixed by sources/README.md: the sources have no penalty Awaiting second approval
+allowed-empty: amara (lead.amara) Conflicts of interest (conflictGrid) — demo data fixed by sources/README.md: the sources declare three conflicts, of elke, bjorn and hugo; everybody else sees only the own ones
+allowed-empty: amara (lead.amara) Laboratory (logGrid) — demo data fixed by sources/README.md: the log holds real calls; the sources give no log line, and the first synchronisation makes one
+allowed-empty: bjorn (lead.bjorn) Start (home) (submitted) — demo data fixed by sources/README.md: the only Submitted inspection of the sources, I-0007, is in the district South
+allowed-empty: bjorn (lead.bjorn) Start (home) (toSecond) — demo data fixed by sources/README.md: the sources have no penalty Awaiting second approval
+allowed-empty: bjorn (lead.bjorn) Laboratory (logGrid) — demo data fixed by sources/README.md: the log holds real calls; the sources give no log line, and the first synchronisation makes one
+allowed-empty: celia (lead.celia) Start (home) (unassigned) — demo data fixed by sources/README.md: the only inspection without inspector, I-0005, is in the district North
+allowed-empty: celia (lead.celia) Start (home) (requests) — demo data fixed by sources/README.md: the only Pending request, for A-0003, is in the district North
+allowed-empty: celia (lead.celia) Start (home) (toSecond) — demo data fixed by sources/README.md: the sources have no penalty Awaiting second approval
+allowed-empty: celia (lead.celia) Conflicts of interest (conflictGrid) — demo data fixed by sources/README.md: the sources declare three conflicts, of elke, bjorn and hugo; everybody else sees only the own ones
+allowed-empty: celia (lead.celia) Laboratory (logGrid) — demo data fixed by sources/README.md: the log holds real calls; the sources give no log line, and the first synchronisation makes one
+allowed-empty: dario (lead.dario) Start (home) (unassigned) — demo data fixed by sources/README.md: the only inspection without inspector, I-0005, is in the district North
+allowed-empty: dario (lead.dario) Start (home) (requests) — demo data fixed by sources/README.md: the only Pending request, for A-0003, is in the district North
+allowed-empty: dario (lead.dario) Start (home) (toSecond) — demo data fixed by sources/README.md: the sources have no penalty Awaiting second approval
+allowed-empty: dario (lead.dario) Conflicts of interest (conflictGrid) — demo data fixed by sources/README.md: the sources declare three conflicts, of elke, bjorn and hugo; everybody else sees only the own ones
+allowed-empty: dario (lead.dario) Laboratory (logGrid) — demo data fixed by sources/README.md: the log holds real calls; the sources give no log line, and the first synchronisation makes one
+allowed-empty: fenna (legal.fenna) Start (home) (drafts) — demo data fixed by sources/README.md: the sources have no penalty in Draft
+allowed-empty: fenna (legal.fenna) Conflicts of interest (conflictGrid) — demo data fixed by sources/README.md: the sources declare three conflicts, of elke, bjorn and hugo; everybody else sees only the own ones
+allowed-empty: hugo (legal.hugo) Start (home) (drafts) — demo data fixed by sources/README.md: the sources have no penalty in Draft
+allowed-empty: oliver (contact.oliver) Corrective actions (actionGrid) — demo data fixed by sources/README.md: the establishments of this contact have no corrective action in the sources
+allowed-empty: oliver (contact.oliver) Penalties (penaltyGrid) — demo data fixed by sources/README.md: the establishments of this contact have no penalty in the sources
+allowed-empty: quinn (contact.quinn) My establishments (home) (establishmentList) — demo data fixed by sources/README.md: quinn has no data at all
+allowed-empty: quinn (contact.quinn) Corrective actions (actionGrid) — demo data fixed by sources/README.md: quinn has no data at all
+allowed-empty: quinn (contact.quinn) Penalties (penaltyGrid) — demo data fixed by sources/README.md: quinn has no data at all
+allowed-empty: selma (auditor.selma) Laboratory (logGrid) — demo data fixed by sources/README.md: the log holds real calls; the sources give no log line, and the first synchronisation makes one
+allowed-empty: viktor (auditor.viktor) Laboratory (logGrid) — demo data fixed by sources/README.md: the log holds real calls; the sources give no log line, and the first synchronisation makes one
+allowed-empty: wanda (admin.wanda) Laboratory (logGrid) — demo data fixed by sources/README.md: the log holds real calls; the sources give no log line, and the first synchronisation makes one
+allowed-empty: zeno (admin.zeno) Laboratory (logGrid) — demo data fixed by sources/README.md: the log holds real calls; the sources give no log line, and the first synchronisation makes one
+items: ravi (inspector.ravi) Start (home) myInspections=1 myActions=1 currentUserList=1 currentRoleList=1
+items: ravi (inspector.ravi) Inspections inspectionGrid=5 currentUserList=1 currentRoleList=1
+items: ravi (inspector.ravi) Corrective actions actionGrid=5 currentUserList=1 currentRoleList=1
+items: ravi (inspector.ravi) Establishments establishmentGrid=4 currentUserList=1 currentRoleList=1
+items: ravi (inspector.ravi) Conflicts of interest conflictGrid=0 currentUserList=1 currentRoleList=1
+items: ravi (inspector.ravi) Laboratory logGrid=0 currentUserList=1 currentRoleList=1
+items: elke (inspector.elke) Start (home) myInspections=0 myActions=0 currentUserList=1 currentRoleList=1
+items: elke (inspector.elke) Inspections inspectionGrid=4 currentUserList=1 currentRoleList=1
+items: elke (inspector.elke) Corrective actions actionGrid=5 currentUserList=1 currentRoleList=1
+items: elke (inspector.elke) Establishments establishmentGrid=4 currentUserList=1 currentRoleList=1
+items: elke (inspector.elke) Conflicts of interest conflictGrid=1 currentUserList=1 currentRoleList=1
+items: elke (inspector.elke) Laboratory logGrid=0 currentUserList=1 currentRoleList=1
+items: tomas (inspector.tomas) Start (home) myInspections=1 myActions=0 currentUserList=1 currentRoleList=1
+items: tomas (inspector.tomas) Inspections inspectionGrid=4 currentUserList=1 currentRoleList=1
+items: tomas (inspector.tomas) Corrective actions actionGrid=5 currentUserList=1 currentRoleList=1
+items: tomas (inspector.tomas) Establishments establishmentGrid=3 currentUserList=1 currentRoleList=1
+items: tomas (inspector.tomas) Conflicts of interest conflictGrid=0 currentUserList=1 currentRoleList=1
+items: tomas (inspector.tomas) Laboratory logGrid=0 currentUserList=1 currentRoleList=1
+items: yuna (inspector.yuna) Start (home) myInspections=0 myActions=0 currentUserList=1 currentRoleList=1
+items: yuna (inspector.yuna) Inspections inspectionGrid=2 currentUserList=1 currentRoleList=1
+items: yuna (inspector.yuna) Corrective actions actionGrid=5 currentUserList=1 currentRoleList=1
+items: yuna (inspector.yuna) Establishments establishmentGrid=3 currentUserList=1 currentRoleList=1
+items: yuna (inspector.yuna) Conflicts of interest conflictGrid=0 currentUserList=1 currentRoleList=1
+items: yuna (inspector.yuna) Laboratory logGrid=0 currentUserList=1 currentRoleList=1
+items: amara (lead.amara) Start (home) submitted=0 unassigned=1 requests=1 toSecond=0 currentUserList=1 currentRoleList=1
+items: amara (lead.amara) Dashboard currentUserList=1 currentRoleList=1
+items: amara (lead.amara) Inspections inspectionGrid=6 currentUserList=1 currentRoleList=1
+items: amara (lead.amara) Corrective actions actionGrid=5 currentUserList=1 currentRoleList=1
+items: amara (lead.amara) Penalties penaltyGrid=1 currentUserList=1 currentRoleList=1
+items: amara (lead.amara) Establishments establishmentGrid=4 currentUserList=1 currentRoleList=1
+items: amara (lead.amara) Conflicts of interest conflictGrid=0 currentUserList=1 currentRoleList=1
+items: amara (lead.amara) Laboratory logGrid=0 currentUserList=1 currentRoleList=1
+items: bjorn (lead.bjorn) Start (home) submitted=0 unassigned=1 requests=1 toSecond=0 currentUserList=1 currentRoleList=1
+items: bjorn (lead.bjorn) Dashboard currentUserList=1 currentRoleList=1
+items: bjorn (lead.bjorn) Inspections inspectionGrid=4 currentUserList=1 currentRoleList=1
+items: bjorn (lead.bjorn) Corrective actions actionGrid=5 currentUserList=1 currentRoleList=1
+items: bjorn (lead.bjorn) Penalties penaltyGrid=1 currentUserList=1 currentRoleList=1
+items: bjorn (lead.bjorn) Establishments establishmentGrid=4 currentUserList=1 currentRoleList=1
+items: bjorn (lead.bjorn) Conflicts of interest conflictGrid=1 currentUserList=1 currentRoleList=1
+items: bjorn (lead.bjorn) Laboratory logGrid=0 currentUserList=1 currentRoleList=1
+items: celia (lead.celia) Start (home) submitted=1 unassigned=0 requests=0 toSecond=0 currentUserList=1 currentRoleList=1
+items: celia (lead.celia) Dashboard currentUserList=1 currentRoleList=1
+items: celia (lead.celia) Inspections inspectionGrid=4 currentUserList=1 currentRoleList=1
+items: celia (lead.celia) Corrective actions actionGrid=5 currentUserList=1 currentRoleList=1
+items: celia (lead.celia) Penalties penaltyGrid=2 currentUserList=1 currentRoleList=1
+items: celia (lead.celia) Establishments establishmentGrid=3 currentUserList=1 currentRoleList=1
+items: celia (lead.celia) Conflicts of interest conflictGrid=0 currentUserList=1 currentRoleList=1
+items: celia (lead.celia) Laboratory logGrid=0 currentUserList=1 currentRoleList=1
+items: dario (lead.dario) Start (home) submitted=1 unassigned=0 requests=0 toSecond=0 currentUserList=1 currentRoleList=1
+items: dario (lead.dario) Dashboard currentUserList=1 currentRoleList=1
+items: dario (lead.dario) Inspections inspectionGrid=4 currentUserList=1 currentRoleList=1
+items: dario (lead.dario) Corrective actions actionGrid=5 currentUserList=1 currentRoleList=1
+items: dario (lead.dario) Penalties penaltyGrid=2 currentUserList=1 currentRoleList=1
+items: dario (lead.dario) Establishments establishmentGrid=3 currentUserList=1 currentRoleList=1
+items: dario (lead.dario) Conflicts of interest conflictGrid=0 currentUserList=1 currentRoleList=1
+items: dario (lead.dario) Laboratory logGrid=0 currentUserList=1 currentRoleList=1
+items: fenna (legal.fenna) Start (home) drafts=0 proposed=1 currentUserList=1 currentRoleList=1
+items: fenna (legal.fenna) Inspections inspectionGrid=6 currentUserList=1 currentRoleList=1
+items: fenna (legal.fenna) Corrective actions actionGrid=10 currentUserList=1 currentRoleList=1
+items: fenna (legal.fenna) Penalties penaltyGrid=3 currentUserList=1 currentRoleList=1
+items: fenna (legal.fenna) Establishments establishmentGrid=7 currentUserList=1 currentRoleList=1
+items: fenna (legal.fenna) Conflicts of interest conflictGrid=0 currentUserList=1 currentRoleList=1
+items: hugo (legal.hugo) Start (home) drafts=0 proposed=1 currentUserList=1 currentRoleList=1
+items: hugo (legal.hugo) Inspections inspectionGrid=5 currentUserList=1 currentRoleList=1
+items: hugo (legal.hugo) Corrective actions actionGrid=7 currentUserList=1 currentRoleList=1
+items: hugo (legal.hugo) Penalties penaltyGrid=2 currentUserList=1 currentRoleList=1
+items: hugo (legal.hugo) Establishments establishmentGrid=7 currentUserList=1 currentRoleList=1
+items: hugo (legal.hugo) Conflicts of interest conflictGrid=1 currentUserList=1 currentRoleList=1
+items: oliver (contact.oliver) My establishments (home) currentUserList=1 currentRoleList=1 establishmentList=2
+items: oliver (contact.oliver) Corrective actions actionGrid=0 currentUserList=1 currentRoleList=1
+items: oliver (contact.oliver) Penalties penaltyGrid=0 currentUserList=1 currentRoleList=1
+items: petra (contact.petra) My establishments (home) currentUserList=1 currentRoleList=1 establishmentList=3
+items: petra (contact.petra) Corrective actions actionGrid=8 currentUserList=1 currentRoleList=1
+items: petra (contact.petra) Penalties penaltyGrid=2 currentUserList=1 currentRoleList=1
+items: quinn (contact.quinn) My establishments (home) currentUserList=1 currentRoleList=1 establishmentList=0
+items: quinn (contact.quinn) Corrective actions actionGrid=0 currentUserList=1 currentRoleList=1
+items: quinn (contact.quinn) Penalties penaltyGrid=0 currentUserList=1 currentRoleList=1
+items: selma (auditor.selma) Dashboard (home) currentUserList=1 currentRoleList=1
+items: selma (auditor.selma) Inspections inspectionGrid=10 currentUserList=1 currentRoleList=1
+items: selma (auditor.selma) Corrective actions actionGrid=10 currentUserList=1 currentRoleList=1
+items: selma (auditor.selma) Penalties penaltyGrid=3 currentUserList=1 currentRoleList=1
+items: selma (auditor.selma) Establishments establishmentGrid=7 currentUserList=1 currentRoleList=1
+items: selma (auditor.selma) Checklists versionGrid=3 currentUserList=1 currentRoleList=1
+items: selma (auditor.selma) Conflicts of interest conflictGrid=3 currentUserList=1 currentRoleList=1
+items: selma (auditor.selma) Laboratory logGrid=0 currentUserList=1 currentRoleList=1
+items: selma (auditor.selma) Holidays holidayGrid=2 currentUserList=1 currentRoleList=1
+items: selma (auditor.selma) Settings currentUserList=1 currentRoleList=1
+items: selma (auditor.selma) Audit trail auditGrid=1 currentUserList=1 currentRoleList=1
+items: viktor (auditor.viktor) Dashboard (home) currentUserList=1 currentRoleList=1
+items: viktor (auditor.viktor) Inspections inspectionGrid=10 currentUserList=1 currentRoleList=1
+items: viktor (auditor.viktor) Corrective actions actionGrid=10 currentUserList=1 currentRoleList=1
+items: viktor (auditor.viktor) Penalties penaltyGrid=3 currentUserList=1 currentRoleList=1
+items: viktor (auditor.viktor) Establishments establishmentGrid=7 currentUserList=1 currentRoleList=1
+items: viktor (auditor.viktor) Checklists versionGrid=3 currentUserList=1 currentRoleList=1
+items: viktor (auditor.viktor) Conflicts of interest conflictGrid=3 currentUserList=1 currentRoleList=1
+items: viktor (auditor.viktor) Laboratory logGrid=0 currentUserList=1 currentRoleList=1
+items: viktor (auditor.viktor) Holidays holidayGrid=2 currentUserList=1 currentRoleList=1
+items: viktor (auditor.viktor) Settings currentUserList=1 currentRoleList=1
+items: viktor (auditor.viktor) Audit trail auditGrid=1 currentUserList=1 currentRoleList=1
+items: wanda (admin.wanda) Start (home) currentUserList=1 currentRoleList=1
+items: wanda (admin.wanda) Establishments establishmentGrid=7 currentUserList=1 currentRoleList=1
+items: wanda (admin.wanda) Checklists versionGrid=3 currentUserList=1 currentRoleList=1
+items: wanda (admin.wanda) Conflicts of interest conflictGrid=3 currentUserList=1 currentRoleList=1
+items: wanda (admin.wanda) Laboratory logGrid=0 currentUserList=1 currentRoleList=1
+items: wanda (admin.wanda) Holidays holidayGrid=2 currentUserList=1 currentRoleList=1
+items: wanda (admin.wanda) Settings currentUserList=1 currentRoleList=1
+items: wanda (admin.wanda) Daily processing currentUserList=1 currentRoleList=1
+items: wanda (admin.wanda) Audit trail auditGrid=1 currentUserList=1 currentRoleList=1
+items: zeno (admin.zeno) Start (home) currentUserList=1 currentRoleList=1
+items: zeno (admin.zeno) Establishments establishmentGrid=7 currentUserList=1 currentRoleList=1
+items: zeno (admin.zeno) Checklists versionGrid=3 currentUserList=1 currentRoleList=1
+items: zeno (admin.zeno) Conflicts of interest conflictGrid=3 currentUserList=1 currentRoleList=1
+items: zeno (admin.zeno) Laboratory logGrid=0 currentUserList=1 currentRoleList=1
+items: zeno (admin.zeno) Holidays holidayGrid=2 currentUserList=1 currentRoleList=1
+items: zeno (admin.zeno) Settings currentUserList=1 currentRoleList=1
+items: zeno (admin.zeno) Daily processing currentUserList=1 currentRoleList=1
+items: zeno (admin.zeno) Audit trail auditGrid=1 currentUserList=1 currentRoleList=1
+RESULT: PASS
