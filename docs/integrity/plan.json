@@ -2598,6 +2598,18 @@
     "Guest"
    ]
   },
+  "TzMNpwUnNV6L403TH+Xgtg": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_Media_Previous",
+   "params": {
+    "View": "Entries.MediaView"
+   },
+   "widget": "Entries.MediaFiles.previousButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
   "4yBFUTLm1lmZ+IV5Wo4Tow": {
    "t": "callMicroflow",
    "name": "Weblogs.ACT_Folder_New",
@@ -2618,18 +2630,6 @@
    },
    "widget": "Weblogs.SNIP_WeblogNav.navView",
    "roles": []
-  },
-  "TzMNpwUnNV6L403TH+Xgtg": {
-   "t": "callMicroflow",
-   "name": "Entries.ACT_Media_Previous",
-   "params": {
-    "View": "Entries.MediaView"
-   },
-   "widget": "Entries.MediaFiles.previousButton",
-   "roles": [
-    "Administrator",
-    "Editor"
-   ]
   },
   "L6GXzjJF4VyFUgMQ6ms6qQ": {
    "t": "retrieveByMicroflow",
@@ -4378,6 +4378,18 @@
     "Editor"
    ]
   },
+  "5I//wnKciF6FKXWy5ZsmGQ": {
+   "t": "callMicroflow",
+   "name": "Entries.ACT_Media_Show",
+   "params": {
+    "View": "Entries.MediaView"
+   },
+   "widget": "Entries.MediaFiles.resetButton,Entries.MediaFiles.showButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
   "lGj+fI0jZlWESOm2Xi90MA": {
    "t": "callMicroflow",
    "name": "Reader.ACT_Blog_Search",
@@ -4389,18 +4401,6 @@
     "Administrator",
     "Editor",
     "Guest"
-   ]
-  },
-  "5I//wnKciF6FKXWy5ZsmGQ": {
-   "t": "callMicroflow",
-   "name": "Entries.ACT_Media_Show",
-   "params": {
-    "View": "Entries.MediaView"
-   },
-   "widget": "Entries.MediaFiles.resetButton,Entries.MediaFiles.showButton",
-   "roles": [
-    "Administrator",
-    "Editor"
    ]
   },
   "PQ/nyPh02l6tfwYACUWCng": {
@@ -4913,18 +4913,6 @@
     "Guest"
    ]
   },
-  "0Mk2vjlylVKJJa+KSg0OeA": {
-   "t": "callMicroflow",
-   "name": "Weblogs.ACT_AutoPing_Disable",
-   "params": {
-    "Row": "Weblogs.PingRow"
-   },
-   "widget": "Weblogs.Pings.disableButton",
-   "roles": [
-    "Administrator",
-    "Editor"
-   ]
-  },
   "mj0RPqZYvlG3iUPLlXoRAA": {
    "t": "callMicroflow",
    "name": "Weblogs.ACT_Member_Resign",
@@ -4932,6 +4920,18 @@
     "Weblog": "Weblogs.Weblog"
    },
    "widget": "Weblogs.MemberResign.resignConfirm",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "0Mk2vjlylVKJJa+KSg0OeA": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_AutoPing_Disable",
+   "params": {
+    "Row": "Weblogs.PingRow"
+   },
+   "widget": "Weblogs.Pings.disableButton",
    "roles": [
     "Administrator",
     "Editor"
@@ -5580,18 +5580,6 @@
     "Guest"
    ]
   },
-  "MPgBWsu0Hl+BK++XPfPo4g": {
-   "t": "callMicroflow",
-   "name": "Weblogs.ACT_Bookmark_New",
-   "params": {
-    "View": "Weblogs.BlogrollView"
-   },
-   "widget": "Weblogs.Bookmarks.addLinkButton",
-   "roles": [
-    "Administrator",
-    "Editor"
-   ]
-  },
   "bA5Nn+OsCFKAvuYnE5Stbg": {
    "t": "retrieveByMicroflow",
    "name": "Entries.DS_MediaFolders",
@@ -5603,6 +5591,18 @@
     "Administrator",
     "Editor",
     "Guest"
+   ]
+  },
+  "MPgBWsu0Hl+BK++XPfPo4g": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Bookmark_New",
+   "params": {
+    "View": "Weblogs.BlogrollView"
+   },
+   "widget": "Weblogs.Bookmarks.addLinkButton",
+   "roles": [
+    "Administrator",
+    "Editor"
    ]
   },
   "QXVNqxS6NVGbhBCCC/WkAg": {

@@ -30,6 +30,7 @@
       fetch('/alive/?open=1', { cache: 'no-store', credentials: 'same-origin' }).then(function (r) { if (seat(r) === 'ok' && t) { clearInterval(t); t = 0; save('fw-back', true); location.replace(path); } }).catch(function () {});
     }, 300);
   }
+  if (login) { save('fw-place', null); save('fw-ended', null); }  // from here on the visitor goes where he wants, not back
   var place = read('fw-place'), ended = read('fw-ended'), back = read('fw-back');
   try { var x = new XMLHttpRequest(); x.open('GET', url(), false); x.send(); ended = ended || x.getResponseHeader('X-Seat') === 'ended'; } catch (e) { /* the app reports a server that is away */ }
   save('fw-ended', null); save('fw-back', null);
@@ -38,7 +39,7 @@
   if (back && place && place.draft && Object.keys(place.draft).length) restore(place.draft);
   function beat() {
     if (!read('fw-ended') && !leaving) remember();
-    fetch(url(), { cache: 'no-store', credentials: 'same-origin' }).then(function (r) { if (seat(r) === 'ended') save('fw-ended', true); else if (seat(r) === 'ok' && !leaving) save('fw-ended', null); }).catch(function () {});
+    fetch(url(), { cache: 'no-store', credentials: 'same-origin' }).then(function (r) { if (login) return; if (seat(r) === 'ended') save('fw-ended', true); else if (seat(r) === 'ok' && !leaving) save('fw-ended', null); }).catch(function () {});
   }
   setInterval(beat, 4000);
   document.addEventListener('visibilitychange', beat);

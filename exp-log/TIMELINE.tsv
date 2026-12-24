@@ -27,3 +27,7 @@ start	end	step	note
 2026-12-24T22:16:00Z	2026-12-24T22:15:55Z	Release build gate	package start PASS, commit 7ed7a6d
 2026-12-24T22:15:55Z	2026-12-24T22:17:16Z	Release start on empty data	READY
 2026-12-24T22:17:16Z	2026-12-24T22:17:53Z	Demo data count	RESULT: PASS
+2026-12-24T22:17:53Z	2026-12-24T22:40:04Z	All planned tests on the release package	  red: T-01: fix, then run only these ids (a fix in shared code: --module again)
+2026-12-24T22:40:04Z	2026-12-24T22:54:11Z	Integrity pack	INTEGRITY: 89 of 119 write actions covered; 3 of 3 invariants asserted; 0 FAIL — RESULT: INCOMPLETE
+2026-12-24T22:54:11Z	2026-12-24T23:01:33Z	Final unhappy pass	24 steps PASS, 3 FAIL
+2026-12-24T23:01:33Z	2026-12-24T23:05:43Z	Wiring sweep	wiring · Platform · 34 of 34 buttons pressed · 0 without effect;wiring · Weblogs · 74 of 74 buttons pressed · 0 without effect;wiring · Entries · 73 of 73 buttons pressed · 1 without effect;wiring · Reader · 55 of 57 buttons pressed · 0 without effect;wiring · Planet · 9 of 9 buttons pressed · 0 without effect;

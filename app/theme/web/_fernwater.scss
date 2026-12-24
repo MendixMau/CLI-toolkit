@@ -151,3 +151,4 @@ body.fw-login { flex-direction: column; } .fw-login-brand { font: 600 26px/1.2 v
   .fw-shell { grid-template-rows: auto 1fr; align-content: start; } .is-none { display: none !important; } .fw-main .mx-name-moveBox { flex: 1 1 100%; margin: 0 !important; padding: 0; }
   .fw-aside .fw-side-item { min-height: 44px; display: flex; flex-direction: column; justify-content: center; }
 }
+.fw-notfound .btn { display: inline-block; margin-top: 16px; } .fw-notfound .mx-text { display: block; }

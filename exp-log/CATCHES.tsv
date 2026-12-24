@@ -17,3 +17,4 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-24T21:46:00Z	final look	Entry editor showed the time 00:00:00 without a date; file field without a label; Sign in was the main button before the activation	minor	ab234fd
 2026-12-24T21:31:00Z	own look at the wireframe	The top bar missed the profile and administration links of the wireframe	minor	468fda1
 2026-12-24T21:10:00Z	second look	List actions wrapped to a second line; search boxes, filters and phone rows had no clear label	minor	ce40a95
+2026-12-24T22:21:00Z	test run T-01	A visitor whose seat was lost and who opened another address was sent back to the old page (fault of my fix 7ed7a6d)	serious	c872ab3

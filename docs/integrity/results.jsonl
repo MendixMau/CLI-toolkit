@@ -868,3 +868,827 @@
 {"t":"2026-12-24T22:00:20.930Z","note":"no session for author: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:8080/login.html\nCall log:\n\u001b[2m  - navigating to \"http://local"}
 {"t":"2026-12-24T22:00:20.987Z","note":"no session for limited: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:8080/login.html\nCall log:\n\u001b[2m  - navigating to \"http://local"}
 {"t":"2026-12-24T22:00:21.078Z","note":"no session for breadAdmin: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:8080/login.html\nCall log:\n\u001b[2m  - navigating to \"http://local"}
+{"t":"2026-12-24T22:40:40.903Z","note":"no session for breadAdmin: login failed for breadAdmin:  Fernwater Sign in Sign in failed. User name Password Sign in Back to the public home Regis"}
+{"t":"2026-12-24T22:40:52.767Z","action":"Entries.ACT_Entry_SaveDraft","case":"replay","who":"test","pass":true,"status":200,"detail":"sent again: status 200, [\"Once draft Draft Technology 24 Dec 2026  Delete\"] before, [\"Once draft Draft Technology 24 Dec 2026  Delete\"] after"}
+{"t":"2026-12-24T22:41:32.391Z","action":"Entries.ACT_Entry_Post","case":"replay","who":"test","pass":true,"status":200,"detail":"sent again: status 200, [\"Once post Published Technology 24 Dec 2026  24 Dec 2026  Delete\",\"Once draft Draft Technology 24 Dec 2026  Delete\"] before, [\"Once post Published Technology 24 Dec 2026  24 Dec 2026  Delete\",\"Once draft Draft Technology 24 Dec 2026  Delete\"] after"}
+{"t":"2026-12-24T22:41:37.143Z","action":"Reader.ACT_Comment_Post","case":"replay","who":"test","pass":true,"status":200,"detail":"sent again: status 200, [1,32] before, [1,32] after"}
+{"t":"2026-12-24T22:42:07.345Z","action":"Platform.ACT_Register_Save","case":"replay","who":"test","pass":true,"status":401,"detail":"sent again: status 401, [] before, [] after"}
+{"t":"2026-12-24T22:43:09.722Z","action":"Platform.ACT_Account_Activate","case":"replay","who":"test","pass":true,"status":401,"detail":"sent again: status 401, [] before, [] after"}
+{"t":"2026-12-24T22:44:03.689Z","action":"Platform.ACT_UserAdmin_Save","case":"replay","who":"test","pass":true,"status":200,"detail":"sent again: status 200, [\"iu224137143a2b iu224137143a2b iu224137143a2b@example.org Enabled\"] before, [\"iu224137143a2b iu224137143a2b iu224137143a2b@example.org Enabled\"] after"}
+{"t":"2026-12-24T22:44:43.687Z","action":"Platform.ACT_Profile_Save","case":"replay","who":"test","pass":true,"status":200,"detail":"sent again: status 200, [\"iu224137143a2b iu224137143a2b iu224137143a2b@example.org Enabled\"] before, [\"iu224137143a2b iu224137143a2b iu224137143a2b@example.org Enabled\"] after"}
+{"t":"2026-12-24T22:45:35.273Z","action":"Entries.ACT_Entry_Delete","case":"replay","who":"test","pass":true,"status":200,"detail":"sent again: status 200, [\"Once post Published Technology 24 Dec 2026  24 Dec 2026  Delete\"] before, [\"Once post Published Technology 24 Dec 2026  24 Dec 2026  Delete\"] after"}
+{"t":"2026-12-24T22:46:06.164Z","action":"Weblogs.ACT_Invite_Send","case":"race","who":"admin and admin2","pass":true,"detail":"round 1: 1 membership, 1 mail"}
+{"t":"2026-12-24T22:46:49.351Z","action":"Weblogs.ACT_Invite_Send","case":"race","who":"admin and admin2","pass":true,"detail":"round 2: 1 membership, 1 mail"}
+{"t":"2026-12-24T22:47:32.806Z","action":"Weblogs.ACT_Invite_Send","case":"race","who":"admin and admin2","pass":true,"detail":"round 3: 1 membership, 1 mail"}
+{"t":"2026-12-24T22:47:59.874Z","action":"Entries.ACT_Entry_Post","case":"race","who":"admin and admin2","pass":true,"detail":"Address: /p/entry/ig224045155a1/race-title | Address: /p/entry/ig224045155a1/race-title1"}
+{"t":"2026-12-24T22:47:59.874Z","invariant":"INV-3","case":"invariant","pass":true,"detail":"two entries with one title at the same moment: Address: /p/entry/ig224045155a1/race-title | Address: /p/entry/ig224045155a1/race-title1"}
+{"t":"2026-12-24T22:49:07.608Z","invariant":"INV-1","case":"invariant","pass":true,"detail":"two Admins resign at once: 1 left"}
+{"t":"2026-12-24T22:49:08.260Z","invariant":"INV-2","case":"invariant","pass":true,"detail":"10 memberships of two weblogs read after three double invitations, 0 twice"}
+{"t":"2026-12-24T22:49:36.391Z","action":"Weblogs.ACT_Weblog_Create","case":"race","who":"admin and admin2","pass":true,"detail":"one handle asked twice at the same moment: 1 weblog"}
+{"t":"2026-12-24T22:49:49.623Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.623Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.623Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.623Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 1 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.623Z","note":"replay skipped for Platform.ACT_Profile_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.623Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.623Z","note":"replay skipped for Platform.ACT_Profile_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.623Z","note":"replay skipped for Platform.ACT_Profile_Save: the capture redacted 3 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.623Z","note":"replay skipped for Platform.ACT_Profile_Save: the capture redacted 4 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.623Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.624Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 1 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.624Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.624Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 1 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.624Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.624Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 1 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.624Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 1 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.624Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.624Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.624Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.624Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.625Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.625Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.625Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.625Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.625Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.625Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.625Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.625Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.625Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.625Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.625Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.625Z","note":"replay skipped for Entries.ACT_Entry_Delete: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.625Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.625Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.625Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.626Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.626Z","note":"replay skipped for Entries.ACT_Entry_Delete: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.626Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.626Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.626Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.626Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.626Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.626Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.626Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.626Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.626Z","note":"replay skipped for Entries.ACT_EntryComments_Open: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.626Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.626Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.626Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.626Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.626Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.626Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.626Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.626Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.626Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.626Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.626Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.626Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.626Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.627Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.627Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.627Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.627Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.627Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.627Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.627Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.627Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.627Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.627Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.627Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.627Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 1 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.627Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.627Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.627Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 1 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.627Z","note":"replay skipped for Platform.ACT_Profile_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.627Z","note":"replay skipped for Platform.ACT_Profile_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.627Z","note":"replay skipped for Platform.ACT_Profile_Save: the capture redacted 3 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.628Z","note":"replay skipped for Platform.ACT_Profile_Save: the capture redacted 4 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.628Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.628Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 1 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.628Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 1 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.628Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.628Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 1 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.628Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.628Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.628Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.628Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.629Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.629Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.629Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.629Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.629Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.629Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.629Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.629Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.629Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.629Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.629Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.629Z","note":"replay skipped for Entries.ACT_Entry_Delete: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.629Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.629Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.629Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.629Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.629Z","note":"replay skipped for Entries.ACT_Entry_Delete: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.629Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.629Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.629Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.630Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.630Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.630Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.630Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.630Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.630Z","note":"replay skipped for Entries.ACT_EntryComments_Open: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.630Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.630Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.630Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.630Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.630Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.630Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.630Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.630Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.630Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.630Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.630Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.630Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.630Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.630Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.630Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.630Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.630Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.630Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.631Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.631Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.631Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.631Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.631Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.631Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.631Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.631Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.631Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.631Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.631Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.631Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.631Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 1 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.631Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.631Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.631Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 1 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.631Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.632Z","note":"replay skipped for Platform.ACT_Profile_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.632Z","note":"replay skipped for Platform.ACT_Profile_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.632Z","note":"replay skipped for Platform.ACT_Profile_Save: the capture redacted 3 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.632Z","note":"replay skipped for Platform.ACT_Profile_Save: the capture redacted 4 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.632Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 1 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.632Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.632Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 1 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.632Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 1 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.632Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.632Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.632Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.633Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.633Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.633Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.633Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.633Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.633Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.633Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.633Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.633Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.633Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.633Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.633Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.633Z","note":"replay skipped for Entries.ACT_Entry_Delete: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.633Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.633Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.633Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.633Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.634Z","note":"replay skipped for Entries.ACT_Entry_Delete: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.634Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.634Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.634Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.634Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.634Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.634Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.634Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.634Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.634Z","note":"replay skipped for Entries.ACT_EntryComments_Open: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.634Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.634Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.634Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.634Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.634Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.634Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.634Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.634Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.635Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.635Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.635Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.635Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.635Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.635Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.635Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.635Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.635Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.635Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.635Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.635Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.635Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.635Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.635Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.635Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.635Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 1 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.635Z","note":"replay skipped for Platform.ACT_Profile_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.636Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.636Z","note":"replay skipped for Platform.ACT_Profile_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.636Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.636Z","note":"replay skipped for Platform.ACT_Profile_Save: the capture redacted 3 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.636Z","note":"replay skipped for Platform.ACT_Profile_Save: the capture redacted 4 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.636Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 1 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.636Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.636Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 1 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.636Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 1 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.636Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.636Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 1 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.636Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.636Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.636Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.637Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.637Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.637Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.637Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.637Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.637Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.637Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.637Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.637Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.637Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.637Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.638Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.638Z","note":"replay skipped for Entries.ACT_Entry_Delete: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.638Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.638Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.638Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.638Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.638Z","note":"replay skipped for Entries.ACT_Entry_Delete: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.638Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.638Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.638Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.638Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.638Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.638Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.638Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.638Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.638Z","note":"replay skipped for Entries.ACT_EntryComments_Open: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.638Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.638Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.638Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.638Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.638Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.638Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.638Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.638Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.639Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.639Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.639Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.639Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.639Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.639Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.639Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.639Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.639Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.639Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.639Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.639Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.639Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.639Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.639Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.639Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.639Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.640Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.640Z","note":"replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.640Z","note":"replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.640Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.640Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.640Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.640Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.640Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.640Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.640Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.640Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.640Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.640Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.640Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.640Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.640Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.640Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.640Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.640Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.640Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.640Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.640Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.640Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.640Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.640Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.640Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.640Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.640Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.640Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.640Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.640Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.640Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.640Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:49.640Z","note":"replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder"}
+{"t":"2026-12-24T22:49:50.740Z","action":"Platform.ACT_SiteSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:49:51.197Z","action":"Platform.ACT_SiteSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:49:51.697Z","action":"Platform.ACT_UserSearch_Apply","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:49:52.226Z","action":"Platform.ACT_UserSearch_Apply","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:49:52.726Z","action":"Platform.ACT_User_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:49:53.197Z","action":"Platform.ACT_UserSearch_Apply","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:49:53.747Z","action":"Platform.ACT_User_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:49:54.385Z","action":"Platform.ACT_UserSearch_Apply","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:49:54.864Z","action":"Platform.ACT_User_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:49:55.355Z","action":"Weblogs.ACT_Invite_Open","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:49:55.855Z","action":"Weblogs.ACT_Invite_Send","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:49:56.311Z","action":"Platform.ACT_UserSearch_Apply","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:49:56.773Z","action":"Platform.ACT_User_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:49:57.271Z","action":"Platform.ACT_UserSearch_Apply","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:49:57.813Z","action":"Platform.ACT_User_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:49:58.299Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:49:58.742Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:49:59.211Z","action":"Weblogs.ACT_Invite_Open","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:49:59.682Z","action":"Weblogs.ACT_Invite_Open","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:50:00.179Z","action":"Weblogs.ACT_Invite_Send","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:00.677Z","action":"Weblogs.ACT_Invite_Send","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:01.218Z","action":"Weblogs.ACT_Invite_Send","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:01.676Z","action":"Weblogs.ACT_Members_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:02.155Z","action":"Platform.ACT_UserSearch_Apply","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:02.626Z","action":"Platform.ACT_User_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:03.197Z","action":"Weblogs.ACT_Invitation_Decline","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:03.751Z","action":"Weblogs.ACT_Members_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:04.205Z","action":"Weblogs.ACT_Invite_Send","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:04.667Z","action":"Weblogs.ACT_Members_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:05.148Z","action":"Weblogs.ACT_Invitation_Accept","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:05.590Z","action":"Platform.ACT_SiteSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:06.135Z","action":"Weblogs.ACT_Invite_Send","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:06.581Z","action":"Weblogs.ACT_Invitation_Accept","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:07.047Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:07.509Z","action":"Weblogs.ACT_Invite_Open","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:50:07.946Z","action":"Weblogs.ACT_Invite_Send","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:08.439Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:08.885Z","action":"Weblogs.ACT_Ping_SendNow","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"decided":"each press sends one ping, as in the source","detail":"refused"}
+{"t":"2026-12-24T22:50:09.362Z","action":"Weblogs.ACT_Invite_Send","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:09.820Z","action":"Weblogs.ACT_Weblog_Remove","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:50:10.248Z","action":"Weblogs.ACT_Invite_Send","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:10.825Z","action":"Weblogs.ACT_Invite_Send","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:11.405Z","action":"Platform.ACT_UserSearch_Apply","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:11.892Z","action":"Platform.ACT_User_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:12.426Z","action":"Weblogs.ACT_Invite_Send","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:12.871Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:13.302Z","action":"Platform.ACT_SiteSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:13.832Z","action":"Weblogs.ACT_Invite_Open","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:50:14.339Z","action":"Weblogs.ACT_Invite_Send","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:14.806Z","action":"Platform.ACT_SiteSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:15.312Z","action":"Platform.ACT_SiteSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:15.814Z","action":"Weblogs.ACT_Invitation_Accept","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:16.302Z","action":"Platform.ACT_SiteSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:16.843Z","action":"Weblogs.ACT_Menu_Resign","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:17.327Z","action":"Weblogs.ACT_Member_Resign","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:50:17.770Z","action":"Platform.ACT_SiteSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:18.254Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:18.695Z","action":"Entries.ACT_Media_Show","case":"replay","who":"author","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:19.228Z","action":"Entries.ACT_Media_Open","case":"replay","who":"author","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:19.740Z","action":"Entries.ACT_Media_Search","case":"replay","who":"author","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:20.290Z","action":"Entries.ACT_Media_Search","case":"replay","who":"author","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:20.785Z","action":"Entries.ACT_Media_Search","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:21.344Z","action":"Entries.ACT_Media_Search","case":"replay","who":"author","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:21.853Z","action":"Entries.ACT_Media_Search","case":"replay","who":"author","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:22.410Z","action":"Entries.ACT_Media_Search","case":"replay","who":"author","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:22.885Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:23.335Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:23.814Z","action":"Entries.ACT_Folder_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:24.306Z","action":"Entries.ACT_EntryRow_Delete","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:24.790Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:25.286Z","action":"Entries.ACT_Media_Show","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:25.776Z","action":"Entries.ACT_MediaFolder_Delete","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:26.241Z","action":"Entries.ACT_Media_Search","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:26.699Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:27.194Z","action":"Entries.ACT_Category_New","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:50:27.699Z","action":"Entries.ACT_Category_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:28.187Z","action":"Entries.ACT_Category_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:28.760Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:29.253Z","action":"Entries.ACT_Category_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:29.738Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:30.225Z","action":"Entries.ACT_Category_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:30.810Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:31.285Z","action":"Entries.ACT_Folder_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:31.767Z","action":"Entries.ACT_Category_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:32.269Z","action":"Entries.ACT_Media_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:32.759Z","action":"Entries.ACT_Category_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:33.261Z","action":"Entries.ACT_Media_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:33.782Z","action":"Entries.ACT_Category_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:34.285Z","action":"Entries.ACT_Category_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:34.743Z","action":"Entries.ACT_Media_Move","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:35.244Z","action":"Entries.ACT_Media_Delete","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:35.732Z","action":"Entries.ACT_Media_Show","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:36.273Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:36.757Z","action":"Entries.ACT_Category_AskRemove","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:37.260Z","action":"Entries.ACT_Category_Remove","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:37.754Z","action":"Entries.ACT_Media_Show","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:38.258Z","action":"Entries.ACT_Media_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:38.763Z","action":"Entries.ACT_Category_AskRemove","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:39.295Z","action":"Entries.ACT_Category_Remove","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:39.790Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:40.346Z","action":"Weblogs.ACT_Folder_New","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:40.846Z","action":"Weblogs.ACT_Folder_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:41.316Z","action":"Weblogs.ACT_Folder_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:41.812Z","action":"Weblogs.ACT_Folder_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:42.353Z","action":"Weblogs.ACT_Bookmark_New","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:42.865Z","action":"Weblogs.ACT_Bookmark_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:43.363Z","action":"Weblogs.ACT_Folder_Rename","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:43.862Z","action":"Weblogs.ACT_Folder_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:44.346Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:44.818Z","action":"Weblogs.ACT_Folder_Delete","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:45.336Z","action":"Weblogs.ACT_Bookmark_New","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:45.799Z","action":"Weblogs.ACT_Bookmark_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:46.289Z","action":"Weblogs.ACT_Bookmark_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:46.788Z","action":"Weblogs.ACT_Bookmark_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:47.331Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:47.888Z","action":"Weblogs.ACT_Bookmark_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:48.404Z","action":"Weblogs.ACT_Opml_Import","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:48.977Z","action":"Weblogs.ACT_Folder_Switch","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:49.498Z","action":"Weblogs.ACT_Bookmark_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:50.024Z","action":"Weblogs.ACT_Opml_Import","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:50.553Z","action":"Weblogs.ACT_Folder_New","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:51.071Z","action":"Weblogs.ACT_Opml_Import","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:51.574Z","action":"Weblogs.ACT_Folder_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:52.081Z","action":"Weblogs.ACT_Folder_Switch","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:52.591Z","action":"Weblogs.ACT_Bookmarks_Move","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:53.071Z","action":"Weblogs.ACT_Bookmarks_Delete","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:53.562Z","action":"Weblogs.ACT_Folder_Switch","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:54.125Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:54.626Z","action":"Weblogs.ACT_Template_Add","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:55.153Z","action":"Weblogs.ACT_Template_Add","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:55.668Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:56.189Z","action":"Weblogs.ACT_Template_Add","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:56.717Z","action":"Weblogs.ACT_Template_Add","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:57.227Z","action":"Weblogs.ACT_Stylesheet_Copy","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:57.713Z","action":"Weblogs.ACT_Template_Add","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:58.204Z","action":"Weblogs.ACT_Template_Add","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:58.698Z","action":"Weblogs.ACT_Template_Add","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:59.223Z","action":"Weblogs.ACT_Theme_Update","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:50:59.764Z","action":"Weblogs.ACT_Template_Add","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:00.258Z","action":"Weblogs.ACT_Template_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:00.753Z","action":"Weblogs.ACT_Template_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:01.299Z","action":"Weblogs.ACT_Theme_Update","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:01.823Z","action":"Weblogs.ACT_Template_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:02.402Z","action":"Weblogs.ACT_Template_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:02.959Z","action":"Weblogs.ACT_Template_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:03.520Z","action":"Weblogs.ACT_Theme_Update","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:04.073Z","action":"Weblogs.ACT_Theme_Update","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:04.563Z","action":"Weblogs.ACT_Template_Remove","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:05.074Z","action":"Weblogs.ACT_Theme_Update","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:05.622Z","action":"Weblogs.ACT_Template_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:06.133Z","action":"Platform.ACT_SiteSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:06.619Z","action":"Weblogs.ACT_Theme_Update","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:07.099Z","action":"Planet.ACT_Group_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:07.584Z","action":"Platform.ACT_SiteSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:08.071Z","action":"Weblogs.ACT_Theme_Update","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:08.603Z","action":"Planet.ACT_Subscription_Add","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:09.083Z","action":"Weblogs.ACT_Template_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:09.584Z","action":"Planet.ACT_Group_Delete","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:10.052Z","action":"Planet.ACT_Group_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:10.551Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:11.217Z","action":"Weblogs.ACT_Stylesheet_Copy","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:11.716Z","action":"Weblogs.ACT_Stylesheet_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:12.210Z","action":"Planet.ACT_Group_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:12.734Z","action":"Planet.ACT_Subscription_Add","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:13.302Z","action":"Weblogs.ACT_Stylesheet_Revert","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:13.865Z","action":"Weblogs.ACT_Stylesheet_Delete","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:14.352Z","action":"Planet.ACT_Group_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:14.845Z","action":"Weblogs.ACT_Theme_Update","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:15.361Z","action":"Planet.ACT_Subscription_Add","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:15.871Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:16.425Z","action":"Planet.ACT_Subscription_Remove","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:17.004Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:17.501Z","action":"Planet.ACT_Group_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:18.004Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:18.486Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:18.991Z","action":"Platform.ACT_SiteSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:19.483Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:20.086Z","action":"Platform.ACT_SiteSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:20.666Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:21.198Z","action":"Weblogs.ACT_WeblogSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:21.698Z","action":"Weblogs.ACT_WeblogSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:22.172Z","action":"Weblogs.ACT_WeblogSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:22.700Z","action":"Platform.ACT_SiteSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:23.223Z","action":"Weblogs.ACT_WeblogSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:23.706Z","action":"Platform.ACT_SiteSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:24.177Z","action":"Weblogs.ACT_WeblogSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:24.649Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:25.114Z","action":"Weblogs.ACT_HitCount_Reset","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:25.673Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:26.161Z","action":"Entries.ACT_Entries_Filter","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:26.651Z","action":"Entries.ACT_Side_Open","case":"replay","who":"harbourAdmin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:27.171Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:27.687Z","action":"Platform.ACT_SiteSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:28.237Z","action":"Platform.ACT_SiteSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:28.801Z","action":"Entries.ACT_Entries_Filter","case":"replay","who":"author","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:29.330Z","action":"Entries.ACT_Entries_Filter","case":"replay","who":"author","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:29.913Z","action":"Entries.ACT_Entries_Filter","case":"replay","who":"author","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:30.482Z","action":"Entries.ACT_Entries_Filter","case":"replay","who":"author","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:30.996Z","action":"Entries.ACT_Entries_Filter","case":"replay","who":"author","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:31.517Z","action":"Entries.ACT_Entries_Filter","case":"replay","who":"author","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:32.027Z","action":"Entries.ACT_Entries_Filter","case":"replay","who":"author","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:32.523Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:33.013Z","action":"Weblogs.ACT_WeblogSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:33.530Z","action":"Entries.ACT_Comments_Filter","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:34.044Z","action":"Platform.ACT_SiteSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:34.569Z","action":"Platform.ACT_SiteSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:35.069Z","action":"Platform.ACT_SiteSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:35.567Z","action":"Platform.ACT_SiteSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:36.056Z","action":"Platform.ACT_SiteSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:36.571Z","action":"Platform.ACT_SiteSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:37.145Z","action":"Weblogs.ACT_WeblogSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:37.659Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:38.163Z","action":"Weblogs.ACT_WeblogSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:38.689Z","action":"Weblogs.ACT_WeblogSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:39.198Z","action":"Entries.ACT_Comment_Approve","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:39.741Z","action":"Entries.ACT_Comment_Spam","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:40.312Z","action":"Entries.ACT_Comment_Approve","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:40.863Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:41.461Z","action":"Entries.ACT_Comments_Filter","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:42.009Z","action":"Entries.ACT_Comments_Filter","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:42.549Z","action":"Entries.ACT_Comment_Disapprove","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:43.119Z","action":"Entries.ACT_Comment_Approve","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:43.778Z","action":"Entries.ACT_Comment_Delete","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:44.306Z","action":"Entries.ACT_Comment_Edit","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:44.832Z","action":"Entries.ACT_Comment_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:45.344Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:45.853Z","action":"Entries.ACT_Comments_Filter","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:46.367Z","action":"Entries.ACT_Comment_Spam","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:46.874Z","action":"Entries.ACT_Comment_Disapprove","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:47.368Z","action":"Entries.ACT_Comments_Filter","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:47.901Z","action":"Entries.ACT_Comment_Delete","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:48.406Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:48.900Z","action":"Weblogs.ACT_Weblog_Remove","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:51:49.423Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:49.906Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:50.455Z","action":"Reader.ACT_Search_Older","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:51.013Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:51.538Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:52.042Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:52.576Z","action":"Entries.ACT_Media_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:53.057Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:53.554Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:54.059Z","action":"Platform.ACT_SiteSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:54.560Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:55.072Z","action":"Platform.ACT_SiteSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:55.590Z","action":"Platform.ACT_SiteSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:56.108Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:56.627Z","action":"Platform.ACT_SiteSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:57.233Z","action":"Platform.ACT_SiteSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:57.790Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:58.355Z","action":"Platform.ACT_SiteSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:58.881Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:59.403Z","action":"Weblogs.ACT_Template_Add","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:51:59.938Z","action":"Platform.ACT_SiteSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:00.466Z","action":"Platform.ACT_SiteSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:00.968Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:01.477Z","action":"Weblogs.ACT_AutoPing_Enable","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:01.990Z","action":"Weblogs.ACT_AutoPing_Disable","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:02.477Z","action":"Weblogs.ACT_Ping_SendNow","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"decided":"each press sends one ping, as in the source","detail":"refused"}
+{"t":"2026-12-24T22:52:02.986Z","action":"Platform.ACT_SiteSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:03.457Z","action":"Weblogs.ACT_Ping_SendNow","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"decided":"each press sends one ping, as in the source","detail":"refused"}
+{"t":"2026-12-24T22:52:04.052Z","action":"Platform.ACT_SiteSettings_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:04.581Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:05.095Z","action":"Weblogs.ACT_PingTarget_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:05.591Z","action":"Weblogs.ACT_PingTarget_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:06.106Z","action":"Weblogs.ACT_PingTarget_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:06.605Z","action":"Weblogs.ACT_PingTarget_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:07.144Z","action":"Weblogs.ACT_PingTarget_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:07.640Z","action":"Weblogs.ACT_PingTarget_Switch","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:08.137Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:08.625Z","action":"Weblogs.ACT_PingTarget_Remove","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:52:09.098Z","action":"Weblogs.ACT_Invite_Open","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:52:09.555Z","action":"Platform.ACT_User_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:10.049Z","action":"Platform.ACT_UserSearch_Apply","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:10.534Z","action":"Platform.ACT_User_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:11.022Z","action":"Weblogs.ACT_Weblog_Remove","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:52:11.488Z","action":"Platform.ACT_User_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:11.961Z","action":"Weblogs.ACT_Invite_Open","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:52:12.538Z","action":"Platform.ACT_User_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:13.052Z","action":"Platform.ACT_UserSearch_Apply","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:13.575Z","action":"Platform.ACT_User_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:14.025Z","action":"Weblogs.ACT_Invitation_Accept","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:14.522Z","action":"Weblogs.ACT_Menu_Resign","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:14.993Z","action":"Weblogs.ACT_Member_Resign","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:52:15.525Z","action":"Platform.ACT_User_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:15.995Z","action":"Weblogs.ACT_Invite_Open","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:52:16.470Z","action":"Platform.ACT_UserSearch_Apply","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:16.998Z","action":"Platform.ACT_User_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:17.508Z","action":"Weblogs.ACT_Invitation_Decline","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:17.985Z","action":"Weblogs.ACT_Members_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:18.470Z","action":"Weblogs.ACT_Invitation_Accept","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:18.946Z","action":"Entries.ACT_Category_New","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:52:19.427Z","action":"Weblogs.ACT_Invite_Open","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:52:19.949Z","action":"Weblogs.ACT_Members_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:20.459Z","action":"Weblogs.ACT_Members_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:20.916Z","action":"Weblogs.ACT_Invite_Open","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:52:21.410Z","action":"Entries.ACT_Folder_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:21.933Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:22.450Z","action":"Entries.ACT_Media_Show","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:22.961Z","action":"Entries.ACT_MediaFolder_Delete","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:23.474Z","action":"Entries.ACT_EntryRow_Delete","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:23.987Z","action":"Entries.ACT_Media_Show","case":"replay","who":"author","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:24.502Z","action":"Entries.ACT_Media_Open","case":"replay","who":"author","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:25.002Z","action":"Entries.ACT_Media_Search","case":"replay","who":"author","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:25.501Z","action":"Entries.ACT_Media_Search","case":"replay","who":"author","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:26.004Z","action":"Entries.ACT_Media_Search","case":"replay","who":"author","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:26.509Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:27.014Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:27.558Z","action":"Weblogs.ACT_Template_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:28.069Z","action":"Weblogs.ACT_Theme_Update","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:28.634Z","action":"Weblogs.ACT_Template_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:29.164Z","action":"Weblogs.ACT_Template_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:29.720Z","action":"Weblogs.ACT_Bookmark_New","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:30.239Z","action":"Weblogs.ACT_Template_Add","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:30.768Z","action":"Weblogs.ACT_Template_Add","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:31.248Z","action":"Weblogs.ACT_Template_Add","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:31.790Z","action":"Weblogs.ACT_Template_Add","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:32.275Z","action":"Weblogs.ACT_Template_Add","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:32.805Z","action":"Weblogs.ACT_Template_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:33.323Z","action":"Weblogs.ACT_Folder_New","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:33.829Z","action":"Weblogs.ACT_Template_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:34.355Z","action":"Weblogs.ACT_Template_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:34.878Z","action":"Weblogs.ACT_Bookmarks_Move","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:35.398Z","action":"Weblogs.ACT_Bookmarks_Delete","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:35.945Z","action":"Weblogs.ACT_Folder_Switch","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:36.515Z","action":"Weblogs.ACT_Template_Remove","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:37.038Z","action":"Weblogs.ACT_Opml_Import","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:37.570Z","action":"Weblogs.ACT_Folder_Switch","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:38.092Z","action":"Weblogs.ACT_Opml_Import","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:38.672Z","action":"Weblogs.ACT_Opml_Import","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:39.199Z","action":"Weblogs.ACT_HitCount_Reset","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:39.733Z","action":"Entries.ACT_Side_Open","case":"replay","who":"harbourAdmin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:40.258Z","action":"Weblogs.ACT_Weblog_Remove","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:52:40.829Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:41.350Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:41.911Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:42.449Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:43.009Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:43.518Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:44.020Z","action":"Weblogs.ACT_PingTarget_Switch","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:44.522Z","action":"Weblogs.ACT_PingTarget_Remove","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:52:45.035Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:45.513Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin2","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:46.026Z","action":"Entries.ACT_Comment_Approve","case":"replay","who":"admin2","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:46.507Z","action":"Entries.ACT_Comment_Approve","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:47.009Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin2","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:47.530Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:48.034Z","action":"Entries.ACT_Comment_Approve","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:48.544Z","action":"Entries.ACT_Comment_Approve","case":"replay","who":"admin2","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:49.036Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin2","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:49.525Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:50.045Z","action":"Entries.ACT_Comment_Approve","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:50.565Z","action":"Entries.ACT_Comment_Approve","case":"replay","who":"admin2","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:51.065Z","action":"Weblogs.ACT_Invite_Open","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:52:51.615Z","action":"Platform.ACT_UserSearch_Apply","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:52.104Z","action":"Platform.ACT_User_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:52.597Z","action":"Platform.ACT_User_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:53.108Z","action":"Weblogs.ACT_Invite_Open","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:52:53.592Z","action":"Weblogs.ACT_Invite_Open","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:52:54.091Z","action":"Weblogs.ACT_Invite_Open","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:52:54.543Z","action":"Weblogs.ACT_Invite_Open","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:52:55.045Z","action":"Platform.ACT_User_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:55.603Z","action":"Weblogs.ACT_Menu_Resign","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:56.065Z","action":"Weblogs.ACT_Member_Resign","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:52:56.537Z","action":"Entries.ACT_Category_AskRemove","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:57.040Z","action":"Entries.ACT_Category_AskRemove","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:57.535Z","action":"Entries.ACT_Category_New","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:52:58.098Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:58.647Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:59.132Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:52:59.606Z","action":"Weblogs.ACT_Opml_Import","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:00.123Z","action":"Weblogs.ACT_Opml_Import","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:00.592Z","action":"Weblogs.ACT_Opml_Import","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:01.086Z","action":"Weblogs.ACT_Ping_SendNow","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"decided":"each press sends one ping, as in the source","detail":"refused"}
+{"t":"2026-12-24T22:53:01.564Z","action":"Weblogs.ACT_Weblog_Remove","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:53:02.055Z","action":"Weblogs.ACT_HitCount_Reset","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:02.577Z","action":"Entries.ACT_Side_Open","case":"replay","who":"harbourAdmin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:03.072Z","action":"Entries.ACT_Comment_Approve","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:03.589Z","action":"Entries.ACT_Comment_Spam","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:04.104Z","action":"Entries.ACT_Comment_Approve","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:04.620Z","action":"Entries.ACT_Comments_Filter","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:05.129Z","action":"Entries.ACT_Comment_Disapprove","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:05.633Z","action":"Entries.ACT_Comment_Approve","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:06.151Z","action":"Entries.ACT_Comment_Delete","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:06.662Z","action":"Entries.ACT_Comment_Edit","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:07.208Z","action":"Entries.ACT_Comments_Filter","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:07.705Z","action":"Entries.ACT_Comment_Spam","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:08.196Z","action":"Entries.ACT_Comment_Disapprove","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:08.709Z","action":"Entries.ACT_Comment_Delete","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:09.217Z","action":"Weblogs.ACT_Weblog_Remove","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:53:09.740Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:10.307Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:10.865Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:11.411Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:11.957Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:12.479Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:12.993Z","action":"Weblogs.ACT_PingTarget_Switch","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:13.498Z","action":"Weblogs.ACT_PingTarget_Remove","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:53:14.020Z","action":"Weblogs.ACT_Invite_Open","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:53:14.526Z","action":"Platform.ACT_UserSearch_Apply","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:15.009Z","action":"Platform.ACT_User_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:15.504Z","action":"Weblogs.ACT_Weblog_Remove","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:53:16.054Z","action":"Platform.ACT_User_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:16.568Z","action":"Platform.ACT_User_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:17.084Z","action":"Weblogs.ACT_Invite_Open","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:53:17.597Z","action":"Platform.ACT_User_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:18.110Z","action":"Weblogs.ACT_Invite_Open","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:53:18.625Z","action":"Weblogs.ACT_Invite_Open","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:53:19.122Z","action":"Weblogs.ACT_Members_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:19.636Z","action":"Weblogs.ACT_Menu_Resign","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:20.183Z","action":"Weblogs.ACT_Member_Resign","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:53:20.687Z","action":"Platform.ACT_User_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:21.190Z","action":"Weblogs.ACT_Invite_Open","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:53:21.737Z","action":"Weblogs.ACT_Members_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:22.242Z","action":"Weblogs.ACT_Members_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:22.728Z","action":"Entries.ACT_Category_AskRemove","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:23.194Z","action":"Entries.ACT_Category_AskRemove","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:23.700Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:24.170Z","action":"Entries.ACT_Category_New","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:53:24.653Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:25.150Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:25.645Z","action":"Entries.ACT_Folder_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:26.191Z","action":"Entries.ACT_Media_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:26.705Z","action":"Entries.ACT_Media_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:27.236Z","action":"Entries.ACT_Media_Move","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:27.740Z","action":"Entries.ACT_Media_Show","case":"replay","who":"author","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:28.252Z","action":"Entries.ACT_Media_Open","case":"replay","who":"author","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:28.727Z","action":"Entries.ACT_Media_Delete","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:29.279Z","action":"Entries.ACT_Media_Search","case":"replay","who":"author","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:29.811Z","action":"Entries.ACT_Media_Search","case":"replay","who":"author","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:30.338Z","action":"Entries.ACT_Media_Search","case":"replay","who":"author","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:30.865Z","action":"Entries.ACT_Media_Search","case":"replay","who":"author","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:31.371Z","action":"Entries.ACT_Media_Show","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:31.899Z","action":"Entries.ACT_Media_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:32.602Z","action":"Entries.ACT_Media_Search","case":"replay","who":"author","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:33.239Z","action":"Weblogs.ACT_Folder_New","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:33.774Z","action":"Weblogs.ACT_Folder_Switch","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:34.307Z","action":"Weblogs.ACT_Bookmarks_Move","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:34.959Z","action":"Weblogs.ACT_Bookmarks_Delete","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:35.590Z","action":"Weblogs.ACT_Folder_Switch","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:36.235Z","action":"Weblogs.ACT_Opml_Import","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:36.866Z","action":"Weblogs.ACT_Opml_Import","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:37.500Z","action":"Weblogs.ACT_Opml_Import","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:38.104Z","action":"Weblogs.ACT_Template_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:38.655Z","action":"Weblogs.ACT_HitCount_Reset","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:39.227Z","action":"Entries.ACT_Side_Open","case":"replay","who":"harbourAdmin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:39.783Z","action":"Weblogs.ACT_Weblog_Remove","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:53:40.303Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:40.854Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:41.425Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:42.020Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:42.706Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:43.409Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:44.090Z","action":"Weblogs.ACT_PingTarget_Switch","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:44.746Z","action":"Weblogs.ACT_PingTarget_Remove","case":"replay","who":"admin","pass":true,"status":200,"refused":false,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:53:45.454Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:46.134Z","action":"Weblogs.ACT_Folder_New","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:46.783Z","action":"Weblogs.ACT_Folder_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:47.455Z","action":"Platform.ACT_UserSearch_Apply","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:48.152Z","action":"Entries.ACT_Comments_Filter","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:48.811Z","action":"Entries.ACT_Entries_Filter","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:49.533Z","action":"Planet.ACT_Group_Save","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:50.305Z","action":"Planet.ACT_Group_Open","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:50.969Z","action":"Weblogs.ACT_Weblog_Create","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:51.565Z","action":"Entries.ACT_Entries_Older","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:52.294Z","action":"Entries.ACT_Entries_Newer","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:52.976Z","action":"Entries.ACT_Comments_Older","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:53.630Z","action":"Entries.ACT_Comments_Newer","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:54.256Z","action":"Entries.ACT_Comments_Older","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:54.872Z","action":"Entries.ACT_Comments_Newer","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:55.440Z","action":"Entries.ACT_Comments_Older","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:56.026Z","action":"Entries.ACT_Comments_Newer","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:56.649Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:57.224Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:57.813Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:58.430Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:59.070Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:53:59.764Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:54:00.544Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:54:01.213Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:54:01.756Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:54:02.309Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:54:02.938Z","action":"Entries.ACT_Media_Upload","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:54:03.562Z","action":"Entries.ACT_Media_Search","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:54:04.305Z","action":"Entries.ACT_Media_Next","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:54:04.934Z","action":"Entries.ACT_Media_Previous","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:54:05.647Z","action":"Entries.ACT_Media_Show","case":"replay","who":"admin","pass":true,"status":560,"refused":true,"changed":[],"detail":"refused"}
+{"t":"2026-12-24T22:54:06.897Z","action":"Planet.ACT_Group_New","case":"open","who":"admin","pass":true,"status":200,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:54:07.439Z","action":"Planet.ACT_Group_OpenDefault","case":"open","who":"admin","pass":true,"status":200,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:54:07.947Z","action":"Platform.ACT_User_New","case":"open","who":"admin","pass":true,"status":200,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:54:08.487Z","action":"Reader.ACT_Task_Pings","case":"open","who":"admin","pass":true,"status":200,"changed":["Platform.WouldBeSent_Overview.sentList 36->45","Platform.WouldBeSent 36->45","Platform.WouldBeSent.BccAddress= 34->43","Platform.WouldBeSent.Subject=cr221905668cd 1->0","Platform.WouldBeSent.FromAddress= 8->17","Platform.WouldBeSent.Kind=Ping 7->16","Platform.WouldBeSent.CcAddress= 22->31","Platform.WouldBeSent.Subject=Comment Approved 4->0"],"decided":"the button runs the task; each run handles the pings that wait then","detail":"opening it and leaving without saving changed data: Platform.WouldBeSent_Overview.sentList 36->45; Platform.WouldBeSent 36->45; Platform.WouldBeSent.BccAddress= 34->43; Platform.WouldBeSent.Subject=cr221905668cd 1->0"}
+{"t":"2026-12-24T22:54:08.982Z","action":"Reader.ACT_Task_Publish","case":"open","who":"admin","pass":true,"status":200,"changed":[],"decided":"the button runs the task","detail":"no data changed"}
+{"t":"2026-12-24T22:54:09.484Z","action":"Reader.ACT_Task_ResetHits","case":"open","who":"admin","pass":true,"status":200,"changed":[],"decided":"the button runs the task","detail":"no data changed"}
+{"t":"2026-12-24T22:54:10.006Z","action":"Weblogs.ACT_Menu_ServerAdmin","case":"open","who":"admin","pass":true,"status":200,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:54:10.555Z","action":"Weblogs.ACT_PingTarget_New","case":"open","who":"admin","pass":true,"status":200,"changed":[],"detail":"no data changed"}
