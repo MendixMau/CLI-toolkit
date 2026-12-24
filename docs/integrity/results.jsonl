@@ -862,3 +862,9 @@
 {"t":"2026-12-24T21:23:50.560Z","action":"Reader.ACT_Task_ResetHits","case":"open","who":"admin","pass":true,"status":200,"changed":[],"decided":"the button runs the task","detail":"no data changed"}
 {"t":"2026-12-24T21:23:51.093Z","action":"Weblogs.ACT_Menu_ServerAdmin","case":"open","who":"admin","pass":true,"status":200,"changed":[],"detail":"no data changed"}
 {"t":"2026-12-24T21:23:51.606Z","action":"Weblogs.ACT_PingTarget_New","case":"open","who":"admin","pass":true,"status":200,"changed":[],"detail":"no data changed"}
+{"t":"2026-12-24T22:00:20.757Z","note":"no session for admin: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:8080/login.html\nCall log:\n\u001b[2m  - navigating to \"http://local"}
+{"t":"2026-12-24T22:00:20.814Z","note":"no session for admin2: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:8080/login.html\nCall log:\n\u001b[2m  - navigating to \"http://local"}
+{"t":"2026-12-24T22:00:20.876Z","note":"no session for harbourAdmin: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:8080/login.html\nCall log:\n\u001b[2m  - navigating to \"http://local"}
+{"t":"2026-12-24T22:00:20.930Z","note":"no session for author: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:8080/login.html\nCall log:\n\u001b[2m  - navigating to \"http://local"}
+{"t":"2026-12-24T22:00:20.987Z","note":"no session for limited: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:8080/login.html\nCall log:\n\u001b[2m  - navigating to \"http://local"}
+{"t":"2026-12-24T22:00:21.078Z","note":"no session for breadAdmin: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:8080/login.html\nCall log:\n\u001b[2m  - navigating to \"http://local"}

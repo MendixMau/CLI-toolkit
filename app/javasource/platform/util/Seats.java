@@ -11,7 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Keeps one of the 6 sessions of a runtime without licence free, by ending sessions nobody uses.
  * Every open page of the app calls /alive/ (theme/web/js/alive.js). A session whose browser stopped calling is closed; a
- * visitor without account gets a new session at the next click, so visitors make room when all six are in use.
+ * visitor without account gets a new session at the next click, so visitors make room when all six are in use, the one that has done nothing for the longest time first.
  * The session of a signed-in user whose page is open is never ended.
  */
 public final class Seats extends RequestHandler {
@@ -72,10 +72,14 @@ public final class Seats extends RequestHandler {
 	@Override
 	protected void processRequest(IMxRuntimeRequest request, IMxRuntimeResponse response, String path) throws Exception {
 		ISession own = null;
-		if (!wasEnded(request)) try { own = getSessionFromRequest(request); } catch (Exception e) { logger.trace("alive: no session"); }
+		boolean ended = wasEnded(request);
+		if (ended) response.addHeader("X-Seat", "ended");  // alive.js brings the visitor back to his page
+		if (!ended) try { own = getSessionFromRequest(request); } catch (Exception e) { logger.trace("alive: no session"); }
 		if (own != null && request.getParameter("login") != null && visitor(own)) { end(own); own = null; }
 		if (own != null) {
+			response.addHeader("X-Seat", "ok");
 			BEAT.put(own.getId(), System.currentTimeMillis()); own.keepAlive();
+			if (request.getParameter("active") != null) PAGE.put(own.getId(), System.currentTimeMillis());
 			if (request.getParameter("hidden") != null) HIDDEN.add(own.getId()); else HIDDEN.remove(own.getId());
 		}
 		free(own, request.getParameter("login") != null ? LIMIT - 2 : LIMIT - 1);  // signing in holds two seats for a moment

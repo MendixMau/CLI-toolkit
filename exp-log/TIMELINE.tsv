@@ -20,3 +20,7 @@ start	end	step	note
 2026-12-24T21:37:08Z	2026-12-24T21:38:25Z	LOOK capture, release candidate	7dde932
 2026-12-24T21:41:15Z	2026-12-24T21:42:39Z	Release start on empty data	READY
 2026-12-24T21:42:39Z	2026-12-24T21:43:17Z	Demo data count	RESULT: PASS
+2026-12-24T21:43:17Z	2026-12-24T22:00:20Z	All planned tests on the release package	  red: T-61, T-132, T-133, T-134, T-135: fix, then run only these ids (a fix in shared code: --module again)
+2026-12-24T22:00:20Z	2026-12-24T22:00:21Z	Integrity pack	INTEGRITY: 0 of 119 write actions covered; 0 of 3 invariants asserted; 0 FAIL — RESULT: INCOMPLETE
+2026-12-24T22:00:21Z	2026-12-24T22:00:22Z	Final unhappy pass	3 steps PASS, 13 FAIL
+2026-12-24T22:00:22Z	2026-12-24T22:00:23Z	Wiring sweep	wiring · Platform · 22 of 30 buttons pressed · 0 without effect;wiring · Weblogs · 59 of 74 buttons pressed · 0 without effect;wiring · Entries · 59 of 75 buttons pressed · 3 without effect;wiring · Reader · 42 of 57 buttons pressed · 0 without effect;wiring · Planet · 9 of 9 buttons pressed · 0 without effect;
