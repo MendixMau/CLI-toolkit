@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
     <head>
         <meta charset="utf-8" />
-        <title>Login</title>
+        <title>SafePlate sign-in</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
 
@@ -10,13 +10,10 @@
     </head>
 
     <body>
-        <div class="loginpage">
-            <div class="loginpage-left">
-                <div class="loginpage-image"></div>
-            </div>
-            <div class="loginpage-right">
+        <div class="sp-login">
                 <div class="loginpage-formwrapper">
-                    <h2 id="loginHeader">Sign in</h2>
+                    <h1>SafePlate</h1>
+                    <p>Harrowmere Food Safety Service. This is a stand-in sign-in for the demo, not a company login.</p>
                     <form id="loginForm" class="loginpage-form" autocomplete="off">
                         <div>
                             <div id="loginMessage" class="alert alert-danger"></div>
@@ -50,15 +47,11 @@
                                     <span class="glyphicon glyphicon-eye-close" id="passwordToggle"></span>
                                 </div>
                             </div>
-                            <button id="loginButton" type="submit" class="btn btn-success btn-lg">Sign in</button>
+                            <button id="loginButton" type="submit" class="btn btn-primary btn-lg">Sign in</button>
                         </div>
                     </form>
                 </div>
             </div>
-            <div class="loginpage-logo">
-                <img src="logo.png" role="presentation" height="45" alt="" />
-            </div>
-        </div>
 
         <script src="js/login_i18n.js?{{cachebust}}"></script>
         <script src="js/login.js?{{cachebust}}"></script>

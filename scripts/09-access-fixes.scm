@@ -1,0 +1,13 @@
+(import (scheme base) (mendix))
+(define (has? kind name) (pair? (filter (lambda (d) (eq? (qualified-name d) name)) (documents kind 'Food))))
+(define (fold name) (if (member name (folders 'Food)) (folder 'Food name) (create-folder! 'Food name)))
+(define (put-flow! name fo datum roles)
+  (if (has? 'Microflow name) (set-microflow! name datum) (create-microflow! (fold fo) datum))
+  (if (pair? roles) (set-allowed-roles! name (map (lambda (r) (string->symbol (string-append "Food." (symbol->string r)))) roles))))
+(define (put-page! name fo datum roles)
+  (if (has? 'Page name) (set-page! name datum) (create-page! (fold fo) datum))
+  (if (pair? roles) (set-allowed-roles! name (map (lambda (r) (string->symbol (string-append "Food." (symbol->string r)))) roles))))
+
+(for-each (lambda (m) (change-member-access! 'Food.UserProfile 'Food.BusinessContact m 'read-only)) '(UserProfile_User))
+(for-each (lambda (e) (for-each (lambda (r) (revoke! e r)) '(Food.Inspector Food.TeamLead Food.LegalOfficer)) (grant! e '(Food.Inspector Food.TeamLead Food.LegalOfficer) 'read-only (list 'xpath (if (eq? e 'Food.ChecklistVersion) "[State != 'Draft']" "[Food.ChecklistQuestion_Version/Food.ChecklistVersion/State != 'Draft']")))) '(Food.ChecklistVersion Food.ChecklistQuestion))
+(diagnostics 'Food 'error)

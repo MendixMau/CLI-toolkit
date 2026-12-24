@@ -83,6 +83,9 @@ class C:
                 if a and not ta: a[-1].append(['goto',m])
                 if b and not tb: b[-1].append(['goto',m])
                 o+=[[d,'decision',x[1],['true',a[0][0] if a else m],['false',b[0][0] if b else m]]]+a+b+[[m,'merge']]
+            elif h=='refresh':   # send the record as it is in the database now, not the copy the page sent
+                s.r=getattr(s,'r',0)+1; v=f'{x[1]}Now{s.r}'
+                b,_=s.block([['retrieve',v,['from',s.v[x[1]]],['where',f'"[id = ${x[1]}]"'],['first']],['if',f'"${v} != empty"',['then',['change',v,['refresh']]]]]); o+=b
             elif h=='loop':
                 s.v[x[1]]=s.v.get(x[2][1],'?'); l=s.lab(); b,_=s.block(x[3:]); o.append([l,'loop',x[1],x[2]]+b)
             elif h=='while':

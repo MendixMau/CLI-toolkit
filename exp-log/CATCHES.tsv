@@ -1,1 +1,6 @@
 time	step	fault	severity	commit
+2026-12-24T18:10:53Z	first look	Business contact got the stock error dialog on the start page: the user bar read an association the contact may not read	serious	PENDINGFIX
+2026-12-24T18:10:53Z	first look	No menu item is marked as the current page after sign-in	minor	PENDINGFIX
+2026-12-24T18:10:53Z	first look	Inspectors, leads and legal officers could open the checklist versions, drafts included	medium	PENDINGFIX
+2026-12-24T18:20:32Z	journey run 1	After start, submit, hand in and other steps the page kept showing the old state until it was opened again	serious	PENDINGFIX
+2026-12-24T18:22:27Z	journey run 2 (browser in New York)	Times were entered and shown in the time zone of the browser, not in UTC	serious	PENDINGFIX
