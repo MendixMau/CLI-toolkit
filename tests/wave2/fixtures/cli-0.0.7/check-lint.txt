@@ -1,0 +1,14 @@
+check App.mpr  Mendix 11.17.0 · MPR v2
+
+── Diagnostics (2) ─────────────────────────────────────────────────────────────────────────────────
+▲ warning CW0094  Orders.ACT_SalesOrder_Count › Parameter 'Unused': Variable 'Unused' is never used.
+▲ warning CW0094  Orders.ACT_SalesOrder_Count › Retrieve object(s) activity 'Retrieve list of SalesOrder from database': Variable 'OrderList' is never used.
+
+── Best Practice (5) ───────────────────────────────────────────────────────────────────────────────
+● info MXP005  Orders.ACT_SalesOrder_Touch › Change object activity 'Change 'Order' (Number)'  The activity in 'Orders.ACT_SalesOrder_Touch' commits inside a loop, one database round trip for each item. Collect the objects in a list and commit the list after the loop.
+● info MXP004  Orders.ACT_SalesOrder_Touch › Change object activity 'Change 'Order' (Number)'  A change activity in a loop of 'Orders.ACT_SalesOrder_Touch' commits each object. Repeated writes to the data storage slow the flow down. Change the activity not to commit, and commit the list once after the loop.
+● info MXS001  DomainModel of Orders › Access of attribute 'Number'                            The access rule gives user role 'User' access to member 'Number' of entity 'Orders.SalesOrder', and no page or microflow that role reaches reads or writes it. The role holds the rule through module role Orders.User. Set the member to no access in the rule.
+● info MXS001  DomainModel of Orders › Access rule of entity 'Orders.SalesOrder'               The access rule lets user role 'User' create objects of entity 'Orders.SalesOrder', and no page or microflow that role reaches creates one. The role holds the rule through module role Orders.User. Clear 'Allow creating new objects' in the rule.
+● info MXS001  DomainModel of Orders › Access rule of entity 'Orders.SalesOrder'               The access rule lets user role 'User' delete objects of entity 'Orders.SalesOrder', and no page or microflow that role reaches deletes one. The role holds the rule through module role Orders.User. Clear 'Allow deleting existing objects' in the rule.
+
+▲ 2 warnings · 0 errors · 0 info diagnostics · ● 5 recommendations  (only --module-names Orders)

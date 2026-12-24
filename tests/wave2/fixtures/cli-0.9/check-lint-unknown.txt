@@ -1,0 +1,5 @@
+warning: --module-names Order: the project has no module of that name
+app check App.mpr  Mendix 11.18.0, MPR v2
+  Features: security-recommendations on (from call).
+
+No errors, warnings, info diagnostics or recommendations match --module-names Order
