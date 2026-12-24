@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>UI review (fast-look) — Enforcement</title>
+<style>body{font:14px/1.45 system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#111}pre{background:#f6f6f6;padding:8px;overflow:auto;font-size:12px}h2{margin-top:28px}td,th{padding:2px 8px;text-align:left;vertical-align:top}</style></head><body>
+<h1>UI review (LOOK, fast-look) — Enforcement</h1>
+<p><b>7 of 7 pages reviewed</b> at 1280,390 (roles tomas,celia,fenna,petra,selma,wanda).</p>
+<p>Reviewer: independent review agent · captured 2026-12-24T20:14:16 by bin/fast-look.sh (warm app, parallel capture, dom-check, one tile per page and role) · 2026-12-24</p>
+<p>Open totals P1: 0 · P2: 0 (P3: 8), counted from the verdicts below.</p>
+<pre>VALID AT: 9020af4
+PROOF-OF-LOOK: Enforcement.DailyProcessing@1280 = fast-look/all-20261224-201415/shots/wanda/Enforcement/DailyProcessing-1280.png
+PROOF-OF-LOOK: Enforcement.DailyProcessing@390 = fast-look/all-20261224-201415/shots/wanda/Enforcement/DailyProcessing-390.png
+PROOF-OF-LOOK: Enforcement.Dashboard@1280 = fast-look/all-20261224-201415/shots/celia/Enforcement/Dashboard-1280.png
+PROOF-OF-LOOK: Enforcement.Dashboard@390 = fast-look/all-20261224-201415/shots/celia/Enforcement/Dashboard-390.png
+PROOF-OF-LOOK: Enforcement.Home@1280 = fast-look/all-20261224-201415/shots/tomas/Enforcement/Home-1280.png
+PROOF-OF-LOOK: Enforcement.Home@390 = fast-look/all-20261224-201415/shots/tomas/Enforcement/Home-390.png
+PROOF-OF-LOOK: Enforcement.Penalty_Edit@1280 = fast-look/all-20261224-201415/shots/fenna/Enforcement/Penalty_Edit-1280.png
+PROOF-OF-LOOK: Enforcement.Penalty_Edit@390 = fast-look/all-20261224-201415/shots/fenna/Enforcement/Penalty_Edit-390.png
+PROOF-OF-LOOK: Enforcement.Penalty_Overview@1280 = fast-look/all-20261224-201415/shots/celia/Enforcement/Penalty_Overview-1280.png
+PROOF-OF-LOOK: Enforcement.Penalty_Overview@390 = fast-look/all-20261224-201415/shots/celia/Enforcement/Penalty_Overview-390.png
+PROOF-OF-LOOK: Enforcement.Penalty_Settle@1280 = fast-look/all-20261224-201415/shots/fenna/Enforcement/Penalty_Settle-1280.png
+PROOF-OF-LOOK: Enforcement.Penalty_Settle@390 = fast-look/all-20261224-201415/shots/fenna/Enforcement/Penalty_Settle-390.png
+PROOF-OF-LOOK: Enforcement.Penalty_View@1280 = fast-look/all-20261224-201415/shots/celia/Enforcement/Penalty_View-1280.png
+PROOF-OF-LOOK: Enforcement.Penalty_View@390 = fast-look/all-20261224-201415/shots/celia/Enforcement/Penalty_View-390.png</pre>
+<h2>Pages</h2>
+<h3>Enforcement.DailyProcessing</h3><pre>WIREFRAME-MATCH: Enforcement.DailyProcessing = match</pre>
+<p>No findings.</p>
+<p>Flags dismissed: badDate (yyyy-mm-dd in the date entry field is the accepted stage-5 decision)</p>
+<h3>Enforcement.Dashboard</h3><pre>WIREFRAME-MATCH: Enforcement.Dashboard = diverges: &quot;Inspections per state&quot; and &quot;Establishments per rating&quot; are bare headings with tiles, not card panels</pre>
+<ul><li><b>P3</b> 1280 and 390, celia and selma: the two tile sections are not wrapped in cards as the wireframe draws them</li></ul>
+<h3>Enforcement.Home</h3><pre>WIREFRAME-MATCH: Enforcement.Home = match</pre>
+<ul><li><b>P3</b> 1280 and 390, all list roles: rows open on click but the number is plain text; the wireframe draws it as a link, so nothing shows the row can be opened</li><li><b>P3</b> 1280 and 390, celia: &quot;Submitted (UTC)&quot; shows time with seconds (23 Dec 2026 15:00:00); the wireframe shows the date only</li></ul>
+<p>Flags dismissed: narrowText (&quot;Requested deadline&quot; wraps between the two words and is fully readable (shots/celia/Enforcement/Home-1280.png))</p>
+<h3>Enforcement.Penalty_Edit</h3><pre>WIREFRAME-MATCH: Enforcement.Penalty_Edit = match</pre>
+<p>No findings.</p>
+<h3>Enforcement.Penalty_Overview</h3><pre>WIREFRAME-MATCH: Enforcement.Penalty_Overview = match</pre>
+<ul><li><b>P3</b> 1280 and 390, all roles: the number is plain text although the row opens the penalty; the wireframe draws it as a link</li></ul>
+<h3>Enforcement.Penalty_Settle</h3><pre>WIREFRAME-MATCH: Enforcement.Penalty_Settle = match</pre>
+<p>No findings.</p>
+<p>Flags dismissed: badDate (yyyy-mm-dd in the date entry field is the accepted stage-5 decision)</p>
+<h3>Enforcement.Penalty_View</h3><pre>WIREFRAME-MATCH: Enforcement.Penalty_View = diverges: title is &quot;Penalty P-000n&quot; with the establishment in the subtitle; amount and due fields sit in an extra untitled card above Calculation; Motivation is inside &quot;People and dates&quot;, not its own card</pre>
+<ul><li><b>P3</b> 1280 and 390, celia, fenna, selma: card layout and title differ from the wireframe as above; no information is missing</li><li><b>P3</b> 1280 and 390, celia: the &quot;To be paid by&quot; banner has no detail line and leaves an empty band under the heading</li><li><b>P3</b> 1280 and 390, selma (auditor): the draft banner says &quot;A motivation is needed before it can be proposed&quot;, an instruction to a reader who cannot act</li><li><b>P3</b> 1280 and 390, fenna and selma: the formula writes the size factor as 1.50, the field below as 1.5</li></ul>
+<h2>dom-check flag groups (3)</h2>
+<table><tr><th>check</th><th>page</th><th>widths</th><th>e.g.</th></tr><tr><td>badDate</td><td>Enforcement.DailyProcessing</td><td>390,1280</td><td>2026-12-24</td></tr><tr><td>badDate</td><td>Enforcement.Penalty_Settle</td><td>390,1280</td><td>2026-12-24</td></tr><tr><td>narrowText</td><td>Enforcement.Home</td><td>1280</td><td>Requested needs 72px, box 65px</td></tr></table>
+</body></html>
