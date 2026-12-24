@@ -456,7 +456,7 @@ async function menu(page, caption) {
     return bar ? !bar.parentElement.classList.contains('mx-scrollcontainer-open') : !document.querySelector('.mx-scrollcontainer-open');
   });
   let it = await find('item');
-  // At most one sidebar and one group per level each round; the UI kit closes a phone sidebar again after a tap on a group.
+  // At most one sidebar and one group per level each round; a UI kit from before the group fix of 2026-12-24 closes a phone sidebar after a tap on a group.
   for (let tries = 0; !it && tries < 6; tries++) {
     const next = await find('group') || (await toggle.isVisible().catch(() => false) && await sidebarClosed() ? toggle : null);
     if (!next) break;

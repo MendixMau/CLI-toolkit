@@ -46,12 +46,15 @@ else cp "$KIT/_ham-ui-kit.scss" "$WEB/_ham-ui-kit.scss"; say "created theme/web/
 if grep -qE '^@import "ham-ui-kit";' "$WEB/main.scss" 2>/dev/null; then :; else
   printf '@import "ham-ui-kit";\n' >> "$WEB/main.scss"; say "main.scss imports ham-ui-kit (app partials go after it)"; fi
 mkdir -p "$WEB/js"
-# a copy nobody edited (the 2026-12 release, before the Escape guard) is refreshed; an edited one is kept, and said
+# a copy nobody edited (3229571578: before the Escape guard; 1314713348: before the group fix) is refreshed; an edited one
+# is kept, and said. A change to ham-phone-nav.js adds the checksum of the version it replaces here.
 if [ -e "$WEB/js/ham-phone-nav.js" ]; then
   if cmp -s "$KIT/ham-phone-nav.js" "$WEB/js/ham-phone-nav.js"; then :
-  elif [ "$(tr -d '\r' < "$WEB/js/ham-phone-nav.js" | cksum)" = "3229571578 1503" ]; then
-    cp "$KIT/ham-phone-nav.js" "$WEB/js/ham-phone-nav.js"; say "updated theme/web/js/ham-phone-nav.js (Escape keeps the desktop sidebar open); rebuild the app"
-  else say "keep theme/web/js/ham-phone-nav.js (differs from the toolkit copy: without its Escape block, Escape closes the desktop sidebar)"; fi
+  else case "$(tr -d '\r' < "$WEB/js/ham-phone-nav.js" | cksum)" in
+    "3229571578 1503"|"1314713348 3232")
+      cp "$KIT/ham-phone-nav.js" "$WEB/js/ham-phone-nav.js"; say "updated theme/web/js/ham-phone-nav.js (Escape keeps the desktop sidebar open; a tap on a menu group keeps the phone sidebar open); rebuild the app" ;;
+    *) say "keep theme/web/js/ham-phone-nav.js (differs from the toolkit copy: without its Escape block, Escape closes the desktop sidebar; without isGroup, a tap on a menu group closes the phone sidebar)" ;;
+  esac; fi
 else cp "$KIT/ham-phone-nav.js" "$WEB/js/ham-phone-nav.js"; say "created theme/web/js/ham-phone-nav.js"; fi
 if [ ! -e "$WEB/index.html" ]; then
   sed "s|@@APP_TITLE@@|$TITLE|" "$KIT/index.html" > "$WEB/index.html"; say "created theme/web/index.html (title \"$TITLE\", phone nav)"
