@@ -25,3 +25,6 @@ run/work/
 exp-log/tmp/
 *.log
 .claude/*.bak*
+
+# Machine-specific toolkit wiring, made by init-project.sh; not checked in
+CLAUDE.local.md
