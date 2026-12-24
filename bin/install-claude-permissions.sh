@@ -64,6 +64,10 @@
 # joins it against the pages bin/exec.sh built. It ignores every non-image Read, never blocks,
 # and exits 0 even when look-ledger.sh is not installed yet (it logs that once).
 #
+# THE HOOK THAT REFUSES (2026-12-23): `bin/stage-guard.sh` on PreToolUse, matcher `Bash`. It stops `git add -A`,
+# `git commit -a` and a commit without paths that would take files another session staged. Rules, known misses and the
+# PROJECT.md line that switches it off: project-bin/stage-guard.sh. Does nothing where the script is absent.
+#
 # THE ASK HOOKS (2026-12-23): `bin/ask-check.sh stop` on Stop and `notify` on Notification. Stop holds a turn ONCE when its
 # last message asks the user something in prose and AskUserQuestion was not used; notify puts "Waiting for you" in the
 # terminal title. Both do nothing where the script is absent. See project-bin/ask-check.sh.
@@ -202,8 +206,9 @@ _script_rules() {  # $1 = directory, $2... = prefixes ("./bin/", "bash bin/", ..
     # exec-approval.sh, interview-mode.sh and permission-profile.sh ARE allowed: their plain read
     # runs before every exec (#782). Their writers, `--set` and `--clear`, prompt through the
     # DECISION_ASK rules below; an ask rule beats an allow rule, a bare `Bash` included.
+    # stage-guard.sh: Claude Code runs it as a hook, never the agent, so no rule (and no "missing" line in sync).
     # ask-check.sh: the tool runs it as a hook, never the agent, so no rule (and no "missing" line in sync).
-    case "$n" in _*|ask-check.sh|init-project.sh|install-claude-permissions.sh|install-harness-permissions.sh) continue ;; esac
+    case "$n" in _*|ask-check.sh|stage-guard.sh|init-project.sh|install-claude-permissions.sh|install-harness-permissions.sh) continue ;; esac
     for p in "$@"; do printf '%s\n' "Bash($p$n *)"; done
   done
 }
@@ -319,13 +324,21 @@ SESSION_HOOK_OLD="bash bin/session-check.sh || true"
 # run is logged ONCE per distinct message to .claude/loop/look/hook.log and printed to stderr.
 LOOK_HOOK='d="${CLAUDE_PROJECT_DIR:-$PWD}"; l="$d/.claude/loop/look/hook.log"; w() { grep -qsF "$1" "$l" && return 0; if [ -d "$d/.claude" ] && mkdir -p "${l%/*}" && printf "%s\t%s\n" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" >> "$l"; then echo "look hook: $1 (logged once to $l)" >&2; else echo "look hook: $1" >&2; fi; }; if [ -f "$d/bin/look-ledger.sh" ]; then (cd "$d" && PROJECT_ROOT="$PWD" bash bin/look-ledger.sh seen) || w "bin/look-ledger.sh seen failed (exit $?)"; else w "no bin/look-ledger.sh under $d"; fi; exit 0'
 LOOK_HOOK_OLD="bash bin/look-ledger.sh seen || true"
+# From the project root whatever the cwd, like the look hook.
+STAGE_HOOK='f="${CLAUDE_PROJECT_DIR:-.}/bin/stage-guard.sh"; [ ! -f "$f" ] || bash "$f"'
 # From the project root whatever the cwd, like the look hook. Copilot CLI runs the Stop one too: it reads this file.
 ASK_HOOK='f="${CLAUDE_PROJECT_DIR:-.}/bin/ask-check.sh"; [ ! -f "$f" ] || bash "$f"'
 # event <TAB> matcher ("" = none) <TAB> command [<TAB> older form this replaces in place], one per line.
 HOOKS="SessionStart		$SESSION_HOOK	$SESSION_HOOK_OLD
+PreToolUse	Bash	$STAGE_HOOK
 PostToolUse	Read	$LOOK_HOOK	$LOOK_HOOK_OLD
 Stop		$ASK_HOOK stop
 Notification	idle_prompt|permission_prompt	$ASK_HOOK notify"
+# A project that switched the stage guard off (the same test as in project-bin/stage-guard.sh) is not missing its hook, and
+# does not get it. A hook already there stays: it reads the same line. --uninstall still looks for it.
+if [ "$MODE" != uninstall ] && grep -qsiE '^[-*>[:space:]]*Stage guard\**:[*[:space:]]*off([^[:alnum:]]|$)' "$PROJECT_DIR/PROJECT.md"; then
+  HOOKS="$(printf '%s\n' "$HOOKS" | grep -v '^PreToolUse')"
+fi
 
 require_py
 

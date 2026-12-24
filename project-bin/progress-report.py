@@ -2055,7 +2055,8 @@ def render(proj, info, gate, manifest, arts, main, agents, rates, bp, an, adv, t
         else: prog[s] = 0.0
         owed_txt[s] = "%d of %d promised artifacts present" % (have, n) if n else "no manifest rows"
         if s == "5" and bp and bp["total"] and states[s] not in ("passed", "waived"): owed_txt[s] = "%d of %d plan rows built%s%s" % (bp["built"], bp["total"], (", %d partial" % bp["partial"]) if bp["partial"] else "", signoff_suffix(bp))
-    overall = sum(prog.values()) / len(STAGES)
+    live = [prog[s] for s in STAGES if states[s] != "waived"]   # a waived stage is not progress: an empty POC project read 88% (field, 2026-12-23)
+    overall = sum(live) / len(live) if live else 100.0
     npass = sum(1 for s in STAGES if states[s] == "passed")
     dec = {s: collections.Counter(d[2] for d in info["decisions"] if d[0] == s) for s in STAGES}
     cost_note = "estimate at the rates in your rates file" if args.rates_used else "estimate at list prices as of %s" % RATES_AS_OF
@@ -2103,8 +2104,8 @@ def render(proj, info, gate, manifest, arts, main, agents, rates, bp, an, adv, t
     cl_ = info["current_line"] or "Current stage unknown"
     cl_head, cl_tail = (re.split(r"\s+[-,]\s+(?=gates passed)", cl_, 1) + [""])[:2]   # the headline and the gate list read as two lines, not one bold block
     w("<div class='card' style='margin-top:14px'><div class=hd><h3><a href='#stage-%s'>%s</a></h3><span class=sub>%d of 8 gates passed%s</span></div>%s" % (info["current"] or "P", esc(cl_head), npass, (", %d waived" % sum(1 for s_ in STAGES if states[s_] == "waived")) if "waived" in states.values() else "", ("<div class=sub>%s</div>" % esc(cl_tail[0].upper() + cl_tail[1:])) if cl_tail else ""))
-    w("<div class='bar big ok' style='margin:8px 0' title='mean of the eight stage bars'><i style='width:%.0f%%'></i></div>" % overall)
-    w("<div class=sub>Overall progress %.0f%%: mean of the stage bars below (passed or waived stage = 100, current stage = promised artifacts present, Stage 5 = plan rows built).</div></div>" % overall)
+    w("<div class='bar big ok' style='margin:8px 0' title='mean of the stage bars that are not waived'><i style='width:%.0f%%'></i></div>" % overall)
+    w("<div class=sub>Overall progress %.0f%%: mean of the stage bars below, waived stages left out (passed stage = 100, current stage = promised artifacts present, Stage 5 = plan rows built).</div></div>" % overall)
     if gate["mtime"] and info["has_md"]:
         gp = [s for s in STAGES if gate["rows"].get(s, {}).get("status") == "PASS"]
         if set(gp) != set(info["passed"]):
