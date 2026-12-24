@@ -6,3 +6,5 @@ start	end	step	note
 2026-12-24T17:55:55Z	2026-12-24T18:04:41Z	Stage 3	blueprint, fit-gap, design system, 47 wireframes, prototype LOOK; gate 3 PASS
 2026-12-24T18:04:41Z	2026-12-24T18:04:41Z	Stage 4	build plan 28 build rows, coverage 1811 leaves clean, test plan 50; gate 4 and build-ready PASS
 2026-12-24T18:04:41Z	2026-12-24T19:05:00Z	Stage 5 rows 2-18	Platform and Weblogs screens and flows; row gates PASS; journeys T-01..T-18 first runs
+2026-12-24T19:05:00Z	2026-12-24T19:26:00Z	Stage 5 rows 20-40	Entries, Reader, Planet, seats guard; row gates PASS
+2026-12-24T19:27:00Z	2026-12-24T19:36:00Z	Journeys full run 1	105 PASS, 4 FAIL of 109 steps; the 4 were faults of the journeys

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Java actions of the app: writes javasource/<module>/actions/*.java and scripts/03a-java.scm (the declarations). MxBuild rewrites the skeleton and keeps the user code."""
-import os, re
+import os, re, sys
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 T = {'String': 'java.lang.String', 'Boolean': 'java.lang.Boolean', 'Integer': 'java.lang.Long', 'DateTime': 'java.util.Date', 'Void': 'java.lang.Boolean'}
 FW = 'import platform.util.Fw;\n'; CORE = 'import com.mendix.core.Core;\n'; OBJ = 'import com.mendix.systemwideinterfaces.core.IMendixObject;\n'
@@ -42,7 +42,7 @@ A = [
 				Core.commit(c, h); c.endTransaction(); return true;
 			} catch (Exception e) { c.rollbackTransaction(); throw e; }
 		}'''),
- ('Weblogs', 'ParseOpml', 'File:Object=System.FileDocument', 'List=Weblogs.OpmlLink', 'Flattens the outlines of an OPML file of any depth; an import mapping has a fixed depth.', CORE + OBJ + 'import org.w3c.dom.*;\nimport javax.xml.parsers.DocumentBuilderFactory;\nimport java.util.*;\n', '''DocumentBuilderFactory f = DocumentBuilderFactory.newInstance();
+ ('Weblogs', 'ParseOpml', 'File:Object=Weblogs.OpmlFile', 'List=Weblogs.OpmlLink', 'Flattens the outlines of an OPML file of any depth; an import mapping has a fixed depth.', CORE + OBJ + 'import org.w3c.dom.*;\nimport javax.xml.parsers.DocumentBuilderFactory;\nimport java.util.*;\n', '''DocumentBuilderFactory f = DocumentBuilderFactory.newInstance();
 		f.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true); f.setExpandEntityReferences(false);
 		String text;
 		try (java.io.InputStream in = Core.getFileDocumentContent(getContext(), this.File.getMendixObject())) { text = platform.util.Fw.readAll(in); }
@@ -82,6 +82,20 @@ A = [
 		return true;'''),
  ('Entries', 'FileAddress', 'File:Object=Entries.MediaFile', 'String', 'Address under which the runtime serves a stored file to those who may read it; expressions cannot read the id of an object.', OBJ, '''IMendixObject o = this.File.getMendixObject(); java.util.Date d = o.getChangedDate(getContext());
 		return "/file?guid=" + o.getId().toLong() + "&changedDate=" + (d == null ? 0 : d.getTime());'''),
+ ('Platform', 'FreeSeats', '', 'Boolean', 'Ends the longest idle sessions when the runtime is about to reach its limit of 6 (no licence), visitors without account first, so that the next visitor gets a page instead of an error.', CORE + 'import com.mendix.systemwideinterfaces.core.ISession;\nimport java.util.*;\n', '''List<ISession> all = new ArrayList<>(); long now = System.currentTimeMillis();
+		UUID own = getContext().getSession() == null ? null : getContext().getSession().getId(); boolean atStart = own == null && SEEN.isEmpty();
+		for (ISession s : Core.getActiveSessions()) if (!s.isSystemSession()) { all.add(s); SEEN.putIfAbsent(s.getId(), now); }
+		if (own != null) SEEN.put(own, now);
+		int total = all.size(); SEEN.keySet().retainAll(all.stream().map(ISession::getId).collect(java.util.stream.Collectors.toSet()));
+		all.removeIf(s -> s.getId().equals(own));
+		all.sort(Comparator.comparing((ISession s) -> SEEN.getOrDefault(s.getId(), now)));
+		for (boolean guests : new boolean[] { true, false }) for (ISession s : all) {
+			if (s.getUserRolesNames().contains("Guest") != guests) continue;
+			long idle = now - SEEN.getOrDefault(s.getId(), now);
+			if (atStart && guests || (guests ? (total >= 5 && idle > 30000 || total >= 6 && idle > 2000) : (total >= 6 && (idle > 300000 || idle > 10000 && all.stream().anyMatch(o -> o != s && o.getUserName().equals(s.getUserName()) && SEEN.getOrDefault(o.getId(), now) > SEEN.getOrDefault(s.getId(), now)))))) { Core.logout(s); total--; }
+		}
+		return true;''', '''/** when each session last asked for a page; the time the runtime reports is always now */
+	private static final Map<UUID, Long> SEEN = new java.util.concurrent.ConcurrentHashMap<>();'''),
  ('DemoData', 'DemoPassword', '', 'String', 'Reads DEMO_PW from the environment of the start script, so that no password is stored in the model or in a settings file.', '', 'return System.getenv("DEMO_PW");'),
  ('DemoData', 'MakeFile', 'File:Object=Entries.MediaFile Text:String Width:Integer Height:Integer', 'Boolean', 'Makes the demo pictures and the demo text file.', CORE + OBJ, '''IMendixObject o = this.File.getMendixObject(); String n = o.getValue(getContext(), "Name"); byte[] data;
 		if (this.Width == null || this.Width == 0) data = this.Text.getBytes(java.nio.charset.StandardCharsets.UTF_8);
@@ -108,7 +122,7 @@ for a in A:
     f = f'package {m.lower()}.actions;\n\nimport com.mendix.systemwideinterfaces.core.IContext;\nimport com.mendix.systemwideinterfaces.core.UserAction;\n' + imp.replace('import com.mendix.systemwideinterfaces.core.IContext;\n', '') + f'\npublic class {n} extends UserAction<{jt(ret)}>\n{{\n' + ''.join(f'\t/** @deprecated use {p}.getMendixObject() instead. */\n\tprivate final {jt(t)} {p};\n' if False else f'\tprivate final {jt(t)} {p};\n' for p, t in P)
     f += f'\n\tpublic {n}(\n\t\tIContext context' + ''.join(f',\n\t\t{jt(t)} _{p[0].lower() + p[1:]}' for p, t in P) + '\n\t)\n\t{\n\t\tsuper(context);\n' + ''.join(f'\t\tthis.{p} = _{p[0].lower() + p[1:]};\n' for p, t in P)
     f += f'\t}}\n\n\t@java.lang.Override\n\tpublic {jt(ret)} executeAction() throws Exception\n\t{{\n\t\t// BEGIN USER CODE\n\t\t{body}\n\t\t// END USER CODE\n\t}}\n\n\t/**\n\t * Returns a string representation of this action\n\t * @return a string representation of this action\n\t */\n\t@java.lang.Override\n\tpublic java.lang.String toString()\n\t{{\n\t\treturn "{n}";\n\t}}\n\n\t// BEGIN EXTRA CODE\n\t{extra}\n\t// END EXTRA CODE\n}}\n'
-    open(d + n + '.java', 'w').write(f)
+    if not os.path.exists(d + n + '.java') or n in sys.argv[1:]: open(d + n + '.java', 'w').write(f)  # MxBuild owns the skeleton of the files that exist
 open('/tmp/03a-java.scm', 'w').write(scm)  # pasted into scripts/03-shared.scm
 p = R + 'docs/progress/DECISIONS.md'; old = open(p).read() if os.path.exists(p) else ''
 rest = old.split('\n## Other', 1)

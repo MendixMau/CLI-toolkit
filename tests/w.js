@@ -8,7 +8,7 @@ const wait = (p, ms = 500) => p.waitForTimeout(ms);
 const flight = new WeakMap();
 function watch(p) { if (flight.has(p)) return flight.get(p); const f = { n: 0, last: Date.now() }; flight.set(p, f); const on = r => /\/xas\/|\/file/.test(r.url()); p.on('request', r => { if (on(r)) { f.n++; f.last = Date.now(); } }); const off = r => { if (on(r)) { f.n = Math.max(0, f.n - 1); f.last = Date.now(); } }; p.on('requestfinished', off); p.on('requestfailed', off); return f; }
 async function idle(p) { const f = watch(p); await wait(p, 120); for (let i = 0; i < 300; i++) { if (f.n === 0 && Date.now() - f.last > 120 && !await p.locator('.mx-progress').count()) break; await wait(p, 40); } await wait(p, 60); }
-async function go(p, route) { watch(p); await p.goto(L.BASE + '/p/' + route); await p.waitForSelector('.fw-main,.fw-page,.fw-reader,.mx-page', { timeout: 15000 }).catch(() => {}); await idle(p); }
+async function go(p, route) { watch(p); await p.goto(L.BASE + '/p/' + route); await p.waitForSelector('.fw-main,.fw-page,.fw-reader,.mx-page,#loginButton', { timeout: 15000 }).catch(() => {}); await idle(p); }
 async function fill(p, x, v) { const f = p.locator(`${n(x)} input, ${n(x)} textarea`).locator('visible=true').last(); await f.fill(String(v)); await f.press('Tab'); await wait(p, 60); }
 async function val(p, x) { return p.locator(`${n(x)} input, ${n(x)} textarea`).locator('visible=true').last().inputValue(); }
 async function tick(p, x, on = true, scope = p) { const f = scope.locator(`${n(x)} input[type=checkbox]`).first(); if (await f.isChecked() !== on) await f.click(); await wait(p, 80); }

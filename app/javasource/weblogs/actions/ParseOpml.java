@@ -25,7 +25,7 @@ public class ParseOpml extends UserAction<java.util.List<IMendixObject>>
 	/** @deprecated use File.getMendixObject() instead. */
 	@java.lang.Deprecated(forRemoval = true)
 	private final IMendixObject __File;
-	private final system.proxies.FileDocument File;
+	private final weblogs.proxies.OpmlFile File;
 
 	public ParseOpml(
 		IContext context,
@@ -34,7 +34,7 @@ public class ParseOpml extends UserAction<java.util.List<IMendixObject>>
 	{
 		super(context);
 		this.__File = _file;
-		this.File = _file == null ? null : system.proxies.FileDocument.initialize(getContext(), _file);
+		this.File = _file == null ? null : weblogs.proxies.OpmlFile.initialize(getContext(), _file);
 	}
 
 	@java.lang.Override

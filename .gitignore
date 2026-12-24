@@ -24,3 +24,4 @@ design/ui-reviews/shots/proto-*
 docs/progress/snapshots/scenarios/
 tests/results*.jsonl
 tests/state*.json
+run/work/

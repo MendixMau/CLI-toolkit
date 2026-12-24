@@ -28,6 +28,8 @@
 | Entries.TypeAllowed | Extension and content type rules of the upload settings. |
 | Platform.SplitWords | Splits a text at white space and commas; expressions cannot split. |
 | Entries.CopyUpload | Moves the bytes of an upload into the media file record; the platform copies no contents between two file entities. |
+| Entries.FileAddress | Address under which the runtime serves a stored file to those who may read it; expressions cannot read the id of an object. |
+| Platform.FreeSeats | Ends the longest idle sessions when the runtime is about to reach its limit of 6 (no licence), visitors without account first, so that the next visitor gets a page instead of an error. |
 | DemoData.DemoPassword | Reads DEMO_PW from the environment of the start script, so that no password is stored in the model or in a settings file. |
 | DemoData.MakeFile | Makes the demo pictures and the demo text file. |
 

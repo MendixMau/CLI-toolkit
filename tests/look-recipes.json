@@ -1,0 +1,398 @@
+{
+ "pages": {
+  "Weblogs.WeblogSettings": {
+   "steps": [
+    {
+     "go": "manage/harbourlight/settings"
+    }
+   ],
+   "roles": [
+    "harbourAdmin"
+   ]
+  },
+  "Weblogs.Members": {
+   "steps": [
+    {
+     "go": "manage/harbourlight/members"
+    }
+   ],
+   "roles": [
+    "harbourAdmin"
+   ]
+  },
+  "Weblogs.MembersInvite": {
+   "steps": [
+    {
+     "go": "manage/harbourlight/members"
+    },
+    {
+     "click": "inviteButton"
+    }
+   ],
+   "roles": [
+    "harbourAdmin"
+   ]
+  },
+  "Weblogs.Maintenance": {
+   "steps": [
+    {
+     "go": "manage/harbourlight/maintenance"
+    }
+   ],
+   "roles": [
+    "harbourAdmin"
+   ]
+  },
+  "Weblogs.WeblogRemove": {
+   "steps": [
+    {
+     "go": "manage/harbourlight/settings"
+    },
+    {
+     "click": "removeButton"
+    }
+   ],
+   "roles": [
+    "harbourAdmin"
+   ]
+  },
+  "Weblogs.MemberResign": {
+   "steps": [
+    {
+     "go": "menu"
+    },
+    {
+     "click": "resignButton"
+    }
+   ],
+   "roles": [
+    "author"
+   ]
+  },
+  "Weblogs.Bookmarks": {
+   "steps": [
+    {
+     "go": "manage/harbourlight/blogroll"
+    }
+   ],
+   "roles": [
+    "harbourAdmin"
+   ]
+  },
+  "Weblogs.BookmarkEdit": {
+   "steps": [
+    {
+     "go": "manage/harbourlight/blogroll"
+    },
+    {
+     "click": "addLinkButton"
+    }
+   ],
+   "roles": [
+    "harbourAdmin"
+   ]
+  },
+  "Weblogs.FolderEdit": {
+   "steps": [
+    {
+     "go": "manage/harbourlight/blogroll"
+    },
+    {
+     "click": "newFolderButton"
+    }
+   ],
+   "roles": [
+    "harbourAdmin"
+   ]
+  },
+  "Weblogs.BookmarksImport": {
+   "steps": [
+    {
+     "go": "manage/harbourlight/blogroll-import"
+    }
+   ],
+   "roles": [
+    "harbourAdmin"
+   ]
+  },
+  "Weblogs.ThemeEdit": {
+   "steps": [
+    {
+     "go": "manage/harbourlight/theme"
+    }
+   ],
+   "roles": [
+    "harbourAdmin"
+   ]
+  },
+  "Weblogs.StylesheetEdit": {
+   "steps": [
+    {
+     "go": "manage/slowbread/stylesheet"
+    }
+   ],
+   "roles": [
+    "breadAdmin"
+   ]
+  },
+  "Weblogs.Templates": {
+   "steps": [
+    {
+     "go": "manage/slowbread/templates"
+    }
+   ],
+   "roles": [
+    "breadAdmin"
+   ]
+  },
+  "Weblogs.TemplateEdit": {
+   "steps": [
+    {
+     "go": "manage/slowbread/templates"
+    },
+    {
+     "click": "openTemplate"
+    }
+   ],
+   "roles": [
+    "breadAdmin"
+   ]
+  },
+  "Weblogs.Pings": {
+   "steps": [
+    {
+     "go": "manage/harbourlight/pings"
+    }
+   ],
+   "roles": [
+    "harbourAdmin"
+   ]
+  },
+  "Weblogs.PingTargetEdit": {
+   "steps": [
+    {
+     "go": "admin/ping-targets"
+    },
+    {
+     "click": "addTargetButton"
+    }
+   ],
+   "roles": [
+    "admin"
+   ]
+  },
+  "Entries.EntryEdit": {
+   "steps": [
+    {
+     "go": "manage/harbourlight/entry/lantern-walk-on-the-pier"
+    }
+   ],
+   "roles": [
+    "harbourAdmin",
+    "limited"
+   ]
+  },
+  "Entries.Entries": {
+   "steps": [
+    {
+     "go": "manage/harbourlight/entries"
+    }
+   ],
+   "roles": [
+    "author"
+   ]
+  },
+  "Entries.Comments": {
+   "steps": [
+    {
+     "go": "manage/harbourlight/comments"
+    }
+   ],
+   "roles": [
+    "harbourAdmin"
+   ]
+  },
+  "Entries.EntryComments": {
+   "steps": [
+    {
+     "go": "manage/harbourlight/entry/morning-fog-over-the-breakwater/comments"
+    }
+   ],
+   "roles": [
+    "harbourAdmin"
+   ]
+  },
+  "Entries.CommentEdit": {
+   "steps": [
+    {
+     "go": "manage/harbourlight/comments"
+    },
+    {
+     "click": "editButton"
+    }
+   ],
+   "roles": [
+    "harbourAdmin"
+   ]
+  },
+  "Entries.Categories": {
+   "steps": [
+    {
+     "go": "manage/harbourlight/categories"
+    }
+   ],
+   "roles": [
+    "harbourAdmin"
+   ]
+  },
+  "Entries.CategoryEdit": {
+   "steps": [
+    {
+     "go": "manage/harbourlight/categories"
+    },
+    {
+     "click": "addCategoryButton"
+    }
+   ],
+   "roles": [
+    "harbourAdmin"
+   ]
+  },
+  "Entries.CategoryRemove": {
+   "steps": [
+    {
+     "go": "manage/harbourlight/categories"
+    },
+    {
+     "click": "removeButton"
+    }
+   ],
+   "roles": [
+    "harbourAdmin"
+   ]
+  },
+  "Entries.MediaFiles": {
+   "steps": [
+    {
+     "go": "manage/harbourlight/media"
+    }
+   ],
+   "roles": [
+    "harbourAdmin"
+   ]
+  },
+  "Entries.MediaFileAdd": {
+   "steps": [
+    {
+     "go": "manage/harbourlight/media-add"
+    }
+   ],
+   "roles": [
+    "harbourAdmin"
+   ]
+  },
+  "Entries.MediaFileEdit": {
+   "steps": [
+    {
+     "go": "manage/harbourlight/media"
+    },
+    {
+     "click": "openFile"
+    }
+   ],
+   "roles": [
+    "harbourAdmin"
+   ]
+  },
+  "Platform.UserEdit": {
+   "steps": [
+    {
+     "go": "admin/users"
+    },
+    {
+     "click": "openUser"
+    }
+   ],
+   "roles": [
+    "admin"
+   ]
+  },
+  "Platform.ActivateLink": {
+   "steps": [
+    {
+     "go": "activation/none"
+    }
+   ]
+  },
+  "Platform.Welcome": {
+   "steps": [
+    {
+     "go": "register"
+    }
+   ]
+  },
+  "Reader.WeblogHome": {
+   "steps": [
+    {
+     "go": "weblog/harbourlight"
+    }
+   ],
+   "roles": [
+    "author"
+   ]
+  },
+  "Reader.CategoryView": {
+   "steps": [
+    {
+     "go": "weblog/harbourlight/category/Boats"
+    }
+   ],
+   "roles": [
+    "author"
+   ]
+  },
+  "Reader.TagView": {
+   "steps": [
+    {
+     "go": "weblog/harbourlight/tag/weather"
+    }
+   ],
+   "roles": [
+    "author"
+   ]
+  },
+  "Reader.EntryView": {
+   "steps": [
+    {
+     "go": "entry/harbourlight/morning-fog-over-the-breakwater"
+    }
+   ],
+   "roles": [
+    "author"
+   ]
+  },
+  "Reader.SearchResults": {
+   "steps": [
+    {
+     "go": "search/-/storm"
+    }
+   ],
+   "roles": [
+    "author"
+   ]
+  },
+  "Planet.PlanetGroupEdit": {
+   "steps": [
+    {
+     "go": "admin/planet-groups"
+    },
+    {
+     "click": "openGroup"
+    }
+   ],
+   "roles": [
+    "admin"
+   ]
+  }
+ }
+}

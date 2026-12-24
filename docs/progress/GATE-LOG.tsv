@@ -11,3 +11,14 @@ time	row	gate	result	seconds
 2026-12-24 18:35:28	14b-accessnote	check	PASS	4
 2026-12-24 18:46:58	21-entries	check	FAIL	5
 2026-12-24 18:47:19	21-entries	check	PASS	5
+2026-12-24 18:55:20	24-comments	check	PASS	4
+2026-12-24 18:56:35	26-media	check	PASS	6
+2026-12-24 18:59:48	26b-staleticks	check	PASS	6
+2026-12-24 19:03:34	30-reader	check	PASS	5
+2026-12-24 19:03:39	38-planet	check	PASS	4
+2026-12-24 19:07:10	30b-tagcount	check	PASS	5
+2026-12-24 19:12:18	14d-opml	check	PASS	4
+2026-12-24 19:18:26	40-seats	check	PASS	4
+2026-12-24 19:20:27	40b-seats	check	PASS	4
+2026-12-24 19:26:36	40-seats	check	PASS	3
+2026-12-24 19:36:15	final	check	PASS	3
