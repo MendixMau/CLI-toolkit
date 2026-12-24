@@ -381,7 +381,11 @@ flow('SUB_Export_Send','Export','(Csv String) (DateFrom DateTime) (DateTo DateTi
   (java-action Food.WriteTextFile (Content "$Csv") (File "$File") (FileName "'inspections-' + formatDateTimeUTC(#NOW#, 'yyyy-MM-dd') + '.csv'") (result Written) (catch (log error "'Food'" "The export failed: {1}" "$latestError/Message") (show-message error "The export could not be made. Try again.") (return)))
   (call Food.SUB_Audit (Kind "Food.ENUM_RecordKind.CsvExport") (RecordNumber "''") (Event "'CSV exported'") (OldState "''") (NewState "''") (Detail "'Planned from ' + (if $DateFrom = empty then 'the start' else formatDateTimeUTC($DateFrom, 'yyyy-MM-dd')) + ' to ' + (if $DateTo = empty then 'the end' else formatDateTimeUTC($DateTo, 'yyyy-MM-dd'))"))
   (action (Microflows$DownloadFileAction (fileDocumentVariableName "File") (showFileInBrowser #f)))''')
-w('''(for-each (lambda (n) (transform! n (lambda (x) (with x 'applyEntityAccess #t)))) '(Food.DS_Dashboard Food.OCH_Dashboard_District Food.ACT_Export_Download))
+for ent_,fo,rs in (('Inspection','Inspections',[I,L,G,C,U]),('Establishment','Establishments',[I,L,G,U,A]),('Sample','Laboratory',[I,L,G,U]),('CorrectiveAction','Corrective actions',[I,L,G,C,U]),('Penalty','Penalties',[L,G,U]),('ChecklistVersion','Checklists',[U,A])):
+    flow(f'DS_{ent_}_Now',fo,f'({ent_} Food.{ent_})',f'Food.{ent_}',rs,f'''  (note "A detail page reads its record again: the browser may still hold values from before another user changed it. Applies entity access.")
+  (retrieve Now (from Food.{ent_}) (where "[id = ${ent_}]") (first))
+  (return "$Now")''')
+w('''(for-each (lambda (n) (transform! n (lambda (x) (with x 'applyEntityAccess #t)))) '(Food.DS_Inspection_Now Food.DS_Establishment_Now Food.DS_Sample_Now Food.DS_CorrectiveAction_Now Food.DS_Penalty_Now Food.DS_ChecklistVersion_Now Food.DS_Dashboard Food.OCH_Dashboard_District Food.ACT_Export_Download))
 (for-each (lambda (role) (for-each (lambda (m) (change-member-access! 'Food.Dashboard role m 'read-write)) '(IsAuditor Planned InProgress Submitted Approved Closed Cancelled OverdueActions AverageScore RatedA RatedB RatedC RatedD NotRated PastDue WaitingSamples PenaltiesDue))
    (change-member-access! 'Food.ExportForm role 'Message 'read-write)) '(Food.TeamLead Food.Auditor))
 (if (not (has? 'ScheduledEvent 'Food.SE_DailyProcessing))

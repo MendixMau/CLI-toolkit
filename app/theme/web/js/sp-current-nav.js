@@ -9,5 +9,8 @@
       else if (a.hasAttribute("aria-current")) a.removeAttribute("aria-current");
     });
   }
-  new MutationObserver(mark).observe(document.documentElement, { childList: true, subtree: true });
+  function dash() { // a value that is not there yet shows a dash; the platform renders it as a blank
+    document.querySelectorAll(".sp-value").forEach(function (v) { v.toggleAttribute("data-empty", !v.textContent.replace(/\u00a0/g, " ").trim()); });
+  }
+  new MutationObserver(function () { mark(); dash(); }).observe(document.documentElement, { childList: true, characterData: true, subtree: true });
 })();

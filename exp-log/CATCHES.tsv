@@ -7,3 +7,4 @@ time	step	fault	severity	commit
 2026-12-24T18:39:47Z	run contract proof from a copy	The packaged app opened no page after sign-in: the development constants setting hid the real constants	serious	pending
 2026-12-24T18:46:45Z	own review of the rules	The next-step text told an inspector that a penalty exists	medium	pending
 2026-12-24T18:46:45Z	own review of the rules	A team lead could synchronise only from a sample page	minor	pending
+2026-12-24T18:52:04Z	journey (two leads) and a two-user probe	A detail page showed old values after another user had changed the record, also when opened again	serious	pending
