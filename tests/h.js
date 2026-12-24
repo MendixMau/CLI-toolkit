@@ -46,8 +46,9 @@ async function enter(user, o = {}) { // user null = anonymous
   open.set(key, s); return s;
 }
 async function leave(user) { const key = user || 'anonymous', s = open.get(key); if (!s) return; open.delete(key);
-  try { const b = s.p.locator('.fw-top .btn', { hasText: 'Sign out' }); if (user && await b.count() && !(await s.p.locator('.modal-dialog').count())) { await b.first().click({ timeout: 3000 }); await sleep(400); }
-    await s.p.evaluate(async () => { const t = window.mx && mx.session && mx.session.getConfig && mx.session.getConfig('csrftoken'); await fetch('/xas/', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Csrf-Token': t || '' }, body: JSON.stringify({ action: 'logout', params: {} }) }); }).catch(() => {}); } catch (e) { /* closing anyway */ }
+  // The client loads index.html after a sign-out, and that opens a new anonymous session: block everything after the logout call.
+  try { const done = s.p.waitForResponse(r => r.url().includes('/xas/') && (r.request().postData() || '').includes('"action":"logout"'), { timeout: 8000 });
+    done.then(() => s.ctx.route('**/*', r => r.abort())).catch(() => {}); await s.p.evaluate(() => { window.mx.logout(); }); if ((await done).status() !== 200) throw new Error('refused'); } catch (e) { console.log('# sign-out of ' + key + ' not confirmed: ' + String(e.message).split('\n')[0]); }
   await s.ctx.close(); }
 async function step(id, what, fn) { const t0 = Date.now(); let r = 'PASS', why = '';
   try { await fn(); } catch (e) { r = 'FAIL'; why = String(e.message).split('\n')[0].slice(0, 260); for (const [k, s] of open) { try { fs.mkdirSync('/tmp/fail', { recursive: true }); await s.p.screenshot({ path: `/tmp/fail/${id}-${k}.png` }); while (await s.p.locator('.modal-dialog').count()) { await s.p.locator('.modal-dialog .close, .modal-dialog .btn:has-text("Cancel"), .modal-dialog .btn').last().click({ timeout: 1000 }); await sleep(300); } } catch (x) {} } }
