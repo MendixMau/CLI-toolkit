@@ -10,7 +10,7 @@ IE='Inspections.Inspection'
 o+=p.out(p.dv(mfs('Core.DS_Establishment_Now',Establishment=PP('Establishment')),
  p.c('sp-head',p.c('sp-titles',p.btn('Back',CLOSE,cls='sp-back'),p.t('{1} {2}',TX('Code'),TX('Name'),mode='h1',name='heading'),p.t('{1}',TX('Address'),cls='sp-sub')),
   p.dv(mfs('Core.DS_EstablishmentFlags',Establishment=PP('Establishment')),p.c('sp-bar',p.btn('Change',mf('Core.ACT_Establishment_Change',Establishment=PP('Establishment')),vis='$currentObject/MayChange',to=['Lead'])),name='flagsTop',cls='sp-inline')),
- p.c('sp-card',p.kv(('Type',EN('EstType')),('Risk class',EN('RiskClass')),('Size',EN('Size')),('Current rating',"if $currentObject/CurrentRating = empty then 'Not rated' else getCaption($currentObject/CurrentRating)"),('Next due date',D('NextDueDate'))))),
+ p.c('sp-card',p.kv(('District','$currentObject/Core.Establishment_District/Core.District/Name'),('Type',EN('EstType')),('Risk class',EN('RiskClass')),('Size',EN('Size')),('Current rating',"if $currentObject/CurrentRating = empty then 'Not rated' else getCaption($currentObject/CurrentRating)"),('Next due date',D('NextDueDate'))))),
  p.dv(mfs('Core.DS_EstablishmentFlags',Establishment=PP('Establishment')),
   p.c('sp-note',p.t('{1}',TX('Note')),vis='$currentObject/Note != empty'),
   p.c('sp-card',p.c('sp-head',p.t('Contacts',mode='h2'),p.btn('Link a contact',mf('Core.ACT_ContactLink_New',Establishment=PP('Establishment')),to=['Admin'])),

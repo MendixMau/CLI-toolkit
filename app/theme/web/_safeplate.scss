@@ -117,3 +117,13 @@ body, .mx-page { background: var(--sp-canvas); }
 // menu: the highlight does not touch the words, and marks the page with a bar as in the design
 .mx-page .region-sidebar .mx-navigationtree .navbar-inner > ul > li > a { padding: 8px 12px 8px 16px !important; border: 0; border-radius: 6px; }
 .mx-page .region-sidebar .mx-navigationtree .navbar-inner > ul > li > a.active { box-shadow: inset 4px 0 0 #fff; font-weight: 700; }
+
+// top bar: the role behind the name; on a phone the role stands under the name
+.region-topbar .mx-listview.mx-name-currentRoleList, .region-topbar .mx-listview.mx-name-currentRoleList > ul, .region-topbar .mx-listview.mx-name-currentRoleList > ul > li { display: inline-flex; align-items: center; margin: 0; padding: 0; border: 0; background: none; list-style: none; box-shadow: none; }
+.region-topbar .mx-name-currentRoleList .mx-listview-empty, .region-topbar .mx-name-currentRoleList .mx-listview-loadMore { display: none; }
+.region-topbar .mx-name-currentUserRole { margin: 0 12px 0 0; font-size: 14px; white-space: nowrap; color: #fff; opacity: .9; }
+@media (max-width: 575px) {
+  .region-topbar .mx-layoutgrid-col:has(.mx-name-currentUserList), .region-topbar .col-auto:has(.mx-name-currentUserList) { display: grid; grid-template-columns: auto auto; align-items: center; justify-content: end; }
+  .region-topbar .mx-name-signOutButton { grid-column: 2; grid-row: 1 / span 2; }
+  .region-topbar .mx-name-currentUserName, .region-topbar .mx-name-currentUserRole { font-size: 13px; line-height: 1.3; }
+}
