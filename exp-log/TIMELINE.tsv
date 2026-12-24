@@ -3,3 +3,5 @@ start	end	step	note
 2026-12-24T17:38:01Z	2026-12-24T17:39:00Z	install	doctor.sh --install --yes: JDK 25, Mendix CLI 0.9.0-beta
 2026-12-24T17:39:14Z	2026-12-24T17:39:59Z	init-project	--blank SafePlate, MxBuild download
 2026-12-24T17:39:59Z	2026-12-24T17:45:03Z	design stop 1 and 2	prepared answers, design system, 40 wireframes, prototype, buildability 348/0
+2026-12-24T17:47:42Z	2026-12-24T17:47:44Z	row 01 domain	24 persistent entities, forms, 6 roles, access rules
+2026-12-24T17:51:33Z	2026-12-24T17:52:34Z	first app start	demo data
