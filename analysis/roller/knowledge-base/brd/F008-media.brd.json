@@ -1,0 +1,298 @@
+{
+ "id": "F008",
+ "title": "Media files of a weblog",
+ "modules": [
+  "Entries"
+ ],
+ "actors": [
+  "Author",
+  "Weblog admin"
+ ],
+ "provenance": "code-extracted",
+ "useCases": [
+  {
+   "id": "UC001",
+   "title": "Browse and search media files",
+   "actors": [
+    "Weblog admin",
+    "Author"
+   ],
+   "mainFlow": [
+    "1. Open Media files",
+    "2. Choose a folder",
+    "3. Sort",
+    "4. Search"
+   ],
+   "acceptanceCriteria": [
+    "Files of a folder are shown with thumbnail for images, sorted by name, date (newest first) or type; each file can be opened or downloaded by those who may use the screen",
+    "Search finds files of the weblog by start of the name, type, size with operator and unit, and any of the tags, by name, ten per page"
+   ],
+   "screens": [
+    "MediaFiles"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Entries"
+   ]
+  },
+  {
+   "id": "UC002",
+   "title": "Maintain folders",
+   "actors": [
+    "Weblog admin",
+    "Author"
+   ],
+   "mainFlow": [
+    "1. Add a folder",
+    "2. Delete a folder"
+   ],
+   "acceptanceCriteria": [
+    "A folder name is required, has no slash and is unused in the weblog; a folder is deleted with its files after confirmation; default cannot be deleted"
+   ],
+   "screens": [
+    "MediaFiles"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Entries"
+   ]
+  },
+  {
+   "id": "UC003",
+   "title": "Upload files",
+   "actors": [
+    "Weblog admin",
+    "Author"
+   ],
+   "mainFlow": [
+    "1. Open Add media file",
+    "2. Choose file and details",
+    "3. Upload"
+   ],
+   "acceptanceCriteria": [
+    "An upload is stored under its own file name with description, copyright, tags, gallery mark, size, type and for images width and height; an image that opens gets a thumbnail",
+    "Refused with the reason and not stored: uploads off, a file larger than uploads.file.maxsize, a weblog total above uploads.dir.maxsize, a type that is not allowed or is forbidden"
+   ],
+   "screens": [
+    "MediaFileAdd"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Entries"
+   ]
+  },
+  {
+   "id": "UC004",
+   "title": "Edit, move and delete files",
+   "actors": [
+    "Weblog admin",
+    "Author"
+   ],
+   "mainFlow": [
+    "1. Pick files",
+    "2. Move or delete",
+    "3. Or open one and edit"
+   ],
+   "acceptanceCriteria": [
+    "Name (required, 255, unused in the folder), description, copyright, tags, folder and gallery mark can be edited; selected files can be moved to another folder or deleted after confirmation",
+    "A folder or file of another weblog cannot be seen, chosen or changed"
+   ],
+   "screens": [
+    "MediaFileEdit",
+    "MediaFiles"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Entries"
+   ]
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "MediaDirectory",
+   "module": "Entries",
+   "persistent": true,
+   "source": "MediaFileDirectory",
+   "attributes": [
+    {
+     "name": "Name",
+     "type": "String",
+     "mandatory": true
+    },
+    {
+     "name": "Description",
+     "type": "String",
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "MediaDirectory_Weblog",
+     "target": "Weblog",
+     "type": "ManyToOne",
+     "owner": "MediaDirectory"
+    }
+   ]
+  },
+  {
+   "name": "MediaFile",
+   "module": "Entries",
+   "persistent": true,
+   "source": "MediaFile",
+   "attributes": [
+    {
+     "name": "FileTitle",
+     "type": "String",
+     "mandatory": true
+    },
+    {
+     "name": "Description",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "Copyright",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "SharedForGallery",
+     "type": "Boolean",
+     "mandatory": false
+    },
+    {
+     "name": "ContentType",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "SizeBytes",
+     "type": "Long",
+     "mandatory": false
+    },
+    {
+     "name": "Width",
+     "type": "Integer",
+     "mandatory": false
+    },
+    {
+     "name": "Height",
+     "type": "Integer",
+     "mandatory": false
+    },
+    {
+     "name": "UploadedOn",
+     "type": "DateTime",
+     "mandatory": false
+    },
+    {
+     "name": "UpdatedOn",
+     "type": "DateTime",
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "MediaFile_MediaDirectory",
+     "target": "MediaDirectory",
+     "type": "ManyToOne",
+     "owner": "MediaFile"
+    }
+   ]
+  },
+  {
+   "name": "MediaTag",
+   "module": "Entries",
+   "persistent": true,
+   "source": "MediaFileTag",
+   "attributes": [
+    {
+     "name": "Name",
+     "type": "String",
+     "mandatory": true
+    }
+   ],
+   "associations": [
+    {
+     "name": "MediaTag_MediaFile",
+     "target": "MediaFile",
+     "type": "ManyToOne",
+     "owner": "MediaTag"
+    }
+   ]
+  }
+ ],
+ "businessRules": [
+  {
+   "id": "F008-BR01",
+   "rule": "Used space is the sum of the sizes of all files of the weblog"
+  }
+ ],
+ "microflows": [
+  {
+   "name": "ACT_MediaFile_Upload",
+   "module": "Entries",
+   "purpose": "Checks and stores an upload"
+  },
+  {
+   "name": "ACT_MediaFile_Save",
+   "module": "Entries",
+   "purpose": "Changes a file"
+  },
+  {
+   "name": "ACT_MediaFiles_Move",
+   "module": "Entries",
+   "purpose": "Moves the selection"
+  },
+  {
+   "name": "ACT_MediaFiles_Delete",
+   "module": "Entries",
+   "purpose": "Deletes the selection"
+  },
+  {
+   "name": "ACT_MediaDirectory_Create",
+   "module": "Entries",
+   "purpose": "Adds a folder"
+  },
+  {
+   "name": "ACT_MediaDirectory_Delete",
+   "module": "Entries",
+   "purpose": "Deletes a folder"
+  }
+ ],
+ "pages": [
+  {
+   "name": "MediaFiles",
+   "module": "Entries",
+   "purpose": "Folder view and search"
+  },
+  {
+   "name": "MediaFileAdd",
+   "module": "Entries",
+   "purpose": "Upload"
+  },
+  {
+   "name": "MediaFileEdit",
+   "module": "Entries",
+   "purpose": "Dialog"
+  }
+ ],
+ "businessInvariants": [],
+ "integrations": [],
+ "openQuestions": [],
+ "sourceKB": [
+  "share/KB_media.md"
+ ]
+}

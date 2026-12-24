@@ -1,0 +1,83 @@
+{
+ "generated": "2026-12-24",
+ "brds": [
+  {
+   "id": "F001",
+   "title": "Accounts, sign-in, profile and user administration",
+   "file": "F001-accounts.brd.json",
+   "status": "complete"
+  },
+  {
+   "id": "F002",
+   "title": "Server settings, scheduled tasks and would-be-sent rows",
+   "file": "F002-site-administration.brd.json",
+   "status": "complete"
+  },
+  {
+   "id": "F003",
+   "title": "Weblogs, members, invitations and hit counts",
+   "file": "F003-weblogs-members.brd.json",
+   "status": "complete"
+  },
+  {
+   "id": "F004",
+   "title": "Writing, reviewing, scheduling and finding entries",
+   "file": "F004-entries.brd.json",
+   "status": "complete"
+  },
+  {
+   "id": "F005",
+   "title": "Categories of a weblog",
+   "file": "F005-categories.brd.json",
+   "status": "complete"
+  },
+  {
+   "id": "F006",
+   "title": "Comments, spam and moderation",
+   "file": "F006-comments.brd.json",
+   "status": "complete"
+  },
+  {
+   "id": "F007",
+   "title": "Public reader and search",
+   "file": "F007-reader.brd.json",
+   "status": "complete"
+  },
+  {
+   "id": "F008",
+   "title": "Media files of a weblog",
+   "file": "F008-media.brd.json",
+   "status": "complete"
+  },
+  {
+   "id": "F009",
+   "title": "Blogroll folders, links and OPML import",
+   "file": "F009-blogroll.brd.json",
+   "status": "complete"
+  },
+  {
+   "id": "F010",
+   "title": "Themes, stylesheet and templates",
+   "file": "F010-themes.brd.json",
+   "status": "complete"
+  },
+  {
+   "id": "F011",
+   "title": "Pings of a weblog and ping targets",
+   "file": "F011-pings.brd.json",
+   "status": "complete"
+  },
+  {
+   "id": "F012",
+   "title": "Planet groups and subscriptions",
+   "file": "F012-planet.brd.json",
+   "status": "complete"
+  },
+  {
+   "id": "F013",
+   "title": "Demo data and operation",
+   "file": "F013-demo-and-operation.brd.json",
+   "status": "complete"
+  }
+ ]
+}

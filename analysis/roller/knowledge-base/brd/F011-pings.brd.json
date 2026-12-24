@@ -1,0 +1,206 @@
+{
+ "id": "F011",
+ "title": "Pings of a weblog and ping targets",
+ "modules": [
+  "Weblogs"
+ ],
+ "actors": [
+  "Site administrator",
+  "Weblog admin"
+ ],
+ "provenance": "code-extracted",
+ "useCases": [
+  {
+   "id": "UC001",
+   "title": "Set up pings of a weblog",
+   "actors": [
+    "Weblog admin"
+   ],
+   "mainFlow": [
+    "1. Open Pings",
+    "2. Enable, disable or send now"
+   ],
+   "acceptanceCriteria": [
+    "All targets are listed by name with automatic on or off for this weblog; enabling twice makes one automatic ping",
+    "Send ping now makes one would-be-sent ping row (To the target, Subject the weblog name, Body its public address) at once, and is refused while ping processing is suspended"
+   ],
+   "screens": [
+    "Pings"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Weblogs"
+   ]
+  },
+  {
+   "id": "UC002",
+   "title": "Administer ping targets",
+   "actors": [
+    "Site administrator"
+   ],
+   "mainFlow": [
+    "1. Open Ping targets",
+    "2. Add, edit, switch, remove"
+   ],
+   "acceptanceCriteria": [
+    "Name (required, unused) and URL (required, http with a host) are checked; the automatic default matters only for weblogs created later",
+    "Removing a target after confirmation also removes its automatic pings and waiting pings"
+   ],
+   "screens": [
+    "PingTargets",
+    "PingTargetEdit"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Weblogs"
+   ]
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "PingTarget",
+   "module": "Weblogs",
+   "persistent": true,
+   "source": "PingTarget",
+   "attributes": [
+    {
+     "name": "Name",
+     "type": "String",
+     "mandatory": true
+    },
+    {
+     "name": "PingUrl",
+     "type": "String",
+     "mandatory": true
+    },
+    {
+     "name": "AutoEnabled",
+     "type": "Boolean",
+     "mandatory": false
+    }
+   ],
+   "associations": []
+  },
+  {
+   "name": "AutoPing",
+   "module": "Weblogs",
+   "persistent": true,
+   "source": "AutoPing",
+   "attributes": [
+    {
+     "name": "CreatedOn",
+     "type": "DateTime",
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "AutoPing_PingTarget",
+     "target": "PingTarget",
+     "type": "ManyToOne",
+     "owner": "AutoPing"
+    },
+    {
+     "name": "AutoPing_Weblog",
+     "target": "Weblog",
+     "type": "ManyToOne",
+     "owner": "AutoPing"
+    }
+   ]
+  },
+  {
+   "name": "PingQueueEntry",
+   "module": "Weblogs",
+   "persistent": true,
+   "source": "PingQueueEntry",
+   "attributes": [
+    {
+     "name": "EntryTime",
+     "type": "DateTime",
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "PingQueueEntry_PingTarget",
+     "target": "PingTarget",
+     "type": "ManyToOne",
+     "owner": "PingQueueEntry"
+    },
+    {
+     "name": "PingQueueEntry_Weblog",
+     "target": "Weblog",
+     "type": "ManyToOne",
+     "owner": "PingQueueEntry"
+    }
+   ]
+  }
+ ],
+ "businessRules": [],
+ "microflows": [
+  {
+   "name": "ACT_AutoPing_Enable",
+   "module": "Weblogs",
+   "purpose": "Switches on"
+  },
+  {
+   "name": "ACT_AutoPing_Disable",
+   "module": "Weblogs",
+   "purpose": "Switches off"
+  },
+  {
+   "name": "ACT_Ping_SendNow",
+   "module": "Weblogs",
+   "purpose": "Makes the row"
+  },
+  {
+   "name": "SUB_Pings_Queue",
+   "module": "Weblogs",
+   "purpose": "Queues on publishing"
+  },
+  {
+   "name": "SUB_Pings_Process",
+   "module": "Weblogs",
+   "purpose": "Empties the queue"
+  },
+  {
+   "name": "ACT_PingTarget_Save",
+   "module": "Weblogs",
+   "purpose": "Adds or changes"
+  },
+  {
+   "name": "ACT_PingTarget_Remove",
+   "module": "Weblogs",
+   "purpose": "Removes with its pings"
+  }
+ ],
+ "pages": [
+  {
+   "name": "Pings",
+   "module": "Weblogs",
+   "purpose": "Pings of a weblog"
+  },
+  {
+   "name": "PingTargets",
+   "module": "Weblogs",
+   "purpose": "Targets"
+  },
+  {
+   "name": "PingTargetEdit",
+   "module": "Weblogs",
+   "purpose": "Dialog"
+  }
+ ],
+ "businessInvariants": [],
+ "integrations": [],
+ "openQuestions": [],
+ "sourceKB": [
+  "share/KB_pings.md"
+ ]
+}

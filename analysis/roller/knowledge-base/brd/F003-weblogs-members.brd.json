@@ -1,0 +1,583 @@
+{
+ "id": "F003",
+ "title": "Weblogs, members, invitations and hit counts",
+ "modules": [
+  "Weblogs",
+  "Platform"
+ ],
+ "actors": [
+  "Signed-in user",
+  "Weblog admin",
+  "Weblog member"
+ ],
+ "provenance": "code-extracted",
+ "useCases": [
+  {
+   "id": "UC001",
+   "title": "Use the main menu",
+   "actors": [
+    "Signed-in user"
+   ],
+   "mainFlow": [
+    "1. Sign in",
+    "2. See my weblogs and invitations",
+    "3. Open a screen of a weblog"
+   ],
+   "acceptanceCriteria": [
+    "The main menu lists only weblogs with a confirmed membership, with name, address, role, published entry and approved comment counts and the links the role allows; a user without any sees an invitation to create one",
+    "Accepting a pending invitation makes the membership real; declining deletes it; an invitation withdrawn meanwhile says so"
+   ],
+   "screens": [
+    "MainMenu"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Weblogs"
+   ]
+  },
+  {
+   "id": "UC002",
+   "title": "Create a weblog",
+   "actors": [
+    "Signed-in user"
+   ],
+   "mainFlow": [
+    "1. Open Create new weblog",
+    "2. Fill in the form",
+    "3. Save"
+   ],
+   "acceptanceCriteria": [
+    "Creating is offered, opened and accepted by the server only while site.allowUserWeblogCreation is on",
+    "Name, handle, e-mail, locale and time zone are required; the handle has only letters and digits and is unused; each refusal names the cause and stores nothing",
+    "A new weblog has the creator as Admin, categories Technology, Finance and General with Technology as default, blogroll default with two links, media directory default, 15 entries per page, comments allowed without limit, no moderation, and an automatic ping for every target that is automatic by default"
+   ],
+   "screens": [
+    "WeblogCreate"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Weblogs"
+   ]
+  },
+  {
+   "id": "UC003",
+   "title": "Change the weblog settings",
+   "actors": [
+    "Weblog admin"
+   ],
+   "mainFlow": [
+    "1. Open Settings",
+    "2. Change",
+    "3. Save"
+   ],
+   "acceptanceCriteria": [
+    "Every setting of the source in scope is stored; the title is required; an entry count above site.pages.maxEntries or an invalid regular expression in the word list is refused and nothing is stored",
+    "Making a weblog inactive switches its comments off and leaves it out of the public directory and the hot weblogs",
+    "Applying the comment defaults changes allow comments and comment days of every existing entry of the weblog once, and nothing else of the entries",
+    "E-mail notification is offered only while users.comments.emailnotify is on, moderation only while users.moderation.required is off; a box that is not offered is stored as off"
+   ],
+   "screens": [
+    "WeblogSettings"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Weblogs"
+   ]
+  },
+  {
+   "id": "UC004",
+   "title": "Remove a weblog",
+   "actors": [
+    "Weblog admin"
+   ],
+   "mainFlow": [
+    "1. Open Settings",
+    "2. Remove weblog",
+    "3. Confirm"
+   ],
+   "acceptanceCriteria": [
+    "After confirmation the weblog and everything of it is gone (entries, comments, tags, categories, blogroll, media files, templates, members and invitations, pings, hit count); its would-be-sent rows and the users stay"
+   ],
+   "screens": [
+    "WeblogRemove"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Weblogs"
+   ]
+  },
+  {
+   "id": "UC005",
+   "title": "Manage members",
+   "actors": [
+    "Weblog admin"
+   ],
+   "mainFlow": [
+    "1. Open Members",
+    "2. Change roles or remove",
+    "3. Save"
+   ],
+   "acceptanceCriteria": [
+    "All members are listed, pending and disabled ones included; roles are changed and members removed in one save, with the number of each",
+    "Changing or removing your own Admin role and leaving no Admin are refused and then nothing changes"
+   ],
+   "screens": [
+    "Members"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Weblogs"
+   ]
+  },
+  {
+   "id": "UC006",
+   "title": "Invite a user",
+   "actors": [
+    "Weblog admin"
+   ],
+   "mainFlow": [
+    "1. Open Invite",
+    "2. Find a user",
+    "3. Choose a role",
+    "4. Send"
+   ],
+   "acceptanceCriteria": [
+    "An enabled user who is neither member nor invited is stored as pending with the chosen role, and one mail row (From and Cc weblog address, To the user, subject Roller: Invitation to join weblog \"name\" (handle)) is made; every other user name is refused with the reason"
+   ],
+   "screens": [
+    "MembersInvite"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Weblogs"
+   ]
+  },
+  {
+   "id": "UC007",
+   "title": "Resign from a weblog",
+   "actors": [
+    "Weblog member"
+   ],
+   "mainFlow": [
+    "1. Main menu",
+    "2. Resign",
+    "3. Confirm"
+   ],
+   "acceptanceCriteria": [
+    "A member resigns after confirmation and loses all rights while entries and comments stay; the only Admin is not offered it and the server refuses it"
+   ],
+   "screens": [
+    "MemberResign"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Weblogs"
+   ]
+  },
+  {
+   "id": "UC008",
+   "title": "Reset the hit count",
+   "actors": [
+    "Weblog admin"
+   ],
+   "mainFlow": [
+    "1. Open Maintenance",
+    "2. Reset"
+   ],
+   "acceptanceCriteria": [
+    "Maintenance shows the hit count of today and resets it to 0 for this weblog only"
+   ],
+   "screens": [
+    "Maintenance"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Weblogs"
+   ]
+  },
+  {
+   "id": "UC009",
+   "title": "Keep weblog screens closed for others",
+   "actors": [
+    "Signed-in user"
+   ],
+   "mainFlow": [
+    "1. Open a weblog screen by its address without the needed permission"
+   ],
+   "acceptanceCriteria": [
+    "A user without the needed role on the weblog gets no data and changes nothing on any weblog screen: Limited only the entry editor, Author also entries, comments, categories and media files, Admin everything; a site administrator passes everywhere"
+   ],
+   "screens": [
+    "WeblogSettings"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Weblogs"
+   ]
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "Weblog",
+   "module": "Weblogs",
+   "persistent": true,
+   "source": "Weblog",
+   "attributes": [
+    {
+     "name": "Handle",
+     "type": "String",
+     "mandatory": true
+    },
+    {
+     "name": "Name",
+     "type": "String",
+     "mandatory": true
+    },
+    {
+     "name": "Tagline",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "About",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "Icon",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "EmailAddress",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "LocaleCode",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "TimeZoneId",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "EditorTheme",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "IsActive",
+     "type": "Boolean",
+     "mandatory": false
+    },
+    {
+     "name": "AllowComments",
+     "type": "Boolean",
+     "mandatory": false
+    },
+    {
+     "name": "DefaultAllowComments",
+     "type": "Boolean",
+     "mandatory": false
+    },
+    {
+     "name": "DefaultCommentDays",
+     "type": "Integer",
+     "mandatory": false
+    },
+    {
+     "name": "ModerateComments",
+     "type": "Boolean",
+     "mandatory": false
+    },
+    {
+     "name": "EmailComments",
+     "type": "Boolean",
+     "mandatory": false
+    },
+    {
+     "name": "EntriesPerPage",
+     "type": "Integer",
+     "mandatory": false
+    },
+    {
+     "name": "BannedWords",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "CreatorName",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "CreatedOn",
+     "type": "DateTime",
+     "mandatory": false
+    },
+    {
+     "name": "LastModified",
+     "type": "DateTime",
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "Weblog_DefaultCategory",
+     "target": "Category",
+     "type": "ManyToOne",
+     "owner": "Weblog"
+    }
+   ]
+  },
+  {
+   "name": "Membership",
+   "module": "Weblogs",
+   "persistent": true,
+   "source": "WeblogPermission",
+   "attributes": [
+    {
+     "name": "Role",
+     "type": "Enumeration",
+     "mandatory": true,
+     "enumeration": "Weblogs.MemberRole"
+    },
+    {
+     "name": "IsPending",
+     "type": "Boolean",
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "Membership_Weblog",
+     "target": "Weblog",
+     "type": "ManyToOne",
+     "owner": "Membership"
+    },
+    {
+     "name": "Membership_Account",
+     "target": "Account",
+     "type": "ManyToOne",
+     "owner": "Membership"
+    }
+   ]
+  },
+  {
+   "name": "MemberRole",
+   "module": "Weblogs",
+   "mendixType": "Enumeration",
+   "persistent": false,
+   "values": [
+    "Admin",
+    "Author",
+    "Limited"
+   ],
+   "attributes": [
+    {
+     "name": "Value",
+     "type": "String",
+     "mandatory": true
+    }
+   ],
+   "associations": []
+  },
+  {
+   "name": "HitCount",
+   "module": "Weblogs",
+   "persistent": true,
+   "source": "WeblogHitCount",
+   "attributes": [
+    {
+     "name": "DailyHits",
+     "type": "Integer",
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "HitCount_Weblog",
+     "target": "Weblog",
+     "type": "ManyToOne",
+     "owner": "HitCount"
+    }
+   ]
+  }
+ ],
+ "businessRules": [
+  {
+   "id": "F003-BR01",
+   "rule": "Tags are removed from name, tagline of a weblog when stored"
+  },
+  {
+   "id": "F003-BR02",
+   "rule": "A negative or zero entry count is accepted; the reader then shows no entries"
+  }
+ ],
+ "microflows": [
+  {
+   "name": "SUB_Weblog_Check",
+   "module": "Weblogs",
+   "purpose": "The one permission check: weblog, needed role, current user"
+  },
+  {
+   "name": "ACT_Weblog_Create",
+   "module": "Weblogs",
+   "purpose": "Creates a weblog with its standard content"
+  },
+  {
+   "name": "ACT_WeblogSettings_Save",
+   "module": "Weblogs",
+   "purpose": "Checks and stores the settings"
+  },
+  {
+   "name": "ACT_Weblog_Remove",
+   "module": "Weblogs",
+   "purpose": "Removes a weblog with everything"
+  },
+  {
+   "name": "ACT_Members_Save",
+   "module": "Weblogs",
+   "purpose": "Role changes and removals in one step"
+  },
+  {
+   "name": "ACT_Invite_Send",
+   "module": "Weblogs",
+   "purpose": "Stores an invitation with its mail row"
+  },
+  {
+   "name": "ACT_Member_Resign",
+   "module": "Weblogs",
+   "purpose": "Ends the own membership"
+  },
+  {
+   "name": "ACT_Invitation_Accept",
+   "module": "Weblogs",
+   "purpose": "Accepts"
+  },
+  {
+   "name": "ACT_Invitation_Decline",
+   "module": "Weblogs",
+   "purpose": "Declines"
+  },
+  {
+   "name": "ACT_HitCount_Reset",
+   "module": "Weblogs",
+   "purpose": "Sets the count to 0"
+  }
+ ],
+ "pages": [
+  {
+   "name": "MainMenu",
+   "module": "Weblogs",
+   "purpose": "Weblogs and invitations"
+  },
+  {
+   "name": "WeblogCreate",
+   "module": "Weblogs",
+   "purpose": "Create form"
+  },
+  {
+   "name": "WeblogSettings",
+   "module": "Weblogs",
+   "purpose": "Settings form"
+  },
+  {
+   "name": "WeblogRemove",
+   "module": "Weblogs",
+   "purpose": "Removal question"
+  },
+  {
+   "name": "Members",
+   "module": "Weblogs",
+   "purpose": "Members and roles"
+  },
+  {
+   "name": "MembersInvite",
+   "module": "Weblogs",
+   "purpose": "Invite form"
+  },
+  {
+   "name": "MemberResign",
+   "module": "Weblogs",
+   "purpose": "Resign question"
+  },
+  {
+   "name": "Maintenance",
+   "module": "Weblogs",
+   "purpose": "Hit count"
+  }
+ ],
+ "businessInvariants": [
+  {
+   "id": "INV-1",
+   "rule": "A weblog always has at least one confirmed Admin",
+   "kind": "custom",
+   "entity": "Weblogs.Membership",
+   "writeActions": [
+    {
+     "action": "Weblogs.ACT_Members_Save",
+     "effect": "set"
+    },
+    {
+     "action": "Weblogs.ACT_Member_Resign",
+     "effect": "set"
+    }
+   ]
+  },
+  {
+   "id": "INV-2",
+   "rule": "One membership per user and weblog",
+   "kind": "unique",
+   "entity": "Weblogs.Membership",
+   "where": "",
+   "per": "Weblogs.Membership_Weblog",
+   "writeActions": [
+    {
+     "action": "Weblogs.ACT_Invite_Send",
+     "effect": "set"
+    },
+    {
+     "action": "Weblogs.ACT_Weblog_Create",
+     "effect": "set"
+    }
+   ]
+  }
+ ],
+ "integrations": [],
+ "openQuestions": [],
+ "sourceKB": [
+  "share/KB_weblogs.md",
+  "share/KB_accounts.md"
+ ]
+}

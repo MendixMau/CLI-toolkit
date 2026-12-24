@@ -1,0 +1,2083 @@
+{
+  "conflicts": [],
+  "facts": {
+    "attributes": {
+      "account.activationcode": {
+        "canonical": "Account.ActivationCode",
+        "declared": true,
+        "sources": [
+          "F001-accounts.brd.json"
+        ],
+        "type": "String"
+      },
+      "account.email": {
+        "canonical": "Account.Email",
+        "declared": true,
+        "sources": [
+          "F001-accounts.brd.json"
+        ],
+        "type": "String"
+      },
+      "account.fullname": {
+        "canonical": "Account.FullName",
+        "declared": true,
+        "sources": [
+          "F001-accounts.brd.json"
+        ],
+        "type": "String"
+      },
+      "account.localecode": {
+        "canonical": "Account.LocaleCode",
+        "declared": true,
+        "sources": [
+          "F001-accounts.brd.json"
+        ],
+        "type": "String"
+      },
+      "account.registeredon": {
+        "canonical": "Account.RegisteredOn",
+        "declared": true,
+        "sources": [
+          "F001-accounts.brd.json"
+        ],
+        "type": "DateTime"
+      },
+      "account.screenname": {
+        "canonical": "Account.ScreenName",
+        "declared": true,
+        "sources": [
+          "F001-accounts.brd.json"
+        ],
+        "type": "String"
+      },
+      "account.timezoneid": {
+        "canonical": "Account.TimeZoneId",
+        "declared": true,
+        "sources": [
+          "F001-accounts.brd.json"
+        ],
+        "type": "String"
+      },
+      "autoping.createdon": {
+        "canonical": "AutoPing.CreatedOn",
+        "declared": true,
+        "sources": [
+          "F011-pings.brd.json"
+        ],
+        "type": "DateTime"
+      },
+      "bookmark.description": {
+        "canonical": "Bookmark.Description",
+        "declared": true,
+        "sources": [
+          "F009-blogroll.brd.json"
+        ],
+        "type": "String"
+      },
+      "bookmark.feedurl": {
+        "canonical": "Bookmark.FeedUrl",
+        "declared": true,
+        "sources": [
+          "F009-blogroll.brd.json"
+        ],
+        "type": "String"
+      },
+      "bookmark.imageurl": {
+        "canonical": "Bookmark.ImageUrl",
+        "declared": true,
+        "sources": [
+          "F009-blogroll.brd.json"
+        ],
+        "type": "String"
+      },
+      "bookmark.name": {
+        "canonical": "Bookmark.Name",
+        "declared": true,
+        "sources": [
+          "F009-blogroll.brd.json"
+        ],
+        "type": "String"
+      },
+      "bookmark.priority": {
+        "canonical": "Bookmark.Priority",
+        "declared": true,
+        "sources": [
+          "F009-blogroll.brd.json"
+        ],
+        "type": "Integer"
+      },
+      "bookmark.url": {
+        "canonical": "Bookmark.Url",
+        "declared": true,
+        "sources": [
+          "F009-blogroll.brd.json"
+        ],
+        "type": "String"
+      },
+      "bookmarkfolder.name": {
+        "canonical": "BookmarkFolder.Name",
+        "declared": true,
+        "sources": [
+          "F009-blogroll.brd.json"
+        ],
+        "type": "String"
+      },
+      "category.description": {
+        "canonical": "Category.Description",
+        "declared": true,
+        "sources": [
+          "F005-categories.brd.json"
+        ],
+        "type": "String"
+      },
+      "category.imageurl": {
+        "canonical": "Category.ImageUrl",
+        "declared": true,
+        "sources": [
+          "F005-categories.brd.json"
+        ],
+        "type": "String"
+      },
+      "category.name": {
+        "canonical": "Category.Name",
+        "declared": true,
+        "sources": [
+          "F005-categories.brd.json"
+        ],
+        "type": "String"
+      },
+      "category.position": {
+        "canonical": "Category.Position",
+        "declared": true,
+        "sources": [
+          "F005-categories.brd.json"
+        ],
+        "type": "Integer"
+      },
+      "comment.content": {
+        "canonical": "Comment.Content",
+        "declared": true,
+        "sources": [
+          "F006-comments.brd.json"
+        ],
+        "type": "String"
+      },
+      "comment.email": {
+        "canonical": "Comment.Email",
+        "declared": true,
+        "sources": [
+          "F006-comments.brd.json"
+        ],
+        "type": "String"
+      },
+      "comment.hostaddress": {
+        "canonical": "Comment.HostAddress",
+        "declared": true,
+        "sources": [
+          "F006-comments.brd.json"
+        ],
+        "type": "String"
+      },
+      "comment.name": {
+        "canonical": "Comment.Name",
+        "declared": true,
+        "sources": [
+          "F006-comments.brd.json"
+        ],
+        "type": "String"
+      },
+      "comment.notifyme": {
+        "canonical": "Comment.NotifyMe",
+        "declared": true,
+        "sources": [
+          "F006-comments.brd.json"
+        ],
+        "type": "Boolean"
+      },
+      "comment.postedat": {
+        "canonical": "Comment.PostedAt",
+        "declared": true,
+        "sources": [
+          "F006-comments.brd.json"
+        ],
+        "type": "DateTime"
+      },
+      "comment.status": {
+        "canonical": "Comment.Status",
+        "declared": true,
+        "sources": [
+          "F006-comments.brd.json"
+        ],
+        "type": "Enumeration:CommentStatus"
+      },
+      "comment.url": {
+        "canonical": "Comment.Url",
+        "declared": true,
+        "sources": [
+          "F006-comments.brd.json"
+        ],
+        "type": "String"
+      },
+      "commentstatus.value": {
+        "canonical": "CommentStatus.Value",
+        "declared": true,
+        "sources": [
+          "F006-comments.brd.json"
+        ],
+        "type": "String"
+      },
+      "demostate.loadedon": {
+        "canonical": "DemoState.LoadedOn",
+        "declared": true,
+        "sources": [
+          "F013-demo-and-operation.brd.json"
+        ],
+        "type": "DateTime"
+      },
+      "entry.allowcomments": {
+        "canonical": "Entry.AllowComments",
+        "declared": true,
+        "sources": [
+          "F004-entries.brd.json"
+        ],
+        "type": "Boolean"
+      },
+      "entry.anchor": {
+        "canonical": "Entry.Anchor",
+        "declared": true,
+        "sources": [
+          "F004-entries.brd.json"
+        ],
+        "type": "String"
+      },
+      "entry.commentdays": {
+        "canonical": "Entry.CommentDays",
+        "declared": true,
+        "sources": [
+          "F004-entries.brd.json"
+        ],
+        "type": "Integer"
+      },
+      "entry.createdon": {
+        "canonical": "Entry.CreatedOn",
+        "declared": true,
+        "sources": [
+          "F004-entries.brd.json"
+        ],
+        "type": "DateTime"
+      },
+      "entry.localecode": {
+        "canonical": "Entry.LocaleCode",
+        "declared": true,
+        "sources": [
+          "F004-entries.brd.json"
+        ],
+        "type": "String"
+      },
+      "entry.pinnedtomain": {
+        "canonical": "Entry.PinnedToMain",
+        "declared": true,
+        "sources": [
+          "F004-entries.brd.json"
+        ],
+        "type": "Boolean"
+      },
+      "entry.publishedat": {
+        "canonical": "Entry.PublishedAt",
+        "declared": true,
+        "sources": [
+          "F004-entries.brd.json"
+        ],
+        "type": "DateTime"
+      },
+      "entry.searchdescription": {
+        "canonical": "Entry.SearchDescription",
+        "declared": true,
+        "sources": [
+          "F004-entries.brd.json"
+        ],
+        "type": "String"
+      },
+      "entry.state": {
+        "canonical": "Entry.State",
+        "declared": true,
+        "sources": [
+          "F004-entries.brd.json"
+        ],
+        "type": "Enumeration:EntryState"
+      },
+      "entry.summary": {
+        "canonical": "Entry.Summary",
+        "declared": true,
+        "sources": [
+          "F004-entries.brd.json"
+        ],
+        "type": "String"
+      },
+      "entry.text": {
+        "canonical": "Entry.Text",
+        "declared": true,
+        "sources": [
+          "F004-entries.brd.json"
+        ],
+        "type": "String"
+      },
+      "entry.title": {
+        "canonical": "Entry.Title",
+        "declared": true,
+        "sources": [
+          "F004-entries.brd.json"
+        ],
+        "type": "String"
+      },
+      "entry.updatedat": {
+        "canonical": "Entry.UpdatedAt",
+        "declared": true,
+        "sources": [
+          "F004-entries.brd.json"
+        ],
+        "type": "DateTime"
+      },
+      "entrycard.anchor": {
+        "canonical": "EntryCard.Anchor",
+        "declared": true,
+        "sources": [
+          "F007-reader.brd.json"
+        ],
+        "type": "String"
+      },
+      "entrycard.authorname": {
+        "canonical": "EntryCard.AuthorName",
+        "declared": true,
+        "sources": [
+          "F007-reader.brd.json"
+        ],
+        "type": "String"
+      },
+      "entrycard.bodyhtml": {
+        "canonical": "EntryCard.BodyHtml",
+        "declared": true,
+        "sources": [
+          "F007-reader.brd.json"
+        ],
+        "type": "String"
+      },
+      "entrycard.categoryname": {
+        "canonical": "EntryCard.CategoryName",
+        "declared": true,
+        "sources": [
+          "F007-reader.brd.json"
+        ],
+        "type": "String"
+      },
+      "entrycard.commenttotal": {
+        "canonical": "EntryCard.CommentTotal",
+        "declared": true,
+        "sources": [
+          "F007-reader.brd.json"
+        ],
+        "type": "Integer"
+      },
+      "entrycard.datetext": {
+        "canonical": "EntryCard.DateText",
+        "declared": true,
+        "sources": [
+          "F007-reader.brd.json"
+        ],
+        "type": "String"
+      },
+      "entrycard.handle": {
+        "canonical": "EntryCard.Handle",
+        "declared": true,
+        "sources": [
+          "F007-reader.brd.json"
+        ],
+        "type": "String"
+      },
+      "entrycard.hasmore": {
+        "canonical": "EntryCard.HasMore",
+        "declared": true,
+        "sources": [
+          "F007-reader.brd.json"
+        ],
+        "type": "Boolean"
+      },
+      "entrycard.title": {
+        "canonical": "EntryCard.Title",
+        "declared": true,
+        "sources": [
+          "F007-reader.brd.json"
+        ],
+        "type": "String"
+      },
+      "entrycard.weblogname": {
+        "canonical": "EntryCard.WeblogName",
+        "declared": true,
+        "sources": [
+          "F007-reader.brd.json"
+        ],
+        "type": "String"
+      },
+      "entrystate.value": {
+        "canonical": "EntryState.Value",
+        "declared": true,
+        "sources": [
+          "F004-entries.brd.json"
+        ],
+        "type": "String"
+      },
+      "entrytag.createdon": {
+        "canonical": "EntryTag.CreatedOn",
+        "declared": true,
+        "sources": [
+          "F004-entries.brd.json"
+        ],
+        "type": "DateTime"
+      },
+      "entrytag.name": {
+        "canonical": "EntryTag.Name",
+        "declared": true,
+        "sources": [
+          "F004-entries.brd.json"
+        ],
+        "type": "String"
+      },
+      "hitcount.dailyhits": {
+        "canonical": "HitCount.DailyHits",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ],
+        "type": "Integer"
+      },
+      "mediadirectory.description": {
+        "canonical": "MediaDirectory.Description",
+        "declared": true,
+        "sources": [
+          "F008-media.brd.json"
+        ],
+        "type": "String"
+      },
+      "mediadirectory.name": {
+        "canonical": "MediaDirectory.Name",
+        "declared": true,
+        "sources": [
+          "F008-media.brd.json"
+        ],
+        "type": "String"
+      },
+      "mediafile.contenttype": {
+        "canonical": "MediaFile.ContentType",
+        "declared": true,
+        "sources": [
+          "F008-media.brd.json"
+        ],
+        "type": "String"
+      },
+      "mediafile.copyright": {
+        "canonical": "MediaFile.Copyright",
+        "declared": true,
+        "sources": [
+          "F008-media.brd.json"
+        ],
+        "type": "String"
+      },
+      "mediafile.description": {
+        "canonical": "MediaFile.Description",
+        "declared": true,
+        "sources": [
+          "F008-media.brd.json"
+        ],
+        "type": "String"
+      },
+      "mediafile.filetitle": {
+        "canonical": "MediaFile.FileTitle",
+        "declared": true,
+        "sources": [
+          "F008-media.brd.json"
+        ],
+        "type": "String"
+      },
+      "mediafile.height": {
+        "canonical": "MediaFile.Height",
+        "declared": true,
+        "sources": [
+          "F008-media.brd.json"
+        ],
+        "type": "Integer"
+      },
+      "mediafile.sharedforgallery": {
+        "canonical": "MediaFile.SharedForGallery",
+        "declared": true,
+        "sources": [
+          "F008-media.brd.json"
+        ],
+        "type": "Boolean"
+      },
+      "mediafile.sizebytes": {
+        "canonical": "MediaFile.SizeBytes",
+        "declared": true,
+        "sources": [
+          "F008-media.brd.json"
+        ],
+        "type": "Long"
+      },
+      "mediafile.updatedon": {
+        "canonical": "MediaFile.UpdatedOn",
+        "declared": true,
+        "sources": [
+          "F008-media.brd.json"
+        ],
+        "type": "DateTime"
+      },
+      "mediafile.uploadedon": {
+        "canonical": "MediaFile.UploadedOn",
+        "declared": true,
+        "sources": [
+          "F008-media.brd.json"
+        ],
+        "type": "DateTime"
+      },
+      "mediafile.width": {
+        "canonical": "MediaFile.Width",
+        "declared": true,
+        "sources": [
+          "F008-media.brd.json"
+        ],
+        "type": "Integer"
+      },
+      "mediatag.name": {
+        "canonical": "MediaTag.Name",
+        "declared": true,
+        "sources": [
+          "F008-media.brd.json"
+        ],
+        "type": "String"
+      },
+      "memberrole.value": {
+        "canonical": "MemberRole.Value",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ],
+        "type": "String"
+      },
+      "membership.ispending": {
+        "canonical": "Membership.IsPending",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ],
+        "type": "Boolean"
+      },
+      "membership.role": {
+        "canonical": "Membership.Role",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ],
+        "type": "Enumeration:MemberRole"
+      },
+      "messagekind.value": {
+        "canonical": "MessageKind.Value",
+        "declared": true,
+        "sources": [
+          "F002-site-administration.brd.json"
+        ],
+        "type": "String"
+      },
+      "pingqueueentry.entrytime": {
+        "canonical": "PingQueueEntry.EntryTime",
+        "declared": true,
+        "sources": [
+          "F011-pings.brd.json"
+        ],
+        "type": "DateTime"
+      },
+      "pingtarget.autoenabled": {
+        "canonical": "PingTarget.AutoEnabled",
+        "declared": true,
+        "sources": [
+          "F011-pings.brd.json"
+        ],
+        "type": "Boolean"
+      },
+      "pingtarget.name": {
+        "canonical": "PingTarget.Name",
+        "declared": true,
+        "sources": [
+          "F011-pings.brd.json"
+        ],
+        "type": "String"
+      },
+      "pingtarget.pingurl": {
+        "canonical": "PingTarget.PingUrl",
+        "declared": true,
+        "sources": [
+          "F011-pings.brd.json"
+        ],
+        "type": "String"
+      },
+      "planet.handle": {
+        "canonical": "Planet.Handle",
+        "declared": true,
+        "sources": [
+          "F012-planet.brd.json"
+        ],
+        "type": "String"
+      },
+      "planet.title": {
+        "canonical": "Planet.Title",
+        "declared": true,
+        "sources": [
+          "F012-planet.brd.json"
+        ],
+        "type": "String"
+      },
+      "planetgroup.handle": {
+        "canonical": "PlanetGroup.Handle",
+        "declared": true,
+        "sources": [
+          "F012-planet.brd.json"
+        ],
+        "type": "String"
+      },
+      "planetgroup.title": {
+        "canonical": "PlanetGroup.Title",
+        "declared": true,
+        "sources": [
+          "F012-planet.brd.json"
+        ],
+        "type": "String"
+      },
+      "sharedtheme.description": {
+        "canonical": "SharedTheme.Description",
+        "declared": true,
+        "sources": [
+          "F010-themes.brd.json"
+        ],
+        "type": "String"
+      },
+      "sharedtheme.name": {
+        "canonical": "SharedTheme.Name",
+        "declared": true,
+        "sources": [
+          "F010-themes.brd.json"
+        ],
+        "type": "String"
+      },
+      "sharedtheme.themekey": {
+        "canonical": "SharedTheme.ThemeKey",
+        "declared": true,
+        "sources": [
+          "F010-themes.brd.json"
+        ],
+        "type": "String"
+      },
+      "sharedthemetemplate.actionkind": {
+        "canonical": "SharedThemeTemplate.ActionKind",
+        "declared": true,
+        "sources": [
+          "F010-themes.brd.json"
+        ],
+        "type": "Enumeration:TemplateAction"
+      },
+      "sharedthemetemplate.content": {
+        "canonical": "SharedThemeTemplate.Content",
+        "declared": true,
+        "sources": [
+          "F010-themes.brd.json"
+        ],
+        "type": "String"
+      },
+      "sharedthemetemplate.description": {
+        "canonical": "SharedThemeTemplate.Description",
+        "declared": true,
+        "sources": [
+          "F010-themes.brd.json"
+        ],
+        "type": "String"
+      },
+      "sharedthemetemplate.innavbar": {
+        "canonical": "SharedThemeTemplate.InNavbar",
+        "declared": true,
+        "sources": [
+          "F010-themes.brd.json"
+        ],
+        "type": "Boolean"
+      },
+      "sharedthemetemplate.ishidden": {
+        "canonical": "SharedThemeTemplate.IsHidden",
+        "declared": true,
+        "sources": [
+          "F010-themes.brd.json"
+        ],
+        "type": "Boolean"
+      },
+      "sharedthemetemplate.link": {
+        "canonical": "SharedThemeTemplate.Link",
+        "declared": true,
+        "sources": [
+          "F010-themes.brd.json"
+        ],
+        "type": "String"
+      },
+      "sharedthemetemplate.name": {
+        "canonical": "SharedThemeTemplate.Name",
+        "declared": true,
+        "sources": [
+          "F010-themes.brd.json"
+        ],
+        "type": "String"
+      },
+      "sitesettings.allowuserweblogcreation": {
+        "canonical": "SiteSettings.AllowUserWeblogCreation",
+        "declared": true,
+        "sources": [
+          "F002-site-administration.brd.json"
+        ],
+        "type": "Boolean"
+      },
+      "sitesettings.commentsemailnotify": {
+        "canonical": "SiteSettings.CommentsEmailNotify",
+        "declared": true,
+        "sources": [
+          "F002-site-administration.brd.json"
+        ],
+        "type": "Boolean"
+      },
+      "sitesettings.commentsenabled": {
+        "canonical": "SiteSettings.CommentsEnabled",
+        "declared": true,
+        "sources": [
+          "F002-site-administration.brd.json"
+        ],
+        "type": "Boolean"
+      },
+      "sitesettings.customthemeallowed": {
+        "canonical": "SiteSettings.CustomThemeAllowed",
+        "declared": true,
+        "sources": [
+          "F002-site-administration.brd.json"
+        ],
+        "type": "Boolean"
+      },
+      "sitesettings.emailactivation": {
+        "canonical": "SiteSettings.EmailActivation",
+        "declared": true,
+        "sources": [
+          "F002-site-administration.brd.json"
+        ],
+        "type": "Boolean"
+      },
+      "sitesettings.ignorespam": {
+        "canonical": "SiteSettings.IgnoreSpam",
+        "declared": true,
+        "sources": [
+          "F002-site-administration.brd.json"
+        ],
+        "type": "Boolean"
+      },
+      "sitesettings.moderationrequired": {
+        "canonical": "SiteSettings.ModerationRequired",
+        "declared": true,
+        "sources": [
+          "F002-site-administration.brd.json"
+        ],
+        "type": "Boolean"
+      },
+      "sitesettings.pagesmaxentries": {
+        "canonical": "SiteSettings.PagesMaxEntries",
+        "declared": true,
+        "sources": [
+          "F002-site-administration.brd.json"
+        ],
+        "type": "Integer"
+      },
+      "sitesettings.registrationenabled": {
+        "canonical": "SiteSettings.RegistrationEnabled",
+        "declared": true,
+        "sources": [
+          "F002-site-administration.brd.json"
+        ],
+        "type": "Boolean"
+      },
+      "sitesettings.siteadminemail": {
+        "canonical": "SiteSettings.SiteAdminEmail",
+        "declared": true,
+        "sources": [
+          "F002-site-administration.brd.json"
+        ],
+        "type": "String"
+      },
+      "sitesettings.sitebannedwords": {
+        "canonical": "SiteSettings.SiteBannedWords",
+        "declared": true,
+        "sources": [
+          "F002-site-administration.brd.json"
+        ],
+        "type": "String"
+      },
+      "sitesettings.sitedescription": {
+        "canonical": "SiteSettings.SiteDescription",
+        "declared": true,
+        "sources": [
+          "F002-site-administration.brd.json"
+        ],
+        "type": "String"
+      },
+      "sitesettings.sitename": {
+        "canonical": "SiteSettings.SiteName",
+        "declared": true,
+        "sources": [
+          "F002-site-administration.brd.json"
+        ],
+        "type": "String"
+      },
+      "sitesettings.siteshortname": {
+        "canonical": "SiteSettings.SiteShortName",
+        "declared": true,
+        "sources": [
+          "F002-site-administration.brd.json"
+        ],
+        "type": "String"
+      },
+      "sitesettings.suspendpingprocessing": {
+        "canonical": "SiteSettings.SuspendPingProcessing",
+        "declared": true,
+        "sources": [
+          "F002-site-administration.brd.json"
+        ],
+        "type": "Boolean"
+      },
+      "sitesettings.uploaddirmaxsize": {
+        "canonical": "SiteSettings.UploadDirMaxSize",
+        "declared": true,
+        "sources": [
+          "F002-site-administration.brd.json"
+        ],
+        "type": "Decimal"
+      },
+      "sitesettings.uploadfilemaxsize": {
+        "canonical": "SiteSettings.UploadFileMaxSize",
+        "declared": true,
+        "sources": [
+          "F002-site-administration.brd.json"
+        ],
+        "type": "Decimal"
+      },
+      "sitesettings.uploadsenabled": {
+        "canonical": "SiteSettings.UploadsEnabled",
+        "declared": true,
+        "sources": [
+          "F002-site-administration.brd.json"
+        ],
+        "type": "Boolean"
+      },
+      "sitesettings.uploadtypesallowed": {
+        "canonical": "SiteSettings.UploadTypesAllowed",
+        "declared": true,
+        "sources": [
+          "F002-site-administration.brd.json"
+        ],
+        "type": "String"
+      },
+      "sitesettings.uploadtypesforbid": {
+        "canonical": "SiteSettings.UploadTypesForbid",
+        "declared": true,
+        "sources": [
+          "F002-site-administration.brd.json"
+        ],
+        "type": "String"
+      },
+      "subscription.feedurl": {
+        "canonical": "Subscription.FeedUrl",
+        "declared": true,
+        "sources": [
+          "F012-planet.brd.json"
+        ],
+        "type": "String"
+      },
+      "subscription.title": {
+        "canonical": "Subscription.Title",
+        "declared": true,
+        "sources": [
+          "F012-planet.brd.json"
+        ],
+        "type": "String"
+      },
+      "tagcount.name": {
+        "canonical": "TagCount.Name",
+        "declared": true,
+        "sources": [
+          "F004-entries.brd.json"
+        ],
+        "type": "String"
+      },
+      "tagcount.total": {
+        "canonical": "TagCount.Total",
+        "declared": true,
+        "sources": [
+          "F004-entries.brd.json"
+        ],
+        "type": "Integer"
+      },
+      "templateaction.value": {
+        "canonical": "TemplateAction.Value",
+        "declared": true,
+        "sources": [
+          "F010-themes.brd.json"
+        ],
+        "type": "String"
+      },
+      "weblog.about": {
+        "canonical": "Weblog.About",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ],
+        "type": "String"
+      },
+      "weblog.allowcomments": {
+        "canonical": "Weblog.AllowComments",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ],
+        "type": "Boolean"
+      },
+      "weblog.bannedwords": {
+        "canonical": "Weblog.BannedWords",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ],
+        "type": "String"
+      },
+      "weblog.createdon": {
+        "canonical": "Weblog.CreatedOn",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ],
+        "type": "DateTime"
+      },
+      "weblog.creatorname": {
+        "canonical": "Weblog.CreatorName",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ],
+        "type": "String"
+      },
+      "weblog.defaultallowcomments": {
+        "canonical": "Weblog.DefaultAllowComments",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ],
+        "type": "Boolean"
+      },
+      "weblog.defaultcommentdays": {
+        "canonical": "Weblog.DefaultCommentDays",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ],
+        "type": "Integer"
+      },
+      "weblog.editortheme": {
+        "canonical": "Weblog.EditorTheme",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ],
+        "type": "String"
+      },
+      "weblog.emailaddress": {
+        "canonical": "Weblog.EmailAddress",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ],
+        "type": "String"
+      },
+      "weblog.emailcomments": {
+        "canonical": "Weblog.EmailComments",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ],
+        "type": "Boolean"
+      },
+      "weblog.entriesperpage": {
+        "canonical": "Weblog.EntriesPerPage",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ],
+        "type": "Integer"
+      },
+      "weblog.handle": {
+        "canonical": "Weblog.Handle",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ],
+        "type": "String"
+      },
+      "weblog.icon": {
+        "canonical": "Weblog.Icon",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ],
+        "type": "String"
+      },
+      "weblog.isactive": {
+        "canonical": "Weblog.IsActive",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ],
+        "type": "Boolean"
+      },
+      "weblog.lastmodified": {
+        "canonical": "Weblog.LastModified",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ],
+        "type": "DateTime"
+      },
+      "weblog.localecode": {
+        "canonical": "Weblog.LocaleCode",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ],
+        "type": "String"
+      },
+      "weblog.moderatecomments": {
+        "canonical": "Weblog.ModerateComments",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ],
+        "type": "Boolean"
+      },
+      "weblog.name": {
+        "canonical": "Weblog.Name",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ],
+        "type": "String"
+      },
+      "weblog.tagline": {
+        "canonical": "Weblog.Tagline",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ],
+        "type": "String"
+      },
+      "weblog.timezoneid": {
+        "canonical": "Weblog.TimeZoneId",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ],
+        "type": "String"
+      },
+      "weblogtemplate.actionkind": {
+        "canonical": "WeblogTemplate.ActionKind",
+        "declared": true,
+        "sources": [
+          "F010-themes.brd.json"
+        ],
+        "type": "Enumeration:TemplateAction"
+      },
+      "weblogtemplate.content": {
+        "canonical": "WeblogTemplate.Content",
+        "declared": true,
+        "sources": [
+          "F010-themes.brd.json"
+        ],
+        "type": "String"
+      },
+      "weblogtemplate.description": {
+        "canonical": "WeblogTemplate.Description",
+        "declared": true,
+        "sources": [
+          "F010-themes.brd.json"
+        ],
+        "type": "String"
+      },
+      "weblogtemplate.innavbar": {
+        "canonical": "WeblogTemplate.InNavbar",
+        "declared": true,
+        "sources": [
+          "F010-themes.brd.json"
+        ],
+        "type": "Boolean"
+      },
+      "weblogtemplate.ishidden": {
+        "canonical": "WeblogTemplate.IsHidden",
+        "declared": true,
+        "sources": [
+          "F010-themes.brd.json"
+        ],
+        "type": "Boolean"
+      },
+      "weblogtemplate.link": {
+        "canonical": "WeblogTemplate.Link",
+        "declared": true,
+        "sources": [
+          "F010-themes.brd.json"
+        ],
+        "type": "String"
+      },
+      "weblogtemplate.modifiedon": {
+        "canonical": "WeblogTemplate.ModifiedOn",
+        "declared": true,
+        "sources": [
+          "F010-themes.brd.json"
+        ],
+        "type": "DateTime"
+      },
+      "weblogtemplate.name": {
+        "canonical": "WeblogTemplate.Name",
+        "declared": true,
+        "sources": [
+          "F010-themes.brd.json"
+        ],
+        "type": "String"
+      },
+      "wouldbesent.bccaddress": {
+        "canonical": "WouldBeSent.BccAddress",
+        "declared": true,
+        "sources": [
+          "F002-site-administration.brd.json"
+        ],
+        "type": "String"
+      },
+      "wouldbesent.body": {
+        "canonical": "WouldBeSent.Body",
+        "declared": true,
+        "sources": [
+          "F002-site-administration.brd.json"
+        ],
+        "type": "String"
+      },
+      "wouldbesent.ccaddress": {
+        "canonical": "WouldBeSent.CcAddress",
+        "declared": true,
+        "sources": [
+          "F002-site-administration.brd.json"
+        ],
+        "type": "String"
+      },
+      "wouldbesent.createdon": {
+        "canonical": "WouldBeSent.CreatedOn",
+        "declared": true,
+        "sources": [
+          "F002-site-administration.brd.json"
+        ],
+        "type": "DateTime"
+      },
+      "wouldbesent.fromaddress": {
+        "canonical": "WouldBeSent.FromAddress",
+        "declared": true,
+        "sources": [
+          "F002-site-administration.brd.json"
+        ],
+        "type": "String"
+      },
+      "wouldbesent.kind": {
+        "canonical": "WouldBeSent.Kind",
+        "declared": true,
+        "sources": [
+          "F002-site-administration.brd.json"
+        ],
+        "type": "Enumeration:MessageKind"
+      },
+      "wouldbesent.subject": {
+        "canonical": "WouldBeSent.Subject",
+        "declared": true,
+        "sources": [
+          "F002-site-administration.brd.json"
+        ],
+        "type": "String"
+      },
+      "wouldbesent.toaddress": {
+        "canonical": "WouldBeSent.ToAddress",
+        "declared": true,
+        "sources": [
+          "F002-site-administration.brd.json"
+        ],
+        "type": "String"
+      },
+      "wouldbesent.webloghandle": {
+        "canonical": "WouldBeSent.WeblogHandle",
+        "declared": true,
+        "sources": [
+          "F002-site-administration.brd.json"
+        ],
+        "type": "String"
+      }
+    },
+    "businessRules": {
+      "f001-br01": {
+        "canonical": "F001-BR01",
+        "declared": true,
+        "owners": [
+          "F001"
+        ],
+        "sources": [
+          "F001-accounts.brd.json"
+        ]
+      },
+      "f001-br02": {
+        "canonical": "F001-BR02",
+        "declared": true,
+        "owners": [
+          "F001"
+        ],
+        "sources": [
+          "F001-accounts.brd.json"
+        ]
+      },
+      "f002-br01": {
+        "canonical": "F002-BR01",
+        "declared": true,
+        "owners": [
+          "F002"
+        ],
+        "sources": [
+          "F002-site-administration.brd.json"
+        ]
+      },
+      "f003-br01": {
+        "canonical": "F003-BR01",
+        "declared": true,
+        "owners": [
+          "F003"
+        ],
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ]
+      },
+      "f003-br02": {
+        "canonical": "F003-BR02",
+        "declared": true,
+        "owners": [
+          "F003"
+        ],
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ]
+      },
+      "f004-br01": {
+        "canonical": "F004-BR01",
+        "declared": true,
+        "owners": [
+          "F004"
+        ],
+        "sources": [
+          "F004-entries.brd.json"
+        ]
+      },
+      "f005-br01": {
+        "canonical": "F005-BR01",
+        "declared": true,
+        "owners": [
+          "F005"
+        ],
+        "sources": [
+          "F005-categories.brd.json"
+        ]
+      },
+      "f006-br01": {
+        "canonical": "F006-BR01",
+        "declared": true,
+        "owners": [
+          "F006"
+        ],
+        "sources": [
+          "F006-comments.brd.json"
+        ]
+      },
+      "f007-br01": {
+        "canonical": "F007-BR01",
+        "declared": true,
+        "owners": [
+          "F007"
+        ],
+        "sources": [
+          "F007-reader.brd.json"
+        ]
+      },
+      "f008-br01": {
+        "canonical": "F008-BR01",
+        "declared": true,
+        "owners": [
+          "F008"
+        ],
+        "sources": [
+          "F008-media.brd.json"
+        ]
+      },
+      "f013-br01": {
+        "canonical": "F013-BR01",
+        "declared": true,
+        "owners": [
+          "F013"
+        ],
+        "sources": [
+          "F013-demo-and-operation.brd.json"
+        ]
+      }
+    },
+    "entities": {
+      "account": {
+        "canonical": "Account",
+        "declared": true,
+        "module": "Platform",
+        "sources": [
+          "F001-accounts.brd.json",
+          "F003-weblogs-members.brd.json",
+          "F004-entries.brd.json"
+        ]
+      },
+      "autoping": {
+        "canonical": "AutoPing",
+        "declared": true,
+        "module": "Weblogs",
+        "sources": [
+          "F011-pings.brd.json"
+        ]
+      },
+      "bookmark": {
+        "canonical": "Bookmark",
+        "declared": true,
+        "module": "Weblogs",
+        "sources": [
+          "F009-blogroll.brd.json"
+        ]
+      },
+      "bookmarkfolder": {
+        "canonical": "BookmarkFolder",
+        "declared": true,
+        "module": "Weblogs",
+        "sources": [
+          "F009-blogroll.brd.json"
+        ]
+      },
+      "category": {
+        "canonical": "Category",
+        "declared": true,
+        "module": "Weblogs",
+        "sources": [
+          "F003-weblogs-members.brd.json",
+          "F004-entries.brd.json",
+          "F005-categories.brd.json"
+        ]
+      },
+      "comment": {
+        "canonical": "Comment",
+        "declared": true,
+        "module": "Entries",
+        "sources": [
+          "F006-comments.brd.json"
+        ]
+      },
+      "commentstatus": {
+        "canonical": "CommentStatus",
+        "declared": true,
+        "module": "Entries",
+        "sources": [
+          "F006-comments.brd.json"
+        ]
+      },
+      "demostate": {
+        "canonical": "DemoState",
+        "declared": true,
+        "module": "DemoData",
+        "sources": [
+          "F013-demo-and-operation.brd.json"
+        ]
+      },
+      "entries.entry": {
+        "canonical": "Entries.Entry",
+        "sources": [
+          "F004-entries.brd.json"
+        ]
+      },
+      "entry": {
+        "canonical": "Entry",
+        "declared": true,
+        "module": "Entries",
+        "sources": [
+          "F004-entries.brd.json",
+          "F006-comments.brd.json",
+          "F007-reader.brd.json"
+        ]
+      },
+      "entrycard": {
+        "canonical": "EntryCard",
+        "declared": true,
+        "module": "Reader",
+        "sources": [
+          "F007-reader.brd.json"
+        ]
+      },
+      "entrystate": {
+        "canonical": "EntryState",
+        "declared": true,
+        "module": "Entries",
+        "sources": [
+          "F004-entries.brd.json"
+        ]
+      },
+      "entrytag": {
+        "canonical": "EntryTag",
+        "declared": true,
+        "module": "Entries",
+        "sources": [
+          "F004-entries.brd.json"
+        ]
+      },
+      "hitcount": {
+        "canonical": "HitCount",
+        "declared": true,
+        "module": "Weblogs",
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ]
+      },
+      "mediadirectory": {
+        "canonical": "MediaDirectory",
+        "declared": true,
+        "module": "Entries",
+        "sources": [
+          "F008-media.brd.json"
+        ]
+      },
+      "mediafile": {
+        "canonical": "MediaFile",
+        "declared": true,
+        "module": "Entries",
+        "sources": [
+          "F008-media.brd.json"
+        ]
+      },
+      "mediatag": {
+        "canonical": "MediaTag",
+        "declared": true,
+        "module": "Entries",
+        "sources": [
+          "F008-media.brd.json"
+        ]
+      },
+      "memberrole": {
+        "canonical": "MemberRole",
+        "declared": true,
+        "module": "Weblogs",
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ]
+      },
+      "membership": {
+        "canonical": "Membership",
+        "declared": true,
+        "module": "Weblogs",
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ]
+      },
+      "messagekind": {
+        "canonical": "MessageKind",
+        "declared": true,
+        "module": "Platform",
+        "sources": [
+          "F002-site-administration.brd.json"
+        ]
+      },
+      "pingqueueentry": {
+        "canonical": "PingQueueEntry",
+        "declared": true,
+        "module": "Weblogs",
+        "sources": [
+          "F011-pings.brd.json"
+        ]
+      },
+      "pingtarget": {
+        "canonical": "PingTarget",
+        "declared": true,
+        "module": "Weblogs",
+        "sources": [
+          "F011-pings.brd.json"
+        ]
+      },
+      "planet": {
+        "canonical": "Planet",
+        "declared": true,
+        "module": "Planet",
+        "sources": [
+          "F012-planet.brd.json"
+        ]
+      },
+      "planetgroup": {
+        "canonical": "PlanetGroup",
+        "declared": true,
+        "module": "Planet",
+        "sources": [
+          "F012-planet.brd.json"
+        ]
+      },
+      "sharedtheme": {
+        "canonical": "SharedTheme",
+        "declared": true,
+        "module": "Weblogs",
+        "sources": [
+          "F010-themes.brd.json"
+        ]
+      },
+      "sharedthemetemplate": {
+        "canonical": "SharedThemeTemplate",
+        "declared": true,
+        "module": "Weblogs",
+        "sources": [
+          "F010-themes.brd.json"
+        ]
+      },
+      "sitesettings": {
+        "canonical": "SiteSettings",
+        "declared": true,
+        "module": "Platform",
+        "sources": [
+          "F002-site-administration.brd.json"
+        ]
+      },
+      "subscription": {
+        "canonical": "Subscription",
+        "declared": true,
+        "module": "Planet",
+        "sources": [
+          "F012-planet.brd.json"
+        ]
+      },
+      "tagcount": {
+        "canonical": "TagCount",
+        "declared": true,
+        "module": "Entries",
+        "sources": [
+          "F004-entries.brd.json"
+        ]
+      },
+      "templateaction": {
+        "canonical": "TemplateAction",
+        "declared": true,
+        "module": "Weblogs",
+        "sources": [
+          "F010-themes.brd.json"
+        ]
+      },
+      "weblog": {
+        "canonical": "Weblog",
+        "declared": true,
+        "module": "Weblogs",
+        "sources": [
+          "F001-accounts.brd.json",
+          "F003-weblogs-members.brd.json",
+          "F004-entries.brd.json",
+          "F005-categories.brd.json",
+          "F006-comments.brd.json",
+          "F007-reader.brd.json",
+          "F008-media.brd.json",
+          "F009-blogroll.brd.json",
+          "F010-themes.brd.json",
+          "F011-pings.brd.json"
+        ]
+      },
+      "weblogs.membership": {
+        "canonical": "Weblogs.Membership",
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ]
+      },
+      "weblogtemplate": {
+        "canonical": "WeblogTemplate",
+        "declared": true,
+        "module": "Weblogs",
+        "sources": [
+          "F010-themes.brd.json"
+        ]
+      },
+      "wouldbesent": {
+        "canonical": "WouldBeSent",
+        "declared": true,
+        "module": "Platform",
+        "sources": [
+          "F002-site-administration.brd.json",
+          "F006-comments.brd.json"
+        ]
+      }
+    },
+    "enumValues": {
+      "commentstatus.approved": {
+        "canonical": "CommentStatus.Approved",
+        "declared": true,
+        "sources": [
+          "F006-comments.brd.json"
+        ]
+      },
+      "commentstatus.disapproved": {
+        "canonical": "CommentStatus.Disapproved",
+        "declared": true,
+        "sources": [
+          "F006-comments.brd.json"
+        ]
+      },
+      "commentstatus.pending": {
+        "canonical": "CommentStatus.Pending",
+        "declared": true,
+        "sources": [
+          "F006-comments.brd.json"
+        ]
+      },
+      "commentstatus.spam": {
+        "canonical": "CommentStatus.Spam",
+        "declared": true,
+        "sources": [
+          "F006-comments.brd.json"
+        ]
+      },
+      "entrystate.draft": {
+        "canonical": "EntryState.Draft",
+        "declared": true,
+        "sources": [
+          "F004-entries.brd.json"
+        ]
+      },
+      "entrystate.pending": {
+        "canonical": "EntryState.Pending",
+        "declared": true,
+        "sources": [
+          "F004-entries.brd.json"
+        ]
+      },
+      "entrystate.published": {
+        "canonical": "EntryState.Published",
+        "declared": true,
+        "sources": [
+          "F004-entries.brd.json"
+        ]
+      },
+      "entrystate.scheduled": {
+        "canonical": "EntryState.Scheduled",
+        "declared": true,
+        "sources": [
+          "F004-entries.brd.json"
+        ]
+      },
+      "memberrole.admin": {
+        "canonical": "MemberRole.Admin",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ]
+      },
+      "memberrole.author": {
+        "canonical": "MemberRole.Author",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ]
+      },
+      "memberrole.limited": {
+        "canonical": "MemberRole.Limited",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ]
+      },
+      "messagekind.mail": {
+        "canonical": "MessageKind.Mail",
+        "declared": true,
+        "sources": [
+          "F002-site-administration.brd.json"
+        ]
+      },
+      "messagekind.ping": {
+        "canonical": "MessageKind.Ping",
+        "declared": true,
+        "sources": [
+          "F002-site-administration.brd.json"
+        ]
+      },
+      "templateaction.custom": {
+        "canonical": "TemplateAction.Custom",
+        "declared": true,
+        "sources": [
+          "F010-themes.brd.json"
+        ]
+      },
+      "templateaction.permalink": {
+        "canonical": "TemplateAction.Permalink",
+        "declared": true,
+        "sources": [
+          "F010-themes.brd.json"
+        ]
+      },
+      "templateaction.search": {
+        "canonical": "TemplateAction.Search",
+        "declared": true,
+        "sources": [
+          "F010-themes.brd.json"
+        ]
+      },
+      "templateaction.stylesheet": {
+        "canonical": "TemplateAction.Stylesheet",
+        "declared": true,
+        "sources": [
+          "F010-themes.brd.json"
+        ]
+      },
+      "templateaction.tagsindex": {
+        "canonical": "TemplateAction.TagsIndex",
+        "declared": true,
+        "sources": [
+          "F010-themes.brd.json"
+        ]
+      },
+      "templateaction.weblog": {
+        "canonical": "TemplateAction.Weblog",
+        "declared": true,
+        "sources": [
+          "F010-themes.brd.json"
+        ]
+      }
+    },
+    "modules": {
+      "demodata": {
+        "canonical": "DemoData",
+        "declared": true,
+        "sources": [
+          "F013-demo-and-operation.brd.json"
+        ]
+      },
+      "entries": {
+        "canonical": "Entries",
+        "declared": true,
+        "sources": [
+          "F004-entries.brd.json",
+          "F005-categories.brd.json",
+          "F006-comments.brd.json",
+          "F008-media.brd.json"
+        ]
+      },
+      "planet": {
+        "canonical": "Planet",
+        "declared": true,
+        "sources": [
+          "F012-planet.brd.json"
+        ]
+      },
+      "platform": {
+        "canonical": "Platform",
+        "declared": true,
+        "sources": [
+          "F001-accounts.brd.json",
+          "F002-site-administration.brd.json",
+          "F003-weblogs-members.brd.json",
+          "F013-demo-and-operation.brd.json"
+        ]
+      },
+      "reader": {
+        "canonical": "Reader",
+        "declared": true,
+        "sources": [
+          "F001-accounts.brd.json",
+          "F002-site-administration.brd.json",
+          "F006-comments.brd.json",
+          "F007-reader.brd.json"
+        ]
+      },
+      "weblogs": {
+        "canonical": "Weblogs",
+        "declared": true,
+        "sources": [
+          "F001-accounts.brd.json",
+          "F003-weblogs-members.brd.json",
+          "F005-categories.brd.json",
+          "F009-blogroll.brd.json",
+          "F010-themes.brd.json",
+          "F011-pings.brd.json"
+        ]
+      }
+    },
+    "roles": {
+      "author": {
+        "canonical": "Author",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json",
+          "F004-entries.brd.json",
+          "F005-categories.brd.json",
+          "F006-comments.brd.json",
+          "F008-media.brd.json"
+        ]
+      },
+      "limited member": {
+        "canonical": "Limited member",
+        "declared": true,
+        "sources": [
+          "F004-entries.brd.json"
+        ]
+      },
+      "operator": {
+        "canonical": "Operator",
+        "declared": true,
+        "sources": [
+          "F013-demo-and-operation.brd.json"
+        ]
+      },
+      "reader without account": {
+        "canonical": "Reader without account",
+        "declared": true,
+        "sources": [
+          "F001-accounts.brd.json",
+          "F006-comments.brd.json",
+          "F007-reader.brd.json"
+        ]
+      },
+      "signed-in user": {
+        "canonical": "Signed-in user",
+        "declared": true,
+        "sources": [
+          "F001-accounts.brd.json",
+          "F003-weblogs-members.brd.json"
+        ]
+      },
+      "site administrator": {
+        "canonical": "Site administrator",
+        "declared": true,
+        "sources": [
+          "F001-accounts.brd.json",
+          "F002-site-administration.brd.json",
+          "F006-comments.brd.json",
+          "F010-themes.brd.json",
+          "F011-pings.brd.json",
+          "F012-planet.brd.json"
+        ]
+      },
+      "system": {
+        "canonical": "System",
+        "declared": true,
+        "sources": [
+          "F006-comments.brd.json",
+          "F007-reader.brd.json"
+        ]
+      },
+      "weblog admin": {
+        "canonical": "Weblog admin",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json",
+          "F004-entries.brd.json",
+          "F005-categories.brd.json",
+          "F006-comments.brd.json",
+          "F008-media.brd.json",
+          "F009-blogroll.brd.json",
+          "F010-themes.brd.json",
+          "F011-pings.brd.json"
+        ]
+      },
+      "weblog member": {
+        "canonical": "Weblog member",
+        "declared": true,
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ]
+      }
+    },
+    "useCases": {
+      "uc001": {
+        "canonical": "UC001",
+        "declared": true,
+        "owners": [
+          "F001",
+          "F002",
+          "F003",
+          "F004",
+          "F005",
+          "F006",
+          "F007",
+          "F008",
+          "F009",
+          "F010",
+          "F011",
+          "F012",
+          "F013"
+        ],
+        "sources": [
+          "F001-accounts.brd.json",
+          "F002-site-administration.brd.json",
+          "F003-weblogs-members.brd.json",
+          "F004-entries.brd.json",
+          "F005-categories.brd.json",
+          "F006-comments.brd.json",
+          "F007-reader.brd.json",
+          "F008-media.brd.json",
+          "F009-blogroll.brd.json",
+          "F010-themes.brd.json",
+          "F011-pings.brd.json",
+          "F012-planet.brd.json",
+          "F013-demo-and-operation.brd.json"
+        ]
+      },
+      "uc002": {
+        "canonical": "UC002",
+        "declared": true,
+        "owners": [
+          "F001",
+          "F002",
+          "F003",
+          "F004",
+          "F005",
+          "F006",
+          "F007",
+          "F008",
+          "F009",
+          "F010",
+          "F011",
+          "F012"
+        ],
+        "sources": [
+          "F001-accounts.brd.json",
+          "F002-site-administration.brd.json",
+          "F003-weblogs-members.brd.json",
+          "F004-entries.brd.json",
+          "F005-categories.brd.json",
+          "F006-comments.brd.json",
+          "F007-reader.brd.json",
+          "F008-media.brd.json",
+          "F009-blogroll.brd.json",
+          "F010-themes.brd.json",
+          "F011-pings.brd.json",
+          "F012-planet.brd.json"
+        ]
+      },
+      "uc003": {
+        "canonical": "UC003",
+        "declared": true,
+        "owners": [
+          "F001",
+          "F002",
+          "F003",
+          "F004",
+          "F006",
+          "F007",
+          "F008",
+          "F009",
+          "F010"
+        ],
+        "sources": [
+          "F001-accounts.brd.json",
+          "F002-site-administration.brd.json",
+          "F003-weblogs-members.brd.json",
+          "F004-entries.brd.json",
+          "F006-comments.brd.json",
+          "F007-reader.brd.json",
+          "F008-media.brd.json",
+          "F009-blogroll.brd.json",
+          "F010-themes.brd.json"
+        ]
+      },
+      "uc004": {
+        "canonical": "UC004",
+        "declared": true,
+        "owners": [
+          "F001",
+          "F003",
+          "F004",
+          "F006",
+          "F007",
+          "F008",
+          "F010"
+        ],
+        "sources": [
+          "F001-accounts.brd.json",
+          "F003-weblogs-members.brd.json",
+          "F004-entries.brd.json",
+          "F006-comments.brd.json",
+          "F007-reader.brd.json",
+          "F008-media.brd.json",
+          "F010-themes.brd.json"
+        ]
+      },
+      "uc005": {
+        "canonical": "UC005",
+        "declared": true,
+        "owners": [
+          "F003",
+          "F004",
+          "F007"
+        ],
+        "sources": [
+          "F003-weblogs-members.brd.json",
+          "F004-entries.brd.json",
+          "F007-reader.brd.json"
+        ]
+      },
+      "uc006": {
+        "canonical": "UC006",
+        "declared": true,
+        "owners": [
+          "F003",
+          "F004",
+          "F007"
+        ],
+        "sources": [
+          "F003-weblogs-members.brd.json",
+          "F004-entries.brd.json",
+          "F007-reader.brd.json"
+        ]
+      },
+      "uc007": {
+        "canonical": "UC007",
+        "declared": true,
+        "owners": [
+          "F003"
+        ],
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ]
+      },
+      "uc008": {
+        "canonical": "UC008",
+        "declared": true,
+        "owners": [
+          "F003"
+        ],
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ]
+      },
+      "uc009": {
+        "canonical": "UC009",
+        "declared": true,
+        "owners": [
+          "F003"
+        ],
+        "sources": [
+          "F003-weblogs-members.brd.json"
+        ]
+      }
+    }
+  },
+  "frozenAt": "2026-12-24T17:55:41Z",
+  "version": 1
+}

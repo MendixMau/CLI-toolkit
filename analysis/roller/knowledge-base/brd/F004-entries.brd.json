@@ -1,0 +1,417 @@
+{
+ "id": "F004",
+ "title": "Writing, reviewing, scheduling and finding entries",
+ "modules": [
+  "Entries"
+ ],
+ "actors": [
+  "Author",
+  "Limited member",
+  "Weblog admin"
+ ],
+ "provenance": "code-extracted",
+ "useCases": [
+  {
+   "id": "UC001",
+   "title": "Write an entry",
+   "actors": [
+    "Weblog admin",
+    "Author",
+    "Limited member"
+   ],
+   "mainFlow": [
+    "1. Open New entry",
+    "2. Fill in title, category, text",
+    "3. Save as draft",
+    "4. Post or submit"
+   ],
+   "acceptanceCriteria": [
+    "Title (255), category and text are required; a refusal names all missing fields, keeps what was typed and stores nothing",
+    "Save as draft stores a draft from any state with the signed-in user as creator (never changed later) and the update time; un-publishing removes it from the reader",
+    "Post to weblog by an Author or Admin publishes when the time is empty (then now) or at most 60 seconds ahead, otherwise the entry is Scheduled",
+    "The publication time is entered and shown in the time zone of the weblog, whose name stands beside it",
+    "The anchor is made at the first save from the first five words of the title, made unique with 1, 2, 3, and never changes; the editor shows the address of a saved entry",
+    "Tags are lower case, split at every character that is not a letter or digit, without doubles, and shown by name",
+    "The comment window (not allowed, no limit, 3, 7, 14, 30, 60, 90 days) starts with the default of the weblog; not allowed closes the entry for comments",
+    "Pinned to main is offered to and stored for a site administrator only"
+   ],
+   "screens": [
+    "EntryEdit"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Entries"
+   ]
+  },
+  {
+   "id": "UC002",
+   "title": "Submit for review",
+   "actors": [
+    "Limited member"
+   ],
+   "mainFlow": [
+    "1. Open New entry",
+    "2. Submit for review"
+   ],
+   "acceptanceCriteria": [
+    "A Limited member submits and the entry becomes Pending whatever time is entered, with one mail row per submit to the enabled Admins and Authors (From and Cc the creator, subject Roller: new post pending review in weblog \"name\" (handle)); a Limited member is never offered Post",
+    "A Limited member opens, saves and deletes only drafts and pending entries of the weblog, by the server also for an address typed by hand; an entry of another weblog is refused"
+   ],
+   "screens": [
+    "EntryEdit"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Entries"
+   ]
+  },
+  {
+   "id": "UC003",
+   "title": "Work from the side lists",
+   "actors": [
+    "Weblog admin",
+    "Author",
+    "Limited member"
+   ],
+   "mainFlow": [
+    "1. Open the editor",
+    "2. Pick an entry from pending, drafts, published or scheduled"
+   ],
+   "acceptanceCriteria": [
+    "The editor shows pending entries and recent drafts, and for Authors and Admins also published and scheduled entries, at most 20 each, newest first, each opening the entry"
+   ],
+   "screens": [
+    "EntryEdit"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Entries"
+   ]
+  },
+  {
+   "id": "UC004",
+   "title": "Queue pings on publishing",
+   "actors": [
+    "Author"
+   ],
+   "mainFlow": [
+    "1. Publish an entry",
+    "2. See the waiting ping"
+   ],
+   "acceptanceCriteria": [
+    "Every save that ends in Published queues one ping per automatic target of the weblog unless one is already waiting; nothing is queued while ping processing is suspended"
+   ],
+   "screens": [
+    "EntryEdit"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Entries"
+   ]
+  },
+  {
+   "id": "UC005",
+   "title": "Delete an entry",
+   "actors": [
+    "Weblog admin",
+    "Author",
+    "Limited member"
+   ],
+   "mainFlow": [
+    "1. Delete",
+    "2. Confirm"
+   ],
+   "acceptanceCriteria": [
+    "After confirmation the entry goes with its comments and tags; the tag counts follow"
+   ],
+   "screens": [
+    "EntryEdit",
+    "Entries"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Entries"
+   ]
+  },
+  {
+   "id": "UC006",
+   "title": "Find entries",
+   "actors": [
+    "Weblog admin",
+    "Author"
+   ],
+   "mainFlow": [
+    "1. Open Entries",
+    "2. Filter by category, tags, text, dates, status",
+    "3. Sort",
+    "4. Page"
+   ],
+   "acceptanceCriteria": [
+    "Entries are filtered by category, any of the tags, text in title, summary or text, publication dates in the time zone of the weblog, and status, combined with and; sorted by update time or publication time, newest first, 30 per page",
+    "A Limited member cannot open the entries list"
+   ],
+   "screens": [
+    "Entries"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Entries"
+   ]
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "Entry",
+   "module": "Entries",
+   "persistent": true,
+   "source": "WeblogEntry",
+   "attributes": [
+    {
+     "name": "Title",
+     "type": "String",
+     "mandatory": true
+    },
+    {
+     "name": "Anchor",
+     "type": "String",
+     "mandatory": true
+    },
+    {
+     "name": "Text",
+     "type": "String",
+     "mandatory": true
+    },
+    {
+     "name": "Summary",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "SearchDescription",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "State",
+     "type": "Enumeration",
+     "mandatory": true,
+     "enumeration": "Entries.EntryState"
+    },
+    {
+     "name": "PublishedAt",
+     "type": "DateTime",
+     "mandatory": false
+    },
+    {
+     "name": "UpdatedAt",
+     "type": "DateTime",
+     "mandatory": false
+    },
+    {
+     "name": "CreatedOn",
+     "type": "DateTime",
+     "mandatory": false
+    },
+    {
+     "name": "AllowComments",
+     "type": "Boolean",
+     "mandatory": false
+    },
+    {
+     "name": "CommentDays",
+     "type": "Integer",
+     "mandatory": false
+    },
+    {
+     "name": "PinnedToMain",
+     "type": "Boolean",
+     "mandatory": false
+    },
+    {
+     "name": "LocaleCode",
+     "type": "String",
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "Entry_Weblog",
+     "target": "Weblog",
+     "type": "ManyToOne",
+     "owner": "Entry"
+    },
+    {
+     "name": "Entry_Category",
+     "target": "Category",
+     "type": "ManyToOne",
+     "owner": "Entry"
+    },
+    {
+     "name": "Entry_Creator",
+     "target": "Account",
+     "type": "ManyToOne",
+     "owner": "Entry"
+    }
+   ]
+  },
+  {
+   "name": "EntryState",
+   "module": "Entries",
+   "mendixType": "Enumeration",
+   "persistent": false,
+   "values": [
+    "Draft",
+    "Pending",
+    "Scheduled",
+    "Published"
+   ],
+   "attributes": [
+    {
+     "name": "Value",
+     "type": "String",
+     "mandatory": true
+    }
+   ],
+   "associations": []
+  },
+  {
+   "name": "EntryTag",
+   "module": "Entries",
+   "persistent": true,
+   "source": "WeblogEntryTag",
+   "attributes": [
+    {
+     "name": "Name",
+     "type": "String",
+     "mandatory": true
+    },
+    {
+     "name": "CreatedOn",
+     "type": "DateTime",
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "EntryTag_Entry",
+     "target": "Entry",
+     "type": "ManyToOne",
+     "owner": "EntryTag"
+    }
+   ]
+  },
+  {
+   "name": "TagCount",
+   "module": "Entries",
+   "persistent": false,
+   "source": "WeblogEntryTagAggregate",
+   "attributes": [
+    {
+     "name": "Name",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "Total",
+     "type": "Integer",
+     "mandatory": false
+    }
+   ],
+   "associations": []
+  }
+ ],
+ "businessRules": [
+  {
+   "id": "F004-BR01",
+   "rule": "Weblog last modified changes only when the saved entry is Published"
+  }
+ ],
+ "microflows": [
+  {
+   "name": "ACT_Entry_SaveDraft",
+   "module": "Entries",
+   "purpose": "Stores as draft"
+  },
+  {
+   "name": "ACT_Entry_Post",
+   "module": "Entries",
+   "purpose": "Publishes, schedules or submits"
+  },
+  {
+   "name": "SUB_Entry_Save",
+   "module": "Entries",
+   "purpose": "The one place that stores an entry"
+  },
+  {
+   "name": "SUB_Entry_MayWrite",
+   "module": "Entries",
+   "purpose": "WeblogEntry.hasWritePermissions"
+  },
+  {
+   "name": "ACT_Entry_Delete",
+   "module": "Entries",
+   "purpose": "Deletes an entry"
+  },
+  {
+   "name": "SUB_Entries_PublishDue",
+   "module": "Entries",
+   "purpose": "The scheduled publish task"
+  },
+  {
+   "name": "DS_Entries_List",
+   "module": "Entries",
+   "purpose": "Filtered page of entries"
+  }
+ ],
+ "pages": [
+  {
+   "name": "EntryEdit",
+   "module": "Entries",
+   "purpose": "Editor with state, publication time and side lists"
+  },
+  {
+   "name": "Entries",
+   "module": "Entries",
+   "purpose": "Filtered list"
+  }
+ ],
+ "businessInvariants": [
+  {
+   "id": "INV-3",
+   "rule": "An anchor is unique within its weblog",
+   "kind": "unique",
+   "entity": "Entries.Entry",
+   "where": "",
+   "per": "Entries.Entry_Weblog",
+   "writeActions": [
+    {
+     "action": "Entries.SUB_Entry_Save",
+     "effect": "set"
+    }
+   ]
+  }
+ ],
+ "integrations": [],
+ "openQuestions": [],
+ "sourceKB": [
+  "share/KB_entries.md"
+ ]
+}

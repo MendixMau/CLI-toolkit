@@ -1,0 +1,327 @@
+{
+ "id": "F002",
+ "title": "Server settings, scheduled tasks and would-be-sent rows",
+ "modules": [
+  "Platform"
+ ],
+ "actors": [
+  "Site administrator"
+ ],
+ "provenance": "code-extracted",
+ "useCases": [
+  {
+   "id": "UC001",
+   "title": "Change the server settings",
+   "actors": [
+    "Site administrator"
+   ],
+   "mainFlow": [
+    "1. Open Configuration",
+    "2. Change settings",
+    "3. Save"
+   ],
+   "acceptanceCriteria": [
+    "All 20 settings are shown with the defaults of the source or of README.md and a change works at once",
+    "A maximum that is not a whole number, or a size that is not a number, is refused by name and then nothing at all is stored; texts are trimmed"
+   ],
+   "screens": [
+    "SiteSettings"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Platform"
+   ]
+  },
+  {
+   "id": "UC002",
+   "title": "Run the scheduled tasks",
+   "actors": [
+    "Site administrator"
+   ],
+   "mainFlow": [
+    "1. Open Scheduled tasks",
+    "2. Press a button",
+    "3. Read the number of records"
+   ],
+   "acceptanceCriteria": [
+    "Publish scheduled entries publishes every scheduled entry whose time has come, says how many, and also runs every minute",
+    "Process ping queue makes one would-be-sent ping per waiting ping, empties the queue and says how many; with ping processing suspended it handles nothing and the queue stays",
+    "Reset hit counts sets every hit count to 0, says how many records, and also runs at midnight UTC",
+    "The page shows how many pings wait"
+   ],
+   "screens": [
+    "ScheduledTasks"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Platform"
+   ]
+  },
+  {
+   "id": "UC003",
+   "title": "Read what would be sent",
+   "actors": [
+    "Site administrator"
+   ],
+   "mainFlow": [
+    "1. Open Would be sent",
+    "2. Read the rows"
+   ],
+   "acceptanceCriteria": [
+    "All rows are listed newest first with kind, created, weblog, from, to, cc, bcc, subject and body; nobody can change or delete a row"
+   ],
+   "screens": [
+    "WouldBeSent"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Platform"
+   ]
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "SiteSettings",
+   "module": "Platform",
+   "persistent": true,
+   "source": "RuntimeConfigProperty",
+   "attributes": [
+    {
+     "name": "SiteName",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "SiteShortName",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "SiteDescription",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "SiteAdminEmail",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "SuspendPingProcessing",
+     "type": "Boolean",
+     "mandatory": false
+    },
+    {
+     "name": "RegistrationEnabled",
+     "type": "Boolean",
+     "mandatory": false
+    },
+    {
+     "name": "EmailActivation",
+     "type": "Boolean",
+     "mandatory": false
+    },
+    {
+     "name": "AllowUserWeblogCreation",
+     "type": "Boolean",
+     "mandatory": false
+    },
+    {
+     "name": "PagesMaxEntries",
+     "type": "Integer",
+     "mandatory": false
+    },
+    {
+     "name": "CommentsEnabled",
+     "type": "Boolean",
+     "mandatory": false
+    },
+    {
+     "name": "IgnoreSpam",
+     "type": "Boolean",
+     "mandatory": false
+    },
+    {
+     "name": "CommentsEmailNotify",
+     "type": "Boolean",
+     "mandatory": false
+    },
+    {
+     "name": "ModerationRequired",
+     "type": "Boolean",
+     "mandatory": false
+    },
+    {
+     "name": "UploadsEnabled",
+     "type": "Boolean",
+     "mandatory": false
+    },
+    {
+     "name": "UploadTypesAllowed",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "UploadTypesForbid",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "UploadFileMaxSize",
+     "type": "Decimal",
+     "mandatory": false
+    },
+    {
+     "name": "UploadDirMaxSize",
+     "type": "Decimal",
+     "mandatory": false
+    },
+    {
+     "name": "CustomThemeAllowed",
+     "type": "Boolean",
+     "mandatory": false
+    },
+    {
+     "name": "SiteBannedWords",
+     "type": "String",
+     "mandatory": false
+    }
+   ],
+   "associations": []
+  },
+  {
+   "name": "WouldBeSent",
+   "module": "Platform",
+   "persistent": true,
+   "source": "new, MIGRATION-SCOPE.md 5.3",
+   "attributes": [
+    {
+     "name": "Kind",
+     "type": "Enumeration",
+     "mandatory": true,
+     "enumeration": "Platform.MessageKind"
+    },
+    {
+     "name": "CreatedOn",
+     "type": "DateTime",
+     "mandatory": false
+    },
+    {
+     "name": "WeblogHandle",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "FromAddress",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "ToAddress",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "CcAddress",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "BccAddress",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "Subject",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "Body",
+     "type": "String",
+     "mandatory": false
+    }
+   ],
+   "associations": []
+  },
+  {
+   "name": "MessageKind",
+   "module": "Platform",
+   "mendixType": "Enumeration",
+   "persistent": false,
+   "values": [
+    "Mail",
+    "Ping"
+   ],
+   "attributes": [
+    {
+     "name": "Value",
+     "type": "String",
+     "mandatory": true
+    }
+   ],
+   "associations": []
+  }
+ ],
+ "businessRules": [
+  {
+   "id": "F002-BR01",
+   "rule": "Zero and negative numbers are accepted as in the source"
+  }
+ ],
+ "microflows": [
+  {
+   "name": "ACT_SiteSettings_Save",
+   "module": "Platform",
+   "purpose": "Checks and stores the settings"
+  },
+  {
+   "name": "ACT_Task_PublishScheduled",
+   "module": "Platform",
+   "purpose": "Button for the publish task"
+  },
+  {
+   "name": "ACT_Task_ProcessPings",
+   "module": "Platform",
+   "purpose": "Button for the ping queue"
+  },
+  {
+   "name": "ACT_Task_ResetHits",
+   "module": "Platform",
+   "purpose": "Button for the hit counts"
+  }
+ ],
+ "pages": [
+  {
+   "name": "SiteSettings",
+   "module": "Platform",
+   "purpose": "The 20 settings"
+  },
+  {
+   "name": "ScheduledTasks",
+   "module": "Reader",
+   "purpose": "Three task buttons and the queue length"
+  },
+  {
+   "name": "WouldBeSent",
+   "module": "Platform",
+   "purpose": "Read-only list"
+  }
+ ],
+ "businessInvariants": [],
+ "integrations": [],
+ "openQuestions": [],
+ "sourceKB": [
+  "share/KB_accounts.md",
+  "share/KB_pings.md"
+ ]
+}

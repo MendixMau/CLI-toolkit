@@ -1,0 +1,349 @@
+{
+ "id": "F010",
+ "title": "Themes, stylesheet and templates",
+ "modules": [
+  "Weblogs"
+ ],
+ "actors": [
+  "Site administrator",
+  "Weblog admin"
+ ],
+ "provenance": "code-extracted",
+ "useCases": [
+  {
+   "id": "UC001",
+   "title": "Choose a theme",
+   "actors": [
+    "Weblog admin"
+   ],
+   "mainFlow": [
+    "1. Open Theme",
+    "2. Choose shared or custom",
+    "3. Update"
+   ],
+   "acceptanceCriteria": [
+    "Basic and Gaurav are offered; a change to another shared theme or from custom to shared deletes the own stylesheet and keeps the other templates",
+    "A change to custom imports the templates of the shared theme when the weblog has no Weblog template, otherwise only when asked; importing overwrites the templates by action or name and removes action templates the theme lacks"
+   ],
+   "screens": [
+    "ThemeEdit"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Weblogs"
+   ]
+  },
+  {
+   "id": "UC002",
+   "title": "Edit the stylesheet",
+   "actors": [
+    "Weblog admin"
+   ],
+   "mainFlow": [
+    "1. Open Stylesheet",
+    "2. Copy, save, revert or delete"
+   ],
+   "acceptanceCriteria": [
+    "With a shared theme the stylesheet can be copied, saved, reverted to the text of the theme and deleted; with a custom theme only saved"
+   ],
+   "screens": [
+    "StylesheetEdit"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Weblogs"
+   ]
+  },
+  {
+   "id": "UC003",
+   "title": "Maintain templates",
+   "actors": [
+    "Weblog admin"
+   ],
+   "mainFlow": [
+    "1. Open Templates",
+    "2. Add",
+    "3. Edit",
+    "4. Remove"
+   ],
+   "acceptanceCriteria": [
+    "A template is added with a name (required, 255, unused) and an action that is still free (custom theme: Weblog, Permalink, Search, Tag index, Custom; shared: Weblog, Custom)",
+    "The text of every template can be edited; name, description, link, hidden and navbar only of a custom template, with unused name and link",
+    "Weblog and _day cannot be removed while the theme is custom; others can after confirmation"
+   ],
+   "screens": [
+    "Templates",
+    "TemplateEdit"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Weblogs"
+   ]
+  },
+  {
+   "id": "UC004",
+   "title": "Switch custom themes off",
+   "actors": [
+    "Site administrator"
+   ],
+   "mainFlow": [
+    "1. Turn off themes.customtheme.allowed"
+   ],
+   "acceptanceCriteria": [
+    "While custom themes are not allowed the theme, stylesheet and template screens are not offered and refused by the server; stored themes and templates stay"
+   ],
+   "screens": [
+    "ThemeEdit"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Weblogs"
+   ]
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "WeblogTemplate",
+   "module": "Weblogs",
+   "persistent": true,
+   "source": "WeblogTemplate",
+   "attributes": [
+    {
+     "name": "Name",
+     "type": "String",
+     "mandatory": true
+    },
+    {
+     "name": "ActionKind",
+     "type": "Enumeration",
+     "mandatory": true,
+     "enumeration": "Weblogs.TemplateAction"
+    },
+    {
+     "name": "Description",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "Link",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "IsHidden",
+     "type": "Boolean",
+     "mandatory": false
+    },
+    {
+     "name": "InNavbar",
+     "type": "Boolean",
+     "mandatory": false
+    },
+    {
+     "name": "Content",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "ModifiedOn",
+     "type": "DateTime",
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "WeblogTemplate_Weblog",
+     "target": "Weblog",
+     "type": "ManyToOne",
+     "owner": "WeblogTemplate"
+    }
+   ]
+  },
+  {
+   "name": "TemplateAction",
+   "module": "Weblogs",
+   "mendixType": "Enumeration",
+   "persistent": false,
+   "values": [
+    "Weblog",
+    "Permalink",
+    "Search",
+    "TagsIndex",
+    "Stylesheet",
+    "Custom"
+   ],
+   "attributes": [
+    {
+     "name": "Value",
+     "type": "String",
+     "mandatory": true
+    }
+   ],
+   "associations": []
+  },
+  {
+   "name": "SharedTheme",
+   "module": "Weblogs",
+   "persistent": true,
+   "source": "theme.xml",
+   "attributes": [
+    {
+     "name": "ThemeKey",
+     "type": "String",
+     "mandatory": true
+    },
+    {
+     "name": "Name",
+     "type": "String",
+     "mandatory": true
+    },
+    {
+     "name": "Description",
+     "type": "String",
+     "mandatory": false
+    }
+   ],
+   "associations": []
+  },
+  {
+   "name": "SharedThemeTemplate",
+   "module": "Weblogs",
+   "persistent": true,
+   "source": "theme.xml and theme files",
+   "attributes": [
+    {
+     "name": "Name",
+     "type": "String",
+     "mandatory": true
+    },
+    {
+     "name": "ActionKind",
+     "type": "Enumeration",
+     "mandatory": true,
+     "enumeration": "Weblogs.TemplateAction"
+    },
+    {
+     "name": "Description",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "Link",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "IsHidden",
+     "type": "Boolean",
+     "mandatory": false
+    },
+    {
+     "name": "InNavbar",
+     "type": "Boolean",
+     "mandatory": false
+    },
+    {
+     "name": "Content",
+     "type": "String",
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "SharedThemeTemplate_SharedTheme",
+     "target": "SharedTheme",
+     "type": "ManyToOne",
+     "owner": "SharedThemeTemplate"
+    }
+   ]
+  }
+ ],
+ "businessRules": [],
+ "microflows": [
+  {
+   "name": "SUB_Theme_Import",
+   "module": "Weblogs",
+   "purpose": "ThemeManagerImpl.importTheme"
+  },
+  {
+   "name": "ACT_Theme_Update",
+   "module": "Weblogs",
+   "purpose": "Changes the theme"
+  },
+  {
+   "name": "ACT_Stylesheet_Copy",
+   "module": "Weblogs",
+   "purpose": "Copies"
+  },
+  {
+   "name": "ACT_Stylesheet_Save",
+   "module": "Weblogs",
+   "purpose": "Saves"
+  },
+  {
+   "name": "ACT_Stylesheet_Revert",
+   "module": "Weblogs",
+   "purpose": "Reverts"
+  },
+  {
+   "name": "ACT_Stylesheet_Delete",
+   "module": "Weblogs",
+   "purpose": "Deletes"
+  },
+  {
+   "name": "ACT_Template_Add",
+   "module": "Weblogs",
+   "purpose": "Adds"
+  },
+  {
+   "name": "ACT_Template_Save",
+   "module": "Weblogs",
+   "purpose": "Saves"
+  },
+  {
+   "name": "ACT_Template_Remove",
+   "module": "Weblogs",
+   "purpose": "Removes"
+  }
+ ],
+ "pages": [
+  {
+   "name": "ThemeEdit",
+   "module": "Weblogs",
+   "purpose": "Theme choice"
+  },
+  {
+   "name": "StylesheetEdit",
+   "module": "Weblogs",
+   "purpose": "Own stylesheet"
+  },
+  {
+   "name": "Templates",
+   "module": "Weblogs",
+   "purpose": "List with add"
+  },
+  {
+   "name": "TemplateEdit",
+   "module": "Weblogs",
+   "purpose": "Edit"
+  }
+ ],
+ "businessInvariants": [],
+ "integrations": [],
+ "openQuestions": [],
+ "sourceKB": [
+  "share/KB_themes.md"
+ ]
+}

@@ -1,0 +1,244 @@
+{
+ "id": "F001",
+ "title": "Accounts, sign-in, profile and user administration",
+ "modules": [
+  "Platform",
+  "Weblogs"
+ ],
+ "actors": [
+  "Reader without account",
+  "Signed-in user",
+  "Site administrator"
+ ],
+ "provenance": "code-extracted",
+ "useCases": [
+  {
+   "id": "UC001",
+   "title": "Register and activate an account",
+   "actors": [
+    "Reader without account"
+   ],
+   "mainFlow": [
+    "1. Open Register from the public home",
+    "2. Fill in the form",
+    "3. Submit",
+    "4. With activation on: open the activation page and enter the code"
+   ],
+   "acceptanceCriteria": [
+    "Register is offered and accepted only while users.registration.enabled is on; otherwise opening it says registration is closed and nothing is stored",
+    "User name must be letters and digits and unused whatever the letter case or state of the account; password and its confirmation must match; e-mail must be well formed; each refusal names the cause and keeps the form",
+    "A new account is enabled, has the editor role and today as registration date, and can sign in",
+    "With user.account.email.activation on the account is disabled until the code of the one would-be-sent activation mail (empty From and Weblog, link and bare code in the body) is entered; the code works once"
+   ],
+   "screens": [
+    "Register",
+    "Activate",
+    "Welcome"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Platform"
+   ]
+  },
+  {
+   "id": "UC002",
+   "title": "Sign in and sign out",
+   "actors": [
+    "Reader without account",
+    "Signed-in user"
+   ],
+   "mainFlow": [
+    "1. Open Sign in",
+    "2. Enter user name and password",
+    "3. Land on the main menu",
+    "4. Sign out"
+   ],
+   "acceptanceCriteria": [
+    "A correct user name and password opens the main menu; a wrong password, an unknown name and a disabled account are refused with one message",
+    "Sign out ends the session and shows the public home"
+   ],
+   "screens": [
+    "Login"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Platform"
+   ]
+  },
+  {
+   "id": "UC003",
+   "title": "Change my own profile",
+   "actors": [
+    "Signed-in user"
+   ],
+   "mainFlow": [
+    "1. Open Your profile",
+    "2. Change fields",
+    "3. Save"
+   ],
+   "acceptanceCriteria": [
+    "Screen name, full name, e-mail, locale and time zone are required (255, 255, 255, 20, 20 characters) and stored; the user name is read only",
+    "Password changes only when both boxes are filled and equal; one filled box is refused as not matching"
+   ],
+   "screens": [
+    "Profile"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Platform"
+   ]
+  },
+  {
+   "id": "UC004",
+   "title": "Administer users",
+   "actors": [
+    "Site administrator"
+   ],
+   "mainFlow": [
+    "1. Open User admin",
+    "2. Find a user by the start of the user name or e-mail",
+    "3. Create or edit",
+    "4. Save"
+   ],
+   "acceptanceCriteria": [
+    "The list finds at most 50 users by the start of user name or e-mail, disabled ones included, and opens the user for editing",
+    "Creating a user needs a free user name of letters and digits, a password and the profile fields; the editor role is always given, the administrator role when ticked",
+    "Editing can change names, e-mail, password, enabled and the administrator role; taking the administrator role from yourself is refused while the other changes are stored; saving clears an activation code",
+    "Disabling an account ends its running session and keeps its memberships and entries",
+    "The user page lists the confirmed weblogs of the user with links to new entry, entries and settings, from where every screen of that weblog is reachable for the administrator",
+    "A user without the administrator role cannot open any administration page by its address nor run its actions"
+   ],
+   "screens": [
+    "UserAdmin",
+    "UserEdit"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Platform"
+   ]
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "Account",
+   "module": "Platform",
+   "persistent": true,
+   "source": "User",
+   "attributes": [
+    {
+     "name": "ScreenName",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "FullName",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "Email",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "LocaleCode",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "TimeZoneId",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "RegisteredOn",
+     "type": "DateTime",
+     "mandatory": false
+    },
+    {
+     "name": "ActivationCode",
+     "type": "String",
+     "mandatory": false
+    }
+   ],
+   "associations": []
+  }
+ ],
+ "businessRules": [
+  {
+   "id": "F001-BR01",
+   "rule": "The first user of a server without enabled users becomes administrator"
+  },
+  {
+   "id": "F001-BR02",
+   "rule": "Site role admin implies every weblog permission on every weblog; a pending invitation gives no right"
+  }
+ ],
+ "microflows": [
+  {
+   "name": "ACT_Register_Save",
+   "module": "Platform",
+   "purpose": "Checks and stores a registration"
+  },
+  {
+   "name": "ACT_Account_Activate",
+   "module": "Platform",
+   "purpose": "Enables the account that holds the code"
+  },
+  {
+   "name": "ACT_Profile_Save",
+   "module": "Platform",
+   "purpose": "Stores the own profile"
+  },
+  {
+   "name": "ACT_UserAdmin_Save",
+   "module": "Platform",
+   "purpose": "Creates or changes a user"
+  }
+ ],
+ "pages": [
+  {
+   "name": "Register",
+   "module": "Platform",
+   "purpose": "Registration form"
+  },
+  {
+   "name": "Activate",
+   "module": "Platform",
+   "purpose": "Public page for the activation code"
+  },
+  {
+   "name": "Profile",
+   "module": "Platform",
+   "purpose": "Own profile"
+  },
+  {
+   "name": "UserAdmin",
+   "module": "Platform",
+   "purpose": "User list with search"
+  },
+  {
+   "name": "UserEdit",
+   "module": "Platform",
+   "purpose": "Create or edit a user, list of weblogs"
+  }
+ ],
+ "businessInvariants": [],
+ "integrations": [],
+ "openQuestions": [],
+ "sourceKB": [
+  "share/KB_accounts.md"
+ ]
+}

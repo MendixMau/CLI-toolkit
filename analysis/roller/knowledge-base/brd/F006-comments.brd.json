@@ -1,0 +1,257 @@
+{
+ "id": "F006",
+ "title": "Comments, spam and moderation",
+ "modules": [
+  "Entries",
+  "Reader"
+ ],
+ "actors": [
+  "Author",
+  "Reader without account",
+  "Site administrator",
+  "System",
+  "Weblog admin"
+ ],
+ "provenance": "code-extracted",
+ "useCases": [
+  {
+   "id": "UC001",
+   "title": "Post a comment",
+   "actors": [
+    "Reader without account"
+   ],
+   "mainFlow": [
+    "1. Open an entry",
+    "2. Fill in the form and the sum",
+    "3. Post"
+   ],
+   "acceptanceCriteria": [
+    "The form is shown and accepted only while comments are open: site setting, weblog, entry and the comment window counted from the publication time; otherwise the page says comments are closed",
+    "An empty text, a missing or malformed e-mail, a malformed web address and a wrong sum are each refused with the reason, in this order, and what was typed stays; a name is not needed",
+    "A web address gets http:// in front when it has no scheme and is stored in lower case; tags are taken out of name, e-mail and web address; every stored comment brings a new sum",
+    "Without moderation a clean comment is shown at once; with moderation of the weblog or the site it waits as Pending and the reader is told so",
+    "A comment with a banned word (site list, weblog list, bundled list: whole words without case, lines starting with ( as regular expression, # as remark), a fifth link or more than 1000 characters is stored as Spam with the reasons shown, or not stored while comments.ignoreSpam.enabled is on",
+    "Comment text is shown as plain text with its line breaks"
+   ],
+   "screens": [
+    "EntryView"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Entries"
+   ]
+  },
+  {
+   "id": "UC002",
+   "title": "Send comment mails",
+   "actors": [
+    "System"
+   ],
+   "mainFlow": [
+    "1. A comment is stored or approved",
+    "2. Rows are made"
+   ],
+   "acceptanceCriteria": [
+    "A pending comment makes one mail row to the author (subject Pending Blog Comment: title); an approved one makes one to the author when site and weblog notification are on, and one row with all earlier approved commenters who asked for it in Bcc when the site setting is on",
+    "Approving a pending comment makes the approval mail to its writer always, with the author and subscriber mails by the same rules; no other state change makes a mail; a disabled author gets none"
+   ],
+   "screens": [
+    "WouldBeSent"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Entries"
+   ]
+  },
+  {
+   "id": "UC003",
+   "title": "Moderate comments of a weblog",
+   "actors": [
+    "Weblog admin",
+    "Author"
+   ],
+   "mainFlow": [
+    "1. Open Comments",
+    "2. Filter",
+    "3. Approve, spam, disapprove, delete or edit"
+   ],
+   "acceptanceCriteria": [
+    "Comments are listed newest first, 30 per page, filtered by text, dates and state, or for one entry from the link in the editor",
+    "Approve, mark as spam, disapprove and delete work on one comment and leave the others; the state change shows at once in the reader and the counts",
+    "The text of a comment can be edited; state and time of posting stay",
+    "A Limited member and a member of another weblog can neither see nor change comments"
+   ],
+   "screens": [
+    "Comments",
+    "CommentEdit"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Entries"
+   ]
+  },
+  {
+   "id": "UC004",
+   "title": "Moderate comments of the site",
+   "actors": [
+    "Site administrator"
+   ],
+   "mainFlow": [
+    "1. Open Comments in server administration",
+    "2. Mark, unmark or delete"
+   ],
+   "acceptanceCriteria": [
+    "All comments of all weblogs are listed with the same filters; mark as spam, take the mark away (then Disapproved) and delete work without any mail"
+   ],
+   "screens": [
+    "SiteComments"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Entries"
+   ]
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "Comment",
+   "module": "Entries",
+   "persistent": true,
+   "source": "WeblogEntryComment",
+   "attributes": [
+    {
+     "name": "Name",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "Email",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "Url",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "Content",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "PostedAt",
+     "type": "DateTime",
+     "mandatory": false
+    },
+    {
+     "name": "Status",
+     "type": "Enumeration",
+     "mandatory": true,
+     "enumeration": "Entries.CommentStatus"
+    },
+    {
+     "name": "NotifyMe",
+     "type": "Boolean",
+     "mandatory": false
+    },
+    {
+     "name": "HostAddress",
+     "type": "String",
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "Comment_Entry",
+     "target": "Entry",
+     "type": "ManyToOne",
+     "owner": "Comment"
+    }
+   ]
+  },
+  {
+   "name": "CommentStatus",
+   "module": "Entries",
+   "mendixType": "Enumeration",
+   "persistent": false,
+   "values": [
+    "Approved",
+    "Disapproved",
+    "Spam",
+    "Pending"
+   ],
+   "attributes": [
+    {
+     "name": "Value",
+     "type": "String",
+     "mandatory": true
+    }
+   ],
+   "associations": []
+  }
+ ],
+ "businessRules": [
+  {
+   "id": "F006-BR01",
+   "rule": "Storing, changing or deleting a comment sets last modified of the weblog"
+  }
+ ],
+ "microflows": [
+  {
+   "name": "ACT_Comment_Post",
+   "module": "Entries",
+   "purpose": "Checks and stores a comment of a reader"
+  },
+  {
+   "name": "SUB_Comment_Mails",
+   "module": "Entries",
+   "purpose": "Author, subscriber and approval mail rows"
+  },
+  {
+   "name": "SUB_Comment_SetStatus",
+   "module": "Entries",
+   "purpose": "One state change with its mails"
+  },
+  {
+   "name": "ACT_Comment_SaveText",
+   "module": "Entries",
+   "purpose": "Changes the text"
+  }
+ ],
+ "pages": [
+  {
+   "name": "Comments",
+   "module": "Entries",
+   "purpose": "Moderation list"
+  },
+  {
+   "name": "CommentEdit",
+   "module": "Entries",
+   "purpose": "Dialog"
+  },
+  {
+   "name": "SiteComments",
+   "module": "Entries",
+   "purpose": "Site-wide list"
+  }
+ ],
+ "businessInvariants": [],
+ "integrations": [],
+ "openQuestions": [],
+ "sourceKB": [
+  "share/KB_comments.md"
+ ]
+}

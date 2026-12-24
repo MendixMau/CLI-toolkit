@@ -1,0 +1,602 @@
+{
+ "schema": "process-model/1",
+ "app": "Fernwater Blogs",
+ "anchors": "design/question-anchors.json",
+ "lanes": [
+  {
+   "id": "reader",
+   "label": "Reader",
+   "kind": "role"
+  },
+  {
+   "id": "limited",
+   "label": "Limited member",
+   "kind": "role"
+  },
+  {
+   "id": "author",
+   "label": "Author",
+   "kind": "role"
+  },
+  {
+   "id": "madmin",
+   "label": "Weblog admin",
+   "kind": "role"
+  },
+  {
+   "id": "sadmin",
+   "label": "Site administrator",
+   "kind": "role"
+  },
+  {
+   "id": "system",
+   "label": "Fernwater Blogs",
+   "kind": "system"
+  },
+  {
+   "id": "clock",
+   "label": "Clock",
+   "kind": "scheduled"
+  }
+ ],
+ "processes": [
+  {
+   "id": "P1",
+   "title": "Get an account and a weblog",
+   "summary": "A visitor registers, signs in and starts a weblog.",
+   "steps": [
+    {
+     "id": "P1-01",
+     "lane": "reader",
+     "title": "Register",
+     "page": "Platform.Register",
+     "useCases": [
+      "F001:UC001"
+     ],
+     "next": [
+      "P1-02"
+     ]
+    },
+    {
+     "id": "P1-02",
+     "lane": "system",
+     "title": "Store the account, or wait for the activation code",
+     "kind": "system",
+     "does": "Store the account, or wait for the activation code",
+     "next": [
+      "P1-03"
+     ]
+    },
+    {
+     "id": "P1-03",
+     "lane": "reader",
+     "title": "Enter the activation code",
+     "page": "Platform.Activate",
+     "useCases": [
+      "F001:UC001"
+     ],
+     "next": [
+      "P1-04"
+     ]
+    },
+    {
+     "id": "P1-04",
+     "lane": "author",
+     "title": "Sign in and see the main menu",
+     "page": "Weblogs.MainMenu",
+     "useCases": [
+      "F001:UC002",
+      "F003:UC001"
+     ],
+     "next": [
+      "P1-05"
+     ]
+    },
+    {
+     "id": "P1-05",
+     "lane": "author",
+     "title": "Change my profile",
+     "page": "Platform.Profile",
+     "useCases": [
+      "F001:UC003"
+     ],
+     "next": [
+      "P1-06"
+     ]
+    },
+    {
+     "id": "P1-06",
+     "lane": "author",
+     "title": "Create a weblog",
+     "page": "Weblogs.WeblogCreate",
+     "useCases": [
+      "F003:UC002"
+     ],
+     "next": [
+      "P1-07"
+     ]
+    },
+    {
+     "id": "P1-07",
+     "lane": "system",
+     "title": "Make categories, blogroll, media folder and pings",
+     "kind": "system",
+     "does": "Make categories, blogroll, media folder and pings"
+    }
+   ]
+  },
+  {
+   "id": "P2",
+   "title": "Write, review and publish an entry",
+   "summary": "A member writes, a Limited member submits, an Author or Admin publishes.",
+   "steps": [
+    {
+     "id": "P2-01",
+     "lane": "limited",
+     "title": "Write an entry",
+     "page": "Entries.EntryEdit",
+     "useCases": [
+      "F004:UC001",
+      "F004:UC003"
+     ],
+     "next": [
+      "P2-02"
+     ]
+    },
+    {
+     "id": "P2-02",
+     "lane": "limited",
+     "title": "Submit for review",
+     "page": "Entries.EntryEdit",
+     "useCases": [
+      "F004:UC002"
+     ],
+     "next": [
+      "P2-03"
+     ]
+    },
+    {
+     "id": "P2-03",
+     "lane": "system",
+     "title": "Make the review mail row",
+     "kind": "system",
+     "does": "Make the review mail row",
+     "next": [
+      "P2-04"
+     ]
+    },
+    {
+     "id": "P2-04",
+     "lane": "author",
+     "title": "Find the pending entry",
+     "page": "Entries.Entries",
+     "useCases": [
+      "F004:UC006"
+     ],
+     "next": [
+      "P2-05"
+     ]
+    },
+    {
+     "id": "P2-05",
+     "lane": "author",
+     "title": "Publish now, later or return?",
+     "page": "Entries.EntryEdit",
+     "kind": "decision",
+     "next": [
+      {
+       "to": "P2-06",
+       "label": "Now"
+      },
+      {
+       "to": "P2-07",
+       "label": "Later"
+      },
+      {
+       "to": "P2-01",
+       "label": "Back to draft"
+      }
+     ]
+    },
+    {
+     "id": "P2-06",
+     "lane": "system",
+     "title": "Publish, count tags, queue pings",
+     "useCases": [
+      "F004:UC004"
+     ],
+     "kind": "system",
+     "does": "Publish, count tags, queue pings",
+     "next": [
+      "P2-08"
+     ]
+    },
+    {
+     "id": "P2-07",
+     "lane": "clock",
+     "title": "Publish scheduled entries every minute",
+     "useCases": [
+      "F002:UC002"
+     ],
+     "kind": "system",
+     "does": "Publish scheduled entries every minute",
+     "next": [
+      "P2-08"
+     ]
+    },
+    {
+     "id": "P2-08",
+     "lane": "reader",
+     "title": "Read the entry",
+     "page": "Reader.EntryView",
+     "useCases": [
+      "F007:UC003"
+     ],
+     "next": [
+      "P2-09"
+     ]
+    },
+    {
+     "id": "P2-09",
+     "lane": "author",
+     "title": "Delete an entry",
+     "page": "Entries.Entries",
+     "useCases": [
+      "F004:UC005"
+     ],
+     "kind": "task"
+    }
+   ]
+  },
+  {
+   "id": "P3",
+   "title": "Read, search and comment",
+   "summary": "A reader finds an entry and comments; a member moderates.",
+   "steps": [
+    {
+     "id": "P3-01",
+     "lane": "reader",
+     "title": "Open the public home",
+     "page": "Reader.Home",
+     "useCases": [
+      "F007:UC001",
+      "F007:UC006"
+     ],
+     "next": [
+      "P3-02"
+     ]
+    },
+    {
+     "id": "P3-02",
+     "lane": "reader",
+     "title": "Open a weblog, choose a category or tag",
+     "page": "Reader.WeblogHome",
+     "useCases": [
+      "F007:UC002",
+      "F007:UC005"
+     ],
+     "next": [
+      "P3-03"
+     ]
+    },
+    {
+     "id": "P3-03",
+     "lane": "reader",
+     "title": "Search",
+     "page": "Reader.SearchResults",
+     "useCases": [
+      "F007:UC004"
+     ],
+     "next": [
+      "P3-04"
+     ]
+    },
+    {
+     "id": "P3-04",
+     "lane": "reader",
+     "title": "Read and comment",
+     "page": "Reader.EntryView",
+     "useCases": [
+      "F006:UC001"
+     ],
+     "next": [
+      "P3-05"
+     ]
+    },
+    {
+     "id": "P3-05",
+     "lane": "system",
+     "title": "Check for spam and moderation, make mail rows",
+     "useCases": [
+      "F006:UC002"
+     ],
+     "kind": "system",
+     "does": "Check for spam and moderation, make mail rows",
+     "next": [
+      "P3-06"
+     ]
+    },
+    {
+     "id": "P3-06",
+     "lane": "author",
+     "title": "Moderate comments",
+     "page": "Entries.Comments",
+     "useCases": [
+      "F006:UC003"
+     ],
+     "next": [
+      "P3-07"
+     ]
+    },
+    {
+     "id": "P3-07",
+     "lane": "sadmin",
+     "title": "Moderate comments of the site",
+     "page": "Entries.SiteComments",
+     "useCases": [
+      "F006:UC004"
+     ],
+     "kind": "task"
+    }
+   ]
+  },
+  {
+   "id": "P4",
+   "title": "Run a weblog with others",
+   "summary": "A weblog admin invites, changes roles and closes a weblog.",
+   "steps": [
+    {
+     "id": "P4-01",
+     "lane": "madmin",
+     "title": "Invite a user",
+     "page": "Weblogs.MembersInvite",
+     "useCases": [
+      "F003:UC006"
+     ],
+     "next": [
+      "P4-02"
+     ]
+    },
+    {
+     "id": "P4-02",
+     "lane": "system",
+     "title": "Make the invitation mail row",
+     "kind": "system",
+     "does": "Make the invitation mail row",
+     "next": [
+      "P4-03"
+     ]
+    },
+    {
+     "id": "P4-03",
+     "lane": "limited",
+     "title": "Accept or decline",
+     "page": "Weblogs.MainMenu",
+     "useCases": [
+      "F003:UC001"
+     ],
+     "next": [
+      "P4-04"
+     ]
+    },
+    {
+     "id": "P4-04",
+     "lane": "madmin",
+     "title": "Change roles",
+     "page": "Weblogs.Members",
+     "useCases": [
+      "F003:UC005"
+     ],
+     "next": [
+      "P4-05"
+     ]
+    },
+    {
+     "id": "P4-05",
+     "lane": "limited",
+     "title": "Resign",
+     "page": "Weblogs.MemberResign",
+     "useCases": [
+      "F003:UC007"
+     ],
+     "next": [
+      "P4-06"
+     ]
+    },
+    {
+     "id": "P4-06",
+     "lane": "madmin",
+     "title": "Change settings",
+     "page": "Weblogs.WeblogSettings",
+     "useCases": [
+      "F003:UC003",
+      "F003:UC009"
+     ],
+     "next": [
+      "P4-07"
+     ]
+    },
+    {
+     "id": "P4-07",
+     "lane": "madmin",
+     "title": "Remove the weblog",
+     "page": "Weblogs.WeblogRemove",
+     "useCases": [
+      "F003:UC004"
+     ],
+     "kind": "task"
+    }
+   ]
+  },
+  {
+   "id": "P5",
+   "title": "Furnish a weblog",
+   "summary": "Categories, media, blogroll, theme and pings.",
+   "steps": [
+    {
+     "id": "P5-01",
+     "lane": "author",
+     "title": "Maintain categories",
+     "page": "Entries.Categories",
+     "useCases": [
+      "F005:UC001",
+      "F005:UC002"
+     ],
+     "next": [
+      "P5-02"
+     ]
+    },
+    {
+     "id": "P5-02",
+     "lane": "author",
+     "title": "Upload and arrange media files",
+     "page": "Entries.MediaFiles",
+     "useCases": [
+      "F008:UC001",
+      "F008:UC002",
+      "F008:UC003",
+      "F008:UC004"
+     ],
+     "next": [
+      "P5-03"
+     ]
+    },
+    {
+     "id": "P5-03",
+     "lane": "madmin",
+     "title": "Maintain the blogroll",
+     "page": "Weblogs.Bookmarks",
+     "useCases": [
+      "F009:UC001",
+      "F009:UC002",
+      "F009:UC003"
+     ],
+     "next": [
+      "P5-04"
+     ]
+    },
+    {
+     "id": "P5-04",
+     "lane": "madmin",
+     "title": "Choose a theme, edit stylesheet and templates",
+     "page": "Weblogs.ThemeEdit",
+     "useCases": [
+      "F010:UC001",
+      "F010:UC002",
+      "F010:UC003"
+     ],
+     "next": [
+      "P5-05"
+     ]
+    },
+    {
+     "id": "P5-05",
+     "lane": "madmin",
+     "title": "Set up pings",
+     "page": "Weblogs.Pings",
+     "useCases": [
+      "F011:UC001"
+     ],
+     "next": [
+      "P5-06"
+     ]
+    },
+    {
+     "id": "P5-06",
+     "lane": "madmin",
+     "title": "Reset the hit count",
+     "page": "Weblogs.Maintenance",
+     "useCases": [
+      "F003:UC008"
+     ],
+     "kind": "task"
+    }
+   ]
+  },
+  {
+   "id": "P6",
+   "title": "Run the server",
+   "summary": "A site administrator keeps users, settings and tasks.",
+   "steps": [
+    {
+     "id": "P6-01",
+     "lane": "sadmin",
+     "title": "Change server settings",
+     "page": "Platform.SiteSettings",
+     "useCases": [
+      "F002:UC001",
+      "F010:UC004"
+     ],
+     "next": [
+      "P6-02"
+     ]
+    },
+    {
+     "id": "P6-02",
+     "lane": "sadmin",
+     "title": "Administer users",
+     "page": "Platform.UserAdmin",
+     "useCases": [
+      "F001:UC004"
+     ],
+     "next": [
+      "P6-03"
+     ]
+    },
+    {
+     "id": "P6-03",
+     "lane": "sadmin",
+     "title": "Administer ping targets",
+     "page": "Weblogs.PingTargets",
+     "useCases": [
+      "F011:UC002"
+     ],
+     "next": [
+      "P6-04"
+     ]
+    },
+    {
+     "id": "P6-04",
+     "lane": "sadmin",
+     "title": "Run the tasks",
+     "page": "Reader.ScheduledTasks",
+     "useCases": [
+      "F002:UC002"
+     ],
+     "next": [
+      "P6-05"
+     ]
+    },
+    {
+     "id": "P6-05",
+     "lane": "sadmin",
+     "title": "Read what would be sent",
+     "page": "Platform.WouldBeSent",
+     "useCases": [
+      "F002:UC003"
+     ],
+     "next": [
+      "P6-06"
+     ]
+    },
+    {
+     "id": "P6-06",
+     "lane": "sadmin",
+     "title": "Administer planet groups",
+     "page": "Planet.PlanetGroups",
+     "useCases": [
+      "F012:UC001",
+      "F012:UC002"
+     ],
+     "kind": "task"
+    }
+   ]
+  }
+ ],
+ "standalone": [
+  {
+   "useCase": "F013:UC001",
+   "reason": "Start scripts for the operator, no screen."
+  }
+ ]
+}

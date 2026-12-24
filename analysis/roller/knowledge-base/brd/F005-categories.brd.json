@@ -1,0 +1,149 @@
+{
+ "id": "F005",
+ "title": "Categories of a weblog",
+ "modules": [
+  "Entries",
+  "Weblogs"
+ ],
+ "actors": [
+  "Author",
+  "Weblog admin"
+ ],
+ "provenance": "code-extracted",
+ "useCases": [
+  {
+   "id": "UC001",
+   "title": "Maintain categories",
+   "actors": [
+    "Weblog admin",
+    "Author"
+   ],
+   "mainFlow": [
+    "1. Open Categories",
+    "2. Add or edit in the dialog",
+    "3. Save"
+   ],
+   "acceptanceCriteria": [
+    "Categories are listed by position with name and description; a new one gets the next position",
+    "Name is required (255), may not hold & < > quotation marks or accented letters and must be unused in the weblog; description has at most 255 characters; an image address must be a valid URL"
+   ],
+   "screens": [
+    "Categories",
+    "CategoryEdit"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Entries"
+   ]
+  },
+  {
+   "id": "UC002",
+   "title": "Remove a category",
+   "actors": [
+    "Weblog admin",
+    "Author"
+   ],
+   "mainFlow": [
+    "1. Remove",
+    "2. Choose the category that takes the entries",
+    "3. Confirm"
+   ],
+   "acceptanceCriteria": [
+    "A category with entries or the default category needs a target of the same weblog: all entries move there unchanged otherwise, and the target becomes the default if the removed one was",
+    "The last category cannot be removed"
+   ],
+   "screens": [
+    "CategoryRemove"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Entries"
+   ]
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "Category",
+   "module": "Weblogs",
+   "persistent": true,
+   "source": "WeblogCategory",
+   "attributes": [
+    {
+     "name": "Name",
+     "type": "String",
+     "mandatory": true
+    },
+    {
+     "name": "Description",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "ImageUrl",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "Position",
+     "type": "Integer",
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "Category_Weblog",
+     "target": "Weblog",
+     "type": "ManyToOne",
+     "owner": "Category"
+    }
+   ]
+  }
+ ],
+ "businessRules": [
+  {
+   "id": "F005-BR01",
+   "rule": "Weblog last modified changes with every change of a category"
+  }
+ ],
+ "microflows": [
+  {
+   "name": "ACT_Category_Save",
+   "module": "Entries",
+   "purpose": "Adds or changes a category"
+  },
+  {
+   "name": "ACT_Category_Remove",
+   "module": "Entries",
+   "purpose": "Moves the entries and removes"
+  }
+ ],
+ "pages": [
+  {
+   "name": "Categories",
+   "module": "Entries",
+   "purpose": "List"
+  },
+  {
+   "name": "CategoryEdit",
+   "module": "Entries",
+   "purpose": "Dialog"
+  },
+  {
+   "name": "CategoryRemove",
+   "module": "Entries",
+   "purpose": "Dialog with target"
+  }
+ ],
+ "businessInvariants": [],
+ "integrations": [],
+ "openQuestions": [],
+ "sourceKB": [
+  "share/KB_entries.md"
+ ]
+}

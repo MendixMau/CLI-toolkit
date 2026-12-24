@@ -1,0 +1,76 @@
+{
+ "id": "F013",
+ "title": "Demo data and operation",
+ "modules": [
+  "DemoData",
+  "Platform"
+ ],
+ "actors": [
+  "Operator"
+ ],
+ "provenance": "code-extracted",
+ "useCases": [
+  {
+   "id": "UC001",
+   "title": "Start with the demo data",
+   "actors": [
+    "Operator"
+   ],
+   "mainFlow": [
+    "1. Run run/start.sh",
+    "2. Sign in"
+   ],
+   "acceptanceCriteria": [
+    "After run/start.sh exactly the records of README.md exist, with dates relative to the day of the start, and every enabled demo user signs in with DEMO_PW",
+    "run/start.sh --keep-data keeps every record that users made or changed",
+    "run/stop.sh stops the app and ends with 0, also when nothing runs"
+   ],
+   "screens": [
+    "Home"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "DemoData"
+   ]
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "DemoState",
+   "module": "DemoData",
+   "persistent": true,
+   "source": "README.md",
+   "attributes": [
+    {
+     "name": "LoadedOn",
+     "type": "DateTime",
+     "mandatory": false
+    }
+   ],
+   "associations": []
+  }
+ ],
+ "businessRules": [
+  {
+   "id": "F013-BR01",
+   "rule": "No password is stored in a committed file"
+  }
+ ],
+ "microflows": [
+  {
+   "name": "ACT_Demo_Load",
+   "module": "DemoData",
+   "purpose": "Loads the demo data once into an empty database"
+  }
+ ],
+ "pages": [],
+ "businessInvariants": [],
+ "integrations": [],
+ "openQuestions": [],
+ "sourceKB": [
+  "share/KB.md"
+ ]
+}

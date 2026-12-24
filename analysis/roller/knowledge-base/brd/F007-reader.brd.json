@@ -1,0 +1,287 @@
+{
+ "id": "F007",
+ "title": "Public reader and search",
+ "modules": [
+  "Reader"
+ ],
+ "actors": [
+  "Reader without account",
+  "System"
+ ],
+ "provenance": "code-extracted",
+ "useCases": [
+  {
+   "id": "UC001",
+   "title": "Read the public home",
+   "actors": [
+    "Reader without account"
+   ],
+   "mainFlow": [
+    "1. Open the site",
+    "2. See pinned, recent entries, weblogs, hot weblogs"
+   ],
+   "acceptanceCriteria": [
+    "The home shows site name and description, active weblogs newest first with name, handle and tagline, and at most 25 published entries of the last 365 days newest first with title, weblog and date",
+    "At most 5 pinned published entries stand above them, newest first",
+    "Hot weblogs lists active weblogs with hits today, most first; it has links to sign in, and to register while registration is open, and for a signed-in user to the main menu"
+   ],
+   "screens": [
+    "Home"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Reader"
+   ]
+  },
+  {
+   "id": "UC002",
+   "title": "Read a weblog",
+   "actors": [
+    "Reader without account"
+   ],
+   "mainFlow": [
+    "1. Open a weblog",
+    "2. Page",
+    "3. Choose a category or tag"
+   ],
+   "acceptanceCriteria": [
+    "Published entries whose time has come are listed newest first, as many per page as the weblog says but not more than site.pages.maxEntries, with newer and older links",
+    "Each entry shows title, date and time in the time zone of the weblog, screen name of the author (disabled ones too), category, tags, number of approved comments, and the summary with a read-more link or else the text",
+    "The page shows name, tagline, all categories, all tags with the number of published entries, and the links of blogroll default by priority",
+    "A category or a tag shows only its entries, paged the same way; an unknown weblog, category or tag shows the not-found page"
+   ],
+   "screens": [
+    "WeblogHome"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Reader"
+   ]
+  },
+  {
+   "id": "UC003",
+   "title": "Read an entry",
+   "actors": [
+    "Reader without account"
+   ],
+   "mainFlow": [
+    "1. Open the address of an entry",
+    "2. Read",
+    "3. See comments"
+   ],
+   "acceptanceCriteria": [
+    "The address with handle and anchor opens the published entry for anyone, with its approved comments oldest first (name or host address or unknown, date, text)",
+    "A draft, pending or scheduled entry and an unknown anchor give the same not-found page, which reveals nothing, also to a signed-in member",
+    "Paragraphs, line breaks, bold, italic, lists and links of the text are shown; scripts do not run"
+   ],
+   "screens": [
+    "EntryView"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Reader"
+   ]
+  },
+  {
+   "id": "UC004",
+   "title": "Search",
+   "actors": [
+    "Reader without account"
+   ],
+   "mainFlow": [
+    "1. Type words",
+    "2. Search",
+    "3. Page"
+   ],
+   "acceptanceCriteria": [
+    "An entry is found when every word occurs as a whole word, without case, in its title, text or approved comments; only published entries; from a weblog only its own; newest first, ten per page with the real total"
+   ],
+   "screens": [
+    "SearchResults"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Reader"
+   ]
+  },
+  {
+   "id": "UC005",
+   "title": "Count hits",
+   "actors": [
+    "System"
+   ],
+   "mainFlow": [
+    "1. A page of a weblog is viewed",
+    "2. The count goes up"
+   ],
+   "acceptanceCriteria": [
+    "Each view of a weblog page or a published entry adds one to the count of that weblog at once; home, search, not-found pages and writing screens add nothing"
+   ],
+   "screens": [
+    "WeblogHome"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Reader"
+   ]
+  },
+  {
+   "id": "UC006",
+   "title": "Read on a phone",
+   "actors": [
+    "Reader without account"
+   ],
+   "mainFlow": [
+    "1. Open the reader at 390 pixels"
+   ],
+   "acceptanceCriteria": [
+    "All reader pages work at 390 pixels wide without sideways scrolling"
+   ],
+   "screens": [
+    "Home",
+    "WeblogHome",
+    "EntryView",
+    "SearchResults"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Reader"
+   ]
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "EntryCard",
+   "module": "Reader",
+   "persistent": false,
+   "source": "view of WeblogEntry",
+   "attributes": [
+    {
+     "name": "Title",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "Handle",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "Anchor",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "WeblogName",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "DateText",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "AuthorName",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "CategoryName",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "BodyHtml",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "CommentTotal",
+     "type": "Integer",
+     "mandatory": false
+    },
+    {
+     "name": "HasMore",
+     "type": "Boolean",
+     "mandatory": false
+    }
+   ],
+   "associations": []
+  }
+ ],
+ "businessRules": [
+  {
+   "id": "F007-BR01",
+   "rule": "An inactive weblog stays readable by its address; only the directory and the hot weblogs leave it out"
+  }
+ ],
+ "microflows": [
+  {
+   "name": "DS_Home",
+   "module": "Reader",
+   "purpose": "Loads the home"
+  },
+  {
+   "name": "DS_WeblogHome",
+   "module": "Reader",
+   "purpose": "Loads a page of a weblog and counts the hit"
+  },
+  {
+   "name": "DS_EntryView",
+   "module": "Reader",
+   "purpose": "Loads one entry and counts the hit"
+  },
+  {
+   "name": "DS_Search",
+   "module": "Reader",
+   "purpose": "Finds entries"
+  }
+ ],
+ "pages": [
+  {
+   "name": "Home",
+   "module": "Reader",
+   "purpose": "Public home"
+  },
+  {
+   "name": "WeblogHome",
+   "module": "Reader",
+   "purpose": "Weblog home with filters"
+  },
+  {
+   "name": "EntryView",
+   "module": "Reader",
+   "purpose": "Entry with comments and form"
+  },
+  {
+   "name": "SearchResults",
+   "module": "Reader",
+   "purpose": "Search results"
+  }
+ ],
+ "businessInvariants": [],
+ "integrations": [],
+ "openQuestions": [],
+ "sourceKB": [
+  "share/KB_reader.md"
+ ]
+}

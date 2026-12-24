@@ -1,0 +1,219 @@
+{
+ "id": "F009",
+ "title": "Blogroll folders, links and OPML import",
+ "modules": [
+  "Weblogs"
+ ],
+ "actors": [
+  "Weblog admin"
+ ],
+ "provenance": "code-extracted",
+ "useCases": [
+  {
+   "id": "UC001",
+   "title": "Maintain blogrolls",
+   "actors": [
+    "Weblog admin"
+   ],
+   "mainFlow": [
+    "1. Open Blogroll",
+    "2. Switch, add, rename or delete a blogroll"
+   ],
+   "acceptanceCriteria": [
+    "A blogroll name is required (255) and unused in the weblog without regard to case; default can be neither renamed nor deleted; deleting removes its links after confirmation"
+   ],
+   "screens": [
+    "Bookmarks",
+    "FolderEdit"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Weblogs"
+   ]
+  },
+  {
+   "id": "UC002",
+   "title": "Maintain links",
+   "actors": [
+    "Weblog admin"
+   ],
+   "mainFlow": [
+    "1. Add or edit a link in the dialog",
+    "2. Move or delete selected links"
+   ],
+   "acceptanceCriteria": [
+    "Name and URL are required, the URLs valid with http, https or ftp, the name unused in the folder; a new link comes last; links are listed by priority",
+    "Selected links are moved to another blogroll of the weblog or deleted after confirmation"
+   ],
+   "screens": [
+    "Bookmarks",
+    "BookmarkEdit"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Weblogs"
+   ]
+  },
+  {
+   "id": "UC003",
+   "title": "Import OPML",
+   "actors": [
+    "Weblog admin"
+   ],
+   "mainFlow": [
+    "1. Open Import",
+    "2. Choose a file",
+    "3. Import"
+   ],
+   "acceptanceCriteria": [
+    "A well-formed OPML file under 4 MB makes a new folder imported-date-time with a link for every leaf outline that has a title and an address, nested ones included; any other file is refused with the reason and nothing is stored"
+   ],
+   "screens": [
+    "BookmarksImport"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Weblogs"
+   ]
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "BookmarkFolder",
+   "module": "Weblogs",
+   "persistent": true,
+   "source": "WeblogBookmarkFolder",
+   "attributes": [
+    {
+     "name": "Name",
+     "type": "String",
+     "mandatory": true
+    }
+   ],
+   "associations": [
+    {
+     "name": "BookmarkFolder_Weblog",
+     "target": "Weblog",
+     "type": "ManyToOne",
+     "owner": "BookmarkFolder"
+    }
+   ]
+  },
+  {
+   "name": "Bookmark",
+   "module": "Weblogs",
+   "persistent": true,
+   "source": "WeblogBookmark",
+   "attributes": [
+    {
+     "name": "Name",
+     "type": "String",
+     "mandatory": true
+    },
+    {
+     "name": "Url",
+     "type": "String",
+     "mandatory": true
+    },
+    {
+     "name": "FeedUrl",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "Description",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "ImageUrl",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "Priority",
+     "type": "Integer",
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "Bookmark_BookmarkFolder",
+     "target": "BookmarkFolder",
+     "type": "ManyToOne",
+     "owner": "Bookmark"
+    }
+   ]
+  }
+ ],
+ "businessRules": [],
+ "microflows": [
+  {
+   "name": "ACT_Folder_Save",
+   "module": "Weblogs",
+   "purpose": "Adds or renames"
+  },
+  {
+   "name": "ACT_Folder_Delete",
+   "module": "Weblogs",
+   "purpose": "Deletes with links"
+  },
+  {
+   "name": "ACT_Bookmark_Save",
+   "module": "Weblogs",
+   "purpose": "Adds or changes a link"
+  },
+  {
+   "name": "ACT_Bookmarks_Move",
+   "module": "Weblogs",
+   "purpose": "Moves the selection"
+  },
+  {
+   "name": "ACT_Bookmarks_Delete",
+   "module": "Weblogs",
+   "purpose": "Deletes the selection"
+  },
+  {
+   "name": "ACT_Opml_Import",
+   "module": "Weblogs",
+   "purpose": "Imports a file"
+  }
+ ],
+ "pages": [
+  {
+   "name": "Bookmarks",
+   "module": "Weblogs",
+   "purpose": "Blogroll"
+  },
+  {
+   "name": "BookmarkEdit",
+   "module": "Weblogs",
+   "purpose": "Dialog"
+  },
+  {
+   "name": "FolderEdit",
+   "module": "Weblogs",
+   "purpose": "Dialog"
+  },
+  {
+   "name": "BookmarksImport",
+   "module": "Weblogs",
+   "purpose": "Import"
+  }
+ ],
+ "businessInvariants": [],
+ "integrations": [],
+ "openQuestions": [],
+ "sourceKB": [
+  "share/KB_blogroll.md"
+ ]
+}

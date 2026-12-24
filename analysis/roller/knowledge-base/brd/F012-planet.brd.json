@@ -1,0 +1,177 @@
+{
+ "id": "F012",
+ "title": "Planet groups and subscriptions",
+ "modules": [
+  "Planet"
+ ],
+ "actors": [
+  "Site administrator"
+ ],
+ "provenance": "code-extracted",
+ "useCases": [
+  {
+   "id": "UC001",
+   "title": "Administer groups",
+   "actors": [
+    "Site administrator"
+   ],
+   "mainFlow": [
+    "1. Open Planet groups",
+    "2. Create, edit or delete"
+   ],
+   "acceptanceCriteria": [
+    "Custom groups are listed by title without all; title and handle are required, the handle all is refused, at most 32 characters; a group is deleted after confirmation and its subscriptions stay with their other groups",
+    "The default group all can be neither renamed nor deleted"
+   ],
+   "screens": [
+    "PlanetGroups",
+    "PlanetGroupEdit"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Planet"
+   ]
+  },
+  {
+   "id": "UC002",
+   "title": "Administer subscriptions",
+   "actors": [
+    "Site administrator"
+   ],
+   "mainFlow": [
+    "1. Open a group",
+    "2. Add or remove a feed URL"
+   ],
+   "acceptanceCriteria": [
+    "A feed URL starting with http:// or https:// is added with itself as title and shared by every group that has it; adding it twice changes nothing; other text is refused; removing takes it only from this group"
+   ],
+   "screens": [
+    "PlanetGroupEdit"
+   ],
+   "preconditions": [
+    "See the permission table in KB_accounts.md section 1"
+   ],
+   "status": "code-inferred",
+   "mdlRefs": [
+    "Planet"
+   ]
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "Planet",
+   "module": "Planet",
+   "persistent": true,
+   "source": "Planet",
+   "attributes": [
+    {
+     "name": "Handle",
+     "type": "String",
+     "mandatory": true
+    },
+    {
+     "name": "Title",
+     "type": "String",
+     "mandatory": false
+    }
+   ],
+   "associations": []
+  },
+  {
+   "name": "PlanetGroup",
+   "module": "Planet",
+   "persistent": true,
+   "source": "PlanetGroup",
+   "attributes": [
+    {
+     "name": "Handle",
+     "type": "String",
+     "mandatory": true
+    },
+    {
+     "name": "Title",
+     "type": "String",
+     "mandatory": true
+    }
+   ],
+   "associations": [
+    {
+     "name": "PlanetGroup_Planet",
+     "target": "Planet",
+     "type": "ManyToOne",
+     "owner": "PlanetGroup"
+    }
+   ]
+  },
+  {
+   "name": "Subscription",
+   "module": "Planet",
+   "persistent": true,
+   "source": "Subscription",
+   "attributes": [
+    {
+     "name": "Title",
+     "type": "String",
+     "mandatory": true
+    },
+    {
+     "name": "FeedUrl",
+     "type": "String",
+     "mandatory": true
+    }
+   ],
+   "associations": [
+    {
+     "name": "Subscription_PlanetGroup",
+     "target": "PlanetGroup",
+     "type": "ManyToOne",
+     "owner": "Subscription"
+    }
+   ]
+  }
+ ],
+ "businessRules": [],
+ "microflows": [
+  {
+   "name": "ACT_PlanetGroup_Save",
+   "module": "Planet",
+   "purpose": "Creates or changes"
+  },
+  {
+   "name": "ACT_PlanetGroup_Delete",
+   "module": "Planet",
+   "purpose": "Deletes"
+  },
+  {
+   "name": "ACT_Subscription_Add",
+   "module": "Planet",
+   "purpose": "Adds"
+  },
+  {
+   "name": "ACT_Subscription_Remove",
+   "module": "Planet",
+   "purpose": "Removes"
+  }
+ ],
+ "pages": [
+  {
+   "name": "PlanetGroups",
+   "module": "Planet",
+   "purpose": "List"
+  },
+  {
+   "name": "PlanetGroupEdit",
+   "module": "Planet",
+   "purpose": "Group with subscriptions"
+  }
+ ],
+ "businessInvariants": [],
+ "integrations": [],
+ "openQuestions": [],
+ "sourceKB": [
+  "share/KB_planet.md"
+ ]
+}
