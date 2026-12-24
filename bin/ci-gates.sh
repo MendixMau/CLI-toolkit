@@ -20,7 +20,9 @@
 #               something claims done: a READY row in docs/progress/ready.log covering them, or the
 #               register at Stage 6 or later. With no claim it is a warning (mid-build is normal and an
 #               always-red CI gets ignored); MXTK_CI_STRICT_LOOK=1 makes it fail. A READY with no
-#               committed summary behind it fails: the claim cites evidence nobody can read.
+#               committed summary passes when the committed design/ui-reviews/ reports cover the built pages of
+#               its scope (gate-check Stage 5's look check, the same verdict); else it fails: the claim cites
+#               evidence nobody can read.
 #   (d) order   model work before its plan: docs/BUILD-LOG.md has exec rows (or mdlsource/ holds build
 #               scripts outside gallery/) while gate-check Stage 4 is not PASS/WAIVED. gate-check already
 #               waives Stage 4 for an --adopt point after it (and Build type: poc, where it is not owed).
@@ -140,7 +142,23 @@ EOF
     else say WARN look "$kn — $n built page(s) not looked at yet (as of ${asof%% (*}): $list — fine mid-build, a FAIL once READY or Stage 6 is claimed"; fi
   fi
 elif [ -n "$claims" ]; then
-  say FAIL look "READY claimed ($(printf '%s' "$claims" | tr '\n' ';')) but no docs/progress/look-summary.tsv is committed: the look behind the claim is invisible"
+  # No summary (nothing on the Mendix CLI route writes one): the ui-review reports are the evidence, judged by gate-check's
+  # own Stage 5 look check, per claimed module. Only its "all <n> built page(s)" is a yes; no page list is not one.
+  open=""; seen=""
+  while IFS= read -r sc; do
+    case "$sc" in "module "*) export MXTK_LOOK_MODULE="${sc#module }" ;; *) unset MXTK_LOOK_MODULE ;; esac
+    gate 5 < /dev/null
+    case "$GL" in
+      *"look: all "[0-9]*" built page(s) are in a module with a valid LOOK report"*) seen="$seen${seen:+; }$sc: $(printf '%s' "$GL" | sed 's/.*look: all \([0-9]*\) .*/\1/') built page(s)" ;;
+      *"look: "[0-9]*) open="$open${open:+; }$sc: $(printf '%s' "$GL" | sed 's/.*look: /look: /' | cut -c1-240)" ;;
+      *) open="$open${open:+; }$sc: no built page could be read, so no report covers it" ;;
+    esac
+  done <<EOF
+$claims
+EOF
+  unset MXTK_LOOK_MODULE
+  if [ -z "$open" ]; then say PASS look "READY ($seen) covered by ui-review reports; no look summary committed"
+  else say FAIL look "READY claimed, no docs/progress/look-summary.tsv committed, and the ui-review reports do not cover it — $open"; fi
 elif [ -f "$ROOT/docs/BUILD-LOG.md" ] && grep -qE '^\| *[0-9]{4}-[0-9]{2}-[0-9]{2}' "$ROOT/docs/BUILD-LOG.md"; then
   say WARN look "look: not measured — docs/BUILD-LOG.md has exec rows but no docs/progress/look-summary.tsv is committed"
 else

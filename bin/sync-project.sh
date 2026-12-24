@@ -1527,14 +1527,17 @@ if [ "$WIRED" -eq 1 ]; then
   if _wa="$("$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR" --check 2>&1)"; then
     printf '%s\n' "$_wa" | grep '^NOTE: ' || true
   elif [ "$DRY_RUN" -eq 1 ]; then
-    "$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR" --dry-run || true
+    "$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR" --dry-run | sed '/^WARN: /d' || true
     CHANGES=$((CHANGES + 1))
-  elif "$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR"; then
+  elif "$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR" | sed '/^WARN: /d'; then
     CHANGES=$((CHANGES + 1))
   else
     warn "the wiring for other coding tools did not finish. Everything else in this sync stands; re-run:" \
          "$SCRIPT_DIR/wire-agents.sh $PROJECT_DIR"
   fi
+  # The Codex and Gemini CLI hooks follow the same consent as the Claude Code ones below: no profile, a WARN only.
+  _wa="$(printf '%s\n' "$_wa" | sed -n 's/^WARN: //p')"
+  [ -z "$_wa" ] || warn "$_wa"
 fi
 
 # ── Per-harness auto-run allow-list: report only, never write ────────────────────────────
@@ -1546,7 +1549,7 @@ fi
 # sync-project.sh itself: writing to any of these files here would race a live agent session
 # reading the same file. So this only runs --check and reports what's missing, same as the
 # wire-agents --check probe above; the fix is the one-line re-run this prints. ONE exception,
-# below: the two Claude Code hook lines, repaired only in a project that installed the profile.
+# below: the Claude Code hook lines, repaired only in a project that installed the profile.
 # HAM fork: an init before 2026-12-23 wrote denies only, never the allow-list, so a project that never
 # ran the installer is not "missing" anything; the advisory runs only where the profile was installed
 # (--consent-check). Before, every fresh clone got ~80 lines of allow advice incl. bin/exec.sh and
@@ -1560,7 +1563,8 @@ if [ "$WIRED" -eq 1 ] && [ -x "$SCRIPT_DIR/install-harness-permissions.sh" ]; th
          "$SCRIPT_DIR/install-harness-permissions.sh $PROJECT_DIR"
     echo "$_PERM_OUT" | sed 's/^/   /'
   fi
-  # The SessionStart session-check hook (the look hook is no longer installed: install-claude-permissions.sh header).
+  # The hooks: SessionStart session-check, Stop and Notification ask-check (the look hook is no longer installed:
+  # install-claude-permissions.sh header).
   #
   # This is the one place sync writes .claude/settings.json, so it is narrow: it repairs only a
   # project that installed the permission profile before (install-claude-permissions.sh
@@ -1572,17 +1576,17 @@ if [ "$WIRED" -eq 1 ] && [ -x "$SCRIPT_DIR/install-harness-permissions.sh" ]; th
   if [ -x "$SCRIPT_DIR/install-claude-permissions.sh" ] && [ ! -f "$PROJECT_DIR/.mxtk/no-hook-repair" ] \
      && ! "$SCRIPT_DIR/install-claude-permissions.sh" "$PROJECT_DIR" --hooks-only --check >/dev/null 2>&1; then
     if ! "$SCRIPT_DIR/install-claude-permissions.sh" "$PROJECT_DIR" --consent-check >/dev/null 2>&1; then
-      warn "the project's .claude/settings.json has no session-check hook, and this project has not installed the permission profile, so sync did not add them. To add just the hook:" \
+      warn "the project's .claude/settings.json lacks one of the toolkit's hooks (session-check, ask-check), and this project has not installed the permission profile, so sync did not add them. Without them a question asked in prose is not caught. To add just the hooks:" \
            "$_HOOKS_CMD" \
            "(to stop this warning: touch $PROJECT_DIR/.mxtk/no-hook-repair)"
     elif [ "$DRY_RUN" -eq 1 ]; then
-      echo "Would add: Claude Code hook (session-check) to .claude/settings.json"
+      echo "Would add: Claude Code hooks (session-check, ask-check) to .claude/settings.json"
       CHANGES=$((CHANGES + 1))
     elif "$SCRIPT_DIR/install-claude-permissions.sh" "$PROJECT_DIR" --hooks-only >/dev/null 2>&1; then
-      echo "Added: Claude Code hook (session-check) to .claude/settings.json (it was missing). Opt out: touch $PROJECT_DIR/.mxtk/no-hook-repair"
+      echo "Added: Claude Code hooks (session-check, ask-check) to .claude/settings.json (one or more were missing). ask-check holds a turn once when it asks you something in prose instead of with clickable options. Opt out: touch $PROJECT_DIR/.mxtk/no-hook-repair"
       CHANGES=$((CHANGES + 1))
     else
-      warn "could not add the Claude Code hook to $PROJECT_DIR/.claude/settings.json (hand-formatted or invalid JSON; it was not touched). Add the hook line yourself, or run:" \
+      warn "could not add the Claude Code hooks to $PROJECT_DIR/.claude/settings.json (hand-formatted or invalid JSON; it was not touched). Add the hook lines yourself, or run:" \
            "$_HOOKS_CMD"
     fi
   fi

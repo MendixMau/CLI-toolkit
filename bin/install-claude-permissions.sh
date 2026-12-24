@@ -61,6 +61,10 @@
 # image, joined against the pages bin/exec.sh built. This fork has no exec.sh, so there was nothing to join. A project that
 # has the hook keeps it (its ledger is still read); --uninstall still removes it, which is why LOOK_HOOK is below.
 #
+# THE ASK HOOKS (2026-12-23): `bin/ask-check.sh stop` on Stop and `notify` on Notification. Stop holds a turn ONCE when its
+# last message asks the user something in prose and AskUserQuestion was not used; notify puts "Waiting for you" in the
+# terminal title. Both do nothing where the script is absent. See project-bin/ask-check.sh.
+#
 # MERGE PATTERN (from the since-cut hooks installer): Python via
 # lib/portable.sh's require_py, a timestamped backup before any write, and a merge that keeps
 # every entry already there — hand-written or `mxcli`-seeded — untouched. The one addition: a
@@ -103,7 +107,7 @@
 #   bin/install-claude-permissions.sh <project-root> --uninstall   # remove only entries this
 #                                                                   # script added; back up first
 #   bin/install-claude-permissions.sh <project-root> --hooks-only [--check]
-#                                                                   # only the session hook: no allow,
+#                                                                   # only the hooks: no allow,
 #                                                                   # deny or ask key created, nothing
 #                                                                   # pruned, no .bak, a hand-formatted
 #                                                                   # file is not rewritten (exit 3,
@@ -195,7 +199,8 @@ _script_rules() {  # $1 = directory, $2... = prefixes ("./bin/", "bash bin/", ..
     # exec-approval.sh, interview-mode.sh and permission-profile.sh ARE allowed: their plain read
     # runs before every exec (#782). Their writers, `--set` and `--clear`, prompt through the
     # DECISION_ASK rules below; an ask rule beats an allow rule, a bare `Bash` included.
-    case "$n" in _*|init-project.sh|install-claude-permissions.sh|install-harness-permissions.sh) continue ;; esac
+    # ask-check.sh: the tool runs it as a hook, never the agent, so no rule (and no "missing" line in sync).
+    case "$n" in _*|ask-check.sh|init-project.sh|install-claude-permissions.sh|install-harness-permissions.sh) continue ;; esac
     for p in "$@"; do printf '%s\n' "Bash($p$n *)"; done
   done
 }
@@ -311,8 +316,12 @@ SESSION_HOOK_OLD="bash bin/session-check.sh || true"
 # run is logged ONCE per distinct message to .claude/loop/look/hook.log and printed to stderr.
 LOOK_HOOK='d="${CLAUDE_PROJECT_DIR:-$PWD}"; l="$d/.claude/loop/look/hook.log"; w() { grep -qsF "$1" "$l" && return 0; if [ -d "$d/.claude" ] && mkdir -p "${l%/*}" && printf "%s\t%s\n" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" >> "$l"; then echo "look hook: $1 (logged once to $l)" >&2; else echo "look hook: $1" >&2; fi; }; if [ -f "$d/bin/look-ledger.sh" ]; then (cd "$d" && PROJECT_ROOT="$PWD" bash bin/look-ledger.sh seen) || w "bin/look-ledger.sh seen failed (exit $?)"; else w "no bin/look-ledger.sh under $d"; fi; exit 0'
 LOOK_HOOK_OLD="bash bin/look-ledger.sh seen || true"
+# From the project root whatever the cwd, like the look hook. Copilot CLI runs the Stop one too: it reads this file.
+ASK_HOOK='f="${CLAUDE_PROJECT_DIR:-.}/bin/ask-check.sh"; [ ! -f "$f" ] || bash "$f"'
 # event <TAB> matcher ("" = none) <TAB> command [<TAB> older form this replaces in place], one per line.
-HOOKS="SessionStart		$SESSION_HOOK	$SESSION_HOOK_OLD"
+HOOKS="SessionStart		$SESSION_HOOK	$SESSION_HOOK_OLD
+Stop		$ASK_HOOK stop
+Notification	idle_prompt|permission_prompt	$ASK_HOOK notify"
 [ "$MODE" != uninstall ] || HOOKS="$HOOKS
 PostToolUse	Read	$LOOK_HOOK	$LOOK_HOOK_OLD"   # not installed any more, still taken out
 
@@ -486,7 +495,7 @@ orig_text = None
 if os.path.exists(settings_path):
     with open(settings_path, encoding="utf-8") as f:
         orig_text = f.read()
-    # --hooks-only is a pure insertion of a hook line, so it leaves no .bak behind (the file
+    # --hooks-only is a pure insertion of hook lines, so it leaves no .bak behind (the file
     # is untouched otherwise, and a stray untracked backup is noise in a project's git status).
     if not HOOKS_ONLY:
         shutil.copy(settings_path, settings_path + ".bak-permissions-install")
@@ -652,7 +661,7 @@ fi
 if [ "$HOOKS_ONLY" -eq 1 ]; then
   # Hooks alone: no allow, deny or ask entries, nothing in settings.local.json, no pruning. A
   # project whose settings predate the hooks (or whose `mxcli init` rewrote the file) gets the
-  # hook line back without its profile or its hand-edited allow-list being touched.
+  # hook lines back without its profile or its hand-edited allow-list being touched.
   export MXTK_HOOKS_ONLY=1
   _merge_group "$SETTINGS" "$SIDECAR" "$MODE" "$HOOKS" 0 0
   exit $?
