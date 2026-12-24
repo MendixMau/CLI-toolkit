@@ -6,12 +6,39 @@ $btn-bordered: false; // Default value false, set to true if you want this effec
 
 :root {
   /* Brand Colors */
-  --brand-primary: #264ae5;
-  --brand-success: #16aa16;
-  --brand-warning: #cd8501;
-  --brand-danger: #EA3337;
-  --brand-default: color-mix(in srgb, var(--brand-primary) 10%, #e7e7e9);
-  --gray: #B8BABF;
+  --brand-primary: #0f5e6b;
+  --brand-success: #1c6b3c;
+  --brand-warning: #7a4b00;
+  --brand-danger: #a32020;
+  --brand-default: #d9e0e4;
+  --gray: #7d8b94;
+  --topbar-bg: #0a4651;
+  --sidebar-bg: #ffffff;
+  --bg-color: #f4f6f7;
+  --bg-color-secondary: #ffffff;
+  --font-color-default: #1d2930;
+  --border-color-default: #d9e0e4;
+  --border-radius-default: 8px;
+  --font-family-base: "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --navsidebar-color: #1d2930;
+  --navsidebar-color-hover: #0a4651;
+  --navsidebar-color-active: #0a4651;
+  --navsidebar-bg-hover: #e3f0f2;
+  --navsidebar-bg-active: #e3f0f2;
+  /* Design tokens, the same names and values as design/ds.css */
+  --mxt-accent:#0f5e6b; --mxt-accent-strong:#0a4651; --mxt-accent-soft:#e3f0f2;
+  --mxt-bg:#f4f6f7; --mxt-surface:#ffffff; --mxt-ink:#1d2930; --mxt-ink-soft:#52616b; --mxt-line:#d9e0e4; --mxt-line-strong:#7d8b94;
+  --mxt-info-fg:#1e4e8c; --mxt-info-bg:#e4edf9;
+  --mxt-warn-fg:#7a4b00; --mxt-warn-bg:#fdf0d5;
+  --mxt-ok-fg:#1c6b3c; --mxt-ok-bg:#e0f3e7;
+  --mxt-danger-fg:#a32020; --mxt-danger-bg:#fbe6e6;
+  --mxt-transit-fg:#5a3b8c; --mxt-transit-bg:#eee7f8;
+  --mxt-muted-fg:#52616b; --mxt-muted-bg:#eceff1;
+  --mxt-space-1:4px; --mxt-space-2:8px; --mxt-space-3:12px; --mxt-space-4:16px; --mxt-space-6:24px; --mxt-space-8:32px; --mxt-space-12:48px;
+  --mxt-fs-xs:12px; --mxt-fs-sm:13px; --mxt-fs-md:15px; --mxt-fs-lg:18px; --mxt-fs-xl:22px; --mxt-fs-2xl:28px;
+  --mxt-radius:8px; --mxt-radius-pill:999px; --mxt-shadow:0 1px 2px rgba(29,41,48,.06);
+  --mxt-font:"Open Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+
 
 //   /* Hover Color Variants */
 //   --brand-default-hover: var(--brand-default-100);

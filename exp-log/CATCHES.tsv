@@ -1,1 +1,2 @@
 time	step	fault	severity	commit
+2026-12-24T17:50:34Z	first look	start page and item list failed for every user: role had no read right on its own desk link (Staff_Desk) used in the in-transit filter	serious	A
