@@ -139,3 +139,15 @@ body.fw-login { flex-direction: column; } .fw-login-brand { font: 600 26px/1.2 v
   .fw-cols-entries .mx-name-publishedText:not(:empty)::before { content: "Published "; } .fw-cols-entries .mx-name-updatedText:not(:empty)::before { content: "Updated "; } .fw-cols-entries .mx-name-publishedText, .fw-cols-entries .mx-name-updatedText { display: block; }
 }
 @media (max-width: 800px) { .fw-topbar .fw-wide { display: none !important; } }
+// final look: gaps, one line where one line is meant, phone sizes
+.mx-name-styleState, .mx-name-themeState { display: block; margin-bottom: 16px; } .fw-dialog .mx-name-userNameText { margin-bottom: 16px; }
+.widget-combobox-selected-items, .widget-combobox-placeholder-text, .widget-combobox-input { color: var(--fw-ink) !important; } .widget-combobox-placeholder-empty { color: var(--fw-ink-3) !important; }
+.fw-tr-actions { padding-right: 8px; } .is-none { visibility: hidden; }
+.mx-name-questionText { word-spacing: normal; } .fw-choices { box-shadow: inset 0 -10px 10px -10px rgba(31, 42, 51, .28); max-height: 238px; }
+.fw-menu .mx-listview, .fw-menu .mx-listview > ul, .fw-menu .mx-listview li { border: 0 !important; box-shadow: none !important; }
+.fw-thumbs .mx-listview > ul > li, .mx-listview.fw-thumbs > ul > li { border: 0 !important; display: flex; } .fw-thumbs li > .fw-thumb { flex: 1; } .mx-dialog-body, .mx-dialog .modal-body { padding: 16px 20px !important; }
+.fw-side { align-self: stretch; }
+@media (max-width: 800px) {
+  .fw-shell { grid-template-rows: auto 1fr; align-content: start; } .is-none { display: none !important; } .fw-main .mx-name-moveBox { flex: 1 1 100%; margin: 0 !important; padding: 0; }
+  .fw-aside .fw-side-item { min-height: 44px; display: flex; flex-direction: column; justify-content: center; }
+}

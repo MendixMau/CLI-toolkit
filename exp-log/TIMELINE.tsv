@@ -17,3 +17,6 @@ start	end	step	note
 2026-12-24T21:23:58Z	2026-12-24T21:30:38Z	Unhappy pass on the package (row 45)	38 steps PASS, 0 FAIL
 2026-12-24T21:30:39Z	2026-12-24T21:31:04Z	Empty lists T-134	exit 1
 2026-12-24T21:31:04Z	2026-12-24T21:33:16Z	Wiring sweep	see scripts/sweep-marks.py, first complete run
+2026-12-24T21:37:08Z	2026-12-24T21:38:25Z	LOOK capture, release candidate	7dde932
+2026-12-24T21:41:15Z	2026-12-24T21:42:39Z	Release start on empty data	READY
+2026-12-24T21:42:39Z	2026-12-24T21:43:17Z	Demo data count	RESULT: PASS
