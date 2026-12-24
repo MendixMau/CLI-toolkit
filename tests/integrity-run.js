@@ -52,8 +52,8 @@ setInterval(() => { for (const s of open_) s.call({ action: 'keepalive', params:
   }
   if (!go('race')) for (const l of require('fs').readFileSync('docs/integrity/results.jsonl', 'utf8').split('\n').filter(Boolean)) I.results.push(JSON.parse(l));   // the races of the run before, on the same build
   if (go('replay')) {
-    const cap = I.loadCapture().filter(c => c.action !== '?'); const whos = [...new Set(cap.filter(c => c.write).map(c => c.who))].filter(w => w !== 'selma');
-    for (let i = 0; i < whos.length; i += 4) { const v = await session('selma', { capture: false }); const ss = []; for (const w of whos.slice(i, i + 4)) ss.push(await session(w, { capture: false })); await I.replay(ss, v, cap.filter(c => whos.slice(i, i + 4).includes(c.who))); await closeAll([...ss, v]); }
+    const cap = I.loadCapture().filter(c => c.action !== '?'); const whos = [...new Set(cap.filter(c => c.write).map(c => c.who))].filter(w => w !== 'selma'); let mine = ['selma'];
+    for (let i = 0; i < whos.length; i += 4) { const v = await session('selma', { capture: false }); const ss = []; for (const w of whos.slice(i, i + 4)) ss.push(await session(w, { capture: false })); await I.replay([...ss, v], v, cap.filter(c => [...mine, ...whos.slice(i, i + 4)].includes(c.who))); mine = []; await closeAll([...ss, v]); }
     const v = await session('selma', { capture: false }); const ss = [await session('celia', { capture: false }), await session('ravi', { capture: false }), await session('zeno', { capture: false })]; await I.openSweep(ss, v); I.assertInvariants(await I.snapshot(v)); await closeAll([...ss, v]);
   }
   const f = I.finish(); await I.stop(); process.exit(f.fails ? 1 : 0);

@@ -152,8 +152,8 @@ flow ASU_Start() : Boolean
     return true
   call Secret:String = Core.JA_DemoPassword
   if $Secret = empty or trim($Secret) = ''
-    log critical "'SafePlate'" "DEMO_PW is not set: the demo data was not loaded."
-    return false
+    log info "'SafePlate'" "Started with an empty database."
+    return true
   call Enforcement.SUB_Demo_Load Secret=$Secret
   log info "'SafePlate'" "Demo data loaded."
   return true

@@ -132,7 +132,7 @@ j('T-15', ['checklist', 'appr', 'insp', 'close', 'act', 'pen'], async st => {
   await st('remove, activate by the other', z, async () => { await rows(w, 'Q10').getByRole('button', { name: 'Change' }).click(); await idle(w); await click(w, 'Remove question'); eq(await rows(w, 'Q10').count(), 0, 'Q10 removed'); await menu(z, 'Checklists'); await row(z, 'Draft'); await click(z, 'Activate'); eq(await badge(z), 'Active', 'state'); await menu(z, 'Checklists'); eq(await rows(z, 'Active').count(), 1, 'active versions'); eq(await rows(z, 'Retired').count(), 2, 'retired versions'); });
   let r = await as('ravi'); await st('running ones keep version 2, new ones use 3', r, async () => { await H.openInsp(r, 'I-0004'); eq(await kv(r, 'Checklist version'), '2', 'old'); });
   await bye('ravi'); const n = await H.made(L.uniq('Version Cafe '), { upto: 'In progress', ...TOMAS }); r = await as('tomas'); await st('new version', r, async () => { await H.openInsp(r, n.no); eq(await kv(r, 'Checklist version'), '3', 'version'); has(await next(r), 'of 9'); });
-  let v = await as('selma'); await st('audit', v, async () => { const t = (await H.audit(v, '3')).filter(x => x.includes('Checklist version')); eq(t.filter(x => x.includes('Draft changed')).length, 3, 'changes'); eq(t.filter(x => x.includes('Activated')).length, 1, 'activation'); });
+  await bye('zeno', 'wanda', 'tomas'); let v = await as('selma'); await st('audit', v, async () => { const t = (await H.audit(v, '3')).filter(x => x.includes('Checklist version')); eq(t.filter(x => x.includes('Draft changed')).length, 3, 'changes'); eq(t.filter(x => x.includes('Activated')).length, 1, 'activation'); });
 });
 const S = async (p, s) => { await row(p, s); await p.locator('.sp-page h1', { hasText: s }).first().waitFor(); await idle(p); };
 j('T-16', ['lab'], async st => {
@@ -192,7 +192,7 @@ j('T-35', null, async st => {
   await st('wrong range', l, async () => { await fill(l, 'fromBox', iso(day(5))); await fill(l, 'toBox', iso(day(1))); await click(l, 'Export CSV'); await field(l, 'before its start'); });
   let b = await as('bjorn'); await st('conflict left out', b, async () => { const t = await dl(b); hasNot(t, 'E-003'); });
   let v = await as('selma'); await st('auditor gets all, audited', v, async () => { const t = await dl(v); has(t, 'I-0007'); await menu(v, 'Audit trail'); ok(await rows(v, 'CSV exported').count() >= 4, 'audit lines'); });
-  await st('dashboard of one district', v, async () => { await menu(v, 'Dashboard'); const all = +await tile(v, 'Approved'); await pick(v, 'districtBox', 'South'); await v.waitForTimeout(600); ok(+await tile(v, 'Approved') <= all, 'more than all'); has(await body(v), 'South'); });
+  await st('dashboard of one district', v, async () => { await menu(v, 'Dashboard'); const all = +await tile(v, 'Approved'); await pick(v, 'districtBox', 'South'); await v.waitForTimeout(600); ok(+await tile(v, 'Approved') <= all, 'more than all'); await pick(v, 'districtBox', 'North'); await v.waitForTimeout(600); const n = +await tile(v, 'Approved'); await pick(v, 'districtBox', 'South'); await v.waitForTimeout(600); eq(n + +await tile(v, 'Approved'), all, 'North and South together'); });
 });
 j('T-06', null, async st => {
   await H.made(L.uniq('Audited Cafe '), { upto: 'Planned' }); let v = await as('viktor'), w = await as('wanda');

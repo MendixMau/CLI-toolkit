@@ -28,3 +28,7 @@ time	row	gate	result	seconds
 2026-12-24 19:51:49	release	package-start	FAIL	35
 2026-12-24 20:12:47	look-round-2	check	FAIL	1
 2026-12-24 20:13:30	look-round-2	check	PASS	4
+2026-12-24 20:16:41	release	build	PASS	66
+2026-12-24 20:16:44	release	release-strip	PASS	0
+2026-12-24 20:17:12	release	package-start	FAIL	28
+2026-12-24 20:39:27	production-start	check	PASS	3
