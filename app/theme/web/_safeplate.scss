@@ -188,3 +188,6 @@ body, .mx-page { background: var(--sp-canvas); }
 }
 .sp-p-Admin_Settings .sp-card .btn { margin-top: 16px; }
 .sp-p-Penalty_View .sp-kv { margin-top: 12px; }
+.mx-radiobuttons .radio { align-items: center; min-height: 32px; }
+.mx-radiobuttons .radio label { display: flex; align-items: center; min-height: 32px; margin: 0 0 0 4px; padding: 0; }
+.mx-radiobuttons input[type="radio"]::before, .mx-checkbox input[type="checkbox"]::before { border-color: var(--control) !important; }
