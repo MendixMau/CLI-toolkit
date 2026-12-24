@@ -62,7 +62,8 @@ that no route is left dead.
   bug-logs/mxcli-bugs.md ledger (cut in this fork).
 - Kept although it names mxcli: `conversion-runbook.md`, with banners on Stage 5, 6, 7 and §4.
 - Merged from upstream but inert on this route (catch-up 2026-12-15; do not cite them as active): the
-  `look-ledger.sh` count mode (only exec.sh set `MXTK_LOOK_COUNT`), the `_common.sh` mxbuild multibyte fix
+  `look-ledger.sh` ledger and its Read hook (only exec.sh fed it; no skill names it and the hook is not installed since
+  2026-12-23, the gates still read an older project's ledger or summary), the `_common.sh` mxbuild multibyte fix
   (`mxtk_build_tree_unmap`, an exec.sh build-tree path), the marketplace-ok cache key in `marketplace-check.sh`
   (exec.sh's install gate reads the cache), and journey-runner's `textPresentIn`/`textAbsentIn` (journeys run through
   `tests/lib.js`; `journey-proof.md` rung 2 carries the rule). The catch-up's `project-tests/e2e/` changes (design-audit,

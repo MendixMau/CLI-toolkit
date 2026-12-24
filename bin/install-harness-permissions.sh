@@ -16,6 +16,10 @@
 # Claude Code. How far each tool can go differs: Codex matches the start of a command only, so a flag after the
 # remote's name or after the commit message gets past it; VS Code can only make a command ask, not refuse it.
 # The rule in AGENTS.md is what covers the rest.
+# ALSO REFUSED: `git add -A` and `git commit -a`, which stage another session's work. In Claude Code a hook does it, and
+# that one also looks at a commit without paths (project-bin/stage-guard.sh). A pattern cannot: it does not know what is
+# staged. Codex reads the start only, so `git add -A docs` is refused there too. The PROJECT.md line `Stage guard: off,
+# <reason>` leaves these rules out. Cline has no refuse list, so nothing stops these commands there.
 #
 # PER TOOL (checked 2026-12-23 against the vendors' docs source, codex-cli 0.180.0 and Gemini CLI 0.74.1):
 #   claude    delegates to bin/install-claude-permissions.sh (settings.json / settings.local.json).
@@ -110,12 +114,15 @@ allowed_cmds() {
   for f in "$PROJECT_DIR"/bin/*.sh; do
     [ -f "$f" ] || continue
     n="${f##*/}"
-    case "$n" in _*|exec.sh|*[!A-Za-z0-9._-]*) continue ;; esac
+    case "$n" in _*|ask-check.sh|exec.sh|stage-guard.sh|*[!A-Za-z0-9._-]*) continue ;; esac
     for p in "bin/" "./bin/" "bash bin/"; do printf '%s\n' "$p$n"; done
   done
   [ ! -f "$PROJECT_DIR/bin/mcp-call.py" ] || printf '%s\n' "bin/mcp-call.py" "./bin/mcp-call.py" "python3 bin/mcp-call.py"  # portability-ok: a permission entry, not an interpreter call
 }
 CMDS="$(allowed_cmds)"
+STAGE=on  # the same test as in project-bin/stage-guard.sh
+! grep -qsiE '^[-*>[:space:]]*Stage guard\**:[*[:space:]]*off([^[:alnum:]]|$)' "$PROJECT_DIR/PROJECT.md" || STAGE=off
+STAGE_WHY='This takes the work of other sessions along. Name your files: git add -- <paths> && git commit -m "..." -- <paths>'
 require_py
 
 # A file that is ours as a whole. rules_file <path>  (content on stdin)
@@ -151,6 +158,10 @@ prefix_rule(pattern = ["git", "push", "origin", ["--force", "-f", "--force-with-
 prefix_rule(pattern = ["git", "commit", ["--no-verify", "-n"]], decision = "forbidden")
 prefix_rule(pattern = [["pkill", "killall"]], decision = "forbidden")
 RULES
+  [ "$STAGE" = off ] || cat <<RULES
+prefix_rule(pattern = ["git", "add", ["-A", "--all", "."]], decision = "forbidden", justification = '$STAGE_WHY')
+prefix_rule(pattern = ["git", "commit", ["-a", "-am", "-qam", "--all"]], decision = "forbidden", justification = '$STAGE_WHY')
+RULES
 } | tr -d '\r' > "${TMPDIR:-/tmp}/ham-rules.$$"
 rules_file .codex/rules/ham.rules < "${TMPDIR:-/tmp}/ham-rules.$$"; rm -f "${TMPDIR:-/tmp}/ham-rules.$$"
 
@@ -177,23 +188,36 @@ commandRegex = '''git (push .*--force|push [^"]* -f[\s"]|commit .*--no-verify|co
 decision = "deny"
 priority = 200
 RULES
+  [ "$STAGE" = off ] || cat <<RULES
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = '''git (add (-A|--all|\.|-A \.|--all \.)"|commit (--all|-[qsv]*a[qsvm]*)[\s"])'''
+decision = "deny"
+priority = 200
+denyMessage = '$STAGE_WHY'
+RULES
 } > "${TMPDIR:-/tmp}/ham-policy.$$"
 rules_file .gemini/policies/ham.toml < "${TMPDIR:-/tmp}/ham-policy.$$"; rm -f "${TMPDIR:-/tmp}/ham-policy.$$"
+
+# The ask-check hooks bin/wire-agents.sh wrote for these two. Install and --check are its job.
+[ "$MODE" != uninstall ] || "$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR" --remove-hooks || RC=1
 
 echo "=== copilot ==="
 VSCODE_SETTINGS="$PROJECT_DIR/.vscode/settings.json"
 COPILOT_SIDECAR="$PROJECT_DIR/.vscode/.mxtk-autoapprove-added.json"
 # No absolute $TOOLKIT_ROOT entry: .vscode/settings.json is committed.
-"$PY" - "$VSCODE_SETTINGS" "$COPILOT_SIDECAR" "$MODE" "$CMDS" <<'PY' || { ec=$?; [ "$ec" -gt "$RC" ] && RC=$ec; }
+"$PY" - "$VSCODE_SETTINGS" "$COPILOT_SIDECAR" "$MODE" "$CMDS" "$STAGE" <<'PY' || { ec=$?; [ "$ec" -gt "$RC" ] && RC=$ec; }
 import json, os, shutil, sys
 
-settings_path, sidecar_path, mode, cmds = sys.argv[1:]
+settings_path, sidecar_path, mode, cmds, stage = sys.argv[1:]
 entries = {c: True for c in cmds.splitlines() if c.strip()}
 # false = always ask, whatever else is allowed. VS Code has no "never".
 entries.update({k: False for k in (
     r"/^git\b.*\spush\s(.*\s)?(--force\S*|-f)(\s|$)/",
     r"/^git\b.*\scommit\s(.*\s)?(--no-verify|-n)(\s|$)/",
     r"/^(pkill|killall)\b/")})
+if stage == "on":
+    entries.update({r"/^git\b.*\sadd\s+(-A|--all|\.)(\s+\.)?\s*$/": False, r"/^git\b.*\scommit\s+(--all|-[qsv]*a[qsvm]*)(\s|$)/": False})
 KEY = "chat.tools.terminal.autoApprove"
 
 
@@ -287,15 +311,16 @@ else
 fi
 
 echo "=== opencode / kilo ==="
-"$PY" - "$PROJECT_DIR" "$MODE" "$CMDS" <<'PY' || { ec=$?; [ "$ec" -gt "$RC" ] && RC=$ec; }
+"$PY" - "$PROJECT_DIR" "$MODE" "$CMDS" "$STAGE" <<'PY' || { ec=$?; [ "$ec" -gt "$RC" ] && RC=$ec; }
 import json, os, re, sys
 
-root, mode, cmds = sys.argv[1:]
+root, mode, cmds, stage = sys.argv[1:]
 f, KEY = os.path.join(root, "opencode.json"), "bash*"
 # "x *" also matches a bare x. Ours are recognised by shape and value, so nothing has to record what was added.
 want = {c + " *": "allow" for c in cmds.splitlines() if c.strip()}
 DENY = ("git push *--force*", "git push -f *", "git push * -f *", "git commit *--no-verify*", "git commit -n *", "git commit * -n *", "pkill *", "killall *")
-want.update({k: "deny" for k in DENY})
+STAGE = ("git add -A", "git add --all", "git add .", "git add -A .", "git add --all .", "git commit -a *", "git commit -am *", "git commit -qam *", "git commit --all *")
+want.update({k: "deny" for k in DENY + (STAGE if stage == "on" else ())})
 OURS = re.compile(r"(\./|bash )?bin/[A-Za-z0-9._-]+\.sh \*|(\./|python3 )?bin/mcp-call\.py \*")  # portability-ok: a permission entry
 
 
@@ -320,7 +345,7 @@ if not isinstance(rules, dict): by_hand("`permission.%s` in opencode.json is not
 own = perm["bash"] if isinstance(perm.get("bash"), dict) else {}  # a person's rule for the same pattern, spelled with or without " *"
 want = {k: v for k, v in want.items() if v == "deny" or (k not in own and k[:-2] not in own)}
 missing = [k for k in want if k not in rules]
-stale = [k for k, v in rules.items() if v == "allow" and OURS.fullmatch(k) and k not in want]
+stale = [k for k, v in rules.items() if v == "allow" and OURS.fullmatch(k) and k not in want] + [k for k in STAGE if stage == "off" and rules.get(k) == "deny"]
 
 if mode == "check":
     # One line: a project from before this section misses all of them, and sync prints this output.
@@ -329,7 +354,7 @@ if mode == "check":
         sys.exit(1)
     print("All %d opencode.json entries present" % len(want)); sys.exit(0)
 if mode == "uninstall":
-    gone = [k for k, v in rules.items() if (v == "allow" and OURS.fullmatch(k)) or (v == "deny" and k in DENY)]
+    gone = [k for k, v in rules.items() if (v == "allow" and OURS.fullmatch(k)) or (v == "deny" and k in DENY + STAGE)]
     add = {}
 else: gone, add = stale, {k: want[k] for k in missing}
 if not gone and not add: print("opencode.json: nothing to do"); sys.exit(0)

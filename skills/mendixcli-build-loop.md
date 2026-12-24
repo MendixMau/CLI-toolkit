@@ -84,9 +84,9 @@ APPLY  mcp__mendix__apply same body, same branch           ends with its own ver
 MERGE  apply: (merge-branch! 'h-<row> 'check)  then apply: (merge-branch! 'h-<row>)  (lead; skip when written on main)
 SAVE   apply: (save!)                                      ALONE, or as the LAST form: a save before a failing form stays done
 GATE   bin/warm-app.sh check <row>                         0 errors, else fix before the next row (no server: `mendix-gate.sh check`, + `build <row>` when it wrote an access rule, an XPath or Java)
-LOG    one line in docs/progress/METRICS.md (row, start, end, gate, loops); commit at the checkpoint the plan names,
-       with the model: git commit -- scripts/<row>.scm app/<App>.mpr app/mprcontents docs/progress/GATE-LOG.tsv;
-       -m "Row 04: …" -m "$(bin/row.sh trailer 04)" (Row:/Claims: trailers), or the finding/test id, CR-NN, "no-cr: <reason>"
+CLOSE  bin/row-close.sh <row> scripts/<row>.scm app/<App>.mpr app/mprcontents docs/progress/GATE-LOG.tsv
+       logs it, marks the plan row `built`, commits; refused until the gate is PASS. `-m CR-NN` or a finding/test id; a
+       model commit without a row says one, or "no-cr: <reason>"
 ```
 
 Batching (the server skill rule): gather what a row needs in ONE read that returns a list, and do the row in ONE apply.
@@ -115,8 +115,7 @@ once before release. A second green run of an unchanged model proves nothing. Fi
 2. **Coverage walk**: each item of the brief's coverage checklist answered with a view; `N of N items` in the close
    note, an open item is a sub-task.
 3. **LOOK** at 390 and 1280: `bin/fast-look.sh <Module>` (`fast-look.md`), judged by review-agent (`module-review.md` 4d).
-4. **Ledger**: flip the module's `coverage-ledger` status cells to `built` for what the walk found, and its plan rows
-   (field: 259 of 259 SampleAppA ledger rows still read CLAIMED at release).
+4. **Ledger**: flip the module's `coverage-ledger` status cells to `built` for what the walk found (field: 259 of 259 SampleAppA ledger rows still read CLAIMED at release).
 5. **Counts, not a score**: `bin/mendix-gate.sh check` (`mendix app check`) warnings and open security findings before → after, this module only (never a
    loader or import module); a cleared security finding is fixed only once the journey over that flow passes again.
 

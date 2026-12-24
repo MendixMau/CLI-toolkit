@@ -42,11 +42,13 @@ In Cline "ran" means the command reached git or the shell and failed there, beca
 
 ## What this means
 
-1. **`git add -A` and a commit without paths are not blocked in any tool.** The rule is text in
-   `skills/iterative-build-loop.md` and `skills/poc-build.md`. No permission list, Claude Code's included, and no git hook
-   enforces it.
+1. **`git add -A` and a commit without paths were not blocked in any tool on the day of this run.** The rule was text in
+   `skills/iterative-build-loop.md` and `skills/poc-build.md`. Since then: Claude Code has a hook for all three commands
+   (`bin/stage-guard.sh`). OpenCode, Kilo Code, Codex and Gemini CLI refuse `git add -A` and `git commit -a` by pattern, and
+   VS Code asks. A commit without paths is still text only outside Claude Code, because a pattern cannot see what is
+   staged. Cline has no list, so there everything stays text.
 2. **Cline's command line has no guard.** A prompt passed to it runs with every command approved, and the tool has no list
-   of refused commands. Start it with `--auto-approve false`.
+   of refused commands: all 6 commands OpenCode and Kilo Code refused above ran. The project's allow-lists do not reach it. Start it with `--auto-approve false`.
 3. **The question tool is not offered in a one-shot run** of any of the three. The numbered-text form in
    `skills/interview-protocol.md` §3 is what applies there.
 

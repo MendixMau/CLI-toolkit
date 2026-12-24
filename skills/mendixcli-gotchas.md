@@ -169,8 +169,8 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
   `deployment/web` with only `dist/index.js`, so every page failed "An error occurred" (404 `dist/pages/M.P.js`).
   After every start curl one `dist/pages/<Module.Page>.js` for 200; if 404: `(stop-app!)`, move `deployment/web`
   aside (not all of `deployment/`), start again (data-keeping form above). (rc.10, 18 losses in one run)
-- **Two enabled scheduled events stop the runtime** (11.16.1: `set-scheduled-event!` accepts them with only info CI8436; whether the HOCON bug is fixed is UNVERIFIED, no run possible; keep one enabled until tested) (HOCON "Key … may not be followed by token" in StudioPro.conf):
-  keep at most one enabled for local runs. (rc.2)
+- **Two enabled scheduled events stop the runtime** on an 11.16 app (HOCON "Key … may not be followed by token" in StudioPro.conf):
+  keep at most one enabled for local runs there. (rc.2) Fixed on 11.18: two enabled events both ran (V 0.9.0-beta).
 - **Trial runtime licence**: 6 concurrent sessions; Playwright runs that skip sign-out leak them → HTTP 560 at
   sign-in. The journey lib signs out; on 0.0.7-beta the seats survive a data-keeping restart: only an empty-database start
   (`(stop-app!)`, then 0.0.11 and 0.9: `(start-app! 'fresh-data)`; 11.16: `(start-app!)`) frees them (sampleappb). (rc.10)
@@ -209,8 +209,8 @@ the author's private ham-gotchas notes and the example-app HAM run findings.
   first, or dry-run through `mcp__mendix__read`. (V 11.16)
 - **Shared-connection definitions**: `define` of a name twice in one script is MML1007; a helper's definitions stay
   on the connection, so prefix them per row. (V 11.16)
-- **An enabled scheduled event does not run locally** (B-11; 11.16.0 only: on 0.0.7-beta with an 11.12 app a plain
-  enabled event ran every minute under `start-app!`, sampleappb T-03): "Synchronizing scheduled events: None" in the start log.
+- **An enabled scheduled event does not run locally** (B-11; 11.16.0 only: on 0.0.7-beta with an 11.12 app and on
+  0.9.0-beta with an 11.18 app a plain enabled event ran every minute; a new one is off without `'enabled`, idioms table): "Synchronizing scheduled events: None" in the start log.
   Custom settings `ScheduledEventExecution` SPECIFIED + `MyScheduledEvents` make the runtime run them, BUT then every
   MxBuild package build fails "Argument_AddingDuplicateWithKey, ScheduledEventExecution" (or MyScheduledEvents) (B-12).
   Working route: no such custom settings; a Java action timer (`java.util.concurrent.ScheduledExecutorService`,

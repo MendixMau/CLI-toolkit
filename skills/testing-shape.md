@@ -258,7 +258,7 @@ A `TS-n` tag names the section of `testing-shape-detail.md` that holds that row'
 | **Unit/Trace** | Three rows, for testflows and for a project with OTel (first test dropped, expectation forms dropped, a caught error leaves the span `OK`) | `testing-shape-detail.md` TS-15 |
 | **Unit** | A microflow passes in isolation but no button calls it, or the caller passes different args | Assert the **caller path** exists, not just the microflow |
 | **Trace** | `[].every()` is `true` — assertions pass on **zero spans** | Assert the span set is **non-empty first**, then assert over it. Also check the action wasn't a no-op: navigating to the page you are already on fires nothing. |
-| **all** | A local start can have **scheduled events off**, so a job-driven feature never runs under test and its journey passes vacuously or fails for the wrong reason (2026-09-26, Mendix 11.13.0) | Look for the "Scheduling ..." line in `(app-log)`; if absent the timer part is INVALID. §5, "Scheduled events may be off" |
+| **all** | A local start can have **scheduled events off**, so a job-driven feature never runs under test and its journey passes vacuously or fails for the wrong reason (2026-09-26, Mendix 11.13.0) | Look for the "Scheduling ..." line in `(app-log)`; if absent the timer part is INVALID; `NOT scheduling` counts as absent. §5, "Scheduled events may be off" |
 | **all** | `$?` after a pipeline measures the pipe, not the script — biased toward false *success* | Never read `$?` through a pipe. See `tool-output-is-not-ground-truth.md`. |
 
 **Verdict discipline — the canonical statement, referenced from `journey-proof.md` rather than
@@ -377,9 +377,9 @@ with `(assq 'url (cdr r))`.
 
 **Scheduled events may be off in a local run.** On the old engine's local run the runtime log read
 "Synchronizing scheduled events: None", so job-driven behaviour was never exercised and a journey over it could
-only pass vacuously or fail for the wrong reason (2026-09-26, Mendix 11.13.0). No Mendix CLI equivalent known for
-switching scheduled events on: read `(app-log)` for the "Scheduling ..." line, and if it is absent say so on the
-row (INVALID for the timer part), never a pass. Keep journeys that count rows exactly on a start where no timer
+only pass vacuously or fail for the wrong reason (2026-09-26, Mendix 11.13.0). A new event is off unless it
+was made with `'enabled` (`mendixcli-idioms.md`, scheduled event). Read `(app-log)` for `Scheduling <Module.Event>`;
+`NOT scheduling <Module.Event>` or no line means it did not run: switch it on, else say so on the row (INVALID for the timer part), never a pass. Keep journeys that count rows exactly on a start where no timer
 moves the data.
 
 **A gate build while the app serves can break the running client.** A deploy-target build rewrites

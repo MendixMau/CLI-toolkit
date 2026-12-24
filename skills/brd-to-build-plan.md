@@ -345,9 +345,8 @@ Every row is one of five kinds, sharing one numbering and one dependency graph. 
 LOOK pass (`module-review.md` stage 4, as in the module-close row below). Whether the look
 happened is never read from this plan: it is recorded by the files a look leaves behind, and
 `gate-check.sh` counts those — the `look` obligation (a `ui-review-*.html` naming the module, with
-a denominator, `VALID AT` and a `PROOF-OF-LOOK` screenshot per page), the `fidelity` obligation (a
-`docs/PAGE-FIDELITY.tsv` row per page) and the look-ledger (each page a script built is owed until
-a screenshot newer than the build is seen). A `LOOK` row with its own State cell would be a second
+a denominator, `VALID AT` and a `PROOF-OF-LOOK` screenshot per page), and the `fidelity` obligation (a
+`docs/PAGE-FIDELITY.tsv` row per page). A `LOOK` row with its own State cell would be a second
 record of the same fact that a person can set by hand, so the plan could say "looked at" while the
 gate says nobody did. Write the row; read the answer from `gate-check.sh <project> 5`. (Decided
 for #68 / #188 item 6.)
@@ -571,7 +570,7 @@ claims:
   /pages/0/buildComposition/rightPanel
 ```
 
-Three rules, all of them from `coverage-ledger.md` §"Expansion rules" — that skill is the authority
+Four rules, all of them from `coverage-ledger.md` §"Expansion rules" — that skill is the authority
 on the format and on how the pointers are checked; this step only makes writing them part of
 authoring a row:
 
@@ -579,6 +578,8 @@ authoring a row:
 - A wildcard **must carry a count**: `/a/b/* (N)`. An uncounted wildcard silently absorbs every
   requirement added to the BRD after the plan was written, which is the same failure again.
 - Claiming a container is not a claim. Leaves and counted wildcards only.
+- Each acceptance criterion gets its own line (`/useCases/0/acceptanceCriteria/2`), also under a wildcard, and a test that
+  names it; a wildcard alone FAILs Stage 5 once the module is built.
 
 ### Accepted forms
 
@@ -635,9 +636,10 @@ against a built app, which is expensive, and the value is in the rows still to b
 If you edit an existing plan to **add** a row, that new row carries `claims`. The rows around it
 stay as they are; a plan may legitimately be half-claimed for the rest of its life.
 
-### Nothing blocks on this
+### Nothing blocks on this, except the acceptance criteria
 
-This step adds no gate, no exit code, and no script that refuses. It changes no existing check —
+Acceptance criteria not claimed one by one FAIL Stage 5 (`coverage-ledger.md`; `Acceptance claims:` in PROJECT.md says who
+owes it; `sync-project.sh` writes `advisory` for a plan with no `claims:`). Beyond that, this step adds no gate, no exit code, and no script that refuses. It changes no existing check —
 `coverage-ledger.md`'s Stage 4 verdicts are exactly as they were. It is authoring guidance, and at
 most an advisory note in chat ("rows 7–9 are new and carry no claims — want me to add them?"). A
 surprising new blocker in a shared toolkit gets switched off, and then the guidance is gone too.
