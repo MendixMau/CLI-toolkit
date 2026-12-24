@@ -20,6 +20,7 @@ Pipeline mode: balanced
 Must-haves: bound
 Acceptance claims: bound
 Postcondition claims: bound
+Wireframes frozen: a726f3b
 
 <!-- Acceptance claims / Postcondition claims: bound = every BRD acceptance criterion / postcondition owes its own exact
      claim and a test that names it (skills/coverage-ledger.md, obligation row acceptance). sync-project.sh writes the same lines. -->
