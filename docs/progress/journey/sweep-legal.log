@@ -1,0 +1,5 @@
+PASS S-legal-1280 every page of legal.fenna at 1280 (11.8s)
+PASS S-legal-390 every page of legal.fenna at 390 (16.0s)
+PASS S-admin-1280 every page of admin.wanda at 1280 (18.1s)
+FAIL S-admin-390 every page of admin.wanda at 390: sign-in of admin.wanda failed: Sign in failed.
+sweep: 3 of 4 steps passed in 47 s; failed: S-admin-390

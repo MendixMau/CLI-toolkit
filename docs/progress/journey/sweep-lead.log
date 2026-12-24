@@ -1,0 +1,5 @@
+PASS S-lead-1280 every page of lead.amara at 1280 (16.4s)
+PASS S-lead-390 every page of lead.amara at 390 (21.4s)
+PASS S-contact-1280 every page of contact.petra at 1280 (7.7s)
+PASS S-contact-390 every page of contact.petra at 390 (10.4s)
+sweep: 4 of 4 steps passed in 56 s

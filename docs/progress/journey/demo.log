@@ -1,0 +1,8 @@
+PASS D01 the dashboard of an auditor (5.0s)
+PASS D02 BR-44 a lead with a conflict does not count that establishment (2.1s)
+PASS D03 the first run of daily processing changes 1, 1, 1 and 1 (4.3s)
+PASS D04 the demo sample at the laboratory gets its result (3.1s)
+PASS D05 BR-20 and BR-24 approving I-0007 gives a B, one action and no follow-up (7.0s)
+PASS D06 BR-06 a legal officer with a conflict sees no penalty of that establishment (2.0s)
+PASS D07 a contact without links sees the empty state (1.5s)
+demo: 7 of 7 steps passed in 25 s

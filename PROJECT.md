@@ -50,6 +50,11 @@ Postcondition claims: bound
 | 1 | The screen to impress: the inspection (SC-06) | ASSUMED (prepared answers) | sources/README.md, 2026-12-24 |
 | 4 | Prototype approved: 348 elements, 0 unchecked; 25 of 25 use cases have a wireframe | ASSUMED (prepared answers) | answers/PREPARED.md approval rule, design/BUILDABILITY.md, 2026-12-24 |
 | 5 | Sign-in: stand-in (demo users), real SSO not built | ASSUMED (prepared answers) | answers/PREPARED.md, 2026-12-24 |
+| 5 | Four Java actions, each for something no microflow step does: NewUuid, ReadDemoPassword (environment variable), WriteTextFile (text into a file document), CommitNow (end the transaction before the call to the laboratory) | ASSUMED | agent, 2026-12-24 |
+| 5 | Demo users are made at the start of the app from DEMO_PW, not as Mendix demo users: no password in the model or in git | ASSUMED | agent, 2026-12-24 |
+| 5 | All records are read-only for every role in entity access; every change goes through a microflow that checks role, district, conflict and state again | ASSUMED | agent, 2026-12-24 |
+| 5 | Walking skeleton: not built as a separate slice; the first start with sign-in and demo data (18:00 UTC) and the first look played that part | ASSUMED | agent, 2026-12-24 |
+| 9 | Access rights and security warnings (docs/progress/SECURITY.md): waits for approval by a person | OPEN | nobody available during the build |
 
 ## Change log
 

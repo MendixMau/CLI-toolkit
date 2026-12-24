@@ -14,7 +14,7 @@ The app is on http://localhost:8080 as soon as `READY` is printed. The first sta
 **Logs:** `.run/app.log` (app), `.run/build.log` (build). **Data:** `.run/data`. Everything in `.run/` is made by the scripts.
 
 **Good to know**
-- The runtime has a trial licence: at most **6 users signed in at the same time**, and it stops by itself after about 3 hours. A seventh sign-in says "Sign in failed". Use **Sign out**; a closed browser frees its place after about 1 minute. After a stop: `run/start.sh --keep-data`.
+- The runtime has a trial licence: at most **6 users signed in at the same time**, and it stops by itself after about 3 hours. A seventh sign-in says "Sign in failed". Use **Sign out**; a closed browser frees its place after about 3 minutes. After a stop: `run/start.sh --keep-data`.
 - Sign-in is a stand-in with demo users. Real single sign-on is not built.
 - Dates are typed as month/day/year; dates and times are UTC, whatever the time zone of the browser.
 - Three wrong passwords in a row block a user for a few minutes (standard platform behaviour).

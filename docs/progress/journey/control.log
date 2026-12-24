@@ -1,0 +1,11 @@
+PASS J01 BR-08 a lead cannot save an establishment without a name (3.9s)
+PASS J02 BR-08 a new establishment is due 30 days from today, on a working day (10.9s)
+PASS J03 BR-09 a contact is linked once (8.1s)
+PASS J04 BR-11 a planned date in the past, over 60 days ahead or on a weekend is refused (5.4s)
+PASS J05 BR-12 only free inspectors of the own district are offered (3.1s)
+PASS J06 UC-04 plan an inspection for today (5.1s)
+PASS J07 BR-10 an establishment with an open inspection cannot be planned again (4.4s)
+PASS J08 BR-03 an inspector does not see a planned inspection of a colleague (3.3s)
+PASS J09 BR-13 the assigned inspector starts (4.3s)
+FAIL J10 BR-15 submitting without all answers is refused:  expected "All questions are answered", got "9 questions have no answer yet."
+run: 9 of 10 steps passed in 50 s; failed: J10

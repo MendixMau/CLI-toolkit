@@ -1,0 +1,11 @@
+PASS M01 BR-12 rotation and conflict: who did the last two inspections is not offered (9.3s)
+PASS A05 BR-12 at most three inspections a day for one inspector, also when rescheduling (36.5s)
+PASS M03 BR-51 pressing Save twice plans one inspection (4.2s)
+PASS A17 BR-26 refusing an extension needs a reason (6.6s)
+PASS M05 table 5.3 a rejection after the deadline makes the action Overdue again (7.5s)
+PASS M06 BR-36 the amount with repeat and delay (4.5s)
+PASS A19 BR-37 below the threshold one approval is enough; a returned penalty is a draft again (15.2s)
+PASS M08 table 5.4 another legal officer cancels a draft when its creator has a conflict (9.5s)
+PASS M09 BR-50 an establishment somebody else saved is not overwritten (9.2s)
+PASS M10 BR-17 and BR-18 the examples of the specification (25.1s)
+more: 10 of 10 steps passed in 128 s

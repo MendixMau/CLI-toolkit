@@ -50,3 +50,18 @@ The project intake interview, a style gallery page, native microflow tests, the 
 ## Open for approval by a person
 
 Access rights per role (`(role-matrix 'Food)`, `(access-view 'Food)`) and the security warnings in `docs/progress/SECURITY.md`. No person has approved them; an agent does not approve.
+
+## Proof (24 December 2026, app started with `run/start.sh` from a copy without the repository)
+
+| Run | Result |
+|---|---|
+| Journey run 1, warm | 54 of 54 |
+| Journey run 2, after `run/start.sh --keep-data`, on the used database | 54 of 54 |
+| Broken control (one expected message changed) | failed at J10, as it must |
+| Demo data on a fresh start | 7 of 7 |
+| More rules on a fresh start | 10 of 10 |
+| Every page, 6 roles, 1280 and 390 | 12 of 12 |
+| Automatic synchronisation every 10 minutes | worked at 19:30 UTC, logged as `system` |
+| Daily processing at 02:00 UTC | not run by the clock; the same flow was run by hand |
+
+Logs: `docs/progress/journey/`. After the two journey runs only the session time in `run/start.sh` and one unit test (`TEST_Rounding`) changed; the start, the page sweep and a double-click probe were run again on the final files.

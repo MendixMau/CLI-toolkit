@@ -1,0 +1,5 @@
+PASS S-inspector-1280 every page of inspector.tomas at 1280 (10.2s)
+PASS S-inspector-390 every page of inspector.tomas at 390 (14.5s)
+PASS S-admin-1280 every page of admin.wanda at 1280 (18.1s)
+PASS S-admin-390 every page of admin.wanda at 390 (28.8s)
+sweep: 4 of 4 steps passed in 72 s

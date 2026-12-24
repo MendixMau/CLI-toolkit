@@ -45,6 +45,8 @@ mkdir -p "$DATA/files" "$DATA/database" "$DATA/tmp"; rm -rf "$PKG/app/data"; ln 
 rnd() { od -An -N18 -tx1 /dev/urandom | tr -d ' \n'; }
 export RUNTIME_ADMINUSER_PASSWORD="Aa1!$(rnd)" ADMIN_ADMINPASSWORD="Aa1!$(rnd)" RUNTIME_DEBUGGER_PASSWORD="Aa1!$(rnd)"
 export JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} -Duser.timezone=UTC"
+# A closed browser gives its place back after 2.5 minutes (trial licence: 6 sessions); a tab in the background stays signed in.
+export RUNTIME_PARAMS_SESSIONTIMEOUT=150000
 mkdir -p "$RUN/tmp"; export TMPDIR="$RUN/tmp"
 : > "$LOG"
 if command -v setsid > /dev/null 2>&1; then setsid nohup bash "$PKG/bin/start" < /dev/null >> "$LOG" 2>&1 & else nohup bash "$PKG/bin/start" < /dev/null >> "$LOG" 2>&1 & fi

@@ -4,7 +4,7 @@ time	step	fault	severity	commit
 2026-12-24T18:10:53Z	first look	Inspectors, leads and legal officers could open the checklist versions, drafts included	medium	f4919a5
 2026-12-24T18:20:32Z	journey run 1	After start, submit, hand in and other steps the page kept showing the old state until it was opened again	serious	f4919a5
 2026-12-24T18:22:27Z	journey run 2 (browser in New York)	Times were entered and shown in the time zone of the browser, not in UTC	serious	f4919a5
-2026-12-24T18:39:47Z	run contract proof from a copy	The packaged app opened no page after sign-in: the development constants setting hid the real constants	serious	pending
-2026-12-24T18:46:45Z	own review of the rules	The next-step text told an inspector that a penalty exists	medium	pending
-2026-12-24T18:46:45Z	own review of the rules	A team lead could synchronise only from a sample page	minor	pending
-2026-12-24T18:52:04Z	journey (two leads) and a two-user probe	A detail page showed old values after another user had changed the record, also when opened again	serious	pending
+2026-12-24T18:39:47Z	run contract proof from a copy	The packaged app opened no page after sign-in: the development constants setting hid the real constants	serious	544efad
+2026-12-24T18:46:45Z	own review of the rules	The next-step text told an inspector that a penalty exists	medium	544efad
+2026-12-24T18:46:45Z	own review of the rules	A team lead could synchronise only from a sample page	minor	544efad
+2026-12-24T18:52:04Z	journey (two leads) and a two-user probe	A detail page showed old values after another user had changed the record, also when opened again	serious	544efad

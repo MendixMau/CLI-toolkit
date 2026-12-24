@@ -9,3 +9,14 @@ start	end	step	note
 2026-12-24T18:00:24Z	2026-12-24T18:08:58Z	rows 07-08 pages	35 pages, page flows, menu, home pages
 2026-12-24T18:17:31Z	2026-12-24T18:17:59Z	journey demo	first run
 2026-12-24T18:37:30Z	2026-12-24T18:39:20Z	journey demo	against the copy started with run/start.sh
+2026-12-24T19:08:22Z	2026-12-24T19:09:46Z	run contract: start	fresh copy, build and demo data, exit 0
+2026-12-24T19:09:46Z	2026-12-24T19:10:12Z	journey demo	copy, exit 0
+2026-12-24T19:10:12Z	2026-12-24T19:14:50Z	journey run 1 (warm)	copy, exit 0
+2026-12-24T19:14:50Z	2026-12-24T19:15:00Z	run contract: restart	--keep-data, exit 0
+2026-12-24T19:15:00Z	2026-12-24T19:19:40Z	journey run 2 (cold, used database)	copy, exit 0
+2026-12-24T19:19:40Z	2026-12-24T19:20:30Z	broken control	must fail at J10, exit 1
+2026-12-24T19:20:30Z	2026-12-24T19:20:47Z	run contract: fresh start	without build, exit 0
+2026-12-24T19:20:47Z	2026-12-24T19:22:56Z	journey more	copy, fresh, exit 0
+2026-12-24T19:23:40Z	2026-12-24T19:31:01Z	automatic synchronisation	scheduled event at 19:30 UTC recorded the result as system
+2026-12-24T19:31:04Z	2026-12-24T19:32:40Z	run contract: final copy	fresh copy, build and start
+2026-12-24T19:32:40Z	2026-12-24T19:42:55Z	look and hand-over	112 screenshots, 25 use case documents, must-haves, security overview
