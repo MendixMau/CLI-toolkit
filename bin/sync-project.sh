@@ -1588,8 +1588,8 @@ if [ "$WIRED" -eq 1 ] && [ -x "$SCRIPT_DIR/install-harness-permissions.sh" ]; th
          "$SCRIPT_DIR/install-harness-permissions.sh $PROJECT_DIR"
     echo "$_PERM_OUT" | sed 's/^/   /'
   fi
-  # The hooks: SessionStart session-check, Stop and Notification ask-check (the look hook is no longer installed:
-  # install-claude-permissions.sh header).
+  # The hooks: SessionStart session-check, PreToolUse stage-guard, Stop and Notification ask-check (the look hook is no
+  # longer installed: install-claude-permissions.sh header).
   #
   # This is the one place sync writes .claude/settings.json, so it is narrow: it repairs only a
   # project that installed the permission profile before (install-claude-permissions.sh
@@ -1598,17 +1598,21 @@ if [ "$WIRED" -eq 1 ] && [ -x "$SCRIPT_DIR/install-harness-permissions.sh" ]; th
   # silences doctor). Racing a live session: the write is one small file written once, and only
   # when a hook line is missing, i.e. at most once per project.
   _HOOKS_CMD="$SCRIPT_DIR/install-claude-permissions.sh $PROJECT_DIR --hooks-only"
+  # A project that switched the stage guard off hears nothing about it (the test in project-bin/stage-guard.sh).
+  _SG=", stage-guard"; _SG_WHY=", and 'git add -A' or a commit without paths can take another session's work along (to do without that one: a line in PROJECT.md, Stage guard: off, <reason>)"
+  _SG_NEW=" New: stage-guard refuses git add -A, git commit -a and a commit without paths that takes files another session staged; to switch that one off, a line in PROJECT.md: Stage guard: off, <reason>."
+  if grep -qsiE '^[-*>[:space:]]*Stage guard\**:[*[:space:]]*off([^[:alnum:]]|$)' "$PROJECT_DIR/PROJECT.md"; then _SG=""; _SG_WHY=""; _SG_NEW=""; fi
   if [ -x "$SCRIPT_DIR/install-claude-permissions.sh" ] && [ ! -f "$PROJECT_DIR/.mxtk/no-hook-repair" ] \
      && ! "$SCRIPT_DIR/install-claude-permissions.sh" "$PROJECT_DIR" --hooks-only --check >/dev/null 2>&1; then
     if ! "$SCRIPT_DIR/install-claude-permissions.sh" "$PROJECT_DIR" --consent-check >/dev/null 2>&1; then
-      warn "the project's .claude/settings.json lacks one of the toolkit's hooks (session-check, ask-check), and this project has not installed the permission profile, so sync did not add them. Without them a question asked in prose is not caught. To add just the hooks:" \
+      warn "the project's .claude/settings.json lacks one of the toolkit's hooks (session-check$_SG, ask-check), and this project has not installed the permission profile, so sync did not add them. Without them a question asked in prose is not caught$_SG_WHY. To add just the hooks:" \
            "$_HOOKS_CMD" \
            "(to stop this warning: touch $PROJECT_DIR/.mxtk/no-hook-repair)"
     elif [ "$DRY_RUN" -eq 1 ]; then
-      echo "Would add: Claude Code hooks (session-check, ask-check) to .claude/settings.json"
+      echo "Would add: Claude Code hooks (session-check$_SG, ask-check) to .claude/settings.json"
       CHANGES=$((CHANGES + 1))
     elif "$SCRIPT_DIR/install-claude-permissions.sh" "$PROJECT_DIR" --hooks-only >/dev/null 2>&1; then
-      echo "Added: Claude Code hooks (session-check, ask-check) to .claude/settings.json (one or more were missing). ask-check holds a turn once when it asks you something in prose instead of with clickable options. Opt out: touch $PROJECT_DIR/.mxtk/no-hook-repair"
+      echo "Added: Claude Code hooks (session-check$_SG, ask-check) to .claude/settings.json (one or more were missing).$_SG_NEW ask-check holds a turn once when it asks you something in prose instead of with clickable options. No hooks at all: touch $PROJECT_DIR/.mxtk/no-hook-repair"
       CHANGES=$((CHANGES + 1))
     else
       warn "could not add the Claude Code hooks to $PROJECT_DIR/.claude/settings.json (hand-formatted or invalid JSON; it was not touched). Add the hook lines yourself, or run:" \
