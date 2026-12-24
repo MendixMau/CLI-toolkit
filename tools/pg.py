@@ -3,7 +3,7 @@ import re,os
 DG='com.mendix.widget.web.datagrid.Datagrid'
 class Page:
     def __init__(s,qn,folder,title,params=(),roles=(),popup=False,url=None):
-        s.qn,s.folder,s.title,s.params,s.roles,s.popup,s.url=qn,folder,title,params,roles,popup,url; s.m=qn.split('.')[0]; s.post=[]; s.n=0; s.body=[]; s.used=set(); s.grids=[]
+        s.qn,s.folder,s.title,s.params,s.roles,s.popup,s.url=qn,folder,title,params,roles,popup,url; s.m=qn.split('.')[0]; s.post=[]; s.n=0; s.body=[]; s.used=set()
     def nm(s,base):
         b=re.sub(r'\W+',' ',base).title().replace(' ','') or 'W'; b=b[0].lower()+b[1:40]; n=b; i=2
         while n in s.used: n=f'{b}{i}'; i+=1
@@ -35,7 +35,7 @@ class Page:
         """returns a holder container; cols: (header, attr|path tuple|'=expr', opts)"""
         g=name or s.nm('grid '+ent.split('.')[-1]); h=g+'Holder'; m=ent.split('.')[0]
         q=lambda a:a if a.count('.')>1 else f'{ent}.{a}'
-        s.grids.append((g,[c[0] for c in cols],bool(buttons)))
+        if os.environ.get('GRIDCSS'): gridcss(s,g,[c[0] for c in cols])
         S=''.join(f" '(sort {q(a.split()[0])}{' descending' if a.endswith(' desc') else ''})" for a in sort)
         o=[f"(define {g} (add-pluggable-widget! (widget '{s.qn} '{h}) \"{DG}\" '{g}))",
            f'(set-widget-value! {g} "datasource" {ds or f"(database-source {chr(39)}{ent} {chr(34)}{esc(xpath)}{chr(34)}{S})"})',f'(set-widget-value! {g} "pageSize" "{size}")']
@@ -75,7 +75,6 @@ class Page:
             o.append(f'(define {f} (add-pluggable-widget! {g}fp "com.mendix.widget.web.datagriddropdownfilter.DatagridDropdownFilter" \'{f}))\n(set-widget-value! {f} "attrChoice" "linked")\n(set-widget-value! {f} "attr" \'{q(a)})\n(set-widget-value! {f} "emptyOptionCaption" "{cap}: any")\n(set-widget-value! {f} "emptySelectionCaption" "{cap}: any")')
         pf=s.qn.split('.')[1]+'-'; s.post.append(re.sub(r"(?<!['\w-])(?<!list-row )"+g+r'(c\d+|cb|fp|Search|\w*Filter)?\b(?!Holder)',lambda m:pf+m[0],'\n'.join(o))); return f'(container {h} (class "sp-grid"))'
     def out(s,*body):
-        if os.environ.get('GRIDCSS'): gridcss(s)
         lay='Atlas_Core.PopupLayout' if s.popup else 'AppShell.App_Layout'
         r=f"(put-page! '{s.m} \"{s.folder}\" '{s.qn} '(page {s.qn} (layout {lay})"+''.join(f' (parameter {a} {b})' for a,b in s.params)+f' (title "{s.title}")\n (placeholder Main (container pageRoot (class "sp-page{" sp-popup" if s.popup else " sp-on-"+menu_of(s.qn)+" sp-p-"+s.qn.split(".")[1]}")\n'+'\n'.join(body)+'))))\n'
         r+='\n'.join(s.post)+f"\n(for-each (lambda (d) (transform! d (lambda (x) (with x 'labelWidth 0)))) (select '{s.qn} (selector Pages$Page (descendant Pages$DataView))))\n"
@@ -85,12 +84,10 @@ class Page:
         return r
 MENU={'Establishment':'establishments','Conflict':'conflicts','Holiday':'holidays','Admin':'settings','Audit':'audit-trail','Inspection':'inspections','Sample':'inspections','LabLog':'laboratory','Action':'actions','Checklist':'checklists','MyEstablishments':'my-establishments','Penalty':'penalties','DailyProcessing':'daily-processing','Dashboard':'dashboard','Home':'start'}
 def menu_of(q): return MENU.get(q.split('.')[1].split('_')[0],'none')
-def gridcss(s):
+def gridcss(s,g,hs):
     """the heading of each column stands before its value when a table is drawn as cards on a phone"""
-    pf='.sp-p-'+s.qn.split('.')[1]
     with open(os.environ['GRIDCSS'],'a') as f:
-        for g,hs,_ in s.grids:
-            for i,h in enumerate(hs,1): f.write(f'  {pf} .mx-name-{g} .td:nth-child({i})::before {{ content: "{h}"; }}\n')
+        for i,h in enumerate(hs,1): f.write(f'  .sp-p-{s.qn.split(".")[1]} .mx-name-{g} .td:nth-child({i})::before {{ content: "{h}"; }}\n')
 def pa(o,k,a): return f'(path-attr! {o} "{k}" \'('+' '.join(f'({a[i]} {a[i+1]})' for i in range(0,len(a)-1,2))+f') \'{a[-1]})'
 def esc(x): 
     import flow

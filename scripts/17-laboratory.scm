@@ -44,8 +44,8 @@
 (put-flow! 'Inspections "Laboratory" 'Inspections.ACT_Sample_New
   '(microflow Inspections.ACT_Sample_New
     (parameter Inspection Inspections.Inspection)
-    (1 call Core.SUB_FormToken (result Tk))
-    (2 create F Inspections.SampleForm (set Inspections.SampleForm.Title "'Add sample'") (set Inspections.SampleForm.Token "$Tk") (set Inspections.SampleForm.TakenAt "[%CurrentDateTime%]") (set Inspections.SampleForm_Inspection "$Inspection"))
+    (1 call Core.SUB_FormId (result Tk))
+    (2 create F Inspections.SampleForm (set Inspections.SampleForm.Title "'Add sample'") (set Inspections.SampleForm.FormId "$Tk") (set Inspections.SampleForm.TakenAt "[%CurrentDateTime%]") (set Inspections.SampleForm_Inspection "$Inspection"))
     (3 show-page Inspections.Sample_Edit (Form "$F"))
     (4 end)))
 (set-allowed-roles! 'Inspections.ACT_Sample_New '(Inspections.Inspector))
@@ -91,7 +91,7 @@
     (29 end)
     (26 merge)
     (31 decision "$S0 = empty" (true 32) (false 41))
-    (32 call Core.SUB_FormOnce (Token "$Form/Token") (result Once))
+    (32 call Core.SUB_FormOnce (FormId "$Form/FormId") (result Once))
     (34 decision "not($Once)" (true 35) (false 33))
     (35 call Core.SUB_SayChanged)
     (36 end)

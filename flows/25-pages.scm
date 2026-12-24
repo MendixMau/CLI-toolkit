@@ -31,7 +31,7 @@
 (define Penalty_Overview-penaltyGridfp (widget-value Penalty_Overview-penaltyGrid "filtersPlaceholder"))
 (define Penalty_Overview-penaltyGridSearch (add-pluggable-widget! Penalty_Overview-penaltyGridfp "com.mendix.widget.web.datagridtextfilter.DatagridTextFilter" 'penaltyGridSearch))
 (set-widget-value! Penalty_Overview-penaltyGridSearch "attrChoice" "linked")
-(set-widget-value! Penalty_Overview-penaltyGridSearch "placeholder" "Search number or establishment")
+(set-widget-value! Penalty_Overview-penaltyGridSearch "placeholder" "Number or establishment")
 (set-widget-value! (add-widget-object! (widget-value Penalty_Overview-penaltyGridSearch "attributes")) "attribute" 'Inspections.Penalty.Number)
 (path-attr! (add-widget-object! (widget-value Penalty_Overview-penaltyGridSearch "attributes")) "attribute" '((Inspections.Penalty_Inspection Inspections.Inspection) (Inspections.Inspection_Establishment Core.Establishment)) 'Core.Establishment.Name)
 (define Penalty_Overview-penaltyGridStateFilter (add-pluggable-widget! Penalty_Overview-penaltyGridfp "com.mendix.widget.web.datagriddropdownfilter.DatagridDropdownFilter" 'penaltyGridStateFilter))

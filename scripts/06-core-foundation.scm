@@ -164,22 +164,22 @@
     (20 end "$MyDistrict != empty and $MyDistrict = $ItsDistrict")
     (16 merge)
     (21 end "true")))
-(put-flow! 'Core "Foundation" 'Core.SUB_FormToken
-  '(microflow Core.SUB_FormToken
+(put-flow! 'Core "Foundation" 'Core.SUB_FormId
+  '(microflow Core.SUB_FormId
     (returns String)
     (1 end "formatDateTimeUTC([%CurrentDateTime%], 'yyyyMMddHHmmssSSS') + ' ' + (if $currentUser = empty then 'system' else $currentUser/Name)")))
 (put-flow! 'Core "Foundation" 'Core.SUB_FormOnce
   '(microflow Core.SUB_FormOnce
-    (parameter Token String)
+    (parameter FormId String)
     (returns Boolean)
-    (2 decision "$Token = empty or $Token = ''" (true 3) (false 1))
+    (2 decision "$FormId = empty or $FormId = ''" (true 3) (false 1))
     (3 end "false")
     (1 merge)
-    (4 retrieve Old (from Core.UsedForm) (where "[Token = $Token]") (first))
+    (4 retrieve Old (from Core.UsedForm) (where "[FormId = $FormId]") (first))
     (6 decision "$Old != empty" (true 7) (false 5))
     (7 end "false")
     (5 merge)
-    (8 create U Core.UsedForm (set Core.UsedForm.Token "$Token") (commit))
+    (8 create U Core.UsedForm (set Core.UsedForm.FormId "$FormId") (commit))
     (9 end "true")))
 (put-flow! 'Core "Foundation" 'Core.SUB_SayChanged
   '(microflow Core.SUB_SayChanged

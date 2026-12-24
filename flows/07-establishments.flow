@@ -8,8 +8,8 @@ flow DS_EstablishmentFlags(Establishment Core.Establishment) : Core.PageFlags
   return $F
 flow ACT_Establishment_New()
   roles Lead
-  call Tk = Core.SUB_FormToken
-  create F = Core.EstablishmentForm Title='New establishment'; Token=$Tk
+  call Tk = Core.SUB_FormId
+  create F = Core.EstablishmentForm Title='New establishment'; FormId=$Tk
   show-page Core.Establishment_Edit (Form "$F")
 flow ACT_Establishment_Change(Establishment Core.Establishment)
   roles Lead
@@ -49,7 +49,7 @@ flow ACT_Establishment_Save(Form Core.EstablishmentForm)
     if $Me = empty or $Me/Role != #Role.Lead
       call Core.SUB_SayChanged
       return
-    call Once = Core.SUB_FormOnce Token=$Form/Token
+    call Once = Core.SUB_FormOnce FormId=$Form/FormId
     if not($Once)
       call Core.SUB_SayChanged
       return
@@ -72,8 +72,8 @@ flow ACT_Establishment_Save(Form Core.EstablishmentForm)
   close-page
 flow ACT_ContactLink_New(Establishment Core.Establishment)
   roles Admin
-  call Tk = Core.SUB_FormToken
-  create F = Core.ContactLinkForm Token=$Tk; EstablishmentLabel=$Establishment/Label; ContactLinkForm_Establishment=$Establishment
+  call Tk = Core.SUB_FormId
+  create F = Core.ContactLinkForm FormId=$Tk; EstablishmentLabel=$Establishment/Label; ContactLinkForm_Establishment=$Establishment
   show-page Core.ContactLink_Edit (Form "$F")
 flow ACT_ContactLink_Save(Form Core.ContactLinkForm)
   roles Admin
@@ -91,7 +91,7 @@ flow ACT_ContactLink_Save(Form Core.ContactLinkForm)
   if $Old != empty
     field Form ContactLinkForm_Contact "This contact is linked to this establishment already."
     return
-  call Once = Core.SUB_FormOnce Token=$Form/Token
+  call Once = Core.SUB_FormOnce FormId=$Form/FormId
   if not($Once)
     call Core.SUB_SayChanged
     return

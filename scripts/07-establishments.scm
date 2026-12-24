@@ -19,8 +19,8 @@
 (set-allowed-roles! 'Core.DS_EstablishmentFlags '(Core.Inspector Core.Lead Core.Legal Core.Contact Core.Auditor Core.Admin))
 (put-flow! 'Core "Establishments" 'Core.ACT_Establishment_New
   '(microflow Core.ACT_Establishment_New
-    (1 call Core.SUB_FormToken (result Tk))
-    (2 create F Core.EstablishmentForm (set Core.EstablishmentForm.Title "'New establishment'") (set Core.EstablishmentForm.Token "$Tk"))
+    (1 call Core.SUB_FormId (result Tk))
+    (2 create F Core.EstablishmentForm (set Core.EstablishmentForm.Title "'New establishment'") (set Core.EstablishmentForm.FormId "$Tk"))
     (3 show-page Core.Establishment_Edit (Form "$F"))
     (4 end)))
 (set-allowed-roles! 'Core.ACT_Establishment_New '(Core.Lead))
@@ -74,7 +74,7 @@
     (34 call Core.SUB_SayChanged)
     (35 end)
     (32 merge)
-    (36 call Core.SUB_FormOnce (Token "$Form/Token") (result Once))
+    (36 call Core.SUB_FormOnce (FormId "$Form/FormId") (result Once))
     (38 decision "not($Once)" (true 39) (false 37))
     (39 call Core.SUB_SayChanged)
     (40 end)
@@ -103,8 +103,8 @@
 (put-flow! 'Core "Establishments" 'Core.ACT_ContactLink_New
   '(microflow Core.ACT_ContactLink_New
     (parameter Establishment Core.Establishment)
-    (1 call Core.SUB_FormToken (result Tk))
-    (2 create F Core.ContactLinkForm (set Core.ContactLinkForm.Token "$Tk") (set Core.ContactLinkForm.EstablishmentLabel "$Establishment/Label") (set Core.ContactLinkForm_Establishment "$Establishment"))
+    (1 call Core.SUB_FormId (result Tk))
+    (2 create F Core.ContactLinkForm (set Core.ContactLinkForm.FormId "$Tk") (set Core.ContactLinkForm.EstablishmentLabel "$Establishment/Label") (set Core.ContactLinkForm_Establishment "$Establishment"))
     (3 show-page Core.ContactLink_Edit (Form "$F"))
     (4 end)))
 (set-allowed-roles! 'Core.ACT_ContactLink_New '(Core.Admin))
@@ -128,7 +128,7 @@
     (16 feedback Form Core.ContactLinkForm_Contact "This contact is linked to this establishment already.")
     (17 end)
     (14 merge)
-    (18 call Core.SUB_FormOnce (Token "$Form/Token") (result Once))
+    (18 call Core.SUB_FormOnce (FormId "$Form/FormId") (result Once))
     (20 decision "not($Once)" (true 21) (false 19))
     (21 call Core.SUB_SayChanged)
     (22 end)

@@ -10,3 +10,6 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-24T18:59:45Z	journey T-05	the date entry of a holiday refused yyyy-MM-dd and expected m/d/yyyy: the page missed an earlier fix	serious	678fec1
 2026-12-24T19:25:39Z	run contract proof	start.sh did not find JDK 25 when JAVA_TOOL_OPTIONS is set	serious	76da2db
 2026-12-24T19:35:15Z	integrity pack design	a create form sent a second time (Back button, replay) made a second record (BR-51)	medium	pending
+2026-12-24T20:13:49Z	LOOK round 2	phone cards of inspections and penalties inside other pages had no headings	medium	pending
+2026-12-24T20:13:49Z	LOOK round 1	tables cut off on a phone, buttons and states out of view	medium	pending
+2026-12-24T20:13:49Z	LOOK round 1	a sentence read 'a Home-second approval'	minor	pending

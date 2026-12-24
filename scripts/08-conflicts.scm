@@ -9,8 +9,8 @@
     (select (widget-value obj key) (selector CustomWidgets$WidgetValue (part attributeRef)))))
 (put-flow! 'Core "Conflicts" 'Core.ACT_Conflict_New
   '(microflow Core.ACT_Conflict_New
-    (1 call Core.SUB_FormToken (result Tk))
-    (2 create F Core.ConflictForm (set Core.ConflictForm.Reason "''") (set Core.ConflictForm.Token "$Tk"))
+    (1 call Core.SUB_FormId (result Tk))
+    (2 create F Core.ConflictForm (set Core.ConflictForm.Reason "''") (set Core.ConflictForm.FormId "$Tk"))
     (3 show-page Core.Conflict_Declare (Form "$F"))
     (4 end)))
 (set-allowed-roles! 'Core.ACT_Conflict_New '(Core.Inspector Core.Lead Core.Legal))
@@ -55,7 +55,7 @@
     (37 feedback Form Core.ConflictForm_Establishment "{1}" "'Your inspection ' + $Busy/Number + ' here is ' + getCaption($Busy/State) + '. A team lead must cancel it, or it must be approved, before you can declare a conflict.'")
     (38 end)
     (35 merge)
-    (39 call Core.SUB_FormOnce (Token "$Form/Token") (result Once))
+    (39 call Core.SUB_FormOnce (FormId "$Form/FormId") (result Once))
     (41 decision "not($Once)" (true 42) (false 40))
     (42 call Core.SUB_SayChanged)
     (43 end)

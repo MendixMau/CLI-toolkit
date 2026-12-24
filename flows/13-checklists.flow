@@ -66,8 +66,8 @@ flow ACT_Checklist_Activate(ChecklistVersion Inspections.ChecklistVersion)
 flow ACT_Question_New(ChecklistVersion Inspections.ChecklistVersion)
   roles Admin
   db Last = Inspections.Question[Inspections.Question_ChecklistVersion = $ChecklistVersion] first sort SortOrder desc
-  call Tk = Core.SUB_FormToken
-  create F = Inspections.QuestionForm Title='New question'; Token=$Tk; SortOrder=if $Last = empty then 1 else $Last/SortOrder + 1; QuestionForm_ChecklistVersion=$ChecklistVersion
+  call Tk = Core.SUB_FormId
+  create F = Inspections.QuestionForm Title='New question'; FormId=$Tk; SortOrder=if $Last = empty then 1 else $Last/SortOrder + 1; QuestionForm_ChecklistVersion=$ChecklistVersion
   show-page Inspections.Question_Edit (Form "$F")
 flow ACT_Question_Change(Question Inspections.Question)
   roles Admin
@@ -118,7 +118,7 @@ flow ACT_Question_Save(Form Inspections.QuestionForm)
     field Form Code "Another question of this version has this code."
     return
   if $Q0 = empty
-    call Once = Core.SUB_FormOnce Token=$Form/Token
+    call Once = Core.SUB_FormOnce FormId=$Form/FormId
     if not($Once)
       call Core.SUB_SayChanged
       return

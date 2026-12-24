@@ -4,7 +4,7 @@ IN=(I+'Penalty_Inspection',IE,I+'Inspection_Establishment','Core.Establishment',
 R=['Lead','Legal','Contact','Auditor']
 p=Page(X+'Penalty_Overview','Penalties','Penalties',roles=R,url='penalties')
 o+=p.out(p.c('sp-head',p.c('sp-titles',p.t('Penalties',mode='h1',name='heading'),p.t('Newest number first. The amount is the amount due once a penalty is approved.',cls='sp-sub'))),
- p.c('sp-card',p.grid(P_,[('Number','Number'),('Establishment',IN,'w2'),('State','State','badge'),('Amount (EUR)','AmountShown','right'),('Due date','DueDate','date')],sort=['Number desc'],click=click(X+'Penalty_View',Penalty='@ROW'),empty='No penalty matches.',search=('Search number or establishment',['Number',IN]),drops=[('State','State')],name='penaltyGrid')))
+ p.c('sp-card',p.grid(P_,[('Number','Number'),('Establishment',IN,'w2'),('State','State','badge'),('Amount (EUR)','AmountShown','right'),('Due date','DueDate','date')],sort=['Number desc'],click=click(X+'Penalty_View',Penalty='@ROW'),empty='No penalty matches.',search=('Number or establishment',['Number',IN]),drops=[('State','State')],name='penaltyGrid')))
 p=Page(X+'Penalty_View','Penalties','Penalty',[('Penalty',P_)],R); A=PP('Penalty')
 def b(cap,flow,v,style='default',to=['Legal']): return p.btn(cap,mf(X+flow,Penalty=A),style,vis='$currentObject/'+v,to=to)
 nxt=p.c('sp-next',p.c('sp-nexttext',p.t('{1}',"if $currentObject/NextTitle = empty then '' else $currentObject/NextTitle",cls='sp-nexttitle',name='nextTitle'),p.t('{1}',"if $currentObject/NextDetail = empty then '' else $currentObject/NextDetail",cls='sp-sub',name='nextDetail')),

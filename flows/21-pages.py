@@ -9,7 +9,7 @@ def nextbox(p,*btns): return p.c('sp-next',p.c('sp-nexttext',p.t('{1}',"if $curr
 # --- inspections list
 p=Page(I+'Inspection_Overview','Planning','Inspections',roles=NOC,url='inspections')
 o+=p.out(p.c('sp-head',p.c('sp-titles',p.t('Inspections',mode='h1',name='heading'),p.t('Every inspection you may see, newest number first',cls='sp-sub')),p.c('sp-bar',p.btn('Plan inspection',mf(I+'ACT_Plan_New'),'primary',to=['Lead']),p.c('sp-export',name='exportHolder'))),
- p.c('sp-card',p.grid(IE,[('Number','Number'),('Establishment',EN_,'w2'),('Type','InspectionType'),('State','State','badge'),('Planned','PlannedDate','date'),('Inspector','InspectorName'),('Final score','ScoreText','right'),('Rating','Rating','badge')],sort=['Number desc'],click=click(I+'Inspection_View',Inspection='@ROW'),empty='No inspection matches.',search=('Search number or establishment',['Number',EN_]),drops=[('State','State')],name='inspectionGrid')))
+ p.c('sp-card',p.grid(IE,[('Number','Number'),('Establishment',EN_,'w2'),('Type','InspectionType'),('State','State','badge'),('Planned','PlannedDate','date'),('Inspector','InspectorName'),('Final score','ScoreText','right'),('Rating','Rating','badge')],sort=['Number desc'],click=click(I+'Inspection_View',Inspection='@ROW'),empty='No inspection matches.',search=('Number or establishment',['Number',EN_]),drops=[('State','State')],name='inspectionGrid')))
 o+=f'''(define inspf (add-pluggable-widget! (widget-value (widget '{I}Inspection_Overview 'inspectionGrid) "filtersPlaceholder") "com.mendix.widget.web.datagridtextfilter.DatagridTextFilter" 'inspectorFilter))
 (set-widget-value! inspf "attrChoice" "linked")
 (set-widget-value! inspf "placeholder" "Inspector")
@@ -77,7 +77,7 @@ o+=p.out(p.c('sp-head',p.c('sp-titles',p.t('Laboratory',mode='h1',name='heading'
 IN=(I+'CorrectiveAction_Inspection',IE,I+'Inspection_Establishment','Core.Establishment','Core.Establishment.Name')
 p=Page(I+'Action_Overview','Actions','Corrective actions',roles=ALLI,url='actions')
 o+=p.out(p.c('sp-head',p.c('sp-titles',p.t('Corrective actions',mode='h1',name='heading'),p.t('Earliest deadline first',cls='sp-sub'))),
- p.c('sp-card',p.grid(I+'CorrectiveAction',[('Number','Number'),('Establishment',IN,'w2'),('Description','Description','w2'),('Severity','Severity','badge'),('Deadline','Deadline','date'),('State','State','badge')],sort=['Deadline','Number'],click=click(I+'Action_View',CorrectiveAction='@ROW'),empty='No corrective action matches.',search=('Search number or establishment',['Number',IN]),drops=[('State','State'),('Severity','Severity')],name='actionGrid')))
+ p.c('sp-card',p.grid(I+'CorrectiveAction',[('Number','Number'),('Establishment',IN,'w2'),('Description','Description','w2'),('Severity','Severity','badge'),('Deadline','Deadline','date'),('State','State','badge')],sort=['Deadline','Number'],click=click(I+'Action_View',CorrectiveAction='@ROW'),empty='No corrective action matches.',search=('Number or establishment',['Number',IN]),drops=[('State','State'),('Severity','Severity')],name='actionGrid')))
 p=Page(I+'Action_View','Actions','Corrective action',[('CorrectiveAction',I+'CorrectiveAction')],ALLI); AP=PP('CorrectiveAction')
 o+=p.out(p.dv(mfs(I+'DS_CorrectiveAction_Now',CorrectiveAction=PP('CorrectiveAction')),
  p.c('sp-head',p.c('sp-titles',p.btn('Back',CLOSE,cls='sp-back'),p.t('{1} {2}',TX('Number'),TX('Description'),mode='h1',name='heading'),p.t('Inspection {1}, {2}',f'$currentObject/{I}CorrectiveAction_Inspection/{IE}/Number',f'$currentObject/{I}CorrectiveAction_Inspection/{IE}/{I}Inspection_Establishment/Core.Establishment/Name',cls='sp-sub')),p.badge('State')),
@@ -87,7 +87,7 @@ o+=p.out(p.dv(mfs(I+'DS_CorrectiveAction_Now',CorrectiveAction=PP('CorrectiveAct
  p.c('sp-card',p.kv(('Severity','@Severity'),('Deadline',D('Deadline'))),p.kv(('Completion note',TX('CompletionNote'),'$currentObject/CompletionNote != empty'),('Last rejection reason',TX('LastRejectionReason'),'$currentObject/LastRejectionReason != empty'),cls='sp-kvwide')),name='actionData'))
 X=I+'ExtensionForm.'
 p=Page(I+'Extension_Ask','Extensions','Ask for an extension',[('Form',I+'ExtensionForm')],['Contact'],popup=True)
-o+=p.out(p.dv(pp(('Form',I+'ExtensionForm')),p.t('{1}',TX('Hint'),cls='sp-sub'),f'(date-picker deadlineBox {X}RequestedDeadline "New deadline")',f'(text-area reasonBox {X}Reason "Reason")',foot=[p.btn('Send request',mf(I+'ACT_Extension_Send',Form=PP('Form')),'primary'),p.btn('Cancel',CLOSE)]))
+o+=p.out(p.dv(pp(('Form',I+'ExtensionForm')),p.t('Ask for an extension',mode='h2',name='heading'),p.t('{1}',TX('Hint'),cls='sp-sub'),f'(date-picker deadlineBox {X}RequestedDeadline "New deadline")',f'(text-area reasonBox {X}Reason "Reason")',foot=[p.btn('Send request',mf(I+'ACT_Extension_Send',Form=PP('Form')),'primary'),p.btn('Cancel',CLOSE)]))
 # --- checklists
 p=Page(I+'Checklist_Overview','Checklists','Checklists',roles=['Auditor','Admin'],url='checklists')
 o+=p.out(p.c('sp-head',p.c('sp-titles',p.t('Checklist versions',mode='h1',name='heading'),p.t('One version is active; at most one is a draft.',cls='sp-sub'))),

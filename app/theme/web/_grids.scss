@@ -44,6 +44,13 @@
   .sp-p-Establishment_Overview .mx-name-establishmentGrid .td:nth-child(6)::before { content: "Next due date"; }
   .sp-p-Establishment_View .mx-name-contactGrid .td:nth-child(1)::before { content: "Contact"; }
   .sp-p-Establishment_View .mx-name-contactGrid .td:nth-child(2)::before { content: "User name"; }
+  .sp-p-Establishment_View .mx-name-inspections .td:nth-child(1)::before { content: "Number"; }
+  .sp-p-Establishment_View .mx-name-inspections .td:nth-child(2)::before { content: "Type"; }
+  .sp-p-Establishment_View .mx-name-inspections .td:nth-child(3)::before { content: "State"; }
+  .sp-p-Establishment_View .mx-name-inspections .td:nth-child(4)::before { content: "Planned"; }
+  .sp-p-Establishment_View .mx-name-inspections .td:nth-child(5)::before { content: "Inspection date"; }
+  .sp-p-Establishment_View .mx-name-inspections .td:nth-child(6)::before { content: "Final score"; }
+  .sp-p-Establishment_View .mx-name-inspections .td:nth-child(7)::before { content: "Rating"; }
   .sp-p-Holiday_Overview .mx-name-holidayGrid .td:nth-child(1)::before { content: "Date"; }
   .sp-p-Holiday_Overview .mx-name-holidayGrid .td:nth-child(2)::before { content: "Name"; }
   .sp-p-Home .mx-name-drafts .td:nth-child(1)::before { content: "Number"; }
@@ -95,6 +102,10 @@
   .sp-p-Inspection_View .mx-name-actionGrid .td:nth-child(3)::before { content: "Severity"; }
   .sp-p-Inspection_View .mx-name-actionGrid .td:nth-child(4)::before { content: "Deadline"; }
   .sp-p-Inspection_View .mx-name-actionGrid .td:nth-child(5)::before { content: "State"; }
+  .sp-p-Inspection_View .mx-name-penalty .td:nth-child(1)::before { content: "Number"; }
+  .sp-p-Inspection_View .mx-name-penalty .td:nth-child(2)::before { content: "State"; }
+  .sp-p-Inspection_View .mx-name-penalty .td:nth-child(3)::before { content: "Amount (EUR)"; }
+  .sp-p-Inspection_View .mx-name-penalty .td:nth-child(4)::before { content: "Due date"; }
   .sp-p-Inspection_View .mx-name-sampleGrid .td:nth-child(1)::before { content: "Number"; }
   .sp-p-Inspection_View .mx-name-sampleGrid .td:nth-child(2)::before { content: "Product"; }
   .sp-p-Inspection_View .mx-name-sampleGrid .td:nth-child(3)::before { content: "Test"; }

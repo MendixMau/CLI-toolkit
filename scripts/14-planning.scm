@@ -98,8 +98,8 @@
 (put-flow! 'Inspections "Planning" 'Inspections.ACT_Plan_New
   '(microflow Inspections.ACT_Plan_New
     (1 call Core.SUB_Today (result T))
-    (2 call Core.SUB_FormToken (result Tk))
-    (3 create F Inspections.PlanForm (set Inspections.PlanForm.Title "'Plan inspection'") (set Inspections.PlanForm.Token "$Tk") (set Inspections.PlanForm.IsNew "true") (set Inspections.PlanForm.PlannedDate "$T"))
+    (2 call Core.SUB_FormId (result Tk))
+    (3 create F Inspections.PlanForm (set Inspections.PlanForm.Title "'Plan inspection'") (set Inspections.PlanForm.FormId "$Tk") (set Inspections.PlanForm.IsNew "true") (set Inspections.PlanForm.PlannedDate "$T"))
     (4 show-page Inspections.Inspection_Plan (Form "$F"))
     (5 end)))
 (set-allowed-roles! 'Inspections.ACT_Plan_New '(Inspections.Lead))
@@ -107,8 +107,8 @@
   '(microflow Inspections.ACT_Plan_ForEstablishment
     (parameter Establishment Core.Establishment)
     (1 call Core.SUB_Today (result T))
-    (2 call Core.SUB_FormToken (result Tk))
-    (3 create F Inspections.PlanForm (set Inspections.PlanForm.Title "'Plan inspection'") (set Inspections.PlanForm.Token "$Tk") (set Inspections.PlanForm.IsNew "true") (set Inspections.PlanForm.PlannedDate "$T") (set Inspections.PlanForm_Establishment "$Establishment"))
+    (2 call Core.SUB_FormId (result Tk))
+    (3 create F Inspections.PlanForm (set Inspections.PlanForm.Title "'Plan inspection'") (set Inspections.PlanForm.FormId "$Tk") (set Inspections.PlanForm.IsNew "true") (set Inspections.PlanForm.PlannedDate "$T") (set Inspections.PlanForm_Establishment "$Establishment"))
     (4 show-page Inspections.Inspection_Plan (Form "$F"))
     (5 end)))
 (set-allowed-roles! 'Inspections.ACT_Plan_ForEstablishment '(Inspections.Lead))
@@ -169,7 +169,7 @@
     (39 end)
     (36 merge (goto 33))
     (33 merge)
-    (40 call Core.SUB_FormOnce (Token "$Form/Token") (result Once))
+    (40 call Core.SUB_FormOnce (FormId "$Form/FormId") (result Once))
     (42 decision "not($Once)" (true 43) (false 41))
     (43 call Core.SUB_SayChanged)
     (44 end)

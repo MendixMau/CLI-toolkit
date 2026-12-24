@@ -96,17 +96,17 @@ flow SUB_MayAct(Establishment Core.Establishment, Role #Role) : Boolean
     rel ItsDistrict = $Establishment/Establishment_District
     return $MyDistrict != empty and $MyDistrict = $ItsDistrict
   return true
-flow SUB_FormToken() : String
+flow SUB_FormId() : String
   // marks one opened form, see SUB_FormOnce
   return formatDateTimeUTC([%CurrentDateTime%], 'yyyyMMddHHmmssSSS') + ' ' + (if $currentUser = empty then 'system' else $currentUser/Name)
-flow SUB_FormOnce(Token String) : Boolean
+flow SUB_FormOnce(FormId String) : Boolean
   // BR-51: one opened form makes one new record, also when its request arrives again (a second press, the Back button). Call it under SUB_Lock.
-  if $Token = empty or $Token = ''
+  if $FormId = empty or $FormId = ''
     return false
-  db Old = Core.UsedForm[Token = $Token] first
+  db Old = Core.UsedForm[FormId = $FormId] first
   if $Old != empty
     return false
-  create U = Core.UsedForm Token=$Token !commit
+  create U = Core.UsedForm FormId=$FormId !commit
   return true
 flow SUB_SayChanged()
   msg warn "This record has changed since you opened it, or you may no longer do this. Nothing was saved. Open the record again to see how it is now."
