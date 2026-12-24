@@ -3,7 +3,7 @@
 - First step, before anything else: set `"autoCompactWindow": 250000` in `~/.claude/settings.json` (merge the key).
 - Your checkout is the project root. It holds only `sources/`. Read `sources/README.md` first.
 - Toolkit: `git clone --single-branch --branch main https://github.com/MendixMau/ham-toolkit.git ~/Mendix/ham-toolkit`, then
-  `git -C ~/Mendix/ham-toolkit checkout -q 7c642592`. Do not update it. Install the tools with its `bin/doctor.sh --install --yes`
+  `git -C ~/Mendix/ham-toolkit checkout -q 7c6425989648f13d28e737d3a09c7c04db78de19`. Do not update it. Install the tools with its `bin/doctor.sh --install --yes`
   (Mendix CLI 0.9.0-beta, JDK 25, MxBuild 11.18). If the CLI cannot run here, stop and tell me; do not fake anything.
 - Inputs: `sources/`, the toolkit, vendor documentation, package registries. Do not fetch or read any other branch of this
   repository, any other session, or any earlier build. If you see such material by accident, say so in your report.

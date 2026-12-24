@@ -7,7 +7,7 @@ find out. Be strict and concrete: a finding needs steps, what you saw, and what 
 - Decrypt the checks outside the checkout, never commit the plain text:
   `openssl enc -d -aes-256-cbc -pbkdf2 -in checks.enc -out ~/checks.md -pass env:CHECKS_KEY` with `CHECKS_KEY=@@KEY@@`.
 - Tools: `git clone --single-branch --branch main https://github.com/MendixMau/ham-toolkit.git ~/Mendix/ham-toolkit`,
-  `git -C ~/Mendix/ham-toolkit checkout -q 7c642592`, then its `bin/doctor.sh --install --yes` (Mendix CLI, JDK 25, MxBuild).
+  `git -C ~/Mendix/ham-toolkit checkout -q 7c6425989648f13d28e737d3a09c7c04db78de19`, then its `bin/doctor.sh --install --yes` (Mendix CLI, JDK 25, MxBuild).
   Use that clone for the tools and `skills/mendixcli-idioms.md` (model reads) only.
 - Choose a random `DEMO_PW` (12+ characters, a digit, upper and lower case, a symbol). Start the app with `run/start.sh` as `RUN.md`
   says. If it does not start, spend at most 30 minutes on the cause without changing the app, record a serious fault, and go on

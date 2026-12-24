@@ -44,7 +44,7 @@ unattended"), verbatim: `skills/conversion-runbook.md` stage by stage, all gates
 `ROUTING-MENDIXCLI.md`, its helpers and its own Stage 6 judge. `Interview mode: auto`, default `Pipeline mode`. The size
 tier is the route's own decision.
 
-**The same for both:** toolkit commit `7c642592`, Mendix CLI 0.9.0-beta, Mendix 11.18, the same cloud environment and
+**The same for both:** toolkit commit `7c6425989648f13d28e737d3a09c7c04db78de19`, Mendix CLI 0.9.0-beta, Mendix 11.18, the same cloud environment and
 model, the same sources folder (specification, prepared design answers, mock service or source tree), the same run
 contract, the same limits. No person answers questions in either mode.
 
@@ -137,4 +137,7 @@ its time" when it caught a serious or medium fault that the POC build shipped, o
 
 ## Deviations
 
-None yet.
+None since the first build started.
+
+Correction before any build started (2026-12-24, 17:22 UTC): the toolkit pin was written with a wrong last digit and named no
+commit; it now has the full hash of `main` at the freeze.
