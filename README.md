@@ -173,6 +173,10 @@ point for Codex, Copilot, Cursor, Gemini CLI, OpenCode, Kilo Code, Cline, Roo/Zo
 the Mendix MCP server into each tool's own config (not Windsurf, Aider or Cline: those use `bin/mcp-call.py`). What was
 run on a tool other than Claude Code, and what was not: [`docs/harness-field-run-2026-12.md`](docs/harness-field-run-2026-12.md).
 
+> **Warning: Cline has no list of refused commands.** Its command line approves every command by itself: in the field
+> run it ran all 6 commands that OpenCode and Kilo Code refused (force push, skipping the commit hooks, `pkill`). Start it
+> with `--auto-approve false` and read each command before you allow it.
+
 Then, in your coding tool, say where you start:
 
 > *Start the toolkit pipeline. The requirements are in `sources/`.*
