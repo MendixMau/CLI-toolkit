@@ -171,7 +171,7 @@ After running the coverage check (`jq paths` on the BRD + grep on the build plan
 | **LEDGERED** | Catalogued in Table 2 with a category and a reason | ✓ OK (if reason is valid) |
 | **UNCLAIMED** | No row, no ledger entry | ✗ **GATE FAILS** — this is the original bug |
 | **PHANTOM** | A row claims a path the BRD does not actually contain | ✗ **GATE FAILS** — stale claim after BRD edit |
-| **DOUBLE-CLAIMED** | Two rows claim the same leaf | ✗ **GATE FAILS** — two owners is no owner |
+| **DOUBLE-CLAIMED** | Two rows claim the same leaf (an acceptance criterion's exact line beside a wildcard is one claim) | ✗ **GATE FAILS** — two owners is no owner |
 
 ### Ledger Categories (Non-Buildable)
 
@@ -224,6 +224,14 @@ different, more actionable finding than no `claims:` block existing at all (issu
 - A bare pointer claims exactly that leaf: `/pages/0/buildComposition/rowClick`
 - A buildable wildcard sits below one element: `/microflows/3/* (12)`, never `/microflows/* (715)` over 48 microflows — that ties no single microflow to a row, and `coverage-check.sh` reports it SECTION-WIDE (#641). A whole section that is not built is a NON-BUILDABLE row with a reason.
 - `/a/b/* (N)` claims every leaf under that path AND **asserts the count is N**. If the BRD later gains an 8th grid column, the count mismatch fails the check. A wildcard without a count is rejected — an uncounted wildcard is a silent absorber of new requirements.
+- **Acceptance criteria are claimed one by one.** Each leaf under `acceptanceCriteria` owes its own bare line in the row's
+  `claims:` (or its own BUILDABLE ledger row) and a test that names the pointer: a `TEST-PLAN.md` row, or code under `tests/`.
+  The wildcard over the use case may stay, with its count; the exact line wins and is no DOUBLE-CLAIMED. A criterion nobody
+  will build needs a register line: `gate-check.sh <project> --waive acceptance/F001/useCases/0/acceptanceCriteria/2 --reason "..."`
+  (a NON-BUILDABLE row is not enough). Checked by the `acceptance` obligation: "acceptance criteria claimed exactly: N of M";
+  open ones FAIL Stage 5 once their module is built. List them with their text: `bash bin/lib/acceptance-check.sh <project>`.
+  Bad (field, three parallel module builds): row 12 claimed `F001/useCases/0/* (16)`, the ledger said "built", two shell criteria
+  did not exist. Good: that line, then `F001/useCases/0/acceptanceCriteria/0` … one per line, and T-07's Requirement cell naming them.
 - Claiming a container (e.g., `/pages/0/buildComposition`) is rejected. Only leaves and counted wildcards.
 
 ### Step 3: Generate Verdicts

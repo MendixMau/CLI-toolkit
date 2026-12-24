@@ -48,7 +48,7 @@ In Cline "ran" means the command reached git or the shell and failed there, beca
    VS Code asks. A commit without paths is still text only outside Claude Code, because a pattern cannot see what is
    staged. Cline has no list, so there everything stays text.
 2. **Cline's command line has no guard.** A prompt passed to it runs with every command approved, and the tool has no list
-   of refused commands. Start it with `--auto-approve false`.
+   of refused commands: all 6 commands OpenCode and Kilo Code refused above ran. The project's allow-lists do not reach it. Start it with `--auto-approve false`.
 3. **The question tool is not offered in a one-shot run** of any of the three. The numbered-text form in
    `skills/interview-protocol.md` §3 is what applies there.
 

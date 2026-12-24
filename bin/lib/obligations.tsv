@@ -273,3 +273,10 @@ must-haves	review	module	path	docs/progress/must-haves/<Module>.md	yes	yes	5	ski
 # exists; PENDING before that. A brief first committed after the module's first row script is
 # printed as a NOTE, not a verdict (obligation-check.sh _ob_brief_ready, _ob_module_applied).
 brief	ba	module	path	architecture/modules/<Module>/module-brief.md	no	no	5	skills/module-brief.md	migration,requirements,existing-app-change
+
+# acceptance owes, per acceptance criterion (every leaf under a BRD's acceptanceCriteria), its own exact claim and a test
+# that names its pointer; a counted wildcard is not enough. Field: a parallel build whose ledger said "built" through
+# `useCases/0/*` (16) while two shell criteria were missing. Judged by bin/lib/acceptance-check.sh, not by the artifact
+# column. From stage 4, where the claims are written, so a project adopted at 5 or later owes nothing here; FAIL (and
+# Stage 5 FAIL) only for a module this build has written. Not existing-app-change: its old BRDs are not that change's plan.
+acceptance	architect	module	path	docs/progress/TEST-PLAN.md	no	no	4	skills/coverage-ledger.md	migration,requirements
