@@ -508,16 +508,13 @@
   "module": "Reader",
   "url": "home",
   "buttons": [
-   "menuButton",
    "newerButton",
    "olderButton",
    "openHot",
    "openWeblog",
    "p_titleLink",
    "p_weblogLink",
-   "registerButton",
    "searchButton",
-   "signInButton",
    "titleLink",
    "weblogLink"
   ]
