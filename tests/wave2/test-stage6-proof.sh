@@ -400,13 +400,16 @@ verdict "$d"; expect "10i app changed since the coverage report: fails" 1 'the a
 # One gate run is about 330 process starts: 0.7 s on Linux, 10 s on Git Bash. Run one after the other, the cases took 16-21
 # minutes of the Windows smoke job's 45 (2026-12-23). Each case has its own project directory and shares nothing, so
 # JOBS workers take the next free case each: mkdir is the claim, atomic and bash 3.2-safe (no wait -n on macOS).
-# The list comes from the functions themselves, so a new case cannot be left off it; a case that ends without its count
+# The list is read from this file and compared with the functions defined, so a new case cannot be left off it; a case that ends without its count
 # (a crash, a typo) is a FAIL, never a silent gap.
 JOBS="${MXTK_FIXTURE_JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo "${NUMBER_OF_PROCESSORS:-2}")}"
 case "$JOBS" in ''|*[!0-9]*|0) JOBS=2 ;; esac
 [ "$JOBS" -le 4 ] || JOBS=4
 mk_base
-CASES="$(compgen -A function case_)"
+CASES="$(sed -n 's/^\(case_[A-Za-z0-9_]*\)() {.*/\1/p' "${BASH_SOURCE[0]}")"   # in file order
+[ -n "$CASES" ] || bad "no case_ functions found"
+[ "$(printf '%s\n' $CASES | sort)" = "$(compgen -A function case_ | sort)" ] || bad "the case_ functions defined and the ones listed differ"
+export MXTK_NO_FETCH=1   # else the parallel gates fetch in, and stamp, this one toolkit clone; no case here tests freshness
 R="$WORK/_run"; mkdir -p "$R"
 worker() {
   local c
