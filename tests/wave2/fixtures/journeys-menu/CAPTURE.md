@@ -14,8 +14,9 @@ JDK 25, Linux x64 container, Playwright 1.63.0 Chromium. App: `init-project.sh <
 The client's part in the test (`NavigationTree.js`, `MenuBar.js`, 11.18): a click on a group in the tree toggles that group
 and the open groups are kept; the menu bar has one open group, and any other click on the page closes it.
 
-At 390 px the UI kit's `ham-phone-nav.js` closes the sidebar 300 ms after a tap on any sidebar link, a group included. menu()
-then opens the sidebar again and finds the group open: 4 toggle clicks in the last-but-one line of `field-after.jsonl`.
+At 390 px the UI kit's `ham-phone-nav.js` of this run closed the sidebar 300 ms after a tap on any sidebar link, a group
+included. menu() then opened the sidebar again and found the group open: 4 toggle clicks in the last-but-one line of
+`field-after.jsonl`. Since the group fix (`../phone-nav-group`) a group leaves it open: 2 in test case M9 and in a re-run.
 
 Not run: a menu with 3 levels in a real app (the blank app's own top bar layout refuses it, CE0549; the test nests the
 captured groups instead), a layout on a Mendix version before 11.18, macOS and Windows browsers.
