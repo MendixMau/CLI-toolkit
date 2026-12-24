@@ -1,0 +1,50 @@
+[
+ {
+  "id": "F001",
+  "file": "F001-core.brd.json",
+  "title": "Establishments, contacts, conflicts, administration, audit",
+  "modules": [
+   "Core"
+  ]
+ },
+ {
+  "id": "F002",
+  "file": "F002-inspections.brd.json",
+  "title": "Checklists, planning, inspections, approval",
+  "modules": [
+   "Inspections"
+  ]
+ },
+ {
+  "id": "F003",
+  "file": "F003-laboratory.brd.json",
+  "title": "Samples and the laboratory link",
+  "modules": [
+   "Inspections"
+  ]
+ },
+ {
+  "id": "F004",
+  "file": "F004-actions.brd.json",
+  "title": "Corrective actions and extensions",
+  "modules": [
+   "Inspections"
+  ]
+ },
+ {
+  "id": "F005",
+  "file": "F005-penalties.brd.json",
+  "title": "Penalties",
+  "modules": [
+   "Enforcement"
+  ]
+ },
+ {
+  "id": "F006",
+  "file": "F006-operations.brd.json",
+  "title": "Start, dashboard, export, daily processing, running the app",
+  "modules": [
+   "Enforcement"
+  ]
+ }
+]

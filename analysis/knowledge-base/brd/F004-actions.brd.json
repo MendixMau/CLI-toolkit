@@ -1,0 +1,185 @@
+{
+ "id": "F004",
+ "title": "Corrective actions and extensions",
+ "modules": [
+  "Inspections"
+ ],
+ "actors": [
+  "Contact",
+  "Inspector",
+  "Lead"
+ ],
+ "provenance": "documents",
+ "sourceKB": [
+  "KB.md"
+ ],
+ "useCases": [
+  {
+   "id": "UC-13",
+   "title": "See the own establishments, results and penalties",
+   "actors": [
+    "Contact"
+   ],
+   "screens": [
+    "MyEstablishments",
+    "Inspection_View"
+   ],
+   "mainFlow": [
+    "1. Opens My establishments on the phone",
+    "2. Reads rating, open actions with deadlines and penalties",
+    "3. Opens a result"
+   ],
+   "sourceRef": "sources/SPEC.md §7",
+   "status": "doc-confirmed",
+   "acceptanceCriteria": [
+    "BR-03: a contact sees Approved and Closed results, non-compliant answers, actions, requests and Approved, Late or Settled penalties of linked establishments; no samples, conflicts or approver names"
+   ]
+  },
+  {
+   "id": "UC-14",
+   "title": "Report a corrective action as done",
+   "actors": [
+    "Contact"
+   ],
+   "screens": [
+    "Action_View",
+    "Reason_Popup"
+   ],
+   "mainFlow": [
+    "1. Opens an action",
+    "2. Taps Report done and writes a note",
+    "3. The action is Reported"
+   ],
+   "sourceRef": "sources/SPEC.md §7",
+   "status": "doc-confirmed",
+   "acceptanceCriteria": [
+    "State table 5.3: Open or Overdue becomes Reported with a mandatory note; a Pending request lapses"
+   ]
+  },
+  {
+   "id": "UC-15",
+   "title": "Verify or reject a reported action",
+   "actors": [
+    "Inspector",
+    "Lead"
+   ],
+   "screens": [
+    "Action_View",
+    "Reason_Popup"
+   ],
+   "mainFlow": [
+    "1. Opens a Reported action",
+    "2. Verifies it, or rejects it with a reason",
+    "3. The inspection may close"
+   ],
+   "sourceRef": "sources/SPEC.md §7",
+   "status": "doc-confirmed",
+   "acceptanceCriteria": [
+    "State table 5.3: verify, or reject with a reason, back to Open up to the deadline day and to Overdue after it"
+   ]
+  },
+  {
+   "id": "UC-16",
+   "title": "Ask for an extension",
+   "actors": [
+    "Contact"
+   ],
+   "screens": [
+    "Action_View",
+    "Extension_Ask"
+   ],
+   "mainFlow": [
+    "1. Opens an Open action",
+    "2. Taps Ask for an extension, picks a date and gives a reason",
+    "3. The request is Pending"
+   ],
+   "sourceRef": "sources/SPEC.md §7",
+   "status": "doc-confirmed",
+   "acceptanceCriteria": [
+    "BR-25: once per action, Open, Major or Minor, not past the deadline; a working day at most 10 working days later; reason mandatory"
+   ]
+  },
+  {
+   "id": "UC-17",
+   "title": "Decide on an extension",
+   "actors": [
+    "Lead"
+   ],
+   "screens": [
+    "Action_View",
+    "Reason_Popup"
+   ],
+   "mainFlow": [
+    "1. Opens a Pending request",
+    "2. Grants, or refuses with a reason",
+    "3. The deadline moves, or stays"
+   ],
+   "sourceRef": "sources/SPEC.md §7",
+   "status": "doc-confirmed",
+   "acceptanceCriteria": [
+    "BR-26: granting moves the deadline and writes two audit lines; refusing needs a reason; no grant for a date before today"
+   ]
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "CorrectiveAction",
+   "module": "Inspections",
+   "persistent": true,
+   "members": "Number, Description, Severity, Deadline, State, CompletionNote, LastRejectionReason; Inspection",
+   "sourceRef": "sources/SPEC.md §3"
+  },
+  {
+   "name": "ExtensionRequest",
+   "module": "Inspections",
+   "persistent": true,
+   "members": "RequestedDeadline, Reason, State, DecidedBy, DecisionReason; CorrectiveAction",
+   "sourceRef": "sources/SPEC.md §3"
+  }
+ ],
+ "pages": [
+  {
+   "name": "Action_View",
+   "module": "Inspections"
+  },
+  {
+   "name": "Extension_Ask",
+   "module": "Inspections"
+  },
+  {
+   "name": "Inspection_View",
+   "module": "Inspections"
+  },
+  {
+   "name": "MyEstablishments",
+   "module": "Inspections"
+  },
+  {
+   "name": "Reason_Popup",
+   "module": "Inspections"
+  }
+ ],
+ "integrations": [],
+ "openQuestions": [
+  {
+   "id": "Q1",
+   "question": "May a contact ask for an extension on the deadline day itself?",
+   "status": "ASSUMED",
+   "answer": "Yes: \"today is not later than the deadline\"",
+   "rejected": "the opposite reading",
+   "risk": "one rule check in one microflow; reversible",
+   "consentBy": "auto-mode",
+   "consentAt": "2026-12-24T17:44:00Z"
+  }
+ ],
+ "businessRules": [
+  {
+   "id": "BR-25",
+   "sourceRef": "sources/SPEC.md BR-25"
+  },
+  {
+   "id": "BR-26",
+   "sourceRef": "sources/SPEC.md BR-26"
+  }
+ ]
+}

@@ -1,0 +1,171 @@
+{
+ "id": "F003",
+ "title": "Samples and the laboratory link",
+ "modules": [
+  "Inspections"
+ ],
+ "actors": [
+  "Admin",
+  "Inspector",
+  "Lead"
+ ],
+ "provenance": "documents",
+ "sourceKB": [
+  "KB.md"
+ ],
+ "useCases": [
+  {
+   "id": "UC-09",
+   "title": "Take a sample and hand it in",
+   "actors": [
+    "Inspector"
+   ],
+   "screens": [
+    "Sample_Edit",
+    "Sample_View"
+   ],
+   "mainFlow": [
+    "1. Taps Add sample and fills it in",
+    "2. Taps Hand in",
+    "3. The app calls the laboratory and shows Sent, Retry or Rejected"
+   ],
+   "sourceRef": "sources/SPEC.md §7",
+   "status": "doc-confirmed",
+   "acceptanceCriteria": [
+    "BR-28: POST /samples with the six fields; the request id is made once and kept for every attempt",
+    "BR-29: no answer in 5 seconds is a technical failure and the user sees the outcome within 10 seconds",
+    "BR-30: 200 or 202 Sent, other 4xx Rejected with the laboratory's message, technical failure Retry"
+   ]
+  },
+  {
+   "id": "UC-10",
+   "title": "Synchronise and handle failed or rejected samples",
+   "actors": [
+    "Inspector",
+    "Lead",
+    "Admin"
+   ],
+   "screens": [
+    "LabLog_Overview",
+    "Sample_View",
+    "Reason_Popup"
+   ],
+   "mainFlow": [
+    "1. Taps Synchronise with laboratory",
+    "2. The app retries, then fetches results",
+    "3. A summary with numbers appears; Failed and Rejected samples offer Hand in again and Cancel"
+   ],
+   "sourceRef": "sources/SPEC.md §7",
+   "status": "doc-confirmed",
+   "acceptanceCriteria": [
+    "BR-31: the fourth technical failure makes the sample Failed; handing in again starts at attempt 1 with the same request id",
+    "BR-28: a Rejected sample can be corrected and gets a new request id when handed in again",
+    "BR-32: one attempt per Retry sample, then one fetch since the last sequence; a failed fetch changes nothing and says so",
+    "BR-33: first result counts; repeats are Duplicate, unknown or settled samples Ignored; the last sequence follows the answer",
+    "BR-34: one log line per attempt, per fetch and per event; read by administrators, auditors and who sees the sample",
+    "BR-17: a result that arrives while Submitted recalculates final score and rating"
+   ]
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "Sample",
+   "module": "Inspections",
+   "persistent": true,
+   "members": "Number, ProductName, TestType, TakenAt, State, RequestId, LabReference, Attempts, HandedInAt, Result, MeasuredValue, LimitValue, Unit, LastError, CancelReason; Inspection",
+   "sourceRef": "sources/SPEC.md §3"
+  },
+  {
+   "name": "LabLogLine",
+   "module": "Inspections",
+   "persistent": true,
+   "members": "At, Call, SampleNumber, Attempt, Outcome, HttpStatus, Detail; Sample",
+   "sourceRef": "sources/SPEC.md §3"
+  },
+  {
+   "name": "LabEvent",
+   "module": "Inspections",
+   "persistent": true,
+   "members": "EventId unique",
+   "sourceRef": "sources/SPEC.md §3"
+  }
+ ],
+ "pages": [
+  {
+   "name": "LabLog_Overview",
+   "module": "Inspections"
+  },
+  {
+   "name": "Reason_Popup",
+   "module": "Inspections"
+  },
+  {
+   "name": "Sample_Edit",
+   "module": "Inspections"
+  },
+  {
+   "name": "Sample_View",
+   "module": "Inspections"
+  }
+ ],
+ "integrations": [
+  {
+   "name": "LabLink",
+   "type": "REST",
+   "realTarget": "Core.Settings.BaseUrl, sources/mock/README.md",
+   "stubBehaviour": "none: real calls, the supplied mock in tests"
+  }
+ ],
+ "openQuestions": [
+  {
+   "id": "Q1",
+   "question": "BR-32: does a sample whose inspection was cancelled still get its result?",
+   "status": "ASSUMED",
+   "answer": "Yes, a Sent sample is Completed, with no effect on scores (BR-14)",
+   "rejected": "the opposite reading",
+   "risk": "one rule check in one microflow; reversible",
+   "consentBy": "auto-mode",
+   "consentAt": "2026-12-24T17:44:00Z"
+  },
+  {
+   "id": "Q2",
+   "question": "A 2xx or 3xx status other than 200 and 202?",
+   "status": "ASSUMED",
+   "answer": "Technical failure: an answer that cannot be read as the contract says",
+   "rejected": "the opposite reading",
+   "risk": "one rule check in one microflow; reversible",
+   "consentBy": "auto-mode",
+   "consentAt": "2026-12-24T17:44:00Z"
+  }
+ ],
+ "businessRules": [
+  {
+   "id": "BR-28",
+   "sourceRef": "sources/SPEC.md BR-28"
+  },
+  {
+   "id": "BR-29",
+   "sourceRef": "sources/SPEC.md BR-29"
+  },
+  {
+   "id": "BR-30",
+   "sourceRef": "sources/SPEC.md BR-30"
+  },
+  {
+   "id": "BR-31",
+   "sourceRef": "sources/SPEC.md BR-31"
+  },
+  {
+   "id": "BR-32",
+   "sourceRef": "sources/SPEC.md BR-32"
+  },
+  {
+   "id": "BR-33",
+   "sourceRef": "sources/SPEC.md BR-33"
+  },
+  {
+   "id": "BR-34",
+   "sourceRef": "sources/SPEC.md BR-34"
+  }
+ ]
+}

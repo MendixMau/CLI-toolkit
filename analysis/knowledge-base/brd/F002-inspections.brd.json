@@ -1,0 +1,305 @@
+{
+ "id": "F002",
+ "title": "Checklists, planning, inspections, approval",
+ "modules": [
+  "Inspections"
+ ],
+ "actors": [
+  "Admin",
+  "Inspector",
+  "Lead"
+ ],
+ "provenance": "documents",
+ "sourceKB": [
+  "KB.md"
+ ],
+ "useCases": [
+  {
+   "id": "UC-04",
+   "title": "Plan an inspection and assign an inspector",
+   "actors": [
+    "Lead"
+   ],
+   "screens": [
+    "Inspection_Overview",
+    "Inspection_Plan"
+   ],
+   "mainFlow": [
+    "1. Taps Plan inspection",
+    "2. Picks establishment, date and, if wished, an inspector",
+    "3. The app checks BR-10 to BR-12 and plans it"
+   ],
+   "sourceRef": "sources/SPEC.md §7",
+   "status": "doc-confirmed",
+   "acceptanceCriteria": [
+    "BR-10: a second open inspection of an establishment is refused",
+    "BR-11: the planned date is today or a working day, not before today and at most 60 days ahead",
+    "BR-12: other district, active conflict, rotation (last two) and a fourth inspection on one date are refused; planning without inspector works"
+   ]
+  },
+  {
+   "id": "UC-05",
+   "title": "Reschedule, reassign or cancel an inspection",
+   "actors": [
+    "Lead"
+   ],
+   "screens": [
+    "Inspection_View",
+    "Inspection_Plan",
+    "Reason_Popup"
+   ],
+   "mainFlow": [
+    "1. Opens a Planned inspection",
+    "2. Taps Reschedule, Assign or Cancel",
+    "3. The app checks again and changes it"
+   ],
+   "sourceRef": "sources/SPEC.md §7",
+   "status": "doc-confirmed",
+   "acceptanceCriteria": [
+    "BR-12: rescheduling checks the workload of the inspector on the new date",
+    "BR-14: cancelling needs a reason and cancels New, Retry, Failed and Rejected samples; a Sent sample stays Sent"
+   ]
+  },
+  {
+   "id": "UC-08",
+   "title": "Start an inspection and answer the checklist",
+   "actors": [
+    "Inspector"
+   ],
+   "screens": [
+    "Inspection_View"
+   ],
+   "mainFlow": [
+    "1. Opens the inspection on the tablet and taps Start",
+    "2. Taps Compliant, Non-compliant or N/A per question",
+    "3. Types a remark at a Non-compliant answer; each tap is kept"
+   ],
+   "sourceRef": "sources/SPEC.md §7",
+   "status": "doc-confirmed",
+   "acceptanceCriteria": [
+    "BR-13: only the assigned inspector, from the planned date on; Active version and inspection date are fixed",
+    "BR-16: answers can be saved in part while In progress, by nobody else"
+   ]
+  },
+  {
+   "id": "UC-11",
+   "title": "Submit an inspection",
+   "actors": [
+    "Inspector"
+   ],
+   "screens": [
+    "Inspection_View"
+   ],
+   "mainFlow": [
+    "1. Taps Submit",
+    "2. The app checks BR-15",
+    "3. Score and rating appear and the lead sees it waiting"
+   ],
+   "sourceRef": "sources/SPEC.md §7",
+   "status": "doc-confirmed",
+   "acceptanceCriteria": [
+    "BR-15: refused while an answer or a remark is missing, everything is Not applicable, or a sample is New",
+    "BR-17: score = compliant points over counted points, one decimal, minus 10 per failed sample, never below 0",
+    "BR-18: limits 90, 75, 55; a Critical non-compliance or a failed sample caps the rating at C"
+   ]
+  },
+  {
+   "id": "UC-12",
+   "title": "Approve or return an inspection",
+   "actors": [
+    "Lead"
+   ],
+   "screens": [
+    "Inspection_View",
+    "Reason_Popup"
+   ],
+   "mainFlow": [
+    "1. Opens a Submitted inspection",
+    "2. Reads answers, samples and score",
+    "3. Approves, or returns it with a reason"
+   ],
+   "sourceRef": "sources/SPEC.md §7",
+   "status": "doc-confirmed",
+   "acceptanceCriteria": [
+    "BR-20: refused while a sample is not Completed or Cancelled",
+    "BR-21: one action per Non-compliant answer and per failed sample, due 2, 10 or 20 working days later",
+    "BR-22: rating and next due date of the establishment follow the table, moved to a working day",
+    "BR-23: rating D or a Critical action plans one Follow-up 14 days later without inspector",
+    "BR-24: the inspection closes by itself when all actions are Verified and no penalty is alive",
+    "State table 5.1: a return needs a reason, keeps the answers and empties scores, rating and submission time"
+   ]
+  },
+  {
+   "id": "UC-21",
+   "title": "Prepare and activate a checklist version",
+   "actors": [
+    "Admin"
+   ],
+   "screens": [
+    "Checklist_Overview",
+    "Checklist_View",
+    "Question_Edit"
+   ],
+   "mainFlow": [
+    "1. Starts a Draft from the Active version",
+    "2. Adds, changes or removes questions",
+    "3. Another administrator activates it"
+   ],
+   "sourceRef": "sources/SPEC.md §7",
+   "status": "doc-confirmed",
+   "acceptanceCriteria": [
+    "BR-19: one Draft at most, made as a copy of the Active version; only a Draft can be changed",
+    "BR-19: only another administrator than the last editor activates it; the old version becomes Retired, running inspections keep theirs"
+   ]
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "ChecklistVersion",
+   "module": "Inspections",
+   "persistent": true,
+   "members": "VersionNo, State, LastEditedBy, ActivatedBy, ActivatedOn",
+   "sourceRef": "sources/SPEC.md §3"
+  },
+  {
+   "name": "Question",
+   "module": "Inspections",
+   "persistent": true,
+   "members": "Code, QuestionText, Severity, Points, SortOrder; version",
+   "sourceRef": "sources/SPEC.md §3"
+  },
+  {
+   "name": "Inspection",
+   "module": "Inspections",
+   "persistent": true,
+   "members": "Number, Type, PlannedDate, State, InspectionDate, ChecklistScore, FinalScore, Rating, SubmittedAt, ApprovedBy, ApprovalDate, LastReturnReason, CancelReason; Establishment, Inspector, ChecklistVersion",
+   "sourceRef": "sources/SPEC.md §3"
+  },
+  {
+   "name": "Answer",
+   "module": "Inspections",
+   "persistent": true,
+   "members": "Value, Remark, snapshot of the question; Inspection",
+   "sourceRef": "sources/SPEC.md §3"
+  }
+ ],
+ "pages": [
+  {
+   "name": "Checklist_Overview",
+   "module": "Inspections"
+  },
+  {
+   "name": "Checklist_View",
+   "module": "Inspections"
+  },
+  {
+   "name": "Inspection_Overview",
+   "module": "Inspections"
+  },
+  {
+   "name": "Inspection_Plan",
+   "module": "Inspections"
+  },
+  {
+   "name": "Inspection_View",
+   "module": "Inspections"
+  },
+  {
+   "name": "Question_Edit",
+   "module": "Inspections"
+  },
+  {
+   "name": "Reason_Popup",
+   "module": "Inspections"
+  }
+ ],
+ "integrations": [],
+ "openQuestions": [
+  {
+   "id": "Q1",
+   "question": "BR-12c says the last two inspections \"by inspection date\"; when fewer than two exist, does rotation block?",
+   "status": "ASSUMED",
+   "answer": "No: rotation needs two finished inspections, both by this inspector",
+   "rejected": "the opposite reading",
+   "risk": "one rule check in one microflow; reversible",
+   "consentBy": "auto-mode",
+   "consentAt": "2026-12-24T17:44:00Z"
+  },
+  {
+   "id": "Q2",
+   "question": "BR-12d: does the inspection itself count when it is rescheduled or reassigned?",
+   "status": "ASSUMED",
+   "answer": "It is left out of the count and then added: at most three with this one",
+   "rejected": "the opposite reading",
+   "risk": "one rule check in one microflow; reversible",
+   "consentBy": "auto-mode",
+   "consentAt": "2026-12-24T17:44:00Z"
+  }
+ ],
+ "businessRules": [
+  {
+   "id": "BR-02",
+   "sourceRef": "sources/SPEC.md BR-02"
+  },
+  {
+   "id": "BR-10",
+   "sourceRef": "sources/SPEC.md BR-10"
+  },
+  {
+   "id": "BR-11",
+   "sourceRef": "sources/SPEC.md BR-11"
+  },
+  {
+   "id": "BR-12",
+   "sourceRef": "sources/SPEC.md BR-12"
+  },
+  {
+   "id": "BR-13",
+   "sourceRef": "sources/SPEC.md BR-13"
+  },
+  {
+   "id": "BR-14",
+   "sourceRef": "sources/SPEC.md BR-14"
+  },
+  {
+   "id": "BR-15",
+   "sourceRef": "sources/SPEC.md BR-15"
+  },
+  {
+   "id": "BR-16",
+   "sourceRef": "sources/SPEC.md BR-16"
+  },
+  {
+   "id": "BR-17",
+   "sourceRef": "sources/SPEC.md BR-17"
+  },
+  {
+   "id": "BR-18",
+   "sourceRef": "sources/SPEC.md BR-18"
+  },
+  {
+   "id": "BR-19",
+   "sourceRef": "sources/SPEC.md BR-19"
+  },
+  {
+   "id": "BR-20",
+   "sourceRef": "sources/SPEC.md BR-20"
+  },
+  {
+   "id": "BR-21",
+   "sourceRef": "sources/SPEC.md BR-21"
+  },
+  {
+   "id": "BR-22",
+   "sourceRef": "sources/SPEC.md BR-22"
+  },
+  {
+   "id": "BR-23",
+   "sourceRef": "sources/SPEC.md BR-23"
+  },
+  {
+   "id": "BR-24",
+   "sourceRef": "sources/SPEC.md BR-24"
+  }
+ ]
+}

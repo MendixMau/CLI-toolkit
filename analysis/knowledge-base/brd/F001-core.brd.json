@@ -1,0 +1,368 @@
+{
+ "id": "F001",
+ "title": "Establishments, contacts, conflicts, administration, audit",
+ "modules": [
+  "Core"
+ ],
+ "actors": [
+  "Admin",
+  "Auditor",
+  "Contact",
+  "Inspector",
+  "Lead",
+  "Legal"
+ ],
+ "provenance": "documents",
+ "sourceKB": [
+  "KB.md"
+ ],
+ "useCases": [
+  {
+   "id": "UC-00",
+   "title": "Sign in and see only the own part",
+   "actors": [
+    "Inspector",
+    "Lead",
+    "Legal",
+    "Contact",
+    "Auditor",
+    "Admin"
+   ],
+   "screens": [
+    "Home"
+   ],
+   "mainFlow": [
+    "1. Opens the app and signs in",
+    "2. The app shows the menu of the role",
+    "3. Each list shows only the rows of BR-03 and BR-06"
+   ],
+   "sourceRef": "sources/SPEC.md §7",
+   "status": "doc-confirmed",
+   "acceptanceCriteria": [
+    "BR-03: each role sees exactly the establishments of its line; a contact without links sees none",
+    "BR-04: a page or record outside the role cannot be opened by its address and is in no list, choice or count"
+   ]
+  },
+  {
+   "id": "UC-02",
+   "title": "Add and change establishments",
+   "actors": [
+    "Lead"
+   ],
+   "screens": [
+    "Establishment_Overview",
+    "Establishment_View",
+    "Establishment_Edit"
+   ],
+   "mainFlow": [
+    "1. Opens Establishments, taps New or a row",
+    "2. Fills in name, address, type, risk class and size",
+    "3. Saves; the app checks and stores it, or marks what is wrong"
+   ],
+   "sourceRef": "sources/SPEC.md §7",
+   "status": "doc-confirmed",
+   "acceptanceCriteria": [
+    "BR-08: a new establishment gets the lead's district, the next E-number, no rating and a due date today + 30 days moved to a working day",
+    "BR-50: saving over a change somebody else made meanwhile is refused with a message, and nothing is written",
+    "BR-52: a blank mandatory field, or one of only spaces, is refused beside the field and what was typed stays"
+   ]
+  },
+  {
+   "id": "UC-03",
+   "title": "Link business contacts",
+   "actors": [
+    "Admin"
+   ],
+   "screens": [
+    "Establishment_View",
+    "ContactLink_Edit"
+   ],
+   "mainFlow": [
+    "1. Opens an establishment",
+    "2. Taps Link a contact and picks one",
+    "3. The contact sees the establishment at once; Remove ends it"
+   ],
+   "sourceRef": "sources/SPEC.md §7",
+   "status": "doc-confirmed",
+   "acceptanceCriteria": [
+    "BR-09: a link added or removed changes what the contact sees at once",
+    "BR-09: the same pair cannot be linked twice"
+   ]
+  },
+  {
+   "id": "UC-06",
+   "title": "Declare a conflict of interest",
+   "actors": [
+    "Inspector",
+    "Lead",
+    "Legal"
+   ],
+   "screens": [
+    "Conflict_Overview",
+    "Conflict_Declare"
+   ],
+   "mainFlow": [
+    "1. Opens Conflicts, taps Declare",
+    "2. Picks the establishment and gives a reason",
+    "3. The app hides everything of that establishment"
+   ],
+   "sourceRef": "sources/SPEC.md §7",
+   "status": "doc-confirmed",
+   "acceptanceCriteria": [
+    "BR-05: active at once from today; own Planned inspections there lose their inspector with an Assigned audit line",
+    "BR-05: refused for a second active conflict, or with an own inspection there In progress or Submitted",
+    "BR-06: inspections, samples, actions, requests and penalties of that establishment disappear for the user"
+   ]
+  },
+  {
+   "id": "UC-07",
+   "title": "End a conflict of interest",
+   "actors": [
+    "Admin"
+   ],
+   "screens": [
+    "Conflict_Overview",
+    "Conflict_End"
+   ],
+   "mainFlow": [
+    "1. Opens an active conflict",
+    "2. Taps End and gives a reason",
+    "3. Sight returns to the user"
+   ],
+   "sourceRef": "sources/SPEC.md §7",
+   "status": "doc-confirmed",
+   "acceptanceCriteria": [
+    "BR-07: only an administrator ends it, with a reason; end date today, sight returns, inspections are not given back"
+   ]
+  },
+  {
+   "id": "UC-22",
+   "title": "Manage holidays and settings",
+   "actors": [
+    "Admin"
+   ],
+   "screens": [
+    "Admin_Settings",
+    "Holiday_Overview"
+   ],
+   "mainFlow": [
+    "1. Opens Holidays or Settings",
+    "2. Adds, removes or changes",
+    "3. The app checks and stores"
+   ],
+   "sourceRef": "sources/SPEC.md §7",
+   "status": "doc-confirmed",
+   "acceptanceCriteria": [
+    "BR-01: a holiday is no working day; a date can be entered once; dates already set do not move",
+    "BR-27: base URL, rates 0 to 5000 and threshold 0 to 5000 are validated and count from the next use"
+   ]
+  },
+  {
+   "id": "UC-24",
+   "title": "Read the audit trail",
+   "actors": [
+    "Auditor",
+    "Admin"
+   ],
+   "screens": [
+    "Audit_Overview"
+   ],
+   "mainFlow": [
+    "1. Opens Audit trail",
+    "2. Filters on kind, number or user",
+    "3. Reads the lines, newest first"
+   ],
+   "sourceRef": "sources/SPEC.md §7",
+   "status": "doc-confirmed",
+   "acceptanceCriteria": [
+    "BR-48: each event writes exactly one line with user, kind, number, old and new state, and the reason in the detail",
+    "BR-49: newest first, filters on kind, number and user; an administrator does not see inspection, sample, action, extension and penalty lines"
+   ]
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "District",
+   "module": "Core",
+   "persistent": true,
+   "members": "Name",
+   "sourceRef": "sources/SPEC.md §3"
+  },
+  {
+   "name": "UserProfile",
+   "module": "Core",
+   "persistent": true,
+   "members": "UserName, FullName, Role; District, Account",
+   "sourceRef": "sources/SPEC.md §3"
+  },
+  {
+   "name": "Establishment",
+   "module": "Core",
+   "persistent": true,
+   "members": "Code, Name, Address, Type, RiskClass, Size, CurrentRating, NextDueDate; District",
+   "sourceRef": "sources/SPEC.md §3"
+  },
+  {
+   "name": "ContactLink",
+   "module": "Core",
+   "persistent": true,
+   "members": "Contact, Establishment, unique pair",
+   "sourceRef": "sources/SPEC.md §3"
+  },
+  {
+   "name": "Conflict",
+   "module": "Core",
+   "persistent": true,
+   "members": "User, Establishment, Reason, StartDate, EndDate, EndReason, IsActive",
+   "sourceRef": "sources/SPEC.md §3"
+  },
+  {
+   "name": "Holiday",
+   "module": "Core",
+   "persistent": true,
+   "members": "Day unique, Name",
+   "sourceRef": "sources/SPEC.md §3"
+  },
+  {
+   "name": "Settings",
+   "module": "Core",
+   "persistent": true,
+   "members": "BaseUrl, AutoSync, RateCritical, RateMajor, RateMinor, Threshold, LastSequence",
+   "sourceRef": "sources/SPEC.md §3"
+  },
+  {
+   "name": "AuditLine",
+   "module": "Core",
+   "persistent": true,
+   "members": "At, UserName, RecordKind, RecordNumber, Event, OldState, NewState, Detail",
+   "sourceRef": "sources/SPEC.md §3"
+  },
+  {
+   "name": "Counter",
+   "module": "Core",
+   "persistent": true,
+   "members": "Kind, LastNumber",
+   "sourceRef": "sources/SPEC.md §3"
+  },
+  {
+   "name": "Mutex",
+   "module": "Core",
+   "persistent": true,
+   "members": "Tick",
+   "sourceRef": "sources/SPEC.md §3"
+  }
+ ],
+ "pages": [
+  {
+   "name": "Admin_Settings",
+   "module": "Core"
+  },
+  {
+   "name": "Audit_Overview",
+   "module": "Core"
+  },
+  {
+   "name": "Conflict_Declare",
+   "module": "Core"
+  },
+  {
+   "name": "Conflict_End",
+   "module": "Core"
+  },
+  {
+   "name": "Conflict_Overview",
+   "module": "Core"
+  },
+  {
+   "name": "ContactLink_Edit",
+   "module": "Core"
+  },
+  {
+   "name": "Establishment_Edit",
+   "module": "Core"
+  },
+  {
+   "name": "Establishment_Overview",
+   "module": "Core"
+  },
+  {
+   "name": "Establishment_View",
+   "module": "Core"
+  },
+  {
+   "name": "Holiday_Overview",
+   "module": "Core"
+  },
+  {
+   "name": "Home",
+   "module": "Core"
+  }
+ ],
+ "integrations": [],
+ "openQuestions": [
+  {
+   "id": "Q1",
+   "question": "BR-06 lets the other data of the establishment be shown or hidden: which?",
+   "status": "ASSUMED",
+   "answer": "Shown, read only; everything below it is hidden",
+   "rejected": "the opposite reading",
+   "risk": "one rule check in one microflow; reversible",
+   "consentBy": "auto-mode",
+   "consentAt": "2026-12-24T17:44:00Z"
+  }
+ ],
+ "businessRules": [
+  {
+   "id": "BR-01",
+   "sourceRef": "sources/SPEC.md BR-01"
+  },
+  {
+   "id": "BR-03",
+   "sourceRef": "sources/SPEC.md BR-03"
+  },
+  {
+   "id": "BR-04",
+   "sourceRef": "sources/SPEC.md BR-04"
+  },
+  {
+   "id": "BR-05",
+   "sourceRef": "sources/SPEC.md BR-05"
+  },
+  {
+   "id": "BR-06",
+   "sourceRef": "sources/SPEC.md BR-06"
+  },
+  {
+   "id": "BR-07",
+   "sourceRef": "sources/SPEC.md BR-07"
+  },
+  {
+   "id": "BR-08",
+   "sourceRef": "sources/SPEC.md BR-08"
+  },
+  {
+   "id": "BR-09",
+   "sourceRef": "sources/SPEC.md BR-09"
+  },
+  {
+   "id": "BR-27",
+   "sourceRef": "sources/SPEC.md BR-27"
+  },
+  {
+   "id": "BR-48",
+   "sourceRef": "sources/SPEC.md BR-48"
+  },
+  {
+   "id": "BR-49",
+   "sourceRef": "sources/SPEC.md BR-49"
+  },
+  {
+   "id": "BR-50",
+   "sourceRef": "sources/SPEC.md BR-50"
+  },
+  {
+   "id": "BR-52",
+   "sourceRef": "sources/SPEC.md BR-52"
+  }
+ ]
+}

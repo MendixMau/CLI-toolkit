@@ -1,0 +1,539 @@
+{
+ "schema": "process-model/1",
+ "app": "SafePlate",
+ "anchors": "design/question-anchors.json",
+ "lanes": [
+  {
+   "id": "contact",
+   "label": "Business contact",
+   "kind": "role"
+  },
+  {
+   "id": "inspector",
+   "label": "Inspector",
+   "kind": "role"
+  },
+  {
+   "id": "lead",
+   "label": "Team lead",
+   "kind": "role"
+  },
+  {
+   "id": "legal",
+   "label": "Legal officer",
+   "kind": "role"
+  },
+  {
+   "id": "admin",
+   "label": "Administrator",
+   "kind": "role"
+  },
+  {
+   "id": "auditor",
+   "label": "Auditor",
+   "kind": "role"
+  },
+  {
+   "id": "system",
+   "label": "SafePlate",
+   "kind": "system"
+  },
+  {
+   "id": "lab",
+   "label": "Laboratory",
+   "kind": "external"
+  }
+ ],
+ "processes": [
+  {
+   "id": "P1",
+   "title": "Plan an inspection",
+   "summary": "A lead, or the app, plans who goes where and when.",
+   "steps": [
+    {
+     "id": "P1-01",
+     "lane": "lead",
+     "title": "Sign in and see what waits",
+     "useCases": [
+      "F001:UC-00",
+      "F006:UC-26"
+     ],
+     "next": [
+      "P1-02"
+     ],
+     "page": "Enforcement.Home"
+    },
+    {
+     "id": "P1-02",
+     "lane": "lead",
+     "title": "Look after the establishment",
+     "useCases": [
+      "F001:UC-02"
+     ],
+     "next": [
+      "P1-03"
+     ],
+     "page": "Core.Establishment_Overview"
+    },
+    {
+     "id": "P1-03",
+     "lane": "lead",
+     "title": "Plan and assign",
+     "useCases": [
+      "F002:UC-04"
+     ],
+     "next": [
+      "P1-04"
+     ],
+     "page": "Inspections.Inspection_Plan"
+    },
+    {
+     "id": "P1-04",
+     "lane": "system",
+     "title": "Check and store",
+     "useCases": [],
+     "next": [
+      "P1-05"
+     ],
+     "does": "Checks one open inspection, date, district, conflict, rotation and workload.",
+     "status": "Planned"
+    },
+    {
+     "id": "P1-05",
+     "lane": "lead",
+     "title": "Reschedule, reassign or cancel",
+     "useCases": [
+      "F002:UC-05"
+     ],
+     "next": [
+      "P2-01"
+     ],
+     "page": "Inspections.Inspection_View"
+    }
+   ]
+  },
+  {
+   "id": "P2",
+   "title": "Inspect and submit",
+   "summary": "The inspector answers the checklist on a tablet and hands in samples.",
+   "steps": [
+    {
+     "id": "P2-01",
+     "lane": "inspector",
+     "title": "Start and answer the checklist",
+     "useCases": [
+      "F002:UC-08"
+     ],
+     "next": [
+      "P2-02"
+     ],
+     "page": "Inspections.Inspection_View",
+     "status": "In progress"
+    },
+    {
+     "id": "P2-02",
+     "lane": "inspector",
+     "title": "Take a sample and hand it in",
+     "useCases": [
+      "F003:UC-09"
+     ],
+     "next": [
+      "P2-03"
+     ],
+     "page": "Inspections.Sample_Edit"
+    },
+    {
+     "id": "P2-03",
+     "lane": "lab",
+     "title": "Receive the sample, test it",
+     "useCases": [],
+     "next": [
+      "P2-04"
+     ],
+     "kind": "system",
+     "does": "Answers 200 or 202, an error, or nothing."
+    },
+    {
+     "id": "P2-04",
+     "lane": "inspector",
+     "title": "Synchronise and repair samples",
+     "useCases": [
+      "F003:UC-10"
+     ],
+     "next": [
+      "P2-05"
+     ],
+     "page": "Inspections.LabLog_Overview"
+    },
+    {
+     "id": "P2-05",
+     "lane": "inspector",
+     "title": "Submit",
+     "useCases": [
+      "F002:UC-11"
+     ],
+     "next": [
+      "P2-06"
+     ],
+     "page": "Inspections.Inspection_View",
+     "status": "Submitted"
+    },
+    {
+     "id": "P2-06",
+     "lane": "lead",
+     "title": "Approve or return?",
+     "useCases": [
+      "F002:UC-12"
+     ],
+     "next": [
+      {
+       "to": "P3-01",
+       "label": "Approve"
+      },
+      {
+       "to": "P2-01",
+       "label": "Return"
+      }
+     ],
+     "page": "Inspections.Inspection_View",
+     "kind": "decision"
+    }
+   ]
+  },
+  {
+   "id": "P3",
+   "title": "Put it right",
+   "summary": "The business carries out its actions; the inspector verifies them.",
+   "steps": [
+    {
+     "id": "P3-01",
+     "lane": "system",
+     "title": "Set rating, actions, next due date, follow-up",
+     "useCases": [],
+     "next": [
+      "P3-02"
+     ],
+     "does": "BR-21 to BR-23.",
+     "status": "Approved"
+    },
+    {
+     "id": "P3-02",
+     "lane": "contact",
+     "title": "See the result",
+     "useCases": [
+      "F004:UC-13"
+     ],
+     "next": [
+      "P3-03"
+     ],
+     "page": "Inspections.MyEstablishments"
+    },
+    {
+     "id": "P3-03",
+     "lane": "contact",
+     "title": "Ask for an extension",
+     "useCases": [
+      "F004:UC-16"
+     ],
+     "next": [
+      "P3-04"
+     ],
+     "page": "Inspections.Extension_Ask"
+    },
+    {
+     "id": "P3-04",
+     "lane": "lead",
+     "title": "Grant or refuse?",
+     "useCases": [
+      "F004:UC-17"
+     ],
+     "next": [
+      {
+       "to": "P3-05",
+       "label": "Grant"
+      },
+      {
+       "to": "P3-05",
+       "label": "Refuse"
+      }
+     ],
+     "page": "Inspections.Action_View",
+     "kind": "decision"
+    },
+    {
+     "id": "P3-05",
+     "lane": "contact",
+     "title": "Report done",
+     "useCases": [
+      "F004:UC-14"
+     ],
+     "next": [
+      "P3-06"
+     ],
+     "page": "Inspections.Action_View",
+     "status": "Reported"
+    },
+    {
+     "id": "P3-06",
+     "lane": "inspector",
+     "title": "Verify or reject?",
+     "useCases": [
+      "F004:UC-15"
+     ],
+     "next": [
+      {
+       "to": "P3-07",
+       "label": "Verify"
+      },
+      {
+       "to": "P3-05",
+       "label": "Reject"
+      }
+     ],
+     "page": "Inspections.Action_View",
+     "kind": "decision"
+    },
+    {
+     "id": "P3-07",
+     "lane": "system",
+     "title": "Close the inspection",
+     "useCases": [],
+     "next": [],
+     "kind": "end",
+     "does": "BR-24.",
+     "status": "Closed"
+    }
+   ]
+  },
+  {
+   "id": "P4",
+   "title": "Penalty",
+   "summary": "A legal officer proposes, others approve, the business settles.",
+   "steps": [
+    {
+     "id": "P4-01",
+     "lane": "legal",
+     "title": "Create and propose",
+     "useCases": [
+      "F005:UC-18"
+     ],
+     "next": [
+      "P4-02"
+     ],
+     "page": "Enforcement.Penalty_Edit",
+     "status": "Proposed"
+    },
+    {
+     "id": "P4-02",
+     "lane": "legal",
+     "title": "First approval?",
+     "useCases": [
+      "F005:UC-19"
+     ],
+     "next": [
+      {
+       "to": "P4-04",
+       "label": "Below threshold"
+      },
+      {
+       "to": "P4-03",
+       "label": "At or above"
+      },
+      {
+       "to": "P4-01",
+       "label": "Return"
+      }
+     ],
+     "page": "Enforcement.Penalty_View",
+     "kind": "decision"
+    },
+    {
+     "id": "P4-03",
+     "lane": "lead",
+     "title": "Second approval?",
+     "useCases": [
+      "F005:UC-19"
+     ],
+     "next": [
+      {
+       "to": "P4-04",
+       "label": "Approve"
+      },
+      {
+       "to": "P4-01",
+       "label": "Return"
+      }
+     ],
+     "page": "Enforcement.Penalty_View",
+     "kind": "decision"
+    },
+    {
+     "id": "P4-04",
+     "lane": "legal",
+     "title": "Settle",
+     "useCases": [
+      "F005:UC-20"
+     ],
+     "next": [
+      "P4-05"
+     ],
+     "page": "Enforcement.Penalty_Settle",
+     "status": "Settled"
+    },
+    {
+     "id": "P4-05",
+     "lane": "system",
+     "title": "Close the inspection if nothing is left",
+     "useCases": [],
+     "next": [],
+     "kind": "end",
+     "does": "BR-24."
+    }
+   ]
+  },
+  {
+   "id": "P5",
+   "title": "Keep the service running",
+   "summary": "Administration, daily processing and oversight.",
+   "steps": [
+    {
+     "id": "P5-01",
+     "lane": "admin",
+     "title": "Prepare and activate a checklist",
+     "useCases": [
+      "F002:UC-21"
+     ],
+     "next": [
+      "P5-02"
+     ],
+     "page": "Inspections.Checklist_View"
+    },
+    {
+     "id": "P5-02",
+     "lane": "admin",
+     "title": "Holidays and settings",
+     "useCases": [
+      "F001:UC-22"
+     ],
+     "next": [
+      "P5-03"
+     ],
+     "page": "Core.Admin_Settings"
+    },
+    {
+     "id": "P5-03",
+     "lane": "admin",
+     "title": "Link contacts",
+     "useCases": [
+      "F001:UC-03"
+     ],
+     "next": [
+      "P5-04"
+     ],
+     "page": "Core.ContactLink_Edit"
+    },
+    {
+     "id": "P5-04",
+     "lane": "admin",
+     "title": "Run daily processing",
+     "useCases": [
+      "F006:UC-23"
+     ],
+     "next": [
+      "P5-05"
+     ],
+     "page": "Enforcement.DailyProcessing"
+    },
+    {
+     "id": "P5-05",
+     "lane": "system",
+     "title": "Overdue, late, planned",
+     "useCases": [],
+     "next": [
+      "P5-06"
+     ],
+     "does": "BR-41 to BR-43, also at 02:00 UTC."
+    },
+    {
+     "id": "P5-06",
+     "lane": "lead",
+     "title": "Read the dashboard",
+     "useCases": [
+      "F006:UC-01"
+     ],
+     "next": [
+      "P5-07"
+     ],
+     "page": "Enforcement.Dashboard"
+    },
+    {
+     "id": "P5-07",
+     "lane": "auditor",
+     "title": "Export as CSV",
+     "useCases": [
+      "F006:UC-25"
+     ],
+     "next": [
+      "P5-08"
+     ],
+     "page": "Enforcement.Inspection_Overview"
+    },
+    {
+     "id": "P5-08",
+     "lane": "auditor",
+     "title": "Read the audit trail",
+     "useCases": [
+      "F001:UC-24"
+     ],
+     "next": [],
+     "page": "Core.Audit_Overview"
+    }
+   ]
+  },
+  {
+   "id": "P6",
+   "title": "Conflicts of interest",
+   "summary": "A user steps back from an establishment.",
+   "steps": [
+    {
+     "id": "P6-01",
+     "lane": "inspector",
+     "title": "Declare a conflict",
+     "useCases": [
+      "F001:UC-06"
+     ],
+     "next": [
+      "P6-02"
+     ],
+     "page": "Core.Conflict_Declare"
+    },
+    {
+     "id": "P6-02",
+     "lane": "system",
+     "title": "Hide everything of the establishment",
+     "useCases": [],
+     "next": [
+      "P6-03"
+     ],
+     "does": "BR-05, BR-06."
+    },
+    {
+     "id": "P6-03",
+     "lane": "admin",
+     "title": "End a conflict",
+     "useCases": [
+      "F001:UC-07"
+     ],
+     "next": [],
+     "page": "Core.Conflict_End"
+    }
+   ]
+  }
+ ],
+ "standalone": [
+  {
+   "useCase": "F006:UC-27",
+   "reason": "Scripts for the operator, no screen."
+  }
+ ]
+}

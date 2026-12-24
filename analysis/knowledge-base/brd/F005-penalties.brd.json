@@ -1,0 +1,162 @@
+{
+ "id": "F005",
+ "title": "Penalties",
+ "modules": [
+  "Enforcement"
+ ],
+ "actors": [
+  "Lead",
+  "Legal"
+ ],
+ "provenance": "documents",
+ "sourceKB": [
+  "KB.md"
+ ],
+ "useCases": [
+  {
+   "id": "UC-18",
+   "title": "Create and propose a penalty",
+   "actors": [
+    "Legal"
+   ],
+   "screens": [
+    "Penalty_Overview",
+    "Penalty_View",
+    "Penalty_Edit"
+   ],
+   "mainFlow": [
+    "1. Opens an Approved inspection with an Overdue action",
+    "2. Taps Create penalty; the app calculates",
+    "3. Adds motivation and adjustment, then proposes"
+   ],
+   "sourceRef": "sources/SPEC.md §7",
+   "status": "doc-confirmed",
+   "acceptanceCriteria": [
+    "BR-35: only for an Approved inspection with an Overdue action and no other live penalty; checked again when proposed",
+    "BR-36: B x F x R x D x A rounded once, at most 5,000; 1,113.75 gives 1,114 and with p = -10 gives 1,002; a reason when p is not 0",
+    "State table 5.4: only the creator changes, proposes, cancels a Draft or withdraws a proposal; motivation mandatory"
+   ]
+  },
+  {
+   "id": "UC-19",
+   "title": "Approve or return a penalty",
+   "actors": [
+    "Legal",
+    "Lead"
+   ],
+   "screens": [
+    "Penalty_View",
+    "Reason_Popup"
+   ],
+   "mainFlow": [
+    "1. Opens a Proposed penalty",
+    "2. Reads every factor",
+    "3. Approves, or returns it with a reason; a lead gives the second approval when needed"
+   ],
+   "sourceRef": "sources/SPEC.md §7",
+   "status": "doc-confirmed",
+   "acceptanceCriteria": [
+    "BR-37: another legal officer; below the threshold Approved, else Awaiting second approval",
+    "BR-38: second approval by a lead of the district who did not approve the inspection",
+    "BR-39: final approval date today, due date 30 days later, amount due = amount"
+   ]
+  },
+  {
+   "id": "UC-20",
+   "title": "Settle a penalty",
+   "actors": [
+    "Legal"
+   ],
+   "screens": [
+    "Penalty_View",
+    "Penalty_Settle"
+   ],
+   "mainFlow": [
+    "1. Opens an Approved or Late penalty",
+    "2. Enters the settlement date",
+    "3. The penalty is Settled and the inspection may close"
+   ],
+   "sourceRef": "sources/SPEC.md §7",
+   "status": "doc-confirmed",
+   "acceptanceCriteria": [
+    "State table 5.4: settlement date mandatory, not in the future, not before the final approval; may close the inspection"
+   ]
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "Penalty",
+   "module": "Enforcement",
+   "persistent": true,
+   "members": "Number, State, BaseAmount, SizeFactor, RepeatSurcharge, WorkingDaysOverdue, AdjustmentPct, AdjustmentReason, Motivation, Amount, ProposedBy, FirstApprover, SecondApprover, FinalApprovalDate, DueDate, LateSurcharge, AmountDue, LastReturnReason, SettledOn; Inspection, Creator (stored in the Inspections domain model)",
+   "sourceRef": "sources/SPEC.md §3"
+  }
+ ],
+ "pages": [
+  {
+   "name": "Penalty_Edit",
+   "module": "Enforcement"
+  },
+  {
+   "name": "Penalty_Overview",
+   "module": "Enforcement"
+  },
+  {
+   "name": "Penalty_Settle",
+   "module": "Enforcement"
+  },
+  {
+   "name": "Penalty_View",
+   "module": "Enforcement"
+  },
+  {
+   "name": "Reason_Popup",
+   "module": "Enforcement"
+  }
+ ],
+ "integrations": [],
+ "openQuestions": [
+  {
+   "id": "Q1",
+   "question": "BR-36 R: does a settled penalty of the same inspection count as another penalty?",
+   "status": "ASSUMED",
+   "answer": "Yes, any other penalty of the establishment with final approval in the last 24 months",
+   "rejected": "the opposite reading",
+   "risk": "one rule check in one microflow; reversible",
+   "consentBy": "auto-mode",
+   "consentAt": "2026-12-24T17:44:00Z"
+  },
+  {
+   "id": "Q2",
+   "question": "Who cancels a Draft when the creator has a conflict?",
+   "status": "ASSUMED",
+   "answer": "Any other legal officer without a conflict (table 5.4)",
+   "rejected": "the opposite reading",
+   "risk": "one rule check in one microflow; reversible",
+   "consentBy": "auto-mode",
+   "consentAt": "2026-12-24T17:44:00Z"
+  }
+ ],
+ "businessRules": [
+  {
+   "id": "BR-35",
+   "sourceRef": "sources/SPEC.md BR-35"
+  },
+  {
+   "id": "BR-36",
+   "sourceRef": "sources/SPEC.md BR-36"
+  },
+  {
+   "id": "BR-37",
+   "sourceRef": "sources/SPEC.md BR-37"
+  },
+  {
+   "id": "BR-38",
+   "sourceRef": "sources/SPEC.md BR-38"
+  },
+  {
+   "id": "BR-39",
+   "sourceRef": "sources/SPEC.md BR-39"
+  }
+ ]
+}
