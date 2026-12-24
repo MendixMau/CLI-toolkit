@@ -1,0 +1,94 @@
+mendix check  Check the app for issues
+
+Usage  mendix check <INPUT> [JSON_INPUT] [options]
+
+Check the app for issues such as Errors, Warnings or Deprecations or Best Practice recommendations.
+The project opens read-only.
+
+Arguments
+  <INPUT>                            Required. Input project (MPR file)
+  [JSON_INPUT]                       Custom path to exported Suppress Warnings file (JSON)
+
+Findings
+  -w, --warnings                     Include warnings in the output (errors are always included)
+  -d, --deprecations                 Include deprecations in the output (errors are always included)
+  -p, --performance                  Include performance checks in the output (errors are always
+                                     included)
+  -b, --best-practice                Include all Best Practice checks in the output, including
+                                     performance (errors are always included)
+  --info                             Include Mendix CLI's information diagnostics, which mx doesn't
+                                     have.
+  --ham-codes                        Also show Mendix CLI's own warnings, deprecations and
+                                     information diagnostics, which mx doesn't raise; its own errors
+                                     always show.
+  --codes <codes>                    Only these codes or code prefixes, separated by commas (HAM10
+                                     matches the damage codes).
+  --module-names <names>             Only findings in units of these modules, separated by commas.
+  --show-suppressed                  Also list what the suppression rules left out, under the
+                                     summary.
+  --enable-security-recommendations  Also report the security recommendations CI8587 to CI8590,
+                                     which are off by default.
+
+Output
+  -j, --json <file>                  Save results to a JSON file at the given file path.
+  --gnu                              Write one finding a line as compilers write them, <location>:
+                                     <severity>: <message> [<code>], instead of the report.
+  --sarif <file>                     Also write the findings as a SARIF 2.1.0 log, which GitHub code
+                                     scanning and editors read; - writes it to standard output
+                                     instead of the text.
+  --fail-on <level>                  error, warning, deprecation, info or never: a finding at or
+                                     above the level that is shown decides the result instead of
+                                     mx's combined codes.
+  --timing                           Print each phase's time to standard error, in ms with three
+                                     decimals.
+
+Cache and memory
+  --update-cache                     Write what the check computes to the project's cache, and make
+                                     one if there is none. A project another session holds stops the
+                                     check.
+  --read-only-cache                  Write nothing to the cache, and check without a cache the
+                                     project has moved past.
+  --cache <dir>                      Open through the persistent cache in <dir> instead of the
+                                     project's, which is the default.
+  --heap-limit <MB>                  The limit the governor keeps the managed heap under after a
+                                     garbage collection; past it the unwritten cache records, the
+                                     query results and the loaded units give memory back, cheapest
+                                     first. Without it, in a container the limit is 60 percent of
+                                     the container's memory limit, or 80 percent of the runtime's
+                                     own heap limit when that is lower; 0 turns the limit off.
+
+Project
+  --unpack-into <dir>                Unpack an app package into <dir> instead of the directory
+                                     beside it.
+  --force-newer                      Read a project saved by a newer Mendix release than Mendix CLI
+                                     reads, read-only; it is refused otherwise, as Studio Pro
+                                     refuses it.
+
+Global options
+  --legacy                           Write mx's lines, help and errors, as a script written for mx
+                                     reads them. MENDIX_OUTPUT=legacy does the same.
+  --rich                             Write the rich form, the default, even when
+                                     MENDIX_OUTPUT=legacy is set.
+  --color <when>                     auto, always or never. By default color shows on a terminal
+                                     only; NO_COLOR and FORCE_COLOR change the default.
+  --metamodel <version>              Run the engine of this metamodel version, one of those this
+                                     mendix holds. MENDIX_METAMODEL does the same.
+  -h, --help                         Show this help.
+
+Exit codes
+  0  no issues found
+  1  errors found
+  2  warnings found
+  4  deprecations found
+  8  Best Practice recommendations found
+
+Those values are logically OR combined to indicate when there are a mix of errors, warnings,
+deprecations, or Best Practice recommendations. For example:
+3 if errors and warnings found
+7 if errors, warnings and deprecations found
+
+Without JSON_INPUT, the suppression rules come from the project's project-settings.user.json, as
+Studio Pro keeps them.
+
+With --fail-on, the exit is 1 when a finding at or above the level is shown and 0 otherwise, in
+place of these values.

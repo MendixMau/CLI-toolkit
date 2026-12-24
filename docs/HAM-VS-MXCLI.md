@@ -140,7 +140,7 @@ skill or field build named. The 0.0.11-beta names come from the verified rename 
 | Gap | What the toolkit does instead | Source |
 |---|---|---|
 | **No Marketplace search or download, no auth** | Download the `.mpk` from the Marketplace website by hand, then `(import-module! …)`. Build H waived Workflow Commons and Charts for this reason | `skills/mendixcli-gotchas.md` (Marketplace import), `ROUTING-MENDIXCLI.md` |
-| **No lint** (mxcli lint and its Starlark rules) | `mendix app check`, MxBuild, the server's `review-view`, and the independent LOOK | `HAM-PORT.md` § What was cut |
+| **No custom lint rules** (mxcli lint and its Starlark rules) | `bin/mendix-gate.sh lint` (Mendix's own warnings and best practices), `mendix app check`, MxBuild, the server's `review-view`, and the independent LOOK | `HAM-PORT.md` § What was cut |
 | **No `mxcli test` unit tests** | `run-microflow!` checks; behaviour is proved by Playwright journeys | `skills/build-judge.md` parity table |
 | **No page-audit, no design-audit port** | The LOOK and wireframe-match by an independent reviewer | `skills/build-judge.md` parity table, `ROUTING-MENDIXCLI.md` (module-review row) |
 | **No OTel trace rung, no OQL database rung** | Read the row back in the UI as a second role. `(app-trace N)` returns at most the newest 50 traces | `skills/mendixcli-gotchas.md`, V-15 |
@@ -175,5 +175,5 @@ Neither CLI decides whether an app is done. These pieces did that in the field b
   been fixed. A fair current A/B has not been run.
 - **Time goes after the gates.** Independent review rounds took longer than the first build: ≈ 13.75 h after A's
   first release candidate. More gate speed will not shorten that. Better review bars will.
-- **Gaps that matter for a real project:** Marketplace by hand, no lint, HSQLDB for `app run`, a
+- **Gaps that matter for a real project:** Marketplace by hand, no custom lint rules, HSQLDB for `app run`, a
   beta CLI (field-proven on 0.0.7-beta, smoke-tested on the pinned 0.0.11-beta), and only Linux field-proven.

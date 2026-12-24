@@ -356,7 +356,7 @@ What the builds taught:
 | Build and run | `mendix app build`, `mendix app run`: no Studio Pro, no Docker | mxbuild + Docker runtime |
 | Model writes | Scheme through MCP `read`/`apply`, native workflows | MDL scripts, `exec.sh` snapshot and rollback |
 | Marketplace | **by hand** (no search or download) | `mxcli marketplace` |
-| Lint, unit tests | no lint; native testflows (`bin/mendix-gate.sh test`, 11.18+) | `mxcli lint`, `mxcli test` |
+| Lint, unit tests | `bin/mendix-gate.sh lint <Module>` (the CLI's warnings and best practices, at module close); native testflows (`bin/mendix-gate.sh test`, 11.18+) | `mxcli lint`, `mxcli test` |
 | Page-audit, trace and DB-assertion rungs | **none**: LOOK, UI read-back | yes |
 | Runtime DB | HSQLDB (`app run`); PostgreSQL via the package | Docker + PostgreSQL |
 
@@ -378,7 +378,7 @@ source and separates CLI speed from process speed: [docs/HAM-VS-MXCLI.md](docs/H
   wireframe-match rule exist for this.
 - **Secrets reached git or a package in at least 4 builds** ([`ham/RELEASE-2026-12-15.md`](ham/RELEASE-2026-12-15.md)). Prevention is a gotcha, a pre-commit scrub and a release build that
   strips dev settings and dev passwords from the package; git itself has no hard gate yet.
-- **Marketplace modules are downloaded by hand.** There is no lint, no OTel trace rung, and no
+- **Marketplace modules are downloaded by hand.** There is no custom lint rule set, no OTel trace rung, and no
   port of the design audit.
 - **`app run` is HSQLDB only.** The field builds ran on HSQLDB.
 - **A startup flow that creates accounts from a placeholder constant fails the release package start** unless an

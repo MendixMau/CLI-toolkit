@@ -14,6 +14,11 @@
 #          Not a release and no --run: bin/warm-build.py first, a kept MxBuild that skips the ~30 s each new MxBuild
 #          idles. It can only PASS; whatever else it meets, this gate builds cold and that decides. MXTK_WARM_BUILD=0: off.
 #   all    check, then build.
+#   lint <Module>...  the CLI's warnings, notes and best-practice findings (MXP, MXS), which `check` counts but never shows.
+#          At module close. Advisory: prints the count per code, writes every finding to docs/progress/lint-<Module>.txt,
+#          exit 0 with findings, no GATE-LOG row (a newer row would make the Stage 6 proofs stale). Never with --gnu: 0.9.0-beta
+#          then drops the best-practice findings without a word. A module name the project does not hold is exit 2, because the
+#          CLI answers "no errors" for it, exit 0. Exit 1: an error-level finding. A CLI without --best-practice: SKIP.
 #   test [<Module>|<Module.TEST_x>]... [--configuration <name>]  the unit rung: `mendix app test <mpr> ... --json`
 #          (native testflows, Mendix 11.18+; builds and starts the app, ~55 s a call, so name a module, not each test).
 #          PASS only on exit 0 AND passed >= 1 with 0 failed/errors. No testflows ("No testflows found", exit 0) is
@@ -296,6 +301,31 @@ do_check() {
   if [ $rc -eq 0 ]; then echo "GATE check PASS: $sum"; note check PASS "$t"; return 0; fi
   if [ $rc -eq 1 ]; then echo "GATE check FAIL: $sum"; echo "$out" | grep -E ': error: ' | head -40; note check FAIL "$t"; return 1; fi
   echo "GATE check COULD NOT RUN (exit $rc):"; echo "$out" | tail -20; note check FAULT "$t"; return 2
+}
+
+do_lint() {  # the module names are in $tests
+  [ -n "$tests" ] || { echo "usage: $0 lint <Module>...  (your own modules, not the Marketplace ones)" >&2; return 2; }
+  for m in $tests; do  # the whole name: strings in the model end in NUL, so `Order` is not found in `Orders`
+    { cat "$mpr"; find "$(dirname "$mpr")/mprcontents" -type f -exec cat {} + 2>/dev/null; } | LC_ALL=C tr '\0' '\n' | LC_ALL=C grep -qxaF -- "$m" \
+      || { echo "GATE lint COULD NOT RUN: no module named $m in $(basename "$mpr") (the CLI would report it as clean)"; return 2; }
+  done
+  help=$("$MENDIX" ${MX_CHECK:-check} --help 2>&1); sec=""
+  case "$help" in *--best-practice*) ;; *) echo "lint: SKIP (this Mendix CLI has no --best-practice)"; return 0 ;; esac
+  case "$help" in *--enable-security-recommendations*) sec=--enable-security-recommendations ;; esac  # MXS001/MXS002 are off without it
+  names=$(echo $tests | tr ' ' ','); rep="$root/docs/progress/lint-$(echo $tests | tr ' ' '+').txt"
+  t0=$(date +%s); "$MENDIX" ${MX_CHECK:-check} "$mpr" -b -w --info $sec --fail-on error --module-names "$names" > "$rep" 2>&1; rc=$?; t=$(( $(date +%s) - t0 ))
+  [ $rc -le 1 ] || { echo "GATE lint COULD NOT RUN (exit $rc):"; tail -20 "$rep"; return 2; }
+  # an entity or variable can carry the name too: the CLI's own answer decides (mx lines, below, do not give it)
+  if grep -q 'the project has no module of that name' "$rep"; then echo "GATE lint COULD NOT RUN:"; grep 'the project has no module of that name' "$rep"; return 2; fi
+  # 0.9 and the 0.0.7 report end in "(only --module-names ...)"; 0.0.7 with MENDIX_OUTPUT=legacy writes mx's two lines
+  sum=$(grep -E -- "--module-names" "$rep" | tail -1 | sed 's/  (only.*//')
+  [ -n "$sum" ] || sum=$(grep -E '^(The app contains:|Found [0-9]+ recommendations)' "$rep" | tr -d '\r' | tr '\n' ' ')
+  [ -n "$sum" ] || { cat "$rep"; echo "GATE lint $names: SKIP the counts, no summary line this script reads (needs CLI 0.9+); the report is above and in ${rep#"$root"/}"; return $rc; }
+  echo "GATE lint $names: $sum (${t}s)"
+  LC_ALL=C sed -nE -e 's/^([^ -~]+ )?(error|warning|deprecation|info) +([A-Z]+[0-9]+).*/\2 \3/p' \
+    -e 's/^\[(error|warning|deprecation|info)[a-z]*\] \[([A-Z]+[0-9]+)\].*/\1 \2/p' -e 's/^Best Practice ([A-Z]+[0-9]+) at .*/info \1/p' "$rep" | sort | uniq -c | sort -rn
+  echo "every finding: ${rep#"$root"/}"
+  return $rc
 }
 
 # Windows (Git Bash): the package is started with its own bin/start.bat, so the pid is cmd.exe's and the runtime is a
@@ -608,5 +638,6 @@ case "$what" in
   upgrade) do_upgrade ;;
   all) do_check || exit $?; do_build ;;
   layout) do_layout ;;
-  *) echo "usage: $0 check|build|all|layout [<row>] [--keep] [--run] [--domain-models] [--body] | test [<Module>|<Module.TEST_x>]... [--row <id>|--module <Module>] [--why <reason>] [--configuration <name>] | upgrade <version>" >&2; exit 2 ;;
+  lint) do_lint ;;
+  *) echo "usage: $0 check|build|all|layout [<row>] [--keep] [--run] [--domain-models] [--body] | test [<Module>|<Module.TEST_x>]... [--row <id>|--module <Module>] [--why <reason>] [--configuration <name>] | lint <Module>... | upgrade <version>" >&2; exit 2 ;;
 esac
