@@ -17,3 +17,9 @@ time	row	gate	result	seconds
 2026-12-24 19:16:07	release	package-start	FAIL	28
 2026-12-24 19:17:36	look-round-1	check	PASS	6
 2026-12-24 19:19:45	commit	check	PASS	16
+2026-12-24 19:29:24	commit	check	PASS	16
+2026-12-24 19:30:59	release	build	PASS	77
+2026-12-24 19:31:02	release	release-strip	PASS	0
+2026-12-24 19:31:38	release	package-start	FAIL	36
+2026-12-24 19:33:18	one-form	check	PASS	18
+2026-12-24 19:33:56	one-form	check	PASS	4

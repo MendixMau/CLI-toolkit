@@ -8,7 +8,8 @@ flow DS_EstablishmentFlags(Establishment Core.Establishment) : Core.PageFlags
   return $F
 flow ACT_Establishment_New()
   roles Lead
-  create F = Core.EstablishmentForm Title='New establishment'
+  call Tk = Core.SUB_FormToken
+  create F = Core.EstablishmentForm Title='New establishment'; Token=$Tk
   show-page Core.Establishment_Edit (Form "$F")
 flow ACT_Establishment_Change(Establishment Core.Establishment)
   roles Lead
@@ -48,6 +49,10 @@ flow ACT_Establishment_Save(Form Core.EstablishmentForm)
     if $Me = empty or $Me/Role != #Role.Lead
       call Core.SUB_SayChanged
       return
+    call Once = Core.SUB_FormOnce Token=$Form/Token
+    if not($Once)
+      call Core.SUB_SayChanged
+      return
     rel District = $Me/UserProfile_District
     call Code = Core.SUB_NextNumber Kind='Establishment'; Prefix='E'; Digits=3
     call T = Core.SUB_Today
@@ -67,7 +72,8 @@ flow ACT_Establishment_Save(Form Core.EstablishmentForm)
   close-page
 flow ACT_ContactLink_New(Establishment Core.Establishment)
   roles Admin
-  create F = Core.ContactLinkForm EstablishmentLabel=$Establishment/Label; ContactLinkForm_Establishment=$Establishment
+  call Tk = Core.SUB_FormToken
+  create F = Core.ContactLinkForm Token=$Tk; EstablishmentLabel=$Establishment/Label; ContactLinkForm_Establishment=$Establishment
   show-page Core.ContactLink_Edit (Form "$F")
 flow ACT_ContactLink_Save(Form Core.ContactLinkForm)
   roles Admin
@@ -84,6 +90,10 @@ flow ACT_ContactLink_Save(Form Core.ContactLinkForm)
   db Old = Core.ContactLink[Core.ContactLink_Contact = $P and Core.ContactLink_Establishment = $E] first
   if $Old != empty
     field Form ContactLinkForm_Contact "This contact is linked to this establishment already."
+    return
+  call Once = Core.SUB_FormOnce Token=$Form/Token
+  if not($Once)
+    call Core.SUB_SayChanged
     return
   create L = Core.ContactLink ContactUserName=$P/UserName; ContactFullName=$P/FullName; ContactLink_Contact=$P; ContactLink_Establishment=$E !commit !refresh
   call Core.SUB_Audit Kind=#RecordKind.ContactLink; Number=$E/Code; EventName='Added'; OldState=''; NewState=''; Detail=$P/UserName

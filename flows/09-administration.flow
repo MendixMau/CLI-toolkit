@@ -1,7 +1,8 @@
 folder Core Administration
 flow DS_HolidayForm() : Core.HolidayForm
   roles Admin
-  create F = Core.HolidayForm Name=''
+  call Tk = Core.SUB_FormToken
+  create F = Core.HolidayForm Name=''; Token=$Tk
   return $F
 flow ACT_Holiday_Add(Form Core.HolidayForm)
   roles Admin
@@ -21,9 +22,14 @@ flow ACT_Holiday_Add(Form Core.HolidayForm)
   if $Old != empty
     field Form Day "{1}" "'This date is a holiday already: ' + $Old/Name + '.'"
     return
+  call Once = Core.SUB_FormOnce Token=$Form/Token
+  if not($Once)
+    call Core.SUB_SayChanged
+    return
   create H = Core.Holiday Day=$Day; Name=$Name !commit !refresh
   call Core.SUB_Audit Kind=#RecordKind.Holiday; Number=formatDateTimeUTC($Day, 'yyyy-MM-dd'); EventName='Added'; OldState=''; NewState=''; Detail=$Name
-  change Form Day=empty; Name='' !refresh
+  call Tk = Core.SUB_FormToken
+  change Form Day=empty; Name=''; Token=$Tk !refresh
 flow ACT_Holiday_Remove(Holiday Core.Holiday)
   roles Admin
   call Core.SUB_Lock

@@ -10,8 +10,9 @@
 (put-flow! 'Core "Administration" 'Core.DS_HolidayForm
   '(microflow Core.DS_HolidayForm
     (returns Core.HolidayForm)
-    (1 create F Core.HolidayForm (set Core.HolidayForm.Name "''"))
-    (2 end "$F")))
+    (1 call Core.SUB_FormToken (result Tk))
+    (2 create F Core.HolidayForm (set Core.HolidayForm.Name "''") (set Core.HolidayForm.Token "$Tk"))
+    (3 end "$F")))
 (set-allowed-roles! 'Core.DS_HolidayForm '(Core.Admin))
 (put-flow! 'Core "Administration" 'Core.ACT_Holiday_Add
   '(microflow Core.ACT_Holiday_Add
@@ -36,10 +37,16 @@
     (19 feedback Form Core.HolidayForm.Day "{1}" "'This date is a holiday already: ' + $Old/Name + '.'")
     (20 end)
     (17 merge)
-    (21 create H Core.Holiday (set Core.Holiday.Day "$Day") (set Core.Holiday.Name "$Name") (commit) (refresh))
-    (22 call Core.SUB_Audit (Kind "Core.ENUM_RecordKind.Holiday") (Number "formatDateTimeUTC($Day, 'yyyy-MM-dd')") (EventName "'Added'") (OldState "''") (NewState "''") (Detail "$Name"))
-    (23 change Form (set Core.HolidayForm.Day "empty") (set Core.HolidayForm.Name "''") (refresh))
-    (24 end)))
+    (21 call Core.SUB_FormOnce (Token "$Form/Token") (result Once))
+    (23 decision "not($Once)" (true 24) (false 22))
+    (24 call Core.SUB_SayChanged)
+    (25 end)
+    (22 merge)
+    (26 create H Core.Holiday (set Core.Holiday.Day "$Day") (set Core.Holiday.Name "$Name") (commit) (refresh))
+    (27 call Core.SUB_Audit (Kind "Core.ENUM_RecordKind.Holiday") (Number "formatDateTimeUTC($Day, 'yyyy-MM-dd')") (EventName "'Added'") (OldState "''") (NewState "''") (Detail "$Name"))
+    (28 call Core.SUB_FormToken (result Tk))
+    (29 change Form (set Core.HolidayForm.Day "empty") (set Core.HolidayForm.Name "''") (set Core.HolidayForm.Token "$Tk") (refresh))
+    (30 end)))
 (set-allowed-roles! 'Core.ACT_Holiday_Add '(Core.Admin))
 (put-flow! 'Core "Administration" 'Core.ACT_Holiday_Remove
   '(microflow Core.ACT_Holiday_Remove

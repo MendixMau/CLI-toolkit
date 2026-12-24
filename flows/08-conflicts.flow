@@ -1,7 +1,8 @@
 folder Core Conflicts
 flow ACT_Conflict_New()
   roles Inspector Lead Legal
-  create F = Core.ConflictForm Reason=''
+  call Tk = Core.SUB_FormToken
+  create F = Core.ConflictForm Reason=''; Token=$Tk
   show-page Core.Conflict_Declare (Form "$F")
 flow ACT_Conflict_Declare(Form Core.ConflictForm)
   roles Inspector Lead Legal
@@ -34,6 +35,10 @@ flow ACT_Conflict_Declare(Form Core.ConflictForm)
   db Busy = Inspections.Inspection[Inspections.Inspection_Establishment = $E and Inspections.Inspection_Inspector = $Me and (State = 'InProgress' or State = 'Submitted')] first
   if $Busy != empty
     field Form ConflictForm_Establishment "{1}" "'Your inspection ' + $Busy/Number + ' here is ' + getCaption($Busy/State) + '. A team lead must cancel it, or it must be approved, before you can declare a conflict.'"
+    return
+  call Once = Core.SUB_FormOnce Token=$Form/Token
+  if not($Once)
+    call Core.SUB_SayChanged
     return
   call T = Core.SUB_Today
   create C = Core.Conflict UserName=$Me/UserName; UserFullName=$Me/FullName; Reason=$Reason; StartDate=$T; IsActive=true; Conflict_User=$Me; Conflict_Establishment=$E !commit !refresh

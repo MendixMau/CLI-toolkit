@@ -288,3 +288,85 @@
 {"t":"2026-12-24T19:03:58.744Z","run":"2026-12-24T19:00:10.331Z","id":"T-38","status":"PASS","scenario":"T-38","step":"double press saves one sample"}
 {"t":"2026-12-24T19:04:09.438Z","run":"2026-12-24T19:00:10.331Z","id":"T-38","status":"PASS","scenario":"T-38","step":"double press saves one establishment"}
 {"t":"2026-12-24T19:24:26.000Z","run":"restart","id":"T-37","row":"T-37","step":"run contract","status":"FAIL"}
+{"t":"2026-12-24T19:29:04.000Z","run":"restart","id":"T-37","row":"T-37","step":"run contract","status":"PASS"}
+{"t":"2026-12-24T19:29:51.952Z","run":"2026-12-24T19:29:42.115Z","id":"T-02","status":"PASS","scenario":"T-02","step":"blank and spaces refused"}
+{"t":"2026-12-24T19:29:56.443Z","run":"2026-12-24T19:29:42.115Z","id":"T-02","status":"PASS","scenario":"T-02","step":"add"}
+{"t":"2026-12-24T19:29:58.025Z","run":"2026-12-24T19:29:42.115Z","id":"T-03","status":"PASS","scenario":"T-03","step":"link"}
+{"t":"2026-12-24T19:30:01.166Z","run":"2026-12-24T19:29:42.115Z","id":"T-03","status":"PASS","scenario":"T-03","step":"seen at once"}
+{"t":"2026-12-24T19:30:04.028Z","run":"2026-12-24T19:29:42.115Z","id":"T-03","status":"PASS","scenario":"T-03","step":"same pair refused"}
+{"t":"2026-12-24T19:30:06.078Z","run":"2026-12-24T19:29:42.115Z","id":"T-03","status":"PASS","scenario":"T-03","step":"remove"}
+{"t":"2026-12-24T19:30:09.301Z","run":"2026-12-24T19:29:42.115Z","id":"T-02","status":"PASS","scenario":"T-02","step":"stale save refused"}
+{"t":"2026-12-24T19:30:14.943Z","run":"2026-12-24T19:29:42.115Z","id":"T-02","status":"PASS","scenario":"T-02","step":"other district does not see it"}
+{"t":"2026-12-24T19:30:24.098Z","run":"2026-12-24T19:29:42.115Z","id":"T-12","status":"PASS","scenario":"T-12","step":"open answers refuse the submission"}
+{"t":"2026-12-24T19:30:25.796Z","run":"2026-12-24T19:29:42.115Z","id":"T-02","status":"PASS","scenario":"T-02","step":"filters on district and rating"}
+{"t":"2026-12-24T19:30:27.066Z","run":"2026-12-24T19:29:42.115Z","id":"T-16","status":"PASS","scenario":"T-16","step":"form checked"}
+{"t":"2026-12-24T19:30:29.549Z","run":"2026-12-24T19:29:42.115Z","id":"T-12","status":"PASS","scenario":"T-12","step":"kept in part"}
+{"t":"2026-12-24T19:30:30.286Z","run":"2026-12-24T19:29:42.115Z","id":"T-16","status":"PASS","scenario":"T-16","step":"accepted"}
+{"t":"2026-12-24T19:30:31.624Z","run":"2026-12-24T19:29:42.115Z","id":"T-02","status":"PASS","scenario":"T-02","step":"audit"}
+{"t":"2026-12-24T19:30:32.249Z","run":"2026-12-24T19:29:42.115Z","id":"T-12","status":"PASS","scenario":"T-12","step":"score so far"}
+{"t":"2026-12-24T19:30:33.296Z","run":"2026-12-24T19:29:42.115Z","id":"T-12","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-24T19:30:33.301Z","run":"2026-12-24T19:29:42.115Z","id":"T-13","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-24T19:30:33.302Z","run":"2026-12-24T19:29:42.115Z","id":"T-14","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-24T19:30:33.302Z","run":"2026-12-24T19:29:42.115Z","id":"T-15","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-24T19:30:33.304Z","run":"2026-12-24T19:29:42.115Z","id":"T-18","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-24T19:30:33.305Z","run":"2026-12-24T19:29:42.115Z","id":"T-20","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-24T19:30:33.306Z","run":"2026-12-24T19:29:42.115Z","id":"T-30","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-24T19:30:33.306Z","run":"2026-12-24T19:29:42.115Z","id":"T-31","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-24T19:30:33.306Z","run":"2026-12-24T19:29:42.115Z","id":"T-32","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-24T19:30:33.403Z","run":"2026-12-24T19:29:42.115Z","id":"T-16","status":"FAIL","scenario":"T-16","step":"rejected, corrected, new request id"}
+{"t":"2026-12-24T19:30:33.417Z","run":"2026-12-24T19:29:42.115Z","id":"T-10","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-24T19:30:33.418Z","run":"2026-12-24T19:29:42.115Z","id":"T-11","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-24T19:30:33.420Z","run":"2026-12-24T19:29:42.115Z","id":"T-16","status":"FAIL","scenario":"T-16","step":"unavailable gives Retry"}
+{"t":"2026-12-24T19:30:33.472Z","run":"2026-12-24T19:29:42.115Z","id":"T-16","status":"FAIL","scenario":"T-16","step":"slow gives Retry within 10 seconds"}
+{"t":"2026-12-24T19:30:33.525Z","run":"2026-12-24T19:29:42.115Z","id":"T-17","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-24T19:31:35.785Z","run":"2026-12-24T19:31:25.857Z","id":"T-02","status":"PASS","scenario":"T-02","step":"blank and spaces refused"}
+{"t":"2026-12-24T19:31:40.215Z","run":"2026-12-24T19:31:25.857Z","id":"T-02","status":"PASS","scenario":"T-02","step":"add"}
+{"t":"2026-12-24T19:31:41.871Z","run":"2026-12-24T19:31:25.857Z","id":"T-03","status":"PASS","scenario":"T-03","step":"link"}
+{"t":"2026-12-24T19:31:45.162Z","run":"2026-12-24T19:31:25.857Z","id":"T-03","status":"PASS","scenario":"T-03","step":"seen at once"}
+{"t":"2026-12-24T19:31:48.017Z","run":"2026-12-24T19:31:25.857Z","id":"T-03","status":"PASS","scenario":"T-03","step":"same pair refused"}
+{"t":"2026-12-24T19:31:50.097Z","run":"2026-12-24T19:31:25.857Z","id":"T-03","status":"PASS","scenario":"T-03","step":"remove"}
+{"t":"2026-12-24T19:31:53.282Z","run":"2026-12-24T19:31:25.857Z","id":"T-02","status":"PASS","scenario":"T-02","step":"stale save refused"}
+{"t":"2026-12-24T19:31:59.159Z","run":"2026-12-24T19:31:25.857Z","id":"T-02","status":"PASS","scenario":"T-02","step":"other district does not see it"}
+{"t":"2026-12-24T19:32:08.627Z","run":"2026-12-24T19:31:25.857Z","id":"T-12","status":"PASS","scenario":"T-12","step":"open answers refuse the submission"}
+{"t":"2026-12-24T19:32:10.344Z","run":"2026-12-24T19:31:25.857Z","id":"T-02","status":"PASS","scenario":"T-02","step":"filters on district and rating"}
+{"t":"2026-12-24T19:32:11.590Z","run":"2026-12-24T19:31:25.857Z","id":"T-16","status":"PASS","scenario":"T-16","step":"form checked"}
+{"t":"2026-12-24T19:32:13.976Z","run":"2026-12-24T19:31:25.857Z","id":"T-12","status":"PASS","scenario":"T-12","step":"kept in part"}
+{"t":"2026-12-24T19:32:14.351Z","run":"2026-12-24T19:31:25.857Z","id":"T-16","status":"PASS","scenario":"T-16","step":"accepted"}
+{"t":"2026-12-24T19:32:16.074Z","run":"2026-12-24T19:31:25.857Z","id":"T-02","status":"PASS","scenario":"T-02","step":"audit"}
+{"t":"2026-12-24T19:32:16.463Z","run":"2026-12-24T19:31:25.857Z","id":"T-12","status":"PASS","scenario":"T-12","step":"score so far"}
+{"t":"2026-12-24T19:32:22.415Z","run":"2026-12-24T19:31:25.857Z","id":"T-16","status":"PASS","scenario":"T-16","step":"rejected, corrected, new request id"}
+{"t":"2026-12-24T19:32:22.964Z","run":"2026-12-24T19:31:25.857Z","id":"T-12","status":"PASS","scenario":"T-12","step":"nobody else answers"}
+{"t":"2026-12-24T19:32:26.332Z","run":"2026-12-24T19:31:25.857Z","id":"T-12","status":"PASS","scenario":"T-12","step":"new sample stops it"}
+{"t":"2026-12-24T19:32:28.522Z","run":"2026-12-24T19:31:25.857Z","id":"T-16","status":"PASS","scenario":"T-16","step":"unavailable gives Retry"}
+{"t":"2026-12-24T19:32:29.312Z","run":"2026-12-24T19:31:25.857Z","id":"T-10","status":"PASS","scenario":"T-10","step":"dates refused"}
+{"t":"2026-12-24T19:32:30.215Z","run":"2026-12-24T19:31:25.857Z","id":"T-12","status":"PASS","scenario":"T-12","step":"submit"}
+{"t":"2026-12-24T19:32:30.468Z","run":"2026-12-24T19:31:25.857Z","id":"T-10","status":"PASS","scenario":"T-10","step":"other district not offered"}
+{"t":"2026-12-24T19:32:31.105Z","run":"2026-12-24T19:31:25.857Z","id":"T-10","status":"PASS","scenario":"T-10","step":"without inspector"}
+{"t":"2026-12-24T19:32:33.727Z","run":"2026-12-24T19:31:25.857Z","id":"T-04","status":"PASS","scenario":"T-04","step":"refused with an inspection in progress"}
+{"t":"2026-12-24T19:32:35.568Z","run":"2026-12-24T19:31:25.857Z","id":"T-10","status":"PASS","scenario":"T-10","step":"second open one refused"}
+{"t":"2026-12-24T19:32:38.170Z","run":"2026-12-24T19:31:25.857Z","id":"T-04","status":"PASS","scenario":"T-04","step":"declare"}
+{"t":"2026-12-24T19:32:39.705Z","run":"2026-12-24T19:31:25.857Z","id":"T-16","status":"PASS","scenario":"T-16","step":"slow gives Retry within 10 seconds"}
+{"t":"2026-12-24T19:32:41.361Z","run":"2026-12-24T19:31:25.857Z","id":"T-10","status":"PASS","scenario":"T-10","step":"rotation refused"}
+{"t":"2026-12-24T19:32:42.642Z","run":"2026-12-24T19:31:25.857Z","id":"T-04","status":"PASS","scenario":"T-04","step":"second active refused"}
+{"t":"2026-12-24T19:32:44.741Z","run":"2026-12-24T19:31:25.857Z","id":"T-17","status":"PASS","scenario":"T-17","step":"drain the queue"}
+{"t":"2026-12-24T19:32:47.608Z","run":"2026-12-24T19:31:25.857Z","id":"T-10","status":"PASS","scenario":"T-10","step":"conflict refused"}
+{"t":"2026-12-24T19:32:48.858Z","run":"2026-12-24T19:31:25.857Z","id":"T-04","status":"PASS","scenario":"T-04","step":"inspection lost its inspector"}
+{"t":"2026-12-24T19:32:51.735Z","run":"2026-12-24T19:31:25.857Z","id":"T-04","status":"PASS","scenario":"T-04","step":"cannot be chosen"}
+{"t":"2026-12-24T19:32:53.888Z","run":"2026-12-24T19:31:25.857Z","id":"T-12","status":"PASS","scenario":"T-12","step":"all not applicable refused, Critical caps at C"}
+{"t":"2026-12-24T19:32:57.156Z","run":"2026-12-24T19:31:25.857Z","id":"T-10","status":"FAIL","scenario":"T-10","step":"fourth on one day refused"}
+{"t":"2026-12-24T19:32:57.157Z","run":"2026-12-24T19:31:25.857Z","id":"T-10","status":"FAIL","scenario":"T-10","step":"reschedule checks the workload"}
+{"t":"2026-12-24T19:32:57.159Z","run":"2026-12-24T19:31:25.857Z","id":"T-10","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-24T19:32:57.163Z","run":"2026-12-24T19:31:25.857Z","id":"T-13","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-24T19:32:57.170Z","run":"2026-12-24T19:31:25.857Z","id":"T-04","status":"FAIL","scenario":"T-04","step":"audit"}
+{"t":"2026-12-24T19:32:57.222Z","run":"2026-12-24T19:31:25.857Z","id":"T-04","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-24T19:32:59.353Z","run":"2026-12-24T19:31:25.857Z","id":"T-17","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-24T19:33:26.373Z","run":"2026-12-24T19:33:15.171Z","id":"T-01","status":"PASS","scenario":"T-01","step":"rows of ravi"}
+{"t":"2026-12-24T19:33:33.142Z","run":"2026-12-24T19:33:15.171Z","id":"T-01","status":"PASS","scenario":"T-01","step":"rows of elke"}
+{"t":"2026-12-24T19:33:40.233Z","run":"2026-12-24T19:33:15.171Z","id":"T-01","status":"PASS","scenario":"T-01","step":"rows of yuna"}
+{"t":"2026-12-24T19:33:47.101Z","run":"2026-12-24T19:33:15.171Z","id":"T-01","status":"PASS","scenario":"T-01","step":"rows of tomas"}
+{"t":"2026-12-24T19:33:54.068Z","run":"2026-12-24T19:33:15.171Z","id":"T-01","status":"PASS","scenario":"T-01","step":"rows of amara"}
+{"t":"2026-12-24T19:34:26.201Z","run":"2026-12-24T19:33:15.171Z","id":"T-01","status":"PASS","scenario":"T-01","step":"rows of bjorn"}
+{"t":"2026-12-24T19:34:34.651Z","run":"2026-12-24T19:33:15.171Z","id":"T-01","status":"PASS","scenario":"T-01","step":"rows of celia"}
+{"t":"2026-12-24T19:34:43.117Z","run":"2026-12-24T19:33:15.171Z","id":"T-01","status":"PASS","scenario":"T-01","step":"rows of fenna"}
+{"t":"2026-12-24T19:34:51.470Z","run":"2026-12-24T19:33:15.171Z","id":"T-01","status":"PASS","scenario":"T-01","step":"rows of hugo"}
+{"t":"2026-12-24T19:35:13.685Z","run":"2026-12-24T19:33:15.171Z","id":"T-01","status":"PASS","scenario":"T-01","step":"addresses of ravi"}

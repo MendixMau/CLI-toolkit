@@ -8,4 +8,5 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-24T18:56:04Z	rules review	establishments list had no district filter (SC-03)	medium	678fec1
 2026-12-24T18:56:04Z	rules review	removing a checklist question could not notice somebody else's change (BR-50)	medium	678fec1
 2026-12-24T18:59:45Z	journey T-05	the date entry of a holiday refused yyyy-MM-dd and expected m/d/yyyy: the page missed an earlier fix	serious	678fec1
-2026-12-24T19:25:39Z	run contract proof	start.sh did not find JDK 25 when JAVA_TOOL_OPTIONS is set	serious	pending
+2026-12-24T19:25:39Z	run contract proof	start.sh did not find JDK 25 when JAVA_TOOL_OPTIONS is set	serious	76da2db
+2026-12-24T19:35:15Z	integrity pack design	a create form sent a second time (Back button, replay) made a second record (BR-51)	medium	pending

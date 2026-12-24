@@ -53,12 +53,14 @@ flow SUB_PlannedDateProblem(PlannedDate DateTime) : String
 flow ACT_Plan_New()
   roles Lead
   call T = Core.SUB_Today
-  create F = Inspections.PlanForm Title='Plan inspection'; IsNew=true; PlannedDate=$T
+  call Tk = Core.SUB_FormToken
+  create F = Inspections.PlanForm Title='Plan inspection'; Token=$Tk; IsNew=true; PlannedDate=$T
   show-page Inspections.Inspection_Plan (Form "$F")
 flow ACT_Plan_ForEstablishment(Establishment Core.Establishment)
   roles Lead
   call T = Core.SUB_Today
-  create F = Inspections.PlanForm Title='Plan inspection'; IsNew=true; PlannedDate=$T; PlanForm_Establishment=$Establishment
+  call Tk = Core.SUB_FormToken
+  create F = Inspections.PlanForm Title='Plan inspection'; Token=$Tk; IsNew=true; PlannedDate=$T; PlanForm_Establishment=$Establishment
   show-page Inspections.Inspection_Plan (Form "$F")
 flow ACT_Plan_Change(Inspection Inspections.Inspection)
   roles Lead
@@ -104,6 +106,10 @@ flow ACT_Plan_Save(Form Inspections.PlanForm)
     if $Why != ''
       field Form PlanForm_Inspector "{1}" "$Why"
       return
+  call Once = Core.SUB_FormOnce Token=$Form/Token
+  if not($Once)
+    call Core.SUB_SayChanged
+    return
   call New:Inspections.Inspection = Inspections.SUB_CreateInspection Establishment=$E; InspectionType=#InspectionType.Routine; PlannedDate=$Day; Inspector=$Insp; Detail=if $Insp = empty then 'No inspector' else 'Inspector ' + $Insp/UserName
   close-page
   show-page Inspections.Inspection_View (Inspection "$New")

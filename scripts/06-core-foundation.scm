@@ -2,6 +2,11 @@
 (define (fld m n) (if (member n (folders m)) (folder m n) (create-folder! m n)))
 (define (put-flow! m f qn spec) (if (exists? qn) (set-microflow! qn spec) (create-microflow! (fld m f) spec)))
 (define (put-page! m f qn spec) (if (exists? qn) (set-page! qn spec) (create-page! (fld m f) spec)))
+(define (widget-named? p n) (pair? (filter (lambda (w) (eq? (string->symbol (property w 'name)) n)) (select p (selector Pages$Page (descendant Pages$ActionButton))))))
+(define (path-attr! obj key steps attr)
+  (set-widget-value! obj key attr)
+  (for-each (lambda (r) (transform! r (lambda (d) (with d 'entityRef (list 'DomainModels$IndirectEntityRef (cons 'steps (map (lambda (s) (list 'DomainModels$EntityRefStep (list 'association (car s)) (list 'destinationEntity (cadr s)))) steps)))))))
+    (select (widget-value obj key) (selector CustomWidgets$WidgetValue (part attributeRef)))))
 (put-flow! 'Core "Foundation" 'Core.SUB_Lock
   '(microflow Core.SUB_Lock
     (1 retrieve M (from Core.Mutex) (first))
@@ -159,6 +164,23 @@
     (20 end "$MyDistrict != empty and $MyDistrict = $ItsDistrict")
     (16 merge)
     (21 end "true")))
+(put-flow! 'Core "Foundation" 'Core.SUB_FormToken
+  '(microflow Core.SUB_FormToken
+    (returns String)
+    (1 end "formatDateTimeUTC([%CurrentDateTime%], 'yyyyMMddHHmmssSSS') + ' ' + (if $currentUser = empty then 'system' else $currentUser/Name)")))
+(put-flow! 'Core "Foundation" 'Core.SUB_FormOnce
+  '(microflow Core.SUB_FormOnce
+    (parameter Token String)
+    (returns Boolean)
+    (2 decision "$Token = empty or $Token = ''" (true 3) (false 1))
+    (3 end "false")
+    (1 merge)
+    (4 retrieve Old (from Core.UsedForm) (where "[Token = $Token]") (first))
+    (6 decision "$Old != empty" (true 7) (false 5))
+    (7 end "false")
+    (5 merge)
+    (8 create U Core.UsedForm (set Core.UsedForm.Token "$Token") (commit))
+    (9 end "true")))
 (put-flow! 'Core "Foundation" 'Core.SUB_SayChanged
   '(microflow Core.SUB_SayChanged
     (1 show-message warning "This record has changed since you opened it, or you may no longer do this. Nothing was saved. Open the record again to see how it is now.")

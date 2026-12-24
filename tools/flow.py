@@ -17,6 +17,9 @@ def load():
             for l in re.findall(r"\(associations (.*)\)\n",b):
                 for a,p,c in re.findall(r"\((\w+) ([\w.]+) ([\w.]+)\)",l): ASSOC[a]=(m+'.'+a,p,c)
             for n in re.findall(r"\((ENUM_\w+)",b): ENUM.setdefault(n[5:],m+'.'+n)
+    # attributes that a later row adds to several entities
+    for a,es in re.findall(r"\(add-attributes! e '\(\((\w+) [^)]*\)\)\)\) '\(([^)]*)\)",open('scripts/34-one-form-one-record.scm').read()):
+        for e in es.split(): ATTR[e].add(a)
 load()
 def ex(s): return re.sub(r'#(\w+)\.(\w+)',lambda m:ENUM[m[1]]+'.'+m[2],s.strip())
 def q(s): return '"'+ex(s).replace('\\','\\\\').replace('"','\\"')+'"'

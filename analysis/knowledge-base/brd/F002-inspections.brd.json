@@ -306,7 +306,7 @@
   {
    "id": "INV-1",
    "rule": "An establishment has at most one inspection that is Planned, In progress or Submitted (BR-10)",
-   "kind": "unique",
+   "kind": "custom",
    "entity": "Inspections.Inspection",
    "writeActions": [
     {
@@ -321,9 +321,7 @@
      "action": "Enforcement.ACT_Daily_Run",
      "effect": "delta"
     }
-   ],
-   "where": "State = 'Planned' or State = 'InProgress' or State = 'Submitted'",
-   "per": "Inspections.Inspection_Establishment"
+   ]
   },
   {
    "id": "INV-2",
@@ -336,7 +334,9 @@
      "effect": "delta"
     }
    ],
-   "where": "State = 'Active'"
+   "where": {
+    "State": "Active"
+   }
   },
   {
    "id": "INV-3",
@@ -349,7 +349,9 @@
      "effect": "delta"
     }
    ],
-   "where": "State = 'Draft'"
+   "where": {
+    "State": "Draft"
+   }
   }
  ]
 }

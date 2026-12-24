@@ -2,12 +2,12 @@ import json,os,sys; sys.path.insert(0,'tools'); from spec_data import *
 def _i(n,rule,kind,ent,acts,**k): return dict(id=f'INV-{n}',rule=rule,kind=kind,entity=ent,writeActions=[dict(action=a,effect=e) for a,e in acts],**k)
 I_='Inspections.'
 INV={'F002':[
- _i(1,'An establishment has at most one inspection that is Planned, In progress or Submitted (BR-10)','unique',I_+'Inspection',[(I_+'ACT_Plan_Save','delta'),(I_+'ACT_Inspection_Approve','delta'),('Enforcement.ACT_Daily_Run','delta')],where="State = 'Planned' or State = 'InProgress' or State = 'Submitted'",per=I_+'Inspection_Establishment'),
- _i(2,'At most one checklist version is Active','unique',I_+'ChecklistVersion',[(I_+'ACT_Checklist_Activate','delta')],where="State = 'Active'"),
- _i(3,'At most one checklist version is a Draft','unique',I_+'ChecklistVersion',[(I_+'ACT_Checklist_StartDraft','delta')],where="State = 'Draft'")],
+ _i(1,'An establishment has at most one inspection that is Planned, In progress or Submitted (BR-10)','custom',I_+'Inspection',[(I_+'ACT_Plan_Save','delta'),(I_+'ACT_Inspection_Approve','delta'),('Enforcement.ACT_Daily_Run','delta')]),
+ _i(2,'At most one checklist version is Active','unique',I_+'ChecklistVersion',[(I_+'ACT_Checklist_Activate','delta')],where={'State':'Active'}),
+ _i(3,'At most one checklist version is a Draft','unique',I_+'ChecklistVersion',[(I_+'ACT_Checklist_StartDraft','delta')],where={'State':'Draft'})],
  'F003':[_i(4,'A sample is handed in once per press; every call for one hand-in carries one request id (BR-51)','custom',I_+'Sample',[(I_+'ACT_Sample_HandIn','delta')])],
  'F005':[
- _i(5,'An inspection has at most one penalty that is not Cancelled','unique',I_+'Penalty',[('Enforcement.ACT_Penalty_Create','delta')],where="State != 'Cancelled'",per=I_+'Penalty_Inspection'),
+ _i(5,'An inspection has at most one penalty that is not Cancelled','custom',I_+'Penalty',[('Enforcement.ACT_Penalty_Create','delta')]),
  _i(6,'A Settled or Cancelled penalty never changes','final-state',I_+'Penalty',[('Enforcement.ACT_Penalty_Settle','delta')],finalStates=['Settled','Cancelled'])]}
 D='analysis/knowledge-base/brd'; idx=[]
 for b in BRDS:

@@ -98,17 +98,19 @@
 (put-flow! 'Inspections "Planning" 'Inspections.ACT_Plan_New
   '(microflow Inspections.ACT_Plan_New
     (1 call Core.SUB_Today (result T))
-    (2 create F Inspections.PlanForm (set Inspections.PlanForm.Title "'Plan inspection'") (set Inspections.PlanForm.IsNew "true") (set Inspections.PlanForm.PlannedDate "$T"))
-    (3 show-page Inspections.Inspection_Plan (Form "$F"))
-    (4 end)))
+    (2 call Core.SUB_FormToken (result Tk))
+    (3 create F Inspections.PlanForm (set Inspections.PlanForm.Title "'Plan inspection'") (set Inspections.PlanForm.Token "$Tk") (set Inspections.PlanForm.IsNew "true") (set Inspections.PlanForm.PlannedDate "$T"))
+    (4 show-page Inspections.Inspection_Plan (Form "$F"))
+    (5 end)))
 (set-allowed-roles! 'Inspections.ACT_Plan_New '(Inspections.Lead))
 (put-flow! 'Inspections "Planning" 'Inspections.ACT_Plan_ForEstablishment
   '(microflow Inspections.ACT_Plan_ForEstablishment
     (parameter Establishment Core.Establishment)
     (1 call Core.SUB_Today (result T))
-    (2 create F Inspections.PlanForm (set Inspections.PlanForm.Title "'Plan inspection'") (set Inspections.PlanForm.IsNew "true") (set Inspections.PlanForm.PlannedDate "$T") (set Inspections.PlanForm_Establishment "$Establishment"))
-    (3 show-page Inspections.Inspection_Plan (Form "$F"))
-    (4 end)))
+    (2 call Core.SUB_FormToken (result Tk))
+    (3 create F Inspections.PlanForm (set Inspections.PlanForm.Title "'Plan inspection'") (set Inspections.PlanForm.Token "$Tk") (set Inspections.PlanForm.IsNew "true") (set Inspections.PlanForm.PlannedDate "$T") (set Inspections.PlanForm_Establishment "$Establishment"))
+    (4 show-page Inspections.Inspection_Plan (Form "$F"))
+    (5 end)))
 (set-allowed-roles! 'Inspections.ACT_Plan_ForEstablishment '(Inspections.Lead))
 (put-flow! 'Inspections "Planning" 'Inspections.ACT_Plan_Change
   '(microflow Inspections.ACT_Plan_Change
@@ -167,10 +169,15 @@
     (39 end)
     (36 merge (goto 33))
     (33 merge)
-    (40 call Inspections.SUB_CreateInspection (Establishment "$E") (InspectionType "Inspections.ENUM_InspectionType.Routine") (PlannedDate "$Day") (Inspector "$Insp") (Detail "if $Insp = empty then 'No inspector' else 'Inspector ' + $Insp/UserName") (result New))
-    (41 close-page)
-    (42 show-page Inspections.Inspection_View (Inspection "$New"))
-    (43 end)))
+    (40 call Core.SUB_FormOnce (Token "$Form/Token") (result Once))
+    (42 decision "not($Once)" (true 43) (false 41))
+    (43 call Core.SUB_SayChanged)
+    (44 end)
+    (41 merge)
+    (45 call Inspections.SUB_CreateInspection (Establishment "$E") (InspectionType "Inspections.ENUM_InspectionType.Routine") (PlannedDate "$Day") (Inspector "$Insp") (Detail "if $Insp = empty then 'No inspector' else 'Inspector ' + $Insp/UserName") (result New))
+    (46 close-page)
+    (47 show-page Inspections.Inspection_View (Inspection "$New"))
+    (48 end)))
 (set-allowed-roles! 'Inspections.ACT_Plan_Save '(Inspections.Lead))
 (put-flow! 'Inspections "Planning" 'Inspections.SUB_Plan_Change
   '(microflow Inspections.SUB_Plan_Change

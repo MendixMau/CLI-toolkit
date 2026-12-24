@@ -163,16 +163,14 @@
   {
    "id": "INV-5",
    "rule": "An inspection has at most one penalty that is not Cancelled",
-   "kind": "unique",
+   "kind": "custom",
    "entity": "Inspections.Penalty",
    "writeActions": [
     {
      "action": "Enforcement.ACT_Penalty_Create",
      "effect": "delta"
     }
-   ],
-   "where": "State != 'Cancelled'",
-   "per": "Inspections.Penalty_Inspection"
+   ]
   },
   {
    "id": "INV-6",
