@@ -4,17 +4,10 @@ permissions: {contents: read}
 jobs:
   loop:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 25
     strategy: {fail-fast: false, matrix: {n: [1, 2, 3, 4, 5, 6]}}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with: {distribution: temurin, java-version: "25"}
-      - uses: actions/setup-node@v4
-        with: {node-version: "22"}
       - run: |
-          sed -i "/^test-judge-tools\|^test-kickoff\|^test-doctor\|^test-case-in\|^test-status-bare\|^test-ask/d" tests/xplat/fixture-subset.sh
-          sed -i "s/^test-stage6-proof.*[^']$/&'/" tests/xplat/fixture-subset.sh
-          grep -n -A6 "^SUBSET=" tests/xplat/fixture-subset.sh | cut -c1-90
-          bash tests/run-tests.sh > /dev/null 2>&1 || true
-          for i in $(seq 1 8); do echo "RUN $i"; bash tests/xplat/fixture-subset.sh 2>&1 | cut -c1-900 | grep -E -A50 "test-stage6" ; done
+          set +e
+          for i in $(seq 1 25); do bash tests/wave2/test-stage6-proof.sh bin/gate-check.sh > o.txt 2>&1; rc=$?; echo "RUN $i rc=$rc $(tail -1 o.txt)"; [ $rc = 0 ] || { grep -A60 -E '^ *FAIL|error|line [0-9]+:' o.txt | cut -c1-900 | head -90; break; }; done; true
