@@ -14,7 +14,7 @@ SUT="${1:-}"
 PY="$(resolve_py)" || { echo "SKIP: no Python 3 found"; exit 0; }
 PASS=0; FAIL=0
 ok()  { PASS=$((PASS+1)); echo "  ok   - $1"; }
-bad() { FAIL=$((FAIL+1)); echo "  FAIL - $1"; [ -n "${2:-}" ] && echo "         got: $2"; }
+bad() { FAIL=$((FAIL+1)); echo "  FAIL - $1"; echo "         got: ${2:-}"; echo "FULLOUT:"; printf '%s\n' "${FULL:-}" | grep -E 'Stage [0-9P]|rror|fatal|line [0-9]'; }
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/stage6-proof.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 
