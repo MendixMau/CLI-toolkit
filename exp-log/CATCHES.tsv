@@ -13,3 +13,7 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-24T20:14:17Z	unhappy F-4	saving a deleted entry from an old tab brought it back as a new one	serious	row 43
 2026-12-24T20:14:17Z	own code read	a form could be pointed at a link or template of another weblog through the client	serious	row 43
 2026-12-24T20:14:17Z	LOOK review	message text cut to one letter in Would be sent; short name not shown in the bar; dialog buttons cut at 390; no Register on the sign-in page; two date formats	medium	row 43
+2026-12-24T21:50:00Z	test run T-61	A reader whose session was ended for want of seats landed on the home page and lost the comment being written	serious	7ed7a6d
+2026-12-24T21:46:00Z	final look	Entry editor showed the time 00:00:00 without a date; file field without a label; Sign in was the main button before the activation	minor	ab234fd
+2026-12-24T21:31:00Z	own look at the wireframe	The top bar missed the profile and administration links of the wireframe	minor	468fda1
+2026-12-24T21:10:00Z	second look	List actions wrapped to a second line; search boxes, filters and phone rows had no clear label	minor	ce40a95

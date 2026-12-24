@@ -1,7 +1,7 @@
 Platform.Activate	2	2	-
 Platform.ActivateLink	2	2	-
 Platform.Profile	2	2	-
-Platform.Register	3	3	-
+Platform.Register	2	3	error notice (shows only after a refused sign-up; no shot of that state)
 Platform.SiteSettings_Edit	3	3	-
 Platform.UserAdmin	4	4	-
 Platform.UserEdit	4	4	-
@@ -22,7 +22,7 @@ Weblogs.Pings	2	2	-
 Weblogs.StylesheetEdit	3	3	-
 Weblogs.TemplateEdit	3	3	-
 Weblogs.Templates	4	4	-
-Weblogs.ThemeEdit	4	4	-
+Weblogs.ThemeEdit	3	3	-
 Weblogs.WeblogCreate	2	2	-
 Weblogs.WeblogRemove	2	2	-
 Weblogs.WeblogSettings	3	3	-
@@ -31,19 +31,19 @@ Entries.CategoryEdit	2	2	-
 Entries.CategoryRemove	3	3	-
 Entries.CommentEdit	2	2	-
 Entries.Comments	3	3	-
-Entries.Entries	4	4	-
+Entries.Entries	3	4	pager bar Newer/Older (shows only with more than one page; no shot of that state)
 Entries.EntryComments	3	3	-
-Entries.EntryEdit	7	7	-
+Entries.EntryEdit	6	6	-
 Entries.MediaFileAdd	3	3	-
-Entries.MediaFileEdit	4	4	-
+Entries.MediaFileEdit	3	3	-
 Entries.MediaFiles	6	6	-
 Entries.SiteComments	3	3	-
-Reader.CategoryView	6	6	-
+Reader.CategoryView	5	6	pager bar (shows only with more entries than one page; no shot of that state)
 Reader.EntryView	4	4	-
 Reader.Home	4	4	-
 Reader.ScheduledTasks	2	2	-
 Reader.SearchResults	3	3	-
-Reader.TagView	6	6	-
+Reader.TagView	5	6	pager bar (shows only with more entries than one page; no shot of that state)
 Reader.WeblogHome	6	6	-
 Planet.PlanetGroupEdit	6	6	-
 Planet.PlanetGroups	3	3	-
