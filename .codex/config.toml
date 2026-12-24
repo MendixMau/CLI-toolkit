@@ -1,0 +1,7 @@
+# mxtk:wiring:start: written by the toolkit's bin/wire-agents.sh; it replaces everything up to the end marker, so write outside it
+# Read once Codex trusts this folder. Start Codex in the project root: the path is relative to it.
+[mcp_servers.mendix]
+command = "sh"
+args = ["bin/mendix-serve.sh", "mcp"]
+tool_timeout_sec = 600  # an app start or a large apply takes minutes
+# mxtk:wiring:end
