@@ -1,0 +1,15 @@
+// Captures every prototype screen at 390, 360, 320, 1280 and counts overflow, small targets, small text, low contrast.
+const {chromium}=require('playwright');const fs=require('fs'),crypto=require('crypto');
+(async()=>{const root=__dirname+'/',html=fs.readFileSync(root+'prototype.html');const sha=crypto.createHash('sha256').update(html).digest('hex');
+const files=fs.readdirSync(root+'wireframes').filter(f=>f.endsWith('.html'));const b=await chromium.launch();const res=[];
+const work=[];for(const f of files){const r=fs.readFileSync(root+'wireframes/'+f,'utf8').match(/data-route="([^"]+)"/)[1];for(const w of [390,360,320,1280])work.push([r,w]);}
+await Promise.all([0,1,2,3].map(async()=>{while(work.length){const [r,w]=work.shift();const p=await b.newPage({viewport:{width:w,height:800}});await p.goto('file://'+root+'prototype.html#/'+r);await p.waitForTimeout(60);
+const m=await p.evaluate(()=>{const vis=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!=='hidden'};const lum=c=>{const v=c.map(x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]};const rgb=s=>(s.match(/[\d.]+/g)||[]).map(Number);
+const bg=e=>{while(e){const c=rgb(getComputedStyle(e).backgroundColor);if(c.length<4||c[3]>0)return c.slice(0,3);e=e.parentElement}return[255,255,255]};
+const els=[...document.querySelectorAll('main *, .dialog *, .fw-topbar *')].filter(vis);let over=0,small=0,ctr=0,txt=0;const lowlist=[];
+for(const e of els){const c=e.closest('.card,.dialog,main');if(c&&c!==e&&!e.closest('table.grid')){const a=e.getBoundingClientRect(),d=c.getBoundingClientRect();if(a.right>d.right+1)over++}
+if([...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())){txt++;const s=getComputedStyle(e);if(parseFloat(s.fontSize)<11)small++;const l1=lum(rgb(s.color).slice(0,3)),l2=lum(bg(e));const k=(Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05);if(k<4.5){ctr++;lowlist.push(e.textContent.slice(0,20)+' '+k.toFixed(1))}}}
+const t=[...document.querySelectorAll('main .btn, .dialog .btn')].filter(vis);return{els:els.length,over,txt,small,ctr,lowlist:lowlist.slice(0,3),targets:t.length,low:t.filter(e=>e.getBoundingClientRect().height<44).length,page:document.documentElement.scrollWidth>innerWidth+1}});
+const path='design/ui-reviews/shots/proto-'+r+'-'+w+'.png';await p.screenshot({path,fullPage:true});res.push({r,w,path,...m,kb:Math.round(fs.statSync(path).size/1024)});await p.close()}}));await b.close();
+res.sort((a,b)=>a.r.localeCompare(b.r)||a.w-b.w);fs.writeFileSync('/tmp/proto.json',JSON.stringify({sha,res}));const s=k=>res.reduce((x,y)=>x+y[k],0);
+console.log(res.length,'captures',sha,'overflow',s('over'),'/',s('els'),'small text',s('small'),'/',s('txt'),'contrast',s('ctr'),'targets<44',s('low'),'/',s('targets'),'page overflow',res.filter(x=>x.page).map(x=>x.r+x.w).join(' ')||0,'under 10KB',res.filter(x=>x.kb<10).map(x=>x.r+x.w).join(' '));console.log(res.filter(x=>x.over).map(x=>x.r+x.w+':'+x.over).join(' '),res.filter(x=>x.ctr).slice(0,5).map(x=>x.r+' '+x.lowlist).join(' | '))})()

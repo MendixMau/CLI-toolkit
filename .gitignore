@@ -19,3 +19,5 @@ sources/
 *.bak-permissions-install
 *.bak-autoapprove-install
 .mxtk/
+/.mpr-snapshots/
+design/ui-reviews/shots/proto-*

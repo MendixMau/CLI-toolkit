@@ -1,0 +1,76 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Blueprint</title><link rel="stylesheet" href="../design/ds.css"></head><body><main class="fw-main" style="margin:0 auto"><p class="meta">Generated from blueprint.md on 2026-12-24 — do not edit; regenerate after changing the markdown.</p><h1>Architecture blueprint: Fernwater Blogs</h1>
+<p>One Mendix 11.18 app, built-in database, no integrations. Sources: the BRDs F001 to F013.</p>
+<h2>Principles</h2>
+<p>1. <b>All writing goes through microflows.</b> No user role has create, change or delete rights on a persistent entity. A form edits an object that is not stored; the save microflow checks the right, validates everything, then stores. A refused action therefore leaves everything unchanged and the form keeps what was typed.</p>
+<p>2. <b>One permission check.</b> <code>Weblogs.SUB_Weblog_Check(Weblog, NeededRole)</code> answers for the signed-in user: confirmed membership with a sufficient role, or site administrator. Every weblog page source and every weblog action calls it. Records are always looked up through the weblog of the screen.</p>
+<p>3. <b>The reader gets view objects only.</b> Guests have no right on any persistent entity; the reader pages show texts made on the server (time zone, comment count, HTML without scripts).</p>
+<p>4. <b>Times</b> are stored in UTC and shown in the time zone of the weblog where scope 5.8 says so, by two Java actions.</p>
+<p>5. <b>Java only for what microflows cannot do</b>, listed with reasons in <code>docs/progress/DECISIONS.md</code>.</p>
+<h2>Modules</h2>
+<table class="grid"><tr><th>Module</th><th>Purpose</th><th>Depends on</th><th>Entities</th><th>Pages</th></tr><tr><td><a href="modules/Platform/definition.md">Platform</a></td><td>Accounts, server settings, would-be-sent rows, shared Java helpers, the app layouts</td><td>—</td><td>3</td><td>7</td></tr><tr><td><a href="modules/Weblogs/definition.md">Weblogs</a></td><td>A weblog and what an Admin sets up: members, settings, categories, blogroll, themes, pings, hit count</td><td>Platform</td><td>12</td><td>19</td></tr><tr><td><a href="modules/Entries/definition.md">Entries</a></td><td>Writing: entries, tags, comments, media files</td><td>Weblogs, Platform</td><td>7</td><td>11</td></tr><tr><td><a href="modules/Reader/definition.md">Reader</a></td><td>What everyone sees without an account, search, and the scheduled tasks page</td><td>Entries, Weblogs, Platform</td><td>1</td><td>5</td></tr><tr><td><a href="modules/Planet/definition.md">Planet</a></td><td>Planet groups and subscriptions</td><td>Platform</td><td>3</td><td>2</td></tr><tr><td><a href="modules/DemoData/definition.md">DemoData</a></td><td>Loads the demo data once into an empty database</td><td>Reader, Entries, Weblogs, Planet, Platform</td><td>1</td><td>0</td></tr></table>
+<h2>Layers</h2>
+<pre class="mermaid">flowchart TB
+  subgraph Pages
+    RD[Reader pages, no account]
+    WR[Writing pages, side menu per weblog]
+    AD[Server administration pages]
+  end
+  subgraph Logic
+    CK[SUB_Weblog_Check: one permission check]
+    ACT[ACT_ microflows: check, validate, store]
+    DS[DS_ microflows: check, load view objects]
+    TK[Scheduled events]
+  end
+  subgraph Data
+    PE[(Persistent entities, read-only for users)]
+    NP[Form and view objects, not stored]
+  end
+  WR --&gt; DS --&gt; CK
+  WR --&gt; ACT --&gt; CK
+  AD --&gt; ACT
+  RD --&gt; DS
+  ACT --&gt; PE
+  TK --&gt; PE
+  DS --&gt; NP
+  DS --&gt; PE</pre>
+<h2>Wiring and build order</h2>
+<pre class="mermaid">flowchart LR
+  Weblogs --&gt; Platform
+  Entries --&gt; Weblogs
+  Entries --&gt; Platform
+  Reader --&gt; Entries
+  Reader --&gt; Weblogs
+  Reader --&gt; Platform
+  Planet --&gt; Platform
+  DemoData --&gt; Reader
+  DemoData --&gt; Entries
+  DemoData --&gt; Weblogs
+  DemoData --&gt; Planet
+  DemoData --&gt; Platform</pre>
+<p>Build order: Platform, Weblogs, Entries, Reader, Planet, DemoData.</p>
+<h2>States of an entry</h2>
+<pre class="mermaid">stateDiagram-v2
+  [*] --&gt; Draft: save as draft
+  [*] --&gt; Pending: submit (Limited)
+  [*] --&gt; Published: post, time empty or at most 60 s ahead
+  [*] --&gt; Scheduled: post, time later
+  Draft --&gt; Pending: submit (Limited)
+  Draft --&gt; Published: post (Author, Admin)
+  Draft --&gt; Scheduled: post with later time
+  Pending --&gt; Published: post (Author, Admin)
+  Pending --&gt; Draft: save as draft
+  Published --&gt; Draft: save as draft
+  Scheduled --&gt; Published: task every minute
+  Scheduled --&gt; Draft: save as draft</pre>
+<p>No Mendix workflow: a review is one decision by any Author or Admin on the entry itself, with no task, deadline or path to model.</p>
+<h2>Journeys over roles</h2>
+<p>See <code>design/process-map.html</code>: six processes with a lane per role (P2 write, review, publish; P3 read, comment, moderate; P4 invite, accept, resign).</p>
+<h2>Roles and access</h2>
+<p>User roles: Guest (anonymous), Editor, Administrator (always together with Editor). Weblog roles Admin, Author, Limited live in <code>Weblogs.Membership</code>.</p>
+<table class="grid"><tr><th>Entity group</th><th>Guest</th><th>Editor</th><th>Administrator</th></tr><tr><td>Persistent entities of a weblog (Weblog, Category, blogroll, templates, entries, comments, media, pings)</td><td>none</td><td>read, only through an own confirmed membership (XPath)</td><td>read</td></tr><tr><td>Account</td><td>none</td><td>read own record</td><td>read</td></tr><tr><td>SiteSettings, WouldBeSent, ping targets, planet</td><td>none</td><td>ping targets read</td><td>read</td></tr><tr><td>Form objects (one per form)</td><td>read and write on public forms</td><td>read and write own</td><td>read and write own</td></tr><tr><td>View objects (one per list or page)</td><td>read on public pages</td><td>read</td><td>read</td></tr><tr><td>Any create, change or delete of a persistent record</td><td>none</td><td>none, only through microflows</td><td>none, only through microflows</td></tr></table>
+<h2>Fit-gap</h2>
+<p>See <a href="fit-gap.md">fit-gap.md</a>.</p>
+<h2>Volumes and quality</h2>
+<p>See <a href="nfr.md">nfr.md</a>.</p><h1>Fit-gap</h1>
+<table class="grid"><tr><th>Source capability</th><th>Mendix approach</th><th>Verdict</th><th>Reason</th></tr><tr><td>Accounts, password hash, sign-in, roles</td><td>System.User specialised as Platform.Account; security with user roles Guest, Editor, Administrator</td><td><b>Native</b></td><td>—</td></tr><tr><td>User administration</td><td>own pages; <code>Administration</code> ships with the app but knows no locale, time zone or activation</td><td><b>Build</b></td><td>Marketplace: Administration not used because the source has its own rules per field</td></tr><tr><td>Permission per weblog</td><td>Membership entity, one check microflow, XPath on every entity</td><td><b>Build</b></td><td>rule of the source; no component has it</td></tr><tr><td>Lists with paging and filters</td><td>list views fed by microflows; dates are shown in the time zone of the weblog</td><td><b>Native</b></td><td>—</td></tr><tr><td>Rich text editor</td><td>text area for HTML with buttons for bold, italic, link, list, paragraph and a preview (<code>com.mendix.widget.web.HTMLElement</code>)</td><td><b>Build</b></td><td>Marketplace: Rich Text widget not used because it is not in the app template and a download needs an account, which an unattended build has not; the source edits HTML text</td></tr><tr><td>Show entry HTML without scripts</td><td>Java action with an allow-list, shown by the HTML Element widget</td><td><b>Build</b></td><td>Marketplace: Community Commons (XSS sanitiser) not used because it needs a Marketplace account to download</td></tr><tr><td>Sending e-mail</td><td>WouldBeSent rows</td><td><b>Build</b></td><td>Marketplace: Email Connector not used because scope 5.3 forbids that mail leaves the app</td></tr><tr><td>Pings to other sites</td><td>WouldBeSent rows</td><td><b>Build</b></td><td>scope 5.3: nothing is transmitted</td></tr><tr><td>Full text search</td><td>database query plus whole-word check in Java</td><td><b>Build</b></td><td>scope 5.5 asks for a database search; XPath knows no whole words</td></tr><tr><td>Files and thumbnails</td><td>System.Image specialisation, platform thumbnails</td><td><b>Native</b></td><td>—</td></tr><tr><td>OPML import</td><td>Java action over the XML parser</td><td><b>Build</b></td><td>an import mapping cannot flatten outlines of any depth</td></tr><tr><td>Every-minute publishing, midnight reset</td><td>two scheduled events</td><td><b>Native</b></td><td>—</td></tr><tr><td>Public addresses with handle and anchor</td><td>page URLs with parameters</td><td><b>Native</b></td><td>—</td></tr><tr><td>Spam word rules as regular expressions</td><td>Java action</td><td><b>Build</b></td><td>expressions cannot search with word boundaries over a list</td></tr><tr><td>Time zones per weblog</td><td>Java actions to format and parse a time in a zone</td><td><b>Build</b></td><td>the platform formats only in the zone of the session</td></tr><tr><td>Community utilities</td><td>own small Java actions</td><td><b>Build</b></td><td>Marketplace: Community Commons not used because the app needs eight specific rules of the source, not general utilities</td></tr></table><h1>Non-functional requirements</h1>
+<table class="grid"><tr><th>Requirement</th><th>Target</th><th>How measured</th><th>Where enforced</th></tr><tr><td>Volumes (assumed: the sources name none)</td><td>100 weblogs, 1,000 entries and 5,000 comments per weblog, 20 people at once</td><td>list pages stay paged</td><td>page sizes 30, 15, 10; indexes on every filter and sort attribute</td></tr><tr><td>Server-side permission</td><td>every screen and action refused without the right</td><td>journeys as every role, also by address</td><td>SUB_Weblog_Check, XPath, page access</td></tr><tr><td>Phone</td><td>reader at 390 pixels without sideways scrolling</td><td>screenshots at 390</td><td>reader layout</td></tr><tr><td>Desktop</td><td>writing and administration from 1280 pixels</td><td>screenshots at 1280</td><td>app layout</td></tr><tr><td>Accessibility</td><td>labels on every field, visible focus, contrast 4.5 to 1</td><td>LOOK checklist</td><td>ds.css, theme</td></tr><tr><td>Double click</td><td>never two records or messages</td><td>double-click journeys</td><td>buttons disabled while running; save flows check that the form was not used before</td></tr><tr><td>No technical errors</td><td>two savers: last one wins</td><td>journey with two sessions</td><td>no optimistic lock; missing records answered with a sentence</td></tr></table></main><script type="module">import m from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";m.initialize({startOnLoad:true});</script></body></html>

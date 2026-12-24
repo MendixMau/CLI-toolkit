@@ -5,7 +5,7 @@ Every gate decision lands here as `CONFIRMED` or `ASSUMED`, never silently decid
 
 ## Current stage
 
-**Stage 3 — Architecture & Design**, in progress — gates passed: P, 0, 1, 2 (derived by gate-check on 2026-12-24; re-run it rather than editing this line).
+**Stage 5 — Build**, in progress (manual gate: its verdict is a Decisions row, not a file) — gates passed: P, 0, 1, 2, 3, 4 · manual: 5 (derived by gate-check on 2026-12-24; re-run it rather than editing this line).
 
 Toolkit commit: 7c642598
 Build type: full
@@ -62,6 +62,14 @@ Postcondition claims: bound
 | 2 | Creating a planet group with an existing handle updates that group's title, as in the source; handle all is refused; 32 characters at most | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:52:15Z; rejected: refuse duplicates. Cost if wrong: low |
 | 2 | A comment's web address links whatever stands in the place of the name (scope 5.1) | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:52:15Z; rejected: link only a given name. Cost if wrong: low |
 | 2 | Accept and decline work on a pending invitation only; resign counts only other enabled confirmed Admins | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:52:15Z; rejected: as the source, any permission. Cost if wrong: low |
+| 3 | ✋ Module boundaries: Platform, Weblogs, Entries, Reader, Planet, DemoData in one app | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:59:45Z; rejected: one module per screen group (11). Cost if wrong: moving documents between modules later |
+| 3 | ✋ Marketplace: nothing beyond the app template; each Build row in fit-gap.md names the component and the reason | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:59:45Z; rejected: Rich Text and Community Commons from the Marketplace (needs an account). Cost if wrong: a plainer editor; reversible |
+| 3 | ✋ Role model: user roles Guest, Editor, Administrator; weblog roles Admin, Author, Limited in Membership; every write goes through a microflow with one permission check | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:59:45Z; rejected: entity write rights per role. Cost if wrong: low |
+| 3 | ✋ Volumes and NFR: architecture/nfr.md, assumed small, lists paged | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:59:46Z; rejected: load target of a large platform. Cost if wrong: indexes and paging are there |
+| 3 | ✋ Integrations: none; mail and pings become would-be-sent rows | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:59:46Z; rejected: real mail with a test server. Cost if wrong: none, scope 5.3 |
+| 3 | ✋ Design direction: calm enterprise per README.md; own light design system design/ds.css, no dark mode, no brand guideline supplied | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:59:46Z; rejected: Atlas defaults. Cost if wrong: low, tokens only |
+| 3 | Accessibility target: WCAG AA contrast, labels and focus; nobody supplied a standard | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T17:59:46Z; rejected: no target. Cost if wrong: low |
+| 4 | ✋ Build plan: 28 BUILD rows for 50 use cases, order Platform, Weblogs, Entries, Reader, Planet; done = every acceptance criterion tested and LOOK without P1 or P2; target run/start.sh with the built-in database | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-24T18:03:21Z; rejected: one row per page (47). Cost if wrong: low |
 
 ## Change log
 

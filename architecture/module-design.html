@@ -1,0 +1,299 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Module design</title><link rel="stylesheet" href="../design/ds.css"></head><body><main class="fw-main" style="margin:0 auto"><p class="meta">Generated from the module definitions on 2026-12-24 — do not edit; regenerate after changing the markdown.</p><h1>Module design</h1><table class="grid"><tr><th>Module</th><th>Purpose</th><th>Depends on</th><th>Entities</th><th>Pages</th></tr><tr><td><a href="modules/Platform/definition.md">Platform</a></td><td>Accounts, server settings, would-be-sent rows, shared Java helpers, the app layouts</td><td>—</td><td>3</td><td>7</td></tr><tr><td><a href="modules/Weblogs/definition.md">Weblogs</a></td><td>A weblog and what an Admin sets up: members, settings, categories, blogroll, themes, pings, hit count</td><td>Platform</td><td>12</td><td>19</td></tr><tr><td><a href="modules/Entries/definition.md">Entries</a></td><td>Writing: entries, tags, comments, media files</td><td>Weblogs, Platform</td><td>7</td><td>11</td></tr><tr><td><a href="modules/Reader/definition.md">Reader</a></td><td>What everyone sees without an account, search, and the scheduled tasks page</td><td>Entries, Weblogs, Platform</td><td>1</td><td>5</td></tr><tr><td><a href="modules/Planet/definition.md">Planet</a></td><td>Planet groups and subscriptions</td><td>Platform</td><td>3</td><td>2</td></tr><tr><td><a href="modules/DemoData/definition.md">DemoData</a></td><td>Loads the demo data once into an empty database</td><td>Reader, Entries, Weblogs, Planet, Platform</td><td>1</td><td>0</td></tr></table><h1>Target domain</h1>
+<pre class="mermaid">erDiagram
+  Category ||--o{ Weblog : &quot;Weblog_DefaultCategory&quot;
+  Weblog ||--o{ Membership : &quot;Membership_Weblog&quot;
+  Account ||--o{ Membership : &quot;Membership_Account&quot;
+  Weblog ||--o{ HitCount : &quot;HitCount_Weblog&quot;
+  Weblog ||--o{ Category : &quot;Category_Weblog&quot;
+  Weblog ||--o{ BookmarkFolder : &quot;BookmarkFolder_Weblog&quot;
+  BookmarkFolder ||--o{ Bookmark : &quot;Bookmark_BookmarkFolder&quot;
+  Weblog ||--o{ WeblogTemplate : &quot;WeblogTemplate_Weblog&quot;
+  SharedTheme ||--o{ SharedThemeTemplate : &quot;SharedThemeTemplate_SharedTheme&quot;
+  PingTarget ||--o{ AutoPing : &quot;AutoPing_PingTarget&quot;
+  Weblog ||--o{ AutoPing : &quot;AutoPing_Weblog&quot;
+  PingTarget ||--o{ PingQueueEntry : &quot;PingQueueEntry_PingTarget&quot;
+  Weblog ||--o{ PingQueueEntry : &quot;PingQueueEntry_Weblog&quot;
+  Weblog ||--o{ Entry : &quot;Entry_Weblog&quot;
+  Category ||--o{ Entry : &quot;Entry_Category&quot;
+  Account ||--o{ Entry : &quot;Entry_Creator&quot;
+  Entry ||--o{ EntryTag : &quot;EntryTag_Entry&quot;
+  Entry ||--o{ Comment : &quot;Comment_Entry&quot;
+  Weblog ||--o{ MediaDirectory : &quot;MediaDirectory_Weblog&quot;
+  MediaDirectory ||--o{ MediaFile : &quot;MediaFile_MediaDirectory&quot;
+  MediaFile ||--o{ MediaTag : &quot;MediaTag_MediaFile&quot;
+  Planet ||--o{ PlanetGroup : &quot;PlanetGroup_Planet&quot;
+  PlanetGroup ||--o{ Subscription : &quot;Subscription_PlanetGroup&quot;
+  Account {
+    String ScreenName
+    String FullName
+    String Email
+    String LocaleCode
+    String TimeZoneId
+    DateTime RegisteredOn
+    String ActivationCode
+  }
+  SiteSettings {
+    String SiteName
+    String SiteShortName
+    String SiteDescription
+    String SiteAdminEmail
+    Boolean SuspendPingProcessing
+    Boolean RegistrationEnabled
+    Boolean EmailActivation
+    Boolean AllowUserWeblogCreation
+    Integer PagesMaxEntries
+    Boolean CommentsEnabled
+    Boolean IgnoreSpam
+    Boolean CommentsEmailNotify
+    Boolean ModerationRequired
+    Boolean UploadsEnabled
+    String UploadTypesAllowed
+    String UploadTypesForbid
+    Decimal UploadFileMaxSize
+    Decimal UploadDirMaxSize
+    Boolean CustomThemeAllowed
+    String SiteBannedWords
+  }
+  WouldBeSent {
+    Enumeration Kind
+    DateTime CreatedOn
+    String WeblogHandle
+    String FromAddress
+    String ToAddress
+    String CcAddress
+    String BccAddress
+    String Subject
+    String Body
+  }
+  Weblog {
+    String Handle
+    String Name
+    String Tagline
+    String About
+    String Icon
+    String EmailAddress
+    String LocaleCode
+    String TimeZoneId
+    String EditorTheme
+    Boolean IsActive
+    Boolean AllowComments
+    Boolean DefaultAllowComments
+    Integer DefaultCommentDays
+    Boolean ModerateComments
+    Boolean EmailComments
+    Integer EntriesPerPage
+    String BannedWords
+    String CreatorName
+    DateTime CreatedOn
+    DateTime LastModified
+  }
+  Membership {
+    Enumeration Role
+    Boolean IsPending
+  }
+  HitCount {
+    Integer DailyHits
+  }
+  Category {
+    String Name
+    String Description
+    String ImageUrl
+    Integer Position
+  }
+  BookmarkFolder {
+    String Name
+  }
+  Bookmark {
+    String Name
+    String Url
+    String FeedUrl
+    String Description
+    String ImageUrl
+    Integer Priority
+  }
+  WeblogTemplate {
+    String Name
+    Enumeration ActionKind
+    String Description
+    String Link
+    Boolean IsHidden
+    Boolean InNavbar
+    String Content
+    DateTime ModifiedOn
+  }
+  SharedTheme {
+    String ThemeKey
+    String Name
+    String Description
+  }
+  SharedThemeTemplate {
+    String Name
+    Enumeration ActionKind
+    String Description
+    String Link
+    Boolean IsHidden
+    Boolean InNavbar
+    String Content
+  }
+  PingTarget {
+    String Name
+    String PingUrl
+    Boolean AutoEnabled
+  }
+  AutoPing {
+    DateTime CreatedOn
+  }
+  PingQueueEntry {
+    DateTime EntryTime
+  }
+  Entry {
+    String Title
+    String Anchor
+    String Text
+    String Summary
+    String SearchDescription
+    Enumeration State
+    DateTime PublishedAt
+    DateTime UpdatedAt
+    DateTime CreatedOn
+    Boolean AllowComments
+    Integer CommentDays
+    Boolean PinnedToMain
+    String LocaleCode
+  }
+  EntryTag {
+    String Name
+    DateTime CreatedOn
+  }
+  TagCount {
+    String Name
+    Integer Total
+  }
+  Comment {
+    String Name
+    String Email
+    String Url
+    String Content
+    DateTime PostedAt
+    Enumeration Status
+    Boolean NotifyMe
+    String HostAddress
+  }
+  MediaDirectory {
+    String Name
+    String Description
+  }
+  MediaFile {
+    String FileTitle
+    String Description
+    String Copyright
+    Boolean SharedForGallery
+    String ContentType
+    Long SizeBytes
+    Integer Width
+    Integer Height
+    DateTime UploadedOn
+    DateTime UpdatedOn
+  }
+  MediaTag {
+    String Name
+  }
+  EntryCard {
+    String Title
+    String Handle
+    String Anchor
+    String WeblogName
+    String DateText
+    String AuthorName
+    String CategoryName
+    String BodyHtml
+    Integer CommentTotal
+    Boolean HasMore
+  }
+  Planet {
+    String Handle
+    String Title
+  }
+  PlanetGroup {
+    String Handle
+    String Title
+  }
+  Subscription {
+    String Title
+    String FeedUrl
+  }
+  DemoState {
+    DateTime LoadedOn
+  }</pre><h1>Module: Platform</h1>
+<p><b>Purpose:</b> Accounts, server settings, would-be-sent rows, shared Java helpers, the app layouts.</p>
+<h2>Entities</h2>
+<table class="grid"><tr><th>Entity</th><th>Attributes</th><th>Associations</th><th>Source</th></tr><tr><td>Account</td><td>ScreenName, FullName, Email, LocaleCode, TimeZoneId, RegisteredOn, ActivationCode</td><td>—</td><td>User</td></tr><tr><td>SiteSettings</td><td>SiteName, SiteShortName, SiteDescription, SiteAdminEmail, SuspendPingProcessing, RegistrationEnabled, EmailActivation, AllowUserWeblogCreation, PagesMaxEntries, CommentsEnabled, IgnoreSpam, CommentsEmailNotify, ModerationRequired, UploadsEnabled, UploadTypesAllowed, UploadTypesForbid, UploadFileMaxSize, UploadDirMaxSize, CustomThemeAllowed, SiteBannedWords</td><td>—</td><td>RuntimeConfigProperty</td></tr><tr><td>WouldBeSent</td><td>Kind, CreatedOn, WeblogHandle, FromAddress, ToAddress, CcAddress, BccAddress, Subject, Body</td><td>—</td><td>new, MIGRATION-SCOPE.md 5.3</td></tr><tr><td>MessageKind (enumeration)</td><td>Mail, Ping</td><td>—</td><td>—</td></tr></table>
+<p>Forms and views that are not stored are listed in the module brief.</p>
+<h2>Key microflows</h2>
+<table class="grid"><tr><th>Microflow</th><th>Does</th></tr><tr><td>ACT_Register_Save</td><td>Checks and stores a registration</td></tr><tr><td>ACT_Account_Activate</td><td>Enables the account that holds the code</td></tr><tr><td>ACT_Profile_Save</td><td>Stores the own profile</td></tr><tr><td>ACT_UserAdmin_Save</td><td>Creates or changes a user</td></tr><tr><td>ACT_SiteSettings_Save</td><td>Checks and stores the settings</td></tr><tr><td>ACT_Task_PublishScheduled</td><td>Button for the publish task</td></tr><tr><td>ACT_Task_ProcessPings</td><td>Button for the ping queue</td></tr><tr><td>ACT_Task_ResetHits</td><td>Button for the hit counts</td></tr></table>
+<h2>Pages / snippets</h2>
+<table class="grid"><tr><th>Page</th><th>Purpose</th></tr><tr><td>Register</td><td>Registration form</td></tr><tr><td>Activate</td><td>Public page for the activation code</td></tr><tr><td>Profile</td><td>Own profile</td></tr><tr><td>UserAdmin</td><td>User list with search</td></tr><tr><td>UserEdit</td><td>Create or edit a user, list of weblogs</td></tr><tr><td>SiteSettings</td><td>The 20 settings</td></tr><tr><td>WouldBeSent</td><td>Read-only list</td></tr></table>
+<h2>Security</h2>
+<p>Module roles: Guest, User, Administrator. No create, change or delete right on a persistent entity for any role; microflows check the weblog role.</p>
+<h2>Dependencies</h2>
+<p>none</p><h1>Module: Weblogs</h1>
+<p><b>Purpose:</b> A weblog and what an Admin sets up: members, settings, categories, blogroll, themes, pings, hit count.</p>
+<h2>Entities</h2>
+<table class="grid"><tr><th>Entity</th><th>Attributes</th><th>Associations</th><th>Source</th></tr><tr><td>Weblog</td><td>Handle, Name, Tagline, About, Icon, EmailAddress, LocaleCode, TimeZoneId, EditorTheme, IsActive, AllowComments, DefaultAllowComments, DefaultCommentDays, ModerateComments, EmailComments, EntriesPerPage, BannedWords, CreatorName, CreatedOn, LastModified</td><td>Weblog_DefaultCategory</td><td>Weblog</td></tr><tr><td>Membership</td><td>Role, IsPending</td><td>Membership_Weblog, Membership_Account</td><td>WeblogPermission</td></tr><tr><td>MemberRole (enumeration)</td><td>Admin, Author, Limited</td><td>—</td><td>—</td></tr><tr><td>HitCount</td><td>DailyHits</td><td>HitCount_Weblog</td><td>WeblogHitCount</td></tr><tr><td>Category</td><td>Name, Description, ImageUrl, Position</td><td>Category_Weblog</td><td>WeblogCategory</td></tr><tr><td>BookmarkFolder</td><td>Name</td><td>BookmarkFolder_Weblog</td><td>WeblogBookmarkFolder</td></tr><tr><td>Bookmark</td><td>Name, Url, FeedUrl, Description, ImageUrl, Priority</td><td>Bookmark_BookmarkFolder</td><td>WeblogBookmark</td></tr><tr><td>WeblogTemplate</td><td>Name, ActionKind, Description, Link, IsHidden, InNavbar, Content, ModifiedOn</td><td>WeblogTemplate_Weblog</td><td>WeblogTemplate</td></tr><tr><td>TemplateAction (enumeration)</td><td>Weblog, Permalink, Search, TagsIndex, Stylesheet, Custom</td><td>—</td><td>—</td></tr><tr><td>SharedTheme</td><td>ThemeKey, Name, Description</td><td>—</td><td>theme.xml</td></tr><tr><td>SharedThemeTemplate</td><td>Name, ActionKind, Description, Link, IsHidden, InNavbar, Content</td><td>SharedThemeTemplate_SharedTheme</td><td>theme.xml and theme files</td></tr><tr><td>PingTarget</td><td>Name, PingUrl, AutoEnabled</td><td>—</td><td>PingTarget</td></tr><tr><td>AutoPing</td><td>CreatedOn</td><td>AutoPing_PingTarget, AutoPing_Weblog</td><td>AutoPing</td></tr><tr><td>PingQueueEntry</td><td>EntryTime</td><td>PingQueueEntry_PingTarget, PingQueueEntry_Weblog</td><td>PingQueueEntry</td></tr></table>
+<p>Forms and views that are not stored are listed in the module brief.</p>
+<h2>Key microflows</h2>
+<table class="grid"><tr><th>Microflow</th><th>Does</th></tr><tr><td>SUB_Weblog_Check</td><td>The one permission check: weblog, needed role, current user</td></tr><tr><td>ACT_Weblog_Create</td><td>Creates a weblog with its standard content</td></tr><tr><td>ACT_WeblogSettings_Save</td><td>Checks and stores the settings</td></tr><tr><td>ACT_Weblog_Remove</td><td>Removes a weblog with everything</td></tr><tr><td>ACT_Members_Save</td><td>Role changes and removals in one step</td></tr><tr><td>ACT_Invite_Send</td><td>Stores an invitation with its mail row</td></tr><tr><td>ACT_Member_Resign</td><td>Ends the own membership</td></tr><tr><td>ACT_Invitation_Accept</td><td>Accepts</td></tr><tr><td>ACT_Invitation_Decline</td><td>Declines</td></tr><tr><td>ACT_HitCount_Reset</td><td>Sets the count to 0</td></tr><tr><td>ACT_Folder_Save</td><td>Adds or renames</td></tr><tr><td>ACT_Folder_Delete</td><td>Deletes with links</td></tr><tr><td>ACT_Bookmark_Save</td><td>Adds or changes a link</td></tr><tr><td>ACT_Bookmarks_Move</td><td>Moves the selection</td></tr><tr><td>ACT_Bookmarks_Delete</td><td>Deletes the selection</td></tr><tr><td>ACT_Opml_Import</td><td>Imports a file</td></tr><tr><td>SUB_Theme_Import</td><td>ThemeManagerImpl.importTheme</td></tr><tr><td>ACT_Theme_Update</td><td>Changes the theme</td></tr><tr><td>ACT_Stylesheet_Copy</td><td>Copies</td></tr><tr><td>ACT_Stylesheet_Save</td><td>Saves</td></tr><tr><td>ACT_Stylesheet_Revert</td><td>Reverts</td></tr><tr><td>ACT_Stylesheet_Delete</td><td>Deletes</td></tr><tr><td>ACT_Template_Add</td><td>Adds</td></tr><tr><td>ACT_Template_Save</td><td>Saves</td></tr><tr><td>ACT_Template_Remove</td><td>Removes</td></tr><tr><td>ACT_AutoPing_Enable</td><td>Switches on</td></tr><tr><td>ACT_AutoPing_Disable</td><td>Switches off</td></tr><tr><td>ACT_Ping_SendNow</td><td>Makes the row</td></tr><tr><td>SUB_Pings_Queue</td><td>Queues on publishing</td></tr><tr><td>SUB_Pings_Process</td><td>Empties the queue</td></tr><tr><td>ACT_PingTarget_Save</td><td>Adds or changes</td></tr><tr><td>ACT_PingTarget_Remove</td><td>Removes with its pings</td></tr></table>
+<h2>Pages / snippets</h2>
+<table class="grid"><tr><th>Page</th><th>Purpose</th></tr><tr><td>MainMenu</td><td>Weblogs and invitations</td></tr><tr><td>WeblogCreate</td><td>Create form</td></tr><tr><td>WeblogSettings</td><td>Settings form</td></tr><tr><td>WeblogRemove</td><td>Removal question</td></tr><tr><td>Members</td><td>Members and roles</td></tr><tr><td>MembersInvite</td><td>Invite form</td></tr><tr><td>MemberResign</td><td>Resign question</td></tr><tr><td>Maintenance</td><td>Hit count</td></tr><tr><td>Bookmarks</td><td>Blogroll</td></tr><tr><td>BookmarkEdit</td><td>Dialog</td></tr><tr><td>FolderEdit</td><td>Dialog</td></tr><tr><td>BookmarksImport</td><td>Import</td></tr><tr><td>ThemeEdit</td><td>Theme choice</td></tr><tr><td>StylesheetEdit</td><td>Own stylesheet</td></tr><tr><td>Templates</td><td>List with add</td></tr><tr><td>TemplateEdit</td><td>Edit</td></tr><tr><td>Pings</td><td>Pings of a weblog</td></tr><tr><td>PingTargets</td><td>Targets</td></tr><tr><td>PingTargetEdit</td><td>Dialog</td></tr></table>
+<h2>Security</h2>
+<p>Module roles: User, Administrator. No create, change or delete right on a persistent entity for any role; microflows check the weblog role.</p>
+<h2>Dependencies</h2>
+<p>Platform</p><h1>Module: Entries</h1>
+<p><b>Purpose:</b> Writing: entries, tags, comments, media files.</p>
+<h2>Entities</h2>
+<table class="grid"><tr><th>Entity</th><th>Attributes</th><th>Associations</th><th>Source</th></tr><tr><td>Entry</td><td>Title, Anchor, Text, Summary, SearchDescription, State, PublishedAt, UpdatedAt, CreatedOn, AllowComments, CommentDays, PinnedToMain, LocaleCode</td><td>Entry_Weblog, Entry_Category, Entry_Creator</td><td>WeblogEntry</td></tr><tr><td>EntryState (enumeration)</td><td>Draft, Pending, Scheduled, Published</td><td>—</td><td>—</td></tr><tr><td>EntryTag</td><td>Name, CreatedOn</td><td>EntryTag_Entry</td><td>WeblogEntryTag</td></tr><tr><td>TagCount (not stored)</td><td>Name, Total</td><td>—</td><td>WeblogEntryTagAggregate</td></tr><tr><td>Comment</td><td>Name, Email, Url, Content, PostedAt, Status, NotifyMe, HostAddress</td><td>Comment_Entry</td><td>WeblogEntryComment</td></tr><tr><td>CommentStatus (enumeration)</td><td>Approved, Disapproved, Spam, Pending</td><td>—</td><td>—</td></tr><tr><td>MediaDirectory</td><td>Name, Description</td><td>MediaDirectory_Weblog</td><td>MediaFileDirectory</td></tr><tr><td>MediaFile</td><td>FileTitle, Description, Copyright, SharedForGallery, ContentType, SizeBytes, Width, Height, UploadedOn, UpdatedOn</td><td>MediaFile_MediaDirectory</td><td>MediaFile</td></tr><tr><td>MediaTag</td><td>Name</td><td>MediaTag_MediaFile</td><td>MediaFileTag</td></tr></table>
+<p>Forms and views that are not stored are listed in the module brief.</p>
+<h2>Key microflows</h2>
+<table class="grid"><tr><th>Microflow</th><th>Does</th></tr><tr><td>ACT_Entry_SaveDraft</td><td>Stores as draft</td></tr><tr><td>ACT_Entry_Post</td><td>Publishes, schedules or submits</td></tr><tr><td>SUB_Entry_Save</td><td>The one place that stores an entry</td></tr><tr><td>SUB_Entry_MayWrite</td><td>WeblogEntry.hasWritePermissions</td></tr><tr><td>ACT_Entry_Delete</td><td>Deletes an entry</td></tr><tr><td>SUB_Entries_PublishDue</td><td>The scheduled publish task</td></tr><tr><td>DS_Entries_List</td><td>Filtered page of entries</td></tr><tr><td>ACT_Category_Save</td><td>Adds or changes a category</td></tr><tr><td>ACT_Category_Remove</td><td>Moves the entries and removes</td></tr><tr><td>ACT_Comment_Post</td><td>Checks and stores a comment of a reader</td></tr><tr><td>SUB_Comment_Mails</td><td>Author, subscriber and approval mail rows</td></tr><tr><td>SUB_Comment_SetStatus</td><td>One state change with its mails</td></tr><tr><td>ACT_Comment_SaveText</td><td>Changes the text</td></tr><tr><td>ACT_MediaFile_Upload</td><td>Checks and stores an upload</td></tr><tr><td>ACT_MediaFile_Save</td><td>Changes a file</td></tr><tr><td>ACT_MediaFiles_Move</td><td>Moves the selection</td></tr><tr><td>ACT_MediaFiles_Delete</td><td>Deletes the selection</td></tr><tr><td>ACT_MediaDirectory_Create</td><td>Adds a folder</td></tr><tr><td>ACT_MediaDirectory_Delete</td><td>Deletes a folder</td></tr></table>
+<h2>Pages / snippets</h2>
+<table class="grid"><tr><th>Page</th><th>Purpose</th></tr><tr><td>EntryEdit</td><td>Editor with state, publication time and side lists</td></tr><tr><td>Entries</td><td>Filtered list</td></tr><tr><td>Categories</td><td>List</td></tr><tr><td>CategoryEdit</td><td>Dialog</td></tr><tr><td>CategoryRemove</td><td>Dialog with target</td></tr><tr><td>Comments</td><td>Moderation list</td></tr><tr><td>CommentEdit</td><td>Dialog</td></tr><tr><td>SiteComments</td><td>Site-wide list</td></tr><tr><td>MediaFiles</td><td>Folder view and search</td></tr><tr><td>MediaFileAdd</td><td>Upload</td></tr><tr><td>MediaFileEdit</td><td>Dialog</td></tr></table>
+<h2>Security</h2>
+<p>Module roles: User, Administrator. No create, change or delete right on a persistent entity for any role; microflows check the weblog role.</p>
+<h2>Dependencies</h2>
+<p>Weblogs, Platform</p><h1>Module: Reader</h1>
+<p><b>Purpose:</b> What everyone sees without an account, search, and the scheduled tasks page.</p>
+<h2>Entities</h2>
+<table class="grid"><tr><th>Entity</th><th>Attributes</th><th>Associations</th><th>Source</th></tr><tr><td>EntryCard (not stored)</td><td>Title, Handle, Anchor, WeblogName, DateText, AuthorName, CategoryName, BodyHtml, CommentTotal, HasMore</td><td>—</td><td>view of WeblogEntry</td></tr></table>
+<p>Forms and views that are not stored are listed in the module brief.</p>
+<h2>Key microflows</h2>
+<table class="grid"><tr><th>Microflow</th><th>Does</th></tr><tr><td>DS_Home</td><td>Loads the home</td></tr><tr><td>DS_WeblogHome</td><td>Loads a page of a weblog and counts the hit</td></tr><tr><td>DS_EntryView</td><td>Loads one entry and counts the hit</td></tr><tr><td>DS_Search</td><td>Finds entries</td></tr></table>
+<h2>Pages / snippets</h2>
+<table class="grid"><tr><th>Page</th><th>Purpose</th></tr><tr><td>ScheduledTasks</td><td>Three task buttons and the queue length</td></tr><tr><td>Home</td><td>Public home</td></tr><tr><td>WeblogHome</td><td>Weblog home with filters</td></tr><tr><td>EntryView</td><td>Entry with comments and form</td></tr><tr><td>SearchResults</td><td>Search results</td></tr></table>
+<h2>Security</h2>
+<p>Module roles: Guest, User, Administrator. No create, change or delete right on a persistent entity for any role; microflows check the weblog role.</p>
+<h2>Dependencies</h2>
+<p>Entries, Weblogs, Platform</p><h1>Module: Planet</h1>
+<p><b>Purpose:</b> Planet groups and subscriptions.</p>
+<h2>Entities</h2>
+<table class="grid"><tr><th>Entity</th><th>Attributes</th><th>Associations</th><th>Source</th></tr><tr><td>Planet</td><td>Handle, Title</td><td>—</td><td>Planet</td></tr><tr><td>PlanetGroup</td><td>Handle, Title</td><td>PlanetGroup_Planet</td><td>PlanetGroup</td></tr><tr><td>Subscription</td><td>Title, FeedUrl</td><td>Subscription_PlanetGroup</td><td>Subscription</td></tr></table>
+<p>Forms and views that are not stored are listed in the module brief.</p>
+<h2>Key microflows</h2>
+<table class="grid"><tr><th>Microflow</th><th>Does</th></tr><tr><td>ACT_PlanetGroup_Save</td><td>Creates or changes</td></tr><tr><td>ACT_PlanetGroup_Delete</td><td>Deletes</td></tr><tr><td>ACT_Subscription_Add</td><td>Adds</td></tr><tr><td>ACT_Subscription_Remove</td><td>Removes</td></tr></table>
+<h2>Pages / snippets</h2>
+<table class="grid"><tr><th>Page</th><th>Purpose</th></tr><tr><td>PlanetGroups</td><td>List</td></tr><tr><td>PlanetGroupEdit</td><td>Group with subscriptions</td></tr></table>
+<h2>Security</h2>
+<p>Module roles: Administrator. No create, change or delete right on a persistent entity for any role; microflows check the weblog role.</p>
+<h2>Dependencies</h2>
+<p>Platform</p><h1>Module: DemoData</h1>
+<p><b>Purpose:</b> Loads the demo data once into an empty database.</p>
+<h2>Entities</h2>
+<table class="grid"><tr><th>Entity</th><th>Attributes</th><th>Associations</th><th>Source</th></tr><tr><td>DemoState</td><td>LoadedOn</td><td>—</td><td>README.md</td></tr></table>
+<p>Forms and views that are not stored are listed in the module brief.</p>
+<h2>Key microflows</h2>
+<table class="grid"><tr><th>Microflow</th><th>Does</th></tr><tr><td>ACT_Demo_Load</td><td>Loads the demo data once into an empty database</td></tr></table>
+<h2>Pages / snippets</h2>
+<table class="grid"><tr><th>Page</th><th>Purpose</th></tr></table>
+<h2>Security</h2>
+<p>Module roles: none (after-startup only). No create, change or delete right on a persistent entity for any role; microflows check the weblog role.</p>
+<h2>Dependencies</h2>
+<p>Reader, Entries, Weblogs, Planet, Platform</p></main><script type="module">import m from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";m.initialize({startOnLoad:true});</script></body></html>
