@@ -35,7 +35,7 @@ while IFS='|' read -r t subj why; do
   last=$(printf '%s\n' "$out" | grep -E 'PASS=|ok,|passed|FAIL' | tail -1)
   if [ "$rc" -eq 0 ]; then echo "PASS  $t (${dt}s) ${last}"; pass=$((pass+1))
   else
-    echo "FAIL  $t rc=$rc (${dt}s): $why"; printf '%s\n' "$out" | tail -60 | sed 's/^/      /'; fail=$((fail+1))
+    echo "FAIL  $t rc=$rc (${dt}s): $why"; { grep -A1 -E '^ *(FAIL|bad)' <<<"$out" | head -40; echo '--- last 60 lines:'; tail -60 <<<"$out"; } | sed 's/^/      /'; fail=$((fail+1))
   fi
 done <<EOF
 $SUBSET

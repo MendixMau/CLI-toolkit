@@ -18,7 +18,8 @@
 ;; build release strips them there (DTAPMode P, no overrides, no model admin password, the two dev session values
 ;; above): never hand-edit a package.
 ;; Re-run it (through MCP apply, then (save!) in its own apply) after ANY constant is added or changed, and
-;; after a Marketplace import (modules bring constants). Returns the constant NAMES, never values.
+;; after a Marketplace import (modules bring constants). Returns the constant NAMES, never values; the names after
+;; secrets-left-empty are secret or private constants whose value this script did not write.
 ;;
 ;; Through MCP: send the whole file as the apply script. Through the shell (no server holding the project):
 ;;   mendix script run App.mpr project-bin/run-settings.scm   (run-scheme before 0.0.11; the file starts with its import, as a
@@ -40,7 +41,19 @@
            (let ((sv (cadr (caddr (element (car vs) 'all)))))
              (if (and (pair? (cdr sv)) (pair? (cadr sv))) (cadr (cadr sv)) "")))
           (else (loop (cdr vs))))))
-(define (rs-value n) (or (rs-config-value n) (list-ref (constant-view n) 3)))
+;; A secret's default: constant-view prints (secret), a list, for a constant named or used like a credential (V 0.9.0-beta /
+;; 11.18: string->list stopped the whole script on it). A private value reads as a bare (PrivateValue). Neither is copied
+;; into this plain-text setting: the key stays, empty, and the result names it. On 0.9 the launcher still gives the app
+;; the real value; on an older CLI the person sets it (set-configuration-value!, or in Studio Pro) and re-runs this.
+(define (rs-secret? v) (not (string? v)))
+(define (rs-private? n)
+  (let loop ((vs (part rs-c 'constantValues)))
+    (cond ((null? vs) #f)
+          ((eq? (property (car vs) 'constant) n) (eq? (car (cadr (caddr (element (car vs) 'all)))) 'PrivateValue))
+          (else (loop (cdr vs))))))
+(define (rs-default n) (list-ref (constant-view n) 3))
+(define (rs-blank? n) (or (rs-private? n) (and (not (rs-config-value n)) (rs-secret? (rs-default n)))))
+(define (rs-value n) (if (rs-blank? n) "" (or (rs-config-value n) (rs-default n))))
 (define rs-names (map qualified-name (documents 'Constant)))
 (define rs-json
   (let loop ((ns rs-names) (acc ""))
@@ -59,4 +72,4 @@
             (if (rs-has? "DTAPMode") '() (list (rs-setting "DTAPMode" "D")))
             (if (rs-has? "SessionTimeout") '() (list (rs-setting "SessionTimeout" "60000")))
             (if (rs-has? "ClusterManagerActionInterval") '() (list (rs-setting "ClusterManagerActionInterval" "10000")))))))
-(list 'run-settings 'constants rs-names)
+(list 'run-settings 'constants rs-names 'secrets-left-empty (filter rs-blank? rs-names))

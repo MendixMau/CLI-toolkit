@@ -9,6 +9,8 @@
 #   2 init     MXTK_NO_GUIDE=1 bin/init-project.sh <scratch> --blank Smoke   (app create --target-version 11.18 + blank-app fix)
 #   3 row      scripts/smoke-01.scm (a module, an entity with one attribute, a page) through <scratch>/bin/row.sh apply
 #   4 check    `mendix app check <mpr> --gnu --fail-on error` reports 0 errors (the CLI direct, then bin/mendix-gate.sh check)
+#   4b secret  bin/run-settings.scm on a copy of the app with a credential-named and a private constant: it runs, names both,
+#              and neither its output nor the setting it writes holds the secret
 #   5 release  <scratch>/bin/mendix-gate.sh build release: GATE build PASS and GATE package start PASS
 #   6 stop     no package runtime left (package.pid), the toolchain's Gradle daemon stopped
 #
@@ -94,6 +96,42 @@ s_check() {
   grep -q '^GATE check PASS' <<<"$g"
 }
 
+s_secret() {
+  . "$ROOT/project-bin/mendix-bin.sh"; resolve_mendix_bin || return 1; mendix_cmds   # MX_RUN: script run
+  c="$(dirname "$P")/secret-copy"; rm -rf "$c"; cp -R "$P/app" "$c" || return 1; m=$(ls "$c"/*.mpr | head -1)
+  cat > "$c/make.scm" <<'SCM'
+(import (scheme base) (mendix))
+(create-module! 'Sec)
+(create-constant! 'Sec 'ClientSecret 'String "smoke-s3cr3t")
+(create-constant! 'Sec 'OnlyHere 'String "")
+(create-constant! 'Sec 'Plain 'String "plain-value")
+(transform! (locate (ref (settings-part 'ConfigurationSettings)) (selector ConfigurationSettings (part configurations) (where (= name 'Default))))
+  (lambda (root) (with root 'constantValues (append (part root 'constantValues)
+    (list '(Settings$ConstantValue (constant Sec.OnlyHere) (sharedOrPrivateValue (PrivateValue))))))))
+(save!)
+SCM
+  { cat "$P/bin/run-settings.scm"; echo '(save!)'; } > "$c/run.scm"
+  cat > "$c/read.scm" <<'SCM'
+(import (scheme base) (mendix))
+(map (lambda (e) (list (property e 'name) (property e 'value)))
+     (part (locate (ref (settings-part 'ConfigurationSettings)) (selector ConfigurationSettings (part configurations) (where (= name 'Default)))) 'customSettings))
+SCM
+  # shellcheck disable=SC2086  # MX_RUN is two words on 0.9 ("script run")
+  "$MENDIX" $MX_RUN "$m" "$c/make.scm" >/dev/null || { echo "could not make the constants"; return 1; }
+  # shellcheck disable=SC2086
+  out=$("$MENDIX" $MX_RUN "$m" "$P/bin/run-settings.scm" 2>&1); rc=$?; printf '%s\n' "$out"
+  [ $rc -eq 0 ] || { echo "run-settings.scm exit $rc on an app with a secret constant"; return 1; }
+  # shellcheck disable=SC2086
+  "$MENDIX" $MX_RUN "$m" "$c/run.scm" >/dev/null || return 1
+  # shellcheck disable=SC2086
+  set=$("$MENDIX" $MX_RUN "$m" "$c/read.scm" 2>&1)
+  # The CLI lists the constants in no fixed order.
+  grep -qE 'secrets-left-empty \((Sec\.ClientSecret Sec\.OnlyHere|Sec\.OnlyHere Sec\.ClientSecret)\)' <<<"$out" || { echo "the two secret constants are not named"; return 1; }
+  grep -qF 'plain-value' <<<"$set" || { echo "the plain constant's value is not in MicroflowConstants"; return 1; }
+  case "$out$set" in *smoke-s3cr3t*) echo "the secret's value was copied or printed"; return 1 ;; esac
+  echo "PASS run-settings.scm: 2 secret constants named and left empty, 1 plain value written"
+}
+
 s_release() {
   ( cd "$P" && sh bin/mendix-gate.sh build release ) > "$LOG/5-release.gate" 2>&1; rc=$?
   cat "$LOG/5-release.gate"
@@ -139,6 +177,7 @@ step 1 cli s_cli
 step 2 init s_init
 step 3 row s_row
 step 4 check s_check
+step 4b secret s_secret
 step 5 release s_release
 skip=0; step 6 stop s_stop
 echo "SMOKE result: $failed step(s) failed${notrun:+; NOT RUN on this machine: $notrun}" | tee -a "$LOG/summary.txt"

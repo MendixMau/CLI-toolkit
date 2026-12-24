@@ -1,0 +1,36 @@
+{
+  "allow": [
+    "mcp__mendix__apply",
+    "mcp__mendix__read"
+  ],
+  "deny": [
+    "Bash(*file-bugs.py*--all*)",
+    "Bash(*file-bugs.py*--file*)",
+    "Bash(*file-bugs.py*--import*)",
+    "Bash(*file-bugs.sh*--all*)",
+    "Bash(*file-bugs.sh*--file*)",
+    "Bash(*file-bugs.sh*--import*)",
+    "Bash(*security-check.sh*--accept*)",
+    "Bash(*security-check.sh*--accept-file*)",
+    "Bash(*security-check.sh*--approve*)",
+    "Bash(./mxcli exec:*)",
+    "Bash(./mxcli.exe exec:*)",
+    "Bash(mxcli exec:*)",
+    "Edit(/.claude/loop/security-accepted.tsv)",
+    "Edit(/docs/security/access-approved.txt)",
+    "Edit(/docs/security/approvals.tsv)"
+  ],
+  "ask": [
+    "Bash(*exec-approval.sh*--clear*)",
+    "Bash(*exec-approval.sh*--set*)",
+    "Bash(*interview-mode.sh*--clear*)",
+    "Bash(*interview-mode.sh*--set*)",
+    "Bash(*permission-profile.sh*--clear*)",
+    "Bash(*permission-profile.sh*--set*)"
+  ],
+  "hook": true,
+  "hooks": [
+    "[ ! -f bin/session-check.sh ] || bash bin/session-check.sh || true",
+    "d=\"${CLAUDE_PROJECT_DIR:-$PWD}\"; l=\"$d/.claude/loop/look/hook.log\"; w() { grep -qsF \"$1\" \"$l\" && return 0; if [ -d \"$d/.claude\" ] && mkdir -p \"${l%/*}\" && printf \"%s\\t%s\\n\" \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\" \"$1\" >> \"$l\"; then echo \"look hook: $1 (logged once to $l)\" >&2; else echo \"look hook: $1\" >&2; fi; }; if [ -f \"$d/bin/look-ledger.sh\" ]; then (cd \"$d\" && PROJECT_ROOT=\"$PWD\" bash bin/look-ledger.sh seen) || w \"bin/look-ledger.sh seen failed (exit $?)\"; else w \"no bin/look-ledger.sh under $d\"; fi; exit 0"
+  ]
+}
