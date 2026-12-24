@@ -15,3 +15,5 @@ start	end	step	note
 2026-12-24T20:54:35Z	2026-12-24T21:12:10Z	journeys all on release package	module-close all: 52 of 52 planned proofs ran (journey 49 of 49, restart 1 of 1, limit 1 of 1, race 1 of 1); 52 PASS, 0 FAIL
 2026-12-24T21:12:16Z	2026-12-24T21:23:52Z	Integrity pack	INTEGRITY: 81 of 119 write actions covered; 3 of 3 invariants asserted; 0 FAIL — RESULT: INCOMPLETE
 2026-12-24T21:23:58Z	2026-12-24T21:30:38Z	Unhappy pass on the package (row 45)	38 steps PASS, 0 FAIL
+2026-12-24T21:30:39Z	2026-12-24T21:31:04Z	Empty lists T-134	exit 1
+2026-12-24T21:31:04Z	2026-12-24T21:33:16Z	Wiring sweep	see scripts/sweep-marks.py, first complete run

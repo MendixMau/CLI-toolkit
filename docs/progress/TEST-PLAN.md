@@ -57,6 +57,7 @@ One journey per use case, run as every actor it names. Unhappy cases across the 
 | T-132 | Platform | limit | `node tests/seats.js` | More browsers than the 6 sessions of a runtime without licence; sources/README.md run contract, NFR availability | Reader without account, Signed-in user | the first signed-in page still works at the end |
 | T-133 | Weblogs | race | `node tests/unhappy.js T-133` | App rule 1: F003/useCases/1/acceptanceCriteria/1, F004/useCases/0/acceptanceCriteria/4, F006/useCases/1/acceptanceCriteria/1 | Site administrator (two at once) | one of the two gets it each time |
 | T-134 | Platform, Weblogs, Entries, Reader, Planet | empty | `node tests/empty.js` | Must-haves 2, 10 and 11: F003/useCases/0/acceptanceCriteria/0, F004/useCases/5/acceptanceCriteria/0, F007/useCases/3/acceptanceCriteria/0 | New user, Reader without account, Site administrator | the same lists with demo data are filled (docs/progress/demo-coverage.txt) |
+| T-135 | Entries, Reader | paging | `node tests/paging.js` | Lists longer than one page: F004/useCases/5/acceptanceCriteria/0, F006/useCases/2/acceptanceCriteria/0, F007/useCases/0/acceptanceCriteria/0, F008/useCases/0/acceptanceCriteria/0 | Site administrator, Reader without account | no Newer on the first page, no Older on the last |
 
 ## App rules
 
