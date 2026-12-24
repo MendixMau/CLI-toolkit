@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'd=$PWD; while [ -n \"$d\" ] && [ ! -f \"$d/bin/ask-check.sh\" ]; do p=${d%/*}; [ \"$p\" != \"$d\" ] || p=; d=$p; done; if [ -n \"$d\" ]; then exec bash \"$d/bin/ask-check.sh\" stop; else cat >/dev/null; fi'",
+            "commandWindows": "bash bin/ask-check.sh stop"
+          }
+        ]
+      }
+    ]
+  }
+}

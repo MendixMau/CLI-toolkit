@@ -1,0 +1,12 @@
+{
+  "servers": {
+    "mendix": {
+      "type": "stdio",
+      "command": "sh",
+      "args": [
+        "${workspaceFolder}/bin/mendix-serve.sh",
+        "mcp"
+      ]
+    }
+  }
+}
