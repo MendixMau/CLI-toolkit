@@ -81,7 +81,7 @@ BRDs (`analysis/knowledge-base/brd/*.brd.json` or the project's equivalent) are 
 ## Safety nets (all replaced by the transaction model)
 
 - Snapshot and restore of the project files, and recovery from model-file corruption: No Mendix CLI equivalent. An `apply` is one transaction (all or nothing) and git is the history. Commit at the checkpoint the plan names; a failed row is fixed by a new script, never by restoring a copy. Do not make ad-hoc `.mpr` backup copies.
-- Pre-write guards (uncommitted-model, editor-lock, concurrent-writer): No Mendix CLI equivalent. One MCP server per project serves one client; `mendixcli-gotchas.md` ("Server and sessions") says what to do when two sessions meet.
+- Pre-write guards (uncommitted-model, editor-lock, concurrent-writer): No Mendix CLI equivalent. One MCP server per project; on 0.9 several clients work, each on its own branch (`mendixcli-gotchas.md`, "Server and sessions").
 - A gate that cannot run (missing JDK, MxBuild failure to start): stop and report, run `bin/doctor.sh`. Never mark a row done on an unverified gate.
 - Committing after a row: `bin/row-close.sh`, with the paths named, never `git add -A` (Claude Code refuses it: `bin/stage-guard.sh`). Read `git status --short` first, then name the project files the row wrote (`scripts/<row>.scm`, the project directory the save wrote, `javasource/`, `javascriptsource/`, `theme/` when they exist). A commit that carries the script but not everything the save wrote is an inconsistent checkout.
 
@@ -211,7 +211,7 @@ A referenced page or microflow that does not exist makes the dry run fail. Patte
 
 ### Stub architecture
 
-External integrations that are not built yet get a boolean constant gate, `CONST_STUB_<Integration> = true`. The stub branch holds hardcoded or DTO-bound values that make the UI look complete. A stub banner with nothing below it is invisible in demos: always render at least one data field beneath it. Mark each stub with the row that replaces it (`[STUB: row 44 replaces this section]`). After a constant change, `bin/mendix-constants.sh body` through apply, then `(save!)` alone.
+External integrations that are not built yet get a boolean constant gate, `CONST_STUB_<Integration> = true`. The stub branch holds hardcoded or DTO-bound values that make the UI look complete. A stub banner with nothing below it is invisible in demos: always render at least one data field beneath it. Mark each stub with the row that replaces it (`[STUB: row 44 replaces this section]`). After a constant change, `(save!)` alone; on 11.16 and 11.17 only, `bin/mendix-constants.sh body` through apply first.
 
 ### Superseding a page (repoint every caller, then retire the old one)
 

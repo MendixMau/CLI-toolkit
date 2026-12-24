@@ -28,7 +28,7 @@
 // last measured time (tests/journey-times.json, written here; 60 s when unknown); lanes run at once in ONE browser
 // (tests/lib.js tab mode: one session per user), then the tail runs. --lanes auto (the default) = min(CPUs, free RAM /
 // 700 MB, session budget, groups). --plan prints the plan and exits without a browser.
-// Before the run, through bin/mcp-call.py when the server is free (one client at a time): (app-users) warns about seats
+// Before the run, through bin/mcp-call.py when the server is free (one client at a time before CLI 0.9): (app-users) warns about seats
 // already held (a leaked session holds one until SessionTimeout) and lowers the budget by them; (restore-app-data! "seed")
 // restores the seed snapshot when (app-data-snapshots) lists it (skills/parallel-journeys.md "Seed snapshot").
 // A run estimated at 3 minutes or more also gets the app's uptime from the log its start writes (appUptime below): a trial
