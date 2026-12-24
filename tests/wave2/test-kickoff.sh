@@ -97,11 +97,14 @@ mkp; ko "$P" --mode poc --by "PM"; bash "$TK/bin/gate-check.sh" "$P" >/dev/null 
 cur() { awk '/^## Current stage/ { f = 1; next } f && /^\*\*/ { print; exit }' "$P/PROJECT.md"; }
 l="$(cur)"
 case "$l" in "**Stage 5 — Build**, PENDING: nothing built yet"*"gates passed: P · manual: 5 · waived: 0, 1, 2, 3, 4, 6, 7 ("*) ok "K10 POC: Stage 5 PENDING, only P passed, the waived stages named" ;; *) bad "K10 POC current stage" "$l" ;; esac
-case "$(bash "$TK/bin/status.sh" "$P" 2>&1)" in *"All gates passed"*) bad "K10 status.sh claims all gates passed" ;; *) ok "K10 status.sh does not claim all gates passed" ;; esac
+case "$(bash "$TK/bin/status.sh" "$P" 2>&1)" in *"Stage 5 — Build, PENDING: nothing built yet"*) ok "K10 status.sh shows Stage 5 PENDING" ;; *) bad "K10 status.sh does not show Stage 5 PENDING" ;; esac
 . "$TK/bin/lib/portable.sh"
 if R="$(resolve_py)"; then
   "$R" "$TK/project-bin/progress-report.py" "$P" --toolkit "$TK" --no-log --out "$WORK/k10.html" >/dev/null 2>&1
   o="$(grep -oE 'Overall progress [0-9]+%' "$WORK/k10.html" 2>/dev/null)"
+  cp -R "$P" "$WORK/k10nohtml"; rm -f "$WORK/k10nohtml/index.html"
+  "$R" "$TK/project-bin/progress-report.py" "$WORK/k10nohtml" --toolkit "$TK" --no-log --out "$WORK/k10b.html" >/dev/null 2>&1
+  grep -q 'Overall progress 50%' "$WORK/k10b.html" 2>/dev/null && ok "K10 progress report without index.html: waived stages read from the Current stage line" || bad "K10 progress report without index.html" "$(grep -oE 'Overall progress [0-9]+%' "$WORK/k10b.html" 2>/dev/null)"
   [ "$o" = "Overall progress 50%" ] && ok "K10 progress report: 50% (Kickoff of Kickoff and Build), waived stages left out" || bad "K10 progress report" "${o:-no line}"
 else echo "  NOT RUN - K10 progress report: no Python 3"; fi
 # control: one gate row and the build is in progress; a real release build row is not needed

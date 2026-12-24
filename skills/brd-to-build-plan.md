@@ -345,9 +345,8 @@ Every row is one of five kinds, sharing one numbering and one dependency graph. 
 LOOK pass (`module-review.md` stage 4, as in the module-close row below). Whether the look
 happened is never read from this plan: it is recorded by the files a look leaves behind, and
 `gate-check.sh` counts those — the `look` obligation (a `ui-review-*.html` naming the module, with
-a denominator, `VALID AT` and a `PROOF-OF-LOOK` screenshot per page), the `fidelity` obligation (a
-`docs/PAGE-FIDELITY.tsv` row per page) and the look-ledger (each page a script built is owed until
-a screenshot newer than the build is seen). A `LOOK` row with its own State cell would be a second
+a denominator, `VALID AT` and a `PROOF-OF-LOOK` screenshot per page), and the `fidelity` obligation (a
+`docs/PAGE-FIDELITY.tsv` row per page). A `LOOK` row with its own State cell would be a second
 record of the same fact that a person can set by hand, so the plan could say "looked at" while the
 gate says nobody did. Write the row; read the answer from `gate-check.sh <project> 5`. (Decided
 for #68 / #188 item 6.)

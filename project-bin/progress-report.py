@@ -183,13 +183,15 @@ def load_project(proj):
     try: mt = os.path.getmtime(os.path.join(proj, "PROJECT.md"))
     except OSError: mt = None
     info = {"dir": proj, "name": os.path.basename(proj.rstrip("/")), "current_line": None, "current": None, "passed": [], "decisions": [], "signoff": {}, "md_mtime": None,
-            "entry_mode": None, "has_md": bool(md)}
+            "entry_mode": None, "has_md": bool(md), "waived_line": []}
     m = re.search(r"^## Current stage\s*\n+\*\*(.+?)\*\*(.*)$", md, re.M)
     if m:
         info["current_line"] = (m.group(1) + m.group(2)).strip()
         s = re.match(r"Stage\s+(\w)", m.group(1)); info["current"] = s.group(1) if s else None
         g = re.search(r"gates passed:\s*([^()\n]+)", m.group(2))
         if g: info["passed"] = [x.strip() for x in re.split(r"[\u00b7|;]", g.group(1))[0].split(",") if x.strip() in STAGES]   # "P, 0, 1, 2, 3, 4 · manual: 5": only the part before the dot is the passed list
+        g = re.search(r"\u00b7 waived:\s*([^()\u00b7\n]+)", m.group(2))
+        if g: info["waived_line"] = [x.strip() for x in g.group(1).split(",") if x.strip() in STAGES]
     sec = re.search(r"^## Decisions\s*\n(.*?)(?=^## )", md, re.M | re.S)
     if sec:
         for line in sec.group(1).splitlines():
@@ -252,7 +254,7 @@ def render_changes(w, chg, bp):
     w("</table></div></div></section>")
 
 def load_bugs(proj, tk):
-    """docs/bugs.jsonl (bin/file-bugs.sh) for the Bugs tab. The rows are shown as logged; the file buttons come only from
+    """docs/bugs.jsonl (written by upstream's bin/file-bugs.sh, cut in this fork) for the Bugs tab. The rows are shown as logged; the file buttons come only from
     file-bugs.py --json, which redacts each bug and refuses without a deny list, so this page never builds a public URL
     itself and never posts anything. The --json run makes no network call."""
     path = os.path.join(proj, "docs", "bugs.jsonl"); out = {"rows": [], "links": {}, "note": "", "path": path, "proj": proj, "cmd": ""}
@@ -269,6 +271,8 @@ def load_bugs(proj, tk):
     if not fb:
         out["note"] = "File buttons need the toolkit's bin/lib/file-bugs.py. Point to the toolkit clone with MXTK_TOOLKIT_DIR=<path> in ~/.mxcli-toolkit.env or pass --toolkit."; return out
     out["cmd"] = os.path.join(os.path.dirname(os.path.dirname(fb)), "file-bugs.sh")
+    if not os.path.isfile(out["cmd"]):   # this fork ships no filing script: no button for a command that is not there
+        out["cmd"] = ""; out["note"] = "this toolkit has no filing script. Copy what still matters to docs/progress/FINDINGS.md without client names, set the row's status to filed in docs/bugs.jsonl, then run the toolkit's bin/harvest-learnings.sh."; return out
     try:
         import subprocess
         p = subprocess.run([sys.executable, "-I", fb, "--project", proj, "--json"], capture_output=True, text=True, timeout=30)
@@ -283,14 +287,10 @@ def render_bugs(w, bugs):
     """Bugs tab: the project's tool bugs (mxcli or toolkit). An open bug gets buttons that copy its file-bugs.sh
     command (one per repo); the person runs it, which files through gh after a y/N."""
     rows = bugs["rows"]
-    w("<div id=bugs-part><h2 id=bugs>Encountered bugs or limitations</h2><div class=sub>Problems in mxcli or the toolkit hit in this project, from docs/bugs.jsonl. Add one with "
-      "<code>bin/file-bugs.sh --add --target mxcli|toolkit --title T --repro R --expected E --actual A</code>. A button copies the filing command. Run it in your "
-      "terminal (or in Claude Code after <code>!</code>): it removes project names, paths and secrets, shows the text and likely duplicates, asks y/N, "
-      "then files with <code>gh issue create</code>. Nothing is posted from this page. No GitHub CLI or account (for example on "
-      "Team Server only)? Nothing breaks: the bug stays here, open, with its workaround, and <code>--links</code> prints a pre-filled link to "
-      "hand to someone who has an account.</div>")
+    w("<div id=bugs-part><h2 id=bugs>Encountered bugs or limitations</h2><div class=sub>Problems in mxcli or the toolkit hit in this project, from docs/bugs.jsonl. New ones go to "
+      "<code>docs/progress/FINDINGS.md</code>; the toolkit's <code>bin/harvest-learnings.sh</code> drafts them for the toolkit. Nothing is posted from this page.</div>")
     if not rows:
-        w("<div class=card>No bugs logged in this project. When a session hits or works around a bug in mxcli or the toolkit, log it first, then file it from here.</div></div>"); return
+        w("<div class=card>No bugs logged in this project. When a session hits or works around a bug in Mendix CLI or the toolkit, write it in docs/progress/FINDINGS.md.</div></div>"); return
     n = collections.Counter(r.get("status", "open") for r in rows)
     w("<div class=card><div class=hd><b>%d bug(s): %d open, %d bundled, %d filed, %d fixed</b></div>" % (len(rows), n["open"], n["bundled"], n["filed"], n["fixed"]))
     if bugs["note"]: w("<p class='note stale'>No file buttons: %s</p>" % esc(bugs["note"]))
@@ -1896,7 +1896,7 @@ KC = {"BRIEF": "#8b5cf6", "BUILD": "#2f6fed", "PROVE": "#1f9d63", "HARNESS": "#d
 
 def stage_state(s, info, gate):
     g = gate["rows"].get(s, {}).get("status", "")
-    if g == "WAIVED": return "waived"
+    if g == "WAIVED" or s in info["waived_line"]: return "waived"   # the line too: index.html may be missing or stale
     if info["has_md"] and info["passed"] or info["current"]:
         if s in info["passed"]: return "passed"
         return "progress" if s == info["current"] else "pending"

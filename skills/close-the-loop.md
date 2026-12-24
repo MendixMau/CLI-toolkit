@@ -112,9 +112,7 @@ installed it.)
    only `check` does. Exit 1 means a promoted entry points at something the model no longer
    has: fix the anchor or `brain drop` the entry before anything is committed.
 6. **Overwrite `docs/progress/RESUME.md`** — see below. Done when `bin/gate-check.sh` prints
-   `Obligation resume PASS`; `PENDING` means the starter text is still there. Then **commit**, then
-   `bin/look-ledger.sh summary --write` if pages were built or looked at since the last
-   close (it writes the tracked `docs/progress/look-summary.tsv` the Stage 5 gate reads).
+   `Obligation resume PASS`; `PENDING` means the starter text is still there. Then **commit**.
 7. **`/clear`** — cheaper than `/compact` and leaves reviewable text. Safe only because
    steps 1–6 happened.
 
