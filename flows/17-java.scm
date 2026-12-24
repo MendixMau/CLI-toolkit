@@ -1,0 +1,5 @@
+(define (put-java! f spec) (if (exists? (cadr spec)) (set-java-action! (cadr spec) spec) (create-java-action! (fld 'Inspections f) spec)))
+(put-java! "Laboratory" '(java-action Inspections.JA_Uuid (parameters) (returns String)))
+(put-java! "Laboratory" '(java-action Inspections.JA_LabHandIn (parameters (BaseUrl String) (RequestId String) (SampleNumber String) (EstablishmentCode String) (ProductName String) (TestType String) (TakenAt String)) (returns (Object Inspections.LabAnswer))))
+(put-java! "Laboratory" '(java-action Inspections.JA_LabFetch (parameters (BaseUrl String) (Since Integer)) (returns (Object Inspections.LabAnswer))))
+(put-java! "Laboratory" '(java-action Inspections.JA_AttemptInOwnTransaction (parameters (Sample (Object Inspections.Sample))) (returns String)))

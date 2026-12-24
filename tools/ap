@@ -6,9 +6,11 @@ LIM=400000 tools/mx a "@.mendix-serve/body.scm" > $L 2>&1; rc=$?
 if [ $rc != 0 ]; then echo "APPLY FAILED"; head -c ${N:-2500} $L; exit 1; fi
 python3 - "$L" <<'P'
 import re,sys
-t=open(sys.argv[1]).read(); d=t[t.find('(diagnostics'):] if '(diagnostics' in t else ''
-e=re.findall(r'\(diagnostic error .{0,900}',d,re.S); print('applied; new errors:',len(e)); [print('-',x[:600]) for x in e[:12]]
-i=t.find("(errors "); print(t[i:i+200] if i>0 else '')
-sys.exit(1 if e else 0)
+t=open(sys.argv[1]).read(); m=re.search(r"\(errors \(?([\d ]+)\)",t)
+bad=not m or any(int(x) for x in m[1].split())
+print('applied; errors per module:',m and m[1])
+if bad:
+    i=t.find('(diagnostics'); [print('-',x[:700]) for x in re.findall(r'\(diagnostic error .*?(?=\(diagnostic |$)',t[i:],re.S)[:14]]
+sys.exit(1 if bad else 0)
 P
-[ $? = 0 ] && tools/mx a "(save!)" | tail -c 200
+[ $? = 0 ] && tools/mx a "(save!)" | grep -o "app-saved\|MML.*" | head -1

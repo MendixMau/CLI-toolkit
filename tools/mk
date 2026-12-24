@@ -1,0 +1,5 @@
+#!/bin/bash
+# tools/mk <row-name> <n>: compile flows/<n>-*.flow and pages, apply
+cd "$(dirname "$0")/.."; a=(); [ -f flows/$2-java.scm ] && a+=(flows/$2-java.scm); for f in flows/$2-*.flow; do [ -f "$f" ] && a+=($f); done
+if [ -f flows/$2-pages.py ]; then python3 flows/$2-pages.py > flows/$2-pages.scm || exit 1; a+=(flows/$2-pages.scm); fi; [ -f flows/$2-after.scm ] && a+=(flows/$2-after.scm)
+python3 tools/flow.py $1 "${a[@]}" && tools/ap $1

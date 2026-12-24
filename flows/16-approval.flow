@@ -1,0 +1,119 @@
+folder Inspections Approval
+flow SUB_CloseIfDone(Inspection Inspections.Inspection)
+  // BR-24
+  db I = Inspections.Inspection[id = $Inspection] first
+  if $I/State != #InspectionState.Approved
+    return
+  db Open = Inspections.CorrectiveAction[Inspections.CorrectiveAction_Inspection = $I and State != 'Verified'] first
+  if $Open != empty
+    return
+  db Alive = Inspections.Penalty[Inspections.Penalty_Inspection = $I and State != 'Settled' and State != 'Cancelled'] first
+  if $Alive != empty
+    return
+  change I State=#InspectionState.Closed !commit !refresh
+  call Core.SUB_Audit Kind=#RecordKind.Inspection; Number=$I/Number; EventName='Closed'; OldState='Approved'; NewState='Closed'; Detail=''
+flow SUB_MonthsAhead(RiskClass #RiskClass, Rating #Rating) : Integer
+  // the table of BR-22
+  if $RiskClass = #RiskClass.High
+    return if $Rating = #Rating.A then 12 else if $Rating = #Rating.B then 6 else if $Rating = #Rating.C then 3 else 1
+  if $RiskClass = #RiskClass.Normal
+    return if $Rating = #Rating.A then 18 else if $Rating = #Rating.B then 9 else if $Rating = #Rating.C then 4 else 1
+  return if $Rating = #Rating.A then 24 else if $Rating = #Rating.B then 12 else if $Rating = #Rating.C then 6 else 2
+flow SUB_NextDue(InspectionDate DateTime, RiskClass #RiskClass, Rating #Rating) : DateTime
+  call M:Integer = Inspections.SUB_MonthsAhead RiskClass=$RiskClass; Rating=$Rating
+  call D = Core.SUB_ToWorkingDay Day=addMonthsUTC($InspectionDate, $M)
+  return $D
+flow SUB_CreateAction(Inspection Inspections.Inspection, Description String, Severity #Severity)
+  call T = Core.SUB_Today
+  call Deadline = Core.SUB_AddWorkingDays Day=$T; N=if $Severity = #Severity.Critical then 2 else if $Severity = #Severity.Major then 10 else 20
+  call Number = Core.SUB_NextNumber Kind='Action'; Prefix='A'; Digits=4
+  create A = Inspections.CorrectiveAction Number=$Number; Description=$Description; Severity=$Severity; Deadline=$Deadline; State=#ActionState.Open; CorrectiveAction_Inspection=$Inspection !commit !refresh
+  call Core.SUB_Audit Kind=#RecordKind.CorrectiveAction; Number=$Number; EventName='Created'; OldState=''; NewState='Open'; Detail=$Inspection/Number + ': ' + $Description
+flow ACT_Inspection_Approve(Inspection Inspections.Inspection)
+  roles Lead
+  call Core.SUB_Lock
+  db I = Inspections.Inspection[id = $Inspection] first
+  call Lead = Inspections.SUB_IsLeadHere Inspection=$I
+  if not($Lead) or $I/State != #InspectionState.Submitted
+    call Core.SUB_SayChanged
+    return
+  db Busy = Inspections.Sample[Inspections.Sample_Inspection = $I and State != 'Completed' and State != 'Cancelled'] first sort Number
+  if $Busy != empty
+    msg warn "Sample {1} is {2}. Every sample must be Completed or Cancelled before you can approve." "$Busy/Number" "getCaption($Busy/State)"
+    return
+  call Me:Core.UserProfile = Core.SUB_Me
+  call T = Core.SUB_Today
+  change I State=#InspectionState.Approved; ApprovedByUserName=$Me/UserName; ApprovedByName=$Me/FullName; Inspection_Approver=$Me; ApprovalDate=$T !commit !refresh
+  call Core.SUB_Audit Kind=#RecordKind.Inspection; Number=$I/Number; EventName='Approved'; OldState='Submitted'; NewState='Approved'; Detail='Rating ' + getCaption($I/Rating)
+  var Critical Boolean = false
+  db Bad = Inspections.Answer[Inspections.Answer_Inspection = $I and Value = 'NonCompliant'] all sort SortOrder
+  for A in Bad
+    call Inspections.SUB_CreateAction Inspection=$I; Description=$A/QuestionText; Severity=$A/Severity
+    if $A/Severity = #Severity.Critical
+      Critical := true
+  db Failed = Inspections.Sample[Inspections.Sample_Inspection = $I and Result = 'FAIL'] all sort Number
+  for S in Failed
+    call Inspections.SUB_CreateAction Inspection=$I; Description='Failed laboratory test: ' + $S/ProductName; Severity=#Severity.Critical
+    Critical := true
+  rel E0 = $I/Inspection_Establishment
+  db E = Core.Establishment[id = $E0] first
+  call Due = Inspections.SUB_NextDue InspectionDate=$I/InspectionDate; RiskClass=$E/RiskClass; Rating=$I/Rating
+  change E CurrentRating=$I/Rating; NextDueDate=$Due !commit !refresh
+  if $I/Rating = #Rating.D or $Critical
+    call Planned = Core.SUB_ToWorkingDay Day=addDaysUTC($T, 14)
+    call Follow:Inspections.Inspection = Inspections.SUB_CreateInspection Establishment=$E; InspectionType=#InspectionType.FollowUp; PlannedDate=$Planned; Inspector=empty; Detail='Follow-up of ' + $I/Number + ', no inspector'
+  call Inspections.SUB_CloseIfDone Inspection=$I
+flow SUB_OpenReason(Kind #ReasonKind, Title String, Prompt String, Inspection Inspections.Inspection, Sample Inspections.Sample, Action Inspections.CorrectiveAction, Request Inspections.ExtensionRequest, Penalty Inspections.Penalty)
+  create F = Inspections.ReasonForm Kind=$Kind; Title=$Title; Prompt=$Prompt; Reason=''; ForPenalty=$Penalty != empty; ReasonForm_Inspection=$Inspection; ReasonForm_Sample=$Sample; ReasonForm_CorrectiveAction=$Action; ReasonForm_ExtensionRequest=$Request; ReasonForm_Penalty=$Penalty
+  show-page Inspections.Reason_Popup (Form "$F")
+flow ACT_Inspection_ReturnForm(Inspection Inspections.Inspection)
+  roles Lead
+  call Inspections.SUB_OpenReason Kind=#ReasonKind.ReturnInspection; Title='Return inspection ' + $Inspection/Number; Prompt='The inspector reads this and can change the answers again. Scores and rating are emptied until the next submission.'; Inspection=$Inspection; Sample=empty; Action=empty; Request=empty; Penalty=empty
+flow ACT_Inspection_CancelForm(Inspection Inspections.Inspection)
+  roles Lead
+  call Inspections.SUB_OpenReason Kind=#ReasonKind.CancelInspection; Title='Cancel inspection ' + $Inspection/Number; Prompt='This cannot be undone. Samples that were not sent are cancelled too.'; Inspection=$Inspection; Sample=empty; Action=empty; Request=empty; Penalty=empty
+flow SUB_Inspection_Return(Inspection Inspections.Inspection, Reason String) : Boolean
+  db I = Inspections.Inspection[id = $Inspection] first
+  call Lead = Inspections.SUB_IsLeadHere Inspection=$I
+  if not($Lead) or $I/State != #InspectionState.Submitted
+    return false
+  change I State=#InspectionState.InProgress; ChecklistScore=empty; FinalScore=empty; ScoreText=empty; Rating=empty; SubmittedAt=empty; LastReturnReason=$Reason !commit !refresh
+  call Core.SUB_Audit Kind=#RecordKind.Inspection; Number=$I/Number; EventName='Returned'; OldState='Submitted'; NewState='In progress'; Detail=$Reason
+  return true
+flow SUB_Inspection_Cancel(Inspection Inspections.Inspection, Reason String) : Boolean
+  db I = Inspections.Inspection[id = $Inspection] first
+  call Lead = Inspections.SUB_IsLeadHere Inspection=$I
+  if not($Lead) or ($I/State != #InspectionState.Planned and $I/State != #InspectionState.InProgress and $I/State != #InspectionState.Submitted)
+    return false
+  var Old String = getCaption($I/State)
+  change I State=#InspectionState.Cancelled; CancelReason=$Reason !commit !refresh
+  call Core.SUB_Audit Kind=#RecordKind.Inspection; Number=$I/Number; EventName='Cancelled'; OldState=$Old; NewState='Cancelled'; Detail=$Reason
+  db Samples = Inspections.Sample[Inspections.Sample_Inspection = $I] all sort Number
+  for S in Samples
+    call Done = Inspections.SUB_Sample_CancelOne Sample=$S; Reason='Inspection cancelled'
+  return true
+flow SUB_Sample_LockRow(Sample Inspections.Sample) : Inspections.Sample
+  // waits for a hand-in of this sample that is still running, then reads the row again
+  change Sample LockTick=$Sample/LockTick + 1 !commit
+  db S = Inspections.Sample[id = $Sample] first
+  return $S
+flow SUB_Sample_CancelOne(Sample Inspections.Sample, Reason String) : Boolean
+  if $Sample/State = #SampleState.Completed or $Sample/State = #SampleState.Cancelled
+    return false
+  call S:Inspections.Sample = Inspections.SUB_Sample_LockRow Sample=$Sample
+  if $S/State != #SampleState.NewSample and $S/State != #SampleState.Retry and $S/State != #SampleState.Failed and $S/State != #SampleState.Rejected
+    return false
+  var Old String = getCaption($S/State)
+  change S State=#SampleState.Cancelled; CancelReason=$Reason !commit !refresh
+  call Core.SUB_Audit Kind=#RecordKind.Sample; Number=$S/Number; EventName='Cancelled'; OldState=$Old; NewState='Cancelled'; Detail=$Reason
+  return true
+test TEST_NextDue()
+  // U-03: BR-22, last day of a shorter month and the table
+  call A = Inspections.SUB_NextDue InspectionDate=dateTimeUTC(2026, 8, 31); RiskClass=Core.ENUM_RiskClass.High; Rating=Core.ENUM_Rating.B
+  assert "$A = dateTimeUTC(2027, 3, 1)" "31 Aug 2026 + 6 months is Sunday 28 Feb 2027, moved to Monday 1 Mar, got {1}" "formatDateTimeUTC($A, 'yyyy-MM-dd')"
+  call B:Integer = Inspections.SUB_MonthsAhead RiskClass=Core.ENUM_RiskClass.Low; Rating=Core.ENUM_Rating.D
+  assert "$B = 2" "Low, D is 2 months"
+  call C:Integer = Inspections.SUB_MonthsAhead RiskClass=Core.ENUM_RiskClass.Normal; Rating=Core.ENUM_Rating.C
+  assert "$C = 4" "Normal, C is 4 months"
+  call D = Inspections.SUB_NextDue InspectionDate=dateTimeUTC(2026, 12, 24); RiskClass=Core.ENUM_RiskClass.High; Rating=Core.ENUM_Rating.D
+  assert "$D = dateTimeUTC(2027, 1, 25)" "24 Jan 2027 is a Sunday, moved to Monday 25 Jan"

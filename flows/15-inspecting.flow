@@ -1,0 +1,163 @@
+folder Inspections Inspecting
+flow SUB_IsMine(Inspection Inspections.Inspection) : Boolean
+  // the user is the assigned inspector and has no conflict here
+  call Me:Core.UserProfile = Core.SUB_Me
+  if $Me = empty or $Inspection = empty
+    return false
+  if $Inspection/InspectorUserName != $Me/UserName
+    return false
+  rel E = $Inspection/Inspection_Establishment
+  call May = Core.SUB_MayAct Establishment=$E; Role=#Role.Inspector
+  return $May
+flow SUB_IsLeadHere(Inspection Inspections.Inspection) : Boolean
+  if $Inspection = empty
+    return false
+  rel E = $Inspection/Inspection_Establishment
+  call May = Core.SUB_MayAct Establishment=$E; Role=#Role.Lead
+  return $May
+flow SUB_Round1(Numerator Decimal, Denominator Decimal) : Decimal
+  // half up to one decimal, rounded once
+  return floor($Numerator * 10 div $Denominator + 0.5) div 10
+flow SUB_ChecklistScore(GoodPoints Integer, BadPoints Integer) : Decimal
+  if $GoodPoints + $BadPoints = 0
+    return empty
+  call S = Inspections.SUB_Round1 Numerator=100 * $GoodPoints; Denominator=$GoodPoints + $BadPoints
+  return $S
+flow SUB_FinalScore(ChecklistScore Decimal, FailedSamples Integer) : Decimal
+  var S Decimal = $ChecklistScore - 10 * $FailedSamples
+  return if $S < 0 then 0 else $S
+flow SUB_Rating(FinalScore Decimal, HasCritical Boolean, FailedSamples Integer) : #Rating
+  if $FinalScore < 55
+    return #Rating.D
+  if $FinalScore < 75 or $HasCritical or $FailedSamples > 0
+    return #Rating.C
+  if $FinalScore < 90
+    return #Rating.B
+  return #Rating.A
+flow SUB_FailedSamples(Inspection Inspections.Inspection) : Integer
+  db L = Inspections.Sample[Inspections.Sample_Inspection = $Inspection and Result = 'FAIL'] all
+  aggregate N Count L
+  return $N
+flow SUB_CalculateInto(Inspection Inspections.Inspection)
+  // sets both scores and the rating from the stored answers and samples; the caller commits
+  db Answers = Inspections.Answer[Inspections.Answer_Inspection = $Inspection] all
+  var Good Integer = 0
+  var Bad Integer = 0
+  var Critical Boolean = false
+  for A in Answers
+    if $A/Value = #AnswerValue.Compliant
+      Good := $Good + $A/Points
+    elif $A/Value = #AnswerValue.NonCompliant
+      Bad := $Bad + $A/Points
+      if $A/Severity = #Severity.Critical
+        Critical := true
+  call S = Inspections.SUB_ChecklistScore GoodPoints=$Good; BadPoints=$Bad
+  if $S = empty
+    change Inspection ChecklistScore=empty; FinalScore=empty; ScoreText=empty; Rating=empty
+    return
+  call Fails:Integer = Inspections.SUB_FailedSamples Inspection=$Inspection
+  call Final = Inspections.SUB_FinalScore ChecklistScore=$S; FailedSamples=$Fails
+  call R = Inspections.SUB_Rating FinalScore=$Final; HasCritical=$Critical; FailedSamples=$Fails
+  change Inspection ChecklistScore=$S; FinalScore=$Final; ScoreText=formatDecimal($Final, '0.0'); Rating=$R
+flow ACT_Inspection_Start(Inspection Inspections.Inspection)
+  roles Inspector
+  call Core.SUB_Lock
+  db I = Inspections.Inspection[id = $Inspection] first
+  call Mine = Inspections.SUB_IsMine Inspection=$I
+  if not($Mine) or $I/State != #InspectionState.Planned
+    call Core.SUB_SayChanged
+    return
+  call T = Core.SUB_Today
+  if $T < $I/PlannedDate
+    msg warn "This inspection is planned for {1}. You can start it from that day on." "formatDateTimeUTC($I/PlannedDate, 'dd MMM yyyy')"
+    return
+  db V = Inspections.ChecklistVersion[State = 'Active'] first
+  db Questions = Inspections.Question[Inspections.Question_ChecklistVersion = $V] all sort SortOrder
+  create-list Answers Inspections.Answer
+  for Q in Questions
+    create A = Inspections.Answer Code=$Q/Code; QuestionText=$Q/QuestionText; Severity=$Q/Severity; Points=$Q/Points; SortOrder=$Q/SortOrder; Answer_Inspection=$I
+    change-list Answers add "$A"
+  commit Answers
+  change I State=#InspectionState.InProgress; InspectionDate=$T; VersionNo=$V/VersionNo; Inspection_ChecklistVersion=$V !commit !refresh
+  call Core.SUB_Audit Kind=#RecordKind.Inspection; Number=$I/Number; EventName='Started'; OldState='Planned'; NewState='In progress'; Detail='Checklist version ' + toString($V/VersionNo)
+flow SUB_Answer_Set(Answer Inspections.Answer, Value #AnswerValue)
+  call Core.SUB_Lock
+  rel I0 = $Answer/Answer_Inspection
+  db I = Inspections.Inspection[id = $I0] first
+  call Mine = Inspections.SUB_IsMine Inspection=$I
+  if not($Mine) or $I/State != #InspectionState.InProgress
+    rollback Answer (refresh)
+    call Core.SUB_SayChanged
+    return
+  if $Answer/Remark != empty and length($Answer/Remark) > 2000
+    field Answer Remark "A remark has at most 2000 characters."
+    return
+  change Answer Value=$Value !commit !refresh
+  change I !refresh
+flow ACT_Answer_Compliant(Answer Inspections.Answer)
+  roles Inspector
+  call Inspections.SUB_Answer_Set Answer=$Answer; Value=#AnswerValue.Compliant
+flow ACT_Answer_NonCompliant(Answer Inspections.Answer)
+  roles Inspector
+  call Inspections.SUB_Answer_Set Answer=$Answer; Value=#AnswerValue.NonCompliant
+flow ACT_Answer_NotApplicable(Answer Inspections.Answer)
+  roles Inspector
+  call Inspections.SUB_Answer_Set Answer=$Answer; Value=#AnswerValue.NotApplicable
+flow ACT_Answer_SaveRemark(Answer Inspections.Answer)
+  roles Inspector
+  call Inspections.SUB_Answer_Set Answer=$Answer; Value=$Answer/Value
+flow ACT_Inspection_Submit(Inspection Inspections.Inspection)
+  roles Inspector
+  call Core.SUB_Lock
+  db I = Inspections.Inspection[id = $Inspection] first
+  call Mine = Inspections.SUB_IsMine Inspection=$I
+  if not($Mine) or $I/State != #InspectionState.InProgress
+    call Core.SUB_SayChanged
+    return
+  db Answers = Inspections.Answer[Inspections.Answer_Inspection = $I] all sort SortOrder
+  var Open String = ''
+  var NoRemark String = ''
+  var Counted Integer = 0
+  for A in Answers
+    if $A/Value = empty
+      Open := $Open + (if $Open = '' then '' else ', ') + $A/Code
+    elif $A/Value != #AnswerValue.NotApplicable
+      Counted := $Counted + 1
+    if $A/Value = #AnswerValue.NonCompliant and ($A/Remark = empty or trim($A/Remark) = '')
+      NoRemark := $NoRemark + (if $NoRemark = '' then '' else ', ') + $A/Code
+  db New = Inspections.Sample[Inspections.Sample_Inspection = $I and State = 'NewSample'] first sort Number
+  var Why String = ''
+  if $Open != ''
+    Why := 'Answer every question first. Still open: ' + $Open + '. '
+  if $NoRemark != ''
+    Why := $Why + 'Give a remark for every Non-compliant answer. Missing at: ' + $NoRemark + '. '
+  if $Open = '' and $Counted = 0
+    Why := $Why + 'At least one question must be answered Compliant or Non-compliant. '
+  if $New != empty
+    Why := $Why + 'Sample ' + $New/Number + ' is new: hand it in or cancel it first. '
+  if $Why != ''
+    msg warn "{1}" "trim($Why)"
+    return
+  call Inspections.SUB_CalculateInto Inspection=$I
+  change I State=#InspectionState.Submitted; SubmittedAt=[%CurrentDateTime%] !commit !refresh
+  call Core.SUB_Audit Kind=#RecordKind.Inspection; Number=$I/Number; EventName='Submitted'; OldState='In progress'; NewState='Submitted'; Detail='Final score ' + $I/ScoreText + ', rating ' + getCaption($I/Rating)
+test TEST_Score()
+  // U-02: the examples of BR-18, 83 points in checklist version 2
+  call A = Inspections.SUB_ChecklistScore GoodPoints=63; BadPoints=20
+  assert "$A = 75.9" "63 of 83 is 75.9, got {1}" "toString($A)"
+  call R1 = Inspections.SUB_Rating FinalScore=75.9; HasCritical=false; FailedSamples=0
+  assert "$R1 = Core.ENUM_Rating.B" "75.9 without a Critical is B"
+  call R2 = Inspections.SUB_Rating FinalScore=75.9; HasCritical=true; FailedSamples=0
+  assert "$R2 = Core.ENUM_Rating.C" "75.9 with a Critical is C"
+  call F = Inspections.SUB_FinalScore ChecklistScore=75.9; FailedSamples=1
+  assert "$F = 65.9" "one failed sample takes 10.0"
+  call Z = Inspections.SUB_FinalScore ChecklistScore=5.0; FailedSamples=1
+  assert "$Z = 0" "never below 0"
+  call H = Inspections.SUB_ChecklistScore GoodPoints=1; BadPoints=15
+  assert "$H = 6.3" "6.25 rounds half up to 6.3, got {1}" "toString($H)"
+  call R3 = Inspections.SUB_Rating FinalScore=90; HasCritical=false; FailedSamples=0
+  assert "$R3 = Core.ENUM_Rating.A" "90.0 is A"
+  call R4 = Inspections.SUB_Rating FinalScore=55; HasCritical=false; FailedSamples=0
+  assert "$R4 = Core.ENUM_Rating.C" "55.0 is C"
+  call R5 = Inspections.SUB_Rating FinalScore=54.9; HasCritical=true; FailedSamples=2
+  assert "$R5 = Core.ENUM_Rating.D" "54.9 is D"

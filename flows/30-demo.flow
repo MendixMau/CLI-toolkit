@@ -1,0 +1,159 @@
+folder Enforcement DemoData
+flow SUB_Demo_User(UserName String, FullName String, Role #Role, UserRoleName String, DistrictName String, Secret String)
+  db UR = System.UserRole[Name = $UserRoleName] first
+  create U = System.User Name=$UserName; Password=$Secret; System.UserRoles=$UR !commit
+  db D = Core.District[Name = $DistrictName] first
+  create P = Core.UserProfile UserName=$UserName; FullName=$FullName; Role=$Role; UserProfile_Account=$U; UserProfile_District=$D !commit
+flow SUB_Demo_Establishment(Code String, Name String, Address String, DistrictName String, EstType #EstablishmentType, RiskClass #RiskClass, Size #Size, Rating #Rating, Due DateTime)
+  db D = Core.District[Name = $DistrictName] first
+  create E = Core.Establishment Code=$Code; Name=$Name; Label=$Code + ' ' + $Name; Address=$Address; EstType=$EstType; RiskClass=$RiskClass; Size=$Size; CurrentRating=$Rating; NextDueDate=$Due; Establishment_District=$D; Version=1 !commit
+flow SUB_Demo_Link(UserName String, Code String)
+  db P = Core.UserProfile[UserName = $UserName] first
+  db E = Core.Establishment[Code = $Code] first
+  create L = Core.ContactLink ContactUserName=$P/UserName; ContactFullName=$P/FullName; ContactLink_Contact=$P; ContactLink_Establishment=$E !commit
+flow SUB_Demo_Conflict(UserName String, Code String, Reason String, Since DateTime)
+  db P = Core.UserProfile[UserName = $UserName] first
+  db E = Core.Establishment[Code = $Code] first
+  create C = Core.Conflict UserName=$P/UserName; UserFullName=$P/FullName; Reason=$Reason; StartDate=$Since; IsActive=true; Conflict_User=$P; Conflict_Establishment=$E !commit
+flow SUB_Demo_Question(VersionNo Integer, Code String, QuestionText String, Severity #Severity, Points Integer, SortOrder Integer)
+  // the question stands in this version and every later one
+  db Versions = Inspections.ChecklistVersion[VersionNo >= $VersionNo] all
+  for V in Versions
+    create Q = Inspections.Question Code=$Code; QuestionText=$QuestionText; Severity=$Severity; Points=$Points; SortOrder=$SortOrder; Version=1; Question_ChecklistVersion=$V !commit
+flow SUB_Demo_Inspection(Number String, Code String, InspectionType #InspectionType, VersionNo Integer, State #InspectionState, InspectorName String, PlannedDate DateTime, InspectionDate DateTime, NonCompliant String, Score Decimal, Rating #Rating, ApproverName String, ApprovalDate DateTime)
+  db E = Core.Establishment[Code = $Code] first
+  db Insp = Core.UserProfile[UserName = $InspectorName] first
+  db Appr = Core.UserProfile[UserName = $ApproverName] first
+  create I = Inspections.Inspection Number=$Number; InspectionType=$InspectionType; State=$State; PlannedDate=$PlannedDate; InspectionDate=$InspectionDate; ChecklistScore=$Score; FinalScore=$Score; ScoreText=if $Score = empty then empty else formatDecimal($Score, '0.0'); Rating=$Rating; ApprovalDate=$ApprovalDate; Inspection_Establishment=$E; Inspection_Inspector=$Insp; Inspection_Approver=$Appr !commit
+  if $Insp != empty
+    change I InspectorUserName=$Insp/UserName; InspectorName=$Insp/FullName !commit
+  if $Appr != empty
+    change I ApprovedByUserName=$Appr/UserName; ApprovedByName=$Appr/FullName !commit
+  if $VersionNo = 0
+    return
+  db V = Inspections.ChecklistVersion[VersionNo = $VersionNo] first
+  change I VersionNo=$VersionNo; Inspection_ChecklistVersion=$V !commit
+  db Questions = Inspections.Question[Inspections.Question_ChecklistVersion = $V] all sort SortOrder
+  for Q in Questions
+    var Bad Boolean = contains($NonCompliant, $Q/Code + ',')
+    create A = Inspections.Answer Code=$Q/Code; QuestionText=$Q/QuestionText; Severity=$Q/Severity; Points=$Q/Points; SortOrder=$Q/SortOrder; Value=if $State = #InspectionState.InProgress then empty else if $Bad then #AnswerValue.NonCompliant else #AnswerValue.Compliant; Remark=if $Bad then 'Seen during the visit' else empty; Answer_Inspection=$I !commit
+flow SUB_Demo_Action(Number String, InspectionNumber String, Description String, Severity #Severity, Deadline DateTime, State #ActionState, Note String)
+  db I = Inspections.Inspection[Number = $InspectionNumber] first
+  create A = Inspections.CorrectiveAction Number=$Number; Description=$Description; Severity=$Severity; Deadline=$Deadline; State=$State; CompletionNote=$Note; CorrectiveAction_Inspection=$I !commit
+flow SUB_Demo_Counter(Kind String, LastNumber Integer)
+  create C = Core.Counter Kind=$Kind; LastNumber=$LastNumber !commit
+flow SUB_Demo_Load(Secret String)
+  call T = Core.SUB_Today
+  create North = Core.District Name='North' !commit
+  create South = Core.District Name='South' !commit
+  var Y Integer = parseInteger(formatDateTimeUTC($T, 'yyyy'))
+  create H1 = Core.Holiday Day=parseDateTimeUTC(toString($Y) + '-07-15', 'yyyy-MM-dd'); Name='Harrowmere Day' !commit
+  create H2 = Core.Holiday Day=parseDateTimeUTC(toString($Y + 1) + '-07-15', 'yyyy-MM-dd'); Name='Harrowmere Day' !commit
+  call IsW = Core.SUB_IsWorkingDay Day=$T
+  call Before = Core.SUB_AddWorkingDaysBack Day=$T; N=1
+  var W0 DateTime = if $IsW then $T else $Before
+  create St = Core.Settings BaseUrl='http://localhost:9090'; AutoSync=false; RateCritical=400; RateMajor=150; RateMinor=45; Threshold=1000; LastSequence=0; Version=1 !commit
+  call Enforcement.SUB_Demo_User UserName='inspector.ravi'; FullName='Ravi Castellan'; Role=#Role.Inspector; UserRoleName='Inspector'; DistrictName='North'; Secret=$Secret
+  call Enforcement.SUB_Demo_User UserName='inspector.elke'; FullName='Elke Brandvold'; Role=#Role.Inspector; UserRoleName='Inspector'; DistrictName='North'; Secret=$Secret
+  call Enforcement.SUB_Demo_User UserName='inspector.tomas'; FullName='Tomas Iriarte'; Role=#Role.Inspector; UserRoleName='Inspector'; DistrictName='South'; Secret=$Secret
+  call Enforcement.SUB_Demo_User UserName='inspector.yuna'; FullName='Yuna Hale'; Role=#Role.Inspector; UserRoleName='Inspector'; DistrictName='South'; Secret=$Secret
+  call Enforcement.SUB_Demo_User UserName='lead.amara'; FullName='Amara Quist'; Role=#Role.Lead; UserRoleName='TeamLead'; DistrictName='North'; Secret=$Secret
+  call Enforcement.SUB_Demo_User UserName='lead.bjorn'; FullName='Bjorn Selwyn'; Role=#Role.Lead; UserRoleName='TeamLead'; DistrictName='North'; Secret=$Secret
+  call Enforcement.SUB_Demo_User UserName='lead.celia'; FullName='Celia Marchetti'; Role=#Role.Lead; UserRoleName='TeamLead'; DistrictName='South'; Secret=$Secret
+  call Enforcement.SUB_Demo_User UserName='lead.dario'; FullName='Dario Penhale'; Role=#Role.Lead; UserRoleName='TeamLead'; DistrictName='South'; Secret=$Secret
+  call Enforcement.SUB_Demo_User UserName='legal.fenna'; FullName='Fenna Oduya'; Role=#Role.Legal; UserRoleName='LegalOfficer'; DistrictName=''; Secret=$Secret
+  call Enforcement.SUB_Demo_User UserName='legal.hugo'; FullName='Hugo Lanthier'; Role=#Role.Legal; UserRoleName='LegalOfficer'; DistrictName=''; Secret=$Secret
+  call Enforcement.SUB_Demo_User UserName='contact.oliver'; FullName='Oliver Strand'; Role=#Role.Contact; UserRoleName='BusinessContact'; DistrictName=''; Secret=$Secret
+  call Enforcement.SUB_Demo_User UserName='contact.petra'; FullName='Petra Yilmaz'; Role=#Role.Contact; UserRoleName='BusinessContact'; DistrictName=''; Secret=$Secret
+  call Enforcement.SUB_Demo_User UserName='contact.quinn'; FullName='Quinn Abara'; Role=#Role.Contact; UserRoleName='BusinessContact'; DistrictName=''; Secret=$Secret
+  call Enforcement.SUB_Demo_User UserName='auditor.selma'; FullName='Selma Roth'; Role=#Role.Auditor; UserRoleName='Auditor'; DistrictName=''; Secret=$Secret
+  call Enforcement.SUB_Demo_User UserName='auditor.viktor'; FullName='Viktor Lund'; Role=#Role.Auditor; UserRoleName='Auditor'; DistrictName=''; Secret=$Secret
+  call Enforcement.SUB_Demo_User UserName='admin.wanda'; FullName='Wanda Teague'; Role=#Role.Admin; UserRoleName='FoodAdministrator'; DistrictName=''; Secret=$Secret
+  call Enforcement.SUB_Demo_User UserName='admin.zeno'; FullName='Zeno Falk'; Role=#Role.Admin; UserRoleName='FoodAdministrator'; DistrictName=''; Secret=$Secret
+  call Enforcement.SUB_Demo_Establishment Code='E-001'; Name='Golden Ladle Bistro'; Address='12 Market Square, Harrowmere'; DistrictName='North'; EstType=#EstablishmentType.Restaurant; RiskClass=#RiskClass.High; Size=#Size.Small; Rating=empty; Due=addDaysUTC($T, -5)
+  call Enforcement.SUB_Demo_Establishment Code='E-002'; Name='Harbour Fish Market'; Address='Pier 4, Harrowmere'; DistrictName='North'; EstType=#EstablishmentType.Shop; RiskClass=#RiskClass.High; Size=#Size.Medium; Rating=#Rating.D; Due=addDaysUTC($T, 20)
+  call Enforcement.SUB_Demo_Establishment Code='E-003'; Name='Mill Lane Bakery'; Address='7 Mill Lane, Harrowmere'; DistrictName='North'; EstType=#EstablishmentType.Bakery; RiskClass=#RiskClass.Low; Size=#Size.Small; Rating=#Rating.A; Due=addDaysUTC($T, 240)
+  call Enforcement.SUB_Demo_Establishment Code='E-004'; Name='Sunny Days Nursery Kitchen'; Address='31 Orchard Road, Harrowmere'; DistrictName='South'; EstType=#EstablishmentType.InstitutionKitchen; RiskClass=#RiskClass.High; Size=#Size.Medium; Rating=empty; Due=addDaysUTC($T, 2)
+  call Enforcement.SUB_Demo_Establishment Code='E-005'; Name='Station Kiosk'; Address='Platform 1, Harrowmere Station'; DistrictName='South'; EstType=#EstablishmentType.Shop; RiskClass=#RiskClass.Low; Size=#Size.Small; Rating=#Rating.B; Due=addDaysUTC($T, 60)
+  call Enforcement.SUB_Demo_Establishment Code='E-006'; Name='Grand Regent Hotel'; Address='1 Regent Parade, Harrowmere'; DistrictName='South'; EstType=#EstablishmentType.Hotel; RiskClass=#RiskClass.High; Size=#Size.Large; Rating=#Rating.D; Due=addDaysUTC($T, -30)
+  call Enforcement.SUB_Demo_Establishment Code='E-007'; Name='Corner Deli'; Address='88 High Street, Harrowmere'; DistrictName='North'; EstType=#EstablishmentType.Shop; RiskClass=#RiskClass.Normal; Size=#Size.Small; Rating=empty; Due=addDaysUTC($T, 10)
+  call Enforcement.SUB_Demo_Link UserName='contact.oliver'; Code='E-001'
+  call Enforcement.SUB_Demo_Link UserName='contact.oliver'; Code='E-004'
+  call Enforcement.SUB_Demo_Link UserName='contact.petra'; Code='E-002'
+  call Enforcement.SUB_Demo_Link UserName='contact.petra'; Code='E-003'
+  call Enforcement.SUB_Demo_Link UserName='contact.petra'; Code='E-006'
+  call Enforcement.SUB_Demo_Conflict UserName='inspector.elke'; Code='E-001'; Reason='Partner works there'; Since=addDaysUTC($T, -60)
+  call Enforcement.SUB_Demo_Conflict UserName='lead.bjorn'; Code='E-003'; Reason='Owner is a relative'; Since=addDaysUTC($T, -90)
+  call Enforcement.SUB_Demo_Conflict UserName='legal.hugo'; Code='E-006'; Reason='Former employer'; Since=addDaysUTC($T, -10)
+  create V1 = Inspections.ChecklistVersion VersionNo=1; State=#ChecklistState.Retired !commit
+  create V2 = Inspections.ChecklistVersion VersionNo=2; State=#ChecklistState.Active; ActivatedBy='admin.zeno' !commit
+  create V3 = Inspections.ChecklistVersion VersionNo=3; State=#ChecklistState.Draft; LastEditedBy='admin.wanda' !commit
+  call Enforcement.SUB_Demo_Question VersionNo=1; Code='Q1'; QuestionText='Chilled food is kept at a safe temperature'; Severity=#Severity.Critical; Points=20; SortOrder=1
+  call Enforcement.SUB_Demo_Question VersionNo=1; Code='Q2'; QuestionText='Raw and cooked food are kept apart'; Severity=#Severity.Critical; Points=20; SortOrder=2
+  call Enforcement.SUB_Demo_Question VersionNo=1; Code='Q3'; QuestionText='Hand-washing places have soap and towels'; Severity=#Severity.Major; Points=10; SortOrder=3
+  call Enforcement.SUB_Demo_Question VersionNo=1; Code='Q4'; QuestionText='Work surfaces are clean'; Severity=#Severity.Major; Points=10; SortOrder=4
+  call Enforcement.SUB_Demo_Question VersionNo=1; Code='Q5'; QuestionText='Pest control is recorded'; Severity=#Severity.Major; Points=10; SortOrder=5
+  call Enforcement.SUB_Demo_Question VersionNo=1; Code='Q6'; QuestionText='Products carry date labels'; Severity=#Severity.Minor; Points=5; SortOrder=6
+  call Enforcement.SUB_Demo_Question VersionNo=2; Code='Q7'; QuestionText='Staff training is recorded'; Severity=#Severity.Minor; Points=5; SortOrder=7
+  call Enforcement.SUB_Demo_Question VersionNo=2; Code='Q8'; QuestionText='Waste bins are closed'; Severity=#Severity.Minor; Points=3; SortOrder=8
+  call Enforcement.SUB_Demo_Question VersionNo=3; Code='Q9'; QuestionText='The allergen list is available'; Severity=#Severity.Major; Points=10; SortOrder=9
+  call WP3 = Core.SUB_AddWorkingDays Day=$W0; N=3
+  call Enforcement.SUB_Demo_Inspection Number='I-0001'; Code='E-002'; InspectionType=#InspectionType.Routine; VersionNo=1; State=#InspectionState.Closed; InspectorName='inspector.ravi'; PlannedDate=addDaysUTC($T, -400); InspectionDate=addDaysUTC($T, -400); NonCompliant='Q1,'; Score=73.3; Rating=#Rating.C; ApproverName='lead.amara'; ApprovalDate=addDaysUTC($T, -395)
+  call Enforcement.SUB_Demo_Inspection Number='I-0002'; Code='E-003'; InspectionType=#InspectionType.Routine; VersionNo=1; State=#InspectionState.Closed; InspectorName='inspector.elke'; PlannedDate=addDaysUTC($T, -300); InspectionDate=addDaysUTC($T, -300); NonCompliant=''; Score=100.0; Rating=#Rating.A; ApproverName='lead.amara'; ApprovalDate=addDaysUTC($T, -298)
+  call Enforcement.SUB_Demo_Inspection Number='I-0003'; Code='E-003'; InspectionType=#InspectionType.Routine; VersionNo=2; State=#InspectionState.Closed; InspectorName='inspector.elke'; PlannedDate=addDaysUTC($T, -120); InspectionDate=addDaysUTC($T, -120); NonCompliant=''; Score=100.0; Rating=#Rating.A; ApproverName='lead.amara'; ApprovalDate=addDaysUTC($T, -118)
+  call Enforcement.SUB_Demo_Inspection Number='I-0004'; Code='E-002'; InspectionType=#InspectionType.Routine; VersionNo=2; State=#InspectionState.Approved; InspectorName='inspector.ravi'; PlannedDate=addDaysUTC($T, -20); InspectionDate=addDaysUTC($T, -20); NonCompliant='Q1,Q3,Q4,Q6,'; Score=45.8; Rating=#Rating.D; ApproverName='lead.amara'; ApprovalDate=addDaysUTC($T, -18)
+  call Enforcement.SUB_Demo_Inspection Number='I-0005'; Code='E-002'; InspectionType=#InspectionType.FollowUp; VersionNo=0; State=#InspectionState.Planned; InspectorName=''; PlannedDate=$WP3; InspectionDate=empty; NonCompliant=''; Score=empty; Rating=empty; ApproverName=''; ApprovalDate=empty
+  call Enforcement.SUB_Demo_Inspection Number='I-0006'; Code='E-001'; InspectionType=#InspectionType.Routine; VersionNo=0; State=#InspectionState.Planned; InspectorName='inspector.ravi'; PlannedDate=$W0; InspectionDate=empty; NonCompliant=''; Score=empty; Rating=empty; ApproverName=''; ApprovalDate=empty
+  call Enforcement.SUB_Demo_Inspection Number='I-0007'; Code='E-004'; InspectionType=#InspectionType.Routine; VersionNo=2; State=#InspectionState.Submitted; InspectorName='inspector.tomas'; PlannedDate=addDaysUTC($T, -1); InspectionDate=addDaysUTC($T, -1); NonCompliant='Q5,'; Score=88.0; Rating=#Rating.B; ApproverName=''; ApprovalDate=empty
+  call Enforcement.SUB_Demo_Inspection Number='I-0008'; Code='E-006'; InspectionType=#InspectionType.FollowUp; VersionNo=2; State=#InspectionState.InProgress; InspectorName='inspector.tomas'; PlannedDate=addDaysUTC($T, -7); InspectionDate=addDaysUTC($T, -7); NonCompliant=''; Score=empty; Rating=empty; ApproverName=''; ApprovalDate=empty
+  call Enforcement.SUB_Demo_Inspection Number='I-0009'; Code='E-005'; InspectionType=#InspectionType.Routine; VersionNo=2; State=#InspectionState.Approved; InspectorName='inspector.tomas'; PlannedDate=addDaysUTC($T, -30); InspectionDate=addDaysUTC($T, -30); NonCompliant='Q5,Q7,'; Score=81.9; Rating=#Rating.B; ApproverName='lead.celia'; ApprovalDate=addDaysUTC($T, -28)
+  call Enforcement.SUB_Demo_Inspection Number='I-0010'; Code='E-006'; InspectionType=#InspectionType.Routine; VersionNo=2; State=#InspectionState.Approved; InspectorName='inspector.tomas'; PlannedDate=addDaysUTC($T, -60); InspectionDate=addDaysUTC($T, -60); NonCompliant='Q1,Q2,Q3,'; Score=39.8; Rating=#Rating.D; ApproverName='lead.celia'; ApprovalDate=addDaysUTC($T, -58)
+  db I7 = Inspections.Inspection[Number = 'I-0007'] first
+  create S1 = Inspections.Sample Number='S-0001'; ProductName='Rice pudding'; TestType=#TestType.SALMONELLA; TakenAt=addHours(addDaysUTC($T, -1), 10); State=#SampleState.Completed; Result=#SampleResult.PASS; MeasuredValue=0.0; LimitValue=0.0; Unit='cfu/25g'; RequestId='demo-request-S-0001'; LabReference='LAB-DEMO-1'; Attempts=1; HandedInAt=addHours(addDaysUTC($T, -1), 11); Sample_Inspection=$I7 !commit
+  db I8 = Inspections.Inspection[Number = 'I-0008'] first
+  create S2 = Inspections.Sample Number='S-0002'; ProductName='Smoked salmon'; TestType=#TestType.LISTERIA; TakenAt=addHours(addDaysUTC($T, -7), 11); State=#SampleState.Sent; RequestId='demo-request-S-0002'; LabReference='LAB-00001'; Attempts=1; HandedInAt=addHours(addDaysUTC($T, -7), 12); Sample_Inspection=$I8 !commit
+  call WM30 = Core.SUB_AddWorkingDaysBack Day=$W0; N=30
+  call WM4 = Core.SUB_AddWorkingDaysBack Day=$W0; N=4
+  call WM2 = Core.SUB_AddWorkingDaysBack Day=$W0; N=2
+  call WM1 = Core.SUB_AddWorkingDaysBack Day=$W0; N=1
+  call WQ2 = Core.SUB_AddWorkingDays Day=$W0; N=2
+  call WQ5 = Core.SUB_AddWorkingDays Day=$W0; N=5
+  call Enforcement.SUB_Demo_Action Number='A-0001'; InspectionNumber='I-0001'; Description='Chilled food is kept at a safe temperature'; Severity=#Severity.Critical; Deadline=addDaysUTC($T, -390); State=#ActionState.Verified; Note=empty
+  call Enforcement.SUB_Demo_Action Number='A-0002'; InspectionNumber='I-0004'; Description='Chilled food is kept at a safe temperature'; Severity=#Severity.Critical; Deadline=$WM4; State=#ActionState.Overdue; Note=empty
+  call Enforcement.SUB_Demo_Action Number='A-0003'; InspectionNumber='I-0004'; Description='Hand-washing places have soap and towels'; Severity=#Severity.Major; Deadline=$WM1; State=#ActionState.Open; Note=empty
+  call Enforcement.SUB_Demo_Action Number='A-0004'; InspectionNumber='I-0004'; Description='Work surfaces are clean'; Severity=#Severity.Major; Deadline=$WQ2; State=#ActionState.Reported; Note='Surfaces replaced'
+  call Enforcement.SUB_Demo_Action Number='A-0005'; InspectionNumber='I-0004'; Description='Products carry date labels'; Severity=#Severity.Minor; Deadline=$WQ5; State=#ActionState.Open; Note=empty
+  call Enforcement.SUB_Demo_Action Number='A-0006'; InspectionNumber='I-0009'; Description='Pest control is recorded'; Severity=#Severity.Major; Deadline=$WM2; State=#ActionState.Overdue; Note=empty
+  call Enforcement.SUB_Demo_Action Number='A-0007'; InspectionNumber='I-0009'; Description='Staff training is recorded'; Severity=#Severity.Minor; Deadline=$WM2; State=#ActionState.Overdue; Note=empty
+  call Enforcement.SUB_Demo_Action Number='A-0008'; InspectionNumber='I-0010'; Description='Chilled food is kept at a safe temperature'; Severity=#Severity.Critical; Deadline=$WM30; State=#ActionState.Overdue; Note=empty
+  call Enforcement.SUB_Demo_Action Number='A-0009'; InspectionNumber='I-0010'; Description='Raw and cooked food are kept apart'; Severity=#Severity.Critical; Deadline=$WM30; State=#ActionState.Overdue; Note=empty
+  call Enforcement.SUB_Demo_Action Number='A-0010'; InspectionNumber='I-0010'; Description='Hand-washing places have soap and towels'; Severity=#Severity.Major; Deadline=$WM30; State=#ActionState.Overdue; Note=empty
+  db A3 = Inspections.CorrectiveAction[Number = 'A-0003'] first
+  call XD = Core.SUB_AddWorkingDays Day=$W0; N=4
+  create X = Inspections.ExtensionRequest RequestedDeadline=$XD; Reason='Supplier delivers late'; State=#ExtensionState.Pending; ExtensionRequest_CorrectiveAction=$A3 !commit
+  db Fenna = Core.UserProfile[UserName = 'legal.fenna'] first
+  db I1 = Inspections.Inspection[Number = 'I-0001'] first
+  db I9 = Inspections.Inspection[Number = 'I-0009'] first
+  db I10 = Inspections.Inspection[Number = 'I-0010'] first
+  create P1 = Inspections.Penalty Number='P-0001'; State=#PenaltyState.Settled; BaseAmount=400; SizeFactor=1.5; Amount=600; AmountDue=600; AmountShown=600; Motivation='Actions were not carried out in time'; ProposedByUserName=$Fenna/UserName; ProposedByName=$Fenna/FullName; FirstApproverUserName='legal.hugo'; FirstApproverName='Hugo Lanthier'; FinalApprovalDate=addDaysUTC($T, -380); DueDate=addDaysUTC($T, -350); SettledOn=addDaysUTC($T, -360); Penalty_Inspection=$I1; Penalty_Creator=$Fenna !commit
+  create P2 = Inspections.Penalty Number='P-0002'; State=#PenaltyState.Proposed; BaseAmount=195; SizeFactor=1.0; WorkingDaysOverdue=2; Amount=203; AmountShown=203; Motivation='Actions were not carried out in time'; ProposedByUserName=$Fenna/UserName; ProposedByName=$Fenna/FullName; Penalty_Inspection=$I9; Penalty_Creator=$Fenna !commit
+  create P3 = Inspections.Penalty Number='P-0003'; State=#PenaltyState.Approved; BaseAmount=950; SizeFactor=2.25; WorkingDaysOverdue=7; Amount=2437; AmountDue=2437; AmountShown=2437; Motivation='Actions were not carried out in time'; ProposedByUserName=$Fenna/UserName; ProposedByName=$Fenna/FullName; FirstApproverUserName='legal.hugo'; FirstApproverName='Hugo Lanthier'; SecondApproverUserName='lead.dario'; SecondApproverName='Dario Penhale'; FinalApprovalDate=addDaysUTC($T, -31); DueDate=addDaysUTC($T, -1); Penalty_Inspection=$I10; Penalty_Creator=$Fenna !commit
+  call Enforcement.SUB_Demo_Counter Kind='Establishment'; LastNumber=7
+  call Enforcement.SUB_Demo_Counter Kind='Inspection'; LastNumber=10
+  call Enforcement.SUB_Demo_Counter Kind='Sample'; LastNumber=2
+  call Enforcement.SUB_Demo_Counter Kind='Action'; LastNumber=10
+  call Enforcement.SUB_Demo_Counter Kind='Penalty'; LastNumber=3
+  create Mu = Core.Mutex Tick=1 !commit
+  call Core.SUB_Audit Kind=#RecordKind.DemoData; Number=''; EventName='Demo data loaded'; OldState=''; NewState=''; Detail=''
+flow ASU_Start() : Boolean
+  // an empty database gets the demo data; a kept one stays as it is
+  db St = Core.Settings first
+  if $St != empty
+    return true
+  call Secret:String = Core.JA_DemoPassword
+  if $Secret = empty or trim($Secret) = ''
+    log critical "'SafePlate'" "DEMO_PW is not set: the demo data was not loaded."
+    return false
+  call Enforcement.SUB_Demo_Load Secret=$Secret
+  log info "'SafePlate'" "Demo data loaded."
+  return true

@@ -6,12 +6,18 @@ $btn-bordered: false; // Default value false, set to true if you want this effec
 
 :root {
   /* Brand Colors */
-  --brand-primary: #264ae5;
-  --brand-success: #16aa16;
-  --brand-warning: #cd8501;
-  --brand-danger: #EA3337;
+  --brand-primary: #0f5c63;
+  --brand-success: #1c5e36;
+  --brand-warning: #7a4a06;
+  --brand-danger: #8f1f17;
   --brand-default: color-mix(in srgb, var(--brand-primary) 10%, #e7e7e9);
   --gray: #B8BABF;
+  --font-color-default: #17242b;
+  --bg-color: #f3f6f7;
+  --topbar-bg: #0f5c63;
+  --sidebar-bg: #0a454b;
+  --border-color-default: #d6dee2;
+  --font-size-default: 16px;
 
 //   /* Hover Color Variants */
 //   --brand-default-hover: var(--brand-default-100);

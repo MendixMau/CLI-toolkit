@@ -1,0 +1,110 @@
+// SafePlate theme: design/ds.css ported. Colour only for action (teal) and state (badges).
+:root {
+  --sp-ink-2: #4a5b64; --sp-line: #d6dee2; --sp-control: #75868f; --sp-soft: #e3f0f1; --sp-canvas: #f3f6f7;
+}
+body, .mx-page { background: var(--sp-canvas); }
+.sp-page { max-width: 1268px; padding: 20px 24px 48px; }
+.sp-popup { padding: 0; }
+.sp-page h1 { font-size: 26px; line-height: 1.25; margin: 0 0 4px; font-weight: 700; }
+.sp-page h2 { font-size: 20px; line-height: 1.3; margin: 0 0 12px; font-weight: 700; }
+.sp-page h3 { font-size: 16px; margin: 20px 0 8px; font-weight: 700; }
+.sp-page p { margin: 0; }
+.sp-sub { color: var(--sp-ink-2); font-size: 14px; }
+.sp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.sp-titles { min-width: 0; flex: 1 1 320px; }
+.sp-titleline { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.sp-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.sp-inline, .sp-inline > .mx-dataview-content { display: contents; }
+.sp-card { background: #fff; border: 1px solid var(--sp-line); border-radius: 8px; box-shadow: 0 1px 2px rgba(23, 36, 43, .08); padding: 20px; margin-bottom: 16px; }
+.sp-card > .sp-head { margin-bottom: 12px; align-items: center; }
+.sp-card > .sp-head h2 { margin: 0; }
+.sp-note { background: #fdf0cf; color: #7a4a06; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; }
+.sp-next { background: var(--sp-soft); border-left: 4px solid var(--brand-primary); border-radius: 8px; padding: 14px 18px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.sp-next .sp-nexttitle { font-weight: 700; font-size: 18px; }
+.sp-next > div:first-child { flex: 1 1 280px; min-width: 0; }
+.sp-kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px 24px; }
+.sp-kvwide { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 16px; }
+.sp-lab { color: var(--sp-ink-2); font-size: 12px; }
+.sp-val { font-size: 16px; overflow-wrap: anywhere; white-space: pre-line; }
+.sp-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.sp-tile { background: #fff; border: 1px solid var(--sp-line); border-radius: 8px; padding: 16px; }
+.sp-tile .sp-num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.sp-filters { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+.sp-filters .form-group { margin: 0; min-width: 180px; }
+
+// buttons: a thumb on a tablet
+.btn { min-height: 44px; font-size: 16px; font-weight: 600; border-radius: 8px; padding: 8px 18px; }
+.sp-next .btn, .sp-card .sp-seg .btn { min-height: 48px; }
+.btn-default { background: #fff; color: var(--brand-primary); border: 1px solid var(--brand-primary); }
+.btn-default:hover, .btn-default:focus { background: var(--sp-soft); color: #0a454b; border-color: #0a454b; }
+.btn-danger { background: #fff; color: #8f1f17; border: 1px solid #8f1f17; }
+.btn-danger:hover, .btn-danger:focus { background: #fbe1df; color: #8f1f17; border-color: #8f1f17; }
+.sp-back.btn { background: none; border: 0; padding: 0; min-height: 44px; color: var(--brand-primary); text-decoration: underline; }
+.widget-datagrid .btn { min-height: 40px; padding: 4px 12px; font-size: 14px; white-space: nowrap; }
+
+// forms
+.form-control, .widget-combobox .widget-combobox-input-container { border-color: var(--sp-control); min-height: 44px; font-size: 16px; }
+.widget-combobox { min-height: 44px; }
+.mx-radiogroup.inline, .mx-radiobuttons.inline { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.mx-radiobuttons .radio label, .mx-radiobuttons label { min-height: 32px; font-size: 16px; }
+.control-label { font-weight: 600; font-size: 14px; color: #17242b; }
+.mx-validation-message, .alert-danger.mx-validation-message { color: #8f1f17; }
+.modal-dialog .mx-dataview-controls { margin-top: 16px; }
+
+// lists
+.widget-datagrid .td, .widget-datagrid .th { padding: 12px; }
+.widget-datagrid .tr[role="row"]:hover .td.clickable { background: var(--sp-soft); }
+.widget-datagrid .table-header, .widget-datagrid .header-filters { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.widget-datagrid .table-header > *, .widget-datagrid .header-filters > * { min-width: 200px; flex: 0 1 260px; }
+.widget-datagrid .column-header { font-weight: 600; color: var(--sp-ink-2); }
+
+// the checklist (SC-06)
+.sp-list > ul, .sp-list .mx-listview > ul { padding: 0; }
+.sp-list .mx-listview-item, .sp-list li { padding: 0; border: 0; background: none; list-style: none; }
+.sp-q { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--sp-line); }
+.sp-qtext { font-size: 17px; line-height: 1.4; }
+.sp-qmeta { display: flex; gap: 8px; align-items: center; margin-bottom: 2px; }
+.sp-seg { display: flex; }
+.sp-seg .btn { border-radius: 0; margin: 0; min-width: 118px; border: 1px solid var(--sp-control); margin-left: -1px; background: #fff; color: #17242b; font-size: 15px; padding: 8px 10px; }
+.sp-seg .btn:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+.sp-seg .btn:last-child { border-radius: 0 8px 8px 0; min-width: 72px; }
+.sp-seg .btn.sp-ok { background: #1c5e36; color: #fff; border-color: #1c5e36; }
+.sp-seg .btn.sp-no { background: #8f1f17; color: #fff; border-color: #8f1f17; }
+.sp-seg .btn.sp-na { background: #4a5b64; color: #fff; border-color: #4a5b64; }
+.sp-remark { grid-column: 1 / -1; }
+.sp-scorebox { display: flex; gap: 48px; flex-wrap: wrap; align-items: flex-end; }
+.sp-score { font-size: 44px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.sp-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 12px 0; border-bottom: 1px solid var(--sp-line); align-items: center; cursor: pointer; }
+.sp-row:hover { background: var(--sp-soft); }
+.sp-formula { font-size: 18px; font-variant-numeric: tabular-nums; margin-bottom: 16px; }
+
+@media (max-width: 767.98px) {
+  .sp-page { padding: 12px 12px 48px; }
+  .sp-card { padding: 16px; }
+  .sp-q { grid-template-columns: 1fr; }
+  .sp-seg .btn { flex: 1; min-width: 0; padding: 8px 4px; font-size: 14px; }
+  .sp-next .btn { flex: 1 1 auto; }
+}
+@media (max-width: 900px) and (min-width: 768px) { .sp-seg .btn { min-width: 100px; } }
+
+// states
+@include ham-status(Planned, info); @include ham-status(InProgress, info); @include ham-status(Submitted, warning);
+@include ham-status(Approved, success); @include ham-status(Closed, neutral); @include ham-status(Cancelled, neutral);
+@include ham-status(NewSample, neutral); @include ham-status(Sent, info); @include ham-status(Retry, warning); @include ham-status(Failed, danger);
+@include ham-status(Rejected, danger); @include ham-status(Completed, success); @include ham-status(PASS, success); @include ham-status(FAIL, danger);
+@include ham-status(Open, info); @include ham-status(Overdue, danger); @include ham-status(Reported, warning); @include ham-status(Verified, success);
+@include ham-status(Pending, warning); @include ham-status(Granted, success); @include ham-status(Refused, danger); @include ham-status(Lapsed, neutral);
+@include ham-status(Draft, neutral); @include ham-status(Proposed, warning); @include ham-status(AwaitingSecond, warning); @include ham-status(Late, danger); @include ham-status(Settled, success);
+@include ham-status(Active, success); @include ham-status(Retired, neutral);
+@include ham-status(Critical, danger); @include ham-status(Major, warning); @include ham-status(Minor, neutral); @include ham-status(NonCompliant, danger);
+@include ham-status(A, success); @include ham-status(B, success); @include ham-status(C, warning); @include ham-status(D, danger);
+@include ham-status(Accepted, success); @include ham-status(TechnicalFailure, warning); @include ham-status(Processed, success); @include ham-status(Duplicate, neutral); @include ham-status(Ignored, neutral);
+
+// sign-in
+.loginpage { background: var(--sp-canvas); }
+.loginpage-left, .loginpage-logo { display: none; }
+.loginpage-right { width: 100%; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 16px; }
+.loginpage-formwrapper { width: 100%; max-width: 400px; background: #fff; border: 1px solid var(--sp-line); border-top: 4px solid var(--brand-primary); border-radius: 8px; padding: 32px 28px; margin: 0; }
+.sp-brand { color: var(--brand-primary); font-size: 28px; font-weight: 700; margin: 0; }
+.sp-brandsub { color: var(--sp-ink-2); margin: 0 0 20px; }
+.loginpage-form .btn { width: 100%; background: var(--brand-primary); border-color: var(--brand-primary); color: #fff; }

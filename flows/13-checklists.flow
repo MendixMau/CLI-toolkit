@@ -1,0 +1,146 @@
+folder Inspections Checklists
+flow SUB_IsAdmin() : Boolean
+  call Me:Core.UserProfile = Core.SUB_Me
+  return $Me != empty and $Me/Role = #Role.Admin
+flow ACT_Checklist_StartDraft()
+  roles Admin
+  call Core.SUB_Lock
+  call Admin = Inspections.SUB_IsAdmin
+  db Draft = Inspections.ChecklistVersion[State = 'Draft'] first
+  db Active = Inspections.ChecklistVersion[State = 'Active'] first
+  if not($Admin) or $Draft != empty or $Active = empty
+    call Core.SUB_SayChanged
+    return
+  db Last = Inspections.ChecklistVersion first sort VersionNo desc
+  call Actor = Core.SUB_Actor
+  create V = Inspections.ChecklistVersion VersionNo=$Last/VersionNo + 1; State=#ChecklistState.Draft; LastEditedBy=$Actor !commit !refresh
+  db Questions = Inspections.Question[Inspections.Question_ChecklistVersion = $Active] all sort SortOrder
+  create-list Copies Inspections.Question
+  for Q in Questions
+    create N = Inspections.Question Code=$Q/Code; QuestionText=$Q/QuestionText; Severity=$Q/Severity; Points=$Q/Points; SortOrder=$Q/SortOrder; Version=1; Question_ChecklistVersion=$V
+    change-list Copies add "$N"
+  commit Copies
+  call Core.SUB_Audit Kind=#RecordKind.ChecklistVersion; Number=toString($V/VersionNo); EventName='Draft made'; OldState=''; NewState=''; Detail='Copy of version ' + toString($Active/VersionNo)
+  show-page Inspections.Checklist_View (ChecklistVersion "$V")
+flow DS_ChecklistView(ChecklistVersion Inspections.ChecklistVersion) : Inspections.ChecklistView
+  roles Auditor Admin
+  db V = Inspections.ChecklistVersion[id = $ChecklistVersion] first
+  call Admin = Inspections.SUB_IsAdmin
+  call Actor = Core.SUB_Actor
+  db Q = Inspections.Question[Inspections.Question_ChecklistVersion = $V] first
+  var Edit Boolean = $Admin and $V/State = #ChecklistState.Draft
+  var Act Boolean = $Edit and $V/LastEditedBy != $Actor and $Q != empty
+  var Title String = if $V/State = #ChecklistState.Draft then 'This version is being prepared' else if $V/State = #ChecklistState.Active then 'New inspections use this version' else 'This version is no longer used for new inspections'
+  var Detail String = if $V/State != #ChecklistState.Draft then 'It can be read, not changed.' else if not($Admin) then 'An administrator prepares it, another one activates it.' else if $Q = empty then 'Add at least one question.' else if $Act then 'Check the questions, then activate it. The active version is retired.' else 'You made the last change, so another administrator must activate it.'
+  create F = Inspections.ChecklistView ChecklistView_ChecklistVersion=$V; CanEdit=$Edit; CanActivate=$Act; NextTitle=$Title; NextDetail=$Detail
+  return $F
+flow DS_ChecklistList() : Inspections.ChecklistView
+  roles Auditor Admin
+  call Admin = Inspections.SUB_IsAdmin
+  db Draft = Inspections.ChecklistVersion[State = 'Draft'] first
+  create F = Inspections.ChecklistView CanStartDraft=$Admin and $Draft = empty; NextTitle=if $Draft = empty then 'There is no draft' else 'Version ' + toString($Draft/VersionNo) + ' is a draft'; NextDetail='One version is active. A change is made in a draft, which another administrator activates.'
+  return $F
+flow ACT_Checklist_Activate(ChecklistVersion Inspections.ChecklistVersion)
+  roles Admin
+  call Core.SUB_Lock
+  call Admin = Inspections.SUB_IsAdmin
+  call Actor = Core.SUB_Actor
+  db V = Inspections.ChecklistVersion[id = $ChecklistVersion] first
+  if not($Admin) or $V = empty or $V/State != #ChecklistState.Draft
+    call Core.SUB_SayChanged
+    return
+  db Q = Inspections.Question[Inspections.Question_ChecklistVersion = $V] first
+  if $Q = empty
+    msg warn "This version has no question. Add at least one before you activate it."
+    return
+  if $V/LastEditedBy = $Actor
+    msg warn "You made the last change to this version. Another administrator must activate it."
+    return
+  db Old = Inspections.ChecklistVersion[State = 'Active'] all
+  for O in Old
+    change O State=#ChecklistState.Retired !refresh
+  commit Old
+  call T = Core.SUB_Today
+  change V State=#ChecklistState.Active; ActivatedBy=$Actor; ActivatedOn=$T !commit !refresh
+  call Core.SUB_Audit Kind=#RecordKind.ChecklistVersion; Number=toString($V/VersionNo); EventName='Activated'; OldState='Draft'; NewState='Active'; Detail=''
+flow ACT_Question_New(ChecklistVersion Inspections.ChecklistVersion)
+  roles Admin
+  db Last = Inspections.Question[Inspections.Question_ChecklistVersion = $ChecklistVersion] first sort SortOrder desc
+  create F = Inspections.QuestionForm Title='New question'; SortOrder=if $Last = empty then 1 else $Last/SortOrder + 1; QuestionForm_ChecklistVersion=$ChecklistVersion
+  show-page Inspections.Question_Edit (Form "$F")
+flow ACT_Question_Change(Question Inspections.Question)
+  roles Admin
+  db Q = Inspections.Question[id = $Question] first
+  if $Q = empty
+    call Core.SUB_SayChanged
+    return
+  rel V = $Q/Question_ChecklistVersion
+  if $V/State != #ChecklistState.Draft
+    msg info "Only the questions of a draft can be changed."
+    return
+  create F = Inspections.QuestionForm Title='Change question'; Code=$Q/Code; QuestionText=$Q/QuestionText; Severity=$Q/Severity; Points=$Q/Points; SortOrder=$Q/SortOrder; BaseVersion=$Q/Version; QuestionForm_ChecklistVersion=$V; QuestionForm_Question=$Q
+  show-page Inspections.Question_Edit (Form "$F")
+flow ACT_Question_Save(Form Inspections.QuestionForm)
+  roles Admin
+  call Core.SUB_Lock
+  call Admin = Inspections.SUB_IsAdmin
+  call Actor = Core.SUB_Actor
+  rel V0 = $Form/QuestionForm_ChecklistVersion
+  rel Q0 = $Form/QuestionForm_Question
+  call Code = Core.SUB_Clean Text=$Form/Code
+  call Text = Core.SUB_Clean Text=$Form/QuestionText
+  var Ok Boolean = true
+  if $Code = '' or length($Code) > 20
+    field Form Code "{1}" "if $Code = '' then 'Give a code.' else 'A code has at most 20 characters.'"
+    Ok := false
+  if $Text = '' or length($Text) > 200
+    field Form QuestionText "{1}" "if $Text = '' then 'Give the text of the question.' else 'A question has at most 200 characters.'"
+    Ok := false
+  if $Form/Severity = empty
+    field Form Severity "Choose a severity."
+    Ok := false
+  if $Form/Points = empty or $Form/Points < 1 or $Form/Points > 25
+    field Form Points "Points is a whole number from 1 to 25."
+    Ok := false
+  if $Form/SortOrder != empty and ($Form/SortOrder < 0 or $Form/SortOrder > 100000)
+    field Form SortOrder "Order is a whole number from 0 to 100000."
+    Ok := false
+  if not($Ok)
+    return
+  db V = Inspections.ChecklistVersion[id = $V0] first
+  if not($Admin) or $V = empty or $V/State != #ChecklistState.Draft
+    call Core.SUB_SayChanged
+    return
+  var Order Integer = if $Form/SortOrder = empty then 0 else $Form/SortOrder
+  db Same = Inspections.Question[Inspections.Question_ChecklistVersion = $V and Code = $Code] first
+  if $Same != empty and $Same != $Q0
+    field Form Code "Another question of this version has this code."
+    return
+  if $Q0 = empty
+    create N = Inspections.Question Code=$Code; QuestionText=$Text; Severity=$Form/Severity; Points=$Form/Points; SortOrder=$Order; Version=1; Question_ChecklistVersion=$V !commit !refresh
+  else
+    db Q = Inspections.Question[id = $Q0] first
+    if $Q = empty or $Q/Version != $Form/BaseVersion
+      call Core.SUB_SayChanged
+      return
+    change Q Code=$Code; QuestionText=$Text; Severity=$Form/Severity; Points=$Form/Points; SortOrder=$Order; Version=$Q/Version + 1 !commit !refresh
+  change V LastEditedBy=$Actor !commit !refresh
+  call Core.SUB_Audit Kind=#RecordKind.ChecklistVersion; Number=toString($V/VersionNo); EventName='Draft changed'; OldState=''; NewState=''; Detail=(if $Q0 = empty then 'Added ' else 'Changed ') + $Code
+  close-page
+flow ACT_Question_Remove(Question Inspections.Question)
+  roles Admin
+  call Core.SUB_Lock
+  call Admin = Inspections.SUB_IsAdmin
+  call Actor = Core.SUB_Actor
+  db Q = Inspections.Question[id = $Question] first
+  if $Q = empty or not($Admin)
+    call Core.SUB_SayChanged
+    return
+  rel V0 = $Q/Question_ChecklistVersion
+  db V = Inspections.ChecklistVersion[id = $V0] first
+  if $V/State != #ChecklistState.Draft or $Q/Version != $Question/Version
+    call Core.SUB_SayChanged
+    return
+  call Core.SUB_Audit Kind=#RecordKind.ChecklistVersion; Number=toString($V/VersionNo); EventName='Draft changed'; OldState=''; NewState=''; Detail='Removed ' + $Q/Code
+  delete Q (refresh)
+  change V LastEditedBy=$Actor !commit !refresh

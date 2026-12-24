@@ -1,0 +1,102 @@
+folder Core Establishments
+flow DS_EstablishmentFlags(Establishment Core.Establishment) : Core.PageFlags
+  roles Inspector Lead Legal Contact Auditor Admin
+  call Me:Core.UserProfile = Core.SUB_Me
+  call LeadOk = Core.SUB_MayAct Establishment=$Establishment; Role=#Role.Lead
+  call Conflicted = Core.SUB_HasConflict Establishment=$Establishment; Profile=$Me
+  create F = Core.PageFlags PageFlags_Establishment=$Establishment; IsLead=$LeadOk; MayChange=$LeadOk; IsAdmin=$Me/Role = #Role.Admin; ShowContacts=$Me/Role = #Role.Admin or $Me/Role = #Role.Auditor or $LeadOk; ShowInspections=$Me/Role != #Role.Admin and not($Conflicted); Note=if $Conflicted then 'You have an active conflict of interest here. Its inspections, actions and penalties are hidden from you.' else empty
+  return $F
+flow ACT_Establishment_New()
+  roles Lead
+  create F = Core.EstablishmentForm Title='New establishment'
+  show-page Core.Establishment_Edit (Form "$F")
+flow ACT_Establishment_Change(Establishment Core.Establishment)
+  roles Lead
+  db E = Core.Establishment[id = $Establishment] first
+  call Ok = Core.SUB_MayAct Establishment=$E; Role=#Role.Lead
+  if not($Ok)
+    call Core.SUB_SayChanged
+    return
+  create F = Core.EstablishmentForm Title='Change ' + $E/Code; Name=$E/Name; Address=$E/Address; EstType=$E/EstType; RiskClass=$E/RiskClass; Size=$E/Size; BaseVersion=$E/Version; EstablishmentForm_Establishment=$E
+  show-page Core.Establishment_Edit (Form "$F")
+flow ACT_Establishment_Save(Form Core.EstablishmentForm)
+  roles Lead
+  call Core.SUB_Lock
+  call Me:Core.UserProfile = Core.SUB_Me
+  rel Target = $Form/EstablishmentForm_Establishment
+  call Name = Core.SUB_Clean Text=$Form/Name
+  call Address = Core.SUB_Clean Text=$Form/Address
+  var Ok Boolean = true
+  if $Name = '' or length($Name) > 200
+    field Form Name "{1}" "if $Name = '' then 'Give a name.' else 'A name has at most 200 characters.'"
+    Ok := false
+  if $Address = '' or length($Address) > 200
+    field Form Address "{1}" "if $Address = '' then 'Give an address.' else 'An address has at most 200 characters.'"
+    Ok := false
+  if $Form/EstType = empty
+    field Form EstType "Choose a type."
+    Ok := false
+  if $Form/RiskClass = empty
+    field Form RiskClass "Choose a risk class."
+    Ok := false
+  if $Form/Size = empty
+    field Form Size "Choose a size."
+    Ok := false
+  if not($Ok)
+    return
+  if $Target = empty
+    if $Me = empty or $Me/Role != #Role.Lead
+      call Core.SUB_SayChanged
+      return
+    rel District = $Me/UserProfile_District
+    call Code = Core.SUB_NextNumber Kind='Establishment'; Prefix='E'; Digits=3
+    call T = Core.SUB_Today
+    call Due = Core.SUB_ToWorkingDay Day=addDaysUTC($T, 30)
+    create E = Core.Establishment Code=$Code; Name=$Name; Address=$Address; Label=$Code + ' ' + $Name; EstType=$Form/EstType; RiskClass=$Form/RiskClass; Size=$Form/Size; NextDueDate=$Due; Version=1; Establishment_District=$District !commit
+    call Core.SUB_Audit Kind=#RecordKind.Establishment; Number=$Code; EventName='Added'; OldState=''; NewState=''; Detail=$Name
+    close-page
+    show-page Core.Establishment_View (Establishment "$E")
+    return
+  db Now = Core.Establishment[id = $Target] first
+  call May = Core.SUB_MayAct Establishment=$Now; Role=#Role.Lead
+  if $Now = empty or not($May) or $Now/Version != $Form/BaseVersion
+    call Core.SUB_SayChanged
+    return
+  change Now Name=$Name; Address=$Address; Label=$Now/Code + ' ' + $Name; EstType=$Form/EstType; RiskClass=$Form/RiskClass; Size=$Form/Size; Version=$Now/Version + 1 !commit !refresh
+  call Core.SUB_Audit Kind=#RecordKind.Establishment; Number=$Now/Code; EventName='Changed'; OldState=''; NewState=''; Detail=$Name
+  close-page
+flow ACT_ContactLink_New(Establishment Core.Establishment)
+  roles Admin
+  create F = Core.ContactLinkForm EstablishmentLabel=$Establishment/Label; ContactLinkForm_Establishment=$Establishment
+  show-page Core.ContactLink_Edit (Form "$F")
+flow ACT_ContactLink_Save(Form Core.ContactLinkForm)
+  roles Admin
+  call Core.SUB_Lock
+  rel Contact = $Form/ContactLinkForm_Contact
+  rel E = $Form/ContactLinkForm_Establishment
+  if $Contact = empty
+    field Form ContactLinkForm_Contact "Choose a business contact."
+    return
+  db P = Core.UserProfile[id = $Contact] first
+  if $E = empty or $P = empty or $P/Role != #Role.Contact
+    call Core.SUB_SayChanged
+    return
+  db Old = Core.ContactLink[Core.ContactLink_Contact = $P and Core.ContactLink_Establishment = $E] first
+  if $Old != empty
+    field Form ContactLinkForm_Contact "This contact is linked to this establishment already."
+    return
+  create L = Core.ContactLink ContactUserName=$P/UserName; ContactFullName=$P/FullName; ContactLink_Contact=$P; ContactLink_Establishment=$E !commit !refresh
+  call Core.SUB_Audit Kind=#RecordKind.ContactLink; Number=$E/Code; EventName='Added'; OldState=''; NewState=''; Detail=$P/UserName
+  change E !refresh
+  close-page
+flow ACT_ContactLink_Remove(ContactLink Core.ContactLink)
+  roles Admin
+  call Core.SUB_Lock
+  db L = Core.ContactLink[id = $ContactLink] first
+  if $L = empty
+    call Core.SUB_SayChanged
+    return
+  rel E = $L/ContactLink_Establishment
+  call Core.SUB_Audit Kind=#RecordKind.ContactLink; Number=$E/Code; EventName='Removed'; OldState=''; NewState=''; Detail=$L/ContactUserName
+  delete L (refresh)
+  change E !refresh

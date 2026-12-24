@@ -1,0 +1,50 @@
+folder Enforcement Oversight
+flow SUB_CsvText(Text String) : String
+  // BR-47: every text stands in quotes; a text that a spreadsheet would read as a formula gets a quote in front
+  if $Text = empty
+    return ''
+  var S String = $Text
+  if startsWith($S, '=') or startsWith($S, '+') or startsWith($S, '-') or startsWith($S, '@')
+    S := '''' + $S
+  return '"' + replaceAll($S, '"', '""') + '"'
+flow SUB_CsvDate(Day DateTime) : String
+  return if $Day = empty then '' else formatDateTimeUTC($Day, 'yyyy-MM-dd')
+flow DS_ExportFilter() : Enforcement.ExportFilter
+  roles Lead Auditor
+  create F = Enforcement.ExportFilter FromDate=empty
+  return $F
+flow ACT_Export(ExportFilter Enforcement.ExportFilter)
+  roles Lead Auditor
+  var FromDay DateTime = if $ExportFilter/FromDate = empty then empty else trimToDaysUTC($ExportFilter/FromDate)
+  var ToDay DateTime = if $ExportFilter/ToDate = empty then empty else trimToDaysUTC($ExportFilter/ToDate)
+  if $FromDay != empty and $ToDay != empty and $FromDay > $ToDay
+    field ExportFilter ToDate "The end of the range lies before its start."
+    return
+  call Scope:Core.Establishment = Enforcement.SUB_Scope District=empty
+  db All = Inspections.Inspection all sort Number
+  var Csv String = 'inspection_number,establishment_code,establishment_name,district,type,state,planned_date,inspection_date,inspector,final_score,rating,critical_count,overdue_actions␞'
+  var Lines Integer = 0
+  for I in All
+    rel E = $I/Inspection_Establishment
+    contains InScope Scope E
+    if $InScope and ($FromDay = empty or $I/PlannedDate >= $FromDay) and ($ToDay = empty or $I/PlannedDate <= $ToDay)
+      rel D = $E/Establishment_District
+      db Crit = Inspections.Answer[Inspections.Answer_Inspection = $I and Value = 'NonCompliant' and Severity = 'Critical'] all
+      aggregate NCrit Count Crit
+      call NFail:Integer = Inspections.SUB_FailedSamples Inspection=$I
+      db LateA = Inspections.CorrectiveAction[Inspections.CorrectiveAction_Inspection = $I and State = 'Overdue'] all
+      aggregate NLate Count LateA
+      call CName = Enforcement.SUB_CsvText Text=$E/Name
+      call CDistrict = Enforcement.SUB_CsvText Text=$D/Name
+      call CPlanned = Enforcement.SUB_CsvDate Day=$I/PlannedDate
+      call CDone = Enforcement.SUB_CsvDate Day=$I/InspectionDate
+      call CUser = Enforcement.SUB_CsvText Text=$I/InspectorUserName
+      Csv := $Csv + $I/Number + ',' + $E/Code + ',' + $CName + ',' + $CDistrict + ',' + getCaption($I/InspectionType) + ',' + getCaption($I/State) + ',' + $CPlanned + ',' + $CDone + ',' + $CUser + ',' + (if $I/FinalScore = empty then '' else $I/ScoreText) + ',' + (if $I/Rating = empty then '' else getCaption($I/Rating)) + ',' + toString($NCrit + $NFail) + ',' + toString($NLate) + '␞'
+      Lines := $Lines + 1
+  call Core.SUB_Lock
+  create File = Enforcement.CsvFile System.FileDocument.DeleteAfterDownload=true !commit
+  call Enforcement.JA_WriteCsv File=$File; Content=$Csv; FileName='inspections-' + formatDateTimeUTC([%CurrentDateTime%], 'yyyy-MM-dd') + '.csv'
+  call FromText = Enforcement.SUB_CsvDate Day=$FromDay
+  call ToText = Enforcement.SUB_CsvDate Day=$ToDay
+  call Core.SUB_Audit Kind=#RecordKind.Export; Number=''; EventName='CSV exported'; OldState=''; NewState=''; Detail=toString($Lines) + ' inspections, planned from ' + (if $FromText = '' then 'any date' else $FromText) + ' to ' + (if $ToText = '' then 'any date' else $ToText)
+  action (Microflows$DownloadFileAction (fileDocumentVariableName "File"))

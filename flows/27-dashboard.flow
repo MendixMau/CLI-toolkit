@@ -1,0 +1,98 @@
+folder Enforcement Oversight
+flow SUB_Scope(District Core.District) : list Core.Establishment
+  // the establishments that count for this user: a lead sees the own district without active conflicts, an auditor all
+  call Me:Core.UserProfile = Core.SUB_Me
+  create-list Scope Core.Establishment
+  if $Me = empty
+    return $Scope
+  if $Me/Role = #Role.Auditor
+    if $District = empty
+      db AllE = Core.Establishment all sort Code
+      return $AllE
+    db InD = Core.Establishment[Core.Establishment_District = $District] all sort Code
+    return $InD
+  if $Me/Role = #Role.Lead
+    rel Own = $Me/UserProfile_District
+    db Mine = Core.Establishment[Core.Establishment_District = $Own] all sort Code
+    for E in Mine
+      call Conflicted = Core.SUB_HasConflict Establishment=$E; Profile=$Me
+      if not($Conflicted)
+        change-list Scope add "$E"
+  return $Scope
+flow SUB_Dashboard_Fill(View Enforcement.DashboardView)
+  rel District = $View/DashboardView_District
+  call Scope:Core.Establishment = Enforcement.SUB_Scope District=$District
+  call T = Core.SUB_Today
+  var From DateTime = addDaysUTC($T, -90)
+  var SentBefore DateTime = addDaysUTC($T, -5)
+  var Planned Integer = 0
+  var InProgress Integer = 0
+  var Submitted Integer = 0
+  var Approved Integer = 0
+  var Closed Integer = 0
+  var Cancelled Integer = 0
+  var Overdue Integer = 0
+  var ScoreSum Decimal = 0
+  var ScoreN Integer = 0
+  var RA Integer = 0
+  var RB Integer = 0
+  var RC Integer = 0
+  var RD Integer = 0
+  var RN Integer = 0
+  var Past Integer = 0
+  var Waiting Integer = 0
+  var Due Integer = 0
+  for E in Scope
+    if $E/CurrentRating = empty
+      RN := $RN + 1
+    elif $E/CurrentRating = #Rating.A
+      RA := $RA + 1
+    elif $E/CurrentRating = #Rating.B
+      RB := $RB + 1
+    elif $E/CurrentRating = #Rating.C
+      RC := $RC + 1
+    else
+      RD := $RD + 1
+    if $E/NextDueDate != empty and $E/NextDueDate < $T
+      Past := $Past + 1
+    db Insp = Inspections.Inspection[Inspections.Inspection_Establishment = $E] all
+    for I in Insp
+      if $I/State = #InspectionState.Planned
+        Planned := $Planned + 1
+      elif $I/State = #InspectionState.InProgress
+        InProgress := $InProgress + 1
+      elif $I/State = #InspectionState.Submitted
+        Submitted := $Submitted + 1
+      elif $I/State = #InspectionState.Approved
+        Approved := $Approved + 1
+      elif $I/State = #InspectionState.Closed
+        Closed := $Closed + 1
+      else
+        Cancelled := $Cancelled + 1
+      if ($I/State = #InspectionState.Approved or $I/State = #InspectionState.Closed) and $I/ApprovalDate != empty and $I/ApprovalDate >= $From and $I/FinalScore != empty
+        ScoreSum := $ScoreSum + $I/FinalScore
+        ScoreN := $ScoreN + 1
+    db LateA = Inspections.CorrectiveAction[Inspections.CorrectiveAction_Inspection/Inspections.Inspection/Inspections.Inspection_Establishment = $E and State = 'Overdue'] all
+    aggregate NL Count LateA
+    Overdue := $Overdue + $NL
+    db Slow = Inspections.Sample[Inspections.Sample_Inspection/Inspections.Inspection/Inspections.Inspection_Establishment = $E and State = 'Sent' and HandedInAt < $SentBefore] all
+    aggregate NS Count Slow
+    Waiting := $Waiting + $NS
+    db Pens = Inspections.Penalty[Inspections.Penalty_Inspection/Inspections.Inspection/Inspections.Inspection_Establishment = $E and (State = 'Approved' or State = 'Late')] all
+    for P in Pens
+      Due := $Due + $P/AmountDue
+  var Avg String = '–'
+  if $ScoreN > 0
+    call Mean = Inspections.SUB_Round1 Numerator=$ScoreSum; Denominator=$ScoreN
+    Avg := formatDecimal($Mean, '0.0')
+  change View NPlanned=$Planned; NInProgress=$InProgress; NSubmitted=$Submitted; NApproved=$Approved; NClosed=$Closed; NCancelled=$Cancelled; OverdueActions=$Overdue; AverageScore=$Avg; RatedA=$RA; RatedB=$RB; RatedC=$RC; RatedD=$RD; NotRated=$RN; PastDue=$Past; WaitingSamples=$Waiting; AmountDue=$Due !refresh
+flow DS_Dashboard() : Enforcement.DashboardView
+  roles Lead Auditor
+  call Me:Core.UserProfile = Core.SUB_Me
+  rel Own = $Me/UserProfile_District
+  create View = Enforcement.DashboardView MayFilter=$Me/Role = #Role.Auditor; Scope=if $Me/Role = #Role.Auditor then 'Always the current data' else 'District ' + $Own/Name + ', always the current data'
+  call Enforcement.SUB_Dashboard_Fill View=$View
+  return $View
+flow ACT_Dashboard_Filter(DashboardView Enforcement.DashboardView)
+  roles Auditor
+  call Enforcement.SUB_Dashboard_Fill View=$DashboardView

@@ -1,0 +1,11 @@
+folder Enforcement Start
+flow DS_HomeView() : Enforcement.HomeView
+  roles Inspector Lead Legal Admin
+  call Me:Core.UserProfile = Core.SUB_Me
+  rel D = $Me/UserProfile_District
+  create H = Enforcement.HomeView Greeting='Welcome, ' + $Me/FullName; Subtitle=getCaption($Me/Role) + (if $D = empty then '' else ', district ' + $D/Name) + '. What waits for you stands below.'
+  return $H
+flow ACT_Request_Open(ExtensionRequest Inspections.ExtensionRequest)
+  roles Lead
+  rel A = $ExtensionRequest/ExtensionRequest_CorrectiveAction
+  show-page Inspections.Action_View (CorrectiveAction "$A")

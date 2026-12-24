@@ -1,0 +1,120 @@
+folder Inspections Extensions
+flow ACT_Extension_New(CorrectiveAction Inspections.CorrectiveAction)
+  roles Contact
+  call Limit = Core.SUB_AddWorkingDays Day=$CorrectiveAction/Deadline; N=10
+  create F = Inspections.ExtensionForm Reason=''; ExtensionForm_CorrectiveAction=$CorrectiveAction; Hint='You can ask once. The deadline is ' + formatDateTimeUTC($CorrectiveAction/Deadline, 'dd MMM yyyy') + '; the new one is a working day, at the latest ' + formatDateTimeUTC($Limit, 'dd MMM yyyy') + '.'
+  show-page Inspections.Extension_Ask (Form "$F")
+flow ACT_Extension_Send(Form Inspections.ExtensionForm)
+  roles Contact
+  call Core.SUB_Lock
+  rel A0 = $Form/ExtensionForm_CorrectiveAction
+  db A = Inspections.CorrectiveAction[id = $A0] first
+  call Reason = Core.SUB_Clean Text=$Form/Reason
+  call May = Inspections.SUB_IsContactHere Action=$A
+  call T = Core.SUB_Today
+  if not($May) or $A/State != #ActionState.Open or $A/Severity = #Severity.Critical or $T > $A/Deadline
+    call Core.SUB_SayChanged
+    return
+  db Before = Inspections.ExtensionRequest[Inspections.ExtensionRequest_CorrectiveAction = $A] first
+  if $Before != empty
+    call Core.SUB_SayChanged
+    return
+  var Day DateTime = if $Form/RequestedDeadline = empty then empty else trimToDaysUTC($Form/RequestedDeadline)
+  var Ok Boolean = true
+  if $Day = empty
+    field Form RequestedDeadline "Give the new deadline."
+    Ok := false
+  else
+    call Limit = Core.SUB_AddWorkingDays Day=$A/Deadline; N=10
+    call W = Core.SUB_IsWorkingDay Day=$Day
+    if $Day <= $A/Deadline
+      field Form RequestedDeadline "{1}" "'The new deadline must be later than ' + formatDateTimeUTC($A/Deadline, 'dd MMM yyyy') + '.'"
+      Ok := false
+    elif $Day > $Limit
+      field Form RequestedDeadline "{1}" "'The new deadline can be at most 10 working days later: ' + formatDateTimeUTC($Limit, 'dd MMM yyyy') + '.'"
+      Ok := false
+    elif not($W)
+      field Form RequestedDeadline "This is no working day. Choose a day from Monday to Friday that is no holiday."
+      Ok := false
+  if $Reason = '' or length($Reason) > 2000
+    field Form Reason "{1}" "if $Reason = '' then 'Give a reason.' else 'A reason has at most 2000 characters.'"
+    Ok := false
+  if not($Ok)
+    return
+  create X = Inspections.ExtensionRequest RequestedDeadline=$Day; Reason=$Reason; State=#ExtensionState.Pending; ExtensionRequest_CorrectiveAction=$A !commit !refresh
+  call Core.SUB_Audit Kind=#RecordKind.ExtensionRequest; Number=$A/Number; EventName='Requested'; OldState=''; NewState='Pending'; Detail='New deadline ' + formatDateTimeUTC($Day, 'yyyy-MM-dd') + ': ' + $Reason
+  change A !refresh
+  close-page
+flow ACT_Extension_Grant(CorrectiveAction Inspections.CorrectiveAction)
+  roles Lead
+  call Core.SUB_Lock
+  db A = Inspections.CorrectiveAction[id = $CorrectiveAction] first
+  db X = Inspections.ExtensionRequest[Inspections.ExtensionRequest_CorrectiveAction = $A and State = 'Pending'] first
+  rel I = $A/CorrectiveAction_Inspection
+  call Lead = Inspections.SUB_IsLeadHere Inspection=$I
+  if not($Lead) or $X = empty or $A/State != #ActionState.Open
+    call Core.SUB_SayChanged
+    return
+  call T = Core.SUB_Today
+  if $X/RequestedDeadline < $T
+    msg warn "The requested deadline has passed already, so it cannot be granted. You can refuse the request."
+    return
+  call Me:Core.UserProfile = Core.SUB_Me
+  var Old String = formatDateTimeUTC($A/Deadline, 'yyyy-MM-dd')
+  change X State=#ExtensionState.Granted; DecidedByUserName=$Me/UserName; DecidedByName=$Me/FullName !commit !refresh
+  change A Deadline=$X/RequestedDeadline !commit !refresh
+  call Core.SUB_Audit Kind=#RecordKind.ExtensionRequest; Number=$A/Number; EventName='Granted'; OldState='Pending'; NewState='Granted'; Detail=''
+  call Core.SUB_Audit Kind=#RecordKind.CorrectiveAction; Number=$A/Number; EventName='Extension granted'; OldState='Open'; NewState='Open'; Detail='Deadline from ' + $Old + ' to ' + formatDateTimeUTC($A/Deadline, 'yyyy-MM-dd')
+flow ACT_Extension_RefuseForm(CorrectiveAction Inspections.CorrectiveAction)
+  roles Lead
+  db X = Inspections.ExtensionRequest[Inspections.ExtensionRequest_CorrectiveAction = $CorrectiveAction] first
+  call Inspections.SUB_OpenReason Kind=#ReasonKind.RefuseExtension; Title='Refuse the extension of ' + $CorrectiveAction/Number; Prompt='The deadline stays as it is. The business reads this.'; Inspection=empty; Sample=empty; Action=$CorrectiveAction; Request=$X; Penalty=empty
+flow SUB_Extension_Refuse(Request Inspections.ExtensionRequest, Reason String) : Boolean
+  db X = Inspections.ExtensionRequest[id = $Request] first
+  if $X = empty or $X/State != #ExtensionState.Pending
+    return false
+  rel A = $X/ExtensionRequest_CorrectiveAction
+  rel I = $A/CorrectiveAction_Inspection
+  call Lead = Inspections.SUB_IsLeadHere Inspection=$I
+  if not($Lead)
+    return false
+  call Me:Core.UserProfile = Core.SUB_Me
+  change X State=#ExtensionState.Refused; DecidedByUserName=$Me/UserName; DecidedByName=$Me/FullName; DecisionReason=$Reason !commit !refresh
+  call Core.SUB_Audit Kind=#RecordKind.ExtensionRequest; Number=$A/Number; EventName='Refused'; OldState='Pending'; NewState='Refused'; Detail=$Reason
+  change A !refresh
+  return true
+flow ACT_Reason_Confirm(Form Inspections.ReasonForm)
+  roles Inspector Lead Contact
+  // one pop-up for every step that needs a reason; each step checks role and state itself
+  call Core.SUB_Lock
+  call Reason = Core.SUB_Clean Text=$Form/Reason
+  if $Reason = '' or length($Reason) > 2000
+    field Form Reason "{1}" "if $Reason != '' then 'Use at most 2000 characters.' else if $Form/Kind = Inspections.ENUM_ReasonKind.ReportAction then 'Say what was done.' else 'Give a reason.'"
+    return
+  rel I = $Form/ReasonForm_Inspection
+  rel S = $Form/ReasonForm_Sample
+  rel A = $Form/ReasonForm_CorrectiveAction
+  rel X = $Form/ReasonForm_ExtensionRequest
+  var Done Boolean = false
+  if $Form/Kind = #ReasonKind.ReturnInspection and $I != empty
+    call R1 = Inspections.SUB_Inspection_Return Inspection=$I; Reason=$Reason
+    Done := $R1
+  elif $Form/Kind = #ReasonKind.CancelInspection and $I != empty
+    call R2 = Inspections.SUB_Inspection_Cancel Inspection=$I; Reason=$Reason
+    Done := $R2
+  elif $Form/Kind = #ReasonKind.CancelSample and $S != empty
+    call R3 = Inspections.SUB_Sample_Cancel Sample=$S; Reason=$Reason
+    Done := $R3
+  elif $Form/Kind = #ReasonKind.ReportAction and $A != empty
+    call R4 = Inspections.SUB_Action_Report Action=$A; Reason=$Reason
+    Done := $R4
+  elif $Form/Kind = #ReasonKind.RejectAction and $A != empty
+    call R5 = Inspections.SUB_Action_Reject Action=$A; Reason=$Reason
+    Done := $R5
+  elif $Form/Kind = #ReasonKind.RefuseExtension and $X != empty
+    call R6 = Inspections.SUB_Extension_Refuse Request=$X; Reason=$Reason
+    Done := $R6
+  if not($Done)
+    call Core.SUB_SayChanged
+    return
+  close-page

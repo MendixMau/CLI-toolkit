@@ -1,0 +1,120 @@
+folder Inspections Laboratory
+flow SUB_Log(Call #LabCall, Sample Inspections.Sample, Attempt Integer, Outcome #LabOutcome, HttpStatus Integer, Detail String)
+  create L = Inspections.LabLogLine At=[%CurrentDateTime%]; Call=$Call; SampleNumber=if $Sample = empty then empty else $Sample/Number; Attempt=$Attempt; Outcome=$Outcome; HttpStatus=$HttpStatus; Detail=$Detail; LabLogLine_Sample=$Sample !commit !refresh
+flow SUB_Sample_Attempt(Sample Inspections.Sample, Attempt Integer)
+  // one call POST /samples; the caller holds the row of this sample, nothing else
+  call St:Core.Settings = Core.SUB_Settings
+  rel I = $Sample/Sample_Inspection
+  rel E = $I/Inspection_Establishment
+  var Old String = getCaption($Sample/State)
+  call Ans:Inspections.LabAnswer = Inspections.JA_LabHandIn BaseUrl=$St/BaseUrl; RequestId=$Sample/RequestId; SampleNumber=$Sample/Number; EstablishmentCode=$E/Code; ProductName=$Sample/ProductName; TestType=getKey($Sample/TestType); TakenAt=formatDateTimeUTC($Sample/TakenAt, 'yyyy-MM-dd') + 'T' + formatDateTimeUTC($Sample/TakenAt, 'HH:mm:ss') + 'Z'
+  if $Ans/Outcome = #LabOutcome.Accepted
+    change Sample State=#SampleState.Sent; LabReference=$Ans/LabReference; HandedInAt=[%CurrentDateTime%]; Attempts=$Attempt; LastError=empty !commit !refresh
+  elif $Ans/Outcome = #LabOutcome.Rejected
+    change Sample State=#SampleState.Rejected; Attempts=$Attempt; LastError=$Ans/Detail !commit !refresh
+  else
+    change Sample State=if $Attempt >= 4 then #SampleState.Failed else #SampleState.Retry; Attempts=$Attempt; LastError=$Ans/Detail !commit !refresh
+  call Inspections.SUB_Log Call=#LabCall.HandIn; Sample=$Sample; Attempt=$Attempt; Outcome=$Ans/Outcome; HttpStatus=$Ans/HttpStatus; Detail=if $Ans/Outcome = #LabOutcome.Accepted then 'Laboratory reference ' + $Ans/LabReference else $Ans/Detail
+  call Core.SUB_Audit Kind=#RecordKind.Sample; Number=$Sample/Number; EventName='Handed in'; OldState=$Old; NewState=getCaption($Sample/State); Detail='Attempt ' + toString($Attempt) + (if $Ans/Outcome = #LabOutcome.Accepted then '' else ': ' + $Ans/Detail)
+flow ACT_Sample_New(Inspection Inspections.Inspection)
+  roles Inspector
+  create F = Inspections.SampleForm Title='Add sample'; TakenAt=[%CurrentDateTime%]; SampleForm_Inspection=$Inspection
+  show-page Inspections.Sample_Edit (Form "$F")
+flow ACT_Sample_Correct(Sample Inspections.Sample)
+  roles Inspector
+  db S = Inspections.Sample[id = $Sample] first
+  rel I = $S/Sample_Inspection
+  create F = Inspections.SampleForm Title='Correct ' + $S/Number; ProductName=$S/ProductName; TestType=$S/TestType; TakenAt=$S/TakenAt; SampleForm_Inspection=$I; SampleForm_Sample=$S
+  show-page Inspections.Sample_Edit (Form "$F")
+flow ACT_Sample_Save(Form Inspections.SampleForm)
+  roles Inspector
+  call Core.SUB_Lock
+  rel I0 = $Form/SampleForm_Inspection
+  rel S0 = $Form/SampleForm_Sample
+  call Product = Core.SUB_Clean Text=$Form/ProductName
+  var Ok Boolean = true
+  if $Product = '' or length($Product) > 100
+    field Form ProductName "{1}" "if $Product = '' then 'Give the name of the product.' else 'A product name has at most 100 characters.'"
+    Ok := false
+  if $Form/TestType = empty
+    field Form TestType "Choose a test."
+    Ok := false
+  if $Form/TakenAt = empty
+    field Form TakenAt "Give the date and time (UTC) the sample was taken."
+    Ok := false
+  elif $Form/TakenAt > [%CurrentDateTime%]
+    field Form TakenAt "The time taken cannot be in the future. Times are UTC."
+    Ok := false
+  if not($Ok)
+    return
+  db I = Inspections.Inspection[id = $I0] first
+  call Mine = Inspections.SUB_IsMine Inspection=$I
+  if not($Mine) or $I/State != #InspectionState.InProgress
+    call Core.SUB_SayChanged
+    return
+  if $S0 = empty
+    call Number = Core.SUB_NextNumber Kind='Sample'; Prefix='S'; Digits=4
+    call Rid:String = Inspections.JA_Uuid
+    create N = Inspections.Sample Number=$Number; ProductName=$Product; TestType=$Form/TestType; TakenAt=$Form/TakenAt; State=#SampleState.NewSample; RequestId=$Rid; Sample_Inspection=$I !commit !refresh
+    call Core.SUB_Audit Kind=#RecordKind.Sample; Number=$Number; EventName='Taken'; OldState=''; NewState='New'; Detail=$Product
+  else
+    call S:Inspections.Sample = Inspections.SUB_Sample_LockRow Sample=$S0
+    if $S/State != #SampleState.NewSample and $S/State != #SampleState.Rejected
+      call Core.SUB_SayChanged
+      return
+    change S ProductName=$Product; TestType=$Form/TestType; TakenAt=$Form/TakenAt !commit !refresh
+  change I !refresh
+  close-page
+flow ACT_Sample_HandIn(Sample Inspections.Sample)
+  roles Inspector Lead
+  // no Mutex here: a slow laboratory must not stop others
+  call S:Inspections.Sample = Inspections.SUB_Sample_LockRow Sample=$Sample
+  rel I0 = $S/Sample_Inspection
+  db I = Inspections.Inspection[id = $I0] first
+  call Mine = Inspections.SUB_IsMine Inspection=$I
+  call Lead = Inspections.SUB_IsLeadHere Inspection=$I
+  var May Boolean = false
+  if $S/State = #SampleState.NewSample or $S/State = #SampleState.Rejected
+    May := $Mine and $I/State = #InspectionState.InProgress
+  elif $S/State = #SampleState.Failed
+    May := ($Mine or $Lead) and ($I/State = #InspectionState.InProgress or $I/State = #InspectionState.Submitted)
+  if not($May)
+    call Core.SUB_SayChanged
+    return
+  if $S/State = #SampleState.Rejected
+    call Rid:String = Inspections.JA_Uuid
+    change S RequestId=$Rid !commit
+  call Inspections.SUB_Sample_Attempt Sample=$S; Attempt=1
+  change I !refresh
+  if $S/State = #SampleState.Sent
+    msg info "The laboratory received {1} as {2}." "$S/Number" "$S/LabReference" (non-blocking)
+  elif $S/State = #SampleState.Rejected
+    msg warn "The laboratory rejected {1}: {2} Correct the sample and hand it in again." "$S/Number" "$S/LastError"
+  else
+    msg warn "The laboratory could not be reached for {1}: {2} The app tries again at the next synchronisation." "$S/Number" "$S/LastError"
+flow ACT_Sample_CancelForm(Sample Inspections.Sample)
+  roles Inspector Lead
+  call Inspections.SUB_OpenReason Kind=#ReasonKind.CancelSample; Title='Cancel sample ' + $Sample/Number; Prompt='A cancelled sample no longer counts and cannot be handed in again.'; Inspection=empty; Sample=$Sample; Action=empty; Request=empty; Penalty=empty
+flow SUB_Sample_Cancel(Sample Inspections.Sample, Reason String) : Boolean
+  rel I0 = $Sample/Sample_Inspection
+  db I = Inspections.Inspection[id = $I0] first
+  call Mine = Inspections.SUB_IsMine Inspection=$I
+  call Lead = Inspections.SUB_IsLeadHere Inspection=$I
+  if not($Mine or $Lead) or ($I/State != #InspectionState.InProgress and $I/State != #InspectionState.Submitted)
+    return false
+  call Done = Inspections.SUB_Sample_CancelOne Sample=$Sample; Reason=$Reason
+  change I !refresh
+  return $Done
+flow DS_SampleView(Sample Inspections.Sample) : Inspections.SampleView
+  roles Inspector Lead Legal Auditor
+  db S = Inspections.Sample[id = $Sample] first
+  rel I = $S/Sample_Inspection
+  call Mine = Inspections.SUB_IsMine Inspection=$I
+  call Lead = Inspections.SUB_IsLeadHere Inspection=$I
+  var Prog Boolean = $I/State = #InspectionState.InProgress
+  var Live Boolean = $Prog or $I/State = #InspectionState.Submitted
+  var HandIn Boolean = (($S/State = #SampleState.NewSample or $S/State = #SampleState.Rejected) and $Mine and $Prog) or ($S/State = #SampleState.Failed and ($Mine or $Lead) and $Live)
+  var Title String = if $S/State = #SampleState.NewSample then 'Next: hand the sample in' else if $S/State = #SampleState.Sent then 'The laboratory is testing' else if $S/State = #SampleState.Retry then 'The app tries again by itself' else if $S/State = #SampleState.Failed then 'Next: hand the sample in again' else if $S/State = #SampleState.Rejected then 'Next: correct the sample and hand it in again' else if $S/State = #SampleState.Completed then 'The result is in: ' + (if $S/Result = empty then '' else getKey($S/Result)) else 'This sample is cancelled'
+  var Detail String = if $S/State = #SampleState.NewSample then 'The inspection cannot be submitted while a sample is new.' else if $S/State = #SampleState.Sent then 'The result comes with the next synchronisation.' else if $S/State = #SampleState.Retry then 'Attempt ' + toString($S/Attempts) + ' of 4 failed. Synchronise to try now.' else if $S/State = #SampleState.Failed then 'Four attempts failed.' else if $S/State = #SampleState.Rejected then (if $S/LastError = empty then '' else $S/LastError) else if $S/State = #SampleState.Cancelled then (if $S/CancelReason = empty then '' else $S/CancelReason) else (if $S/Result = #SampleResult.FAIL then 'It takes 10 points off the final score.' else 'It does not change the score.')
+  create F = Inspections.SampleView SampleView_Sample=$S; CanHandIn=$HandIn; CanCorrect=($S/State = #SampleState.NewSample or $S/State = #SampleState.Rejected) and $Mine and $Prog; CanCancel=($S/State = #SampleState.NewSample or $S/State = #SampleState.Retry or $S/State = #SampleState.Failed or $S/State = #SampleState.Rejected) and ($Mine or $Lead) and $Live; NextTitle=$Title; NextDetail=$Detail; HandInCaption=if $S/State = #SampleState.NewSample then 'Hand in' else 'Hand in again'
+  return $F

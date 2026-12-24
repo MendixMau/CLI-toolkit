@@ -27,6 +27,7 @@ def typ(t):
 class F:
     def __init__(s,mod,folder,name,params,ret): s.mod,s.folder,s.name,s.params,s.ret=mod,folder,name,params,ret; s.roles=[]; s.lines=[]; s.v={p:t.strip().replace('list ','') for p,t in params}; s.n=0; s.opts=[]
 def member(f,var,m,where):
+    if '.' in m: return m
     if m in ASSOC: return ASSOC[m][0]
     t=f.v.get(var); 
     if t in ATTR and m not in ATTR[t] and t!='Core.CsvFile': raise SystemExit(f'{f.name}: {t} has no {m} ({where})')
@@ -36,7 +37,7 @@ def assigns(f,var,s,line):
     for fl in re.findall(r'\s!(\w+)',' '+s): flags+={'commit':' (commit)','refresh':' (refresh)'}[fl]
     s=re.sub(r'(^|\s)!(commit|refresh)\b','',s).strip()
     if s:
-        for p in re.split(r';\s*',s):
+        for p in re.split(r';\s+(?=[A-Za-z_.]+=)',s):
             if p.strip():
                 k,v=p.split('=',1); out+=f' (set {member(f,var,k.strip(),line)} {q(v)})'
     return out+flags
@@ -66,7 +67,7 @@ class C:
         m=re.match(r'call (?:(\w+)(?::([\w.]+))? = )?([\w.]+)\s*(.*)',line)
         if m:
             if m[1]: f.v[m[1]]=m[2] or ''
-            a=''.join(f' ({p.split("=",1)[0].strip()} {q(p.split("=",1)[1])})' for p in re.split(r';\s*',m[4]) if p.strip())
+            a=''.join(f' ({p.split("=",1)[0].strip()} {q(p.split("=",1)[1])})' for p in re.split(r';\s+(?=[A-Za-z_.]+=)',m[4]) if p.strip())
             return f'{"java-action" if ".JA_" in m[3] else "call"} {m[3]}{a}'+(f' (result {m[1]})' if m[1] else '')
         m=re.match(r'msg (info|warn|error) (".*)',line)
         if m: return f'show-message {dict(info="information",warn="warning",error="error")[m[1]]} {ex(m[2])}'
@@ -92,7 +93,7 @@ class C:
                 continue
             l=s.lab()
             if line.startswith('for '):
-                m=re.match(r'for (\w+) in (\w+)',line); s.f.v[m[1]]=s.f.v.get(m[2],''); c=C(s.f); fall=c.block(kids,True)
+                m=re.match(r'for (\w+) in (\w+)(?::([\w.]+))?',line); s.f.v[m[1]]=m[3] or s.f.v.get(m[2],''); c=C(s.f); fall=c.block(kids,True)
                 if fall and c.out and c.out[-1][1]=='merge': c.out.append([s.lab(),'continue'])
                 s.out.append([l,f'loop {m[1]} (in {m[2]})',c.out])
             elif line.startswith('while '):
@@ -168,6 +169,11 @@ PRE='''(import (scheme base) (mendix))
 (define (fld m n) (if (member n (folders m)) (folder m n) (create-folder! m n)))
 (define (put-flow! m f qn spec) (if (exists? qn) (set-microflow! qn spec) (create-microflow! (fld m f) spec)))
 (define (put-page! m f qn spec) (if (exists? qn) (set-page! qn spec) (create-page! (fld m f) spec)))
+(define (widget-named? p n) (pair? (filter (lambda (w) (eq? (string->symbol (property w 'name)) n)) (select p (selector Pages$Page (descendant Pages$ActionButton))))))
+(define (path-attr! obj key steps attr)
+  (set-widget-value! obj key attr)
+  (for-each (lambda (r) (transform! r (lambda (d) (with d 'entityRef (list 'DomainModels$IndirectEntityRef (cons 'steps (map (lambda (s) (list 'DomainModels$EntityRefStep (list 'association (car s)) (list 'destinationEntity (cadr s)))) steps)))))))
+    (select (widget-value obj key) (selector CustomWidgets$WidgetValue (part attributeRef)))))
 '''
 if __name__=='__main__':
     row=sys.argv[1]; body=PRE

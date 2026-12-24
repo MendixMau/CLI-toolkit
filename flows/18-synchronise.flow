@@ -1,0 +1,70 @@
+folder Inspections Laboratory
+flow SUB_Sync_Attempt(Sample Inspections.Sample)
+  // runs in a transaction of its own (JA_AttemptInOwnTransaction), so one slow call does not hold the other samples
+  call S:Inspections.Sample = Inspections.SUB_Sample_LockRow Sample=$Sample
+  if $S/State != #SampleState.Retry
+    return
+  call Inspections.SUB_Sample_Attempt Sample=$S; Attempt=$S/Attempts + 1
+flow SUB_Result_Process(Result Inspections.LabResult) : #LabOutcome
+  if $Result/EventId = empty or $Result/EventId = ''
+    call Inspections.SUB_Log Call=#LabCall.Fetch; Sample=empty; Attempt=empty; Outcome=#LabOutcome.Ignored; HttpStatus=empty; Detail='A result without a usable event id: ' + $Result/Detail
+    return #LabOutcome.Ignored
+  db Known = Inspections.LabEvent[EventId = $Result/EventId] first
+  db S0 = Inspections.Sample[RequestId = $Result/RequestId] first
+  if $Known != empty
+    call Inspections.SUB_Log Call=#LabCall.Fetch; Sample=$S0; Attempt=empty; Outcome=#LabOutcome.Duplicate; HttpStatus=empty; Detail='Event ' + $Result/EventId + ' was received before'
+    return #LabOutcome.Duplicate
+  create Ev = Inspections.LabEvent EventId=$Result/EventId !commit
+  if $S0 = empty or $Result/RequestId = empty or $Result/RequestId = ''
+    call Inspections.SUB_Log Call=#LabCall.Fetch; Sample=empty; Attempt=empty; Outcome=#LabOutcome.Ignored; HttpStatus=empty; Detail='Event ' + $Result/EventId + ': unknown request id'
+    return #LabOutcome.Ignored
+  if not($Result/IsReadable)
+    call Inspections.SUB_Log Call=#LabCall.Fetch; Sample=$S0; Attempt=empty; Outcome=#LabOutcome.Ignored; HttpStatus=empty; Detail='Event ' + $Result/EventId + ': ' + $Result/Detail
+    return #LabOutcome.Ignored
+  call S:Inspections.Sample = Inspections.SUB_Sample_LockRow Sample=$S0
+  if $S/RequestId != $Result/RequestId or ($S/State != #SampleState.Sent and $S/State != #SampleState.Retry and $S/State != #SampleState.Failed)
+    call Inspections.SUB_Log Call=#LabCall.Fetch; Sample=$S; Attempt=empty; Outcome=#LabOutcome.Ignored; HttpStatus=empty; Detail='Event ' + $Result/EventId + ': the sample is ' + getCaption($S/State)
+    return #LabOutcome.Ignored
+  var Old String = getCaption($S/State)
+  change S State=#SampleState.Completed; Result=$Result/Result; MeasuredValue=$Result/MeasuredValue; LimitValue=$Result/LimitValue; Unit=$Result/Unit; LastError=empty !commit !refresh
+  call Core.SUB_Audit Kind=#RecordKind.Sample; Number=$S/Number; EventName='Result received'; OldState=$Old; NewState='Completed'; Detail='Result ' + getKey($Result/Result)
+  call Inspections.SUB_Log Call=#LabCall.Fetch; Sample=$S; Attempt=empty; Outcome=#LabOutcome.Processed; HttpStatus=empty; Detail='Event ' + $Result/EventId + ': ' + getKey($Result/Result)
+  rel I0 = $S/Sample_Inspection
+  db I = Inspections.Inspection[id = $I0] first
+  if $I/State = #InspectionState.Submitted
+    call Inspections.SUB_CalculateInto Inspection=$I
+    commit I (refresh)
+  return #LabOutcome.Processed
+flow SUB_Sync() : Inspections.SyncSummary
+  opt exclusive "A synchronisation is running already. Look again in a moment."
+  create Sum = Inspections.SyncSummary Attempted=0
+  db Waiting = Inspections.Sample[State = 'Retry'] all sort Number
+  for S in Waiting
+    call NewState:String = Inspections.JA_AttemptInOwnTransaction Sample=$S
+    change Sum Attempted=$Sum/Attempted + 1; Sent=$Sum/Sent + (if $NewState = 'Sent' then 1 else 0); StillWaiting=$Sum/StillWaiting + (if $NewState = 'Retry' then 1 else 0); RejectedCount=$Sum/RejectedCount + (if $NewState = 'Rejected' then 1 else 0); FailedCount=$Sum/FailedCount + (if $NewState = 'Failed' then 1 else 0)
+  call St0:Core.Settings = Core.SUB_Settings
+  call Ans:Inspections.LabAnswer = Inspections.JA_LabFetch BaseUrl=$St0/BaseUrl; Since=$St0/LastSequence
+  call Inspections.SUB_Log Call=#LabCall.Fetch; Sample=empty; Attempt=empty; Outcome=$Ans/Outcome; HttpStatus=$Ans/HttpStatus; Detail=$Ans/Detail
+  if $Ans/Outcome != #LabOutcome.Accepted
+    change Sum FetchFailed=true
+    return $Sum
+  call Core.SUB_Lock
+  retrieve Raw (over Ans Inspections.LabResult_LabAnswer)
+  sort Results Raw (Inspections.LabResult.Position)
+  for R in Results:Inspections.LabResult
+    call Out = Inspections.SUB_Result_Process Result=$R
+    change Sum Processed=$Sum/Processed + (if $Out = #LabOutcome.Processed then 1 else 0); Duplicates=$Sum/Duplicates + (if $Out = #LabOutcome.Duplicate then 1 else 0); Ignored=$Sum/Ignored + (if $Out = #LabOutcome.Ignored then 1 else 0)
+  db St = Core.Settings first
+  change St LastSequence=$Ans/LastSequence !commit
+  return $Sum
+flow ACT_Sync()
+  roles Inspector Lead Admin
+  call Sum:Inspections.SyncSummary = Inspections.SUB_Sync
+  if $Sum/FetchFailed
+    msg warn "Fetching results failed: the laboratory did not answer as expected. No result was recorded. Samples tried again: {1}, of which sent {2}, still waiting {3}, rejected {4}, failed {5}." "toString($Sum/Attempted)" "toString($Sum/Sent)" "toString($Sum/StillWaiting)" "toString($Sum/RejectedCount)" "toString($Sum/FailedCount)"
+    return
+  msg info "Synchronised. Samples tried again: {1}, of which sent {2}, still waiting {3}, rejected {4}, failed {5}. Results: {6} processed, {7} duplicate, {8} ignored." "toString($Sum/Attempted)" "toString($Sum/Sent)" "toString($Sum/StillWaiting)" "toString($Sum/RejectedCount)" "toString($Sum/FailedCount)" "toString($Sum/Processed)" "toString($Sum/Duplicates)" "toString($Sum/Ignored)"
+flow SE_Sync()
+  call St:Core.Settings = Core.SUB_Settings
+  if $St != empty and $St/AutoSync
+    call Sum = Inspections.SUB_Sync

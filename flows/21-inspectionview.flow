@@ -1,0 +1,57 @@
+folder Inspections Inspecting
+flow DS_InspectionView(Inspection Inspections.Inspection) : Inspections.InspectionView
+  roles Inspector Lead Legal Contact Auditor
+  // what this user can do now, and the next step in words
+  db I = Inspections.Inspection[id = $Inspection] first
+  rel E = $I/Inspection_Establishment
+  call Me:Core.UserProfile = Core.SUB_Me
+  call Mine = Inspections.SUB_IsMine Inspection=$I
+  call Lead = Inspections.SUB_IsLeadHere Inspection=$I
+  call Legal = Core.SUB_MayAct Establishment=$E; Role=#Role.Legal
+  call T = Core.SUB_Today
+  var IsContact Boolean = $Me/Role = #Role.Contact
+  create F = Inspections.InspectionView InspectionView_Inspection=$I; ForContact=$IsContact; Title=$I/Number + ' ' + $E/Name; Subtitle=getCaption($I/InspectionType) + ' inspection · ' + $E/Address; ShowSamples=not($IsContact) and $I/State != #InspectionState.Planned; ShowPenalty=$Me/Role = #Role.Lead or $Me/Role = #Role.Legal or $Me/Role = #Role.Auditor or $IsContact; ShowPeople=not($IsContact); ShowActions=$I/State = #InspectionState.Approved or $I/State = #InspectionState.Closed; ShowChecklist=$I/InspectionDate != empty; ScoreLabel='Final score'; ScoreText='–'; RatingText='–'; ScoreNote=''
+  db Answers = Inspections.Answer[Inspections.Answer_Inspection = $I] all
+  aggregate Total Count Answers
+  filter Unanswered Answers "$currentObject/Value = empty"
+  aggregate Blank Count Unanswered
+  change F QuestionCount=$Total; AnsweredCount=$Total - $Blank
+  if $I/State = #InspectionState.InProgress
+    // the score so far, not stored
+    var Good Integer = 0
+    var Bad Integer = 0
+    var Critical Boolean = false
+    for A in Answers
+      if $A/Value = #AnswerValue.Compliant
+        Good := $Good + $A/Points
+      elif $A/Value = #AnswerValue.NonCompliant
+        Bad := $Bad + $A/Points
+        if $A/Severity = #Severity.Critical
+          Critical := true
+    call S = Inspections.SUB_ChecklistScore GoodPoints=$Good; BadPoints=$Bad
+    change F ShowScore=true; ScoreLabel='Score so far'
+    if $S != empty
+      call Fails:Integer = Inspections.SUB_FailedSamples Inspection=$I
+      call Final = Inspections.SUB_FinalScore ChecklistScore=$S; FailedSamples=$Fails
+      call R = Inspections.SUB_Rating FinalScore=$Final; HasCritical=$Critical; FailedSamples=$Fails
+      change F ScoreText=formatDecimal($Final, '0.0'); RatingText=getCaption($R); ScoreNote=(if $Critical then 'A Critical question is Non-compliant: the rating is never better than C. ' else '') + (if $Fails > 0 then toString($Fails) + ' failed sample(s) take 10 points each: the rating is never better than C.' else '')
+  elif $I/FinalScore != empty
+    change F ShowScore=true; ScoreText=$I/ScoreText; RatingText=getCaption($I/Rating); ScoreNote=if $I/ChecklistScore != $I/FinalScore then 'Checklist score ' + formatDecimal($I/ChecklistScore, '0.0') + ', less 10 points for each failed sample.' else ''
+  db Late = Inspections.CorrectiveAction[Inspections.CorrectiveAction_Inspection = $I and State = 'Overdue'] first
+  db OpenA = Inspections.CorrectiveAction[Inspections.CorrectiveAction_Inspection = $I and State != 'Verified'] all
+  aggregate NOpen Count OpenA
+  db Alive = Inspections.Penalty[Inspections.Penalty_Inspection = $I and State != 'Cancelled'] first
+  db Busy = Inspections.Sample[Inspections.Sample_Inspection = $I and State != 'Completed' and State != 'Cancelled'] first
+  if $I/State = #InspectionState.Planned
+    change F CanStart=$Mine and $T >= $I/PlannedDate; CanPlan=$Lead; CanCancel=$Lead; NextTitle=if $I/InspectorUserName = empty then 'Next: assign an inspector' else if $Mine and $T >= $I/PlannedDate then 'Next: start the inspection' else 'Planned for ' + formatDateTimeUTC($I/PlannedDate, 'dd MMM yyyy'); NextDetail=if $I/InspectorUserName = empty then 'Planned for ' + formatDateTimeUTC($I/PlannedDate, 'dd MMM yyyy') + '.' else if $Mine and $T >= $I/PlannedDate then 'Starting fixes today as the inspection date and the active checklist.' else $I/InspectorName + ' can start it from that day on.'
+  elif $I/State = #InspectionState.InProgress
+    change F CanAnswer=$Mine; CanSample=$Mine; CanSubmit=$Mine; CanCancel=$Lead; NextTitle=if not($Mine) then 'The inspection is in progress' else if $Blank > 0 then 'Next: answer ' + toString($Blank) + (if $Blank = 1 then ' more question' else ' more questions') else 'Next: submit the inspection'; NextDetail=toString($Total - $Blank) + ' of ' + toString($Total) + ' answered.' + (if $I/LastReturnReason != empty then ' Returned: ' + $I/LastReturnReason else '')
+  elif $I/State = #InspectionState.Submitted
+    change F CanApprove=$Lead and $Busy = empty; CanReturn=$Lead; CanCancel=$Lead; NextTitle=if not($Lead) then 'Waiting for a team lead' else if $Busy != empty then 'Wait for the laboratory' else 'Next: approve or return'; NextDetail=if $Busy != empty then 'Sample ' + $Busy/Number + ' is ' + getCaption($Busy/State) + '. Every sample must be Completed or Cancelled before approval.' else 'Submitted by ' + $I/InspectorName + '.'
+  elif $I/State = #InspectionState.Approved
+    change F CanPenalty=$Legal and $Late != empty and $Alive = empty; NextTitle=if $NOpen = 0 then 'Every action is verified' else toString($NOpen) + (if $NOpen = 1 then ' corrective action is' else ' corrective actions are') + ' not verified yet'; NextDetail=if $Late != empty then 'At least one is overdue.' else if $NOpen = 0 then 'A penalty is still open.' else 'The inspection closes by itself when all are verified.'
+  elif $I/State = #InspectionState.Closed
+    change F NextTitle='This inspection is closed'; NextDetail='Nothing more to do.'
+  else
+    change F NextTitle='This inspection is cancelled'; NextDetail=if $I/CancelReason = empty then '' else $I/CancelReason
+  return $F

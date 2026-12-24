@@ -1,0 +1,73 @@
+folder Inspections Actions
+flow SUB_IsContactHere(Action Inspections.CorrectiveAction) : Boolean
+  rel I = $Action/CorrectiveAction_Inspection
+  rel E = $I/Inspection_Establishment
+  call May = Core.SUB_MayAct Establishment=$E; Role=#Role.Contact
+  return $May and ($I/State = #InspectionState.Approved or $I/State = #InspectionState.Closed)
+flow SUB_IsVerifier(Action Inspections.CorrectiveAction) : Boolean
+  rel I = $Action/CorrectiveAction_Inspection
+  call Mine = Inspections.SUB_IsMine Inspection=$I
+  call Lead = Inspections.SUB_IsLeadHere Inspection=$I
+  return $Mine or $Lead
+flow DS_ActionView(CorrectiveAction Inspections.CorrectiveAction) : Inspections.ActionView
+  roles Inspector Lead Legal Contact Auditor
+  db A = Inspections.CorrectiveAction[id = $CorrectiveAction] first
+  db X = Inspections.ExtensionRequest[Inspections.ExtensionRequest_CorrectiveAction = $A] first
+  rel I = $A/CorrectiveAction_Inspection
+  call Contact = Inspections.SUB_IsContactHere Action=$A
+  call Verifier = Inspections.SUB_IsVerifier Action=$A
+  call Lead = Inspections.SUB_IsLeadHere Inspection=$I
+  call Me:Core.UserProfile = Core.SUB_Me
+  call T = Core.SUB_Today
+  var Late Boolean = $A/State = #ActionState.Overdue or ($A/State = #ActionState.Open and $T > $A/Deadline)
+  var Report Boolean = $Contact and ($A/State = #ActionState.Open or $A/State = #ActionState.Overdue)
+  var Ask Boolean = $Contact and $A/State = #ActionState.Open and $A/Severity != #Severity.Critical and $T <= $A/Deadline and $X = empty
+  var Day String = formatDateTimeUTC($A/Deadline, 'dd MMM yyyy')
+  var Title String = if $A/State = #ActionState.Verified then 'Done and verified' else if $A/State = #ActionState.Reported then (if $Verifier then 'Next: check it and verify or reject' else 'Reported done, waiting for the Food Safety Service') else if $Late then 'The deadline was ' + $Day else 'To be put right by ' + $Day
+  var Detail String = if $A/State = #ActionState.Verified then 'Nothing more to do.' else if $A/State = #ActionState.Reported then 'Deadline ' + $Day + '.' else if $Report then 'Put it right, then report it done.' else 'The business reports it done, then it is verified.'
+  create F = Inspections.ActionView ActionView_CorrectiveAction=$A; ActionView_ExtensionRequest=$X; CanReport=$Report; CanVerify=$Verifier and $A/State = #ActionState.Reported; CanAsk=$Ask; CanDecide=$Lead and $X != empty and $X/State = #ExtensionState.Pending; HasRequest=$X != empty; ShowDecider=$Me/Role != #Role.Contact; NextTitle=$Title; NextDetail=$Detail
+  return $F
+flow ACT_Action_ReportForm(CorrectiveAction Inspections.CorrectiveAction)
+  roles Contact
+  call Inspections.SUB_OpenReason Kind=#ReasonKind.ReportAction; Title='Report ' + $CorrectiveAction/Number + ' done'; Prompt='Say what was done. The Food Safety Service checks it.'; Inspection=empty; Sample=empty; Action=$CorrectiveAction; Request=empty; Penalty=empty
+flow ACT_Action_RejectForm(CorrectiveAction Inspections.CorrectiveAction)
+  roles Inspector Lead
+  call Inspections.SUB_OpenReason Kind=#ReasonKind.RejectAction; Title='Reject ' + $CorrectiveAction/Number; Prompt='The business reads this and must act again.'; Inspection=empty; Sample=empty; Action=$CorrectiveAction; Request=empty; Penalty=empty
+flow SUB_Lapse(Action Inspections.CorrectiveAction, Detail String) : Integer
+  db X = Inspections.ExtensionRequest[Inspections.ExtensionRequest_CorrectiveAction = $Action and State = 'Pending'] first
+  if $X = empty
+    return 0
+  change X State=#ExtensionState.Lapsed !commit !refresh
+  call Core.SUB_Audit Kind=#RecordKind.ExtensionRequest; Number=$Action/Number; EventName='Lapsed'; OldState='Pending'; NewState='Lapsed'; Detail=$Detail
+  return 1
+flow SUB_Action_Report(Action Inspections.CorrectiveAction, Reason String) : Boolean
+  db A = Inspections.CorrectiveAction[id = $Action] first
+  call May = Inspections.SUB_IsContactHere Action=$A
+  if not($May) or ($A/State != #ActionState.Open and $A/State != #ActionState.Overdue)
+    return false
+  var Old String = getCaption($A/State)
+  change A State=#ActionState.Reported; CompletionNote=$Reason !commit !refresh
+  call Core.SUB_Audit Kind=#RecordKind.CorrectiveAction; Number=$A/Number; EventName='Reported done'; OldState=$Old; NewState='Reported'; Detail=$Reason
+  call N:Integer = Inspections.SUB_Lapse Action=$A; Detail='The action was reported done'
+  return true
+flow SUB_Action_Reject(Action Inspections.CorrectiveAction, Reason String) : Boolean
+  db A = Inspections.CorrectiveAction[id = $Action] first
+  call May = Inspections.SUB_IsVerifier Action=$A
+  if not($May) or $A/State != #ActionState.Reported
+    return false
+  call T = Core.SUB_Today
+  change A State=if $T <= $A/Deadline then #ActionState.Open else #ActionState.Overdue; LastRejectionReason=$Reason !commit !refresh
+  call Core.SUB_Audit Kind=#RecordKind.CorrectiveAction; Number=$A/Number; EventName='Rejected'; OldState='Reported'; NewState=getCaption($A/State); Detail=$Reason
+  return true
+flow ACT_Action_Verify(CorrectiveAction Inspections.CorrectiveAction)
+  roles Inspector Lead
+  call Core.SUB_Lock
+  db A = Inspections.CorrectiveAction[id = $CorrectiveAction] first
+  call May = Inspections.SUB_IsVerifier Action=$A
+  if not($May) or $A/State != #ActionState.Reported
+    call Core.SUB_SayChanged
+    return
+  change A State=#ActionState.Verified !commit !refresh
+  call Core.SUB_Audit Kind=#RecordKind.CorrectiveAction; Number=$A/Number; EventName='Verified'; OldState='Reported'; NewState='Verified'; Detail=''
+  rel I = $A/CorrectiveAction_Inspection
+  call Inspections.SUB_CloseIfDone Inspection=$I

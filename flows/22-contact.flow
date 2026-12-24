@@ -1,0 +1,7 @@
+folder Inspections Contacts
+flow DS_ContactNote() : Core.PageFlags
+  roles Contact
+  call Me:Core.UserProfile = Core.SUB_Me
+  db L = Core.ContactLink[Core.ContactLink_Contact = $Me] first
+  create F = Core.PageFlags Note=if $L = empty then 'No establishment is linked to you yet. Ask the Harrowmere Food Safety Service to link yours.' else empty
+  return $F

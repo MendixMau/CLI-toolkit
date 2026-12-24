@@ -1,0 +1,67 @@
+folder Core Conflicts
+flow ACT_Conflict_New()
+  roles Inspector Lead Legal
+  create F = Core.ConflictForm Reason=''
+  show-page Core.Conflict_Declare (Form "$F")
+flow ACT_Conflict_Declare(Form Core.ConflictForm)
+  roles Inspector Lead Legal
+  call Core.SUB_Lock
+  call Me:Core.UserProfile = Core.SUB_Me
+  rel E = $Form/ConflictForm_Establishment
+  call Reason = Core.SUB_Clean Text=$Form/Reason
+  var Ok Boolean = true
+  if $E = empty
+    field Form ConflictForm_Establishment "Choose an establishment."
+    Ok := false
+  if $Reason = '' or length($Reason) > 2000
+    field Form Reason "{1}" "if $Reason = '' then 'Give a reason.' else 'A reason has at most 2000 characters.'"
+    Ok := false
+  if not($Ok)
+    return
+  if $Me = empty or ($Me/Role != #Role.Inspector and $Me/Role != #Role.Lead and $Me/Role != #Role.Legal)
+    call Core.SUB_SayChanged
+    return
+  call Has = Core.SUB_HasConflict Establishment=$E; Profile=$Me
+  if $Has
+    field Form ConflictForm_Establishment "You have an active conflict with this establishment already."
+    return
+  if $Me/Role != #Role.Legal
+    rel D1 = $Me/UserProfile_District
+    rel D2 = $E/Establishment_District
+    if $D1 != $D2
+      field Form ConflictForm_Establishment "This establishment is not in your district."
+      return
+  db Busy = Inspections.Inspection[Inspections.Inspection_Establishment = $E and Inspections.Inspection_Inspector = $Me and (State = 'InProgress' or State = 'Submitted')] first
+  if $Busy != empty
+    field Form ConflictForm_Establishment "{1}" "'Your inspection ' + $Busy/Number + ' here is ' + getCaption($Busy/State) + '. A team lead must cancel it, or it must be approved, before you can declare a conflict.'"
+    return
+  call T = Core.SUB_Today
+  create C = Core.Conflict UserName=$Me/UserName; UserFullName=$Me/FullName; Reason=$Reason; StartDate=$T; IsActive=true; Conflict_User=$Me; Conflict_Establishment=$E !commit !refresh
+  call Core.SUB_Audit Kind=#RecordKind.Conflict; Number=$E/Code; EventName='Declared'; OldState=''; NewState=''; Detail=$Me/UserName + ': ' + $Reason
+  db Mine = Inspections.Inspection[Inspections.Inspection_Establishment = $E and Inspections.Inspection_Inspector = $Me and State = 'Planned'] all
+  for I in Mine
+    change I Inspection_Inspector=empty; InspectorUserName=empty; InspectorName=empty !commit
+    call Core.SUB_Audit Kind=#RecordKind.Inspection; Number=$I/Number; EventName='Assigned'; OldState='Planned'; NewState='Planned'; Detail='No inspector: ' + $Me/UserName + ' declared a conflict of interest'
+  close-page
+flow ACT_Conflict_EndForm(Conflict Core.Conflict)
+  roles Admin
+  rel E = $Conflict/Conflict_Establishment
+  create F = Core.ConflictForm EstablishmentLabel=$E/Label + ', ' + $Conflict/UserFullName; ConflictForm_Conflict=$Conflict
+  show-page Core.Conflict_End (Form "$F")
+flow ACT_Conflict_End(Form Core.ConflictForm)
+  roles Admin
+  call Core.SUB_Lock
+  rel Target = $Form/ConflictForm_Conflict
+  db C = Core.Conflict[id = $Target] first
+  call Reason = Core.SUB_Clean Text=$Form/Reason
+  if $Reason = '' or length($Reason) > 2000
+    field Form Reason "{1}" "if $Reason = '' then 'Give a reason.' else 'A reason has at most 2000 characters.'"
+    return
+  if $C = empty or not($C/IsActive)
+    call Core.SUB_SayChanged
+    return
+  call T = Core.SUB_Today
+  change C EndDate=$T; EndReason=$Reason; IsActive=false !commit !refresh
+  rel E = $C/Conflict_Establishment
+  call Core.SUB_Audit Kind=#RecordKind.Conflict; Number=$E/Code; EventName='Ended'; OldState=''; NewState=''; Detail=$C/UserName + ': ' + $Reason
+  close-page

@@ -1,0 +1,118 @@
+folder Core Foundation
+flow SUB_Lock()
+  // one row, so all state changes run one after the other; read records again after this call
+  db M = Core.Mutex first
+  if $M = empty
+    create N = Core.Mutex Tick=1 !commit
+    return
+  change M Tick=$M/Tick + 1 !commit
+flow SUB_Today() : DateTime
+  return trimToDaysUTC([%CurrentDateTime%])
+flow SUB_Actor() : String
+  return if $currentUser = empty then 'system' else $currentUser/Name
+flow SUB_Me() : Core.UserProfile
+  if $currentUser = empty
+    return empty
+  db Me = Core.UserProfile[Core.UserProfile_Account = $currentUser] first
+  return $Me
+flow SUB_Audit(Kind #RecordKind, Number String, EventName String, OldState String, NewState String, Detail String)
+  call Actor = Core.SUB_Actor
+  create Line = Core.AuditLine At=[%CurrentDateTime%]; UserName=$Actor; RecordKind=$Kind; RecordNumber=$Number; EventName=$EventName; OldState=$OldState; NewState=$NewState; Detail=$Detail !commit
+flow SUB_NextNumber(Kind String, Prefix String, Digits Integer) : String
+  // call after SUB_Lock
+  db Cnt = Core.Counter[Kind = $Kind] first
+  var Next Integer = 1
+  if $Cnt = empty
+    create NewCnt = Core.Counter Kind=$Kind; LastNumber=1 !commit
+  else
+    Next := $Cnt/LastNumber + 1
+    change Cnt LastNumber=$Next !commit
+  var Txt String = toString($Next)
+  while length($Txt) < $Digits
+    Txt := '0' + $Txt
+  return $Prefix + '-' + $Txt
+flow SUB_Clean(Text String) : String
+  return if $Text = empty then '' else trim($Text)
+flow SUB_IsWorkingDay(Day DateTime) : Boolean
+  if parseInteger(formatDateTimeUTC($Day, 'u')) > 5
+    return false
+  db H = Core.Holiday[Day = $Day] first
+  return $H = empty
+flow SUB_ToWorkingDay(Day DateTime) : DateTime
+  var D DateTime = $Day
+  call Ok = Core.SUB_IsWorkingDay Day=$D
+  var Found Boolean = $Ok
+  while not($Found)
+    D := addDaysUTC($D, 1)
+    call Ok2 = Core.SUB_IsWorkingDay Day=$D
+    Found := $Ok2
+  return $D
+flow SUB_AddWorkingDays(Day DateTime, N Integer) : DateTime
+  var D DateTime = $Day
+  var Left Integer = $N
+  while $Left > 0
+    D := addDaysUTC($D, 1)
+    call Ok = Core.SUB_IsWorkingDay Day=$D
+    if $Ok
+      Left := $Left - 1
+  return $D
+flow SUB_AddWorkingDaysBack(Day DateTime, N Integer) : DateTime
+  // the n-th working day before a day, for the demo data
+  var D DateTime = $Day
+  var Left Integer = $N
+  while $Left > 0
+    D := addDaysUTC($D, -1)
+    call Ok = Core.SUB_IsWorkingDay Day=$D
+    if $Ok
+      Left := $Left - 1
+  return $D
+flow SUB_CountWorkingDays(AfterDay DateTime, UpTo DateTime) : Integer
+  var D DateTime = $AfterDay
+  var N Integer = 0
+  while $D < $UpTo
+    D := addDaysUTC($D, 1)
+    call Ok = Core.SUB_IsWorkingDay Day=$D
+    if $Ok
+      N := $N + 1
+  return $N
+flow SUB_HasConflict(Establishment Core.Establishment, Profile Core.UserProfile) : Boolean
+  db C = Core.Conflict[Core.Conflict_Establishment = $Establishment and Core.Conflict_User = $Profile and IsActive = true()] first
+  return $C != empty
+flow SUB_MayAct(Establishment Core.Establishment, Role #Role) : Boolean
+  // is the user a person of this role who may act for this establishment: district, links and conflicts
+  call Me:Core.UserProfile = Core.SUB_Me
+  if $Me = empty or $Establishment = empty
+    return false
+  if $Me/Role != $Role
+    return false
+  call Conflicted = Core.SUB_HasConflict Establishment=$Establishment; Profile=$Me
+  if $Conflicted
+    return false
+  if $Role = #Role.Contact
+    db Link = Core.ContactLink[Core.ContactLink_Establishment = $Establishment and Core.ContactLink_Contact = $Me] first
+    return $Link != empty
+  if $Role = #Role.Lead or $Role = #Role.Inspector
+    rel MyDistrict = $Me/UserProfile_District
+    rel ItsDistrict = $Establishment/Establishment_District
+    return $MyDistrict != empty and $MyDistrict = $ItsDistrict
+  return true
+flow SUB_SayChanged()
+  msg warn "This record has changed since you opened it, or you may no longer do this. Nothing was saved. Open the record again to see how it is now."
+flow SUB_Settings() : Core.Settings
+  db S = Core.Settings first
+  return $S
+test TEST_WorkingDays()
+  // U-01: 24 Dec 2026 is a Thursday; 15 July is a holiday in the demo data
+  var Thu DateTime = dateTimeUTC(2026, 12, 24)
+  call A = Core.SUB_AddWorkingDays Day=$Thu; N=2
+  assert "$A = dateTimeUTC(2026, 12, 28)" "2 working days after Thursday 24 Dec is Monday 28 Dec"
+  call B = Core.SUB_ToWorkingDay Day=dateTimeUTC(2026, 12, 26)
+  assert "$B = dateTimeUTC(2026, 12, 28)" "Saturday moves to Monday"
+  call C = Core.SUB_ToWorkingDay Day=$Thu
+  assert "$C = $Thu" "a working day stays"
+  call N = Core.SUB_CountWorkingDays AfterDay=dateTimeUTC(2026, 12, 18); UpTo=$Thu
+  assert "$N = 4" "18 Dec (Friday) to 24 Dec is 4 working days, got {1}" "toString($N)"
+  call H = Core.SUB_AddWorkingDays Day=dateTimeUTC(2027, 7, 14); N=1
+  assert "$H = dateTimeUTC(2027, 7, 16)" "15 July 2027 is a holiday"
+  call Y = Core.SUB_AddWorkingDays Day=dateTimeUTC(2026, 12, 31); N=1
+  assert "$Y = dateTimeUTC(2027, 1, 1)" "across the year boundary"

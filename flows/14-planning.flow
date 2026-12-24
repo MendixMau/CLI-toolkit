@@ -1,0 +1,148 @@
+folder Inspections Planning
+flow SUB_HasOpen(Establishment Core.Establishment) : Boolean
+  db I = Inspections.Inspection[Inspections.Inspection_Establishment = $Establishment and (State = 'Planned' or State = 'InProgress' or State = 'Submitted')] first
+  return $I != empty
+flow SUB_Workload(Inspector Core.UserProfile, PlannedDate DateTime, Except Inspections.Inspection) : Integer
+  db L = Inspections.Inspection[Inspections.Inspection_Inspector = $Inspector and PlannedDate = $PlannedDate and (State = 'Planned' or State = 'InProgress')] all
+  if $Except != empty
+    change-list L remove "$Except"
+  aggregate N Count L
+  return $N
+flow SUB_CheckInspector(Establishment Core.Establishment, Inspector Core.UserProfile, PlannedDate DateTime, Except Inspections.Inspection, Full Boolean) : String
+  // '' when the inspector can be assigned (BR-12), else why not
+  if $Full
+    if $Inspector/Role != #Role.Inspector
+      return 'Choose an inspector.'
+    rel D1 = $Inspector/UserProfile_District
+    rel D2 = $Establishment/Establishment_District
+    if $D1 = empty or $D1 != $D2
+      return $Inspector/FullName + ' does not work in the district of this establishment. Choose another inspector.'
+    call Conflicted = Core.SUB_HasConflict Establishment=$Establishment; Profile=$Inspector
+    if $Conflicted
+      return $Inspector/FullName + ' cannot be assigned to this establishment. Choose another inspector.'
+    retrieve LastTwo (from Inspections.Inspection) (where "[Inspections.Inspection_Establishment = $Establishment and (State = 'Approved' or State = 'Closed')]") (range "0" "2") (sort (Inspections.Inspection.InspectionDate Descending) (Inspections.Inspection.Number Descending))
+    var Mine Integer = 0
+    var Seen Integer = 0
+    for P in LastTwo:Inspections.Inspection
+      Seen := $Seen + 1
+      if $P/InspectorUserName = $Inspector/UserName
+        Mine := $Mine + 1
+    if $Seen = 2 and $Mine = 2
+      return $Inspector/FullName + ' did the last two inspections here. Choose another inspector.'
+  call Load:Integer = Inspections.SUB_Workload Inspector=$Inspector; PlannedDate=$PlannedDate; Except=$Except
+  if $Load >= 3
+    return $Inspector/FullName + ' has three inspections on ' + formatDateTimeUTC($PlannedDate, 'dd MMM yyyy') + ' already. Choose another date or inspector.'
+  return ''
+flow SUB_CreateInspection(Establishment Core.Establishment, InspectionType #InspectionType, PlannedDate DateTime, Inspector Core.UserProfile, Detail String) : Inspections.Inspection
+  call Number = Core.SUB_NextNumber Kind='Inspection'; Prefix='I'; Digits=4
+  create I = Inspections.Inspection Number=$Number; InspectionType=$InspectionType; PlannedDate=$PlannedDate; State=#InspectionState.Planned; Inspection_Establishment=$Establishment; Inspection_Inspector=$Inspector; InspectorUserName=if $Inspector = empty then empty else $Inspector/UserName; InspectorName=if $Inspector = empty then empty else $Inspector/FullName !commit !refresh
+  call Core.SUB_Audit Kind=#RecordKind.Inspection; Number=$Number; EventName='Planned'; OldState=''; NewState='Planned'; Detail=$Detail
+  return $I
+flow SUB_PlannedDateProblem(PlannedDate DateTime) : String
+  if $PlannedDate = empty
+    return 'Give a planned date.'
+  call T = Core.SUB_Today
+  if $PlannedDate < $T
+    return 'The planned date cannot be before today.'
+  if $PlannedDate > addDaysUTC($T, 60)
+    return 'The planned date can be at most 60 days ahead, ' + formatDateTimeUTC(addDaysUTC($T, 60), 'dd MMM yyyy') + '.'
+  call W = Core.SUB_IsWorkingDay Day=$PlannedDate
+  if not($W) and $PlannedDate != $T
+    return 'This is no working day. Choose a day from Monday to Friday that is no holiday.'
+  return ''
+flow ACT_Plan_New()
+  roles Lead
+  call T = Core.SUB_Today
+  create F = Inspections.PlanForm Title='Plan inspection'; IsNew=true; PlannedDate=$T
+  show-page Inspections.Inspection_Plan (Form "$F")
+flow ACT_Plan_ForEstablishment(Establishment Core.Establishment)
+  roles Lead
+  call T = Core.SUB_Today
+  create F = Inspections.PlanForm Title='Plan inspection'; IsNew=true; PlannedDate=$T; PlanForm_Establishment=$Establishment
+  show-page Inspections.Inspection_Plan (Form "$F")
+flow ACT_Plan_Change(Inspection Inspections.Inspection)
+  roles Lead
+  db I = Inspections.Inspection[id = $Inspection] first
+  rel E = $I/Inspection_Establishment
+  rel Insp = $I/Inspection_Inspector
+  call May = Core.SUB_MayAct Establishment=$E; Role=#Role.Lead
+  if not($May) or $I/State != #InspectionState.Planned
+    call Core.SUB_SayChanged
+    return
+  create F = Inspections.PlanForm Title='Reschedule or assign ' + $I/Number; IsNew=false; PlannedDate=$I/PlannedDate; BasePlannedDate=$I/PlannedDate; BaseInspectorUserName=$I/InspectorUserName; EstablishmentLabel=$E/Label; PlanForm_Establishment=$E; PlanForm_Inspection=$I; PlanForm_Inspector=$Insp
+  show-page Inspections.Inspection_Plan (Form "$F")
+flow ACT_Plan_Save(Form Inspections.PlanForm)
+  roles Lead
+  call Core.SUB_Lock
+  rel E = $Form/PlanForm_Establishment
+  rel Insp = $Form/PlanForm_Inspector
+  rel I0 = $Form/PlanForm_Inspection
+  if $I0 != empty
+    call Inspections.SUB_Plan_Change Form=$Form
+    return
+  var Day DateTime = if $Form/PlannedDate = empty then empty else trimToDaysUTC($Form/PlannedDate)
+  var Ok Boolean = true
+  if $E = empty
+    field Form PlanForm_Establishment "Choose an establishment."
+    Ok := false
+  call Problem = Inspections.SUB_PlannedDateProblem PlannedDate=$Day
+  if $Problem != ''
+    field Form PlannedDate "{1}" "$Problem"
+    Ok := false
+  if not($Ok)
+    return
+  call May = Core.SUB_MayAct Establishment=$E; Role=#Role.Lead
+  if not($May)
+    field Form PlanForm_Establishment "You cannot plan an inspection for this establishment."
+    return
+  call Has = Inspections.SUB_HasOpen Establishment=$E
+  if $Has
+    field Form PlanForm_Establishment "This establishment has an inspection that is planned, in progress or submitted already."
+    return
+  if $Insp != empty
+    call Why = Inspections.SUB_CheckInspector Establishment=$E; Inspector=$Insp; PlannedDate=$Day; Except=empty; Full=true
+    if $Why != ''
+      field Form PlanForm_Inspector "{1}" "$Why"
+      return
+  call New:Inspections.Inspection = Inspections.SUB_CreateInspection Establishment=$E; InspectionType=#InspectionType.Routine; PlannedDate=$Day; Inspector=$Insp; Detail=if $Insp = empty then 'No inspector' else 'Inspector ' + $Insp/UserName
+  close-page
+  show-page Inspections.Inspection_View (Inspection "$New")
+flow SUB_Plan_Change(Form Inspections.PlanForm)
+  // only what the user changed is written; a change made meanwhile by somebody else refuses the save
+  rel I0 = $Form/PlanForm_Inspection
+  rel Insp = $Form/PlanForm_Inspector
+  db I = Inspections.Inspection[id = $I0] first
+  rel E = $I/Inspection_Establishment
+  call May = Core.SUB_MayAct Establishment=$E; Role=#Role.Lead
+  if not($May) or $I/State != #InspectionState.Planned
+    call Core.SUB_SayChanged
+    return
+  var Day DateTime = if $Form/PlannedDate = empty then empty else trimToDaysUTC($Form/PlannedDate)
+  var BaseUser String = if $Form/BaseInspectorUserName = empty then '' else $Form/BaseInspectorUserName
+  var NowUser String = if $I/InspectorUserName = empty then '' else $I/InspectorUserName
+  var NewUser String = if $Insp = empty then '' else $Insp/UserName
+  var MoveIt Boolean = $Day = empty or $Day != $Form/BasePlannedDate
+  var AssignIt Boolean = $NewUser != $BaseUser
+  if $I/PlannedDate != $Form/BasePlannedDate or $NowUser != $BaseUser
+    call Core.SUB_SayChanged
+    return
+  if $MoveIt
+    call Problem = Inspections.SUB_PlannedDateProblem PlannedDate=$Day
+    if $Problem != ''
+      field Form PlannedDate "{1}" "$Problem"
+      return
+  if $Insp != empty and ($MoveIt or $AssignIt)
+    call Why = Inspections.SUB_CheckInspector Establishment=$E; Inspector=$Insp; PlannedDate=$Day; Except=$I; Full=$AssignIt
+    if $Why != ''
+      if $AssignIt
+        field Form PlanForm_Inspector "{1}" "$Why"
+      else
+        field Form PlannedDate "{1}" "$Why"
+      return
+  if $MoveIt
+    call Core.SUB_Audit Kind=#RecordKind.Inspection; Number=$I/Number; EventName='Rescheduled'; OldState='Planned'; NewState='Planned'; Detail='From ' + formatDateTimeUTC($I/PlannedDate, 'yyyy-MM-dd') + ' to ' + formatDateTimeUTC($Day, 'yyyy-MM-dd')
+    change I PlannedDate=$Day !commit !refresh
+  if $AssignIt
+    change I Inspection_Inspector=$Insp; InspectorUserName=if $Insp = empty then empty else $Insp/UserName; InspectorName=if $Insp = empty then empty else $Insp/FullName !commit !refresh
+    call Core.SUB_Audit Kind=#RecordKind.Inspection; Number=$I/Number; EventName='Assigned'; OldState='Planned'; NewState='Planned'; Detail=if $Insp = empty then 'No inspector' else 'Inspector ' + $NewUser
+  close-page

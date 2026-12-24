@@ -1,0 +1,192 @@
+folder Enforcement Penalties
+flow SUB_IsLegalHere(Penalty Inspections.Penalty) : Boolean
+  if $Penalty = empty
+    return false
+  rel I = $Penalty/Penalty_Inspection
+  rel E = $I/Inspection_Establishment
+  call May = Core.SUB_MayAct Establishment=$E; Role=#Role.Legal
+  return $May
+flow SUB_Amount(BaseAmount Integer, SizeFactor Decimal, Repeats Boolean, OverdueDays Integer, AdjustmentPct Integer) : Integer
+  // BR-36: one formula, rounded once at the end, at most 5,000
+  var Delay Decimal = if 1 + 0.02 * $OverdueDays > 1.3 then 1.3 else 1 + 0.02 * $OverdueDays
+  var Raw Decimal = $BaseAmount * $SizeFactor * (if $Repeats then 1.25 else 1) * $Delay * (100 + $AdjustmentPct) div 100
+  return if $Raw > 5000 then 5000 else floor($Raw + 0.5)
+flow SUB_Calculate(Penalty Inspections.Penalty)
+  // fills every factor from the current data; the caller commits
+  rel I = $Penalty/Penalty_Inspection
+  rel E = $I/Inspection_Establishment
+  call St:Core.Settings = Core.SUB_Settings
+  call T = Core.SUB_Today
+  db Late = Inspections.CorrectiveAction[Inspections.CorrectiveAction_Inspection = $I and State = 'Overdue'] all sort Deadline
+  var Base Integer = 0
+  var Earliest DateTime = empty
+  for A in Late
+    Base := $Base + (if $A/Severity = #Severity.Critical then $St/RateCritical else if $A/Severity = #Severity.Major then $St/RateMajor else $St/RateMinor)
+    if $Earliest = empty or $A/Deadline < $Earliest
+      Earliest := $A/Deadline
+  var Days Integer = 0
+  if $Earliest != empty and $Earliest < $T
+    call Cnt:Integer = Core.SUB_CountWorkingDays AfterDay=$Earliest; UpTo=$T
+    Days := $Cnt
+  var Since DateTime = addMonthsUTC($T, -24)
+  db Others = Inspections.Penalty[Inspections.Penalty_Inspection/Inspections.Inspection/Inspections.Inspection_Establishment = $E and (State = 'Approved' or State = 'Late' or State = 'Settled') and FinalApprovalDate >= $Since] all
+  change-list Others remove "$Penalty"
+  aggregate NOthers Count Others
+  var Factor Decimal = if $E/Size = #Size.Small then 1.0 else if $E/Size = #Size.Medium then 1.5 else 2.25
+  var Pct Integer = if $Penalty/AdjustmentPct = empty then 0 else $Penalty/AdjustmentPct
+  call Amount:Integer = Enforcement.SUB_Amount BaseAmount=$Base; SizeFactor=$Factor; Repeats=$NOthers > 0; OverdueDays=$Days; AdjustmentPct=$Pct
+  change Penalty BaseAmount=$Base; SizeFactor=$Factor; RepeatSurcharge=$NOthers > 0; WorkingDaysOverdue=$Days; Amount=$Amount; AmountShown=$Amount
+flow SUB_MayHavePenalty(Inspection Inspections.Inspection, Except Inspections.Penalty) : Boolean
+  // BR-35, the penalty itself does not count
+  if $Inspection/State != #InspectionState.Approved
+    return false
+  db Late = Inspections.CorrectiveAction[Inspections.CorrectiveAction_Inspection = $Inspection and State = 'Overdue'] first
+  db Alive = Inspections.Penalty[Inspections.Penalty_Inspection = $Inspection and State != 'Cancelled'] all
+  if $Except != empty
+    change-list Alive remove "$Except"
+  aggregate N Count Alive
+  return $Late != empty and $N = 0
+flow ACT_Penalty_Create(Inspection Inspections.Inspection)
+  roles Legal
+  call Core.SUB_Lock
+  db I = Inspections.Inspection[id = $Inspection] first
+  rel E = $I/Inspection_Establishment
+  call Legal = Core.SUB_MayAct Establishment=$E; Role=#Role.Legal
+  call Can = Enforcement.SUB_MayHavePenalty Inspection=$I; Except=empty
+  if not($Legal and $Can)
+    call Core.SUB_SayChanged
+    return
+  call Me:Core.UserProfile = Core.SUB_Me
+  call Number = Core.SUB_NextNumber Kind='Penalty'; Prefix='P'; Digits=4
+  create P = Inspections.Penalty Number=$Number; State=#PenaltyState.Draft; AdjustmentPct=0; ProposedByUserName=$Me/UserName; ProposedByName=$Me/FullName; Penalty_Creator=$Me; Penalty_Inspection=$I
+  call Enforcement.SUB_Calculate Penalty=$P
+  commit P (refresh)
+  call Core.SUB_Audit Kind=#RecordKind.Penalty; Number=$Number; EventName='Created'; OldState=''; NewState='Draft'; Detail=$I/Number + ', amount ' + toString($P/Amount)
+  change I !refresh
+  show-page Enforcement.Penalty_View (Penalty "$P")
+flow SUB_IsCreator(Penalty Inspections.Penalty) : Boolean
+  call Here = Enforcement.SUB_IsLegalHere Penalty=$Penalty
+  return $Here and $Penalty/ProposedByUserName = $currentUser/Name
+flow ACT_Penalty_ChangeForm(Penalty Inspections.Penalty)
+  roles Legal
+  db P = Inspections.Penalty[id = $Penalty] first
+  create F = Enforcement.PenaltyForm Title='Change ' + $P/Number; AdjustmentPct=$P/AdjustmentPct; AdjustmentReason=$P/AdjustmentReason; Motivation=$P/Motivation; PenaltyForm_Penalty=$P
+  show-page Enforcement.Penalty_Edit (Form "$F")
+flow ACT_Penalty_Save(Form Enforcement.PenaltyForm)
+  roles Legal
+  call Core.SUB_Lock
+  rel P0 = $Form/PenaltyForm_Penalty
+  call Why = Core.SUB_Clean Text=$Form/AdjustmentReason
+  call Motivation = Core.SUB_Clean Text=$Form/Motivation
+  var Ok Boolean = true
+  if $Form/AdjustmentPct = empty or $Form/AdjustmentPct < -20 or $Form/AdjustmentPct > 20
+    field Form AdjustmentPct "Give a whole number from -20 to 20."
+    Ok := false
+  elif $Form/AdjustmentPct != 0 and $Why = ''
+    field Form AdjustmentReason "Give a reason for the adjustment."
+    Ok := false
+  if length($Why) > 200
+    field Form AdjustmentReason "A reason for the adjustment has at most 200 characters."
+    Ok := false
+  if length($Motivation) > 2000
+    field Form Motivation "A motivation has at most 2000 characters."
+    Ok := false
+  if not($Ok)
+    return
+  db P = Inspections.Penalty[id = $P0] first
+  call Creator = Enforcement.SUB_IsCreator Penalty=$P
+  if not($Creator) or $P/State != #PenaltyState.Draft
+    call Core.SUB_SayChanged
+    return
+  change P AdjustmentPct=$Form/AdjustmentPct; AdjustmentReason=$Why; Motivation=$Motivation
+  call Enforcement.SUB_Calculate Penalty=$P
+  commit P (refresh)
+  call Core.SUB_Audit Kind=#RecordKind.Penalty; Number=$P/Number; EventName='Changed'; OldState='Draft'; NewState='Draft'; Detail='Adjustment ' + toString($P/AdjustmentPct) + '%' + (if $Why = '' then '' else ' (' + $Why + ')') + ', amount ' + toString($P/Amount)
+  close-page
+flow ACT_Penalty_Propose(Penalty Inspections.Penalty)
+  roles Legal
+  call Core.SUB_Lock
+  db P = Inspections.Penalty[id = $Penalty] first
+  call Creator = Enforcement.SUB_IsCreator Penalty=$P
+  if not($Creator) or $P/State != #PenaltyState.Draft
+    call Core.SUB_SayChanged
+    return
+  if $P/Motivation = empty or trim($P/Motivation) = ''
+    msg warn "Give a motivation first: choose Change."
+    return
+  rel I0 = $P/Penalty_Inspection
+  db I = Inspections.Inspection[id = $I0] first
+  call Can = Enforcement.SUB_MayHavePenalty Inspection=$I; Except=$P
+  if not($Can)
+    msg warn "The inspection has no overdue action any more, or it is no longer Approved. This draft can only be cancelled."
+    return
+  call Enforcement.SUB_Calculate Penalty=$P
+  change P State=#PenaltyState.Proposed !commit !refresh
+  call Core.SUB_Audit Kind=#RecordKind.Penalty; Number=$P/Number; EventName='Proposed'; OldState='Draft'; NewState='Proposed'; Detail='Amount ' + toString($P/Amount)
+flow ACT_Penalty_Cancel(Penalty Inspections.Penalty)
+  roles Legal
+  call Core.SUB_Lock
+  db P = Inspections.Penalty[id = $Penalty] first
+  call May = Enforcement.SUB_MayCancel Penalty=$P
+  if not($May)
+    call Core.SUB_SayChanged
+    return
+  change P State=#PenaltyState.Cancelled !commit !refresh
+  call Core.SUB_Audit Kind=#RecordKind.Penalty; Number=$P/Number; EventName='Cancelled'; OldState='Draft'; NewState='Cancelled'; Detail=''
+  rel I = $P/Penalty_Inspection
+  call Inspections.SUB_CloseIfDone Inspection=$I
+flow SUB_MayCancel(Penalty Inspections.Penalty) : Boolean
+  if $Penalty = empty or $Penalty/State != #PenaltyState.Draft
+    return false
+  call Here = Enforcement.SUB_IsLegalHere Penalty=$Penalty
+  if not($Here)
+    return false
+  if $Penalty/ProposedByUserName = $currentUser/Name
+    return true
+  rel Creator = $Penalty/Penalty_Creator
+  rel I = $Penalty/Penalty_Inspection
+  rel E = $I/Inspection_Establishment
+  call Conflicted = Core.SUB_HasConflict Establishment=$E; Profile=$Creator
+  return $Conflicted
+flow ACT_Penalty_WithdrawForm(Penalty Inspections.Penalty)
+  roles Legal
+  call Inspections.SUB_OpenReason Kind=#ReasonKind.WithdrawPenalty; Title='Withdraw ' + $Penalty/Number; Prompt='The penalty goes back to Draft. A first approval lapses.'; Inspection=empty; Sample=empty; Action=empty; Request=empty; Penalty=$Penalty
+flow ACT_Penalty_ReturnForm(Penalty Inspections.Penalty)
+  roles Lead Legal
+  call Inspections.SUB_OpenReason Kind=#ReasonKind.ReturnPenalty; Title='Return ' + $Penalty/Number; Prompt='The creator reads this and can change the penalty again.'; Inspection=empty; Sample=empty; Action=empty; Request=empty; Penalty=$Penalty
+flow SUB_MaySecond(Penalty Inspections.Penalty) : Boolean
+  // BR-38: a lead of the district who did not approve the inspection
+  if $Penalty = empty or $Penalty/State != #PenaltyState.AwaitingSecond
+    return false
+  rel I = $Penalty/Penalty_Inspection
+  call Lead = Inspections.SUB_IsLeadHere Inspection=$I
+  return $Lead and $I/ApprovedByUserName != $currentUser/Name
+flow SUB_MayFirst(Penalty Inspections.Penalty) : Boolean
+  if $Penalty = empty or $Penalty/State != #PenaltyState.Proposed
+    return false
+  call Here = Enforcement.SUB_IsLegalHere Penalty=$Penalty
+  return $Here and $Penalty/ProposedByUserName != $currentUser/Name
+flow ACT_PenaltyReason_Confirm(Form Inspections.ReasonForm)
+  roles Lead Legal
+  call Core.SUB_Lock
+  call Reason = Core.SUB_Clean Text=$Form/Reason
+  if $Reason = '' or length($Reason) > 2000
+    field Form Reason "{1}" "if $Reason = '' then 'Give a reason.' else 'Use at most 2000 characters.'"
+    return
+  rel P0 = $Form/ReasonForm_Penalty
+  db P = Inspections.Penalty[id = $P0] first
+  var Ok Boolean = false
+  if $P != empty and $Form/Kind = #ReasonKind.WithdrawPenalty
+    call Creator = Enforcement.SUB_IsCreator Penalty=$P
+    Ok := $Creator and ($P/State = #PenaltyState.Proposed or $P/State = #PenaltyState.AwaitingSecond)
+  elif $P != empty and $Form/Kind = #ReasonKind.ReturnPenalty
+    call First = Enforcement.SUB_MayFirst Penalty=$P
+    call Second = Enforcement.SUB_MaySecond Penalty=$P
+    Ok := $First or $Second
+  if not($Ok)
+    call Core.SUB_SayChanged
+    return
+  var Old String = getCaption($P/State)
+  change P State=#PenaltyState.Draft; FirstApproverUserName=empty; FirstApproverName=empty; LastReturnReason=if $Form/Kind = #ReasonKind.ReturnPenalty then $Reason else $P/LastReturnReason !commit !refresh
+  call Core.SUB_Audit Kind=#RecordKind.Penalty; Number=$P/Number; EventName=if $Form/Kind = #ReasonKind.ReturnPenalty then 'Returned' else 'Withdrawn'; OldState=$Old; NewState='Draft'; Detail=$Reason
+  close-page

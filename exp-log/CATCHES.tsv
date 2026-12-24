@@ -1,2 +1,4 @@
 time	step	fault	severity	commit-that-fixed-it
 2026-12-24T17:51:56Z	prototype LOOK	actions of every state and role drawn at once; control borders under 3:1; small buttons 36px	medium	pending
+2026-12-24T18:06:22Z	LOOK Core	date entry shows m/d/yyyy, ambiguous	medium	pending
+2026-12-24T18:06:22Z	LOOK Core	pop-up content touches the window edge	minor	pending

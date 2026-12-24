@@ -1,0 +1,5 @@
+(import (scheme base) (mendix))
+(for-each remove-element! (select 'Responsive (selector Navigation$NavigationProfile (part menuItemCollection) (part items))))
+(set-home-page! 'Responsive 'Core.Establishment_Overview)
+(add-menu-item! 'Responsive "Establishments" 'Core.Establishment_Overview)
+(list 'errors (map (lambda (m) (length (diagnostics m 'error))) '(Core)))

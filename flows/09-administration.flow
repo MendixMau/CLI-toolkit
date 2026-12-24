@@ -1,0 +1,74 @@
+folder Core Administration
+flow DS_HolidayForm() : Core.HolidayForm
+  roles Admin
+  create F = Core.HolidayForm Name=''
+  return $F
+flow ACT_Holiday_Add(Form Core.HolidayForm)
+  roles Admin
+  call Core.SUB_Lock
+  call Name = Core.SUB_Clean Text=$Form/Name
+  var Ok Boolean = true
+  if $Form/Day = empty
+    field Form Day "Give a date."
+    Ok := false
+  if $Name = '' or length($Name) > 200
+    field Form Name "{1}" "if $Name = '' then 'Give a name.' else 'A name has at most 200 characters.'"
+    Ok := false
+  if not($Ok)
+    return
+  var Day DateTime = trimToDaysUTC($Form/Day)
+  db Old = Core.Holiday[Day = $Day] first
+  if $Old != empty
+    field Form Day "{1}" "'This date is a holiday already: ' + $Old/Name + '.'"
+    return
+  create H = Core.Holiday Day=$Day; Name=$Name !commit !refresh
+  call Core.SUB_Audit Kind=#RecordKind.Holiday; Number=formatDateTimeUTC($Day, 'yyyy-MM-dd'); EventName='Added'; OldState=''; NewState=''; Detail=$Name
+  change Form Day=empty; Name='' !refresh
+flow ACT_Holiday_Remove(Holiday Core.Holiday)
+  roles Admin
+  call Core.SUB_Lock
+  db H = Core.Holiday[id = $Holiday] first
+  if $H = empty
+    call Core.SUB_SayChanged
+    return
+  call Core.SUB_Audit Kind=#RecordKind.Holiday; Number=formatDateTimeUTC($H/Day, 'yyyy-MM-dd'); EventName='Removed'; OldState=''; NewState=''; Detail=$H/Name
+  delete H (refresh)
+flow SUB_SettingsToForm(Form Core.SettingsForm)
+  call S:Core.Settings = Core.SUB_Settings
+  change Form BaseUrl=$S/BaseUrl; AutoSync=$S/AutoSync; RateCritical=$S/RateCritical; RateMajor=$S/RateMajor; RateMinor=$S/RateMinor; Threshold=$S/Threshold; BaseVersion=$S/Version !refresh
+flow DS_SettingsForm() : Core.SettingsForm
+  roles Admin Auditor
+  create F = Core.SettingsForm BaseUrl=''
+  call Core.SUB_SettingsToForm Form=$F
+  return $F
+flow ACT_Settings_Save(Form Core.SettingsForm)
+  roles Admin
+  call Core.SUB_Lock
+  call S:Core.Settings = Core.SUB_Settings
+  call Url = Core.SUB_Clean Text=$Form/BaseUrl
+  var Ok Boolean = true
+  if length($Url) > 200 or not(isMatch($Url, 'https?://[A-Za-z0-9.\-\[\]:_]+(/[^\s?#]*)?'))
+    field Form BaseUrl "Give an address that starts with http:// or https://, such as http://localhost:9090."
+    Ok := false
+  if $Form/RateCritical = empty or $Form/RateCritical < 0 or $Form/RateCritical > 5000
+    field Form RateCritical "Give a whole amount from 0 to 5000."
+    Ok := false
+  if $Form/RateMajor = empty or $Form/RateMajor < 0 or $Form/RateMajor > 5000
+    field Form RateMajor "Give a whole amount from 0 to 5000."
+    Ok := false
+  if $Form/RateMinor = empty or $Form/RateMinor < 0 or $Form/RateMinor > 5000
+    field Form RateMinor "Give a whole amount from 0 to 5000."
+    Ok := false
+  if $Form/Threshold = empty or $Form/Threshold < 0 or $Form/Threshold > 5000
+    field Form Threshold "Give a whole amount from 0 to 5000."
+    Ok := false
+  if not($Ok)
+    return
+  if $S/Version != $Form/BaseVersion
+    call Core.SUB_SayChanged
+    return
+  var Detail String = 'Base URL ' + $Url + ', automatic synchronisation ' + (if $Form/AutoSync then 'on' else 'off') + ', rates ' + toString($Form/RateCritical) + ' / ' + toString($Form/RateMajor) + ' / ' + toString($Form/RateMinor) + ', threshold ' + toString($Form/Threshold)
+  change S BaseUrl=$Url; AutoSync=$Form/AutoSync; RateCritical=$Form/RateCritical; RateMajor=$Form/RateMajor; RateMinor=$Form/RateMinor; Threshold=$Form/Threshold; Version=$S/Version + 1 !commit
+  call Core.SUB_Audit Kind=#RecordKind.Settings; Number=''; EventName='Changed'; OldState=''; NewState=''; Detail=$Detail
+  call Core.SUB_SettingsToForm Form=$Form
+  msg info "The settings are saved."

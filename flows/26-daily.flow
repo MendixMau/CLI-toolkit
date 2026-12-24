@@ -1,0 +1,54 @@
+folder Enforcement DailyProcessing
+flow SUB_Daily(ProcessingDate DateTime) : Enforcement.DailyRun
+  // BR-41 to BR-43 with the processing date as "today"
+  call Core.SUB_Lock
+  var NOverdue Integer = 0
+  var NLapsed Integer = 0
+  var NLate Integer = 0
+  var NPlanned Integer = 0
+  db Actions = Inspections.CorrectiveAction[State = 'Open' and Deadline < $ProcessingDate] all sort Number
+  for A in Actions
+    change A State=#ActionState.Overdue !commit !refresh
+    call Core.SUB_Audit Kind=#RecordKind.CorrectiveAction; Number=$A/Number; EventName='Became overdue'; OldState='Open'; NewState='Overdue'; Detail='Processing date ' + formatDateTimeUTC($ProcessingDate, 'yyyy-MM-dd')
+    call L:Integer = Inspections.SUB_Lapse Action=$A; Detail='The action became overdue'
+    NOverdue := $NOverdue + 1
+    NLapsed := $NLapsed + $L
+  db Penalties = Inspections.Penalty[State = 'Approved' and DueDate < $ProcessingDate] all sort Number
+  for P in Penalties
+    var Extra Integer = floor($P/Amount * 0.1 + 0.5)
+    change P State=#PenaltyState.Late; LateSurcharge=$Extra; AmountDue=$P/Amount + $Extra; AmountShown=$P/Amount + $Extra !commit !refresh
+    call Core.SUB_Audit Kind=#RecordKind.Penalty; Number=$P/Number; EventName='Became late'; OldState='Approved'; NewState='Late'; Detail='Surcharge ' + toString($Extra) + ', amount due ' + toString($P/AmountDue)
+    NLate := $NLate + 1
+  var Horizon DateTime = addDaysUTC($ProcessingDate, 14)
+  db Due = Core.Establishment[NextDueDate <= $Horizon] all sort Code
+  for E in Due
+    call Has = Inspections.SUB_HasOpen Establishment=$E
+    if not($Has)
+      call Day = Core.SUB_ToWorkingDay Day=if $E/NextDueDate < $ProcessingDate then $ProcessingDate else $E/NextDueDate
+      call New:Inspections.Inspection = Inspections.SUB_CreateInspection Establishment=$E; InspectionType=#InspectionType.Routine; PlannedDate=$Day; Inspector=empty; Detail='Daily processing, no inspector'
+      NPlanned := $NPlanned + 1
+  call Core.SUB_Audit Kind=#RecordKind.DailyRun; Number=''; EventName='Daily processing run'; OldState=''; NewState=''; Detail='Processing date ' + formatDateTimeUTC($ProcessingDate, 'yyyy-MM-dd') + ': ' + toString($NOverdue) + ' overdue, ' + toString($NLapsed) + ' lapsed, ' + toString($NLate) + ' late, ' + toString($NPlanned) + ' planned'
+  create R = Enforcement.DailyRun ProcessingDate=$ProcessingDate; HasRun=true; OverdueCount=$NOverdue; LapsedCount=$NLapsed; LateCount=$NLate; PlannedCount=$NPlanned
+  return $R
+flow DS_DailyRun() : Enforcement.DailyRun
+  roles Admin
+  call T = Core.SUB_Today
+  create R = Enforcement.DailyRun ProcessingDate=$T; HasRun=false
+  return $R
+flow ACT_Daily_Run(DailyRun Enforcement.DailyRun)
+  roles Admin
+  call T = Core.SUB_Today
+  if $DailyRun/ProcessingDate = empty
+    field DailyRun ProcessingDate "Give a processing date."
+    return
+  var Day DateTime = trimToDaysUTC($DailyRun/ProcessingDate)
+  if $Day < $T or $Day > addDaysUTC($T, 60)
+    field DailyRun ProcessingDate "{1}" "'Give a date from today, ' + formatDateTimeUTC($T, 'dd MMM yyyy') + ', to ' + formatDateTimeUTC(addDaysUTC($T, 60), 'dd MMM yyyy') + '.'"
+    return
+  call R:Enforcement.DailyRun = Enforcement.SUB_Daily ProcessingDate=$Day
+  change DailyRun HasRun=true; OverdueCount=$R/OverdueCount; LapsedCount=$R/LapsedCount; LateCount=$R/LateCount; PlannedCount=$R/PlannedCount !refresh
+flow SE_Daily()
+  call T = Core.SUB_Today
+  db St = Core.Settings first
+  if $St != empty
+    call R = Enforcement.SUB_Daily ProcessingDate=$T
