@@ -188,3 +188,30 @@
 {"t":"2026-12-24T18:41:18.880Z","run":"2026-12-24T18:35:32.032Z","id":"T-15","status":"PASS","scenario":"T-15","step":"running ones keep version 2, new ones use 3"}
 {"t":"2026-12-24T18:41:49.385Z","run":"2026-12-24T18:35:32.032Z","id":"T-15","status":"PASS","scenario":"T-15","step":"new version"}
 {"t":"2026-12-24T18:41:57.713Z","run":"2026-12-24T18:35:32.032Z","id":"T-15","status":"PASS","scenario":"T-15","step":"audit"}
+{"t":"2026-12-24T18:43:12.686Z","run":"2026-12-24T18:43:06.399Z","id":"T-39","status":"PASS","scenario":"T-39","step":"establishments"}
+{"t":"2026-12-24T18:43:14.145Z","run":"2026-12-24T18:43:06.399Z","id":"T-39","status":"PASS","scenario":"T-39","step":"inspections"}
+{"t":"2026-12-24T18:43:19.027Z","run":"2026-12-24T18:43:06.399Z","id":"T-39","status":"PASS","scenario":"T-39","step":"actions and request"}
+{"t":"2026-12-24T18:43:23.907Z","run":"2026-12-24T18:43:06.399Z","id":"T-39","status":"PASS","scenario":"T-39","step":"penalties"}
+{"t":"2026-12-24T18:43:25.338Z","run":"2026-12-24T18:43:06.399Z","id":"T-39","status":"PASS","scenario":"T-39","step":"one audit line"}
+{"t":"2026-12-24T18:43:29.605Z","run":"2026-12-24T18:43:06.399Z","id":"T-39","status":"PASS","scenario":"T-39","step":"log empty, conflicts, versions"}
+{"t":"2026-12-24T18:43:33.904Z","run":"2026-12-24T18:43:06.399Z","id":"T-34","status":"PASS","scenario":"T-34","step":"all districts"}
+{"t":"2026-12-24T18:43:35.903Z","run":"2026-12-24T18:43:06.399Z","id":"T-34","status":"PASS","scenario":"T-34","step":"filter North"}
+{"t":"2026-12-24T18:43:41.176Z","run":"2026-12-24T18:43:06.399Z","id":"T-34","status":"PASS","scenario":"T-34","step":"conflict does not count"}
+{"t":"2026-12-24T18:43:46.802Z","run":"2026-12-24T18:43:06.399Z","id":"T-34","status":"PASS","scenario":"T-34","step":"others have none"}
+{"t":"2026-12-24T18:43:52.218Z","run":"2026-12-24T18:43:06.399Z","id":"T-36","status":"PASS","scenario":"T-36","step":"start ravi"}
+{"t":"2026-12-24T18:43:57.607Z","run":"2026-12-24T18:43:06.399Z","id":"T-36","status":"PASS","scenario":"T-36","step":"start amara"}
+{"t":"2026-12-24T18:44:04.652Z","run":"2026-12-24T18:43:06.399Z","id":"T-36","status":"PASS","scenario":"T-36","step":"start fenna"}
+{"t":"2026-12-24T18:44:11.655Z","run":"2026-12-24T18:43:06.399Z","id":"T-36","status":"PASS","scenario":"T-36","step":"start wanda"}
+{"t":"2026-12-24T18:44:18.637Z","run":"2026-12-24T18:43:06.399Z","id":"T-36","status":"PASS","scenario":"T-36","step":"start tomas"}
+{"t":"2026-12-24T18:44:24.403Z","run":"2026-12-24T18:43:06.399Z","id":"T-36","status":"PASS","scenario":"T-36","step":"lead opens a submitted one"}
+{"t":"2026-12-24T18:44:29.783Z","run":"2026-12-24T18:43:06.399Z","id":"T-36","status":"PASS","scenario":"T-36","step":"contact without links"}
+{"t":"2026-12-24T18:44:37.068Z","run":"2026-12-24T18:43:06.399Z","id":"T-36","status":"PASS","scenario":"T-36","step":"proposed for the other officer"}
+{"t":"2026-12-24T18:44:45.204Z","run":"2026-12-24T18:43:06.399Z","id":"T-01","status":"PASS","scenario":"T-01","step":"rows of ravi"}
+{"t":"2026-12-24T18:44:53.455Z","run":"2026-12-24T18:43:06.399Z","id":"T-01","status":"PASS","scenario":"T-01","step":"rows of elke"}
+{"t":"2026-12-24T18:46:22.617Z","run":"2026-12-24T18:43:06.399Z","id":"T-01","status":"PASS","scenario":"T-01","step":"rows of yuna"}
+{"t":"2026-12-24T18:46:30.818Z","run":"2026-12-24T18:43:06.399Z","id":"T-01","status":"PASS","scenario":"T-01","step":"rows of tomas"}
+{"t":"2026-12-24T18:46:39.004Z","run":"2026-12-24T18:43:06.399Z","id":"T-01","status":"PASS","scenario":"T-01","step":"rows of amara"}
+{"t":"2026-12-24T18:46:47.268Z","run":"2026-12-24T18:43:06.399Z","id":"T-01","status":"PASS","scenario":"T-01","step":"rows of bjorn"}
+{"t":"2026-12-24T18:46:55.515Z","run":"2026-12-24T18:43:06.399Z","id":"T-01","status":"PASS","scenario":"T-01","step":"rows of celia"}
+{"t":"2026-12-24T18:47:03.935Z","run":"2026-12-24T18:43:06.399Z","id":"T-01","status":"PASS","scenario":"T-01","step":"rows of fenna"}
+{"t":"2026-12-24T18:47:12.311Z","run":"2026-12-24T18:43:06.399Z","id":"T-01","status":"PASS","scenario":"T-01","step":"rows of hugo"}

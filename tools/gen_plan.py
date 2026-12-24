@@ -156,8 +156,10 @@ One journey per group of requirements, run on the running app as every actor nam
 |---|---|---|---|---|---|
 '''
 for k,(m,kind,txt) in T.items():
-    cs=crit.get(k,[]); t+=f'| {k} | {m} | {kind} | {"bash tests/restart.sh" if kind=="restart" else ""} | {txt}: {", ".join(dict.fromkeys(c[0]+"-"+c[1] for c in cs))} | {"; ".join(f"{c[0]}/useCases/{c[2]}/acceptanceCriteria/{c[3]}" for c in cs)} |\n'
+    cs=crit.get(k,[]); t+=f'| {k} | {m} | {kind} | {"bash tests/restart.sh" if kind=="restart" else ("bash tests/fresh.sh "+k if k in ("T-01","T-33","T-34","T-36","T-39") else "")} | {txt}: {", ".join(dict.fromkeys(c[0]+"-"+c[1] for c in cs))} | {"; ".join(f"{c[0]}/useCases/{c[2]}/acceptanceCriteria/{c[3]}" for c in cs)} |\n'
 t+='''
+The five journeys with a `Run` command need the demo data exactly as loaded: `tests/fresh.sh` restores it first.
+
 Unit rung (testflows, `bin/warm-app.sh test <Module>`): U-01 working days, U-02 score and rating, U-03 next due date, U-04 penalty amount with the examples of BR-17, BR-18, BR-22, BR-36.
 App rules: 4 (offline) N/A, the specification asks for none; 5 (calendar) N/A, no calendar page, dates across a year in U-01 and U-03.
 '''

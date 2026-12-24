@@ -14,11 +14,11 @@ None open. Answered: row size is one or two use cases; cross-module associations
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 01 | BRIEF | architecture/modules/Core/module-brief.md | the brief of Core covers rows 02 to 10 | - | none | not built |
+| 01 | BRIEF | architecture/modules/Core/module-brief.md | the brief of Core covers rows 02 to 10 | - | none | built |
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 02 | BUILD | scripts/02-roles-core-domain.scm | modules, 6 module roles each, 6 user roles, Core entities with access rules | 01 | security-is-not-a-later-script.md | not built |
+| 02 | BUILD | scripts/02-roles-core-domain.scm | modules, 6 module roles each, 6 user roles, Core entities with access rules | 01 | security-is-not-a-later-script.md | built |
 
 claims:
   F001/domainEntities/0/* (5)
@@ -34,7 +34,7 @@ claims:
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 03 | BUILD | scripts/03-inspections-domain.scm | Inspections and Enforcement entities, indexes, access rules | 02 | security-is-not-a-later-script.md | not built |
+| 03 | BUILD | scripts/03-inspections-domain.scm | Inspections and Enforcement entities, indexes, access rules | 02 | security-is-not-a-later-script.md | built |
 
 claims:
   F002/domainEntities/0/* (5)
@@ -54,21 +54,21 @@ claims:
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 04 | BUILD | scripts/04-theme.scm and theme/web/safeplate | theme from design/ds.css, layout AppShell.App_Layout (UI scaffold) | 03 | learned-stylegallery.md | not built |
+| 04 | BUILD | scripts/04-theme.scm and theme/web/safeplate | theme from design/ds.css, layout AppShell.App_Layout (UI scaffold) | 03 | learned-stylegallery.md | built |
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 05 | PROVE | docs/skeleton-proof.md | walking skeleton 7 of 7 | 04 | walking-skeleton.md | not built |
+| 05 | PROVE | docs/skeleton-proof.md | walking skeleton 7 of 7 | 04 | walking-skeleton.md | partial |
 
 ### Phase 2 — Core
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 06 | BUILD | scripts/06-core-foundation.scm | lock, audit, numbering, working days, access helpers, demo users | 05 | microflow-preflight.md | not built |
+| 06 | BUILD | scripts/06-core-foundation.scm | lock, audit, numbering, working days, access helpers, demo users | 05 | microflow-preflight.md | built |
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 07 | BUILD | scripts/07-establishments.scm | establishment list, view, form; contact links (F001:UC-00, F001:UC-02, F001:UC-03) | 06 | ui-preflight-pages.md | not built |
+| 07 | BUILD | scripts/07-establishments.scm | establishment list, view, form; contact links (F001:UC-00, F001:UC-02, F001:UC-03) | 06 | ui-preflight-pages.md | built |
 
 claims:
   F001/useCases/0/title
@@ -93,7 +93,7 @@ claims:
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 08 | BUILD | scripts/08-conflicts.scm | declare and end a conflict (F001:UC-06, F001:UC-07) | 07 | ui-preflight-pages.md | not built |
+| 08 | BUILD | scripts/08-conflicts.scm | declare and end a conflict (F001:UC-06, F001:UC-07) | 07 | ui-preflight-pages.md | built |
 
 claims:
   F001/useCases/3/title
@@ -111,7 +111,7 @@ claims:
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 09 | BUILD | scripts/09-administration.scm | holidays, settings (F001:UC-22) | 06 | ui-preflight-pages.md | not built |
+| 09 | BUILD | scripts/09-administration.scm | holidays, settings (F001:UC-22) | 06 | ui-preflight-pages.md | built |
 
 claims:
   F001/useCases/5/title
@@ -123,7 +123,7 @@ claims:
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 10 | BUILD | scripts/10-audit.scm | audit trail page (F001:UC-24) | 06 | ui-preflight-pages.md | not built |
+| 10 | BUILD | scripts/10-audit.scm | audit trail page (F001:UC-24) | 06 | ui-preflight-pages.md | built |
 
 claims:
   F001/useCases/6/title
@@ -141,11 +141,11 @@ claims:
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 12 | BRIEF | architecture/modules/Inspections/module-brief.md | the brief covers rows 13 to 21 | 11 | none | not built |
+| 12 | BRIEF | architecture/modules/Inspections/module-brief.md | the brief covers rows 13 to 21 | 11 | none | built |
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 13 | BUILD | scripts/13-checklists.scm | checklist versions, questions, activation (F002:UC-21) | 12 | ui-preflight-pages.md | not built |
+| 13 | BUILD | scripts/13-checklists.scm | checklist versions, questions, activation (F002:UC-21) | 12 | ui-preflight-pages.md | built |
 
 claims:
   F002/useCases/5/title
@@ -157,7 +157,7 @@ claims:
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 14 | BUILD | scripts/14-planning.scm | plan, assign, reschedule, cancel; inspection list (F002:UC-04, F002:UC-05) | 12 | microflow-preflight.md | not built |
+| 14 | BUILD | scripts/14-planning.scm | plan, assign, reschedule, cancel; inspection list (F002:UC-04, F002:UC-05) | 12 | microflow-preflight.md | built |
 
 claims:
   F002/useCases/0/title
@@ -176,7 +176,7 @@ claims:
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 15 | BUILD | scripts/15-inspecting.scm | start, answer, submit, score; the inspection page (F002:UC-08, F002:UC-11) | 14 | ui-preflight-pages.md | not built |
+| 15 | BUILD | scripts/15-inspecting.scm | start, answer, submit, score; the inspection page (F002:UC-08, F002:UC-11) | 14 | ui-preflight-pages.md | built |
 
 claims:
   F002/useCases/2/title
@@ -195,7 +195,7 @@ claims:
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 16 | BUILD | scripts/16-approval.scm | approve, return, actions, follow-up, closing (F002:UC-12) | 15 | microflow-preflight.md | not built |
+| 16 | BUILD | scripts/16-approval.scm | approve, return, actions, follow-up, closing (F002:UC-12) | 15 | microflow-preflight.md | built |
 
 claims:
   F002/useCases/4/title
@@ -211,7 +211,7 @@ claims:
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 17 | BUILD | scripts/17-laboratory.scm | Java laboratory call, hand in, sample pages (F003:UC-09) | 15 | rest-integration-first-time-right.md | not built |
+| 17 | BUILD | scripts/17-laboratory.scm | Java laboratory call, hand in, sample pages (F003:UC-09) | 15 | rest-integration-first-time-right.md | built |
 
 claims:
   F003/useCases/0/title
@@ -225,7 +225,7 @@ claims:
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 18 | BUILD | scripts/18-synchronise.scm | synchronisation, results, laboratory log (F003:UC-10) | 17 | rest-integration-first-time-right.md | not built |
+| 18 | BUILD | scripts/18-synchronise.scm | synchronisation, results, laboratory log (F003:UC-10) | 17 | rest-integration-first-time-right.md | built |
 
 claims:
   F003/useCases/1/title
@@ -241,7 +241,7 @@ claims:
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 19 | BUILD | scripts/19-actions.scm | action list and page, report, verify, reject (F004:UC-14, F004:UC-15) | 16 | ui-preflight-pages.md | not built |
+| 19 | BUILD | scripts/19-actions.scm | action list and page, report, verify, reject (F004:UC-14, F004:UC-15) | 16 | ui-preflight-pages.md | built |
 
 claims:
   F004/useCases/1/title
@@ -257,7 +257,7 @@ claims:
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 20 | BUILD | scripts/20-extensions.scm | ask, grant, refuse (F004:UC-16, F004:UC-17) | 19 | ui-preflight-pages.md | not built |
+| 20 | BUILD | scripts/20-extensions.scm | ask, grant, refuse (F004:UC-16, F004:UC-17) | 19 | ui-preflight-pages.md | built |
 
 claims:
   F004/useCases/3/title
@@ -273,7 +273,7 @@ claims:
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 21 | BUILD | scripts/21-my-establishments.scm | the contact page (F004:UC-13) | 19 | ui-preflight-pages.md | not built |
+| 21 | BUILD | scripts/21-my-establishments.scm | the contact page (F004:UC-13) | 19 | ui-preflight-pages.md | built |
 
 claims:
   F004/useCases/0/title
@@ -290,11 +290,11 @@ claims:
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 23 | BRIEF | architecture/modules/Enforcement/module-brief.md | the brief covers rows 24 to 30 | 22 | none | not built |
+| 23 | BRIEF | architecture/modules/Enforcement/module-brief.md | the brief covers rows 24 to 30 | 22 | none | built |
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 24 | BUILD | scripts/24-penalties.scm | create, calculate, change, propose, cancel, withdraw (F005:UC-18) | 23 | microflow-preflight.md | not built |
+| 24 | BUILD | scripts/24-penalties.scm | create, calculate, change, propose, cancel, withdraw (F005:UC-18) | 23 | microflow-preflight.md | built |
 
 claims:
   F005/useCases/0/title
@@ -307,7 +307,7 @@ claims:
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 25 | BUILD | scripts/25-penalty-approval.scm | first and second approval, return, settle (F005:UC-19, F005:UC-20) | 24 | microflow-preflight.md | not built |
+| 25 | BUILD | scripts/25-penalty-approval.scm | first and second approval, return, settle (F005:UC-19, F005:UC-20) | 24 | microflow-preflight.md | built |
 
 claims:
   F005/useCases/1/title
@@ -325,7 +325,7 @@ claims:
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 26 | BUILD | scripts/26-daily.scm | daily processing, scheduled events (F006:UC-23) | 25 | ui-preflight-pages.md | not built |
+| 26 | BUILD | scripts/26-daily.scm | daily processing, scheduled events (F006:UC-23) | 25 | ui-preflight-pages.md | built |
 
 claims:
   F006/useCases/1/title
@@ -339,7 +339,7 @@ claims:
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 27 | BUILD | scripts/27-dashboard.scm | dashboard (F006:UC-01) | 25 | ui-preflight-pages.md | not built |
+| 27 | BUILD | scripts/27-dashboard.scm | dashboard (F006:UC-01) | 25 | ui-preflight-pages.md | built |
 
 claims:
   F006/useCases/0/title
@@ -350,7 +350,7 @@ claims:
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 28 | BUILD | scripts/28-export.scm | CSV export (F006:UC-25) | 14 | microflow-preflight.md | not built |
+| 28 | BUILD | scripts/28-export.scm | CSV export (F006:UC-25) | 14 | microflow-preflight.md | built |
 
 claims:
   F006/useCases/2/title
@@ -362,7 +362,7 @@ claims:
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 29 | BUILD | scripts/29-home-navigation.scm | start page, menus, home per role (F006:UC-26) | 25 | ui-preflight-pages.md | not built |
+| 29 | BUILD | scripts/29-home-navigation.scm | start page, menus, home per role (F006:UC-26) | 25 | ui-preflight-pages.md | built |
 
 claims:
   F006/useCases/3/title
@@ -373,7 +373,7 @@ claims:
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 30 | BUILD | scripts/30-demo-data.scm, run/start.sh, run/stop.sh, RUN.md | demo data and run contract (F006:UC-27) | 29 | fixture-seeding.md | not built |
+| 30 | BUILD | scripts/30-demo-data.scm, run/start.sh, run/stop.sh, RUN.md | demo data and run contract (F006:UC-27) | 29 | fixture-seeding.md | partial |
 
 claims:
   F006/useCases/4/title
