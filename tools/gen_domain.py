@@ -72,14 +72,14 @@ out+=g('Core.Holiday',['Auditor','Admin'])+g('Core.Settings',['Auditor','Admin']
 HID=" and ".join(f"RecordKind != '{k}'" for k in('Inspection','Sample','CorrectiveAction','ExtensionRequest','Penalty'))
 out+=g('Core.AuditLine',['Auditor'])+g('Core.AuditLine',['Admin'],f'[{HID}]')
 out+=np('Core.EstablishmentForm',['Lead'])+np('Core.ContactLinkForm',['Admin'])+np('Core.ConflictForm',['Inspector','Lead','Legal','Admin'])+np('Core.HolidayForm',['Admin'])+np('Core.SettingsForm',['Admin','Auditor'])+g('Core.PageFlags',ROLES)
-out+="(set-password-policy! 12 'digit 'symbol)\n(layout-domain-model! 'Core)\n(list 'errors (length (diagnostics 'Core 'error)) (role-matrix 'Core))\n"
-open('scripts/02-roles-core-domain.scm','w').write(out)
+out+="(set-password-policy! 12 'digit 'symbol 'mixed-case)\n(layout-domain-model! 'Core)\n(list 'errors (length (diagnostics 'Core 'error)) (role-matrix 'Core))\n"
+if __name__=="__main__": open('scripts/02-roles-core-domain.scm','w').write(out)
 # ---- Inspections
 o='(import (scheme base) (mendix))\n'
 en=[('ENUM_ChecklistState',e('Draft','Active','Retired')),('ENUM_Severity',e('Critical','Major','Minor')),('ENUM_InspectionType',e('Routine',('FollowUp','Follow-up'))),
 ('ENUM_InspectionState',e('Planned',('InProgress','In progress'),'Submitted','Approved','Closed','Cancelled')),
 ('ENUM_AnswerValue',e('Compliant',('NonCompliant','Non-compliant'),('NotApplicable','Not applicable'))),
-('ENUM_TestType',e('SALMONELLA','LISTERIA','HISTAMINE')),('ENUM_SampleState',e('New','Sent','Retry','Failed','Rejected','Completed','Cancelled')),('ENUM_SampleResult',e('PASS','FAIL')),
+('ENUM_TestType',e('SALMONELLA','LISTERIA','HISTAMINE')),('ENUM_SampleState',e(('NewSample','New'),'Sent','Retry','Failed','Rejected','Completed','Cancelled')),('ENUM_SampleResult',e('PASS','FAIL')),
 ('ENUM_LabCall',e(('HandIn','Hand in sample'),('Fetch','Fetch results'))),('ENUM_LabOutcome',e('Accepted','Rejected',('TechnicalFailure','Technical failure'),'Processed','Duplicate','Ignored')),
 ('ENUM_ActionState',e('Open','Overdue','Reported','Verified')),('ENUM_ExtensionState',e('Pending','Granted','Refused','Lapsed')),
 ('ENUM_PenaltyState',e('Draft','Proposed',('AwaitingSecond','Awaiting second approval'),'Approved','Late','Settled','Cancelled')),
@@ -159,4 +159,4 @@ o+=g(I+'SampleView',['Inspector','Lead','Legal','Auditor'])+g(I+'ChecklistView',
 o+=np(E2+'PenaltyForm',['Legal'])+g(E2+'PenaltyView',['Lead','Legal','Contact','Auditor'])+np(E2+'DashboardView',['Lead','Auditor'])+np(E2+'DailyRun',['Admin'])+np(E2+'ExportFilter',['Lead','Auditor'])+g(E2+'HomeView',['Inspector','Lead','Legal','Admin'])
 o+=f"(transform! (locate 'Enforcement.CsvFile (selector Entity (part generalization))) (lambda (r) r))\n(grant! 'Enforcement.CsvFile '(Enforcement.Lead Enforcement.Auditor) 'read-only '(xpath \"[System.owner = {CU}]\"))\n"
 o+="(layout-domain-model! 'Inspections)\n(layout-domain-model! 'Enforcement)\n(list 'errors (length (diagnostics 'Inspections 'error)) (length (diagnostics 'Enforcement 'error)))\n"
-open('scripts/03-inspections-domain.scm','w').write(o)
+if __name__=="__main__": open('scripts/03-inspections-domain.scm','w').write(o)

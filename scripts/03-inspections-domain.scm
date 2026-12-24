@@ -31,7 +31,7 @@
   (ENUM_InspectionState Planned (InProgress "In progress") Submitted Approved Closed Cancelled)
   (ENUM_AnswerValue Compliant (NonCompliant "Non-compliant") (NotApplicable "Not applicable"))
   (ENUM_TestType SALMONELLA LISTERIA HISTAMINE)
-  (ENUM_SampleState New Sent Retry Failed Rejected Completed Cancelled)
+  (ENUM_SampleState (NewSample "New") Sent Retry Failed Rejected Completed Cancelled)
   (ENUM_SampleResult PASS FAIL)
   (ENUM_LabCall (HandIn "Hand in sample") (Fetch "Fetch results"))
   (ENUM_LabOutcome Accepted Rejected (TechnicalFailure "Technical failure") Processed Duplicate Ignored)

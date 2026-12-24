@@ -91,6 +91,6 @@
 (grant! 'Core.HolidayForm '(Core.Admin) 'read-write)
 (grant! 'Core.SettingsForm '(Core.Admin Core.Auditor) 'read-write)
 (grant! 'Core.PageFlags '(Core.Inspector Core.Lead Core.Legal Core.Contact Core.Auditor Core.Admin) 'read-only)
-(set-password-policy! 12 'digit 'symbol)
+(set-password-policy! 12 'digit 'symbol 'mixed-case)
 (layout-domain-model! 'Core)
 (list 'errors (length (diagnostics 'Core 'error)) (role-matrix 'Core))

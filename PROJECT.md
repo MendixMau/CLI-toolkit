@@ -17,6 +17,7 @@ Permission profile: project
 Unit tests default: no
 Gate mode: check
 Pipeline mode: balanced
+Wireframes frozen: 606f34b
 Must-haves: bound
 Acceptance claims: bound
 Postcondition claims: bound
