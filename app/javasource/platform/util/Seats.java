@@ -16,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class Seats extends RequestHandler {
 	private static final int LIMIT = 6;
-	private static final long SILENT = 13_000, SILENT_HIDDEN = 150_000, VISITOR = 2_000;
+	private static final long SILENT = 13_000, SILENT_HIDDEN = 150_000, VISITOR = 2_000, IDLE = 60_000;
 	private static final Map<UUID, Long> BEAT = new ConcurrentHashMap<>(), PAGE = new ConcurrentHashMap<>();
 	private static final Set<UUID> HIDDEN = ConcurrentHashMap.newKeySet();
 	/** sessions ended here: a request of theirs that was still on its way must not wake them up */
@@ -45,9 +45,13 @@ public final class Seats extends RequestHandler {
 	private static boolean visitor(ISession s) { return s.getUserRolesNames().contains("Guest"); }
 	private static void end(ISession s) { ENDED.put(s.getId(), System.currentTimeMillis()); Core.logout(s); BEAT.remove(s.getId()); PAGE.remove(s.getId()); HIDDEN.remove(s.getId()); }
 
-	/** from five sessions on: ends silent visitors, then as far as a seat is needed silent signed-in users and the longest waiting visitors */
-	public static void free(ISession own) { free(own, LIMIT - 1); }
-	private static synchronized void free(ISession own, int keep) {
+	/**
+	 * from five sessions on: ends silent visitors, then as far as a seat is needed silent signed-in users and the longest waiting visitors.
+	 * Only somebody who comes in or signs in (asks) takes the seat of a visitor who is reading; otherwise a visitor who did
+	 * nothing for a minute makes room.
+	 */
+	public static void free(ISession own) { free(own, LIMIT - 1, false); }
+	private static synchronized void free(ISession own, int keep, boolean asks) {
 		List<ISession> all = sessions(); long now = System.currentTimeMillis(); int total = all.size();
 		Set<UUID> ids = new HashSet<>();
 		for (ISession s : all) { ids.add(s.getId()); BEAT.putIfAbsent(s.getId(), now); PAGE.putIfAbsent(s.getId(), now); }
@@ -60,7 +64,7 @@ public final class Seats extends RequestHandler {
 			if ((visitor(s) || total > keep) && now - BEAT.getOrDefault(s.getId(), now) > (HIDDEN.contains(s.getId()) ? SILENT_HIDDEN : SILENT)) { end(s); i.remove(); total--; }
 		}
 		all.sort(Comparator.comparing((ISession s) -> PAGE.getOrDefault(s.getId(), now)));
-		for (ISession s : all) if (total > keep && visitor(s) && (keep < LIMIT - 1 || now - PAGE.getOrDefault(s.getId(), now) > VISITOR)) { end(s); total--; }
+		for (ISession s : all) if (total > keep && visitor(s) && (asks && keep < LIMIT - 1 || now - PAGE.getOrDefault(s.getId(), now) > (asks ? VISITOR : IDLE))) { end(s); total--; }
 	}
 
 	/** asking for an ended session would bring it back from the database */
@@ -82,7 +86,8 @@ public final class Seats extends RequestHandler {
 			if (request.getParameter("active") != null) PAGE.put(own.getId(), System.currentTimeMillis());
 			if (request.getParameter("hidden") != null) HIDDEN.add(own.getId()); else HIDDEN.remove(own.getId());
 		}
-		free(own, request.getParameter("login") != null ? LIMIT - 2 : LIMIT - 1);  // signing in holds two seats for a moment
+		boolean login = request.getParameter("login") != null;
+		free(own, login ? LIMIT - 2 : LIMIT - 1, own == null && (request.getParameter("first") != null || login && request.getParameter("active") != null));  // signing in holds two seats for a moment
 		response.setStatus(204); response.addHeader("Cache-Control", "no-store");
 	}
 }

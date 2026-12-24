@@ -1,17 +1,17 @@
 Platform.Activate	2	2	-
 Platform.ActivateLink	2	2	-
 Platform.Profile	2	2	-
-Platform.Register	2	3	error notice (shows only after a refused sign-up; no shot of that state)
+Platform.Register	2	3	error notice (state without a shot: refused sign-up)
 Platform.SiteSettings_Edit	3	3	-
 Platform.UserAdmin	4	4	-
-Platform.UserEdit	4	4	-
+Platform.UserEdit	3	4	weblog table (state without a shot: user with weblogs)
 Platform.Welcome	2	2	-
 Platform.WouldBeSent_Overview	2	2	-
 Weblogs.BookmarkEdit	2	2	-
 Weblogs.Bookmarks	5	5	-
 Weblogs.BookmarksImport	3	3	-
 Weblogs.FolderEdit	2	2	-
-Weblogs.MainMenu	4	4	-
+Weblogs.MainMenu	3	3	-
 Weblogs.Maintenance	3	3	-
 Weblogs.MemberResign	2	2	-
 Weblogs.Members	4	4	-
@@ -22,7 +22,7 @@ Weblogs.Pings	2	2	-
 Weblogs.StylesheetEdit	3	3	-
 Weblogs.TemplateEdit	3	3	-
 Weblogs.Templates	4	4	-
-Weblogs.ThemeEdit	3	3	-
+Weblogs.ThemeEdit	4	4	-
 Weblogs.WeblogCreate	2	2	-
 Weblogs.WeblogRemove	2	2	-
 Weblogs.WeblogSettings	3	3	-
@@ -31,19 +31,19 @@ Entries.CategoryEdit	2	2	-
 Entries.CategoryRemove	3	3	-
 Entries.CommentEdit	2	2	-
 Entries.Comments	3	3	-
-Entries.Entries	3	4	pager bar Newer/Older (shows only with more than one page; no shot of that state)
+Entries.Entries	3	4	pager Newer/Older (state without a shot: more than one page)
 Entries.EntryComments	3	3	-
-Entries.EntryEdit	6	6	-
+Entries.EntryEdit	7	7	-
 Entries.MediaFileAdd	3	3	-
 Entries.MediaFileEdit	3	3	-
 Entries.MediaFiles	6	6	-
 Entries.SiteComments	3	3	-
-Reader.CategoryView	5	6	pager bar (shows only with more entries than one page; no shot of that state)
-Reader.EntryView	4	4	-
-Reader.Home	4	4	-
+Reader.CategoryView	5	6	pager Newer/Older (state without a shot: more than one page)
+Reader.EntryView	3	4	closed-comments notice (state without a shot: comments closed)
+Reader.Home	4	5	pinned entries (state without a shot: an entry is pinned)
 Reader.ScheduledTasks	2	2	-
 Reader.SearchResults	3	3	-
-Reader.TagView	5	6	pager bar (shows only with more entries than one page; no shot of that state)
+Reader.TagView	5	6	pager Newer/Older (state without a shot: more than one page)
 Reader.WeblogHome	6	6	-
 Planet.PlanetGroupEdit	6	6	-
 Planet.PlanetGroups	3	3	-

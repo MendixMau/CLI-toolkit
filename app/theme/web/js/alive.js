@@ -2,9 +2,12 @@
 // 4 seconds. The sign-in page gives its own visitor session back, because signing in needs a seat.
 // A visitor whose session made room for someone else comes back to the page he was on, with the comment he was writing.
 (function () {
-  var login = document.currentScript && document.currentScript.getAttribute('data-login'), active = true, store = window.sessionStorage;
+  var login = document.currentScript && document.currentScript.getAttribute('data-login'), active = true, first = true, store = window.sessionStorage;
   var FIELDS = ['commentNameInput', 'commentEmailInput', 'commentUrlInput', 'commentTextInput'];
-  function url() { var a = active; active = false; return '/alive/?' + (login ? 'login=1' : document.visibilityState === 'hidden' ? 'hidden=1' : a ? 'active=1' : 'open=1'); }
+  function url() {
+    var a = active, f = first; active = first = false;  // first: this page needs a seat; active: somebody types or clicks
+    return '/alive/?' + (login ? 'login=1' : document.visibilityState === 'hidden' ? 'hidden=1' : 'open=1') + (a ? '&active=1' : '') + (f ? '&first=1' : '');
+  }
   function read(k) { try { return JSON.parse(store.getItem(k)); } catch (e) { return null; } }
   function save(k, v) { try { if (v === null) store.removeItem(k); else store.setItem(k, JSON.stringify(v)); } catch (e) { /* no storage: nothing to come back to */ } }
   function field(n) { return document.querySelector('.mx-name-' + n + ' input, .mx-name-' + n + ' textarea'); }
