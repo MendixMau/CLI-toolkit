@@ -64,6 +64,7 @@ t+=mf('ACT_Media_Save',{'Form':'MediaForm','File':'UploadedFile'},None,[*fauth('
   IF('$File != empty and $File/HasContents',[JAVA('FileLength','Size',File='$File'),JAVA('ContentTypeOf','Ty',FileName='$File/Name'),CALL('SUB_Media_Problem','P',W='$W',FileName='$Form/Name',ContentType='$Ty',Size='$Size'),IF("$P != ''",no('$P')),
      CH('M',Name='$Form/Name',ContentType='$Ty',FileLength='$Size',Width='-1',Height='-1',ThumbData='empty'),JAVA('CopyContents','Copied',File='$File',Target='$M'),IF("startsWith($Ty, 'image/')",[JAVA('StoreImageFacts','Img',File='$M')])]),
   CH('M',True,Name='$Form/Name',Description='$Form/Description',CopyrightText='$Form/CopyrightText',SharedForGallery='$Form/SharedForGallery',LastUpdated='[%CurrentDateTime%]',MediaFile_MediaFileDirectory='$D'),CALL('SUB_Media_SetTags',M='$M',TagsText='$Form/TagsText'),CALL('SUB_Touch',W='$W'),SHOW('Media',Handle='$W/Handle',DirectoryId='toString($D/RecNo)'),toast("'File ' + $Form/Name + ' is saved.'")],ED,F)
+t+=mf('ACT_MediaForm_Open',{'Form':'MediaForm'},None,[*fauth('Author'),GET('M','MediaFile','[RecNo=$Form/RecId]'+INW),IF('$M = empty',no("'This file does not exist any more.'")),RAW('action (Microflows$DownloadFileAction (fileDocumentVariableName "M") (showFileInBrowser #t))')],ED,F)
 t+=mf('DS_UploadedFile_Media',{'Form':'MediaForm'},'UploadedFile',[CALL('DS_UploadedFile','U'),RET_('$U')],ED,F)
 t+=mf('DS_UploadedFile_Links',{'Ctx':'PageContext'},'UploadedFile',[CALL('DS_UploadedFile','U'),RET_('$U')],ED,F)
 t+=TAIL

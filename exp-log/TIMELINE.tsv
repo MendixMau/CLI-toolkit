@@ -10,3 +10,6 @@ start	end	step	note
 2026-12-24T18:18:30Z	2026-12-24T18:25:30Z	rows-20-25	shell, navigation bars, 39 pages and 8 pop-ups from the wireframes; every row gated, 0 errors
 2026-12-24T18:25:30Z	2026-12-24T18:31:30Z	theme	sign-in page, theme, first start of the app, first look at 1280 and 390, fixes
 2026-12-24T18:31:30Z	2026-12-24T18:48:57Z	journey-first-runs	8 test areas written and run; faults fixed in rows 27 to 31
+2026-12-24T18:46:30Z	2026-12-24T18:55:00Z	run-contract	run/start.sh, run/stop.sh, RUN.md; first package start failed on constants, fixed
+2026-12-24T18:55:00Z	2026-12-24T19:07:00Z	journey+look	full journey 80 of 80 on a clean copy, mails, time zones, automatic publishing, all pages at 1280 and 390
+2026-12-24T19:07:00Z	2026-12-24T19:13:53Z	hand-over+self-review	8 hand-over documents, wireframe comparison, logic read against the rules; Open button and theme choice fixed
