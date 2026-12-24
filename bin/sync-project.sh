@@ -1527,14 +1527,17 @@ if [ "$WIRED" -eq 1 ]; then
   if _wa="$("$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR" --check 2>&1)"; then
     printf '%s\n' "$_wa" | grep '^NOTE: ' || true
   elif [ "$DRY_RUN" -eq 1 ]; then
-    "$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR" --dry-run || true
+    "$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR" --dry-run | sed '/^WARN: /d' || true
     CHANGES=$((CHANGES + 1))
-  elif "$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR"; then
+  elif "$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR" | sed '/^WARN: /d'; then
     CHANGES=$((CHANGES + 1))
   else
     warn "the wiring for other coding tools did not finish. Everything else in this sync stands; re-run:" \
          "$SCRIPT_DIR/wire-agents.sh $PROJECT_DIR"
   fi
+  # The Codex and Gemini CLI hooks follow the same consent as the Claude Code ones below: no profile, a WARN only.
+  _wa="$(printf '%s\n' "$_wa" | sed -n 's/^WARN: //p')"
+  [ -z "$_wa" ] || warn "$_wa"
 fi
 
 # ── Per-harness auto-run allow-list: report only, never write ────────────────────────────
@@ -1560,7 +1563,8 @@ if [ "$WIRED" -eq 1 ] && [ -x "$SCRIPT_DIR/install-harness-permissions.sh" ]; th
          "$SCRIPT_DIR/install-harness-permissions.sh $PROJECT_DIR"
     echo "$_PERM_OUT" | sed 's/^/   /'
   fi
-  # The hooks (SessionStart session-check, PreToolUse stage-guard, PostToolUse look-ledger seen). Without the
+  # The hooks (SessionStart session-check, PreToolUse stage-guard, PostToolUse look-ledger seen, Stop and Notification
+  # ask-check). Without the
   # look-ledger hook seen.tsv stays empty and the owed-LOOK count reads "0 seen" for pages that
   # were looked at (field: a lab project, 22 of 31 pages had screenshots, ledger said 0 seen).
   #
@@ -1578,14 +1582,14 @@ if [ "$WIRED" -eq 1 ] && [ -x "$SCRIPT_DIR/install-harness-permissions.sh" ]; th
   if [ -x "$SCRIPT_DIR/install-claude-permissions.sh" ] && [ ! -f "$PROJECT_DIR/.mxtk/no-hook-repair" ] \
      && ! "$SCRIPT_DIR/install-claude-permissions.sh" "$PROJECT_DIR" --hooks-only --check >/dev/null 2>&1; then
     if ! "$SCRIPT_DIR/install-claude-permissions.sh" "$PROJECT_DIR" --consent-check >/dev/null 2>&1; then
-      warn "the project's .claude/settings.json lacks one of the toolkit's hooks (session-check$_SG, look-ledger seen), and this project has not installed the permission profile, so sync did not add them. Without them the look ledger reads 0 seen$_SG_WHY. To add just the hooks:" \
+      warn "the project's .claude/settings.json lacks one of the toolkit's hooks (session-check$_SG, look-ledger seen, ask-check), and this project has not installed the permission profile, so sync did not add them. Without them the look ledger reads 0 seen and a question asked in prose is not caught$_SG_WHY. To add just the hooks:" \
            "$_HOOKS_CMD" \
            "(to stop this warning: touch $PROJECT_DIR/.mxtk/no-hook-repair)"
     elif [ "$DRY_RUN" -eq 1 ]; then
-      echo "Would add: Claude Code hooks (session-check$_SG, look-ledger seen) to .claude/settings.json"
+      echo "Would add: Claude Code hooks (session-check$_SG, look-ledger seen, ask-check) to .claude/settings.json"
       CHANGES=$((CHANGES + 1))
     elif "$SCRIPT_DIR/install-claude-permissions.sh" "$PROJECT_DIR" --hooks-only >/dev/null 2>&1; then
-      echo "Added: Claude Code hooks (session-check$_SG, look-ledger seen) to .claude/settings.json (one or more were missing).$_SG_NEW No hooks at all: touch $PROJECT_DIR/.mxtk/no-hook-repair"
+      echo "Added: Claude Code hooks (session-check$_SG, look-ledger seen, ask-check) to .claude/settings.json (one or more were missing).$_SG_NEW ask-check holds a turn once when it asks you something in prose instead of with clickable options. No hooks at all: touch $PROJECT_DIR/.mxtk/no-hook-repair"
       CHANGES=$((CHANGES + 1))
     else
       warn "could not add the Claude Code hooks to $PROJECT_DIR/.claude/settings.json (hand-formatted or invalid JSON; it was not touched). Add the hook lines yourself, or run:" \

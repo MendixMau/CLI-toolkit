@@ -114,7 +114,7 @@ allowed_cmds() {
   for f in "$PROJECT_DIR"/bin/*.sh; do
     [ -f "$f" ] || continue
     n="${f##*/}"
-    case "$n" in _*|exec.sh|stage-guard.sh|*[!A-Za-z0-9._-]*) continue ;; esac
+    case "$n" in _*|ask-check.sh|exec.sh|stage-guard.sh|*[!A-Za-z0-9._-]*) continue ;; esac
     for p in "bin/" "./bin/" "bash bin/"; do printf '%s\n' "$p$n"; done
   done
   [ ! -f "$PROJECT_DIR/bin/mcp-call.py" ] || printf '%s\n' "bin/mcp-call.py" "./bin/mcp-call.py" "python3 bin/mcp-call.py"  # portability-ok: a permission entry, not an interpreter call
@@ -198,6 +198,9 @@ denyMessage = '$STAGE_WHY'
 RULES
 } > "${TMPDIR:-/tmp}/ham-policy.$$"
 rules_file .gemini/policies/ham.toml < "${TMPDIR:-/tmp}/ham-policy.$$"; rm -f "${TMPDIR:-/tmp}/ham-policy.$$"
+
+# The ask-check hooks bin/wire-agents.sh wrote for these two. Install and --check are its job.
+[ "$MODE" != uninstall ] || "$SCRIPT_DIR/wire-agents.sh" "$PROJECT_DIR" --remove-hooks || RC=1
 
 echo "=== copilot ==="
 VSCODE_SETTINGS="$PROJECT_DIR/.vscode/settings.json"

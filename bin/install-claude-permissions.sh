@@ -68,6 +68,10 @@
 # `git commit -a` and a commit without paths that would take files another session staged. Rules, known misses and the
 # PROJECT.md line that switches it off: project-bin/stage-guard.sh. Does nothing where the script is absent.
 #
+# THE ASK HOOKS (2026-12-23): `bin/ask-check.sh stop` on Stop and `notify` on Notification. Stop holds a turn ONCE when its
+# last message asks the user something in prose and AskUserQuestion was not used; notify puts "Waiting for you" in the
+# terminal title. Both do nothing where the script is absent. See project-bin/ask-check.sh.
+#
 # MERGE PATTERN (from the since-cut hooks installer): Python via
 # lib/portable.sh's require_py, a timestamped backup before any write, and a merge that keeps
 # every entry already there — hand-written or `mxcli`-seeded — untouched. The one addition: a
@@ -203,7 +207,8 @@ _script_rules() {  # $1 = directory, $2... = prefixes ("./bin/", "bash bin/", ..
     # runs before every exec (#782). Their writers, `--set` and `--clear`, prompt through the
     # DECISION_ASK rules below; an ask rule beats an allow rule, a bare `Bash` included.
     # stage-guard.sh: Claude Code runs it as a hook, never the agent, so no rule (and no "missing" line in sync).
-    case "$n" in _*|stage-guard.sh|init-project.sh|install-claude-permissions.sh|install-harness-permissions.sh) continue ;; esac
+    # ask-check.sh: the tool runs it as a hook, never the agent, so no rule (and no "missing" line in sync).
+    case "$n" in _*|ask-check.sh|stage-guard.sh|init-project.sh|install-claude-permissions.sh|install-harness-permissions.sh) continue ;; esac
     for p in "$@"; do printf '%s\n' "Bash($p$n *)"; done
   done
 }
@@ -321,10 +326,14 @@ LOOK_HOOK='d="${CLAUDE_PROJECT_DIR:-$PWD}"; l="$d/.claude/loop/look/hook.log"; w
 LOOK_HOOK_OLD="bash bin/look-ledger.sh seen || true"
 # From the project root whatever the cwd, like the look hook.
 STAGE_HOOK='f="${CLAUDE_PROJECT_DIR:-.}/bin/stage-guard.sh"; [ ! -f "$f" ] || bash "$f"'
+# From the project root whatever the cwd, like the look hook. Copilot CLI runs the Stop one too: it reads this file.
+ASK_HOOK='f="${CLAUDE_PROJECT_DIR:-.}/bin/ask-check.sh"; [ ! -f "$f" ] || bash "$f"'
 # event <TAB> matcher ("" = none) <TAB> command [<TAB> older form this replaces in place], one per line.
 HOOKS="SessionStart		$SESSION_HOOK	$SESSION_HOOK_OLD
 PreToolUse	Bash	$STAGE_HOOK
-PostToolUse	Read	$LOOK_HOOK	$LOOK_HOOK_OLD"
+PostToolUse	Read	$LOOK_HOOK	$LOOK_HOOK_OLD
+Stop		$ASK_HOOK stop
+Notification	idle_prompt|permission_prompt	$ASK_HOOK notify"
 # A project that switched the stage guard off (the same test as in project-bin/stage-guard.sh) is not missing its hook, and
 # does not get it. A hook already there stays: it reads the same line. --uninstall still looks for it.
 if [ "$MODE" != uninstall ] && grep -qsiE '^[-*>[:space:]]*Stage guard\**:[*[:space:]]*off([^[:alnum:]]|$)' "$PROJECT_DIR/PROJECT.md"; then
