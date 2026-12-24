@@ -7,7 +7,8 @@ const closeAll = async ss => { for (const s of ss) await s.close(); };
 const shut = async p => { await H.L.closeDialogs(p); if (await p.locator('.modal-dialog:visible').count() && await canSee(p, 'Cancel')) await click(p, 'Cancel'); };
 const press = (s, name) => H.btn(s.page, name).then(b => b.click()).then(() => idle(s.page, 900)).then(() => 'sent');
 // the development runtime ends a session after 60 idle seconds: every open session says it is alive, as the client does in the background
-const open_ = new Set(); const S0 = I.session; const session = async (...a) => { const s = await S0(...a); open_.add(s); const c = s.close; s.close = async () => { open_.delete(s); await c(); }; return s; };
+const open_ = new Set(); const S0 = I.session; const session = async (...a) => { let s; try { s = await S0(...a); } catch (e) { if (!/login failed/.test(e.message)) throw e; await new Promise(r => setTimeout(r, 190000)); s = await S0(...a); }   // a seat left behind ends by itself after 3 minutes
+  open_.add(s); const c = s.close; s.close = async () => { open_.delete(s); await c(); }; return s; };
 setInterval(() => { for (const s of open_) s.call({ action: 'keepalive', params: {} }).catch(() => {}); }, 20000).unref();
 (async () => {
   I.plan(); await I.start(); const A = 'Inspections.', X = 'Enforcement.';

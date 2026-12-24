@@ -10,8 +10,18 @@ start	end	step	note
 2026-12-24T18:43:00Z	2026-12-24T18:49:30Z	journeys on fresh data	T-39 T-34 T-36 T-01: 33 PASS, 0 FAIL
 2026-12-24T18:43:30Z	2026-12-24T18:48:00Z	rules and security review	independent agent, 6 findings, 0 false
 2026-12-24T18:48:00Z	2026-12-24T18:51:00Z	review fixes	4 app faults fixed, check gate 0 errors
+2026-12-24T19:04:00Z	2026-12-24T19:49:36Z	LOOK round 1	3 reviewers, 31 of 31 pages, 0 P1, 25 P2; fixed
+2026-12-24T19:12:30Z	2026-12-24T19:23:00Z	look round 1 fixes	phone cards, menu mark, one title per pop-up, wording
 2026-12-24T19:15:00Z	2026-12-24T19:24:11Z	wiring sweep	6 roles, every page
 2026-12-24T19:23:00Z	2026-12-24T19:29:03Z	run contract proof	clean copy: 8 of 8, start 81 s
-2026-12-24T19:04:00Z	2026-12-24T19:49:36Z	LOOK round 1	3 reviewers, 31 of 31 pages, 0 P1, 25 P2; fixed
+2026-12-24T19:29:00Z	2026-12-24T19:41:00Z	one form, one record	row 34: a create form sent again makes no second record
+2026-12-24T19:49:00Z	2026-12-24T19:52:00Z	look round 2	3 reviewers, 0 P1, 4 P2; fixed
+2026-12-24T20:14:00Z	2026-12-24T20:19:00Z	final look	1 reviewer, 31 of 31 pages, 105 of 105 tiles, 0 P1, 0 P2
 2026-12-24T20:15:00Z	2026-12-24T20:43:12Z	race, journeys, replay	121 PASS, 2 harness faults, 1 test fault; 314 replays, 0 FAIL
+2026-12-24T20:18:00Z	2026-12-24T20:27:00Z	demo data coverage	117 of 117 menu pages, 17 of 17 users
+2026-12-24T20:38:00Z	2026-12-24T20:43:00Z	fix: start without DEMO_PW	package start PASS
 2026-12-24T20:47:00Z	2026-12-24T21:13:47Z	pre-judge works	independent tester: 26 of 28 steps, 0 P1, 0 P2, 2 P3
+2026-12-24T21:13:30Z	2026-12-24T21:20:00Z	pre-judge fixes	3 texts and a list setting; builds of 3 modules and release PASS
+2026-12-24T21:24:00Z	2026-12-24T21:40:21Z	final unhappy pass	16 of 16 cases
+2026-12-24T21:31:00Z	2026-12-24T21:40:21Z	session checks	8 minutes idle: 3 of 3 kept; 12 users one after another: 12 of 12
+2026-12-24T21:32:00Z	2026-12-24T21:49:00Z	fresh-data proofs, run contract	T-01 T-33 T-34 T-36 T-37 T-39 PASS on the last build
