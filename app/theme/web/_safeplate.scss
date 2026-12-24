@@ -122,8 +122,40 @@ body, .mx-page { background: var(--sp-canvas); }
 .region-topbar .mx-listview.mx-name-currentRoleList, .region-topbar .mx-listview.mx-name-currentRoleList > ul, .region-topbar .mx-listview.mx-name-currentRoleList > ul > li { display: inline-flex; align-items: center; margin: 0; padding: 0; border: 0; background: none; list-style: none; box-shadow: none; }
 .region-topbar .mx-name-currentRoleList .mx-listview-empty, .region-topbar .mx-name-currentRoleList .mx-listview-loadMore { display: none; }
 .region-topbar .mx-name-currentUserRole { margin: 0 12px 0 0; font-size: 14px; white-space: nowrap; color: #fff; opacity: .9; }
-@media (max-width: 575px) {
-  .region-topbar .mx-layoutgrid-col:has(.mx-name-currentUserList), .region-topbar .col-auto:has(.mx-name-currentUserList) { display: grid; grid-template-columns: auto auto; align-items: center; justify-content: end; }
-  .region-topbar .mx-name-signOutButton { grid-column: 2; grid-row: 1 / span 2; }
-  .region-topbar .mx-name-currentUserName, .region-topbar .mx-name-currentUserRole { font-size: 13px; line-height: 1.3; }
+@media (max-width: 767.98px) {
+  .region-topbar .mx-name-layoutGrid2 > .row { flex-wrap: nowrap; }
+  .region-topbar .mx-name-layoutGrid2 { padding-left: 4px; padding-right: 4px; }
+  .region-topbar .mx-name-brandText { font-size: 16px; }
+  .region-topbar .mx-layoutgrid-col:has(.mx-name-currentUserList), .region-topbar .col-auto:has(.mx-name-currentUserList) { display: grid; grid-template-columns: auto auto; align-items: center; justify-content: end; padding: 0; }
+  .region-topbar .mx-name-signOutButton { grid-column: 2; grid-row: 1 / span 2; padding: 6px 12px; font-size: 14px; }
+  .region-topbar .mx-name-currentUserName, .region-topbar .mx-name-currentUserRole { display: inline; margin-right: 8px; font-size: 12px; line-height: 1.3; }
 }
+
+// tables: 14 px as in the design, so that headings keep clear of the sort icon; no empty foot under a list of one page
+.widget-datagrid .td, .widget-datagrid .td .td-text, .widget-datagrid .th, .widget-datagrid .column-header { font-size: var(--text-sm); }
+.widget-datagrid .column-header { gap: 4px; }
+.widget-datagrid .widget-datagrid-footer:not(:has(button)) { display: none; }
+
+// settings: fields of one row stand on one line; a tick box looks like one, with its label beside it
+.sp-filters .form-group { align-self: flex-end; }
+.mx-checkbox.label-after { display: flex; align-items: flex-start; gap: 8px; }
+.mx-checkbox.label-after input[type="checkbox"] { flex: 0 0 20px; width: 20px; height: 20px; margin: 2px 0 0; border-radius: 4px; }
+.mx-checkbox.label-after .control-label { margin: 0; padding: 0; }
+
+// my establishments: say what is empty
+.mx-listview .mx-listview-empty { text-align: left; }
+@each $n, $t in (todoList: "Nothing to do now.", resultList: "No result yet.", penaltyList: "No penalty.") {
+  .mx-name-#{$n} > .mx-listview-empty > * { display: none; }
+  .mx-name-#{$n} > .mx-listview-empty::before { content: $t; }
+}
+.mx-name-establishmentList > .mx-listview-empty { display: none; }   // the page says it in its own words
+
+// pop-ups grow with their content (messages, wrapped text) instead of keeping the height of the first drawing
+.modal-dialog.mx-window { height: auto !important; }
+.modal-dialog.mx-window > .modal-content { height: auto !important; max-height: calc(100vh - 32px); }
+@media (max-width: 767.98px) { .modal-dialog.mx-window { top: 16px !important; } }
+.modal-dialog .sp-sub { margin-bottom: 12px; }
+.sp-kv > .form-group { align-self: end; margin: 0; }
+.mx-checkbox.label-after { flex-wrap: nowrap; }
+.mx-checkbox.label-after .control-label { flex: 1 1 auto; width: auto; }
+.mx-name-calcCard .sp-kv, .mx-name-calculation .sp-kv { margin-top: 12px; }

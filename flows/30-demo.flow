@@ -24,7 +24,7 @@ flow SUB_Demo_Inspection(Number String, Code String, InspectionType #InspectionT
   db E = Core.Establishment[Code = $Code] first
   db Insp = Core.UserProfile[UserName = $InspectorName] first
   db Appr = Core.UserProfile[UserName = $ApproverName] first
-  create I = Inspections.Inspection Number=$Number; InspectionType=$InspectionType; State=$State; PlannedDate=$PlannedDate; InspectionDate=$InspectionDate; ChecklistScore=$Score; FinalScore=$Score; ScoreText=if $Score = empty then empty else formatDecimal($Score, '0.0'); Rating=$Rating; ApprovalDate=$ApprovalDate; Inspection_Establishment=$E; Inspection_Inspector=$Insp; Inspection_Approver=$Appr !commit
+  create I = Inspections.Inspection Number=$Number; InspectionType=$InspectionType; State=$State; PlannedDate=$PlannedDate; InspectionDate=$InspectionDate; ChecklistScore=$Score; FinalScore=$Score; ScoreText=if $Score = empty then empty else formatDecimal($Score, '0.0'); Rating=$Rating; ApprovalDate=$ApprovalDate; SubmittedAt=if $Score = empty then empty else addHours($InspectionDate, 15); Inspection_Establishment=$E; Inspection_Inspector=$Insp; Inspection_Approver=$Appr !commit
   if $Insp != empty
     change I InspectorUserName=$Insp/UserName; InspectorName=$Insp/FullName !commit
   if $Appr != empty

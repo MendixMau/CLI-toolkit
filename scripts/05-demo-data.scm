@@ -2,8 +2,11 @@
 (define (fld m n) (if (member n (folders m)) (folder m n) (create-folder! m n)))
 (define (put-flow! m f qn spec) (if (exists? qn) (set-microflow! qn spec) (create-microflow! (fld m f) spec)))
 (define (put-page! m f qn spec) (if (exists? qn) (set-page! qn spec) (create-page! (fld m f) spec)))
-(if (not (exists? 'Core.JA_DemoPassword)) (create-java-action! (fld 'Core "Foundation") '(java-action Core.JA_DemoPassword (parameters) (returns String))))
-
+(define (widget-named? p n) (pair? (filter (lambda (w) (eq? (string->symbol (property w 'name)) n)) (select p (selector Pages$Page (descendant Pages$ActionButton))))))
+(define (path-attr! obj key steps attr)
+  (set-widget-value! obj key attr)
+  (for-each (lambda (r) (transform! r (lambda (d) (with d 'entityRef (list 'DomainModels$IndirectEntityRef (cons 'steps (map (lambda (s) (list 'DomainModels$EntityRefStep (list 'association (car s)) (list 'destinationEntity (cadr s)))) steps)))))))
+    (select (widget-value obj key) (selector CustomWidgets$WidgetValue (part attributeRef)))))
 (put-flow! 'Enforcement "DemoData" 'Enforcement.SUB_Demo_User
   '(microflow Enforcement.SUB_Demo_User
     (parameter UserName String)
@@ -79,7 +82,7 @@
     (1 retrieve E (from Core.Establishment) (where "[Code = $Code]") (first))
     (2 retrieve Insp (from Core.UserProfile) (where "[UserName = $InspectorName]") (first))
     (3 retrieve Appr (from Core.UserProfile) (where "[UserName = $ApproverName]") (first))
-    (4 create I Inspections.Inspection (set Inspections.Inspection.Number "$Number") (set Inspections.Inspection.InspectionType "$InspectionType") (set Inspections.Inspection.State "$State") (set Inspections.Inspection.PlannedDate "$PlannedDate") (set Inspections.Inspection.InspectionDate "$InspectionDate") (set Inspections.Inspection.ChecklistScore "$Score") (set Inspections.Inspection.FinalScore "$Score") (set Inspections.Inspection.ScoreText "if $Score = empty then empty else formatDecimal($Score, '0.0')") (set Inspections.Inspection.Rating "$Rating") (set Inspections.Inspection.ApprovalDate "$ApprovalDate") (set Inspections.Inspection_Establishment "$E") (set Inspections.Inspection_Inspector "$Insp") (set Inspections.Inspection_Approver "$Appr") (commit))
+    (4 create I Inspections.Inspection (set Inspections.Inspection.Number "$Number") (set Inspections.Inspection.InspectionType "$InspectionType") (set Inspections.Inspection.State "$State") (set Inspections.Inspection.PlannedDate "$PlannedDate") (set Inspections.Inspection.InspectionDate "$InspectionDate") (set Inspections.Inspection.ChecklistScore "$Score") (set Inspections.Inspection.FinalScore "$Score") (set Inspections.Inspection.ScoreText "if $Score = empty then empty else formatDecimal($Score, '0.0')") (set Inspections.Inspection.Rating "$Rating") (set Inspections.Inspection.ApprovalDate "$ApprovalDate") (set Inspections.Inspection.SubmittedAt "if $Score = empty then empty else addHours($InspectionDate, 15)") (set Inspections.Inspection_Establishment "$E") (set Inspections.Inspection_Inspector "$Insp") (set Inspections.Inspection_Approver "$Appr") (commit))
     (6 decision "$Insp != empty" (true 7) (false 5))
     (7 change I (set Inspections.Inspection.InspectorUserName "$Insp/UserName") (set Inspections.Inspection.InspectorName "$Insp/FullName") (commit) (goto 5))
     (5 merge)
@@ -235,6 +238,4 @@
     (10 call Enforcement.SUB_Demo_Load (Secret "$Secret"))
     (11 log info "'SafePlate'" "Demo data loaded.")
     (12 end "true")))
-(set-setting! 'afterStartupMicroflow 'Enforcement.ASU_Start)
-
 (list 'errors (map (lambda (m) (length (diagnostics m 'error))) '(Core Inspections Enforcement)))

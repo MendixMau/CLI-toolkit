@@ -1,0 +1,3 @@
+#!/bin/bash
+# tools/seats : restart the running app with its data, which frees the six seats of the trial licence
+cd "$(dirname "$0")/.."; python3 bin/mcp-call.py apply "(stop-app!)" --app SafePlate >/dev/null 2>&1; python3 bin/mcp-call.py apply "(start-app!)" --app SafePlate 2>&1 | grep -oE '\(url[^)]*\)|error.{0,200}' | head -1; bin/warm-app.sh mark >/dev/null; rm -rf .mendix-serve/fast-look
