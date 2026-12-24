@@ -80,6 +80,8 @@ A = [
  ('Entries', 'CopyUpload', 'Upload:Object=Entries.UploadFile File:Object=Entries.MediaFile', 'Boolean', 'Moves the bytes of an upload into the media file record; the platform copies no contents between two file entities.', CORE + OBJ, '''IMendixObject o = this.File.getMendixObject(); String n = this.Upload.getMendixObject().getValue(getContext(), "Name");
 		try (java.io.InputStream in = Core.getFileDocumentContent(getContext(), this.Upload.getMendixObject())) { Core.storeFileDocumentContent(getContext(), o, n, in); }
 		return true;'''),
+ ('Entries', 'FileAddress', 'File:Object=Entries.MediaFile', 'String', 'Address under which the runtime serves a stored file to those who may read it; expressions cannot read the id of an object.', OBJ, '''IMendixObject o = this.File.getMendixObject(); java.util.Date d = o.getChangedDate(getContext());
+		return "/file?guid=" + o.getId().toLong() + "&changedDate=" + (d == null ? 0 : d.getTime());'''),
  ('DemoData', 'DemoPassword', '', 'String', 'Reads DEMO_PW from the environment of the start script, so that no password is stored in the model or in a settings file.', '', 'return System.getenv("DEMO_PW");'),
  ('DemoData', 'MakeFile', 'File:Object=Entries.MediaFile Text:String Width:Integer Height:Integer', 'Boolean', 'Makes the demo pictures and the demo text file.', CORE + OBJ, '''IMendixObject o = this.File.getMendixObject(); String n = o.getValue(getContext(), "Name"); byte[] data;
 		if (this.Width == null || this.Width == 0) data = this.Text.getBytes(java.nio.charset.StandardCharsets.UTF_8);
