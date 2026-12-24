@@ -215,6 +215,6 @@ async function escapeNav(page, width) {
   const b = await px(); if (b.open) return null;
   await page.evaluate(() => { const e = document.querySelector('.mx-scrollcontainer-shrink > .mx-scrollcontainer-toggleable');
     const t = e && document.querySelector(`[aria-controls="${e.id}"]`); if (t) t.click(); });
-  return `Escape closes the sidebar (${a.px} px before)`;
+  return `Escape closes the sidebar (${a.px} px before); fix: <toolkit>/bin/ui-kit.sh <project-root> --no-model, then rebuild`;
 }
 module.exports = { attach, begin, run, escapeNav, CHECK };

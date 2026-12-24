@@ -73,15 +73,20 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySele
 const c = (n, x, got) => console.log((x ? 'ok   ' : 'FAIL ') + n + (x ? '' : ' -> ' + got));
 (async () => {
   let b; try { b = await pw.chromium.launch(); } catch (e) { console.log('SKIP B: no chromium'); return; }
-  const p = await b.newPage({ viewport: { width: 1440, height: 900 } }), js = fs.readFileSync(guard, 'utf8'); let r;
+  const js = fs.readFileSync(guard, 'utf8'), errs = []; let p, r;
+  // A new page per case: setContent on the same page keeps the script scope, and a second `const h` throws there, which
+  // left B3-B7 without their listeners and green (review of #180). A page error now fails the run (B0).
+  const load = async (...a) => { if (p) await p.close(); p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+    p.on('pageerror', e => errs.push(e.message)); await p.setContent(html(...a)); };
   const isOpen = () => p.evaluate(() => h.classList.contains('mx-scrollcontainer-open'));
-  await p.setContent(html('')); r = await DC.escapeNav(p, 1440); c('B1 escapeNav flags the page without the guard', /240 px/.test(r || ''), r);
+  await load(''); r = await DC.escapeNav(p, 1440); c('B1 escapeNav flags the page without the guard', /240 px/.test(r || ''), r);
   c('B2 escapeNav opens the sidebar again', await isOpen());
-  await p.setContent(html(js)); r = await DC.escapeNav(p, 1440); c('B3 escapeNav: nothing to flag with the guard', r === null && await isOpen(), r);
+  await load(js); r = await DC.escapeNav(p, 1440); c('B3 escapeNav: nothing to flag with the guard', r === null && await isOpen(), r);
   await p.focus('#i'); await p.keyboard.press('Escape'); c('B4 an input keeps the focus', await p.evaluate(() => document.activeElement.id) === 'i');
-  await p.setContent(html('')); c('B5 escapeNav does not run below 768 px', await DC.escapeNav(p, 390) === null && await isOpen());
-  await p.setContent(html('', 'shrink', '<div class="modal-dialog">x</div>')); c('B6 escapeNav leaves an open popup alone', await DC.escapeNav(p, 1440) === null);
-  await p.setContent(html('', 'push')); c('B7 escapeNav leaves a push sidebar alone', await DC.escapeNav(p, 1440) === null && await isOpen());
+  await load(''); c('B5 escapeNav does not run below 768 px', await DC.escapeNav(p, 390) === null && await isOpen());
+  await load('', 'shrink', '<div class="modal-dialog">x</div>'); c('B6 escapeNav leaves an open popup alone', await DC.escapeNav(p, 1440) === null);
+  await load('', 'push'); c('B7 escapeNav leaves a push sidebar alone', await DC.escapeNav(p, 1440) === null && await isOpen());
+  c('B0 the pages ran without a script error', errs.length === 0, errs[0]);
   await b.close();
 })();
 JS

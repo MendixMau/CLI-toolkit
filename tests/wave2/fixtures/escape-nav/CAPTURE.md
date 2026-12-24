@@ -12,6 +12,7 @@ not act: it returns early at 768 px and up. The toggle (`ActionButton.js`) focus
   the new `ham-phone-nav.js` served by request interception. `minFrame` = the narrowest sidebar in any animation frame.
 - `look-before.jsonl`, `look-after.jsonl`: the 1440 lines of `bin/look-capture.js` on two pages (`--widths 1440,900,390`).
   Before = the app built with the old script; after = `bin/ui-kit.sh <project> --no-model`, then a rebuild.
+  The flag text gained its fix hint after this capture.
 - `ham-phone-nav.2026-12-23.js`: the script as shipped before the guard; `bin/ui-kit.sh` knows it by its checksum.
 
 What the run also showed: a popup, a dropdown inside a popup and a data grid's column menu do not collapse the sidebar on
