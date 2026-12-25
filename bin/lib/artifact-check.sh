@@ -224,17 +224,6 @@ _art_entry_mode() {
   esac
 }
 
-# Small-app mode, read as gate-check.sh reads it: `Build type:` starts with the word poc, or `Entry mode: poc`; a
-# Build type that names full wins over both. The rows with modes `poc` are owed in that mode only.
-_art_small_app() {
-  local bt em
-  bt="$(_art_field "$1" "build type" 2>/dev/null || true)"
-  mxtk_bt_names_full "$bt" && return 1
-  case "$bt" in [Pp][Oo][Cc]|[Pp][Oo][Cc][!A-Za-z]*) return 0 ;; esac
-  em="$(_art_field "$1" "entry mode" 2>/dev/null || true)"
-  [ "$(entry_mode_token "$em")" = poc ]
-}
-
 # Highest stage rank the register itself attests: CONFIRMED decision rows (field-exact, the
 # same test as gate-check.sh's has_confirmed_decision) and "Waived stage N" lines.
 _art_register_rank() {
@@ -434,8 +423,6 @@ mxtk_artifacts_report() {
     [ "$id" = "test-plan-ids" ] && continue
     # Nor is the trace table: small-app mode writes it too, and it would make all of Stage 6 owed there.
     [ "$id" = "trace" ] && continue
-    # Nor is small-app mode's light plan: kept as the seed of a full build, it would make all of Stage 3 owed early.
-    [ "$id" = "light-plan" ] && continue
     _art_find "$root" "$paths"
     [ -n "$ART_HIT" ] && present_rank="$r"
   done < "$ARTIFACT_TSV"
@@ -459,11 +446,7 @@ mxtk_artifacts_report() {
 
     # Entry mode: excused stages are said out loud, never skipped silently. An unknown mode
     # (young register, no line yet) excuses nothing.
-    if [ "$modes" = poc ]; then
-      if ! _art_small_app "$reg"; then
-        printf 'Artifact %-24s N/A — not owed (small-app mode only)\n' "$id"; continue
-      fi
-    elif [ -n "$mode" ]; then
+    if [ -n "$mode" ]; then
       case ",$modes," in
         *",$mode,"*) ;;
         *) printf 'Artifact %-24s N/A — not owed (mode %s; manifest modes: %s)\n' \

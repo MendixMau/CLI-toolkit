@@ -133,8 +133,7 @@ during the build.
 | UC-25 Export to CSV | `Inspection_Overview` | none | `5d6e7f8` | known limit: no date filter |
 | UC-31 Sign in through the company login | none | none | none | cut: stand-in chosen, `PROJECT.md` |
 
-- **Rows**: every requirement of the BRDs, or of the requirements list in small-app mode, cut ones too; in small-app mode
-  start from the build order of `docs/light-plan.md`. End with `N of N requirements`.
+- **Rows**: every requirement of the BRDs, or of the requirements list in small-app mode, cut ones too. End with `N of N requirements`.
 - **Names** come from the model (`(names (documents 'Page 'M))`), not from memory. **Commit**: the last one that changed
   the requirement's row scripts or screens (`git log --oneline -- scripts/<row>.scm`).
 - **Status** is `done`, `known limit: <what>` or `cut: <why, who decided>`. `done` needs a test step that passed in the
