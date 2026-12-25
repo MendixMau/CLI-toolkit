@@ -28,6 +28,11 @@
     "Action_Detail",
     "Reason_Dialog"
    ],
+   "routes": [
+    "#/myestablishments",
+    "#/action-detail",
+    "#/reason-dialog"
+   ],
    "sourceRef": "sources/SPEC.md#L299",
    "status": "doc-confirmed",
    "openQuestions": []
@@ -51,6 +56,11 @@
     "Action_Detail",
     "Reason_Dialog"
    ],
+   "routes": [
+    "#/action-overview",
+    "#/action-detail",
+    "#/reason-dialog"
+   ],
    "sourceRef": "sources/SPEC.md#L300",
    "status": "doc-confirmed",
    "openQuestions": []
@@ -72,6 +82,10 @@
     "Action_Detail",
     "Extension_Request"
    ],
+   "routes": [
+    "#/action-detail",
+    "#/extension-request"
+   ],
    "sourceRef": "sources/SPEC.md#L301",
    "status": "doc-confirmed",
    "openQuestions": []
@@ -92,6 +106,10 @@
    "screens": [
     "Action_Detail",
     "Reason_Dialog"
+   ],
+   "routes": [
+    "#/action-detail",
+    "#/reason-dialog"
    ],
    "sourceRef": "sources/SPEC.md#L302",
    "status": "doc-confirmed",

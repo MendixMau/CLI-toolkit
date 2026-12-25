@@ -5,7 +5,7 @@ Every gate decision lands here as `CONFIRMED` or `ASSUMED`, never silently decid
 
 ## Current stage
 
-**Stage 3 — Architecture & Design**, in progress — gates passed: P, 0, 2 · waived: 1 (derived by gate-check on 2026-12-25; re-run it rather than editing this line).
+**Stage 5 — Build**, in progress (manual gate: its verdict is a Decisions row, not a file) — gates passed: P, 0, 2, 3, 4 · manual: 5 · waived: 1 (derived by gate-check on 2026-12-25; re-run it rather than editing this line).
 
 Toolkit commit: 7baf40fc
 Build type: full
@@ -46,6 +46,16 @@ Postcondition claims: bound
 | 0 | ✋ No extractor; the text corpus is read whole and lifted by hand into BRDs | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-25T21:10:55Z; rejected: building a Markdown extractor. Cost if wrong: none, reversible |
 | 0 | ✋ Scope: the full specification in one pass, order Register, Inspections, Laboratory, Actions, Penalties, Oversight | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-25T21:10:55Z; rejected: a slice. Cost if wrong: rework of plan order |
 | 1 | Extraction scope: all four source files are in, nothing left out | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-25T21:13:59Z; rejected: narrowing. Cost if wrong: none |
+| 3 | ✋ One Mendix app with three modules: Core, Inspections, Oversight | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-25T21:17:43Z; rejected: five modules, one per state table. Cost if wrong: moving documents, reversible |
+| 3 | ✋ Nothing bought from the Marketplace; two small Java actions (end transaction, text to file) | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-25T21:17:43Z; rejected: Community Commons. Cost if wrong: one import, reversible |
+| 3 | ✋ Role model: six user roles as in SPEC section 2, rows by entity access, no persistent entity writable by a client except the answer remark | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-25T21:17:43Z; rejected: row filtering in microflows only. Cost if wrong: rework of access rules |
+| 3 | ✋ Volumes assumed: hundreds of establishments, thousands of inspections; 20 rows a page | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-25T21:17:43Z; rejected: endless scrolling. Cost if wrong: one property |
+| 3 | ✋ Laboratory link is real, tested against the supplied mock | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-25T21:17:43Z; rejected: a stub. Cost if wrong: none |
+| 3 | ✋ Look: calm enterprise, deep teal, colour only for state, strip with state, deadline and next step on every detail page | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-25T21:17:43Z; rejected: Atlas defaults. Cost if wrong: theme file only |
+| 3 | ✋ Runtime: database built into the runtime, one time zone UTC | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-25T21:17:43Z; rejected: PostgreSQL started by the script. Cost if wrong: start script only |
+| 4 | ✋ Build plan accepted: 19 BUILD rows for 25 use cases, done = every postcondition holds in its journey | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-25T21:19:51Z; rejected: one row per page. Cost if wrong: plan order |
+| 4 | ✋ Environment: one local runtime started by run/start.sh, no other target | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-25T21:19:51Z; rejected: a cloud node. Cost if wrong: start script |
+| 4 | ✋ No StyleGallery module in the plan; the design system page and theme classes are the reference | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-25T21:19:51Z; rejected: a gallery module. Cost if wrong: one module |
 
 ## Change log
 

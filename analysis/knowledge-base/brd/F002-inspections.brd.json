@@ -28,6 +28,10 @@
     "Inspection_Overview",
     "Inspection_Plan"
    ],
+   "routes": [
+    "#/inspection-overview",
+    "#/inspection-plan"
+   ],
    "sourceRef": "sources/SPEC.md#L289",
    "status": "doc-confirmed",
    "openQuestions": [
@@ -54,6 +58,12 @@
     "Inspection_Assign",
     "Reason_Dialog"
    ],
+   "routes": [
+    "#/inspection-detail",
+    "#/inspection-reschedule",
+    "#/inspection-assign",
+    "#/reason-dialog"
+   ],
    "sourceRef": "sources/SPEC.md#L290",
    "status": "doc-confirmed",
    "openQuestions": []
@@ -75,6 +85,10 @@
     "Home_Inspector",
     "Inspection_Detail"
    ],
+   "routes": [
+    "#/home-inspector",
+    "#/inspection-detail"
+   ],
    "sourceRef": "sources/SPEC.md#L293",
    "status": "doc-confirmed",
    "openQuestions": []
@@ -94,6 +108,9 @@
    ],
    "screens": [
     "Inspection_Detail"
+   ],
+   "routes": [
+    "#/inspection-detail"
    ],
    "sourceRef": "sources/SPEC.md#L296",
    "status": "doc-confirmed",
@@ -115,6 +132,10 @@
    "screens": [
     "Inspection_Detail",
     "Reason_Dialog"
+   ],
+   "routes": [
+    "#/inspection-detail",
+    "#/reason-dialog"
    ],
    "sourceRef": "sources/SPEC.md#L297",
    "status": "doc-confirmed",
@@ -138,6 +159,11 @@
     "Checklist_Overview",
     "Checklist_Detail",
     "Question_Edit"
+   ],
+   "routes": [
+    "#/checklist-overview",
+    "#/checklist-detail",
+    "#/question-edit"
    ],
    "sourceRef": "sources/SPEC.md#L306",
    "status": "doc-confirmed",

@@ -29,6 +29,11 @@
     "Sample_Edit",
     "Sample_Detail"
    ],
+   "routes": [
+    "#/inspection-detail",
+    "#/sample-edit",
+    "#/sample-detail"
+   ],
    "sourceRef": "sources/SPEC.md#L294",
    "status": "doc-confirmed",
    "openQuestions": [
@@ -54,6 +59,10 @@
    "screens": [
     "LabLog_Overview",
     "Sample_Detail"
+   ],
+   "routes": [
+    "#/lablog-overview",
+    "#/sample-detail"
    ],
    "sourceRef": "sources/SPEC.md#L295",
    "status": "doc-confirmed",

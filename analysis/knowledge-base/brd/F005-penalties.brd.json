@@ -28,6 +28,11 @@
     "Penalty_Detail",
     "Penalty_Edit"
    ],
+   "routes": [
+    "#/inspection-detail",
+    "#/penalty-detail",
+    "#/penalty-edit"
+   ],
    "sourceRef": "sources/SPEC.md#L303",
    "status": "doc-confirmed",
    "openQuestions": [
@@ -53,6 +58,11 @@
     "Penalty_Detail",
     "Reason_Dialog"
    ],
+   "routes": [
+    "#/penalty-overview",
+    "#/penalty-detail",
+    "#/reason-dialog"
+   ],
    "sourceRef": "sources/SPEC.md#L304",
    "status": "doc-confirmed",
    "openQuestions": []
@@ -73,6 +83,10 @@
    "screens": [
     "Penalty_Detail",
     "Penalty_Settle"
+   ],
+   "routes": [
+    "#/penalty-detail",
+    "#/penalty-settle"
    ],
    "sourceRef": "sources/SPEC.md#L305",
    "status": "doc-confirmed",

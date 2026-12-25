@@ -31,6 +31,11 @@
     "Establishment_Detail",
     "Establishment_Edit"
    ],
+   "routes": [
+    "#/establishment-overview",
+    "#/establishment-detail",
+    "#/establishment-edit"
+   ],
    "sourceRef": "sources/SPEC.md#L287",
    "status": "doc-confirmed",
    "openQuestions": []
@@ -51,6 +56,10 @@
    "screens": [
     "Establishment_Detail",
     "ContactLink_Add"
+   ],
+   "routes": [
+    "#/establishment-detail",
+    "#/contactlink-add"
    ],
    "sourceRef": "sources/SPEC.md#L288",
    "status": "doc-confirmed",
@@ -76,6 +85,10 @@
     "Conflict_Overview",
     "Conflict_Declare"
    ],
+   "routes": [
+    "#/conflict-overview",
+    "#/conflict-declare"
+   ],
    "sourceRef": "sources/SPEC.md#L291",
    "status": "doc-confirmed",
    "openQuestions": [
@@ -99,6 +112,10 @@
     "Conflict_Overview",
     "Reason_Dialog"
    ],
+   "routes": [
+    "#/conflict-overview",
+    "#/reason-dialog"
+   ],
    "sourceRef": "sources/SPEC.md#L292",
    "status": "doc-confirmed",
    "openQuestions": []
@@ -120,6 +137,10 @@
     "Administration",
     "Holiday_Add"
    ],
+   "routes": [
+    "#/administration",
+    "#/holiday-add"
+   ],
    "sourceRef": "sources/SPEC.md#L307",
    "status": "doc-confirmed",
    "openQuestions": []
@@ -140,6 +161,9 @@
    ],
    "screens": [
     "AuditTrail_Overview"
+   ],
+   "routes": [
+    "#/audittrail-overview"
    ],
    "sourceRef": "sources/SPEC.md#L309",
    "status": "doc-confirmed",

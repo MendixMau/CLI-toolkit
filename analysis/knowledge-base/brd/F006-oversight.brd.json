@@ -29,6 +29,9 @@
    "screens": [
     "Dashboard"
    ],
+   "routes": [
+    "#/dashboard"
+   ],
    "sourceRef": "sources/SPEC.md#L286",
    "status": "doc-confirmed",
    "openQuestions": []
@@ -51,6 +54,10 @@
     "MyEstablishments",
     "Inspection_Detail"
    ],
+   "routes": [
+    "#/myestablishments",
+    "#/inspection-detail"
+   ],
    "sourceRef": "sources/SPEC.md#L298",
    "status": "doc-confirmed",
    "openQuestions": []
@@ -71,6 +78,9 @@
    ],
    "screens": [
     "DailyProcessing"
+   ],
+   "routes": [
+    "#/dailyprocessing"
    ],
    "sourceRef": "sources/SPEC.md#L308",
    "status": "doc-confirmed",
@@ -95,6 +105,9 @@
    ],
    "screens": [
     "Inspection_Overview"
+   ],
+   "routes": [
+    "#/inspection-overview"
    ],
    "sourceRef": "sources/SPEC.md#L310",
    "status": "doc-confirmed",
