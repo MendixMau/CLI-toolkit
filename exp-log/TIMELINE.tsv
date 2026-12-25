@@ -9,3 +9,6 @@ start	end	step	note
 2026-12-25T21:22:35Z	2026-12-25T21:24:39Z	rows r01 r02 r06	scaffold, both domains with access; check gate
 2026-12-25T21:22:35Z	2026-12-25T21:42:29Z	rows r03-r25	Core, Inspections, Oversight: flows, pages, demo data; check gate PASS
 2026-12-25T21:42:38Z	2026-12-25T21:53:23Z	run contract	start.sh, stop.sh, first READY
+2026-12-25T21:38:00Z	2026-12-25T22:37:11Z	journeys, runs 1 and 2	first run 24 PASS 8 FAIL 2 SKIPPED (test side); second run 43 PASS, 2 FAIL, stopped by hand before T-15, T-17, T-21 finished
+2026-12-25T22:12:00Z	2026-12-25T22:37:11Z	review: logic against the spec	independent reader: 4 defects, all fixed (wrong value type in one event stays open)
+2026-12-25T22:18:00Z	2026-12-25T22:37:11Z	fixes f07 to f10	review fixes, refresh, page addresses, dates

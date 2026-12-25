@@ -1,8 +1,15 @@
 time	step	fault	severity	commit-that-fixed-it
-2026-12-25T21:45:26Z	first look	Page body wider than the screen at 1024 and narrow at 1440	medium	pending
-2026-12-25T21:45:26Z	first look	Filter drop-downs show Select instead of what they filter	minor	pending
-2026-12-25T21:45:26Z	first look	Scores shown as 39.80 in place of 39.8	minor	pending
-2026-12-25T21:45:26Z	first look	Empty facts show nothing under their label	minor	pending
-2026-12-25T21:49:26Z	run contract	Packaged app did not start: a leftover constants setting hid the app constants	serious	pending
-2026-12-25T21:53:37Z	look	Date inputs used the ambiguous format 1/2/2027	medium	pending
-2026-12-25T22:09:49Z	spec walk	Auditors could not read the settings and holidays (BR-03: everything, read only)	medium	pending
+2026-12-25T21:45:26Z	first look	Page body wider than the screen at 1024 and narrow at 1440	medium	4f66f61
+2026-12-25T21:45:26Z	first look	Filter drop-downs show Select instead of what they filter	minor	4f66f61
+2026-12-25T21:45:26Z	first look	Scores shown as 39.80 in place of 39.8	minor	4f66f61
+2026-12-25T21:45:26Z	first look	Empty facts show nothing under their label	minor	not fixed (blank value under the label)
+2026-12-25T21:49:26Z	run contract	Packaged app did not start: a leftover constants setting hid the app constants	serious	4f66f61
+2026-12-25T21:53:37Z	look	Date inputs used the ambiguous format 1/2/2027	medium	b542db4
+2026-12-25T22:09:49Z	spec walk	Auditors could not read the settings and holidays (BR-03: everything, read only)	medium	b542db4
+2026-12-25T22:37:11Z	spec review	Cancelling an inspection while its sample was being handed in cancelled a sample the laboratory had accepted	serious	b542db4
+2026-12-25T22:37:11Z	spec review	After a stop during the first hand-in the same sample got a second request id	medium	b542db4
+2026-12-25T22:37:11Z	spec review	Administrators could read laboratory results in the detail of the log	medium	b542db4
+2026-12-25T22:37:11Z	spec review	One event with an over-long value could block all later results	medium	b542db4
+2026-12-25T22:37:11Z	journey T-14	Ask for more time stayed on the page after the request was made; the establishment page was stale in the same way after planning	medium	b542db4
+2026-12-25T22:37:11Z	race T-16	Reloading a detail page went to another page; the menu marked the wrong item	medium	b542db4
+2026-12-25T22:37:11Z	look	Dates broke over two lines in the lists	minor	b542db4

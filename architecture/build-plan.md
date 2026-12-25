@@ -102,7 +102,7 @@ claims:
 claims:
   F001/useCases/0/postconditions/0
   F001/useCases/0/* (15)
-  F001/useCases/1/postconditions/0
+  F001/useCases/1/postconditions/0 (guard: Core.SUB_ContactLink_Save refuses a second link)
   F001/useCases/1/* (12)
   F001/businessRules/7/* (3)
   F001/businessRules/8/* (3)
@@ -203,7 +203,7 @@ claims:
 claims:
   F002/useCases/2/postconditions/0
   F002/useCases/2/* (12)
-  F002/useCases/3/postconditions/0
+  F002/useCases/3/postconditions/0 (guard: Inspections.SUB_Inspection_Submit locks and refuses a state other than In progress)
   F002/useCases/3/* (10)
   F002/businessRules/3/* (3)
   F002/businessRules/5/* (3)
@@ -252,7 +252,7 @@ claims:
 - guard: `Core.SUB_Lock` and a fresh read in every flow of this row; concurrent
 
 claims:
-  F003/useCases/1/postconditions/0
+  F003/useCases/1/postconditions/0 (guard: Inspections.SUB_Lab_ProcessEvent keeps every event id and refuses a second result)
   F003/useCases/1/* (16)
   F003/businessRules/4/* (3)
   F003/businessRules/5/* (3)
@@ -355,7 +355,7 @@ claims:
 - acceptance: Only linked establishments with Approved or Closed results and Approved, Late or Settled penalties are shown
 
 claims:
-  F006/useCases/1/postconditions/0
+  F006/useCases/1/postconditions/0 (guard: entity access rules of the business contact, by Core.ContactLink)
   F006/useCases/1/* (15)
   F006/pages/0/* (4)
   F006/pages/1/* (4)
@@ -369,7 +369,7 @@ claims:
 - acceptance: A UTF-8 file with the thirteen columns of BR-46 holds only the rows the user may see
 
 claims:
-  F006/useCases/3/postconditions/0
+  F006/useCases/3/postconditions/0 (guard: the export retrieves through the same access rules as the list)
   F006/useCases/3/* (14)
   F006/businessRules/6/* (3)
   F006/businessRules/7/* (3)

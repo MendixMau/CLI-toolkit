@@ -61,8 +61,11 @@ Postcondition claims: bound
 
 Feedback and change requests, one row each, written BEFORE any edit (`skills/change-intake.md`). Status: open → refined → agreed → applied → proven, or rejected (reason); Closed-by cites the commit, journey or test. Escape a `|` inside the ask as `\|`.
 
+Wireframes frozen: 7941d67
+
 | CR | Date | Source | Verbatim ask | Class | Size | Entry artifact | Status | Closed-by |
 |---|---|---|---|---|---|---|---|---|
+| CR-1 | 2026-12-25 | auto-mode, found while building (SPEC BR-03, BR-49; no person asked) | Give the business contact and the auditor their own read-only screens (Action_Contact, Penalty_Contact, Inspection_Result, Settings_View), draw the export popup, and correct columns and buttons on 13 pages to what SPEC says | requirement gap | S | design/wireframes | applied | b542db4 |
 
 ## Open questions
 
