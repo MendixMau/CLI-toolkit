@@ -155,10 +155,11 @@ body:has(.sp-at-start-legal) .region-sidebar .mx-navigationtree:not(:has(a.activ
   .widget-datagrid .widget-datagrid-grid.table { display: block !important; min-width: 0 !important; width: 100% !important; }
   .widget-datagrid .widget-datagrid-grid-head { display: none !important; }
   .widget-datagrid .widget-datagrid-grid-body { display: block !important; }
-  .widget-datagrid .widget-datagrid-grid-body .tr { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 4px 8px; padding: 12px 8px; border-bottom: 1px solid var(--mxt-line); background: #fff; }
+  .widget-datagrid .widget-datagrid-grid-body .tr { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0; padding: 8px 0; border-bottom: 1px solid var(--mxt-line); background: #fff; }
   .widget-datagrid .widget-datagrid-grid-body .td { display: block !important; border: 0 !important; padding: 4px 8px !important; min-height: 0; text-align: left !important; background: transparent; overflow-wrap: anywhere; }
   .widget-datagrid .widget-datagrid-grid-body .td.align-column-right { justify-content: flex-start; }
   .widget-datagrid .td.sp-rowbuttons { display: flex !important; }
+  .widget-datagrid .widget-datagrid-paging-bottom:empty, .widget-datagrid .widget-datagrid-footer:not(:has(button)) { display: none; }
   .widget-datagrid .td.sp-c::before { display: block; color: var(--mxt-muted); font-size: 13px; line-height: 1.4; }
   .widget-datagrid .td.sp-l-activated-by::before { content: "Activated by"; }
   .widget-datagrid .td.sp-l-activated-on::before { content: "Activated on"; }
@@ -206,3 +207,5 @@ body:has(.sp-at-start-legal) .region-sidebar .mx-navigationtree:not(:has(a.activ
   .widget-datagrid .td.sp-l-user-name::before { content: "User name"; }
   .widget-datagrid .td.sp-l-version::before { content: "Version"; }
 }
+
+.sp-brand { font-size: 28px; font-weight: 700; color: var(--mxt-primary-dark, #0f4152); margin: 8px 0 0; }
