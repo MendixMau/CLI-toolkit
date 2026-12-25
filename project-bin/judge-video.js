@@ -95,10 +95,18 @@ function notYet(root, scriptFile) {
   const rd = f => { try { return fs.readFileSync(f, 'utf8'); } catch (e) { return ''; } }, reg = rd(path.join(root, 'PROJECT.md'));
   if (!fs.existsSync(path.join(root, 'bin', 'mendix-gate.sh')) || (/^\W*(Build type|Entry mode):\W*poc\b/im.test(reg) && !/^\W*Build type:.*\bfull\b/im.test(reg))) return '';
   const lines = rd(path.join(root, 'docs/progress/STAGE6-CLOSE.md')).split(/\r?\n/).filter(l => /^\s*([-*]\s*)?pre-judge\s*:/.test(l));
-  // The app this line judged is the app in the working tree: same path rule as gate-check.sh app_moved().
-  const moved = sha => { let out; try { out = execFileSync('git', ['-C', root, 'diff', '--name-only', '--relative', sha, '--'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 28 }); }
+  // The app this line judged is the app in the working tree: same path rule as gate-check.sh app_moved(). A later app commit is
+  // accepted when a "re-run:" line names it as its fix and the last such line's commit is this app; gate-check 6 judges the lines.
+  const isApp = x => !/^(docs|design|tests|architecture|analysis)\//.test(x) && /\.mpr$|(^|\/)(mprcontents|theme|themesource|javasource|javascriptsource|widgets|userlib|resources)\//.test(x);
+  const reruns = rd(path.join(root, 'docs/progress/STAGE6-CLOSE.md')).split(/\r?\n/)
+    .map(l => l.match(/^\s*(?:[-*]\s*)?re-run\s*:\s*full [0-9a-f]{7,40}, fix ((?:[0-9a-f]{7,40}[ ,+]+)+)\((?:local|shared): .+\), ran .+, commit ([0-9a-f]{7,40})\b/)).filter(Boolean);
+  const named = sha => { let c = ''; const fixes = reruns.flatMap(m => m[1].match(/[0-9a-f]{7,40}/g));
+    try { return execFileSync('git', ['-C', root, 'log', '--format=@%H', '--name-only', '--relative', sha + '..HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 28 })
+      .split('\n').every(x => { if (x[0] === '@') { c = x.slice(1); return true; } return !isApp(x) || fixes.some(f => c.startsWith(f)); }); } catch (e) { return false; } };
+  const moved = (sha, last) => { let out; try { out = execFileSync('git', ['-C', root, 'diff', '--name-only', '--relative', sha, '--'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 28 }); }
     catch (e) { return `its commit ${sha} is not in this repository (a shallow clone? git fetch --unshallow)`; }
-    const f = out.split('\n').find(x => !/^(docs|design|tests|architecture|analysis)\//.test(x) && /\.mpr$|(^|\/)(mprcontents|theme|themesource|javasource|javascriptsource|widgets|userlib|resources)\//.test(x));
+    const f = out.split('\n').find(isApp);
+    if (f && !last && reruns.length && !moved(reruns[reruns.length - 1][2], true) && named(sha)) return '';
     return f ? `the app was rebuilt since its commit ${sha} (${f}): run the pre-judge gate again` : ''; };
   let stale = '';
   const passed = l => { const m = l.match(/works (\d+) of (\d+), ui (\d+) of (\d+), testing (\d+) of (\d+), 0 P1, commit ([0-9a-f]{7,40})\b/);

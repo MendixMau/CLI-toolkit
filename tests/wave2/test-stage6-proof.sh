@@ -427,6 +427,68 @@ echo changed > "$d/app/App.mpr"; g "$d" commit -qam fix; setpj "$d" "pre-judge: 
 verdict "$d"; expect "10i app changed since the coverage report: fails" 1 'the app changed after the demo-coverage.txt VALID AT commit'
 }
 
+# Targeted re-runs (build-judge.md "The release chain runs once"): the captured close of a real build (fixtures/stage6-rerun/CAPTURE.md).
+# Its full run is on $A (02:23:47), T-134 was red, the fix is $B (03:13:11) with T-132 to T-138 run again. TZ: GATE-LOG.tsv is in UTC.
+at() { local d="$1" t="2026-12-25T$2Z"; shift 2; GIT_AUTHOR_DATE="$t" GIT_COMMITTER_DATE="$t" g "$d" "$@"; }
+appfix() { echo "$3" > "$1/app/App.mpr"; at "$1" "$2" commit -qam "$3"; g "$1" rev-parse --short HEAD; }
+rrun() { "$PY" - "$1/tests/results.jsonl" "$2" "$3" "$4" "${5:-}" <<'PYEOF'
+import json, sys
+f, t, run, ids, red = sys.argv[1:6]
+with open(f, "a") as o:
+    for i in ids.split():
+        o.write(json.dumps({"t": "2026-12-25T%s.000Z" % t, "run": run, "id": i, "status": "FAIL" if i in red.split() else "PASS"}) + "\n")
+PYEOF
+}
+rr() {  # rr <name>: sets d, A, B
+  local x="$MC/../stage6-rerun" f; d="$(mk "$1")"; export TZ=UTC0
+  for f in GATE-LOG.tsv TEST-PLAN.md; do cp "$x/$f" "$d/docs/progress/"; done
+  A="$(appfix "$d" 02:23:47 "faults of the review")"; B="$(appfix "$d" 03:13:11 "words for two empty lists")"
+  sed "s/commit bbaf15e5/commit $A/" "$x/STAGE6-CLOSE.md" > "$d/docs/progress/STAGE6-CLOSE.md"
+  sed "s/VALID AT ec2e9ee9/VALID AT $A/" "$x/demo-coverage.txt" > "$d/docs/progress/demo-coverage.txt"
+  : > "$d/tests/results.jsonl"; rrun "$d" 02:40:00 full "$(sed -n 's/^| \(T-[0-9]*\) .*/\1/p' "$x/TEST-PLAN.md" | tr '\n' ' ')" T-134
+  rrun "$d" 03:10:00 again "T-132 T-133 T-134 T-135 T-136 T-137 T-138"
+}
+rl() { printf '%s\n' "$2" >> "$1/docs/progress/STAGE6-CLOSE.md"; }
+RAN="ran T-132, T-133, T-134, T-135, T-136, T-137, T-138, LOOK of the two lists"
+
+case_rerun() {
+rr rerun; cp -Rp "$d" "$d.free"; cp -Rp "$d" "$d.red"
+verdict "$d"; expect "12a control: one fix after the full run and no re-run line: fails as before" 1 'older than the last model change'
+rl "$d" "re-run: full $A, fix $B (local: words of two empty lists), $RAN, commit $B"
+verdict "$d"; expect "12a the fix named with what it touches run again: the full run and the pre-judge still count" 0 'pre-judge gate passed'
+rl "$d.free" "- re-run: full suite after the last fix"; verdict "$d.free"; expect "12b free text that starts with re-run: is read as before" 1 'older than the last model change'
+grep -v '"again"' "$d.red/tests/results.jsonl" > "$d.red/x"; mv "$d.red/x" "$d.red/tests/results.jsonl"
+rl "$d.red" "re-run: full $A, fix $B (local: words of two empty lists), ran LOOK of the two lists, commit $B"
+verdict "$d.red"; expect "12c an id red in the full run and not run again: fails" 1 'T-134: last run is FAIL'
+}
+
+case_rerunstale() {
+rr rerunstale; cp -Rp "$d" "$d.app"
+rl "$d" "re-run: full $A, fix $B (local: words of two empty lists), $RAN, T-101, commit $B"
+verdict "$d"; expect "12d an id the line names but whose run is older than the fix: fails" 1 'T-101: last PASS is older than the last model change'
+rl "$d.app" "re-run: full $A, fix $B (local: words of two empty lists), $RAN, commit $B"
+echo open > "$d.app/app/App.mpr"; verdict "$d.app"; expect "12e an app change not committed: fails" 1 'the app changed after the last re-run line commit'
+C="$(appfix "$d.app" 03:30:00 "one more fix")"; verdict "$d.app"; expect "12e a later app commit on no line: fails" 1 'the app changed after the last re-run line commit'
+printf '2026-12-25 03:29:00\tReader\tbuild\tPASS\t60\n' >> "$d.app/docs/progress/GATE-LOG.tsv"
+rl "$d.app" "re-run: full $A, fix $C (local: a label), ran T-101, commit $C"
+verdict "$d.app"; expect "12f second round, its test not run yet: fails" 1 'T-101: last PASS is older than the last model change'
+rrun "$d.app" 03:40:00 third T-101; verdict "$d.app"; expect "12f run: passes, the first round's ids are not owed again" 0 'pre-judge gate passed'
+grep -v "fix $B" "$d.app/docs/progress/STAGE6-CLOSE.md" > "$d.app/x"; mv "$d.app/x" "$d.app/docs/progress/STAGE6-CLOSE.md"
+verdict "$d.app"; expect "12g one of two fixes on no line: fails and names it" 1 "stand on no re-run line in docs/progress/STAGE6-CLOSE.md: $B"
+}
+
+case_rerunform() {
+rr rerunform; cp "$d/docs/progress/STAGE6-CLOSE.md" "$d/close"
+form() { cp "$d/close" "$d/docs/progress/STAGE6-CLOSE.md"; rl "$d" "$2"; verdict "$d"; expect "$1" "$3" "$4"; }
+form "12h no fix named: fails, shows the form" "re-run: full $A, ran T-134, commit $B" 1 "not 're-run: full <sha>, fix <sha>"
+form "12h a shared fix without what depends on it: fails" "re-run: full $A, fix $B (shared: theme), $RAN, commit $B" 1 'a fix in shared code names what depends on it and why'
+form "12h a shared fix with it: passes" "re-run: full $A, fix $B (shared: theme -> the two lists, the only pages with these rules), $RAN, commit $B" 0 'pre-judge gate passed'
+form "12h a range of ids: fails" "re-run: full $A, fix $B (local: words), ran T-132 to T-138, commit $B" 1 'one by one, not as a range'
+form "12h nothing run again: fails" "re-run: full $A, fix $B (local: words), ran nothing, commit $B" 1 'it names no test id'
+form "12h run on a commit without the fix: fails" "re-run: full $A, fix $B (local: words), $RAN, commit $A" 1 "commit $A does not hold the fix $B"
+form "12h an unknown commit: fails" "re-run: full 1a2b3c4, fix $B (local: words), $RAN, commit $B" 1 'the re-run line commit 1a2b3c4 is not in this repository'
+}
+
 # --- run every case_* function, a few at a time ---
 # One gate run is about 330 process starts: 0.7 s on Linux, 10 s on Git Bash. Run one after the other, the cases took 16-21
 # minutes of the Windows smoke job's 45 (2026-12-23). Each case has its own project directory and shares nothing, so

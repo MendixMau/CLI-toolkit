@@ -49,7 +49,8 @@ BRD it printed exactly the line the judge's round-2 P1 came from.
 
 ## Stage 6: run the pack
 
-Order, on the final build (after the journeys, before the final unhappy pass):
+Order, on the final build (after the journeys, before the final unhappy pass). Once in full; after a later fix again only when it
+changed a write action, an invariant or its access (`build-judge.md` § "The release chain runs once"):
 
 1. `bin/mendix-gate.sh build release --keep` (or the local build) → `bin/integrity-plan.sh <project> --package
    <app.zip>`. It reads the package's `model/operations.json` and page bundles: every microflow a button can call,

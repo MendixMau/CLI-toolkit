@@ -11,7 +11,8 @@ steps in a short script on `tests/lib.js` (Playwright Node API, `:visible` locat
 even then only the fact-fetching part (snapshot + click + observe) ever could — the verdict on an
 ambiguous case stays a judgement call, made here, not automated.
 **Runs after** the module's happy-path journey is green — same ordering rule as `monkey-test.md`:
-sweeping a broken page reports the breakage as "no effect" and buries the real finding.
+sweeping a broken page reports the breakage as "no effect" and buries the real finding. In Stage 6 once in full;
+after a fix only the changed pages.
 
 ---
 
