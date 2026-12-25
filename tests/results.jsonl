@@ -174,3 +174,17 @@
 {"t":"2026-12-25T22:43:34.979Z","run":"2026-12-25T22:37:17.695Z","id":"T-14","status":"FAIL","scenario":"harness","step":"crash"}
 {"t":"2026-12-25T22:43:40.424Z","run":"2026-12-25T22:37:17.695Z","id":"T-17","status":"PASS","scenario":"SafePlate","step":"rows of inspectors"}
 {"t":"2026-12-25T22:43:40.487Z","run":"2026-12-25T22:37:17.695Z","id":"T-19","status":"PASS","scenario":"SafePlate","step":"results at phone width"}
+{"t":"2026-12-25T22:44:01.391Z","run":"2026-12-25T22:37:17.695Z","id":"T-17","status":"PASS","scenario":"SafePlate","step":"rows of team leads"}
+{"t":"2026-12-25T22:44:13.215Z","run":"2026-12-25T22:37:17.695Z","id":"T-09","status":"PASS","scenario":"SafePlate","step":"Q1: 75.9, C because it is Critical"}
+{"t":"2026-12-25T22:44:25.486Z","run":"2026-12-25T22:37:17.695Z","id":"T-17","status":"PASS","scenario":"SafePlate","step":"rows of legal officers and auditors"}
+{"t":"2026-12-25T22:44:39.920Z","run":"2026-12-25T22:37:17.695Z","id":"T-17","status":"PASS","scenario":"SafePlate","step":"menus per role"}
+{"t":"2026-12-25T22:44:44.748Z","run":"2026-12-25T22:37:17.695Z","id":"T-17","status":"PASS","scenario":"SafePlate","step":"the page of another role does not open by address"}
+{"t":"2026-12-25T22:44:56.604Z","run":"2026-12-25T22:37:17.695Z","id":"T-09","status":"PASS","scenario":"SafePlate","step":"demo result 45.8 and D"}
+{"t":"2026-12-25T22:45:01.674Z","run":"2026-12-25T22:37:17.695Z","id":"T-21","status":"PASS","scenario":"SafePlate","step":"columns, values, quoting, formula sign"}
+{"t":"2026-12-25T22:45:05.970Z","run":"2026-12-25T22:37:17.695Z","id":"T-19","status":"PASS","scenario":"SafePlate","step":"a contact without links"}
+{"t":"2026-12-25T22:45:07.100Z","run":"2026-12-25T22:37:17.695Z","id":"T-21","status":"PASS","scenario":"SafePlate","step":"range, both ends included"}
+{"t":"2026-12-25T22:45:37.691Z","run":"2026-12-25T22:45:26.760Z","id":"T-20","status":"PASS","scenario":"SafePlate","step":"today on the demo data, and again"}
+{"t":"2026-12-25T22:45:51.322Z","run":"2026-12-25T22:45:26.760Z","id":"T-20","status":"PASS","scenario":"SafePlate","step":"surcharge and planned inspection"}
+{"t":"2026-12-25T22:45:57.176Z","run":"2026-12-25T22:45:26.760Z","id":"T-20","status":"PASS","scenario":"SafePlate","step":"a date ahead, over a month and a year boundary"}
+{"t":"2026-12-25T22:46:05.136Z","run":"2026-12-25T22:45:26.760Z","id":"T-06","status":"PASS","scenario":"SafePlate","step":"draft: rules for questions"}
+{"t":"2026-12-25T22:46:14.731Z","run":"2026-12-25T22:45:26.760Z","id":"T-06","status":"PASS","scenario":"SafePlate","step":"another administrator activates"}

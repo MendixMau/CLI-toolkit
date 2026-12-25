@@ -53,6 +53,7 @@ Postcondition claims: bound
 | 3 | ✋ Laboratory link is real, tested against the supplied mock | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-25T21:17:43Z; rejected: a stub. Cost if wrong: none |
 | 3 | ✋ Look: calm enterprise, deep teal, colour only for state, strip with state, deadline and next step on every detail page | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-25T21:17:43Z; rejected: Atlas defaults. Cost if wrong: theme file only |
 | 3 | ✋ Runtime: database built into the runtime, one time zone UTC | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-25T21:17:43Z; rejected: PostgreSQL started by the script. Cost if wrong: start script only |
+| 3 | ✋ Wireframes signed off again after the prototype look (0 P1, 8 P2 open on the drawings) | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-25T22:52:00Z; rejected: keeping the first set, which lacked five controls. Cost if wrong: drawings only |
 | 4 | ✋ Build plan accepted: 19 BUILD rows for 25 use cases, done = every postcondition holds in its journey | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-25T21:19:51Z; rejected: one row per page. Cost if wrong: plan order |
 | 4 | ✋ Environment: one local runtime started by run/start.sh, no other target | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-25T21:19:51Z; rejected: a cloud node. Cost if wrong: start script |
 | 4 | ✋ No StyleGallery module in the plan; the design system page and theme classes are the reference | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-25T21:19:51Z; rejected: a gallery module. Cost if wrong: one module |
@@ -61,12 +62,14 @@ Postcondition claims: bound
 
 Feedback and change requests, one row each, written BEFORE any edit (`skills/change-intake.md`). Status: open → refined → agreed → applied → proven, or rejected (reason); Closed-by cites the commit, journey or test. Escape a `|` inside the ask as `\|`.
 
-Wireframes frozen: 7941d67
+Wireframes frozen: d3fa307
+
+The first sign-off of the wireframes (7941d67) was given before the prototype look that the process asks for. It was given again by auto-mode after that look, on the corrected set d3fa307; CR-1 and CR-2 below say what changed between the two. No person has confirmed either.
 
 | CR | Date | Source | Verbatim ask | Class | Size | Entry artifact | Status | Closed-by |
 |---|---|---|---|---|---|---|---|---|
 | CR-1 | 2026-12-25 | auto-mode, found while building (SPEC BR-03, BR-49; no person asked) | Give the business contact and the auditor their own read-only screens (Action_Contact, Penalty_Contact, Inspection_Result, Settings_View), draw the export popup, and correct columns and buttons on 13 pages to what SPEC says | requirement gap | S | design/wireframes | applied | b542db4 |
-| CR-2 | 2026-12-25 | independent prototype look (auto-mode, no person asked) | Draw the buttons each state offers, Remove on contacts, holidays and questions, column labels on a phone, record numbers in the titles; the app already had these controls | design defect | S | design/wireframes | applied | this commit |
+| CR-2 | 2026-12-25 | independent prototype look (auto-mode, no person asked) | Draw the buttons each state offers, Remove on contacts, holidays and questions, column labels on a phone, record numbers in the titles; the app already had these controls | design defect | S | design/wireframes | applied | d3fa307 |
 
 ## Open questions
 

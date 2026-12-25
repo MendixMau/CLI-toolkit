@@ -283,3 +283,29 @@
 {"t":"2026-12-25T22:43:40.424Z","row":"T-17","scenario":"SafePlate","step":"rows of inspectors","result":"PASS","evidence":"","defect":""}
 {"t":"2026-12-25T22:43:40.487Z","row":"T-19","scenario":"SafePlate","step":"results at phone width","result":"PASS","evidence":"","defect":""}
 {"t":"2026-12-25T22:43:41.594Z","note":"session budget 5 reached: signing out idle contact.petra to sign in lead.amara"}
+{"t":"2026-12-25T22:44:01.151Z","note":"Login refused: licence session cap (HTTP 560; runtime log \"Maximum number of sessions exceeded!\"); 3 open here, the rest are other clients or leaks; waited 60 s, retry once","user":"contact.quinn"}
+{"t":"2026-12-25T22:44:01.391Z","row":"T-17","scenario":"SafePlate","step":"rows of team leads","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-25T22:44:13.215Z","row":"T-09","scenario":"SafePlate","step":"Q1: 75.9, C because it is Critical","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-25T22:44:13.216Z","note":"session budget 5 reached: signing out idle auditor.selma to sign in lead.amara"}
+{"t":"2026-12-25T22:44:25.486Z","row":"T-17","scenario":"SafePlate","step":"rows of legal officers and auditors","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-25T22:44:36.286Z","note":"session budget 5 reached: signing out idle lead.celia to sign in inspector.ravi"}
+{"t":"2026-12-25T22:44:39.920Z","row":"T-17","scenario":"SafePlate","step":"menus per role","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-25T22:44:44.748Z","row":"T-17","scenario":"SafePlate","step":"the page of another role does not open by address","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-25T22:44:44.748Z","note":"journey-time","id":"T-17","ms":85414,"lane":"L2","kept":true}
+{"t":"2026-12-25T22:44:56.604Z","row":"T-09","scenario":"SafePlate","step":"demo result 45.8 and D","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-25T22:44:56.604Z","note":"journey-time","id":"T-09","ms":164473,"lane":"L3","kept":true}
+{"t":"2026-12-25T22:45:01.674Z","row":"T-21","scenario":"SafePlate","step":"columns, values, quoting, formula sign","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-25T22:45:05.970Z","row":"T-19","scenario":"SafePlate","step":"a contact without links","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-25T22:45:05.970Z","note":"journey-time","id":"T-19","ms":90991,"lane":"L1","kept":true}
+{"t":"2026-12-25T22:45:07.100Z","row":"T-21","scenario":"SafePlate","step":"range, both ends included","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-25T22:45:07.101Z","note":"journey-time","id":"T-21","ms":22353,"lane":"L2","kept":true}
+{"t":"2026-12-25T22:45:08.914Z","note":"journeys-run done","wall_ms":471015,"pass":45,"fail":2,"skipped":0,"peak_sessions":5,"budget":5}
+{"t":"2026-12-25T22:45:26.875Z","note":"journeys-run","lanes":[],"tail":["T-20,T-06"],"budget":5,"mode":"tabs"}
+{"t":"2026-12-25T22:45:37.691Z","row":"T-20","scenario":"SafePlate","step":"today on the demo data, and again","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-25T22:45:51.322Z","row":"T-20","scenario":"SafePlate","step":"surcharge and planned inspection","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-25T22:45:57.176Z","row":"T-20","scenario":"SafePlate","step":"a date ahead, over a month and a year boundary","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-25T22:45:57.176Z","note":"journey-time","id":"T-20","ms":30135,"lane":"T1","kept":true}
+{"t":"2026-12-25T22:46:05.136Z","row":"T-06","scenario":"SafePlate","step":"draft: rules for questions","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-25T22:46:14.731Z","row":"T-06","scenario":"SafePlate","step":"another administrator activates","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-25T22:46:14.731Z","note":"journey-time","id":"T-06","ms":17554,"lane":"T1","kept":true}
+{"t":"2026-12-25T22:46:16.522Z","note":"journeys-run done","wall_ms":49559,"pass":5,"fail":0,"skipped":0,"peak_sessions":3,"budget":5}
