@@ -2793,7 +2793,9 @@ PYEOF
 # P2), nothing here read its report, and the app was released with it. A finding stops counting when a newer report no longer
 # has it; when STAGE6-CLOSE.md has "judge J-01 (<judged commit>): fixed, T-nn" (stage6_proof_check then wants T-nn green on the
 # final build); or when a person's CONFIRMED row in PROJECT.md names J-01 and the judged commit. The commit is asked for
-# because every judge round numbers its findings from J-01 again.
+# because every judge round numbers its findings from J-01 again. A report that cannot be read, or has no `judged` date, FAILs
+# even beside a good one: which is newest is then unknown, and an older clean report must not hide it.
+# LIMIT: a multi-app project's reports under apps/<App>/docs/ are not read; run its judge gate by eye.
 stage6_judge_check() {
   local py; ls "$PROJECT_DIR"/docs/judge*/judge.json >/dev/null 2>&1 || return 0
   . "$TOOLKIT_DIR/bin/lib/portable.sh"
@@ -2813,17 +2815,23 @@ def order(p):
         j = None
     judged = str(j.get("judged") or "") if isinstance(j, dict) else ""
     return (judged[:10], int(m.group(1) or 0) if m else 0, judged), p, j
-_, path, j = max((order(p) for p in glob.glob(os.path.join(docs, "judge*", "judge.json"))), key=lambda x: x[0])
-name = "docs/" + os.path.relpath(path, docs).replace(os.sep, "/")
-if not isinstance(j, dict) or not isinstance(j.get("findings"), list):
-    print("FAIL|%s cannot be read as a judge report (no findings list): run 'node bin/judge-report.js %s', it names the fault" % (name, name))
-    sys.exit(0)
+def short(p):
+    return "docs/" + os.path.relpath(p, docs).replace(os.sep, "/")
+reports = [order(p) for p in sorted(glob.glob(os.path.join(docs, "judge*", "judge.json")))]
+for _, p, j in reports:
+    why = ("no findings list" if not isinstance(j, dict) or not isinstance(j.get("findings"), list)
+           else "" if re.match(r"\d{4}-\d\d-\d\d", str(j.get("judged") or "")) else "no 'judged' date (YYYY-MM-DD)")
+    if why:
+        print("FAIL|%s cannot be read as a judge report (%s), so the newest report is not known: repair it, or remove it if a later round replaced it" % (short(p), why))
+        sys.exit(0)
+_, path, j = max(reports, key=lambda x: x[0])
+name = short(path)
 sha = str(j.get("commit") or "")[:7]
 def named(fid, line):
     return re.search(r"\b%s\b" % re.escape(fid), line) and (not sha or sha in line)
 def closed(fid):
     fixed = any(re.match(r"\s*(?:[-*]\s*)?judge\s", l) and named(fid, l) and re.search(r"\bfixed\b.*\bT-\d+\b", l) for l in rd(close).splitlines())
-    return fixed or any(named(fid, l) and "CONFIRMED" in l and "auto-mode" not in l for l in rd(register).splitlines())
+    return fixed or any(named(fid, l) and "CONFIRMED" in l and not re.search(r"consentBy:\s*auto-mode", l) for l in rd(register).splitlines())
 left = [f for f in j["findings"] if isinstance(f, dict) and (f.get("severity") == "P1" or (f.get("severity") == "P2" and f.get("aspect") == "security"))
         and not closed(str(f.get("id")))]
 if left:

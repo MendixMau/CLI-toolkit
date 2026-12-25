@@ -402,9 +402,18 @@ cp "$d/close" "$C"; printf 'judge J-01 (dd0b9ac): fixed, T-02\n' >> "$C"; verdic
 cp "$d/close" "$C"
 printf '\n| 6 | J-01 of 045000b accepted for the pilot | CONFIRMED | consentBy: the owner |\n' >> "$d/PROJECT.md"; verdict "$d"; expect "11e accepted by a person in the register: passes" 0 'pre-judge gate passed'
 cp "$d/reg" "$d/PROJECT.md"; printf '\n| 6 | J-01 of 045000b accepted | ASSUMED | consentBy: auto-mode |\n' >> "$d/PROJECT.md"; verdict "$d"; expect "11e accepted by auto mode: still open" 1 'J-01 P2 security'
+REG="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/bin/register.sh"; cp "$d/reg" "$d/PROJECT.md"
+printf '\n## Decisions\n\n| Stage | Decision | Status | Notes |\n|---|---|---|---|\n' >> "$d/PROJECT.md"   # init-project.sh's table
+bash "$REG" add "$d" --stage 6 --decision "J-01 of 045000b accepted for the pilot" --assumed --rejected "fix first" >/dev/null || bad "11e register.sh add"
+verdict "$d"; expect "11e register.sh, assumed by auto mode: still open" 1 'J-01 P2 security'
+bash "$REG" confirm "$d" "J-01 of 045000b" --by "Ada Example" >/dev/null || bad "11e register.sh confirm"
+grep -q 'CONFIRMED.*was ASSUMED by auto-mode' "$d/PROJECT.md" || bad "11e register.sh confirm keeps the auto-mode stamp (the case under test)"
+verdict "$d"; expect "11e the same row after register.sh confirm by a person: passes" 0 'pre-judge gate passed'
 cp "$d/reg" "$d/PROJECT.md"
 mkdir -p "$d/docs/judge2"; cp "$JF/pvn-complex.judge.json" "$d/docs/judge2/judge.json"; verdict "$d"; expect "11f an older report in docs/judge2 does not replace the newest judged one" 1 'J-01 P2 security'
 cp "$JF/prlean2-judge4.judge.json" "$J/judge.json"; verdict "$d"; expect "11f the newest judged report counts, an older one with a P1 does not" 0 'pre-judge gate passed'
+echo '{' > "$d/docs/judge2/judge.json"; cp "$JF/pvn-complex.judge.json" "$J/judge.json"; verdict "$d"; expect "11g a broken newer report beside an older clean one fails" 1 'docs/judge2/judge.json cannot be read as a judge report (no findings list)'
+sed '/"judged"/d' "$JF/pvn-complex.judge.json" > "$d/docs/judge2/judge.json"; verdict "$d"; expect "11g a report without its judged date fails" 1 "docs/judge2/judge.json cannot be read as a judge report (no 'judged' date"
 echo '{' > "$J/judge.json"; rm -r "$d/docs/judge2"; verdict "$d"; expect "11g a report that cannot be read fails" 1 'cannot be read as a judge report'
 }
 
