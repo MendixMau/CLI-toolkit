@@ -1,0 +1,15 @@
+process.chdir('/tmp/judge');const fs=require('fs');const w=require('/tmp/judge/tests/w.js');const O='/tmp/judge/docs/judge/shots/ui/';fs.mkdirSync(O,{recursive:true});
+const R=JSON.parse(fs.readFileSync('/tmp/judge/tests/look-recipes.json')).pages;
+const extra={'Weblogs.MainMenu':['menu','author'],'Weblogs.WeblogCreate':['create-weblog','greta'],'Weblogs.PingTargets':['admin/ping-targets','admin'],'Entries.SiteComments':['admin/comments','admin'],'Platform.UserAdmin':['admin/users','admin'],'Platform.SiteSettings_Edit':['admin/settings','admin'],'Platform.WouldBeSent_Overview':['admin/would-be-sent','admin'],'Platform.Profile':['profile','author'],'Platform.Activate':['activate',''],'Platform.Register':['register',''],'Reader.ScheduledTasks':['admin/tasks','admin'],'Reader.Home':['home',''],'Planet.PlanetGroups':['admin/planet-groups','admin']};
+const P={};for(const [k,v] of Object.entries(R))for(const r of (v.roles||['']))P[k+(v.roles&&v.roles.length>1?'@'+r:'')]={role:/^Reader/.test(k)?'':r,steps:v.steps};
+for(const [k,[g,r]] of Object.entries(extra))P[k]={role:r,steps:[{go:g}]};
+const only=process.argv.slice(2);const out=[];
+(async()=>{await w.start();const order=Object.keys(P).sort((a,b)=>P[a].role<P[b].role?-1:1);let cur=null,s=null;
+for(const k of order){if(only.length&&!only.some(o=>k.includes(o)))continue;const {role,steps}=P[k];if(cur!==role){if(s)await (s.close?s.close():w.logout(s));s=role?await w.login(role):await w.guest();cur=role;}
+ const p=s.page;const errs=[];const h=m=>{if(m.type()==='error')errs.push(m.text().slice(0,150))};p.on('console',h);
+ try{await p.setViewportSize({width:1280,height:900});for(const st of steps){if(st.go)await w.go(p,st.go);if(st.click)await p.locator('.mx-name-'+st.click).locator('visible=true').first().click();await w.idle(p);await w.wait(p,500);}
+ for(const wd of [1280,900,390]){await p.setViewportSize({width:wd,height:900});await w.wait(p,350);await p.screenshot({path:O+k+'-'+wd+'.jpg',type:'jpeg',quality:60,fullPage:true});
+  const m=await p.evaluate(()=>{const v=e=>e.offsetParent||e.getClientRects().length;const de=document.scrollingElement;const cut=[...document.querySelectorAll('button,a,input,h1,h2')].filter(v).filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>innerWidth+2}).length;return{title:document.title,h1:[...document.querySelectorAll('h1')].filter(v).map(e=>e.innerText).join('|'),over:de.scrollWidth-innerWidth,cut,lists:[...document.querySelectorAll('.mx-listview')].filter(v).filter(e=>!e.parentElement.closest('.mx-listview')).map(l=>(l.className.match(/mx-name-(\w+)/)||[])[1]+'='+l.querySelectorAll(':scope>ul>li:not(.mx-listview-empty)').length).join(' '),url:location.pathname}});
+  out.push({k,role,wd,...m,errs:wd===1280?errs:undefined});if(wd===1280||m.over>0||m.cut)console.log(JSON.stringify(out[out.length-1]));}}
+ catch(e){console.log('ERR',k,String(e.message).slice(0,200))}p.off('console',h);}
+fs.writeFileSync('/tmp/judge/docs/judge/ui-metrics.json',JSON.stringify(out,null,1));await w.stop();process.exit(0)})()

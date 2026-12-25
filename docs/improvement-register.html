@@ -31,30 +31,33 @@
 <body>
 <h1>ham-toolkit — Improvement Register</h1>
 <div class="subtitle">The across-runs findings view (skills/improvement-register.md). This page counts and displays; the judgement — what counts as a finding, when one may close, what a recurring class means — stays in the skill.</div>
-<div class="banner"><b>Generated from docs/improvement-register.md — do not edit; regenerate after the register changes.</b> Generated 2026-12-24 23:13 UTC by bin/render-improvement-register.sh.</div>
-<h2>Counts — 34 finding(s) parsed</h2>
+<div class="banner"><b>Generated from docs/improvement-register.md — do not edit; regenerate after the register changes.</b> Generated 2026-12-25 01:01 UTC by bin/render-improvement-register.sh.</div>
+<h2>Counts — 41 finding(s) parsed</h2>
 <div class="counts">
 <table><tr><th>Disposition read</th><th>Count</th></tr>
-<tr><td><span class="status open">OPEN</span></td><td>5</td></tr>
+<tr><td><span class="status open">OPEN</span></td><td>12</td></tr>
 <tr><td><span class="status closed">CLOSED</span></td><td>29</td></tr>
 </table>
 <table><tr><th>Severity</th><th>Count</th></tr>
-<tr><td>P3</td><td>16</td></tr>
-<tr><td>P2</td><td>14</td></tr>
+<tr><td>P2</td><td>20</td></tr>
+<tr><td>P3</td><td>17</td></tr>
 <tr><td>P1</td><td>4</td></tr>
 </table>
 <table><tr><th>Defect class</th><th>Count</th></tr>
-<tr><td>design</td><td>32</td></tr>
-<tr><td>works</td><td>2</td></tr>
+<tr><td>design</td><td>34</td></tr>
+<tr><td>works</td><td>3</td></tr>
+<tr><td>architecture</td><td>3</td></tr>
+<tr><td>security</td><td>1</td></tr>
 </table>
 </div>
 <div class="muted" style="margin-top:8px;max-width:1200px;">“Closed” here is the skill's own trend grep — a disposition containing <i>fixed</i> or <i>resolved</i> — not a verdict; the raw disposition text is in the table below. The trend read itself (3+ rows in one defect class is a process finding) is performed per the skill, not by this page.</div>
 <h2>Trend — opened vs closed over time</h2>
 <table><tr><th>Date</th><th>Opened</th><th>Closed (read)</th><th>Cumulative open</th><th></th></tr>
 <tr><td>2026-12-24</td><td>34</td><td>29</td><td>5</td><td><span class="bar" style="width:140px"></span> <span class="bar c" style="width:119px"></span></td></tr>
+<tr><td>2026-12-25</td><td>7</td><td>0</td><td>12</td><td><span class="bar" style="width:28px"></span> <span class="bar c" style="width:0px"></span></td></tr>
 </table>
 <div class="muted" style="margin-top:6px;">A row is counted “closed” on its own (opening) date when its disposition already reads fixed/resolved — the register is append-only, so a later fix arrives as a new row, which is when the close shows up here.</div>
-<h2>Findings — all 34 row(s)</h2>
+<h2>Findings — all 41 row(s)</h2>
 <table><tr><th>Id</th><th>Date</th><th>Module/Cluster</th><th>Source pass</th><th>Defect class</th><th>Severity</th><th>Finding</th><th>Disposition</th></tr>
 <tr><td>1</td><td>2026-12-24</td><td>Weblogs</td><td>design/ui-reviews/prototype-look-2026-12-24.html</td><td>design</td><td>P1</td><td>Members: roles drawn as plain text; build a choice Admin, Author, Limited, Remove per row with one Save</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: row 11-weblogs, Members page, journey T-15</span></td></tr>
 <tr><td>2</td><td>2026-12-24</td><td>Entries</td><td>design/ui-reviews/prototype-look-2026-12-24.html</td><td>design</td><td>P1</td><td>EntryEdit shows no Submit for review for a Limited member</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: row 21-entries, journey T-42</span></td></tr>
@@ -90,6 +93,13 @@
 <tr><td>32</td><td>2026-12-24</td><td>Reader</td><td>design/ui-reviews/fast-look/all-20261224-213712</td><td>design</td><td>P3</td><td>Sign in and Register stand in the bar and under the title</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: row 49</span></td></tr>
 <tr><td>33</td><td>2026-12-24</td><td>Platform</td><td>docs/progress/STAGE6-CLOSE.md</td><td>works</td><td>P1</td><td>Pre-judge: from the sign-in page the visitor is thrown back to the page before</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: 278d477, T-132</span></td></tr>
 <tr><td>34</td><td>2026-12-24</td><td>Platform</td><td>docs/progress/STAGE6-CLOSE.md</td><td>works</td><td>P3</td><td>Pre-judge: activation link, subject of the spam mail, create page when switched off, not-found page</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed: row 49, T-01, T-62</span></td></tr>
+<tr><td>35</td><td>2026-12-25</td><td>Platform</td><td>docs/judge/REPORT.html</td><td>security</td><td>P2</td><td>J-01: a member with the role Limited can read a media file by its /file address, and templates, blogroll and settings by the id of the object, though the screens are closed for that role; read only, the id must be known</td><td><span class="status open">OPEN</span> <span class="muted">open: narrow the read rules of MediaFile, WeblogTemplate, Bookmark and Weblog</span></td></tr>
+<tr><td>36</td><td>2026-12-25</td><td>Weblogs</td><td>docs/judge/REPORT.html</td><td>architecture</td><td>P2</td><td>J-02: commits and retrieves inside loops in SUB_Pings_Queue, SUB_Media_SetTags, SUB_Entries_PublishDue</td><td><span class="status open">OPEN</span> <span class="muted">open</span></td></tr>
+<tr><td>37</td><td>2026-12-25</td><td>Reader</td><td>docs/judge/REPORT.html</td><td>architecture</td><td>P2</td><td>J-03: a search reads every published entry and its comments</td><td><span class="status open">OPEN</span> <span class="muted">open: fits the assumed volume of architecture/nfr.md, not a large site</span></td></tr>
+<tr><td>38</td><td>2026-12-25</td><td>Weblogs</td><td>docs/judge/REPORT.html</td><td>architecture</td><td>P2</td><td>J-04: Weblog has 10 associations with persistent entities</td><td><span class="status open">OPEN</span> <span class="muted">accepted: the weblog owns everything in it, as in the source</span></td></tr>
+<tr><td>39</td><td>2026-12-25</td><td>Entries</td><td>docs/judge/REPORT.html</td><td>design</td><td>P2</td><td>J-05: management lists break between 390 and 1100 pixels</td><td><span class="status open">OPEN</span> <span class="muted">accepted: these screens are used from 1280 pixels (sources/README.md)</span></td></tr>
+<tr><td>40</td><td>2026-12-25</td><td>Platform</td><td>docs/judge/REPORT.html</td><td>works</td><td>P2</td><td>J-08: on a runtime in use for a while a visitor beside five signed-in users got the licence error; not on a fresh one; cause not found</td><td><span class="status open">OPEN</span> <span class="muted">open</span></td></tr>
+<tr><td>41</td><td>2026-12-25</td><td>Reader</td><td>docs/judge/REPORT.html</td><td>design</td><td>P3</td><td>J-06: an entry without comments says No items found; the title of the home tab repeats the site name</td><td><span class="status open">OPEN</span> <span class="muted">open</span></td></tr>
 </table>
 <div class="footer">
 Rendered from <code>docs/improvement-register.md</code>. The register is append-only and stays the authority —

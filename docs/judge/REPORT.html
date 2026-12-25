@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build judge — Fernwater Blogs</title>
+<!-- Template for bin/judge-report.js (skills/build-judge.md). The renderer replaces {{APP}} and the JUDGE:BODY
+     comment; everything else is the shared shell. Tokens: the toolkit's stage-surface set (as in bin/brd-report.sh);
+     a project with design/design-system.html may restyle, never drop, the verdict colours. -->
+<style>
+  :root {
+    --bg: #f8fafc; --surface: #ffffff; --ink: #1e293b; --ink-soft: #64748b; --ink-faint: #94a3b8;
+    --line: #e2e8f0; --accent: #0f4c81;
+    --pass-bg: #dcfce7; --pass-ink: #166534; --fail-bg: #fee2e2; --fail-ink: #991b1b;
+    --warn-bg: #fef3c7; --warn-ink: #92400e;
+    --radius: 10px;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --mono: ui-monospace, 'SF Mono', Menlo, monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font); background: var(--bg); color: var(--ink); line-height: 1.55; padding: 40px 16px 80px; }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+  h1 { font-size: 28px; letter-spacing: -0.02em; }
+  h2 { font-size: 19px; margin: 40px 0 12px; letter-spacing: -0.01em; }
+  p { margin: 8px 0; }
+  .lede { color: var(--ink-soft); font-size: 15px; margin-top: 8px; }
+  code, .mono { font-family: var(--mono); font-size: 12.5px; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; background: var(--surface); border: 1px solid var(--line);
+          border-radius: var(--radius); overflow: hidden; font-size: 13.5px; }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--ink); color: #e2e8f0; font-weight: 600; font-size: 12px; }
+  tr:last-child td { border-bottom: none; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .verdict { margin: 24px 0; padding: 18px 22px; border-radius: var(--radius); font-size: 20px; font-weight: 700; }
+  .verdict small { display: block; font-size: 13px; font-weight: 400; margin-top: 4px; }
+  .verdict-pass { background: var(--pass-bg); color: var(--pass-ink); border: 1px solid var(--pass-ink); }
+  .verdict-fail { background: var(--fail-bg); color: var(--fail-ink); border: 1px solid var(--fail-ink); }
+  .v { display: inline-block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+       padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+  .g-excellent, .g-good, .r-pass, .r-yes { background: var(--pass-bg); color: var(--pass-ink); }
+  .g-fair, .s-P2, .r-not-run, .r-n-a, .r-partial { background: var(--warn-bg); color: var(--warn-ink); }
+  .g-poor, .s-P1, .r-fail, .r-no { background: var(--fail-bg); color: var(--fail-ink); }
+  .s-P3, .g-unmeasured { background: #eef2f7; color: var(--ink-soft); }
+  .note { font-size: 12.5px; color: var(--warn-ink); }
+  .ev a { display: inline-block; margin-right: 8px; font-family: var(--mono); font-size: 12px; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .shots figure { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; }
+  .shots img { width: 100%; height: auto; display: block; border-radius: 6px; }
+  .shots figcaption { font-family: var(--mono); font-size: 11px; color: var(--ink-soft); margin-top: 6px; word-break: break-all; }
+  video { width: 100%; max-width: 640px; border-radius: var(--radius); border: 1px solid var(--line); background: #000; }
+  .videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Build judge — Fernwater Blogs</h1>
+<p class="lede">Judged 2026-12-25T00:55:16Z at commit <code>045000b87f4b129326074c19d761b5694fd3cd43</code>, package sha256 <code>d9edc891d20edf38…</code> on http://localhost:34681 and :33543 (own runtimes) by judge-agent (fresh, did not build). Rubric: skills/build-judge.md. Bar: every aspect at least good and 0 P1.</p>
+<div class="verdict verdict-pass">DEMO-READY<small>JUDGE VERDICT: DEMO-READY — 0 P1, 6 P2 · ui good, architecture good, works excellent, testing good, video excellent, security good</small></div>
+<h2>Aspects</h2><div class="scroll"><table><tr><th>Aspect</th><th>Grade</th><th class="num">P1</th><th class="num">P2</th><th class="num">P3</th><th>Checks</th><th>Summary</th></tr>
+<tr><td>UI</td><td><span class="v g-good">good</span></td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td><div><span class="v r-fail">FAIL</span> Wireframe match at 1280, 900 and 390 px — <b>49 of 49 built pages shot at 3 widths next to 47 of 47 wireframes (sign-in and not-found included); 45 of 49 whole at 900</b></div><div><span class="v r-pass">PASS</span> Craft checklist — <b>49 of 49 pages</b></div><div><span class="v r-pass">PASS</span> Sign-in page at 1280 and 390 — <b>2 of 2 widths; own name and colours, no stock image</b></div><div><span class="v r-n-a-no-reference-named">N/A: no reference named</span> Reference comparison — <b>-</b></div></td><td>Built pages follow their wireframes; quiet and even. Weak only between 390 and 1100 px on the management lists.</td></tr>
+<tr><td>Architecture</td><td><span class="v g-good">good</span></td><td class="num">0</td><td class="num">3</td><td class="num">1</td><td><div><span class="v r-pass">PASS</span> Module split and briefs — <b>6 of 6 modules built of planned, 6 of 6 briefs</b></div><div><span class="v r-fail">FAIL</span> Domain model — <b>persistent entities read from script row 02, 4 of them again with entity-view; delete behaviour on 19 associations</b></div><div><span class="v r-fail">FAIL</span> Microflows — <b>278 of 278 microflows with loop-pitfalls and complex-microflows</b></div><div><span class="v r-fail">FAIL</span> Security model — <b>6 of 6 modules with role-matrix and access-view; no role writes a persistent record except its own upload</b></div><div><span class="v r-n-a-no-outgoing-call-and-no-published-service">N/A: no outgoing call and no published service</span> Integrations — <b>0 services</b></div></td><td>Clean modules, every write through a checked microflow; three rubric misses.</td></tr>
+<tr><td>Does it work</td><td><span class="v g-excellent">excellent</span></td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td><div><span class="v r-pass">PASS</span> Demo data on a fresh start — <b>6 of 6 roles, 0 lists empty without a reason; every other list page opened by role on a fresh start has rows</b></div><div><span class="v r-pass">PASS</span> Main process: write, submit, review, publish, read, comment, approve, mails — <b>8 of 8 steps as the real role, by menu and button</b></div><div><span class="v r-pass">PASS</span> Unhappy variants — <b>2 of 2: blank entry refused, wrong answer refused with the text kept</b></div></td><td>The review and publish process runs from start to finish as the real roles.</td></tr>
+<tr><td>Testing</td><td><span class="v g-good">good</span></td><td class="num">0</td><td class="num">1</td><td class="num">0</td><td><div><span class="v r-pass">PASS</span> Journeys re-run — <b>55 of 55 TEST-PLAN ids run, 55 PASS in their newest run (49 journeys, 110 steps; restart, limit 2, race, empty, paging); T-132 failed 2 of 3 runs, see J-08; T-131 on a copy with other ports</b></div><div><span class="v r-pass">PASS</span> Role probes — <b>2 actions replayed as Limited member, other user and visitor, 6 of 6 refused, control works; F-3 re-run</b></div><div><span class="v r-pass">PASS</span> Race — <b>T-133 9 of 9 rounds; own race of two people approving one comment: 1 change, 1 mail</b></div><div><span class="v r-pass">PASS</span> Parity with the mxcli route — <b>16 of 16 rows</b></div><div><span class="v r-pass">PASS</span> Final unhappy pass — <b>10 of 10 cases</b></div></td><td>Every planned id ran here and passes in its newest run; the seat test is not stable on a runtime that has been in use.</td></tr>
+<tr><td>Demo video</td><td><span class="v g-excellent">excellent</span></td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td><div><span class="v r-pass">PASS</span> Takes recorded and watched — <b>4 of 4 takes, 50 of 50 steps, start and end frame and 5 shots watched</b></div></td><td>Four short takes: submit, publish and approve, mails, a refused comment. No error dialog.</td></tr>
+<tr><td>Security and secrets</td><td><span class="v g-good">good</span></td><td class="num">0</td><td class="num">1</td><td class="num">0</td><td><div><span class="v r-pass">PASS</span> Anonymous — <b>14 paths and the session call; no data; control: demo user signs in</b></div><div><span class="v r-n-a-the-app-publishes-none">N/A: the app publishes none</span> Published services — <b>0 services</b></div><div><span class="v r-pass">PASS</span> Secrets — <b>whole tree and last 50 commits by pattern; the demo password in 0 files, 0 commits</b></div><div><span class="v r-pass">PASS</span> Release package — <b>DTAPMode P, no constant override, no built-in password; started without DEMO_PW 6 of 6 sign-ins refused</b></div><div><span class="v r-fail">FAIL</span> Security level and access rules — <b>production; 5 of 7 entities probed by id as a Limited member answer more than the screens allow</b></div></td><td>No anonymous data, no secret, no built-in account; reading by id is wider than the screens.</td></tr>
+</table></div>
+<h2>Findings (8)</h2>
+<div class="scroll"><table><tr><th>Id</th><th>Sev</th><th>Aspect</th><th>Finding</th><th>Expected</th><th>Evidence</th><th>Re-run</th></tr>
+<tr><td class="mono">J-05</td><td><span class="v s-P2">P2</span></td><td>ui</td><td><b>At 900 px the entries list breaks the category into one letter per line and the row actions of entries and comments are cut off (sideways scrolling inside the card)</b><br><span class="mono">Entries.Entries, Entries.Comments, Entries.EntryComments, Entries.SiteComments</span></td><td>Rubric UI check 1 (900 px). Undecided conflict: sources/README.md asks the management pages from 1280 px only, PROJECT.md has it as ASSUMED</td><td class="ev"><a href="shots/ui/Entries.Entries-900.jpg">shots/ui/Entries.Entries-900.jpg</a><a href="shots/ui/Entries.Comments-900.jpg">shots/ui/Entries.Comments-900.jpg</a></td><td class="mono">As timo open Entries of harbourlight in a window of 900 px; whole again from 1100 px</td></tr>
+<tr><td class="mono">J-02</td><td><span class="v s-P2">P2</span></td><td>architecture</td><td><b>Commit and retrieve inside loops</b><br><span class="mono">Weblogs.SUB_Pings_Queue (retrieve and commit per target), Entries.SUB_Media_SetTags (delete and commit), Entries.SUB_Entries_PublishDue (commit)</span></td><td>build-judge architecture check 3: no commit in a loop, no retrieve per iteration</td><td class="ev"><a href="evidence.log">evidence.log</a></td><td class="mono">(loop-pitfalls &#39;Weblogs.SUB_Pings_Queue)</td></tr>
+<tr><td class="mono">J-03</td><td><span class="v s-P2">P2</span></td><td>architecture</td><td><b>Every search loads all published entries and retrieves the comments of each one in a loop</b><br><span class="mono">Reader.SUB_SearchCards: retrieve without a limit, then one retrieve per entry; ten results shown</span></td><td>build-judge architecture check 3: no retrieve per iteration</td><td class="ev"><a href="evidence.log">evidence.log</a></td><td class="mono">(microflow-view &#39;Reader.SUB_SearchCards)</td></tr>
+<tr><td class="mono">J-04</td><td><span class="v s-P2">P2</span></td><td>architecture</td><td><b>Weblog is a god entity by the rubric: 10 associations to persistent entities, about 30 with the form objects (19 attributes)</b><br><span class="mono">Weblogs.Weblog</span></td><td>build-judge architecture check 2: at most 8 associations</td><td class="ev"><a href="evidence.log">evidence.log</a></td><td class="mono">(entity-view &#39;Weblogs.Weblog)</td></tr>
+<tr><td class="mono">J-08</td><td><span class="v s-P2">P2</span></td><td>testing</td><td><b>A reader stays locked out beside five signed-in users on a runtime that has been in use (T-132 red 2 of 2 there, green on a fresh start)</b><br><span class="mono">platform.util.Seats, tests/seats.js step five people signed in</span></td><td>T-132; RUN.md known limits: with a sixth seat free a reader gets a page</td><td class="ev"><a href="evidence.log">evidence.log</a></td><td class="mono">Runtime about 16 minutes in use: five users sign in, a visitor opens /p/entry/slowbread/starter-on-day-one: no page in 45 s, message The current license does not allow more users to sign in. Fresh runtime: 1 to 2 s, 3 of 3, and the whole test passes. Cause not found; leftover sessions of this judge&#39;s own programs are possible</td></tr>
+<tr><td class="mono">J-01</td><td><span class="v s-P2">P2</span></td><td>security</td><td><b>A Limited member can read media files, templates, blogroll and weblog settings (banned words included) through the client API, screens the server refuses him</b><br><span class="mono">Entries.MediaFile, Entries.MediaDirectory: the first access rule (row 02) stays beside the stricter one of row 26, so the wide one wins. Weblogs.WeblogTemplate, Bookmark, BookmarkFolder, Weblog: rule for any member</span></td><td>MIGRATION-SCOPE.md 1.5 and 5.9; Roller: media POST, templates, blogroll and settings ADMIN</td><td class="ev"><a href="evidence.log">evidence.log</a></td><td class="mono">As nora open Media files and copy the address /file?guid=... of pier.png; sign in as lena: Media files says no access, the address answers 200 with the picture. As milo: POST /xas/ retrieve_by_ids with the id of a slowbread template: the content comes back; greta gets nothing</td></tr>
+<tr><td class="mono">J-06</td><td><span class="v s-P3">P3</span></td><td>ui</td><td><b>An entry without comments says &quot;No items found&quot; under Comments; tab title of the home reads &quot;Fernwater Blogs - Fernwater Blogs&quot;</b><br><span class="mono">Reader.EntryView, Reader.Home</span></td><td>craft checklist: an empty state that says what to do</td><td class="ev"><a href="shots/works-07-visitor-wrong-answer.png">shots/works-07-visitor-wrong-answer.png</a></td><td class="mono">Open a published entry without comments</td></tr>
+<tr><td class="mono">J-07</td><td><span class="v s-P3">P3</span></td><td>architecture</td><td><b>Module brief still says &quot;Build status: in progress&quot;</b><br><span class="mono">architecture/modules/Entries/module-brief.md</span></td><td>brief matches the release</td><td class="ev"><a href="evidence.log">evidence.log</a></td><td class="mono">head architecture/modules/Entries/module-brief.md</td></tr>
+</table></div>
+<h2>Not run</h2><ul><li>Wiring sweep (parity row): not re-run, builder claim only</li><li>Cause of J-08 not found</li><li>UI reference comparison: no reference named</li><li>Documented start on port 8080: not used; run/start.sh and stop.sh ran in a copy with ports 18480 and 18490</li><li>Package not built by this judge: the lead&#39;s package of the release gate was used (T-131 built the app once more from the same commit)</li><li>OTel trace, page audit, unit tests: not available on this route</li><li>Lists of quietcorner (ines) not opened by hand</li></ul>
+<h2>Parity with the mxcli route (17 instruments)</h2>
+<div class="scroll"><table><tr><th>Upstream Stage 6 instrument</th><th>Mendix CLI equivalent</th><th>Ran in this build</th><th>Evidence</th></tr>
+<tr><td>journey-runner.js</td><td>tests/lib.js step() journeys</td><td><span class="v r-yes-49-ids-110-steps-pass">yes: 49 ids, 110 steps PASS</span></td><td class="ev"><a href="evidence.log">evidence.log</a></td></tr>
+<tr><td>DB assertions (OQL)</td><td>read back as a second role</td><td><span class="v r-yes">yes</span></td><td class="ev"><a href="evidence.log">evidence.log</a></td></tr>
+<tr><td>OTel trace</td><td>none on this route</td><td><span class="v r-not-available">NOT AVAILABLE</span></td><td class="ev"><a href="evidence.log">evidence.log</a></td></tr>
+<tr><td>unhappy-path-testing.md</td><td>tests/unhappy.js</td><td><span class="v r-10-of-10-cases">10 of 10 cases</span></td><td class="ev"><a href="evidence.log">evidence.log</a></td></tr>
+<tr><td>exactly-once.js</td><td>T-133</td><td><span class="v r-t-133-9-of-9-rounds-own-race-of-two-people-approving-one-comment-1-change-1-mail">T-133 9 of 9 rounds; own race of two people approving one comment: 1 change, 1 mail</span></td><td class="ev"><a href="evidence.log">evidence.log</a></td></tr>
+<tr><td>link-proxy.js</td><td>N/A: no backend</td><td><span class="v r-n-a">N/A</span></td><td class="ev"><a href="evidence.log">evidence.log</a></td></tr>
+<tr><td>monkey.js</td><td>F-10</td><td><span class="v r-10-of-10-cases">10 of 10 cases</span></td><td class="ev"><a href="evidence.log">evidence.log</a></td></tr>
+<tr><td>page-audit.js</td><td>none: the LOOK</td><td><span class="v r-not-available-49-pages-looked-at">NOT AVAILABLE; 49 pages looked at</span></td><td class="ev"><a href="shots/ui/">shots/ui/</a></td></tr>
+<tr><td>full-app-walkthrough.js</td><td>aspect 3 of this judge</td><td><span class="v r-yes">yes</span></td><td class="ev"><a href="evidence.log">evidence.log</a></td></tr>
+<tr><td>module-review app-wide</td><td>look at 49 pages</td><td><span class="v r-yes">yes</span></td><td class="ev"><a href="shots/pairs/">shots/pairs/</a></td></tr>
+<tr><td>wiring sweep</td><td>wiring-sweep.md</td><td><span class="v r-builder-claim-only-not-re-run">builder claim only, not re-run</span></td><td class="ev"><a href="evidence.log">evidence.log</a></td></tr>
+<tr><td>verify-module.sh</td><td>mendix-gate.sh, role-matrix</td><td><span class="v r-yes-6-modules">yes, 6 modules</span></td><td class="ev"><a href="evidence.log">evidence.log</a></td></tr>
+<tr><td>mxcli test unit tests</td><td>none</td><td><span class="v r-not-available">NOT AVAILABLE</span></td><td class="ev"><a href="evidence.log">evidence.log</a></td></tr>
+<tr><td>mxcli-reports.sh</td><td>diagnostics error</td><td><span class="v r-yes-0-errors-in-6-modules">yes: 0 errors in 6 modules</span></td><td class="ev"><a href="evidence.log">evidence.log</a></td></tr>
+<tr><td>security S-check</td><td>role-matrix, access-view</td><td><span class="v r-yes">yes</span></td><td class="ev"><a href="evidence.log">evidence.log</a></td></tr>
+<tr><td>report.json</td><td>tests/results.jsonl</td><td><span class="v r-yes">yes</span></td><td class="ev"><a href="evidence.log">evidence.log</a></td></tr>
+<tr><td>demo-polish.js</td><td>bin/judge-video.js</td><td><span class="v r-4-of-4-takes-50-of-50-steps-start-and-end-frame-and-5-shots-watched">4 of 4 takes, 50 of 50 steps, start and end frame and 5 shots watched</span></td><td class="ev"><a href="video/">video/</a></td></tr>
+</table></div>
+<h2>Demo videos (4)</h2>
+<div class="videos">
+<figure><video controls preload="metadata" src="video/1-limited-submits.webm"></video><figcaption class="mono"><a href="video/1-limited-submits.webm">video/1-limited-submits.webm</a> 643,630 bytes · <a href="video/1-limited-submits.mp4">video/1-limited-submits.mp4</a></figcaption></figure>
+<figure><video controls preload="metadata" src="video/2-admin-publishes.webm"></video><figcaption class="mono"><a href="video/2-admin-publishes.webm">video/2-admin-publishes.webm</a> 959,592 bytes · <a href="video/2-admin-publishes.mp4">video/2-admin-publishes.mp4</a></figcaption></figure>
+<figure><video controls preload="metadata" src="video/3-siteadmin-would-be-sent.webm"></video><figcaption class="mono"><a href="video/3-siteadmin-would-be-sent.webm">video/3-siteadmin-would-be-sent.webm</a> 477,131 bytes · <a href="video/3-siteadmin-would-be-sent.mp4">video/3-siteadmin-would-be-sent.mp4</a></figcaption></figure>
+<figure><video controls preload="metadata" src="video/4-unhappy-reader.webm"></video><figcaption class="mono"><a href="video/4-unhappy-reader.webm">video/4-unhappy-reader.webm</a> 713,559 bytes · <a href="video/4-unhappy-reader.mp4">video/4-unhappy-reader.mp4</a></figcaption></figure>
+</div>
+<h2>Screenshots (3)</h2><div class="shots"><figure><a href="shots/ui/Entries.Entries-900.jpg"><img loading="lazy" src="shots/ui/Entries.Entries-900.jpg" alt=""></a><figcaption>shots/ui/Entries.Entries-900.jpg</figcaption></figure><figure><a href="shots/ui/Entries.Comments-900.jpg"><img loading="lazy" src="shots/ui/Entries.Comments-900.jpg" alt=""></a><figcaption>shots/ui/Entries.Comments-900.jpg</figcaption></figure><figure><a href="shots/works-07-visitor-wrong-answer.png"><img loading="lazy" src="shots/works-07-visitor-wrong-answer.png" alt=""></a><figcaption>shots/works-07-visitor-wrong-answer.png</figcaption></figure></div>
+</div>
+</body>
+</html>

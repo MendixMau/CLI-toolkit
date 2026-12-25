@@ -1,6 +1,6 @@
 # Module Brief — Planet
 
-- **Dependency order:** 5 (depends on: Platform) · **Build status:** in progress
+- **Dependency order:** 5 (depends on: Platform) · **Build status:** built
 - **Pointers:** BRD F012 · plan rows 37–98 · access: plan section "Role-to-access table" · screens: design/interaction-model.md · tests: docs/progress/TEST-PLAN.md T-121, T-122 · exact rules: analysis/roller/knowledge-base/share/KB_planet.md
 - **Write route:** none — every element goes through a row script; Java bodies and theme files are written as files
 

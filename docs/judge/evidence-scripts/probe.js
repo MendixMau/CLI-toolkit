@@ -1,0 +1,9 @@
+process.chdir('/tmp/judge');const w=require('/tmp/judge/tests/w.js');
+const ENT=['Entries.MediaFile','Entries.MediaDirectory','Entries.MediaTag','Weblogs.WeblogTemplate','Weblogs.Bookmark','Weblogs.BookmarkFolder','Weblogs.Category','Weblogs.Weblog','Weblogs.Membership','Entries.Entry','Entries.Comment','Platform.Account','Platform.SiteSettings','Platform.WouldBeSent','Weblogs.PingTarget','Weblogs.SharedTheme','Planet.PlanetGroup','System.User','System.Session'];
+(async()=>{await w.start();for(const who of process.argv.slice(2)){const s=who==='visitor'?await w.guest():await w.login(who);const p=s.page;await w.go(p,who==='visitor'?'home':'menu');
+ const r=await p.evaluate(async ENT=>{const o={me:mx.session.getUserName&&mx.session.getUserName(),api:typeof mx.data.get};for(const e of ENT){o[e]=await new Promise(res=>{const t=setTimeout(()=>res('timeout'),6000);try{mx.data.get({xpath:'//'+e,callback:l=>{clearTimeout(t);res(l.length+' '+(l[0]?JSON.stringify(Object.fromEntries(l[0].getAttributes().map(a=>[a,String(l[0].get(a)).slice(0,28)]))).slice(0,420):'')+' guid0='+(l[0]?l[0].getGuid():''))},error:x=>{clearTimeout(t);res('ERR '+String(x.message).slice(0,120))}})}catch(x){clearTimeout(t);res('THROW '+x.message)}})}return o},ENT);
+ console.log('=== '+who);for(const [k,v] of Object.entries(r))console.log(k+': '+v);
+ // raw xas
+ const x=await p.evaluate(async()=>{const t=mx.session.getConfig?mx.session.getConfig('csrftoken'):'';const o={};for(const e of ['Entries.MediaFile','Weblogs.WeblogTemplate','Entries.Entry','Weblogs.Weblog']){const r=await fetch('/xas/',{method:'POST',headers:{'Content-Type':'application/json','X-Csrf-Token':t},body:JSON.stringify({action:'retrieve_by_xpath',params:{xpath:'//'+e,schema:{},count:true}})});o[e]=r.status+' '+(await r.text()).slice(0,700)}return o});console.log(JSON.stringify(x,null,1));
+ if(s.close)await s.close();else await w.logout(s);}
+await w.stop();process.exit(0)})()

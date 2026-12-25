@@ -1,6 +1,6 @@
 # Module Brief — Entries
 
-- **Dependency order:** 3 (depends on: Weblogs, Platform) · **Build status:** in progress
+- **Dependency order:** 3 (depends on: Weblogs, Platform) · **Build status:** built
 - **Pointers:** BRD F004, F005, F006, F008 · plan rows 20–28 · access: plan section "Role-to-access table" · screens: design/interaction-model.md · tests: docs/progress/TEST-PLAN.md T-41, T-42, T-43, T-44, T-45, T-46, T-51, T-52, T-62, T-63, T-64, T-81, T-82, T-83, T-84 · exact rules: analysis/roller/knowledge-base/share/KB_comments.md, KB_entries.md, KB_media.md
 - **Write route:** none — every element goes through a row script; Java bodies and theme files are written as files
 

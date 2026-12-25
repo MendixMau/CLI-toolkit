@@ -1,6 +1,6 @@
-demo-coverage: 6 of 6 menu pages checked as 6 of 6 roles on a fresh demo start; 0 empty of 6 lists. VALID AT 9cf852f
-base: http://localhost:8080 · run: 2026-12-25T00:07:00.067Z
-fresh start: yes — started 2026-12-25T00:05:38Z (time given by the caller), 0 test steps since
+demo-coverage: 6 of 6 menu pages checked as 6 of 6 roles on a fresh demo start; 0 empty of 6 lists. VALID AT 29fead3a
+base: http://localhost:8080 · run: 2026-12-25T01:00:08.219Z
+fresh start: yes — started 2026-12-25T00:58:46Z (time given by the caller), 0 test steps since
 allowed-empty: admin (adminada) (home) (menuList) — sources/README.md gives this administrator no weblog; the page says so and offers to create one
 allowed-empty: admin2 (adminolu) (home) (menuList) — sources/README.md gives this administrator no weblog; the page says so and offers to create one
 items: admin (adminada) (home) menuList=0

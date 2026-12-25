@@ -28,3 +28,7 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-24T23:39:00Z	test run T-132	One visitor in a tight row got the licence error instead of a page	medium	9cf852f
 2026-12-24T23:42:00Z	pre-judge, second round	Empty line above the filter of the comments	minor	9cf852f
 2026-12-25T00:12:00Z	look review	Edit and Delete of a pending comment were cut off at the edge of the card (fault of the polish in ce40a95)	serious	5b482ca
+2026-12-25T00:55:00Z	judge	A Limited member can read media files, templates, blogroll and settings by address or id, though the screens are closed	medium	not fixed
+2026-12-25T00:55:00Z	judge	A visitor beside five signed-in users got the licence error on a runtime in use for a while	medium	not fixed
+2026-12-25T00:55:00Z	judge	Commits and retrieves in loops in three microflows; search reads all entries	minor	not fixed
+2026-12-25T00:55:00Z	judge	Management lists break below 1100 pixels	minor	not fixed

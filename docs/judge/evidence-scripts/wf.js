@@ -1,0 +1,2 @@
+const {chromium}=require('playwright');const fs=require('fs');const D='/tmp/judge/design/wireframes/',O='/tmp/judge/docs/judge/shots/wf/';fs.mkdirSync(O,{recursive:true});
+(async()=>{const b=await chromium.launch();for(const w of [1280,900,390]){const p=await b.newPage({viewport:{width:w,height:900}});for(const f of fs.readdirSync(D).filter(f=>/html$/.test(f))){await p.goto('file://'+D+f);await p.screenshot({path:O+f.replace('.html','')+'-'+w+'.jpg',type:'jpeg',quality:60,fullPage:true});}await p.close();}await b.close();console.log('ok')})()

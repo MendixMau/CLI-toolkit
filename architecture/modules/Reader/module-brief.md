@@ -1,6 +1,6 @@
 # Module Brief — Reader
 
-- **Dependency order:** 4 (depends on: Entries, Weblogs, Platform) · **Build status:** in progress
+- **Dependency order:** 4 (depends on: Entries, Weblogs, Platform) · **Build status:** built
 - **Pointers:** BRD F002, F006, F007 · plan rows 29–36 · access: plan section "Role-to-access table" · screens: design/interaction-model.md · tests: docs/progress/TEST-PLAN.md T-07, T-61, T-71, T-72, T-73, T-74, T-75, T-76 · exact rules: analysis/roller/knowledge-base/share/KB_accounts.md, KB_comments.md, KB_pings.md, KB_reader.md
 - **Write route:** none — every element goes through a row script; Java bodies and theme files are written as files
 

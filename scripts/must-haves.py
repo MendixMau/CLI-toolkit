@@ -26,6 +26,6 @@ for m, t in T.items():
      '9 TICKED — no demo switcher: the release package runs in production mode',
      f'10 TICKED — {t["f"]}', f'11 TICKED — {t["s"]}',
      '12 TICKED — the hand-over is a fresh start (run/start.sh): only the demo data of the first start',
-     f'13 TICKED — regions of the wireframe on the built page, counted by the reviewer: ' + '; '.join(f'{p.split(".")[1]} {v[0]} of {v[1]}' for p, v in pages.items()) + (('. Not in a shot, proven by T-01 and T-135: ' + '; '.join(short)) if short else '. None missing')]
+     f'13 TICKED — regions of the wireframe on the built page, counted by the reviewer: ' + '; '.join(f'{p.split(".")[1]} {v[0]} of {v[1]}' for p, v in pages.items()) + (('. Not in a shot, proven by a test (T-01 notice, T-135 pagers, T-61 closed comments, the sweep for the weblogs of a user): ' + '; '.join(short)) if short else '. None missing')]
     open(f'{R}/docs/progress/must-haves/{m}.md', 'w').write('\n'.join(L) + '\n'); print(L[0], '· short:', short)
 open(f'{R}/docs/progress/must-haves/DemoData.md', 'w').write('DemoData · 13 of 13 rows ticked or NOT DONE with a reason · pages 0 of 0\n\n' + ''.join(f'{i} NOT DONE — the module has no page; it only loads the demo data\n' for i in range(1, 14)))

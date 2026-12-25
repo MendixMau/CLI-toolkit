@@ -1,0 +1,46 @@
+## noenv
+login nora 401
+login adminada 401
+login MxAdmin 401
+login MxAdmin 401
+login Administrator 401
+login demo_administrator 401
+/ 200 1826 <!DOCTYPE html> <html lang="en">   <head>     <script type="text/javas
+/rest/ 404 0 
+/odata/ 404 0 
+/api/ 404 0 
+/api-doc/ 404 0 
+/rest-doc/ 404 0 
+/ws-doc/ 404 0 
+/ws/ 404 0 
+/p/admin/users 200 1826 <!DOCTYPE html> <html lang="en">   <head>     <script type="text/javas
+/debugger/ 404 0 
+/_mxdevtools/ 404 0 
+/file?guid=1 401 0 
+/metamodel.json 404 0 
+/oauth/ 404 0 
+/link/ 404 0 
+session_data 200 {"cachebust":"639337544333053068","changes":{},"commits":[],"committedObjectsOmitted":false,"constants":[{"name":"FeedbackModule.LocalStorageKey","type":"String","value":"mxfeedback-form-data"}],"csrftoken":"f97e1525-d142-4e2e-bf02-8c71160d782d","deletes":[],"demoUsers":null,"enableNewStringBehavior":true,"enumerations":{"System.WorkflowActivityExecutionState":[["Created","Created"],["InProgress","In Progress"],["Completed","Completed"],["Paused","Paused"],["Aborted","Aborted"],["Failed","Failed"]],"System.WorkflowCurrentActivityAction":[["DoNothing","Do Nothing"],["JumpTo","Jump To"]],"System.WorkflowUserTaskState":[["Created","Created"],["InProgress","In Progress"],["Completed","Completed"],["Paused","Paused"],["Aborted","Aborted"],["Failed","Failed"]],"System.WorkflowUserTaskCompletionType":[["Single","Single"],["Veto","Veto"],["Consensus","Consensus"],["Majority","Majority"],["Thresh
+## seeded
+login nora 200
+login adminada 200
+login MxAdmin 401
+login MxAdmin 401
+login Administrator 401
+login demo_administrator 401
+/ 200 1826 <!DOCTYPE html> <html lang="en">   <head>     <script type="text/javas
+/rest/ 404 0 
+/odata/ 404 0 
+/api/ 404 0 
+/api-doc/ 404 0 
+/rest-doc/ 404 0 
+/ws-doc/ 404 0 
+/ws/ 404 0 
+/p/admin/users 200 1826 <!DOCTYPE html> <html lang="en">   <head>     <script type="text/javas
+/debugger/ 404 0 
+/_mxdevtools/ 404 0 
+/file?guid=1 401 0 
+/metamodel.json 404 0 
+/oauth/ 404 0 
+/link/ 404 0 
+session_data 200 {"cachebust":"639337544333053068","changes":{},"commits":[],"committedObjectsOmitted":false,"constants":[{"name":"FeedbackModule.LocalStorageKey","type":"String","value":"mxfeedback-form-data"}],"csrftoken":"b0572c76-0f08-40c1-8a8a-8ceb2c93b7df","deletes":[],"demoUsers":null,"enableNewStringBehavior":true,"enumerations":{"System.WorkflowActivityExecutionState":[["Created","Created"],["InProgress","In Progress"],["Completed","Completed"],["Paused","Paused"],["Aborted","Aborted"],["Failed","Failed"]],"System.WorkflowCurrentActivityAction":[["DoNothing","Do Nothing"],["JumpTo","Jump To"]],"System.WorkflowUserTaskState":[["Created","Created"],["InProgress","In Progress"],["Completed","Completed"],["Paused","Paused"],["Aborted","Aborted"],["Failed","Failed"]],"System.WorkflowUserTaskCompletionType":[["Single","Single"],["Veto","Veto"],["Consensus","Consensus"],["Majority","Majority"],["Thresh

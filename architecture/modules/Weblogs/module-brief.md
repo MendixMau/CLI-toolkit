@@ -1,6 +1,6 @@
 # Module Brief — Weblogs
 
-- **Dependency order:** 2 (depends on: Platform) · **Build status:** in progress
+- **Dependency order:** 2 (depends on: Platform) · **Build status:** built
 - **Pointers:** BRD F003, F009, F010, F011 · plan rows 10–19 · access: plan section "Role-to-access table" · screens: design/interaction-model.md · tests: docs/progress/TEST-PLAN.md T-11, T-12, T-13, T-14, T-15, T-16, T-17, T-18, T-19, T-91, T-92, T-93, T-101, T-102, T-103, T-104, T-111, T-112 · exact rules: analysis/roller/knowledge-base/share/KB_accounts.md, KB_blogroll.md, KB_pings.md, KB_themes.md, KB_weblogs.md
 - **Write route:** none — every element goes through a row script; Java bodies and theme files are written as files
 

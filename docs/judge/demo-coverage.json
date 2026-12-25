@@ -1,0 +1,121 @@
+{
+  "base": "http://localhost:33543",
+  "at": "2026-12-25T00:17:10.426Z",
+  "roles": [
+    {
+      "role": "admin",
+      "login": "adminada",
+      "signedIn": true,
+      "pages": [
+        {
+          "page": "(home)",
+          "url": "http://localhost:33543/p/menu",
+          "lists": [
+            {
+              "name": "menuList",
+              "kind": "listview",
+              "items": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "admin2",
+      "login": "adminolu",
+      "signedIn": true,
+      "pages": [
+        {
+          "page": "(home)",
+          "url": "http://localhost:33543/p/menu",
+          "lists": [
+            {
+              "name": "menuList",
+              "kind": "listview",
+              "items": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "harbourAdmin",
+      "login": "nora",
+      "signedIn": true,
+      "pages": [
+        {
+          "page": "(home)",
+          "url": "http://localhost:33543/p/menu",
+          "lists": [
+            {
+              "name": "menuList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "author",
+      "login": "timo",
+      "signedIn": true,
+      "pages": [
+        {
+          "page": "(home)",
+          "url": "http://localhost:33543/p/menu",
+          "lists": [
+            {
+              "name": "menuList",
+              "kind": "listview",
+              "items": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "limited",
+      "login": "lena",
+      "signedIn": true,
+      "pages": [
+        {
+          "page": "(home)",
+          "url": "http://localhost:33543/p/menu",
+          "lists": [
+            {
+              "name": "menuList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "breadAdmin",
+      "login": "bram",
+      "signedIn": true,
+      "pages": [
+        {
+          "page": "(home)",
+          "url": "http://localhost:33543/p/menu",
+          "lists": [
+            {
+              "name": "menuList",
+              "kind": "listview",
+              "items": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "fresh": {
+    "started": "2026-12-25T00:16:43Z",
+    "source": "bin/judge-app.sh, empty database",
+    "tests": 0,
+    "why": ""
+  },
+  "commit": "045000b"
+}

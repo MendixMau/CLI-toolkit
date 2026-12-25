@@ -45,3 +45,11 @@ start	end	step	note
 2026-12-25T00:05:38Z	2026-12-25T00:07:00Z	Release start on empty data	READY
 2026-12-25T00:07:00Z	2026-12-25T00:07:36Z	Demo data count	RESULT: PASS
 2026-12-25T00:07:36Z	2026-12-25T00:32:12Z	All planned tests on the release package	  red: T-132: fix, then run only these ids (a fix in shared code: --module again)
+2026-12-25T00:08:00Z	2026-12-25T00:49:00Z	Pre-judge, third round	works 11 of 11, ui 13 of 13, testing 4 of 4 (T-44 clash of the tests repaired and run again), 0 P1
+2026-12-25T00:32:12Z	2026-12-25T00:47:52Z	Integrity pack	INTEGRITY: 89 of 119 write actions covered; 3 of 3 invariants asserted; 0 FAIL — RESULT: INCOMPLETE
+2026-12-25T00:47:52Z	2026-12-25T00:52:38Z	Final unhappy pass	28 steps PASS, 0 FAIL
+2026-12-25T00:52:38Z	2026-12-25T00:56:06Z	Wiring sweep	wiring · Platform · 34 of 34 buttons pressed · 0 without effect;wiring · Weblogs · 74 of 74 buttons pressed · 0 without effect;wiring · Entries · 70 of 70 buttons pressed · 0 without effect;wiring · Reader · 54 of 54 buttons pressed · 0 without effect;wiring · Planet · 9 of 9 buttons pressed · 0 without effect;
+2026-12-25T00:16:00Z	2026-12-25T00:55:00Z	Judge, fresh agent on its own runtime	DEMO-READY: 0 P1, 6 P2; ui good, architecture good, works excellent, testing good, video excellent, security good
+2026-12-25T00:57:02Z	2026-12-25T00:58:46Z	LOOK capture, release	29fead3a
+2026-12-25T01:00:44Z	2026-12-25T01:05:07Z	T-132 again, release started fresh	PASS (red in the full run on a runtime in use; see judge J-08)
+2026-12-25T00:59:00Z	2026-12-25T01:02:00Z	Final look, independent reviewer	49 of 49 pages and the sign-in page, 0 P1, 0 P2, 33 P3

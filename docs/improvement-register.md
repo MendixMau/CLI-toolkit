@@ -36,3 +36,10 @@
 | 2026-12-24 | Reader | design/ui-reviews/fast-look/all-20261224-213712 | design | P3 | Sign in and Register stand in the bar and under the title | fixed: row 49 |
 | 2026-12-24 | Platform | docs/progress/STAGE6-CLOSE.md | works | P1 | Pre-judge: from the sign-in page the visitor is thrown back to the page before | fixed: 278d477, T-132 |
 | 2026-12-24 | Platform | docs/progress/STAGE6-CLOSE.md | works | P3 | Pre-judge: activation link, subject of the spam mail, create page when switched off, not-found page | fixed: row 49, T-01, T-62 |
+| 2026-12-25 | Platform | docs/judge/REPORT.html | security | P2 | J-01: a member with the role Limited can read a media file by its /file address, and templates, blogroll and settings by the id of the object, though the screens are closed for that role; read only, the id must be known | open: narrow the read rules of MediaFile, WeblogTemplate, Bookmark and Weblog |
+| 2026-12-25 | Weblogs | docs/judge/REPORT.html | architecture | P2 | J-02: commits and retrieves inside loops in SUB_Pings_Queue, SUB_Media_SetTags, SUB_Entries_PublishDue | open |
+| 2026-12-25 | Reader | docs/judge/REPORT.html | architecture | P2 | J-03: a search reads every published entry and its comments | open: fits the assumed volume of architecture/nfr.md, not a large site |
+| 2026-12-25 | Weblogs | docs/judge/REPORT.html | architecture | P2 | J-04: Weblog has 10 associations with persistent entities | accepted: the weblog owns everything in it, as in the source |
+| 2026-12-25 | Entries | docs/judge/REPORT.html | design | P2 | J-05: management lists break between 390 and 1100 pixels | accepted: these screens are used from 1280 pixels (sources/README.md) |
+| 2026-12-25 | Platform | docs/judge/REPORT.html | works | P2 | J-08: on a runtime in use for a while a visitor beside five signed-in users got the licence error; not on a fresh one; cause not found | open |
+| 2026-12-25 | Reader | docs/judge/REPORT.html | design | P3 | J-06: an entry without comments says No items found; the title of the home tab repeats the site name | open |

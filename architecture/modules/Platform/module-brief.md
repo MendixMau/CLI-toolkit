@@ -1,6 +1,6 @@
 # Module Brief — Platform
 
-- **Dependency order:** 1 (depends on: none) · **Build status:** in progress
+- **Dependency order:** 1 (depends on: none) · **Build status:** built
 - **Pointers:** BRD F001, F002 · plan rows 1–9 · access: plan section "Role-to-access table" · screens: design/interaction-model.md · tests: docs/progress/TEST-PLAN.md T-01, T-02, T-03, T-04, T-06, T-08 · exact rules: analysis/roller/knowledge-base/share/KB_accounts.md, KB_pings.md
 - **Write route:** none — every element goes through a row script; Java bodies and theme files are written as files
 

@@ -1,6 +1,6 @@
 # Module Brief — DemoData
 
-- **Dependency order:** 6 (depends on: Reader, Entries, Weblogs, Planet, Platform) · **Build status:** in progress
+- **Dependency order:** 6 (depends on: Reader, Entries, Weblogs, Planet, Platform) · **Build status:** built
 - **Pointers:** BRD F013 · plan rows 5–9 · access: plan section "Role-to-access table" · screens: design/interaction-model.md · tests: docs/progress/TEST-PLAN.md T-131 · exact rules: analysis/roller/knowledge-base/share/KB.md
 - **Write route:** none — every element goes through a row script; Java bodies and theme files are written as files
 

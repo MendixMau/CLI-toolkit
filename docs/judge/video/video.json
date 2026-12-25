@@ -1,0 +1,61 @@
+{
+  "base": "http://localhost:34681",
+  "ffmpeg": "yes",
+  "takes": [
+    {
+      "name": "1-limited-submits",
+      "user": "milo",
+      "steps": 12,
+      "done": 12,
+      "status": "PASS",
+      "failedStep": null,
+      "error": null,
+      "logout": "confirmed",
+      "webm": "1-limited-submits.webm",
+      "webmBytes": 643630,
+      "mp4": "1-limited-submits.mp4",
+      "mp4Bytes": 200109
+    },
+    {
+      "name": "2-admin-publishes",
+      "user": "bram",
+      "steps": 18,
+      "done": 18,
+      "status": "PASS",
+      "failedStep": null,
+      "error": null,
+      "logout": "confirmed",
+      "webm": "2-admin-publishes.webm",
+      "webmBytes": 959592,
+      "mp4": "2-admin-publishes.mp4",
+      "mp4Bytes": 322889
+    },
+    {
+      "name": "3-siteadmin-would-be-sent",
+      "user": "adminada",
+      "steps": 8,
+      "done": 8,
+      "status": "PASS",
+      "failedStep": null,
+      "error": null,
+      "logout": "confirmed",
+      "webm": "3-siteadmin-would-be-sent.webm",
+      "webmBytes": 477131,
+      "mp4": "3-siteadmin-would-be-sent.mp4",
+      "mp4Bytes": 159946
+    },
+    {
+      "name": "4-unhappy-reader",
+      "user": null,
+      "steps": 12,
+      "done": 12,
+      "status": "PASS",
+      "failedStep": null,
+      "error": null,
+      "webm": "4-unhappy-reader.webm",
+      "webmBytes": 713559,
+      "mp4": "4-unhappy-reader.mp4",
+      "mp4Bytes": 220419
+    }
+  ]
+}
