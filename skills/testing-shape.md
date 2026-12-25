@@ -276,6 +276,14 @@ a zero-span trace assertion, an unguarded navigation or a bare-existence DB asse
 Not "correct", not "as specified". The register says how a part lies; this says when the assertion
 was never strong enough to catch it either way.
 
+**Two rules for every test you write or review:**
+1. **One expected outcome per assertion**, written before the run. *Failure: the step passed on "saved" and on "refused", so it
+   stayed green while the refusal was missing.*
+2. **A state a user must reach on screen is reached on screen by at least one journey**, the one that owns that step. Later
+   journeys may inherit it (`Needs`, `parallel-journeys.md`), never from a microflow, client API or seed; those are for data
+   the user's own steps do not create. *Failure: a test microflow set the record to "submitted", every step after it
+   passed, and no user could submit (a P1).*
+
 ---
 
 ## §4a — UI honesty: make a failing test prove *where it was*
