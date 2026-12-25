@@ -1,0 +1,260 @@
+{
+ "id": "F005",
+ "title": "Penalties",
+ "modules": [
+  "Inspections"
+ ],
+ "actors": [
+  "Legal officer",
+  "Team lead"
+ ],
+ "useCases": [
+  {
+   "id": "UC-18",
+   "title": "Create and propose a penalty",
+   "actors": [
+    "Legal officer"
+   ],
+   "postconditions": [
+    "The penalty is Proposed with a fixed amount calculated by BR-36 and a motivation"
+   ],
+   "mainFlow": [
+    "Open an Approved inspection with an Overdue action",
+    "Choose Create penalty",
+    "Enter adjustment and motivation, then Propose"
+   ],
+   "screens": [
+    "Inspection_Detail",
+    "Penalty_Detail",
+    "Penalty_Edit"
+   ],
+   "sourceRef": "sources/SPEC.md#L303",
+   "status": "doc-confirmed",
+   "openQuestions": [
+    "OQ1"
+   ]
+  },
+  {
+   "id": "UC-19",
+   "title": "Approve or return a penalty",
+   "actors": [
+    "Legal officer",
+    "Team lead"
+   ],
+   "postconditions": [
+    "The penalty is Approved with due date and amount due, awaits a second approval, or is a Draft again with a reason"
+   ],
+   "mainFlow": [
+    "Open the penalty",
+    "Choose Approve, or Return with a reason"
+   ],
+   "screens": [
+    "Penalty_Overview",
+    "Penalty_Detail",
+    "Reason_Dialog"
+   ],
+   "sourceRef": "sources/SPEC.md#L304",
+   "status": "doc-confirmed",
+   "openQuestions": []
+  },
+  {
+   "id": "UC-20",
+   "title": "Settle a penalty",
+   "actors": [
+    "Legal officer"
+   ],
+   "postconditions": [
+    "The penalty is Settled on the date given, and the inspection may close"
+   ],
+   "mainFlow": [
+    "Open an Approved or Late penalty",
+    "Choose Settle and give the date"
+   ],
+   "screens": [
+    "Penalty_Detail",
+    "Penalty_Settle"
+   ],
+   "sourceRef": "sources/SPEC.md#L305",
+   "status": "doc-confirmed",
+   "openQuestions": []
+  }
+ ],
+ "businessRules": [
+  {
+   "id": "BR-35",
+   "rule": "When. A legal officer can create a penalty for an inspection that is Approved and has at least one action in state Overdue. An inspection has at most one penalty that is not Cancelled. The same two conditions are checked again when it is proposed (the penalty itself does not count); if there is no Overdue action any more, the only way on is to cancel the Draft.",
+   "sourceRef": "sources/SPEC.md#L217"
+  },
+  {
+   "id": "BR-36",
+   "rule": "Amount. Calculated as one formula and rounded once, at the end, to whole EUR:",
+   "sourceRef": "sources/SPEC.md#L219"
+  },
+  {
+   "id": "BR-37",
+   "rule": "First approval. By a legal officer other than the one who proposed the penalty. If the amount is lower than the second-approval threshold (first value EUR 1,000), the penalty is Approved. If it is equal or higher, it is Awaiting second approval.",
+   "sourceRef": "sources/SPEC.md#L232"
+  },
+  {
+   "id": "BR-38",
+   "rule": "Second approval. By a lead who did not approve the inspection the penalty belongs to. If conflicts of interest leave nobody who may give an approval, the penalty waits until the creator withdraws it or an administrator ends a conflict; the app needs no other way out.",
+   "sourceRef": "sources/SPEC.md#L234"
+  },
+  {
+   "id": "BR-39",
+   "rule": "Due date. On the approval that makes it Approved: final approval date = today, due date = 30 calendar days later, amount due = amount.",
+   "sourceRef": "sources/SPEC.md#L236"
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "Penalty",
+   "module": "Inspections",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "Number",
+     "type": "String",
+     "mandatory": true
+    },
+    {
+     "name": "State",
+     "type": "Enum PenaltyState",
+     "mandatory": true
+    },
+    {
+     "name": "BaseAmount",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "SizeFactor",
+     "type": "Decimal",
+     "mandatory": true
+    },
+    {
+     "name": "IsRepeat",
+     "type": "Boolean",
+     "mandatory": true
+    },
+    {
+     "name": "DaysOverdue",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "AdjustmentPct",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "AdjustmentReason",
+     "type": "String2000",
+     "mandatory": false
+    },
+    {
+     "name": "Motivation",
+     "type": "String2000",
+     "mandatory": false
+    },
+    {
+     "name": "Amount",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "ProposedBy",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "FirstApprover",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "SecondApprover",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "FinalApprovalDate",
+     "type": "Date",
+     "mandatory": false
+    },
+    {
+     "name": "DueDate",
+     "type": "Date",
+     "mandatory": false
+    },
+    {
+     "name": "LateSurcharge",
+     "type": "Integer",
+     "mandatory": false
+    },
+    {
+     "name": "AmountDue",
+     "type": "Integer",
+     "mandatory": false
+    },
+    {
+     "name": "ReturnReason",
+     "type": "String2000",
+     "mandatory": false
+    },
+    {
+     "name": "SettledOn",
+     "type": "Date",
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "Penalty_Inspection",
+     "target": "Inspection"
+    }
+   ]
+  }
+ ],
+ "pages": [
+  {
+   "name": "Penalty_Overview",
+   "module": "Inspections",
+   "purpose": "Penalties",
+   "route": "#/penalty-overview"
+  },
+  {
+   "name": "Penalty_Detail",
+   "module": "Inspections",
+   "purpose": "Penalty",
+   "route": "#/penalty-detail"
+  },
+  {
+   "name": "Penalty_Edit",
+   "module": "Inspections",
+   "purpose": "Change the draft",
+   "route": "#/penalty-edit"
+  },
+  {
+   "name": "Penalty_Settle",
+   "module": "Inspections",
+   "purpose": "Settle",
+   "route": "#/penalty-settle"
+  }
+ ],
+ "openQuestions": [
+  {
+   "id": "OQ1",
+   "question": "Is a penalty created with or without a form?",
+   "status": "ASSUMED",
+   "answer": "Create makes the Draft at once with p = 0; adjustment and motivation follow with Change (rejected: one form before the record exists; cost if wrong: one dialog, reversible)",
+   "consentBy": "auto-mode",
+   "consentAt": "2026-12-25",
+   "raisedAtGate": "2"
+  }
+ ],
+ "sourceKB": [
+  "KB.md"
+ ],
+ "provenance": "documents"
+}

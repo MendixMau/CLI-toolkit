@@ -1,0 +1,104 @@
+<title>Source triage — ham-toolkit</title>
+<style>
+  :root {
+    --bg:#f6f7f9; --panel:#ffffff; --fg:#11141a; --muted:#5b6472; --line:#e0e4ea;
+    --accent:#3b5bdb; --todo-bg:#fdf0d5; --todo-fg:#7a4b00; --todo-line:#d9a441;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg:#101319; --panel:#171b22; --fg:#e6e9ef; --muted:#939cab; --line:#272d37;
+      --accent:#7b95f0; --todo-bg:#3a2c12; --todo-fg:#e7c07a; --todo-line:#8a6a2a;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg:#101319; --panel:#171b22; --fg:#e6e9ef; --muted:#939cab; --line:#272d37;
+    --accent:#7b95f0; --todo-bg:#3a2c12; --todo-fg:#e7c07a; --todo-line:#8a6a2a;
+  }
+  * { box-sizing:border-box; }
+  body { background:var(--bg); color:var(--fg); margin:0; padding:3rem 1.25rem 4rem;
+         font:15px/1.6 ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+         font-variant-numeric:tabular-nums; }
+  main { max-width:62rem; margin:0 auto; }
+  .eyebrow { font-size:.7rem; text-transform:uppercase; letter-spacing:.14em; font-weight:700;
+              color:var(--muted); margin:0 0 .5rem; }
+  h1 { font-size:1.75rem; line-height:1.15; letter-spacing:-.02em; margin:0 0 .4rem;
+        text-wrap:balance; }
+  h2 { font-size:.78rem; text-transform:uppercase; letter-spacing:.12em; font-weight:700;
+        margin:2.75rem 0 .75rem; color:var(--muted); }
+  h3 { font-size:1rem; margin:1.75rem 0 .5rem; }
+  h4 { font-size:.92rem; margin:1.25rem 0 .4rem; color:var(--muted); }
+  p { margin:0 0 .9rem; max-width:52rem; }
+  ul { margin:0 0 1rem; padding-left:1.15rem; max-width:52rem; }
+  li { margin:.25rem 0; }
+  hr { border:0; border-top:1px solid var(--line); margin:2.25rem 0; }
+  table { width:100%; border-collapse:collapse; font-size:.88rem; margin:0 0 1rem;
+           background:var(--panel); }
+  .scroll { overflow-x:auto; }
+  th { text-align:left; font-size:.68rem; text-transform:uppercase; letter-spacing:.1em;
+        font-weight:700; color:var(--muted); border-bottom:1px solid var(--line);
+        padding:.5rem .7rem; white-space:nowrap; }
+  td { border-bottom:1px solid var(--line); padding:.7rem; vertical-align:top; }
+  code { font-size:.85em; background:var(--panel); border:1px solid var(--line);
+          border-radius:3px; padding:.05rem .3rem; }
+  .todo { background:var(--todo-bg); color:var(--todo-fg); border:1px dashed var(--todo-line);
+           border-radius:3px; padding:.05rem .35rem; font-size:.85em; }
+  .banner { border-left:3px solid var(--accent); background:var(--panel); border-radius:0 3px 3px 0;
+             padding:.9rem 1.1rem; margin:0 0 2rem; color:var(--muted); font-size:.88rem; }
+  .banner p { margin:0; }
+  footer { margin-top:3rem; padding-top:1.1rem; border-top:1px solid var(--line);
+            color:var(--muted); font-size:.8rem; max-width:46rem; }
+</style>
+<main>
+  <p class="eyebrow">Stage 0 · source triage</p>
+  <div class="banner">
+    <p>Rendered 2026-12-25 from <code>/home/user/ham-toolkit/triage.md</code>. This page is a view of that file and
+       nothing else — it does not check, score or approve anything in it. The verdict on Stage 0
+       comes from <code>bin/gate-check.sh ham-toolkit 0</code>, which asks one question: has a
+       human signed this off. Dashed boxes are placeholders still in the source.</p>
+  </div>
+  <h1>Source Triage: SafePlate</h1>
+  <p><strong>Stage 0 — every entry mode.</strong> This file is the Stage 0 deliverable named by <code>skills/conversion-runbook.md</code> and gated by <code>bin/gate-check.sh &lt;project&gt; 0</code>. Fill it in by following <code>skills/source-triage.md</code> — that skill is the reasoning, this file is only where the answers land. Render it for review with <code>bin/triage-report.sh &lt;project&gt;</code> → <code>analysis/triage.html</code>.</p>
+  <p><strong>Never delete this file.</strong> Whatever your entry mode, <code>gate-check.sh</code> would then report *&quot;triage.md not found&quot;* — an unanswered gate rather than a settled one, and telling those two apart is the only reason the gate exists. Until 2026-08-20 this header said the opposite (*&quot;requirements-driven or greenfield — delete this file&quot;*) while the gate required it unconditionally. Real sessions found the contradiction, correctly guessed that keeping the file and marking rows <code>N/A</code> was the intent, and had to stop and ask. The instruction is now the one they reverse-engineered.</p>
+  <p><strong>Stage 0 is the scope stage, not the extractor stage.</strong> Only the *extraction* parts below need a codebase. What varies by mode:</p>
+  <ul>
+  <li><strong>Migration</strong> — everything applies.</li>
+  <li><strong>Requirements-driven</strong> — the Extraction Approach and Coverage Matrix rows are <code>N/A</code> **only if the corpus holds no extractable structure at all**. Open the folder before deciding: a DB schema or table dump, an ORM model, an OpenAPI/GraphQL contract, or entity/field tables inside a spec are extractable structure, and each gets a Coverage Matrix row and the two-way call above, exactly as a codebase would. Mark <code>N/A</code> on evidence (*&quot;prose only — no schema anywhere in the corpus&quot;*), never on the entry-mode label: &quot;requirements-driven&quot; says where the project came from, not what is in the folder. The Business Capability Map and the Recommended Scope Subset <strong>still apply and still matter</strong> — a document corpus has capabilities and a slice order exactly like a codebase does. Run <code>bin/source-sufficiency.sh</code> over the corpus.</li>
+  <li><strong>Requirements-driven from a conversation (no corpus)</strong> — mark the extraction rows *and* the coverage matrix <code>N/A</code>. The scope subset is still the deliverable.</li>
+  </ul>
+  <p><strong>Documents plus a database schema is not a documents-only source.</strong> A table schema, an ORM model or an OpenAPI contract is extractable structure and grades as such, whatever the markdown around it looks like.</p>
+  <hr>
+  <h2>Extraction Approach</h2>
+  <div class="scroll"><table><thead><tr><th>Decision</th><th>Chosen?</th><th>Which pipeline / what has to be built</th></tr></thead><tbody><tr><td><strong>Reuse existing pipeline</strong></td><td>N/A</td><td>N/A (text-native corpus): <code>sources/README.md</code>, <code>sources/SPEC.md</code> and <code>sources/mock/README.md</code> are Markdown read whole; no legacy code, schema, dump or API document</td></tr><tr><td><strong>Build new pipeline</strong></td><td>N/A</td><td>N/A (text-native corpus): the 17 entity descriptions in SPEC §3 are lifted by hand into the BRDs; <code>sources/mock/lablink_mock.py</code> is a test double, not behaviour to convert</td></tr></tbody></table></div>
+  <p>Reasoning: the only code in the corpus is the laboratory mock, which stands outside the app; its contract is written out in <code>mock/README.md</code>.</p>
+  <p>Who chose it, and when: auto-mode, 2026-12-25 (recorded in PROJECT.md)</p>
+  <hr>
+  <h2>Business Capability Map</h2>
+  <div class="scroll"><table><thead><tr><th>Business capability</th><th>Source components</th><th>Rough size (entities/screens)</th><th>Owner / team (if known)</th></tr></thead><tbody><tr><td>Register: establishments, contacts, conflicts, holidays, settings, audit</td><td>SPEC §3 1-5, 15-17; BR-01 to BR-09, BR-48, 49</td><td>8 entities, 6 screens</td><td>Team leads, administrators</td></tr><tr><td>Inspections: checklists, planning, answers, scoring, approval</td><td>SPEC 5.1; BR-10 to BR-24</td><td>4 entities, 3 screens</td><td>Inspectors, team leads</td></tr><tr><td>Laboratory: samples, hand-in, synchronisation, log</td><td>SPEC 5.2; BR-27 to BR-34; <code>mock/README.md</code>, <code>mock/lablink_mock.py</code></td><td>3 entities, 2 screens</td><td>Inspectors, administrators</td></tr><tr><td>Corrective actions and extensions</td><td>SPEC 5.3; BR-21, 25, 26</td><td>2 entities, 2 screens</td><td>Business contacts, inspectors, team leads</td></tr><tr><td>Penalties</td><td>SPEC 5.4; BR-35 to BR-39</td><td>1 entity, 2 screens</td><td>Legal officers, team leads</td></tr><tr><td>Oversight: daily processing, start pages, dashboard, export</td><td>BR-40 to BR-47</td><td>0 entities, 3 screens</td><td>Administrators, team leads, auditors</td></tr></tbody></table></div>
+  <hr>
+  <h2>Coverage Matrix</h2>
+  <div class="scroll"><table><thead><tr><th>Capability</th><th>Extractable?</th><th>Mapper -&gt; BRD?</th><th>Reliable?</th><th>Verdict</th></tr></thead><tbody><tr><td>Register</td><td>N/A (text-native corpus)</td><td>By hand</td><td>Yes, specified</td><td><strong>Manual</strong></td></tr><tr><td>Inspections</td><td>N/A (text-native corpus)</td><td>By hand</td><td>Yes, specified</td><td><strong>Manual</strong></td></tr><tr><td>Laboratory</td><td>N/A (text-native corpus)</td><td>By hand</td><td>Yes, runnable mock</td><td><strong>Manual</strong></td></tr><tr><td>Corrective actions and extensions</td><td>N/A (text-native corpus)</td><td>By hand</td><td>Yes, specified</td><td><strong>Manual</strong></td></tr><tr><td>Penalties</td><td>N/A (text-native corpus)</td><td>By hand</td><td>Yes, worked examples</td><td><strong>Manual</strong></td></tr><tr><td>Oversight</td><td>N/A (text-native corpus)</td><td>By hand</td><td>Yes, specified</td><td><strong>Manual</strong></td></tr></tbody></table></div>
+  <hr>
+  <h2>Recommended Scope Subset</h2>
+  <p>Full scope in one pass, in this order:</p>
+  <ul>
+  <li>Register -&gt; <strong>Manual</strong> -&gt; yes -&gt; every other capability reads establishments, conflicts and settings</li>
+  <li>Inspections -&gt; <strong>Manual</strong> -&gt; yes -&gt; the core chain and the screen to impress</li>
+  <li>Laboratory -&gt; <strong>Manual</strong> -&gt; yes -&gt; gates the approval</li>
+  <li>Corrective actions and extensions -&gt; <strong>Manual</strong> -&gt; yes -&gt; come from the approval</li>
+  <li>Penalties -&gt; <strong>Manual</strong> -&gt; yes -&gt; need Overdue actions</li>
+  <li>Oversight -&gt; <strong>Manual</strong> -&gt; yes -&gt; reads all of the above</li>
+  </ul>
+  <hr>
+  <h2>Architecture Scale Flag</h2>
+  <div class="scroll"><table><thead><tr><th>Trigger</th><th>Fired?</th><th>Evidence</th></tr></thead><tbody><tr><td>Capabilities with clearly independent release cadences, ownership, or security/regulatory domains</td><td>no</td><td>one authority, one process chain</td></tr><tr><td>In-scope entity/screen count large enough that <code>modularize-domain.md</code> would still land on 8–10+ modules</td><td>no</td><td>17 entities, 15 screens</td></tr></tbody></table></div>
+  <p>Verdict: No concern</p>
+  <hr>
+  <h2>Sign-off</h2>
+  <p>Confirmed by: auto-mode (Interview mode: auto, set by coordinator-prepared) on 2026-12-25; a person confirms the assumed decisions in PROJECT.md before release.</p>
+  <footer>
+    The reasoning behind every section here lives in <code>skills/source-triage.md</code>; the
+    fill-in-me source is scaffolded by <code>bin/init-project.sh</code> from
+    <code>bin/lib/triage-template.sh</code>. Edit <code>triage.md</code> and re-run
+    <code>bin/triage-report.sh</code> — never edit this page.
+  </footer>
+</main>

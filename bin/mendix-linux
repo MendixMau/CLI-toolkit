@@ -1,0 +1,25 @@
+#!/bin/sh
+# bin/mendix-linux — `mendix ...` inside the container of bin/mendix-container.sh (container mode).
+# Set MENDIX_BIN to this file and every kit script uses the Linux CLI and its MxBuild 11.16.1 unchanged.
+# The caller's environment goes along (app settings, secrets by env), minus the Mac's own paths and tool settings.
+# Stopping this process (TERM/INT/HUP, as mendix-serve.sh stop does) stops the command inside the container too:
+# killing a plain `docker exec` client would leave the server running in the container.
+root=$(cd "$(dirname "$0")/.." && pwd)
+c=${MENDIX_CONTAINER:-ham-$(basename "$root" | LC_ALL=C tr -c 'A-Za-z0-9_.\n-' '-')}  # as mendix-container.sh names it
+[ "$(docker inspect -f '{{.State.Running}}' "$c" 2>/dev/null)" = true ] || {
+  echo "mendix-linux: container $c is not running; start it with bin/mendix-container.sh up" >&2; exit 125; }
+case "$PWD/" in "$HOME/Mendix/"*) wd=$PWD ;; *) wd=$root ;; esac
+tag="w$$"
+envf=$(umask 077; mktemp)
+env | grep -E '^[A-Za-z_][A-Za-z0-9_]*=' \
+  | grep -vE '^(PATH|HOME|JAVA_HOME|TMPDIR|SHELL|USER|LOGNAME|PWD|OLDPWD|SHLVL|TERM[A-Z_]*|COLORTERM|LANG|LC_[A-Z]+|LD_[A-Z_]+|DYLD_[A-Z_]+|MENDIX_STUDIO_PRO_ROOT|MENDIX_HOME|MENDIX_BIN|MENDIX_JAVA_HOME|MENDIX_TOOLCHAIN|XPC_[A-Z_]+|SSH_[A-Z_]+|TMUX[A-Z_]*|ITERM[A-Z_]*|__CF[A-Z_]*|_)=' > "$envf"
+stop() { docker exec "$c" sh -c "kill -TERM \$(cat /tmp/mxw/$tag 2>/dev/null) 2>/dev/null"; }
+trap 'stop' TERM INT HUP
+docker exec -i --env-file "$envf" -w "$wd" "$c" sh -c 'echo $$ > /tmp/mxw/'"$tag"'; exec /cli/mendix "$@"' mendix "$@" &
+child=$!
+(sleep 3; rm -f "$envf") </dev/null >/dev/null 2>&1 &
+wait $child; rc=$?
+# a trapped signal interrupts the first wait; wait again for the real exit code
+while kill -0 $child 2>/dev/null; do wait $child; rc=$?; done
+docker exec "$c" rm -f "/tmp/mxw/$tag" 2>/dev/null
+exit $rc

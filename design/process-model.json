@@ -1,0 +1,466 @@
+{
+ "schema": "process-model/1",
+ "app": "SafePlate",
+ "anchors": "design/question-anchors.json",
+ "lanes": [
+  {
+   "id": "inspector",
+   "label": "Inspector",
+   "kind": "role"
+  },
+  {
+   "id": "lead",
+   "label": "Team lead",
+   "kind": "role"
+  },
+  {
+   "id": "legal",
+   "label": "Legal officer",
+   "kind": "role"
+  },
+  {
+   "id": "contact",
+   "label": "Business contact",
+   "kind": "role"
+  },
+  {
+   "id": "auditor",
+   "label": "Auditor",
+   "kind": "role"
+  },
+  {
+   "id": "admin",
+   "label": "Administrator",
+   "kind": "role"
+  },
+  {
+   "id": "system",
+   "label": "SafePlate",
+   "kind": "system"
+  },
+  {
+   "id": "lab",
+   "label": "Laboratory",
+   "kind": "external"
+  }
+ ],
+ "processes": [
+  {
+   "id": "P1",
+   "title": "Plan and carry out an inspection",
+   "summary": "A lead plans, an inspector answers the checklist and submits.",
+   "steps": [
+    {
+     "id": "P1-01",
+     "lane": "lead",
+     "title": "Keep the establishments of the district",
+     "page": "Core.Establishment_Overview",
+     "useCases": [
+      "F001:UC-02"
+     ],
+     "next": [
+      "P1-02"
+     ]
+    },
+    {
+     "id": "P1-02",
+     "lane": "lead",
+     "title": "Plan an inspection and choose an inspector",
+     "page": "Inspections.Inspection_Plan",
+     "useCases": [
+      "F002:UC-04"
+     ],
+     "status": "Planned",
+     "next": [
+      "P1-03"
+     ]
+    },
+    {
+     "id": "P1-03",
+     "lane": "lead",
+     "title": "Reschedule, reassign or cancel",
+     "page": "Inspections.Inspection_Detail",
+     "useCases": [
+      "F002:UC-05"
+     ],
+     "next": [
+      "P1-04"
+     ]
+    },
+    {
+     "id": "P1-04",
+     "lane": "inspector",
+     "title": "Start and answer the checklist",
+     "page": "Inspections.Inspection_Detail",
+     "useCases": [
+      "F002:UC-08"
+     ],
+     "status": "In progress",
+     "next": [
+      "P1-05"
+     ]
+    },
+    {
+     "id": "P1-05",
+     "lane": "inspector",
+     "title": "Submit",
+     "page": "Inspections.Inspection_Detail",
+     "useCases": [
+      "F002:UC-11"
+     ],
+     "status": "Submitted",
+     "next": [
+      "P1-06"
+     ]
+    },
+    {
+     "id": "P1-06",
+     "lane": "system",
+     "title": "Calculate scores and rating",
+     "kind": "system",
+     "does": "Checklist score, final score and rating (BR-17, 18)."
+    }
+   ]
+  },
+  {
+   "id": "P2",
+   "title": "Test a sample",
+   "summary": "An inspector takes a sample; the laboratory returns a result.",
+   "steps": [
+    {
+     "id": "P2-01",
+     "lane": "inspector",
+     "title": "Take a sample and hand it in",
+     "page": "Inspections.Sample_Edit",
+     "useCases": [
+      "F003:UC-09"
+     ],
+     "status": "New",
+     "next": [
+      "P2-02"
+     ]
+    },
+    {
+     "id": "P2-02",
+     "lane": "lab",
+     "title": "Accept or reject the sample",
+     "kind": "system",
+     "next": [
+      "P2-03"
+     ]
+    },
+    {
+     "id": "P2-03",
+     "lane": "inspector",
+     "title": "Synchronise, handle failed or rejected samples",
+     "page": "Inspections.Sample_Detail",
+     "useCases": [
+      "F003:UC-10"
+     ],
+     "next": [
+      "P2-04"
+     ]
+    },
+    {
+     "id": "P2-04",
+     "lane": "system",
+     "title": "Record the result once",
+     "kind": "system",
+     "does": "Completes the sample; recalculates a Submitted inspection."
+    }
+   ]
+  },
+  {
+   "id": "P3",
+   "title": "Approve and follow up",
+   "summary": "A lead decides; the business acts; the inspector verifies.",
+   "steps": [
+    {
+     "id": "P3-01",
+     "lane": "lead",
+     "title": "Approve or return?",
+     "page": "Inspections.Inspection_Detail",
+     "useCases": [
+      "F002:UC-12"
+     ],
+     "kind": "decision",
+     "next": [
+      {
+       "to": "P3-02",
+       "label": "Approve"
+      },
+      {
+       "to": "P3-03",
+       "label": "Return"
+      }
+     ]
+    },
+    {
+     "id": "P3-02",
+     "lane": "system",
+     "title": "Set rating and next due date, make actions and a follow-up",
+     "kind": "system",
+     "does": "BR-21 to BR-24.",
+     "next": [
+      "P3-04"
+     ]
+    },
+    {
+     "id": "P3-03",
+     "lane": "inspector",
+     "title": "Correct and submit again",
+     "page": "Inspections.Inspection_Detail"
+    },
+    {
+     "id": "P3-04",
+     "lane": "contact",
+     "title": "See results and open actions",
+     "page": "Oversight.MyEstablishments",
+     "useCases": [
+      "F006:UC-13"
+     ],
+     "next": [
+      "P3-05",
+      "P3-07"
+     ]
+    },
+    {
+     "id": "P3-05",
+     "lane": "contact",
+     "title": "Ask for more time",
+     "page": "Inspections.Extension_Request",
+     "useCases": [
+      "F004:UC-16"
+     ],
+     "next": [
+      "P3-06"
+     ]
+    },
+    {
+     "id": "P3-06",
+     "lane": "lead",
+     "title": "Grant or refuse the extension",
+     "page": "Inspections.Action_Detail",
+     "useCases": [
+      "F004:UC-17"
+     ],
+     "next": [
+      "P3-07"
+     ]
+    },
+    {
+     "id": "P3-07",
+     "lane": "contact",
+     "title": "Report the action as done",
+     "page": "Inspections.Action_Detail",
+     "useCases": [
+      "F004:UC-14"
+     ],
+     "next": [
+      "P3-08"
+     ]
+    },
+    {
+     "id": "P3-08",
+     "lane": "inspector",
+     "title": "Verify or reject the action",
+     "page": "Inspections.Action_Overview",
+     "useCases": [
+      "F004:UC-15"
+     ],
+     "next": [
+      "P3-09"
+     ]
+    },
+    {
+     "id": "P3-09",
+     "lane": "system",
+     "title": "Close the inspection when nothing is open",
+     "kind": "system",
+     "does": "BR-24."
+    }
+   ]
+  },
+  {
+   "id": "P4",
+   "title": "Penalty",
+   "summary": "A legal officer proposes, others approve.",
+   "steps": [
+    {
+     "id": "P4-01",
+     "lane": "legal",
+     "title": "Create and propose the penalty",
+     "page": "Inspections.Penalty_Detail",
+     "useCases": [
+      "F005:UC-18"
+     ],
+     "status": "Proposed",
+     "next": [
+      "P4-02"
+     ]
+    },
+    {
+     "id": "P4-02",
+     "lane": "legal",
+     "title": "Another officer approves or returns",
+     "page": "Inspections.Penalty_Detail",
+     "useCases": [
+      "F005:UC-19"
+     ],
+     "next": [
+      "P4-03",
+      "P4-04"
+     ]
+    },
+    {
+     "id": "P4-03",
+     "lane": "lead",
+     "title": "Second approval of a high amount",
+     "page": "Inspections.Penalty_Detail",
+     "status": "Awaiting second approval",
+     "next": [
+      "P4-04"
+     ]
+    },
+    {
+     "id": "P4-04",
+     "lane": "legal",
+     "title": "Settle the penalty",
+     "page": "Inspections.Penalty_Settle",
+     "useCases": [
+      "F005:UC-20"
+     ],
+     "status": "Settled"
+    }
+   ]
+  },
+  {
+   "id": "P5",
+   "title": "Conflict of interest",
+   "summary": "A user declares; an administrator ends.",
+   "steps": [
+    {
+     "id": "P5-01",
+     "lane": "inspector",
+     "title": "Declare a conflict of interest",
+     "page": "Core.Conflict_Declare",
+     "useCases": [
+      "F001:UC-06"
+     ],
+     "next": [
+      "P5-02"
+     ]
+    },
+    {
+     "id": "P5-02",
+     "lane": "system",
+     "title": "Hide the establishment, empty planned assignments",
+     "kind": "system",
+     "does": "BR-05, BR-06.",
+     "next": [
+      "P5-03"
+     ]
+    },
+    {
+     "id": "P5-03",
+     "lane": "admin",
+     "title": "End the conflict",
+     "page": "Core.Conflict_Overview",
+     "useCases": [
+      "F001:UC-07"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "P6",
+   "title": "Run the service",
+   "summary": "Administrators keep the rules; leads and auditors watch.",
+   "steps": [
+    {
+     "id": "P6-01",
+     "lane": "admin",
+     "title": "Link business contacts",
+     "page": "Oversight.Establishment_Detail",
+     "useCases": [
+      "F001:UC-03"
+     ],
+     "next": [
+      "P6-02"
+     ]
+    },
+    {
+     "id": "P6-02",
+     "lane": "admin",
+     "title": "Prepare and activate a checklist version",
+     "page": "Inspections.Checklist_Detail",
+     "useCases": [
+      "F002:UC-21"
+     ],
+     "next": [
+      "P6-03"
+     ]
+    },
+    {
+     "id": "P6-03",
+     "lane": "admin",
+     "title": "Keep holidays and settings",
+     "page": "Core.Administration",
+     "useCases": [
+      "F001:UC-22"
+     ],
+     "next": [
+      "P6-04"
+     ]
+    },
+    {
+     "id": "P6-04",
+     "lane": "admin",
+     "title": "Run daily processing",
+     "page": "Oversight.DailyProcessing",
+     "useCases": [
+      "F006:UC-23"
+     ],
+     "next": [
+      "P6-05"
+     ]
+    },
+    {
+     "id": "P6-05",
+     "lane": "lead",
+     "title": "Watch the dashboard",
+     "page": "Oversight.Dashboard",
+     "useCases": [
+      "F006:UC-01"
+     ],
+     "next": [
+      "P6-06"
+     ]
+    },
+    {
+     "id": "P6-06",
+     "lane": "lead",
+     "title": "Export inspections",
+     "page": "Inspections.Inspection_Overview",
+     "useCases": [
+      "F006:UC-25"
+     ],
+     "next": [
+      "P6-07"
+     ]
+    },
+    {
+     "id": "P6-07",
+     "lane": "auditor",
+     "title": "Read the audit trail",
+     "page": "Core.AuditTrail_Overview",
+     "useCases": [
+      "F001:UC-24"
+     ]
+    }
+   ]
+  }
+ ],
+ "standalone": [],
+ "ignorePages": []
+}

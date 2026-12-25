@@ -1,0 +1,226 @@
+{
+ "id": "F004",
+ "title": "Corrective actions and extensions",
+ "modules": [
+  "Inspections"
+ ],
+ "actors": [
+  "Business contact",
+  "Inspector",
+  "Team lead"
+ ],
+ "useCases": [
+  {
+   "id": "UC-14",
+   "title": "Report a corrective action as done",
+   "actors": [
+    "Business contact"
+   ],
+   "postconditions": [
+    "The action is Reported with its completion note, and a Pending extension request is Lapsed"
+   ],
+   "mainFlow": [
+    "Open the action",
+    "Choose Report as done and describe what was done"
+   ],
+   "screens": [
+    "MyEstablishments",
+    "Action_Detail",
+    "Reason_Dialog"
+   ],
+   "sourceRef": "sources/SPEC.md#L299",
+   "status": "doc-confirmed",
+   "openQuestions": []
+  },
+  {
+   "id": "UC-15",
+   "title": "Verify or reject a reported action",
+   "actors": [
+    "Inspector",
+    "Team lead"
+   ],
+   "postconditions": [
+    "The action is Verified, or back to Open or Overdue with the reason; the last verification may close the inspection"
+   ],
+   "mainFlow": [
+    "Open a Reported action",
+    "Choose Verify, or Reject with a reason"
+   ],
+   "screens": [
+    "Action_Overview",
+    "Action_Detail",
+    "Reason_Dialog"
+   ],
+   "sourceRef": "sources/SPEC.md#L300",
+   "status": "doc-confirmed",
+   "openQuestions": []
+  },
+  {
+   "id": "UC-16",
+   "title": "Ask for an extension",
+   "actors": [
+    "Business contact"
+   ],
+   "postconditions": [
+    "One Pending request exists for the action"
+   ],
+   "mainFlow": [
+    "Open an Open action",
+    "Choose Ask for more time, give a date and a reason"
+   ],
+   "screens": [
+    "Action_Detail",
+    "Extension_Request"
+   ],
+   "sourceRef": "sources/SPEC.md#L301",
+   "status": "doc-confirmed",
+   "openQuestions": []
+  },
+  {
+   "id": "UC-17",
+   "title": "Decide on an extension",
+   "actors": [
+    "Team lead"
+   ],
+   "postconditions": [
+    "The request is Granted with the new deadline on the action, or Refused with a reason"
+   ],
+   "mainFlow": [
+    "Open the action with a Pending request",
+    "Choose Grant, or Refuse with a reason"
+   ],
+   "screens": [
+    "Action_Detail",
+    "Reason_Dialog"
+   ],
+   "sourceRef": "sources/SPEC.md#L302",
+   "status": "doc-confirmed",
+   "openQuestions": []
+  }
+ ],
+ "businessRules": [
+  {
+   "id": "BR-25",
+   "rule": "Asking for an extension. A contact of the establishment can ask for a later deadline only for an action that is Open, has severity Major or Minor, whose deadline has not passed (today is not later than the deadline), and for which there has never been a request before. The requested deadline is a working day, later than the current deadline and at most 10 working days after it. A reason is mandatory.",
+   "sourceRef": "sources/SPEC.md#L193"
+  },
+  {
+   "id": "BR-26",
+   "rule": "Deciding. A lead grants or refuses a Pending request; for refusing a reason is mandatory. Granting makes the requested deadline the deadline of the action. A Pending request can be decided until it lapses, also after the deadline, but it cannot be granted when the requested deadline is before today.",
+   "sourceRef": "sources/SPEC.md#L195"
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "CorrectiveAction",
+   "module": "Inspections",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "Number",
+     "type": "String",
+     "mandatory": true
+    },
+    {
+     "name": "Description",
+     "type": "String",
+     "mandatory": true
+    },
+    {
+     "name": "Severity",
+     "type": "Enum Severity",
+     "mandatory": true
+    },
+    {
+     "name": "Deadline",
+     "type": "Date",
+     "mandatory": true
+    },
+    {
+     "name": "State",
+     "type": "Enum ActionState",
+     "mandatory": true
+    },
+    {
+     "name": "CompletionNote",
+     "type": "String2000",
+     "mandatory": false
+    },
+    {
+     "name": "RejectReason",
+     "type": "String2000",
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "CorrectiveAction_Inspection",
+     "target": "Inspection"
+    }
+   ]
+  },
+  {
+   "name": "ExtensionRequest",
+   "module": "Inspections",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "RequestedDeadline",
+     "type": "Date",
+     "mandatory": true
+    },
+    {
+     "name": "Reason",
+     "type": "String2000",
+     "mandatory": true
+    },
+    {
+     "name": "State",
+     "type": "Enum ExtensionState",
+     "mandatory": true
+    },
+    {
+     "name": "DecidedBy",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "DecisionReason",
+     "type": "String2000",
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "ExtensionRequest_CorrectiveAction",
+     "target": "CorrectiveAction"
+    }
+   ]
+  }
+ ],
+ "pages": [
+  {
+   "name": "Action_Overview",
+   "module": "Inspections",
+   "purpose": "Corrective actions",
+   "route": "#/action-overview"
+  },
+  {
+   "name": "Action_Detail",
+   "module": "Inspections",
+   "purpose": "Corrective action",
+   "route": "#/action-detail"
+  },
+  {
+   "name": "Extension_Request",
+   "module": "Inspections",
+   "purpose": "Ask for more time",
+   "route": "#/extension-request"
+  }
+ ],
+ "openQuestions": [],
+ "sourceKB": [
+  "KB.md"
+ ],
+ "provenance": "documents"
+}

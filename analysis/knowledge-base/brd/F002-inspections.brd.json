@@ -1,0 +1,486 @@
+{
+ "id": "F002",
+ "title": "Inspections: checklists, planning, carrying out, approving",
+ "modules": [
+  "Inspections"
+ ],
+ "actors": [
+  "Administrator",
+  "Inspector",
+  "Team lead"
+ ],
+ "useCases": [
+  {
+   "id": "UC-04",
+   "title": "Plan an inspection and assign an inspector",
+   "actors": [
+    "Team lead"
+   ],
+   "postconditions": [
+    "One Routine inspection in state Planned exists for the establishment, with an allowed inspector or none"
+   ],
+   "mainFlow": [
+    "Open Inspections and choose Plan",
+    "Choose establishment, date and, if wanted, inspector",
+    "Save"
+   ],
+   "screens": [
+    "Inspection_Overview",
+    "Inspection_Plan"
+   ],
+   "sourceRef": "sources/SPEC.md#L289",
+   "status": "doc-confirmed",
+   "openQuestions": [
+    "OQ1"
+   ]
+  },
+  {
+   "id": "UC-05",
+   "title": "Reschedule, reassign or cancel an inspection",
+   "actors": [
+    "Team lead"
+   ],
+   "postconditions": [
+    "The change follows table 5.1 and leaves one audit line; cancelling also cancels unfinished samples"
+   ],
+   "mainFlow": [
+    "Open the inspection",
+    "Choose Reschedule, Assign or Cancel",
+    "Confirm"
+   ],
+   "screens": [
+    "Inspection_Detail",
+    "Inspection_Reschedule",
+    "Inspection_Assign",
+    "Reason_Dialog"
+   ],
+   "sourceRef": "sources/SPEC.md#L290",
+   "status": "doc-confirmed",
+   "openQuestions": []
+  },
+  {
+   "id": "UC-08",
+   "title": "Start an inspection and answer the checklist",
+   "actors": [
+    "Inspector"
+   ],
+   "postconditions": [
+    "The inspection is In progress with the Active checklist version, and each answer is stored as given"
+   ],
+   "mainFlow": [
+    "Open the own planned inspection and choose Start",
+    "Tap an answer for each question, add a remark where needed"
+   ],
+   "screens": [
+    "Home_Inspector",
+    "Inspection_Detail"
+   ],
+   "sourceRef": "sources/SPEC.md#L293",
+   "status": "doc-confirmed",
+   "openQuestions": []
+  },
+  {
+   "id": "UC-11",
+   "title": "Submit an inspection",
+   "actors": [
+    "Inspector"
+   ],
+   "postconditions": [
+    "The inspection is Submitted with checklist score, final score and rating calculated"
+   ],
+   "mainFlow": [
+    "Choose Submit",
+    "Correct what is missing, if anything"
+   ],
+   "screens": [
+    "Inspection_Detail"
+   ],
+   "sourceRef": "sources/SPEC.md#L296",
+   "status": "doc-confirmed",
+   "openQuestions": []
+  },
+  {
+   "id": "UC-12",
+   "title": "Approve or return an inspection",
+   "actors": [
+    "Team lead"
+   ],
+   "postconditions": [
+    "Approval made the actions, the rating, the next due date and, where due, one follow-up; a return emptied the scores"
+   ],
+   "mainFlow": [
+    "Open a Submitted inspection",
+    "Choose Approve, or Return with a reason"
+   ],
+   "screens": [
+    "Inspection_Detail",
+    "Reason_Dialog"
+   ],
+   "sourceRef": "sources/SPEC.md#L297",
+   "status": "doc-confirmed",
+   "openQuestions": []
+  },
+  {
+   "id": "UC-21",
+   "title": "Prepare and activate a checklist version",
+   "actors": [
+    "Administrator"
+   ],
+   "postconditions": [
+    "Exactly one version is Active, activated by another administrator than the last editor"
+   ],
+   "mainFlow": [
+    "Open Checklists",
+    "Start a draft, change questions",
+    "Another administrator chooses Activate"
+   ],
+   "screens": [
+    "Checklist_Overview",
+    "Checklist_Detail",
+    "Question_Edit"
+   ],
+   "sourceRef": "sources/SPEC.md#L306",
+   "status": "doc-confirmed",
+   "openQuestions": []
+  }
+ ],
+ "businessRules": [
+  {
+   "id": "BR-10",
+   "rule": "One open inspection. An establishment has at most one inspection in state Planned, In progress or Submitted. Another one is refused.",
+   "sourceRef": "sources/SPEC.md#L144"
+  },
+  {
+   "id": "BR-11",
+   "rule": "Planned date. When a lead plans or reschedules, the planned date must be a working day (or today, whatever day it is), not before today and not more than 60 calendar days after today. A lead always plans type Routine; type Follow-up is only made by the app.",
+   "sourceRef": "sources/SPEC.md#L146"
+  },
+  {
+   "id": "BR-12",
+   "rule": "Who can be assigned. An inspector can be assigned, when planning or later, only if all of this holds:",
+   "sourceRef": "sources/SPEC.md#L148"
+  },
+  {
+   "id": "BR-13",
+   "rule": "Starting. Only the assigned inspector can start, on the planned date or later. The checklist version that is Active at that moment stays with the inspection for good, and the inspection date becomes today.",
+   "sourceRef": "sources/SPEC.md#L155"
+  },
+  {
+   "id": "BR-14",
+   "rule": "Cancelling an inspection. Its samples in state New, Retry, Failed or Rejected become Cancelled with the reason `Inspection cancelled`. A Sent sample stays Sent; its result is recorded when it comes and has no further effect.",
+   "sourceRef": "sources/SPEC.md#L157"
+  },
+  {
+   "id": "BR-15",
+   "rule": "Submitting. Every question of the version has an answer, every Non-compliant answer has a remark, at least one answer is not Not applicable, and no sample is in state New. Samples in another state do not stop the submission.",
+   "sourceRef": "sources/SPEC.md#L161"
+  },
+  {
+   "id": "BR-16",
+   "rule": "Editing. Answers and samples can be added or changed only while the inspection is In progress, by the assigned inspector (exception: handing in again and cancelling a sample, 5.2). Only a sample in state New or Rejected can be changed. Answers can be saved in part.",
+   "sourceRef": "sources/SPEC.md#L163"
+  },
+  {
+   "id": "BR-17",
+   "rule": "Score. Checklist score = 100 × points of the Compliant answers ÷ points of the Compliant and Non-compliant answers together, rounded to one decimal. Not applicable does not count. Final score = checklist score − 10.0 for each sample of the inspection with result FAIL, but at least 0.0. The app calculates both at submission, and calculates the final score and rating again when a result arrives while the inspection is Submitted.",
+   "sourceRef": "sources/SPEC.md#L165"
+  },
+  {
+   "id": "BR-18",
+   "rule": "Rating. , from the final score: 90.0 or more is A; 75.0 or more is B; 55.0 or more is C; lower is D. If at least one Critical question is Non-compliant, or at least one sample has result FAIL, the rating is never better than C.",
+   "sourceRef": "sources/SPEC.md#L167"
+  },
+  {
+   "id": "BR-19",
+   "rule": "Checklist versions. At most one version is Draft and exactly one is Active. An administrator starts a Draft as a copy of the questions of the Active version, with the next version number, if there is no Draft. Only a Draft can be changed (questions added, changed, removed). It can be activated only by another administrator than the one who last changed it (or who made it, if nobody changed it since), and only if it has at least one question. Activating makes the previous Active version Retired. Active and Retired versions can be read, not changed. Inspections that were started earlier keep their own version.",
+   "sourceRef": "sources/SPEC.md#L171"
+  },
+  {
+   "id": "BR-20",
+   "rule": "Approving. A lead can approve only when every sample of the inspection is Completed or Cancelled. The lead cannot change answers, scores or rating.",
+   "sourceRef": "sources/SPEC.md#L175"
+  },
+  {
+   "id": "BR-21",
+   "rule": "Corrective actions. On approval the app makes one action for each Non-compliant answer (description = text of the question, severity = that of the question) and one Critical action for each sample with result FAIL (description = `Failed laboratory test: ` and the product name). Deadlines: Critical 2, Major 10, Minor 20 working days after the approval date.",
+   "sourceRef": "sources/SPEC.md#L177"
+  },
+  {
+   "id": "BR-22",
+   "rule": "Rating and next due date. On approval the establishment gets the rating of the inspection as current rating. The next due date becomes the inspection date plus the number of months below, moved to a working day. If the target month has no such day, use its last day (31 August plus 6 months is 28 or 29 February).",
+   "sourceRef": "sources/SPEC.md#L179"
+  },
+  {
+   "id": "BR-23",
+   "rule": "Follow-up. If the rating is D, or there is at least one Critical action, the approval also plans a new inspection of type Follow-up, without inspector, with planned date 14 calendar days after the approval date, moved to a working day.",
+   "sourceRef": "sources/SPEC.md#L187"
+  },
+  {
+   "id": "BR-24",
+   "rule": "Closing. An Approved inspection becomes Closed by itself as soon as all its actions are Verified (or it has none) and it has no penalty in state Draft, Proposed, Awaiting second approval, Approved or Late. The app checks this at approval and after every verification, settlement and cancellation of a penalty.",
+   "sourceRef": "sources/SPEC.md#L189"
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "ChecklistVersion",
+   "module": "Inspections",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "VersionNo",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "State",
+     "type": "Enum ChecklistState",
+     "mandatory": true
+    },
+    {
+     "name": "LastEditedBy",
+     "type": "String",
+     "mandatory": true
+    },
+    {
+     "name": "ActivatedBy",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "ActivatedOn",
+     "type": "Date",
+     "mandatory": false
+    }
+   ],
+   "associations": []
+  },
+  {
+   "name": "ChecklistQuestion",
+   "module": "Inspections",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "Code",
+     "type": "String",
+     "mandatory": true
+    },
+    {
+     "name": "QuestionText",
+     "type": "String",
+     "mandatory": true
+    },
+    {
+     "name": "Severity",
+     "type": "Enum Severity",
+     "mandatory": true
+    },
+    {
+     "name": "Points",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "SortOrder",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "EditNo",
+     "type": "Integer",
+     "mandatory": true
+    }
+   ],
+   "associations": [
+    {
+     "name": "ChecklistQuestion_ChecklistVersion",
+     "target": "ChecklistVersion"
+    }
+   ]
+  },
+  {
+   "name": "Inspection",
+   "module": "Inspections",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "Number",
+     "type": "String",
+     "mandatory": true
+    },
+    {
+     "name": "Kind",
+     "type": "Enum InspectionType",
+     "mandatory": true
+    },
+    {
+     "name": "PlannedDate",
+     "type": "Date",
+     "mandatory": true
+    },
+    {
+     "name": "State",
+     "type": "Enum InspectionState",
+     "mandatory": true
+    },
+    {
+     "name": "InspectionDate",
+     "type": "Date",
+     "mandatory": false
+    },
+    {
+     "name": "ChecklistScore",
+     "type": "Decimal",
+     "mandatory": false
+    },
+    {
+     "name": "FinalScore",
+     "type": "Decimal",
+     "mandatory": false
+    },
+    {
+     "name": "Rating",
+     "type": "Enum Rating",
+     "mandatory": false
+    },
+    {
+     "name": "SubmittedAt",
+     "type": "DateTime",
+     "mandatory": false
+    },
+    {
+     "name": "ApprovedBy",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "ApprovalDate",
+     "type": "Date",
+     "mandatory": false
+    },
+    {
+     "name": "ReturnReason",
+     "type": "String2000",
+     "mandatory": false
+    },
+    {
+     "name": "CancelReason",
+     "type": "String2000",
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "Inspection_Establishment",
+     "target": "Establishment"
+    },
+    {
+     "name": "Inspection_AppUser",
+     "target": "AppUser"
+    },
+    {
+     "name": "Inspection_ChecklistVersion",
+     "target": "ChecklistVersion"
+    }
+   ]
+  },
+  {
+   "name": "Answer",
+   "module": "Inspections",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "Value",
+     "type": "Enum AnswerValue",
+     "mandatory": false
+    },
+    {
+     "name": "Remark",
+     "type": "String2000",
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "Answer_Inspection",
+     "target": "Inspection"
+    },
+    {
+     "name": "Answer_ChecklistQuestion",
+     "target": "ChecklistQuestion"
+    }
+   ]
+  }
+ ],
+ "pages": [
+  {
+   "name": "Inspection_Overview",
+   "module": "Inspections",
+   "purpose": "Inspections",
+   "route": "#/inspection-overview"
+  },
+  {
+   "name": "Inspection_Detail",
+   "module": "Inspections",
+   "purpose": "Inspection",
+   "route": "#/inspection-detail"
+  },
+  {
+   "name": "Inspection_Plan",
+   "module": "Inspections",
+   "purpose": "Plan an inspection",
+   "route": "#/inspection-plan"
+  },
+  {
+   "name": "Inspection_Reschedule",
+   "module": "Inspections",
+   "purpose": "Reschedule",
+   "route": "#/inspection-reschedule"
+  },
+  {
+   "name": "Inspection_Assign",
+   "module": "Inspections",
+   "purpose": "Assign an inspector",
+   "route": "#/inspection-assign"
+  },
+  {
+   "name": "Reason_Dialog",
+   "module": "Inspections",
+   "purpose": "Give a reason",
+   "route": "#/reason-dialog"
+  },
+  {
+   "name": "Checklist_Overview",
+   "module": "Inspections",
+   "purpose": "Checklists",
+   "route": "#/checklist-overview"
+  },
+  {
+   "name": "Checklist_Detail",
+   "module": "Inspections",
+   "purpose": "Checklist version",
+   "route": "#/checklist-detail"
+  },
+  {
+   "name": "Question_Edit",
+   "module": "Inspections",
+   "purpose": "Add or change a question",
+   "route": "#/question-edit"
+  }
+ ],
+ "openQuestions": [
+  {
+   "id": "OQ1",
+   "question": "May a lead assign an inspector with a conflict and be told why it is refused?",
+   "status": "ASSUMED",
+   "answer": "The inspector is not offered; a race is refused without naming the conflict (rejected: naming the conflict, which would show a conflict of another user; cost if wrong: one message text, reversible)",
+   "consentBy": "auto-mode",
+   "consentAt": "2026-12-25",
+   "raisedAtGate": "2"
+  }
+ ],
+ "sourceKB": [
+  "KB.md"
+ ],
+ "provenance": "documents"
+}

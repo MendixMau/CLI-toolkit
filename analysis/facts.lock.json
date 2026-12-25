@@ -1,0 +1,1934 @@
+{
+  "conflicts": [],
+  "facts": {
+    "attributes": {
+      "answer.remark": {
+        "canonical": "Answer.Remark",
+        "declared": true,
+        "sources": [
+          "F002-inspections.brd.json"
+        ],
+        "type": "String2000"
+      },
+      "answer.value": {
+        "canonical": "Answer.Value",
+        "declared": true,
+        "sources": [
+          "F002-inspections.brd.json"
+        ],
+        "type": "Enum AnswerValue"
+      },
+      "appuser.fullname": {
+        "canonical": "AppUser.FullName",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "String"
+      },
+      "appuser.rolename": {
+        "canonical": "AppUser.RoleName",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "Enum Role"
+      },
+      "appuser.username": {
+        "canonical": "AppUser.UserName",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "String"
+      },
+      "auditline.detail": {
+        "canonical": "AuditLine.Detail",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "StringUnlimited"
+      },
+      "auditline.event": {
+        "canonical": "AuditLine.Event",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "String"
+      },
+      "auditline.loggedat": {
+        "canonical": "AuditLine.LoggedAt",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "DateTime"
+      },
+      "auditline.newstate": {
+        "canonical": "AuditLine.NewState",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "String"
+      },
+      "auditline.oldstate": {
+        "canonical": "AuditLine.OldState",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "String"
+      },
+      "auditline.recordkind": {
+        "canonical": "AuditLine.RecordKind",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "Enum RecordKind"
+      },
+      "auditline.recordnumber": {
+        "canonical": "AuditLine.RecordNumber",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "String"
+      },
+      "auditline.username": {
+        "canonical": "AuditLine.UserName",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "String"
+      },
+      "checklistquestion.code": {
+        "canonical": "ChecklistQuestion.Code",
+        "declared": true,
+        "sources": [
+          "F002-inspections.brd.json"
+        ],
+        "type": "String"
+      },
+      "checklistquestion.editno": {
+        "canonical": "ChecklistQuestion.EditNo",
+        "declared": true,
+        "sources": [
+          "F002-inspections.brd.json"
+        ],
+        "type": "Integer"
+      },
+      "checklistquestion.points": {
+        "canonical": "ChecklistQuestion.Points",
+        "declared": true,
+        "sources": [
+          "F002-inspections.brd.json"
+        ],
+        "type": "Integer"
+      },
+      "checklistquestion.questiontext": {
+        "canonical": "ChecklistQuestion.QuestionText",
+        "declared": true,
+        "sources": [
+          "F002-inspections.brd.json"
+        ],
+        "type": "String"
+      },
+      "checklistquestion.severity": {
+        "canonical": "ChecklistQuestion.Severity",
+        "declared": true,
+        "sources": [
+          "F002-inspections.brd.json"
+        ],
+        "type": "Enum Severity"
+      },
+      "checklistquestion.sortorder": {
+        "canonical": "ChecklistQuestion.SortOrder",
+        "declared": true,
+        "sources": [
+          "F002-inspections.brd.json"
+        ],
+        "type": "Integer"
+      },
+      "checklistversion.activatedby": {
+        "canonical": "ChecklistVersion.ActivatedBy",
+        "declared": true,
+        "sources": [
+          "F002-inspections.brd.json"
+        ],
+        "type": "String"
+      },
+      "checklistversion.activatedon": {
+        "canonical": "ChecklistVersion.ActivatedOn",
+        "declared": true,
+        "sources": [
+          "F002-inspections.brd.json"
+        ],
+        "type": "Date"
+      },
+      "checklistversion.lasteditedby": {
+        "canonical": "ChecklistVersion.LastEditedBy",
+        "declared": true,
+        "sources": [
+          "F002-inspections.brd.json"
+        ],
+        "type": "String"
+      },
+      "checklistversion.state": {
+        "canonical": "ChecklistVersion.State",
+        "declared": true,
+        "sources": [
+          "F002-inspections.brd.json"
+        ],
+        "type": "Enum ChecklistState"
+      },
+      "checklistversion.versionno": {
+        "canonical": "ChecklistVersion.VersionNo",
+        "declared": true,
+        "sources": [
+          "F002-inspections.brd.json"
+        ],
+        "type": "Integer"
+      },
+      "conflict.enddate": {
+        "canonical": "Conflict.EndDate",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "Date"
+      },
+      "conflict.endreason": {
+        "canonical": "Conflict.EndReason",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "String2000"
+      },
+      "conflict.isactive": {
+        "canonical": "Conflict.IsActive",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "Boolean"
+      },
+      "conflict.reason": {
+        "canonical": "Conflict.Reason",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "String2000"
+      },
+      "conflict.startdate": {
+        "canonical": "Conflict.StartDate",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "Date"
+      },
+      "contactlink.linkkey": {
+        "canonical": "ContactLink.LinkKey",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "String"
+      },
+      "correctiveaction.completionnote": {
+        "canonical": "CorrectiveAction.CompletionNote",
+        "declared": true,
+        "sources": [
+          "F004-actions.brd.json"
+        ],
+        "type": "String2000"
+      },
+      "correctiveaction.deadline": {
+        "canonical": "CorrectiveAction.Deadline",
+        "declared": true,
+        "sources": [
+          "F004-actions.brd.json"
+        ],
+        "type": "Date"
+      },
+      "correctiveaction.description": {
+        "canonical": "CorrectiveAction.Description",
+        "declared": true,
+        "sources": [
+          "F004-actions.brd.json"
+        ],
+        "type": "String"
+      },
+      "correctiveaction.number": {
+        "canonical": "CorrectiveAction.Number",
+        "declared": true,
+        "sources": [
+          "F004-actions.brd.json"
+        ],
+        "type": "String"
+      },
+      "correctiveaction.rejectreason": {
+        "canonical": "CorrectiveAction.RejectReason",
+        "declared": true,
+        "sources": [
+          "F004-actions.brd.json"
+        ],
+        "type": "String2000"
+      },
+      "correctiveaction.severity": {
+        "canonical": "CorrectiveAction.Severity",
+        "declared": true,
+        "sources": [
+          "F004-actions.brd.json"
+        ],
+        "type": "Enum Severity"
+      },
+      "correctiveaction.state": {
+        "canonical": "CorrectiveAction.State",
+        "declared": true,
+        "sources": [
+          "F004-actions.brd.json"
+        ],
+        "type": "Enum ActionState"
+      },
+      "district.name": {
+        "canonical": "District.Name",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "String"
+      },
+      "establishment.address": {
+        "canonical": "Establishment.Address",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "String"
+      },
+      "establishment.code": {
+        "canonical": "Establishment.Code",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "String"
+      },
+      "establishment.currentrating": {
+        "canonical": "Establishment.CurrentRating",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "Enum Rating"
+      },
+      "establishment.editno": {
+        "canonical": "Establishment.EditNo",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "Integer"
+      },
+      "establishment.kind": {
+        "canonical": "Establishment.Kind",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "Enum EstablishmentType"
+      },
+      "establishment.name": {
+        "canonical": "Establishment.Name",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "String"
+      },
+      "establishment.nextduedate": {
+        "canonical": "Establishment.NextDueDate",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "Date"
+      },
+      "establishment.riskclass": {
+        "canonical": "Establishment.RiskClass",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "Enum RiskClass"
+      },
+      "establishment.size": {
+        "canonical": "Establishment.Size",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "Enum SizeClass"
+      },
+      "extensionrequest.decidedby": {
+        "canonical": "ExtensionRequest.DecidedBy",
+        "declared": true,
+        "sources": [
+          "F004-actions.brd.json"
+        ],
+        "type": "String"
+      },
+      "extensionrequest.decisionreason": {
+        "canonical": "ExtensionRequest.DecisionReason",
+        "declared": true,
+        "sources": [
+          "F004-actions.brd.json"
+        ],
+        "type": "String2000"
+      },
+      "extensionrequest.reason": {
+        "canonical": "ExtensionRequest.Reason",
+        "declared": true,
+        "sources": [
+          "F004-actions.brd.json"
+        ],
+        "type": "String2000"
+      },
+      "extensionrequest.requesteddeadline": {
+        "canonical": "ExtensionRequest.RequestedDeadline",
+        "declared": true,
+        "sources": [
+          "F004-actions.brd.json"
+        ],
+        "type": "Date"
+      },
+      "extensionrequest.state": {
+        "canonical": "ExtensionRequest.State",
+        "declared": true,
+        "sources": [
+          "F004-actions.brd.json"
+        ],
+        "type": "Enum ExtensionState"
+      },
+      "holiday.holidaydate": {
+        "canonical": "Holiday.HolidayDate",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "Date"
+      },
+      "holiday.name": {
+        "canonical": "Holiday.Name",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "String"
+      },
+      "inspection.approvaldate": {
+        "canonical": "Inspection.ApprovalDate",
+        "declared": true,
+        "sources": [
+          "F002-inspections.brd.json"
+        ],
+        "type": "Date"
+      },
+      "inspection.approvedby": {
+        "canonical": "Inspection.ApprovedBy",
+        "declared": true,
+        "sources": [
+          "F002-inspections.brd.json"
+        ],
+        "type": "String"
+      },
+      "inspection.cancelreason": {
+        "canonical": "Inspection.CancelReason",
+        "declared": true,
+        "sources": [
+          "F002-inspections.brd.json"
+        ],
+        "type": "String2000"
+      },
+      "inspection.checklistscore": {
+        "canonical": "Inspection.ChecklistScore",
+        "declared": true,
+        "sources": [
+          "F002-inspections.brd.json"
+        ],
+        "type": "Decimal"
+      },
+      "inspection.finalscore": {
+        "canonical": "Inspection.FinalScore",
+        "declared": true,
+        "sources": [
+          "F002-inspections.brd.json"
+        ],
+        "type": "Decimal"
+      },
+      "inspection.inspectiondate": {
+        "canonical": "Inspection.InspectionDate",
+        "declared": true,
+        "sources": [
+          "F002-inspections.brd.json"
+        ],
+        "type": "Date"
+      },
+      "inspection.kind": {
+        "canonical": "Inspection.Kind",
+        "declared": true,
+        "sources": [
+          "F002-inspections.brd.json"
+        ],
+        "type": "Enum InspectionType"
+      },
+      "inspection.number": {
+        "canonical": "Inspection.Number",
+        "declared": true,
+        "sources": [
+          "F002-inspections.brd.json"
+        ],
+        "type": "String"
+      },
+      "inspection.planneddate": {
+        "canonical": "Inspection.PlannedDate",
+        "declared": true,
+        "sources": [
+          "F002-inspections.brd.json"
+        ],
+        "type": "Date"
+      },
+      "inspection.rating": {
+        "canonical": "Inspection.Rating",
+        "declared": true,
+        "sources": [
+          "F002-inspections.brd.json"
+        ],
+        "type": "Enum Rating"
+      },
+      "inspection.returnreason": {
+        "canonical": "Inspection.ReturnReason",
+        "declared": true,
+        "sources": [
+          "F002-inspections.brd.json"
+        ],
+        "type": "String2000"
+      },
+      "inspection.state": {
+        "canonical": "Inspection.State",
+        "declared": true,
+        "sources": [
+          "F002-inspections.brd.json"
+        ],
+        "type": "Enum InspectionState"
+      },
+      "inspection.submittedat": {
+        "canonical": "Inspection.SubmittedAt",
+        "declared": true,
+        "sources": [
+          "F002-inspections.brd.json"
+        ],
+        "type": "DateTime"
+      },
+      "lablogline.attempt": {
+        "canonical": "LabLogLine.Attempt",
+        "declared": true,
+        "sources": [
+          "F003-laboratory.brd.json"
+        ],
+        "type": "Integer"
+      },
+      "lablogline.call": {
+        "canonical": "LabLogLine.Call",
+        "declared": true,
+        "sources": [
+          "F003-laboratory.brd.json"
+        ],
+        "type": "Enum LabCall"
+      },
+      "lablogline.detail": {
+        "canonical": "LabLogLine.Detail",
+        "declared": true,
+        "sources": [
+          "F003-laboratory.brd.json"
+        ],
+        "type": "String2000"
+      },
+      "lablogline.httpstatus": {
+        "canonical": "LabLogLine.HttpStatus",
+        "declared": true,
+        "sources": [
+          "F003-laboratory.brd.json"
+        ],
+        "type": "Integer"
+      },
+      "lablogline.loggedat": {
+        "canonical": "LabLogLine.LoggedAt",
+        "declared": true,
+        "sources": [
+          "F003-laboratory.brd.json"
+        ],
+        "type": "DateTime"
+      },
+      "lablogline.outcome": {
+        "canonical": "LabLogLine.Outcome",
+        "declared": true,
+        "sources": [
+          "F003-laboratory.brd.json"
+        ],
+        "type": "Enum LabOutcome"
+      },
+      "lablogline.samplenumber": {
+        "canonical": "LabLogLine.SampleNumber",
+        "declared": true,
+        "sources": [
+          "F003-laboratory.brd.json"
+        ],
+        "type": "String"
+      },
+      "penalty.adjustmentpct": {
+        "canonical": "Penalty.AdjustmentPct",
+        "declared": true,
+        "sources": [
+          "F005-penalties.brd.json"
+        ],
+        "type": "Integer"
+      },
+      "penalty.adjustmentreason": {
+        "canonical": "Penalty.AdjustmentReason",
+        "declared": true,
+        "sources": [
+          "F005-penalties.brd.json"
+        ],
+        "type": "String2000"
+      },
+      "penalty.amount": {
+        "canonical": "Penalty.Amount",
+        "declared": true,
+        "sources": [
+          "F005-penalties.brd.json"
+        ],
+        "type": "Integer"
+      },
+      "penalty.amountdue": {
+        "canonical": "Penalty.AmountDue",
+        "declared": true,
+        "sources": [
+          "F005-penalties.brd.json"
+        ],
+        "type": "Integer"
+      },
+      "penalty.baseamount": {
+        "canonical": "Penalty.BaseAmount",
+        "declared": true,
+        "sources": [
+          "F005-penalties.brd.json"
+        ],
+        "type": "Integer"
+      },
+      "penalty.daysoverdue": {
+        "canonical": "Penalty.DaysOverdue",
+        "declared": true,
+        "sources": [
+          "F005-penalties.brd.json"
+        ],
+        "type": "Integer"
+      },
+      "penalty.duedate": {
+        "canonical": "Penalty.DueDate",
+        "declared": true,
+        "sources": [
+          "F005-penalties.brd.json"
+        ],
+        "type": "Date"
+      },
+      "penalty.finalapprovaldate": {
+        "canonical": "Penalty.FinalApprovalDate",
+        "declared": true,
+        "sources": [
+          "F005-penalties.brd.json"
+        ],
+        "type": "Date"
+      },
+      "penalty.firstapprover": {
+        "canonical": "Penalty.FirstApprover",
+        "declared": true,
+        "sources": [
+          "F005-penalties.brd.json"
+        ],
+        "type": "String"
+      },
+      "penalty.isrepeat": {
+        "canonical": "Penalty.IsRepeat",
+        "declared": true,
+        "sources": [
+          "F005-penalties.brd.json"
+        ],
+        "type": "Boolean"
+      },
+      "penalty.latesurcharge": {
+        "canonical": "Penalty.LateSurcharge",
+        "declared": true,
+        "sources": [
+          "F005-penalties.brd.json"
+        ],
+        "type": "Integer"
+      },
+      "penalty.motivation": {
+        "canonical": "Penalty.Motivation",
+        "declared": true,
+        "sources": [
+          "F005-penalties.brd.json"
+        ],
+        "type": "String2000"
+      },
+      "penalty.number": {
+        "canonical": "Penalty.Number",
+        "declared": true,
+        "sources": [
+          "F005-penalties.brd.json"
+        ],
+        "type": "String"
+      },
+      "penalty.proposedby": {
+        "canonical": "Penalty.ProposedBy",
+        "declared": true,
+        "sources": [
+          "F005-penalties.brd.json"
+        ],
+        "type": "String"
+      },
+      "penalty.returnreason": {
+        "canonical": "Penalty.ReturnReason",
+        "declared": true,
+        "sources": [
+          "F005-penalties.brd.json"
+        ],
+        "type": "String2000"
+      },
+      "penalty.secondapprover": {
+        "canonical": "Penalty.SecondApprover",
+        "declared": true,
+        "sources": [
+          "F005-penalties.brd.json"
+        ],
+        "type": "String"
+      },
+      "penalty.settledon": {
+        "canonical": "Penalty.SettledOn",
+        "declared": true,
+        "sources": [
+          "F005-penalties.brd.json"
+        ],
+        "type": "Date"
+      },
+      "penalty.sizefactor": {
+        "canonical": "Penalty.SizeFactor",
+        "declared": true,
+        "sources": [
+          "F005-penalties.brd.json"
+        ],
+        "type": "Decimal"
+      },
+      "penalty.state": {
+        "canonical": "Penalty.State",
+        "declared": true,
+        "sources": [
+          "F005-penalties.brd.json"
+        ],
+        "type": "Enum PenaltyState"
+      },
+      "sample.attempts": {
+        "canonical": "Sample.Attempts",
+        "declared": true,
+        "sources": [
+          "F003-laboratory.brd.json"
+        ],
+        "type": "Integer"
+      },
+      "sample.cancelreason": {
+        "canonical": "Sample.CancelReason",
+        "declared": true,
+        "sources": [
+          "F003-laboratory.brd.json"
+        ],
+        "type": "String2000"
+      },
+      "sample.handedinat": {
+        "canonical": "Sample.HandedInAt",
+        "declared": true,
+        "sources": [
+          "F003-laboratory.brd.json"
+        ],
+        "type": "DateTime"
+      },
+      "sample.labreference": {
+        "canonical": "Sample.LabReference",
+        "declared": true,
+        "sources": [
+          "F003-laboratory.brd.json"
+        ],
+        "type": "String"
+      },
+      "sample.lasterror": {
+        "canonical": "Sample.LastError",
+        "declared": true,
+        "sources": [
+          "F003-laboratory.brd.json"
+        ],
+        "type": "String2000"
+      },
+      "sample.limitvalue": {
+        "canonical": "Sample.LimitValue",
+        "declared": true,
+        "sources": [
+          "F003-laboratory.brd.json"
+        ],
+        "type": "Decimal"
+      },
+      "sample.measuredvalue": {
+        "canonical": "Sample.MeasuredValue",
+        "declared": true,
+        "sources": [
+          "F003-laboratory.brd.json"
+        ],
+        "type": "Decimal"
+      },
+      "sample.number": {
+        "canonical": "Sample.Number",
+        "declared": true,
+        "sources": [
+          "F003-laboratory.brd.json"
+        ],
+        "type": "String"
+      },
+      "sample.productname": {
+        "canonical": "Sample.ProductName",
+        "declared": true,
+        "sources": [
+          "F003-laboratory.brd.json"
+        ],
+        "type": "String100"
+      },
+      "sample.requestid": {
+        "canonical": "Sample.RequestId",
+        "declared": true,
+        "sources": [
+          "F003-laboratory.brd.json"
+        ],
+        "type": "String64"
+      },
+      "sample.result": {
+        "canonical": "Sample.Result",
+        "declared": true,
+        "sources": [
+          "F003-laboratory.brd.json"
+        ],
+        "type": "Enum LabResult"
+      },
+      "sample.state": {
+        "canonical": "Sample.State",
+        "declared": true,
+        "sources": [
+          "F003-laboratory.brd.json"
+        ],
+        "type": "Enum SampleState"
+      },
+      "sample.takenat": {
+        "canonical": "Sample.TakenAt",
+        "declared": true,
+        "sources": [
+          "F003-laboratory.brd.json"
+        ],
+        "type": "DateTime"
+      },
+      "sample.testtype": {
+        "canonical": "Sample.TestType",
+        "declared": true,
+        "sources": [
+          "F003-laboratory.brd.json"
+        ],
+        "type": "Enum TestType"
+      },
+      "sample.unit": {
+        "canonical": "Sample.Unit",
+        "declared": true,
+        "sources": [
+          "F003-laboratory.brd.json"
+        ],
+        "type": "String"
+      },
+      "settings.autosync": {
+        "canonical": "Settings.AutoSync",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "Boolean"
+      },
+      "settings.editno": {
+        "canonical": "Settings.EditNo",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "Integer"
+      },
+      "settings.labbaseurl": {
+        "canonical": "Settings.LabBaseUrl",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "String"
+      },
+      "settings.ratecritical": {
+        "canonical": "Settings.RateCritical",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "Integer"
+      },
+      "settings.ratemajor": {
+        "canonical": "Settings.RateMajor",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "Integer"
+      },
+      "settings.rateminor": {
+        "canonical": "Settings.RateMinor",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "Integer"
+      },
+      "settings.secondapprovalthreshold": {
+        "canonical": "Settings.SecondApprovalThreshold",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ],
+        "type": "Integer"
+      }
+    },
+    "businessRules": {
+      "br-01": {
+        "canonical": "BR-01",
+        "declared": true,
+        "owners": [
+          "F001"
+        ],
+        "sources": [
+          "F001-register.brd.json"
+        ]
+      },
+      "br-02": {
+        "canonical": "BR-02",
+        "declared": true,
+        "owners": [
+          "F001"
+        ],
+        "sources": [
+          "F001-register.brd.json"
+        ]
+      },
+      "br-03": {
+        "canonical": "BR-03",
+        "declared": true,
+        "owners": [
+          "F001"
+        ],
+        "sources": [
+          "F001-register.brd.json"
+        ]
+      },
+      "br-04": {
+        "canonical": "BR-04",
+        "declared": true,
+        "owners": [
+          "F001"
+        ],
+        "sources": [
+          "F001-register.brd.json"
+        ]
+      },
+      "br-05": {
+        "canonical": "BR-05",
+        "declared": true,
+        "owners": [
+          "F001"
+        ],
+        "sources": [
+          "F001-register.brd.json"
+        ]
+      },
+      "br-06": {
+        "canonical": "BR-06",
+        "declared": true,
+        "owners": [
+          "F001"
+        ],
+        "sources": [
+          "F001-register.brd.json"
+        ]
+      },
+      "br-07": {
+        "canonical": "BR-07",
+        "declared": true,
+        "owners": [
+          "F001"
+        ],
+        "sources": [
+          "F001-register.brd.json"
+        ]
+      },
+      "br-08": {
+        "canonical": "BR-08",
+        "declared": true,
+        "owners": [
+          "F001"
+        ],
+        "sources": [
+          "F001-register.brd.json"
+        ]
+      },
+      "br-09": {
+        "canonical": "BR-09",
+        "declared": true,
+        "owners": [
+          "F001"
+        ],
+        "sources": [
+          "F001-register.brd.json"
+        ]
+      },
+      "br-10": {
+        "canonical": "BR-10",
+        "declared": true,
+        "owners": [
+          "F002"
+        ],
+        "sources": [
+          "F002-inspections.brd.json"
+        ]
+      },
+      "br-11": {
+        "canonical": "BR-11",
+        "declared": true,
+        "owners": [
+          "F002"
+        ],
+        "sources": [
+          "F002-inspections.brd.json"
+        ]
+      },
+      "br-12": {
+        "canonical": "BR-12",
+        "declared": true,
+        "owners": [
+          "F002"
+        ],
+        "sources": [
+          "F002-inspections.brd.json"
+        ]
+      },
+      "br-13": {
+        "canonical": "BR-13",
+        "declared": true,
+        "owners": [
+          "F002"
+        ],
+        "sources": [
+          "F002-inspections.brd.json"
+        ]
+      },
+      "br-14": {
+        "canonical": "BR-14",
+        "declared": true,
+        "owners": [
+          "F002"
+        ],
+        "sources": [
+          "F002-inspections.brd.json"
+        ]
+      },
+      "br-15": {
+        "canonical": "BR-15",
+        "declared": true,
+        "owners": [
+          "F002"
+        ],
+        "sources": [
+          "F002-inspections.brd.json"
+        ]
+      },
+      "br-16": {
+        "canonical": "BR-16",
+        "declared": true,
+        "owners": [
+          "F002"
+        ],
+        "sources": [
+          "F002-inspections.brd.json"
+        ]
+      },
+      "br-17": {
+        "canonical": "BR-17",
+        "declared": true,
+        "owners": [
+          "F002"
+        ],
+        "sources": [
+          "F002-inspections.brd.json"
+        ]
+      },
+      "br-18": {
+        "canonical": "BR-18",
+        "declared": true,
+        "owners": [
+          "F002"
+        ],
+        "sources": [
+          "F002-inspections.brd.json"
+        ]
+      },
+      "br-19": {
+        "canonical": "BR-19",
+        "declared": true,
+        "owners": [
+          "F002"
+        ],
+        "sources": [
+          "F002-inspections.brd.json"
+        ]
+      },
+      "br-20": {
+        "canonical": "BR-20",
+        "declared": true,
+        "owners": [
+          "F002"
+        ],
+        "sources": [
+          "F002-inspections.brd.json"
+        ]
+      },
+      "br-21": {
+        "canonical": "BR-21",
+        "declared": true,
+        "owners": [
+          "F002"
+        ],
+        "sources": [
+          "F002-inspections.brd.json"
+        ]
+      },
+      "br-22": {
+        "canonical": "BR-22",
+        "declared": true,
+        "owners": [
+          "F002"
+        ],
+        "sources": [
+          "F002-inspections.brd.json"
+        ]
+      },
+      "br-23": {
+        "canonical": "BR-23",
+        "declared": true,
+        "owners": [
+          "F002"
+        ],
+        "sources": [
+          "F002-inspections.brd.json"
+        ]
+      },
+      "br-24": {
+        "canonical": "BR-24",
+        "declared": true,
+        "owners": [
+          "F002"
+        ],
+        "sources": [
+          "F002-inspections.brd.json"
+        ]
+      },
+      "br-25": {
+        "canonical": "BR-25",
+        "declared": true,
+        "owners": [
+          "F004"
+        ],
+        "sources": [
+          "F004-actions.brd.json"
+        ]
+      },
+      "br-26": {
+        "canonical": "BR-26",
+        "declared": true,
+        "owners": [
+          "F004"
+        ],
+        "sources": [
+          "F004-actions.brd.json"
+        ]
+      },
+      "br-27": {
+        "canonical": "BR-27",
+        "declared": true,
+        "owners": [
+          "F003"
+        ],
+        "sources": [
+          "F003-laboratory.brd.json"
+        ]
+      },
+      "br-28": {
+        "canonical": "BR-28",
+        "declared": true,
+        "owners": [
+          "F003"
+        ],
+        "sources": [
+          "F003-laboratory.brd.json"
+        ]
+      },
+      "br-29": {
+        "canonical": "BR-29",
+        "declared": true,
+        "owners": [
+          "F003"
+        ],
+        "sources": [
+          "F003-laboratory.brd.json"
+        ]
+      },
+      "br-30": {
+        "canonical": "BR-30",
+        "declared": true,
+        "owners": [
+          "F003"
+        ],
+        "sources": [
+          "F003-laboratory.brd.json"
+        ]
+      },
+      "br-31": {
+        "canonical": "BR-31",
+        "declared": true,
+        "owners": [
+          "F003"
+        ],
+        "sources": [
+          "F003-laboratory.brd.json"
+        ]
+      },
+      "br-32": {
+        "canonical": "BR-32",
+        "declared": true,
+        "owners": [
+          "F003"
+        ],
+        "sources": [
+          "F003-laboratory.brd.json"
+        ]
+      },
+      "br-33": {
+        "canonical": "BR-33",
+        "declared": true,
+        "owners": [
+          "F003"
+        ],
+        "sources": [
+          "F003-laboratory.brd.json"
+        ]
+      },
+      "br-34": {
+        "canonical": "BR-34",
+        "declared": true,
+        "owners": [
+          "F003"
+        ],
+        "sources": [
+          "F003-laboratory.brd.json"
+        ]
+      },
+      "br-35": {
+        "canonical": "BR-35",
+        "declared": true,
+        "owners": [
+          "F005"
+        ],
+        "sources": [
+          "F005-penalties.brd.json"
+        ]
+      },
+      "br-36": {
+        "canonical": "BR-36",
+        "declared": true,
+        "owners": [
+          "F005"
+        ],
+        "sources": [
+          "F005-penalties.brd.json"
+        ]
+      },
+      "br-37": {
+        "canonical": "BR-37",
+        "declared": true,
+        "owners": [
+          "F005"
+        ],
+        "sources": [
+          "F005-penalties.brd.json"
+        ]
+      },
+      "br-38": {
+        "canonical": "BR-38",
+        "declared": true,
+        "owners": [
+          "F005"
+        ],
+        "sources": [
+          "F005-penalties.brd.json"
+        ]
+      },
+      "br-39": {
+        "canonical": "BR-39",
+        "declared": true,
+        "owners": [
+          "F005"
+        ],
+        "sources": [
+          "F005-penalties.brd.json"
+        ]
+      },
+      "br-40": {
+        "canonical": "BR-40",
+        "declared": true,
+        "owners": [
+          "F006"
+        ],
+        "sources": [
+          "F006-oversight.brd.json"
+        ]
+      },
+      "br-41": {
+        "canonical": "BR-41",
+        "declared": true,
+        "owners": [
+          "F006"
+        ],
+        "sources": [
+          "F006-oversight.brd.json"
+        ]
+      },
+      "br-42": {
+        "canonical": "BR-42",
+        "declared": true,
+        "owners": [
+          "F006"
+        ],
+        "sources": [
+          "F006-oversight.brd.json"
+        ]
+      },
+      "br-43": {
+        "canonical": "BR-43",
+        "declared": true,
+        "owners": [
+          "F006"
+        ],
+        "sources": [
+          "F006-oversight.brd.json"
+        ]
+      },
+      "br-44": {
+        "canonical": "BR-44",
+        "declared": true,
+        "owners": [
+          "F006"
+        ],
+        "sources": [
+          "F006-oversight.brd.json"
+        ]
+      },
+      "br-45": {
+        "canonical": "BR-45",
+        "declared": true,
+        "owners": [
+          "F006"
+        ],
+        "sources": [
+          "F006-oversight.brd.json"
+        ]
+      },
+      "br-46": {
+        "canonical": "BR-46",
+        "declared": true,
+        "owners": [
+          "F006"
+        ],
+        "sources": [
+          "F006-oversight.brd.json"
+        ]
+      },
+      "br-47": {
+        "canonical": "BR-47",
+        "declared": true,
+        "owners": [
+          "F006"
+        ],
+        "sources": [
+          "F006-oversight.brd.json"
+        ]
+      },
+      "br-48": {
+        "canonical": "BR-48",
+        "declared": true,
+        "owners": [
+          "F001"
+        ],
+        "sources": [
+          "F001-register.brd.json"
+        ]
+      },
+      "br-49": {
+        "canonical": "BR-49",
+        "declared": true,
+        "owners": [
+          "F001"
+        ],
+        "sources": [
+          "F001-register.brd.json"
+        ]
+      },
+      "br-50": {
+        "canonical": "BR-50",
+        "declared": true,
+        "owners": [
+          "F001"
+        ],
+        "sources": [
+          "F001-register.brd.json"
+        ]
+      },
+      "br-51": {
+        "canonical": "BR-51",
+        "declared": true,
+        "owners": [
+          "F001"
+        ],
+        "sources": [
+          "F001-register.brd.json"
+        ]
+      },
+      "br-52": {
+        "canonical": "BR-52",
+        "declared": true,
+        "owners": [
+          "F001"
+        ],
+        "sources": [
+          "F001-register.brd.json"
+        ]
+      }
+    },
+    "entities": {
+      "answer": {
+        "canonical": "Answer",
+        "declared": true,
+        "module": "Inspections",
+        "sources": [
+          "F002-inspections.brd.json"
+        ]
+      },
+      "appuser": {
+        "canonical": "AppUser",
+        "declared": true,
+        "module": "Core",
+        "sources": [
+          "F001-register.brd.json",
+          "F002-inspections.brd.json"
+        ]
+      },
+      "auditline": {
+        "canonical": "AuditLine",
+        "declared": true,
+        "module": "Core",
+        "sources": [
+          "F001-register.brd.json"
+        ]
+      },
+      "checklistquestion": {
+        "canonical": "ChecklistQuestion",
+        "declared": true,
+        "module": "Inspections",
+        "sources": [
+          "F002-inspections.brd.json"
+        ]
+      },
+      "checklistversion": {
+        "canonical": "ChecklistVersion",
+        "declared": true,
+        "module": "Inspections",
+        "sources": [
+          "F002-inspections.brd.json"
+        ]
+      },
+      "conflict": {
+        "canonical": "Conflict",
+        "declared": true,
+        "module": "Core",
+        "sources": [
+          "F001-register.brd.json"
+        ]
+      },
+      "contactlink": {
+        "canonical": "ContactLink",
+        "declared": true,
+        "module": "Core",
+        "sources": [
+          "F001-register.brd.json"
+        ]
+      },
+      "correctiveaction": {
+        "canonical": "CorrectiveAction",
+        "declared": true,
+        "module": "Inspections",
+        "sources": [
+          "F004-actions.brd.json"
+        ]
+      },
+      "district": {
+        "canonical": "District",
+        "declared": true,
+        "module": "Core",
+        "sources": [
+          "F001-register.brd.json"
+        ]
+      },
+      "establishment": {
+        "canonical": "Establishment",
+        "declared": true,
+        "module": "Core",
+        "sources": [
+          "F001-register.brd.json",
+          "F002-inspections.brd.json"
+        ]
+      },
+      "extensionrequest": {
+        "canonical": "ExtensionRequest",
+        "declared": true,
+        "module": "Inspections",
+        "sources": [
+          "F004-actions.brd.json"
+        ]
+      },
+      "holiday": {
+        "canonical": "Holiday",
+        "declared": true,
+        "module": "Core",
+        "sources": [
+          "F001-register.brd.json"
+        ]
+      },
+      "inspection": {
+        "canonical": "Inspection",
+        "declared": true,
+        "module": "Inspections",
+        "sources": [
+          "F002-inspections.brd.json",
+          "F003-laboratory.brd.json",
+          "F004-actions.brd.json",
+          "F005-penalties.brd.json"
+        ]
+      },
+      "lablogline": {
+        "canonical": "LabLogLine",
+        "declared": true,
+        "module": "Inspections",
+        "sources": [
+          "F003-laboratory.brd.json"
+        ]
+      },
+      "penalty": {
+        "canonical": "Penalty",
+        "declared": true,
+        "module": "Inspections",
+        "sources": [
+          "F005-penalties.brd.json"
+        ]
+      },
+      "sample": {
+        "canonical": "Sample",
+        "declared": true,
+        "module": "Inspections",
+        "sources": [
+          "F003-laboratory.brd.json"
+        ]
+      },
+      "settings": {
+        "canonical": "Settings",
+        "declared": true,
+        "module": "Core",
+        "sources": [
+          "F001-register.brd.json",
+          "F003-laboratory.brd.json"
+        ]
+      }
+    },
+    "modules": {
+      "core": {
+        "canonical": "Core",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json"
+        ]
+      },
+      "inspections": {
+        "canonical": "Inspections",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json",
+          "F002-inspections.brd.json",
+          "F003-laboratory.brd.json",
+          "F004-actions.brd.json",
+          "F005-penalties.brd.json",
+          "F006-oversight.brd.json"
+        ]
+      },
+      "oversight": {
+        "canonical": "Oversight",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json",
+          "F006-oversight.brd.json"
+        ]
+      }
+    },
+    "roles": {
+      "administrator": {
+        "canonical": "Administrator",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json",
+          "F002-inspections.brd.json",
+          "F003-laboratory.brd.json",
+          "F006-oversight.brd.json"
+        ]
+      },
+      "auditor": {
+        "canonical": "Auditor",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json",
+          "F006-oversight.brd.json"
+        ]
+      },
+      "business contact": {
+        "canonical": "Business contact",
+        "declared": true,
+        "sources": [
+          "F004-actions.brd.json",
+          "F006-oversight.brd.json"
+        ]
+      },
+      "inspector": {
+        "canonical": "Inspector",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json",
+          "F002-inspections.brd.json",
+          "F003-laboratory.brd.json",
+          "F004-actions.brd.json"
+        ]
+      },
+      "legal officer": {
+        "canonical": "Legal officer",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json",
+          "F005-penalties.brd.json"
+        ]
+      },
+      "team lead": {
+        "canonical": "Team lead",
+        "declared": true,
+        "sources": [
+          "F001-register.brd.json",
+          "F002-inspections.brd.json",
+          "F003-laboratory.brd.json",
+          "F004-actions.brd.json",
+          "F005-penalties.brd.json",
+          "F006-oversight.brd.json"
+        ]
+      }
+    },
+    "useCases": {
+      "uc-01": {
+        "canonical": "UC-01",
+        "declared": true,
+        "owners": [
+          "F006"
+        ],
+        "sources": [
+          "F006-oversight.brd.json"
+        ]
+      },
+      "uc-02": {
+        "canonical": "UC-02",
+        "declared": true,
+        "owners": [
+          "F001"
+        ],
+        "sources": [
+          "F001-register.brd.json"
+        ]
+      },
+      "uc-03": {
+        "canonical": "UC-03",
+        "declared": true,
+        "owners": [
+          "F001"
+        ],
+        "sources": [
+          "F001-register.brd.json"
+        ]
+      },
+      "uc-04": {
+        "canonical": "UC-04",
+        "declared": true,
+        "owners": [
+          "F002"
+        ],
+        "sources": [
+          "F002-inspections.brd.json"
+        ]
+      },
+      "uc-05": {
+        "canonical": "UC-05",
+        "declared": true,
+        "owners": [
+          "F002"
+        ],
+        "sources": [
+          "F002-inspections.brd.json"
+        ]
+      },
+      "uc-06": {
+        "canonical": "UC-06",
+        "declared": true,
+        "owners": [
+          "F001"
+        ],
+        "sources": [
+          "F001-register.brd.json"
+        ]
+      },
+      "uc-07": {
+        "canonical": "UC-07",
+        "declared": true,
+        "owners": [
+          "F001"
+        ],
+        "sources": [
+          "F001-register.brd.json"
+        ]
+      },
+      "uc-08": {
+        "canonical": "UC-08",
+        "declared": true,
+        "owners": [
+          "F002"
+        ],
+        "sources": [
+          "F002-inspections.brd.json"
+        ]
+      },
+      "uc-09": {
+        "canonical": "UC-09",
+        "declared": true,
+        "owners": [
+          "F003"
+        ],
+        "sources": [
+          "F003-laboratory.brd.json"
+        ]
+      },
+      "uc-10": {
+        "canonical": "UC-10",
+        "declared": true,
+        "owners": [
+          "F003"
+        ],
+        "sources": [
+          "F003-laboratory.brd.json"
+        ]
+      },
+      "uc-11": {
+        "canonical": "UC-11",
+        "declared": true,
+        "owners": [
+          "F002"
+        ],
+        "sources": [
+          "F002-inspections.brd.json"
+        ]
+      },
+      "uc-12": {
+        "canonical": "UC-12",
+        "declared": true,
+        "owners": [
+          "F002"
+        ],
+        "sources": [
+          "F002-inspections.brd.json"
+        ]
+      },
+      "uc-13": {
+        "canonical": "UC-13",
+        "declared": true,
+        "owners": [
+          "F006"
+        ],
+        "sources": [
+          "F006-oversight.brd.json"
+        ]
+      },
+      "uc-14": {
+        "canonical": "UC-14",
+        "declared": true,
+        "owners": [
+          "F004"
+        ],
+        "sources": [
+          "F004-actions.brd.json"
+        ]
+      },
+      "uc-15": {
+        "canonical": "UC-15",
+        "declared": true,
+        "owners": [
+          "F004"
+        ],
+        "sources": [
+          "F004-actions.brd.json"
+        ]
+      },
+      "uc-16": {
+        "canonical": "UC-16",
+        "declared": true,
+        "owners": [
+          "F004"
+        ],
+        "sources": [
+          "F004-actions.brd.json"
+        ]
+      },
+      "uc-17": {
+        "canonical": "UC-17",
+        "declared": true,
+        "owners": [
+          "F004"
+        ],
+        "sources": [
+          "F004-actions.brd.json"
+        ]
+      },
+      "uc-18": {
+        "canonical": "UC-18",
+        "declared": true,
+        "owners": [
+          "F005"
+        ],
+        "sources": [
+          "F005-penalties.brd.json"
+        ]
+      },
+      "uc-19": {
+        "canonical": "UC-19",
+        "declared": true,
+        "owners": [
+          "F005"
+        ],
+        "sources": [
+          "F005-penalties.brd.json"
+        ]
+      },
+      "uc-20": {
+        "canonical": "UC-20",
+        "declared": true,
+        "owners": [
+          "F005"
+        ],
+        "sources": [
+          "F005-penalties.brd.json"
+        ]
+      },
+      "uc-21": {
+        "canonical": "UC-21",
+        "declared": true,
+        "owners": [
+          "F002"
+        ],
+        "sources": [
+          "F002-inspections.brd.json"
+        ]
+      },
+      "uc-22": {
+        "canonical": "UC-22",
+        "declared": true,
+        "owners": [
+          "F001"
+        ],
+        "sources": [
+          "F001-register.brd.json"
+        ]
+      },
+      "uc-23": {
+        "canonical": "UC-23",
+        "declared": true,
+        "owners": [
+          "F006"
+        ],
+        "sources": [
+          "F006-oversight.brd.json"
+        ]
+      },
+      "uc-24": {
+        "canonical": "UC-24",
+        "declared": true,
+        "owners": [
+          "F001"
+        ],
+        "sources": [
+          "F001-register.brd.json"
+        ]
+      },
+      "uc-25": {
+        "canonical": "UC-25",
+        "declared": true,
+        "owners": [
+          "F006"
+        ],
+        "sources": [
+          "F006-oversight.brd.json"
+        ]
+      }
+    }
+  },
+  "frozenAt": "2026-12-25T21:13:59Z",
+  "version": 1
+}

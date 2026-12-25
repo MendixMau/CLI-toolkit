@@ -1,0 +1,297 @@
+{
+ "id": "F003",
+ "title": "Laboratory: samples, handing in, synchronisation, log",
+ "modules": [
+  "Inspections"
+ ],
+ "actors": [
+  "Administrator",
+  "Inspector",
+  "Team lead"
+ ],
+ "useCases": [
+  {
+   "id": "UC-09",
+   "title": "Take a sample and hand it in",
+   "actors": [
+    "Inspector"
+   ],
+   "postconditions": [
+    "The sample is Sent, Retry or Rejected after one attempt, with one laboratory log line"
+   ],
+   "mainFlow": [
+    "Add a sample on the inspection",
+    "Choose Hand in",
+    "Read the outcome"
+   ],
+   "screens": [
+    "Inspection_Detail",
+    "Sample_Edit",
+    "Sample_Detail"
+   ],
+   "sourceRef": "sources/SPEC.md#L294",
+   "status": "doc-confirmed",
+   "openQuestions": [
+    "OQ2"
+   ]
+  },
+  {
+   "id": "UC-10",
+   "title": "Synchronise with the laboratory and handle failed or rejected samples",
+   "actors": [
+    "Inspector",
+    "Team lead",
+    "Administrator"
+   ],
+   "postconditions": [
+    "Each Retry sample had one attempt, new results are processed once, and the user sees only numbers"
+   ],
+   "mainFlow": [
+    "Choose Synchronise with laboratory",
+    "Read the summary",
+    "Hand a failed or rejected sample in again, or cancel it"
+   ],
+   "screens": [
+    "LabLog_Overview",
+    "Sample_Detail"
+   ],
+   "sourceRef": "sources/SPEC.md#L295",
+   "status": "doc-confirmed",
+   "openQuestions": [
+    "OQ1"
+   ]
+  }
+ ],
+ "businessRules": [
+  {
+   "id": "BR-27",
+   "rule": "Address. The base URL is one setting (default `http://localhost:9090`), changed by an administrator, effective from the next call. The app must start and work normally, apart from the link, when the laboratory cannot be reached.",
+   "sourceRef": "sources/SPEC.md#L199"
+  },
+  {
+   "id": "BR-28",
+   "rule": "Handing in. The app calls `POST /samples` with a request id of its own making (at most 64 characters, unique, for example a UUID), the sample number, establishment code, product name, test type and time taken. The request id stays the same for every attempt for the same content, also after Failed; only a Rejected sample gets a new one when it is handed in again.",
+   "sourceRef": "sources/SPEC.md#L201"
+  },
+  {
+   "id": "BR-29",
+   "rule": "Time limit. The app waits at most 5 seconds for an answer; after that the call counts as a technical failure. The user sees the outcome of handing in within 10 seconds, if needed after refreshing the page.",
+   "sourceRef": "sources/SPEC.md#L203"
+  },
+  {
+   "id": "BR-30",
+   "rule": "Outcome of an attempt. Status 200 or 202: Sent, and the laboratory reference and the time are recorded. Any other 4xx status: Rejected; the error message of the laboratory is shown at the sample; no automatic retry. Technical failure (no connection, time limit passed, any 5xx status, or an answer that cannot be read): Retry; if this was the fourth attempt: Failed.",
+   "sourceRef": "sources/SPEC.md#L205"
+  },
+  {
+   "id": "BR-31",
+   "rule": "Retries. A sample is tried at most four times in a row: the first time when the user hands it in, then once in every synchronisation. After the fourth technical failure it is Failed and is not tried again until a user hands it in again.",
+   "sourceRef": "sources/SPEC.md#L207"
+  },
+  {
+   "id": "BR-32",
+   "rule": "Synchronisation. One synchronisation does two things in this order: (1) one attempt for every sample in state Retry; (2) one call `GET /results?since=n`, where *n* is the last sequence that was processed completely (0 at first). It runs when an inspector, team lead or administrator chooses **Synchronise with laboratory** (it always covers all districts, but shows the user only a summary with numbers), and every 10 minutes by itself while the setting for automatic synchronisation is on. If step 2 fails, the last sequence stays as it was, no result is recorded, and the user gets a message that fetching results failed.",
+   "sourceRef": "sources/SPEC.md#L209"
+  },
+  {
+   "id": "BR-33",
+   "rule": "Processing results. A result belongs to the sample with the same request id. The first result makes the sample Completed and records result, measured value, limit and unit. An event whose event id was processed before does nothing (outcome `Duplicate`). An event for an unknown request id, or for a sample that is Rejected, Completed or Cancelled, does not change anything (outcome `Ignored`); the first result stands. When a Rejected sample is handed in again, its old request id counts as unknown. Every event id that was received before counts as processed, whatever its outcome was then, and this check comes first. A result that cannot be processed is `Ignored` and does not stop the others; the last sequence then becomes the `lastSequence` of the answer.",
+   "sourceRef": "sources/SPEC.md#L211"
+  },
+  {
+   "id": "BR-34",
+   "rule": "Laboratory log. Every attempt to hand in a sample gives one log line with the attempt number and outcome `Accepted`, `Rejected` or `Technical failure`. Every fetch gives one line with outcome `Accepted` (status 200) or `Technical failure` (anything else), and every event in the answer one line with outcome `Processed`, `Duplicate` or `Ignored`. HTTP status is empty when there was no answer. The log is read by administrators and auditors; the lines of a sample can also be read by everyone who may see that sample.",
+   "sourceRef": "sources/SPEC.md#L213"
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "Sample",
+   "module": "Inspections",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "Number",
+     "type": "String",
+     "mandatory": true
+    },
+    {
+     "name": "ProductName",
+     "type": "String100",
+     "mandatory": true
+    },
+    {
+     "name": "TestType",
+     "type": "Enum TestType",
+     "mandatory": true
+    },
+    {
+     "name": "TakenAt",
+     "type": "DateTime",
+     "mandatory": true
+    },
+    {
+     "name": "State",
+     "type": "Enum SampleState",
+     "mandatory": true
+    },
+    {
+     "name": "RequestId",
+     "type": "String64",
+     "mandatory": false
+    },
+    {
+     "name": "LabReference",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "Attempts",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "HandedInAt",
+     "type": "DateTime",
+     "mandatory": false
+    },
+    {
+     "name": "Result",
+     "type": "Enum LabResult",
+     "mandatory": false
+    },
+    {
+     "name": "MeasuredValue",
+     "type": "Decimal",
+     "mandatory": false
+    },
+    {
+     "name": "LimitValue",
+     "type": "Decimal",
+     "mandatory": false
+    },
+    {
+     "name": "Unit",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "LastError",
+     "type": "String2000",
+     "mandatory": false
+    },
+    {
+     "name": "CancelReason",
+     "type": "String2000",
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "Sample_Inspection",
+     "target": "Inspection"
+    }
+   ]
+  },
+  {
+   "name": "LabLogLine",
+   "module": "Inspections",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "LoggedAt",
+     "type": "DateTime",
+     "mandatory": true
+    },
+    {
+     "name": "Call",
+     "type": "Enum LabCall",
+     "mandatory": true
+    },
+    {
+     "name": "SampleNumber",
+     "type": "String",
+     "mandatory": false
+    },
+    {
+     "name": "Attempt",
+     "type": "Integer",
+     "mandatory": false
+    },
+    {
+     "name": "Outcome",
+     "type": "Enum LabOutcome",
+     "mandatory": true
+    },
+    {
+     "name": "HttpStatus",
+     "type": "Integer",
+     "mandatory": false
+    },
+    {
+     "name": "Detail",
+     "type": "String2000",
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "LabLogLine_Sample",
+     "target": "Sample"
+    }
+   ]
+  }
+ ],
+ "pages": [
+  {
+   "name": "Sample_Detail",
+   "module": "Inspections",
+   "purpose": "Sample",
+   "route": "#/sample-detail"
+  },
+  {
+   "name": "Sample_Edit",
+   "module": "Inspections",
+   "purpose": "Take or change a sample",
+   "route": "#/sample-edit"
+  },
+  {
+   "name": "LabLog_Overview",
+   "module": "Inspections",
+   "purpose": "Laboratory log",
+   "route": "#/lablog-overview"
+  }
+ ],
+ "openQuestions": [
+  {
+   "id": "OQ1",
+   "question": "What if somebody synchronises while a synchronisation runs?",
+   "status": "ASSUMED",
+   "answer": "The second one is refused with a message; at most one runs (rejected: queueing it; cost if wrong: one check, reversible)",
+   "consentBy": "auto-mode",
+   "consentAt": "2026-12-25",
+   "raisedAtGate": "2"
+  },
+  {
+   "id": "OQ2",
+   "question": "What if a hand-in is still waiting for its answer when somebody acts on the sample?",
+   "status": "ASSUMED",
+   "answer": "Other events on that sample are refused until the answer is in or 60 seconds passed (rejected: allowing it, which could lose the outcome; cost if wrong: one check, reversible)",
+   "consentBy": "auto-mode",
+   "consentAt": "2026-12-25",
+   "raisedAtGate": "2"
+  }
+ ],
+ "sourceKB": [
+  "KB.md"
+ ],
+ "provenance": "documents",
+ "integrations": [
+  {
+   "name": "LabLink",
+   "type": "REST",
+   "contract": "sources/mock/README.md: POST /samples, GET /results",
+   "realTarget": "the base URL in Settings"
+  }
+ ]
+}
