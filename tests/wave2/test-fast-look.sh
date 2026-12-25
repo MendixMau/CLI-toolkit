@@ -105,7 +105,10 @@ for layout in one two; do
   case "$r" in *PASS*"1 of 1"*) ok "R3 ($layout-tree) the look obligation reads it: PASS" ;; *) bad "R3 ($layout)" "$r" ;; esac
   verdicts "$P" "review-agent — did not build Inventory" "- P2 390: SYSTEM header sits over the counted input (columns misaligned)"
   rep "$P" >/dev/null; r="$(look "$P")"
-  case "$r" in *FAIL*"OPEN P1 0 · P2 1"*) ok "R4 ($layout-tree) an open P2 holds the module: FAIL" ;; *) bad "R4 ($layout)" "$r" ;; esac
+  case "$r" in *PASS*"1 of 1"*) ok "R4 ($layout-tree) an open P2 does not hold the module (the final LOOK's): PASS" ;; *) bad "R4 ($layout)" "$r" ;; esac
+  verdicts "$P" "review-agent — did not build Inventory" "- P1 390: the save button is off the screen"
+  rep "$P" >/dev/null; r="$(look "$P")"
+  case "$r" in *FAIL*"OPEN P1 1 · P2 0"*) ok "R4b ($layout-tree) an open P1 holds the module: FAIL" ;; *) bad "R4b ($layout)" "$r" ;; esac
 done
 P="$(mkp r-refuse)"; rm -f "$P"/design/ui-reviews/ui-review-*.html
 verdicts "$P" "<your agent name> — did not build Inventory"
