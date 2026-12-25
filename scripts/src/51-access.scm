@@ -1,0 +1,23 @@
+;; Row 51: a member reads from the client only what the own weblog role shows on a screen (fault 1 of the independent review).
+;; Rules of one entity add up: the wide rule of row 02 won from the narrow one of row 26. Now one rule per role, and only the members a page binds;
+;; everything else reaches a screen through a microflow that checks the weblog role and fills a view object.
+(define mine "Weblogs.Membership_Weblog/Weblogs.Membership[IsPending = false() and Weblogs.Membership_Account = '[%CurrentUser%]'")
+(define (rule path role) (list 'xpath (string-append "[" path mine role "]]")))
+(for-each (lambda (e) (revoke! e 'Weblogs.User) (revoke! e 'Weblogs.Administrator)) '(Weblogs.Weblog Weblogs.Category Weblogs.BookmarkFolder Weblogs.Bookmark Weblogs.WeblogTemplate))
+(revoke! 'Weblogs.SharedTheme 'Weblogs.User) (revoke! 'Weblogs.PingTarget 'Weblogs.User)
+(for-each (lambda (e) (revoke! e 'Entries.User) (revoke! e 'Entries.Administrator)) '(Entries.MediaDirectory Entries.MediaFile))
+(define handle-name '(members (Name read-only) (Handle read-only)))
+(define just-name '(members (Name read-only)))
+(grant! 'Weblogs.Weblog 'Weblogs.User 'none handle-name (rule "" ""))
+(grant! 'Weblogs.Weblog 'Weblogs.Administrator 'none handle-name)
+(grant! 'Weblogs.Category 'Weblogs.User 'none just-name (rule "Weblogs.Category_Weblog/Weblogs.Weblog/" ""))
+(grant! 'Weblogs.Category 'Weblogs.Administrator 'none just-name)
+(grant! 'Weblogs.BookmarkFolder 'Weblogs.User 'none just-name (rule "Weblogs.BookmarkFolder_Weblog/Weblogs.Weblog/" " and Role = 'Admin'"))
+(grant! 'Weblogs.BookmarkFolder 'Weblogs.Administrator 'none just-name)
+(grant! 'Weblogs.SharedTheme 'Weblogs.User 'none just-name)
+(grant! 'Weblogs.PingTarget 'Weblogs.Administrator 'read-only)
+(grant! 'Entries.MediaDirectory 'Entries.User 'none just-name (rule "Entries.MediaDirectory_Weblog/Weblogs.Weblog/" " and Role != 'Limited'"))
+(grant! 'Entries.MediaDirectory 'Entries.Administrator 'none just-name)
+(grant! 'Entries.MediaFile 'Entries.User 'read-only (rule "Entries.MediaFile_MediaDirectory/Entries.MediaDirectory/Entries.MediaDirectory_Weblog/Weblogs.Weblog/" " and Role != 'Limited'"))
+(grant! 'Entries.MediaFile 'Entries.Administrator 'read-only)
+(list (errors 'Weblogs) (errors 'Entries) (map entity-access-view '(Weblogs.Weblog Weblogs.Category Weblogs.BookmarkFolder Weblogs.Bookmark Weblogs.WeblogTemplate Weblogs.SharedTheme Weblogs.PingTarget Entries.MediaDirectory Entries.MediaFile)))

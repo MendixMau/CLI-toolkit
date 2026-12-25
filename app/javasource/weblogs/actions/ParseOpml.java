@@ -47,9 +47,13 @@ public class ParseOpml extends UserAction<java.util.List<IMendixObject>>
 		try (java.io.InputStream in = Core.getFileDocumentContent(getContext(), this.File.getMendixObject())) { text = platform.util.Fw.readAll(in); }
 		if (text.startsWith("\uFEFF")) text = text.substring(1);
 		javax.xml.parsers.DocumentBuilder b = f.newDocumentBuilder(); b.setErrorHandler(null);
-		Element root = b.parse(new org.xml.sax.InputSource(new java.io.StringReader(text))).getDocumentElement();
+		if (text.isBlank()) throw new IllegalArgumentException("The file is empty.");
+		if (text.contains("<!DOCTYPE")) throw new IllegalArgumentException("The file has a document type definition (DOCTYPE), which is not accepted. Remove it and try again.");
+		Element root;
+		try { root = b.parse(new org.xml.sax.InputSource(new java.io.StringReader(text))).getDocumentElement(); }
+		catch (org.xml.sax.SAXParseException e) { throw new IllegalArgumentException("The file is not an OPML file: it is not valid XML (line " + e.getLineNumber() + ")."); }
 		Element body = child(root);
-		if (body == null) throw new IllegalArgumentException("The file has no body element.");
+		if (body == null) throw new IllegalArgumentException("The file is not an OPML file: it has no body element.");
 		List<IMendixObject> out = new ArrayList<>();
 		for (Element e : kids(body)) walk(e, out);
 		return out;

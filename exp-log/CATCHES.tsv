@@ -32,3 +32,12 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-25T00:55:00Z	judge	A visitor beside five signed-in users got the licence error on a runtime in use for a while	medium	not fixed
 2026-12-25T00:55:00Z	judge	Commits and retrieves in loops in three microflows; search reads all entries	minor	not fixed
 2026-12-25T00:55:00Z	judge	Management lists break below 1100 pixels	minor	not fixed
+2026-12-25T01:59:01Z	independent review of 0fb8a983	Limited members read media files, blogroll, templates, settings by address or id	serious	fixed
+2026-12-25T01:59:01Z	independent review of 0fb8a983	Media search without a criterion finds every file	medium	fixed
+2026-12-25T01:59:01Z	independent review of 0fb8a983	OPML refusal in the words of the XML parser	medium	fixed
+2026-12-25T01:59:01Z	independent review of 0fb8a983	No items found in every empty list	minor	fixed
+2026-12-25T01:59:01Z	independent review of 0fb8a983	Side menu marks New entry for an existing entry	minor	fixed
+2026-12-25T01:59:01Z	independent review of 0fb8a983	Back from an entry goes to the first page	minor	not fixed: known gap
+2026-12-25T01:59:01Z	independent review of 0fb8a983	Sign-in page without explanation for a signed-in user	minor	fixed
+2026-12-25T02:14:00Z	own new test T-138	Note for signed-in users also shown to visitors; empty media list kept its old words	medium	fixed before commit
+2026-12-25T02:16:50Z	own test T-81	First fix of the empty media search did nothing: Any is a stored value of the type	medium	fixed before commit

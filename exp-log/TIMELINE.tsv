@@ -54,3 +54,10 @@ start	end	step	note
 2026-12-25T01:00:44Z	2026-12-25T01:05:07Z	T-132 again, release started fresh	PASS (red in the full run on a runtime in use; see judge J-08)
 2026-12-25T00:59:00Z	2026-12-25T01:02:00Z	Final look, independent reviewer	49 of 49 pages and the sign-in page, 0 P1, 0 P2, 33 P3
 2026-12-25T01:06:00Z	2026-12-25T01:06:45Z	Gate 5 and 6	Stage 5 MANUAL (machine part clean); Stage 6: RELEASE CANDIDATE (auto-mode), 13 decisions wait for a person
+2026-12-25T01:59:01Z	2026-12-25T01:59:01Z	Fault round starts	7 faults of the independent review
+2026-12-25T01:59:01Z	2026-12-25T02:04:16Z	Fix fault 1: row 51, access rules	check PASS, 0 errors
+2026-12-25T02:04:16Z	2026-12-25T02:06:31Z	Fix faults 2, 3, 4, 5, 7: row 52, OPML words, theme, sign-in note	check PASS, 0 errors
+2026-12-25T02:08:08Z	2026-12-25T02:10:27Z	T-137 (new) on the old package, red proof	FAIL as expected: limited, normal use and others; repeats fault 1
+2026-12-25T02:10:27Z	2026-12-25T02:14:00Z	Release build, T-137 and T-138 (new)	T-137 PASS 10 of 10; T-138 2 FAIL
+2026-12-25T02:14:00Z	2026-12-25T02:20:13Z	Second pass on faults 2, 4, 7 with T-81, T-93, T-138; look at 1280 and 390	refusals and words right; T-81 expectation corrected
+2026-12-25T02:22:25Z	2026-12-25T02:23:34Z	Build gate after rows 51 and 52	Reader build PASS 65

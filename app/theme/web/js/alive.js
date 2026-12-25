@@ -35,7 +35,7 @@
   }
   if (login) { save('fw-place', null); save('fw-ended', null); }  // from here on the visitor goes where he wants, not back
   var place = read('fw-place'), ended = read('fw-ended'), back = read('fw-back');
-  try { var x = new XMLHttpRequest(); x.open('GET', url(), false); x.send(); ended = ended || x.getResponseHeader('X-Seat') === 'ended'; } catch (e) { /* the app reports a server that is away */ }
+  try { var x = new XMLHttpRequest(); x.open('GET', url(), false); x.send(); ended = ended || x.getResponseHeader('X-Seat') === 'ended'; if (login && x.getResponseHeader('X-Seat') === 'ok') document.getElementById('signedInNote').hidden = false; } catch (e) { /* the app reports a server that is away */ }
   save('fw-ended', null); save('fw-back', null);
   var leaving = ended && place && !login && !back && /^\/(index\.html)?$/.test(location.pathname) && location.hash.indexOf('#/') !== 0;  // a link opened by its address loads as /#/page and finds its way itself
   if (leaving) goBack(place.path);

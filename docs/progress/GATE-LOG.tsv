@@ -69,3 +69,7 @@ time	row	gate	result	seconds
 2026-12-25 00:14:52	release	build	PASS	67
 2026-12-25 00:14:55	release	release-strip	PASS	0
 2026-12-25 00:15:25	release	package-start	PASS	30
+2026-12-25 02:04:16	51-access	check	PASS	74
+2026-12-25 02:06:31	52-reviewfaults	check	PASS	8
+2026-12-25 02:17:51	52-reviewfaults	check	PASS	5
+2026-12-25 02:23:34	Reader	build	PASS	65

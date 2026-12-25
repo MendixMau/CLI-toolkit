@@ -100,12 +100,18 @@ User roles: Guest (anonymous), Editor, Administrator (always together with Edito
 
 | Entity group | Guest | Editor | Administrator |
 |---|---|---|---|
-| Persistent entities of a weblog (Weblog, Category, blogroll, templates, entries, comments, media, pings) | none | read, only through an own confirmed membership (XPath) | read |
+| Weblog, Category | none | name and handle of the weblog, name of the category: every confirmed member (XPath). Settings, banned words included, never leave the server as a record | read |
+| Media file, media folder | none | read by a confirmed Author or Admin of the weblog, not by a Limited member | read |
+| Blogroll folder | none | name only, by a confirmed Admin of the weblog | read |
+| Links, templates, entries, comments, pings | none | none: the screens show view objects that microflows fill after the check of the weblog role | none (ping targets: read) |
 | Account | none | read own record | read |
-| SiteSettings, WouldBeSent, ping targets, planet | none | ping targets read | read |
+| SiteSettings, WouldBeSent, ping targets, planet | none | none | read |
+| Shared theme | none | name | read |
 | Form objects (one per form) | read and write on public forms | read and write own | read and write own |
 | View objects (one per list or page) | read on public pages | read | read |
 | Any create, change or delete of a persistent record | none | none, only through microflows | none, only through microflows |
+
+The rules of one entity add up, so the widest one decides. `node tests/access.js` (T-137) asks for every stored record by its id as each role.
 
 ## Fit-gap
 
