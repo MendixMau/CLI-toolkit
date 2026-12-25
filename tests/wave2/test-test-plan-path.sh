@@ -70,6 +70,19 @@ echo '| UC-01 | - | T-01 | - | done |' > "$p/docs/trace.md"; has "there: PRESENT
 has "it does not make the other Stage 6 rows owed" "$(art "$p" integrity-plan)" "stage 6 not begun"
 rm "$p/docs/trace.md"; echo 'final-unhappy: x' > "$p/docs/progress/STAGE6-CLOSE.md"; has "Stage 6 begun, no table: owed, report-only" "$(art "$p" trace)" "PENDING — owed at stage 6"
 
+echo "== the light plan (docs/light-plan.md): small-app mode only, report-only, no position evidence =="
+lp() { local p="$WORK/lp-$1"; mkdir -p "$p/docs" "$p/design/wireframes"; printf '# Project\n\n%b' "$2" > "$p/PROJECT.md"; printf '%s' "$p"; }
+p="$(lp poc 'Build type: poc\nEntry mode: poc\n')"; has "small-app mode, design not begun: quiet" "$(art "$p" light-plan)" "PENDING — stage 3 not begun"
+echo '<html>' > "$p/design/wireframes/Home.html"; has "wireframes there, no plan: owed, report-only" "$(art "$p" light-plan)" "[report-only]"
+echo '| 1 | Home | UC-01 |' > "$p/docs/light-plan.md"; has "there: PRESENT" "$(art "$p" light-plan)" "PRESENT — $p/docs/light-plan.md"
+rm "$p/design/wireframes/Home.html"; has "it does not make the other Stage 3 rows owed" "$(art "$p" blueprint-md)" "stage 3 not begun"
+for reg in 'Build type: poc (small app)\n' 'Entry mode: poc\n' 'Entry mode: requirements-driven\nBuild type: poc\n'; do has "small-app mode: $reg" "$(art "$(lp "y$((i=i+1))" "$reg")" light-plan)" "PENDING"; done
+for reg in 'Entry mode: requirements-driven\n' 'Build type: full\n' '' 'Entry mode: poc\nBuild type: full\n' 'Build type: poc -> full (CR-01)\n' 'Build type: small-app\n'; do
+  has "not small-app mode: ${reg:-no lines}" "$(art "$(lp "n$((i=i+1))" "$reg")" light-plan)" "N/A — not owed (small-app mode only)"; done
+CO() { bash -c '. "$1/bin/lib/artifact-check.sh"; . "$1/bin/lib/closeout.sh"; mxtk_closeout_report "$2" 3' _ "$TK" "$1" 2>&1; }
+hasnt "a full build's Stage 3 close-out does not list it" "$(CO "$(lp co 'Entry mode: requirements-driven\n')")" "light-plan"
+hasnt "nor with no Entry mode line" "$(CO "$(lp co2 '')")" "light-plan"
+
 echo "== CRLF =="
 p="$(mk crlf . -)"; awk '{printf "%s\r\n", $0}' "$MC/TEST-PLAN.md" > "$p/architecture/test-plan.md"
 has "a plan saved on Windows is found at the old path" "$(art "$p" test-plan-ids)" "PRESENT — $p/architecture/test-plan.md"
