@@ -487,6 +487,12 @@ form "12h a range of ids: fails" "re-run: full $A, fix $B (local: words), ran T-
 form "12h nothing run again: fails" "re-run: full $A, fix $B (local: words), ran nothing, commit $B" 1 'it names no test id'
 form "12h run on a commit without the fix: fails" "re-run: full $A, fix $B (local: words), $RAN, commit $A" 1 "commit $A does not hold the fix $B"
 form "12h an unknown commit: fails" "re-run: full 1a2b3c4, fix $B (local: words), $RAN, commit $B" 1 'the re-run line commit 1a2b3c4 is not in this repository'
+O="$(g "$d" rev-parse --short "$A~1")"   # the app before the full run: the pre-judge line below stands on it
+sed "s/^\(.*pre-judge:.*commit \)$A/\1$O/" "$d/close" > "$d/x"; mv "$d/x" "$d/close"
+grep -q "pre-judge:.*commit $O" "$d/close" && ok "12i setup: the pre-judge line names the commit before the full run" || bad "12i setup"
+form "12i the full run's own commit listed as a fix, pre-judge on an older app: fails" "re-run: full $A, fix $A $B (local: words of two empty lists), $RAN, commit $B" 1 "fix $A is not after the full run $A"
+form "12i a commit before the full run listed as a fix: fails" "re-run: full $A, fix $O $B (local: words of two empty lists), $RAN, commit $B" 1 "fix $O is not after the full run $A"
+form "12i the line without it: the old pre-judge line fails" "re-run: full $A, fix $B (local: words of two empty lists), $RAN, commit $B" 1 'the app changed after the pre-judge commit'
 }
 
 # --- run every case_* function, a few at a time ---

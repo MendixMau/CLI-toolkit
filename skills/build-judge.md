@@ -114,7 +114,7 @@ integrity pack, final unhappy pass, wiring sweep, LOOK capture, pre-judge.
 
 `commit` is the build the re-run used. A report a fix touches (`integrity.txt`, `demo-coverage.txt`, sweep, LOOK) gets one line more,
 `VALID AT <commit>: <what ran again, N of N; or why nothing had to>`; the old stamp stays.
-Gate 6 then accepts the full run for all other ids. It fails an app commit that no line names, a named test with no green run after
+Gate 6 then accepts the full run for all other ids. It fails an app commit that no line names, a fix that does not come after the full run, a named test with no green run after
 its fix, and a shared fix without its reason. It cannot see that a fix called local was shared: the judge can.
 *Failure: a build ran its whole chain 5 times, about 5 of its 11 hours, once after a change of two sentences on empty lists. The
 repeats found no serious or medium fault that the first pass and the judge had not named.*

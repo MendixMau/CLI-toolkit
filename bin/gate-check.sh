@@ -2590,14 +2590,16 @@ for l in text.splitlines():
     r = {"full": m.group(1), "fix": re.findall(r"[0-9a-f]{7,40}", m.group(2)), "ran": m.group(5), "commit": m.group(6)}
     for x in [r["full"], r["commit"]] + r["fix"]:
         commit_time(x)
-    for x in r["fix"]:
+    for x in r["fix"]:   # a commit up to the full run, named as a fix, would excuse a pre-judge line older than that run
+        if git("merge-base", "--is-ancestor", r["full"], x).returncode or not git("merge-base", "--is-ancestor", x, r["full"]).returncode:
+            out("FAIL", "re-run line in docs/progress/STAGE6-CLOSE.md: fix %s is not after the full run %s" % (x, r["full"]))
         if git("merge-base", "--is-ancestor", x, r["commit"]).returncode:
             out("FAIL", "re-run line in docs/progress/STAGE6-CLOSE.md: commit %s does not hold the fix %s, so nothing it ran proves that fix" % (r["commit"], x))
     reruns.append(r)
 if reruns:
     if len(set(commit_time(r["full"]) for r in reruns)) > 1:
         out("FAIL", "the re-run lines in docs/progress/STAGE6-CLOSE.md name more than one full run: keep the lines of the last full run only")
-    app_moved(reruns[-1]["commit"], "the last re-run line", "add a re-run line for that fix, form " + RERUN + ", with what it touches run again", covered=False)
+    app_moved(reruns[-1]["commit"], "the last re-run line", "add a re-run line for that fix, form " + RERUN + ", with what it touches run again, or remove the re-run lines after a new full run", covered=False)
     left = unnamed_since(reruns[0]["full"])
     if left:
         out("FAIL", "%d app commit(s) since the full run on %s stand on no re-run line in docs/progress/STAGE6-CLOSE.md: %s. Re-run what each touches and add %s"
