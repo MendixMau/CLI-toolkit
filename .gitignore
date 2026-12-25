@@ -20,3 +20,4 @@ sources/
 *.bak-autoapprove-install
 .mxtk/
 /.mpr-snapshots/
+run/.state/

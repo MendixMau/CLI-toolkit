@@ -3,3 +3,4 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-25T21:45:26Z	first look	Filter drop-downs show Select instead of what they filter	minor	pending
 2026-12-25T21:45:26Z	first look	Scores shown as 39.80 in place of 39.8	minor	pending
 2026-12-25T21:45:26Z	first look	Empty facts show nothing under their label	minor	pending
+2026-12-25T21:49:26Z	run contract	Packaged app did not start: a leftover constants setting hid the app constants	serious	pending

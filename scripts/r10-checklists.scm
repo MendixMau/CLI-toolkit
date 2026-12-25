@@ -6,6 +6,7 @@
         (let ((next (if (string=? path "") (car parts) (string-append path "/" (car parts)))))
           (walk (cdr parts) next
                 (if (member next (folders m)) (folder m next) (create-folder! at (car parts))))))))
+(define (last-of l) (if (null? (cdr l)) (car l) (last-of (cdr l))))
 (define (aref-of ent spec)
   (if (symbol? spec) (list 'DomainModels$AttributeRef (list 'attribute spec))
       (list 'DomainModels$AttributeRef (list 'attribute (last-of spec))
@@ -50,6 +51,7 @@
       (set-aref! f "attr" #f (caddr e) seed)
       (set-widget-value! f "emptyOptionCaption" (car e))
       (set-widget-value! f "ariaLabel" (car e))
+      (set-widget-value! f "emptySelectionCaption" (car e))
       (update-widgets! f))) enums)
   (if click (set-widget-value! g "onClick" click))
   (set-widget-value! g "showEmptyPlaceholder" "custom")
@@ -268,6 +270,7 @@
 (set-widget-value! qc "header" "Actions")
 (set-widget-value! qc "showContentAs" "customContent")
 (set-widget-value! qc "sortable" "false")
+(set-widget-value! qc "columnClass" "'sp-rowbuttons'")
 (set-widget-value! qc "content" (action-button 'changeQuestionButton "Change" (microflow-action 'Inspections.ACT_Question_Change '(Question (list-row questionGrid)))) (action-button 'removeQuestionButton "Remove" (microflow-action 'Inspections.ACT_Question_Remove '(Item (list-row questionGrid)))))
 (create-page! (fold-to 'Inspections "Checklists") '(page Inspections.Question_Edit
  (layout Atlas_Core.PopupLayout)

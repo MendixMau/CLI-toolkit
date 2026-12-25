@@ -123,3 +123,4 @@ p.sp-value:empty::after { content: "–"; font-weight: 400; color: var(--sp-mute
 .mx-placeholder, .mx-scrollcontainer-wrapper { width: 100%; }
 .sp-page { width: 100%; box-sizing: border-box; }
 .region-sidebar .mx-navigationtree ul li a { padding: 0 16px !important; display: flex; align-items: center; }
+.widget-datagrid .td.sp-rowbuttons { display: flex; flex-wrap: nowrap; gap: 8px; }

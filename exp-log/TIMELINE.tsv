@@ -8,3 +8,4 @@ start	end	step	note
 2026-12-25T21:20:13Z	2026-12-25T21:20:13Z	gate build-ready	PASS
 2026-12-25T21:22:35Z	2026-12-25T21:24:39Z	rows r01 r02 r06	scaffold, both domains with access; check gate
 2026-12-25T21:22:35Z	2026-12-25T21:42:29Z	rows r03-r25	Core, Inspections, Oversight: flows, pages, demo data; check gate PASS
+2026-12-25T21:42:38Z	2026-12-25T21:53:23Z	run contract	start.sh, stop.sh, first READY

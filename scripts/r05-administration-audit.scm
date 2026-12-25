@@ -6,6 +6,7 @@
         (let ((next (if (string=? path "") (car parts) (string-append path "/" (car parts)))))
           (walk (cdr parts) next
                 (if (member next (folders m)) (folder m next) (create-folder! at (car parts))))))))
+(define (last-of l) (if (null? (cdr l)) (car l) (last-of (cdr l))))
 (define (aref-of ent spec)
   (if (symbol? spec) (list 'DomainModels$AttributeRef (list 'attribute spec))
       (list 'DomainModels$AttributeRef (list 'attribute (last-of spec))
@@ -50,6 +51,7 @@
       (set-aref! f "attr" #f (caddr e) seed)
       (set-widget-value! f "emptyOptionCaption" (car e))
       (set-widget-value! f "ariaLabel" (car e))
+      (set-widget-value! f "emptySelectionCaption" (car e))
       (update-widgets! f))) enums)
   (if click (set-widget-value! g "onClick" click))
   (set-widget-value! g "showEmptyPlaceholder" "custom")
