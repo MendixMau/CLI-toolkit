@@ -265,3 +265,24 @@
 {"t":"2026-12-25T23:33:01.078Z","run":"2026-12-25T23:33:01.078Z","id":"T-22","status":"PASS","scenario":"restart","step":"run contract"}
 {"t":"2026-12-25T23:33:01.173Z","run":"2026-12-25T23:16:16.082Z","id":"T-22","status":"PASS","scenario":"restart","step":"bash tests/restart.sh"}
 {"t":"2026-12-25T23:33:01.175Z","run":"2026-12-25T23:16:16.082Z","module_run":"all","planned":22,"ran":22,"not_run":[]}
+{"t":"2026-12-25T23:34:06.871Z","run":"2026-12-25T23:33:57.659Z","id":"T-01","status":"PASS","scenario":"SafePlate","step":"spaces are refused, typed text stays"}
+{"t":"2026-12-25T23:34:21.240Z","run":"2026-12-25T23:33:57.659Z","id":"T-01","status":"PASS","scenario":"SafePlate","step":"add: code, due date, not rated"}
+{"t":"2026-12-25T23:34:36.122Z","run":"2026-12-25T23:33:57.659Z","id":"T-09","status":"PASS","scenario":"SafePlate","step":"submit says what is missing"}
+{"t":"2026-12-25T23:34:37.963Z","run":"2026-12-25T23:33:57.659Z","id":"T-01","status":"PASS","scenario":"SafePlate","step":"a stale save is refused"}
+{"t":"2026-12-25T23:34:46.359Z","run":"2026-12-25T23:33:57.659Z","id":"T-10","status":"PASS","scenario":"SafePlate","step":"return empties the score, answers stay"}
+{"t":"2026-12-25T23:34:50.414Z","run":"2026-12-25T23:33:57.659Z","id":"T-01","status":"PASS","scenario":"SafePlate","step":"another district does not see it; inspectors cannot change"}
+{"t":"2026-12-25T23:34:55.989Z","run":"2026-12-25T23:33:57.659Z","id":"T-01","status":"PASS","scenario":"SafePlate","step":"one line each in the audit trail"}
+{"t":"2026-12-25T23:34:58.875Z","run":"2026-12-25T23:33:57.659Z","id":"T-10","status":"PASS","scenario":"SafePlate","step":"approve: actions, deadlines, rating, due date, follow-up"}
+{"t":"2026-12-25T23:35:07.801Z","run":"2026-12-25T23:33:57.659Z","id":"T-15","status":"PASS","scenario":"SafePlate","step":"create, adjust, propose: the formula"}
+{"t":"2026-12-25T23:35:18.319Z","run":"2026-12-25T23:33:57.659Z","id":"T-09","status":"PASS","scenario":"SafePlate","step":"Q3 and Q4: 75.9, B"}
+{"t":"2026-12-25T23:35:56.852Z","run":"2026-12-25T23:33:57.659Z","id":"T-10","status":"PASS","scenario":"SafePlate","step":"nothing found: closed at once, no follow-up"}
+{"t":"2026-12-25T23:35:57.318Z","run":"2026-12-25T23:33:57.659Z","id":"T-15","status":"PASS","scenario":"SafePlate","step":"returned, proposed again, high amount needs a second approval"}
+{"t":"2026-12-25T23:35:57.941Z","run":"2026-12-25T23:33:57.659Z","id":"T-13","status":"FAIL","scenario":"SafePlate","step":"approve, then the business reports"}
+{"t":"2026-12-25T23:35:59.851Z","run":"2026-12-25T23:33:57.659Z","id":"T-09","status":"PASS","scenario":"SafePlate","step":"Q1: 75.9, C because it is Critical"}
+{"t":"2026-12-25T23:36:05.777Z","run":"2026-12-25T23:33:57.659Z","id":"T-15","status":"PASS","scenario":"SafePlate","step":"settle: dates"}
+{"t":"2026-12-25T23:36:08.822Z","run":"2026-12-25T23:33:57.659Z","id":"T-13","status":"SKIPPED","scenario":"SafePlate","step":"reject, report again, verify, closed","cascade":"T-13/approve, then the business reports"}
+{"t":"2026-12-25T23:36:19.418Z","run":"2026-12-25T23:33:57.659Z","id":"T-15","status":"PASS","scenario":"SafePlate","step":"low amount: one approval; the draft of another cannot be cancelled"}
+{"t":"2026-12-25T23:36:43.457Z","run":"2026-12-25T23:33:57.659Z","id":"T-09","status":"PASS","scenario":"SafePlate","step":"demo result 45.8 and D"}
+{"t":"2026-12-25T23:37:57.447Z","run":"2026-12-25T23:37:06.330Z","id":"T-13","status":"PASS","scenario":"SafePlate","step":"an approved inspection with one action"}
+{"t":"2026-12-25T23:38:06.726Z","run":"2026-12-25T23:37:06.330Z","id":"T-13","status":"PASS","scenario":"SafePlate","step":"the business reports it as done"}
+{"t":"2026-12-25T23:38:37.811Z","run":"2026-12-25T23:37:06.330Z","id":"T-13","status":"PASS","scenario":"SafePlate","step":"reject, report again, verify, closed"}
