@@ -146,3 +146,63 @@ body:has(.sp-at-start-legal) .region-sidebar .mx-navigationtree:not(:has(a.activ
 .loginpage-left { background: linear-gradient(160deg, var(--mxt-primary-dark), var(--mxt-primary)); }
 .loginpage #loginHeader { margin: 12px 0 0; font-size: 28px; }
 .loginpage .sp-sub { margin: 4px 0 24px; }
+
+// Lists: less padding, so headers fit; below 1100 px every row becomes a card with its labels, nothing scrolls out of sight.
+.widget-datagrid .th, .widget-datagrid .td { padding-left: 8px !important; padding-right: 8px !important; }
+.widget-datagrid .td, .widget-datagrid .th { overflow-wrap: normal; word-break: normal; hyphens: none; }
+@media (max-width: 1100px) {
+  .widget-datagrid .widget-datagrid-content, .widget-datagrid .widget-datagrid-grid { overflow: visible !important; }
+  .widget-datagrid .widget-datagrid-grid.table { display: block !important; min-width: 0 !important; width: 100% !important; }
+  .widget-datagrid .widget-datagrid-grid-head { display: none !important; }
+  .widget-datagrid .widget-datagrid-grid-body { display: block !important; }
+  .widget-datagrid .widget-datagrid-grid-body .tr { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 4px 8px; padding: 12px 8px; border-bottom: 1px solid var(--mxt-line); background: #fff; }
+  .widget-datagrid .widget-datagrid-grid-body .td { display: block !important; border: 0 !important; padding: 4px 8px !important; min-height: 0; text-align: left !important; background: transparent; overflow-wrap: anywhere; }
+  .widget-datagrid .widget-datagrid-grid-body .td.align-column-right { justify-content: flex-start; }
+  .widget-datagrid .td.sp-rowbuttons { display: flex !important; }
+  .widget-datagrid .td.sp-c::before { display: block; color: var(--mxt-muted); font-size: 13px; line-height: 1.4; }
+  .widget-datagrid .td.sp-l-activated-by::before { content: "Activated by"; }
+  .widget-datagrid .td.sp-l-activated-on::before { content: "Activated on"; }
+  .widget-datagrid .td.sp-l-amount-due--eur-::before { content: "Amount due (EUR)"; }
+  .widget-datagrid .td.sp-l-attempt::before { content: "Attempt"; }
+  .widget-datagrid .td.sp-l-call::before { content: "Call"; }
+  .widget-datagrid .td.sp-l-code::before { content: "Code"; }
+  .widget-datagrid .td.sp-l-date::before { content: "Date"; }
+  .widget-datagrid .td.sp-l-deadline::before { content: "Deadline"; }
+  .widget-datagrid .td.sp-l-description::before { content: "Description"; }
+  .widget-datagrid .td.sp-l-detail::before { content: "Detail"; }
+  .widget-datagrid .td.sp-l-district::before { content: "District"; }
+  .widget-datagrid .td.sp-l-ended::before { content: "Ended"; }
+  .widget-datagrid .td.sp-l-establishment::before { content: "Establishment"; }
+  .widget-datagrid .td.sp-l-event::before { content: "Event"; }
+  .widget-datagrid .td.sp-l-final-score::before { content: "Final score"; }
+  .widget-datagrid .td.sp-l-http-status::before { content: "HTTP status"; }
+  .widget-datagrid .td.sp-l-inspector::before { content: "Inspector"; }
+  .widget-datagrid .td.sp-l-last-edited-by::before { content: "Last edited by"; }
+  .widget-datagrid .td.sp-l-name::before { content: "Name"; }
+  .widget-datagrid .td.sp-l-new-state::before { content: "New state"; }
+  .widget-datagrid .td.sp-l-next-due-date::before { content: "Next due date"; }
+  .widget-datagrid .td.sp-l-no-::before { content: "No."; }
+  .widget-datagrid .td.sp-l-number::before { content: "Number"; }
+  .widget-datagrid .td.sp-l-old-state::before { content: "Old state"; }
+  .widget-datagrid .td.sp-l-outcome::before { content: "Outcome"; }
+  .widget-datagrid .td.sp-l-planned::before { content: "Planned"; }
+  .widget-datagrid .td.sp-l-points::before { content: "Points"; }
+  .widget-datagrid .td.sp-l-product::before { content: "Product"; }
+  .widget-datagrid .td.sp-l-rating::before { content: "Rating"; }
+  .widget-datagrid .td.sp-l-reason::before { content: "Reason"; }
+  .widget-datagrid .td.sp-l-reason-for-ending::before { content: "Reason for ending"; }
+  .widget-datagrid .td.sp-l-record::before { content: "Record"; }
+  .widget-datagrid .td.sp-l-result::before { content: "Result"; }
+  .widget-datagrid .td.sp-l-risk-class::before { content: "Risk class"; }
+  .widget-datagrid .td.sp-l-sample::before { content: "Sample"; }
+  .widget-datagrid .td.sp-l-severity::before { content: "Severity"; }
+  .widget-datagrid .td.sp-l-since::before { content: "Since"; }
+  .widget-datagrid .td.sp-l-state::before { content: "State"; }
+  .widget-datagrid .td.sp-l-test::before { content: "Test"; }
+  .widget-datagrid .td.sp-l-text::before { content: "Text"; }
+  .widget-datagrid .td.sp-l-time--utc-::before { content: "Time (UTC)"; }
+  .widget-datagrid .td.sp-l-type::before { content: "Type"; }
+  .widget-datagrid .td.sp-l-user::before { content: "User"; }
+  .widget-datagrid .td.sp-l-user-name::before { content: "User name"; }
+  .widget-datagrid .td.sp-l-version::before { content: "Version"; }
+}
