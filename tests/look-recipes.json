@@ -205,21 +205,21 @@
   "Entries.Comments": {
    "steps": [
     {
-     "go": "manage/harbourlight/comments"
+     "go": "manage/slowbread/comments"
     }
    ],
    "roles": [
-    "harbourAdmin"
+    "breadAdmin"
    ]
   },
   "Entries.EntryComments": {
    "steps": [
     {
-     "go": "manage/harbourlight/entry/morning-fog-over-the-breakwater/comments"
+     "go": "manage/slowbread/entry/starter-on-day-one/comments"
     }
    ],
    "roles": [
-    "harbourAdmin"
+    "breadAdmin"
    ]
   },
   "Entries.CommentEdit": {

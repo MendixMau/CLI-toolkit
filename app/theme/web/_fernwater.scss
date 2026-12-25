@@ -129,7 +129,7 @@ body.fw-login { flex-direction: column; } .fw-login-brand { font: 600 26px/1.2 v
 // second look: space under intro lines, row buttons on one line, names in line with their column, labels for stacked values
 .mx-name-bookmarkFolder, .mx-name-actionText, .mx-name-questionText, .mx-name-intro, .fw-main > .mx-text:not(h1):not(h2):not(h3), .fw-main .mx-dataview-content > .fw-meta, .fw-page .mx-dataview-content > .fw-meta { display: block; margin-bottom: 16px; }
 .mx-name-headText.fw-sub { display: block; margin-bottom: 16px; } .mx-name-headText.fw-sub:empty { display: none; }
-.fw-cols-planet .fw-tr-actions, .fw-cols-comments .fw-tr-actions { flex-wrap: nowrap; gap: 2px 8px; } .fw-cols-planet .fw-tr-actions .btn, .fw-cols-comments .fw-tr-actions .btn { white-space: nowrap; padding-left: 0; padding-right: 2px; }
+.fw-cols-planet .fw-tr-actions { flex-wrap: nowrap; gap: 2px 8px; } .fw-cols-comments .fw-tr-actions { flex-wrap: wrap; gap: 2px 8px; } .fw-cols-planet .fw-tr-actions .btn, .fw-cols-comments .fw-tr-actions .btn { white-space: nowrap; padding-left: 0; padding-right: 2px; }
 .fw-tr > .btn-link { padding-left: 0 !important; justify-self: start; } .mx-listview-empty, .mx-listview-empty label { font-weight: 400; }
 .mx-name-userWeblogsCall .mx-listview-empty, .mx-name-userWeblogsTitle ~ .mx-listview .mx-listview-empty { font-size: 0; } .mx-name-userWeblogsTitle ~ .mx-listview .mx-listview-empty::after { content: "This user has no weblogs."; font-size: var(--fw-text-sm); }
 .mx-checkbox.form-group { flex-wrap: nowrap !important; } .mx-checkbox.form-group > .control-label { flex: 0 1 auto !important; min-width: 0; } .mx-checkbox.form-group > :not(.control-label) { flex: 0 0 auto; }

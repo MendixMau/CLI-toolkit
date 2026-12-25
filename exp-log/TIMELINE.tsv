@@ -39,3 +39,8 @@ start	end	step	note
 2026-12-24T23:13:07Z	2026-12-24T23:39:23Z	All planned tests on the release package	  red: T-61, T-132: fix, then run only these ids (a fix in shared code: --module again)
 2026-12-24T23:39:23Z	2026-12-24T23:53:42Z	Integrity pack	INTEGRITY: 89 of 119 write actions covered; 3 of 3 invariants asserted; 0 FAIL — RESULT: INCOMPLETE
 2026-12-24T23:53:42Z	2026-12-24T23:58:27Z	Final unhappy pass	28 steps PASS, 0 FAIL
+2026-12-24T23:58:27Z	2026-12-25T00:01:59Z	Wiring sweep	wiring · Platform · 34 of 34 buttons pressed · 0 without effect;wiring · Weblogs · 74 of 74 buttons pressed · 0 without effect;wiring · Entries · 70 of 70 buttons pressed · 0 without effect;wiring · Reader · 54 of 54 buttons pressed · 0 without effect;wiring · Planet · 9 of 9 buttons pressed · 0 without effect;
+2026-12-25T00:01:12Z	2026-12-25T00:02:54Z	Release build gate	PASS, commit 9cf852f
+2026-12-25T00:03:53Z	2026-12-25T00:05:38Z	LOOK capture	9cf852f
+2026-12-25T00:05:38Z	2026-12-25T00:07:00Z	Release start on empty data	READY
+2026-12-25T00:07:00Z	2026-12-25T00:07:36Z	Demo data count	RESULT: PASS
