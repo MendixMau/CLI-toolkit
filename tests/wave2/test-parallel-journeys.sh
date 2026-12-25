@@ -244,5 +244,24 @@ bash "$TK/bin/sync-project.sh" "$S" --dry-run > "$WORK/sync.txt" 2>&1; w1=$(grep
 cp "$TK/project-bin/journeys-lib.js" "$S/tests/lib.js"; bash "$TK/bin/sync-project.sh" "$S" --dry-run > "$WORK/sync.txt" 2>&1; w2=$(grep -c 'no tab mode' "$WORK/sync.txt")
 [ "$w1" = 1 ] && [ "$w2" = 0 ] && ok "J28 sync warns when tests/lib.js predates tab mode (naming the copy), and not on a current one" || bad "J28 warned $w1 / $w2"
 
+echo "== J29-J31: a run with nothing side by side says so, with the reason =="
+O=$(mkp onelane); export STUB_LOG="$WORK/onelane.log"
+one() { (cd "$O" && JOURNEYS_ROOT="$O" node "$RUN" --plan "$@" 2>&1); }
+out=$(one --lanes 1); out2=$(one --lanes 3); out3=$(one T-18)
+printf '%s\n' "$out" | grep -q 'ONE LANE.*--lanes 1 was given: <say why>' && ! printf '%s\n' "$out2$out3" | grep -q 'ONE LANE' \
+  && ok "J29 --lanes 1 is named and asks why; 3 lanes, or a single journey, say nothing" || bad "J29" "$out | $out2 | $out3"
+out=$(one --lanes 3 --budget 1); out2=$(JOURNEY_TABS=0 one --lanes 3)
+printf '%s\n' "$out" | grep -q 'ONE LANE.*the session budget is 1' && printf '%s\n' "$out2" | grep -q 'ONE LANE.*JOURNEY_TABS=0' \
+  && ok "J30 budget 1 and JOURNEY_TABS=0 are each named as the reason" || bad "J30" "$out | $out2"
+mkdir -p "$O/docs/progress"; cat > "$O/docs/progress/TEST-PLAN.md" <<'MD'
+| ID | Module | Kind | Test | Run |
+|---|---|---|---|---|
+MD
+for id in $(cd "$O" && node -e 'console.log(Object.keys(require("./tests/journeys.js").T).join(" "))'); do echo "| $id | Shop | journey | x | |" >> "$O/docs/progress/TEST-PLAN.md"; done
+sed 's/^module\.exports *= *{.*/module.exports = { T, TAGS: {} };/' "$O/tests/journeys.js" > "$O/j.tmp" && mv "$O/j.tmp" "$O/tests/journeys.js"
+out=$(one --lanes 3 --module all); out2=$(one --lanes 3)
+printf '%s\n' "$out" | grep -q 'for docs/judge/STAGE6-CLOSE.md: one lane: no journey has a TAGS entry' && printf '%s\n' "$out2" | grep -q 'ONE LANE' && ! printf '%s\n' "$out2" | grep -q STAGE6 \
+  && ok "J31 --module all with no tags prints the line for STAGE6-CLOSE.md; a plain run names the reason only" || bad "J31" "$out | $out2"
+
 echo "SCORE: $PASS/$((PASS+FAIL))"
 [ $FAIL = 0 ]

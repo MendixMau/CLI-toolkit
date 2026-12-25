@@ -235,7 +235,7 @@ async function runProofs(o, rows, module) {
   const js = rows.filter(r => !r.run && typeof T.T[r.id] === 'function'), cmds = rows.filter(r => r.run);
   for (const r of rows) if (!r.run && !js.includes(r)) why[r.id] = 'no journey of that id in ' + path.relative(ROOT, o.file) + ' and no command in its Run cell';
   if (o.plan) {
-    let rc = 0; if (js.length) rc = await main({ ...o, module: '', ids: js.map(r => r.id) });
+    let rc = 0; if (js.length) rc = await main({ ...o, full: module === 'all', module: '', ids: js.map(r => r.id) });
     cmds.forEach(r => console.log(`then ${r.id} (${r.kind}): ${r.run}`));
     for (const id of Object.keys(why)) console.log(`NOT RUNNABLE ${id}: ${why[id]}`);
     return rc || (Object.keys(why).length ? 1 : 0);
@@ -243,7 +243,7 @@ async function runProofs(o, rows, module) {
   const L = harness(); if (!L) { console.error('journeys-run: no tests/lib.js (bin/init-project.sh installs it)'); return 2; }
   const logRun = askGuard(o, rows.map(r => r.id), module); if (!logRun) return 2;
   let couldNot = 0; const since = new Date().toISOString();
-  if (js.length) { const rc = await main({ ...o, module: '', ids: js.map(r => r.id) }); if (rc === 2) { couldNot = 1; js.forEach(r => { why[r.id] = 'the journeys could not run (above)'; }); } }
+  if (js.length) { const rc = await main({ ...o, full: module === 'all', module: '', ids: js.map(r => r.id) }); if (rc === 2) { couldNot = 1; js.forEach(r => { why[r.id] = 'the journeys could not run (above)'; }); } }
   for (const r of cmds) {   // after the journeys and their sign-out: a restart proof ends every session
     const t = Date.now();
     console.log(`journeys-run: ${r.id} (${r.kind}): ${r.run}`);
@@ -308,19 +308,23 @@ async function main(given) {
   const L = harness();
   const tabs = !!(L && L.inLane && L.sessions && L.sessions.mode === 'tabs');
   const probe = plan(ids, TAGS, times, ids.length);
-  let n;
-  if (o.lanes === 'auto') { const a = autoLanes(budget, probe.lanes.length); n = a.n; console.log(`journeys-run: --lanes auto = ${n} (${a.why})`); }
-  else { n = Math.max(1, parseInt(o.lanes, 10) || 1); if (n > budget) { console.log(`journeys-run: --lanes ${n} capped at the session budget ${budget}`); n = budget; } }
+  let n, one = '';   // one: why nothing runs side by side, for the line below
+  if (o.lanes === 'auto') { const a = autoLanes(budget, probe.lanes.length); n = a.n; if (n < 2 && probe.lanes.length > 1) one = `--lanes auto gave 1 (${a.why})`; console.log(`journeys-run: --lanes auto = ${n} (${a.why})`); }
+  else { n = Math.max(1, parseInt(o.lanes, 10) || 1); if (n < 2) one = '--lanes 1 was given: <say why>'; else if (budget < 2) one = `the session budget is ${budget}`; if (n > budget) { console.log(`journeys-run: --lanes ${n} capped at the session budget ${budget}`); n = budget; } }
   if (n > 1 && !tabs) {
     console.log(L && L.inLane ? 'journeys-run: JOURNEY_TABS=0 (one context per sign-in): lanes would multiply sessions past the cap; running 1 lane'
       : 'journeys-run: tests/lib.js predates tab mode and lanes (compare: diff -u <toolkit>/project-bin/journeys-lib.js tests/lib.js); running 1 lane');
-    n = 1;
+    one = L && L.inLane ? 'JOURNEY_TABS=0, one context per sign-in' : 'tests/lib.js predates tab mode and lanes'; n = 1;
   }
   const p = plan(ids, TAGS, times, n);
   const s = ms => Math.round(ms / 1000) + ' s';
   p.lanes.forEach((l, i) => console.log(`lane ${i + 1}: ${l.ids.join(', ')} (est ${s(l.ms)})`));
   p.tail.forEach((l, i) => console.log(`tail ${i + 1} (after every lane): ${l.ids.join(', ')} (est ${s(l.ms)})`));
   if (p.untagged.length) console.log(`untagged (in the tail until tagged): ${p.untagged.join(', ')}`);
+  if (ids.length > 1 && p.lanes.length < 2 && p.tail.length < 2) {   // a slow run must say so, not look like the normal one
+    if (!one) one = p.untagged.length === ids.length ? 'no journey has a TAGS entry' : 'the tags leave nothing to run side by side (shared keys or serial)';
+    console.log(`journeys-run: ONE LANE, no two journeys run side by side: ${one}` + (o.full ? `\n  for docs/judge/STAGE6-CLOSE.md: one lane: ${one}` : ''));
+  }
   const est = Math.max(0, ...p.lanes.map(l => l.ms)) + p.tailMs;
   console.log(`estimate: ${s(est)}`);
   const note = uptimeNote(est < LONG_MS ? null : appUptime(), est); if (note) console.log('journeys-run: ' + note);
