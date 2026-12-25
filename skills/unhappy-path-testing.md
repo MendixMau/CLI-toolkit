@@ -25,8 +25,9 @@ defect hides in plain sight.
 Once, after the module proofs and the release build and before the judge (`build-judge.md`), run one pass over
 **all modules together on the release package**, started fresh (empty database, no env file beyond the documented
 one), as each real role. There is no per-module unhappy matrix and no per-module monkey run: this pass is the
-whole of unhappy testing. One case per failure class across the whole app, not per module and not per form; time
-box about 30 minutes.
+whole of unhappy testing. One case per failure class across the whole app, not per module and not per form, except
+cases 12 and 14, which name their own denominator. Time box about 30 minutes for cases 1 to 11; 12 to 14 are
+unmeasured. Small-app mode (`poc-build.md` step 8) runs cases 3, 4, 5, 12, 13 and 14 from this same list.
 Failure it prevents (7 builds, Dec 2026, every module run green): a fresh clone that could not start on committed
 placeholder passwords; an Inbox unusable at phone width; a delete that removed the whole request, not the line;
 double approvals under concurrency; demo seed and an admin password still on in the package. The judge or the video
@@ -36,9 +37,14 @@ Cases, each a matrix row (`F-<n>`) that cites a requirement or house rule, each 
 
 1. Blank, spaces-only, wrong-format and one-past-the-column input on a form of a role's main path.
 2. Double submit on a create, submit or approve; count rows.
-3. Wrong role through the client API (`mx.data.action`, `mx.data.commit`), next to its positive control as the right role.
-4. Stale second tab: one record in two tabs, act in both.
-5. Back button after submit, then submit again.
+3. Wrong role and wrong owner, sent straight to `/xas/`, next to the positive control as the right user: actions and
+   commits (`mx.data.action`, `mx.data.commit`), and **reads**: collect the record ids the right user's screens receive,
+   ask for them as the other user (`retrieve_by_ids`, `/file?guid=<id>`; recipe: `unhappy-path-reference.md`).
+   *Failure: the screens were closed to a Limited member, who still read settings, templates and files by id.*
+4. Stale second tab: one record in two tabs, change it in tab 2, then save or act in tab 1. Refused with a message, never
+   overwritten. *Failure: the old tab's action silently replaced the newer state.*
+5. Browser Back, once for the whole app, on the main flow: after the submit, then submit again. A lost or second record is
+   a P1; an error pop-up alone is a P3. *Failure: Back opened the default error pop-up.*
 6. Direct URL to a page the role may not open.
 7. 390 px wide: each role's home and main-path page; primary action reachable, no sideways scroll.
 8. Delete on a child row removes that row only.
@@ -47,10 +53,20 @@ Cases, each a matrix row (`F-<n>`) that cites a requirement or house rule, each 
 11. Two or more approval steps: one user who holds both roles (create one) decides step 1, then tries step 2 from the
     inbox and through the client API; both refused. Positive control: a second person decides step 2. With one user
     per role this passes blind (29 journeys and 14 unhappy cases missed one person approving twice).
+12. Two users at the same moment on one record, for each action that moves a state or creates a record (`N of N actions`).
+    Count the rows and the state steps: one winner, one message. The integrity pack's races
+    count for the actions they cover. *Failure: one record moved two states, and one request became two records.*
+13. Start on an empty database without demo data; as each role open every page its menu reaches. Every page opens with an
+    empty state and no error. *Failure: list pages opened with an empty error pop-up.*
+14. For every rule that says "ignore", "skip" or "continue" on bad input (import row, event, message, file), send one bad
+    item between two good ones (`N of N rules`): both good ones are processed, the bad one is logged. *Failure: one
+    malformed event blocked every result behind it.*
+
+Why cases 3 to 5 and 12 to 14: `unhappy-path-reference.md`, "Where cases 3 to 5 and 12 to 14 come from".
 
 A P1 found here is fixed, the package rebuilt, and the whole pass run again before the judge. The result is one line
 in `docs/progress/STAGE6-CLOSE.md`; gate-check 6 is PENDING without it and FAILs it without a denominator:
-`final-unhappy: 11 of 12 cases, 1 defects, package app.zip`
+`final-unhappy: 14 of 15 cases, 1 defects, package app.zip`
 A multi-app project (`apps/<App>/`) writes one such line per app, each naming its own package; the gate checks every line.
 An older `unhappy-path-testing: ...` line in the same file is accepted and ignored.
 
