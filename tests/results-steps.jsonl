@@ -309,3 +309,9 @@
 {"t":"2026-12-25T22:46:14.731Z","row":"T-06","scenario":"SafePlate","step":"another administrator activates","result":"PASS","evidence":"","defect":""}
 {"t":"2026-12-25T22:46:14.731Z","note":"journey-time","id":"T-06","ms":17554,"lane":"T1","kept":true}
 {"t":"2026-12-25T22:46:16.522Z","note":"journeys-run done","wall_ms":49559,"pass":5,"fail":0,"skipped":0,"peak_sessions":3,"budget":5}
+{"t":"2026-12-25T22:46:50.225Z","row":"T-16","scenario":"race","step":"two leads plan the same establishment","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-25T22:47:02.277Z","row":"T-16","scenario":"race","step":"a double click on Save adds one establishment","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-25T22:48:14.469Z","row":"T-16","scenario":"race","step":"two leads approve, each with a double click","result":"FAIL","evidence":"","defect":"menu: no visible, uncovered menu item \"Inspections\""}
+{"t":"2026-12-25T22:48:19.770Z","row":"T-16","scenario":"race","step":"one sample handed in from two tabs has one request id","result":"FAIL","evidence":"","defect":"menu: no visible, uncovered menu item \"Establishments\""}
+{"t":"2026-12-25T22:48:24.906Z","row":"T-16","scenario":"race","step":"an action on an old screen is refused and says so","result":"SKIPPED","evidence":"","defect":"menu: no visible, uncovered menu item \"Establishments\"","cascade":"T-16/one sample handed in from two tabs has one request id"}
+{"t":"2026-12-25T22:48:25.277Z","note":"SIGTERM: signing out 1 session(s) before exit"}

@@ -188,3 +188,8 @@
 {"t":"2026-12-25T22:45:57.176Z","run":"2026-12-25T22:45:26.760Z","id":"T-20","status":"PASS","scenario":"SafePlate","step":"a date ahead, over a month and a year boundary"}
 {"t":"2026-12-25T22:46:05.136Z","run":"2026-12-25T22:45:26.760Z","id":"T-06","status":"PASS","scenario":"SafePlate","step":"draft: rules for questions"}
 {"t":"2026-12-25T22:46:14.731Z","run":"2026-12-25T22:45:26.760Z","id":"T-06","status":"PASS","scenario":"SafePlate","step":"another administrator activates"}
+{"t":"2026-12-25T22:46:50.225Z","run":"2026-12-25T22:46:16.552Z","id":"T-16","status":"PASS","scenario":"race","step":"two leads plan the same establishment"}
+{"t":"2026-12-25T22:47:02.277Z","run":"2026-12-25T22:46:16.552Z","id":"T-16","status":"PASS","scenario":"race","step":"a double click on Save adds one establishment"}
+{"t":"2026-12-25T22:48:14.469Z","run":"2026-12-25T22:47:03.980Z","id":"T-16","status":"FAIL","scenario":"race","step":"two leads approve, each with a double click"}
+{"t":"2026-12-25T22:48:19.770Z","run":"2026-12-25T22:48:16.151Z","id":"T-16","status":"FAIL","scenario":"race","step":"one sample handed in from two tabs has one request id"}
+{"t":"2026-12-25T22:48:24.906Z","run":"2026-12-25T22:48:16.151Z","id":"T-16","status":"SKIPPED","scenario":"race","step":"an action on an old screen is refused and says so","cascade":"T-16/one sample handed in from two tabs has one request id"}

@@ -36,6 +36,8 @@
             ((eq? kind 'text) (set-widget-value! col "showContentAs" "dynamicText")
               (set-widget-value! col "sortable" "false")
               (apply set-widget-value! col "dynamicText" spec))
+            ((eq? kind 'dec) (set-widget-value! col "showContentAs" "dynamicText") (set-aref! col "attribute" #f spec seed)
+              (set-widget-value! col "dynamicText" "{1}" (list 'expression (cadr (cdddr c)))) (set-widget-value! col "alignment" "right"))
             ((eq? kind 'num) (set-aref! col "attribute" #f spec seed) (set-widget-value! col "alignment" "right")))
       (if (> w 0) (begin (set-widget-value! col "width" "manual") (set-widget-value! col "size" (number->string w))))))
     cols)
