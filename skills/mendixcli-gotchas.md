@@ -205,7 +205,7 @@ A CLI defect not listed here: search Mendix's public tracker, <https://github.co
 - **Page bundles lost after a warm rebuild**: rc.10 `check-build` or `start-app!` on a running app rewrote
   `deployment/web` with only `dist/index.js`, so every page failed "An error occurred" (404 `dist/pages/M.P.js`).
   After every start curl one `dist/pages/<Module.Page>.js` for 200; if 404: `(stop-app!)`, move `deployment/web`
-  aside (not all of `deployment/`), start again (data-keeping form above). (rc.10, 18 losses in one run)
+  aside (not all of `deployment/`), start again (data-keeping form above). (rc.10, 18 losses in one run; reported again on 0.9.0-beta with 11.18, trigger not recorded)
 - **Two enabled scheduled events stop the runtime** on an 11.16 app (HOCON "Key … may not be followed by token" in StudioPro.conf):
   keep at most one enabled for local runs there. (rc.2) Fixed on 11.18: two enabled events both ran (V 0.9.0-beta).
 - **Trial runtime licence**: Mendix documents that an unlicensed runtime stops after 2 to 4 hours, whatever the activity ([A §3]; the page does
