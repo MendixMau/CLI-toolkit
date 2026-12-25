@@ -106,9 +106,6 @@ node bin/journeys-run.js --module <M>|all       # module close: every proof TEST
 node bin/journeys-run.js [--lanes N] [ids...]   # default --lanes auto = min(CPUs, free RAM / 700 MB, budget, groups)
 ```
 
-Keep the default for the full Stage 6 run (`--module all`). When no two journeys can run side by side the runner says `ONE LANE` and
-why (no tags, shared keys, budget 1, an old `tests/lib.js`): fix that cause, or copy its `one lane: <reason>` line to `STAGE6-CLOSE.md`.
-
 Before the run it reads `(app-users)` (one MCP client at a time: nothing else may hold the server) and lowers the budget
 by every user already signed in, then restores the seed snapshot; after the run it names any user still listed. It
 keeps each completed journey's time in `tests/journey-times.json` for the next plan (a crashed one keeps its last good

@@ -101,8 +101,6 @@ The judge treats the line as a claim (rule 1) and repeats the work.
 The chain: release build, start on empty data, demo data count, every planned test (`node bin/journeys-run.js --module all`),
 integrity pack, final unhappy pass, wiring sweep, LOOK capture, pre-judge.
 1. **Each item runs in full once**, on the commit meant to ship; finish the known fixes first.
-   **The planned tests run in parallel**: keep `--lanes auto`, the runner's default (at most 5 lanes: the trial licence has 6 sessions,
-   one stays spare). One lane is allowed only with its reason in `STAGE6-CLOSE.md`: `one lane: <reason>`; the runner prints the line.
 2. **After a fix, run again only what failed and what covers the changed code** (`testing-shape.md` §3 "The subject set"): the tests
    that touch the changed microflow or page, the sweep and LOOK of the changed pages, the integrity pack when a write action,
    an invariant or its access changed. Never the whole chain for a local fix.
