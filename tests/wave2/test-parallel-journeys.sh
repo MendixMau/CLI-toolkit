@@ -260,7 +260,7 @@ MD
 for id in $(cd "$O" && node -e 'console.log(Object.keys(require("./tests/journeys.js").T).join(" "))'); do echo "| $id | Shop | journey | x | |" >> "$O/docs/progress/TEST-PLAN.md"; done
 sed 's/^module\.exports *= *{.*/module.exports = { T, TAGS: {} };/' "$O/tests/journeys.js" > "$O/j.tmp" && mv "$O/j.tmp" "$O/tests/journeys.js"
 out=$(one --lanes 3 --module all); out2=$(one --lanes 3)
-printf '%s\n' "$out" | grep -q 'for docs/judge/STAGE6-CLOSE.md: one lane: no journey has a TAGS entry' && printf '%s\n' "$out2" | grep -q 'ONE LANE' && ! printf '%s\n' "$out2" | grep -q STAGE6 \
+printf '%s\n' "$out" | grep -q 'for docs/progress/STAGE6-CLOSE.md: one lane: no journey has a TAGS entry' && printf '%s\n' "$out2" | grep -q 'ONE LANE' && ! printf '%s\n' "$out2" | grep -q STAGE6 \
   && ok "J31 --module all with no tags prints the line for STAGE6-CLOSE.md; a plain run names the reason only" || bad "J31" "$out | $out2"
 
 echo "SCORE: $PASS/$((PASS+FAIL))"

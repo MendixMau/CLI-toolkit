@@ -323,7 +323,7 @@ async function main(given) {
   if (p.untagged.length) console.log(`untagged (in the tail until tagged): ${p.untagged.join(', ')}`);
   if (ids.length > 1 && p.lanes.length < 2 && p.tail.length < 2) {   // a slow run must say so, not look like the normal one
     if (!one) one = p.untagged.length === ids.length ? 'no journey has a TAGS entry' : 'the tags leave nothing to run side by side (shared keys or serial)';
-    console.log(`journeys-run: ONE LANE, no two journeys run side by side: ${one}` + (o.full ? `\n  for docs/judge/STAGE6-CLOSE.md: one lane: ${one}` : ''));
+    console.log(`journeys-run: ONE LANE, no two journeys run side by side: ${one}` + (o.full ? `\n  for docs/progress/STAGE6-CLOSE.md: one lane: ${one}` : ''));
   }
   const est = Math.max(0, ...p.lanes.map(l => l.ms)) + p.tailMs;
   console.log(`estimate: ${s(est)}`);

@@ -350,6 +350,7 @@ def load_gate_index(proj):
     return out
 
 WAIVED = set()
+# Reads the entry mode only: a `poc` row (light-plan) shows here just for `Entry mode: poc`; bin/lib/artifact-check.sh also reads `Build type: poc`.
 def load_manifest(toolkit, mode):
     rows = []
     txt = read(os.path.join(toolkit, "bin", "lib", "artifact-manifest.tsv")) if toolkit else ""

@@ -126,7 +126,7 @@ release commit. Wrong: `Tests: all green`. Right: `Tests: all green: journey 29/
 
 ## Small-app mode (`Build type: poc`)
 
-The same six aspects, scale and output, one round. No pre-judge gate. These have no artifact in this mode:
+The same six aspects, scale and output, one round. No pre-judge gate. These have no or a reduced artifact in this mode:
 - Architecture check 1: compare with `docs/light-plan.md` (entities, access, modules); without that file `N/A: no blueprint`. Still count orphan modules.
 - Testing check 1: the ids are the steps of the one journey script; N of M steps run.
 - Testing check 4 (parity): `N/A: small-app mode`.
