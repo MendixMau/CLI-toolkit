@@ -44,3 +44,4 @@ start	end	step	note
 2026-12-25T00:03:53Z	2026-12-25T00:05:38Z	LOOK capture	9cf852f
 2026-12-25T00:05:38Z	2026-12-25T00:07:00Z	Release start on empty data	READY
 2026-12-25T00:07:00Z	2026-12-25T00:07:36Z	Demo data count	RESULT: PASS
+2026-12-25T00:07:36Z	2026-12-25T00:32:12Z	All planned tests on the release package	  red: T-132: fix, then run only these ids (a fix in shared code: --module again)

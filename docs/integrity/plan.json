@@ -3659,19 +3659,6 @@
     "Guest"
    ]
   },
-  "8/I57E7yQ1O/Lh1ZYOuBag": {
-   "t": "rollback",
-   "name": "rollback:Administration.AccountPasswordData",
-   "params": {
-    "Objects": "[Administration.AccountPasswordData]"
-   },
-   "widget": "",
-   "roles": [
-    "Administrator",
-    "Editor",
-    "Guest"
-   ]
-  },
   "5mo1Ii+fHlSPR2lhriZL7Q": {
    "t": "retrieveByMicroflow",
    "name": "Weblogs.DS_UserChoices",
@@ -3679,6 +3666,19 @@
     "Form": "Weblogs.InviteForm"
    },
    "widget": "Weblogs.MembersInvite.choiceList",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "8/I57E7yQ1O/Lh1ZYOuBag": {
+   "t": "rollback",
+   "name": "rollback:Administration.AccountPasswordData",
+   "params": {
+    "Objects": "[Administration.AccountPasswordData]"
+   },
+   "widget": "",
    "roles": [
     "Administrator",
     "Editor",
@@ -4913,18 +4913,6 @@
     "Guest"
    ]
   },
-  "mj0RPqZYvlG3iUPLlXoRAA": {
-   "t": "callMicroflow",
-   "name": "Weblogs.ACT_Member_Resign",
-   "params": {
-    "Weblog": "Weblogs.Weblog"
-   },
-   "widget": "Weblogs.MemberResign.resignConfirm",
-   "roles": [
-    "Administrator",
-    "Editor"
-   ]
-  },
   "0Mk2vjlylVKJJa+KSg0OeA": {
    "t": "callMicroflow",
    "name": "Weblogs.ACT_AutoPing_Disable",
@@ -4932,6 +4920,18 @@
     "Row": "Weblogs.PingRow"
    },
    "widget": "Weblogs.Pings.disableButton",
+   "roles": [
+    "Administrator",
+    "Editor"
+   ]
+  },
+  "mj0RPqZYvlG3iUPLlXoRAA": {
+   "t": "callMicroflow",
+   "name": "Weblogs.ACT_Member_Resign",
+   "params": {
+    "Weblog": "Weblogs.Weblog"
+   },
+   "widget": "Weblogs.MemberResign.resignConfirm",
    "roles": [
     "Administrator",
     "Editor"

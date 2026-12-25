@@ -51,3 +51,4 @@
 2026-12-24T17:52:12Z  SOURCE-WAIVED roller/app/src/main/resources/org/apache/roller/weblogger/business/plugins/entry/smileys.properties reason: Text plugins, sample page, theme images and scripts, the parts of the frontpage theme that scope 5.1 does not name: out of scope
 2026-12-24T17:52:12Z  SOURCE-WAIVED roller/app/src/main/resources/themes/* reason: Text plugins, sample page, theme images and scripts, the parts of the frontpage theme that scope 5.1 does not name: out of scope
 2026-12-24T17:52:12Z  SOURCE-WAIVED roller/app/src/main/webapp/themes/* reason: Text plugins, sample page, theme images and scripts, the parts of the frontpage theme that scope 5.1 does not name: out of scope
+2026-12-25T00:16:46Z  OBLIGATION-WAIVED look/DemoData reason: the module has no page: it only loads the demo data
