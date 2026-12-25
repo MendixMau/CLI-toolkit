@@ -2,7 +2,7 @@
 
 This is the thin front door. The executable detail lives in **`skills/conversion-runbook.md`** — the stage matrix, the interview protocol every gate runs, and the done-checklist. This file only tells you how to start and what to expect.
 
-**STOP before the first model script.** Requirements-driven does not mean "straight to Stage 5": Stages 0–4 (triage, BRDs, architecture, wireframes and design system, build plan) run first in every mode but a demo (`Build type: poc`). Run `bin/gate-check.sh <project-root> build-ready` until it passes. The project's `bin/row.sh` refuses `apply` and `body` for the first script until then, and names what is missing. The MCP route is covered when the script comes from `bin/row.sh body <row>`; a raw `mcp__mendix__apply` that skips it is not. *Failure: a four-app build read only this page, wrote no BRD, design or plan, and its first commit held the project setup and the first build code.*
+**STOP before the first model script.** Requirements-driven does not mean "straight to Stage 5": Stages 0–4 (triage, BRDs, architecture, wireframes and design system, build plan) run first in every mode but small-app mode (`Build type: poc`). Run `bin/gate-check.sh <project-root> build-ready` until it passes. The project's `bin/row.sh` refuses `apply` and `body` for the first script until then, and names what is missing. The MCP route is covered when the script comes from `bin/row.sh body <row>`; a raw `mcp__mendix__apply` that skips it is not. *Failure: a four-app build read only this page, wrote no BRD, design or plan, and its first commit held the project setup and the first build code.*
 
 **First time?** Read [`docs/TRY-HAM.md`](docs/TRY-HAM.md): what you need, the install, a first prompt, what to look at.
 
@@ -25,7 +25,7 @@ Then open your agent (Claude Code or equivalent) in `<project-root>` and say wha
 | Legacy source code | Migration | P, 0–7 |
 | Requirements/specs only, no code | Requirements-driven | P, 1–6 |
 | Just an idea — a real app | Requirements-driven, the conversation as the source | P, 0–6 |
-| Just an idea — a demo | `Build type: poc` (`skills/poc-build.md`) | its own steps 1–9 |
+| A new app from a spec or an idea, without stage sign-offs; or a demo | Small-app mode: `Build type: poc` (`skills/poc-build.md`; which mode when: `skills/conversion-runbook.md` → "Which build mode") | its own steps 0–9 |
 | A live Mendix app you are changing | Requirements-driven, scoped to the change (`skills/mendixcli-existing-app.md` first) | P, 0–6 |
 
 ## Running unattended — the kick-off brief

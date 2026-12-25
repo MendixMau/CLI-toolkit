@@ -15,6 +15,8 @@
 # Add new questions at 1-8, or after 9; never renumber 9.
 # Q11 (exec approval) is retired: its script is cut. The number stays free, because kickoff.sh, sync-project.sh
 # and poc-build.md read Q12-Q16 by number; never reuse 11 (an older intake still holds the old question there).
+# Q16 KEEPS ITS HEADING ("... or POC?") although people now read "small-app mode" in its body: sync-project.sh compares
+# headings, so a new one reads as a missing question, and --repair-intake would append a second copy (Stage P FAIL).
 #
 # NO ANSWER MARKERS in the bodies. "_Not yet asked._" normalises (check_stage_P strips leading
 # [ \t>*_-]) to something matching no marker branch, so a fresh scaffold FAILS Stage P naming
@@ -59,7 +61,7 @@ match wins: a live Mendix `.mpr` you are adding to or altering, not rebuilding �
 requirements-driven, scoped to the change: this fork has no separate mode for it, so tell the
 user, and read mendixcli-existing-app.md before opening the `.mpr`; else any legacy source →
 migration; else specs/BRDs/wireframes, or just an idea for a real app → requirements-driven,
-the conversation as the source; an idea for a demo is Q16's POC build. There is no greenfield
+the conversation as the source; a small app or a demo is Q16's small-app mode. There is no greenfield
 mode: retired 2026-11-17, because every mode now designs and plans). Auditing an app nobody is
 changing is not a mode at all and skips the pipeline. Getting this wrong skips whole stages:
 real misrouting, 2026-07-14.
@@ -172,9 +174,14 @@ Record it as `Pipeline mode:` in PROJECT.md (no line = balanced). The table is
 ## 16. Which kind of build — full (default) or POC?
 
 _Not yet asked._ Ask this FIRST, before Q1, at project birth only; the question is "Which kind of build?"
-- **Full build (Recommended)**: the staged pipeline with its gates; for anything that will be maintained or go live.
-- **POC build**: a demo-quality app fast: design first, one approval stop, a short must-have list; skips the stage
-  gates and the heavier checks, and hands over what a full build needs next. Proven on small apps only (`skills/poc-build.md`).
+Recommend one, by the first line that fits, and say why; the user chooses:
+- **Full build (normal mode)**: the staged pipeline with its gates. Recommend it for migration of existing code, when
+  stage sign-offs or an audit trail are required, or for several apps sharing a platform module.
+- **Small-app mode** (`poc`; called "POC build" before): design first, one approval stop, a short must-have list; skips
+  the stage gates and the heavier checks, and hands over what a full build needs next (`skills/poc-build.md`).
+  Recommend it for a new app from a spec or a conversation.
+
+What each produces and skips: `skills/conversion-runbook.md`, "Which build mode".
 
 Record it as `Build type: full | poc` in PROJECT.md, `CONFIRMED` (`ASSUMED` = full, only when the user said "you
 decide"; `Interview mode: auto` never picks `poc`). On `poc`: open `skills/poc-build.md` and follow it; the other

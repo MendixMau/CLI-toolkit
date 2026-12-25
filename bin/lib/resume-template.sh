@@ -57,9 +57,9 @@ done through \`docs/progress/STAGE6-CLOSE.md\` and the gate results.
 1. Run \`$toolkit/bin/gate-check.sh .\` — it reports the current stage from the files on disk.
    That verdict, not this file, is the answer to "where are we".
 2. **If it reports Stage P:** run the kickoff interview against \`intake.md\`. Ask Q16 (which kind of
-   build) FIRST; on POC follow \`$toolkit/skills/poc-build.md\` and do not ask the rest. Otherwise
+   build) FIRST; on small-app mode follow \`$toolkit/skills/poc-build.md\` and do not ask the rest. Otherwise
    Q1 is the entry mode (migration / requirements-driven; an idea for a real
-   app is requirements-driven, a demo is the POC build) and it decides everything after.
+   app is requirements-driven, a small app or demo is small-app mode) and it decides everything after.
    Every question is asked in chat and the turn then ENDS and waits —
    \`$toolkit/skills/interview-protocol.md\` §3. Record each answer in \`PROJECT.md\` as
    \`CONFIRMED\` or \`ASSUMED\`.

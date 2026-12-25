@@ -2,7 +2,7 @@
 # kickoff.sh — write a project's kickoff declarations in the exact form the gates parse.
 #
 # usage: bin/kickoff.sh <project-root> --mode <poc|requirements-driven|migration|change>
-#                       [--build-type <full|poc>] [--interview <steering|assist|auto>]
+#                       [--build-type <full|poc>] (small-app is accepted for poc and written as poc) [--interview <steering|assist|auto>]
 #                       [--answers <file>] [--by <person who answered>] [--dry-run]
 #
 # WHY (#821 point 3; two simulated builds, 2026-11-20). Kickoff was hand-assembled from prose: both
@@ -67,9 +67,11 @@ while [ $# -gt 0 ]; do
 done
 [ -n "$PROJECT" ] || usage
 [ -n "$MODE" ] || die2 "--mode is required — accepted: $MODES"
+# "small-app" is the name people see (2026-12-25); the register keeps `poc`, the one value every reader parses.
+[ "$MODE" = small-app ] && MODE=poc; [ "$BUILD" = small-app ] && BUILD=poc
 case "$MODE" in poc|requirements-driven|migration|change) ;; *) die2 "unknown --mode '$MODE' — accepted: $MODES" ;; esac
 case "$BUILD" in "") if [ "$MODE" = poc ]; then BUILD=poc; BUILD_SET=1; fi ;; full|poc) ;; *) die2 "unknown --build-type '$BUILD' — accepted: $BUILDS" ;; esac
-[ "$MODE" = poc ] && [ "$BUILD" = full ] && die2 "--mode poc is a POC build; --build-type full contradicts it (a full build declares requirements-driven, migration or change)"
+[ "$MODE" = poc ] && [ "$BUILD" = full ] && die2 "--mode poc is small-app mode; --build-type full contradicts it (a full build declares requirements-driven, migration or change)"
 case "$IVIEW" in
   "") ;; steering|attended) IVIEW=steering ;; assist) ;; auto|unattended) IVIEW=auto ;;
   *) die2 "unknown --interview '$IVIEW' — accepted: $INTERVIEWS" ;;

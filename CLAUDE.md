@@ -4,7 +4,7 @@
 
 ## What this repo is
 Shared skills, stage-gate tooling, and learnings for **Mendix migration and development projects**.
-Serves two entry modes (see `skills/conversion-runbook.md` → "Entry Modes"): **migration** (legacy source, all stages) and **requirements-driven** (specs, SME input or a conversation, no legacy code, stages 1–6), plus **`Build type: poc`** for a demo (`skills/poc-build.md`). **Greenfield** was retired (upstream, 2026-11-17): `bin/sync-project.sh` maps an old `Entry mode: greenfield` line to requirements-driven, adopted at its current stage (at Stage 5 when the project already holds model work). The upstream **change an existing app** mode and the à-la-carte assurance route were cut from this fork (`LEAN.md`).
+Serves two entry modes (see `skills/conversion-runbook.md` → "Entry Modes"): **migration** (legacy source, all stages) and **requirements-driven** (specs, SME input or a conversation, no legacy code, stages 1–6), plus **small-app mode** (`Build type: poc`, `skills/poc-build.md`). **Greenfield** was retired (upstream, 2026-11-17): `bin/sync-project.sh` maps an old `Entry mode: greenfield` line to requirements-driven, adopted at its current stage (at Stage 5 when the project already holds model work). The upstream **change an existing app** mode and the à-la-carte assurance route were cut from this fork (`LEAN.md`).
 
 ## The front door
 - `CONVERSION-RUNBOOK.md` (root) — thin "how to start" pointer.

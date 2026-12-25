@@ -136,7 +136,7 @@ picks the row up. That is the whole procedure — there is no second list to rem
 | Before writing any Scheme form (11.16 builds: Lisp) for the Mendix CLI server | `skills/mendixcli-idioms.md` | lead,build | 5,6 | baseline |
 | Opening an .mpr you did not just create, merging two copies of an app, moving a module between apps, or a project on another Mendix version — STOP rows for merge exit 2 / modeler-merge-marker, the one-way upgrade save and module import order | `skills/mendixcli-existing-app.md` | lead,build,gate | 4,5,6 | ondemand |
 | At project birth (before the first build script) and any time a model needs a platform home: creating the Team Server app, adopting an existing GitHub-born model into it without rewriting history, or deploying; also when the Platform SDK returns 403, git rejects the PAT, a deploy cannot be triggered from a PAT, or the app turns out to be a Free App | `skills/platform-link.md` | all | P,5,6,7 | ondemand |
-| POC, proof of concept, demo, pilot or quick build asked for, a demo this week, something clickable to show; or PROJECT.md says Build type: poc (experimental: designed-first, one human stop, not the nine stage gates) | `skills/poc-build.md` | lead,ba,architect,build,test,gate,review | - | ondemand |
+| Small-app mode: a new app from a spec or a conversation, a POC, proof of concept, demo, pilot or quick build asked for, something clickable to show; or PROJECT.md says Build type: poc (designed first, one human stop, not the nine stage gates) | `skills/poc-build.md` | lead,ba,architect,build,test,gate,review | - | ondemand |
 
 #### Build · MDL — the language and tool reference
 
