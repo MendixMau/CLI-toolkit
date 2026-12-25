@@ -27,6 +27,29 @@ requirement asks for a specific case (a REST backend that must survive being dow
 11. **Security posture**: grants read from the model with `(access-view 'M)` (anonymous CRUD, over-broad module roles).
     Report as findings; do not drive them through Playwright.
 
+## Reads by id: the recipe for final-pass case 3
+
+Closed screens do not prove closed data. `mx.data.get` is refused in strict mode (`mendixcli-gotchas.md`), so post to `/xas/`
+from the signed-in page. Field-proven on Mendix 11.18 (migration build of 2026-12-24), where it found the leak and then
+proved the fix:
+
+```js
+const send = (page, body) => page.evaluate(async b => {
+  const r = await fetch('/xas/', { method: 'POST', body: JSON.stringify(b),
+    headers: { 'Content-Type': 'application/json', 'X-Csrf-Token': mx.session.getConfig('csrftoken') } });
+  return { status: r.status, text: await r.text() };
+}, body);
+const byIds = (page, ids) => send(page, { action: 'retrieve_by_ids', params: { ids, schema: {} }, changes: {}, objects: [] });
+// as the right user: page.on('response') on /xas/, walk the screens, collect every "(\d{12,20})" from the answers
+```
+
+1. As the right user, walk every screen the other user may not open; collect the ids. Say how many, and of which entities.
+2. Positive control: the right user gets the records back by id, and `/file?guid=<id>` answers 200 for a file.
+3. As the other role, and as another user of the same role: the same ids, the same file addresses, and the right user's
+   recorded `/xas/` requests sent again. Anything beyond what this user's own screens show is a P1.
+4. No id reaches the browser (all data in view objects): write `NOT APPLICABLE: no record ids`, with the control's empty
+   answer as proof, and still send the recorded requests again.
+
 ## Timed windows: prove absence without paying real time
 
 An "it did NOT happen" case needs an observation window. A field project (offline PWA, an edge hub per

@@ -250,7 +250,7 @@ A CLI defect not listed here: search Mendix's public tracker, <https://github.co
   CE0572 (React client) and CE6086. The sign-in screen is `theme/web/login.html`; keep its element ids
   (usernameInput, passwordInput, loginButton, loginMessage); the runtime's login_i18n.js re-labels it ("Aanmelden"). (V 11.16)
 - **`mx.data.get` is disabled in Strict Mode**: a Playwright data probe through the client API fails; prove entity
-  access on a page that lists the data, as the role. (V 11.16)
+  access on a page that lists the data, as the role, and by id through `/xas/` (`unhappy-path-reference.md`). (V 11.16)
 - **`bin/row.sh dry` reads the SAVED model**: after a merge or apply that is not saved yet, a dry run of the next row
   fails on documents only the unsaved state has (MML5009 "#f is not an element selector" for a missing folder). Save
   first, or dry-run through `mcp__mendix__read`. (V 11.16)

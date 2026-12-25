@@ -243,7 +243,7 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
 - **Integrity pack** (final build, before the final unhappy pass): `skills/data-integrity-pack.md`; the `integrity`
   obligation reads line 1 of `docs/progress/integrity.txt`: `N of N write actions covered; K of K invariants asserted; 0 FAIL`.
 - **Final unhappy pass** (last but one Stage 6 step: after the module proofs and the release build, before the judge): the
-  only unhappy and monkey testing, never per module. `unhappy-path-testing.md` § "The final pass": about 10 cases, one
+  only unhappy and monkey testing, never per module. `unhappy-path-testing.md` § "The final pass": about 14 cases, one
   per failure class, monkey about 50 actions per role, about 30 minutes; P1 = fix, rebuild, re-run. Line
   `final-unhappy: <pass> of <total> cases, <defects> defects, package <name>` in STAGE6-CLOSE.md (gate-check 6 PENDING without it).
 - **Pre-judge gate** (after the final unhappy pass; before any release, demo video or polish row): the judge's works, UI and

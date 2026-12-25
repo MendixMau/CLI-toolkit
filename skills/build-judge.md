@@ -184,14 +184,16 @@ the BRD names = P1. Evidence: one shot per step, `works-<nn>-<role>-<step>.png`.
 2. **Role probes**: for each role-gated action, as a role that must NOT do it, try it through the UI and through
    the client API in the browser console (`mx.data.action` on the microflow, `mx.data.commit` of a changed status
    on an object the page holds), each next to its positive control. A refused write that the UI merely hides = P1.
+   Reads too: ask for the right user's record ids and file addresses as the other user (`unhappy-path-reference.md`,
+   "Reads by id"); data beyond that user's own screens = P1.
 3. **Race**: two sessions on one record (approve twice, submit twice). Double effect = P1.
 4. **Parity with the mxcli route**: fill the table below, `ran in this build` with the evidence path. Refresh the
    upstream list first when `refs/upstream/master` exists (`git show refs/upstream/master:skills/conversion-runbook.md
    | awk '/^### Stage 6/,/^### Stage 7/'`, `git ls-tree --name-only refs/upstream/master project-tests/e2e/`); an
    upstream instrument not in the table gets a row. Missing equivalent with no `Waived` line = P2.
 5. **Final unhappy pass**: the `final-unhappy:` line of `STAGE6-CLOSE.md` (`unhappy-path-testing.md` § "The final
-   pass", the only unhappy test: about 10 cases, never per module) is a claim. Re-run its stale-tab, back-button,
-   direct-URL and 390 px cases, and cases 8 and 9 (a delete removes only its own row; the package's `Default.conf`
+   pass", the only unhappy test: about 14 cases, never per module) is a claim. Re-run its stale-tab, two-session,
+   back-button, empty-database, bad-input, direct-URL and 390 px cases, and cases 8 and 9 (a delete removes only its own row; the package's `Default.conf`
    has demo users, seed and dev passwords off) on your runtime;
    denominator `N of M` from the line. No line: `NOT RUN: no final-unhappy line in STAGE6-CLOSE.md`.
 
