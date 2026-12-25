@@ -35,8 +35,10 @@ proved the fix:
 
 ```js
 const send = (page, body) => page.evaluate(async b => {
+  const token = mx.session.sessionData.csrftoken;
+  if (!token) throw new Error('no CSRF token: refusing to probe');   // else every refusal is the token's, not the access rules'
   const r = await fetch('/xas/', { method: 'POST', body: JSON.stringify(b),
-    headers: { 'Content-Type': 'application/json', 'X-Csrf-Token': mx.session.getConfig('csrftoken') } });
+    headers: { 'Content-Type': 'application/json', 'X-Csrf-Token': token } });
   return { status: r.status, text: await r.text() };
 }, body);
 const byIds = (page, ids) => send(page, { action: 'retrieve_by_ids', params: { ids, schema: {} }, changes: {}, objects: [] });
@@ -49,6 +51,11 @@ const byIds = (page, ids) => send(page, { action: 'retrieve_by_ids', params: { i
    recorded `/xas/` requests sent again. Anything beyond what this user's own screens show is a P1.
 4. No id reaches the browser (all data in view objects): write `NOT APPLICABLE: no record ids`, with the control's empty
    answer as proof, and still send the recorded requests again.
+
+## Where cases 3 to 5 and 12 to 14 come from
+
+Added or sharpened 2026-12-25: in three rebuilt apps the builders' own tests were green (809 journeys) while independent
+reviews found serious faults in exactly these classes.
 
 ## Timed windows: prove absence without paying real time
 

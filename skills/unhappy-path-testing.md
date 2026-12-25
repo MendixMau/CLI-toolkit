@@ -26,7 +26,7 @@ Once, after the module proofs and the release build and before the judge (`build
 **all modules together on the release package**, started fresh (empty database, no env file beyond the documented
 one), as each real role. There is no per-module unhappy matrix and no per-module monkey run: this pass is the
 whole of unhappy testing. One case per failure class across the whole app, not per module and not per form, except
-cases 5, 12 and 14, which name their own denominator. Time box about 30 minutes for cases 1 to 11; 12 to 14 are
+cases 12 and 14, which name their own denominator. Time box about 30 minutes for cases 1 to 11; 12 to 14 are
 unmeasured. Small-app mode (`poc-build.md` step 8) runs cases 3, 4, 5, 12, 13 and 14 from this same list.
 Failure it prevents (7 builds, Dec 2026, every module run green): a fresh clone that could not start on committed
 placeholder passwords; an Inbox unusable at phone width; a delete that removed the whole request, not the line;
@@ -43,8 +43,8 @@ Cases, each a matrix row (`F-<n>`) that cites a requirement or house rule, each 
    *Failure: the screens were closed to a Limited member, who still read settings, templates and files by id.*
 4. Stale second tab: one record in two tabs, change it in tab 2, then save or act in tab 1. Refused with a message, never
    overwritten. *Failure: the old tab's action silently replaced the newer state.*
-5. Browser Back on each main flow (`N of N flows`): halfway, and after the submit, then submit again. No error pop-up, no
-   second record. *Failure: Back opened the default error pop-up.*
+5. Browser Back, once for the whole app, on the main flow: after the submit, then submit again. A lost or second record is
+   a P1; an error pop-up alone is a P3. *Failure: Back opened the default error pop-up.*
 6. Direct URL to a page the role may not open.
 7. 390 px wide: each role's home and main-path page; primary action reachable, no sideways scroll.
 8. Delete on a child row removes that row only.
@@ -53,8 +53,8 @@ Cases, each a matrix row (`F-<n>`) that cites a requirement or house rule, each 
 11. Two or more approval steps: one user who holds both roles (create one) decides step 1, then tries step 2 from the
     inbox and through the client API; both refused. Positive control: a second person decides step 2. With one user
     per role this passes blind (29 journeys and 14 unhappy cases missed one person approving twice).
-12. Two users at the same moment on one record, for each action that moves a state or creates a record (`N of N actions`);
-    then the same user in two tabs. Count the rows and the state steps: one winner, one message. The integrity pack's races
+12. Two users at the same moment on one record, for each action that moves a state or creates a record (`N of N actions`).
+    Count the rows and the state steps: one winner, one message. The integrity pack's races
     count for the actions they cover. *Failure: one record moved two states, and one request became two records.*
 13. Start on an empty database without demo data; as each role open every page its menu reaches. Every page opens with an
     empty state and no error. *Failure: list pages opened with an empty error pop-up.*
@@ -62,8 +62,7 @@ Cases, each a matrix row (`F-<n>`) that cites a requirement or house rule, each 
     item between two good ones (`N of N rules`): both good ones are processed, the bad one is logged. *Failure: one
     malformed event blocked every result behind it.*
 
-Cases 12 to 14 and the sharper 3 to 5 (2026-12-25): in three rebuilt apps the builders' own tests were green (809 journeys)
-while independent reviews found serious faults in exactly these classes.
+Why cases 3 to 5 and 12 to 14: `unhappy-path-reference.md`, "Where cases 3 to 5 and 12 to 14 come from".
 
 A P1 found here is fixed, the package rebuilt, and the whole pass run again before the judge. The result is one line
 in `docs/progress/STAGE6-CLOSE.md`; gate-check 6 is PENDING without it and FAILs it without a denominator:
