@@ -213,9 +213,9 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   `docs/progress/STAGE6-CLOSE.md` has one line each, `journey-proof: <result and evidence path>`,
   `security-is-not-a-later-script: ...` (the review-agent's S-check counts); an older `unhappy-path-testing:` line is ignored. A line that
   only cites the file name is not a read: open the file in this session and report counts with the denominator.
-  Kit round 2: the proof must be a run of the final build. Name each test by TEST-PLAN id (`T-01, T-02`, no ranges);
+  The proof must be a run of the final build. Name each test by TEST-PLAN id (`T-01, T-02`, no ranges);
   `gate-check 6` fails when a named test's newest run in `tests/results.jsonl` is not all PASS or is older than the last
-  row of `docs/progress/GATE-LOG.tsv`. Order: last `mendix-gate.sh build`, restart, run the tests, then the gate.
+  row of `docs/progress/GATE-LOG.tsv` (after a fix: `re-run:` line, below). Order: last `mendix-gate.sh build`, restart, run the tests, then the gate.
   Rows `app-rule 1`, `app-rule 8`, `app-rule 9` (lock, committed config, indexes) are gate rows in the same file;
   `partial` fails unless DECISIONS.md has a dated `ACCEPTED-RISK:` line. Journeys open from the tap a user makes.
   An unattended run (`Interview mode: auto`) finishes at the gate's `Stage 6: RELEASE CANDIDATE (auto-mode)` line, with
@@ -240,22 +240,24 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   `bin/harvest-learnings.sh <project-root>` from the toolkit clone; it drafts `contrib/inbox/<date>-project-gotchas.md`
   from `docs/progress/FINDINGS.md` and the project's `CHANGELOG-HAM.md` (entries the toolkit does not carry yet).
   Strip client names and local paths from the draft, then hand it to triage; without this step the traps stay in the project.
+- **Each item below runs in full once.** After a fix: what failed and what covers the changed code, one `re-run:` line
+  per round: `build-judge.md` § "The release chain runs once".
 - **Integrity pack** (final build, before the final unhappy pass): `skills/data-integrity-pack.md`; the `integrity`
   obligation reads line 1 of `docs/progress/integrity.txt`: `N of N write actions covered; K of K invariants asserted; 0 FAIL`.
-- **Final unhappy pass** (last but one Stage 6 step: after the module proofs and the release build, before the judge): the
+- **Final unhappy pass** (after the module proofs and release build, before the judge): the
   only unhappy and monkey testing, never per module. `unhappy-path-testing.md` § "The final pass": about 14 cases, one
-  per failure class, monkey about 50 actions per role, about 30 minutes; P1 = fix, rebuild, re-run. Line
+  per failure class, monkey about 50 actions per role, about 30 minutes. Line
   `final-unhappy: <pass> of <total> cases, <defects> defects, package <name>` in STAGE6-CLOSE.md (gate-check 6 PENDING without it).
 - **Pre-judge gate** (after the final unhappy pass; before any release, demo video or polish row): the judge's works, UI and
   testing questions on a fresh documented start, by agents that did not build it: `build-judge.md` § "The pre-judge gate".
   gate-check 6 is PENDING without its `pre-judge:` line in STAGE6-CLOSE.md. Never write "all green" without N/N per
-  TEST-PLAN suite from the run on the release commit (field: "all green" over 3 failing checks, found by the judge).
+  TEST-PLAN suite from the run on the release commit (field: "all green" over 3 failing checks).
 - **The judge.** After the release build (RELEASE CANDIDATE or package start PASS), start a fresh `judge-agent`
   (`skills/build-judge.md`) with only the repository and release commit, the role users and the password source, and
   the reference build when there is one (`JUDGE_REFERENCE=<repo@commit>`, its UI check 5).
   The build is not done until its verdict line reads DEMO-READY; route its P1 and P2 back as findings, then judge
-  again with a new agent. An open P1, or P2 under security, FAILs gate-check 6. Between rounds test only the changed code; the full
-  run comes once, on the commit that ships. Then, for the hand-over, write `docs/trace.md` (`close-the-loop.md` → "The trace table").
+  again with a new agent. An open P1, or P2 under security, FAILs gate-check 6.
+  Then, for the hand-over, write `docs/trace.md` (`close-the-loop.md` → "The trace table").
 
 ## Not on this path (cut from the fork, do not look for them)
 

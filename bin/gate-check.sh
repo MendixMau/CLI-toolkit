@@ -2541,16 +2541,69 @@ text = rd(close)
 root = os.path.dirname(os.path.dirname(prog))
 
 # --- the pre-judge gate, first half: the line, the rubric comparison, the fresh start, the status claims
-def app_moved(sha, what, again):
-    """FAIL when <sha> is unknown here, or app files changed since, uncommitted edits included (same path rule as bin/judge-video.js)."""
-    g = subprocess.run(["git", "-C", root, "diff", "--name-only", "--relative", sha, "--"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+def git(*args):
+    return subprocess.run(["git", "-C", root] + list(args), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+def is_app(f):
+    return (not re.match(r"(docs|design|tests|architecture|analysis)/", f)
+            and re.search(r"\.mpr$|(^|/)(mprcontents|theme|themesource|javasource|javascriptsource|widgets|userlib|resources)/", f))
+def app_moved(sha, what, again, covered=True):
+    """FAIL when <sha> is unknown here, or app files changed since, uncommitted edits included (same path rule as bin/judge-video.js).
+    covered: changes whose every commit is a named fix on a re-run line (below) are accepted."""
+    g = git("diff", "--name-only", "--relative", sha, "--")
     if g.returncode:
         out("FAIL", "%s commit %s is not in this repository (a shallow clone? 'git fetch --unshallow'); otherwise %s" % (what, sha, again))
-    app = [f for f in g.stdout.decode("utf-8", "replace").splitlines()
-           if not re.match(r"(docs|design|tests|architecture|analysis)/", f)
-           and re.search(r"\.mpr$|(^|/)(mprcontents|theme|themesource|javasource|javascriptsource|widgets|userlib|resources)/", f)]
-    if app:
+    app = [f for f in g.stdout.decode("utf-8", "replace").splitlines() if is_app(f)]
+    if app and not (covered and reruns and not unnamed_since(sha)):
         out("FAIL", "the app changed after %s commit %s (%d files, first %s): %s" % (what, sha, len(app), app[0], again))
+# Targeted re-runs (skills/build-judge.md "The release chain runs once"). Real incident (blind experiment, 2026-12-24): a build
+# ran its whole release chain 5 times, about 5 of 11 hours, because every result had to be newer than the last fix. With
+# re-run lines a result of the full run still counts for what no fix touched; a file without such a line is read as before.
+RERUN = "'re-run: full <sha>, fix <sha> (local: <what changed>), ran T-12, T-31, LOOK <page>, commit <sha>'"
+reruns = []
+def unnamed_since(sha):
+    """App commits after <sha> that no re-run line names as its fix."""
+    log, cur, named = git("log", "--format=@%H", "--name-only", "--relative", sha + "..HEAD").stdout.decode("utf-8", "replace"), "", []
+    for f in log.splitlines():
+        if f.startswith("@"):
+            cur = f[1:]
+        elif is_app(f) and cur not in named:
+            named.append(cur)
+    return [c for c in named if not any(c.startswith(x) for r in reruns for x in r["fix"])]
+def commit_time(sha):
+    g = git("show", "-s", "--format=%ct", sha + "^{commit}")
+    if g.returncode:
+        out("FAIL", "the re-run line commit %s is not in this repository (a shallow clone? 'git fetch --unshallow')" % sha)
+    return int(g.stdout.decode().split()[0])
+for l in text.splitlines():
+    if not re.match(r"\s*(?:[-*]\s*)?re-run\s*:\s*full\s+[0-9a-f]{7,40}\b", l):
+        continue
+    m = re.search(r"full ([0-9a-f]{7,40}), fix ((?:[0-9a-f]{7,40}[ ,+]+)+)\((local|shared): (.+)\), ran (.+), commit ([0-9a-f]{7,40})\b", l)
+    why = "" if m else "not " + RERUN
+    if m and m.group(3) == "shared" and not re.search(r"\S\s*->\s*\S.{9,}", m.group(4)):
+        why = "a fix in shared code names what depends on it and why: '(shared: <what changed> -> <what depends on it, because ...>)'"
+    elif m and not re.search(r"\bT-\d+\b|\bINV-\w+|\b(?:LOOK|sweep|integrity|pre-judge)\b", m.group(5)):
+        why = "it names no test id, LOOK page, sweep, integrity or pre-judge item after 'ran'"
+    elif m and re.search(r"T-\d+\s*(?:-|\u2013|\u2026|\.\.+|to|through)\s*(?:T-)?\d+", m.group(5)):
+        why = "write the test ids one by one, not as a range"
+    if why:
+        out("FAIL", "re-run line in docs/progress/STAGE6-CLOSE.md: %s: %s" % (why, l.strip()[:200]))
+    r = {"full": m.group(1), "fix": re.findall(r"[0-9a-f]{7,40}", m.group(2)), "ran": m.group(5), "commit": m.group(6)}
+    for x in [r["full"], r["commit"]] + r["fix"]:
+        commit_time(x)
+    for x in r["fix"]:   # a commit up to the full run, named as a fix, would excuse a pre-judge line older than that run
+        if git("merge-base", "--is-ancestor", r["full"], x).returncode or not git("merge-base", "--is-ancestor", x, r["full"]).returncode:
+            out("FAIL", "re-run line in docs/progress/STAGE6-CLOSE.md: fix %s is not after the full run %s" % (x, r["full"]))
+        if git("merge-base", "--is-ancestor", x, r["commit"]).returncode:
+            out("FAIL", "re-run line in docs/progress/STAGE6-CLOSE.md: commit %s does not hold the fix %s, so nothing it ran proves that fix" % (r["commit"], x))
+    reruns.append(r)
+if reruns:
+    if len(set(commit_time(r["full"]) for r in reruns)) > 1:
+        out("FAIL", "the re-run lines in docs/progress/STAGE6-CLOSE.md name more than one full run: keep the lines of the last full run only")
+    app_moved(reruns[-1]["commit"], "the last re-run line", "add a re-run line for that fix, form " + RERUN + ", with what it touches run again, or remove the re-run lines after a new full run", covered=False)
+    left = unnamed_since(reruns[0]["full"])
+    if left:
+        out("FAIL", "%d app commit(s) since the full run on %s stand on no re-run line in docs/progress/STAGE6-CLOSE.md: %s. Re-run what each touches and add %s"
+            % (len(left), reruns[0]["full"], ", ".join(c[:8] for c in left[:4]), RERUN))
 def jsonl(path):
     r = []
     for ln in rd(path).splitlines():
@@ -2611,8 +2664,8 @@ if mode == "prejudge":
         n = [int(x) for x in m.groups()[:7]]
         short = ["%s %d of %d" % (a, n[i], n[i + 1]) for a, i in (("works", 0), ("ui", 2), ("testing", 4)) if n[i] != n[i + 1] or n[i] < 1]
         if short or n[6]:
-            out("FAIL", "the pre-judge gate did not pass (%s): fix, then run it again on a new fresh start" % ", ".join(short + (["%d P1 open" % n[6]] if n[6] else [])))
-        app_moved(m.group(8), "the pre-judge", "run the pre-judge gate again on the release commit")
+            out("FAIL", "the pre-judge gate did not pass (%s): fix, then ask what failed again on a new fresh start" % ", ".join(short + (["%d P1 open" % n[6]] if n[6] else [])))
+        app_moved(m.group(8), "the pre-judge", "ask again what the change touches and add a re-run line, form " + RERUN + ", or run the pre-judge gate again on the release commit")
     cov = rd(os.path.join(prog, "demo-coverage.txt"))
     if cov and not re.search(r"^fresh start: yes", cov, re.M):
         out("FAIL", "docs/progress/demo-coverage.txt was not measured on a proven fresh start: restart as documented on an empty database, run "
@@ -2720,7 +2773,7 @@ def ts(v):
     if d.tzinfo is None:
         d = d.astimezone()
     return d.timestamp()
-last_change = None
+last_change, changes = None, []
 # Round 4: `bin/mendix-gate.sh build release` (row `release`, or `<App>:release` in a several-apps
 # repo) packages and starts the model it is given; it writes nothing to the model. Its build and
 # package-start rows are not a model change, so they do not make the tests before them stale.
@@ -2741,8 +2794,21 @@ for ln in rd(os.path.join(prog, "GATE-LOG.tsv")).splitlines()[1:]:
             t = ts(c[0].strip())
         except ValueError:
             continue
+        changes.append(t)
         if last_change is None or t > last_change:
             last_change = t
+# full_change: the last model change the full run was on. need[id]: the change a re-run id must be newer than (the last line's
+# ids the last change of all; an earlier line's the change its own commit holds, and always one after the full run).
+full_change, need = last_change, {}
+if reruns:
+    at = commit_time(reruns[0]["full"])
+    full_change = max([t for t in changes if t <= at] or [at])
+    later = [t for t in changes if t > full_change]
+    for r in reruns:
+        cut = last_change if r is reruns[-1] else max([t for t in later if t <= commit_time(r["commit"])] or later[:1] or [full_change])
+        for i in ids:
+            if cut is not None and re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(i), r["ran"]):
+                need[i] = max(cut, need.get(i, cut))
 problems = []
 for i in ids:
     mine = []
@@ -2752,7 +2818,7 @@ for i in ids:
                 r["_ts"] = ts(r.get("t") or r.get("time"))
             except ValueError:
                 continue
-            if r.get("integrity") is True and last_change is not None and r["_ts"] < last_change:
+            if r.get("integrity") is True and full_change is not None and r["_ts"] < full_change:
                 continue
             mine.append(r)
     if not mine:
@@ -2767,16 +2833,18 @@ for i in ids:
     if st != ["PASS"]:
         problems.append("%s: last run is %s, not PASS: fix it and re-run" % (i, "/".join(st)))
         continue
-    if last_change is not None and max(x["_ts"] for x in newest) < last_change:
-        problems.append("%s: last PASS is older than the last model change or gate run in GATE-LOG.tsv (%s; release build rows not counted): re-run it against the final build"
-                        % (i, datetime.fromtimestamp(last_change).strftime("%Y-%m-%d %H:%M:%S")))
+    owed = need.get(i, full_change)
+    if owed is not None and max(x["_ts"] for x in newest) < owed:
+        problems.append("%s: last PASS is older than %s in GATE-LOG.tsv (%s; release build rows not counted): re-run it against the final build"
+                        % (i, "the last model change or gate run" if owed == last_change else "the fix its re-run line names" if i in need
+                           else "the last model change of the full run on " + reruns[0]["full"], datetime.fromtimestamp(owed).strftime("%Y-%m-%d %H:%M:%S")))
 if mode == "prejudge":
     red = set(i for i in ids if any(p.startswith((i + ": ", i + " has no record")) for p in problems))
     suites = ", ".join("%s %d/%d" % (k, sum(1 for i in ids if kinds[i] == k and i not in red), sum(1 for i in ids if kinds[i] == k))
                        for k in dict.fromkeys(kinds.values())) + (", %d N/A" % len(na) if na else "")
     if not problems:
         out("OK", suites + ("; WARN " + claims if claims else ""))
-    fix = [] if red and red <= loose else ["Run 'node bin/journeys-run.js --module all'"]
+    fix = [] if red and red <= loose else ["Run 'node bin/journeys-run.js --module all'; after a fix since that full run, only the ids it touches, with a re-run line (skills/build-judge.md)"]
     if red & loose:
         fix.append("%s: planned in a table with no Module column, which journeys-run.js does not read: add the row to the Module table, "
                    "or record that id through tests/lib.js" % ", ".join([i for i in ids if i in red & loose][:4]))

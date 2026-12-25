@@ -91,15 +91,33 @@ Failure: the spec named the identity provider's own sign-in page, UI check 3 cal
 
 Write one line in `docs/progress/STAGE6-CLOSE.md` (one per app in a multi-app project):
 `pre-judge: works 9 of 9, ui 20 of 20, testing 3 of 3, 0 P1, commit 1a2b3c4`
-Any shortfall: fix, rebuild, repeat what failed and the tests of the changed code.
+Any shortfall: fix, rebuild, repeat what failed and what the fix touches ("The release chain runs once", below).
 Enforced: `gate-check.sh <project> 6` holds Stage 6 without the line, fails
-it when the app changed after that commit, and counts every TEST-PLAN suite itself; `bin/judge-video.js` refuses to record.
+it when the app changed after that commit in a fix no `re-run:` line names, and counts every TEST-PLAN suite itself; `bin/judge-video.js` refuses to record.
 The judge treats the line as a claim (rule 1) and repeats the work.
 
-**One full run, before release:** `node bin/journeys-run.js --module all` runs once, on the commit that ships, after the last
-judge or fix round; not before each of them. Gate 6 wants every planned id green since the last model change, so it stays
-red until that run. *Failure: a fix round took about 2.5 hours, most of it the whole chain again; it caught nothing the judge
-had not named.*
+### The release chain runs once
+
+The chain: release build, start on empty data, demo data count, every planned test (`node bin/journeys-run.js --module all`),
+integrity pack, final unhappy pass, wiring sweep, LOOK capture, pre-judge.
+1. **Each item runs in full once**, on the commit meant to ship; finish the known fixes first.
+2. **After a fix, run again only what failed and what covers the changed code** (`testing-shape.md` §3 "The subject set"): the tests
+   that touch the changed microflow or page, the sweep and LOOK of the changed pages, the integrity pack when a write action,
+   an invariant or its access changed. Never the whole chain for a local fix.
+3. **A fix in shared code** (domain model, access rules, a shared snippet or layout, the theme): run again the parts that
+   depend on it, and write which ones and why on the line.
+4. **At most one more pre-judge round and one more LOOK round** after the first full pass. Another needs a P1 from the round before.
+5. **Every line keeps its N of N and names the commit it ran on.** One line per fix round in `STAGE6-CLOSE.md`, ids one by one:
+
+`re-run: full 1a2b3c4, fix 5d6e7f8 (local: words of two empty lists), ran T-134, T-138, LOOK Portal_Home, commit 5d6e7f8`
+`re-run: full 1a2b3c4, fix 9a0b1c2 (shared: Order read rule -> T-12, T-31 and the pack, they read orders as each role), ran T-12, T-31, integrity, commit 9a0b1c2`
+
+`commit` is the build the re-run used. A report a fix touches (`integrity.txt`, `demo-coverage.txt`, sweep, LOOK) gets one line more,
+`VALID AT <commit>: <what ran again, N of N; or why nothing had to>`; the old stamp stays.
+Gate 6 then accepts the full run for all other ids. It fails an app commit that no line names, a fix that does not come after the full run, a named test with no green run after
+its fix, and a shared fix without its reason. It cannot see that a fix called local was shared: the judge can.
+*Failure: a build ran its whole chain 5 times, about 5 of its 11 hours, once after a change of two sentences on empty lists. The
+repeats found no serious or medium fault that the first pass and the judge had not named.*
 
 **"All green" needs its counts.** A status claim quotes N/N per test-plan suite (the `Kind` column) from the run on the
 release commit. Wrong: `Tests: all green`. Right: `Tests: all green: journey 29/29, restart 1/1, lock 2/2 (1a2b3c4)`.

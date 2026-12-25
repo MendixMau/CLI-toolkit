@@ -127,6 +127,12 @@ printf 'pre-judge: works 9 of 9, ui 20 of 20, testing 3 of 3, 0 P1, commit %s\n'
 vg add -A; vg commit -qm docs; is "V4 control: a passing line on the release commit, docs committed since, may record" "may record"
 echo changed > "$VP/app/App.mpr"; is "V4 app changed and not committed: refused" "the pre-judge line in docs/progress/STAGE6-CLOSE.md does not pass: the app was rebuilt since"
 vg commit -qam fix; is "V4 app rebuilt since the pre-judge: refused" "the pre-judge line in docs/progress/STAGE6-CLOSE.md does not pass: the app was rebuilt since"
+PJ="$(sed -n 's/^pre-judge:.*commit //p' "$VP/docs/progress/STAGE6-CLOSE.md")"; FIX="$(vg rev-parse --short HEAD)"
+printf 're-run: full %s, fix %s (local: a label), ran T-12, commit %s\n' "$PJ" "$FIX" "$FIX" >> "$VP/docs/progress/STAGE6-CLOSE.md"; is "V4 that fix on a re-run line: may record" "may record"
+cp "$VP/docs/progress/STAGE6-CLOSE.md" "$WORK/close.ok"   # the same line, but its full run is the fix itself: that fix is not after it
+sed "s/re-run: full $PJ,/re-run: full $FIX,/" "$WORK/close.ok" > "$VP/docs/progress/STAGE6-CLOSE.md"; is "V4 the full run's own commit listed as a fix: refused" "the pre-judge line in docs/progress/STAGE6-CLOSE.md does not pass: the app was rebuilt since"
+cp "$WORK/close.ok" "$VP/docs/progress/STAGE6-CLOSE.md"
+echo again > "$VP/app/App.mpr"; is "V4 a change after the re-run line: refused" "the pre-judge line in docs/progress/STAGE6-CLOSE.md does not pass: the app was rebuilt since"; vg commit -qam fix2
 rm "$VP/docs/progress/STAGE6-CLOSE.md"; cp "$FX/sampleappa.judge.json" "$VP/docs/judge/judge.json"
 vg add -A; vg commit -qm merged
 is "V4 an older judge's report (captured judge.json) merged into the build: refused" "no pre-judge line"
