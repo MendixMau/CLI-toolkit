@@ -61,3 +61,5 @@ start	end	step	note
 2026-12-25T02:10:27Z	2026-12-25T02:14:00Z	Release build, T-137 and T-138 (new)	T-137 PASS 10 of 10; T-138 2 FAIL
 2026-12-25T02:14:00Z	2026-12-25T02:20:13Z	Second pass on faults 2, 4, 7 with T-81, T-93, T-138; look at 1280 and 390	refusals and words right; T-81 expectation corrected
 2026-12-25T02:22:25Z	2026-12-25T02:23:34Z	Build gate after rows 51 and 52	Reader build PASS 65
+2026-12-25T02:23:51Z	2026-12-25T02:25:16Z	Release start on empty data	READY
+2026-12-25T02:25:16Z	2026-12-25T02:25:53Z	Demo data count	RESULT: PASS
