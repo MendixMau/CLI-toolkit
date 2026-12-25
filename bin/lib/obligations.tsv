@@ -54,8 +54,10 @@
 #                  Build type (poc) is not an entry mode and is not read here.
 #
 #  11 owed        empty = owed. `on-demand` = not required: run when its trigger fires (the skill in column 9), never counted.
-#                  A current mark that records a failure still reads FAIL. A project makes the row owed again with one register
-#                  line: `Required obligation <id>: <reason>`.
+#                  A current mark that records a failure still reads FAIL on a project-scope row; a module- or cluster-scope
+#                  row reads ON DEMAND whatever its mark says. A project makes the row owed again with one register line:
+#                  `Required obligation <id>: <reason>`. For integrity that does not make its plan file owed as well: add
+#                  `Opt-in artifact integrity-plan: <reason>` (bin/lib/artifact-manifest.tsv).
 #                  Why (2026-12-25, four build studies, one build per cell): sweep, coherence, integrity and demo-coverage
 #                  found 0 defects that the first run of each journey, the access probe or the independent judge had not;
 #                  the integrity pack read INCOMPLETE in every run. Testing took 80 to 90% of the build's clock. Against it: the

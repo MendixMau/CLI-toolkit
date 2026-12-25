@@ -25,7 +25,7 @@
 #   ADOPTED  the project joined the pipeline above this obligation's stage
 #   NOT YET DUE  final-look and resume (demo-coverage and integrity when the register requires them) only: gate-check's derived Current stage has not reached its from-stage
 #   ON DEMAND  column 11 of the table says `on-demand`: not required, never counted, never PENDING or FAULT. A current mark
-#            that records a failure still reads FAIL; `Required obligation <id>: <reason>` in PROJECT.md makes the row owed
+#            that records a failure still reads FAIL on a project-scope row only; `Required obligation <id>: <reason>` in PROJECT.md makes the row owed
 #   N/A      this project is not running the pipeline at all (a-la-carte; existing-app-assurance.md)
 #   ADVISORY must-haves and acceptance only: the register says `Must-haves: advisory` / `Acceptance claims: advisory`
 #            (written once by sync-project.sh, e.g. for a project already past Stage 5); shown, never counted
