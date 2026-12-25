@@ -310,3 +310,7 @@ Waived source roller/app/src/main/resources/themes/*: Text plugins, sample page,
 ## Toolkit position
 
 Waived source roller/app/src/main/webapp/themes/*: Text plugins, sample page, theme images and scripts, the parts of the frontpage theme that scope 5.1 does not name: out of scope
+
+## Toolkit position
+
+Waived obligation look/DemoData: the module has no page: it only loads the demo data

@@ -1,6 +1,6 @@
 Planet · 13 of 13 rows ticked or NOT DONE with a reason · pages 2 of 2
 
-1 TICKED — the top bar shows the name and Sign out on every page of a signed-in user, with the badge Site administrator for that role; the role in a weblog stands on its card in the main menu; a visitor sees Sign in: design/ui-reviews/fast-look/all-20261224-221217/shots
+1 TICKED — the top bar shows the name and Sign out on every page of a signed-in user, with the badge Site administrator for that role; the role in a weblog stands on its card in the main menu; a visitor sees Sign in: design/ui-reviews/fast-look/all-20261225-000357/shots
 2 TICKED — planet groups, subscriptions: an empty list says so, never a blank area
 3 TICKED — docs/progress/demo-coverage.txt: every list of the menu is filled on a fresh start, two are empty with a reason in tests/demo-coverage-skip.tsv
 4 TICKED — every refusal is a red notice on the page or in the dialog (ErrorText); F-1 and F-3 of docs/progress/UNHAPPY.md
