@@ -146,3 +146,11 @@ commit; it now has the full hash of `main` at the freeze.
   replaced by a new session, because that would only sidestep the check. Rule, set before any result is known and the same for every
   cell: time spent waiting for a person's approval of a tool call is reported on its own line and is left out of the build time
   and of the time limit.
+- 2026-12-25 00:14 UTC, severity check: this protocol did not say which count decides when the reviewer's own severities and the
+  checked severities lead to different winners, as they do for the complex kind. Both are reported and neither is picked
+  afterwards; the next protocol names one in advance.
+- 2026-12-25 00:14 UTC, severity check: the instruction to the checker was wider than written above. It also asked whether each
+  severity fits the definitions, not only whether the same fault got the same severity. Every kind gets the same instruction.
+- 2026-12-25 00:20 UTC, added after the results of the complex kind were known: one probe on the normal build, with the malformed
+  laboratory answers that blocked the POC build, in a fresh session that is not told how the app was built. Limits: 30 minutes,
+  USD 5. Its result is reported beside the scores and changes no count.
