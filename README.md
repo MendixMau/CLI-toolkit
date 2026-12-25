@@ -99,9 +99,12 @@ reviewers who did not write the app check it:
 | Legacy source code | Migration | P, 0 to 7 |
 | Specs, a slide deck, wireframes or an API contract | Requirements-driven | P, 0 to 6, then release |
 | Just an idea for a real app | Requirements-driven, with the conversation as the source | P, 0 to 6, then release |
-| An idea for a demo | `Build type: poc` | a shorter route ([`skills/poc-build.md`](skills/poc-build.md)) |
+| A new app without stage sign-offs, or a demo | Small-app mode (`Build type: poc`) | a shorter route ([`skills/poc-build.md`](skills/poc-build.md)) |
 
-The agent proposes the mode at kickoff, and you confirm it.
+The agent proposes the mode at kickoff, and you confirm it. Small-app mode is recommended for a new app from a spec or a
+conversation; normal mode for a migration, for stage sign-offs or an audit trail, or for several apps on one platform
+module. No answer means normal mode. What each produces and skips: "Which build mode" in
+[`skills/conversion-runbook.md`](skills/conversion-runbook.md).
 
 ## What you get
 
@@ -554,7 +557,7 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 | Installing or updating the Mendix CLI, or a script says "mendix CLI: NOT FOUND" | `ham/INSTALL-CLI.md` |
 | Opening an .mpr you did not just create, merging two copies of an app, moving a module between apps, or a project on another Mendix version — STOP rows for merge exit 2 / modeler-merge-marker, the one-way upgrade save and module import order | `skills/mendixcli-existing-app.md` |
 | At project birth (before the first build script) and any time a model needs a platform home: creating the Team Server app, adopting an existing GitHub-born model into it without rewriting history, or deploying; also when the Platform SDK returns 403, git rejects the PAT, a deploy cannot be triggered from a PAT, or the app turns out to be a Free App | `skills/platform-link.md` |
-| POC, proof of concept, demo, pilot or quick build asked for, a demo this week, something clickable to show; or PROJECT.md says Build type: poc (experimental: designed-first, one human stop, not the nine stage gates) | `skills/poc-build.md` |
+| PROJECT.md says Build type: poc, or choosing small-app mode at kickoff (Q16); POC, proof of concept, demo, pilot or quick build asked for, something clickable to show (designed first, one human stop, not the nine stage gates) | `skills/poc-build.md` |
 
 **Build · MDL — the language and tool reference**
 

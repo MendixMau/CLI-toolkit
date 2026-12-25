@@ -23,6 +23,7 @@
 #   P5  Entry mode: poc with Build type: full reads as FULL, loudly (gate-check, exec.sh's reader);
 #       `Build type: poc → full (CR-01)` reads as full (review of #828)
 #   P7  a word merely containing "full" ("fullscreen") does not flip a POC (re-review of #828)
+#   P8  Build type: small-app (the mode's name) reads as full and gate-check says so; Entry mode: poc beside it is a POC
 set -uo pipefail
 
 TK="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
@@ -117,6 +118,18 @@ mxtk_pos_read "$P"; gc "$P" build-ready
 [ "$POS_BUILD" = full ] && case "$out" in *"BUILD-READY: N/A"*) false ;; *) true ;; esac \
   && ok "P5 'Build type: poc → full (CR-01)' reads as full (exec reader and gate-check)" || bad "P5 poc → full reads as full" "build=$POS_BUILD"
 case "$out" in *"⚠ Build type: poc → full (CR-01) starts with poc but names full"*) ok "P5 gate-check warns when a poc-prefixed line reads as full" ;; *) bad "P5 gate-check warns on poc → full" ;; esac
+
+echo "-- P8: Build type: small-app (the mode's name, not the register value) reads as full, loudly"
+for v in small-app "Small app mode"; do
+  mkp; setline "$P/PROJECT.md" "Build type" "$v"
+  mxtk_pos_read "$P"; gc "$P"
+  [ "$POS_BUILD" = full ] && grep -qF '⚠ Build type: small-app is read as FULL; write Build type: poc' <<<"$out" \
+    && ok "P8 '$v' reads as full and the summary says so" || bad "P8 '$v' warns" "build=$POS_BUILD"
+done
+mkp; setline "$P/PROJECT.md" "Build type" small-app; setline "$P/PROJECT.md" "Entry mode" poc
+mxtk_pos_read "$P"; gc "$P" build-ready
+[ "$POS_BUILD" = poc ] && case "$out" in *"read as FULL"*) false ;; *"BUILD-READY: N/A (Build type: poc)"*) true ;; *) false ;; esac \
+  && ok "P8 with Entry mode: poc it is a POC, no warning" || bad "P8 small-app + Entry mode: poc" "build=$POS_BUILD"
 
 echo "-- P7: 'fullscreen' is not 'full'"
 mkp; setline "$P/PROJECT.md" "Build type" "poc — CONFIRMED (user, fullscreen kiosk)"; setline "$P/PROJECT.md" "Interview mode" auto
