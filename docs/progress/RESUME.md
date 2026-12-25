@@ -16,7 +16,7 @@ and `bin/gate-check.sh . 6` of the toolkit; that verdict, not this file, is the 
 
 ## Next actions, in order
 
-1. The judge's open findings, `docs/judge/REPORT.html`: J-08 first (licence error for a visitor beside five signed-in users), then J-02 and J-03. J-01 is fixed (row 51, T-137).
+1. The judge's open findings, `docs/judge/REPORT.html`: J-08 first (licence error for a visitor beside five signed-in users), then J-02 and J-03. J-01 is fixed (row 51, T-137). After those: the open P3 rows of 2026-12-25 in `docs/improvement-register.md`; every change in `app/` asks for a new proof run.
 2. A person confirms or overturns the ASSUMED decisions in `PROJECT.md`; the stage 6 gate waits for that by design.
 3. Real mail and pings, a licence and a database server when this goes live.
 
