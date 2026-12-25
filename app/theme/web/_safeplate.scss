@@ -209,3 +209,25 @@ body:has(.sp-at-start-legal) .region-sidebar .mx-navigationtree:not(:has(a.activ
 }
 
 .sp-brand { font-size: 28px; font-weight: 700; color: var(--mxt-primary-dark, #0f4152); margin: 8px 0 0; }
+
+// Popups take the height of what is in them; on a phone the sign-in form stays inside the screen.
+.modal-dialog .modal-content, .modal-dialog .modal-body, .modal-dialog .mx-dialog-body { height: auto !important; }
+.modal-dialog .modal-body { max-height: calc(100vh - 140px); overflow: auto; }
+@media (max-width: 767px) {
+  .loginpage .loginpage-right { padding: 24px 20px; width: 100%; box-sizing: border-box; }
+  .loginpage .loginpage-formwrapper, .loginpage .loginpage-form { width: 100%; max-width: 100%; min-width: 0; padding: 0; box-sizing: border-box; }
+  .loginpage .form-control, .loginpage .inputwrapper { width: 100%; min-width: 0; }
+}
+// Choice buttons sit on the line of their label.
+.mx-radiobuttons .radio, .mx-radiobuttons .radio-inline, .radio-buttons-inline .radio { display: flex; align-items: center; }
+.mx-radiobuttons label, .mx-checkbox label { margin-top: 0; margin-bottom: 0; }
+.mx-radiobuttons input[type="radio"] { margin: 0 8px 0 0; position: static; flex: none; }
+.sp-kpis { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.mx-checkbox.label-after { display: flex; align-items: center; gap: 8px; }
+.mx-checkbox.label-after input[type="checkbox"] { margin: 0; position: static; flex: none; }
+.widget-datagrid .td.clickable.sp-l-no- .td-text, .widget-datagrid .td.clickable.sp-l-code .td-text { color: var(--mxt-primary); text-decoration: underline; }
+.mx-listview-empty label { font-size: 0; margin: 0; }
+.mx-listview-empty label::after { content: "None."; font-size: 14px; font-weight: 400; color: var(--mxt-muted); }
+.mx-radiogroup .radio label { display: flex; align-items: center; min-height: 32px; margin: 0; padding-top: 0; padding-bottom: 0; }
+.mx-radiogroup .radio input[type="radio"] { align-self: center; top: 0; }
+.widget-datagrid .td .btn + .btn { margin-left: 8px; }

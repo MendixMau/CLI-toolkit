@@ -105,7 +105,7 @@
    (dec "Final score" Inspections.Inspection.FinalScore 2 "if $currentObject/FinalScore = empty then '' else (if $currentObject/FinalScore = floor($currentObject/FinalScore) then toString(floor($currentObject/FinalScore)) + '.0' else toString(round($currentObject/FinalScore, 1)))")
    (badge "Rating" Inspections.Inspection.Rating 2 "'ham-badge-cell ham-status-' + (if $currentObject/Rating = empty then 'none' else getKey($currentObject/Rating))")) '() '() (show-page-action 'Inspections.Inspection_Detail) "No inspections to show." "20")
 (define rc (add-widget-object! (widget-value (widget 'Inspections.Establishment_Detail 'contactGrid) "columns")))
-(set-widget-value! rc "header" "Action")
+(set-widget-value! rc "header" "Action")(set-widget-value! rc "width" "manual")(set-widget-value! rc "size" "2")
 (set-widget-value! rc "showContentAs" "customContent")
 (set-widget-value! rc "sortable" "false")
 (set-widget-value! rc "content" (action-button 'removeContactButton "Remove" (microflow-action 'Core.ACT_ContactLink_Remove '(Link (list-row contactGrid)))))

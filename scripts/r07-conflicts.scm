@@ -294,7 +294,7 @@
    (date "Ended" Core.Conflict.EndDate 3 "yyyy-MM-dd")
    (attr "Reason for ending" Core.Conflict.EndReason 3)) '() '() #f "No conflicts of interest." "20")
 (define ec (add-widget-object! (widget-value (widget 'Inspections.Conflict_Overview 'conflictGrid) "columns")))
-(set-widget-value! ec "header" "Action")
+(set-widget-value! ec "header" "Action")(set-widget-value! ec "width" "manual")(set-widget-value! ec "size" "2")
 (set-widget-value! ec "showContentAs" "customContent")
 (set-widget-value! ec "sortable" "false")
 (set-widget-value! ec "content" (action-button 'endConflictButton "End" (microflow-action 'Inspections.ACT_Conflict_AskEnd '(Item (list-row conflictGrid)))))

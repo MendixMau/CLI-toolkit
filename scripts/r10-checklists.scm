@@ -275,7 +275,7 @@
    (attr "Severity" Inspections.ChecklistQuestion.Severity 2)
    (num "Points" Inspections.ChecklistQuestion.Points 2)) '() '() #f "This version has no questions yet." "50")
 (define qc (add-widget-object! (widget-value (widget 'Inspections.Checklist_Detail 'questionGrid) "columns")))
-(set-widget-value! qc "header" "Actions")
+(set-widget-value! qc "header" "Actions")(set-widget-value! qc "width" "manual")(set-widget-value! qc "size" "4")
 (set-widget-value! qc "showContentAs" "customContent")
 (set-widget-value! qc "sortable" "false")
 (set-widget-value! qc "columnClass" "'sp-rowbuttons'")

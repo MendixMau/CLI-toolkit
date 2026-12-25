@@ -193,3 +193,9 @@
 {"t":"2026-12-25T22:48:14.469Z","run":"2026-12-25T22:47:03.980Z","id":"T-16","status":"FAIL","scenario":"race","step":"two leads approve, each with a double click"}
 {"t":"2026-12-25T22:48:19.770Z","run":"2026-12-25T22:48:16.151Z","id":"T-16","status":"FAIL","scenario":"race","step":"one sample handed in from two tabs has one request id"}
 {"t":"2026-12-25T22:48:24.906Z","run":"2026-12-25T22:48:16.151Z","id":"T-16","status":"SKIPPED","scenario":"race","step":"an action on an old screen is refused and says so","cascade":"T-16/one sample handed in from two tabs has one request id"}
+{"t":"2026-12-25T23:00:35.408Z","run":"2026-12-25T23:00:02.142Z","id":"T-16","status":"PASS","scenario":"race","step":"two leads plan the same establishment"}
+{"t":"2026-12-25T23:00:47.519Z","run":"2026-12-25T23:00:02.142Z","id":"T-16","status":"PASS","scenario":"race","step":"a double click on Save adds one establishment"}
+{"t":"2026-12-25T23:01:52.393Z","run":"2026-12-25T23:00:49.207Z","id":"T-16","status":"PASS","scenario":"race","step":"two leads approve, each with a double click"}
+{"t":"2026-12-25T23:02:31.981Z","run":"2026-12-25T23:01:54.035Z","id":"T-16","status":"PASS","scenario":"race","step":"one sample handed in from two tabs has one request id"}
+{"t":"2026-12-25T23:03:09.131Z","run":"2026-12-25T23:01:54.035Z","id":"T-16","status":"PASS","scenario":"race","step":"an action on an old screen is refused and says so"}
+{"t":"2026-12-25T23:03:48.847Z","run":"2026-12-25T23:03:10.833Z","id":"T-16","status":"PASS","scenario":"race","step":"an inspection is not cancelled while its sample is being handed in"}
