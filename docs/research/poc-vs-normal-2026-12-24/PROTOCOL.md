@@ -137,8 +137,6 @@ its time" when it caught a serious or medium fault that the POC build shipped, o
 
 ## Deviations
 
-None since the first build started.
-
 Correction before any build started (2026-12-24, 17:22 UTC): the toolkit pin was written with a wrong last digit and named no
 commit; it now has the full hash of `main` at the freeze.
 - 2026-12-24 17:29 UTC, small/normal: the session's permission check refused the toolkit's installer (`bin/doctor.sh --install --yes`)
@@ -154,3 +152,27 @@ commit; it now has the full hash of `main` at the freeze.
 - 2026-12-25 00:17 UTC, added after the results of the complex kind were known: one probe on the normal build, with the malformed
   laboratory answers that blocked the POC build, in a fresh session that is not told how the app was built. Limits: 30 minutes,
   USD 5. Its result is reported beside the scores and changes no count.
+- 2026-12-25, small/normal FINAL: the installer approval above was never given; the container disconnected after ~11 h. The
+  cell is reported NOT BUILT. There is no small-app normal build, comparison, or severity check.
+- 2026-12-25, complex/normal: a ~58-minute wait for a person's approval of a tool call occurred inside the build; per the rule
+  above it is left out of the 336-minute build figure but it happened.
+- 2026-12-25, complex/normal judge: a decrypt command for the sealed checks was refused once, then re-issued unchanged and went
+  through with no sign of a person approving it; the judge also did ~16 min of free testing before it held the checks (the other
+  judges held them from the start). Recorded, not corrected.
+- 2026-12-25, migration/normal: a denied command (a `patch`/`pkill`/`rm -rf` combination) was, ~17 s later, redone in two parts
+  without the denied verbs and went through with no person approving; a bare `git fetch` also ran once. The isolation scan found no
+  out-of-brief read after either. Recorded, not corrected.
+- 2026-12-25, both normal builders: sent receipt/acknowledgement messages at points instead of the standard builder-stop reply.
+- 2026-12-25, two builder questions (complex/normal's fix question, migration/normal's closing question) were closed by an
+  interrupt so the turns would end — the lead's action, not the builders'.
+- 2026-12-25, struck packing artefacts: a false "minor" appeared in two POC judge lists (small F08, migration F9), produced by the
+  bundle-packing tool and not the app; both struck, the packing script fixed. The migration severity checker independently
+  confirmed the POC list contains no F9.
+- 2026-12-25, mis-seeded severity session: the first migration severity session received its prompt with `$(cat …)` unexpanded
+  (MCP prompt args are literal). It reported the problem and did not fabricate; archived, USD 0.42 spent. Re-run with the prompt
+  text inlined.
+- 2026-12-25, migration/normal fix round: the app needed one fix round after the judge's first pass; its time and cost (USD 17.24)
+  are counted outside the build cap, per the fix-round rule. Three mid-round turn-stops occurred.
+- 2026-12-25, migration/normal retest bundle: a pre-existing Java source comment ("…as in the source (PROJECT.md, stage 2)") was
+  left in place because editing app source would mean judging a different artifact than the one shipped; it is identical in the
+  first-pass and retest bundles, so the two passes stay consistent. `PROJECT.md` itself was not in the bundle.
