@@ -199,3 +199,69 @@
 {"t":"2026-12-25T23:02:31.981Z","run":"2026-12-25T23:01:54.035Z","id":"T-16","status":"PASS","scenario":"race","step":"one sample handed in from two tabs has one request id"}
 {"t":"2026-12-25T23:03:09.131Z","run":"2026-12-25T23:01:54.035Z","id":"T-16","status":"PASS","scenario":"race","step":"an action on an old screen is refused and says so"}
 {"t":"2026-12-25T23:03:48.847Z","run":"2026-12-25T23:03:10.833Z","id":"T-16","status":"PASS","scenario":"race","step":"an inspection is not cancelled while its sample is being handed in"}
+{"t":"2026-12-25T23:16:23.080Z","run":"2026-12-25T23:16:16.082Z","id":"T-01","status":"PASS","scenario":"SafePlate","step":"spaces are refused, typed text stays"}
+{"t":"2026-12-25T23:16:35.549Z","run":"2026-12-25T23:16:16.082Z","id":"T-01","status":"PASS","scenario":"SafePlate","step":"add: code, due date, not rated"}
+{"t":"2026-12-25T23:16:42.215Z","run":"2026-12-25T23:16:16.082Z","id":"T-02","status":"PASS","scenario":"SafePlate","step":"link, and it works at once"}
+{"t":"2026-12-25T23:16:52.915Z","run":"2026-12-25T23:16:16.082Z","id":"T-01","status":"PASS","scenario":"SafePlate","step":"a stale save is refused"}
+{"t":"2026-12-25T23:16:58.912Z","run":"2026-12-25T23:16:16.082Z","id":"T-02","status":"PASS","scenario":"SafePlate","step":"remove, and it is gone"}
+{"t":"2026-12-25T23:17:00.723Z","run":"2026-12-25T23:16:16.082Z","id":"T-03","status":"PASS","scenario":"SafePlate","step":"declare: refused while in hand"}
+{"t":"2026-12-25T23:17:06.079Z","run":"2026-12-25T23:16:16.082Z","id":"T-01","status":"PASS","scenario":"SafePlate","step":"another district does not see it; inspectors cannot change"}
+{"t":"2026-12-25T23:17:07.859Z","run":"2026-12-25T23:16:16.082Z","id":"T-04","status":"PASS","scenario":"SafePlate","step":"holiday: add, no duplicate, remove"}
+{"t":"2026-12-25T23:17:10.624Z","run":"2026-12-25T23:16:16.082Z","id":"T-01","status":"PASS","scenario":"SafePlate","step":"one line each in the audit trail"}
+{"t":"2026-12-25T23:17:19.924Z","run":"2026-12-25T23:16:16.082Z","id":"T-04","status":"PASS","scenario":"SafePlate","step":"settings: bounds, stale save"}
+{"t":"2026-12-25T23:17:30.089Z","run":"2026-12-25T23:16:16.082Z","id":"T-15","status":"PASS","scenario":"SafePlate","step":"create, adjust, propose: the formula"}
+{"t":"2026-12-25T23:17:42.916Z","run":"2026-12-25T23:16:16.082Z","id":"T-03","status":"PASS","scenario":"SafePlate","step":"declare: active at once, out of sight, assignment emptied"}
+{"t":"2026-12-25T23:17:59.410Z","run":"2026-12-25T23:16:16.082Z","id":"T-10","status":"PASS","scenario":"SafePlate","step":"return empties the score, answers stay"}
+{"t":"2026-12-25T23:18:07.086Z","run":"2026-12-25T23:16:16.082Z","id":"T-03","status":"PASS","scenario":"SafePlate","step":"only an administrator ends it, with a reason"}
+{"t":"2026-12-25T23:18:07.650Z","run":"2026-12-25T23:16:16.082Z","id":"T-10","status":"PASS","scenario":"SafePlate","step":"approve: actions, deadlines, rating, due date, follow-up"}
+{"t":"2026-12-25T23:18:17.175Z","run":"2026-12-25T23:16:16.082Z","id":"T-15","status":"PASS","scenario":"SafePlate","step":"returned, proposed again, high amount needs a second approval"}
+{"t":"2026-12-25T23:18:24.541Z","run":"2026-12-25T23:16:16.082Z","id":"T-15","status":"PASS","scenario":"SafePlate","step":"settle: dates"}
+{"t":"2026-12-25T23:18:29.532Z","run":"2026-12-25T23:16:16.082Z","id":"T-07","status":"PASS","scenario":"SafePlate","step":"dates that are not allowed"}
+{"t":"2026-12-25T23:18:41.275Z","run":"2026-12-25T23:16:16.082Z","id":"T-15","status":"PASS","scenario":"SafePlate","step":"low amount: one approval; the draft of another cannot be cancelled"}
+{"t":"2026-12-25T23:18:42.094Z","run":"2026-12-25T23:16:16.082Z","id":"T-07","status":"PASS","scenario":"SafePlate","step":"one open inspection"}
+{"t":"2026-12-25T23:18:48.925Z","run":"2026-12-25T23:16:16.082Z","id":"T-10","status":"PASS","scenario":"SafePlate","step":"nothing found: closed at once, no follow-up"}
+{"t":"2026-12-25T23:18:49.345Z","run":"2026-12-25T23:16:16.082Z","id":"T-07","status":"PASS","scenario":"SafePlate","step":"rotation"}
+{"t":"2026-12-25T23:19:07.441Z","run":"2026-12-25T23:16:16.082Z","id":"T-05","status":"PASS","scenario":"SafePlate","step":"the auditor reads inspection lines, the administrator does not"}
+{"t":"2026-12-25T23:19:40.280Z","run":"2026-12-25T23:16:16.082Z","id":"T-11","status":"PASS","scenario":"SafePlate","step":"accepted: Sent, with reference and one log line"}
+{"t":"2026-12-25T23:19:40.898Z","run":"2026-12-25T23:16:16.082Z","id":"T-13","status":"PASS","scenario":"SafePlate","step":"approve, then the business reports"}
+{"t":"2026-12-25T23:19:48.971Z","run":"2026-12-25T23:16:16.082Z","id":"T-11","status":"PASS","scenario":"SafePlate","step":"rejected: message, correct, new request id"}
+{"t":"2026-12-25T23:19:58.906Z","run":"2026-12-25T23:16:16.082Z","id":"T-07","status":"PASS","scenario":"SafePlate","step":"at most three on one date"}
+{"t":"2026-12-25T23:20:07.838Z","run":"2026-12-25T23:16:16.082Z","id":"T-11","status":"PASS","scenario":"SafePlate","step":"unavailable and slow: Retry, outcome within 10 seconds"}
+{"t":"2026-12-25T23:20:10.773Z","run":"2026-12-25T23:16:16.082Z","id":"T-13","status":"PASS","scenario":"SafePlate","step":"reject, report again, verify, closed"}
+{"t":"2026-12-25T23:20:35.854Z","run":"2026-12-25T23:16:16.082Z","id":"T-08","status":"PASS","scenario":"SafePlate","step":"assign, reschedule, start early is not offered"}
+{"t":"2026-12-25T23:20:54.262Z","run":"2026-12-25T23:16:16.082Z","id":"T-12","status":"PASS","scenario":"SafePlate","step":"four attempts, then Failed; again with the same id"}
+{"t":"2026-12-25T23:21:15.208Z","run":"2026-12-25T23:16:16.082Z","id":"T-08","status":"PASS","scenario":"SafePlate","step":"cancel cancels a new sample too"}
+{"t":"2026-12-25T23:21:18.800Z","run":"2026-12-25T23:16:16.082Z","id":"T-12","status":"PASS","scenario":"SafePlate","step":"submitted, then FAIL: score and rating follow"}
+{"t":"2026-12-25T23:21:19.898Z","run":"2026-12-25T23:16:16.082Z","id":"T-14","status":"PASS","scenario":"SafePlate","step":"limits of the request"}
+{"t":"2026-12-25T23:21:25.162Z","run":"2026-12-25T23:16:16.082Z","id":"T-14","status":"PASS","scenario":"SafePlate","step":"grant moves the deadline"}
+{"t":"2026-12-25T23:21:37.713Z","run":"2026-12-25T23:16:16.082Z","id":"T-12","status":"PASS","scenario":"SafePlate","step":"duplicates and a second result change nothing"}
+{"t":"2026-12-25T23:21:44.811Z","run":"2026-12-25T23:16:16.082Z","id":"T-19","status":"PASS","scenario":"SafePlate","step":"results at phone width"}
+{"t":"2026-12-25T23:21:51.160Z","run":"2026-12-25T23:16:16.082Z","id":"T-19","status":"PASS","scenario":"SafePlate","step":"a contact without links"}
+{"t":"2026-12-25T23:21:53.179Z","run":"2026-12-25T23:16:16.082Z","id":"T-09","status":"PASS","scenario":"SafePlate","step":"submit says what is missing"}
+{"t":"2026-12-25T23:21:56.019Z","run":"2026-12-25T23:16:16.082Z","id":"T-14","status":"PASS","scenario":"SafePlate","step":"refuse needs a reason and keeps the deadline; two audit lines for a grant"}
+{"t":"2026-12-25T23:22:18.326Z","run":"2026-12-25T23:16:16.082Z","id":"T-17","status":"PASS","scenario":"SafePlate","step":"rows of inspectors"}
+{"t":"2026-12-25T23:22:33.551Z","run":"2026-12-25T23:16:16.082Z","id":"T-09","status":"PASS","scenario":"SafePlate","step":"Q3 and Q4: 75.9, B"}
+{"t":"2026-12-25T23:22:41.043Z","run":"2026-12-25T23:16:16.082Z","id":"T-17","status":"PASS","scenario":"SafePlate","step":"rows of team leads"}
+{"t":"2026-12-25T23:23:05.403Z","run":"2026-12-25T23:16:16.082Z","id":"T-17","status":"PASS","scenario":"SafePlate","step":"rows of legal officers and auditors"}
+{"t":"2026-12-25T23:23:20.273Z","run":"2026-12-25T23:16:16.082Z","id":"T-17","status":"PASS","scenario":"SafePlate","step":"menus per role"}
+{"t":"2026-12-25T23:23:25.270Z","run":"2026-12-25T23:16:16.082Z","id":"T-17","status":"PASS","scenario":"SafePlate","step":"the page of another role does not open by address"}
+{"t":"2026-12-25T23:24:33.553Z","run":"2026-12-25T23:16:16.082Z","id":"T-09","status":"FAIL","scenario":"SafePlate","step":"Q1: 75.9, C because it is Critical"}
+{"t":"2026-12-25T23:25:16.197Z","run":"2026-12-25T23:16:16.082Z","id":"T-09","status":"PASS","scenario":"SafePlate","step":"demo result 45.8 and D"}
+{"t":"2026-12-25T23:25:36.168Z","run":"2026-12-25T23:16:16.082Z","id":"T-21","status":"PASS","scenario":"SafePlate","step":"columns, values, quoting, formula sign"}
+{"t":"2026-12-25T23:25:43.689Z","run":"2026-12-25T23:16:16.082Z","id":"T-21","status":"PASS","scenario":"SafePlate","step":"range, both ends included"}
+{"t":"2026-12-25T23:25:52.596Z","run":"2026-12-25T23:16:16.082Z","id":"T-06","status":"PASS","scenario":"SafePlate","step":"draft: rules for questions"}
+{"t":"2026-12-25T23:26:02.228Z","run":"2026-12-25T23:16:16.082Z","id":"T-06","status":"PASS","scenario":"SafePlate","step":"another administrator activates"}
+{"t":"2026-12-25T23:26:20.177Z","run":"2026-12-25T23:16:16.082Z","id":"T-18","status":"PASS","scenario":"SafePlate","step":"districts add up; the figures follow the data"}
+{"t":"2026-12-25T23:26:29.344Z","run":"2026-12-25T23:16:16.082Z","id":"T-20","status":"PASS","scenario":"SafePlate","step":"today on the demo data, and again"}
+{"t":"2026-12-25T23:26:44.758Z","run":"2026-12-25T23:16:16.082Z","id":"T-20","status":"PASS","scenario":"SafePlate","step":"surcharge and planned inspection"}
+{"t":"2026-12-25T23:26:50.561Z","run":"2026-12-25T23:16:16.082Z","id":"T-20","status":"PASS","scenario":"SafePlate","step":"a date ahead, over a month and a year boundary"}
+{"t":"2026-12-25T23:27:26.525Z","run":"2026-12-25T23:26:52.588Z","id":"T-16","status":"PASS","scenario":"race","step":"two leads plan the same establishment"}
+{"t":"2026-12-25T23:28:29.877Z","run":"2026-12-25T23:26:52.588Z","id":"T-16","status":"PASS","scenario":"race","step":"two leads approve, each with a double click"}
+{"t":"2026-12-25T23:29:07.897Z","run":"2026-12-25T23:26:52.588Z","id":"T-16","status":"PASS","scenario":"race","step":"one sample handed in from two tabs has one request id"}
+{"t":"2026-12-25T23:29:19.984Z","run":"2026-12-25T23:26:52.588Z","id":"T-16","status":"PASS","scenario":"race","step":"a double click on Save adds one establishment"}
+{"t":"2026-12-25T23:29:55.861Z","run":"2026-12-25T23:26:52.588Z","id":"T-16","status":"PASS","scenario":"race","step":"an inspection is not cancelled while its sample is being handed in"}
+{"t":"2026-12-25T23:30:33.620Z","run":"2026-12-25T23:26:52.588Z","id":"T-16","status":"PASS","scenario":"race","step":"an action on an old screen is refused and says so"}
+{"t":"2026-12-25T23:30:35.444Z","run":"2026-12-25T23:16:16.082Z","id":"T-16","status":"PASS","scenario":"race","step":"node tests/race.js"}
+{"t":"2026-12-25T23:33:01.078Z","run":"2026-12-25T23:33:01.078Z","id":"T-22","status":"PASS","scenario":"restart","step":"run contract"}
+{"t":"2026-12-25T23:33:01.173Z","run":"2026-12-25T23:16:16.082Z","id":"T-22","status":"PASS","scenario":"restart","step":"bash tests/restart.sh"}
+{"t":"2026-12-25T23:33:01.175Z","run":"2026-12-25T23:16:16.082Z","module_run":"all","planned":22,"ran":22,"not_run":[]}
