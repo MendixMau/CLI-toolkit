@@ -36,3 +36,6 @@ start	end	step	note
 2026-12-24T23:11:07Z	2026-12-24T23:12:31Z	Release start on empty data	READY
 2026-12-24T22:19:00Z	2026-12-24T22:52:30Z	Pre-judge check by an agent that did not build	not passed: 1 P1, 3 P2, 3 P3; all fixed in row 49
 2026-12-24T23:12:31Z	2026-12-24T23:13:07Z	Demo data count	RESULT: PASS
+2026-12-24T23:13:07Z	2026-12-24T23:39:23Z	All planned tests on the release package	  red: T-61, T-132: fix, then run only these ids (a fix in shared code: --module again)
+2026-12-24T23:39:23Z	2026-12-24T23:53:42Z	Integrity pack	INTEGRITY: 89 of 119 write actions covered; 3 of 3 invariants asserted; 0 FAIL — RESULT: INCOMPLETE
+2026-12-24T23:53:42Z	2026-12-24T23:58:27Z	Final unhappy pass	28 steps PASS, 0 FAIL

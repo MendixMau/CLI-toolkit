@@ -23,3 +23,4 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-24T22:52:00Z	pre-judge	The author mail about a comment marked as spam had RE: in its subject	minor	278d477
 2026-12-24T22:52:00Z	pre-judge	With weblog creation switched off the create page still showed the whole form	minor	278d477
 2026-12-24T22:52:00Z	pre-judge	Sign in and Register stood twice on the public home; Public home touched the sentence of the not-found page	minor	278d477
+2026-12-24T23:20:30Z	test run T-61	With five people signed in a reader lost the seat every few seconds and could hardly post a comment	serious	0c96838

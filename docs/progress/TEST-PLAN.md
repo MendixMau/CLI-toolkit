@@ -58,6 +58,7 @@ One journey per use case, run as every actor it names. Unhappy cases across the 
 | T-133 | Weblogs | race | `node tests/unhappy.js T-133` | App rule 1: F003/useCases/1/acceptanceCriteria/1, F004/useCases/0/acceptanceCriteria/4, F006/useCases/1/acceptanceCriteria/1 | Site administrator (two at once) | one of the two gets it each time |
 | T-134 | Platform, Weblogs, Entries, Reader, Planet | empty | `node tests/empty.js` | Must-haves 2, 10 and 11: F003/useCases/0/acceptanceCriteria/0, F004/useCases/5/acceptanceCriteria/0, F007/useCases/3/acceptanceCriteria/0 | New user, Reader without account, Site administrator | the same lists with demo data are filled (docs/progress/demo-coverage.txt) |
 | T-135 | Entries, Reader | paging | `node tests/paging.js` | Lists longer than one page: F004/useCases/5/acceptanceCriteria/0, F006/useCases/2/acceptanceCriteria/0, F007/useCases/0/acceptanceCriteria/0, F008/useCases/0/acceptanceCriteria/0 | Site administrator, Reader without account | no Newer on the first page, no Older on the last |
+| T-136 | Platform | limit | `node tests/signin.js 40` | Signing in at different speeds always ends on the main menu: F001/useCases/1/acceptanceCriteria/1 | Four editors through the Sign in button | the count of sign-ins that stayed is printed |
 
 ## App rules
 

@@ -42,8 +42,19 @@
   if (back && place && place.draft && Object.keys(place.draft).length) restore(place.draft);
   function beat() {
     if (!read('fw-ended') && !leaving) remember();
-    fetch(url(), { cache: 'no-store', credentials: 'same-origin' }).then(function (r) { if (login) return; if (seat(r) === 'ended') save('fw-ended', true); else if (seat(r) === 'ok' && !leaving) save('fw-ended', null); }).catch(function () {});
+    fetch(url(), { cache: 'no-store', credentials: login ? 'omit' : 'same-origin' }).then(function (r) { if (login) return; if (seat(r) === 'ended') save('fw-ended', true); else if (seat(r) === 'ok' && !leaving) save('fw-ended', null); }).catch(function () {});
   }
+  // no seat and no page: somebody else was quicker. Ask again, six times at most.
+  function again() {
+    if (document.querySelector('.mx-page')) { save('fw-tries', null); return; }
+    fetch('/alive/?open=1', { cache: 'no-store', credentials: 'same-origin' }).then(function (r) {
+      var n = read('fw-tries') || 0; if (seat(r) === 'ok' || n >= 6) { setTimeout(again, 3000); return; } save('fw-tries', n + 1); location.reload();
+    }).catch(function () {});
+  }
+  if (!login) setTimeout(again, 2000 + Math.random() * 2500);
+  // the seat is made at the moment somebody signs in, not when the page was opened
+  function ask() { try { var y = new XMLHttpRequest(); y.open('GET', '/alive/?login=1&active=1', false); y.send(); } catch (e) { /* the sign-in itself reports it */ } }
+  if (login) { document.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('#loginButton')) ask(); }, true); document.addEventListener('keydown', function (e) { if (e.key === 'Enter') ask(); }, true); }
   setInterval(beat, 4000);
   document.addEventListener('visibilitychange', beat);
   ['pointerdown', 'keydown'].forEach(function (e) { document.addEventListener(e, function () { active = true; if (!read('fw-ended') && !leaving) setTimeout(remember, 0); }, true); });

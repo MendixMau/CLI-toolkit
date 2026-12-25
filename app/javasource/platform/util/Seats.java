@@ -79,7 +79,10 @@ public final class Seats extends RequestHandler {
 		boolean ended = wasEnded(request);
 		if (ended) response.addHeader("X-Seat", "ended");  // alive.js brings the visitor back to his page
 		if (!ended) try { own = getSessionFromRequest(request); } catch (Exception e) { logger.trace("alive: no session"); }
-		if (own != null && request.getParameter("login") != null && visitor(own)) { end(own); own = null; }
+		boolean leaves = own != null && request.getParameter("login") != null && visitor(own);
+		if (leaves) { end(own); own = null; }
+		// the sign-in must not carry the cookie of a session that is gone; only at the opening of the page, before anybody can sign in
+		if ((leaves || ended) && request.getParameter("first") != null) response.addCookie(getSessionCookieName(), "", "/", "", 0, true);
 		if (own != null) {
 			response.addHeader("X-Seat", "ok");
 			BEAT.put(own.getId(), System.currentTimeMillis()); own.keepAlive();

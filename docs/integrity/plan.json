@@ -3659,19 +3659,6 @@
     "Guest"
    ]
   },
-  "5mo1Ii+fHlSPR2lhriZL7Q": {
-   "t": "retrieveByMicroflow",
-   "name": "Weblogs.DS_UserChoices",
-   "params": {
-    "Form": "Weblogs.InviteForm"
-   },
-   "widget": "Weblogs.MembersInvite.choiceList",
-   "roles": [
-    "Administrator",
-    "Editor",
-    "Guest"
-   ]
-  },
   "8/I57E7yQ1O/Lh1ZYOuBag": {
    "t": "rollback",
    "name": "rollback:Administration.AccountPasswordData",
@@ -3679,6 +3666,19 @@
     "Objects": "[Administration.AccountPasswordData]"
    },
    "widget": "",
+   "roles": [
+    "Administrator",
+    "Editor",
+    "Guest"
+   ]
+  },
+  "5mo1Ii+fHlSPR2lhriZL7Q": {
+   "t": "retrieveByMicroflow",
+   "name": "Weblogs.DS_UserChoices",
+   "params": {
+    "Form": "Weblogs.InviteForm"
+   },
+   "widget": "Weblogs.MembersInvite.choiceList",
    "roles": [
     "Administrator",
     "Editor",
