@@ -1,0 +1,848 @@
+{
+ "seconds": 0.8,
+ "app": "FernwaterBlogs",
+ "modules": [
+  "DemoData",
+  "Entries",
+  "Planet",
+  "Platform",
+  "Reader",
+  "Weblogs"
+ ],
+ "pages": [
+  {
+   "qname": "Entries.Categories",
+   "module": "Entries",
+   "name": "Categories",
+   "url": "manage/{Weblog/Handle}/categories",
+   "params": [
+    {
+     "name": "Weblog",
+     "entity": "Weblogs.Weblog",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Entries.User"
+   ]
+  },
+  {
+   "qname": "Entries.CategoryEdit",
+   "module": "Entries",
+   "name": "CategoryEdit",
+   "url": "",
+   "params": [
+    {
+     "name": "CategoryForm",
+     "entity": "Entries.CategoryForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Entries.User"
+   ]
+  },
+  {
+   "qname": "Entries.CategoryRemove",
+   "module": "Entries",
+   "name": "CategoryRemove",
+   "url": "",
+   "params": [
+    {
+     "name": "CategoryRemoveForm",
+     "entity": "Entries.CategoryRemoveForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Entries.User"
+   ]
+  },
+  {
+   "qname": "Entries.CommentEdit",
+   "module": "Entries",
+   "name": "CommentEdit",
+   "url": "",
+   "params": [
+    {
+     "name": "CommentForm",
+     "entity": "Entries.CommentForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Entries.User"
+   ]
+  },
+  {
+   "qname": "Entries.Comments",
+   "module": "Entries",
+   "name": "Comments",
+   "url": "manage/{Weblog/Handle}/comments",
+   "params": [
+    {
+     "name": "Weblog",
+     "entity": "Weblogs.Weblog",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Entries.User"
+   ]
+  },
+  {
+   "qname": "Entries.Entries",
+   "module": "Entries",
+   "name": "Entries",
+   "url": "manage/{Weblog/Handle}/entries",
+   "params": [
+    {
+     "name": "Weblog",
+     "entity": "Weblogs.Weblog",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Entries.User"
+   ]
+  },
+  {
+   "qname": "Entries.EntryComments",
+   "module": "Entries",
+   "name": "EntryComments",
+   "url": "manage/{Weblog/Handle}/entry/{Anchor}/comments",
+   "params": [
+    {
+     "name": "Weblog",
+     "entity": "Weblogs.Weblog",
+     "required": true
+    },
+    {
+     "name": "Anchor",
+     "entity": null,
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Entries.User"
+   ]
+  },
+  {
+   "qname": "Entries.EntryEdit",
+   "module": "Entries",
+   "name": "EntryEdit",
+   "url": "manage/{Weblog/Handle}/entry/{Anchor}",
+   "params": [
+    {
+     "name": "Weblog",
+     "entity": "Weblogs.Weblog",
+     "required": true
+    },
+    {
+     "name": "Anchor",
+     "entity": null,
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Entries.User"
+   ]
+  },
+  {
+   "qname": "Entries.MediaFileAdd",
+   "module": "Entries",
+   "name": "MediaFileAdd",
+   "url": "manage/{Weblog/Handle}/media-add",
+   "params": [
+    {
+     "name": "Weblog",
+     "entity": "Weblogs.Weblog",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Entries.User"
+   ]
+  },
+  {
+   "qname": "Entries.MediaFileEdit",
+   "module": "Entries",
+   "name": "MediaFileEdit",
+   "url": "",
+   "params": [
+    {
+     "name": "MediaForm",
+     "entity": "Entries.MediaForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Entries.User"
+   ]
+  },
+  {
+   "qname": "Entries.MediaFiles",
+   "module": "Entries",
+   "name": "MediaFiles",
+   "url": "manage/{Weblog/Handle}/media",
+   "params": [
+    {
+     "name": "Weblog",
+     "entity": "Weblogs.Weblog",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Entries.User"
+   ]
+  },
+  {
+   "qname": "Entries.SiteComments",
+   "module": "Entries",
+   "name": "SiteComments",
+   "url": "admin/comments",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Entries.Administrator"
+   ]
+  },
+  {
+   "qname": "Planet.PlanetGroupEdit",
+   "module": "Planet",
+   "name": "PlanetGroupEdit",
+   "url": "",
+   "params": [
+    {
+     "name": "GroupForm",
+     "entity": "Planet.GroupForm",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Planet.Administrator"
+   ]
+  },
+  {
+   "qname": "Planet.PlanetGroups",
+   "module": "Planet",
+   "name": "PlanetGroups",
+   "url": "admin/planet-groups",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Planet.Administrator"
+   ]
+  },
+  {
+   "qname": "Platform.Activate",
+   "module": "Platform",
+   "name": "Activate",
+   "url": "activate",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Platform.Guest",
+    "Platform.User"
+   ]
+  },
+  {
+   "qname": "Platform.ActivateLink",
+   "module": "Platform",
+   "name": "ActivateLink",
+   "url": "activation/{Code}",
+   "params": [
+    {
+     "name": "Code",
+     "entity": null,
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Platform.Guest",
+    "Platform.User"
+   ]
+  },
+  {
+   "qname": "Platform.Profile",
+   "module": "Platform",
+   "name": "Profile",
+   "url": "profile",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Platform.User"
+   ]
+  },
+  {
+   "qname": "Platform.Register",
+   "module": "Platform",
+   "name": "Register",
+   "url": "register",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Platform.Guest",
+    "Platform.User"
+   ]
+  },
+  {
+   "qname": "Platform.SiteSettings_Edit",
+   "module": "Platform",
+   "name": "SiteSettings_Edit",
+   "url": "admin/configuration",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Platform.Administrator"
+   ]
+  },
+  {
+   "qname": "Platform.UserAdmin",
+   "module": "Platform",
+   "name": "UserAdmin",
+   "url": "admin/users",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Platform.Administrator"
+   ]
+  },
+  {
+   "qname": "Platform.UserEdit",
+   "module": "Platform",
+   "name": "UserEdit",
+   "url": "",
+   "params": [
+    {
+     "name": "UserForm",
+     "entity": "Platform.UserForm",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Platform.Administrator"
+   ]
+  },
+  {
+   "qname": "Platform.Welcome",
+   "module": "Platform",
+   "name": "Welcome",
+   "url": "",
+   "params": [
+    {
+     "name": "RegisterForm",
+     "entity": "Platform.RegisterForm",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Platform.Guest",
+    "Platform.User"
+   ]
+  },
+  {
+   "qname": "Platform.WouldBeSent_Overview",
+   "module": "Platform",
+   "name": "WouldBeSent_Overview",
+   "url": "admin/would-be-sent",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Platform.Administrator"
+   ]
+  },
+  {
+   "qname": "Reader.CategoryView",
+   "module": "Reader",
+   "name": "CategoryView",
+   "url": "weblog/{Handle}/category/{Category}",
+   "params": [
+    {
+     "name": "Handle",
+     "entity": null,
+     "required": true
+    },
+    {
+     "name": "Category",
+     "entity": null,
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Reader.Guest",
+    "Reader.User"
+   ]
+  },
+  {
+   "qname": "Reader.EntryView",
+   "module": "Reader",
+   "name": "EntryView",
+   "url": "entry/{Handle}/{Anchor}",
+   "params": [
+    {
+     "name": "Handle",
+     "entity": null,
+     "required": true
+    },
+    {
+     "name": "Anchor",
+     "entity": null,
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Reader.Guest",
+    "Reader.User"
+   ]
+  },
+  {
+   "qname": "Reader.Home",
+   "module": "Reader",
+   "name": "Home",
+   "url": "home",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Reader.Guest",
+    "Reader.User"
+   ]
+  },
+  {
+   "qname": "Reader.ScheduledTasks",
+   "module": "Reader",
+   "name": "ScheduledTasks",
+   "url": "admin/tasks",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Reader.Administrator"
+   ]
+  },
+  {
+   "qname": "Reader.SearchResults",
+   "module": "Reader",
+   "name": "SearchResults",
+   "url": "search/{Handle}/{Query}",
+   "params": [
+    {
+     "name": "Handle",
+     "entity": null,
+     "required": true
+    },
+    {
+     "name": "Query",
+     "entity": null,
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Reader.Guest",
+    "Reader.User"
+   ]
+  },
+  {
+   "qname": "Reader.TagView",
+   "module": "Reader",
+   "name": "TagView",
+   "url": "weblog/{Handle}/tag/{Tag}",
+   "params": [
+    {
+     "name": "Handle",
+     "entity": null,
+     "required": true
+    },
+    {
+     "name": "Tag",
+     "entity": null,
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Reader.Guest",
+    "Reader.User"
+   ]
+  },
+  {
+   "qname": "Reader.WeblogHome",
+   "module": "Reader",
+   "name": "WeblogHome",
+   "url": "weblog/{Handle}",
+   "params": [
+    {
+     "name": "Handle",
+     "entity": null,
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Reader.Guest",
+    "Reader.User"
+   ]
+  },
+  {
+   "qname": "Weblogs.BookmarkEdit",
+   "module": "Weblogs",
+   "name": "BookmarkEdit",
+   "url": "",
+   "params": [
+    {
+     "name": "BookmarkForm",
+     "entity": "Weblogs.BookmarkForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Weblogs.User"
+   ]
+  },
+  {
+   "qname": "Weblogs.Bookmarks",
+   "module": "Weblogs",
+   "name": "Bookmarks",
+   "url": "manage/{Weblog/Handle}/blogroll",
+   "params": [
+    {
+     "name": "Weblog",
+     "entity": "Weblogs.Weblog",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Weblogs.User"
+   ]
+  },
+  {
+   "qname": "Weblogs.BookmarksImport",
+   "module": "Weblogs",
+   "name": "BookmarksImport",
+   "url": "manage/{Weblog/Handle}/blogroll-import",
+   "params": [
+    {
+     "name": "Weblog",
+     "entity": "Weblogs.Weblog",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Weblogs.User"
+   ]
+  },
+  {
+   "qname": "Weblogs.FolderEdit",
+   "module": "Weblogs",
+   "name": "FolderEdit",
+   "url": "",
+   "params": [
+    {
+     "name": "FolderForm",
+     "entity": "Weblogs.FolderForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Weblogs.User"
+   ]
+  },
+  {
+   "qname": "Weblogs.MainMenu",
+   "module": "Weblogs",
+   "name": "MainMenu",
+   "url": "menu",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Weblogs.User"
+   ]
+  },
+  {
+   "qname": "Weblogs.Maintenance",
+   "module": "Weblogs",
+   "name": "Maintenance",
+   "url": "manage/{Weblog/Handle}/maintenance",
+   "params": [
+    {
+     "name": "Weblog",
+     "entity": "Weblogs.Weblog",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Weblogs.User"
+   ]
+  },
+  {
+   "qname": "Weblogs.MemberResign",
+   "module": "Weblogs",
+   "name": "MemberResign",
+   "url": "",
+   "params": [
+    {
+     "name": "Weblog",
+     "entity": "Weblogs.Weblog",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Weblogs.User"
+   ]
+  },
+  {
+   "qname": "Weblogs.Members",
+   "module": "Weblogs",
+   "name": "Members",
+   "url": "manage/{Weblog/Handle}/members",
+   "params": [
+    {
+     "name": "Weblog",
+     "entity": "Weblogs.Weblog",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Weblogs.User"
+   ]
+  },
+  {
+   "qname": "Weblogs.MembersInvite",
+   "module": "Weblogs",
+   "name": "MembersInvite",
+   "url": "",
+   "params": [
+    {
+     "name": "Weblog",
+     "entity": "Weblogs.Weblog",
+     "required": true
+    },
+    {
+     "name": "InviteForm",
+     "entity": "Weblogs.InviteForm",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Weblogs.User"
+   ]
+  },
+  {
+   "qname": "Weblogs.PingTargetEdit",
+   "module": "Weblogs",
+   "name": "PingTargetEdit",
+   "url": "",
+   "params": [
+    {
+     "name": "PingTargetForm",
+     "entity": "Weblogs.PingTargetForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Weblogs.Administrator"
+   ]
+  },
+  {
+   "qname": "Weblogs.PingTargets",
+   "module": "Weblogs",
+   "name": "PingTargets",
+   "url": "admin/ping-targets",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Weblogs.Administrator"
+   ]
+  },
+  {
+   "qname": "Weblogs.Pings",
+   "module": "Weblogs",
+   "name": "Pings",
+   "url": "manage/{Weblog/Handle}/pings",
+   "params": [
+    {
+     "name": "Weblog",
+     "entity": "Weblogs.Weblog",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Weblogs.User"
+   ]
+  },
+  {
+   "qname": "Weblogs.StylesheetEdit",
+   "module": "Weblogs",
+   "name": "StylesheetEdit",
+   "url": "manage/{Weblog/Handle}/stylesheet",
+   "params": [
+    {
+     "name": "Weblog",
+     "entity": "Weblogs.Weblog",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Weblogs.User"
+   ]
+  },
+  {
+   "qname": "Weblogs.TemplateEdit",
+   "module": "Weblogs",
+   "name": "TemplateEdit",
+   "url": "",
+   "params": [
+    {
+     "name": "Weblog",
+     "entity": "Weblogs.Weblog",
+     "required": true
+    },
+    {
+     "name": "TemplateForm",
+     "entity": "Weblogs.TemplateForm",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Weblogs.User"
+   ]
+  },
+  {
+   "qname": "Weblogs.Templates",
+   "module": "Weblogs",
+   "name": "Templates",
+   "url": "manage/{Weblog/Handle}/templates",
+   "params": [
+    {
+     "name": "Weblog",
+     "entity": "Weblogs.Weblog",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Weblogs.User"
+   ]
+  },
+  {
+   "qname": "Weblogs.ThemeEdit",
+   "module": "Weblogs",
+   "name": "ThemeEdit",
+   "url": "manage/{Weblog/Handle}/theme",
+   "params": [
+    {
+     "name": "Weblog",
+     "entity": "Weblogs.Weblog",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Weblogs.User"
+   ]
+  },
+  {
+   "qname": "Weblogs.WeblogCreate",
+   "module": "Weblogs",
+   "name": "WeblogCreate",
+   "url": "create-weblog",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Weblogs.User"
+   ]
+  },
+  {
+   "qname": "Weblogs.WeblogRemove",
+   "module": "Weblogs",
+   "name": "WeblogRemove",
+   "url": "",
+   "params": [
+    {
+     "name": "Weblog",
+     "entity": "Weblogs.Weblog",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Weblogs.User"
+   ]
+  },
+  {
+   "qname": "Weblogs.WeblogSettings",
+   "module": "Weblogs",
+   "name": "WeblogSettings",
+   "url": "manage/{Weblog/Handle}/settings",
+   "params": [
+    {
+     "name": "Weblog",
+     "entity": "Weblogs.Weblog",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Weblogs.User"
+   ]
+  }
+ ],
+ "userRoles": {
+  "Administrator": [
+   "System.Administrator",
+   "System.User",
+   "Platform.User",
+   "Platform.Administrator",
+   "Weblogs.User",
+   "Weblogs.Administrator",
+   "Entries.User",
+   "Entries.Administrator",
+   "Reader.User",
+   "Reader.Administrator",
+   "Planet.Administrator"
+  ],
+  "Guest": [
+   "System.User",
+   "Platform.Guest",
+   "Reader.Guest"
+  ],
+  "Editor": [
+   "System.User",
+   "Platform.User",
+   "Weblogs.User",
+   "Entries.User",
+   "Reader.User"
+  ]
+ },
+ "demoUsers": {},
+ "defaultUrl": "http://localhost:8080"
+}

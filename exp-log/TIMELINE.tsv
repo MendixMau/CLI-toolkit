@@ -81,3 +81,4 @@ start	end	step	note
 2026-12-25T03:53:41Z	2026-12-25T03:58:06Z	Final unhappy pass	28 steps PASS, 0 FAIL
 2026-12-25T03:58:06Z	2026-12-25T04:02:16Z	Wiring sweep	wiring · Platform · 34 of 34 buttons pressed · 0 without effect;wiring · Weblogs · 74 of 74 buttons pressed · 0 without effect;wiring · Entries · 70 of 70 buttons pressed · 0 without effect;wiring · Reader · 54 of 54 buttons pressed · 0 without effect;wiring · Planet · 9 of 9 buttons pressed · 0 without effect;
 2026-12-25T04:02:32Z	2026-12-25T04:07:10Z	T-132 again, release started fresh	PASS (red in the full run on a runtime in use; see judge J-08)
+2026-12-25T04:08:35Z	2026-12-25T04:11:05Z	LOOK capture, fault round	ec2e9ee9

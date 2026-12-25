@@ -1,0 +1,1523 @@
+{
+ "freeze": "a726f3b",
+ "wireframes": "design/wireframes",
+ "tiles": [
+  {
+   "page": "Entries.Categories",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Entries.Categories-harbourAdmin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Entries.Categories",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Entries.Categories-harbourAdmin-p2.jpg",
+   "size": [
+    1564,
+    365
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Entries.CategoryEdit",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Entries.CategoryEdit-harbourAdmin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Entries.CategoryEdit",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Entries.CategoryEdit-harbourAdmin-p2.jpg",
+   "size": [
+    1564,
+    484
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Entries.CategoryRemove",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Entries.CategoryRemove-harbourAdmin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Entries.CategoryRemove",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Entries.CategoryRemove-harbourAdmin-p2.jpg",
+   "size": [
+    1564,
+    411
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Entries.CommentEdit",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Entries.CommentEdit-harbourAdmin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Entries.CommentEdit",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Entries.CommentEdit-harbourAdmin-p2.jpg",
+   "size": [
+    1564,
+    375
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Entries.Comments",
+   "role": "breadAdmin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Entries.Comments-breadAdmin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Entries.Comments",
+   "role": "breadAdmin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Entries.Comments-breadAdmin-p2.jpg",
+   "size": [
+    1564,
+    909
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Entries.Entries",
+   "role": "author",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Entries.Entries-author-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Entries.Entries",
+   "role": "author",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Entries.Entries-author-p2.jpg",
+   "size": [
+    1564,
+    979
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Entries.EntryComments",
+   "role": "breadAdmin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Entries.EntryComments-breadAdmin-p1.jpg",
+   "size": [
+    1224,
+    1200
+   ],
+   "wireframe": false
+  },
+  {
+   "page": "Entries.EntryComments",
+   "role": "breadAdmin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Entries.EntryComments-breadAdmin-p2.jpg",
+   "size": [
+    1224,
+    654
+   ],
+   "wireframe": false
+  },
+  {
+   "page": "Entries.EntryEdit",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Entries.EntryEdit-harbourAdmin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Entries.EntryEdit",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Entries.EntryEdit-harbourAdmin-p2.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Entries.EntryEdit",
+   "role": "limited",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Entries.EntryEdit-limited-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Entries.EntryEdit",
+   "role": "limited",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Entries.EntryEdit-limited-p2.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Entries.MediaFileAdd",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Entries.MediaFileAdd-harbourAdmin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Entries.MediaFileAdd",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Entries.MediaFileAdd-harbourAdmin-p2.jpg",
+   "size": [
+    1564,
+    923
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Entries.MediaFileEdit",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Entries.MediaFileEdit-harbourAdmin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Entries.MediaFileEdit",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Entries.MediaFileEdit-harbourAdmin-p2.jpg",
+   "size": [
+    1564,
+    674
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Entries.MediaFiles",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Entries.MediaFiles-harbourAdmin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Entries.MediaFiles",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Entries.MediaFiles-harbourAdmin-p2.jpg",
+   "size": [
+    1564,
+    992
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Entries.SiteComments",
+   "role": "admin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Entries.SiteComments-admin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Entries.SiteComments",
+   "role": "admin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Entries.SiteComments-admin-p2.jpg",
+   "size": [
+    1564,
+    913
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Planet.PlanetGroupEdit",
+   "role": "admin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Planet.PlanetGroupEdit-admin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Planet.PlanetGroupEdit",
+   "role": "admin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Planet.PlanetGroupEdit-admin-p2.jpg",
+   "size": [
+    1564,
+    761
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Planet.PlanetGroups",
+   "role": "admin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Planet.PlanetGroups-admin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Planet.PlanetGroups",
+   "role": "admin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Planet.PlanetGroups-admin-p2.jpg",
+   "size": [
+    1564,
+    451
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Platform.Activate",
+   "role": "admin",
+   "sameAs": [
+    "harbourAdmin",
+    "author",
+    "limited",
+    "breadAdmin"
+   ],
+   "part": 1,
+   "parts": 1,
+   "file": "Platform.Activate-admin.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Platform.ActivateLink",
+   "role": "admin",
+   "sameAs": [
+    "harbourAdmin",
+    "author",
+    "limited",
+    "breadAdmin"
+   ],
+   "part": 1,
+   "parts": 1,
+   "file": "Platform.ActivateLink-admin.jpg",
+   "size": [
+    1224,
+    1173
+   ],
+   "wireframe": false
+  },
+  {
+   "page": "Platform.Profile",
+   "role": "admin",
+   "sameAs": [
+    "harbourAdmin",
+    "author",
+    "limited",
+    "breadAdmin"
+   ],
+   "part": 1,
+   "parts": 2,
+   "file": "Platform.Profile-admin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Platform.Profile",
+   "role": "admin",
+   "sameAs": [
+    "harbourAdmin",
+    "author",
+    "limited",
+    "breadAdmin"
+   ],
+   "part": 2,
+   "parts": 2,
+   "file": "Platform.Profile-admin-p2.jpg",
+   "size": [
+    1564,
+    529
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Platform.Register",
+   "role": "admin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Platform.Register-admin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Platform.Register",
+   "role": "admin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Platform.Register-admin-p2.jpg",
+   "size": [
+    1564,
+    635
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Platform.Register",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Platform.Register-harbourAdmin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Platform.Register",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Platform.Register-harbourAdmin-p2.jpg",
+   "size": [
+    1564,
+    635
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Platform.Register",
+   "role": "author",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Platform.Register-author-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Platform.Register",
+   "role": "author",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Platform.Register-author-p2.jpg",
+   "size": [
+    1564,
+    635
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Platform.Register",
+   "role": "limited",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Platform.Register-limited-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Platform.Register",
+   "role": "limited",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Platform.Register-limited-p2.jpg",
+   "size": [
+    1564,
+    635
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Platform.Register",
+   "role": "breadAdmin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Platform.Register-breadAdmin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Platform.Register",
+   "role": "breadAdmin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Platform.Register-breadAdmin-p2.jpg",
+   "size": [
+    1564,
+    635
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Platform.SiteSettings_Edit",
+   "role": "admin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Platform.SiteSettings_Edit-admin-p1.jpg",
+   "size": [
+    1224,
+    1200
+   ],
+   "wireframe": false
+  },
+  {
+   "page": "Platform.SiteSettings_Edit",
+   "role": "admin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Platform.SiteSettings_Edit-admin-p2.jpg",
+   "size": [
+    1224,
+    1200
+   ],
+   "wireframe": false
+  },
+  {
+   "page": "Platform.UserAdmin",
+   "role": "admin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Platform.UserAdmin-admin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Platform.UserAdmin",
+   "role": "admin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Platform.UserAdmin-admin-p2.jpg",
+   "size": [
+    1564,
+    868
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Platform.UserEdit",
+   "role": "admin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Platform.UserEdit-admin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Platform.UserEdit",
+   "role": "admin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Platform.UserEdit-admin-p2.jpg",
+   "size": [
+    1564,
+    1006
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Platform.Welcome",
+   "role": "admin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 1,
+   "file": "Platform.Welcome-admin.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Platform.Welcome",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 1,
+   "file": "Platform.Welcome-harbourAdmin.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Platform.Welcome",
+   "role": "author",
+   "sameAs": [],
+   "part": 1,
+   "parts": 1,
+   "file": "Platform.Welcome-author.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Platform.Welcome",
+   "role": "limited",
+   "sameAs": [],
+   "part": 1,
+   "parts": 1,
+   "file": "Platform.Welcome-limited.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Platform.Welcome",
+   "role": "breadAdmin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 1,
+   "file": "Platform.Welcome-breadAdmin.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Platform.WouldBeSent_Overview",
+   "role": "admin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 1,
+   "file": "Platform.WouldBeSent_Overview-admin.jpg",
+   "size": [
+    1224,
+    1194
+   ],
+   "wireframe": false
+  },
+  {
+   "page": "Reader.CategoryView",
+   "role": "author",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Reader.CategoryView-author-p1.jpg",
+   "size": [
+    1224,
+    1200
+   ],
+   "wireframe": false
+  },
+  {
+   "page": "Reader.CategoryView",
+   "role": "author",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Reader.CategoryView-author-p2.jpg",
+   "size": [
+    1224,
+    675
+   ],
+   "wireframe": false
+  },
+  {
+   "page": "Reader.EntryView",
+   "role": "author",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Reader.EntryView-author-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Reader.EntryView",
+   "role": "author",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Reader.EntryView-author-p2.jpg",
+   "size": [
+    1564,
+    980
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Reader.Home",
+   "role": "admin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Reader.Home-admin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Reader.Home",
+   "role": "admin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Reader.Home-admin-p2.jpg",
+   "size": [
+    1564,
+    926
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Reader.Home",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Reader.Home-harbourAdmin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Reader.Home",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Reader.Home-harbourAdmin-p2.jpg",
+   "size": [
+    1564,
+    926
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Reader.Home",
+   "role": "author",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Reader.Home-author-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Reader.Home",
+   "role": "author",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Reader.Home-author-p2.jpg",
+   "size": [
+    1564,
+    926
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Reader.Home",
+   "role": "limited",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Reader.Home-limited-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Reader.Home",
+   "role": "limited",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Reader.Home-limited-p2.jpg",
+   "size": [
+    1564,
+    926
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Reader.Home",
+   "role": "breadAdmin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Reader.Home-breadAdmin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Reader.Home",
+   "role": "breadAdmin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Reader.Home-breadAdmin-p2.jpg",
+   "size": [
+    1564,
+    926
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Reader.ScheduledTasks",
+   "role": "admin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Reader.ScheduledTasks-admin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Reader.ScheduledTasks",
+   "role": "admin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Reader.ScheduledTasks-admin-p2.jpg",
+   "size": [
+    1564,
+    360
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Reader.SearchResults",
+   "role": "author",
+   "sameAs": [],
+   "part": 1,
+   "parts": 1,
+   "file": "Reader.SearchResults-author.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Reader.TagView",
+   "role": "author",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Reader.TagView-author-p1.jpg",
+   "size": [
+    1224,
+    1200
+   ],
+   "wireframe": false
+  },
+  {
+   "page": "Reader.TagView",
+   "role": "author",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Reader.TagView-author-p2.jpg",
+   "size": [
+    1224,
+    712
+   ],
+   "wireframe": false
+  },
+  {
+   "page": "Reader.WeblogHome",
+   "role": "author",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Reader.WeblogHome-author-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Reader.WeblogHome",
+   "role": "author",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Reader.WeblogHome-author-p2.jpg",
+   "size": [
+    1564,
+    819
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.BookmarkEdit",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Weblogs.BookmarkEdit-harbourAdmin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.BookmarkEdit",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Weblogs.BookmarkEdit-harbourAdmin-p2.jpg",
+   "size": [
+    1564,
+    592
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.Bookmarks",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Weblogs.Bookmarks-harbourAdmin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.Bookmarks",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Weblogs.Bookmarks-harbourAdmin-p2.jpg",
+   "size": [
+    1564,
+    951
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.BookmarksImport",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Weblogs.BookmarksImport-harbourAdmin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.BookmarksImport",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Weblogs.BookmarksImport-harbourAdmin-p2.jpg",
+   "size": [
+    1564,
+    416
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.FolderEdit",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Weblogs.FolderEdit-harbourAdmin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.FolderEdit",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Weblogs.FolderEdit-harbourAdmin-p2.jpg",
+   "size": [
+    1564,
+    375
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.MainMenu",
+   "role": "admin",
+   "sameAs": [
+    "harbourAdmin",
+    "author",
+    "limited",
+    "breadAdmin"
+   ],
+   "part": 1,
+   "parts": 1,
+   "file": "Weblogs.MainMenu-admin.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.Maintenance",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Weblogs.Maintenance-harbourAdmin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.Maintenance",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Weblogs.Maintenance-harbourAdmin-p2.jpg",
+   "size": [
+    1564,
+    288
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.MemberResign",
+   "role": "author",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Weblogs.MemberResign-author-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.MemberResign",
+   "role": "author",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Weblogs.MemberResign-author-p2.jpg",
+   "size": [
+    1564,
+    321
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.Members",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Weblogs.Members-harbourAdmin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.Members",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Weblogs.Members-harbourAdmin-p2.jpg",
+   "size": [
+    1564,
+    503
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.MembersInvite",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Weblogs.MembersInvite-harbourAdmin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.MembersInvite",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Weblogs.MembersInvite-harbourAdmin-p2.jpg",
+   "size": [
+    1564,
+    641
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.PingTargetEdit",
+   "role": "admin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Weblogs.PingTargetEdit-admin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.PingTargetEdit",
+   "role": "admin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Weblogs.PingTargetEdit-admin-p2.jpg",
+   "size": [
+    1564,
+    430
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.PingTargets",
+   "role": "admin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Weblogs.PingTargets-admin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.PingTargets",
+   "role": "admin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Weblogs.PingTargets-admin-p2.jpg",
+   "size": [
+    1564,
+    450
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.Pings",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Weblogs.Pings-harbourAdmin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.Pings",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Weblogs.Pings-harbourAdmin-p2.jpg",
+   "size": [
+    1564,
+    534
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.StylesheetEdit",
+   "role": "breadAdmin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Weblogs.StylesheetEdit-breadAdmin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.StylesheetEdit",
+   "role": "breadAdmin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Weblogs.StylesheetEdit-breadAdmin-p2.jpg",
+   "size": [
+    1564,
+    772
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.TemplateEdit",
+   "role": "breadAdmin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Weblogs.TemplateEdit-breadAdmin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.TemplateEdit",
+   "role": "breadAdmin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Weblogs.TemplateEdit-breadAdmin-p2.jpg",
+   "size": [
+    1564,
+    968
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.Templates",
+   "role": "breadAdmin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Weblogs.Templates-breadAdmin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.Templates",
+   "role": "breadAdmin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Weblogs.Templates-breadAdmin-p2.jpg",
+   "size": [
+    1564,
+    795
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.ThemeEdit",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Weblogs.ThemeEdit-harbourAdmin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.ThemeEdit",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Weblogs.ThemeEdit-harbourAdmin-p2.jpg",
+   "size": [
+    1564,
+    816
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.WeblogCreate",
+   "role": "admin",
+   "sameAs": [
+    "harbourAdmin",
+    "author",
+    "limited",
+    "breadAdmin"
+   ],
+   "part": 1,
+   "parts": 2,
+   "file": "Weblogs.WeblogCreate-admin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.WeblogCreate",
+   "role": "admin",
+   "sameAs": [
+    "harbourAdmin",
+    "author",
+    "limited",
+    "breadAdmin"
+   ],
+   "part": 2,
+   "parts": 2,
+   "file": "Weblogs.WeblogCreate-admin-p2.jpg",
+   "size": [
+    1564,
+    417
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.WeblogRemove",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Weblogs.WeblogRemove-harbourAdmin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.WeblogRemove",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Weblogs.WeblogRemove-harbourAdmin-p2.jpg",
+   "size": [
+    1564,
+    321
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.WeblogSettings",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Weblogs.WeblogSettings-harbourAdmin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Weblogs.WeblogSettings",
+   "role": "harbourAdmin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Weblogs.WeblogSettings-harbourAdmin-p2.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  }
+ ]
+}
