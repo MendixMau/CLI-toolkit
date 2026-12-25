@@ -12,3 +12,9 @@ start	end	step	note
 2026-12-25T21:38:00Z	2026-12-25T22:37:11Z	journeys, runs 1 and 2	first run 24 PASS 8 FAIL 2 SKIPPED (test side); second run 43 PASS, 2 FAIL, stopped by hand before T-15, T-17, T-21 finished
 2026-12-25T22:12:00Z	2026-12-25T22:37:11Z	review: logic against the spec	independent reader: 4 defects, all fixed (wrong value type in one event stays open)
 2026-12-25T22:18:00Z	2026-12-25T22:37:11Z	fixes f07 to f10	review fixes, refresh, page addresses, dates
+2026-12-25T22:42:00Z	2026-12-25T23:43:29Z	prototype look	independent reviewer: 5 P1, 18 P2 on the drawings; second look 0 P1, 8 P2 open on the drawings
+2026-12-25T22:20:00Z	2026-12-25T23:43:29Z	journeys, run 3 (17 journeys, 3 lanes)	45 PASS, 2 FAIL, both on the test side (inspector's three a day, step time limit)
+2026-12-25T22:48:00Z	2026-12-25T23:43:29Z	module looks Core, Inspections, Oversight, sign-in	2 independent reviewers, 40 of 40 pages; first look 0 P1, 10 P2; closing look 0 P1, 0 P2
+2026-12-25T23:16:00Z	2026-12-25T23:43:29Z	module-close run, all	22 of 22 planned proofs ran, 21 PASS, T-09 FAIL on the test side; T-22 proves the run contract from a clean copy
+2026-12-25T23:33:00Z	2026-12-25T23:43:29Z	smoke run and T-13 alone	16 PASS, T-13 FAIL (time limit of a step), then T-13 3 PASS
+2026-12-25T23:40:00Z	2026-12-25T23:43:29Z	release build	mendix-gate build release: PASS, package starts in production mode

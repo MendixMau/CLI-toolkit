@@ -24,3 +24,6 @@ time	row	gate	result	seconds
 2026-12-25 23:04:17	f13-look-fixes	check	PASS	5
 2026-12-25 23:15:49	Inspections	build	PASS	66
 2026-12-25 23:33:28	f14-polish	check	PASS	5
+2026-12-25 23:39:53	release	build	PASS	70
+2026-12-25 23:39:56	release	release-strip	PASS	0
+2026-12-25 23:40:18	release	package-start	PASS	22
