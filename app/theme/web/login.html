@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8" />
+        <title>Sign in</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+
+        {{themecss}} {{appicons}} {{manifest}} {{startupimages}}
+    </head>
+
+    <body class="fw-login">
+        <a class="fw-login-brand" href="/p/home">Fernwater</a>
+        <main class="fw-login-card">
+            <h1 id="loginHeader">Sign in</h1>
+            <form id="loginForm" class="loginpage-form" autocomplete="on">
+                <div id="loginMessage" class="alert alert-danger" role="alert"></div>
+                <div class="form-group">
+                    <label class="control-label" id="usernameLabel" for="usernameInput">User name</label>
+                    <input id="usernameInput" class="form-control" type="text" autocorrect="off" autocapitalize="none" autocomplete="username" />
+                </div>
+                <div class="form-group">
+                    <label class="control-label" id="passwordLabel" for="passwordInput">Password</label>
+                    <input id="passwordInput" class="form-control" type="password" autocorrect="off" autocapitalize="none" autocomplete="current-password" />
+                    <span id="passwordToggle" hidden></span>
+                </div>
+                <button id="loginButton" type="submit" class="btn btn-primary">Sign in</button>
+            </form>
+            <p><a href="/p/home">Back to the public home</a> <a href="/p/register">Register</a> <a href="/p/activate">Enter an activation code</a></p>
+        </main>
+
+        <script src="js/alive.js?{{cachebust}}" data-login="1"></script>
+        <script src="js/login_i18n.js?{{cachebust}}"></script>
+        <script src="js/login.js?{{cachebust}}"></script>
+        <script src="js/toggle-password.js?{{cachebust}}"></script>
+    </body>
+</html>
