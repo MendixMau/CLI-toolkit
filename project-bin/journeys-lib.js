@@ -13,7 +13,8 @@ const TAG = process.env.JOURNEY_TAG ? '-' + process.env.JOURNEY_TAG : '';
 const STATE = path.join(__dirname, 'state' + TAG + '.json');
 const RESULTS = path.join(__dirname, 'results-steps' + TAG + '.jsonl');
 // Stage 6 proof (kit round 2): bin/gate-check.sh <root> 6 reads tests/results.jsonl. One line per step:
-// {t, run, id, status, ...}. id = the TEST-PLAN id (T-<n>), which is the `row` of step(); status = PASS or FAIL;
+// {t, run, id, status, ...}. id = the TEST-PLAN id (T-<n>), which is the `row` of step(); status = PASS or FAIL,
+// or SKIPPED with cascade (record(), below);
 // run = one value per process start, so the gate reads only the newest run of each test.
 const RESULTS_JSONL = path.join(ROOT, 'tests', 'results.jsonl');
 const RUN_ID = new Date().toISOString();
@@ -372,14 +373,22 @@ function logOfError(id) {
   }
   return null;
 }
+// Cascade: after the first FAIL of a journey, a later FAIL of the same journey is recorded SKIPPED with cascade: '<id>/<first
+// red step>'. The step did run (a step that stands on its own still reads PASS) and its defect is kept, but one fault gives one
+// FAIL, not one per step behind it and a crash on top. SKIPPED is no pass for any gate: fix the first red, run the id again.
+const firstRed = new Map();   // test id -> '<id>/<step>'
 function record(r) {
   const t = new Date().toISOString();
   const id = r.result === 'FAIL' ? r.errorId || errorIdIn(r.defect) : '', hit = id && logOfError(id);
   if (id) r = { ...r, errorId: id, ...(hit ? { errorLog: hit.text } : {}) };
+  if (r.row !== undefined && r.result === 'FAIL') {
+    const k = String(r.row);
+    if (firstRed.has(k)) r = { ...r, result: 'SKIPPED', cascade: firstRed.get(k) }; else firstRed.set(k, k + '/' + (r.step || r.scenario || 'step'));
+  }
   fs.appendFileSync(RESULTS, JSON.stringify({ t, ...r }) + '\n');
   if (r.row !== undefined && r.result !== undefined) {   // a step result: feeds the Stage 6 gate
     fs.mkdirSync(path.dirname(RESULTS_JSONL), { recursive: true });
-    fs.appendFileSync(RESULTS_JSONL, JSON.stringify({ t, run: RUN_ID, id: String(r.row), status: r.result, scenario: r.scenario, step: r.step }) + '\n');
+    fs.appendFileSync(RESULTS_JSONL, JSON.stringify({ t, run: RUN_ID, id: String(r.row), status: r.result, scenario: r.scenario, step: r.step, ...(r.cascade ? { cascade: r.cascade } : {}) }) + '\n');
   }
   console.log(JSON.stringify(r));
   if (hit) console.log(`  Error ID ${id} in ${hit.file}:\n    ` + hit.text.replace(/\n/g, '\n    '));

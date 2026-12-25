@@ -4,6 +4,7 @@
 //   node bin/journeys-run.js [--row <id>] [--why "<reason>"] [--lanes N|auto] [--budget 5] [--restore seed | --no-restore]
 //                            [--plan] [--file tests/journeys.js] [ids...]     --row and --why: for bin/test-guard.js (its header)
 //
+//   node bin/journeys-run.js --smoke [ids...]   after a fix: the plan's smoke set plus the ids that were red or that the fix touches
 //   node bin/journeys-run.js --module <M>|all [--lanes N]   the module-close run: every proof docs/progress/TEST-PLAN.md plans
 //
 // --module reads the plan, not the journeys file, for what is owed: each row whose Module cell names <M> (`all`: every
@@ -16,6 +17,19 @@
 // green). It appends {t, run, module_run, planned, ran, not_run} to tests/results.jsonl; bin/lib/obligation-check.sh
 // (journeys) reads it when the plan has a Kind column. Once per module close; after a red, run the red and the NOT RUN
 // ids alone (`node bin/journeys-run.js T-07 T-12`; a planned Run command runs by its id too): the obligation adds them up.
+//
+// --smoke reads one line of the plan, `Smoke set: T-01, T-12, T-31`: the few journeys (about 3 minutes) that show the app still
+// starts, signs in and does its main thing. The full run stays at module close and release.
+// Before any run (not --plan), each REFUSED with exit 2 unless --why "<reason>" is given, and named with its remedy:
+//   a test id that two rows of the plan carry, when this run needs it (--plan says it too);
+//   another run of this project on the same app address (a lock in the OS temp dir; a dead run does not hold it);
+//   seed data that is not what the plan declares: `Seed counts: orders 10, actions 10, users 5+` in the plan (N exact, N+ at
+//   least), measured by the journeys file: module.exports = { T, TAGS, SEED }, SEED = async () => ({ orders: 10, ... }).
+//   With --no-restore a difference is a warning: you chose the data as it is.
+// A journey that a red one makes pointless is not started: TAGS['T-05'] = { after: 'T-03' } runs T-05 behind T-03 in the same
+// line (T-03 is added when only T-05 was asked for); so does the plan's optional column `Needs` (T-05's cell: T-03), also for a
+// row with a Run command; T-03 red = T-05 `SKIPPED (cascade of T-03/<step>)`. Inside one journey
+// tests/lib.js record() does the same for the steps. SKIPPED counts as neither PASS nor FAIL: the proof is still owed.
 //
 // The journeys file exports its journeys and what each one touches (skills/parallel-journeys.md):
 //   module.exports = { T, TAGS };                 T['T-03'] = async () => { ... }   (guard its own main: require.main === module)
@@ -45,7 +59,7 @@ const CAP = Number(process.env.SESSION_CAP || 6);
 const DEFAULT_MS = 60000;
 
 function parseArgs(argv) {
-  const o = { lanes: 'auto', budget: Number(process.env.SESSION_BUDGET || 5), restore: 'seed', plan: false, module: '', file: path.join(ROOT, 'tests/journeys.js'), ids: [] };
+  const o = { lanes: 'auto', budget: Number(process.env.SESSION_BUDGET || 5), restore: 'seed', plan: false, smoke: false, module: '', file: path.join(ROOT, 'tests/journeys.js'), ids: [] };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--lanes') o.lanes = argv[++i];
@@ -53,12 +67,14 @@ function parseArgs(argv) {
     else if (a === '--restore') o.restore = argv[++i];
     else if (a === '--no-restore') o.restore = '';
     else if (a === '--plan') o.plan = true;
+    else if (a === '--smoke') o.smoke = true;
     else if (a === '--module') { o.module = argv[++i] || ''; if (!o.module || o.module.startsWith('--')) throw new Error('--module needs a module name or all'); }
     else if (a === '--row' || a === '--why') { o[a.slice(2)] = argv[++i] || ''; if (!o[a.slice(2)] || o[a.slice(2)].startsWith('--')) throw new Error(a + ' needs a value'); }
     else if (a === '--file') o.file = path.resolve(argv[++i]);
     else if (a.startsWith('--')) throw new Error('unknown option ' + a);
     else o.ids.push(a);
   }
+  if (o.module && o.smoke) throw new Error('--module already runs every proof of the module: pass --module or --smoke, not both');
   if (o.module && o.ids.length) throw new Error('--module takes its ids from TEST-PLAN.md: pass --module or ids, not both');
   return o;
 }
@@ -87,14 +103,38 @@ function pack(groups, ids, w, n) {
   return lanes.filter(l => l.groups.length).map(l => ({ ids: l.groups.sort((a, b) => a.first - b.first).flatMap(g => g.ids), ms: l.ms }));
 }
 function plan(ids, tags, ms, n) {
-  const w = id => ms[id] || DEFAULT_MS;
-  const keys = id => { const t = tags[id] || {}; return [...(t.touches || []), ...(t.lane ? ['lane:' + t.lane] : [])]; };
+  const w = id => ms[id] || DEFAULT_MS, before = id => afterOf(tags, id).filter(x => ids.includes(x));
+  const leads = new Set(ids.flatMap(before));   // a journey and the ones after it share a key, so one line, in this order
+  const keys = id => { const t = tags[id] || {}; return [...(t.touches || []), ...(t.lane ? ['lane:' + t.lane] : []), ...before(id).map(x => 'after:' + x), ...(leads.has(id) ? ['after:' + id] : [])]; };
   const untagged = ids.filter(id => !tags[id]);
-  const p1 = ids.filter(id => tags[id] && !tags[id].serial), p2 = ids.filter(id => !tags[id] || tags[id].serial);
+  const last = id => !tags[id] || tags[id].serial || before(id).some(last);   // behind a tail journey = in the tail
+  const p1 = ids.filter(id => !last(id)), p2 = ids.filter(last);
   const lanes = pack(group(p1, tags, keys), ids, w, n);
-  const g2 = untagged.length ? (p2.length ? [p2] : []) : group(p2, tags, id => (keys(id).length ? keys(id) : ['@tail']));
+  const g2 = untagged.length ? (p2.length ? [p2] : []) : group(p2, tags, id => { const t = tags[id] || {}; return t.lane || (t.touches || []).length ? keys(id) : ['@tail', ...keys(id)]; });
   const tail = pack(g2, ids, w, n);
   return { lanes, tail, untagged, tailMs: Math.max(0, ...tail.map(l => l.ms)) };
+}
+
+// TAGS[id].after, as a list. inOrder: ids with the journeys they come after put in front of them (added when missing), or
+// {error} for an unknown id or a circle. Without any `after` the ids come back as they were.
+let NEEDS = {};   // the plan's Needs column, {id: [journey ids]}; apart from TAGS, so that an untagged journey stays untagged
+const afterOf = (tags, id) => [...new Set([].concat((tags[id] || {}).after || [], NEEDS[id] || []))];
+function readNeeds(rows, T) {   // a word that is no journey is named and left out: an older plan may use the column for prose
+  NEEDS = {}; const odd = [];
+  for (const r of rows) for (const x of r.needs || []) { if (x === r.id) continue; if (typeof T[x] === 'function') (NEEDS[r.id] = NEEDS[r.id] || []).push(x); else odd.push(`${x} (${r.id})`); }
+  if (odd.length && !readNeeds.said) { readNeeds.said = true; console.log(`journeys-run: WARN the plan's Needs column names what is no journey, left out: ${odd.join(', ')}`); }
+}
+function inOrder(ids, tags, known) {
+  const out = [], open = new Set(); let error = '';
+  const put = id => {
+    if (out.includes(id) || error) return;
+    if (open.has(id)) { error = `after / Needs goes in a circle through ${id}`; return; }
+    open.add(id);
+    for (const x of afterOf(tags, id)) { if (known(x)) put(x); else error = error || `TAGS['${id}'].after names ${x}, which is no journey`; }
+    out.push(id);
+  };
+  ids.forEach(put);
+  return error ? { error } : { ids: out };
 }
 
 function autoLanes(budget, groups) {
@@ -180,20 +220,57 @@ function planRows(text) {
   for (const ln of (text || '').split(/\r?\n/)) {
     if (!/^\s*\|/.test(ln)) { h = null; continue; }
     const c = ln.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/).map(x => x.trim().replace(/\\\|/g, '|'));
-    if (!h) { const l = c.map(x => bare(x).toLowerCase()), m = l.findIndex(x => x === 'module' || x === 'modules'); h = { m, id: Math.max(0, l.indexOf('id')), k: l.indexOf('kind'), r: l.indexOf('run') }; continue; }
+    if (!h) { const l = c.map(x => bare(x).toLowerCase()), m = l.findIndex(x => x === 'module' || x === 'modules'); h = { m, id: Math.max(0, l.indexOf('id')), k: l.indexOf('kind'), r: l.indexOf('run'), n: l.indexOf('needs') }; continue; }
     if (h.m < 0 || c.every(x => /^:?-+:?$/.test(x))) continue;   // the separator is dashes in EVERY cell: a stub row's Module cell is `-`
     // Only with a Kind column is Run a command: an older plan's own "Run" column (a date, a result) is never executed.
     // Its cell loses its wrapping backticks and nothing else (`bash tests/lock-*` ends on a glob).
     const run = h.k >= 0 && h.r >= 0 ? (c[h.r] || '').replace(/^(`+)([\s\S]*)\1$/, '$2').trim() : '', id = bare(c[h.id] || '');
     if (id) rows.push({ id, modules: (c[h.m] || '').split(/[\s,;/]+/).map(x => x.replace(/[`*]/g, '')).filter(Boolean),
-      kind: ((h.k >= 0 && bare(c[h.k] || '').replace(/^[-–—]$/, '')) || 'journey').toLowerCase(), run: /^[-–—]?$/.test(run) ? '' : run });
+      kind: ((h.k >= 0 && bare(c[h.k] || '').replace(/^[-–—]$/, '')) || 'journey').toLowerCase(), run: /^[-–—]?$/.test(run) ? '' : run,
+      ...(h.n >= 0 ? { needs: (c[h.n] || '').split(/[\s,;]+/).map(bare).filter(x => x && !/^[-–—]$/.test(x)) } : {}) });
   }
   return rows;
 }
 
+// The plan's own settings for a run: `Smoke set: T-01, T-02` and `Seed counts: orders 10, users 5+`, each on a line of its own.
+function planLine(text, label) { const m = new RegExp('^[ \\t>*-]*' + label + '[ \\t*]*:[ \\t*]*(.+)$', 'im').exec(text || ''); return m ? m[1].replace(/[`*]/g, '').trim() : ''; }
+const smokeSet = text => planLine(text, 'Smoke set').split(/[\s,;]+/).map(x => x.replace(/[.]$/, '')).filter(Boolean);
+function seedCounts(text) {   // [{name, n, min}]; a part that is no "<name> <number>" comes back in bad
+  const out = [], bad = [];
+  for (const p of planLine(text, 'Seed counts').split(/[,;]/).map(x => x.trim().replace(/[.]$/, '')).filter(Boolean)) { const m = /^(.+?)\s+(\d+)(\+?)$/.exec(p); if (m) out.push({ name: m[1], n: Number(m[2]), min: !!m[3] }); else bad.push(p); }
+  return { out, bad };
+}
+function seedFaults(want, got) {
+  return want.filter(w => { const n = Number((got || {})[w.name]); return !(w.min ? n >= w.n : n === w.n); })
+    .map(w => `${w.name}: ${(got || {})[w.name] === undefined ? 'not measured by SEED' : got[w.name]}, the plan says ${w.n}${w.min ? ' or more' : ''}`);
+}
+const twice = rows => [...new Set(rows.map(r => r.id).filter((id, i, a) => a.indexOf(id) !== i))];
+// One way out of every refusal: --why, which is printed and kept in tests/results-steps.jsonl. true = go on.
+function overrule(o, what) {
+  if (!o.why) { console.error('journeys-run: REFUSED: ' + what + '\n  nothing ran. --why "<reason>" runs it anyway and is written down.'); return false; }
+  console.log(`journeys-run: overruled (--why ${o.why}): ${what}`);
+  const L = o.plan ? null : harness(); if (L) L.record({ note: 'journeys-run overruled: ' + what.split('\n')[0], why: o.why });
+  return true;
+}
+const dupText = d => `${d.join(', ')}: more than one row of the test plan has this id, so one of the two proofs never counts. Give each proof its own id (one test for two modules is one row: \`Packing, Approval\`)`;
+// One run at a time per project and app address: two runs share sessions and data, and each turns the other red. A run that a
+// planned Run command starts belongs to the run that called it.
+function runLock(o, L) {
+  if (process.env.MXTK_TEST_GUARD_PARENT || runLock.file) return true;
+  let G; try { G = require(path.join(__dirname, 'test-guard.js')); } catch (e) { G = {}; }
+  if (!G.takeLock) { console.log('journeys-run: no run lock: bin/test-guard.js is missing or older (the toolkit\'s bin/sync-project.sh installs it)'); return true; }
+  const key = require('crypto').createHash('sha1').update(ROOT + '|' + (L.BASE || '')).digest('hex').slice(0, 12), f = path.join(os.tmpdir(), `mxtk-journeys-${key}.lock`);
+  const holder = G.takeLock(process.pid, f);
+  if (holder) return overrule(o, `another journeys run of this project is going on ${L.BASE || 'this app'} (pid ${holder > 0 ? holder : '?'}). Wait for it to end; if that process is no test run, delete ${f}`);
+  runLock.file = f; process.on('exit', () => G.freeLock(process.pid, f));
+  return true;
+}
+
 // docs/progress/TEST-PLAN.md, else a plan with test rows at one of the two paths used before 2026-12-23 (the rule of the
 // toolkit's bin/lib/test-plan.sh, with planRows as the test for rows). '' = none.
-function planPath() {
+let planAt;   // asked several times a run, said once
+function planPath() { return planAt === undefined ? (planAt = findPlan()) : planAt; }
+function findPlan() {
   const now = 'docs/progress/TEST-PLAN.md'; if (fs.existsSync(path.join(ROOT, now))) return path.join(ROOT, now);
   const old = ['architecture/test-plan.md', 'docs/test-plan.md'].find(p => fs.existsSync(path.join(ROOT, p)) && planRows(fs.readFileSync(path.join(ROOT, p), 'utf8')).length);
   if (!old) return '';
@@ -206,8 +283,10 @@ async function moduleRun(o) {
   const planFile = planPath();
   if (!planFile) { console.error('journeys-run: no docs/progress/TEST-PLAN.md: --module runs what the plan names'); return 2; }
   const all = o.module.toLowerCase() === 'all';
-  const rows = planRows(fs.readFileSync(planFile, 'utf8')).filter((r, i, a) => (all || r.modules.some(m => m.toLowerCase() === o.module.toLowerCase())) && a.findIndex(x => x.id === r.id) === i);
+  const owed = planRows(fs.readFileSync(planFile, 'utf8')).filter(r => all || r.modules.some(m => m.toLowerCase() === o.module.toLowerCase()));
+  const rows = owed.filter((r, i, a) => a.findIndex(x => x.id === r.id) === i), dup = twice(owed);
   if (!rows.length) { console.error(`journeys-run: no TEST-PLAN.md row names ${all ? 'a module' : 'module ' + o.module} (a table with a Module column)`); return 2; }
+  if (dup.length && !overrule(o, dupText(dup))) return 2;
   return runProofs(o, rows, all ? 'all' : o.module);
 }
 
@@ -228,23 +307,38 @@ function askGuard(o, names, module) {
   return log;
 }
 
+// The step lines of this process's run so far, and the first red step behind a journey: its own FAIL, or the one it was skipped for.
+function runLines(L, since) {
+  let ls = []; try { ls = fs.readFileSync(path.join(ROOT, 'tests/results.jsonl'), 'utf8').split('\n'); } catch (e) { /* none yet */ }
+  return ls.flatMap(l => { let r; try { r = JSON.parse(l); } catch (e) { return []; } return (L.RUN_ID ? r.run === L.RUN_ID : r.t >= since) ? [r] : []; });
+}
+function cascadeFrom(lines, id) {
+  const r = lines.find(x => x.id === id && (x.status === 'FAIL' || x.status === 'SKIPPED')); return r ? (r.status === 'FAIL' ? id + '/' + r.step : r.cascade) : '';
+}
+
 // Runs planned rows, journeys first. module: the name its module_run line and headline carry; '' = a re-run of some ids.
 async function runProofs(o, rows, module) {
   const T = loadJourneys(o, true); if (!T) return 2;
   const why = {};
   const js = rows.filter(r => !r.run && typeof T.T[r.id] === 'function'), cmds = rows.filter(r => r.run);
   for (const r of rows) if (!r.run && !js.includes(r)) why[r.id] = 'no journey of that id in ' + path.relative(ROOT, o.file) + ' and no command in its Run cell';
+  const pf = planPath(); readNeeds(planRows(pf ? fs.readFileSync(pf, 'utf8') : ''), T.T);
+  const walk = [...new Set([...js.map(r => r.id), ...cmds.flatMap(r => NEEDS[r.id] || [])])];   // main() adds what these need in turn
   if (o.plan) {
-    let rc = 0; if (js.length) rc = await main({ ...o, full: module === 'all', module: '', ids: js.map(r => r.id) });
+    let rc = 0; if (walk.length) rc = await main({ ...o, full: module === 'all', module: '', ids: walk });
     cmds.forEach(r => console.log(`then ${r.id} (${r.kind}): ${r.run}`));
     for (const id of Object.keys(why)) console.log(`NOT RUNNABLE ${id}: ${why[id]}`);
     return rc || (Object.keys(why).length ? 1 : 0);
   }
   const L = harness(); if (!L) { console.error('journeys-run: no tests/lib.js (bin/init-project.sh installs it)'); return 2; }
+  if (!runLock(o, L)) return 2;
   const logRun = askGuard(o, rows.map(r => r.id), module); if (!logRun) return 2;
   let couldNot = 0; const since = new Date().toISOString();
-  if (js.length) { const rc = await main({ ...o, full: module === 'all', module: '', ids: js.map(r => r.id) }); if (rc === 2) { couldNot = 1; js.forEach(r => { why[r.id] = 'the journeys could not run (above)'; }); } }
+  if (walk.length) { const rc = await main({ ...o, full: module === 'all', module: '', ids: walk }); if (rc === 2) { couldNot = 1; [...js, ...cmds.filter(r => NEEDS[r.id])].forEach(r => { why[r.id] = 'the journeys could not run (above)'; }); } }
   for (const r of cmds) {   // after the journeys and their sign-out: a restart proof ends every session
+    if (why[r.id]) continue;
+    const lines = NEEDS[r.id] ? runLines(L, since) : [], up = (NEEDS[r.id] || []).map(id => cascadeFrom(lines, id)).find(Boolean);
+    if (up) { L.record({ row: r.id, scenario: r.kind, step: 'not started', result: 'SKIPPED', cascade: up }); continue; }
     const t = Date.now();
     console.log(`journeys-run: ${r.id} (${r.kind}): ${r.run}`);
     const x = cp.spawnSync(process.env.MXTK_BASH || 'bash', ['-c', r.run], { cwd: ROOT, env: { ...process.env, MXTK_TEST_GUARD_PARENT: '1' }, encoding: 'utf8', timeout: Number(process.env.JOURNEY_TIMEOUT_MS || 900000), maxBuffer: 64 * 1024 * 1024 });
@@ -255,21 +349,22 @@ async function runProofs(o, rows, module) {
     L.record({ note: 'proof-time', id: r.id, kind: r.kind, ms: Date.now() - t });
   }
   // What ran is what left a step line in this process's run: a journey that recorded no step proved nothing.
-  const file = path.join(ROOT, 'tests/results.jsonl'), seen = {};
-  for (const ln of (fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '').split('\n')) {
-    let x; try { x = JSON.parse(ln); } catch (e) { continue; }
-    if ((L.RUN_ID ? x.run === L.RUN_ID : x.t >= since) && /^(PASS|FAIL)$/.test(x.status)) seen[x.id] = seen[x.id] === 'FAIL' ? 'FAIL' : x.status;
-  }
+  const file = path.join(ROOT, 'tests/results.jsonl'), seen = {}, skip = {};
+  for (const x of runLines(L, since)) if (x.status === 'SKIPPED') skip[x.id] = x.cascade; else if (/^(PASS|FAIL)$/.test(x.status)) seen[x.id] = seen[x.id] === 'FAIL' ? 'FAIL' : x.status;
   logRun(couldNot ? {} : seen);   // the journeys never started: this was no full run, so the guard must allow it again
   const ran = rows.filter(r => seen[r.id]), notRun = rows.filter(r => !seen[r.id]), red = ran.filter(r => seen[r.id] === 'FAIL');
   const kinds = [...new Set(rows.map(r => r.kind))].map(k => `${k} ${ran.filter(r => r.kind === k).length} of ${rows.filter(r => r.kind === k).length}`);
   console.log(`${module ? 'module-close ' + module : 're-run'}: ${ran.length} of ${rows.length} planned proofs ran (${kinds.join(', ')}); ${ran.length - red.length} PASS, ${red.length} FAIL`);
-  for (const r of notRun) console.log(`  NOT RUN: ${r.id} (${r.kind}): ${why[r.id] || 'it recorded no PASS or FAIL step'}`);
-  if (red.length) console.log(`  red: ${red.map(r => r.id).join(', ')}: fix, then run only these ids (a fix in shared code: --module again)`);
+  for (const r of notRun) console.log(`  NOT RUN: ${r.id} (${r.kind}): ${why[r.id] || (r.id in skip ? 'SKIPPED (cascade of ' + skip[r.id] + ')' : 'it recorded no PASS or FAIL step')}`);
+  if (red.length) {   // the skipped ones go with the red they waited for
+    const again = [...red, ...notRun.filter(r => r.id in skip)].map(r => r.id);
+    console.log(`  red: ${red.map(r => r.id).join(', ')}: fix, then run only ${smokeOf().length ? 'these with the smoke set: node bin/journeys-run.js --smoke' : 'these ids: node bin/journeys-run.js'} ${again.join(' ')} (a fix in shared code: --module again)`);
+  }
   if (module && !couldNot) fs.appendFileSync(file, JSON.stringify({ t: new Date().toISOString(), run: L.RUN_ID, module_run: module, planned: rows.length, ran: ran.length, not_run: notRun.map(r => r.id) }) + '\n');
   return couldNot ? 2 : (red.length || notRun.length ? 1 : 0);
 }
 
+const smokeOf = () => { const f = planPath(); return f ? smokeSet(fs.readFileSync(f, 'utf8')) : []; };
 const harness = () => { for (const f of [path.join(ROOT, 'tests/lib.js'), path.join(__dirname, 'journeys-lib.js')]) if (fs.existsSync(f)) return require(f); return null; };
 // The journeys file's {T, TAGS}, or null after saying why not. optional: a missing file is no journeys (--module).
 function loadJourneys(o, optional) {
@@ -281,25 +376,39 @@ function loadJourneys(o, optional) {
     console.error('journeys-run: ' + path.relative(ROOT, o.file) + ' must export its journeys (module.exports = { T, TAGS }) and guard its own main with `if (require.main === module)`; see skills/parallel-journeys.md');
     return null;
   }
-  const J = require(o.file); return { T: J.T || {}, TAGS: J.TAGS || {} };
+  const J = require(o.file); return { T: J.T || {}, TAGS: J.TAGS || {}, SEED: J.SEED };
 }
 
 async function main(given) {
   let o = given; if (!o) { try { o = parseArgs(process.argv.slice(2)); } catch (e) { console.error('journeys-run: ' + e.message); return 2; } }
   if (o.module) return moduleRun(o);
   const J = loadJourneys(o, !given && o.ids.length > 0); if (!J) return 2;
-  const { T, TAGS } = J;
-  const ids = o.ids.length ? o.ids : Object.keys(T);
+  const { T, TAGS, SEED } = J;
+  const pf = given ? '' : planPath(), planText = pf ? fs.readFileSync(pf, 'utf8') : '';
+  if (o.smoke) {
+    const s = smokeSet(planText);
+    if (!s.length) { console.error('journeys-run: --smoke needs a line `Smoke set: T-01, T-12` in docs/progress/TEST-PLAN.md: the few journeys (about 3 minutes) that show the app still starts, signs in and does its main thing'); return 2; }
+    console.log(`journeys-run: smoke set ${s.join(', ')}` + (o.ids.length ? `, with ${o.ids.join(', ')}` : ''));
+    o = { ...o, ids: [...new Set([...s, ...o.ids])] };
+  } else if (!given && !o.ids.length && Object.keys(T).length > 5) console.log('journeys-run: NOTE: this is every journey of the file. After a fix, run what was red or touched: --smoke <ids>; the full run is once per module close (--module <M>) and once for the release (--module all)');
+  let ids = o.ids.length ? o.ids : Object.keys(T);
+  const dup = twice(planRows(planText)).filter(id => ids.includes(id));
+  if (dup.length && !overrule(o, dupText(dup))) return 2;
   const missing = ids.filter(id => typeof T[id] !== 'function');
   if (missing.length && !given) {   // a planned proof with a Run command, re-run by its id after a red module close
-    const pf = planPath(), rows = planRows(pf ? fs.readFileSync(pf, 'utf8') : '');
+    const rows = planRows(planText);
     if (missing.every(id => rows.some(r => r.id === id && r.run))) return runProofs(o, ids.map(id => rows.find(r => r.id === id && r.run) || { id, modules: [], kind: 'journey', run: '' }), '');
   }
   if (missing.length) { console.error('journeys-run: no journey ' + missing.join(', ')); return 2; }
   for (const [id, t] of Object.entries(TAGS)) {
-    const extra = Object.keys(t || {}).filter(k => !['touches', 'lane', 'serial'].includes(k));
-    if (extra.length) console.log(`journeys-run: TAGS['${id}'] has unknown key(s) ${extra.join(', ')} (touches, lane, serial)`);
+    const extra = Object.keys(t || {}).filter(k => !['touches', 'lane', 'serial', 'after'].includes(k));
+    if (extra.length) console.log(`journeys-run: TAGS['${id}'] has unknown key(s) ${extra.join(', ')} (touches, lane, serial, after)`);
   }
+  if (!given) readNeeds(planRows(planText), T);
+  const ord = inOrder(ids, TAGS, id => typeof T[id] === 'function'), asked = ids;
+  if (ord.error) { console.error('journeys-run: ' + ord.error); return 2; }
+  ids = ord.ids; const added = ids.filter(id => !asked.includes(id));
+  if (added.length) console.log(`journeys-run: added ${added.join(', ')}: what was asked for needs the data it leaves (Needs in the plan, or TAGS after)`);
   const timesFile = path.join(ROOT, 'tests/journey-times.json');
   let times = {}; try { times = JSON.parse(fs.readFileSync(timesFile, 'utf8')); } catch (e) { /* first run */ }
   let budget = o.budget;
@@ -330,7 +439,8 @@ async function main(given) {
   const note = uptimeNote(est < LONG_MS ? null : appUptime(), est); if (note) console.log('journeys-run: ' + note);
   if (o.plan) return 0;
   if (!L) { console.error('journeys-run: no tests/lib.js (bin/init-project.sh installs it)'); return 2; }
-  const logRun = given ? () => {} : askGuard(o, ids, ''); if (!logRun) return 2;   // given: runProofs asked for the whole run
+  if (!given && !runLock(o, L)) return 2;
+  const logRun = given ? () => {} : askGuard(o, asked, ''); if (!logRun) return 2;   // given: runProofs asked for the whole run
 
   // Seats held before the run, and the seed snapshot. One MCP client at a time: nothing else may use the server now.
   const u = mcp('read', '(app-users)'); const held = u.ok ? parseAppUsers(u.out) : null;
@@ -345,12 +455,13 @@ async function main(given) {
     console.log(`journeys-run: session budget lowered to ${budget}`);
   } else console.log('journeys-run: (app-users): no user signed in before the run');
   process.env.SESSION_BUDGET = String(budget); if (L.sessions) L.sessions.budget = budget;
+  let restored = false;
   if (o.restore) {
     const sn = mcp('read', '(app-data-snapshots)'); const names = sn.ok ? parseSnapshots(sn.out) : null;
     if (names && names.includes(o.restore)) {
       const t = Date.now(); const r = mcp('apply', `(restore-app-data! "${o.restore}")`);
       if (!r.ok) { console.error('journeys-run: restore of snapshot ' + o.restore + ' failed: ' + r.out.trim().slice(0, 300)); return 2; }
-      console.log(`journeys-run: restored data snapshot "${o.restore}" (${s(Date.now() - t)})`);
+      restored = true; console.log(`journeys-run: restored data snapshot "${o.restore}" (${s(Date.now() - t)})`);
     } else if (sn.noPython) console.log(`journeys-run: SKIPPED the restore of snapshot "${o.restore}" (${sn.out}): running on the data as it is`);
     else console.log(`journeys-run: no data snapshot "${o.restore}"${names === null ? ' (could not list them)' : ''}: running on the data as it is (skills/parallel-journeys.md "Seed snapshot")`);
   }
@@ -359,6 +470,8 @@ async function main(given) {
   let aborted = false;   // Ctrl-C / SIGTERM: tests/lib.js signs out and exits; start nothing new meanwhile
   const runOne = async id => {
     if (aborted) return;
+    const up = afterOf(TAGS, id).map(x => cascadeFrom(runLines(L, since), x)).find(Boolean);
+    if (up) { console.log(`journeys-run: ${id} not started: SKIPPED (cascade of ${up})`); L.record({ row: id, scenario: 'chain', step: 'not started', result: 'SKIPPED', cascade: up }); return; }
     const t = Date.now(); let timer;
     const guard = new Promise((_, rej) => { if (JT > 0) timer = setTimeout(() => rej(new Error(`timeout: journey ran over ${JT} ms (JOURNEY_TIMEOUT_MS)`)), JT); });
     let crashed = false;
@@ -372,6 +485,19 @@ async function main(given) {
   const since = new Date(t0).toISOString();
   await L.start();   // after it: tests/lib.js's own SIGINT/SIGTERM handlers sign out and exit
   for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { aborted = true; });
+  const want = seedCounts(given ? (f => f ? fs.readFileSync(f, 'utf8') : '')(planPath()) : planText);
+  if (want.bad.length) console.log(`journeys-run: WARN \`Seed counts:\` in the plan has a part that is no "<name> <number>": ${want.bad.join('; ')}`);
+  if (want.out.length) {
+    let bad; const n = want.out.length;
+    if (typeof SEED !== 'function') console.log(`journeys-run: WARN the plan declares ${n} seed count(s) and ${path.relative(ROOT, o.file)} exports no SEED function: the data is not checked`);
+    else {
+      try { bad = seedFaults(want.out, await SEED()); } catch (e) { bad = ['SEED could not count: ' + String(e && e.message || e).split('\n')[0]]; }
+      if (!bad.length) console.log(`journeys-run: seed data as planned: ${n} of ${n} count(s)`);
+      else if (!o.restore) console.log(`journeys-run: WARN seed data (--no-restore): ${bad.join('; ')}`);
+      else if (!overrule(o, `the test data is not the planned seed: ${bad.join('; ')}. A red on this data says nothing about the app. ` +
+        (restored ? `The snapshot "${o.restore}" itself is not the seed: load the demo data on an empty database and save it again, or correct the plan` : 'Start on empty data so the seed loads, save the snapshot (skills/parallel-journeys.md "Seed snapshot"), or correct the plan'))) { await L.stop(); return 2; }
+    }
+  }
   try {
     await Promise.all(p.lanes.map((l, i) => inLane({ name: 'L' + (i + 1), idx: i }, async () => { for (const id of l.ids) await runOne(id); })));
     await Promise.all(p.tail.map((l, i) => inLane({ name: 'T' + (i + 1), idx: i }, async () => { for (const id of l.ids) await runOne(id); })));
@@ -380,25 +506,21 @@ async function main(given) {
     try { fs.writeFileSync(timesFile, JSON.stringify(times, null, 2) + '\n'); } catch (e) { /* read-only tree */ }
   }
   const wall = Date.now() - t0;
-  let pass = 0, fail = 0; const seen = {};
-  try {
-    for (const ln of fs.readFileSync(path.join(ROOT, 'tests/results.jsonl'), 'utf8').split('\n')) {
-      let r; try { r = JSON.parse(ln); } catch (e) { continue; }
-      if (L.RUN_ID ? r.run !== L.RUN_ID : !(r.t >= since)) continue;
-      if (r.status === 'PASS') pass++; else if (r.status === 'FAIL') fail++; else continue;
-      seen[r.id] = seen[r.id] === 'FAIL' ? 'FAIL' : r.status;
-    }
-  } catch (e) { /* no results */ }
+  let pass = 0, fail = 0, skipped = 0; const seen = {};
+  for (const r of runLines(L, since)) {
+    if (r.status === 'PASS') pass++; else if (r.status === 'FAIL') fail++; else { if (r.status === 'SKIPPED') skipped++; continue; }
+    seen[r.id] = seen[r.id] === 'FAIL' ? 'FAIL' : r.status;
+  }
   logRun(seen);
   if (held !== null) {   // every session this run opened was signed out; anything listed now is someone else's, or a leak
     const a = mcp('read', '(app-users)'); const after = parseAppUsers(a.out);
     console.log('journeys-run: (app-users) after the run: ' + (after === null ? (a.noPython ? 'SKIPPED (' + a.out + ')' : 'no answer') : after.length ? after.join(', ') + ' (still signed in: another client, or a sign-out the runtime has not applied yet; it frees after SessionTimeout)' : 'nobody signed in'));
   }
   const peak = L.sessions ? L.sessions.peak : '?';
-  L.record({ note: 'journeys-run done', wall_ms: wall, pass, fail, peak_sessions: peak, budget });
-  console.log(`journeys-run: ${pass} PASS, ${fail} FAIL, wall ${s(wall)}, ${p.lanes.length} lane(s) + ${p.tail.length} tail line(s), peak sessions ${peak} of budget ${budget}`);
+  L.record({ note: 'journeys-run done', wall_ms: wall, pass, fail, skipped, peak_sessions: peak, budget });
+  console.log(`journeys-run: ${pass} PASS, ${fail} FAIL${skipped ? `, ${skipped} SKIPPED (cascade: fix the first red of each, then run it again)` : ''}, wall ${s(wall)}, ${p.lanes.length} lane(s) + ${p.tail.length} tail line(s), peak sessions ${peak} of budget ${budget}`);
   return fail ? 1 : (pass ? 0 : 1);
 }
 
 if (require.main === module) main().then(c => { process.exitCode = c; }, e => { console.error('journeys-run: ' + (e && e.stack || e)); process.exitCode = 2; });
-module.exports = { plan, planRows, autoLanes, appUptime, uptimeNote, parseAppUsers, parseSnapshots, parseArgs, mcp };
+module.exports = { plan, planRows, inOrder, smokeSet, seedCounts, seedFaults, autoLanes, appUptime, uptimeNote, parseAppUsers, parseSnapshots, parseArgs, mcp };

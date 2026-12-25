@@ -570,7 +570,7 @@ claims:
   /pages/0/buildComposition/rightPanel
 ```
 
-Four rules, all of them from `coverage-ledger.md` §"Expansion rules" — that skill is the authority
+Five rules, the first four from `coverage-ledger.md` §"Expansion rules" — that skill is the authority
 on the format and on how the pointers are checked; this step only makes writing them part of
 authoring a row:
 
@@ -580,6 +580,10 @@ authoring a row:
 - Claiming a container is not a claim. Leaves and counted wildcards only.
 - Each acceptance criterion gets its own line (`/useCases/0/acceptanceCriteria/2`, `/useCases/0/postconditions/0`), also under
   a wildcard, and a test that names it; a wildcard alone FAILs Stage 5 once the module is built.
+- A criterion that says never, only, once, final or per user names its guard on that line: what stops the breach on the
+  server, built in this same row. `F002/useCases/3/acceptanceCriteria/1 (guard: Orders.ACT_Order_Submit refuses a second submit)`.
+  The word is only wording ("a field of only spaces")? `(guard: none, wording)`. Wrong: the page hides the button, and no guard is
+  named. The `acceptance` obligation lists the lines without one; a note, never a verdict.
 
 ### Accepted forms
 
