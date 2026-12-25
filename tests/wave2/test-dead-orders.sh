@@ -18,8 +18,8 @@ for f in $(grep -oE '(bin|project-bin)/[A-Za-z0-9_.-]+\.(sh|js|py)|skills/[A-Za-
 done
 [ -z "$missing" ] && ok "every script and skill poc-build.md cites exists" || bad "poc-build.md cites missing:$missing"
 # The hand-over step runs the security check before it writes documents.
-grep -q '^9\. \*\*Hand-over\*\*.*Security check first.*(role-matrix .*(access-view .*build release' "$poc" \
-  && ok "hand-over starts with the security check" || bad "hand-over step does not start with the security check"
+grep -q '^9\. \*\*Hand-over\*\*.*[Tt]hen the security check, before the documents.*(role-matrix .*(access-view .*build release.*Then the documents' "$poc" \
+  && ok "hand-over runs the security check before the documents" || bad "hand-over step does not run the security check before the documents"
 
 brief="$(grep 'brief that drives the app' "$ROOT/skills/dispatching.md")"
 case "$brief" in

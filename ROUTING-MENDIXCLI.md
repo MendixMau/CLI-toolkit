@@ -134,7 +134,7 @@ skill (`mendix-review`, `mendix-project`) before the first use and trust it over
 | Every requirement claimed by a built row | skills/coverage-ledger.md | T: ledgers are in architecture/modules/. coverage-check.sh has no mxcli call. Acceptance cells written as SHOW/DESCRIBE: re-run them by hand as Mendix CLI views |
 | End of a build+test cycle | skills/test-result-audit.md | T: audit lib.js results, screenshots and REPORT.md in place of docs/report.json; DESCRIBE USER ROLE = `(security-view)` |
 | Narrated proof for a stakeholder | skills/e2e-evidence-report.md | T: DB evidence = before/after in the UI; logs = `(app-log)` |
-| Release build done (RELEASE CANDIDATE, package start PASS); "is it demo-ready" | skills/build-judge.md, agents/judge-agent.md | N: a fresh judge-agent; `bin/judge-video.js`, `bin/judge-report.js`. Done = its verdict DEMO-READY |
+| Release build done (RELEASE CANDIDATE, package start PASS); "is it demo-ready" | skills/build-judge.md, agents/judge-agent.md | N: a fresh judge-agent; `bin/judge-video.js`, `bin/judge-report.js`. Done = its verdict DEMO-READY (normal mode) |
 | Retrospective | skills/close-the-loop.md | T: Mendix CLI trap → mendixcli-gotchas.md; Mendix CLI defect → REPORT.md; decision → PROJECT.md. Skip close-task.sh, `mxcli brain`, BUILD-LOG |
 
 ## 1b. Upstream files that still name mxcli, MDL or exec.sh

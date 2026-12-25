@@ -114,6 +114,10 @@ The same six aspects, scale and output, one round. No pre-judge gate. These have
 
 Never N/A: testing check 2, the reads by id included, and every check under `security`.
 
+**The bar here is 0 open P1 and 0 open P2 under `security`**, not DEMO-READY (normal mode's bar): the app can be handed over while the
+verdict line still reads NOT DEMO-READY. Every other P2 and every P3 goes into the hand-over backlog as "known, not fixed". How a
+finding closes: `poc-build.md` step 9.
+
 ## Before you start: your own runtime
 
 - Roles and the demo route: `PROJECT.md`, `docs/RELEASE-NOTES.md` or `README`, `tests/users.json`, the BRD actors.
@@ -275,11 +279,11 @@ All under `docs/judge/` in the judged copy:
 - Your reply to the lead: the verdict line verbatim, the six grades, every P1 with its evidence path, and the
   `NOT RUN` list. Never "mostly ready" or "demo-ready apart from".
 
-## The build is not done until the judge says DEMO-READY
+## Normal mode: the build is not done until the judge says DEMO-READY
 
-On NOT DEMO-READY the lead routes each P1 and P2 back into the build loop as findings (the judge never fixes
-anything), rebuilds the release, and starts a **new** fresh judge: a judge that saw its own earlier report grades
-the fix it hoped for.
+Small-app mode has its own bar ("Small-app mode" above). In normal mode, on NOT DEMO-READY, the lead routes each
+P1 and P2 back into the build loop as findings (the judge never fixes anything), rebuilds the release, and starts a **new**
+fresh judge: a judge that saw its own earlier report grades the fix it hoped for.
 
 **A serious finding blocks, whatever the verdict line says**, in auto mode too. Serious = a P1, or a P1 or P2 under `security`.
 Commit `docs/judge/judge.json` to the build: `gate-check.sh <project> 6` FAILs while its newest report has one open. It closes with
