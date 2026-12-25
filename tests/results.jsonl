@@ -135,3 +135,42 @@
 {"t":"2026-12-25T22:29:41.952Z","run":"2026-12-25T22:26:21.961Z","id":"T-16","status":"SKIPPED","scenario":"race","step":"an action on an old screen is refused and says so","cascade":"T-16/two leads approve, each with a double click"}
 {"t":"2026-12-25T22:31:22.658Z","run":"2026-12-25T22:30:32.599Z","id":"T-16","status":"FAIL","scenario":"race","step":"an inspection is not cancelled while its sample is being handed in"}
 {"t":"2026-12-25T22:31:43.814Z","run":"2026-12-25T22:30:32.598Z","id":"T-16","status":"FAIL","scenario":"race","step":"two leads approve, each with a double click"}
+{"t":"2026-12-25T22:37:15.743Z","run":"2026-12-25T22:36:55.944Z","id":"T-18","status":"PASS","scenario":"SafePlate","step":"districts add up; the figures follow the data"}
+{"t":"2026-12-25T22:37:28.481Z","run":"2026-12-25T22:37:17.695Z","id":"T-04","status":"PASS","scenario":"SafePlate","step":"holiday: add, no duplicate, remove"}
+{"t":"2026-12-25T22:37:28.831Z","run":"2026-12-25T22:37:17.695Z","id":"T-01","status":"PASS","scenario":"SafePlate","step":"spaces are refused, typed text stays"}
+{"t":"2026-12-25T22:37:40.755Z","run":"2026-12-25T22:37:17.695Z","id":"T-02","status":"PASS","scenario":"SafePlate","step":"link, and it works at once"}
+{"t":"2026-12-25T22:37:40.963Z","run":"2026-12-25T22:37:17.695Z","id":"T-04","status":"PASS","scenario":"SafePlate","step":"settings: bounds, stale save"}
+{"t":"2026-12-25T22:37:47.129Z","run":"2026-12-25T22:37:17.695Z","id":"T-01","status":"PASS","scenario":"SafePlate","step":"add: code, due date, not rated"}
+{"t":"2026-12-25T22:37:51.487Z","run":"2026-12-25T22:37:17.695Z","id":"T-15","status":"PASS","scenario":"SafePlate","step":"create, adjust, propose: the formula"}
+{"t":"2026-12-25T22:37:56.909Z","run":"2026-12-25T22:37:17.695Z","id":"T-02","status":"PASS","scenario":"SafePlate","step":"remove, and it is gone"}
+{"t":"2026-12-25T22:38:05.011Z","run":"2026-12-25T22:37:17.695Z","id":"T-01","status":"PASS","scenario":"SafePlate","step":"a stale save is refused"}
+{"t":"2026-12-25T22:38:20.005Z","run":"2026-12-25T22:37:17.695Z","id":"T-01","status":"PASS","scenario":"SafePlate","step":"another district does not see it; inspectors cannot change"}
+{"t":"2026-12-25T22:38:25.584Z","run":"2026-12-25T22:37:17.695Z","id":"T-01","status":"PASS","scenario":"SafePlate","step":"one line each in the audit trail"}
+{"t":"2026-12-25T22:38:34.825Z","run":"2026-12-25T22:37:17.695Z","id":"T-08","status":"PASS","scenario":"SafePlate","step":"assign, reschedule, start early is not offered"}
+{"t":"2026-12-25T22:38:40.421Z","run":"2026-12-25T22:37:17.695Z","id":"T-15","status":"PASS","scenario":"SafePlate","step":"returned, proposed again, high amount needs a second approval"}
+{"t":"2026-12-25T22:38:48.035Z","run":"2026-12-25T22:37:17.695Z","id":"T-15","status":"PASS","scenario":"SafePlate","step":"settle: dates"}
+{"t":"2026-12-25T22:38:57.824Z","run":"2026-12-25T22:37:17.695Z","id":"T-03","status":"PASS","scenario":"SafePlate","step":"declare: refused while in hand"}
+{"t":"2026-12-25T22:39:03.410Z","run":"2026-12-25T22:37:17.695Z","id":"T-15","status":"PASS","scenario":"SafePlate","step":"low amount: one approval; the draft of another cannot be cancelled"}
+{"t":"2026-12-25T22:39:13.557Z","run":"2026-12-25T22:37:17.695Z","id":"T-08","status":"PASS","scenario":"SafePlate","step":"cancel cancels a new sample too"}
+{"t":"2026-12-25T22:39:30.051Z","run":"2026-12-25T22:37:17.695Z","id":"T-05","status":"PASS","scenario":"SafePlate","step":"the auditor reads inspection lines, the administrator does not"}
+{"t":"2026-12-25T22:39:37.963Z","run":"2026-12-25T22:37:17.695Z","id":"T-03","status":"PASS","scenario":"SafePlate","step":"declare: active at once, out of sight, assignment emptied"}
+{"t":"2026-12-25T22:40:03.188Z","run":"2026-12-25T22:37:17.695Z","id":"T-10","status":"PASS","scenario":"SafePlate","step":"return empties the score, answers stay"}
+{"t":"2026-12-25T22:40:04.806Z","run":"2026-12-25T22:37:17.695Z","id":"T-03","status":"PASS","scenario":"SafePlate","step":"only an administrator ends it, with a reason"}
+{"t":"2026-12-25T22:40:05.537Z","run":"2026-12-25T22:37:17.695Z","id":"T-11","status":"PASS","scenario":"SafePlate","step":"accepted: Sent, with reference and one log line"}
+{"t":"2026-12-25T22:40:12.690Z","run":"2026-12-25T22:37:17.695Z","id":"T-10","status":"PASS","scenario":"SafePlate","step":"approve: actions, deadlines, rating, due date, follow-up"}
+{"t":"2026-12-25T22:40:14.348Z","run":"2026-12-25T22:37:17.695Z","id":"T-11","status":"PASS","scenario":"SafePlate","step":"rejected: message, correct, new request id"}
+{"t":"2026-12-25T22:40:27.786Z","run":"2026-12-25T22:37:17.695Z","id":"T-07","status":"PASS","scenario":"SafePlate","step":"dates that are not allowed"}
+{"t":"2026-12-25T22:40:33.847Z","run":"2026-12-25T22:37:17.695Z","id":"T-11","status":"PASS","scenario":"SafePlate","step":"unavailable and slow: Retry, outcome within 10 seconds"}
+{"t":"2026-12-25T22:40:41.353Z","run":"2026-12-25T22:37:17.695Z","id":"T-07","status":"PASS","scenario":"SafePlate","step":"one open inspection"}
+{"t":"2026-12-25T22:40:49.645Z","run":"2026-12-25T22:37:17.695Z","id":"T-07","status":"PASS","scenario":"SafePlate","step":"rotation"}
+{"t":"2026-12-25T22:40:57.690Z","run":"2026-12-25T22:37:17.695Z","id":"T-10","status":"PASS","scenario":"SafePlate","step":"nothing found: closed at once, no follow-up"}
+{"t":"2026-12-25T22:41:16.859Z","run":"2026-12-25T22:37:17.695Z","id":"T-12","status":"PASS","scenario":"SafePlate","step":"four attempts, then Failed; again with the same id"}
+{"t":"2026-12-25T22:41:41.016Z","run":"2026-12-25T22:37:17.695Z","id":"T-12","status":"PASS","scenario":"SafePlate","step":"submitted, then FAIL: score and rating follow"}
+{"t":"2026-12-25T22:42:12.130Z","run":"2026-12-25T22:37:17.695Z","id":"T-07","status":"PASS","scenario":"SafePlate","step":"at most three on one date"}
+{"t":"2026-12-25T22:42:52.638Z","run":"2026-12-25T22:37:17.695Z","id":"T-09","status":"PASS","scenario":"SafePlate","step":"submit says what is missing"}
+{"t":"2026-12-25T22:42:57.691Z","run":"2026-12-25T22:37:17.695Z","id":"T-13","status":"FAIL","scenario":"SafePlate","step":"report, reject, report, verify, closed"}
+{"t":"2026-12-25T22:43:19.334Z","run":"2026-12-25T22:37:17.695Z","id":"T-12","status":"PASS","scenario":"SafePlate","step":"duplicates and a second result change nothing"}
+{"t":"2026-12-25T22:43:32.593Z","run":"2026-12-25T22:37:17.695Z","id":"T-09","status":"PASS","scenario":"SafePlate","step":"Q3 and Q4: 75.9, B"}
+{"t":"2026-12-25T22:43:34.979Z","run":"2026-12-25T22:37:17.695Z","id":"T-14","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-25T22:43:40.424Z","run":"2026-12-25T22:37:17.695Z","id":"T-17","status":"PASS","scenario":"SafePlate","step":"rows of inspectors"}
+{"t":"2026-12-25T22:43:40.487Z","run":"2026-12-25T22:37:17.695Z","id":"T-19","status":"PASS","scenario":"SafePlate","step":"results at phone width"}

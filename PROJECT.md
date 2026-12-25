@@ -66,6 +66,7 @@ Wireframes frozen: 7941d67
 | CR | Date | Source | Verbatim ask | Class | Size | Entry artifact | Status | Closed-by |
 |---|---|---|---|---|---|---|---|---|
 | CR-1 | 2026-12-25 | auto-mode, found while building (SPEC BR-03, BR-49; no person asked) | Give the business contact and the auditor their own read-only screens (Action_Contact, Penalty_Contact, Inspection_Result, Settings_View), draw the export popup, and correct columns and buttons on 13 pages to what SPEC says | requirement gap | S | design/wireframes | applied | b542db4 |
+| CR-2 | 2026-12-25 | independent prototype look (auto-mode, no person asked) | Draw the buttons each state offers, Remove on contacts, holidays and questions, column labels on a phone, record numbers in the titles; the app already had these controls | design defect | S | design/wireframes | applied | this commit |
 
 ## Open questions
 
