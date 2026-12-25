@@ -1,6 +1,6 @@
 Weblogs · 13 of 13 rows ticked or NOT DONE with a reason · pages 19 of 19
 
-1 TICKED — the top bar shows the name and Sign out on every page of a signed-in user, with the badge Site administrator for that role; the role in a weblog stands on its card in the main menu; a visitor sees Sign in: design/ui-reviews/fast-look/all-20261225-005705/shots
+1 TICKED — the top bar shows the name and Sign out on every page of a signed-in user, with the badge Site administrator for that role; the role in a weblog stands on its card in the main menu; a visitor sees Sign in: design/ui-reviews/fast-look/all-20261225-040925/shots
 2 TICKED — main menu, members, pings, templates, blogroll: an empty list says so, never a blank area
 3 TICKED — docs/progress/demo-coverage.txt: every list of the menu is filled on a fresh start, two are empty with a reason in tests/demo-coverage-skip.tsv
 4 TICKED — every refusal is a red notice on the page or in the dialog (ErrorText); F-1 and F-3 of docs/progress/UNHAPPY.md
@@ -12,4 +12,4 @@ Weblogs · 13 of 13 rows ticked or NOT DONE with a reason · pages 19 of 19
 10 TICKED — T-12 and T-16: a new weblog, a new user invited to it
 11 TICKED — T-134: the menu of a new user, the templates of a new weblog, a new blogroll
 12 TICKED — the hand-over is a fresh start (run/start.sh): only the demo data of the first start
-13 TICKED — regions of the wireframe on the built page, counted by the reviewer: BookmarkEdit 2 of 2; Bookmarks 5 of 5; BookmarksImport 3 of 3; FolderEdit 2 of 2; MainMenu 3 of 3; Maintenance 2 of 2; MemberResign 2 of 2; Members 4 of 4; MembersInvite 3 of 3; PingTargetEdit 2 of 2; PingTargets 3 of 3; Pings 2 of 2; StylesheetEdit 3 of 3; TemplateEdit 3 of 3; Templates 3 of 3; ThemeEdit 3 of 3; WeblogCreate 2 of 2; WeblogRemove 2 of 2; WeblogSettings 3 of 3. None missing
+13 TICKED — regions of the wireframe on the built page, counted by the reviewer: BookmarkEdit 2 of 2; Bookmarks 4 of 4; BookmarksImport 2 of 2; FolderEdit 2 of 2; MainMenu 3 of 3; Maintenance 2 of 2; MemberResign 2 of 2; Members 3 of 3; MembersInvite 2 of 2; PingTargetEdit 2 of 2; PingTargets 2 of 2; Pings 1 of 1; StylesheetEdit 2 of 2; TemplateEdit 2 of 2; Templates 3 of 3; ThemeEdit 3 of 3; WeblogCreate 2 of 2; WeblogRemove 2 of 2; WeblogSettings 2 of 2. None missing

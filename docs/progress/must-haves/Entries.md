@@ -1,6 +1,6 @@
 Entries · 13 of 13 rows ticked or NOT DONE with a reason · pages 12 of 12
 
-1 TICKED — the top bar shows the name and Sign out on every page of a signed-in user, with the badge Site administrator for that role; the role in a weblog stands on its card in the main menu; a visitor sees Sign in: design/ui-reviews/fast-look/all-20261225-005705/shots
+1 TICKED — the top bar shows the name and Sign out on every page of a signed-in user, with the badge Site administrator for that role; the role in a weblog stands on its card in the main menu; a visitor sees Sign in: design/ui-reviews/fast-look/all-20261225-040925/shots
 2 TICKED — entries, comments, categories, media: an empty list says so, never a blank area
 3 TICKED — docs/progress/demo-coverage.txt: every list of the menu is filled on a fresh start, two are empty with a reason in tests/demo-coverage-skip.tsv
 4 TICKED — every refusal is a red notice on the page or in the dialog (ErrorText); F-1 and F-3 of docs/progress/UNHAPPY.md
@@ -12,4 +12,4 @@ Entries · 13 of 13 rows ticked or NOT DONE with a reason · pages 12 of 12
 10 TICKED — T-41 and T-63: written, published and moderated on a new weblog
 11 TICKED — T-134: entries, comments and media of a new weblog; a weblog always has a category, so that list is never empty
 12 TICKED — the hand-over is a fresh start (run/start.sh): only the demo data of the first start
-13 TICKED — regions of the wireframe on the built page, counted by the reviewer: Categories 3 of 3; CategoryEdit 2 of 2; CategoryRemove 3 of 3; CommentEdit 2 of 2; Comments 3 of 3; Entries 3 of 4; EntryComments 3 of 3; EntryEdit 5 of 5; MediaFileAdd 3 of 3; MediaFileEdit 3 of 3; MediaFiles 6 of 6; SiteComments 3 of 3. Not in a shot, proven by a test (T-01 notice, T-135 pagers, T-61 closed comments, the sweep for the weblogs of a user): Entries.Entries: Newer and Older buttons (state without a shot: more than one page of entries)
+13 TICKED — regions of the wireframe on the built page, counted by the reviewer: Categories 2 of 2; CategoryEdit 2 of 2; CategoryRemove 3 of 3; CommentEdit 2 of 2; Comments 2 of 2; Entries 2 of 3; EntryComments 2 of 2; EntryEdit 4 of 4; MediaFileAdd 2 of 2; MediaFileEdit 3 of 3; MediaFiles 5 of 5; SiteComments 2 of 2. Not in a shot, proven by a test (T-01 notice, T-135 pagers, T-61 closed comments, the sweep for the weblogs of a user): Entries.Entries: pager Newer/Older (state without a shot: more than one page of entries)

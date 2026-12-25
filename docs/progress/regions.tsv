@@ -1,49 +1,49 @@
 Platform.Activate	2	2	-
 Platform.ActivateLink	2	2	-
 Platform.Profile	2	2	-
-Platform.Register	2	3	error notice (state without a shot: sign-up refused)
-Platform.SiteSettings_Edit	3	3	-
-Platform.UserAdmin	4	4	-
-Platform.UserEdit	3	4	table of weblogs with New entry, Entries, Settings (state without a shot: a user who has a weblog)
+Platform.Register	2	3	error notice (state without a shot: sign-up refused, user name in use)
+Platform.SiteSettings_Edit	2	2	-
+Platform.UserAdmin	3	3	-
+Platform.UserEdit	2	3	table of the weblogs of the user (state without a shot: a user with weblogs)
 Platform.Welcome	2	2	-
-Platform.WouldBeSent_Overview	2	2	-
+Platform.WouldBeSent_Overview	1	1	-
 Weblogs.BookmarkEdit	2	2	-
-Weblogs.Bookmarks	5	5	-
-Weblogs.BookmarksImport	3	3	-
+Weblogs.Bookmarks	4	4	-
+Weblogs.BookmarksImport	2	2	-
 Weblogs.FolderEdit	2	2	-
 Weblogs.MainMenu	3	3	-
 Weblogs.Maintenance	2	2	-
 Weblogs.MemberResign	2	2	-
-Weblogs.Members	4	4	-
-Weblogs.MembersInvite	3	3	-
+Weblogs.Members	3	3	-
+Weblogs.MembersInvite	2	2	-
 Weblogs.PingTargetEdit	2	2	-
-Weblogs.PingTargets	3	3	-
-Weblogs.Pings	2	2	-
-Weblogs.StylesheetEdit	3	3	-
-Weblogs.TemplateEdit	3	3	-
+Weblogs.PingTargets	2	2	-
+Weblogs.Pings	1	1	-
+Weblogs.StylesheetEdit	2	2	-
+Weblogs.TemplateEdit	2	2	-
 Weblogs.Templates	3	3	-
 Weblogs.ThemeEdit	3	3	-
 Weblogs.WeblogCreate	2	2	-
 Weblogs.WeblogRemove	2	2	-
-Weblogs.WeblogSettings	3	3	-
-Entries.Categories	3	3	-
+Weblogs.WeblogSettings	2	2	-
+Entries.Categories	2	2	-
 Entries.CategoryEdit	2	2	-
 Entries.CategoryRemove	3	3	-
 Entries.CommentEdit	2	2	-
-Entries.Comments	3	3	-
-Entries.Entries	3	4	Newer and Older buttons (state without a shot: more than one page of entries)
-Entries.EntryComments	3	3	-
-Entries.EntryEdit	5	5	-
-Entries.MediaFileAdd	3	3	-
+Entries.Comments	2	2	-
+Entries.Entries	2	3	pager Newer/Older (state without a shot: more than one page of entries)
+Entries.EntryComments	2	2	-
+Entries.EntryEdit	4	4	-
+Entries.MediaFileAdd	2	2	-
 Entries.MediaFileEdit	3	3	-
-Entries.MediaFiles	6	6	-
-Entries.SiteComments	3	3	-
-Reader.CategoryView	5	6	Newer and Older buttons (state without a shot: a category with more than one page)
-Reader.EntryView	3	4	notice that comments are closed (state without a shot: an entry with closed comments)
-Reader.Home	4	4	-
-Reader.ScheduledTasks	2	2	-
-Reader.SearchResults	3	3	-
-Reader.TagView	5	6	Newer and Older buttons (state without a shot: a tag with more than one page)
-Reader.WeblogHome	6	6	-
-Planet.PlanetGroupEdit	4	4	-
-Planet.PlanetGroups	3	3	-
+Entries.MediaFiles	5	5	-
+Entries.SiteComments	2	2	-
+Reader.CategoryView	2	3	pager Newer/Older (state without a shot: more than one page in the category)
+Reader.EntryView	3	3	-
+Reader.Home	2	2	-
+Reader.ScheduledTasks	1	1	-
+Reader.SearchResults	2	2	-
+Reader.TagView	2	3	pager Newer/Older (state without a shot: more than one page for the tag)
+Reader.WeblogHome	3	3	-
+Planet.PlanetGroupEdit	5	5	-
+Planet.PlanetGroups	2	2	-
