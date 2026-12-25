@@ -41,3 +41,4 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-25T01:59:01Z	independent review of 0fb8a983	Sign-in page without explanation for a signed-in user	minor	fixed
 2026-12-25T02:14:00Z	own new test T-138	Note for signed-in users also shown to visitors; empty media list kept its old words	medium	fixed before commit
 2026-12-25T02:16:50Z	own test T-81	First fix of the empty media search did nothing: Any is a stored value of the type	medium	fixed before commit
+2026-12-25T02:59:19Z	own test T-134	The fix of the empty lists left the subscriptions of a planet group and a search without a hit without words	medium	fixed

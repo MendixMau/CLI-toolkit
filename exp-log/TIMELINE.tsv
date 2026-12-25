@@ -63,3 +63,14 @@ start	end	step	note
 2026-12-25T02:22:25Z	2026-12-25T02:23:34Z	Build gate after rows 51 and 52	Reader build PASS 65
 2026-12-25T02:23:51Z	2026-12-25T02:25:16Z	Release start on empty data	READY
 2026-12-25T02:25:16Z	2026-12-25T02:25:53Z	Demo data count	RESULT: PASS
+2026-12-25T02:25:53Z	2026-12-25T02:49:42Z	All planned tests on the release package	  red: T-132, T-134: fix, then run only these ids (a fix in shared code: --module again)
+2026-12-25T02:49:42Z	2026-12-25T02:59:19Z	Integrity pack	stopped: T-134 red, a theme fix needs a new build
+2026-12-25T02:59:19Z	2026-12-25T03:00:24Z	Build gate Reader	exit 0
+2026-12-25T03:00:24Z	2026-12-25T03:01:44Z	Fresh start	READY
+2026-12-25T03:01:44Z	2026-12-25T03:06:08Z	T-132 on the release package	exit 0, 1 PASS, 0 FAIL
+2026-12-25T03:06:08Z	2026-12-25T03:07:00Z	T-137 on the release package	exit 0, 10 PASS, 0 FAIL
+2026-12-25T03:07:00Z	2026-12-25T03:07:29Z	T-138 on the release package	exit 0, 3 PASS, 0 FAIL
+2026-12-25T03:07:29Z	2026-12-25T03:07:54Z	T-134 on the release package	exit 0, 5 PASS, 0 FAIL
+2026-12-25T03:07:54Z	2026-12-25T03:09:12Z	T-133 on the release package	exit 0, 10 PASS, 0 FAIL
+2026-12-25T03:09:12Z	2026-12-25T03:11:02Z	T-135 on the release package	exit 0, 5 PASS, 0 FAIL
+2026-12-25T03:11:02Z	2026-12-25T03:13:03Z	T-136 on the release package	exit 0, 0 PASS, 0 FAIL

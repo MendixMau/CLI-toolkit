@@ -158,9 +158,9 @@ body.fw-login { flex-direction: column; } .fw-login-brand { font: 600 26px/1.2 v
 $empty-texts: ("categoryList": "No categories yet.", "commentViews": "No comments yet.", "directoryList": "No weblogs yet.", "hotList": "No visits counted yet.", "recentList": "No entries yet.", "pinnedList": "No pinned entries.",
   "tagList": "No tags yet.", "linkList": "No links in this folder.", "folderList": "No link folders yet.", "memberList": "No members.", "inviteList": "No open invitations.", "templateList": "No templates of your own yet.",
   "userList": "No users found.", "sentList": "Nothing was sent.", "targetList": "No ping targets yet.", "pingList": "No ping targets.", "groupList": "No planet groups yet.", "menuList": "No weblogs yet.", "choiceList": "No files in this folder.",
-  "listPending": "None", "listDraft": "None", "listPublished": "None", "listScheduled": "None", "entryList": "No entries found.");
+  "listPending": "None", "listDraft": "None", "listPublished": "None", "listScheduled": "None", "entryList": "No entries found.", "feedList": "No subscriptions yet.", "resultList": "Nothing found.");
 @each $list, $words in $empty-texts { .mx-name-#{$list} .mx-listview-empty { font-size: 0; } .mx-name-#{$list} .mx-listview-empty::after { content: $words; font-size: var(--fw-text-sm); } }
 .fw-reader .mx-name-linkList .mx-listview-empty::after { content: "No links yet."; }
-.fw-reader .mx-name-entryList .mx-listview-empty, .mx-name-resultList .mx-listview-empty, .mx-listview.mx-name-mediaList > ul > .mx-listview-empty, .mx-name-commentList .mx-listview-empty, .mx-name-feedList .mx-listview-empty { display: none; }
+.fw-reader .mx-name-entryList .mx-listview-empty, .mx-listview.mx-name-mediaList > ul > .mx-listview-empty, .mx-name-commentList .mx-listview-empty { display: none; }
 .fw-login-card #signedInNote { display: block; margin: 0 0 16px; } .fw-login-card #signedInNote[hidden] { display: none; } .fw-login-card #signedInNote a { display: inline; text-decoration: underline; }
 .fw-reader .mx-listview-empty { text-align: left; padding: 6px 0; }
