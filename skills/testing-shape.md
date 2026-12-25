@@ -17,11 +17,11 @@ and the guard for each. Job 2 is why this skill exists; if you shorten it, do no
 | Non-pipeline app, à-la-carte assurance | No route in this fork: `query-the-model.md`, then `module-review.md` |
 | Why a green UI report can still be lying | **§4a below** — merged in, no longer a separate file |
 | The deep five-rung version of "prove it", with per-rung non-vacuity controls | `journey-proof.md` (shared toolkit) |
-| Unhappy paths: one light final pass on the release package, never per module — requirement-cited cases, house-rules fallback for UNSPECIFIED, GAP counts with a denominator | `unhappy-path-testing.md` (shared toolkit) |
+| Unhappy paths: the fault classes as rows of the test plan, once for the whole app — requirement-cited cases, house-rules fallback for UNSPECIFIED, GAP counts with a denominator | `unhappy-path-testing.md` (shared toolkit) |
 | Requirement traceability the suite asserts against | `coverage-ledger.md` (shared toolkit) |
 | Why `$?` and tool output are not evidence | `tool-output-is-not-ground-truth.md` (shared toolkit) |
 | Does the whole journey hang together, not just each piece — a different axis, not a fifth rung | `process-coherence-pass.md` (shared toolkit) |
-| The full build→gate→prove→look→confirm→next loop this shape plugs into (monkey testing moved to the final unhappy pass) | `module-review.md` (shared toolkit) |
+| The full build→gate→prove→look→confirm→next loop this shape plugs into | `module-review.md` (shared toolkit) |
 | "Will this page hold N users": on request only, outside the module shape | `load-test.md` (shared toolkit) |
 
 `e2e-ui-test-honesty.md` has no shared copy: §4a here is canonical (history: `testing-shape-detail.md` TS-1).
@@ -164,7 +164,7 @@ built yet and claims nothing until it lands.
 | Moment | Budget | What runs |
 |---|---|---|
 | **Every apply** | ~1 minute (gate build, `iterative-build-loop.md` → Gate cost) | `read` dry run, `apply`, `(save!)`, `(diagnostics 'M 'error)` + `bin/mendix-gate.sh check`. Static STOP-row scan (planned: #349) and human-locked baselines (planned: #348) stay planned. Lint ratchet, snapshot, auto-restore: no Mendix CLI equivalent, skip. |
-| **Module done** | minutes | The module's journeys, unit tests if on (row above), the 390 + 1280 LOOK, the polish loop (`module-review.md`). New page or action has a test (planned: #354); that module's server-side security tests (planned: #352). |
+| **Module done** | minutes | The module's journeys, unit tests if on (row above), the one 390 + 1280 LOOK (`module-review.md`). New page or action has a test (planned: #354); that module's server-side security tests (planned: #352). |
 | **Build complete / deploy** | as needed | Every test and journey, once (rows above). Page × role smoke on the production DB engine (planned: #353); full security report (planned: #352); language/RTL layout, multi-language apps only (planned: #354). |
 
 > **Why scoped (#274):** unscoped regression re-proved each UI-only change 5-10x, and **143

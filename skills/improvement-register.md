@@ -80,7 +80,7 @@ copy the findings you want tracked.
 
 ## The trend read — the actual point of keeping this
 
-Read at `process-coherence-pass.md`'s cluster cadence (every N=2–3 modules) and always at Stage 6:
+Read every 2 to 3 modules and always at Stage 6:
 
 ```
 grep by Defect class, count occurrences, group by whether Disposition is "fixed" or not.

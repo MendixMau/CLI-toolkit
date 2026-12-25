@@ -40,7 +40,7 @@ Must-haves: bound
 
 <!-- Pipeline mode (intake Q15; no line = balanced): high-speed = per row the exec gate only;
      balanced = plus one LOOK at 1280 of a changed page; high-quality = journeys + LOOK at 390 and
-     1280 and unit tests per row. All three run journeys and the polish loop at module close
+     1280 and unit tests per row. All three run journeys and one LOOK at module close
      (skills/iterative-build-loop.md § Pipeline mode). -->
 
 <!-- Gate mode: check (the default, also without this line) = bin/exec.sh runs \`mx check\` per

@@ -22,7 +22,8 @@
 #                build <Module>`), or the report or its commit saying "independent". A report that
 #                says the lead/builder read it is refused whatever else it says.
 #   exit         the report states `Open totals P1: <n> · P2: <n>` (the last such line wins); the
-#                module closes at 0 and 0, and every looked-at page has a 390 shot beside its 1280.
+#                module closes at 0 P1 (open P2s go to the final LOOK, 2026-12-25: no polish rounds
+#                at module close), and every looked-at page has a 390 shot beside its 1280.
 #   divergence   `diverges` counts when PROJECT.md accepts it CONFIRMED (a person; ASSUMED is the
 #                builder grading itself, PR #85), or when the independent reviewer closed at 0/0 —
 #                its written reason is then the reviewer's P3.

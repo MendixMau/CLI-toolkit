@@ -222,8 +222,8 @@ Postcondition claims: bound
 
 <!-- Pipeline mode (intake Q15; no line = balanced): high-speed = per row the gate only;
      balanced = plus one LOOK at 1280 of a changed page and one run of the journeys that reach it;
-     high-quality = journeys + LOOK at 390 and 1280 on every page row. All three run the full journeys and the
-     polish loop at module close (skills/iterative-build-loop.md, Pipeline mode). -->
+     high-quality = journeys + LOOK at 390 and 1280 on every page row. All three run the full journeys and one
+     LOOK at module close (skills/iterative-build-loop.md, Pipeline mode). -->
 
 <!-- Gate mode: check = bin/mendix-gate.sh check (mendix app check, 0 errors) after every row and
      bin/mendix-gate.sh build (MxBuild, output outside the project) at module close, before a test start and at
@@ -294,7 +294,7 @@ $(mxtk_ritual_new "$TOOLKIT_ROOT")
    (\`.claude/agents/build-agent\`, \`test-agent\`, \`gate-agent\`) take side work; \`review-agent\` (Opus) does the LOOK.
 5. **After a page row**: run \`ui-loop.md\` at one viewport (1280px; 390px too on a module's first page row), run the
    journeys that reach the page once, write what you saw to \`design/ui-reviews/\`. Both 1280px and 390px on every
-   page, the full journey set and the polish loop run once at module review. That is \`Pipeline mode: balanced\`
+   page, and the full journey set, run once at module review. That is \`Pipeline mode: balanced\`
    (PROJECT.md; \`high-speed\` skips the per-page look and journeys, \`high-quality\` adds 390px and all reached
    journeys per page row).
 6. **Never**: force-push (\`git push --force\` / \`-f\`) or push to the default branch unless the project's own brief says

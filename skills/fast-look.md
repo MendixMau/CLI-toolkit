@@ -8,10 +8,10 @@ image per page for an independent reviewer, so a module's visual review costs ab
 
 - **Module close** (`mendixcli-build-loop.md`, "Module close"): `bin/fast-look.sh <Module>` covers every page of the
   module. Its report discharges the module's `look` obligation like any other LOOK report.
-- **A fix round inside a module** (polish loop, judge or LOOK findings fixed): `bin/fast-look.sh --changed` shoots only
+- **After a fix** (judge or LOOK findings fixed): `bin/fast-look.sh --changed` shoots only
   the pages the model change can show on. A changed-only packet is for the reviewer and the fixer; it never discharges
   a module (`report` refuses it), because pages nobody changed are never re-found by it (J3-01, a P2 date format, sat in
-  r6's shots and only a full pass caught it). Close the round with a full `bin/fast-look.sh <Module>`.
+  r6's shots and only a full pass caught it); that full pass is the final LOOK.
 - **Not** the final LOOK (`module-review.md` "The final LOOK", Stage 6) and not the release judge: both stay full,
   independent reviews of the whole app on its release package. `--all` can feed them screenshots; it does not replace them.
 
@@ -46,7 +46,7 @@ It prints the time per step and the packet path, `design/ui-reviews/fast-look/<r
    dismissed. The tiles and flags do not judge wording, consistency, links or data logic: the reviewer does.
 3. **Report** — `bin/fast-look.sh report <Module>` writes `design/ui-reviews/ui-review-<Module>-fast-<date>.html`
    (headline `N of M pages`, `VALID AT`, `Reviewer:`, `PROOF-OF-LOOK` at 1280 and 390, `WIREFRAME-MATCH`, `NOT DONE`,
-   `Open totals` counted from the verdicts). Commit it with its run folder (rotation keeps the 3 newest runs and every run a report cites). Fix, re-run, until `Open totals P1: 0 · P2: 0`.
+   `Open totals` counted from the verdicts). Commit it with its run folder (rotation keeps the 3 newest runs and every run a report cites). Fix the P1s and look at those pages (`--changed`, an addendum); open P2s go to the final LOOK.
    `bin/gate-check.sh <project> 5` then reads it as the module's `look` mark.
 
 Completion: the report's headline is M of M pages (or each missing page is waived, with its `NOT DONE` line), 0 P1 and 0 P2, and the

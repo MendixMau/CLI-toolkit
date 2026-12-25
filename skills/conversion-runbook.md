@@ -92,10 +92,10 @@ The kickoff question (intake Q16) recommends one; the user chooses; "you decide"
 | | **Normal mode** (`Build type: full`) | **Small-app mode** (`Build type: poc`) |
 |---|---|---|
 | **Recommend for** | migration of existing code; required stage sign-offs or an audit trail; several apps sharing a platform module | a new app from a spec or a conversation |
-| **Produces** | triage, BRDs, blueprint and fit-gap, design system and wireframes, build plan and coverage ledger, row scripts, journeys, visual and integrity reports, judge report, trace table | design system, wireframes, clickable prototype, one-page light plan (data model, access, build order), row scripts, one journey script, must-have ticks, hand-over documents (use cases, role matrix, what is not built, backlog), judge report, trace table |
+| **Produces** | triage, BRDs, blueprint and fit-gap, design system and wireframes, build plan and coverage ledger, row scripts, journeys, visual reports, judge report, trace table | design system, wireframes, clickable prototype, one-page light plan (data model, access, build order), row scripts, one journey script, must-have ticks, hand-over documents (use cases, role matrix, what is not built, backlog), judge report, trace table |
 | **Skips** | nothing without a recorded waiver | the other intake questions, BRDs, full blueprint and build plan, StyleGallery, microflow tests |
 | **Gates** | stages P to 7, with owner sign-offs | Stage P; the per-row check; one approval stop on the prototype and the light plan; the owner's security check at hand-over. Stages 0–4, 6, 7 read `WAIVED`, Stage 5 `MANUAL` |
-| **Tests** | journeys per module, five-rung proof, integrity pack, final unhappy pass, judge | one journey (happy path, one refusal per rule, one cross-user refusal per role), run twice plus a broken control; every page looked at in 1280 and 390; one judge round |
+| **Tests** | journeys per module (fault classes included), five-rung proof, one LOOK per module and a final one, judge | one journey (happy path, one refusal per rule, one cross-user refusal per role), run twice plus a broken control; every page looked at in 1280 and 390; one judge round |
 
 Evidence, one build per cell: small-app mode was accepted in the first round in all three kinds of work, at 27 to 40% of normal mode's cost in the two kinds where both were built ([RESULTS.md](https://github.com/MendixMau/ham-toolkit/blob/b542159c9e65d5564769bb92a657f274c5cae760/docs/research/poc-vs-normal-2026-12-24/RESULTS.md)). Migration stays a normal-mode recommendation by the owner's decision, for its sign-offs and trail, not because this experiment showed better quality.
 
@@ -643,9 +643,8 @@ the looking. Both files are now tombstones pointing here. Five stages, one repor
 ```
 1. BUILD    build-agent drafts the row script (MCP read = dry run, 0 errors)
 2. GATE     apply -> (save!) -> bin/mendix-gate.sh check, build at module close; 0 errors
-3. PROVE    the mechanical rungs: UI (Playwright) + Data (OQL/DB) + wiring-sweep
-            (every clickable element, not just what a journey visits); monkey runs
-            once, in the final unhappy pass. Deep form, when an instrument is green and you cannot say what
+3. PROVE    the mechanical rungs: UI (Playwright) + Data (OQL/DB); on demand
+            wiring-sweep (every clickable element). Deep form, when an instrument is green and you cannot say what
             would have made it red: journey-proof.md
 4. LOOK     THE INTELLIGENCE CHECK — every screen in the module, not the ones a test
             visited. Is it logical? Does it look right? Does it match our design?
@@ -659,11 +658,9 @@ the looking. Both files are now tombstones pointing here. Five stages, one repor
 run buys no exemption from it — per `skills-over-scripts.md`, judgement lives in the skill and code
 only fetches facts a reader cannot.
 
-**Every N=2–3 modules, also run `process-coherence-pass.md`** — the cross-module seam check (does
-the whole persona journey actually chain across the modules just closed, not just within each
-one). Do not wait for Stage 6 to run it for the first time; that is how a wiring defect planted
-early survives every later module-review pass, each of which only looks at its own module.
-`process-coherence-pass.md` leads with `mxcli lint` QUAL004 and the `GRAPH_DEAD_ASSETS`/
+**On demand: `process-coherence-pass.md`** — the cross-module seam check (does the whole persona journey
+actually chain across the modules just closed, not just within each one), when the pieces pass and the
+process does not chain. `process-coherence-pass.md` leads with `mxcli lint` QUAL004 and the `GRAPH_DEAD_ASSETS`/
 `GRAPH_INTEGRATION_SURFACE` tables, not hand-rolled `SHOW REFERENCES` queries.
 
 ### Stage 6 — Test
@@ -686,9 +683,9 @@ cited as evidence.*
 | | |
 |---|---|
 | **User defines** | Test scope beyond the golden path; which edge cases matter. |
-| **Agent produces** | Playwright golden-path + edge-case tests, DB assertions, results reported verbatim. A full-app **`module-review.md`** pass: the diagnostic punch-list (`design/ui-reviews/ui-review-<YYYY-MM-DD>.html`) covering render/interaction/reuse/wireframe-divergence across **every** page, with the `ba-agent` conformance cross-check. `journey-proof.md` for any journey whose green you cannot explain — five rungs, each proven non-vacuous by a deliberately-broken control. One light final unhappy pass on the release package (`unhappy-path-testing.md`, about 14 cases, never per module), with `monkey-test.md` as one of its cases, **after** the journeys pass, never before: a monkey run against a broken module reports the breakage as a crash and buries the real finding. `process-coherence-pass.md`, which asks what none of the above can — is the piece being tested even the right piece, and do the individually-passing pieces chain into the process the requirements describe. Optionally `e2e-evidence-report.md`, to repackage an already-rigorous run for a stakeholder who will not run anything. |
+| **Agent produces** | Playwright golden-path + edge-case tests, DB assertions, results reported verbatim. A full-app **`module-review.md`** pass: the diagnostic punch-list (`design/ui-reviews/ui-review-<YYYY-MM-DD>.html`) covering render/interaction/reuse/wireframe-divergence across **every** page, with the `ba-agent` conformance cross-check. `journey-proof.md` for any journey whose green you cannot explain — five rungs, each proven non-vacuous by a deliberately-broken control. The fault classes of `unhappy-path-testing.md` as rows of the test plan. On demand: `wiring-sweep.md`, `data-integrity-pack.md`, `monkey-test.md` and `process-coherence-pass.md`, which asks whether the individually-passing pieces chain into the process the requirements describe (`mendixcli-build-loop.md` Stage 6 has the triggers). Optionally `e2e-evidence-report.md`, to repackage an already-rigorous run for a stakeholder who will not run anything. |
 | **Surface** | `test-report.html` · `design/ui-reviews/ui-review-<YYYY-MM-DD>.html` · `docs/report.json` — the append-only contract instruments write and renderers only read (`report-schema.md`), so a renderer can be swapped without touching a harness |
-| **Gate** | Golden path + edge cases + DB assertions pass. **`module-review` app-wide: zero open P1** (blank required fields, unclickable nav, empty grids, wrong-page wiring, silent save failures). **The headline states the denominator** — pages reviewed of pages that exist, journeys executed of journeys that exist, and any dimension left UNMEASURED named explicitly. A pass over 2 of 6 journeys reported as "all green" has already cost one demo. Failures fixed and re-run. **Last, the pre-judge gate** (`build-judge.md`): works, UI and testing proven on a fresh documented start, every test-plan suite N/N on the release commit, before any release, demo video or polish. |
+| **Gate** | Golden path + edge cases + DB assertions pass. The full chain runs once, on the release candidate; after a fix, only what it touched. **`module-review` app-wide: zero open P1** (blank required fields, unclickable nav, empty grids, wrong-page wiring, silent save failures). **The headline states the denominator** — pages reviewed of pages that exist, journeys executed of journeys that exist, and any dimension left UNMEASURED named explicitly. A pass over 2 of 6 journeys reported as "all green" has already cost one demo. Failures fixed and re-run. **Last, the pre-judge gate** (`build-judge.md`): works, UI and testing proven on a fresh documented start, every test-plan suite N/N on the release commit, before any release, demo video or polish. |
 | **Owner** | `test-agent` (E2E) + `review-agent` (the review pass is diagnostic; fixes route back through the build loop, and are never applied from inside the harness) |
 
 > **Instruments vs. judgement.** `harness-architecture.md` is the map of the machine — which part

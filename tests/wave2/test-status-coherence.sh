@@ -25,7 +25,9 @@ HOME="$WORK/home" bash "$TK/bin/init-project.sh" "$P" </dev/null >"$WORK/init.ou
 line="$(overdue)"
 case "$line" in "") bad "status printed no OVERDUE line" ;; *"lint gate"*) bad "lint line that nothing can satisfy: $line" ;; *) ok "no lint line" ;; esac
 case "$line" in *coherence*) bad "coherence shown as overdue on a fresh project: $line" ;; *) ok "no coherence part under OVERDUE on a fresh project" ;; esac
-case "$(coh)" in *"0 of 1 discharged"*) ok "obligation owed before the pass" ;; *) bad "before: $(coh)" ;; esac
+case "$(coh)" in *"ON DEMAND — not required"*) ok "not required on a fresh project" ;; *) bad "fresh: $(coh)" ;; esac
+printf '\nRequired obligation coherence: fixture\n' >> "$P/PROJECT.md"
+case "$(coh)" in *"0 of 1 discharged"*) ok "required by the register: owed before the pass" ;; *) bad "before: $(coh)" ;; esac
 
 # Run the skill's write step as written.
 snip="$(awk '/^ *```/{if (on && buf ~ /last-cluster-pass/) printf "%s", buf; on=!on; buf=""; next} on{buf = buf $0 "\n"}' "$TK/skills/process-coherence-pass.md")"

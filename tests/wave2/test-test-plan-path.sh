@@ -67,7 +67,8 @@ has "a plan written at Stage 4 does not make Stage 5 owed" "$(art "$p" ui-review
 echo "== the trace table (docs/trace.md): asked for at Stage 6, and no position evidence =="
 p="$(mk trace . "$NEW")"; rm "$p/tests/results.jsonl"; has "Stage 6 not begun: quiet" "$(art "$p" trace)" "PENDING — stage 6 not begun"
 echo '| UC-01 | - | T-01 | - | done |' > "$p/docs/trace.md"; has "there: PRESENT" "$(art "$p" trace)" "PRESENT — $p/docs/trace.md"
-has "it does not make the other Stage 6 rows owed" "$(art "$p" integrity-plan)" "stage 6 not begun"
+has "it does not make the other Stage 6 rows owed" "$(art "$p" stage6-close)" "stage 6 not begun"
+has "the integrity plan is on demand: not owed" "$(art "$p" integrity-plan | grep -c "PENDING")" "0"
 rm "$p/docs/trace.md"; echo 'final-unhappy: x' > "$p/docs/progress/STAGE6-CLOSE.md"; has "Stage 6 begun, no table: owed, report-only" "$(art "$p" trace)" "PENDING — owed at stage 6"
 
 echo "== the light plan (docs/light-plan.md): small-app mode only, report-only, no position evidence =="

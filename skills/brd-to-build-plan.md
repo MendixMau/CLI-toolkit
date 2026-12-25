@@ -358,20 +358,19 @@ harness. This is the *moment*; the shape is Step 1's column and the detail is TE
 > **RULE: every phase ends in at least one verification row. A phase of only `BUILD` rows is
 > malformed — reject it and add the row.**
 
-> **RULE: a mid-phase PROVE row does not close a module. The plan also carries three closing rows,
+> **RULE: a mid-phase PROVE row does not close a module. The plan also carries two kinds of closing row,
 > and a plan without them is not finished:**
 >
 > | Row | Kind | Step | Pass = |
 > |---|---|---|---|
 > | after each module's last phase | `HARNESS` | `bin/mendix-gate.sh build <Module>` (Mendix CLI fork; was verify-module.sh), then LOOK + CONFIRM per `module-review.md` | the module's summary has no FAULT, and the review states `N of N pages reviewed` |
-> | after every 2–3 closed modules | `HARNESS` | `process-coherence-pass.md` on that cluster | the cluster's cross-module journey chains |
 > | the plan's **last** row | `RUN` | `gate-check.sh <project> 5` | every Stage 5 obligation is discharged or waived with a reason: 0 PENDING |
 >
-> Denominator: N modules → N close rows, ⌈N/3⌉ or more coherence rows, and exactly one final gate row.
+> Denominator: N modules → N close rows and exactly one final gate row. A `process-coherence-pass.md` row is on demand.
 >
 > `gate-check.sh <project> 4` counts them. N is the modules under `architecture/modules/<Module>/`
 > plus any `## Module brief — <Module>` section; a close row is a step row naming
-> `bin/mendix-gate.sh build <Module>`; coherence rows are owed from two modules up; the last step row
+> `bin/mendix-gate.sh build <Module>`; the last step row
 > must be `gate-check.sh … 5`. A plan approved before this rule FAILs Stage 4 until the rows are
 > added — re-run the gate after any change to this skill, because an approved plan is not
 > reopened by anything else.
@@ -773,7 +772,7 @@ that row shows PENDING means reporting DONE on Stage 4.
 - **Writing a row now and its `claims` later.** "Later" is a gate, a ledger pass, or a review — by then the BRD has to be re-read to reconstruct what the author already knew. Measured: a 12-BRD plan with zero claims (Step 5b). This applies to rows being written now; an older plan without claims is accepted, not a defect.
 - **Deciding role mapping after security scripts are already applied.** Forces a rewrite of every grant.
 - **A plan whose only verification rows are mid-phase PROVE checks.** Every row goes green, and
-  no module is ever closed: `verify-module.sh`, the LOOK, the coherence pass and the Stage 5 gate
+  no module is ever closed: `verify-module.sh`, the LOOK and the Stage 5 gate
   run only when a row names them. Measured: 137 rows DONE and e2e at 62 pass, 0 fail, with the Stage 5 gate
   at 0 of 7 modules (Step 5, closing rows).
 - **Treating every CE error as equally investigatable.** Without a scope boundary, "is this stubbed on purpose" and "is this a design gap" look identical.

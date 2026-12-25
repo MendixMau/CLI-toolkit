@@ -80,10 +80,10 @@ rubric the project was given, with the BRDs and the spec. A line on which they d
 `PROJECT.md`, asked like any other. End with the line `Rubric vs spec: 6 of 6 aspects compared, <k> conflicts` in `PROJECT.md`.
 Failure: the spec named the identity provider's own sign-in page, UI check 3 calls a stock page P1, and nobody saw it.
 
-**After the final unhappy pass**, agents that did not build the app (test-agent, review-agent) do this, in this order:
+**After the full test run and the final LOOK**, agents that did not build the app (test-agent, review-agent) do this, in this order:
 1. Start the release package with the command the README documents, on an **empty** database.
-2. Before any test: `node bin/demo-coverage.js --started <run-dir of judge-app.sh, or the ISO time of the start>`. 0 lists
-   empty without a reason in `tests/demo-coverage-skip.tsv`. Tests fill lists, so a count after them proves nothing.
+2. Before any test: as each role, open the home page and every list its menu shows. An empty one without a reason is a P1
+   (many roles or lists: `node bin/demo-coverage.js --started <run-dir>` counts them). Tests fill lists, so a count after them proves nothing.
 3. **works** (aspect 3): main-process steps done as the real role, of steps.
 4. **ui** (aspect 1, checks 1 to 3): pages without a P1, of pages built.
 5. **testing** (aspect 4, checks 1 to 3): the tests of the code that changed since they last ran, by id
@@ -98,24 +98,23 @@ The judge treats the line as a claim (rule 1) and repeats the work.
 
 ### The release chain runs once
 
-The chain: release build, start on empty data, demo data count, every planned test (`node bin/journeys-run.js --module all`),
-integrity pack, final unhappy pass, wiring sweep, LOOK capture, pre-judge.
+The chain: release build, start on empty data, every planned test (`node bin/journeys-run.js --module all`), one independent
+final LOOK (`module-review.md`), pre-judge.
 1. **Each item runs in full once**, on the commit meant to ship; finish the known fixes first.
    **The planned tests run in parallel**: keep `--lanes auto`, the runner's default (at most 5 lanes: the trial licence has 6 sessions,
    one stays spare). One lane is allowed only with its reason in `STAGE6-CLOSE.md`: `one lane: <reason>`; the runner prints the line.
 2. **After a fix, run again only what failed and what covers the changed code** (`testing-shape.md` §3 "The subject set"), with the
-   smoke set (`node bin/journeys-run.js --smoke T-12 T-31`): the tests that touch the changed microflow or page, the sweep and LOOK of the changed pages, the integrity pack when a write action,
-   an invariant or its access changed. Never the whole chain for a local fix.
+   smoke set (`node bin/journeys-run.js --smoke T-12 T-31`): the tests that touch the changed microflow or page, and the LOOK of the changed pages. Never the whole chain for a local fix.
 3. **A fix in shared code** (domain model, access rules, a shared snippet or layout, the theme): run again the parts that
    depend on it, and write which ones and why on the line.
 4. **At most one more pre-judge round and one more LOOK round** after the first full pass. Another needs a P1 from the round before.
 5. **Every line keeps its N of N and names the commit it ran on.** One line per fix round in `STAGE6-CLOSE.md`, ids one by one:
 
 `re-run: full 1a2b3c4, fix 5d6e7f8 (local: words of two empty lists), ran T-134, T-138, LOOK Portal_Home, commit 5d6e7f8`
-`re-run: full 1a2b3c4, fix 9a0b1c2 (shared: Order read rule -> T-12, T-31 and the pack, they read orders as each role), ran T-12, T-31, integrity, commit 9a0b1c2`
+`re-run: full 1a2b3c4, fix 9a0b1c2 (shared: Order read rule -> T-12, T-31, they read orders as each role), ran T-12, T-31, LOOK none: no page changed, commit 9a0b1c2`
 
-`commit` is the build the re-run used. A report a fix touches (`integrity.txt`, `demo-coverage.txt`, sweep, LOOK) gets one line more,
-`VALID AT <commit>: <what ran again, N of N; or why nothing had to>`; the old stamp stays.
+`commit` is the build the re-run used. Nothing runs again because time passed: say what the fix means for the final
+LOOK on the line, `LOOK <page>` (looked at again) or `LOOK none: <why>`, and its report stays valid; its old stamp stays.
 Gate 6 then accepts the full run for all other ids. It fails an app commit that no line names, a fix that does not come after the full run, a named test with no green run after
 its fix, and a shared fix without its reason. It cannot see that a fix called local was shared: the judge can.
 *Failure: a build ran its whole chain 5 times, about 5 of its 11 hours, once after a change of two sentences on empty lists. The
@@ -231,23 +230,22 @@ the BRD names = P1. Evidence: one shot per step, `works-<nn>-<role>-<step>.png`.
    upstream list first when `refs/upstream/master` exists (`git show refs/upstream/master:skills/conversion-runbook.md
    | awk '/^### Stage 6/,/^### Stage 7/'`, `git ls-tree --name-only refs/upstream/master project-tests/e2e/`); an
    upstream instrument not in the table gets a row. Missing equivalent with no `Waived` line = P2.
-5. **Final unhappy pass**: the `final-unhappy:` line of `STAGE6-CLOSE.md` (`unhappy-path-testing.md` § "The final
-   pass", the only unhappy test: about 14 cases, never per module) is a claim. Re-run its stale-tab, two-session,
-   back-button, empty-database, bad-input, direct-URL and 390 px cases, and cases 8 and 9 (a delete removes only its own row; the package's `Default.conf`
-   has demo users, seed and dev passwords off) on your runtime;
-   denominator `N of M` from the line. No line: `NOT RUN: no final-unhappy line in STAGE6-CLOSE.md`.
+5. **Fault classes** (`unhappy-path-testing.md` § "The fault classes"): re-run on your runtime the stale-tab, two-session (rules marked
+   `concurrent`), back-button, empty-database, bad-input, direct-URL and 390 px cases, and cases 8 and 9 (a delete removes only its own
+   row; the package's `Default.conf` has demo users, seed and dev passwords off). Denominator: classes run of classes that apply. The
+   build's own rows for them are claims.
 
 | Upstream Stage 6 instrument | Mendix CLI equivalent | Ran in this build = |
 |---|---|---|
 | journey-runner.js rungs 1, 4, 5 + named-controls.js | `tests/lib.js` `step()` journeys per TEST-PLAN id, named positive control | newest run per id all PASS; control went red |
 | DB assertions (OQL, rung 2) | read back in the UI as a second role | a step that reads the row as another role |
 | OTel trace (rung 3) | none on this route | `NOT AVAILABLE` (state it) |
-| `unhappy-path-testing.md` cases | one final whole-app pass on the package, lib.js (no per-module matrix) | `final-unhappy:` line, N of M, re-run (check 5) |
+| `unhappy-path-testing.md` cases | fault-class rows of TEST-PLAN.md, lib.js | their ids in results, re-run (check 5) |
 | exactly-once.js | app-rules race script (two sessions) | race test id in results |
 | link-proxy.js (backend down/slow) | backend stopped on purpose | backend-down test id in results |
-| monkey.js | monkey rules ported to a lib.js script, one case of the final pass (about 50 actions per role) | the script and its run output |
+| monkey.js | monkey rules ported to a lib.js script, on demand | `N/A: on demand`, or the script and its run output |
 | page-audit.js | none: the LOOK | `NOT AVAILABLE`; LOOK covers |
-| full-app-walkthrough.js | `process-coherence-pass.md` + this judge's aspect 3 | coherence mark |
+| full-app-walkthrough.js | `process-coherence-pass.md` (on demand) + this judge's aspect 3 | aspect 3 |
 | module-review app-wide (ui-review, 0 P1) | same, review-agent | final-look mark, 0 open P1 |
 | wiring sweep (graph-sweep.sh) | `wiring-sweep.md` by hand | sweep mark, N of M |
 | verify-module.sh / review-module.sh | `mendix-gate.sh build` + `(review-view 'M)`, `(role-matrix 'M)` | GATE-LOG rows per module |

@@ -1,7 +1,7 @@
 # Skill: monkey-test — the crash net, and what a clean run is not allowed to mean
 
-**Applies to:** the final unhappy pass (`unhappy-path-testing.md` § "The final pass"): once, on the release
-package, about 50 random actions per role, one case per role. Not a per-module Stage 6 requirement (2026-12-15).
+**Applies to:** on demand only (2026-12-25): before a public demo or a cutover, on the release package, about 50 random
+actions per role, one case per role (`unhappy-path-testing.md` case 10). Not a Stage 5 or 6 requirement.
 **Instrument:** a seeded `tests/lib.js` script that follows the rules below (the old `monkey.js` engine was cut in lean-2); it fetches facts only — this file holds every judgement.
 **Runs after** the module's journeys pass. Never before: a monkey run against a broken
 module reports the breakage as a crash and buries the real finding.
@@ -25,10 +25,10 @@ does not know the base rate, and that misreading is worse than not running it.
 
 | Situation | Run? |
 |---|---|
-| Final unhappy pass, journeys green | **Yes** — this is the slot: about 50 actions per role, once |
+| Stage 6, nobody asked | No — not a requirement |
 | Per module, at module close | No — not a requirement; run it on one module only to reproduce a crash |
 | Module's journeys are red or faulted | No. Fix those first. |
-| Before a demo or a cutover | Yes — crash class is exactly the demo-killer |
+| Before a public demo or a cutover, journeys green | Yes, once — crash class is exactly the demo-killer |
 | As evidence a module is done | **No.** It is not that evidence and must not be cited as it. |
 | On a page with no free-text input | Skip, and record it as `n/a — no input surface`, not as a pass |
 

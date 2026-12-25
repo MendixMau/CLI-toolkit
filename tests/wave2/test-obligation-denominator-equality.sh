@@ -25,7 +25,7 @@ row() { printf '%s\n' "$1" | grep -E "^Obligation $2 " | head -1; }
 # mkp <name> <sweep-file>: one module (Core) whose sweep mark is the given captured file.
 mkp() {
   local d="$WORK/$1"; mkdir -p "$d/architecture/modules/Core" "$d/.claude/loop/sweep/Core" "$d/docs/progress/must-haves" "$d/docs"
-  printf '# PROJECT.md\n\nToolkit commit: none\nEntry mode: requirements-driven\n' > "$d/PROJECT.md"
+  printf '# PROJECT.md\n\nToolkit commit: none\nEntry mode: requirements-driven\nRequired obligation sweep: fixture\n' > "$d/PROJECT.md"
   cp "$2" "$d/.claude/loop/sweep/Core/sweep.md"; echo "$d"
 }
 ob() { bash "$OBCHECK" "$1" 2>/dev/null; }

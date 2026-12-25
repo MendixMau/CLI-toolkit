@@ -140,6 +140,12 @@ echo "== O1-O5: the demo-coverage obligation =="
 P="$WORK/p"; mkdir -p "$P/docs/progress"
 printf '# PROJECT.md\n\nEntry mode: requirements-driven\n' > "$P/PROJECT.md"
 line() { bash "$OBCHECK" "$P" 2>&1 | grep -E '^Obligation demo-coverage ' | head -1; }
+l="$(line)"; case "$l" in *"ON DEMAND — not required"*) ok "O0 no report, not asked for: ON DEMAND" ;; *) bad "O0 expected ON DEMAND: $l" ;; esac
+cp "$FX/pr-lean2.txt" "$P/docs/progress/demo-coverage.txt"
+l="$(line)"; case "$l" in *FAIL*"THE MARK SAYS NO"*) ok "O0b a run that found empty lists still reads FAIL" ;; *) bad "O0b expected FAIL: $l" ;; esac
+rm "$P/docs/progress/demo-coverage.txt"
+# From here the register requires the row: PENDING, PASS, FAULT and NOT YET DUE are read as before.
+printf '# PROJECT.md\n\nEntry mode: requirements-driven\nRequired obligation demo-coverage: fixture\n' > "$P/PROJECT.md"
 l="$(line)"; case "$l" in *PENDING*test-agent*) ok "O1 no report: PENDING, owner test-agent" ;; *) bad "O1 expected PENDING: $l" ;; esac
 cp "$FX/pr-lean2.txt" "$P/docs/progress/demo-coverage.txt"
 l="$(line)"; case "$l" in *FAIL*"THE MARK SAYS NO"*"empty list"*) ok "O2 captured pr-lean2 report: FAIL" ;; *) bad "O2 expected FAIL: $l" ;; esac
@@ -148,7 +154,7 @@ l="$(line)"; case "$l" in *PASS*) ok "O3 report with no empty list: PASS" ;; *) 
 printf 'no counts here\n' > "$P/docs/progress/demo-coverage.txt"
 l="$(line)"; case "$l" in *FAULT*DENOMINATOR*) ok "O4 report without a denominator: FAULT" ;; *) bad "O4 expected FAULT: $l" ;; esac
 cp "$FX/pr-lean2.txt" "$P/docs/progress/demo-coverage.txt"
-printf '# PROJECT.md\n\nEntry mode: requirements-driven\n- Waived obligation demo-coverage: no demo for this release, data comes from the migration\n' > "$P/PROJECT.md"
+printf '# PROJECT.md\n\nEntry mode: requirements-driven\nRequired obligation demo-coverage: fixture\n- Waived obligation demo-coverage: no demo for this release, data comes from the migration\n' > "$P/PROJECT.md"
 l="$(line)"; case "$l" in *"(1 waived)"*) ok "O5 waived with a reason: not owed (1 waived)" ;; *) bad "O5 expected (1 waived): $l" ;; esac
 
 render "$WORK/nd.json" >/dev/null; cp "$WORK/out.txt" "$P/docs/progress/demo-coverage.txt"; rm -f "$P/PROJECT.md"
@@ -158,11 +164,11 @@ cp "$WORK/notfresh.txt" "$P/docs/progress/demo-coverage.txt"
 l="$(line)"; case "$l" in *FAIL*"fresh start: NOT PROVEN"*) ok "O6b every list filled but the start not proven fresh: FAIL, and says why" ;; *) bad "O6b expected FAIL: $l" ;; esac
 D=' (derived by gate-check on 2026-12-16; re-run it rather than editing this line).'
 for st in 3 5; do
-  printf '# PROJECT.md\n\nEntry mode: requirements-driven\n\n## Current stage\n\n**Stage %s — Build**, in progress%s\n' "$st" "$D" > "$P/PROJECT.md"
+  printf '# PROJECT.md\n\nEntry mode: requirements-driven\nRequired obligation demo-coverage: fixture\n\n## Current stage\n\n**Stage %s — Build**, in progress%s\n' "$st" "$D" > "$P/PROJECT.md"
   rm -f "$P/docs/progress/demo-coverage.txt"
   l="$(line)"; case "$l" in *"NOT YET DUE"*) ok "O7 derived Stage $st: NOT YET DUE, not PENDING" ;; *) bad "O7 Stage $st expected NOT YET DUE: $l" ;; esac
 done
-printf '# PROJECT.md\n\nEntry mode: requirements-driven\n\n## Current stage\n\n**Stage 6 — Test**, in progress%s\n' "$D" > "$P/PROJECT.md"
+printf '# PROJECT.md\n\nEntry mode: requirements-driven\nRequired obligation demo-coverage: fixture\n\n## Current stage\n\n**Stage 6 — Test**, in progress%s\n' "$D" > "$P/PROJECT.md"
 l="$(line)"; case "$l" in *PENDING*) ok "O8 derived Stage 6, no report: PENDING (owed)" ;; *) bad "O8 expected PENDING: $l" ;; esac
 
 echo "demo-coverage: $PASS passed, $FAIL failed"
