@@ -53,3 +53,4 @@ start	end	step	note
 2026-12-25T00:57:02Z	2026-12-25T00:58:46Z	LOOK capture, release	29fead3a
 2026-12-25T01:00:44Z	2026-12-25T01:05:07Z	T-132 again, release started fresh	PASS (red in the full run on a runtime in use; see judge J-08)
 2026-12-25T00:59:00Z	2026-12-25T01:02:00Z	Final look, independent reviewer	49 of 49 pages and the sign-in page, 0 P1, 0 P2, 33 P3
+2026-12-25T01:06:00Z	2026-12-25T01:06:45Z	Gate 5 and 6	Stage 5 MANUAL (machine part clean); Stage 6: RELEASE CANDIDATE (auto-mode), 13 decisions wait for a person
