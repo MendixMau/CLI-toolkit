@@ -492,7 +492,7 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 | Arguing with a dispatching.md rule or one of its numbers: what each harness default cost, the helper prefix, the parallel-pages run, the LOOK helper start count, the lead's time spent polling helpers | `skills/dispatching-detail.md` |
 | Stage 0 sign-off when the inventory is at or under 1 module / 8 screens / 25 use cases, or the user says the app is small — declare the tier, then apply its per-stage caps and the three artifact waivers | `skills/small-project-tier.md` |
 | Deciding who answers a question — before putting any batch to the user. gap/conflict/choice/user-only is what keeps a gate batch at four questions instead of 127 | `bin/question-kinds.sh` |
-| Cutover and retrospective — promoting proven patterns back into the toolkit | `skills/close-the-loop.md` |
+| Cutover and retrospective — promoting proven patterns back into the toolkit; hand-over in either build mode: write the trace table docs/trace.md | `skills/close-the-loop.md` |
 | Any review pass that runs more than once — module-review, coherence, monkey, wiring-sweep: findings accumulate across runs, a per-run report cannot show a trend | `skills/improvement-register.md` |
 | Any question before asking the user or writing anything — query the model, then read the source, then ask the human, in that order | `skills/query-the-model.md` |
 | Before citing ANY behavioural claim about the harness, the Mendix runtime or a test tool as evidence, or counting tokens from transcripts — a claim not in the register may not be cited | `skills/measured-claims.md` |
@@ -602,7 +602,7 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 | Writing or reading docs/report.json — the append-only contract every instrument writes to and every renderer reads; open BEFORE building a new instrument or a second renderer | `skills/report-schema.md` |
 | Checking whether the whole journey hangs together rather than each piece — finds correctly-built components nothing reaches, which per-element conformance and UI tests both miss | `skills/process-coherence-pass.md` |
 | Turning an already-rigorous run into a narrated proof a stakeholder can trust without running anything | `skills/e2e-evidence-report.md` |
-| A build reached RELEASE CANDIDATE, Stage 6 or 7 closed, or someone asks to judge the build or whether it is demo-ready: start a FRESH judge-agent (never the builder) for the DEMO-READY verdict; the build is not done until it says so | `skills/build-judge.md` |
+| A build reached RELEASE CANDIDATE, Stage 6 or 7 closed, small-app mode is about to hand over, or someone asks to judge the build or whether it is demo-ready: start a FRESH judge-agent (never the builder); in normal mode the build is not done until its verdict is DEMO-READY | `skills/build-judge.md` |
 | Every module before it is called done; buttons, links or actions that do nothing when clicked — does every clickable thing actually do something; run AFTER the happy-path journey is green, never before | `skills/wiring-sweep.md` |
 | Closing any module with pages, any build type — empty states, friendly refusals, active nav on first landing, list caps, 1280 and 390, every region the design shows; the floor owed even when planning was skipped | `skills/must-haves.md` |
 | End of any build+test cycle that wrote docs/report.json — did the testing itself hold up, not just get filed; one level up from finding-disposition | `skills/test-result-audit.md` |

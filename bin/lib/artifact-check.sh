@@ -421,6 +421,8 @@ mxtk_artifacts_report() {
     [ "$id" = "process-map" ] && continue
     # Nor is the test plan: the Stage 4 opt-in `test-plan` is the same file, begun early.
     [ "$id" = "test-plan-ids" ] && continue
+    # Nor is the trace table: small-app mode writes it too, and it would make all of Stage 6 owed there.
+    [ "$id" = "trace" ] && continue
     _art_find "$root" "$paths"
     [ -n "$ART_HIT" ] && present_rank="$r"
   done < "$ARTIFACT_TSV"

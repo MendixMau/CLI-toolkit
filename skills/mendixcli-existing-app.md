@@ -23,6 +23,8 @@ from a really older project (the older versions were faked in the metadata), mac
 | `module-import --import-mode update` exits 57 "The merge left N conflicts unresolved, and the project is as it was" | Nothing was written. `--conflict take_mine` / `take_theirs` settles and saves, but check it: both sides adding an attribute to one entity, take_mine kept both attributes and left CE0066 "Entity access is out of date" |
 
 ## Open an existing app cold
+0. An app built with this toolkit may have `docs/trace.md` (requirement → screens, microflows, tests, commit, status):
+   read it first to find where the thing you change lives and which tests cover it. Check a name in the model before relying on it.
 1. The CLI opens a project in the engine of its own version when it holds one: an 11.16.1 app is read and written as
    11.16 (`check` note "read as 11.16.0"), no upgrade. With no matching engine it takes the next newer one it holds,
    read-only until an upgrade save (a 10.24.0 app opens in 11.12): the STOP row above. On 0.0.11 `MENDIX_ENGINE` or
