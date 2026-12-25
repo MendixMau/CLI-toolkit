@@ -15,7 +15,7 @@ zipf = 'fernwater.zip'; sha = hashlib.sha256(open(f'{R}/run/work/{zipf}', 'rb').
 bad = [i for i, _ in plan if not ok(i)] + [i for i in f if not ok(i)]
 out = f'''# Stage 6 close
 
-Counts of the newest run of each test, on the release package built from this commit (`run/start.sh`, `{zipf}`, sha256 {sha}…).
+{sys.argv[2] if len(sys.argv) > 2 else 'Counts of the newest run of each test, on the release package started by `run/start.sh`.'} Package `{zipf}`, sha256 {sha}….
 
 - {" · ".join(f"{k} {sum(v)}/{len(v)}" for k, v in kinds.items())}
 - journey-proof: {sum(ok(i) for i, _ in plan)} of {len(plan)} planned tests PASS, each requirement as every actor with its positive control: {", ".join(i for i, _ in plan)}; steps in tests/results.jsonl, report in reports/test-report.html
@@ -24,6 +24,6 @@ Counts of the newest run of each test, on the release package built from this co
 - app-rule 8: PASS the app has no constant and no demo user in the model; demo accounts are made only when the start script gives DEMO_PW; the current password stands in no commit of app/ (git grep over all commits, 0 hits); F-9: no built-in administrator with a known password
 - app-rule 9: PASS every filter and sort attribute of the list pages has an index, table in docs/progress/app-rule-9.md; not indexed on purpose: the text search inside title and text, and Name and Active of System.User
 - final-unhappy: {fp} of {len(f)} cases, {len(f) - fp} defects, package {zipf}
-- {sys.argv[1] if len(sys.argv) > 1 else "pre-judge: not run"}
+- {sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] else "pre-judge: not run"}
 '''
 open(R + '/docs/progress/STAGE6-CLOSE.md', 'w').write(out); print('not green:', bad)

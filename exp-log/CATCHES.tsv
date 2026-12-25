@@ -27,3 +27,4 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-24T23:42:00Z	pre-judge, second round	Now and then (1 of 64) a sign-in was lost without a message	serious	9cf852f
 2026-12-24T23:39:00Z	test run T-132	One visitor in a tight row got the licence error instead of a page	medium	9cf852f
 2026-12-24T23:42:00Z	pre-judge, second round	Empty line above the filter of the comments	minor	9cf852f
+2026-12-25T00:12:00Z	look review	Edit and Delete of a pending comment were cut off at the edge of the card (fault of the polish in ce40a95)	serious	5b482ca
