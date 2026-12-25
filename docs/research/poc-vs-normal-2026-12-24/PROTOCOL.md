@@ -151,6 +151,6 @@ commit; it now has the full hash of `main` at the freeze.
   afterwards; the next protocol names one in advance.
 - 2026-12-25 00:14 UTC, severity check: the instruction to the checker was wider than written above. It also asked whether each
   severity fits the definitions, not only whether the same fault got the same severity. Every kind gets the same instruction.
-- 2026-12-25 00:20 UTC, added after the results of the complex kind were known: one probe on the normal build, with the malformed
+- 2026-12-25 00:17 UTC, added after the results of the complex kind were known: one probe on the normal build, with the malformed
   laboratory answers that blocked the POC build, in a fresh session that is not told how the app was built. Limits: 30 minutes,
   USD 5. Its result is reported beside the scores and changes no count.
