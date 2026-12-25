@@ -85,3 +85,4 @@ start	end	step	note
 2026-12-25T04:12:00Z	2026-12-25T04:15:32Z	Final look, independent reviewer, fault round	49 of 49 pages and the sign-in page, 0 P1, 0 P2, 42 P3
 2026-12-25T04:11:00Z	2026-12-25T04:35:00Z	Pre-judge, fault round, agent that did not build	works 30 of 30 and 6 of 6 extra, ui 12 of 12, testing 5 of 5, 0 P1, 0 P2, 3 P3
 2026-12-25T04:35:00Z	2026-12-25T04:35:38Z	Stage 6 close and gate, fault round	Stage 6: RELEASE CANDIDATE (auto-mode); 13 assumed decisions wait for a person
+2026-12-25T04:42:00Z	2026-12-25T04:43:00Z	Review of the 13 assumed decisions	all stay ASSUMED by auto-mode: only a person may confirm; basis and cost of each written to PROJECT.md, Rulings (unattended)

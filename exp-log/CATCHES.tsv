@@ -45,3 +45,4 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-25T04:35:00Z	pre-judge, independent agent	An empty blogroll says it twice	minor	not fixed
 2026-12-25T04:35:00Z	pre-judge, independent agent	Loose colon behind a weblog without a tagline on the home	minor	not fixed
 2026-12-25T04:35:00Z	pre-judge, independent agent	Package started without run/start.sh and without constants opens no page	minor	not fixed
+2026-12-25T04:43:00Z	Review of the assumed decisions	The ledger Rulings (unattended) in PROJECT.md was missing	minor	fixed

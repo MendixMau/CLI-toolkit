@@ -314,3 +314,23 @@ Waived source roller/app/src/main/webapp/themes/*: Text plugins, sample page, th
 ## Toolkit position
 
 Waived obligation look/DemoData: the module has no page: it only loads the demo data
+
+## Rulings (unattended)
+
+Written on 2026-12-25, after the build: this ledger was owed from Stage 0 on and was missing. The decisions, rejected
+alternatives and times are those of the register above; the basis is from the sources and the stage documents. Every
+ruling is made by auto-mode and stays ASSUMED until a person confirms or overturns it (interview-protocol.md, auto mode).
+
+Ruling: Stage 0, whole of MIGRATION-SCOPE.md in one build, 4.4 out — the scope file fixes what is in and what is out, and the task asked for a full build — cost if wrong: order of work only, nothing dropped
+Ruling: Stage 0, own small extractor plus rule digests — no pipeline of the toolkit reads Struts 2 actions, JPA mappings and JSP (triage.md); extraction quality 100 against a threshold of 95 — cost if wrong: low, reversible
+Ruling: Stage 0, one Mendix app — one server, one team, one database; neither trigger for a split fired (triage.md) — cost if wrong: low
+Ruling: Stage 0, sign-off of triage.md — follows from the three rulings above; no source is left undecided — cost if wrong: same as those three
+Ruling: Stage 3, six modules in one app — the capabilities of triage.md grouped by the data they share — cost if wrong: documents move between modules later
+Ruling: Stage 3, nothing from the Marketplace beyond the app template — a download needs an account that an unattended build does not have; reasons per component in architecture/fit-gap.md — cost if wrong: a plainer editor, reversible
+Ruling: Stage 3, three user roles, three weblog roles as data, one permission check in every write flow — the source has site roles and permissions per weblog (sources/README.md, demo users) — cost if wrong: low by plan; in fact the read side had a gap, found by the independent review and closed in row 51 (T-137)
+Ruling: Stage 3, small volumes, paged lists (architecture/nfr.md) — the sources name no volumes; page sizes and indexes are there — cost if wrong: a load test and tuning; no load test was run
+Ruling: Stage 3, no integrations, mail and pings become rows — MIGRATION-SCOPE.md 5.3 demands it — cost if wrong: none
+Ruling: Stage 3, calm enterprise look, own light design system, no dark mode — sources/README.md, design answers; no brand guideline was supplied — cost if wrong: low, design tokens only
+Ruling: Stage 3, WCAG AA for contrast, labels and focus — no standard was supplied, AA is the usual default — cost if wrong: low
+Ruling: Stage 4, 28 BUILD rows, done = every acceptance criterion tested and LOOK without P1 or P2 — the source's behaviour is the requirement, and run/start.sh is the start the task names — cost if wrong: low
+Ruling: Stage 4, where the judge rubric and the sources differ, the sources win (public reader, demo accounts at first start, management pages from 1280 pixels) — sources/README.md and MIGRATION-SCOPE.md state all three — cost if wrong: low
