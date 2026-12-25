@@ -43,7 +43,7 @@ green. Every one of those was graded by the agent that built it.
 
 | Severity | Meaning | Examples |
 |---|---|---|
-| **P1** | Blocks the demo: a person in the room sees it fail, or a control the business needs is missing | process cannot finish; a role cannot complete its task on a page (bare, broken or missing); a role's main task page bare or stock where its wireframe designs a layout; stock sign-in; key page empty on demo data (`works`); a role writes a field it must not; four-eyes or another BRD control not enforced; anonymous access to data or a published API; secret in the repo; demo users or demo mode live in the release package; TEST-PLAN id failing or never run |
+| **P1** | Blocks the demo: a person in the room sees it fail, or a control the business needs is missing | process cannot finish; a role cannot complete its task on a page (bare, broken or missing); a role's main task page bare or stock where its wireframe designs a layout; stock sign-in; key page empty on demo data (`works`); a role writes a field it must not; a role reads data the BRD or its own screens deny it, also when only a record id or file address gets there; four-eyes or another BRD control not enforced; anonymous access to data or a published API; secret in the repo; demo users or demo mode live in the release package; TEST-PLAN id failing or never run |
 | **P2** | A visible defect the audience notices | craft-checklist miss; a wireframe divergence not CONFIRMED in the register that makes a task harder; any other page bare or stock where its wireframe designs a layout; missing index on a filtered attribute; commit in a loop; parity gap with no waiver |
 | **P3** | Polish | wording, 4 px misalignment, an icon; a wireframe divergence a person CONFIRMED, with a reason, in the register |
 
@@ -62,8 +62,8 @@ decision and cite it. An undecided conflict is graded by this rubric and named a
 | Grade | Ceiling rule |
 |---|---|
 | poor | any P1 in the aspect |
-| fair | 0 P1, but more than 3 P2, or a required check `NOT RUN` |
-| good | 0 P1, at most 3 P2, every required check run |
+| fair | 0 P1, but more than 3 P2, any P2 under `security`, or a required check `NOT RUN` |
+| good | 0 P1, at most 3 P2 (none under `security`), every required check run |
 | excellent | 0 P1, 0 P2, every check run |
 
 **Verdict (owner's bar): DEMO-READY = all six aspects at least good AND 0 P1.** Anything else is
@@ -86,14 +86,20 @@ Failure: the spec named the identity provider's own sign-in page, UI check 3 cal
    empty without a reason in `tests/demo-coverage-skip.tsv`. Tests fill lists, so a count after them proves nothing.
 3. **works** (aspect 3): main-process steps done as the real role, of steps.
 4. **ui** (aspect 1, checks 1 to 3): pages without a P1, of pages built.
-5. **testing** (aspect 4, checks 1 to 3): `node bin/journeys-run.js --module all`, then the role probes and the race:
-   checks passed, of checks.
+5. **testing** (aspect 4, checks 1 to 3): the tests of the code that changed since they last ran, by id
+   (`node bin/journeys-run.js T-12 T-31`), then the role probes and the race: checks passed, of checks.
 
 Write one line in `docs/progress/STAGE6-CLOSE.md` (one per app in a multi-app project):
 `pre-judge: works 9 of 9, ui 20 of 20, testing 3 of 3, 0 P1, commit 1a2b3c4`
-Any shortfall: fix, rebuild, start again at 1. Enforced: `gate-check.sh <project> 6` holds Stage 6 without the line, fails
+Any shortfall: fix, rebuild, repeat what failed and the tests of the changed code.
+Enforced: `gate-check.sh <project> 6` holds Stage 6 without the line, fails
 it when the app changed after that commit, and counts every TEST-PLAN suite itself; `bin/judge-video.js` refuses to record.
 The judge treats the line as a claim (rule 1) and repeats the work.
+
+**One full run, before release:** `node bin/journeys-run.js --module all` runs once, on the commit that ships, after the last
+judge or fix round; not before each of them. Gate 6 wants every planned id green since the last model change, so it stays
+red until that run. *Failure: a fix round took about 2.5 hours, most of it the whole chain again; it caught nothing the judge
+had not named.*
 
 **"All green" needs its counts.** A status claim quotes N/N per test-plan suite (the `Kind` column) from the run on the
 release commit. Wrong: `Tests: all green`. Right: `Tests: all green: journey 29/29, restart 1/1, lock 2/2 (1a2b3c4)`.
@@ -264,3 +270,9 @@ All under `docs/judge/` in the judged copy:
 On NOT DEMO-READY the lead routes each P1 and P2 back into the build loop as findings (the judge never fixes
 anything), rebuilds the release, and starts a **new** fresh judge: a judge that saw its own earlier report grades
 the fix it hoped for.
+
+**A serious finding blocks, whatever the verdict line says**, in auto mode too. Serious = a P1, or a P1 or P2 under `security`.
+Commit `docs/judge/judge.json` to the build: `gate-check.sh <project> 6` FAILs while its newest report has one open. It closes with
+a newer report without it; with `judge J-01 (<judged commit, 7 characters>): fixed, T-137` in `STAGE6-CLOSE.md`, that test green on
+the final build; or with a person's CONFIRMED row in `PROJECT.md` naming both. *Failure (2026-12-24): a judge filed "a
+Limited member can read settings and files through the client API" as P2 and said DEMO-READY; the build shipped it.*

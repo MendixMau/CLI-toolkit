@@ -48,6 +48,12 @@ out="$(node "$R" "$WORK/cap.json" --out "$WORK/cap.html" 2>&1)"; rc=$?
 [ "$rc" = 1 ] && ok "J3 a seeded P1 makes it exit 1" || bad "J3 exit $rc"
 case "$out" in *"NOT DEMO-READY"*"$asp poor (capped from"*) ok "J3 $asp capped to poor" ;; *) bad "J3 no cap on $asp: $(printf '%s' "$out" | head -1)" ;; esac
 
+# J3b: the captured migration report said DEMO-READY over a security P2 (a read across users, shipped 2026-12-24).
+out="$(node "$R" "$FX/pvn-migration.judge.json" --out "$WORK/mig.html" 2>&1)"; rc=$?
+case "$rc:$out" in 1:*"NOT DEMO-READY"*"security fair (capped from good)"*) ok "J3b a security P2 is NOT DEMO-READY" ;; *) bad "J3b rc=$rc $(printf '%s' "$out" | head -1)" ;; esac
+out="$(node "$R" "$FX/pvn-complex.judge.json" --out "$WORK/cx.html" 2>&1)"; rc=$?
+case "$rc:$out" in 0:*"VERDICT: DEMO-READY"*) ok "J3b control: a security P3 stays DEMO-READY" ;; *) bad "J3b control rc=$rc $(printf '%s' "$out" | head -1)" ;; esac
+
 # J4: an aspect the judge left out is unmeasured and blocks the verdict.
 node -e 'const fs=require("fs");const j=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));j.aspects=j.aspects.filter(a=>a.id!=="video");fs.writeFileSync(process.argv[2],JSON.stringify(j));' "$FX/sampleappa.judge.json" "$WORK/nov.json"
 out="$(node "$R" "$WORK/nov.json" --out "$WORK/nov.html" 2>&1)"; rc=$?

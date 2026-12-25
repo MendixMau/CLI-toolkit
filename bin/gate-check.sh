@@ -2790,6 +2790,62 @@ if problems:
 PYEOF
 }
 
+# stage6_judge_check <close>: an open serious finding of the build judge blocks Stage 6. Serious = P1 in any aspect, or P1/P2
+# under `security`. Prints "FAIL|..." or nothing (no report, or none open). Producer: judge.json, written by the judge agent
+# (skills/build-judge.md, mandatory after the release build); of docs/judge*/judge.json the newest `judged` one is read.
+# Real incident (blind experiment, 2026-12-24): the build's own judge found a role reading other users' data (J-01, security,
+# P2), nothing here read its report, and the app was released with it. A finding stops counting when a newer report no longer
+# has it; when STAGE6-CLOSE.md has "judge J-01 (<judged commit>): fixed, T-nn" (stage6_proof_check then wants T-nn green on the
+# final build); or when a person's CONFIRMED row in PROJECT.md names J-01 and the judged commit. The commit is asked for
+# because every judge round numbers its findings from J-01 again. A report that cannot be read, or has no `judged` date, FAILs
+# even beside a good one: which is newest is then unknown, and an older clean report must not hide it.
+# LIMIT: a multi-app project's reports under apps/<App>/docs/ are not read; run its judge gate by eye.
+stage6_judge_check() {
+  local py; ls "$PROJECT_DIR"/docs/judge*/judge.json >/dev/null 2>&1 || return 0
+  . "$TOOLKIT_DIR/bin/lib/portable.sh"
+  py="$(resolve_py)" || { echo "PENDING|judge report not read (no Python 3 found — cannot evaluate, which is not a pass)"; return; }
+  "$py" - "$(native_path "$PROJECT_DIR/docs")" "$(native_path "$1")" "$(native_path "${REGISTER:-}")" <<'PYEOF'
+import sys, re, json, os, glob
+docs, close, register = sys.argv[1:4]
+def rd(p):
+    return open(p, encoding="utf-8", errors="replace").read() if os.path.isfile(p) else ""
+def say(s):
+    return re.sub(r"[|\s]+", " ", str(s)).encode("ascii", "replace").decode("ascii")
+def order(p):
+    m = re.search(r"judge\D*(\d*)$", os.path.basename(os.path.dirname(p)))
+    try:
+        j = json.loads(rd(p))
+    except ValueError:
+        j = None
+    judged = str(j.get("judged") or "") if isinstance(j, dict) else ""
+    return (judged[:10], int(m.group(1) or 0) if m else 0, judged), p, j
+def short(p):
+    return "docs/" + os.path.relpath(p, docs).replace(os.sep, "/")
+reports = [order(p) for p in sorted(glob.glob(os.path.join(docs, "judge*", "judge.json")))]
+for _, p, j in reports:
+    why = ("no findings list" if not isinstance(j, dict) or not isinstance(j.get("findings"), list)
+           else "" if re.match(r"\d{4}-\d\d-\d\d", str(j.get("judged") or "")) else "no 'judged' date (YYYY-MM-DD)")
+    if why:
+        print("FAIL|%s cannot be read as a judge report (%s), so the newest report is not known: repair it, or remove it if a later round replaced it" % (short(p), why))
+        sys.exit(0)
+_, path, j = max(reports, key=lambda x: x[0])
+name = short(path)
+sha = str(j.get("commit") or "")[:7]
+def named(fid, line):
+    return re.search(r"\b%s\b" % re.escape(fid), line) and (not sha or sha in line)
+def closed(fid):
+    fixed = any(re.match(r"\s*(?:[-*]\s*)?judge\s", l) and named(fid, l) and re.search(r"\bfixed\b.*\bT-\d+\b", l) for l in rd(close).splitlines())
+    return fixed or any(named(fid, l) and "CONFIRMED" in l and not re.search(r"consentBy:\s*auto-mode", l) for l in rd(register).splitlines())
+left = [f for f in j["findings"] if isinstance(f, dict) and (f.get("severity") == "P1" or (f.get("severity") == "P2" and f.get("aspect") == "security"))
+        and not closed(str(f.get("id")))]
+if left:
+    print("FAIL|%d serious judge finding(s) open in %s (judged commit %s): %s. Fix, then judge again with a new agent, or write 'judge %s (%s): fixed, T-<nn>' "
+          "in docs/progress/STAGE6-CLOSE.md; or a person accepts it: a CONFIRMED row in PROJECT.md naming %s and %s (skills/build-judge.md)"
+          % (len(left), name, sha or "not stated", "; ".join("%s %s %s: %s" % (say(f.get("id")), say(f.get("severity")), say(f.get("aspect")), say(f.get("title"))[:120]) for f in left[:4]),
+             say(left[0].get("id")), sha, say(left[0].get("id")), sha))
+PYEOF
+}
+
 check_stage_6() {
   local test_ok="" review_ok="" rcf=""
   # A READY line bin/ready.sh did not write is not READY (bin/lib/ready-claims.sh): Stage 6 FAILs on
@@ -2821,7 +2877,12 @@ check_stage_6() {
   # unhappy-path-testing is no longer one of them (2026-12-15: unhappy testing is the one final-unhappy pass below,
   # never per module). An older project's "unhappy-path-testing:" line is accepted and ignored.
   if [ -f "$PROJECT_DIR/bin/mendix-gate.sh" ]; then
-    local sk missing="" close="$PROJECT_DIR/docs/progress/STAGE6-CLOSE.md"
+    local sk missing="" close="$PROJECT_DIR/docs/progress/STAGE6-CLOSE.md" jf
+    jf="$(stage6_judge_check "$close")"
+    if [ -n "$jf" ]; then
+      echo "$jf"
+      return
+    fi
     for sk in journey-proof security-is-not-a-later-script; do
       grep -Eq "^${sk}:[[:space:]]*[^[:space:]].{9,}" "$close" 2>/dev/null || missing="$missing $sk"
     done

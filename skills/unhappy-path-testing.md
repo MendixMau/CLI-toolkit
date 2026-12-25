@@ -64,7 +64,7 @@ Cases, each a matrix row (`F-<n>`) that cites a requirement or house rule, each 
 
 Why cases 3 to 5 and 12 to 14: `unhappy-path-reference.md`, "Where cases 3 to 5 and 12 to 14 come from".
 
-A P1 found here is fixed, the package rebuilt, and the whole pass run again before the judge. The result is one line
+A P1 found here is fixed, the package rebuilt, and that case plus the cases on the changed flow run again before the judge. The result is one line
 in `docs/progress/STAGE6-CLOSE.md`; gate-check 6 is PENDING without it and FAILs it without a denominator:
 `final-unhappy: 14 of 15 cases, 1 defects, package app.zip`
 A multi-app project (`apps/<App>/`) writes one such line per app, each naming its own package; the gate checks every line.

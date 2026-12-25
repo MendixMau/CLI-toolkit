@@ -73,8 +73,9 @@ compiled and that its journeys passed.
   failed it again, including on the first screen read after a fresh start. In the same round a journey step
   regressed; it had passed earlier only through timing, and only the full-suite rerun caught it.
 - **Rule.** Before you mark a fix done, reproduce the failure in the shape the failing check reported it: same
-  users, same order, and a fresh start when it says so. Show it failing, then passing. After every fix round,
-  rerun the full suite, not only the fixed item.
+  users, same order, and a fresh start when it says so. Show it failing, then passing. After a fix round,
+  run that check and the tests of the changed code (every journey through it, not only the fixed item). The full suite runs once,
+  on the commit that ships: it is what catches a regression like the one above (`build-judge.md`, "One full run, before release").
 
 ## 7. Proof the gate can count, and a closed loop
 

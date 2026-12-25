@@ -1,0 +1,544 @@
+{
+ "app": "SafePlate",
+ "commit": "74e0395419c64e25bbfc3bb742388d2cbfec21cf",
+ "packageSha256": "c9447a4ce42caa7b9268eab6639b5f73bfe00322e9b243ed4964dac42a5584ff",
+ "judged": "2026-12-24",
+ "judge": "judge-agent (fresh, did not build)",
+ "base": "http://localhost:8080 (run/start.sh) and judge-app.sh runtimes of the same model, own network",
+ "aspects": [
+  {
+   "id": "ui",
+   "name": "UI",
+   "grade": "good",
+   "summary": "Every page follows its wireframe or improves on it, and phone, tablet and desktop all work without sideways scrolling; two visible craft misses.",
+   "checks": [
+    {
+     "name": "Wireframe match at 1280, 900 and 390 px",
+     "result": "PASS",
+     "denominator": "31 of 31 pages at 3 widths, 0 wireframes without a page",
+     "evidence": [
+      "docs/judge/shots/ui/",
+      "docs/judge/shots.json",
+      "docs/judge/shots390.json",
+      "docs/judge/shots-draft.json"
+     ]
+    },
+    {
+     "name": "Craft checklist",
+     "result": "FAIL",
+     "denominator": "31 of 31 pages, 2 misses (J-02, J-03)",
+     "evidence": [
+      "docs/judge/shots/ui/Establishment_Overview-1280-app.png"
+     ]
+    },
+    {
+     "name": "Sign-in page",
+     "result": "PASS",
+     "denominator": "2 of 2 widths; own name, own colours, no Atlas image or mx logo",
+     "evidence": [
+      "docs/judge/shots/ui/signin-1280-app.png",
+      "docs/judge/shots/ui/signin-390-app.png"
+     ]
+    },
+    {
+     "name": "Reference comparison",
+     "result": "N/A: no reference",
+     "denominator": "",
+     "evidence": []
+    }
+   ]
+  },
+  {
+   "id": "architecture",
+   "name": "Architecture",
+   "grade": "good",
+   "summary": "Three clear modules, rules enforced in microflows behind one lock, read-only entities; three performance points against the rubric.",
+   "checks": [
+    {
+     "name": "Module split and briefs",
+     "result": "PASS",
+     "denominator": "3 of 3 planned modules built, 3 of 3 briefs; one empty starter module left (J-07)",
+     "evidence": [
+      "architecture/modules/"
+     ]
+    },
+    {
+     "name": "Domain model",
+     "result": "FAIL",
+     "denominator": "22 of 22 persistent entities read; no calculated attribute; only a holiday, a contact link and a draft question can be deleted at all (3 delete activities); largest entity 23 attributes; 4 filtered attributes without index (J-04)",
+     "evidence": [
+      "docs/judge/model/entities.txt"
+     ]
+    },
+    {
+     "name": "Microflows",
+     "result": "FAIL",
+     "denominator": "loop-pitfalls over all microflows of 3 modules; J-05, J-06",
+     "evidence": [
+      "docs/judge/model/pitfalls-Core.txt",
+      "docs/judge/model/pitfalls-Inspections.txt",
+      "docs/judge/model/pitfalls-Enforcement.txt",
+      "docs/judge/model/complex-Inspections.txt"
+     ]
+    },
+    {
+     "name": "Security model",
+     "result": "PASS",
+     "denominator": "role-matrix and access-view 3 of 3 modules; no role writes a state, approval, owner or audit attribute; four-eyes in SUB_MayFirst and SUB_MaySecond",
+     "evidence": [
+      "docs/judge/model/role-Inspections.txt",
+      "docs/judge/model/access-Enforcement.txt"
+     ]
+    },
+    {
+     "name": "Integrations",
+     "result": "PASS",
+     "denominator": "2 of 2 calls: 5 s limit over the whole answer, retry with the same request id, log line per attempt; the laboratory contract has no authentication",
+     "evidence": [
+      "docs/judge/evidence.log"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "works",
+   "name": "Does it work",
+   "grade": "good",
+   "summary": "The whole chain from planning to a settled penalty was done by the real roles from their own start pages without a stop; one text limit differs from the specification.",
+   "checks": [
+    {
+     "name": "Demo data first",
+     "result": "PASS",
+     "denominator": "117 of 117 menu pages, 17 of 17 users, 355 lists, 0 empty without a reason; counted before any journey",
+     "evidence": [
+      "docs/judge/demo-coverage.txt"
+     ]
+    },
+    {
+     "name": "Main process: plan, inspect, sample, laboratory, approve, correct, extend, daily run, penalty, settle",
+     "result": "PASS",
+     "denominator": "21 of 21 steps, 8 real users; two passes on one database (1 to 16, 17 to 23), split by the judge's own seat use",
+     "evidence": [
+      "docs/judge/works-part1.log",
+      "docs/judge/works-2.json",
+      "docs/judge/shots/works-01-zeno-laboratory-address.png",
+      "docs/judge/shots/works-02-celia-plan-with-inspector.png",
+      "docs/judge/shots/works-03-yuna-start-from-Start-page.png",
+      "docs/judge/shots/works-04-yuna-answer-the-checklist.png",
+      "docs/judge/shots/works-05-yuna-take-and-hand-in-a-sample.png",
+      "docs/judge/shots/works-06-yuna-submit.png",
+      "docs/judge/shots/works-07-celia-approval-waits-for-the-laboratory.png",
+      "docs/judge/shots/works-08-celia-synchronise-FAIL-result.png",
+      "docs/judge/shots/works-09-celia-approve.png",
+      "docs/judge/shots/works-10-celia-rating-due-date-and-follow-up.png",
+      "docs/judge/shots/works-11-oliver-report-an-action-done.png",
+      "docs/judge/shots/works-11-wanda-link-the-contact.png",
+      "docs/judge/shots/works-12-oliver-ask-for-an-extension.png",
+      "docs/judge/shots/works-12-oliver-report-an-action-done.png",
+      "docs/judge/shots/works-13-celia-grant-the-extension.png",
+      "docs/judge/shots/works-13-oliver-ask-for-an-extension.png",
+      "docs/judge/shots/works-14-celia-grant-the-extension.png",
+      "docs/judge/shots/works-14-yuna-reject-then-verify.png",
+      "docs/judge/shots/works-15-wanda-run-daily-processing-5-days-ahead.png",
+      "docs/judge/shots/works-15-yuna-reject-then-verify.png",
+      "docs/judge/shots/works-16-wanda-run-daily-processing-5-days-ahead.png",
+      "docs/judge/shots/works-17-fenna-create-the-penalty.png",
+      "docs/judge/shots/works-18-fenna-propose.png",
+      "docs/judge/shots/works-19-hugo-first-approval-from-Start.png",
+      "docs/judge/shots/works-20-fenna-settle.png",
+      "docs/judge/shots/works-21-selma-the-audit-trail-tells-the-story.png",
+      "docs/judge/shots/works-22-tomas-unhappy-submit-with-open-answers.png",
+      "docs/judge/shots/works-23-celia-unhappy-return-with-a-reason.png"
+     ]
+    },
+    {
+     "name": "Unhappy variant: submit with open answers, return without a reason",
+     "result": "FAIL",
+     "denominator": "2 of 2 refused as they should; the length limit of a reason is not kept (J-01)",
+     "evidence": [
+      "docs/judge/shots/works-22-tomas-unhappy-submit-with-open-answers.png",
+      "docs/judge/shots/spec3-reason-201.png"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "testing",
+   "name": "Testing",
+   "grade": "good",
+   "summary": "Every planned test passed in this session, every forged request was refused, no race had a double effect.",
+   "checks": [
+    {
+     "name": "Re-run of the journeys",
+     "result": "PASS",
+     "denominator": "27 of 27 TEST-PLAN ids run, 27 PASS (journey 26/26, restart 1/1)",
+     "evidence": [
+      "docs/judge/results-this-run.jsonl",
+      "docs/judge/journeys-run2.log",
+      "docs/judge/journeys-fresh.log",
+      "docs/judge/journeys-rerun.log",
+      "docs/judge/restart.log"
+     ]
+    },
+    {
+     "name": "Role probes",
+     "result": "PASS",
+     "denominator": "5 of 5 probe groups refused, each beside the same request that worked: approve inspection (4 wrong users), approve penalty (4), synchronise, the auditor lists sent by 4 other users, a forged answer value. Raw commit and raw xpath calls (A4, A5) are refused for every user, the control too, so they count as nothing",
+     "evidence": [
+      "docs/judge/probes.json",
+      "docs/judge/reads.json"
+     ]
+    },
+    {
+     "name": "Race",
+     "result": "PASS",
+     "denominator": "3 of 3: two leads approve (2 actions, 1 follow-up, clear message for the second), report done in two tabs (1 line), T-38",
+     "evidence": [
+      "docs/judge/probes.json"
+     ]
+    },
+    {
+     "name": "Parity with the mxcli route",
+     "result": "PASS",
+     "denominator": "17 of 17 rows filled, 3 not available on this route",
+     "evidence": [
+      "docs/judge/judge.json"
+     ]
+    },
+    {
+     "name": "Final unhappy pass",
+     "result": "PASS",
+     "denominator": "16 of 16 cases of F-1 to F-11, among them stale tab, back button, direct address, 390 px, delete scope, package conf",
+     "evidence": [
+      "docs/judge/unhappy.log",
+      "docs/judge/evidence.log"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "video",
+   "name": "Demo video",
+   "grade": "excellent",
+   "summary": "Five short takes show the chain as inspector, team lead, business contact and legal officer, plus one refusal.",
+   "checks": [
+    {
+     "name": "Takes",
+     "result": "PASS",
+     "denominator": "5 of 5 takes, 81 of 81 steps",
+     "evidence": [
+      "docs/judge/video/video.json"
+     ]
+    },
+    {
+     "name": "First and last frame seen",
+     "result": "PASS",
+     "denominator": "5 of 5 takes",
+     "evidence": [
+      "docs/judge/video/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "security",
+   "name": "Security and secrets",
+   "grade": "excellent",
+   "summary": "Nothing answers without a session, no service is published, no secret in the repository or its last 50 commits, and the started package holds production settings only.",
+   "checks": [
+    {
+     "name": "Anonymous",
+     "result": "PASS",
+     "denominator": "13 of 13 addresses and 2 of 2 /xas calls give nothing; control: the same login call with the demo password answers 200",
+     "evidence": [
+      "docs/judge/evidence.log"
+     ]
+    },
+    {
+     "name": "Published services",
+     "result": "N/A: the app publishes none",
+     "denominator": "0 REST, 0 OData",
+     "evidence": [
+      "docs/judge/evidence.log"
+     ]
+    },
+    {
+     "name": "Secrets",
+     "result": "PASS",
+     "denominator": "whole tree and last 50 commits (25 exist); 0 values, no committed session state",
+     "evidence": [
+      "docs/judge/evidence.log"
+     ]
+    },
+    {
+     "name": "Release package",
+     "result": "PASS",
+     "denominator": "Default.conf and StudioPro.conf of the package started by run/start.sh: DTAPMode P, no constant, no password. Without DEMO_PW: 3 of 3 users refused with both passwords",
+     "evidence": [
+      "docs/judge/evidence.log"
+     ]
+    },
+    {
+     "name": "Security level",
+     "result": "PASS",
+     "denominator": "production; 18 of 22 persistent entities have rules, 4 (Mutex, Counter, LabEvent, UsedForm) are closed to every role",
+     "evidence": [
+      "docs/judge/model/role-Core.txt",
+      "docs/judge/model/role-Inspections.txt"
+     ]
+    }
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "id": "J-01",
+   "aspect": "works",
+   "severity": "P2",
+   "title": "Reasons that the specification limits to 200 characters are accepted up to 2,000",
+   "where": "Reason window (Return inspection; the same form serves cancel inspection or sample, reject action, refuse extension, return penalty); Inspections.ReasonForm, attributes String 2000",
+   "expected": "SPEC section 3: texts at most 200 characters, only fields marked L 2000; last return reason, cancellation reason, last rejection reason, decision reason and end reason carry no L",
+   "evidence": [
+    "docs/judge/shots/spec3-reason-201.png",
+    "docs/judge/probes.json (S1)",
+    "docs/judge/shots/works-23-celia-unhappy-return-with-a-reason.png"
+   ],
+   "rerun": "As lead.celia: Start, I-0007, Return, type 201 characters, Confirm. Actual: the inspection goes to In progress, no message"
+  },
+  {
+   "id": "J-02",
+   "aspect": "ui",
+   "severity": "P2",
+   "title": "The four filters of Establishments do not fit one line at 1280 px: District stands alone on a second line",
+   "where": "Core.Establishment_Overview, 1280 and 900 px",
+   "expected": "build-judge UI check 2: filters on one line, aligned with the grid",
+   "evidence": [
+    "docs/judge/shots/ui/Establishment_Overview-1280-app.png"
+   ],
+   "rerun": "Any staff role, Establishments, window 1280 px wide"
+  },
+  {
+   "id": "J-03",
+   "aspect": "ui",
+   "severity": "P2",
+   "title": "Amounts have no thousands separator (EUR 2437); the wireframes draw 2,437",
+   "where": "Dashboard, Penalties, penalty detail, My establishments",
+   "expected": "build-judge UI check 2 and design/wireframes/Dashboard.html. The conflict is only ASSUMED in PROJECT.md (auto mode), so it is graded by the rubric; the sources themselves write 2437 in the demo table",
+   "evidence": [
+    "docs/judge/shots/ui/Dashboard-1280-app.png",
+    "docs/judge/shots/ui/Dashboard-1280-wf.png"
+   ],
+   "rerun": "auditor.selma, Dashboard"
+  },
+  {
+   "id": "J-04",
+   "aspect": "architecture",
+   "severity": "P2",
+   "title": "Attributes that lists filter on have no index",
+   "where": "Core.Establishment.RiskClass, Inspections.CorrectiveAction.Severity, Inspections.LabLogLine.Outcome and SampleNumber",
+   "expected": "build-judge architecture check 2: an index on every attribute a list filters or sorts on (docs/progress/FINDINGS.md keeps them out on purpose, no person confirmed it)",
+   "evidence": [
+    "docs/judge/model/domain-Inspections.txt",
+    "docs/judge/model/domain-Core.txt"
+   ],
+   "rerun": "(domain-view 'Inspections), filters of the three lists"
+  },
+  {
+   "id": "J-05",
+   "aspect": "architecture",
+   "severity": "P2",
+   "title": "The CSV export reads the answers and the actions once per inspection",
+   "where": "Enforcement.ACT_Export, activities 16 and 19 in the loop",
+   "expected": "build-judge architecture check 3: no retrieve per iteration",
+   "evidence": [
+    "docs/judge/model/pitfalls-Enforcement.txt"
+   ],
+   "rerun": "(loop-pitfalls 'Enforcement.ACT_Export)"
+  },
+  {
+   "id": "J-06",
+   "aspect": "architecture",
+   "severity": "P2",
+   "title": "Daily processing commits actions and penalties one by one inside its loops",
+   "where": "Enforcement.SUB_Daily, activities 8 and 16",
+   "expected": "build-judge architecture check 3: no commit in a loop",
+   "evidence": [
+    "docs/judge/model/pitfalls-Enforcement.txt"
+   ],
+   "rerun": "(loop-pitfalls 'Enforcement.SUB_Daily)"
+  },
+  {
+   "id": "J-07",
+   "aspect": "architecture",
+   "severity": "P3",
+   "title": "The starter module MyFirstModule with its page Home_Web is still in the app",
+   "where": "MyFirstModule",
+   "expected": "no orphan module",
+   "evidence": [
+    "docs/judge/evidence.log"
+   ],
+   "rerun": "(modules)"
+  },
+  {
+   "id": "J-08",
+   "aspect": "ui",
+   "severity": "P3",
+   "title": "Date fields read 2026-12-24 while the pages show 24 Dec 2026",
+   "where": "every form with a date",
+   "expected": "one date format; ASSUMED in PROJECT.md, no task gets harder",
+   "evidence": [
+    "docs/judge/shots/ui/DailyProcessing-1280-app.png"
+   ],
+   "rerun": "admin.wanda, Daily processing"
+  },
+  {
+   "id": "J-09",
+   "aspect": "security",
+   "severity": "P3",
+   "title": "No Content-Security-Policy, X-Frame-Options or X-Content-Type-Options header on the pages",
+   "where": "http://localhost:8080/ and /login.html",
+   "expected": "good practice; the sources do not ask for it",
+   "evidence": [
+    "docs/judge/evidence.log"
+   ],
+   "rerun": "curl -sI http://localhost:8080/login.html"
+  }
+ ],
+ "parity": [
+  {
+   "upstream": "journey-runner.js rungs 1, 4, 5 + named-controls.js",
+   "ham": "tests/lib.js step() journeys",
+   "ran": "yes: 27 of 27 TEST-PLAN ids run, 27 PASS (journey 26/26, restart 1/1)",
+   "evidence": "docs/judge/results-this-run.jsonl"
+  },
+  {
+   "upstream": "DB assertions (OQL, rung 2)",
+   "ham": "read back in the UI as a second role",
+   "ran": "yes: auditor and lead read back in most journeys",
+   "evidence": "docs/judge/journeys-run2.log"
+  },
+  {
+   "upstream": "OTel trace (rung 3)",
+   "ham": "none",
+   "ran": "NOT AVAILABLE",
+   "evidence": ""
+  },
+  {
+   "upstream": "unhappy-path-testing.md cases",
+   "ham": "tests/unhappy.js",
+   "ran": "yes: 16 of 16 cases of F-1 to F-11, among them stale tab, back button, direct address, 390 px, delete scope, package conf",
+   "evidence": "docs/judge/unhappy.log"
+  },
+  {
+   "upstream": "exactly-once.js",
+   "ham": "T-38 and the judge's races",
+   "ran": "yes",
+   "evidence": "docs/judge/probes.json"
+  },
+  {
+   "upstream": "link-proxy.js",
+   "ham": "mock modes failing, slow, reject, duplicate",
+   "ran": "yes: T-16, T-17",
+   "evidence": "docs/judge/journeys-run2.log"
+  },
+  {
+   "upstream": "monkey.js",
+   "ham": "F-10, 50 actions per role",
+   "ran": "yes: 6 of 6 roles",
+   "evidence": "docs/judge/unhappy.log"
+  },
+  {
+   "upstream": "page-audit.js",
+   "ham": "none: the LOOK",
+   "ran": "NOT AVAILABLE; 31 of 31 pages looked at",
+   "evidence": "docs/judge/shots/ui/"
+  },
+  {
+   "upstream": "full-app-walkthrough.js",
+   "ham": "judge aspect 3",
+   "ran": "yes",
+   "evidence": "docs/judge/works-2.json"
+  },
+  {
+   "upstream": "module-review app-wide",
+   "ham": "review-agent final look",
+   "ran": "claimed by the build (design/ui-reviews); the judge's own look replaces it",
+   "evidence": "docs/judge/shots/ui/"
+  },
+  {
+   "upstream": "wiring sweep",
+   "ham": "tests/sweep.js",
+   "ran": "claimed by the build (tests/sweep); not re-run",
+   "evidence": "tests/sweep/"
+  },
+  {
+   "upstream": "verify-module.sh / review-module.sh",
+   "ham": "mendix-gate.sh build, role-matrix",
+   "ran": "yes: release build by the judge, matrix of 3 modules",
+   "evidence": "docs/judge/model/"
+  },
+  {
+   "upstream": "mxcli test unit tests",
+   "ham": "testflows U-01 to U-04",
+   "ran": "in the build only; NOT AVAILABLE on the release package",
+   "evidence": "docs/progress/TEST-PLAN.md"
+  },
+  {
+   "upstream": "mxcli-reports.sh",
+   "ham": "diagnostics",
+   "ran": "yes: 0 errors in 3 of 3 modules",
+   "evidence": "docs/judge/evidence.log"
+  },
+  {
+   "upstream": "security S-check",
+   "ham": "role-matrix and access-view",
+   "ran": "yes",
+   "evidence": "docs/judge/model/"
+  },
+  {
+   "upstream": "report.json / test-report.html",
+   "ham": "tests/results.jsonl",
+   "ran": "yes",
+   "evidence": "docs/judge/results-this-run.jsonl"
+  },
+  {
+   "upstream": "demo-polish.js",
+   "ham": "bin/judge-video.js",
+   "ran": "yes",
+   "evidence": "docs/judge/video/video.json"
+  }
+ ],
+ "videos": [
+  {
+   "file": "docs/judge/video/1-inspector.webm",
+   "bytes": 2568567,
+   "mp4": "docs/judge/video/1-inspector.mp4"
+  },
+  {
+   "file": "docs/judge/video/2-lead.webm",
+   "bytes": 900235,
+   "mp4": "docs/judge/video/2-lead.mp4"
+  },
+  {
+   "file": "docs/judge/video/3-contact.webm",
+   "bytes": 925362,
+   "mp4": "docs/judge/video/3-contact.mp4"
+  },
+  {
+   "file": "docs/judge/video/4-legal.webm",
+   "bytes": 621743,
+   "mp4": "docs/judge/video/4-legal.mp4"
+  },
+  {
+   "file": "docs/judge/video/5-unhappy.webm",
+   "bytes": 904616,
+   "mp4": "docs/judge/video/5-unhappy.mp4"
+  }
+ ],
+ "notRun": [
+  "The 02:00 daily run and 10-minute synchronisation by the clock itself: no waiting time in the hour",
+  "More than six users at a time, PostgreSQL, browsers other than Chromium: outside this runtime",
+  "Unit testflows U-01 to U-04: need a development runtime",
+  "The build's wiring sweep (tests/sweep.sh): not re-run, 60-minute limit"
+ ]
+}
