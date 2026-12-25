@@ -1,0 +1,9 @@
+OK    Inspections: No inspections match.
+OK    Establishments: No establishments match.
+OK    Corrective actions: No corrective actions match.
+OK    Penalties: No penalties match.
+OK    Laboratory log: No calls to the laboratory yet.
+OK    Audit trail: No audit lines match.
+OK    Corrective actions: No corrective actions match.
+OK    Conflicts of interest: No conflicts of interest.
+8 of 8 lists say why they are empty

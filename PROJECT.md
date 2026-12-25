@@ -54,9 +54,15 @@ Postcondition claims: bound
 | 3 | ✋ Look: calm enterprise, deep teal, colour only for state, strip with state, deadline and next step on every detail page | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-25T21:17:43Z; rejected: Atlas defaults. Cost if wrong: theme file only |
 | 3 | ✋ Runtime: database built into the runtime, one time zone UTC | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-25T21:17:43Z; rejected: PostgreSQL started by the script. Cost if wrong: start script only |
 | 3 | ✋ Wireframes signed off again after the prototype look (0 P1, 8 P2 open on the drawings) | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-25T22:52:00Z; rejected: keeping the first set, which lacked five controls. Cost if wrong: drawings only |
+| 4 | ✋ Rubric against the run contract: the package holds demo users only when `run/start.sh` switches the demo constants on; both constants are off in the model | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-25T23:02:00Z; rejected: no demo users at all, which the run contract forbids. Cost if wrong: one constant |
+| 4 | ✋ Rubric against the demo data: a list that the supplied demo data leaves empty stays empty, with a sentence that says so | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-25T23:02:00Z; rejected: inventing extra demo records. Cost if wrong: demo data only |
 | 4 | ✋ Build plan accepted: 19 BUILD rows for 25 use cases, done = every postcondition holds in its journey | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-25T21:19:51Z; rejected: one row per page. Cost if wrong: plan order |
 | 4 | ✋ Environment: one local runtime started by run/start.sh, no other target | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-25T21:19:51Z; rejected: a cloud node. Cost if wrong: start script |
 | 4 | ✋ No StyleGallery module in the plan; the design system page and theme classes are the reference | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-25T21:19:51Z; rejected: a gallery module. Cost if wrong: one module |
+
+Skeleton proven 2026-12-25: exec pass, journey pass/fail-control, look done
+
+Rubric vs spec: 6 of 6 aspects compared, 2 conflicts
 
 ## Change log
 
