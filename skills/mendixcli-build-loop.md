@@ -24,7 +24,7 @@ mxcli command, `ROUTING-MENDIXCLI.md` gives the translation; a command it does n
 | Shell route | `bin/row.sh lint|dry|apply|body <row>`; `apply` undoes a row that fails the check | when no server runs |
 | App | One warm app for the session: `bin/warm-app.sh up` after a `(save!)` (page or flow 3 s, domain 12 s, nothing changed 0 s; a cold start is 50 s, so never stop it between rows). When the lead's session holds the server: `(start-app!)` through apply (11.16.x: `(start-app! 'keep-data)`), then `bin/warm-app.sh mark` | port from the Default configuration |
 | Constants | `bin/mendix-constants.sh body` through apply, then `(save!)`, after every constant change or import: 11.16 and 11.17 apps only; a blank 11.18 app on 0.9 needs no sync (gotchas, Running the app) | uses `tools/mfconst-sync.scm` when the harness put it there |
-| Tests | Playwright in `tests/` with `tests/lib.js`, run by `bin/journeys-run.js` in lanes (the default: as many as CPUs, RAM and the session budget allow). Write each journey on data of its own (`L.uniq`) and tag it `TAGS[id] = { touches: [] }` as you write it: an untagged one runs alone (`parallel-journeys.md`) | foreground |
+| Tests | Playwright in `tests/` with `tests/lib.js`, run by `bin/journeys-run.js` in lanes (the default: as many as CPUs, RAM and the session budget allow). Write each journey on data of its own (`L.uniq`) and tag it `TAGS[id] = { touches: [] }` as you write it: an untagged one runs alone (`parallel-journeys.md`) | background ("Waiting", below) |
 
 ## Who does what (the measured lesson of the HAM runs)
 
@@ -102,10 +102,20 @@ Drop repeats, not kinds of check. A row owes `bin/warm-app.sh check <row>` and w
 changed page; a row that changes sign-in, access or money also runs the one check that covers it. The full run comes
 once, when the module closes: `node bin/journeys-run.js --module <M>` runs every proof TEST-PLAN.md plans for the
 module, the ones outside `tests/journeys.js` too (its `Run` column), and ends on
-`module-close <M>: N of N planned proofs ran (journey 7 of 7, restart 1 of 1)`; `N < M` or a red is not closed. A red:
-fix, run that id alone (`node bin/journeys-run.js T-12`, a `Run` command too); `--module` again only after a fix in shared code (layout, security, shared Java). `--module all`
+`module-close <M>: N of N planned proofs ran (journey 7 of 7, restart 1 of 1)`; `N < M` or a red is not closed. After a red
+or a fix: `node bin/journeys-run.js --smoke T-12`, the red and affected ids (a `Run` command too) plus the plan's line `Smoke set: T-01, T-12` (3 or 4
+journeys, about 3 minutes, written with the plan); `--module` again only after a fix in shared code (layout, security, shared Java). `--module all`
 once before release. A second green run of an unchanged model proves nothing. Field: one row was built in 35 minutes and tested for 90
 (six full runs started), while the "full" run left out the restart, row-lock and health proofs.
+`SKIPPED (cascade of T-12/save)` is not a finding and not a pass: fix T-12, run both again.
+
+- **A rule that says never, only, once, final or per user**: the row that builds it also builds what stops the breach (a check on
+  the fresh object, an access rule, a unique index) and its check (a view read or a named test), and says so on its claim line:
+  `(guard: <flow, rule or index>)`. Failure: only the button was hidden; a second tab did it again.
+- **New words, new test.** A row that changes a caption, message, format or layout corrects the tests that name it in the same
+  commit; the commit hook lists them (`bin/copy-check.js`). Assert on `mx-name-` hooks and numbers, never on copy.
+- **Waiting.** Start a long run in the background and end the turn; its end wakes you. Read notifications between test
+  parts, never in a sleep loop. Field: messages waited up to 207 minutes on open turns.
 
 ## Module close (after the module's last row; `iterative-build-loop.md` steps 10-15)
 

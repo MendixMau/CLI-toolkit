@@ -14,6 +14,11 @@
 # (`gate-check.sh <project> --waive acceptance/<pointer> --reason "..."`; also /<Module>, /F001/useCases/0, or nothing).
 # Wildcards stay valid for every other leaf, and next to the exact lines (bin/coverage-check.sh: the exact claim wins).
 #
+# GUARDS (a NOTE, never a verdict). A criterion that says never, only, once, final or per user is a rule somebody can break,
+# and the page that hides the button is not what stops them. The row that claims it says what does, on the claim line:
+#   F002/useCases/3/acceptanceCriteria/1 (guard: Shop.ACT_Order_Submit refuses a second submit)
+# Criteria of that kind without `guard:` on their claim line are listed. "at once" (= immediately) is not counted.
+#
 # WHEN. FAIL for a module this build has written (scripts/*.scm, built pages, a verify run or a --module journeys run);
 # PENDING before that. A criterion belongs to the module whose ledger or plan row claims it, else to its BRD's `modules`.
 # Existing projects, two register lines each written once by sync-project.sh, one per key:
@@ -97,6 +102,7 @@ _ac_modes() {
 
 # mxtk_acceptance_scan <root> <register-lines "key<TAB>value", key lowercased> <built modules, one per line> [current stage]
 # Prints one TSV line per criterion:  STATE  modules  pointer  why  tests  text
+# and an 8th column: "rule" for a never/only/once/final/per user criterion whose exact claim lines name no guard, else "-".
 #   STATE  OK | WAIVED | CLOSED (module closed before the rule) | FAIL (owed now) | LATER (its module is not built yet) |
 #          ADVISORY (its key's register line says so)
 # rc 0 scanned (no lines = neither key anywhere) · 2 could not read (reason on stdout)
@@ -115,7 +121,8 @@ mxtk_acceptance_scan() {
       | ([$d.modules?, $d.module?] | flatten | map(if type == "object" then .name else . end | strings) | unique | join(",")) as $mods
       | paths as $p | select(any($p[]; . == "acceptanceCriteria" or . == "postconditions"))
       | select(getpath($p) | type | IN("object", "array") | not)
-      | [$stem, $ids, $mods, "/" + ($p | map(tostring) | join("/")), (getpath($p) | s)[0:90]] | join("\t")' $brds > "$t/leaves" 2> "$t/err" )
+      | [$stem, $ids, $mods, "/" + ($p | map(tostring) | join("/")), (getpath($p) | s)[0:90],
+         (if (getpath($p) | s | gsub("\\bat once\\b"; ""; "i") | test("\\b(never|only|once|final|per user)\\b"; "i")) then "rule" else "-" end)] | join("\t")' $brds > "$t/leaves" 2> "$t/err" )
   rc=$?
   if [ "$rc" -ne 0 ]; then echo "a BRD could not be read ($(head -1 "$t/err" | cut -c1-160))"; rm -rf "$t"; return 2; fi
   {
@@ -123,7 +130,8 @@ mxtk_acceptance_scan() {
       [ -f "$b/architecture/build-plan.md" ] || continue
       tr -d '\r' < "$b/architecture/build-plan.md" > "$t/plan"   # _claims.sh does not read a bare pointer that ends in CR
       mxtk_extract_claims_tsv "$t/plan" 2>/dev/null \
-        | awk -F'\t' '{ print "P\t-\t-\t" $5 "\t" $4 }'
+        | awk -F'\t' -v plan="$t/plan" 'BEGIN { while ((getline l < plan) > 0) if (++n && tolower(l) ~ /guard[ \t]*:[ \t]*[^ \t;)]/) g[n] = 1 }
+            { print "P\t-\t-\t" $5 "\t" $4 "\t" (($2 in g) ? "guard" : "") }'
     done
     _ac_ledgers "$root" | while IFS=$'\t' read -r m f; do
       b="${f##*/}"
@@ -168,12 +176,13 @@ mxtk_acceptance_scan() {
                   n = split($2, a, ","); for (i = 1; i <= n; i++) { if (!(a[i] in byid)) byid[a[i]] = b; else if (byid[a[i]] != b) byid[a[i]] = "" }
                   pid[b] = b; for (i = 1; i <= n; i++) if (a[i] ~ /^F[0-9]+$/) pid[b] = a[i]
                   n = split($3, a, ","); for (i = 1; i <= n; i++) inmod[b, tolower(a[i])] = 1 }
-                L[++nl] = b; P[nl] = $4; T[nl] = $5; p = $4; while (p != "") { node[b, p] = 1; sub(/\/[^\/]*$/, "", p) } next }
+                L[++nl] = b; P[nl] = $4; T[nl] = $5; R[nl] = $6; p = $4; while (p != "") { node[b, p] = 1; sub(/\/[^\/]*$/, "", p) } next }
     pass == 2 { gsub(/\r/, ""); p = split_ptr(trim($4)); w = sub(/\/\*$/, "", p); if (p ~ /\*/) next
                 b = brd(ID, p, $2, $3); if (b == "") { if (p ~ /acceptanceCriteria|postconditions/) vague[p] = 1; next }
                 own = $2 == "-" ? words($5, b) : $2
                 if ($1 == "N") { led[b, p] = 1; next }
                 if (!w) exact[b, p] = 1; else wild[b, p] = 1
+                if ($6 == "guard") guarded[b, p] = 1
                 if (own != "" && ($2 != "-" || !((b, p) in owner))) owner[b, p] = own
                 next }
     pass == 3 { s = $0; sub(/^[^\t]*\t/, "", s)          # every whole pointer token on the line, with or without a BRD id
@@ -205,7 +214,7 @@ mxtk_acceptance_scan() {
         for (j = 1; j <= n; j++) { if (tolower(a[j]) in built) due = 1; if (!((key, tolower(a[j])) in closed)) cl = 0 }
         w = waiver(p, own, b)
         st = key in adv ? "ADVISORY" : w != "" ? "WAIVED" : (cl ? "CLOSED" : (why == "" ? "OK" : (due ? "FAIL" : "LATER")))
-        print st "\t" (own == "" ? "-" : own) "\t" pid[b] p "\t" (w != "" ? w : why) "\t" (ex ? 1 : 0) "\t" (ts == "" ? "-" : ts) "\t" T[i]
+        print st "\t" (own == "" ? "-" : own) "\t" pid[b] p "\t" (w != "" ? w : why) "\t" (ex ? 1 : 0) "\t" (ts == "" ? "-" : ts) "\t" T[i] "\t" (R[i] == "rule" && !((b, p) in guarded) ? "rule" : "-")
       } }
   ' pass=1 "$t/leaves" pass=2 "$t/claims" pass=3 "$t/tests" pass=4 "$t/reg" pass=6 "$t/modes" pass=5 "$t/built"
   rm -rf "$t"
@@ -245,6 +254,8 @@ mxtk_acceptance_row() {
   [ "$v" != FAIL ] || notes="$notes
 $(printf '%s\n' "$modes" | cut -f6)"
   printf '%s\n' "$notes" | awk '$0 != "" && !($0 in s) { s[$0] = 1; printf "Obligation %-10s   NOTE: %s\n", "acceptance", $0 }'
+  printf '%s\n' "$out" | awk -F'\t' -v key=acceptance '$1 ~ /^(OK|FAIL|LATER)$/ && $8 == "rule" { if (++n <= 6) l = l (n > 1 ? ", " : "") $3 }
+    END { if (n) printf "Obligation %-10s   NOTE: %d criteria say never, only, once, final or per user and their claim line names no guard: %s%s. The row that claims one builds what stops the breach too, and says so there: <pointer> (guard: <flow, access rule or index>) (brd-to-build-plan.md Step 5b)\n", key, n, l, (n > 6 ? ", +" n - 6 " more" : "") }'
   case "$v" in PASS) MXTK_AC_VERDICT=PASS; return 0 ;; FAIL|PENDING) MXTK_AC_VERDICT="$v" ;; *) return 0 ;; esac
   printf '%s\n' "$out" | awk -F'\t' -v cap="${COVERAGE_CHECK_CAP:-40}" '
     $1 != "FAIL" && $1 != "LATER" { next }

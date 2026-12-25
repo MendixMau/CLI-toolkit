@@ -1740,6 +1740,11 @@ if [ "$WIRED" -eq 1 ] && [ -f "$PROJECT_DIR/bin/mendix-serve.sh" ]; then
     warn "tests/lib.js menu() cannot open an item in a closed menu group: at desktop width it collapses the sidebar and reports the item as not found. Compare and take the new menuTarget() and menu():" \
          "diff -u $SCRIPT_DIR/../project-bin/journeys-lib.js $PROJECT_DIR/tests/lib.js"
   fi
+  # One fault, one FAIL: record() marks the reds behind a journey's first red SKIPPED (journeys-lib.js firstRed, 2026-12-25).
+  if grep -q "signingIn" "$PROJECT_DIR/tests/lib.js" 2>/dev/null && ! grep -q "firstRed" "$PROJECT_DIR/tests/lib.js" 2>/dev/null; then
+    warn "tests/lib.js reports every red behind a journey's first red as a FAIL of its own (skills/parallel-journeys.md \"Smoke set, chains and seed counts\"). Compare and take the new record():" \
+         "diff -u $SCRIPT_DIR/../project-bin/journeys-lib.js $PROJECT_DIR/tests/lib.js"
+  fi
   if [ ! -e "$PROJECT_DIR/tests/package.json" ]; then
     if [ "$DRY_RUN" -eq 1 ]; then
       if _pw="$(mxtk_playwright_found "$PROJECT_DIR")"; then echo "Would use: the preinstalled playwright ${_pw%% *} (${_pw#* }) — no tests/package.json"

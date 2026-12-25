@@ -103,6 +103,7 @@ donate 100, assert on that item): it needs no key at all.
 ```
 node bin/journeys-run.js --plan                 # the lanes and the tail, from the tags and the last measured times
 node bin/journeys-run.js --module <M>|all       # module close: every proof TEST-PLAN.md plans, in lanes, then the Run commands
+node bin/journeys-run.js --smoke [ids...]       # after a fix: the plan's smoke set plus the red and affected ids
 node bin/journeys-run.js [--lanes N] [ids...]   # default --lanes auto = min(CPUs, free RAM / 700 MB, budget, groups)
 ```
 
@@ -113,6 +114,33 @@ Before the run it reads `(app-users)` (one MCP client at a time: nothing else ma
 by every user already signed in, then restores the seed snapshot; after the run it names any user still listed. It
 keeps each completed journey's time in `tests/journey-times.json` for the next plan (a crashed one keeps its last good
 time). Results are `tests/lib.js`'s own (`tests/results.jsonl`, the screenshots), so the gates read them unchanged.
+
+## Smoke set, chains and seed counts
+
+**Trigger:** you write TEST-PLAN.md, a run was refused before it started, or a result reads `SKIPPED (cascade of ...)`.
+
+Two optional lines in `docs/progress/TEST-PLAN.md`, each on a line of its own:
+
+```
+Smoke set: T-01, T-12, T-31
+Seed counts: orders 10, open requests 3, users 5+
+```
+
+- **Smoke set**: 3 or 4 journeys, about 3 minutes together (`--plan --smoke` prints the estimate): sign in as each main role, the main
+  process once, one list with its numbers. Take journeys on data of their own; one whose plan row has a `Run` command (it needs
+  fresh data) does not fit. `--smoke T-14` runs the set plus T-14.
+- **Seed counts**: `N` is exact, `N+` at least. The journeys file measures them, through the UI as a role that sees all of it:
+  `module.exports = { T, TAGS, SEED }`, `SEED = async () => ({ orders: await countRows('orderGrid'), ... })`. The runner compares after
+  the restore and before the first journey. A difference is refused by name: a red on other data says nothing about the app.
+- **After**: `TAGS['T-05'] = { after: 'T-03' }` when T-05 needs what T-03 leaves behind. They share a line, in that order; T-03 is
+  added when you ask for T-05 alone; T-03 red = T-05 is not started. A journey that makes its own data needs no `after`.
+- **SKIPPED (cascade of T-03/save)**: a red behind the first red of its chain. Inside one journey the later steps do run: a green stays
+  PASS, a red keeps its defect text under SKIPPED. Field (1,096 steps of one build): 15 of 79 FAILs came after an earlier red of
+  the same journey, 5 of them the crash that followed; 41 later steps still passed, so a journey is not cut off at its first red.
+  No gate takes SKIPPED for a pass; fix the first red and run the ids of the chain again.
+
+Refused before the start (exit 2), each with its remedy: a test id on two plan rows, a second run of this project on the same app
+address, seed data that differs. `--why "<reason>"` runs anyway and is kept in `tests/results-steps.jsonl`.
 
 ## Seed snapshot: every run starts from the same data
 

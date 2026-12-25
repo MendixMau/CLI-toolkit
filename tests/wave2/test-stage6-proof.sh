@@ -145,6 +145,11 @@ d="$(mk nonpass)"
 printf '{"t":"%s","run":"r2","id":"T-02","status":"FAIL"}\n' "$ts2" >> "$d/tests/results.jsonl"; verdict "$d"
 if [ "$RC" -eq 1 ] && grep -q 'T-02: last run is FAIL, not PASS' <<<"$FULL"; then ok "non-PASS last result fails"
 else bad "non-PASS result should fail" "rc=$RC $OUT"; fi
+# 3a. SKIPPED (the cascade of another journey's red, tests/lib.js record()) is no pass either
+d="$(mk skipped)"
+printf '{"t":"%s","run":"r2","id":"T-02","status":"SKIPPED","cascade":"T-01/save"}\n' "$ts2" >> "$d/tests/results.jsonl"; verdict "$d"
+if [ "$RC" -eq 1 ] && grep -q 'T-02: last run is SKIPPED, not PASS' <<<"$FULL"; then ok "a SKIPPED last result fails"
+else bad "SKIPPED should fail" "rc=$RC $OUT"; fi
 }
 
 case_recovered() {

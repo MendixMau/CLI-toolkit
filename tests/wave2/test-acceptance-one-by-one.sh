@@ -65,6 +65,16 @@ has "A13 an exact ledger row is a claim too (bare pointer, per-BRD file)" "$(row
 proj table2; printf '\n| pointer | category | reason |\n|---|---|---|\n| /useCases/0/%s/0 | interpretation | said so |\n' $AC >> "$P/architecture/modules/MasterData/coverage-ledger/F001-master-data.md"
 has "A14 a NON-BUILDABLE ledger row does not excuse a criterion" "$(row)" "claimed exactly: 0 of 25"
 
+echo "== N: a rule that says never/only/once names its guard (a note, never the verdict) =="
+proj guard; f="$P/analysis/idea/knowledge-base/brd/F001-master-data.brd.json"
+jq --arg ac "$AC" '.useCases[0][$ac][0] = "Only an administrator changes a cost centre" | .useCases[0][$ac][1] = "The list shows the change at once"' "$f" > "$WORK/brd" && cp "$WORK/brd" "$f"
+claim_exact; name_tests; o="$(row)"; v="${o%%$'\n'*}"
+has "N1 'only' with no guard on its claim line is named" "$o" "names no guard: F001/useCases/0/$AC/0"
+hasnt "N2 ... 'at once' is no such rule" "$o" "names no guard: F001/useCases/0/$AC/0, F001/useCases/0/$AC/1"
+sed -i.bak "s#^  F001/useCases/0/$AC/0\$#& (guard: MasterData.ACT_CostCenter_Save, role check; check: T-31)#" "$P/architecture/build-plan.md"; o="$(row)"
+hasnt "N3 a guard on the claim line settles it" "$o" "F001/useCases/0/$AC/0"
+is_v="$(printf '%s' "${o%%$'\n'*}")"; [ "$is_v" = "$v" ] && ok "N4 the verdict and its counts are the same with and without the guard" || bad "N4 verdict moved" "$v / $is_v"
+
 echo "== W: waivers, adoption, sync's register line =="
 proj w1; printf 'Waived obligation acceptance/F001/useCases/0/%s/1: rule dropped by the owner\n' $AC >> "$P/PROJECT.md"; o="$(row)"
 has "W1 one pointer waived: counted, the other two still open" "$o" "MasterData, 2:"
