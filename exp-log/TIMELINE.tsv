@@ -6,3 +6,5 @@ start	end	step	note
 2026-12-25T21:13:58Z	2026-12-25T21:14:13Z	stage 1+2	KB, 6 BRDs, process map pass 1; gates run
 2026-12-25T21:14:13Z	2026-12-25T21:20:13Z	stage 3+4	architecture, 35 wireframes, plan; gates 3, 4 PASS
 2026-12-25T21:20:13Z	2026-12-25T21:20:13Z	gate build-ready	PASS
+2026-12-25T21:22:35Z	2026-12-25T21:24:39Z	rows r01 r02 r06	scaffold, both domains with access; check gate
+2026-12-25T21:22:35Z	2026-12-25T21:42:29Z	rows r03-r25	Core, Inspections, Oversight: flows, pages, demo data; check gate PASS

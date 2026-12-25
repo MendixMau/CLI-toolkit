@@ -1,0 +1,125 @@
+// SafePlate: calm enterprise. The tokens come from design/ds.css; colour is used only for state.
+:root {
+  --sp-ink: #1b2733; --sp-muted: #566573; --sp-line: #d9e0e6; --sp-primary: #14556b; --sp-primary-dark: #0e4152; --sp-tint: #e6f0f3;
+  --sp-ok: #1d6b45; --sp-ok-bg: #e3f3ea; --sp-warn: #8a5300; --sp-warn-bg: #fdf0d8; --sp-bad: #a4262c; --sp-bad-bg: #fbe6e7; --sp-info: #1f4f8a; --sp-info-bg: #e5eefa;
+  --brand-primary: #14556b;
+  --bg-color: #f4f6f8;
+  --font-color-default: #1b2733;
+  --topbar-bg: #0e4152;
+  --sidebar-bg: #0e4152;
+  --link-color: #14556b;
+}
+body, .mx-scrollcontainer-center { background: #f4f6f8; color: var(--sp-ink); }
+.region-sidebar, .region-topbar { background: var(--sp-primary-dark) !important; }
+.region-sidebar .mx-navigationtree ul li a { color: #dfe9ed; min-height: 44px; }
+.region-sidebar .mx-navigationtree ul li a.active, .region-sidebar .mx-navigationtree ul li a:hover { background: var(--sp-primary); color: #fff; }
+.region-topbar .btn { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, .5); }
+
+.sp-page { max-width: 1280px; margin: 0 auto; padding: 24px; }
+.sp-page .mx-dataview, .sp-page .mx-dataview-content { width: 100%; padding: 0; }
+.sp-head { margin: 0 0 16px; }
+.sp-title { font-size: 24px; line-height: 1.3; font-weight: 700; margin: 0; }
+.sp-sub, .sp-hint { color: var(--sp-muted); margin: 4px 0 0; }
+.sp-hint { font-size: 14px; margin: 0 0 12px; }
+.sp-label { display: block; color: var(--sp-muted); font-size: 13px; margin: 0; }
+.sp-value { font-weight: 600; margin: 0; }
+p.sp-value:empty::after { content: "–"; font-weight: 400; color: var(--sp-muted); }
+
+.sp-strip { display: grid; grid-template-columns: 1fr 1fr 1.4fr; background: #fff; border: 1px solid var(--sp-line); border-left: 4px solid var(--sp-primary); border-radius: 8px; margin: 0 0 16px; }
+.sp-cell { padding: 12px 16px; border-right: 1px solid var(--sp-line); }
+.sp-cell:last-child { border-right: 0; }
+.sp-cell .ham-badge { margin-top: 4px; }
+
+.sp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; align-items: center; }
+.sp-page .btn, .modal-dialog .btn { min-height: 44px; border-radius: 6px; font-weight: 600; margin: 0; }
+.widget-datagrid .btn { min-height: 36px; }
+.sp-page .btn-default, .modal-dialog .btn-default { background: #fff; border: 1px solid var(--sp-primary); color: var(--sp-primary); }
+.sp-page .btn-primary, .modal-dialog .btn-primary { background: var(--sp-primary); border: 1px solid var(--sp-primary); color: #fff; }
+.sp-page .btn-danger { background: #fff; border: 1px solid var(--sp-bad); color: var(--sp-bad); }
+.btn:focus-visible, a:focus-visible { outline: 3px solid #7fb3c4; outline-offset: 2px; }
+
+.sp-card { background: #fff; border: 1px solid var(--sp-line); border-radius: 8px; padding: 16px; margin: 0 0 16px; }
+.sp-cardtitle { font-size: 17px; font-weight: 700; margin: 0 0 12px; }
+.sp-h3 { font-size: 15px; font-weight: 700; margin: 16px 0 4px; }
+.sp-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px 24px; }
+.sp-remark { white-space: pre-wrap; }
+.sp-note { background: var(--sp-warn-bg); color: var(--sp-warn); border-radius: 6px; padding: 10px 12px; margin: 0 0 16px; }
+.sp-alert { background: var(--sp-bad-bg); color: var(--sp-bad); border-radius: 6px; padding: 10px 12px; margin: 0 0 12px; font-weight: 600; }
+.sp-ok { background: var(--sp-ok-bg); color: var(--sp-ok); border-radius: 6px; padding: 10px 12px; margin: 0 0 12px; font-weight: 600; }
+
+// checklist, made for a thumb
+.sp-page .mx-listview { padding: 0; margin: 0; background: transparent; }
+.sp-page .mx-listview > ul > li { padding: 0; border: 0; background: transparent; }
+.sp-question { border-top: 1px solid var(--sp-line); padding: 16px 0 16px 12px; border-left: 4px solid transparent; }
+.sp-question.sp-open { border-left-color: var(--sp-line); }
+.sp-question.sp-needs { border-left-color: var(--sp-warn); }
+.sp-qhead { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; margin: 0 0 8px; }
+.sp-qcode { font-weight: 700; color: var(--sp-primary); }
+.sp-qtext { font-weight: 600; flex: 1 1 240px; }
+.sp-chip { font-size: 13px; color: var(--sp-muted); }
+.sp-answers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 8px; }
+.sp-page .btn.sp-answer { min-height: 52px; width: 100%; background: #fff; border: 1px solid #8a98a5; color: var(--sp-ink); white-space: normal; }
+.sp-page .btn.sp-answer.sp-chosen { background: var(--sp-ok); border-color: var(--sp-ok); color: #fff; }
+.sp-page .btn.sp-answer-NonCompliant.sp-chosen { background: var(--sp-bad); border-color: var(--sp-bad); }
+.sp-page .btn.sp-answer-NotApplicable.sp-chosen { background: #4b5a68; border-color: #4b5a68; }
+.sp-question textarea { min-height: 52px; height: 52px; }
+.sp-readanswer { display: flex; gap: 12px; align-items: baseline; }
+.sp-thumbbar { position: sticky; bottom: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 16px; background: #fff; border: 1px solid var(--sp-line); border-top: 3px solid var(--sp-primary); padding: 12px 16px; border-radius: 8px 8px 0 0; box-shadow: 0 -4px 16px rgba(27, 39, 51, .08); }
+.sp-page .sp-thumbbar .btn { min-height: 52px; min-width: 160px; }
+
+// figures
+.sp-kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin: 0 0 16px; }
+.sp-kpi { background: #fff; border: 1px solid var(--sp-line); border-radius: 8px; padding: 16px; }
+.sp-kpivalue, .sp-tilevalue { font-size: 26px; font-weight: 700; margin: 0; font-variant-numeric: tabular-nums; }
+.sp-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; }
+.sp-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.sp-inline { display: flex; gap: 8px; align-items: flex-end; }
+.sp-inline > .mx-dataview, .sp-inline .mx-name-districtSlot { min-width: 220px; }
+.sp-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px 24px; }
+.sp-link .btn { width: 100%; justify-content: flex-start; text-align: left; margin-bottom: 6px; }
+
+// contact rows
+.sp-esthead, .sp-row { display: flex; gap: 12px; align-items: center; }
+.sp-row { border-top: 1px solid var(--sp-line); padding: 10px 0; }
+.sp-grow { flex: 1 1 auto; min-width: 0; }
+.sp-rowtitle { font-weight: 600; margin: 0; }
+.sp-row .sp-hint { margin: 0; }
+.sp-ratingbox { text-align: right; }
+.sp-page .mx-listview-empty { color: var(--sp-muted); padding: 8px 0; }
+
+// grids and inputs
+.widget-datagrid .th { color: var(--sp-muted); font-size: 13px; }
+.widget-datagrid .widget-datagrid-grid-body .tr:hover .td { background: var(--sp-tint); }
+.widget-datagrid .align-column-right { font-variant-numeric: tabular-nums; }
+.widget-datagrid .td.ham-status-none .td-text { border: 0; background: transparent; padding: 0; }
+.widget-datagrid-header-filters, .widget-datagrid .header-filters { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 0 12px; }
+.widget-datagrid .header-filters > * { flex: 0 1 240px; }
+.form-control, .widget-combobox-input-container { min-height: 44px; }
+.radio-buttons-inline label, .mx-radiobuttons label { min-height: 32px; }
+.ham-badge.hidden { display: none; }
+
+@include ham-status(Planned, info); @include ham-status(InProgress, info); @include ham-status(Submitted, warning); @include ham-status(Approved, success);
+@include ham-status(Closed, neutral); @include ham-status(Cancelled, muted); @include ham-status(Draft, neutral); @include ham-status(Active, success); @include ham-status(Retired, muted);
+@include ham-status(Taken, neutral); @include ham-status(Sent, info); @include ham-status(Retry, warning); @include ham-status(Failed, danger); @include ham-status(Rejected, danger); @include ham-status(Completed, success);
+@include ham-status(PASS, success); @include ham-status(FAIL, danger);
+@include ham-status(Open, info); @include ham-status(Overdue, danger); @include ham-status(Reported, warning); @include ham-status(Verified, success);
+@include ham-status(Pending, warning); @include ham-status(Granted, success); @include ham-status(Refused, danger); @include ham-status(Lapsed, muted);
+@include ham-status(Proposed, warning); @include ham-status(AwaitingSecond, warning); @include ham-status(Late, danger); @include ham-status(Settled, neutral);
+@include ham-status(A, success); @include ham-status(B, success); @include ham-status(C, warning); @include ham-status(D, danger); @include ham-status(NotRated, muted);
+@include ham-status(Compliant, success); @include ham-status(NonCompliant, danger); @include ham-status(NotApplicable, neutral);
+@include ham-status(Accepted, success); @include ham-status(TechnicalFailure, danger); @include ham-status(Processed, success); @include ham-status(Duplicate, muted); @include ham-status(Ignored, muted);
+
+@media (max-width: 767.98px) {
+  .sp-page { padding: 12px; }
+  .sp-strip { grid-template-columns: 1fr; }
+  .sp-cell { border-right: 0; border-bottom: 1px solid var(--sp-line); }
+  .sp-cell:last-child { border-bottom: 0; }
+  .sp-row { flex-wrap: wrap; }
+  .sp-title { font-size: 20px; }
+}
+.loginpage-left { background: var(--sp-primary-dark); }
+.loginpage-image, .loginpage-logo { display: none; }
+#loginButton { background: var(--sp-primary); border-color: var(--sp-primary); width: 100%; min-height: 44px; }
+.mx-placeholder, .mx-scrollcontainer-wrapper { width: 100%; }
+.sp-page { width: 100%; box-sizing: border-box; }
+.region-sidebar .mx-navigationtree ul li a { padding: 0 16px !important; display: flex; align-items: center; }
