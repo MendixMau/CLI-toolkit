@@ -81,6 +81,16 @@ mkp owed; tag "TAGS['T-12'].after = 'T-18';"; echo "T-18 x" > "$P/red"; mkdir -p
   && grep -q 'Shop(3 of 4 planned proofs ran; NOT RUN: T-12/journey)' <<<"$(bash "$TK/bin/lib/obligation-check.sh" "$P" 2>/dev/null)" \
   && ok "C5 a module close counts a SKIPPED journey as not run, and so does the obligation; the re-run line names both" || bad "C5 $rc" "$out"
 
+mkp needs; { echo '| Id | Module | Kind | Run | Needs |'; echo '|---|---|---|---|---|'; echo '| T-08 | Shop | journey | | - |'; echo '| T-02 | Shop | journey | | the demo users |'
+  echo '| T-12 | Shop | journey | | `T-08` |'; echo '| T-18 | Other | journey | | T-12, T-08 |'; echo '| P-01 | Shop | restart | `touch ran-it` | T-18 |'; echo; echo 'Smoke set: T-02'; } > "$P/docs/progress/TEST-PLAN.md"
+N --smoke T-12; a=$rc; o="$out"; i="$(ids)"; rm "$P/tests/results.jsonl"; N P-01
+[ "$a$rc" = 00 ] && [ "$i" = "T-02:PASS T-08:PASS T-12:PASS" ] && grep -q 'added T-08' <<<"$o" && grep -q 'Needs column names what is no journey, left out: the (T-02)' <<<"$o" && [ "$(ids)" = "P-01:PASS T-08:PASS T-12:PASS T-18:PASS" ] \
+  && ok "C6 the plan's Needs: --smoke T-12 brings T-08 and nothing else; a Run command brings its whole line of needs; prose is named and left out" || bad "C6 $a/$rc $i / $(ids)" "$o$out"
+rm "$P/ran-it" "$P/tests/results.jsonl"; echo "T-08 x" > "$P/red"; N --module Shop
+[ "$rc" = 1 ] && [ ! -e "$P/ran-it" ] && says 'NOT RUN: P-01 (restart): SKIPPED (cascade of T-08/' && says 'module-close Shop: 2 of 4' && ok "C7 a red need: the Run command behind it is not started; the other module's journey is no part of the count" || bad "C7 $rc" "$out"
+sed 's/^const TAGS = {/const TAGS = {}; const OLD = {/' "$P/tests/journeys.js" > "$P/j" && mv "$P/j" "$P/tests/journeys.js"; N --plan T-12
+says 'untagged (in the tail until tagged): T-08, T-12' && ok "C8 a need does not make an untagged journey a tagged one" || bad "C8" "$out"
+
 echo "== W: words the model no longer has =="
 export GIT_CONFIG_GLOBAL="$WORK/gitconfig" GIT_CONFIG_NOSYSTEM=1
 git config --global user.name t; git config --global user.email t@t; git config --global init.defaultBranch main

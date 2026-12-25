@@ -211,7 +211,7 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   now, not after the last module. Unhappy cases are not planned per module: they are one final pass (below).
   Write the tests as ONE table: `| Id | Module | Kind | Run | Requirement | ... |` (a test that spans modules lists them,
   `Packing, Approval`). `Kind`: journey, testflow, restart, lock, health, ...; `Run`: the command of a proof that is not a
-  journey (`bash tests/restart.sh`; exit 0 PASS, 1 FAIL, else NOT RUN; a server it starts gets its output redirected, or the run waits on it), empty for a journey. A proof script with no row is
+  journey (`bash tests/restart.sh`; exit 0 PASS, 1 FAIL, else NOT RUN; a server it starts gets its output redirected, or the run waits on it), empty for a journey. `Needs` (optional): the ids whose data it uses; the runner adds them. A proof script with no row is
   in no denominator: nobody will say it was skipped. With a `Kind` column the obligation below wants every row run and a `--module` run. The `journeys` obligation (gate-check 5) counts a
   module only through a test id this column gives it and a step line for that id in `tests/results.jsonl` (PASS or
   FAIL; green is Stage 6's question). Without the column every module stays owed:

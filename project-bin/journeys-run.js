@@ -27,7 +27,8 @@
 //   least), measured by the journeys file: module.exports = { T, TAGS, SEED }, SEED = async () => ({ orders: 10, ... }).
 //   With --no-restore a difference is a warning: you chose the data as it is.
 // A journey that a red one makes pointless is not started: TAGS['T-05'] = { after: 'T-03' } runs T-05 behind T-03 in the same
-// line (T-03 is added when only T-05 was asked for); T-03 red = T-05 `SKIPPED (cascade of T-03/<step>)`. Inside one journey
+// line (T-03 is added when only T-05 was asked for); so does the plan's optional column `Needs` (T-05's cell: T-03), also for a
+// row with a Run command; T-03 red = T-05 `SKIPPED (cascade of T-03/<step>)`. Inside one journey
 // tests/lib.js record() does the same for the steps. SKIPPED counts as neither PASS nor FAIL: the proof is still owed.
 //
 // The journeys file exports its journeys and what each one touches (skills/parallel-journeys.md):
@@ -116,12 +117,18 @@ function plan(ids, tags, ms, n) {
 
 // TAGS[id].after, as a list. inOrder: ids with the journeys they come after put in front of them (added when missing), or
 // {error} for an unknown id or a circle. Without any `after` the ids come back as they were.
-const afterOf = (tags, id) => [].concat((tags[id] || {}).after || []);
+let NEEDS = {};   // the plan's Needs column, {id: [journey ids]}; apart from TAGS, so that an untagged journey stays untagged
+const afterOf = (tags, id) => [...new Set([].concat((tags[id] || {}).after || [], NEEDS[id] || []))];
+function readNeeds(rows, T) {   // a word that is no journey is named and left out: an older plan may use the column for prose
+  NEEDS = {}; const odd = [];
+  for (const r of rows) for (const x of r.needs || []) { if (x === r.id) continue; if (typeof T[x] === 'function') (NEEDS[r.id] = NEEDS[r.id] || []).push(x); else odd.push(`${x} (${r.id})`); }
+  if (odd.length && !readNeeds.said) { readNeeds.said = true; console.log(`journeys-run: WARN the plan's Needs column names what is no journey, left out: ${odd.join(', ')}`); }
+}
 function inOrder(ids, tags, known) {
   const out = [], open = new Set(); let error = '';
   const put = id => {
     if (out.includes(id) || error) return;
-    if (open.has(id)) { error = `TAGS after goes in a circle through ${id}`; return; }
+    if (open.has(id)) { error = `after / Needs goes in a circle through ${id}`; return; }
     open.add(id);
     for (const x of afterOf(tags, id)) { if (known(x)) put(x); else error = error || `TAGS['${id}'].after names ${x}, which is no journey`; }
     out.push(id);
@@ -213,13 +220,14 @@ function planRows(text) {
   for (const ln of (text || '').split(/\r?\n/)) {
     if (!/^\s*\|/.test(ln)) { h = null; continue; }
     const c = ln.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/).map(x => x.trim().replace(/\\\|/g, '|'));
-    if (!h) { const l = c.map(x => bare(x).toLowerCase()), m = l.findIndex(x => x === 'module' || x === 'modules'); h = { m, id: Math.max(0, l.indexOf('id')), k: l.indexOf('kind'), r: l.indexOf('run') }; continue; }
+    if (!h) { const l = c.map(x => bare(x).toLowerCase()), m = l.findIndex(x => x === 'module' || x === 'modules'); h = { m, id: Math.max(0, l.indexOf('id')), k: l.indexOf('kind'), r: l.indexOf('run'), n: l.indexOf('needs') }; continue; }
     if (h.m < 0 || c.every(x => /^:?-+:?$/.test(x))) continue;   // the separator is dashes in EVERY cell: a stub row's Module cell is `-`
     // Only with a Kind column is Run a command: an older plan's own "Run" column (a date, a result) is never executed.
     // Its cell loses its wrapping backticks and nothing else (`bash tests/lock-*` ends on a glob).
     const run = h.k >= 0 && h.r >= 0 ? (c[h.r] || '').replace(/^(`+)([\s\S]*)\1$/, '$2').trim() : '', id = bare(c[h.id] || '');
     if (id) rows.push({ id, modules: (c[h.m] || '').split(/[\s,;/]+/).map(x => x.replace(/[`*]/g, '')).filter(Boolean),
-      kind: ((h.k >= 0 && bare(c[h.k] || '').replace(/^[-–—]$/, '')) || 'journey').toLowerCase(), run: /^[-–—]?$/.test(run) ? '' : run });
+      kind: ((h.k >= 0 && bare(c[h.k] || '').replace(/^[-–—]$/, '')) || 'journey').toLowerCase(), run: /^[-–—]?$/.test(run) ? '' : run,
+      ...(h.n >= 0 ? { needs: (c[h.n] || '').split(/[\s,;]+/).map(bare).filter(x => x && !/^[-–—]$/.test(x)) } : {}) });
   }
   return rows;
 }
@@ -299,14 +307,25 @@ function askGuard(o, names, module) {
   return log;
 }
 
+// The step lines of this process's run so far, and the first red step behind a journey: its own FAIL, or the one it was skipped for.
+function runLines(L, since) {
+  let ls = []; try { ls = fs.readFileSync(path.join(ROOT, 'tests/results.jsonl'), 'utf8').split('\n'); } catch (e) { /* none yet */ }
+  return ls.flatMap(l => { let r; try { r = JSON.parse(l); } catch (e) { return []; } return (L.RUN_ID ? r.run === L.RUN_ID : r.t >= since) ? [r] : []; });
+}
+function cascadeFrom(lines, id) {
+  const r = lines.find(x => x.id === id && (x.status === 'FAIL' || x.status === 'SKIPPED')); return r ? (r.status === 'FAIL' ? id + '/' + r.step : r.cascade) : '';
+}
+
 // Runs planned rows, journeys first. module: the name its module_run line and headline carry; '' = a re-run of some ids.
 async function runProofs(o, rows, module) {
   const T = loadJourneys(o, true); if (!T) return 2;
   const why = {};
   const js = rows.filter(r => !r.run && typeof T.T[r.id] === 'function'), cmds = rows.filter(r => r.run);
   for (const r of rows) if (!r.run && !js.includes(r)) why[r.id] = 'no journey of that id in ' + path.relative(ROOT, o.file) + ' and no command in its Run cell';
+  const pf = planPath(); readNeeds(planRows(pf ? fs.readFileSync(pf, 'utf8') : ''), T.T);
+  const walk = [...new Set([...js.map(r => r.id), ...cmds.flatMap(r => NEEDS[r.id] || [])])];   // main() adds what these need in turn
   if (o.plan) {
-    let rc = 0; if (js.length) rc = await main({ ...o, full: module === 'all', module: '', ids: js.map(r => r.id) });
+    let rc = 0; if (walk.length) rc = await main({ ...o, full: module === 'all', module: '', ids: walk });
     cmds.forEach(r => console.log(`then ${r.id} (${r.kind}): ${r.run}`));
     for (const id of Object.keys(why)) console.log(`NOT RUNNABLE ${id}: ${why[id]}`);
     return rc || (Object.keys(why).length ? 1 : 0);
@@ -315,8 +334,11 @@ async function runProofs(o, rows, module) {
   if (!runLock(o, L)) return 2;
   const logRun = askGuard(o, rows.map(r => r.id), module); if (!logRun) return 2;
   let couldNot = 0; const since = new Date().toISOString();
-  if (js.length) { const rc = await main({ ...o, full: module === 'all', module: '', ids: js.map(r => r.id) }); if (rc === 2) { couldNot = 1; js.forEach(r => { why[r.id] = 'the journeys could not run (above)'; }); } }
+  if (walk.length) { const rc = await main({ ...o, full: module === 'all', module: '', ids: walk }); if (rc === 2) { couldNot = 1; [...js, ...cmds.filter(r => NEEDS[r.id])].forEach(r => { why[r.id] = 'the journeys could not run (above)'; }); } }
   for (const r of cmds) {   // after the journeys and their sign-out: a restart proof ends every session
+    if (why[r.id]) continue;
+    const lines = NEEDS[r.id] ? runLines(L, since) : [], up = (NEEDS[r.id] || []).map(id => cascadeFrom(lines, id)).find(Boolean);
+    if (up) { L.record({ row: r.id, scenario: r.kind, step: 'not started', result: 'SKIPPED', cascade: up }); continue; }
     const t = Date.now();
     console.log(`journeys-run: ${r.id} (${r.kind}): ${r.run}`);
     const x = cp.spawnSync(process.env.MXTK_BASH || 'bash', ['-c', r.run], { cwd: ROOT, env: { ...process.env, MXTK_TEST_GUARD_PARENT: '1' }, encoding: 'utf8', timeout: Number(process.env.JOURNEY_TIMEOUT_MS || 900000), maxBuffer: 64 * 1024 * 1024 });
@@ -328,10 +350,7 @@ async function runProofs(o, rows, module) {
   }
   // What ran is what left a step line in this process's run: a journey that recorded no step proved nothing.
   const file = path.join(ROOT, 'tests/results.jsonl'), seen = {}, skip = {};
-  for (const ln of (fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '').split('\n')) {
-    let x; try { x = JSON.parse(ln); } catch (e) { continue; }
-    if ((L.RUN_ID ? x.run === L.RUN_ID : x.t >= since) && /^(PASS|FAIL|SKIPPED)$/.test(x.status)) { if (x.status === 'SKIPPED') skip[x.id] = x.cascade; else seen[x.id] = seen[x.id] === 'FAIL' ? 'FAIL' : x.status; }
-  }
+  for (const x of runLines(L, since)) if (x.status === 'SKIPPED') skip[x.id] = x.cascade; else if (/^(PASS|FAIL)$/.test(x.status)) seen[x.id] = seen[x.id] === 'FAIL' ? 'FAIL' : x.status;
   logRun(couldNot ? {} : seen);   // the journeys never started: this was no full run, so the guard must allow it again
   const ran = rows.filter(r => seen[r.id]), notRun = rows.filter(r => !seen[r.id]), red = ran.filter(r => seen[r.id] === 'FAIL');
   const kinds = [...new Set(rows.map(r => r.kind))].map(k => `${k} ${ran.filter(r => r.kind === k).length} of ${rows.filter(r => r.kind === k).length}`);
@@ -385,10 +404,11 @@ async function main(given) {
     const extra = Object.keys(t || {}).filter(k => !['touches', 'lane', 'serial', 'after'].includes(k));
     if (extra.length) console.log(`journeys-run: TAGS['${id}'] has unknown key(s) ${extra.join(', ')} (touches, lane, serial, after)`);
   }
+  if (!given) readNeeds(planRows(planText), T);
   const ord = inOrder(ids, TAGS, id => typeof T[id] === 'function'), asked = ids;
   if (ord.error) { console.error('journeys-run: ' + ord.error); return 2; }
   ids = ord.ids; const added = ids.filter(id => !asked.includes(id));
-  if (added.length) console.log(`journeys-run: added ${added.join(', ')}: a journey asked for comes after it (TAGS after)`);
+  if (added.length) console.log(`journeys-run: added ${added.join(', ')}: what was asked for needs the data it leaves (Needs in the plan, or TAGS after)`);
   const timesFile = path.join(ROOT, 'tests/journey-times.json');
   let times = {}; try { times = JSON.parse(fs.readFileSync(timesFile, 'utf8')); } catch (e) { /* first run */ }
   let budget = o.budget;
@@ -448,16 +468,9 @@ async function main(given) {
 
   const JT = Number(process.env.JOURNEY_TIMEOUT_MS || 900000);
   let aborted = false;   // Ctrl-C / SIGTERM: tests/lib.js signs out and exits; start nothing new meanwhile
-  const mine = () => {   // the step lines of this run so far
-    let ls = []; try { ls = fs.readFileSync(path.join(ROOT, 'tests/results.jsonl'), 'utf8').split('\n'); } catch (e) { /* none yet */ }
-    return ls.flatMap(l => { let r; try { r = JSON.parse(l); } catch (e) { return []; } return (L.RUN_ID ? r.run === L.RUN_ID : r.t >= since) ? [r] : []; });
-  };
-  const cascadeFrom = id => {   // the first red step behind this journey: its own FAIL, or the one it was skipped for
-    const r = mine().find(x => x.id === id && (x.status === 'FAIL' || x.status === 'SKIPPED')); return r ? (r.status === 'FAIL' ? id + '/' + r.step : r.cascade) : '';
-  };
   const runOne = async id => {
     if (aborted) return;
-    const up = afterOf(TAGS, id).map(cascadeFrom).find(Boolean);
+    const up = afterOf(TAGS, id).map(x => cascadeFrom(runLines(L, since), x)).find(Boolean);
     if (up) { console.log(`journeys-run: ${id} not started: SKIPPED (cascade of ${up})`); L.record({ row: id, scenario: 'chain', step: 'not started', result: 'SKIPPED', cascade: up }); return; }
     const t = Date.now(); let timer;
     const guard = new Promise((_, rej) => { if (JT > 0) timer = setTimeout(() => rej(new Error(`timeout: journey ran over ${JT} ms (JOURNEY_TIMEOUT_MS)`)), JT); });
@@ -494,7 +507,7 @@ async function main(given) {
   }
   const wall = Date.now() - t0;
   let pass = 0, fail = 0, skipped = 0; const seen = {};
-  for (const r of mine()) {
+  for (const r of runLines(L, since)) {
     if (r.status === 'PASS') pass++; else if (r.status === 'FAIL') fail++; else { if (r.status === 'SKIPPED') skipped++; continue; }
     seen[r.id] = seen[r.id] === 'FAIL' ? 'FAIL' : r.status;
   }

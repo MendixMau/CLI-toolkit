@@ -132,8 +132,11 @@ Seed counts: orders 10, open requests 3, users 5+
 - **Seed counts**: `N` is exact, `N+` at least. The journeys file measures them, through the UI as a role that sees all of it:
   `module.exports = { T, TAGS, SEED }`, `SEED = async () => ({ orders: await countRows('orderGrid'), ... })`. The runner compares after
   the restore and before the first journey. A difference is refused by name: a red on other data says nothing about the app.
-- **After**: `TAGS['T-05'] = { after: 'T-03' }` when T-05 needs what T-03 leaves behind. They share a line, in that order; T-03 is
-  added when you ask for T-05 alone; T-03 red = T-05 is not started. A journey that makes its own data needs no `after`.
+- **Needs**: when T-05 cannot pass without what T-03 leaves behind, give the plan's table a `Needs` column and write `T-03` in T-05's
+  cell (`TAGS['T-05'] = { after: 'T-03' }` says the same in the journeys file). They share a line, in that order; T-03 is
+  added when you ask for T-05 alone; T-03 red = T-05 is not started. Name only the journeys whose data it uses, not the whole chain before it. Better: a journey that
+  makes its own data needs nothing. Field: 4 affected journeys could not pass alone and nothing said which others they needed,
+  so the lead ran the whole chain, 20 to 30 minutes.
 - **SKIPPED (cascade of T-03/save)**: a red behind the first red of its chain. Inside one journey the later steps do run: a green stays
   PASS, a red keeps its defect text under SKIPPED. Field (1,096 steps of one build): 15 of 79 FAILs came after an earlier red of
   the same journey, 5 of them the crash that followed; 41 later steps still passed, so a journey is not cut off at its first red.
