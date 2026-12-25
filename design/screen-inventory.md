@@ -16,6 +16,7 @@
 | Conflict_Overview | SPECIFIED | SC-07, page |
 | Conflict_Declare | SPECIFIED | SC-07, popup |
 | Administration | SPECIFIED | SC-14, page |
+| Settings_View | SPECIFIED | SC-14, page |
 | Holiday_Add | SPECIFIED | SC-14, popup |
 | AuditTrail_Overview | SPECIFIED | SC-15, page |
 | Inspection_Overview | SPECIFIED | SC-05, page |
@@ -29,6 +30,10 @@
 | Question_Edit | SPECIFIED | SC-13, popup |
 | Sample_Detail | SPECIFIED | SC-08, page |
 | Sample_Edit | SPECIFIED | SC-08, popup |
+| Inspection_Result | SPECIFIED | SC-06, page |
+| Action_Contact | SPECIFIED | SC-11, page |
+| Penalty_Contact | SPECIFIED | SC-12, page |
+| Inspections_Export | SPECIFIED | SC-02, popup |
 | LabLog_Overview | SPECIFIED | SC-09, page |
 | Action_Overview | SPECIFIED | SC-11, page |
 | Action_Detail | SPECIFIED | SC-11, page |

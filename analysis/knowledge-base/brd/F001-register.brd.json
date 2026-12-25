@@ -135,11 +135,13 @@
    ],
    "screens": [
     "Administration",
-    "Holiday_Add"
+    "Holiday_Add",
+    "Settings_View"
    ],
    "routes": [
     "#/administration",
-    "#/holiday-add"
+    "#/holiday-add",
+    "#/settings-view"
    ],
    "sourceRef": "sources/SPEC.md#L307",
    "status": "doc-confirmed",
@@ -519,13 +521,13 @@
  "pages": [
   {
    "name": "Establishment_Overview",
-   "module": "Core",
+   "module": "Inspections",
    "purpose": "Establishments",
    "route": "#/establishment-overview"
   },
   {
    "name": "Establishment_Detail",
-   "module": "Oversight",
+   "module": "Inspections",
    "purpose": "Establishment",
    "route": "#/establishment-detail"
   },
@@ -543,13 +545,13 @@
   },
   {
    "name": "Conflict_Overview",
-   "module": "Core",
+   "module": "Inspections",
    "purpose": "Conflicts of interest",
    "route": "#/conflict-overview"
   },
   {
    "name": "Conflict_Declare",
-   "module": "Core",
+   "module": "Inspections",
    "purpose": "Declare a conflict of interest",
    "route": "#/conflict-declare"
   },
@@ -558,6 +560,12 @@
    "module": "Core",
    "purpose": "Administration",
    "route": "#/administration"
+  },
+  {
+   "name": "Settings_View",
+   "module": "Core",
+   "purpose": "Settings and holidays",
+   "route": "#/settings-view"
   },
   {
    "name": "Holiday_Add",

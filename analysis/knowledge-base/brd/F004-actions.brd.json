@@ -25,12 +25,12 @@
    ],
    "screens": [
     "MyEstablishments",
-    "Action_Detail",
+    "Action_Contact",
     "Reason_Dialog"
    ],
    "routes": [
     "#/myestablishments",
-    "#/action-detail",
+    "#/action-contact",
     "#/reason-dialog"
    ],
    "sourceRef": "sources/SPEC.md#L299",
@@ -79,11 +79,11 @@
     "Choose Ask for more time, give a date and a reason"
    ],
    "screens": [
-    "Action_Detail",
+    "Action_Contact",
     "Extension_Request"
    ],
    "routes": [
-    "#/action-detail",
+    "#/action-contact",
     "#/extension-request"
    ],
    "sourceRef": "sources/SPEC.md#L301",
@@ -217,6 +217,12 @@
   }
  ],
  "pages": [
+  {
+   "name": "Action_Contact",
+   "module": "Inspections",
+   "purpose": "Corrective action (business contact)",
+   "route": "#/action-contact"
+  },
   {
    "name": "Action_Overview",
    "module": "Inspections",

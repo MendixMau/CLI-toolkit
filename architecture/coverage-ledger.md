@@ -3,12 +3,12 @@
 <!-- plan-render:ledger BEGIN (bin/plan-render.sh; generated, edits inside are overwritten) -->
 ## BUILDABLE (generated from architecture/build-plan.md `claims:`)
 
-- F001: 317 leaves · 300 claimed by 43 claim(s) · **6 by an exact pointer, 294 only through 37 wildcard(s)** (element claimed, its leaves and acceptance criteria not checked one by one) · 17 claimed by no row (Table 2 must ledger them, or a row must claim them)
-- F002: 278 leaves · 263 claimed by 40 claim(s) · **6 by an exact pointer, 257 only through 34 wildcard(s)** (element claimed, its leaves and acceptance criteria not checked one by one) · 15 claimed by no row (Table 2 must ledger them, or a row must claim them)
+- F001: 323 leaves · 306 claimed by 44 claim(s) · **6 by an exact pointer, 300 only through 38 wildcard(s)** (element claimed, its leaves and acceptance criteria not checked one by one) · 17 claimed by no row (Table 2 must ledger them, or a row must claim them)
+- F002: 282 leaves · 267 claimed by 41 claim(s) · **6 by an exact pointer, 261 only through 35 wildcard(s)** (element claimed, its leaves and acceptance criteria not checked one by one) · 15 claimed by no row (Table 2 must ledger them, or a row must claim them)
 - F003: 170 leaves · 148 claimed by 18 claim(s) · **2 by an exact pointer, 146 only through 16 wildcard(s)** (element claimed, its leaves and acceptance criteria not checked one by one) · 22 claimed by no row (Table 2 must ledger them, or a row must claim them)
-- F004: 125 leaves · 117 claimed by 15 claim(s) · **4 by an exact pointer, 113 only through 11 wildcard(s)** (element claimed, its leaves and acceptance criteria not checked one by one) · 8 claimed by no row (Table 2 must ledger them, or a row must claim them)
-- F005: 150 leaves · 136 claimed by 16 claim(s) · **3 by an exact pointer, 133 only through 13 wildcard(s)** (element claimed, its leaves and acceptance criteria not checked one by one) · 14 claimed by no row (Table 2 must ledger them, or a row must claim them)
-- F006: 117 leaves · 101 claimed by 23 claim(s) · **4 by an exact pointer, 97 only through 19 wildcard(s)** (element claimed, its leaves and acceptance criteria not checked one by one) · 16 claimed by no row (Table 2 must ledger them, or a row must claim them)
+- F004: 129 leaves · 121 claimed by 16 claim(s) · **4 by an exact pointer, 117 only through 12 wildcard(s)** (element claimed, its leaves and acceptance criteria not checked one by one) · 8 claimed by no row (Table 2 must ledger them, or a row must claim them)
+- F005: 154 leaves · 140 claimed by 17 claim(s) · **3 by an exact pointer, 137 only through 14 wildcard(s)** (element claimed, its leaves and acceptance criteria not checked one by one) · 14 claimed by no row (Table 2 must ledger them, or a row must claim them)
+- F006: 125 leaves · 109 claimed by 24 claim(s) · **4 by an exact pointer, 105 only through 20 wildcard(s)** (element claimed, its leaves and acceptance criteria not checked one by one) · 16 claimed by no row (Table 2 must ledger them, or a row must claim them)
 
 | pointer | type | title | slice | writeMode | acceptance | status |
 |---|---|---|---|---|---|---|
@@ -35,16 +35,18 @@
 | `F001/businessRules/7/* (3)` | WILDCARD 3 leaves | BR-08 | no row: - acceptance: The establishmen | - | - | CLAIMED |
 | `F001/businessRules/8/* (3)` | WILDCARD 3 leaves | BR-09 | no row: - acceptance: The establishmen | - | - | CLAIMED |
 | `F001/pages/0/* (4)` | WILDCARD 4 leaves | Establishment_Overview | no row: - acceptance: The establishmen | - | - | CLAIMED |
+| `F001/pages/1/* (4)` | WILDCARD 4 leaves | Establishment_Detail | no row: - acceptance: The establishmen | - | - | CLAIMED |
 | `F001/pages/2/* (4)` | WILDCARD 4 leaves | Establishment_Edit | no row: - acceptance: The establishmen | - | - | CLAIMED |
 | `F001/pages/3/* (4)` | WILDCARD 4 leaves | ContactLink_Add | no row: - acceptance: The establishmen | - | - | CLAIMED |
 | `F001/useCases/4/postconditions/0` | leaf | UC-22 Manage holidays and settings | no row: - acceptance: The change is st | - | T-04 | CLAIMED |
-| `F001/useCases/4/* (12)` | WILDCARD 12 leaves | UC-22 Manage holidays and settings | no row: - acceptance: The change is st | - | T-04 | CLAIMED |
+| `F001/useCases/4/* (14)` | WILDCARD 14 leaves | UC-22 Manage holidays and settings | no row: - acceptance: The change is st | - | T-04 | CLAIMED |
 | `F001/useCases/5/postconditions/0` | leaf | UC-24 Read the audit trail | no row: - acceptance: The change is st | - | T-05 | CLAIMED |
 | `F001/useCases/5/* (11)` | WILDCARD 11 leaves | UC-24 Read the audit trail | no row: - acceptance: The change is st | - | T-05 | CLAIMED |
 | `F001/businessRules/10/* (3)` | WILDCARD 3 leaves | BR-49 | no row: - acceptance: The change is st | - | - | CLAIMED |
 | `F001/pages/6/* (4)` | WILDCARD 4 leaves | Administration | no row: - acceptance: The change is st | - | - | CLAIMED |
-| `F001/pages/7/* (4)` | WILDCARD 4 leaves | Holiday_Add | no row: - acceptance: The change is st | - | - | CLAIMED |
-| `F001/pages/8/* (4)` | WILDCARD 4 leaves | AuditTrail_Overview | no row: - acceptance: The change is st | - | - | CLAIMED |
+| `F001/pages/7/* (4)` | WILDCARD 4 leaves | Settings_View | no row: - acceptance: The change is st | - | - | CLAIMED |
+| `F001/pages/8/* (4)` | WILDCARD 4 leaves | Holiday_Add | no row: - acceptance: The change is st | - | - | CLAIMED |
+| `F001/pages/9/* (4)` | WILDCARD 4 leaves | AuditTrail_Overview | no row: - acceptance: The change is st | - | - | CLAIMED |
 | `F002/domainEntities/0/* (18)` | WILDCARD 18 leaves | ChecklistVersion | no row: - acceptance: the gate reads 0 | - | - | CLAIMED |
 | `F002/domainEntities/1/* (23)` | WILDCARD 23 leaves | ChecklistQuestion | no row: - acceptance: the gate reads 0 | - | - | CLAIMED |
 | `F002/domainEntities/2/* (48)` | WILDCARD 48 leaves | Inspection | no row: - acceptance: the gate reads 0 | - | - | CLAIMED |
@@ -99,6 +101,7 @@
 | `F002/businessRules/12/* (3)` | WILDCARD 3 leaves | BR-22 | no row: - guard: `Core.SUB_Lock` and a | - | - | CLAIMED |
 | `F002/businessRules/13/* (3)` | WILDCARD 3 leaves | BR-23 | no row: - guard: `Core.SUB_Lock` and a | - | - | CLAIMED |
 | `F002/businessRules/14/* (3)` | WILDCARD 3 leaves | BR-24 | no row: - guard: `Core.SUB_Lock` and a | - | - | CLAIMED |
+| `F002/pages/9/* (4)` | WILDCARD 4 leaves | Inspection_Result | no row: - guard: `Core.SUB_Lock` and a | - | - | CLAIMED |
 | `F003/useCases/0/postconditions/0` | leaf | UC-09 Take a sample and hand it in | no row: - guard: `Core.SUB_Lock` and a | - | T-11 | CLAIMED |
 | `F003/useCases/0/* (16)` | WILDCARD 16 leaves | UC-09 Take a sample and hand it in | no row: - guard: `Core.SUB_Lock` and a | - | T-11 | CLAIMED |
 | `F003/businessRules/0/* (3)` | WILDCARD 3 leaves | BR-27 | no row: - guard: `Core.SUB_Lock` and a | - | - | CLAIMED |
@@ -119,15 +122,16 @@
 | `F004/useCases/0/* (14)` | WILDCARD 14 leaves | UC-14 Report a corrective action as done | no row: - guard: `Core.SUB_Lock` and a | - | T-13 | CLAIMED |
 | `F004/useCases/1/postconditions/0` | leaf | UC-15 Verify or reject a reported action | no row: - guard: `Core.SUB_Lock` and a | - | T-13 | CLAIMED |
 | `F004/useCases/1/* (15)` | WILDCARD 15 leaves | UC-15 Verify or reject a reported action | no row: - guard: `Core.SUB_Lock` and a | - | T-13 | CLAIMED |
-| `F004/pages/0/* (4)` | WILDCARD 4 leaves | Action_Overview | no row: - guard: `Core.SUB_Lock` and a | - | - | CLAIMED |
-| `F004/pages/1/* (4)` | WILDCARD 4 leaves | Action_Detail | no row: - guard: `Core.SUB_Lock` and a | - | - | CLAIMED |
+| `F004/pages/0/* (4)` | WILDCARD 4 leaves | Action_Contact | no row: - guard: `Core.SUB_Lock` and a | - | - | CLAIMED |
+| `F004/pages/1/* (4)` | WILDCARD 4 leaves | Action_Overview | no row: - guard: `Core.SUB_Lock` and a | - | - | CLAIMED |
+| `F004/pages/2/* (4)` | WILDCARD 4 leaves | Action_Detail | no row: - guard: `Core.SUB_Lock` and a | - | - | CLAIMED |
 | `F004/useCases/2/postconditions/0` | leaf | UC-16 Ask for an extension | no row: - guard: `Core.SUB_Lock` and a | - | T-14 | CLAIMED |
 | `F004/useCases/2/* (12)` | WILDCARD 12 leaves | UC-16 Ask for an extension | no row: - guard: `Core.SUB_Lock` and a | - | T-14 | CLAIMED |
 | `F004/useCases/3/postconditions/0` | leaf | UC-17 Decide on an extension | no row: - guard: `Core.SUB_Lock` and a | - | T-14 | CLAIMED |
 | `F004/useCases/3/* (12)` | WILDCARD 12 leaves | UC-17 Decide on an extension | no row: - guard: `Core.SUB_Lock` and a | - | T-14 | CLAIMED |
 | `F004/businessRules/0/* (3)` | WILDCARD 3 leaves | BR-25 | no row: - guard: `Core.SUB_Lock` and a | - | - | CLAIMED |
 | `F004/businessRules/1/* (3)` | WILDCARD 3 leaves | BR-26 | no row: - guard: `Core.SUB_Lock` and a | - | - | CLAIMED |
-| `F004/pages/2/* (4)` | WILDCARD 4 leaves | Extension_Request | no row: - guard: `Core.SUB_Lock` and a | - | - | CLAIMED |
+| `F004/pages/3/* (4)` | WILDCARD 4 leaves | Extension_Request | no row: - guard: `Core.SUB_Lock` and a | - | - | CLAIMED |
 | `F005/useCases/0/postconditions/0` | leaf | UC-18 Create and propose a penalty | no row: - guard: `Core.SUB_Lock` and a | - | T-15 | CLAIMED |
 | `F005/useCases/0/* (16)` | WILDCARD 16 leaves | UC-18 Create and propose a penalty | no row: - guard: `Core.SUB_Lock` and a | - | T-15 | CLAIMED |
 | `F005/useCases/1/postconditions/0` | leaf | UC-19 Approve or return a penalty | no row: - guard: `Core.SUB_Lock` and a | - | T-15 | CLAIMED |
@@ -139,10 +143,11 @@
 | `F005/businessRules/2/* (3)` | WILDCARD 3 leaves | BR-37 | no row: - guard: `Core.SUB_Lock` and a | - | - | CLAIMED |
 | `F005/businessRules/3/* (3)` | WILDCARD 3 leaves | BR-38 | no row: - guard: `Core.SUB_Lock` and a | - | - | CLAIMED |
 | `F005/businessRules/4/* (3)` | WILDCARD 3 leaves | BR-39 | no row: - guard: `Core.SUB_Lock` and a | - | - | CLAIMED |
-| `F005/pages/0/* (4)` | WILDCARD 4 leaves | Penalty_Overview | no row: - guard: `Core.SUB_Lock` and a | - | - | CLAIMED |
-| `F005/pages/1/* (4)` | WILDCARD 4 leaves | Penalty_Detail | no row: - guard: `Core.SUB_Lock` and a | - | - | CLAIMED |
-| `F005/pages/2/* (4)` | WILDCARD 4 leaves | Penalty_Edit | no row: - guard: `Core.SUB_Lock` and a | - | - | CLAIMED |
-| `F005/pages/3/* (4)` | WILDCARD 4 leaves | Penalty_Settle | no row: - guard: `Core.SUB_Lock` and a | - | - | CLAIMED |
+| `F005/pages/0/* (4)` | WILDCARD 4 leaves | Penalty_Contact | no row: - guard: `Core.SUB_Lock` and a | - | - | CLAIMED |
+| `F005/pages/1/* (4)` | WILDCARD 4 leaves | Penalty_Overview | no row: - guard: `Core.SUB_Lock` and a | - | - | CLAIMED |
+| `F005/pages/2/* (4)` | WILDCARD 4 leaves | Penalty_Detail | no row: - guard: `Core.SUB_Lock` and a | - | - | CLAIMED |
+| `F005/pages/3/* (4)` | WILDCARD 4 leaves | Penalty_Edit | no row: - guard: `Core.SUB_Lock` and a | - | - | CLAIMED |
+| `F005/pages/4/* (4)` | WILDCARD 4 leaves | Penalty_Settle | no row: - guard: `Core.SUB_Lock` and a | - | - | CLAIMED |
 | `F006/useCases/2/postconditions/0` | leaf | UC-23 Run daily processing | no row: - guard: `Core.SUB_Lock` and a | - | T-20 | CLAIMED |
 | `F006/useCases/2/* (12)` | WILDCARD 12 leaves | UC-23 Run daily processing | no row: - guard: `Core.SUB_Lock` and a | - | T-20 | CLAIMED |
 | `F006/businessRules/0/* (3)` | WILDCARD 3 leaves | BR-40 | no row: - guard: `Core.SUB_Lock` and a | - | - | CLAIMED |
@@ -155,18 +160,18 @@
 | `F006/businessRules/4/* (3)` | WILDCARD 3 leaves | BR-44 | no row: - acceptance: The seven figure | - | - | CLAIMED |
 | `F006/businessRules/5/* (3)` | WILDCARD 3 leaves | BR-45 | no row: - acceptance: The seven figure | - | - | CLAIMED |
 | `F006/pages/5/* (4)` | WILDCARD 4 leaves | Dashboard | no row: - acceptance: The seven figure | - | - | CLAIMED |
-| `F001/pages/1/* (4)` | WILDCARD 4 leaves | Establishment_Detail | no row: - acceptance: Only linked esta | - | - | CLAIMED |
 | `F006/useCases/1/postconditions/0` | leaf | UC-13 See the own establishments, results and penalties | no row: - acceptance: Only linked esta | - | T-19 | CLAIMED |
-| `F006/useCases/1/* (13)` | WILDCARD 13 leaves | UC-13 See the own establishments, results and penalties | no row: - acceptance: Only linked esta | - | T-19 | CLAIMED |
+| `F006/useCases/1/* (15)` | WILDCARD 15 leaves | UC-13 See the own establishments, results and penalties | no row: - acceptance: Only linked esta | - | T-19 | CLAIMED |
 | `F006/pages/0/* (4)` | WILDCARD 4 leaves | Home_Inspector | no row: - acceptance: Only linked esta | - | - | CLAIMED |
 | `F006/pages/1/* (4)` | WILDCARD 4 leaves | Home_Lead | no row: - acceptance: Only linked esta | - | - | CLAIMED |
 | `F006/pages/2/* (4)` | WILDCARD 4 leaves | Home_Legal | no row: - acceptance: Only linked esta | - | - | CLAIMED |
 | `F006/pages/3/* (4)` | WILDCARD 4 leaves | Home_Admin | no row: - acceptance: Only linked esta | - | - | CLAIMED |
 | `F006/pages/4/* (4)` | WILDCARD 4 leaves | MyEstablishments | no row: - acceptance: Only linked esta | - | - | CLAIMED |
 | `F006/useCases/3/postconditions/0` | leaf | UC-25 Export inspections as CSV | no row: - acceptance: A UTF-8 file wit | - | T-21 | CLAIMED |
-| `F006/useCases/3/* (12)` | WILDCARD 12 leaves | UC-25 Export inspections as CSV | no row: - acceptance: A UTF-8 file wit | - | T-21 | CLAIMED |
+| `F006/useCases/3/* (14)` | WILDCARD 14 leaves | UC-25 Export inspections as CSV | no row: - acceptance: A UTF-8 file wit | - | T-21 | CLAIMED |
 | `F006/businessRules/6/* (3)` | WILDCARD 3 leaves | BR-46 | no row: - acceptance: A UTF-8 file wit | - | - | CLAIMED |
 | `F006/businessRules/7/* (3)` | WILDCARD 3 leaves | BR-47 | no row: - acceptance: A UTF-8 file wit | - | - | CLAIMED |
+| `F006/pages/7/* (4)` | WILDCARD 4 leaves | Inspections_Export | no row: - acceptance: A UTF-8 file wit | - | - | CLAIMED |
 <!-- plan-render:ledger END -->
 
 ## NON-BUILDABLE

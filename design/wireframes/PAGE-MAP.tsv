@@ -12,6 +12,7 @@ ContactLink_Add	ContactLink_Add.html
 Conflict_Overview	Conflict_Overview.html
 Conflict_Declare	Conflict_Declare.html
 Administration	Administration.html
+Settings_View	Settings_View.html
 Holiday_Add	Holiday_Add.html
 AuditTrail_Overview	AuditTrail_Overview.html
 Inspection_Overview	Inspection_Overview.html
@@ -25,6 +26,10 @@ Checklist_Detail	Checklist_Detail.html
 Question_Edit	Question_Edit.html
 Sample_Detail	Sample_Detail.html
 Sample_Edit	Sample_Edit.html
+Inspection_Result	Inspection_Result.html
+Action_Contact	Action_Contact.html
+Penalty_Contact	Penalty_Contact.html
+Inspections_Export	Inspections_Export.html
 LabLog_Overview	LabLog_Overview.html
 Action_Overview	Action_Overview.html
 Action_Detail	Action_Detail.html

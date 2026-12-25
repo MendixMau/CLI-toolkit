@@ -54,7 +54,7 @@
      "id": "P1-01",
      "lane": "lead",
      "title": "Keep the establishments of the district",
-     "page": "Core.Establishment_Overview",
+     "page": "Inspections.Establishment_Overview",
      "useCases": [
       "F001:UC-02"
      ],
@@ -252,7 +252,7 @@
      "id": "P3-07",
      "lane": "contact",
      "title": "Report the action as done",
-     "page": "Inspections.Action_Detail",
+     "page": "Inspections.Action_Contact",
      "useCases": [
       "F004:UC-14"
      ],
@@ -343,7 +343,7 @@
      "id": "P5-01",
      "lane": "inspector",
      "title": "Declare a conflict of interest",
-     "page": "Core.Conflict_Declare",
+     "page": "Inspections.Conflict_Declare",
      "useCases": [
       "F001:UC-06"
      ],
@@ -365,7 +365,7 @@
      "id": "P5-03",
      "lane": "admin",
      "title": "End the conflict",
-     "page": "Core.Conflict_Overview",
+     "page": "Inspections.Conflict_Overview",
      "useCases": [
       "F001:UC-07"
      ]
@@ -381,7 +381,7 @@
      "id": "P6-01",
      "lane": "admin",
      "title": "Link business contacts",
-     "page": "Oversight.Establishment_Detail",
+     "page": "Inspections.Establishment_Detail",
      "useCases": [
       "F001:UC-03"
      ],
@@ -441,7 +441,7 @@
      "id": "P6-06",
      "lane": "lead",
      "title": "Export inspections",
-     "page": "Inspections.Inspection_Overview",
+     "page": "Oversight.Inspections_Export",
      "useCases": [
       "F006:UC-25"
      ],

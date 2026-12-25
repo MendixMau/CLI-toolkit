@@ -46,10 +46,11 @@ Hubs: `Inspection_Detail`, `Establishment_Detail`, `Action_Detail`, `Penalty_Det
 | `Conflict_Overview` | menu | none — list page | database Core.Conflict | Conflicts of interest | Inspector, Team lead, Legal officer, Auditor, Administrator |
 | `Conflict_Declare` | button on Conflict_Overview | Core.ConflictForm | page parameter | — | Inspector, Team lead, Legal officer |
 | `Administration` | menu; link on Home_Admin | none — singleton | microflow DS_SettingsForm (one object by design); database Core.Holiday | Administration | Administrator |
+| `Settings_View` | menu | none — singleton | database Core.Settings (one record by design); database Core.Holiday | Settings and holidays | Auditor |
 | `Holiday_Add` | button on Administration | Core.HolidayForm | page parameter | — | Administrator |
 | `AuditTrail_Overview` | menu | none — list page | database Core.AuditLine | Audit trail | Auditor, Administrator |
 | `Inspection_Overview` | menu | none — list page | database Inspections.Inspection | Inspections | Inspector, Team lead, Legal officer, Auditor |
-| `Inspection_Detail` | row of Inspection_Overview, Home_Inspector, Home_Lead, Establishment_Detail, MyEstablishments | Inspections.Inspection | page parameter | — | Inspector, Team lead, Legal officer, Business contact, Auditor |
+| `Inspection_Detail` | row of Inspection_Overview, Home_Inspector, Home_Lead, Establishment_Detail | Inspections.Inspection | page parameter | — | Inspector, Team lead, Legal officer, Auditor |
 | `Inspection_Plan` | button on Inspection_Overview and Establishment_Detail | Inspections.PlanForm | page parameter | — | Team lead |
 | `Inspection_Reschedule` | button on Inspection_Detail | Inspections.PlanForm | page parameter | — | Team lead |
 | `Inspection_Assign` | button on Inspection_Detail | Inspections.PlanForm | page parameter | — | Team lead |
@@ -59,12 +60,16 @@ Hubs: `Inspection_Detail`, `Establishment_Detail`, `Action_Detail`, `Penalty_Det
 | `Question_Edit` | buttons on Checklist_Detail | Inspections.QuestionForm | page parameter | — | Administrator |
 | `Sample_Detail` | row of the samples on Inspection_Detail | Inspections.Sample | page parameter | — | Inspector, Team lead, Legal officer, Auditor |
 | `Sample_Edit` | button on Inspection_Detail and Sample_Detail | Inspections.SampleForm | page parameter | — | Inspector |
+| `Inspection_Result` | row of MyEstablishments | Inspections.Inspection | page parameter | — | Business contact |
+| `Action_Contact` | row of Action_Overview, MyEstablishments, Inspection_Result | Inspections.CorrectiveAction | page parameter | — | Business contact |
+| `Penalty_Contact` | row of MyEstablishments | Inspections.Penalty | page parameter | — | Business contact |
+| `Inspections_Export` | button on Dashboard | Oversight.ExportForm | page parameter | — | Team lead, Auditor |
 | `LabLog_Overview` | menu; link on Home_Admin | none — list page | database Inspections.LabLogLine | Laboratory log | Auditor, Administrator |
 | `Action_Overview` | menu | none — list page | database Inspections.CorrectiveAction | Corrective actions | Inspector, Team lead, Legal officer, Business contact, Auditor |
-| `Action_Detail` | row of Action_Overview, Inspection_Detail, Home_Inspector, Home_Lead, MyEstablishments | Inspections.CorrectiveAction | page parameter | — | Inspector, Team lead, Legal officer, Business contact, Auditor |
-| `Extension_Request` | button on Action_Detail | Inspections.ExtensionForm | page parameter | — | Business contact |
+| `Action_Detail` | row of Action_Overview, Inspection_Detail, Home_Inspector, Home_Lead | Inspections.CorrectiveAction | page parameter | — | Inspector, Team lead, Legal officer, Auditor |
+| `Extension_Request` | button on Action_Contact | Inspections.ExtensionForm | page parameter | — | Business contact |
 | `Penalty_Overview` | menu | none — list page | database Inspections.Penalty | Penalties | Team lead, Legal officer, Auditor |
-| `Penalty_Detail` | row of Penalty_Overview, Home_Legal, Home_Lead, MyEstablishments; link on Inspection_Detail | Inspections.Penalty | page parameter | — | Team lead, Legal officer, Business contact, Auditor |
+| `Penalty_Detail` | row of Penalty_Overview, Home_Legal, Home_Lead; link on Inspection_Detail | Inspections.Penalty | page parameter | — | Team lead, Legal officer, Auditor |
 | `Penalty_Edit` | button on Penalty_Detail | Inspections.PenaltyForm | page parameter | — | Legal officer |
 | `Penalty_Settle` | button on Penalty_Detail | Inspections.PenaltyForm | page parameter | — | Legal officer |
 
@@ -73,6 +78,6 @@ Hubs: `Inspection_Detail`, `Establishment_Detail`, `Action_Detail`, `Penalty_Det
 - **Inspector**: Home_Inspector -> second inspection I-0008 -> Inspection_Detail(I-0008) -> answer
 - **Team lead**: Home_Lead -> To approve, I-0007 -> Inspection_Detail(I-0007) -> Approve
 - **Legal officer**: Home_Legal -> P-0002 -> Penalty_Detail(P-0002) -> Approve
-- **Business contact**: MyEstablishments -> second establishment -> Action_Detail(A-0005) -> Report as done
+- **Business contact**: MyEstablishments -> second establishment -> Action_Contact(A-0005) -> Report as done
 - **Auditor**: Dashboard -> Inspection_Overview -> second row -> Inspection_Detail
 - **Administrator**: Home_Admin -> Checklist_Overview -> version 3 -> Checklist_Detail(3) -> Activate

@@ -1,0 +1,411 @@
+{
+ "pages": {
+  "Inspections.Inspection_Detail": {
+   "roles": [
+    "inspector",
+    "lead",
+    "legal",
+    "auditor"
+   ],
+   "steps": [
+    {
+     "go": "inspections"
+    },
+    {
+     "row": [
+      "inspectionGrid",
+      "I-0010"
+     ]
+    }
+   ]
+  },
+  "Inspections.Inspection_Plan": {
+   "roles": [
+    "lead"
+   ],
+   "steps": [
+    {
+     "go": "inspections"
+    },
+    {
+     "click": "planButton"
+    }
+   ]
+  },
+  "Inspections.Inspection_Reschedule": {
+   "roles": [
+    "lead"
+   ],
+   "steps": [
+    {
+     "go": "inspections"
+    },
+    {
+     "row": [
+      "inspectionGrid",
+      "Planned"
+     ]
+    },
+    {
+     "click": "rescheduleButton"
+    }
+   ]
+  },
+  "Inspections.Inspection_Assign": {
+   "roles": [
+    "lead"
+   ],
+   "steps": [
+    {
+     "go": "inspections"
+    },
+    {
+     "row": [
+      "inspectionGrid",
+      "Planned"
+     ]
+    },
+    {
+     "click": "assignButton"
+    }
+   ]
+  },
+  "Inspections.Reason_Dialog": {
+   "roles": [
+    "lead"
+   ],
+   "steps": [
+    {
+     "go": "inspections"
+    },
+    {
+     "row": [
+      "inspectionGrid",
+      "I-0007"
+     ]
+    },
+    {
+     "click": "returnButton"
+    }
+   ]
+  },
+  "Inspections.Inspection_Result": {
+   "roles": [
+    "contact"
+   ],
+   "steps": [
+    {
+     "go": "my-establishments"
+    },
+    {
+     "click": "openResultButton"
+    }
+   ]
+  },
+  "Inspections.Checklist_Detail": {
+   "roles": [
+    "admin",
+    "auditor"
+   ],
+   "steps": [
+    {
+     "go": "checklists"
+    },
+    {
+     "row": [
+      "versionGrid",
+      "Draft"
+     ]
+    }
+   ]
+  },
+  "Inspections.Question_Edit": {
+   "roles": [
+    "admin"
+   ],
+   "steps": [
+    {
+     "go": "checklists"
+    },
+    {
+     "row": [
+      "versionGrid",
+      "Draft"
+     ]
+    },
+    {
+     "click": "addQuestionButton"
+    }
+   ]
+  },
+  "Inspections.Sample_Detail": {
+   "roles": [
+    "inspector",
+    "lead",
+    "auditor"
+   ],
+   "steps": [
+    {
+     "go": "inspections"
+    },
+    {
+     "row": [
+      "inspectionGrid",
+      "I-0008"
+     ]
+    },
+    {
+     "row": [
+      "sampleGrid",
+      "S-0002"
+     ]
+    }
+   ]
+  },
+  "Inspections.Sample_Edit": {
+   "roles": [
+    "inspector"
+   ],
+   "steps": [
+    {
+     "go": "inspections"
+    },
+    {
+     "row": [
+      "inspectionGrid",
+      "I-0008"
+     ]
+    },
+    {
+     "click": "takeSampleButton"
+    }
+   ]
+  },
+  "Inspections.Action_Detail": {
+   "roles": [
+    "inspector",
+    "lead",
+    "legal",
+    "auditor"
+   ],
+   "steps": [
+    {
+     "go": "corrective-actions"
+    },
+    {
+     "row": [
+      "actionGrid",
+      "A-0006"
+     ]
+    }
+   ]
+  },
+  "Inspections.Action_Contact": {
+   "roles": [
+    "contact"
+   ],
+   "steps": [
+    {
+     "go": "my-establishments"
+    },
+    {
+     "click": "openActionButton"
+    }
+   ]
+  },
+  "Inspections.Extension_Request": {
+   "roles": [
+    "contact"
+   ],
+   "steps": [
+    {
+     "go": "corrective-actions"
+    },
+    {
+     "row": [
+      "contactActionGrid",
+      "A-0005"
+     ]
+    },
+    {
+     "click": "askTimeButton"
+    }
+   ]
+  },
+  "Inspections.Penalty_Detail": {
+   "roles": [
+    "lead",
+    "legal",
+    "auditor"
+   ],
+   "steps": [
+    {
+     "go": "penalties"
+    },
+    {
+     "row": [
+      "penaltyGrid",
+      "P-0003"
+     ]
+    }
+   ]
+  },
+  "Inspections.Penalty_Contact": {
+   "roles": [
+    "contact"
+   ],
+   "steps": [
+    {
+     "go": "my-establishments"
+    },
+    {
+     "click": "openPenaltyButton"
+    }
+   ]
+  },
+  "Inspections.Penalty_Edit": {
+   "roles": [
+    "legal"
+   ],
+   "steps": [
+    {
+     "go": "inspections"
+    },
+    {
+     "row": [
+      "inspectionGrid",
+      "I-0004"
+     ]
+    },
+    {
+     "row": [
+      "penaltyGrid",
+      "Draft"
+     ]
+    },
+    {
+     "click": "changeButton"
+    }
+   ]
+  },
+  "Inspections.Penalty_Settle": {
+   "roles": [
+    "legal"
+   ],
+   "steps": [
+    {
+     "go": "penalties"
+    },
+    {
+     "row": [
+      "penaltyGrid",
+      "P-0003"
+     ]
+    },
+    {
+     "click": "settleButton"
+    }
+   ]
+  },
+  "Inspections.Conflict_Declare": {
+   "roles": [
+    "inspector",
+    "lead",
+    "legal"
+   ],
+   "steps": [
+    {
+     "go": "conflicts"
+    },
+    {
+     "click": "declareButton"
+    }
+   ]
+  },
+  "Inspections.Establishment_Detail": {
+   "roles": [
+    "inspector",
+    "lead",
+    "legal",
+    "auditor",
+    "admin"
+   ],
+   "steps": [
+    {
+     "go": "establishments"
+    },
+    {
+     "row": [
+      "establishmentGrid",
+      "E-006"
+     ]
+    }
+   ]
+  },
+  "Core.Establishment_Edit": {
+   "roles": [
+    "lead"
+   ],
+   "steps": [
+    {
+     "go": "establishments"
+    },
+    {
+     "row": [
+      "establishmentGrid",
+      "E-006"
+     ]
+    },
+    {
+     "click": "changeButton"
+    }
+   ]
+  },
+  "Core.ContactLink_Add": {
+   "roles": [
+    "admin"
+   ],
+   "steps": [
+    {
+     "go": "establishments"
+    },
+    {
+     "row": [
+      "establishmentGrid",
+      "E-007"
+     ]
+    },
+    {
+     "click": "linkContactButton"
+    }
+   ]
+  },
+  "Core.Holiday_Add": {
+   "roles": [
+    "admin"
+   ],
+   "steps": [
+    {
+     "go": "administration"
+    },
+    {
+     "click": "addHolidayButton"
+    }
+   ]
+  },
+  "Oversight.Inspections_Export": {
+   "roles": [
+    "lead",
+    "auditor"
+   ],
+   "steps": [
+    {
+     "go": "dashboard"
+    },
+    {
+     "click": "exportButton"
+    }
+   ]
+  }
+ }
+}

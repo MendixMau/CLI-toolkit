@@ -10,3 +10,10 @@ time	row	gate	result	seconds
 2026-12-25 21:51:02	f03	check	PASS	4
 2026-12-25 21:51:25	f03-look-fixes	check	FAIL	3
 2026-12-25 21:51:40	f04-inspection-detail	check	PASS	6
+2026-12-25 21:55:31	f05-date-formats	check	PASS	11
+2026-12-25 22:10:27	f06	check	PASS	11
+2026-12-25 22:19:45	f07-review-fixes	check	FAIL	3
+2026-12-25 22:19:57	f07-review-fixes	check	PASS	6
+2026-12-25 22:20:08	f08	check	PASS	4
+2026-12-25 22:23:10	f09-refresh	check	PASS	6
+2026-12-25 22:35:54	f10-addresses	check	PASS	6

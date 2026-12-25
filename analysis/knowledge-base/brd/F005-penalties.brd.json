@@ -232,6 +232,12 @@
  ],
  "pages": [
   {
+   "name": "Penalty_Contact",
+   "module": "Inspections",
+   "purpose": "Penalty (business contact)",
+   "route": "#/penalty-contact"
+  },
+  {
    "name": "Penalty_Overview",
    "module": "Inspections",
    "purpose": "Penalties",

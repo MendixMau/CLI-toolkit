@@ -108,8 +108,9 @@
    (s40 end "'The new deadline must be a working day.'")
    (s41 merge)
    (s42 create Request Inspections.ExtensionRequest (set Inspections.ExtensionRequest.RequestedDeadline "$Day") (set Inspections.ExtensionRequest.Reason "trim($Form/Reason)") (set Inspections.ExtensionRequest.State "Inspections.ExtensionState.Pending") (set Inspections.ExtensionRequest_CorrectiveAction "$Action") (commit) (refresh))
-   (s43 call Core.SUB_Audit (Kind "Core.RecordKind.ExtensionRequest") (Number "$Action/Number") (EventName "'Requested'") (OldState "''") (NewState "'Pending'") (Detail "'New deadline ' + formatDateTimeUTC($Day, 'yyyy-MM-dd') + ': ' + $Request/Reason") (BySystem "false"))
-   (s44 end "''")))
+   (s43 change Action (refresh))
+   (s44 call Core.SUB_Audit (Kind "Core.RecordKind.ExtensionRequest") (Number "$Action/Number") (EventName "'Requested'") (OldState "''") (NewState "'Pending'") (Detail "'New deadline ' + formatDateTimeUTC($Day, 'yyyy-MM-dd') + ': ' + $Request/Reason") (BySystem "false"))
+   (s45 end "''")))
 (create-microflow! (fold-to 'Inspections "Actions") '(microflow Inspections.SUB_Extension_Grant
    (parameter Item Inspections.ExtensionRequest)
    (returns String)
@@ -180,4 +181,5 @@
    (dynamic-text text222 "Choose a working day, at most 10 working days after the current deadline. You can ask once." paragraph (class "sp-hint"))
    (date-picker dateInput Inspections.ExtensionForm.RequestedDeadline "New deadline")
    (text-area reasonInput Inspections.ExtensionForm.Reason "Reason") footer (action-button saveButton "Send request" (microflow-action Inspections.ACT_Extension_Request (Form (page-parameter Form))) primary)(action-button cancelButton "Cancel" (cancel-action))) (class "sp-page")))))
+(transform! (widget 'Inspections.Extension_Request 'dateInput) (lambda (w) (with w 'formattingInfo '(Pages$FormattingInfo (dateFormat Custom) (customDateFormat "yyyy-MM-dd")))))
 (set-allowed-roles! 'Inspections.Extension_Request '(Inspections.Contact))

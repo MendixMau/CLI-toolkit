@@ -24,32 +24,32 @@ In scope, real: everything in SPEC, the laboratory link included. Stubbed: nothi
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 00 | BRIEF | Check the Core brief | — | — | none | not built |
-| 01 | BUILD | r01-scaffold.scm | module roles, user roles, theme, layout, navigation profile, security level Production | 00 | mendixcli-idioms.md, design-artifacts.md | not built |
-| 02 | BUILD | r02-core-domain.scm | 8 entities, enumerations, access rules, indexes | 01 | security-is-not-a-later-script.md | not built |
-| 03 | BUILD | r03-core-rules.scm | SUB_Lock, SUB_NextNumber, SUB_Audit, SUB_AddWorkingDays, SUB_MoveToWorkingDay, SUB_CanLead, SUB_HasConflict | 02 | mendixcli-app-rules.md, microflow-preflight.md | not built |
-| 04 | BUILD | UC-02, UC-03: r04-establishments.scm | Establishment_Overview, Establishment_Edit, ContactLink_Add and their flows | 03 | ui-preflight-pages.md | not built |
-| 05 | BUILD | UC-22, UC-24: r05-administration-audit.scm | Administration, Holiday_Add, AuditTrail_Overview and their flows | 03 | ui-preflight-pages.md | not built |
-| 06 | BUILD | r06-inspections-domain.scm | 9 entities, enumerations, access rules, indexes | 02 | security-is-not-a-later-script.md | not built |
-| 07 | BUILD | UC-06, UC-07: r07-conflicts.scm | Conflict_Overview, Conflict_Declare, Reason_Dialog and their flows | 06 | mendixcli-app-rules.md | not built |
+| 00 | BRIEF | Check the Core brief | — | — | none | built |
+| 01 | BUILD | r01-scaffold.scm | module roles, user roles, theme, layout, navigation profile, security level Production | 00 | mendixcli-idioms.md, design-artifacts.md | built |
+| 02 | BUILD | r02-core-domain.scm | 8 entities, enumerations, access rules, indexes | 01 | security-is-not-a-later-script.md | built |
+| 03 | BUILD | r03-core-rules.scm | SUB_Lock, SUB_NextNumber, SUB_Audit, SUB_AddWorkingDays, SUB_MoveToWorkingDay, SUB_CanLead, SUB_HasConflict | 02 | mendixcli-app-rules.md, microflow-preflight.md | built |
+| 04 | BUILD | UC-02, UC-03: r04-establishments.scm | Establishment_Overview, Establishment_Detail, Establishment_Edit, ContactLink_Add and their flows | 03 | ui-preflight-pages.md | built |
+| 05 | BUILD | UC-22, UC-24: r05-administration-audit.scm | Administration, Settings_View, Holiday_Add, AuditTrail_Overview and their flows | 03 | ui-preflight-pages.md | built |
+| 06 | BUILD | r06-inspections-domain.scm | 9 entities, enumerations, access rules, indexes | 02 | security-is-not-a-later-script.md | built |
+| 07 | BUILD | UC-06, UC-07: r07-conflicts.scm | Conflict_Overview, Conflict_Declare, Reason_Dialog and their flows | 06 | mendixcli-app-rules.md | built |
 | 08 | HARNESS | Close Core: journeys, LOOK, mendix-gate.sh build | module close | 07 | module-review.md, must-haves.md | not built |
-| 09 | BRIEF | Check the Inspections brief | — | 08 | none | not built |
-| 10 | BUILD | UC-21: r10-checklists.scm | Checklist_Overview, Checklist_Detail, Question_Edit and their flows | 06 | ui-preflight-pages.md | not built |
-| 11 | BUILD | UC-04, UC-05: r11-planning.scm | Inspection_Overview, Inspection_Plan, Inspection_Reschedule, Inspection_Assign and their flows | 10 | mendixcli-app-rules.md | not built |
-| 12 | BUILD | UC-08, UC-11: r12-carry-out.scm | Inspection_Detail, answer flows, score, submit | 11 | ui-preflight-pages.md | not built |
-| 13 | BUILD | UC-12: r13-approve.scm | approve, return, actions, follow-up, closing | 12 | mendixcli-app-rules.md | not built |
-| 14 | BUILD | UC-09: r14-samples.scm | Sample_Detail, Sample_Edit, hand-in, JSON structures and mappings | 12 | rest-integration-first-time-right.md | not built |
-| 15 | BUILD | UC-10: r15-synchronise.scm | LabLog_Overview, ACT_Lab_Synchronise, 10-minute event | 14 | rest-integration-first-time-right.md | not built |
-| 16 | BUILD | UC-14, UC-15: r16-actions.scm | Action_Overview, Action_Detail and their flows | 13 | ui-preflight-pages.md | not built |
-| 17 | BUILD | UC-16, UC-17: r17-extensions.scm | Extension_Request and its flows | 16 | mendixcli-app-rules.md | not built |
-| 18 | BUILD | UC-18, UC-19, UC-20: r18-penalties.scm | Penalty_Overview, Penalty_Detail, Penalty_Edit, Penalty_Settle and their flows | 13 | mendixcli-app-rules.md | not built |
+| 09 | BRIEF | Check the Inspections brief | — | 08 | none | built |
+| 10 | BUILD | UC-21: r10-checklists.scm | Checklist_Overview, Checklist_Detail, Question_Edit and their flows | 06 | ui-preflight-pages.md | built |
+| 11 | BUILD | UC-04, UC-05: r11-planning.scm | Inspection_Overview, Inspection_Plan, Inspection_Reschedule, Inspection_Assign and their flows | 10 | mendixcli-app-rules.md | built |
+| 12 | BUILD | UC-08, UC-11: r12-carry-out.scm | Inspection_Detail, answer flows, score, submit | 11 | ui-preflight-pages.md | built |
+| 13 | BUILD | UC-12: r13-approve.scm | Inspection_Result, approve, return, actions, follow-up, closing | 12 | mendixcli-app-rules.md | built |
+| 14 | BUILD | UC-09: r14-samples.scm | Sample_Detail, Sample_Edit, hand-in, JSON structures and mappings | 12 | rest-integration-first-time-right.md | built |
+| 15 | BUILD | UC-10: r15-synchronise.scm | LabLog_Overview, ACT_Lab_Synchronise, 10-minute event | 14 | rest-integration-first-time-right.md | built |
+| 16 | BUILD | UC-14, UC-15: r16-actions.scm | Action_Overview, Action_Detail, Action_Contact and their flows | 13 | ui-preflight-pages.md | built |
+| 17 | BUILD | UC-16, UC-17: r17-extensions.scm | Extension_Request and its flows | 16 | mendixcli-app-rules.md | built |
+| 18 | BUILD | UC-18, UC-19, UC-20: r18-penalties.scm | Penalty_Overview, Penalty_Detail, Penalty_Contact, Penalty_Edit, Penalty_Settle and their flows | 13 | mendixcli-app-rules.md | built |
 | 19 | HARNESS | Close Inspections: journeys, LOOK, mendix-gate.sh build | module close | 18 | module-review.md, must-haves.md | not built |
-| 20 | BRIEF | Check the Oversight brief | — | 19 | none | not built |
-| 21 | BUILD | r21-demo-data.scm | ASU_Startup, demo users and records, run/start.sh, run/stop.sh | 06 | fixture-seeding.md | not built |
-| 22 | BUILD | UC-23: r22-daily.scm | DailyProcessing, ACT_Daily_Run, 02:00 event | 18 | mendixcli-app-rules.md | not built |
-| 23 | BUILD | UC-01: r23-dashboard.scm | Dashboard, DS_Dashboard | 18 | ui-preflight-pages.md | not built |
-| 24 | BUILD | UC-13: r24-start-pages.scm | Home_Inspector, Home_Lead, Home_Legal, Home_Admin, MyEstablishments, Establishment_Detail, role home pages | 18 | ui-preflight-pages.md | not built |
-| 25 | BUILD | UC-25: r25-export.scm | ACT_Inspections_Export | 11 | mendixcli-app-rules.md | not built |
+| 20 | BRIEF | Check the Oversight brief | — | 19 | none | built |
+| 21 | BUILD | r21-demo-data.scm | ASU_Startup, demo users and records, run/start.sh, run/stop.sh | 06 | fixture-seeding.md | built |
+| 22 | BUILD | UC-23: r22-daily.scm | DailyProcessing, ACT_Daily_Run, 02:00 event | 18 | mendixcli-app-rules.md | built |
+| 23 | BUILD | UC-01: r23-dashboard.scm | Dashboard, DS_Dashboard | 18 | ui-preflight-pages.md | built |
+| 24 | BUILD | UC-13: r24-start-pages.scm | Home_Inspector, Home_Lead, Home_Legal, Home_Admin, MyEstablishments, role home pages | 18 | ui-preflight-pages.md | built |
+| 25 | BUILD | UC-25: r25-export.scm | Inspections_Export, ACT_Inspections_Export | 11 | mendixcli-app-rules.md | built |
 | 26 | HARNESS | Close Oversight: journeys, LOOK, mendix-gate.sh build | module close | 25 | module-review.md, must-haves.md | not built |
 | 27 | PROVE | Full run of every journey on a fresh start | N of N journeys | 26 | journey-proof.md, build-judge.md | not built |
 | 28 | RUN | gate-check.sh <project> 5 | every Stage 5 obligation is discharged or waived with a reason: 0 PENDING | 27 | none | not built |
@@ -96,7 +96,7 @@ claims:
 
 ### Row 04: r04-establishments (Core)
 
-- builds: Establishment_Overview, Establishment_Edit, ContactLink_Add and their flows
+- builds: Establishment_Overview, Establishment_Detail, Establishment_Edit, ContactLink_Add and their flows
 - acceptance: The establishment is stored in the own district with the next E number and one audit line; a stale save is refused; The link exists once, works at once, and has one audit line
 
 claims:
@@ -107,23 +107,25 @@ claims:
   F001/businessRules/7/* (3)
   F001/businessRules/8/* (3)
   F001/pages/0/* (4)
+  F001/pages/1/* (4)
   F001/pages/2/* (4)
   F001/pages/3/* (4)
 
 ### Row 05: r05-administration-audit (Core)
 
-- builds: Administration, Holiday_Add, AuditTrail_Overview and their flows
+- builds: Administration, Settings_View, Holiday_Add, AuditTrail_Overview and their flows
 - acceptance: The change is stored with one audit line; a stale save of the settings is refused; Lines are shown newest first, without the inspection chain for administrators, and cannot be changed
 
 claims:
   F001/useCases/4/postconditions/0
-  F001/useCases/4/* (12)
+  F001/useCases/4/* (14)
   F001/useCases/5/postconditions/0
   F001/useCases/5/* (11)
   F001/businessRules/10/* (3)
   F001/pages/6/* (4)
   F001/pages/7/* (4)
   F001/pages/8/* (4)
+  F001/pages/9/* (4)
 
 ### Row 06: r06-inspections-domain (Inspections)
 
@@ -212,7 +214,7 @@ claims:
 
 ### Row 13: r13-approve (Inspections)
 
-- builds: approve, return, actions, follow-up, closing
+- builds: Inspection_Result, approve, return, actions, follow-up, closing
 - acceptance: Approval made the actions, the rating, the next due date and, where due, one follow-up; a return emptied the scores
 - guard: `Core.SUB_Lock` and a fresh read in every flow of this row; concurrent
 
@@ -224,6 +226,7 @@ claims:
   F002/businessRules/12/* (3)
   F002/businessRules/13/* (3)
   F002/businessRules/14/* (3)
+  F002/pages/9/* (4)
 
 ### Row 14: r14-samples (Inspections)
 
@@ -259,7 +262,7 @@ claims:
 
 ### Row 16: r16-actions (Inspections)
 
-- builds: Action_Overview, Action_Detail and their flows
+- builds: Action_Overview, Action_Detail, Action_Contact and their flows
 - acceptance: The action is Reported with its completion note, and a Pending extension request is Lapsed; The action is Verified, or back to Open or Overdue with the reason; the last verification may close the inspection
 - guard: `Core.SUB_Lock` and a fresh read in every flow of this row; concurrent
 
@@ -270,6 +273,7 @@ claims:
   F004/useCases/1/* (15)
   F004/pages/0/* (4)
   F004/pages/1/* (4)
+  F004/pages/2/* (4)
 
 ### Row 17: r17-extensions (Inspections)
 
@@ -284,11 +288,11 @@ claims:
   F004/useCases/3/* (12)
   F004/businessRules/0/* (3)
   F004/businessRules/1/* (3)
-  F004/pages/2/* (4)
+  F004/pages/3/* (4)
 
 ### Row 18: r18-penalties (Inspections)
 
-- builds: Penalty_Overview, Penalty_Detail, Penalty_Edit, Penalty_Settle and their flows
+- builds: Penalty_Overview, Penalty_Detail, Penalty_Contact, Penalty_Edit, Penalty_Settle and their flows
 - acceptance: The penalty is Proposed with a fixed amount calculated by BR-36 and a motivation; The penalty is Approved with due date and amount due, awaits a second approval, or is a Draft again with a reason; The penalty is Settled on the date given, and the inspection may close
 - guard: `Core.SUB_Lock` and a fresh read in every flow of this row; concurrent
 
@@ -308,6 +312,7 @@ claims:
   F005/pages/1/* (4)
   F005/pages/2/* (4)
   F005/pages/3/* (4)
+  F005/pages/4/* (4)
 
 ### Row 21: r21-demo-data (Oversight)
 
@@ -346,13 +351,12 @@ claims:
 
 ### Row 24: r24-start-pages (Oversight)
 
-- builds: Home_Inspector, Home_Lead, Home_Legal, Home_Admin, MyEstablishments, Establishment_Detail, role home pages
+- builds: Home_Inspector, Home_Lead, Home_Legal, Home_Admin, MyEstablishments, role home pages
 - acceptance: Only linked establishments with Approved or Closed results and Approved, Late or Settled penalties are shown
 
 claims:
-  F001/pages/1/* (4)
   F006/useCases/1/postconditions/0
-  F006/useCases/1/* (13)
+  F006/useCases/1/* (15)
   F006/pages/0/* (4)
   F006/pages/1/* (4)
   F006/pages/2/* (4)
@@ -361,14 +365,15 @@ claims:
 
 ### Row 25: r25-export (Oversight)
 
-- builds: ACT_Inspections_Export
+- builds: Inspections_Export, ACT_Inspections_Export
 - acceptance: A UTF-8 file with the thirteen columns of BR-46 holds only the rows the user may see
 
 claims:
   F006/useCases/3/postconditions/0
-  F006/useCases/3/* (12)
+  F006/useCases/3/* (14)
   F006/businessRules/6/* (3)
   F006/businessRules/7/* (3)
+  F006/pages/7/* (4)
 
 ## Role-to-access table
 
@@ -398,17 +403,18 @@ claims:
 | Oversight.MyEstablishments | open: Business contact |
 | Oversight.Dashboard | open: Team lead, Auditor |
 | Oversight.DailyProcessing | open: Administrator |
-| Core.Establishment_Overview | open: Inspector, Team lead, Legal officer, Auditor, Administrator |
-| Oversight.Establishment_Detail | open: Inspector, Team lead, Legal officer, Auditor, Administrator |
+| Inspections.Establishment_Overview | open: Inspector, Team lead, Legal officer, Auditor, Administrator |
+| Inspections.Establishment_Detail | open: Inspector, Team lead, Legal officer, Auditor, Administrator |
 | Core.Establishment_Edit | open: Team lead |
 | Core.ContactLink_Add | open: Administrator |
-| Core.Conflict_Overview | open: Inspector, Team lead, Legal officer, Auditor, Administrator |
-| Core.Conflict_Declare | open: Inspector, Team lead, Legal officer |
+| Inspections.Conflict_Overview | open: Inspector, Team lead, Legal officer, Auditor, Administrator |
+| Inspections.Conflict_Declare | open: Inspector, Team lead, Legal officer |
 | Core.Administration | open: Administrator |
+| Core.Settings_View | open: Auditor |
 | Core.Holiday_Add | open: Administrator |
 | Core.AuditTrail_Overview | open: Auditor, Administrator |
 | Inspections.Inspection_Overview | open: Inspector, Team lead, Legal officer, Auditor |
-| Inspections.Inspection_Detail | open: Inspector, Team lead, Legal officer, Business contact, Auditor |
+| Inspections.Inspection_Detail | open: Inspector, Team lead, Legal officer, Auditor |
 | Inspections.Inspection_Plan | open: Team lead |
 | Inspections.Inspection_Reschedule | open: Team lead |
 | Inspections.Inspection_Assign | open: Team lead |
@@ -418,12 +424,16 @@ claims:
 | Inspections.Question_Edit | open: Administrator |
 | Inspections.Sample_Detail | open: Inspector, Team lead, Legal officer, Auditor |
 | Inspections.Sample_Edit | open: Inspector |
+| Inspections.Inspection_Result | open: Business contact |
+| Inspections.Action_Contact | open: Business contact |
+| Inspections.Penalty_Contact | open: Business contact |
+| Oversight.Inspections_Export | open: Team lead, Auditor |
 | Inspections.LabLog_Overview | open: Auditor, Administrator |
 | Inspections.Action_Overview | open: Inspector, Team lead, Legal officer, Business contact, Auditor |
-| Inspections.Action_Detail | open: Inspector, Team lead, Legal officer, Business contact, Auditor |
+| Inspections.Action_Detail | open: Inspector, Team lead, Legal officer, Auditor |
 | Inspections.Extension_Request | open: Business contact |
 | Inspections.Penalty_Overview | open: Team lead, Legal officer, Auditor |
-| Inspections.Penalty_Detail | open: Team lead, Legal officer, Business contact, Auditor |
+| Inspections.Penalty_Detail | open: Team lead, Legal officer, Auditor |
 | Inspections.Penalty_Edit | open: Legal officer |
 | Inspections.Penalty_Settle | open: Legal officer |
 | Microflows `ACT_*`, `DS_*` | execute: the roles in the Who column of SPEC section 5 and section 7; `SUB_*`, `SE_*`, `ASU_*`: nobody |
@@ -450,10 +460,11 @@ The 17 users of `sources/README.md`, one user role each; password from `DEMO_PW`
 | Conflict_Overview | menu | #/conflict-overview |
 | Conflict_Declare | button on Conflict_Overview | #/conflict-declare |
 | Administration | menu; link on Home_Admin | #/administration |
+| Settings_View | menu | #/settings-view |
 | Holiday_Add | button on Administration | #/holiday-add |
 | AuditTrail_Overview | menu | #/audittrail-overview |
 | Inspection_Overview | menu | #/inspection-overview |
-| Inspection_Detail | row of Inspection_Overview, Home_Inspector, Home_Lead, Establishment_Detail, MyEstablishments | #/inspection-detail |
+| Inspection_Detail | row of Inspection_Overview, Home_Inspector, Home_Lead, Establishment_Detail | #/inspection-detail |
 | Inspection_Plan | button on Inspection_Overview and Establishment_Detail | #/inspection-plan |
 | Inspection_Reschedule | button on Inspection_Detail | #/inspection-reschedule |
 | Inspection_Assign | button on Inspection_Detail | #/inspection-assign |
@@ -463,12 +474,16 @@ The 17 users of `sources/README.md`, one user role each; password from `DEMO_PW`
 | Question_Edit | buttons on Checklist_Detail | #/question-edit |
 | Sample_Detail | row of the samples on Inspection_Detail | #/sample-detail |
 | Sample_Edit | button on Inspection_Detail and Sample_Detail | #/sample-edit |
+| Inspection_Result | row of MyEstablishments | #/inspection-result |
+| Action_Contact | row of Action_Overview, MyEstablishments, Inspection_Result | #/action-contact |
+| Penalty_Contact | row of MyEstablishments | #/penalty-contact |
+| Inspections_Export | button on Dashboard | #/inspections-export |
 | LabLog_Overview | menu; link on Home_Admin | #/lablog-overview |
 | Action_Overview | menu | #/action-overview |
-| Action_Detail | row of Action_Overview, Inspection_Detail, Home_Inspector, Home_Lead, MyEstablishments | #/action-detail |
-| Extension_Request | button on Action_Detail | #/extension-request |
+| Action_Detail | row of Action_Overview, Inspection_Detail, Home_Inspector, Home_Lead | #/action-detail |
+| Extension_Request | button on Action_Contact | #/extension-request |
 | Penalty_Overview | menu | #/penalty-overview |
-| Penalty_Detail | row of Penalty_Overview, Home_Legal, Home_Lead, MyEstablishments; link on Inspection_Detail | #/penalty-detail |
+| Penalty_Detail | row of Penalty_Overview, Home_Legal, Home_Lead; link on Inspection_Detail | #/penalty-detail |
 | Penalty_Edit | button on Penalty_Detail | #/penalty-edit |
 | Penalty_Settle | button on Penalty_Detail | #/penalty-settle |
 

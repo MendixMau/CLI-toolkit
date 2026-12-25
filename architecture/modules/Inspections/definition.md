@@ -35,6 +35,10 @@ Form objects (non-persistent) carry every input; no persistent entity is writabl
 ## Pages / snippets
 | Page | Type | Source screen |
 |---|---|---|
+| Establishment_Overview | page | SC-03 |
+| Establishment_Detail | page | SC-04 |
+| Conflict_Overview | page | SC-07 |
+| Conflict_Declare | popup | SC-07 |
 | Inspection_Overview | page | SC-05 |
 | Inspection_Detail | page | SC-06 |
 | Inspection_Plan | popup | SC-05 |
@@ -46,6 +50,9 @@ Form objects (non-persistent) carry every input; no persistent entity is writabl
 | Question_Edit | popup | SC-13 |
 | Sample_Detail | page | SC-08 |
 | Sample_Edit | popup | SC-08 |
+| Inspection_Result | page | SC-06 |
+| Action_Contact | page | SC-11 |
+| Penalty_Contact | page | SC-12 |
 | LabLog_Overview | page | SC-09 |
 | Action_Overview | page | SC-11 |
 | Action_Detail | page | SC-11 |

@@ -4,3 +4,5 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-25T21:45:26Z	first look	Scores shown as 39.80 in place of 39.8	minor	pending
 2026-12-25T21:45:26Z	first look	Empty facts show nothing under their label	minor	pending
 2026-12-25T21:49:26Z	run contract	Packaged app did not start: a leftover constants setting hid the app constants	serious	pending
+2026-12-25T21:53:37Z	look	Date inputs used the ambiguous format 1/2/2027	medium	pending
+2026-12-25T22:09:49Z	spec walk	Auditors could not read the settings and holidays (BR-03: everything, read only)	medium	pending

@@ -52,11 +52,13 @@
    ],
    "screens": [
     "MyEstablishments",
-    "Inspection_Detail"
+    "Inspection_Result",
+    "Penalty_Contact"
    ],
    "routes": [
     "#/myestablishments",
-    "#/inspection-detail"
+    "#/inspection-result",
+    "#/penalty-contact"
    ],
    "sourceRef": "sources/SPEC.md#L298",
    "status": "doc-confirmed",
@@ -99,15 +101,17 @@
     "A UTF-8 file with the thirteen columns of BR-46 holds only the rows the user may see"
    ],
    "mainFlow": [
-    "Choose Export on Inspections",
+    "Choose Export on the Dashboard",
     "Give an optional range of planned dates",
     "Download the file"
    ],
    "screens": [
-    "Inspection_Overview"
+    "Dashboard",
+    "Inspections_Export"
    ],
    "routes": [
-    "#/inspection-overview"
+    "#/dashboard",
+    "#/inspections-export"
    ],
    "sourceRef": "sources/SPEC.md#L310",
    "status": "doc-confirmed",
@@ -199,6 +203,12 @@
    "module": "Oversight",
    "purpose": "Daily processing",
    "route": "#/dailyprocessing"
+  },
+  {
+   "name": "Inspections_Export",
+   "module": "Oversight",
+   "purpose": "Export inspections",
+   "route": "#/inspections-export"
   }
  ],
  "openQuestions": [

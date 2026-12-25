@@ -35,12 +35,10 @@ Form objects (non-persistent) carry every input; no persistent entity is writabl
 ## Pages / snippets
 | Page | Type | Source screen |
 |---|---|---|
-| Establishment_Overview | page | SC-03 |
 | Establishment_Edit | popup | SC-04 |
 | ContactLink_Add | popup | SC-14 |
-| Conflict_Overview | page | SC-07 |
-| Conflict_Declare | popup | SC-07 |
 | Administration | page | SC-14 |
+| Settings_View | page | SC-14 |
 | Holiday_Add | popup | SC-14 |
 | AuditTrail_Overview | page | SC-15 |
 

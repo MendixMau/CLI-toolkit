@@ -122,4 +122,6 @@
    (dynamic-text text402 "Leave a date empty for no limit. Both dates are included." paragraph (class "sp-hint"))
    (date-picker fromInput Oversight.ExportForm.DateFrom "Planned from")
    (date-picker toInput Oversight.ExportForm.DateTo "Planned to") footer (action-button saveButton "Export" (microflow-action Oversight.ACT_Inspections_Export (Form (page-parameter Form))) primary)(action-button cancelButton "Cancel" (cancel-action))) (class "sp-page")))))
+(transform! (widget 'Oversight.Inspections_Export 'fromInput) (lambda (w) (with w 'formattingInfo '(Pages$FormattingInfo (dateFormat Custom) (customDateFormat "yyyy-MM-dd")))))
+(transform! (widget 'Oversight.Inspections_Export 'toInput) (lambda (w) (with w 'formattingInfo '(Pages$FormattingInfo (dateFormat Custom) (customDateFormat "yyyy-MM-dd")))))
 (set-allowed-roles! 'Oversight.Inspections_Export '(Oversight.TeamLead Oversight.Auditor))

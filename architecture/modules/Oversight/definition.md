@@ -26,7 +26,7 @@ Form objects (non-persistent) carry every input; no persistent entity is writabl
 | MyEstablishments | page | SC-10 |
 | Dashboard | page | SC-02 |
 | DailyProcessing | page | SC-14 |
-| Establishment_Detail | page | SC-04 |
+| Inspections_Export | popup | SC-02 |
 
 ## Security
 Module roles Inspector, TeamLead, LegalOfficer, Contact, Auditor, Administrator; one user role maps to each.
