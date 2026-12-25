@@ -1,7 +1,7 @@
 # Small-app mode (`Build type: poc`) — a demo-ready app fast, designed first, continuable afterwards
 
 **Applies to:** a project whose kickoff answer (intake Q16) is small-app mode, or whose user explicitly asks for it past kickoff; `PROJECT.md` says `Build type: poc`.
-**Name:** called "POC build" until 2026-12-25. Say "small-app mode" to people; the register value stays `poc` (*failure: a hand-written `Build type: small-app` is read as a full build*).
+**Name:** called "POC build" until 2026-12-25. Say "small-app mode" to people; the register value stays `poc` (*failure: a hand-written `Build type: small-app` is read as a full build; `gate-check.sh` warns*).
 **Purpose:** A clickable, good-looking, working app in front of people fast, continuable by a normal build.
 
 **Status: proven on one build per kind of work.** Blind experiment, 2026-12-24 ([RESULTS.md](https://github.com/MendixMau/ham-toolkit/blob/b542159c9e65d5564769bb92a657f274c5cae760/docs/research/poc-vs-normal-2026-12-24/RESULTS.md)): a small app (5 to 8 entities), a complex one and a migration (about 25 entities) were each accepted by an independent judge in the first round, for USD 23, 38 and 46; normal mode cost 2.5 to 3.7 times as much on the last two, with no clear gain in quality (the complex pair stayed undecided: a re-check raised one small-app fault, a malformed event, to serious). NOT proven: a real person answering (answers and approval came from a prepared file), and more than one build per kind. Two earlier builds against plain plan mode: the gain is the must-have list and the hand-over, not the look, and it costs time.

@@ -557,7 +557,7 @@ routing blocks of `CLAUDE.local.md`. Company conventions stay in your own reposi
 | Installing or updating the Mendix CLI, or a script says "mendix CLI: NOT FOUND" | `ham/INSTALL-CLI.md` |
 | Opening an .mpr you did not just create, merging two copies of an app, moving a module between apps, or a project on another Mendix version — STOP rows for merge exit 2 / modeler-merge-marker, the one-way upgrade save and module import order | `skills/mendixcli-existing-app.md` |
 | At project birth (before the first build script) and any time a model needs a platform home: creating the Team Server app, adopting an existing GitHub-born model into it without rewriting history, or deploying; also when the Platform SDK returns 403, git rejects the PAT, a deploy cannot be triggered from a PAT, or the app turns out to be a Free App | `skills/platform-link.md` |
-| Small-app mode: a new app from a spec or a conversation, a POC, proof of concept, demo, pilot or quick build asked for, something clickable to show; or PROJECT.md says Build type: poc (designed first, one human stop, not the nine stage gates) | `skills/poc-build.md` |
+| PROJECT.md says Build type: poc, or choosing small-app mode at kickoff (Q16); POC, proof of concept, demo, pilot or quick build asked for, something clickable to show (designed first, one human stop, not the nine stage gates) | `skills/poc-build.md` |
 
 **Build · MDL — the language and tool reference**
 

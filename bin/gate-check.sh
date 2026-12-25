@@ -678,6 +678,10 @@ case "$_bt_l" in
       BUILD_TYPE=full
       POC_CONFLICT="Build type: $BUILD_TYPE_RAW starts with poc but names full — read as a FULL build (stages owed); write Build type: poc or Build type: full"
     else BUILD_TYPE=poc; fi ;;
+  # The mode's name written by hand: `poc` is the register value. Read as full (louder), and said in the summary.
+  small-app*|small?app*)
+    BUILD_TYPE=full
+    mxtk_bt_names_full "$_bt_l" || POC_CONFLICT="Build type: small-app is read as FULL; write Build type: poc" ;;
   *) BUILD_TYPE=full ;;
 esac
 # `Entry mode: poc` (#819 option 3) is the same contract as `Build type: poc` (project-bin/_position.sh)
@@ -685,7 +689,7 @@ esac
 # The louder reading: a POC switched to full by editing only its Build type line keeps its gates.
 if [ "$ENTRY_MODE" = poc ]; then
   case "$BUILD_TYPE:$_bt_l" in
-    full:*) mxtk_bt_names_full "$_bt_l" || { BUILD_TYPE=poc; _bt_l=poc; } ;;
+    full:*) mxtk_bt_names_full "$_bt_l" || { BUILD_TYPE=poc; _bt_l=poc; POC_CONFLICT=""; } ;;
   esac
   case "$BUILD_TYPE" in
     full) POC_CONFLICT="Entry mode: poc but Build type: $BUILD_TYPE_RAW — read as a FULL build (stages owed); make the two lines agree (a POC: Build type: poc; a full build: the real Entry mode)" ;;

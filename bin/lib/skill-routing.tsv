@@ -258,4 +258,4 @@ image-transcription	skills/image-transcription.md	Images to read listed by image
 bootstrap-project	skills/bootstrap-project.md	Generating a new project's CLAUDE.md — baseline routing plus project-specific facts	ba	P	ondemand	spine
 document-discovery	skills/document-discovery.md	Scanning or classifying an unstructured document folder	ba	0,1	ondemand	source
 kb-generation	skills/kb-generation.md	Extracting Excel/Word/PDF specs into a knowledge base	ba	1,2	ondemand	source
-poc-build	skills/poc-build.md	Small-app mode: a new app from a spec or a conversation, a POC, proof of concept, demo, pilot or quick build asked for, something clickable to show; or PROJECT.md says Build type: poc (designed first, one human stop, not the nine stage gates)	lead,ba,architect,build,test,gate,review	-	ondemand	build
+poc-build	skills/poc-build.md	PROJECT.md says Build type: poc, or choosing small-app mode at kickoff (Q16); POC, proof of concept, demo, pilot or quick build asked for, something clickable to show (designed first, one human stop, not the nine stage gates)	lead,ba,architect,build,test,gate,review	-	ondemand	build

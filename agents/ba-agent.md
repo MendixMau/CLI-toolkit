@@ -84,7 +84,7 @@ This table is your whole list. The baseline table in the project's CLAUDE.local.
 | `skills/bootstrap-project.md` | Generating a new project's CLAUDE.md |
 | `skills/document-discovery.md` | Scanning or classifying an unstructured document folder |
 | `skills/kb-generation.md` | Extracting Excel/Word/PDF specs into a knowledge base |
-| `skills/poc-build.md` | Small-app mode: a new app from a spec or a conversation, a POC, proof of concept, demo, pilot or quick build asked for, something clickable to show; or PROJECT.md says Build type: poc (designed first, one human stop, not the nine stage gates) |
+| `skills/poc-build.md` | PROJECT.md says Build type: poc, or choosing small-app mode at kickoff (Q16); POC, proof of concept, demo, pilot or quick build asked for, something clickable to show (designed first, one human stop, not the nine stage gates) |
 <!-- ROUTING:END -->
 - Follow `query-the-model.md` before asking anything: check the KB/source, the current Mendix model (via a query, not the BRD), and only ask the user the part that's a genuine decision.
 - Run the full interview protocol from `conversion-runbook.md` §1 at every gate: homework first, 2-4 options with evidence, assumptions stated out loud, user answers in the terminal, decision written to the stage HTML *and* `PROJECT.md`, unknowns default + `ASSUMED` + proceed.
