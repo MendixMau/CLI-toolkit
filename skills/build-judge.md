@@ -101,6 +101,8 @@ The judge treats the line as a claim (rule 1) and repeats the work.
 The chain: release build, start on empty data, demo data count, every planned test (`node bin/journeys-run.js --module all`),
 integrity pack, final unhappy pass, wiring sweep, LOOK capture, pre-judge.
 1. **Each item runs in full once**, on the commit meant to ship; finish the known fixes first.
+   **The planned tests run in parallel**: keep `--lanes auto`, the runner's default (at most 5 lanes: the trial licence has 6 sessions,
+   one stays spare). One lane is allowed only with its reason in `STAGE6-CLOSE.md`: `one lane: <reason>`; the runner prints the line.
 2. **After a fix, run again only what failed and what covers the changed code** (`testing-shape.md` §3 "The subject set"): the tests
    that touch the changed microflow or page, the sweep and LOOK of the changed pages, the integrity pack when a write action,
    an invariant or its access changed. Never the whole chain for a local fix.
@@ -124,8 +126,8 @@ release commit. Wrong: `Tests: all green`. Right: `Tests: all green: journey 29/
 
 ## Small-app mode (`Build type: poc`)
 
-The same six aspects, scale and output, one round. No pre-judge gate. These have no artifact in this mode:
-- Architecture check 1: `N/A: small-app mode has no blueprint`; still count orphan modules.
+The same six aspects, scale and output, one round. No pre-judge gate. These have no or a reduced artifact in this mode:
+- Architecture check 1: compare with `docs/light-plan.md` (entities, access, modules); without that file `N/A: no blueprint`. Still count orphan modules.
 - Testing check 1: the ids are the steps of the one journey script; N of M steps run.
 - Testing check 4 (parity): `N/A: small-app mode`.
 - Testing check 5: re-run the 6 fault cases of `poc-build.md` step 8, and case 9 (the package).
