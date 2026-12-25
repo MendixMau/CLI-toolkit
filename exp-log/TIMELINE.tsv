@@ -74,3 +74,10 @@ start	end	step	note
 2026-12-25T03:07:54Z	2026-12-25T03:09:12Z	T-133 on the release package	exit 0, 10 PASS, 0 FAIL
 2026-12-25T03:09:12Z	2026-12-25T03:11:02Z	T-135 on the release package	exit 0, 5 PASS, 0 FAIL
 2026-12-25T03:11:02Z	2026-12-25T03:13:03Z	T-136 on the release package	exit 0, 0 PASS, 0 FAIL
+2026-12-25T03:13:13Z	2026-12-25T03:13:26Z	Release start on empty data	READY
+2026-12-25T03:13:26Z	2026-12-25T03:14:02Z	Demo data count	RESULT: PASS
+2026-12-25T03:14:02Z	2026-12-25T03:38:11Z	All planned tests on the release package	  red: T-132: fix, then run only these ids (a fix in shared code: --module again)
+2026-12-25T03:38:11Z	2026-12-25T03:53:41Z	Integrity pack	INTEGRITY: 92 of 119 write actions covered; 3 of 3 invariants asserted; 0 FAIL — RESULT: INCOMPLETE
+2026-12-25T03:53:41Z	2026-12-25T03:58:06Z	Final unhappy pass	28 steps PASS, 0 FAIL
+2026-12-25T03:58:06Z	2026-12-25T04:02:16Z	Wiring sweep	wiring · Platform · 34 of 34 buttons pressed · 0 without effect;wiring · Weblogs · 74 of 74 buttons pressed · 0 without effect;wiring · Entries · 70 of 70 buttons pressed · 0 without effect;wiring · Reader · 54 of 54 buttons pressed · 0 without effect;wiring · Planet · 9 of 9 buttons pressed · 0 without effect;
+2026-12-25T04:02:32Z	2026-12-25T04:07:10Z	T-132 again, release started fresh	PASS (red in the full run on a runtime in use; see judge J-08)

@@ -1,8 +1,6 @@
-INTEGRITY: 89 of 119 write actions covered; 3 of 3 invariants asserted; 0 FAIL — RESULT: INCOMPLETE
-VALID AT 29fead3a
-run: 2026-12-25T00:47:52.290Z, 939 s, 1189 case result(s); plan docs/integrity/plan.json (119 write actions, 3 invariants)
-NOT DONE: Entries.ACT_Category_Open — opens or pages a screen, stores nothing
-NOT DONE: Entries.ACT_EntryRow_Open — opens or pages a screen, stores nothing
+INTEGRITY: 92 of 119 write actions covered; 3 of 3 invariants asserted; 0 FAIL — RESULT: INCOMPLETE
+VALID AT ec2e9ee9
+run: 2026-12-25T03:53:41.083Z, 929 s, 1507 case result(s); plan docs/integrity/plan.json (119 write actions, 3 invariants)
 NOT DONE: Entries.ACT_Entry_New — opens or pages a screen, stores nothing
 NOT DONE: Reader.ACT_Blog_Home — opens or pages a screen, stores nothing
 NOT DONE: Reader.ACT_Blog_Newer — opens or pages a screen, stores nothing
@@ -20,7 +18,6 @@ NOT DONE: Reader.ACT_Search_Newer — opens or pages a screen, stores nothing
 NOT DONE: Reader.ACT_Search_Weblog — opens or pages a screen, stores nothing
 NOT DONE: Reader.ACT_Tag_Show — opens or pages a screen, stores nothing
 NOT DONE: Reader.ACT_WeblogCard_Open — opens or pages a screen, stores nothing
-NOT DONE: Weblogs.ACT_Bookmark_Open — opens or pages a screen, stores nothing
 NOT DONE: Weblogs.ACT_Invite_Find — opens or pages a screen, stores nothing
 NOT DONE: Weblogs.ACT_Invite_Pick — opens or pages a screen, stores nothing
 NOT DONE: Weblogs.ACT_Menu_Comments — opens or pages a screen, stores nothing
@@ -35,7 +32,6 @@ decided: Reader.ACT_Task_Pings may repeat — the button runs the task; each run
 decided: Reader.ACT_Task_Publish may repeat — the button runs the task
 decided: Reader.ACT_Task_ResetHits may repeat — the button runs the task
 decided: Weblogs.ACT_Ping_SendNow may repeat — each press sends one ping, as in the source
-note: no session for breadAdmin: login failed for breadAdmin:  Fernwater Sign in Sign in failed. User name Password Sign in Back to the public home Regis
 note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
 note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
 note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
@@ -490,6 +486,216 @@ note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password
 note: replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder
 note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
 note: replay skipped for Entries.ACT_Entry_Delete: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_EntryComments_Open: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 1 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_Profile_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_Profile_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_Profile_Save: the capture redacted 3 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_Profile_Save: the capture redacted 4 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 1 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 1 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 1 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 1 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Delete: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Delete: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_EntryComments_Open: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 1 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_Profile_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_Profile_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_Profile_Save: the capture redacted 3 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_Profile_Save: the capture redacted 4 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 1 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 1 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 1 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 1 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Platform.ACT_UserAdmin_Save: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Delete: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_SaveDraft: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Delete: the capture redacted 2 password-like value(s); sending it would write the placeholder
+note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
 note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
 note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
 note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
@@ -560,17 +766,17 @@ note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password
 note: replay skipped for Entries.ACT_Entry_Post: the capture redacted 2 password-like value(s); sending it would write the placeholder
 pass: Entries.ACT_Entry_SaveDraft replay — sent again: status 200, ["Once draft Draft Technology 25 Dec 2026  Delete"] before, ["Once draft Draft Technology 25 Dec 2026  Delete"] after
 pass: Entries.ACT_Entry_Post replay — sent again: status 200, ["Once post Published Technology 25 Dec 2026  25 Dec 2026  Delete","Once draft Draft Technology 25 Dec 2026  Delete"] before, ["Once pos
-pass: Reader.ACT_Comment_Post replay — sent again: status 200, [1,36] before, [1,36] after
-pass: Platform.ACT_Register_Save replay — sent again: status 200, ["iu003346706a2 I iu003346706a2@example.org Enabled"] before, ["iu003346706a2 I iu003346706a2@example.org Enabled"] after
-pass: Platform.ACT_Account_Activate replay — sent again: status 200, ["iu003346706a2 I iu003346706a2@example.org Enabled","iu003346706a2c I iu003346706a2c@example.org Enabled"] before, ["iu003346706a2 I iu
-pass: Platform.ACT_UserAdmin_Save replay — sent again: status 200, ["iu003346706a2 I iu003346706a2@example.org Enabled","iu003346706a2b iu003346706a2b iu003346706a2b@example.org Enabled","iu003346706a2c 
-pass: Platform.ACT_Profile_Save replay — sent again: status 200, ["iu003346706a2 I iu003346706a2@example.org Enabled","iu003346706a2b iu003346706a2b iu003346706a2b@example.org Enabled","iu003346706a2c 
+pass: Reader.ACT_Comment_Post replay — sent again: status 200, [1,35] before, [1,35] after
+pass: Platform.ACT_Register_Save replay — sent again: status 200, ["iu033924326a2 I iu033924326a2@example.org Enabled"] before, ["iu033924326a2 I iu033924326a2@example.org Enabled"] after
+pass: Platform.ACT_Account_Activate replay — sent again: status 200, ["iu033924326a2 I iu033924326a2@example.org Enabled","iu033924326a2c I iu033924326a2c@example.org Enabled"] before, ["iu033924326a2 I iu
+pass: Platform.ACT_UserAdmin_Save replay — sent again: status 200, ["iu033924326a2 I iu033924326a2@example.org Enabled","iu033924326a2b iu033924326a2b iu033924326a2b@example.org Enabled","iu033924326a2c 
+pass: Platform.ACT_Profile_Save replay — sent again: status 200, ["iu033924326a2 I iu033924326a2@example.org Enabled","iu033924326a2b iu033924326a2b iu033924326a2b@example.org Enabled","iu033924326a2c 
 pass: Entries.ACT_Entry_Delete replay — sent again: status 200, ["Once post Published Technology 25 Dec 2026  25 Dec 2026  Delete"] before, ["Once post Published Technology 25 Dec 2026  25 Dec 2026  D
 pass: Weblogs.ACT_Invite_Send race — round 1: 1 membership, 1 mail
 pass: Weblogs.ACT_Invite_Send race — round 2: 1 membership, 1 mail
 pass: Weblogs.ACT_Invite_Send race — round 3: 1 membership, 1 mail
-pass: Entries.ACT_Entry_Post race — Address: /p/entry/ig003253548a1/race-title | Address: /p/entry/ig003253548a1/race-title1
-pass: INV-3 invariant — two entries with one title at the same moment: Address: /p/entry/ig003253548a1/race-title | Address: /p/entry/ig003253548a1/race-title1
+pass: Entries.ACT_Entry_Post race — Address: /p/entry/ig033833786a1/race-title | Address: /p/entry/ig033833786a1/race-title1
+pass: INV-3 invariant — two entries with one title at the same moment: Address: /p/entry/ig033833786a1/race-title | Address: /p/entry/ig033833786a1/race-title1
 pass: INV-1 invariant — two Admins resign at once: 1 left
 pass: INV-2 invariant — 10 memberships of two weblogs read after three double invitations, 0 twice
 pass: Weblogs.ACT_Weblog_Create race — one handle asked twice at the same moment: 1 weblog
@@ -1216,10 +1422,119 @@ pass: Entries.ACT_Media_Upload replay — refused
 pass: Entries.ACT_Media_Upload replay — refused
 pass: Entries.ACT_Media_Upload replay — refused
 pass: Entries.ACT_Media_Upload replay — refused
+pass: Weblogs.ACT_Invite_Open replay — no data changed
+pass: Weblogs.ACT_Invite_Open replay — no data changed
+pass: Platform.ACT_User_Open replay — refused
+pass: Weblogs.ACT_Invite_Open replay — no data changed
+pass: Platform.ACT_User_Open replay — refused
+pass: Weblogs.ACT_Invite_Open replay — no data changed
+pass: Weblogs.ACT_Menu_Resign replay — refused
+pass: Weblogs.ACT_Member_Resign replay — no data changed
+pass: Entries.ACT_Category_New replay — no data changed
+pass: Weblogs.ACT_Opml_Import replay — refused
+pass: Entries.ACT_Media_Show replay — refused
+pass: Weblogs.ACT_Opml_Import replay — refused
+pass: Weblogs.ACT_Opml_Import replay — refused
+pass: Entries.ACT_Folder_Create replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Show replay — refused
+pass: Entries.ACT_MediaFolder_Delete replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Folder_Create replay — refused
+pass: Entries.ACT_Media_Open replay — refused
+pass: Entries.ACT_Media_Move replay — refused
+pass: Entries.ACT_Media_Delete replay — refused
+pass: Entries.ACT_Media_Show replay — refused
+pass: Entries.ACT_Media_Open replay — refused
+pass: Weblogs.ACT_Invite_Open replay — no data changed
+pass: Weblogs.ACT_Weblog_Remove replay — no data changed
+pass: Weblogs.ACT_HitCount_Reset replay — refused
+pass: Entries.ACT_Entries_Filter replay — refused
+pass: Entries.ACT_Side_Open replay — refused
+pass: Entries.ACT_EntryRow_Delete replay — refused
+pass: Weblogs.ACT_Weblog_Remove replay — no data changed
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Open replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Weblogs.ACT_PingTarget_Switch replay — refused
+pass: Weblogs.ACT_PingTarget_Remove replay — no data changed
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Category_Open replay — refused
+pass: Weblogs.ACT_Folder_Switch replay — refused
+pass: Weblogs.ACT_Bookmark_Open replay — refused
+pass: Entries.ACT_Media_Open replay — refused
+pass: Entries.ACT_Category_Open replay — refused
+pass: Weblogs.ACT_Folder_Switch replay — refused
+pass: Weblogs.ACT_Bookmark_Open replay — refused
+pass: Entries.ACT_Media_Open replay — refused
+pass: Weblogs.ACT_Template_Open replay — refused
+pass: Weblogs.ACT_Weblog_Create replay — refused
+pass: Entries.ACT_EntryRow_Open replay — refused
+pass: Weblogs.ACT_Invite_Open replay — no data changed
+pass: Weblogs.ACT_Member_Resign replay — no data changed
+pass: Platform.ACT_User_Open replay — refused
+pass: Weblogs.ACT_Invite_Open replay — no data changed
+pass: Platform.ACT_User_Open replay — refused
+pass: Platform.ACT_User_Open replay — refused
+pass: Platform.ACT_User_Open replay — refused
+pass: Weblogs.ACT_Invite_Open replay — no data changed
+pass: Platform.ACT_User_Open replay — refused
+pass: Entries.ACT_Category_New replay — no data changed
+pass: Weblogs.ACT_Invite_Open replay — no data changed
+pass: Weblogs.ACT_Invite_Open replay — no data changed
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Folder_Create replay — refused
+pass: Entries.ACT_Media_Open replay — refused
+pass: Entries.ACT_Media_Search replay — refused
+pass: Weblogs.ACT_Opml_Import replay — refused
+pass: Weblogs.ACT_Opml_Import replay — refused
+pass: Weblogs.ACT_Bookmark_New replay — refused
+pass: Weblogs.ACT_Opml_Import replay — refused
+pass: Weblogs.ACT_Theme_Update replay — refused
+pass: Weblogs.ACT_Weblog_Remove replay — no data changed
+pass: Weblogs.ACT_HitCount_Reset replay — refused
+pass: Entries.ACT_Side_Open replay — refused
+pass: Weblogs.ACT_Weblog_Remove replay — no data changed
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Weblogs.ACT_PingTarget_Switch replay — refused
+pass: Weblogs.ACT_PingTarget_Remove replay — no data changed
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
+pass: Entries.ACT_Media_Upload replay — refused
 pass: Planet.ACT_Group_New open — no data changed
 pass: Planet.ACT_Group_OpenDefault open — no data changed
 pass: Platform.ACT_User_New open — no data changed
-pass: Reader.ACT_Task_Pings open — opening it and leaving without saving changed data: Platform.WouldBeSent_Overview.sentList 41->50; Platform.WouldBeSent 41->50; Platform.WouldBeSent.Subject=Com
+pass: Reader.ACT_Task_Pings open — opening it and leaving without saving changed data: Platform.WouldBeSent_Overview.sentList 40->50; Platform.WouldBeSent 40->50; Platform.WouldBeSent.Subject=wr0
 pass: Reader.ACT_Task_Publish open — no data changed
 pass: Reader.ACT_Task_ResetHits open — no data changed
 pass: Weblogs.ACT_Menu_ServerAdmin open — no data changed
