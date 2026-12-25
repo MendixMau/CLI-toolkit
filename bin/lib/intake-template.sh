@@ -178,7 +178,7 @@ Recommend one, by the first line that fits, and say why; the user chooses:
 - **Full build (normal mode)**: the staged pipeline with its gates. Recommend it for migration of existing code, when
   stage sign-offs or an audit trail are required, or for several apps sharing a platform module.
 - **Small-app mode** (`poc`; called "POC build" before): design first, one approval stop, a short must-have list; skips
-  the stage gates and the heavier checks, and hands over what a full build needs next (`skills/poc-build.md`).
+  the stage gates and the heavier checks, but an independent judge still checks the app before hand-over; hands over what a full build needs next (`skills/poc-build.md`).
   Recommend it for a new app from a spec or a conversation.
 
 What each produces and skips: `skills/conversion-runbook.md`, "Which build mode".

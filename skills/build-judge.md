@@ -1,7 +1,7 @@
 # Skill: build-judge — judge the finished app the way a demanding product owner would
 
 **Applies to:** any project on the Mendix CLI route, after the release build (Stage 6 `RELEASE CANDIDATE`, or
-Stage 7 package start PASS). **Run by:** `agents/judge-agent.md`, a fresh agent that did not build the app.
+Stage 7 package start PASS), and small-app mode before its hand-over (`poc-build.md` step 9). **Run by:** `agents/judge-agent.md`, a fresh agent that did not build the app.
 **Purpose:** one verdict a product owner can trust: **DEMO-READY** or **NOT DEMO-READY**, per aspect, with evidence
 this judge produced itself.
 
@@ -103,6 +103,16 @@ had not named.*
 
 **"All green" needs its counts.** A status claim quotes N/N per test-plan suite (the `Kind` column) from the run on the
 release commit. Wrong: `Tests: all green`. Right: `Tests: all green: journey 29/29, restart 1/1, lock 2/2 (1a2b3c4)`.
+
+## Small-app mode (`Build type: poc`)
+
+The same six aspects, scale and output, one round. No pre-judge gate. These have no artifact in this mode:
+- Architecture check 1: `N/A: small-app mode has no blueprint`; still count orphan modules.
+- Testing check 1: the ids are the steps of the one journey script; N of M steps run.
+- Testing check 4 (parity): `N/A: small-app mode`.
+- Testing check 5: re-run the 6 fault cases of `poc-build.md` step 8, and case 9 (the package).
+
+Never N/A: testing check 2, the reads by id included, and every check under `security`.
 
 ## Before you start: your own runtime
 
@@ -274,5 +284,6 @@ the fix it hoped for.
 **A serious finding blocks, whatever the verdict line says**, in auto mode too. Serious = a P1, or a P1 or P2 under `security`.
 Commit `docs/judge/judge.json` to the build: `gate-check.sh <project> 6` FAILs while its newest report has one open. It closes with
 a newer report without it; with `judge J-01 (<judged commit, 7 characters>): fixed, T-137` in `STAGE6-CLOSE.md`, that test green on
-the final build; or with a person's CONFIRMED row in `PROJECT.md` naming both. *Failure (2026-12-24): a judge filed "a
+the final build; or with a person's CONFIRMED row in `PROJECT.md` naming both.
+Small-app mode has no Stage 6 gate, so there the lead holds this bar (`poc-build.md` step 9). *Failure (2026-12-24): a judge filed "a
 Limited member can read settings and files through the client API" as P2 and said DEMO-READY; the build shipped it.*

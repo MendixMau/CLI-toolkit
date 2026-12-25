@@ -64,6 +64,12 @@ p="$(mk none . -)"; has "no plan: the obligation says so" "$(ob "$p")" "no docs/
 p="$(mk s4 . "$NEW")"; rm "$p/tests/results.jsonl"; cp "$FX/merged-brief/build-plan.md" "$p/architecture/build-plan.md"
 has "a plan written at Stage 4 does not make Stage 5 owed" "$(art "$p" ui-reviews)" "stage 5 not begun"
 
+echo "== the trace table (docs/trace.md): asked for at Stage 6, and no position evidence =="
+p="$(mk trace . "$NEW")"; rm "$p/tests/results.jsonl"; has "Stage 6 not begun: quiet" "$(art "$p" trace)" "PENDING — stage 6 not begun"
+echo '| UC-01 | - | T-01 | - | done |' > "$p/docs/trace.md"; has "there: PRESENT" "$(art "$p" trace)" "PRESENT — $p/docs/trace.md"
+has "it does not make the other Stage 6 rows owed" "$(art "$p" integrity-plan)" "stage 6 not begun"
+rm "$p/docs/trace.md"; echo 'final-unhappy: x' > "$p/docs/progress/STAGE6-CLOSE.md"; has "Stage 6 begun, no table: owed, report-only" "$(art "$p" trace)" "PENDING — owed at stage 6"
+
 echo "== CRLF =="
 p="$(mk crlf . -)"; awk '{printf "%s\r\n", $0}' "$MC/TEST-PLAN.md" > "$p/architecture/test-plan.md"
 has "a plan saved on Windows is found at the old path" "$(art "$p" test-plan-ids)" "PRESENT — $p/architecture/test-plan.md"

@@ -22,6 +22,7 @@ You judge {{PROJECT}}. You did not build it, and you take no builder's word for 
 - Testing check 5 reads the `final-unhappy:` line of `docs/progress/STAGE6-CLOSE.md` as a claim and re-runs its
   stale-tab, two-session, back-button, empty-database, bad-input, direct-URL, 390 px, case 8 (delete scope) and case 9 (package `Default.conf` demo users,
   seed and dev passwords off) cases; no line = `NOT RUN: no final-unhappy line in STAGE6-CLOSE.md`, never PASS.
+  Small-app mode (`Build type: poc`) has no such file: the skill's "Small-app mode" section says what replaces it.
 - Write everything under `docs/judge/` (shots, video, `evidence.log`, `judge.json`): record the takes with
   `node bin/judge-video.js docs/judge/video/script.json`, then render with `node bin/judge-report.js docs/judge/judge.json`.
 - Reply to the lead with the verdict line `bin/judge-report.js` printed, verbatim, the six grades, every P1 with its
