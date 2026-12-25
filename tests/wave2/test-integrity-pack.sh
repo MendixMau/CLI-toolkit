@@ -81,6 +81,11 @@ echo "== O1-O7: the integrity obligation =="
 printf '# PROJECT.md\n\nEntry mode: requirements-driven\n' > "$P/PROJECT.md"
 line() { bash "$OBCHECK" "$P" 2>&1 | grep -E '^Obligation integrity ' | head -1; }
 R="$P/docs/progress/integrity.txt"
+l="$(line)"; case "$l" in *"ON DEMAND — not required"*) ok "O0 no report, not asked for: ON DEMAND" ;; *) bad "O0 expected ON DEMAND: $l" ;; esac
+cp "$FX/report-565ff12.txt" "$R"; O="$(bash "$OBCHECK" "$P" 2>&1)"; l="$(line)"
+case "$l" in *"ON DEMAND"*"partial run"*Distribution_Schedule*) ok "O0b a partial run (28 of 80) is no FAULT; its failed case is named" ;; *) bad "O0b expected ON DEMAND naming the failed case: $l" ;; esac
+printf '%s\n' "$l" | grep -qE ' (PENDING|FAULT|FAIL) ' && bad "O0c bin/status.sh would read the line as owed: $l" || ok "O0c no word bin/status.sh reads as owed"
+rm "$R"; printf '# PROJECT.md\n\nEntry mode: requirements-driven\nRequired obligation integrity: fixture\n' > "$P/PROJECT.md"   # required by the register: read as before
 l="$(line)"; case "$l" in *PENDING*test-agent*) ok "O1 no report: PENDING, owner test-agent" ;; *) bad "O1 expected PENDING: $l" ;; esac
 cp "$FX/report-565ff12.txt" "$R"
 l="$(line)"; case "$l" in *SHORT*"28 of 80"*"FAIL, first:"*Distribution_Schedule*) ok "O2 captured 565ff12 report: short AND its first fail named (not hidden behind the shortfall)" ;; *) bad "O2 expected SHORT with the first fail named: $l" ;; esac
@@ -93,16 +98,16 @@ l="$(bash "$OBCHECK" "$P" 2>&1 | grep -E '^Obligation integrity ')"; case "$l" i
 printf 'INTEGRITY: 3 of 3 write actions covered; 0 of 0 invariants asserted; 0 FAIL — RESULT: INCOMPLETE\n' > "$R"
 l="$(bash "$OBCHECK" "$P" 2>&1 | grep -E '^Obligation integrity ')"; case "$l" in *INCOMPLETE*"0 of 0"*) ok "O6 0 of 0 invariants: INCOMPLETE (never green because nothing was there)" ;; *) bad "O6 expected INCOMPLETE: $l" ;; esac
 rm -f "$R"; D=' (derived by gate-check on 2026-12-21; re-run it rather than editing this line).'
-printf '# PROJECT.md\n\nEntry mode: requirements-driven\n\n## Current stage\n\n**Stage 5 — Build**, in progress%s\n' "$D" > "$P/PROJECT.md"
+printf '# PROJECT.md\n\nEntry mode: requirements-driven\nRequired obligation integrity: fixture\n\n## Current stage\n\n**Stage 5 — Build**, in progress%s\n' "$D" > "$P/PROJECT.md"
 l="$(line)"; case "$l" in *"NOT YET DUE"*) ok "O7 derived Stage 5: NOT YET DUE" ;; *) bad "O7 expected NOT YET DUE: $l" ;; esac
-printf '# PROJECT.md\n\nEntry mode: requirements-driven\n\n## Current stage\n\n**Stage 6 — Test**, in progress%s\n' "$D" > "$P/PROJECT.md"
+printf '# PROJECT.md\n\nEntry mode: requirements-driven\nRequired obligation integrity: fixture\n\n## Current stage\n\n**Stage 6 — Test**, in progress%s\n' "$D" > "$P/PROJECT.md"
 l="$(line)"; case "$l" in *PENDING*) ok "O8 derived Stage 6, no report: PENDING" ;; *) bad "O8 expected PENDING: $l" ;; esac
 cp "$FX/report-2db486e.txt" "$R"
 l="$(line)"; case "$l" in *SHORT*"1 FAIL, first:"*ACT_Kit_New*) ok "O9 captured 2db486e report: short, and the real fail (ACT_Kit_New open) is named" ;; *) bad "O9 expected SHORT naming ACT_Kit_New: $l" ;; esac
 
 echo "== O10-O11: one invariant waived by name =="
 printf 'INTEGRITY: 3 of 3 write actions covered; 1 of 2 invariants asserted; 0 FAIL — RESULT: INCOMPLETE\nowed: invariant INV-5 (ownership) — not asserted: a partner sees only its own requests\n' > "$R"
-printf '# PROJECT.md\n\nEntry mode: requirements-driven\n\n## Current stage\n\n**Stage 6 — Test**, in progress%s\n- Waived obligation integrity/INV-9: not an owed invariant\n' "$D" > "$P/PROJECT.md"
+printf '# PROJECT.md\n\nEntry mode: requirements-driven\nRequired obligation integrity: fixture\n\n## Current stage\n\n**Stage 6 — Test**, in progress%s\n- Waived obligation integrity/INV-9: not an owed invariant\n' "$D" > "$P/PROJECT.md"
 l="$(bash "$OBCHECK" "$P" 2>&1 | grep -E '^Obligation integrity ')"; case "$l" in *INCOMPLETE*) ok "O10 a waiver naming an invariant the report does not owe changes nothing" ;; *) bad "O10 expected INCOMPLETE: $l" ;; esac
 printf -- '- Waived obligation integrity/INV-5: the release has no partner sign-ins; asserted by hand in the judge run\n' >> "$P/PROJECT.md"
 l="$(line)"; case "$l" in *PASS*) ok "O11 Waived obligation integrity/INV-5 exempts that one invariant: PASS" ;; *) bad "O11 expected PASS: $l" ;; esac

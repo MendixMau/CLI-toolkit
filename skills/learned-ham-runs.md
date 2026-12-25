@@ -10,15 +10,15 @@ The CLI traps of the same runs are in `mendixcli-gotchas.md` and `mendixcli-trap
 ## 1. "PASS: nothing owed" means "not checked"
 
 `bin/gate-check.sh` prints `Obligation <ob> PASS — no module has been opened for work yet; nothing owed (<skill>)`
-for each module-scoped obligation (`look`, `sweep`, `journeys`; see `bin/lib/obligations.tsv`) when no
+for each module-scoped obligation (`look`, `journeys`; see `bin/lib/obligations.tsv`) when no
 `architecture/modules/*/` folder exists, even when the app already has pages. It always exits 0.
 Find these lines with `grep 'nothing owed'` (issue #40).
 
 - **Failure.** In a four-app build, 65 page scripts existed while the gate showed PASS on every per-page duty.
   Nobody did a LOOK or compared any screen with a prototype. The audit then found whole prototype sections missing
   on every audited screen.
-- **Rule.** If any page exists and the gate prints "nothing owed", the LOOK (with the prototype comparison), journeys and sweep are still
-  owed. Run them as `module-review.md` and `wiring-sweep.md` describe, and treat the gate line as FAIL in your
+- **Rule.** If any page exists and the gate prints "nothing owed", the LOOK (with the prototype comparison) and journeys are still
+  owed. Run them as `module-review.md` describes, and treat the gate line as FAIL in your
   status. A gate that exits 0 is not a verdict. Read each line.
 
 ## 2. Supplied prototypes are the design target: open them before the first page

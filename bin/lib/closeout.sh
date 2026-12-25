@@ -65,7 +65,7 @@ _co_purpose() {
     3) echo "Decide the shape and the look: module boundaries, blueprint with fit-gap (buy / build / stub per item), security model, then the design system plus ONE annotated wireframe per screen (\`modularize-domain.md\`, \`architecture-blueprint.md\`, \`design-artifacts.md\`)." ;;
     4) echo "Turn BRDs + architecture into a numbered, dependency-ordered script plan with grants co-located, a coverage ledger (every requirement claimed by a row or catalogued with a reason) and the first module brief (\`brd-to-build-plan.md\`, \`coverage-ledger.md\`, \`module-brief.md\`)." ;;
     5) echo "Build the model one module at a time from the plan, as mxcli MDL scripts, each module closed by one review pass (\`iterative-build-loop.md\`, \`module-review.md\`)." ;;
-    6) echo "Prove the app end to end: golden path + edge cases + DB assertions, the app-wide module review, and the process-coherence pass (\`testing-shape.md\`, \`e2e-harness-base.md\`)." ;;
+    6) echo "Prove the app end to end: golden path + edge cases + DB assertions, and one final look at the whole app (\`testing-shape.md\`, \`e2e-harness-base.md\`)." ;;
     7) echo "Legacy-data migration and the cutover decision — recorded even when the decision is to throw the legacy data away (\`checkpoint-cutover.md\`)." ;;
     *) echo "" ;;
   esac

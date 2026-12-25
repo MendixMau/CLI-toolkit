@@ -212,74 +212,24 @@ d="$(mk na)"; sed -i.bak 's/^app-rule 9: .*/app-rule 9: N\/A no list pages with 
 }
 
 case_nofinal() {
-# 7. final whole-app unhappy pass (unhappy-path-testing.md "The final pass"): absent = PENDING, no denominator = FAIL.
-# The other lines of this close file are the shape of the 7 field builds' STAGE6-CLOSE.md (none had the line yet: the
-# field run on copies of ham-build-sampleappa, -purchase-requests, -sampleappb and -sampleappe printed
-# this PENDING); the line itself is new, so its accepted form is the one the skill prints.
-d="$(mk nofinal)"; drop_fu "$d"; verdict "$d"
-if [ "$RC" -eq 3 ] && grep -q 'no final-unhappy line' <<<"$FULL" && grep -q '<pass> of <total> cases' <<<"$FULL"; then
-  ok "missing final-unhappy line holds the gate (pending) and shows the line to add"
-else bad "missing final-unhappy line should pend" "rc=$RC $OUT"; fi
-}
-
-case_finalnoden() {
-d="$(mk finalnoden)"; drop_fu "$d"; printf 'final-unhappy: 41 cases PASS, 3 defects, package app.zip\n' >> "$d/docs/progress/STAGE6-CLOSE.md"; verdict "$d"
-if [ "$RC" -eq 1 ] && grep -q 'without its denominator' <<<"$FULL"; then ok "final-unhappy line without a denominator fails"
-else bad "final-unhappy without denominator should fail" "rc=$RC $OUT"; fi
-}
-
-case_finalzero() {
-d="$(mk finalzero)"; drop_fu "$d"; printf 'final-unhappy: 0 of 0 cases, 0 defects, package app.zip\n' >> "$d/docs/progress/STAGE6-CLOSE.md"; verdict "$d"
-[ "$RC" -eq 1 ] && ok "final-unhappy 0 of 0 fails" || bad "0 of 0 should fail" "rc=$RC $OUT"
-}
-
-case_finalover() {
-d="$(mk finalover)"; drop_fu "$d"; printf 'final-unhappy: 45 of 44 cases, 0 defects, package app.zip\n' >> "$d/docs/progress/STAGE6-CLOSE.md"; verdict "$d"
-[ "$RC" -eq 1 ] && ok "final-unhappy pass above total fails" || bad "45 of 44 should fail" "rc=$RC $OUT"
-}
-
-case_finalone() {
-d="$(mk finalone)"; drop_fu "$d"; printf 'final-unhappy: 1 of 1 case, 1 defect, package release-0412.mpk\n' >> "$d/docs/progress/STAGE6-CLOSE.md"; verdict "$d"
-[ "$RC" -eq 0 ] && ok "singular case/defect form passes" || bad "1 of 1 case should pass" "rc=$RC $OUT"
-}
-
-case_finaltemplate() {
-d="$(mk finaltemplate)"; drop_fu "$d"; printf 'final-unhappy: 41 of 44 cases, 3 defects, package <name>\n' >> "$d/docs/progress/STAGE6-CLOSE.md"; verdict "$d"
-[ "$RC" -eq 1 ] && ok "final-unhappy line with the template's <name> left in fails" || bad "template <name> should fail" "rc=$RC $OUT"
-}
-
-case_finalmulti() {
-# Multi-app (apps/<App>/): one line per app; every line must parse, not only the last.
-d="$(mk finalmulti)"; drop_fu "$d"
-printf 'final-unhappy: 12 of 12 cases, 0 defects, package Hub/app.zip\nfinal-unhappy: 9 cases, 1 defect, package Inbox/app.zip\nfinal-unhappy: 20 of 21 cases, 1 defect, package Cases/app.zip\n' >> "$d/docs/progress/STAGE6-CLOSE.md"; verdict "$d"
-if [ "$RC" -eq 1 ] && grep -q 'Inbox/app.zip' <<<"$FULL"; then ok "one bad line among three fails and is named"
-else bad "a bad line that is not the last should fail" "rc=$RC $OUT"; fi
-sed -i.bak 's/^final-unhappy: 9 cases, 1 defect/final-unhappy: 8 of 9 cases, 1 defect/' "$d/docs/progress/STAGE6-CLOSE.md"; rm -f "$d/docs/progress/STAGE6-CLOSE.md.bak"; verdict "$d"
-[ "$RC" -eq 0 ] && ok "three well-formed per-app lines pass" || bad "three good lines should pass" "rc=$RC $OUT"
-}
-
-case_automiss() {
-# 8. auto mode (review of PR #64): a missing final-unhappy line must not turn the auto-mode FAIL into a PENDING.
-# Field builds (SampleAppA, SampleAppE, ...) are unattended runs whose Stage 6 read FAIL, rc 1, with ✋ decisions waiting.
-d="$(mk automiss)"; automode "$d"; drop_fu "$d"; verdict "$d"
-if [ "$RC" -eq 1 ] && grep -q 'hand-gate decision' <<<"$FULL" && grep -q 'underlying check: PENDING — no final-unhappy line' <<<"$FULL" \
-   && ! grep -q 'Stage 6.*nothing there yet' <<<"$FULL"; then
-  ok "auto mode, line missing: Stage 6 stays FAIL (rc 1), names the missing line underneath"
-else bad "auto mode with the line missing should stay FAIL rc 1" "rc=$RC $OUT"; fi
+# 7. 2026-12-25: no final-unhappy line is asked for, and an older one, whatever its counts, is accepted and ignored.
+d="$(mk nofinal)"; drop_fu "$d"; verdict "$d"; expect "7a no final-unhappy line: passes" 0 'pre-judge gate passed'
+printf 'final-unhappy: <pass> of <total> cases, package <name>\n' >> "$d/docs/progress/STAGE6-CLOSE.md"; verdict "$d"
+expect "7b a template line left in the file holds nothing" 0 'pre-judge gate passed'
 }
 
 case_autohas() {
 d="$(mk autohas)"; automode "$d"; verdict "$d"
-if [ "$RC" -eq 1 ] && grep -q 'underlying check: PASS' <<<"$FULL"; then ok "control: auto mode with the line, FAIL on the decisions only (underlying PASS)"
+if [ "$RC" -eq 1 ] && grep -q 'underlying check: PASS' <<<"$FULL"; then ok "auto mode: FAIL on the decisions only (underlying PASS)"
 else bad "auto mode control" "rc=$RC $OUT"; fi
 }
 
 case_nounhappy() {
-# 9. 2026-12-15: unhappy testing is the one final pass. No per-module "unhappy-path-testing:" line is required, and an
+# 9. 2026-12-15: No per-module "unhappy-path-testing:" line is required, and an
 # older project's line is accepted and ignored: an id named only there is not checked (control: the same id on the
 # journey-proof line still is).
 d="$(mk nounhappy)"; dropuh "$d"; verdict "$d"
-[ "$RC" -eq 0 ] && ok "no unhappy-path-testing line: passes (final-unhappy is the unhappy proof)" || bad "missing per-module unhappy line should not hold the gate" "rc=$RC $OUT"
+[ "$RC" -eq 0 ] && ok "no unhappy-path-testing line: passes " || bad "missing per-module unhappy line should not hold the gate" "rc=$RC $OUT"
 }
 
 case_oldunhappy() {
@@ -423,13 +373,8 @@ echo '{' > "$J/judge.json"; rm -r "$d/docs/judge2"; verdict "$d"; expect "11g a 
 }
 
 case_pjcov() {
-d="$(mk pjcov)"; cp "$MC/../demo-coverage/pr-lean2.txt" "$d/docs/progress/demo-coverage.txt"; verdict "$d"; expect "10i captured coverage report with no fresh-start proof fails" 1 'not measured on a proven fresh start'
-sed -i.bak '2i\
-fresh start: yes — started 2026-12-16T10:00:00Z (time given by the caller), 0 test steps since
-' "$d/docs/progress/demo-coverage.txt"; verdict "$d"; expect "10i its VALID AT commit is not in this repository: fails" 1 'the demo-coverage.txt VALID AT commit 15caaf1 is not in this repository'
-sed -i.bak "s/VALID AT 15caaf1/VALID AT $(g "$d" rev-parse --short HEAD)/" "$d/docs/progress/demo-coverage.txt"; verdict "$d"; expect "10i control: measured on this build, the gate passes (empty lists stay the obligation's)" 0 'pre-judge gate passed'
-echo changed > "$d/app/App.mpr"; g "$d" commit -qam fix; setpj "$d" "pre-judge: works 9 of 9, ui 20 of 20, testing 3 of 3, 0 P1, commit $(g "$d" rev-parse --short HEAD)"
-verdict "$d"; expect "10i app changed since the coverage report: fails" 1 'the app changed after the demo-coverage.txt VALID AT commit'
+d="$(mk pjcov)"; cp "$MC/../demo-coverage/pr-lean2.txt" "$d/docs/progress/demo-coverage.txt"; verdict "$d"
+expect "10i an old coverage report, no fresh-start proof and another build's stamp, holds nothing (on demand)" 0 'pre-judge gate passed'
 }
 
 # Targeted re-runs (build-judge.md "The release chain runs once"): the captured close of a real build (fixtures/stage6-rerun/CAPTURE.md).

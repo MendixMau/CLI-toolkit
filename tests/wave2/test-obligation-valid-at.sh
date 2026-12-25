@@ -14,6 +14,8 @@
 # headline lost to the older stamp below it. Now each citation is judged by its own section's
 # stamp (the nearest stamp above it) and the report's staleness by the stamp with the newest
 # commit time.
+# Since 2026-12-25 a clean look report does not expire, so T1-T3b and T8 read the same stamps from the skeleton proof, and
+# T10 holds the look rule itself.
 # Subject: obligation-check.sh. Producer of the stamp: module-review.md stage 5 (the reviewer).
 set -uo pipefail
 ARG="${1:?usage: test-obligation-valid-at.sh /path/to/bin/gate-check.sh (or lib/obligation-check.sh)}"
@@ -35,7 +37,7 @@ echo a > "$P/mdlsource/a.mdl"; git -C "$P" add -A; git -C "$P" commit -qm one
 OLD="$(git -C "$P" rev-parse --short HEAD)"
 echo b >> "$P/mdlsource/a.mdl"; git -C "$P" commit -qam two
 NEW="$(git -C "$P" rev-parse --short HEAD)"
-REP="$P/design/ui-reviews/ui-review-2026-01-01.html"
+mkdir -p "$P/docs"; REP="$P/docs/skeleton-proof.md"
 stale() { "$OBCHECK" "$P" 2>&1 | grep -c 'STALE'; }
 
 echo "== T1: only the old stamp, model built past it -> STALE (control) =="
@@ -96,16 +98,16 @@ out="$(look)"
 case "$out" in *"look       PASS"*) ok "one-line report sectioned left to right" ;; *) bad "one-line report not PASS: $out" ;; esac
 
 echo "== T8: addendum PREPENDED above the older stamp -> newest by commit time, not STALE =="
-rm -f "$QREP"
+rm -f "$QREP"; mkdir -p "$Q/docs"
 printf '<p>ModuleX: 1 of 1 pages reviewed</p>\nVALID AT: %s\n<h2>Original</h2>\nVALID AT: %s\n' "$S2" "$S1" \
-  > "$Q/design/ui-reviews/ui-review-2026-01-01.html"
+  > "$Q/docs/skeleton-proof.md"
 n="$("$OBCHECK" "$Q" 2>&1 | grep -c 'STALE')"
 [ "$n" -eq 0 ] && ok "newest stamp chosen by commit time" || bad "last-in-file stamp was used (STALE)"
 
 echo "== T9: addendum stamped with a LATER commit that only adds the shots -> FAULT stays (#357 review) =="
 # The trap the FAULT's remedy must not set: stamp the commit that adds the screenshots and the
 # shots predate their own stamp. The remedy says "the model commit the shots were taken on".
-rm -f "$Q/design/ui-reviews/ui-review-2026-01-01.html"   # T8's pre-rule report would be judged instead
+rm -f "$Q/docs/skeleton-proof.md"   # T8's
 mkdir -p "$Q/docs"; echo shots > "$Q/docs/shots-added.txt"; git -C "$Q" add docs/shots-added.txt
 GIT_AUTHOR_DATE="2026-05-01T00:00:00Z" GIT_COMMITTER_DATE="2026-05-01T00:00:00Z" git -C "$Q" commit -qm "add shots"
 S3="$(git -C "$Q" rev-parse --short HEAD)"
@@ -115,6 +117,10 @@ case "$out" in *FAULT*ModuleX.Edit*) ok "stamping the shots-adding commit still 
 printf '<p>ModuleX: 2 of 2 pages reviewed</p>\nVALID AT: %s\n<pre>PROOF-OF-LOOK: ModuleX.Home = shots/mid.png</pre>\n<h2>Addendum</h2>\nVALID AT: %s\n<pre>PROOF-OF-LOOK: ModuleX.Edit = shots/after.png</pre>\n' "$S1" "$S2" > "$QREP"
 out="$(look)"
 case "$out" in *"look       PASS"*) ok "the same addendum stamped with the model commit PASSes" ;; *) bad "model-commit stamp not PASS after a shots-only commit: $out" ;; esac
+
+echo "== T10: a clean look report does not expire; later changes are the final LOOK's =="
+echo c >> "$Q/mdlsource/a.mdl"; git -C "$Q" commit -qam three; out="$(look)"
+case "$out" in *"look       PASS"*) ok "model built past a clean look: still PASS" ;; *) bad "clean look expired: $out" ;; esac
 
 echo "pass=$PASS fail=$FAIL"
 [ "$FAIL" -eq 0 ]

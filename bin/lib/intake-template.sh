@@ -163,9 +163,9 @@ now. "No Marketplace modules expected" is a fine answer; it is revisited at the 
 ## 15. Pipeline mode: `high-speed`, `balanced` (default) or `high-quality`?
 
 _Not yet asked._ How to verify: ask the user; default is `balanced`. The trade-off, in plain words:
-- **high-speed**: fastest; pages are only polished at module close, so mid-module pages are roughest.
+- **high-speed**: fastest; pages are only looked at when the module closes, so mid-module pages are roughest.
 - **balanced**: each changed page gets one quick look and one run of the journeys that reach it;
-  less time per build row than checking every page after every change; pages are polished at
+  less time per build row than checking every page after every change; pages are reviewed at
   module close.
 - **high-quality**: checks every page after every change; slowest, maximum polish while building.
 Record it as `Pipeline mode:` in PROJECT.md (no line = balanced). The table is

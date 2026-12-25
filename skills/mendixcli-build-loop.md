@@ -98,7 +98,8 @@ write it in `docs/progress/ASSUMPTIONS.md`.
 
 ## Test cadence: the check gate per row, one full run per module close
 
-Drop repeats, not kinds of check. A row owes `bin/warm-app.sh check <row>` and what Pipeline mode (below) gives a
+**The default: the full end-to-end chain runs at module close and on the release candidate, nowhere else; between them the
+smoke set and the affected tests.** Drop repeats, not kinds of check. A row owes `bin/warm-app.sh check <row>` and what Pipeline mode (below) gives a
 changed page; a row that changes sign-in, access or money also runs the one check that covers it. The full run comes
 once, when the module closes: `node bin/journeys-run.js --module <M>` runs every proof TEST-PLAN.md plans for the
 module, the ones outside `tests/journeys.js` too (its `Run` column), and ends on
@@ -112,6 +113,7 @@ once before release. A second green run of an unchanged model proves nothing. Fi
 - **A rule that says never, only, once, final or per user**: the row that builds it also builds what stops the breach (a check on
   the fresh object, an access rule, a unique index) and its check (a view read or a named test), and says so on its claim line:
   `(guard: <flow, rule or index>)`. Failure: only the button was hidden; a second tab did it again.
+  Two users can hit it at the same moment (one balance, one slot, one approval): write `concurrent` on the claim line too.
 - **New words, new test.** A row that changes a caption, message, format or layout corrects the tests that name it in the same
   commit; the commit hook lists them (`bin/copy-check.js`). Assert on `mx-name-` hooks and numbers, never on copy.
 - **Waiting.** Start a long run in the background and end the turn; its end wakes you. Read notifications between test
@@ -124,7 +126,8 @@ once before release. A second green run of an unchanged model proves nothing. Fi
    granted to the module roles each user role needs (`(role-matrix 'M)`, `(access-view 'M)`); `check` never flags a missing grant.
 2. **Coverage walk**: each item of the brief's coverage checklist answered with a view; `N of N items` in the close
    note, an open item is a sub-task.
-3. **LOOK** at 390 and 1280: `bin/fast-look.sh <Module>` (`fast-look.md`), judged by review-agent (`module-review.md` 4d).
+3. **LOOK**, once, at 390 and 1280: `bin/fast-look.sh <Module>` (`fast-look.md`), judged by review-agent (`module-review.md` 4d).
+   Fix its P1s and look at those pages; no polish rounds. Open P2s, and what later rows change, go to the final LOOK.
 4. **Ledger**: flip the module's `coverage-ledger` status cells to `built` for what the walk found (field: 259 of 259 SampleAppA ledger rows still read CLAIMED at release).
 5. **Lint, counts not a score**: `bin/mendix-gate.sh lint <Module>` lists the warnings, notes and best-practice findings the row
    gate hides, this module only (never a loader or import module). Fix each warning and each `MXP`/`MXS` (security), or write why not in
@@ -179,10 +182,10 @@ at the next app start. Other substituted secrets: gotchas, "Model secrets". `(se
 **Demo data per role** (DemoMode on). On a fresh demo start every demo role sees realistic items in every inbox, list
 and dashboard panel its menu opens. Write the seed from the role list: per role, records in each status it works on
 and at least one per approval band, each waiting at the step that role decides (pr-lean2's CFO had an empty inbox:
-no seeded request over 25,000, judge P1). Proof at Stage 6: `node bin/demo-coverage.js` on the release package
+no seeded request over 25,000, judge P1). Proof: the pre-judge gate opens them as each role; for many roles or lists `node bin/demo-coverage.js` on the release package
 started in demo mode, with `--started <run-dir or ISO time>` and before any test runs (tests fill lists), prints `empty: <role> <page> (<lists>)` per empty list, exits 1, and writes
-`docs/progress/demo-coverage.txt` (obligation `demo-coverage`). Empty on purpose: a `role<TAB>page<TAB>reason` line in
-`tests/demo-coverage-skip.tsv`; no demo at all: `--waive demo-coverage --reason "..."`.
+`docs/progress/demo-coverage.txt`. On demand (Stage 6, below). Empty on purpose: a `role<TAB>page<TAB>reason` line in
+`tests/demo-coverage-skip.tsv`.
 
 **Browser passes are the slow part, not builds** (pilot fix round: builds 3 to 6 s, browser tests 31 to 56 min per
 arm). On a running 0.x app `start-app!` reloads (7 s page, 20 s domain, 0.4 s SCSS); 11.16 packages and restarts. So:
@@ -195,12 +198,12 @@ arm). On a running 0.x app `start-app!` reloads (7 s page, 20 s domain, 0.4 s SC
 
 | | high-speed | balanced (default) | high-quality |
 |---|---|---|---|
-| Restart (`start-app!`) | none between rows; one per polish round at module close | once per flow, before that flow's LOOK and journeys | same as balanced |
+| Restart (`start-app!`) | none between rows; one at module close | once per flow, before that flow's LOOK and journeys | same as balanced |
 | Journeys between restarts | none | only those reaching the pages the flow changed | the journeys of every reached page |
 | LOOK, per page row (a module's first page also at 390) | none | 1280 | 390 and 1280 |
-| Module close | all journeys + the visual round (independent LOOK at 1280 and 390 to 0 P1 / 0 P2, `module-review.md` 4d; `bin/fast-look.sh <Module>`, `fast-look.md`), polish max 3 rounds | same, max 3 rounds | same, max 5 rounds; full build before every push to a shared remote |
+| Module close | all journeys + one independent LOOK at 1280 and 390 to 0 P1 (`module-review.md` 4d; `bin/fast-look.sh <Module>`, `fast-look.md`) | same | same; full build before every push to a shared remote |
 
-`UI polish: <N>% / <R> rounds` in PROJECT.md still overrides the rounds. There is no fidelity score on this route:
+`UI polish: <N>% / <R> rounds` in PROJECT.md still asks for that many polish rounds. There is no fidelity score on this route:
 the LOOK is written (`module-review.md`), never a number alone. The full table with its measurements is
 `iterative-build-loop.md` § "Pipeline mode".
 
@@ -208,7 +211,8 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
 
 - Stage 5 start (lead, once, before the first row): write `docs/progress/TEST-PLAN.md` from the BRD with
   `journey-proof.md` (one journey per requirement, a named positive control each, run as every actor). Plan them
-  now, not after the last module. Unhappy cases are not planned per module: they are one final pass (below).
+  now, not after the last module. Add one row per fault class that applies to the app (`unhappy-path-testing.md` § "The fault
+  classes"), once for the whole app; a rule marked `concurrent` owes one two-session row (Kind `race`).
   Write the tests as ONE table: `| Id | Module | Kind | Run | Requirement | ... |` (a test that spans modules lists them,
   `Packing, Approval`). `Kind`: journey, testflow, restart, lock, health, ...; `Run`: the command of a proof that is not a
   journey (`bash tests/restart.sh`; exit 0 PASS, 1 FAIL, else NOT RUN; a server it starts gets its output redirected, or the run waits on it), empty for a journey. `Needs` (optional): the ids whose data it uses; the runner adds them. A proof script with no row is
@@ -231,8 +235,8 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   An unattended run (`Interview mode: auto`) finishes at the gate's `Stage 6: RELEASE CANDIDATE (auto-mode)` line, with
   Stage 6 still FAIL by design: the rule is `interview-protocol.md` → "`✋` gates under `auto`".
 - Stage 6: `testing-shape.md`, `journey-proof.md`, the PROOF rows of `mendixcli-app-rules.md`
-  (race script, both parties, offline reload, calendar months and feeds, backend down, acting user from the session), `wiring-sweep.md`,
-  `module-review.md` app-wide, with the test-agent and review-agent above. Gate: `bin/gate-check.sh <root> 6`.
+  (race script, both parties, offline reload, calendar months and feeds, backend down, acting user from the session),
+  the final LOOK (`module-review.md`), with the test-agent and review-agent above. Gate: `bin/gate-check.sh <root> 6`.
   There is no DB assertion instrument on the built-in database: the data rung reads back in the UI as a second role.
   Once before Stage 6 closes, run the journeys after a start on an EMPTY database (a fresh clone, or `(stop-app!)`
   then `(start-app! 'fresh-data)`, ignored while the app runs; 11.16: a bare `(start-app!)`, which on 0.0.11 and 0.9 keeps the data): a fresh-clone run found an after-startup flow
@@ -252,13 +256,13 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   Strip client names and local paths from the draft, then hand it to triage; without this step the traps stay in the project.
 - **Each item below runs in full once.** After a fix: what failed and what covers the changed code, one `re-run:` line
   per round: `build-judge.md` § "The release chain runs once".
-- **Integrity pack** (final build, before the final unhappy pass): `skills/data-integrity-pack.md`; the `integrity`
-  obligation reads line 1 of `docs/progress/integrity.txt`: `N of N write actions covered; K of K invariants asserted; 0 FAIL`.
-- **Final unhappy pass** (after the module proofs and release build, before the judge): the
-  only unhappy and monkey testing, never per module. `unhappy-path-testing.md` § "The final pass": about 14 cases, one
-  per failure class, monkey about 50 actions per role, about 30 minutes. Line
-  `final-unhappy: <pass> of <total> cases, <defects> defects, package <name>` in STAGE6-CLOSE.md (gate-check 6 PENDING without it).
-- **Pre-judge gate** (after the final unhappy pass; before any release, demo video or polish row): the judge's works, UI and
+- **On demand, never owed** (gate-check prints `ON DEMAND`): run one when its trigger fires, or when `PROJECT.md` says
+  `Required obligation <id>: <reason>`, which makes it owed again.
+  `sweep` (`wiring-sweep.md`): a click did nothing, or pages no journey opens. `integrity` (`data-integrity-pack.md`): stock, money
+  or another shared balance. `demo-coverage`: a demo with many roles or lists. `coherence` (`process-coherence-pass.md`): the pieces
+  pass and the process does not chain. Monkey run and a separate unhappy pass (`unhappy-path-testing.md`): before a public demo.
+  In four build studies (one build per cell) these found nothing the first run of each journey, the access probes or the judge had not.
+- **Pre-judge gate** (after the full test run and the final LOOK; before any release, demo video or polish row): the judge's works, UI and
   testing questions on a fresh documented start, by agents that did not build it: `build-judge.md` § "The pre-judge gate".
   gate-check 6 is PENDING without its `pre-judge:` line in STAGE6-CLOSE.md. Never write "all green" without N/N per
   TEST-PLAN suite from the run on the release commit (field: "all green" over 3 failing checks).

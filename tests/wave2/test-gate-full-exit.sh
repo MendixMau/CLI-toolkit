@@ -60,7 +60,7 @@ case "$S5" in *Orders.*) bad "a reviewed module is still listed" "$S5" ;; *) ok 
 printf 'Waived obligation look/Catalog: seen by the client\nWaived obligation look/Base.Home: static page\n' >> "$P/PROJECT.md"; run
 has "a module waiver and a page waiver both count" "$S5" "look: 2 of 7 built page(s)"
 rep Shop 2 Shop.TicketOverview Shop.TicketQueue; run
-has "all reviewed or waived: MANUAL" "$S5" "MANUAL"; has "what is still open is named" "$S5" "also open: sweep PENDING, journeys PENDING"; rc "and the full run" 0
+has "all reviewed or waived: MANUAL" "$S5" "MANUAL"; has "what is still open is named" "$S5" "also open: journeys PENDING"; rc "and the full run" 0
 mk nopage; run; has "no page built: MANUAL as before" "$S5" "not file-existence-checkable"
 mk poc; cp "$FX"/[0-4]*.scm "$P/scripts/"; echo 'Build type: poc' >> "$P/PROJECT.md"; run
 has "poc: MANUAL with the count" "$S5" "MANUAL · "; has "poc count" "$S5" "look: 7 of 7 built page(s)"
@@ -69,9 +69,9 @@ echo "== X4 gated rows, no script on disk =="
 for lay in "" app/; do
   mk "gone${lay%/}"; mkdir -p "$P/$lay" "$P/docs/progress"; echo x > "$P/${lay}App.mpr"
   printf 'time\trow\tgate\tresult\tseconds\n2026-12-20 10:00:00\tbaseline\tcheck\tPASS\t8\n' > "$P/docs/progress/GATE-LOG.tsv"; run
-  has "[${lay:-/}] a check of the blank app is no row" "$(printf '%s\n' "$O" | grep '^Obligation sweep ')" "nothing owed"
+  has "[${lay:-/}] a check of the blank app is no row" "$(printf '%s\n' "$O" | grep '^Obligation journeys ')" "nothing owed"
   printf '2026-12-20 11:00:00\t04-pages\tcheck\tPASS\t8\r\n' >> "$P/docs/progress/GATE-LOG.tsv"; run
-  has "[${lay:-/}] a gated row is" "$(printf '%s\n' "$O" | grep '^Obligation sweep ')" "FAULT — no module brief or verify run, and the built pages could not be counted"
+  has "[${lay:-/}] a gated row is" "$(printf '%s\n' "$O" | grep '^Obligation journeys ')" "FAULT — no module brief or verify run, and the built pages could not be counted"
 done
 
 echo "== X5 progress-report: a gate verdict is not a failed tool call =="

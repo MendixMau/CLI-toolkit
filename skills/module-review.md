@@ -20,20 +20,15 @@ An `MR-n` tag names the section of `module-review-detail.md` that holds the full
             gate-agent confirms 0 build errors, review queries clean
 3. PROVE    the mechanical rungs, run from the app: lib.js journeys (`step()`, UI rung, plus
             a Data rung that reads the row back in the UI as a second role) and a positive
-            control (proves the journey could have failed). No monkey net here: it runs
-            once, in the final unhappy pass (`unhappy-path-testing.md`). The model-side checks are
+            control (proves the journey could have failed). The model-side checks are
             `(role-matrix 'M)`, `(access-view 'M)`, `(loop-pitfalls 'M.MF)`,
             `(complex-microflows 'M 25 10)` and the coverage ledger (`coverage-check.sh`).
             There is no single verify-module command and no Trace/OTel rung on Mendix CLI:
             run the rungs one by one and name each in the report.
-            wiring-sweep.md (every clickable element on the page, not just
-            what a journey visits) runs alongside them by hand (a judgement call,
-            skills-over-scripts.md). It is NOT optional and it leaves a file:
-            test-agent writes .claude/loop/sweep/<Module>/sweep.md, first line the
-            denominator "N of N interactive elements swept across P of P pages". No file
-            means the sweep did not happen, and the gate says so. Deep form when an
-            instrument is green and you cannot say what would have made it red:
-            journey-proof.md
+            wiring-sweep.md (every clickable element, not just what a journey visits) is
+            on demand: a click did nothing, or the module has pages no journey opens.
+            Deep form when an instrument is green and you cannot say what would have made
+            it red: journey-proof.md
             Module close also reads the test strategy recorded in PROJECT.md `## Test strategy`
             (ask the developer once if it is empty). No affected-tests.sh on Mendix CLI:
             choose the lane by what the merged branch changed (UI-only vs logic), per testing-shape.md.
@@ -47,18 +42,11 @@ An `MR-n` tag names the section of `module-review-detail.md` that holds the full
 Stages 1–3 are cheap and mechanical. **Stage 4 is the one with the yield** and the one that
 costs attention. Budget for it; do not let a green stage 3 buy an exemption from it.
 
-**Stage 4 cadence and the polish loop.** Every page gets a LOOK at 390 **and** 1280. Then, per
-page, up to R rounds of fix, then LOOK. Stop when the written LOOK finds no blocking issue (and the
-fidelity score, if the project keeps one, is at or above T%); a score alone never passes a page, and
-where fidelity is unmeasured the LOOK alone decides. After R rounds, log the gap in
-`design/ui-reviews/` and move on: reported at the gate, not blocking. T and R come from PROJECT.md
-`Pipeline mode:` (balanced, the default: 85% / 3; `iterative-build-loop.md`, Pipeline mode).
-**Re-shoot only what a polish round changed.** The first LOOK covers every page. From round 2 on,
-list the pages whose row scripts changed since the report's `VALID AT` commit (plus every page when a
-layout, snippet or stylesheet changed) and state `K of N page(s) to re-shoot`; the other N-K are not
-re-shot. Cannot tell what changed: run the full LOOK. The report keeps its headline `N of N pages reviewed` and adds an
-addendum for the K re-shot pages; the obligation still closes against N. Failure it prevents: 7
-polish rounds each re-shooting all pages while each round touched 1 or 2.
+**Stage 4 cadence: one LOOK at build time, one independent final LOOK.** At module close every page gets one LOOK at 390
+**and** 1280. Fix its P1s and look again at those pages only (`K of N page(s) to re-shoot`, as an addendum; the headline keeps
+`N of N pages reviewed`). No polish rounds: open P2s stay in the report's totals and go to the final LOOK (below), as does
+everything a later row changes. A project whose PROJECT.md sets `UI polish: <N>% / <R> rounds` still gets those rounds.
+Failure it prevents: 7 polish rounds each re-shooting all pages while each round touched 1 or 2.
 
 ---
 
@@ -204,10 +192,10 @@ or the independent reviewer closes the round at 0/0 with the divergence written 
 still diverges from the wireframe: plain text KPIs, no KPI tiles, no maintenance/packing/activity
 lists" sat through several passes and the build shipped as RELEASE CANDIDATE.*
 
-**The visual round closes the module** (`bin/lib/visual-round.sh`): a review agent that did not
+**An independent LOOK closes the module** (`bin/lib/visual-round.sh`): a review agent that did not
 build the pages compares each signed-off wireframe with the built page at 1280 and 390, writes the
 verdicts signed `Reviewer: review-agent — did not build <Module>`, and ends with
-`Open totals P1: <n> · P2: <n>`. Fix and re-LOOK until 0 and 0. A report that says the builder
+`Open totals P1: <n> · P2: <n>`. The module closes at 0 P1. A report that says the builder
 reviewed it is refused; with no subagent tool, a fresh session reviews (as the judge does). The
 check reads what the report declares; it cannot prove who wrote it. *Failure: X1's lead wrote
 `match` for 11 pages, look PASS; the judge found Detail, ApprovalTask and Edit ignoring their
@@ -371,13 +359,10 @@ sections; do not delete their proof lines. Stamp an addendum with the model comm
 taken on, never a later commit that only adds the screenshots or the report: that commit postdates the shots.
 Reports dated before 2026-08-23 predate the rule and are left alone.
 
-**A LOOK report expires when the module changes.** Any BUILD/GATE commit that touches the module
-after `VALID AT` invalidates stage 4 for that module — the module is no longer "reviewed", it is
-"reviewed as of a model that no longer exists". The check is one command:
-`git log --oneline <valid-at-hash>..HEAD -- <the .mpr> scripts/` — any output
-means re-run stage 4 before citing the report. A theme-only commit (`app/theme/**`) re-owes the
-LOOK too, never the journeys; a theme fix committed with the report is the review's own. (Failure: a month-old green report cited
-for a page rebuilt underneath it; MR-6.)
+**A module LOOK says what was true at `VALID AT`, and is not repeated because the model moved on.** Closed with 0 open P1 it
+stays discharged; a report that left a P1 or a structural divergence open is owed again for those pages once they are rebuilt.
+Never cite it for a page changed since (`git log --oneline <valid-at-hash>..HEAD -- <the .mpr> scripts/`): that page is the
+final LOOK's. (Failure: a month-old green report cited for a page rebuilt underneath it; MR-6.)
 
 Three claims that must never be merged:
 
@@ -448,8 +433,8 @@ last model commit. It is owed as the `final-look` row in `bin/lib/obligations.ts
 - **Report:** `design/ui-reviews/final-look-<YYYY-MM-DD>.html`, same format as stage 5: the
   headline's denominator ("38 of 38 pages, 4 of 4 roles"; N = pages covered, not re-shot this pass,
   with a `NOT DONE: <page> — <reason>` line per page not covered), `VALID AT:`, PROOF-OF-LOOK lines.
-  Any model commit after `VALID AT` makes it stale, and the obligation is owed again. That is how
-  "final" is checked mechanically. It needs `VALID AT:` (an unstamped final LOOK is FAULT) and one
+  The reviewer built none of it. A model or theme commit after `VALID AT` owes it again, unless a `re-run:` line in
+  `STAGE6-CLOSE.md` names that commit and says `LOOK <page>` or `LOOK none: <why>` (`build-judge.md` "The release chain runs once"). It needs `VALID AT:` (an unstamped final LOOK is FAULT) and one
   `PROOF-OF-LOOK:` line per page, same rules as stage 5. One model: every screenshot is taken at the
   `VALID AT` commit; module-LOOK shots from earlier commits are not reused (a report stitched from modules
   shot at different commits judges no app that ever existed). A page no role can reach is a `NOT DONE:
@@ -472,7 +457,7 @@ subject set is re-run, once, by the implementer (`testing-shape.md` §3).
 |---|---|---|
 | Build (2) | 0 build errors (`bin/mendix-gate.sh check`), 0 unaddressed review findings above the project's bar. A **newly authored** review rule runs advisory-only for its first pass | any error; "warnings are fine" on a rule the project enabled; a day-one rule blocking with no false-positive check |
 | Prove (3) | every declared scenario passes with a landing-guard-verified pass; every write has a Data assertion (read back in the UI) or a documented reason it does not apply; after any change the implementer re-runs its subject set once and the reviewer verifies that artifact (`testing-shape.md` §3) | green UI with no landing guard; trusting a stale pass on since-changed code; a reviewer re-running what the implementer already ran and recorded |
-| Monkey (final pass, not per module) | zero unhandled crashes in the final unhappy pass's monkey case (`unhappy-path-testing.md`, about 50 actions per role) — a legitimate flat bar, crash-on-input being unambiguous | a crash dismissed as "edge case"; a monkey run cited as evidence a module works |
+| Monkey (on demand, not per module) | zero unhandled crashes (`monkey-test.md`, about 50 actions per role) — a legitimate flat bar, crash-on-input being unambiguous | a crash dismissed as "edge case"; a monkey run cited as evidence a module works |
 | **Look (4)** | **every page in 4a's set reviewed, each with a written answer to 4c's questions and a 4d visual verdict naming its yardstick (wireframe / design system / unaided rubric); every degradation named, substituted and still carrying a verdict; every verdict's evidence a screenshot, not a CSS declaration; the report stamped `VALID AT` a commit and carrying a `PROOF-OF-LOOK:` citation per page, each pointing at a real capture file on disk** | **sampling the pages a journey happened to visit; "looked fine"; a clean mechanical check reported as "the UI is reviewed"; a missing wireframe or uninstalled instrument treated as a reason to skip a page rather than to change yardstick; a layout claim proven by `getComputedStyle` instead of pixels; citing a report the module has been built past** |
 | Confirm (5) | an independent human looked at the running app; the denominator is in the headline | the agent self-certifying; citing an earlier control run as if it still applies |
 | Loop bound | a declared max retry count per module; escalate to a human on hitting it regardless of pass/fail | indefinite silent retries; declaring victory without surfacing how many attempts it took |
@@ -499,8 +484,8 @@ full table is `module-review-detail.md` MR-11.
 ## Related
 
 - `skills/skills-over-scripts.md` — why stage 4 is prose and not a program
-- `skills/journey-proof.md` · `skills/wiring-sweep.md` — stage 3's instruments; `skills/monkey-test.md` runs once, in the final unhappy pass
+- `skills/journey-proof.md` · `skills/wiring-sweep.md` — stage 3's instruments (the sweep and `skills/monkey-test.md` on demand)
 - `skills/e2e-evidence-report.md` — turning a passing e2e run into a stakeholder-readable HTML
   report (this file owns the denominator rule itself; that skill points back here for it)
-- `skills/process-coherence-pass.md` — the cross-module seam, run per cluster not per module
+- `skills/process-coherence-pass.md` — the cross-module seam, on demand
 - `skills/improvement-register.md` — where every P1/P2 from CONFIRM gets appended, and the trend read across modules

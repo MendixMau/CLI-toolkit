@@ -267,7 +267,7 @@ mkdir -p "$P/architecture/modules/Orders" "$P/architecture/modules/Customers" "$
 printf "# Plan\n\n$HDR| 1 | BRIEF | Orders brief | | | none | built |\n| 2 | BUILD | 10-orders.mdl | | 1 | none | built |\n| 3 | PROVE | acceptance test | | 2 | none | built |\n" \
   > "$P/architecture/build-plan.md"
 V="$(verdict "$P" 4)"
-case "$V" in *FAIL*'Billing Customers Orders'*'0 of 1 coherence'*'last numbered row'*) ok "a plan with no closing rows FAILs and names each missing one" ;;
+case "$V" in *FAIL*'Billing Customers Orders'*'last numbered row'*) ok "a plan with no closing rows FAILs and names each missing one" ;;
              *) bad "a plan with no closing rows was not refused with its gaps named: $V" ;; esac
 printf "# Plan\n\n$HDR| 1 | BUILD | 10-orders.mdl | | | none | built |\n| 2 | HARNESS | \`bin/verify-module.sh Orders\`, then LOOK + CONFIRM | | 1 | none | |\n| 3 | HARNESS | bin/verify-module.sh Customers | | | none | |\n| 4 | HARNESS | process-coherence-pass.md on Orders + Customers | | | none | |\n| 5 | HARNESS | bin/verify-module.sh Billing | | | none | |\n| 6 | RUN | \`gate-check.sh <project> 5\` | | | none | |\n\n## Open questions\n\n| # | Question | Status |\n|---|---|---|\n| 1 | who signs off | open |\n" \
   > "$P/architecture/build-plan.md"
@@ -301,12 +301,12 @@ sed -i.bak 's/gate-check.sh <project> 5/gate-check.sh <project> 3/' "$P/architec
 V="$(verdict "$P" 4)"
 case "$V" in *FAIL*'last numbered row'*) ok "a final gate row for the wrong stage is not the closing row" ;;
              *) bad "a final 'gate-check.sh 3' row passed: $V" ;; esac
-# #683: a BRIEF row that merely says "the coherence pass comes later" is prose, not the step.
+# The coherence pass is on demand (2026-12-25): two modules and no such row pass, and prose that names it (#683) is no row.
 P="$(mkproj t16c)"; printf '| 4 | Build plan approved | CONFIRMED | |\n' >> "$P/PROJECT.md"
-mkdir -p "$P/architecture/modules/Orders" "$P/architecture/modules/Customers"
+mkdir -p "$P/architecture/modules/Orders" "$P/architecture/modules/Customers"; printf '# Orders brief\n' > "$P/architecture/modules/Orders/module-brief.md"
 printf "# Plan\n\n$HDR| 1 | BRIEF | Orders brief; the coherence pass comes later | | | none | |\n| 2 | HARNESS | bin/verify-module.sh Orders | | | none | |\n| 3 | HARNESS | bin/verify-module.sh Customers | | | none | |\n| 4 | RUN | gate-check.sh . 5 | | | none | |\n" > "$P/architecture/build-plan.md"
 V="$(verdict "$P" 4)"
-case "$V" in *FAIL*'0 of 1 coherence'*) ok "a BRIEF row mentioning the coherence pass is not a coherence row" ;; *) bad "BRIEF prose counted as coherence row: $V" ;; esac
+case "$V" in *PASS*'2 of 2 modules, 0 coherence row(s)'*) ok "no coherence row is asked for" ;; *) bad "a plan without a coherence row was refused: $V" ;; esac
 P="$(mkproj t16b)"; printf '| 4 | Build plan approved | CONFIRMED | |\n' >> "$P/PROJECT.md"; mkdir -p "$P/architecture"
 printf "# Plan\n\n$HDR| 1 | BUILD | 10.mdl | | | none | |\n| 2 | RUN | gate-check.sh . 5 | | | none | |\n" > "$P/architecture/build-plan.md"
 V="$(verdict "$P" 4)"

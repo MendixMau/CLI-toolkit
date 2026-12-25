@@ -1,6 +1,6 @@
 # Skill: unhappy-path-reference — case classes, timed windows and the source run behind unhappy-path-testing.md
 
-**Applies to:** writing the text of a final-pass case (`unhappy-path-testing.md` § "The final pass"), a requirement
+**Applies to:** writing the text of a fault-class case (`unhappy-path-testing.md` § "The fault classes"), a requirement
 that asks for one specific unhappy case, or a case that must prove something did NOT happen inside a time window.
 **Purpose:** the reference half of `unhappy-path-testing.md`, moved out of the always-loaded file 2026-12-15 when
 unhappy testing became one light final pass. Nothing here is a Stage 6 requirement on its own.
@@ -27,7 +27,7 @@ requirement asks for a specific case (a REST backend that must survive being dow
 11. **Security posture**: grants read from the model with `(access-view 'M)` (anonymous CRUD, over-broad module roles).
     Report as findings; do not drive them through Playwright.
 
-## Reads by id: the recipe for final-pass case 3
+## Reads by id: the recipe for case 3
 
 Closed screens do not prove closed data. `mx.data.get` is refused in strict mode (`mendixcli-gotchas.md`), so post to `/xas/`
 from the signed-in page. Field-proven on Mendix 11.18 (migration build of 2026-12-24), where it found the leak and then

@@ -2263,7 +2263,7 @@ stage4_coverage_measure() {
 #
 # THE PLAN IS READ, NOT ONLY FOUND. brd-to-build-plan.md (#163) makes three closing rows
 # mandatory: per module a HARNESS row `bin/verify-module.sh <Module>` (then LOOK + CONFIRM per
-# module-review.md), a process-coherence-pass row per 2-3 modules, and a last row
+# module-review.md) and a last row
 # `gate-check.sh <project> 5`. This check used to test only that the file existed and was
 # approved, so a plan approved before that rule was never reopened. Field case, 2026-10-02: a
 # 137-row plan for 7 modules had 0 / 0 / 0 of them, Stage 4 printed PASS, and the build reached
@@ -2273,10 +2273,10 @@ stage4_coverage_measure() {
 # Denominator: the modules declared under architecture/modules/<Module>/ and as
 # `## Module brief — <Module>` sections in the plan. When neither exists yet (briefs are written
 # just in time), the modules named by close rows are the denominator, and at least one is owed.
-# Coherence rows are owed only from two modules up (there is no cluster of one). A plan with no
+# Coherence rows are counted, not owed (on demand since 2026-12-25, bin/lib/obligations.tsv). A plan with no
 # numbered rows at all is not counted — there is nothing to walk — and the verdict says so.
 stage4_closing_rows() {
-  local plan="$1" rows declared closed m missing="" n ncoh need last
+  local plan="$1" rows declared closed m missing="" n ncoh last
   rows="$(tr -d '\r' < "$plan" | grep -E '^\|[[:space:]]*[0-9]+[A-Za-z.]*[[:space:]]*\|')"
   # Rows with a Kind cell are the plan's steps; a numbered question or decision table elsewhere
   # in the file is not. Plans written before the Kind column keep every numbered row.
@@ -2309,12 +2309,10 @@ stage4_closing_rows() {
   else
     ncoh="$(printf '%s\n' "$rows" | grep -ciE 'process-coherence-pass|coherence pass')"
   fi
-  need=0; [ "$n" -ge 2 ] && need=$(( (n + 2) / 3 ))
   last="$(printf '%s\n' "$rows" | tail -1)"
 
   local why=""
   [ -n "$missing" ] && why="no \`bin/mendix-gate.sh build <Module>\` close row for:$missing"
-  [ "$ncoh" -lt "$need" ] && why="${why:+$why; }$ncoh of $need coherence-pass row(s) for $n modules"
   grep -qE -- 'gate-check\.sh[^|]*[[:space:]]5([^0-9]|$)' <<<"$last" \
     || why="${why:+$why; }the last numbered row is not \`gate-check.sh <project> 5\`"
   # Demo video, demo polish and judge rows come after a `pre-judge` row (build-judge.md "The pre-judge gate").
@@ -2517,10 +2515,10 @@ test_surface_hit() {
 #  3. A line "app-rule <n>: partial ..." (any rule, STAGE6-CLOSE.md or TEST-PLAN.md) fails unless DECISIONS.md has a
 #     dated line "YYYY-MM-DD ... ACCEPTED-RISK: ... rule <n> ...".
 # stage6_proof_check <close> prejudge: the pre-judge gate instead (build-judge.md "The pre-judge gate"), run after the
-# final unhappy pass. Real incident (2026-12-23): the judge's works, UI and testing questions first ran after the demo
+# full test run. Real incident (2026-12-23): the judge's works, UI and testing questions first ran after the demo
 # video was made, 38 of 54 lists were empty on the documented start, and "all green" hid three failing checks.
 # Prints "OK|<suite n/n, ...>" when it passes. Producers: STAGE6-CLOSE.md's pre-judge line (the same skill section),
-# TEST-PLAN.md (Stage 5 start), tests/results.jsonl (tests/lib.js), demo-coverage.txt (bin/demo-coverage.js).
+# TEST-PLAN.md (Stage 5 start), tests/results.jsonl (tests/lib.js).
 stage6_proof_check() {
   local close="$1" py plan
   . "$TOOLKIT_DIR/bin/lib/portable.sh"
@@ -2666,13 +2664,6 @@ if mode == "prejudge":
         if short or n[6]:
             out("FAIL", "the pre-judge gate did not pass (%s): fix, then ask what failed again on a new fresh start" % ", ".join(short + (["%d P1 open" % n[6]] if n[6] else [])))
         app_moved(m.group(8), "the pre-judge", "ask again what the change touches and add a re-run line, form " + RERUN + ", or run the pre-judge gate again on the release commit")
-    cov = rd(os.path.join(prog, "demo-coverage.txt"))
-    if cov and not re.search(r"^fresh start: yes", cov, re.M):
-        out("FAIL", "docs/progress/demo-coverage.txt was not measured on a proven fresh start: restart as documented on an empty database, run "
-            "'node bin/demo-coverage.js --started <run-dir or ISO time>' before any test, and explain each list that stays empty in tests/demo-coverage-skip.tsv")
-    if cov:
-        m = re.search(r"VALID AT (\w+)", cov)
-        app_moved(m.group(1) if m else "(none)", "the demo-coverage.txt VALID AT", "measure it again: 'node bin/demo-coverage.js --started ...' on a fresh start of the release build")
     kinds = plan_kinds()
     if not kinds:
         out("PENDING", "no test suite to count: docs/progress/TEST-PLAN.md has no table with a Module or an Id column")
@@ -2942,8 +2933,7 @@ check_stage_6() {
   fi
   # Mendix CLI projects (bin/mendix-gate.sh wired by init-project.sh): Stage 6 also needs the proofs the
   # night run skipped. docs/progress/STAGE6-CLOSE.md carries one line per skill, "<skill>: <evidence path or result>".
-  # unhappy-path-testing is no longer one of them (2026-12-15: unhappy testing is the one final-unhappy pass below,
-  # never per module). An older project's "unhappy-path-testing:" line is accepted and ignored.
+  # unhappy-path-testing is no longer one of them (2026-12-15: never per module). An older project's "unhappy-path-testing:" line is accepted and ignored.
   if [ -f "$PROJECT_DIR/bin/mendix-gate.sh" ]; then
     local sk missing="" close="$PROJECT_DIR/docs/progress/STAGE6-CLOSE.md" jf
     jf="$(stage6_judge_check "$close")"
@@ -2965,35 +2955,9 @@ check_stage_6() {
       echo "$fresh"
       return
     fi
-    # Last Stage 6 step (unhappy-path-testing.md "The final pass"): one whole-app unhappy pass on the release package,
-    # before the judge. Producer: that skill's final pass, mandatory per mendixcli-build-loop.md Stage 6. Shape only,
-    # with its denominator: "final-unhappy: <pass> of <total> cases, <defects> defects, package <name>".
-    # Absent = PENDING (not done yet); present but unreadable, total 0 or pass > total = FAIL.
-    local fu fu_bad="" fu_ln fu_pass fu_total fu_re='^final-unhappy:[[:space:]]*([0-9]+) of ([0-9]+) cases?, ([0-9]+) defects?, package [^[:space:]<>]+([[:space:]]|$)'
-    # A multi-app project (apps/<App>/) writes one line per app, each naming its package: every line must parse.
-    fu="$(grep -E '^final-unhappy:' "$close" 2>/dev/null)"
-    if [ -z "$fu" ]; then
-      echo "PENDING|no final-unhappy line in docs/progress/STAGE6-CLOSE.md: run the whole-app unhappy pass on the release package (skills/unhappy-path-testing.md \"The final pass\"), then add 'final-unhappy: <pass> of <total> cases, <defects> defects, package <name>'"
-      return
-    fi
-    while IFS= read -r fu_ln; do
-      if ! printf '%s\n' "$fu_ln" | grep -Eq "$fu_re"; then
-        fu_bad="$fu_bad; not 'final-unhappy: <pass> of <total> cases, <defects> defects, package <name>' with real numbers and a package name (a count without its denominator is not a result): $fu_ln"
-        continue
-      fi
-      fu_pass="$(printf '%s\n' "$fu_ln" | sed -E 's/^final-unhappy:[[:space:]]*([0-9]+) of ([0-9]+).*/\1/')"
-      fu_total="$(printf '%s\n' "$fu_ln" | sed -E 's/^final-unhappy:[[:space:]]*([0-9]+) of ([0-9]+).*/\2/')"
-      if [ "$fu_total" -eq 0 ] || [ "$fu_pass" -gt "$fu_total" ]; then
-        fu_bad="$fu_bad; counts $fu_pass of $fu_total cases (the total must be at least 1 and not below the pass count): $fu_ln"
-      fi
-    done <<EOF_FU
-$fu
-EOF_FU
-    if [ -n "$fu_bad" ]; then
-      echo "FAIL|final-unhappy line(s) in docs/progress/STAGE6-CLOSE.md:${fu_bad#;}"
-      return
-    fi
-    # The pre-judge gate, after the unhappy pass because a fix there rebuilds the package.
+    # No final-unhappy line is asked for since 2026-12-25: its fault classes are journeys of the test plan
+    # (unhappy-path-testing.md), which the pre-judge gate counts. An older line is accepted and ignored.
+    # The pre-judge gate, last.
     local pj; pj="$(stage6_proof_check "$close" prejudge)"
     case "$pj" in
       OK\|*) echo "PASS|pre-judge gate passed; suites on the release build: ${pj#OK|}; module-review report present"; return ;;
@@ -4772,11 +4736,10 @@ for stage in "${STAGE_NAMES[@]}"; do
   # its own stamp, but nothing ships on it. After the waiver on purpose: a stage waiver does not
   # excuse an unconfirmed decision.
   RC6=""; FL_REREAD=""
-  # A missing final-unhappy line or pre-judge proof (the last Stage 6 steps, check_stage_6) is PENDING, but it must not outrank the
+  # A missing pre-judge proof (the last Stage 6 step, check_stage_6) is PENDING, but it must not outrank the
   # auto-mode FAIL below or skip the final-look re-read: those ran on every field build before the line existed.
   _fu_pend=""
   [ "$stage" = "6" ] && [ "$status" = PENDING ] && case "$note" in
-    "no final-unhappy line"*) _fu_pend="the final-unhappy line is missing from docs/progress/STAGE6-CLOSE.md" ;;
     "no pre-judge line"*|"no 'Rubric vs spec:"*|"no test suite to count"*|"pre-judge gate not evaluated"*) _fu_pend="the pre-judge gate has not passed (${note%%:*})" ;;
   esac
   # final-look re-read (round 4, composition review). The obligation check ran before the stage
@@ -4817,7 +4780,7 @@ for stage in "${STAGE_NAMES[@]}"; do
         RC6="Stage 6: NOT A RELEASE CANDIDATE — the Stage 6 checks pass, but obligation(s) are still owed: $MXTK_OB_OPEN (the Obligation lines above say what each needs)"
         [ -n "$_fu_pend" ] && RC6="Stage 6: NOT A RELEASE CANDIDATE — $_fu_pend, and obligation(s) are still owed: $MXTK_OB_OPEN (the Obligation lines above say what each needs)"
       elif [ -n "$_fu_pend" ]; then
-        RC6="Stage 6: NOT A RELEASE CANDIDATE — the other Stage 6 checks pass, but $_fu_pend (the last two Stage 6 steps, skills/mendixcli-build-loop.md)"
+        RC6="Stage 6: NOT A RELEASE CANDIDATE — the other Stage 6 checks pass, but $_fu_pend (the last Stage 6 step, skills/mendixcli-build-loop.md)"
       else
         RC6="Stage 6: RELEASE CANDIDATE (auto-mode) — all Stage 6 checks PASS; $AUTO_HAND_N ✋ decision(s) await a person: $AUTO_HAND_IDS (verdict stays FAIL until each is confirmed or overturned)"
       fi

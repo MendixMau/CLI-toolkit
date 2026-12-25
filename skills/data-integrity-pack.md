@@ -1,5 +1,6 @@
 # Data-integrity pack — the second request the journeys never send
-**Applies to:** any Mendix CLI project at Stage 2 (business invariants) and Stage 6 (the pack), Mendix 10/11.
+**Applies to:** any Mendix CLI project at Stage 2 (business invariants); at Stage 6 the pack is on demand (2026-12-25): an app
+with a shared balance (stock, money, seats), or `Required obligation integrity: <reason>` in `PROJECT.md`. Mendix 10/11.
 **Purpose:** catch, by default, the P1 class that in two builds only the independent judge found: every journey,
 unhappy pass and visual review was green, and the data was wrong.
 
@@ -49,7 +50,7 @@ BRD it printed exactly the line the judge's round-2 P1 came from.
 
 ## Stage 6: run the pack
 
-Order, on the final build (after the journeys, before the final unhappy pass). Once in full; after a later fix again only when it
+On the final build, after the journeys. Once in full; after a later fix again only when it
 changed a write action, an invariant or its access (`build-judge.md` § "The release chain runs once"):
 
 1. `bin/mendix-gate.sh build release --keep` (or the local build) → `bin/integrity-plan.sh <project> --package

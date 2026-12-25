@@ -75,6 +75,15 @@ l="$(sl)"; case "$l" in *"1 model/theme commit(s) since, newest $NEW two)"*) ok 
 mkdir -p "$P/theme/web" "$P/docs"; echo x > "$P/theme/web/main.scss"; git -C "$P" add theme; git -C "$P" commit -qm "restyle the header"; TH="$(git -C "$P" rev-parse --short HEAD)"
 echo x > "$P/docs/n.md"; git -C "$P" add docs; git -C "$P" commit -qm "notes only"
 l="$(sl)"; case "$l" in *"2 model/theme commit(s) since, newest $TH restyle the header)"*) ok "a newer theme commit is the one named, a docs commit is not" ;; *) bad "theme commit not named: $l" ;; esac
+echo "== T5b: a re-run line that states the LOOK impact of each later fix: not owed again; anything less: as before =="
+CL="$P/docs/progress/STAGE6-CLOSE.md"; mkdir -p "$P/docs/progress"
+rl() { printf '%s\n' "$1" > "$CL"; line; }
+F="re-run: full $OLD, fix $NEW $TH (local: header colour), ran T-01"
+case "$(rl "$F, LOOK Home, commit $TH")" in *PASS*) ok "both later commits named, LOOK <page>: PASS" ;; *) bad "named fixes still stale: $(line)" ;; esac
+case "$(rl "- $F, LOOK none: no page changed, commit $TH")" in *PASS*) ok "LOOK none: <why>, as a list item: PASS" ;; *) bad "LOOK none: $(line)" ;; esac
+case "$(rl "$F, commit $TH")" in *PENDING*) ok "no word about the LOOK: owed again" ;; *) bad "a line without LOOK excused it: $(line)" ;; esac
+case "$(rl "re-run: full $OLD, fix $NEW (local: x), ran LOOK Home, commit $NEW")" in *PENDING*) ok "one later commit not named: owed again" ;; *) bad "an unnamed commit was excused: $(line)" ;; esac
+rm "$CL"
 git -C "$P" reset -q --hard "$NEW"
 
 echo "== T6: stamped at HEAD, denominator, but no PROOF-OF-LOOK line -> FAULT =="

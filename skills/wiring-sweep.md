@@ -1,7 +1,7 @@
 # Skill: wiring-sweep — does every clickable thing actually do something
 
-**Applies to:** Mendix CLI 11.16; every module before it is called done, whether it was just built (runs as part of
-`module-review.md` stage 3 PROVE, a rung alongside UI/Data) or already exists and is being
+**Applies to:** Mendix CLI 11.16; on demand (2026-12-25): a click that does nothing was reported, a module has pages no journey
+opens, or `PROJECT.md` says `Required obligation sweep: <reason>`; also a module that already exists and is being
 audited (runs as part of `upstream/skills/existing-app-assurance.md` Track B, step 5).
 **Instrument:** `playwright-cli snapshot` + `click`, driven by hand or by an agent — no new
 harness file. This is a driving procedure over the Playwright CLI (or `tests/lib.js`), not a
@@ -11,8 +11,8 @@ steps in a short script on `tests/lib.js` (Playwright Node API, `:visible` locat
 even then only the fact-fetching part (snapshot + click + observe) ever could — the verdict on an
 ambiguous case stays a judgement call, made here, not automated.
 **Runs after** the module's happy-path journey is green — same ordering rule as `monkey-test.md`:
-sweeping a broken page reports the breakage as "no effect" and buries the real finding. In Stage 6 once in full;
-after a fix only the changed pages.
+sweeping a broken page reports the breakage as "no effect" and buries the real finding. After a fix only the
+changed pages.
 
 ---
 
