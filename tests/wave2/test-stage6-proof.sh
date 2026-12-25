@@ -386,6 +386,28 @@ d="$(mk pjclaimshort)"; suite "$d" close-short; printf 'Tests: all green\n' > "$
 expect "10h a short suite fails, on the count" 1 'restart 0/1'; expect "10h and that FAIL names the claim" 1 "Also 1 'all green' claim(s) without N/N per test-plan suite: status.md:1: Tests: all green"
 }
 
+case_judge() {
+# 11. An open serious judge finding blocks (stage6_judge_check). The reports are captured (fixtures/judge-tools/CAPTURE.md):
+# migration = the release that shipped a read across users which its own judge had filed as a security P2 (J-01).
+local JF; JF="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/fixtures/judge-tools"
+d="$(mk judge)"; J="$d/docs/judge"; mkdir -p "$J"
+cp "$JF/prlean2-judge4.judge.json" "$J/judge.json"; verdict "$d"; expect "11a an open P1 fails the gate and is named" 1 '1 serious judge finding(s) open in docs/judge/judge.json (judged commit dd0b9ac): J-01 P1 ui'
+cp "$JF/pvn-complex.judge.json" "$J/judge.json"; verdict "$d"; expect "11b control: P2 outside security and a security P3 do not block" 0 'pre-judge gate passed'
+cp "$JF/pvn-migration.judge.json" "$J/judge.json"; verdict "$d"; expect "11c an open security P2 fails the gate, the seven other findings are not counted" 1 '1 serious judge finding(s) open in docs/judge/judge.json (judged commit 045000b): J-01 P2 security'
+C="$d/docs/progress/STAGE6-CLOSE.md"; cp "$C" "$d/close"; cp "$d/PROJECT.md" "$d/reg"
+printf 'judge J-01 (045000b): fixed, T-02\n' >> "$C"; verdict "$d"; expect "11d fixed, with a test green on the final build: passes" 0 'pre-judge gate passed'
+cp "$d/close" "$C"; printf 'judge J-01 (045000b): fixed, T-77\n' >> "$C"; verdict "$d"; expect "11d fixed, but its test never ran: fails" 1 'T-77 has no record'
+cp "$d/close" "$C"; printf 'judge J-01 (045000b): fixed\n' >> "$C"; verdict "$d"; expect "11d fixed without a test id: still open" 1 'J-01 P2 security'
+cp "$d/close" "$C"; printf 'judge J-01 (dd0b9ac): fixed, T-02\n' >> "$C"; verdict "$d"; expect "11d a line about the J-01 of an earlier round: still open" 1 'J-01 P2 security'
+cp "$d/close" "$C"
+printf '\n| 6 | J-01 of 045000b accepted for the pilot | CONFIRMED | consentBy: the owner |\n' >> "$d/PROJECT.md"; verdict "$d"; expect "11e accepted by a person in the register: passes" 0 'pre-judge gate passed'
+cp "$d/reg" "$d/PROJECT.md"; printf '\n| 6 | J-01 of 045000b accepted | ASSUMED | consentBy: auto-mode |\n' >> "$d/PROJECT.md"; verdict "$d"; expect "11e accepted by auto mode: still open" 1 'J-01 P2 security'
+cp "$d/reg" "$d/PROJECT.md"
+mkdir -p "$d/docs/judge2"; cp "$JF/pvn-complex.judge.json" "$d/docs/judge2/judge.json"; verdict "$d"; expect "11f an older report in docs/judge2 does not replace the newest judged one" 1 'J-01 P2 security'
+cp "$JF/prlean2-judge4.judge.json" "$J/judge.json"; verdict "$d"; expect "11f the newest judged report counts, an older one with a P1 does not" 0 'pre-judge gate passed'
+echo '{' > "$J/judge.json"; rm -r "$d/docs/judge2"; verdict "$d"; expect "11g a report that cannot be read fails" 1 'cannot be read as a judge report'
+}
+
 case_pjcov() {
 d="$(mk pjcov)"; cp "$MC/../demo-coverage/pr-lean2.txt" "$d/docs/progress/demo-coverage.txt"; verdict "$d"; expect "10i captured coverage report with no fresh-start proof fails" 1 'not measured on a proven fresh start'
 sed -i.bak '2i\

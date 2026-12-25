@@ -254,7 +254,8 @@ the LOOK is written (`module-review.md`), never a number alone. The full table w
   (`skills/build-judge.md`) with only the repository and release commit, the role users and the password source, and
   the reference build when there is one (`JUDGE_REFERENCE=<repo@commit>`, its UI check 5).
   The build is not done until its verdict line reads DEMO-READY; route its P1 and P2 back as findings, then judge
-  again with a new agent.
+  again with a new agent. An open P1, or P2 under security, FAILs gate-check 6. Between rounds test only the changed code; the full
+  run comes once, on the commit that ships.
 
 ## Not on this path (cut from the fork, do not look for them)
 
