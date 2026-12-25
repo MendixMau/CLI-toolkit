@@ -231,3 +231,11 @@ body:has(.sp-at-start-legal) .region-sidebar .mx-navigationtree:not(:has(a.activ
 .mx-radiogroup .radio label { display: flex; align-items: center; min-height: 32px; margin: 0; padding-top: 0; padding-bottom: 0; }
 .mx-radiogroup .radio input[type="radio"] { align-self: center; top: 0; }
 .widget-datagrid .td .btn + .btn { margin-left: 8px; }
+// A row shown as a card opens wherever it is touched; buttons in it stay on top.
+@media (max-width: 1100px) {
+  .widget-datagrid .widget-datagrid-grid-body .tr { position: relative; }
+  .widget-datagrid .widget-datagrid-grid-body .td.clickable { position: static; }
+  .widget-datagrid .widget-datagrid-grid-body .td.clickable:first-child::after { content: ""; position: absolute; inset: 0; }
+  .widget-datagrid .widget-datagrid-grid-body .td .btn { position: relative; z-index: 1; }
+}
+.mx-checkbox.label-after { flex-wrap: nowrap; }
