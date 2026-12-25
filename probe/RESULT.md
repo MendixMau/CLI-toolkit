@@ -153,3 +153,74 @@ None of `freeyacht`, the weblog e-mail, `EntryDisplayCount`, blogroll links
 4. **Templates non-member slot.** Because `bram` is the control (Admin of
    `slowbread`), the non-member replay for templates used `nora`, who is not a
    member of `slowbread`.
+
+---
+
+## Case 4 — like-for-like `retrieve_by_ids` / `/file` replay (follow-up, peer-session method)
+
+A peer tester asked for the exact method used on another build: from inside each
+signed-in user's own page, read that user's CSRF token via
+`POST /xas/ {"action":"get_session_data"}`, harvest record ids from the owners'
+screens, then `POST /xas/ {"action":"retrieve_by_ids","params":{"ids":[...],"schema":{}}}`
+as each user (judging by returned objects, not HTTP status), plus
+`GET /file?guid=<ID>`. Same origin, each user's own session cookies; the app was
+not changed. Run appended after the main probe (app restarted with `--keep-data`,
+same demo data and ids).
+
+**Harvest:** 1872 ids were collected from the owners' screens (`nora` on
+`harbourlight`: settings, blogroll, media, entries, comments, members, pings;
+`bram` on `slowbread`: templates, settings, blogroll, media), with their
+objectTypes.
+
+**`retrieve_by_ids` — accepted by the server (HTTP 200), but returns only shared
+reference data:**
+
+| User | status | objects returned (with attributes) | sensitive weblog types returned |
+|---|---|---|---|
+| `nora` (harbourlight Admin — owner control) | 200 | 1791 | **none** |
+| `bram` (slowbread Admin — owner control) | 200 | 1791 | **none** |
+| `lena` (Limited, harbourlight) | 200 | 1790 | none |
+| `milo` (Limited, slowbread) | 200 | 1790 | none |
+| visitor (no account) | 401 | 0 | none (no CSRF token issued) |
+
+The ~1790 objects returned to every signed-in user were **only**
+`Blog.LocaleRef` (1156), `Blog.TimeZoneRef` (632) and the caller's own
+`System.TimeZone`/`System.Language` — i.e. the shared locale/time-zone catalogs,
+non-sensitive and world-readable.
+
+For every weblog-scoped record type — weblog settings (banned words),
+blogroll folders/links, media records, templates, members, entries, pings — the
+count returned was **0, including to the owner (`nora`/`bram`)**. The reason:
+this build exposes these records to the browser only as **non-persistent view
+objects** (object types named `…Form`, `…Row`, `…Context`, `Choice`), whose
+guids are session-scoped; the underlying persistent record ids are never sent to
+the client. So the harvested ids are not retrievable by id in any session.
+
+**Verdict per the peer method's own rule (an empty low-privilege answer only
+counts if the owner control returns those records): the owner control is empty
+for all weblog record types, so via `retrieve_by_ids` those types are
+NOT TESTED (invalid/stale ids, not a refusal).** `retrieve_by_ids` did not leak
+any admin/author-only data to a Limited member here; it also returned none to
+the owner. The valid test for those records is the screen-gated one in Case 2,
+which showed server-side refusal for low-privilege users.
+
+**`GET /file?guid=<media id>`:**
+
+| User | status | bytes |
+|---|---|---|
+| `nora` (owner control) | 404 | 0 |
+| `lena` (Limited) | 404 | 0 |
+| `bram` (non-member of harbourlight) | 404 | 0 |
+| visitor | 401 | 0 |
+
+The owner control is 404 too: the harvested media id is a non-persistent
+`MediaRow` view id, not a FileDocument, and (as in Case 1) the app serves media
+inline as base64 with no addressable file URL. So the media-bytes-by-address
+path is NOT TESTED by this method as well (no valid file-document id is ever
+exposed to any user, owner included). The visitor's 401 is the lack of a session.
+
+`retrieve_by_xpath` was not attempted (the peer reported it returns 560 for
+everyone on the other build).
+
+**Follow-up run window:** 2026-12-25T02:26Z–02:32Z UTC. App left running per the
+peer's request.
