@@ -13,3 +13,4 @@
 | 6 | 2026-12-26 21:44:41 | BRIEF | brief covers rows 7 to 11, no change needed |
 | 9 | 2026-12-26 21:45:28 | BUILD | ACT_Checklist_Activate, ACT_Checklist_NewDraft, ACT_Question_Delete, ACT_Question_Save; Checklist_Detail, Checklist_Overview, Question_Edit |
 | 12 | 2026-12-26 22:15:42 | BRIEF | brief covers rows 13 to 17, no change needed |
+| 13 | 2026-12-26 22:15:37 | BUILD | ACT_Inspection_Assign, ACT_Inspection_Plan, ACT_Inspection_PlanOpen, ACT_Inspection_Reschedule, ACT_Reason_Submit, DS_AssignableInspectors, SUB_Inspection_CheckAssignable; Inspection_Detail, Inspection_Overview, Inspection_Plan, Reason_Edit |

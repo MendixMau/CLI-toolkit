@@ -3,3 +3,8 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-26T21:44:22Z	look row 7	top bar: white text on white, brand and menu not readable	serious	04-establishments
 2026-12-26T21:44:22Z	look row 7	phone: page wider than the screen (433 of 390 px)	medium	04-establishments
 2026-12-26T21:44:22Z	dry run row 9	page expression used a variable that does not exist on a page (currentUser)	medium	06-checklist
+2026-12-26T21:52:36Z	look row 14	menu item you are on turned grey with white text, not readable	medium	10-laboratory
+2026-12-26T21:52:36Z	look row 15	failed synchronisation showed the same message twice, one window over another	minor	10-laboratory
+2026-12-26T22:09:52Z	journey T-10	sample page showed the old state (Retry) after a synchronisation by a colleague made it Failed; same risk on every detail page	serious	11-approval
+2026-12-26T22:09:52Z	journey T-10	refreshing the browser threw the user back to the start page	medium	11-approval
+2026-12-26T22:09:52Z	journey T-04	chosen value in a combo box had a second border inside the field	minor	11-approval

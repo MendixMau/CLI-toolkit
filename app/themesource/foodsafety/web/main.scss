@@ -88,7 +88,7 @@ body { font-family: var(--font-family); font-size: var(--font-size-2); color: va
   min-height: 44px; padding: 8px 16px; border-radius: var(--radius-1); font-weight: 600; font-size: var(--font-size-2);
   border: 1px solid var(--sp-line-strong); background: var(--sp-surface); color: var(--sp-ink); white-space: normal; margin: 0;
   transition: background var(--motion);
-  &:hover { background: var(--sp-brand-soft); color: var(--sp-brand-strong); }
+  @media (hover: hover) { &:hover { background: var(--sp-brand-soft); color: var(--sp-brand-strong); } }
   &:focus-visible { outline: 3px solid var(--sp-brand); outline-offset: 2px; }
   &:disabled { opacity: .6; }
 }
@@ -127,6 +127,7 @@ body { font-family: var(--font-family); font-size: var(--font-size-2); color: va
 .widget-combobox .widget-combobox-input-container { min-height: 44px; padding: 0 8px; align-items: center; .widget-combobox-selected-items { align-items: center; align-self: center; } }
 .sp-grid .td.align-column-left:has(> .btn) { gap: 8px; }
 .sp-grid .td > .btn { margin-right: 8px; }
+.widget-combobox .widget-combobox-input-container input.widget-combobox-input, .widget-combobox .widget-combobox-input-container input.form-control { border: 0 !important; outline: 0 !important; box-shadow: none !important; min-height: 0 !important; padding: 0 !important; background: transparent; }
 .sp-dialog .widget-combobox .widget-combobox-input, .sp-dialog .widget-combobox .widget-combobox-placeholder-text { color: var(--sp-ink); min-height: 0; }
 .sp-grid .widget-datagrid-footer:not(:has(.pagination-bar)), .sp-grid .widget-datagrid-paging-bottom:not(:has(.pagination-bar)) { display: none; }
 /* pop-up windows */
@@ -141,6 +142,12 @@ body { font-family: var(--font-family); font-size: var(--font-size-2); color: va
 .region-topbar .mx-navbar.navbar .navbar-nav > .mx-navbar-item > a { font-size: var(--font-size-2); color: var(--sp-ink-2); background: transparent; }
 .region-topbar .mx-navbar.navbar .navbar-nav > .mx-navbar-item > a:hover, .region-topbar .mx-navbar.navbar .navbar-nav > .mx-navbar-item > a:focus,
 .region-topbar .mx-navbar.navbar .navbar-nav > .mx-navbar-item > a.active { background: var(--sp-brand-soft); color: var(--sp-brand-strong); }
+.region-topbar .mx-navbar.navbar .navbar-nav > .mx-navbar-item.active > a, .region-topbar .mx-navbar.navbar .navbar-nav > .mx-navbar-item > a:active,
+.region-topbar .mx-navbar.navbar .navbar-nav > .mx-navbar-item.active > a:focus, .region-topbar .mx-navbar.navbar .navbar-nav > .mx-navbar-item > a[aria-current] {
+  background: var(--sp-brand-soft) !important; color: var(--sp-brand-strong) !important; }
+.region-topbar .mx-navbar.navbar .navbar-nav > .mx-navbar-item > a:focus-visible { outline: 3px solid var(--sp-brand); outline-offset: -3px; }
+@media (max-width: 1279.98px) { .region-topbar .mx-navbar.navbar .navbar-nav > .mx-navbar-item > a { padding-left: 8px !important; padding-right: 8px !important; }
+  .region-topbar .mx-name-currentUserName { display: none; } .region-topbar .mx-name-brandText { margin-right: 8px; } }
 .region-topbar { border-bottom: 1px solid var(--sp-line); background: var(--sp-surface); }
 .region-topbar .mx-name-brandText { font-weight: 700; font-size: var(--font-size-3); color: var(--sp-brand); margin-right: 16px; }
 .region-topbar .mx-name-currentUserName { color: var(--sp-ink-2); font-size: var(--font-size-1); }
@@ -195,7 +202,7 @@ body { font-family: var(--font-family); font-size: var(--font-size-2); color: va
 }
 /* the inspection checklist, for a thumb */
 .sp-questions, .sp-questions > ul { margin: 0; padding: 0; list-style: none; border: 0; background: none; }
-.sp-questions > ul > li { border: 0; border-top: 1px solid var(--sp-line); padding: 16px 0; background: none; }
+.sp-questions > ul > li, .sp-questions > ul > li.mx-listview-item { border: 0; border-top: 1px solid var(--sp-line); padding: 12px 0; background: none; }
 .sp-questions > ul > li:first-child { border-top: 0; }
 .sp-qtext { font-weight: 600; } .sp-qhead { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
 .sp-page .sp-answers .btn { min-height: 52px; width: 100%; padding: 8px; }

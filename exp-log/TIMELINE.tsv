@@ -12,3 +12,8 @@ start	end	step	note
 2026-12-26T21:39:17Z	2026-12-26T21:41:43Z	stage-5 row 06-checklist	gate PASS
 2026-12-26T21:41:43Z	2026-12-26T21:42:22Z	stage-5 row 07-administration	gate PASS
 2026-12-26T21:42:22Z	2026-12-26T21:44:22Z	stage-5 row 5 walking skeleton	7 of 7, journey T-02 PASS, control FAIL as wanted
+2026-12-26T21:44:39Z	2026-12-26T21:47:39Z	stage-5 row 08-planning	UC-04, UC-05; gate PASS
+2026-12-26T21:47:39Z	2026-12-26T21:48:06Z	stage-5 row 09-inspection	UC-08, UC-11; gate PASS
+2026-12-26T21:48:06Z	2026-12-26T21:50:51Z	stage-5 row 10-laboratory	UC-09, UC-10; gate PASS
+2026-12-26T21:50:51Z	2026-12-26T21:51:22Z	stage-5 row 11 test flows	TEST_Date_WorkingDays, TEST_Score_Examples: 2 passed
+2026-12-26T21:54:56Z	2026-12-26T21:55:02Z	stage-5 row 11-approval	UC-12; see GATE-LOG

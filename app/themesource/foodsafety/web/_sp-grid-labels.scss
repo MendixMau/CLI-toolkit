@@ -64,4 +64,36 @@
   .sp-grid .mx-name-gridAudit .td:nth-child(6)::before { content: "Old state"; }
   .sp-grid .mx-name-gridAudit .td:nth-child(7)::before { content: "New state"; }
   .sp-grid .mx-name-gridAudit .td:nth-child(8)::before { content: "Detail"; }
+  .sp-grid .mx-name-gridInspections .td:nth-child(1)::before { content: "Number"; }
+  .sp-grid .mx-name-gridInspections .td:nth-child(2)::before { content: "Establishment"; }
+  .sp-grid .mx-name-gridInspections .td:nth-child(3)::before { content: "Type"; }
+  .sp-grid .mx-name-gridInspections .td:nth-child(4)::before { content: "State"; }
+  .sp-grid .mx-name-gridInspections .td:nth-child(5)::before { content: "Planned date"; }
+  .sp-grid .mx-name-gridInspections .td:nth-child(6)::before { content: "Inspector"; }
+  .sp-grid .mx-name-gridInspections .td:nth-child(7)::before { content: "Final score"; }
+  .sp-grid .mx-name-gridInspections .td:nth-child(8)::before { content: "Rating"; }
+  .sp-grid .mx-name-gridSamples .td:nth-child(1)::before { content: "Number"; }
+  .sp-grid .mx-name-gridSamples .td:nth-child(2)::before { content: "Product"; }
+  .sp-grid .mx-name-gridSamples .td:nth-child(3)::before { content: "State"; }
+  .sp-grid .mx-name-gridSamples .td:nth-child(4)::before { content: "Result"; }
+  .sp-grid .mx-name-gridActions .td:nth-child(1)::before { content: "Number"; }
+  .sp-grid .mx-name-gridActions .td:nth-child(2)::before { content: "Action"; }
+  .sp-grid .mx-name-gridActions .td:nth-child(3)::before { content: "Severity"; }
+  .sp-grid .mx-name-gridActions .td:nth-child(4)::before { content: "Deadline"; }
+  .sp-grid .mx-name-gridActions .td:nth-child(5)::before { content: "State"; }
+  .sp-grid .mx-name-gridPenalties .td:nth-child(1)::before { content: "Number"; }
+  .sp-grid .mx-name-gridPenalties .td:nth-child(2)::before { content: "State"; }
+  .sp-grid .mx-name-gridPenalties .td:nth-child(3)::before { content: "Amount (EUR)"; }
+  .sp-grid .mx-name-gridLog .td:nth-child(1)::before { content: "Time (UTC)"; }
+  .sp-grid .mx-name-gridLog .td:nth-child(2)::before { content: "Attempt"; }
+  .sp-grid .mx-name-gridLog .td:nth-child(3)::before { content: "Outcome"; }
+  .sp-grid .mx-name-gridLog .td:nth-child(4)::before { content: "HTTP status"; }
+  .sp-grid .mx-name-gridLog .td:nth-child(5)::before { content: "Detail"; }
+  .sp-grid .mx-name-gridLabLog .td:nth-child(1)::before { content: "Time (UTC)"; }
+  .sp-grid .mx-name-gridLabLog .td:nth-child(2)::before { content: "Call"; }
+  .sp-grid .mx-name-gridLabLog .td:nth-child(3)::before { content: "Sample"; }
+  .sp-grid .mx-name-gridLabLog .td:nth-child(4)::before { content: "Attempt"; }
+  .sp-grid .mx-name-gridLabLog .td:nth-child(5)::before { content: "Outcome"; }
+  .sp-grid .mx-name-gridLabLog .td:nth-child(6)::before { content: "HTTP status"; }
+  .sp-grid .mx-name-gridLabLog .td:nth-child(7)::before { content: "Detail"; }
 }

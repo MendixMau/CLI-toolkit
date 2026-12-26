@@ -209,7 +209,7 @@ acceptance: 0 errors in `bin/warm-app.sh check 10`, and the journeys that name i
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 13 | BUILD | `scripts/08-planning.scm` — UC-04, UC-05 | ACT_Inspection_Assign, ACT_Inspection_Plan, ACT_Inspection_PlanOpen, ACT_Inspection_Reschedule, ACT_Reason_Submit, DS_AssignableInspectors, SUB_Inspection_CheckAssignable; Inspection_Detail, Inspection_Overview, Inspection_Plan, Reason_Edit | 12 | none | not built |
+| 13 | BUILD | `scripts/08-planning.scm` — UC-04, UC-05 | ACT_Inspection_Assign, ACT_Inspection_Plan, ACT_Inspection_PlanOpen, ACT_Inspection_Reschedule, ACT_Reason_Submit, DS_AssignableInspectors, SUB_Inspection_CheckAssignable; Inspection_Detail, Inspection_Overview, Inspection_Plan, Reason_Edit | 12 | none | built |
 claims:
   F001/microflows/6/* (3)
   F001/pages/7/* (4)
