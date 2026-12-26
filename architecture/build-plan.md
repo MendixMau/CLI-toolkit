@@ -326,7 +326,7 @@ acceptance: 0 errors in `bin/warm-app.sh check 16`, and the journeys that name i
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 17 | HARNESS | `node bin/journeys-run.js` for UC 4, 5, 8 to 12, mock in each mode | inspection chain and laboratory failures | 16 | `journey-proof` | not built |
+| 17 | HARNESS | `node bin/journeys-run.js` for UC 4, 5, 8 to 12, mock in each mode | inspection chain and laboratory failures | 16 | `journey-proof` | built |
 
 ## Phase 4 — Enforcement
 

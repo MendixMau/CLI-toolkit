@@ -17,3 +17,4 @@
 | 14 | 2026-12-26 22:15:39 | BUILD | ACT_Answer_SaveRemark, ACT_Answer_Set, ACT_Inspection_Start, ACT_Inspection_Submit, SUB_Inspection_Score |
 | 15 | 2026-12-26 22:15:40 | BUILD | ACT_Lab_Synchronise, ACT_Sample_HandIn, ACT_Sample_Save, SE_Lab_Synchronise, SUB_Lab_CallHandIn, SUB_Lab_FetchResults; LabLog_Overview, Sample_Detail, Sample_Edit, Sync_Result |
 | 16 | 2026-12-26 22:15:42 | BUILD | ACT_Inspection_Approve, SUB_Inspection_CloseIfDone |
+| 17 | 2026-12-26 22:15:44 | HARNESS | journeys T-04, T-05, T-08 to T-12: 34 of 34 steps pass, mock in all five modes |
