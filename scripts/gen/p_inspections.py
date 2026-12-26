@@ -78,7 +78,7 @@ CO="'[%CurrentObject%]'"
 p=PAGE('Inspections.MyEstablishments','My establishments','BusinessContact',url='my-establishments',nav='mine')
 MYPEN=[LV('[@>Penalty_Inspection/@Inspection_Establishment = %s] sort PenaltyNumber desc'%CO,'Penalty',B(B(T('Penalty {1}','Penalty.PenaltyNumber',cls='sp-strong'),
    T('{1}. Penalty EUR {2}.',"=(if $currentObject/State = #PenaltyState.Settled then 'Settled' else (if $currentObject/DueDate < [%BeginOfCurrentDayUTC%] then 'Was due ' else 'Due ') + formatDateTime($currentObject/DueDate,'dd MMM yyyy'))",'Penalty.Amount:n0',cls='sp-label'),
-   T('Late surcharge EUR {1}.','Penalty.LateSurcharge:n0',vis='$currentObject/LateSurcharge > 0',cls='sp-label'),
+   T('Late surcharge EUR {1}.','Penalty.LateSurcharge:n0',vis='if $currentObject/LateSurcharge = empty then false else $currentObject/LateSurcharge > 0',cls='sp-label'),
    T('To pay now: EUR {1}','Penalty.AmountDue:n0',cls='sp-strong',vis='$currentObject/State != #PenaltyState.Settled')),BADGE('Penalty.State'),cls='sp-item'),n='myPenalties')] if PEN else []
 p(HEAD('My establishments'),T('No establishment is linked to you yet. Ask the authority to link you.',cls='sp-empty sp-empty-mine',vis=None,n='emptyMine'),
   LV('sort Code','Establishment',CARD('(dynamic-text %s "{1} {2}" %s %s h2)'%('mineTitle',A('Establishment.Code'),A('Establishment.Name')),FACTS(FACT('Rating','',badge='Establishment.CurrentRating'),FACT('Address','{1}','Establishment.Address')),

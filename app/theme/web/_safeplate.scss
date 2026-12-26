@@ -160,6 +160,9 @@ $ham-tones: (neutral: (#e8edf0, #3d4d56, #e8edf0), info: (#e1eefa, #0b4f8a, #e1e
 @media (max-width: 575px) {
   .sp-card { padding: var(--sp-4); }
   .sp-actions > .btn, .sp-actions > .mx-dataview-content > .btn, .sp-pagehead > .btn { flex: 1 1 100%; width: 100%; }
+}
+/* Lists become cards where the columns no longer fit: two next to each other on a tablet, one on a phone */
+@media (max-width: 991px) {
   .widget-datagrid .widget-datagrid-content { overflow-x: visible; }
   .widget-datagrid .widget-datagrid-grid { display: block !important; width: 100% !important; min-width: 0 !important; border: 0; background: transparent; border-radius: 0; }
   .widget-datagrid .widget-datagrid-grid-head, .widget-datagrid .widget-datagrid-grid-body { display: block !important; }
@@ -250,3 +253,11 @@ $nav: (home: 'Home', administration: 'Administration', audit: 'Audit trail', est
 
 .sp-card .sp-actions:not(:first-child) { margin-top: var(--sp-4); }
 .sp-card div:has(> .sp-facts) + .sp-actions, .sp-card .mx-dataview + .sp-actions { margin-top: var(--sp-4); }
+
+@media (min-width: 576px) and (max-width: 991px) {
+  .widget-datagrid .widget-datagrid-grid-body { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); align-items: start; }
+  .widget-datagrid .widget-datagrid-grid-body > .tr { margin-bottom: 0; height: 100%; }
+  .widget-datagrid .td { grid-template-columns: 108px minmax(0, 1fr); }
+}
+/* One page of rows: the count stays, the page buttons go */
+.widget-datagrid .pagination-bar:not(:has(button:not(:disabled))) button { display: none; }

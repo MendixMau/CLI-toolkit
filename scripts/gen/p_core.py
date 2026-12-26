@@ -27,7 +27,7 @@ p(DV('Form','SettingsForm',FORM(IN('text','SettingsForm.LabBaseUrl','Laboratory 
   IN('text','SettingsForm.RateMinor','Rate per Minor action (EUR) *'),IN('text','SettingsForm.SecondApprovalThreshold','Second approval from (EUR) *'),
   ACTS(BTN('Save','mf:Core.ACT_Settings_Save','primary',n='saveButton'),BTN('Cancel','cancel',n='cancelButton')))))
 p=PAGE('Core.AuditTrail','Audit trail','Auditor Administrator',url='audit-trail',nav='audit')
-p(HEAD('Audit trail'),GRID('auditGrid','AuditLine','sort LoggedAt desc',[('time','Time (UTC)','LoggedAt:dt','nowrap'),('user','User name','UserName'),
-  ('kind','Kind','RecordKind'),('record','Number','RecordNumber','nowrap'),('event','Event','EventName'),('old','Old state','OldState'),('new','New state','NewState'),('detail','Detail','Detail')],
+p(HEAD('Audit trail'),GRID('auditGrid','AuditLine','sort LoggedAt desc',[('time','Time (UTC)','LoggedAt:dt','nowrap'),('user','User name','UserName','nowrap fit'),
+  ('kind','Kind','RecordKind'),('record','Number','RecordNumber','nowrap'),('event','Event','EventName','nowrap'),('old','Old state','OldState'),('new','New state','NewState'),('detail','Detail','Detail')],
   'No audit lines match these filters.',filters=[('drop','RecordKind','Record kind: any'),('text','RecordNumber','Record number'),('text','UserName','User name')]))
 write('scripts/gen/p_core.py',ROOT+'/1-core/21-core-pages.scm')

@@ -25,3 +25,6 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-26T08:39:59Z	self look	dashboard: district picker collapsed to the width of its arrow; fifth figure alone on a second line	medium	3845d37
 2026-12-26T08:39:59Z	self look	two focus rings on a drop-down field	minor	3845d37
 2026-12-26T08:39:59Z	self look	badge, next-step and list spacing	minor	5cecd49
+2026-12-26T09:02:00Z	fast-look	My establishments showed an error dialog when a penalty had no late surcharge (visibility rule on an empty value)	serious	pending
+2026-12-26T09:02:00Z	fast-look	Lists cut off their last columns on a tablet (900 px)	medium	pending
+2026-12-26T09:05:00Z	fast-look	Audit trail broke user names over two lines	minor	pending
