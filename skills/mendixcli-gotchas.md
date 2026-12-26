@@ -11,10 +11,10 @@ Status per line: **V 11.16** = reproduced on Mendix CLI 11.16.0 + Studio Pro 11.
 **B-n** = entry n of `HAM-BUGS.md` (the night log kept outside this repo, with proof). A trap that a release
 fixes is deleted here, with a line in CHANGELOG-HAM.md. Ported from
 the author's private ham-gotchas notes and the example-app HAM run findings.
-**[A §n], [B §n], [C §n]** = section n of the 2026-12-24 probe of 0.9.0-beta on Mendix 11.18, Linux x64, pinned at commit 9347531e:
-[A](https://github.com/MendixMau/ham-toolkit/blob/9347531e/docs/research/cli-matrix-2026-12-24/A-docs-and-releases.md),
-[B](https://github.com/MendixMau/ham-toolkit/blob/9347531e/docs/research/cli-matrix-2026-12-24/B-model-authoring.md),
-[C](https://github.com/MendixMau/ham-toolkit/blob/9347531e/docs/research/cli-matrix-2026-12-24/C-check-runtime-merge.md).
+**[A §n], [B §n], [C §n]** = section n of the 2026-12-24 probe of 0.9.0-beta on Mendix 11.18, Linux x64:
+[A](https://github.com/MendixMau/ham-toolkit/blob/main/docs/research/cli-matrix-2026-12-24/A-docs-and-releases.md),
+[B](https://github.com/MendixMau/ham-toolkit/blob/main/docs/research/cli-matrix-2026-12-24/B-model-authoring.md),
+[C](https://github.com/MendixMau/ham-toolkit/blob/main/docs/research/cli-matrix-2026-12-24/C-check-runtime-merge.md).
 A CLI defect not listed here: search Mendix's public tracker, <https://github.com/mendix/mendix-cli/issues>, and add it to
 `ham/VENDOR-ISSUES.md`; a person decides whether to file it there (public: no customer names, no model content).
 

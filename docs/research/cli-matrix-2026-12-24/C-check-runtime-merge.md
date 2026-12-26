@@ -178,7 +178,7 @@ under V-14.
 | new constant and microflows | restart |
 | stop, then start | start |
 
-A page change and a style change were not tried here.
+No result is recorded for a page or style change.
 
 ## 11. Vendor issues V-1 to V-18
 

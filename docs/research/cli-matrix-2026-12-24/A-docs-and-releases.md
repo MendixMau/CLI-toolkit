@@ -78,8 +78,8 @@ Only the `beta` channel answered; `stable`, `latest`, `preview` and nine other g
   third party's benefit without written consent, and use to develop a competing product.
 - **No-charge offerings are as-is** (3.6). Ones an order labels beta are for internal test and evaluation only.
 - **Benchmarks (12.1).** "Any information Customer derives from benchmarking any Offering" is listed as Siemens Confidential
-  Information. The owner of this repository therefore decided that measured timings of the CLI, MxBuild or the runtime are not
-  published. The three reports in this folder hold none.
+  Information. The owner of this repository therefore decided to leave measured timings of the CLI, MxBuild and the runtime out
+  of these reports.
 - **No click-through.** The install script can print a licence URL, but the channel file holds none today [P]. The vendor's own
   agent guide says the script prints one, so do not expect it.
 
