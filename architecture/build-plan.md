@@ -332,7 +332,7 @@ acceptance: 0 errors in `bin/warm-app.sh check 16`, and the journeys that name i
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 18 | BRIEF | Check the brief covers rows 19 to 22; extend it | module brief | 17 | `module-brief` | not built |
+| 18 | BRIEF | Check the brief covers rows 19 to 22; extend it | module brief | 17 | `module-brief` | built |
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
