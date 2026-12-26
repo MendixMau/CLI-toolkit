@@ -1,509 +1,664 @@
 {
  "app": "SafePlate",
- "commit": "2e8fe45",
- "packageSha256": "da64287e328f7b559bcf0b191d2419d10be058d28d55b64d8d453d7ccfd2efe4",
+ "commit": "50c233a0f0f9b63927a70f659305c7d0c37b91e3",
+ "packageSha256": "c690703ee1b59e2f28851f531a5f872854050d5d18b0391714c3b474e8ed83c1",
  "judged": "2026-12-26",
- "base": "http://localhost:50361",
- "judge": "independent build judge (did not build the app)",
+ "judge": "independent build judge, second round (did not build the app)",
+ "base": "http://localhost (own runtime of the package)",
  "aspects": [
   {
    "id": "ui",
-   "grade": "fair",
-   "summary": "All role pages open cleanly and match the 12 wireframes compared; one missing date on the team lead home.",
+   "name": "UI",
+   "grade": "good",
+   "summary": "All 40 pages match their wireframe at 1280 and 390 px without a difference that makes a task harder. On a tablet the lists of the inspector lose columns.",
    "checks": [
     {
-     "name": "Menu pages per role: no overflow, no console errors",
+     "name": "Every page beside its wireframe at 1280, 900 and 390 px",
      "result": "PASS",
-     "denominator": "41 of 41 role pages"
+     "denominator": "40 of 40 pages at 3 widths compared; differences are J-01 (P2), J-05 and J-06 (P3)",
+     "evidence": [
+      "shots/wireframes/",
+      "evidence.log"
+     ]
     },
     {
-     "name": "Sign-in page at 1280 and 390",
-     "result": "PASS",
-     "denominator": "2 of 2"
-    },
-    {
-     "name": "Dialogs and detail pages opened",
-     "result": "PASS",
-     "denominator": "8 dialogs plus plan, sample, penalty and action pages"
-    },
-    {
-     "name": "Visible text is right",
+     "name": "Craft checklist, incl. contrast, focus, touch size, empty and loading states",
      "result": "FAIL",
-     "denominator": "Home, 1 defect (UI-1)"
+     "denominator": "40 of 40 pages looked at; 1 P2 (J-01), 3 P3 (J-02 to J-04); main button contrast 7.56, touch height 44 px, visible focus ring",
+     "evidence": [
+      "evidence.log 14:17Z",
+      "shots/ui-tablet-1024-Inspections.png"
+     ]
     },
     {
-     "name": "Wireframes side by side",
-     "result": "NOT RUN: 28 of 40 wireframes were not compared for time; the 12 compared are consistent",
-     "denominator": "12 of 40"
+     "name": "Sign-in page at 1280 and 390 px, right and wrong password",
+     "result": "PASS",
+     "denominator": "4 of 4",
+     "evidence": [
+      "shots/ui-signin-1280.png",
+      "shots/ui-signin-390.png",
+      "shots/ui-signin-wrong-1280.png",
+      "shots/ui-signin-wrong-390.png"
+     ]
     },
     {
-     "name": "Pairwise against a reference build",
-     "result": "NOT RUN: time and no sub-judges",
-     "denominator": "0 of 3 runs"
+     "name": "Page views per role at 390 px: no sideways scroll",
+     "result": "PASS",
+     "denominator": "40 of 40 menu pages, 6 of 6 roles",
+     "evidence": [
+      "evidence.log 14:06Z"
+     ]
     },
     {
-     "name": "Checks in build-judge.md after \"Model reads\"",
-     "result": "NOT RUN: the rest of the skill text could not be read (permission denied)",
-     "denominator": "unknown"
+     "name": "Comparison with a reference build",
+     "result": "N/A: no reference build was given",
+     "denominator": "0 of 0",
+     "evidence": [
+      "evidence.log"
+     ]
     }
    ]
   },
   {
    "id": "architecture",
-   "grade": "fair",
-   "summary": "Eight modules as in the blueprint and no unused documents; two commits in loops and four filtered attributes without an index.",
+   "name": "Architecture",
+   "grade": "excellent",
+   "summary": "Seven business modules and AppShell as in the blueprint, no model errors, no commit directly in a loop, every filtered attribute indexed, four eyes enforced in the microflows.",
    "checks": [
     {
-     "name": "Modules as in the blueprint",
+     "name": "Modules as in the blueprint and the briefs",
      "result": "PASS",
-     "denominator": "8 of 8"
+     "denominator": "8 of 8 modules, 7 of 7 briefs read; 5 names out of date (J-10)",
+     "evidence": [
+      "model/mods.txt",
+      "evidence.log"
+     ]
     },
     {
-     "name": "Unused documents",
+     "name": "Domain model: access rules, indexes, delete behaviour",
      "result": "PASS",
-     "denominator": "0 found"
+     "denominator": "22 of 22 stored entities read",
+     "evidence": [
+      "model/entities.txt",
+      "model/perf.txt",
+      "model/di.txt"
+     ]
     },
     {
-     "name": "No commit in a loop",
-     "result": "FAIL",
-     "denominator": "2 microflows (AR-1)"
-    },
-    {
-     "name": "Index on filtered attributes",
-     "result": "FAIL",
-     "denominator": "4 attributes without (AR-2)"
-    },
-    {
-     "name": "Module dependencies as in the blueprint",
+     "name": "Microflows: commit in a loop, errors, complexity",
      "result": "PASS",
-     "denominator": "decided part only; the wider cycle is AR-3 (P3)"
+     "denominator": "173 of 173 microflows checked, 0 commits in a loop, 0 errors",
+     "evidence": [
+      "model/loops.txt",
+      "model/diag.txt",
+      "model/cplx.txt"
+     ]
     },
     {
-     "name": "Checks in build-judge.md after \"Model reads\"",
-     "result": "NOT RUN: the rest of the skill text could not be read (permission denied)",
-     "denominator": "unknown"
+     "name": "Security model by role",
+     "result": "PASS",
+     "denominator": "8 of 8 modules; production level, strict mode",
+     "evidence": [
+      "model/sec.txt",
+      "model/entities.txt"
+     ]
+    },
+    {
+     "name": "Four eyes enforced in the microflow",
+     "result": "PASS",
+     "denominator": "3 of 3 rules: first and second penalty approval, checklist activation",
+     "evidence": [
+      "model/flows.txt",
+      "evidence.log 13:54Z",
+      "shots/works-40-admin-activated.png"
+     ]
+    },
+    {
+     "name": "Laboratory link: time limit, failure, same request id on retry",
+     "result": "PASS",
+     "denominator": "4 of 4: reject, slow, failing, normal",
+     "evidence": [
+      "evidence.log 14:16Z",
+      "shots/works-42-inspector-lab-slow.png"
+     ]
     }
    ]
   },
   {
    "id": "works",
-   "grade": "fair",
-   "summary": "The full chain from planning to settled penalty works, with exact figures, double click, laboratory outage and an idempotent daily run.",
+   "name": "Does it work",
+   "grade": "excellent",
+   "summary": "The whole process ran from planning to the settled penalty as 7 users in the six roles on the release package, with every refusal the requirements ask for.",
    "checks": [
     {
-     "name": "Release package builds and starts",
+     "name": "Demo data: menu pages with content on the documented start",
      "result": "PASS",
-     "denominator": "1 of 1"
+     "denominator": "40 of 40 menu pages, 6 of 6 roles, 0 unexpected empty lists of 79",
+     "evidence": [
+      "demo-coverage.txt",
+      "evidence.log 13:11Z"
+     ]
     },
     {
-     "name": "Plan, refusals and double click",
+     "name": "Main process with its refusals, as the real roles",
      "result": "PASS",
-     "denominator": "2 refusals, 1 inspection from a double click"
+     "denominator": "45 of 45 steps",
+     "evidence": [
+      "evidence.log 13:30Z",
+      "shots/works-08-inspector-submitted.png",
+      "shots/works-35-auditor-audit.png"
+     ]
     },
     {
-     "name": "Inspect, submit rules, sample, approve",
+     "name": "Checklist activation by a second administrator, conflict of interest",
      "result": "PASS",
-     "denominator": "I-0006, I-0007 partly, I-0008, I-0013, I-0014"
+     "denominator": "2 of 2",
+     "evidence": [
+      "evidence.log 14:15Z",
+      "shots/works-40-admin-activated.png",
+      "shots/works-41-lead-conflict.png"
+     ]
     },
     {
-     "name": "Corrective actions and extension",
+     "name": "Laboratory slow, failing and normal",
      "result": "PASS",
-     "denominator": "A-0004, A-0005, A-0013"
-    },
-    {
-     "name": "Penalty figures and four eyes",
-     "result": "PASS",
-     "denominator": "P-0004 = 287; 3 users"
-    },
-    {
-     "name": "Daily run twice",
-     "result": "PASS",
-     "denominator": "second run changes 0"
-    },
-    {
-     "name": "Laboratory answers 503, then recovers",
-     "result": "PASS",
-     "denominator": "S-0005, same requestId used on retry"
-    },
-    {
-     "name": "Laboratory reject, slow, duplicate modes",
-     "result": "NOT RUN: time",
-     "denominator": "0 of 3"
-    },
-    {
-     "name": "Checklist activation by a second admin, conflict declaration",
-     "result": "NOT RUN: time",
-     "denominator": "0 of 2"
-    },
-    {
-     "name": "Checks in build-judge.md after \"Model reads\"",
-     "result": "NOT RUN: the rest of the skill text could not be read (permission denied)",
-     "denominator": "unknown"
+     "denominator": "3 of 3",
+     "evidence": [
+      "evidence.log 14:16Z",
+      "shots/works-42-inspector-lab-failing.png"
+     ]
     }
    ]
   },
   {
    "id": "testing",
-   "grade": "fair",
-   "summary": "Every test-plan id the judge ran to the end passed, but most of the plan was not re-run.",
+   "name": "Testing",
+   "grade": "excellent",
+   "summary": "All 55 test ids pass on this commit in the judge's own copies, and the judge's own role, race and fault tests find no hole.",
    "checks": [
     {
-     "name": "Own re-run of completed test-plan ids",
+     "name": "Test plan run again on this commit",
      "result": "PASS",
-     "denominator": "7 ids: T-202, T-402, T-601, T-602, T-604, T-806, T-807"
+     "denominator": "55 of 55 ids, 357 of 357 steps in the last run of each id",
+     "evidence": [
+      "evidence.log test plan"
+     ]
     },
     {
-     "name": "Rest of the test plan",
-     "result": "NOT RUN: time, and some ids need ports reserved for others (9090, 808N)",
-     "denominator": "about 37 of 44 ids"
+     "name": "Reads by id and direct writes as every role, with a working control",
+     "result": "PASS",
+     "denominator": "18 of 18: control reads 20 of 20, 0 writes accepted, 40 of 40 records unchanged",
+     "evidence": [
+      "evidence.log 13:47Z"
+     ]
     },
     {
-     "name": "Checks in build-judge.md after \"Model reads\"",
-     "result": "NOT RUN: the rest of the skill text could not be read (permission denied)",
-     "denominator": "unknown"
+     "name": "Signed calls of one role sent by the wrong role",
+     "result": "PASS",
+     "denominator": "4 of 4 actions, 22 of 22 wrong senders refused, the right user succeeds",
+     "evidence": [
+      "evidence.log 13:54Z"
+     ]
+    },
+    {
+     "name": "Races: two sessions on one record, double click",
+     "result": "PASS",
+     "denominator": "3 of 3 rules and 1 of 1 double click give one effect",
+     "evidence": [
+      "evidence.log 13:59Z"
+     ]
+    },
+    {
+     "name": "Test instruments of the upstream kit",
+     "result": "PASS",
+     "denominator": "17 of 17 rows answered",
+     "evidence": [
+      "judge.json (parity)"
+     ]
+    },
+    {
+     "name": "Fault classes",
+     "result": "PASS",
+     "denominator": "9 of 9: stale tab, two sessions, back button, empty database, bad input, direct URL, 390 px, delete scope, package settings",
+     "evidence": [
+      "evidence.log 13:42Z",
+      "evidence.log 13:59Z to 14:09Z",
+      "shots/fault-stale-tab.png",
+      "shots/fault-bad-input.png"
+     ]
     }
    ]
   },
   {
    "id": "video",
-   "grade": "good",
-   "summary": "Six takes, one per role story, all complete with confirmed sign-out.",
+   "name": "Demo video",
+   "grade": "excellent",
+   "summary": "11 takes by 8 users tell the whole process, with one refused submission.",
    "checks": [
     {
-     "name": "Takes complete",
+     "name": "Takes finished, signed out",
      "result": "PASS",
-     "denominator": "6 of 6"
+     "denominator": "11 of 11 takes, 210 of 210 steps, 11 of 11 signed out",
+     "evidence": [
+      "video/video.json"
+     ]
     },
     {
-     "name": "mp4 and webm present",
+     "name": "First and last frame of each take looked at",
      "result": "PASS",
-     "denominator": "6 of 6"
+     "denominator": "11 of 11",
+     "evidence": [
+      "video/"
+     ]
     },
     {
-     "name": "Last frames viewed",
+     "name": "One take per key role and one unhappy take",
      "result": "PASS",
-     "denominator": "6 of 6"
+     "denominator": "6 of 6 roles, 1 unhappy take",
+     "evidence": [
+      "video/script.json"
+     ]
     }
    ]
   },
   {
    "id": "security",
-   "grade": "fair",
-   "summary": "No read or route leak found and no secret in the repository; write access through the client API was not proven.",
+   "name": "Security and secrets",
+   "grade": "excellent",
+   "summary": "Nothing is readable without sign-in, no role reads or writes outside its scope, the package holds no demo user, password or secret.",
    "checks": [
     {
-     "name": "Anonymous access refused",
+     "name": "Anonymous access",
      "result": "PASS",
-     "denominator": "/xas/ 401, docs 404"
+     "denominator": "all probed addresses refused (401 or 404); a normal sign-in works as control",
+     "evidence": [
+      "evidence.log 13:36Z security 1"
+     ]
     },
     {
-     "name": "Reads by id per role",
+     "name": "Published services",
      "result": "PASS",
-     "denominator": "10 records, auditor as positive control 10 of 10"
+     "denominator": "0 REST services, 0 OData services",
+     "evidence": [
+      "model/rest.txt",
+      "evidence.log 13:36Z security 1"
+     ]
     },
     {
-     "name": "Forbidden routes",
+     "name": "Secrets in the tree and the history",
      "result": "PASS",
-     "denominator": "8 users x 14 pages"
+     "denominator": "0 found; the control pattern finds 30 files",
+     "evidence": [
+      "evidence.log 13:36Z security 3"
+     ]
     },
     {
-     "name": "Demo password and secret patterns in the repository",
+     "name": "Package settings, and a start without environment settings",
      "result": "PASS",
-     "denominator": "all commits, 0 hits"
+     "denominator": "3 of 3 settings files read; 17 of 17 demo users and MxAdmin refused",
+     "evidence": [
+      "evidence.log 13:37Z"
+     ]
     },
     {
-     "name": "Write attempts through /xas/",
-     "result": "NOT RUN: inconclusive, the positive control was refused too (560)",
-     "denominator": "0 proven"
-    },
-    {
-     "name": "CSV file read by id",
-     "result": "NOT RUN: time",
-     "denominator": "0 of 1"
-    },
-    {
-     "name": "Checks in build-judge.md after \"Model reads\"",
-     "result": "NOT RUN: the rest of the skill text could not be read (permission denied)",
-     "denominator": "unknown"
+     "name": "Security level, password policy and access rules",
+     "result": "PASS",
+     "denominator": "22 of 22 stored entities have rules; one writable attribute, only for the own inspection",
+     "evidence": [
+      "model/posture.txt",
+      "model/entities.txt"
+     ]
     }
    ]
   }
  ],
  "findings": [
   {
-   "id": "UI-1",
-   "severity": "P2",
+   "id": "J-01",
    "aspect": "ui",
-   "title": "Team lead Home shows \"Submitted , final score 88.0\" without a date",
-   "where": "Home, waiting approvals, seeded inspection I-0007",
-   "expected": "A submission date, or no \"Submitted ,\" text when it is empty",
-   "evidence": [
-    "shots/home-celia-I-0007-no-date.png",
-    "shots/home-celia-submitted.png"
-   ],
-   "rerun": "Fresh seed, sign in as lead.celia, open Home"
-  },
-  {
-   "id": "AR-1",
    "severity": "P2",
-   "aspect": "architecture",
-   "title": "Commit inside a loop",
-   "where": "Inspections.ACT_Inspection_Cancel (step 37), Establishments.ACT_Conflict_Save (step 47)",
-   "expected": "Collect in a list, commit once after the loop",
+   "title": "On a tablet the lists lose columns or turn into cards, because the menu stays open",
+   "where": "Inspector, Inspections and Conflicts of interest, 768 to 1024 px wide, menu open (its state after sign-in). At 1024 px Final score and Rating (Conflicts: Reason and End reason) are cut off at the right edge and cannot be scrolled to; closing the menu brings them back. At 768 and 900 px the tables become two columns of cards and the filters take two rows.",
+   "expected": "Wireframes inspection-overview and conflict-overview at 900 px: menu closed, whole table visible, filters on one line. PROJECT.md: inspectors work on a tablet, 768 to 1024 px.",
    "evidence": [
-    "model-evidence.txt"
+    "shots/ui-tablet-1024-Inspections.png",
+    "shots/ui-tablet-1024-Conflicts_of_interest.png",
+    "shots/ui-tablet-1024-menu-closed.png",
+    "shots/ui-tablet-list-768.png",
+    "shots/wireframes/Inspection_Overview-small.jpg",
+    "evidence.log 14:20Z"
    ],
-   "rerun": "Run the model diagnostics on both microflows"
+   "rerun": "Sign in as inspector.tomas at 1024x768 and at 768x1024, open Inspections and Conflicts of interest"
   },
   {
-   "id": "AR-2",
-   "severity": "P2",
-   "aspect": "architecture",
-   "title": "Filtered attributes without an index",
-   "where": "Inspections.Inspection.FinalScore, Laboratory.Sample.HandedInAt, Laboratory.Sample.CallStartedAt, Core.District.Name",
-   "expected": "An index on each filtered attribute",
-   "evidence": [
-    "model-evidence.txt"
-   ],
-   "rerun": "Run the model diagnostics on the domain models"
-  },
-  {
-   "id": "UI-2",
-   "severity": "P3",
+   "id": "J-02",
    "aspect": "ui",
-   "title": "Home shows false empty texts for about a second while loading",
-   "where": "Home, team lead",
-   "expected": "No \"nothing waits\" text before the data is there",
+   "severity": "P3",
+   "title": "Filters have only placeholder text, and a chosen value has the same grey as a placeholder",
+   "where": "All list pages; combo boxes in dialogs",
+   "expected": "Craft checklist: a visible label; a chosen value reads as text",
    "evidence": [
-    "video/3-lead-approves.webm"
+    "shots/ui-tablet-list-1024.png",
+    "shots/works-02-lead-plan-form.png",
+    "evidence.log 14:17Z"
    ],
-   "rerun": "Video 3 at 4.0 s"
+   "rerun": "Open Inspections, choose a filter; open Plan inspection, choose an establishment"
   },
   {
-   "id": "UI-3",
-   "severity": "P3",
+   "id": "J-03",
    "aspect": "ui",
-   "title": "A forbidden URL while signed in lands on a page headed \"Sign in\"",
-   "where": "Any page URL the role may not open",
-   "expected": "A no-access message or Home",
+   "severity": "P3",
+   "title": "Small text faults: empty lists speak of filters when none is set, a pager line under short lists, an empty Rating label on cards, general dialog titles",
+   "where": "List pages, cards below 1000 px, dialogs",
+   "expected": "Craft checklist: an empty state gives the real reason",
    "evidence": [
-    "evidence.log"
+    "shots/fault-empty-dashboard.png",
+    "shots/ui-tablet-list-768.png"
    ],
-   "rerun": "Open a forbidden URL as a signed-in user"
+   "rerun": "Open the lists on an empty database; open Inspections at 768 px"
   },
   {
-   "id": "WK-1",
+   "id": "J-04",
+   "aspect": "ui",
    "severity": "P3",
-   "aspect": "works",
-   "title": "Seed records are incomplete",
-   "where": "Checklist version 2 without activation date, version 1 without date and name; S-0002 Sent with 1 attempt but no laboratory calls",
-   "expected": "Consistent demo data",
+   "title": "Number style is not the same everywhere: the limit for a second approval reads 1000 without a separator; the Order column is left aligned",
+   "where": "Settings_Edit, Checklist_Detail",
+   "expected": "Craft checklist: numbers right aligned and written in one way",
    "evidence": [
-    "shots/w-admin-checklists.png",
-    "evidence.log"
+    "shots/wireframes/Settings_Edit-1280.jpg",
+    "shots/wireframes/Checklist_Detail-1280.jpg"
    ],
-   "rerun": "Fresh seed, open the records"
+   "rerun": "Open both pages as admin.wanda"
   },
   {
-   "id": "AR-3",
+   "id": "J-05",
+   "aspect": "ui",
    "severity": "P3",
+   "title": "Layout differs from the wireframe: Home cards of the team lead are stacked, other column split on Penalty and Sample detail",
+   "where": "Home (team lead), Penalty_Detail, Sample_Detail",
+   "expected": "Wireframes home, penalty-detail, sample-detail",
+   "evidence": [
+    "shots/ui-home-lead-1440.png",
+    "shots/wireframes/Home-1280.jpg",
+    "shots/wireframes/Penalty_Detail-1280.jpg",
+    "shots/wireframes/Sample_Detail-1280.jpg"
+   ],
+   "rerun": "Open the pages at 1280 px beside the wireframes"
+  },
+  {
+   "id": "J-06",
+   "aspect": "ui",
+   "severity": "P3",
+   "title": "Every action on My establishments has a filled Open action button, also actions that are already reported",
+   "where": "MyEstablishments",
+   "expected": "Craft checklist: one main button per view",
+   "evidence": [
+    "shots/works-17-contact-home-390.png",
+    "shots/wireframes/MyEstablishments-small.jpg"
+   ],
+   "rerun": "Sign in as contact.oliver"
+  },
+  {
+   "id": "J-07",
    "aspect": "architecture",
-   "title": "Dependency cycle over all 8 modules, wider than documented",
-   "where": "All modules",
-   "expected": "Blueprint section 3: Core uses none, nothing depends on Oversight",
+   "severity": "P3",
+   "title": "All 8 modules form one dependency cycle; the blueprint says Core depends on nothing",
+   "where": "Core has 9 outgoing module links",
+   "expected": "architecture/blueprint.md sections 3 and 4; only Inspections and Laboratory depend on each other on purpose",
    "evidence": [
-    "model-evidence.txt"
+    "model/arch.txt"
    ],
-   "rerun": "Run the module dependency diagnostics"
+   "rerun": "Run the module dependency report on the model"
   },
   {
-   "id": "AR-4",
-   "severity": "P3",
+   "id": "J-08",
    "aspect": "architecture",
-   "title": "High complexity, no folders, an unused variable, unindexed sort attributes",
-   "where": "ACT_Question_Save, SUB_Inspection_Rights, ACT_Establishment_Save, ACT_Inspection_Approve",
-   "expected": "Smaller flows, tidy modules",
+   "severity": "P3",
+   "title": "17 complex microflows without a note, no folders, one unused variable (ACT_Inspection_Approve), three sort attributes without an index",
+   "where": "Core.Profile.FullName, Establishments.ContactLink.LinkedOn, Inspections.ExtensionRequest.RequestedDeadline; all modules",
+   "expected": "Module briefs, section Document folder plan: every document has a folder",
    "evidence": [
-    "model-evidence.txt"
+    "model/cplx.txt",
+    "model/arch.txt",
+    "model/perf.txt",
+    "model/diag.txt"
    ],
-   "rerun": "Run the model diagnostics"
+   "rerun": "Run the complexity, performance and diagnostics reports on the model"
   },
   {
-   "id": "SE-1",
+   "id": "J-09",
+   "aspect": "architecture",
    "severity": "P3",
+   "title": "The audit line is still committed once per row inside a loop, through a called microflow",
+   "where": "ACT_Inspection_Cancel (samples), ACT_Conflict_Save (planned inspections); few rows each time",
+   "expected": "One commit per list; the records themselves are now committed after the loop",
+   "evidence": [
+    "model/loops.txt",
+    "model/flows.txt"
+   ],
+   "rerun": "Open both microflows and follow the call to Core.SUB_Audit_Write"
+  },
+  {
+   "id": "J-10",
+   "aspect": "architecture",
+   "severity": "P3",
+   "title": "Four names in the module briefs and one in the blueprint do not exist in the model",
+   "where": "ACT_Answer_Save, SCE_Lab_AutoSync, SUB_Samples_CancelForInspection, SCE_DailyRun and SUB_DailyRun",
+   "expected": "Briefs say: checked against the model 2026-12-26",
+   "evidence": [
+    "evidence.log names in the module briefs"
+   ],
+   "rerun": "Compare the names in architecture/modules/*/module-brief.md with the model"
+  },
+  {
+   "id": "J-11",
    "aspect": "security",
-   "title": "No CSP, X-Frame-Options or nosniff headers",
-   "where": "Every response",
-   "expected": "Security headers set",
+   "severity": "P3",
+   "title": "No Content-Security-Policy, X-Frame-Options or nosniff header",
+   "where": "Every response of the package",
+   "expected": "Common hardening; can also be set by the server in front",
    "evidence": [
-    "evidence.log"
+    "evidence.log 13:36Z security 1"
    ],
    "rerun": "Request / and read the headers"
+  },
+  {
+   "id": "J-12",
+   "aspect": "security",
+   "severity": "P3",
+   "title": "RUN.md does not say how the first user is made in production: without demo mode MxAdmin is switched off at start and no page creates users",
+   "where": "RUN.md, known limits",
+   "expected": "A person who installs the package can sign in, or reads why not",
+   "evidence": [
+    "evidence.log 13:37Z"
+   ],
+   "rerun": "Start the package without environment settings and look for a way to sign in"
+  },
+  {
+   "id": "J-13",
+   "aspect": "testing",
+   "severity": "P3",
+   "title": "Race test T-811 needs more than the 15 minutes the test runner allows by default, so it stops with a red line unless JOURNEY_TIMEOUT_MS is raised",
+   "where": "tests/journeys.js T-811; the build's own record is 950 s",
+   "expected": "A documented command that ends green, or a split test",
+   "evidence": [
+    "evidence.log test plan"
+   ],
+   "rerun": "node bin/journeys-run.js T-811 with and without JOURNEY_TIMEOUT_MS"
+  },
+  {
+   "id": "J-14",
+   "aspect": "testing",
+   "severity": "P3",
+   "title": "PROJECT.md still says Stage 5 in progress",
+   "where": "PROJECT.md, Current stage",
+   "expected": "The stage that STAGE6-CLOSE.md records",
+   "evidence": [
+    "evidence.log Gate 6"
+   ],
+   "rerun": "Read PROJECT.md line 8"
   }
  ],
- "shots": [
-  "shots/admin-Administration.png",
-  "shots/admin-Audit_trail.png",
-  "shots/admin-Checklists.png",
-  "shots/admin-Conflicts_of_interest.png",
-  "shots/admin-Daily_processing.png",
-  "shots/admin-Establishments.png",
-  "shots/admin-Home.png",
-  "shots/admin-Laboratory_log.png",
-  "shots/admin-_landing_.png",
-  "shots/auditor-Audit_trail.png",
-  "shots/auditor-Checklists.png",
-  "shots/auditor-Conflicts_of_interest.png",
-  "shots/auditor-Corrective_actions.png",
-  "shots/auditor-Dashboard.png",
-  "shots/auditor-Establishments.png",
-  "shots/auditor-Export.png",
-  "shots/auditor-Home.png",
-  "shots/auditor-Inspections.png",
-  "shots/auditor-Laboratory_log.png",
-  "shots/auditor-Penalties.png",
-  "shots/auditor-_landing_.png",
-  "shots/contact-Corrective_actions.png",
-  "shots/contact-My_establishments.png",
-  "shots/contact-_landing_.png",
-  "shots/home-celia-I-0007-no-date.png",
-  "shots/home-celia-submitted.png",
-  "shots/inspector-Conflicts_of_interest.png",
-  "shots/inspector-Corrective_actions.png",
-  "shots/inspector-Establishments.png",
-  "shots/inspector-Home.png",
-  "shots/inspector-Inspections.png",
-  "shots/inspector-_landing_.png",
-  "shots/lead-Conflicts_of_interest.png",
-  "shots/lead-Corrective_actions.png",
-  "shots/lead-Dashboard.png",
-  "shots/lead-Establishments.png",
-  "shots/lead-Export.png",
-  "shots/lead-Home.png",
-  "shots/lead-Inspections.png",
-  "shots/lead-Penalties.png",
-  "shots/lead-_landing_.png",
-  "shots/legal-Conflicts_of_interest.png",
-  "shots/legal-Corrective_actions.png",
-  "shots/legal-Establishments.png",
-  "shots/legal-Home.png",
-  "shots/legal-Inspections.png",
-  "shots/legal-Penalties.png",
-  "shots/legal-_landing_.png",
-  "shots/signin-1280.png",
-  "shots/signin-390.png",
-  "shots/w-I-0008_submit_with_0_answers_refused.png",
-  "shots/w-admin-checklists.png",
-  "shots/w-admin-daily-processing.png",
-  "shots/w-admin-laboratory-log.png",
-  "shots/w-admin-page.png",
-  "shots/w-admin_sets_laboratory_address.png",
-  "shots/w-amara_approved_I-0004_no_second_approval.png",
-  "shots/w-amara_approves_I-0006.png",
-  "shots/w-amara_export_csv.png",
-  "shots/w-amara_grants_A-0005.png",
-  "shots/w-answer_I-0008_Q1_NC.png",
-  "shots/w-answers-834.png",
-  "shots/w-assign-dialog.png",
-  "shots/w-assign_inspector_dialog_on_new_one.png",
-  "shots/w-audit.png",
-  "shots/w-auditor_views_I-0004.png",
-  "shots/w-auditor_views_I-0007.png",
-  "shots/w-auditor_views_I-0008.png",
-  "shots/w-celia_approve_I-0008_refused_while_waiting.png",
-  "shots/w-celia_approves_I-0008.png",
-  "shots/w-celia_returns_I-0007_with_a_reason.png",
-  "shots/w-d-Checklist_Detail.png",
-  "shots/w-d-Conflict_New.png",
-  "shots/w-d-ContactLink_New.png",
-  "shots/w-d-Establishment_Detail.png",
-  "shots/w-d-Establishment_Edit.png",
-  "shots/w-d-Holiday_New.png",
-  "shots/w-d-Question_Edit.png",
-  "shots/w-d-Settings_Edit.png",
-  "shots/w-daily_run_1.png",
-  "shots/w-daily_run_2.png",
-  "shots/w-fenna_creates_penalty_on_I-0004.png",
-  "shots/w-fenna_proposes_P-0004.png",
-  "shots/w-four_eyes_fenna_on_own_P-0002.png",
-  "shots/w-hand_in_S-0003.png",
-  "shots/w-hand_in_while_the_laboratory_fails.png",
-  "shots/w-hugo_first_approval_P-0004.png",
-  "shots/w-lab-failure.png",
-  "shots/w-lead_Saturday_refused.png",
-  "shots/w-lead_plans_E-007.png",
-  "shots/w-penalty-draft-dialog.png",
-  "shots/w-petra-action-390.png",
-  "shots/w-petra-landing-390.png",
-  "shots/w-petra_asks_more_time_A-0005.png",
-  "shots/w-petra_landing_390.png",
-  "shots/w-petra_menu_tap_closes_drawer.png",
-  "shots/w-petra_reports_A-0002_done.png",
-  "shots/w-plan-dialog.png",
-  "shots/w-plan_E-003_double_click_one_inspection.png",
-  "shots/w-ravi_starts_answers_submits_I-0006.png",
-  "shots/w-ravi_verifies_A-0004.png",
-  "shots/w-route-last-admin.wanda.png",
-  "shots/w-route-last-auditor.selma.png",
-  "shots/w-route-last-contact.oliver.png",
-  "shots/w-route-last-contact.petra.png",
-  "shots/w-route-last-inspector.tomas.png",
-  "shots/w-route-last-inspector.yuna.png",
-  "shots/w-route-last-lead.celia.png",
-  "shots/w-route-last-legal.fenna.png",
-  "shots/w-sample-dialog.png",
-  "shots/w-sample_page.png",
-  "shots/w-second_lead_approves_P-0004.png",
-  "shots/w-submit_I-0008.png",
-  "shots/w-submit_I-0008_again.png",
-  "shots/w-sync.png",
-  "shots/w-sync_S-0003.png",
-  "shots/w-synchronise_hands_it_in_again.png",
-  "shots/w-take_sample_on_I-0008.png",
-  "shots/w-tomas_opens_I-0008.png",
-  "shots/wf-action-detail.png",
-  "shots/wf-administration.png",
-  "shots/wf-conflict-overview.png",
-  "shots/wf-dashboard.png",
-  "shots/wf-establishment-detail.png",
-  "shots/wf-home.png",
-  "shots/wf-inspection-detail.png",
-  "shots/wf-inspection-overview.png",
-  "shots/wf-inspection-plan.png",
-  "shots/wf-lab-log-overview.png",
-  "shots/wf-penalty-overview.png",
-  "shots/wf-sample-detail.png"
+ "parity": [
+  {
+   "upstream": "journey-runner.js rungs 1, 4, 5 and named controls",
+   "ham": "journeys per test id in tests/journeys.js",
+   "ran": "yes, 55 of 55 ids by this judge",
+   "evidence": "evidence.log"
+  },
+  {
+   "upstream": "DB assertions (rung 2)",
+   "ham": "read back in the app as a second role",
+   "ran": "yes, in the journeys and in the 45-step run",
+   "evidence": "evidence.log"
+  },
+  {
+   "upstream": "OTel trace (rung 3)",
+   "ham": "none on this route",
+   "ran": "NOT AVAILABLE",
+   "evidence": "skill table"
+  },
+  {
+   "upstream": "unhappy-path cases",
+   "ham": "fault-class rows of the test plan",
+   "ran": "yes, 9 of 9 by this judge",
+   "evidence": "evidence.log"
+  },
+  {
+   "upstream": "exactly-once.js",
+   "ham": "race script with two sessions, T-811",
+   "ran": "yes, T-811 and 3 own races",
+   "evidence": "evidence.log"
+  },
+  {
+   "upstream": "link-proxy.js",
+   "ham": "laboratory stopped, slow and failing: T-503, T-507",
+   "ran": "yes, and 3 own modes",
+   "evidence": "evidence.log"
+  },
+  {
+   "upstream": "monkey.js",
+   "ham": "on demand",
+   "ran": "N/A: on demand",
+   "evidence": "skill table"
+  },
+  {
+   "upstream": "page-audit.js",
+   "ham": "none; the look at every page",
+   "ran": "NOT AVAILABLE; 40 of 40 pages looked at",
+   "evidence": "shots/wireframes/"
+  },
+  {
+   "upstream": "full-app-walkthrough.js",
+   "ham": "aspect Does it work",
+   "ran": "yes, 45 of 45 steps",
+   "evidence": "evidence.log"
+  },
+  {
+   "upstream": "module review, app-wide",
+   "ham": "final look by the review role",
+   "ran": "yes, PASS on the branch head, 0 open P1",
+   "evidence": "evidence.log 14:21Z"
+  },
+  {
+   "upstream": "wiring sweep",
+   "ham": "menu, route and button checks",
+   "ran": "yes, 40 of 40 menu pages and 44 of 44 forbidden addresses by this judge",
+   "evidence": "evidence.log"
+  },
+  {
+   "upstream": "verify-module.sh, review-module.sh",
+   "ham": "gate rows and one module run each",
+   "ran": "yes, 7 of 7 modules",
+   "evidence": "evidence.log 14:21Z, docs/progress/STAGE6-CLOSE.md on the branch head"
+  },
+  {
+   "upstream": "mxcli test",
+   "ham": "none",
+   "ran": "NOT AVAILABLE",
+   "evidence": "skill table"
+  },
+  {
+   "upstream": "mxcli-reports.sh pre-release",
+   "ham": "release gate with model diagnostics",
+   "ran": "yes, release build PASS, 0 errors",
+   "evidence": "model/diag.txt"
+  },
+  {
+   "upstream": "security S-check",
+   "ham": "line security-is-not-a-later-script",
+   "ran": "yes, line present and probed again",
+   "evidence": "evidence.log"
+  },
+  {
+   "upstream": "report.json, test-report.html",
+   "ham": "tests/results.jsonl and gate 6",
+   "ran": "yes, run again: all Stage 6 checks pass on the branch head, 23 assumed decisions wait for a person",
+   "evidence": "evidence.log 14:21Z"
+  },
+  {
+   "upstream": "demo-polish.js",
+   "ham": "bin/judge-video.js",
+   "ran": "yes",
+   "evidence": "video/video.json"
+  }
  ],
  "videos": [
   {
-   "file": "video/1-lead-plans.webm",
-   "bytes": 1789078,
-   "mp4": "video/1-lead-plans.mp4"
+   "file": "video/1-admin.webm",
+   "bytes": 924931,
+   "mp4": "video/1-admin.mp4"
   },
   {
-   "file": "video/2-inspector-inspects.webm",
-   "bytes": 2096444,
-   "mp4": "video/2-inspector-inspects.mp4"
+   "file": "video/2-lead-plans.webm",
+   "bytes": 1196462,
+   "mp4": "video/2-lead-plans.mp4"
   },
   {
-   "file": "video/3-lead-approves.webm",
-   "bytes": 1298669,
-   "mp4": "video/3-lead-approves.mp4"
+   "file": "video/3-inspector-inspects.webm",
+   "bytes": 3827171,
+   "mp4": "video/3-inspector-inspects.mp4"
   },
   {
-   "file": "video/4-contact-reports.webm",
-   "bytes": 1239315,
-   "mp4": "video/4-contact-reports.mp4"
+   "file": "video/4-inspector-submits.webm",
+   "bytes": 882929,
+   "mp4": "video/4-inspector-submits.mp4"
   },
   {
-   "file": "video/5-legal-settles.webm",
-   "bytes": 1094260,
-   "mp4": "video/5-legal-settles.mp4"
+   "file": "video/5-lead-approves.webm",
+   "bytes": 1470587,
+   "mp4": "video/5-lead-approves.mp4"
   },
   {
-   "file": "video/6-auditor.webm",
-   "bytes": 803198,
-   "mp4": "video/6-auditor.mp4"
+   "file": "video/6-contact-reports.webm",
+   "bytes": 1138833,
+   "mp4": "video/6-contact-reports.mp4"
+  },
+  {
+   "file": "video/7-admin-daily.webm",
+   "bytes": 663778,
+   "mp4": "video/7-admin-daily.mp4"
+  },
+  {
+   "file": "video/8-legal-proposes.webm",
+   "bytes": 1471365,
+   "mp4": "video/8-legal-proposes.mp4"
+  },
+  {
+   "file": "video/9-legal-approves.webm",
+   "bytes": 1210761,
+   "mp4": "video/9-legal-approves.mp4"
+  },
+  {
+   "file": "video/10-auditor.webm",
+   "bytes": 790049,
+   "mp4": "video/10-auditor.mp4"
+  },
+  {
+   "file": "video/11-unhappy-inspector.webm",
+   "bytes": 1380362,
+   "mp4": "video/11-unhappy-inspector.mp4"
   }
- ]
+ ],
+ "notRun": []
 }

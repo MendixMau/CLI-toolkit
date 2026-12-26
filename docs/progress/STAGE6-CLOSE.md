@@ -36,6 +36,8 @@ judge AR-2 (2e8fe45): fixed, model check (no filtered attribute without an index
 
 Module-close runs on 50c233a, one run each, 55 of 55 PASS: Core 8, Establishments 7, Checklists 5, Inspections 19, Laboratory 6, Penalties 6, Oversight 4. The FAIL lines in `tests/results.jsonl` at 11:12Z (test copy without its start data) and 11:42Z (run stopped) are from the harness; the complete Inspections run ended 12:56Z.
 
-Release package on 50c233a: build, strip and package start PASS (`docs/progress/GATE-LOG.tsv`). The start from a stripped copy (`RUN.md`) was proven on 2e8fe45.
+Release package on 50c233a: build, strip and package start PASS (`docs/progress/GATE-LOG.tsv`). The start from a stripped copy (`RUN.md`) was proven again on this app version at 14:46Z: READY in 71 s, with `--keep-data` READY in 61 s, a clear message without `DEMO_PW`, sign-in accepted and a wrong password refused, stop works.
 
-Second judge, on 50c233a: running.
+Second judge, a new one, on 50c233a (`docs/judge/REPORT.html`): DEMO-READY, 0 P1, 1 P2, 13 P3. UI good; works, architecture, testing, video and security excellent; no required check NOT RUN. Not fixed: J-01 (P2), on a tablet the open menu hides list columns or turns tables into cards; the P3s J-02 to J-14.
+
+Test limit to know: T-811 takes about 1,000 s, and `bin/journeys-run.js` stops a journey at 900 s; set `JOURNEY_TIMEOUT_MS` higher on a slow machine.

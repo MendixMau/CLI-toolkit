@@ -1,0 +1,99 @@
+
+## Core.District attrs 1 calculated 0 indexed ['#<ref']
+   ['Core.BusinessContact', 'Core.Inspector', 'Core.TeamLead', 'Core.LegalOfficer', 'Core.Auditor', 'Core.Administrator'] create [] delete [] default [] | rw: [] | ro: ['Name'] | none: []
+
+## Core.Profile attrs 2 calculated 0 indexed ['#<ref']
+   ['Core.Inspector', 'Core.TeamLead', 'Core.LegalOfficer', 'Core.Auditor', 'Core.Administrator'] create [] delete [] default [] | rw: [] | ro: ['FullName', 'RoleName', 'Profile_District'] | none: []
+   ['Core.BusinessContact'] create [] delete [] default [] | rw: [] | ro: ['FullName', 'RoleName'] | none: ['Profile_District']
+
+## Core.Holiday attrs 2 calculated 0 indexed ['#<ref']
+   ['Core.Administrator'] create [] delete [] default [] | rw: [] | ro: ['HolidayDate', 'Name'] | none: []
+
+## Core.AppSettings attrs 7 calculated 0 indexed []
+   ['Core.Administrator'] create [] delete [] default [] | rw: [] | ro: ['LabBaseUrl', 'AutoSync', 'RateCritical', 'RateMajor', 'RateMinor', 'SecondApprovalThreshold', 'Revision'] | none: []
+
+## Core.AuditLine attrs 8 calculated 0 indexed ['#<ref', '#<ref', '#<ref', '#<ref']
+   ['Core.Auditor'] create [] delete [] default [] | rw: [] | ro: ['LoggedAt', 'UserName', 'RecordKind', 'RecordNumber', 'EventName', 'OldState', 'NewState', 'Detail'] | none: []
+   ['Core.Administrator'] create [] delete [] default [] | rw: [] | ro: ['LoggedAt', 'UserName', 'RecordKind', 'RecordNumber', 'EventName', 'OldState', 'NewState', 'Detail'] | none: []
+
+## Core.NumberSeries attrs 2 calculated 0 indexed ['#<ref']
+   ['Core.Administrator'] create [] delete [] default [] | rw: [] | ro: ['SeriesKey', 'LastNumber'] | none: []
+
+## Core.WriteLock attrs 1 calculated 0 indexed []
+   ['Core.Administrator'] create [] delete [] default [] | rw: [] | ro: ['Tick'] | none: []
+
+## Establishments.Establishment attrs 9 calculated 0 indexed ['#<ref', '#<ref', '#<ref', '#<ref']
+   ['Establishments.Inspector', 'Establishments.TeamLead'] create [] delete [] default [] | rw: [] | ro: ['Code', 'Name', 'Address', 'Kind', 'RiskClass', 'SizeClass', 'CurrentRating', 'NextDueDate', 'Revision', 'Establishment_District'] | none: []
+   ['Establishments.LegalOfficer', 'Establishments.Auditor', 'Establishments.Administrator'] create [] delete [] default [] | rw: [] | ro: ['Code', 'Name', 'Address', 'Kind', 'RiskClass', 'SizeClass', 'CurrentRating', 'NextDueDate', 'Revision', 'Establishment_District'] | none: []
+   ['Establishments.BusinessContact'] create [] delete [] default [] | rw: [] | ro: ['Code', 'Name', 'Address', 'Kind', 'CurrentRating', 'Establishment_District'] | none: ['RiskClass', 'SizeClass', 'NextDueDate', 'Revision']
+
+## Establishments.ContactLink attrs 1 calculated 0 indexed []
+   ['Establishments.TeamLead'] create [] delete [] default [] | rw: [] | ro: ['LinkedOn', 'ContactLink_Establishment', 'ContactLink_Profile'] | none: []
+   ['Establishments.Auditor', 'Establishments.Administrator'] create [] delete [] default [] | rw: [] | ro: ['LinkedOn', 'ContactLink_Establishment', 'ContactLink_Profile'] | none: []
+
+## Establishments.Conflict attrs 5 calculated 0 indexed ['#<ref', '#<ref']
+   ['Establishments.Inspector', 'Establishments.TeamLead', 'Establishments.LegalOfficer'] create [] delete [] default [] | rw: [] | ro: ['Reason', 'StartDate', 'EndDate', 'EndReason', 'Active', 'Conflict_Establishment', 'Conflict_Profile'] | none: []
+   ['Establishments.Auditor', 'Establishments.Administrator'] create [] delete [] default [] | rw: [] | ro: ['Reason', 'StartDate', 'EndDate', 'EndReason', 'Active', 'Conflict_Establishment', 'Conflict_Profile'] | none: []
+
+## Checklists.ChecklistVersion attrs 3 calculated 0 indexed ['#<ref', '#<ref']
+   ['Checklists.Auditor', 'Checklists.Administrator'] create [] delete [] default [] | rw: [] | ro: ['VersionNumber', 'State', 'ActivatedOn', 'ChecklistVersion_LastEditedBy', 'ChecklistVersion_ActivatedBy'] | none: []
+
+## Checklists.Question attrs 6 calculated 0 indexed ['#<ref']
+   ['Checklists.Auditor', 'Checklists.Administrator'] create [] delete [] default [] | rw: [] | ro: ['Code', 'QuestionText', 'Severity', 'Points', 'SortOrder', 'Revision', 'Question_ChecklistVersion'] | none: []
+
+## Inspections.Inspection attrs 13 calculated 0 indexed ['#<ref', '#<ref', '#<ref', '#<ref', '#<ref', '#<ref']
+   ['Inspections.Inspector'] create [] delete [] default [] | rw: [] | ro: ['InspectionNumber', 'InspectionType', 'PlannedDate', 'State', 'ChecklistNumber', 'InspectionDate', 'ChecklistScore', 'FinalScore', 'Rating', 'SubmittedAt', 'ApprovalDate', 'LastReturnReason', 'CancellationReason', 'Inspection_Establishment', 'Inspection_Inspector', 'Inspection_ApprovedBy', 'Inspection_ChecklistVersion'] | none: []
+   ['Inspections.TeamLead'] create [] delete [] default [] | rw: [] | ro: ['InspectionNumber', 'InspectionType', 'PlannedDate', 'State', 'ChecklistNumber', 'InspectionDate', 'ChecklistScore', 'FinalScore', 'Rating', 'SubmittedAt', 'ApprovalDate', 'LastReturnReason', 'CancellationReason', 'Inspection_Establishment', 'Inspection_Inspector', 'Inspection_ApprovedBy', 'Inspection_ChecklistVersion'] | none: []
+   ['Inspections.LegalOfficer'] create [] delete [] default [] | rw: [] | ro: ['InspectionNumber', 'InspectionType', 'PlannedDate', 'State', 'ChecklistNumber', 'InspectionDate', 'ChecklistScore', 'FinalScore', 'Rating', 'SubmittedAt', 'ApprovalDate', 'LastReturnReason', 'CancellationReason', 'Inspection_Establishment', 'Inspection_Inspector', 'Inspection_ApprovedBy', 'Inspection_ChecklistVersion'] | none: []
+   ['Inspections.Auditor'] create [] delete [] default [] | rw: [] | ro: ['InspectionNumber', 'InspectionType', 'PlannedDate', 'State', 'ChecklistNumber', 'InspectionDate', 'ChecklistScore', 'FinalScore', 'Rating', 'SubmittedAt', 'ApprovalDate', 'LastReturnReason', 'CancellationReason', 'Inspection_Establishment', 'Inspection_Inspector', 'Inspection_ApprovedBy', 'Inspection_ChecklistVersion'] | none: []
+   ['Inspections.BusinessContact'] create [] delete [] default [] | rw: [] | ro: ['InspectionNumber', 'InspectionType', 'State', 'InspectionDate', 'ChecklistScore', 'FinalScore', 'Rating', 'ApprovalDate', 'Inspection_Establishment'] | none: ['PlannedDate', 'ChecklistNumber', 'SubmittedAt', 'LastReturnReason', 'CancellationReason', 'Inspection_Inspector', 'Inspection_ApprovedBy', 'Inspection_ChecklistVersion']
+
+## Inspections.Answer attrs 7 calculated 0 indexed ['#<ref', '#<ref']
+   ['Inspections.Inspector'] create [] delete [] default [] | rw: [] | ro: ['Code', 'QuestionText', 'Severity', 'Points', 'SortOrder', 'AnswerValue', 'Remark', 'Answer_Inspection'] | none: []
+   ['Inspections.TeamLead'] create [] delete [] default [] | rw: [] | ro: ['Code', 'QuestionText', 'Severity', 'Points', 'SortOrder', 'AnswerValue', 'Remark', 'Answer_Inspection'] | none: []
+   ['Inspections.LegalOfficer'] create [] delete [] default [] | rw: [] | ro: ['Code', 'QuestionText', 'Severity', 'Points', 'SortOrder', 'AnswerValue', 'Remark', 'Answer_Inspection'] | none: []
+   ['Inspections.Auditor'] create [] delete [] default [] | rw: [] | ro: ['Code', 'QuestionText', 'Severity', 'Points', 'SortOrder', 'AnswerValue', 'Remark', 'Answer_Inspection'] | none: []
+   ['Inspections.BusinessContact'] create [] delete [] default [] | rw: [] | ro: ['Code', 'QuestionText', 'Severity', 'SortOrder', 'AnswerValue', 'Remark', 'Answer_Inspection'] | none: ['Points']
+   ['Inspections.Inspector'] create [] delete [] default [] | rw: ['Remark'] | ro: [] | none: ['Code', 'QuestionText', 'Severity', 'Points', 'SortOrder', 'AnswerValue', 'Answer_Inspection']
+
+## Inspections.CorrectiveAction attrs 7 calculated 0 indexed ['#<ref', '#<ref', '#<ref']
+   ['Inspections.Inspector'] create [] delete [] default [] | rw: [] | ro: ['ActionNumber', 'Description', 'Severity', 'Deadline', 'State', 'CompletionNote', 'LastRejectionReason', 'CorrectiveAction_Inspection'] | none: []
+   ['Inspections.TeamLead'] create [] delete [] default [] | rw: [] | ro: ['ActionNumber', 'Description', 'Severity', 'Deadline', 'State', 'CompletionNote', 'LastRejectionReason', 'CorrectiveAction_Inspection'] | none: []
+   ['Inspections.LegalOfficer'] create [] delete [] default [] | rw: [] | ro: ['ActionNumber', 'Description', 'Severity', 'Deadline', 'State', 'CompletionNote', 'LastRejectionReason', 'CorrectiveAction_Inspection'] | none: []
+   ['Inspections.Auditor'] create [] delete [] default [] | rw: [] | ro: ['ActionNumber', 'Description', 'Severity', 'Deadline', 'State', 'CompletionNote', 'LastRejectionReason', 'CorrectiveAction_Inspection'] | none: []
+   ['Inspections.BusinessContact'] create [] delete [] default [] | rw: [] | ro: ['ActionNumber', 'Description', 'Severity', 'Deadline', 'State', 'CompletionNote', 'LastRejectionReason', 'CorrectiveAction_Inspection'] | none: []
+
+## Inspections.ExtensionRequest attrs 4 calculated 0 indexed ['#<ref']
+   ['Inspections.Inspector'] create [] delete [] default [] | rw: [] | ro: ['RequestedDeadline', 'Reason', 'State', 'DecisionReason', 'ExtensionRequest_CorrectiveAction', 'ExtensionRequest_DecidedBy'] | none: []
+   ['Inspections.TeamLead'] create [] delete [] default [] | rw: [] | ro: ['RequestedDeadline', 'Reason', 'State', 'DecisionReason', 'ExtensionRequest_CorrectiveAction', 'ExtensionRequest_DecidedBy'] | none: []
+   ['Inspections.LegalOfficer'] create [] delete [] default [] | rw: [] | ro: ['RequestedDeadline', 'Reason', 'State', 'DecisionReason', 'ExtensionRequest_CorrectiveAction', 'ExtensionRequest_DecidedBy'] | none: []
+   ['Inspections.Auditor'] create [] delete [] default [] | rw: [] | ro: ['RequestedDeadline', 'Reason', 'State', 'DecisionReason', 'ExtensionRequest_CorrectiveAction', 'ExtensionRequest_DecidedBy'] | none: []
+   ['Inspections.BusinessContact'] create [] delete [] default [] | rw: [] | ro: ['RequestedDeadline', 'Reason', 'State', 'DecisionReason', 'ExtensionRequest_CorrectiveAction'] | none: ['ExtensionRequest_DecidedBy']
+
+## Laboratory.Sample attrs 16 calculated 0 indexed ['#<ref', '#<ref', '#<ref', '#<ref', '#<ref']
+   ['Laboratory.Inspector'] create [] delete [] default [] | rw: [] | ro: ['SampleNumber', 'ProductName', 'TestType', 'TakenAt', 'State', 'RequestId', 'LabReference', 'Attempts', 'HandedInAt', 'Result', 'MeasuredValue', 'LimitValue', 'Unit', 'LastError', 'CancellationReason', 'CallStartedAt', 'Sample_Inspection'] | none: []
+   ['Laboratory.TeamLead'] create [] delete [] default [] | rw: [] | ro: ['SampleNumber', 'ProductName', 'TestType', 'TakenAt', 'State', 'RequestId', 'LabReference', 'Attempts', 'HandedInAt', 'Result', 'MeasuredValue', 'LimitValue', 'Unit', 'LastError', 'CancellationReason', 'CallStartedAt', 'Sample_Inspection'] | none: []
+   ['Laboratory.LegalOfficer'] create [] delete [] default [] | rw: [] | ro: ['SampleNumber', 'ProductName', 'TestType', 'TakenAt', 'State', 'RequestId', 'LabReference', 'Attempts', 'HandedInAt', 'Result', 'MeasuredValue', 'LimitValue', 'Unit', 'LastError', 'CancellationReason', 'CallStartedAt', 'Sample_Inspection'] | none: []
+   ['Laboratory.Auditor'] create [] delete [] default [] | rw: [] | ro: ['SampleNumber', 'ProductName', 'TestType', 'TakenAt', 'State', 'RequestId', 'LabReference', 'Attempts', 'HandedInAt', 'Result', 'MeasuredValue', 'LimitValue', 'Unit', 'LastError', 'CancellationReason', 'CallStartedAt', 'Sample_Inspection'] | none: []
+
+## Laboratory.LabLogLine attrs 7 calculated 0 indexed ['#<ref', '#<ref', '#<ref']
+   ['Laboratory.Inspector'] create [] delete [] default [] | rw: [] | ro: ['LoggedAt', 'CallName', 'SampleNumber', 'Attempt', 'Outcome', 'HttpStatus', 'Detail', 'LabLogLine_Sample'] | none: []
+   ['Laboratory.TeamLead'] create [] delete [] default [] | rw: [] | ro: ['LoggedAt', 'CallName', 'SampleNumber', 'Attempt', 'Outcome', 'HttpStatus', 'Detail', 'LabLogLine_Sample'] | none: []
+   ['Laboratory.LegalOfficer'] create [] delete [] default [] | rw: [] | ro: ['LoggedAt', 'CallName', 'SampleNumber', 'Attempt', 'Outcome', 'HttpStatus', 'Detail', 'LabLogLine_Sample'] | none: []
+   ['Laboratory.Auditor'] create [] delete [] default [] | rw: [] | ro: ['LoggedAt', 'CallName', 'SampleNumber', 'Attempt', 'Outcome', 'HttpStatus', 'Detail', 'LabLogLine_Sample'] | none: []
+   ['Laboratory.Administrator'] create [] delete [] default [] | rw: [] | ro: ['LoggedAt', 'CallName', 'SampleNumber', 'Attempt', 'Outcome', 'HttpStatus', 'Detail'] | none: ['LabLogLine_Sample']
+
+## Laboratory.LabEvent attrs 1 calculated 0 indexed ['#<ref']
+   ['Laboratory.Administrator'] create [] delete [] default [] | rw: [] | ro: ['EventId'] | none: []
+
+## Laboratory.LabState attrs 2 calculated 0 indexed []
+   ['Laboratory.Administrator'] create [] delete [] default [] | rw: [] | ro: ['LastSequence', 'SyncStartedAt'] | none: []
+
+## Penalties.Penalty attrs 17 calculated 0 indexed ['#<ref', '#<ref', '#<ref', '#<ref']
+   ['Penalties.TeamLead'] create [] delete [] default [] | rw: [] | ro: ['PenaltyNumber', 'State', 'BaseAmount', 'SizeFactor', 'RepeatSurcharge', 'WorkingDaysOverdue', 'AdjustmentPercentage', 'AdjustmentReason', 'Motivation', 'Amount', 'FinalApprovalDate', 'DueDate', 'LateSurcharge', 'AmountDue', 'LastReturnReason', 'SettledOn', 'Revision', 'Penalty_Inspection', 'Penalty_Creator', 'Penalty_FirstApprover', 'Penalty_SecondApprover'] | none: []
+   ['Penalties.LegalOfficer'] create [] delete [] default [] | rw: [] | ro: ['PenaltyNumber', 'State', 'BaseAmount', 'SizeFactor', 'RepeatSurcharge', 'WorkingDaysOverdue', 'AdjustmentPercentage', 'AdjustmentReason', 'Motivation', 'Amount', 'FinalApprovalDate', 'DueDate', 'LateSurcharge', 'AmountDue', 'LastReturnReason', 'SettledOn', 'Revision', 'Penalty_Inspection', 'Penalty_Creator', 'Penalty_FirstApprover', 'Penalty_SecondApprover'] | none: []
+   ['Penalties.Auditor'] create [] delete [] default [] | rw: [] | ro: ['PenaltyNumber', 'State', 'BaseAmount', 'SizeFactor', 'RepeatSurcharge', 'WorkingDaysOverdue', 'AdjustmentPercentage', 'AdjustmentReason', 'Motivation', 'Amount', 'FinalApprovalDate', 'DueDate', 'LateSurcharge', 'AmountDue', 'LastReturnReason', 'SettledOn', 'Revision', 'Penalty_Inspection', 'Penalty_Creator', 'Penalty_FirstApprover', 'Penalty_SecondApprover'] | none: []
+   ['Penalties.BusinessContact'] create [] delete [] default [] | rw: [] | ro: ['PenaltyNumber', 'State', 'Amount', 'DueDate', 'LateSurcharge', 'AmountDue', 'Penalty_Inspection'] | none: ['BaseAmount', 'SizeFactor', 'RepeatSurcharge', 'WorkingDaysOverdue', 'AdjustmentPercentage', 'AdjustmentReason', 'Motivation', 'FinalApprovalDate', 'LastReturnReason', 'SettledOn', 'Revision', 'Penalty_Creator', 'Penalty_FirstApprover', 'Penalty_SecondApprover']
+
+## Oversight.CsvExport attrs 1 calculated 0 indexed []
+   ['Oversight.TeamLead', 'Oversight.Auditor'] create [] delete [] default [] | rw: [] | ro: ['CreatedFor', 'FileID', 'Name', 'DeleteAfterDownload', 'Contents', 'HasContents', 'Size'] | none: []

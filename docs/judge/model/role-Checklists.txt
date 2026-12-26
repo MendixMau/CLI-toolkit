@@ -1,0 +1,1 @@
+(read (dry-run) (revisions 0 0) (value (role-matrix Checklists (Checklists.ChecklistVersion (Checklists.Auditor read) (Checklists.Administrator read)) (Checklists.Question (Checklists.Auditor read) (Checklists.Administrator read)) (Checklists.QuestionForm (Checklists.Administrator read write)) (Checklists.VersionRights (Checklists.Administrator read) (Checklists.Auditor read)))))

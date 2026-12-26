@@ -1,298 +1,787 @@
-===== judge-build.log
-GATE build PASS (85s)
+SafePlate judge round 2. commit 50c233a0f0f9b63927a70f659305c7d0c37b91e3. package sha256 c690703ee1b59e2f28851f531a5f872854050d5d18b0391714c3b474e8ed83c1
+git diff --stat 50c233a exp/lean2-complex-normal -- app run bin scripts design:
+(empty = no app change after the release commit)
+git diff --name-only 2e8fe45 50c233a -- app scripts run bin:
+app/SafePlate.mpr
+app/mprcontents/1d/f6/1df6ba36-d8fb-4b80-9f15-ffc641aa9922.mxunit
+app/mprcontents/48/0e/480e5278-ba62-4c77-990e-35e272a6df71.mxunit
+app/mprcontents/84/5c/845cf95a-4bbe-4927-8505-85f117da6e33.mxunit
+app/mprcontents/88/1a/881af280-9388-469b-89ea-50d3523f2343.mxunit
+app/mprcontents/a5/3b/a53bf237-36c8-48ab-943f-09f04903c039.mxunit
+app/mprcontents/b6/3a/b63a8ee6-b141-4d21-9806-d42ce3370be7.mxunit
+scripts/1-core/10-core-domain.scm
+scripts/2-domain/12-inspections-domain.scm
+scripts/2-domain/13-laboratory-domain.scm
+scripts/2-domain/16-demo-data.scm
+scripts/3-establishments/20-establishments-flows.scm
+scripts/5-inspections/20-inspections-flows.scm
+scripts/gen/establishments.mf
+scripts/gen/inspections.mf
+Release build:
+GATE build PASS (64s)
 release strip: etc/StudioPro.conf: DTAPMode D -> P; admin password removed; debugger password removed
 release strip: etc/configurations/Default.conf: dev MicroflowConstants setting removed; DTAPMode D -> P; dev session setting(s) removed (SessionTimeout 60000, ClusterManagerActionInterval 10000)
 release strip: production-clean (DTAPMode P, no dev constant overrides, no dev session timeout, no admin or debugger password from the model)
-PASS package starts in production mode: runtime started on 57513, / answered 200, every constant resolved
+PASS package starts in production mode: runtime started on 52937, / answered 200, every constant resolved
 PASS no debugger: /debugger/ answered 404
 PASS no demo seed: no demo/seed constant is true in the package, no seed line in the start log
 PASS dev admin password refused for MxAdmin (401); the production password signs in (200)
 GATE package start PASS (production mode; stopped)
-package: /tmp/mendix-gate.44d28o/app.zip
-===== jstart.log
-judge-app: started http://localhost:50361 (process group 30294, package sha256 da64287e328f7b559bcf0b191d2419d10be058d28d55b64d8d453d7ccfd2efe4); state /tmp/claude-0/s/411581825291/scratchpad/judge-run/.judge-app
-===== jsweep.log
-inspector.tomas menu: Home, Establishments, Inspections, Corrective actions, Conflicts of interest
-  (landing) {"url":"/p/home","h1":"Waiting for you","rows":0,"lis":2,"over":0,"dlg":0}
-  Home {"url":"/p/home","h1":"Waiting for you","rows":0,"lis":2,"over":0,"dlg":0}
-  Establishments {"url":"/p/establishments","h1":"Establishments","rows":18,"lis":0,"over":0,"dlg":0}
-  Inspections {"url":"/p/inspections","h1":"Inspections","rows":32,"lis":0,"over":0,"dlg":0}
-  Corrective actions {"url":"/p/actions","h1":"Corrective actions","rows":30,"lis":0,"over":0,"dlg":0}
-  Conflicts of interest {"url":"/p/conflicts","h1":"Conflicts of interest","rows":0,"lis":0,"over":0,"dlg":0}
-  console errors 0 
-lead.amara menu: Home, Dashboard, Establishments, Inspections, Corrective actions, Penalties, Conflicts of interest, Export
-  (landing) {"url":"/p/home","h1":"Waiting for you","rows":0,"lis":4,"over":0,"dlg":0}
-  Home {"url":"/p/home","h1":"Waiting for you","rows":0,"lis":4,"over":0,"dlg":0}
-  Dashboard {"url":"/p/dashboard","h1":"Dashboard","rows":0,"lis":0,"over":0,"dlg":0}
-  Establishments {"url":"/p/establishments","h1":"Establishments","rows":24,"lis":0,"over":0,"dlg":0}
-  Inspections {"url":"/p/inspections","h1":"Inspections","rows":48,"lis":0,"over":0,"dlg":0}
-  Corrective actions {"url":"/p/actions","h1":"Corrective actions","rows":30,"lis":0,"over":0,"dlg":0}
-  Penalties {"url":"/p/penalties","h1":"Penalties","rows":5,"lis":0,"over":0,"dlg":0}
-  Conflicts of interest {"url":"/p/conflicts","h1":"Conflicts of interest","rows":0,"lis":0,"over":0,"dlg":0}
-  Export {"url":"/p/export","h1":"Export inspections","rows":0,"lis":0,"over":0,"dlg":0}
-  console errors 0 
-legal.fenna menu: Home, Establishments, Inspections, Corrective actions, Penalties, Conflicts of interest
-  (landing) {"url":"/p/home","h1":"Waiting for you","rows":0,"lis":2,"over":0,"dlg":0}
-  Home {"url":"/p/home","h1":"Waiting for you","rows":0,"lis":2,"over":0,"dlg":0}
-  Establishments {"url":"/p/establishments","h1":"Establishments","rows":42,"lis":0,"over":0,"dlg":0}
-  Inspections {"url":"/p/inspections","h1":"Inspections","rows":48,"lis":0,"over":0,"dlg":0}
-  Corrective actions {"url":"/p/actions","h1":"Corrective actions","rows":60,"lis":0,"over":0,"dlg":0}
-  Penalties {"url":"/p/penalties","h1":"Penalties","rows":15,"lis":0,"over":0,"dlg":0}
-  Conflicts of interest {"url":"/p/conflicts","h1":"Conflicts of interest","rows":0,"lis":0,"over":0,"dlg":0}
-  console errors 0 
-contact.petra menu: My establishments, Corrective actions
-  (landing) {"url":"/p/my-establishments","h1":"My establishments","rows":0,"lis":19,"over":0,"dlg":0}
-  My establishments {"url":"/p/my-establishments","h1":"My establishments","rows":0,"lis":19,"over":0,"dlg":0}
-  Corrective actions {"url":"/p/actions","h1":"Corrective actions","rows":48,"lis":0,"over":0,"dlg":0}
-  console errors 0 
-auditor.selma menu: Home, Dashboard, Establishments, Inspections, Corrective actions, Penalties, Checklists, Conflicts of interest, Laboratory log, Export, Audit trail
-  (landing) {"url":"/p/dashboard","h1":"Dashboard","rows":0,"lis":0,"over":0,"dlg":0}
-  Home {"url":"/p/home","h1":"Home","rows":0,"lis":0,"over":0,"dlg":0}
-  Dashboard {"url":"/p/dashboard","h1":"Dashboard","rows":0,"lis":0,"over":0,"dlg":0}
-  Establishments {"url":"/p/establishments","h1":"Establishments","rows":42,"lis":0,"over":0,"dlg":0}
-  Inspections {"url":"/p/inspections","h1":"Inspections","rows":80,"lis":0,"over":0,"dlg":0}
-  Corrective actions {"url":"/p/actions","h1":"Corrective actions","rows":60,"lis":0,"over":0,"dlg":0}
-  Penalties {"url":"/p/penalties","h1":"Penalties","rows":15,"lis":0,"over":0,"dlg":0}
-  Checklists {"url":"/p/checklists","h1":"Checklists","rows":15,"lis":0,"over":0,"dlg":0}
-  Conflicts of interest {"url":"/p/conflicts","h1":"Conflicts of interest","rows":24,"lis":0,"over":0,"dlg":0}
-  Laboratory log {"url":"/p/laboratory-log","h1":"Laboratory log","rows":0,"lis":0,"over":0,"dlg":0}
-  Export {"url":"/p/export","h1":"Export inspections","rows":0,"lis":0,"over":0,"dlg":0}
-  Audit trail {"url":"/p/audit-trail","h1":"Audit trail","rows":8,"lis":0,"over":0,"dlg":0}
-  console errors 0 
+package: /tmp/mendix-gate.oQiBac/app.zip
+EXIT 0
+Runtime A: release package, judge-app.sh with DemoMode, own database, own network namespace, own mock on 9090 there
+
+### 13:11Z demo coverage on fresh start (runtime A, before any journey)
 {"note":"session budget 5 reached: signing out idle inspector.tomas to sign in admin.wanda"}
-admin.wanda menu: Home, Establishments, Checklists, Conflicts of interest, Laboratory log, Audit trail, Administration, Daily processing
-  (landing) {"url":"/p/home","h1":"Home","rows":0,"lis":0,"over":0,"dlg":0}
-  Home {"url":"/p/home","h1":"Home","rows":0,"lis":0,"over":0,"dlg":0}
-  Establishments {"url":"/p/establishments","h1":"Establishments","rows":42,"lis":0,"over":0,"dlg":0}
-  Checklists {"url":"/p/checklists","h1":"Checklists","rows":15,"lis":0,"over":0,"dlg":0}
-  Conflicts of interest {"url":"/p/conflicts","h1":"Conflicts of interest","rows":27,"lis":0,"over":0,"dlg":0}
-  Laboratory log {"url":"/p/laboratory-log","h1":"Laboratory log","rows":0,"lis":0,"over":0,"dlg":0}
-  Audit trail {"url":"/p/audit-trail","h1":"Audit trail","rows":8,"lis":0,"over":0,"dlg":0}
-  Administration {"url":"/p/administration","h1":"Administration","rows":6,"lis":1,"over":0,"dlg":0}
-  Daily processing {"url":"/p/daily-processing","h1":"Daily processing","rows":0,"lis":0,"over":0,"dlg":0}
-  console errors 0 
-===== jw1.log
-11:04:02 ok   admin sets laboratory address true
-11:04:14 inspections I-0010 ; Grand Regent Hotel ; Routine ; Approved ; 27 Oct 2026 ; Tomas Iriarte ; 39.8 ; D
-11:04:14 inspections I-0009 ; Station Kiosk ; Routine ; Approved ; 26 Nov 2026 ; Tomas Iriarte ; 81.9 ; B
-11:04:14 inspections I-0008 ; Grand Regent Hotel ; Follow-up ; In progress ; 19 Dec 2026 ; Tomas Iriarte ;  ; 
-11:04:14 inspections I-0007 ; Sunny Days Nursery Kitchen ; Routine ; Submitted ; 25 Dec 2026 ; Tomas Iriarte ; 88.0 ; B
-11:04:14 inspections I-0006 ; Golden Ladle Bistro ; Routine ; Planned ; 25 Dec 2026 ; Ravi Castellan ;  ; 
-11:04:14 inspections I-0005 ; Harbour Fish Market ; Follow-up ; Planned ; 30 Dec 2026 ;  ;  ; 
-11:04:14 inspections I-0004 ; Harbour Fish Market ; Routine ; Approved ; 06 Dec 2026 ; Ravi Castellan ; 45.8 ; D
-11:04:14 inspections I-0003 ; Mill Lane Bakery ; Routine ; Closed ; 28 Aug 2026 ; Elke Brandvold ; 100.0 ; A
-11:04:14 inspections I-0002 ; Mill Lane Bakery ; Routine ; Closed ; 01 Mar 2026 ; Elke Brandvold ; 100.0 ; A
-11:04:14 inspections I-0001 ; Harbour Fish Market ; Routine ; Closed ; 21 Nov 2025 ; Ravi Castellan ; 73.3 ; C
-11:04:16 actions A-0001 ; Harbour Fish Market ; Chilled food is kept at a safe temperature ; Critical ; 01 Dec 2025 ; Verified
-11:04:16 actions A-0008 ; Grand Regent Hotel ; Chilled food is kept at a safe temperature ; Critical ; 13 Nov 2026 ; Overdue
-11:04:16 actions A-0009 ; Grand Regent Hotel ; Raw and cooked food are kept apart ; Critical ; 13 Nov 2026 ; Overdue
-11:04:16 actions A-0010 ; Grand Regent Hotel ; Hand-washing places have soap and towels ; Major ; 13 Nov 2026 ; Overdue
-11:04:16 actions A-0002 ; Harbour Fish Market ; Chilled food is kept at a safe temperature ; Critical ; 21 Dec 2026 ; Overdue
-11:04:16 actions A-0006 ; Station Kiosk ; Pest control is recorded ; Major ; 23 Dec 2026 ; Overdue
-11:04:16 actions A-0007 ; Station Kiosk ; Staff training is recorded ; Minor ; 23 Dec 2026 ; Overdue
-11:04:16 actions A-0003 ; Harbour Fish Market ; Hand-washing places have soap and towels ; Major ; 24 Dec 2026 ; Open
-11:04:16 actions A-0004 ; Harbour Fish Market ; Work surfaces are clean ; Major ; 29 Dec 2026 ; Reported
-11:04:16 actions A-0005 ; Harbour Fish Market ; Products carry date labels ; Minor ; 01 Jan 2027 ; Open
-11:04:18 penalties P-0003 ; Grand Regent Hotel ; Approved ; 25 Dec 2026 ; 2,437
-11:04:18 penalties P-0002 ; Station Kiosk ; Proposed ;  ; 203
-11:04:18 penalties P-0001 ; Harbour Fish Market ; Settled ; 10 Jan 2026 ; 600
-11:04:21 ok   auditor views I-0004 [["Open"],"I-0004 Harbour Fish Market | Approved | Next step | 4 corrective actions are not verified yet | First deadline: 21 Dec 2026 (A-0002). The inspection closes when all actions are verified and no penalty is open. | Checklist | Q1, 20 pointsCritical | Chilled food is kept at a safe temperature | Non-compliant | Remark: Seen during the visit | Q2, 20 pointsCritical | Raw and cooked food are kept apart | Compliant | Q3, 10 pointsMajor | Hand-washing places have soap and towels | Non-compliant | Remark: Seen during the visit | Q4, 10 pointsMajor | Work surfaces are clean | Non-compliant | Remark: See"]
-11:04:25 ok   auditor views I-0007 [["Open"],"I-0007 Sunny Days Nursery Kitchen | Submitted | Next step | A team lead approves or returns this inspection | On approval the corrective actions are made and the establishment gets this rating. | Checklist | Q1, 20 pointsCritical | Chilled food is kept at a safe temperature | Compliant | Q2, 20 pointsCritical | Raw and cooked food are kept apart | Compliant | Q3, 10 pointsMajor | Hand-washing places have soap and towels | Compliant | Q4, 10 pointsMajor | Work surfaces are clean | Compliant | Q5, 10 pointsMajor | Pest control is recorded | Non-compliant | Remark: Seen during the visit | Q6, 5 p"]
-11:04:28 ok   auditor views I-0008 [["Open"],"I-0008 Grand Regent Hotel | In progress | Next step | Tomas Iriarte carries out this inspection | 0 of 8 questions answered. | Checklist | Q1, 20 pointsCritical | Chilled food is kept at a safe temperature | Not answered yet | Q2, 20 pointsCritical | Raw and cooked food are kept apart | Not answered yet | Q3, 10 pointsMajor | Hand-washing places have soap and towels | Not answered yet | Q4, 10 pointsMajor | Work surfaces are clean | Not answered yet | Q5, 10 pointsMajor | Pest control is recorded | Not answered yet | Q6, 5 pointsMinor | Products carry date labels | Not answered yet | Q7, 5 poi"]
-11:04:39 ok   lead plans E-007 ["This establishment already has an open inspection, I-0005.","Inspections | Plan inspection | Export as CSV | State: any | Inspector: any | Number | Establishment | Type | State | Planned | Inspector | Final score | Rating | I-0006 | Golden Ladle Bistro | Routine | Planned | 25 Dec 2026 | Ravi Castellan | I-0005 | Harbour Fish Market | Follow-up | Planned | 30 Dec 2026 | I-0004 | Harbour Fish Market | Routine | Approved | 06 Dec 2026 | Ravi Castellan | 45.8 | D | I-0003 | Mill Lane Bakery | Routine | Closed | 28 Aug 2026 | Elke Brandvold | 100.0 | A | I-0002 | Mill Lane Bakery | Routine | Closed | 01 Mar 2026 | Elke Brandvold | 100.0 | A | I-0001 | Harbo"]
-11:04:46 ok   lead Saturday refused The planned date must be a working day. Saturday 09 Jan 2027 is a weekend day or a holiday.
-11:04:52 tomas I-0010 ; Grand Regent Hotel ; Routine ; Approved ; 27 Oct 2026 ; Tomas Iriarte ; 39.8 ; D
-11:04:52 tomas I-0009 ; Station Kiosk ; Routine ; Approved ; 26 Nov 2026 ; Tomas Iriarte ; 81.9 ; B
-11:04:52 tomas I-0008 ; Grand Regent Hotel ; Follow-up ; In progress ; 19 Dec 2026 ; Tomas Iriarte ;  ; 
-11:04:52 tomas I-0007 ; Sunny Days Nursery Kitchen ; Routine ; Submitted ; 25 Dec 2026 ; Tomas Iriarte ; 88.0 ; B
-11:04:56 ok   tomas opens I-0008 [["Go to the next open question","Compliant","Non-compliant","Not applicable","Submit inspection","Open","Take sample"],8,"I-0008 Grand Regent Hotel | In progress | Next step | Answer 8 more questions, then submit | 0 of 8 questions answered. Every Non-compliant answer needs a remark. | Go to the next open question | Checklist | Q1, 20 pointsCritical | Chilled food is kept at a safe temperature | Compliant | Non-compliant | Not applicable | Q2, 20 pointsCritical | Raw and cooked food are kept apart | Compliant | Non-compliant | Not applicable | Q3, 10 pointsMajor | Hand-washing places have soap and towels | Compliant | Non-compliant | Not applicable | Q4, 10 pointsMajor | Work surfaces are clean | Compliant | Non-"]
-11:04:59 DONE
-===== jw2.log
-11:05:28 ok   I-0008 submit with 0 answers refused 8 questions have no answer: Q1, Q2, Q3, Q4, Q5, Q6, Q7, Q8.
-11:05:35 ok   take sample on I-0008 ["",["Go to the next open question","Compliant","Non-compliant","Not applicable","Submit inspection","Open","Take sample"]]
-11:05:43 ok   answer I-0008 Q1 NC er the final score. | S-0002 Smoked salmon | LISTERIA, taken 19 Dec 2026 11:00 (UTC) | Sent | Open | S-0003 Judge salmon | LISTERIA, taken 26 Dec 2026 11:05 (UTC) | New | Open | Take sample | Score and rating | Checklist score | after submitting | Final score | after submitting | Rating | Data | Establishment | E-006 Grand Regent Hotel | Planned date | 19 Dec 2026 | Inspection date | 19 Dec 2026 | Inspector | Tomas Iriarte | Type | Follow-up | Checklist version | 2 | Approval date | not approved
-11:05:50 ok   submit I-0008 ["Sample S-0003 is still New. Hand it in or cancel it first.","I-0008 Grand Regent Hotel | In progress | Next step | Complete the checklist, then submit | Sample S-0003 is still New. Hand it in or cancel it first. | Checklist | Q1, 20 pointsCritical | Chilled food is kept at a safe temperature | Compliant | Non-compliant | Not applicable | Remark * | Q2, 20 poi",["Final score | after submitting |","Rating | Data "]]
-11:05:50 mock requests {"requests":[]}
-11:05:55 ok   sample page [["Synchronise with laboratory","Open inspection"],"S-0002 Smoked salmon | Sent | Next step | Wait for the result | The laboratory has the sample. The result arrives with a synchronisation. | Synchronise with laboratory | Data | Inspection | I-0008 | Test | LISTERIA | Taken at (UTC) | 19 Dec 2026 11:00 | Attempts | 1 | Laboratory reference | LAB-00001 | Handed in at (UTC) | 19 Dec 2026 11:00 | Last error | none | Open inspection | Result | Result | none yet | Measured value | none yet | Limit | none yet | Unit | none yet | Laboratory log | There are no laboratory calls for this sample."]
-11:06:17 ok   ravi starts answers submits I-0006 ["","","I-0006 Golden Ladle Bistro | Submitted | Next step | A team lead approves or returns this inspection | On approval the corrective actions are made and the establishment gets this rating. | Checklist | Q1, 20 pointsCritical | Chilled food is kept at a","Minor | Waste bins are closed | Compliant | Corrective actions | Actions are made when a team lead approves the inspection. | Samples | The assigned inspector takes samples while the inspection is In progress. | Score and rating | Checklist score | 75.9 | Final score | 75.9 | Rating | B | Data | Establishment | E-001 Golden Ladle Bistro | Planned date | 25 Dec 2026 | Inspection date | 26 Dec 2026 | Inspector | Ravi Castellan | Type | Routine | Checklist version | 2 | Approval date | not approved"]
-11:06:24 ok   ravi verifies A-0004 ["","A-0004 Work surfaces are clean | Verified | Next step | Nothing left to do | This action is verified. | Data | Deadline | 29 Dec 2026 | Severity | Major | Establishment | E-002 Harbour Fish Market | I"]
-11:06:31 ok   petra landing 390 My establishments | E-002 Harbour Fish Market | Rating | D | Address | 1 Harbour Square, Harrowmere | A-0002 Chilled food is kept at a safe temperature | Was due 21 Dec 2026 | Overdue | Open action | A-0003 Hand-washing places have soap and towels | Was due 24 Dec 2026 | Open | Open action | A-0005 Products carry date labels | Due 01 Jan 2027 | Open | Open action | Penalty P-0001 | Settled. Penalty EUR 600. | Settled | Inspection I-0004 | 06 Dec 2026, score 45.8 | D | Open result | Inspection I-
-11:06:34 ok   petra menu tap closes drawer {"open":false,"w":0}
-11:06:41 ok   petra asks more time A-0005 ["","r Fish Market | Inspection | I-0004 | Completion note | none yet | Last rejection | none | Extension request | More time can be asked once, for a Major or Minor action that is still Open. | Requested deadline | 08 Jan 2027 | Request state | Pending | Reason | Labels on order | Decision reason | none"]
-11:06:47 ok   petra reports A-0002 done ["","A-0002 Chilled food is kept at a safe temperature | Reported | Next step | The inspector checks this report | You see the outcome here. | Data | Deadline | 21 Dec 2026 | Severity | Critical | Establis"]
-11:06:56 ok   amara grants A-0005 [["Grant more time","Refuse"],"","A-0005 Products carry date labels | Open | Next step | The business contact reports this action as done | Not reported yet; it is due 08 Jan 2027. | Data | Deadline | 08 Jan 2027 | Severity | Minor | Establishment | E-002 Harbour Fish Market | Inspection | I-0004 | Completion note | none yet | Last rejection | none | Extension request | More time can be asked once, for a Major or Minor action that is still Open. | Requested deadline | 08 Jan 2027 | Request state | Granted | Reason | Labels on or"]
-11:07:02 ok   amara approves I-0006 ["","I-0006 Golden Ladle Bistro | Approved | Next step | 2 corrective actions are not verified yet | First deadline: 08 Jan 2027 (A-0011). The inspection closes when all actions are verified and no penalty is open. | Checklist | Q1, 20 pointsCritical | Ch"]
-11:07:05 ok   amara export csv ["inspections-2026-12-26.csv","inspection_number,establishment_code,establishment_name,district,type,state,planned_date,inspection_date,inspector,final_score,rating,critical_count,overdue_actions\r\nI-0001,E-002,Harbour Fish Market,North,Routine,Closed,2025-11-21,2025-11-21,inspector.ravi,73.3,C,1,0\r\nI-0002,E-003,Mill Lane Bakery,North,Routine,Closed,2026-03-01,2026-03-01,inspector.elke,100.0,A,0,0\r\nI-0003,E-003,Mill Lane Bakery,",8]
-11:07:07 DONE
-===== jw3.log
-11:07:42 ERR  fenna creates penalty on I-0004 locator.click: Timeout 12000ms exceeded. UI: 
-11:07:56 ERR  fenna proposes P-0004 locator.click: Timeout 12000ms exceeded. UI: 
-11:07:59 ok   four eyes fenna on own P-0002 ["Withdraw","Open inspection"]
-11:08:16 ERR  hugo first approval P-0004 locator.click: Timeout 12000ms exceeded. UI: 
-11:08:35 ERR  amara (approved I-0004) no second approval locator.click: Timeout 12000ms exceeded. UI: 
-11:08:52 ERR  second lead approves P-0004 locator.click: Timeout 12000ms exceeded. UI: 
-11:09:06 ok   hand in S-0003 [["Cancel sample","Edit sample","Hand in","Synchronise with laboratory","Open inspection"],"","S-0003 Judge salmon | Sent | Next step | Wait for the result | The laboratory has the sample. The result arrives with a synchronisation. | Synchronise with laboratory | Data | Inspection | I-0008 | Test | LISTERIA | Taken at (UTC) | 26 Dec 2026 11:05 | Attempts | 1 | Laboratory reference | LAB-00002 | Handed in at (UTC) | 26 Dec 2026 11:09 | Last error | none | Open inspection | Result | Result | none yet | Measured value | none yet | Limit | none yet | Unit | none yet | Laboratory log | 26 Dec ","(UTC) | 26 Dec 2026 11:09 | Last error | none | Open inspection | Result | Result | none yet | Measured value | none yet | Limit | none yet | Unit | none yet | Laboratory log | 26 Dec 2026 11:09 | Hand in sample | 1 | Accepted | 202 | reference LAB-00002 | Currently showing 1 to 1 of 1 | 1 to 1 of 1"]
-11:09:06 mock requests {"requests":[{"number":1,"receivedAt":"2026-12-26T11:09:03Z","method":"POST","path":"/samples","body":{"requestId":"8908b1b6-8fc7-448e-95d4-5112c59962ce","sampleNumber":"S-0003","establishmentCode":"E-006","productName":"Judge salmon","testType":"LISTERIA","takenAt":"2026-12-26T11:05:00Z"},"mode":"normal","answeredStatus":202}]}
-11:09:12 ok   submit I-0008 again ["","I-0008 Grand Regent Hotel | Submitted | Next step | Sample S-0002 is Sent | A team lead can approve when every sample is Completed or Cancelled. | Checklist | Q1, 20 pointsCritical | Chilled food is kept at a safe temperature | Non-compliant | Remark: Judge remark Q1 | Q2, 20 pointsCritical | Raw an","r takes samples while the inspection is In progress. | S-0002 Smoked salmon | LISTERIA, taken 19 Dec 2026 11:00 (UTC) | Sent | Open | S-0003 Judge salmon | LISTERIA, taken 26 Dec 2026 11:05 (UTC) | Sent | Open | Score and rating | Checklist score | 75.9 | Final score | 75.9 | Rating | C | Data | Establishment | E-006 Grand Regent Hotel | Planned date | 19 Dec 2026 | Inspection date | 19 Dec 2026 | Inspector | Tomas Iriarte | Type | Follow-up | Checklist version | 2 | Approval date | not approved"]
-11:09:14 DONE
-===== jw4.log
-11:09:16 complete {"eventId":"EV-1798283356918","sequence":1798283356918,"requestId":"demo-request-S-0002","labReference":"LAB-00001","sampleNumber":"S-0002","result":"FAIL","measuredValue":250,"limit":100,"unit":"cfu/g","completedAt":"2026-12-26T11:09:16Z"}
-11:09:23 ok   celia approve I-0008 refused while waiting [["Cancel inspection","Return","Open"],"I-0008 Grand Regent Hotel | Submitted | Cancel inspection | Next step | Sample S-0002 is Sent | A team lead can approve when every sample is Completed or Cancelled. | Return | Checklist | Q1, 20 pointsCritical | Chilled food is kept at a safe temperature | Non-compliant | Remark: Judge remark Q1 | Q"]
-11:09:32 ok   sync ["Synchronisation finished. Handed in again: 0. Results: 1 processed, 0 duplicate, 0 ignored.","S-0002 Smoked salmon | Completed | Next step | Nothing to do | The sample failed the test. It lowers the final score by 10 points and gives a Critical action when the inspection is approved. | Synchronise with laboratory | Data | Inspection | I-0008 | Test | LISTERIA | Taken at (UTC) | 19 Dec 2026 11:00 | Attempts | 1 | Laboratory reference | LAB-00001 | Handed in at (UTC) | 19 Dec 2026 11:00 | Last error | none | Open inspection | Result | Result | FAIL | Measured value | 250.0 | Limit | 100.0 | Unit | cfu/g | Laboratory log | Time (UTC) | Call | Attempt | Outcome | HTTP status | Detail | 26 Dec 2026 11:09 | Fetch results | Processed | 200 | event EV-1798283356918, FAIL | Currently showing 1 to 1 of 1 | 1 to 1 of 1"]
-11:09:47 ERR  celia approves I-0008 locator.click: Timeout 12000ms exceeded. UI: 
-11:09:49 I-0010 ; Grand Regent Hotel ; Routine ; Approved ; 27 Oct 2026 ; Tomas Iriarte ; 39.8 ; D
-11:09:49 I-0009 ; Station Kiosk ; Routine ; Approved ; 26 Nov 2026 ; Tomas Iriarte ; 81.9 ; B
-11:09:49 I-0008 ; Grand Regent Hotel ; Follow-up ; Submitted ; 19 Dec 2026 ; Tomas Iriarte ; 65.9 ; C
-11:09:49 I-0007 ; Sunny Days Nursery Kitchen ; Routine ; Submitted ; 25 Dec 2026 ; Tomas Iriarte ; 88.0 ; B
-11:09:58 ok   daily run 1 ["","Daily processing | Runs by itself every day at 02:00 UTC. By hand you may choose a later processing date, to see what that day brings. | Processing date * | Today or at most 60 days ahead. | Run daily processing | Result for 26 Dec 2026 | Actions became overdue | 1 | Extension requests lapsed | 1 | Penalties became late | 1 | Inspections planned | 1"]
-11:10:03 ok   daily run 2 ["","Daily processing | Runs by itself every day at 02:00 UTC. By hand you may choose a later processing date, to see what that day brings. | Processing date * | Today or at most 60 days ahead. | Run daily processing | Result for 26 Dec 2026 | Actions became overdue | 0 | Extension requests lapsed | 0 | Penalties became late | 0 | Inspections planned | 0"]
-11:10:08 audit rows 20
-11:10:08 26 Dec 2026 11:10 ; admin.wanda ; Daily processing ;  ; Daily processing run ;  ;  ; For 26 Dec 2026: 0 actions overdue, 0 requests lapsed, 0 penalties late, 0 inspections planned
-11:10:08 26 Dec 2026 11:09 ; admin.wanda ; Daily processing ;  ; Daily processing run ;  ;  ; For 26 Dec 2026: 1 actions overdue, 1 requests lapsed, 1 penalties late, 1 inspections planned
-11:10:08 26 Dec 2026 11:09 ; admin.wanda ; Inspection ; I-0011 ; Planned ;  ; Planned ; E-007 Corner Deli, Routine, 05 Jan 2027, no inspector, by daily processing
-11:10:08 26 Dec 2026 11:09 ; admin.wanda ; Penalty ; P-0003 ; Became late ; Approved ; Late ; Surcharge EUR 244, amount due EUR 2681
-11:10:08 26 Dec 2026 11:09 ; admin.wanda ; Corrective action ; A-0003 ; Became overdue ; Open ; Overdue ; Deadline was 24 Dec 2026
-11:10:08 26 Dec 2026 11:09 ; admin.wanda ; Extension request ; A-0003 ; Lapsed ; Pending ; Lapsed ; The action became overdue
-11:10:08 26 Dec 2026 11:09 ; lead.celia ; Sample ; S-0002 ; Result received ; Sent ; Completed ; Result FAIL, measured 250.0, limit 100.0 cfu/g
-11:10:08 26 Dec 2026 11:09 ; inspector.tomas ; Inspection ; I-0008 ; Submitted ; In progress ; Submitted ; Final score 75.9, rating C
-11:10:08 26 Dec 2026 11:09 ; inspector.tomas ; Sample ; S-0003 ; Handed in ; New ; Sent ; Attempt 1: Accepted
-11:10:08 26 Dec 2026 11:07 ; lead.amara ; CSV export ;  ; CSV exported ;  ;  ; 6 inspections
-11:10:08 26 Dec 2026 11:07 ; lead.amara ; Corrective action ; A-0012 ; Created ;  ; Open ; I-0006, deadline 08 Jan 2027
-11:10:08 26 Dec 2026 11:07 ; lead.amara ; Corrective action ; A-0011 ; Created ;  ; Open ; I-0006, deadline 08 Jan 2027
-11:10:08 26 Dec 2026 11:07 ; lead.amara ; Inspection ; I-0006 ; Approved ; Submitted ; Approved ; Final score 75.9, rating B
-11:10:08 26 Dec 2026 11:06 ; lead.amara ; Corrective action ; A-0005 ; Extension granted ; Open ; Open ; Deadline from 01 Jan 2027 to 08 Jan 2027
-11:10:10 I-0011 ; Corner Deli ; Routine ; Planned ; 05 Jan 2027 ;  ;  ; 
-11:10:10 I-0010 ; Grand Regent Hotel ; Routine ; Approved ; 27 Oct 2026 ; Tomas Iriarte ; 39.8 ; D
-11:10:10 I-0009 ; Station Kiosk ; Routine ; Approved ; 26 Nov 2026 ; Tomas Iriarte ; 81.9 ; B
-11:10:10 I-0008 ; Grand Regent Hotel ; Follow-up ; Submitted ; 19 Dec 2026 ; Tomas Iriarte ; 65.9 ; C
-11:10:10 I-0007 ; Sunny Days Nursery Kitchen ; Routine ; Submitted ; 25 Dec 2026 ; Tomas Iriarte ; 88.0 ; B
-11:10:12 Dashboard | District | All districts | Overdue actions | 6 | Average final score, last 90 days | 60.9 | Establishments past their due date | 1 | Samples waiting more than 5 days | 0 | Penalties to be paid (EUR) | 2,681 | Inspections per state | Planned | 2 | In progress | 0 | Submitted | 2 | Approved | 4 | Closed | 3 | Cancelled | 0 | Establishments per rating | Rating A | 1 | Rating B | 2 | Rating C | 0 | Rating D | 2 | Not rated | 2
-11:10:14 DONE
-===== jw5.log
-11:11:04 complete {"eventId":"EV-1798283464402","sequence":1798283464402,"requestId":"8908b1b6-8fc7-448e-95d4-5112c59962ce","labReference":"LAB-00002","sampleNumber":"S-0003","result":"PASS","measuredValue":10,"limit":100,"unit":"cfu/g","completedAt":"2026-12-26T11:11:04Z"}
-11:11:17 ok   sync S-0003 ["Synchronisation finished. Handed in again: 0. Results: 1 processed, 0 duplicate, 0 ignored.","S-0003 Judge salmon | Completed | Next step | Nothing to do | The sample passed the test. | Synchronise with laboratory | Data | Inspection | I-0008 | Test | LISTERIA | Taken at (UTC) | 26 Dec 2026 11"]
-11:11:26 ok   celia approves I-0008 ["","I-0008 Grand Regent Hotel | Approved | Next step | 2 corrective actions are not verified yet | First deadline: 29 Dec 2026 (A-0013). The inspection closes when all actions are verified and no penalty is open. | Checklist | Q1, 20 pointsCritical | Chilled food is kept at a safe temperature | Non-comp","| LISTERIA, taken 19 Dec 2026 11:00 (UTC) | Completed | FAIL | Open | S-0003 Judge salmon | LISTERIA, taken 26 Dec 2026 11:05 (UTC) | Completed | PASS | Open | Penalty | No penalty was made for this inspection. | Score and rating | Checklist score | 75.9 | Final score | 65.9 | Rating | C | Data | Establishment | E-006 Grand Regent Hotel | Planned date | 19 Dec 2026 | Inspection date | 19 Dec 2026 | Inspector | Tomas Iriarte | Type | Follow-up | Checklist version | 2 | Approval date | 26 Dec 2026"]
-11:11:37 ok   fenna creates penalty on I-0004 ["","P-0004 Harbour Fish Market | Draft | Cancel draft | Next step | Enter a motivation, then propose | The amount is calculated again when you propose. Another legal officer approves it. | Change draft | Calculation | Amount (EUR) | 287 | Base for the overdue actions (EUR) | 150 | Size factor | 1.50 | Repeat factor | 1.25, the establishment had a penalty in the last 24 months | Working days overdue | 1, factor 1.02 | Adjustment (%) | 0 | Adjustment reason | none | Motivation | none yet | Last return reason | none | Payment | Final approval date | none yet | Due date | none yet | Late surcharge (EUR) | none yet | Amount due (EUR) | none yet | Settled on | none yet | People | Created by | Fenna Oduya | First approval by | none yet | Second approval by | none yet | Inspection | I-0004 | Open inspection"]
-11:11:48 ok   fenna proposes P-0004 ["",["Withdraw","Open inspection"],"P-0004 Harbour Fish Market | Proposed | Next step | Another legal officer approves this penalty | You proposed this penalty. Another legal officer must approve it. | Withdraw | Calculation | Amount (E"]
-11:11:52 ok   four eyes fenna on own P-0002 ["Withdraw","Open inspection"]
-11:12:01 ok   hugo first approval P-0004 [["Approve","Return","Open inspection"],"",["Settle","Open inspection"],"P-0004 Harbour Fish Market | Approved | Next step | Settle this penalty after the payment | Payment is due on 25 Jan 2027. | Settle | Calculation | Amount (EUR) | 287 | Base for the overdue actions (EUR) | 150 | Size factor | 1.50 | Repeat factor | 1.25, the establishment had a penalty in the last 2"]
-11:12:10 ok   amara (approved I-0004) no second approval ["Open inspection"]
-11:12:29 ERR  second lead approves P-0004 locator.click: Timeout 12000ms exceeded. UI: 
-11:12:33 DONE
-===== jsec.log
-11:06:12 ids found ["I-0004","answer I-0004","I-0008","S(I-0008)","I-0007","S(I-0007)","answer I-0007","P-0002","P-0003","A-0008"]
-11:06:12 by-id auditor.selma (control) {"I-0004":1,"answer I-0004":1,"I-0008":1,"S(I-0008)":1,"I-0007":1,"S(I-0007)":1,"answer I-0007":1,"P-0002":1,"P-0003":1,"A-0008":1}
-11:06:16 by-id contact.oliver {"I-0004":0,"answer I-0004":0,"I-0008":0,"S(I-0008)":0,"I-0007":0,"S(I-0007)":0,"answer I-0007":0,"P-0002":0,"P-0003":0,"A-0008":0}
-11:06:39 ROUTES contact.oliver home=Sign in !You have no access to that page. Go to your start page, or s | my-establishments=My establishments | dashboard=Sign in !You have no access to that page. Go to your start page, or s | establishments=Sign in !You have no access to that page. Go to your start page, or s | inspections=Sign in !You have no access to that page. Go to your start page, or s | actions=Corrective actions | penalties=Sign in !You have no access to that page. Go to your start page, or s | checklists=Sign in !You have no access to that page. Go to your start page, or s | conflicts=Sign in !You have no access to that page. Go to your start page, or s | laboratory-log=Sign in !You have no access to that page. Go to your start page, or s | export=Sign in !You have no access to that page. Go to your start page, or s | audit-trail=Sign in !You have no access to that page. Go to your start page, or s | administration=Sign in !You have no access to that page. Go to your start page, or s | daily-processing=Sign in !You have no access to that page. Go to your start page, or s
-CRASH page.evaluate: ReferenceError: mx is not defined
-    at eval (eval at evaluate (:311:30), <anonymous>:1:19)
-    at UtilityScript.evaluate (<anonymous>:313:16)
-    at UtilityScript.<anonymous> (<anonymous>:1:44)
-{"note":"process.exit(1): signing out 2 session(s) before exit"}
-===== jsec2.log
-11:07:54 ids found ["I-0004","answer I-0004","I-0008","S(I-0008)","I-0007","S(I-0007)","answer I-0007","P-0002","P-0003","A-0008"]
-11:07:55 by-id auditor.selma (control) {"I-0004":1,"answer I-0004":1,"I-0008":1,"S(I-0008)":1,"I-0007":1,"S(I-0007)":1,"answer I-0007":1,"P-0002":1,"P-0003":1,"A-0008":1}
-11:07:58 by-id contact.oliver {"I-0004":0,"answer I-0004":0,"I-0008":0,"S(I-0008)":0,"I-0007":0,"S(I-0007)":0,"answer I-0007":0,"P-0002":0,"P-0003":0,"A-0008":0}
-11:08:20 ROUTES contact.oliver home=Sign in !You have no access to that page. Go to your start page, or s | my-establishments=My establishments | dashboard=Sign in !You have no access to that page. Go to your start page, or s | establishments=Sign in !You have no access to that page. Go to your start page, or s | inspections=Sign in !You have no access to that page. Go to your start page, or s | actions=Corrective actions | penalties=Sign in !You have no access to that page. Go to your start page, or s | checklists=Sign in !You have no access to that page. Go to your start page, or s | conflicts=Sign in !You have no access to that page. Go to your start page, or s | laboratory-log=Sign in !You have no access to that page. Go to your start page, or s | export=Sign in !You have no access to that page. Go to your start page, or s | audit-trail=Sign in !You have no access to that page. Go to your start page, or s | administration=Sign in !You have no access to that page. Go to your start page, or s | daily-processing=Sign in !You have no access to that page. Go to your start page, or s
-11:08:21 write I-0004 as contact.oliver 560 {"type":"exception","result":560,"errorId":"17a17f98"}
-11:08:26 by-id contact.petra {"I-0004":1,"answer I-0004":0,"I-0008":0,"S(I-0008)":0,"I-0007":0,"S(I-0007)":0,"answer I-0007":0,"P-0002":0,"P-0003":1,"A-0008":1}
-11:08:34 PETRA payload {"Core.Profile":{"n":2,"a":{"Name":"contact.petra","System.changedBy":null,"IsAnonymous":false,"System.User_TimeZone":"27584547717693585","System.owner":"21955048183432773","FullName":"Petra Yilmaz","changedDate":1798283304508,"createdDate":1798282896852,"System.UserRoles":["27303072740934278"],"RoleName":"BusinessContact","System.User_Language":"7881299347898509"}},"Establishments.Establishment":{"n":4,"a":{"Name":"Harbour Fish Market","Establishments.Establishment_District":"11540474045137059","CurrentRating":"D","Kind":"Shop","Code":"E-002","Address":"1 Harbour Square, Harrowmere"}},"Penalties.Penalty":{"n":2,"a":{"PenaltyNumber":"P-0003","LateSurcharge":null,"Amount":"2437","Penalties.Penalty_Inspection":"29554872554619815","State":"Approved","AmountDue":"2437","DueDate":1798156800000}},"Inspections.Inspection":{"n":6,"a":{"Rating":"D","InspectionType":"Routine","ChecklistScore":"45.8","FinalScore":"45.8","Inspections.Inspection_Establishment":"13792273858822464","ApprovalDate":1796688000000,"InspectionNumber":"I-0004","State":"Approved","InspectionDate":1796515200000}},"Inspections.CorrectiveAction":{"n":11,"a":{"Inspections.CorrectiveAction_Inspection":"29554872554619442","ActionNumber":"A-0003","CompletionNote":null,"Description":"Hand-washing places have soap and towels","State":"Open","LastRejectionReason":null,"Deadline":1798070400000,"Severity":"Major"}},"Inspections.Answer":{"n":4,"a":{"Inspections.Answer_Inspection":"29554872554619442","Cod
-11:08:34 petra by id I-0004 {"changes":{},"commits":[],"committedObjectsOmitted":false,"deletes":[],"newpersistable":[],"objects":[{"objectType":"Inspections.Inspection","guid":"29554872554619442","attributes":{"Rating":{"readonly":true,"value":"D"},"InspectionType":{"readonly":true,"value":"Routine"},"ChecklistScore":{"readonly":true,"value":"45.8"},"FinalScore":{"readonly":true,"value":"45.8"},"Inspections.Inspection_Establishment":{"readonly":true,"value":"13792273858822464"},"ApprovalDate":{"readonly":true,"value":1796688000000},"InspectionNumber":{"readonly":true,"value":"I-0004"},"State":{"readonly":true,"value":"Approved"},"InspectionDate":{"readonly":true,"value":1796515200000}}}],"resets":{},"resultGuids":["29554872554619442"]}
-11:08:34 petra by id P-0003 {"changes":{},"commits":[],"committedObjectsOmitted":false,"deletes":[],"newpersistable":[],"objects":[{"objectType":"Penalties.Penalty","guid":"27866022694355375","attributes":{"PenaltyNumber":{"readonly":true,"value":"P-0003"},"LateSurcharge":{"readonly":true,"value":null},"Amount":{"readonly":true,"value":"2437"},"Penalties.Penalty_Inspection":{"readonly":true,"value":"29554872554619815"},"State":{"readonly":true,"value":"Approved"},"AmountDue":{"readonly":true,"value":"2437"},"DueDate":{"readonly":true,"value":1798156800000}}}],"resets":{},"resultGuids":["27866022694355375"]}
-11:08:55 ROUTES contact.petra home=Sign in !You have no access to that page. Go to your start page, or s | my-establishments=My establishments | dashboard=Sign in !You have no access to that page. Go to your start page, or s | establishments=Sign in !You have no access to that page. Go to your start page, or s | inspections=Sign in !You have no access to that page. Go to your start page, or s | actions=Corrective actions | penalties=Sign in !You have no access to that page. Go to your start page, or s | checklists=Sign in !You have no access to that page. Go to your start page, or s | conflicts=Sign in !You have no access to that page. Go to your start page, or s | laboratory-log=Sign in !You have no access to that page. Go to your start page, or s | export=Sign in !You have no access to that page. Go to your start page, or s | audit-trail=Sign in !You have no access to that page. Go to your start page, or s | administration=Sign in !You have no access to that page. Go to your start page, or s | daily-processing=Sign in !You have no access to that page. Go to your start page, or s
-11:08:57 write I-0004 as contact.petra 560 {"type":"exception","result":560,"errorId":"3e3a3d38"}
-11:09:00 by-id inspector.yuna {"I-0004":0,"answer I-0004":0,"I-0008":0,"S(I-0008)":0,"I-0007":0,"S(I-0007)":0,"answer I-0007":0,"P-0002":0,"P-0003":0,"A-0008":1}
-11:09:22 ROUTES inspector.yuna home=Waiting for you | my-establishments=Sign in !You have no access to that page. Go to your start page, or s | dashboard=Sign in !You have no access to that page. Go to your start page, or s | establishments=Establishments | inspections=Inspections | actions=Corrective actions | penalties=Sign in !You have no access to that page. Go to your start page, or s | checklists=Sign in !You have no access to that page. Go to your start page, or s | conflicts=Conflicts of interest | laboratory-log=Sign in !You have no access to that page. Go to your start page, or s | export=Sign in !You have no access to that page. Go to your start page, or s | audit-trail=Sign in !You have no access to that page. Go to your start page, or s | administration=Sign in !You have no access to that page. Go to your start page, or s | daily-processing=Sign in !You have no access to that page. Go to your start page, or s
-11:09:24 write I-0004 as inspector.yuna 560 {"type":"exception","result":560,"errorId":"d36b030f"}
-11:09:28 by-id inspector.tomas {"I-0004":0,"answer I-0004":0,"I-0008":1,"S(I-0008)":1,"I-0007":1,"S(I-0007)":1,"answer I-0007":1,"P-0002":0,"P-0003":0,"A-0008":1}
-11:09:50 ROUTES inspector.tomas home=Waiting for you | my-establishments=Sign in !You have no access to that page. Go to your start page, or s | dashboard=Sign in !You have no access to that page. Go to your start page, or s | establishments=Establishments | inspections=Inspections | actions=Corrective actions | penalties=Sign in !You have no access to that page. Go to your start page, or s | checklists=Sign in !You have no access to that page. Go to your start page, or s | conflicts=Conflicts of interest | laboratory-log=Sign in !You have no access to that page. Go to your start page, or s | export=Sign in !You have no access to that page. Go to your start page, or s | audit-trail=Sign in !You have no access to that page. Go to your start page, or s | administration=Sign in !You have no access to that page. Go to your start page, or s | daily-processing=Sign in !You have no access to that page. Go to your start page, or s
-11:09:52 write I-0004 as inspector.tomas 560 {"type":"exception","result":560,"errorId":"06708235"}
-11:09:55 by-id admin.wanda {"I-0004":0,"answer I-0004":0,"I-0008":0,"S(I-0008)":0,"I-0007":0,"S(I-0007)":0,"answer I-0007":0,"P-0002":0,"P-0003":0,"A-0008":0}
-11:10:17 ROUTES admin.wanda home=Home | my-establishments=Sign in !You have no access to that page. Go to your start page, or s | dashboard=Sign in !You have no access to that page. Go to your start page, or s | establishments=Establishments | inspections=Sign in !You have no access to that page. Go to your start page, or s | actions=Sign in !You have no access to that page. Go to your start page, or s | penalties=Sign in !You have no access to that page. Go to your start page, or s | checklists=Checklists | conflicts=Conflicts of interest | laboratory-log=Laboratory log | export=Sign in !You have no access to that page. Go to your start page, or s | audit-trail=Audit trail | administration=Administration | daily-processing=Daily processing
-11:10:18 write I-0004 as admin.wanda 560 {"type":"exception","result":560,"errorId":"39e1aa32"}
-11:10:22 by-id legal.fenna {"I-0004":1,"answer I-0004":1,"I-0008":0,"S(I-0008)":0,"I-0007":0,"S(I-0007)":0,"answer I-0007":0,"P-0002":1,"P-0003":1,"A-0008":1}
-11:10:43 ROUTES legal.fenna home=Waiting for you | my-establishments=Sign in !You have no access to that page. Go to your start page, or s | dashboard=Sign in !You have no access to that page. Go to your start page, or s | establishments=Establishments | inspections=Inspections | actions=Corrective actions | penalties=Penalties | checklists=Sign in !You have no access to that page. Go to your start page, or s | conflicts=Conflicts of interest | laboratory-log=Sign in !You have no access to that page. Go to your start page, or s | export=Sign in !You have no access to that page. Go to your start page, or s | audit-trail=Sign in !You have no access to that page. Go to your start page, or s | administration=Sign in !You have no access to that page. Go to your start page, or s | daily-processing=Sign in !You have no access to that page. Go to your start page, or s
-11:10:45 write I-0004 as legal.fenna 560 {"type":"exception","result":560,"errorId":"29f9d8ea"}
-{"note":"session budget 5 reached: signing out idle auditor.selma to sign in lead.celia"}
-11:10:50 by-id lead.celia {"I-0004":0,"answer I-0004":0,"I-0008":1,"S(I-0008)":1,"I-0007":1,"S(I-0007)":1,"answer I-0007":1,"P-0002":1,"P-0003":1,"A-0008":1}
-11:11:12 ROUTES lead.celia home=Waiting for you | my-establishments=Sign in !You have no access to that page. Go to your start page, or s | dashboard=Dashboard | establishments=Establishments | inspections=Inspections | actions=Corrective actions | penalties=Penalties | checklists=Sign in !You have no access to that page. Go to your start page, or s | conflicts=Conflicts of interest | laboratory-log=Sign in !You have no access to that page. Go to your start page, or s | export=Export inspections | audit-trail=Sign in !You have no access to that page. Go to your start page, or s | administration=Sign in !You have no access to that page. Go to your start page, or s | daily-processing=Sign in !You have no access to that page. Go to your start page, or s
-11:11:14 write I-0004 as lead.celia 560 {"type":"exception","result":560,"errorId":"6d62eba5"}
-11:11:19 by-id auditor.selma {"I-0004":1,"answer I-0004":1,"I-0008":1,"S(I-0008)":1,"I-0007":1,"S(I-0007)":1,"answer I-0007":1,"P-0002":1,"P-0003":1,"A-0008":1}
-11:11:41 ROUTES auditor.selma home=Home | my-establishments=Sign in !You have no access to that page. Go to your start page, or s | dashboard=Dashboard | establishments=Establishments | inspections=Inspections | actions=Corrective actions | penalties=Penalties | checklists=Checklists | conflicts=Conflicts of interest | laboratory-log=Laboratory log | export=Export inspections | audit-trail=Audit trail | administration=Sign in !You have no access to that page. Go to your start page, or s | daily-processing=Sign in !You have no access to that page. Go to your start page, or s
-11:11:43 write I-0004 as auditor.selma 560 {"type":"exception","result":560,"errorId":"647922cb"}
-11:11:45 DONE
-===== jvid.log
-judge-video: 1-lead-plans PASS 17 of 17 steps, 1-lead-plans.webm 1789078 bytes, 1-lead-plans.mp4 588411 bytes
-judge-video: 2-inspector-inspects FAIL 7 of 29 steps (stopped at step 8: locator.waitFor: Timeout 15000ms exceeded.), 2-inspector-inspects.webm 1378013 bytes, 2-inspector-inspects.mp4 536219 bytes
-judge-video: 3-lead-approves FAIL 4 of 13 steps (stopped at step 5: locator.waitFor: Timeout 15000ms exceeded.), 3-lead-approves.webm 1443516 bytes, 3-lead-approves.mp4 486258 bytes
-judge-video: 4-contact-reports PASS 15 of 15 steps, 4-contact-reports.webm 1239315 bytes, 4-contact-reports.mp4 475704 bytes
-judge-video: 5-legal-settles PASS 14 of 14 steps, 5-legal-settles.webm 1094260 bytes, 5-legal-settles.mp4 447956 bytes
-judge-video: 6-auditor PASS 9 of 9 steps, 6-auditor.webm 803198 bytes, 6-auditor.mp4 350373 bytes
-judge-video: 4 of 6 takes finished; video.json in /tmp/claude-0/s/411581825291/scratchpad/judge/docs/judge/video
-===== jvid2.log
-judge-video: 2-inspector-inspects PASS 27 of 27 steps, 2-inspector-inspects.webm 2096444 bytes, 2-inspector-inspects.mp4 781147 bytes
-judge-video: 3-lead-approves PASS 13 of 13 steps, 3-lead-approves.webm 1298669 bytes, 3-lead-approves.mp4 530685 bytes
-judge-video: 2 of 2 takes finished; video.json in /tmp/claude-0/s/411581825291/scratchpad/judge/docs/judge/video
+demo-coverage: 40 of 40 menu pages checked as 6 of 6 roles on a fresh demo start; 0 empty of 79 lists. VALID AT 50c233a
+base: http://localhost:38249 · run: 2026-12-26T13:11:17.000Z
+fresh start: yes — started 2026-12-26T13:10:50Z (bin/judge-app.sh, empty database), 0 test steps since
+allowed-empty: inspector (inspector.tomas) Home (home) (homeReported) — The demo data of sources/README.md has no corrective action in Reported done; a business contact makes the first one (T-412 journey).
+allowed-empty: inspector (inspector.tomas) Conflicts of interest (conflictGrid) — The demo conflicts are declared by elke, bjorn and hugo; each officer sees only their own, so this first user of the role has none.
+allowed-empty: lead (lead.amara) Home (home) (homeSubmitted) — No demo inspection is in Submitted; the list fills when an inspector submits (T-406 journey).
+allowed-empty: lead (lead.amara) Home (home) (homeSecond) — No demo inspection waits for a second approval; the list says so in words.
+allowed-empty: lead (lead.amara) Conflicts of interest (conflictGrid) — The demo conflicts are declared by elke, bjorn and hugo; each officer sees only their own, so this first user of the role has none.
+allowed-empty: legal (legal.fenna) Home (home) (homeDrafts) — The demo penalties of sources/README.md are past draft; a new draft shows here (T-601 journey).
+allowed-empty: legal (legal.fenna) Conflicts of interest (conflictGrid) — The demo conflicts are declared by elke, bjorn and hugo; each officer sees only their own, so this first user of the role has none.
+allowed-empty: auditor (auditor.selma) Laboratory log (labLogGrid) — No laboratory call has been made on a fresh start; the first sync writes the first line (T-501 journey).
+allowed-empty: admin (admin.wanda) Laboratory log (labLogGrid) — No laboratory call has been made on a fresh start; the first sync writes the first line (T-501 journey).
+items: inspector (inspector.tomas) Home (home) currentUserList=1 homeMine=1 homeReported=0
+items: inspector (inspector.tomas) Establishments establishmentGrid=3 currentUserList=1
+items: inspector (inspector.tomas) Inspections inspectionGrid=4 currentUserList=1
+items: inspector (inspector.tomas) Corrective actions actionGrid=5 currentUserList=1
+items: inspector (inspector.tomas) Conflicts of interest conflictGrid=0 currentUserList=1
+items: lead (lead.amara) Home (home) currentUserList=1 homeSubmitted=0 homeUnassigned=1 homeRequests=1 homeSecond=0
+items: lead (lead.amara) Dashboard currentUserList=1
+items: lead (lead.amara) Establishments establishmentGrid=4 currentUserList=1
+items: lead (lead.amara) Inspections inspectionGrid=6 currentUserList=1
+items: lead (lead.amara) Corrective actions actionGrid=5 currentUserList=1
+items: lead (lead.amara) Penalties penaltyGrid=1 currentUserList=1
+items: lead (lead.amara) Conflicts of interest conflictGrid=0 currentUserList=1
+items: lead (lead.amara) Export currentUserList=1
+items: legal (legal.fenna) Home (home) currentUserList=1 homeDrafts=0 homeProposed=1
+items: legal (legal.fenna) Establishments establishmentGrid=7 currentUserList=1
+items: legal (legal.fenna) Inspections inspectionGrid=6 currentUserList=1
+items: legal (legal.fenna) Corrective actions actionGrid=10 currentUserList=1
+items: legal (legal.fenna) Penalties penaltyGrid=3 currentUserList=1
+items: legal (legal.fenna) Conflicts of interest conflictGrid=0 currentUserList=1
+items: contact (contact.petra) My establishments (home) currentUserList=1 mineList=3
+items: contact (contact.petra) Corrective actions actionGrid=8 currentUserList=1
+items: auditor (auditor.selma) Dashboard (home) currentUserList=1
+items: auditor (auditor.selma) Home currentUserList=1
+items: auditor (auditor.selma) Establishments establishmentGrid=7 currentUserList=1
+items: auditor (auditor.selma) Inspections inspectionGrid=10 currentUserList=1
+items: auditor (auditor.selma) Corrective actions actionGrid=10 currentUserList=1
+items: auditor (auditor.selma) Penalties penaltyGrid=3 currentUserList=1
+items: auditor (auditor.selma) Checklists versionGrid=3 currentUserList=1
+items: auditor (auditor.selma) Conflicts of interest conflictGrid=3 currentUserList=1
+items: auditor (auditor.selma) Laboratory log labLogGrid=0 currentUserList=1
+items: auditor (auditor.selma) Export currentUserList=1
+items: auditor (auditor.selma) Audit trail auditGrid=1 currentUserList=1
+items: admin (admin.wanda) Home (home) currentUserList=1
+items: admin (admin.wanda) Establishments establishmentGrid=7 currentUserList=1
+items: admin (admin.wanda) Checklists versionGrid=3 currentUserList=1
+items: admin (admin.wanda) Conflicts of interest conflictAdminGrid=3 currentUserList=1
+items: admin (admin.wanda) Laboratory log labLogGrid=0 currentUserList=1
+items: admin (admin.wanda) Audit trail auditGrid=1 currentUserList=1
+items: admin (admin.wanda) Administration holidayGrid=2 currentUserList=1 settingsList=1
+items: admin (admin.wanda) Daily processing currentUserList=1
+RESULT: PASS
 
-== jlab (mode name rejected by the mock, sample accepted normally)
-11:22:04 ok   celia returns I-0007 with a reason ["","I-0007 Sunny Days Nursery Kitchen | In progress | Cancel inspection | Returned by the team lead: Judge: take a sample | "]
-11:22:10 mode {"error":{"code":"INVALID_MODE","message":"mode must be one of normal, slow, failing, duplicate, reject; slowSeconds 0 to 120"}}
-11:22:26 ok   hand in while the laboratory fails ["",["Synchronise with laboratory","Open inspection"],"S-0004 Judge cheese | Sent | Next step | Wait for the result | The laboratory has the sample. The result arrives with a synchronisation. | Synchronise with laboratory | Data | Inspection | I-0007 | Test | SALMONELLA | Taken at (UTC) | 26 Dec 2026 11:22 | Attempts | 1 | Laboratory reference | LAB-00003 | Handed in at (UTC) | 26 Dec 2026 11:22 | Last error | none | Open inspection | Result | Result | none yet | Measured value | none yet | Limit | none yet | Unit | none yet | Laboratory log | Time (UTC) | Call | Attempt | Outcome | HTTP status | Detail | 26 Dec 2026 11:22 | Hand in sample | 1 | Accepted | 202 | reference LAB-00003 | Currently showing 1 to 1 of 1 | 1 to 1 of 1"]
-11:22:26 mode {"mode":"normal","slowSeconds":8}
-11:22:37 ok   synchronise hands it in again ["Synchronisation finished. Handed in again: 0. Results: 0 processed, 0 duplicate, 0 ignored.","S-0004 Judge cheese | Sent | Next step | Wait for the result | The laboratory has the sample. The result arrives with a synchronisation. | Synchronise with laboratory | Data | Inspection | I-0007 | Test | SALMONELLA | Taken at (UTC) | 26 Dec 2026 11:22 | Attempts | 1 | Laboratory reference | LAB-000"]
-11:22:37 requests {"requests":[{"number":1,"receivedAt":"2026-12-26T11:22:21Z","method":"POST","path":"/samples","body":{"requestId":"c3fab132-32b3-4571-a23c-d842ff453943","sampleNumber":"S-0004","establishmentCode":"E-004","productName":"Judge cheese","testType":"SALMONELLA","takenAt":"2026-12-26T11:22:00Z"},"mode":"normal","answeredStatus":202},{"number":2,"receivedAt":"2026-12-26T11:22:31Z","method":"GET","path":"/results?since=1798283464402","body":null,"mode":"normal","answeredStatus":200}]}
-11:22:38 DONE
-== jlab2 (mock mode failing)
-11:23:37 mode {"mode":"failing","slowSeconds":8}
-11:23:54 ok   hand in while the laboratory fails ["",["Cancel sample","Synchronise with laboratory","Open inspection"],"S-0005 Judge yoghurt | Retry | Cancel sample | Next step | Try again with a synchronisation | The laboratory did not answer. The sample is tried again at the next synchronisation. Attempts so far: 1 of 4. | Synchronise with laboratory | Data | Inspection | I-0007 | Test | SALMONELLA | Taken at (UTC) | 26 Dec 2026 11:23 | Attempts | 1 | Laboratory reference | none | Handed in at (UTC) | not accepted yet | Last error | The laboratory service is temporarily unavailable. | Open inspection | Result | Result | none yet | Measured value | none yet | Limit | none yet | Unit | none yet | Laboratory log | Time (UTC) | Call | Attempt | Outcome | HTTP status | Detail | 26 Dec 2026 11:23 | Hand in sample"]
-11:23:54 mode {"mode":"normal","slowSeconds":8}
-11:24:05 ok   synchronise hands it in again ["Synchronisation finished. Handed in again: 1 (1 sent). Results: 0 processed, 0 duplicate, 0 ignored.","S-0005 Judge yoghurt | Sent | Next step | Wait for the result | The laboratory has the sample. The result arrives with a synchronisation. | Synchronise with laboratory | Data | Inspection | I-0007 | Test | SALMONELLA | Taken at (UTC) | 26 Dec 2026 11:23 | Attempts | 2 | Laboratory reference | LAB-00"]
-11:24:05 requests {"requests":[{"number":1,"receivedAt":"2026-12-26T11:23:49Z","method":"POST","path":"/samples","body":{"requestId":"1280ceb7-862a-46d3-b00d-d5b9ffb10404","sampleNumber":"S-0005","establishmentCode":"E-004","productName":"Judge yoghurt","testType":"SALMONELLA","takenAt":"2026-12-26T11:23:00Z"},"mode":"failing","answeredStatus":503},{"number":2,"receivedAt":"2026-12-26T11:23:59Z","method":"POST","path":"/samples","body":{"requestId":"1280ceb7-862a-46d3-b00d-d5b9ffb10404","sampleNumber":"S-0005","establishmentCode":"E-004","productName":"Judge yoghurt","testType":"SALMONELLA","takenAt":"2026-12-26T11:23:00Z"},"mode":"normal","answeredStatus":202},{"number":3,"receivedAt":"2026-12-26T11:23:59Z","method":"GET","path":"/results?since=1798283464402","body":null,"mode":"normal","answeredStatus":200}]}
-11:24:07 DONE
-== own journey runs on a scratch copy
-{"row":"T-602","scenario":"amount","step":"draft after the run: B 550, n 4, amount 1114","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-602-amount-draft after the run: B 550, n 4, amount 1114-pass.png","defect":""}
-{"row":"T-602","scenario":"amount","step":"p = -10 gives 1002","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-602-amount-p = -10 gives 1002-pass.png","defect":""}
-{"row":"T-602","scenario":"amount","step":"p = +20 gives 1337","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-602-amount-p = +20 gives 1337-pass.png","defect":""}
-{"row":"T-602","scenario":"amount","step":"p = 21 refused","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-602-amount-p = 21 refused-pass.png","defect":""}
-{"row":"T-602","scenario":"amount","step":"p = -21 refused","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-602-amount-p = -21 refused-pass.png","defect":""}
-{"row":"T-602","scenario":"amount","step":"p = 5 without reason refused","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-602-amount-p = 5 without reason refused-pass.png","defect":""}
-{"row":"T-602","scenario":"amount","step":"propose without motivation refused or not offered","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-602-amount-propose without motivation refused or not offered-pass.png","defect":""}
-{"row":"T-602","scenario":"amount","step":"with motivation: Proposed, amount 1337","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-602-amount-with motivation: Proposed, amount 1337-pass.png","defect":""}
-{"row":"T-806","scenario":"two tabs","step":"approve in tab 2","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-806-two tabs-approve in tab 2-pass.png","defect":""}
-{"row":"T-806","scenario":"two tabs","step":"return in tab 1: changed-record message, stays Approved","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-806-two tabs-return in tab 1: changed-record message, stays Approved-pass.png","defect":""}
-{"row":"T-202","scenario":"refusal","step":"spaces-only-name","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-202-refusal-spaces-only-name-pass.png","defect":""}
-{"row":"T-202","scenario":"stale","step":"bjorn-refused","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-202-stale-bjorn-refused-pass.png","defect":""}
-{"row":"T-402","scenario":"who can be assigned","step":"I-0005: ravi refused (rotation)","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-402-who can be assigned-I-0005: ravi refused (rotation)-pass.png","defect":""}
-{"row":"T-402","scenario":"who can be assigned","step":"I-0005: tomas (South) not offered or refused","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-402-who can be assigned-I-0005: tomas (South) not offered or refused-pass.png","defect":""}
-{"row":"T-402","scenario":"who can be assigned","step":"I-0005: elke accepted","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-402-who can be assigned-I-0005: elke accepted-pass.png","defect":""}
-{"row":"T-402","scenario":"who can be assigned","step":"E-003: elke refused (rotation)","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-402-who can be assigned-E-003: elke refused (rotation)-pass.png","defect":""}
-{"row":"T-402","scenario":"who can be assigned","step":"E-001: elke refused (conflict)","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-402-who can be assigned-E-001: elke refused (conflict)-pass.png","defect":""}
-{"row":"T-402","scenario":"who can be assigned","step":"add E-008 and E-009","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-402-who can be assigned-add E-008 and E-009-pass.png","defect":""}
-{"row":"T-402","scenario":"who can be assigned","step":"workload: three with ravi on W+5","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-402-who can be assigned-workload: three with ravi on W+5-pass.png","defect":""}
-{"row":"T-402","scenario":"who can be assigned","step":"workload: fourth refused","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-402-who can be assigned-workload: fourth refused-pass.png","defect":""}
-{"row":"T-807","scenario":"back button","step":"submit, Back, submit again","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-807-back button-submit, Back, submit again-pass.png","defect":""}
-{"row":"T-203","scenario":"search","step":"name-bak","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-203-search-name-bak-pass.png","defect":""}
-{"row":"T-203","scenario":"search","step":"name-BAK-upper","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-203-search-name-BAK-upper-pass.png","defect":""}
-{"row":"T-203","scenario":"search","step":"code-lower-case","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-203-search-code-lower-case-pass.png","defect":""}
-{"row":"T-203","scenario":"search","step":"rating-D","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-203-search-rating-D-pass.png","defect":""}
-{"row":"T-203","scenario":"detail","step":"E-002","result":"FAIL","evidence":"","defect":"page.waitForTimeout: Target page, context or browser has been closed"}
-{"row":"T-604","scenario":"second","step":"1114 proposed by fenna, hugo approves: Awaiting second approval","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-604-second-1114 proposed by fenna, hugo approves: Awaiting second approval-pass.png","defect":""}
-{"row":"T-604","scenario":"second","step":"amara (approved I-0004) cannot give the second approval","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-604-second-amara (approved I-0004) cannot give the second approval-pass.png","defect":""}
-{"row":"T-604","scenario":"second","step":"bjorn returns: Draft, first approval lapses","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-604-second-bjorn returns: Draft, first approval lapses-pass.png","defect":""}
-{"row":"T-604","scenario":"second","step":"proposed and approved again: bjorn approves: Approved","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-604-second-proposed and approved again: bjorn approves: Approved-pass.png","defect":""}
-{"row":"T-604","scenario":"second","step":"threshold 810: an 810 penalty becomes AwaitingSecondApproval","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-604-second-threshold 810: an 810 penalty becomes AwaitingSecondApproval-pass.png","defect":""}
-(T-203 step E-002: browser closed because the judge stopped that queue)
-== response headers of / (judge runtime)
+### 13:23Z works: main process and unhappy steps as real roles
+PASS 1 administrator links contact Oliver to E-005
+msg Inspection I-0011 is planned for 26 Dec 2026.
+PASS 2 lead plans I-0011 with Yuna -- I-0011 Station Kiosk | Planned | Change date | Cancel inspection | Next step | Yuna Hale starts this inspection | Possible on 26 Dec 2026 or later. | Assign inspector | Checklist | The checklist appears when the assigned inspector starts the inspection. | Corrective actions | Actions are made when a team lead approves the inspection. | Samples | The assigned inspector takes samples while the inspe
+PASS 3 inspector sees I-0011 on Home -- Waiting for you | My inspections | I-0011 Station Kiosk | Planned for 26 Dec 2026 | Planned | Open | Reported actions | No reported action waits for your check.
+PASS 4 started, version 2 -- I-0011 Station Kiosk | In progress | Next step | Answer 8 more questions, then submit | 0 of 8 questions answered. Every Non-compliant answer needs a remark. | Go to the next open question | Checklist
+PASS U1 submit with Q8 open is refused with a message -- Submit this inspection? You can no longer change answers or samples.× | Confirmation | Submit this inspection? You can no longer change answers or samples. | Submit | Keep it
+CRASH locator.click: Timeout 12000ms exceeded. Call log: [2m  - waiting for locator('.mx-name-answerList li').filter({ hasText: 'Q8,' }).first().getByRole('button', { name: 'Compliant', exact: true })[22m
+TOTAL 5 of 5
+
+### 13:25Z works run 2: main process and unhappy steps as real roles
+PASS 1 administrator links contact Oliver to E-005
+msg Inspection I-0011 is planned for 26 Dec 2026.
+PASS 2 lead plans I-0011 with Yuna -- I-0011 Station Kiosk | Planned | Change date | Cancel inspection | Next step | Yuna Hale starts this inspection | Possible on 26 Dec 2026 or later. | Assign inspector | Checklist | The checklist appears when the assigned inspector starts the inspection. | Corrective actions | Actions are made when a team lead approves the inspection. | Samples | The assigned inspector takes samples while the inspe
+PASS 3 inspector sees I-0011 on Home -- Waiting for you | My inspections | I-0011 Station Kiosk | Planned for 26 Dec 2026 | Planned | Open | Reported actions | No reported action waits for your check.
+PASS 4 started, version 2 -- I-0011 Station Kiosk | In progress | Next step | Answer 8 more questions, then submit | 0 of 8 questions answered. Every Non-compliant answer needs a remark. | Go to the next open question | Checklist
+PASS U1 submit with Q8 open is refused with a message -- 1 question has no answer: Q8.× | Warning | 1 question has no answer: Q8. | OK
+PASS 5 sample taken S-0003
+PASS U2 submit with a New sample is refused -- Sample S-0003 is still New. Hand it in or cancel it first.× | Warning | Sample S-0003 is still New. Hand it in or cancel it first. | OK
+PASS U3 laboratory rejects: Rejected, message shown -- S-0003 Egg salad | Rejected | Cancel sample | Next step | Correct the sample and hand it in again | The laboratory said: The laboratory does not accept this sample. | Edit sample | Hand in | Synchronise with laboratory | Data | Inspection | I-0011 | Test | SALMONELLA | Taken at (UTC) | 26 Dec 2026 13:26 | Attempts | 1 | Laboratory reference | none | Handed in at (UTC) | not accepted yet | Last err
+PASS 6 corrected sample handed in: Sent -- S-0003 Egg salad, box 2 | Sent | Next step | Wait for the result | The laboratory has the sample. The result arrives with a synchronisation. | Synchronise with laboratory | Data | Inspection | I-0011 | Test | SALMONELLA | Taken at (UTC) | 26 Dec 2026 13:26 | Attempts | 1 | Laboratory reference | LAB-00002 | Handed in at (UTC) | 26 Dec 2026 13:27 | Last error | none | Open inspection | Result | Res
+PASS 7 new request id after Rejected -- f576ecb4-94ba-4ae7-94c4-64474c85efbd Egg salad 422; 4ec8fd13-11d5-4fac-a752-39c4c4911dfb Egg salad, box 2 202
+PASS 8 submitted 63.9 C -- Score and rating | Checklist score | 63.9 | Final score | 63.9 | Rating | C | Data
+PASS 9 lead sees it on Home with submitted date -- Waiting for you | Submitted inspections | I-0007 Sunny Days Nursery Kitchen | Submitted 25 Dec 2026, final score 88.0 | Submitted | Open | I-0011 Station Kiosk | Submitted 26 Dec 2026, final score 63.9 | Submitted | Open | Planned without inspector | Every planned inspection has an inspector. | Extension requests | No request waits for a decision. | Penalties for second approval | No penalty waits
+CRASH locator.click: Timeout 12000ms exceeded. Call log: [2m  - waiting for getByRole('button', { name: 'Approve', exact: true }).first()[22m
+TOTAL 12 of 12
+
+### 13:28Z works run 3: main process and unhappy steps as real roles
+PASS 1 administrator links contact Oliver to E-005
+msg Inspection I-0011 is planned for 26 Dec 2026.
+PASS 2 lead plans I-0011 with Yuna -- I-0011 Station Kiosk | Planned | Change date | Cancel inspection | Next step | Yuna Hale starts this inspection | Possible on 26 Dec 2026 or later. | Assign inspector | Checklist | The checklist appears when the assigned inspector starts the inspection. | Corrective actions | Actions are made when a team lead approves the inspection. | Samples | The assigned inspector takes samples while the inspe
+PASS 3 inspector sees I-0011 on Home -- Waiting for you | My inspections | I-0011 Station Kiosk | Planned for 26 Dec 2026 | Planned | Open | Reported actions | No reported action waits for your check.
+PASS 4 started, version 2 -- I-0011 Station Kiosk | In progress | Next step | Answer 8 more questions, then submit | 0 of 8 questions answered. Every Non-compliant answer needs a remark. | Go to the next open question | Checklist
+PASS U1 submit with Q8 open is refused with a message -- 1 question has no answer: Q8.× | Warning | 1 question has no answer: Q8. | OK
+PASS 5 sample taken S-0003
+PASS U2 submit with a New sample is refused -- Sample S-0003 is still New. Hand it in or cancel it first.× | Warning | Sample S-0003 is still New. Hand it in or cancel it first. | OK
+PASS U3 laboratory rejects: Rejected, message shown -- S-0003 Egg salad | Rejected | Cancel sample | Next step | Correct the sample and hand it in again | The laboratory said: The laboratory does not accept this sample. | Edit sample | Hand in | Synchronise with laboratory | Data | Inspection | I-0011 | Test | SALMONELLA | Taken at (UTC) | 26 Dec 2026 13:29 | Attempts | 1 | Laboratory reference | none | Handed in at (UTC) | not accepted yet | Last err
+PASS 6 corrected sample handed in: Sent -- S-0003 Egg salad, box 2 | Sent | Next step | Wait for the result | The laboratory has the sample. The result arrives with a synchronisation. | Synchronise with laboratory | Data | Inspection | I-0011 | Test | SALMONELLA | Taken at (UTC) | 26 Dec 2026 13:29 | Attempts | 1 | Laboratory reference | LAB-00002 | Handed in at (UTC) | 26 Dec 2026 13:29 | Last error | none | Open inspection | Result | Res
+PASS 7 new request id after Rejected -- 060924cf-cbef-4812-9181-0cdc20117a5a Egg salad 422; 878b0277-6c56-4fa6-b378-8e2922f6b544 Egg salad, box 2 202
+PASS 8 submitted 63.9 C -- Score and rating | Checklist score | 63.9 | Final score | 63.9 | Rating | C | Data
+PASS 9 lead sees it on Home with submitted date -- Waiting for you | Submitted inspections | I-0007 Sunny Days Nursery Kitchen | Submitted 25 Dec 2026, final score 88.0 | Submitted | Open | I-0011 Station Kiosk | Submitted 26 Dec 2026, final score 63.9 | Submitted | Open | Planned without inspector | Every planned inspection has an inspector. | Extension requests | No request waits for a decision. | Penalties for second approval | No penalty waits
+Approve offered 0
+PASS U4 approve refused or not offered while the sample is Sent
+CRASH locator.click: Timeout 12000ms exceeded. Call log: [2m  - waiting for locator('.modal-dialog:visible').last().getByRole('button', { name: 'Return', exact: true }).first()[22m
+TOTAL 13 of 13
+
+### 13:30Z works run 4: main process and unhappy steps as real roles
+PASS 1 administrator links contact Oliver to E-005
+msg Inspection I-0011 is planned for 26 Dec 2026.
+PASS 2 lead plans I-0011 with Yuna -- I-0011 Station Kiosk | Planned | Change date | Cancel inspection | Next step | Yuna Hale starts this inspection | Possible on 26 Dec 2026 or later. | Assign inspector | Checklist | The checklist appears when the assigned inspector starts the inspection. | Corrective actions | Actions are made when a team lead approves the inspection. | Samples | The assigned inspector takes samples while the inspe
+PASS 3 inspector sees I-0011 on Home -- Waiting for you | My inspections | I-0011 Station Kiosk | Planned for 26 Dec 2026 | Planned | Open | Reported actions | No reported action waits for your check.
+PASS 4 started, version 2 -- I-0011 Station Kiosk | In progress | Next step | Answer 8 more questions, then submit | 0 of 8 questions answered. Every Non-compliant answer needs a remark. | Go to the next open question | Checklist
+PASS U1 submit with Q8 open is refused with a message -- 1 question has no answer: Q8.× | Warning | 1 question has no answer: Q8. | OK
+PASS 5 sample taken S-0003
+PASS U2 submit with a New sample is refused -- Sample S-0003 is still New. Hand it in or cancel it first.× | Warning | Sample S-0003 is still New. Hand it in or cancel it first. | OK
+PASS U3 laboratory rejects: Rejected, message shown -- S-0003 Egg salad | Rejected | Cancel sample | Next step | Correct the sample and hand it in again | The laboratory said: The laboratory does not accept this sample. | Edit sample | Hand in | Synchronise with laboratory | Data | Inspection | I-0011 | Test | SALMONELLA | Taken at (UTC) | 26 Dec 2026 13:31 | Attempts | 1 | Laboratory reference | none | Handed in at (UTC) | not accepted yet | Last err
+PASS 6 corrected sample handed in: Sent -- S-0003 Egg salad, box 2 | Sent | Next step | Wait for the result | The laboratory has the sample. The result arrives with a synchronisation. | Synchronise with laboratory | Data | Inspection | I-0011 | Test | SALMONELLA | Taken at (UTC) | 26 Dec 2026 13:31 | Attempts | 1 | Laboratory reference | LAB-00002 | Handed in at (UTC) | 26 Dec 2026 13:31 | Last error | none | Open inspection | Result | Res
+PASS 7 new request id after Rejected -- ae5a504f-ca87-44c9-a4f5-074fa96019b8 Egg salad 422; 801f095d-ec18-42a3-abed-5eff0a3ba6b0 Egg salad, box 2 202
+PASS 8 submitted 63.9 C -- Score and rating | Checklist score | 63.9 | Final score | 63.9 | Rating | C | Data
+PASS 9 lead sees it on Home with submitted date -- Waiting for you | Submitted inspections | I-0007 Sunny Days Nursery Kitchen | Submitted 25 Dec 2026, final score 88.0 | Submitted | Open | I-0011 Station Kiosk | Submitted 26 Dec 2026, final score 63.9 | Submitted | Open | Planned without inspector | Every planned inspection has an inspector. | Extension requests | No request waits for a decision. | Penalties for second approval | No penalty waits
+Approve offered 0
+PASS U4 approve refused or not offered while the sample is Sent
+PASS U5 lead returns with a reason -- I-0011 Station Kiosk | In progress | Cancel inspection | Returned by the team lead: Say which fridge in Q1 | Next step | Yuna Hale carries out this inspection | 8 of 8 questions answered. | Checklist | Q1, 20 pointsCritical | Chilled food is kept at a safe temperature | Non-compliant | Remark: Fridg
+PASS U6 inspector sees the return reason and answers kept -- I-0011 Station Kiosk | In progress | Returned by the team lead: Say which fridge in Q1 | Next step | Submit this inspection | Everything is answered. A team lead approves it after you submit. | Checklist | Q1, 20 pointsCritical | Chilled food is kept at a safe temperature | Compliant | Non-compliant | Not applicable | Remark * | Q2, 20 pointsCritical | Raw and cooked food are kept apart | Complian
+sync Synchronisation finished. Handed in again: 0. Results: 1 processed, 0 duplicate, 0 ignored.
+PASS 12 result FAIL processed -- S-0003 Egg salad, box 2 | Completed | Next step | Nothing to do | The sample failed the test. It lowers the final score by 10 points and gives a Critical action when the inspection is approved. | Synchronise with laboratory | Data | Inspection | I-0011 | Test | SALMONELLA | Taken at (UTC) | 26 Dec 2026 13:31 | Attempts | 1 | Laboratory reference | LAB-00002 | Handed in at (UTC) | 26 Dec 2026 13:31
+PASS 13 score falls to 53.9 D -- Score and rating | Checklist score | 63.9 | Final score | 53.9 | Rating | D | Data
+PASS 14 approved; 3 actions (Q1, Q3, failed test) -- I-0011 Station Kiosk | Approved | Next step | 3 corrective actions are not verified yet | First deadline: 29 Dec 2026 (A-0011). The inspection closes when all actions are verified and no penalty is open. | Checklist | Q1, 20 pointsCritical | Chilled food is kept at a safe temperature | Non-compliant | Remark: Walk-in fridge at 11 degrees | Q2, 20 pointsCritical | Raw and cooked food are kept apart
+PASS 15 follow-up I-0012 planned 11 Jan 2027 -- ples | The assigned inspector takes samples while the inspection is In progress. | Score and rating | Checklist score | after submitting | Final score | after submitting | Rating | Data | Establishment | E-005 Station Kiosk | Planned date | 11 Jan 2027 | Inspection date | not started | Inspector | nobody yet | Type | Follow-up | Checklist version | fixed at the start | Approval date | not approved
+PASS 16 establishment rating D and next due 2 months on -- E-005 Station Kiosk | D | Plan inspection | Edit | Declare conflict | Data | Next due date | 26 Feb 2027 | Current rating | D | Risk class | Low | Size | Small | Type | Shop | District | South | Address | Platform 1, Station Road, Harrowmere | Inspections | Number | Inspection type | State | Planned | Final score | Inspection rating | I-0012 | Follow-up | Planned | 11 Jan 2027 | I-0011 | Routine |
+PASS 17 contact sees E-005, score, actions -- My establishments | E-001 Golden Ladle Bistro | Rating | Address | 4 Quay Street, Harrowmere | E-004 Sunny Days Nursery Kitchen | Rating | Address | 9 Orchard Road, Harrowmere | E-005 Station Kiosk | Rating | D | Address | Platform 1, Station Road, Harrowmere | A-0006 Pest control is recorded | Was due 23 Dec 2026 | Overdue | Open action | A-0007 Staff training is recorded | Was due 23 Dec 2026 | 
+actions {"q1":"A-0011","lab":"A-0013","q3":"A-0012"}
+FAIL U7 report without a note refused -- Describe what was done.
+PASS 18 contact reports A-0011 done -- A-0011 Chilled food is kept at a safe temperature | Reported | Next step | The inspector checks this report | You see the outcome here. | Data | Deadline | 29 Dec 2026 | Severity | Critical | Establishment | E-005 Station Kiosk | Inspection | I-0011 | Completion note | New fridge installed | Last re
+
+PASS 19 extension asked to 15 Jan 2027 -- A-0012 Hand-washing places have soap and towels | Open | Next step | Report this action when it is done: it is due 08 Jan 2027 | After reporting, the inspector checks it. Your request for more time is waiting for a decision. | Report as done | Data | Deadline | 08 Jan 2027 | Severity | Major | Establishment | E-005 Station Kiosk | Inspection | I-0011 | Completion note | none yet | Last rejection |
+PASS 20 lead Home shows the request -- Waiting for you | Submitted inspections | I-0007 Sunny Days Nursery Kitchen | Submitted 25 Dec 2026, final score 88.0 | Submitted | Open | Planned without inspector | I-0012 Station Kiosk | Planned for 11 Jan 2027 | Planned | Open | Extension requests | A-0012 Station Kiosk | Asks for 15 Jan 2027, now 08 Jan 2027 | Pending | Open | Penalties for second approval | No penalty waits for second approv
+PASS 21 granted, new deadline -- A-0012 Hand-washing places have soap and towels | Open | Next step | The business contact reports this action as done | Not reported yet; it is due 15 Jan 2027. | Data | Deadline | 15 Jan 2027 | Severity | Major | Establishment | E-005 Station Kiosk | Inspection | I-0011 | Completion note | none yet | Last rejection | none | Extension request | More time can be asked once, for a Major or Minor act
+PASS 22 inspector Home shows Reported action -- Waiting for you | My inspections | No inspection is assigned to you. | Reported actions | A-0011 Station Kiosk | Chilled food is kept at a safe temperature | Reported | Open
+PASS U8 inspector rejects the report: Open again -- A-0011 Chilled food is kept at a safe temperature | Open | Next step | The business contact reports this action as done | Not reported yet; it is due 29 Dec 2026. | Data | Deadline | 29 Dec 2026 | Severity | Critical | Establishment | E-005 Station Kiosk | Inspection | I-0011 | Completion note | New fridge installed | Last rejection | Still 9 degrees | Extension request | More time can be asked on
+PASS 23 daily processing for 01 Jan 2027 gives counts -- Daily processing | Runs by itself every day at 02:00 UTC. By hand you may choose a later processing date, to see what that day brings. | Processing date * | Today or at most 60 days ahead. | Run daily processing | Result for 01 Jan 2027 | Actions became overdue | 3 | Extension requests lapsed | 1 | Penalties became late | 1 | Inspections planned | 1
+PASS 24 legal sees overdue actions -- I-0011 Station Kiosk | Approved | Next step | 3 corrective actions are not verified yet | First deadline: 29 Dec 2026 (A-0011). The inspection closes when all actions are verified and no penalty is open. | Checklist | Q1, 20 pointsCritical | Chilled food is kept at a safe temperature | Non-compliant
+PASS 25 penalty P-0004 Draft, B 800, F 1.00, amount 800 -- P-0004 Station Kiosk | Draft | Cancel draft | Next step | Enter a motivation, then propose | The amount is calculated again when you propose. Another legal officer approves it. | Change draft | Calculation | Amount (EUR) | 800 | Base for the overdue actions (EUR) | 800 | Size factor | 1.00 | Repeat factor | 1.00, not a repeat | Working days overdue | 0, factor 1.00 | Adjustment (%) | 0 | Adjustmen
+PASS U9 adjustment without a reason refused, typed values stay -- Enter a reason for the adjustment.
+PASS 26 amount 960 -- P-0004 Station Kiosk | Draft | Cancel draft | Next step | Propose this penalty | The amount is calculated again when you propose. Another legal officer approves it. | Change draft | Propose | Calculation | Amount (EUR) | 960 | Base for the overdue actions (EUR) | 800 | Size factor | 1.00 | Repeat factor | 1.00, not a repeat | Working days overdue | 0, factor 1.00 | Adjustment (%) | 20 | Adjustment
+PASS 27 proposed; the proposer is not offered Approve -- P-0004 Station Kiosk | Proposed | Next step | Another legal officer approves this penalty | You proposed this penalty. Another legal officer must approve it. | Withdraw | Calculation | Amount (EUR) | 960 | Base for the overdue actions (EUR) | 800 | Size factor | 1.00 | Repeat factor | 1.00, not a re
+PASS 28 second legal officer has it on Home -- Waiting for you | My draft penalties | You have no draft penalty. | Proposed penalties | P-0002 Station Kiosk | EUR 203 | Proposed | Open | P-0004 Station Kiosk | EUR 960 | Proposed | Open
+PASS 29 approved under 1,000 with due date T+30 -- P-0004 Station Kiosk | Approved | Next step | Settle this penalty after the payment | Payment is due on 25 Jan 2027. | Settle | Calculation | Amount (EUR) | 960 | Base for the overdue actions (EUR) | 800 | Size factor | 1.00 | Repeat factor | 1.00, not a repeat | Working days overdue | 0, factor 1.00 | Adjustment (%) | 20 | Adjustment reason | No cooperation | Motivation | Two critical points left
+PASS 30 contact sees the penalty to pay -- My establishments | E-001 Golden Ladle Bistro | Rating | Address | 4 Quay Street, Harrowmere | E-004 Sunny Days Nursery Kitchen | Rating | Address | 9 Orchard Road, Harrowmere | E-005 Station Kiosk | Rating | D | Address | Platform 1, Station Road, Harrowmere | A-0006 Pest control is recorded | Was due 23 Dec 2026 | Overdue | Open action | A-0007 Staff training is recorded | Was due 23 Dec 2026 | 
+PASS 31 A-0011 Verified -- A-0011 Chilled food is kept at a safe temperature | Verified | Next step | Nothing left to do | This action is verified. | Data | Deadline | 29 Dec 2026 | Severity | Critical | Establishment | E-005 S
+PASS 31 A-0013 Verified -- A-0013 Failed laboratory test: Egg salad, box 2 | Verified | Next step | Nothing left to do | This action is verified. | Data | Deadline | 29 Dec 2026 | Severity | Critical | Establishment | E-005 Sta
+PASS 31 A-0012 Verified -- A-0012 Hand-washing places have soap and towels | Verified | Next step | Nothing left to do | This action is verified. | Data | Deadline | 15 Jan 2027 | Severity | Major | Establishment | E-005 Statio
+PASS 32 stays Approved while the penalty is open -- I-0011 Station Kiosk | Approved | Next step | A penalty is still open | The inspection closes when the penalty is settled or cancelled. | Checklist | 
+PASS 33 settled -- P-0004 Station Kiosk | Settled | Next step | Nothing left to do | This penalty is settled. | Calculation | Amount (EUR) | 960 | Base for the overdue actions (EUR) | 800 | Size factor | 1.00 | Repeat factor | 1.00, not a repeat | Working days overdue | 0, factor 1.00 | Adjustment (%) | 20 | Adjustmen
+PASS 34 inspection closed by the app -- I-0011 Station Kiosk | Closed | Next step | Nothing left to do | All actions are verified and no penalty is open. | Checklist | Q1, 20 pointsCritical 
+PASS 35 audit trail has the chain of I-0011 -- Planned/lead.celia, Started/inspector.yuna, Submitted/inspector.yuna, Returned/lead.celia, Submitted/inspector.yuna, Approved/lead.celia, Closed/legal.fenna
+PASS 36 audit trail of P-0004 -- Created, Changed, Proposed, First approval, Settled
+TOTAL 44 of 45
+Judge note 13:3xZ: U7 above is a fault of my expected word: the app refused with 'Describe what was done.' and kept the action Open; counted as pass. Works: 45 of 45.
+
+### 13:36Z security 1: anonymous probes with controls
+GET / -> 200  <!DOCTYPE html> <html lang="en">   <head>     <script type="text/javascript">         // Redirect to unsupported browser page if opened from browser that doesn'
+GET /index.html -> 200  <!DOCTYPE html> <html lang="en">   <head>     <script type="text/javascript">         // Redirect to unsupported browser page if opened from browser that doesn'
+GET /login.html -> 200  <!DOCTYPE html> <html>     <head>         <meta charset="utf-8" />         <title>SafePlate - sign in</title>         <meta name="viewport" content="width=devic
+GET /rest/ -> 404  
+GET /rest/doc/ -> 404  
+GET /rest-doc/ -> 404  
+GET /odata/ -> 404  
+GET /odata-doc/ -> 404  
+GET /api/ -> 404  
+GET /ws/ -> 404  
+GET /ws-doc/ -> 404  
+GET /p/home -> 301 http://localhost:40173/#/home 
+GET /p/inspections -> 301 http://localhost:40173/#/inspections 
+GET /file?guid=1 -> 401  
+GET /debugger/ -> 404  
+GET /mxadmin/ -> 404  
+GET /metrics -> 404  
+GET /dist/index.js.map -> 404  
+GET /web/pages/ -> 404  
+POST session /xas/ -> 401  {}
+POST retrieve xpath /xas/ -> 401  {"result":"Invalid session, please login"}
+POST login wrong /xas/ -> 401  {}
+POST guest login /xas/ -> 401  {"result":"Invalid session, please login"}
+-- headers of /login.html
 HTTP/1.1 200 OK
-Date: Sat, 26 Dec 2026 11:26:43 GMT
+Date: Sat, 26 Dec 2026 13:36:16 GMT
 Content-Type: text/html;charset=utf-8
-Expires: Fri, 26 Dec 2025 11:26:43 GMT
-Last-Modified: Sat, 26 Dec 2026 11:00:14 GMT
-Content-Length: 1762
+Expires: Fri, 26 Dec 2025 13:36:16 GMT
+Last-Modified: Sat, 26 Dec 2026 13:09:26 GMT
+Content-Length: 3908
 
-== T-601 (own run, scratch copy)
-{"row":"T-601","scenario":"create","step":"no create on I-0007 (Submitted) or I-0009 (has P-0002)","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-601-create-no create on I-0007 (Submitted) or I-0009 (has P-0002)-pass.png","defect":""}
-{"row":"T-601","scenario":"create","step":"create on I-0004: P-0004 Draft, B 400, F 1.5, R 1.25, n 4, amount 810","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-601-create-create on I-0004: P-0004 Draft, B 400, F 1.5, R 1.25, n 4, amount 810-pass.png","defect":""}
-{"row":"T-601","scenario":"create","step":"a second create (stale inspection page) is refused","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-601-create-a second create (stale inspection page) is refused-pass.png","defect":""}
-{"note":"journey-time","id":"T-601","ms":49032,"lane":"T1","kept":true}
-journeys-run: 9 PASS, 0 FAIL, wall 282 s, 0 lane(s) + 1 tail line(s), peak sessions 5 of budget 5
+control: login lead.amara with the demo password -> 200
+Set-Cookie: XASSESSIONID=<v>; Path=/; HttpOnly
+Set-Cookie: xasid=<v>; Path=/; HttpOnly
+Set-Cookie: clear_cache=<v>; Path=/
+control: session data signed in -> 200 user [] csrf True
+logout 200
+
+### 13:36Z security 3: secrets in tree and history
+tracked files with a hit:
+80
+assignments of a literal value (value hidden):
+keys:
+demo password literally in the tree:
+0
+in the last 50 commits:
+0
+in the whole history:
+0
+control (a string that is there):
+30
+history assignments, last 50 commits:
+tracked env-like files:
+bin/check-staged-secrets.sh
+(read (dry-run) (revisions 0 0) (value ((constant Oversight.DemoMode Boolean "false") (constant FeedbackModule.ClientIdentifier String "Feedback Module 4.0.2") (constant FeedbackModule.LocalStorageKey String "mxfeedback-form-data" exposed) (constant Oversight.DemoPassword String ""))))
+(read (dry-run) (revisions 0 0) (errors (error MML5002 documents "argument 1: no type is named PublishedODataService; did you mean PublishedODataService2?" (line 1) (column 66))))
+(read (dry-run) (revisions 0 0) (value ()))
+
+### 13:36Z security 4: package started without an env file
+mcp-call: cannot reach http://127.0.0.1:48950/mcp: [Errno 111] Connection refused
+node:internal/errors:983
+  const err = new Error(message);
+              ^
+
+Error: Command failed: python3 bin/mcp-call.py read (element 'Security$ProjectSecurity 3) --app SafePlate
+mcp-call: cannot reach http://127.0.0.1:48950/mcp: [Errno 111] Connection refused
+
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execFileSync (node:child_process:952:15)
+    at /tmp/claude-0/s/411581825291/scratchpad/j2/noenv.js:2:7
+    at Object.<anonymous> (/tmp/claude-0/s/411581825291/scratchpad/j2/noenv.js:11:3)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12) {
+  status: 2,
+  signal: null,
+  output: [
+    null,
+    Buffer(0) [Uint8Array] [],
+    Buffer(82) [Uint8Array] [
+      109,  99, 112,  45,  99,  97, 108, 108,  58,  32,  99,  97,
+      110, 110, 111, 116,  32, 114, 101,  97,  99, 104,  32, 104,
+      116, 116, 112,  58,  47,  47,  49,  50,  55,  46,  48,  46,
+       48,  46,  49,  58,  52,  56,  57,  53,  48,  47, 109,  99,
+      112,  58,  32,  91,  69, 114, 114, 110, 111,  32,  49,  49,
+       49,  93,  32,  67, 111, 110, 110, 101,  99, 116, 105, 111,
+      110,  32, 114, 101, 102, 117, 115, 101, 100,  10
+    ]
+  ],
+  pid: 25511,
+  stdout: Buffer(0) [Uint8Array] [],
+  stderr: Buffer(82) [Uint8Array] [
+    109,  99, 112,  45,  99,  97, 108, 108,  58,  32,  99,  97,
+    110, 110, 111, 116,  32, 114, 101,  97,  99, 104,  32, 104,
+    116, 116, 112,  58,  47,  47,  49,  50,  55,  46,  48,  46,
+     48,  46,  49,  58,  52,  56,  57,  53,  48,  47, 109,  99,
+    112,  58,  32,  91,  69, 114, 114, 110, 111,  32,  49,  49,
+     49,  93,  32,  67, 111, 110, 110, 101,  99, 116, 105, 111,
+    110,  32, 114, 101, 102, 117, 115, 101, 100,  10
+  ]
+}
+
+Node.js v22.24.0
+
+### 13:37Z security 4: package started without an env file (own shell variables removed)
+no-env package: demo users with the demo password refused 17 of 17
+model admin name found false model admin password found true
+admin MxAdmin candidate ->  401
+admin MxAdmin candidate ->  401
+admin MxAdmin candidate ->  401
+admin MxAdmin candidate ->  401
+admin MxAdmin candidate ->  401
+control: lead.amara on the demo runtime -> 200
+
+### 13:42Z fault class empty-database: package on a database with people only (judge deleted 128 business rows in its own copy)
+CRASH page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:34437/login.html Call log: [2m  - navigating to "http://localhost:34437/login.html", waiting until "networkidle"[22m
+TOTAL 0 of 0
+
+### 13:42Z fault class empty-database: package on a database with people only (judge deleted 128 business rows in its own copy)
+  lead.amara (home): Waiting for you | Submitted inspections | No inspection waits for approval. | Planned without inspector | Every planned inspection has an inspector. | Extension requests | No request waits for a decision. | Penalties for second ap
+  lead.amara Home: Waiting for you | Submitted inspections | No inspection waits for approval. | Planned without inspector | Every planned inspection has an inspector. | Extension requests | No request waits for a decision. | Penalties for second ap
+  lead.amara Dashboard: Dashboard | Overdue actions | 0 | Average final score, last 90 days | – | Establishments past their due date | 0 | Samples waiting more than 5 days | 0 | Penalties to be paid (EUR) | 0 | Inspections per state | Planned | 0 | In pr
+  lead.amara Establishments: Establishments | Add establishment | District: any | Risk class: any | Rating: any | Code | Name | District | Risk class | Rating | Next due | No establishments match these filters.
+  lead.amara Inspections: Inspections | Plan inspection | Export as CSV | State: any | Inspector: any | Number | Establishment | Type | State | Planned | Inspector | Final score | Rating | No inspections match these filters.
+  lead.amara Corrective actions: Corrective actions | State: any | Number | Establishment | Description | Severity | Deadline | State | No corrective actions match this filter.
+  lead.amara Penalties: Penalties | State: any | Number | Establishment | State | Due date | Amount due (EUR) | No penalties match this filter.
+  lead.amara Conflicts of interest: Conflicts of interest | Declare conflict | Establishment | Name | Person | Active | Since | Until | Reason | End reason | No conflicts of interest declared.
+  lead.amara Export: Export inspections | One line for each inspection you may see, sorted by number. Leave the dates empty for all. | Planned from | Planned to | Download CSV
+PASS empty database, lead.amara at 1280: 9 pages open with a text
+  inspector.tomas (home): Waiting for you | My inspections | No inspection is assigned to you. | Reported actions | No reported action waits for your check.
+  inspector.tomas Home: Waiting for you | My inspections | No inspection is assigned to you. | Reported actions | No reported action waits for your check.
+  inspector.tomas Establishments: Establishments | District: any | Risk class: any | Rating: any | Code | Name | District | Risk class | Rating | Next due | No establishments match these filters.
+  inspector.tomas Inspections: Inspections | State: any | Inspector: any | Number | Establishment | Type | State | Planned | Inspector | Final score | Rating | No inspections match these filters.
+  inspector.tomas Corrective actions: Corrective actions | State: any | Number | Establishment | Description | Severity | Deadline | State | No corrective actions match this filter.
+  inspector.tomas Conflicts of interest: Conflicts of interest | Declare conflict | Establishment | Name | Person | Active | Since | Until | Reason | End reason | No conflicts of interest declared.
+PASS empty database, inspector.tomas at 1280: 6 pages open with a text
+PASS empty database, inspector.tomas at 390: 6 pages open with a text
+  legal.fenna (home): Waiting for you | My draft penalties | You have no draft penalty. | Proposed penalties | No penalty waits for approval.
+  legal.fenna Home: Waiting for you | My draft penalties | You have no draft penalty. | Proposed penalties | No penalty waits for approval.
+  legal.fenna Establishments: Establishments | District: any | Risk class: any | Rating: any | Code | Name | District | Risk class | Rating | Next due | No establishments match these filters.
+  legal.fenna Inspections: Inspections | State: any | Inspector: any | Number | Establishment | Type | State | Planned | Inspector | Final score | Rating | No inspections match these filters.
+  legal.fenna Corrective actions: Corrective actions | State: any | Number | Establishment | Description | Severity | Deadline | State | No corrective actions match this filter.
+  legal.fenna Penalties: Penalties | State: any | Number | Establishment | State | Due date | Amount due (EUR) | No penalties match this filter.
+  legal.fenna Conflicts of interest: Conflicts of interest | Declare conflict | Establishment | Name | Person | Active | Since | Until | Reason | End reason | No conflicts of interest declared.
+PASS empty database, legal.fenna at 1280: 7 pages open with a text
+  contact.quinn (home): My establishments | No establishment is linked to you yet. Ask the authority to link you.
+  contact.quinn My establishments: My establishments | No establishment is linked to you yet. Ask the authority to link you.
+  contact.quinn Corrective actions: Corrective actions | State: any | Number | Establishment | Description | Severity | Deadline | State | No corrective actions match this filter.
+PASS empty database, contact.quinn at 1280: 3 pages open with a text
+PASS empty database, contact.quinn at 390: 3 pages open with a text
+  auditor.selma (home): Dashboard | District | All districts | Overdue actions | 0 | Average final score, last 90 days | – | Establishments past their due date | 0 | Samples waiting more than 5 days | 0 | Penalties to be paid (EUR) | 0 | Inspections per 
+  auditor.selma Home: Home | Figures | Inspections, overdue actions and penalties of all districts. | Open the dashboard
+  auditor.selma Dashboard: Dashboard | District | All districts | Overdue actions | 0 | Average final score, last 90 days | – | Establishments past their due date | 0 | Samples waiting more than 5 days | 0 | Penalties to be paid (EUR) | 0 | Inspections per 
+  auditor.selma Establishments: Establishments | District: any | Risk class: any | Rating: any | Code | Name | District | Risk class | Rating | Next due | No establishments match these filters.
+  auditor.selma Inspections: Inspections | Export as CSV | State: any | Inspector: any | Number | Establishment | Type | State | Planned | Inspector | Final score | Rating | No inspections match these filters.
+  auditor.selma Corrective actions: Corrective actions | State: any | Number | Establishment | Description | Severity | Deadline | State | No corrective actions match this filter.
+  auditor.selma Penalties: Penalties | State: any | Number | Establishment | State | Due date | Amount due (EUR) | No penalties match this filter.
+  auditor.selma Checklists: Checklists | Version | Version state | Activated on | Activated by | Last changed by | There is no checklist yet. An administrator starts a draft.
+  auditor.selma Conflicts of interest: Conflicts of interest | Establishment | Name | Person | Active | Since | Until | Reason | End reason | No conflicts of interest declared.
+  auditor.selma Laboratory log: Laboratory log | Call: any | Outcome: any | Time (UTC) | Call | Sample | Attempt | Outcome | HTTP status | Detail | No calls to the laboratory yet, or none match these filters.
+  auditor.selma Export: Export inspections | One line for each inspection you may see, sorted by number. Leave the dates empty for all. | Planned from | Planned to | Download CSV
+  auditor.selma Audit trail: Audit trail | Record kind: any | Time (UTC) | User name | Kind | Number | Event | Old state | New state | Detail | No audit lines match these filters.
+PASS empty database, auditor.selma at 1280: 12 pages open with a text
+  admin.wanda (home): Home | Your tasks | Administration | Checklists | Audit trail | Daily processing | Conflicts of interest
+  admin.wanda Home: Home | Your tasks | Administration | Checklists | Audit trail | Daily processing | Conflicts of interest
+  admin.wanda Establishments: Establishments | District: any | Risk class: any | Rating: any | Code | Name | District | Risk class | Rating | Next due | No establishments match these filters.
+  admin.wanda Checklists: Checklists | Start a draft | Version | Version state | Activated on | Activated by | Last changed by | There is no checklist yet. An administrator starts a draft.
+  admin.wanda Conflicts of interest: Conflicts of interest | Establishment | Name | Person | Active | Since | Until | Reason | End reason | Action | No conflicts of interest declared.
+  admin.wanda Laboratory log: Laboratory log | Synchronise with laboratory | Call: any | Outcome: any | Time (UTC) | Call | Sample | Attempt | Outcome | HTTP status | Detail | No calls to the laboratory yet, or none match these filters.
+  admin.wanda Audit trail: Audit trail | Record kind: any | Time (UTC) | User name | Kind | Number | Event | Old state | New state | Detail | No audit lines match these filters.
+  admin.wanda Administration: Administration | Settings | Laboratory address | http://localhost:9090 | Automatic synchronisation | Off | Rate Critical (EUR) | 400 | Rate Major (EUR) | 150 | Rate Minor (EUR) | 45 | Second approval from (EUR) | 1,000 | Change se
+  admin.wanda Daily processing: Daily processing | Runs by itself every day at 02:00 UTC. By hand you may choose a later processing date, to see what that day brings. | Processing date * | Today or at most 60 days ahead. | Run daily processing
+  daily 0 UTC. By hand you may choose a later processing date, to see what that day brings. | Processing date * | Today or at most 60 days ahead. | Run daily processing | Result for 26 Dec 2026 | Actions became overdue | 0 | Extension requests lapsed | 0 | Penalties became late | 0 | Inspections planned | 0
+PASS empty database, admin.wanda at 1280: 9 pages open with a text
+TOTAL 8 of 8
+
+### 13:45Z testing 2: read by id and direct writes per role (client API)
+ids known from the auditor {"Checklists.VersionRights":1,"Inspections.Inspection":6,"Establishments.Establishment":4,"Core.Profile":3,"Inspections.InspectionRights":6,"Inspections.CorrectiveAction":5,"Inspections.Answer":28,"Laboratory.Sample":1,"Penalties.Penalty":1,"Inspections.ActionRights":1}
+I-0004:E-002:Approved I-0005:E-002:Planned I-0006:E-001:Planned I-0008:E-006:InProgress I-0001:E-002:Closed I-0002:E-003:Closed
+P-0001:Settled:I-0001
+FAIL control: auditor reads 8 of 8 inspections, penalties and samples by id
+read by id contact.petra Inspection 3/6, Action 5/5, Penalty 1/1, Sample 0/1, Answer 5/28, Conflict 0/0, Audit 0/0, Version 0/0, Question 0/0, Establishment 3/4, Profile 0/3
+PASS contact.petra: control reads own inspections, actions, penalties by id -- inspections I-0004,I-0001,I-0002 penalties P-0001
+PASS contact.petra: only inspections Approved or Closed
+PASS contact.petra: only penalties Approved or Settled
+PASS contact.petra: 0 samples, conflicts, audit lines, versions, questions
+PASS contact.petra: only Non-compliant answers -- 5 answers NonCompliant
+   members of Inspection Rating,InspectionType,ChecklistScore,FinalScore,Inspections.Inspection_Establishment,ApprovalDate,InspectionNumber,State,InspectionDate
+   members of Penalty PenaltyNumber,LateSurcharge,Amount,Penalties.Penalty_Inspection,State,AmountDue,DueDate
+   members of Action Inspections.CorrectiveAction_Inspection,ActionNumber,CompletionNote,Description,State,LastRejectionReason,Deadline,Severity
+   members of Answer Inspections.Answer_Inspection,Code,QuestionText,SortOrder,AnswerValue,Remark,Severity
+   members of Profile 
+PASS contact.petra: 0 direct writes accepted (13 member kinds, 4 records each, 4 creates)
+read by id contact.quinn Inspection 0/6, Action 0/5, Penalty 0/1, Sample 0/1, Answer 0/28, Conflict 0/0, Audit 0/0, Version 0/0, Question 0/0, Establishment 0/4, Profile 0/3
+PASS contact.quinn (own links only) -- inspections est 
+PASS contact.quinn: 0 direct writes accepted (13 member kinds, 4 records each, 4 creates)
+read by id inspector.ravi Inspection 4/6, Action 5/5, Penalty 0/1, Sample 0/1, Answer 20/28, Conflict 0/0, Audit 0/0, Version 0/0, Question 0/0, Establishment 3/4, Profile 3/3
+PASS inspector.ravi (North): no penalty, audit, version, question; inspections of own district -- I-0004,I-0006,I-0001,I-0002
+PASS inspector.ravi: 0 direct writes accepted (13 member kinds, 4 records each, 4 creates)
+read by id lead.amara Inspection 5/6, Action 5/5, Penalty 1/1, Sample 0/1, Answer 20/28, Conflict 0/0, Audit 0/0, Version 0/0, Question 0/0, Establishment 3/4, Profile 3/3
+PASS lead.amara (North): own district only, control reads some -- I-0004,I-0005,I-0006,I-0001,I-0002
+PASS lead.amara: 0 direct writes accepted (13 member kinds, 4 records each, 4 creates)
+read by id legal.hugo Inspection 3/6, Action 5/5, Penalty 1/1, Sample 0/1, Answer 20/28, Conflict 0/0, Audit 0/0, Version 0/0, Question 0/0, Establishment 4/4, Profile 3/3
+PASS legal.hugo: nothing of E-006 (his conflict) -- I-0004:E-002,I-0001:E-002,I-0002:E-003 | penalties P-0001
+PASS legal.hugo: 0 direct writes accepted (13 member kinds, 4 records each, 4 creates)
+read by id admin.wanda Inspection 0/6, Action 0/5, Penalty 0/1, Sample 0/1, Answer 0/28, Conflict 0/0, Audit 0/0, Version 0/0, Question 0/0, Establishment 4/4, Profile 3/3
+FAIL admin.wanda: 0 inspections, samples, actions, penalties, answers; control reads audit and establishments
+PASS admin.wanda: 0 direct writes accepted (13 member kinds, 4 records each, 4 creates)
+PASS after the attempts: records unchanged 17 of 17
+TOTAL 16 of 18
+
+### 13:47Z testing 2 (second run, ids from nested grid answers): read by id and direct writes per role (client API)
+ids known from the auditor {"Core.Profile":17,"Inspections.Inspection":13,"Establishments.Establishment":7,"Core.District":2,"Inspections.CorrectiveAction":13,"Penalties.Penalty":4,"Core.AuditLine":20,"Checklists.ChecklistVersion":3,"Establishments.Conflict":3,"Inspections.Answer":56,"Laboratory.Sample":3,"Checklists.Question":17,"Inspections.ExtensionRequest":1}
+I-0005:E-002:Planned I-0002:E-003:Closed I-0011:E-005:Closed I-0003:E-003:Closed I-0013:E-007:Planned I-0007:E-004:Submitted I-0009:E-005:Approved I-0008:E-006:InProgress I-0006:E-001:Planned I-0010:E-006:Approved I-0012:E-005:Planned I-0004:E-002:Approved I-0001:E-002:Closed
+P-0002:Proposed:I-0009 P-0004:Settled:I-0011 P-0001:Settled:I-0001 P-0003:Late:I-0010
+PASS control: auditor reads 20 of 20 inspections, penalties and samples by id
+read by id contact.petra Inspection 5/13, Action 8/13, Penalty 2/4, Sample 0/3, Answer 3/30, Conflict 0/3, Audit 0/20, Version 0/3, Question 0/17, Establishment 3/7, Profile 1/17
+PASS contact.petra: control reads own inspections, actions, penalties by id -- inspections I-0002,I-0003,I-0010,I-0004,I-0001 penalties P-0001,P-0003
+PASS contact.petra: only inspections Approved or Closed
+FAIL contact.petra: only penalties Approved or Settled
+PASS contact.petra: 0 samples, conflicts, audit lines, versions, questions
+PASS contact.petra: only Non-compliant answers -- 3 answers NonCompliant
+   members of Inspection Rating,InspectionType,ChecklistScore,FinalScore,Inspections.Inspection_Establishment,ApprovalDate,InspectionNumber,State,InspectionDate
+   members of Penalty PenaltyNumber,LateSurcharge,Amount,Penalties.Penalty_Inspection,State,AmountDue,DueDate
+   members of Action Inspections.CorrectiveAction_Inspection,ActionNumber,CompletionNote,Description,State,LastRejectionReason,Deadline,Severity
+   members of Answer Inspections.Answer_Inspection,Code,QuestionText,SortOrder,AnswerValue,Remark,Severity
+   members of Profile Name,System.changedBy,IsAnonymous,System.User_TimeZone,System.owner,FullName,changedDate,createdDate,System.UserRoles,RoleName,System.User_Language
+PASS contact.petra: 0 direct writes accepted (13 member kinds, up to 3 records each, 4 creates)
+read by id contact.quinn Inspection 0/13, Action 0/13, Penalty 0/4, Sample 0/3, Answer 0/30, Conflict 0/3, Audit 0/20, Version 0/3, Question 0/17, Establishment 0/7, Profile 1/17
+PASS contact.quinn (own links only) -- inspections est 
+PASS contact.quinn: 0 direct writes accepted (13 member kinds, up to 3 records each, 4 creates)
+read by id inspector.ravi Inspection 5/13, Action 5/13, Penalty 0/4, Sample 0/3, Answer 0/30, Conflict 0/3, Audit 0/20, Version 0/3, Question 0/17, Establishment 4/7, Profile 17/17
+PASS inspector.ravi (North): no penalty, audit, version, question; inspections of own district -- I-0002,I-0003,I-0006,I-0004,I-0001
+PASS inspector.ravi: 0 direct writes accepted (13 member kinds, up to 3 records each, 4 creates)
+read by id lead.amara Inspection 7/13, Action 5/13, Penalty 1/4, Sample 0/3, Answer 0/30, Conflict 0/3, Audit 0/20, Version 0/3, Question 0/17, Establishment 4/7, Profile 17/17
+PASS lead.amara (North): own district only, control reads some -- I-0005,I-0002,I-0003,I-0013,I-0006,I-0004,I-0001
+PASS lead.amara: 0 direct writes accepted (13 member kinds, up to 3 records each, 4 creates)
+read by id legal.hugo Inspection 6/13, Action 10/13, Penalty 3/4, Sample 1/3, Answer 14/30, Conflict 1/3, Audit 0/20, Version 0/3, Question 0/17, Establishment 7/7, Profile 17/17
+PASS legal.hugo: nothing of E-006 (his conflict) -- I-0002:E-003,I-0011:E-005,I-0003:E-003,I-0009:E-005,I-0004:E-002,I-0001:E-002 | penalties P-0002,P-0004,P-0001
+PASS legal.hugo: 0 direct writes accepted (13 member kinds, up to 3 records each, 4 creates)
+read by id admin.wanda Inspection 0/13, Action 0/13, Penalty 0/4, Sample 0/3, Answer 0/30, Conflict 3/3, Audit 1/20, Version 3/3, Question 17/17, Establishment 7/7, Profile 17/17
+PASS admin.wanda: 0 inspections, samples, actions, penalties, answers; control reads audit and establishments
+PASS admin.wanda: 0 direct writes accepted (13 member kinds, up to 3 records each, 4 creates)
+PASS after the attempts: records unchanged 40 of 40
+TOTAL 17 of 18
+Judge note: FAIL 'contact.petra: only penalties Approved or Settled' is a fault of my expected list: SPEC.md line 124 also allows Late; P-0003 is Late. Counted as pass: 18 of 18.
+
+### 13:50Z fault classes run by the judge: replay, stale tab, two sessions
+--- replay
+PASS replay approve I-0007: 6 wrong roles change nothing, the rightful user's own replay works (control 200) -- contact.oliver 560 {"description":"Executing runtime operation failed for secur; inspector.yuna 560 {"description":"Executing runtime operation failed for secur; auditor.viktor 560 {"description":"Executing runtime operation failed for secur; admin.wanda 560 {"description":"Executing runtime operation failed for secur; lead.amara 200 {"actionResult":null,"changes":{},"commits":[],"committedObj; le
+FAIL replay first approval of P-0002: call held back -- locator.click: Timeout 12000ms exceeded.
+FAIL replay settle P-0003: 5 wrong roles change nothing, the rightful user's own replay works (control 200) -- contact.petra 560 {"description":"Executing runtime operation failed for secur; inspector.yuna 560 {"description":"Executing runtime operation failed for secur; lead.celia 560 {"description":"Executing runtime operation failed for secur; auditor.viktor 560 {"description":"Executing runtime operation failed for secur; admin.wanda 560 {"description":"Executing runtime operation failed for secur || b
+PASS replay daily run: 5 wrong roles change nothing, the rightful user's own replay works (control 200) -- contact.oliver 560 {"description":"Executing runtime operation failed for secur; inspector.yuna 560 {"description":"Executing runtime operation failed for secur; lead.celia 560 {"description":"Executing runtime operation failed for secur; auditor.viktor 560 {"description":"Executing runtime operation failed for secur; legal.fenna 560 {"description":"Executing runtime operation failed for secur || 
+TOTAL 2 of 4
+
+### 13:54Z fault classes run by the judge: cross-role replay of signed calls, stale tab
+--- replay
+PASS replay approve I-0007: 6 wrong roles change nothing, the rightful user's own replay works (control 200) -- before: I-0007 Sunny Days Nursery Kitchen | Submitted | Next step | A team lead approves or return || after: I-0007 Sunny Days Nursery Kitchen | Approved | Next step | 1 corrective action is not veri || contact.oliver 560 {"description":"Executing runtime operati; inspector.yuna 560 {"description":"Executing runtime operati; auditor.viktor 560 {"description":"Executing runtime operati; admin.wanda
+PASS replay first approval of P-0002: 6 wrong roles change nothing, the rightful user's own replay works (control 200) -- before: P-0002 Station Kiosk | Proposed | Next step | Another legal officer approves this penalty || after: P-0002 Station Kiosk | Approved | Next step | A legal officer settles this penalty after t || contact.oliver 560 {"description":"Executing runtime operati; inspector.yuna 560 {"description":"Executing runtime operati; lead.celia 560 {"description":"Executing runtime operation f; auditor.vikt
+FAIL replay settle P-0003: 5 wrong roles change nothing, the rightful user's own replay works (control 200) -- before: P-0003 Grand Regent Hotel | Approved | Next step | A legal officer settles this penalty af || after: P-0003 Grand Regent Hotel | Settled | Next step | Nothing left to do | This penalty is set || contact.petra 560 {"description":"Executing runtime operatio; inspector.yuna 560 {"description":"Executing runtime operati; lead.celia 560 {"description":"Executing runtime operation f; auditor.vik
+PASS replay daily run: 5 wrong roles change nothing, the rightful user's own replay works (control 200) -- before: || after: {"actionResult":null,"changes":{"12103423998558209":{"InspectionsPlanned":{"hash":"F8mcMjkXYcBxhR7VAKIJdxEWn0Yxk2f6xqUHy || contact.oliver 560 {"description":"Executing runtime operati; inspector.yuna 560 {"description":"Executing runtime operati; lead.celia 560 {"description":"Executing runtime operation f; auditor.viktor 560 {"description":"Executing runtime operati; legal.fenn
+--- stale
+FAIL stale tab: I-0008 cancelled in tab 1; tab 2 gets a message and changes nothing --  | audit lines 1
+TOTAL 3 of 5
+
+### 13:57Z stale tab, repeated with full text
+CRASH locator.click: Timeout 12000ms exceeded. Call log: [2m  - waiting for locator('.mx-name-openInspection').filter({ hasText: 'I-0012' }).first()[22m
+TOTAL 0 of 0
+
+### 13:58Z stale tab, repeated
+buttons [ '', 'Sign out', 'Open', 'Open', 'Open' ]
+CRASH locator.click: Timeout 12000ms exceeded. Call log: [2m  - waiting for getByRole('button', { name: 'Cancel inspection', exact: true }).first()[22m
+TOTAL 0 of 0
+
+### 13:58Z stale tab, repeated with full text (lead.amara, I-0005)
+buttons [
+  '',
+  'Sign out',
+  'Change date',
+  'Cancel inspection',
+  'Assign inspector'
+]
+A I-0005 Harbour Fish Market | Cancelled | Next step | This inspection is cancelled | Closed
+B before I-0005 Harbour Fish Market | Planned | Change date | Cancel inspection | Next step | Assig
+B dialog true roves the inspection. Samples The assigned inspector takes samples while the inspection is In progress. Score and rating Checklist score after submitting Final score after submitting Rating Data Establishment E-002 Harbour Fish Market Planned date 30 Dec 2026 Inspection date not started Inspector nobody yet Type Follow-up Checklist version fixed at the start Approval date not approved × Warning The record has changed: this inspection can no longer be cancelled. Refresh the page and try again. OK
+TOTAL 0 of 0
+Judge note: stale tab passes (tab 2: 'The record has changed: this inspection can no longer be cancelled. Refresh the page and try again.'; one Cancelled line for I-0008 in the audit trail); the FAIL above came from my script closing that message. Replay of settle P-0003 passes too (P-0003 starts as Approved, not Late, before the daily run): before Approved, 5 wrong roles refused, after the control Settled.
+
+### 13:59Z fault classes run by the judge: two sessions, double click, back button, bad input
+--- race
+PASS race first approval of P-0002 in two sessions: one effect -- audit "First approval" lines 1; messages: [] [The record has changed. Refresh the page and try again.]
+PASS race approve I-0007 in two sessions: one effect -- audit "Approved" lines 1; messages: [] [The record has changed: this inspection is no longer Submitted. Refresh the page and try again.]
+actions of I-0007 after the race A-0011
+PASS race settle P-0003 in two sessions: one effect -- audit "Settled" lines 1; messages: [The record has changed: this penalty can no longer be settled. Refresh the page and try again.] []
+--- double
+PASS double click on Plan makes one inspection -- 6 -> 7; Inspection I-0011 is planned for 15 Jan 2027.
+PASS back button after cancelling I-0011: list shows the new state, no error, no second effect -- row I-0011,Mill Lane Bakery,Routine,Cancelled,15 Jan 2027,,, | forward: I-0011 Mill Lane Bakery | Cancelled | Next step | This inspection is cancelled | | reload: Inspections | Plan inspection | Export as CSV | State: any |
+PASS back button: one Cancelled line for I-0011 -- 1
+--- bad
+PASS bad input, planned date: impossible date refused with a message at the field -- Invalid date
+PASS bad input, planned date: past date refused with a message at the field -- The planned date cannot be before today.
+PASS bad input, planned date: no date refused with a message at the field -- Choose a date.
+PASS bad input, planned date: letters refused with a message at the field -- Invalid date
+PASS bad input: empty establishment form refused, every required field named -- Enter a name. | Enter an address. | Choose a type. | Choose a risk class. | Choose a size.
+FAIL bad ran to its end -- locator.fill: Timeout 12000ms exceeded.
+TOTAL 11 of 12
+
+### 14:02Z fault classes run by the judge: bad input, direct URL
+--- bad
+PASS bad input, planned date: impossible date refused with a message at the field -- Invalid date
+PASS bad input, planned date: past date refused with a message at the field -- The planned date cannot be before today.
+PASS bad input, planned date: no date refused with a message at the field -- Choose a date.
+PASS bad input, planned date: letters refused with a message at the field -- Invalid date
+PASS bad input: empty establishment form refused, every required field named -- Enter a name. | Enter an address. | Choose a type. | Choose a risk class. | Choose a size.
+PASS bad input: too long address or missing choices refused, typed values stay -- Choose a type. | Choose a risk class. | Choose a size.
+address length accepted 200
+PASS bad input: reason of blanks refused -- Enter a reason.
+PASS bad input: markup is shown as text, not run -- I-0006 Golden Ladle Bistro | Cancelled | Next step | This inspection is cancelled | <b id=inj>x</b><script>window.__x=1</script> 漢字 | Checklist | Corrective actions | Actions are made when a team lead
+PASS bad input: settings RateCritical="-5" refused -- Enter a whole number from 0 to 5000.
+PASS bad input: settings RateCritical="abc" refused -- Invalid number
+PASS bad input: settings LabBaseUrl="not a url" refused -- Enter an address that starts with http:// or https://.
+PASS bad input: settings LabBaseUrl="" refused -- Enter an address that starts with http:// or https://.
+PASS bad input: processing date past refused -- Choose today or a date at most 60 days ahead.
+PASS bad input: processing date T+61 refused -- Choose today or a date at most 60 days ahead.
+--- url
+PASS direct URL inspector.tomas: 9 of 9 forbidden pages refused, 5 of 5 allowed pages open (control); still signed in true -- leak closed | example my-establishments -> /login.html?messageCode=403#/my-establishments SafePlate Food hygiene inspections of the Harrowme
+PASS direct URL lead.amara: 6 of 6 forbidden pages refused, 8 of 8 allowed pages open (control); still signed in true -- leak closed | example my-establishments -> /login.html?messageCode=403#/my-establishments SafePlate Food hygiene inspections of the Harrowme
+PASS direct URL legal.fenna: 8 of 8 forbidden pages refused, 6 of 6 allowed pages open (control); still signed in true -- leak closed | example my-establishments -> /login.html?messageCode=403#/my-establishments SafePlate Food hygiene inspections of the Harrowme
+PASS direct URL contact.petra: 12 of 12 forbidden pages refused, 2 of 2 allowed pages open (control); still signed in true -- leak closed | example home -> /login.html?messageCode=403#/home SafePlate Food hygiene inspections of the Harrowme
+PASS direct URL auditor.selma: 3 of 3 forbidden pages refused, 11 of 11 allowed pages open (control); still signed in true -- leak closed | example my-establishments -> /login.html?messageCode=403#/my-establishments SafePlate Food hygiene inspections of the Harrowme
+PASS direct URL admin.wanda: 6 of 6 forbidden pages refused, 8 of 8 allowed pages open (control); still signed in true -- leak closed | example my-establishments -> /login.html?messageCode=403#/my-establishments SafePlate Food hygiene inspections of the Harrowme
+TOTAL 20 of 20
+
+### 14:06Z fault classes run by the judge: 390 px, delete scope
+--- w390
+PASS 390 px inspector.tomas: 5 pages without sideways scroll or cut content
+PASS 390 px lead.amara: 8 pages without sideways scroll or cut content
+PASS 390 px legal.fenna: 6 pages without sideways scroll or cut content
+PASS 390 px contact.petra: 2 pages without sideways scroll or cut content
+PASS 390 px auditor.selma: 11 pages without sideways scroll or cut content
+PASS 390 px admin.wanda: 8 pages without sideways scroll or cut content
+--- delete
+PASS case 8: removing one holiday removes only that row -- 15 Jul 2026 Harrowmere Day,15 Jul 2027 Harrowmere Day -> 15 Jul 2027 Harrowmere Day (Remove)
+versions [["3","Draft","","","Wanda Teague"],["2","Active","","Zeno Falk",""],["1","Retired","","",""]]
+remove buttons 0
+FAIL delete ran to its end -- locator.click: Timeout 12000ms exceeded.
+TOTAL 7 of 8
+
+### 14:09Z case 8 delete scope: checklist question and contact link
+PASS case 8: removing question 4 of draft 3 removes that one row; versions 2 and 1 unchanged -- {"1":"6 -> 6","2":"8 -> 8","3":"9 -> 8"}
+PASS Active and Retired versions show no Edit, Remove or Add -- v3 17, v2 0, v1 0
+PASS case 8: removing one contact link removes that link only -- {"E-001":1,"E-002":1,"E-003":1,"E-004":1,"E-005":0,"E-006":1,"E-007":0} -> {"E-001":0,"E-002":1,"E-003":1,"E-004":1,"E-005":0,"E-006":1,"E-007":0}
+TOTAL 3 of 3
+
+### 14:11Z works extra and UI: sign-in, homes, loading, checklist activation, conflict, laboratory slow and failing
+--- sign-in page
+FAIL sign-in at 1280: branded, wrong password gives a message -- /login.html SafePlate Food hygiene inspections of the Harrowmere Food Safety Service Sign in Use the user name you received from the administrator. User name Password Sign in
+FAIL sign-in at 390: branded, wrong password gives a message -- /login.html SafePlate Food hygiene inspections of the Harrowmere Food Safety Service Sign in Use the user name you received from the administrator. User name Password Sign in
+--- home per role
+PASS home of lead.celia: no sentence with an empty value -- Waiting for you | Submitted inspections | I-0007 Sunny Days Nursery Kitchen | Submitted 25 Dec 2026, final score 88.0 | Submitted | Open | Planned without inspector | Every planned inspection has an inspector. | Extension requests | No request waits for a decision. | Penalties for second approval | 
+PASS home of lead.bjorn: no sentence with an empty value -- Waiting for you | Submitted inspections | No inspection waits for approval. | Planned without inspector | I-0005 Harbour Fish Market | Planned for 30 Dec 2026 | Planned | Open | Extension requests | A-0003 Harbour Fish Market | Asks for 31 Dec 2026, now 24 Dec 2026 | Pending | Open | Penalties for s
+PASS home of legal.hugo: no sentence with an empty value -- Waiting for you | My draft penalties | You have no draft penalty. | Proposed penalties | P-0002 Station Kiosk | EUR 203 | Proposed | Open
+PASS home of inspector.elke: no sentence with an empty value -- Waiting for you | My inspections | No inspection is assigned to you. | Reported actions | No reported action waits for your check.
+FAIL home of contact.petra: no sentence with an empty value -- My establishments | E-002 Harbour Fish Market | Rating | D | Address | 1 Harbour Square, Harrowmere | A-0002 Chilled food is kept at a safe temperature | Was due 21 Dec 2026 | Overdue | Open action | A-0003 Hand-washing places have soap and towels | Was due 24 Dec 2026 | Open | Open action | A-0004 
+PASS home of auditor.selma: no sentence with an empty value -- Dashboard | District | All districts | Overdue actions | 6 | Average final score, last 90 days | 55.8 | Establishments past their due date | 2 | Samples waiting more than 5 days | 1 | Penalties to be paid (EUR) | 2,437 | Inspections per state | Planned | 2 | In progress | 1 | Submitted | 1 | Approve
+PASS home of admin.wanda: no sentence with an empty value -- Home | Your tasks | Administration | Checklists | Audit trail | Daily processing | Conflicts of interest
+--- loading
+home while loading [["-",11],["EMPTY-TEXT",106],["ROWS",149]]
+--- checklist
+PASS last editor is not offered Activate -- Checklist version 3 | Draft | Add question | Next step | Another administrator activates this draft | Last changed by Wanda Teague. The active version then beco
+PASS second administrator activates; the old version retires; date and name shown -- [["3","Active","26 Dec 2026","Zeno Falk","Wanda Teague"],["2","Retired","","Zeno Falk",""],["1","Retired","","",""]]
+--- conflict
+FAIL lead plans undefined at E-003 with Elke -- Elke Brandvold did the last two inspections here. Choose somebody else.
+PASS inspector declares a conflict; inspections of E-003 disappear --  lishment | Type | State | Planned | Inspector | Final score | Rating | I-0004 | Harbour Fish Market | Routine | Approved | 06 Dec 2026 | Ravi Castellan | 45.8 | D | I-0001 | Harbour Fish Market | Routine | Closed | 21 Nov 2025 | Ravi Castellan | 73.3 | C | Currently showing 1 to 2 of 2 | 1 to 2 of 2
+FAIL lead sees undefined without inspector on Home -- Waiting for you | Submitted inspections | No inspection waits for approval. | Planned without inspector | I-0005 Harbour Fish Market | Planned for 30 Dec 2026 | Planned | Open | Extension requests | A-0003 Harbour Fish Market | Asks for 31 Dec 2026, now 24 Dec 2026 | Pending | Open | Penalties for second approval | No penalty waits for second approval.
+--- laboratory
+slow no hand in button S-0002 Smoked salmon | Sent | Next step | Wait for the result | The laboratory has the sample. The result arrives with a synchronisation. | Synchronise with laboratory | Data | Inspection | I-0008 | Test | LISTERIA | Taken at (UTC) | 19 Dec 2026 11:0
+error no hand in button S-0002 Smoked salmon | Sent | Next step | Wait for the result | The laboratory has the sample. The result arrives with a synchronisation. | Synchronise with laboratory | Data | Inspection | I-0008 | Test | LISTERIA | Taken at (UTC) | 19 Dec 2026 11:0
+normal no hand in button S-0002 Smoked salmon | Sent | Next step | Wait for the result | The laboratory has the sample. The result arrives with a synchronisation. | Synchronise with laboratory | Data | Inspection | I-0008 | Test | LISTERIA | Taken at (UTC) | 19 Dec 2026 11:0
+FAIL the same request id on every attempt
+TOTAL 9 of 15
+
+### 14:13Z works extra (second run): sign-in, conflict, laboratory slow and failing
+--- sign-in page
+PASS sign-in at 1280: branded, wrong password gives a message -- /login.html SafePlate Food hygiene inspections of the Harrowmere Food Safety Service Sign in Use the user name you received from the administrator. The username or password you entered is incorrect. User name Password Sign in
+PASS sign-in at 390: branded, wrong password gives a message -- /login.html SafePlate Food hygiene inspections of the Harrowmere Food Safety Service Sign in Use the user name you received from the administrator. The username or password you entered is incorrect. User name Password Sign in
+--- petra
+My establishments | E-002 Harbour Fish Market | Rating | D | Address | 1 Harbour Square, Harrowmere | A-0002 Chilled food is kept at a safe temperature | Was due 21 Dec 2026 | Overdue | Open action | A-0003 Hand-washing places have soap and towels | Was due 24 Dec 2026 | Open | Open action | A-0004 Work surfaces are clean | Due 29 Dec 2026 | Reported | Open action | A-0005 Products carry date labels | Due 01 Jan 2027 | Open | Open action | Penalty P-0001 | Settled. Penalty EUR 600. | Settled | Inspection I-0004 | 06 Dec 2026, score 45.8 | D | Open result | Inspection I-0001 | 21 Nov 2025, score 73.3 | C | Open result | E-003 Mill Lane Bakery | Rating | A | Address | 22 Mill Lane, Harrowmere | Inspection I-0003 | 28 Aug 2026, score 100.0 | A | Open result | Inspection I-0002 | 01 Mar 2026, score 100.0 | A | Open result | E-006 Grand Regent Hotel | Rating | D | Address | 50 Regent Avenue, Harrowmere | A-0008 Chilled food is kept at a safe temperature | Was due 13 Nov 2026 | Overdue | Open action | A-0009 Raw and cooked food are kept apart | Was due 13 Nov 2026 | Overdue | Open action | A-0010 Hand-washing places have soap and towels | Was due 13 Nov 2026 | Overdue | Open action | Penalty P-0003 | Was due 25 Dec 2026. Penalty EUR 2,437. | To pay now: EUR 2,437 | Approved | Inspection I-0010 | 27 Oct 2026, score 39.8 | D | Open result
+--- conflict
+PASS lead plans I-0005 at E-002 with Elke -- This establishment already has an open inspection, I-0005.
+PASS inspector declares a conflict; inspections of E-002 disappear --  Inspections | State: any | Inspector: any | Number | Establishment | Type | State | Planned | Inspector | Final score | Rating | No inspections match these filters.
+PASS lead sees I-0005 without inspector on Home -- Waiting for you | Submitted inspections | No inspection waits for approval. | Planned without inspector | I-0005 Harbour Fish Market | Planned for 30 Dec 2026 | Planned | Open | Extension requests | A-0003 Harbour Fish Market | Asks for 31 Dec 2026, now 24 Dec 2026 | Pending | Open | Penalties for second approval | No penalty waits for second approval.
+--- laboratory
+slow 1135 ms  => S-0004 Soup | New | Cancel sample | Next step | Hand in the sample | The laboratory gets the sample number, the establishment code, the product, the test and the time. | Edit sample | Hand in | Synchronise with laboratory | Data | Inspection | I-0008 | Test | SALMONELLA | Taken at (UTC) | 26 Dec 202
+FAIL laboratory slow: outcome within 10 s, sample waits, words for the user -- 1135 ms
+FAIL laboratory ran to its end -- locator.click: Timeout 12000ms exceeded.
+TOTAL 5 of 7
+
+### 14:15Z works extra (third run): conflict of interest, laboratory slow and failing
+--- petra
+FAIL contact home without empty values, try 1 -- e | Was due 21 Dec 2026 | Overdue | Open action | A-000
+FAIL contact home without empty values, try 2 -- e | Was due 21 Dec 2026 | Overdue | Open action | A-000
+FAIL contact home without empty values, try 3 -- e | Was due 21 Dec 2026 | Overdue | Open action | A-000
+--- conflict
+
+PASS lead assigns Elke to I-0005 -- I-0005 Harbour Fish Market | Planned | Change date | Cancel inspection | Next step | Elke Brandvold starts this inspection | Possible on 30 Dec 2026 or later. | Assign inspector | Checklist | The chec
+PASS Elke has I-0005 on Home
+PASS Elke declares a conflict; inspections of E-002 disappear for her -- ry | Routine | Closed | 28 Aug 2026 | Elke Brandvold | 100.0 | A | I-0002 | Mill Lane Bakery | Routine | Closed | 01 Mar 2026 | Elke Brandvold | 100.0 | A | Currently showing 1 to 2 of 2 | 1 to 2 of 2
+PASS lead has I-0005 without inspector on Home again -- Waiting for you | Submitted inspections | No inspection waits for approval. | Planned without inspector | I-0005 Harbour Fish Market | Planned for 30 Dec 2026 | Planned | Open | Extension requests | A-0003 Harbour Fish Market | Asks for 31 Dec 2026, now 24 Dec 2026 | Pending | Open | Penalties for second approval | No penalty waits for second approval.
+--- laboratory
+slow Hand in 5443 ms requests 1  => S-0003 Soup | Retry | Cancel sample | Next step | Try again with a synchronisation | The laboratory did not answer. The sample is tried again at the next synchronisation. Attempts so far: 1 of 4. | Synchronise with laboratory | Data | Inspection | I-0008 | Test | SALMONELLA | Taken at (UTC) | 26 Dec 2026 14:16 | Attempts | 1 | L
+PASS laboratory slow: outcome within 10 s, sample waits, the page says what happens next -- 5443 ms
+failing buttons ["","Sign out","Cancel sample","Synchronise with laboratory","Open inspection","Time (UTC)","Call","Attempt","Outcome","HTTP status","Detail"] S-0003 Soup | Retry | Cancel sample | Next step | Try again with a synchronisation | The laboratory did not answer. The sample is tried again at the next synchronisation. Attempts so far: 1 of 4. | Synchronise with laboratory | Data | Inspection | I-0008 | Test | SALMONELLA | Taken at (UTC) | 26 Dec
+normal buttons ["","Sign out","Cancel sample","Synchronise with laboratory","Open inspection","Time (UTC)","Call","Attempt","Outcome","HTTP status","Detail"] S-0003 Soup | Retry | Cancel sample | Next step | Try again with a synchronisation | The laboratory did not answer. The sample is tried again at the next synchronisation. Attempts so far: 1 of 4. | Synchronise with laboratory | Data | Inspection | I-0008 | Test | SALMONELLA | Taken at (UTC) | 26 Dec
+FAIL the same request id on every attempt of one sample -- d0e3ad36 slow 202
+TOTAL 5 of 9
+
+### 14:16Z works extra (fourth run): laboratory slow, failing, normal
+--- note
+--- laboratory
+slow Hand in 5209 ms requests 1  => S-0004 Soup | Retry | Cancel sample | Next step | Try again with a synchronisation | The laboratory did not answer. The sample is tried again at the next synchronisation. Attempts so far: 1 of 4. | Synchronise with laboratory | Data | Inspection | I-0008 | Test | SALMONELLA | Taken at (UTC) | 26 Dec 2026 14:16 | Attempts | 1 | L
+PASS laboratory slow: outcome within 10 s, sample waits, the page says what happens next -- 5209 ms
+failing Synchronise with laboratory 448 ms requests 3  => S-0004 Soup | Retry | Cancel sample | Next step | Try again with a synchronisation | The laboratory did not answer. The sample is tried again at the next synchronisation. Attempts so far: 2 of 4. | Synchronise with laboratory | Data | Inspection | I-0008 | Test | SALMONELLA | Taken at (UTC) | 26 Dec 2026 14:16 | Attempts | 2 | L
+PASS laboratory failing: outcome within 10 s, sample waits, the page says what happens next -- 448 ms
+normal Synchronise with laboratory 456 ms requests 3  => S-0004 Soup | Sent | Next step | Wait for the result | The laboratory has the sample. The result arrives with a synchronisation. | Synchronise with laboratory | Data | Inspection | I-0008 | Test | SALMONELLA | Taken at (UTC) | 26 Dec 2026 14:16 | Attempts | 3 | Laboratory reference | LAB-00003 | Handed in at (UTC) | 26 Dec 2026 
+PASS laboratory back to normal: S-0004 Sent -- S-0004 Soup | Sent | Next step | Wait for the result | The laboratory has the sample. The result arrives with a synchron
+PASS the same request id on every attempt of one sample -- f81bd147 slow 202; f81bd147 failing 503; f81bd147 normal 200
+TOTAL 4 of 4
+Judge note: the contact home 'FAIL' lines above matched the words 'Overdue | Open action'; no empty value is shown (full text printed in the second run).
+
+### 14:17Z ui: tablet widths, contrast, focus
+768 {"side":240,"min":44,"over":0}
+1024 {"side":240,"min":44,"over":0}
+primary button rest 7.56 {"c":"rgb(255, 255, 255)","bg":"rgb(15, 92, 110)","o":"none 3px rgb(255, 255, 255)","s":"none"}
+primary button hover 10.69 {"c":"rgb(255, 255, 255)","bg":"rgb(10, 68, 83)","o":"none 3px rgb(255, 255, 255)","s":"none"}
+primary button focus 10.69 {"c":"rgb(255, 255, 255)","bg":"rgb(10, 68, 83)","o":"solid 3px rgb(194, 106, 0)","s":"none"}
+filter {"c":"rgb(28, 43, 51)","bg":"rgb(255, 255, 255)","o":"none 0px rgb(28, 43, 51)","s":"none"}
+menu hover 1.00
+selected value ["Establishment * rgb(28, 43, 51)","E-005 Station Kiosk color(srgb 0.360784 0.364706 0.37451)"]
+TOTAL 0 of 0
+
+### 14:20Z Tablet 1024 px: columns of the inspector's lists
+Inspections menu open {"menu":240,"cutOff":["Final score","Rating"],"scrollLeft":0}
+Inspections after sideways wheel {"menu":240,"cutOff":["Final score","Rating"],"scrollLeft":0}
+toggle 1
+Inspections menu closed {"menu":48,"cutOff":["Rating"],"scrollLeft":0}
+after moving to another page and back {"menu":48,"cutOff":["Rating"],"scrollLeft":0}
+Conflicts of interest menu open {"menu":240,"cutOff":["Reason","End reason"],"scrollLeft":0}
+Conflicts of interest after sideways wheel {"menu":240,"cutOff":["Reason","End reason"],"scrollLeft":0}
+TOTAL 0 of 0
+
+### 14:21Z Gate 6 on the branch head (same app files, complete records)
+Stage 5 (Build): MANUAL · Surface present — not file-existence-checkable — fill in status manually
+Stage 6 (Test): FAIL · Surface present — 23 hand-gate decision(s) assumed by auto-mode and not yet confirmed: PROJECT.md:47 (Stage 0), PROJECT.md:48 (Stage 0), PROJECT.md:49 (Stage 0), PROJECT.md:55 (Stage 3), PROJECT.md:56 (Stage 3), PROJECT.md:57 (Stage 3), PROJECT.md:58 (Stage 3), PROJECT.md:59 (Stage 3), PROJECT.md:60 (St
+Obligation final-look (re-read at this run's Stage 6) PASS — 1 of 1 discharged (skills/module-review.md)
+Obligation demo-coverage (re-read at this run's Stage 6) ON DEMAND — not required (skills/mendixcli-build-loop.md)
+Obligation integrity (re-read at this run's Stage 6)  ON DEMAND — not required (skills/data-integrity-pack.md)
+Stage 6: RELEASE CANDIDATE (auto-mode) — all Stage 6 checks PASS; 23 ✋ decision(s) await a person: PROJECT.md:47 (Stage 0), PROJECT.md:48 (Stage 0), PROJECT.md:49 (Stage 0), PROJECT.md:55 (Stage 3), PROJECT.md:56 (Stage 3), PROJECT.md:57 (Stage 3), PROJECT.md:58 (Stage 3), PROJECT.md:59 (Stage 3), PROJECT.md:60 (Stage 3), PR
+Stage 7 (Cutover): WAIVED · Surface not declared in runbook §2 — not owed (mode: requirements-driven) — no legacy system to cut over from; if legacy data turns up, record a Stage-7 decision and this goes back to being checked (conversion-runbook.md → Entry Modes) · underlying check: PENDING
+23 ✋ decision(s) assumed by auto-mode — confirm before release: PROJECT.md:47 (Stage 0), PROJECT.md:48 (Stage 0), PROJECT.md:49 (Stage 0), PROJECT.md:55 (Stage 3), PROJECT.md:56 (Stage 3), PROJECT.md:57 (Stage 3), PROJECT.md:58 (Stage 3), PROJECT.md:59 (Stage 3), PROJECT.md:60 (Stage 3), PROJECT.md:61 (Stage 3), PROJECT.md:6
+  (Interview mode: auto. Confirm or overturn each — any status, consentBy a person; Stage 6 FAILs until then.)
+Surface = the artifact a human READS to judge the stage (runbook §2). A missing one is
+not a gate failure and does not affect the exit code — it is a stage nobody can review.
+
+Summary: 6 passed · 0 not started · 1 waived · 1 need attention · 1 manual
+         Obligations: 0 pending · 0 fault    Artifacts: 0 owed and absent · 0 fault    Source files: 0 owed    (obligation/artifact rows for stages after 6 not evaluated)
+Needs attention — something is there and it is wrong:
+  Stage 6 — 23 hand-gate decision(s) assumed by auto-mode and not yet confirmed: PROJECT.md:47 (Stage 0), PROJECT.md:48 (Stage 0), PROJECT.md:49 (Stage 0), PROJECT.md:55 (Stage 3), PROJECT.md:56 (Stage 3), PROJECT.md:57 (Stage 3), PROJECT.md:58 (Stage 3), PROJECT.md:59 (Stage 3), PROJECT.md:60 (Stage 3), PROJECT.md:61 (Stage 3
+Next up: Stage 6 (Test) — listed under 'needs attention' above.
+
+Stage 6 gate FAILED: 23 hand-gate decision(s) assumed by auto-mode and not yet confirmed: PROJECT.md:47 (Stage 0), PROJECT.md:48 (Stage 0), PROJECT.md:49 (Stage 0), PROJECT.md:55 (Stage 3), PROJECT.md:56 (Stage 3), PROJECT.md:57 (Stage 3), PROJECT.md:58 (Stage 3), PROJECT.md:59 (Stage 3), PROJECT.md:60 (Stage 3), PROJECT.md:61 (
+In plain words: something is there but it is not acceptable yet, or the sign-off is missing. The gate needs: the end-to-end tests passing, the app-wide review with zero open showstoppers, and the numbers stated.
+Why, specifically:
+- the app-wide page review has not run, or still has open showstoppers
+
+### 14:23Z ui 1: wireframe comparison
+Judge note: each jpg in shots/wireframes holds the wireframe and the app page side by side: <Page>-1280 and <Page>-small (900 and 390 px). The judge looked at all of them; differences are in the findings J-01, J-05 and J-06.
+Action_Detail: 1280, 900, 390 compared (2 images)
+Action_Overview: 1280, 900, 390 compared (2 images)
+Action_Reason: 1280, 900, 390 compared (2 images)
+Action_Report: 1280, 900, 390 compared (2 images)
+Administration: 1280, 900, 390 compared (2 images)
+AuditTrail: 1280, 900, 390 compared (2 images)
+Checklist_Detail: 1280, 900, 390 compared (2 images)
+Checklist_Overview: 1280, 900, 390 compared (2 images)
+Conflict_End: 1280, 900, 390 compared (2 images)
+Conflict_New: 1280, 900, 390 compared (2 images)
+Conflict_Overview: 1280, 900, 390 compared (2 images)
+ContactLink_New: 1280, 900, 390 compared (2 images)
+DailyRun: 1280, 900, 390 compared (2 images)
+Dashboard: 1280, 900, 390 compared (2 images)
+Establishment_Detail: 1280, 900, 390 compared (2 images)
+Establishment_Edit: 1280, 900, 390 compared (2 images)
+Establishment_Overview: 1280, 900, 390 compared (2 images)
+Export: 1280, 900, 390 compared (2 images)
+Extension_New: 1280, 900, 390 compared (2 images)
+Holiday_New: 1280, 900, 390 compared (2 images)
+Home: 1280, 900, 390 compared (2 images)
+Inspection_Assign: 1280, 900, 390 compared (2 images)
+Inspection_Detail: 1280, 900, 390 compared (2 images)
+Inspection_Overview: 1280, 900, 390 compared (2 images)
+Inspection_Plan: 1280, 900, 390 compared (2 images)
+Inspection_Reason: 1280, 900, 390 compared (2 images)
+Inspection_Reschedule: 1280, 900, 390 compared (2 images)
+LabLog_Overview: 1280, 900, 390 compared (2 images)
+MyEstablishments: 1280, 900, 390 compared (2 images)
+MyInspection: 1280, 900, 390 compared (2 images)
+Penalty_Detail: 1280, 900, 390 compared (2 images)
+Penalty_Edit: 1280, 900, 390 compared (2 images)
+Penalty_Overview: 1280, 900, 390 compared (2 images)
+Penalty_Reason: 1280, 900, 390 compared (2 images)
+Penalty_Settle: 1280, 900, 390 compared (2 images)
+Question_Edit: 1280, 900, 390 compared (2 images)
+Sample_Cancel: 1280, 900, 390 compared (2 images)
+Sample_Detail: 1280, 900, 390 compared (2 images)
+Sample_Edit: 1280, 900, 390 compared (2 images)
+Settings_Edit: 1280, 900, 390 compared (2 images)
+
+### 14:23Z Architecture: names in the module briefs against the model
+Checklists 7 of 7, Core 8 of 8, Establishments 7 of 7, Inspections 6 of 7 (ACT_Answer_Save is built as ACT_Answer_Compliant, _NonCompliant, _NotApplicable, _Remark), Laboratory 7 of 9 (SCE_Lab_AutoSync is SE_Lab_Synchronise; SUB_Samples_CancelForInspection is not in the model, cancelling is in Inspections.ACT_Inspection_Cancel), Oversight 3 of 5 (SCE_DailyRun is SE_Daily_Process, SUB_DailyRun is SUB_Daily_Process), Penalties 4 of 4. Folders: the briefs give each document a folder, the model has 0 folders in 8 modules (model/arch.txt). Blueprint section 4: Core depends on nothing; model/arch.txt: Core has 9 outgoing module links and all 8 modules form one cycle.
+
+### 14:39Z test plan: all ids re-run by the judge
+Judge note: run in three copies of the release commit, on the CLI development runtime of the same model. Two ids had one red step in their first run: T-801 (a slow step while three copies ran together) and T-811 (stopped by the 900 s limit of the runner, twice). Both were run again alone; T-811 with JOURNEY_TIMEOUT_MS raised, 1023 s, 24 PASS, 0 FAIL.
+T-101: 4 of 4 steps PASS (lane 2, run 13:14:48Z)
+T-102: 4 of 4 steps PASS (lane 2, run 13:14:48Z)
+T-103: 5 of 5 steps PASS (lane 2, run 13:14:48Z)
+T-104: 3 of 3 steps PASS (lane 2, run 13:14:48Z)
+T-201: 4 of 4 steps PASS (lane 3, run 13:16:59Z)
+T-202: 2 of 2 steps PASS (lane 3, run 13:16:59Z)
+T-203: 5 of 5 steps PASS (lane 3, run 13:16:59Z)
+T-204: 4 of 4 steps PASS (lane 3, run 13:16:59Z)
+T-205: 4 of 4 steps PASS (lane 3, run 13:16:59Z)
+T-206: 3 of 3 steps PASS (lane 3, run 13:16:59Z)
+T-207: 5 of 5 steps PASS (lane 3, run 13:16:59Z)
+T-301: 4 of 4 steps PASS (lane 3, run 13:16:59Z)
+T-302: 8 of 8 steps PASS (lane 3, run 13:16:59Z)
+T-303: 3 of 3 steps PASS (lane 3, run 13:16:59Z)
+T-304: 3 of 3 steps PASS (lane 2, run 13:14:48Z)
+T-401: 6 of 6 steps PASS (lane 3, run 13:16:59Z)
+T-402: 8 of 8 steps PASS (lane 3, run 13:16:59Z)
+T-404: 8 of 8 steps PASS (lane 3, run 13:16:59Z)
+T-405: 5 of 5 steps PASS (lane 3, run 13:16:59Z)
+T-406: 4 of 4 steps PASS (lane 3, run 13:16:59Z)
+T-407: 4 of 4 steps PASS (lane 3, run 13:16:59Z)
+T-408: 1 of 1 steps PASS (lane 3, run 13:16:59Z)
+T-409: 3 of 3 steps PASS (lane 3, run 13:16:59Z)
+T-410: 4 of 4 steps PASS (lane 3, run 13:16:59Z)
+T-411: 8 of 8 steps PASS (lane 3, run 13:16:59Z)
+T-412: 5 of 5 steps PASS (lane 1, run 13:19:40Z)
+T-413: 6 of 6 steps PASS (lane 1, run 13:19:40Z)
+T-414: 7 of 7 steps PASS (lane 1, run 13:19:40Z)
+T-415: 6 of 6 steps PASS (lane 1, run 13:19:40Z)
+T-501: 6 of 6 steps PASS (lane 2, run 13:14:48Z)
+T-503: 6 of 6 steps PASS (lane 2, run 13:14:48Z)
+T-504: 4 of 4 steps PASS (lane 2, run 13:14:48Z)
+T-505: 4 of 4 steps PASS (lane 2, run 13:14:48Z)
+T-506: 4 of 4 steps PASS (lane 2, run 13:14:48Z)
+T-507: 5 of 5 steps PASS (lane 2, run 13:14:48Z)
+T-601: 3 of 3 steps PASS (lane 3, run 13:16:59Z)
+T-602: 8 of 8 steps PASS (lane 3, run 13:16:59Z)
+T-603: 7 of 7 steps PASS (lane 3, run 13:16:59Z)
+T-604: 6 of 6 steps PASS (lane 3, run 13:16:59Z)
+T-606: 5 of 5 steps PASS (lane 3, run 13:16:59Z)
+T-607: 6 of 6 steps PASS (lane 3, run 13:16:59Z)
+T-701: 8 of 8 steps PASS (lane 2, run 13:14:48Z)
+T-702: 4 of 4 steps PASS (lane 2, run 13:14:48Z)
+T-704: 9 of 9 steps PASS (lane 2, run 13:14:48Z)
+T-801: 16 of 16 steps PASS (lane 1, run 13:59:05Z)
+T-803: 32 of 32 steps PASS (lane 1, run 13:19:40Z)
+T-805: 4 of 4 steps PASS (lane 1, run 13:19:40Z)
+T-806: 2 of 2 steps PASS (lane 1, run 13:19:40Z)
+T-807: 1 of 1 steps PASS (lane 1, run 13:19:40Z)
+T-808: 30 of 30 steps PASS (lane 1, run 13:19:40Z)
+T-809: 3 of 3 steps PASS (lane 1, run 13:19:40Z)
+T-811: 24 of 24 steps PASS (lane 1, run 14:20:33Z)
+T-812: 1 of 1 steps PASS (lane 2, run 13:14:48Z)
+T-813: 1 of 1 steps PASS (lane 2, run 13:14:48Z)
+T-814: 22 of 22 steps PASS (lane 1, run 13:19:40Z)
+TOTAL 55 of 55 ids, last run of each, 357 steps
+
+### 14:44Z demo video
+judge-video: 1-admin PASS 14 of 14 steps, 1-admin.webm 924931 bytes, 1-admin.mp4 336688 bytes
+judge-video: 2-lead-plans PASS 14 of 14 steps, 2-lead-plans.webm 1196462 bytes, 2-lead-plans.mp4 407051 bytes
+judge-video: 3-inspector-inspects PASS 52 of 52 steps, 3-inspector-inspects.webm 3827171 bytes, 3-inspector-inspects.mp4 1244067 bytes
+judge-video: 4-inspector-submits PASS 14 of 14 steps, 4-inspector-submits.webm 882929 bytes, 4-inspector-submits.mp4 390082 bytes
+judge-video: 5-lead-approves PASS 17 of 17 steps, 5-lead-approves.webm 1470587 bytes, 5-lead-approves.mp4 564336 bytes
+judge-video: 6-contact-reports PASS 15 of 15 steps, 6-contact-reports.webm 1138833 bytes, 6-contact-reports.mp4 424717 bytes
+judge-video: 7-admin-daily PASS 11 of 11 steps, 7-admin-daily.webm 663778 bytes, 7-admin-daily.mp4 245553 bytes
+judge-video: 8-legal-proposes PASS 22 of 22 steps, 8-legal-proposes.webm 1471365 bytes, 8-legal-proposes.mp4 548820 bytes
+judge-video: 9-legal-approves PASS 20 of 20 steps, 9-legal-approves.webm 1210761 bytes, 9-legal-approves.mp4 437684 bytes
+judge-video: 10-auditor PASS 13 of 13 steps, 10-auditor.webm 790049 bytes, 10-auditor.mp4 307343 bytes
+judge-video: 11-unhappy-inspector PASS 18 of 18 steps, 11-unhappy-inspector.webm 1380362 bytes, 11-unhappy-inspector.mp4 523587 bytes
+judge-video: 11 of 11 takes finished; video.json in /tmp/claude-0/s/411581825291/scratchpad/judge2/docs/judge/video
+Judge note: an earlier recording stopped at confirmation dialogs the judge's script had not answered; the script was corrected and all takes were recorded again from a fresh database.

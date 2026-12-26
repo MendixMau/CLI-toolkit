@@ -1,0 +1,881 @@
+{
+ "password": {
+  "env": "DEMO_PW"
+ },
+ "viewport": {
+  "width": 1280,
+  "height": 800
+ },
+ "slowMo": 150,
+ "takes": [
+  {
+   "name": "1-admin",
+   "user": "admin.wanda",
+   "steps": [
+    {
+     "do": "login"
+    },
+    {
+     "do": "caption",
+     "text": "Administrator links a contact to a business"
+    },
+    {
+     "do": "click",
+     "selector": ".region-sidebar a:visible:has-text(\"Establishments\")"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-openEstablishment:has-text(\"E-005\")"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "click",
+     "role": "button",
+     "text": "Add contact"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "pick",
+     "widget": "pickProfile",
+     "text": "Oliver"
+    },
+    {
+     "do": "click",
+     "selector": ".modal-dialog button:visible:text-is(\"Save\")"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "expect",
+     "text": "Oliver"
+    },
+    {
+     "do": "shot",
+     "name": "linked"
+    },
+    {
+     "do": "wait",
+     "ms": 1200
+    },
+    {
+     "do": "logout"
+    }
+   ]
+  },
+  {
+   "name": "2-lead-plans",
+   "user": "lead.celia",
+   "steps": [
+    {
+     "do": "login"
+    },
+    {
+     "do": "caption",
+     "text": "Team lead plans an inspection at Station Kiosk"
+    },
+    {
+     "do": "click",
+     "selector": ".region-sidebar a:visible:has-text(\"Inspections\")"
+    },
+    {
+     "do": "click",
+     "role": "button",
+     "text": "Plan inspection"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "pick",
+     "widget": "pickEstablishment",
+     "text": "E-005"
+    },
+    {
+     "do": "fill",
+     "selector": ".modal-dialog .mx-name-inPlannedDate input, .modal-dialog .mx-name-inPlannedDate textarea",
+     "value": "26 Dec 2026"
+    },
+    {
+     "do": "pick",
+     "widget": "pickInspector",
+     "text": "Yuna"
+    },
+    {
+     "do": "click",
+     "selector": ".modal-dialog button:visible:text-is(\"Plan\")"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "expect",
+     "text": "I-0011"
+    },
+    {
+     "do": "shot",
+     "name": "planned"
+    },
+    {
+     "do": "wait",
+     "ms": 1200
+    },
+    {
+     "do": "logout"
+    }
+   ]
+  },
+  {
+   "name": "3-inspector-inspects",
+   "user": "inspector.yuna",
+   "steps": [
+    {
+     "do": "login"
+    },
+    {
+     "do": "caption",
+     "text": "Inspector starts the inspection on site"
+    },
+    {
+     "do": "click",
+     "selector": ".region-sidebar a:visible:has-text(\"Inspections\")"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-openInspection:has-text(\"I-0011\")"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "click",
+     "role": "button",
+     "text": "Start inspection"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "expect",
+     "text": "In progress"
+    },
+    {
+     "do": "caption",
+     "text": "Two faults: a remark is needed"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-answerList li:has-text(\"Q1,\") button:text-is(\"Non-compliant\")"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "fill",
+     "selector": ".mx-name-answerList li:has-text(\"Q1,\") textarea",
+     "value": "Fridge at 11 degrees"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-answerList li:has-text(\"Q2,\") button:text-is(\"Compliant\")"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-answerList li:has-text(\"Q3,\") button:text-is(\"Non-compliant\")"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "fill",
+     "selector": ".mx-name-answerList li:has-text(\"Q3,\") textarea",
+     "value": "No soap"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-answerList li:has-text(\"Q4,\") button:text-is(\"Compliant\")"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-answerList li:has-text(\"Q5,\") button:text-is(\"Compliant\")"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-answerList li:has-text(\"Q6,\") button:text-is(\"Compliant\")"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-answerList li:has-text(\"Q7,\") button:text-is(\"Compliant\")"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-answerList li:has-text(\"Q8,\") button:text-is(\"Compliant\")"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "caption",
+     "text": "A sample for the laboratory"
+    },
+    {
+     "do": "click",
+     "role": "button",
+     "text": "Take sample"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "fill",
+     "selector": ".modal-dialog .mx-name-inProductName input, .modal-dialog .mx-name-inProductName textarea",
+     "value": "Egg salad"
+    },
+    {
+     "do": "click",
+     "selector": ".modal-dialog :text-is(\"SALMONELLA\")"
+    },
+    {
+     "do": "click",
+     "selector": ".modal-dialog button:visible:text-is(\"Save\")"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "expect",
+     "text": "Egg salad"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-openSample"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "click",
+     "role": "button",
+     "text": "Hand in"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "expect",
+     "text": "Sent"
+    },
+    {
+     "do": "shot",
+     "name": "sample-sent"
+    },
+    {
+     "do": "wait",
+     "ms": 3000
+    },
+    {
+     "do": "caption",
+     "text": "The laboratory reports the result"
+    },
+    {
+     "do": "click",
+     "role": "button",
+     "text": "Synchronise with laboratory"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "wait",
+     "ms": 1500
+    },
+    {
+     "do": "shot",
+     "name": "sample-result"
+    },
+    {
+     "do": "click",
+     "selector": ".modal-dialog .btn-primary:visible"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "wait",
+     "ms": 1500
+    },
+    {
+     "do": "wait",
+     "ms": 1200
+    },
+    {
+     "do": "logout"
+    }
+   ]
+  },
+  {
+   "name": "4-inspector-submits",
+   "user": "inspector.yuna",
+   "steps": [
+    {
+     "do": "login"
+    },
+    {
+     "do": "caption",
+     "text": "Inspector submits: score and rating are calculated"
+    },
+    {
+     "do": "click",
+     "selector": ".region-sidebar a:visible:has-text(\"Inspections\")"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-openInspection:has-text(\"I-0011\")"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "click",
+     "role": "button",
+     "text": "Submit inspection"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "click",
+     "selector": ".modal-dialog .btn-primary:visible"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "expect",
+     "text": "Submitted"
+    },
+    {
+     "do": "expect",
+     "text": "53.9"
+    },
+    {
+     "do": "shot",
+     "name": "submitted"
+    },
+    {
+     "do": "wait",
+     "ms": 1200
+    },
+    {
+     "do": "logout"
+    }
+   ]
+  },
+  {
+   "name": "5-lead-approves",
+   "user": "lead.celia",
+   "steps": [
+    {
+     "do": "login"
+    },
+    {
+     "do": "caption",
+     "text": "Team lead approves: actions and follow-up are created"
+    },
+    {
+     "do": "wait",
+     "ms": 1500
+    },
+    {
+     "do": "click",
+     "selector": ".region-sidebar a:visible:has-text(\"Inspections\")"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-openInspection:has-text(\"I-0011\")"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "click",
+     "role": "button",
+     "text": "Approve",
+     "exact": true
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "click",
+     "selector": ".modal-dialog .btn-primary:visible"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "expect",
+     "text": "Failed laboratory test: Egg salad"
+    },
+    {
+     "do": "shot",
+     "name": "approved"
+    },
+    {
+     "do": "click",
+     "selector": ".region-sidebar a:visible:has-text(\"Inspections\")"
+    },
+    {
+     "do": "expect",
+     "text": "I-0012"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "wait",
+     "ms": 1200
+    },
+    {
+     "do": "logout"
+    }
+   ]
+  },
+  {
+   "name": "6-contact-reports",
+   "user": "contact.oliver",
+   "steps": [
+    {
+     "do": "login"
+    },
+    {
+     "do": "caption",
+     "text": "Business contact reads the report and reports a repair"
+    },
+    {
+     "do": "wait",
+     "ms": 1500
+    },
+    {
+     "do": "click",
+     "selector": ".region-sidebar a:visible:has-text(\"Corrective actions\")"
+    },
+    {
+     "do": "click",
+     "selector": "[role=row]:has-text(\"soap\") .mx-name-openAction"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "click",
+     "role": "button",
+     "text": "Report as done"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "fill",
+     "selector": ".modal-dialog .mx-name-inNote input, .modal-dialog .mx-name-inNote textarea",
+     "value": "New soap dispenser installed"
+    },
+    {
+     "do": "click",
+     "selector": ".modal-dialog .btn-primary:visible"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "expect",
+     "text": "Reported"
+    },
+    {
+     "do": "shot",
+     "name": "reported"
+    },
+    {
+     "do": "wait",
+     "ms": 1200
+    },
+    {
+     "do": "logout"
+    }
+   ]
+  },
+  {
+   "name": "7-admin-daily",
+   "user": "admin.wanda",
+   "steps": [
+    {
+     "do": "login"
+    },
+    {
+     "do": "caption",
+     "text": "Daily processing six days later"
+    },
+    {
+     "do": "click",
+     "selector": ".region-sidebar a:visible:has-text(\"Daily processing\")"
+    },
+    {
+     "do": "fill",
+     "selector": ".mx-name-inProcessingDate input",
+     "value": "01 Jan 2027"
+    },
+    {
+     "do": "click",
+     "selector": "body"
+    },
+    {
+     "do": "click",
+     "role": "button",
+     "text": "Run daily processing"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "wait",
+     "ms": 1500
+    },
+    {
+     "do": "shot",
+     "name": "processed"
+    },
+    {
+     "do": "wait",
+     "ms": 1200
+    },
+    {
+     "do": "logout"
+    }
+   ]
+  },
+  {
+   "name": "8-legal-proposes",
+   "user": "legal.fenna",
+   "steps": [
+    {
+     "do": "login"
+    },
+    {
+     "do": "caption",
+     "text": "Legal officer creates a penalty for the overdue action"
+    },
+    {
+     "do": "click",
+     "selector": ".region-sidebar a:visible:has-text(\"Inspections\")"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-openInspection:has-text(\"I-0011\")"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "click",
+     "role": "button",
+     "text": "Create penalty"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "expect",
+     "text": "Draft"
+    },
+    {
+     "do": "click",
+     "role": "button",
+     "text": "Change draft"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "caption",
+     "text": "A motivation is required"
+    },
+    {
+     "do": "fill",
+     "selector": ".modal-dialog .mx-name-inMotivation input, .modal-dialog .mx-name-inMotivation textarea",
+     "value": "Critical point left open"
+    },
+    {
+     "do": "click",
+     "selector": ".modal-dialog button:visible:text-is(\"Save\")"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "caption",
+     "text": "Proposed: another officer must approve"
+    },
+    {
+     "do": "click",
+     "role": "button",
+     "text": "Propose",
+     "exact": true
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "expect",
+     "text": "Proposed"
+    },
+    {
+     "do": "shot",
+     "name": "proposed"
+    },
+    {
+     "do": "expect",
+     "selector": ".region-content button:text-is(\"Approve\")",
+     "absent": true
+    },
+    {
+     "do": "wait",
+     "ms": 1200
+    },
+    {
+     "do": "logout"
+    }
+   ]
+  },
+  {
+   "name": "9-legal-approves",
+   "user": "legal.hugo",
+   "steps": [
+    {
+     "do": "login"
+    },
+    {
+     "do": "caption",
+     "text": "Second legal officer approves"
+    },
+    {
+     "do": "wait",
+     "ms": 1500
+    },
+    {
+     "do": "click",
+     "selector": ".region-sidebar a:visible:has-text(\"Penalties\")"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-openPenalty:has-text(\"P-0004\")"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "click",
+     "role": "button",
+     "text": "Approve",
+     "exact": true
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "expect",
+     "text": "Approved"
+    },
+    {
+     "do": "shot",
+     "name": "approved"
+    },
+    {
+     "do": "wait",
+     "ms": 1000
+    },
+    {
+     "do": "caption",
+     "text": "The payment arrives: settled"
+    },
+    {
+     "do": "click",
+     "role": "button",
+     "text": "Settle",
+     "exact": true
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "click",
+     "selector": ".modal-dialog .btn-primary:visible"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "expect",
+     "text": "Settled"
+    },
+    {
+     "do": "shot",
+     "name": "settled"
+    },
+    {
+     "do": "wait",
+     "ms": 1200
+    },
+    {
+     "do": "logout"
+    }
+   ]
+  },
+  {
+   "name": "10-auditor",
+   "user": "auditor.selma",
+   "steps": [
+    {
+     "do": "login"
+    },
+    {
+     "do": "caption",
+     "text": "Auditor follows the audit trail"
+    },
+    {
+     "do": "click",
+     "selector": ".region-sidebar a:visible:has-text(\"Audit trail\")"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "expect",
+     "text": "I-0011"
+    },
+    {
+     "do": "expect",
+     "text": "P-0004"
+    },
+    {
+     "do": "shot",
+     "name": "audit"
+    },
+    {
+     "do": "click",
+     "selector": ".region-sidebar a:visible:has-text(\"Dashboard\")"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "wait",
+     "ms": 1500
+    },
+    {
+     "do": "shot",
+     "name": "dashboard"
+    },
+    {
+     "do": "wait",
+     "ms": 1200
+    },
+    {
+     "do": "logout"
+    }
+   ]
+  },
+  {
+   "name": "11-unhappy-inspector",
+   "user": "inspector.tomas",
+   "steps": [
+    {
+     "do": "login"
+    },
+    {
+     "do": "caption",
+     "text": "Submitting with open questions is refused"
+    },
+    {
+     "do": "click",
+     "selector": ".region-sidebar a:visible:has-text(\"Inspections\")"
+    },
+    {
+     "do": "click",
+     "selector": ".mx-name-openInspection:has-text(\"I-0008\")"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "click",
+     "role": "button",
+     "text": "Submit inspection"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "click",
+     "selector": ".modal-dialog button:visible:text-is(\"Submit\")"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "expect",
+     "selector": ".modal-dialog:visible:has-text(\"Information\"), .modal-dialog:visible:has-text(\"Error\"), .modal-dialog:visible:has-text(\"Warning\")"
+    },
+    {
+     "do": "expect",
+     "selector": ".modal-dialog button:visible:text-is(\"Keep it\")",
+     "absent": true
+    },
+    {
+     "do": "wait",
+     "ms": 1500
+    },
+    {
+     "do": "shot",
+     "name": "refused"
+    },
+    {
+     "do": "click",
+     "selector": ".modal-dialog .btn-primary:visible"
+    },
+    {
+     "do": "settle"
+    },
+    {
+     "do": "expect",
+     "selector": ".region-content :text(\"In progress\")"
+    },
+    {
+     "do": "wait",
+     "ms": 1200
+    },
+    {
+     "do": "logout"
+    }
+   ]
+  }
+ ]
+}

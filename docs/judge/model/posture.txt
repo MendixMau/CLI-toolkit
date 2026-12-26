@@ -1,0 +1,1 @@
+(read (dry-run) (revisions 0 0) (value (posture (securityLevel production) (enableGuestAccess #f) (strictMode #t) (checkSecurity #t) (enableDemoUsers #f) (minimumLength 12) (guest-module-roles) (findings))))

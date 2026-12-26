@@ -47,3 +47,5 @@ start	end	step	note
 2026-12-26T12:06:24Z	2026-12-26T13:03:50Z	test run	all 7 module-close runs on 50c233a: 55 of 55 PASS (Inspections 19 of 19 in one run)
 2026-12-26T13:04:06Z	2026-12-26T13:05:46Z	gate release	build, strip, package start
 2026-12-26T13:06:00Z	2026-12-26T13:08:00Z	gate 6	RELEASE CANDIDATE (auto-mode) printed again, on valid module runs; 23 assumed decisions await a person
+2026-12-26T13:07:30Z	2026-12-26T14:48:36Z	judge 2	fresh judge on 50c233a: DEMO-READY, 0 P1, 1 P2, 13 P3
+2026-12-26T14:45:43Z	2026-12-26T14:48:36Z	run contract proof	stripped copy of the pushed commit: READY in 71 s, --keep-data 61 s, no DEMO_PW gives a message

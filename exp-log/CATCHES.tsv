@@ -50,3 +50,8 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-26T11:30:16Z	independent judge	filtered attributes without an index (FinalScore, HandedInAt, CallStartedAt, District.Name)	medium	50c233a
 2026-12-26T11:30:16Z	independent judge	Home shows 'nothing waits' for about a second while it loads	minor	not fixed
 2026-12-26T11:30:16Z	independent judge	demo records incomplete: checklist versions without activation date, S-0002 without laboratory calls	minor	not fixed
+2026-12-26T14:44:00Z	independent judge 2	Tablet width: the open menu hides list columns or turns tables into cards (J-01)	medium	not fixed
+2026-12-26T14:44:00Z	independent judge 2	Filters with only placeholder text; empty lists mention filters that are not set (J-02, J-03)	minor	not fixed
+2026-12-26T14:44:00Z	independent judge 2	Number format, column order and card layout differ from the wireframes; filled buttons on reported actions (J-04 to J-06)	minor	not fixed
+2026-12-26T14:44:00Z	independent judge 2	Module dependency cycle, flows without notes, audit line per row in a loop, names in the briefs not in the model (J-07 to J-10)	minor	not fixed
+2026-12-26T14:44:00Z	independent judge 2	No security headers; no way described to make the first production user (J-11, J-12)	minor	not fixed

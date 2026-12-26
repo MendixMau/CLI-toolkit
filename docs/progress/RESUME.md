@@ -18,7 +18,10 @@ Start and stop: `RUN.md`. Requirement to screen to test: `docs/trace.md`. Test r
 
 ## Waiting changes
 
-The three P2s of the first judge are fixed in 50c233a. Its P3s are open (details in the judge report).
+The second judge says DEMO-READY on 50c233a. Open findings, not fixed (details in `docs/judge/REPORT.html`):
+- J-01 (P2): on a tablet (768 to 1024 px) the menu stays open, so lists lose columns or become cards.
+- J-12 (P3): `RUN.md` does not say how the first production user is made.
+- The other P3s, J-02 to J-14.
 
 ## Do not lose
 
