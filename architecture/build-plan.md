@@ -420,7 +420,7 @@ acceptance: 0 errors in `bin/warm-app.sh check 21`, and the journeys that name i
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 22 | HARNESS | `node bin/journeys-run.js` for UC 13 to 20 | actions, extensions and penalties per role | 21 | `journey-proof` | not built |
+| 22 | HARNESS | `node bin/journeys-run.js` for UC 13 to 20 | actions, extensions and penalties per role | 21 | `journey-proof` | built |
 
 ## Phase 5 — Operations and close
 
