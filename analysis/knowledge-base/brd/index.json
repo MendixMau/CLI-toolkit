@@ -1,0 +1,34 @@
+[
+ {
+  "id": "F001",
+  "title": "Foundation: establishments, conflicts of interest, checklist, settings, audit trail",
+  "file": "F001-foundation.brd.json",
+  "useCases": 7,
+  "acceptanceCriteria": 24,
+  "businessRules": 15
+ },
+ {
+  "id": "F002",
+  "title": "Inspections: planning, checklist, samples and laboratory link, approval",
+  "file": "F002-inspections.brd.json",
+  "useCases": 7,
+  "acceptanceCriteria": 30,
+  "businessRules": 20
+ },
+ {
+  "id": "F003",
+  "title": "Enforcement: corrective actions, extensions, penalties, contact portal",
+  "file": "F003-enforcement.brd.json",
+  "useCases": 8,
+  "acceptanceCriteria": 23,
+  "businessRules": 9
+ },
+ {
+  "id": "F004",
+  "title": "Operations: daily processing, dashboard, CSV export",
+  "file": "F004-operations.brd.json",
+  "useCases": 3,
+  "acceptanceCriteria": 11,
+  "businessRules": 8
+ }
+]

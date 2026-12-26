@@ -1,0 +1,945 @@
+{
+ "id": "F001",
+ "title": "Foundation: establishments, conflicts of interest, checklist, settings, audit trail",
+ "modules": [
+  "FoodSafety"
+ ],
+ "actors": [
+  "Administrator",
+  "Auditor",
+  "Inspector",
+  "LegalOfficer",
+  "TeamLead"
+ ],
+ "useCases": [
+  {
+   "id": "UC-02",
+   "title": "Add and change establishments",
+   "actors": [
+    "TeamLead"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md#L287",
+   "mainFlow": [
+    "1. The lead opens the list and searches or filters",
+    "2. The lead adds an establishment or opens one and changes it",
+    "3. The app checks the fields and saves"
+   ],
+   "acceptanceCriteria": [
+    "A new establishment gets the next code, the lead's district and a next due date 30 calendar days ahead moved to a working day",
+    "Name, address, type, risk class and size are mandatory; a text of only spaces is refused at the field and nothing is saved",
+    "Saving is refused with a message when somebody else saved the establishment since the form was opened",
+    "The list finds part of a code or name whatever the case, and filters on district and rating",
+    "The current rating and the next due date cannot be typed"
+   ],
+   "screens": [
+    "Establishment_Overview",
+    "Establishment_Detail",
+    "Establishment_Edit"
+   ],
+   "openQuestions": [
+    "Q2"
+   ]
+  },
+  {
+   "id": "UC-03",
+   "title": "Link business contacts",
+   "actors": [
+    "Administrator"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md#L288",
+   "mainFlow": [
+    "1. The administrator opens the contact links",
+    "2. The administrator adds or removes a link"
+   ],
+   "acceptanceCriteria": [
+    "Adding or removing a link changes at once what the contact sees",
+    "The same pair of contact and establishment is refused a second time"
+   ],
+   "screens": [
+    "ContactLink_Overview",
+    "ContactLink_New"
+   ],
+   "openQuestions": []
+  },
+  {
+   "id": "UC-06",
+   "title": "Declare a conflict of interest",
+   "actors": [
+    "Inspector",
+    "TeamLead",
+    "LegalOfficer"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md#L291",
+   "mainFlow": [
+    "1. The user chooses an establishment and gives a reason",
+    "2. The app records the conflict and takes the user off planned inspections"
+   ],
+   "acceptanceCriteria": [
+    "The conflict is active at once: inspections, samples, actions, requests and penalties of the establishment disappear for that user",
+    "Planned inspections of the establishment assigned to the user lose their inspector",
+    "A second active conflict for the same user and establishment is refused",
+    "The declaration is refused while the user has an inspection of the establishment In progress or Submitted"
+   ],
+   "screens": [
+    "Conflict_Overview",
+    "Conflict_New"
+   ],
+   "openQuestions": [
+    "Q1"
+   ]
+  },
+  {
+   "id": "UC-07",
+   "title": "End a conflict of interest",
+   "actors": [
+    "Administrator"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md#L292",
+   "mainFlow": [
+    "1. The administrator opens all conflicts",
+    "2. The administrator ends one with a reason"
+   ],
+   "acceptanceCriteria": [
+    "Only an administrator ends a conflict, a reason is mandatory and the end date is today",
+    "After the end the user sees the records again; inspections that were taken away are not given back"
+   ],
+   "screens": [
+    "Conflict_Overview",
+    "Reason_Edit"
+   ],
+   "openQuestions": []
+  },
+  {
+   "id": "UC-21",
+   "title": "Prepare and activate a checklist version",
+   "actors": [
+    "Administrator"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md#L306",
+   "mainFlow": [
+    "1. The administrator starts a draft",
+    "2. The administrator changes questions",
+    "3. Another administrator activates it"
+   ],
+   "acceptanceCriteria": [
+    "A new draft copies the questions of the Active version and is refused while a Draft exists",
+    "The administrator who last changed the draft cannot activate it, and an empty draft cannot be activated",
+    "Activating retires the previous version; running inspections keep their own version",
+    "Only a Draft can be changed; question codes are unique in the version and points lie between 1 and 25"
+   ],
+   "screens": [
+    "Checklist_Overview",
+    "Checklist_Detail",
+    "Question_Edit"
+   ],
+   "openQuestions": [
+    "Q3"
+   ]
+  },
+  {
+   "id": "UC-22",
+   "title": "Manage holidays and settings",
+   "actors": [
+    "Administrator"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md#L307",
+   "mainFlow": [
+    "1. The administrator adds or removes a holiday",
+    "2. The administrator changes the settings"
+   ],
+   "acceptanceCriteria": [
+    "A second holiday on the same date is refused and dates that were already set do not change",
+    "Rates and threshold are whole numbers from 0 to 5000 and the base URL is mandatory; a change works from the next call or calculation",
+    "Saving settings is refused when somebody else saved them since the page was opened"
+   ],
+   "screens": [
+    "Admin_Home",
+    "Holiday_Overview",
+    "Holiday_New",
+    "Settings_Edit"
+   ],
+   "openQuestions": []
+  },
+  {
+   "id": "UC-24",
+   "title": "Read the audit trail",
+   "actors": [
+    "Auditor",
+    "Administrator"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md#L309",
+   "mainFlow": [
+    "1. The user opens the audit trail and filters it"
+   ],
+   "acceptanceCriteria": [
+    "Every event of section 5 and BR-48 gives exactly one line with old and new state",
+    "The trail is newest first with filters on record kind, record number and user",
+    "An administrator does not see lines about inspections, samples, corrective actions, extension requests and penalties",
+    "Nobody can change or delete a line"
+   ],
+   "screens": [
+    "Audit_Overview"
+   ],
+   "openQuestions": []
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "District",
+   "module": "FoodSafety",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "Name",
+     "type": "String",
+     "length": 200,
+     "mandatory": true
+    }
+   ],
+   "associations": []
+  },
+  {
+   "name": "Profile",
+   "module": "FoodSafety",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "FullName",
+     "type": "String",
+     "length": 200,
+     "mandatory": true
+    },
+    {
+     "name": "RoleKind",
+     "type": "Enumeration",
+     "enumeration": "RoleKind",
+     "mandatory": true
+    }
+   ],
+   "associations": [
+    {
+     "name": "Profile_District",
+     "target": "District",
+     "type": "ManyToOne"
+    }
+   ]
+  },
+  {
+   "name": "Establishment",
+   "module": "FoodSafety",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "Code",
+     "type": "String",
+     "length": 10,
+     "mandatory": true
+    },
+    {
+     "name": "Name",
+     "type": "String",
+     "length": 200,
+     "mandatory": true
+    },
+    {
+     "name": "Address",
+     "type": "String",
+     "length": 200,
+     "mandatory": true
+    },
+    {
+     "name": "EstablishmentType",
+     "type": "Enumeration",
+     "enumeration": "EstablishmentType",
+     "mandatory": true
+    },
+    {
+     "name": "RiskClass",
+     "type": "Enumeration",
+     "enumeration": "RiskClass",
+     "mandatory": true
+    },
+    {
+     "name": "SizeClass",
+     "type": "Enumeration",
+     "enumeration": "SizeClass",
+     "mandatory": true
+    },
+    {
+     "name": "CurrentRating",
+     "type": "Enumeration",
+     "enumeration": "Rating",
+     "mandatory": false
+    },
+    {
+     "name": "NextDueDate",
+     "type": "DateTime",
+     "mandatory": false
+    },
+    {
+     "name": "Revision",
+     "type": "Integer",
+     "mandatory": true
+    }
+   ],
+   "associations": [
+    {
+     "name": "Establishment_District",
+     "target": "District",
+     "type": "ManyToOne"
+    }
+   ]
+  },
+  {
+   "name": "ContactLink",
+   "module": "FoodSafety",
+   "persistent": true,
+   "attributes": [],
+   "associations": [
+    {
+     "name": "ContactLink_Contact",
+     "target": "Profile",
+     "type": "ManyToOne"
+    },
+    {
+     "name": "ContactLink_Establishment",
+     "target": "Establishment",
+     "type": "ManyToOne"
+    }
+   ]
+  },
+  {
+   "name": "Conflict",
+   "module": "FoodSafety",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "Reason",
+     "type": "String",
+     "length": 2000,
+     "mandatory": true
+    },
+    {
+     "name": "StartDate",
+     "type": "DateTime",
+     "mandatory": true
+    },
+    {
+     "name": "EndDate",
+     "type": "DateTime",
+     "mandatory": false
+    },
+    {
+     "name": "EndReason",
+     "type": "String",
+     "length": 2000,
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "Conflict_User",
+     "target": "Profile",
+     "type": "ManyToOne"
+    },
+    {
+     "name": "Conflict_Establishment",
+     "target": "Establishment",
+     "type": "ManyToOne"
+    }
+   ]
+  },
+  {
+   "name": "ChecklistVersion",
+   "module": "FoodSafety",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "VersionNumber",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "State",
+     "type": "Enumeration",
+     "enumeration": "VersionState",
+     "mandatory": true
+    },
+    {
+     "name": "LastEditedBy",
+     "type": "String",
+     "length": 200,
+     "mandatory": false
+    },
+    {
+     "name": "ActivatedBy",
+     "type": "String",
+     "length": 200,
+     "mandatory": false
+    },
+    {
+     "name": "ActivatedOn",
+     "type": "DateTime",
+     "mandatory": false
+    }
+   ],
+   "associations": []
+  },
+  {
+   "name": "ChecklistQuestion",
+   "module": "FoodSafety",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "Code",
+     "type": "String",
+     "length": 20,
+     "mandatory": true
+    },
+    {
+     "name": "Text",
+     "type": "String",
+     "length": 200,
+     "mandatory": true
+    },
+    {
+     "name": "Severity",
+     "type": "Enumeration",
+     "enumeration": "Severity",
+     "mandatory": true
+    },
+    {
+     "name": "Points",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "SortOrder",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "Revision",
+     "type": "Integer",
+     "mandatory": true
+    }
+   ],
+   "associations": [
+    {
+     "name": "ChecklistQuestion_ChecklistVersion",
+     "target": "ChecklistVersion",
+     "type": "ManyToOne"
+    }
+   ]
+  },
+  {
+   "name": "Holiday",
+   "module": "FoodSafety",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "HolidayDate",
+     "type": "DateTime",
+     "mandatory": true
+    },
+    {
+     "name": "Name",
+     "type": "String",
+     "length": 200,
+     "mandatory": true
+    }
+   ],
+   "associations": []
+  },
+  {
+   "name": "Settings",
+   "module": "FoodSafety",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "LabBaseUrl",
+     "type": "String",
+     "length": 200,
+     "mandatory": true
+    },
+    {
+     "name": "AutoSync",
+     "type": "Boolean",
+     "mandatory": true
+    },
+    {
+     "name": "RateCritical",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "RateMajor",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "RateMinor",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "SecondApprovalThreshold",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "Revision",
+     "type": "Integer",
+     "mandatory": true
+    }
+   ],
+   "associations": []
+  },
+  {
+   "name": "AuditLine",
+   "module": "FoodSafety",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "LoggedAt",
+     "type": "DateTime",
+     "mandatory": true
+    },
+    {
+     "name": "UserName",
+     "type": "String",
+     "length": 200,
+     "mandatory": true
+    },
+    {
+     "name": "RecordKind",
+     "type": "Enumeration",
+     "enumeration": "RecordKind",
+     "mandatory": true
+    },
+    {
+     "name": "RecordNumber",
+     "type": "String",
+     "length": 200,
+     "mandatory": false
+    },
+    {
+     "name": "Event",
+     "type": "String",
+     "length": 200,
+     "mandatory": true
+    },
+    {
+     "name": "OldState",
+     "type": "String",
+     "length": 200,
+     "mandatory": false
+    },
+    {
+     "name": "NewState",
+     "type": "String",
+     "length": 200,
+     "mandatory": false
+    },
+    {
+     "name": "Detail",
+     "type": "String",
+     "length": 4000,
+     "mandatory": false
+    }
+   ],
+   "associations": []
+  },
+  {
+   "name": "AppState",
+   "module": "FoodSafety",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "LockCounter",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "LastSequence",
+     "type": "Long",
+     "mandatory": true
+    },
+    {
+     "name": "LastEstablishment",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "LastInspection",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "LastSample",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "LastAction",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "LastPenalty",
+     "type": "Integer",
+     "mandatory": true
+    }
+   ],
+   "associations": []
+  }
+ ],
+ "microflows": [
+  {
+   "name": "ACT_Establishment_New",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-02: Add and change establishments"
+  },
+  {
+   "name": "ACT_Establishment_Edit",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-02: Add and change establishments"
+  },
+  {
+   "name": "ACT_Establishment_Save",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-02: Add and change establishments"
+  },
+  {
+   "name": "ACT_ContactLink_Save",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-03: Link business contacts"
+  },
+  {
+   "name": "ACT_ContactLink_Delete",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-03: Link business contacts"
+  },
+  {
+   "name": "ACT_Conflict_Declare",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-06: Declare a conflict of interest"
+  },
+  {
+   "name": "ACT_Reason_Submit",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-07: End a conflict of interest"
+  },
+  {
+   "name": "ACT_Checklist_NewDraft",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-21: Prepare and activate a checklist version"
+  },
+  {
+   "name": "ACT_Question_Save",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-21: Prepare and activate a checklist version"
+  },
+  {
+   "name": "ACT_Question_Delete",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-21: Prepare and activate a checklist version"
+  },
+  {
+   "name": "ACT_Checklist_Activate",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-21: Prepare and activate a checklist version"
+  },
+  {
+   "name": "ACT_Holiday_Save",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-22: Manage holidays and settings"
+  },
+  {
+   "name": "ACT_Holiday_Delete",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-22: Manage holidays and settings"
+  },
+  {
+   "name": "ACT_Settings_Save",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-22: Manage holidays and settings"
+  },
+  {
+   "name": "SUB_Audit_Write",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-24: Read the audit trail"
+  },
+  {
+   "name": "SUB_Lock",
+   "module": "FoodSafety",
+   "purpose": "Shared logic"
+  },
+  {
+   "name": "SUB_Date_IsWorkingDay",
+   "module": "FoodSafety",
+   "purpose": "Shared logic"
+  },
+  {
+   "name": "SUB_Date_AddWorkingDays",
+   "module": "FoodSafety",
+   "purpose": "Shared logic"
+  },
+  {
+   "name": "SUB_Date_MoveToWorkingDay",
+   "module": "FoodSafety",
+   "purpose": "Shared logic"
+  },
+  {
+   "name": "SUB_User_HasConflict",
+   "module": "FoodSafety",
+   "purpose": "Shared logic"
+  },
+  {
+   "name": "ASU_Startup",
+   "module": "FoodSafety",
+   "purpose": "Shared logic"
+  },
+  {
+   "name": "SUB_DemoData_Load",
+   "module": "FoodSafety",
+   "purpose": "Shared logic"
+  }
+ ],
+ "pages": [
+  {
+   "name": "Establishment_Overview",
+   "module": "FoodSafety",
+   "screen": "SC-03",
+   "purpose": "Add and change establishments (SC-03)"
+  },
+  {
+   "name": "Establishment_Detail",
+   "module": "FoodSafety",
+   "screen": "SC-04",
+   "purpose": "Add and change establishments (SC-04)"
+  },
+  {
+   "name": "Establishment_Edit",
+   "module": "FoodSafety",
+   "screen": "SC-04",
+   "purpose": "Add and change establishments (SC-04)"
+  },
+  {
+   "name": "ContactLink_Overview",
+   "module": "FoodSafety",
+   "screen": "SC-14",
+   "purpose": "Link business contacts (SC-14)"
+  },
+  {
+   "name": "ContactLink_New",
+   "module": "FoodSafety",
+   "screen": "SC-14",
+   "purpose": "Link business contacts (SC-14)"
+  },
+  {
+   "name": "Conflict_Overview",
+   "module": "FoodSafety",
+   "screen": "SC-07",
+   "purpose": "Declare a conflict of interest (SC-07)"
+  },
+  {
+   "name": "Conflict_New",
+   "module": "FoodSafety",
+   "screen": "SC-07",
+   "purpose": "Declare a conflict of interest (SC-07)"
+  },
+  {
+   "name": "Reason_Edit",
+   "module": "FoodSafety",
+   "screen": "SC-06",
+   "purpose": "End a conflict of interest (SC-06)"
+  },
+  {
+   "name": "Checklist_Overview",
+   "module": "FoodSafety",
+   "screen": "SC-13",
+   "purpose": "Prepare and activate a checklist version (SC-13)"
+  },
+  {
+   "name": "Checklist_Detail",
+   "module": "FoodSafety",
+   "screen": "SC-13",
+   "purpose": "Prepare and activate a checklist version (SC-13)"
+  },
+  {
+   "name": "Question_Edit",
+   "module": "FoodSafety",
+   "screen": "SC-13",
+   "purpose": "Prepare and activate a checklist version (SC-13)"
+  },
+  {
+   "name": "Admin_Home",
+   "module": "FoodSafety",
+   "screen": "SC-14",
+   "purpose": "Manage holidays and settings (SC-14)"
+  },
+  {
+   "name": "Holiday_Overview",
+   "module": "FoodSafety",
+   "screen": "SC-14",
+   "purpose": "Manage holidays and settings (SC-14)"
+  },
+  {
+   "name": "Holiday_New",
+   "module": "FoodSafety",
+   "screen": "SC-14",
+   "purpose": "Manage holidays and settings (SC-14)"
+  },
+  {
+   "name": "Settings_Edit",
+   "module": "FoodSafety",
+   "screen": "SC-14",
+   "purpose": "Manage holidays and settings (SC-14)"
+  },
+  {
+   "name": "Audit_Overview",
+   "module": "FoodSafety",
+   "screen": "SC-15",
+   "purpose": "Read the audit trail (SC-15)"
+  },
+  {
+   "name": "Start",
+   "module": "FoodSafety",
+   "screen": "SC-01",
+   "purpose": "What waits for this user, per role (SC-01)"
+  }
+ ],
+ "businessRules": [
+  {
+   "id": "BR-01",
+   "text": "Working day. Monday to Friday, except the dates in the holiday list. \"n working days after date D\": step forward day by day from D, counting only working days; D itself does not count. \"Moved to a working day\": the date itself if it is a working day, else the next working day. Changing the holiday list does not change dates that were already set.",
+   "sourceRef": "sources/SPEC.md#L49"
+  },
+  {
+   "id": "BR-02",
+   "text": "Rounding. Round half up (0.5 goes up), and only where a rule says so, never in between.",
+   "sourceRef": "sources/SPEC.md#L51"
+  },
+  {
+   "id": "BR-03",
+   "text": "Rows per role. - Inspector: the establishments of the own district; the inspections assigned to them in every state; and the Approved and Closed inspections of the own district. - Team lead: everything of the establishments of the own district, except the conflicts of interest of other users (an inspector with a conflict is simply not offered or is refused). - Legal officer: all establishments; the Approved and Closed inspections of all districts; all penalties. - Business contact: the establishments they are linked to; of these the Approved and Closed inspections (score, rating, the non-compliant answers with remark, and the corrective actions with their extension requests) and the penalties in state Approved, Late or Settled (number, amount, due date, late surcharge, amount due, state). Not: samples, conflicts of interest, penalties in other states, names of approvers. - Auditor: everything, read only. - Administrator: checklists, holidays, settings, contact links, all conflicts of interest, the laboratory log and the audit trail; establishments read only; no inspections, samples (apart from the number in the log), corrective actions or penalties. - Who sees an inspection also sees its answers, samples, corrective actions and extension requests, except where the line for contacts says otherwise. - Penalties are visible to legal officers, team leads (own district), auditors and contacts as above; not to inspectors.",
+   "sourceRef": "sources/SPEC.md#L120"
+  },
+  {
+   "id": "BR-04",
+   "text": "Out of sight is out of reach. What a user may not see does not appear in lists, choices, counts, search results or exports, and cannot be reached by an address.",
+   "sourceRef": "sources/SPEC.md#L130"
+  },
+  {
+   "id": "BR-05",
+   "text": "Declaring a conflict of interest. An inspector or team lead (for an establishment of the own district) or a legal officer (for any establishment) declares a conflict for themselves, with a reason. It is active at once, with today as start date. A second active conflict for the same user and establishment is refused. Inspections of that establishment in state Planned that are assigned to the user lose their inspector (event Assigned, by the app). If the user has an inspection of that establishment In progress or Submitted, the declaration is refused until a lead has cancelled it or it has been approved.",
+   "sourceRef": "sources/SPEC.md#L132"
+  },
+  {
+   "id": "BR-06",
+   "text": "Effect of an active conflict. The user still sees the name and code of the establishment and their own declaration; its other data may be shown or hidden. They see no inspections, samples, corrective actions, extension requests or penalties of that establishment, whatever BR-03 says, and can do nothing in them. They also cannot change the establishment and cannot be chosen as inspector for it.",
+   "sourceRef": "sources/SPEC.md#L134"
+  },
+  {
+   "id": "BR-07",
+   "text": "Ending a conflict. Only an administrator can end a conflict, with a reason. The end date is today. From then on BR-03 applies again; inspections that were taken away are not given back.",
+   "sourceRef": "sources/SPEC.md#L136"
+  },
+  {
+   "id": "BR-08",
+   "text": "Establishments. A lead adds and changes establishments of the own district; the district is always the lead's own. The current rating and the next due date cannot be typed. The next due date of a new establishment is 30 calendar days after today, moved to a working day. Establishments are not deleted.",
+   "sourceRef": "sources/SPEC.md#L138"
+  },
+  {
+   "id": "BR-09",
+   "text": "Contact links. An administrator adds and removes links between business contacts and establishments. The effect is immediate.",
+   "sourceRef": "sources/SPEC.md#L140"
+  },
+  {
+   "id": "BR-19",
+   "text": "Checklist versions. At most one version is Draft and exactly one is Active. An administrator starts a Draft as a copy of the questions of the Active version, with the next version number, if there is no Draft. Only a Draft can be changed (questions added, changed, removed). It can be activated only by another administrator than the one who last changed it (or who made it, if nobody changed it since), and only if it has at least one question. Activating makes the previous Active version Retired. Active and Retired versions can be read, not changed. Inspections that were started earlier keep their own version.",
+   "sourceRef": "sources/SPEC.md#L171"
+  },
+  {
+   "id": "BR-48",
+   "text": "Audit trail. Every event in the tables of section 5 gives exactly one audit line, with old and new state. The same holds for these events without states: establishment `Added` and `Changed`; contact link `Added` and `Removed`; conflict `Declared` and `Ended`; checklist version `Draft made`, `Draft changed` (one for each question added, changed or removed), `Activated`; extension request `Requested`, `Granted`, `Refused`, `Lapsed`; holiday `Added` and `Removed`; settings `Changed`; `Daily processing run`; `CSV exported`. Choosing the inspector while planning gives only the line `Planned`, with the inspector in the detail. Granting an extension thus gives a line for the request and one for the action. Mandatory reasons are in the detail. Saving answers gives no audit line. What the app does by itself (daily processing at 02:00, automatic synchronisation) has the user name `system`. What the app does as a consequence of something a person did (follow-ups, corrective actions, closing, samples cancelled with their inspection, the effects of a run started by hand) may have either that person or `system`. The record number is: for an extension request that of the action, for a conflict or contact link the establishment code, for a checklist version its version number, for a holiday its date, for the other kinds without a number empty.",
+   "sourceRef": "sources/SPEC.md#L270"
+  },
+  {
+   "id": "BR-49",
+   "text": "Reading the audit trail. Only auditors and administrators, newest first, with filters on record kind, record number and user. For an administrator the lines about inspections, samples, corrective actions, extension requests and penalties are left out. Nobody can change or delete a line.",
+   "sourceRef": "sources/SPEC.md#L272"
+  },
+  {
+   "id": "BR-50",
+   "text": "Stale data. Every action checks state and conditions at the moment it is carried out, not those on the screen. If the action is no longer allowed, it is refused with a message that says the record has changed, and nothing is written. For establishments, settings and checklist questions: if somebody else has saved the record since the screen was opened, saving is refused with such a message, so nobody overwrites the work of somebody else unseen.",
+   "sourceRef": "sources/SPEC.md#L276"
+  },
+  {
+   "id": "BR-51",
+   "text": "Once only. Pressing a button twice quickly, or two users pressing it at the same time, carries the action out once: one inspection, one set of corrective actions, one penalty, one request id for each sample.",
+   "sourceRef": "sources/SPEC.md#L278"
+  },
+  {
+   "id": "BR-52",
+   "text": "Refusals. When a rule refuses something, the user sees a message or field marking in plain English that says what is wrong, what was typed stays on the screen, and nothing is saved. It is equally fine not to offer an action at all to a user, for a choice or in a state where it is not allowed.",
+   "sourceRef": "sources/SPEC.md#L280"
+  }
+ ],
+ "businessInvariants": [
+  {
+   "id": "INV-1",
+   "rule": "One active conflict per user and establishment",
+   "kind": "unique",
+   "entity": "FoodSafety.Conflict",
+   "where": "EndDate = empty",
+   "per": "user and establishment",
+   "writeActions": [
+    {
+     "action": "FoodSafety.ACT_Conflict_Declare",
+     "effect": "delta"
+    }
+   ]
+  }
+ ],
+ "integrations": [],
+ "openQuestions": [
+  {
+   "id": "Q1",
+   "question": "What does a user with an active conflict still see of the establishment itself?",
+   "status": "ASSUMED",
+   "assumption": "BR-06 leaves it open. The establishment row stays visible with its own data; inspections, samples, actions, requests and penalties are hidden.",
+   "consentBy": "auto-mode",
+   "consentAt": "2026-12-26T21:30:00Z"
+  },
+  {
+   "id": "Q2",
+   "question": "Is a conflict also a reason to hide the establishment's contact links from a lead?",
+   "status": "ASSUMED",
+   "assumption": "No, contacts are data of the establishment, which BR-06 allows to show.",
+   "consentBy": "auto-mode",
+   "consentAt": "2026-12-26T21:30:00Z"
+  },
+  {
+   "id": "Q3",
+   "question": "May removing the last question of a draft be allowed?",
+   "status": "ASSUMED",
+   "assumption": "Yes, the draft may be empty; only activating it is refused (BR-19).",
+   "consentBy": "auto-mode",
+   "consentAt": "2026-12-26T21:30:00Z"
+  }
+ ],
+ "sourceKB": [
+  "SPEC.md",
+  "README.md"
+ ],
+ "provenance": "documents"
+}

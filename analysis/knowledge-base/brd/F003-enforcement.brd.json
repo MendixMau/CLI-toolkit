@@ -1,0 +1,643 @@
+{
+ "id": "F003",
+ "title": "Enforcement: corrective actions, extensions, penalties, contact portal",
+ "modules": [
+  "FoodSafety"
+ ],
+ "actors": [
+  "Contact",
+  "Inspector",
+  "LegalOfficer",
+  "TeamLead"
+ ],
+ "useCases": [
+  {
+   "id": "UC-13",
+   "title": "See the own establishments, results and penalties",
+   "actors": [
+    "Contact"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md#L298",
+   "mainFlow": [
+    "1. The contact opens the start page",
+    "2. The contact opens an inspection result"
+   ],
+   "acceptanceCriteria": [
+    "A contact sees only linked establishments with their Approved and Closed inspections, actions and penalties in state Approved, Late or Settled",
+    "A contact never sees samples, conflicts, other penalties or names of approvers",
+    "A contact without links sees an empty page that says so"
+   ],
+   "screens": [
+    "Contact_Home",
+    "Contact_Inspection"
+   ],
+   "openQuestions": []
+  },
+  {
+   "id": "UC-14",
+   "title": "Report a corrective action as done",
+   "actors": [
+    "Contact"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md#L299",
+   "mainFlow": [
+    "1. The contact opens an open or overdue action",
+    "2. The contact writes a completion note and reports it"
+   ],
+   "acceptanceCriteria": [
+    "Reporting needs a completion note and sets the action to Reported",
+    "A Pending extension request of the action becomes Lapsed"
+   ],
+   "screens": [
+    "Action_Detail",
+    "Action_Report"
+   ],
+   "openQuestions": []
+  },
+  {
+   "id": "UC-15",
+   "title": "Verify or reject a reported action",
+   "actors": [
+    "Inspector",
+    "TeamLead"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md#L300",
+   "mainFlow": [
+    "1. The inspector or lead opens a reported action",
+    "2. The user verifies it or rejects it with a reason"
+   ],
+   "acceptanceCriteria": [
+    "Only the inspector of the inspection or a lead of the district can verify or reject",
+    "A rejected action is Open when today is not later than the deadline and else Overdue",
+    "The inspection closes when the last action is Verified and no penalty is open"
+   ],
+   "screens": [
+    "Action_Overview",
+    "Action_Detail",
+    "Reason_Edit"
+   ],
+   "openQuestions": []
+  },
+  {
+   "id": "UC-16",
+   "title": "Ask for an extension",
+   "actors": [
+    "Contact"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md#L301",
+   "mainFlow": [
+    "1. The contact asks for a later deadline with a reason"
+   ],
+   "acceptanceCriteria": [
+    "Only an Open Major or Minor action whose deadline has not passed and that never had a request can get one",
+    "The requested deadline is a working day later than the deadline and at most 10 working days after it, and the reason is mandatory"
+   ],
+   "screens": [
+    "Action_Detail",
+    "Extension_New"
+   ],
+   "openQuestions": []
+  },
+  {
+   "id": "UC-17",
+   "title": "Decide on an extension",
+   "actors": [
+    "TeamLead"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md#L302",
+   "mainFlow": [
+    "1. The lead opens a pending request",
+    "2. The lead grants it or refuses it with a reason"
+   ],
+   "acceptanceCriteria": [
+    "Granting sets the requested deadline and writes one audit line for the request and one for the action",
+    "Refusing needs a reason",
+    "A request whose requested deadline lies before today cannot be granted"
+   ],
+   "screens": [
+    "Action_Detail",
+    "Reason_Edit"
+   ],
+   "openQuestions": []
+  },
+  {
+   "id": "UC-18",
+   "title": "Create and propose a penalty",
+   "actors": [
+    "LegalOfficer"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md#L303",
+   "mainFlow": [
+    "1. The legal officer opens an Approved inspection with an Overdue action",
+    "2. The officer creates the penalty, adjusts it and proposes it"
+   ],
+   "acceptanceCriteria": [
+    "A penalty needs an Approved inspection with an Overdue action and no other penalty that is not Cancelled",
+    "The amount follows BR-36, also in the example of the specification, and is rounded once at the end",
+    "An adjustment outside -20 to 20 or without a reason is refused",
+    "Proposing needs a motivation, checks the conditions again and fixes the amount",
+    "Only the creator changes, proposes, cancels or withdraws, except the cancel by another officer when the creator has a conflict"
+   ],
+   "screens": [
+    "Penalty_Overview",
+    "Penalty_Detail",
+    "Penalty_Edit"
+   ],
+   "openQuestions": [
+    "Q7",
+    "Q8"
+   ]
+  },
+  {
+   "id": "UC-19",
+   "title": "Approve or return a penalty",
+   "actors": [
+    "LegalOfficer",
+    "TeamLead"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md#L304",
+   "mainFlow": [
+    "1. Another legal officer approves or returns the penalty",
+    "2. A lead gives the second approval when the amount reaches the threshold"
+   ],
+   "acceptanceCriteria": [
+    "The first approval is never by the proposer; below the threshold the penalty is Approved, else it waits for a second approval",
+    "The second approval is never by the lead who approved the inspection",
+    "The final approval sets the final approval date, a due date 30 days later and the amount due"
+   ],
+   "screens": [
+    "Penalty_Detail",
+    "Reason_Edit"
+   ],
+   "openQuestions": []
+  },
+  {
+   "id": "UC-20",
+   "title": "Settle a penalty",
+   "actors": [
+    "LegalOfficer"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md#L305",
+   "mainFlow": [
+    "1. The officer enters the settlement date"
+   ],
+   "acceptanceCriteria": [
+    "The settlement date is mandatory, not in the future and not before the final approval date",
+    "Settling may close the inspection"
+   ],
+   "screens": [
+    "Penalty_Detail",
+    "Penalty_Settle"
+   ],
+   "openQuestions": []
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "CorrectiveAction",
+   "module": "FoodSafety",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "ActionNumber",
+     "type": "String",
+     "length": 20,
+     "mandatory": true
+    },
+    {
+     "name": "Description",
+     "type": "String",
+     "length": 400,
+     "mandatory": true
+    },
+    {
+     "name": "Severity",
+     "type": "Enumeration",
+     "enumeration": "Severity",
+     "mandatory": true
+    },
+    {
+     "name": "Deadline",
+     "type": "DateTime",
+     "mandatory": true
+    },
+    {
+     "name": "State",
+     "type": "Enumeration",
+     "enumeration": "ActionState",
+     "mandatory": true
+    },
+    {
+     "name": "CompletionNote",
+     "type": "String",
+     "length": 2000,
+     "mandatory": false
+    },
+    {
+     "name": "RejectionReason",
+     "type": "String",
+     "length": 2000,
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "CorrectiveAction_Inspection",
+     "target": "Inspection",
+     "type": "ManyToOne"
+    }
+   ]
+  },
+  {
+   "name": "ExtensionRequest",
+   "module": "FoodSafety",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "RequestedDeadline",
+     "type": "DateTime",
+     "mandatory": true
+    },
+    {
+     "name": "Reason",
+     "type": "String",
+     "length": 2000,
+     "mandatory": true
+    },
+    {
+     "name": "State",
+     "type": "Enumeration",
+     "enumeration": "RequestState",
+     "mandatory": true
+    },
+    {
+     "name": "DecidedBy",
+     "type": "String",
+     "length": 200,
+     "mandatory": false
+    },
+    {
+     "name": "DecisionReason",
+     "type": "String",
+     "length": 2000,
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "ExtensionRequest_CorrectiveAction",
+     "target": "CorrectiveAction",
+     "type": "ManyToOne"
+    }
+   ]
+  },
+  {
+   "name": "Penalty",
+   "module": "FoodSafety",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "PenaltyNumber",
+     "type": "String",
+     "length": 20,
+     "mandatory": true
+    },
+    {
+     "name": "State",
+     "type": "Enumeration",
+     "enumeration": "PenaltyState",
+     "mandatory": true
+    },
+    {
+     "name": "BaseAmount",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "SizeFactor",
+     "type": "Decimal",
+     "mandatory": true
+    },
+    {
+     "name": "RepeatSurcharge",
+     "type": "Boolean",
+     "mandatory": true
+    },
+    {
+     "name": "DaysOverdue",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "AdjustmentPct",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "AdjustmentReason",
+     "type": "String",
+     "length": 2000,
+     "mandatory": false
+    },
+    {
+     "name": "Motivation",
+     "type": "String",
+     "length": 2000,
+     "mandatory": false
+    },
+    {
+     "name": "Amount",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "FinalApprovalDate",
+     "type": "DateTime",
+     "mandatory": false
+    },
+    {
+     "name": "DueDate",
+     "type": "DateTime",
+     "mandatory": false
+    },
+    {
+     "name": "LateSurcharge",
+     "type": "Integer",
+     "mandatory": false
+    },
+    {
+     "name": "AmountDue",
+     "type": "Integer",
+     "mandatory": false
+    },
+    {
+     "name": "ReturnReason",
+     "type": "String",
+     "length": 2000,
+     "mandatory": false
+    },
+    {
+     "name": "SettledOn",
+     "type": "DateTime",
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "Penalty_Inspection",
+     "target": "Inspection",
+     "type": "ManyToOne"
+    },
+    {
+     "name": "Penalty_Proposer",
+     "target": "Profile",
+     "type": "ManyToOne"
+    },
+    {
+     "name": "Penalty_FirstApprover",
+     "target": "Profile",
+     "type": "ManyToOne"
+    },
+    {
+     "name": "Penalty_SecondApprover",
+     "target": "Profile",
+     "type": "ManyToOne"
+    }
+   ]
+  }
+ ],
+ "microflows": [
+  {
+   "name": "DS_Contact_Establishments",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-13: See the own establishments, results and penalties"
+  },
+  {
+   "name": "ACT_Action_Report",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-14: Report a corrective action as done"
+  },
+  {
+   "name": "ACT_Action_Verify",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-15: Verify or reject a reported action"
+  },
+  {
+   "name": "ACT_Extension_Request",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-16: Ask for an extension"
+  },
+  {
+   "name": "ACT_Extension_Grant",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-17: Decide on an extension"
+  },
+  {
+   "name": "ACT_Penalty_Create",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-18: Create and propose a penalty"
+  },
+  {
+   "name": "ACT_Penalty_Save",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-18: Create and propose a penalty"
+  },
+  {
+   "name": "ACT_Penalty_Propose",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-18: Create and propose a penalty"
+  },
+  {
+   "name": "SUB_Penalty_Calculate",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-18: Create and propose a penalty"
+  },
+  {
+   "name": "ACT_Penalty_ApproveFirst",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-19: Approve or return a penalty"
+  },
+  {
+   "name": "ACT_Penalty_ApproveSecond",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-19: Approve or return a penalty"
+  },
+  {
+   "name": "ACT_Penalty_Settle",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-20: Settle a penalty"
+  }
+ ],
+ "pages": [
+  {
+   "name": "Contact_Home",
+   "module": "FoodSafety",
+   "screen": "SC-10",
+   "purpose": "See the own establishments, results and penalties (SC-10)"
+  },
+  {
+   "name": "Contact_Inspection",
+   "module": "FoodSafety",
+   "screen": "SC-10",
+   "purpose": "See the own establishments, results and penalties (SC-10)"
+  },
+  {
+   "name": "Action_Detail",
+   "module": "FoodSafety",
+   "screen": "SC-11",
+   "purpose": "Report a corrective action as done (SC-11)"
+  },
+  {
+   "name": "Action_Report",
+   "module": "FoodSafety",
+   "screen": "SC-11",
+   "purpose": "Report a corrective action as done (SC-11)"
+  },
+  {
+   "name": "Action_Overview",
+   "module": "FoodSafety",
+   "screen": "SC-11",
+   "purpose": "Verify or reject a reported action (SC-11)"
+  },
+  {
+   "name": "Extension_New",
+   "module": "FoodSafety",
+   "screen": "SC-11",
+   "purpose": "Ask for an extension (SC-11)"
+  },
+  {
+   "name": "Penalty_Overview",
+   "module": "FoodSafety",
+   "screen": "SC-12",
+   "purpose": "Create and propose a penalty (SC-12)"
+  },
+  {
+   "name": "Penalty_Detail",
+   "module": "FoodSafety",
+   "screen": "SC-12",
+   "purpose": "Create and propose a penalty (SC-12)"
+  },
+  {
+   "name": "Penalty_Edit",
+   "module": "FoodSafety",
+   "screen": "SC-12",
+   "purpose": "Create and propose a penalty (SC-12)"
+  },
+  {
+   "name": "Penalty_Settle",
+   "module": "FoodSafety",
+   "screen": "SC-12",
+   "purpose": "Settle a penalty (SC-12)"
+  }
+ ],
+ "businessRules": [
+  {
+   "id": "BR-21",
+   "text": "Corrective actions. On approval the app makes one action for each Non-compliant answer (description = text of the question, severity = that of the question) and one Critical action for each sample with result FAIL (description = `Failed laboratory test: ` and the product name). Deadlines: Critical 2, Major 10, Minor 20 working days after the approval date.",
+   "sourceRef": "sources/SPEC.md#L177"
+  },
+  {
+   "id": "BR-24",
+   "text": "Closing. An Approved inspection becomes Closed by itself as soon as all its actions are Verified (or it has none) and it has no penalty in state Draft, Proposed, Awaiting second approval, Approved or Late. The app checks this at approval and after every verification, settlement and cancellation of a penalty.",
+   "sourceRef": "sources/SPEC.md#L189"
+  },
+  {
+   "id": "BR-25",
+   "text": "Asking for an extension. A contact of the establishment can ask for a later deadline only for an action that is Open, has severity Major or Minor, whose deadline has not passed (today is not later than the deadline), and for which there has never been a request before. The requested deadline is a working day, later than the current deadline and at most 10 working days after it. A reason is mandatory.",
+   "sourceRef": "sources/SPEC.md#L193"
+  },
+  {
+   "id": "BR-26",
+   "text": "Deciding. A lead grants or refuses a Pending request; for refusing a reason is mandatory. Granting makes the requested deadline the deadline of the action. A Pending request can be decided until it lapses, also after the deadline, but it cannot be granted when the requested deadline is before today.",
+   "sourceRef": "sources/SPEC.md#L195"
+  },
+  {
+   "id": "BR-35",
+   "text": "When. A legal officer can create a penalty for an inspection that is Approved and has at least one action in state Overdue. An inspection has at most one penalty that is not Cancelled. The same two conditions are checked again when it is proposed (the penalty itself does not count); if there is no Overdue action any more, the only way on is to cancel the Draft.",
+   "sourceRef": "sources/SPEC.md#L217"
+  },
+  {
+   "id": "BR-36",
+   "text": "Amount. Calculated as one formula and rounded once, at the end, to whole EUR: amount = B × F × R × D × A, and at most EUR 5,000. - B (base): the sum of the rates of the actions of this inspection that are Overdue now. Rates at first: Critical 400, Major 150, Minor 45. - F (size): Small 1.0; Medium 1.5; Large 2.25. - R (repeat): 1.25 if the establishment has another penalty in state Approved, Late or Settled whose final approval date is at most 24 months before today; else 1. - D (delay): 1 + 0.02 × n, and at most 1.30. n is the number of working days after the earliest deadline of the actions counted in B, up to and including today (0 if that deadline is not in the past). - A (adjustment): 1 + p ÷ 100, where p is a whole number from −20 to 20 that the creator may enter (0 at first). A reason is mandatory if p is not 0. Example: one Critical and one Major action Overdue, size Medium, repeat, n = 4, p = 0: 550 × 1.5 × 1.25 × 1.08 = 1,113.75, so EUR 1,114. With p = −10: 1,002.375, so EUR 1,002. Without any Overdue action B, n and the amount are 0. A change of the rates in the settings counts for calculations after the change; a penalty that is Proposed or further keeps its amount.",
+   "sourceRef": "sources/SPEC.md#L219"
+  },
+  {
+   "id": "BR-37",
+   "text": "First approval. By a legal officer other than the one who proposed the penalty. If the amount is lower than the second-approval threshold (first value EUR 1,000), the penalty is Approved. If it is equal or higher, it is Awaiting second approval.",
+   "sourceRef": "sources/SPEC.md#L232"
+  },
+  {
+   "id": "BR-38",
+   "text": "Second approval. By a lead who did not approve the inspection the penalty belongs to. If conflicts of interest leave nobody who may give an approval, the penalty waits until the creator withdraws it or an administrator ends a conflict; the app needs no other way out.",
+   "sourceRef": "sources/SPEC.md#L234"
+  },
+  {
+   "id": "BR-39",
+   "text": "Due date. On the approval that makes it Approved: final approval date = today, due date = 30 calendar days later, amount due = amount.",
+   "sourceRef": "sources/SPEC.md#L236"
+  }
+ ],
+ "businessInvariants": [
+  {
+   "id": "INV-4",
+   "rule": "An inspection has at most one penalty that is not Cancelled",
+   "kind": "unique",
+   "entity": "FoodSafety.Penalty",
+   "where": "State != Cancelled",
+   "per": "inspection",
+   "writeActions": [
+    {
+     "action": "FoodSafety.ACT_Penalty_Create",
+     "effect": "delta"
+    }
+   ]
+  },
+  {
+   "id": "INV-5",
+   "rule": "The penalty amount lies between 0 and 5000 EUR",
+   "kind": "bound",
+   "entity": "FoodSafety.Penalty",
+   "attribute": "Amount",
+   "min": 0,
+   "max": 5000,
+   "writeActions": [
+    {
+     "action": "FoodSafety.SUB_Penalty_Calculate",
+     "effect": "delta"
+    }
+   ]
+  }
+ ],
+ "integrations": [],
+ "openQuestions": [
+  {
+   "id": "Q7",
+   "question": "Can the lead who may give the second approval see a Draft penalty?",
+   "status": "ASSUMED",
+   "assumption": "Yes, BR-03 gives a lead everything of the district; only events are limited.",
+   "consentBy": "auto-mode",
+   "consentAt": "2026-12-26T21:30:00Z"
+  },
+  {
+   "id": "Q8",
+   "question": "Is the 24-month limit for a repeat inclusive?",
+   "status": "ASSUMED",
+   "assumption": "Yes, a final approval date exactly 24 months before today counts (at most 24 months).",
+   "consentBy": "auto-mode",
+   "consentAt": "2026-12-26T21:30:00Z"
+  }
+ ],
+ "sourceKB": [
+  "SPEC.md",
+  "README.md"
+ ],
+ "provenance": "documents"
+}

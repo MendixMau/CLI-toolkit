@@ -1,0 +1,821 @@
+{
+ "id": "F002",
+ "title": "Inspections: planning, checklist, samples and laboratory link, approval",
+ "modules": [
+  "FoodSafety"
+ ],
+ "actors": [
+  "Administrator",
+  "Inspector",
+  "TeamLead"
+ ],
+ "useCases": [
+  {
+   "id": "UC-04",
+   "title": "Plan an inspection and assign an inspector",
+   "actors": [
+    "TeamLead"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md#L289",
+   "mainFlow": [
+    "1. The lead chooses an establishment and a date",
+    "2. The lead chooses an inspector or leaves it empty",
+    "3. The app checks BR-10 to BR-12 and plans the inspection"
+   ],
+   "acceptanceCriteria": [
+    "A planned inspection gets the next number, type Routine and state Planned, with one audit line Planned",
+    "A second open inspection for the same establishment is refused",
+    "A planned date in the past, more than 60 days ahead or on a non-working day is refused; today is always allowed",
+    "An inspector of another district, with an active conflict, blocked by rotation or with three inspections that day is not offered or is refused"
+   ],
+   "screens": [
+    "Inspection_Overview",
+    "Inspection_Plan"
+   ],
+   "openQuestions": [
+    "Q6"
+   ]
+  },
+  {
+   "id": "UC-05",
+   "title": "Reschedule, reassign or cancel an inspection",
+   "actors": [
+    "TeamLead"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md#L290",
+   "mainFlow": [
+    "1. The lead opens a planned inspection",
+    "2. The lead changes the date or the inspector, or cancels with a reason"
+   ],
+   "acceptanceCriteria": [
+    "Rescheduling checks the date rules and the workload of the assigned inspector for the new date",
+    "The inspector can be set, changed or emptied while the inspection is Planned",
+    "Cancelling needs a reason, cancels samples in state New, Retry, Failed or Rejected with the reason Inspection cancelled, and leaves a Sent sample Sent"
+   ],
+   "screens": [
+    "Inspection_Detail",
+    "Inspection_Plan",
+    "Reason_Edit"
+   ],
+   "openQuestions": []
+  },
+  {
+   "id": "UC-08",
+   "title": "Start an inspection and answer the checklist",
+   "actors": [
+    "Inspector"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md#L293",
+   "mainFlow": [
+    "1. The inspector starts the inspection on the planned date or later",
+    "2. The inspector answers question by question and adds remarks"
+   ],
+   "acceptanceCriteria": [
+    "Only the assigned inspector can start, not before the planned date; the Active version and today's date stay with the inspection",
+    "Answers are saved one by one and can be changed only while the inspection is In progress by the assigned inspector",
+    "The checklist can be answered with a thumb at 768 and 1024 pixels wide"
+   ],
+   "screens": [
+    "Inspection_Detail"
+   ],
+   "openQuestions": []
+  },
+  {
+   "id": "UC-09",
+   "title": "Take a sample and hand it in",
+   "actors": [
+    "Inspector"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md#L294",
+   "mainFlow": [
+    "1. The inspector enters product, test and time",
+    "2. The inspector hands the sample in",
+    "3. The app calls the laboratory once and shows the outcome"
+   ],
+   "acceptanceCriteria": [
+    "Product name, test type and time taken are mandatory and the time may not lie in the future",
+    "Handing in makes one call with a new request id and sets Sent, Retry or Rejected within 10 seconds",
+    "Pressing hand in twice makes one attempt and one request id"
+   ],
+   "screens": [
+    "Sample_Edit",
+    "Sample_Detail"
+   ],
+   "openQuestions": [
+    "Q4",
+    "Q5"
+   ]
+  },
+  {
+   "id": "UC-10",
+   "title": "Synchronise with the laboratory and handle failed or rejected samples",
+   "actors": [
+    "Inspector",
+    "TeamLead",
+    "Administrator"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md#L295",
+   "mainFlow": [
+    "1. The user starts the synchronisation",
+    "2. The app tries every Retry sample once and then fetches results",
+    "3. The user sees a summary with numbers"
+   ],
+   "acceptanceCriteria": [
+    "One synchronisation makes one attempt per Retry sample and then one fetch since the last processed sequence",
+    "After the fourth technical failure the sample is Failed; handing it in again starts at attempt 1 with the same request id",
+    "A Rejected sample shows the laboratory message and gets a new request id when it is handed in again",
+    "Duplicate, unknown and second events change nothing and are logged as Duplicate or Ignored",
+    "When fetching fails the last sequence stays, nothing is recorded and the user gets a message",
+    "Every attempt, fetch and event gives one line in the laboratory log",
+    "The automatic synchronisation runs every 10 minutes only while the setting is on"
+   ],
+   "screens": [
+    "Sample_Detail",
+    "LabLog_Overview",
+    "Sync_Result"
+   ],
+   "openQuestions": []
+  },
+  {
+   "id": "UC-11",
+   "title": "Submit an inspection",
+   "actors": [
+    "Inspector"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md#L296",
+   "mainFlow": [
+    "1. The inspector submits",
+    "2. The app checks completeness and calculates scores and rating"
+   ],
+   "acceptanceCriteria": [
+    "Submitting is refused with the reason while an answer or a remark is missing, all answers are Not applicable or a sample is New",
+    "The scores and the rating follow BR-17 and BR-18, also in the examples of the specification",
+    "A result that arrives while the inspection is Submitted changes the final score and the rating"
+   ],
+   "screens": [
+    "Inspection_Detail"
+   ],
+   "openQuestions": []
+  },
+  {
+   "id": "UC-12",
+   "title": "Approve or return an inspection",
+   "actors": [
+    "TeamLead"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md#L297",
+   "mainFlow": [
+    "1. The lead reviews the submitted inspection",
+    "2. The lead approves it or returns it with a reason"
+   ],
+   "acceptanceCriteria": [
+    "Approval is refused while a sample is not Completed or Cancelled",
+    "Approval makes one action per Non-compliant answer and one Critical action per failed sample with the deadlines of BR-21",
+    "Approval sets the rating and the next due date of the establishment per BR-22",
+    "A rating D or a Critical action plans one Follow-up 14 days later moved to a working day",
+    "An inspection without actions closes at once",
+    "Returning needs a reason, empties scores, rating and time of submission and keeps the answers",
+    "Two leads who approve at the same time get one approval and one set of actions"
+   ],
+   "screens": [
+    "Inspection_Detail",
+    "Reason_Edit"
+   ],
+   "openQuestions": []
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "Inspection",
+   "module": "FoodSafety",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "InspectionNumber",
+     "type": "String",
+     "length": 20,
+     "mandatory": true
+    },
+    {
+     "name": "InspectionType",
+     "type": "Enumeration",
+     "enumeration": "InspectionType",
+     "mandatory": true
+    },
+    {
+     "name": "PlannedDate",
+     "type": "DateTime",
+     "mandatory": true
+    },
+    {
+     "name": "State",
+     "type": "Enumeration",
+     "enumeration": "InspectionState",
+     "mandatory": true
+    },
+    {
+     "name": "InspectionDate",
+     "type": "DateTime",
+     "mandatory": false
+    },
+    {
+     "name": "ChecklistScore",
+     "type": "Decimal",
+     "mandatory": false
+    },
+    {
+     "name": "FinalScore",
+     "type": "Decimal",
+     "mandatory": false
+    },
+    {
+     "name": "Rating",
+     "type": "Enumeration",
+     "enumeration": "Rating",
+     "mandatory": false
+    },
+    {
+     "name": "SubmittedAt",
+     "type": "DateTime",
+     "mandatory": false
+    },
+    {
+     "name": "ApprovalDate",
+     "type": "DateTime",
+     "mandatory": false
+    },
+    {
+     "name": "ReturnReason",
+     "type": "String",
+     "length": 2000,
+     "mandatory": false
+    },
+    {
+     "name": "CancelReason",
+     "type": "String",
+     "length": 2000,
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "Inspection_Establishment",
+     "target": "Establishment",
+     "type": "ManyToOne"
+    },
+    {
+     "name": "Inspection_Inspector",
+     "target": "Profile",
+     "type": "ManyToOne"
+    },
+    {
+     "name": "Inspection_ChecklistVersion",
+     "target": "ChecklistVersion",
+     "type": "ManyToOne"
+    },
+    {
+     "name": "Inspection_Approver",
+     "target": "Profile",
+     "type": "ManyToOne"
+    }
+   ]
+  },
+  {
+   "name": "Answer",
+   "module": "FoodSafety",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "AnswerValue",
+     "type": "Enumeration",
+     "enumeration": "AnswerValue",
+     "mandatory": false
+    },
+    {
+     "name": "Remark",
+     "type": "String",
+     "length": 2000,
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "Answer_Inspection",
+     "target": "Inspection",
+     "type": "ManyToOne"
+    },
+    {
+     "name": "Answer_ChecklistQuestion",
+     "target": "ChecklistQuestion",
+     "type": "ManyToOne"
+    }
+   ]
+  },
+  {
+   "name": "Sample",
+   "module": "FoodSafety",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "SampleNumber",
+     "type": "String",
+     "length": 20,
+     "mandatory": true
+    },
+    {
+     "name": "ProductName",
+     "type": "String",
+     "length": 100,
+     "mandatory": true
+    },
+    {
+     "name": "TestType",
+     "type": "Enumeration",
+     "enumeration": "TestType",
+     "mandatory": true
+    },
+    {
+     "name": "TakenAt",
+     "type": "DateTime",
+     "mandatory": true
+    },
+    {
+     "name": "State",
+     "type": "Enumeration",
+     "enumeration": "SampleState",
+     "mandatory": true
+    },
+    {
+     "name": "RequestId",
+     "type": "String",
+     "length": 64,
+     "mandatory": false
+    },
+    {
+     "name": "LabReference",
+     "type": "String",
+     "length": 200,
+     "mandatory": false
+    },
+    {
+     "name": "Attempts",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "HandedInAt",
+     "type": "DateTime",
+     "mandatory": false
+    },
+    {
+     "name": "BusyUntil",
+     "type": "DateTime",
+     "mandatory": false
+    },
+    {
+     "name": "Result",
+     "type": "Enumeration",
+     "enumeration": "LabResult",
+     "mandatory": false
+    },
+    {
+     "name": "MeasuredValue",
+     "type": "Decimal",
+     "mandatory": false
+    },
+    {
+     "name": "LimitValue",
+     "type": "Decimal",
+     "mandatory": false
+    },
+    {
+     "name": "Unit",
+     "type": "String",
+     "length": 200,
+     "mandatory": false
+    },
+    {
+     "name": "LastError",
+     "type": "String",
+     "length": 2000,
+     "mandatory": false
+    },
+    {
+     "name": "CancelReason",
+     "type": "String",
+     "length": 2000,
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "Sample_Inspection",
+     "target": "Inspection",
+     "type": "ManyToOne"
+    }
+   ]
+  },
+  {
+   "name": "LabLogLine",
+   "module": "FoodSafety",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "LoggedAt",
+     "type": "DateTime",
+     "mandatory": true
+    },
+    {
+     "name": "LabCall",
+     "type": "Enumeration",
+     "enumeration": "LabCall",
+     "mandatory": true
+    },
+    {
+     "name": "SampleNumber",
+     "type": "String",
+     "length": 20,
+     "mandatory": false
+    },
+    {
+     "name": "Attempt",
+     "type": "Integer",
+     "mandatory": false
+    },
+    {
+     "name": "Outcome",
+     "type": "Enumeration",
+     "enumeration": "LabOutcome",
+     "mandatory": true
+    },
+    {
+     "name": "HttpStatus",
+     "type": "Integer",
+     "mandatory": false
+    },
+    {
+     "name": "Detail",
+     "type": "String",
+     "length": 2000,
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "LabLogLine_Sample",
+     "target": "Sample",
+     "type": "ManyToOne"
+    }
+   ]
+  },
+  {
+   "name": "LabEvent",
+   "module": "FoodSafety",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "EventId",
+     "type": "String",
+     "length": 200,
+     "mandatory": true
+    }
+   ],
+   "associations": []
+  }
+ ],
+ "microflows": [
+  {
+   "name": "ACT_Inspection_PlanOpen",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-04: Plan an inspection and assign an inspector"
+  },
+  {
+   "name": "ACT_Inspection_Plan",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-04: Plan an inspection and assign an inspector"
+  },
+  {
+   "name": "DS_AssignableInspectors",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-04: Plan an inspection and assign an inspector"
+  },
+  {
+   "name": "ACT_Inspection_Reschedule",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-05: Reschedule, reassign or cancel an inspection"
+  },
+  {
+   "name": "ACT_Inspection_Assign",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-05: Reschedule, reassign or cancel an inspection"
+  },
+  {
+   "name": "ACT_Inspection_Start",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-08: Start an inspection and answer the checklist"
+  },
+  {
+   "name": "ACT_Answer_Set",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-08: Start an inspection and answer the checklist"
+  },
+  {
+   "name": "ACT_Answer_SaveRemark",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-08: Start an inspection and answer the checklist"
+  },
+  {
+   "name": "ACT_Sample_Save",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-09: Take a sample and hand it in"
+  },
+  {
+   "name": "ACT_Sample_HandIn",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-09: Take a sample and hand it in"
+  },
+  {
+   "name": "ACT_Lab_Synchronise",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-10: Synchronise with the laboratory and handle failed or rejected samples"
+  },
+  {
+   "name": "SUB_Lab_FetchResults",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-10: Synchronise with the laboratory and handle failed or rejected samples"
+  },
+  {
+   "name": "SE_Lab_Synchronise",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-10: Synchronise with the laboratory and handle failed or rejected samples"
+  },
+  {
+   "name": "ACT_Inspection_Submit",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-11: Submit an inspection"
+  },
+  {
+   "name": "SUB_Inspection_Score",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-11: Submit an inspection"
+  },
+  {
+   "name": "ACT_Inspection_Approve",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-12: Approve or return an inspection"
+  },
+  {
+   "name": "SUB_Inspection_CloseIfDone",
+   "module": "FoodSafety",
+   "purpose": "Used by UC-12: Approve or return an inspection"
+  },
+  {
+   "name": "SUB_Inspection_CheckAssignable",
+   "module": "FoodSafety",
+   "purpose": "Shared logic"
+  },
+  {
+   "name": "SUB_Lab_CallHandIn",
+   "module": "FoodSafety",
+   "purpose": "Shared logic"
+  }
+ ],
+ "pages": [
+  {
+   "name": "Inspection_Overview",
+   "module": "FoodSafety",
+   "screen": "SC-05",
+   "purpose": "Plan an inspection and assign an inspector (SC-05)"
+  },
+  {
+   "name": "Inspection_Plan",
+   "module": "FoodSafety",
+   "screen": "SC-05",
+   "purpose": "Plan an inspection and assign an inspector (SC-05)"
+  },
+  {
+   "name": "Inspection_Detail",
+   "module": "FoodSafety",
+   "screen": "SC-06",
+   "purpose": "Reschedule, reassign or cancel an inspection (SC-06)"
+  },
+  {
+   "name": "Sample_Edit",
+   "module": "FoodSafety",
+   "screen": "SC-08",
+   "purpose": "Take a sample and hand it in (SC-08)"
+  },
+  {
+   "name": "Sample_Detail",
+   "module": "FoodSafety",
+   "screen": "SC-08",
+   "purpose": "Take a sample and hand it in (SC-08)"
+  },
+  {
+   "name": "LabLog_Overview",
+   "module": "FoodSafety",
+   "screen": "SC-09",
+   "purpose": "Synchronise with the laboratory and handle failed or rejected samples (SC-09)"
+  },
+  {
+   "name": "Sync_Result",
+   "module": "FoodSafety",
+   "screen": "SC-09",
+   "purpose": "Synchronise with the laboratory and handle failed or rejected samples (SC-09)"
+  }
+ ],
+ "businessRules": [
+  {
+   "id": "BR-10",
+   "text": "One open inspection. An establishment has at most one inspection in state Planned, In progress or Submitted. Another one is refused.",
+   "sourceRef": "sources/SPEC.md#L144"
+  },
+  {
+   "id": "BR-11",
+   "text": "Planned date. When a lead plans or reschedules, the planned date must be a working day (or today, whatever day it is), not before today and not more than 60 calendar days after today. A lead always plans type Routine; type Follow-up is only made by the app.",
+   "sourceRef": "sources/SPEC.md#L146"
+  },
+  {
+   "id": "BR-12",
+   "text": "Who can be assigned. An inspector can be assigned, when planning or later, only if all of this holds: a. the inspector belongs to the district of the establishment; b. the inspector has no active conflict with it; c. rotation: the last two inspections of the establishment in state Approved or Closed (by inspection date) were not both done by this inspector; d. workload: with this one, the inspector has at most three inspections in state Planned or In progress with the same planned date. Rescheduling an inspection with an inspector checks (d) again for the new date. An inspection may be planned without an inspector.",
+   "sourceRef": "sources/SPEC.md#L148"
+  },
+  {
+   "id": "BR-13",
+   "text": "Starting. Only the assigned inspector can start, on the planned date or later. The checklist version that is Active at that moment stays with the inspection for good, and the inspection date becomes today.",
+   "sourceRef": "sources/SPEC.md#L155"
+  },
+  {
+   "id": "BR-14",
+   "text": "Cancelling an inspection. Its samples in state New, Retry, Failed or Rejected become Cancelled with the reason `Inspection cancelled`. A Sent sample stays Sent; its result is recorded when it comes and has no further effect.",
+   "sourceRef": "sources/SPEC.md#L157"
+  },
+  {
+   "id": "BR-15",
+   "text": "Submitting. Every question of the version has an answer, every Non-compliant answer has a remark, at least one answer is not Not applicable, and no sample is in state New. Samples in another state do not stop the submission.",
+   "sourceRef": "sources/SPEC.md#L161"
+  },
+  {
+   "id": "BR-16",
+   "text": "Editing. Answers and samples can be added or changed only while the inspection is In progress, by the assigned inspector (exception: handing in again and cancelling a sample, 5.2). Only a sample in state New or Rejected can be changed. Answers can be saved in part.",
+   "sourceRef": "sources/SPEC.md#L163"
+  },
+  {
+   "id": "BR-17",
+   "text": "Score. Checklist score = 100 × points of the Compliant answers ÷ points of the Compliant and Non-compliant answers together, rounded to one decimal. Not applicable does not count. Final score = checklist score − 10.0 for each sample of the inspection with result FAIL, but at least 0.0. The app calculates both at submission, and calculates the final score and rating again when a result arrives while the inspection is Submitted.",
+   "sourceRef": "sources/SPEC.md#L165"
+  },
+  {
+   "id": "BR-18",
+   "text": "Rating, from the final score: 90.0 or more is A; 75.0 or more is B; 55.0 or more is C; lower is D. If at least one Critical question is Non-compliant, or at least one sample has result FAIL, the rating is never better than C. Example with the demo checklist version 2 (83 points in total): only Q3 and Q4 Non-compliant gives 63 ÷ 83 = 75.9, rating B. Only Q1 Non-compliant also gives 75.9, but rating C, because Q1 is Critical. Q3 and Q4 Non-compliant and one failed sample gives 65.9, rating C.",
+   "sourceRef": "sources/SPEC.md#L167"
+  },
+  {
+   "id": "BR-20",
+   "text": "Approving. A lead can approve only when every sample of the inspection is Completed or Cancelled. The lead cannot change answers, scores or rating.",
+   "sourceRef": "sources/SPEC.md#L175"
+  },
+  {
+   "id": "BR-22",
+   "text": "Rating and next due date. On approval the establishment gets the rating of the inspection as current rating. The next due date becomes the inspection date plus the number of months below, moved to a working day. If the target month has no such day, use its last day (31 August plus 6 months is 28 or 29 February). | Risk class | A | B | C | D | |---|---|---|---|---| | High | 12 | 6 | 3 | 1 | | Normal | 18 | 9 | 4 | 1 | | Low | 24 | 12 | 6 | 2 |",
+   "sourceRef": "sources/SPEC.md#L179"
+  },
+  {
+   "id": "BR-23",
+   "text": "Follow-up. If the rating is D, or there is at least one Critical action, the approval also plans a new inspection of type Follow-up, without inspector, with planned date 14 calendar days after the approval date, moved to a working day.",
+   "sourceRef": "sources/SPEC.md#L187"
+  },
+  {
+   "id": "BR-27",
+   "text": "Address. The base URL is one setting (default `http://localhost:9090`), changed by an administrator, effective from the next call. The app must start and work normally, apart from the link, when the laboratory cannot be reached.",
+   "sourceRef": "sources/SPEC.md#L199"
+  },
+  {
+   "id": "BR-28",
+   "text": "Handing in. The app calls `POST /samples` with a request id of its own making (at most 64 characters, unique, for example a UUID), the sample number, establishment code, product name, test type and time taken. The request id stays the same for every attempt for the same content, also after Failed; only a Rejected sample gets a new one when it is handed in again.",
+   "sourceRef": "sources/SPEC.md#L201"
+  },
+  {
+   "id": "BR-29",
+   "text": "Time limit. The app waits at most 5 seconds for an answer; after that the call counts as a technical failure. The user sees the outcome of handing in within 10 seconds, if needed after refreshing the page.",
+   "sourceRef": "sources/SPEC.md#L203"
+  },
+  {
+   "id": "BR-30",
+   "text": "Outcome of an attempt. Status 200 or 202: Sent, and the laboratory reference and the time are recorded. Any other 4xx status: Rejected; the error message of the laboratory is shown at the sample; no automatic retry. Technical failure (no connection, time limit passed, any 5xx status, or an answer that cannot be read): Retry; if this was the fourth attempt: Failed.",
+   "sourceRef": "sources/SPEC.md#L205"
+  },
+  {
+   "id": "BR-31",
+   "text": "Retries. A sample is tried at most four times in a row: the first time when the user hands it in, then once in every synchronisation. After the fourth technical failure it is Failed and is not tried again until a user hands it in again.",
+   "sourceRef": "sources/SPEC.md#L207"
+  },
+  {
+   "id": "BR-32",
+   "text": "Synchronisation. One synchronisation does two things in this order: (1) one attempt for every sample in state Retry; (2) one call `GET /results?since=n`, where n is the last sequence that was processed completely (0 at first). It runs when an inspector, team lead or administrator chooses Synchronise with laboratory (it always covers all districts, but shows the user only a summary with numbers), and every 10 minutes by itself while the setting for automatic synchronisation is on. If step 2 fails, the last sequence stays as it was, no result is recorded, and the user gets a message that fetching results failed.",
+   "sourceRef": "sources/SPEC.md#L209"
+  },
+  {
+   "id": "BR-33",
+   "text": "Processing results. A result belongs to the sample with the same request id. The first result makes the sample Completed and records result, measured value, limit and unit. An event whose event id was processed before does nothing (outcome `Duplicate`). An event for an unknown request id, or for a sample that is Rejected, Completed or Cancelled, does not change anything (outcome `Ignored`); the first result stands. When a Rejected sample is handed in again, its old request id counts as unknown. Every event id that was received before counts as processed, whatever its outcome was then, and this check comes first. A result that cannot be processed is `Ignored` and does not stop the others; the last sequence then becomes the `lastSequence` of the answer.",
+   "sourceRef": "sources/SPEC.md#L211"
+  },
+  {
+   "id": "BR-34",
+   "text": "Laboratory log. Every attempt to hand in a sample gives one log line with the attempt number and outcome `Accepted`, `Rejected` or `Technical failure`. Every fetch gives one line with outcome `Accepted` (status 200) or `Technical failure` (anything else), and every event in the answer one line with outcome `Processed`, `Duplicate` or `Ignored`. HTTP status is empty when there was no answer. The log is read by administrators and auditors; the lines of a sample can also be read by everyone who may see that sample.",
+   "sourceRef": "sources/SPEC.md#L213"
+  }
+ ],
+ "businessInvariants": [
+  {
+   "id": "INV-2",
+   "rule": "An establishment has at most one inspection in state Planned, In progress or Submitted",
+   "kind": "unique",
+   "entity": "FoodSafety.Inspection",
+   "where": "State in Planned, InProgress, Submitted",
+   "per": "establishment",
+   "writeActions": [
+    {
+     "action": "FoodSafety.ACT_Inspection_Plan",
+     "effect": "delta"
+    },
+    {
+     "action": "FoodSafety.ACT_Inspection_Approve",
+     "effect": "delta"
+    },
+    {
+     "action": "FoodSafety.SUB_Daily_Process",
+     "effect": "delta"
+    }
+   ]
+  },
+  {
+   "id": "INV-3",
+   "rule": "Completed and Cancelled samples never change",
+   "kind": "final-state",
+   "entity": "FoodSafety.Sample",
+   "attribute": "State",
+   "finalStates": [
+    "Completed",
+    "Cancelled"
+   ],
+   "writeActions": [
+    {
+     "action": "FoodSafety.SUB_Lab_FetchResults",
+     "effect": "delta"
+    },
+    {
+     "action": "FoodSafety.ACT_Reason_Submit",
+     "effect": "delta"
+    }
+   ]
+  }
+ ],
+ "integrations": [
+  {
+   "name": "LabLink",
+   "type": "REST",
+   "realTarget": "POST /samples and GET /results?since=n at the base URL of the settings",
+   "apiDoc": "sources/mock/README.md"
+  }
+ ],
+ "openQuestions": [
+  {
+   "id": "Q4",
+   "question": "Which time is 'handed in at' when the first attempt fails and a later one succeeds?",
+   "status": "ASSUMED",
+   "assumption": "The time of the attempt that made the sample Sent (BR-30 records the time with the laboratory reference).",
+   "consentBy": "auto-mode",
+   "consentAt": "2026-12-26T21:30:00Z"
+  },
+  {
+   "id": "Q5",
+   "question": "What happens to other actions while a hand-in call is under way?",
+   "status": "ASSUMED",
+   "assumption": "The sample is marked busy for at most 15 seconds; another hand-in, edit or cancel in that time is refused with a message.",
+   "consentBy": "auto-mode",
+   "consentAt": "2026-12-26T21:30:00Z"
+  },
+  {
+   "id": "Q6",
+   "question": "Two inspections with the same inspection date: which are 'the last two' for rotation?",
+   "status": "ASSUMED",
+   "assumption": "The higher inspection number counts as the later one.",
+   "consentBy": "auto-mode",
+   "consentAt": "2026-12-26T21:30:00Z"
+  }
+ ],
+ "sourceKB": [
+  "SPEC.md",
+  "README.md",
+  "mock/README.md"
+ ],
+ "provenance": "documents"
+}

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "mendix": {
+      "type": "stdio",
+      "command": "sh",
+      "args": [
+        "${CLAUDE_PROJECT_DIR:-.}/bin/mendix-serve.sh",
+        "mcp"
+      ]
+    }
+  }
+}

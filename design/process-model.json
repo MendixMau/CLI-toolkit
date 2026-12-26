@@ -1,0 +1,544 @@
+{
+ "schema": "process-model/1",
+ "app": "SafePlate",
+ "anchors": "design/question-anchors.json",
+ "lanes": [
+  {
+   "id": "lead",
+   "label": "Team lead",
+   "kind": "role"
+  },
+  {
+   "id": "inspector",
+   "label": "Inspector",
+   "kind": "role"
+  },
+  {
+   "id": "contact",
+   "label": "Business contact",
+   "kind": "role"
+  },
+  {
+   "id": "legal",
+   "label": "Legal officer",
+   "kind": "role"
+  },
+  {
+   "id": "auditor",
+   "label": "Auditor",
+   "kind": "role"
+  },
+  {
+   "id": "admin",
+   "label": "Administrator",
+   "kind": "role"
+  },
+  {
+   "id": "app",
+   "label": "SafePlate",
+   "kind": "system"
+  },
+  {
+   "id": "nightly",
+   "label": "Daily processing",
+   "kind": "scheduled"
+  },
+  {
+   "id": "lab",
+   "label": "LabLink laboratory",
+   "kind": "external"
+  }
+ ],
+ "processes": [
+  {
+   "id": "P1",
+   "title": "Plan and carry out an inspection",
+   "summary": "A lead plans, the inspector visits, answers and submits.",
+   "steps": [
+    {
+     "id": "P1-01",
+     "lane": "lead",
+     "title": "Plan the inspection",
+     "next": [
+      "P1-02"
+     ],
+     "useCases": [
+      "F002:UC-04"
+     ],
+     "page": "FoodSafety.Inspection_Plan",
+     "actions": [
+      "ACT_Inspection_Plan"
+     ],
+     "status": "Planned"
+    },
+    {
+     "id": "P1-02",
+     "lane": "lead",
+     "title": "Change date or inspector, or cancel",
+     "next": [
+      "P1-03"
+     ],
+     "useCases": [
+      "F002:UC-05"
+     ],
+     "page": "FoodSafety.Inspection_Detail",
+     "actions": [
+      "ACT_Inspection_Reschedule",
+      "ACT_Inspection_Assign"
+     ]
+    },
+    {
+     "id": "P1-03",
+     "lane": "inspector",
+     "title": "Start and answer the checklist",
+     "next": [
+      "P1-04"
+     ],
+     "useCases": [
+      "F002:UC-08"
+     ],
+     "page": "FoodSafety.Inspection_Detail",
+     "actions": [
+      "ACT_Inspection_Start",
+      "ACT_Answer_Set"
+     ],
+     "status": "In progress"
+    },
+    {
+     "id": "P1-04",
+     "lane": "inspector",
+     "title": "Take a sample and hand it in",
+     "next": [
+      "P1-05"
+     ],
+     "useCases": [
+      "F002:UC-09"
+     ],
+     "page": "FoodSafety.Sample_Detail",
+     "actions": [
+      "ACT_Sample_HandIn"
+     ]
+    },
+    {
+     "id": "P1-05",
+     "lane": "lab",
+     "title": "Accept, reject or fail",
+     "next": [
+      "P1-06"
+     ]
+    },
+    {
+     "id": "P1-06",
+     "lane": "app",
+     "title": "Retry and fetch results",
+     "next": [
+      "P1-07"
+     ],
+     "useCases": [
+      "F002:UC-10"
+     ],
+     "actions": [
+      "ACT_Lab_Synchronise"
+     ],
+     "kind": "system",
+     "does": "Tries Retry samples once, then fetches new results."
+    },
+    {
+     "id": "P1-07",
+     "lane": "inspector",
+     "title": "Submit the inspection",
+     "next": [
+      "P1-08"
+     ],
+     "useCases": [
+      "F002:UC-11"
+     ],
+     "page": "FoodSafety.Inspection_Detail",
+     "actions": [
+      "ACT_Inspection_Submit"
+     ],
+     "status": "Submitted"
+    },
+    {
+     "id": "P1-08",
+     "lane": "lead",
+     "title": "Approve or return?",
+     "next": [
+      {
+       "to": "P1-09",
+       "label": "Approve"
+      },
+      {
+       "to": "P1-03",
+       "label": "Return"
+      }
+     ],
+     "useCases": [
+      "F002:UC-12"
+     ],
+     "page": "FoodSafety.Inspection_Detail",
+     "actions": [
+      "ACT_Inspection_Approve"
+     ],
+     "kind": "decision"
+    },
+    {
+     "id": "P1-09",
+     "lane": "app",
+     "title": "Set rating, make actions, plan follow-up",
+     "next": [
+      "P2-01"
+     ],
+     "kind": "system",
+     "does": "Rating and next due date go to the establishment; one action per finding."
+    }
+   ]
+  },
+  {
+   "id": "P2",
+   "title": "Corrective actions until closed",
+   "summary": "The business does its actions, the inspector checks them.",
+   "steps": [
+    {
+     "id": "P2-01",
+     "lane": "contact",
+     "title": "See results and open actions",
+     "next": [
+      "P2-02"
+     ],
+     "useCases": [
+      "F003:UC-13"
+     ],
+     "page": "FoodSafety.Contact_Home"
+    },
+    {
+     "id": "P2-02",
+     "lane": "contact",
+     "title": "Report done or ask for more time?",
+     "next": [
+      {
+       "to": "P2-03",
+       "label": "Report done"
+      },
+      {
+       "to": "P2-04",
+       "label": "Ask for time"
+      }
+     ],
+     "useCases": [
+      "F003:UC-14",
+      "F003:UC-16"
+     ],
+     "page": "FoodSafety.Action_Detail",
+     "actions": [
+      "ACT_Action_Report",
+      "ACT_Extension_Request"
+     ],
+     "kind": "decision"
+    },
+    {
+     "id": "P2-03",
+     "lane": "inspector",
+     "title": "Verify or reject?",
+     "next": [
+      {
+       "to": "P2-05",
+       "label": "Verify"
+      },
+      {
+       "to": "P2-02",
+       "label": "Reject"
+      }
+     ],
+     "useCases": [
+      "F003:UC-15"
+     ],
+     "page": "FoodSafety.Action_Detail",
+     "actions": [
+      "ACT_Action_Verify"
+     ],
+     "kind": "decision"
+    },
+    {
+     "id": "P2-04",
+     "lane": "lead",
+     "title": "Grant or refuse the extension",
+     "next": [
+      "P2-02"
+     ],
+     "useCases": [
+      "F003:UC-17"
+     ],
+     "page": "FoodSafety.Action_Detail",
+     "actions": [
+      "ACT_Extension_Grant"
+     ]
+    },
+    {
+     "id": "P2-05",
+     "lane": "app",
+     "title": "Close the inspection when nothing is open",
+     "next": [],
+     "kind": "end",
+     "does": "All actions Verified and no open penalty."
+    }
+   ]
+  },
+  {
+   "id": "P3",
+   "title": "Penalty for a missed deadline",
+   "summary": "A legal officer proposes, others approve, the business pays.",
+   "steps": [
+    {
+     "id": "P3-01",
+     "lane": "nightly",
+     "title": "Mark missed deadlines Overdue",
+     "next": [
+      "P3-02"
+     ],
+     "useCases": [
+      "F004:UC-23"
+     ],
+     "actions": [
+      "SUB_Daily_Process"
+     ],
+     "kind": "system",
+     "does": "Open actions past their deadline become Overdue."
+    },
+    {
+     "id": "P3-02",
+     "lane": "legal",
+     "title": "Create and propose the penalty",
+     "next": [
+      "P3-03"
+     ],
+     "useCases": [
+      "F003:UC-18"
+     ],
+     "page": "FoodSafety.Penalty_Detail",
+     "actions": [
+      "ACT_Penalty_Create",
+      "ACT_Penalty_Propose"
+     ]
+    },
+    {
+     "id": "P3-03",
+     "lane": "legal",
+     "title": "First approval?",
+     "next": [
+      {
+       "to": "P3-05",
+       "label": "Below threshold"
+      },
+      {
+       "to": "P3-04",
+       "label": "Threshold or more"
+      },
+      {
+       "to": "P3-02",
+       "label": "Return"
+      }
+     ],
+     "useCases": [
+      "F003:UC-19"
+     ],
+     "page": "FoodSafety.Penalty_Detail",
+     "actions": [
+      "ACT_Penalty_ApproveFirst"
+     ],
+     "kind": "decision"
+    },
+    {
+     "id": "P3-04",
+     "lane": "lead",
+     "title": "Second approval?",
+     "next": [
+      {
+       "to": "P3-05",
+       "label": "Approve"
+      },
+      {
+       "to": "P3-02",
+       "label": "Return"
+      }
+     ],
+     "useCases": [
+      "F003:UC-19"
+     ],
+     "page": "FoodSafety.Penalty_Detail",
+     "actions": [
+      "ACT_Penalty_ApproveSecond"
+     ],
+     "kind": "decision"
+    },
+    {
+     "id": "P3-05",
+     "lane": "nightly",
+     "title": "Add the late surcharge after the due date",
+     "next": [
+      "P3-06"
+     ],
+     "kind": "system",
+     "does": "Ten percent, once."
+    },
+    {
+     "id": "P3-06",
+     "lane": "legal",
+     "title": "Settle the penalty",
+     "next": [
+      "P2-05"
+     ],
+     "useCases": [
+      "F003:UC-20"
+     ],
+     "page": "FoodSafety.Penalty_Settle",
+     "actions": [
+      "ACT_Penalty_Settle"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "P4",
+   "title": "Establishments and conflicts of interest",
+   "summary": "The base data, and who may not touch what.",
+   "steps": [
+    {
+     "id": "P4-01",
+     "lane": "lead",
+     "title": "Add or change an establishment",
+     "next": [
+      "P4-02"
+     ],
+     "useCases": [
+      "F001:UC-02"
+     ],
+     "page": "FoodSafety.Establishment_Edit",
+     "actions": [
+      "ACT_Establishment_Save"
+     ]
+    },
+    {
+     "id": "P4-02",
+     "lane": "admin",
+     "title": "Link the business contact",
+     "next": [
+      "P4-03"
+     ],
+     "useCases": [
+      "F001:UC-03"
+     ],
+     "page": "FoodSafety.ContactLink_Overview",
+     "actions": [
+      "ACT_ContactLink_Save"
+     ]
+    },
+    {
+     "id": "P4-03",
+     "lane": "inspector",
+     "title": "Declare a conflict of interest",
+     "next": [
+      "P4-04"
+     ],
+     "useCases": [
+      "F001:UC-06"
+     ],
+     "page": "FoodSafety.Conflict_New",
+     "actions": [
+      "ACT_Conflict_Declare"
+     ]
+    },
+    {
+     "id": "P4-04",
+     "lane": "admin",
+     "title": "End the conflict",
+     "next": [],
+     "useCases": [
+      "F001:UC-07"
+     ],
+     "page": "FoodSafety.Conflict_Overview"
+    }
+   ]
+  },
+  {
+   "id": "P5",
+   "title": "Checklist and settings",
+   "summary": "The administrator keeps the rules of the house.",
+   "steps": [
+    {
+     "id": "P5-01",
+     "lane": "admin",
+     "title": "Draft a new checklist version",
+     "next": [
+      "P5-02"
+     ],
+     "useCases": [
+      "F001:UC-21"
+     ],
+     "page": "FoodSafety.Checklist_Detail",
+     "actions": [
+      "ACT_Checklist_NewDraft"
+     ]
+    },
+    {
+     "id": "P5-02",
+     "lane": "admin",
+     "title": "Another administrator activates it",
+     "next": [
+      "P5-03"
+     ],
+     "useCases": [
+      "F001:UC-21"
+     ],
+     "page": "FoodSafety.Checklist_Detail",
+     "actions": [
+      "ACT_Checklist_Activate"
+     ]
+    },
+    {
+     "id": "P5-03",
+     "lane": "admin",
+     "title": "Keep holidays and settings",
+     "next": [
+      "P5-04"
+     ],
+     "useCases": [
+      "F001:UC-22"
+     ],
+     "page": "FoodSafety.Settings_Edit",
+     "actions": [
+      "ACT_Settings_Save"
+     ]
+    },
+    {
+     "id": "P5-04",
+     "lane": "auditor",
+     "title": "Watch the figures and export",
+     "next": [
+      "P5-05"
+     ],
+     "useCases": [
+      "F004:UC-01",
+      "F004:UC-25"
+     ],
+     "page": "FoodSafety.Dashboard",
+     "actions": [
+      "DS_Dashboard",
+      "ACT_Export_Csv"
+     ]
+    },
+    {
+     "id": "P5-05",
+     "lane": "auditor",
+     "title": "Read the audit trail",
+     "next": [],
+     "useCases": [
+      "F001:UC-24"
+     ],
+     "page": "FoodSafety.Audit_Overview"
+    }
+   ]
+  }
+ ],
+ "standalone": []
+}

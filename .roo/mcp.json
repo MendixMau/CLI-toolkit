@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "mendix": {
+      "type": "stdio",
+      "command": "sh",
+      "args": [
+        "bin/mendix-serve.sh",
+        "mcp"
+      ],
+      "timeout": 600
+    }
+  }
+}
