@@ -406,7 +406,7 @@ acceptance: 0 errors in `bin/warm-app.sh check 20`, and the journeys that name i
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 21 | BUILD | `scripts/14-contact.scm` — UC-13 | DS_Contact_Establishments; Contact_Home, Contact_Inspection | 20 | `ui-loop` | not built |
+| 21 | BUILD | `scripts/14-contact.scm` — UC-13 | DS_Contact_Establishments; Contact_Home, Contact_Inspection | 20 | `ui-loop` | built |
 claims:
   F003/useCases/0/* (14)
   F003/useCases/0/acceptanceCriteria/0 (guard: FoodSafety.DS_Contact_Establishments checks it on the fresh record under SUB_Lock)
