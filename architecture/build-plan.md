@@ -67,7 +67,7 @@ acceptance: 0 errors in `bin/warm-app.sh check 2`, and the journeys that name it
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 3 | BUILD | `scripts/02-shared.scm` — shared foundation, app scaffold | dates, lock, audit, Java actions, theme `themesource/foodsafety`, layout App_TopBar, navigation shell; SUB_Audit_Write, SUB_Date_AddWorkingDays, SUB_Date_IsWorkingDay, SUB_Date_MoveToWorkingDay, SUB_Lock, SUB_User_HasConflict | 2 | `mendixcli-app-rules`, server `mendix-microflows`, `mendix-java-actions`, `mendix-ui-design` | not built |
+| 3 | BUILD | `scripts/02-shared.scm` — shared foundation, app scaffold | dates, lock, audit, Java actions, theme `themesource/foodsafety`, layout App_TopBar, navigation shell; SUB_Audit_Write, SUB_Date_AddWorkingDays, SUB_Date_IsWorkingDay, SUB_Date_MoveToWorkingDay, SUB_Lock, SUB_User_HasConflict | 2 | `mendixcli-app-rules`, server `mendix-microflows`, `mendix-java-actions`, `mendix-ui-design` | built |
 claims:
   F001/microflows/14/* (3)
   F001/microflows/15/* (3)

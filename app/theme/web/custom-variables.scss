@@ -6,10 +6,10 @@ $btn-bordered: false; // Default value false, set to true if you want this effec
 
 :root {
   /* Brand Colors */
-  --brand-primary: #264ae5;
-  --brand-success: #16aa16;
-  --brand-warning: #cd8501;
-  --brand-danger: #EA3337;
+  --brand-primary: #0b5c6b;
+  --brand-success: #1c6238;
+  --brand-warning: #7a4b00;
+  --brand-danger: #9b1c1c;
   --brand-default: color-mix(in srgb, var(--brand-primary) 10%, #e7e7e9);
   --gray: #B8BABF;
 
@@ -26,16 +26,16 @@ $btn-bordered: false; // Default value false, set to true if you want this effec
 //   --brand-gradient: linear-gradient(to bottom, var(--brand-primary-900), var(--brand-primary-700));
 
 //   /* Default Font Size & Color */
-//   --font-size-default: 14px;
-//   --font-color-default: var(--gray-900);
+  --font-size-default: 15px;
+  --font-color-default: #16242f;
 //   --font-color-contrast: var(--color-base);
 
 //   /* Global Border */
-//   --border-color-default: var(--brand-default-300);
+  --border-color-default: #8496a3;
 //   --border-radius-s: 4px;
 //   --border-radius-m: 8px;
 //   --border-radius-l: 12px;
-//   --border-radius-default: var(--border-radius-s);
+  --border-radius-default: 6px;
 //   --border-width-thin: 1px;
 //   --border-width-medium: 2px;
 //   --border-width-thick: 3px;
@@ -47,32 +47,32 @@ $btn-bordered: false; // Default value false, set to true if you want this effec
 //   --focus-outline-offset: 2px;
 
 //   /* Topbar */
-//   --topbar-bg: linear-gradient(to bottom, var(--brand-primary-500), var(--brand-primary-600));
+  --topbar-bg: #ffffff;
 //   --topbar-minimalheight: 48px;
-//   --topbar-border-color: var(--border-color-default);
+  --topbar-border-color: #d5dde3;
 
 //   /* Sidebar */
-//   --sidebar-bg: linear-gradient(to bottom, var(--brand-primary-600), var(--brand-primary-700));
+  --sidebar-bg: #ffffff;
 
 //   /* Topbar mobile */
 //   --m-header-height: 45px;
-//   --m-header-bg: var(--topbar-bg);
-//   --m-header-color: var(--font-color-contrast);
+  --m-header-bg: #ffffff;
+  --m-header-color: #16242f;
 //   --m-header-title-size: 16px;
 
 //   /* Navbar Brand Name */
 //   --navbar-brand-name: var(--font-color-default);
 
 //   /* Background Colors */
-//   --bg-color: var(--brand-default-100);
-//   --bg-color-secondary: var(--color-base);
+  --bg-color: #f4f6f8;
+  --bg-color-secondary: #ffffff;
 
 //   /* Default Link Color */
-//   --link-color: var(--brand-primary);
+  --link-color: var(--brand-primary);
 //   --link-hover-color: var(--brand-primary-400);
 
 //   /* Font Family */
-//   --font-family-base: "Poppins", sans-serif;
+  --font-family-base: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
 
 //   /* Font Sizes */
 //   --font-size-large: 18px;
