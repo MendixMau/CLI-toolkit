@@ -21,3 +21,4 @@ sources/
 .mxtk/
 /.mpr-snapshots/
 run/.state/
+.claude/progress-report-sessions.txt
