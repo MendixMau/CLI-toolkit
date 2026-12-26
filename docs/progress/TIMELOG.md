@@ -11,3 +11,4 @@
 | 5 | 2026-12-26 21:39:17 | RUN | walking skeleton 7 of 7: T-02 passes, its broken copy fails |
 | 1 | 2026-12-26 21:24:12 | BRIEF | brief written in Stage 4, covers rows 2 to 5 |
 | 6 | 2026-12-26 21:44:41 | BRIEF | brief covers rows 7 to 11, no change needed |
+| 9 | 2026-12-26 21:45:28 | BUILD | ACT_Checklist_Activate, ACT_Checklist_NewDraft, ACT_Question_Delete, ACT_Question_Save; Checklist_Detail, Checklist_Overview, Question_Edit |

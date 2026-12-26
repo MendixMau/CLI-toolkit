@@ -155,7 +155,7 @@ acceptance: 0 errors in `bin/warm-app.sh check 8`, and the journeys that name it
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 9 | BUILD | `scripts/06-checklist.scm` — UC-21 | ACT_Checklist_Activate, ACT_Checklist_NewDraft, ACT_Question_Delete, ACT_Question_Save; Checklist_Detail, Checklist_Overview, Question_Edit | 6 | none | not built |
+| 9 | BUILD | `scripts/06-checklist.scm` — UC-21 | ACT_Checklist_Activate, ACT_Checklist_NewDraft, ACT_Question_Delete, ACT_Question_Save; Checklist_Detail, Checklist_Overview, Question_Edit | 6 | none | built |
 claims:
   F001/useCases/4/* (19)
   F001/useCases/4/acceptanceCriteria/0 (guard: FoodSafety.ACT_Question_Delete and FoodSafety.ACT_Checklist_Activate checks it on the fresh record under SUB_Lock)
