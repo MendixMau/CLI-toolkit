@@ -452,7 +452,7 @@ acceptance: 0 errors in `bin/warm-app.sh check 24`, and the journeys that name i
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 25 | BUILD | `scripts/16-dashboard-export.scm` — UC-01, UC-25 | ACT_Export_Csv, DS_Dashboard; Dashboard, Export_Csv | 24 | none | not built |
+| 25 | BUILD | `scripts/16-dashboard-export.scm` — UC-01, UC-25 | ACT_Export_Csv, DS_Dashboard; Dashboard, Export_Csv | 24 | none | built |
 claims:
   F004/useCases/0/* (16)
   F004/useCases/0/acceptanceCriteria/0
