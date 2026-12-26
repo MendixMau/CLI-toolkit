@@ -1,0 +1,8 @@
+# lists that are empty on purpose on a fresh demo start: role<TAB>page/list<TAB>reason
+inspector	Home (home)/homeReported	The demo data of sources/README.md has no corrective action in Reported done; a business contact makes the first one (T-412 journey).
+lead	Home (home)/homeSubmitted	No demo inspection is in Submitted; the list fills when an inspector submits (T-406 journey).
+lead	Home (home)/homeSecond	No demo inspection waits for a second approval; the list says so in words.
+legal	Home (home)/homeDrafts	The demo penalties of sources/README.md are past draft; a new draft shows here (T-601 journey).
+*	Conflicts of interest/conflictGrid	The demo conflicts are declared by elke, bjorn and hugo; each officer sees only their own, so this first user of the role has none.
+auditor	Laboratory log/labLogGrid	No laboratory call has been made on a fresh start; the first sync writes the first line (T-501 journey).
+admin	Laboratory log/labLogGrid	No laboratory call has been made on a fresh start; the first sync writes the first line (T-501 journey).

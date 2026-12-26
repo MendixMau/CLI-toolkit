@@ -28,6 +28,6 @@ p(DV('Form','SettingsForm',FORM(IN('text','SettingsForm.LabBaseUrl','Laboratory 
   ACTS(BTN('Save','mf:Core.ACT_Settings_Save','primary',n='saveButton'),BTN('Cancel','cancel',n='cancelButton')))))
 p=PAGE('Core.AuditTrail','Audit trail','Auditor Administrator',url='audit-trail',nav='audit')
 p(HEAD('Audit trail'),GRID('auditGrid','AuditLine','sort LoggedAt desc',[('time','Time (UTC)','LoggedAt:dt','nowrap'),('user','User name','UserName','nowrap fit'),
-  ('kind','Kind','RecordKind','nowrap fit'),('record','Number','RecordNumber','nowrap fit'),('event','Event','EventName','nowrap fit'),('old','Old state','OldState','nowrap fit'),('new','New state','NewState','nowrap fit'),('detail','Detail','Detail')],
+  ('kind','Kind','RecordKind','nowrap fit'),('record','Number','RecordNumber','nowrap fit'),('event','Event','EventName'),('old','Old state','OldState'),('new','New state','NewState'),('detail','Detail','Detail')],
   'No audit lines match these filters.',filters=[('drop','RecordKind','Record kind: any'),('text','RecordNumber','Record number'),('text','UserName','User name')]))
 write('scripts/gen/p_core.py',ROOT+'/1-core/21-core-pages.scm')

@@ -246,3 +246,19 @@
 {"t":"2026-12-26T09:45:18.093Z","row":"T-811","scenario":"two creates on I-0004","step":"run 1","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-811-two creates on I-0004-run 1-pass-3.png","defect":""}
 {"t":"2026-12-26T09:45:19.859Z","note":"journey-time","id":"T-811","ms":203568,"lane":"T1","kept":true}
 {"t":"2026-12-26T09:45:21.673Z","note":"journeys-run done","wall_ms":205461,"pass":5,"fail":0,"skipped":0,"peak_sessions":3,"budget":5}
+{"t":"2026-12-26T10:50:34.261Z","note":"journeys-run","lanes":[],"tail":["T-410"],"budget":4,"mode":"tabs"}
+{"t":"2026-12-26T10:50:34.517Z","row":"T-410","scenario":"harness","step":"crash","result":"FAIL","defect":"restore of the seed data failed: (apply (revisions 2 2) (errors (error MML5014 restore-app-data! \"No data snapshot is named 'seed': pass a name that (app-data-snapshots) lists\" (line 1) (column 1))))\n"}
+{"t":"2026-12-26T10:50:34.517Z","note":"journey-time","id":"T-410","ms":107,"lane":"T1","kept":false}
+{"t":"2026-12-26T10:50:34.606Z","note":"journeys-run done","wall_ms":258,"pass":0,"fail":1,"skipped":0,"peak_sessions":0,"budget":4}
+{"t":"2026-12-26T10:51:26.962Z","note":"journeys-run","lanes":[],"tail":["T-410"],"budget":3,"mode":"tabs"}
+{"t":"2026-12-26T10:51:56.674Z","row":"T-410","scenario":"approve with one Major","step":"approve I-0007","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-410-approve with one Major-approve I-0007-pass-3.png","defect":""}
+{"t":"2026-12-26T10:51:59.582Z","row":"T-410","scenario":"approve with one Major","step":"one Major action A-0011, deadline 10 working days","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-410-approve with one Major-one Major action A-0011, deadline 10 working days-pass-3.png","defect":""}
+{"t":"2026-12-26T10:52:02.416Z","row":"T-410","scenario":"approve with one Major","step":"E-004 rating B, next due = inspection date + 6 months","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-410-approve with one Major-E-004 rating B, next due = inspection date + 6 months-pass-3.png","defect":""}
+{"t":"2026-12-26T10:52:04.481Z","row":"T-410","scenario":"approve with one Major","step":"no follow-up planned","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-410-approve with one Major-no follow-up planned-pass-3.png","defect":""}
+{"t":"2026-12-26T10:52:06.283Z","note":"journey-time","id":"T-410","ms":39098,"lane":"T1","kept":true}
+{"t":"2026-12-26T10:52:06.430Z","note":"journeys-run done","wall_ms":39344,"pass":4,"fail":0,"skipped":0,"peak_sessions":1,"budget":3}
+{"t":"2026-12-26T10:53:12.160Z","note":"journeys-run","lanes":[],"tail":["T-814,T-103,T-415,T-601"],"budget":4,"mode":"tabs"}
+{"t":"2026-12-26T10:53:54.132Z","row":"T-814","scenario":"a holiday","step":"A-0005 deadline unchanged after a holiday inside its period","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-814-a holiday-A-0005 deadline unchanged after a holiday inside its period-pass-3.png","defect":""}
+{"t":"2026-12-26T10:54:56.816Z","row":"T-814","scenario":"b empty draft","step":"activation refused with a friendly message","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-814-b empty draft-activation refused with a friendly message-pass-3.png","defect":""}
+{"t":"2026-12-26T10:55:51.632Z","row":"T-814","scenario":"c stale question","step":"second save refused, typed text stays","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-814-c stale question-second save refused, typed text stays-pass-3.png","defect":""}
+{"t":"2026-12-26T10:56:29.976Z","row":"T-814","scenario":"d inspector","step":"plan E-003 without inspector","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-814-d inspector-plan E-003 without inspector-pass-3.png","defect":""}

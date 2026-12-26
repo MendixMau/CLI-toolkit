@@ -18,6 +18,7 @@
                 <div class="loginpage-formwrapper">
                     <h1 id="loginHeader">Sign in</h1>
                     <p class="sp-loginsub">Use the user name you received from the administrator.</p>
+                    <p id="refusedMessage" class="alert alert-warning" role="alert" hidden>You have no access to that page. <a href="./">Go to your start page</a>, or sign in as another user.</p>
                     <form id="loginForm" class="loginpage-form" autocomplete="off">
                         <div>
                             <div id="loginMessage" class="alert alert-danger"></div>
@@ -59,6 +60,7 @@
         </div>
 
         <script src="js/login_i18n.js?{{cachebust}}"></script>
+        <script src="js/refused.js?{{cachebust}}"></script>
         <script src="js/login.js?{{cachebust}}"></script>
         <script src="js/toggle-password.js?{{cachebust}}"></script>
     </body>

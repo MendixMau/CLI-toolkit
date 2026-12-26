@@ -52,3 +52,5 @@ time	row	gate	result	seconds
 2026-12-26 10:08:37	release	build	PASS	69
 2026-12-26 10:08:40	release	release-strip	PASS	0
 2026-12-26 10:09:04	release	package-start	PASS	24
+2026-12-26 10:55:40	fix-prejudge	check	PASS	22
+2026-12-26 10:56:27	fix-prejudge	check	PASS	23

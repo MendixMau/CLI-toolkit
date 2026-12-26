@@ -289,3 +289,10 @@ $nav: (home: 'Home', administration: 'Administration', audit: 'Audit trail', est
   .modal-dialog.mx-window .modal-body { overflow-y: auto !important; }
   .modal-dialog.mx-window .modal-body .mx-scrollcontainer, .modal-dialog.mx-window .modal-body .mx-scrollcontainer-wrapper, .modal-dialog.mx-window .modal-body .region-content, .modal-dialog.mx-window .modal-body .mx-scrollcontainer-center { position: static !important; height: auto !important; overflow: visible !important; }
 }
+.sp-minelist > ul > .mx-listview-empty { display: none; } /* My establishments: only the sentence that says what to do */
+.mx-name-inspectionGrid .td.l-rating.ham-status-None .td-text { visibility: hidden; } /* no rating before approval: blank, not a badge */
+/* audit trail: eight columns at 1280 px; no word breaks in event and state, the detail keeps a readable width */
+.mx-name-auditGrid .td, .mx-name-auditGrid .th { padding-left: 8px !important; padding-right: 8px !important; }
+.mx-name-auditGrid :is(.td, .th):is(.l-event, .l-old, .l-new) { min-width: 106px; }
+.mx-name-auditGrid :is(.td, .th).l-detail { min-width: 170px; }
+#refusedMessage[hidden] { display: none; }
