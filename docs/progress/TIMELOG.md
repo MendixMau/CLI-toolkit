@@ -6,3 +6,4 @@
 | 3 | 2026-12-26 21:28:24 | BUILD | dates, lock, audit, Java actions, theme themesource/foodsafety, layout App_TopBar, navigation shell; SUB_Audit_Write, SUB_Date_AddWorkingDays, SUB_Date_IsWorkingDay, SUB_Date_MoveToWorkingDay, SUB_Lock, SUB_User_HasConflict |
 | 4 | 2026-12-26 21:33:43 | BUILD | demo users, districts, checklist, demo inspections, relative to today; ASU_Startup, SUB_DemoData_Load |
 | 7 | 2026-12-26 21:38:02 | BUILD | ACT_Establishment_Edit, ACT_Establishment_New, ACT_Establishment_Save; Establishment_Detail, Establishment_Edit, Establishment_Overview |
+| 8 | 2026-12-26 21:39:17 | BUILD | ACT_Conflict_Declare, ACT_ContactLink_Delete, ACT_ContactLink_Save; Conflict_New, Conflict_Overview, ContactLink_New, ContactLink_Overview |

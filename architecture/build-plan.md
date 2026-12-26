@@ -127,7 +127,7 @@ acceptance: 0 errors in `bin/warm-app.sh check 7`, and the journeys that name it
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 8 | BUILD | `scripts/05-links-conflicts.scm` — UC-03, UC-06, UC-07 | ACT_Conflict_Declare, ACT_ContactLink_Delete, ACT_ContactLink_Save; Conflict_New, Conflict_Overview, ContactLink_New, ContactLink_Overview | 7 | none | not built |
+| 8 | BUILD | `scripts/05-links-conflicts.scm` — UC-03, UC-06, UC-07 | ACT_Conflict_Declare, ACT_ContactLink_Delete, ACT_ContactLink_Save; Conflict_New, Conflict_Overview, ContactLink_New, ContactLink_Overview | 7 | none | built |
 claims:
   F001/useCases/1/* (13)
   F001/useCases/1/acceptanceCriteria/0 (guard: FoodSafety.ACT_ContactLink_Save and FoodSafety.ACT_ContactLink_Delete checks it on the fresh record under SUB_Lock)
