@@ -28,13 +28,15 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-26T09:02:00Z	fast-look	My establishments showed an error dialog when a penalty had no late surcharge (visibility rule on an empty value)	serious	b6a840c
 2026-12-26T09:02:00Z	fast-look	Lists cut off their last columns on a tablet (900 px)	medium	b6a840c
 2026-12-26T09:05:00Z	fast-look	Audit trail broke user names over two lines	minor	b6a840c
-2026-12-26T09:26:43Z	look	Checklist overview offered Start a draft while a draft existed	medium	PENDING2
-2026-12-26T09:26:43Z	look	Checklist detail: Edit and Remove stacked in the row at tablet width	minor	PENDING2
-2026-12-26T09:26:43Z	look	Audit trail: state and record number broke over lines at desktop width	minor	PENDING2
-2026-12-26T09:26:43Z	look	Empty lists on phone and tablet showed the sentence in a 128 px column	medium	PENDING2
-2026-12-26T09:26:43Z	look	Take sample dialog on a phone: test choices ran out of the dialog	medium	PENDING2
-2026-12-26T09:26:43Z	look	Dashboard district picker had no text when no district was chosen	minor	PENDING2
-2026-12-26T09:26:43Z	look	Inspection in progress had no way to the next open question	medium	PENDING2
-2026-12-26T09:26:43Z	look	Dialogs on a phone cut the last button	medium	PENDING2
-2026-12-26T09:26:43Z	look	Conflict list on a phone labelled the end reason Result	minor	PENDING2
-2026-12-26T09:26:43Z	look	Settle dialog showed the amount without a thousands separator	minor	PENDING2
+2026-12-26T09:26:43Z	look	Checklist overview offered Start a draft while a draft existed	medium	7f852e9
+2026-12-26T09:26:43Z	look	Checklist detail: Edit and Remove stacked in the row at tablet width	minor	7f852e9
+2026-12-26T09:26:43Z	look	Audit trail: state and record number broke over lines at desktop width	minor	7f852e9
+2026-12-26T09:26:43Z	look	Empty lists on phone and tablet showed the sentence in a 128 px column	medium	7f852e9
+2026-12-26T09:26:43Z	look	Take sample dialog on a phone: test choices ran out of the dialog	medium	7f852e9
+2026-12-26T09:26:43Z	look	Dashboard district picker had no text when no district was chosen	minor	7f852e9
+2026-12-26T09:26:43Z	look	Inspection in progress had no way to the next open question	medium	7f852e9
+2026-12-26T09:26:43Z	look	Dialogs on a phone cut the last button	medium	7f852e9
+2026-12-26T09:26:43Z	look	Conflict list on a phone labelled the end reason Result	minor	7f852e9
+2026-12-26T09:26:43Z	look	Settle dialog showed the amount without a thousands separator	minor	7f852e9
+2026-12-26T09:50:38Z	T-806 two tabs	stale-screen refusal named the role, not the changed record (return, cancel, reschedule, assign, edit/withdraw/settle penalty)	minor	PENDING
+2026-12-26T09:50:38Z	T-415 contact at 390	page error on a penalty without a late surcharge	serious	b6a840c

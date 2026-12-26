@@ -1,0 +1,46 @@
+app check app/SafePlate.mpr  Mendix 11.18.0, MPR v2
+  Features: security-recommendations on (from call).
+
+Storage issues (1):
+warning CW7665  Core.SUB_Administrator_Is: An element was stored without keys Studio Pro always writes, which breaks Studio Pro's merge. The Microflows$Microflow stores no AllowedModuleRoles; Studio Pro's merge refuses it while another revision stores them.
+                note: fix: Run (store-defaults! element) to write the missing default keys before saving so Studio Pro merges cleanly.
+
+Diagnostics (10):
+info CI8526  Core.Rating: Enumeration 'Core.Rating' has no ENUM_ prefix. Add the prefix, for example ENUM_ShippingStatus.
+             note: fix: (rename! 'Core.Rating 'ENUM_name).
+info CI8526  Core.RecordKind: Enumeration 'Core.RecordKind' has no ENUM_ prefix. Add the prefix, for example ENUM_ShippingStatus.
+             note: fix: (rename! 'Core.RecordKind 'ENUM_name).
+info CI8526  Core.Severity: Enumeration 'Core.Severity' has no ENUM_ prefix. Add the prefix, for example ENUM_ShippingStatus.
+             note: fix: (rename! 'Core.Severity 'ENUM_name).
+info CI8526  Core.UserRole: Enumeration 'Core.UserRole' has no ENUM_ prefix. Add the prefix, for example ENUM_ShippingStatus.
+             note: fix: (rename! 'Core.UserRole 'ENUM_name).
+info CI8528  Core.Administration: Page 'Core.Administration' has no suffix that says what it is for. End its name with _Overview, _New, _Edit, _NewEdit, _View, _Select, _MultiSelect, _Tooltip or _Workflow.
+             note: fix: The suffix follows from the page: no parameter and a list widget gives _Overview, an object parameter with an editable data view gives _NewEdit or _Edit, a select page _Select.
+info CI8528  Core.AuditTrail: Page 'Core.AuditTrail' has no suffix that says what it is for. End its name with _Overview, _New, _Edit, _NewEdit, _View, _Select, _MultiSelect, _Tooltip or _Workflow.
+             note: fix: The suffix follows from the page: no parameter and a list widget gives _Overview, an object parameter with an editable data view gives _NewEdit or _Edit, a select page _Select.
+info CI8528  Core.Home: Page 'Core.Home' has no suffix that says what it is for. End its name with _Overview, _New, _Edit, _NewEdit, _View, _Select, _MultiSelect, _Tooltip or _Workflow.
+             note: fix: The suffix follows from the page: no parameter and a list widget gives _Overview, an object parameter with an editable data view gives _NewEdit or _Edit, a select page _Select.
+info CI8529  Core.ACT_Settings_Save: Microflow 'Core.ACT_Settings_Save' has 36 elements, more than the 25 that the reference guide advises. Move a logical part of it into a sub-microflow.
+info CI8530  Core.ACT_Holiday_Save: Microflow 'Core.ACT_Holiday_Save' has 21 elements and 6 decisions but no annotation. Add one at the start that describes its purpose, parameters and return value.
+             note: fix: Add it with (add-annotation! 'Core.ACT_Holiday_Save "Purpose. Parameters. Returns.").
+info CI8530  Core.ACT_Settings_Save: Microflow 'Core.ACT_Settings_Save' has 36 elements and 8 decisions but no annotation. Add one at the start that describes its purpose, parameters and return value.
+             note: fix: Add it with (add-annotation! 'Core.ACT_Settings_Save "Purpose. Parameters. Returns.").
+
+Best Practice (14):
+info MXP003  DomainModel of Core > Attribute 'Core.Profile.FullName'                 Attribute 'Core.Profile.FullName' has no index and a sort bar sorts by it. This may slow down loading and displaying the page. Add an index to the attribute, or take it off the sort bar.
+info MXP003  DomainModel of Core > Attribute 'Core.District.Name'                    Attribute 'Core.District.Name' has no index and a sort bar sorts by it. This may slow down loading and displaying the page. Add an index to the attribute, or take it off the sort bar.
+info MXP007  DomainModel of Core > Attribute 'Core.District.Name'                    Attribute 'Core.District.Name' has no index and an XPath constraint of a retrieve uses it. This may slow down retrieving objects from the database. Add an index to the attribute.
+info MXS001  DomainModel of Core > Access of attribute 'Revision'                    The access rule gives user role 'Administrator' access to member 'Revision' of entity 'Core.AppSettings', and no page or microflow that role reaches reads or writes it. The role holds the rule through module role Core.Administrator. Set the member to no access in the rule.
+info MXS001  DomainModel of Core > Access of association 'Profile_District'          The access rule gives user role 'Administrator' access to member 'Profile_District' of entity 'Core.Profile', and no page or microflow that role reaches reads or writes it. The role holds the rule through module role Core.Administrator. Set the member to no access in the rule.
+info MXS001  DomainModel of Core > Access of association 'Profile_District'          The access rule gives user role 'Auditor' access to member 'Profile_District' of entity 'Core.Profile', and no page or microflow that role reaches reads or writes it. The role holds the rule through module role Core.Auditor. Set the member to no access in the rule.
+info MXS001  DomainModel of Core > Access of association 'Profile_District'          The access rule gives user role 'Inspector' access to member 'Profile_District' of entity 'Core.Profile', and no page or microflow that role reaches reads or writes it. The role holds the rule through module role Core.Inspector. Set the member to no access in the rule.
+info MXS001  DomainModel of Core > Access of association 'Profile_District'          The access rule gives user role 'LegalOfficer' access to member 'Profile_District' of entity 'Core.Profile', and no page or microflow that role reaches reads or writes it. The role holds the rule through module role Core.LegalOfficer. Set the member to no access in the rule.
+info MXS001  DomainModel of Core > Access of association 'Profile_District'          The access rule gives user role 'TeamLead' access to member 'Profile_District' of entity 'Core.Profile', and no page or microflow that role reaches reads or writes it. The role holds the rule through module role Core.TeamLead. Set the member to no access in the rule.
+info MXS001  DomainModel of Core > Access of association 'SettingsForm_AppSettings'  The access rule gives user role 'Administrator' access to member 'SettingsForm_AppSettings' of entity 'Core.SettingsForm', and no page or microflow that role reaches reads or writes it. The role holds the rule through module role Core.Administrator. Set the member to no access in the rule.
+info MXS001  DomainModel of Core > Access of attribute 'LastNumber'                  The access rule gives user role 'Administrator' access to member 'LastNumber' of entity 'Core.NumberSeries', and no page or microflow that role reaches reads or writes it. The role holds the rule through module role Core.Administrator. Set the member to no access in the rule.
+info MXS001  DomainModel of Core > Access of attribute 'SeriesKey'                   The access rule gives user role 'Administrator' access to member 'SeriesKey' of entity 'Core.NumberSeries', and no page or microflow that role reaches reads or writes it. The role holds the rule through module role Core.Administrator. Set the member to no access in the rule.
+info MXS001  DomainModel of Core > Access of attribute 'Tick'                        The access rule gives user role 'Administrator' access to member 'Tick' of entity 'Core.WriteLock', and no page or microflow that role reaches reads or writes it. The role holds the rule through module role Core.Administrator. Set the member to no access in the rule.
+info MXS001  DomainModel of Core > Access of attribute 'Revision'                    The access rule gives user role 'Administrator' access to member 'Revision' of entity 'Core.SettingsForm', and no page or microflow that role reaches reads or writes it. The role holds the rule through module role Core.Administrator. Set the member to no access in the rule.
+
+1 warning, 0 errors, 10 info diagnostics, 14 recommendations  (only --module-names Core)
+  4 CI8526, 3 CI8528, 2 CI8530, 1 CI8529, 1 CW7665

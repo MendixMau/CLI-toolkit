@@ -44,3 +44,4 @@ time	row	gate	result	seconds
 2026-12-26 08:59:30	commit	check	PASS	20
 2026-12-26 09:07:29	look-1	check	PASS	3
 2026-12-26 09:26:43	look-2	check	PASS	4
+2026-12-26 10:00:52	stale-messages	check	PASS	12

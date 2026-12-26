@@ -413,7 +413,7 @@ module.exports = (T, TAGS) => {
           return all([st === 'Reported', 'action state ' + st], [rq + lp === 1 && pending === 0, `requests granted ${rq}, lapsed ${lp}, pending ${pending}`], [events(await linesOf('A-0003'), 'Reported done').length === 1, 'Reported done lines']);
         } },
       { name: 'withdraw vs first approval P-0002', users: ['legal.fenna', 'legal.hugo'],
-        ready: async (a, b) => { await openPen(a, 'P-0002'); await openPen(b, 'P-0002'); await press(a, 'Withdraw'); await dlg(a).locator('textarea').first().fill('Wrong amount'); await a.keyboard.press('Tab'); await a.waitForTimeout(500); await press(b, 'Approve'); const hb = (await dlg(b).count()) ? confirmBtn(b) : null; return [confirmBtn(a), hb]; },
+        ready: async (a, b) => { await openPen(a, 'P-0002'); await openPen(b, 'P-0002'); await press(a, 'Withdraw'); await dlg(a).locator('textarea').first().fill('Wrong amount'); await a.keyboard.press('Tab'); await a.waitForTimeout(500); const hb = button(b, 'Approve'); return [confirmBtn(a), hb]; },
         check: async () => {
           const st = attr(pen('P-0002'), 'State'); const l = await linesOf('P-0002');
           const w = events(l, 'Withdrawn').length, f = events(l, 'First approval').length;
@@ -461,7 +461,7 @@ module.exports = (T, TAGS) => {
     ];
     const only = process.env.RACES;   // for a rerun of some races: RACES='daily|plans'
     for (const race of races.filter(r => !only || new RegExp(only).test(r.name))) {
-      for (let run = 1; run <= 3; run++) {
+      for (let run = 1; run <= Number(process.env.RUNS || 3); run++) {
         await fresh();
         const a = await signIn(race.users[0]); const b = await signIn(race.users[1]);
         await step('T-811', race.name, 'run ' + run, a.page, async () => {

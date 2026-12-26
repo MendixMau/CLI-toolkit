@@ -13,6 +13,7 @@ async function fresh() {
   await L.stop();
   const out = mcp('apply', '(restore-app-data! "seed")');
   if (!/app-data-restored/.test(out)) throw new Error('restore of the seed data failed: ' + out.slice(0, 300));
+  if (!/\(app running/.test(mcp('read', '(app-status)'))) throw new Error('the Mendix CLI server does not run this app, so the restore had no effect: restart the server and the app');
   await L.start();
 }
 // XPath query against the running app, as the system or as one user: rows as raw text. For positive controls only.

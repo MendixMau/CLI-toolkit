@@ -20,3 +20,7 @@ start	end	step	note
 2026-12-26T08:41:00Z	2026-12-26T09:07:51Z	Journeys T-601..607, T-701..704 (helper)	9 pass on lane 2, no app fault
 2026-12-26T09:07:50Z	2026-12-26T09:10:31Z	Look run 2 (fast-look --all)	40 of 40 pages shot, 0 failed
 2026-12-26T09:08:00Z	2026-12-26T09:15:53Z	Look review, 2 independent reviewers	40 of 40 pages judged, 0 P1, 11 P2, 105 P3; one fix batch follows
+2026-12-26T09:23:00Z	2026-12-26T09:32:41Z	fix: look findings	11 P2 of the first look fixed, commit 7f852e9
+2026-12-26T09:27:45Z	2026-12-26T09:32:41Z	look run 2	40 of 40 pages shot, sent to two reviewers
+2026-12-26T08:42:00Z	2026-12-26T09:50:38Z	test: cross-cutting journeys (helper)	T-104 T-206 T-404 T-801 803 805 807 808 809 pass; 2 app faults found, fixed
+2026-12-26T09:33:00Z	2026-12-26T10:00:40Z	test: empty database, restart, menu sweep	T-812 T-813 pass; 92 menu looks 0 bad; server had lost its app, restarted

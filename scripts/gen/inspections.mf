@@ -99,7 +99,8 @@ MF Inspections.ACT_Inspection_Plan(Form: PlanForm) [TeamLead]
 MF Inspections.ACT_Inspection_AssignOpen(Inspection: Inspection) [TeamLead]
   May = call Inspections.SUB_LeadMay(Inspection=$Inspection)
   I = first Inspection [id = $Inspection]
-  require $May and $I/State = #InspectionState.Planned :: "The inspector can only be changed by a team lead of the district while the inspection is Planned."
+  require $May :: "You may not do this. Only a team lead of the district can change the inspector."
+  require $I/State = #InspectionState.Planned :: "The record has changed: this inspection is no longer Planned. Refresh the page and try again."
   E = over I Inspection_Establishment
   Person = over I Inspection_Inspector
   Form = new PlanForm {Mode=#PlanMode.Assign; Subject=$I/InspectionNumber + ', ' + $E/Code + ' ' + $E/Name + ', planned for ' + formatDateTimeUTC($I/PlannedDate,'dd MMM yyyy'); PlannedDate=$I/PlannedDate; PlanForm_Inspection=$I; PlanForm_Establishment=$E; PlanForm_Inspector=$Person}
@@ -129,7 +130,8 @@ MF Inspections.ACT_Inspection_Assign(Form: PlanForm) [TeamLead]
 MF Inspections.ACT_Inspection_RescheduleOpen(Inspection: Inspection) [TeamLead]
   May = call Inspections.SUB_LeadMay(Inspection=$Inspection)
   I = first Inspection [id = $Inspection]
-  require $May and $I/State = #InspectionState.Planned :: "Only a team lead of the district can change the date, while the inspection is Planned."
+  require $May :: "You may not do this. Only a team lead of the district can change the date."
+  require $I/State = #InspectionState.Planned :: "The record has changed: this inspection is no longer Planned. Refresh the page and try again."
   E = over I Inspection_Establishment
   Form = new PlanForm {Mode=#PlanMode.Reschedule; Subject=$I/InspectionNumber + ', ' + $E/Code + ' ' + $E/Name + ', now ' + formatDateTimeUTC($I/PlannedDate,'dd MMM yyyy'); PlanForm_Inspection=$I; PlanForm_Establishment=$E}
   show Inspections.Inspection_Reschedule(Form=$Form)
@@ -162,7 +164,8 @@ MF Inspections.ACT_Inspection_Reschedule(Form: PlanForm) [TeamLead]
 MF Inspections.ACT_Inspection_CancelOpen(Inspection: Inspection) [TeamLead]
   May = call Inspections.SUB_LeadMay(Inspection=$Inspection)
   I = first Inspection [id = $Inspection]
-  require $May and ($I/State = #InspectionState.Planned or $I/State = #InspectionState.InProgress or $I/State = #InspectionState.Submitted) :: "This inspection can no longer be cancelled, or you may not do this."
+  require $May :: "You may not do this. Only a team lead of the district can cancel an inspection."
+  require $I/State = #InspectionState.Planned or $I/State = #InspectionState.InProgress or $I/State = #InspectionState.Submitted :: "The record has changed: this inspection can no longer be cancelled. Refresh the page and try again."
   Form = new ReasonForm {Purpose=#ReasonPurpose.CancelInspection; Subject='Cancel inspection ' + $I/InspectionNumber + '. Samples that are not finished are cancelled too. This cannot be undone.'; ReasonForm_Inspection=$I}
   show Inspections.Inspection_Reason(Form=$Form)
 MF Inspections.ACT_Inspection_Cancel(Form: ReasonForm) [TeamLead]
@@ -290,7 +293,8 @@ MF Inspections.ACT_Inspection_Submit(Inspection: Inspection) [Inspector]
 MF Inspections.ACT_Inspection_ReturnOpen(Inspection: Inspection) [TeamLead]
   May = call Inspections.SUB_LeadMay(Inspection=$Inspection)
   I = first Inspection [id = $Inspection]
-  require $May and $I/State = #InspectionState.Submitted :: "Only a team lead of the district can return an inspection, while it is Submitted."
+  require $May :: "You may not do this. Only a team lead of the district can return an inspection."
+  require $I/State = #InspectionState.Submitted :: "The record has changed: this inspection is no longer Submitted. Refresh the page and try again."
   Form = new ReasonForm {Purpose=#ReasonPurpose.ReturnInspection; Subject='Return inspection ' + $I/InspectionNumber + ' to the inspector. The answers stay; score and rating are calculated again at the next submission.'; ReasonForm_Inspection=$I}
   show Inspections.Inspection_Reason(Form=$Form)
 MF Inspections.ACT_Inspection_Return(Form: ReasonForm) [TeamLead]

@@ -1,0 +1,41 @@
+# Fast-look review packet — Checklists
+
+3 of 3 pages shot (every page of the module) at 1280,900,390, roles inspector,lead,legal,contact,auditor,admin; capture 2026-12-26T09:27:46 on commit 7f852e9.
+
+## Your job (reviewer: you did not build these pages)
+
+Read every tile below (one image per page and role: wireframe 1280 | built 1280 on top, wireframe 390 | built 390 |
+built 900 below). For each page ask: is it logical, does it look right, does it match the wireframe? Then check
+each flag group: confirm it on the tile (a finding) or dismiss it in one line. Write your verdicts into
+`design/ui-reviews/fast-look/all-20261226-092745/Checklists/VERDICTS.md` (the form is already there), then the lead runs `bin/fast-look.sh report Checklists`.
+Full-size shots are under `shots/<role>/Checklists/` when a tile is too small to judge.
+
+Severity (use the LOWER level when unsure; a P1 names what the user cannot do):
+  P1  blocks the task or shows wrong data: an error box, a control the task needs missing or unreachable, wrong or
+      garbled values, text unreadable at a width, a page that does not open for a role that needs it.
+  P2  the user can finish, but it looks broken or departs from the design: a clipped or cut column, badge or label,
+      sideways page scroll, words broken mid-word, a region the wireframe shows missing (a structural divergence),
+      two date formats, an empty list with no empty-state sentence.
+  P3  polish: spacing, alignment, a pager on a one-page list, wording, colour or weight inconsistency.
+  Not a finding: differences in demo data, an intentional divergence already accepted in PROJECT.md.
+
+Budget: about 1 minute for the module. The flags are a mechanical first pass (layout only); wording, style
+consistency, wireframe divergence, links and data logic are yours alone.
+
+## Tiles (8)
+
+- `tiles/Checklists.Checklist_Detail-auditor-p1.jpg`
+- `tiles/Checklists.Checklist_Detail-auditor-p2.jpg`
+- `tiles/Checklists.Checklist_Detail-admin-p1.jpg`
+- `tiles/Checklists.Checklist_Detail-admin-p2.jpg`
+- `tiles/Checklists.Checklist_Overview-admin-p1.jpg`
+- `tiles/Checklists.Checklist_Overview-admin-p2.jpg`
+- `tiles/Checklists.Question_Edit-admin-p1.jpg`
+- `tiles/Checklists.Question_Edit-admin-p2.jpg`
+
+## dom-check flags, grouped by check and page (2 groups)
+
+| check | page | widths | roles | visits | e.g. |
+|---|---|---|---|---|---|
+| pagerFew | Checklists.Checklist_Detail | 390,900,1280 | admin,auditor | 6 | mx-name-questionGrid 9 rows; mx-name-questionEditGrid 9 rows |
+| pagerFew | Checklists.Checklist_Overview | 390,900,1280 | admin,auditor | 6 | mx-name-versionGrid 3 rows |

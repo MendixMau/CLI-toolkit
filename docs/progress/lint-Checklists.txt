@@ -1,0 +1,30 @@
+app check app/SafePlate.mpr  Mendix 11.18.0, MPR v2
+  Features: security-recommendations on (from call).
+
+Diagnostics (8):
+info CI8526  Checklists.VersionState: Enumeration 'Checklists.VersionState' has no ENUM_ prefix. Add the prefix, for example ENUM_ShippingStatus.
+             note: fix: (rename! 'Checklists.VersionState 'ENUM_name).
+info CI8528  Checklists.Checklist_Detail: Page 'Checklists.Checklist_Detail' has no suffix that says what it is for. End its name with _Overview, _New, _Edit, _NewEdit, _View, _Select, _MultiSelect, _Tooltip or _Workflow.
+             note: fix: The suffix follows from the page: no parameter and a list widget gives _Overview, an object parameter with an editable data view gives _NewEdit or _Edit, a select page _Select.
+info CI8529  Checklists.ACT_Question_Save: Microflow 'Checklists.ACT_Question_Save' has 57 elements, more than the 25 that the reference guide advises. Move a logical part of it into a sub-microflow.
+info CI8530  Checklists.ACT_Draft_Start: Microflow 'Checklists.ACT_Draft_Start' has 19 elements and 3 decisions but no annotation. Add one at the start that describes its purpose, parameters and return value.
+             note: fix: Add it with (add-annotation! 'Checklists.ACT_Draft_Start "Purpose. Parameters. Returns.").
+info CI8530  Checklists.ACT_Question_Open: Microflow 'Checklists.ACT_Question_Open' has 11 elements and 3 decisions but no annotation. Add one at the start that describes its purpose, parameters and return value.
+             note: fix: Add it with (add-annotation! 'Checklists.ACT_Question_Open "Purpose. Parameters. Returns.").
+info CI8530  Checklists.ACT_Question_Remove: Microflow 'Checklists.ACT_Question_Remove' has 14 elements and 3 decisions but no annotation. Add one at the start that describes its purpose, parameters and return value.
+             note: fix: Add it with (add-annotation! 'Checklists.ACT_Question_Remove "Purpose. Parameters. Returns.").
+info CI8530  Checklists.ACT_Question_Save: Microflow 'Checklists.ACT_Question_Save' has 57 elements and 17 decisions but no annotation. Add one at the start that describes its purpose, parameters and return value.
+             note: fix: Add it with (add-annotation! 'Checklists.ACT_Question_Save "Purpose. Parameters. Returns.").
+info CI8530  Checklists.ACT_Version_Activate: Microflow 'Checklists.ACT_Version_Activate' has 20 elements and 5 decisions but no annotation. Add one at the start that describes its purpose, parameters and return value.
+             note: fix: Add it with (add-annotation! 'Checklists.ACT_Version_Activate "Purpose. Parameters. Returns.").
+
+Best Practice (7):
+info MXP011  Checklists.Checklist_Detail > Data view 'dvHead'                                   The data view 'dvHead' sits in two or more other list or data views. Many levels of nesting cost extra requests and transferred data. Move some of the information to another page, such as a pop-up.
+info MXS001  DomainModel of Checklists > Access of attribute 'Revision'                         The access rule gives user role 'Administrator' access to member 'Revision' of entity 'Checklists.Question', and no page or microflow that role reaches reads or writes it. The role holds the rule through module role Checklists.Administrator. Set the member to no access in the rule.
+info MXS001  DomainModel of Checklists > Access of attribute 'Revision'                         The access rule gives user role 'Auditor' access to member 'Revision' of entity 'Checklists.Question', and no page or microflow that role reaches reads or writes it. The role holds the rule through module role Checklists.Auditor. Set the member to no access in the rule.
+info MXS001  DomainModel of Checklists > Access of association 'QuestionForm_ChecklistVersion'  The access rule gives user role 'Administrator' access to member 'QuestionForm_ChecklistVersion' of entity 'Checklists.QuestionForm', and no page or microflow that role reaches reads or writes it. The role holds the rule through module role Checklists.Administrator. Set the member to no access in the rule.
+info MXS001  DomainModel of Checklists > Access of attribute 'Revision'                         The access rule gives user role 'Administrator' access to member 'Revision' of entity 'Checklists.QuestionForm', and no page or microflow that role reaches reads or writes it. The role holds the rule through module role Checklists.Administrator. Set the member to no access in the rule.
+info MXS001  DomainModel of Checklists > Access of attribute 'IsNew'                            The access rule gives user role 'Administrator' access to member 'IsNew' of entity 'Checklists.QuestionForm', and no page or microflow that role reaches reads or writes it. The role holds the rule through module role Checklists.Administrator. Set the member to no access in the rule.
+info MXS001  DomainModel of Checklists > Access of association 'QuestionForm_Question'          The access rule gives user role 'Administrator' access to member 'QuestionForm_Question' of entity 'Checklists.QuestionForm', and no page or microflow that role reaches reads or writes it. The role holds the rule through module role Checklists.Administrator. Set the member to no access in the rule.
+
+8 info diagnostics, 0 errors, 0 warnings, 7 recommendations  (only --module-names Checklists)

@@ -34,3 +34,7 @@ Traps met while building. Each line: what happens, and what works.
 - `mendix app run` needs JDK 25; a second copy on the same machine needs its own run configuration.
 - `bin/journeys-run.js` wants tags as objects and `tests/journeys.js` guarded by `require.main === module`.
 - `bin/fast-look.sh` signs in every role at the same time: more than 6 roles fail on the licence limit.
+
+## Trap: a failed start leaves restore-app-data! without effect
+
+When `(app-status)` says `start-failed` while the older app still runs, `(restore-app-data! ..)` answers `app-data-restored` but the running app keeps its data in memory. Fix: `(stop-app!)`, restore, `(start-app! 'full)`, and check `(app-status)` says running. Found when T-415 saw data of T-806.

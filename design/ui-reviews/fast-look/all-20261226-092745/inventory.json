@@ -1,0 +1,724 @@
+{
+ "seconds": 0.81,
+ "app": "SafePlate",
+ "modules": [
+  "AppShell",
+  "Checklists",
+  "Core",
+  "Establishments",
+  "Inspections",
+  "Laboratory",
+  "Oversight",
+  "Penalties"
+ ],
+ "pages": [
+  {
+   "qname": "Checklists.Checklist_Detail",
+   "module": "Checklists",
+   "name": "Checklist_Detail",
+   "url": "",
+   "params": [
+    {
+     "name": "ChecklistVersion",
+     "entity": "Checklists.ChecklistVersion",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Checklists.Auditor",
+    "Checklists.Administrator"
+   ]
+  },
+  {
+   "qname": "Checklists.Checklist_Overview",
+   "module": "Checklists",
+   "name": "Checklist_Overview",
+   "url": "checklists",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Checklists.Auditor",
+    "Checklists.Administrator"
+   ]
+  },
+  {
+   "qname": "Checklists.Question_Edit",
+   "module": "Checklists",
+   "name": "Question_Edit",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "Checklists.QuestionForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Checklists.Administrator"
+   ]
+  },
+  {
+   "qname": "Core.Administration",
+   "module": "Core",
+   "name": "Administration",
+   "url": "administration",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Core.Administrator"
+   ]
+  },
+  {
+   "qname": "Core.AuditTrail",
+   "module": "Core",
+   "name": "AuditTrail",
+   "url": "audit-trail",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Core.Auditor",
+    "Core.Administrator"
+   ]
+  },
+  {
+   "qname": "Core.Holiday_New",
+   "module": "Core",
+   "name": "Holiday_New",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "Core.HolidayForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Core.Administrator"
+   ]
+  },
+  {
+   "qname": "Core.Home",
+   "module": "Core",
+   "name": "Home",
+   "url": "home",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Core.Inspector",
+    "Core.TeamLead",
+    "Core.LegalOfficer",
+    "Core.Auditor",
+    "Core.Administrator"
+   ]
+  },
+  {
+   "qname": "Core.Settings_Edit",
+   "module": "Core",
+   "name": "Settings_Edit",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "Core.SettingsForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Core.Administrator"
+   ]
+  },
+  {
+   "qname": "Establishments.Conflict_End",
+   "module": "Establishments",
+   "name": "Conflict_End",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "Establishments.ConflictForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Establishments.Administrator"
+   ]
+  },
+  {
+   "qname": "Establishments.Conflict_New",
+   "module": "Establishments",
+   "name": "Conflict_New",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "Establishments.ConflictForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Establishments.Inspector",
+    "Establishments.TeamLead",
+    "Establishments.LegalOfficer"
+   ]
+  },
+  {
+   "qname": "Establishments.Conflict_Overview",
+   "module": "Establishments",
+   "name": "Conflict_Overview",
+   "url": "conflicts",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Establishments.Inspector",
+    "Establishments.TeamLead",
+    "Establishments.LegalOfficer",
+    "Establishments.Auditor",
+    "Establishments.Administrator"
+   ]
+  },
+  {
+   "qname": "Establishments.ContactLink_New",
+   "module": "Establishments",
+   "name": "ContactLink_New",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "Establishments.ContactLinkForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Establishments.Administrator"
+   ]
+  },
+  {
+   "qname": "Establishments.Establishment_Detail",
+   "module": "Establishments",
+   "name": "Establishment_Detail",
+   "url": "",
+   "params": [
+    {
+     "name": "Establishment",
+     "entity": "Establishments.Establishment",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Establishments.Inspector",
+    "Establishments.TeamLead",
+    "Establishments.LegalOfficer",
+    "Establishments.Auditor",
+    "Establishments.Administrator"
+   ]
+  },
+  {
+   "qname": "Establishments.Establishment_Edit",
+   "module": "Establishments",
+   "name": "Establishment_Edit",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "Establishments.EstablishmentForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Establishments.TeamLead"
+   ]
+  },
+  {
+   "qname": "Establishments.Establishment_Overview",
+   "module": "Establishments",
+   "name": "Establishment_Overview",
+   "url": "establishments",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Establishments.Inspector",
+    "Establishments.TeamLead",
+    "Establishments.LegalOfficer",
+    "Establishments.Auditor",
+    "Establishments.Administrator"
+   ]
+  },
+  {
+   "qname": "Inspections.Action_Detail",
+   "module": "Inspections",
+   "name": "Action_Detail",
+   "url": "",
+   "params": [
+    {
+     "name": "Action",
+     "entity": "Inspections.CorrectiveAction",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Inspections.Inspector",
+    "Inspections.TeamLead",
+    "Inspections.LegalOfficer",
+    "Inspections.BusinessContact",
+    "Inspections.Auditor"
+   ]
+  },
+  {
+   "qname": "Inspections.Action_Overview",
+   "module": "Inspections",
+   "name": "Action_Overview",
+   "url": "actions",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Inspections.Inspector",
+    "Inspections.TeamLead",
+    "Inspections.LegalOfficer",
+    "Inspections.BusinessContact",
+    "Inspections.Auditor"
+   ]
+  },
+  {
+   "qname": "Inspections.Action_Reason",
+   "module": "Inspections",
+   "name": "Action_Reason",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "Inspections.ReasonForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Inspections.Inspector",
+    "Inspections.TeamLead"
+   ]
+  },
+  {
+   "qname": "Inspections.Action_Report",
+   "module": "Inspections",
+   "name": "Action_Report",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "Inspections.ActionForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Inspections.BusinessContact"
+   ]
+  },
+  {
+   "qname": "Inspections.Extension_New",
+   "module": "Inspections",
+   "name": "Extension_New",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "Inspections.ActionForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Inspections.BusinessContact"
+   ]
+  },
+  {
+   "qname": "Inspections.Inspection_Assign",
+   "module": "Inspections",
+   "name": "Inspection_Assign",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "Inspections.PlanForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Inspections.TeamLead"
+   ]
+  },
+  {
+   "qname": "Inspections.Inspection_Detail",
+   "module": "Inspections",
+   "name": "Inspection_Detail",
+   "url": "",
+   "params": [
+    {
+     "name": "Inspection",
+     "entity": "Inspections.Inspection",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Inspections.Inspector",
+    "Inspections.TeamLead",
+    "Inspections.LegalOfficer",
+    "Inspections.Auditor"
+   ]
+  },
+  {
+   "qname": "Inspections.Inspection_Overview",
+   "module": "Inspections",
+   "name": "Inspection_Overview",
+   "url": "inspections",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Inspections.Inspector",
+    "Inspections.TeamLead",
+    "Inspections.LegalOfficer",
+    "Inspections.Auditor"
+   ]
+  },
+  {
+   "qname": "Inspections.Inspection_Plan",
+   "module": "Inspections",
+   "name": "Inspection_Plan",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "Inspections.PlanForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Inspections.TeamLead"
+   ]
+  },
+  {
+   "qname": "Inspections.Inspection_Reason",
+   "module": "Inspections",
+   "name": "Inspection_Reason",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "Inspections.ReasonForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Inspections.TeamLead"
+   ]
+  },
+  {
+   "qname": "Inspections.Inspection_Reschedule",
+   "module": "Inspections",
+   "name": "Inspection_Reschedule",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "Inspections.PlanForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Inspections.TeamLead"
+   ]
+  },
+  {
+   "qname": "Inspections.MyEstablishments",
+   "module": "Inspections",
+   "name": "MyEstablishments",
+   "url": "my-establishments",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Inspections.BusinessContact"
+   ]
+  },
+  {
+   "qname": "Inspections.MyInspection",
+   "module": "Inspections",
+   "name": "MyInspection",
+   "url": "",
+   "params": [
+    {
+     "name": "Inspection",
+     "entity": "Inspections.Inspection",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Inspections.BusinessContact"
+   ]
+  },
+  {
+   "qname": "Laboratory.LabLog_Overview",
+   "module": "Laboratory",
+   "name": "LabLog_Overview",
+   "url": "laboratory-log",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Laboratory.Auditor",
+    "Laboratory.Administrator"
+   ]
+  },
+  {
+   "qname": "Laboratory.Sample_Cancel",
+   "module": "Laboratory",
+   "name": "Sample_Cancel",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "Laboratory.SampleForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Laboratory.Inspector",
+    "Laboratory.TeamLead"
+   ]
+  },
+  {
+   "qname": "Laboratory.Sample_Detail",
+   "module": "Laboratory",
+   "name": "Sample_Detail",
+   "url": "",
+   "params": [
+    {
+     "name": "Sample",
+     "entity": "Laboratory.Sample",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Laboratory.Inspector",
+    "Laboratory.TeamLead",
+    "Laboratory.LegalOfficer",
+    "Laboratory.Auditor"
+   ]
+  },
+  {
+   "qname": "Laboratory.Sample_Edit",
+   "module": "Laboratory",
+   "name": "Sample_Edit",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "Laboratory.SampleForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Laboratory.Inspector"
+   ]
+  },
+  {
+   "qname": "Oversight.DailyRun",
+   "module": "Oversight",
+   "name": "DailyRun",
+   "url": "daily-processing",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Oversight.Administrator"
+   ]
+  },
+  {
+   "qname": "Oversight.Dashboard",
+   "module": "Oversight",
+   "name": "Dashboard",
+   "url": "dashboard",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Oversight.TeamLead",
+    "Oversight.Auditor"
+   ]
+  },
+  {
+   "qname": "Oversight.Export",
+   "module": "Oversight",
+   "name": "Export",
+   "url": "export",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Oversight.TeamLead",
+    "Oversight.Auditor"
+   ]
+  },
+  {
+   "qname": "Penalties.Penalty_Detail",
+   "module": "Penalties",
+   "name": "Penalty_Detail",
+   "url": "",
+   "params": [
+    {
+     "name": "Penalty",
+     "entity": "Penalties.Penalty",
+     "required": true
+    }
+   ],
+   "popup": false,
+   "roles": [
+    "Penalties.LegalOfficer",
+    "Penalties.TeamLead",
+    "Penalties.Auditor"
+   ]
+  },
+  {
+   "qname": "Penalties.Penalty_Edit",
+   "module": "Penalties",
+   "name": "Penalty_Edit",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "Penalties.PenaltyForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Penalties.LegalOfficer"
+   ]
+  },
+  {
+   "qname": "Penalties.Penalty_Overview",
+   "module": "Penalties",
+   "name": "Penalty_Overview",
+   "url": "penalties",
+   "params": [],
+   "popup": false,
+   "roles": [
+    "Penalties.LegalOfficer",
+    "Penalties.TeamLead",
+    "Penalties.Auditor"
+   ]
+  },
+  {
+   "qname": "Penalties.Penalty_Reason",
+   "module": "Penalties",
+   "name": "Penalty_Reason",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "Penalties.PenaltyForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Penalties.LegalOfficer",
+    "Penalties.TeamLead"
+   ]
+  },
+  {
+   "qname": "Penalties.Penalty_Settle",
+   "module": "Penalties",
+   "name": "Penalty_Settle",
+   "url": "",
+   "params": [
+    {
+     "name": "Form",
+     "entity": "Penalties.PenaltyForm",
+     "required": true
+    }
+   ],
+   "popup": true,
+   "roles": [
+    "Penalties.LegalOfficer"
+   ]
+  }
+ ],
+ "userRoles": {
+  "Administrator": [
+   "System.User",
+   "Core.Administrator",
+   "Establishments.Administrator",
+   "Checklists.Administrator",
+   "Inspections.Administrator",
+   "Laboratory.Administrator",
+   "Penalties.Administrator",
+   "Oversight.Administrator"
+  ],
+  "Inspector": [
+   "System.User",
+   "Core.Inspector",
+   "Establishments.Inspector",
+   "Checklists.Inspector",
+   "Inspections.Inspector",
+   "Laboratory.Inspector",
+   "Penalties.Inspector",
+   "Oversight.Inspector"
+  ],
+  "TeamLead": [
+   "System.User",
+   "Core.TeamLead",
+   "Establishments.TeamLead",
+   "Checklists.TeamLead",
+   "Inspections.TeamLead",
+   "Laboratory.TeamLead",
+   "Penalties.TeamLead",
+   "Oversight.TeamLead"
+  ],
+  "LegalOfficer": [
+   "System.User",
+   "Core.LegalOfficer",
+   "Establishments.LegalOfficer",
+   "Checklists.LegalOfficer",
+   "Inspections.LegalOfficer",
+   "Laboratory.LegalOfficer",
+   "Penalties.LegalOfficer",
+   "Oversight.LegalOfficer"
+  ],
+  "BusinessContact": [
+   "System.User",
+   "Core.BusinessContact",
+   "Establishments.BusinessContact",
+   "Checklists.BusinessContact",
+   "Inspections.BusinessContact",
+   "Laboratory.BusinessContact",
+   "Penalties.BusinessContact",
+   "Oversight.BusinessContact"
+  ],
+  "Auditor": [
+   "System.User",
+   "Core.Auditor",
+   "Establishments.Auditor",
+   "Checklists.Auditor",
+   "Inspections.Auditor",
+   "Laboratory.Auditor",
+   "Penalties.Auditor",
+   "Oversight.Auditor"
+  ]
+ },
+ "demoUsers": {},
+ "defaultUrl": "http://localhost:8080"
+}

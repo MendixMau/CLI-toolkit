@@ -1,7 +1,7 @@
 # Module Brief — Core
 
 - **Dependency order:** 1 (depends on: none) · **Build status:** not started
-- **Pointers:** BRD F001 · plan rows 02–06, 15 · access: plan "Role to access" table · screens: design/interaction-model.md (Home, Administration, Holiday_New, Settings_Edit, AuditTrail) · tests: TEST-PLAN.md T-UC-22, T-UC-24
+- **Pointers:** BRD F001 · plan rows 02–06, 15 · access: plan "Role to access" table · screens: design/interaction-model.md (Home, Administration, Holiday_New, Settings_Edit, AuditTrail) · tests: TEST-PLAN.md T-101, T-102
 - **Write route:** none — every element goes through `apply`
 
 ## Field-level validation & edge cases

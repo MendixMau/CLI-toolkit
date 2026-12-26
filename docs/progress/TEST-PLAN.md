@@ -61,8 +61,8 @@ Smoke set: T-104, T-401, T-501, T-702
 | T-808 | Core | fault | - | fault class 6, BR-04 | inspector.ravi, contact.oliver, admin.wanda | Open deep links for Penalty, Dashboard, Daily run, Checklist, Inspection overview as a role without the page: not shown | Page or data renders |
 | T-809 | Checklists | fault | - | fault class 8, BR-19 | admin.wanda | In Draft v3 remove Q9: only Q9 gone (8 questions, 83); v2 still 8; remove Petra-E-003 link: her other two links stay | Remove also deletes another question or link |
 | T-811 | Inspections | race | - | fault class 12, app-rule 1, BR-51, INV-08, INV-17 | lead.amara, inspector.ravi, contact.petra | Promise.all, 3 runs each: cancel vs submit I-0006; grant vs report done A-0003; withdraw vs first approval P-0002; hand in twice; daily run twice; two plans for E-007; two approvals of I-0007; two creates on I-0004: one winner, one message, one set of rows | Both calls succeed |
-| T-812 | Core | fault | - | fault class 13 | each role | Empty database (no demo data, DemoMode off user per role): every menu page and dashboard opens with empty text, average a dash; daily run gives 0,0,0,0 | Error pop-up on a list page |
-| T-813 | Core | restart | - | README run contract | auditor.selma | Restart with --keep-data: T-103 line still there, demo data not loaded twice (10 inspections) | 20 inspections after restart |
+| T-812 | Core | fault | `node tests/empty-db.js` | fault class 13 | each role | Empty database (no demo data, DemoMode off user per role): every menu page and dashboard opens with empty text, average a dash; daily run gives 0,0,0,0 | Error pop-up on a list page |
+| T-813 | Core | restart | `node tests/keep-data.js` | README run contract | auditor.selma | Restart with --keep-data: T-103 line still there, demo data not loaded twice (10 inspections) | 20 inspections after restart |
 | T-814 | Inspections | journey | - | BR-02, BR-12, BR-19, BR-24, BR-26, BR-33, BR-35, BR-36, BR-40 | admin.wanda, lead.amara, legal.fenna | Rules the other journeys leave out: holiday added later leaves stored deadlines; Draft without questions not activated; stale question form refused; inspector set, emptied, and a fourth inspection on a day refused; late extension request not granted; amount 5000 and delay 1.30 at most; stored amount unchanged after a rate change; cancelling the last open penalty closes the inspection; scheduled runs as system | Upper limit removed: amount above 5000 |
 
 App rules (skills/mendixcli-app-rules.md): 1 = T-811, T-304; 2 = T-401, T-414, T-601; 3 = T-803 and each actor journey; 6 = T-507; 10 = T-803; 7, 8, 9 are review rows (Java actions listed; no committed secret and demo users behind a flag; indexes and delete behaviour) with lines in STAGE6-CLOSE.md.
@@ -103,7 +103,7 @@ Every criterion of the nine BRDs, with the tests that prove it.
 | F002/useCases/0/acceptanceCriteria/2 | Rating, next due date and district cannot be typed | T-201 |
 | F002/useCases/0/acceptanceCriteria/3 | Saving an establishment that somebody else saved since the form was opened is refused with a message and overw | T-202 |
 | F002/useCases/0/acceptanceCriteria/4 | A lead cannot see or change an establishment of the other district, and there is no way to delete one | T-801, T-803 |
-| F002/useCases/0/acceptanceCriteria/5 | The list searches on part of code and name in any letter case and filters on district and rating | T-203 |
+| F002/useCases/0/acceptanceCriteria/5 | The list searches on part of code and name in any letter case and filters on district and rating | T-203, T-814 |
 | F002/useCases/1/postconditions/0 | The contact sees the establishment from the next page on, or no longer | T-204 |
 | F002/useCases/1/acceptanceCriteria/0 | Adding a link gives the contact access to the establishment at once; removing it takes the access away at once | T-204 |
 | F002/useCases/1/acceptanceCriteria/1 | The same contact and establishment cannot be linked twice | T-204 |
@@ -125,7 +125,7 @@ Every criterion of the nine BRDs, with the tests that prove it.
 | F003/useCases/0/acceptanceCriteria/3 | The administrator who last changed the Draft (or made it, if nobody changed it since) cannot activate it; anot | T-301 |
 | F003/useCases/0/acceptanceCriteria/4 | A Draft without questions cannot be activated | T-814 |
 | F003/useCases/0/acceptanceCriteria/5 | Activating makes the previous Active version Retired, and an inspection started earlier keeps its own version | T-303 |
-| F003/useCases/0/acceptanceCriteria/6 | Each added, changed or removed question writes one Draft changed line; Draft made and Activated write one line | T-302 |
+| F003/useCases/0/acceptanceCriteria/6 | Each added, changed or removed question writes one Draft changed line; Draft made and Activated write one line | T-302, T-814 |
 | F003/useCases/0/acceptanceCriteria/7 | Saving a question that somebody else changed since the form was opened is refused with a message | T-814 |
 | F004/useCases/0/postconditions/0 | A Planned inspection exists with the next number | T-401 |
 | F004/useCases/0/acceptanceCriteria/0 | The plan is refused when the establishment has an inspection in state Planned, In progress or Submitted; also  | T-401, T-811 |
@@ -134,7 +134,7 @@ Every criterion of the nine BRDs, with the tests that prove it.
 | F004/useCases/0/acceptanceCriteria/3 | An inspector who did both of the last two Approved or Closed inspections of the establishment is refused | T-402 |
 | F004/useCases/0/acceptanceCriteria/4 | An inspector with three inspections in state Planned or In progress on the same planned date is refused a four | T-402 |
 | F004/useCases/0/acceptanceCriteria/5 | A planned inspection has type Routine and writes one Planned line with the inspector in the detail; it can be  | T-401, T-814 |
-| F004/useCases/0/acceptanceCriteria/6 | The inspection list searches on number and establishment name and filters on state and inspector | T-801 |
+| F004/useCases/0/acceptanceCriteria/6 | The inspection list searches on number and establishment name and filters on state and inspector | T-801, T-814 |
 | F004/useCases/1/postconditions/0 | The new date, inspector or state is saved with one audit line | T-404 |
 | F004/useCases/1/acceptanceCriteria/0 | Rescheduling checks the date rules and the workload of the inspector for the new date | T-404, T-814 |
 | F004/useCases/1/acceptanceCriteria/1 | The inspector can be set, changed or emptied while the inspection is Planned, under the same rules as planning | T-103, T-402, T-814 |
@@ -216,7 +216,7 @@ Every criterion of the nine BRDs, with the tests that prove it.
 | F009/useCases/0/acceptanceCriteria/4 | The administrator sees the four numbers; on the demo data with today they are 1, 1, 1 and 1; a second run with | T-701 |
 | F009/useCases/0/acceptanceCriteria/5 | It runs by itself every day at 02:00 UTC as system | T-814 |
 | F009/useCases/1/postconditions/0 | Nothing is changed | T-702 |
-| F009/useCases/1/acceptanceCriteria/0 | The dashboard shows the seven figures of BR-45, with a dash for the average when there is no inspection in the | T-702, T-812 |
+| F009/useCases/1/acceptanceCriteria/0 | The dashboard shows the seven figures of BR-45, with a dash for the average when there is no inspection in the | T-702, T-812, T-814 |
 | F009/useCases/1/acceptanceCriteria/1 | A lead sees the figures of the own district without the establishments of an active conflict | T-702 |
 | F009/useCases/1/acceptanceCriteria/2 | An auditor sees all figures and can filter by district | T-702 |
 | F009/useCases/2/postconditions/0 | A CSV file is downloaded and one CSV exported line is written | T-704 |

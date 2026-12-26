@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>UI review (fast-look) — Core</title>
+<style>body{font:14px/1.45 system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#111}pre{background:#f6f6f6;padding:8px;overflow:auto;font-size:12px}h2{margin-top:28px}td,th{padding:2px 8px;text-align:left;vertical-align:top}</style></head><body>
+<h1>UI review (LOOK, fast-look) — Core</h1>
+<p><b>5 of 5 pages reviewed</b> at 1280,900,390 (roles inspector,lead,legal,contact,auditor,admin).</p>
+<p>Reviewer: independent review-agent B · captured 2026-12-26T09:27:46 by bin/fast-look.sh (warm app, parallel capture, dom-check, one tile per page and role) · 2026-12-26</p>
+<p>Open totals P1: 0 · P2: 0 (P3: 10), counted from the verdicts below.</p>
+<pre>VALID AT: 7f852e9
+PROOF-OF-LOOK: Core.Administration@1280 = fast-look/all-20261226-092745/shots/admin/Core/Administration-1280.png
+PROOF-OF-LOOK: Core.Administration@390 = fast-look/all-20261226-092745/shots/admin/Core/Administration-390.png
+PROOF-OF-LOOK: Core.AuditTrail@1280 = fast-look/all-20261226-092745/shots/auditor/Core/AuditTrail-1280.png
+PROOF-OF-LOOK: Core.AuditTrail@390 = fast-look/all-20261226-092745/shots/auditor/Core/AuditTrail-390.png
+PROOF-OF-LOOK: Core.Holiday_New@1280 = fast-look/all-20261226-092745/shots/admin/Core/Holiday_New-1280.png
+PROOF-OF-LOOK: Core.Holiday_New@390 = fast-look/all-20261226-092745/shots/admin/Core/Holiday_New-390.png
+PROOF-OF-LOOK: Core.Home@1280 = fast-look/all-20261226-092745/shots/inspector/Core/Home-1280.png
+PROOF-OF-LOOK: Core.Home@390 = fast-look/all-20261226-092745/shots/inspector/Core/Home-390.png
+PROOF-OF-LOOK: Core.Settings_Edit@1280 = fast-look/all-20261226-092745/shots/admin/Core/Settings_Edit-1280.png
+PROOF-OF-LOOK: Core.Settings_Edit@390 = fast-look/all-20261226-092745/shots/admin/Core/Settings_Edit-390.png</pre>
+<h2>Pages</h2>
+<h3>Core.Administration</h3><pre>WIREFRAME-MATCH: Core.Administration = match</pre>
+<ul><li><b>P3</b> all: pager text under a one-page list of 2 rows (flag pagerFew confirmed)</li><li><b>P3</b> 1280: the setting label &quot;Automatic synchronisation&quot; wraps to two lines in the settings card</li><li><b>P3</b> all (app-wide menu): menu order differs from the wireframes on several pages</li></ul>
+<h3>Core.AuditTrail</h3><pre>WIREFRAME-MATCH: Core.AuditTrail = match</pre>
+<ul><li><b>P3</b> 1280 auditor: the Detail column is still narrow; text wraps to three lines and the record number splits at its hyphen (&quot;I-&quot; / &quot;0004&quot;). Was P2: now at most three lines instead of five and nothing clipped</li><li><b>P3</b> all: event and states are plain text; the wireframe has state badges</li><li><b>P3</b> all: filters have only placeholders; the wireframe has visible labels above them</li><li><b>P3</b> all: pager text under a one-page list of 1 to 3 rows (flag pagerFew confirmed)</li></ul>
+<h3>Core.Holiday_New</h3><pre>WIREFRAME-MATCH: Core.Holiday_New = match</pre>
+<p>No findings.</p>
+<h3>Core.Home</h3><pre>WIREFRAME-MATCH: Core.Home = match</pre>
+<ul><li><b>P3</b> inspector, lead, legal: a divider line stays under the last (often only) row of each card</li></ul>
+<h3>Core.Settings_Edit</h3><pre>WIREFRAME-MATCH: Core.Settings_Edit = match</pre>
+<ul><li><b>P3</b> all: the threshold shows as 1000, the read view behind it as 1,000</li><li><b>P3</b> all: automatic synchronisation is Yes/No here but &quot;Off&quot; in the read view</li></ul>
+<h2>dom-check flag groups (2)</h2>
+<table><tr><th>check</th><th>page</th><th>widths</th><th>e.g.</th></tr><tr><td>pagerFew</td><td>Core.Administration</td><td>390,900,1280</td><td>mx-name-holidayGrid 2 rows</td></tr><tr><td>pagerFew</td><td>Core.AuditTrail</td><td>390,900,1280</td><td>mx-name-auditGrid 3 rows; mx-name-auditGrid 1 rows</td></tr></table>
+</body></html>

@@ -74,3 +74,38 @@
 {"t":"2026-12-26T08:54:04.830Z","note":"journeys-run done","wall_ms":54371,"pass":1,"fail":0,"skipped":0,"peak_sessions":1,"budget":5}
 {"t":"2026-12-26T08:58:44.404Z","note":"uncaught exception: signing out 1 session(s) before exit"}
 {"t":"2026-12-26T08:58:45.345Z","note":"uncaught exception: signing out 1 session(s) before exit"}
+{"t":"2026-12-26T09:46:08.110Z","note":"journeys-run","lanes":[],"tail":["T-806,T-415"],"budget":3,"mode":"tabs"}
+{"t":"2026-12-26T09:46:23.165Z","row":"T-806","scenario":"two tabs","step":"approve in tab 2","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-806-two tabs-approve in tab 2-pass.png","defect":""}
+{"t":"2026-12-26T09:46:29.654Z","row":"T-806","scenario":"two tabs","step":"return in tab 1: changed-record message, stays Approved","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-806-two tabs-return in tab 1: changed-record message, stays Approved-pass.png","defect":""}
+{"t":"2026-12-26T09:46:31.279Z","note":"journey-time","id":"T-806","ms":22967,"lane":"T1","kept":true}
+{"t":"2026-12-26T09:46:31.372Z","note":"SIGTERM: signing out 3 session(s) before exit"}
+{"t":"2026-12-26T09:46:33.005Z","note":"sign-out: the session of inspector.tomas had already ended"}
+{"t":"2026-12-26T09:46:39.886Z","row":"T-415","scenario":"contact sees only the own","step":"petra: establishments and inspections","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-415-contact sees only the own-petra: establishments and inspections-pass.png","defect":""}
+{"t":"2026-12-26T09:46:55.065Z","row":"T-415","scenario":"contact sees only the own","step":"petra: no sample, no approver or inspector name, result pages too","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-415-contact sees only the own-petra: no sample, no approver or inspector name, result pages too-pass.png","defect":""}
+{"t":"2026-12-26T09:46:56.955Z","row":"T-415","scenario":"contact sees only the own","step":"petra: inspection pages of others are closed to her","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-415-contact sees only the own-petra: inspection pages of others are closed to her-pass.png","defect":""}
+{"t":"2026-12-26T09:47:03.839Z","row":"T-415","scenario":"contact sees only the own","step":"oliver: E-001 and E-004, not I-0007","result":"FAIL","evidence":"docs/progress/snapshots/scenarios/T-415-contact sees only the own-oliver: E-001 and E-004, not I-0007-fail.png","defect":"E-001 E-004: My establishments | E-001 Golden Ladle Bistro | Rating | Address | 4 Quay Street, Harrowmere | E-004 Sunny Days Nursery Kitchen | Rating | B | Address | 9 Orchard Road, Harrowmere | A-0011 Pest control is recorded | Due 08 Jan 2027 | Open | Open action | Inspection I-0007 | 25 Dec 2026, score 88.0 |"}
+{"t":"2026-12-26T09:47:12.385Z","row":"T-415","scenario":"contact sees only the own","step":"quinn: empty text","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-415-contact sees only the own-quinn: empty text-pass.png","defect":""}
+{"t":"2026-12-26T09:47:14.077Z","note":"fresh sign-in: signing out the session of contact.petra first","user":"contact.petra"}
+{"t":"2026-12-26T09:47:22.608Z","row":"T-415","scenario":"contact sees only the own","step":"petra: penalties P-0001 and P-0003, not P-0002 (needs Penalties)","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-415-contact sees only the own-petra: penalties P-0001 and P-0003, not P-0002 (needs Penalties)-pass.png","defect":""}
+{"t":"2026-12-26T09:47:22.610Z","note":"journey-time","id":"T-415","ms":51331,"lane":"T1","kept":true}
+{"t":"2026-12-26T09:47:24.426Z","note":"journeys-run done","wall_ms":76203,"pass":7,"fail":1,"skipped":0,"peak_sessions":2,"budget":3}
+{"t":"2026-12-26T09:50:38.482Z","note":"journeys-run","lanes":[],"tail":["T-415"],"budget":5,"mode":"tabs"}
+{"t":"2026-12-26T09:51:00.906Z","row":"T-415","scenario":"contact sees only the own","step":"petra: establishments and inspections","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-415-contact sees only the own-petra: establishments and inspections-pass.png","defect":""}
+{"t":"2026-12-26T09:51:16.659Z","row":"T-415","scenario":"contact sees only the own","step":"petra: no sample, no approver or inspector name, result pages too","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-415-contact sees only the own-petra: no sample, no approver or inspector name, result pages too-pass.png","defect":""}
+{"t":"2026-12-26T09:51:18.538Z","row":"T-415","scenario":"contact sees only the own","step":"petra: inspection pages of others are closed to her","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-415-contact sees only the own-petra: inspection pages of others are closed to her-pass.png","defect":""}
+{"t":"2026-12-26T09:51:25.445Z","row":"T-415","scenario":"contact sees only the own","step":"oliver: E-001 and E-004, not I-0007","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-415-contact sees only the own-oliver: E-001 and E-004, not I-0007-pass.png","defect":""}
+{"t":"2026-12-26T09:51:33.739Z","row":"T-415","scenario":"contact sees only the own","step":"quinn: empty text","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-415-contact sees only the own-quinn: empty text-pass.png","defect":""}
+{"t":"2026-12-26T09:51:35.341Z","note":"fresh sign-in: signing out the session of contact.petra first","user":"contact.petra"}
+{"t":"2026-12-26T09:51:43.924Z","row":"T-415","scenario":"contact sees only the own","step":"petra: penalties P-0001 and P-0003, not P-0002 (needs Penalties)","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-415-contact sees only the own-petra: penalties P-0001 and P-0003, not P-0002 (needs Penalties)-pass.png","defect":""}
+{"t":"2026-12-26T09:51:43.927Z","note":"journey-time","id":"T-415","ms":65281,"lane":"T1","kept":true}
+{"t":"2026-12-26T09:51:45.779Z","note":"journeys-run done","wall_ms":67195,"pass":6,"fail":0,"skipped":0,"peak_sessions":2,"budget":5}
+{"t":"2026-12-26T09:55:02.500Z","note":"session budget 5 reached: signing out idle inspector.tomas to sign in admin.wanda"}
+{"t":"2026-12-26T09:55:04.027Z","note":"sign-out: the session of inspector.tomas had already ended"}
+{"t":"2026-12-26T09:55:51.370Z","note":"sign-out: the session of legal.fenna had already ended"}
+{"t":"2026-12-26T09:55:51.374Z","note":"sign-out: the session of lead.amara had already ended"}
+{"t":"2026-12-26T09:55:51.427Z","note":"sign-out: the session of contact.petra had already ended"}
+{"t":"2026-12-26T09:59:40.600Z","note":"session budget 5 reached: signing out idle inspector.tomas to sign in admin.wanda"}
+{"t":"2026-12-26T09:59:42.092Z","note":"sign-out: the session of inspector.tomas had already ended"}
+{"t":"2026-12-26T10:00:28.915Z","note":"sign-out: the session of legal.fenna had already ended"}
+{"t":"2026-12-26T10:00:28.941Z","note":"sign-out: the session of lead.amara had already ended"}
+{"t":"2026-12-26T10:00:28.994Z","note":"sign-out: the session of contact.petra had already ended"}

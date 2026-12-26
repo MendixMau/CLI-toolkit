@@ -94,7 +94,8 @@ MF Penalties.ACT_Penalty_Create(Inspection: Inspection) [LegalOfficer]
 MF Penalties.ACT_Penalty_EditOpen(Penalty: Penalty) [LegalOfficer]
   Mine = call Penalties.SUB_CreatorIs(Penalty=$Penalty)
   Now = first Penalty [id = $Penalty]
-  require $Mine and $Now/State = #PenaltyState.Draft :: "Only the creator can change a penalty, while it is a Draft."
+  require $Mine :: "You may not do this. Only the creator can change a penalty."
+  require $Now/State = #PenaltyState.Draft :: "The record has changed: this penalty is no longer a Draft. Refresh the page and try again."
   Form = new PenaltyForm {Purpose=#PenaltyPurpose.Edit; Subject='Penalty ' + $Now/PenaltyNumber + '. The amount is calculated again when you save.'; AdjustmentPercentage=$Now/AdjustmentPercentage; AdjustmentReason=$Now/AdjustmentReason; Motivation=$Now/Motivation; Revision=$Now/Revision; PenaltyForm_Penalty=$Now}
   show Penalties.Penalty_Edit(Form=$Form)
 MF Penalties.ACT_Penalty_Save(Form: PenaltyForm) [LegalOfficer]
@@ -172,7 +173,8 @@ MF Penalties.ACT_Penalty_SecondApprove(Penalty: Penalty) [TeamLead]
 MF Penalties.ACT_Penalty_WithdrawOpen(Penalty: Penalty) [LegalOfficer]
   Mine = call Penalties.SUB_CreatorIs(Penalty=$Penalty)
   Now = first Penalty [id = $Penalty]
-  require $Mine and ($Now/State = #PenaltyState.Proposed or $Now/State = #PenaltyState.AwaitingSecondApproval) :: "Only the creator can withdraw a penalty, before its last approval."
+  require $Mine :: "You may not do this. Only the creator can withdraw a penalty."
+  require $Now/State = #PenaltyState.Proposed or $Now/State = #PenaltyState.AwaitingSecondApproval :: "The record has changed: this penalty can no longer be withdrawn. Refresh the page and try again."
   Form = new PenaltyForm {Purpose=#PenaltyPurpose.Withdraw; Subject='Withdraw penalty ' + $Now/PenaltyNumber + '. The penalty becomes a draft again.'; Revision=$Now/Revision; PenaltyForm_Penalty=$Now}
   show Penalties.Penalty_Reason(Form=$Form)
 MF Penalties.SUB_ReturnMay(Penalty: Penalty) : Boolean []
@@ -218,7 +220,8 @@ MF Penalties.ACT_Penalty_SettleOpen(Penalty: Penalty) [LegalOfficer]
   Now = first Penalty [id = $Penalty]
   Inspection = over Now Penalty_Inspection
   May = call Penalties.SUB_LegalMay(Inspection=$Inspection)
-  require $May and ($Now/State = #PenaltyState.Approved or $Now/State = #PenaltyState.Late) :: "A legal officer can settle a penalty that is Approved or Late."
+  require $May :: "You may not do this. Only a legal officer without a conflict of interest can settle a penalty."
+  require $Now/State = #PenaltyState.Approved or $Now/State = #PenaltyState.Late :: "The record has changed: this penalty can no longer be settled. Refresh the page and try again."
   Today = call Core.SUB_Today()
   Form = new PenaltyForm {Purpose=#PenaltyPurpose.Settle; Subject='Penalty ' + $Now/PenaltyNumber + ', amount due EUR ' + formatDecimal($Now/AmountDue,'#,##0'); SettledOn=$Today; Revision=$Now/Revision; PenaltyForm_Penalty=$Now}
   show Penalties.Penalty_Settle(Form=$Form)

@@ -1,0 +1,1394 @@
+[
+ {
+  "u": "inspector.tomas",
+  "w": 1280,
+  "page": "(landing)",
+  "h1": "Waiting for you",
+  "act": [
+   "Home"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Tomas Iriarte, Inspector Sign out Home Establishments Inspections Corrective actions Conflicts of interest Waiting for you My inspections I-0008 Grand Regent Hotel Planned for 19 Dec 2026 In progress Open Reported actions No reported action waits for your check.",
+  "items": [
+   "Home",
+   "Establishments",
+   "Inspections",
+   "Corrective actions",
+   "Conflicts of interest"
+  ],
+  "signOut": true
+ },
+ {
+  "u": "inspector.tomas",
+  "w": 1280,
+  "page": "Home",
+  "ok": true,
+  "h1": "Waiting for you",
+  "act": [
+   "Home"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Tomas Iriarte, Inspector Sign out Home Establishments Inspections Corrective actions Conflicts of interest Waiting for you My inspections I-0008 Grand Regent Hotel Planned for 19 Dec 2026 In progress Open Reported actions No reported action waits for your check."
+ },
+ {
+  "u": "inspector.tomas",
+  "w": 1280,
+  "page": "Establishments",
+  "ok": true,
+  "h1": "Establishments",
+  "act": [
+   "Establishments"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Tomas Iriarte, Inspector Sign out Home Establishments Inspections Corrective actions Conflicts of interest Establishments District: any Risk class: any Rating: any Code Name District Risk class Rating Next due E-004 Sunny Days Nursery Kitchen South High 28 Dec 2026 E-005 Station Kiosk South Low B 24 Feb 2027 E-006 Grand Regent Hotel South High D 26 Nov 2026 Currently showing 1 to 3 of 3 "
+ },
+ {
+  "u": "inspector.tomas",
+  "w": 1280,
+  "page": "Inspections",
+  "ok": true,
+  "h1": "Inspections",
+  "act": [
+   "Inspections"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Tomas Iriarte, Inspector Sign out Home Establishments Inspections Corrective actions Conflicts of interest Inspections State: any Inspector: any Number Establishment Type State Planned Inspector Final score Rating I-0010 Grand Regent Hotel Routine Approved 27 Oct 2026 Tomas Iriarte 39.8 D I-0009 Station Kiosk Routine Approved 26 Nov 2026 Tomas Iriarte 81.9 B I-0008 Grand Regent Hotel Fol"
+ },
+ {
+  "u": "inspector.tomas",
+  "w": 1280,
+  "page": "Corrective actions",
+  "ok": true,
+  "h1": "Corrective actions",
+  "act": [
+   "Corrective actions"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Tomas Iriarte, Inspector Sign out Home Establishments Inspections Corrective actions Conflicts of interest Corrective actions State: any Number Establishment Description Severity Deadline State A-0008 Grand Regent Hotel Chilled food is kept at a safe temperature Critical 13 Nov 2026 Overdue A-0009 Grand Regent Hotel Raw and cooked food are kept apart Critical 13 Nov 2026 Overdue A-0010 G"
+ },
+ {
+  "u": "inspector.tomas",
+  "w": 1280,
+  "page": "Conflicts of interest",
+  "ok": true,
+  "h1": "Conflicts of interest",
+  "act": [
+   "Conflicts of interest"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Tomas Iriarte, Inspector Sign out Home Establishments Inspections Corrective actions Conflicts of interest Conflicts of interest Declare conflict Establishment Name Person Active Since Until Reason End reason No conflicts of interest declared."
+ },
+ {
+  "u": "inspector.tomas",
+  "w": 390,
+  "page": "(landing)",
+  "h1": "Waiting for you",
+  "act": [
+   "Home"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Tomas Iriarte, Inspector Sign out Home Establishments Inspections Corrective actions Conflicts of interest Waiting for you My inspections I-0008 Grand Regent Hotel Planned for 19 Dec 2026 In progress Open Reported actions No reported action waits for your check.",
+  "items": [
+   "Home",
+   "Establishments",
+   "Inspections",
+   "Corrective actions",
+   "Conflicts of interest"
+  ],
+  "signOut": true
+ },
+ {
+  "u": "inspector.tomas",
+  "w": 390,
+  "page": "Home",
+  "ok": true,
+  "h1": "Waiting for you",
+  "act": [
+   "Home"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Tomas Iriarte, Inspector Sign out Home Establishments Inspections Corrective actions Conflicts of interest Waiting for you My inspections I-0008 Grand Regent Hotel Planned for 19 Dec 2026 In progress Open Reported actions No reported action waits for your check."
+ },
+ {
+  "u": "inspector.tomas",
+  "w": 390,
+  "page": "Establishments",
+  "ok": true,
+  "h1": "Establishments",
+  "act": [
+   "Establishments"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Tomas Iriarte, Inspector Sign out Home Establishments Inspections Corrective actions Conflicts of interest Establishments District: any Risk class: any Rating: any E-004 Sunny Days Nursery Kitchen South High 28 Dec 2026 E-005 Station Kiosk South Low B 24 Feb 2027 E-006 Grand Regent Hotel South High D 26 Nov 2026 Currently showing 1 to 3 of 3 1 to 3 of 3"
+ },
+ {
+  "u": "inspector.tomas",
+  "w": 390,
+  "page": "Inspections",
+  "ok": true,
+  "h1": "Inspections",
+  "act": [
+   "Inspections"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Tomas Iriarte, Inspector Sign out Home Establishments Inspections Corrective actions Conflicts of interest Inspections State: any Inspector: any I-0010 Grand Regent Hotel Routine Approved 27 Oct 2026 Tomas Iriarte 39.8 D I-0009 Station Kiosk Routine Approved 26 Nov 2026 Tomas Iriarte 81.9 B I-0008 Grand Regent Hotel Follow-up In progress 19 Dec 2026 Tomas Iriarte I-0007 Sunny Days Nurser"
+ },
+ {
+  "u": "inspector.tomas",
+  "w": 390,
+  "page": "Corrective actions",
+  "ok": true,
+  "h1": "Corrective actions",
+  "act": [
+   "Corrective actions"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Tomas Iriarte, Inspector Sign out Home Establishments Inspections Corrective actions Conflicts of interest Corrective actions State: any A-0008 Grand Regent Hotel Chilled food is kept at a safe temperature Critical 13 Nov 2026 Overdue A-0009 Grand Regent Hotel Raw and cooked food are kept apart Critical 13 Nov 2026 Overdue A-0010 Grand Regent Hotel Hand-washing places have soap and towel"
+ },
+ {
+  "u": "inspector.tomas",
+  "w": 390,
+  "page": "Conflicts of interest",
+  "ok": true,
+  "h1": "Conflicts of interest",
+  "act": [
+   "Conflicts of interest"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Tomas Iriarte, Inspector Sign out Home Establishments Inspections Corrective actions Conflicts of interest Conflicts of interest Declare conflict No conflicts of interest declared."
+ },
+ {
+  "u": "lead.amara",
+  "w": 1280,
+  "page": "(landing)",
+  "h1": "Waiting for you",
+  "act": [
+   "Home"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Amara Quist, Team lead Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Conflicts of interest Export Waiting for you Submitted inspections No inspection waits for approval. Planned without inspector I-0005 Harbour Fish Market Planned for 30 Dec 2026 Planned Open Extension requests A-0003 Harbour Fish Market Asks for 31 Dec 2026, now 24 Dec 2026 Pending Open",
+  "items": [
+   "Home",
+   "Dashboard",
+   "Establishments",
+   "Inspections",
+   "Corrective actions",
+   "Penalties",
+   "Conflicts of interest",
+   "Export"
+  ],
+  "signOut": true
+ },
+ {
+  "u": "lead.amara",
+  "w": 1280,
+  "page": "Home",
+  "ok": true,
+  "h1": "Waiting for you",
+  "act": [
+   "Home"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Amara Quist, Team lead Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Conflicts of interest Export Waiting for you Submitted inspections No inspection waits for approval. Planned without inspector I-0005 Harbour Fish Market Planned for 30 Dec 2026 Planned Open Extension requests A-0003 Harbour Fish Market Asks for 31 Dec 2026, now 24 Dec 2026 Pending Open"
+ },
+ {
+  "u": "lead.amara",
+  "w": 1280,
+  "page": "Dashboard",
+  "ok": true,
+  "h1": "Dashboard",
+  "act": [
+   "Dashboard"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Amara Quist, Team lead Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Conflicts of interest Export Dashboard Overdue actions 1 Average final score, last 90 days 45.8 Establishments past their due date 1 Samples waiting more than 5 days 0 Penalties to be paid (EUR) 0 Inspections per state Planned 2 In progress 0 Submitted 0 Approved 1 Closed 3 Cancelled 0 "
+ },
+ {
+  "u": "lead.amara",
+  "w": 1280,
+  "page": "Establishments",
+  "ok": true,
+  "h1": "Establishments",
+  "act": [
+   "Establishments"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Amara Quist, Team lead Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Conflicts of interest Export Establishments Add establishment District: any Risk class: any Rating: any Code Name District Risk class Rating Next due E-001 Golden Ladle Bistro North High 21 Dec 2026 E-002 Harbour Fish Market North High D 15 Jan 2027 E-003 Mill Lane Bakery North Low A 23"
+ },
+ {
+  "u": "lead.amara",
+  "w": 1280,
+  "page": "Inspections",
+  "ok": true,
+  "h1": "Inspections",
+  "act": [
+   "Inspections"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Amara Quist, Team lead Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Conflicts of interest Export Inspections Plan inspection Export as CSV State: any Inspector: any Number Establishment Type State Planned Inspector Final score Rating I-0006 Golden Ladle Bistro Routine Planned 25 Dec 2026 Ravi Castellan I-0005 Harbour Fish Market Follow-up Planned 30 Dec"
+ },
+ {
+  "u": "lead.amara",
+  "w": 1280,
+  "page": "Corrective actions",
+  "ok": true,
+  "h1": "Corrective actions",
+  "act": [
+   "Corrective actions"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Amara Quist, Team lead Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Conflicts of interest Export Corrective actions State: any Number Establishment Description Severity Deadline State A-0001 Harbour Fish Market Chilled food is kept at a safe temperature Critical 01 Dec 2025 Verified A-0002 Harbour Fish Market Chilled food is kept at a safe temperature C"
+ },
+ {
+  "u": "lead.amara",
+  "w": 1280,
+  "page": "Penalties",
+  "ok": true,
+  "h1": "Penalties",
+  "act": [
+   "Penalties"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Amara Quist, Team lead Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Conflicts of interest Export Penalties State: any Number Establishment State Due date Amount due (EUR) P-0001 Harbour Fish Market Settled 10 Jan 2026 600 Currently showing 1 to 1 of 1 1 to 1 of 1"
+ },
+ {
+  "u": "lead.amara",
+  "w": 1280,
+  "page": "Conflicts of interest",
+  "ok": true,
+  "h1": "Conflicts of interest",
+  "act": [
+   "Conflicts of interest"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Amara Quist, Team lead Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Conflicts of interest Export Conflicts of interest Declare conflict Establishment Name Person Active Since Until Reason End reason No conflicts of interest declared."
+ },
+ {
+  "u": "lead.amara",
+  "w": 1280,
+  "page": "Export",
+  "ok": true,
+  "h1": "Export inspections",
+  "act": [
+   "Export"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Amara Quist, Team lead Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Conflicts of interest Export Export inspections One line for each inspection you may see, sorted by number. Leave the dates empty for all. Planned from Planned to Download CSV"
+ },
+ {
+  "u": "lead.amara",
+  "w": 390,
+  "page": "(landing)",
+  "h1": "Waiting for you",
+  "act": [
+   "Home"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Amara Quist, Team lead Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Conflicts of interest Export Waiting for you Submitted inspections No inspection waits for approval. Planned without inspector I-0005 Harbour Fish Market Planned for 30 Dec 2026 Planned Open Extension requests A-0003 Harbour Fish Market Asks for 31 Dec 2026, now 24 Dec 2026 Pending Open",
+  "items": [
+   "Home",
+   "Dashboard",
+   "Establishments",
+   "Inspections",
+   "Corrective actions",
+   "Penalties",
+   "Conflicts of interest",
+   "Export"
+  ],
+  "signOut": true
+ },
+ {
+  "u": "lead.amara",
+  "w": 390,
+  "page": "Home",
+  "ok": true,
+  "h1": "Waiting for you",
+  "act": [
+   "Home"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Amara Quist, Team lead Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Conflicts of interest Export Waiting for you Submitted inspections No inspection waits for approval. Planned without inspector I-0005 Harbour Fish Market Planned for 30 Dec 2026 Planned Open Extension requests A-0003 Harbour Fish Market Asks for 31 Dec 2026, now 24 Dec 2026 Pending Open"
+ },
+ {
+  "u": "lead.amara",
+  "w": 390,
+  "page": "Dashboard",
+  "ok": true,
+  "h1": "Dashboard",
+  "act": [
+   "Dashboard"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Amara Quist, Team lead Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Conflicts of interest Export Dashboard Overdue actions 1 Average final score, last 90 days 45.8 Establishments past their due date 1 Samples waiting more than 5 days 0 Penalties to be paid (EUR) 0 Inspections per state Planned 2 In progress 0 Submitted 0 Approved 1 Closed 3 Cancelled 0 "
+ },
+ {
+  "u": "lead.amara",
+  "w": 390,
+  "page": "Establishments",
+  "ok": true,
+  "h1": "Establishments",
+  "act": [
+   "Establishments"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Amara Quist, Team lead Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Conflicts of interest Export Establishments Add establishment District: any Risk class: any Rating: any E-001 Golden Ladle Bistro North High 21 Dec 2026 E-002 Harbour Fish Market North High D 15 Jan 2027 E-003 Mill Lane Bakery North Low A 23 Aug 2027 E-007 Corner Deli North Normal 05 Ja"
+ },
+ {
+  "u": "lead.amara",
+  "w": 390,
+  "page": "Inspections",
+  "ok": true,
+  "h1": "Inspections",
+  "act": [
+   "Inspections"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Amara Quist, Team lead Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Conflicts of interest Export Inspections Plan inspection Export as CSV State: any Inspector: any I-0006 Golden Ladle Bistro Routine Planned 25 Dec 2026 Ravi Castellan I-0005 Harbour Fish Market Follow-up Planned 30 Dec 2026 I-0004 Harbour Fish Market Routine Approved 06 Dec 2026 Ravi Ca"
+ },
+ {
+  "u": "lead.amara",
+  "w": 390,
+  "page": "Corrective actions",
+  "ok": true,
+  "h1": "Corrective actions",
+  "act": [
+   "Corrective actions"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Amara Quist, Team lead Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Conflicts of interest Export Corrective actions State: any A-0001 Harbour Fish Market Chilled food is kept at a safe temperature Critical 01 Dec 2025 Verified A-0002 Harbour Fish Market Chilled food is kept at a safe temperature Critical 21 Dec 2026 Overdue A-0003 Harbour Fish Market Ha"
+ },
+ {
+  "u": "lead.amara",
+  "w": 390,
+  "page": "Penalties",
+  "ok": true,
+  "h1": "Penalties",
+  "act": [
+   "Penalties"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Amara Quist, Team lead Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Conflicts of interest Export Penalties State: any P-0001 Harbour Fish Market Settled 10 Jan 2026 600 Currently showing 1 to 1 of 1 1 to 1 of 1"
+ },
+ {
+  "u": "lead.amara",
+  "w": 390,
+  "page": "Conflicts of interest",
+  "ok": true,
+  "h1": "Conflicts of interest",
+  "act": [
+   "Conflicts of interest"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Amara Quist, Team lead Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Conflicts of interest Export Conflicts of interest Declare conflict No conflicts of interest declared."
+ },
+ {
+  "u": "lead.amara",
+  "w": 390,
+  "page": "Export",
+  "ok": true,
+  "h1": "Export inspections",
+  "act": [
+   "Export"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Amara Quist, Team lead Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Conflicts of interest Export Export inspections One line for each inspection you may see, sorted by number. Leave the dates empty for all. Planned from Planned to Download CSV"
+ },
+ {
+  "u": "legal.fenna",
+  "w": 1280,
+  "page": "(landing)",
+  "h1": "Waiting for you",
+  "act": [
+   "Home"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Fenna Oduya, Legal officer Sign out Home Establishments Inspections Corrective actions Penalties Conflicts of interest Waiting for you My draft penalties You have no draft penalty. Proposed penalties P-0002 Station Kiosk EUR 203 Proposed Open",
+  "items": [
+   "Home",
+   "Establishments",
+   "Inspections",
+   "Corrective actions",
+   "Penalties",
+   "Conflicts of interest"
+  ],
+  "signOut": true
+ },
+ {
+  "u": "legal.fenna",
+  "w": 1280,
+  "page": "Home",
+  "ok": true,
+  "h1": "Waiting for you",
+  "act": [
+   "Home"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Fenna Oduya, Legal officer Sign out Home Establishments Inspections Corrective actions Penalties Conflicts of interest Waiting for you My draft penalties You have no draft penalty. Proposed penalties P-0002 Station Kiosk EUR 203 Proposed Open"
+ },
+ {
+  "u": "legal.fenna",
+  "w": 1280,
+  "page": "Establishments",
+  "ok": true,
+  "h1": "Establishments",
+  "act": [
+   "Establishments"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Fenna Oduya, Legal officer Sign out Home Establishments Inspections Corrective actions Penalties Conflicts of interest Establishments District: any Risk class: any Rating: any Code Name District Risk class Rating Next due E-001 Golden Ladle Bistro North High 21 Dec 2026 E-002 Harbour Fish Market North High D 15 Jan 2027 E-003 Mill Lane Bakery North Low A 23 Aug 2027 E-004 Sunny Days Nurs"
+ },
+ {
+  "u": "legal.fenna",
+  "w": 1280,
+  "page": "Inspections",
+  "ok": true,
+  "h1": "Inspections",
+  "act": [
+   "Inspections"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Fenna Oduya, Legal officer Sign out Home Establishments Inspections Corrective actions Penalties Conflicts of interest Inspections State: any Inspector: any Number Establishment Type State Planned Inspector Final score Rating I-0010 Grand Regent Hotel Routine Approved 27 Oct 2026 Tomas Iriarte 39.8 D I-0009 Station Kiosk Routine Approved 26 Nov 2026 Tomas Iriarte 81.9 B I-0004 Harbour Fi"
+ },
+ {
+  "u": "legal.fenna",
+  "w": 1280,
+  "page": "Corrective actions",
+  "ok": true,
+  "h1": "Corrective actions",
+  "act": [
+   "Corrective actions"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Fenna Oduya, Legal officer Sign out Home Establishments Inspections Corrective actions Penalties Conflicts of interest Corrective actions State: any Number Establishment Description Severity Deadline State A-0001 Harbour Fish Market Chilled food is kept at a safe temperature Critical 01 Dec 2025 Verified A-0008 Grand Regent Hotel Chilled food is kept at a safe temperature Critical 13 Nov"
+ },
+ {
+  "u": "legal.fenna",
+  "w": 1280,
+  "page": "Penalties",
+  "ok": true,
+  "h1": "Penalties",
+  "act": [
+   "Penalties"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Fenna Oduya, Legal officer Sign out Home Establishments Inspections Corrective actions Penalties Conflicts of interest Penalties State: any Number Establishment State Due date Amount due (EUR) P-0003 Grand Regent Hotel Approved 25 Dec 2026 2,437 P-0002 Station Kiosk Proposed 203 P-0001 Harbour Fish Market Settled 10 Jan 2026 600 Currently showing 1 to 3 of 3 1 to 3 of 3"
+ },
+ {
+  "u": "legal.fenna",
+  "w": 1280,
+  "page": "Conflicts of interest",
+  "ok": true,
+  "h1": "Conflicts of interest",
+  "act": [
+   "Conflicts of interest"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Fenna Oduya, Legal officer Sign out Home Establishments Inspections Corrective actions Penalties Conflicts of interest Conflicts of interest Declare conflict Establishment Name Person Active Since Until Reason End reason No conflicts of interest declared."
+ },
+ {
+  "u": "legal.fenna",
+  "w": 390,
+  "page": "(landing)",
+  "h1": "Waiting for you",
+  "act": [
+   "Home"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Fenna Oduya, Legal officer Sign out Home Establishments Inspections Corrective actions Penalties Conflicts of interest Waiting for you My draft penalties You have no draft penalty. Proposed penalties P-0002 Station Kiosk EUR 203 Proposed Open",
+  "items": [
+   "Home",
+   "Establishments",
+   "Inspections",
+   "Corrective actions",
+   "Penalties",
+   "Conflicts of interest"
+  ],
+  "signOut": true
+ },
+ {
+  "u": "legal.fenna",
+  "w": 390,
+  "page": "Home",
+  "ok": true,
+  "h1": "Waiting for you",
+  "act": [
+   "Home"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Fenna Oduya, Legal officer Sign out Home Establishments Inspections Corrective actions Penalties Conflicts of interest Waiting for you My draft penalties You have no draft penalty. Proposed penalties P-0002 Station Kiosk EUR 203 Proposed Open"
+ },
+ {
+  "u": "legal.fenna",
+  "w": 390,
+  "page": "Establishments",
+  "ok": true,
+  "h1": "Establishments",
+  "act": [
+   "Establishments"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Fenna Oduya, Legal officer Sign out Home Establishments Inspections Corrective actions Penalties Conflicts of interest Establishments District: any Risk class: any Rating: any E-001 Golden Ladle Bistro North High 21 Dec 2026 E-002 Harbour Fish Market North High D 15 Jan 2027 E-003 Mill Lane Bakery North Low A 23 Aug 2027 E-004 Sunny Days Nursery Kitchen South High 28 Dec 2026 E-005 Stati"
+ },
+ {
+  "u": "legal.fenna",
+  "w": 390,
+  "page": "Inspections",
+  "ok": true,
+  "h1": "Inspections",
+  "act": [
+   "Inspections"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Fenna Oduya, Legal officer Sign out Home Establishments Inspections Corrective actions Penalties Conflicts of interest Inspections State: any Inspector: any I-0010 Grand Regent Hotel Routine Approved 27 Oct 2026 Tomas Iriarte 39.8 D I-0009 Station Kiosk Routine Approved 26 Nov 2026 Tomas Iriarte 81.9 B I-0004 Harbour Fish Market Routine Approved 06 Dec 2026 Ravi Castellan 45.8 D I-0003 M"
+ },
+ {
+  "u": "legal.fenna",
+  "w": 390,
+  "page": "Corrective actions",
+  "ok": true,
+  "h1": "Corrective actions",
+  "act": [
+   "Corrective actions"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Fenna Oduya, Legal officer Sign out Home Establishments Inspections Corrective actions Penalties Conflicts of interest Corrective actions State: any A-0001 Harbour Fish Market Chilled food is kept at a safe temperature Critical 01 Dec 2025 Verified A-0008 Grand Regent Hotel Chilled food is kept at a safe temperature Critical 13 Nov 2026 Overdue A-0009 Grand Regent Hotel Raw and cooked fo"
+ },
+ {
+  "u": "legal.fenna",
+  "w": 390,
+  "page": "Penalties",
+  "ok": true,
+  "h1": "Penalties",
+  "act": [
+   "Penalties"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Fenna Oduya, Legal officer Sign out Home Establishments Inspections Corrective actions Penalties Conflicts of interest Penalties State: any P-0003 Grand Regent Hotel Approved 25 Dec 2026 2,437 P-0002 Station Kiosk Proposed 203 P-0001 Harbour Fish Market Settled 10 Jan 2026 600 Currently showing 1 to 3 of 3 1 to 3 of 3"
+ },
+ {
+  "u": "legal.fenna",
+  "w": 390,
+  "page": "Conflicts of interest",
+  "ok": true,
+  "h1": "Conflicts of interest",
+  "act": [
+   "Conflicts of interest"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Fenna Oduya, Legal officer Sign out Home Establishments Inspections Corrective actions Penalties Conflicts of interest Conflicts of interest Declare conflict No conflicts of interest declared."
+ },
+ {
+  "u": "contact.petra",
+  "w": 1280,
+  "page": "(landing)",
+  "h1": "My establishments",
+  "act": [
+   "My establishments"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Petra Yilmaz, Business contact Sign out My establishments Corrective actions My establishments E-002 Harbour Fish Market Rating D Address 1 Harbour Square, Harrowmere A-0002 Chilled food is kept at a safe temperature Was due 21 Dec 2026 Overdue Open action A-0003 Hand-washing places have soap and towels Was due 24 Dec 2026 Open Open action A-0004 Work surfaces are clean Due 29 Dec 2026 R",
+  "items": [
+   "My establishments",
+   "Corrective actions"
+  ],
+  "signOut": true
+ },
+ {
+  "u": "contact.petra",
+  "w": 1280,
+  "page": "My establishments",
+  "ok": true,
+  "h1": "My establishments",
+  "act": [
+   "My establishments"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Petra Yilmaz, Business contact Sign out My establishments Corrective actions My establishments E-002 Harbour Fish Market Rating D Address 1 Harbour Square, Harrowmere A-0002 Chilled food is kept at a safe temperature Was due 21 Dec 2026 Overdue Open action A-0003 Hand-washing places have soap and towels Was due 24 Dec 2026 Open Open action A-0004 Work surfaces are clean Due 29 Dec 2026 R"
+ },
+ {
+  "u": "contact.petra",
+  "w": 1280,
+  "page": "Corrective actions",
+  "ok": true,
+  "h1": "Corrective actions",
+  "act": [
+   "Corrective actions"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Petra Yilmaz, Business contact Sign out My establishments Corrective actions Corrective actions State: any Number Establishment Description Severity Deadline State A-0001 Harbour Fish Market Chilled food is kept at a safe temperature Critical 01 Dec 2025 Verified A-0008 Grand Regent Hotel Chilled food is kept at a safe temperature Critical 13 Nov 2026 Overdue A-0009 Grand Regent Hotel Ra"
+ },
+ {
+  "u": "contact.petra",
+  "w": 390,
+  "page": "(landing)",
+  "h1": "My establishments",
+  "act": [
+   "My establishments"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Petra Yilmaz, Business contact Sign out My establishments Corrective actions My establishments E-002 Harbour Fish Market Rating D Address 1 Harbour Square, Harrowmere A-0002 Chilled food is kept at a safe temperature Was due 21 Dec 2026 Overdue Open action A-0003 Hand-washing places have soap and towels Was due 24 Dec 2026 Open Open action A-0004 Work surfaces are clean Due 29 Dec 2026 R",
+  "items": [
+   "My establishments",
+   "Corrective actions"
+  ],
+  "signOut": true
+ },
+ {
+  "u": "contact.petra",
+  "w": 390,
+  "page": "My establishments",
+  "ok": true,
+  "h1": "My establishments",
+  "act": [
+   "My establishments"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Petra Yilmaz, Business contact Sign out My establishments Corrective actions My establishments E-002 Harbour Fish Market Rating D Address 1 Harbour Square, Harrowmere A-0002 Chilled food is kept at a safe temperature Was due 21 Dec 2026 Overdue Open action A-0003 Hand-washing places have soap and towels Was due 24 Dec 2026 Open Open action A-0004 Work surfaces are clean Due 29 Dec 2026 R"
+ },
+ {
+  "u": "contact.petra",
+  "w": 390,
+  "page": "Corrective actions",
+  "ok": true,
+  "h1": "Corrective actions",
+  "act": [
+   "Corrective actions"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Petra Yilmaz, Business contact Sign out My establishments Corrective actions Corrective actions State: any A-0001 Harbour Fish Market Chilled food is kept at a safe temperature Critical 01 Dec 2025 Verified A-0008 Grand Regent Hotel Chilled food is kept at a safe temperature Critical 13 Nov 2026 Overdue A-0009 Grand Regent Hotel Raw and cooked food are kept apart Critical 13 Nov 2026 Ove"
+ },
+ {
+  "u": "auditor.selma",
+  "w": 1280,
+  "page": "(landing)",
+  "h1": "Dashboard",
+  "act": [
+   "Dashboard"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Selma Roth, Auditor Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Checklists Conflicts of interest Laboratory log Export Audit trail Dashboard District All districts Overdue actions 6 Average final score, last 90 days 55.8 Establishments past their due date 2 Samples waiting more than 5 days 1 Penalties to be paid (EUR) 2,437 Inspections per state Planne",
+  "items": [
+   "Home",
+   "Dashboard",
+   "Establishments",
+   "Inspections",
+   "Corrective actions",
+   "Penalties",
+   "Checklists",
+   "Conflicts of interest",
+   "Laboratory log",
+   "Export",
+   "Audit trail"
+  ],
+  "signOut": true
+ },
+ {
+  "u": "auditor.selma",
+  "w": 1280,
+  "page": "Home",
+  "ok": true,
+  "h1": "Home",
+  "act": [
+   "Home"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Selma Roth, Auditor Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Checklists Conflicts of interest Laboratory log Export Audit trail Home Figures Inspections, overdue actions and penalties of all districts. Open the dashboard"
+ },
+ {
+  "u": "auditor.selma",
+  "w": 1280,
+  "page": "Dashboard",
+  "ok": true,
+  "h1": "Dashboard",
+  "act": [
+   "Dashboard"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Selma Roth, Auditor Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Checklists Conflicts of interest Laboratory log Export Audit trail Dashboard District All districts Overdue actions 6 Average final score, last 90 days 55.8 Establishments past their due date 2 Samples waiting more than 5 days 1 Penalties to be paid (EUR) 2,437 Inspections per state Planne"
+ },
+ {
+  "u": "auditor.selma",
+  "w": 1280,
+  "page": "Establishments",
+  "ok": true,
+  "h1": "Establishments",
+  "act": [
+   "Establishments"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Selma Roth, Auditor Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Checklists Conflicts of interest Laboratory log Export Audit trail Establishments District: any Risk class: any Rating: any Code Name District Risk class Rating Next due E-001 Golden Ladle Bistro North High 21 Dec 2026 E-002 Harbour Fish Market North High D 15 Jan 2027 E-003 Mill Lane Bake"
+ },
+ {
+  "u": "auditor.selma",
+  "w": 1280,
+  "page": "Inspections",
+  "ok": true,
+  "h1": "Inspections",
+  "act": [
+   "Inspections"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Selma Roth, Auditor Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Checklists Conflicts of interest Laboratory log Export Audit trail Inspections Export as CSV State: any Inspector: any Number Establishment Type State Planned Inspector Final score Rating I-0010 Grand Regent Hotel Routine Approved 27 Oct 2026 Tomas Iriarte 39.8 D I-0009 Station Kiosk Routi"
+ },
+ {
+  "u": "auditor.selma",
+  "w": 1280,
+  "page": "Corrective actions",
+  "ok": true,
+  "h1": "Corrective actions",
+  "act": [
+   "Corrective actions"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Selma Roth, Auditor Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Checklists Conflicts of interest Laboratory log Export Audit trail Corrective actions State: any Number Establishment Description Severity Deadline State A-0001 Harbour Fish Market Chilled food is kept at a safe temperature Critical 01 Dec 2025 Verified A-0008 Grand Regent Hotel Chilled fo"
+ },
+ {
+  "u": "auditor.selma",
+  "w": 1280,
+  "page": "Penalties",
+  "ok": true,
+  "h1": "Penalties",
+  "act": [
+   "Penalties"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Selma Roth, Auditor Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Checklists Conflicts of interest Laboratory log Export Audit trail Penalties State: any Number Establishment State Due date Amount due (EUR) P-0003 Grand Regent Hotel Approved 25 Dec 2026 2,437 P-0002 Station Kiosk Proposed 203 P-0001 Harbour Fish Market Settled 10 Jan 2026 600 Currently s"
+ },
+ {
+  "u": "auditor.selma",
+  "w": 1280,
+  "page": "Checklists",
+  "ok": true,
+  "h1": "Checklists",
+  "act": [
+   "Checklists"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Selma Roth, Auditor Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Checklists Conflicts of interest Laboratory log Export Audit trail Checklists Version Version state Activated on Activated by Last changed by 3 Draft Wanda Teague 2 Active Zeno Falk 1 Retired Currently showing 1 to 3 of 3 1 to 3 of 3"
+ },
+ {
+  "u": "auditor.selma",
+  "w": 1280,
+  "page": "Conflicts of interest",
+  "ok": true,
+  "h1": "Conflicts of interest",
+  "act": [
+   "Conflicts of interest"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Selma Roth, Auditor Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Checklists Conflicts of interest Laboratory log Export Audit trail Conflicts of interest Establishment Name Person Active Since Until Reason End reason E-006 Grand Regent Hotel Hugo Lanthier Yes 16 Dec 2026 Former employer E-001 Golden Ladle Bistro Elke Brandvold Yes 27 Oct 2026 Partner wo"
+ },
+ {
+  "u": "auditor.selma",
+  "w": 1280,
+  "page": "Laboratory log",
+  "ok": true,
+  "h1": "Laboratory log",
+  "act": [
+   "Laboratory log"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Selma Roth, Auditor Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Checklists Conflicts of interest Laboratory log Export Audit trail Laboratory log Call: any Outcome: any Time (UTC) Call Sample Attempt Outcome HTTP status Detail No calls to the laboratory yet, or none match these filters."
+ },
+ {
+  "u": "auditor.selma",
+  "w": 1280,
+  "page": "Export",
+  "ok": true,
+  "h1": "Export inspections",
+  "act": [
+   "Export"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Selma Roth, Auditor Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Checklists Conflicts of interest Laboratory log Export Audit trail Export inspections One line for each inspection you may see, sorted by number. Leave the dates empty for all. Planned from Planned to Download CSV"
+ },
+ {
+  "u": "auditor.selma",
+  "w": 1280,
+  "page": "Audit trail",
+  "ok": true,
+  "h1": "Audit trail",
+  "act": [
+   "Audit trail"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Selma Roth, Auditor Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Checklists Conflicts of interest Laboratory log Export Audit trail Audit trail Record kind: any Time (UTC) User name Kind Number Event Old state New state Detail 26 Dec 2026 08:32 system Demo data Loaded Demo data was loaded Currently showing 1 to 1 of 1 1 to 1 of 1"
+ },
+ {
+  "u": "auditor.selma",
+  "w": 390,
+  "page": "(landing)",
+  "h1": "Dashboard",
+  "act": [
+   "Dashboard"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Selma Roth, Auditor Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Checklists Conflicts of interest Laboratory log Export Audit trail Dashboard District All districts Overdue actions 6 Average final score, last 90 days 55.8 Establishments past their due date 2 Samples waiting more than 5 days 1 Penalties to be paid (EUR) 2,437 Inspections per state Planne",
+  "items": [
+   "Home",
+   "Dashboard",
+   "Establishments",
+   "Inspections",
+   "Corrective actions",
+   "Penalties",
+   "Checklists",
+   "Conflicts of interest",
+   "Laboratory log",
+   "Export",
+   "Audit trail"
+  ],
+  "signOut": true
+ },
+ {
+  "u": "auditor.selma",
+  "w": 390,
+  "page": "Home",
+  "ok": true,
+  "h1": "Home",
+  "act": [
+   "Home"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Selma Roth, Auditor Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Checklists Conflicts of interest Laboratory log Export Audit trail Home Figures Inspections, overdue actions and penalties of all districts. Open the dashboard"
+ },
+ {
+  "u": "auditor.selma",
+  "w": 390,
+  "page": "Dashboard",
+  "ok": true,
+  "h1": "Dashboard",
+  "act": [
+   "Dashboard"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Selma Roth, Auditor Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Checklists Conflicts of interest Laboratory log Export Audit trail Dashboard District All districts Overdue actions 6 Average final score, last 90 days 55.8 Establishments past their due date 2 Samples waiting more than 5 days 1 Penalties to be paid (EUR) 2,437 Inspections per state Planne"
+ },
+ {
+  "u": "auditor.selma",
+  "w": 390,
+  "page": "Establishments",
+  "ok": true,
+  "h1": "Establishments",
+  "act": [
+   "Establishments"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Selma Roth, Auditor Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Checklists Conflicts of interest Laboratory log Export Audit trail Establishments District: any Risk class: any Rating: any E-001 Golden Ladle Bistro North High 21 Dec 2026 E-002 Harbour Fish Market North High D 15 Jan 2027 E-003 Mill Lane Bakery North Low A 23 Aug 2027 E-004 Sunny Days Nu"
+ },
+ {
+  "u": "auditor.selma",
+  "w": 390,
+  "page": "Inspections",
+  "ok": true,
+  "h1": "Inspections",
+  "act": [
+   "Inspections"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Selma Roth, Auditor Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Checklists Conflicts of interest Laboratory log Export Audit trail Inspections Export as CSV State: any Inspector: any I-0010 Grand Regent Hotel Routine Approved 27 Oct 2026 Tomas Iriarte 39.8 D I-0009 Station Kiosk Routine Approved 26 Nov 2026 Tomas Iriarte 81.9 B I-0008 Grand Regent Hote"
+ },
+ {
+  "u": "auditor.selma",
+  "w": 390,
+  "page": "Corrective actions",
+  "ok": true,
+  "h1": "Corrective actions",
+  "act": [
+   "Corrective actions"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Selma Roth, Auditor Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Checklists Conflicts of interest Laboratory log Export Audit trail Corrective actions State: any A-0001 Harbour Fish Market Chilled food is kept at a safe temperature Critical 01 Dec 2025 Verified A-0008 Grand Regent Hotel Chilled food is kept at a safe temperature Critical 13 Nov 2026 Ove"
+ },
+ {
+  "u": "auditor.selma",
+  "w": 390,
+  "page": "Penalties",
+  "ok": true,
+  "h1": "Penalties",
+  "act": [
+   "Penalties"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Selma Roth, Auditor Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Checklists Conflicts of interest Laboratory log Export Audit trail Penalties State: any P-0003 Grand Regent Hotel Approved 25 Dec 2026 2,437 P-0002 Station Kiosk Proposed 203 P-0001 Harbour Fish Market Settled 10 Jan 2026 600 Currently showing 1 to 3 of 3 1 to 3 of 3"
+ },
+ {
+  "u": "auditor.selma",
+  "w": 390,
+  "page": "Checklists",
+  "ok": true,
+  "h1": "Checklists",
+  "act": [
+   "Checklists"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Selma Roth, Auditor Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Checklists Conflicts of interest Laboratory log Export Audit trail Checklists 3 Draft Wanda Teague 2 Active Zeno Falk 1 Retired Currently showing 1 to 3 of 3 1 to 3 of 3"
+ },
+ {
+  "u": "auditor.selma",
+  "w": 390,
+  "page": "Conflicts of interest",
+  "ok": true,
+  "h1": "Conflicts of interest",
+  "act": [
+   "Conflicts of interest"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Selma Roth, Auditor Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Checklists Conflicts of interest Laboratory log Export Audit trail Conflicts of interest E-006 Grand Regent Hotel Hugo Lanthier Yes 16 Dec 2026 Former employer E-001 Golden Ladle Bistro Elke Brandvold Yes 27 Oct 2026 Partner works there E-003 Mill Lane Bakery Bjorn Selwyn Yes 27 Sep 2026 O"
+ },
+ {
+  "u": "auditor.selma",
+  "w": 390,
+  "page": "Laboratory log",
+  "ok": true,
+  "h1": "Laboratory log",
+  "act": [
+   "Laboratory log"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Selma Roth, Auditor Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Checklists Conflicts of interest Laboratory log Export Audit trail Laboratory log Call: any Outcome: any No calls to the laboratory yet, or none match these filters."
+ },
+ {
+  "u": "auditor.selma",
+  "w": 390,
+  "page": "Export",
+  "ok": true,
+  "h1": "Export inspections",
+  "act": [
+   "Export"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Selma Roth, Auditor Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Checklists Conflicts of interest Laboratory log Export Audit trail Export inspections One line for each inspection you may see, sorted by number. Leave the dates empty for all. Planned from Planned to Download CSV"
+ },
+ {
+  "u": "auditor.selma",
+  "w": 390,
+  "page": "Audit trail",
+  "ok": true,
+  "h1": "Audit trail",
+  "act": [
+   "Audit trail"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Selma Roth, Auditor Sign out Home Dashboard Establishments Inspections Corrective actions Penalties Checklists Conflicts of interest Laboratory log Export Audit trail Audit trail Record kind: any 26 Dec 2026 08:32 system Demo data Loaded Demo data was loaded Currently showing 1 to 1 of 1 1 to 1 of 1"
+ },
+ {
+  "u": "admin.wanda",
+  "w": 1280,
+  "page": "(landing)",
+  "h1": "Home",
+  "act": [
+   "Home"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Wanda Teague, Administrator Sign out Home Establishments Checklists Conflicts of interest Laboratory log Audit trail Administration Daily processing Home Your tasks Administration Checklists Audit trail Daily processing Conflicts of interest",
+  "items": [
+   "Home",
+   "Establishments",
+   "Checklists",
+   "Conflicts of interest",
+   "Laboratory log",
+   "Audit trail",
+   "Administration",
+   "Daily processing"
+  ],
+  "signOut": true
+ },
+ {
+  "u": "admin.wanda",
+  "w": 1280,
+  "page": "Home",
+  "ok": true,
+  "h1": "Home",
+  "act": [
+   "Home"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Wanda Teague, Administrator Sign out Home Establishments Checklists Conflicts of interest Laboratory log Audit trail Administration Daily processing Home Your tasks Administration Checklists Audit trail Daily processing Conflicts of interest"
+ },
+ {
+  "u": "admin.wanda",
+  "w": 1280,
+  "page": "Establishments",
+  "ok": true,
+  "h1": "Establishments",
+  "act": [
+   "Establishments"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Wanda Teague, Administrator Sign out Home Establishments Checklists Conflicts of interest Laboratory log Audit trail Administration Daily processing Establishments District: any Risk class: any Rating: any Code Name District Risk class Rating Next due E-001 Golden Ladle Bistro North High 21 Dec 2026 E-002 Harbour Fish Market North High D 15 Jan 2027 E-003 Mill Lane Bakery North Low A 23 "
+ },
+ {
+  "u": "admin.wanda",
+  "w": 1280,
+  "page": "Checklists",
+  "ok": true,
+  "h1": "Checklists",
+  "act": [
+   "Checklists"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Wanda Teague, Administrator Sign out Home Establishments Checklists Conflicts of interest Laboratory log Audit trail Administration Daily processing Checklists Version 3 is the draft. Open it to change it. Version Version state Activated on Activated by Last changed by 3 Draft Wanda Teague 2 Active Zeno Falk 1 Retired Currently showing 1 to 3 of 3 1 to 3 of 3"
+ },
+ {
+  "u": "admin.wanda",
+  "w": 1280,
+  "page": "Conflicts of interest",
+  "ok": true,
+  "h1": "Conflicts of interest",
+  "act": [
+   "Conflicts of interest"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Wanda Teague, Administrator Sign out Home Establishments Checklists Conflicts of interest Laboratory log Audit trail Administration Daily processing Conflicts of interest Establishment Name Person Active Since Until Reason End reason Action E-006 Grand Regent Hotel Hugo Lanthier Yes 16 Dec 2026 Former employer End E-001 Golden Ladle Bistro Elke Brandvold Yes 27 Oct 2026 Partner works the"
+ },
+ {
+  "u": "admin.wanda",
+  "w": 1280,
+  "page": "Laboratory log",
+  "ok": true,
+  "h1": "Laboratory log",
+  "act": [
+   "Laboratory log"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Wanda Teague, Administrator Sign out Home Establishments Checklists Conflicts of interest Laboratory log Audit trail Administration Daily processing Laboratory log Synchronise with laboratory Call: any Outcome: any Time (UTC) Call Sample Attempt Outcome HTTP status Detail No calls to the laboratory yet, or none match these filters."
+ },
+ {
+  "u": "admin.wanda",
+  "w": 1280,
+  "page": "Audit trail",
+  "ok": true,
+  "h1": "Audit trail",
+  "act": [
+   "Audit trail"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Wanda Teague, Administrator Sign out Home Establishments Checklists Conflicts of interest Laboratory log Audit trail Administration Daily processing Audit trail Record kind: any Time (UTC) User name Kind Number Event Old state New state Detail 26 Dec 2026 08:32 system Demo data Loaded Demo data was loaded Currently showing 1 to 1 of 1 1 to 1 of 1"
+ },
+ {
+  "u": "admin.wanda",
+  "w": 1280,
+  "page": "Administration",
+  "ok": true,
+  "h1": "Administration",
+  "act": [
+   "Administration"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Wanda Teague, Administrator Sign out Home Establishments Checklists Conflicts of interest Laboratory log Audit trail Administration Daily processing Administration Settings Laboratory address http://localhost:9090 Automatic synchronisation Off Rate Critical (EUR) 400 Rate Major (EUR) 150 Rate Minor (EUR) 45 Second approval from (EUR) 1,000 Change settings Holidays Date Name Action 15 Jul"
+ },
+ {
+  "u": "admin.wanda",
+  "w": 1280,
+  "page": "Daily processing",
+  "ok": true,
+  "h1": "Daily processing",
+  "act": [
+   "Daily processing"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Wanda Teague, Administrator Sign out Home Establishments Checklists Conflicts of interest Laboratory log Audit trail Administration Daily processing Daily processing Runs by itself every day at 02:00 UTC. By hand you may choose a later processing date, to see what that day brings. Processing date * Today or at most 60 days ahead. Run daily processing"
+ },
+ {
+  "u": "admin.wanda",
+  "w": 390,
+  "page": "(landing)",
+  "h1": "Home",
+  "act": [
+   "Home"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Wanda Teague, Administrator Sign out Home Establishments Checklists Conflicts of interest Laboratory log Audit trail Administration Daily processing Home Your tasks Administration Checklists Audit trail Daily processing Conflicts of interest",
+  "items": [
+   "Home",
+   "Establishments",
+   "Checklists",
+   "Conflicts of interest",
+   "Laboratory log",
+   "Audit trail",
+   "Administration",
+   "Daily processing"
+  ],
+  "signOut": true
+ },
+ {
+  "u": "admin.wanda",
+  "w": 390,
+  "page": "Home",
+  "ok": true,
+  "h1": "Home",
+  "act": [
+   "Home"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Wanda Teague, Administrator Sign out Home Establishments Checklists Conflicts of interest Laboratory log Audit trail Administration Daily processing Home Your tasks Administration Checklists Audit trail Daily processing Conflicts of interest"
+ },
+ {
+  "u": "admin.wanda",
+  "w": 390,
+  "page": "Establishments",
+  "ok": true,
+  "h1": "Establishments",
+  "act": [
+   "Establishments"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Wanda Teague, Administrator Sign out Home Establishments Checklists Conflicts of interest Laboratory log Audit trail Administration Daily processing Establishments District: any Risk class: any Rating: any E-001 Golden Ladle Bistro North High 21 Dec 2026 E-002 Harbour Fish Market North High D 15 Jan 2027 E-003 Mill Lane Bakery North Low A 23 Aug 2027 E-004 Sunny Days Nursery Kitchen Sout"
+ },
+ {
+  "u": "admin.wanda",
+  "w": 390,
+  "page": "Checklists",
+  "ok": true,
+  "h1": "Checklists",
+  "act": [
+   "Checklists"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Wanda Teague, Administrator Sign out Home Establishments Checklists Conflicts of interest Laboratory log Audit trail Administration Daily processing Checklists Version 3 is the draft. Open it to change it. 3 Draft Wanda Teague 2 Active Zeno Falk 1 Retired Currently showing 1 to 3 of 3 1 to 3 of 3"
+ },
+ {
+  "u": "admin.wanda",
+  "w": 390,
+  "page": "Conflicts of interest",
+  "ok": true,
+  "h1": "Conflicts of interest",
+  "act": [
+   "Conflicts of interest"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Wanda Teague, Administrator Sign out Home Establishments Checklists Conflicts of interest Laboratory log Audit trail Administration Daily processing Conflicts of interest E-006 Grand Regent Hotel Hugo Lanthier Yes 16 Dec 2026 Former employer End E-001 Golden Ladle Bistro Elke Brandvold Yes 27 Oct 2026 Partner works there End E-003 Mill Lane Bakery Bjorn Selwyn Yes 27 Sep 2026 Owner is a "
+ },
+ {
+  "u": "admin.wanda",
+  "w": 390,
+  "page": "Laboratory log",
+  "ok": true,
+  "h1": "Laboratory log",
+  "act": [
+   "Laboratory log"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Wanda Teague, Administrator Sign out Home Establishments Checklists Conflicts of interest Laboratory log Audit trail Administration Daily processing Laboratory log Synchronise with laboratory Call: any Outcome: any No calls to the laboratory yet, or none match these filters."
+ },
+ {
+  "u": "admin.wanda",
+  "w": 390,
+  "page": "Audit trail",
+  "ok": true,
+  "h1": "Audit trail",
+  "act": [
+   "Audit trail"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Wanda Teague, Administrator Sign out Home Establishments Checklists Conflicts of interest Laboratory log Audit trail Administration Daily processing Audit trail Record kind: any 26 Dec 2026 08:32 system Demo data Loaded Demo data was loaded Currently showing 1 to 1 of 1 1 to 1 of 1"
+ },
+ {
+  "u": "admin.wanda",
+  "w": 390,
+  "page": "Administration",
+  "ok": true,
+  "h1": "Administration",
+  "act": [
+   "Administration"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Wanda Teague, Administrator Sign out Home Establishments Checklists Conflicts of interest Laboratory log Audit trail Administration Daily processing Administration Settings Laboratory address http://localhost:9090 Automatic synchronisation Off Rate Critical (EUR) 400 Rate Major (EUR) 150 Rate Minor (EUR) 45 Second approval from (EUR) 1,000 Change settings Holidays 15 Jul 2026 Harrowmere "
+ },
+ {
+  "u": "admin.wanda",
+  "w": 390,
+  "page": "Daily processing",
+  "ok": true,
+  "h1": "Daily processing",
+  "act": [
+   "Daily processing"
+  ],
+  "over": 0,
+  "dlg": 0,
+  "demo": 0,
+  "body": "SafePlate Wanda Teague, Administrator Sign out Home Establishments Checklists Conflicts of interest Laboratory log Audit trail Administration Daily processing Daily processing Runs by itself every day at 02:00 UTC. By hand you may choose a later processing date, to see what that day brings. Processing date * Today or at most 60 days ahead. Run daily processing"
+ }
+]

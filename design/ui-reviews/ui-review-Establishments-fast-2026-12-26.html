@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>UI review (fast-look) — Establishments</title>
+<style>body{font:14px/1.45 system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#111}pre{background:#f6f6f6;padding:8px;overflow:auto;font-size:12px}h2{margin-top:28px}td,th{padding:2px 8px;text-align:left;vertical-align:top}</style></head><body>
+<h1>UI review (LOOK, fast-look) — Establishments</h1>
+<p><b>7 of 7 pages reviewed</b> at 1280,900,390 (roles inspector,lead,legal,contact,auditor,admin).</p>
+<p>Reviewer: independent review-agent A · captured 2026-12-26T09:27:46 by bin/fast-look.sh (warm app, parallel capture, dom-check, one tile per page and role) · 2026-12-26</p>
+<p>Open totals P1: 0 · P2: 0 (P3: 16), counted from the verdicts below.</p>
+<pre>VALID AT: 7f852e9
+PROOF-OF-LOOK: Establishments.Conflict_End@1280 = fast-look/all-20261226-092745/shots/admin/Establishments/Conflict_End-1280.png
+PROOF-OF-LOOK: Establishments.Conflict_End@390 = fast-look/all-20261226-092745/shots/admin/Establishments/Conflict_End-390.png
+PROOF-OF-LOOK: Establishments.Conflict_New@1280 = fast-look/all-20261226-092745/shots/inspector/Establishments/Conflict_New-1280.png
+PROOF-OF-LOOK: Establishments.Conflict_New@390 = fast-look/all-20261226-092745/shots/inspector/Establishments/Conflict_New-390.png
+PROOF-OF-LOOK: Establishments.Conflict_Overview@1280 = fast-look/all-20261226-092745/shots/inspector/Establishments/Conflict_Overview-1280.png
+PROOF-OF-LOOK: Establishments.Conflict_Overview@390 = fast-look/all-20261226-092745/shots/inspector/Establishments/Conflict_Overview-390.png
+PROOF-OF-LOOK: Establishments.ContactLink_New@1280 = fast-look/all-20261226-092745/shots/admin/Establishments/ContactLink_New-1280.png
+PROOF-OF-LOOK: Establishments.ContactLink_New@390 = fast-look/all-20261226-092745/shots/admin/Establishments/ContactLink_New-390.png
+PROOF-OF-LOOK: Establishments.Establishment_Detail@1280 = fast-look/all-20261226-092745/shots/lead/Establishments/Establishment_Detail-1280.png
+PROOF-OF-LOOK: Establishments.Establishment_Detail@390 = fast-look/all-20261226-092745/shots/lead/Establishments/Establishment_Detail-390.png
+PROOF-OF-LOOK: Establishments.Establishment_Edit@1280 = fast-look/all-20261226-092745/shots/lead/Establishments/Establishment_Edit-1280.png
+PROOF-OF-LOOK: Establishments.Establishment_Edit@390 = fast-look/all-20261226-092745/shots/lead/Establishments/Establishment_Edit-390.png
+PROOF-OF-LOOK: Establishments.Establishment_Overview@1280 = fast-look/all-20261226-092745/shots/inspector/Establishments/Establishment_Overview-1280.png
+PROOF-OF-LOOK: Establishments.Establishment_Overview@390 = fast-look/all-20261226-092745/shots/inspector/Establishments/Establishment_Overview-390.png</pre>
+<h2>Pages</h2>
+<h3>Establishments.Conflict_End</h3><pre>WIREFRAME-MATCH: Establishments.Conflict_End = match</pre>
+<ul><li><b>P3</b> all: text area shorter than drawn</li></ul>
+<h3>Establishments.Conflict_New</h3><pre>WIREFRAME-MATCH: Establishments.Conflict_New = match</pre>
+<ul><li><b>P3</b> all: text area shorter and intro text smaller than drawn</li></ul>
+<h3>Establishments.Conflict_Overview</h3><pre>WIREFRAME-MATCH: Establishments.Conflict_Overview = match</pre>
+<ul><li><b>P3</b> all: Active shows a red &quot;Yes&quot;; the wireframe has a blue &quot;Active&quot; badge</li><li><b>P3</b> 1280: code and name are split over two columns, &quot;Establishment&quot; holds only the code, and names and reasons wrap</li><li><b>P3</b> inspector 390, 900: the empty-state box has no border or rounded corners, unlike the other cards</li></ul>
+<p>Flags dismissed: pagerFew (only the row count &quot;1 to 3 of 3&quot; shows, no paging buttons)</p>
+<h3>Establishments.ContactLink_New</h3><pre>WIREFRAME-MATCH: Establishments.ContactLink_New = match</pre>
+<ul><li><b>P3</b> all: title &quot;Add contact&quot; has no establishment code (the line below names it)</li></ul>
+<h3>Establishments.Establishment_Detail</h3><pre>WIREFRAME-MATCH: Establishments.Establishment_Detail = match</pre>
+<ul><li><b>P3</b> 1280: &quot;Linked on&quot; stands at the far right of a very wide Contact column</li><li><b>P3</b> 1280, 900: Address wraps although the row has free space</li><li><b>P3</b> 390: the rating badge drops to its own line</li><li><b>P3</b> 390, 900: card labels differ from the column headers (Name / Contact, Type / Inspection type, Rating / Inspection rating)</li></ul>
+<p>Flags dismissed: pagerFew (only the row count shows, no paging buttons)</p>
+<h3>Establishments.Establishment_Edit</h3><pre>WIREFRAME-MATCH: Establishments.Establishment_Edit = match</pre>
+<ul><li><b>P3</b> all: title &quot;Establishment&quot;; the wireframe says &quot;Change establishment E-006&quot;</li><li><b>P3</b> all: chosen combo values are grey like placeholders while text fields are dark</li><li><b>P3</b> 390: fields sit nearer the right edge of the popup than the left</li></ul>
+<h3>Establishments.Establishment_Overview</h3><pre>WIREFRAME-MATCH: Establishments.Establishment_Overview = match</pre>
+<ul><li><b>P3</b> all: filters have placeholders only, no labels</li><li><b>P3</b> 900: filters are uneven; the second row has other widths and stops short of the right edge</li><li><b>P3</b> 1280: no sort icon on Code and District</li></ul>
+<p>Flags dismissed: pagerFew (only the row count &quot;1 to N of N&quot; shows, no paging buttons)</p>
+<h2>dom-check flag groups (3)</h2>
+<table><tr><th>check</th><th>page</th><th>widths</th><th>e.g.</th></tr><tr><td>pagerFew</td><td>Establishments.Conflict_Overview</td><td>390,900,1280</td><td>mx-name-conflictGrid 3 rows; mx-name-conflictAdminGrid 3 rows</td></tr><tr><td>pagerFew</td><td>Establishments.Establishment_Detail</td><td>390,900,1280</td><td>mx-name-inspectionGrid 3 rows; mx-name-contactGrid 1 rows; mx-name-contactAdminGrid 1 rows</td></tr><tr><td>pagerFew</td><td>Establishments.Establishment_Overview</td><td>390,900,1280</td><td>mx-name-establishmentGrid 3 rows; mx-name-establishmentGrid 4 rows; mx-name-establishmentGrid 7 rows</td></tr></table>
+</body></html>

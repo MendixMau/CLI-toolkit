@@ -1,0 +1,77 @@
+app check app/SafePlate.mpr  Mendix 11.18.0, MPR v2
+  Features: security-recommendations on (from call).
+
+Storage issues (8):
+warning CW7665  Penalties.SUB_CancelMay: An element was stored without keys Studio Pro always writes, which breaks Studio Pro's merge. The Microflows$Microflow stores no AllowedModuleRoles; Studio Pro's merge refuses it while another revision stores them.
+                note: fix: Run (store-defaults! element) to write the missing default keys before saving so Studio Pro merges cleanly.
+warning CW7665  Penalties.SUB_CreatorIs: An element was stored without keys Studio Pro always writes, which breaks Studio Pro's merge. The Microflows$Microflow stores no AllowedModuleRoles; Studio Pro's merge refuses it while another revision stores them.
+                note: fix: Run (store-defaults! element) to write the missing default keys before saving so Studio Pro merges cleanly.
+warning CW7665  Penalties.SUB_LegalMay: An element was stored without keys Studio Pro always writes, which breaks Studio Pro's merge. The Microflows$Microflow stores no AllowedModuleRoles; Studio Pro's merge refuses it while another revision stores them.
+                note: fix: Run (store-defaults! element) to write the missing default keys before saving so Studio Pro merges cleanly.
+warning CW7665  Penalties.SUB_Penalty_Calculate: An element was stored without keys Studio Pro always writes, which breaks Studio Pro's merge. The Microflows$Microflow stores no AllowedModuleRoles; Studio Pro's merge refuses it while another revision stores them.
+                note: fix: Run (store-defaults! element) to write the missing default keys before saving so Studio Pro merges cleanly.
+warning CW7665  Penalties.SUB_Penalty_Finish: An element was stored without keys Studio Pro always writes, which breaks Studio Pro's merge. The Microflows$Microflow stores no AllowedModuleRoles; Studio Pro's merge refuses it while another revision stores them.
+                note: fix: Run (store-defaults! element) to write the missing default keys before saving so Studio Pro merges cleanly.
+warning CW7665  Penalties.SUB_Penalty_Problem: An element was stored without keys Studio Pro always writes, which breaks Studio Pro's merge. The Microflows$Microflow stores no AllowedModuleRoles; Studio Pro's merge refuses it while another revision stores them.
+                note: fix: Run (store-defaults! element) to write the missing default keys before saving so Studio Pro merges cleanly.
+warning CW7665  Penalties.SUB_ReturnMay: An element was stored without keys Studio Pro always writes, which breaks Studio Pro's merge. The Microflows$Microflow stores no AllowedModuleRoles; Studio Pro's merge refuses it while another revision stores them.
+                note: fix: Run (store-defaults! element) to write the missing default keys before saving so Studio Pro merges cleanly.
+warning CW7665  Penalties.SUB_SecondMay: An element was stored without keys Studio Pro always writes, which breaks Studio Pro's merge. The Microflows$Microflow stores no AllowedModuleRoles; Studio Pro's merge refuses it while another revision stores them.
+                note: fix: Run (store-defaults! element) to write the missing default keys before saving so Studio Pro merges cleanly.
+
+Diagnostics (19):
+info CI8526  Penalties.PenaltyPurpose: Enumeration 'Penalties.PenaltyPurpose' has no ENUM_ prefix. Add the prefix, for example ENUM_ShippingStatus.
+             note: fix: (rename! 'Penalties.PenaltyPurpose 'ENUM_name).
+info CI8526  Penalties.PenaltyState: Enumeration 'Penalties.PenaltyState' has no ENUM_ prefix. Add the prefix, for example ENUM_ShippingStatus.
+             note: fix: (rename! 'Penalties.PenaltyState 'ENUM_name).
+info CI8528  Penalties.Penalty_Detail: Page 'Penalties.Penalty_Detail' has no suffix that says what it is for. End its name with _Overview, _New, _Edit, _NewEdit, _View, _Select, _MultiSelect, _Tooltip or _Workflow.
+             note: fix: The suffix follows from the page: no parameter and a list widget gives _Overview, an object parameter with an editable data view gives _NewEdit or _Edit, a select page _Select.
+info CI8528  Penalties.Penalty_Reason: Page 'Penalties.Penalty_Reason' has no suffix that says what it is for. End its name with _Overview, _New, _Edit, _NewEdit, _View, _Select, _MultiSelect, _Tooltip or _Workflow.
+             note: fix: The suffix follows from the page: no parameter and a list widget gives _Overview, an object parameter with an editable data view gives _NewEdit or _Edit, a select page _Select.
+info CI8528  Penalties.Penalty_Settle: Page 'Penalties.Penalty_Settle' has no suffix that says what it is for. End its name with _Overview, _New, _Edit, _NewEdit, _View, _Select, _MultiSelect, _Tooltip or _Workflow.
+             note: fix: The suffix follows from the page: no parameter and a list widget gives _Overview, an object parameter with an editable data view gives _NewEdit or _Edit, a select page _Select.
+info CI8529  Penalties.ACT_Penalty_BackToDraft: Microflow 'Penalties.ACT_Penalty_BackToDraft' has 26 elements, more than the 25 that the reference guide advises. Move a logical part of it into a sub-microflow.
+info CI8529  Penalties.SUB_Penalty_Rights: Microflow 'Penalties.SUB_Penalty_Rights' has 27 elements, more than the 25 that the reference guide advises. Move a logical part of it into a sub-microflow.
+info CI8530  Penalties.ACT_Penalty_BackToDraft: Microflow 'Penalties.ACT_Penalty_BackToDraft' has 26 elements and 7 decisions but no annotation. Add one at the start that describes its purpose, parameters and return value.
+             note: fix: Add it with (add-annotation! 'Penalties.ACT_Penalty_BackToDraft "Purpose. Parameters. Returns.").
+info CI8530  Penalties.ACT_Penalty_Cancel: Microflow 'Penalties.ACT_Penalty_Cancel' has 11 elements and 2 decisions but no annotation. Add one at the start that describes its purpose, parameters and return value.
+             note: fix: Add it with (add-annotation! 'Penalties.ACT_Penalty_Cancel "Purpose. Parameters. Returns.").
+info CI8530  Penalties.ACT_Penalty_Create: Microflow 'Penalties.ACT_Penalty_Create' has 15 elements and 2 decisions but no annotation. Add one at the start that describes its purpose, parameters and return value.
+             note: fix: Add it with (add-annotation! 'Penalties.ACT_Penalty_Create "Purpose. Parameters. Returns.").
+info CI8530  Penalties.ACT_Penalty_FirstApprove: Microflow 'Penalties.ACT_Penalty_FirstApprove' has 18 elements and 4 decisions but no annotation. Add one at the start that describes its purpose, parameters and return value.
+             note: fix: Add it with (add-annotation! 'Penalties.ACT_Penalty_FirstApprove "Purpose. Parameters. Returns.").
+info CI8530  Penalties.ACT_Penalty_Propose: Microflow 'Penalties.ACT_Penalty_Propose' has 16 elements and 4 decisions but no annotation. Add one at the start that describes its purpose, parameters and return value.
+             note: fix: Add it with (add-annotation! 'Penalties.ACT_Penalty_Propose "Purpose. Parameters. Returns.").
+info CI8530  Penalties.ACT_Penalty_Save: Microflow 'Penalties.ACT_Penalty_Save' has 23 elements and 6 decisions but no annotation. Add one at the start that describes its purpose, parameters and return value.
+             note: fix: Add it with (add-annotation! 'Penalties.ACT_Penalty_Save "Purpose. Parameters. Returns.").
+info CI8530  Penalties.ACT_Penalty_SecondApprove: Microflow 'Penalties.ACT_Penalty_SecondApprove' has 11 elements and 2 decisions but no annotation. Add one at the start that describes its purpose, parameters and return value.
+             note: fix: Add it with (add-annotation! 'Penalties.ACT_Penalty_SecondApprove "Purpose. Parameters. Returns.").
+info CI8530  Penalties.ACT_Penalty_Settle: Microflow 'Penalties.ACT_Penalty_Settle' has 22 elements and 5 decisions but no annotation. Add one at the start that describes its purpose, parameters and return value.
+             note: fix: Add it with (add-annotation! 'Penalties.ACT_Penalty_Settle "Purpose. Parameters. Returns.").
+info CI8530  Penalties.SUB_CancelMay: Microflow 'Penalties.SUB_CancelMay' has 9 elements and 3 decisions but no annotation. Add one at the start that describes its purpose, parameters and return value.
+             note: fix: Add it with (add-annotation! 'Penalties.SUB_CancelMay "Purpose. Parameters. Returns.").
+info CI8530  Penalties.SUB_Penalty_Calculate: Microflow 'Penalties.SUB_Penalty_Calculate' has 22 elements and 1 decisions but no annotation. Add one at the start that describes its purpose, parameters and return value.
+             note: fix: Add it with (add-annotation! 'Penalties.SUB_Penalty_Calculate "Purpose. Parameters. Returns.").
+info CI8530  Penalties.SUB_Penalty_Problem: Microflow 'Penalties.SUB_Penalty_Problem' has 8 elements and 3 decisions but no annotation. Add one at the start that describes its purpose, parameters and return value.
+             note: fix: Add it with (add-annotation! 'Penalties.SUB_Penalty_Problem "Purpose. Parameters. Returns.").
+info CI8530  Penalties.SUB_Penalty_Rights: Microflow 'Penalties.SUB_Penalty_Rights' has 27 elements and 7 decisions but no annotation. Add one at the start that describes its purpose, parameters and return value.
+             note: fix: Add it with (add-annotation! 'Penalties.SUB_Penalty_Rights "Purpose. Parameters. Returns.").
+
+Best Practice (14):
+info MXP011  Penalties.Penalty_Detail > Data view 'dvHead'                           The data view 'dvHead' sits in two or more other list or data views. Many levels of nesting cost extra requests and transferred data. Move some of the information to another page, such as a pop-up.
+info MXP011  Penalties.Penalty_Detail > Data view 'dvcalculationCard'                The data view 'dvcalculationCard' sits in two or more other list or data views. Many levels of nesting cost extra requests and transferred data. Move some of the information to another page, such as a pop-up.
+info MXP011  Penalties.Penalty_Detail > Data view 'dvpeople'                         The data view 'dvpeople' sits in two or more other list or data views. Many levels of nesting cost extra requests and transferred data. Move some of the information to another page, such as a pop-up.
+info MXP011  Penalties.Penalty_Detail > Data view 'dvpaymentCard'                    The data view 'dvpaymentCard' sits in two or more other list or data views. Many levels of nesting cost extra requests and transferred data. Move some of the information to another page, such as a pop-up.
+info MXS001  DomainModel of Penalties > Access of attribute 'Revision'               The access rule gives user role 'Auditor' access to member 'Revision' of entity 'Penalties.Penalty', and no page or microflow that role reaches reads or writes it. The role holds the rule through module role Penalties.Auditor. Set the member to no access in the rule.
+info MXS001  DomainModel of Penalties > Access of attribute 'Revision'               The access rule gives user role 'TeamLead' access to member 'Revision' of entity 'Penalties.Penalty', and no page or microflow that role reaches reads or writes it. The role holds the rule through module role Penalties.TeamLead. Set the member to no access in the rule.
+info MXS001  DomainModel of Penalties > Access of attribute 'Hint'                   The access rule gives user role 'Auditor' access to member 'Hint' of entity 'Penalties.PenaltyRights', and no page or microflow that role reaches reads or writes it. The role holds the rule through module role Penalties.Auditor. Set the member to no access in the rule.
+info MXS001  DomainModel of Penalties > Access of attribute 'Hint'                   The access rule gives user role 'LegalOfficer' access to member 'Hint' of entity 'Penalties.PenaltyRights', and no page or microflow that role reaches reads or writes it. The role holds the rule through module role Penalties.LegalOfficer. Set the member to no access in the rule.
+info MXS001  DomainModel of Penalties > Access of attribute 'Hint'                   The access rule gives user role 'TeamLead' access to member 'Hint' of entity 'Penalties.PenaltyRights', and no page or microflow that role reaches reads or writes it. The role holds the rule through module role Penalties.TeamLead. Set the member to no access in the rule.
+info MXS001  DomainModel of Penalties > Access of attribute 'Revision'               The access rule gives user role 'LegalOfficer' access to member 'Revision' of entity 'Penalties.PenaltyForm', and no page or microflow that role reaches reads or writes it. The role holds the rule through module role Penalties.LegalOfficer. Set the member to no access in the rule.
+info MXS001  DomainModel of Penalties > Access of attribute 'Revision'               The access rule gives user role 'TeamLead' access to member 'Revision' of entity 'Penalties.PenaltyForm', and no page or microflow that role reaches reads or writes it. The role holds the rule through module role Penalties.TeamLead. Set the member to no access in the rule.
+info MXS001  DomainModel of Penalties > Access of association 'PenaltyForm_Penalty'  The access rule gives user role 'LegalOfficer' access to member 'PenaltyForm_Penalty' of entity 'Penalties.PenaltyForm', and no page or microflow that role reaches reads or writes it. The role holds the rule through module role Penalties.LegalOfficer. Set the member to no access in the rule.
+info MXS001  DomainModel of Penalties > Access of association 'PenaltyForm_Penalty'  The access rule gives user role 'TeamLead' access to member 'PenaltyForm_Penalty' of entity 'Penalties.PenaltyForm', and no page or microflow that role reaches reads or writes it. The role holds the rule through module role Penalties.TeamLead. Set the member to no access in the rule.
+info MXS001  DomainModel of Penalties > Access of attribute 'Revision'               The access rule gives user role 'LegalOfficer' access to member 'Revision' of entity 'Penalties.Penalty', and no page or microflow that role reaches reads or writes it. The role holds the rule through module role Penalties.LegalOfficer. Set the member to no access in the rule.
+
+8 warnings, 0 errors, 19 info diagnostics, 14 recommendations  (only --module-names Penalties)
+  12 CI8530, 8 CW7665, 3 CI8528, 2 CI8526, 2 CI8529

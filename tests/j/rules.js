@@ -46,11 +46,10 @@ module.exports = (T, TAGS) => {
 
   T['T-814'] = async () => {
     const step = (scenario, name, page, fn) => L.step('T-814', scenario, name, page, fn);
-    const want = k => !process.env.RULES_ONLY || process.env.RULES_ONLY.includes(k);
 
     // a. BR-02: a holiday added later leaves stored dates
-    if (want('a')) await fresh();
-    if (want('a')) {
+    await fresh();
+    {
       const l = await signIn('lead.amara'); const p = l.page;
       await step('a holiday', 'A-0005 deadline unchanged after a holiday inside its period', p, async () => {
         const deadline = async () => { await openAction(p, 'A-0005'); return (await text(p)).match(/Deadline \| ([^|]+?)(?: \||$)/i)?.[1]; };
@@ -65,8 +64,8 @@ module.exports = (T, TAGS) => {
     }
 
     // b. BR-19: a Draft without questions cannot be activated
-    if (want('b')) await fresh();
-    if (want('b')) {
+    await fresh();
+    {
       const z = await signIn('admin.zeno', 'checklists'); const p = z.page;
       await step('b empty draft', 'activation refused with a friendly message', p, async () => {
         const open = async q => { await L.goto(q, 'checklists'); await openRow(q, 'versionGrid', '3'); };
@@ -88,8 +87,8 @@ module.exports = (T, TAGS) => {
     }
 
     // c. BR-50: stale question form
-    if (want('c')) await fresh();
-    if (want('c')) {
+    await fresh();
+    {
       const z = await signIn('admin.zeno', 'checklists'); const w = await signIn('admin.wanda', 'checklists'); const p = z.page;
       await step('c stale question', 'second save refused, typed text stays', p, async () => {
         const edit = async q => {
@@ -111,8 +110,8 @@ module.exports = (T, TAGS) => {
     }
 
     // d. BR-12, BR-48: plan without inspector, assign, empty
-    if (want('d')) await fresh();
-    if (want('d')) {
+    await fresh();
+    {
       const a = await signIn('lead.amara'); const p = a.page; let no;
       await step('d inspector', 'plan E-003 without inspector', p, async () => {
         const r = await plan(p, 'E-003', W(3)); no = numberOf('E-003');
@@ -138,8 +137,8 @@ module.exports = (T, TAGS) => {
     }
 
     // e. BR-12: no fourth inspection on one day, also by rescheduling
-    if (want('e')) await fresh();
-    if (want('e')) {
+    await fresh();
+    {
       const a = await signIn('lead.amara'); const p = a.page; const D = W(10), E = W(12);
       await step('e workload', 'reschedule to a day with three inspections of the inspector is refused', p, async () => {
         const r1 = await reschedule(p, 'I-0006', D); const r2 = await plan(p, 'E-003', D, 'Ravi'); const r3 = await plan(p, 'E-007', D, 'Ravi');
@@ -156,8 +155,8 @@ module.exports = (T, TAGS) => {
     }
 
     // f. BR-26: no grant of a requested deadline before today
-    if (want('f')) await fresh();
-    if (want('f')) {
+    await fresh();
+    {
       const a = await signIn('lead.amara'); const p = a.page;
       await step('f extension', 'requested deadline before today cannot be granted', p, async () => {
         await openAction(p, 'A-0003'); if (!(await has(p, 'Grant more time'))) return 'precondition: no Grant button for the lead';
@@ -172,8 +171,8 @@ module.exports = (T, TAGS) => {
     }
 
     // g, h. BR-36: caps of amount and delay factor; a Proposed amount keeps its value
-    if (want('g')) await fresh();
-    if (want('g')) {
+    await fresh();
+    {
       await setSettings({ RateCritical: '5000', RateMajor: '5000' });
       oql(`UPDATE Inspections.CorrectiveAction SET Deadline = CAST('${iso(add(today(), -120))} 00:00:00' AS DATETIME) WHERE ActionNumber = 'A-0002'`);
       const f = await signIn('legal.fenna'); const p = f.page;
@@ -192,8 +191,8 @@ module.exports = (T, TAGS) => {
     }
 
     // i. BR-24: cancelling the only open penalty closes an inspection whose actions are all Verified
-    if (want('i')) await fresh();
-    if (want('i')) {
+    await fresh();
+    {
       oql("UPDATE Inspections.CorrectiveAction SET State = 'Verified' WHERE ActionNumber = 'A-0006'");
       oql("UPDATE Inspections.CorrectiveAction SET State = 'Verified' WHERE ActionNumber = 'A-0007'");
       const f = await signIn('legal.fenna'); const p = f.page;
@@ -208,8 +207,8 @@ module.exports = (T, TAGS) => {
     }
 
     // j. BR-33 and the timer: automatic synchronisation on and off
-    if (want('j')) await fresh();
-    if (want('j')) {
+    await fresh();
+    {
       const MOCK = 'http://127.0.0.1:9090/control/';
       const ctl = async (what, body) => (await fetch(MOCK + what, { method: body === undefined ? 'GET' : 'POST', body: body && JSON.stringify(body), headers: { 'Content-Type': 'application/json' } })).json().catch(() => ({}));
       const sent = async () => (await ctl('requests')).requests.length;
@@ -238,20 +237,20 @@ module.exports = (T, TAGS) => {
     }
 
     // k. BR-48: the daily run works as system
-    if (want('k')) await fresh();
-    if (want('k')) await step('k daily', 'run as system: one audit line with user system', null, async () => {
+    await fresh();
+    await step('k daily', 'run as system: one audit line with user system', null, async () => {
       const r = runFlow('Oversight.SE_Daily_Process'); if (!/\(finished/.test(r)) return r.slice(0, 300);
       const l = (await auditLines()).filter(x => x[4] === 'Daily processing run');
       return all([l.length === 1, l.length + ' lines'], [l[0]?.[1] === 'system', 'user ' + l[0]?.[1]]);
     });
-    if (want('k')) await step('k daily', 'timer exists: daily 02:00, enabled', null, async () => {
+    await step('k daily', 'timer exists: daily 02:00, enabled', null, async () => {
       const r = mcp('read', "(scheduled-event-view 'Oversight.SCE_DailyProcessing)");
       return (/SE_Daily_Process/.test(r) && /\(daily-schedule 2 0\) enabled/.test(r)) || r.slice(0, 400);
     });
 
     // l. F003: one audit line for Draft made, Draft changed (each question) and Activated
-    if (want('l')) await fresh();
-    if (want('l')) {
+    await fresh();
+    {
       const z = await signIn('admin.zeno', 'checklists'); const p = z.page;
       await step('l checklist audit', 'Activated, Draft made and one Draft changed line', p, async () => {
         await openRow(p, 'versionGrid', '3'); await press(p, 'Activate'); await confirm(p);
@@ -265,8 +264,8 @@ module.exports = (T, TAGS) => {
     }
 
     // m. F004, F002: list search and filters
-    if (want('m')) await fresh();
-    if (want('m')) {
+    await fresh();
+    {
       const a = await signIn('auditor.selma', 'inspections'); const p = a.page;
       const column = async (grid, i) => (await gridRows(p, grid)).filter(r => /^[IE]-\d+$/.test(r[0])).map(r => r[i]);
       const search = async (ph, v) => { const f = p.getByPlaceholder(ph).first(); await f.fill(v); await f.press('Tab'); await L.settle(p, 1500); };
@@ -290,8 +289,8 @@ module.exports = (T, TAGS) => {
     }
 
     // o. BR-45c: a dash for the average when no inspection was approved in the last 90 days
-    if (want('o')) await fresh();
-    if (want('o')) {
+    await fresh();
+    {
       oql("UPDATE Inspections.Inspection SET State = 'Cancelled' WHERE State = 'Approved'");
       oql("UPDATE Inspections.Inspection SET State = 'Cancelled' WHERE State = 'Closed'");
       const a = await signIn('auditor.selma', 'dashboard'); const p = a.page;
