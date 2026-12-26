@@ -5,7 +5,7 @@ Every gate decision lands here as `CONFIRMED` or `ASSUMED`, never silently decid
 
 ## Current stage
 
-**Stage 4 — Build Plan**, in progress — gates passed: P, 0, 1, 2, 3 (derived by gate-check on 2026-12-26; re-run it rather than editing this line).
+**Stage 5 — Build**, in progress (manual gate: its verdict is a Decisions row, not a file) — gates passed: P, 0, 1, 2, 3, 4 · manual: 5 (derived by gate-check on 2026-12-26; re-run it rather than editing this line).
 
 Toolkit commit: bd95573d
 Build type: full
@@ -22,6 +22,9 @@ Progress report: auto
 Must-haves: bound
 Acceptance claims: bound
 Postcondition claims: bound
+Rubric vs spec: 6 of 6 aspects compared, 1 conflicts
+Wireframes frozen: 2131d62
+Unit flows: TEST_Date_WorkingDays, TEST_Score_Examples, TEST_Penalty_Example, TEST_Deadlines
 
 <!-- Acceptance claims / Postcondition claims: bound = every BRD acceptance criterion / postcondition owes its own exact
      claim and a test that names it (skills/coverage-ledger.md, obligation row acceptance). sync-project.sh writes the same lines. -->
@@ -57,6 +60,12 @@ Postcondition claims: bound
 | 3 | ✋ Integration: LabLink over plain HTTP at the base URL of the settings, test double is the supplied mock | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-26T21:12:44Z; rejected: a stub inside the app. Cost if wrong: none |
 | 3 | ✋ Branding and design direction: calm enterprise from sources/README.md with own tokens in design/ds.css; ideation library offered, declined | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-26T21:12:44Z; rejected: Atlas defaults. Cost if wrong: theme values, reversible |
 | 3 | ✋ Navigation: top bar with one menu per role, menu button on a phone | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-26T21:12:44Z; rejected: side bar, takes width on the inspector's tablet. Cost if wrong: layout only |
+| 4 | ✋ Acceptance criteria per module: every acceptance criterion of the BRDs has a named test, plus race, restart and run-contract proofs | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-26T21:20:03Z; rejected: 0 errors and a demo walk. Cost if wrong: more or fewer tests, reversible |
+| 4 | ✋ Environment: portable package started by run/start.sh on port 8080 with the built-in database; no Mendix Cloud, no acceptance stage | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-26T21:20:03Z; rejected: a PostgreSQL server the tester has to install. Cost if wrong: another start script |
+| 4 | ✋ Granularity: one BUILD row per one to four small use cases, 17 rows for 25 use cases | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-26T21:20:03Z; rejected: one row per layer. Cost if wrong: none, planning only |
+| 4 | ✋ StyleGallery module: no; design/design-system.html is the showcase | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-26T21:20:03Z; rejected: a gallery module in the app. Cost if wrong: none |
+| 4 | ✋ Build order: domain and security, shared logic, demo data, administration, inspections, enforcement, operations | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-26T21:20:03Z; rejected: penalties before inspections. Cost if wrong: none, planning only |
+| 4 | ✋ Rubric against the specification: the demo data is exactly that of sources/README.md; a list it leaves empty says so and gets a line in tests/demo-coverage-skip.tsv | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-26T21:20:30Z; rejected: extra demo records the specification does not name. Cost if wrong: one seed flow |
 
 ## Change log
 

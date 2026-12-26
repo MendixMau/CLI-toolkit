@@ -278,6 +278,84 @@
       ],
       "basis": "Applies to the whole app or the way of working",
       "fingerprint": "✋ Navigation: top bar with one menu per role, menu button on a phone"
+    },
+    {
+      "id": "D4-01",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "App structure"
+        }
+      ],
+      "basis": "Applies to the whole app or the way of working",
+      "fingerprint": "✋ Acceptance criteria per module: every acceptance criterion of the BRDs has a n"
+    },
+    {
+      "id": "D4-02",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "Hosting and operations"
+        }
+      ],
+      "basis": "Applies to the whole app or the way of working",
+      "fingerprint": "✋ Environment: portable package started by run/start.sh on port 8080 with the bu"
+    },
+    {
+      "id": "D4-03",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "Build plan"
+        }
+      ],
+      "basis": "Applies to the whole app or the way of working",
+      "fingerprint": "✋ Granularity: one BUILD row per one to four small use cases, 17 rows for 25 use"
+    },
+    {
+      "id": "D4-04",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "Look and feel"
+        }
+      ],
+      "basis": "Applies to the whole app or the way of working",
+      "fingerprint": "✋ StyleGallery module: no; design/design-system.html is the showcase"
+    },
+    {
+      "id": "D4-05",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "Security"
+        }
+      ],
+      "basis": "Applies to the whole app or the way of working",
+      "fingerprint": "✋ Build order: domain and security, shared logic, demo data, administration, ins"
+    },
+    {
+      "id": "D4-06",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "Hosting and operations"
+        }
+      ],
+      "basis": "Applies to the whole app or the way of working",
+      "fingerprint": "✋ Rubric against the specification: the demo data is exactly that of sources/REA"
     }
   ]
 }
