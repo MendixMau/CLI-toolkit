@@ -151,7 +151,7 @@ class C:
             m=re.match(r'(info|warning|error)?\s*("(?:\\.|[^"])*")(.*)$',r,re.S); k={'info':'information',None:'warning'}.get(m.group(1),m.group(1))
             return [('show-message %s %s %s'%(k,m.group(2),' '.join(q(s.ex(x)) for x in split(m.group(3).lstrip(' |'),'|'))),'n')]
         if h=='feedback':
-            m=re.match(r'(\w+)\.(\w+) (".*")$',r); return [('feedback %s %s %s'%(m.group(1),member(s.types[m.group(1)],m.group(2)),m.group(3)),'n')]
+            m=re.match(r'(\w+)\.(\w+) ("[^"]*")\s*(?:\|(.*))?$',r); return [('feedback %s %s %s%s'%(m.group(1),member(s.types[m.group(1)],m.group(2)),m.group(3),''.join(' '+q(s.ex(x)) for x in split(m.group(4) or '','|'))),'n')]
         if h=='show': n,a=s.callf(r); return [('show-page %s %s'%(n,a),'n')]
         if h=='close': return [('close-page'+(' "%s"'%r if r else ''),'n')]
         if h=='log':
@@ -188,7 +188,7 @@ def number(steps,base):
         elif isinstance(t,tuple): res.append('(%d %s%s\n    %s)'%(x['n'],t[1],g,'\n    '.join(number(t[2],x['n']*100))))
         else: res.append('(%d %s%s)'%(x['n'],t,g))
     return res
-RET={'Core.SUB_Profile_Current':'Core.Profile'}
+RET={'Core.SUB_Profile_Current':'Core.Profile'} # object-returning flows of other files
 SUGAR_RET={}
 def expand(lines,ret):
     """require COND :: "message"   -> if not(COND): msg; return
@@ -199,7 +199,7 @@ def expand(lines,ret):
         m=re.match(r'require (.*) :: (".*?")(.*)$',t,re.S)
         if m:
             out+=[(d,'if not(%s):'%m.group(1)),(d+1,'msg '+m.group(2)+m.group(3)),(d+1,dv)]; continue
-        m=re.match(r'check (.*) :: (\w+\.\w+ ".*")$',t,re.S)
+        m=re.match(r'check (.*) :: (\w+\.\w+ ".*"(?: \| .*)?)$',t,re.S)
         if m:
             out+=[(d,'if not(%s):'%m.group(1)),(d+1,'feedback '+m.group(2)),(d+1,'Ok := false')]; continue
         if t=='ok?':

@@ -1,0 +1,114 @@
+// Checklists: versions and questions (BR-19)
+MF Checklists.ACT_Draft_Start() [Administrator]
+  Allowed = call Core.SUB_Administrator_Is()
+  require $Allowed :: "You may not do this."
+  P = call Core.SUB_Profile_Current()
+  call Core.SUB_TakeLock()
+  Draft = first ChecklistVersion [State = 'Draft']
+  require $Draft = empty :: "There is already a draft, version {1}." | toString($Draft/VersionNumber)
+  Newest = first ChecklistVersion sort VersionNumber desc
+  Active = first ChecklistVersion [State = 'Active']
+  N = new ChecklistVersion {VersionNumber=if $Newest = empty then 1 else $Newest/VersionNumber + 1; State=#VersionState.Draft; ChecklistVersion_LastEditedBy=$P}
+  set N {} commit refresh
+  Copies = list Question
+  if $Active != empty:
+    Questions = all Question [@Question_ChecklistVersion = $Active] sort SortOrder
+    for Q in Questions:
+      C = new Question {Code=$Q/Code; QuestionText=$Q/QuestionText; Severity=$Q/Severity; Points=$Q/Points; SortOrder=$Q/SortOrder; Revision=0; Question_ChecklistVersion=$N}
+      push Copies $C
+    commit Copies
+  call Core.SUB_Audit_Write(Kind=#RecordKind.ChecklistVersion; RecordNumber=toString($N/VersionNumber); EventName='Draft made'; OldState=''; NewState='Draft'; Detail=if $Active = empty then 'Empty draft' else 'Copy of version ' + toString($Active/VersionNumber))
+  show Checklists.Checklist_Detail(ChecklistVersion=$N)
+MF Checklists.ACT_Question_New(ChecklistVersion: ChecklistVersion) [Administrator]
+  Allowed = call Core.SUB_Administrator_Is()
+  require $Allowed :: "You may not do this."
+  V = first ChecklistVersion [id = $ChecklistVersion]
+  require $V != empty and $V/State = #VersionState.Draft :: "This version has changed. Only a draft can be edited. Refresh the page."
+  Last = first Question [@Question_ChecklistVersion = $V] sort SortOrder desc
+  Form = new QuestionForm {IsNew=true; SortOrder=if $Last = empty then 1 else $Last/SortOrder + 1; QuestionForm_ChecklistVersion=$V}
+  show Checklists.Question_Edit(Form=$Form)
+MF Checklists.ACT_Question_Open(Question: Question) [Administrator]
+  Allowed = call Core.SUB_Administrator_Is()
+  require $Allowed :: "You may not do this."
+  Q = first Question [id = $Question]
+  require $Q != empty :: "This question has been removed. Refresh the page."
+  V = over Q Question_ChecklistVersion
+  require $V/State = #VersionState.Draft :: "This version has changed. Only a draft can be edited. Refresh the page."
+  Form = new QuestionForm {IsNew=false; Code=$Q/Code; QuestionText=$Q/QuestionText; Severity=$Q/Severity; Points=$Q/Points; SortOrder=$Q/SortOrder; Revision=$Q/Revision; QuestionForm_Question=$Q; QuestionForm_ChecklistVersion=$V}
+  show Checklists.Question_Edit(Form=$Form)
+MF Checklists.ACT_Question_Save(Form: QuestionForm) [Administrator]
+  Allowed = call Core.SUB_Administrator_Is()
+  require $Allowed :: "You may not do this."
+  P = call Core.SUB_Profile_Current()
+  var Ok Boolean = true
+  check $Form/Code != empty and trim($Form/Code) != '' :: Form.Code "Enter a code."
+  check $Form/QuestionText != empty and trim($Form/QuestionText) != '' :: Form.QuestionText "Enter the question."
+  check $Form/Severity != empty :: Form.Severity "Choose a severity."
+  check $Form/Points != empty and $Form/Points >= 1 and $Form/Points <= 25 :: Form.Points "Enter a whole number from 1 to 25."
+  check $Form/SortOrder != empty and $Form/SortOrder >= 1 and $Form/SortOrder <= 999 :: Form.SortOrder "Enter a whole number from 1 to 999."
+  ok?
+  call Core.SUB_TakeLock()
+  Linked = over Form QuestionForm_ChecklistVersion
+  V = first ChecklistVersion [id = $Linked]
+  require $V != empty and $V/State = #VersionState.Draft :: "This version has changed. Only a draft can be edited. Refresh the page."
+  Old = over Form QuestionForm_Question
+  var CodeText String = trim($Form/Code)
+  NewCode = first Question [@Question_ChecklistVersion = $V and Code = $CodeText]
+  require not($Form/IsNew and $Form/Revision = -1) :: "This question has already been saved."
+  if $Form/IsNew:
+    check $NewCode = empty :: Form.Code "{1} is already used in this version." | trim($Form/Code)
+    ok?
+    N = new Question {Code=trim($Form/Code); QuestionText=trim($Form/QuestionText); Severity=$Form/Severity; Points=$Form/Points; SortOrder=$Form/SortOrder; Revision=0; Question_ChecklistVersion=$V}
+    set N {} commit refresh
+    set Form {Revision=-1}
+    set V {ChecklistVersion_LastEditedBy=$P} commit refresh
+    call Core.SUB_Audit_Write(Kind=#RecordKind.ChecklistVersion; RecordNumber=toString($V/VersionNumber); EventName='Draft changed'; OldState='Draft'; NewState='Draft'; Detail='Question ' + $N/Code + ' added')
+    close
+    return
+  require $Old != empty :: "This question has been removed. Refresh the page."
+  Q = first Question [id = $Old]
+  require $Q != empty :: "This question has been removed. Refresh the page."
+  check $NewCode = empty or $NewCode = $Q :: Form.Code "{1} is already used in this version." | trim($Form/Code)
+  ok?
+  require $Q/Revision = $Form/Revision :: "Somebody else has changed this question since you opened it. Close this form, open it again and make your change once more."
+  set Q {Code=trim($Form/Code); QuestionText=trim($Form/QuestionText); Severity=$Form/Severity; Points=$Form/Points; SortOrder=$Form/SortOrder; Revision=$Q/Revision + 1} commit refresh
+  set V {ChecklistVersion_LastEditedBy=$P} commit refresh
+  call Core.SUB_Audit_Write(Kind=#RecordKind.ChecklistVersion; RecordNumber=toString($V/VersionNumber); EventName='Draft changed'; OldState='Draft'; NewState='Draft'; Detail='Question ' + $Q/Code + ' changed')
+  close
+MF Checklists.ACT_Question_Remove(Question: Question) [Administrator]
+  Allowed = call Core.SUB_Administrator_Is()
+  require $Allowed :: "You may not do this."
+  P = call Core.SUB_Profile_Current()
+  call Core.SUB_TakeLock()
+  Q = first Question [id = $Question]
+  require $Q != empty :: "This question has already been removed. Refresh the page."
+  V = over Q Question_ChecklistVersion
+  require $V/State = #VersionState.Draft :: "This version has changed. Only a draft can be edited. Refresh the page."
+  call Core.SUB_Audit_Write(Kind=#RecordKind.ChecklistVersion; RecordNumber=toString($V/VersionNumber); EventName='Draft changed'; OldState='Draft'; NewState='Draft'; Detail='Question ' + $Q/Code + ' removed')
+  delete Q refresh
+  set V {ChecklistVersion_LastEditedBy=$P} commit refresh
+MF Checklists.ACT_Version_Activate(ChecklistVersion: ChecklistVersion) [Administrator]
+  Allowed = call Core.SUB_Administrator_Is()
+  require $Allowed :: "You may not do this."
+  P = call Core.SUB_Profile_Current()
+  call Core.SUB_TakeLock()
+  V = first ChecklistVersion [id = $ChecklistVersion]
+  require $V != empty and $V/State = #VersionState.Draft :: "This version has changed. It is no longer a draft. Refresh the page."
+  Editor = over V ChecklistVersion_LastEditedBy
+  require $Editor = empty or $Editor != $P :: "You changed this draft last. Another administrator must activate it."
+  Any = first Question [@Question_ChecklistVersion = $V]
+  require $Any != empty :: "A version needs at least one question before you can activate it."
+  Today = call Core.SUB_Today()
+  Active = first ChecklistVersion [State = 'Active']
+  if $Active != empty:
+    set Active {State=#VersionState.Retired} commit refresh
+  set V {State=#VersionState.Active; ActivatedOn=$Today; ChecklistVersion_ActivatedBy=$P} commit refresh
+  call Core.SUB_Audit_Write(Kind=#RecordKind.ChecklistVersion; RecordNumber=toString($V/VersionNumber); EventName='Activated'; OldState='Draft'; NewState='Active'; Detail=if $Active = empty then '' else 'Version ' + toString($Active/VersionNumber) + ' retired')
+// What the signed-in person may do on the version page
+MF Checklists.SUB_Version_Rights(ChecklistVersion: ChecklistVersion) : VersionRights [Administrator Auditor]
+  P = call Core.SUB_Profile_Current()
+  Admin = call Core.SUB_Administrator_Is()
+  var Draft Boolean = $ChecklistVersion/State = #VersionState.Draft
+  Editor = over ChecklistVersion ChecklistVersion_LastEditedBy
+  R = new VersionRights {CanEdit=$Admin and $Draft; CanActivate=$Admin and $Draft and ($Editor = empty or $Editor != $P); ShowNext=$Draft; Hint=if not($Draft) then '' else 'Last changed by ' + (if $Editor = empty then 'the app' else $Editor/FullName) + '. The active version then becomes Retired.'}
+  return $R

@@ -19,3 +19,4 @@ docs/integrity/capture.jsonl
 *.bak-autoapprove-install
 .mxtk/
 /.mpr-snapshots/
+scripts/gen/__pycache__/

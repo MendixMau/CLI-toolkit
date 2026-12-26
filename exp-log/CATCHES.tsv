@@ -10,3 +10,9 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-26T06:29:14Z	prototype look 1	sample data states differ per screen	medium	6ebb69e
 2026-12-26T06:29:14Z	prototype look 2	long values on phone cards wrap under the label	medium	6ebb69e
 2026-12-26T06:54:31Z	start-up of the app	start-up flow failed: the current-user token is refused in a system session (would also hit the scheduled run)	serious	next commit
+2026-12-26T07:29:00Z	look Core	popups without padding, filters stacked, name hidden at 390, no active menu item on a deep link	minor	next commit
+2026-12-26T07:29:00Z	look Establishments	Edit crashed when the subject text was too long	medium	next commit
+2026-12-26T07:29:00Z	look Establishments	first Save click lost after a field error disappeared	medium	next commit
+2026-12-26T07:29:00Z	look Establishments	detail page kept its old buttons after declaring a conflict	minor	next commit
+2026-12-26T07:29:00Z	look Establishments	empty Action column for people who may not act; filters on two lines; empty rating chip	minor	next commit
+2026-12-26T07:29:00Z	look Checklists	no space between cards and buttons, pale radio circles	minor	next commit

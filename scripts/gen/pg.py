@@ -48,6 +48,8 @@ def BTN(cap,action,style='default',n=None,cls=None,vis=None,dyn=None,roles=None,
     n=n or nm('btn'); role(n,roles)
     if ask: cur['post'].append("(ask! (widget '%s '%s) %s %s)"%(cur['name'],n,q(ask),q(cap)))
     return '(action-button %s %s %s%s%s)'%(n,q(cap),act(action),'' if style=='default' else ' '+style,O(cls,vis,dyn))
+def LINK(attr,action,n=None):
+    n=n or nm('link'); cur['post'].append("(link! (widget '%s '%s) '%s)"%(cur['name'],n,A(attr))); return '(action-button %s "Open" %s)'%(n,act(action))
 def HEAD(title,*btns): 
     return B(title if title.startswith('(') else H1(title),*btns,cls='sp-pagehead')
 def CARD(title,*w,**k):
@@ -89,7 +91,9 @@ def IN(kind,a,label,hint=None,n=None,**k):
     """kind: text area radio check date datetime combo"""
     e,x=a.rsplit('.',1); f=member(ent(e),x); n=n or 'in'+x
     h={'text':'text-box','area':'text-area','radio':'radio-buttons','check':'check-box'}.get(kind)
-    if h: w='(%s %s %s %s)'%(h,n,f,q(label))
+    if h:
+        w='(%s %s %s %s)'%(h,n,f,q(label))
+        if kind in('text','area'): cur['post'].append("(live! (widget '%s '%s))"%(cur['name'],n))
     elif kind in('date','datetime'): w='(date-picker %s %s %s (format %s))'%(n,f,q(label),'date' if kind=='date' else 'date-time'); cur['post'].append("(datefmt! (widget '%s '%s) %s)"%(cur['name'],n,q('dd MMM yyyy' if kind=='date' else 'dd MMM yyyy HH:mm')))
     elif kind=='combo': w='(combo-box %s %s (label %s))'%(n,f,q(label))
     elif kind=='pick': # association: a = Form.Assoc>Attr
@@ -136,9 +140,12 @@ def GRID(name,entity,src,cols,empty,click=None,filters=(),size=20,cls=None):
     if filters:
         for i,f in enumerate(filters):
             k,at,cap=f[:3]; w='%s_f%d'%(g,i); wn='%sFilter%d'%(g,i+1)
-            wid={'text':'com.mendix.widget.web.datagridtextfilter.DatagridTextFilter','drop':'com.mendix.widget.web.datagriddropdownfilter.DatagridDropdownFilter','date':'com.mendix.widget.web.datagriddatefilter.DatagridDateFilter'}[k]
+            wid={'text':'com.mendix.widget.web.datagridtextfilter.DatagridTextFilter','drop':'com.mendix.widget.web.datagriddropdownfilter.DatagridDropdownFilter','ref':'com.mendix.widget.web.datagriddropdownfilter.DatagridDropdownFilter','date':'com.mendix.widget.web.datagriddatefilter.DatagridDateFilter'}[k]
             po.append('(define %s (add-pluggable-widget! (widget-value %s "filtersPlaceholder") "%s" \'%s))'%(w,g,wid,wn))
-            if k=='drop': po.append('(set-widget-value! %s "attrChoice" "linked")(set-widget-value! %s "attr" \'%s)(set-widget-value! %s "emptyOptionCaption" %s)(set-widget-value! %s "ariaLabel" %s)(set-widget-value! %s "emptySelectionCaption" %s)'%(w,w,member(e,at),w,q(cap),w,q(cap),w,q(cap)))
+            if k=='ref':
+                qn,pa,ch=ASS[at.split('>')[0]]
+                po.append('(set-widget-value! %s "baseType" "ref")(set-widget-value! %s "refEntity" \'%s)(set-widget-value! %s "refOptions" (database-source \'%s \'(sort %s)))(set-widget-value! %s "refCaption" \'%s)(set-widget-value! %s "emptyOptionCaption" %s)(set-widget-value! %s "ariaLabel" %s)(set-widget-value! %s "emptySelectionCaption" %s)'%(w,w,qn,w,ch,member(ch,at.split('>')[1]),w,member(ch,at.split('>')[1]),w,q(cap),w,q(cap),w,q(cap)))
+            elif k=='drop': po.append('(set-widget-value! %s "attrChoice" "linked")(set-widget-value! %s "attr" \'%s)(set-widget-value! %s "emptyOptionCaption" %s)(set-widget-value! %s "ariaLabel" %s)(set-widget-value! %s "emptySelectionCaption" %s)'%(w,w,member(e,at),w,q(cap),w,q(cap),w,q(cap)))
             else:
                 po.append('(set-widget-value! %s "attrChoice" "linked")'%w)
                 for a in at.split(): po.append('(set-widget-value! (add-widget-object! (widget-value %s "attributes")) "attribute" \'%s)'%(w,member(e,a)))
@@ -159,7 +166,7 @@ class PAGE:
         ps=' '.join('(parameter %s %s)'%(k,ent(v)) for k,v in params.items())
         root=B(*body,cls='sp-popup-body sp-stack' if popup else 'sp-main sp-stack'+(' nav-'+s.nav if s.nav else ''),n='pageRoot')
         OUT.append("(pg! '%s '(page %s (layout %s) %s (title %s) (placeholder Main\n  %s)))"%(name,name,'Atlas_Core.PopupLayout' if popup else 'AppShell.App_Layout',ps,q(title),root))
-        OUT.extend(cur['post'])
+        late=lambda x:x.startswith(('(link!','(ask!','(set-widget! ')); OUT.extend([x for x in cur['post'] if not late(x)]+[x for x in cur['post'] if late(x)])
         if url: OUT.append("(transform! '%s (lambda (p) (with p 'url %s)))"%(name,q(url)))
         mod=name.split('.')[0]
         OUT.append("(set-allowed-roles! '%s '(%s))"%(name,' '.join(r if '.' in r else mod+'.'+r for r in roles.split())))

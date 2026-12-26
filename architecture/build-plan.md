@@ -173,7 +173,7 @@ claims:
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
 | 16 | BRIEF | Check architecture/modules/Establishments/module-brief.md covers rows 17 to 20; extend it | module brief | 15 | module-brief | not built |
-| 17 | BUILD | UC-02: scripts/3-establishments/20-establishments.scm | Establishment_Overview, Establishment_Detail, Establishment_Edit, ACT_Establishment_Save, grants | 16 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | not built |
+| 17 | BUILD | UC-02: scripts/3-establishments/20-establishments.scm | Establishment_Overview, Establishment_Detail, Establishment_Edit, ACT_Establishment_Save, grants | 16 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | built |
 | 18 | BUILD | UC-03: scripts/3-establishments/21-contacts.scm | ContactLink_New, link and remove flows, grants | 17 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | not built |
 | 19 | BUILD | UC-06 + UC-07: scripts/3-establishments/22-conflicts.scm | Conflict_Overview, Conflict_New, Conflict_End, save and end flows, SUB_Conflict_Has, grants | 17 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script, ui-preflight-pages, design-spacing | not built |
 | 20 | HARNESS | bin/mendix-gate.sh build Establishments, then LOOK per module-review.md | no FAULT; 7 of 7 pages reviewed | 17, 18, 19 | module-review, journey-proof, must-haves | not built |

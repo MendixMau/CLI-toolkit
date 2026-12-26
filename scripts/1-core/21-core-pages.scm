@@ -33,6 +33,13 @@
 (define (set-keys! g)
   (set-widget-value! g "columnsDraggable" "false")
   (set-widget-value! g "columnsHidable" "false"))
+(define (link! w . attrs)
+  (transform! w (lambda (b) (with b 'renderType 'Link 'caption (apply page-caption "{1}" attrs)))))
+(define (caption-exp! w e)
+  (set-widget-value! w "optionsSourceAssociationCaptionType" "expression")
+  (set-widget-value! w "optionsSourceAssociationCaptionExpression" e))
+
+(define (live! w) (transform! w (lambda (b) (with b 'submitBehaviour 'WhileEditing 'submitOnInputDelay 200))))
 (pg! 'Core.Administration '(page Core.Administration (layout AppShell.App_Layout)  (title "Administration") (placeholder Main
   (container pageRoot (class "sp-main sp-stack nav-administration") (container box1 (class "sp-pagehead") (dynamic-text txt1 "Administration"  h1)) (list-view settingsList (database-source Core.AppSettings) (class "sp-plainlist") (container box10 (class "sp-card ") (dynamic-text txt14 "Settings"  h2) (container box8 (class "sp-facts") (container box2 (class "sp-fact") (dynamic-text txt3 "Laboratory address"  paragraph (class "sp-label")) (dynamic-text txt2 "{1}" Core.AppSettings.LabBaseUrl paragraph (class "sp-factvalue"))) (container box3 (class "sp-fact") (dynamic-text txt5 "Automatic synchronisation"  paragraph (class "sp-label")) (dynamic-text txt4 "{1}" (expression "if $currentObject/AutoSync then 'On, every 10 minutes' else 'Off'") paragraph (class "sp-factvalue"))) (container box4 (class "sp-fact") (dynamic-text txt7 "Rate Critical (EUR)"  paragraph (class "sp-label")) (dynamic-text txt6 "{1}" (format Core.AppSettings.RateCritical (decimal-precision 0) (group-digits #t)) paragraph (class "sp-factvalue"))) (container box5 (class "sp-fact") (dynamic-text txt9 "Rate Major (EUR)"  paragraph (class "sp-label")) (dynamic-text txt8 "{1}" (format Core.AppSettings.RateMajor (decimal-precision 0) (group-digits #t)) paragraph (class "sp-factvalue"))) (container box6 (class "sp-fact") (dynamic-text txt11 "Rate Minor (EUR)"  paragraph (class "sp-label")) (dynamic-text txt10 "{1}" (format Core.AppSettings.RateMinor (decimal-precision 0) (group-digits #t)) paragraph (class "sp-factvalue"))) (container box7 (class "sp-fact") (dynamic-text txt13 "Second approval from (EUR)"  paragraph (class "sp-label")) (dynamic-text txt12 "{1}" (format Core.AppSettings.SecondApprovalThreshold (decimal-precision 0) (group-digits #t)) paragraph (class "sp-factvalue")))) (container box9 (class "sp-actions") (action-button changeSettings "Change settings" (microflow-action Core.ACT_Settings_Open) primary)))) (container box12 (class "sp-card ") (dynamic-text txt15 "Holidays"  h2) (container holidayGridBox (class "sp-grid")) (container box11 (class "sp-actions") (action-button addHoliday "Add holiday" (microflow-action Core.ACT_Holiday_Open)))) (container otherTasks )))))
 (define holidayGrid (add-pluggable-widget! (widget 'Core.Administration 'holidayGridBox) data-grid-id 'holidayGrid))
@@ -58,9 +65,15 @@
 (pg! 'Core.Holiday_New '(page Core.Holiday_New (layout Atlas_Core.PopupLayout) (parameter Form Core.HolidayForm) (title "Add holiday") (placeholder Main
   (container pageRoot (class "sp-popup-body sp-stack") (data-view dvForm (parameter-source Form Core.HolidayForm) (container box4 (class "sp-form") (container box1 (class "sp-field") (date-picker inHolidayDate Core.HolidayForm.HolidayDate "Date *" (format date))) (container box2 (class "sp-field") (text-box inName Core.HolidayForm.Name "Name *")) (container box3 (class "sp-actions") (action-button saveButton "Save" (microflow-action Core.ACT_Holiday_Save) primary) (action-button cancelButton "Cancel" (cancel-action)))))))))
 (datefmt! (widget 'Core.Holiday_New 'inHolidayDate) "dd MMM yyyy")
+(live! (widget 'Core.Holiday_New 'inName))
 (set-allowed-roles! 'Core.Holiday_New '(Core.Administrator))
 (pg! 'Core.Settings_Edit '(page Core.Settings_Edit (layout Atlas_Core.PopupLayout) (parameter Form Core.SettingsForm) (title "Change settings") (placeholder Main
   (container pageRoot (class "sp-popup-body sp-stack") (data-view dvForm (parameter-source Form Core.SettingsForm) (container box8 (class "sp-form") (container box1 (class "sp-field") (text-box inLabBaseUrl Core.SettingsForm.LabBaseUrl "Laboratory address *") (dynamic-text txt1 "Used from the next call."  paragraph (class "sp-label"))) (container box2 (class "sp-field") (radio-buttons inAutoSync Core.SettingsForm.AutoSync "Automatic synchronisation, every 10 minutes *")) (container box3 (class "sp-field") (text-box inRateCritical Core.SettingsForm.RateCritical "Rate per Critical action (EUR) *")) (container box4 (class "sp-field") (text-box inRateMajor Core.SettingsForm.RateMajor "Rate per Major action (EUR) *")) (container box5 (class "sp-field") (text-box inRateMinor Core.SettingsForm.RateMinor "Rate per Minor action (EUR) *")) (container box6 (class "sp-field") (text-box inSecondApprovalThreshold Core.SettingsForm.SecondApprovalThreshold "Second approval from (EUR) *")) (container box7 (class "sp-actions") (action-button saveButton "Save" (microflow-action Core.ACT_Settings_Save) primary) (action-button cancelButton "Cancel" (cancel-action)))))))))
+(live! (widget 'Core.Settings_Edit 'inLabBaseUrl))
+(live! (widget 'Core.Settings_Edit 'inRateCritical))
+(live! (widget 'Core.Settings_Edit 'inRateMajor))
+(live! (widget 'Core.Settings_Edit 'inRateMinor))
+(live! (widget 'Core.Settings_Edit 'inSecondApprovalThreshold))
 (set-allowed-roles! 'Core.Settings_Edit '(Core.Administrator))
 (pg! 'Core.AuditTrail '(page Core.AuditTrail (layout AppShell.App_Layout)  (title "Audit trail") (placeholder Main
   (container pageRoot (class "sp-main sp-stack nav-audit") (container box1 (class "sp-pagehead") (dynamic-text txt1 "Audit trail"  h1)) (container auditGridBox (class "sp-grid"))))))

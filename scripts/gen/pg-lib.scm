@@ -14,3 +14,10 @@
 (define (set-keys! g)
   (set-widget-value! g "columnsDraggable" "false")
   (set-widget-value! g "columnsHidable" "false"))
+(define (link! w . attrs)
+  (transform! w (lambda (b) (with b 'renderType 'Link 'caption (apply page-caption "{1}" attrs)))))
+(define (caption-exp! w e)
+  (set-widget-value! w "optionsSourceAssociationCaptionType" "expression")
+  (set-widget-value! w "optionsSourceAssociationCaptionExpression" e))
+
+(define (live! w) (transform! w (lambda (b) (with b 'submitBehaviour 'WhileEditing 'submitOnInputDelay 200))))

@@ -192,7 +192,7 @@ $ham-tones: (neutral: (#e8edf0, #3d4d56, #e8edf0), info: (#e1eefa, #0b4f8a, #e1e
 }
 /* Filters above a list: one line, wrapping when narrow */
 .widget-datagrid .widget-datagrid-header.header-filters { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-bottom: var(--sp-3); }
-.widget-datagrid .header-filters > * { flex: 1 1 190px; max-width: 280px; }
+.widget-datagrid .header-filters > * { flex: 1 1 150px; max-width: 280px; min-width: 0; }
 .widget-datagrid .header-filters .form-control { min-height: var(--sp-tap); }
 @media (max-width: 575px) { .widget-datagrid .header-filters > * { max-width: none; flex-basis: 100%; } }
 /* The menu item of the page you are on, also after a deep link or a detail page */
@@ -201,3 +201,14 @@ $nav: (home: 'Home', administration: 'Administration', audit: 'Audit trail', est
 @each $k, $v in $nav {
   body:has(.nav-#{$k}) .region-sidebar .mx-navigationtree .navbar-inner > ul > li > a[title='#{$v}'] { background: rgba(255,255,255,.14) !important; color: #fff !important; font-weight: 600; box-shadow: inset 4px 0 0 #fff !important; }
 }
+// A rating that does not exist yet still says so
+.ham-badge.ham-status-None:empty::after, .ham-badge.ham-status-None::after, .ham-badge-cell.ham-status-None .td-text::after { content: "Not rated"; }
+.sp-title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
+.sp-card .widget-datagrid { margin-bottom: 0; }
+.sp-card .widget-datagrid-footer, .sp-card .widget-datagrid-pagination, .sp-card .pagination-bar { padding: 0; margin: 0; }
+
+// Nested data views keep the page rhythm; buttons in one cell keep a gap; radio rings are visible
+.sp-main > .mx-dataview > .mx-dataview-content > .mx-dataview > .mx-dataview-content > * + * { margin-top: var(--sp-4); }
+.widget-datagrid .td .btn + .btn { margin-left: var(--sp-2); }
+.sp-popup-body .sp-label:first-child { margin-bottom: var(--sp-2); display: block; }
+.mx-radiobuttons input[type="radio"], .mx-radiogroup input[type="radio"] { &::before { border: 2px solid var(--sp-ink-soft) !important; } &:checked::before { border-color: var(--sp-accent, #0f5a6b) !important; } }

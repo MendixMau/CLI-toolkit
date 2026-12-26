@@ -7,3 +7,4 @@
 | 13 | 2026-12-26 06:55:54 | BUILD | Domains and demo data; row access read as 15 users |
 | 04 | 2026-12-26 07:13:03 | BUILD | settings and holidays microflows |
 | 05 | 2026-12-26 07:13:05 | BUILD | audit trail and administration pages |
+| 17 | 2026-12-26 07:28:42 | BUILD | Establishments and Checklists rules, pages and grants |

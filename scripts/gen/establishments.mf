@@ -26,14 +26,14 @@ MF Establishments.ACT_Establishment_New() [TeamLead]
   P = call Core.SUB_Profile_Current()
   require $P != empty and $P/RoleName = #UserRole.TeamLead :: "You may not do this."
   D = over P Profile_District
-  Form = new EstablishmentForm {Code='District ' + $D/Name + '. The app sets the code, the rating and the next due date.'}
+  Form = new EstablishmentForm {Subject='District ' + $D/Name + '. The app sets the code, the rating and the next due date.'}
   show Establishments.Establishment_Edit(Form=$Form)
 MF Establishments.ACT_Establishment_Open(Establishment: Establishment) [TeamLead]
   Allowed = call Establishments.SUB_LeadInReach(Establishment=$Establishment)
   require $Allowed :: "You cannot change this establishment. It is in another district, or you declared a conflict of interest."
   E = first Establishment [id = $Establishment]
   D = over E Establishment_District
-  Form = new EstablishmentForm {Code=$E/Code + ', district ' + $D/Name + '. The app sets the rating and the next due date.'; Name=$E/Name; Address=$E/Address; Kind=$E/Kind; RiskClass=$E/RiskClass; SizeClass=$E/SizeClass; Revision=$E/Revision; EstablishmentForm_Establishment=$E}
+  Form = new EstablishmentForm {Subject=$E/Code + ', district ' + $D/Name + '. The app sets the rating and the next due date.'; Name=$E/Name; Address=$E/Address; Kind=$E/Kind; RiskClass=$E/RiskClass; SizeClass=$E/SizeClass; Revision=$E/Revision; EstablishmentForm_Establishment=$E}
   show Establishments.Establishment_Edit(Form=$Form)
 MF Establishments.ACT_Establishment_Save(Form: EstablishmentForm) [TeamLead]
   P = call Core.SUB_Profile_Current()
@@ -139,6 +139,7 @@ MF Establishments.ACT_Conflict_Save(Form: ConflictForm) [Inspector TeamLead Lega
   for Insp in Mine:
     set Insp {Inspection_Inspector=empty} commit
     call Core.SUB_Audit_Write(Kind=#RecordKind.Inspection; RecordNumber=$Insp/InspectionNumber; EventName='Assigned'; OldState='Planned'; NewState='Planned'; Detail='No inspector: ' + $P/FullName + ' declared a conflict of interest')
+  set E {} refresh
   close
 MF Establishments.ACT_Conflict_EndOpen(Conflict: Conflict) [Administrator]
   Allowed = call Core.SUB_Administrator_Is()
