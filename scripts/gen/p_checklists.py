@@ -4,7 +4,7 @@ AD='Auditor Administrator'
 p=PAGE('Checklists.Checklist_Overview','Checklists',AD,url='checklists',nav='checklists')
 p(HEAD('Checklists',BTN('Start a draft','mf:Checklists.ACT_Draft_Start','primary',n='startDraft',roles='Checklists.Administrator')),
   GRID('versionGrid','ChecklistVersion','sort VersionNumber desc',[('version','Version',[LINK('ChecklistVersion.VersionNumber','page:Checklists.Checklist_Detail',n='openVersion')],'fit'),('state','Version state','State:badge'),
-   ('activated','Activated on','ActivatedOn:date','nowrap'),('approved','Activated by','ChecklistVersion_ActivatedBy>FullName'),('edited','Last changed by','ChecklistVersion_LastEditedBy>FullName')],'There is no checklist yet. An administrator starts a draft.'))
+   ('activated','Activated on','ActivatedOn:date','nowrap'),('activatedby','Activated by','ChecklistVersion_ActivatedBy>FullName'),('edited','Last changed by','ChecklistVersion_LastEditedBy>FullName')],'There is no checklist yet. An administrator starts a draft.'))
 QC=[('order','Order','SortOrder','fit'),('code','Question code','Code','nowrap'),('text','Text','QuestionText'),('severity','Severity','Severity:badge'),('points','Points','Points','right')]
 QS='[@Question_ChecklistVersion = $ChecklistVersion] sort SortOrder, Code'
 p=PAGE('Checklists.Checklist_Detail','Checklist version',AD,params={'ChecklistVersion':'ChecklistVersion'},nav='checklists')

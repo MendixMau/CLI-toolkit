@@ -40,6 +40,18 @@
   (set-widget-value! w "optionsSourceAssociationCaptionExpression" e))
 
 (define (live! w) (transform! w (lambda (b) (with b 'submitBehaviour 'WhileEditing 'submitOnInputDelay 200))))
+; a remark is saved when the field loses the focus
+(define (remark! w) (transform! w (lambda (b) (with b 'submitBehaviour 'OnEndEditing 'onChangeAction (microflow-action 'Inspections.ACT_Answer_Remark)))))
+
+; a text filter on an attribute of an associated object
+(define (path-filter! w assoc ent attr)
+  (let ((o (add-widget-object! (widget-value w "attributes"))))
+    (set-widget-value! o "attribute" attr)
+    (transform! (widget-value o "attribute")
+      (lambda (v) (map (lambda (x) (if (and (pair? x) (eq? (car x) 'attributeRef))
+          `(attributeRef (DomainModels$AttributeRef (attribute ,attr)
+            (entityRef (DomainModels$IndirectEntityRef (steps (DomainModels$EntityRefStep (association ,assoc) (destinationEntity ,ent)))))))
+          x)) v)))))
 (pg! 'Checklists.Checklist_Overview '(page Checklists.Checklist_Overview (layout AppShell.App_Layout)  (title "Checklists") (placeholder Main
   (container pageRoot (class "sp-main sp-stack nav-checklists") (container box1 (class "sp-pagehead") (dynamic-text txt1 "Checklists"  h1) (action-button startDraft "Start a draft" (microflow-action Checklists.ACT_Draft_Start) primary)) (container versionGridBox (class "sp-grid"))))))
 (define versionGrid (add-pluggable-widget! (widget 'Checklists.Checklist_Overview 'versionGridBox) data-grid-id 'versionGrid))
@@ -59,7 +71,7 @@
 (set-widget-value! versionGrid_c2 "columnClass" "'l-activated sp-nowrap'")
 (define versionGrid_c3 (add-widget-object! (widget-value versionGrid "columns")))(set-widget-value! versionGrid_c3 "header" "Activated by")
 (set-widget-value! versionGrid_c3 "showContentAs" "dynamicText")(set-widget-value! versionGrid_c3 "sortable" "false")(set-widget-value! versionGrid_c3 "dynamicText" "{1}" '(path Checklists.ChecklistVersion_ActivatedBy Core.Profile Core.Profile.FullName))
-(set-widget-value! versionGrid_c3 "columnClass" "'l-approved'")
+(set-widget-value! versionGrid_c3 "columnClass" "'l-activatedby'")
 (define versionGrid_c4 (add-widget-object! (widget-value versionGrid "columns")))(set-widget-value! versionGrid_c4 "header" "Last changed by")
 (set-widget-value! versionGrid_c4 "showContentAs" "dynamicText")(set-widget-value! versionGrid_c4 "sortable" "false")(set-widget-value! versionGrid_c4 "dynamicText" "{1}" '(path Checklists.ChecklistVersion_LastEditedBy Core.Profile Core.Profile.FullName))
 (set-widget-value! versionGrid_c4 "columnClass" "'l-edited'")

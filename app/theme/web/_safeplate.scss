@@ -137,8 +137,8 @@ $ham-tones: (neutral: (#e8edf0, #3d4d56, #e8edf0), info: (#e1eefa, #0b4f8a, #e1e
 .ham-badge, .widget-datagrid .td.ham-badge-cell .td-text { display: inline-flex; align-items: center; min-height: 26px; padding: 2px 10px; border-radius: 13px; font-size: var(--sp-text-s); font-weight: 600; white-space: nowrap; }
 @include sp-tone((Planned, InProgress, Open, New, NewSample, Sent, Active), info);
 @include sp-tone((Submitted, Reported, Pending, Retry, Proposed, AwaitingSecondApproval, Major, C, High), warning);
-@include sp-tone((Approved, Verified, Granted, Completed, Settled, A, B, Compliant, Pass, Accepted, Processed), success);
-@include sp-tone((Overdue, Refused, Failed, Rejected, Late, Critical, D, NonCompliant, Fail, TechnicalFailure), danger);
+@include sp-tone((Approved, Verified, Granted, Completed, Settled, A, B, Compliant, Pass, PASS, Accepted, Processed), success);
+@include sp-tone((Overdue, Refused, Failed, Rejected, Late, Critical, D, NonCompliant, Fail, FAIL, TechnicalFailure), danger);
 @include sp-tone((Closed, Lapsed, Draft, Retired, Minor, NotApplicable, Duplicate, Normal), neutral);
 @include sp-tone((Cancelled, Ignored, Low, Ended), muted);
 
@@ -168,7 +168,7 @@ $ham-tones: (neutral: (#e8edf0, #3d4d56, #e8edf0), info: (#e1eefa, #0b4f8a, #e1e
   .widget-datagrid .td { display: grid !important; grid-template-columns: 128px minmax(0, 1fr); gap: var(--sp-2); align-items: center; max-width: none; min-width: 0; min-height: 30px; padding: 3px 0 !important; border: 0 !important; text-align: left; }
   .widget-datagrid .td::before { font-size: var(--sp-text-s); color: var(--sp-ink-soft); }
   .widget-datagrid .td > * { justify-self: start; }
-  $labels: (action: 'Action', old: 'Old state', new: 'New state', number: 'Number', estab: 'Establishment', code: 'Code', name: 'Name', state: 'State', date: 'Date', planned: 'Planned date', type: 'Type', inspector: 'Inspector', score: 'Final score', rating: 'Rating', risk: 'Risk class', size: 'Size class', district: 'District', kind: 'Kind', nextdue: 'Next due date', severity: 'Severity', deadline: 'Deadline', reason: 'Reason', person: 'Person', start: 'Start date', end: 'End date', active: 'Active', version: 'Version', activated: 'Activated on', by: 'By', questions: 'Questions', points: 'Points', order: 'Order', text: 'Question', amount: 'Amount (EUR)', duedate: 'Due date', surcharge: 'Late surcharge (EUR)', amountdue: 'Amount due (EUR)', inspection: 'Inspection', time: 'Time (UTC)', user: 'User', record: 'Record', event: 'Event', change: 'Change', detail: 'Detail', result: 'Result', test: 'Test', product: 'Product', call: 'Call', attempt: 'Attempt', outcome: 'Outcome', http: 'HTTP status', sample: 'Sample', requested: 'Requested deadline', decision: 'Decision', linked: 'Linked on', taken: 'Taken at', value: 'Measured value', desc: 'Description', approved: 'Approval date', creator: 'Created by', count: 'Count', average: 'Average score', edited: 'Last edited by', address: 'Address');
+  $labels: (action: 'Action', old: 'Old state', new: 'New state', number: 'Number', estab: 'Establishment', code: 'Code', name: 'Name', state: 'State', date: 'Date', planned: 'Planned date', type: 'Type', inspector: 'Inspector', score: 'Final score', rating: 'Rating', risk: 'Risk class', size: 'Size class', district: 'District', kind: 'Kind', nextdue: 'Next due date', severity: 'Severity', deadline: 'Deadline', reason: 'Reason', person: 'Person', start: 'Start date', end: 'End date', active: 'Active', version: 'Version', activated: 'Activated on', by: 'By', questions: 'Questions', points: 'Points', order: 'Order', text: 'Question', amount: 'Amount (EUR)', duedate: 'Due date', surcharge: 'Late surcharge (EUR)', amountdue: 'Amount due (EUR)', inspection: 'Inspection', time: 'Time (UTC)', user: 'User', record: 'Record', event: 'Event', change: 'Change', detail: 'Detail', result: 'Result', test: 'Test', product: 'Product', call: 'Call', attempt: 'Attempt', outcome: 'Outcome', http: 'HTTP status', sample: 'Sample', requested: 'Requested deadline', decision: 'Decision', linked: 'Linked on', taken: 'Taken at', value: 'Measured value', desc: 'Description', approved: 'Approval date', creator: 'Created by', count: 'Count', average: 'Average score', activatedby: 'Activated by', edited: 'Last changed by', address: 'Address');
   @each $k, $v in $labels { .widget-datagrid .td.l-#{$k}::before { content: $v; } }
 }
 @media (max-width: 400px) { .sp-answers { grid-template-columns: minmax(0, 1fr); } }
@@ -231,3 +231,22 @@ $nav: (home: 'Home', administration: 'Administration', audit: 'Audit trail', est
 .sp-tile { display: flex; flex-direction: column; justify-content: space-between; }
 .sp-filter .widget-combobox { min-width: 220px; }
 .sp-form .mx-text + .form-group, .sp-form .mx-text + .sp-field { margin-top: var(--sp-3); }
+
+/* Phones: one tidy top bar, no orphan tile */
+.sp-facts + .btn, .sp-facts + .mx-button { margin-top: var(--sp-4); }
+@media (max-width: 575px) {
+  .region-topbar .topbar-content { align-items: center; padding: var(--sp-2) 0; }
+  .region-topbar .topbar-content > .toggle-btn { flex: 0 0 auto; align-self: center; margin: 0; padding: 0 !important; width: var(--sp-tap); height: var(--sp-tap); }
+  .region-topbar .navbar-brand { flex: 1 1 auto; min-width: 0; margin: 0; padding: 0 0 0 var(--sp-2); height: auto; }
+  .region-topbar .navbar-brand > .row { flex-wrap: nowrap; align-items: center; margin: 0; }
+  .region-topbar .navbar-brand > .row > .col-lg { flex: 0 0 auto; width: auto; padding: 0; }
+  .region-topbar .navbar-brand > .row > .col-lg-auto { flex: 1 1 auto; width: auto; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-1); padding: 0 0 0 var(--sp-2); }
+  .region-topbar .mx-name-brandText { margin: 0; }
+  .region-topbar .mx-name-currentUserList { min-width: 0; text-align: right; }
+  .region-topbar .mx-name-signOutButton { flex: 0 0 auto; white-space: nowrap; padding: 0 var(--sp-1); margin: 0; }
+  .sp-tiles > .sp-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .sp-pagehead > div:has(> .btn), .sp-pagehead .sp-actions { width: 100%; }
+}
+
+.sp-card .sp-actions:not(:first-child) { margin-top: var(--sp-4); }
+.sp-card div:has(> .sp-facts) + .sp-actions, .sp-card .mx-dataview + .sp-actions { margin-top: var(--sp-4); }

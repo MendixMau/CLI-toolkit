@@ -1,0 +1,416 @@
+{
+ "dateFormat": "\\b\\d{1,2} [A-Z][a-z]{2} \\d{4}\\b",
+ "pages": {
+  "Core.Home": {
+   "roles": [
+    "inspector",
+    "lead",
+    "legal",
+    "auditor",
+    "admin"
+   ],
+   "steps": [
+    {
+     "go": "home"
+    }
+   ]
+  },
+  "Core.Holiday_New": {
+   "roles": [
+    "admin"
+   ],
+   "steps": [
+    {
+     "go": "administration"
+    },
+    {
+     "click": "addHoliday"
+    }
+   ]
+  },
+  "Core.Settings_Edit": {
+   "roles": [
+    "admin"
+   ],
+   "steps": [
+    {
+     "go": "administration"
+    },
+    {
+     "click": "changeSettings"
+    }
+   ]
+  },
+  "Establishments.Establishment_Detail": {
+   "roles": [
+    "lead",
+    "auditor",
+    "admin"
+   ],
+   "steps": [
+    {
+     "go": "establishments"
+    },
+    {
+     "click": "establishmentGrid .tr:has-text(\"E-002\") .mx-name-openEstablishment"
+    }
+   ]
+  },
+  "Establishments.Establishment_Edit": {
+   "roles": [
+    "lead"
+   ],
+   "steps": [
+    {
+     "go": "establishments"
+    },
+    {
+     "click": "establishmentGrid .tr:has-text(\"E-002\") .mx-name-openEstablishment"
+    },
+    {
+     "click": "editEstablishment"
+    }
+   ]
+  },
+  "Establishments.ContactLink_New": {
+   "roles": [
+    "admin"
+   ],
+   "steps": [
+    {
+     "go": "establishments"
+    },
+    {
+     "click": "establishmentGrid .tr:has-text(\"E-002\") .mx-name-openEstablishment"
+    },
+    {
+     "click": "addContact"
+    }
+   ]
+  },
+  "Establishments.Conflict_New": {
+   "roles": [
+    "inspector"
+   ],
+   "steps": [
+    {
+     "go": "conflicts"
+    },
+    {
+     "click": "declareConflict"
+    }
+   ]
+  },
+  "Establishments.Conflict_End": {
+   "roles": [
+    "admin"
+   ],
+   "steps": [
+    {
+     "go": "conflicts"
+    },
+    {
+     "click": "endConflict"
+    }
+   ]
+  },
+  "Checklists.Checklist_Detail": {
+   "roles": [
+    "auditor",
+    "admin"
+   ],
+   "steps": [
+    {
+     "go": "checklists"
+    },
+    {
+     "click": "versionGrid .tr:has-text(\"Draft\") .mx-name-openVersion"
+    }
+   ]
+  },
+  "Checklists.Question_Edit": {
+   "roles": [
+    "admin"
+   ],
+   "steps": [
+    {
+     "go": "checklists"
+    },
+    {
+     "click": "versionGrid .tr:has-text(\"Draft\") .mx-name-openVersion"
+    },
+    {
+     "click": "addQuestion"
+    }
+   ]
+  },
+  "Inspections.Inspection_Plan": {
+   "roles": [
+    "lead"
+   ],
+   "steps": [
+    {
+     "go": "inspections"
+    },
+    {
+     "click": "planInspection"
+    }
+   ]
+  },
+  "Inspections.Inspection_Assign": {
+   "roles": [
+    "lead"
+   ],
+   "steps": [
+    {
+     "go": "inspections"
+    },
+    {
+     "click": "inspectionGrid .tr:has-text(\"I-0005\") .mx-name-openInspection"
+    },
+    {
+     "click": "assignInspector"
+    }
+   ]
+  },
+  "Inspections.Inspection_Reschedule": {
+   "roles": [
+    "lead"
+   ],
+   "steps": [
+    {
+     "go": "inspections"
+    },
+    {
+     "click": "inspectionGrid .tr:has-text(\"I-0005\") .mx-name-openInspection"
+    },
+    {
+     "click": "rescheduleInspection"
+    }
+   ]
+  },
+  "Inspections.Inspection_Reason": {
+   "roles": [
+    "lead"
+   ],
+   "steps": [
+    {
+     "go": "inspections"
+    },
+    {
+     "click": "inspectionGrid .tr:has-text(\"I-0005\") .mx-name-openInspection"
+    },
+    {
+     "click": "cancelInspection"
+    }
+   ]
+  },
+  "Inspections.Inspection_Detail": {
+   "roles": [
+    "inspector",
+    "leadsouth",
+    "auditor"
+   ],
+   "steps": [
+    {
+     "go": "inspections"
+    },
+    {
+     "click": "inspectionGrid .tr:has-text(\"I-0008\") .mx-name-openInspection"
+    }
+   ]
+  },
+  "Inspections.MyInspection": {
+   "roles": [
+    "contact"
+   ],
+   "steps": [
+    {
+     "go": "my-establishments"
+    },
+    {
+     "click": "openResult"
+    }
+   ]
+  },
+  "Inspections.Action_Detail": {
+   "roles": [
+    "lead",
+    "contact",
+    "auditor"
+   ],
+   "steps": [
+    {
+     "go": "actions"
+    },
+    {
+     "click": "actionGrid .tr:has-text(\"A-0003\") .mx-name-openAction"
+    }
+   ]
+  },
+  "Inspections.Action_Report": {
+   "roles": [
+    "contact"
+   ],
+   "steps": [
+    {
+     "go": "actions"
+    },
+    {
+     "click": "actionGrid .tr:has-text(\"A-0003\") .mx-name-openAction"
+    },
+    {
+     "click": "reportAction"
+    }
+   ]
+  },
+  "Inspections.Action_Reason": {
+   "roles": [
+    "lead"
+   ],
+   "steps": [
+    {
+     "go": "actions"
+    },
+    {
+     "click": "actionGrid .tr:has-text(\"A-0004\") .mx-name-openAction"
+    },
+    {
+     "click": "rejectAction"
+    }
+   ]
+  },
+  "Inspections.Extension_New": {
+   "roles": [
+    "contact"
+   ],
+   "steps": [
+    {
+     "go": "actions"
+    },
+    {
+     "click": "actionGrid .tr:has-text(\"A-0005\") .mx-name-openAction"
+    },
+    {
+     "click": "askMoreTime"
+    }
+   ]
+  },
+  "Laboratory.Sample_Detail": {
+   "roles": [
+    "inspector",
+    "leadsouth",
+    "auditor"
+   ],
+   "steps": [
+    {
+     "go": "inspections"
+    },
+    {
+     "click": "inspectionGrid .tr:has-text(\"I-0008\") .mx-name-openInspection"
+    },
+    {
+     "click": "openSample"
+    }
+   ]
+  },
+  "Laboratory.Sample_Edit": {
+   "roles": [
+    "inspector"
+   ],
+   "steps": [
+    {
+     "go": "inspections"
+    },
+    {
+     "click": "inspectionGrid .tr:has-text(\"I-0008\") .mx-name-openInspection"
+    },
+    {
+     "click": "takeSample"
+    }
+   ]
+  },
+  "Laboratory.Sample_Cancel": {
+   "roles": [
+    "inspector"
+   ],
+   "steps": [
+    {
+     "go": "inspections"
+    },
+    {
+     "click": "inspectionGrid .tr:has-text(\"I-0008\") .mx-name-openInspection"
+    },
+    {
+     "click": "sampleList li:has-text(\"S-0003\") .mx-name-openSample"
+    },
+    {
+     "click": "cancelSample"
+    }
+   ]
+  },
+  "Penalties.Penalty_Detail": {
+   "roles": [
+    "legal",
+    "leadsouth",
+    "auditor"
+   ],
+   "steps": [
+    {
+     "go": "penalties"
+    },
+    {
+     "click": "penaltyGrid .tr:has-text(\"P-0003\") .mx-name-openPenalty"
+    }
+   ]
+  },
+  "Penalties.Penalty_Edit": {
+   "roles": [
+    "legal"
+   ],
+   "steps": [
+    {
+     "go": "penalties"
+    },
+    {
+     "click": "penaltyGrid .tr:has-text(\"Draft\") .mx-name-openPenalty"
+    },
+    {
+     "click": "changeDraft"
+    }
+   ]
+  },
+  "Penalties.Penalty_Reason": {
+   "roles": [
+    "legal"
+   ],
+   "steps": [
+    {
+     "go": "penalties"
+    },
+    {
+     "click": "penaltyGrid .tr:has-text(\"P-0002\") .mx-name-openPenalty"
+    },
+    {
+     "click": "withdraw"
+    }
+   ]
+  },
+  "Penalties.Penalty_Settle": {
+   "roles": [
+    "legal"
+   ],
+   "steps": [
+    {
+     "go": "penalties"
+    },
+    {
+     "click": "penaltyGrid .tr:has-text(\"P-0003\") .mx-name-openPenalty"
+    },
+    {
+     "click": "settle"
+    }
+   ]
+  }
+ }
+}

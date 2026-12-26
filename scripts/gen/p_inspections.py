@@ -27,7 +27,7 @@ ACTION=B(B(T('{1} {2}','CorrectiveAction.ActionNumber','CorrectiveAction.Descrip
 RIGHT=[]
 RIGHT.append(CARD('Corrective actions',T('Actions are made when a team lead approves the inspection.',cls='sp-label'),LV('[@CorrectiveAction_Inspection = $Inspection] sort ActionNumber','CorrectiveAction',ACTION,n='actionList'),n='actionCard'))
 if LAB:
-  RIGHT.append(CARD('Samples',T('Take a sample while the inspection is In progress. The result can lower the final score.',cls='sp-label'),
+  RIGHT.append(CARD('Samples',T('Take a sample while the inspection is In progress. The result can lower the final score.',cls='sp-label',vis='$currentObject/CanTakeSample'),T('A sample can only be taken while the inspection is In progress.',cls='sp-label',vis='not($currentObject/CanTakeSample)'),
     LV('[@Sample_Inspection = $Inspection] sort SampleNumber','Sample',B(B(T('{1} {2}','Sample.SampleNumber','Sample.ProductName',cls='sp-strong'),T('{1}, taken {2} (UTC)','Sample.TestType','Sample.TakenAt:dt',cls='sp-label')),BADGE('Sample.State'),BADGE('Sample.Result',vis='$currentObject/Result != empty'),BTN('Open','page:Laboratory.Sample_Detail',n='openSample'),cls='sp-item'),n='sampleList'),
     ACTS(BTN('Take sample','mf:Laboratory.ACT_Sample_New(Inspection=$Inspection)',n='takeSample',vis='$currentObject/CanTakeSample')),n='sampleCard'))
 if PEN:

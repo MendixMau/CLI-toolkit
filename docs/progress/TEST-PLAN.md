@@ -106,3 +106,148 @@ fault class 11: not applicable, one role per user, so nobody can give both appro
 | T-UC-01 | - | journey | - | UC-01 See the dashboard (F009) | Team lead, Auditor | TODO | TODO |
 | T-UC-25 | - | journey | - | UC-25 Export inspections as CSV (F009) | Team lead, Auditor | TODO | TODO |
 <!-- plan-render:test-stubs END -->
+
+## Acceptance criteria and their tests
+
+Every criterion of the nine BRDs, with the tests that prove it.
+
+| Criterion | Text | Tests |
+|---|---|---|
+| F001/useCases/0/postconditions/0 | Holiday list and settings are saved with one audit line per change | T-101, T-102 |
+| F001/useCases/0/acceptanceCriteria/0 | A holiday needs a name and a date that is not in the list yet; a second holiday on the same date is refused wi | T-101 |
+| F001/useCases/0/acceptanceCriteria/1 | Adding and removing a holiday each write one audit line with the date as record number | T-101 |
+| F001/useCases/0/acceptanceCriteria/2 | The base URL is mandatory; rates and the threshold accept whole EUR 0 to 5000 only; other values are refused a | T-102 |
+| F001/useCases/0/acceptanceCriteria/3 | Saving settings that somebody else saved since the screen was opened is refused with a message that the record | T-102 |
+| F001/useCases/0/acceptanceCriteria/4 | Working day n after a date skips Saturday, Sunday and holidays, and a holiday added later leaves stored dates  | T-101, T-814 |
+| F001/useCases/1/postconditions/0 | Nothing is changed | T-103 |
+| F001/useCases/1/acceptanceCriteria/0 | Lines are shown newest first with time, user, kind, number, event, old state, new state and detail | T-103 |
+| F001/useCases/1/acceptanceCriteria/1 | Filters on record kind, record number and user narrow the list | T-103 |
+| F001/useCases/1/acceptanceCriteria/2 | An administrator sees no line about an inspection, sample, corrective action, extension request or penalty, al | T-103, T-803 |
+| F001/useCases/1/acceptanceCriteria/3 | No role can create, change or delete an audit line; other roles than auditor and administrator cannot reach th | T-803, T-808 |
+| F002/useCases/0/postconditions/0 | The establishment is saved in the lead's own district with one audit line | T-201 |
+| F002/useCases/0/acceptanceCriteria/0 | A new establishment gets the next code (E-008 on the demo data), the lead's own district, no rating, and a nex | T-201 |
+| F002/useCases/0/acceptanceCriteria/1 | Name, address, type, risk class and size are mandatory; a text of only spaces is refused at the field and what | T-202 |
+| F002/useCases/0/acceptanceCriteria/2 | Rating, next due date and district cannot be typed | T-201 |
+| F002/useCases/0/acceptanceCriteria/3 | Saving an establishment that somebody else saved since the form was opened is refused with a message and overw | T-202 |
+| F002/useCases/0/acceptanceCriteria/4 | A lead cannot see or change an establishment of the other district, and there is no way to delete one | T-801, T-803 |
+| F002/useCases/0/acceptanceCriteria/5 | The list searches on part of code and name in any letter case and filters on district and rating | T-203 |
+| F002/useCases/1/postconditions/0 | The contact sees the establishment from the next page on, or no longer | T-204 |
+| F002/useCases/1/acceptanceCriteria/0 | Adding a link gives the contact access to the establishment at once; removing it takes the access away at once | T-204 |
+| F002/useCases/1/acceptanceCriteria/1 | The same contact and establishment cannot be linked twice | T-204 |
+| F002/useCases/1/acceptanceCriteria/2 | Each addition and removal writes one audit line with the establishment code | T-204 |
+| F002/useCases/2/postconditions/0 | An active conflict with today as start date exists for the user | T-205 |
+| F002/useCases/2/acceptanceCriteria/0 | A conflict needs an establishment and a reason; an inspector or lead can only pick one of the own district, a  | T-205, T-206 |
+| F002/useCases/2/acceptanceCriteria/1 | A second active conflict for the same user and establishment is refused | T-205 |
+| F002/useCases/2/acceptanceCriteria/2 | Planned inspections of that establishment assigned to the user lose their inspector, each with one Assigned li | T-205 |
+| F002/useCases/2/acceptanceCriteria/3 | The declaration is refused while the user has an inspection of that establishment In progress or Submitted | T-206 |
+| F002/useCases/2/acceptanceCriteria/4 | From then on the user finds no inspection, sample, action, request or penalty of that establishment in lists,  | T-205, T-206, T-801, T-803 |
+| F002/useCases/3/postconditions/0 | The conflict has today as end date and the end reason | T-207 |
+| F002/useCases/3/acceptanceCriteria/0 | Only an administrator can end a conflict, and only with a reason | T-207 |
+| F002/useCases/3/acceptanceCriteria/1 | After the end the user sees the establishment's records again; inspections taken away are not given back | T-207 |
+| F002/useCases/3/acceptanceCriteria/2 | Administrators and auditors see all conflicts; the others see only their own | T-207 |
+| F003/useCases/0/postconditions/0 | The new version is Active and the previous one Retired | T-301 |
+| F003/useCases/0/acceptanceCriteria/0 | Starting a Draft copies the questions of the Active version under the next version number and is not possible  | T-302 |
+| F003/useCases/0/acceptanceCriteria/1 | Only a Draft can be changed; Active and Retired versions can be read only | T-302 |
+| F003/useCases/0/acceptanceCriteria/2 | A question needs a code that is unique in the version, a text, a severity and whole points from 1 to 25 | T-302 |
+| F003/useCases/0/acceptanceCriteria/3 | The administrator who last changed the Draft (or made it, if nobody changed it since) cannot activate it; anot | T-301 |
+| F003/useCases/0/acceptanceCriteria/4 | A Draft without questions cannot be activated | T-814 |
+| F003/useCases/0/acceptanceCriteria/5 | Activating makes the previous Active version Retired, and an inspection started earlier keeps its own version | T-303 |
+| F003/useCases/0/acceptanceCriteria/6 | Each added, changed or removed question writes one Draft changed line; Draft made and Activated write one line | T-302 |
+| F003/useCases/0/acceptanceCriteria/7 | Saving a question that somebody else changed since the form was opened is refused with a message | T-814 |
+| F004/useCases/0/postconditions/0 | A Planned inspection exists with the next number | T-401 |
+| F004/useCases/0/acceptanceCriteria/0 | The plan is refused when the establishment has an inspection in state Planned, In progress or Submitted; also  | T-401, T-811 |
+| F004/useCases/0/acceptanceCriteria/1 | The planned date must be a working day or today, not before today and not more than 60 calendar days after tod | T-401 |
+| F004/useCases/0/acceptanceCriteria/2 | Only inspectors of the district without an active conflict can be assigned | T-402 |
+| F004/useCases/0/acceptanceCriteria/3 | An inspector who did both of the last two Approved or Closed inspections of the establishment is refused | T-402 |
+| F004/useCases/0/acceptanceCriteria/4 | An inspector with three inspections in state Planned or In progress on the same planned date is refused a four | T-402 |
+| F004/useCases/0/acceptanceCriteria/5 | A planned inspection has type Routine and writes one Planned line with the inspector in the detail; it can be  | T-401, T-814 |
+| F004/useCases/0/acceptanceCriteria/6 | The inspection list searches on number and establishment name and filters on state and inspector | T-801 |
+| F004/useCases/1/postconditions/0 | The new date, inspector or state is saved with one audit line | T-404 |
+| F004/useCases/1/acceptanceCriteria/0 | Rescheduling checks the date rules and the workload of the inspector for the new date | T-404, T-814 |
+| F004/useCases/1/acceptanceCriteria/1 | The inspector can be set, changed or emptied while the inspection is Planned, under the same rules as planning | T-103, T-402, T-814 |
+| F004/useCases/1/acceptanceCriteria/2 | Cancelling needs a reason and is possible in Planned, In progress and Submitted only | T-404 |
+| F004/useCases/1/acceptanceCriteria/3 | Cancelling makes New, Retry, Failed and Rejected samples Cancelled with reason Inspection cancelled and leaves | T-404, T-506 |
+| F005/useCases/0/postconditions/0 | The inspection is In progress with the checklist version that was Active | T-405 |
+| F005/useCases/0/acceptanceCriteria/0 | Only the assigned inspector can start, and not before the planned date | T-405 |
+| F005/useCases/0/acceptanceCriteria/1 | Starting fixes the Active checklist version and sets the inspection date to today | T-405, T-303 |
+| F005/useCases/0/acceptanceCriteria/2 | Answers and remarks are saved one by one and are still there after a reload; saving them writes no audit line | T-405 |
+| F005/useCases/0/acceptanceCriteria/3 | Answers can be changed only while the inspection is In progress and only by the assigned inspector, also over  | T-405, T-803 |
+| F005/useCases/1/postconditions/0 | The inspection is Submitted with scores, rating and time of submission | T-406, T-407 |
+| F005/useCases/1/acceptanceCriteria/0 | Submitting is refused with a message while a question has no answer, a Non-compliant answer has no remark, eve | T-406, T-506 |
+| F005/useCases/1/acceptanceCriteria/1 | Q3 and Q4 Non-compliant on version 2 gives 75.9 and rating B; Not applicable answers do not count | T-407 |
+| F005/useCases/1/acceptanceCriteria/2 | Only Q1 Non-compliant gives 75.9 and rating C, because a Critical question caps the rating | T-407 |
+| F005/useCases/1/acceptanceCriteria/3 | Each failed sample takes 10.0 off the score, not below 0.0, and caps the rating at C | T-408, T-504 |
+| F005/useCases/1/acceptanceCriteria/4 | A result that arrives while the inspection is Submitted recalculates final score and rating | T-504 |
+| F005/useCases/2/postconditions/0 | The inspection is Approved or Closed with its corrective actions, or In progress again | T-410 |
+| F005/useCases/2/acceptanceCriteria/0 | Approval is refused while a sample is not Completed or Cancelled | T-504 |
+| F005/useCases/2/acceptanceCriteria/1 | Approval makes one action per Non-compliant answer and one Critical action per failed sample, with deadlines 2 | T-410, T-411, T-504 |
+| F005/useCases/2/acceptanceCriteria/2 | Approval sets the current rating and the next due date by risk class and rating, by months after the inspectio | T-410, T-411 |
+| F005/useCases/2/acceptanceCriteria/3 | A D rating or a Critical action also plans a Follow-up without inspector 14 calendar days later, moved to a wo | T-411, T-504 |
+| F005/useCases/2/acceptanceCriteria/4 | An approved inspection without actions is Closed at once | T-411 |
+| F005/useCases/2/acceptanceCriteria/5 | Returning needs a reason, keeps the answers and empties scores, rating and time of submission | T-409 |
+| F005/useCases/2/acceptanceCriteria/6 | Two approvals at the same moment give one set of actions | T-811 |
+| F006/useCases/0/postconditions/0 | The sample has an outcome: Sent, Retry or Rejected | T-501, T-503 |
+| F006/useCases/0/acceptanceCriteria/0 | A sample needs a product name of at most 100 characters, a test type and a time that is not in the future; it  | T-501 |
+| F006/useCases/0/acceptanceCriteria/1 | Status 200 or 202 makes it Sent with laboratory reference and time; any other 4xx makes it Rejected with the l | T-501 |
+| F006/useCases/0/acceptanceCriteria/2 | No connection, no answer within 5 seconds, a 5xx or an unreadable answer makes it Retry, and the user sees the | T-503, T-507 |
+| F006/useCases/0/acceptanceCriteria/3 | Two quick presses on Hand in give one attempt with one request id | T-805, T-811 |
+| F006/useCases/0/acceptanceCriteria/4 | Only a New or Rejected sample can be changed; a Rejected one gets a new request id when handed in again; a Fai | T-501, T-503 |
+| F006/useCases/0/acceptanceCriteria/5 | New, Retry, Failed and Rejected samples can be cancelled with a reason while the inspection is In progress or  | T-506 |
+| F006/useCases/1/postconditions/0 | Retry samples had one attempt and new results are recorded | T-503, T-504 |
+| F006/useCases/1/acceptanceCriteria/0 | One synchronisation tries every Retry sample once; the fourth technical failure in a row makes it Failed and l | T-503 |
+| F006/useCases/1/acceptanceCriteria/1 | The first result makes a Sent, Retry or Failed sample Completed with result, value, limit and unit | T-504 |
+| F006/useCases/1/acceptanceCriteria/2 | An event id seen before is Duplicate, also inside one answer; an unknown request id or a Rejected, Completed o | T-505 |
+| F006/useCases/1/acceptanceCriteria/3 | A failed fetch records no result, keeps the last sequence and tells the user that fetching results failed | T-507 |
+| F006/useCases/1/acceptanceCriteria/4 | Every attempt, fetch and event gives one log line with attempt, outcome, HTTP status and detail | T-503, T-505 |
+| F006/useCases/1/acceptanceCriteria/5 | With automatic synchronisation on, it runs every 10 minutes as system; with it off it does not | T-814 |
+| F006/useCases/1/acceptanceCriteria/6 | The laboratory log is readable for administrators and auditors only; the lines of a sample for everyone who se | T-505, T-808 |
+| F007/useCases/0/postconditions/0 | Nothing is changed | T-415 |
+| F007/useCases/0/acceptanceCriteria/0 | A contact sees only linked establishments with rating, open actions with deadlines, and penalties in state App | T-415 |
+| F007/useCases/0/acceptanceCriteria/1 | Of an Approved or Closed inspection the contact sees score, rating, the Non-compliant answers with remark and  | T-415 |
+| F007/useCases/0/acceptanceCriteria/2 | A contact without links sees a page that says there is nothing yet | T-415 |
+| F007/useCases/1/postconditions/0 | The action is Reported with the completion note | T-412 |
+| F007/useCases/1/acceptanceCriteria/0 | Only a contact of the establishment can report, only from Open or Overdue, and only with a completion note | T-412, T-803 |
+| F007/useCases/1/acceptanceCriteria/1 | Reporting makes a Pending extension request Lapsed, with its own audit line | T-412 |
+| F007/useCases/2/postconditions/0 | The action is Verified, or Open or Overdue again | T-412, T-413 |
+| F007/useCases/2/acceptanceCriteria/0 | Only the inspector of the inspection or a lead of the district can verify or reject | T-412, T-803 |
+| F007/useCases/2/acceptanceCriteria/1 | Rejecting needs a reason and gives Open when today is not later than the deadline, else Overdue | T-413 |
+| F007/useCases/2/acceptanceCriteria/2 | Verifying the last action closes the inspection when no penalty is open | T-412 |
+| F007/useCases/3/postconditions/0 | A Pending request exists for the action | T-414 |
+| F007/useCases/3/acceptanceCriteria/0 | A request is possible only for an Open Major or Minor action whose deadline has not passed and that never had  | T-414 |
+| F007/useCases/3/acceptanceCriteria/1 | The requested deadline must be a working day after the current deadline and at most 10 working days after it;  | T-414 |
+| F007/useCases/4/postconditions/0 | The request is Granted or Refused with who decided | T-414 |
+| F007/useCases/4/acceptanceCriteria/0 | Granting makes the requested deadline the deadline and writes one line for the request and one for the action | T-414 |
+| F007/useCases/4/acceptanceCriteria/1 | Refusing needs a reason | T-414 |
+| F007/useCases/4/acceptanceCriteria/2 | A request cannot be granted when the requested deadline is before today | T-814 |
+| F008/useCases/0/postconditions/0 | The penalty is Proposed with a fixed amount | T-602 |
+| F008/useCases/0/acceptanceCriteria/0 | A penalty can be created only for an Approved inspection with an Overdue action and without a penalty that is  | T-601, T-811 |
+| F008/useCases/0/acceptanceCriteria/1 | One Critical and one Major Overdue, size Medium, repeat, 4 working days, no adjustment gives EUR 1,114; with a | T-602 |
+| F008/useCases/0/acceptanceCriteria/2 | The amount is never more than EUR 5,000 and the delay factor never more than 1.30 | T-814 |
+| F008/useCases/0/acceptanceCriteria/3 | Only the creator can change, propose, withdraw or cancel; another legal officer can cancel a Draft whose creat | T-603, T-607 |
+| F008/useCases/0/acceptanceCriteria/4 | The adjustment is a whole number from -20 to 20 and needs a reason when it is not 0; proposing needs a motivat | T-602 |
+| F008/useCases/0/acceptanceCriteria/5 | A rate changed in the settings counts for later calculations only; a Proposed penalty keeps its amount | T-814 |
+| F008/useCases/1/postconditions/0 | The penalty is Approved with due date and amount due, or back in Draft | T-603 |
+| F008/useCases/1/acceptanceCriteria/0 | The first approval is refused to the legal officer who proposed; below the threshold it makes the penalty Appr | T-603, T-604 |
+| F008/useCases/1/acceptanceCriteria/1 | The second approval is for a lead of the district who did not approve the inspection | T-604 |
+| F008/useCases/1/acceptanceCriteria/2 | The final approval sets the approval date to today, the due date 30 calendar days later and the amount due to  | T-603 |
+| F008/useCases/1/acceptanceCriteria/3 | Returning and withdrawing need a reason, give Draft and make a first approval lapse | T-603, T-604 |
+| F008/useCases/2/postconditions/0 | The penalty is Settled with its settlement date | T-606 |
+| F008/useCases/2/acceptanceCriteria/0 | The settlement date is mandatory, not in the future and not before the final approval date | T-606 |
+| F008/useCases/2/acceptanceCriteria/1 | Settling or cancelling the penalty closes the inspection when all its actions are Verified | T-606, T-814 |
+| F008/useCases/2/acceptanceCriteria/2 | Inspectors never see a penalty; leads see those of the own district | T-801, T-808 |
+| F009/useCases/0/postconditions/0 | Actions, requests, penalties and planning are brought up to the processing date | T-701 |
+| F009/useCases/0/acceptanceCriteria/0 | The processing date is today to today + 60 calendar days, with today filled in at first | T-701 |
+| F009/useCases/0/acceptanceCriteria/1 | Open actions with a deadline before the date become Overdue and their Pending requests Lapsed | T-701 |
+| F009/useCases/0/acceptanceCriteria/2 | Approved penalties with a due date before the date become Late once, with 10% surcharge rounded to whole EUR | T-701 |
+| F009/useCases/0/acceptanceCriteria/3 | An establishment due within 14 calendar days and without an open inspection gets a Routine inspection without  | T-701 |
+| F009/useCases/0/acceptanceCriteria/4 | The administrator sees the four numbers; on the demo data with today they are 1, 1, 1 and 1; a second run with | T-701 |
+| F009/useCases/0/acceptanceCriteria/5 | It runs by itself every day at 02:00 UTC as system | T-814 |
+| F009/useCases/1/postconditions/0 | Nothing is changed | T-702 |
+| F009/useCases/1/acceptanceCriteria/0 | The dashboard shows the seven figures of BR-45, with a dash for the average when there is no inspection in the | T-702, T-812 |
+| F009/useCases/1/acceptanceCriteria/1 | A lead sees the figures of the own district without the establishments of an active conflict | T-702 |
+| F009/useCases/1/acceptanceCriteria/2 | An auditor sees all figures and can filter by district | T-702 |
+| F009/useCases/2/postconditions/0 | A CSV file is downloaded and one CSV exported line is written | T-704 |
+| F009/useCases/2/acceptanceCriteria/0 | The file has exactly the thirteen columns of BR-46, one line per inspection sorted by number, UTF-8, dates as  | T-704 |
+| F009/useCases/2/acceptanceCriteria/1 | The range includes both ends and each end may be empty | T-704 |
+| F009/useCases/2/acceptanceCriteria/2 | Values with a comma, quote or line break are quoted; a text that starts with =, +, - or @ gets a single quote  | T-704 |
+| F009/useCases/2/acceptanceCriteria/3 | The file holds only rows the user may see; other roles cannot export | T-704, T-808 |

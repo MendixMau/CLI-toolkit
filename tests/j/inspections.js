@@ -360,6 +360,25 @@ module.exports = (T) => {
     }
   };
 
+  // One sample with result FAIL: the laboratory mock (port 9090) gives the result, the control call is made by this test only.
+  T['T-408'] = async () => {
+    await fresh();
+    const s = await userOf('inspector.ravi'); const p = s.page;
+    await L.step('T-408', 'score with a failed sample', '89.6 minus 10 is 79.6, rating C', p, async () => {
+      await open(p, 'I-0006'); await btn(p, 'Start inspection'); await closeAll(p); await open(p, 'I-0006');
+      await answerAll(p, ['Q6'], ['Q3', 'Q4', 'Q5', 'Q7']);
+      await btn(p, 'Take sample'); await h.fillField(p, 'ProductName', 'Cold soup'); await h.dlg(p).getByText('LISTERIA').click(); await h.save(p);
+      await open(p, 'I-0006'); await p.locator('.mx-name-openSample').first().click(); await L.settle(p, 1200);
+      await btn(p, 'Hand in'); await L.settle(p, 1500);
+      const r = await fetch('http://127.0.0.1:9090/control/complete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sampleNumber: 'S-0003', result: 'FAIL' }) });
+      if (!r.ok) return 'the mock did not complete S-0003: ' + r.status;
+      await btn(p, 'Synchronise with laboratory'); await L.settle(p, 1500); await closeAll(p); await open(p, 'I-0006');
+      const said = await submit(p); await open(p, 'I-0006');
+      const s = scores(await body(p)); return (s.checklist === '89.6' && s.final === '79.6' && s.rating === 'C') || JSON.stringify(s) + ' ' + said;
+    });
+    await L.logout(s);
+  };
+
   T['T-409'] = async () => {
     await fresh();
     let s = await userOf('lead.celia'); let p = s.page;

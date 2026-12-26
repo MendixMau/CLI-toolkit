@@ -79,7 +79,7 @@
 (define sampleLog_c5 (add-widget-object! (widget-value sampleLog "columns")))(set-widget-value! sampleLog_c5 "header" "Detail")
 (set-widget-value! sampleLog_c5 "attribute" 'Laboratory.LabLogLine.Detail)
 (set-widget-value! sampleLog_c5 "columnClass" "'l-detail'")
-(set-widget-value! sampleLog "showEmptyPlaceholder" "custom")(set-widget-value! sampleLog "emptyPlaceholder" (mk '(dynamic-text sampleLogEmpty "Nothing was sent yet."  paragraph (class "sp-empty"))))
+(set-widget-value! sampleLog "showEmptyPlaceholder" "custom")(set-widget-value! sampleLog "emptyPlaceholder" (mk '(dynamic-text sampleLogEmpty "There are no laboratory calls for this sample."  paragraph (class "sp-empty"))))
 (set-keys! sampleLog)
 (set-allowed-roles! 'Laboratory.Sample_Detail '(Laboratory.Inspector Laboratory.TeamLead Laboratory.LegalOfficer Laboratory.Auditor))
 (pg! 'Laboratory.Sample_Edit '(page Laboratory.Sample_Edit (layout Atlas_Core.PopupLayout) (parameter Form Laboratory.SampleForm) (title "Sample") (placeholder Main

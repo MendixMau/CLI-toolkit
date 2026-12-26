@@ -29,6 +29,7 @@ MF Core.ACT_Settings_Save(Form: SettingsForm) [Administrator]
   Detail := $Detail + (if $Settings/RateMajor != $Form/RateMajor then 'Rate Major ' + toString($Settings/RateMajor) + ' to ' + toString($Form/RateMajor) + '; ' else '')
   Detail := $Detail + (if $Settings/RateMinor != $Form/RateMinor then 'Rate Minor ' + toString($Settings/RateMinor) + ' to ' + toString($Form/RateMinor) + '; ' else '')
   Detail := $Detail + (if $Settings/SecondApprovalThreshold != $Form/SecondApprovalThreshold then 'Second approval from ' + toString($Settings/SecondApprovalThreshold) + ' to ' + toString($Form/SecondApprovalThreshold) + '; ' else '')
+  Detail := if $Detail = '' then 'No difference' else substring($Detail,0,length($Detail) - 2)
   set Settings {LabBaseUrl=$Url; AutoSync=$Form/AutoSync; RateCritical=$Form/RateCritical; RateMajor=$Form/RateMajor; RateMinor=$Form/RateMinor; SecondApprovalThreshold=$Form/SecondApprovalThreshold; Revision=$Settings/Revision + 1} commit refresh
   call Core.SUB_Audit_Write(Kind=#RecordKind.Settings; RecordNumber=''; EventName='Changed'; OldState=''; NewState=''; Detail=$Detail)
   close
