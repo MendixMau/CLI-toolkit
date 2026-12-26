@@ -1,0 +1,36 @@
+{
+ "app": "SafePlate",
+ "modules": [
+  {
+   "name": "FoodSafety",
+   "entities": [
+    "District",
+    "Profile",
+    "Establishment",
+    "ContactLink",
+    "Conflict",
+    "ChecklistVersion",
+    "ChecklistQuestion",
+    "Holiday",
+    "Settings",
+    "AuditLine",
+    "AppState",
+    "Inspection",
+    "Answer",
+    "Sample",
+    "LabLogLine",
+    "LabEvent",
+    "CorrectiveAction",
+    "ExtensionRequest",
+    "Penalty",
+    "ExportFile"
+   ],
+   "brds": [
+    "F001",
+    "F002",
+    "F003",
+    "F004"
+   ]
+  }
+ ]
+}

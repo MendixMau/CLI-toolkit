@@ -1,0 +1,144 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>SafePlate blueprint</title><style>:root{
+  --sp-brand:#0b5c6b;--sp-brand-strong:#084853;--sp-brand-soft:#e3f0f2;--sp-on-brand:#ffffff;
+  --sp-ink:#16242f;--sp-ink-2:#4a5b68;--sp-line:#d5dde3;--sp-line-strong:#8496a3;--sp-surface:#ffffff;--sp-bg:#f4f6f8;
+  --color-neutral-bg:#e8edf1;--color-neutral-fg:#3c4d59;
+  --color-info-bg:#e1ecf8;--color-info-fg:#1d4f86;
+  --color-success-bg:#e0f2e6;--color-success-fg:#1c6238;
+  --color-warning-bg:#fdf0d5;--color-warning-fg:#7a4b00;
+  --color-danger-bg:#fbe4e2;--color-danger-fg:#9b1c1c;
+  --space-1:4px;--space-2:8px;--space-3:16px;--space-4:24px;--space-5:32px;--space-6:48px;
+  --font-size-1:13px;--font-size-2:15px;--font-size-3:17px;--font-size-4:21px;--font-size-5:27px;
+  --radius-1:6px;--radius-2:10px;--shadow-1:0 1px 2px rgba(22,36,47,.08);--shadow-2:0 12px 32px rgba(22,36,47,.2);
+  --font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;--motion:120ms ease-out;
+}body{font-family:var(--font-family);color:var(--sp-ink);background:var(--sp-bg);max-width:1100px;margin:0 auto;padding:24px;line-height:1.5}table{border-collapse:collapse;width:100%;background:#fff}td,th{border:1px solid var(--sp-line);padding:6px 10px;text-align:left}pre{background:#fff;border:1px solid var(--sp-line);padding:12px;overflow:auto}</style></head><body><p><b>Generated from blueprint.md — do not edit; regenerate after changing the markdown.</b> 2026-12-26</p><h1>SafePlate: architecture blueprint</h1>
+<p>One Mendix 11.18 app, one module <code>FoodSafety</code>, one external service (LabLink over HTTP). No Marketplace import beyond the blank app.</p>
+<h2>Layer diagram</h2>
+<pre class="mermaid">flowchart TD
+  subgraph UI
+    P1[Pages per role] --&gt; P2[Popup forms on form objects]
+  end
+  subgraph Logic[Microflows]
+    L1[ACT_ actions: lock, fresh read, check, write, audit]
+    L2[SUB_ shared: working days, score, amount, close]
+    L3[SE_ scheduled: 02:00 daily, 10 minutes laboratory]
+  end
+  subgraph Data
+    D1[(20 entities, row rules per role and conflict)]
+  end
+  LAB[LabLink REST]
+  P2 --&gt; L1 --&gt; L2 --&gt; D1
+  L3 --&gt; L2
+  L2 -. HTTP, 5 s limit .-&gt; LAB</pre>
+<h2>Wiring diagram</h2>
+<pre class="mermaid">flowchart LR
+  Start --&gt; Domain --&gt; Shared[Lock, dates, audit] --&gt; Establishments --&gt; Inspections --&gt; Samples --&gt; Approval --&gt; Actions --&gt; Penalties --&gt; Daily --&gt; Dashboard</pre>
+<p>Only one module, so there is no cross-module association. Build order is the arrow order.</p>
+<h2>Entity diagram</h2>
+<pre class="mermaid">erDiagram
+  Profile }o--|| District : Profile_District
+  Establishment }o--|| District : Establishment_District
+  ContactLink }o--|| Profile : ContactLink_Contact
+  ContactLink }o--|| Establishment : ContactLink_Establishment
+  Conflict }o--|| Profile : Conflict_User
+  Conflict }o--|| Establishment : Conflict_Establishment
+  ChecklistQuestion }o--|| ChecklistVersion : ChecklistQuestion_ChecklistVersion
+  Inspection }o--|| Establishment : Inspection_Establishment
+  Inspection }o--|| Profile : Inspection_Inspector
+  Inspection }o--|| ChecklistVersion : Inspection_ChecklistVersion
+  Inspection }o--|| Profile : Inspection_Approver
+  Answer }o--|| Inspection : Answer_Inspection
+  Answer }o--|| ChecklistQuestion : Answer_ChecklistQuestion
+  Sample }o--|| Inspection : Sample_Inspection
+  LabLogLine }o--|| Sample : LabLogLine_Sample
+  CorrectiveAction }o--|| Inspection : CorrectiveAction_Inspection
+  ExtensionRequest }o--|| CorrectiveAction : ExtensionRequest_CorrectiveAction
+  Penalty }o--|| Inspection : Penalty_Inspection
+  Penalty }o--|| Profile : Penalty_Proposer
+  Penalty }o--|| Profile : Penalty_FirstApprover
+  Penalty }o--|| Profile : Penalty_SecondApprover</pre>
+<table><tr><th>Entity</th><th>Why an entity</th></tr><tr><td>District</td><td>own life and referenced (SPEC.md section 3)</td></tr><tr><td>Profile</td><td>own life and referenced (SPEC.md section 3)</td></tr><tr><td>Establishment</td><td>own life and referenced (SPEC.md section 3)</td></tr><tr><td>ContactLink</td><td>own life and referenced (SPEC.md section 3)</td></tr><tr><td>Conflict</td><td>own life and referenced (SPEC.md section 3)</td></tr><tr><td>ChecklistVersion</td><td>own life and referenced (SPEC.md section 3)</td></tr><tr><td>ChecklistQuestion</td><td>own life and referenced (SPEC.md section 3)</td></tr><tr><td>Holiday</td><td>own life and referenced (SPEC.md section 3)</td></tr><tr><td>Settings</td><td>own life and referenced (SPEC.md section 3)</td></tr><tr><td>AuditLine</td><td>own life and referenced (SPEC.md section 3)</td></tr><tr><td>AppState</td><td>one row: the lock all changes take first, the counters for numbers, the last laboratory sequence</td></tr><tr><td>Inspection</td><td>own life and referenced (SPEC.md section 3)</td></tr><tr><td>Answer</td><td>own life and referenced (SPEC.md section 3)</td></tr><tr><td>Sample</td><td>own life and referenced (SPEC.md section 3)</td></tr><tr><td>LabLogLine</td><td>own life and referenced (SPEC.md section 3)</td></tr><tr><td>LabEvent</td><td>ids of laboratory events already received (BR-33)</td></tr><tr><td>CorrectiveAction</td><td>own life and referenced (SPEC.md section 3)</td></tr><tr><td>ExtensionRequest</td><td>own life and referenced (SPEC.md section 3)</td></tr><tr><td>Penalty</td><td>own life and referenced (SPEC.md section 3)</td></tr><tr><td>ExportFile</td><td>the CSV as a file the browser can download</td></tr></table>
+<p>States, severities, kinds and outcomes are enumerations: fixed values without data of their own.</p>
+<h2>State diagrams (status enumeration plus microflows, no native workflow)</h2>
+<pre class="mermaid">stateDiagram-v2
+  [*] --&gt; Planned : Planned by lead, daily run or app
+  Planned --&gt; Planned : Assigned, Rescheduled by lead
+  Planned --&gt; InProgress : Started by assigned inspector
+  InProgress --&gt; Submitted : Submitted by assigned inspector
+  Submitted --&gt; InProgress : Returned by lead
+  Submitted --&gt; Approved : Approved by lead
+  Approved --&gt; Closed : Closed by app
+  Planned --&gt; Cancelled : Cancelled by lead
+  InProgress --&gt; Cancelled : Cancelled by lead
+  Submitted --&gt; Cancelled : Cancelled by lead</pre>
+<pre class="mermaid">stateDiagram-v2
+  [*] --&gt; New : Taken
+  New --&gt; Sent : 200 or 202
+  New --&gt; Retry : technical failure
+  New --&gt; Rejected : other 4xx
+  Retry --&gt; Sent : synchronisation
+  Retry --&gt; Failed : 4th failure
+  Retry --&gt; Rejected : other 4xx
+  Failed --&gt; Sent : handed in again
+  Rejected --&gt; Sent : handed in again, new id
+  Sent --&gt; Completed : result
+  Retry --&gt; Completed : result
+  Failed --&gt; Completed : result
+  New --&gt; Cancelled : reason
+  Retry --&gt; Cancelled : reason
+  Failed --&gt; Cancelled : reason
+  Rejected --&gt; Cancelled : reason</pre>
+<pre class="mermaid">stateDiagram-v2
+  [*] --&gt; Open : approval
+  Open --&gt; Overdue : daily run
+  Open --&gt; Reported : contact
+  Overdue --&gt; Reported : contact
+  Reported --&gt; Verified : inspector or lead
+  Reported --&gt; Open : rejected, in time
+  Reported --&gt; Overdue : rejected, too late</pre>
+<pre class="mermaid">stateDiagram-v2
+  [*] --&gt; Draft : legal officer
+  Draft --&gt; Proposed : creator
+  Draft --&gt; Cancelled : creator
+  Proposed --&gt; Draft : withdrawn or returned
+  Proposed --&gt; Approved : other officer, below threshold
+  Proposed --&gt; AwaitingSecond : other officer, threshold or more
+  AwaitingSecond --&gt; Approved : lead who did not approve the inspection
+  AwaitingSecond --&gt; Draft : withdrawn or returned
+  Approved --&gt; Late : daily run
+  Approved --&gt; Settled : legal officer
+  Late --&gt; Settled : legal officer</pre>
+<p>Why no native workflow: every step is one person pressing one button on one record, the specification gives closed state tables, and the audit line must carry its own event words.</p>
+<h2>Cross-persona journeys</h2>
+<pre class="mermaid">sequenceDiagram
+  participant Lead as Team lead
+  participant Insp as Inspector
+  participant Lab as LabLink
+  participant Biz as Business contact
+  participant Legal as Legal officer
+  Lead-&gt;&gt;Insp: plan and assign
+  Insp-&gt;&gt;Lab: hand in sample
+  Lab--&gt;&gt;Insp: result at synchronisation
+  Insp-&gt;&gt;Lead: submit
+  Lead-&gt;&gt;Biz: approve, actions with deadlines
+  Biz-&gt;&gt;Insp: report done
+  Insp-&gt;&gt;Insp: verify, inspection closes
+  Legal-&gt;&gt;Legal: propose penalty when overdue, other officer approves
+  Legal-&gt;&gt;Lead: second approval from the threshold</pre>
+<table><tr><th>Journey id</th><th>Name</th><th>Personas involved</th><th>Modules touched</th></tr><tr><td>J-01</td><td>Plan, inspect, submit, approve</td><td>Team lead, Inspector</td><td>FoodSafety</td></tr><tr><td>J-02</td><td>Sample to result, with every laboratory failure</td><td>Inspector, Administrator</td><td>FoodSafety</td></tr><tr><td>J-03</td><td>Report, verify, close</td><td>Business contact, Inspector</td><td>FoodSafety</td></tr><tr><td>J-04</td><td>Extension asked and decided</td><td>Business contact, Team lead</td><td>FoodSafety</td></tr><tr><td>J-05</td><td>Penalty proposed, approved twice, settled</td><td>Legal officers, Team lead</td><td>FoodSafety</td></tr><tr><td>J-06</td><td>Conflict declared and ended</td><td>Inspector, Administrator</td><td>FoodSafety</td></tr><tr><td>J-07</td><td>Daily run, dashboard, export, audit</td><td>Administrator, Auditor</td><td>FoodSafety</td></tr></table>
+<h2>Decisions that shape the build</h2>
+<p>1. <b>One lock.</b> Every change first updates the one <code>AppState</code> row in the database and so waits for any other change. It holds over two runtime nodes, gives numbers without gaps and makes BR-51 true in one place. No HTTP call runs while the lock is held.</p>
+<p>2. <b>A hand-in is three steps:</b> mark the sample busy and fix its request id (commit), call the laboratory (at most 5 seconds, no lock), lock again and record the outcome.</p>
+<p>3. <b>No client writes on stored data.</b> Forms work on form objects; the acting user is always the signed-in user.</p>
+<p>4. <b>Row rules in entity access</b>, so lists, searches, counts, exports and addresses follow BR-03 and BR-06 by themselves.</p>
+<p>5. <b>Dates are UTC</b> (attributes not localised); a calendar date is stored as 00:00 UTC.</p>
+<p>6. <b>Demo users</b> are created at the first start from a constant that only the start script fills from <code>DEMO_PW</code>.</p>
+<h2>Security and role model</h2>
+<p>Inspector, TeamLead, LegalOfficer, Contact, Auditor, Administrator (one module role per user role). No anonymous access. A user has one role.</p>
+<table><tr><th>Entity</th><th>Who reads which rows</th></tr><tr><td>District</td><td>all roles read Name</td></tr><tr><td>Profile</td><td>every internal role reads name and full name; a contact only the own profile</td></tr><tr><td>Establishment</td><td>Lead, Inspector own district (Inspector and Lead also conflicts stay visible); Legal, Auditor, Administrator all; Contact linked</td></tr><tr><td>ContactLink</td><td>Lead own district; Administrator, Auditor all; Contact own</td></tr><tr><td>Conflict</td><td>own rows for Inspector, Lead, Legal; Administrator, Auditor all</td></tr><tr><td>ChecklistVersion</td><td>Administrator, Auditor all; others through an inspection they see</td></tr><tr><td>ChecklistQuestion</td><td>as ChecklistVersion</td></tr><tr><td>Holiday</td><td>all internal roles read</td></tr><tr><td>Settings</td><td>Administrator, Auditor read</td></tr><tr><td>AuditLine</td><td>Auditor all; Administrator without inspection, sample, action, request, penalty lines</td></tr><tr><td>AppState</td><td>nobody</td></tr><tr><td>Inspection</td><td>BR-03 per role and never with an active conflict (BR-06); Contact without approver, reasons</td></tr><tr><td>Answer</td><td>as Inspection; Contact only Non-compliant</td></tr><tr><td>Sample</td><td>as Inspection; not Contact</td></tr><tr><td>LabLogLine</td><td>Administrator, Auditor all; others lines of samples they see</td></tr><tr><td>LabEvent</td><td>nobody</td></tr><tr><td>CorrectiveAction</td><td>as Inspection (Approved and Closed)</td></tr><tr><td>ExtensionRequest</td><td>as CorrectiveAction</td></tr><tr><td>Penalty</td><td>Legal all, Lead own district, Auditor all, Contact Approved, Late, Settled with limited members; never with an active conflict</td></tr><tr><td>ExportFile</td><td>only the user who made it</td></tr></table>
+<h2>Volumes and other quality needs</h2>
+<p>Hundreds of establishments, thousands of inspections, tens of thousands of audit lines, tens of users at the same time (assumed). Lists page by 20 on the database, with an index on every filter and sort attribute. Laboratory answer limit 5 seconds, outcome on screen within 10 (BR-29).</p>
+<h2>Integration contract: LabLink</h2>
+<table><tr><th>Call</th><th>Time limit</th><th>Outcome</th></tr><tr><td>POST /samples</td><td>5 s in total</td><td>200, 202 Sent; other 4xx Rejected; everything else technical failure</td></tr><tr><td>GET /results?since=n</td><td>5 s in total</td><td>200 with readable JSON Accepted; everything else technical failure, nothing recorded</td></tr></table>
+<p>No authentication. The base URL is the setting. Test double: the supplied mock.</p><h1>Fit-gap</h1>
+<p>Marketplace review: every capability looked up in <code>marketplace-catalogue.md</code> on 2026-12-26.</p>
+<table><tr><th>Source capability</th><th>Mendix approach</th><th>Verdict</th><th>Open issue?</th></tr><tr><td>Rows per role and conflict of interest</td><td>Entity access with XPath</td><td><b>Native</b></td><td>-</td></tr><tr><td>Edit forms that keep typed values</td><td>Non-persistent form objects, popup pages</td><td><b>Native</b></td><td>-</td></tr><tr><td>Lists with search and filters</td><td><code>Data Grid 2</code> (in the blank app)</td><td><b>Native</b></td><td>-</td></tr><tr><td>State tables</td><td>Status enumerations and microflows</td><td><b>Build</b></td><td>no workflow engine needed, see blueprint</td></tr><tr><td>Laboratory link</td><td>Java action with a hard 5 s total limit, JSON read in Java</td><td><b>Build</b></td><td>Marketplace: none listed for this contract. The Mendix CLI has no form for import mappings</td></tr><tr><td>Release the lock before the HTTP call</td><td>Java action that commits and starts a new transaction</td><td><b>Build</b></td><td>Marketplace: Community Commons not used because one 5-line action is needed and nothing may be downloaded by hand</td></tr><tr><td>CSV export</td><td>Microflow builds the text, Java action stores it as UTF-8 file</td><td><b>Build</b></td><td>Marketplace: Excel Exporter not used because BR-46 fixes a CSV format</td></tr><tr><td>Dashboard figures</td><td>Microflow data source, tiles and tables</td><td><b>Native</b></td><td>Marketplace: Charts not used because BR-45 asks for figures, not charts</td></tr><tr><td>Daily and 10-minute runs</td><td>Scheduled events</td><td><b>Native</b></td><td>-</td></tr><tr><td>Demo users</td><td>After-startup microflow, password from a constant</td><td><b>Build</b></td><td>no password in the model</td></tr><tr><td>Audit trail</td><td>Microflow SUB_Audit_Write, entity without write access</td><td><b>Build</b></td><td>the event words are fixed by BR-48</td></tr></table></body></html>

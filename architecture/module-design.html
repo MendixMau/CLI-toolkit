@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>SafePlate module design</title><style>:root{
+  --sp-brand:#0b5c6b;--sp-brand-strong:#084853;--sp-brand-soft:#e3f0f2;--sp-on-brand:#ffffff;
+  --sp-ink:#16242f;--sp-ink-2:#4a5b68;--sp-line:#d5dde3;--sp-line-strong:#8496a3;--sp-surface:#ffffff;--sp-bg:#f4f6f8;
+  --color-neutral-bg:#e8edf1;--color-neutral-fg:#3c4d59;
+  --color-info-bg:#e1ecf8;--color-info-fg:#1d4f86;
+  --color-success-bg:#e0f2e6;--color-success-fg:#1c6238;
+  --color-warning-bg:#fdf0d5;--color-warning-fg:#7a4b00;
+  --color-danger-bg:#fbe4e2;--color-danger-fg:#9b1c1c;
+  --space-1:4px;--space-2:8px;--space-3:16px;--space-4:24px;--space-5:32px;--space-6:48px;
+  --font-size-1:13px;--font-size-2:15px;--font-size-3:17px;--font-size-4:21px;--font-size-5:27px;
+  --radius-1:6px;--radius-2:10px;--shadow-1:0 1px 2px rgba(22,36,47,.08);--shadow-2:0 12px 32px rgba(22,36,47,.2);
+  --font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;--motion:120ms ease-out;
+}body{font-family:var(--font-family);color:var(--sp-ink);background:var(--sp-bg);max-width:1100px;margin:0 auto;padding:24px;line-height:1.5}table{border-collapse:collapse;width:100%;background:#fff}td,th{border:1px solid var(--sp-line);padding:6px 10px;text-align:left}pre{background:#fff;border:1px solid var(--sp-line);padding:12px;overflow:auto}</style></head><body><h1>Module design</h1>
+<table><tr><th>Module</th><th>Mission</th><th>Roles and journeys</th><th>Entities</th><th>Depends on</th><th>Criterion cleared</th></tr><tr><td>FoodSafety</td><td>The whole chain from planning to closing</td><td>all six roles, J-01 to J-07</td><td>20, listed in the blueprint</td><td>Atlas_Core, System</td><td>the one default module</td></tr></table>
+<p><b>Rejected split 1:</b> a separate Penalties module. It would hold one entity, and closing an inspection would need a microflow only to cross the border.</p>
+<p><b>Rejected split 2:</b> a portal module for business contacts (criterion 4). Contacts read the same inspections, actions and penalties; that is an access rule per role, not a second access domain, and a copy of the data would need syncing.</p>
+<p><b>Under-split signal checked:</b> 17 entities of the specification plus 3 technical ones is at the upper end of 15 to 20. Folders per subject keep it readable: Establishments, Checklist, Inspections, Laboratory, Actions, Penalties, Operations, Administration, Shared.</p>
+<p>No driver known for a split by owner, reuse or release.</p></body></html>

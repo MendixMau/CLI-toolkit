@@ -174,6 +174,110 @@
       ],
       "basis": "Applies to the whole app or the way of working",
       "fingerprint": "Missing dependency policy: LabLink runs as the supplied mock; the app must work "
+    },
+    {
+      "id": "D3-01",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "App structure"
+        }
+      ],
+      "basis": "Applies to the whole app or the way of working",
+      "fingerprint": "✋ Module boundaries: one module FoodSafety with folders per subject"
+    },
+    {
+      "id": "D3-02",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "App structure"
+        }
+      ],
+      "basis": "Applies to the whole app or the way of working",
+      "fingerprint": "✋ One Mendix app"
+    },
+    {
+      "id": "D3-03",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "Hosting and operations"
+        }
+      ],
+      "basis": "Applies to the whole app or the way of working",
+      "fingerprint": "✋ Fit-gap: nothing imported from the Marketplace; Java only for the laboratory c"
+    },
+    {
+      "id": "D3-04",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "Security"
+        }
+      ],
+      "basis": "Applies to the whole app or the way of working",
+      "fingerprint": "✋ Role model: six user roles, one module role each, no anonymous access; row rul"
+    },
+    {
+      "id": "D3-05",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "Hosting and operations"
+        }
+      ],
+      "basis": "Applies to the whole app or the way of working",
+      "fingerprint": "✋ Volumes: hundreds of establishments, thousands of inspections, tens of users"
+    },
+    {
+      "id": "D3-06",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "Hosting and operations"
+        }
+      ],
+      "basis": "Applies to the whole app or the way of working",
+      "fingerprint": "✋ Integration: LabLink over plain HTTP at the base URL of the settings, test dou"
+    },
+    {
+      "id": "D3-07",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "Look and feel"
+        }
+      ],
+      "basis": "Applies to the whole app or the way of working",
+      "fingerprint": "✋ Branding and design direction: calm enterprise from sources/README.md with own"
+    },
+    {
+      "id": "D3-08",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "Security"
+        }
+      ],
+      "basis": "Applies to the whole app or the way of working",
+      "fingerprint": "✋ Navigation: top bar with one menu per role, menu button on a phone"
     }
   ]
 }

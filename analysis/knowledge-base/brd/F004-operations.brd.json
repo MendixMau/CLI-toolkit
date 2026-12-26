@@ -33,6 +33,9 @@
    "screens": [
     "Dashboard"
    ],
+   "routes": [
+    "#/dashboard"
+   ],
    "openQuestions": [
     "Q9"
    ]
@@ -58,6 +61,9 @@
    "screens": [
     "Daily_Run"
    ],
+   "routes": [
+    "#/daily-run"
+   ],
    "openQuestions": []
   },
   {
@@ -80,6 +86,9 @@
    ],
    "screens": [
     "Export_Csv"
+   ],
+   "routes": [
+    "#/export-csv"
    ],
    "openQuestions": []
   }
@@ -143,42 +152,50 @@
  "businessRules": [
   {
    "id": "BR-40",
-   "text": "Running it. Daily processing runs by itself every day at 02:00 UTC with the current date. A run that was missed because the app was not running is not made up. An administrator can also choose Run daily processing at any time and give a processing date: today (filled in at first) or a date up to 60 calendar days later. BR-41 to BR-43 then take the processing date as \"today\"; nothing else in the app does. Afterwards the administrator sees how many actions became overdue, how many extension requests lapsed, how many penalties became late and how many inspections were planned. Running again with the same date changes nothing more.",
+   "title": "Running it",
+   "description": "Running it. Daily processing runs by itself every day at 02:00 UTC with the current date. A run that was missed because the app was not running is not made up. An administrator can also choose Run daily processing at any time and give a processing date: today (filled in at first) or a date up to 60 calendar days later. BR-41 to BR-43 then take the processing date as \"today\"; nothing else in the app does. Afterwards the administrator sees how many actions became overdue, how many extension requests lapsed, how many penalties became late and how many inspections were planned. Running again with the same date changes nothing more.",
    "sourceRef": "sources/SPEC.md#L240"
   },
   {
    "id": "BR-41",
-   "text": "Overdue actions. Every Open action with a deadline before the processing date becomes Overdue. A Pending extension request for it becomes Lapsed.",
+   "title": "Overdue actions",
+   "description": "Overdue actions. Every Open action with a deadline before the processing date becomes Overdue. A Pending extension request for it becomes Lapsed.",
    "sourceRef": "sources/SPEC.md#L242"
   },
   {
    "id": "BR-42",
-   "text": "Late penalties. Every Approved penalty with a due date before the processing date becomes Late: late surcharge = 10% of the amount, rounded to whole EUR; amount due = amount + surcharge. This happens once.",
+   "title": "Late penalties",
+   "description": "Late penalties. Every Approved penalty with a due date before the processing date becomes Late: late surcharge = 10% of the amount, rounded to whole EUR; amount due = amount + surcharge. This happens once.",
    "sourceRef": "sources/SPEC.md#L244"
   },
   {
    "id": "BR-43",
-   "text": "Planning ahead. For every establishment whose next due date is not later than 14 calendar days after the processing date and that has no inspection in state Planned, In progress or Submitted, the app plans a Routine inspection without inspector. Planned date: the next due date or, if that is earlier than the processing date, the processing date; moved to a working day.",
+   "title": "Planning ahead",
+   "description": "Planning ahead. For every establishment whose next due date is not later than 14 calendar days after the processing date and that has no inspection in state Planned, In progress or Submitted, the app plans a Routine inspection without inspector. Planned date: the next due date or, if that is earlier than the processing date, the processing date; moved to a working day.",
    "sourceRef": "sources/SPEC.md#L246"
   },
   {
    "id": "BR-44",
-   "text": "Who. The dashboard and the CSV export are for team leads (rows of BR-03 and BR-06) and auditors (all rows). Auditors can filter the dashboard by district.",
+   "title": "Who",
+   "description": "Who. The dashboard and the CSV export are for team leads (rows of BR-03 and BR-06) and auditors (all rows). Auditors can filter the dashboard by district.",
    "sourceRef": "sources/SPEC.md#L250"
   },
   {
    "id": "BR-45",
-   "text": "Dashboard figures, always calculated from the current data: a. number of inspections per state; b. number of actions in state Overdue; c. average final score of the inspections in state Approved or Closed with an approval date in the last 90 days (today − 90 included), rounded to one decimal; a dash if there are none; d. number of establishments per current rating A, B, C, D and not rated; e. number of establishments whose next due date is before today; f. number of samples in state Sent that were handed in more than 5 calendar days ago (by date); g. total amount due of the penalties in state Approved or Late. For a lead with an active conflict, the establishment of that conflict does not count in any figure.",
+   "title": "Dashboard figures, always calculated from the current data: a",
+   "description": "Dashboard figures, always calculated from the current data: a. number of inspections per state; b. number of actions in state Overdue; c. average final score of the inspections in state Approved or Closed with an approval date in the last 90 days (today − 90 included), rounded to one decimal; a dash if there are none; d. number of establishments per current rating A, B, C, D and not rated; e. number of establishments whose next due date is before today; f. number of samples in state Sent that were handed in more than 5 calendar days ago (by date); g. total amount due of the penalties in state Approved or Late. For a lead with an active conflict, the establishment of that conflict does not count in any figure.",
    "sourceRef": "sources/SPEC.md#L252"
   },
   {
    "id": "BR-46",
-   "text": "CSV export of inspections, with an optional range of planned dates (from and to included, each may be empty). UTF-8, comma as separator, one header line, then one line for each inspection, sorted by number. Exactly these columns: `inspection_number,establishment_code,establishment_name,district,type,state,planned_date,inspection_date,inspector,final_score,rating,critical_count,overdue_actions` Dates as `2026-03-01`; final score with one decimal and a decimal point; inspector is the user name; critical_count is the number of Non-compliant answers to Critical questions plus the number of samples with result FAIL; overdue_actions is the number of actions in state Overdue; what does not exist (yet) is empty, the two counts are then 0. Score and rating are empty until the inspection has been submitted.",
+   "title": "CSV export of inspections, with an optional range of planned dates (from and to ",
+   "description": "CSV export of inspections, with an optional range of planned dates (from and to included, each may be empty). UTF-8, comma as separator, one header line, then one line for each inspection, sorted by number. Exactly these columns: `inspection_number,establishment_code,establishment_name,district,type,state,planned_date,inspection_date,inspector,final_score,rating,critical_count,overdue_actions` Dates as `2026-03-01`; final score with one decimal and a decimal point; inspector is the user name; critical_count is the number of Non-compliant answers to Critical questions plus the number of samples with result FAIL; overdue_actions is the number of actions in state Overdue; what does not exist (yet) is empty, the two counts are then 0. Score and rating are empty until the inspection has been submitted.",
    "sourceRef": "sources/SPEC.md#L262"
   },
   {
    "id": "BR-47",
-   "text": "CSV safety. A value that contains a comma, a double quote or a line break stands in double quotes, with inner double quotes doubled. It is also fine to quote every value. A text that starts with `=`, `+`, `-` or `@` gets a single quote (`'`) in front of it.",
+   "title": "CSV safety",
+   "description": "CSV safety. A value that contains a comma, a double quote or a line break stands in double quotes, with inner double quotes doubled. It is also fine to quote every value. A text that starts with `=`, `+`, `-` or `@` gets a single quote (`'`) in front of it.",
    "sourceRef": "sources/SPEC.md#L268"
   }
  ],
@@ -216,5 +233,6 @@
   "SPEC.md",
   "README.md"
  ],
- "provenance": "documents"
+ "provenance": "documents",
+ "enumerations": []
 }

@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ask for more time</title><link rel="stylesheet" href="../ds.css"></head>
+<body class="sp-app" data-route="extension-new" data-mx-page="FoodSafety.Extension_New">
+<div class="wf-contract"><p>Page parameter: FoodSafety.ActionForm (form object)</p><p>Reached from: button of Action_Detail</p><p>Drawn as role: Business contact</p></div>
+
+<main class="sp-dialog"><h1>Ask for more time</h1><p class="sp-sub">A-0003, deadline 30 Dec 2026. You can ask once.</p><label class="sp-field"><span>New deadline *</span><input value="7 Jan 2027"><small>A working day, at most 10 working days after 30 Dec 2026</small></label><label class="sp-field"><span>Reason *</span><textarea>Supplier delivers late</textarea></label><div class="sp-actions"><button type="button" class="sp-btn sp-btn--primary" data-bind="send-request">Send request</button><a class="sp-btn" data-bind="cancel" href="#/action-detail">Cancel</a></div></main>
+<div class="wf-state" data-state="error"><span class="sp-error">The new deadline must be a working day.</span></div>
+<table class="bind"><tr><th>Source field / element</th><th>Mendix widget</th><th>Datasource</th><th>Required</th><th>Read-only</th><th>Conditional</th></tr><tr id="extension-new-new-deadline" data-row="new-deadline"><td>New deadline</td><td>Date picker</td><td>attribute</td><td>Yes</td><td>No</td><td></td></tr><tr id="extension-new-reason" data-row="reason"><td>Reason</td><td>Text area</td><td>attribute</td><td>Yes</td><td>No</td><td></td></tr><tr id="extension-new-send-request" data-row="send-request"><td>Send request</td><td>Button</td><td>ACT_Extension_Request</td><td></td><td></td><td></td></tr><tr id="extension-new-cancel" data-row="cancel"><td>Cancel</td><td>Button</td><td>show page Action_Detail</td><td></td><td></td><td></td></tr></table>
+</body></html>

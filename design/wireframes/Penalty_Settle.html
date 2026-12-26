@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Settle penalty</title><link rel="stylesheet" href="../ds.css"></head>
+<body class="sp-app" data-route="penalty-settle" data-mx-page="FoodSafety.Penalty_Settle">
+<div class="wf-contract"><p>Page parameter: FoodSafety.PenaltyForm (form object)</p><p>Reached from: button of Penalty_Detail</p><p>Drawn as role: Legal officer</p></div>
+
+<main class="sp-dialog"><h1>Settle penalty</h1><p class="sp-sub">P-0003, amount due EUR 2,437</p><label class="sp-field"><span>Settled on *</span><input value="26 Dec 2026"></label><div class="sp-actions"><button type="button" class="sp-btn sp-btn--primary" data-bind="settle">Settle</button><a class="sp-btn" data-bind="cancel" href="#/penalty-detail">Cancel</a></div></main>
+<div class="wf-state" data-state="error"><span class="sp-error">The date cannot lie before the final approval date.</span></div>
+<table class="bind"><tr><th>Source field / element</th><th>Mendix widget</th><th>Datasource</th><th>Required</th><th>Read-only</th><th>Conditional</th></tr><tr id="penalty-settle-settled-on" data-row="settled-on"><td>Settled on</td><td>Date picker</td><td>attribute</td><td>Yes</td><td>No</td><td></td></tr><tr id="penalty-settle-settle" data-row="settle"><td>Settle</td><td>Button</td><td>ACT_Penalty_Settle</td><td></td><td></td><td></td></tr><tr id="penalty-settle-cancel" data-row="cancel"><td>Cancel</td><td>Button</td><td>show page Penalty_Detail</td><td></td><td></td><td></td></tr></table>
+</body></html>

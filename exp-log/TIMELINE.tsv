@@ -1,3 +1,5 @@
 start	end	step	note
 2026-12-26T21:02:30Z	2026-12-26T21:03:27Z	install	toolkit at pinned commit; doctor --install: JDK 25, CLI 0.9.0-beta; init-project --blank SafePlate; MxBuild 11.18.0
 2026-12-26T21:03:20Z	2026-12-26T21:08:33Z	stages P-2	intake, triage, source ledger 4/4, KB, 4 BRDs (25 UC, 52 rules, 88 acceptance criteria), process map pass 1; gates P 0 1 2
+2026-12-26T21:09:00Z	2026-12-26T21:18:50Z	stage 3	blueprint, fit-gap, 37 wireframes, clickable prototype, interaction model, process map
+2026-12-26T21:12:50Z	2026-12-26T21:18:50Z	stage 3 prototype look	independent look twice: 5 P1 8 P2 5 P3, after fixes 0 P1 2 P2 9 P3; rest carried to build rows

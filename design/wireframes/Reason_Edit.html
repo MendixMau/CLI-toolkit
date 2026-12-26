@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Return the inspection</title><link rel="stylesheet" href="../ds.css"></head>
+<body class="sp-app" data-route="reason-edit" data-mx-page="FoodSafety.Reason_Edit">
+<div class="wf-contract"><p>Page parameter: FoodSafety.ReasonForm (form object)</p><p>Reached from: every button that needs a reason: return, cancel, reject, refuse, withdraw, end</p><p>Drawn as role: Team lead</p></div>
+
+<main class="sp-dialog"><h1>Return the inspection</h1><p class="sp-sub">I-0007 Sunny Days Nursery Kitchen</p><label class="sp-field"><span>Reason *</span><textarea>Remark at Q3 is not clear</textarea></label><div class="sp-actions"><button type="button" class="sp-btn sp-btn--primary" data-bind="return">Return</button><a class="sp-btn" data-bind="cancel" href="#/inspection-detail">Cancel</a></div></main>
+<div class="wf-state" data-state="error"><span class="sp-error">Give a reason.</span></div>
+<table class="bind"><tr><th>Source field / element</th><th>Mendix widget</th><th>Datasource</th><th>Required</th><th>Read-only</th><th>Conditional</th></tr><tr id="reason-edit-reason" data-row="reason"><td>Reason</td><td>Text area</td><td>attribute</td><td>Yes</td><td>No</td><td></td></tr><tr id="reason-edit-return" data-row="return"><td>Return</td><td>Button</td><td>ACT_Reason_Submit</td><td></td><td></td><td></td></tr><tr id="reason-edit-cancel" data-row="cancel"><td>Cancel</td><td>Button</td><td>show page Inspection_Detail</td><td></td><td></td><td></td></tr></table>
+</body></html>

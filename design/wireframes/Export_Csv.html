@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Export inspections</title><link rel="stylesheet" href="../ds.css"></head>
+<body class="sp-app" data-route="export-csv" data-mx-page="FoodSafety.Export_Csv">
+<div class="wf-contract"><p>Page parameter: FoodSafety.ExportForm (form object)</p><p>Reached from: button of Dashboard and Inspection_Overview</p><p>Drawn as role: Auditor</p></div>
+
+<main class="sp-dialog"><h1>Export inspections</h1><p class="sp-sub">Leave a date empty for no limit.</p><label class="sp-field"><span>Planned from</span><input value=""></label><label class="sp-field"><span>Planned to</span><input value=""></label><div class="sp-actions"><button type="button" class="sp-btn sp-btn--primary" data-bind="export-csv">Export CSV</button><a class="sp-btn" data-bind="cancel" href="#/dashboard">Cancel</a></div></main>
+
+<table class="bind"><tr><th>Source field / element</th><th>Mendix widget</th><th>Datasource</th><th>Required</th><th>Read-only</th><th>Conditional</th></tr><tr id="export-csv-planned-from" data-row="planned-from"><td>Planned from</td><td>Date picker</td><td>attribute</td><td>No</td><td>No</td><td></td></tr><tr id="export-csv-planned-to" data-row="planned-to"><td>Planned to</td><td>Date picker</td><td>attribute</td><td>No</td><td>No</td><td></td></tr><tr id="export-csv-export-csv" data-row="export-csv"><td>Export CSV</td><td>Button</td><td>ACT_Export_Csv</td><td></td><td></td><td></td></tr><tr id="export-csv-cancel" data-row="cancel"><td>Cancel</td><td>Button</td><td>show page Dashboard</td><td></td><td></td><td></td></tr></table>
+</body></html>

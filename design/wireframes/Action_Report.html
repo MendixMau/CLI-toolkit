@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Report as done</title><link rel="stylesheet" href="../ds.css"></head>
+<body class="sp-app" data-route="action-report" data-mx-page="FoodSafety.Action_Report">
+<div class="wf-contract"><p>Page parameter: FoodSafety.ActionForm (form object)</p><p>Reached from: button of Action_Detail</p><p>Drawn as role: Business contact</p></div>
+
+<main class="sp-dialog"><h1>Report as done</h1><p class="sp-sub">A-0003 Work surfaces are clean</p><label class="sp-field"><span>What did you do? *</span><textarea>Work surfaces replaced and cleaned</textarea></label><div class="sp-actions"><button type="button" class="sp-btn sp-btn--primary" data-bind="report-as-done">Report as done</button><a class="sp-btn" data-bind="cancel" href="#/action-detail">Cancel</a></div></main>
+<div class="wf-state" data-state="error"><span class="sp-error">Write what you did.</span></div>
+<table class="bind"><tr><th>Source field / element</th><th>Mendix widget</th><th>Datasource</th><th>Required</th><th>Read-only</th><th>Conditional</th></tr><tr id="action-report-what-did-you-do" data-row="what-did-you-do"><td>What did you do?</td><td>Text area</td><td>attribute</td><td>Yes</td><td>No</td><td></td></tr><tr id="action-report-report-as-done" data-row="report-as-done"><td>Report as done</td><td>Button</td><td>ACT_Action_Report</td><td></td><td></td><td></td></tr><tr id="action-report-cancel" data-row="cancel"><td>Cancel</td><td>Button</td><td>show page Action_Detail</td><td></td><td></td><td></td></tr></table>
+</body></html>

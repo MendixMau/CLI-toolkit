@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Add contact link</title><link rel="stylesheet" href="../ds.css"></head>
+<body class="sp-app" data-route="contactlink-new" data-mx-page="FoodSafety.ContactLink_New">
+<div class="wf-contract"><p>Page parameter: FoodSafety.LinkForm (form object)</p><p>Reached from: button of ContactLink_Overview</p><p>Drawn as role: Administrator</p></div>
+
+<main class="sp-dialog"><h1>Add contact link</h1><label class="sp-field"><span>Contact *</span><select><option>Quinn Abara</option></select></label><label class="sp-field"><span>Establishment *</span><select><option>E-005 Station Kiosk</option></select></label><div class="sp-actions"><button type="button" class="sp-btn sp-btn--primary" data-bind="save">Save</button><a class="sp-btn" data-bind="cancel" href="#/contactlink-overview">Cancel</a></div></main>
+<div class="wf-state" data-state="error"><span class="sp-error">This contact is already linked to this establishment.</span></div>
+<table class="bind"><tr><th>Source field / element</th><th>Mendix widget</th><th>Datasource</th><th>Required</th><th>Read-only</th><th>Conditional</th></tr><tr id="contactlink-new-contact" data-row="contact"><td>Contact</td><td>Combo box</td><td>attribute</td><td>Yes</td><td>No</td><td></td></tr><tr id="contactlink-new-establishment" data-row="establishment"><td>Establishment</td><td>Combo box</td><td>attribute</td><td>Yes</td><td>No</td><td></td></tr><tr id="contactlink-new-save" data-row="save"><td>Save</td><td>Button</td><td>ACT_ContactLink_Save</td><td></td><td></td><td></td></tr><tr id="contactlink-new-cancel" data-row="cancel"><td>Cancel</td><td>Button</td><td>show page ContactLink_Overview</td><td></td><td></td><td></td></tr></table>
+</body></html>

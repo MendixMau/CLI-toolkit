@@ -33,6 +33,10 @@
     "Inspection_Overview",
     "Inspection_Plan"
    ],
+   "routes": [
+    "#/inspection-overview",
+    "#/inspection-plan"
+   ],
    "openQuestions": [
     "Q6"
    ]
@@ -59,6 +63,11 @@
     "Inspection_Plan",
     "Reason_Edit"
    ],
+   "routes": [
+    "#/inspection-detail",
+    "#/inspection-plan",
+    "#/reason-edit"
+   ],
    "openQuestions": []
   },
   {
@@ -80,6 +89,9 @@
    ],
    "screens": [
     "Inspection_Detail"
+   ],
+   "routes": [
+    "#/inspection-detail"
    ],
    "openQuestions": []
   },
@@ -104,6 +116,10 @@
    "screens": [
     "Sample_Edit",
     "Sample_Detail"
+   ],
+   "routes": [
+    "#/sample-edit",
+    "#/sample-detail"
    ],
    "openQuestions": [
     "Q4",
@@ -139,6 +155,11 @@
     "LabLog_Overview",
     "Sync_Result"
    ],
+   "routes": [
+    "#/sample-detail",
+    "#/lablog-overview",
+    "#/sync-result"
+   ],
    "openQuestions": []
   },
   {
@@ -160,6 +181,9 @@
    ],
    "screens": [
     "Inspection_Detail"
+   ],
+   "routes": [
+    "#/inspection-detail"
    ],
    "openQuestions": []
   },
@@ -187,6 +211,10 @@
    "screens": [
     "Inspection_Detail",
     "Reason_Edit"
+   ],
+   "routes": [
+    "#/inspection-detail",
+    "#/reason-edit"
    ],
    "openQuestions": []
   }
@@ -634,102 +662,122 @@
  "businessRules": [
   {
    "id": "BR-10",
-   "text": "One open inspection. An establishment has at most one inspection in state Planned, In progress or Submitted. Another one is refused.",
+   "title": "One open inspection",
+   "description": "One open inspection. An establishment has at most one inspection in state Planned, In progress or Submitted. Another one is refused.",
    "sourceRef": "sources/SPEC.md#L144"
   },
   {
    "id": "BR-11",
-   "text": "Planned date. When a lead plans or reschedules, the planned date must be a working day (or today, whatever day it is), not before today and not more than 60 calendar days after today. A lead always plans type Routine; type Follow-up is only made by the app.",
+   "title": "Planned date",
+   "description": "Planned date. When a lead plans or reschedules, the planned date must be a working day (or today, whatever day it is), not before today and not more than 60 calendar days after today. A lead always plans type Routine; type Follow-up is only made by the app.",
    "sourceRef": "sources/SPEC.md#L146"
   },
   {
    "id": "BR-12",
-   "text": "Who can be assigned. An inspector can be assigned, when planning or later, only if all of this holds: a. the inspector belongs to the district of the establishment; b. the inspector has no active conflict with it; c. rotation: the last two inspections of the establishment in state Approved or Closed (by inspection date) were not both done by this inspector; d. workload: with this one, the inspector has at most three inspections in state Planned or In progress with the same planned date. Rescheduling an inspection with an inspector checks (d) again for the new date. An inspection may be planned without an inspector.",
+   "title": "Who can be assigned",
+   "description": "Who can be assigned. An inspector can be assigned, when planning or later, only if all of this holds: a. the inspector belongs to the district of the establishment; b. the inspector has no active conflict with it; c. rotation: the last two inspections of the establishment in state Approved or Closed (by inspection date) were not both done by this inspector; d. workload: with this one, the inspector has at most three inspections in state Planned or In progress with the same planned date. Rescheduling an inspection with an inspector checks (d) again for the new date. An inspection may be planned without an inspector.",
    "sourceRef": "sources/SPEC.md#L148"
   },
   {
    "id": "BR-13",
-   "text": "Starting. Only the assigned inspector can start, on the planned date or later. The checklist version that is Active at that moment stays with the inspection for good, and the inspection date becomes today.",
+   "title": "Starting",
+   "description": "Starting. Only the assigned inspector can start, on the planned date or later. The checklist version that is Active at that moment stays with the inspection for good, and the inspection date becomes today.",
    "sourceRef": "sources/SPEC.md#L155"
   },
   {
    "id": "BR-14",
-   "text": "Cancelling an inspection. Its samples in state New, Retry, Failed or Rejected become Cancelled with the reason `Inspection cancelled`. A Sent sample stays Sent; its result is recorded when it comes and has no further effect.",
+   "title": "Cancelling an inspection",
+   "description": "Cancelling an inspection. Its samples in state New, Retry, Failed or Rejected become Cancelled with the reason `Inspection cancelled`. A Sent sample stays Sent; its result is recorded when it comes and has no further effect.",
    "sourceRef": "sources/SPEC.md#L157"
   },
   {
    "id": "BR-15",
-   "text": "Submitting. Every question of the version has an answer, every Non-compliant answer has a remark, at least one answer is not Not applicable, and no sample is in state New. Samples in another state do not stop the submission.",
+   "title": "Submitting",
+   "description": "Submitting. Every question of the version has an answer, every Non-compliant answer has a remark, at least one answer is not Not applicable, and no sample is in state New. Samples in another state do not stop the submission.",
    "sourceRef": "sources/SPEC.md#L161"
   },
   {
    "id": "BR-16",
-   "text": "Editing. Answers and samples can be added or changed only while the inspection is In progress, by the assigned inspector (exception: handing in again and cancelling a sample, 5.2). Only a sample in state New or Rejected can be changed. Answers can be saved in part.",
+   "title": "Editing",
+   "description": "Editing. Answers and samples can be added or changed only while the inspection is In progress, by the assigned inspector (exception: handing in again and cancelling a sample, 5.2). Only a sample in state New or Rejected can be changed. Answers can be saved in part.",
    "sourceRef": "sources/SPEC.md#L163"
   },
   {
    "id": "BR-17",
-   "text": "Score. Checklist score = 100 × points of the Compliant answers ÷ points of the Compliant and Non-compliant answers together, rounded to one decimal. Not applicable does not count. Final score = checklist score − 10.0 for each sample of the inspection with result FAIL, but at least 0.0. The app calculates both at submission, and calculates the final score and rating again when a result arrives while the inspection is Submitted.",
+   "title": "Score",
+   "description": "Score. Checklist score = 100 × points of the Compliant answers ÷ points of the Compliant and Non-compliant answers together, rounded to one decimal. Not applicable does not count. Final score = checklist score − 10.0 for each sample of the inspection with result FAIL, but at least 0.0. The app calculates both at submission, and calculates the final score and rating again when a result arrives while the inspection is Submitted.",
    "sourceRef": "sources/SPEC.md#L165"
   },
   {
    "id": "BR-18",
-   "text": "Rating, from the final score: 90.0 or more is A; 75.0 or more is B; 55.0 or more is C; lower is D. If at least one Critical question is Non-compliant, or at least one sample has result FAIL, the rating is never better than C. Example with the demo checklist version 2 (83 points in total): only Q3 and Q4 Non-compliant gives 63 ÷ 83 = 75.9, rating B. Only Q1 Non-compliant also gives 75.9, but rating C, because Q1 is Critical. Q3 and Q4 Non-compliant and one failed sample gives 65.9, rating C.",
+   "title": "Rating, from the final score: 90",
+   "description": "Rating, from the final score: 90.0 or more is A; 75.0 or more is B; 55.0 or more is C; lower is D. If at least one Critical question is Non-compliant, or at least one sample has result FAIL, the rating is never better than C. Example with the demo checklist version 2 (83 points in total): only Q3 and Q4 Non-compliant gives 63 ÷ 83 = 75.9, rating B. Only Q1 Non-compliant also gives 75.9, but rating C, because Q1 is Critical. Q3 and Q4 Non-compliant and one failed sample gives 65.9, rating C.",
    "sourceRef": "sources/SPEC.md#L167"
   },
   {
    "id": "BR-20",
-   "text": "Approving. A lead can approve only when every sample of the inspection is Completed or Cancelled. The lead cannot change answers, scores or rating.",
+   "title": "Approving",
+   "description": "Approving. A lead can approve only when every sample of the inspection is Completed or Cancelled. The lead cannot change answers, scores or rating.",
    "sourceRef": "sources/SPEC.md#L175"
   },
   {
    "id": "BR-22",
-   "text": "Rating and next due date. On approval the establishment gets the rating of the inspection as current rating. The next due date becomes the inspection date plus the number of months below, moved to a working day. If the target month has no such day, use its last day (31 August plus 6 months is 28 or 29 February). | Risk class | A | B | C | D | |---|---|---|---|---| | High | 12 | 6 | 3 | 1 | | Normal | 18 | 9 | 4 | 1 | | Low | 24 | 12 | 6 | 2 |",
+   "title": "Rating and next due date",
+   "description": "Rating and next due date. On approval the establishment gets the rating of the inspection as current rating. The next due date becomes the inspection date plus the number of months below, moved to a working day. If the target month has no such day, use its last day (31 August plus 6 months is 28 or 29 February). | Risk class | A | B | C | D | |---|---|---|---|---| | High | 12 | 6 | 3 | 1 | | Normal | 18 | 9 | 4 | 1 | | Low | 24 | 12 | 6 | 2 |",
    "sourceRef": "sources/SPEC.md#L179"
   },
   {
    "id": "BR-23",
-   "text": "Follow-up. If the rating is D, or there is at least one Critical action, the approval also plans a new inspection of type Follow-up, without inspector, with planned date 14 calendar days after the approval date, moved to a working day.",
+   "title": "Follow-up",
+   "description": "Follow-up. If the rating is D, or there is at least one Critical action, the approval also plans a new inspection of type Follow-up, without inspector, with planned date 14 calendar days after the approval date, moved to a working day.",
    "sourceRef": "sources/SPEC.md#L187"
   },
   {
    "id": "BR-27",
-   "text": "Address. The base URL is one setting (default `http://localhost:9090`), changed by an administrator, effective from the next call. The app must start and work normally, apart from the link, when the laboratory cannot be reached.",
+   "title": "Address",
+   "description": "Address. The base URL is one setting (default `http://localhost:9090`), changed by an administrator, effective from the next call. The app must start and work normally, apart from the link, when the laboratory cannot be reached.",
    "sourceRef": "sources/SPEC.md#L199"
   },
   {
    "id": "BR-28",
-   "text": "Handing in. The app calls `POST /samples` with a request id of its own making (at most 64 characters, unique, for example a UUID), the sample number, establishment code, product name, test type and time taken. The request id stays the same for every attempt for the same content, also after Failed; only a Rejected sample gets a new one when it is handed in again.",
+   "title": "Handing in",
+   "description": "Handing in. The app calls `POST /samples` with a request id of its own making (at most 64 characters, unique, for example a UUID), the sample number, establishment code, product name, test type and time taken. The request id stays the same for every attempt for the same content, also after Failed; only a Rejected sample gets a new one when it is handed in again.",
    "sourceRef": "sources/SPEC.md#L201"
   },
   {
    "id": "BR-29",
-   "text": "Time limit. The app waits at most 5 seconds for an answer; after that the call counts as a technical failure. The user sees the outcome of handing in within 10 seconds, if needed after refreshing the page.",
+   "title": "Time limit",
+   "description": "Time limit. The app waits at most 5 seconds for an answer; after that the call counts as a technical failure. The user sees the outcome of handing in within 10 seconds, if needed after refreshing the page.",
    "sourceRef": "sources/SPEC.md#L203"
   },
   {
    "id": "BR-30",
-   "text": "Outcome of an attempt. Status 200 or 202: Sent, and the laboratory reference and the time are recorded. Any other 4xx status: Rejected; the error message of the laboratory is shown at the sample; no automatic retry. Technical failure (no connection, time limit passed, any 5xx status, or an answer that cannot be read): Retry; if this was the fourth attempt: Failed.",
+   "title": "Outcome of an attempt",
+   "description": "Outcome of an attempt. Status 200 or 202: Sent, and the laboratory reference and the time are recorded. Any other 4xx status: Rejected; the error message of the laboratory is shown at the sample; no automatic retry. Technical failure (no connection, time limit passed, any 5xx status, or an answer that cannot be read): Retry; if this was the fourth attempt: Failed.",
    "sourceRef": "sources/SPEC.md#L205"
   },
   {
    "id": "BR-31",
-   "text": "Retries. A sample is tried at most four times in a row: the first time when the user hands it in, then once in every synchronisation. After the fourth technical failure it is Failed and is not tried again until a user hands it in again.",
+   "title": "Retries",
+   "description": "Retries. A sample is tried at most four times in a row: the first time when the user hands it in, then once in every synchronisation. After the fourth technical failure it is Failed and is not tried again until a user hands it in again.",
    "sourceRef": "sources/SPEC.md#L207"
   },
   {
    "id": "BR-32",
-   "text": "Synchronisation. One synchronisation does two things in this order: (1) one attempt for every sample in state Retry; (2) one call `GET /results?since=n`, where n is the last sequence that was processed completely (0 at first). It runs when an inspector, team lead or administrator chooses Synchronise with laboratory (it always covers all districts, but shows the user only a summary with numbers), and every 10 minutes by itself while the setting for automatic synchronisation is on. If step 2 fails, the last sequence stays as it was, no result is recorded, and the user gets a message that fetching results failed.",
+   "title": "Synchronisation",
+   "description": "Synchronisation. One synchronisation does two things in this order: (1) one attempt for every sample in state Retry; (2) one call `GET /results?since=n`, where n is the last sequence that was processed completely (0 at first). It runs when an inspector, team lead or administrator chooses Synchronise with laboratory (it always covers all districts, but shows the user only a summary with numbers), and every 10 minutes by itself while the setting for automatic synchronisation is on. If step 2 fails, the last sequence stays as it was, no result is recorded, and the user gets a message that fetching results failed.",
    "sourceRef": "sources/SPEC.md#L209"
   },
   {
    "id": "BR-33",
-   "text": "Processing results. A result belongs to the sample with the same request id. The first result makes the sample Completed and records result, measured value, limit and unit. An event whose event id was processed before does nothing (outcome `Duplicate`). An event for an unknown request id, or for a sample that is Rejected, Completed or Cancelled, does not change anything (outcome `Ignored`); the first result stands. When a Rejected sample is handed in again, its old request id counts as unknown. Every event id that was received before counts as processed, whatever its outcome was then, and this check comes first. A result that cannot be processed is `Ignored` and does not stop the others; the last sequence then becomes the `lastSequence` of the answer.",
+   "title": "Processing results",
+   "description": "Processing results. A result belongs to the sample with the same request id. The first result makes the sample Completed and records result, measured value, limit and unit. An event whose event id was processed before does nothing (outcome `Duplicate`). An event for an unknown request id, or for a sample that is Rejected, Completed or Cancelled, does not change anything (outcome `Ignored`); the first result stands. When a Rejected sample is handed in again, its old request id counts as unknown. Every event id that was received before counts as processed, whatever its outcome was then, and this check comes first. A result that cannot be processed is `Ignored` and does not stop the others; the last sequence then becomes the `lastSequence` of the answer.",
    "sourceRef": "sources/SPEC.md#L211"
   },
   {
    "id": "BR-34",
-   "text": "Laboratory log. Every attempt to hand in a sample gives one log line with the attempt number and outcome `Accepted`, `Rejected` or `Technical failure`. Every fetch gives one line with outcome `Accepted` (status 200) or `Technical failure` (anything else), and every event in the answer one line with outcome `Processed`, `Duplicate` or `Ignored`. HTTP status is empty when there was no answer. The log is read by administrators and auditors; the lines of a sample can also be read by everyone who may see that sample.",
+   "title": "Laboratory log",
+   "description": "Laboratory log. Every attempt to hand in a sample gives one log line with the attempt number and outcome `Accepted`, `Rejected` or `Technical failure`. Every fetch gives one line with outcome `Accepted` (status 200) or `Technical failure` (anything else), and every event in the answer one line with outcome `Processed`, `Duplicate` or `Ignored`. HTTP status is empty when there was no answer. The log is read by administrators and auditors; the lines of a sample can also be read by everyone who may see that sample.",
    "sourceRef": "sources/SPEC.md#L213"
   }
  ],
@@ -817,5 +865,86 @@
   "README.md",
   "mock/README.md"
  ],
- "provenance": "documents"
+ "provenance": "documents",
+ "enumerations": [
+  {
+   "name": "InspectionType",
+   "module": "FoodSafety",
+   "values": [
+    "Routine",
+    "FollowUp"
+   ]
+  },
+  {
+   "name": "InspectionState",
+   "module": "FoodSafety",
+   "values": [
+    "Planned",
+    "InProgress",
+    "Submitted",
+    "Approved",
+    "Closed",
+    "Cancelled"
+   ]
+  },
+  {
+   "name": "AnswerValue",
+   "module": "FoodSafety",
+   "values": [
+    "Compliant",
+    "NonCompliant",
+    "NotApplicable"
+   ]
+  },
+  {
+   "name": "TestType",
+   "module": "FoodSafety",
+   "values": [
+    "SALMONELLA",
+    "LISTERIA",
+    "HISTAMINE"
+   ]
+  },
+  {
+   "name": "SampleState",
+   "module": "FoodSafety",
+   "values": [
+    "New_",
+    "Sent",
+    "Retry",
+    "Failed",
+    "Rejected",
+    "Completed",
+    "Cancelled"
+   ]
+  },
+  {
+   "name": "LabResult",
+   "module": "FoodSafety",
+   "values": [
+    "PASS",
+    "FAIL"
+   ]
+  },
+  {
+   "name": "LabCall",
+   "module": "FoodSafety",
+   "values": [
+    "HandIn",
+    "Fetch"
+   ]
+  },
+  {
+   "name": "LabOutcome",
+   "module": "FoodSafety",
+   "values": [
+    "Accepted",
+    "Rejected",
+    "TechnicalFailure",
+    "Processed",
+    "Duplicate",
+    "Ignored"
+   ]
+  }
+ ]
 }

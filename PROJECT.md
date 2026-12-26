@@ -5,7 +5,7 @@ Every gate decision lands here as `CONFIRMED` or `ASSUMED`, never silently decid
 
 ## Current stage
 
-**Stage 2 — Requirements**, in progress — gates passed: P, 0, 1 (derived by gate-check on 2026-12-26; re-run it rather than editing this line).
+**Stage 4 — Build Plan**, in progress — gates passed: P, 0, 1, 2, 3 (derived by gate-check on 2026-12-26; re-run it rather than editing this line).
 
 Toolkit commit: bd95573d
 Build type: full
@@ -17,6 +17,8 @@ Permission profile: project
 Unit tests default: no
 Gate mode: check
 Pipeline mode: balanced
+Environment: cloud
+Progress report: auto
 Must-haves: bound
 Acceptance claims: bound
 Postcondition claims: bound
@@ -47,6 +49,14 @@ Postcondition claims: bound
 | 0 | ✋ Interview mode stays auto: the sources are a specification without contradictions | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-26T21:07:47Z; rejected: steering. Cost if wrong: a wrong default surfaces at review, reversible |
 | 1 | Extraction scope: all four source files; out: nothing. Paths A and C declared unavailable (no legacy code, no SME in this run) by auto-mode | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-26T21:07:47Z; rejected: asking an SME. Cost if wrong: an open point read wrongly, reversible |
 | 1 | Missing dependency policy: LabLink runs as the supplied mock; the app must work without it (BR-27) | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-26T21:07:47Z; rejected: own stub in the model. Cost if wrong: none |
+| 3 | ✋ Module boundaries: one module FoodSafety with folders per subject | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-26T21:12:43Z; rejected: separate Penalties and contact portal modules. Cost if wrong: splitting later, medium |
+| 3 | ✋ One Mendix app | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-26T21:12:43Z; rejected: a separate portal app for contacts. Cost if wrong: large, unlikely |
+| 3 | ✋ Fit-gap: nothing imported from the Marketplace; Java only for the laboratory call, transaction release, CSV file and unique id | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-26T21:12:43Z; rejected: Community Commons and Excel Exporter. Cost if wrong: small |
+| 3 | ✋ Role model: six user roles, one module role each, no anonymous access; row rules in entity access | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-26T21:12:43Z; rejected: filtering lists in microflows only. Cost if wrong: security rework |
+| 3 | ✋ Volumes: hundreds of establishments, thousands of inspections, tens of users | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-26T21:12:43Z; rejected: designing for millions of rows. Cost if wrong: indexes and paging, reversible |
+| 3 | ✋ Integration: LabLink over plain HTTP at the base URL of the settings, test double is the supplied mock | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-26T21:12:44Z; rejected: a stub inside the app. Cost if wrong: none |
+| 3 | ✋ Branding and design direction: calm enterprise from sources/README.md with own tokens in design/ds.css; ideation library offered, declined | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-26T21:12:44Z; rejected: Atlas defaults. Cost if wrong: theme values, reversible |
+| 3 | ✋ Navigation: top bar with one menu per role, menu button on a phone | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-26T21:12:44Z; rejected: side bar, takes width on the inspector's tablet. Cost if wrong: layout only |
 
 ## Change log
 
@@ -54,6 +64,15 @@ Feedback and change requests, one row each, written BEFORE any edit (`skills/cha
 
 | CR | Date | Source | Verbatim ask | Class | Size | Entry artifact | Status | Closed-by |
 |---|---|---|---|---|---|---|---|---|
+
+## Dependencies
+
+| ID | Item | Type | Resolution / owner |
+|---|---|---|---|
+| OI-1 | LabLink laboratory service | Dependency | the supplied mock, started by the tester; the app works without it |
+| OI-2 | Marketplace imports | Dependency | none |
+
+Surfaces: [triage](analysis/triage.html), [source ledger](analysis/source-ledger.html), [BRD report](analysis/brd-report.html), [module design](architecture/module-design.html), [blueprint](architecture/blueprint.html), [design system](design/design-system.html), [prototype](design/prototype.html), [process map](design/process-map.html)
 
 ## Open questions
 
@@ -66,3 +85,9 @@ Feedback and change requests, one row each, written BEFORE any edit (`skills/cha
 - Intake Q12: project — ASSUMED at kickoff under Interview mode: auto (the template's default); consentBy: auto-mode · consentAt: 2026-12-26; a person confirms or overturns it
 - Intake Q13: no — ASSUMED at kickoff under Interview mode: auto (the template's default); consentBy: auto-mode · consentAt: 2026-12-26; a person confirms or overturns it
 - Intake Q15: balanced — ASSUMED at kickoff under Interview mode: auto (the template's default); consentBy: auto-mode · consentAt: 2026-12-26; a person confirms or overturns it
+
+## Rulings (unattended)
+
+Ruling: one database lock row for all changes — simplest way to make BR-51 true everywhere — cost if wrong: throughput, one shared flow to change
+Ruling: a sample is marked busy for up to 15 seconds while its call runs — no lock is held during HTTP — cost if wrong: one attribute and one flow
+Ruling: popup forms on form objects instead of editing stored records — BR-50 and BR-52 — cost if wrong: page rework

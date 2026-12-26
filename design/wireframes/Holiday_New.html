@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Add holiday</title><link rel="stylesheet" href="../ds.css"></head>
+<body class="sp-app" data-route="holiday-new" data-mx-page="FoodSafety.Holiday_New">
+<div class="wf-contract"><p>Page parameter: FoodSafety.HolidayForm (form object)</p><p>Reached from: button of Holiday_Overview</p><p>Drawn as role: Administrator</p></div>
+
+<main class="sp-dialog"><h1>Add holiday</h1><label class="sp-field"><span>Date *</span><input value="15 Jul 2028"></label><label class="sp-field"><span>Name *</span><input value="Harrowmere Day"></label><div class="sp-actions"><button type="button" class="sp-btn sp-btn--primary" data-bind="save">Save</button><a class="sp-btn" data-bind="cancel" href="#/holiday-overview">Cancel</a></div></main>
+<div class="wf-state" data-state="error"><span class="sp-error">There is already a holiday on this date.</span></div>
+<table class="bind"><tr><th>Source field / element</th><th>Mendix widget</th><th>Datasource</th><th>Required</th><th>Read-only</th><th>Conditional</th></tr><tr id="holiday-new-date" data-row="date"><td>Date</td><td>Date picker</td><td>attribute</td><td>Yes</td><td>No</td><td></td></tr><tr id="holiday-new-name" data-row="name"><td>Name</td><td>Text box</td><td>attribute</td><td>Yes</td><td>No</td><td></td></tr><tr id="holiday-new-save" data-row="save"><td>Save</td><td>Button</td><td>ACT_Holiday_Save</td><td></td><td></td><td></td></tr><tr id="holiday-new-cancel" data-row="cancel"><td>Cancel</td><td>Button</td><td>show page Holiday_Overview</td><td></td><td></td><td></td></tr></table>
+</body></html>

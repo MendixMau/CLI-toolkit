@@ -1,0 +1,198 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>body{font-family:sans-serif;max-width:70em;margin:1em auto;padding:0 1em}td,th{border:1px solid #aaa;padding:4px 8px;vertical-align:top;text-align:left}table{border-collapse:collapse}</style>
+<p>148 of 148 screen-widths captured</p>
+<p>PROTOTYPE-SHA: af48b8f8f75c9de728ab28904aff332c376547e9e6f418426121b2cf860e6185</p>
+<h1>Prototype LOOK, Stage 3 step 3d, 2026-12-26, second look</h1>
+<h2>Counts</h2><ul>
+<li>Screens: 37 of 37, at 4 widths (1280, 390, 360, 320): 148 of 148.</li>
+<li>Screen-widths with overflowing elements: 0 of 148.</li>
+<li>Targets under 44 px: 0 of 805.</li>
+<li>Text under 11 px: 0; screen-widths affected 0 of 148.</li>
+<li>Contrast under 4.5:1: 0 of 2642 texts.</li>
+<li>Overflow with WCAG text spacing: 0 of 148 screen-widths.</li>
+<li>Rule codes shown: 0 of 148 screen-widths.</li>
+<li>Use cases of SPEC section 7 with a place: 25 of 25 (UC-10 weak for the team lead).</li>
+<li>Screens of SPEC section 8 with a drawing: 15 of 15.</li>
+<li>Findings of the first look resolved: 13 of 18.</li>
+<li>Open now: 0 P1, 2 P2, 9 P3.</li>
+</ul>
+<h2>How it was looked at</h2>
+<p>All 148 new shots on contact sheets made for this review, plus the state blocks and binding tables of the wireframes. The 360 and 320 px shots are one screen high, so content below that was not seen there. The Menu button was not clicked, and on narrow shots the floating prototype toolbar covers it. Tablet width, hover, focus, click-through and dark mode: not looked at.</p>
+<h2>Findings</h2><table><tr><th>No</th><th>Status</th><th>Sev</th><th>Screen</th><th>Finding</th><th>Suggestion</th></tr>
+<tr><td>1</td><td>resolved</td><td></td><td>start</td><td>Inspector and legal officer parts of SC-01 missing.</td><td></td></tr>
+<tr><td>2</td><td>resolved</td><td></td><td>detail screens</td><td>Events of several roles and states shown together.</td><td></td></tr>
+<tr><td>3</td><td>open</td><td>P2</td><td>penalty-detail</td><td>The view is now the approver view (Approve, Return) but the signed-in user is still Fenna Oduya, who proposed P-0002 (BR-37). Lowered from P1: only the drawn user is wrong.</td><td>Draw it as Hugo Lanthier.</td></tr>
+<tr><td>4</td><td>resolved</td><td></td><td>inspection-detail</td><td>In progress showed score, actions and penalty.</td><td></td></tr>
+<tr><td>5</td><td>resolved</td><td></td><td>list screens, narrow widths</td><td>Tables cut off.</td><td></td></tr>
+<tr><td>6</td><td>resolved</td><td></td><td>inspection-detail</td><td>No Assign inspector event. Button added; the two dialog variants are described in a note, not drawn.</td><td></td></tr>
+<tr><td>7</td><td>resolved</td><td></td><td>inspection-detail</td><td>SC-06 data incomplete.</td><td></td></tr>
+<tr><td>8</td><td>resolved</td><td></td><td>action-detail</td><td>Passed deadline not handled, no next step per role.</td><td></td></tr>
+<tr><td>9</td><td>resolved</td><td></td><td>penalty-detail</td><td>Settlement date and adjustment reason missing.</td><td></td></tr>
+<tr><td>10</td><td>resolved</td><td></td><td>contact-home</td><td>Penalty amount column missing.</td><td></td></tr>
+<tr><td>11</td><td>open</td><td>P3</td><td>start</td><td>Failed and rejected samples in no inbox. The inspector now has a list; the team lead still has none and reaches Synchronise only through a single sample.</td><td>Add the list to the team lead start page (UC-10).</td></tr>
+<tr><td>12</td><td>resolved</td><td></td><td>sample-detail, inspection-detail</td><td>Contradicting sample state and result.</td><td></td></tr>
+<tr><td>13</td><td>resolved</td><td></td><td>checklist, conflict, link and holiday lists</td><td>Remove and End buttons without a selection.</td><td></td></tr>
+<tr><td>14</td><td>open</td><td>P3</td><td>inspection-detail</td><td>Submit inspection is still the enabled primary button with 3 questions open; Q2 and Q4 to Q7 are not drawn; saving of the remark is not stated. Tablet width 768 to 1024 px is still not captured.</td><td>Disable Submit until complete, state how answers save, capture one tablet width.</td></tr>
+<tr><td>15</td><td>open</td><td>P3</td><td>sample-detail</td><td>Hand-in time still not shown (BR-30).</td><td>Add &quot;Handed in (UTC)&quot;.</td></tr>
+<tr><td>16</td><td>open</td><td>P3</td><td>contact-inspection, contact-home</td><td>Severity added on contact-home, still missing on contact-inspection actions; open action A-0003 is in neither list.</td><td>Add the column and the row.</td></tr>
+<tr><td>17</td><td>resolved</td><td></td><td>settings-edit</td><td>Switch drawn as text box.</td><td></td></tr>
+<tr><td>18</td><td>resolved</td><td></td><td>all with menu</td><td>Menu took 3 to 5 rows on a phone.</td><td></td></tr>
+<tr><td>19</td><td>open</td><td>P2</td><td>inspection-detail (Submitted, team lead)</td><td>New. Score and rating are drawn only under &quot;Approved or Closed&quot;, and the Submitted block has only Approve and Return: the lead would approve without seeing score and rating (calculated at submission, BR-17).</td><td>Draw score and rating for Submitted too.</td></tr>
+<tr><td>20</td><td>open</td><td>P3</td><td>all screens with a menu at 1280</td><td>New. A Menu button shows on desktop beside the full menu; in ds.css the later .sp-btn display rule overrides .sp-menu display:none. The auditor menu also wraps to a second row.</td><td>Use a more specific selector, for example .sp-topbar .sp-menu.</td></tr>
+<tr><td>21</td><td>open</td><td>P3</td><td>action-detail and its dialogs</td><td>New. A-0003 is &quot;Work surfaces are clean&quot; due 30 Dec here, but 24 Dec on Start and overdue in the audit trail; that title belongs to A-0004; requested date is 7 Jan here and 4 Jan on Start.</td><td>Use one set of sample data per record.</td></tr>
+<tr><td>22</td><td>open</td><td>P3</td><td>action-detail</td><td>New. A contact with an existing extension request has no drawn view of it; the block is labelled team lead only (BR-03).</td><td>Show the request read-only to the contact.</td></tr>
+<tr><td>23</td><td>open</td><td>P3</td><td>start at 390</td><td>New. The badge &quot;Awaiting second approval&quot; is clipped at the right edge.</td><td>Let the badge wrap.</td></tr>
+<tr><td>24</td><td>open</td><td>P3</td><td>inspection-detail (Approved block)</td><td>New. Create penalty is drawn beside an existing Proposed penalty (BR-35 allows one).</td><td>Show it only without a penalty.</td></tr>
+</table>
+<h2>Proof of look</h2>
+<pre>
+PROOF-OF-LOOK: action-detail@1280 = design/ui-reviews/prototype-shots/action-detail-1280.png
+PROOF-OF-LOOK: action-detail@390 = design/ui-reviews/prototype-shots/action-detail-390.png
+PROOF-OF-LOOK: action-detail@360 = design/ui-reviews/prototype-shots/action-detail-360.png
+PROOF-OF-LOOK: action-detail@320 = design/ui-reviews/prototype-shots/action-detail-320.png
+PROOF-OF-LOOK: action-overview@1280 = design/ui-reviews/prototype-shots/action-overview-1280.png
+PROOF-OF-LOOK: action-overview@390 = design/ui-reviews/prototype-shots/action-overview-390.png
+PROOF-OF-LOOK: action-overview@360 = design/ui-reviews/prototype-shots/action-overview-360.png
+PROOF-OF-LOOK: action-overview@320 = design/ui-reviews/prototype-shots/action-overview-320.png
+PROOF-OF-LOOK: action-report@1280 = design/ui-reviews/prototype-shots/action-report-1280.png
+PROOF-OF-LOOK: action-report@390 = design/ui-reviews/prototype-shots/action-report-390.png
+PROOF-OF-LOOK: action-report@360 = design/ui-reviews/prototype-shots/action-report-360.png
+PROOF-OF-LOOK: action-report@320 = design/ui-reviews/prototype-shots/action-report-320.png
+PROOF-OF-LOOK: admin-home@1280 = design/ui-reviews/prototype-shots/admin-home-1280.png
+PROOF-OF-LOOK: admin-home@390 = design/ui-reviews/prototype-shots/admin-home-390.png
+PROOF-OF-LOOK: admin-home@360 = design/ui-reviews/prototype-shots/admin-home-360.png
+PROOF-OF-LOOK: admin-home@320 = design/ui-reviews/prototype-shots/admin-home-320.png
+PROOF-OF-LOOK: audit-overview@1280 = design/ui-reviews/prototype-shots/audit-overview-1280.png
+PROOF-OF-LOOK: audit-overview@390 = design/ui-reviews/prototype-shots/audit-overview-390.png
+PROOF-OF-LOOK: audit-overview@360 = design/ui-reviews/prototype-shots/audit-overview-360.png
+PROOF-OF-LOOK: audit-overview@320 = design/ui-reviews/prototype-shots/audit-overview-320.png
+PROOF-OF-LOOK: checklist-detail@1280 = design/ui-reviews/prototype-shots/checklist-detail-1280.png
+PROOF-OF-LOOK: checklist-detail@390 = design/ui-reviews/prototype-shots/checklist-detail-390.png
+PROOF-OF-LOOK: checklist-detail@360 = design/ui-reviews/prototype-shots/checklist-detail-360.png
+PROOF-OF-LOOK: checklist-detail@320 = design/ui-reviews/prototype-shots/checklist-detail-320.png
+PROOF-OF-LOOK: checklist-overview@1280 = design/ui-reviews/prototype-shots/checklist-overview-1280.png
+PROOF-OF-LOOK: checklist-overview@390 = design/ui-reviews/prototype-shots/checklist-overview-390.png
+PROOF-OF-LOOK: checklist-overview@360 = design/ui-reviews/prototype-shots/checklist-overview-360.png
+PROOF-OF-LOOK: checklist-overview@320 = design/ui-reviews/prototype-shots/checklist-overview-320.png
+PROOF-OF-LOOK: conflict-new@1280 = design/ui-reviews/prototype-shots/conflict-new-1280.png
+PROOF-OF-LOOK: conflict-new@390 = design/ui-reviews/prototype-shots/conflict-new-390.png
+PROOF-OF-LOOK: conflict-new@360 = design/ui-reviews/prototype-shots/conflict-new-360.png
+PROOF-OF-LOOK: conflict-new@320 = design/ui-reviews/prototype-shots/conflict-new-320.png
+PROOF-OF-LOOK: conflict-overview@1280 = design/ui-reviews/prototype-shots/conflict-overview-1280.png
+PROOF-OF-LOOK: conflict-overview@390 = design/ui-reviews/prototype-shots/conflict-overview-390.png
+PROOF-OF-LOOK: conflict-overview@360 = design/ui-reviews/prototype-shots/conflict-overview-360.png
+PROOF-OF-LOOK: conflict-overview@320 = design/ui-reviews/prototype-shots/conflict-overview-320.png
+PROOF-OF-LOOK: contact-home@1280 = design/ui-reviews/prototype-shots/contact-home-1280.png
+PROOF-OF-LOOK: contact-home@390 = design/ui-reviews/prototype-shots/contact-home-390.png
+PROOF-OF-LOOK: contact-home@360 = design/ui-reviews/prototype-shots/contact-home-360.png
+PROOF-OF-LOOK: contact-home@320 = design/ui-reviews/prototype-shots/contact-home-320.png
+PROOF-OF-LOOK: contact-inspection@1280 = design/ui-reviews/prototype-shots/contact-inspection-1280.png
+PROOF-OF-LOOK: contact-inspection@390 = design/ui-reviews/prototype-shots/contact-inspection-390.png
+PROOF-OF-LOOK: contact-inspection@360 = design/ui-reviews/prototype-shots/contact-inspection-360.png
+PROOF-OF-LOOK: contact-inspection@320 = design/ui-reviews/prototype-shots/contact-inspection-320.png
+PROOF-OF-LOOK: contactlink-new@1280 = design/ui-reviews/prototype-shots/contactlink-new-1280.png
+PROOF-OF-LOOK: contactlink-new@390 = design/ui-reviews/prototype-shots/contactlink-new-390.png
+PROOF-OF-LOOK: contactlink-new@360 = design/ui-reviews/prototype-shots/contactlink-new-360.png
+PROOF-OF-LOOK: contactlink-new@320 = design/ui-reviews/prototype-shots/contactlink-new-320.png
+PROOF-OF-LOOK: contactlink-overview@1280 = design/ui-reviews/prototype-shots/contactlink-overview-1280.png
+PROOF-OF-LOOK: contactlink-overview@390 = design/ui-reviews/prototype-shots/contactlink-overview-390.png
+PROOF-OF-LOOK: contactlink-overview@360 = design/ui-reviews/prototype-shots/contactlink-overview-360.png
+PROOF-OF-LOOK: contactlink-overview@320 = design/ui-reviews/prototype-shots/contactlink-overview-320.png
+PROOF-OF-LOOK: daily-run@1280 = design/ui-reviews/prototype-shots/daily-run-1280.png
+PROOF-OF-LOOK: daily-run@390 = design/ui-reviews/prototype-shots/daily-run-390.png
+PROOF-OF-LOOK: daily-run@360 = design/ui-reviews/prototype-shots/daily-run-360.png
+PROOF-OF-LOOK: daily-run@320 = design/ui-reviews/prototype-shots/daily-run-320.png
+PROOF-OF-LOOK: dashboard@1280 = design/ui-reviews/prototype-shots/dashboard-1280.png
+PROOF-OF-LOOK: dashboard@390 = design/ui-reviews/prototype-shots/dashboard-390.png
+PROOF-OF-LOOK: dashboard@360 = design/ui-reviews/prototype-shots/dashboard-360.png
+PROOF-OF-LOOK: dashboard@320 = design/ui-reviews/prototype-shots/dashboard-320.png
+PROOF-OF-LOOK: establishment-detail@1280 = design/ui-reviews/prototype-shots/establishment-detail-1280.png
+PROOF-OF-LOOK: establishment-detail@390 = design/ui-reviews/prototype-shots/establishment-detail-390.png
+PROOF-OF-LOOK: establishment-detail@360 = design/ui-reviews/prototype-shots/establishment-detail-360.png
+PROOF-OF-LOOK: establishment-detail@320 = design/ui-reviews/prototype-shots/establishment-detail-320.png
+PROOF-OF-LOOK: establishment-edit@1280 = design/ui-reviews/prototype-shots/establishment-edit-1280.png
+PROOF-OF-LOOK: establishment-edit@390 = design/ui-reviews/prototype-shots/establishment-edit-390.png
+PROOF-OF-LOOK: establishment-edit@360 = design/ui-reviews/prototype-shots/establishment-edit-360.png
+PROOF-OF-LOOK: establishment-edit@320 = design/ui-reviews/prototype-shots/establishment-edit-320.png
+PROOF-OF-LOOK: establishment-overview@1280 = design/ui-reviews/prototype-shots/establishment-overview-1280.png
+PROOF-OF-LOOK: establishment-overview@390 = design/ui-reviews/prototype-shots/establishment-overview-390.png
+PROOF-OF-LOOK: establishment-overview@360 = design/ui-reviews/prototype-shots/establishment-overview-360.png
+PROOF-OF-LOOK: establishment-overview@320 = design/ui-reviews/prototype-shots/establishment-overview-320.png
+PROOF-OF-LOOK: export-csv@1280 = design/ui-reviews/prototype-shots/export-csv-1280.png
+PROOF-OF-LOOK: export-csv@390 = design/ui-reviews/prototype-shots/export-csv-390.png
+PROOF-OF-LOOK: export-csv@360 = design/ui-reviews/prototype-shots/export-csv-360.png
+PROOF-OF-LOOK: export-csv@320 = design/ui-reviews/prototype-shots/export-csv-320.png
+PROOF-OF-LOOK: extension-new@1280 = design/ui-reviews/prototype-shots/extension-new-1280.png
+PROOF-OF-LOOK: extension-new@390 = design/ui-reviews/prototype-shots/extension-new-390.png
+PROOF-OF-LOOK: extension-new@360 = design/ui-reviews/prototype-shots/extension-new-360.png
+PROOF-OF-LOOK: extension-new@320 = design/ui-reviews/prototype-shots/extension-new-320.png
+PROOF-OF-LOOK: holiday-new@1280 = design/ui-reviews/prototype-shots/holiday-new-1280.png
+PROOF-OF-LOOK: holiday-new@390 = design/ui-reviews/prototype-shots/holiday-new-390.png
+PROOF-OF-LOOK: holiday-new@360 = design/ui-reviews/prototype-shots/holiday-new-360.png
+PROOF-OF-LOOK: holiday-new@320 = design/ui-reviews/prototype-shots/holiday-new-320.png
+PROOF-OF-LOOK: holiday-overview@1280 = design/ui-reviews/prototype-shots/holiday-overview-1280.png
+PROOF-OF-LOOK: holiday-overview@390 = design/ui-reviews/prototype-shots/holiday-overview-390.png
+PROOF-OF-LOOK: holiday-overview@360 = design/ui-reviews/prototype-shots/holiday-overview-360.png
+PROOF-OF-LOOK: holiday-overview@320 = design/ui-reviews/prototype-shots/holiday-overview-320.png
+PROOF-OF-LOOK: inspection-detail@1280 = design/ui-reviews/prototype-shots/inspection-detail-1280.png
+PROOF-OF-LOOK: inspection-detail@390 = design/ui-reviews/prototype-shots/inspection-detail-390.png
+PROOF-OF-LOOK: inspection-detail@360 = design/ui-reviews/prototype-shots/inspection-detail-360.png
+PROOF-OF-LOOK: inspection-detail@320 = design/ui-reviews/prototype-shots/inspection-detail-320.png
+PROOF-OF-LOOK: inspection-overview@1280 = design/ui-reviews/prototype-shots/inspection-overview-1280.png
+PROOF-OF-LOOK: inspection-overview@390 = design/ui-reviews/prototype-shots/inspection-overview-390.png
+PROOF-OF-LOOK: inspection-overview@360 = design/ui-reviews/prototype-shots/inspection-overview-360.png
+PROOF-OF-LOOK: inspection-overview@320 = design/ui-reviews/prototype-shots/inspection-overview-320.png
+PROOF-OF-LOOK: inspection-plan@1280 = design/ui-reviews/prototype-shots/inspection-plan-1280.png
+PROOF-OF-LOOK: inspection-plan@390 = design/ui-reviews/prototype-shots/inspection-plan-390.png
+PROOF-OF-LOOK: inspection-plan@360 = design/ui-reviews/prototype-shots/inspection-plan-360.png
+PROOF-OF-LOOK: inspection-plan@320 = design/ui-reviews/prototype-shots/inspection-plan-320.png
+PROOF-OF-LOOK: lablog-overview@1280 = design/ui-reviews/prototype-shots/lablog-overview-1280.png
+PROOF-OF-LOOK: lablog-overview@390 = design/ui-reviews/prototype-shots/lablog-overview-390.png
+PROOF-OF-LOOK: lablog-overview@360 = design/ui-reviews/prototype-shots/lablog-overview-360.png
+PROOF-OF-LOOK: lablog-overview@320 = design/ui-reviews/prototype-shots/lablog-overview-320.png
+PROOF-OF-LOOK: penalty-detail@1280 = design/ui-reviews/prototype-shots/penalty-detail-1280.png
+PROOF-OF-LOOK: penalty-detail@390 = design/ui-reviews/prototype-shots/penalty-detail-390.png
+PROOF-OF-LOOK: penalty-detail@360 = design/ui-reviews/prototype-shots/penalty-detail-360.png
+PROOF-OF-LOOK: penalty-detail@320 = design/ui-reviews/prototype-shots/penalty-detail-320.png
+PROOF-OF-LOOK: penalty-edit@1280 = design/ui-reviews/prototype-shots/penalty-edit-1280.png
+PROOF-OF-LOOK: penalty-edit@390 = design/ui-reviews/prototype-shots/penalty-edit-390.png
+PROOF-OF-LOOK: penalty-edit@360 = design/ui-reviews/prototype-shots/penalty-edit-360.png
+PROOF-OF-LOOK: penalty-edit@320 = design/ui-reviews/prototype-shots/penalty-edit-320.png
+PROOF-OF-LOOK: penalty-overview@1280 = design/ui-reviews/prototype-shots/penalty-overview-1280.png
+PROOF-OF-LOOK: penalty-overview@390 = design/ui-reviews/prototype-shots/penalty-overview-390.png
+PROOF-OF-LOOK: penalty-overview@360 = design/ui-reviews/prototype-shots/penalty-overview-360.png
+PROOF-OF-LOOK: penalty-overview@320 = design/ui-reviews/prototype-shots/penalty-overview-320.png
+PROOF-OF-LOOK: penalty-settle@1280 = design/ui-reviews/prototype-shots/penalty-settle-1280.png
+PROOF-OF-LOOK: penalty-settle@390 = design/ui-reviews/prototype-shots/penalty-settle-390.png
+PROOF-OF-LOOK: penalty-settle@360 = design/ui-reviews/prototype-shots/penalty-settle-360.png
+PROOF-OF-LOOK: penalty-settle@320 = design/ui-reviews/prototype-shots/penalty-settle-320.png
+PROOF-OF-LOOK: question-edit@1280 = design/ui-reviews/prototype-shots/question-edit-1280.png
+PROOF-OF-LOOK: question-edit@390 = design/ui-reviews/prototype-shots/question-edit-390.png
+PROOF-OF-LOOK: question-edit@360 = design/ui-reviews/prototype-shots/question-edit-360.png
+PROOF-OF-LOOK: question-edit@320 = design/ui-reviews/prototype-shots/question-edit-320.png
+PROOF-OF-LOOK: reason-edit@1280 = design/ui-reviews/prototype-shots/reason-edit-1280.png
+PROOF-OF-LOOK: reason-edit@390 = design/ui-reviews/prototype-shots/reason-edit-390.png
+PROOF-OF-LOOK: reason-edit@360 = design/ui-reviews/prototype-shots/reason-edit-360.png
+PROOF-OF-LOOK: reason-edit@320 = design/ui-reviews/prototype-shots/reason-edit-320.png
+PROOF-OF-LOOK: sample-detail@1280 = design/ui-reviews/prototype-shots/sample-detail-1280.png
+PROOF-OF-LOOK: sample-detail@390 = design/ui-reviews/prototype-shots/sample-detail-390.png
+PROOF-OF-LOOK: sample-detail@360 = design/ui-reviews/prototype-shots/sample-detail-360.png
+PROOF-OF-LOOK: sample-detail@320 = design/ui-reviews/prototype-shots/sample-detail-320.png
+PROOF-OF-LOOK: sample-edit@1280 = design/ui-reviews/prototype-shots/sample-edit-1280.png
+PROOF-OF-LOOK: sample-edit@390 = design/ui-reviews/prototype-shots/sample-edit-390.png
+PROOF-OF-LOOK: sample-edit@360 = design/ui-reviews/prototype-shots/sample-edit-360.png
+PROOF-OF-LOOK: sample-edit@320 = design/ui-reviews/prototype-shots/sample-edit-320.png
+PROOF-OF-LOOK: settings-edit@1280 = design/ui-reviews/prototype-shots/settings-edit-1280.png
+PROOF-OF-LOOK: settings-edit@390 = design/ui-reviews/prototype-shots/settings-edit-390.png
+PROOF-OF-LOOK: settings-edit@360 = design/ui-reviews/prototype-shots/settings-edit-360.png
+PROOF-OF-LOOK: settings-edit@320 = design/ui-reviews/prototype-shots/settings-edit-320.png
+PROOF-OF-LOOK: start@1280 = design/ui-reviews/prototype-shots/start-1280.png
+PROOF-OF-LOOK: start@390 = design/ui-reviews/prototype-shots/start-390.png
+PROOF-OF-LOOK: start@360 = design/ui-reviews/prototype-shots/start-360.png
+PROOF-OF-LOOK: start@320 = design/ui-reviews/prototype-shots/start-320.png
+PROOF-OF-LOOK: sync-result@1280 = design/ui-reviews/prototype-shots/sync-result-1280.png
+PROOF-OF-LOOK: sync-result@390 = design/ui-reviews/prototype-shots/sync-result-390.png
+PROOF-OF-LOOK: sync-result@360 = design/ui-reviews/prototype-shots/sync-result-360.png
+PROOF-OF-LOOK: sync-result@320 = design/ui-reviews/prototype-shots/sync-result-320.png
+</pre>
