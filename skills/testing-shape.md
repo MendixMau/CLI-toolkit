@@ -153,7 +153,7 @@ Never at batch close, after a fix, or because a change "felt wide".
 | A new behaviour / scope change | The coverage checklist changes — the existing drift-sync path. The suite extends with it. |
 | Module done | Every proof TEST-PLAN.md plans for the module, once: `node bin/journeys-run.js --module <M>` (unit tests only if on; `module-review.md` PROVE). |
 | Build complete (developer-declared) | Everything once: all journeys, all unit tests. |
-| Before each later deploy (after feedback) | Everything once again. |
+| Before each later deploy (after feedback on a release) | Everything once again. A fix inside a release: `build-judge.md`, "The release chain runs once". |
 | The user says "run everything" | Run it, any time. |
 
 **Check moments — which checks each of those events owes.** Fast checks run during development;
@@ -167,8 +167,7 @@ built yet and claims nothing until it lands.
 | **Module done** | minutes | The module's journeys, unit tests if on (row above), the one 390 + 1280 LOOK (`module-review.md`). New page or action has a test (planned: #354); that module's server-side security tests (planned: #352). |
 | **Build complete / deploy** | as needed | Every test and journey, once (rows above). Page × role smoke on the production DB engine (planned: #353); full security report (planned: #352); language/RTL layout, multi-language apps only (planned: #354). |
 
-> **Why scoped (#274):** unscoped regression re-proved each UI-only change 5-10x, and **143
-> minutes** of unit tests (no Unit default set) found stale strings, not one logic bug.
+> **Why scoped (#274):** unscoped regression re-proved each UI-only change 5-10x (`learned-ham-runs.md` §9).
 
 So the authoring conversation happens **once per module**; everything after is a scoped re-run.
 That is what makes this affordable on a module under active development.

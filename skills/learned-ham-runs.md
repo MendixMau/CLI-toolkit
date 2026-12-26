@@ -99,3 +99,11 @@ compiled and that its journeys passed.
 - **Check who answers the port.** In one run, another local project's container already held the identity
   provider port, so the stack's own container could not bind it. Map it to a free port in a git-ignored compose
   override, and have the app read the URL from the environment.
+
+## 9. Where the test time goes (numbers behind `mendixcli-build-loop.md`)
+
+- **Browser passes, not builds.** Pilot fix round: builds 3 to 6 s, browser tests 31 to 56 min per arm. On a running 0.x app
+  `start-app!` reloads in 7 s (page), 20 s (domain), 0.4 s (SCSS); 11.16 packages and restarts.
+- **Unit tests with no default set** (`testing-shape.md` §3, #274): 143 minutes of them found stale strings, not one logic bug.
+- **On-demand passes.** In four build studies (one build per cell) the sweep, integrity, coherence, monkey and separate unhappy passes found
+  nothing the first run of each journey, the access probes or the judge had not.

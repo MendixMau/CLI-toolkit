@@ -2845,7 +2845,10 @@ if mode == "prejudge":
         % (suites, "; ".join(problems[:4]), "; and %d more" % (len(problems) - 4) if len(problems) > 4 else "", ". ".join(fix)))
 if problems:
     out("FAIL", "Stage 6 proof is not a run of the final build. " + "; ".join(problems)
-        + ". Order: last bin/mendix-gate.sh build, restart the app, run the named tests, then this gate")
+        + (". Run only the ids named here, then this gate" if reruns else
+           ". After a fix since the full run, run only what the fix touches and add a re-run line, form " + RERUN + " (skills/build-judge.md "
+           "\"The release chain runs once\"): the full run then still counts for the rest. A red the test itself caused: fix the test, run that id alone. "
+           "No full run yet: node bin/journeys-run.js --module all on the restarted app, then this gate"))
 PYEOF
 }
 

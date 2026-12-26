@@ -75,7 +75,8 @@ TAGS['T-18'] = { touches: [] };                           // its own data only: 
 ```
 
 - A **key** is anything two journeys share: a seeded record whose stock they assert a delta on, "the first Draft row",
-  "one audit per location", a named request. Journeys that share a key run in one lane, in file order.
+  "one audit per location", a named request, a user with a limit per day, a mock service (its mode is one switch for every lane; a second
+  runtime needs a second mock). Field: two lanes planned the same inspector on one day; a judge's run used the same mock as the tests. Each was a red without a fault. Journeys that share a key run in one lane, in file order.
 - `serial: true` = it reads a count over all records (a KPI, "no drafts left", "the first Pending request"). Serial
   journeys run after every lane has finished; serial journeys sharing a key (or with none) run one after another.
 - **Untagged = serial, all in one line**, in the order of the old run. It is not exactly the old run: sessions carry

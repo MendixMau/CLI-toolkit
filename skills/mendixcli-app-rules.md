@@ -115,5 +115,5 @@ adapter per flow; keep it in `tests/race/`.
   `docs/progress/DECISIONS.md` has a dated line `YYYY-MM-DD ACCEPTED-RISK: app rule N <gap and why acceptable>`.
   The project owner accepts the risk; an agent does not write that line on its own.
 - Every test id (`T-<n>`, written out one by one) named in STAGE6-CLOSE.md must have a newest run in
-  `tests/results.jsonl` that is all PASS and newer than the last row of `docs/progress/GATE-LOG.tsv`. The proof is a
-  run of the final build: build, restart, run the tests, then the gate. `tests/lib.js` `record()` writes the file.
+  `tests/results.jsonl` that is all PASS and newer than the last row of `docs/progress/GATE-LOG.tsv`. Order:
+  build, restart, tests, gate. After a later fix: `re-run:` line (`build-judge.md`). `tests/lib.js` `record()` writes the file.

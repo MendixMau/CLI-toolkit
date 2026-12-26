@@ -404,6 +404,7 @@ RAN="ran T-132, T-133, T-134, T-135, T-136, T-137, T-138, LOOK of the two lists"
 case_rerun() {
 rr rerun; cp -Rp "$d" "$d.free"; cp -Rp "$d" "$d.red"
 verdict "$d"; expect "12a control: one fix after the full run and no re-run line: fails as before" 1 'older than the last model change'
+expect "12a the refusal asks for what the fix touches, not for every test again" 1 "run only what the fix touches and add a re-run line, form 're-run: full <sha>"
 rl "$d" "re-run: full $A, fix $B (local: words of two empty lists), $RAN, commit $B"
 verdict "$d"; expect "12a the fix named with what it touches run again: the full run and the pre-judge still count" 0 'pre-judge gate passed'
 rl "$d.free" "- re-run: full suite after the last fix"; verdict "$d.free"; expect "12b free text that starts with re-run: is read as before" 1 'older than the last model change'
@@ -416,6 +417,7 @@ case_rerunstale() {
 rr rerunstale; cp -Rp "$d" "$d.app"
 rl "$d" "re-run: full $A, fix $B (local: words of two empty lists), $RAN, T-101, commit $B"
 verdict "$d"; expect "12d an id the line names but whose run is older than the fix: fails" 1 'T-101: last PASS is older than the last model change'
+expect "12d with a re-run line there, only the named ids are asked for" 1 'Run only the ids named here'
 rl "$d.app" "re-run: full $A, fix $B (local: words of two empty lists), $RAN, commit $B"
 echo open > "$d.app/app/App.mpr"; verdict "$d.app"; expect "12e an app change not committed: fails" 1 'the app changed after the last re-run line commit'
 C="$(appfix "$d.app" 03:30:00 "one more fix")"; verdict "$d.app"; expect "12e a later app commit on no line: fails" 1 'the app changed after the last re-run line commit'
