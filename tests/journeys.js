@@ -338,5 +338,7 @@ T['T-25'] = async () => {
 };
 for (const id of ['T-01', 'T-23', 'T-25']) TAGS[id] = { serial: true };
 
-module.exports = { T, TAGS };
+const X = { lab, calls, inspection, numberOf, audit, has, flat, nextWork, plan, cancelForm, addSample, sync, openSample, answer, options, refusal, actionPage, myAction, penalty, body, seen };
+Object.assign(T, require('./faults.js')(H, X)); for (const id of ['T-26', 'T-27', 'T-28', 'T-29', 'T-30', 'T-31', 'T-32']) TAGS[id] = { serial: true };
+module.exports = { T, TAGS, X };
 if (require.main === module) (async () => { await H.start(); for (const id of process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(T)) await T[id](); await H.stop(); })();

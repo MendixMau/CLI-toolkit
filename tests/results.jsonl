@@ -184,3 +184,119 @@
 {"t":"2026-12-26T22:28:07.410Z","run":"2026-12-26T22:28:01.016Z","id":"T-25","status":"PASS","scenario":"all","step":"ten lines, exact columns and values"}
 {"t":"2026-12-26T22:28:12.861Z","run":"2026-12-26T22:28:01.016Z","id":"T-25","status":"PASS","scenario":"range","step":"both days of the range count; a turned range is refused"}
 {"t":"2026-12-26T22:28:23.137Z","run":"2026-12-26T22:28:01.016Z","id":"T-25","status":"PASS","scenario":"rights","step":"a lead gets the own district without the establishment of a conflict; commas, quotes and formulas are safe"}
+{"t":"2026-12-26T22:42:34.207Z","run":"2026-12-26T22:42:09.921Z","id":"T-33","status":"PASS","scenario":"UC-04 plan","step":"round 1"}
+{"t":"2026-12-26T22:42:48.475Z","run":"2026-12-26T22:42:09.921Z","id":"T-33","status":"FAIL","scenario":"UC-17 extension","step":"round 1"}
+{"t":"2026-12-26T22:43:03.653Z","run":"2026-12-26T22:42:09.921Z","id":"T-33","status":"PASS","scenario":"UC-15 verify","step":"round 1"}
+{"t":"2026-12-26T22:43:18.634Z","run":"2026-12-26T22:42:09.921Z","id":"T-33","status":"SKIPPED","scenario":"UC-14 report","step":"round 1","cascade":"T-33/round 1"}
+{"t":"2026-12-26T22:43:36.258Z","run":"2026-12-26T22:42:09.921Z","id":"T-33","status":"PASS","scenario":"UC-12 approve","step":"round 1"}
+{"t":"2026-12-26T22:43:55.540Z","run":"2026-12-26T22:42:09.921Z","id":"T-33","status":"PASS","scenario":"UC-09 hand in","step":"round 1"}
+{"t":"2026-12-26T22:44:13.645Z","run":"2026-12-26T22:42:09.921Z","id":"T-33","status":"PASS","scenario":"UC-18 create","step":"round 1"}
+{"t":"2026-12-26T22:44:28.401Z","run":"2026-12-26T22:42:09.921Z","id":"T-33","status":"PASS","scenario":"UC-19 approve","step":"round 1"}
+{"t":"2026-12-26T22:45:06.485Z","run":"2026-12-26T22:44:41.661Z","id":"T-33","status":"FAIL","scenario":"UC-04 plan","step":"round 1"}
+{"t":"2026-12-26T22:45:07.530Z","run":"2026-12-26T22:44:41.661Z","id":"T-33","status":"PASS","scenario":"UC-12 approve","step":"round 1"}
+{"t":"2026-12-26T22:45:20.770Z","run":"2026-12-26T22:44:41.661Z","id":"T-33","status":"PASS","scenario":"UC-17 extension","step":"round 1"}
+{"t":"2026-12-26T22:45:25.376Z","run":"2026-12-26T22:44:41.661Z","id":"T-33","status":"PASS","scenario":"UC-09 hand in","step":"round 1"}
+{"t":"2026-12-26T22:45:37.550Z","run":"2026-12-26T22:44:41.661Z","id":"T-33","status":"PASS","scenario":"UC-15 verify","step":"round 1"}
+{"t":"2026-12-26T22:45:43.502Z","run":"2026-12-26T22:44:41.661Z","id":"T-33","status":"PASS","scenario":"UC-18 create","step":"round 1"}
+{"t":"2026-12-26T22:45:54.099Z","run":"2026-12-26T22:44:41.661Z","id":"T-33","status":"PASS","scenario":"UC-14 report","step":"round 1"}
+{"t":"2026-12-26T22:45:58.308Z","run":"2026-12-26T22:44:41.661Z","id":"T-33","status":"PASS","scenario":"UC-19 approve","step":"round 1"}
+{"t":"2026-12-26T22:46:25.564Z","run":"2026-12-26T22:44:41.661Z","id":"T-33","status":"SKIPPED","scenario":"UC-04 plan","step":"round 2","cascade":"T-33/round 1"}
+{"t":"2026-12-26T22:46:26.649Z","run":"2026-12-26T22:44:41.661Z","id":"T-33","status":"PASS","scenario":"UC-12 approve","step":"round 2"}
+{"t":"2026-12-26T22:46:39.839Z","run":"2026-12-26T22:44:41.661Z","id":"T-33","status":"PASS","scenario":"UC-17 extension","step":"round 2"}
+{"t":"2026-12-26T22:46:44.521Z","run":"2026-12-26T22:44:41.661Z","id":"T-33","status":"PASS","scenario":"UC-09 hand in","step":"round 2"}
+{"t":"2026-12-26T22:46:56.649Z","run":"2026-12-26T22:44:41.661Z","id":"T-33","status":"PASS","scenario":"UC-15 verify","step":"round 2"}
+{"t":"2026-12-26T22:47:02.731Z","run":"2026-12-26T22:44:41.661Z","id":"T-33","status":"PASS","scenario":"UC-18 create","step":"round 2"}
+{"t":"2026-12-26T22:47:13.143Z","run":"2026-12-26T22:44:41.661Z","id":"T-33","status":"PASS","scenario":"UC-14 report","step":"round 2"}
+{"t":"2026-12-26T22:47:17.509Z","run":"2026-12-26T22:44:41.661Z","id":"T-33","status":"PASS","scenario":"UC-19 approve","step":"round 2"}
+{"t":"2026-12-26T22:47:44.111Z","run":"2026-12-26T22:44:41.661Z","id":"T-33","status":"SKIPPED","scenario":"UC-04 plan","step":"round 3","cascade":"T-33/round 1"}
+{"t":"2026-12-26T22:47:45.135Z","run":"2026-12-26T22:44:41.661Z","id":"T-33","status":"PASS","scenario":"UC-12 approve","step":"round 3"}
+{"t":"2026-12-26T22:47:58.333Z","run":"2026-12-26T22:44:41.661Z","id":"T-33","status":"PASS","scenario":"UC-17 extension","step":"round 3"}
+{"t":"2026-12-26T22:48:02.945Z","run":"2026-12-26T22:44:41.661Z","id":"T-33","status":"PASS","scenario":"UC-09 hand in","step":"round 3"}
+{"t":"2026-12-26T22:48:15.208Z","run":"2026-12-26T22:44:41.661Z","id":"T-33","status":"PASS","scenario":"UC-15 verify","step":"round 3"}
+{"t":"2026-12-26T22:48:21.074Z","run":"2026-12-26T22:44:41.661Z","id":"T-33","status":"PASS","scenario":"UC-18 create","step":"round 3"}
+{"t":"2026-12-26T22:48:31.740Z","run":"2026-12-26T22:44:41.661Z","id":"T-33","status":"PASS","scenario":"UC-14 report","step":"round 3"}
+{"t":"2026-12-26T22:48:35.860Z","run":"2026-12-26T22:44:41.661Z","id":"T-33","status":"PASS","scenario":"UC-19 approve","step":"round 3"}
+{"t":"2026-12-26T22:49:07.723Z","run":"2026-12-26T22:48:57.608Z","id":"T-26","status":"PASS","scenario":"input","step":"only spaces and a text of 300 characters are refused at the field, what was typed stays"}
+{"t":"2026-12-26T22:49:12.004Z","run":"2026-12-26T22:48:57.608Z","id":"T-26","status":"PASS","scenario":"input","step":"markup is shown as text, and Save pressed twice adds one establishment"}
+{"t":"2026-12-26T22:49:27.490Z","run":"2026-12-26T22:48:57.608Z","id":"T-26","status":"FAIL","scenario":"input","step":"a date that is no date is not saved"}
+{"t":"2026-12-26T22:49:38.539Z","run":"2026-12-26T22:48:57.608Z","id":"T-26","status":"PASS","scenario":"twice","step":"hand in pressed twice gives one call and one request id"}
+{"t":"2026-12-26T22:49:58.290Z","run":"2026-12-26T22:49:40.257Z","id":"T-28","status":"PASS","scenario":"establishment","step":"the second save is refused and overwrites nothing"}
+{"t":"2026-12-26T22:50:11.222Z","run":"2026-12-26T22:49:40.257Z","id":"T-28","status":"PASS","scenario":"settings","step":"two administrators change the settings"}
+{"t":"2026-12-26T22:50:22.889Z","run":"2026-12-26T22:49:40.257Z","id":"T-28","status":"PASS","scenario":"question","step":"two administrators change the same question"}
+{"t":"2026-12-26T22:50:42.051Z","run":"2026-12-26T22:49:40.257Z","id":"T-28","status":"PASS","scenario":"state","step":"approving an inspection that a colleague returned is refused"}
+{"t":"2026-12-26T22:50:57.503Z","run":"2026-12-26T22:50:43.922Z","id":"T-29","status":"PASS","scenario":"back","step":"Back after submitting shows no form that submits again"}
+{"t":"2026-12-26T22:51:02.949Z","run":"2026-12-26T22:50:43.922Z","id":"T-29","status":"PASS","scenario":"audit","step":"one line Submitted"}
+{"t":"2026-12-26T22:51:11.869Z","run":"2026-12-26T22:51:04.624Z","id":"T-31","status":"PASS","scenario":"remove","step":"removing a question takes that row only, and no other version changes"}
+{"t":"2026-12-26T22:51:32.948Z","run":"2026-12-26T22:51:22.391Z","id":"T-32","status":"PASS","scenario":"propose","step":"the proposer gets no approve button"}
+{"t":"2026-12-26T22:51:41.247Z","run":"2026-12-26T22:51:22.391Z","id":"T-32","status":"PASS","scenario":"first","step":"the call of another legal officer is caught"}
+{"t":"2026-12-26T22:51:44.712Z","run":"2026-12-26T22:51:22.391Z","id":"T-32","status":"PASS","scenario":"first","step":"the proposer sends it: refused"}
+{"t":"2026-12-26T22:51:48.198Z","run":"2026-12-26T22:51:22.391Z","id":"T-32","status":"PASS","scenario":"first","step":"the other legal officer sends it: waits for the second approval"}
+{"t":"2026-12-26T22:51:56.515Z","run":"2026-12-26T22:51:22.391Z","id":"T-32","status":"PASS","scenario":"second","step":"the call of the second lead is caught"}
+{"t":"2026-12-26T22:51:59.942Z","run":"2026-12-26T22:51:22.391Z","id":"T-32","status":"PASS","scenario":"second","step":"legal.hugo sends it: refused"}
+{"t":"2026-12-26T22:52:03.361Z","run":"2026-12-26T22:51:22.391Z","id":"T-32","status":"PASS","scenario":"second","step":"legal.fenna sends it: refused"}
+{"t":"2026-12-26T22:52:07.668Z","run":"2026-12-26T22:51:22.391Z","id":"T-32","status":"PASS","scenario":"second","step":"lead.amara sends it: refused"}
+{"t":"2026-12-26T22:52:11.151Z","run":"2026-12-26T22:51:22.391Z","id":"T-32","status":"PASS","scenario":"second","step":"another team lead sends it: Approved"}
+{"t":"2026-12-26T22:52:21.384Z","run":"2026-12-26T22:52:12.989Z","id":"T-27","status":"PASS","scenario":"approve","step":"the call is caught before it is sent"}
+{"t":"2026-12-26T22:52:25.849Z","run":"2026-12-26T22:52:12.989Z","id":"T-27","status":"PASS","scenario":"approve","step":"sent by inspector.tomas: refused, nothing changes"}
+{"t":"2026-12-26T22:52:30.180Z","run":"2026-12-26T22:52:12.989Z","id":"T-27","status":"PASS","scenario":"approve","step":"sent by lead.amara: refused, nothing changes"}
+{"t":"2026-12-26T22:52:34.563Z","run":"2026-12-26T22:52:12.989Z","id":"T-27","status":"PASS","scenario":"approve","step":"sent by contact.oliver: refused, nothing changes"}
+{"t":"2026-12-26T22:52:38.902Z","run":"2026-12-26T22:52:12.989Z","id":"T-27","status":"PASS","scenario":"approve","step":"sent by auditor.selma: refused, nothing changes"}
+{"t":"2026-12-26T22:52:44.743Z","run":"2026-12-26T22:52:12.989Z","id":"T-27","status":"PASS","scenario":"approve","step":"sent by admin.wanda: refused, nothing changes"}
+{"t":"2026-12-26T22:52:50.632Z","run":"2026-12-26T22:52:12.989Z","id":"T-27","status":"PASS","scenario":"approve","step":"the same call by lead.celia works"}
+{"t":"2026-12-26T22:53:00.436Z","run":"2026-12-26T22:52:12.989Z","id":"T-27","status":"PASS","scenario":"verify","step":"the call is caught before it is sent"}
+{"t":"2026-12-26T22:53:06.509Z","run":"2026-12-26T22:52:12.989Z","id":"T-27","status":"PASS","scenario":"verify","step":"sent by inspector.elke: refused, nothing changes"}
+{"t":"2026-12-26T22:53:12.357Z","run":"2026-12-26T22:52:12.989Z","id":"T-27","status":"PASS","scenario":"verify","step":"sent by inspector.tomas: refused, nothing changes"}
+{"t":"2026-12-26T22:53:18.273Z","run":"2026-12-26T22:52:12.989Z","id":"T-27","status":"PASS","scenario":"verify","step":"sent by contact.petra: refused, nothing changes"}
+{"t":"2026-12-26T22:53:24.073Z","run":"2026-12-26T22:52:12.989Z","id":"T-27","status":"PASS","scenario":"verify","step":"sent by legal.fenna: refused, nothing changes"}
+{"t":"2026-12-26T22:53:27.486Z","run":"2026-12-26T22:52:12.989Z","id":"T-27","status":"PASS","scenario":"verify","step":"the same call by inspector.ravi works"}
+{"t":"2026-12-26T22:53:34.661Z","run":"2026-12-26T22:52:12.989Z","id":"T-27","status":"PASS","scenario":"report","step":"the call is caught before it is sent"}
+{"t":"2026-12-26T22:53:40.640Z","run":"2026-12-26T22:52:12.989Z","id":"T-27","status":"PASS","scenario":"report","step":"sent by contact.oliver: refused, nothing changes"}
+{"t":"2026-12-26T22:53:46.417Z","run":"2026-12-26T22:52:12.989Z","id":"T-27","status":"PASS","scenario":"report","step":"sent by contact.quinn: refused, nothing changes"}
+{"t":"2026-12-26T22:53:52.258Z","run":"2026-12-26T22:52:12.989Z","id":"T-27","status":"PASS","scenario":"report","step":"sent by lead.amara: refused, nothing changes"}
+{"t":"2026-12-26T22:53:55.788Z","run":"2026-12-26T22:52:12.989Z","id":"T-27","status":"PASS","scenario":"report","step":"the same call by contact.petra works"}
+{"t":"2026-12-26T22:54:05.446Z","run":"2026-12-26T22:52:12.989Z","id":"T-27","status":"PASS","scenario":"approve penalty","step":"the call is caught before it is sent"}
+{"t":"2026-12-26T22:54:11.409Z","run":"2026-12-26T22:52:12.989Z","id":"T-27","status":"PASS","scenario":"approve penalty","step":"sent by legal.fenna: refused, nothing changes"}
+{"t":"2026-12-26T22:54:17.201Z","run":"2026-12-26T22:52:12.989Z","id":"T-27","status":"PASS","scenario":"approve penalty","step":"sent by lead.celia: refused, nothing changes"}
+{"t":"2026-12-26T22:54:22.964Z","run":"2026-12-26T22:52:12.989Z","id":"T-27","status":"PASS","scenario":"approve penalty","step":"sent by auditor.selma: refused, nothing changes"}
+{"t":"2026-12-26T22:54:26.375Z","run":"2026-12-26T22:52:12.989Z","id":"T-27","status":"PASS","scenario":"approve penalty","step":"the same call by legal.hugo works"}
+{"t":"2026-12-26T22:54:56.397Z","run":"2026-12-26T22:52:12.989Z","id":"T-27","status":"PASS","scenario":"read","step":"an inspection read by id gives nothing to other districts and contacts"}
+{"t":"2026-12-26T22:55:52.138Z","run":"2026-12-26T22:55:33.589Z","id":"T-35","status":"PASS","scenario":"hand in","step":"the address of the settings is used at the next call"}
+{"t":"2026-12-26T22:55:58.590Z","run":"2026-12-26T22:55:33.589Z","id":"T-35","status":"PASS","scenario":"bad events","step":"good results before and after are recorded; malformed and unknown are Ignored, the repeat is a Duplicate"}
+{"t":"2026-12-26T22:56:00.906Z","run":"2026-12-26T22:55:33.589Z","id":"T-35","status":"PASS","scenario":"bad events","step":"the next fetch asks from the last sequence"}
+{"t":"2026-12-26T22:56:11.135Z","run":"2026-12-26T22:56:02.551Z","id":"T-39","status":"FAIL","scenario":"daily","step":"the flow of the 02:00 event: today, by system, four changes and one run line"}
+{"t":"2026-12-26T22:56:11.283Z","run":"2026-12-26T22:56:02.551Z","id":"T-39","status":"SKIPPED","scenario":"daily","step":"a second run on the same day changes nothing","cascade":"T-39/the flow of the 02:00 event: today, by system, four changes and one run line"}
+{"t":"2026-12-26T22:56:11.342Z","run":"2026-12-26T22:56:02.551Z","id":"T-39","status":"SKIPPED","scenario":"laboratory","step":"with the setting off the 10-minute event calls nothing","cascade":"T-39/the flow of the 02:00 event: today, by system, four changes and one run line"}
+{"t":"2026-12-26T22:56:11.485Z","run":"2026-12-26T22:56:02.551Z","id":"T-39","status":"SKIPPED","scenario":"laboratory","step":"with the setting on it fetches and records the result, by system","cascade":"T-39/the flow of the 02:00 event: today, by system, four changes and one run line"}
+{"t":"2026-12-26T22:56:30.708Z","run":"2026-12-26T22:56:20.970Z","id":"T-39","status":"PASS","scenario":"daily","step":"the flow of the 02:00 event: today, by system, four changes and one run line"}
+{"t":"2026-12-26T22:56:30.894Z","run":"2026-12-26T22:56:20.970Z","id":"T-39","status":"PASS","scenario":"daily","step":"a second run on the same day changes nothing"}
+{"t":"2026-12-26T22:56:31.219Z","run":"2026-12-26T22:56:20.970Z","id":"T-39","status":"PASS","scenario":"laboratory","step":"with the setting off the 10-minute event calls nothing"}
+{"t":"2026-12-26T22:56:31.432Z","run":"2026-12-26T22:56:20.970Z","id":"T-39","status":"FAIL","scenario":"laboratory","step":"with the setting on it fetches and records the result, by system"}
+{"t":"2026-12-26T22:56:39.789Z","run":"2026-12-26T22:56:31.497Z","id":"T-36","status":"PASS","scenario":"change","step":"a change is saved"}
+{"t":"2026-12-26T22:56:56.590Z","run":"2026-12-26T22:56:31.497Z","id":"T-36","status":"PASS","scenario":"read back","step":"after a stop and a start the change is there and no demo data was added"}
+{"t":"2026-12-26T22:57:46.615Z","run":"2026-12-26T22:57:14.618Z","id":"T-30","status":"PASS","scenario":"collect","step":"the right role opens the pages"}
+{"t":"2026-12-26T22:57:55.693Z","run":"2026-12-26T22:57:14.618Z","id":"T-30","status":"PASS","scenario":"open","step":"lead.celia: sees I-0010, A-0008, P-0003, E-006, Dashboard"}
+{"t":"2026-12-26T22:58:10.617Z","run":"2026-12-26T22:57:14.618Z","id":"T-30","status":"PASS","scenario":"open","step":"lead.amara: does not see I-0010, A-0008, P-0003, E-006, Administration, Checklist, Contact links, Laboratory log, Audit trail"}
+{"t":"2026-12-26T22:58:19.013Z","run":"2026-12-26T22:57:14.618Z","id":"T-30","status":"PASS","scenario":"open","step":"legal.hugo: does not see I-0010, A-0008, P-0003, Dashboard"}
+{"t":"2026-12-26T22:58:32.462Z","run":"2026-12-26T22:57:14.618Z","id":"T-30","status":"PASS","scenario":"open","step":"inspector.ravi: does not see I-0010, A-0008, Dashboard, Administration, Checklist, Contact links, Laboratory log, Audit trail"}
+{"t":"2026-12-26T22:58:51.178Z","run":"2026-12-26T22:57:14.618Z","id":"T-30","status":"PASS","scenario":"open","step":"contact.oliver: does not see I-0010, A-0008, P-0003, E-006, Dashboard, Conflicts, Administration, Checklist, Contact links, Laboratory log, Audit trail"}
+{"t":"2026-12-26T22:59:00.844Z","run":"2026-12-26T22:57:14.618Z","id":"T-30","status":"PASS","scenario":"open","step":"admin.wanda: does not see I-0010, A-0008, P-0003, Dashboard"}
+{"t":"2026-12-26T22:59:12.349Z","run":"2026-12-26T22:59:02.752Z","id":"T-26","status":"PASS","scenario":"input","step":"only spaces and a text of 300 characters are refused at the field, what was typed stays"}
+{"t":"2026-12-26T22:59:16.645Z","run":"2026-12-26T22:59:02.752Z","id":"T-26","status":"PASS","scenario":"input","step":"markup is shown as text, and Save pressed twice adds one establishment"}
+{"t":"2026-12-26T22:59:21.013Z","run":"2026-12-26T22:59:02.752Z","id":"T-26","status":"PASS","scenario":"input","step":"a date that is no date is not saved"}
+{"t":"2026-12-26T22:59:31.968Z","run":"2026-12-26T22:59:02.752Z","id":"T-26","status":"PASS","scenario":"twice","step":"hand in pressed twice gives one call and one request id"}
+{"t":"2026-12-26T23:00:14.283Z","run":"2026-12-26T23:00:04.547Z","id":"T-39","status":"PASS","scenario":"daily","step":"the flow of the 02:00 event: today, by system, four changes and one run line"}
+{"t":"2026-12-26T23:00:14.474Z","run":"2026-12-26T23:00:04.547Z","id":"T-39","status":"PASS","scenario":"daily","step":"a second run on the same day changes nothing"}
+{"t":"2026-12-26T23:00:15.054Z","run":"2026-12-26T23:00:04.547Z","id":"T-39","status":"PASS","scenario":"laboratory","step":"with the setting off the 10-minute event calls nothing"}
+{"t":"2026-12-26T23:00:24.691Z","run":"2026-12-26T23:00:04.547Z","id":"T-39","status":"PASS","scenario":"laboratory","step":"with the setting on it fetches and records the result, by system"}
+{"t":"2026-12-26T23:00:45.769Z","run":"2026-12-26T23:00:24.752Z","id":"T-34","status":"PASS","scenario":"empty","step":"inspector.ravi: every page opens"}
+{"t":"2026-12-26T23:00:47.325Z","run":"2026-12-26T23:00:24.752Z","id":"T-34","status":"PASS","scenario":"empty","step":"legal.fenna: every page opens"}
+{"t":"2026-12-26T23:00:48.966Z","run":"2026-12-26T23:00:24.752Z","id":"T-34","status":"PASS","scenario":"empty","step":"lead.amara: every page opens"}
+{"t":"2026-12-26T23:00:53.762Z","run":"2026-12-26T23:00:24.752Z","id":"T-34","status":"PASS","scenario":"empty","step":"contact.petra: every page opens"}
+{"t":"2026-12-26T23:01:06.210Z","run":"2026-12-26T23:00:24.752Z","id":"T-34","status":"PASS","scenario":"empty","step":"auditor.selma: every page opens"}
+{"t":"2026-12-26T23:01:07.691Z","run":"2026-12-26T23:00:24.752Z","id":"T-34","status":"PASS","scenario":"empty","step":"admin.wanda: every page opens"}
+{"t":"2026-12-26T23:01:30.580Z","run":"2026-12-26T23:00:24.752Z","id":"T-34","status":"PASS","scenario":"control","step":"inspector.ravi: every page opens"}
+{"t":"2026-12-26T23:01:32.084Z","run":"2026-12-26T23:00:24.752Z","id":"T-34","status":"PASS","scenario":"control","step":"legal.fenna: every page opens"}
+{"t":"2026-12-26T23:01:33.690Z","run":"2026-12-26T23:00:24.752Z","id":"T-34","status":"PASS","scenario":"control","step":"lead.amara: every page opens"}
+{"t":"2026-12-26T23:01:38.701Z","run":"2026-12-26T23:00:24.752Z","id":"T-34","status":"PASS","scenario":"control","step":"contact.petra: every page opens"}
+{"t":"2026-12-26T23:01:51.060Z","run":"2026-12-26T23:00:24.752Z","id":"T-34","status":"PASS","scenario":"control","step":"auditor.selma: every page opens"}
+{"t":"2026-12-26T23:01:52.573Z","run":"2026-12-26T23:00:24.752Z","id":"T-34","status":"PASS","scenario":"control","step":"admin.wanda: every page opens"}

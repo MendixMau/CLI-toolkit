@@ -29,3 +29,4 @@
 | 25 | 2026-12-26 22:26:41 | BUILD | ACT_Export_Csv, DS_Dashboard; Dashboard, Export_Csv |
 | 26 | 2026-12-26 22:29:21 | BUILD | home per role, run/start.sh, run/stop.sh, RUN.md; Start |
 | 27 | 2026-12-26 22:39:39 | RUN | T-37 PASS: 12 checks from a clean copy |
+| 28 | 2026-12-26 23:02:01 | PROVE | races 8 actions x 3 rounds each once; restart keeps data; faults T-26..T-32, T-34, T-35, T-39 pass |

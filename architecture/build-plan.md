@@ -487,7 +487,7 @@ acceptance: 0 errors in `bin/warm-app.sh check 26`, and the journeys that name i
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 28 | PROVE | `node tests/race/race.js` and `bash tests/restart.sh` | BR-51 with two sessions; data survives a restart | 27 | `mendixcli-app-rules` | not built |
+| 28 | PROVE | `node tests/race/race.js` and `bash tests/restart.sh` | BR-51 with two sessions; data survives a restart | 27 | `mendixcli-app-rules` | built |
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|

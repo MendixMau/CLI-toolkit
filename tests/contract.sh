@@ -25,5 +25,6 @@ grep -rqF -- "$DEMO_PW" "$copy/run" "$copy/out.txt"; [ $? = 1 ]; ok $? "the demo
 "$copy/run/stop.sh" >/dev/null; c=$?; ! (exec 3<>/dev/tcp/127.0.0.1/8080) 2>/dev/null && [ $c = 0 ]; ok $? "stop: exit 0, port free"
 [ -d "$copy/run/work/runtime/app/data" ]; ok $? "the data is kept after stop"
 [ -z "$(cd "$root" && git status --porcelain -- run)" ] || true
+node "$root/tests/more.js" record T-37 "run contract from a clean copy" $bad >/dev/null
 if [ $bad = 0 ]; then rm -rf "$(dirname "$copy")"; echo "T-37 PASS"; else echo "T-37 FAIL (copy kept: $copy)"; fi
 exit $bad
