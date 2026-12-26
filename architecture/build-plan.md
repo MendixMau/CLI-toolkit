@@ -199,7 +199,7 @@ acceptance: 0 errors in `bin/warm-app.sh check 10`, and the journeys that name i
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 11 | PROVE | `bin/warm-app.sh test FoodSafety` and the journeys of UC 2, 3, 6, 7, 21, 22, 24 | working days, dates and administration behave | 7, 8, 9, 10 | `testing-shape` | not built |
+| 11 | PROVE | `bin/warm-app.sh test FoodSafety` and the journeys of UC 2, 3, 6, 7, 21, 22, 24 | working days, dates and administration behave | 7, 8, 9, 10 | `testing-shape` | built |
 
 ## Phase 3 — Inspections
 

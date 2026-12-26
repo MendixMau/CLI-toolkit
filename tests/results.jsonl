@@ -133,3 +133,6 @@
 {"t":"2026-12-26T22:15:07.969Z","run":"2026-12-26T22:14:17.069Z","id":"T-22","status":"PASS","scenario":"settings","step":"a wrong address and an amount over 5000 are refused, a good value is saved"}
 {"t":"2026-12-26T22:15:15.569Z","run":"2026-12-26T22:14:17.069Z","id":"T-24","status":"FAIL","scenario":"read","step":"the auditor sees all kinds, newest first, and filters"}
 {"t":"2026-12-26T22:15:16.670Z","run":"2026-12-26T22:14:17.069Z","id":"T-24","status":"PASS","scenario":"read","step":"the administrator does not see lines about inspections, samples, actions or penalties"}
+{"t":"2026-12-26T22:16:16.467Z","run":"2026-12-26T22:15:47.148Z","id":"T-24","status":"PASS","scenario":"write","step":"one event gives exactly one line, on top, with who and what"}
+{"t":"2026-12-26T22:16:18.717Z","run":"2026-12-26T22:15:47.148Z","id":"T-24","status":"PASS","scenario":"read","step":"the auditor filters on user and on record kind"}
+{"t":"2026-12-26T22:16:19.821Z","run":"2026-12-26T22:15:47.148Z","id":"T-24","status":"PASS","scenario":"read","step":"the administrator does not see lines about inspections, samples, actions or penalties"}

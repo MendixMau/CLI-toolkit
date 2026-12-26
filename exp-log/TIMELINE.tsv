@@ -17,3 +17,5 @@ start	end	step	note
 2026-12-26T21:48:06Z	2026-12-26T21:50:51Z	stage-5 row 10-laboratory	UC-09, UC-10; gate PASS
 2026-12-26T21:50:51Z	2026-12-26T21:51:22Z	stage-5 row 11 test flows	TEST_Date_WorkingDays, TEST_Score_Examples: 2 passed
 2026-12-26T21:54:56Z	2026-12-26T21:55:02Z	stage-5 row 11-approval	UC-12; see GATE-LOG
+2026-12-26T21:57:43Z	2026-12-26T22:15:44Z	stage-5 rows 11-17 journeys and fixes	chain 34 of 34 steps; administration 7 of 8, test repaired
+2026-12-26T22:16:21Z	2026-12-26T22:16:22Z	stage-5 row 12-actions	UC-14 to UC-17; see GATE-LOG
