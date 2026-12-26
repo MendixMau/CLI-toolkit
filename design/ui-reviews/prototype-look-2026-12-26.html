@@ -1,0 +1,212 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Prototype look 2026-12-26</title></head><body>
+<pre>
+160 of 160 screen-widths captured
+PROTOTYPE-SHA: 6e88d5747e179a7cfe0d924cc94a24dbe52ee9f4fdeb402b4936d9b4e10896a6
+
+Second look, after the fixes. Counts are from the new capture run, summed here; not measured a second time.
+Overflow: 0 of 160 screen-widths
+Tap targets under 44 px: 0 of 1,038
+Text under 11 px: 0 of 3,666 text elements
+Low contrast: 0 of 3,666 text elements
+Text spacing 1.4.12 failures: 0 of 160 screen-widths
+Rule codes shown: 0 of 160 screen-widths
+
+Looked at: contact sheets of all 160, plus the lower parts of the tall screens.
+Status of the first 18 findings: 10 fixed, 7 changed (part remains), 1 open. New: 4.
+The first look counted 16,579 text elements; why this run counts fewer was not checked.
+</pre>
+<h2>Findings</h2><table border="1" cellpadding="4"><tr><th>No</th><th>Screen</th><th>Width</th><th>Severity</th><th>What is seen (1 to 18: first look)</th><th>Suggested fix</th><th>Status, second look</th></tr>
+<tr><td>1</td><td>action-detail, my-establishments, my-inspection</td><td>all</td><td>P1</td><td>A-0003 is Open with deadline 24 Dec 2026, but the sample data runs to 26 Dec 2026 and the audit trail says it became Overdue. The next step asks to report it before a date that has passed.</td><td>Show Overdue in words and red, and &#x27;Report this action as done now: it was due 24 Dec 2026&#x27;. Or use a future deadline everywhere.</td><td>fixed: Overdue in words and red on all three screens; next step says it was due 24 Dec 2026.</td></tr>
+<tr><td>2</td><td>action-detail</td><td>all</td><td>P1</td><td>An extension to 31 Dec 2026 is Pending, yet the next step still offers &#x27;Ask for more time&#x27; and says it can be asked once. By BR-41 a pending request also lapses once the action is overdue.</td><td>Hide the button when a request exists; say what was asked and who decides. Make request state and action state agree.</td><td>fixed: Request is Lapsed, the text says so, the button is gone.</td></tr>
+<tr><td>3</td><td>inspection-detail, action-detail, penalty-detail</td><td>all</td><td>P1</td><td>Cards &#x27;Buttons for a team lead, by state&#x27; and similar show buttons of every role and state together: Approve, Start inspection and Create penalty on one In progress inspection; Settle and Cancel draft on a Proposed penalty. Inspection and action have two primary buttons.</td><td>Draw one role and one state per screen, with a role/state switch outside the app frame. One primary button.</td><td>fixed: One role and state per screen, one primary. The other buttons moved to the contract section outside the app frame (as reported; that section is hidden in the captures).</td></tr>
+<tr><td>4</td><td>all routes (prototype panel)</td><td>all</td><td>P1</td><td>The prototype&#x27;s own panel (Screens / Show bindings / Process map) covers the title and Menu on phones, and user name, sign-out and some header buttons at 1280. Not app design, but the top of the screens cannot be reviewed.</td><td>Dock or collapse the panel, or reserve space for it; capture again.</td><td>changed: The captures are clear now because the capture run hides the panel. In design/prototype.html it is still fixed at the top right, so someone clicking through still meets it.</td></tr>
+<tr><td>5</td><td>inspection-detail</td><td>all, worst 320-390</td><td>P2</td><td>Submit is offered at the top with 3 of 8 questions answered. On a phone it is about 3,000 px away from the end of the page. Only 3 questions are drawn, 2 of them answered.</td><td>Submit after the last question or in a fixed bottom bar, with the number still open and a jump to the next one. Draw all 8.</td><td>fixed: All 8 questions drawn, 3 answered; jump to the next open question; Submit after the last one with the number still open.</td></tr>
+<tr><td>6</td><td>inspection-, action-, establishment-, penalty-, conflict-, checklist-overview, audit-trail, lab-log, checklist-detail, establishment-detail</td><td>320, 360, 390</td><td>P2</td><td>Grids are cut at the right edge without a hint that they scroll. The hidden columns are often state, deadline, rating or amount. Chips are cut in half on establishment-detail.</td><td>On phones show each row as a card, state and date first.</td><td>changed: Cards on phones, nothing cut. State and date are not first (state is last on action-overview). Wrapping: see 19.</td></tr>
+<tr><td>7</td><td>sample-detail</td><td>all</td><td>P2</td><td>The next step says correct the sample, then hand it in; the primary button is &#x27;Hand in&#x27; and &#x27;Edit sample&#x27; is secondary.</td><td>Make &#x27;Edit sample&#x27; primary until the sample is corrected.</td><td>fixed: Edit sample is primary.</td></tr>
+<tr><td>8</td><td>checklist-detail</td><td>all</td><td>P2</td><td>The next step says another administrator must activate, but Activate is the primary button.</td><td>Hide Activate for the person who may not use it.</td><td>fixed: Activate is gone for this administrator.</td></tr>
+<tr><td>9</td><td>penalty-detail</td><td>all</td><td>P2</td><td>The next step says another legal officer decides, with Approve / Return / Withdraw next to it: unclear if the viewer may act. The amount is deep in the calculation, with formula labels (Base B, Size factor F, n, p). Unset payment and approval facts are blank.</td><td>Say &#x27;You can approve this&#x27; or &#x27;Waiting for ...&#x27;. Put the amount at the top, use plain labels, write &#x27;none yet&#x27;.</td><td>fixed: Says you can approve, amount in the next step and first in the calculation, plain labels, none yet.</td></tr>
+<tr><td>10</td><td>home, penalty-overview, penalty-edit</td><td>all</td><td>P2</td><td>P-0004 awaits second approval on home, is missing from the penalty list, and is a draft on penalty-edit. P-0003 has the same hotel and amount.</td><td>One state per record in the sample data across all screens.</td><td>fixed: P-0005 awaits second approval, P-0004 is a draft, P-0003 is Late, the same on every screen that shows them.</td></tr>
+<tr><td>11</td><td>my-establishments</td><td>all</td><td>P2</td><td>The penalty says Approved in green with &#x27;Pay before 25 Dec 2026&#x27;, already past, and no way to open it. E-006 lacks the rating and address that E-002 shows.</td><td>Say &#x27;To pay&#x27; or &#x27;Late&#x27;, with the amount due; same facts on both cards.</td><td>changed: Late, surcharge and To pay now are shown; both cards have rating and address. The penalty still cannot be opened.</td></tr>
+<tr><td>12</td><td>administration, establishment-detail, checklist-detail, conflict-overview</td><td>all</td><td>P2</td><td>Remove holiday, Remove contact, Edit/Remove question and End conflict stand under a grid with no row visibly selected.</td><td>Put the action in the row, or name the selected record.</td><td>fixed: Remove and Edit stand in the row; the contact and conflict buttons are no longer on these screens.</td></tr>
+<tr><td>13</td><td>conflict-overview</td><td>all</td><td>P2</td><td>End conflict is shown with a menu that has no Administration, though only an administrator can end one. An Active conflict is green.</td><td>Show it to the administrator only; use a neutral or warning chip.</td><td>fixed: End conflict is gone for the inspector; the Active chip is blue.</td></tr>
+<tr><td>14</td><td>home</td><td>all</td><td>P2</td><td>No primary action. An &#x27;Other roles see here&#x27; text sits inside the app, and only the team lead&#x27;s inbox is drawn.</td><td>Make the first waiting record&#x27;s Open primary; move the text out and draw each role.</td><td>changed: First Open is primary and the explanatory text is gone. Only the team lead inbox is drawn.</td></tr>
+<tr><td>15</td><td>inspection-, establishment-overview</td><td>320, 360, 390</td><td>P3</td><td>Four full-height filters push the list below the first screen.</td><td>Collapse filters behind one button.</td><td>open: On purpose: will be solved in the app.</td></tr>
+<tr><td>16</td><td>dashboard</td><td>all</td><td>P3</td><td>&#x27;Planned count&#x27; and &#x27;Rating none&#x27; (elsewhere &#x27;Not rated&#x27;); one number per row makes a long phone page.</td><td>Use &#x27;Planned&#x27;, &#x27;Not rated&#x27;; two tiles per row, linked to the list.</td><td>changed: Labels fixed. Still one number per row on phones, and the figures do not look like links.</td></tr>
+<tr><td>17</td><td>sample-detail, inspection-detail, lab-log, settings-edit</td><td>all</td><td>P3</td><td>&#x27;Taken at&#x27; without (UTC); LISTERIA in capitals; HTTP status and a localhost address; 1000 against 1,000. S-0002 is Sent here, but the lab log shows a processed PASS.</td><td>One format and plain words; align the sample state.</td><td>changed: UTC, Listeria, 1,000 and S-0002 fixed. HTTP status and the localhost address are still shown.</td></tr>
+<tr><td>18</td><td>checklist-overview, inspection-plan, detail screens</td><td>all</td><td>P3</td><td>Active checklist version has no Activated on date; the inspector select looks empty; inspection references are plain text.</td><td>Fill the date, add &#x27;Choose an inspector&#x27;, link the references.</td><td>changed: Version 2 has its date and the inspector select has a prompt. Version 1 (Retired) has no Activated on; inspection references on action-, sample- and penalty-detail are still plain text.</td></tr>
+<tr><td>19</td><td>action-, establishment-, inspection-, penalty-, conflict-overview, checklist-detail, administration, sample-detail</td><td>320, 360, some at 390</td><td>P2</td><td>In the new phone cards a long value wraps under its label instead of under the value: Description / Chilled food is kept at a safe / temperature. The last words read like a label.</td><td>Give label and value their own column, so the second line lines up with the first.</td><td>new: not in the first look</td></tr>
+<tr><td>20</td><td>dashboard</td><td>all</td><td>P2</td><td>Penalties to be paid is 2,437, but P-0003 is now Late with 2,681 due. BR-45 counts the amount due, with surcharge.</td><td>Show 2,681.</td><td>new: not in the first look</td></tr>
+<tr><td>21</td><td>sample-detail, lab-log-overview</td><td>all</td><td>P3</td><td>S-0003, attempt 1, 26 Dec 2026 09:12 is Rejected (422) on the sample and Technical failure (no connection) in the log.</td><td>One outcome in both places.</td><td>new: not in the first look</td></tr>
+<tr><td>22</td><td>popups with a number in the title</td><td>320, 360, 390</td><td>P3</td><td>The number breaks over two lines at its hyphen: Reject the report on A- / 0004.</td><td>Keep the number on one line.</td><td>new: not in the first look</td></tr>
+</table><h2>Not measured</h2><ul>
+<li>The real Mendix app; this is a prototype only</li>
+<li>Tablet widths (768, 1024) and landscape, although inspectors use tablets; one-hand reach on a real device</li>
+<li>Keyboard and focus order, screen reader, browser zoom</li>
+<li>Clicking through: links, buttons, open phone menu, popups over their parent page</li>
+<li>Empty, loading, error and no-permission states</li>
+<li>Versions per role and state that are not drawn</li>
+<li>Long lists, long names, print</li>
+<li>The prototype panel and the contract sections, both hidden in the captures</li>
+<li>A one by one comparison with the wireframes (checked against the briefs only)</li>
+</ul><h2>Proof of look</h2><pre>
+PROOF-OF-LOOK: action-detail@320 = shots/prototype/action-detail-320.png
+PROOF-OF-LOOK: action-detail@360 = shots/prototype/action-detail-360.png
+PROOF-OF-LOOK: action-detail@390 = shots/prototype/action-detail-390.png
+PROOF-OF-LOOK: action-detail@1280 = shots/prototype/action-detail-1280.png
+PROOF-OF-LOOK: action-overview@320 = shots/prototype/action-overview-320.png
+PROOF-OF-LOOK: action-overview@360 = shots/prototype/action-overview-360.png
+PROOF-OF-LOOK: action-overview@390 = shots/prototype/action-overview-390.png
+PROOF-OF-LOOK: action-overview@1280 = shots/prototype/action-overview-1280.png
+PROOF-OF-LOOK: action-reason@320 = shots/prototype/action-reason-320.png
+PROOF-OF-LOOK: action-reason@360 = shots/prototype/action-reason-360.png
+PROOF-OF-LOOK: action-reason@390 = shots/prototype/action-reason-390.png
+PROOF-OF-LOOK: action-reason@1280 = shots/prototype/action-reason-1280.png
+PROOF-OF-LOOK: action-report@320 = shots/prototype/action-report-320.png
+PROOF-OF-LOOK: action-report@360 = shots/prototype/action-report-360.png
+PROOF-OF-LOOK: action-report@390 = shots/prototype/action-report-390.png
+PROOF-OF-LOOK: action-report@1280 = shots/prototype/action-report-1280.png
+PROOF-OF-LOOK: administration@320 = shots/prototype/administration-320.png
+PROOF-OF-LOOK: administration@360 = shots/prototype/administration-360.png
+PROOF-OF-LOOK: administration@390 = shots/prototype/administration-390.png
+PROOF-OF-LOOK: administration@1280 = shots/prototype/administration-1280.png
+PROOF-OF-LOOK: audit-trail@320 = shots/prototype/audit-trail-320.png
+PROOF-OF-LOOK: audit-trail@360 = shots/prototype/audit-trail-360.png
+PROOF-OF-LOOK: audit-trail@390 = shots/prototype/audit-trail-390.png
+PROOF-OF-LOOK: audit-trail@1280 = shots/prototype/audit-trail-1280.png
+PROOF-OF-LOOK: checklist-detail@320 = shots/prototype/checklist-detail-320.png
+PROOF-OF-LOOK: checklist-detail@360 = shots/prototype/checklist-detail-360.png
+PROOF-OF-LOOK: checklist-detail@390 = shots/prototype/checklist-detail-390.png
+PROOF-OF-LOOK: checklist-detail@1280 = shots/prototype/checklist-detail-1280.png
+PROOF-OF-LOOK: checklist-overview@320 = shots/prototype/checklist-overview-320.png
+PROOF-OF-LOOK: checklist-overview@360 = shots/prototype/checklist-overview-360.png
+PROOF-OF-LOOK: checklist-overview@390 = shots/prototype/checklist-overview-390.png
+PROOF-OF-LOOK: checklist-overview@1280 = shots/prototype/checklist-overview-1280.png
+PROOF-OF-LOOK: conflict-end@320 = shots/prototype/conflict-end-320.png
+PROOF-OF-LOOK: conflict-end@360 = shots/prototype/conflict-end-360.png
+PROOF-OF-LOOK: conflict-end@390 = shots/prototype/conflict-end-390.png
+PROOF-OF-LOOK: conflict-end@1280 = shots/prototype/conflict-end-1280.png
+PROOF-OF-LOOK: conflict-new@320 = shots/prototype/conflict-new-320.png
+PROOF-OF-LOOK: conflict-new@360 = shots/prototype/conflict-new-360.png
+PROOF-OF-LOOK: conflict-new@390 = shots/prototype/conflict-new-390.png
+PROOF-OF-LOOK: conflict-new@1280 = shots/prototype/conflict-new-1280.png
+PROOF-OF-LOOK: conflict-overview@320 = shots/prototype/conflict-overview-320.png
+PROOF-OF-LOOK: conflict-overview@360 = shots/prototype/conflict-overview-360.png
+PROOF-OF-LOOK: conflict-overview@390 = shots/prototype/conflict-overview-390.png
+PROOF-OF-LOOK: conflict-overview@1280 = shots/prototype/conflict-overview-1280.png
+PROOF-OF-LOOK: contact-link-new@320 = shots/prototype/contact-link-new-320.png
+PROOF-OF-LOOK: contact-link-new@360 = shots/prototype/contact-link-new-360.png
+PROOF-OF-LOOK: contact-link-new@390 = shots/prototype/contact-link-new-390.png
+PROOF-OF-LOOK: contact-link-new@1280 = shots/prototype/contact-link-new-1280.png
+PROOF-OF-LOOK: daily-run@320 = shots/prototype/daily-run-320.png
+PROOF-OF-LOOK: daily-run@360 = shots/prototype/daily-run-360.png
+PROOF-OF-LOOK: daily-run@390 = shots/prototype/daily-run-390.png
+PROOF-OF-LOOK: daily-run@1280 = shots/prototype/daily-run-1280.png
+PROOF-OF-LOOK: dashboard@320 = shots/prototype/dashboard-320.png
+PROOF-OF-LOOK: dashboard@360 = shots/prototype/dashboard-360.png
+PROOF-OF-LOOK: dashboard@390 = shots/prototype/dashboard-390.png
+PROOF-OF-LOOK: dashboard@1280 = shots/prototype/dashboard-1280.png
+PROOF-OF-LOOK: establishment-detail@320 = shots/prototype/establishment-detail-320.png
+PROOF-OF-LOOK: establishment-detail@360 = shots/prototype/establishment-detail-360.png
+PROOF-OF-LOOK: establishment-detail@390 = shots/prototype/establishment-detail-390.png
+PROOF-OF-LOOK: establishment-detail@1280 = shots/prototype/establishment-detail-1280.png
+PROOF-OF-LOOK: establishment-edit@320 = shots/prototype/establishment-edit-320.png
+PROOF-OF-LOOK: establishment-edit@360 = shots/prototype/establishment-edit-360.png
+PROOF-OF-LOOK: establishment-edit@390 = shots/prototype/establishment-edit-390.png
+PROOF-OF-LOOK: establishment-edit@1280 = shots/prototype/establishment-edit-1280.png
+PROOF-OF-LOOK: establishment-overview@320 = shots/prototype/establishment-overview-320.png
+PROOF-OF-LOOK: establishment-overview@360 = shots/prototype/establishment-overview-360.png
+PROOF-OF-LOOK: establishment-overview@390 = shots/prototype/establishment-overview-390.png
+PROOF-OF-LOOK: establishment-overview@1280 = shots/prototype/establishment-overview-1280.png
+PROOF-OF-LOOK: export@320 = shots/prototype/export-320.png
+PROOF-OF-LOOK: export@360 = shots/prototype/export-360.png
+PROOF-OF-LOOK: export@390 = shots/prototype/export-390.png
+PROOF-OF-LOOK: export@1280 = shots/prototype/export-1280.png
+PROOF-OF-LOOK: extension-new@320 = shots/prototype/extension-new-320.png
+PROOF-OF-LOOK: extension-new@360 = shots/prototype/extension-new-360.png
+PROOF-OF-LOOK: extension-new@390 = shots/prototype/extension-new-390.png
+PROOF-OF-LOOK: extension-new@1280 = shots/prototype/extension-new-1280.png
+PROOF-OF-LOOK: holiday-new@320 = shots/prototype/holiday-new-320.png
+PROOF-OF-LOOK: holiday-new@360 = shots/prototype/holiday-new-360.png
+PROOF-OF-LOOK: holiday-new@390 = shots/prototype/holiday-new-390.png
+PROOF-OF-LOOK: holiday-new@1280 = shots/prototype/holiday-new-1280.png
+PROOF-OF-LOOK: home@320 = shots/prototype/home-320.png
+PROOF-OF-LOOK: home@360 = shots/prototype/home-360.png
+PROOF-OF-LOOK: home@390 = shots/prototype/home-390.png
+PROOF-OF-LOOK: home@1280 = shots/prototype/home-1280.png
+PROOF-OF-LOOK: inspection-assign@320 = shots/prototype/inspection-assign-320.png
+PROOF-OF-LOOK: inspection-assign@360 = shots/prototype/inspection-assign-360.png
+PROOF-OF-LOOK: inspection-assign@390 = shots/prototype/inspection-assign-390.png
+PROOF-OF-LOOK: inspection-assign@1280 = shots/prototype/inspection-assign-1280.png
+PROOF-OF-LOOK: inspection-detail@320 = shots/prototype/inspection-detail-320.png
+PROOF-OF-LOOK: inspection-detail@360 = shots/prototype/inspection-detail-360.png
+PROOF-OF-LOOK: inspection-detail@390 = shots/prototype/inspection-detail-390.png
+PROOF-OF-LOOK: inspection-detail@1280 = shots/prototype/inspection-detail-1280.png
+PROOF-OF-LOOK: inspection-overview@320 = shots/prototype/inspection-overview-320.png
+PROOF-OF-LOOK: inspection-overview@360 = shots/prototype/inspection-overview-360.png
+PROOF-OF-LOOK: inspection-overview@390 = shots/prototype/inspection-overview-390.png
+PROOF-OF-LOOK: inspection-overview@1280 = shots/prototype/inspection-overview-1280.png
+PROOF-OF-LOOK: inspection-plan@320 = shots/prototype/inspection-plan-320.png
+PROOF-OF-LOOK: inspection-plan@360 = shots/prototype/inspection-plan-360.png
+PROOF-OF-LOOK: inspection-plan@390 = shots/prototype/inspection-plan-390.png
+PROOF-OF-LOOK: inspection-plan@1280 = shots/prototype/inspection-plan-1280.png
+PROOF-OF-LOOK: inspection-reason@320 = shots/prototype/inspection-reason-320.png
+PROOF-OF-LOOK: inspection-reason@360 = shots/prototype/inspection-reason-360.png
+PROOF-OF-LOOK: inspection-reason@390 = shots/prototype/inspection-reason-390.png
+PROOF-OF-LOOK: inspection-reason@1280 = shots/prototype/inspection-reason-1280.png
+PROOF-OF-LOOK: inspection-reschedule@320 = shots/prototype/inspection-reschedule-320.png
+PROOF-OF-LOOK: inspection-reschedule@360 = shots/prototype/inspection-reschedule-360.png
+PROOF-OF-LOOK: inspection-reschedule@390 = shots/prototype/inspection-reschedule-390.png
+PROOF-OF-LOOK: inspection-reschedule@1280 = shots/prototype/inspection-reschedule-1280.png
+PROOF-OF-LOOK: lab-log-overview@320 = shots/prototype/lab-log-overview-320.png
+PROOF-OF-LOOK: lab-log-overview@360 = shots/prototype/lab-log-overview-360.png
+PROOF-OF-LOOK: lab-log-overview@390 = shots/prototype/lab-log-overview-390.png
+PROOF-OF-LOOK: lab-log-overview@1280 = shots/prototype/lab-log-overview-1280.png
+PROOF-OF-LOOK: my-establishments@320 = shots/prototype/my-establishments-320.png
+PROOF-OF-LOOK: my-establishments@360 = shots/prototype/my-establishments-360.png
+PROOF-OF-LOOK: my-establishments@390 = shots/prototype/my-establishments-390.png
+PROOF-OF-LOOK: my-establishments@1280 = shots/prototype/my-establishments-1280.png
+PROOF-OF-LOOK: my-inspection@320 = shots/prototype/my-inspection-320.png
+PROOF-OF-LOOK: my-inspection@360 = shots/prototype/my-inspection-360.png
+PROOF-OF-LOOK: my-inspection@390 = shots/prototype/my-inspection-390.png
+PROOF-OF-LOOK: my-inspection@1280 = shots/prototype/my-inspection-1280.png
+PROOF-OF-LOOK: penalty-detail@320 = shots/prototype/penalty-detail-320.png
+PROOF-OF-LOOK: penalty-detail@360 = shots/prototype/penalty-detail-360.png
+PROOF-OF-LOOK: penalty-detail@390 = shots/prototype/penalty-detail-390.png
+PROOF-OF-LOOK: penalty-detail@1280 = shots/prototype/penalty-detail-1280.png
+PROOF-OF-LOOK: penalty-edit@320 = shots/prototype/penalty-edit-320.png
+PROOF-OF-LOOK: penalty-edit@360 = shots/prototype/penalty-edit-360.png
+PROOF-OF-LOOK: penalty-edit@390 = shots/prototype/penalty-edit-390.png
+PROOF-OF-LOOK: penalty-edit@1280 = shots/prototype/penalty-edit-1280.png
+PROOF-OF-LOOK: penalty-overview@320 = shots/prototype/penalty-overview-320.png
+PROOF-OF-LOOK: penalty-overview@360 = shots/prototype/penalty-overview-360.png
+PROOF-OF-LOOK: penalty-overview@390 = shots/prototype/penalty-overview-390.png
+PROOF-OF-LOOK: penalty-overview@1280 = shots/prototype/penalty-overview-1280.png
+PROOF-OF-LOOK: penalty-reason@320 = shots/prototype/penalty-reason-320.png
+PROOF-OF-LOOK: penalty-reason@360 = shots/prototype/penalty-reason-360.png
+PROOF-OF-LOOK: penalty-reason@390 = shots/prototype/penalty-reason-390.png
+PROOF-OF-LOOK: penalty-reason@1280 = shots/prototype/penalty-reason-1280.png
+PROOF-OF-LOOK: penalty-settle@320 = shots/prototype/penalty-settle-320.png
+PROOF-OF-LOOK: penalty-settle@360 = shots/prototype/penalty-settle-360.png
+PROOF-OF-LOOK: penalty-settle@390 = shots/prototype/penalty-settle-390.png
+PROOF-OF-LOOK: penalty-settle@1280 = shots/prototype/penalty-settle-1280.png
+PROOF-OF-LOOK: question-edit@320 = shots/prototype/question-edit-320.png
+PROOF-OF-LOOK: question-edit@360 = shots/prototype/question-edit-360.png
+PROOF-OF-LOOK: question-edit@390 = shots/prototype/question-edit-390.png
+PROOF-OF-LOOK: question-edit@1280 = shots/prototype/question-edit-1280.png
+PROOF-OF-LOOK: sample-cancel@320 = shots/prototype/sample-cancel-320.png
+PROOF-OF-LOOK: sample-cancel@360 = shots/prototype/sample-cancel-360.png
+PROOF-OF-LOOK: sample-cancel@390 = shots/prototype/sample-cancel-390.png
+PROOF-OF-LOOK: sample-cancel@1280 = shots/prototype/sample-cancel-1280.png
+PROOF-OF-LOOK: sample-detail@320 = shots/prototype/sample-detail-320.png
+PROOF-OF-LOOK: sample-detail@360 = shots/prototype/sample-detail-360.png
+PROOF-OF-LOOK: sample-detail@390 = shots/prototype/sample-detail-390.png
+PROOF-OF-LOOK: sample-detail@1280 = shots/prototype/sample-detail-1280.png
+PROOF-OF-LOOK: sample-edit@320 = shots/prototype/sample-edit-320.png
+PROOF-OF-LOOK: sample-edit@360 = shots/prototype/sample-edit-360.png
+PROOF-OF-LOOK: sample-edit@390 = shots/prototype/sample-edit-390.png
+PROOF-OF-LOOK: sample-edit@1280 = shots/prototype/sample-edit-1280.png
+PROOF-OF-LOOK: settings-edit@320 = shots/prototype/settings-edit-320.png
+PROOF-OF-LOOK: settings-edit@360 = shots/prototype/settings-edit-360.png
+PROOF-OF-LOOK: settings-edit@390 = shots/prototype/settings-edit-390.png
+PROOF-OF-LOOK: settings-edit@1280 = shots/prototype/settings-edit-1280.png
+</pre></body></html>

@@ -269,6 +269,253 @@
       ],
       "basis": "About how the requirements are recorded.",
       "fingerprint": "Use case review: 25 of 25 use cases accepted as complete against the specificati"
+    },
+    {
+      "id": "D3-01",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "App structure"
+        }
+      ],
+      "basis": "About the structure of the app.",
+      "fingerprint": "✋ Module structure: one app, seven business modules (Core, Establishments, Check"
+    },
+    {
+      "id": "D3-02",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "App structure"
+        }
+      ],
+      "basis": "About the structure of the app.",
+      "fingerprint": "✋ Target role model: six user roles, one per user, each mapped to a module role "
+    },
+    {
+      "id": "D3-03",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "App structure"
+        }
+      ],
+      "basis": "About the structure of the app.",
+      "fingerprint": "Cross-module strategy: direct associations, services as SUB_ microflows; no even"
+    },
+    {
+      "id": "D3-04",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "App structure"
+        }
+      ],
+      "basis": "About the structure of the app.",
+      "fingerprint": "Workflow scope: none; the four state tables are enumerations with guarded microf"
+    },
+    {
+      "id": "D3-05",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "App structure"
+        }
+      ],
+      "basis": "About the structure of the app.",
+      "fingerprint": "Agent wiring scope: none, the sources ask for no AI"
+    },
+    {
+      "id": "D3-06",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "App structure"
+        }
+      ],
+      "basis": "About the structure of the app.",
+      "fingerprint": "NFRs and data volume: some thousands of inspections, tens of users; indexes on n"
+    },
+    {
+      "id": "D3-07",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "App structure"
+        }
+      ],
+      "basis": "About the structure of the app.",
+      "fingerprint": "Integration contract: LabLink REST as in sources/mock/README.md, no sign-in, 5 s"
+    },
+    {
+      "id": "D3-08",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "App structure"
+        }
+      ],
+      "basis": "About the structure of the app.",
+      "fingerprint": "Optional artifacts: none for Stage 3 (state diagrams, ERD and the integration co"
+    },
+    {
+      "id": "D3-09",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "App structure"
+        }
+      ],
+      "basis": "About the structure of the app.",
+      "fingerprint": "Layout: Atlas sidebar layout AppShell.App_Layout for every role; the sidebar clo"
+    },
+    {
+      "id": "D3-10",
+      "kind": "decision",
+      "anchoredBy": "derived",
+      "targets": [
+        {
+          "type": "page",
+          "page": "Core.Home"
+        }
+      ],
+      "basis": "names screen(s) Home (on no step)",
+      "fingerprint": "Role homes: one Core.Home with a part per role; the auditor's part leads to the "
+    },
+    {
+      "id": "D3-11",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "App structure"
+        }
+      ],
+      "basis": "About the structure of the app.",
+      "fingerprint": "Platform target: responsive web, no native app, no offline"
+    },
+    {
+      "id": "D3-12",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "App structure"
+        }
+      ],
+      "basis": "About the structure of the app.",
+      "fingerprint": "✋ Design direction: calm enterprise, own Atlas-based palette (deep teal on cool "
+    },
+    {
+      "id": "D3-13",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "App structure"
+        }
+      ],
+      "basis": "About the structure of the app.",
+      "fingerprint": "Design assets: none supplied, a text name instead of a logo"
+    },
+    {
+      "id": "D3-14",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "App structure"
+        }
+      ],
+      "basis": "About the structure of the app.",
+      "fingerprint": "Style gallery page: not built; design/design-system.html is the reference and th"
+    },
+    {
+      "id": "D4-01",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "Build plan"
+        }
+      ],
+      "basis": "About the order of the build.",
+      "fingerprint": "✋ Build plan approved: 55 rows in 9 phases, 31 build rows for 25 use cases"
+    },
+    {
+      "id": "D4-02",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "Build plan"
+        }
+      ],
+      "basis": "About the order of the build.",
+      "fingerprint": "✋ MDL generation strategy: phase-by-phase, one Scheme script per layer of a row"
+    },
+    {
+      "id": "D4-03",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "Build plan"
+        }
+      ],
+      "basis": "About the order of the build.",
+      "fingerprint": "✋ Security setup timing: layer1, grants land in the same apply as each entity, p"
+    },
+    {
+      "id": "D4-04",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "Build plan"
+        }
+      ],
+      "basis": "About the order of the build.",
+      "fingerprint": "Deadline: none given besides the run limit; Priority feature: SC-06 inspection"
+    },
+    {
+      "id": "D4-05",
+      "kind": "decision",
+      "anchoredBy": "judged",
+      "targets": [
+        {
+          "type": "global",
+          "bucket": "Build plan"
+        }
+      ],
+      "basis": "About the order of the build.",
+      "fingerprint": "Optional artifacts: none for Stage 5"
     }
   ]
 }

@@ -1,0 +1,341 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>SafePlate blueprint</title><style>body{font:15px/1.5 "Segoe UI",system-ui,sans-serif;color:#1c2b33;background:#f5f7f8;margin:0}main{max-width:1180px;margin:0 auto;padding:24px}
+h1{font-size:28px}h2{margin-top:36px;border-bottom:1px solid #cfd8dc;padding-bottom:4px}table{border-collapse:collapse;width:100%;background:#fff;margin:12px 0}
+td,th{border:1px solid #d5dde1;padding:6px 9px;text-align:left;vertical-align:top;font-size:14px}th{background:#e8eef0}
+.banner{background:#fff4d6;border-bottom:1px solid #e0c46c;padding:10px 24px;font-size:14px}.ents{display:flex;flex-wrap:wrap;gap:14px}
+.ent{background:#fff;border:1px solid #0f5c6e;border-radius:6px;width:250px;font-size:13px}.ent b{display:block;background:#0f5c6e;color:#fff;padding:6px 10px;border-radius:5px 5px 0 0}
+.ent ul{margin:6px 0 8px;padding:0 10px 0 24px}.why{font-size:14px}pre.mermaid{background:#fff;border:1px solid #d5dde1;padding:12px;overflow:auto;font-size:12.5px}</style></head><body><div class="banner">Generated from blueprint.md — do not edit; regenerate after changing the markdown. 2026-12-26</div><main><h1>SafePlate: architecture blueprint</h1>
+<p>Date 2026-12-26. Status ASSUMED (consentBy: auto-mode). Source: <code>sources/SPEC.md</code> 1.0 and the BRDs F001 to F009. <code>blueprint.html</code> is generated from this file.</p>
+<h2>1. The shape in one paragraph</h2>
+<p>One Mendix app, seven business modules and the generated AppShell. All changes go through microflows that take one lock, read the record again, check state and rights, write the change and exactly one audit line. Roles have read access only; what a user may see is decided by entity access, never by a page. One outside service, LabLink, is called from the Laboratory module alone.</p>
+<h2>2. Layers</h2>
+<pre class="mermaid">flowchart TB
+  subgraph Experience
+    Oversight
+    AppShell
+  end
+  subgraph Process
+    Inspections
+    Laboratory
+    Penalties
+  end
+  subgraph Foundation
+    Establishments
+    Checklists
+    Core
+  end
+  Experience --&gt; Process --&gt; Foundation
+  Laboratory --&gt;|REST, 5 s limit| LabLink[(LabLink)]</pre>
+<h2>3. Modules</h2>
+<table><tr><th>Module</th><th>Purpose</th><th>BRDs</th><th>Uses</th><th>Why it is a module</th></tr><tr><td>Core</td><td>Users and districts, working days, settings, numbering, the write lock and the audit trail</td><td>F001</td><td>none</td><td>Everything other modules lean on and nothing that knows an inspection.</td></tr><tr><td>Establishments</td><td>Establishments, contact links and conflicts of interest</td><td>F002</td><td>Core</td><td>Who may see which business is decided here; every other module follows this link for its access rules.</td></tr><tr><td>Checklists</td><td>Checklist versions and their questions</td><td>F003</td><td>Core</td><td>Own life cycle (draft, active, retired) and own users (administrators).</td></tr><tr><td>Inspections</td><td>Planning, answers, scoring, approval, corrective actions and extensions</td><td>F004, F005, F007</td><td>Core, Establishments, Checklists, Laboratory, Penalties</td><td>One chain of decisions on one inspection; splitting actions off would make approval and closing cross-module transactions.</td></tr><tr><td>Laboratory</td><td>Samples, the LabLink calls, the synchronisation and the laboratory log</td><td>F006</td><td>Core, Establishments, Inspections</td><td>The only module that talks to the outside; a failing laboratory stays in here.</td></tr><tr><td>Penalties</td><td>Penalties: calculation, two approvals, settlement</td><td>F008</td><td>Core, Establishments, Inspections</td><td>Own roles, own life cycle, own money rules.</td></tr><tr><td>Oversight</td><td>Dashboard, CSV export and daily processing</td><td>F009</td><td>Core, Establishments, Inspections, Laboratory, Penalties</td><td>Reads and drives all modules; nothing depends on it.</td></tr></table>
+<p>The Inspections and Laboratory modules depend on each other on purpose: approval needs the samples, a result needs the score. Each side calls the other only through a <code>SUB_</code> microflow (<code>SUB_Inspection_Score</code>, <code>SUB_Samples_CancelForInspection</code>).</p>
+<h2>4. Wiring</h2>
+<p>Solid: microflow call. Dotted: association across modules.</p>
+<pre class="mermaid">flowchart LR
+  Establishments --&gt; Core
+  Checklists --&gt; Core
+  Inspections --&gt; Core
+  Inspections --&gt; Establishments
+  Inspections --&gt; Checklists
+  Inspections --&gt; Laboratory
+  Inspections --&gt; Penalties
+  Laboratory --&gt; Core
+  Laboratory --&gt; Establishments
+  Laboratory --&gt; Inspections
+  Penalties --&gt; Core
+  Penalties --&gt; Establishments
+  Penalties --&gt; Inspections
+  Oversight --&gt; Core
+  Oversight --&gt; Establishments
+  Oversight --&gt; Inspections
+  Oversight --&gt; Laboratory
+  Oversight --&gt; Penalties
+  Establishments -.-&gt;|Establishment to District| Core
+  Checklists -.-&gt;|ChecklistVersion to Profile| Core
+  Inspections -.-&gt;|Inspection to Establishment| Establishments
+  Inspections -.-&gt;|Inspection to Profile| Core
+  Inspections -.-&gt;|Inspection to ChecklistVersion| Checklists
+  Laboratory -.-&gt;|Sample to Inspection| Inspections
+  Penalties -.-&gt;|Penalty to Inspection| Inspections
+  Penalties -.-&gt;|Penalty to Profile| Core</pre>
+<h2>5. Entity relations per module</h2>
+<h3>Core</h3><div class="ents"><div class="ent"><b>District</b><ul><li>Name <small>String</small></li></ul></div><div class="ent"><b>Profile</b><ul><li>FullName <small>String</small></li><li>RoleName <small>Enumeration</small></li></ul></div><div class="ent"><b>Holiday</b><ul><li>HolidayDate <small>DateTime</small></li><li>Name <small>String</small></li></ul></div><div class="ent"><b>AppSettings</b><ul><li>LabBaseUrl <small>String</small></li><li>AutoSync <small>Boolean</small></li><li>RateCritical <small>Integer</small></li><li>RateMajor <small>Integer</small></li><li>RateMinor <small>Integer</small></li><li>SecondApprovalThreshold <small>Integer</small></li><li>Revision <small>Integer</small></li></ul></div><div class="ent"><b>AuditLine</b><ul><li>LoggedAt <small>DateTime</small></li><li>UserName <small>String</small></li><li>RecordKind <small>Enumeration</small></li><li>RecordNumber <small>String</small></li><li>EventName <small>String</small></li><li>OldState <small>String</small></li><li>NewState <small>String</small></li><li>Detail <small>String</small></li></ul></div><div class="ent"><b>NumberSeries</b><ul><li>SeriesKey <small>String</small></li><li>LastNumber <small>Integer</small></li></ul></div><div class="ent"><b>WriteLock</b><ul><li>Tick <small>Long</small></li></ul></div></div><ul class="why"><li><b>Core.Profile</b> to <b>Core.District</b> (n:1): Inspectors and team leads belong to one district; the other roles have none.</li></ul>
+<pre class="mermaid">erDiagram
+  District ||--o{ Profile : &quot;n:1&quot;
+  District {
+    string key
+  }
+  Profile {
+    string key
+  }
+  Holiday {
+    string key
+  }
+  AppSettings {
+    string key
+  }
+  AuditLine {
+    string key
+  }
+  NumberSeries {
+    string key
+  }
+  WriteLock {
+    string key
+  }</pre>
+<ul>
+<li><code>Core.Profile</code> to <code>Core.District</code> (n:1): Inspectors and team leads belong to one district; the other roles have none.</li>
+</ul>
+<h3>Establishments</h3><div class="ents"><div class="ent"><b>Establishment</b><ul><li>Code <small>String</small></li><li>Name <small>String</small></li><li>Address <small>String</small></li><li>Kind <small>Enumeration</small></li><li>RiskClass <small>Enumeration</small></li><li>SizeClass <small>Enumeration</small></li><li>CurrentRating <small>Enumeration</small></li><li>NextDueDate <small>DateTime</small></li><li>Revision <small>Integer</small></li></ul></div><div class="ent"><b>ContactLink</b><ul><li>LinkedOn <small>DateTime</small></li></ul></div><div class="ent"><b>Conflict</b><ul><li>Reason <small>String</small></li><li>StartDate <small>DateTime</small></li><li>EndDate <small>DateTime</small></li><li>EndReason <small>String</small></li><li>Active <small>Boolean</small></li></ul></div></div><ul class="why"><li><b>Establishments.Establishment</b> to <b>Core.District</b> (n:1): The district decides who sees the establishment (BR-03).</li><li><b>Establishments.ContactLink</b> to <b>Core.Profile</b> (n:1): The business contact; a link entity because each pair exists once and is audited.</li><li><b>Establishments.ContactLink</b> to <b>Establishments.Establishment</b> (n:1): The linked establishment.</li><li><b>Establishments.Conflict</b> to <b>Core.Profile</b> (n:1): The person who declared it.</li><li><b>Establishments.Conflict</b> to <b>Establishments.Establishment</b> (n:1): What the person must stay out of (BR-06).</li></ul>
+<pre class="mermaid">erDiagram
+  District ||--o{ Establishment : &quot;n:1&quot;
+  Profile ||--o{ ContactLink : &quot;n:1&quot;
+  Establishment ||--o{ ContactLink : &quot;n:1&quot;
+  Profile ||--o{ Conflict : &quot;n:1&quot;
+  Establishment ||--o{ Conflict : &quot;n:1&quot;
+  Establishment {
+    string key
+  }
+  ContactLink {
+    string key
+  }
+  Conflict {
+    string key
+  }</pre>
+<ul>
+<li><code>Establishments.Establishment</code> to <code>Core.District</code> (n:1): The district decides who sees the establishment (BR-03).</li>
+<li><code>Establishments.ContactLink</code> to <code>Core.Profile</code> (n:1): The business contact; a link entity because each pair exists once and is audited.</li>
+<li><code>Establishments.ContactLink</code> to <code>Establishments.Establishment</code> (n:1): The linked establishment.</li>
+<li><code>Establishments.Conflict</code> to <code>Core.Profile</code> (n:1): The person who declared it.</li>
+<li><code>Establishments.Conflict</code> to <code>Establishments.Establishment</code> (n:1): What the person must stay out of (BR-06).</li>
+</ul>
+<h3>Checklists</h3><div class="ents"><div class="ent"><b>ChecklistVersion</b><ul><li>VersionNumber <small>Integer</small></li><li>State <small>Enumeration</small></li><li>ActivatedOn <small>DateTime</small></li></ul></div><div class="ent"><b>Question</b><ul><li>Code <small>String</small></li><li>QuestionText <small>String</small></li><li>Severity <small>Enumeration</small></li><li>Points <small>Integer</small></li><li>SortOrder <small>Integer</small></li><li>Revision <small>Integer</small></li></ul></div></div><ul class="why"><li><b>Checklists.Question</b> to <b>Checklists.ChecklistVersion</b> (n:1): Questions live and die with their version.</li><li><b>Checklists.ChecklistVersion</b> to <b>Core.Profile</b> (n:1): Last edited by and activated by: two people by rule BR-19.</li></ul>
+<pre class="mermaid">erDiagram
+  ChecklistVersion ||--o{ Question : &quot;n:1&quot;
+  Profile ||--o{ ChecklistVersion : &quot;n:1&quot;
+  ChecklistVersion {
+    string key
+  }
+  Question {
+    string key
+  }</pre>
+<ul>
+<li><code>Checklists.Question</code> to <code>Checklists.ChecklistVersion</code> (n:1): Questions live and die with their version.</li>
+<li><code>Checklists.ChecklistVersion</code> to <code>Core.Profile</code> (n:1): Last edited by and activated by: two people by rule BR-19.</li>
+</ul>
+<h3>Inspections</h3><div class="ents"><div class="ent"><b>Inspection</b><ul><li>InspectionNumber <small>String</small></li><li>InspectionType <small>Enumeration</small></li><li>PlannedDate <small>DateTime</small></li><li>State <small>Enumeration</small></li><li>ChecklistNumber <small>Integer</small></li><li>InspectionDate <small>DateTime</small></li><li>ChecklistScore <small>Decimal</small></li><li>FinalScore <small>Decimal</small></li><li>Rating <small>Enumeration</small></li><li>SubmittedAt <small>DateTime</small></li><li>ApprovalDate <small>DateTime</small></li><li>LastReturnReason <small>String</small></li><li>CancellationReason <small>String</small></li></ul></div><div class="ent"><b>Answer</b><ul><li>Code <small>String</small></li><li>QuestionText <small>String</small></li><li>Severity <small>Enumeration</small></li><li>Points <small>Integer</small></li><li>SortOrder <small>Integer</small></li><li>AnswerValue <small>Enumeration</small></li><li>Remark <small>String</small></li></ul></div><div class="ent"><b>CorrectiveAction</b><ul><li>ActionNumber <small>String</small></li><li>Description <small>String</small></li><li>Severity <small>Enumeration</small></li><li>Deadline <small>DateTime</small></li><li>State <small>Enumeration</small></li><li>CompletionNote <small>String</small></li><li>LastRejectionReason <small>String</small></li></ul></div><div class="ent"><b>ExtensionRequest</b><ul><li>RequestedDeadline <small>DateTime</small></li><li>Reason <small>String</small></li><li>State <small>Enumeration</small></li><li>DecisionReason <small>String</small></li></ul></div></div><ul class="why"><li><b>Inspections.Inspection</b> to <b>Establishments.Establishment</b> (n:1): Every access rule on an inspection runs through this link.</li><li><b>Inspections.Inspection</b> to <b>Core.Profile</b> (n:1): Two links: the inspector and the lead who approved.</li><li><b>Inspections.Inspection</b> to <b>Checklists.ChecklistVersion</b> (n:1): Fixed at the start (BR-13).</li><li><b>Inspections.Answer</b> to <b>Inspections.Inspection</b> (n:1): A snapshot of the question plus the answer, so checklists need not be readable to inspectors.</li><li><b>Inspections.CorrectiveAction</b> to <b>Inspections.Inspection</b> (n:1): Made at approval (BR-21).</li><li><b>Inspections.ExtensionRequest</b> to <b>Inspections.CorrectiveAction</b> (n:1): At most one ever per action (BR-25); a list link keeps the history readable.</li><li><b>Inspections.ExtensionRequest</b> to <b>Core.Profile</b> (n:1): The lead who decided.</li></ul>
+<pre class="mermaid">erDiagram
+  Establishment ||--o{ Inspection : &quot;n:1&quot;
+  Profile ||--o{ Inspection : &quot;n:1&quot;
+  ChecklistVersion ||--o{ Inspection : &quot;n:1&quot;
+  Inspection ||--o{ Answer : &quot;n:1&quot;
+  Inspection ||--o{ CorrectiveAction : &quot;n:1&quot;
+  CorrectiveAction ||--o{ ExtensionRequest : &quot;n:1&quot;
+  Profile ||--o{ ExtensionRequest : &quot;n:1&quot;
+  Inspection {
+    string key
+  }
+  Answer {
+    string key
+  }
+  CorrectiveAction {
+    string key
+  }
+  ExtensionRequest {
+    string key
+  }</pre>
+<ul>
+<li><code>Inspections.Inspection</code> to <code>Establishments.Establishment</code> (n:1): Every access rule on an inspection runs through this link.</li>
+<li><code>Inspections.Inspection</code> to <code>Core.Profile</code> (n:1): Two links: the inspector and the lead who approved.</li>
+<li><code>Inspections.Inspection</code> to <code>Checklists.ChecklistVersion</code> (n:1): Fixed at the start (BR-13).</li>
+<li><code>Inspections.Answer</code> to <code>Inspections.Inspection</code> (n:1): A snapshot of the question plus the answer, so checklists need not be readable to inspectors.</li>
+<li><code>Inspections.CorrectiveAction</code> to <code>Inspections.Inspection</code> (n:1): Made at approval (BR-21).</li>
+<li><code>Inspections.ExtensionRequest</code> to <code>Inspections.CorrectiveAction</code> (n:1): At most one ever per action (BR-25); a list link keeps the history readable.</li>
+<li><code>Inspections.ExtensionRequest</code> to <code>Core.Profile</code> (n:1): The lead who decided.</li>
+</ul>
+<h3>Laboratory</h3><div class="ents"><div class="ent"><b>Sample</b><ul><li>SampleNumber <small>String</small></li><li>ProductName <small>String</small></li><li>TestType <small>Enumeration</small></li><li>TakenAt <small>DateTime</small></li><li>State <small>Enumeration</small></li><li>RequestId <small>String</small></li><li>LabReference <small>String</small></li><li>Attempts <small>Integer</small></li><li>HandedInAt <small>DateTime</small></li><li>Result <small>Enumeration</small></li><li>MeasuredValue <small>Decimal</small></li><li>LimitValue <small>Decimal</small></li><li>Unit <small>String</small></li><li>LastError <small>String</small></li><li>CancellationReason <small>String</small></li><li>CallStartedAt <small>DateTime</small></li></ul></div><div class="ent"><b>LabLogLine</b><ul><li>LoggedAt <small>DateTime</small></li><li>CallName <small>Enumeration</small></li><li>Attempt <small>Integer</small></li><li>Outcome <small>Enumeration</small></li><li>HttpStatus <small>Integer</small></li><li>Detail <small>String</small></li></ul></div><div class="ent"><b>LabEvent</b><ul><li>EventId <small>String</small></li></ul></div><div class="ent"><b>LabState</b><ul><li>LastSequence <small>Long</small></li></ul></div></div><ul class="why"><li><b>Laboratory.Sample</b> to <b>Inspections.Inspection</b> (n:1): A sample follows the visibility of its inspection.</li><li><b>Laboratory.LabLogLine</b> to <b>Laboratory.Sample</b> (n:1): Empty for a fetch and for an unknown request id.</li></ul>
+<pre class="mermaid">erDiagram
+  Inspection ||--o{ Sample : &quot;n:1&quot;
+  Sample ||--o{ LabLogLine : &quot;n:1&quot;
+  Sample {
+    string key
+  }
+  LabLogLine {
+    string key
+  }
+  LabEvent {
+    string key
+  }
+  LabState {
+    string key
+  }</pre>
+<ul>
+<li><code>Laboratory.Sample</code> to <code>Inspections.Inspection</code> (n:1): A sample follows the visibility of its inspection.</li>
+<li><code>Laboratory.LabLogLine</code> to <code>Laboratory.Sample</code> (n:1): Empty for a fetch and for an unknown request id.</li>
+</ul>
+<h3>Penalties</h3><div class="ents"><div class="ent"><b>Penalty</b><ul><li>PenaltyNumber <small>String</small></li><li>State <small>Enumeration</small></li><li>BaseAmount <small>Integer</small></li><li>SizeFactor <small>Decimal</small></li><li>RepeatSurcharge <small>Boolean</small></li><li>WorkingDaysOverdue <small>Integer</small></li><li>AdjustmentPercentage <small>Integer</small></li><li>AdjustmentReason <small>String</small></li><li>Motivation <small>String</small></li><li>Amount <small>Integer</small></li><li>FinalApprovalDate <small>DateTime</small></li><li>DueDate <small>DateTime</small></li><li>LateSurcharge <small>Integer</small></li><li>AmountDue <small>Integer</small></li><li>LastReturnReason <small>String</small></li><li>SettledOn <small>DateTime</small></li></ul></div></div><ul class="why"><li><b>Penalties.Penalty</b> to <b>Inspections.Inspection</b> (n:1): At most one penalty that is not cancelled (BR-35).</li><li><b>Penalties.Penalty</b> to <b>Core.Profile</b> (n:1): Three links: proposed by, first approver, second approver.</li></ul>
+<pre class="mermaid">erDiagram
+  Inspection ||--o{ Penalty : &quot;n:1&quot;
+  Profile ||--o{ Penalty : &quot;n:1&quot;
+  Penalty {
+    string key
+  }</pre>
+<ul>
+<li><code>Penalties.Penalty</code> to <code>Inspections.Inspection</code> (n:1): At most one penalty that is not cancelled (BR-35).</li>
+<li><code>Penalties.Penalty</code> to <code>Core.Profile</code> (n:1): Three links: proposed by, first approver, second approver.</li>
+</ul>
+<h3>Oversight</h3><div class="ents"><div class="ent"><b>CsvExport</b><ul><li>CreatedOn <small>DateTime</small></li></ul></div></div><ul class="why"></ul>
+<pre class="mermaid">erDiagram
+  CsvExport {
+    string key
+  }</pre>
+<h2>6. Life cycles</h2>
+<p>What is not drawn is not possible (SPEC §5). The name before the bracket is the audit event.</p>
+<h3>Inspection (Inspections)</h3>
+<pre class="mermaid">stateDiagram-v2
+  [*] --&gt; Planned: Planned (Lead, daily run, app)
+  Planned --&gt; Planned: Assigned, Rescheduled (Lead)
+  Planned --&gt; InProgress: Started (assigned inspector)
+  InProgress --&gt; Submitted: Submitted (assigned inspector)
+  Submitted --&gt; InProgress: Returned (Lead)
+  Submitted --&gt; Approved: Approved (Lead)
+  Approved --&gt; Closed: Closed (app)
+  Planned --&gt; Cancelled: Cancelled (Lead)
+  InProgress --&gt; Cancelled: Cancelled (Lead)
+  Submitted --&gt; Cancelled: Cancelled (Lead)
+  Closed --&gt; [*]
+  Cancelled --&gt; [*]</pre>
+<h3>Sample (Laboratory)</h3>
+<pre class="mermaid">stateDiagram-v2
+  [*] --&gt; New: Taken (assigned inspector)
+  New --&gt; Sent: Handed in, accepted (inspector)
+  New --&gt; Retry: Handed in, technical failure
+  New --&gt; Rejected: Handed in, refused by the laboratory
+  Retry --&gt; Sent: Handed in (synchronisation)
+  Retry --&gt; Failed: fourth technical failure (synchronisation)
+  Retry --&gt; Rejected: refused (synchronisation)
+  Failed --&gt; Sent: Handed in (inspector or lead)
+  Failed --&gt; Retry: technical failure
+  Failed --&gt; Rejected: refused
+  Rejected --&gt; Sent: Handed in with a new request id (inspector)
+  Rejected --&gt; Retry: technical failure
+  Sent --&gt; Completed: Result received (synchronisation)
+  Retry --&gt; Completed: Result received
+  Failed --&gt; Completed: Result received
+  New --&gt; Cancelled: Cancelled (inspector, lead, app)
+  Retry --&gt; Cancelled: Cancelled
+  Failed --&gt; Cancelled: Cancelled
+  Rejected --&gt; Cancelled: Cancelled
+  Completed --&gt; [*]
+  Cancelled --&gt; [*]</pre>
+<h3>CorrectiveAction (Inspections)</h3>
+<pre class="mermaid">stateDiagram-v2
+  [*] --&gt; Open: Created (app, at approval)
+  Open --&gt; Overdue: Became overdue (daily run)
+  Open --&gt; Open: Extension granted (Lead)
+  Open --&gt; Reported: Reported done (contact)
+  Overdue --&gt; Reported: Reported done (contact)
+  Reported --&gt; Verified: Verified (inspector or lead)
+  Reported --&gt; Open: Rejected, deadline not passed (inspector or lead)
+  Reported --&gt; Overdue: Rejected, deadline passed (inspector or lead)
+  Verified --&gt; [*]</pre>
+<h3>Penalty (Penalties)</h3>
+<pre class="mermaid">stateDiagram-v2
+  [*] --&gt; Draft: Created (legal officer)
+  Draft --&gt; Draft: Changed (creator)
+  Draft --&gt; Proposed: Proposed (creator)
+  Draft --&gt; Cancelled: Cancelled (creator, or another officer when the creator has a conflict)
+  Proposed --&gt; Draft: Withdrawn (creator), Returned (other officer)
+  Proposed --&gt; Approved: First approval under the threshold (other officer)
+  Proposed --&gt; AwaitingSecondApproval: First approval, threshold or more
+  AwaitingSecondApproval --&gt; Approved: Second approval (Lead)
+  AwaitingSecondApproval --&gt; Draft: Returned (Lead), Withdrawn (creator)
+  Approved --&gt; Late: Became late (daily run)
+  Approved --&gt; Settled: Settled (any legal officer)
+  Late --&gt; Settled: Settled (any legal officer)
+  Settled --&gt; [*]
+  Cancelled --&gt; [*]</pre>
+<p>Native workflows designed: 0. The counts are in <code>workflow-count.md</code>.</p>
+<h2>7. Journeys across roles</h2>
+<table><tr><th>Journey id</th><th>Name</th><th>Personas involved</th><th>Modules touched</th></tr><tr><td>J-01</td><td>A visit from planning to closing</td><td>Team lead, Inspector, Business contact</td><td>Inspections, Establishments, Checklists</td></tr><tr><td>J-02</td><td>A sample from kitchen to rating</td><td>Inspector, Laboratory, Team lead</td><td>Laboratory, Inspections</td></tr><tr><td>J-03</td><td>More time for a business</td><td>Business contact, Team lead</td><td>Inspections</td></tr><tr><td>J-04</td><td>A penalty with four eyes, or six</td><td>Administrator, Legal officer, Team lead, Business contact</td><td>Oversight, Penalties, Inspections</td></tr><tr><td>J-05</td><td>A conflict of interest</td><td>Inspector, Administrator, Team lead</td><td>Establishments, Inspections</td></tr><tr><td>J-06</td><td>A new checklist version</td><td>Administrator (two people)</td><td>Checklists, Inspections</td></tr><tr><td>J-07</td><td>Oversight</td><td>Auditor, Team lead</td><td>Oversight, Core</td></tr></table>
+<h3>J-01 A visit from planning to closing</h3>
+<pre class="mermaid">sequenceDiagram
+  participant L as Team lead
+  participant A as SafePlate
+  participant I as Inspector
+  participant C as Business contact
+  L-&gt;&gt;A: plan inspection, assign inspector
+  I-&gt;&gt;A: start, answer, submit
+  L-&gt;&gt;A: approve
+  A--&gt;&gt;C: rating and corrective actions visible
+  C-&gt;&gt;A: report each action done
+  I-&gt;&gt;A: verify
+  A--&gt;&gt;L: inspection Closed</pre>
+<h3>J-02 A sample from kitchen to rating</h3>
+<pre class="mermaid">sequenceDiagram
+  participant I as Inspector
+  participant A as SafePlate
+  participant X as LabLink
+  participant L as Team lead
+  I-&gt;&gt;A: take a sample and hand it in
+  A-&gt;&gt;X: POST /samples
+  L-&gt;&gt;A: synchronise
+  A-&gt;&gt;X: GET /results
+  A--&gt;&gt;L: result, final score and rating again
+  L-&gt;&gt;A: approve</pre>
+<h3>J-03 More time for a business</h3>
+<pre class="mermaid">sequenceDiagram
+  participant C as Business contact
+  participant A as SafePlate
+  participant L as Team lead
+  C-&gt;&gt;A: ask for an extension
+  L-&gt;&gt;A: grant or refuse
+  A--&gt;&gt;C: new deadline or reason</pre>
+<h3>J-04 A penalty with four eyes, or six</h3>
+<pre class="mermaid">sequenceDiagram
+  participant D as Administrator
+  participant A as SafePlate
+  participant G as Legal officer
+  participant H as Other legal officer
+  participant L as Team lead
+  participant C as Business contact
+  D-&gt;&gt;A: run daily processing
+  G-&gt;&gt;A: create and propose
+  H-&gt;&gt;A: first approval by another officer
+  L-&gt;&gt;A: second approval from the threshold
+  A--&gt;&gt;C: penalty visible
+  G-&gt;&gt;A: settle</pre>
+<h3>J-05 A conflict of interest</h3>
+<pre class="mermaid">sequenceDiagram
+  participant I as Inspector
+  participant A as SafePlate
+  participant L as Team lead
+  participant D as Administrator
+  I-&gt;&gt;A: declare
+  A--&gt;&gt;L: planned inspections lose their inspector
+  D-&gt;&gt;A: end with a reason
+  A--&gt;&gt;I: rows visible again</pre>
+<h3>J-06 A new checklist version</h3>
+<pre class="mermaid">sequenceDiagram
+  participant D as Administrator
+  participant A as SafePlate
+  participant E as Second administrator
+  participant I as Inspector
+  D-&gt;&gt;A: draft, change questions
+  E-&gt;&gt;A: activate (somebody else)
+  I-&gt;&gt;A: start: gets the new version</pre>
+<h3>J-07 Oversight</h3>
+<pre class="mermaid">sequenceDiagram
+  participant U as Auditor
+  participant A as SafePlate
+  U-&gt;&gt;A: dashboard, filter by district
+  U-&gt;&gt;A: export CSV
+  U-&gt;&gt;A: read the audit trail</pre>
+<h2>8. Rules the whole app follows</h2>
+<table><tr><th>Concern</th><th>Decision</th><th>Rules</th></tr><tr><td>Changing state</td><td>One lock row (<code>Core.WriteLock</code>) is written first, then the record is read again and checked; a refusal writes nothing</td><td>BR-50, BR-51</td></tr><tr><td>Rights</td><td>Entity access read only for every role; <code>SUB_..._Rights</code> decides which buttons show and is asked again after the lock</td><td>BR-03, BR-06</td></tr><tr><td>District</td><td>XPath from the record to the establishment to the district to the signed-in profile</td><td>BR-03</td></tr><tr><td>Conflict</td><td>XPath <code>not(... active conflict of this user ...)</code> on every record under an establishment</td><td>BR-06</td></tr><tr><td>Forms</td><td>Pages edit a form object that is not stored; the save microflow checks it and writes</td><td>BR-52</td></tr><tr><td>Stale forms</td><td>The form carries the revision of the record; a different revision refuses the save</td><td>BR-50</td></tr><tr><td>Audit</td><td><code>Core.SUB_Audit_Write</code>, one call per event, same transaction</td><td>BR-48</td></tr><tr><td>Numbers</td><td><code>Core.SUB_NextNumber</code>, under the lock</td><td>SPEC §3</td></tr><tr><td>Time</td><td>UTC everywhere; dates stored without a time shift</td><td>README</td></tr><tr><td>Laboratory</td><td>The call runs outside the lock with a lease on the attempt; request id made when the sample is taken</td><td>BR-28 to BR-33</td></tr><tr><td>Daily run</td><td>Scheduled event at 02:00 UTC and a button, one microflow with a date</td><td>BR-40 to BR-43</td></tr></table>
+<h2>9. Integration</h2>
+<table><tr><th>Call</th><th>When</th><th>Limit</th><th>Good</th><th>Bad</th></tr><tr><td><code>POST {base}/samples</code></td><td>hand in by a user; one per Retry sample in a synchronisation</td><td>5 s</td><td>200 or 202: Sent</td><td>other 4xx: Rejected with the laboratory&#x27;s message; everything else: Retry, the fourth time Failed</td></tr><tr><td><code>GET {base}/results?since=n</code></td><td>second step of a synchronisation</td><td>5 s</td><td>events processed one by one, then the sequence moves</td><td>sequence stays, message to the user</td></tr></table>
+<p>No sign-in and no secret: the contract has none.</p>
+<h2>10. Volumes and non-functional needs</h2>
+<p>Some thousands of inspections a year, tens of users at a time. Indexes on numbers, codes, states, planned date, deadline and logged-at. Lists show 20 rows a page.</p>
+<h2>11. Open issues</h2>
+<table><tr><th>Id</th><th>Issue</th><th>Owner</th><th>State</th></tr><tr><td>OI-1</td><td>The trial licence of the runtime allows a small number of sessions and stops after some hours</td><td>build</td><td>known, in RUN.md</td></tr><tr><td>OI-2</td><td>25 decisions were assumed by auto-mode; a person confirms them before a release</td><td>coordinator</td><td>open by design</td></tr></table><h2>12. Fit-gap</h2><table><tr><th>Source capability</th><th>Mendix approach</th><th>Verdict</th><th>Reason</th></tr><tr><td>Sign-in, one role per user (SPEC §2)</td><td>System users and six user roles; sign-in page in the theme</td><td>Native</td><td>platform security</td></tr><tr><td>Rows per role, district and conflict (BR-03, BR-04, BR-06)</td><td>Entity access with XPath on every entity</td><td>Native</td><td>out of reach by address as well as by page</td></tr><tr><td>Working days and holidays (BR-01)</td><td>Core microflows over the holiday list</td><td>Build</td><td>Marketplace: community-commons not used because its date utilities know no holiday list; the rule is ten lines</td></tr><tr><td>Numbering per kind (SPEC §3)</td><td>NumberSeries under the write lock</td><td>Build</td><td>an autonumber is one sequence and cannot take over demo numbers</td></tr><tr><td>State tables (SPEC §5)</td><td>Enumerations and guarded microflows</td><td>Native</td><td>workflow engine rejected: events are buttons, not tasks in an inbox</td></tr><tr><td>Checklist on a tablet (BR-15, BR-16)</td><td>List view with three large answer buttons per question, saved at once</td><td>Config</td><td>no widget from the Marketplace needed</td></tr><tr><td>Score, rating, penalty formula (BR-17, 18, 36)</td><td>Microflows on Decimal, rounded once</td><td>Native</td><td>Mendix round() is half up for positive numbers</td></tr><tr><td>Laboratory calls (BR-27 to BR-34)</td><td>Call REST in microflows, results read in one Java action</td><td>Build</td><td>Marketplace: rest-services not used because the answer must be read leniently, one bad event may not stop the rest; an import mapping refuses the whole message</td></tr><tr><td>Automatic synchronisation and daily run (BR-32, BR-40)</td><td>Scheduled events</td><td>Native</td><td>UTC time</td></tr><tr><td>Dashboard figures (BR-45)</td><td>A microflow with entity access applied fills one object; tiles and small tables</td><td>Native</td><td>Marketplace: charts not used because the figures are counts per state, read as numbers</td></tr><tr><td>CSV export (BR-46, BR-47)</td><td>A microflow builds the lines, one Java action writes the file, download</td><td>Build</td><td>Marketplace: csv not used because it needs a package that cannot be fetched without an access token, and BR-47 asks for its own quoting</td></tr><tr><td>Audit trail (BR-48, BR-49)</td><td>Own entity, one microflow, no write access for anyone</td><td>Build</td><td>Marketplace: audit-trail not used because it logs attribute changes, the rule asks for one line per named event</td></tr><tr><td>Stale data and double clicks (BR-50, BR-51)</td><td>Write lock, second read, revision on forms</td><td>Build</td><td>optimistic locking alone refuses the second click with a platform error instead of a sentence</td></tr><tr><td>Demo data (README)</td><td>A seed microflow at start-up, only on an empty database, behind a setting</td><td>Build</td><td>no import file needed</td></tr><tr><td>Search, filter, paging in lists</td><td>Data grid 2 with column filters</td><td>Native</td><td>shipped with Atlas</td></tr><tr><td>Phone, tablet, desktop</td><td>Responsive web pages on Atlas</td><td>Config</td><td>one theme file with the tokens of design/ds.css</td></tr></table></main></body></html>
