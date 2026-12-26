@@ -265,7 +265,7 @@ acceptance: 0 errors in `bin/warm-app.sh check 14`, and the journeys that name i
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 15 | BUILD | `scripts/10-laboratory.scm` — UC-09, UC-10 | ACT_Lab_Synchronise, ACT_Sample_HandIn, ACT_Sample_Save, SE_Lab_Synchronise, SUB_Lab_CallHandIn, SUB_Lab_FetchResults; LabLog_Overview, Sample_Detail, Sample_Edit, Sync_Result | 14 | `mendixcli-app-rules` rules 6 and 7 | not built |
+| 15 | BUILD | `scripts/10-laboratory.scm` — UC-09, UC-10 | ACT_Lab_Synchronise, ACT_Sample_HandIn, ACT_Sample_Save, SE_Lab_Synchronise, SUB_Lab_CallHandIn, SUB_Lab_FetchResults; LabLog_Overview, Sample_Detail, Sample_Edit, Sync_Result | 14 | `mendixcli-app-rules` rules 6 and 7 | built |
 claims:
   F002/useCases/3/* (17)
   F002/useCases/3/acceptanceCriteria/0
