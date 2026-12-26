@@ -8,3 +8,15 @@ legal	Start (home)/draftGrid	sources/README.md fixes the demo data ("exists afte
 legal	Conflicts of interest/conflictGrid	sources/README.md fixes the demo data ("exists after a fresh start, and nothing else"): legal.fenna has no conflict
 auditor	Laboratory log/logGrid	sources/README.md fixes the demo data ("exists after a fresh start, and nothing else"): no laboratory log lines
 admin	Laboratory log/logGrid	sources/README.md fixes the demo data ("exists after a fresh start, and nothing else"): no laboratory log lines
+*	Conflicts of interest/conflictGrid	sources/README.md fixes the demo data ("exists after a fresh start, and nothing else"): this user has no conflict
+*	Start (home)/verifyGrid	sources/README.md fixes the demo data ("exists after a fresh start, and nothing else"): no Reported action for this inspector
+*	Start (home)/mineGrid	sources/README.md fixes the demo data ("exists after a fresh start, and nothing else"): no inspection planned or in progress for this inspector
+*	Start (home)/approveGrid	sources/README.md fixes the demo data ("exists after a fresh start, and nothing else"): no Submitted inspection in this district
+*	Start (home)/assignGrid	sources/README.md fixes the demo data ("exists after a fresh start, and nothing else"): no Planned inspection without inspector in this district
+*	Start (home)/extensionGrid	sources/README.md fixes the demo data ("exists after a fresh start, and nothing else"): no Pending request in this district
+*	Start (home)/penaltyGrid	sources/README.md fixes the demo data ("exists after a fresh start, and nothing else"): no penalty awaits a second approval
+*	Start (home)/draftGrid	sources/README.md fixes the demo data ("exists after a fresh start, and nothing else"): no penalty in Draft
+*	Start (home)/proposedGrid	sources/README.md fixes the demo data ("exists after a fresh start, and nothing else"): no Proposed penalty for this user
+*	Laboratory log/logGrid	sources/README.md fixes the demo data ("exists after a fresh start, and nothing else"): no laboratory log lines
+*	Corrective actions/contactActionGrid	sources/README.md fixes the demo data ("exists after a fresh start, and nothing else"): no action of an establishment of this contact
+*	My establishments (home)/establishmentList	sources/README.md fixes the demo data ("exists after a fresh start, and nothing else"): contact.quinn has no establishment
