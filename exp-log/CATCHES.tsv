@@ -38,5 +38,5 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-26T09:26:43Z	look	Dialogs on a phone cut the last button	medium	7f852e9
 2026-12-26T09:26:43Z	look	Conflict list on a phone labelled the end reason Result	minor	7f852e9
 2026-12-26T09:26:43Z	look	Settle dialog showed the amount without a thousands separator	minor	7f852e9
-2026-12-26T09:50:38Z	T-806 two tabs	stale-screen refusal named the role, not the changed record (return, cancel, reschedule, assign, edit/withdraw/settle penalty)	minor	PENDING
+2026-12-26T09:50:38Z	T-806 two tabs	stale-screen refusal named the role, not the changed record (return, cancel, reschedule, assign, edit/withdraw/settle penalty)	minor	2e48734
 2026-12-26T09:50:38Z	T-415 contact at 390	page error on a penalty without a late surcharge	serious	b6a840c

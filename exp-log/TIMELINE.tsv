@@ -24,3 +24,4 @@ start	end	step	note
 2026-12-26T09:27:45Z	2026-12-26T09:32:41Z	look run 2	40 of 40 pages shot, sent to two reviewers
 2026-12-26T08:42:00Z	2026-12-26T09:50:38Z	test: cross-cutting journeys (helper)	T-104 T-206 T-404 T-801 803 805 807 808 809 pass; 2 app faults found, fixed
 2026-12-26T09:33:00Z	2026-12-26T10:00:40Z	test: empty database, restart, menu sweep	T-812 T-813 pass; 92 menu looks 0 bad; server had lost its app, restarted
+2026-12-26T10:01:00Z	2026-12-26T10:10:46Z	gate: release build and package start	build PASS, production start PASS, layout of 158 flows

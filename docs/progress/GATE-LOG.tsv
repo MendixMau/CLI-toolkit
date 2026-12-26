@@ -45,3 +45,10 @@ time	row	gate	result	seconds
 2026-12-26 09:07:29	look-1	check	PASS	3
 2026-12-26 09:26:43	look-2	check	PASS	4
 2026-12-26 10:00:52	stale-messages	check	PASS	12
+2026-12-26 10:03:25	release	build	PASS	66
+2026-12-26 10:03:28	release	release-strip	PASS	0
+2026-12-26 10:03:49	release	package-start	PASS	21
+2026-12-26 10:07:27	layout	check	PASS	2
+2026-12-26 10:08:37	release	build	PASS	69
+2026-12-26 10:08:40	release	release-strip	PASS	0
+2026-12-26 10:09:04	release	package-start	PASS	24
