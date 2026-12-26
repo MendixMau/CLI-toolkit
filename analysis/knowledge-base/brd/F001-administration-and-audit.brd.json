@@ -1,0 +1,531 @@
+{
+ "id": "F001",
+ "title": "Sign-in, administration and audit trail",
+ "modules": [
+  "Core"
+ ],
+ "actors": [
+  "Administrator",
+  "Auditor"
+ ],
+ "useCases": [
+  {
+   "id": "UC-22",
+   "title": "Manage holidays and settings",
+   "actors": [
+    "Administrator"
+   ],
+   "preconditions": [
+    "Signed in as administrator"
+   ],
+   "postconditions": [
+    "Holiday list and settings are saved with one audit line per change"
+   ],
+   "mainFlow": [
+    "1. Administrator opens Administration",
+    "2. Administrator adds or removes a holiday, or edits the settings",
+    "3. App checks the values and saves"
+   ],
+   "acceptanceCriteria": [
+    "A holiday needs a name and a date that is not in the list yet; a second holiday on the same date is refused with a message and nothing is saved",
+    "Adding and removing a holiday each write one audit line with the date as record number",
+    "The base URL is mandatory; rates and the threshold accept whole EUR 0 to 5000 only; other values are refused at the field and what was typed stays",
+    "Saving settings that somebody else saved since the screen was opened is refused with a message that the record has changed",
+    "Working day n after a date skips Saturday, Sunday and holidays, and a holiday added later leaves stored dates as they are"
+   ],
+   "screens": [
+    "Core.Administration",
+    "Core.Holiday_New",
+    "Core.Settings_Edit"
+   ],
+   "mdlRefs": [
+    "Core"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md §7 UC-22"
+  },
+  {
+   "id": "UC-24",
+   "title": "Read the audit trail",
+   "actors": [
+    "Auditor",
+    "Administrator"
+   ],
+   "preconditions": [
+    "Signed in as auditor or administrator"
+   ],
+   "postconditions": [
+    "Nothing is changed"
+   ],
+   "mainFlow": [
+    "1. User opens Audit trail",
+    "2. App shows the lines newest first",
+    "3. User filters on record kind, record number or user"
+   ],
+   "acceptanceCriteria": [
+    "Lines are shown newest first with time, user, kind, number, event, old state, new state and detail",
+    "Filters on record kind, record number and user narrow the list",
+    "An administrator sees no line about an inspection, sample, corrective action, extension request or penalty, also not over the client API",
+    "No role can create, change or delete an audit line; other roles than auditor and administrator cannot reach the page"
+   ],
+   "screens": [
+    "Core.AuditTrail"
+   ],
+   "mdlRefs": [
+    "Core"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md §7 UC-24"
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "District",
+   "module": "Core",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "Name",
+     "type": "String",
+     "length": 200,
+     "mandatory": true
+    }
+   ],
+   "associations": [],
+   "sourceRef": "SPEC §3.1"
+  },
+  {
+   "name": "Profile",
+   "module": "Core",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "FullName",
+     "type": "String",
+     "length": 200,
+     "mandatory": true
+    },
+    {
+     "name": "RoleName",
+     "type": "Enumeration",
+     "mandatory": true,
+     "enumeration": "UserRole"
+    }
+   ],
+   "associations": [
+    {
+     "name": "Profile_District",
+     "target": "District",
+     "type": "ManyToOne",
+     "owner": "Profile"
+    }
+   ],
+   "sourceRef": "SPEC §3.2; specialises System.User"
+  },
+  {
+   "name": "Holiday",
+   "module": "Core",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "HolidayDate",
+     "type": "DateTime",
+     "mandatory": true
+    },
+    {
+     "name": "Name",
+     "type": "String",
+     "length": 200,
+     "mandatory": true
+    }
+   ],
+   "associations": [],
+   "sourceRef": "SPEC §3.15"
+  },
+  {
+   "name": "AppSettings",
+   "module": "Core",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "LabBaseUrl",
+     "type": "String",
+     "length": 200,
+     "mandatory": true
+    },
+    {
+     "name": "AutoSync",
+     "type": "Boolean",
+     "mandatory": true
+    },
+    {
+     "name": "RateCritical",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "RateMajor",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "RateMinor",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "SecondApprovalThreshold",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "Revision",
+     "type": "Integer",
+     "mandatory": true
+    }
+   ],
+   "associations": [],
+   "sourceRef": "SPEC §3.16"
+  },
+  {
+   "name": "AuditLine",
+   "module": "Core",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "LoggedAt",
+     "type": "DateTime",
+     "mandatory": true
+    },
+    {
+     "name": "UserName",
+     "type": "String",
+     "length": 200,
+     "mandatory": true
+    },
+    {
+     "name": "RecordKind",
+     "type": "Enumeration",
+     "mandatory": true,
+     "enumeration": "RecordKind"
+    },
+    {
+     "name": "RecordNumber",
+     "type": "String",
+     "length": 50,
+     "mandatory": false
+    },
+    {
+     "name": "EventName",
+     "type": "String",
+     "length": 100,
+     "mandatory": true
+    },
+    {
+     "name": "OldState",
+     "type": "String",
+     "length": 50,
+     "mandatory": false
+    },
+    {
+     "name": "NewState",
+     "type": "String",
+     "length": 50,
+     "mandatory": false
+    },
+    {
+     "name": "Detail",
+     "type": "String",
+     "length": 2500,
+     "mandatory": false
+    }
+   ],
+   "associations": [],
+   "sourceRef": "SPEC §3.17"
+  },
+  {
+   "name": "NumberSeries",
+   "module": "Core",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "SeriesKey",
+     "type": "String",
+     "length": 20,
+     "mandatory": true
+    },
+    {
+     "name": "LastNumber",
+     "type": "Integer",
+     "mandatory": true
+    }
+   ],
+   "associations": [],
+   "sourceRef": "SPEC §3 numbers count up by one per kind"
+  },
+  {
+   "name": "WriteLock",
+   "module": "Core",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "Tick",
+     "type": "Long",
+     "mandatory": true
+    }
+   ],
+   "associations": [],
+   "sourceRef": "BR-51: one row that every state change takes first"
+  }
+ ],
+ "businessRules": [
+  {
+   "id": "BR-01",
+   "rule": "Working day: Monday to Friday except holidays; n working days after D counts only working days and not D; moved to a working day keeps a working day",
+   "sourceRef": "sources/SPEC.md BR-01"
+  },
+  {
+   "id": "BR-02",
+   "rule": "Round half up, only where a rule says so",
+   "sourceRef": "sources/SPEC.md BR-02"
+  },
+  {
+   "id": "BR-48",
+   "rule": "Every event of the state tables and the listed events without states give exactly one audit line; the app itself is user system",
+   "sourceRef": "sources/SPEC.md BR-48"
+  },
+  {
+   "id": "BR-49",
+   "rule": "Audit trail for auditors and administrators only, newest first, with filters; administrators do not see inspection, sample, action, extension and penalty lines",
+   "sourceRef": "sources/SPEC.md BR-49"
+  },
+  {
+   "id": "BR-50",
+   "rule": "State and conditions are checked when the action runs; a stale establishment, settings or question save is refused with a message",
+   "sourceRef": "sources/SPEC.md BR-50"
+  },
+  {
+   "id": "BR-51",
+   "rule": "Two quick presses, or two users at once, carry an action out once",
+   "sourceRef": "sources/SPEC.md BR-51"
+  },
+  {
+   "id": "BR-52",
+   "rule": "A refusal says in plain English what is wrong, keeps what was typed and saves nothing",
+   "sourceRef": "sources/SPEC.md BR-52"
+  }
+ ],
+ "businessInvariants": [
+  {
+   "id": "INV-01",
+   "rule": "One holiday per date",
+   "kind": "unique",
+   "entity": "Core.Holiday",
+   "where": "all",
+   "per": "HolidayDate",
+   "writeActions": [
+    "Core.ACT_Holiday_Save"
+   ]
+  },
+  {
+   "id": "INV-02",
+   "rule": "Numbers of one kind count up by one and are never reused",
+   "kind": "custom",
+   "entity": "Core.NumberSeries",
+   "attribute": "LastNumber",
+   "writeActions": [
+    {
+     "action": "Core.SUB_NextNumber",
+     "effect": "delta"
+    }
+   ]
+  }
+ ],
+ "microflows": [
+  {
+   "name": "ACT_Holiday_Save",
+   "module": "Core",
+   "purpose": "Add a holiday"
+  },
+  {
+   "name": "ACT_Holiday_Remove",
+   "module": "Core",
+   "purpose": "Remove a holiday"
+  },
+  {
+   "name": "ACT_Settings_Save",
+   "module": "Core",
+   "purpose": "Save the settings with a stale check"
+  },
+  {
+   "name": "SUB_Audit_Write",
+   "module": "Core",
+   "purpose": "Write one audit line"
+  },
+  {
+   "name": "SUB_NextNumber",
+   "module": "Core",
+   "purpose": "Next number of a kind"
+  },
+  {
+   "name": "SUB_TakeLock",
+   "module": "Core",
+   "purpose": "Serialise state changes"
+  },
+  {
+   "name": "SUB_WorkingDays_Add",
+   "module": "Core",
+   "purpose": "n working days after a date"
+  },
+  {
+   "name": "SUB_WorkingDay_MoveTo",
+   "module": "Core",
+   "purpose": "Move a date to a working day"
+  }
+ ],
+ "pages": [
+  {
+   "name": "Home",
+   "module": "Core",
+   "purpose": "What waits for this user",
+   "dataContext": "Core.Profile",
+   "sections": [
+    "Work lists per role"
+   ],
+   "actions": [],
+   "sourceRef": "sources/SPEC.md §8 SC-01"
+  },
+  {
+   "name": "Administration",
+   "module": "Core",
+   "purpose": "Holidays and settings",
+   "dataContext": "Core.AppSettings",
+   "sections": [
+    "Holidays",
+    "Settings"
+   ],
+   "actions": [
+    "ACT_Holiday_Remove"
+   ],
+   "sourceRef": "sources/SPEC.md §8 SC-14"
+  },
+  {
+   "name": "Holiday_New",
+   "module": "Core",
+   "purpose": "Add a holiday",
+   "dataContext": "HolidayForm",
+   "sections": [
+    "Date and name"
+   ],
+   "actions": [
+    "ACT_Holiday_Save"
+   ],
+   "sourceRef": "sources/SPEC.md §8 SC-14"
+  },
+  {
+   "name": "Settings_Edit",
+   "module": "Core",
+   "purpose": "Edit the settings",
+   "dataContext": "SettingsForm",
+   "sections": [
+    "Laboratory",
+    "Penalty rates"
+   ],
+   "actions": [
+    "ACT_Settings_Save"
+   ],
+   "sourceRef": "sources/SPEC.md §8 SC-14"
+  },
+  {
+   "name": "AuditTrail",
+   "module": "Core",
+   "purpose": "Read the audit trail",
+   "dataContext": "Core.AuditLine",
+   "sections": [
+    "Filters",
+    "Lines"
+   ],
+   "actions": [],
+   "sourceRef": "sources/SPEC.md §8 SC-15"
+  }
+ ],
+ "integrations": [],
+ "openQuestions": [
+  {
+   "id": "Q-01",
+   "question": "Does saving the settings or an establishment without any difference count as a change?",
+   "status": "ASSUMED",
+   "answer": "Yes: pressing Save on a valid form saves and writes one Changed line",
+   "kind": "choice",
+   "consentBy": "auto-mode",
+   "consentAt": "2026-12-26T06:05:00Z"
+  },
+  {
+   "id": "Q-02",
+   "question": "May numbers have gaps after a refused save?",
+   "status": "ASSUMED",
+   "answer": "No gaps: the number is taken in the same transaction as the record, so a refusal gives it back",
+   "kind": "choice",
+   "consentBy": "auto-mode",
+   "consentAt": "2026-12-26T06:05:00Z"
+  }
+ ],
+ "enumerations": [
+  {
+   "name": "UserRole",
+   "module": "Core",
+   "values": [
+    "Inspector",
+    "TeamLead",
+    "LegalOfficer",
+    "BusinessContact",
+    "Auditor",
+    "Administrator"
+   ]
+  },
+  {
+   "name": "RecordKind",
+   "module": "Core",
+   "values": [
+    "Establishment",
+    "ContactLink",
+    "Conflict",
+    "ChecklistVersion",
+    "Inspection",
+    "Sample",
+    "CorrectiveAction",
+    "ExtensionRequest",
+    "Penalty",
+    "Holiday",
+    "Settings",
+    "DailyProcessing",
+    "CsvExport",
+    "DemoData"
+   ]
+  },
+  {
+   "name": "Severity",
+   "module": "Core",
+   "values": [
+    "Critical",
+    "Major",
+    "Minor"
+   ]
+  },
+  {
+   "name": "Rating",
+   "module": "Core",
+   "values": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ]
+  }
+ ],
+ "sourceKB": [
+  "KB_01_Domain_and_Roles.md",
+  "KB_02_Rules_and_Processes.md"
+ ],
+ "provenance": "documents"
+}

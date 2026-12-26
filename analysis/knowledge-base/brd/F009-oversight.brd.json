@@ -1,0 +1,265 @@
+{
+ "id": "F009",
+ "title": "Daily processing, dashboard and export",
+ "modules": [
+  "Oversight"
+ ],
+ "actors": [
+  "Administrator",
+  "Auditor",
+  "Team lead"
+ ],
+ "useCases": [
+  {
+   "id": "UC-23",
+   "title": "Run daily processing",
+   "actors": [
+    "Administrator"
+   ],
+   "preconditions": [
+    "Signed in as administrator"
+   ],
+   "postconditions": [
+    "Actions, requests, penalties and planning are brought up to the processing date"
+   ],
+   "mainFlow": [
+    "1. Administrator chooses Run daily processing and a date",
+    "2. App processes and shows four numbers"
+   ],
+   "acceptanceCriteria": [
+    "The processing date is today to today + 60 calendar days, with today filled in at first",
+    "Open actions with a deadline before the date become Overdue and their Pending requests Lapsed",
+    "Approved penalties with a due date before the date become Late once, with 10% surcharge rounded to whole EUR",
+    "An establishment due within 14 calendar days and without an open inspection gets a Routine inspection without inspector on the due date, or the processing date if later, moved to a working day",
+    "The administrator sees the four numbers; on the demo data with today they are 1, 1, 1 and 1; a second run with the same date gives 0, 0, 0 and 0",
+    "It runs by itself every day at 02:00 UTC as system"
+   ],
+   "screens": [
+    "Oversight.DailyRun"
+   ],
+   "mdlRefs": [
+    "Oversight"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md §7 UC-23"
+  },
+  {
+   "id": "UC-01",
+   "title": "See the dashboard",
+   "actors": [
+    "Team lead",
+    "Auditor"
+   ],
+   "preconditions": [
+    "Signed in as team lead or auditor"
+   ],
+   "postconditions": [
+    "Nothing is changed"
+   ],
+   "mainFlow": [
+    "1. User opens the dashboard",
+    "2. App calculates the figures from the current data"
+   ],
+   "acceptanceCriteria": [
+    "The dashboard shows the seven figures of BR-45, with a dash for the average when there is no inspection in the last 90 days",
+    "A lead sees the figures of the own district without the establishments of an active conflict",
+    "An auditor sees all figures and can filter by district"
+   ],
+   "screens": [
+    "Oversight.Dashboard"
+   ],
+   "mdlRefs": [
+    "Oversight"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md §7 UC-01"
+  },
+  {
+   "id": "UC-25",
+   "title": "Export inspections as CSV",
+   "actors": [
+    "Team lead",
+    "Auditor"
+   ],
+   "preconditions": [
+    "Signed in as team lead or auditor"
+   ],
+   "postconditions": [
+    "A CSV file is downloaded and one CSV exported line is written"
+   ],
+   "mainFlow": [
+    "1. User sets a range of planned dates if wanted",
+    "2. User chooses Export"
+   ],
+   "acceptanceCriteria": [
+    "The file has exactly the thirteen columns of BR-46, one line per inspection sorted by number, UTF-8, dates as 2026-03-01",
+    "The range includes both ends and each end may be empty",
+    "Values with a comma, quote or line break are quoted; a text that starts with =, +, - or @ gets a single quote in front",
+    "The file holds only rows the user may see; other roles cannot export"
+   ],
+   "screens": [
+    "Oversight.Export"
+   ],
+   "mdlRefs": [
+    "Oversight"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md §7 UC-25"
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "CsvExport",
+   "module": "Oversight",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "CreatedOn",
+     "type": "DateTime",
+     "mandatory": true
+    }
+   ],
+   "associations": [],
+   "sourceRef": "BR-46; specialises System.FileDocument, removed after the download"
+  }
+ ],
+ "businessRules": [
+  {
+   "id": "BR-40",
+   "rule": "Daily processing at 02:00 UTC, or by an administrator for today to today + 60",
+   "sourceRef": "sources/SPEC.md BR-40"
+  },
+  {
+   "id": "BR-41",
+   "rule": "Open actions past the deadline become Overdue; their Pending requests lapse",
+   "sourceRef": "sources/SPEC.md BR-41"
+  },
+  {
+   "id": "BR-42",
+   "rule": "Approved penalties past the due date become Late with 10% surcharge, once",
+   "sourceRef": "sources/SPEC.md BR-42"
+  },
+  {
+   "id": "BR-43",
+   "rule": "Establishments due within 14 days without an open inspection get a Routine inspection",
+   "sourceRef": "sources/SPEC.md BR-43"
+  },
+  {
+   "id": "BR-44",
+   "rule": "Dashboard and export for team leads and auditors",
+   "sourceRef": "sources/SPEC.md BR-44"
+  },
+  {
+   "id": "BR-45",
+   "rule": "Seven figures a to g from the current data",
+   "sourceRef": "sources/SPEC.md BR-45"
+  },
+  {
+   "id": "BR-46",
+   "rule": "CSV columns, order and formats",
+   "sourceRef": "sources/SPEC.md BR-46"
+  },
+  {
+   "id": "BR-47",
+   "rule": "CSV quoting and protection against formulas",
+   "sourceRef": "sources/SPEC.md BR-47"
+  }
+ ],
+ "businessInvariants": [
+  {
+   "id": "INV-20",
+   "rule": "The late surcharge is added once",
+   "kind": "custom",
+   "entity": "Penalties.Penalty",
+   "attribute": "AmountDue",
+   "writeActions": [
+    "Oversight.ACT_DailyRun"
+   ]
+  }
+ ],
+ "microflows": [
+  {
+   "name": "ACT_DailyRun",
+   "module": "Oversight",
+   "purpose": "Run by hand"
+  },
+  {
+   "name": "SUB_DailyRun",
+   "module": "Oversight",
+   "purpose": "BR-41 to 43"
+  },
+  {
+   "name": "SCE_DailyRun",
+   "module": "Oversight",
+   "purpose": "02:00 UTC"
+  },
+  {
+   "name": "DS_Dashboard",
+   "module": "Oversight",
+   "purpose": "BR-45"
+  },
+  {
+   "name": "ACT_Export",
+   "module": "Oversight",
+   "purpose": "BR-46"
+  }
+ ],
+ "pages": [
+  {
+   "name": "Dashboard",
+   "module": "Oversight",
+   "purpose": "Figures",
+   "dataContext": "DashboardData",
+   "sections": [
+    "Seven figures"
+   ],
+   "actions": [],
+   "sourceRef": "sources/SPEC.md §8 SC-02"
+  },
+  {
+   "name": "Export",
+   "module": "Oversight",
+   "purpose": "Export inspections",
+   "dataContext": "ExportForm",
+   "sections": [
+    "Range"
+   ],
+   "actions": [
+    "ACT_Export"
+   ],
+   "sourceRef": "sources/SPEC.md §8 SC-02"
+  },
+  {
+   "name": "DailyRun",
+   "module": "Oversight",
+   "purpose": "Run daily processing",
+   "dataContext": "DailyRunForm",
+   "sections": [
+    "Date",
+    "Result"
+   ],
+   "actions": [
+    "ACT_DailyRun"
+   ],
+   "sourceRef": "sources/SPEC.md §8 SC-14"
+  }
+ ],
+ "integrations": [],
+ "openQuestions": [
+  {
+   "id": "Q-11",
+   "question": "Do the audit lines of a run by hand carry the administrator or system?",
+   "status": "ASSUMED",
+   "answer": "The administrator who started it; the run at 02:00 carries system",
+   "kind": "choice",
+   "consentBy": "auto-mode",
+   "consentAt": "2026-12-26T06:05:00Z"
+  }
+ ],
+ "enumerations": [],
+ "sourceKB": [
+  "KB_01_Domain_and_Roles.md",
+  "KB_02_Rules_and_Processes.md"
+ ],
+ "provenance": "documents"
+}

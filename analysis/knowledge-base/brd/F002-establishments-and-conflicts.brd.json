@@ -1,0 +1,563 @@
+{
+ "id": "F002",
+ "title": "Establishments, contact links and conflicts of interest",
+ "modules": [
+  "Establishments"
+ ],
+ "actors": [
+  "Administrator",
+  "Inspector",
+  "Legal officer",
+  "Team lead"
+ ],
+ "useCases": [
+  {
+   "id": "UC-02",
+   "title": "Add and change establishments",
+   "actors": [
+    "Team lead"
+   ],
+   "preconditions": [
+    "Signed in as team lead"
+   ],
+   "postconditions": [
+    "The establishment is saved in the lead's own district with one audit line"
+   ],
+   "mainFlow": [
+    "1. Lead opens Establishments",
+    "2. Lead adds an establishment or opens one and chooses Edit",
+    "3. Lead fills in name, address, type, risk class and size",
+    "4. App checks and saves"
+   ],
+   "acceptanceCriteria": [
+    "A new establishment gets the next code (E-008 on the demo data), the lead's own district, no rating, and a next due date 30 calendar days after today moved to a working day",
+    "Name, address, type, risk class and size are mandatory; a text of only spaces is refused at the field and what was typed stays",
+    "Rating, next due date and district cannot be typed",
+    "Saving an establishment that somebody else saved since the form was opened is refused with a message and overwrites nothing",
+    "A lead cannot see or change an establishment of the other district, and there is no way to delete one",
+    "The list searches on part of code and name in any letter case and filters on district and rating"
+   ],
+   "screens": [
+    "Establishments.Establishment_Overview",
+    "Establishments.Establishment_Detail",
+    "Establishments.Establishment_Edit"
+   ],
+   "mdlRefs": [
+    "Establishments"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md §7 UC-02"
+  },
+  {
+   "id": "UC-03",
+   "title": "Link business contacts",
+   "actors": [
+    "Administrator"
+   ],
+   "preconditions": [
+    "Signed in as administrator"
+   ],
+   "postconditions": [
+    "The contact sees the establishment from the next page on, or no longer"
+   ],
+   "mainFlow": [
+    "1. Administrator opens an establishment",
+    "2. Administrator adds a business contact, or removes a link"
+   ],
+   "acceptanceCriteria": [
+    "Adding a link gives the contact access to the establishment at once; removing it takes the access away at once",
+    "The same contact and establishment cannot be linked twice",
+    "Each addition and removal writes one audit line with the establishment code"
+   ],
+   "screens": [
+    "Establishments.Establishment_Detail",
+    "Establishments.ContactLink_New"
+   ],
+   "mdlRefs": [
+    "Establishments"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md §7 UC-03"
+  },
+  {
+   "id": "UC-06",
+   "title": "Declare a conflict of interest",
+   "actors": [
+    "Inspector",
+    "Team lead",
+    "Legal officer"
+   ],
+   "preconditions": [
+    "Signed in as inspector, team lead or legal officer"
+   ],
+   "postconditions": [
+    "An active conflict with today as start date exists for the user"
+   ],
+   "mainFlow": [
+    "1. User opens Conflicts of interest and chooses Declare",
+    "2. User picks an establishment and gives a reason",
+    "3. App checks, saves and takes Planned inspections away from the user"
+   ],
+   "acceptanceCriteria": [
+    "A conflict needs an establishment and a reason; an inspector or lead can only pick one of the own district, a legal officer any",
+    "A second active conflict for the same user and establishment is refused",
+    "Planned inspections of that establishment assigned to the user lose their inspector, each with one Assigned line",
+    "The declaration is refused while the user has an inspection of that establishment In progress or Submitted",
+    "From then on the user finds no inspection, sample, action, request or penalty of that establishment in lists, counts, exports, by address or over the client API, and cannot change the establishment"
+   ],
+   "screens": [
+    "Establishments.Conflict_Overview",
+    "Establishments.Conflict_New"
+   ],
+   "mdlRefs": [
+    "Establishments"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md §7 UC-06"
+  },
+  {
+   "id": "UC-07",
+   "title": "End a conflict of interest",
+   "actors": [
+    "Administrator"
+   ],
+   "preconditions": [
+    "An active conflict exists"
+   ],
+   "postconditions": [
+    "The conflict has today as end date and the end reason"
+   ],
+   "mainFlow": [
+    "1. Administrator opens Conflicts of interest",
+    "2. Administrator chooses End and gives a reason"
+   ],
+   "acceptanceCriteria": [
+    "Only an administrator can end a conflict, and only with a reason",
+    "After the end the user sees the establishment's records again; inspections taken away are not given back",
+    "Administrators and auditors see all conflicts; the others see only their own"
+   ],
+   "screens": [
+    "Establishments.Conflict_Overview",
+    "Establishments.Conflict_End"
+   ],
+   "mdlRefs": [
+    "Establishments"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md §7 UC-07"
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "Establishment",
+   "module": "Establishments",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "Code",
+     "type": "String",
+     "length": 20,
+     "mandatory": true
+    },
+    {
+     "name": "Name",
+     "type": "String",
+     "length": 200,
+     "mandatory": true
+    },
+    {
+     "name": "Address",
+     "type": "String",
+     "length": 200,
+     "mandatory": true
+    },
+    {
+     "name": "Kind",
+     "type": "Enumeration",
+     "mandatory": true,
+     "enumeration": "EstablishmentKind"
+    },
+    {
+     "name": "RiskClass",
+     "type": "Enumeration",
+     "mandatory": true,
+     "enumeration": "RiskClass"
+    },
+    {
+     "name": "SizeClass",
+     "type": "Enumeration",
+     "mandatory": true,
+     "enumeration": "SizeClass"
+    },
+    {
+     "name": "CurrentRating",
+     "type": "Enumeration",
+     "mandatory": false,
+     "enumeration": "Rating"
+    },
+    {
+     "name": "NextDueDate",
+     "type": "DateTime",
+     "mandatory": false
+    },
+    {
+     "name": "Revision",
+     "type": "Integer",
+     "mandatory": true
+    }
+   ],
+   "associations": [
+    {
+     "name": "Establishment_District",
+     "target": "Core.District",
+     "type": "ManyToOne",
+     "owner": "Establishment"
+    }
+   ],
+   "sourceRef": "SPEC §3.3"
+  },
+  {
+   "name": "ContactLink",
+   "module": "Establishments",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "LinkedOn",
+     "type": "DateTime",
+     "mandatory": true
+    }
+   ],
+   "associations": [
+    {
+     "name": "ContactLink_Profile",
+     "target": "Core.Profile",
+     "type": "ManyToOne",
+     "owner": "ContactLink"
+    },
+    {
+     "name": "ContactLink_Establishment",
+     "target": "Establishment",
+     "type": "ManyToOne",
+     "owner": "ContactLink"
+    }
+   ],
+   "sourceRef": "SPEC §3.4"
+  },
+  {
+   "name": "Conflict",
+   "module": "Establishments",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "Reason",
+     "type": "String",
+     "length": 2000,
+     "mandatory": true
+    },
+    {
+     "name": "StartDate",
+     "type": "DateTime",
+     "mandatory": true
+    },
+    {
+     "name": "EndDate",
+     "type": "DateTime",
+     "mandatory": false
+    },
+    {
+     "name": "EndReason",
+     "type": "String",
+     "length": 2000,
+     "mandatory": false
+    },
+    {
+     "name": "Active",
+     "type": "Boolean",
+     "mandatory": true
+    }
+   ],
+   "associations": [
+    {
+     "name": "Conflict_Profile",
+     "target": "Core.Profile",
+     "type": "ManyToOne",
+     "owner": "Conflict"
+    },
+    {
+     "name": "Conflict_Establishment",
+     "target": "Establishment",
+     "type": "ManyToOne",
+     "owner": "Conflict"
+    }
+   ],
+   "sourceRef": "SPEC §3.5"
+  }
+ ],
+ "businessRules": [
+  {
+   "id": "BR-03",
+   "rule": "Rows per role, see KB_01 Roles",
+   "sourceRef": "sources/SPEC.md BR-03"
+  },
+  {
+   "id": "BR-04",
+   "rule": "What a user may not see does not appear anywhere and cannot be reached by an address",
+   "sourceRef": "sources/SPEC.md BR-04"
+  },
+  {
+   "id": "BR-05",
+   "rule": "Declaring: for oneself, with a reason, active at once; no second active one; Planned inspections lose their inspector; refused with an inspection In progress or Submitted",
+   "sourceRef": "sources/SPEC.md BR-05"
+  },
+  {
+   "id": "BR-06",
+   "rule": "An active conflict hides inspections, samples, actions, requests and penalties of the establishment and blocks every action on it",
+   "sourceRef": "sources/SPEC.md BR-06"
+  },
+  {
+   "id": "BR-07",
+   "rule": "Only an administrator ends a conflict, with a reason; end date today; nothing taken away is given back",
+   "sourceRef": "sources/SPEC.md BR-07"
+  },
+  {
+   "id": "BR-08",
+   "rule": "A lead keeps the establishments of the own district; rating and next due date cannot be typed; first due date today + 30, moved to a working day; no delete",
+   "sourceRef": "sources/SPEC.md BR-08"
+  },
+  {
+   "id": "BR-09",
+   "rule": "An administrator adds and removes contact links, effective at once",
+   "sourceRef": "sources/SPEC.md BR-09"
+  }
+ ],
+ "businessInvariants": [
+  {
+   "id": "INV-03",
+   "rule": "One link per contact and establishment",
+   "kind": "unique",
+   "entity": "Establishments.ContactLink",
+   "where": "all",
+   "per": "ContactLink_Profile, ContactLink_Establishment",
+   "writeActions": [
+    "Establishments.ACT_ContactLink_Save"
+   ]
+  },
+  {
+   "id": "INV-04",
+   "rule": "One active conflict per user and establishment",
+   "kind": "unique",
+   "entity": "Establishments.Conflict",
+   "where": "Active = true",
+   "per": "Conflict_Profile, Conflict_Establishment",
+   "writeActions": [
+    "Establishments.ACT_Conflict_Save",
+    "Establishments.ACT_Conflict_End"
+   ]
+  },
+  {
+   "id": "INV-05",
+   "rule": "An inspector, lead or legal officer sees only their own conflicts",
+   "kind": "ownership",
+   "entity": "Establishments.Conflict",
+   "ownerAttribute": "Establishments.Conflict_Profile",
+   "ownerRoles": [
+    "Inspector",
+    "TeamLead",
+    "LegalOfficer"
+   ],
+   "writeActions": [
+    "Establishments.ACT_Conflict_Save"
+   ]
+  }
+ ],
+ "microflows": [
+  {
+   "name": "ACT_Establishment_Save",
+   "module": "Establishments",
+   "purpose": "Add or change an establishment"
+  },
+  {
+   "name": "ACT_ContactLink_Save",
+   "module": "Establishments",
+   "purpose": "Add a link"
+  },
+  {
+   "name": "ACT_ContactLink_Remove",
+   "module": "Establishments",
+   "purpose": "Remove a link"
+  },
+  {
+   "name": "ACT_Conflict_Save",
+   "module": "Establishments",
+   "purpose": "Declare a conflict"
+  },
+  {
+   "name": "ACT_Conflict_End",
+   "module": "Establishments",
+   "purpose": "End a conflict"
+  },
+  {
+   "name": "SUB_Conflict_Has",
+   "module": "Establishments",
+   "purpose": "Does the user have an active conflict with the establishment"
+  }
+ ],
+ "pages": [
+  {
+   "name": "Establishment_Overview",
+   "module": "Establishments",
+   "purpose": "Find an establishment",
+   "dataContext": "Establishments.Establishment",
+   "sections": [
+    "Search and filters",
+    "List"
+   ],
+   "actions": [],
+   "sourceRef": "sources/SPEC.md §8 SC-03"
+  },
+  {
+   "name": "Establishment_Detail",
+   "module": "Establishments",
+   "purpose": "One establishment",
+   "dataContext": "Establishments.Establishment",
+   "sections": [
+    "Data",
+    "Contacts",
+    "Inspections"
+   ],
+   "actions": [
+    "ACT_ContactLink_Remove"
+   ],
+   "sourceRef": "sources/SPEC.md §8 SC-04"
+  },
+  {
+   "name": "Establishment_Edit",
+   "module": "Establishments",
+   "purpose": "Add or change",
+   "dataContext": "EstablishmentForm",
+   "sections": [
+    "Data"
+   ],
+   "actions": [
+    "ACT_Establishment_Save"
+   ],
+   "sourceRef": "sources/SPEC.md §8 SC-04"
+  },
+  {
+   "name": "ContactLink_New",
+   "module": "Establishments",
+   "purpose": "Link a contact",
+   "dataContext": "ContactLinkForm",
+   "sections": [
+    "Contact"
+   ],
+   "actions": [
+    "ACT_ContactLink_Save"
+   ],
+   "sourceRef": "sources/SPEC.md §8 SC-04"
+  },
+  {
+   "name": "Conflict_Overview",
+   "module": "Establishments",
+   "purpose": "Conflicts of interest",
+   "dataContext": "Establishments.Conflict",
+   "sections": [
+    "List"
+   ],
+   "actions": [],
+   "sourceRef": "sources/SPEC.md §8 SC-07"
+  },
+  {
+   "name": "Conflict_New",
+   "module": "Establishments",
+   "purpose": "Declare a conflict",
+   "dataContext": "ConflictForm",
+   "sections": [
+    "Establishment and reason"
+   ],
+   "actions": [
+    "ACT_Conflict_Save"
+   ],
+   "sourceRef": "sources/SPEC.md §8 SC-07"
+  },
+  {
+   "name": "Conflict_End",
+   "module": "Establishments",
+   "purpose": "End a conflict",
+   "dataContext": "ConflictForm",
+   "sections": [
+    "Reason"
+   ],
+   "actions": [
+    "ACT_Conflict_End"
+   ],
+   "sourceRef": "sources/SPEC.md §8 SC-07"
+  }
+ ],
+ "integrations": [],
+ "openQuestions": [
+  {
+   "id": "Q-03",
+   "question": "Do business contacts see the next due date of their establishment?",
+   "status": "ASSUMED",
+   "answer": "No: it announces an inspection, and SC-10 does not list it",
+   "kind": "choice",
+   "consentBy": "auto-mode",
+   "consentAt": "2026-12-26T06:05:00Z"
+  },
+  {
+   "id": "Q-12",
+   "question": "Who sees which business contacts an establishment has?",
+   "status": "ASSUMED",
+   "answer": "Team leads of the district, auditors and administrators: BR-03 names contact links for no other role",
+   "kind": "choice",
+   "consentBy": "auto-mode",
+   "consentAt": "2026-12-26T06:05:00Z"
+  },
+  {
+   "id": "Q-04",
+   "question": "What does a user with an active conflict see of the establishment itself?",
+   "status": "ASSUMED",
+   "answer": "Code, name and the other establishment data stay readable; inspections and everything under them are hidden and Edit is not offered",
+   "kind": "choice",
+   "consentBy": "auto-mode",
+   "consentAt": "2026-12-26T06:05:00Z"
+  }
+ ],
+ "enumerations": [
+  {
+   "name": "EstablishmentKind",
+   "module": "Establishments",
+   "values": [
+    "Restaurant",
+    "Shop",
+    "Bakery",
+    "InstitutionKitchen",
+    "Hotel"
+   ]
+  },
+  {
+   "name": "RiskClass",
+   "module": "Establishments",
+   "values": [
+    "High",
+    "Normal",
+    "Low"
+   ]
+  },
+  {
+   "name": "SizeClass",
+   "module": "Establishments",
+   "values": [
+    "Small",
+    "Medium",
+    "Large"
+   ]
+  }
+ ],
+ "sourceKB": [
+  "KB_01_Domain_and_Roles.md",
+  "KB_02_Rules_and_Processes.md"
+ ],
+ "provenance": "documents"
+}

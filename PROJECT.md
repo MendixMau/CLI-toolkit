@@ -5,7 +5,7 @@ Every gate decision lands here as `CONFIRMED` or `ASSUMED`, never silently decid
 
 ## Current stage
 
-**Stage 1 — Analysis**, in progress — gates passed: P, 0 (derived by gate-check on 2026-12-26; re-run it rather than editing this line).
+**Stage 3 — Architecture & Design**, in progress — gates passed: P, 0, 1, 2 (derived by gate-check on 2026-12-26; re-run it rather than editing this line).
 
 Toolkit commit: 13faad53
 Build type: full
@@ -47,6 +47,11 @@ Marketplace default: use the catalogued component; Build only with a reason in i
 | 0 | ✋ Goal: the whole application of SPEC.md (UC-01..25), no slice | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-26T05:58:42Z; rejected: a first slice of access, establishments and inspections. Cost if wrong: none: the order in triage.md delivers the slice first |
 | 0 | Pipeline: N/A, documents are read whole by hand; no extractor | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-26T05:58:42Z; rejected: build a Markdown extractor. Cost if wrong: a missed rule; caught by the BR/UC coverage check; reversible |
 | 0 | Size tier: normal, 15 screens is over the small-tier bound of 8 | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-26T05:58:42Z; rejected: small-project tier. Cost if wrong: more documents than needed; reversible |
+| 1 | Extraction scope: all four source files, nothing left out | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-26T06:01:03Z; rejected: leave the mock code out. Cost if wrong: none; reversible |
+| 2 | BRD grouping: nine capability BRDs (F001-F009), one per process area | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-26T06:06:00Z; rejected: one BRD per screen. Cost if wrong: regrouping text only; reversible |
+| 2 | BRD enrichment order: all nine together, written from the specification in one pass | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-26T06:06:00Z; rejected: access first, then the rest. Cost if wrong: none; reversible |
+| 2 | State handling: state tables 5.1 to 5.4 become guarded microflows on enumerations, no Workflow module | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-26T06:06:00Z; rejected: Mendix Workflow. Cost if wrong: a later move to Workflow touches every state microflow; reversible |
+| 2 | Use case review: 25 of 25 use cases accepted as complete against the specification | ASSUMED | consentBy: auto-mode, consentAt: 2026-12-26T06:06:00Z; rejected: a workshop with users. Cost if wrong: a misread rule shows up in the review; reversible |
 
 ## Rulings (unattended)
 

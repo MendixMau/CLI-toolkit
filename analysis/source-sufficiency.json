@@ -147,7 +147,40 @@
       ]
     }
   ],
-  "dispositions": [],
+  "dispositions": [
+    {
+      "path": "README.md",
+      "state": "extracted",
+      "by": "lead",
+      "date": "2026-12-26",
+      "artifact": "analysis/knowledge-base/share/KB_01_Domain_and_Roles.md",
+      "evidence": "demo users and numbers continue after demo records -> KB_01 Findings that shape the model"
+    },
+    {
+      "path": "SPEC.md",
+      "state": "extracted",
+      "by": "lead",
+      "date": "2026-12-26",
+      "artifact": "analysis/knowledge-base/share/KB_02_Rules_and_Processes.md",
+      "evidence": "four state machines and BR-36 amount formula -> KB_02"
+    },
+    {
+      "path": "mock/README.md",
+      "state": "extracted",
+      "by": "lead",
+      "date": "2026-12-26",
+      "artifact": "analysis/knowledge-base/share/KB_03_Laboratory_Link.md",
+      "evidence": "status table 202/200/409/422/400/503 -> KB_03 Calls"
+    },
+    {
+      "path": "mock/lablink_mock.py",
+      "state": "extracted",
+      "by": "lead",
+      "date": "2026-12-26",
+      "artifact": "analysis/knowledge-base/share/KB_03_Laboratory_Link.md",
+      "evidence": "slow mode stores before it answers -> KB_03 Findings from the mock code"
+    }
+  ],
   "dimensions": {
     "actors": {
       "demands": "Who uses the system, and where one role's authority stops",

@@ -1,0 +1,333 @@
+{
+ "id": "F005",
+ "title": "Carrying out and approving an inspection",
+ "modules": [
+  "Inspections"
+ ],
+ "actors": [
+  "Inspector",
+  "Team lead"
+ ],
+ "useCases": [
+  {
+   "id": "UC-08",
+   "title": "Start an inspection and answer the checklist",
+   "actors": [
+    "Inspector"
+   ],
+   "preconditions": [
+    "Assigned to the inspector, planned date reached"
+   ],
+   "postconditions": [
+    "The inspection is In progress with the checklist version that was Active"
+   ],
+   "mainFlow": [
+    "1. Inspector opens the inspection and chooses Start",
+    "2. Inspector taps an answer per question and adds remarks",
+    "3. Every answer is saved as it is given"
+   ],
+   "acceptanceCriteria": [
+    "Only the assigned inspector can start, and not before the planned date",
+    "Starting fixes the Active checklist version and sets the inspection date to today",
+    "Answers and remarks are saved one by one and are still there after a reload; saving them writes no audit line",
+    "Answers can be changed only while the inspection is In progress and only by the assigned inspector, also over the client API"
+   ],
+   "screens": [
+    "Inspections.Inspection_Detail"
+   ],
+   "mdlRefs": [
+    "Inspections"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md §7 UC-08"
+  },
+  {
+   "id": "UC-11",
+   "title": "Submit an inspection",
+   "actors": [
+    "Inspector"
+   ],
+   "preconditions": [
+    "In progress"
+   ],
+   "postconditions": [
+    "The inspection is Submitted with scores, rating and time of submission"
+   ],
+   "mainFlow": [
+    "1. Inspector chooses Submit",
+    "2. App checks completeness, calculates scores and rating"
+   ],
+   "acceptanceCriteria": [
+    "Submitting is refused with a message while a question has no answer, a Non-compliant answer has no remark, every answer is Not applicable, or a sample is New",
+    "Q3 and Q4 Non-compliant on version 2 gives 75.9 and rating B; Not applicable answers do not count",
+    "Only Q1 Non-compliant gives 75.9 and rating C, because a Critical question caps the rating",
+    "Each failed sample takes 10.0 off the score, not below 0.0, and caps the rating at C",
+    "A result that arrives while the inspection is Submitted recalculates final score and rating"
+   ],
+   "screens": [
+    "Inspections.Inspection_Detail"
+   ],
+   "mdlRefs": [
+    "Inspections"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md §7 UC-11"
+  },
+  {
+   "id": "UC-12",
+   "title": "Approve or return an inspection",
+   "actors": [
+    "Team lead"
+   ],
+   "preconditions": [
+    "Submitted"
+   ],
+   "postconditions": [
+    "The inspection is Approved or Closed with its corrective actions, or In progress again"
+   ],
+   "mainFlow": [
+    "1. Lead opens a Submitted inspection",
+    "2. Lead approves, or returns it with a reason"
+   ],
+   "acceptanceCriteria": [
+    "Approval is refused while a sample is not Completed or Cancelled",
+    "Approval makes one action per Non-compliant answer and one Critical action per failed sample, with deadlines 2, 10 and 20 working days after approval",
+    "Approval sets the current rating and the next due date by risk class and rating, by months after the inspection date, moved to a working day",
+    "A D rating or a Critical action also plans a Follow-up without inspector 14 calendar days later, moved to a working day",
+    "An approved inspection without actions is Closed at once",
+    "Returning needs a reason, keeps the answers and empties scores, rating and time of submission",
+    "Two approvals at the same moment give one set of actions"
+   ],
+   "screens": [
+    "Inspections.Inspection_Detail",
+    "Inspections.Inspection_Reason"
+   ],
+   "mdlRefs": [
+    "Inspections"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md §7 UC-12"
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "Answer",
+   "module": "Inspections",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "Code",
+     "type": "String",
+     "length": 20,
+     "mandatory": true
+    },
+    {
+     "name": "QuestionText",
+     "type": "String",
+     "length": 200,
+     "mandatory": true
+    },
+    {
+     "name": "Severity",
+     "type": "Enumeration",
+     "mandatory": true,
+     "enumeration": "Severity"
+    },
+    {
+     "name": "Points",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "SortOrder",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "AnswerValue",
+     "type": "Enumeration",
+     "mandatory": false,
+     "enumeration": "AnswerValue"
+    },
+    {
+     "name": "Remark",
+     "type": "String",
+     "length": 2000,
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "Answer_Inspection",
+     "target": "Inspection",
+     "type": "ManyToOne",
+     "owner": "Answer"
+    }
+   ],
+   "sourceRef": "SPEC §3.9; the question is copied so that the inspection keeps its own text"
+  }
+ ],
+ "businessRules": [
+  {
+   "id": "BR-13",
+   "rule": "Start: the assigned inspector, on the planned date or later; Active version and inspection date are fixed",
+   "sourceRef": "sources/SPEC.md BR-13"
+  },
+  {
+   "id": "BR-15",
+   "rule": "Submit: all answered, remarks at Non-compliant, not all Not applicable, no sample New",
+   "sourceRef": "sources/SPEC.md BR-15"
+  },
+  {
+   "id": "BR-16",
+   "rule": "Answers and samples change only In progress and by the assigned inspector",
+   "sourceRef": "sources/SPEC.md BR-16"
+  },
+  {
+   "id": "BR-17",
+   "rule": "Checklist score one decimal; final score minus 10.0 per failed sample, at least 0.0",
+   "sourceRef": "sources/SPEC.md BR-17"
+  },
+  {
+   "id": "BR-18",
+   "rule": "A from 90.0, B from 75.0, C from 55.0, else D; never better than C with a Critical non-compliance or a failed sample",
+   "sourceRef": "sources/SPEC.md BR-18"
+  },
+  {
+   "id": "BR-20",
+   "rule": "Approve only when every sample is Completed or Cancelled",
+   "sourceRef": "sources/SPEC.md BR-20"
+  },
+  {
+   "id": "BR-21",
+   "rule": "One action per Non-compliant answer and one Critical per failed sample; deadlines 2, 10, 20 working days",
+   "sourceRef": "sources/SPEC.md BR-21"
+  },
+  {
+   "id": "BR-22",
+   "rule": "Rating and next due date of the establishment by risk class and rating",
+   "sourceRef": "sources/SPEC.md BR-22"
+  },
+  {
+   "id": "BR-23",
+   "rule": "D or a Critical action plans a Follow-up 14 calendar days after approval, moved to a working day",
+   "sourceRef": "sources/SPEC.md BR-23"
+  },
+  {
+   "id": "BR-24",
+   "rule": "Closed as soon as all actions are Verified and no penalty is open",
+   "sourceRef": "sources/SPEC.md BR-24"
+  }
+ ],
+ "businessInvariants": [
+  {
+   "id": "INV-11",
+   "rule": "Scores stay between 0.0 and 100.0",
+   "kind": "bound",
+   "entity": "Inspections.Inspection",
+   "attribute": "FinalScore",
+   "min": 0,
+   "max": 100,
+   "writeActions": [
+    {
+     "action": "Inspections.SUB_Inspection_Score",
+     "effect": "set"
+    }
+   ],
+   "decision": "SPEC BR-17: always calculated anew from answers and samples"
+  }
+ ],
+ "microflows": [
+  {
+   "name": "ACT_Inspection_Start",
+   "module": "Inspections",
+   "purpose": "Start"
+  },
+  {
+   "name": "ACT_Answer_Save",
+   "module": "Inspections",
+   "purpose": "Save one answer"
+  },
+  {
+   "name": "ACT_Inspection_Submit",
+   "module": "Inspections",
+   "purpose": "Submit"
+  },
+  {
+   "name": "ACT_Inspection_Return",
+   "module": "Inspections",
+   "purpose": "Return with a reason"
+  },
+  {
+   "name": "ACT_Inspection_Approve",
+   "module": "Inspections",
+   "purpose": "Approve"
+  },
+  {
+   "name": "SUB_Inspection_Score",
+   "module": "Inspections",
+   "purpose": "BR-17 and BR-18"
+  },
+  {
+   "name": "SUB_Inspection_CloseIfDone",
+   "module": "Inspections",
+   "purpose": "BR-24"
+  },
+  {
+   "name": "SUB_Inspection_Rights",
+   "module": "Inspections",
+   "purpose": "What the user may do now"
+  }
+ ],
+ "pages": [
+  {
+   "name": "Inspection_Detail",
+   "module": "Inspections",
+   "purpose": "The inspection in one place",
+   "dataContext": "Inspections.Inspection",
+   "sections": [
+    "State and next step",
+    "Checklist",
+    "Samples",
+    "Score and rating",
+    "Actions",
+    "Penalty"
+   ],
+   "actions": [
+    "ACT_Inspection_Start",
+    "ACT_Answer_Save",
+    "ACT_Inspection_Submit",
+    "ACT_Inspection_Approve"
+   ],
+   "sourceRef": "sources/SPEC.md §8 SC-06"
+  }
+ ],
+ "integrations": [],
+ "openQuestions": [
+  {
+   "id": "Q-07",
+   "question": "When an inspection is returned, does the inspection date change at the next submission?",
+   "status": "ASSUMED",
+   "answer": "No: it was fixed at the start (BR-13)",
+   "kind": "choice",
+   "consentBy": "auto-mode",
+   "consentAt": "2026-12-26T06:05:00Z"
+  }
+ ],
+ "enumerations": [
+  {
+   "name": "AnswerValue",
+   "module": "Inspections",
+   "values": [
+    "Compliant",
+    "NonCompliant",
+    "NotApplicable"
+   ]
+  }
+ ],
+ "sourceKB": [
+  "KB_01_Domain_and_Roles.md",
+  "KB_02_Rules_and_Processes.md"
+ ],
+ "provenance": "documents"
+}

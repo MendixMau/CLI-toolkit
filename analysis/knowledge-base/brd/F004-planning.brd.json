@@ -1,0 +1,393 @@
+{
+ "id": "F004",
+ "title": "Planning inspections",
+ "modules": [
+  "Inspections"
+ ],
+ "actors": [
+  "Team lead"
+ ],
+ "useCases": [
+  {
+   "id": "UC-04",
+   "title": "Plan an inspection and assign an inspector",
+   "actors": [
+    "Team lead"
+   ],
+   "preconditions": [
+    "Signed in as team lead of the district"
+   ],
+   "postconditions": [
+    "A Planned inspection exists with the next number"
+   ],
+   "mainFlow": [
+    "1. Lead chooses Plan inspection",
+    "2. Lead picks an establishment, a date and if wanted an inspector",
+    "3. App checks and saves"
+   ],
+   "acceptanceCriteria": [
+    "The plan is refused when the establishment has an inspection in state Planned, In progress or Submitted; also when two leads plan at the same moment",
+    "The planned date must be a working day or today, not before today and not more than 60 calendar days after today",
+    "Only inspectors of the district without an active conflict can be assigned",
+    "An inspector who did both of the last two Approved or Closed inspections of the establishment is refused",
+    "An inspector with three inspections in state Planned or In progress on the same planned date is refused a fourth",
+    "A planned inspection has type Routine and writes one Planned line with the inspector in the detail; it can be planned without an inspector",
+    "The inspection list searches on number and establishment name and filters on state and inspector"
+   ],
+   "screens": [
+    "Inspections.Inspection_Overview",
+    "Inspections.Inspection_Plan"
+   ],
+   "mdlRefs": [
+    "Inspections"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md §7 UC-04"
+  },
+  {
+   "id": "UC-05",
+   "title": "Reschedule, reassign or cancel an inspection",
+   "actors": [
+    "Team lead"
+   ],
+   "preconditions": [
+    "The inspection is Planned (cancel: also In progress or Submitted)"
+   ],
+   "postconditions": [
+    "The new date, inspector or state is saved with one audit line"
+   ],
+   "mainFlow": [
+    "1. Lead opens the inspection",
+    "2. Lead changes the date or the inspector, or cancels with a reason"
+   ],
+   "acceptanceCriteria": [
+    "Rescheduling checks the date rules and the workload of the inspector for the new date",
+    "The inspector can be set, changed or emptied while the inspection is Planned, under the same rules as planning",
+    "Cancelling needs a reason and is possible in Planned, In progress and Submitted only",
+    "Cancelling makes New, Retry, Failed and Rejected samples Cancelled with reason Inspection cancelled and leaves a Sent sample Sent"
+   ],
+   "screens": [
+    "Inspections.Inspection_Detail",
+    "Inspections.Inspection_Assign",
+    "Inspections.Inspection_Reschedule",
+    "Inspections.Inspection_Reason"
+   ],
+   "mdlRefs": [
+    "Inspections"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md §7 UC-05"
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "Inspection",
+   "module": "Inspections",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "InspectionNumber",
+     "type": "String",
+     "length": 20,
+     "mandatory": true
+    },
+    {
+     "name": "InspectionType",
+     "type": "Enumeration",
+     "mandatory": true,
+     "enumeration": "InspectionType"
+    },
+    {
+     "name": "PlannedDate",
+     "type": "DateTime",
+     "mandatory": true
+    },
+    {
+     "name": "State",
+     "type": "Enumeration",
+     "mandatory": true,
+     "enumeration": "InspectionState"
+    },
+    {
+     "name": "ChecklistNumber",
+     "type": "Integer",
+     "mandatory": false
+    },
+    {
+     "name": "InspectionDate",
+     "type": "DateTime",
+     "mandatory": false
+    },
+    {
+     "name": "ChecklistScore",
+     "type": "Decimal",
+     "mandatory": false
+    },
+    {
+     "name": "FinalScore",
+     "type": "Decimal",
+     "mandatory": false
+    },
+    {
+     "name": "Rating",
+     "type": "Enumeration",
+     "mandatory": false,
+     "enumeration": "Rating"
+    },
+    {
+     "name": "SubmittedAt",
+     "type": "DateTime",
+     "mandatory": false
+    },
+    {
+     "name": "ApprovalDate",
+     "type": "DateTime",
+     "mandatory": false
+    },
+    {
+     "name": "LastReturnReason",
+     "type": "String",
+     "length": 2000,
+     "mandatory": false
+    },
+    {
+     "name": "CancellationReason",
+     "type": "String",
+     "length": 2000,
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "Inspection_Establishment",
+     "target": "Establishments.Establishment",
+     "type": "ManyToOne",
+     "owner": "Inspection"
+    },
+    {
+     "name": "Inspection_Inspector",
+     "target": "Core.Profile",
+     "type": "ManyToOne",
+     "owner": "Inspection"
+    },
+    {
+     "name": "Inspection_ChecklistVersion",
+     "target": "Checklists.ChecklistVersion",
+     "type": "ManyToOne",
+     "owner": "Inspection"
+    },
+    {
+     "name": "Inspection_ApprovedBy",
+     "target": "Core.Profile",
+     "type": "ManyToOne",
+     "owner": "Inspection"
+    }
+   ],
+   "sourceRef": "SPEC §3.8"
+  }
+ ],
+ "businessRules": [
+  {
+   "id": "BR-10",
+   "rule": "At most one inspection in state Planned, In progress or Submitted per establishment",
+   "sourceRef": "sources/SPEC.md BR-10"
+  },
+  {
+   "id": "BR-11",
+   "rule": "Planned date by a lead: working day or today, today to today + 60; type Routine",
+   "sourceRef": "sources/SPEC.md BR-11"
+  },
+  {
+   "id": "BR-12",
+   "rule": "Assignment: own district, no active conflict, rotation, at most three on one planned date",
+   "sourceRef": "sources/SPEC.md BR-12"
+  },
+  {
+   "id": "BR-14",
+   "rule": "Cancelling an inspection cancels its New, Retry, Failed and Rejected samples; Sent stays",
+   "sourceRef": "sources/SPEC.md BR-14"
+  }
+ ],
+ "businessInvariants": [
+  {
+   "id": "INV-08",
+   "rule": "One open inspection per establishment",
+   "kind": "unique",
+   "entity": "Inspections.Inspection",
+   "where": "State in (Planned, InProgress, Submitted)",
+   "per": "Inspection_Establishment",
+   "writeActions": [
+    "Inspections.ACT_Inspection_Plan",
+    "Inspections.ACT_Inspection_Approve",
+    "Oversight.ACT_DailyRun"
+   ]
+  },
+  {
+   "id": "INV-09",
+   "rule": "Closed and Cancelled inspections never change state",
+   "kind": "final-state",
+   "entity": "Inspections.Inspection",
+   "attribute": "State",
+   "finalStates": [
+    "Closed",
+    "Cancelled"
+   ],
+   "writeActions": [
+    "Inspections.ACT_Inspection_Cancel",
+    "Inspections.SUB_Inspection_CloseIfDone"
+   ]
+  },
+  {
+   "id": "INV-10",
+   "rule": "An inspector sees unfinished inspections only when assigned",
+   "kind": "ownership",
+   "entity": "Inspections.Inspection",
+   "ownerAttribute": "Inspections.Inspection_Inspector",
+   "ownerRoles": [
+    "Inspector"
+   ],
+   "writeActions": [
+    "Inspections.ACT_Inspection_Start",
+    "Inspections.ACT_Inspection_Submit"
+   ]
+  }
+ ],
+ "microflows": [
+  {
+   "name": "ACT_Inspection_Plan",
+   "module": "Inspections",
+   "purpose": "Plan"
+  },
+  {
+   "name": "ACT_Inspection_Assign",
+   "module": "Inspections",
+   "purpose": "Set, change or empty the inspector"
+  },
+  {
+   "name": "ACT_Inspection_Reschedule",
+   "module": "Inspections",
+   "purpose": "New planned date"
+  },
+  {
+   "name": "ACT_Inspection_Cancel",
+   "module": "Inspections",
+   "purpose": "Cancel with a reason"
+  },
+  {
+   "name": "SUB_Inspector_Check",
+   "module": "Inspections",
+   "purpose": "BR-12 a to d, returns the refusal text"
+  },
+  {
+   "name": "SUB_PlannedDate_Check",
+   "module": "Inspections",
+   "purpose": "BR-11, returns the refusal text"
+  }
+ ],
+ "pages": [
+  {
+   "name": "Inspection_Overview",
+   "module": "Inspections",
+   "purpose": "Find an inspection",
+   "dataContext": "Inspections.Inspection",
+   "sections": [
+    "Search and filters",
+    "List"
+   ],
+   "actions": [],
+   "sourceRef": "sources/SPEC.md §8 SC-05"
+  },
+  {
+   "name": "Inspection_Plan",
+   "module": "Inspections",
+   "purpose": "Plan an inspection",
+   "dataContext": "PlanForm",
+   "sections": [
+    "Establishment, date, inspector"
+   ],
+   "actions": [
+    "ACT_Inspection_Plan"
+   ],
+   "sourceRef": "sources/SPEC.md §8 SC-05"
+  },
+  {
+   "name": "Inspection_Assign",
+   "module": "Inspections",
+   "purpose": "Set the inspector",
+   "dataContext": "PlanForm",
+   "sections": [
+    "Inspector"
+   ],
+   "actions": [
+    "ACT_Inspection_Assign"
+   ],
+   "sourceRef": "sources/SPEC.md §8 SC-06"
+  },
+  {
+   "name": "Inspection_Reschedule",
+   "module": "Inspections",
+   "purpose": "Set the date",
+   "dataContext": "PlanForm",
+   "sections": [
+    "Date"
+   ],
+   "actions": [
+    "ACT_Inspection_Reschedule"
+   ],
+   "sourceRef": "sources/SPEC.md §8 SC-06"
+  },
+  {
+   "name": "Inspection_Reason",
+   "module": "Inspections",
+   "purpose": "Reason for cancel or return",
+   "dataContext": "ReasonForm",
+   "sections": [
+    "Reason"
+   ],
+   "actions": [
+    "ACT_Inspection_Cancel",
+    "ACT_Inspection_Return"
+   ],
+   "sourceRef": "sources/SPEC.md §8 SC-06"
+  }
+ ],
+ "integrations": [],
+ "openQuestions": [
+  {
+   "id": "Q-06",
+   "question": "The rotation rule looks at the last two finished inspections by inspection date; what if two have the same date?",
+   "status": "ASSUMED",
+   "answer": "The higher number counts as later",
+   "kind": "choice",
+   "consentBy": "auto-mode",
+   "consentAt": "2026-12-26T06:05:00Z"
+  }
+ ],
+ "enumerations": [
+  {
+   "name": "InspectionType",
+   "module": "Inspections",
+   "values": [
+    "Routine",
+    "FollowUp"
+   ]
+  },
+  {
+   "name": "InspectionState",
+   "module": "Inspections",
+   "values": [
+    "Planned",
+    "InProgress",
+    "Submitted",
+    "Approved",
+    "Closed",
+    "Cancelled"
+   ]
+  }
+ ],
+ "sourceKB": [
+  "KB_01_Domain_and_Roles.md",
+  "KB_02_Rules_and_Processes.md"
+ ],
+ "provenance": "documents"
+}

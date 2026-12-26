@@ -1,0 +1,76 @@
+{
+ "brds": [
+  {
+   "id": "F001",
+   "title": "Sign-in, administration and audit trail",
+   "file": "F001-administration-and-audit.brd.json",
+   "modules": [
+    "Core"
+   ]
+  },
+  {
+   "id": "F002",
+   "title": "Establishments, contact links and conflicts of interest",
+   "file": "F002-establishments-and-conflicts.brd.json",
+   "modules": [
+    "Establishments"
+   ]
+  },
+  {
+   "id": "F003",
+   "title": "Checklist versions",
+   "file": "F003-checklist-versions.brd.json",
+   "modules": [
+    "Checklists"
+   ]
+  },
+  {
+   "id": "F004",
+   "title": "Planning inspections",
+   "file": "F004-planning.brd.json",
+   "modules": [
+    "Inspections"
+   ]
+  },
+  {
+   "id": "F005",
+   "title": "Carrying out and approving an inspection",
+   "file": "F005-inspection.brd.json",
+   "modules": [
+    "Inspections"
+   ]
+  },
+  {
+   "id": "F006",
+   "title": "Samples and the laboratory link",
+   "file": "F006-samples-and-laboratory.brd.json",
+   "modules": [
+    "Laboratory"
+   ]
+  },
+  {
+   "id": "F007",
+   "title": "Corrective actions, extensions and the contact's view",
+   "file": "F007-corrective-actions.brd.json",
+   "modules": [
+    "Inspections"
+   ]
+  },
+  {
+   "id": "F008",
+   "title": "Penalties",
+   "file": "F008-penalties.brd.json",
+   "modules": [
+    "Penalties"
+   ]
+  },
+  {
+   "id": "F009",
+   "title": "Daily processing, dashboard and export",
+   "file": "F009-oversight.brd.json",
+   "modules": [
+    "Oversight"
+   ]
+  }
+ ]
+}

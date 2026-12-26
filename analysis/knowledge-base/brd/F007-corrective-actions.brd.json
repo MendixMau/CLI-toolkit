@@ -1,0 +1,484 @@
+{
+ "id": "F007",
+ "title": "Corrective actions, extensions and the contact's view",
+ "modules": [
+  "Inspections"
+ ],
+ "actors": [
+  "Business contact",
+  "Inspector",
+  "Team lead"
+ ],
+ "useCases": [
+  {
+   "id": "UC-13",
+   "title": "See the own establishments, results and penalties",
+   "actors": [
+    "Business contact"
+   ],
+   "preconditions": [
+    "Signed in as business contact"
+   ],
+   "postconditions": [
+    "Nothing is changed"
+   ],
+   "mainFlow": [
+    "1. Contact opens My establishments",
+    "2. Contact opens an inspection result or an action"
+   ],
+   "acceptanceCriteria": [
+    "A contact sees only linked establishments with rating, open actions with deadlines, and penalties in state Approved, Late or Settled with number, amount, due date, surcharge, amount due and state",
+    "Of an Approved or Closed inspection the contact sees score, rating, the Non-compliant answers with remark and the actions with their extension requests; not samples, conflicts, other penalties or names of approvers, also not over the client API",
+    "A contact without links sees a page that says there is nothing yet"
+   ],
+   "screens": [
+    "Inspections.MyEstablishments",
+    "Inspections.MyInspection"
+   ],
+   "mdlRefs": [
+    "Inspections"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md §7 UC-13"
+  },
+  {
+   "id": "UC-14",
+   "title": "Report a corrective action as done",
+   "actors": [
+    "Business contact"
+   ],
+   "preconditions": [
+    "The action is Open or Overdue"
+   ],
+   "postconditions": [
+    "The action is Reported with the completion note"
+   ],
+   "mainFlow": [
+    "1. Contact opens the action",
+    "2. Contact writes what was done and reports it"
+   ],
+   "acceptanceCriteria": [
+    "Only a contact of the establishment can report, only from Open or Overdue, and only with a completion note",
+    "Reporting makes a Pending extension request Lapsed, with its own audit line"
+   ],
+   "screens": [
+    "Inspections.Action_Detail",
+    "Inspections.Action_Report"
+   ],
+   "mdlRefs": [
+    "Inspections"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md §7 UC-14"
+  },
+  {
+   "id": "UC-15",
+   "title": "Verify or reject a reported action",
+   "actors": [
+    "Inspector",
+    "Team lead"
+   ],
+   "preconditions": [
+    "The action is Reported"
+   ],
+   "postconditions": [
+    "The action is Verified, or Open or Overdue again"
+   ],
+   "mainFlow": [
+    "1. Inspector or lead opens the action",
+    "2. User verifies, or rejects with a reason"
+   ],
+   "acceptanceCriteria": [
+    "Only the inspector of the inspection or a lead of the district can verify or reject",
+    "Rejecting needs a reason and gives Open when today is not later than the deadline, else Overdue",
+    "Verifying the last action closes the inspection when no penalty is open"
+   ],
+   "screens": [
+    "Inspections.Action_Overview",
+    "Inspections.Action_Detail",
+    "Inspections.Action_Reason"
+   ],
+   "mdlRefs": [
+    "Inspections"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md §7 UC-15"
+  },
+  {
+   "id": "UC-16",
+   "title": "Ask for an extension",
+   "actors": [
+    "Business contact"
+   ],
+   "preconditions": [
+    "Open action, Major or Minor, deadline not passed, no request before"
+   ],
+   "postconditions": [
+    "A Pending request exists for the action"
+   ],
+   "mainFlow": [
+    "1. Contact opens the action and chooses Ask for more time",
+    "2. Contact gives a date and a reason"
+   ],
+   "acceptanceCriteria": [
+    "A request is possible only for an Open Major or Minor action whose deadline has not passed and that never had a request",
+    "The requested deadline must be a working day after the current deadline and at most 10 working days after it; a reason is mandatory"
+   ],
+   "screens": [
+    "Inspections.Action_Detail",
+    "Inspections.Extension_New"
+   ],
+   "mdlRefs": [
+    "Inspections"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md §7 UC-16"
+  },
+  {
+   "id": "UC-17",
+   "title": "Decide on an extension",
+   "actors": [
+    "Team lead"
+   ],
+   "preconditions": [
+    "The request is Pending"
+   ],
+   "postconditions": [
+    "The request is Granted or Refused with who decided"
+   ],
+   "mainFlow": [
+    "1. Lead opens the action",
+    "2. Lead grants, or refuses with a reason"
+   ],
+   "acceptanceCriteria": [
+    "Granting makes the requested deadline the deadline and writes one line for the request and one for the action",
+    "Refusing needs a reason",
+    "A request cannot be granted when the requested deadline is before today"
+   ],
+   "screens": [
+    "Inspections.Action_Detail",
+    "Inspections.Action_Reason"
+   ],
+   "mdlRefs": [
+    "Inspections"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md §7 UC-17"
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "CorrectiveAction",
+   "module": "Inspections",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "ActionNumber",
+     "type": "String",
+     "length": 20,
+     "mandatory": true
+    },
+    {
+     "name": "Description",
+     "type": "String",
+     "length": 300,
+     "mandatory": true
+    },
+    {
+     "name": "Severity",
+     "type": "Enumeration",
+     "mandatory": true,
+     "enumeration": "Severity"
+    },
+    {
+     "name": "Deadline",
+     "type": "DateTime",
+     "mandatory": true
+    },
+    {
+     "name": "State",
+     "type": "Enumeration",
+     "mandatory": true,
+     "enumeration": "ActionState"
+    },
+    {
+     "name": "CompletionNote",
+     "type": "String",
+     "length": 2000,
+     "mandatory": false
+    },
+    {
+     "name": "LastRejectionReason",
+     "type": "String",
+     "length": 2000,
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "CorrectiveAction_Inspection",
+     "target": "Inspection",
+     "type": "ManyToOne",
+     "owner": "CorrectiveAction"
+    }
+   ],
+   "sourceRef": "SPEC §3.12"
+  },
+  {
+   "name": "ExtensionRequest",
+   "module": "Inspections",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "RequestedDeadline",
+     "type": "DateTime",
+     "mandatory": true
+    },
+    {
+     "name": "Reason",
+     "type": "String",
+     "length": 2000,
+     "mandatory": true
+    },
+    {
+     "name": "State",
+     "type": "Enumeration",
+     "mandatory": true,
+     "enumeration": "RequestState"
+    },
+    {
+     "name": "DecisionReason",
+     "type": "String",
+     "length": 2000,
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "ExtensionRequest_CorrectiveAction",
+     "target": "CorrectiveAction",
+     "type": "ManyToOne",
+     "owner": "ExtensionRequest"
+    },
+    {
+     "name": "ExtensionRequest_DecidedBy",
+     "target": "Core.Profile",
+     "type": "ManyToOne",
+     "owner": "ExtensionRequest"
+    }
+   ],
+   "sourceRef": "SPEC §3.13"
+  }
+ ],
+ "businessRules": [
+  {
+   "id": "BR-25",
+   "rule": "One request ever per action: Open, Major or Minor, deadline not passed; working day, later, at most 10 working days later; reason",
+   "sourceRef": "sources/SPEC.md BR-25"
+  },
+  {
+   "id": "BR-26",
+   "rule": "A lead grants or refuses a Pending request; refusal with reason; no grant when the requested deadline is before today",
+   "sourceRef": "sources/SPEC.md BR-26"
+  }
+ ],
+ "businessInvariants": [
+  {
+   "id": "INV-15",
+   "rule": "One extension request per action, ever",
+   "kind": "unique",
+   "entity": "Inspections.ExtensionRequest",
+   "where": "all",
+   "per": "ExtensionRequest_CorrectiveAction",
+   "writeActions": [
+    "Inspections.ACT_Extension_Request"
+   ]
+  },
+  {
+   "id": "INV-16",
+   "rule": "A Verified action never changes",
+   "kind": "final-state",
+   "entity": "Inspections.CorrectiveAction",
+   "attribute": "State",
+   "finalStates": [
+    "Verified"
+   ],
+   "writeActions": [
+    "Inspections.ACT_Action_Verify",
+    "Inspections.ACT_Action_Reject",
+    "Inspections.ACT_Action_Report"
+   ]
+  }
+ ],
+ "microflows": [
+  {
+   "name": "ACT_Action_Report",
+   "module": "Inspections",
+   "purpose": "Report as done"
+  },
+  {
+   "name": "ACT_Action_Verify",
+   "module": "Inspections",
+   "purpose": "Verify"
+  },
+  {
+   "name": "ACT_Action_Reject",
+   "module": "Inspections",
+   "purpose": "Reject with a reason"
+  },
+  {
+   "name": "ACT_Extension_Request",
+   "module": "Inspections",
+   "purpose": "Ask for an extension"
+  },
+  {
+   "name": "ACT_Extension_Grant",
+   "module": "Inspections",
+   "purpose": "Grant"
+  },
+  {
+   "name": "ACT_Extension_Refuse",
+   "module": "Inspections",
+   "purpose": "Refuse with a reason"
+  },
+  {
+   "name": "SUB_Action_Rights",
+   "module": "Inspections",
+   "purpose": "What the user may do now"
+  }
+ ],
+ "pages": [
+  {
+   "name": "MyEstablishments",
+   "module": "Inspections",
+   "purpose": "The contact's start page",
+   "dataContext": "Establishments.Establishment",
+   "sections": [
+    "Establishments with rating",
+    "Open actions",
+    "Penalties"
+   ],
+   "actions": [],
+   "sourceRef": "sources/SPEC.md §8 SC-10"
+  },
+  {
+   "name": "MyInspection",
+   "module": "Inspections",
+   "purpose": "A result for the contact",
+   "dataContext": "Inspections.Inspection",
+   "sections": [
+    "Score and rating",
+    "Non-compliant answers",
+    "Actions"
+   ],
+   "actions": [],
+   "sourceRef": "sources/SPEC.md §8 SC-10"
+  },
+  {
+   "name": "Action_Overview",
+   "module": "Inspections",
+   "purpose": "Corrective actions",
+   "dataContext": "Inspections.CorrectiveAction",
+   "sections": [
+    "Filter on state",
+    "List"
+   ],
+   "actions": [],
+   "sourceRef": "sources/SPEC.md §8 SC-11"
+  },
+  {
+   "name": "Action_Detail",
+   "module": "Inspections",
+   "purpose": "One action",
+   "dataContext": "Inspections.CorrectiveAction",
+   "sections": [
+    "Data and next step",
+    "Extension request"
+   ],
+   "actions": [
+    "ACT_Action_Verify",
+    "ACT_Extension_Grant"
+   ],
+   "sourceRef": "sources/SPEC.md §8 SC-11"
+  },
+  {
+   "name": "Action_Report",
+   "module": "Inspections",
+   "purpose": "Report as done",
+   "dataContext": "ActionForm",
+   "sections": [
+    "Completion note"
+   ],
+   "actions": [
+    "ACT_Action_Report"
+   ],
+   "sourceRef": "sources/SPEC.md §8 SC-11"
+  },
+  {
+   "name": "Action_Reason",
+   "module": "Inspections",
+   "purpose": "Reason for reject or refuse",
+   "dataContext": "ActionForm",
+   "sections": [
+    "Reason"
+   ],
+   "actions": [
+    "ACT_Action_Reject",
+    "ACT_Extension_Refuse"
+   ],
+   "sourceRef": "sources/SPEC.md §8 SC-11"
+  },
+  {
+   "name": "Extension_New",
+   "module": "Inspections",
+   "purpose": "Ask for more time",
+   "dataContext": "ActionForm",
+   "sections": [
+    "Date and reason"
+   ],
+   "actions": [
+    "ACT_Extension_Request"
+   ],
+   "sourceRef": "sources/SPEC.md §8 SC-11"
+  }
+ ],
+ "integrations": [],
+ "openQuestions": [
+  {
+   "id": "Q-09",
+   "question": "Does a contact see the inspector's name on a result?",
+   "status": "ASSUMED",
+   "answer": "No: the sources list what a contact sees and the inspector is not in it",
+   "kind": "choice",
+   "consentBy": "auto-mode",
+   "consentAt": "2026-12-26T06:05:00Z"
+  }
+ ],
+ "enumerations": [
+  {
+   "name": "ActionState",
+   "module": "Inspections",
+   "values": [
+    "Open",
+    "Overdue",
+    "Reported",
+    "Verified"
+   ]
+  },
+  {
+   "name": "RequestState",
+   "module": "Inspections",
+   "values": [
+    "Pending",
+    "Granted",
+    "Refused",
+    "Lapsed"
+   ]
+  }
+ ],
+ "sourceKB": [
+  "KB_01_Domain_and_Roles.md",
+  "KB_02_Rules_and_Processes.md"
+ ],
+ "provenance": "documents"
+}

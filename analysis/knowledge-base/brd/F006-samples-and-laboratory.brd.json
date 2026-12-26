@@ -1,0 +1,534 @@
+{
+ "id": "F006",
+ "title": "Samples and the laboratory link",
+ "modules": [
+  "Laboratory"
+ ],
+ "actors": [
+  "Administrator",
+  "Inspector",
+  "Team lead"
+ ],
+ "useCases": [
+  {
+   "id": "UC-09",
+   "title": "Take a sample and hand it in",
+   "actors": [
+    "Inspector"
+   ],
+   "preconditions": [
+    "The inspection is In progress and assigned to the inspector"
+   ],
+   "postconditions": [
+    "The sample has an outcome: Sent, Retry or Rejected"
+   ],
+   "mainFlow": [
+    "1. Inspector adds a sample with product, test and time",
+    "2. Inspector chooses Hand in",
+    "3. App calls the laboratory and shows the outcome"
+   ],
+   "acceptanceCriteria": [
+    "A sample needs a product name of at most 100 characters, a test type and a time that is not in the future; it gets the next number and state New",
+    "Status 200 or 202 makes it Sent with laboratory reference and time; any other 4xx makes it Rejected with the laboratory's message",
+    "No connection, no answer within 5 seconds, a 5xx or an unreadable answer makes it Retry, and the user sees the outcome within 10 seconds",
+    "Two quick presses on Hand in give one attempt with one request id",
+    "Only a New or Rejected sample can be changed; a Rejected one gets a new request id when handed in again; a Failed one keeps its id and can also be handed in by a lead, while the inspection is In progress or Submitted",
+    "New, Retry, Failed and Rejected samples can be cancelled with a reason while the inspection is In progress or Submitted"
+   ],
+   "screens": [
+    "Laboratory.Sample_Edit",
+    "Laboratory.Sample_Detail"
+   ],
+   "mdlRefs": [
+    "Laboratory"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md §7 UC-09"
+  },
+  {
+   "id": "UC-10",
+   "title": "Synchronise with the laboratory",
+   "actors": [
+    "Inspector",
+    "Team lead",
+    "Administrator"
+   ],
+   "preconditions": [
+    "Signed in as inspector, team lead or administrator"
+   ],
+   "postconditions": [
+    "Retry samples had one attempt and new results are recorded"
+   ],
+   "mainFlow": [
+    "1. User chooses Synchronise with laboratory",
+    "2. App tries every Retry sample once, then fetches results",
+    "3. App shows a summary with numbers"
+   ],
+   "acceptanceCriteria": [
+    "One synchronisation tries every Retry sample once; the fourth technical failure in a row makes it Failed and later synchronisations leave it alone",
+    "The first result makes a Sent, Retry or Failed sample Completed with result, value, limit and unit",
+    "An event id seen before is Duplicate, also inside one answer; an unknown request id or a Rejected, Completed or Cancelled sample is Ignored",
+    "A failed fetch records no result, keeps the last sequence and tells the user that fetching results failed",
+    "Every attempt, fetch and event gives one log line with attempt, outcome, HTTP status and detail",
+    "With automatic synchronisation on, it runs every 10 minutes as system; with it off it does not",
+    "The laboratory log is readable for administrators and auditors only; the lines of a sample for everyone who sees the sample"
+   ],
+   "screens": [
+    "Laboratory.LabLog_Overview",
+    "Laboratory.Sample_Detail"
+   ],
+   "mdlRefs": [
+    "Laboratory"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md §7 UC-10"
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "Sample",
+   "module": "Laboratory",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "SampleNumber",
+     "type": "String",
+     "length": 20,
+     "mandatory": true
+    },
+    {
+     "name": "ProductName",
+     "type": "String",
+     "length": 100,
+     "mandatory": true
+    },
+    {
+     "name": "TestType",
+     "type": "Enumeration",
+     "mandatory": true,
+     "enumeration": "TestType"
+    },
+    {
+     "name": "TakenAt",
+     "type": "DateTime",
+     "mandatory": true
+    },
+    {
+     "name": "State",
+     "type": "Enumeration",
+     "mandatory": true,
+     "enumeration": "SampleState"
+    },
+    {
+     "name": "RequestId",
+     "type": "String",
+     "length": 64,
+     "mandatory": false
+    },
+    {
+     "name": "LabReference",
+     "type": "String",
+     "length": 100,
+     "mandatory": false
+    },
+    {
+     "name": "Attempts",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "HandedInAt",
+     "type": "DateTime",
+     "mandatory": false
+    },
+    {
+     "name": "Result",
+     "type": "Enumeration",
+     "mandatory": false,
+     "enumeration": "LabResult"
+    },
+    {
+     "name": "MeasuredValue",
+     "type": "Decimal",
+     "mandatory": false
+    },
+    {
+     "name": "LimitValue",
+     "type": "Decimal",
+     "mandatory": false
+    },
+    {
+     "name": "Unit",
+     "type": "String",
+     "length": 50,
+     "mandatory": false
+    },
+    {
+     "name": "LastError",
+     "type": "String",
+     "length": 2000,
+     "mandatory": false
+    },
+    {
+     "name": "CancellationReason",
+     "type": "String",
+     "length": 2000,
+     "mandatory": false
+    },
+    {
+     "name": "CallStartedAt",
+     "type": "DateTime",
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "Sample_Inspection",
+     "target": "Inspections.Inspection",
+     "type": "ManyToOne",
+     "owner": "Sample"
+    }
+   ],
+   "sourceRef": "SPEC §3.10"
+  },
+  {
+   "name": "LabLogLine",
+   "module": "Laboratory",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "LoggedAt",
+     "type": "DateTime",
+     "mandatory": true
+    },
+    {
+     "name": "CallName",
+     "type": "Enumeration",
+     "mandatory": true,
+     "enumeration": "LabCall"
+    },
+    {
+     "name": "Attempt",
+     "type": "Integer",
+     "mandatory": false
+    },
+    {
+     "name": "Outcome",
+     "type": "Enumeration",
+     "mandatory": true,
+     "enumeration": "LabOutcome"
+    },
+    {
+     "name": "HttpStatus",
+     "type": "Integer",
+     "mandatory": false
+    },
+    {
+     "name": "Detail",
+     "type": "String",
+     "length": 2000,
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "LabLogLine_Sample",
+     "target": "Sample",
+     "type": "ManyToOne",
+     "owner": "LabLogLine"
+    }
+   ],
+   "sourceRef": "SPEC §3.11"
+  },
+  {
+   "name": "LabEvent",
+   "module": "Laboratory",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "EventId",
+     "type": "String",
+     "length": 200,
+     "mandatory": true
+    }
+   ],
+   "associations": [],
+   "sourceRef": "BR-33: every event id received before"
+  },
+  {
+   "name": "LabState",
+   "module": "Laboratory",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "LastSequence",
+     "type": "Long",
+     "mandatory": true
+    }
+   ],
+   "associations": [],
+   "sourceRef": "BR-32: last sequence processed completely"
+  }
+ ],
+ "businessRules": [
+  {
+   "id": "BR-27",
+   "rule": "Base URL is one setting, effective from the next call; the app works without the laboratory",
+   "sourceRef": "sources/SPEC.md BR-27"
+  },
+  {
+   "id": "BR-28",
+   "rule": "POST /samples with an own unique request id; same id for the same content, new id only after Rejected",
+   "sourceRef": "sources/SPEC.md BR-28"
+  },
+  {
+   "id": "BR-29",
+   "rule": "At most 5 seconds per call; outcome visible within 10 seconds",
+   "sourceRef": "sources/SPEC.md BR-29"
+  },
+  {
+   "id": "BR-30",
+   "rule": "200/202 Sent; other 4xx Rejected; technical failure Retry, at the fourth Failed",
+   "sourceRef": "sources/SPEC.md BR-30"
+  },
+  {
+   "id": "BR-31",
+   "rule": "At most four attempts in a row",
+   "sourceRef": "sources/SPEC.md BR-31"
+  },
+  {
+   "id": "BR-32",
+   "rule": "Synchronisation: retries first, then one fetch; by hand or every 10 minutes when on",
+   "sourceRef": "sources/SPEC.md BR-32"
+  },
+  {
+   "id": "BR-33",
+   "rule": "Results by request id; duplicates and unknown ones change nothing; one bad result does not stop the others",
+   "sourceRef": "sources/SPEC.md BR-33"
+  },
+  {
+   "id": "BR-34",
+   "rule": "Laboratory log line per attempt, fetch and event",
+   "sourceRef": "sources/SPEC.md BR-34"
+  }
+ ],
+ "businessInvariants": [
+  {
+   "id": "INV-12",
+   "rule": "At most four attempts in a row",
+   "kind": "bound",
+   "entity": "Laboratory.Sample",
+   "attribute": "Attempts",
+   "min": 0,
+   "max": 4,
+   "writeActions": [
+    {
+     "action": "Laboratory.ACT_Sample_HandIn",
+     "effect": "set"
+    },
+    {
+     "action": "Laboratory.SUB_Lab_Synchronise",
+     "effect": "delta"
+    }
+   ],
+   "decision": "SPEC §5.2: a user handing in starts at 1, a synchronisation adds one"
+  },
+  {
+   "id": "INV-13",
+   "rule": "Completed and Cancelled samples never change",
+   "kind": "final-state",
+   "entity": "Laboratory.Sample",
+   "attribute": "State",
+   "finalStates": [
+    "Completed",
+    "Cancelled"
+   ],
+   "writeActions": [
+    "Laboratory.SUB_Lab_ProcessResult",
+    "Laboratory.ACT_Sample_Cancel"
+   ]
+  },
+  {
+   "id": "INV-14",
+   "rule": "An event id is processed once",
+   "kind": "unique",
+   "entity": "Laboratory.LabEvent",
+   "where": "all",
+   "per": "EventId",
+   "writeActions": [
+    "Laboratory.SUB_Lab_ProcessResult"
+   ]
+  }
+ ],
+ "microflows": [
+  {
+   "name": "ACT_Sample_Save",
+   "module": "Laboratory",
+   "purpose": "Take or change a sample"
+  },
+  {
+   "name": "ACT_Sample_HandIn",
+   "module": "Laboratory",
+   "purpose": "Hand in"
+  },
+  {
+   "name": "ACT_Sample_Cancel",
+   "module": "Laboratory",
+   "purpose": "Cancel with a reason"
+  },
+  {
+   "name": "ACT_Lab_Synchronise",
+   "module": "Laboratory",
+   "purpose": "Synchronise by hand"
+  },
+  {
+   "name": "SUB_Lab_Synchronise",
+   "module": "Laboratory",
+   "purpose": "Retries, then results"
+  },
+  {
+   "name": "SUB_Lab_ProcessResult",
+   "module": "Laboratory",
+   "purpose": "One result event"
+  },
+  {
+   "name": "SCE_Lab_AutoSync",
+   "module": "Laboratory",
+   "purpose": "Every 10 minutes"
+  }
+ ],
+ "pages": [
+  {
+   "name": "Sample_Detail",
+   "module": "Laboratory",
+   "purpose": "One sample",
+   "dataContext": "Laboratory.Sample",
+   "sections": [
+    "Data and state",
+    "Result",
+    "Log lines"
+   ],
+   "actions": [
+    "ACT_Sample_HandIn"
+   ],
+   "sourceRef": "sources/SPEC.md §8 SC-08"
+  },
+  {
+   "name": "Sample_Edit",
+   "module": "Laboratory",
+   "purpose": "Take or correct a sample",
+   "dataContext": "SampleForm",
+   "sections": [
+    "Product, test, time"
+   ],
+   "actions": [
+    "ACT_Sample_Save"
+   ],
+   "sourceRef": "sources/SPEC.md §8 SC-08"
+  },
+  {
+   "name": "Sample_Cancel",
+   "module": "Laboratory",
+   "purpose": "Cancel a sample",
+   "dataContext": "SampleForm",
+   "sections": [
+    "Reason"
+   ],
+   "actions": [
+    "ACT_Sample_Cancel"
+   ],
+   "sourceRef": "sources/SPEC.md §8 SC-08"
+  },
+  {
+   "name": "LabLog_Overview",
+   "module": "Laboratory",
+   "purpose": "Laboratory log and synchronisation",
+   "dataContext": "Laboratory.LabLogLine",
+   "sections": [
+    "Synchronise",
+    "Log lines"
+   ],
+   "actions": [
+    "ACT_Lab_Synchronise"
+   ],
+   "sourceRef": "sources/SPEC.md §8 SC-09"
+  }
+ ],
+ "integrations": [
+  {
+   "name": "LabLink",
+   "type": "REST",
+   "realTarget": "POST /samples and GET /results on the base URL of the settings",
+   "apiDoc": "KB_03_Laboratory_Link.md"
+  }
+ ],
+ "openQuestions": [
+  {
+   "id": "Q-08",
+   "question": "A process that stops during a laboratory call leaves an attempt without an outcome. What then?",
+   "status": "ASSUMED",
+   "answer": "The sample can be handed in again after one minute with the same request id, so the laboratory makes nothing twice",
+   "kind": "choice",
+   "consentBy": "auto-mode",
+   "consentAt": "2026-12-26T06:05:00Z"
+  }
+ ],
+ "enumerations": [
+  {
+   "name": "TestType",
+   "module": "Laboratory",
+   "values": [
+    "SALMONELLA",
+    "LISTERIA",
+    "HISTAMINE"
+   ]
+  },
+  {
+   "name": "SampleState",
+   "module": "Laboratory",
+   "values": [
+    "New",
+    "Retry",
+    "Sent",
+    "Failed",
+    "Rejected",
+    "Completed",
+    "Cancelled"
+   ]
+  },
+  {
+   "name": "LabResult",
+   "module": "Laboratory",
+   "values": [
+    "PASS",
+    "FAIL"
+   ]
+  },
+  {
+   "name": "LabCall",
+   "module": "Laboratory",
+   "values": [
+    "HandInSample",
+    "FetchResults"
+   ]
+  },
+  {
+   "name": "LabOutcome",
+   "module": "Laboratory",
+   "values": [
+    "Accepted",
+    "Rejected",
+    "TechnicalFailure",
+    "Processed",
+    "Duplicate",
+    "Ignored"
+   ]
+  }
+ ],
+ "sourceKB": [
+  "KB_01_Domain_and_Roles.md",
+  "KB_02_Rules_and_Processes.md",
+  "KB_03_Laboratory_Link.md"
+ ],
+ "provenance": "documents"
+}

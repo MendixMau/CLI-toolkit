@@ -1,0 +1,466 @@
+{
+ "id": "F008",
+ "title": "Penalties",
+ "modules": [
+  "Penalties"
+ ],
+ "actors": [
+  "Legal officer",
+  "Team lead"
+ ],
+ "useCases": [
+  {
+   "id": "UC-18",
+   "title": "Create and propose a penalty",
+   "actors": [
+    "Legal officer"
+   ],
+   "preconditions": [
+    "An Approved inspection with an Overdue action and no other open penalty"
+   ],
+   "postconditions": [
+    "The penalty is Proposed with a fixed amount"
+   ],
+   "mainFlow": [
+    "1. Legal officer opens an inspection and creates a penalty",
+    "2. Legal officer sets adjustment, reason and motivation",
+    "3. Legal officer proposes it"
+   ],
+   "acceptanceCriteria": [
+    "A penalty can be created only for an Approved inspection with an Overdue action and without a penalty that is not Cancelled; two at the same moment give one",
+    "One Critical and one Major Overdue, size Medium, repeat, 4 working days, no adjustment gives EUR 1,114; with adjustment -10 it gives EUR 1,002",
+    "The amount is never more than EUR 5,000 and the delay factor never more than 1.30",
+    "Only the creator can change, propose, withdraw or cancel; another legal officer can cancel a Draft whose creator has an active conflict",
+    "The adjustment is a whole number from -20 to 20 and needs a reason when it is not 0; proposing needs a motivation and an Overdue action",
+    "A rate changed in the settings counts for later calculations only; a Proposed penalty keeps its amount"
+   ],
+   "screens": [
+    "Penalties.Penalty_Overview",
+    "Penalties.Penalty_Detail",
+    "Penalties.Penalty_Edit"
+   ],
+   "mdlRefs": [
+    "Penalties"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md §7 UC-18"
+  },
+  {
+   "id": "UC-19",
+   "title": "Approve or return a penalty",
+   "actors": [
+    "Legal officer",
+    "Team lead"
+   ],
+   "preconditions": [
+    "Proposed or Awaiting second approval"
+   ],
+   "postconditions": [
+    "The penalty is Approved with due date and amount due, or back in Draft"
+   ],
+   "mainFlow": [
+    "1. Another legal officer gives the first approval or returns it",
+    "2. From the threshold on, a lead gives the second approval or returns it"
+   ],
+   "acceptanceCriteria": [
+    "The first approval is refused to the legal officer who proposed; below the threshold it makes the penalty Approved, at or above it Awaiting second approval",
+    "The second approval is for a lead of the district who did not approve the inspection",
+    "The final approval sets the approval date to today, the due date 30 calendar days later and the amount due to the amount",
+    "Returning and withdrawing need a reason, give Draft and make a first approval lapse"
+   ],
+   "screens": [
+    "Penalties.Penalty_Detail",
+    "Penalties.Penalty_Reason"
+   ],
+   "mdlRefs": [
+    "Penalties"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md §7 UC-19"
+  },
+  {
+   "id": "UC-20",
+   "title": "Settle a penalty",
+   "actors": [
+    "Legal officer"
+   ],
+   "preconditions": [
+    "Approved or Late"
+   ],
+   "postconditions": [
+    "The penalty is Settled with its settlement date"
+   ],
+   "mainFlow": [
+    "1. Legal officer opens the penalty and enters the settlement date"
+   ],
+   "acceptanceCriteria": [
+    "The settlement date is mandatory, not in the future and not before the final approval date",
+    "Settling or cancelling the penalty closes the inspection when all its actions are Verified",
+    "Inspectors never see a penalty; leads see those of the own district"
+   ],
+   "screens": [
+    "Penalties.Penalty_Detail",
+    "Penalties.Penalty_Settle"
+   ],
+   "mdlRefs": [
+    "Penalties"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md §7 UC-20"
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "Penalty",
+   "module": "Penalties",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "PenaltyNumber",
+     "type": "String",
+     "length": 20,
+     "mandatory": true
+    },
+    {
+     "name": "State",
+     "type": "Enumeration",
+     "mandatory": true,
+     "enumeration": "PenaltyState"
+    },
+    {
+     "name": "BaseAmount",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "SizeFactor",
+     "type": "Decimal",
+     "mandatory": true
+    },
+    {
+     "name": "RepeatSurcharge",
+     "type": "Boolean",
+     "mandatory": true
+    },
+    {
+     "name": "WorkingDaysOverdue",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "AdjustmentPercentage",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "AdjustmentReason",
+     "type": "String",
+     "length": 200,
+     "mandatory": false
+    },
+    {
+     "name": "Motivation",
+     "type": "String",
+     "length": 2000,
+     "mandatory": false
+    },
+    {
+     "name": "Amount",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "FinalApprovalDate",
+     "type": "DateTime",
+     "mandatory": false
+    },
+    {
+     "name": "DueDate",
+     "type": "DateTime",
+     "mandatory": false
+    },
+    {
+     "name": "LateSurcharge",
+     "type": "Integer",
+     "mandatory": false
+    },
+    {
+     "name": "AmountDue",
+     "type": "Integer",
+     "mandatory": false
+    },
+    {
+     "name": "LastReturnReason",
+     "type": "String",
+     "length": 2000,
+     "mandatory": false
+    },
+    {
+     "name": "SettledOn",
+     "type": "DateTime",
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "Penalty_Inspection",
+     "target": "Inspections.Inspection",
+     "type": "ManyToOne",
+     "owner": "Penalty"
+    },
+    {
+     "name": "Penalty_Creator",
+     "target": "Core.Profile",
+     "type": "ManyToOne",
+     "owner": "Penalty"
+    },
+    {
+     "name": "Penalty_FirstApprover",
+     "target": "Core.Profile",
+     "type": "ManyToOne",
+     "owner": "Penalty"
+    },
+    {
+     "name": "Penalty_SecondApprover",
+     "target": "Core.Profile",
+     "type": "ManyToOne",
+     "owner": "Penalty"
+    }
+   ],
+   "sourceRef": "SPEC §3.14"
+  }
+ ],
+ "businessRules": [
+  {
+   "id": "BR-35",
+   "rule": "Create and propose: inspection Approved, at least one Overdue action; one penalty that is not Cancelled per inspection",
+   "sourceRef": "sources/SPEC.md BR-35"
+  },
+  {
+   "id": "BR-36",
+   "rule": "Amount = B x F x R x D x A, rounded once to whole EUR, at most 5000",
+   "sourceRef": "sources/SPEC.md BR-36"
+  },
+  {
+   "id": "BR-37",
+   "rule": "First approval by another legal officer; threshold decides on a second approval",
+   "sourceRef": "sources/SPEC.md BR-37"
+  },
+  {
+   "id": "BR-38",
+   "rule": "Second approval by a lead who did not approve the inspection",
+   "sourceRef": "sources/SPEC.md BR-38"
+  },
+  {
+   "id": "BR-39",
+   "rule": "Final approval date today, due date 30 calendar days later, amount due = amount",
+   "sourceRef": "sources/SPEC.md BR-39"
+  }
+ ],
+ "businessInvariants": [
+  {
+   "id": "INV-17",
+   "rule": "One penalty that is not Cancelled per inspection",
+   "kind": "unique",
+   "entity": "Penalties.Penalty",
+   "where": "State != Cancelled",
+   "per": "Penalty_Inspection",
+   "writeActions": [
+    "Penalties.ACT_Penalty_Create"
+   ]
+  },
+  {
+   "id": "INV-18",
+   "rule": "An amount is 0 to 5000 EUR",
+   "kind": "bound",
+   "entity": "Penalties.Penalty",
+   "attribute": "Amount",
+   "min": 0,
+   "max": 5000,
+   "writeActions": [
+    {
+     "action": "Penalties.SUB_Penalty_Calculate",
+     "effect": "set"
+    }
+   ],
+   "decision": "SPEC BR-36: always calculated anew from the overdue actions while in Draft"
+  },
+  {
+   "id": "INV-19",
+   "rule": "Settled and Cancelled penalties never change",
+   "kind": "final-state",
+   "entity": "Penalties.Penalty",
+   "attribute": "State",
+   "finalStates": [
+    "Settled",
+    "Cancelled"
+   ],
+   "writeActions": [
+    "Penalties.ACT_Penalty_Settle",
+    "Penalties.ACT_Penalty_Cancel"
+   ]
+  }
+ ],
+ "microflows": [
+  {
+   "name": "ACT_Penalty_Create",
+   "module": "Penalties",
+   "purpose": "Create"
+  },
+  {
+   "name": "ACT_Penalty_Save",
+   "module": "Penalties",
+   "purpose": "Change a Draft"
+  },
+  {
+   "name": "ACT_Penalty_Propose",
+   "module": "Penalties",
+   "purpose": "Propose"
+  },
+  {
+   "name": "ACT_Penalty_Withdraw",
+   "module": "Penalties",
+   "purpose": "Withdraw"
+  },
+  {
+   "name": "ACT_Penalty_Cancel",
+   "module": "Penalties",
+   "purpose": "Cancel a Draft"
+  },
+  {
+   "name": "ACT_Penalty_FirstApprove",
+   "module": "Penalties",
+   "purpose": "First approval"
+  },
+  {
+   "name": "ACT_Penalty_SecondApprove",
+   "module": "Penalties",
+   "purpose": "Second approval"
+  },
+  {
+   "name": "ACT_Penalty_Return",
+   "module": "Penalties",
+   "purpose": "Return"
+  },
+  {
+   "name": "ACT_Penalty_Settle",
+   "module": "Penalties",
+   "purpose": "Settle"
+  },
+  {
+   "name": "SUB_Penalty_Calculate",
+   "module": "Penalties",
+   "purpose": "BR-36"
+  },
+  {
+   "name": "SUB_Penalty_Rights",
+   "module": "Penalties",
+   "purpose": "What the user may do now"
+  }
+ ],
+ "pages": [
+  {
+   "name": "Penalty_Overview",
+   "module": "Penalties",
+   "purpose": "Penalties",
+   "dataContext": "Penalties.Penalty",
+   "sections": [
+    "Filter on state",
+    "List"
+   ],
+   "actions": [],
+   "sourceRef": "sources/SPEC.md §8 SC-12"
+  },
+  {
+   "name": "Penalty_Detail",
+   "module": "Penalties",
+   "purpose": "One penalty with its calculation",
+   "dataContext": "Penalties.Penalty",
+   "sections": [
+    "State and next step",
+    "Calculation",
+    "People"
+   ],
+   "actions": [
+    "ACT_Penalty_Propose",
+    "ACT_Penalty_FirstApprove",
+    "ACT_Penalty_SecondApprove",
+    "ACT_Penalty_Cancel"
+   ],
+   "sourceRef": "sources/SPEC.md §8 SC-12"
+  },
+  {
+   "name": "Penalty_Edit",
+   "module": "Penalties",
+   "purpose": "Adjustment and motivation",
+   "dataContext": "PenaltyForm",
+   "sections": [
+    "Adjustment",
+    "Motivation"
+   ],
+   "actions": [
+    "ACT_Penalty_Save"
+   ],
+   "sourceRef": "sources/SPEC.md §8 SC-12"
+  },
+  {
+   "name": "Penalty_Reason",
+   "module": "Penalties",
+   "purpose": "Reason for return or withdraw",
+   "dataContext": "PenaltyForm",
+   "sections": [
+    "Reason"
+   ],
+   "actions": [
+    "ACT_Penalty_Return",
+    "ACT_Penalty_Withdraw"
+   ],
+   "sourceRef": "sources/SPEC.md §8 SC-12"
+  },
+  {
+   "name": "Penalty_Settle",
+   "module": "Penalties",
+   "purpose": "Settlement date",
+   "dataContext": "PenaltyForm",
+   "sections": [
+    "Date"
+   ],
+   "actions": [
+    "ACT_Penalty_Settle"
+   ],
+   "sourceRef": "sources/SPEC.md §8 SC-12"
+  }
+ ],
+ "integrations": [],
+ "openQuestions": [
+  {
+   "id": "Q-10",
+   "question": "Can the first approval still be given when the overdue action was verified after the proposal?",
+   "status": "ASSUMED",
+   "answer": "Yes: BR-35 checks at creation and at the proposal only, and the amount is fixed",
+   "kind": "choice",
+   "consentBy": "auto-mode",
+   "consentAt": "2026-12-26T06:05:00Z"
+  }
+ ],
+ "enumerations": [
+  {
+   "name": "PenaltyState",
+   "module": "Penalties",
+   "values": [
+    "Draft",
+    "Proposed",
+    "AwaitingSecondApproval",
+    "Approved",
+    "Late",
+    "Settled",
+    "Cancelled"
+   ]
+  }
+ ],
+ "sourceKB": [
+  "KB_01_Domain_and_Roles.md",
+  "KB_02_Rules_and_Processes.md"
+ ],
+ "provenance": "documents"
+}

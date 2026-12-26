@@ -1,0 +1,674 @@
+{
+ "schema": "process-model/1",
+ "app": "SafePlate",
+ "anchors": "design/question-anchors.json",
+ "lanes": [
+  {
+   "id": "lead",
+   "label": "Team lead",
+   "kind": "role"
+  },
+  {
+   "id": "inspector",
+   "label": "Inspector",
+   "kind": "role"
+  },
+  {
+   "id": "legal",
+   "label": "Legal officer",
+   "kind": "role"
+  },
+  {
+   "id": "contact",
+   "label": "Business contact",
+   "kind": "role"
+  },
+  {
+   "id": "admin",
+   "label": "Administrator",
+   "kind": "role"
+  },
+  {
+   "id": "auditor",
+   "label": "Auditor",
+   "kind": "role"
+  },
+  {
+   "id": "app",
+   "label": "SafePlate",
+   "kind": "system"
+  },
+  {
+   "id": "nightly",
+   "label": "Daily processing",
+   "kind": "scheduled"
+  },
+  {
+   "id": "lab",
+   "label": "Laboratory",
+   "kind": "external"
+  }
+ ],
+ "processes": [
+  {
+   "id": "P1",
+   "title": "Plan and carry out an inspection",
+   "summary": "A lead plans a visit, an inspector answers the checklist, a lead approves the result.",
+   "steps": [
+    {
+     "id": "P1-01",
+     "lane": "lead",
+     "title": "Plan the inspection",
+     "page": "Inspections.Inspection_Plan",
+     "useCases": [
+      "F004:UC-04"
+     ],
+     "actions": [
+      "ACT_Inspection_Plan"
+     ],
+     "status": "Planned",
+     "next": [
+      "P1-02"
+     ]
+    },
+    {
+     "id": "P1-02",
+     "lane": "lead",
+     "title": "Change date or inspector, or cancel",
+     "page": "Inspections.Inspection_Assign",
+     "useCases": [
+      "F004:UC-05"
+     ],
+     "actions": [
+      "ACT_Inspection_Assign",
+      "ACT_Inspection_Reschedule",
+      "ACT_Inspection_Cancel"
+     ],
+     "status": "Planned",
+     "next": [
+      "P1-03"
+     ]
+    },
+    {
+     "id": "P1-03",
+     "lane": "inspector",
+     "title": "Start and answer the checklist",
+     "page": "Inspections.Inspection_Detail",
+     "useCases": [
+      "F005:UC-08"
+     ],
+     "actions": [
+      "ACT_Inspection_Start",
+      "ACT_Answer_Save"
+     ],
+     "status": "In progress",
+     "next": [
+      "P1-04",
+      "P2-01"
+     ]
+    },
+    {
+     "id": "P1-04",
+     "lane": "inspector",
+     "title": "Submit the inspection",
+     "page": "Inspections.Inspection_Detail",
+     "useCases": [
+      "F005:UC-11"
+     ],
+     "actions": [
+      "ACT_Inspection_Submit"
+     ],
+     "status": "Submitted",
+     "next": [
+      "P1-05"
+     ]
+    },
+    {
+     "id": "P1-05",
+     "lane": "app",
+     "title": "Calculate scores and rating",
+     "does": "Checklist score, minus 10.0 per failed sample, gives the rating.",
+     "actions": [
+      "SUB_Inspection_Score"
+     ],
+     "next": [
+      "P1-06"
+     ]
+    },
+    {
+     "id": "P1-06",
+     "lane": "lead",
+     "kind": "decision",
+     "title": "Approve or return?",
+     "page": "Inspections.Inspection_Detail",
+     "useCases": [
+      "F005:UC-12"
+     ],
+     "actions": [
+      "ACT_Inspection_Approve",
+      "ACT_Inspection_Return"
+     ],
+     "next": [
+      {
+       "to": "P1-07",
+       "label": "Approve"
+      },
+      {
+       "to": "P1-03",
+       "label": "Return with a reason"
+      }
+     ]
+    },
+    {
+     "id": "P1-07",
+     "lane": "app",
+     "title": "Set rating, actions and follow-up",
+     "does": "Sets the rating and next due date, makes corrective actions, plans a follow-up after a D or a Critical action.",
+     "status": "Approved",
+     "next": [
+      "P3-01",
+      "P1-08"
+     ]
+    },
+    {
+     "id": "P1-08",
+     "lane": "app",
+     "kind": "end",
+     "title": "Close when nothing is open",
+     "does": "Closes the inspection when all actions are verified and no penalty is open.",
+     "actions": [
+      "SUB_Inspection_CloseIfDone"
+     ],
+     "status": "Closed"
+    }
+   ]
+  },
+  {
+   "id": "P2",
+   "title": "Take a sample and get the laboratory result",
+   "summary": "A sample goes to the laboratory; the result counts in the score.",
+   "steps": [
+    {
+     "id": "P2-01",
+     "lane": "inspector",
+     "title": "Take a sample",
+     "page": "Laboratory.Sample_Edit",
+     "useCases": [
+      "F006:UC-09"
+     ],
+     "actions": [
+      "ACT_Sample_Save"
+     ],
+     "status": "New",
+     "next": [
+      "P2-02"
+     ]
+    },
+    {
+     "id": "P2-02",
+     "lane": "inspector",
+     "title": "Hand it in",
+     "page": "Laboratory.Sample_Detail",
+     "useCases": [
+      "F006:UC-09"
+     ],
+     "actions": [
+      "ACT_Sample_HandIn"
+     ],
+     "next": [
+      "P2-03"
+     ]
+    },
+    {
+     "id": "P2-03",
+     "lane": "lab",
+     "kind": "decision",
+     "title": "What does the laboratory answer?",
+     "next": [
+      {
+       "to": "P2-05",
+       "label": "Accepted"
+      },
+      {
+       "to": "P2-04",
+       "label": "No answer"
+      },
+      {
+       "to": "P2-01",
+       "label": "Rejected: correct it"
+      }
+     ]
+    },
+    {
+     "id": "P2-04",
+     "lane": "inspector",
+     "title": "Synchronise with the laboratory",
+     "page": "Laboratory.LabLog_Overview",
+     "useCases": [
+      "F006:UC-10"
+     ],
+     "actions": [
+      "ACT_Lab_Synchronise"
+     ],
+     "status": "Retry",
+     "next": [
+      "P2-05"
+     ]
+    },
+    {
+     "id": "P2-05",
+     "lane": "app",
+     "title": "Record the result",
+     "does": "The first result completes the sample; a second one changes nothing.",
+     "actions": [
+      "SUB_Lab_ProcessResult"
+     ],
+     "status": "Completed",
+     "next": [
+      "P1-05"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "P3",
+   "title": "Carry out corrective actions",
+   "summary": "The business repairs what was wrong; an inspector or lead verifies it.",
+   "steps": [
+    {
+     "id": "P3-01",
+     "lane": "contact",
+     "title": "See results and open actions",
+     "page": "Inspections.MyEstablishments",
+     "useCases": [
+      "F007:UC-13"
+     ],
+     "next": [
+      "P3-02",
+      "P3-05"
+     ]
+    },
+    {
+     "id": "P3-02",
+     "lane": "contact",
+     "title": "Report an action as done",
+     "page": "Inspections.Action_Report",
+     "useCases": [
+      "F007:UC-14"
+     ],
+     "actions": [
+      "ACT_Action_Report"
+     ],
+     "status": "Reported",
+     "next": [
+      "P3-03"
+     ]
+    },
+    {
+     "id": "P3-03",
+     "lane": "inspector",
+     "kind": "decision",
+     "title": "Verify or reject?",
+     "page": "Inspections.Action_Detail",
+     "useCases": [
+      "F007:UC-15"
+     ],
+     "actions": [
+      "ACT_Action_Verify",
+      "ACT_Action_Reject"
+     ],
+     "next": [
+      {
+       "to": "P1-08",
+       "label": "Verify"
+      },
+      {
+       "to": "P3-02",
+       "label": "Reject with a reason"
+      }
+     ]
+    },
+    {
+     "id": "P3-05",
+     "lane": "contact",
+     "title": "Ask for more time",
+     "page": "Inspections.Extension_New",
+     "useCases": [
+      "F007:UC-16"
+     ],
+     "actions": [
+      "ACT_Extension_Request"
+     ],
+     "next": [
+      "P3-06"
+     ]
+    },
+    {
+     "id": "P3-06",
+     "lane": "lead",
+     "kind": "decision",
+     "title": "Grant or refuse?",
+     "page": "Inspections.Action_Detail",
+     "useCases": [
+      "F007:UC-17"
+     ],
+     "actions": [
+      "ACT_Extension_Grant",
+      "ACT_Extension_Refuse"
+     ],
+     "next": [
+      {
+       "to": "P3-02",
+       "label": "Grant: new deadline"
+      },
+      {
+       "to": "P3-07",
+       "label": "Refuse or let lapse"
+      }
+     ]
+    },
+    {
+     "id": "P3-07",
+     "lane": "nightly",
+     "title": "Mark late actions overdue",
+     "does": "Open actions past the deadline become Overdue and their pending request lapses.",
+     "actions": [
+      "SUB_DailyRun"
+     ],
+     "status": "Overdue",
+     "next": [
+      "P4-01"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "P4",
+   "title": "Impose a penalty",
+   "summary": "A legal officer proposes a penalty for overdue actions; others approve it.",
+   "steps": [
+    {
+     "id": "P4-01",
+     "lane": "legal",
+     "title": "Create and propose the penalty",
+     "page": "Penalties.Penalty_Edit",
+     "useCases": [
+      "F008:UC-18"
+     ],
+     "actions": [
+      "ACT_Penalty_Create",
+      "ACT_Penalty_Save",
+      "ACT_Penalty_Propose"
+     ],
+     "status": "Draft, then Proposed",
+     "next": [
+      "P4-02"
+     ]
+    },
+    {
+     "id": "P4-02",
+     "lane": "legal",
+     "kind": "decision",
+     "title": "Another legal officer: approve?",
+     "page": "Penalties.Penalty_Detail",
+     "useCases": [
+      "F008:UC-19"
+     ],
+     "actions": [
+      "ACT_Penalty_FirstApprove",
+      "ACT_Penalty_Return"
+     ],
+     "next": [
+      {
+       "to": "P4-04",
+       "label": "Approve, below the threshold"
+      },
+      {
+       "to": "P4-03",
+       "label": "Approve, from the threshold on"
+      },
+      {
+       "to": "P4-01",
+       "label": "Return"
+      }
+     ]
+    },
+    {
+     "id": "P4-03",
+     "lane": "lead",
+     "kind": "decision",
+     "title": "Second approval?",
+     "page": "Penalties.Penalty_Detail",
+     "useCases": [
+      "F008:UC-19"
+     ],
+     "actions": [
+      "ACT_Penalty_SecondApprove",
+      "ACT_Penalty_Return"
+     ],
+     "next": [
+      {
+       "to": "P4-04",
+       "label": "Approve"
+      },
+      {
+       "to": "P4-01",
+       "label": "Return"
+      }
+     ]
+    },
+    {
+     "id": "P4-04",
+     "lane": "legal",
+     "title": "Settle the penalty",
+     "page": "Penalties.Penalty_Settle",
+     "useCases": [
+      "F008:UC-20"
+     ],
+     "actions": [
+      "ACT_Penalty_Settle"
+     ],
+     "status": "Settled",
+     "next": [
+      "P1-08"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "P5",
+   "title": "Declare and end a conflict of interest",
+   "summary": "A user steps away from an establishment; only an administrator can end it.",
+   "steps": [
+    {
+     "id": "P5-01",
+     "lane": "inspector",
+     "title": "Declare a conflict",
+     "page": "Establishments.Conflict_New",
+     "useCases": [
+      "F002:UC-06"
+     ],
+     "actions": [
+      "ACT_Conflict_Save"
+     ],
+     "next": [
+      "P5-02"
+     ]
+    },
+    {
+     "id": "P5-02",
+     "lane": "app",
+     "title": "Hide the establishment's records",
+     "does": "Takes Planned inspections away from the user and hides inspections, samples, actions and penalties.",
+     "next": [
+      "P5-03"
+     ]
+    },
+    {
+     "id": "P5-03",
+     "lane": "admin",
+     "title": "End the conflict",
+     "page": "Establishments.Conflict_End",
+     "useCases": [
+      "F002:UC-07"
+     ],
+     "actions": [
+      "ACT_Conflict_End"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "P6",
+   "title": "Keep the basis up to date",
+   "summary": "Establishments, contacts, checklists, holidays and settings.",
+   "steps": [
+    {
+     "id": "P6-01",
+     "lane": "lead",
+     "title": "Add or change an establishment",
+     "page": "Establishments.Establishment_Edit",
+     "useCases": [
+      "F002:UC-02"
+     ],
+     "actions": [
+      "ACT_Establishment_Save"
+     ],
+     "next": [
+      "P6-02"
+     ]
+    },
+    {
+     "id": "P6-02",
+     "lane": "admin",
+     "title": "Link its business contacts",
+     "page": "Establishments.Establishment_Detail",
+     "useCases": [
+      "F002:UC-03"
+     ],
+     "actions": [
+      "ACT_ContactLink_Save",
+      "ACT_ContactLink_Remove"
+     ],
+     "next": [
+      "P1-01"
+     ]
+    },
+    {
+     "id": "P6-03",
+     "lane": "admin",
+     "title": "Prepare a checklist version",
+     "page": "Checklists.Checklist_Detail",
+     "useCases": [
+      "F003:UC-21"
+     ],
+     "actions": [
+      "ACT_Draft_Start",
+      "ACT_Question_Save"
+     ],
+     "status": "Draft",
+     "next": [
+      "P6-04"
+     ]
+    },
+    {
+     "id": "P6-04",
+     "lane": "admin",
+     "title": "Another administrator activates it",
+     "page": "Checklists.Checklist_Detail",
+     "useCases": [
+      "F003:UC-21"
+     ],
+     "actions": [
+      "ACT_Version_Activate"
+     ],
+     "status": "Active"
+    },
+    {
+     "id": "P6-05",
+     "lane": "admin",
+     "title": "Manage holidays and settings",
+     "page": "Core.Administration",
+     "useCases": [
+      "F001:UC-22"
+     ],
+     "actions": [
+      "ACT_Holiday_Save",
+      "ACT_Settings_Save"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "P7",
+   "title": "Daily processing and oversight",
+   "summary": "The app moves deadlines every night; leads and auditors follow the figures.",
+   "steps": [
+    {
+     "id": "P7-01",
+     "lane": "admin",
+     "title": "Run daily processing by hand",
+     "page": "Oversight.DailyRun",
+     "useCases": [
+      "F009:UC-23"
+     ],
+     "actions": [
+      "ACT_DailyRun"
+     ],
+     "next": [
+      "P7-02"
+     ]
+    },
+    {
+     "id": "P7-02",
+     "lane": "nightly",
+     "title": "Process deadlines and plan ahead",
+     "does": "Overdue actions, late penalties, and routine inspections due within 14 days.",
+     "actions": [
+      "SUB_DailyRun"
+     ],
+     "next": [
+      "P7-03"
+     ]
+    },
+    {
+     "id": "P7-03",
+     "lane": "auditor",
+     "title": "Read the dashboard",
+     "page": "Oversight.Dashboard",
+     "useCases": [
+      "F009:UC-01"
+     ],
+     "next": [
+      "P7-04"
+     ]
+    },
+    {
+     "id": "P7-04",
+     "lane": "auditor",
+     "title": "Export inspections as CSV",
+     "page": "Oversight.Export",
+     "useCases": [
+      "F009:UC-25"
+     ],
+     "actions": [
+      "ACT_Export"
+     ],
+     "next": [
+      "P7-05"
+     ]
+    },
+    {
+     "id": "P7-05",
+     "lane": "auditor",
+     "title": "Read the audit trail",
+     "page": "Core.AuditTrail",
+     "useCases": [
+      "F001:UC-24"
+     ]
+    }
+   ]
+  }
+ ],
+ "standalone": []
+}

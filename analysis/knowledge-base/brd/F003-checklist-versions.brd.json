@@ -1,0 +1,263 @@
+{
+ "id": "F003",
+ "title": "Checklist versions",
+ "modules": [
+  "Checklists"
+ ],
+ "actors": [
+  "Administrator"
+ ],
+ "useCases": [
+  {
+   "id": "UC-21",
+   "title": "Prepare and activate a checklist version",
+   "actors": [
+    "Administrator"
+   ],
+   "preconditions": [
+    "Signed in as administrator"
+   ],
+   "postconditions": [
+    "The new version is Active and the previous one Retired"
+   ],
+   "mainFlow": [
+    "1. Administrator starts a Draft from the Active version",
+    "2. Administrator adds, changes or removes questions",
+    "3. Another administrator activates the Draft"
+   ],
+   "acceptanceCriteria": [
+    "Starting a Draft copies the questions of the Active version under the next version number and is not possible while a Draft exists",
+    "Only a Draft can be changed; Active and Retired versions can be read only",
+    "A question needs a code that is unique in the version, a text, a severity and whole points from 1 to 25",
+    "The administrator who last changed the Draft (or made it, if nobody changed it since) cannot activate it; another administrator can",
+    "A Draft without questions cannot be activated",
+    "Activating makes the previous Active version Retired, and an inspection started earlier keeps its own version",
+    "Each added, changed or removed question writes one Draft changed line; Draft made and Activated write one line each",
+    "Saving a question that somebody else changed since the form was opened is refused with a message"
+   ],
+   "screens": [
+    "Checklists.Checklist_Overview",
+    "Checklists.Checklist_Detail",
+    "Checklists.Question_Edit"
+   ],
+   "mdlRefs": [
+    "Checklists"
+   ],
+   "status": "doc-confirmed",
+   "sourceRef": "sources/SPEC.md §7 UC-21"
+  }
+ ],
+ "domainEntities": [
+  {
+   "name": "ChecklistVersion",
+   "module": "Checklists",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "VersionNumber",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "State",
+     "type": "Enumeration",
+     "mandatory": true,
+     "enumeration": "VersionState"
+    },
+    {
+     "name": "ActivatedOn",
+     "type": "DateTime",
+     "mandatory": false
+    }
+   ],
+   "associations": [
+    {
+     "name": "ChecklistVersion_LastEditedBy",
+     "target": "Core.Profile",
+     "type": "ManyToOne",
+     "owner": "ChecklistVersion"
+    },
+    {
+     "name": "ChecklistVersion_ActivatedBy",
+     "target": "Core.Profile",
+     "type": "ManyToOne",
+     "owner": "ChecklistVersion"
+    }
+   ],
+   "sourceRef": "SPEC §3.6"
+  },
+  {
+   "name": "Question",
+   "module": "Checklists",
+   "persistent": true,
+   "attributes": [
+    {
+     "name": "Code",
+     "type": "String",
+     "length": 20,
+     "mandatory": true
+    },
+    {
+     "name": "QuestionText",
+     "type": "String",
+     "length": 200,
+     "mandatory": true
+    },
+    {
+     "name": "Severity",
+     "type": "Enumeration",
+     "mandatory": true,
+     "enumeration": "Severity"
+    },
+    {
+     "name": "Points",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "SortOrder",
+     "type": "Integer",
+     "mandatory": true
+    },
+    {
+     "name": "Revision",
+     "type": "Integer",
+     "mandatory": true
+    }
+   ],
+   "associations": [
+    {
+     "name": "Question_ChecklistVersion",
+     "target": "ChecklistVersion",
+     "type": "ManyToOne",
+     "owner": "Question"
+    }
+   ],
+   "sourceRef": "SPEC §3.7"
+  }
+ ],
+ "businessRules": [
+  {
+   "id": "BR-19",
+   "rule": "At most one Draft and exactly one Active version; four-eyes activation; only a Draft changes; started inspections keep their version",
+   "sourceRef": "sources/SPEC.md BR-19"
+  }
+ ],
+ "businessInvariants": [
+  {
+   "id": "INV-06",
+   "rule": "At most one Draft version",
+   "kind": "unique",
+   "entity": "Checklists.ChecklistVersion",
+   "where": "State = Draft",
+   "per": "app",
+   "writeActions": [
+    "Checklists.ACT_Draft_Start"
+   ]
+  },
+  {
+   "id": "INV-07",
+   "rule": "Exactly one Active version",
+   "kind": "unique",
+   "entity": "Checklists.ChecklistVersion",
+   "where": "State = Active",
+   "per": "app",
+   "writeActions": [
+    "Checklists.ACT_Version_Activate"
+   ]
+  }
+ ],
+ "microflows": [
+  {
+   "name": "ACT_Draft_Start",
+   "module": "Checklists",
+   "purpose": "Copy the Active version to a Draft"
+  },
+  {
+   "name": "ACT_Question_Save",
+   "module": "Checklists",
+   "purpose": "Add or change a question"
+  },
+  {
+   "name": "ACT_Question_Remove",
+   "module": "Checklists",
+   "purpose": "Remove a question"
+  },
+  {
+   "name": "ACT_Version_Activate",
+   "module": "Checklists",
+   "purpose": "Activate the Draft"
+  }
+ ],
+ "pages": [
+  {
+   "name": "Checklist_Overview",
+   "module": "Checklists",
+   "purpose": "List of versions",
+   "dataContext": "Checklists.ChecklistVersion",
+   "sections": [
+    "Versions"
+   ],
+   "actions": [
+    "ACT_Draft_Start"
+   ],
+   "sourceRef": "sources/SPEC.md §8 SC-13"
+  },
+  {
+   "name": "Checklist_Detail",
+   "module": "Checklists",
+   "purpose": "Questions of a version",
+   "dataContext": "Checklists.ChecklistVersion",
+   "sections": [
+    "Version data",
+    "Questions"
+   ],
+   "actions": [
+    "ACT_Version_Activate",
+    "ACT_Question_Remove"
+   ],
+   "sourceRef": "sources/SPEC.md §8 SC-13"
+  },
+  {
+   "name": "Question_Edit",
+   "module": "Checklists",
+   "purpose": "Add or change a question",
+   "dataContext": "QuestionForm",
+   "sections": [
+    "Question"
+   ],
+   "actions": [
+    "ACT_Question_Save"
+   ],
+   "sourceRef": "sources/SPEC.md §8 SC-13"
+  }
+ ],
+ "integrations": [],
+ "openQuestions": [
+  {
+   "id": "Q-05",
+   "question": "Where does a new question go in the order?",
+   "status": "ASSUMED",
+   "answer": "At the end; the administrator can type another order number",
+   "kind": "choice",
+   "consentBy": "auto-mode",
+   "consentAt": "2026-12-26T06:05:00Z"
+  }
+ ],
+ "enumerations": [
+  {
+   "name": "VersionState",
+   "module": "Checklists",
+   "values": [
+    "Draft",
+    "Active",
+    "Retired"
+   ]
+  }
+ ],
+ "sourceKB": [
+  "KB_01_Domain_and_Roles.md",
+  "KB_02_Rules_and_Processes.md"
+ ],
+ "provenance": "documents"
+}
