@@ -40,3 +40,9 @@ time	row	gate	result	seconds
 2026-12-26 00:48:50	release	build	PASS	74
 2026-12-26 00:48:53	release	release-strip	PASS	0
 2026-12-26 00:49:15	release	package-start	PASS	22
+2026-12-26 01:21:46	f18-wording	check	PASS	5
+2026-12-26 01:22:15	f18-wording	check	PASS	3
+2026-12-26 01:43:57	layout	check	PASS	3
+2026-12-26 01:45:10	release	build	PASS	71
+2026-12-26 01:45:13	release	release-strip	PASS	0
+2026-12-26 01:45:38	release	package-start	PASS	25

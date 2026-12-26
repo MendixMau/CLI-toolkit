@@ -1,0 +1,1476 @@
+{
+ "freeze": "d3fa307",
+ "wireframes": "design/wireframes",
+ "tiles": [
+  {
+   "page": "Core.Administration",
+   "role": "admin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Core.Administration-admin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Core.Administration",
+   "role": "admin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Core.Administration-admin-p2.jpg",
+   "size": [
+    1564,
+    752
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Core.AuditTrail_Overview",
+   "role": "auditor",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Core.AuditTrail_Overview-auditor-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Core.AuditTrail_Overview",
+   "role": "auditor",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Core.AuditTrail_Overview-auditor-p2.jpg",
+   "size": [
+    1564,
+    479
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Core.AuditTrail_Overview",
+   "role": "admin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Core.AuditTrail_Overview-admin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Core.AuditTrail_Overview",
+   "role": "admin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Core.AuditTrail_Overview-admin-p2.jpg",
+   "size": [
+    1564,
+    479
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Core.ContactLink_Add",
+   "role": "admin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 1,
+   "file": "Core.ContactLink_Add-admin.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Core.Establishment_Edit",
+   "role": "lead",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Core.Establishment_Edit-lead-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Core.Establishment_Edit",
+   "role": "lead",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Core.Establishment_Edit-lead-p2.jpg",
+   "size": [
+    1564,
+    168
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Core.Holiday_Add",
+   "role": "admin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 1,
+   "file": "Core.Holiday_Add-admin.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Core.Settings_View",
+   "role": "auditor",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Core.Settings_View-auditor-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Core.Settings_View",
+   "role": "auditor",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Core.Settings_View-auditor-p2.jpg",
+   "size": [
+    1564,
+    624
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Action_Contact",
+   "role": "contact",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Inspections.Action_Contact-contact-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Action_Contact",
+   "role": "contact",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Inspections.Action_Contact-contact-p2.jpg",
+   "size": [
+    1564,
+    729
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Action_Detail",
+   "role": "inspector",
+   "sameAs": [
+    "lead",
+    "legal",
+    "auditor"
+   ],
+   "part": 1,
+   "parts": 2,
+   "file": "Inspections.Action_Detail-inspector-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Action_Detail",
+   "role": "inspector",
+   "sameAs": [
+    "lead",
+    "legal",
+    "auditor"
+   ],
+   "part": 2,
+   "parts": 2,
+   "file": "Inspections.Action_Detail-inspector-p2.jpg",
+   "size": [
+    1564,
+    983
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Action_Overview",
+   "role": "inspector",
+   "sameAs": [
+    "lead"
+   ],
+   "part": 1,
+   "parts": 2,
+   "file": "Inspections.Action_Overview-inspector-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Action_Overview",
+   "role": "inspector",
+   "sameAs": [
+    "lead"
+   ],
+   "part": 2,
+   "parts": 2,
+   "file": "Inspections.Action_Overview-inspector-p2.jpg",
+   "size": [
+    1564,
+    420
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Action_Overview",
+   "role": "legal",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Inspections.Action_Overview-legal-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Action_Overview",
+   "role": "legal",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Inspections.Action_Overview-legal-p2.jpg",
+   "size": [
+    1564,
+    811
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Action_Overview",
+   "role": "contact",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Inspections.Action_Overview-contact-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Action_Overview",
+   "role": "contact",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Inspections.Action_Overview-contact-p2.jpg",
+   "size": [
+    1564,
+    811
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Action_Overview",
+   "role": "auditor",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Inspections.Action_Overview-auditor-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Action_Overview",
+   "role": "auditor",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Inspections.Action_Overview-auditor-p2.jpg",
+   "size": [
+    1564,
+    811
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Checklist_Detail",
+   "role": "admin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Inspections.Checklist_Detail-admin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Checklist_Detail",
+   "role": "admin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Inspections.Checklist_Detail-admin-p2.jpg",
+   "size": [
+    1564,
+    861
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Checklist_Detail",
+   "role": "auditor",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Inspections.Checklist_Detail-auditor-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Checklist_Detail",
+   "role": "auditor",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Inspections.Checklist_Detail-auditor-p2.jpg",
+   "size": [
+    1564,
+    861
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Checklist_Overview",
+   "role": "auditor",
+   "sameAs": [
+    "admin"
+   ],
+   "part": 1,
+   "parts": 2,
+   "file": "Inspections.Checklist_Overview-auditor-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Checklist_Overview",
+   "role": "auditor",
+   "sameAs": [
+    "admin"
+   ],
+   "part": 2,
+   "parts": 2,
+   "file": "Inspections.Checklist_Overview-auditor-p2.jpg",
+   "size": [
+    1564,
+    364
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Conflict_Declare",
+   "role": "inspector",
+   "sameAs": [
+    "lead",
+    "legal"
+   ],
+   "part": 1,
+   "parts": 1,
+   "file": "Inspections.Conflict_Declare-inspector.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Conflict_Overview",
+   "role": "inspector",
+   "sameAs": [
+    "lead",
+    "legal",
+    "auditor",
+    "admin"
+   ],
+   "part": 1,
+   "parts": 2,
+   "file": "Inspections.Conflict_Overview-inspector-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Conflict_Overview",
+   "role": "inspector",
+   "sameAs": [
+    "lead",
+    "legal",
+    "auditor",
+    "admin"
+   ],
+   "part": 2,
+   "parts": 2,
+   "file": "Inspections.Conflict_Overview-inspector-p2.jpg",
+   "size": [
+    1564,
+    381
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Establishment_Detail",
+   "role": "inspector",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Inspections.Establishment_Detail-inspector-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Establishment_Detail",
+   "role": "inspector",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Inspections.Establishment_Detail-inspector-p2.jpg",
+   "size": [
+    1564,
+    988
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Establishment_Detail",
+   "role": "lead",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Inspections.Establishment_Detail-lead-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Establishment_Detail",
+   "role": "lead",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Inspections.Establishment_Detail-lead-p2.jpg",
+   "size": [
+    1564,
+    988
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Establishment_Detail",
+   "role": "legal",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Inspections.Establishment_Detail-legal-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Establishment_Detail",
+   "role": "legal",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Inspections.Establishment_Detail-legal-p2.jpg",
+   "size": [
+    1564,
+    988
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Establishment_Detail",
+   "role": "admin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Inspections.Establishment_Detail-admin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Establishment_Detail",
+   "role": "admin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Inspections.Establishment_Detail-admin-p2.jpg",
+   "size": [
+    1564,
+    988
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Establishment_Detail",
+   "role": "auditor",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Inspections.Establishment_Detail-auditor-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Establishment_Detail",
+   "role": "auditor",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Inspections.Establishment_Detail-auditor-p2.jpg",
+   "size": [
+    1564,
+    988
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Establishment_Overview",
+   "role": "inspector",
+   "sameAs": [
+    "lead"
+   ],
+   "part": 1,
+   "parts": 2,
+   "file": "Inspections.Establishment_Overview-inspector-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Establishment_Overview",
+   "role": "inspector",
+   "sameAs": [
+    "lead"
+   ],
+   "part": 2,
+   "parts": 2,
+   "file": "Inspections.Establishment_Overview-inspector-p2.jpg",
+   "size": [
+    1564,
+    521
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Establishment_Overview",
+   "role": "legal",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Inspections.Establishment_Overview-legal-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Establishment_Overview",
+   "role": "legal",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Inspections.Establishment_Overview-legal-p2.jpg",
+   "size": [
+    1564,
+    690
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Establishment_Overview",
+   "role": "auditor",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Inspections.Establishment_Overview-auditor-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Establishment_Overview",
+   "role": "auditor",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Inspections.Establishment_Overview-auditor-p2.jpg",
+   "size": [
+    1564,
+    690
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Establishment_Overview",
+   "role": "admin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Inspections.Establishment_Overview-admin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Establishment_Overview",
+   "role": "admin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Inspections.Establishment_Overview-admin-p2.jpg",
+   "size": [
+    1564,
+    690
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Extension_Request",
+   "role": "contact",
+   "sameAs": [],
+   "part": 1,
+   "parts": 1,
+   "file": "Inspections.Extension_Request-contact.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Inspection_Assign",
+   "role": "lead",
+   "sameAs": [],
+   "part": 1,
+   "parts": 1,
+   "file": "Inspections.Inspection_Assign-lead.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Inspection_Detail",
+   "role": "inspector",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Inspections.Inspection_Detail-inspector-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Inspection_Detail",
+   "role": "inspector",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Inspections.Inspection_Detail-inspector-p2.jpg",
+   "size": [
+    1564,
+    1114
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Inspection_Detail",
+   "role": "lead",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Inspections.Inspection_Detail-lead-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Inspection_Detail",
+   "role": "lead",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Inspections.Inspection_Detail-lead-p2.jpg",
+   "size": [
+    1564,
+    1114
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Inspection_Detail",
+   "role": "legal",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Inspections.Inspection_Detail-legal-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Inspection_Detail",
+   "role": "legal",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Inspections.Inspection_Detail-legal-p2.jpg",
+   "size": [
+    1564,
+    1114
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Inspection_Detail",
+   "role": "auditor",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Inspections.Inspection_Detail-auditor-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Inspection_Detail",
+   "role": "auditor",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Inspections.Inspection_Detail-auditor-p2.jpg",
+   "size": [
+    1564,
+    1114
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Inspection_Overview",
+   "role": "inspector",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Inspections.Inspection_Overview-inspector-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Inspection_Overview",
+   "role": "inspector",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Inspections.Inspection_Overview-inspector-p2.jpg",
+   "size": [
+    1564,
+    626
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Inspection_Overview",
+   "role": "lead",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Inspections.Inspection_Overview-lead-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Inspection_Overview",
+   "role": "lead",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Inspections.Inspection_Overview-lead-p2.jpg",
+   "size": [
+    1564,
+    665
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Inspection_Overview",
+   "role": "legal",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Inspections.Inspection_Overview-legal-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Inspection_Overview",
+   "role": "legal",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Inspections.Inspection_Overview-legal-p2.jpg",
+   "size": [
+    1564,
+    809
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Inspection_Overview",
+   "role": "auditor",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Inspections.Inspection_Overview-auditor-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Inspection_Overview",
+   "role": "auditor",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Inspections.Inspection_Overview-auditor-p2.jpg",
+   "size": [
+    1564,
+    837
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Inspection_Plan",
+   "role": "lead",
+   "sameAs": [],
+   "part": 1,
+   "parts": 1,
+   "file": "Inspections.Inspection_Plan-lead.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Inspection_Reschedule",
+   "role": "lead",
+   "sameAs": [],
+   "part": 1,
+   "parts": 1,
+   "file": "Inspections.Inspection_Reschedule-lead.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Inspection_Result",
+   "role": "contact",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Inspections.Inspection_Result-contact-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Inspection_Result",
+   "role": "contact",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Inspections.Inspection_Result-contact-p2.jpg",
+   "size": [
+    1564,
+    781
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.LabLog_Overview",
+   "role": "auditor",
+   "sameAs": [
+    "admin"
+   ],
+   "part": 1,
+   "parts": 2,
+   "file": "Inspections.LabLog_Overview-auditor-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.LabLog_Overview",
+   "role": "auditor",
+   "sameAs": [
+    "admin"
+   ],
+   "part": 2,
+   "parts": 2,
+   "file": "Inspections.LabLog_Overview-auditor-p2.jpg",
+   "size": [
+    1564,
+    492
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Penalty_Contact",
+   "role": "contact",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Inspections.Penalty_Contact-contact-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Penalty_Contact",
+   "role": "contact",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Inspections.Penalty_Contact-contact-p2.jpg",
+   "size": [
+    1564,
+    550
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Penalty_Detail",
+   "role": "lead",
+   "sameAs": [
+    "auditor"
+   ],
+   "part": 1,
+   "parts": 2,
+   "file": "Inspections.Penalty_Detail-lead-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Penalty_Detail",
+   "role": "lead",
+   "sameAs": [
+    "auditor"
+   ],
+   "part": 2,
+   "parts": 2,
+   "file": "Inspections.Penalty_Detail-lead-p2.jpg",
+   "size": [
+    1564,
+    1136
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Penalty_Detail",
+   "role": "legal",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Inspections.Penalty_Detail-legal-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Penalty_Detail",
+   "role": "legal",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Inspections.Penalty_Detail-legal-p2.jpg",
+   "size": [
+    1564,
+    1136
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Penalty_Edit",
+   "role": "legal",
+   "sameAs": [],
+   "part": 1,
+   "parts": 1,
+   "file": "Inspections.Penalty_Edit-legal.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Penalty_Overview",
+   "role": "lead",
+   "sameAs": [
+    "legal",
+    "auditor"
+   ],
+   "part": 1,
+   "parts": 2,
+   "file": "Inspections.Penalty_Overview-lead-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Penalty_Overview",
+   "role": "lead",
+   "sameAs": [
+    "legal",
+    "auditor"
+   ],
+   "part": 2,
+   "parts": 2,
+   "file": "Inspections.Penalty_Overview-lead-p2.jpg",
+   "size": [
+    1564,
+    364
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Penalty_Settle",
+   "role": "legal",
+   "sameAs": [],
+   "part": 1,
+   "parts": 1,
+   "file": "Inspections.Penalty_Settle-legal.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Question_Edit",
+   "role": "admin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 1,
+   "file": "Inspections.Question_Edit-admin.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Reason_Dialog",
+   "role": "lead",
+   "sameAs": [],
+   "part": 1,
+   "parts": 1,
+   "file": "Inspections.Reason_Dialog-lead.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Sample_Detail",
+   "role": "lead",
+   "sameAs": [
+    "inspector"
+   ],
+   "part": 1,
+   "parts": 2,
+   "file": "Inspections.Sample_Detail-lead-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Sample_Detail",
+   "role": "lead",
+   "sameAs": [
+    "inspector"
+   ],
+   "part": 2,
+   "parts": 2,
+   "file": "Inspections.Sample_Detail-lead-p2.jpg",
+   "size": [
+    1564,
+    1067
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Sample_Detail",
+   "role": "auditor",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Inspections.Sample_Detail-auditor-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Sample_Detail",
+   "role": "auditor",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Inspections.Sample_Detail-auditor-p2.jpg",
+   "size": [
+    1564,
+    1067
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Inspections.Sample_Edit",
+   "role": "inspector",
+   "sameAs": [],
+   "part": 1,
+   "parts": 1,
+   "file": "Inspections.Sample_Edit-inspector.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Oversight.DailyProcessing",
+   "role": "admin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Oversight.DailyProcessing-admin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Oversight.DailyProcessing",
+   "role": "admin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Oversight.DailyProcessing-admin-p2.jpg",
+   "size": [
+    1564,
+    621
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Oversight.Dashboard",
+   "role": "lead",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Oversight.Dashboard-lead-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Oversight.Dashboard",
+   "role": "lead",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Oversight.Dashboard-lead-p2.jpg",
+   "size": [
+    1564,
+    899
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Oversight.Dashboard",
+   "role": "auditor",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Oversight.Dashboard-auditor-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Oversight.Dashboard",
+   "role": "auditor",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Oversight.Dashboard-auditor-p2.jpg",
+   "size": [
+    1564,
+    899
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Oversight.Home_Admin",
+   "role": "admin",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Oversight.Home_Admin-admin-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Oversight.Home_Admin",
+   "role": "admin",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Oversight.Home_Admin-admin-p2.jpg",
+   "size": [
+    1564,
+    610
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Oversight.Home_Inspector",
+   "role": "inspector",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Oversight.Home_Inspector-inspector-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Oversight.Home_Inspector",
+   "role": "inspector",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Oversight.Home_Inspector-inspector-p2.jpg",
+   "size": [
+    1564,
+    379
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Oversight.Home_Lead",
+   "role": "lead",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Oversight.Home_Lead-lead-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Oversight.Home_Lead",
+   "role": "lead",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Oversight.Home_Lead-lead-p2.jpg",
+   "size": [
+    1564,
+    721
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Oversight.Home_Legal",
+   "role": "legal",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Oversight.Home_Legal-legal-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Oversight.Home_Legal",
+   "role": "legal",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Oversight.Home_Legal-legal-p2.jpg",
+   "size": [
+    1564,
+    381
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Oversight.Inspections_Export",
+   "role": "lead",
+   "sameAs": [
+    "auditor"
+   ],
+   "part": 1,
+   "parts": 1,
+   "file": "Oversight.Inspections_Export-lead.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Oversight.MyEstablishments",
+   "role": "contact",
+   "sameAs": [],
+   "part": 1,
+   "parts": 2,
+   "file": "Oversight.MyEstablishments-contact-p1.jpg",
+   "size": [
+    1564,
+    1200
+   ],
+   "wireframe": true
+  },
+  {
+   "page": "Oversight.MyEstablishments",
+   "role": "contact",
+   "sameAs": [],
+   "part": 2,
+   "parts": 2,
+   "file": "Oversight.MyEstablishments-contact-p2.jpg",
+   "size": [
+    1564,
+    1140
+   ],
+   "wireframe": true
+  }
+ ]
+}

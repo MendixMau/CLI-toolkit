@@ -28,3 +28,5 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-26T00:25:58Z	independent tester A	A mandatory text of invisible spaces was accepted	minor	aaf92b7
 2026-12-26T00:47:36Z	final look	Establishment type choices ran off a phone screen	medium	4efb979
 2026-12-26T00:47:36Z	final look	Checklist versions gave no sign that they open	medium	4efb979
+2026-12-26T01:22:21Z	pre-judge	Two lists of the business contact said only None	minor	259e69c
+2026-12-26T01:22:21Z	pre-judge	A lead read a next step that only the inspector can take	minor	259e69c

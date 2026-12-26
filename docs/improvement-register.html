@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<!-- generated-by: mxcli-project-toolkit/project-bin/render-improvement-register.sh -->
+<title>ham-toolkit — Improvement Register</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f8fafc; color: #1e293b; padding: 32px 40px; }
+  h1 { font-size: 22px; margin-bottom: 4px; }
+  h2 { font-size: 15px; margin: 28px 0 8px; }
+  .banner { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 20px; max-width: 1200px; }
+  .subtitle { color: #64748b; font-size: 13px; margin-bottom: 16px; }
+  table { border-collapse: collapse; width: 100%; max-width: 1200px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; }
+  th, td { text-align: left; padding: 8px 12px; font-size: 13px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+  th { background: #1e293b; color: #e2e8f0; font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+  .counts { display: flex; gap: 24px; flex-wrap: wrap; }
+  .counts table { width: auto; min-width: 220px; }
+  .status { font-weight: 700; padding: 2px 10px; border-radius: 999px; font-size: 11px; display: inline-block; white-space: nowrap; }
+  .closed { background: #dcfce7; color: #166534; }
+  .open   { background: #ffedd5; color: #9a3412; }
+  .warn   { background: #fee2e2; color: #991b1b; }
+  .bar    { display: inline-block; height: 10px; background: #94a3b8; vertical-align: middle; border-radius: 2px; }
+  .bar.c  { background: #16a34a; }
+  .muted  { color: #64748b; font-size: 12px; }
+  .footer { margin-top: 20px; font-size: 11px; color: #94a3b8; max-width: 1200px; }
+  code { background: #f1f5f9; padding: 1px 4px; border-radius: 3px; font-size: 12px; }
+</style>
+</head>
+<body>
+<h1>ham-toolkit — Improvement Register</h1>
+<div class="subtitle">The across-runs findings view (skills/improvement-register.md). This page counts and displays; the judgement — what counts as a finding, when one may close, what a recurring class means — stays in the skill.</div>
+<div class="banner"><b>Generated from docs/improvement-register.md — do not edit; regenerate after the register changes.</b> Generated 2026-12-26 01:25 UTC by bin/render-improvement-register.sh.</div>
+<h2>Counts — 16 finding(s) parsed</h2>
+<div class="counts">
+<table><tr><th>Disposition read</th><th>Count</th></tr>
+<tr><td><span class="status open">OPEN</span></td><td>2</td></tr>
+<tr><td><span class="status closed">CLOSED</span></td><td>14</td></tr>
+</table>
+<table><tr><th>Severity</th><th>Count</th></tr>
+<tr><td>P2</td><td>10</td></tr>
+<tr><td>P1</td><td>3</td></tr>
+<tr><td>P3</td><td>2</td></tr>
+<tr><td>P1 by the gate&#x27;s rule, P3 by its reviewer</td><td>1</td></tr>
+</table>
+<table><tr><th>Defect class</th><th>Count</th></tr>
+<tr><td>other</td><td>10</td></tr>
+<tr><td>access-rule-gap</td><td>2</td></tr>
+<tr><td>swallowed-error</td><td>2</td></tr>
+<tr><td>dead-wiring</td><td>1</td></tr>
+<tr><td>missing-empty-state</td><td>1</td></tr>
+</table>
+</div>
+<div class="muted" style="margin-top:8px;max-width:1200px;">“Closed” here is the skill's own trend grep — a disposition containing <i>fixed</i> or <i>resolved</i> — not a verdict; the raw disposition text is in the table below. The trend read itself (3+ rows in one defect class is a process finding) is performed per the skill, not by this page.</div>
+<h2>Trend — opened vs closed over time</h2>
+<table><tr><th>Date</th><th>Opened</th><th>Closed (read)</th><th>Cumulative open</th><th></th></tr>
+<tr><td>2026-12-25</td><td>10</td><td>9</td><td>1</td><td><span class="bar" style="width:140px"></span> <span class="bar c" style="width:126px"></span></td></tr>
+<tr><td>2026-12-26</td><td>6</td><td>5</td><td>2</td><td><span class="bar" style="width:84px"></span> <span class="bar c" style="width:70px"></span></td></tr>
+</table>
+<div class="muted" style="margin-top:6px;">A row is counted “closed” on its own (opening) date when its disposition already reads fixed/resolved — the register is append-only, so a later fix arrives as a new row, which is when the close shows up here.</div>
+<h2>Findings — all 16 row(s)</h2>
+<table><tr><th>Id</th><th>Date</th><th>Module/Cluster</th><th>Source pass</th><th>Defect class</th><th>Severity</th><th>Finding</th><th>Disposition</th></tr>
+<tr><td>1</td><td>2026-12-25</td><td>Inspections</td><td>spec review</td><td>other</td><td>P1</td><td>Cancelling an inspection cancelled a sample that was being handed in</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed b542db4</span></td></tr>
+<tr><td>2</td><td>2026-12-25</td><td>Inspections</td><td>spec review</td><td>other</td><td>P2</td><td>Second request id for one sample after a stop during the first hand-in</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed b542db4</span></td></tr>
+<tr><td>3</td><td>2026-12-25</td><td>Inspections</td><td>spec review</td><td>access-rule-gap</td><td>P2</td><td>Administrators could read results in the laboratory log</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed b542db4</span></td></tr>
+<tr><td>4</td><td>2026-12-25</td><td>Inspections</td><td>spec review</td><td>swallowed-error</td><td>P2</td><td>One event with over-long values blocked every later result</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed b542db4; an event whose value has the wrong JSON type still fails the whole fetch, see FINDINGS.md</span></td></tr>
+<tr><td>5</td><td>2026-12-25</td><td>Inspections</td><td>journey T-14</td><td>other</td><td>P2</td><td>A button stayed after the request was made</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed b542db4</span></td></tr>
+<tr><td>6</td><td>2026-12-25</td><td>all</td><td>race T-16</td><td>other</td><td>P2</td><td>A reload left the detail page; the menu marked the wrong item</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed b542db4</span></td></tr>
+<tr><td>7</td><td>2026-12-25</td><td>Core</td><td>spec walk</td><td>access-rule-gap</td><td>P2</td><td>Auditors could not read settings and holidays</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed b542db4</span></td></tr>
+<tr><td>8</td><td>2026-12-25</td><td>design</td><td>prototype look</td><td>dead-wiring</td><td>P1</td><td>Five actions had no button in the wireframes (the app had them)</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed as CR-2</span></td></tr>
+<tr><td>9</td><td>2026-12-25</td><td>all</td><td>lint</td><td>other</td><td>P3</td><td>Naming advice (ENUM_ prefix, page suffixes) and flows without an annotation</td><td><span class="status open">OPEN</span> <span class="muted">not done: names are used by design, tests and documents; no effect for users</span></td></tr>
+<tr><td>10</td><td>2026-12-25</td><td>all</td><td>module looks (ui-review-*-fast-2026-12-25.html)</td><td>other</td><td>P2</td><td>Lists cut off below 1100 px, popup buttons cut off at 390, row buttons clipped, two unclear dates and amounts</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed 48b9737, 5197374</span></td></tr>
+<tr><td>11</td><td>2026-12-26</td><td>Inspections</td><td>independent tester A</td><td>swallowed-error</td><td>P1</td><td>A remark typed just before Submit was lost with a technical error</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed 588c31f, T-09 &quot;a remark typed just before Submit is kept&quot;</span></td></tr>
+<tr><td>12</td><td>2026-12-26</td><td>Inspections, Oversight</td><td>independent tester A</td><td>other</td><td>P2</td><td>Own proposal listed as &quot;to approve&quot;; next step ignored a waiting sample</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed 588c31f</span></td></tr>
+<tr><td>13</td><td>2026-12-26</td><td>Core</td><td>final-look-2026-12-26.html</td><td>other</td><td>P2</td><td>Establishment type choices ran off a phone screen</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed 4efb979</span></td></tr>
+<tr><td>14</td><td>2026-12-26</td><td>Inspections</td><td>final-look-2026-12-26.html</td><td>other</td><td>P2</td><td>Checklist versions did not look like links</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed 4efb979</span></td></tr>
+<tr><td>15</td><td>2026-12-26</td><td>Oversight</td><td>pre-judge</td><td>missing-empty-state</td><td>P1 by the gate&#x27;s rule, P3 by its reviewer</td><td>Two lists of the business contact said only &quot;None.&quot;</td><td><span class="status closed">CLOSED</span> <span class="muted">fixed with f18</span></td></tr>
+<tr><td>16</td><td>2026-12-26</td><td>all</td><td>final-look-2026-12-26.html</td><td>other</td><td>P3</td><td>26 polish remarks: two headings in some popups, labels without a value, an empty Action column for roles without the action, holidays oldest first, labels beside the fields on the sign-in page, others in the report</td><td><span class="status open">OPEN</span> <span class="muted">open, no task is harder for them</span></td></tr>
+</table>
+<div class="footer">
+Rendered from <code>docs/improvement-register.md</code>. The register is append-only and stays the authority —
+this page is a disposable render. Regenerate: <code>bin/render-improvement-register.sh</code>.
+</div>
+</body>
+</html>
