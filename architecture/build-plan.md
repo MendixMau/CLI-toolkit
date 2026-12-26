@@ -368,7 +368,7 @@ acceptance: 0 errors in `bin/warm-app.sh check 19`, and the journeys that name i
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 20 | BUILD | `scripts/13-penalties.scm` — UC-18, UC-19, UC-20 | ACT_Penalty_ApproveFirst, ACT_Penalty_ApproveSecond, ACT_Penalty_Create, ACT_Penalty_Propose, ACT_Penalty_Save, ACT_Penalty_Settle, SUB_Penalty_Calculate; Penalty_Detail, Penalty_Edit, Penalty_Overview, Penalty_Settle | 19 | none | not built |
+| 20 | BUILD | `scripts/13-penalties.scm` — UC-18, UC-19, UC-20 | ACT_Penalty_ApproveFirst, ACT_Penalty_ApproveSecond, ACT_Penalty_Create, ACT_Penalty_Propose, ACT_Penalty_Save, ACT_Penalty_Settle, SUB_Penalty_Calculate; Penalty_Detail, Penalty_Edit, Penalty_Overview, Penalty_Settle | 19 | none | built |
 claims:
   F003/useCases/5/* (20)
   F003/useCases/5/acceptanceCriteria/0

@@ -20,3 +20,4 @@
 | 17 | 2026-12-26 22:15:44 | HARNESS | journeys T-04, T-05, T-08 to T-12: 34 of 34 steps pass, mock in all five modes |
 | 11 | 2026-12-26 22:15:42 | PROVE | test flows 2 of 2; journeys T-02, T-06, T-07, T-21, T-22, T-24 pass; T-03 waits for the contact home (row 21) |
 | 19 | 2026-12-26 22:23:51 | BUILD | ACT_Action_Report, ACT_Action_Verify, ACT_Extension_Grant, ACT_Extension_Request; Action_Detail, Action_Overview, Action_Report, Extension_New |
+| 20 | 2026-12-26 22:23:53 | BUILD | ACT_Penalty_ApproveFirst, ACT_Penalty_ApproveSecond, ACT_Penalty_Create, ACT_Penalty_Propose, ACT_Penalty_Save, ACT_Penalty_Settle, SUB_Penalty_Calculate; Penalty_Detail, Penalty_Edit, Penalty_Overview, Penalty_Settle |
