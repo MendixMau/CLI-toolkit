@@ -18,7 +18,7 @@ One module, `FoodSafety`. 17 BUILD rows for 25 use cases (0.7 per use case). Mar
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 2 | BUILD | `scripts/01-domain.scm` — shared foundation, app scaffold | module roles, 6 user roles, 20 entities, 15 form objects, 18 enumerations, indexes, access rules, security level production | 1 | `security-is-not-a-later-script`, server `mendix-domain-model`, `mendix-security` | not built |
+| 2 | BUILD | `scripts/01-domain.scm` — shared foundation, app scaffold | module roles, 6 user roles, 20 entities, 15 form objects, 18 enumerations, indexes, access rules, security level production | 1 | `security-is-not-a-later-script`, server `mendix-domain-model`, `mendix-security` | built |
 claims:
   F001/domainEntities/0/* (7)
   F001/domainEntities/1/* (14)
