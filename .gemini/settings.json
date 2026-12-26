@@ -1,0 +1,30 @@
+{
+  "context": {
+    "fileName": [
+      "AGENTS.md",
+      "GEMINI.md"
+    ]
+  },
+  "mcpServers": {
+    "mendix": {
+      "command": "sh",
+      "args": [
+        "bin/mendix-serve.sh",
+        "mcp"
+      ]
+    }
+  },
+  "hooks": {
+    "AfterAgent": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash bin/ask-check.sh stop",
+            "name": "ask-check"
+          }
+        ]
+      }
+    ]
+  }
+}
