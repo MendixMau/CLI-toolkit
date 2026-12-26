@@ -14,7 +14,7 @@ One module, `FoodSafety`. 17 BUILD rows for 25 use cases (0.7 per use case). Mar
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 1 | BRIEF | Check `architecture/modules/FoodSafety/module-brief.md` covers rows 2 to 5; extend it | module brief | none | `module-brief` | not built |
+| 1 | BRIEF | Check `architecture/modules/FoodSafety/module-brief.md` covers rows 2 to 5; extend it | module brief | none | `module-brief` | built |
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
