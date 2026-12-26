@@ -9,3 +9,4 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-26T06:29:14Z	prototype look 1	penalty amount deep in the page with formula labels	medium	6ebb69e
 2026-12-26T06:29:14Z	prototype look 1	sample data states differ per screen	medium	6ebb69e
 2026-12-26T06:29:14Z	prototype look 2	long values on phone cards wrap under the label	medium	6ebb69e
+2026-12-26T06:54:31Z	start-up of the app	start-up flow failed: the current-user token is refused in a system session (would also hit the scheduled run)	serious	next commit

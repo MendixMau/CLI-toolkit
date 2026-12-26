@@ -4,3 +4,4 @@
 |---|---|---|---|
 | 02 | 2026-12-26 06:40:39 | BUILD | scaffold: modules, roles, navigation, theme, sign-in page |
 | 03 | 2026-12-26 06:45:28 | BUILD | Core domain, shared flows and working-day test |
+| 13 | 2026-12-26 06:55:54 | BUILD | Domains and demo data; row access read as 15 users |

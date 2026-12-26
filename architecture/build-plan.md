@@ -115,7 +115,7 @@ claims:
 | 10 | BUILD | scripts/2-domain/12-inspections-domain.scm | Inspection, Answer, CorrectiveAction, ExtensionRequest with read grants and indexes | 08, 09 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script | not built |
 | 11 | BUILD | scripts/2-domain/13-laboratory-domain.scm | Sample, LabLogLine, LabEvent, LabState with read grants | 10 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script | not built |
 | 12 | BUILD | scripts/2-domain/14-penalties-domain.scm | Penalty with read grants | 10 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script | not built |
-| 13 | BUILD | scripts/2-domain/15-oversight-domain.scm, 16-demo-data.scm | CsvExport; start-up flow that loads the demo data of SPEC section 10 once, behind Oversight.DemoMode | 11, 12 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script | not built |
+| 13 | BUILD | scripts/2-domain/15-oversight-domain.scm, 16-demo-data.scm | CsvExport; start-up flow that loads the demo data of SPEC section 10 once, behind Oversight.DemoMode | 11, 12 | mendixcli-idioms, mendixcli-app-rules, security-is-not-a-later-script | built |
 | 14 | PROVE | (entity-view) and (access-view) of every entity; the app starts on an empty database and counts the demo rows | every demo record of SPEC section 10 present, 17 users | 13 | testing-shape | not built |
 | 15 | HARNESS | bin/mendix-gate.sh build Core, then LOOK per module-review.md | no FAULT; 5 of 5 pages reviewed | 14 | module-review, journey-proof, must-haves | not built |
 

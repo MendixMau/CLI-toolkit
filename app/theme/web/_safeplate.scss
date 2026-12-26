@@ -135,7 +135,7 @@ li:first-child > .sp-question, .sp-itemlist li:first-child > .sp-item { border-t
 $ham-tones: (neutral: (#e8edf0, #3d4d56, #e8edf0), info: (#e1eefa, #0b4f8a, #e1eefa), success: (#e2f3e7, #1b5e35, #e2f3e7), warning: (#fdf0d5, #7a4a00, #fdf0d5), danger: (#fce8e6, #9b1c1c, #fce8e6), accent: (#e3eff2, #0a4453, #e3eff2), muted: (#e8edf0, #51626b, #e8edf0));
 @mixin sp-tone($keys, $tone) { $t: map-get($ham-tones, $tone); @each $k in $keys { .ham-badge.ham-status-#{$k}, .widget-datagrid .td.ham-badge-cell.ham-status-#{$k} .td-text { background: nth($t, 1); color: nth($t, 2); border-color: nth($t, 3); } } }
 .ham-badge, .widget-datagrid .td.ham-badge-cell .td-text { display: inline-flex; align-items: center; min-height: 26px; padding: 2px 10px; border-radius: 13px; font-size: var(--sp-text-s); font-weight: 600; white-space: nowrap; }
-@include sp-tone((Planned, InProgress, Open, New, Sent, Active), info);
+@include sp-tone((Planned, InProgress, Open, New, NewSample, Sent, Active), info);
 @include sp-tone((Submitted, Reported, Pending, Retry, Proposed, AwaitingSecondApproval, Major, C, High), warning);
 @include sp-tone((Approved, Verified, Granted, Completed, Settled, A, B, Compliant, Pass, Accepted, Processed), success);
 @include sp-tone((Overdue, Refused, Failed, Rejected, Late, Critical, D, NonCompliant, Fail, TechnicalFailure), danger);

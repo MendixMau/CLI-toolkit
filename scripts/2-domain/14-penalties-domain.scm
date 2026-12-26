@@ -1,0 +1,30 @@
+(import (scheme base) (mendix))
+; Row 12: penalties. Contacts read six fields of the final ones only.
+(add-domain! '(domain Penalties
+ (entities
+  (Penalty (attributes (PenaltyNumber String 20) (State Enumeration Penalties.PenaltyState (default "Draft")) (BaseAmount Integer (default "0")) (SizeFactor Decimal) (RepeatSurcharge Boolean (default "false")) (WorkingDaysOverdue Integer (default "0")) (AdjustmentPercentage Integer (default "0")) (AdjustmentReason String 2000) (Motivation String 2000) (Amount Integer (default "0")) (FinalApprovalDate DateTime (localize #f)) (DueDate DateTime (localize #f)) (LateSurcharge Integer) (AmountDue Integer) (LastReturnReason String 2000) (SettledOn DateTime (localize #f)) (Revision Integer (default "0"))))
+  (PenaltyForm (persistable #f) (attributes (Purpose Enumeration Penalties.PenaltyPurpose) (Subject String 400) (AdjustmentPercentage Integer) (AdjustmentReason String 2000) (Motivation String 2000) (Reason String 2000) (SettledOn DateTime (localize #f)) (Revision Integer (default "0"))))
+  (PenaltyRights (persistable #f) (attributes (CanEdit Boolean (default "false")) (CanPropose Boolean (default "false")) (CanCancel Boolean (default "false")) (CanWithdraw Boolean (default "false")) (CanFirstApprove Boolean (default "false")) (CanSecondApprove Boolean (default "false")) (CanReturn Boolean (default "false")) (CanSettle Boolean (default "false")) (Hint String 500))))
+ (associations
+  (Penalty_Inspection Penalties.Penalty Inspections.Inspection one-to-many)
+  (Penalty_Creator Penalties.Penalty Core.Profile one-to-many)
+  (Penalty_FirstApprover Penalties.Penalty Core.Profile one-to-many)
+  (Penalty_SecondApprover Penalties.Penalty Core.Profile one-to-many)
+  (PenaltyForm_Penalty Penalties.PenaltyForm Penalties.Penalty one-to-many))
+ (enumerations
+  (PenaltyState Draft Proposed (AwaitingSecondApproval "Awaiting second approval") Approved Late Settled Cancelled)
+  (PenaltyPurpose Edit Withdraw (ReturnPenalty "Return") Settle))))
+(add-index! 'Penalties.Penalty '(PenaltyNumber descending))
+(add-index! 'Penalties.Penalty 'State)
+(add-index! 'Penalties.Penalty 'DueDate)
+(add-index! 'Penalties.Penalty 'FinalApprovalDate)
+(add-validation-rule! 'Penalties.Penalty 'PenaltyNumber 'unique "This number exists.")
+(define estab "Penalties.Penalty_Inspection/Inspections.Inspection/Inspections.Inspection_Establishment/Establishments.Establishment/")
+(define no-conflict (string-append "[not(" estab "Establishments.Conflict_Establishment/Establishments.Conflict[Active = true() and Establishments.Conflict_Profile = '[%CurrentUser%]'])]"))
+(grant! 'Penalties.Penalty 'Penalties.TeamLead 'read-only (list 'xpath (string-append "[" estab "Establishments.Establishment_District/Core.District/Core.Profile_District = '[%CurrentUser%]']" no-conflict)))
+(grant! 'Penalties.Penalty 'Penalties.LegalOfficer 'read-only (list 'xpath no-conflict))
+(grant! 'Penalties.Penalty 'Penalties.Auditor 'read-only)
+(grant! 'Penalties.Penalty 'Penalties.BusinessContact 'none '(members (PenaltyNumber read-only) (State read-only) (Amount read-only) (DueDate read-only) (LateSurcharge read-only) (AmountDue read-only) (Penalty_Inspection read-only)) (list 'xpath (string-append "[State = 'Approved' or State = 'Late' or State = 'Settled'][" estab "Establishments.ContactLink_Establishment/Establishments.ContactLink/Establishments.ContactLink_Profile = '[%CurrentUser%]']")))
+(grant! 'Penalties.PenaltyForm '(Penalties.LegalOfficer Penalties.TeamLead) 'read-write '(members (Purpose read-only) (Subject read-only) (Revision read-only) (PenaltyForm_Penalty read-only)))
+(grant! 'Penalties.PenaltyRights '(Penalties.TeamLead Penalties.LegalOfficer Penalties.Auditor) 'read-only)
+(layout-domain-model! 'Penalties)

@@ -1,0 +1,211 @@
+Rows each user can read on the seeded app (queried as that user, 2026-12-26). Compared by hand with BR-03/BR-06: no difference.
+inspector.ravi
+    Establishment E-001,E-002,E-003,E-007
+    Inspection I-0001,I-0002,I-0003,I-0004,I-0006
+    CorrectiveAction A-0001,A-0002,A-0003,A-0004,A-0005
+    Answer 28
+    ExtensionRequest Pending
+    Sample 
+    Penalty 
+    Conflict 
+    ContactLink 0
+    AuditLine 0
+    Holiday 0
+    AppSettings 0
+    Question 0
+inspector.elke
+    Establishment E-001,E-002,E-003,E-007
+    Inspection I-0001,I-0002,I-0003,I-0004
+    CorrectiveAction A-0001,A-0002,A-0003,A-0004,A-0005
+    Answer 28
+    ExtensionRequest Pending
+    Sample 
+    Penalty 
+    Conflict Tue Oct 27
+    ContactLink 0
+    AuditLine 0
+    Holiday 0
+    AppSettings 0
+    Question 0
+inspector.tomas
+    Establishment E-004,E-005,E-006
+    Inspection I-0007,I-0008,I-0009,I-0010
+    CorrectiveAction A-0006,A-0007,A-0008,A-0009,A-0010
+    Answer 32
+    ExtensionRequest 
+    Sample S-0001,S-0002
+    Penalty 
+    Conflict 
+    ContactLink 0
+    AuditLine 0
+    Holiday 0
+    AppSettings 0
+    Question 0
+inspector.yuna
+    Establishment E-004,E-005,E-006
+    Inspection I-0009,I-0010
+    CorrectiveAction A-0006,A-0007,A-0008,A-0009,A-0010
+    Answer 16
+    ExtensionRequest 
+    Sample 
+    Penalty 
+    Conflict 
+    ContactLink 0
+    AuditLine 0
+    Holiday 0
+    AppSettings 0
+    Question 0
+lead.amara
+    Establishment E-001,E-002,E-003,E-007
+    Inspection I-0001,I-0002,I-0003,I-0004,I-0005,I-0006
+    CorrectiveAction A-0001,A-0002,A-0003,A-0004,A-0005
+    Answer 28
+    ExtensionRequest Pending
+    Sample 
+    Penalty P-0001
+    Conflict 
+    ContactLink 3
+    AuditLine 0
+    Holiday 0
+    AppSettings 0
+    Question 0
+lead.bjorn
+    Establishment E-001,E-002,E-003,E-007
+    Inspection I-0001,I-0004,I-0005,I-0006
+    CorrectiveAction A-0001,A-0002,A-0003,A-0004,A-0005
+    Answer 14
+    ExtensionRequest Pending
+    Sample 
+    Penalty P-0001
+    Conflict Sun Sep 27
+    ContactLink 3
+    AuditLine 0
+    Holiday 0
+    AppSettings 0
+    Question 0
+lead.celia
+    Establishment E-004,E-005,E-006
+    Inspection I-0007,I-0008,I-0009,I-0010
+    CorrectiveAction A-0006,A-0007,A-0008,A-0009,A-0010
+    Answer 32
+    ExtensionRequest 
+    Sample S-0001,S-0002
+    Penalty P-0002,P-0003
+    Conflict 
+    ContactLink 2
+    AuditLine 0
+    Holiday 0
+    AppSettings 0
+    Question 0
+lead.dario
+    Establishment E-004,E-005,E-006
+    Inspection I-0007,I-0008,I-0009,I-0010
+    CorrectiveAction A-0006,A-0007,A-0008,A-0009,A-0010
+    Answer 32
+    ExtensionRequest 
+    Sample S-0001,S-0002
+    Penalty P-0002,P-0003
+    Conflict 
+    ContactLink 2
+    AuditLine 0
+    Holiday 0
+    AppSettings 0
+    Question 0
+legal.fenna
+    Establishment E-001,E-002,E-003,E-004,E-005,E-006,E-007
+    Inspection I-0001,I-0002,I-0003,I-0004,I-0009,I-0010
+    CorrectiveAction A-0001,A-0002,A-0003,A-0004,A-0005,A-0006,A-0007,A-0008,A-0009,A-0010
+    Answer 44
+    ExtensionRequest Pending
+    Sample 
+    Penalty P-0001,P-0002,P-0003
+    Conflict 
+    ContactLink 0
+    AuditLine 0
+    Holiday 0
+    AppSettings 0
+    Question 0
+legal.hugo
+    Establishment E-001,E-002,E-003,E-004,E-005,E-006,E-007
+    Inspection I-0001,I-0002,I-0003,I-0004,I-0009
+    CorrectiveAction A-0001,A-0002,A-0003,A-0004,A-0005,A-0006,A-0007
+    Answer 36
+    ExtensionRequest Pending
+    Sample 
+    Penalty P-0001,P-0002
+    Conflict Wed Dec 16
+    ContactLink 0
+    AuditLine 0
+    Holiday 0
+    AppSettings 0
+    Question 0
+contact.oliver
+    Establishment E-001,E-004
+    Inspection 
+    CorrectiveAction 
+    Answer 0
+    ExtensionRequest 
+    Sample 
+    Penalty 
+    Conflict 
+    ContactLink 0
+    AuditLine 0
+    Holiday 0
+    AppSettings 0
+    Question 0
+contact.petra
+    Establishment E-002,E-003,E-006
+    Inspection I-0001,I-0002,I-0003,I-0004,I-0010
+    CorrectiveAction A-0001,A-0002,A-0003,A-0004,A-0005,A-0008,A-0009,A-0010
+    Answer 8
+    ExtensionRequest Pending
+    Sample 
+    Penalty P-0001,P-0003
+    Conflict 
+    ContactLink 0
+    AuditLine 0
+    Holiday 0
+    AppSettings 0
+    Question 0
+contact.quinn
+    Establishment 
+    Inspection 
+    CorrectiveAction 
+    Answer 0
+    ExtensionRequest 
+    Sample 
+    Penalty 
+    Conflict 
+    ContactLink 0
+    AuditLine 0
+    Holiday 0
+    AppSettings 0
+    Question 0
+auditor.selma
+    Establishment E-001,E-002,E-003,E-004,E-005,E-006,E-007
+    Inspection I-0001,I-0002,I-0003,I-0004,I-0005,I-0006,I-0007,I-0008,I-0009,I-0010
+    CorrectiveAction A-0001,A-0002,A-0003,A-0004,A-0005,A-0006,A-0007,A-0008,A-0009,A-0010
+    Answer 60
+    ExtensionRequest Pending
+    Sample S-0001,S-0002
+    Penalty P-0001,P-0002,P-0003
+    Conflict Sun Sep 27,Tue Oct 27,Wed Dec 16
+    ContactLink 5
+    AuditLine 1
+    Holiday 0
+    AppSettings 0
+    Question 23
+admin.wanda
+    Establishment E-001,E-002,E-003,E-004,E-005,E-006,E-007
+    Inspection 
+    CorrectiveAction 
+    Answer 0
+    ExtensionRequest 
+    Sample 
+    Penalty 
+    Conflict Sun Sep 27,Tue Oct 27,Wed Dec 16
+    ContactLink 5
+    AuditLine 1
+    Holiday 2
+    AppSettings 1
+    Question 23
