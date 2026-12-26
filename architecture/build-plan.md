@@ -240,7 +240,7 @@ acceptance: 0 errors in `bin/warm-app.sh check 13`, and the journeys that name i
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 14 | BUILD | `scripts/09-inspection.scm` — UC-08, UC-11 | ACT_Answer_SaveRemark, ACT_Answer_Set, ACT_Inspection_Start, ACT_Inspection_Submit, SUB_Inspection_Score | 13 | `ui-loop` | not built |
+| 14 | BUILD | `scripts/09-inspection.scm` — UC-08, UC-11 | ACT_Answer_SaveRemark, ACT_Answer_Set, ACT_Inspection_Start, ACT_Inspection_Submit, SUB_Inspection_Score | 13 | `ui-loop` | built |
 claims:
   F002/useCases/2/* (12)
   F002/useCases/2/acceptanceCriteria/0 (guard: FoodSafety.ACT_Answer_Set and FoodSafety.ACT_Answer_SaveRemark checks it on the fresh record under SUB_Lock)
