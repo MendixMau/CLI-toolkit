@@ -39,3 +39,7 @@ start	end	step	note
 2026-12-26T11:22:55Z	2026-12-26T11:26:41Z	run contract proof	stripped copy of the pushed commit on port 8080: start.sh READY in 87 s, --keep-data READY in 63 s, no DEMO_PW gives a message
 2026-12-26T10:59:20Z	2026-12-26T11:28:06Z	independent judge	NOT DEMO-READY: 0 P1, 3 P2, 6 P3 on 2e8fe45; video good, other five aspects fair, many checks NOT RUN
 2026-12-26T11:27:10Z	2026-12-26T11:30:16Z	test run	T-811 on the main app and T-814 on a copy, side by side with the Inspections module run
+2026-12-26T11:14:35Z	2026-12-26T11:42:24Z	test run	Inspections module run on 2e8fe45: 17 of 19 proofs PASS, T-811 under way with no failure; stopped by me, it could not end before the time limit
+2026-12-26T11:30:10Z	2026-12-26T11:42:24Z	test run	T-814 PASS on a copy of 2e8fe45
+2026-12-26T11:42:20Z	2026-12-26T11:44:33Z	note	the FAIL line of T-811 at 11:42Z is my stop of the module run, not the app
+2026-12-26T11:46:35Z	2026-12-26T11:47:03Z	gate 6	prints RELEASE CANDIDATE (auto-mode), but on an invalid module-run record for Inspections: not claimed as done

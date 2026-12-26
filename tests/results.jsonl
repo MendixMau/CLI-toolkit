@@ -962,3 +962,178 @@
 {"t":"2026-12-26T11:08:15.286Z","run":"2026-12-26T10:44:15.145Z","module_run":"Core","planned":8,"ran":8,"not_run":[]}
 {"t":"2026-12-26T11:08:43.013Z","run":"2026-12-26T11:03:29.976Z","id":"T-811","status":"PASS","scenario":"grant vs report done A-0003","step":"run 3"}
 {"t":"2026-12-26T11:09:21.997Z","run":"2026-12-26T11:03:29.976Z","id":"T-811","status":"PASS","scenario":"withdraw vs first approval P-0002","step":"run 1"}
+{"t":"2026-12-26T11:10:01.630Z","run":"2026-12-26T11:03:29.976Z","id":"T-811","status":"PASS","scenario":"withdraw vs first approval P-0002","step":"run 2"}
+{"t":"2026-12-26T11:10:42.371Z","run":"2026-12-26T11:03:29.976Z","id":"T-811","status":"PASS","scenario":"withdraw vs first approval P-0002","step":"run 3"}
+{"t":"2026-12-26T11:11:24.008Z","run":"2026-12-26T11:03:29.976Z","id":"T-811","status":"PASS","scenario":"hand in twice","step":"run 1"}
+{"t":"2026-12-26T11:12:05.654Z","run":"2026-12-26T11:03:29.976Z","id":"T-811","status":"PASS","scenario":"hand in twice","step":"run 2"}
+{"t":"2026-12-26T11:12:29.081Z","run":"2026-12-26T11:12:19.522Z","id":"T-401","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-26T11:12:29.167Z","run":"2026-12-26T11:12:19.522Z","id":"T-402","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-26T11:12:29.249Z","run":"2026-12-26T11:12:19.522Z","id":"T-404","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-26T11:12:29.332Z","run":"2026-12-26T11:12:19.522Z","id":"T-405","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-26T11:12:29.436Z","run":"2026-12-26T11:12:19.522Z","id":"T-406","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-26T11:12:29.528Z","run":"2026-12-26T11:12:19.522Z","id":"T-407","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-26T11:12:29.614Z","run":"2026-12-26T11:12:19.522Z","id":"T-408","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-26T11:12:29.700Z","run":"2026-12-26T11:12:19.522Z","id":"T-409","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-26T11:12:29.800Z","run":"2026-12-26T11:12:19.522Z","id":"T-410","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-26T11:12:29.973Z","run":"2026-12-26T11:12:19.522Z","id":"T-411","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-26T11:12:30.076Z","run":"2026-12-26T11:12:19.522Z","id":"T-412","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-26T11:12:30.233Z","run":"2026-12-26T11:12:19.522Z","id":"T-413","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-26T11:12:30.362Z","run":"2026-12-26T11:12:19.522Z","id":"T-414","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-26T11:12:30.474Z","run":"2026-12-26T11:12:19.522Z","id":"T-415","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-26T11:12:30.566Z","run":"2026-12-26T11:12:19.522Z","id":"T-805","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-26T11:12:30.646Z","run":"2026-12-26T11:12:19.522Z","id":"T-806","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-26T11:12:30.747Z","run":"2026-12-26T11:12:19.522Z","id":"T-807","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-26T11:12:30.855Z","run":"2026-12-26T11:12:19.522Z","id":"T-811","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-26T11:12:30.997Z","run":"2026-12-26T11:12:19.522Z","id":"T-814","status":"FAIL","scenario":"harness","step":"crash"}
+{"t":"2026-12-26T11:12:31.125Z","run":"2026-12-26T11:12:19.522Z","module_run":"Inspections","planned":19,"ran":19,"not_run":[]}
+{"t":"2026-12-26T11:12:54.538Z","run":"2026-12-26T11:03:29.976Z","id":"T-811","status":"PASS","scenario":"hand in twice","step":"run 3"}
+{"t":"2026-12-26T11:13:39.739Z","run":"2026-12-26T11:03:29.976Z","id":"T-811","status":"PASS","scenario":"daily run twice","step":"run 1"}
+{"t":"2026-12-26T11:14:21.384Z","run":"2026-12-26T11:03:29.976Z","id":"T-811","status":"PASS","scenario":"daily run twice","step":"run 2"}
+{"t":"2026-12-26T11:15:07.037Z","run":"2026-12-26T11:03:29.976Z","id":"T-811","status":"PASS","scenario":"daily run twice","step":"run 3"}
+{"t":"2026-12-26T11:15:15.970Z","run":"2026-12-26T11:14:35.102Z","id":"T-401","status":"PASS","scenario":"plan an inspection","step":"yesterday refused"}
+{"t":"2026-12-26T11:15:25.845Z","run":"2026-12-26T11:14:35.102Z","id":"T-401","status":"PASS","scenario":"plan an inspection","step":"today+61 refused"}
+{"t":"2026-12-26T11:15:35.566Z","run":"2026-12-26T11:14:35.102Z","id":"T-401","status":"PASS","scenario":"plan an inspection","step":"next Saturday refused"}
+{"t":"2026-12-26T11:15:45.291Z","run":"2026-12-26T11:14:35.102Z","id":"T-401","status":"PASS","scenario":"plan an inspection","step":"plan E-003 today with ravi"}
+{"t":"2026-12-26T11:15:49.152Z","run":"2026-12-26T11:03:29.976Z","id":"T-811","status":"PASS","scenario":"two plans for E-007","step":"run 1"}
+{"t":"2026-12-26T11:15:53.443Z","run":"2026-12-26T11:14:35.102Z","id":"T-401","status":"PASS","scenario":"plan an inspection","step":"second plan for E-003 refused"}
+{"t":"2026-12-26T11:16:00.987Z","run":"2026-12-26T11:14:35.102Z","id":"T-401","status":"PASS","scenario":"plan an inspection","step":"one Planned audit line naming the inspector"}
+{"t":"2026-12-26T11:16:29.202Z","run":"2026-12-26T11:03:29.976Z","id":"T-811","status":"PASS","scenario":"two plans for E-007","step":"run 2"}
+{"t":"2026-12-26T11:16:34.071Z","run":"2026-12-26T11:14:35.102Z","id":"T-402","status":"PASS","scenario":"who can be assigned","step":"I-0005: ravi refused (rotation)"}
+{"t":"2026-12-26T11:16:59.626Z","run":"2026-12-26T11:14:35.102Z","id":"T-402","status":"PASS","scenario":"who can be assigned","step":"I-0005: tomas (South) not offered or refused"}
+{"t":"2026-12-26T11:17:07.453Z","run":"2026-12-26T11:14:35.102Z","id":"T-402","status":"PASS","scenario":"who can be assigned","step":"I-0005: elke accepted"}
+{"t":"2026-12-26T11:17:14.369Z","run":"2026-12-26T11:03:29.976Z","id":"T-811","status":"PASS","scenario":"two plans for E-007","step":"run 3"}
+{"t":"2026-12-26T11:17:16.670Z","run":"2026-12-26T11:14:35.102Z","id":"T-402","status":"PASS","scenario":"who can be assigned","step":"E-003: elke refused (rotation)"}
+{"t":"2026-12-26T11:17:25.197Z","run":"2026-12-26T11:14:35.102Z","id":"T-402","status":"PASS","scenario":"who can be assigned","step":"E-001: elke refused (conflict)"}
+{"t":"2026-12-26T11:17:43.920Z","run":"2026-12-26T11:14:35.102Z","id":"T-402","status":"PASS","scenario":"who can be assigned","step":"add E-008 and E-009"}
+{"t":"2026-12-26T11:18:00.680Z","run":"2026-12-26T11:03:29.976Z","id":"T-811","status":"PASS","scenario":"two approvals of I-0007","step":"run 1"}
+{"t":"2026-12-26T11:18:07.968Z","run":"2026-12-26T11:14:35.102Z","id":"T-402","status":"PASS","scenario":"who can be assigned","step":"workload: three with ravi on W+5"}
+{"t":"2026-12-26T11:18:17.526Z","run":"2026-12-26T11:14:35.102Z","id":"T-402","status":"PASS","scenario":"who can be assigned","step":"workload: fourth refused"}
+{"t":"2026-12-26T11:18:51.897Z","run":"2026-12-26T11:03:29.976Z","id":"T-811","status":"PASS","scenario":"two approvals of I-0007","step":"run 2"}
+{"t":"2026-12-26T11:18:52.128Z","run":"2026-12-26T11:14:35.102Z","id":"T-404","status":"PASS","scenario":"reschedule and cancel","step":"reschedule I-0005 to W+6"}
+{"t":"2026-12-26T11:19:00.301Z","run":"2026-12-26T11:14:35.102Z","id":"T-404","status":"PASS","scenario":"reschedule and cancel","step":"cancel without reason refused"}
+{"t":"2026-12-26T11:19:08.057Z","run":"2026-12-26T11:14:35.102Z","id":"T-404","status":"PASS","scenario":"reschedule and cancel","step":"amara cancels I-0005: no further action"}
+{"t":"2026-12-26T11:19:16.115Z","run":"2026-12-26T11:14:35.102Z","id":"T-404","status":"PASS","scenario":"reschedule and cancel","step":"new plan for E-002 accepted"}
+{"t":"2026-12-26T11:19:23.507Z","run":"2026-12-26T11:14:35.102Z","id":"T-404","status":"PASS","scenario":"reschedule and cancel","step":"audit: Rescheduled and Cancelled lines"}
+{"t":"2026-12-26T11:19:34.165Z","run":"2026-12-26T11:14:35.102Z","id":"T-404","status":"PASS","scenario":"reschedule and cancel","step":"celia cancels I-0008"}
+{"t":"2026-12-26T11:19:34.348Z","run":"2026-12-26T11:14:35.102Z","id":"T-404","status":"PASS","scenario":"reschedule and cancel","step":"S-0002 stays Sent (data)"}
+{"t":"2026-12-26T11:19:37.095Z","run":"2026-12-26T11:14:35.102Z","id":"T-404","status":"PASS","scenario":"reschedule and cancel","step":"S-0002 shown as Sent on I-0008 (needs Laboratory screens)"}
+{"t":"2026-12-26T11:19:39.503Z","run":"2026-12-26T11:03:29.976Z","id":"T-811","status":"PASS","scenario":"two approvals of I-0007","step":"run 3"}
+{"t":"2026-12-26T11:20:15.200Z","run":"2026-12-26T11:14:35.102Z","id":"T-405","status":"PASS","scenario":"start and save answers","step":"start I-0006 on a 768 px tablet"}
+{"t":"2026-12-26T11:20:23.839Z","run":"2026-12-26T11:03:29.976Z","id":"T-811","status":"PASS","scenario":"two creates on I-0004","step":"run 1"}
+{"t":"2026-12-26T11:20:27.313Z","run":"2026-12-26T11:14:35.102Z","id":"T-405","status":"PASS","scenario":"start and save answers","step":"save 3 answers, sign in again: kept"}
+{"t":"2026-12-26T11:20:36.868Z","run":"2026-12-26T11:14:35.102Z","id":"T-405","status":"PASS","scenario":"start and save answers","step":"answers write no audit line"}
+{"t":"2026-12-26T11:20:46.974Z","run":"2026-12-26T11:14:35.102Z","id":"T-405","status":"PASS","scenario":"start and save answers","step":"amara assigns elke to I-0005 (W+3)"}
+{"t":"2026-12-26T11:20:54.669Z","run":"2026-12-26T11:14:35.102Z","id":"T-405","status":"PASS","scenario":"start and save answers","step":"elke: no start before the planned date"}
+{"t":"2026-12-26T11:21:05.786Z","run":"2026-12-26T11:03:29.976Z","id":"T-811","status":"PASS","scenario":"two creates on I-0004","step":"run 2"}
+{"t":"2026-12-26T11:21:38.087Z","run":"2026-12-26T11:14:35.102Z","id":"T-406","status":"PASS","scenario":"submit refusals","step":"one unanswered: refused"}
+{"t":"2026-12-26T11:21:45.457Z","run":"2026-12-26T11:03:29.976Z","id":"T-811","status":"PASS","scenario":"two creates on I-0004","step":"run 3"}
+{"t":"2026-12-26T11:21:46.622Z","run":"2026-12-26T11:14:35.102Z","id":"T-406","status":"PASS","scenario":"submit refusals","step":"Q1 NC with spaces-only remark: refused, typed remark stays"}
+{"t":"2026-12-26T11:21:57.529Z","run":"2026-12-26T11:14:35.102Z","id":"T-406","status":"PASS","scenario":"submit refusals","step":"all Not applicable: refused"}
+{"t":"2026-12-26T11:22:07.837Z","run":"2026-12-26T11:14:35.102Z","id":"T-406","status":"PASS","scenario":"submit refusals","step":"then submit works"}
+{"t":"2026-12-26T11:22:17.848Z","run":"2026-12-26T11:03:29.976Z","id":"T-601","status":"PASS","scenario":"create","step":"no create on I-0007 (Submitted) or I-0009 (has P-0002)"}
+{"t":"2026-12-26T11:22:28.207Z","run":"2026-12-26T11:03:29.976Z","id":"T-601","status":"PASS","scenario":"create","step":"create on I-0004: P-0004 Draft, B 400, F 1.5, R 1.25, n 4, amount 810"}
+{"t":"2026-12-26T11:22:35.452Z","run":"2026-12-26T11:03:29.976Z","id":"T-601","status":"PASS","scenario":"create","step":"a second create (stale inspection page) is refused"}
+{"t":"2026-12-26T11:22:46.476Z","run":"2026-12-26T11:14:35.102Z","id":"T-407","status":"PASS","scenario":"score examples","step":"all Compliant 100.0 A"}
+{"t":"2026-12-26T11:23:26.956Z","run":"2026-12-26T11:14:35.102Z","id":"T-407","status":"PASS","scenario":"score examples","step":"Q3+Q4 NC 75.9 B"}
+{"t":"2026-12-26T11:24:11.009Z","run":"2026-12-26T11:14:35.102Z","id":"T-407","status":"PASS","scenario":"score examples","step":"Q1 NC 75.9 C (critical cap)"}
+{"t":"2026-12-26T11:24:50.438Z","run":"2026-12-26T11:14:35.102Z","id":"T-407","status":"PASS","scenario":"score examples","step":"Q3,Q7 NA, Q6 NC 92.6 A"}
+{"t":"2026-12-26T11:25:43.983Z","run":"2026-12-26T11:14:35.102Z","id":"T-408","status":"PASS","scenario":"score with a failed sample","step":"89.6 minus 10 is 79.6, rating C"}
+{"t":"2026-12-26T11:26:10.843Z","run":"2026-12-26T11:14:35.102Z","id":"T-409","status":"PASS","scenario":"return and resubmit","step":"return without reason refused"}
+{"t":"2026-12-26T11:26:18.165Z","run":"2026-12-26T11:14:35.102Z","id":"T-409","status":"PASS","scenario":"return and resubmit","step":"return with reason: In progress, scores emptied, answers kept"}
+{"t":"2026-12-26T11:26:33.022Z","run":"2026-12-26T11:14:35.102Z","id":"T-409","status":"PASS","scenario":"return and resubmit","step":"tomas fixes Q5 and resubmits: 100.0 A"}
+{"t":"2026-12-26T11:27:00.906Z","run":"2026-12-26T11:14:35.102Z","id":"T-410","status":"PASS","scenario":"approve with one Major","step":"approve I-0007"}
+{"t":"2026-12-26T11:27:03.681Z","run":"2026-12-26T11:14:35.102Z","id":"T-410","status":"PASS","scenario":"approve with one Major","step":"one Major action A-0011, deadline 10 working days"}
+{"t":"2026-12-26T11:27:06.426Z","run":"2026-12-26T11:14:35.102Z","id":"T-410","status":"PASS","scenario":"approve with one Major","step":"E-004 rating B, next due = inspection date + 6 months"}
+{"t":"2026-12-26T11:27:08.457Z","run":"2026-12-26T11:14:35.102Z","id":"T-410","status":"PASS","scenario":"approve with one Major","step":"no follow-up planned"}
+{"t":"2026-12-26T11:27:43.686Z","run":"2026-12-26T11:14:35.102Z","id":"T-411","status":"PASS","scenario":"approve with a Critical","step":"Critical: ravi carries out and submits I-0006"}
+{"t":"2026-12-26T11:27:56.258Z","run":"2026-12-26T11:14:35.102Z","id":"T-411","status":"PASS","scenario":"approve with a Critical","step":"approved, rating C"}
+{"t":"2026-12-26T11:27:59.089Z","run":"2026-12-26T11:14:35.102Z","id":"T-411","status":"PASS","scenario":"approve with a Critical","step":"Critical action due in 2 working days"}
+{"t":"2026-12-26T11:28:01.022Z","run":"2026-12-26T11:14:35.102Z","id":"T-411","status":"PASS","scenario":"approve with a Critical","step":"Follow-up planned T+14 moved to a working day, no inspector"}
+{"t":"2026-12-26T11:28:03.705Z","run":"2026-12-26T11:14:35.102Z","id":"T-411","status":"PASS","scenario":"approve with a Critical","step":"E-001 next due + 3 months"}
+{"t":"2026-12-26T11:28:40.192Z","run":"2026-12-26T11:14:35.102Z","id":"T-411","status":"PASS","scenario":"approve all Compliant","step":"clean: ravi carries out and submits I-0006"}
+{"t":"2026-12-26T11:28:54.835Z","run":"2026-12-26T11:14:35.102Z","id":"T-411","status":"PASS","scenario":"approve all Compliant","step":"all Compliant: straight to Closed, A"}
+{"t":"2026-12-26T11:28:57.548Z","run":"2026-12-26T11:14:35.102Z","id":"T-411","status":"PASS","scenario":"approve all Compliant","step":"E-001 next due + 12 months"}
+{"t":"2026-12-26T11:29:15.484Z","run":"2026-12-26T11:28:21.747Z","id":"T-811","status":"PASS","scenario":"cancel vs submit I-0006","step":"run 1"}
+{"t":"2026-12-26T11:29:25.451Z","run":"2026-12-26T11:14:35.102Z","id":"T-412","status":"PASS","scenario":"report, verify, close","step":"report without note refused"}
+{"t":"2026-12-26T11:29:47.912Z","run":"2026-12-26T11:14:35.102Z","id":"T-412","status":"PASS","scenario":"report, verify, close","step":"petra reports A-0002, A-0003, A-0005"}
+{"t":"2026-12-26T11:29:50.624Z","run":"2026-12-26T11:14:35.102Z","id":"T-412","status":"PASS","scenario":"report, verify, close","step":"A-0003 request is Lapsed"}
+{"t":"2026-12-26T11:30:12.899Z","run":"2026-12-26T11:28:21.747Z","id":"T-811","status":"PASS","scenario":"cancel vs submit I-0006","step":"run 2"}
+{"t":"2026-12-26T11:30:17.000Z","run":"2026-12-26T11:14:35.102Z","id":"T-412","status":"PASS","scenario":"report, verify, close","step":"after three verifications I-0004 stays Approved"}
+{"t":"2026-12-26T11:30:23.233Z","run":"2026-12-26T11:14:35.102Z","id":"T-412","status":"PASS","scenario":"report, verify, close","step":"fourth verification closes I-0004"}
+{"t":"2026-12-26T11:31:01.451Z","run":"2026-12-26T11:14:35.102Z","id":"T-413","status":"PASS","scenario":"reject a report","step":"reject A-0004 without reason refused"}
+{"t":"2026-12-26T11:31:05.166Z","run":"2026-12-26T11:28:21.747Z","id":"T-811","status":"PASS","scenario":"cancel vs submit I-0006","step":"run 3"}
+{"t":"2026-12-26T11:31:08.744Z","run":"2026-12-26T11:14:35.102Z","id":"T-413","status":"PASS","scenario":"reject a report","step":"with reason: Open"}
+{"t":"2026-12-26T11:31:11.582Z","run":"2026-12-26T11:14:35.102Z","id":"T-413","status":"PASS","scenario":"reject a report","step":"Verified action A-0001 offers nothing (lead)"}
+{"t":"2026-12-26T11:31:13.025Z","run":"2026-12-26T11:30:16.632Z","id":"T-814","status":"PASS","scenario":"a holiday","step":"A-0005 deadline unchanged after a holiday inside its period"}
+{"t":"2026-12-26T11:31:22.956Z","run":"2026-12-26T11:14:35.102Z","id":"T-413","status":"PASS","scenario":"reject a report","step":"petra reports A-0010"}
+{"t":"2026-12-26T11:31:25.754Z","run":"2026-12-26T11:14:35.102Z","id":"T-413","status":"PASS","scenario":"reject a report","step":"Verified action A-0001 offers nothing (contact)"}
+{"t":"2026-12-26T11:31:36.905Z","run":"2026-12-26T11:14:35.102Z","id":"T-413","status":"PASS","scenario":"reject a report","step":"tomas rejects the late A-0010: Overdue"}
+{"t":"2026-12-26T11:31:52.661Z","run":"2026-12-26T11:28:21.747Z","id":"T-811","status":"PASS","scenario":"grant vs report done A-0003","step":"run 1"}
+{"t":"2026-12-26T11:32:07.187Z","run":"2026-12-26T11:14:35.102Z","id":"T-414","status":"PASS","scenario":"ask for and decide on more time","step":"A-0005: W+16 refused"}
+{"t":"2026-12-26T11:32:14.952Z","run":"2026-12-26T11:14:35.102Z","id":"T-414","status":"PASS","scenario":"ask for and decide on more time","step":"A-0005: W+15 accepted"}
+{"t":"2026-12-26T11:32:17.546Z","run":"2026-12-26T11:30:16.632Z","id":"T-814","status":"PASS","scenario":"b empty draft","step":"activation refused with a friendly message"}
+{"t":"2026-12-26T11:32:17.718Z","run":"2026-12-26T11:14:35.102Z","id":"T-414","status":"PASS","scenario":"ask for and decide on more time","step":"A-0005: no second request"}
+{"t":"2026-12-26T11:32:23.198Z","run":"2026-12-26T11:14:35.102Z","id":"T-414","status":"PASS","scenario":"ask for and decide on more time","step":"A-0002 (Critical) and A-0003 (asked) offer none"}
+{"t":"2026-12-26T11:32:34.949Z","run":"2026-12-26T11:14:35.102Z","id":"T-414","status":"PASS","scenario":"ask for and decide on more time","step":"refuse A-0005 without reason refused"}
+{"t":"2026-12-26T11:32:36.658Z","run":"2026-12-26T11:28:21.747Z","id":"T-811","status":"PASS","scenario":"grant vs report done A-0003","step":"run 2"}
+{"t":"2026-12-26T11:32:41.863Z","run":"2026-12-26T11:14:35.102Z","id":"T-414","status":"PASS","scenario":"ask for and decide on more time","step":"grant A-0003: deadline W+4"}
+{"t":"2026-12-26T11:32:49.447Z","run":"2026-12-26T11:14:35.102Z","id":"T-414","status":"PASS","scenario":"ask for and decide on more time","step":"two audit lines for the grant"}
+{"t":"2026-12-26T11:33:04.114Z","run":"2026-12-26T11:30:16.632Z","id":"T-814","status":"PASS","scenario":"c stale question","step":"second save refused, typed text stays"}
+{"t":"2026-12-26T11:33:15.845Z","run":"2026-12-26T11:14:35.102Z","id":"T-415","status":"PASS","scenario":"contact sees only the own","step":"petra: establishments and inspections"}
+{"t":"2026-12-26T11:33:21.930Z","run":"2026-12-26T11:28:21.747Z","id":"T-811","status":"PASS","scenario":"grant vs report done A-0003","step":"run 3"}
+{"t":"2026-12-26T11:33:32.302Z","run":"2026-12-26T11:14:35.102Z","id":"T-415","status":"PASS","scenario":"contact sees only the own","step":"petra: no sample, no approver or inspector name, result pages too"}
+{"t":"2026-12-26T11:33:34.195Z","run":"2026-12-26T11:14:35.102Z","id":"T-415","status":"PASS","scenario":"contact sees only the own","step":"petra: inspection pages of others are closed to her"}
+{"t":"2026-12-26T11:33:34.745Z","run":"2026-12-26T11:30:16.632Z","id":"T-814","status":"PASS","scenario":"d inspector","step":"plan E-003 without inspector"}
+{"t":"2026-12-26T11:33:41.395Z","run":"2026-12-26T11:14:35.102Z","id":"T-415","status":"PASS","scenario":"contact sees only the own","step":"oliver: E-001 and E-004, not I-0007"}
+{"t":"2026-12-26T11:33:42.678Z","run":"2026-12-26T11:30:16.632Z","id":"T-814","status":"PASS","scenario":"d inspector","step":"assign ravi"}
+{"t":"2026-12-26T11:33:49.825Z","run":"2026-12-26T11:14:35.102Z","id":"T-415","status":"PASS","scenario":"contact sees only the own","step":"quinn: empty text"}
+{"t":"2026-12-26T11:33:50.171Z","run":"2026-12-26T11:30:16.632Z","id":"T-814","status":"PASS","scenario":"d inspector","step":"empty the inspector again"}
+{"t":"2026-12-26T11:33:55.575Z","run":"2026-12-26T11:30:16.632Z","id":"T-814","status":"PASS","scenario":"d inspector","step":"audit: one Planned line, two Assigned lines"}
+{"t":"2026-12-26T11:34:00.445Z","run":"2026-12-26T11:14:35.102Z","id":"T-415","status":"PASS","scenario":"contact sees only the own","step":"petra: penalties P-0001 and P-0003, not P-0002 (needs Penalties)"}
+{"t":"2026-12-26T11:34:03.434Z","run":"2026-12-26T11:28:21.747Z","id":"T-811","status":"PASS","scenario":"withdraw vs first approval P-0002","step":"run 1"}
+{"t":"2026-12-26T11:34:48.670Z","run":"2026-12-26T11:14:35.102Z","id":"T-805","status":"PASS","scenario":"double press","step":"Submit"}
+{"t":"2026-12-26T11:34:52.389Z","run":"2026-12-26T11:28:21.747Z","id":"T-811","status":"PASS","scenario":"withdraw vs first approval P-0002","step":"run 2"}
+{"t":"2026-12-26T11:35:05.008Z","run":"2026-12-26T11:14:35.102Z","id":"T-805","status":"PASS","scenario":"double press","step":"Approve"}
+{"t":"2026-12-26T11:35:14.087Z","run":"2026-12-26T11:30:16.632Z","id":"T-814","status":"PASS","scenario":"e workload","step":"reschedule to a day with three inspections of the inspector is refused"}
+{"t":"2026-12-26T11:35:23.931Z","run":"2026-12-26T11:14:35.102Z","id":"T-805","status":"PASS","scenario":"double press","step":"Hand in"}
+{"t":"2026-12-26T11:35:33.588Z","run":"2026-12-26T11:28:21.747Z","id":"T-811","status":"PASS","scenario":"withdraw vs first approval P-0002","step":"run 3"}
+{"t":"2026-12-26T11:35:43.778Z","run":"2026-12-26T11:14:35.102Z","id":"T-805","status":"PASS","scenario":"double press","step":"Report done"}
+{"t":"2026-12-26T11:35:46.659Z","run":"2026-12-26T11:30:16.632Z","id":"T-814","status":"PASS","scenario":"f extension","step":"requested deadline before today cannot be granted"}
+{"t":"2026-12-26T11:36:19.188Z","run":"2026-12-26T11:28:21.747Z","id":"T-811","status":"PASS","scenario":"hand in twice","step":"run 1"}
+{"t":"2026-12-26T11:36:23.545Z","run":"2026-12-26T11:14:35.102Z","id":"T-806","status":"PASS","scenario":"two tabs","step":"approve in tab 2"}
+{"t":"2026-12-26T11:36:28.881Z","run":"2026-12-26T11:30:16.632Z","id":"T-814","status":"PASS","scenario":"g caps","step":"amount 5,000 and delay factor 1.30"}
+{"t":"2026-12-26T11:36:30.562Z","run":"2026-12-26T11:14:35.102Z","id":"T-806","status":"PASS","scenario":"two tabs","step":"return in tab 1: changed-record message, stays Approved"}
+{"t":"2026-12-26T11:36:32.721Z","run":"2026-12-26T11:30:16.632Z","id":"T-814","status":"PASS","scenario":"h fixed amount","step":"P-0002 stays 203 after the rates changed"}
+{"t":"2026-12-26T11:37:04.129Z","run":"2026-12-26T11:28:21.747Z","id":"T-811","status":"PASS","scenario":"hand in twice","step":"run 2"}
+{"t":"2026-12-26T11:37:16.164Z","run":"2026-12-26T11:30:16.632Z","id":"T-814","status":"PASS","scenario":"i close","step":"cancel P-0002 closes I-0009"}
+{"t":"2026-12-26T11:37:24.682Z","run":"2026-12-26T11:14:35.102Z","id":"T-807","status":"PASS","scenario":"back button","step":"submit, Back, submit again"}
+{"t":"2026-12-26T11:37:48.601Z","run":"2026-12-26T11:28:21.747Z","id":"T-811","status":"PASS","scenario":"hand in twice","step":"run 3"}
+{"t":"2026-12-26T11:37:54.434Z","run":"2026-12-26T11:30:16.632Z","id":"T-814","status":"PASS","scenario":"j autosync","step":"precondition: S-0003 in Retry"}
+{"t":"2026-12-26T11:37:55.088Z","run":"2026-12-26T11:30:16.632Z","id":"T-814","status":"PASS","scenario":"j autosync","step":"off: the scheduled flow does nothing"}
+{"t":"2026-12-26T11:38:04.950Z","run":"2026-12-26T11:30:16.632Z","id":"T-814","status":"PASS","scenario":"j autosync","step":"on: the retry sample is sent"}
+{"t":"2026-12-26T11:38:05.091Z","run":"2026-12-26T11:30:16.632Z","id":"T-814","status":"PASS","scenario":"j autosync","step":"timer exists: every 10 minutes, enabled"}
+{"t":"2026-12-26T11:38:18.889Z","run":"2026-12-26T11:14:35.102Z","id":"T-811","status":"PASS","scenario":"cancel vs submit I-0006","step":"run 1"}
+{"t":"2026-12-26T11:38:29.768Z","run":"2026-12-26T11:30:16.632Z","id":"T-814","status":"PASS","scenario":"k daily","step":"run as system: one audit line with user system"}
+{"t":"2026-12-26T11:38:29.890Z","run":"2026-12-26T11:30:16.632Z","id":"T-814","status":"PASS","scenario":"k daily","step":"timer exists: daily 02:00, enabled"}
+{"t":"2026-12-26T11:38:33.240Z","run":"2026-12-26T11:28:21.747Z","id":"T-811","status":"PASS","scenario":"daily run twice","step":"run 1"}
+{"t":"2026-12-26T11:39:14.219Z","run":"2026-12-26T11:14:35.102Z","id":"T-811","status":"PASS","scenario":"cancel vs submit I-0006","step":"run 2"}
+{"t":"2026-12-26T11:39:19.875Z","run":"2026-12-26T11:30:16.632Z","id":"T-814","status":"PASS","scenario":"l checklist audit","step":"Activated, Draft made and one Draft changed line"}
+{"t":"2026-12-26T11:39:20.936Z","run":"2026-12-26T11:28:21.747Z","id":"T-811","status":"PASS","scenario":"daily run twice","step":"run 2"}
+{"t":"2026-12-26T11:40:07.978Z","run":"2026-12-26T11:30:16.632Z","id":"T-814","status":"PASS","scenario":"m filters","step":"inspection list: number, name, state, inspector"}
+{"t":"2026-12-26T11:40:11.610Z","run":"2026-12-26T11:30:16.632Z","id":"T-814","status":"PASS","scenario":"m filters","step":"establishment list: district"}
+{"t":"2026-12-26T11:40:12.090Z","run":"2026-12-26T11:14:35.102Z","id":"T-811","status":"PASS","scenario":"cancel vs submit I-0006","step":"run 3"}
+{"t":"2026-12-26T11:40:12.736Z","run":"2026-12-26T11:28:21.747Z","id":"T-811","status":"PASS","scenario":"daily run twice","step":"run 3"}
+{"t":"2026-12-26T11:40:42.703Z","run":"2026-12-26T11:30:16.632Z","id":"T-814","status":"PASS","scenario":"o average","step":"dash when there is no inspection in the period"}
+{"t":"2026-12-26T11:40:59.662Z","run":"2026-12-26T11:28:21.747Z","id":"T-811","status":"PASS","scenario":"two plans for E-007","step":"run 1"}
+{"t":"2026-12-26T11:41:03.676Z","run":"2026-12-26T11:14:35.102Z","id":"T-811","status":"PASS","scenario":"grant vs report done A-0003","step":"run 1"}
+{"t":"2026-12-26T11:41:40.212Z","run":"2026-12-26T11:28:21.747Z","id":"T-811","status":"PASS","scenario":"two plans for E-007","step":"run 2"}
+{"t":"2026-12-26T11:41:48.230Z","run":"2026-12-26T11:14:35.102Z","id":"T-811","status":"PASS","scenario":"grant vs report done A-0003","step":"run 2"}
+{"t":"2026-12-26T11:42:18.209Z","run":"2026-12-26T11:14:35.102Z","id":"T-811","status":"FAIL","scenario":"grant vs report done A-0003","step":"run 3"}
+{"t":"2026-12-26T11:42:20.877Z","run":"2026-12-26T11:28:21.747Z","id":"T-811","status":"PASS","scenario":"two plans for E-007","step":"run 3"}
+{"t":"2026-12-26T11:42:25.643Z","run":"2026-12-26T11:14:35.102Z","id":"T-811","status":"SKIPPED","scenario":"harness","step":"crash","cascade":"T-811/run 3"}
+{"t":"2026-12-26T11:43:09.406Z","run":"2026-12-26T11:28:21.747Z","id":"T-811","status":"PASS","scenario":"two approvals of I-0007","step":"run 1"}
+{"t":"2026-12-26T11:43:53.073Z","run":"2026-12-26T11:28:21.747Z","id":"T-811","status":"PASS","scenario":"two approvals of I-0007","step":"run 2"}
+{"t":"2026-12-26T11:44:36.055Z","run":"2026-12-26T11:28:21.747Z","id":"T-811","status":"PASS","scenario":"two approvals of I-0007","step":"run 3"}
+{"t":"2026-12-26T11:45:11.171Z","run":"2026-12-26T11:28:21.747Z","id":"T-811","status":"PASS","scenario":"two creates on I-0004","step":"run 1"}
+{"t":"2026-12-26T11:45:45.020Z","run":"2026-12-26T11:28:21.747Z","id":"T-811","status":"PASS","scenario":"two creates on I-0004","step":"run 2"}
+{"t":"2026-12-26T11:46:20.384Z","run":"2026-12-26T11:28:21.747Z","id":"T-811","status":"PASS","scenario":"two creates on I-0004","step":"run 3"}

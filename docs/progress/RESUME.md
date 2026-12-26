@@ -11,6 +11,7 @@ Start and stop: `RUN.md`. Requirement to screen to test: `docs/trace.md`. Test r
 
 ## Next actions, in order
 
+0. Run `node bin/journeys-run.js --module Inspections` to the end (about 45 minutes): the gate's Stage 6 line counts a run that failed on missing start data (`STAGE6-CLOSE.md`, last paragraph).
 1. A person confirms or overturns the ✋ decisions in `PROJECT.md` that the unattended build assumed.
 2. A person reads `docs/judge/REPORT.html` and the known limits in `RUN.md`.
 3. Faults from the independent reviewer: one batch, one commit, the tests they touch, a `re-run:` line in `STAGE6-CLOSE.md`.
