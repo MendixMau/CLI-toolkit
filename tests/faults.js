@@ -47,20 +47,20 @@ T['T-28'] = async () => {
 };
 T['T-29'] = async () => {
   const s = await login(U.inspectorSouth), p = s.page;
-  await step('T-29', 'back', 'Back after submitting shows no form that submits again', p, async () => { await X.inspection(p, 'I-0008'); for (let i = 0; i < 8; i++) await X.answer(p, i, 'Compliant'); await H.click(p, 'btnSubmitInspection'); if (!/Submitted/.test(await H.text(p, 'inspectionView'))) return 'not submitted'; await p.goBack(); await H.settle(p, 1200); await p.goForward().catch(() => {}); await H.settle(p, 1200); const again = await H.has(p, 'btnSubmitInspection'); if (again) await H.click(p, 'btnSubmitInspection'); return !again || await popup(p); });
+  await step('T-29', 'back', 'Back after submitting shows no form that submits again', p, async () => { await X.inspection(p, 'I-0008'); for (let i = 0; i < 8; i++) await X.answer(p, i, 'Compliant'); await H.click(p, 'btnSubmitInspection'); await H.yes(p, 'Submit'); if (!/Submitted/.test(await H.text(p, 'inspectionView'))) return 'not submitted'; await p.goBack(); await H.settle(p, 1200); await p.goForward().catch(() => {}); await H.settle(p, 1200); const again = await H.has(p, 'btnSubmitInspection'); if (again) { await H.click(p, 'btnSubmitInspection'); await H.yes(p, 'Submit'); } return !again || await popup(p); });
   await logout(s); const a = await login(U.auditor); await step('T-29', 'audit', 'one line Submitted', a.page, async () => { const l = (await X.audit(a.page, 'I-0008')).filter(x => /Submitted/.test(x)); return l.length === 1 || l.length + ' lines'; }); await logout(a);
 };
 T['T-30'] = async () => {
   const addr = {}; const take = async (u, list) => { const s = await login(u); for (const [k, f] of list) { await f(s.page); await H.settle(s.page, 500); addr[k] = [pathOf(s.page), u]; } await logout(s); };
   await step('T-30', 'collect', 'the right role opens the pages', null, async () => {
     await take(U.leadSouth, [['I-0010', p => X.inspection(p, 'I-0010')], ['A-0008', p => X.actionPage(p, 'A-0008')], ['P-0003', p => X.penalty(p, 'P-0003')], ['E-006', p => est(p, 'E-006')], ['Dashboard', p => menu(p, 'Dashboard')], ['Conflicts', p => menu(p, 'Conflicts')]]);
-    await take(U.admin, [['Administration', p => menu(p, 'Administration')], ['Checklist', p => menu(p, 'Checklist')], ['Contact links', p => menu(p, 'Contact links')], ['Laboratory log', p => menu(p, 'Laboratory log')], ['Audit trail', p => menu(p, 'Audit trail')]]);
+    await take(U.admin, [['Administration', p => menu(p, 'Administration')], ['Checklist', p => menu(p, 'Checklist')], ['Contact links', async p => { await menu(p, 'Administration'); await H.click(p, 'btnOpenContactLinks'); }], ['Laboratory log', p => menu(p, 'Laboratory log')], ['Audit trail', p => menu(p, 'Audit trail')]]);
     const bad = Object.entries(addr).filter(([, v]) => !v[0].startsWith('/p/')); return (!bad.length && new Set(Object.values(addr).map(v => v[0])).size === Object.keys(addr).length) || JSON.stringify(addr); });
   const check = async (u, keys, want) => { const s = await login(u), p = s.page; await step('T-30', 'open', `${u}: ${want ? 'sees' : 'does not see'} ${keys.join(', ')}`, p, async () => { const wrong = []; for (const k of keys) { await p.goto(BASE + addr[k][0], { waitUntil: 'networkidle' }); await H.settle(p, 700); const t = X.flat(await p.locator('body').innerText()), at = pathOf(p) === addr[k][0]; const see = /^[IAPE]-/.test(k) ? t.includes(k) : at && await p.locator('.sp-page:visible').count() > 0; if (see !== want) wrong.push(k + ': ' + t.slice(0, 120)); } return !wrong.length || wrong.join(' # '); }); await logout(s); };
   const admin = ['Administration', 'Checklist', 'Contact links', 'Laboratory log', 'Audit trail'];
   await check(U.leadSouth, ['I-0010', 'A-0008', 'P-0003', 'E-006', 'Dashboard'], true);
   await check(U.lead, ['I-0010', 'A-0008', 'P-0003', 'E-006', ...admin], false); await check(U.legalConflict, ['I-0010', 'A-0008', 'P-0003', 'Dashboard'], false);
-  await check(U.inspector, ['I-0010', 'A-0008', 'Dashboard', ...admin], false); await check(U.contactOliver, ['I-0010', 'A-0008', 'P-0003', 'E-006', 'Dashboard', 'Conflicts', ...admin], false); await check(U.admin, ['I-0010', 'A-0008', 'P-0003', 'Dashboard'], false);
+  await check(U.inspector, ['I-0010', 'A-0008', 'Dashboard', ...admin], false); await check(U.contactOliver, ['I-0010', 'A-0008', 'P-0003', 'E-006', 'Dashboard', 'Conflicts', ...admin], false); await check(U.admin, ['I-0010', 'A-0008', 'P-0003', 'Dashboard'], false); await check(U.auditor, ['I-0010', 'A-0008', 'P-0003', 'E-006', 'Dashboard', 'Conflicts', ...admin], true);
 };
 T['T-31'] = async () => {
   const s = await login(U.admin), p = s.page;

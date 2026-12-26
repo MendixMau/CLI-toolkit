@@ -230,6 +230,7 @@ body { font-family: var(--font-family); font-size: var(--font-size-2); color: va
 .sp-answers { align-items: stretch; } .sp-answers > .sp-answer { display: flex; }
 .sp-page .sp-answers .btn { min-height: 52px; width: 100%; height: 100%; padding: 8px;
   &:hover, &:focus { background: var(--sp-surface); color: var(--sp-ink); border-color: var(--sp-brand); } }
+.sp-remark { margin-top: 8px; }
 .sp-remarkedit { margin-top: 12px; .form-group { margin: 0; } textarea.form-control { min-height: 72px !important; } }
 .sp-page .sp-on-ok .btn, .sp-page .sp-on-ok .btn:hover, .sp-page .sp-on-ok .btn:focus { background: var(--color-success-bg); color: var(--color-success-fg); border-color: var(--color-success-fg); border-width: 2px; }
 .sp-page .sp-on-bad .btn, .sp-page .sp-on-bad .btn:hover, .sp-page .sp-on-bad .btn:focus { background: var(--color-danger-bg); color: var(--color-danger-fg); border-color: var(--color-danger-fg); border-width: 2px; }

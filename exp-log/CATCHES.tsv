@@ -15,3 +15,9 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-26T23:13:01Z	independent look	phone labels of the lists on Action_Overview, Establishment_Detail and Inspection_Detail (penalty) did not match their values: pages with the same grid name overwrote each other	serious	row 29 fix batch 1
 2026-12-26T23:13:01Z	independent look	lab log text on a Sent demo sample said it was not sent; remark not under the answer; district, user name, requested deadline missing on three pages; switch for automatic synchronisation unreadable	medium	row 29 fix batch 1
 2026-12-26T23:29:49Z	release package check	start log of a production package spoke of demo data although none was loaded	minor	row 29 fix batch 1
+2026-12-26T23:42:18Z	specification test	BR-12c rotation judged on the oldest two inspections: sort ignored when a limit is set	serious	row 29 fix batch 2
+2026-12-26T23:42:18Z	specification test	BR-19 new checklist draft got an existing version number; added questions land in the middle (same cause)	serious	row 29 fix batch 2
+2026-12-26T23:42:18Z	specification test	a remark typed just before Submit was lost and the inspection submitted with the old text	serious	row 29 fix batch 2
+2026-12-26T23:42:18Z	specification test	BR-32 inspector and lead had no Synchronise button outside a Sent or Retry sample	medium	row 29 fix batch 2
+2026-12-26T23:42:18Z	specification test	BR-03 auditor could not read settings, contact links, and holidays only by address	medium	row 29 fix batch 2
+2026-12-26T23:42:18Z	specification test	dead buttons for a lead with a conflict; old remark under a Compliant answer; two unclear laboratory texts	minor	row 29 fix batch 2

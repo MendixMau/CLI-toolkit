@@ -50,7 +50,7 @@ T['T-03'] = async () => {
   const c = await login(U.contactQuinn || U.contactNone), a = await login(U.admin), p = a.page;
   await step('T-03', 'link', 'contact without link sees no establishment, sees it after the link', p, async () => {
     const before = await c.page.locator('body').innerText();
-    await menu(p, 'Contact links'); await H.click(p, 'btnAddLink'); await H.click(p, 'btnSave'); const f = await H.field(p); if (!/contact/i.test(f)) return 'no field mark: ' + f;
+    await menu(p, 'Administration'); await H.click(p, 'btnOpenContactLinks'); await H.click(p, 'btnAddLink'); await H.click(p, 'btnSave'); const f = await H.field(p); if (!/contact/i.test(f)) return 'no field mark: ' + f;
     await pickCombo(p, 'fldContact', 'Quinn Abara'); await pickCombo(p, 'fldEstablishment', 'Corner Deli'); await H.click(p, 'btnSave');
     if (await H.row(p, 'gridLinks', 'Quinn Abara').count() !== 1) return 'link not in the list';
     await c.page.reload(); await H.settle(c.page, 1500); const after = await c.page.locator('body').innerText();
@@ -101,6 +101,7 @@ T['T-05'] = async () => {
   await logout(s);
   const a = await login(U.auditor); await step('T-05', 'audit', 'one line for each event, with old and new state', a.page, async () => { const l = (await audit(a.page, keep.mill)).map(flat), m = (await audit(a.page, keep.bar)).map(flat); return (l.length === 2 && has(l[0], 'Cancelled', 'Planned', 'Owner is away') === true && m.length === 2 && has(m.join(), 'Assigned', 'Planned') === true) || l.concat(m).join(' # '); }); await logout(a);
 };
+const submit = async p => { await H.click(p, 'btnSubmitInspection'); await H.yes(p, 'Submit'); };
 const remarkOf = p => p.locator('.mx-name-fldRemark textarea').first().inputValue();
 T['T-08'] = async () => {
   const s = await login(U.inspectorConflict), p = s.page;
@@ -108,8 +109,9 @@ T['T-08'] = async () => {
   await step('T-08', 'answer', 'a Non-compliant answer asks for the remark at once; an empty remark is refused', p, async () => {
     await answer(p, 0, 'Compliant'); await answer(p, 2, 'NonCompliant'); await H.fill(p, 'fldRemark', '   '); await H.settle(p, 700); const f = await H.field(p); await H.fill(p, 'fldRemark', 'No soap at the sink'); await H.settle(p, 900);
     const g = has(await H.text(p, 'inspectionView'), '2 of 8 answered'), v = await remarkOf(p); return (/what you saw/.test(f) && g === true && v === 'No soap at the sink') || `${f} ${g} ${v}`; });
+  await step('T-08', 'answer', 'a remark typed just before Submit is saved; an emptied remark stops the submission', p, async () => { const f = p.locator('.mx-name-fldRemark textarea').first(); await f.fill('Soap and towels missing'); await submit(p); await refusal(p); await H.settle(p, 500); await p.reload(); await H.settle(p, 1500); const a = await remarkOf(p); await H.fill(p, 'fldRemark', 'No soap at the sink'); await H.settle(p, 700); return a === 'Soap and towels missing' || a; });
   await step('T-08', 'answer', 'answers saved in part are still there after a reload', p, async () => { await inspection(p, keep.deli); const g = has(await H.text(p, 'inspectionView'), '2 of 8 answered'), v = await remarkOf(p); return (g === true && v === 'No soap at the sink') || `${g} ${v}`; });
-  await step('T-08', 'answer', 'submit is refused while questions are open', p, async () => { await H.click(p, 'btnSubmitInspection'); const m = await refusal(p); return /6 questions have no answer/.test(m) || m; });
+  await step('T-08', 'answer', 'submit is refused while questions are open', p, async () => { await submit(p); const m = await refusal(p); return /6 questions have no answer/.test(m) || m; });
   await step('T-08', 'answer', 'the rest is answered', p, async () => { for (const i of [1, 3, 4, 5, 6]) await answer(p, i, 'Compliant'); await answer(p, 7, 'NotApplicable'); return has(await H.text(p, 'inspectionView'), '8 of 8 answered'); });
   await logout(s);
   const l = await login(U.lead); await step('T-08', 'rights', 'the lead reads the answers and cannot change them', l.page, async () => { await inspection(l.page, keep.deli); const t = await H.text(l.page, 'inspectionView'); return (has(t, 'No soap at the sink') === true && await l.page.locator('.mx-name-btnCompliant:visible').count() === 0) || t.slice(0, 200); }); await logout(l);
@@ -147,9 +149,9 @@ T['T-10'] = async () => {
 T['T-11'] = async () => {
   const s = await login(U.inspectorConflict), p = s.page;
   await step('T-11', 'refuse', 'a New sample stops the submission; after cancelling it with a reason it does not', p, async () => {
-    await inspection(p, keep.deli); keep.s5 = await addSample(p, 'Left over', 'LISTERIA'); await H.click(p, 'btnOpenInspection'); await H.click(p, 'btnSubmitInspection'); const m = await refusal(p); await H.open(p, 'gridSamples', keep.s5); await H.click(p, 'btnCancelSample'); await H.reason(p, 'CancelSample', 'Not needed'); return (/not handed in/.test(m) && has(await H.text(p, 'sampleView'), 'Cancelled', 'Not needed')) || m; });
+    await inspection(p, keep.deli); keep.s5 = await addSample(p, 'Left over', 'LISTERIA'); await H.click(p, 'btnOpenInspection'); await submit(p); const m = await refusal(p); await H.open(p, 'gridSamples', keep.s5); await H.click(p, 'btnCancelSample'); await H.reason(p, 'CancelSample', 'Not needed'); return (/not handed in/.test(m) && has(await H.text(p, 'sampleView'), 'Cancelled', 'Not needed')) || m; });
   // 70 of 80 points = 87.5; one sample FAIL: minus 10 = 77.5, and never better than C
-  await step('T-11', 'submit', 'score 87.5, final 77.5, rating C, calculated by hand', p, async () => { await H.click(p, 'btnOpenInspection'); await H.click(p, 'btnSubmitInspection'); const t = await H.text(p, 'inspectionView'); return (has(t, 'Submitted', '87.5', '77.5') === true && /Rating\s*C/.test(t) && await p.locator('.mx-name-btnCompliant:visible').count() === 0) || flat(t).slice(0, 400); });
+  await step('T-11', 'submit', 'score 87.5, final 77.5, rating C, calculated by hand', p, async () => { await H.click(p, 'btnOpenInspection'); await submit(p); const t = await H.text(p, 'inspectionView'); return (has(t, 'Submitted', '87.5', '77.5') === true && /Rating\s*C/.test(t) && await p.locator('.mx-name-btnCompliant:visible').count() === 0) || flat(t).slice(0, 400); });
   await logout(s);
 };
 T['T-12'] = async () => {
@@ -163,7 +165,7 @@ T['T-12'] = async () => {
   await logout(a); await logout(adm);
   const c = await login(U.leadSouth), x = c.page, i = await login(U.inspectorSouth), y = i.page;
   await step('T-12', 'return', 'returned with a reason: back In progress, scores empty, answers stay', x, async () => { await inspection(x, 'I-0007'); await H.click(x, 'btnReturn'); await H.click(x, 'btnSubmitReturnInspection'); const f = await H.field(x); await H.reason(x, 'ReturnInspection', 'Look at Q5 again'); const t = flat(await H.text(x, 'inspectionView')); return (/reason/i.test(f) && has(t, 'In progress', 'Look at Q5 again', '8 of 8 answered') === true && !t.includes('Final score')) || f + t.slice(0, 300); });
-  await step('T-12', 'return', 'the inspector changes the answer and submits again: 100.0, A', y, async () => { await inspection(y, 'I-0007'); await answer(y, 4, 'Compliant'); await H.click(y, 'btnSubmitInspection'); return has(await H.text(y, 'inspectionView'), 'Submitted', '100.0'); });
+  await step('T-12', 'return', 'the inspector changes the answer and submits again: 100.0, A', y, async () => { await inspection(y, 'I-0007'); await answer(y, 4, 'Compliant'); await submit(y); return has(await H.text(y, 'inspectionView'), 'Submitted', '100.0'); });
   await step('T-12', 'close', 'approved without any action: Closed at once, no follow-up, 12 months for High and A', x, async () => { await inspection(x, 'I-0007'); await H.click(x, 'btnApprove'); await H.yes(x, 'Approve'); const t = flat(await H.text(x, 'inspectionView')); await menu(x, 'Inspections'); await H.fill(x, 'gridInspectionsFilter1', 'Sunny'); await H.settle(x, 900); const n = await H.rows(x, 'gridInspections').count(); return (has(t, 'Closed', 'No corrective action was needed') === true && n === 1) || n + t.slice(0, 300); });
   await logout(c); await logout(i);
 };
@@ -192,11 +194,12 @@ T['T-07'] = async () => {
 TAGS['T-06'] = { touches: ['est:E-005'] }; TAGS['T-07'] = { touches: ['est:E-003c'] };
 T['T-21'] = async () => {
   const z = await login(U.admin), p = z.page;
-  await step('T-21', 'draft', 'a second draft is refused; code used twice and points out of range are refused', p, async () => { await menu(p, 'Checklist'); await H.click(p, 'btnStartADraft'); const m = await refusal(p); await H.open(p, 'gridVersions', 'Draft'); await H.click(p, 'btnAddQuestion'); await H.fill(p, 'fldCode', 'Q1'); await H.fill(p, 'fldQuestionText', 'Thermometers are checked'); await pickCombo(p, 'fldSeverity', 'Major'); await H.fill(p, 'fldPoints', '26'); await H.click(p, 'btnSave'); const f = await H.field(p); await H.fill(p, 'fldPoints', '8'); await H.click(p, 'btnSave'); const g = await H.field(p); await H.fill(p, 'fldCode', 'Q10'); await H.click(p, 'btnSave'); return (/already a draft/.test(m) && /1 to 25/.test(f) && /already used/.test(g) && await H.row(p, 'gridDraftQuestions', 'Thermometers').count() === 1) || [m, f, g].join('|'); });
+  await step('T-21', 'draft', 'no second draft is offered; code used twice and points out of range are refused', p, async () => { await menu(p, 'Checklist'); const m = await H.has(p, 'btnStartADraft') ? 'Start a draft is offered' : ''; await H.open(p, 'gridVersions', 'Draft'); await H.click(p, 'btnAddQuestion'); await H.fill(p, 'fldCode', 'Q1'); await H.fill(p, 'fldQuestionText', 'Thermometers are checked'); await pickCombo(p, 'fldSeverity', 'Major'); await H.fill(p, 'fldPoints', '26'); await H.click(p, 'btnSave'); const f = await H.field(p); await H.fill(p, 'fldPoints', '8'); await H.click(p, 'btnSave'); const g = await H.field(p); await H.fill(p, 'fldCode', 'Q10'); await H.click(p, 'btnSave'); return (!m && /1 to 25/.test(f) && /already used/.test(g) && await H.row(p, 'gridDraftQuestions', 'Thermometers').count() === 1) || [m, f, g].join('|'); });
   await step('T-21', 'activate', 'the last editor cannot activate', p, async () => { const t = await H.text(p, 'versionView'); return !await H.has(p, 'btnActivate') || t; });
   await logout(z);
   const y = await login(U.admin2), q = y.page;
   await step('T-21', 'activate', 'another administrator activates; version 2 becomes Retired and has no buttons', q, async () => { await menu(q, 'Checklist'); await H.open(q, 'gridVersions', 'Draft'); await H.click(q, 'btnActivate'); await H.yes(q, 'Activate'); await menu(q, 'Checklist'); const r = flat(await H.text(q, 'gridVersions')); await H.open(q, 'gridVersions', 'Active'); return (/3 Active 10/.test(r) && /2 Retired/.test(r) && !await H.has(q, 'btnAddQuestion') && !await H.has(q, 'btnChangeQuestion')) || r; });
+  await step('T-21', 'draft', 'two administrators start a draft from the same page: one draft, the second is told', q, async () => { const s2 = await login(U.admin), o = s2.page; await menu(q, 'Checklist'); await menu(o, 'Checklist'); await H.click(q, 'btnStartADraft'); await H.settle(q, 800); const a = await H.text(q, 'versionView'); await H.click(o, 'btnStartADraft'); const m = await refusal(o); await logout(s2); return (/version 4/i.test(a) && /already a draft, version 4/.test(m)) || a.slice(0, 80) + '|' + m; });
   await logout(y);
 };
 T['T-22'] = async () => {

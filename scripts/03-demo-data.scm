@@ -57,7 +57,7 @@
    (s6 decision "$Version = empty" (true s13) (false m12))
    (s13 end)
    (m12 merge (goto s7))
-   (s7 retrieve Questions (from FoodSafety.ChecklistQuestion) (where "[FoodSafety.ChecklistQuestion_ChecklistVersion = $Version]") (sort (FoodSafety.ChecklistQuestion.SortOrder ascending)))
+   (s7 retrieve Questions (from FoodSafety.ChecklistQuestion) (where "[FoodSafety.ChecklistQuestion_ChecklistVersion = $Version]") (sort (FoodSafety.ChecklistQuestion.SortOrder Ascending)))
    (s8 aggregate QuestionCount Count Questions)
    (s9 change Inspection (set FoodSafety.Inspection.QuestionCount "$QuestionCount") (set FoodSafety.Inspection.AnsweredCount "if $Score = empty then 0 else $QuestionCount") (commit))
    (s10 loop Question (in Questions) (s14 create Answer FoodSafety.Answer (set FoodSafety.Answer_Inspection "$Inspection") (set FoodSafety.Answer_ChecklistQuestion "$Question") (set FoodSafety.Answer.SortOrder "$Question/SortOrder") (set FoodSafety.Answer.AnswerValue "if $Score = empty then empty else if contains($NonCompliant, $Question/Code) then FoodSafety.AnswerValue.NonCompliant else FoodSafety.AnswerValue.Compliant") (set FoodSafety.Answer.Remark "if contains($NonCompliant, $Question/Code) then 'Seen during the visit' else empty") (commit)))

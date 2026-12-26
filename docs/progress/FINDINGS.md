@@ -8,3 +8,5 @@
 | 2026-12-26 | `execute-app-oql!`: an entity whose name is an OQL word (`Conflict`) needs quotes | `DELETE FROM FoodSafety."Conflict"` |
 | 2026-12-26 | The package of `mendix app build` is in developer mode with developer constants in `etc/configurations/Default.conf` | `run/start.sh` removes them |
 | 2026-12-26 | A list view has no text for an empty list | A line in the theme, or a data source that returns the sentence |
+| 2026-12-26 | In a microflow `(sort (Attribute descending))` is accepted and stored as ascending, without a word; only `Descending` with a capital works. On a page `descending` does work | The generator writes `Descending`; every flow in `scripts/` was compared with what the model prints, no other word was lost |
+| 2026-12-26 | A validation message on a form is lost when the same flow refreshes the record the form's data view hangs on | Commit without refresh in that branch |

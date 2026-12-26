@@ -2,7 +2,7 @@
 (function () {
     var list = { "establishment-detail": "establishment-overview", "inspection-detail": "inspection-overview", "sample-detail": "inspection-overview",
         "action-detail": "action-overview", "penalty-detail": "penalty-overview", "checklist-detail": "checklist-overview",
-        "holiday-overview": "admin-home", "contact-inspection": "contact-home" };
+        "holiday-overview": "admin-home", "contact-link-overview": "admin-home", "settings-view": "admin-home", "contact-inspection": "contact-home" };
     function mark() {
         var links = document.querySelectorAll(".region-topbar .mx-navbar-item > a, .region-sidebar .mx-navigationtree a");
         if (!links.length) { return; }

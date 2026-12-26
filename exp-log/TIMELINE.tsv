@@ -33,3 +33,5 @@ start	end	step	note
 2026-12-26T22:48:48Z	2026-12-26T23:02:00Z	proof	fault journeys T-26 to T-32, T-34 empty database, T-35 bad events, T-36 restart, T-39 scheduled runs: all pass
 2026-12-26T23:02:20Z	2026-12-26T23:09:51Z	review	row 29: module review prepared, 39 pages shot, hand-over documents, seven indexes; two independent reviewers at work
 2026-12-26T23:09:51Z	2026-12-26T23:29:49Z	fix batch 1	look findings: phone labels per page, inline remark, window titles and height, missing columns, badges, widths; stand-in page removed; second runtime used for looking
+2026-12-26T23:29:49Z	2026-12-26T23:42:18Z	specification test	independent agent: 3 serious, 2 medium, 4 minor
+2026-12-26T23:42:18Z	2026-12-26T23:55:54Z	fix batch 2	9 findings of the specification test fixed; new testflow for the rotation rule, journeys extended; T-08 to T-12 pass

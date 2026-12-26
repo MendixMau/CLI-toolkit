@@ -41,3 +41,15 @@ time	row	gate	result	seconds
 2026-12-26 23:04:35	17-start-run	check	PASS	4
 2026-12-26 23:04:38	-	check	PASS	2
 2026-12-26 23:08:54	index	check	PASS	3
+2026-12-26 23:21:17	release	build	PASS	58
+2026-12-26 23:21:19	release	release-strip	PASS	0
+2026-12-26 23:21:37	release	package-start	FAIL	18
+2026-12-26 23:24:46	release	build	PASS	58
+2026-12-26 23:24:48	release	release-strip	PASS	0
+2026-12-26 23:25:06	release	package-start	PASS	18
+2026-12-26 23:29:23	fix-batch-1	check	PASS	11
+2026-12-26 23:30:57	release	build	PASS	60
+2026-12-26 23:30:59	release	release-strip	PASS	0
+2026-12-26 23:31:19	release	package-start	PASS	20
+2026-12-26 23:47:35	fix-batch-2	check	PASS	14
+2026-12-26 23:47:38	FoodSafety	test	PASS	0

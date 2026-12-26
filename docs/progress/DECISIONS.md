@@ -17,3 +17,6 @@ Decisions of the stages are in `PROJECT.md`; the answers to the open questions Q
 | 2026-12-26 | Contacts are shown with full name and user name; `Profile.LoginName` is a copy of the account name | As in the wireframe; the account name of someone else is not readable through the platform's own user record |
 | 2026-12-26 | Two small scripts in the theme: a new page starts at its top, the menu marks the open page | The platform does neither with this layout |
 | 2026-12-26 | Walking skeleton was UC-02, so plan row 7 came before rows 5 and 6 | It touches rights, lock, audit, form and list with the least data |
+| 2026-12-26 | Submitting asks "Submit this inspection?" | It cannot be undone by the inspector, and a remark that is still being typed is saved first |
+| 2026-12-26 | The auditor has the Administration page with the settings, holidays and contact links, read only | BR-03: the auditor reads everything |
+| 2026-12-26 | Synchronise with laboratory is also on the Inspections page, for inspectors and team leads | BR-32 gives it to them without a condition |
