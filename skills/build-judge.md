@@ -316,11 +316,12 @@ Small-app mode has its own bar ("Small-app mode" above). In normal mode, on NOT 
 P1 and P2 back into the build loop as findings (the judge never fixes anything), rebuilds the release, and starts a **new**
 fresh judge: a judge that saw its own earlier report grades the fix it hoped for.
 
-**The next round judges what changed.** The new judge gets the new release commit, the earlier `judge.json` and the `re-run:` lines, and
-checks those lines against `git diff`. On the new package it always runs demo data and the main process (`works`), every earlier P1 and P2, and
-security check 4; and in full each aspect a change touches: theme, page or wording -> `ui`; flow, entity, access rule, setting or Java ->
-`architecture` and `security`; for `testing`, the ids whose subject changed and the role probes of a changed rule. In doubt it is touched. Every other
-check is copied with its evidence, `denominator` ending `(carried from <commit>)`: the one exception to rule 2. *Failure: the second round after three
+**The next round judges what changed.** The new judge gets the new release commit, the earlier `judge.json` and the `re-run:` lines: claims
+to check. It runs `git diff <earlier judged commit>..<new commit>` itself. **An aspect carries over only when no fix commit touched its code**, and
+that diff shows it: the one exception to rule 2. Everything a fix touched is checked again in full: theme, page or wording -> `ui`; flow, entity,
+access rule, setting or Java -> `architecture` and `security`; a test, or anything a test covers -> `testing`. In doubt it is touched. On the new
+package always: demo data and the main process (`works`), every earlier P1 and P2, security check 4. A carried check keeps its evidence, its
+`denominator` ending `(carried from <commit>)`. *Failure: the second round after three
 small fixes repeated all six aspects, about 40 minutes. Its one new fault was in `ui`, which the change to the theme touches.*
 
 **A serious finding blocks, whatever the verdict line says**, in auto mode too. Serious = a P1, or a P1 or P2 under `security`.
