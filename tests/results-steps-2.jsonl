@@ -504,3 +504,13 @@
 {"t":"2026-12-26T11:40:42.703Z","row":"T-814","scenario":"o average","step":"dash when there is no inspection in the period","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-814-o average-dash when there is no inspection in the period-pass-2.png","defect":""}
 {"t":"2026-12-26T11:40:42.706Z","note":"journey-time","id":"T-814","ms":612244,"lane":"T1","kept":true}
 {"t":"2026-12-26T11:40:44.688Z","note":"journeys-run done","wall_ms":614377,"pass":22,"fail":0,"skipped":0,"peak_sessions":2,"budget":5}
+{"t":"2026-12-26T12:06:24.281Z","note":"journeys-run","lanes":[],"tail":["T-201,T-202,T-203,T-204,T-205,T-206,T-207"],"budget":5,"mode":"tabs"}
+{"t":"2026-12-26T12:06:50.524Z","row":"T-201","scenario":"add","step":"district-not-choosable","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-201-add-district-not-choosable-pass-2.png","defect":""}
+{"t":"2026-12-26T12:06:58.399Z","row":"T-201","scenario":"add","step":"added-E-008","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-201-add-added-E-008-pass-2.png","defect":""}
+{"t":"2026-12-26T12:07:08.565Z","row":"T-201","scenario":"change","step":"name-changed","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-201-change-name-changed-pass-2.png","defect":""}
+{"t":"2026-12-26T12:07:13.994Z","row":"T-201","scenario":"audit","step":"added-changed","result":"PASS","evidence":"","defect":""}
+{"t":"2026-12-26T12:07:13.994Z","note":"journey-time","id":"T-201","ms":49273,"lane":"T1","kept":true}
+{"t":"2026-12-26T12:07:43.093Z","row":"T-202","scenario":"refusal","step":"spaces-only-name","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-202-refusal-spaces-only-name-pass-2.png","defect":""}
+{"t":"2026-12-26T12:08:06.387Z","row":"T-202","scenario":"stale","step":"bjorn-refused","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-202-stale-bjorn-refused-pass-2.png","defect":""}
+{"t":"2026-12-26T12:08:08.212Z","note":"journey-time","id":"T-202","ms":54218,"lane":"T1","kept":true}
+{"t":"2026-12-26T12:08:32.993Z","row":"T-203","scenario":"search","step":"name-bak","result":"PASS","evidence":"docs/progress/snapshots/scenarios/T-203-search-name-bak-pass-2.png","defect":""}
