@@ -224,12 +224,12 @@ body:has(.sp-at-start-legal) .region-sidebar .mx-navigationtree:not(:has(a.activ
 .sp-kpis { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
 .mx-checkbox.label-after { display: flex; align-items: center; gap: 8px; }
 .mx-checkbox.label-after input[type="checkbox"] { margin: 0; position: static; flex: none; }
-.widget-datagrid .td.clickable.sp-l-no- .td-text, .widget-datagrid .td.clickable.sp-l-code .td-text { color: var(--mxt-primary); text-decoration: underline; }
+.widget-datagrid .td.clickable.sp-l-no- .td-text, .widget-datagrid .td.clickable.sp-l-code .td-text, .widget-datagrid .td.clickable.sp-l-version .td-text { color: var(--mxt-primary); text-decoration: underline; }
 .mx-listview-empty label { font-size: 0; margin: 0; }
 .mx-listview-empty label::after { content: "None."; font-size: 14px; font-weight: 400; color: var(--mxt-muted); }
 .mx-radiogroup .radio label { display: flex; align-items: center; min-height: 32px; margin: 0; padding-top: 0; padding-bottom: 0; }
 .mx-radiogroup .radio input[type="radio"] { align-self: center; top: 0; }
-.widget-datagrid .td .btn + .btn { margin-left: 8px; }
+.widget-datagrid .td .btn:not(:last-child) { margin-right: 8px; }
 // A row shown as a card opens wherever it is touched; buttons in it stay on top.
 @media (max-width: 1100px) {
   .widget-datagrid .widget-datagrid-grid-body .tr { position: relative; }
@@ -245,3 +245,7 @@ body:has(.sp-at-start-legal) .region-sidebar .mx-navigationtree:not(:has(a.activ
 .sp-page .btn.sp-answer { min-width: 0; padding-left: 6px; padding-right: 6px; }
 .sp-answers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .mx-name-establishmentList > ul > .mx-listview-empty label::after { content: "No establishment is linked to your account yet. The Food Safety Service links it for you."; }
+.mx-radiogroup { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.mx-radiogroup .radio { margin: 0; }
+.mx-name-dateInput .mx-dateinput, .sp-page .mx-datepicker { max-width: 320px; }
+.widget-datagrid .sp-l-version { justify-content: flex-start !important; text-align: left !important; }
