@@ -627,6 +627,11 @@ _ob_journeys_ran() {
 # every id it gives the module has run, and a module-close run (`node bin/journeys-run.js --module <M>`, or `all`; it
 # writes the {module_run} line) exists. Else the reason starts "short:" and names what did not run. Field: a "full"
 # run left out the restart, row-lock and health proofs, and nothing said so. A table without Kind reads as before.
+# A line {scenario "harness", step "crash"} is journeys-run.js saying the journey threw, not a step of the app: it is no run.
+# An older runner counted it as one and wrote "ran":19,"not_run":[] over 19 crashes (SafePlate re-trial, 2026-12-26: no seed
+# snapshot). So a {module_run} line is read with the crash lines of its own `run`: an id that only crashed there is owed again,
+# also when an EARLIER run was good, exactly as if the line named it in not_run; a later PASS or FAIL step pays it. A crash
+# behind a PASS or FAIL step of the same run is an ordinary red (ran), and a crash outside a module close takes nothing back.
 _ob_journeys_results_ran() {
   local f="$1/tests/results.jsonl" plan
   [ -s "$f" ] || { printf 'no step in tests/results.jsonl'; return 1; }
@@ -635,12 +640,15 @@ _ob_journeys_results_ran() {
   awk -v mod="$2" '
     function trim(s) { gsub(/^[[:space:]`*]+|[[:space:]`*]+$/, "", s); return s }
     FNR == NR {
+      rk = ""; if (match($0, /"run" *: *"[^"]*"/)) rk = substr($0, RSTART, RLENGTH)
       if (match($0, /"id" *: *"[^"]+"/)) {
         id = substr($0, RSTART, RLENGTH); sub(/^"id" *: *"/, "", id); sub(/"$/, "", id)
-        if ($0 ~ /"status" *: *"(PASS|FAIL)"/) ran[id] = 1
+        if ($0 ~ /"scenario" *: *"harness"/ && $0 ~ /"step" *: *"crash"/) { crash[id] = 1; q = ++nc[rk]; cid[rk, q] = id }
+        else if ($0 ~ /"status" *: *"(PASS|FAIL)"/) { ran[id] = 1; app[rk, id] = 1 }
       }
       if (match($0, /"module_run" *: *"[^"]+"/)) {
         id = substr($0, RSTART, RLENGTH); sub(/^"module_run" *: *"/, "", id); sub(/"$/, "", id); closed[tolower(id)] = 1
+        q = nc[rk] + 0; for (i = 1; i <= q; i++) { id = cid[rk, i]; if (!((rk, id) in app)) delete ran[id] }
         # The newest close counts: what it could not run is owed again, whatever an older run did; a later re-run pays it.
         if (match($0, /"not_run" *: *\[[^]]*\]/)) {
           s = substr($0, RSTART, RLENGTH); sub(/^[^[]*\[/, "", s); gsub(/[]" ]/, "", s)
@@ -671,10 +679,10 @@ _ob_journeys_results_ran() {
       for (j = 1; j <= k; j++) {
         t = ms[j]; gsub(/[`*]/, "", t)
         if (t != "" && tolower(t) == tolower(mod)) {
-          planned = planned " " tid; if (tid in ran) ok = 1
+          planned = planned " " tid; if (tid in ran) ok = 1; else if (tid in crash) ncr++
           if (kc && !((tid, "k") in cnt)) {
             cnt[tid, "k"] = 1; np++; kind = tolower(trim(c[kc]))
-            if (tid in ran) nr++; else miss = miss " " tid (kind == "" ? "" : "/" kind)
+            if (tid in ran) nr++; else miss = miss " " tid (kind == "" ? "" : "/" kind) (tid in crash ? "(crashed before its first step)" : "")
           }
         }
       }
@@ -689,6 +697,7 @@ _ob_journeys_results_ran() {
       if (ok) exit 0
       if (!seen) printf "TEST-PLAN.md has no table with a Module column: add a `Module` column to the journeys table (`| Id | Module | ... |`)"
       else if (planned == "") printf "no TEST-PLAN row names this module"
+      else if (ncr) printf "planned%s, none ran: %d crashed in the harness before the first step", planned, ncr
       else printf "planned%s, none in tests/results.jsonl", planned
       exit 1
     }' "$f" "$plan" 2>/dev/null

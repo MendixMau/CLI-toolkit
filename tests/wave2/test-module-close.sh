@@ -16,7 +16,7 @@ ok()  { PASS=$((PASS+1)); printf '  ok   %s\n' "$1"; }
 bad() { FAIL=$((FAIL+1)); printf '  FAIL %s\n' "$1"; [ -n "${2:-}" ] && printf '         got: %s\n' "$2" | head -12; }
 
 echo "== O: the journeys obligation holds a Kind plan to its own denominator =="
-proj() { local d="$WORK/$1"; mkdir -p "$d/tests" "$d/docs/progress" "$d/architecture/modules/Desk"; cp "$2" "$d/docs/progress/TEST-PLAN.md"; cp "$3" "$d/tests/results.jsonl"; printf '%s' "$d"; }
+proj() { local d="$WORK/$1"; mkdir -p "$d/tests" "$d/docs/progress" "$d/architecture/modules/${4:-Desk}"; cp "$2" "$d/docs/progress/TEST-PLAN.md"; cp "$3" "$d/tests/results.jsonl"; printf '%s' "$d"; }
 ob() { bash "$OB" "$1" 2>/dev/null | grep '^Obligation journeys'; }
 want() { local o; o="$(ob "$2")"; if grep -qE -- "$3" <<<"$o"; then ok "$1"; else bad "$1: wanted /$3/" "$o"; fi; }
 d="$(proj before "$FX/TEST-PLAN.md" "$FX/before-close.results.jsonl")"
@@ -48,6 +48,28 @@ want "O7 no Kind column: unchanged, PASS" "$d" 'PASS — 1 of 1 discharged'
 sed 's#`bash tests/restart.sh`#`bash tests/restart.sh \\| tee x.log`#' "$FX/TEST-PLAN.md" > "$WORK/pipe.md"
 d="$(proj pipe "$WORK/pipe.md" "$FX/close-short.results.jsonl")"
 want "O8 an escaped pipe in a Run cell shifts no column" "$d" 'NOT RUN: T-12/restart\)'
+
+echo "== C: a journey that only crashed in the harness is no run (lines an older runner recorded as 19 of 19 ran) =="
+AL="$FX/crash-all.results.jsonl"; RE="$FX/crash-rerun.results.jsonl"; LA="$FX/crash-late.results.jsonl"
+cproj() { proj "$1" "$FX/TEST-PLAN.crash.md" "$2" Inspections; }
+grep -q '"planned":19,"ran":19,"not_run":\[\]' "$AL" || bad "C0 the captured close no longer says 19 of 19"
+d="$(cproj c1 "$AL")"
+want "C1 every proof crashed: owed, whatever the module_run line says" "$d" 'PENDING — 0 of 1 discharged; NOT DONE: Inspections'
+want "C2 ... and says why" "$d" 'Inspections\(planned T-401 .* T-814, none ran: 19 crashed in the harness before the first step\)'
+cat "$RE" "$AL" > "$WORK/c3.jsonl"; d="$(cproj c3 "$WORK/c3.jsonl")"
+want "C3 a good run EARLIER than that close does not discharge it: the newest close counts, as in O10" "$d" 'none ran: 19 crashed'
+cat "$AL" "$RE" > "$WORK/c4.jsonl"; d="$(cproj c4 "$WORK/c4.jsonl")"
+want "C4 the re-run AFTER it pays every id, no second --module run: PASS" "$d" 'PASS — 1 of 1 discharged'
+{ cat "$AL" "$RE"; grep -v module_run "$AL"; } > "$WORK/c5.jsonl"; d="$(cproj c5 "$WORK/c5.jsonl")"
+want "C5 a later crash outside a module close takes a closed module nothing back" "$d" 'PASS — 1 of 1 discharged'
+# A close whose T-811 crashed behind 20 recorded steps: the captured T-811 lines, with the captured close line on their run.
+RUN811="$(sed -n '1s/.*"run":"\([^"]*\)".*/\1/p' "$LA")"; grep module_run "$AL" | sed "s/\"run\":\"[^\"]*\"/\"run\":\"$RUN811\"/" > "$WORK/close811"
+{ grep -v '"id":"T-811"' "$RE"; cat "$LA" "$WORK/close811"; } > "$WORK/c6.jsonl"; d="$(cproj c6 "$WORK/c6.jsonl")"
+want "C6 a crash behind recorded steps ran: PASS (green or red is Stage 6's question)" "$d" 'PASS — 1 of 1 discharged'
+{ cat "$RE"; grep '"step":"crash"' "$LA"; cat "$WORK/close811"; } > "$WORK/c7.jsonl"; d="$(cproj c7 "$WORK/c7.jsonl")"
+want "C7 the same close with the crash line alone: 18 of 19, that id named" "$d" 'Inspections\(18 of 19 planned proofs ran; NOT RUN: T-811/race\(crashed before its first step\)\)'
+{ sed 's/"status":"PASS"/"status":"FAIL"/' "$RE"; cat "$WORK/close811"; } > "$WORK/c8.jsonl"; d="$(cproj c8 "$WORK/c8.jsonl")"
+want "C8 ordinary reds still count as ran" "$d" 'PASS — 1 of 1 discharged'
 
 command -v node >/dev/null 2>&1 || { echo "SKIP R: no node"; echo "passed $PASS, failed $FAIL"; [ "$FAIL" -eq 0 ]; exit; }
 echo "== R: journeys-run.js --module =="
@@ -94,6 +116,24 @@ p="$(rp oldlib true)"; sed -i.bak 's/BASE, U, RUN_ID,/BASE, U,/' "$p/tests/lib.j
 [ $rc = 0 ] && grep -q '3 of 3 planned proofs ran' <<<"$out" && ok "R14 an older tests/lib.js without RUN_ID still counts its run" || bad "R14 rc $rc" "$(tail -4 <<<"$out")"
 p="$(rp nokind 'touch ran-it')"; sed -i.bak 's/| Kind |/| Sort |/' "$p/docs/progress/TEST-PLAN.md"; go "$p" --module Desk
 [ ! -e "$p/ran-it" ] && grep -q 'NOT RUN: P-01' <<<"$out" && ok "R15 without a Kind column no Run cell is executed" || bad "R15 rc $rc" "$(tail -4 <<<"$out")"
+# crashy <project>: its stub journeys crash before their first step (all with CRASH_ID set) or behind it (CRASH_LATE=<id>)
+crashy() { sed -i.bak -e 's/CRASH_ID === id/CRASH_ID/' -e "s/  await L.logout(s);/  await L.logout(s); if (process.env.CRASH_LATE === id) throw new Error('late crash');/" "$1/tests/journeys.js"; }
+p="$(rp allcrash 'exit 3')"; crashy "$p"; CRASH_ID=1 go "$p" --module Desk
+[ $rc = 1 ] && grep -q '^module-close Desk: 0 of 3 planned proofs ran (journey 0 of 2, restart 0 of 1); 0 PASS, 0 FAIL' <<<"$out" \
+  && grep -q 'NOT RUN: T-01 (journey): crashed before its first step: stub crash' <<<"$out" && grep -q '"planned":3,"ran":0,"not_run":\["T-01","T-02","P-01"\]' "$p/tests/results.jsonl" \
+  && grep -q 'PENDING' <<<"$(ob "$p")" && ok "R16 every journey crashed: 0 ran, each NOT RUN with the crash, exit 1, owed" || bad "R16 rc $rc" "$(tail -5 <<<"$out"; tail -1 "$p/tests/results.jsonl"; ob "$p")"
+p="$(rp latecrash true)"; crashy "$p"; CRASH_LATE=T-01 go "$p" --module Desk
+[ $rc = 1 ] && grep -q '3 of 3 planned proofs ran.*2 PASS, 1 FAIL' <<<"$out" && grep -q 'red: T-01' <<<"$out" && grep -q 'PASS — 1 of 1' <<<"$(ob "$p")" \
+  && ok "R17 a crash behind a recorded step ran and is red" || bad "R17 rc $rc" "$(tail -4 <<<"$out"; ob "$p")"
+# With the test guard on (it needs a model file and its log): what crashed may run again on the same code, what passed may not.
+export MXTK_TEST_LOCK="$WORK/guard.lock"
+p="$(rp guard 'test -e fixed \|\| exit 3')"; crashy "$p"; echo 'Test guard: on' > "$p/PROJECT.md"; echo m > "$p/App.mpr"
+CRASH_ID=1 go "$p" --module Desk; a=$rc; touch "$p/fixed"; go "$p" --module Desk; b=$rc
+[ "$a$b" = 10 ] && ! grep -q REFUSED <<<"$out" && ok "R18 after a close where nothing ran the guard allows the whole --module run again" || bad "R18 $a $b" "$(tail -5 <<<"$out")"
+go "$p" --module Desk; c=$rc
+[ $c = 2 ] && grep -q 'test-guard: REFUSED: module Desk had its full run' <<<"$out" && ok "R19 control: after a close that ran, the guard refuses it" || bad "R19 $c" "$(tail -4 <<<"$out")"
+CRASH_ID=1 go "$p" --why again --module Desk; a=$rc; go "$p" T-01; b=$rc
+[ "$a$b" = 10 ] && ok "R20 an id that passed before and then only crashed is owed, and its re-run by id is allowed" || bad "R20 $a $b" "$(tail -4 <<<"$out")"
 
 echo "passed $PASS, failed $FAIL"
 [ "$FAIL" -eq 0 ]
