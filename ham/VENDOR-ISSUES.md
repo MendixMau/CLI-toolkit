@@ -8,7 +8,7 @@ as Mendix 11.17.0, MPR v2"), Linux x64, on 2026-12-11, with Scheme forms, and th
 status columns say what each re-run showed: **still present**, **changed** (still present, with different output
 or a partial fix) or **fixed**. The 0.9.0-beta column is a re-run of 2026-12-24 on blank Mendix 11.18 apps, Linux x64: 4 fixed, 4 changed,
 10 still present. Items whose status moved have a "0.9.0-beta" note at their end; **[C §n]** cites the report
-[C-check-runtime-merge.md](https://github.com/MendixMau/ham-toolkit/blob/9347531e/docs/research/cli-matrix-2026-12-24/C-check-runtime-merge.md), pinned at commit 9347531e. Some are requests for a feature, some
+[C-check-runtime-merge.md](https://github.com/MendixMau/ham-toolkit/blob/main/docs/research/cli-matrix-2026-12-24/C-check-runtime-merge.md). Some are requests for a feature, some
 are questions about intended behaviour, and some are a mismatch between a skill text (`mendix export-skills`, 0.0.7-beta)
 and what the CLI did. Where a point was our own mistake, the item says so.
 V-16 to V-18 are the exception to "a blank app": they were re-run on copies of two small 11.16.1 apps of our own
