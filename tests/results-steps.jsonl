@@ -994,3 +994,4 @@
 {"t":"2026-12-26T02:35:48.041Z","note":"journey-time","id":"T-09","ms":232208,"lane":"L1","kept":true}
 {"t":"2026-12-26T02:35:49.888Z","note":"journeys-run done","wall_ms":234140,"pass":23,"fail":0,"skipped":0,"peak_sessions":4,"budget":4}
 {"t":"2026-12-26T02:38:29.071Z","note":"session budget 5 reached: signing out idle inspector.tomas to sign in admin.wanda"}
+{"t":"2026-12-26T02:41:58.604Z","row":"T-22","scenario":"restart","step":"run contract","result":"PASS"}

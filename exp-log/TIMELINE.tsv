@@ -26,3 +26,9 @@ start	end	step	note
 2026-12-26T00:57:00Z	2026-12-26T01:22:21Z	pre-judge gate on package 4efb979	independent agent: works 10 of 10, testing 3 of 3, lists 41 of 43 (two lists said only None, fixed), 3 P3 (fixed)
 2026-12-26T01:12:00Z	2026-12-26T02:02:01Z	judge 1 on 4efb979	NOT DEMO-READY: 1 P1 (empty lists of the supplied demo data had no recorded reason), 2 P2, 7 P3; ui good, architecture good, works poor, testing good, video excellent, security good; saw the 02:00 daily run fire by itself with 1,1,1,1
 2026-12-26T02:11:20Z	2026-12-26T02:19:28Z	pre-judge gate on the final release 34bdef6	independent agent: works 10 of 10, testing 3 of 3, lists 43 of 43, 0 P1, 0 P2, 1 P3
+2026-12-26T01:48:30Z	2026-12-26T02:41:58Z	full run on 259e69c	22 of 22 ran, 20 PASS; T-09 over a step's time limit, T-10 because a check gate rebuilt pages under the running app
+2026-12-26T02:10:20Z	2026-12-26T02:41:58Z	full run on 34bdef6	22 of 22 ran, 21 PASS; T-11 red because the judge's test run used the same mock at that moment
+2026-12-26T01:56:00Z	2026-12-26T02:41:58Z	judge 2 on 34bdef6	DEMO-READY: 0 P1, 3 P2; ui good, architecture good, works excellent, testing good, video excellent, security excellent
+2026-12-26T02:32:00Z	2026-12-26T02:41:58Z	smoke set, T-04, T-11 on 7b82e33	23 PASS, 0 FAIL
+2026-12-26T02:39:00Z	2026-12-26T02:41:58Z	gate-check 6	Stage 6: RELEASE CANDIDATE (auto-mode); 16 decisions await a person
+2026-12-26T02:40:00Z	2026-12-26T02:41:58Z	run contract from a clean copy, final commit	T-22: "status":"PASS"

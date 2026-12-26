@@ -32,7 +32,7 @@ In scope, real: everything in SPEC, the laboratory link included. Stubbed: nothi
 | 05 | BUILD | UC-22, UC-24: r05-administration-audit.scm | Administration, Settings_View, Holiday_Add, AuditTrail_Overview and their flows | 03 | ui-preflight-pages.md | built |
 | 06 | BUILD | r06-inspections-domain.scm | 9 entities, enumerations, access rules, indexes | 02 | security-is-not-a-later-script.md | built |
 | 07 | BUILD | UC-06, UC-07: r07-conflicts.scm | Conflict_Overview, Conflict_Declare, Reason_Dialog and their flows | 06 | mendixcli-app-rules.md | built |
-| 08 | HARNESS | Close Core: journeys, LOOK, mendix-gate.sh build | module close | 07 | module-review.md, must-haves.md | not built |
+| 08 | HARNESS | Close Core: journeys, LOOK, mendix-gate.sh build | module close | 07 | module-review.md, must-haves.md | built |
 | 09 | BRIEF | Check the Inspections brief | — | 08 | none | built |
 | 10 | BUILD | UC-21: r10-checklists.scm | Checklist_Overview, Checklist_Detail, Question_Edit and their flows | 06 | ui-preflight-pages.md | built |
 | 11 | BUILD | UC-04, UC-05: r11-planning.scm | Inspection_Overview, Inspection_Plan, Inspection_Reschedule, Inspection_Assign and their flows | 10 | mendixcli-app-rules.md | built |
@@ -43,16 +43,16 @@ In scope, real: everything in SPEC, the laboratory link included. Stubbed: nothi
 | 16 | BUILD | UC-14, UC-15: r16-actions.scm | Action_Overview, Action_Detail, Action_Contact and their flows | 13 | ui-preflight-pages.md | built |
 | 17 | BUILD | UC-16, UC-17: r17-extensions.scm | Extension_Request and its flows | 16 | mendixcli-app-rules.md | built |
 | 18 | BUILD | UC-18, UC-19, UC-20: r18-penalties.scm | Penalty_Overview, Penalty_Detail, Penalty_Contact, Penalty_Edit, Penalty_Settle and their flows | 13 | mendixcli-app-rules.md | built |
-| 19 | HARNESS | Close Inspections: journeys, LOOK, mendix-gate.sh build | module close | 18 | module-review.md, must-haves.md | not built |
+| 19 | HARNESS | Close Inspections: journeys, LOOK, mendix-gate.sh build | module close | 18 | module-review.md, must-haves.md | built |
 | 20 | BRIEF | Check the Oversight brief | — | 19 | none | built |
 | 21 | BUILD | r21-demo-data.scm | ASU_Startup, demo users and records, run/start.sh, run/stop.sh | 06 | fixture-seeding.md | built |
 | 22 | BUILD | UC-23: r22-daily.scm | DailyProcessing, ACT_Daily_Run, 02:00 event | 18 | mendixcli-app-rules.md | built |
 | 23 | BUILD | UC-01: r23-dashboard.scm | Dashboard, DS_Dashboard | 18 | ui-preflight-pages.md | built |
 | 24 | BUILD | UC-13: r24-start-pages.scm | Home_Inspector, Home_Lead, Home_Legal, Home_Admin, MyEstablishments, role home pages | 18 | ui-preflight-pages.md | built |
 | 25 | BUILD | UC-25: r25-export.scm | Inspections_Export, ACT_Inspections_Export | 11 | mendixcli-app-rules.md | built |
-| 26 | HARNESS | Close Oversight: journeys, LOOK, mendix-gate.sh build | module close | 25 | module-review.md, must-haves.md | not built |
-| 27 | PROVE | Full run of every journey on a fresh start | N of N journeys | 26 | journey-proof.md, build-judge.md | not built |
-| 28 | RUN | gate-check.sh <project> 5 | every Stage 5 obligation is discharged or waived with a reason: 0 PENDING | 27 | none | not built |
+| 26 | HARNESS | Close Oversight: journeys, LOOK, mendix-gate.sh build | module close | 25 | module-review.md, must-haves.md | built |
+| 27 | PROVE | Full run of every journey on a fresh start | N of N journeys | 26 | journey-proof.md, build-judge.md | built |
+| 28 | RUN | gate-check.sh <project> 5 | every Stage 5 obligation is discharged or waived with a reason: 0 PENDING | 27 | none | built |
 
 ## Row details
 
