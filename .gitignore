@@ -18,3 +18,4 @@ docs/integrity/capture.jsonl
 *.bak-permissions-install
 *.bak-autoapprove-install
 .mxtk/
+/.mpr-snapshots/

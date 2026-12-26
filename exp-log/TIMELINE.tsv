@@ -8,3 +8,4 @@ start	end	step	note
 2026-12-26T06:07:30Z	2026-12-26T06:18:35Z	Stage 3 architecture and design	blueprint, 40 wireframes, design system, process map; gate PASS, prototype LOOK running
 2026-12-26T06:25:35Z	2026-12-26T06:29:14Z	Stage 3 prototype fix and second look	18 findings: 10 fixed, 7 partly, 1 open; 0 P1 left
 2026-12-26T06:28:20Z	2026-12-26T06:30:12Z	Stage 4 build plan, gates 3, 4 and build-ready	all PASS; 1.24 build rows per use case
+2026-12-26T06:20:00Z	2026-12-26T06:34:37Z	stage 5 opening	build-loop, idioms, gotchas and server skills read; MCP server started
