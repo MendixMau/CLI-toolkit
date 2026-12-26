@@ -8,6 +8,7 @@
         if (!links.length) { return; }
         var page = (/\/p\/([^/?#]+)/.exec(location.pathname) || [])[1], first = {};
         page = list[page] || page;
+        if (page === "action-overview" && !document.querySelector('.region-topbar .mx-navbar-item > a[href$="/p/action-overview"]')) { page = "contact-home"; }
         links.forEach(function (a) {
             var bar = a.closest(".region-topbar") ? "top" : "side", href = a.getAttribute("href") || "";
             var here = page ? href.split("/p/")[1] === page : !first[bar];   /* no page in the address: the home page, first in the menu */

@@ -101,13 +101,14 @@ T['T-05'] = async () => {
   await logout(s);
   const a = await login(U.auditor); await step('T-05', 'audit', 'one line for each event, with old and new state', a.page, async () => { const l = (await audit(a.page, keep.mill)).map(flat), m = (await audit(a.page, keep.bar)).map(flat); return (l.length === 2 && has(l[0], 'Cancelled', 'Planned', 'Owner is away') === true && m.length === 2 && has(m.join(), 'Assigned', 'Planned') === true) || l.concat(m).join(' # '); }); await logout(a);
 };
+const remarkOf = p => p.locator('.mx-name-fldRemark textarea').first().inputValue();
 T['T-08'] = async () => {
   const s = await login(U.inspectorConflict), p = s.page;
   await step('T-08', 'start', 'starting shows the 8 questions of the active version', p, async () => { await inspection(p, keep.deli); await H.click(p, 'btnStartInspection'); const t = await H.text(p, 'inspectionView'); return (await p.locator('.mx-name-answerList .mx-name-question').count() === 8 && has(t, 'In progress', '0 of 8 answered', 'Waste bins are closed')) || t.slice(0, 200); });
   await step('T-08', 'answer', 'a Non-compliant answer asks for the remark at once; an empty remark is refused', p, async () => {
-    await answer(p, 0, 'Compliant'); await answer(p, 2, 'NonCompliant'); await H.fill(p, 'fldRemark', '   '); await H.click(p, 'btnSave'); const f = await H.field(p); await H.fill(p, 'fldRemark', 'No soap at the sink'); await H.click(p, 'btnSave');
-    return (/what you saw/.test(f) && has(await H.text(p, 'inspectionView'), '2 of 8 answered', 'No soap at the sink')) || f; });
-  await step('T-08', 'answer', 'answers saved in part are still there after a reload', p, async () => { await inspection(p, keep.deli); return has(await H.text(p, 'inspectionView'), '2 of 8 answered', 'No soap at the sink'); });
+    await answer(p, 0, 'Compliant'); await answer(p, 2, 'NonCompliant'); await H.fill(p, 'fldRemark', '   '); await H.settle(p, 700); const f = await H.field(p); await H.fill(p, 'fldRemark', 'No soap at the sink'); await H.settle(p, 900);
+    const g = has(await H.text(p, 'inspectionView'), '2 of 8 answered'), v = await remarkOf(p); return (/what you saw/.test(f) && g === true && v === 'No soap at the sink') || `${f} ${g} ${v}`; });
+  await step('T-08', 'answer', 'answers saved in part are still there after a reload', p, async () => { await inspection(p, keep.deli); const g = has(await H.text(p, 'inspectionView'), '2 of 8 answered'), v = await remarkOf(p); return (g === true && v === 'No soap at the sink') || `${g} ${v}`; });
   await step('T-08', 'answer', 'submit is refused while questions are open', p, async () => { await H.click(p, 'btnSubmitInspection'); const m = await refusal(p); return /6 questions have no answer/.test(m) || m; });
   await step('T-08', 'answer', 'the rest is answered', p, async () => { for (const i of [1, 3, 4, 5, 6]) await answer(p, i, 'Compliant'); await answer(p, 7, 'NotApplicable'); return has(await H.text(p, 'inspectionView'), '8 of 8 answered'); });
   await logout(s);

@@ -105,7 +105,7 @@ body { font-family: var(--font-family); font-size: var(--font-size-2); color: va
 .sp-kvi { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
 .sp-k { font-size: var(--font-size-1); color: var(--sp-ink-2); }
 .sp-v { font-weight: 600; overflow-wrap: anywhere; white-space: pre-line; }
-.sp-kpi .sp-num-big { display: block; font-size: var(--font-size-5); font-weight: 700; font-variant-numeric: tabular-nums; }
+.sp-kpi .sp-num-big { color: var(--sp-ink) !important; display: block; font-size: var(--font-size-5); font-weight: 700; font-variant-numeric: tabular-nums; }
 .sp-kpi .sp-kpi-l { color: var(--sp-ink-2); font-size: var(--font-size-1); display: block; }
 
 /* forms */
@@ -120,17 +120,25 @@ body { font-family: var(--font-family); font-size: var(--font-size-2); color: va
 .sp-page textarea.form-control, .sp-dialog textarea.form-control { min-height: 96px; }
 .sp-page .form-control:focus, .sp-dialog .form-control:focus { border-color: var(--sp-brand); outline: 2px solid var(--sp-brand); outline-offset: 0; }
 .sp-dialog .mx-dateinput .btn, .sp-page .mx-dateinput .btn { min-width: 44px; }
-.sp-dialog input[type=checkbox] { width: 24px; height: 24px; }
+.sp-dialog .mx-checkbox.form-group { display: flex !important; flex-flow: row nowrap !important; align-items: center; gap: 12px; .control-label { margin: 0; padding: 0; flex: 1 1 0; width: auto; min-width: 0; }
+  input[type=checkbox] { appearance: auto !important; -webkit-appearance: checkbox !important; position: static !important; flex: 0 0 24px; width: 24px; height: 24px; margin: 0; accent-color: var(--sp-brand); &::before, &::after { content: none !important; display: none !important; } } }
 .mx-validation-message, .sp-page .alert-danger, .sp-dialog .alert-danger { color: var(--color-danger-fg); background: var(--color-danger-bg); border: 0;
   border-left: 4px solid var(--color-danger-fg); border-radius: var(--radius-1); padding: 8px 12px; margin: 4px 0 0; font-size: var(--font-size-1); font-weight: 600; }
 
 .widget-combobox .widget-combobox-input-container { min-height: 44px; padding: 0 8px; align-items: center; .widget-combobox-selected-items { align-items: center; align-self: center; } }
 .sp-grid .td.align-column-left:has(> .btn) { gap: 8px; }
-.sp-grid .td > .btn { margin-right: 8px; }
+.sp-grid .td > .btn { margin-right: 8px; } .sp-grid .td .td-custom-content { display: flex; flex-wrap: wrap; gap: 8px; }
+.sp-grid .th .column-header.align-column-right { flex-direction: row-reverse; justify-content: flex-start; text-align: right; > span { flex: 0 1 auto; } }
+.sp-grid .th .column-header svg { opacity: .55; }
 .widget-combobox .widget-combobox-input-container input.widget-combobox-input, .widget-combobox .widget-combobox-input-container input.form-control { border: 0 !important; outline: 0 !important; box-shadow: none !important; min-height: 0 !important; padding: 0 !important; background: transparent; }
 .sp-dialog .widget-combobox .widget-combobox-input, .sp-dialog .widget-combobox .widget-combobox-placeholder-text { color: var(--sp-ink); min-height: 0; }
 .sp-grid .widget-datagrid-footer:not(:has(.pagination-bar)), .sp-grid .widget-datagrid-paging-bottom:not(:has(.pagination-bar)) { display: none; }
-/* pop-up windows */
+/* pop-up windows: as high as what is in them; taller than the screen: the window scrolls inside */
+.modal-dialog.mx-window { height: auto !important; max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); display: flex; flex-direction: column;
+  > .modal-content { height: auto !important; min-height: 0; flex: 0 1 auto; }
+  .modal-body { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .modal-body .mx-scrollcontainer, .modal-body .mx-scrollcontainer-wrapper, .modal-body .mx-scrollcontainer-center, .modal-body .mx-scrollcontainer-middle { position: static !important; height: auto !important; max-height: none !important; overflow: visible !important; } }
+.sp-dialog .mx-dataview-content > p.mx-text { margin: 0 0 16px; }
 .sp-dialog { max-width: none; margin: 0; box-shadow: none; padding: 16px; border-radius: 0; }
 .sp-dialog > .mx-dataview > .mx-dataview-content > .sp-sub, .sp-dialog .sp-sub { color: var(--sp-ink-2); margin-bottom: 16px; display: block; }
 .modal-dialog .mx-window-header, .modal-dialog .modal-header { border-bottom: 1px solid var(--sp-line); }
@@ -188,8 +196,8 @@ body { font-family: var(--font-family); font-size: var(--font-size-2); color: va
 .sp-grid .sp-filters { margin-bottom: 8px; }
 .sp-grid .filter-container, .sp-grid .widget-dropdown-filter { width: 100%; }
 .sp-grid .pagination-bar .btn { min-width: 44px; min-height: 44px; }
-.sp-st-Planned.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Planned .td-text, .sp-st-InProgress.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-InProgress .td-text, .sp-st-Sent.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Sent .td-text, .sp-st-Open_.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Open_ .td-text, .sp-st-Routine.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Routine .td-text { background: var(--color-info-bg); color: var(--color-info-fg); }
-.sp-st-Submitted.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Submitted .td-text, .sp-st-Retry.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Retry .td-text, .sp-st-Reported.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Reported .td-text, .sp-st-Pending.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Pending .td-text, .sp-st-Proposed.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Proposed .td-text, .sp-st-AwaitingSecond.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-AwaitingSecond .td-text, .sp-st-C.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-C .td-text, .sp-st-Major.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Major .td-text { background: var(--color-warning-bg); color: var(--color-warning-fg); }
+.sp-st-Planned.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Planned .td-text, .sp-st-InProgress.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-InProgress .td-text, .sp-st-Sent.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Sent .td-text, .sp-st-Open_.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Open_ .td-text, .sp-st-Routine.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Routine .td-text, .sp-st-Inprogress.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Inprogress .td-text { background: var(--color-info-bg); color: var(--color-info-fg); }
+.sp-st-Submitted.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Submitted .td-text, .sp-st-Retry.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Retry .td-text, .sp-st-Reported.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Reported .td-text, .sp-st-Pending.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Pending .td-text, .sp-st-Proposed.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Proposed .td-text, .sp-st-AwaitingSecond.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-AwaitingSecond .td-text, .sp-st-C.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-C .td-text, .sp-st-Major.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Major .td-text, .sp-st-Awaitingsecondapproval.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Awaitingsecondapproval .td-text { background: var(--color-warning-bg); color: var(--color-warning-fg); }
 .sp-st-Approved.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Approved .td-text, .sp-st-Completed.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Completed .td-text, .sp-st-Verified.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Verified .td-text, .sp-st-Granted.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Granted .td-text, .sp-st-Settled.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Settled .td-text, .sp-st-Active.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Active .td-text, .sp-st-A.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-A .td-text, .sp-st-B.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-B .td-text, .sp-st-PASS.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-PASS .td-text, .sp-st-Accepted.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Accepted .td-text, .sp-st-Processed.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Processed .td-text, .sp-st-Compliant.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Compliant .td-text { background: var(--color-success-bg); color: var(--color-success-fg); }
 .sp-st-Failed.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Failed .td-text, .sp-st-Rejected.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Rejected .td-text, .sp-st-Overdue.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Overdue .td-text, .sp-st-D.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-D .td-text, .sp-st-Critical.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Critical .td-text, .sp-st-FAIL.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-FAIL .td-text, .sp-st-Late.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-Late .td-text, .sp-st-TechnicalFailure.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-TechnicalFailure .td-text, .sp-st-NonCompliant.sp-badge, .sp-grid .td.sp-badge-cell.sp-st-NonCompliant .td-text { background: var(--color-danger-bg); color: var(--color-danger-fg); }
 
@@ -207,6 +215,10 @@ body { font-family: var(--font-family); font-size: var(--font-size-2); color: va
   .sp-grid .widget-datagrid .widget-datagrid-grid-body .td { display: flex !important; justify-content: space-between !important; align-items: center; gap: 16px; border: 0; padding: 4px 0;
     text-align: right; min-width: 0; max-width: none; min-height: 32px; }
   .sp-grid .widget-datagrid .td::before { color: var(--sp-ink-2); font-size: var(--font-size-1); font-weight: 400; text-align: left; flex: 0 0 36%; }
+  .sp-grid .widget-datagrid .td:not(.sp-badge-cell):has(> .td-text:empty) { display: none !important; }
+  .sp-grid .sp-filters .sp-fieldbox + .sp-fieldbox { margin-top: 12px; }
+  .region-topbar .sp-user { min-width: 0; flex: 0 1 auto; .mx-name-currentUserName, .mx-name-currentUserRole { white-space: normal; text-align: right; } }
+  .region-topbar .btn:not(.toggle-btn) { flex: none; padding: 8px 12px; }
   .sp-grid .widget-datagrid .td:has(.empty-placeholder)::before { display: none !important; }
   .sp-grid .widget-datagrid .td.sp-badge-cell.sp-st-none { display: none !important; }
 }
@@ -215,10 +227,13 @@ body { font-family: var(--font-family); font-size: var(--font-size-2); color: va
 .sp-questions > ul > li, .sp-questions > ul > li.mx-listview-item { border: 0; border-top: 1px solid var(--sp-line); padding: 12px 0; background: none; }
 .sp-questions > ul > li:first-child { border-top: 0; }
 .sp-qtext { font-weight: 600; } .sp-qhead { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
-.sp-page .sp-answers .btn { min-height: 52px; width: 100%; padding: 8px; }
-.sp-page .sp-on-ok .btn { background: var(--color-success-bg); color: var(--color-success-fg); border-color: var(--color-success-fg); border-width: 2px; }
-.sp-page .sp-on-bad .btn { background: var(--color-danger-bg); color: var(--color-danger-fg); border-color: var(--color-danger-fg); border-width: 2px; }
-.sp-page .sp-on-na .btn { background: var(--color-neutral-bg); color: var(--color-neutral-fg); border-color: var(--color-neutral-fg); border-width: 2px; }
+.sp-answers { align-items: stretch; } .sp-answers > .sp-answer { display: flex; }
+.sp-page .sp-answers .btn { min-height: 52px; width: 100%; height: 100%; padding: 8px;
+  &:hover, &:focus { background: var(--sp-surface); color: var(--sp-ink); border-color: var(--sp-brand); } }
+.sp-remarkedit { margin-top: 12px; .form-group { margin: 0; } textarea.form-control { min-height: 72px !important; } }
+.sp-page .sp-on-ok .btn, .sp-page .sp-on-ok .btn:hover, .sp-page .sp-on-ok .btn:focus { background: var(--color-success-bg); color: var(--color-success-fg); border-color: var(--color-success-fg); border-width: 2px; }
+.sp-page .sp-on-bad .btn, .sp-page .sp-on-bad .btn:hover, .sp-page .sp-on-bad .btn:focus { background: var(--color-danger-bg); color: var(--color-danger-fg); border-color: var(--color-danger-fg); border-width: 2px; }
+.sp-page .sp-on-na .btn, .sp-page .sp-on-na .btn:hover, .sp-page .sp-on-na .btn:focus { background: var(--color-neutral-bg); color: var(--color-neutral-fg); border-color: var(--color-neutral-fg); border-width: 2px; }
 .sp-plainlist, .sp-plainlist > ul { margin: 0; padding: 0; list-style: none; border: 0; background: none; }
 .sp-plainlist > ul > li { border: 0; padding: 0; background: none; }
 

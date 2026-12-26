@@ -11,8 +11,9 @@ Decisions of the stages are in `PROJECT.md`; the answers to the open questions Q
 | 2026-12-26 | One lock row (`AppState`) for every change | Numbers without gaps and BR-51 with one simple rule; changes are short, tens of users |
 | 2026-12-26 | The object `Guidance` gives each page its next step and the allowed buttons | Buttons and texts come from the same check as the action |
 | 2026-12-26 | One window `Reason_Edit` for every action that needs a reason | Same behaviour in eight places |
-| 2026-12-26 | Page `Answer_Remark`, not in the wireframes | The remark is asked at the moment of the Non-compliant answer |
+| 2026-12-26 | The remark is a field under the Non-compliant answer and is saved when the inspector leaves it | As in the wireframe; the first version used a window and was replaced after the look |
+| 2026-12-26 | No page for an account without a role | Every role has its own home page, so nobody can reach such a page |
 | 2026-12-26 | Detail pages read their record again from the database and have an address | A colleague's change was not visible, and a refresh lost the page |
-| 2026-12-26 | Contacts are shown with their full name only | The specification gives no other contact data |
+| 2026-12-26 | Contacts are shown with full name and user name; `Profile.LoginName` is a copy of the account name | As in the wireframe; the account name of someone else is not readable through the platform's own user record |
 | 2026-12-26 | Two small scripts in the theme: a new page starts at its top, the menu marks the open page | The platform does neither with this layout |
 | 2026-12-26 | Walking skeleton was UC-02, so plan row 7 came before rows 5 and 6 | It touches rights, lock, audit, form and list with the least data |

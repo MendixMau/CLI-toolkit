@@ -136,25 +136,6 @@
     }
    ]
   },
-  "FoodSafety.Answer_Remark": {
-   "roles": [
-    "inspectorSouth"
-   ],
-   "steps": [
-    {
-     "go": "inspection-overview"
-    },
-    {
-     "row": [
-      "gridInspections",
-      "I-0008"
-     ]
-    },
-    {
-     "click": "btnNonCompliant"
-    }
-   ]
-  },
   "FoodSafety.Sample_Edit": {
    "roles": [
     "inspectorSouth"
@@ -515,32 +496,19 @@
     }
    ]
   },
-  "FoodSafety.Home_NoRole": {
-   "roles": [
-    "admin"
-   ],
-   "steps": [
-    {
-     "go": "home-no-role"
-    }
-   ]
-  },
   "FoodSafety.Penalty_Edit": {
    "roles": [
     "legal"
    ],
    "steps": [
     {
-     "go": "inspection-overview"
+     "go": "penalty-overview"
     },
     {
      "row": [
-      "gridInspections",
-      "I-0004"
+      "gridPenalties",
+      "P-0004"
      ]
-    },
-    {
-     "click": "btnCreatePenalty"
     },
     {
      "click": "btnChange"

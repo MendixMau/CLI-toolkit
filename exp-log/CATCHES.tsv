@@ -12,3 +12,6 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-26T22:33:49Z	look row 26	district filter of the dashboard was blank instead of All districts; menu of the auditor wrapped at 1440; empty lists on a phone showed a column label	minor	row 26
 2026-12-26T23:05:30Z	must-have check	role and name were not both in the top bar, no menu item was marked right after signing in or on a record page	minor	row 29
 2026-12-26T23:08:54Z	app rule 9	seven attributes used to filter or sort a list had no index	minor	row 29
+2026-12-26T23:13:01Z	independent look	phone labels of the lists on Action_Overview, Establishment_Detail and Inspection_Detail (penalty) did not match their values: pages with the same grid name overwrote each other	serious	row 29 fix batch 1
+2026-12-26T23:13:01Z	independent look	lab log text on a Sent demo sample said it was not sent; remark not under the answer; district, user name, requested deadline missing on three pages; switch for automatic synchronisation unreadable	medium	row 29 fix batch 1
+2026-12-26T23:29:49Z	release package check	start log of a production package spoke of demo data although none was loaded	minor	row 29 fix batch 1

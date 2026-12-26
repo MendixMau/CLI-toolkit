@@ -32,3 +32,4 @@ start	end	step	note
 2026-12-26T22:38:31Z	2026-12-26T22:48:48Z	proof	T-33 races: 8 actions, 3 rounds, each carried out once (one check of the script itself read a cut-off message, corrected)
 2026-12-26T22:48:48Z	2026-12-26T23:02:00Z	proof	fault journeys T-26 to T-32, T-34 empty database, T-35 bad events, T-36 restart, T-39 scheduled runs: all pass
 2026-12-26T23:02:20Z	2026-12-26T23:09:51Z	review	row 29: module review prepared, 39 pages shot, hand-over documents, seven indexes; two independent reviewers at work
+2026-12-26T23:09:51Z	2026-12-26T23:29:49Z	fix batch 1	look findings: phone labels per page, inline remark, window titles and height, missing columns, badges, widths; stand-in page removed; second runtime used for looking
