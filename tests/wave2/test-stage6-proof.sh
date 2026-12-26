@@ -417,7 +417,7 @@ case_rerunstale() {
 rr rerunstale; cp -Rp "$d" "$d.app"
 rl "$d" "re-run: full $A, fix $B (local: words of two empty lists), $RAN, T-101, commit $B"
 verdict "$d"; expect "12d an id the line names but whose run is older than the fix: fails" 1 'T-101: last PASS is older than the last model change'
-expect "12d with a re-run line there, only the named ids are asked for" 1 'Run only the ids named here'
+expect "12d with a re-run line there, only the named ids are asked for" 1 'Run only the ids listed in this message'
 rl "$d.app" "re-run: full $A, fix $B (local: words of two empty lists), $RAN, commit $B"
 echo open > "$d.app/app/App.mpr"; verdict "$d.app"; expect "12e an app change not committed: fails" 1 'the app changed after the last re-run line commit'
 C="$(appfix "$d.app" 03:30:00 "one more fix")"; verdict "$d.app"; expect "12e a later app commit on no line: fails" 1 'the app changed after the last re-run line commit'
