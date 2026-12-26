@@ -218,5 +218,84 @@ T['T-24'] = async () => {
 };
 TAGS['T-24'] = { serial: true };
 
+
+// ---- enforcement ----
+const actionPage = async (p, no) => { await menu(p, 'Corrective actions'); await H.fill(p, 'gridActionsFilter1', no); await H.settle(p, 900); await H.open(p, 'gridActions', no); };
+const myAction = async (p, no) => { await menu(p, 'My establishments'); await H.settle(p, 600); await p.locator('.mx-name-gridOpenActions .tr').filter({ hasText: no }).first().locator('.td').first().click(); await H.settle(p, 900); };
+const penalty = async (p, no) => { await menu(p, 'Penalties'); await H.fill(p, 'gridPenaltiesFilter1', no); await H.settle(p, 900); await H.open(p, 'gridPenalties', no); };
+const report = async (p, no, note) => { await myAction(p, no); await H.click(p, 'btnReportAsDone'); await H.fill(p, 'fldCompletionNote', note); await H.click(p, 'btnSave'); };
+const body = async p => flat(await p.locator('.sp-page').first().innerText());
+const seen = async (p, n) => await H.has(p, n);
+const workdays = (from, to) => { let n = 0, d = from; while (d < to) { d = day(1, d); if (H.isWork(d)) n++; } return n; };
+
+T['T-13'] = async () => {
+  const s = await login(U.contactPetra), p = s.page;
+  await step('T-13', 'home', 'own establishments only, with rating, open actions and visible penalties', p, async () => { await H.settle(p, 800); const t = await body(p); const r = has(t, 'Harbour Fish Market', 'Mill Lane Bakery', 'Grand Regent Hotel', 'A-0002', 'A-0008', 'P-0001', 'P-0003', '2,437'); return r !== true ? r : (!/Station Kiosk|Golden Ladle|P-0002|I-0008|I-0005|A-0001 /.test(t)) || 'shows too much'; });
+  await step('T-13', 'result', 'the result shows score, rating, findings with remark and actions, no approver and no samples', p, async () => { await p.locator('.mx-name-gridResults .tr').filter({ hasText: 'I-0004' }).first().locator('.td').first().click(); await H.settle(p, 900); const t = await body(p); const r = has(t, '45.8', 'Chilled food is kept at a safe temperature', 'Work surfaces are clean', 'Seen during the visit', 'A-0005'); return r !== true ? r : (!/Amara|Ravi|Raw and cooked|ample/.test(t)) || 'shows too much: ' + t; });
+  await logout(s);
+  const o = await login(U.contactOliver); await step('T-13', 'home', 'an inspection that is not approved is not shown', o.page, async () => { await H.settle(o.page, 800); const t = await body(o.page); return (has(t, 'Golden Ladle Bistro', 'Sunny Days Nursery Kitchen') === true && !/I-0006|I-0007|Harbour/.test(t)) || t.slice(0, 300); }); await logout(o);
+};
+TAGS['T-13'] = { touches: ['none'] };
+T['T-14'] = async () => {
+  const s = await login(U.contactPetra), p = s.page;
+  await step('T-14', 'report', 'the note is mandatory; reported, and the pending request lapses', p, async () => { await myAction(p, 'A-0003'); const b = await body(p); await H.click(p, 'btnReportAsDone'); await H.fill(p, 'fldCompletionNote', '  '); await H.click(p, 'btnSave'); const f = await H.field(p); await H.fill(p, 'fldCompletionNote', 'Soap dispensers placed'); await H.click(p, 'btnSave'); const t = await body(p); return (/Pending/.test(b) && /Write what was done/.test(f) && has(t, 'Reported', 'Soap dispensers placed', 'Lapsed') === true && !await seen(p, 'btnReportAsDone')) || f + t; });
+  await step('T-14', 'report', 'an Overdue action can be reported too', p, async () => { await report(p, 'A-0002', 'New refrigerator'); return has(await body(p), 'Reported', 'New refrigerator'); });
+  await logout(s);
+  const l = await login(U.lead); await step('T-14', 'read back', 'the lead sees Reported with the note', l.page, async () => { await actionPage(l.page, 'A-0002'); return has(await body(l.page), 'Reported', 'New refrigerator'); }); await logout(l);
+  const a = await login(U.auditor); await step('T-14', 'audit', 'one line for the action and one for the request', a.page, async () => { const r = (await audit(a.page, 'A-0003')).map(flat); return (r.length === 2 && has(r.join('#'), 'Reported done', 'Lapsed') === true) || r.join('#'); }); await logout(a);
+};
+T['T-15'] = async () => {
+  const c = await login(U.contactPetra), i = await login(U.inspectorSouth), p = c.page, q = i.page;
+  await step('T-15', 'reject', 'rejecting needs a reason; the deadline has passed, so it is Overdue again', q, async () => { await report(p, 'A-0008', 'Fixed'); await actionPage(q, 'A-0008'); await H.click(q, 'btnReject'); await H.click(q, 'btnSubmitRejectAction'); const f = await H.field(q); await H.reason(q, 'RejectAction', 'No proof was given'); const t = await body(q); return (/reason/i.test(f) && has(t, 'Overdue', 'No proof was given')) || f + t; });
+  await step('T-15', 'verify', 'reported again and verified by the inspector', q, async () => { await report(p, 'A-0008', 'Fixed, photo sent'); await actionPage(q, 'A-0008'); await H.click(q, 'btnVerify'); await H.yes(q, 'Verify'); return has(await body(q), 'Verified', 'Nothing is left to do'); });
+  await report(p, 'A-0009', 'Done'); await report(p, 'A-0010', 'Done'); await logout(i); await logout(c);
+  const n = await login(U.inspectorNew); await step('T-15', 'rights', 'another inspector of the district sees the action and cannot verify it', n.page, async () => { await actionPage(n.page, 'A-0009'); return (has(await body(n.page), 'Reported') === true && !await seen(n.page, 'btnVerify')) || 'button shown'; }); await logout(n);
+  const l = await login(U.leadSouth), z = l.page; await step('T-15', 'verify', 'a lead verifies the others; the inspection stays Approved while a penalty is open', z, async () => { for (const a of ['A-0009', 'A-0010']) { await actionPage(z, a); await H.click(z, 'btnVerify'); await H.yes(z, 'Verify'); } await inspection(z, 'I-0010'); return has(await H.text(z, 'inspectionView'), 'Approved', 'Waiting for the penalty'); }); await logout(l);
+};
+T['T-16'] = async () => {
+  const s = await login(U.contactPetra), p = s.page;
+  await step('T-16', 'refuse', 'not offered for a Critical, an Overdue or an already asked action', p, async () => { const r = []; for (const a of ['A-0002', 'A-0003']) { await myAction(p, a); r.push(await seen(p, 'btnAskForMoreTime')); } return !r.includes(true) || r.join(); });
+  await step('T-16', 'refuse', 'wrong dates are refused at the field', p, async () => { const D = addWork(W0(), 5); await myAction(p, 'A-0005'); await H.click(p, 'btnAskForMoreTime'); await H.click(p, 'btnSave'); const a = await H.field(p); await H.fill(p, 'fldReasonText', 'Labels ordered'); const g = []; let sat = day(1, D); while (sat.getUTCDay() !== 6) sat = day(1, sat); for (const x of [D, addWork(D, 11), sat]) { await H.fill(p, 'fldRequestedDeadline', show(x)); await H.click(p, 'btnSave'); g.push(await H.field(p)); } return (/Choose a date/.test(a) && /reason/i.test(a) && /after the current deadline/.test(g[0]) && /10 working days/.test(g[1]) && /working day/.test(g[2])) || a + g.join('|'); });
+  await step('T-16', 'ask', 'the last possible day is accepted; a second request is not offered', p, async () => { keep.x5 = addWork(addWork(W0(), 5), 10); await H.fill(p, 'fldRequestedDeadline', show(keep.x5)); await H.click(p, 'btnSave'); return (has(await body(p), 'Pending', show(keep.x5), 'Labels ordered') === true && !await seen(p, 'btnAskForMoreTime')) || await body(p); });
+  await logout(s);
+};
+T['T-17'] = async () => {
+  const s = await login(U.lead), p = s.page;
+  await step('T-17', 'grant', 'granted: the requested date is the new deadline', p, async () => { await actionPage(p, 'A-0003'); await H.click(p, 'btnGrantExtension'); return (has(await body(p), 'Granted', show(addWork(W0(), 4)), 'Open') === true && !await seen(p, 'btnGrantExtension')) || await body(p); });
+  await step('T-17', 'refuse', 'refusing needs a reason; the deadline stays', p, async () => { await actionPage(p, 'A-0005'); await H.click(p, 'btnRefuseExtension'); await H.click(p, 'btnSubmitRefuseExtension'); const f = await H.field(p); await H.reason(p, 'RefuseExtension', 'Ten days are enough'); return /reason/i.test(f) && has(await body(p), 'Refused', 'Ten days are enough', 'Deadline ' + show(addWork(W0(), 5))); });
+  await logout(s);
+  const c = await login(U.contactPetra); await step('T-17', 'read back', 'the contact sees decision and reason, not who decided', c.page, async () => { await myAction(c.page, 'A-0005'); const t = await body(c.page); return (has(t, 'Refused', 'Ten days are enough') === true && !/lead\.amara|Decided by/.test(t)) || t; }); await logout(c);
+  const a = await login(U.auditor); await step('T-17', 'audit', 'a line for the request and one for the action', a.page, async () => { const r = (await audit(a.page, 'A-0003')).map(flat).join('#'); return has(r, 'Granted', 'Extension granted'); }); await logout(a);
+};
+T['T-18'] = async () => {
+  const s = await login(U.legal), p = s.page, n = workdays(addWork(W0(), -4), day(0)), D = Math.min(1.3, 1 + .02 * n), a0 = Math.round(+(400 * 1.5 * 1.25 * D).toFixed(4)), a1 = Math.round(+(400 * 1.5 * 1.25 * D * 1.1).toFixed(4));
+  await step('T-18', 'create', `draft with every factor: 400 x 1.5 x 1.25 x ${D} = ${a0}`, p, async () => { await inspection(p, 'I-0004'); await H.click(p, 'btnCreatePenalty'); keep.pen = await numberOf(p); const t = await body(p); return has(t, 'Draft', 'Amount (EUR) ' + a0, 'Base amount B (EUR) 400', 'Size factor F 1.5', 'Yes, 1.25', 'Working days overdue n ' + n, 'Write the motivation'); });
+  await step('T-18', 'create', 'a second penalty for the same inspection is not offered', p, async () => { await inspection(p, 'I-0004'); return !await seen(p, 'btnCreatePenalty'); });
+  await step('T-18', 'change', '21 and an adjustment without a reason are refused; +10% gives ' + a1, p, async () => { await penalty(p, keep.pen); await H.click(p, 'btnChange'); await H.fill(p, 'fldAdjustmentPct', '21'); await H.click(p, 'btnSave'); const f = await H.field(p); await H.fill(p, 'fldAdjustmentPct', '10'); await H.click(p, 'btnSave'); const g = await H.field(p); await H.fill(p, 'fldAdjustmentReason', 'Repeated warnings'); await H.click(p, 'btnSave'); return (/-20 to 20/.test(f) && /reason for the adjustment/.test(g) && has(await body(p), 'Amount (EUR) ' + a1, 'Repeated warnings') === true && !await seen(p, 'btnPropose')) || f + g + await body(p); });
+  await step('T-18', 'propose', 'with a motivation it can be proposed; then the amount is fixed', p, async () => { await H.click(p, 'btnChange'); await H.fill(p, 'fldMotivation', 'The refrigerator was not repaired in time'); await H.click(p, 'btnSave'); await H.click(p, 'btnPropose'); await H.yes(p, 'Propose'); return (has(await body(p), 'Proposed', 'Amount (EUR) ' + a1) === true && !await seen(p, 'btnChange') && !await seen(p, 'btnApprove') && await seen(p, 'btnWithdraw')) || await body(p); });
+  await step('T-18', 'withdraw', 'withdrawn with a reason, proposed again', p, async () => { await H.click(p, 'btnWithdraw'); await H.click(p, 'btnSubmitWithdrawPenalty'); const f = await H.field(p); await H.reason(p, 'WithdrawPenalty', 'Typing error'); const t = await body(p); await H.click(p, 'btnPropose'); await H.yes(p, 'Propose'); return (/reason/i.test(f) && /Draft/.test(t) && has(await body(p), 'Proposed')) || f + t; });
+  await logout(s);
+  const l = await login(U.lead); await step('T-18', 'rights', 'a lead reads the penalty and cannot approve it yet', l.page, async () => { await penalty(l.page, keep.pen); return (has(await body(l.page), 'Proposed', 'Fenna Oduya') === true && !await seen(l.page, 'btnApprove')) || 'button'; }); await logout(l);
+};
+T['T-19'] = async () => {
+  const adm = await login(U.admin), g = adm.page; const limit = async v => { await menu(g, 'Administration'); await H.click(g, 'btnOpenSettings'); await H.fill(g, 'fldSecondApprovalThreshold', v); await H.click(g, 'btnSave'); };
+  const h = await login(U.legalConflict), p = h.page;
+  await step('T-19', 'return', 'returned with a reason, back to Draft', p, async () => { await penalty(p, 'P-0002'); await H.click(p, 'btnReturn'); await H.reason(p, 'ReturnPenalty', 'Explain the delay'); return has(await body(p), 'Draft', 'Explain the delay'); });
+  await step('T-19', 'approve', 'at or above the threshold it waits for a second approval', p, async () => { await limit('500'); await penalty(p, keep.pen); await H.click(p, 'btnApprove'); await H.yes(p, 'Approve'); const t = await body(p); return (has(t, 'Awaiting second approval', 'Hugo Lanthier') === true && !await seen(p, 'btnApprove')) || t; });
+  await limit('1000'); await logout(adm); await logout(h);
+  const l = await login(U.lead); await step('T-19', 'second', 'the lead who approved the inspection cannot give it', l.page, async () => { await penalty(l.page, keep.pen); return (has(await body(l.page), 'another team lead') === true && !await seen(l.page, 'btnApprove')) || await body(l.page); }); await logout(l);
+  const b = await login(U.leadConflict), q = b.page; await step('T-19', 'second', 'another lead approves: due in 30 days, amount due is the amount', q, async () => { await penalty(q, keep.pen); await H.click(q, 'btnApprove'); await H.yes(q, 'Approve'); return has(await body(q), 'Approved', show(day(30)), 'Final approval ' + show(day(0)), 'Bjorn Selwyn', 'Amount due (EUR)'); }); await logout(b);
+  const f = await login(U.legal), r = f.page; await step('T-19', 'approve', 'below the threshold one approval is enough', r, async () => { await penalty(r, 'P-0002'); await H.click(r, 'btnPropose'); await H.yes(r, 'Propose'); const x = await login(U.legalConflict), y = x.page; await penalty(y, 'P-0002'); await H.click(y, 'btnApprove'); await H.yes(y, 'Approve'); const t = await body(y); await logout(x); return has(t, 'Approved', show(day(30)), 'Second approval by Not given'); }); await logout(f);
+};
+T['T-20'] = async () => {
+  const s = await login(U.legal), p = s.page;
+  await step('T-20', 'settle', 'a future date and a date before the final approval are refused', p, async () => { await penalty(p, 'P-0003'); await H.click(p, 'btnSettle'); await H.fill(p, 'fldSettledOn', show(day(1))); await H.click(p, 'btnSave'); const a = await H.field(p); await H.fill(p, 'fldSettledOn', show(day(-32))); await H.click(p, 'btnSave'); const b = await H.field(p); return (/future/.test(a) && /before the final approval/.test(b)) || a + b; });
+  await step('T-20', 'settle', 'settled; every action was verified, so the inspection closes', p, async () => { await H.fill(p, 'fldSettledOn', show(day(-31))); await H.click(p, 'btnSave'); const t = await body(p); await inspection(p, 'I-0010'); return has(t, 'Settled', show(day(-31))) === true && has(await H.text(p, 'inspectionView'), 'Closed'); });
+  await logout(s);
+  const c = await login(U.contactPetra); await step('T-20', 'read back', 'the contact sees Settled', c.page, async () => { await H.settle(c.page, 800); return /P-0003 Settled/.test(await body(c.page)) || await body(c.page); }); await logout(c);
+};
+TAGS['T-15'] = { lane: 'south' }; TAGS['T-20'] = { lane: 'south', after: 'T-15' }; TAGS['T-16'] = { lane: 'extension' }; TAGS['T-17'] = { lane: 'extension', after: 'T-16' }; TAGS['T-18'] = { lane: 'penalty' }; TAGS['T-19'] = { lane: 'penalty', after: 'T-18' };
+TAGS['T-14'] = { serial: true, fresh: true };
+
 module.exports = { T, TAGS };
 if (require.main === module) (async () => { await H.start(); for (const id of process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(T)) await T[id](); await H.stop(); })();

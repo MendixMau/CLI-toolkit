@@ -336,7 +336,7 @@ acceptance: 0 errors in `bin/warm-app.sh check 16`, and the journeys that name i
 
 | # | Kind | Step | Produces / Proves | Depends on | Skills | State |
 |---|---|---|---|---|---|---|
-| 19 | BUILD | `scripts/12-actions.scm` — UC-14, UC-15, UC-16, UC-17 | ACT_Action_Report, ACT_Action_Verify, ACT_Extension_Grant, ACT_Extension_Request; Action_Detail, Action_Overview, Action_Report, Extension_New | 18 | none | not built |
+| 19 | BUILD | `scripts/12-actions.scm` — UC-14, UC-15, UC-16, UC-17 | ACT_Action_Report, ACT_Action_Verify, ACT_Extension_Grant, ACT_Extension_Request; Action_Detail, Action_Overview, Action_Report, Extension_New | 18 | none | built |
 claims:
   F003/useCases/1/* (13)
   F003/useCases/1/acceptanceCriteria/0

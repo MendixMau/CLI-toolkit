@@ -96,4 +96,35 @@
   .sp-grid .mx-name-gridLabLog .td:nth-child(5)::before { content: "Outcome"; }
   .sp-grid .mx-name-gridLabLog .td:nth-child(6)::before { content: "HTTP status"; }
   .sp-grid .mx-name-gridLabLog .td:nth-child(7)::before { content: "Detail"; }
+  .sp-grid .mx-name-gridActions .td:nth-child(1)::before { content: "Number"; }
+  .sp-grid .mx-name-gridActions .td:nth-child(2)::before { content: "Establishment"; }
+  .sp-grid .mx-name-gridActions .td:nth-child(3)::before { content: "Action"; }
+  .sp-grid .mx-name-gridActions .td:nth-child(4)::before { content: "Severity"; }
+  .sp-grid .mx-name-gridActions .td:nth-child(5)::before { content: "Deadline"; }
+  .sp-grid .mx-name-gridActions .td:nth-child(6)::before { content: "State"; }
+  .sp-grid .mx-name-gridPenalties .td:nth-child(1)::before { content: "Number"; }
+  .sp-grid .mx-name-gridPenalties .td:nth-child(2)::before { content: "Establishment"; }
+  .sp-grid .mx-name-gridPenalties .td:nth-child(3)::before { content: "State"; }
+  .sp-grid .mx-name-gridPenalties .td:nth-child(4)::before { content: "Due date"; }
+  .sp-grid .mx-name-gridPenalties .td:nth-child(5)::before { content: "Amount due (EUR)"; }
+  .sp-grid .mx-name-gridActions .td:nth-child(1)::before { content: "Number"; }
+  .sp-grid .mx-name-gridActions .td:nth-child(2)::before { content: "Action"; }
+  .sp-grid .mx-name-gridActions .td:nth-child(3)::before { content: "Severity"; }
+  .sp-grid .mx-name-gridActions .td:nth-child(4)::before { content: "Deadline"; }
+  .sp-grid .mx-name-gridActions .td:nth-child(5)::before { content: "State"; }
+  .sp-grid .mx-name-gridOpenActions .td:nth-child(1)::before { content: "Number"; }
+  .sp-grid .mx-name-gridOpenActions .td:nth-child(2)::before { content: "Action"; }
+  .sp-grid .mx-name-gridOpenActions .td:nth-child(3)::before { content: "Severity"; }
+  .sp-grid .mx-name-gridOpenActions .td:nth-child(4)::before { content: "Deadline"; }
+  .sp-grid .mx-name-gridOpenActions .td:nth-child(5)::before { content: "State"; }
+  .sp-grid .mx-name-gridResults .td:nth-child(1)::before { content: "Number"; }
+  .sp-grid .mx-name-gridResults .td:nth-child(2)::before { content: "Inspection date"; }
+  .sp-grid .mx-name-gridResults .td:nth-child(3)::before { content: "Score"; }
+  .sp-grid .mx-name-gridResults .td:nth-child(4)::before { content: "Rating"; }
+  .sp-grid .mx-name-gridMyPenalties .td:nth-child(1)::before { content: "Number"; }
+  .sp-grid .mx-name-gridMyPenalties .td:nth-child(2)::before { content: "State"; }
+  .sp-grid .mx-name-gridMyPenalties .td:nth-child(3)::before { content: "Due date"; }
+  .sp-grid .mx-name-gridMyPenalties .td:nth-child(4)::before { content: "Amount (EUR)"; }
+  .sp-grid .mx-name-gridMyPenalties .td:nth-child(5)::before { content: "Late surcharge (EUR)"; }
+  .sp-grid .mx-name-gridMyPenalties .td:nth-child(6)::before { content: "Amount due (EUR)"; }
 }

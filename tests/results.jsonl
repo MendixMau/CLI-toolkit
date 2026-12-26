@@ -136,3 +136,38 @@
 {"t":"2026-12-26T22:16:16.467Z","run":"2026-12-26T22:15:47.148Z","id":"T-24","status":"PASS","scenario":"write","step":"one event gives exactly one line, on top, with who and what"}
 {"t":"2026-12-26T22:16:18.717Z","run":"2026-12-26T22:15:47.148Z","id":"T-24","status":"PASS","scenario":"read","step":"the auditor filters on user and on record kind"}
 {"t":"2026-12-26T22:16:19.821Z","run":"2026-12-26T22:15:47.148Z","id":"T-24","status":"PASS","scenario":"read","step":"the administrator does not see lines about inspections, samples, actions or penalties"}
+{"t":"2026-12-26T22:21:41.209Z","run":"2026-12-26T22:21:25.157Z","id":"T-13","status":"PASS","scenario":"home","step":"own establishments only, with rating, open actions and visible penalties"}
+{"t":"2026-12-26T22:21:41.444Z","run":"2026-12-26T22:21:25.157Z","id":"T-18","status":"PASS","scenario":"create","step":"draft with every factor: 400 x 1.5 x 1.25 x 1.08 = 810"}
+{"t":"2026-12-26T22:21:42.177Z","run":"2026-12-26T22:21:25.157Z","id":"T-13","status":"PASS","scenario":"result","step":"the result shows score, rating, findings with remark and actions, no approver and no samples"}
+{"t":"2026-12-26T22:21:44.650Z","run":"2026-12-26T22:21:25.157Z","id":"T-18","status":"PASS","scenario":"create","step":"a second penalty for the same inspection is not offered"}
+{"t":"2026-12-26T22:21:45.485Z","run":"2026-12-26T22:21:25.157Z","id":"T-16","status":"PASS","scenario":"refuse","step":"not offered for a Critical, an Overdue or an already asked action"}
+{"t":"2026-12-26T22:21:46.203Z","run":"2026-12-26T22:21:25.157Z","id":"T-13","status":"PASS","scenario":"home","step":"an inspection that is not approved is not shown"}
+{"t":"2026-12-26T22:21:50.519Z","run":"2026-12-26T22:21:25.157Z","id":"T-15","status":"PASS","scenario":"reject","step":"rejecting needs a reason; the deadline has passed, so it is Overdue again"}
+{"t":"2026-12-26T22:21:51.153Z","run":"2026-12-26T22:21:25.157Z","id":"T-18","status":"PASS","scenario":"change","step":"21 and an adjustment without a reason are refused; +10% gives 891"}
+{"t":"2026-12-26T22:21:52.290Z","run":"2026-12-26T22:21:25.157Z","id":"T-16","status":"PASS","scenario":"refuse","step":"wrong dates are refused at the field"}
+{"t":"2026-12-26T22:21:53.220Z","run":"2026-12-26T22:21:25.157Z","id":"T-16","status":"PASS","scenario":"ask","step":"the last possible day is accepted; a second request is not offered"}
+{"t":"2026-12-26T22:21:54.253Z","run":"2026-12-26T22:21:25.157Z","id":"T-18","status":"PASS","scenario":"propose","step":"with a motivation it can be proposed; then the amount is fixed"}
+{"t":"2026-12-26T22:21:57.952Z","run":"2026-12-26T22:21:25.157Z","id":"T-18","status":"PASS","scenario":"withdraw","step":"withdrawn with a reason, proposed again"}
+{"t":"2026-12-26T22:21:59.286Z","run":"2026-12-26T22:21:25.157Z","id":"T-15","status":"PASS","scenario":"verify","step":"reported again and verified by the inspector"}
+{"t":"2026-12-26T22:22:01.429Z","run":"2026-12-26T22:21:25.157Z","id":"T-03","status":"PASS","scenario":"link","step":"contact without link sees no establishment, sees it after the link"}
+{"t":"2026-12-26T22:22:05.671Z","run":"2026-12-26T22:21:25.157Z","id":"T-03","status":"PASS","scenario":"link","step":"the same pair is refused"}
+{"t":"2026-12-26T22:22:06.384Z","run":"2026-12-26T22:21:25.157Z","id":"T-17","status":"PASS","scenario":"grant","step":"granted: the requested date is the new deadline"}
+{"t":"2026-12-26T22:22:08.085Z","run":"2026-12-26T22:21:25.157Z","id":"T-18","status":"PASS","scenario":"rights","step":"a lead reads the penalty and cannot approve it yet"}
+{"t":"2026-12-26T22:22:08.801Z","run":"2026-12-26T22:21:25.157Z","id":"T-03","status":"PASS","scenario":"unlink","step":"after removal the contact sees nothing"}
+{"t":"2026-12-26T22:22:11.652Z","run":"2026-12-26T22:21:25.157Z","id":"T-17","status":"PASS","scenario":"refuse","step":"refusing needs a reason; the deadline stays"}
+{"t":"2026-12-26T22:22:15.238Z","run":"2026-12-26T22:21:25.157Z","id":"T-15","status":"PASS","scenario":"rights","step":"another inspector of the district sees the action and cannot verify it"}
+{"t":"2026-12-26T22:22:18.910Z","run":"2026-12-26T22:21:25.157Z","id":"T-17","status":"PASS","scenario":"read back","step":"the contact sees decision and reason, not who decided"}
+{"t":"2026-12-26T22:22:21.201Z","run":"2026-12-26T22:21:25.157Z","id":"T-19","status":"PASS","scenario":"return","step":"returned with a reason, back to Draft"}
+{"t":"2026-12-26T22:22:25.955Z","run":"2026-12-26T22:21:25.157Z","id":"T-17","status":"PASS","scenario":"audit","step":"a line for the request and one for the action"}
+{"t":"2026-12-26T22:22:28.451Z","run":"2026-12-26T22:21:25.157Z","id":"T-19","status":"PASS","scenario":"approve","step":"at or above the threshold it waits for a second approval"}
+{"t":"2026-12-26T22:22:32.303Z","run":"2026-12-26T22:21:25.157Z","id":"T-15","status":"PASS","scenario":"verify","step":"a lead verifies the others; the inspection stays Approved while a penalty is open"}
+{"t":"2026-12-26T22:22:37.201Z","run":"2026-12-26T22:21:25.157Z","id":"T-19","status":"PASS","scenario":"second","step":"the lead who approved the inspection cannot give it"}
+{"t":"2026-12-26T22:22:43.937Z","run":"2026-12-26T22:21:25.157Z","id":"T-20","status":"PASS","scenario":"settle","step":"a future date and a date before the final approval are refused"}
+{"t":"2026-12-26T22:22:46.502Z","run":"2026-12-26T22:21:25.157Z","id":"T-19","status":"PASS","scenario":"second","step":"another lead approves: due in 30 days, amount due is the amount"}
+{"t":"2026-12-26T22:22:47.969Z","run":"2026-12-26T22:21:25.157Z","id":"T-20","status":"PASS","scenario":"settle","step":"settled; every action was verified, so the inspection closes"}
+{"t":"2026-12-26T22:22:51.918Z","run":"2026-12-26T22:21:25.157Z","id":"T-20","status":"PASS","scenario":"read back","step":"the contact sees Settled"}
+{"t":"2026-12-26T22:23:02.740Z","run":"2026-12-26T22:21:25.157Z","id":"T-19","status":"PASS","scenario":"approve","step":"below the threshold one approval is enough"}
+{"t":"2026-12-26T22:23:30.800Z","run":"2026-12-26T22:23:13.481Z","id":"T-14","status":"PASS","scenario":"report","step":"the note is mandatory; reported, and the pending request lapses"}
+{"t":"2026-12-26T22:23:34.914Z","run":"2026-12-26T22:23:13.481Z","id":"T-14","status":"PASS","scenario":"report","step":"an Overdue action can be reported too"}
+{"t":"2026-12-26T22:23:41.237Z","run":"2026-12-26T22:23:13.481Z","id":"T-14","status":"PASS","scenario":"read back","step":"the lead sees Reported with the note"}
+{"t":"2026-12-26T22:23:46.765Z","run":"2026-12-26T22:23:13.481Z","id":"T-14","status":"PASS","scenario":"audit","step":"one line for the action and one for the request"}

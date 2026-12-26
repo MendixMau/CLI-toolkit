@@ -212,6 +212,14 @@ body { font-family: var(--font-family); font-size: var(--font-size-2); color: va
 .sp-plainlist, .sp-plainlist > ul { margin: 0; padding: 0; list-style: none; border: 0; background: none; }
 .sp-plainlist > ul > li { border: 0; padding: 0; background: none; }
 
+/* empty lists: one quiet line, no rule under it */
+.sp-plainlist .mx-listview-empty label, .sp-questions .mx-listview-empty label { font-size: 0; }
+.mx-name-extensionList .mx-listview-empty label::after { content: "Nobody asked for more time."; font-size: var(--font-size-2); font-weight: 400; }
+.mx-name-findingList .mx-listview-empty label::after { content: "Everything was in order."; font-size: var(--font-size-2); font-weight: 400; }
+.sp-plainlist > .mx-listview-empty, .sp-plainlist > ul > .mx-listview-empty, .sp-questions .mx-listview-empty { text-align: left; border: 0 !important; padding: 0; color: var(--sp-ink-2); font-weight: 400; }
+.sp-plainlist li, .sp-plainlist .mx-listview-item { border: 0 !important; }
+.sp-estlist .mx-listview-empty { display: none; }
+.sp-est { border-left: 4px solid var(--sp-brand); padding-left: 16px; margin-bottom: 32px; .sp-head { margin-bottom: 12px; } h2 { font-size: var(--font-size-4); margin: 0; font-weight: 650; } }
 .sp-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
 .sp-tile { display: flex; flex-direction: column; align-items: flex-start; margin: 0; .sp-tile-t { color: var(--sp-ink-2); flex: 1; margin: 0 0 16px; } }
 /* sign-in page */

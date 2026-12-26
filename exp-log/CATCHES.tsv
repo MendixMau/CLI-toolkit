@@ -8,3 +8,4 @@ time	step	fault	severity	commit-that-fixed-it
 2026-12-26T22:09:52Z	journey T-10	sample page showed the old state (Retry) after a synchronisation by a colleague made it Failed; same risk on every detail page	serious	11-approval
 2026-12-26T22:09:52Z	journey T-10	refreshing the browser threw the user back to the start page	medium	11-approval
 2026-12-26T22:09:52Z	journey T-04	chosen value in a combo box had a second border inside the field	minor	11-approval
+2026-12-26T22:20:18Z	look row 21	a page opened from a row far down started half way down on a phone	medium	14-contact
